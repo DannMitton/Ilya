@@ -14,7 +14,7 @@
 	 * The chips sit above the readout. DESK DEFAULT, carried from plate 4 of
 	 * drawing r4.
 	 *
-	 * IT LEAVES THE PAGE STACK FOR THE BODY (`toBody`): on a phone the sheet is
+	 * IT LEAVES THE PAGE STACK FOR THE BODY (`portal`): on a phone the sheet is
 	 * scaled by a transform (`PageFit.svelte`), and a fixed box inside a
 	 * transformed one is fixed to that box, not to the screen.
 	 *
@@ -25,6 +25,7 @@
 	 *
 	 * NEVER PRINTED (`CONTRACT.md` §6): the print rule hides it.
 	 */
+	import { portal } from '$lib/portal';
 	import type { Snippet } from 'svelte';
 	import { fill } from '$lib/phrasing';
 	import type { KeyChoice } from '@ilya/score-parser';
@@ -47,12 +48,6 @@
 	const home = $derived(homeStop(printed));
 	const chip = (key: string, stop: KeyChoice) =>
 		fill(t(key, language), { tonic: stopLabel(stop, printed, language) });
-
-	/** Out of the transformed page stack, onto the body (see the header). */
-	function toBody(node: HTMLElement) {
-		document.body.appendChild(node);
-		return { destroy: () => node.remove() };
-	}
 
 	/** The nearest ancestor that scrolls vertically: the page's scroller. */
 	function scroller(from: HTMLElement | null): HTMLElement | null {
@@ -86,7 +81,7 @@
 </script>
 
 <div class="dock-host" bind:this={host}>
-	<div class="dock" use:toBody bind:this={dock} role="dialog" aria-label={t('key.band.try', language)} data-transposition-ribbon>
+	<div class="dock" use:portal bind:this={dock} role="dialog" aria-label={t('key.band.try', language)} data-transposition-ribbon>
 		<div class="chips">
 			<button type="button" class="chip" onclick={() => keyRuler.commit(home)}>
 				<span class="chip-face">{chip('key.dock.asPrinted', home)}</span>

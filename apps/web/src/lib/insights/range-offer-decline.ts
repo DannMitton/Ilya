@@ -22,9 +22,9 @@ import { recall, remember, type KeyStore } from '$lib/device-store';
 export const RANGE_OFFER_DECLINE_KEY = 'ilya:rangeOfferDeclined';
 
 /** Has this device declined the range offer? */
-export const rangeOfferDeclined = (store: KeyStore | null): boolean => recall(RANGE_OFFER_DECLINE_KEY, store) !== null;
+export const rangeOfferDeclined = (store?: KeyStore | null): boolean => recall(RANGE_OFFER_DECLINE_KEY, store) !== null;
 
 /** Record the decline. The value is the moment, for a reader; only presence counts. */
-export function recordRangeOfferDecline(store: KeyStore | null, now: Date = new Date()): void {
+export function recordRangeOfferDecline(store?: KeyStore | null, now: Date = new Date()): void {
 	remember(RANGE_OFFER_DECLINE_KEY, now.toISOString(), store);
 }

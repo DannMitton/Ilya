@@ -34,6 +34,7 @@
 	 * Focus lands in the writing box on a wide screen; on a phone (under 700 px) it lands on the heading, so the
 	 * on-screen keyboard does not rise over the buttons before the singer chooses to type.
 	 */
+	import { portal } from '$lib/portal';
 	import { tick, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import {
@@ -80,11 +81,6 @@
 	$effect(() => {
 		drafts.set(draftKey, words);
 	});
-
-	function portal(node: HTMLElement) {
-		document.body.appendChild(node);
-		return { destroy: () => node.remove() };
-	}
 
 	/** Nothing behind the panel takes a key or a tap while it stands. */
 	$effect(() => {

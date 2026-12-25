@@ -36,10 +36,10 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	import { releasesFocus, type LoupeMode } from '$lib/score/loupe-panel.svelte';
 	import { animatePanel, ModeTween, reducedMotion } from '$lib/score/loupe-tween.svelte';
 	import { floorFactor, fitSong, measureHold, singingMeasures, songKey, type MeasureHold } from '$lib/score/loupe-fit';
-	import { watchCoarsePointer } from '$lib/input-modality';
+	import { TAP_FLOOR_PX, watchCoarsePointer } from '$lib/input-modality';
 	import { loupeZoom, songSizes } from '$lib/score/loupe-fit.svelte'; import LoupePrintStrip from './LoupePrintStrip.svelte'; import { loupePrint } from '$lib/score/loupe-print.svelte'; import LoupeBarLine from './LoupeBarLine.svelte';
 	import { headEnd, headerRightOf, musicInk, pageMetrics, preGateBand, restOrNoteInk, staffVerticals } from '$lib/score/loupe-ink';
-	import { assemblePairs, deriveMinGap, renderLoupeMeasure, spacingKey, systemMarkup, TAP_FLOOR_EPS_PX, TAP_FLOOR_PX, warnShort, type DerivedSpacing } from '$lib/score/loupe-render';
+	import { assemblePairs, deriveMinGap, renderLoupeMeasure, spacingKey, systemMarkup, TAP_FLOOR_EPS_PX, warnShort, type DerivedSpacing } from '$lib/score/loupe-render';
 	import {
 		clipToHead,
 		firstInkIn,
@@ -2150,7 +2150,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	const CARD_FURNITURE = 12 + 1.4 * 2;
 	/* The bar's own height, for the one frame before `.loupe-top` is measured:
 	   the hairline and its margins (19) plus the 44 px floor. */
-	const BAR_ESTIMATE = 19 + 44;
+	const BAR_ESTIMATE = 19 + TAP_FLOOR_PX;
 
 	const bareHeight = $derived(frame ? (topH ? topH : frame.windowHeight + CHROME + BAR_ESTIMATE) + CARD_FURNITURE : 0);
 

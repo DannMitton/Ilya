@@ -78,7 +78,6 @@
 	import { breakOffsets, lineBoxes } from '$lib/insights/line-breaks';
 	import { chargeRiders, ridingSegment } from '$lib/insights/insights-geometry';
 	import { paginate, type Segment } from '$lib/insights/paginate';
-	import { browserStore } from '$lib/device-store';
 	import { rangeOfferDeclined, recordRangeOfferDecline } from '$lib/insights/range-offer-decline';
 	import { composeIdentityLine, genericLede, isGenericMethodKey, methodLineKey, placeholderLabel, restsOnSamples } from '$lib/insights/identity';
 	import { isSung } from '$lib/voice/engine/sung';
@@ -276,9 +275,9 @@
 
 	// ── The range offer (N.164) ────────────────────────────────────────
 	/* Read once per mount; the decline holds for every song and every reload. */
-	let offerDeclined = $state(rangeOfferDeclined(browserStore()));
+	let offerDeclined = $state(rangeOfferDeclined());
 	function declineOffer() {
-		recordRangeOfferDecline(browserStore());
+		recordRangeOfferDecline();
 		offerDeclined = true;
 	}
 	const verdict = $derived(model ? verdictLine(model, offerDeclined) : null);

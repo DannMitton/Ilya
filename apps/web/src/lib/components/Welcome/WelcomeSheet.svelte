@@ -44,6 +44,7 @@
 	 * `docs/sessions/design-system-ilya_r1_2026-12-03.md`, ruling 25). Do not read the whole line as measured data. Glyph coverage of the two IPA letters in the drawing, U+0251 and U+028C, is reported in
 	 * `docs/sessions/report-code-welcome-sheet-rebuild_r1_2026-12-04.md`.
 	 */
+	import { portal } from '$lib/portal';
 	import { onMount, tick } from 'svelte';
 	import { browser } from '$app/environment';
 	import { t, type Language } from '$lib/i18n';
@@ -68,11 +69,6 @@
 
 	const sw = $derived(languageSwitch(language));
 	const T = (key: string) => t(key, language);
-
-	function portal(node: HTMLElement) {
-		document.body.appendChild(node);
-		return { destroy: () => node.remove() };
-	}
 
 	/** Nothing behind the sheet takes a key or a tap while it stands. */
 	$effect(() => {

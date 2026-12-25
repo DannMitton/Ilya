@@ -7,6 +7,7 @@
  * The whole page is drawn, and the window shows part of it, so a frame that opens imperfectly costs a drag and not the music.
  * Pure: numbers in, numbers out. Every length here is a CSS pixel unless it says it is a scan's.
  */
+import { TAP_FLOOR_PX } from '$lib/input-modality';
 import type { Placement } from './bar-placement';
 import { ZOOM_STEP } from '$lib/score/loupe-fit';
 
@@ -58,10 +59,10 @@ export function zoomAbout(o: Offset, from: number, to: number, windowW: number, 
 export const DRAG_SLOP_PX = 4;
 
 /**
- * The window's least height, in CSS pixels: the coarse pointer's target (44 px, `LoupePrintStrip.svelte`), so the handle can always be found and
+ * The window's least height, in CSS pixels: the coarse pointer's target (`LoupePrintStrip.svelte`), so the handle can always be found and
  * the window never closes to nothing. JUDGEMENT, not measured.
  */
-export const APERTURE_MIN_PX = 44;
+export const APERTURE_MIN_PX = TAP_FLOOR_PX;
 /** One arrow key on the handle moves the window this many CSS pixels. JUDGEMENT. */
 export const HANDLE_KEY_PX = 24;
 

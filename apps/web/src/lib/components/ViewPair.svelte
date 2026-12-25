@@ -1,13 +1,10 @@
 <script lang="ts">
 	/*
-	 * ViewPair.svelte: THE SEGMENTED PAIR, ONE COMPONENT FOR TWO PLACES. ROW 110
-	 * (N.186), review r2 amendment 1: Input's Poem | Lyrics (`IntakeViews.svelte`)
-	 * and Text's own choice of witness are the same control, so it is written
-	 * once. It is `DeskHead.svelte`'s pair (`:113-128` markup, `:179-226`
-	 * styles) member for member: `button.pair-member`, `role="tab"`,
-	 * `aria-selected`, a roving tabindex, the arrow, Home, and End keys, and the
-	 * 0.3 rem by 0.5 rem padding Dann ruled on screen (N.132). The styles moved
-	 * here from `IntakeViews.svelte` unchanged, with the 44 px touch strip.
+	 * ViewPair.svelte: THE SEGMENTED PAIR, one component for the desk's documents
+	 * (`DeskHead.svelte`: TEXT, MELODY, INSIGHTS) and Input's Poem | Lyrics
+	 * (`IntakeViews.svelte`). A tab list with one tab stop: the arrow, Home, and
+	 * End keys move and choose inside it. It rests with no sliding thumb and every
+	 * word at equal weight (N.42 §1.4); the active member is drawn as a card.
 	 *
 	 * NO CONTROL IS PART OF THE PRINTED PAGE (`CONTRACT.md` §8), so the pair
 	 * does not print wherever it stands.
@@ -25,9 +22,15 @@
 		onchoose: (id: string) => void;
 		/** Row 163 step 5: the active member's fill where it is not `--paper-cream`. Input's pair passes `var(--sage-desk)`. */
 		activeFill?: string;
+		/** On the desk's head: a finger's hit area on every pointer, and the ink focus ring. */
+		desk?: boolean;
 	}
 
-	let { items, active, idPrefix, controls, name, onchoose, activeFill }: Props = $props();
+	let { items, active, idPrefix, controls, name, onchoose, activeFill, desk = false }: Props = $props();
+
+	/* Where no member is active (the desk, in LEARN and GUIDE), the first takes the Tab stop (lane 192): with none, a keyboard
+	   could not get back to the pair. */
+	const stop = $derived(items.some((item) => item.id === active) ? active : items[0].id);
 
 	function onkeydown(e: KeyboardEvent): void {
 		const at = items.findIndex((item) => item.id === active);
@@ -45,7 +48,7 @@
 	}
 </script>
 
-<div class="pair" role="tablist" aria-label={name}>
+<div class="pair" class:desk class:single={items.length === 1} role="tablist" aria-label={name}>
 	{#each items as item (item.id)}
 		<button
 			type="button"
@@ -56,7 +59,7 @@
 			id="{idPrefix}-{item.id}"
 			aria-selected={active === item.id}
 			aria-controls={controls}
-			tabindex={active === item.id ? 0 : -1}
+			tabindex={stop === item.id ? 0 : -1}
 			onclick={() => onchoose(item.id)}
 			{onkeydown}
 		>
@@ -66,10 +69,7 @@
 </div>
 
 <style>
-	/* `overflow: hidden` is DeskHead's, to round the active member's fill. It
-	   would also clip the touch hit areas, so the corners are rounded on the
-	   members instead: the border's 4px less its own 1px is 3px, which is the
-	   curve the clip drew. */
+	/* `overflow: hidden` would clip the hit areas, so the corners are rounded on the members, at the track's inner radius. */
 	.pair {
 		display: inline-flex;
 		border: 1px solid var(--ink-primary);
@@ -81,7 +81,7 @@
 		border: none;
 		background: transparent;
 		color: var(--ink-primary);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.1em;
@@ -100,6 +100,16 @@
 		border-radius: 0 5px 5px 0; /* shape: inside a chip's 1 px edge */
 	}
 
+	/* One member is not a pair: no track and no divider, one document named where the pair would have been. */
+	.pair.single {
+		border: none;
+		border-radius: 0;
+	}
+
+	.pair-member:only-child {
+		border-radius: 5px; /* shape: inside a chip's 1 px edge */
+	}
+
 	/* THE DIVIDER, at the track's weight and full ink. */
 	.pair-member + .pair-member {
 		border-left: 1px solid var(--ink-primary);
@@ -109,6 +119,11 @@
 	.pair-member.active {
 		background: var(--paper-cream);
 		cursor: default;
+	}
+
+	.pair.single .pair-member.active {
+		border: 1px solid var(--ink-primary);
+		border-radius: 6px;
 	}
 
 	.pair-member:not(.active):hover {
@@ -128,6 +143,23 @@
 			height: 44px;
 			transform: translateY(-50%);
 		}
+	}
+
+	/* HIT AREAS OF 44 BY 44 (lane 148 fix 6; WCAG 2.5.5): an invisible box centred on each member. The tab row and the header row above it
+	   are far enough apart that the boxes never overlap (measured, 390 by 844). */
+	.desk .pair-member::after {
+		content: '';
+		position: absolute;
+		height: auto;
+		transform: none;
+		top: calc(50% - 22px);
+		bottom: calc(50% - 22px);
+		left: min(0px, calc(50% - 22px));
+		right: min(0px, calc(50% - 22px));
+	}
+
+	.desk .pair-member:focus-visible {
+		outline-color: var(--ink-primary);
 	}
 
 	@media print {

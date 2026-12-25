@@ -24,6 +24,7 @@
  * deriving would have made the drawing worse. This is the deriving.
  */
 import { renderSystemSlice, type StaffDrawing, type StaffRenderOptions } from '@ilya/score-parser';
+import { TAP_FLOOR_PX } from '$lib/input-modality';
 import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 import { withLeadingHyphen } from '$lib/score/loupe-lead-hyphen';
 import { LOUPE_METER_RUN_IN_SP, RUN_ON_SP, type SystemRange } from '$lib/score/loupe';
@@ -53,8 +54,6 @@ export function bundleRenderOptions(bundle: LoupeRenderBundle): StaffRenderOptio
 	};
 }
 
-/** The tap floor in CSS pixels: what this surface draws every control at. */
-export const TAP_FLOOR_PX = 44;
 /**
  * Float guard on the tap floor, in CSS px: a separation computed as 43.99999
  * meets a 44 px floor, and a real 43.99 does not. Float noise only, never a

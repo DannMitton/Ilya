@@ -13,6 +13,9 @@
  */
 export const COARSE_POINTER = '(pointer: coarse)';
 
+/** The least height and width of a target a finger taps, in CSS px (WCAG 2.5.5). In CSS it is written `44px`: a stylesheet cannot read this. */
+export const TAP_FLOOR_PX = 44;
+
 type MatchMedia = (query: string) => Pick<MediaQueryList, 'matches' | 'addEventListener' | 'removeEventListener'>;
 
 export function watchCoarsePointer(
