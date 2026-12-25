@@ -31,6 +31,7 @@
  * into `@ilya/dictionary`'s poetic normaliser from here would be a second
  * package this file has no other reason to know about.
  */
+import { isDictionaryReady, type DictionaryLoad } from '$lib/dictionary-ready';
 
 /** Below this length, a Cyrillic run is not counted as a word token in
  *  either direction. See the file header for why. */
@@ -83,10 +84,8 @@ export function passesRussianGuard(text: string, isKnownWord: (token: string) =>
  * tree (`loader.ts:655`, `+page.svelte:2882-2887`) the same day step 2
  * shipped.
  *
- * `state` is kept structural, matching `loader.ts`'s own `LoaderState`
- * shape field for field, rather than importing that type: this file has no
- * other reason to know about the loader, and the three fields it reads are
- * the whole of what the decision needs.
+ * `state` is the part of the loader's state the decision needs
+ * (`dictionary-ready.ts`): this file has no other reason to know the loader.
  *
  * - Still loading (`isLoading`): `'wait'`. The reading must not be judged
  *   yet -- `ScoreUploader.svelte` holds the busy state it is already
@@ -99,12 +98,8 @@ export function passesRussianGuard(text: string, isKnownWord: (token: string) =>
  */
 export type DictionaryGuardMode = 'wait' | 'skip' | 'judge';
 
-export function dictionaryGuardMode(state: {
-	isLoading: boolean;
-	error: string | null;
-	entryCount: number;
-}): DictionaryGuardMode {
-	if (!state.isLoading && state.entryCount > 0) return 'judge';
+export function dictionaryGuardMode(state: DictionaryLoad & { error: string | null }): DictionaryGuardMode {
+	if (isDictionaryReady(state)) return 'judge';
 	if (!state.isLoading && state.error !== null) return 'skip';
 	return 'wait';
 }

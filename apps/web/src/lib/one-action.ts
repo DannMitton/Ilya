@@ -28,6 +28,7 @@
  * sequence Dann ruled on 2026-09-06, and doing it here would be building N.112
  * early under another name.
  */
+import { isDictionaryReady, type DictionaryLoad } from '$lib/dictionary-ready';
 
 /**
  * How long the field must be quiet before typing is transcribed.
@@ -174,10 +175,10 @@ export function notCyrillic(text: string): boolean {
  */
 export function emptyTextNotice(
 	shownPoem: string,
-	loader: { isLoading: boolean; error: string | null; entryCount: number },
+	loader: DictionaryLoad & { error: string | null },
 ): EmptyTextNotice {
 	if (shownPoem.trim() === '') return 'enter';
 	if (notCyrillic(shownPoem)) return 'notCyrillic';
-	if (loader.error === null && (loader.isLoading || loader.entryCount === 0)) return 'loading';
+	if (loader.error === null && !isDictionaryReady(loader)) return 'loading';
 	return 'quiet';
 }

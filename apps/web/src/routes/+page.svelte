@@ -5,6 +5,7 @@
 	import { startUpdateChecks, refreshToNewVersion } from '$lib/update-check';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { loadDictionary, poemLibrary, type LoaderState } from '$lib/loader';
+	import { isDictionaryReady } from '$lib/dictionary-ready';
 	import { processText, wordGrid } from '$lib/pipeline';
 	import { applyOpenSyllabificationToLines } from '$lib/syllable-utils';
 	import type { LineData, WordStackData, SongMetadata, SyllableOverride } from '$lib/types';
@@ -461,7 +462,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const poemMarks = $derived(doc.poemMarks);
 	const derivedLines = $derived.by((): LineData[] => {
 		void loaderState.homographsReady; // read again once the late homograph tier lands
-		if (derivedPoem === '' || loaderState.isLoading || loaderState.entryCount === 0) return [];
+		if (derivedPoem === '' || !isDictionaryReady(loaderState)) return [];
 		try {
 			return processText(derivedPoem, {
 				language,
@@ -494,7 +495,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   means "follow the live poem", so every path that writes `doc.publishedPoem` without a typed key needs no change here. */
 	let settledPoem = $state<string | null>(null);
 	const poemLines = $derived(
-		shown === 'poem' && !loaderState.isLoading && loaderState.entryCount > 0 ? (void loaderState.homographsReady, witnessLines(settledPoem ?? doc.publishedPoem, language, poemMarks)) : [], // read again once the late homograph tier lands
+		shown === 'poem' && isDictionaryReady(loaderState) ? (void loaderState.homographsReady, witnessLines(settledPoem ?? doc.publishedPoem, language, poemMarks)) : [], // read again once the late homograph tier lands
 	);
 	/* A saved stress on a homograph (замо́к) must print its own gloss after a reload: the first transcription runs before the homograph tier lands, so run once more when it does. */
 	$effect(() => { if (loaderState.homographsReady) untrack(() => { if (lyricsMarks.stress.size > 0 && lines.length > 0) runPipeline(); }); });
@@ -2559,7 +2560,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			{
 				poem: doc.inputText,
 				transcribedText,
-				dictionaryReady: !loaderState.isLoading && loaderState.entryCount > 0,
+				dictionaryReady: isDictionaryReady(loaderState),
 			},
 			how,
 		);
@@ -2601,8 +2602,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   re-trigger the effect that wrote it; nothing about the poem or the
 	   pairings is a dependency, and a singer typing does not reach this. */
 	$effect(() => {
-		const ready = !loaderState.isLoading && loaderState.entryCount > 0;
-		if (!ready) return;
+		if (!isDictionaryReady(loaderState)) return;
 		untrack(() => {
 			if (!transcribeWhenDictionaryReady) return;
 			transcribeWhenDictionaryReady = false;
