@@ -26,17 +26,15 @@
 		glossOverride?: string;
 		/** Where `glossOverride` came from (`ResolvedGloss.source`), so the gloss-end sigil knows whose it is. */
 		glossSource?: string;
-		/** Rows 109 and 110: a poem word the song does not set, drawn grey as Input's Poem view draws it. */
+		/** A poem word the song does not set, drawn grey as Input's Poem view draws it. */
 		muted?: boolean;
 		onwordclick?: (word: WordStackData) => void;
-		/** N.201: the singer tapped this word. A screen-only mark, never printed, never on the probe's copy. */
+		/** The singer tapped this word. A screen-only mark, never printed, never on the probe's copy. */
 		selected?: boolean;
 		/**
-		 * THE COPY THE PAGE-FIT PROBE MEASURES (`TextFitProbe.svelte`, step 7, part 1): the same stack, drawn the same, with no
-		 * `data-word-index`, so nothing that looks a word up by it (a test's locator, `[data-word-index="0-0"]`) can find the
-		 * probe's copy beside the page's own while it is in the document. The probe's container is `aria-hidden` and `inert`,
-		 * which keeps it from a screen reader, the tab order, and a click. (The role stays static: Svelte's a11y check
-		 * needs to see it.)
+		 * The copy the page-fit probe measures (`TextFitProbe.svelte`): drawn the same, with no `data-word-index`, so nothing that looks a word up by
+		 * it finds the probe's copy. The probe's container keeps it from a screen reader, the Tab order, and a click. The role stays static
+		 * because Svelte's accessibility check needs to see it.
 		 */
 		probe?: boolean;
 	}
@@ -52,7 +50,7 @@
 	// same string.
 	const displayIpa = $derived(shownIpa(word, notationPrefs, spotReconstituted, adjacentCliticReconstituted));
 
-	// Row 163: a typed # is drawn as its own element a word space after its host, not fused to it.
+	// A typed # is drawn as its own element a word space after its host, not fused to it.
 	const ipaParts = $derived(splitBreakMark(displayIpa));
 
 	const isClitic = $derived(isCliticWord(word));
@@ -88,8 +86,7 @@
 	// R sigla shows whenever spot inverts the global, in either direction
 	const hasTopRightIcon = $derived(iconed || spotReconstituted);
 
-	// A Latin word opens no Inspector: nothing there applies to it, and a stress
-	// set there would print a stress mark the brief forbids.
+	// A Latin word opens no word card: nothing there applies to it, and a stress set there would print a mark it must not have.
 	function handleClick() {
 		if (!word.latin) onwordclick?.(word);
 	}
@@ -212,10 +209,8 @@
 		pointer-events: none;
 	}
 
-	/* N.201: THE TAPPED WORD'S MARK, on screen only. The focus outline's own
-	   2 px sage, kept on a pointer tap (`:focus-visible` hides it there), and
-	   5 px out on a VERIFY word so the dashed box stays in view. It is not the
-	   rule below, which hides the box. Dann rules its look on his walk. */
+	/* The tapped word's mark, on screen only: the focus outline's own ring, kept after a pointer tap, and 5 px out on a VERIFY word so the
+	   dashed box stays in view. */
 	.word-stack.selected {
 		outline: 2px solid var(--sage);
 		outline-offset: 2px;

@@ -1,13 +1,8 @@
 <script lang="ts">
 	/*
-	 * ViewPair.svelte: THE SEGMENTED PAIR, one component for the desk's documents
-	 * (`DeskHead.svelte`: TEXT, MELODY, INSIGHTS) and Input's Poem | Lyrics
-	 * (`IntakeViews.svelte`). A tab list with one tab stop: the arrow, Home, and
-	 * End keys move and choose inside it. It rests with no sliding thumb and every
-	 * word at equal weight (N.42 §1.4); the active member is drawn as a card.
-	 *
-	 * NO CONTROL IS PART OF THE PRINTED PAGE (`CONTRACT.md` §8), so the pair
-	 * does not print wherever it stands.
+	 * The segmented pair: the desk's documents (`DeskHead.svelte`: TEXT, MELODY, INSIGHTS) and INPUT's Poem | Lyrics (`IntakeViews.svelte`). A tab
+	 * list with one Tab stop, inside which the arrow, Home, and End keys move and choose. At rest every word has equal weight, and the active
+	 * member is drawn as a card. It never prints, wherever it stands.
 	 */
 	interface Props {
 		/** The members, in order. */
@@ -20,7 +15,7 @@
 		/** The tablist's accessible name. */
 		name: string;
 		onchoose: (id: string) => void;
-		/** Row 163 step 5: the active member's fill where it is not `--paper-cream`. Input's pair passes `var(--sage-desk)`. */
+		/** The active member's fill where it is not `--paper-cream`. Input's pair passes `var(--sage-desk)`. */
 		activeFill?: string;
 		/** On the desk's head: a finger's hit area on every pointer, and the ink focus ring. */
 		desk?: boolean;
@@ -28,7 +23,7 @@
 
 	let { items, active, idPrefix, controls, name, onchoose, activeFill, desk = false }: Props = $props();
 
-	/* Where no member is active (the desk, in LEARN and GUIDE), the first takes the Tab stop (lane 192): with none, a keyboard
+	/* Where no member is active (the desk, in LEARN and GUIDE), the first takes the Tab stop: with none, a keyboard
 	   could not get back to the pair. */
 	const stop = $derived(items.some((item) => item.id === active) ? active : items[0].id);
 
@@ -86,8 +81,7 @@
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		/* 0.5 rem, not 0.7, N.132: ruled by Dann 2026-09-13 and on screen
-		   2026-09-21. ONE value at every width. */
+		/* One value at every width (Dann 2026-09-13). */
 		padding: 0.3rem 0.5rem;
 		cursor: pointer;
 	}
@@ -145,7 +139,7 @@
 		}
 	}
 
-	/* HIT AREAS OF 44 BY 44 (lane 148 fix 6; WCAG 2.5.5): an invisible box centred on each member. The tab row and the header row above it
+	/* HIT AREAS OF 44 BY 44 (WCAG 2.5.5): an invisible box centred on each member. The tab row and the header row above it
 	   are far enough apart that the boxes never overlap (measured, 390 by 844). */
 	.desk .pair-member::after {
 		content: '';

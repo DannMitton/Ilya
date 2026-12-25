@@ -1,8 +1,4 @@
-/**
- * N.202 (D2): the sigil is [Ilya] and nothing else, in the app bar and at the head of a page. "The sigil" is
- * Dann's word for that device (2026-11-15 13:31, `docs/memory/PRODUCT.md`, item 2). `apps/web` runs vitest with no DOM,
- * so the components are read as source, as `footer-credit.test.ts` reads its own.
- */
+/** The sigil is [Ilya] and nothing else, in the app bar and at the head of a page (Dann 2026-11-15). The components are read as source. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { filesUnder, SRC } from '../source-files.support';

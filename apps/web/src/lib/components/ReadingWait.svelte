@@ -1,20 +1,12 @@
 <!--
-	ReadingWait: the wait for the reader, drawn on the Paper
-	(`brief-code-wait-on-the-paper_r1_2026-10-07.md`, QUEUE row 41). Since lane 147
-	its bar is the shared progress line (`WaitBar.svelte`), not a staff.
+	The wait for the reader, on the paper of TEXT, MELODY, and INSIGHTS: a card that floats above the sheet, centred on the part of the desk that shows.
 
-	A squircle that floats above the sheet on Text, MELODY, and Insights,
-	centred on the visible part of the desk's scroll region. It is a layer like
-	the Loupe, and like the Loupe it never prints (CONTRACT.md section 6) and
-	never changes the Paper's layout: it is `position: fixed`, placed from the
-	desk's own rectangle.
+	It is a layer, as the Loupe is: it never prints and never moves the page. It is `position: fixed`, placed from the desk's own rectangle.
 
-	`+page.svelte` mounts it once inside the desk, before the head: the head
-	measures what slides beneath it from its own next sibling. It stands one
-	step above the head and below every dialog.
+	`+page.svelte` mounts it once inside the desk and before the head, because the head measures what slides beneath it from its own next sibling. It
+	stands one step above the head and below every dialog.
 
-	The words are translated here, at render, from numbers held in
-	`readingWait` (N.167), so a language switch mid-wait changes the line.
+	The words are translated here from numbers held in `readingWait`, so a change of language during a wait changes the line.
 -->
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
@@ -109,7 +101,7 @@
 		data-tab={activeTab}
 	>
 		<span class="wait-line">{line}</span>
-		<!-- The shared progress line replaces the staff (Dann 2026-12-14). Decorative here; the drawer's copy is the exposed progressbar. -->
+		<!-- Decorative here; the drawer's copy is the exposed progressbar. -->
 		<WaitBar {language} tone={waitTone(activeTab)} decorative centred />
 		<span class="wait-once">{t('wait.once', language)}</span>
 	</svelte:element>

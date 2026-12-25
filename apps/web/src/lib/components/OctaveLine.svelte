@@ -1,26 +1,14 @@
 <script lang="ts">
 	/**
-	 * THE QUIET LINE for the voice line read an octave up or down for the
-	 * singer's range (QUEUE row 47; Dann, 2026-10-08, 01:11 to 01:20). A small
-	 * circled 8, the state sentence, a middle dot, and a tap, in Insights and
-	 * in MELODY. ONE COMPONENT FOR BOTH TABS, so the two cannot say it in two
-	 * ways (the row 47 review, amendment 4).
+	 * The quiet line that says the voice line is read an octave up or down for the singer's range (Dann 2026-10-08): a small circled 8, a sentence,
+	 * a middle dot, and a tap. INSIGHTS and MELODY both draw this one, so the two cannot say it in two ways.
 	 *
-	 * `shift` is the direction the singer's range asks for (−1 lower, +1
-	 * higher), and it is what decides whether the line is drawn at all: the
-	 * caller draws it only where a shift WOULD apply. `applied` is whether it
-	 * is applied now. Applied, the line says how the song is read and offers
-	 * "As written"; as written, it says so and offers "Read for your range".
+	 * `shift` is the way the singer's range asks for (−1 lower, +1 higher); the caller draws the line only where a shift would apply. `applied` is
+	 * whether it is applied now: then the line says how the song is read and offers "As written", and otherwise it offers "Read for your range".
 	 *
-	 * The five strings are Dann's, ratified 2026-10-08 01:20 (`octave.*` in
-	 * `i18n.ts`). The circle is drawn as TEXT's legend draws its circles
-	 * (`Paper/LegendItems.svelte`, `.legend-circle`): a 16 px ring in the
-	 * current ink. The tap is a real button and it is screen only: a printed
-	 * copy drops it and its dot (the print rule below), as the page's other
-	 * controls are dropped (`CONTRACT.md` §6).
+	 * The tap is for the screen. A printed copy drops it and its dot.
 	 *
-	 * `interactive` is false for the copy a pane draws only to measure, which
-	 * must not take focus.
+	 * `interactive` is false for the copy a pane draws only to measure, which must not take focus.
 	 */
 	import { t, type Language } from '$lib/i18n';
 

@@ -1,13 +1,10 @@
 /**
- * THE BLANK STATES OF TEXT, MELODY, AND INSIGHTS (brief `docs/sessions/brief-code-lane78-blank-states_r3_2026-11-21.md`, step 6).
+ * The blank states of TEXT, MELODY, and INSIGHTS. The browser tests draw the pages (`e2e/core-loop.test.ts`, `e2e/singer-paths.test.ts`,
+ * `e2e/insights-no-score.test.ts`, `e2e/insights-links.test.ts`); this file holds the strings (`docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`),
+ * the one component every page draws, and the rules that live in source.
  *
- * The words are `docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`, with its correction block of 2026-11-20. The pages themselves are drawn in the
- * browser (`e2e/core-loop.test.ts`, `e2e/singer-paths.test.ts`, `e2e/insights-no-score.test.ts`, `e2e/insights-links.test.ts`); what this file pins is what a
- * vitest can reach: the strings, the one component every page draws, what no longer exists, and the rules that live in source.
- *
- * LANE 79 (QUEUE row 201): the window the three squircles sit in is ONE frame, `blankFrame` in `page-config.ts`, computed once in each pane and
- * handed to the component whole. SECOND ADDENDUM (Dann 22:55): the squircle's top edge is `BLANK_ANCHOR` below the title rule, not its centre between the rules. The pins
- * below fail if any one of the three goes back to computing its own window, or to centring.
+ * All three squircles sit in one frame, `blankFrame` in `page-config.ts`, computed once in each pane and handed to the component whole. The top edge is
+ * `BLANK_ANCHOR` below the title rule. A page that computes its own window, or centres, fails here.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

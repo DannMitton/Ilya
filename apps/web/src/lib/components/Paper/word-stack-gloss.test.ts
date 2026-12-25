@@ -1,4 +1,4 @@
-/** N.204 unit h, 4.4 and 4.8: the gloss prints whole, and a kept old spelling still carries its acute. */
+/** The gloss prints whole, and a kept old spelling still carries its acute. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import { wordsOf } from '$lib/syntactic-break.support';

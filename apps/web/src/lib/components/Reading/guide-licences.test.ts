@@ -1,7 +1,4 @@
-/**
- * GUIDE's Licences paragraphs (closing polish lane). Step 6: the Fonts sentence names the four families Ilya now serves from its own
- * site (RATIFIED by Dann 2026-11-11 23:38). Each sentence is read from the rendered GUIDE, so what a singer reads is what is pinned.
- */
+/** The GUIDE's Licences paragraphs, read from the rendered GUIDE, so what is held here is what a singer reads. */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';

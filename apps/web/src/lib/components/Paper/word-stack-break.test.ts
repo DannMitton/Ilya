@@ -1,6 +1,5 @@
 /**
- * QUEUE row 163 step 2: Text draws a typed # as its own element after its host, with the gap as CSS and
- * no space character, so a browser copy of the page text carries «tkʌ#».
+ * TEXT draws a typed # as its own element after its host, with the gap as CSS and no space character, so a browser copy of the page carries «tkʌ#».
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';

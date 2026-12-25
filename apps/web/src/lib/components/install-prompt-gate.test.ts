@@ -1,10 +1,4 @@
-/**
- * The install banner's line for Chrome on iPhone (QUEUE row 100).
- *
- * A TEXT TEST, NOT A RENDER. It reads `InstallPrompt.svelte` as source, the
- * way `settle-field.test.ts` reads `SavedNote.svelte`, because `apps/web` runs
- * vitest with no DOM. The Playwright run in the row 100 report is the render.
- */
+/** The install banner's line for Chrome on an iPhone. `InstallPrompt.svelte` is read as source. */
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

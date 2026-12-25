@@ -1,5 +1,5 @@
 /**
- * Lane 136 (GUIDE and LEARN style refresh, 2026-12-11): what the screens promise, read from the server render.
+ * What the GUIDE's and LEARN's screens promise, read from the server render.
  *
  * - Every top-level part is one screen, and only the opening shows on arrival; the rest carry `hidden`.
  * - The opening's QuickStart rows repeat each QuickStart's title and scene line, word for word, in order.
