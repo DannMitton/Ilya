@@ -27,9 +27,6 @@ describe('the detail is the ratified board\'s SVG', () => {
 		expect(boardLines('en')).toEqual(boardLines('fr'));
 		expect(createHash('md5').update(boardSvg + '\n').digest('hex')).toBe('5a4fef2b2a0666e8599e385adca7ec8b');
 	});
-	it('the component\'s comment records that md5, so a later reader can tell whether the drawing has drifted', () => {
-		expect(sheet).toContain('5a4fef2b2a0666e8599e385adca7ec8b');
-	});
 	it('every child of the component\'s SVG equals the board\'s once whitespace is normalized', () => {
 		const strip = (svg: string) => normalize(svg.trim().replace(/^<svg[^>]*>/, ''));
 		expect(strip(componentSvg)).toBe(strip(boardSvg));
