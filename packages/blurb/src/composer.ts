@@ -347,16 +347,12 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
       const allCitations: string[] = [];
       for (const lang of ['en', 'fr'] as const) {
         const idEntry = identity[lang] || identity.en;
-        if (!idEntry) {
-          if (lang === 'en') return null;
-          continue;
-        }
+        if (!idEntry) return null;
         blurb[lang] = substituteVars(idEntry.template, vars);
         if (lang === 'en' && idEntry.citation) {
           allCitations.push(idEntry.citation);
         }
       }
-      if (!blurb.fr) blurb.fr = blurb.en;
       return {
         blurb,
         citation: formatCitations(allCitations),
@@ -390,7 +386,7 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
     root: features?.root || '',
   };
 
-  // Assemble for each language
+  // Assemble for each language. A French layer that is missing reads as English here; french-parity.test.ts is what refuses it.
   const blurb: BilingualBlurb = {};
   const allCitations: string[] = [];
 
@@ -401,15 +397,7 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
       ? implication[lang] || implication.en
       : null;
 
-    if (!idEntry || !procEntry) {
-      if (lang === 'en') return null;
-      if (lang === 'fr') {
-        console.warn(
-          `[BlurbComposer] French missing for "${processKey}"; falling back to English`
-        );
-      }
-      continue;
-    }
+    if (!idEntry || !procEntry) return null;
 
     // Assemble: Identity + Process + Implication (if present)
     // Standalone processes skip the Identity sentence
@@ -439,9 +427,6 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
       if (implEntry?.citation) allCitations.push(implEntry.citation);
     }
   }
-
-  // French fallback to English
-  if (!blurb.fr) blurb.fr = blurb.en;
 
   return {
     blurb,
