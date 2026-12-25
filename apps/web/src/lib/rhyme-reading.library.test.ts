@@ -11,21 +11,11 @@
  * (stress index 2); its ellipsis had kept it from the lookup, so it was 'inferred' and stayed stage. With the ellipsis cleaned
  * before the lookup it is stressed, and the reading takes the pair.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText } from '$lib/pipeline';
-import { loadShardDictionary } from './shipped-dictionary.support';
-
-const DATA_DIR = join(__dirname, '../../static/data');
+import { loadShardDictionary, shippedPoems } from './shipped-dictionary.support';
 
 beforeAll(() => void loadShardDictionary());
-
-/** The built file the manifest names, so a rebuild with a new hash is read without an edit here. */
-function poemEntries(): { id: string; title: string; textModern: string }[] {
-	const manifest = JSON.parse(readFileSync(join(DATA_DIR, 'dictionary-manifest.json'), 'utf8'));
-	return JSON.parse(readFileSync(join(DATA_DIR, manifest.poemFiles[0]), 'utf8')).entries;
-}
 
 /** The pins: entry id and line index of every line end the matcher takes, with the partner it names. */
 const PINNED_MATCHES: string[] = ['2b82617c1a L2 одинокий ~ широкой'];
@@ -33,7 +23,7 @@ const PINNED_MATCHES: string[] = ['2b82617c1a L2 одинокий ~ широко
 describe('the rhyme reading over the poem library', () => {
 	it('matches exactly the pinned list of line ends (read each new pair before updating it)', () => {
 		const found: string[] = [];
-		for (const entry of poemEntries()) {
+		for (const entry of shippedPoems()) {
 			processText(entry.textModern).forEach((line, lineIdx) => {
 				const last = line.words[line.words.length - 1];
 				const i = last?.result.transcriptionLog.filter((e) => e.features?.exception === 'velar-adjectival-rhyme').pop();
@@ -44,7 +34,7 @@ describe('the rhyme reading over the poem library', () => {
 	}, 300_000);
 
 	it('reads the one pair: «одинокий…» before an ellipsis takes its stress and rhymes with «широкой»', () => {
-		const e = poemEntries().find((x) => x.id === '2b82617c1a');
+		const e = shippedPoems().find((x) => x.id === '2b82617c1a');
 		expect(e).toBeDefined();
 		const lines = processText(e!.textModern);
 		const trigger = lines[2].words[lines[2].words.length - 1];

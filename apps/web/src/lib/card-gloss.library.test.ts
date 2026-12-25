@@ -3,19 +3,15 @@
  * or only labels the form in French, wherever the page prints a gloss under the word.
  */
 import { beforeAll, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { isGrammatical } from '@ilya/dictionary';
-import { DATA_DIR } from './french-gloss-repertoire.measure';
 import { namesALetter, pageGlossFor, resolveCardGloss } from './gloss-resolve';
 import { processText } from './pipeline';
-import { loadWholeDictionary } from './shipped-dictionary.support';
+import { loadWholeDictionary, shippedPoems } from './shipped-dictionary.support';
 
 let poems: { textModern?: string }[] = [];
 beforeAll(() => {
 	loadWholeDictionary();
-	const manifest = JSON.parse(readFileSync(join(DATA_DIR, 'dictionary-manifest.json'), 'utf8'));
-	poems = JSON.parse(readFileSync(join(DATA_DIR, manifest.poemFiles[0]), 'utf8')).entries;
+	poems = shippedPoems();
 }, 120_000);
 
 it.each(['en', 'fr'] as const)('%s: every library card opens on a meaning', (lang) => {

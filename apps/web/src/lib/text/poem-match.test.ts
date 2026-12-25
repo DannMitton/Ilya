@@ -7,7 +7,6 @@
  * `tools/poems/reference_sw_match.py`. A score here equals the reference's to
  * three decimals, or the matcher is not the reference.
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { decodeOffsets, type PoemEntry, type PoemLibrary } from './poem-library';
@@ -25,11 +24,7 @@ import {
 	SHORTLIST,
 	shortlist,
 } from './poem-match';
-
-const ROOT = join(__dirname, '../../../../..');
-const manifest = JSON.parse(readFileSync(join(ROOT, 'data/dictionary-manifest.json'), 'utf8'));
-const library: PoemLibrary = JSON.parse(readFileSync(join(ROOT, 'data', manifest.poemFiles[0]), 'utf8'));
-const fixture = (name: string): string => readFileSync(join(ROOT, 'tools/poems/fixtures', `${name}.lyrics.txt`), 'utf8');
+import { fixture, fixtureFile, library } from './poem-fixtures.support';
 
 interface Expected {
 	name: string;
@@ -40,7 +35,7 @@ interface Expected {
 	secondScore: string;
 	margin: string;
 }
-const expected: Expected[] = readFileSync(join(ROOT, 'tools/poems/fixtures/expected_r3.txt'), 'utf8')
+const expected: Expected[] = fixtureFile('expected_r3.txt')
 	.split('\n')
 	.filter((l) => l.trim() !== '')
 	.map((l) => {

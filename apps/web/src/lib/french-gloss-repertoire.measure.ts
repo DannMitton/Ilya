@@ -5,12 +5,9 @@
  * is a page gap when English prints a gloss under it and French prints a blank; a card gap when the word card shows
  * English (the EN chip) for an entry in French, as `resolveCardGloss` resolves it (its own French, then its lemma's). Shared by the gate test and the lane's measuring runs.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { processText } from '$lib/pipeline';
 import { resolveCardGloss } from '$lib/gloss-resolve';
-
-export const DATA_DIR = join(__dirname, '../../static/data');
+import { shippedPoems } from './shipped-dictionary.support';
 
 export interface RepertoireGap {
 	word: string;
@@ -29,8 +26,7 @@ export interface RepertoireMeasure {
 
 /** Runs every poem in both languages; gaps keyed by the word as the page prints it, lowercased. */
 export function measureRepertoire(): RepertoireMeasure {
-	const manifest = JSON.parse(readFileSync(join(DATA_DIR, 'dictionary-manifest.json'), 'utf8'));
-	const poems = JSON.parse(readFileSync(join(DATA_DIR, manifest.poemFiles[0]), 'utf8')).entries as { textModern?: string }[];
+	const poems = shippedPoems();
 	const page = new Map<string, RepertoireGap>();
 	const card = new Map<string, RepertoireGap>();
 	let words = 0;

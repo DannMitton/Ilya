@@ -9,16 +9,12 @@
  * WHEN IT FAILS: the message names the poem, the word, its card, and its line. Settle which is right from Grayson, then find the
  * step that changed one and not the other: `log-assimilation.ts` (inside a word) or `voicing-log.ts` (across words).
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { lookupBlurb } from '@ilya/blurb';
 import { processText } from '$lib/pipeline';
 import type { WordStackData } from '$lib/types';
-import { loadBlurbData, loadShardDictionary } from './shipped-dictionary.support';
-
-const DATA_DIR = join(__dirname, '../../static/data');
-const json = (file: string) => JSON.parse(readFileSync(join(DATA_DIR, file), 'utf8'));
+import { loadBlurbData, loadShardDictionary, shippedPoems } from './shipped-dictionary.support';
 
 beforeAll(() => {
 	loadShardDictionary();
@@ -34,7 +30,7 @@ describe('the word card agrees with the printed line', () => {
 	it('in every word of the poem library', () => {
 		const faults: string[] = [];
 		let count = 0;
-		for (const poem of json(json('dictionary-manifest.json').poemFiles[0]).entries)
+		for (const poem of shippedPoems())
 			for (const w of words(poem.textModern)) {
 				count++;
 				if (card(w) !== line(w) || /[\u0400-\u04FF]/.test(line(w))) faults.push(`${poem.id} ${w.cyrillic} | ${letters(w)} | ${w.ipaContent}`);

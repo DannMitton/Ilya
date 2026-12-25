@@ -9,16 +9,12 @@
  *   - BACK, from the songs: the twelve read Lyrics of `tools/poems/fixtures/` answer as `expected_r3.txt` says, and none fills from an
  *     aria by mistake.
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { PoemEntry, PoemLibrary } from './poem-library';
+import type { PoemEntry } from './poem-library';
 import { align, evaluate, foldLetters, matchPoem, rankWorks } from './poem-match';
+import { fixture, library } from './poem-fixtures.support';
 
-const ROOT = join(__dirname, '../../../../..');
-const manifest = JSON.parse(readFileSync(join(ROOT, 'data/dictionary-manifest.json'), 'utf8'));
-const library: PoemLibrary = JSON.parse(readFileSync(join(ROOT, 'data', manifest.poemFiles[0]), 'utf8'));
-const fixture = (name: string): string => readFileSync(join(ROOT, 'tools/poems/fixtures', `${name}.lyrics.txt`), 'utf8');
 const arias = library.entries.filter((e) => e.kind === 'libretto');
 
 const FIXTURES = ['P', 'S', 'T', 'U1', 'U4', 'U5', 'U6', 'r114-song1', 'r114-song2', 'r114-song3', 'r114-song4', 'r114-song5'];

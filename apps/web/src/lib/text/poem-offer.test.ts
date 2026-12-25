@@ -6,18 +6,13 @@
  * edit, and may re-line Lyrics as `adoptPoemLines` does for a scan. (Runes are inert under this suite, so the class
  * is the logic alone; the card that reads it is step 5's, and its walk is step 6's.)
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PoemSource } from '$lib/library/types';
 import { routePoemPage } from './poem-page';
 import type { LoadedPoemLibrary } from './poem-library';
 import { PoemOffer, type OfferDoc } from './poem-offer.svelte';
-
-const ROOT = join(__dirname, '../../../../..');
-const manifest = JSON.parse(readFileSync(join(ROOT, 'data/dictionary-manifest.json'), 'utf8'));
-const library: LoadedPoemLibrary = { ...JSON.parse(readFileSync(join(ROOT, 'data', manifest.poemFiles[0]), 'utf8')), hash: manifest.poemHash };
-const fixture = (name: string): string => readFileSync(join(ROOT, 'tools/poems/fixtures', `${name}.lyrics.txt`), 'utf8');
+import { fixture, library } from './poem-fixtures.support';
 
 class Song implements OfferDoc {
 	readOnly = false;
@@ -97,7 +92,7 @@ describe('walk 1: she sees a card above the field', () => {
 	it('row 114 song 2 fills «Весёлый час» into Poem, unanswered, with the poet and the first line', async () => {
 		await paste(r, SONG2);
 		const src = r.song.poemSource!;
-		expect(src).toMatchObject({ work: '0127a63f', id: '0127a63ffe', poemHash: manifest.poemHash, answered: false, edited: false });
+		expect(src).toMatchObject({ work: '0127a63f', id: '0127a63ffe', poemHash: library.hash, answered: false, edited: false });
 		// the poem's body: its dating line («1830») stays in the library's record and never reaches POEM (step 7, part 3)
 		const koltsov = library.entries.find((e) => e.id === '0127a63ffe')!;
 		expect(r.song.publishedPoem).toBe(koltsov.textModern.replace(/\n\n1830$/, ''));
@@ -270,7 +265,7 @@ describe('walk 4: she taps Not this poem', () => {
 	it('a decline after a reload has no memory of the earlier Lyrics: Poem empties, Lyrics stays as stored', async () => {
 		r.song.inputText = reflowed(SONG2);
 		r.song.publishedPoem = 'POEM';
-		r.song.poemSource = { id: '0127a63ffe', work: '0127a63f', poemHash: manifest.poemHash, start: 0, end: 375, answered: false, edited: false };
+		r.song.poemSource = { id: '0127a63ffe', work: '0127a63f', poemHash: library.hash, start: 0, end: 375, answered: false, edited: false };
 		r.offer.decline();
 		expect(r.song.publishedPoem).toBe('');
 		expect(r.song.inputText).toBe(reflowed(SONG2));
