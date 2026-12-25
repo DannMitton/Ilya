@@ -264,7 +264,8 @@ export function candidates(r: Reading): Candidate[] {
 		for (const q of gu) usedU.add(q[0]);
 		const top = Number(gu.map((q) => q[1]).join(''));
 		const bot = Number(gl.map((q) => q[1]).join(''));
-		const logic = top >= 1 && LOWER_OK.has(bot) && gu.length <= 2 && gl.length <= 2;
+		// 1/1 is no signature a composer writes: on two pages of Sadko (2026-12-25) it was read out of an empty bar's strokes.
+		const logic = top >= 1 && !(top === 1 && bot === 1) && LOWER_OK.has(bot) && gu.length <= 2 && gl.length <= 2;
 		const mean = (g: Peak[]) => g.reduce((t, q) => t + q[3], 0) / g.length;
 		const off = Math.abs(mean(gu) - mean(gl)) * STEP;
 		const marks: Mark[] = [...gu.map((q): Mark => [0, q[0], q[1], q[2], q[3]]), ...gl.map((q): Mark => [2, q[0], q[1], q[2], q[3]])];

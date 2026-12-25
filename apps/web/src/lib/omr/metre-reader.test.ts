@@ -77,6 +77,13 @@ describe('cut', () => {
 });
 
 describe('candidates and state', () => {
+	it('never reads 1/1, which an empty bar’s strokes can look like', () => {
+		const r = blank(40);
+		r.set(10, 0, 1, 0.95);
+		r.set(10, 2, 1, 0.95);
+		expect(state(candidates(r), 0.5, 0.4)).toBeNull();
+	});
+
 	it('reads a figure from the upper and lower seats, and states it above the cut', () => {
 		const cs = candidates(threeFour());
 		expect(cs.map((c) => c.lab)).toEqual(['3/4']);

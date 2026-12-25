@@ -43,6 +43,16 @@ interface Change {
 	letter: string;
 }
 
+/** One way to make a word: the letter changed, and the pieces, from `first` to `last`, whose letters it has. */
+interface Mend {
+	from: string;
+	to: string;
+	change: Change;
+	letters: At[];
+	first: number;
+	last: number;
+}
+
 /** The changes a run of letters allows; `today` is a page in today's spelling, and `pieces` a word of two tokens or more. */
 function changesOf(letters: readonly string[], today: boolean, pieces: boolean): Change[] {
 	const word = letters.join('');
@@ -85,7 +95,8 @@ export function mendPieces(tokens: readonly Token[], isWord: (word: string) => b
 	spans.forEach((_, own) => {
 		if (done.has(own)) return;
 		const known = wordKnown(wordOf(own), isWord) === true;
-		let best: { from: string; to: string; change: Change; letters: At[]; first: number; last: number } | null = null;
+		/** The longest word so far; empty until there is one. */
+		let best: Mend[] = [];
 		let rivals = 0;
 		for (let first = own; first >= 0 && own - first < MOST_PARTS && (first === own || joined(first)); first--) {
 			for (let last = own; last < spans.length && last - first < MOST_PARTS && (last === own || joined(last - 1)); last++) {
@@ -98,15 +109,15 @@ export function mendPieces(tokens: readonly Token[], isWord: (word: string) => b
 					if (change.at < offset || change.at >= offset + at[own].length) continue;
 					const to = [...letters.slice(0, change.at).map((l) => l.c), change.letter, ...letters.slice(change.at + 1).map((l) => l.c)].join('');
 					if ((Array.from(to).length < FEWEST_LETTERS && !/^[тс]ебя$/u.test(to)) || wordKnown(to, isWord) !== true) continue;
-					const longer = best ? letters.length - best.letters.length : 1;
-					if (longer < 0 || (longer === 0 && best?.to === to)) continue;
+					const longer = letters.length - (best[0]?.letters.length ?? 0);
+					if (longer < 0 || (longer === 0 && best[0].to === to)) continue;
 					if (longer > 0) rivals = 0;
 					else rivals++;
-					if (longer > 0) best = { from, to, change, letters, first, last };
+					if (longer > 0) best = [{ from, to, change, letters, first, last }];
 				}
 			}
 		}
-		const found = best as { from: string; to: string; change: Change; letters: At[]; first: number; last: number } | null;
+		const [found] = best;
 		if (!found || rivals > 0) return;
 		const l = found.letters[found.change.at];
 		now[l.token] = changed(now[l.token], l.char, found.change.letter);
