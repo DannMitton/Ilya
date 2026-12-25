@@ -198,9 +198,9 @@ export function syntheticSmuflFont(fontName = 'TestFont'): PreparedSmuflFont {
   /* A7: the five one-glyph parenthesized accidentals are optional glyphs with no registry codepoint, so the
      synthetic face takes Finale Maestro 2.7's own (`FinaleMaestro.json`, `optionalGlyphs`), the product face. */
   const optionalGlyphs: Record<string, { codepoint: string }> = {};
-  for (const [alter, name] of Object.entries(PARENS_GLYPHS)) {
+  for (const name of Object.values(PARENS_GLYPHS)) {
     glyphBBoxes[name] = { bBoxNE: [2.36, 0.5], bBoxSW: [0, -0.5] };
-    optionalGlyphs[name] = { codepoint: `U+${(MAESTRO_PARENS_FROM + MAESTRO_PARENS_ORDER.indexOf(Number(alter))).toString(16).toUpperCase()}` };
+    optionalGlyphs[name] = { codepoint: MAESTRO_PARENS[name] };
   }
   return prepareSmuflFont({
     fontName,
@@ -222,6 +222,11 @@ export function syntheticSmuflFont(fontName = 'TestFont'): PreparedSmuflFont {
   });
 }
 
-/** Finale Maestro 2.7 puts `accidentalFlatParens` at U+F5D5, then natural, sharp, double sharp, double flat. */
-const MAESTRO_PARENS_FROM = 0xf5d5;
-const MAESTRO_PARENS_ORDER = [-1, 0, 1, 2, -2];
+/** Where Finale Maestro 2.7 puts each parenthesized accidental, as its own `FinaleMaestro.json` says (`demo-fixture.test.ts` reads both). */
+export const MAESTRO_PARENS: Readonly<Record<string, string>> = {
+  accidentalFlatParens: 'U+F5D5',
+  accidentalNaturalParens: 'U+F5D6',
+  accidentalSharpParens: 'U+F5D7',
+  accidentalDoubleSharpParens: 'U+F5D8',
+  accidentalDoubleFlatParens: 'U+F5D9',
+};
