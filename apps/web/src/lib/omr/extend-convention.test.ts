@@ -5,8 +5,6 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import { withExtenderMelismas } from '$lib/score/slur-seat';
 import type { PairingMap } from '$lib/score/pairings';
@@ -14,16 +12,13 @@ import { EXTEND_FIELD, hasExtenders, markExtenders } from './extend-convention';
 import { voiceNotes } from './underlay-prepare';
 import { markUnreadBars } from './unread-bars';
 import { writeLyrics, type Word } from './underlay-words';
+import { musicxmlParser } from '../score/ingestion/parse-score.support';
 
 const fixture = readFileSync(new URL('./fixtures/tch-3.musicxml', import.meta.url), 'utf8');
 const sung = voiceNotes(fixture).filter((n) => !n.rest);
 const syl = (k: number, text: string, sustained: boolean) => ({ note: sung[k].ordinal, text, syllabic: 'single' as const, sustained });
 const one = (...s: ReturnType<typeof syl>[]): Word[] => s.map((y) => ({ syllables: [y] }));
 
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const ingestDeps = { scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} }, musicxmlParser } as unknown as IngestDeps;
 async function arrive(xml: string) {
 	const out = await ingestScoreFile(new File([xml], 'song.musicxml', { type: 'application/vnd.recordare.musicxml+xml' }), ingestDeps);

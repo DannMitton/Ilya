@@ -8,8 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff } from './staff-renderer';
@@ -39,7 +38,7 @@ export function curvatureSigns(d: string): Set<number> {
 }
 
 async function render(xml: string): Promise<string> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+	const res = await parseScoreText(xml);
 	const analyzed = analyzeScore(res.score, { fR1: {} }, () => undefined, { generatedAt: '2026-12-08T00:00:00.000Z' });
 	return renderAnalyzedStaff(res.score, analyzed, { font: maestro, fontFamily: 'Finale Maestro', lineGap: 5.5, staffMidY: 60, pxPerWhole: 110, minGap: 14 });
 }

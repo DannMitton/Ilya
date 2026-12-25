@@ -10,8 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, CROSSING_TOLERANCE_CENTS, type NoteCondition, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { CROSSING_TOLERANCE_CENTS, type NoteCondition, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
 import { COMMENT_DEFAULTS, noteFacts, type NoteComment } from './comments';
 import {
@@ -35,13 +34,14 @@ import {
 import { eventPage, placed, runsText } from './acoustic-event-text';
 import { EVENT_CITATIONS, OWED_EVENT_CITATIONS, type EventLine } from './acoustic-event-sources';
 import { ROWS, WORKS, pagesOf, pagesText, shortCitations, type CitedRow } from './comment-sources';
+import { scoreFromText } from '../score/ingestion/parse-score.support';
 
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 let SCORE: ParsedScore;
 beforeAll(async () => {
 	const rel = 'packages/score-parser/src/fixtures/key-changes.musicxml';
 	const xml = readFileSync(join(ROOT, rel), 'utf8');
-	SCORE = (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: rel })).score;
+	SCORE = await scoreFromText(xml, rel);
 });
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });

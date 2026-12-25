@@ -4,21 +4,17 @@
  * page's `scoreText`. What each reader does with a word that has no slot and no cell is read in the report; the two that the
  * singer's notes depend on are run here: the underlay resolver (every other note keeps what it had) and the clitic reader.
  */
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
 import { collectScoreWords, scoreWordsText, buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import type { ScoreWithUnseatedWords } from '$lib/score/unseated-words';
 import { readScoreText } from '$lib/score/clitic-seat';
 import { oneLine } from '$lib/score/row108.support';
+import { fixtureScore } from '../score/ingestion/parse-score.support';
 
-const xml = readFileSync(fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
 async function parse(): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'sunless-01-engraved.musicxml' });
-	return res.score;
+	return fixtureScore('sunless-01-engraved.musicxml');
 }
 const withWords = (score: ParsedScore, ...words: [text: string, at: number][]): ScoreWithUnseatedWords => ({
 	...score,

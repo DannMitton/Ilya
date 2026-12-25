@@ -6,19 +6,18 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
 import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
 import type { ScoreWithUnseatedWords } from '$lib/score/unseated-words';
 import { align, findCliticFolds } from '$lib/score/clitic-seat';
 import { buildSlotQueue } from '$lib/score/pairings';
 import { seatScoreWords } from '$lib/score/score-seat';
+import { musicxmlParser, scoreFromText } from '../score/ingestion/parse-score.support';
 
 const fixture = (name: string) => readFileSync(fileURLToPath(new URL(`../score/ingestion/fixtures/${name}.musicxml`, import.meta.url)), 'utf8');
 async function parse(name: string): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(fixture(name)) as unknown as Document, sourcePath: `${name}.musicxml` });
-	return res.score;
+	return scoreFromText(fixture(name), `${name}.musicxml`);
 }
 const withWord = (score: ParsedScore, text: string, at: number): ScoreWithUnseatedWords => ({
 	...score,
@@ -107,7 +106,6 @@ describe('a clitic fold and a carried word', () => {
 		const { ingestScoreFile } = await import('$lib/score/ingestion/ingest');
 		const { setMiscField } = await import('./misc-field');
 		const { CARRIED_FIELD, encodeCarried } = await import('./carried-words');
-		const musicxmlParser = { canParse: () => true, parse: (input: Record<string, unknown>) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document } as never) };
 		const deps = { scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} }, musicxmlParser } as never;
 		const folds: number[] = [];
 		for (const at of [null, 0, 20, 99]) {

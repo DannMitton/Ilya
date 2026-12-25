@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser, type ScoreParser, type SourceOrigin } from '@ilya/score-parser';
+import { type SourceOrigin } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
 import { readingFile } from '$lib/omr/scan';
-import { parseXml } from './ingestion/mini-dom';
 import { ingestScoreFile, type IngestDeps, type IngestProvenance } from './ingestion/ingest';
 import { formatLabelKey } from './format-label';
+import { musicxmlParser } from './ingestion/parse-score.support';
 
 // QUEUE row 122. The two reader strings are ratified and reused; no string is new.
 
@@ -49,10 +49,6 @@ describe('row 122: a homr reading is named by what the singer dropped', () => {
 
 // The origin signal is the parser's, not a literal. The real parser is fed through the mini DOM, as
 // `no-lyrics-notice.test.ts` does, because vitest has no `DOMParser`.
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const deps = { scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} }, musicxmlParser } as unknown as IngestDeps;
 const homrReading = readFileSync(new URL('../omr/fixtures/tch-1.musicxml', import.meta.url), 'utf8');
 

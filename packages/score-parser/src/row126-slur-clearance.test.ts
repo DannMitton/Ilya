@@ -12,9 +12,7 @@
  * where the clearances are in their real proportions; (d) also runs at 12.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff } from './staff-renderer';
@@ -24,11 +22,11 @@ import { slurPaths, slurSamples, type SlurPath } from './slur-path.test-support'
 const OPTS = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 5.5, staffMidY: 60 };
 
 async function render(xml: string, lineGap = 5.5): Promise<string> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+	const res = await parseScoreText(xml);
 	const analyzed = analyzeScore(res.score, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 	return renderAnalyzedStaff(res.score, analyzed, { ...OPTS, lineGap });
 }
-const FIXTURE = readFileSync(new URL('./fixtures/row126-song1-bars-9-10.musicxml', import.meta.url), 'utf8');
+const FIXTURE = fixtureText('row126-song1-bars-9-10.musicxml');
 
 const arcs = (svg: string): SlurPath[] => slurPaths(svg);
 const samples = slurSamples;

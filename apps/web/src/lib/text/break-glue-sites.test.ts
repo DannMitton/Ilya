@@ -4,8 +4,7 @@
  * The no-break space is written as the escape, never as a literal character.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import { collectScoreWords } from '$lib/score/vowel-resolver';
@@ -15,6 +14,7 @@ import { wordGrid } from '$lib/pipeline';
 import { comparePoem, layOutLikePoem, lyricsSegments, poemSegments } from './poem-compare';
 import { sameWords } from './same-words';
 import { loadShardDictionary } from '../shipped-dictionary.support';
+import { musicxmlParser } from '../score/ingestion/parse-score.support';
 
 beforeAll(loadShardDictionary, 60_000);
 
@@ -27,10 +27,6 @@ const sunless04Shape = `<?xml version="1.0" encoding="UTF-8"?>
 <part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>5</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
 ${note('C', 'я')}${note('D', '#')}${note('E', 'на')}${note('F', 'прав', 'begin')}${note('G', 'ду', 'end')}
 </measure></part></score-partwise>`;
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const inertReader: ScoreReader = { convert: async () => { throw new Error('not reached'); }, dispose: () => {} };
 const deps: IngestDeps = { scoreReader: inertReader, musicxmlParser };
 async function ingest(): Promise<ParsedScore> {

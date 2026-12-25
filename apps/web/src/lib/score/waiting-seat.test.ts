@@ -5,10 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
 import { collectScoreWords, scoreWordsText } from './vowel-resolver';
 import { findCliticFolds, seatCliticFolds } from './clitic-seat';
@@ -16,19 +13,10 @@ import { buildSlotQueue, type PairingMap } from './pairings';
 import { seatScoreWords } from './score-seat';
 import { seatWaitingScore } from './waiting-seat';
 import type { LineData } from '$lib/types';
-
-const xml = readFileSync(
-	fileURLToPath(new URL('./ingestion/fixtures/sunless-01-finale-lone-v.musicxml', import.meta.url)),
-	'utf8',
-);
+import { fixtureScore } from './ingestion/parse-score.support';
 
 async function parse(): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({
-		format: 'musicxml',
-		data: parseXml(xml) as unknown as Document,
-		sourcePath: 'sunless-01-engraved.musicxml',
-	});
-	return res.score;
+	return fixtureScore('sunless-01-finale-lone-v.musicxml');
 }
 
 function poemLines(score: ParsedScore): LineData[] {

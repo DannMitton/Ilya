@@ -13,21 +13,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff, type StaffRenderOptions } from './staff-renderer';
 import { paginateScore, renderSystemSlice } from './page-layout';
 import { drawsKind, isReadScan, SCAN_DRAWN_KINDS, slurEndsAcross } from './printed-marks';
-import type { ParseResult, ParsedScore, VocalLineEvent } from './types';
+import type { ParsedScore, VocalLineEvent } from './types';
 import type { AnalyzedScore } from './analysis-types';
 import { slurArcOf } from './slur-path.test-support';
 
-async function parseText(xml: string): Promise<ParseResult> {
-	return new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
-}
-const FIXTURE = readFileSync(new URL('./fixtures/n188-markings.musicxml', import.meta.url), 'utf8');
+const FIXTURE = fixtureText('n188-markings.musicxml');
 const analyse = (parsed: ParsedScore): AnalyzedScore => analyzeScore(parsed, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 const OPTS: StaffRenderOptions = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMidY: 60 };
 
@@ -56,7 +52,7 @@ const slursOf = (line: readonly VocalLineEvent[]): string[] =>
 
 describe('N.188 parser: printed slurs', () => {
 	it('keeps a slur’s start, its stop, and the partner of each, on the fixture', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const [g4, , b4] = score.vocalLine;
 		expect(g4.slurs).toEqual([{ type: 'start', number: 1, partnerEventId: b4.id }]);
 		expect(b4.slurs).toEqual([{ type: 'stop', number: 1, partnerEventId: g4.id }]);
@@ -64,13 +60,13 @@ describe('N.188 parser: printed slurs', () => {
 	});
 
 	it('keeps `placement` where the file gives one, and only then', async () => {
-		const { score } = await parseText(quarters([N('C', SLUR('start', 1, 'below')), N('D'), N('E', SLUR('stop')), N('F')]));
+		const { score } = await parseScoreText(quarters([N('C', SLUR('start', 1, 'below')), N('D'), N('E', SLUR('stop')), N('F')]));
 		expect(score.vocalLine[0].slurs?.[0].placement).toBe('below');
 		expect(score.vocalLine[2].slurs?.[0]).not.toHaveProperty('placement');
 	});
 
 	it('keeps both ends of a note that stops one slur and starts the next, in document order', async () => {
-		const { score } = await parseText(quarters([N('C', SLUR('start')), N('D', SLUR('stop') + SLUR('start')), N('E', SLUR('stop')), N('F')]));
+		const { score } = await parseScoreText(quarters([N('C', SLUR('start')), N('D', SLUR('stop') + SLUR('start')), N('E', SLUR('stop')), N('F')]));
 		const [c, d, e] = score.vocalLine;
 		expect(d.slurs).toEqual([
 			{ type: 'stop', number: 1, partnerEventId: c.id },
@@ -79,7 +75,7 @@ describe('N.188 parser: printed slurs', () => {
 	});
 
 	it('pairs nested slurs by number: 1 and 2 on the fixture’s third bar', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const bar3 = score.vocalLine.filter((e) => e.measureIndex === 2);
 		const [c5, , a4, g4] = bar3;
 		expect(c5.slurs).toEqual([
@@ -91,7 +87,7 @@ describe('N.188 parser: printed slurs', () => {
 	});
 
 	it('pairing policy a: a start of a number already open abandons the open one, with one warning', async () => {
-		const { score, warnings } = await parseText(quarters([N('C', SLUR('start')), N('D', SLUR('start')), N('E', SLUR('stop')), N('F')]));
+		const { score, warnings } = await parseScoreText(quarters([N('C', SLUR('start')), N('D', SLUR('start')), N('E', SLUR('stop')), N('F')]));
 		const [c, d, e] = score.vocalLine;
 		expect(c.slurs).toEqual([{ type: 'start', number: 1 }]);
 		expect(d.slurs).toEqual([{ type: 'start', number: 1, partnerEventId: e.id }]);
@@ -99,21 +95,21 @@ describe('N.188 parser: printed slurs', () => {
 	});
 
 	it('pairing policy b: a stop with nothing open is left unpaired, with one warning', async () => {
-		const { score, warnings } = await parseText(quarters([N('C'), N('D', SLUR('stop')), N('E'), N('F')]));
+		const { score, warnings } = await parseScoreText(quarters([N('C'), N('D', SLUR('stop')), N('E'), N('F')]));
 		expect(score.vocalLine[1].slurs).toEqual([{ type: 'stop', number: 1 }]);
 		expect(score.carriesPrintedSlurs).toBeUndefined();
 		expect(warnings.filter((w) => w.code === 'slur-ends-unpaired')).toHaveLength(1);
 	});
 
 	it('pairing policy c: an end on a rest is dropped, with a warning, and the slur it belonged to is unpaired', async () => {
-		const { score, warnings } = await parseText(quarters([N('C', SLUR('start')), REST(SLUR('stop')), N('E'), N('F')]));
+		const { score, warnings } = await parseScoreText(quarters([N('C', SLUR('start')), REST(SLUR('stop')), N('E'), N('F')]));
 		expect(score.vocalLine[1].slurs).toBeUndefined();
 		expect(score.vocalLine[0].slurs).toEqual([{ type: 'start', number: 1 }]);
 		expect(warnings.filter((w) => w.code === 'slur-ends-unpaired').length).toBeGreaterThanOrEqual(2);
 	});
 
 	it('pairing policy d: a slur whose two ends land on one note draws nothing and says nothing', async () => {
-		const { score, warnings } = await parseText(quarters([N('C', SLUR('start') + SLUR('stop')), N('D'), N('E'), N('F')]));
+		const { score, warnings } = await parseScoreText(quarters([N('C', SLUR('start') + SLUR('stop')), N('D'), N('E'), N('F')]));
 		expect(score.vocalLine[0].slurs).toEqual([{ type: 'start', number: 1 }, { type: 'stop', number: 1 }]);
 		expect(score.carriesPrintedSlurs).toBeUndefined();
 		expect(warnings.filter((w) => w.code === 'slur-ends-unpaired')).toHaveLength(0);
@@ -122,24 +118,24 @@ describe('N.188 parser: printed slurs', () => {
 	it('A.2a: a slur start on a grace note moves to the next kept note, a stop to the last kept note before it', async () => {
 		const grace = (step: string, slur: string): string => `<note><grace/><pitch><step>${step}</step><octave>4</octave></pitch><type>eighth</type><notations>${slur}</notations></note>`;
 		// grace (start) then C then D (stop): the start lands on C, so the slur is C to D.
-		const a = await parseText(quarters([grace('B', SLUR('start')), N('C'), N('D', SLUR('stop')), N('E'), N('F')]));
+		const a = await parseScoreText(quarters([grace('B', SLUR('start')), N('C'), N('D', SLUR('stop')), N('E'), N('F')]));
 		const [c, d] = a.score.vocalLine;
 		expect(c.slurs).toEqual([{ type: 'start', number: 1, partnerEventId: d.id }]);
 		// the usual grace-to-main slur: both ends end on the one kept note, and draw nothing.
-		const b = await parseText(quarters([N('C'), grace('B', SLUR('start')), N('D', SLUR('stop')), N('E'), N('F')]));
+		const b = await parseScoreText(quarters([N('C'), grace('B', SLUR('start')), N('D', SLUR('stop')), N('E'), N('F')]));
 		const [c2, d2] = b.score.vocalLine;
 		expect(d2.slurs).toEqual([{ type: 'start', number: 1 }, { type: 'stop', number: 1 }]);
 		expect(c2.slurs).toBeUndefined();
 		expect(b.score.carriesPrintedSlurs).toBeUndefined();
 		// a stop on a grace note moves back to the last kept note before it.
-		const c3 = await parseText(quarters([N('C', SLUR('start')), N('D'), grace('E', SLUR('stop')), N('F'), N('G')]));
+		const c3 = await parseScoreText(quarters([N('C', SLUR('start')), N('D'), grace('E', SLUR('stop')), N('F'), N('G')]));
 		const [c4, d4] = c3.score.vocalLine;
 		expect(c4.slurs?.[0].partnerEventId).toBe(d4.id);
 		expect(d4.slurs).toEqual([{ type: 'stop', number: 1, partnerEventId: c4.id }]);
 	});
 
 	it('a score with no slur ends carries no flag and no `slurs` field on any event', async () => {
-		const { score } = await parseText(quarters([N('C'), N('D'), N('E'), N('F')]));
+		const { score } = await parseScoreText(quarters([N('C'), N('D'), N('E'), N('F')]));
 		expect(score.carriesPrintedSlurs).toBeUndefined();
 		expect(score.vocalLine.some((e) => 'slurs' in e)).toBe(false);
 	});
@@ -147,7 +143,7 @@ describe('N.188 parser: printed slurs', () => {
 
 describe('N.188 parser: fermatas on rests', () => {
 	it('keeps a fermata on a rest as it keeps one on a note', async () => {
-		const { score } = await parseText(quarters([N('C', '<fermata/>'), REST('<fermata/>'), N('E'), N('F')]));
+		const { score } = await parseScoreText(quarters([N('C', '<fermata/>'), REST('<fermata/>'), N('E'), N('F')]));
 		expect(score.vocalLine[0].fermata).toEqual({});
 		expect(score.vocalLine[1].type).toBe('rest');
 		expect(score.vocalLine[1].fermata).toEqual({});
@@ -155,22 +151,22 @@ describe('N.188 parser: fermatas on rests', () => {
 	});
 
 	it('an inverted fermata fills `placement` with below; an upright one leaves it unset', async () => {
-		const { score } = await parseText(quarters([N('C', '<fermata type="inverted"/>'), REST('<fermata type="upright"/>'), N('E', '<fermata type="inverted">angled</fermata>'), N('F')]));
+		const { score } = await parseScoreText(quarters([N('C', '<fermata type="inverted"/>'), REST('<fermata type="upright"/>'), N('E', '<fermata type="inverted">angled</fermata>'), N('F')]));
 		expect(score.vocalLine[0].fermata).toEqual({ placement: 'below' });
 		expect(score.vocalLine[1].fermata).toEqual({});
 		expect(score.vocalLine[2].fermata).toEqual({ shape: 'angled', placement: 'below' });
 	});
 
 	it('the fixture’s whole-bar rest keeps its fermata', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const rest = score.vocalLine.find((e) => e.type === 'rest')!;
 		expect(rest.measureIndex).toBe(6);
 		expect(rest.fermata).toEqual({});
 	});
 
 	it('changes no held count: a fermata on a rest holds no note, and no note’s duration, in `noteConditions`’ sustain test', async () => {
-		const withFermata = await parseText(quarters([N('C'), REST('<fermata/>'), N('E'), N('F')]));
-		const without = await parseText(quarters([N('C'), REST(), N('E'), N('F')]));
+		const withFermata = await parseScoreText(quarters([N('C'), REST('<fermata/>'), N('E'), N('F')]));
+		const without = await parseScoreText(quarters([N('C'), REST(), N('E'), N('F')]));
 		const { isLongSustain } = await import('./sustain');
 		const tempos = [{ measureIndex: 0, rhythmicPosition: { fraction: { numerator: 0, denominator: 1 } }, bpm: 60, beatUnit: 'quarter' as const, beatUnitDots: 0 }];
 		const held = (s: ParsedScore): boolean[] => s.vocalLine.filter((e) => e.type === 'note').map((e) => isLongSustain(e, { tempoMarkings: tempos }));
@@ -189,7 +185,7 @@ const underlayBaselines = (svg: string): string[] => [...svg.matchAll(/<text[^>]
 
 describe('N.188 renderer: one arc per printed slur', () => {
 	it('draws one arc for each of the fixture’s five printed slurs, and no derived melisma slur', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const svg = renderAnalyzedStaff(score, analyse(score), OPTS);
 		expect(count(svg, /data-slur-printed="/g)).toBe(5);
 		expect(count(svg, /data-slur="/g)).toBe(0);
@@ -197,7 +193,7 @@ describe('N.188 renderer: one arc per printed slur', () => {
 
 	it('a score that prints no slur still draws the derived melisma slur, on a file', async () => {
 		const bare = FIXTURE.replace(/<slur [^>]*\/>/g, '');
-		const { score } = await parseText(bare);
+		const { score } = await parseScoreText(bare);
 		expect(score.carriesPrintedSlurs).toBeUndefined();
 		const svg = renderAnalyzedStaff(score, analyse(score), OPTS);
 		expect(count(svg, /data-slur="/g)).toBeGreaterThanOrEqual(1);
@@ -212,7 +208,7 @@ describe('N.188 renderer: one arc per printed slur', () => {
 			N('E', SLUR('stop')),
 			N('F'),
 		]);
-		const { score } = await parseText(xml);
+		const { score } = await parseScoreText(xml);
 		const svg = renderAnalyzedStaff(score, analyse(score), OPTS);
 		expect(count(svg, /data-slur-printed="/g)).toBe(1);
 		const m = svg.match(/<path d="M[\d.-]+ [\d.-]+ Q [\d.-]+ ([\d.-]+) [\d.-]+ [\d.-]+[^"]*"[^>]*data-tie="/)!;
@@ -221,7 +217,7 @@ describe('N.188 renderer: one arc per printed slur', () => {
 	});
 
 	it('draws a half slur to each system’s edge when a narrow system forces the break, and neither is cut', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const analyzed = analyse(score);
 		const a = renderSystemSlice(score, analyzed, OPTS, 0, 4, { finalBarline: false, targetWidth: 900 });
 		const b = renderSystemSlice(score, analyzed, OPTS, 5, 7, { finalBarline: true, targetWidth: 900 });
@@ -244,7 +240,7 @@ describe('N.188 renderer: one arc per printed slur', () => {
 	});
 
 	it('the loupe’s leaving half carries `data-slur-runon`; the page’s does not', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const analyzed = analyse(score);
 		const page = renderSystemSlice(score, analyzed, OPTS, 0, 4, { finalBarline: false, targetWidth: 900 });
 		const loupe = renderSystemSlice(score, analyzed, { ...OPTS, runOnTieSp: 3 }, 3, 3, { finalBarline: false });
@@ -254,7 +250,7 @@ describe('N.188 renderer: one arc per printed slur', () => {
 	});
 
 	it('a system between a slur’s two ends draws it edge to edge, and a loupe measure there does too', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const analyzed = analyse(score);
 		const middle = renderSystemSlice(score, analyzed, OPTS, 4, 4, { finalBarline: false, targetWidth: 400 });
 		expect(count(middle, /data-slur-half="through"/g)).toBe(1);
@@ -266,7 +262,7 @@ describe('N.188 renderer: one arc per printed slur', () => {
 	});
 
 	it('a slur whose partner is on no system draws nothing, and raises no error', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		// Corrections deleted the note that ended the long slur.
 		const stop = score.vocalLine.filter((e) => e.measureIndex === 5)[1];
 		const edited: ParsedScore = { ...score, vocalLine: score.vocalLine.filter((e) => e.id !== stop.id) };
@@ -278,7 +274,7 @@ describe('N.188 renderer: one arc per printed slur', () => {
 
 describe('N.188 renderer: note markings and fermatas', () => {
 	it('draws one glyph per marking: two accents, a tenuto, a staccato, a breath mark, two fermatas', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const svg = renderAnalyzedStaff(score, analyse(score), OPTS);
 		expect(count(svg, /data-marking="accent"/g)).toBe(2);
 		expect(count(svg, /data-marking="tenuto"/g)).toBe(1);
@@ -288,7 +284,7 @@ describe('N.188 renderer: note markings and fermatas', () => {
 	});
 
 	it('puts an accent on the side away from the stem when that stays inside the stave, else above the stave', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const analyzed = analyse(score);
 		const svg = renderAnalyzedStaff(score, analyzed, OPTS);
 		const bar2 = score.vocalLine.filter((e) => e.measureIndex === 1);
@@ -302,7 +298,7 @@ describe('N.188 renderer: note markings and fermatas', () => {
 	});
 
 	it('draws a staccato in a space, never on a line', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const svg = renderAnalyzedStaff(score, analyse(score), OPTS);
 		const g = maestro.glyph('articStaccatoAbove');
 		const ph = marks(svg, 'staccato')[0].y; // the baseline
@@ -312,7 +308,7 @@ describe('N.188 renderer: note markings and fermatas', () => {
 	});
 
 	it('puts a fermata above the stave and centred on its note, and over the whole-bar rest too', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const svg = renderAnalyzedStaff(score, analyse(score), OPTS);
 		const staffTop = OPTS.staffMidY! - 2 * OPTS.lineGap!;
 		const fermatas = [...svg.matchAll(/<text data-marking="fermata" x="([^"]*)" y="([^"]*)"/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]) }));
@@ -326,15 +322,15 @@ describe('N.188 renderer: note markings and fermatas', () => {
 	});
 
 	it('an inverted fermata goes below the stave', async () => {
-		const { score } = await parseText(quarters([N('C', '<fermata type="inverted"/>', '<lyric number="1"><syllabic>single</syllabic><text>да</text></lyric>'), N('D'), N('E'), N('F')]));
+		const { score } = await parseScoreText(quarters([N('C', '<fermata type="inverted"/>', '<lyric number="1"><syllabic>single</syllabic><text>да</text></lyric>'), N('D'), N('E'), N('F')]));
 		const svg = renderAnalyzedStaff(score, analyse(score), OPTS);
 		const y = Number(svg.match(/<text data-marking="fermata" x="[^"]*" y="([^"]*)"/)![1]);
 		expect(y).toBeGreaterThan(OPTS.staffMidY! + 2 * OPTS.lineGap!);
 	});
 
 	it('the words under the notes sit on the same baselines with and without the markings', async () => {
-		const { score } = await parseText(FIXTURE);
-		const bare = await parseText(
+		const { score } = await parseScoreText(FIXTURE);
+		const bare = await parseScoreText(
 			FIXTURE.replace(/<articulations>[\s\S]*?<\/articulations>/g, '').replace(/<fermata [^>]*\/>/g, ''),
 		);
 		const withMarks = renderAnalyzedStaff(score, analyse(score), OPTS);
@@ -346,22 +342,22 @@ describe('N.188 renderer: note markings and fermatas', () => {
 	});
 
 	it('a mark above the stave widens the viewBox upward, so nothing clips', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const top = (svg: string): number => Number(svg.match(/viewBox="0 ([\d.-]+)/)![1]);
-		const without = await parseText(FIXTURE.replace(/<articulations>[\s\S]*?<\/articulations>/g, '').replace(/<fermata [^>]*\/>/g, ''));
+		const without = await parseScoreText(FIXTURE.replace(/<articulations>[\s\S]*?<\/articulations>/g, '').replace(/<fermata [^>]*\/>/g, ''));
 		const t1 = top(renderAnalyzedStaff(score, analyse(score), OPTS));
 		const t0 = top(renderAnalyzedStaff(without.score, analyse(without.score), OPTS));
 		expect(t1).toBeLessThanOrEqual(t0);
 	});
 
 	it('marks pass clicks through to the note under them', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const svg = renderAnalyzedStaff(score, analyse(score), OPTS);
 		for (const m of svg.matchAll(/<text data-marking="[^"]*"[^>]*>/g)) expect(m[0]).toContain('pointer-events="none"');
 	});
 
 	it('draws the same markings without a font, as plain shapes (c-D6)', async () => {
-		const { score } = await parseText(FIXTURE);
+		const { score } = await parseScoreText(FIXTURE);
 		const kinds = (svg: string): string[] => [...svg.matchAll(/data-marking="([^"]*)"/g)].map((m) => m[1]);
 		const plain = renderAnalyzedStaff(score, analyse(score), {});
 		expect(kinds(plain)).toEqual(kinds(renderAnalyzedStaff(score, analyse(score), { font: maestro, fontFamily: 'Finale Maestro' })));
@@ -381,8 +377,8 @@ describe('N.188 section D: the kinds drawn on a score read from a scan', () => {
 	});
 
 	it('a homr-stamped file reads as a scan; a plain one does not', async () => {
-		const scan = await parseText(stamped(FIXTURE));
-		const plain = await parseText(FIXTURE);
+		const scan = await parseScoreText(stamped(FIXTURE));
+		const plain = await parseScoreText(FIXTURE);
 		expect(scan.score.source.origin).toBe('homr-musicxml-from-image');
 		expect(isReadScan(scan.score)).toBe(true);
 		expect(isReadScan(plain.score)).toBe(false);
@@ -391,8 +387,8 @@ describe('N.188 section D: the kinds drawn on a score read from a scan', () => {
 	});
 
 	it('draws the slurs, the accents, and the fermatas, and no staccato, tenuto, or breath mark, on the scan; the plain file draws all of them', async () => {
-		const scan = await parseText(stamped(FIXTURE));
-		const plain = await parseText(FIXTURE);
+		const scan = await parseScoreText(stamped(FIXTURE));
+		const plain = await parseScoreText(FIXTURE);
 		const s = renderAnalyzedStaff(scan.score, analyse(scan.score), OPTS);
 		const p = renderAnalyzedStaff(plain.score, analyse(plain.score), OPTS);
 		expect(count(s, /data-slur-printed="/g)).toBe(5);
@@ -408,8 +404,8 @@ describe('N.188 section D: the kinds drawn on a score read from a scan', () => {
 
 	it('draws no derived melisma slur on a scan, even on a melisma the print leaves unslurred', async () => {
 		const bare = stamped(FIXTURE.replace(/<slur [^>]*\/>/g, ''));
-		const scan = await parseText(bare);
-		const plain = await parseText(bare.replace('homr', 'MuseScore'));
+		const scan = await parseScoreText(bare);
+		const plain = await parseScoreText(bare.replace('homr', 'MuseScore'));
 		expect(scan.score.carriesPrintedSlurs).toBeUndefined();
 		expect(count(renderAnalyzedStaff(scan.score, analyse(scan.score), OPTS), /data-slur="/g)).toBe(0);
 		// the same notes and syllables from a file that is not a scan: the derived slur is Ilya's rule, and it is drawn
@@ -419,7 +415,7 @@ describe('N.188 section D: the kinds drawn on a score read from a scan', () => {
 	it('the in-tree homr pages carry no slur, accent, or staccato on the VOICE part: the marks are the piano’s', async () => {
 		for (const name of ['tch-1', 'tch-2', 'tch-3', 'sun3-2']) {
 			const xml = readFileSync(new URL(`../../../apps/web/src/lib/omr/fixtures/${name}.musicxml`, import.meta.url), 'utf8');
-			const { score } = await parseText(xml);
+			const { score } = await parseScoreText(xml);
 			expect(isReadScan(score)).toBe(true);
 			expect(score.vocalPart.partId).toBe('P1');
 			expect(score.vocalLine.some((e) => e.slurs || e.articulations?.some((a) => a !== 'breath-mark'))).toBe(false);

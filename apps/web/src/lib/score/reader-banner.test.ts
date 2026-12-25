@@ -12,18 +12,13 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
-import { MusicXmlScoreParser, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { ingestScoreFile, readerNoticeKey, scanNotice, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte';
 import { t } from '$lib/i18n';
+import { musicxmlParser } from './ingestion/parse-score.support';
 
 const xml = readFileSync(fileURLToPath(new URL('./ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const inert: ScoreReader = { convert: async () => { throw new Error('not reached'); }, dispose: () => {} };
 const deps: IngestDeps = { scoreReader: inert, musicxmlParser };
 const originOf = async (text: string) => {

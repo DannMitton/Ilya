@@ -2,8 +2,7 @@
  * Marks the page drew wrongly, found by the code audit (N.204 units b and c), each from a small score written here.
  */
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { renderSystemSlice } from './page-layout';
@@ -30,7 +29,7 @@ async function score(beats: number, unit: number, ...bars: string[]): Promise<Pa
 		return `<measure number="${i + 1}">${attributes}${notes}</measure>`;
 	});
 	const xml = `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1">${measures.join('')}</part></score-partwise>`;
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
+	return scoreFromText(xml);
 }
 const draw = (s: ParsedScore, options: Record<string, unknown> = OPTS): string =>
 	renderSystemSlice(s, analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-12-24T00:00:00.000Z' }), options, 0, s.measures.length - 1, { finalBarline: true });

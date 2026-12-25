@@ -49,17 +49,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import {
-	MusicXmlScoreParser,
-	analyzeScore,
-	demoProfile,
-	renderAnalyzedStaff,
-	type ParsedScore,
-	type VowelResolver,
-} from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { analyzeScore, demoProfile, renderAnalyzedStaff, type ParsedScore, type VowelResolver } from '@ilya/score-parser';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { scoreFromText } from '../score/ingestion/parse-score.support';
 
 const FIXTURE_PATH = join(
 	__dirname,
@@ -94,12 +87,7 @@ function vowelFromVerse2(parsed: ParsedScore): VowelResolver {
 
 async function parseFixture(): Promise<ParsedScore> {
 	const xml = readFileSync(FIXTURE_PATH, 'utf8');
-	const result = await new MusicXmlScoreParser().parse({
-		format: 'musicxml',
-		data: parseXml(xml) as unknown as Document,
-		sourcePath: 'sunless-01-engraved.musicxml',
-	});
-	return result.score;
+	return scoreFromText(xml, 'sunless-01-engraved.musicxml');
 }
 
 describe('renderAnalyzedStaff approval: real MusicXML fixture (sunless-01-engraved)', () => {

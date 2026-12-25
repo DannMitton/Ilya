@@ -26,12 +26,12 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
+import { type ParsedScore } from '@ilya/score-parser';
 import { isCyrillicVerse, vowelsPerNote } from '$lib/omr/vowels-per-note';
 import { EXTEND_FIELD, hasExtenders } from '$lib/omr/extend-convention';
 import type { ScoreReader } from '$lib/reader/score-reader';
-import { parseXml } from './mini-dom';
 import { ingestScoreFile, type IngestDeps } from './ingest';
+import { musicxmlParser } from './parse-score.support';
 
 const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: process.cwd() }).toString().trim();
 const TRACKED = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT }).toString().split('\0').filter(Boolean);
@@ -387,10 +387,6 @@ describe('the fixtures against their truth', () => {
  * and not in the cloud tree, so the desk runs this check over them on the Mac.
  */
 describe('the tracked files, after arrival through the real parser', () => {
-	const musicxmlParser: ScoreParser = {
-		canParse: () => true,
-		parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-	};
 	const inertReader: ScoreReader = {
 		convert: async () => {
 			throw new Error('not reached');

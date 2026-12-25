@@ -7,8 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import type { StaffRenderOptions } from './staff-renderer';
@@ -28,8 +27,7 @@ async function parse(bars: string[][]): Promise<ParsedScore> {
 		)
 		.join('');
 	const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1">${measures}</part></score-partwise>`;
-	const r = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
-	return r.score;
+	return scoreFromText(xml);
 }
 const N = (step: string, slur?: 'start' | 'stop'): string =>
 	`<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type>${slur ? `<notations><slur type="${slur}" number="1"/></notations>` : ''}</note>`;

@@ -4,11 +4,8 @@
  * at several page widths, including the last system that is left short.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, analyzeScore, chooseClef, paginateScore, renderSystemSlice, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, chooseClef, paginateScore, renderSystemSlice, type ParsedScore } from '@ilya/score-parser';
 import { demoProfileUnmeasured } from '../../../../../packages/score-parser/src/demo-fixture';
-import { parseXml } from './ingestion/mini-dom';
 import { ENGRAVING_DEFAULTS as E } from './engraving';
 import {
 	bundleRenderOptions,
@@ -20,18 +17,10 @@ import {
 	systemMarkup,
 } from './loupe-render';
 import type { LoupeRenderBundle } from './loupe-render-bundle';
-
-const xml = readFileSync(
-	fileURLToPath(new URL('./ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)),
-	'utf8',
-);
+import { fixtureScore } from './ingestion/parse-score.support';
 
 async function bundle(): Promise<LoupeRenderBundle> {
-	const { score } = await new MusicXmlScoreParser().parse({
-		format: 'musicxml',
-		data: parseXml(xml) as unknown as Document,
-		sourcePath: 'sunless-01-engraved.musicxml',
-	});
+	const score = await fixtureScore('sunless-01-engraved.musicxml');
 	const readingScore: ParsedScore = score;
 	return {
 		readingScore,

@@ -6,10 +6,7 @@
  * tempo) and the engraved Sunless no. 1, which prints *Andante tranquillo*.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, resolveTempo, type ParsedScore, type VoiceProfileSnapshot } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { resolveTempo, type ParsedScore, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { render } from 'svelte/server';
 import { t } from '$lib/i18n';
 import TempoReceipt from './TempoReceipt.svelte';
@@ -22,12 +19,7 @@ import { buildProvenanceLegend, TEMPO_ESTIMATED } from '$lib/provenance';
 import { beatGlyph, beatName, DOT } from './beat-glyph';
 import { beatChips, clampBpm, convertBpm, resetLabelKey, tempoFigure, tempoSource, withSingerTempo } from './singer-tempo';
 import { TempoUi, tempoUi } from './tempo-ui.svelte';
-
-async function load(name: string): Promise<ParsedScore> {
-	const xml = readFileSync(fileURLToPath(new URL(`../score/ingestion/fixtures/${name}`, import.meta.url)), 'utf8');
-	const { score } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: name });
-	return score;
-}
+import { fixtureScore } from '../score/ingestion/parse-score.support';
 
 const profile: VoiceProfileSnapshot = {
 	fR1: { a: 650, u: 300 },
@@ -44,7 +36,7 @@ const deps = (language: 'en' | 'fr' = 'en'): HeadlineDeps => ({
 });
 
 describe('a song with no printed tempo (Tchaikovsky, 3/8)', async () => {
-	const score = await load('tchaikovsky-op38-3-voice.musicxml');
+	const score = await fixtureScore('tchaikovsky-op38-3-voice.musicxml');
 
 	it('is estimated: the dotted quarter at 60 to 72, from the 3/8 time signature', () => {
 		const r = resolveTempo(score)!;
@@ -142,7 +134,7 @@ describe('a song with no printed tempo (Tchaikovsky, 3/8)', async () => {
 });
 
 describe('a song with a printed tempo word keeps its own sentence (Sunless no. 1)', async () => {
-	const score = await load('sunless-01-engraved.musicxml');
+	const score = await fixtureScore('sunless-01-engraved.musicxml');
 
 	it('is inferred from the word, and the sentence is headlineInferred', () => {
 		expect(resolveTempo(score)!.provenance).toBe('inferred');
@@ -238,7 +230,7 @@ describe('the pieces the sentence and the receipt are made of', () => {
 });
 
 describe('a tempo printed as a word or as a figure (N.204 unit l, D3 and D9)', async () => {
-	const score = await load('tchaikovsky-op38-3-voice.musicxml');
+	const score = await fixtureScore('tchaikovsky-op38-3-voice.musicxml');
 	const at = { measureIndex: 0, rhythmicPosition: { fraction: { numerator: 0, denominator: 1 } } };
 	const worded = { ...score, tempoWords: [{ ...at, text: 'Andante con moto' }] } as unknown as ParsedScore;
 	const marked = { ...score, tempoMarkings: [{ ...at, bpm: 80, beatUnit: 'half', beatUnitDots: 0 }] } as unknown as ParsedScore;

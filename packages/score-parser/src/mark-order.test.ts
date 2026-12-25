@@ -13,9 +13,7 @@
  * Maestro (brief, Definitions).
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
@@ -34,12 +32,7 @@ const LINE_GAP = 12;
 const MID = 60;
 const OPTS: StaffRenderOptions = { font: maestro, fontFamily: 'Finale Maestro', lineGap: LINE_GAP, staffMidY: MID };
 
-const FIXTURE = readFileSync(new URL('./fixtures/mark-order.musicxml', import.meta.url), 'utf8');
-
-async function parseText(xml: string): Promise<ParsedScore> {
-	const r = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
-	return r.score;
-}
+const FIXTURE = fixtureText('mark-order.musicxml');
 
 const analyse = (parsed: ParsedScore): AnalyzedScore =>
 	analyzeScore(parsed, { fR1: {} }, () => undefined, { generatedAt: '2026-12-08T00:00:00.000Z' });
@@ -179,7 +172,7 @@ interface Case {
 }
 
 async function cases(xml = FIXTURE): Promise<{ svg: Record<'up' | 'down', string>; all: Case[] }> {
-	const score = await parseText(xml);
+	const score = await scoreFromText(xml);
 	const analyzed = analyse(score);
 	const svg = { up: '', down: '' };
 	const all: Case[] = [];
@@ -306,7 +299,7 @@ describe('lane 118: the printed detached-legato', () => {
 				`$1<note><pitch><step>C</step><octave>5</octave></pitch><duration>5</duration><type>whole</type><notations><articulations>${arts}</articulations></notations></note>`,
 			);
 		const kinds = async (arts: string): Promise<string[]> => {
-			const score = await parseText(xml(arts));
+			const score = await scoreFromText(xml(arts));
 			const svg = renderAnalyzedStaff(score, withStems(score, analyse(score), false), OPTS);
 			return drawnMarks(svg).sort((a, b) => a.bottom - b.bottom).map((m) => `${m.kind}:${shape(m)}`);
 		};
@@ -319,7 +312,7 @@ describe('lane 118: the printed detached-legato', () => {
 
 describe('lane 118: the slur reads every mark drawn', () => {
 	it('out.top and out.bottom bound every mark of each note, after the sort and the expansion', async () => {
-		const score: ParsedScore = await parseText(FIXTURE);
+		const score: ParsedScore = await scoreFromText(FIXTURE);
 		for (const up of [true, false]) {
 			const placed = score.vocalLine.map((ev, i) => ({ ev, x: 40 + 30 * i }));
 			const yOf = (ev: VocalLineEvent): number => MID - LINE_GAP * pitchSp(ev.pitch!.step, ev.pitch!.octave);

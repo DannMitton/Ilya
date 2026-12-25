@@ -7,13 +7,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
 import { ingestScoreFile } from './ingestion/ingest';
 import { findCliticFolds } from './clitic-seat';
+import { musicxmlParser } from './ingestion/parse-score.support';
 
 const text = readFileSync(fileURLToPath(new URL('./ingestion/fixtures/sunless-01-finale-lone-v.musicxml', import.meta.url)), 'utf8');
-const musicxmlParser: ScoreParser = { canParse: () => true, parse: (i) => new MusicXmlScoreParser().parse({ ...i, data: parseXml(i.data as string) as unknown as Document }) };
 
 describe('findCliticFolds, before and after arrival', () => {
 	it('finds the lone «в» in the file as Finale printed it, and finds nothing in the file after arrival', async () => {

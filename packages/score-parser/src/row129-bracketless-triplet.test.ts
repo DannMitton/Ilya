@@ -4,9 +4,7 @@
  * the missing bracket leaves.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff } from './staff-renderer';
@@ -14,7 +12,7 @@ import { numeralBox, tupletGroups } from './tuplet-bracket';
 import { slurPaths, slurYAt } from './slur-path.test-support';
 
 async function render(xml: string): Promise<string> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+	const res = await parseScoreText(xml);
 	const analyzed = analyzeScore(res.score, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 	return renderAnalyzedStaff(res.score, analyzed, { font: maestro, fontFamily: 'Finale Maestro', lineGap: 5.5, staffMidY: 60 });
 }
@@ -109,7 +107,7 @@ describe('row 129: the slur has only the numeral to clear', () => {
 
 	it('the slur at bar 10 of song 1 ends at the head and the beam, where the bracket line held it higher', async () => {
 		// Before this row the second slur of the fixture began at y 39.33 raised to the bracket's line, 31.33 (`f93b9e5`+), and its numeral stood off-centre at x 557.47.
-		const xml = readFileSync(new URL('./fixtures/row126-song1-bars-9-10.musicxml', import.meta.url), 'utf8');
+		const xml = fixtureText('row126-song1-bars-9-10.musicxml');
 		const svg = await render(xml);
 		const a = arcs(svg)[2];
 		expect(a.y1).toBeGreaterThan(31.33);

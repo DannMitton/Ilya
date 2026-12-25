@@ -6,9 +6,7 @@
  * over a bare triplet numeral near its right end (drop) or near its middle (truth). Stave: the shipping 5.5 px.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff } from './staff-renderer';
@@ -20,11 +18,11 @@ import { SLUR_NUMERAL_CLEAR_SP } from './ties-and-slurs';
 const LG = 5.5;
 
 async function render(xml: string): Promise<string> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+	const res = await parseScoreText(xml);
 	const analyzed = analyzeScore(res.score, { fR1: {} }, () => undefined, { generatedAt: '2026-12-08T00:00:00.000Z' });
 	return renderAnalyzedStaff(res.score, analyzed, { font: maestro, fontFamily: 'Finale Maestro', lineGap: LG, staffMidY: 60, pxPerWhole: 110, minGap: 14 }); // the app's spacing (`ENGRAVING_DEFAULTS`)
 }
-const fixture = (name: string): string => readFileSync(new URL(`./fixtures/${name}.musicxml`, import.meta.url), 'utf8');
+const fixture = (name: string): string => fixtureText(`${name}.musicxml`);
 const riseSp = (a: SlurPath): number => (Math.abs(a.h) * SLUR_RISE_PER_H) / LG;
 const spanSp = (a: SlurPath): number => (a.x2 - a.x1) / LG;
 const numerals = (svg: string) => [...svg.matchAll(/<g data-tuplet="\d+"><text x="([\d.-]+)" y="([\d.-]+)"/g)].map((m) => numeralBox({ midX: +m[1], yBr: +m[2] - 3.5 }));

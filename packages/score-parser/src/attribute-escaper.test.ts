@@ -5,8 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff, type StaffRenderOptions } from './staff-renderer';
@@ -20,7 +19,7 @@ const xmlAttr = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&
 async function parse(measures: Array<{ number: string; notes: string }>): Promise<ParsedScore> {
 	const body = measures.map((m, i) => `<measure number="${xmlAttr(m.number)}">${i === 0 ? ATTRS : ''}${m.notes}</measure>`).join('');
 	const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1">${body}</part></score-partwise>`;
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
+	return scoreFromText(xml);
 }
 /** A sharp quarter note with a supplied id, so the accidental is drawn and tagged `data-of-event`. */
 const sharp = (id: string, lyric = ''): string =>

@@ -3,19 +3,13 @@
  * dictionary, the two fixtures, their texts, and a score built in code for
  * the marks no fixture carries (`text/poem-first-seat.test.ts`'s pattern).
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { collectScoreWords, scoreWordsText } from './vowel-resolver';
 import type { PairingMap } from './pairings';
+import { fixtureScore, scoreFromText } from './ingestion/parse-score.support';
 
-const FIXTURES = join(__dirname, 'ingestion/fixtures');
-
-export async function loadFixture(file: string): Promise<ParsedScore> {
-	const xml = readFileSync(join(FIXTURES, file), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: file })).score;
-}
+export { fixtureScore as loadFixture } from './ingestion/parse-score.support';
 
 /**
  * Sunless 1 as repaired from the desk's extract, every bar (brief r5 steps 8 and 10): one vowel per note, 96 voice notes,
@@ -86,5 +80,5 @@ export async function buildScore(notes: NoteSpec[]): Promise<ParsedScore> {
 		)
 		.join('');
 	const xml = `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1">${body}</part></score-partwise>`;
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'built.musicxml' })).score;
+	return scoreFromText(xml, 'built.musicxml');
 }

@@ -15,13 +15,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import { buildUnderlayResolvers, collectScoreWords } from '$lib/score/vowel-resolver';
 import type { WordStackData } from '$lib/types';
 import { loadShardDictionary } from './shipped-dictionary.support';
+import { musicxmlParser } from './score/ingestion/parse-score.support';
 
 const FIXTURES = join(__dirname, 'score/ingestion/fixtures');
 
@@ -92,13 +92,9 @@ describe('the lookup-only twins', () => {
 });
 
 describe('the old spelling under the notes', () => {
-	const parser: ScoreParser = {
-		canParse: () => true,
-		parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-	};
 	const deps: IngestDeps = {
 		scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} } as never,
-		musicxmlParser: parser,
+		musicxmlParser,
 	};
 	const load = async (file: string): Promise<ParsedScore> => {
 		const out = await ingestScoreFile(new File([readFileSync(join(FIXTURES, file), 'utf8')], file), deps);

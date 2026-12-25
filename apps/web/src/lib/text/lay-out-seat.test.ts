@@ -13,28 +13,16 @@
  * control is still the same text in one line.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
 import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
 import { seatScoreWords } from '$lib/score/score-seat';
 import { layOutLikePoem } from './poem-compare';
 import { sameWords } from './same-words';
-
-const xml = readFileSync(
-	fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)),
-	'utf8',
-);
+import { fixtureScore } from '../score/ingestion/parse-score.support';
 
 async function parse(): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({
-		format: 'musicxml',
-		data: parseXml(xml) as unknown as Document,
-		sourcePath: 'sunless-01-engraved.musicxml',
-	});
-	return res.score;
+	return fixtureScore('sunless-01-engraved.musicxml');
 }
 
 describe('laying Lyrics out in the poem\'s lines against the score\'s own seat', () => {

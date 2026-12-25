@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser, type ScoreParser, type SourceOrigin } from '@ilya/score-parser';
+import { type SourceOrigin } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
 import { readingFile } from '$lib/omr/scan';
-import { parseXml } from './ingestion/mini-dom';
 import { ingestScoreFile, noLyricsNoticeKey, type IngestDeps, type IngestProvenance } from './ingestion/ingest';
+import { musicxmlParser } from './ingestion/parse-score.support';
 
 // QUEUE row 95. The strings are ratified by Dann (2026-10-14 16:36 to 16:37).
 // French apostrophes are typographic (U+2019), as every French value in
@@ -26,10 +26,6 @@ describe('row 95: which wordless message an arrival draws', () => {
 // Row 121. The singer's scan route hands its reading back as a `.musicxml` file, which ingests as
 // `via: 'direct'`; the score's own origin is what says it is a scan. The real parser is fed through the
 // mini DOM, as `diction-fold-live.test.ts` does, because vitest has no `DOMParser`.
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const deps = { scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} }, musicxmlParser } as unknown as IngestDeps;
 const homrReading = readFileSync(new URL('../omr/fixtures/tch-1.musicxml', import.meta.url), 'utf8');
 

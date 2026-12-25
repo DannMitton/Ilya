@@ -9,8 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { renderSystemSlice } from './page-layout';
@@ -18,12 +17,9 @@ import type { ParsedScore } from './types';
 
 const OPTS = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMidY: 60 };
 
-async function parseXmlText(xml: string): Promise<ParsedScore> {
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
-}
-const gap = (): Promise<ParsedScore> => parseXmlText(readFileSync(new URL('./fixtures/underlay-gap.musicxml', import.meta.url), 'utf8'));
+const gap = (): Promise<ParsedScore> => scoreFromText(fixtureText('underlay-gap.musicxml'));
 const tchaikovsky = (): Promise<ParsedScore> =>
-	parseXmlText(readFileSync(new URL('../../../docs/sessions/measure-phase1_r1_2026-10-02/tchaikovsky-op38-3-voice.musicxml', import.meta.url), 'utf8'));
+	scoreFromText(readFileSync(new URL('../../../docs/sessions/measure-phase1_r1_2026-10-02/tchaikovsky-op38-3-voice.musicxml', import.meta.url), 'utf8'));
 const draw = (s: ParsedScore, extra: Record<string, unknown> = {}): string => {
 	const a = analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 	return renderSystemSlice(s, a, { ...OPTS, ...extra }, 0, s.measures.length - 1, { finalBarline: true });

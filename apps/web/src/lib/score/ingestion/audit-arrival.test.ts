@@ -1,17 +1,12 @@
 /** N.204, the last of the audit's blockers and arrival faults: rows b-B1, b-B2, f-D-delta2, and f-F4-3, each through the seam a file passes. */
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ScoreParser } from '@ilya/score-parser';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import { processText } from '$lib/pipeline';
 import { buildSlotQueue } from '$lib/score/pairings';
 import { buildUnderlayResolvers, collectScoreWords } from '$lib/score/vowel-resolver';
 import { ingestScoreFile } from './ingest';
-import { parseXml } from './mini-dom';
+import { musicxmlParser } from './parse-score.support';
 
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const scoreReader: ScoreReader = { convert: async () => { throw new Error('not reached'); }, dispose: () => {} };
 async function arrive(name: string, text: string) {
 	const out = await ingestScoreFile(new File([text], name), { scoreReader, musicxmlParser });

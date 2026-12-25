@@ -8,12 +8,11 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { collectScoreWords } from '$lib/score/vowel-resolver';
 import { placeOf } from './join-pages';
 import { kindOf, seatTokens, type NotePlace, type Seat, type Token } from './underlay-seat';
 import { sewWords, writeLyrics, type Word } from './underlay-words';
+import { parseScoreText } from '../score/ingestion/parse-score.support';
 
 /** A seat made by hand: a syllable on `note`, or a joint, extender, or mark. */
 function seat(text: string, note: number | null = null, offset = 0): Seat {
@@ -324,7 +323,7 @@ describe('from homr\'s reading of Tchaikovsky op. 38 no. 3 to the words the pars
 	const notes = voiceNotes(fixture);
 	const pitched = notes.filter((n) => !n.rest);
 	const parse = async (xml: string) =>
-		new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'tch-3.musicxml' });
+		parseScoreText(xml, 'tch-3.musicxml');
 
 	// «Средь шумного бала, и гѣ звучитъ!» as the print divides it, on the first ten sung notes.
 	const at = (k: number) => pitched[k].ordinal;

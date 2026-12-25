@@ -1,13 +1,12 @@
 /** MELODY's pages of a tracked score as one hash, for the two tests that pin them. Test support: nothing in the app imports this. */
 import type { Language } from '$lib/i18n';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyzeScore, MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, type ParsedScore } from '@ilya/score-parser';
 import { ENGRAVING_DEFAULTS } from '$lib/score/engraving';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { paginateMelody } from './melody-pages';
+import { scoreFromFile } from '../score/ingestion/parse-score.support';
 
 export const REPO = fileURLToPath(new URL('../../../../../', import.meta.url));
 const PAGE = { pageWidth: 624, pageHeight: 727 };
@@ -28,8 +27,7 @@ export const STROPHIC_FIXTURES: readonly string[] = [
 
 /** A tracked `.musicxml`, by its path from the repository's root. */
 export async function parseTracked(rel: string): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(readFileSync(join(REPO, rel), 'utf8')) as unknown as Document } as never);
-	return res.score;
+	return scoreFromFile(join(REPO, rel));
 }
 
 /** The pages as MELODY draws them: through the function the page calls (`paginateMelody`), with no later verse built. */

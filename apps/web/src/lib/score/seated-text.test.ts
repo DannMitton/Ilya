@@ -26,11 +26,8 @@ import { reseatByDiff } from './reseat';
 import { seatedTextDiff } from './seated-text';
 import { applyHeal, healLog, planHeal } from './heal';
 import { wordGrid } from '$lib/pipeline';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
 import { findCliticFolds, isCliticSeated, seatCliticFolds } from './clitic-seat';
+import { fixtureScore } from './ingestion/parse-score.support';
 
 const NOW = '2026-09-21T00:00:00.000Z';
 
@@ -211,17 +208,7 @@ describe('N.160 step 3, the heal that writes', () => {
 
 describe('N.160 step 3, the clitic seat recognizes a healed note', () => {
 	it('«В бью» from a capitalized poem is the fold\'s «в бью», so a reload rewrites nothing', async () => {
-		const xml = readFileSync(
-			fileURLToPath(new URL('./ingestion/fixtures/sunless-01-finale-lone-v.musicxml', import.meta.url)),
-			'utf8',
-		);
-		const parsed = (
-			await new MusicXmlScoreParser().parse({
-				format: 'musicxml',
-				data: parseXml(xml) as unknown as Document,
-				sourcePath: 'sunless-01-engraved.musicxml',
-			})
-		).score;
+				const parsed = await fixtureScore('sunless-01-finale-lone-v.musicxml');
 		const [fold] = findCliticFolds(parsed, 1);
 		expect(fold.seat[0].cyrillic).toBe('в\u00a0бью');
 		const seated = seatCliticFolds(parsed, {});

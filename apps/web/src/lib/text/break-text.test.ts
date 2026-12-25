@@ -5,10 +5,6 @@
  * (the fixture `score-seat.test.ts` reads), whose sung verse fills Lyrics as one line of 39 words.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
 import { processText, splitIntoPreLines } from '$lib/pipeline';
 import { wordsOf } from '$lib/syntactic-break.support';
@@ -16,12 +12,12 @@ import { insertBreak, removeBreak, tokenEndOffset, unitStart, BREAK_MARK } from 
 import { unitEnd } from './syntactic-break-unit';
 import { unitWordsFromStacks } from './syntactic-break-adapters';
 import { loadShardDictionary } from '../shipped-dictionary.support';
+import { fixtureScore } from '../score/ingestion/parse-score.support';
 
 let song1 = '';
 beforeAll(async () => {
 	loadShardDictionary();
-	const xml = readFileSync(fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
-	const { score } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'sunless-01-engraved.musicxml' });
+	const score = await fixtureScore('sunless-01-engraved.musicxml');
 	song1 = scoreWordsText(collectScoreWords(score, 1));
 }, 60_000);
 

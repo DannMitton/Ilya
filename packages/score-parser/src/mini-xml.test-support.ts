@@ -8,6 +8,9 @@
  * tests import it here, and the app's tests reach it through
  * `apps/web/src/lib/score/ingestion/mini-dom.ts`.
  */
+import { readFileSync } from 'node:fs';
+import { MusicXmlScoreParser } from './musicxml-parser';
+import type { ParsedScore, ParseResult } from './types';
 
 type MiniNode = { t: 'e'; el: MiniEl } | { t: 't'; s: string };
 
@@ -96,3 +99,10 @@ function parseXml(src: string): MiniEl {
 
 export { MiniEl, parseXml };
 export type { MiniNode };
+
+export const parseScoreText = (xml: string): Promise<ParseResult> => new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document });
+export const scoreFromText = async (xml: string): Promise<ParsedScore> => (await parseScoreText(xml)).score;
+
+/** A kept file of `src/fixtures`, by its name with the extension: its text, and its score. */
+export const fixtureText = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+export const fixtureScore = (name: string): Promise<ParsedScore> => scoreFromText(fixtureText(name));

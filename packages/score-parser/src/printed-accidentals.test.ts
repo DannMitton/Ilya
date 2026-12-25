@@ -6,8 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { columnInk, inkMetrics, newAccidentalCarry, renderAnalyzedStaff } from './staff-renderer';
@@ -18,10 +17,10 @@ import type { ParsedScore, ParseWarning } from './types';
 const OPTS = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMidY: 60, clef: 'treble' as const };
 
 async function parseText(xml: string): Promise<{ score: ParsedScore; warnings: ParseWarning[] }> {
-	const r = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+	const r = await parseScoreText(xml);
 	return { score: r.score, warnings: r.warnings };
 }
-const FIXTURE = readFileSync(new URL('./fixtures/a7-printed-accidentals.musicxml', import.meta.url), 'utf8');
+const FIXTURE = fixtureText('a7-printed-accidentals.musicxml');
 const SUN3_2 = readFileSync(new URL('../../../apps/web/src/lib/omr/fixtures/sun3-2.musicxml', import.meta.url), 'utf8');
 const analyse = (s: ParsedScore) => analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-12-07T00:00:00.000Z' });
 const draw = (s: ParsedScore): string => renderAnalyzedStaff(s, analyse(s), OPTS);

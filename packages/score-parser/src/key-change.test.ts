@@ -10,8 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff } from './staff-renderer';
@@ -26,7 +25,7 @@ const OPTS = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMi
 
 async function parse(path: string): Promise<ParsedScore> {
 	const xml = readFileSync(new URL(path, import.meta.url), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
+	return scoreFromText(xml);
 }
 const analyse = (s: ParsedScore) => analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 const fixture = (): Promise<ParsedScore> => parse('./fixtures/key-changes.musicxml');
@@ -220,8 +219,8 @@ describe('a song with no key change renders as it did before this lane', () => {
 
 describe('the barline at a key change is the one the source prints (Gould p. 92)', () => {
 	const load = async (edit: (xml: string) => string): Promise<ParsedScore> => {
-		const xml = edit(readFileSync(new URL('./fixtures/key-changes.musicxml', import.meta.url), 'utf8'));
-		return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
+		const xml = edit(fixtureText('key-changes.musicxml'));
+		return scoreFromText(xml);
 	};
 	const DOUBLE = '<barline location="right"><bar-style>light-light</bar-style></barline>';
 	/** Bar 4's closing barline, in the source (the fixture's bar 5 changes key). */

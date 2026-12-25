@@ -3,20 +3,16 @@
  * continues a word, on the Cyrillic row only, and leaves the string's box alone.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, analyzeScore, chooseClef, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, chooseClef, type ParsedScore } from '@ilya/score-parser';
 import { demoProfileUnmeasured } from '../../../../../packages/score-parser/src/demo-fixture';
-import { parseXml } from './ingestion/mini-dom';
 import { ENGRAVING_DEFAULTS as E } from './engraving';
 import { renderLoupeMeasure } from './loupe-render';
 import { firstSungSyllable, withLeadingHyphen } from './loupe-lead-hyphen';
 import type { LoupeRenderBundle } from './loupe-render-bundle';
-
-const xml = readFileSync(fileURLToPath(new URL('./ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
+import { fixtureScore } from './ingestion/parse-score.support';
 
 async function bundle(types?: (ids: { id: string }[]) => Record<string, 'whole' | 'start' | 'middle' | 'end'>): Promise<LoupeRenderBundle> {
-	const { score } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'sunless-01-engraved.musicxml' });
+	const score = await fixtureScore('sunless-01-engraved.musicxml');
 	const readingScore: ParsedScore = score;
 	return {
 		readingScore,

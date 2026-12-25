@@ -3,9 +3,7 @@
  * a slur below, outside the bar's count, with no underlay. Fixture: `fixtures/grace-notes.musicxml`.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import { renderSystemSlice, sliceWidth } from './page-layout';
@@ -16,10 +14,7 @@ import type { ParsedScore } from './types';
 
 const OPTS = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMidY: 60 };
 
-async function parseXmlText(xml: string): Promise<ParsedScore> {
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
-}
-const fixture = (): Promise<ParsedScore> => parseXmlText(readFileSync(new URL('./fixtures/grace-notes.musicxml', import.meta.url), 'utf8'));
+const fixture = (): Promise<ParsedScore> => scoreFromText(fixtureText('grace-notes.musicxml'));
 const analyse = (s: ParsedScore) => analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 const draw = (s: ParsedScore, a = 0, b = s.measures.length - 1): string => renderSystemSlice(s, analyse(s), OPTS, a, b, { finalBarline: b === s.measures.length - 1 });
 const groups = (svg: string): string[] => [...svg.matchAll(/<g data-grace="([^"]*)"/g)].map((m) => m[1]);
@@ -120,7 +115,7 @@ describe('primitive mode (no font loaded)', () => {
 
 describe('accidentals', () => {
 	it('judges a grace note by the same carry as a note, and lets it govern the rest of the bar', async () => {
-		const s = await parseXmlText(`<score-partwise><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><grace/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><type>eighth</type></note><note><pitch><step>F</step><octave>4</octave></pitch><duration>8</duration><type>half</type></note><note><pitch><step>F</step><octave>4</octave></pitch><duration>8</duration><type>half</type></note></measure></part></score-partwise>`);
+		const s = await scoreFromText(`<score-partwise><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><grace/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><type>eighth</type></note><note><pitch><step>F</step><octave>4</octave></pitch><duration>8</duration><type>half</type></note><note><pitch><step>F</step><octave>4</octave></pitch><duration>8</duration><type>half</type></note></measure></part></score-partwise>`);
 		// the grace F sharp states a sharp; the principal F natural then needs a natural, and the bar ends holding F natural.
 		expect(accidentalStateAtEndOf(s, 0, 0)).toEqual({ F4: 0 });
 		const svg = draw(s);
@@ -133,7 +128,7 @@ describe('repeats', () => {
 		const bar = (n: number, extra: string, notes: string): string => `<measure number="${n}">${n === 1 ? '<attributes><divisions>4</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>' : ''}${extra}${notes}</measure>`;
 		const note = (s: string, g = false): string => (g ? `<note><grace/><pitch><step>${s}</step><octave>4</octave></pitch><type>eighth</type></note>` : `<note><pitch><step>${s}</step><octave>4</octave></pitch><duration>16</duration><type>whole</type></note>`);
 		const xml = `<score-partwise><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1">${bar(1, '<barline location="left"><repeat direction="forward"/></barline>', note('B', true) + note('C'))}${bar(2, '<barline location="right"><repeat direction="backward"/></barline>', note('D'))}</part></score-partwise>`;
-		const s = await parseXmlText(xml);
+		const s = await scoreFromText(xml);
 		const out = scoreInPerformanceOrder(s);
 		expect(out.reordered).toBe(true);
 		expect(out.score.vocalLine.filter((e) => e.id === 'm0-0-1')).toHaveLength(2);

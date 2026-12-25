@@ -10,8 +10,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Recognizer } from 'homr-web';
-import { MusicXmlScoreParser, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
 import { seatScoreWords } from '$lib/score/score-seat';
 import { processText } from '$lib/pipeline';
@@ -26,6 +24,7 @@ import { scanStamp } from './underlay-switch';
 import { ingestScoreFile, noticeText, scanNotice, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ReadUnderlay, UnderlayPage } from './underlay-page';
 import type { Word } from './underlay-words';
+import { musicxmlParser, parseScoreText } from '../score/ingestion/parse-score.support';
 
 const xmlOf = (name: string) => readFileSync(new URL(`./fixtures/${name}.musicxml`, import.meta.url), 'utf8');
 const PAGES = ['tch-1', 'tch-2', 'tch-3'].map(xmlOf);
@@ -76,10 +75,6 @@ async function read(underlay: ReadUnderlay | undefined, n = 3, withStaves = true
 	return result.musicXml;
 }
 
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const ingestDeps = { scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} }, musicxmlParser } as unknown as IngestDeps;
 
 async function arrive(f: File) {
@@ -89,7 +84,7 @@ async function arrive(f: File) {
 }
 
 async function parse(musicXml: string) {
-	return new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(musicXml) as unknown as Document, sourcePath: 'song.musicxml' });
+	return parseScoreText(musicXml, 'song.musicxml');
 }
 
 afterEach(() => vi.restoreAllMocks());

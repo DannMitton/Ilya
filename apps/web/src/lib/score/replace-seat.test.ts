@@ -28,8 +28,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
 import { collectScoreWords, scoreWordsText } from './vowel-resolver';
 import { seatCliticFolds } from './clitic-seat';
@@ -37,6 +36,7 @@ import { buildSlotQueue, mergeOnUpload, type PairingMap } from './pairings';
 import { seatScoreWords } from './score-seat';
 import { reseatOnReplace } from './replace-seat';
 import type { LineData } from '$lib/types';
+import { scoreFromText } from './ingestion/parse-score.support';
 
 const original = readFileSync(
 	fileURLToPath(new URL('./ingestion/fixtures/sunless-01-finale-lone-v.musicxml', import.meta.url)),
@@ -44,12 +44,7 @@ const original = readFileSync(
 );
 
 async function parse(xml: string): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({
-		format: 'musicxml',
-		data: parseXml(xml) as unknown as Document,
-		sourcePath: 'sunless-01-engraved.musicxml',
-	});
-	return res.score;
+	return scoreFromText(xml, 'sunless-01-engraved.musicxml');
 }
 
 /** The nth `<note>` of the vocal part (`P1`) is the nth event of its `vocalLine`, rests included. */

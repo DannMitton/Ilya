@@ -9,12 +9,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, analyzeScore, prepareSmuflFont, renderAnalyzedStaff, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, prepareSmuflFont, renderAnalyzedStaff, type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { buildSlotQueue, melismaIds, syllableTargetIds, toggleMelisma, type PairingMap } from '$lib/score/pairings';
 import { mergeOnUploadObserving, observedTargets, slurContinuationIds } from '$lib/score/slur-seat';
 import { loadShardDictionary } from '../shipped-dictionary.support';
+import { scoreFromText } from './ingestion/parse-score.support';
 
 const STATIC = join(__dirname, '../../../static');
 
@@ -31,8 +31,7 @@ const doc = (bars: string[]) =>
 		.join('')}</part></score-partwise>`;
 
 async function parse(bars: string[]): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(doc(bars)) as unknown as Document } as never);
-	return res.score;
+	return scoreFromText(doc(bars));
 }
 
 const BAR1 = [note({ step: 'C', oct: 4 }), note({ step: 'D', oct: 4 }), note({ step: 'E', oct: 4 })].join('');

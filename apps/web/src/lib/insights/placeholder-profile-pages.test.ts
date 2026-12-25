@@ -4,10 +4,7 @@
  * with no sampled vowel and no typed edge, for each of the five declared types.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, analyzeScore, noteConditions, scoreInPerformanceOrder, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { analyzeScore, noteConditions, scoreInPerformanceOrder, type ParsedScore } from '@ilya/score-parser';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
@@ -19,10 +16,10 @@ import { verdictLine } from './verdict';
 import { singerBlocks } from './singer-blocks';
 import { vowelTurns } from './singer-page';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
+import { fixtureScore } from '../score/ingestion/parse-score.support';
 
-const xml = readFileSync(fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
 const parse = async (): Promise<ParsedScore> =>
-	(await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'sunless-01-engraved.musicxml' })).score;
+	await fixtureScore('sunless-01-engraved.musicxml');
 
 async function chain(voiceType: string) {
 	const adapted = buildVoiceProfileSnapshot({}, undefined, undefined, undefined, voiceType);

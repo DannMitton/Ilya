@@ -50,9 +50,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, analyzeScore, noteConditions, pitchToMidi, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, noteConditions, pitchToMidi, type ParsedScore } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
 import { placeholderVowels } from '$lib/analysis/placeholder-line';
@@ -76,6 +75,7 @@ import { noScoreBlocks, notesBlock, singerBlocks, type PlacedBlock } from './sin
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 import { isGenericMethodKey, methodLineKey, placeholderLabel, restsOnSamples } from './identity';
 import { loadShardDictionary } from '../shipped-dictionary.support';
+import { scoreFromText } from '../score/ingestion/parse-score.support';
 
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 const BASELINE = fileURLToPath(new URL('./insights-blocks-baseline.json', import.meta.url));
@@ -118,7 +118,7 @@ function oneVerseScores(): string[] {
 
 async function parse(rel: string): Promise<ParsedScore> {
 	const xml = readFileSync(join(ROOT, rel), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: rel })).score;
+	return scoreFromText(xml, rel);
 }
 
 const fill = (s: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);

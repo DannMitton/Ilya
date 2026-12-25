@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ParsedScore, SyllableInfo, VerseSyllable, VocalLineEvent } from './types';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureScore } from './mini-xml.test-support';
 import { sungVerseNumbers, verseGapBars, verseView } from './verses';
 
 // ── Synthetic-score helpers (shape mirrors the parser fixtures) ─────
@@ -147,19 +145,15 @@ describe('sungVerseNumbers: a line with no Cyrillic letter is not a verse (strop
 	});
 });
 
-async function fixture(name: string) {
-	const xml = readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
-}
 const wordsIn = (s: ParsedScore, bar: number) => s.vocalLine.filter((e) => e.measureIndex === bar && e.type === 'note').map((e) => e.syllable?.text ?? null);
 
 describe('verseView on strophic-repeat.musicxml (strophic lane A, D2)', () => {
 	it('gives three verses', async () => {
-		expect(sungVerseNumbers(await fixture('strophic-repeat.musicxml'))).toEqual([1, 2, 3]);
+		expect(sungVerseNumbers(await fixtureScore('strophic-repeat.musicxml'))).toEqual([1, 2, 3]);
 	});
 
 	it('in verses 2 and 3, the refrain bars carry verse 1\'s syllables', async () => {
-		const s = await fixture('strophic-repeat.musicxml');
+		const s = await fixtureScore('strophic-repeat.musicxml');
 		for (const v of [2, 3]) {
 			const view = verseView(s, v);
 			for (const bar of [7, 8]) expect(wordsIn(view, bar)).toEqual(wordsIn(s, bar));
@@ -168,16 +162,16 @@ describe('verseView on strophic-repeat.musicxml (strophic lane A, D2)', () => {
 	});
 
 	it('in verse 2, the second passage bar\'s second note has no syllable and the third bar\'s two notes each have one', async () => {
-		const view = verseView(await fixture('strophic-repeat.musicxml'), 2);
+		const view = verseView(await fixtureScore('strophic-repeat.musicxml'), 2);
 		expect(wordsIn(view, 4).slice(0, 2)).toEqual(['Лес', null]);
 		expect(wordsIn(view, 5).slice(0, 2)).toEqual(['зо', 'лот']);
-		const v1 = verseView(await fixture('strophic-repeat.musicxml'), 1);
+		const v1 = verseView(await fixtureScore('strophic-repeat.musicxml'), 1);
 		expect(wordsIn(v1, 4).slice(0, 2)).toEqual(['ре', 'кой']);
 		expect(wordsIn(v1, 5).slice(0, 2)).toEqual(['Свет', null]);
 	});
 
 	it('no sung note in any view lacks a syllable except the continuations the file has', async () => {
-		const s = await fixture('strophic-repeat.musicxml');
+		const s = await fixtureScore('strophic-repeat.musicxml');
 		// the second passage bar (index 4), note 2, in verses 2 and 3; the third (index 5), note 2, in verse 1; the fourth (index 6), note 2, in every verse (the slur).
 		const allowed: Record<number, Array<[number, number]>> = { 1: [[5, 1], [6, 1]], 2: [[4, 1], [6, 1]], 3: [[4, 1], [6, 1]] };
 		for (const v of [1, 2, 3]) {
@@ -194,7 +188,7 @@ describe('verseView on strophic-repeat.musicxml (strophic lane A, D2)', () => {
 	});
 
 	it('renumbers every syllable of a view to verse 1, with no versesInfo, and leaves ids, bars, and pitches alone', async () => {
-		const s = await fixture('strophic-repeat.musicxml');
+		const s = await fixtureScore('strophic-repeat.musicxml');
 		const view = verseView(s, 3);
 		expect(view.vocalLine.map((e) => e.id)).toEqual(s.vocalLine.map((e) => e.id));
 		expect(view.measures).toBe(s.measures);
@@ -209,7 +203,7 @@ describe('verseView on strophic-repeat.musicxml (strophic lane A, D2)', () => {
 	});
 
 	it('does not touch the score it is given', async () => {
-		const s = await fixture('strophic-repeat.musicxml');
+		const s = await fixtureScore('strophic-repeat.musicxml');
 		const before = JSON.stringify(s);
 		verseView(s, 2);
 		expect(JSON.stringify(s)).toBe(before);

@@ -4,13 +4,13 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, sungVerseNumbers, verseView, type ParsedScore, type ScoreParser, type SyllableInfo, type VocalLineEvent } from '@ilya/score-parser';
-import { parseXml } from './mini-dom';
+import { sungVerseNumbers, verseView, type ParsedScore, type SyllableInfo, type VocalLineEvent } from '@ilya/score-parser';
 import { ingestScoreFile, type IngestDeps } from './ingest';
 import { foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay } from './underlay-count';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import type { ScoreReader } from '$lib/reader/score-reader';
+import { musicxmlParser } from './parse-score.support';
 
 const syl = (text: string, type: SyllableInfo['type'] = 'whole'): SyllableInfo => ({ id: `s-${text}`, text, type, verseNumber: 1, wordContext: text }) as SyllableInfo;
 const note = (id: string, text?: string, type: SyllableInfo['type'] = 'whole', extra: Record<string, unknown> = {}): VocalLineEvent =>
@@ -21,7 +21,6 @@ const texts = (score: ParsedScore) => score.vocalLine.map((e) => e.syllable?.tex
 describe('blocker 1: a later verse is counted only over the notes it owns', () => {
 	const dir = fileURLToPath(new URL('../../../../../../packages/score-parser/src/fixtures/', import.meta.url));
 	const files = readdirSync(dir).filter((f) => /^(strophic-|repeat-one-verse).*\.musicxml$/.test(f));
-	const musicxmlParser: ScoreParser = { canParse: () => true, parse: (i) => new MusicXmlScoreParser().parse({ ...i, data: parseXml(i.data as string) as unknown as Document }) };
 	const deps: IngestDeps = { scoreReader: { convert: async () => '', dispose: () => {} } as unknown as ScoreReader, musicxmlParser };
 	const arrive = async (f: string): Promise<ParsedScore> => {
 		const out = await ingestScoreFile(new File([readFileSync(dir + f, 'utf8')], f), deps);
@@ -150,7 +149,6 @@ describe('fix 6: the record says what happened', () => {
 
 describe('round 3, fix A: the base verse is counted over the bars it shows', () => {
 	const dir = fileURLToPath(new URL('../../../../../../packages/score-parser/src/fixtures/', import.meta.url));
-	const musicxmlParser: ScoreParser = { canParse: () => true, parse: (i) => new MusicXmlScoreParser().parse({ ...i, data: parseXml(i.data as string) as unknown as Document }) };
 	const deps: IngestDeps = { scoreReader: { convert: async () => '', dispose: () => {} } as unknown as ScoreReader, musicxmlParser };
 
 	it('a second ending lettered as verse 2: verse 1 is counted over bars 1 to 3 only, and nothing is recorded for it', async () => {
@@ -198,7 +196,6 @@ describe('round 3, the ruling: a failed gate seats the verse as 5594904b seated 
 	// Lane 159 re-took the fixture's «туман и» notes: the и reads [ɨ] after the hard [n] (Grayson pp. 102-103); nothing else moved.
 	// Lane 169 re-took it again: the 22 «всё» notes read [ˈfʲsʲo], a labial softened by the soft dental (Grayson p. 277); nothing else moved.
 	const base = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/base-5594904b-strophic-seating.json', import.meta.url)), 'utf8')) as Record<string, Record<string, Array<[string, string | null, string | null]>>>;
-	const musicxmlParser: ScoreParser = { canParse: () => true, parse: (i) => new MusicXmlScoreParser().parse({ ...i, data: parseXml(i.data as string) as unknown as Document }) };
 	const deps: IngestDeps = { scoreReader: { convert: async () => '', dispose: () => {} } as unknown as ScoreReader, musicxmlParser };
 	const files = Object.keys(base);
 

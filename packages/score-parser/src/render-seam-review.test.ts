@@ -3,9 +3,7 @@
  * renderer, each shown here by a test written before its fix.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureScore } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { paginateScore } from './page-layout';
 import { layoutColumns, TACET_REST } from './staff-renderer';
@@ -13,10 +11,6 @@ import { renderScoreOf, derivedId } from './render-score';
 import { systemSeam } from './render-seam';
 import type { ParsedScore } from './types';
 
-async function load(name: string): Promise<ParsedScore> {
-	const xml = readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
-}
 const TEXT = { label: (k: number) => `Verse ${k}`, tag: (bar: string, k: number) => `${bar} · verse ${k}` };
 const labels = (svg: string) => [...svg.matchAll(/<text data-verse-label="(\d+)" x="([-\d.]+)"/g)].map((m) => ({ k: Number(m[1]), x: Number(m[2]) }));
 
@@ -29,7 +23,7 @@ function pages(score: ParsedScore, width: number) {
 
 describe('fix 1: the label over a pass that begins on a rest', () => {
 	it('stands at the rest, not at the system edge', async () => {
-		const p = await load('strophic-repeat.musicxml');
+		const p = await fixtureScore('strophic-repeat.musicxml');
 		// the passage's first note (source bar 3, first event) becomes a rest, in every verse
 		const first = p.vocalLine.find((e) => e.measureIndex === 3)!;
 		const at = p.vocalLine.indexOf(first);
@@ -55,7 +49,7 @@ describe('fix 1: the label over a pass that begins on a rest', () => {
 
 describe('fix 2: the label over a tacet bar in a system that does not start at bar 0', () => {
 	it('stands over the tacet bar at a narrow page', async () => {
-		const p = await load('strophic-tacet-boundary.musicxml');
+		const p = await fixtureScore('strophic-tacet-boundary.musicxml');
 		const { r, out } = pages(p, 200);
 		const k2 = out.systems.filter((s) => labels(s.svg).some((l) => l.k === 2));
 		expect(k2).toHaveLength(1);
@@ -74,7 +68,7 @@ describe('fix 2: the label over a tacet bar in a system that does not start at b
 
 describe('fix 3: two tacet bars that meet at a pass boundary', () => {
 	it('the second tacet column pays the width the first one owes', async () => {
-		const p = await load('strophic-tacet-boundary.musicxml');
+		const p = await fixtureScore('strophic-tacet-boundary.musicxml');
 		const r = renderScoreOf(p);
 		const lineGap = 12;
 		const { columns } = layoutColumns(r.score, { lineGap, breakRunsAt: r.boundaries });
@@ -87,7 +81,7 @@ describe('fix 3: two tacet bars that meet at a pass boundary', () => {
 
 describe('follow-up fix 4: a bar printed only as a later pass stays live', () => {
 	it('the second ending is live under its source ids, and its system names its source bar', async () => {
-		const p = await load('strophic-volta.musicxml');
+		const p = await fixtureScore('strophic-volta.musicxml');
 		const { r, out } = pages(p, 624);
 		expect(r.bars.map((b) => b.live ?? false)).toEqual([false, false, false, false, false, false, false, true, false]);
 		const ending = p.vocalLine.filter((e) => e.measureIndex === 4).map((e) => e.id);
@@ -113,7 +107,7 @@ describe('follow-up fix 4: a bar printed only as a later pass stays live', () =>
 
 describe('follow-up 2, fix 1: an ending sung on two later passes has one live copy', () => {
 	it('endings "1" and "2, 3": the second ending prints on passes 2 and 3, and only its first copy is live', async () => {
-		const p = await load('strophic-volta-23.musicxml');
+		const p = await fixtureScore('strophic-volta-23.musicxml');
 		const { r, out } = pages(p, 624);
 		expect(r.bars.map((b) => b.source)).toEqual([0, 1, 2, 3, 0, 1, 2, 4, 0, 1, 2, 4, 5]);
 		expect(r.bars.map((b) => b.live ?? false)).toEqual([false, false, false, false, false, false, false, true, false, false, false, false, false]);

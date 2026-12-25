@@ -7,20 +7,16 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore, type ParseWarning, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from './mini-dom';
+import { type ParsedScore, type ParseWarning } from '@ilya/score-parser';
 import { ingestScoreFile, type IngestDeps } from './ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { t } from '$lib/i18n';
+import { musicxmlParser } from './parse-score.support';
 
 const fixture = (name: string): string => readFileSync(fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)), 'utf8');
 const parserFixture = (name: string): string => readFileSync(fileURLToPath(new URL(`../../../../../../packages/score-parser/src/fixtures/${name}`, import.meta.url)), 'utf8');
 
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const inertReader: ScoreReader = { convert: async () => { throw new Error('not reached'); }, dispose: () => {} };
 const deps: IngestDeps = { scoreReader: inertReader, musicxmlParser };
 

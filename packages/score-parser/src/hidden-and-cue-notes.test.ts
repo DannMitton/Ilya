@@ -5,8 +5,7 @@
  * Every kept note keeps its id, and no two events share one.
  */
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
 import type { StaffRenderOptions } from './staff-renderer';
@@ -28,9 +27,6 @@ const HID = ' print-object="no"';
 const tie = (t: 'start' | 'stop'): string => `<tie type="${t}"/><notations><tied type="${t}"/></notations>`;
 const slur = (t: 'start' | 'stop'): string => `<notations><slur type="${t}" number="1"/></notations>`;
 
-async function parse(xml: string): Promise<ParseResult> {
-	return new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
-}
 const ids = (r: ParseResult): string[] => r.score.vocalLine.map((e) => e.id);
 const unique = (r: ParseResult): boolean => new Set(ids(r)).size === ids(r).length;
 const leftOut = (r: ParseResult) => r.warnings.filter((w) => /not print/.test(w.message));
@@ -41,7 +37,7 @@ const draws = (r: ParseResult): void => {
 
 describe('step 1: hidden and cue notes add no event', () => {
 	it('a vocal note marked print-object="no" is not drawn or counted; the cursor still moves', async () => {
-		const r = await parse(doc(N('C') + N('D', HID) + N('E') + N('F')));
+		const r = await parseScoreText(doc(N('C') + N('D', HID) + N('E') + N('F')));
 		expect(ids(r)).toEqual(['m0-0-1', 'm0-1-2', 'm0-3-4']);
 		expect(unique(r)).toBe(true);
 		expect(leftOut(r)).toHaveLength(1);
@@ -51,20 +47,20 @@ describe('step 1: hidden and cue notes add no event', () => {
 
 	it('a hidden whole rest in a second voice adds no rest on beat 1, and no id is shared', async () => {
 		const hiddenRest = `<backup><duration>4</duration></backup><note${HID}><rest/><duration>4</duration><voice>2</voice><type>whole</type></note>`;
-		const r = await parse(doc(N('C') + N('D') + N('E') + N('F') + hiddenRest));
+		const r = await parseScoreText(doc(N('C') + N('D') + N('E') + N('F') + hiddenRest));
 		expect(ids(r)).toEqual(['m0-0-1', 'm0-1-4', 'm0-1-2', 'm0-3-4']);
 		expect(r.score.vocalLine.filter((e) => e.type === 'rest')).toHaveLength(0);
 		expect(unique(r)).toBe(true);
 	});
 
 	it('a cue note adds no event', async () => {
-		const r = await parse(doc(N('C') + CUE('D') + N('E') + N('F')));
+		const r = await parseScoreText(doc(N('C') + CUE('D') + N('E') + N('F')));
 		expect(ids(r)).toEqual(['m0-0-1', 'm0-1-2', 'm0-3-4']);
 		expect(unique(r)).toBe(true);
 	});
 
 	it('a hidden note carrying a lyric adds no event and no syllable', async () => {
-		const r = await parse(doc(N('C', '', '', 'ла') + N('D', HID, '', 'ли') + N('E', '', '', 'лу') + N('F')));
+		const r = await parseScoreText(doc(N('C', '', '', 'ла') + N('D', HID, '', 'ли') + N('E', '', '', 'лу') + N('F')));
 		expect(ids(r)).toEqual(['m0-0-1', 'm0-1-2', 'm0-3-4']);
 		expect(r.score.vocalLine.map((e) => e.syllable?.text ?? '')).toEqual(['ла', 'лу', '']);
 	});
@@ -73,12 +69,12 @@ describe('step 1: hidden and cue notes add no event', () => {
 		const lyric = (n: number, t: string): string => `<lyric number="${n}"><syllabic>single</syllabic><text>${t}</text></lyric>`;
 		const D = `<note${HID}><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type>${lyric(2, 'x')}</note>`;
 		const E = `<note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type>${lyric(3, 'y')}</note>`;
-		const r = await parse(doc(N('C', '', '', 'ла') + D + E + N('F')));
+		const r = await parseScoreText(doc(N('C', '', '', 'ла') + D + E + N('F')));
 		expect(r.score.vocalLine.find((e) => e.syllable?.text === 'y')?.syllable?.verseNumber).toBe(2);
 	});
 
 	it('supplied ids: a hidden note that repeats a kept note’s id does not refuse the file’s ids', async () => {
-		const r = await parse(doc('<note id="a"><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>' + `<note id="a"${HID}><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>` + N('E') + N('F')));
+		const r = await parseScoreText(doc('<note id="a"><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>' + `<note id="a"${HID}><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>` + N('E') + N('F')));
 		expect(ids(r)[0]).toBe('a');
 		expect(r.warnings.filter((w) => w.code === 'duplicate-note-ids')).toHaveLength(0);
 	});
@@ -92,7 +88,7 @@ describe('step 1: the other end of a tie or slur on a hidden note', () => {
 		['a slur start on a hidden note', doc(N('C', HID, slur('start')) + N('D') + N('E', '', slur('stop')) + N('F'))],
 		['a slur stop on a hidden note', doc(N('C', '', slur('start')) + N('D') + N('E', HID, slur('stop')) + N('F'))],
 	])('%s: the visible end keeps what the file wrote, ids are unique, and the page draws', async (_label, xml) => {
-		const r = await parse(xml);
+		const r = await parseScoreText(xml);
 		expect(ids(r)).toHaveLength(3);
 		expect(unique(r)).toBe(true);
 		expect(() => draws(r)).not.toThrow();
@@ -102,15 +98,15 @@ describe('step 1: the other end of a tie or slur on a hidden note', () => {
 describe('step 1: grace notes beside hidden notes', () => {
 	const GRACE = (attrs = '', inner = ''): string => `<note${attrs}><grace/><pitch><step>G</step><octave>4</octave></pitch><type>eighth</type>${inner}</note>`;
 	it('a hidden or cue grace note is dropped, and its slur start is not carried', async () => {
-		const hidden = await parse(doc(GRACE(HID, slur('start')) + N('C') + N('D', '', slur('stop')) + N('E') + N('F')));
+		const hidden = await parseScoreText(doc(GRACE(HID, slur('start')) + N('C') + N('D', '', slur('stop')) + N('E') + N('F')));
 		expect(hidden.score.graceNotes ?? []).toHaveLength(0);
 		expect(hidden.score.vocalLine.every((e) => !(e.slurs ?? []).some((s) => s.type === 'start'))).toBe(true);
-		const cue = await parse(doc(`<note><grace/><cue/><pitch><step>G</step><octave>4</octave></pitch><type>eighth</type></note>` + N('C') + N('D') + N('E') + N('F')));
+		const cue = await parseScoreText(doc(`<note><grace/><cue/><pitch><step>G</step><octave>4</octave></pitch><type>eighth</type></note>` + N('C') + N('D') + N('E') + N('F')));
 		expect(cue.score.graceNotes ?? []).toHaveLength(0);
 	});
 
 	it('a visible grace note before a hidden principal takes the next kept note', async () => {
-		const r = await parse(doc(N('C') + GRACE() + N('D', HID) + N('E') + N('F')));
+		const r = await parseScoreText(doc(N('C') + GRACE() + N('D', HID) + N('E') + N('F')));
 		expect(r.score.graceNotes?.map((g) => g.principalId)).toEqual(['m0-1-2']);
 	});
 });

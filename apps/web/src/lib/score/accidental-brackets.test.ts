@@ -5,14 +5,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { analyzeScore, MusicXmlScoreParser, prepareSmuflFont, renderAnalyzedStaff, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { analyzeScore, prepareSmuflFont, renderAnalyzedStaff, type ParsedScore } from '@ilya/score-parser';
 import { BarLayer } from './bar-layer';
 import { CorrectionVerbs } from './correction-verbs.svelte';
 import { lineWithGraceStops } from './grace-layer';
 import { UndoHistory } from './undo-history.svelte';
 import { applyCorrections, clearCorrection, type CorrectionMap } from './correction';
 import type { Cursor } from './entry';
+import { scoreFromText } from './ingestion/parse-score.support';
 
 const fonts = new URL('../../../static/fonts/', import.meta.url);
 const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
@@ -26,7 +26,7 @@ const NAME: Record<number, string> = {
 };
 
 async function parse(xml: string): Promise<ParsedScore> {
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
+	return scoreFromText(xml);
 }
 
 /** What each note draws, by id, on a score. */

@@ -5,11 +5,11 @@
  * notes through the donor, and where no transcription is passed the notes keep the stage reading.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './score/ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { buildUnderlayResolvers, vowelOfSyllable } from './score/vowel-resolver';
 import { processText } from '$lib/pipeline';
 import { loadShardDictionary } from './shipped-dictionary.support';
+import { scoreFromText } from './score/ingestion/parse-score.support';
 
 beforeAll(() => loadShardDictionary());
 
@@ -23,7 +23,7 @@ async function seat(syllables: Syl[]): Promise<ParsedScore> {
 		return `<measure number="${i + 1}">${attrs}${notes.slice(i * 4, i * 4 + 4).join('')}</measure>`;
 	}).join('');
 	const xml = `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1">${measures}</part></score-partwise>`;
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'rhyme.musicxml' })).score;
+	return scoreFromText(xml, 'rhyme.musicxml');
 }
 
 const SONG: Syl[] = [['глу', 'begin'], ['бо', 'middle'], ['кой', 'end'], ['вы', 'begin'], ['со', 'middle'], ['кий', 'end']];

@@ -7,12 +7,11 @@
  * session cannot read `~/Downloads`.
  */
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { processText } from '$lib/pipeline';
 import { buildSlotQueue, mergeOnUpload, syllableTargetIds } from '$lib/score/pairings';
 import { shouldSeatFirstTranscription } from '$lib/score/first-seat';
 import { lyricsTakesPoem } from './witness-lines';
+import { scoreFromText } from '../score/ingestion/parse-score.support';
 
 const note = (step: string, type: string, duration: number) =>
 	`<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>${duration}</duration><type>${type}</type></note>`;
@@ -23,9 +22,7 @@ ${note('C', 'quarter', 2)}${note('D', 'quarter', 2)}${note('E', 'quarter', 2)}${
 <measure number="2">${note('G', 'half', 4)}<note><rest/><duration>4</duration><type>half</type></note></measure></part></score-partwise>`;
 
 async function score() {
-	return (
-		await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'no-lyrics-control.musicxml' })
-	).score;
+	return scoreFromText(xml, 'no-lyrics-control.musicxml');
 }
 
 describe('a wordless score onto an empty Lyrics with a Poem', () => {

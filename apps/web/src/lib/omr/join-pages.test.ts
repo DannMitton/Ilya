@@ -21,6 +21,7 @@ import { describe, expect, it } from 'vitest';
 import { MusicXmlScoreParser } from '@ilya/score-parser';
 import { parseXml, type MiniEl } from '$lib/score/ingestion/mini-dom';
 import { joinPages, JoinPagesError, placeOf } from './join-pages';
+import { scoreFromText } from '../score/ingestion/parse-score.support';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const PAGES = ['tch-1.musicxml', 'tch-2.musicxml', 'tch-3.musicxml'].map(fixture);
@@ -270,7 +271,7 @@ describe('joinPages on small hand-built pages', () => {
 		expect(out).toContain('<measure number="2"></measure>');
 		expect(out).toContain('<fermata type="upright"/>');
 		expect(out.match(/<rest\/>/g)).toHaveLength(2); // both rests of the fermata bar, none of the silent bar's
-		const { score } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(out) as unknown as Document });
+		const score = await scoreFromText(out);
 		const kept = score.vocalLine.filter((e) => e.measureIndex === 2);
 		expect(kept.map((e) => e.type)).toEqual(['rest', 'rest']);
 		expect(kept[0].fermata).toEqual({});
