@@ -9,7 +9,7 @@
  * WHAT IT CHECKS. The units are read in x-centre order, as `seatTokens` sorts them. The print's witness, a candidate:
  * (a) the unit before the dash is a syllable unit that was kept (not a mark, and not a unit refused by `assertVowelPerNote`);
  * (b) that unit does not end in punctuation (DESK DEFAULT); (c) the unit after the dash is a kept syllable unit that does not
- * open with a capital letter or with opening punctuation (JUDGEMENT, Dann's to overrule). A unit that carries a no-break space
+ * open with a capital letter or with opening punctuation (JUDGEMENT, Dann's to overrule; `joinGaps` joins into a capital after, where the pieces are no words). A unit that carries a no-break space
  * is a host with a folded clitic (`underlay-clitics.ts`): a dash beside the clitic's side does not join, and the clitic's
  * letters are not part of the word. A dash with no unit on one side of it in the row is at the row's EDGE and never joins:
  * the next system's units do not exist yet when the row is seated. The dictionary's witness, the ratification (Dann
@@ -37,6 +37,7 @@ import { wordKnown } from './underlay-language';
 import { kindOf, type Token } from './underlay-seat';
 import { VOWEL } from './underlay-units';
 import { NBSP } from './underlay-clitics';
+import { endsWord } from './word-ends';
 
 /** The most segments the dictionary may join into one word at long dashes. JUDGEMENT: the fallback's own cap (4) stays as it is. */
 export const DASH_MAX_JOIN = 8;
@@ -114,7 +115,10 @@ export function dashJoins(units: readonly Token[], refused: ReadonlySet<number>,
 	const candidate = new Set<number>();
 	order.forEach((i, p) => {
 		if (!units[i].longDash) return;
-		const prev = p > 0 ? order[p - 1] : null;
+		// The print sets two or three hyphens where the notes stand far apart («за - - чѣмъ»): the last of them is judged, by the syllable before the first.
+		let before = p - 1;
+		while (order[p + 1] !== undefined && !units[order[p + 1]].longDash && before > 0 && units[order[before]].longDash) before--;
+		const prev = before >= 0 ? order[before] : null;
 		const next = p < order.length - 1 ? order[p + 1] : null;
 		const u = units[i];
 		const mid = u.y0 !== undefined && u.y1 !== undefined ? ((u.y0 + u.y1) / 2 - where.band.pad) / where.band.inkHeight : null;
@@ -163,7 +167,7 @@ export function dashJoins(units: readonly Token[], refused: ReadonlySet<number>,
 		if (run && dash !== null) {
 			run.dashes.push(dash);
 			run.segments.push([i]);
-		} else if (run && (glue || /^[-–—‐‑]/u.test(text))) run.segments[run.segments.length - 1].push(i);
+		} else if (run && (glue || /^[-–—‐‑]/u.test(text)) && !endsWord(units[run.segments[run.segments.length - 1].at(-1)!].text, text)) run.segments[run.segments.length - 1].push(i);
 		else {
 			run = { segments: [[i]], dashes: [] };
 			runs.push(run);

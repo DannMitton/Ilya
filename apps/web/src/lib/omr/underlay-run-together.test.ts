@@ -13,9 +13,18 @@ describe('boxesApart', () => {
 		expect(a.x0 + a.x1).toBeLessThan(b.x0 + b.x1);
 	});
 
-	it('leaves boxes that only touch, and a mark inside a word’s box', () => {
-		const row = [t('нок', 0, 120), t(',', 102, 119), t('фи', 115, 160)];
+	it('ends a box where the hyphen or the mark after it begins, so the hyphen stays after its syllable (Tchaikovsky op. 38 no. 1)', () => {
+		const vyi = { ...t('вый', 1142, 1364), syms: [{ c: 'в', x0: 1142, x1: 1165 }, { c: 'ы', x0: 1168, x1: 1190 }, { c: 'й', x0: 1194, x1: 1364 }] };
+		const [a, hyphen] = boxesApart([vyi, t('-', 1223, 1244), t('ди,', 1260, 1310)]);
+		expect(a.x1).toBe(1223);
+		expect(a.x0 + a.x1).toBeLessThan(hyphen.x0 + hyphen.x1);
+	});
+
+	it('leaves words whose boxes only touch, and a box whose letters reach past the mark', () => {
+		const row = [t('нок', 0, 120), t('фи', 115, 160)];
 		expect(boxesApart(row)).toEqual(row);
+		const over = { ...t('на', 0, 100), syms: [{ c: 'н', x0: 0, x1: 40 }, { c: 'а', x0: 60, x1: 100 }] };
+		expect(boxesApart([over, t('.', 50, 55)])[0]).toEqual(over);
 	});
 });
 

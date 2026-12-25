@@ -44,14 +44,14 @@ import { markExtenderNotes, NO_EXTENDERS, type ExtenderArm, type ExtenderCounts 
 import { mendCloseSet, pageInOldSpelling } from './underlay-close-set';
 import { repairMisreadVowels } from './misread-vowels';
 import { notesInOrder } from './underlay-note-order';
-import { mendPieces } from './underlay-piece-mends';
+import { joinSpacedLetters, mendPieces, mendVowelless } from './underlay-piece-mends';
 import { hyphensAsStops } from './word-ends';
 import { cutUnits, noVowelBoxes, type CutCounts, type VowelBoxCounts, VOWEL } from './underlay-units';
 import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-words';
 import { dashJoins, type DashEntry, type DashRun } from './underlay-dash-join';
 import { joinGaps, verseWord } from './underlay-gap-join';
 import { dropDoubles } from './underlay-doubles';
-import { smallInsideWords, stopInsideWord } from './underlay-capitals';
+import { noStopsInside, smallInsideWords, stopInsideWord } from './underlay-capitals';
 import { joinSplinters } from './underlay-splinters';
 import { boxesApart, lineApart, splitAfterShortI } from './underlay-run-together';
 
@@ -228,6 +228,8 @@ export interface UnderlayPage {
 	carried?: LeftOutWord[];
 	/** A hyphen stands after the page's last syllable: its word goes on over the page turn (`page-turn-words.ts`). */
 	goesOn?: true;
+	/** A long hyphen stands there, which may be a line that sustains the last vowel: the word goes on only where the dictionary holds the two together. */
+	mayGoOn?: true;
 	/** The layout's `naturals`, for `applyUnderlay` to write. */
 	naturals?: number[];
 	stats: UnderlayStats;
@@ -255,6 +257,12 @@ export type ReadUnderlay = (image: Blob, musicXml: string, staves: readonly Staf
 const SCRAP_SHARE = 0.4;
 
 const knownWords = (words: readonly string[], isWord: (word: string) => boolean): number => words.filter((w) => wordKnown(w, isWord) === true).length;
+
+/** How far left of a system's first note, in staff spaces, a letter is no longer sung there. On 52 scanned pages the scraps stood 6.8 or more to the left, and real letters 2.2 at most. */
+const BEFORE_THE_NOTES = 4;
+
+/** The widest dash, in ink heights of the row, that may be a hyphen; a wider one is a line that sustains a vowel. JUDGEMENT: nine in ten of the lone dashes on 52 scanned pages are no wider. */
+const LONG_HYPHEN = 1.5;
 
 /** A reader's answer for a row, back on the page: tokens in page pixels. */
 export function pageTokens(row: RowLayout, words: readonly WordBox[], boxes?: VowelBoxCounts): Token[] {
@@ -308,6 +316,8 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 	const seats: Seat[] = [];
 	/** The seats that a dropped piece with letters stands before in its row. */
 	const apart = new Set<Seat>();
+	/** The long hyphens that joined nothing in their row, as at its end: the word may go on in the next system (`joinGaps`), or on the next page (`page-turn-words.ts`). */
+	const longHyphens = new Set<Seat>();
 	const sung: { id: number; continuation: boolean }[] = [];
 	const systems: SystemWords[] = [];
 	const readRows = layout.systems.map((system) =>
@@ -397,7 +407,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			// Every way the slurs and the extender lines can be read is offered: a melisma the gate below will take is not a vowel short.
 			const readingsOfNotes = [notes, ext.notes].flatMap((list) => [list, list.map((n) => (n.inSlur ? { ...n, inSlur: false } : n))]).map((list) => freeNoteXs(list).length);
 			// Words printed with no space, and «и» read as «н», come before that: a syllable without its vowel would be dropped.
-			const pieces = mendPieces(hyphensAsStops(stopInsideWord(tokens, seams.isWord)), seams.isWord, !oldPage);
+			const pieces = mendPieces(hyphensAsStops(stopInsideWord(mendVowelless(joinSpacedLetters(tokens, seams.isWord), seams.isWord), seams.isWord)), seams.isWord, !oldPage);
 			stats.letterRepairs.push(...pieces.mended.map((x) => ({ system: s + 1, ...x })));
 			const apartWords = mendCloseSet(pieces.tokens, seams.isWord, oldPage);
 			stats.letterRepairs.push(...apartWords.mended.map((x) => ({ system: s + 1, ...x })));
@@ -502,9 +512,16 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			stats.seated += placed.filter((p) => p.kind === 'syllable' && p.note !== null).length;
 			stats.unseated += placed.filter((p) => p.unseated).length;
 			stats.counted.manyVowels.merged.push(...manyVowelsMerged(units, placed, seatFree));
-			for (const x of checked.refused.map((r) => unchecked[r.index]).filter((u) => /\p{L}/u.test(u.text)).map((u) => (u.x0 + u.x1) / 2)) {
+			// A scrap of the clef or the brace, left of all the notes, is no letter of the word that comes over from the system before («кра-», «я»).
+			const firstSung = Math.min(...notes.map((n) => n.x)) - BEFORE_THE_NOTES * system.staffSpace;
+			for (const x of checked.refused.map((r) => unchecked[r.index]).filter((u) => /\p{L}/u.test(u.text)).map((u) => (u.x0 + u.x1) / 2).filter((x) => x > firstSung)) {
 				const next = placed.filter((p) => p.kind === 'syllable' && p.x > x).sort((a, b) => a.x - b.x)[0];
 				if (next) apart.add(next);
+			}
+			const longest = (LONG_HYPHEN * DEFAULT_INK_HEIGHT) / row.transform.scale;
+			for (const p of placed) {
+				const dash = toSeat[p.token];
+				if (p.kind === 'mark' && dash.longDash && dash.x1 - dash.x0 <= longest) longHyphens.add(p);
 			}
 			seats.push(...placed);
 		}
@@ -532,12 +549,13 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			...(footOf !== null ? { foot: footOf } : {}),
 		});
 	});
-	const { words: sewn, leftOut, goesOn } = sewWordsAndLeftOut(joinGaps(seats, verse, apart).seats);
-	const words = smallInsideWords(sewn, seams.isWord);
+	const { words: sewn, leftOut, goesOn } = sewWordsAndLeftOut(joinGaps(seats, verse, apart, longHyphens).seats);
+	const words = noStopsInside(smallInsideWords(sewn, seams.isWord), seams.isWord);
 	// Step 6's check on the page's sewn words, as written, now over EVERY sung note of the seated systems (N.135 step 5):
 	// a note with no syllable that is not a continuation is `no-syllable`. Counted, never repaired.
 	const textOf = new Map<number, string>();
 	for (const w of words) for (const y of w.syllables) if (!textOf.has(y.note)) textOf.set(y.note, y.text);
 	stats.counted.breaches = vowelsPerNote(sung.map((n) => ({ id: n.id, text: textOf.get(n.id) ?? null, continuation: n.continuation })));
-	return { systems, words, ...(goesOn ? { goesOn } : {}), ...(leftOut.length > 0 ? { carried: leftOut } : {}), ...(layout.naturals ? { naturals: layout.naturals } : {}), stats };
+	const edge = goesOn ? undefined : seats.filter((s) => s.kind !== 'mark' || longHyphens.has(s) || /\p{P}/u.test(s.text)).at(-1);
+	return { systems, words, ...(goesOn ? { goesOn } : {}), ...(edge && longHyphens.has(edge) ? { mayGoOn: true as const } : {}), ...(leftOut.length > 0 ? { carried: leftOut } : {}), ...(layout.naturals ? { naturals: layout.naturals } : {}), stats };
 }
