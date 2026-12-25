@@ -23,10 +23,10 @@ export const SIGIL_VIEWBOX = '0 0 16 16';
 /** The ring: centre (8, 8), radius 7.5 to the stroke's centre, stroke 1 unit. */
 export const SIGIL_RING = { cx: 8, cy: 8, r: 7.5, stroke: 1 };
 /** The T: crossbar 6.8 by 1.3 units, stem 1.4 wide; ink box 6.8 by 7.2, centred on (8, 8). */
-export const SIGIL_T_PATH = 'M4.6 4.4H11.4V5.7H8.7V11.6H7.3V5.7H4.6Z';
+const SIGIL_T_PATH = 'M4.6 4.4H11.4V5.7H8.7V11.6H7.3V5.7H4.6Z';
 export const SIGIL_T_INK = { x: 4.6, y: 4.4, width: 6.8, height: 7.2 };
 /** The torso (head and shoulders), as `LegendItems.svelte` draws it. */
-export const SIGIL_TORSO_PATH = 'M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z';
+const SIGIL_TORSO_PATH = 'M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z';
 const TORSO_SCALE = 0.5625;
 /** Centre of the torso's ink box (x 2 to 14, y 1 to 14) moved to (8, 8). */
 export const SIGIL_TORSO_TRANSFORM = `translate(${8 - TORSO_SCALE * 8} ${8 - TORSO_SCALE * 7.5}) scale(${TORSO_SCALE})`;

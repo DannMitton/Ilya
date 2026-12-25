@@ -41,7 +41,7 @@ export const voicelessToVoiced = Object.freeze({
 export const sonorantIPA = new Set(['ɫ', 'l', 'lʲ', 'm', 'mʲ', 'n', 'ɲ', 'r', 'rʲ', 'j']);
 
 // Voiced obstruents (can trigger voicing of preceding consonants)
-export const voicedObstruents = new Set(['b', 'bʲ', 'd', 'dʲ', 'ɡ', 'ɡʲ', 'z', 'zʲ', 'ʒ', 'ʒʲ', 'dʒː', 'dʒʲ', 'dz']);
+const voicedObstruents = new Set(['b', 'bʲ', 'd', 'dʲ', 'ɡ', 'ɡʲ', 'z', 'zʲ', 'ʒ', 'ʒʲ', 'dʒː', 'dʒʲ', 'dz']);
 
 // Regressive voicing assimilation within words (Grayson Ch. 6 Sec. 1, pp. 214-224)
 // "The baseline approach to consonant clusters in Russian is to pronounce each
@@ -142,7 +142,7 @@ export function parseIPASegments(ipa: string): string[] {
 
 // Assimilate voicing within a consonant cluster (Grayson p. 214-215)
 // "the voicing of the entire cluster is that of the final member"
-export function assimilateClusterVoicing(cluster: string[]): string[] {
+function assimilateClusterVoicing(cluster: string[]): string[] {
   // Find the last non-sonorant, non-/v/ consonant - this is the "agent"
   let agentIndex = -1;
   for (let i = cluster.length - 1; i >= 0; i--) {

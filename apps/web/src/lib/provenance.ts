@@ -110,7 +110,7 @@ export const TEMPO_ESTIMATED = 'tempo-estimated';
  * each word's `glossMachine` and the page's resolved glosses. The singer's own
  * gloss carries the torso, so it adds the existing `user-override` entry.
  */
-export const MACHINE_TRANSLATION = 'machine-translation';
+const MACHINE_TRANSLATION = 'machine-translation';
 
 const LEGEND_DISPLAY_ORDER: string[] = [...LEGEND_ORDER, SPOT_RECONSTITUTION, TEMPO_ESTIMATED, MACHINE_TRANSLATION];
 

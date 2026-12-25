@@ -18,7 +18,7 @@ type Range = { lowest: Pitch; highest: Pitch } | undefined;
 type Song = { octaveReading: OctaveReading | null; clefChipShown: boolean };
 
 /** The ratified string behind each choice (`upload.ask.clef*` and `octave.*`; none is new). */
-export const CLEF_CHOICE_KEY: Record<ClefChoice, string> = {
+const CLEF_CHOICE_KEY: Record<ClefChoice, string> = {
 	range: 'octave.toForRange',
 	ottava: 'upload.ask.clefTrebleOttava',
 	bass: 'upload.ask.clefBass',

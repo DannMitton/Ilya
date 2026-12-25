@@ -44,7 +44,7 @@ export type HomographLookup = (word: string) => { stress?: number | null; allEnt
 const GENITIVE = ['из', 'изо', 'у', 'до', 'от', 'ото', 'для', 'без', 'безо', 'около', 'возле', 'из-за', 'из-под'];
 
 /** word -> the words before it that select a reading, and that reading (its stress and lemma). */
-export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: string }> = {
+const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: string }> = {
 	горе: { after: ['по', 'к', 'ко'], s: 1, l: 'гора' },
 	// Lane 169 (Grayson 2012): a pronoun subject names the verb; a genitive preposition names the genitive singular.
 	берегу: { after: ['я'], s: 2, l: 'беречь' }, // я берегу́, I keep (not бе́регу, to the shore)
@@ -211,7 +211,7 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
  * Only the word straight after the preposition; не and an adjective between are not read.
  */
 const PREPOSITIONAL_ONLY = new Set(['в', 'во', 'о', 'об', 'обо', 'на', 'при']);
-export const YO_AFTER_PREPOSITION: Record<string, string> = { моем: 'моём', нем: 'нём', чем: 'чём' };
+const YO_AFTER_PREPOSITION: Record<string, string> = { моем: 'моём', нем: 'нём', чем: 'чём' };
 
 /** `readSpelling`'s result with the lookup swapped for the ё-word's, marked restored, where the rule applies. */
 export function withContextYo<L extends object, T extends { bareWord: string; lookup: L | null; twin?: unknown; modernisedForm?: unknown }>(

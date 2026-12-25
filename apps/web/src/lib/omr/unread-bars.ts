@@ -32,7 +32,7 @@ export type BarRange = readonly [number, number];
 export const UNREAD_FIELD = 'ilya-words-unread-bars';
 
 /** The `name` of the `<miscellaneous-field>` that holds the pages of the scan homr could not read at all (N.204, rows k-D3 and k-O2), counted from 1 as the file has them. */
-export const UNREAD_PAGES_FIELD = 'ilya-unread-pages';
+const UNREAD_PAGES_FIELD = 'ilya-unread-pages';
 
 /** Ranges sorted, with those that overlap or touch joined: 44 to 46 and 47 to 51 make 44 to 51. */
 export function mergeRanges(ranges: readonly BarRange[]): BarRange[] {

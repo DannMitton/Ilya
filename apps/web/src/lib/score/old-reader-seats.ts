@@ -97,11 +97,11 @@ export interface Scale {
 }
 
 /** Amendment 1's thresholds, in page pixels. */
-export const SHARED_MEDIAN = 20;
-export const SHARED_P95 = 40;
-export const RAW_REACH = 60;
+const SHARED_MEDIAN = 20;
+const SHARED_P95 = 40;
+const RAW_REACH = 60;
 /** Amendment 1b: fewer seats placed in order than this, and the scale test fails. */
-export const SHARED_MIN_PAIRS = 20;
+const SHARED_MIN_PAIRS = 20;
 
 const NOTHING = (map: PairingMap): Rekeyed => ({ map, moved: 0, left: 0, bars: [], scale: null });
 

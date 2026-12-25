@@ -17,8 +17,8 @@
  */
 import { bandRect, isKeptSystems, type BandFractions, type KeptSystem } from './kept-bands';
 
-export const STRIPS_QUERY = 'strips';
-export const STRIPS_MEASURE = 'measure';
+const STRIPS_QUERY = 'strips';
+const STRIPS_MEASURE = 'measure';
 
 const here = (): string => (typeof location === 'undefined' ? '' : location.search);
 

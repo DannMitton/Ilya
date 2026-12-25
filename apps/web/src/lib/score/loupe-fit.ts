@@ -43,11 +43,11 @@
 import type { ParsedScore, VocalLineEvent } from '@ilya/score-parser';
 import { positionsInMeasure, type Cursor } from '$lib/score/entry';
 
-export const DENSE_OVER_MEDIAN = 1.6;
+const DENSE_OVER_MEDIAN = 1.6;
 export const LEGIBLE_STAVE_SPACE_PX = 6.5;
-export const FIT_PASSES = 3;
+const FIT_PASSES = 3;
 /** A strip must shrink by at least this share of the notation's own shrink to count as answering to the size. CODE DEFAULT. */
-export const RESPONSE_SHARE = 0.25;
+const RESPONSE_SHARE = 0.25;
 export const ZOOM_STEP = 1.25;
 export const ZOOM_LIMIT = 3;
 

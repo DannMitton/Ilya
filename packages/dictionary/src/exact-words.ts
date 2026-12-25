@@ -30,7 +30,7 @@ type Entry = readonly [word: string, source: string, only?: 'lower'];
 const LOWER = 'lower' as const;
 
 /** English Wiktionary, which the dictionary is built from, lacks the spelling. Source: the Russian Wiktionary page named, by way of kaikki.org. */
-export const FROM_WIKTIONARY: readonly Entry[] = [
+const FROM_WIKTIONARY: readonly Entry[] = [
 	['Аде́ль', 'Адель'],
 	['Аско́льде', 'Аскольд'],
 	['ау́кается', 'аукаться'],
@@ -431,7 +431,7 @@ export const FROM_WIKTIONARY: readonly Entry[] = [
 ];
 
 /** An old, poetic, folk, or misprinted form no dictionary lists. Source: the word it is formed from, which carries the stress on the same vowel. */
-export const FROM_A_KNOWN_WORD: readonly Entry[] = [
+const FROM_A_KNOWN_WORD: readonly Entry[] = [
 	['а́нгельски', 'ангельский'],
 	['ау́калися', 'аукаться'],
 	['бездо́льи', 'бездолье'],
@@ -567,7 +567,7 @@ export const FROM_A_KNOWN_WORD: readonly Entry[] = [
 ];
 
 /** A name or a rare word with no entry found. Source: the line it is sung in, whose metre puts the beat on this vowel. */
-export const FROM_THE_METRE: readonly Entry[] = [
+const FROM_THE_METRE: readonly Entry[] = [
 	['Але́ко', 'Твоя, Алеко, навсегда!'],
 	['Ара́гва', 'Внизу Арагва и Кура'],
 	['Ара́гвы', 'Струи Арагвы и Куры'],

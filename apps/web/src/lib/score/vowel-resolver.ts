@@ -180,7 +180,7 @@ export function cleanForAlignment(s: string): string {
  * where intake modernised an old one (`preReformSource`), the singer's where ё
  * was restored (`originalInput`), else the word as transcribed.
  */
-export function printedSpelling(w: WordStackData): string {
+function printedSpelling(w: WordStackData): string {
 	return w.preReformSource ?? w.originalInput ?? w.cleanWord;
 }
 
@@ -189,7 +189,7 @@ export function printedSpelling(w: WordStackData): string {
  * form, as printed, or as Text displays them (a lookup-only twin keeps the
  * printed word on the page and reads its letter-mapped form, QUEUE row 25).
  */
-export function spellsAs(words: readonly WordStackData[], clean: string): boolean {
+function spellsAs(words: readonly WordStackData[], clean: string): boolean {
 	const keys = [words.map((w) => w.cleanWord), words.map(printedSpelling), words.map((w) => w.cyrillic)];
 	return keys.some((parts) => cleanForAlignment(parts.join('')) === clean);
 }

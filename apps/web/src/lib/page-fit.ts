@@ -35,8 +35,8 @@ import { PAGE_SIZES, TEXT_CONTENT } from './page-config';
 import type { LineData, WordStackData } from './types';
 
 /** The most rows a page is tried with, and the fewest. */
-export const MAX_ROWS = 10;
-export const MIN_ROWS = 8;
+const MAX_ROWS = 10;
+const MIN_ROWS = 8;
 /** The gap between rows: at least this (below it the page drops a row), at most this (a short page does not spread). */
 export const MIN_GAP = 18;
 export const MAX_GAP = 28;

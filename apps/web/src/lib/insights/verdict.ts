@@ -21,7 +21,7 @@ export function verdictOf(range: RangeRow, tessitura: TessituraRow): Verdict {
  * The i18n key each verdict printed before N.164, unchanged for every verdict
  * that still prints one.
  */
-export const VERDICT_KEYS: Record<Exclude<Verdict, 'cannot-say'>, string> = {
+const VERDICT_KEYS: Record<Exclude<Verdict, 'cannot-say'>, string> = {
 	fit: 'insights.verdict.fit',
 	'outside-range': 'insights.verdict.outsideRange',
 	'outside-tessitura': 'insights.verdict.outsideTessitura',

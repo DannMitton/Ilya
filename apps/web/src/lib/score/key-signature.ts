@@ -70,7 +70,7 @@ function marksIn(line: readonly VocalLineEvent[], map: CorrectionMap, read: Pars
 	return out.sort((a, b) => a.bar - b.bar);
 }
 
-export const hasKeyMarks = (map: CorrectionMap): boolean => Object.values(map).some((c) => c.keySignature !== undefined);
+const hasKeyMarks = (map: CorrectionMap): boolean => Object.values(map).some((c) => c.keySignature !== undefined);
 
 /** Re-spell one pitch from the old key to the new, or return it as it is. */
 function respell(p: Pitch, old: number, next: number): Pitch {

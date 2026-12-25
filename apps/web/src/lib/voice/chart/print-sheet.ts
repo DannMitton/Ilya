@@ -11,8 +11,8 @@ import type { CalibratedFormant, Vowel } from '../engine/types';
 import { holdStaticTitle, releaseStaticTitle, sheetName } from '$lib/page-name';
 import VowelSpaceSheet from './VowelSpaceSheet.svelte';
 
-export const PRINT_ROOT_CLASS = 'vowel-sheet-print-root';
-export const PRINTING_BODY_CLASS = 'printing-vowel-sheet';
+const PRINT_ROOT_CLASS = 'vowel-sheet-print-root';
+const PRINTING_BODY_CLASS = 'printing-vowel-sheet';
 
 export interface PrintSheetInput {
 	profile: Partial<Record<Vowel, CalibratedFormant>>;

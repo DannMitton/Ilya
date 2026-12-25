@@ -373,7 +373,7 @@ export function strokes(g: GreyPage, st: Staff, ink: InkLevels, minFrac = 0.97):
 	return out;
 }
 
-export function isBar(b: BarStroke, sp: number): boolean {
+function isBar(b: BarStroke, sp: number): boolean {
 	const heavy = b.w >= 0.35 * sp;
 	return b.above < 0.25 && b.below < 0.25 && (heavy || (b.headTop < 0.3 && b.headBot < 0.3));
 }

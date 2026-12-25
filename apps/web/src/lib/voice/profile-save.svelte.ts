@@ -12,7 +12,7 @@
  */
 import type { FailureReason } from '$lib/library/types';
 
-export class ProfileSave {
+class ProfileSave {
 	failure = $state<FailureReason | null>(null);
 }
 

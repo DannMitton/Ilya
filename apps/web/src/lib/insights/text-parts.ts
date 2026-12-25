@@ -20,18 +20,6 @@ export function textParts(text: string): Array<{ text: string; ipa?: boolean; ac
 		.map((p) => (p.startsWith('[') ? { text: p, ipa: true } : /^[♭♯]+$/.test(p) ? { text: p, acc: true } : { text: p }));
 }
 
-/* THE FIT TABLE'S ACCIDENTALS SET IN THE SANS. Walk finding 2026-09-24:
-   no face of `--font-serif` (`app.css:23`) carries ♭ with a tight
-   advance, so the browser's fallback drew it a full em wide, "E ♭ 4",
-   while ♯ took half an em. The sans draws both tight, as the
-   tessituragram's own labels already do. Measured, not inferred. */
-export function accidentalParts(text: string): Array<{ text: string; acc: boolean }> {
-	return text
-		.split(/([♭♯]+)/)
-		.filter((p) => p.length > 0)
-		.map((part) => ({ text: part, acc: /^[♭♯]+$/.test(part) }));
-}
-
 /** One run of a page sentence: italic, IPA, an accidental, or the subscript of fR1. */
 export interface RichPart {
 	text: string;

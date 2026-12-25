@@ -16,7 +16,7 @@
  */
 
 /** A request, as a promise. Rejects with the request's own error. */
-export function requestAsPromise<T>(request: IDBRequest<T>): Promise<T> {
+function requestAsPromise<T>(request: IDBRequest<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
 		request.onsuccess = () => resolve(request.result);
 		request.onerror = () => reject(request.error ?? new Error('idb request failed'));
@@ -31,7 +31,7 @@ export function requestAsPromise<T>(request: IDBRequest<T>): Promise<T> {
  * Design §4 rests on this: a song save is atomic across `songs` and `sources`,
  * so a reload mid-write leaves the previous record whole.
  */
-export function transactionAsPromise(tx: IDBTransaction): Promise<void> {
+function transactionAsPromise(tx: IDBTransaction): Promise<void> {
 	return new Promise((resolve, reject) => {
 		tx.oncomplete = () => resolve();
 		tx.onerror = () => reject(tx.error ?? new Error('idb transaction failed'));

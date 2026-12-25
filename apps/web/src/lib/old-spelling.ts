@@ -46,7 +46,7 @@ const ADJECTIVAL_POS = new Set(['adj', 'det', 'pron', 'num', 'participle']);
  * pronoun, or a participle, the only words these endings belong to (DESK
  * DEFAULT).
  */
-export function lemmaAgrees(printed: StressLookupResult | null, twin: StressLookupResult): boolean {
+function lemmaAgrees(printed: StressLookupResult | null, twin: StressLookupResult): boolean {
 	if (printed) {
 		const theirs = lemmasOf(twin);
 		return lemmasOf(printed).some((l) => theirs.includes(l));

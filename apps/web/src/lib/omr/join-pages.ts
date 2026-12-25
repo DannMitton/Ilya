@@ -491,7 +491,7 @@ export type LookAtPage = (
  * Every note's place, a note homr gave no place taking one between its placed
  * neighbours (or beside the nearest, at either end). Null where no note has a place.
  */
-export function fillPlaces(places: readonly ({ x: number; y: number } | null)[]): { x: number; y: number }[] | null {
+function fillPlaces(places: readonly ({ x: number; y: number } | null)[]): { x: number; y: number }[] | null {
 	const known = places.flatMap((p, i) => (p ? [i] : []));
 	if (known.length === 0) return null;
 	return places.map((p, i) => {
@@ -512,7 +512,7 @@ export function fillPlaces(places: readonly ({ x: number; y: number } | null)[])
  * 2 over the third note, 2.5 halfway from it to the fourth, and beyond the
  * first or last note by the gap to its neighbour.
  */
-export function notesAt(xs: readonly number[], x: number): number {
+function notesAt(xs: readonly number[], x: number): number {
 	if (xs.length === 1) return 0;
 	for (let i = 0; i + 1 < xs.length; i++) {
 		const [a, b] = [xs[i], xs[i + 1]];

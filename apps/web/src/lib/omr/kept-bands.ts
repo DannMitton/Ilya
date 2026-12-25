@@ -55,9 +55,9 @@ export interface BarExtent {
 }
 
 /** A bar's strip starts this many staff spaces left of its first note, where the print's first syllable may stand. JUDGEMENT, not measured. */
-export const BAR_LEAD = 1.5;
+const BAR_LEAD = 1.5;
 /** The last bar of a system ends this many staff spaces right of its last note, where its last syllable and extender end. JUDGEMENT, not measured. */
-export const BAR_TAIL = 4;
+const BAR_TAIL = 4;
 
 /**
  * Where each bar of a system stands across the page, from its notes' x (the ink: `CONTRACT.md` §0.2, a position from evidence).

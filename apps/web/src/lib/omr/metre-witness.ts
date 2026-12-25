@@ -97,7 +97,7 @@ const q = (n: number, d: number): Q => {
 	return d < 0 ? { n: -n / g, d: -d / g } : { n: n / g, d: d / g };
 };
 const qAdd = (a: Q, b: Q): Q => q(a.n * b.d + b.n * a.d, a.d * b.d);
-export const qEq = (a: Q, b: Q): boolean => a.n * b.d === b.n * a.d;
+const qEq = (a: Q, b: Q): boolean => a.n * b.d === b.n * a.d;
 const qLt = (a: Q, b: Q): boolean => a.n * b.d < b.n * a.d;
 
 /** A signature's bar length in quarters. Cut C is 2/2. */

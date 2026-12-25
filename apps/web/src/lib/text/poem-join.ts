@@ -157,7 +157,7 @@ const normalized = (a: string, b: string): number => distance(a, b) / Math.max(a
 const rawOf = (text: string, t: { start: number; end: number }): string => text.slice(t.start, t.end);
 
 /** The word's letters only: the edges stripped, as `fold` strips them, without lower-casing or the modern spelling. */
-export function coreOf(raw: string): string {
+function coreOf(raw: string): string {
 	return raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 }
 

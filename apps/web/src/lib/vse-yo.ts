@@ -97,7 +97,7 @@ const ENDS = /[.,!?;:…—–()]/;
 export type VseSense = 'everything' | 'still' | 'yet';
 
 /** The reading of the «все» or «всё» at `i`; null keeps the print. */
-export function readVse(line: readonly VseWord[], i: number, lookup: VseLookup, nextLine?: readonly VseWord[]): VseSense | null {
+function readVse(line: readonly VseWord[], i: number, lookup: VseLookup, nextLine?: readonly VseWord[]): VseSense | null {
 	const at = (k: number) => (line[k] ? fold(line[k].cleanWord) : undefined);
 	if (at(i) !== 'все') return null; // `fold` has turned a printed всё into this too: for it, only the sense is read
 	// не все: not everyone, not all. как все: like everyone.

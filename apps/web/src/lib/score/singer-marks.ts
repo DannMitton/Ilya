@@ -37,7 +37,7 @@ const KIND: Record<SingerMark, Articulation | 'fermata'> = {
 };
 
 /** Whether the event's data carries the mark, drawn or not. */
-export function carriesMark(ev: Pick<VocalLineEvent, 'fermata' | 'articulations'>, mark: SingerMark): boolean {
+function carriesMark(ev: Pick<VocalLineEvent, 'fermata' | 'articulations'>, mark: SingerMark): boolean {
 	return mark === 'fermata' ? !!ev.fermata : !!ev.articulations?.includes(KIND[mark] as Articulation);
 }
 

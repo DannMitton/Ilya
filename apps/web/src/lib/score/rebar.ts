@@ -92,7 +92,7 @@ function sum(f: Fraction | undefined): f is Fraction {
 }
 
 /** Whether a record carries either layer mark. */
-export function hasLayer(c: NoteCorrection | undefined): boolean {
+function hasLayer(c: NoteCorrection | undefined): boolean {
 	return !!c && (c.barline !== undefined || c.timeSignature !== undefined);
 }
 

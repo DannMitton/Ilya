@@ -155,8 +155,8 @@ export function semitonePitch(
  * (C1's own pitch) is inside and C♯7 is not. A note already read outside the
  * limits may still step TOWARD them, so a misread can always be walked home.
  */
-export const PITCH_FLOOR_MIDI = 24;
-export const PITCH_CEILING_MIDI = 96;
+const PITCH_FLOOR_MIDI = 24;
+const PITCH_CEILING_MIDI = 96;
 
 export function stepAllowed(from: Pitch, to: Pitch): boolean {
 	const t = pitchToMidi(to);
@@ -651,7 +651,7 @@ function synthesize(
  * divided between `actualNotes` entries. Exported so the fraction the diff
  * writes and the fraction anything else computes are one function.
  */
-export function tupletFraction(t: TupletInfo): Fraction {
+function tupletFraction(t: TupletInfo): Fraction {
 	const unit = durationFraction(t.normalType, 0);
 	return frac(unit.numerator * t.normalNotes, unit.denominator * t.actualNotes);
 }

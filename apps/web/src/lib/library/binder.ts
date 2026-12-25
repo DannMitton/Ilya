@@ -37,10 +37,10 @@ export const BINDER_FORMAT = 'ilya-binder';
  * an older Ilya refuses it with `binder.err.newer` rather than taking its songs
  * and dropping the voices while appearing to succeed.
  */
-export const BINDER_SCHEMA = 2;
+const BINDER_SCHEMA = 2;
 /** The schema a binder of songs alone is written as. */
-export const BINDER_SONGS_SCHEMA = 1;
-export const BINDER_EXTENSION = '.ilya';
+const BINDER_SONGS_SCHEMA = 1;
+const BINDER_EXTENSION = '.ilya';
 export const MANIFEST_NAME = 'manifest.json';
 
 export interface BinderManifest {
@@ -118,7 +118,7 @@ export function sanitizeFileName(name: string): string {
 }
 
 /** The byte cap: 180, well under the 255 most filesystems enforce. Trims from the END. */
-export function capFileNameBytes(safe: string): string {
+function capFileNameBytes(safe: string): string {
 	const encoder = new TextEncoder();
 	while (encoder.encode(safe).length > 180) safe = safe.slice(0, -1).trim();
 	return safe;

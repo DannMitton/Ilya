@@ -51,7 +51,7 @@ const STEPS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const CLEF_STEP: Record<string, number> = { G: 4 * 7 + 4, F: 3 * 7 + 3, C: 4 * 7 };
 
 /** Ink, on a page whose paper `levelPage` has made white. */
-export const SIGN_INK = 170;
+const SIGN_INK = 170;
 
 /** One note as the MusicXML writes it, with its place on the page. */
 export interface PitchedNote {
@@ -105,7 +105,7 @@ interface Found {
 }
 
 /** The natural sign at height `y` whose left stroke is between columns `from` and `to`, the one nearest `to`; or null. */
-export function naturalAt(page: Grey, space: number, y: number, from: number, to: number, sign = SIGN): Found | null {
+function naturalAt(page: Grey, space: number, y: number, from: number, to: number, sign = SIGN): Found | null {
 	const near = Math.max(1, Math.round(sign.near * space));
 	const wide = Math.round(sign.wide * space);
 	const off = Math.round(sign.off * space);

@@ -141,7 +141,7 @@ export const ROW_HEIGHT = 56;
  * the window. One place, so the pages and the probe cannot disagree about the width a line wraps at.
  */
 /** The inset a word stack puts inside its own box (`WordStack.svelte`, 4 px), so a window's first glyph is `left + padLeft + WORD_STACK_PAD` from the sheet's edge. */
-export const WORD_STACK_PAD = 4;
+const WORD_STACK_PAD = 4;
 const TEXT_PAD_LEFT = 4;
 export const TEXT_CONTENT = {
 	/** 96 - 4 - 4 = 88: the window sits left of the margin by what is spent inside it, so the first glyph lands on `MARGINS.horizontal`. */

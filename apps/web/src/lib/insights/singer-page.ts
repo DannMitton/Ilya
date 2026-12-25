@@ -34,7 +34,7 @@ import { barNamer, type BarName } from './bar-name';
  * A whole tone. DESK DEFAULT in the brief (§1 item 2), tethered to the verdict
  * that exists.
  */
-export const UNLIKELY_TESSITURA_MARGIN = 2;
+const UNLIKELY_TESSITURA_MARGIN = 2;
 
 /**
  * A key matters against the key read only when it moves a share of sung time

@@ -41,7 +41,7 @@ export const READING_FR1_HZ = { low: 100, high: 1700 } as const;
 export const READING_FR2_HZ = { low: 350, high: 5000 } as const;
 
 /** JUDGEMENT: the margin round the data in the full view, as a fraction of the span it frames. */
-export const VIEW_MARGIN = 0.06;
+const VIEW_MARGIN = 0.06;
 /** JUDGEMENT, board D's: the zoom to one vowel, as a multiple of the full view, limited to this range. */
 export const ZOOM_MIN = 1.4;
 export const ZOOM_MAX = 3.2;
@@ -220,7 +220,7 @@ export const NUMBER_ROW_X = 3;
 export const NUMBER_ROW_LIFT = 3;
 export const numberColBaseline = (labelSize: number): number => labelSize + 1;
 /** The halo (`stroke-width: 3px`, `ChartLayers.svelte`) is part of a number's box: it paints over what it meets. */
-export const NUMBER_HALO = 3;
+const NUMBER_HALO = 3;
 /** An estimate, not the served face's measure: a digit is half an em wide (Source Sans 3's figures are narrower, so this errs towards dropping a number). */
 const DIGIT_EM = 0.5;
 /** A letter of an axis word, in em. Estimated; wider than a digit, so errs towards dropping a number. */

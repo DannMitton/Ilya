@@ -37,7 +37,7 @@ const base = (c: string) => (c === 'ɲ' ? 'n' : c.replace(/ʲ/g, ''));
 const isSoft = (c: string) => (c.endsWith('ʲ') || c === 'ɲ') && !c.startsWith('tʃ') && !c.startsWith('ʃ');
 
 /** The softened final for the left word, or null when neither exception applies. */
-export function crossWordSoftFinal(
+function crossWordSoftFinal(
   left: CrossWordSoftLeft,
   leftFinal: string | null,
   rightInitial: string | null,

@@ -28,7 +28,7 @@ import { t, type Language } from '$lib/i18n';
 import { spokenPitchLabel } from '$lib/voice/note-picker';
 
 /** The selector for a note's rectangle on a MELODY page. A later pass's copy (`data-verse-hit`) picks its source note, so it is left to the pointer. */
-export const NOTE_HIT = '.score-page [data-hit]';
+const NOTE_HIT = '.score-page [data-hit]';
 
 export interface NoteKeysDeps {
 	/** Takes the note; `open` asks the page to raise the Loupe on it. */

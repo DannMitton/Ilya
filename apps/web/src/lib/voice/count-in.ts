@@ -16,12 +16,12 @@ export const SING_MS = 4000;
 /** The silent moment between the sung vowel and the fry (was 3 s; the pause line is shorter now, "Stop. Maintain that shape, silently."). */
 export const SHAPE_MS = 2000;
 /** One tick a second through Sing. */
-export const TICK_MS = 1000;
+const TICK_MS = 1000;
 
 export type CountInStep = 'breathe' | 'sing' | 'tick' | 'shape' | 'fry';
 
 /** When each step fires, in ms from the tap. `fry` is where capture begins. A `tick` fires at the start of each second of Sing (2, 3, 4, and 5 s). */
-export const COUNT_IN: readonly { at: number; step: CountInStep }[] = [
+const COUNT_IN: readonly { at: number; step: CountInStep }[] = [
 	{ at: 0, step: 'breathe' },
 	{ at: BREATHE_MS, step: 'sing' },
 	...[0, 1, 2, 3].map((k) => ({ at: BREATHE_MS + k * TICK_MS, step: 'tick' as const })),
@@ -48,7 +48,7 @@ export function runCountIn(onStep: (step: CountInStep) => void, after: (ms: numb
  */
 export const READINESS_CLICKS = 3;
 /** One click a second through Breathe. */
-export const READINESS_CLICK_MS = 1000;
+const READINESS_CLICK_MS = 1000;
 /** When each click sounds, in ms from the start of Breathe: 0, 1000, 2000. */
 export const READINESS_CLICK_TIMES: readonly number[] = Array.from({ length: READINESS_CLICKS }, (_, k) => k * READINESS_CLICK_MS);
 

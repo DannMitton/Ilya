@@ -13,7 +13,7 @@ interface VelarLookup { lemma?: string; pos?: string; allEntries?: ReadonlyArray
 const NAMES: ReadonlySet<string> = new Set(['сергий', 'евтихий', 'пелагий']);
 
 /** True where the ending is the adjective's. `lookup` is the dictionary's answer for a word. */
-export function isVelarAdjective(word: string, lookup: (w: string) => VelarLookup | null): boolean {
+function isVelarAdjective(word: string, lookup: (w: string) => VelarLookup | null): boolean {
   const w = word.toLowerCase();
   if (NAMES.has(w)) return false;
   if (/[сц]кий$/.test(w)) return true;

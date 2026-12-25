@@ -88,7 +88,7 @@ export const CLOSE_VOWELS: ReadonlySet<string> = new Set(['i', 'ɪ', 'ɨ', 'e', 
  * (RMR-057) has no ratified form, so [o] and [u] carry no comment-1 resonance
  * clause in this slice; [u] is served by comment 3. DESK DEFAULT.
  */
-export const FRONT_CLOSE_VOWELS: ReadonlySet<string> = new Set(['i', 'ɪ', 'ɨ', 'e']);
+const FRONT_CLOSE_VOWELS: ReadonlySet<string> = new Set(['i', 'ɪ', 'ɨ', 'e']);
 
 /** A skip counts as point 3 and "not sure" as point 2. Dann, 2026-09-24 23:22 and 23:37. */
 export function effectivePoint(p: IntakePoint | undefined): 1 | 2 | 3 | 4 | 5 {
@@ -196,7 +196,7 @@ export type Challenge = 'sustain' | 'leap' | 'resonance' | 'turn' | 'closedU';
 export const STAKES_ORDER: readonly Challenge[] = ['sustain', 'leap', 'turn', 'resonance', 'closedU'];
 
 /** Which Q6 topic hides each comment. Comment 3 answers to none (DESK DEFAULT, 13:28). */
-export const TOPIC_OF: Record<CommentKind, IntakeTopic | null> = {
+const TOPIC_OF: Record<CommentKind, IntakeTopic | null> = {
 	sustained: 'sustained',
 	turning: 'passaggi',
 	closedU: null,

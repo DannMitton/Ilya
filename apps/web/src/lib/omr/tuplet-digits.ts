@@ -40,10 +40,10 @@ export interface TemplateMark extends MarkFeatures {
 	label: string;
 }
 
-export const GRID_W = 6;
-export const GRID_H = 9;
-export const CROSS_ROWS = 9;
-export const CROSS_COLS = 5;
+const GRID_W = 6;
+const GRID_H = 9;
+const CROSS_ROWS = 9;
+const CROSS_COLS = 5;
 
 /** The loops a mark closes (background regions that do not reach its box's edge, at least 2 percent of it), and the mean height of their pixels (0 top, 1 bottom; -1 with none). */
 export function loopsOf(m: MarkMask): { count: number; at: number } {
@@ -166,11 +166,11 @@ export function distance(a: MarkFeatures, b: MarkFeatures): number {
 }
 
 /** How much the strokes crossed and the ink by zone count in the distance. */
-export const CROSS_WEIGHT = 1;
-export const GRID_WEIGHT = 0.5;
+const CROSS_WEIGHT = 1;
+const GRID_WEIGHT = 0.5;
 
 /** How near the nearest digit must be, and how much nearer than the nearest mark that is not a digit. Set on row 56's examples. */
-export const MAX_DISTANCE = 0.6;
+const MAX_DISTANCE = 0.6;
 export const MIN_MARGIN = 1.8;
 
 /** What the reader makes of one mark. */

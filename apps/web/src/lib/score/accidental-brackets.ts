@@ -44,7 +44,7 @@ export function withForm(ev: VocalLineEvent, form: AccidentalForm | undefined): 
 }
 
 /** What a record of `form` draws, given what the note draws with no record (`accidentalDrawn`, item 2). */
-export function drawnWith(without: AccidentalDrawn, form: AccidentalForm | undefined): AccidentalDrawn {
+function drawnWith(without: AccidentalDrawn, form: AccidentalForm | undefined): AccidentalDrawn {
 	if (form === 'parens') return 'parens';
 	if (form === 'bare') return without === 'none' ? 'none' : 'bare';
 	return without;
@@ -88,7 +88,7 @@ export function drawnAt(
 }
 
 /** The form a press writes, from what the note draws now: bare becomes bracketed, bracketed bare, nothing a bracketed sign. */
-export function pressedForm(now: AccidentalDrawn): AccidentalForm {
+function pressedForm(now: AccidentalDrawn): AccidentalForm {
 	return now === 'parens' ? 'bare' : 'parens';
 }
 

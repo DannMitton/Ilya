@@ -55,8 +55,8 @@ export const CROP = 32;
 export const FEAT = 96;
 export const CLASSES = 13;
 /** Class indices: 0 to 9 the digits, then C, cut C, and nothing. */
-export const C_SIGN = 10;
-export const CUT_SIGN = 11;
+const C_SIGN = 10;
+const CUT_SIGN = 11;
 export const NOTHING = 12;
 export const STEP = 0.2;
 const OFFSETS = [-0.1, 0, 0.1];
@@ -311,7 +311,7 @@ function markX(xs: readonly number[], at: number): number {
 }
 
 /** Unfamiliar shape: the mean distance to the five nearest reference crops of the mark's class. */
-export function nnDist(ref: ShapeReference, f: Float32Array | undefined, cls: number, k = 5): number {
+function nnDist(ref: ShapeReference, f: Float32Array | undefined, cls: number, k = 5): number {
 	if (!f) return Infinity;
 	const d: number[] = [];
 	for (let n = 0; n < ref.classes.length; n++) {

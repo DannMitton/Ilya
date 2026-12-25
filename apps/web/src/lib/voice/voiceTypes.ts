@@ -108,7 +108,7 @@ const BORROWED_STAFF = {
 } as const satisfies Partial<Record<Tier1Id, string>>;
 
 /** Whether a declared Tier 1 id is one of the three that borrow a neighbour's staff. */
-export function isBorrowingType(voiceType: string | undefined): voiceType is keyof typeof BORROWED_STAFF {
+function isBorrowingType(voiceType: string | undefined): voiceType is keyof typeof BORROWED_STAFF {
 	return !!voiceType && Object.prototype.hasOwnProperty.call(BORROWED_STAFF, voiceType);
 }
 

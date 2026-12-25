@@ -400,14 +400,14 @@ function align(
 /* ── The log ─────────────────────────────────────────────────────── */
 
 /** The console prefix the desk searches for. */
-export const DRY_RUN_PREFIX = '[Ilya] N.160 dry run';
+const DRY_RUN_PREFIX = '[Ilya] N.160 dry run';
 
 function address(a: HealAddress): string {
 	return `${a.line}-${a.word}.${a.slot}`;
 }
 
 /** One seat, as the log prints it. */
-export function describeCase(c: HealCase): string {
+function describeCase(c: HealCase): string {
 	const note = c.note === null ? 'no note' : `note ${c.note}`;
 	let s = `${note} ${c.eventId} «${c.syllable}» of «${c.word ?? '?'}» ${address(c.from)}`;
 	if (c.kind !== 'address' && c.to) s += ` -> ${address(c.to)}`;
@@ -470,7 +470,7 @@ export function applyHeal(
 }
 
 /** The console prefix of the heal's own record of what it wrote. */
-export const HEAL_PREFIX = '[Ilya] N.160 heal';
+const HEAL_PREFIX = '[Ilya] N.160 heal';
 
 /**
  * What the heal wrote, per song, in the dry run's format. Printed only when

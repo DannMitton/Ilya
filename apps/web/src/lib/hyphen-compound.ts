@@ -72,7 +72,7 @@ export function compoundParts(token: string, letters: string, read: ReadPart, to
 }
 
 /** The syllable the whole word is known by: the last part's stress, which is the main one; -1 where no part is stressed. */
-export function mainStress(parts: readonly CompoundPart[]): number {
+function mainStress(parts: readonly CompoundPart[]): number {
 	let before = 0;
 	let main = -1;
 	for (const p of parts) {
@@ -107,7 +107,7 @@ interface EngineResult {
 }
 
 /** The parts' engine results as one word's: strings joined, and the log's letter and syllable places moved along. */
-export function joinResults<T extends EngineResult>(results: readonly T[], parts: readonly CompoundPart[]): T {
+function joinResults<T extends EngineResult>(results: readonly T[], parts: readonly CompoundPart[]): T {
 	let letters = 0;
 	let syllables = 0;
 	const log: T['transcriptionLog'] = [];

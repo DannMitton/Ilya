@@ -76,7 +76,7 @@ export function lettersOf(word: LoggedWord): Letter[] | null {
 }
 
 /** What a letter's chip shows: an unsplit pair writes its length mark once, on the second letter; everything else its own share. */
-export function chipIpa(letters: readonly Letter[], i: number, notation: GeminateNotation, sameSyllable: (a: number, b: number) => boolean): string {
+function chipIpa(letters: readonly Letter[], i: number, notation: GeminateNotation, sameSyllable: (a: number, b: number) => boolean): string {
 	const l = letters[i];
 	if (notation === 'mark' && l.pairWith !== undefined && sameSyllable(i, l.pairWith)) {
 		return l.pairWith > i ? '' : renderGeminates(letters[l.pairWith].ipa + l.ipa, 'mark');

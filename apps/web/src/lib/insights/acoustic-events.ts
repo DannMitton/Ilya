@@ -144,23 +144,23 @@ export function isSustained(h: Head): boolean {
 }
 
 /** Item 4: the ring's own test, read from the overlay (`fR1Band === 'crossing'` is `AnalyzedEvent.crossing`). */
-export const isRinged = (h: Head): boolean => h.f.note.fR1Band === 'crossing';
+const isRinged = (h: Head): boolean => h.f.note.fR1Band === 'crossing';
 
 /** Item 7's "on the turn": 2fo within `ON_TURN_CENTS` of fR1. */
-export function onTheTurn(h: Head): boolean {
+function onTheTurn(h: Head): boolean {
 	if (h.f.fR1Hz === undefined) return false;
 	return Math.abs(centsBetween(h.f.fR1Hz, 2 * h.f.foHz)) <= ON_TURN_CENTS + 1e-9;
 }
 
 /** Item 7's long climb: consecutive rising heads in one phrase, spanning at least `LONG_CLIMB_SEMITONES`, ending here. */
-export function topOfLongClimb(heads: readonly Head[], h: Head): boolean {
+function topOfLongClimb(heads: readonly Head[], h: Head): boolean {
 	let j = h.k;
 	while (j > 0 && heads[j - 1].f.note.phrase.index === h.f.note.phrase.index && heads[j - 1].f.note.midi < heads[j].f.note.midi) j--;
 	return h.f.note.midi - heads[j].f.note.midi >= LONG_CLIMB_SEMITONES;
 }
 
 /** Item 8 as the change (Step 0 item 2): a close vowel that passes above its fR1 where the note before it in the phrase was not above its own. */
-export function entersAboveOnCloseVowel(heads: readonly Head[], h: Head): boolean {
+function entersAboveOnCloseVowel(heads: readonly Head[], h: Head): boolean {
 	const v = h.f.note.vowel;
 	if (v === undefined || !CLOSE_VOWELS.has(v) || h.f.note.fR1Band !== 'above') return false;
 	const prev = heads[h.k - 1];
@@ -168,7 +168,7 @@ export function entersAboveOnCloseVowel(heads: readonly Head[], h: Head): boolea
 }
 
 /** Item 9: an ascending leap of `leapSemitones` or more whose start lies under the arriving vowel's turning pitch or fR1, and whose arrival reaches it. */
-export function leapCrossesBoundary(h: Head): boolean {
+function leapCrossesBoundary(h: Head): boolean {
 	const a = h.f.note.approach;
 	if (!a || a.band !== 'leap-up' || a.semitones < COMMENT_DEFAULTS.leapSemitones || h.f.fR1Hz === undefined) return false;
 	const fromHz = hzOf(h.f.note.midi - a.semitones);
@@ -198,7 +198,7 @@ export function mezzoZone(profile: VoiceProfileSnapshot): MezzoZone {
 }
 
 /** The share of sung time in [low, high], from the phonation totals by sounding pitch (as `PassaggioZones` measures shares). */
-export function zoneShare(score: ParsedScore, zone: { low: number; high: number }): number {
+function zoneShare(score: ParsedScore, zone: { low: number; high: number }): number {
 	const totals = aggregatePhonation(score);
 	const total = fractionToNumber(totals.total);
 	if (total <= 0) return 0;

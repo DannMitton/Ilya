@@ -11,7 +11,7 @@
 import type { Span } from './reveal-scroll';
 
 /** The card's selector: `InspectorPanel.svelte`'s root, a `region` named by the word with `tabindex="-1"`. */
-export const WORD_CARD = '.inspector-panel';
+const WORD_CARD = '.inspector-panel';
 
 /** The signal's numbers, decided under Dann's delegation of small parameters: one breath, not a flash. */
 export const ARRIVAL = {
@@ -45,7 +45,7 @@ function prefersReducedMotion(): boolean {
 }
 
 /** Plays the arrival on the card. Web Animations leave no class or style behind, so a second word replays it. */
-export function signalArrival(card: HTMLElement): void {
+function signalArrival(card: HTMLElement): void {
 	if (typeof card.animate !== 'function') return;
 	const ink = getComputedStyle(card).getPropertyValue('--sage-jewel').trim() || '#4f6b49';
 	const tone = (a: number) => `color-mix(in srgb, ${ink} ${Math.round(a * 100)}%, transparent)`;

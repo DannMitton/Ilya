@@ -36,10 +36,10 @@ export function angelSoftNIndex(word: string): number {
 }
 
 /** True for the interjection ага (Grayson's /ɑ ˈhɑ/). */
-export const isAga = (word: string) => lower(word) === 'ага';
+const isAga = (word: string) => lower(word) === 'ага';
 
 /** True for сейчас (Grayson's /si ˈtʃʲɑs/). Its ⟨с⟩ (index 0) is hard, its ⟨е⟩ (1) is [i], and its ⟨й⟩ (2) is not read. */
-export const isSeychas = (word: string) => lower(word) === 'сейчас';
+const isSeychas = (word: string) => lower(word) === 'сейчас';
 
 /** The index of the ⟨е⟩ of the stem танцев-, which Grayson reads [ɑ], or -1. */
 export function tantsevatEIndex(word: string): number {

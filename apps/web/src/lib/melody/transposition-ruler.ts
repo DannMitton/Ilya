@@ -106,7 +106,7 @@ export function stopLabel(stop: KeyChoice, printed: NamedKey, language: Language
 }
 
 /** "Down a minor third", « Une tierce mineure plus bas ». Empty at no move. */
-export function readoutInterval(semitones: number, language: Language): string {
+function readoutInterval(semitones: number, language: Language): string {
 	if (semitones === 0) return '';
 	const a = t(`key.ruler.interval.${Math.abs(semitones)}`, language);
 	return fill(t(semitones < 0 ? 'key.ruler.down' : 'key.ruler.up', language), { a });
@@ -191,7 +191,7 @@ export function drawInKey(score: ParsedScore, printed: NamedKey | null, choice: 
 export const stopId = (c: KeyChoice): string => `${c.semitones}:${c.fifths}`;
 
 /** Runs of stops with the same move, in order: a run of two is a pair of twins. */
-export function stopGroups(stops: readonly KeyStop[]): KeyStop[][] {
+function stopGroups(stops: readonly KeyStop[]): KeyStop[][] {
 	const out: KeyStop[][] = [];
 	for (const s of stops) {
 		const last = out[out.length - 1];

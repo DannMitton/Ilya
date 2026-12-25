@@ -36,7 +36,7 @@ import { createSoftTicks } from './soft-tick';
  * (`checkPlausibility` with no type). The bands are as they stand (`plausibility.ts`). [a] and the hard vowels have no band of their own, so they are
  * never set aside here: the flag on a singer's own centre is deferred until counted (Dann 05:05 UTC).
  */
-export function outsideAdultVoice(vowel: Vowel, f1: number): boolean {
+function outsideAdultVoice(vowel: Vowel, f1: number): boolean {
 	const r = checkPlausibility(f1, vowel, undefined);
 	return r.anchorSource === 'bozeman' && r.plausibility === 'implausible';
 }
@@ -44,15 +44,15 @@ export function outsideAdultVoice(vowel: Vowel, f1: number): boolean {
 /** The fixed sweep, which the line paces. */
 export { SWEEP_MS };
 /** How long the screen rests on the new dot before it is idle again and the focus moves on (DESK DEFAULT 2026-11-16, Dann's to strike). Held under reduced motion. */
-export const DWELL_MS = 1400;
+const DWELL_MS = 1400;
 /** How long the glide to the next vowel takes (about 800 ms; Dann 2026-11-15 19:16: "the chart's zoom toward the vowel ... for the switch to every vowel"). */
 export const GLIDE_MS = 800;
 /** The first quarter of Fry is the wait for steady fry; it fills over the gate's window (`engine/clock.ts`). */
-export const WAIT_QUARTER = 0.25;
-export const WAIT_FILL_MS = GATE_WINDOW_MS;
+const WAIT_QUARTER = 0.25;
+const WAIT_FILL_MS = GATE_WINDOW_MS;
 /** The line's update step, and its coarser step under reduced motion (it still advances). */
-export const PROGRESS_STEP_MS = 50;
-export const PROGRESS_STEP_REDUCED_MS = 250;
+const PROGRESS_STEP_MS = 50;
+const PROGRESS_STEP_REDUCED_MS = 250;
 
 /** `asking` (lane 117): the take's first Start of a visit, at a permission that is not `granted`, waits here on the browser's prompt before the count-in. */
 export type RitualPhase = 'idle' | 'asking' | 'breathe' | 'sing' | 'shape' | 'listening' | 'sweep' | 'landing';

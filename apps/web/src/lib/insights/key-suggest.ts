@@ -74,7 +74,7 @@ export const MAX_NAMED_PASSAGES = 2;
  * defines what each voice watches"). `bass-baritone` counted with the three is
  * a DESK DEFAULT (review A2); `countertenor` counts as treble. Dann's to overturn.
  */
-export const PRIMO_VOICES: ReadonlySet<string> = new Set(['tenor', 'baritone', 'bass-baritone', 'bass']);
+const PRIMO_VOICES: ReadonlySet<string> = new Set(['tenor', 'baritone', 'bass-baritone', 'bass']);
 
 /** True when the declared Tier 1 type has a primo axis; false for any other type, "not sure", or none. */
 export const primoApplies = (voiceType: string | undefined): boolean => !!voiceType && PRIMO_VOICES.has(voiceType);

@@ -65,7 +65,7 @@ export function clefForVoiceType(voiceType?: string): PickerClef | null {
  * The three upper fields of "Describe your voice": the higher limit of each group (`DescribeVoice.svelte`, range, comfortable working
  * zone, and passaggio). Lane 113 (brief A1 r2 item 3).
  */
-export const UPPER_FIELDS: readonly CharacteristicField[] = ['rangeHigh', 'tessituraHigh', 'passaggioSecondary'];
+const UPPER_FIELDS: readonly CharacteristicField[] = ['rangeHigh', 'tessituraHigh', 'passaggioSecondary'];
 
 /**
  * What an EMPTY picker shows before the singer picks anything: the clef of the

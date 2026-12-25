@@ -584,8 +584,8 @@ export class Library {
  * rather than asserted. The rule: a burst of changes writes ONCE, and a change
  * arriving during a write is never dropped, it schedules the next one.
  */
-export const SAVE_DEBOUNCE_MS = 800;
-export const SAVE_MAX_WAIT_MS = 5000;
+const SAVE_DEBOUNCE_MS = 800;
+const SAVE_MAX_WAIT_MS = 5000;
 
 export interface SaveScheduler {
 	/** Something changed. */

@@ -39,7 +39,7 @@ export const NOTATION_FONTS: readonly NotationFontSpec[] = [
 	{ id: 'finale-maestro', label: 'Finale Maestro', file: '/fonts/finale-maestro/FinaleMaestro.otf', meta: '/fonts/finale-maestro/FinaleMaestro.json', family: 'Finale Maestro' },
 ];
 
-export const DEFAULT_NOTATION_FONT_ID: NotationFontId = 'finale-maestro';
+const DEFAULT_NOTATION_FONT_ID: NotationFontId = 'finale-maestro';
 
 export interface LoadedNotationFont {
 	prepared: PreparedSmuflFont;

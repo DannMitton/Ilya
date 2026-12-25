@@ -485,11 +485,11 @@ export function createMemoryDriver(seed: SongRecord[] = []): StorageDriver {
 /* ── The vault ──────────────────────────────────────────────────── */
 
 export const LIBRARY_DB = 'ilya-library';
-export const LIBRARY_DB_VERSION = 1;
+const LIBRARY_DB_VERSION = 1;
 export const SONGS_STORE = 'songs';
 export const SOURCES_STORE = 'sources';
-export const META_STORE = 'meta';
-export const META_KEY = 'library';
+const META_STORE = 'meta';
+const META_KEY = 'library';
 
 export const LIBRARY_STORES: StoreSpec[] = [
 	{

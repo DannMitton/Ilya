@@ -29,13 +29,13 @@ export type WaitStep = 'download' | 'staves' | 'staff' | 'words' | 'metre';
 type Tail = 'words' | 'metre';
 
 /** The measured share of a page's time per homr-web stage (see the head of this file). */
-export const STAGE_SHARE = { segment: 0.43, detect: 0.02, staff: 0.55 } as const;
+const STAGE_SHARE = { segment: 0.43, detect: 0.02, staff: 0.55 } as const;
 /** Page 1's share for a first-time download, by bytes. The network sets the real time; this keeps the bar moving while bytes do. */
-export const DOWNLOAD_SHARE = 0.1;
+const DOWNLOAD_SHARE = 0.1;
 /** The closing span after the last page's notes, as a share of the whole (the recording's tail was 6 percent of the read). */
 export const CLOSING = 0.06;
 /** Up to this many pages each page is a named part; past it, one track with ticks (Dann 2026-12-14 05:46 UTC). */
-export const MAX_NAMED_PAGES = 6;
+const MAX_NAMED_PAGES = 6;
 
 /** One pass over the pages: what has been counted on the page being read. */
 interface PassState {

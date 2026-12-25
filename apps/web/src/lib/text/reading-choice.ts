@@ -23,7 +23,7 @@ export interface ReadingWord extends CardWord {
 }
 
 /** The gloss the page prints for one reading, as `pipeline.ts` prints the reading a singer chose. */
-export function readingGloss(entry: DictionaryEntry, word: string, language: Lang): string {
+function readingGloss(entry: DictionaryEntry, word: string, language: Lang): string {
 	return formatGlossWithSource(entry.g ?? entry.gloss, entry.l, word, language, false).text;
 }
 

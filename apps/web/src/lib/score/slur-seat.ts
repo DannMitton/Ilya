@@ -48,7 +48,7 @@ export function observedTargets(events: readonly SlurAwareEvent[], queue: readon
 }
 
 /** The marks written after `firstPass`, never over a note that already carries a decision. */
-export function withObservedMelismas(map: PairingMap, marks: Record<string, Pairing>): PairingMap {
+function withObservedMelismas(map: PairingMap, marks: Record<string, Pairing>): PairingMap {
 	const next: PairingMap = { ...map };
 	for (const [id, p] of Object.entries(marks)) if (next[id] === undefined) next[id] = p;
 	return next;

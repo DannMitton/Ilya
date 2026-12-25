@@ -194,7 +194,7 @@ export function songSeed(parts: readonly string[]): number {
  * two per count, rotated like the openers so no two observations on one page
  * open their second paragraph alike where the pool allows.
  */
-export const PARAGRAPH_OPENERS = ['a', 'b'] as const;
+const PARAGRAPH_OPENERS = ['a', 'b'] as const;
 export type ParagraphOpener = (typeof PARAGRAPH_OPENERS)[number];
 
 export interface Voicing {
@@ -356,7 +356,7 @@ function secondoPart(toSecondo: number | undefined): string | null {
 }
 
 /** The frame, and whether it named "(fR1)". `nameFR1`: no comment before it on the page has. */
-export function frameRuns(c: NoteComment, ctx: RenderContext, nameFR1: boolean): { runs: Run[]; namedFR1: boolean } {
+function frameRuns(c: NoteComment, ctx: RenderContext, nameFR1: boolean): { runs: Run[]; namedFR1: boolean } {
 	const { language, register } = ctx;
 	const T = (part: string) => t(partKey(register, part, language), language);
 	const pitch = ctx.pitchOf(c.eventId);
@@ -397,7 +397,7 @@ export function frameRuns(c: NoteComment, ctx: RenderContext, nameFR1: boolean):
 }
 
 /** The consequence sentence for the comment's spoken challenge, and the rows it cites. */
-export function consequenceRuns(c: NoteComment, ctx: RenderContext): { runs: Run[]; rows: string[] } {
+function consequenceRuns(c: NoteComment, ctx: RenderContext): { runs: Run[]; rows: string[] } {
 	const part = c.challenges.includes('turn')
 		? 'consequence.turn'
 		: c.challenges.includes('closedU')
@@ -411,7 +411,7 @@ export function consequenceRuns(c: NoteComment, ctx: RenderContext): { runs: Run
 	return { runs: toRuns(text, ctx.language, rows), rows };
 }
 
-export function suggestionRuns(
+function suggestionRuns(
 	c: NoteComment,
 	s: SuggestionDef,
 	opener: Opener | 'own',

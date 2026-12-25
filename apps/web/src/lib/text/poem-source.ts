@@ -114,7 +114,7 @@ export function lineAt(text: string, offset: number): string {
 }
 
 /** A passage's wording runs from its first line until the words so far reach this many (D4, step 7, part 4). */
-export const PASSAGE_WORDS = 4;
+const PASSAGE_WORDS = 4;
 
 /**
  * THE WORDING OF A PASSAGE (D4; Dann's ratified example is the oracle: «Дитя моё, останься здесь со мной»). The lines of
