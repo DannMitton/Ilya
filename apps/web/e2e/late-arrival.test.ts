@@ -90,6 +90,11 @@ async function openSong(page: Page, id: string): Promise<void> {
 	}
 	expect(await active(page)).toBe(id);
 }
+/** One song goes by this name in the list, whether its reading still waits for it or has landed. */
+async function inList(page: Page, name: string): Promise<void> {
+	await repertoire(page);
+	await expect(page.locator('button.song-open', { hasText: name })).toHaveCount(1);
+}
 async function landed(page: Page): Promise<void> {
 	await melody(page);
 	await expect(sung(page, 'лес')).toHaveCount(1);
@@ -103,12 +108,15 @@ test('the reading waits for its song, through a closed page, and leaves the open
 	await page.waitForTimeout(1500);
 	await expect(lyrics(page)).toHaveValue('');
 	expect(await stored(page)).toBeNull();
+	await inList(page, 'staff-page');
 	await page.reload();
 	await waitForDictionary(page);
 	await page.waitForTimeout(1000);
 	await expect(lyrics(page)).toHaveValue('');
+	await inList(page, 'staff-page');
 	await openSong(page, first);
 	await landed(page);
+	await inList(page, 'staff-page');
 	await page.waitForTimeout(1500);
 	await page.reload(); // once only: it is the song's own now
 	await waitForDictionary(page);

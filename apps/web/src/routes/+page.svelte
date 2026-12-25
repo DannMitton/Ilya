@@ -155,6 +155,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import MarkupPane from '$lib/melody/MarkupPane.svelte';
 	import InsightsPane from '$lib/insights/InsightsPane.svelte';
 	import { arriveLate, forgetArrivals, nextDrop } from '$lib/score/late-arrival';
+	import { withWaitingNames } from '$lib/score/waiting-names.svelte';
 	import ScoreUploader from '$lib/score/ScoreUploader.svelte';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
 	import {
@@ -3153,10 +3154,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	const songRows = $derived(
 		libraryRows(
-			songs, doc.summary, t('songs.untitled', language),
-			// N.67 step 6: a song that cannot be written to keeps its STORED name
-			// in the list, never the live one, which for a damaged record is a name
-			// the page invented and can never save.
+			withWaitingNames(songs), doc.summary, t('songs.untitled', language),
+			// N.67 step 6: a song that cannot be written to keeps its STORED name in the list, never the live one, which for a damaged
+			// record is a name the page invented and can never save.
 			doc.readOnly,
 		),
 	);
