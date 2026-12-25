@@ -67,7 +67,7 @@ function scoreOf(
 	extra: { measures?: Measure[]; tempoMarkings?: TempoMarking[] } = {}
 ): ParsedScore {
 	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
+		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
 		vocalPart: { partId: 'P1', partName: 'Voice' },
 		measures: extra.measures ?? [],
 		keySignatures: [],

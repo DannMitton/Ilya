@@ -49,7 +49,7 @@ function scoreOf(events: VocalLineEvent[], bars: number, tempo: TempoMarking[] =
     expectedDuration: { numerator: 1, denominator: 1 },
   }));
   return {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
+    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
     vocalPart: { partId: 'P1', partName: 'Voice' },
     measures,
     keySignatures: [{ measureIndex: 0, signature: { fifths: 0 } }],

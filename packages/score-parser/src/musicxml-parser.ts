@@ -587,7 +587,6 @@ export class MusicXmlScoreParser implements ScoreParser {
 				fidelity,
 				origin,
 				...(cyrillic ? { languageHint: 'rus' } : {}),
-				sourceWarnings: warnings.map((w) => w.message),
 			},
 			vocalPart: { partId, partName },
 			...(workMetadata ? { workMetadata } : {}),
@@ -1018,7 +1017,7 @@ function resolveOrigin(
 function emptyScore(input: MusicXmlScoreInput): ParsedScore {
 	const { origin, fidelity } = resolveOrigin('');
 	return {
-		source: { format: 'musicxml', fidelity, origin, sourceWarnings: [] },
+		source: { format: 'musicxml', fidelity, origin },
 		vocalPart: { partId: '', partName: '' },
 		measures: [],
 		keySignatures: [],

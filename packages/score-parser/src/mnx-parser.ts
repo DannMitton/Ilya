@@ -666,7 +666,6 @@ export class MnxScoreParser implements ScoreParser {
 				fidelity: fromMusx ? 'high' : 'native',
 				origin: fromMusx ? 'denigma-mnx-from-musx' : 'mnx-direct',
 				...(cyrillic ? { languageHint: 'rus' } : {}),
-				sourceWarnings: warnings.map((w) => w.message),
 			},
 			vocalPart: { partId, partName },
 			measures,
@@ -990,8 +989,7 @@ function emptyScore(input: MnxScoreInput): ParsedScore {
 		source: {
 			format: 'mnx',
 			fidelity: fromMusx ? 'high' : 'native',
-			origin: fromMusx ? 'denigma-mnx-from-musx' : 'mnx-direct',
-			sourceWarnings: [],
+			origin: fromMusx ? 'denigma-mnx-from-musx' : 'mnx-direct'
 		},
 		vocalPart: { partId: '', partName: '' },
 		measures: [],

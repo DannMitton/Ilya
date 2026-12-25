@@ -697,7 +697,7 @@ const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, oc
  */
 const scene = (sung: Pitch, turning: Pitch, dots = 0): string => {
   const parsed: ParsedScore = {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
+    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
     vocalPart: { partId: 'P1', partName: 'Voice' },
     measures: [{
       index: 0, number: '1',
@@ -1879,7 +1879,7 @@ const scoreOf = (slots: Slot[], measureCount = Math.max(...slots.map((s) => s[0]
     };
   });
   return {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
+    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
     vocalPart: { partId: 'P1', partName: 'Voice' },
     measures: Array.from({ length: measureCount }, (_, index) => ({
       index,

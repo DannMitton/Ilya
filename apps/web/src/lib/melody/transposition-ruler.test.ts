@@ -122,7 +122,7 @@ describe('the twins (slice 2, Dann 2026-09-28 21:41)', () => {
 			pitch,
 		}));
 		return {
-			source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
+			source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
 			vocalPart: { partId: 'P1', partName: 'Voice' },
 			measures: [{ index: 0, number: '1', timeSignature: { beats: 4, beatType: 4 }, expectedDuration: { numerator: 1, denominator: 1 }, keySignature: key }],
 			keySignatures: [{ measureIndex: 0, signature: key }],

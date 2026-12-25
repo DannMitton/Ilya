@@ -192,13 +192,6 @@ export interface ScoreSource {
    * hint. v1 only ships the Russian engine.
    */
   languageHint?: string;
-
-  /**
-   * Non-fatal parser observations: dropped elements, dialect quirks,
-   * unrecognised structures. User-facing for advanced inspection;
-   * these do not block analysis.
-   */
-  sourceWarnings: string[];
 }
 
 /**

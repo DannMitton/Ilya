@@ -25,7 +25,7 @@ function note(id: string, pitch: Pitch): VocalLineEvent {
 
 function scoreOf(events: VocalLineEvent[], clef?: Clef): ParsedScore {
   return {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
+    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
     vocalPart: { partId: 'P1', partName: 'Voice' },
     measures: [],
     keySignatures: [],

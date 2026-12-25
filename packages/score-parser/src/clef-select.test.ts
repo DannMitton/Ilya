@@ -20,7 +20,7 @@ function note(id: string, step: Pitch['step'], octave: number, measureIndex = 0)
 
 function score(vocalLine: VocalLineEvent[], clefs?: Array<{ measureIndex: number; clef: Clef }>): ParsedScore {
 	return {
-		source: { format: 'musicxml', fidelity: 'native', origin: 'musicxml-direct', sourceWarnings: [] },
+		source: { format: 'musicxml', fidelity: 'native', origin: 'musicxml-direct' },
 		vocalPart: { partId: 'P1', partName: 'Voice' },
 		measures: [],
 		keySignatures: [],

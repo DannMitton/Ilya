@@ -56,7 +56,7 @@ function note(id: string, measureIndex: number): VocalLineEvent {
 
 function scoreOf(measures: Measure[]): ParsedScore {
 	return {
-		source: { format: 'musicxml', fidelity: 'native', origin: 'musicxml-direct', sourceWarnings: [] },
+		source: { format: 'musicxml', fidelity: 'native', origin: 'musicxml-direct' },
 		vocalPart: { partId: 'P1', partName: 'Voice' },
 		measures,
 		keySignatures: [{ measureIndex: 0, signature: { ...KS } }],

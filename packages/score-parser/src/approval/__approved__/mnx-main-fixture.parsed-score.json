@@ -60,8 +60,7 @@
     "fidelity": "native",
     "format": "mnx",
     "languageHint": "rus",
-    "origin": "mnx-direct",
-    "sourceWarnings": []
+    "origin": "mnx-direct"
   },
   "tempoMarkings": [
     {

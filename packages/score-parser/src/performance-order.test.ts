@@ -35,7 +35,7 @@ function note(id: string, measureIndex: number): VocalLineEvent {
 /** A score with one note per measure (`n{index}`), unless `events` overrides. */
 function scoreOf(measures: Measure[], events?: VocalLineEvent[]): ParsedScore {
 	return {
-		source: { format: 'musicxml', fidelity: 'native', origin: 'musicxml-direct', sourceWarnings: [] },
+		source: { format: 'musicxml', fidelity: 'native', origin: 'musicxml-direct' },
 		vocalPart: { partId: 'P1', partName: 'Voice' },
 		measures,
 		keySignatures: [{ measureIndex: 0, signature: { ...KS } }],
