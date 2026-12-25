@@ -95,6 +95,19 @@
 		}
 		onnotationchange(next);
 	}
+
+	const preference = (name: string, key: keyof NotationPreferences) => ({ name, on: notationPrefs[key], set: (value: boolean) => handleToggle(key, value) });
+
+	/** The seven toggles, in the order drawn. `name` is the word's place in `i18n.ts`, as `cosmetic.<name>.left` and `.right`. */
+	const toggles = $derived([
+		{ name: 'stressAcutes', on: showStressDiacritics, set: onstressdiacriticschange },
+		preference('reducedVowel', 'reducedVowel'),
+		preference('palatalNasal', 'palatalNasal'),
+		preference('geminates', 'geminate'),
+		preference('shcha', 'shcha'),
+		preference('reconstitution', 'reconstitution'),
+		{ name: 'openSyllabification', on: openSyllabification, set: onopensyllabificationchange },
+	]);
 </script>
 
 <div class="station cosmetic-section" style="--notation-accent: {accent}">
@@ -122,103 +135,20 @@
 	{#snippet changedStatus()}<span class="notation-changed">{changed}</span>{/snippet}
 	{#if expanded}
 	<div class="cosmetic-grid" id="notation-toggles">
-		<!-- Stress acutes -->
-		<span class="cosmetic-label-left" class:label-inactive={showStressDiacritics}>{t('cosmetic.stressAcutes.left', language)}</span>
-		<button
-			class="toggle-switch"
-			class:active={showStressDiacritics}
-			role="switch"
-			aria-checked={showStressDiacritics}
-			aria-label={t('cosmetic.stressAcutes.right', language)}
-			onclick={() => onstressdiacriticschange(!showStressDiacritics)}
-		>
-			<span class="toggle-thumb"></span>
-		</button>
-		<span class="cosmetic-label-right" class:label-inactive={!showStressDiacritics}>{t('cosmetic.stressAcutes.right', language)}</span>
-
-		<!-- Reduced vowel -->
-		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.reducedVowel}>{t('cosmetic.reducedVowel.left', language)}</span>
-		<button
-			class="toggle-switch"
-			class:active={notationPrefs.reducedVowel}
-			role="switch"
-			aria-checked={notationPrefs.reducedVowel}
-			aria-label={t('cosmetic.reducedVowel.right', language)}
-			onclick={() => handleToggle('reducedVowel', !notationPrefs.reducedVowel)}
-		>
-			<span class="toggle-thumb"></span>
-		</button>
-		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.reducedVowel}>{t('cosmetic.reducedVowel.right', language)}</span>
-
-		<!-- Palatal nasal -->
-		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.palatalNasal}>{t('cosmetic.palatalNasal.left', language)}</span>
-		<button
-			class="toggle-switch"
-			class:active={notationPrefs.palatalNasal}
-			role="switch"
-			aria-checked={notationPrefs.palatalNasal}
-			aria-label={t('cosmetic.palatalNasal.right', language)}
-			onclick={() => handleToggle('palatalNasal', !notationPrefs.palatalNasal)}
-		>
-			<span class="toggle-thumb"></span>
-		</button>
-		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.palatalNasal}>{t('cosmetic.palatalNasal.right', language)}</span>
-
-		<!-- Geminates -->
-		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.geminate}>{t('cosmetic.geminates.left', language)}</span>
-		<button
-			class="toggle-switch"
-			class:active={notationPrefs.geminate}
-			role="switch"
-			aria-checked={notationPrefs.geminate}
-			aria-label={t('cosmetic.geminates.right', language)}
-			onclick={() => handleToggle('geminate', !notationPrefs.geminate)}
-		>
-			<span class="toggle-thumb"></span>
-		</button>
-		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.geminate}>{t('cosmetic.geminates.right', language)}</span>
-
-		<!-- Shcha -->
-		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.shcha}>{t('cosmetic.shcha.left', language)}</span>
-		<button
-			class="toggle-switch"
-			class:active={notationPrefs.shcha}
-			role="switch"
-			aria-checked={notationPrefs.shcha}
-			aria-label={t('cosmetic.shcha.right', language)}
-			onclick={() => handleToggle('shcha', !notationPrefs.shcha)}
-		>
-			<span class="toggle-thumb"></span>
-		</button>
-		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.shcha}>{t('cosmetic.shcha.right', language)}</span>
-
-		<!-- Reconstitution -->
-		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.reconstitution}>{t('cosmetic.reconstitution.left', language)}</span>
-		<button
-			class="toggle-switch"
-			class:active={notationPrefs.reconstitution}
-			role="switch"
-			aria-checked={notationPrefs.reconstitution}
-			aria-label={t('cosmetic.reconstitution.right', language)}
-			onclick={() => handleToggle('reconstitution', !notationPrefs.reconstitution)}
-		>
-			<span class="toggle-thumb"></span>
-		</button>
-		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.reconstitution}>{t('cosmetic.reconstitution.right', language)}</span>
-
-		<!-- Open syllabification -->
-		<span class="cosmetic-label-left" class:label-inactive={openSyllabification}>{t('cosmetic.openSyllabification.left', language)}</span>
-		<button
-			class="toggle-switch"
-			class:active={openSyllabification}
-			role="switch"
-			aria-checked={openSyllabification}
-			aria-label={t('cosmetic.openSyllabification.right', language)}
-			onclick={() => onopensyllabificationchange(!openSyllabification)}
-		>
-			<span class="toggle-thumb"></span>
-		</button>
-		<span class="cosmetic-label-right" class:label-inactive={!openSyllabification}>{t('cosmetic.openSyllabification.right', language)}</span>
+		{#each toggles as { name, on, set } (name)}
+			<span class="cosmetic-label-left" class:label-inactive={on}>{t(`cosmetic.${name}.left`, language)}</span>
+			<button
+				class="toggle-switch"
+				class:active={on}
+				role="switch"
+				aria-checked={on}
+				aria-label={t(`cosmetic.${name}.right`, language)}
+				onclick={() => set(!on)}
+			>
+				<span class="toggle-thumb"></span>
+			</button>
+			<span class="cosmetic-label-right" class:label-inactive={!on}>{t(`cosmetic.${name}.right`, language)}</span>
+		{/each}
 	</div>
 	{/if}
 </div>
