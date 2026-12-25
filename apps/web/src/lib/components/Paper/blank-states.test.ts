@@ -13,7 +13,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { stringKeys, t } from '$lib/i18n';
-import { BLANK_ANCHOR, HEADER_GAP, MARGINS, blankFrame, pageFrame } from '$lib/page-config';
+import { type BlankFrame, BLANK_ANCHOR, HEADER_GAP, MARGINS, blankFrame, pageFrame } from '$lib/page-config';
+import type { EmptyTextNotice } from '$lib/one-action';
+import { firstTextPage } from './draw-page.support';
 import { sourceFiles, withoutComments } from '../../source-files.support';
 
 const read = (p: string) => readFileSync(p, 'utf8');
@@ -193,10 +195,16 @@ describe('the VOICE link reveals the band; it does not enter the takeover', () =
 
 describe('TEXT: loading is the dictionary\u2019s word alone, and quiet draws nothing', () => {
 	it('TitlePage draws the blank state for `enter` and `loading`, never for `quiet`, and links INPUT only for `enter`', () => {
-		const s = read('src/lib/components/Paper/TitlePage.svelte');
-		expect(s).toContain("{#if !hasContent && emptyNotice !== 'quiet' && frame}"); // lane 79: and only once the frame exists (both heights measured)
-		expect(s).toContain("paragraphs={emptyNotice === 'loading' ? [t('dict.loading', language)] : emptyNotice === 'notCyrillic' ? [t('paper.notCyrillic', language)] : [t('paper.blank', language), t('paper.blank.ask', language)]}");
-		expect(s).toContain("links={emptyNotice === 'enter' ? { input: onopeninput } : {}}");
+		const page = (emptyNotice: EmptyTextNotice, frame: BlankFrame | null = { top: 1, bottom: 2, left: 3, right: 4 }) => {
+			const drawn = firstTextPage('en', { emptyNotice, frame, onopeninput: () => {} });
+			return { words: drawn, link: /<button/.test(drawn), blank: drawn.includes('data-blank-state') };
+		};
+		expect(page('enter').blank && page('enter').link).toBe(true);
+		expect(page('loading').words).toContain(t('dict.loading', 'en'));
+		expect(page('loading').link).toBe(false);
+		expect(page('notCyrillic').words).toContain(t('paper.notCyrillic', 'en').replace(/\*(.*?)\*/g, '<em>$1</em>'));
+		expect(page('quiet').blank).toBe(false);
+		expect(page('enter', null).blank).toBe(false); // lane 79: only once the frame exists (both heights measured)
 	});
 });
 

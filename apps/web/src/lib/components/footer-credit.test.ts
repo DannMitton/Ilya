@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { t, tv } from '$lib/i18n';
 import { ILYA_VERSION } from '$lib/version';
+import { firstPages, html, laterTextPage } from './Paper/draw-page.support';
+import PageFooter from './Paper/PageFooter.svelte';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -26,12 +28,10 @@ describe('the footer credit', () => {
 		for (const lang of ['en', 'fr'] as const) {
 			expect(t('footer.attribution', lang).split('{version}').length - 1, lang).toBe(1);
 		}
-		const src = read('./Paper/PageFooter.svelte');
-		expect(src).toContain("tv('footer.attribution', language, { version: versionLabel })");
-		// Lane 148 fix 11: the figures sit in their own span, in the credit's small capitals; the letter stays in the version label, lower case.
-		expect(src).toContain('<span class="version-label"><span class="version-figures">${figures}</span><span class="version-letter">${letter}</span></span>');
-		expect(src).toContain('/^(\\d*)(.*)$/.exec(ILYA_VERSION)');
-		expect(src).toContain("from '$lib/version'");
+		const [, figures, letter] = /^(\d*)(.*)$/.exec(ILYA_VERSION)!;
+		expect(html(PageFooter, { pageNumber: 1, totalPages: 1, language: 'en' })).toContain(
+			`<span class="version-label"><span class="version-figures">${figures}</span><span class="version-letter">${letter}</span></span>`,
+		);
 	});
 
 	it('prints the ratified sentence with the version, in each language', () => {
@@ -47,13 +47,14 @@ describe('the footer credit', () => {
 		expect(src).toMatch(/:global\(\.version-label\)\s*\{\s*font-variant-caps: normal;/);
 	});
 
-	it('is passed to no footer as an override: every PageFooter prints the string as it is', () => {
-		for (const f of ['./Paper/PageFooter.svelte', '../insights/InsightsPane.svelte', '../melody/MarkupPane.svelte', './Paper/TitlePage.svelte', './Paper/SubsequentPage.svelte', './Paper/VerseSheet.svelte']) {
-			const src = read(f);
-			expect(src, f).not.toMatch(/attribution=\{/);
-			expect(src, f).not.toContain('strikeLiederClause');
+	it('is the same in the footer of every document', () => {
+		const credit = (page: string) => /<span class="attribution-text">[\s\S]*?<\/span><\/div>/.exec(page)?.[0];
+		for (const language of ['en', 'fr'] as const) {
+			const own = credit(html(PageFooter, { pageNumber: 1, totalPages: 1, language }));
+			expect(own).toBeDefined();
+			for (const [name, draw] of Object.entries(firstPages)) expect(credit(draw(language)), name).toBe(own);
+			expect(credit(laterTextPage(language, 'RUNNING HEAD'))).toBe(own);
 		}
-		expect(read('./Paper/PageFooter.svelte')).not.toMatch(/attributionOverride|attribution\?:/);
 	});
 
 	it('leaves the Guide thanking LiederNet in both languages', () => {
