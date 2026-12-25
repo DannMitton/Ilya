@@ -159,41 +159,20 @@ export function contentWidth(pageWidth: number): number {
 // ── Running header ───────────────────────────────────────────────
 
 /**
- * Extract a surname from a display name string.
+ * The surname in a display name, in the case the name was written in (row 137): a page's file name reads `Mussorgsky - Sunless 1 - MELODY`.
  *
  * - Strips parenthesized content (dates, birth/death years)
  * - If name contains a comma, text before the comma is the surname
  * - Otherwise, the last word is the surname
- * - Returns uppercase
- */
-export function extractSurname(name: string): string {
-	const stripped = name.replace(/\s*\([^)]*\)/g, '').trim();
-
-	if (stripped.includes(',')) {
-		return stripped.split(',')[0].trim().toUpperCase();
-	}
-
-	const parts = stripped.split(/\s+/);
-	return parts[parts.length - 1].toUpperCase();
-}
-
-/**
- * `extractSurname`'s mixed-case sibling (row 137): the same stripping rules, with the case the name was written in.
- * A page's file name reads `Mussorgsky - Sunless 1 - MELODY`, and the running header's uppercase would shout it.
- * It is not named `extractSurname`, since `composers-poets.ts` already carries one of that name and
- * `extractSurname` above is not edited (the header depends on its uppercase, `one-head-one-foot.test.ts`).
- * A test ties the two: this uppercased equals `extractSurname`.
  */
 export function extractSurnameCased(name: string): string {
 	const stripped = name.replace(/\s*\([^)]*\)/g, '').trim();
-
-	if (stripped.includes(',')) {
-		return stripped.split(',')[0].trim();
-	}
-
-	const parts = stripped.split(/\s+/);
-	return parts[parts.length - 1];
+	const [surname, ...rest] = stripped.split(',');
+	return rest.length > 0 ? surname.trim() : (stripped.split(/\s+/).pop() ?? '');
 }
+
+/** The surname in uppercase, as the running header prints it (`one-head-one-foot.test.ts`). */
+export const extractSurname = (name: string): string => extractSurnameCased(name).toUpperCase();
 
 /**
  * Format a running header string for subsequent pages.
