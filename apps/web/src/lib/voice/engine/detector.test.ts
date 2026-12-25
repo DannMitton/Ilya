@@ -30,6 +30,8 @@
 import { describe, it, expect } from 'vitest';
 import { detect } from './detector';
 import { analyze } from './analyze';
+import { SYNTH_SR, synthFry } from './fry-synth';
+import { classifyFryRate } from './readiness';
 
 /** Deterministic uniform noise. xorshift32, fixed seed, so fixtures never drift. */
 function noise(n: number, amp: number, seed = 0x5ade1a7): Float64Array {
@@ -219,5 +221,21 @@ describe('c3 and c5 judge the median interval, so a few missed pulses do not ref
 		const det = detect(train(ivs, 2.5), SR);
 		expect(det.failed).toContain('c5_cv');
 		expect(det.failed).not.toContain('c3_ipi');
+	});
+});
+
+describe('KNOWN LIMIT: a fry whose pulses come in pairs', () => {
+	// Thirty-five cycles a second, each with a weaker second pulse 5 ms after the first (pairRatio 0.6). The picker counts both pulses,
+	// so half of the gaps are 5 ms, and the median gap can fall on those: this window reads about 194 Hz, "out of range". Before 8121eea7
+	// the rate was the mean's, 70 Hz: "clear", and wrong as well. Accept or refuse is the same on both. On real takes the median did no
+	// harm (31 takes, 2026-12-25), but they come from one voice. The repair belongs to the pulse picker, not to the rate.
+	//
+	// `it.fails` passes while the fault stands and fails once it is repaired. Then change it to `it`.
+	it.fails('reads the rate of the cycle, 35 Hz, and not the gap inside a pair', () => {
+		const y = synthFry({
+			formants: [604.5, 1267.6, 2713.18, 3581.4, 4232.56], bandwidths: [80, 100, 200, 250, 300],
+			rate: 35, jitter: 0.05, pairMs: 5, pairRatio: 0.6, seed: 5340
+		}).slice(0, SYNTH_SR);
+		expect(classifyFryRate(detect(y, SYNTH_SR).rateHz)).toBe('clear');
 	});
 });
