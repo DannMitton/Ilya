@@ -147,7 +147,7 @@ export interface AnalyzedScore {
   /** ISO 8601 timestamp of generation. */
   generatedAt: string;
 
-  /** Deep copy of the profile at generation time. */
+  /** The profile as it stood when this was made. */
   calibrationSnapshot: VoiceProfileSnapshot;
 
   /** Per-event analysis, keyed by `VocalLineEvent.id`. Rests and vowel-less notes are omitted. */
@@ -189,13 +189,13 @@ export interface AnalyzedEvent {
   /** The pitch of turning between open and close for this note's vowel: an octave below fR1. Grey stemless notehead. */
   turningPitch: Pitch;
 
-  /** A forecast fR1/fo crossing (the sung fundamental sits within a semitone of fR1). Red squircle. */
+  /** A forecast fR1/fo crossing (the sung fundamental sits within 50 cents of fR1). Red squircle. */
   crossing: boolean;
 
   /**
    * Content-free ladder fact: the sung fundamental fo sits ABOVE the vowel's
    * first resonance fR1 (fo > fR1), the whoop side of the crossing. Distinct
-   * from `crossing` (fo within a semitone of fR1) and from `timbre` (which
+   * from `crossing` (fo within 50 cents of fR1) and from `timbre` (which
    * turns an octave lower, at 2·fo = fR1). Names no vowel and prescribes
    * nothing; the advice resolver reads it to separate the whoop regime (open
    * and let fR1 track fo) from the turned-over-but-below-crossing regime, so

@@ -16,9 +16,8 @@
  *   4. the phrase: its index, its length, and the note's place in it;
  *   5. the note's position in the piece, as cumulative phonation time.
  *
- * It ADDS. It changes no existing type and no existing output, and nothing in
- * the app reads it yet (brief `brief-code-n168-frequency-run_r1_2026-09-23.md`,
- * Part 1). Pure and deterministic, like the overlay engine it sits beside.
+ * It ADDS. It changes no existing type and no existing output. INSIGHTS reads it
+ * (`insights.ts`, and `gates.ts` beside the watch list). Pure and deterministic, like the overlay engine it sits beside.
  *
  * Absence means not assessed, never a negative finding, exactly as
  * `analyzeScore` treats `inPassaggio` and `rangeStatus`: a rung is `undefined`
@@ -96,7 +95,9 @@ export interface NoteCondition {
    * `isLongSustain` where the score states a metronome mark, which is the
    * overlay's own test. `inferred-tempo` where the tempo was read from a word:
    * `isLongSustain` sees only metronome marks and would flag fermatas alone, so
-   * the same §A.117 threshold is applied to the seconds below. JUDGEMENT.
+   * the same §A.117 threshold is applied to the seconds below; a tempo
+   * estimated from the metre counts here too. `singer-tempo` where the singer
+   * set it. JUDGEMENT.
    */
   heldBasis: 'is-long-sustain' | 'inferred-tempo' | 'singer-tempo';
 

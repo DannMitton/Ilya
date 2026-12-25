@@ -129,7 +129,7 @@ function planFromRepeats(parsed: ParsedScore, sung: number[], byBar: Map<number,
 			markers[sp.end].repeatTimes = Math.max(markers[sp.end].repeatTimes ?? 2, count);
 		}
 	} else if (!hasForward) {
-		markers[0].repeatStart = true; // a repeat from the top with endings: bar 0 takes the forward repeat (unfold.ts:215)
+		markers[0].repeatStart = true; // a repeat from the top with endings: bar 0 takes the forward repeat (`unfold.ts`)
 	}
 	const result = unfold(markers);
 	if (!result.ok) return { flags: [result.flag] };

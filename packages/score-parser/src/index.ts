@@ -1,5 +1,5 @@
 /**
- * @ilya/score-parser (working scope; final package name pending scaffolding)
+ * @ilya/score-parser: reads a score file, and says what its vocal line asks of a singer.
  *
  * Public API for the score-parser package.
  *
@@ -110,12 +110,11 @@ export { paginateScore, renderSystemSlice, type PaginatedScore } from './page-la
  *                  `vowelResolverAbstentions` distinguishes a vacated tail
  *                  event from a melisma; the two look identical afterward.
  *   tessitura      Pacheco's half-maximum band over summed durations, with
- *                  the degeneracy fallback. A DIFFERENT quantity from the
- *                  app's current 15th-to-85th-percentile band over note
- *                  counts; which one ships is open item A5.
+ *                  the degeneracy fallback. INSIGHTS reads it
+ *                  through `score-metrics.ts`.
  *   tempo-seam     singer's override, then encoded metronome mark, then
- *                  verbal term via Quantz's tiers, then ABSTAIN. Never a
- *                  default bpm. Exact rationals throughout; the decimals are
+ *                  verbal term via Quantz's tiers, then an estimate from
+ *                  the metre, labelled as one. Exact rationals throughout; the decimals are
  *                  display only.
  *
  * `lookupTempoLexicon` must be consulted BEFORE `resolveTempoTerm`, which

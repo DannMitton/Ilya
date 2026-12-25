@@ -14,7 +14,6 @@
  *   - MuseScore export from `.mscz` (origin `'musescore-cli-musicxml-from-mscz'`).
  *   - PDFtoMusic Pro from a vector PDF (origin `'pdftomusic-pro-musicxml-from-vector-pdf'`).
  *   - homr OMR from a raster PDF/image (origin `'homr-musicxml-from-image'`).
- *   - MIDI converter output (origin `'midi-converted-musicxml'`); no lyrics.
  *
  * @invariant Mirrors the MnxScoreParser invariants exactly:
  *   `measures[i].timeSignature` / `keySignature` stay consistent with the
@@ -24,7 +23,7 @@
  *   page reader does and no other source Ilya reads does;
  *   `SyllableInfo.id` is a UUID.
  *
- * @invariant No two events share an id, under any input. A supplied id is
+ * @invariant No two events share an id. A supplied id is
  *   honoured only when every supplied id in the vocal part is unique and none
  *   of them is shaped like a generated one; otherwise the whole line falls back
  *   to generated ids and a `duplicate-note-ids` warning says so.

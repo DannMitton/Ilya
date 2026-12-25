@@ -48,7 +48,7 @@ const TIE_BARLINE_CLEAR_SP = 0.5;
 const TIE_HEAD_CLEAR_SP = 0.3;
 
 /**
- * The clearing order's numbers (A8, brief r3 step 3). All JUDGEMENT: Gould gives
+ * The clearing order's numbers (row A8). All JUDGEMENT: Gould gives
  * no limit on how far an end may lift, and no slur-and-tuplet rule.
  *
  * `SLUR_NUMERAL_CLEAR_SP`: the air between a slur and a tuplet's bracket line or
@@ -479,7 +479,7 @@ function slurGeometryAt(g: SlurGeometryCtx, dir: 'above' | 'below', from: number
   const [f1, f2] = slurInsets(skew);
   const shapeAt = (t: number): number => slurShapeAt(t, f1, f2);
 
-  /* THE CLEARING ORDER (A8, brief r3 step 3; Dann's ruling of 2026-12-07 20:52 to 20:59, `OPEN.md` row 145).
+  /* THE CLEARING ORDER (row A8; Dann's ruling of 2026-12-07 20:52 to 20:59, `OPEN.md` row 145).
      Every height here is the outer edge's, in px. An end's LIFT is its distance from where it stands now (its
      default position), away from the notehead, at the same x. A constraint is MET when the curve's outer edge at
      its x is at or beyond its level. The steps run in order and stop at the first that meets every constraint:

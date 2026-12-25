@@ -22,8 +22,9 @@
  * note-level `ties: [{target, targetType}]`, `markings.breath`, event-level
  * `stemDirection`/`staff` (engraving concerns, not parsed), and
  * note-level `accidentalDisplay` (display concern, not parsed). Structures
- * absent from the fixture (tuplets, grace groups) are implemented to the
- * MNX v17 schema and covered by the synthetic-fixture tests.
+ * absent from the fixture (tuplets) are implemented to the MNX v17 schema
+ * and covered by the synthetic-fixture tests. Grace groups are skipped, with
+ * a warning.
  *
  * @invariant The parser must keep `measures[i].timeSignature` and
  *   `measures[i].keySignature` consistent with the score-wide
@@ -40,8 +41,8 @@
  *   tests, and inspecting `data-note-id` in dev tools. `SyllableInfo.id`
  *   uses UUID v4 (via `crypto.randomUUID()` where available, with a
  *   time-random fallback). UUID v4 is sufficient because syllables need
- *   only session-stability for the v1.x cross-tab jump, and correction-GUI
- *   mutations make deterministic syllable keys fragile.
+ *   to be told apart only while the song is open, and an edit that moves a
+ *   word would break a key built from its place.
  */
 
 import type {

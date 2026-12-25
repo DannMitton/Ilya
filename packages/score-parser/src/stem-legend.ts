@@ -10,7 +10,7 @@
  *
  * This module draws no mark of its own. The heads, the stem thickness, the
  * stem's side of the head, the stem length, the beam, and the ink colour are
- * the staff renderer's (`ink-metrics.ts` and `ink.ts`), so the legend and the stave cannot disagree. Where the music
+ * the staff renderer's (`ink-metrics.ts` and `ink.ts`). Where the music
  * font has not loaded, the renderer's primitive ellipses stand in, as the
  * renderer's do.
  */

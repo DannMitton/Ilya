@@ -6,9 +6,8 @@
  * after a Fine (or jumped over) absent, so a note contributes an acoustic
  * forecast only where the singer actually reaches it. The engraved score, by
  * contrast, stays in NOTATED order, with repeats and jumps drawn as written.
- * That boundary is deliberate: whether the render itself expands repeats is the
- * open strophic ruling's to settle (D3, the reprint-per-verse bundle), not this
- * layer's. So the app derives TWO views from one parse: this performance-order
+ * That boundary is deliberate: "Do not unspool a repeat whose text does not
+ * vary" (`docs/memory/CONTRACT.md`, section 8). So the app derives TWO views from one parse: this performance-order
  * projection for analysis, and the untouched `ParsedScore` for the renderer.
  *
  * This module owns the projection so the wiring in `apps/web` stays a one-liner

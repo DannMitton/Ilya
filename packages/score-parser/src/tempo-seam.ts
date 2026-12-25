@@ -2,12 +2,9 @@
  * The tempo seam: one place that answers "what tempo is in force", with its
  * provenance attached.
  *
- * Specified on 2026-07-17 in `claude/fit-tempo-tier-default-design_2026-07-17.md`
- * §6, which called for "the single `activeTempoAt` seam" with a fixed precedence.
- * MEASURED 2026-07-30: the seam was never built. `activeTempoAt` exists as two
- * private copies (`sustain.ts:61`, `apps/web/src/lib/analysis/watchlist.ts`, `activeTempoAt`),
- * neither exported, and `resolveTempoTerm` was built, tested, exported, and
- * called by nothing. This module is that seam.
+ * One other place reads a tempo: `sustain.ts` asks which printed metronome mark
+ * is active at a note, because a long note is long at the tempo where it stands,
+ * and this module gives one tempo for the whole song.
  *
  * ── Precedence, from the 2026-07-17 design, unchanged ─────────────────
  *
@@ -115,7 +112,7 @@ interface GradualCue {
 }
 
 export interface TempoResolution {
-	/** Quarter-note beats per minute. */
+	/** Beats per minute, counting `beatUnit` with its dots. */
 	bpm: number;
 	provenance: TempoProvenance;
 	/**
@@ -610,8 +607,7 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 }
 
 /**
- * The honest caveat set for a resolved tempo, as machine-readable reasons a
- * consumer can render. Never empty: even a user-set bpm on a piece with no
+ * The honest caveat set for a resolved tempo, as English sentences. Never empty: even a user-set bpm on a piece with no
  * gradual cues carries the nominal-performance caveat.
  */
 export function tempoCaveats(r: TempoResolution): string[] {

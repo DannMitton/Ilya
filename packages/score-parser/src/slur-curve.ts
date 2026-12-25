@@ -22,7 +22,7 @@
  */
 
 /**
- * JUDGEMENT, the lane's to set (brief step 1, within 0.15 to 0.30): where each
+ * JUDGEMENT, chosen between 0.15 and 0.30: where each
  * control point stands along the chord, as a fraction of it. A smaller `f` gives
  * a longer flat top and steeper ends; the end slope is `(4/3) * rise / (f * S)`.
  * The lane's pictures and end angles are in its report.

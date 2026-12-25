@@ -49,7 +49,7 @@ export function readNote(note: XmlEl, measureIndex: number, cursor: Fraction, di
 	}
 	const sounding = frac(durDivs, divisions * 4);
 	const after = addFrac(cursor, sounding);
-	if (isUnprinted(note)) return after; // lane 125 step 1: hidden or cue, it takes its time and adds no event
+	if (isUnprinted(note)) return after; // hidden or cue: it takes its time and adds no event
 
 	const position = frac(cursor.numerator, cursor.denominator);
 	const eventId = freeEventId(measureIndex, position, walk.honourSuppliedIds ? note.getAttribute('id') : null, walk.vocalLine);
@@ -71,6 +71,7 @@ export function readNote(note: XmlEl, measureIndex: number, cursor: Fraction, di
 		measureIndex,
 		rhythmicPosition: { fraction: position },
 		duration,
+		// Provisional: `unmarkUnprintedPart` takes these back off a part that prints no signs of its own.
 		...(pitch ? { pitch, accidentalDisplay: { print: readPrintedAccidental(note, walk.warnings, measureIndex, eventId) } } : {}),
 		...(syllable ? { syllable } : {}),
 		...marks,

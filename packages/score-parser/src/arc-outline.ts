@@ -59,7 +59,7 @@ export function arcOutline(
 }
 
 /**
- * The tapered arc of a SLUR, printed or derived (A8, brief r3 step 1): the cubic
+ * The tapered arc of a SLUR, printed or derived: the cubic
  * of `slur-curve.ts`, with its two ends at their own heights.
  *
  * The outer edge runs terminal to terminal through the two control points

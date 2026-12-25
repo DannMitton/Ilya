@@ -135,8 +135,7 @@ function isPlainInterval(a: Pitch, b: Pitch): boolean {
  *
  * `transposePitch` above keeps the sharps-only table, and that is the OPT-OUT,
  * stated rather than hidden: the transposition cost search wants height and has
- * no engraving opinion, so it takes the table. Nothing else hand-rolls a second
- * speller.
+ * no engraving opinion, so it takes the table.
  *
  * THREE TIERS, in order.
  *
@@ -264,7 +263,7 @@ function foldFifths(fifths: number): number {
  * A source with no mode still gets its stops, by signature: the move is the
  * same under either reading (`tonicPitchClass`), and the caller names each
  * stop by interval only, because naming a key there would be a guess (Dann's
- * ruling 2026-07-20, carried at `keyNameAfterTransposition`). Pure.
+ * ruling 2026-07-20). Pure.
  */
 export function transpositionRulerStops(printed: KeySignature): KeyStop[] {
   const home = tonicPitchClass(printed.fifths, printed.mode);

@@ -19,11 +19,11 @@
  *     migration turns here.
  *   - **timbre** = `'open'` when the sung pitch is below the turning pitch
  *     (2·fo < fR1), `'close'` when above.
- *   - **crossing** = the sung fundamental fo sits within a semitone of fR1
+ *   - **crossing** = the sung fundamental fo sits within 50 cents of fR1
  *     itself (rare for the low male voice, routine for treble voices).
  *   - **aboveFirstResonance** = fo sits above fR1 (fo > fR1), the whoop side
  *     of the crossing. Distinct from `timbre` (which turns an octave lower, at
- *     2·fo = fR1) and from `crossing` (the semitone band at fR1). Content-free;
+ *     2·fo = fR1) and from `crossing` (the 50-cent band at fR1). Content-free;
  *     the advice resolver reads it to tell the whoop regime from the
  *     turned-over-but-below-crossing regime (§A.190).
  *
@@ -77,8 +77,8 @@ export function scoreContentId(parsed: ParsedScore): string {
 
 // ── The engine ─────────────────────────────────────────────────────
 
-export const CROSSING_TOLERANCE_CENTS = 50; // within a semitone of fR1 counts as a crossing (read by conditions.ts)
-/** Crossing: fo within a semitone of fR1 itself. */
+export const CROSSING_TOLERANCE_CENTS = 50; // half a semitone either side of fR1 counts as a crossing (read by conditions.ts)
+/** Crossing: fo within `CROSSING_TOLERANCE_CENTS` of fR1 itself. */
 export const isCrossing = (foHz: number, fR1: number): boolean => Math.abs(centsBetween(foHz, fR1)) <= CROSSING_TOLERANCE_CENTS;
 const RANGE_EPSILON_CENTS = 1; // guard against float noise at the boundaries
 
@@ -218,7 +218,7 @@ function buildGlobal(parsed: ParsedScore, profile: VoiceProfileSnapshot, sungMid
   };
 }
 
-/** Deep copy so a later recalibration cannot alter an already-generated overlay (Kimi). */
+/** A copy, so that measuring again cannot alter an overlay already made. */
 function deepCopyProfile(p: VoiceProfileSnapshot): VoiceProfileSnapshot {
   return {
     fR1: { ...p.fR1 },

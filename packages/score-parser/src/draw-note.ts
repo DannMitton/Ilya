@@ -463,7 +463,7 @@ function drawAccidental(walk: NoteWalk, { ev, pitch, x: nx, y, newMeasure }: Not
  * recorded here rather than silently widened.
  *
  * SIZE IS THE FONT'S, not a number of ours: the `augmentationDot` glyph
- * was already in the registry (`smufl-metadata.ts:88`), so it is drawn and
+ * was already in the registry (`smufl-metadata.ts`), so it is drawn and
  * measured like every other glyph on the stave.
  *
  * THE SECOND DOT'S SPACING IS **NOT ESTABLISHED**. The priors memo covers
@@ -634,7 +634,7 @@ function drawSungHead(frame: StaffFrame, { ev, x: nx, y }: NoteAt): void {
  * Stem direction, in precedence order. SEMANTICS FIRST, and the order
  * is the rule, not a convenience (Dann's ruling, 2026-08-05):
  *   1. where a turning pitch shares the stave, the melody's stem MUST
- *      state its timbre — open = down, close = up (analysis-types.ts:130).
+ *      state its timbre — open = down, close = up (`AnalyzedEvent.timbre`).
  *      A beam may never override it. Adjacent notes of opposing timbre
  *      therefore cannot share a beam, which is why the beam pass keys
  *      its groups on timbre and the odd note out takes a flag.

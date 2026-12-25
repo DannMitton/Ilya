@@ -36,9 +36,9 @@
  *
  * Quaver-equivalents, per Pacheco 2013 and per the `methodology_unit` of
  * Mitton's own 2019 dataset. Quavers compare repertoire across tempi where
- * seconds cannot. Seconds are offered alongside, never instead, and only where
- * the score states a tempo: `secondsFor` returns `undefined` rather than
- * assuming a bpm.
+ * seconds cannot. Seconds are offered alongside, never instead, and at the
+ * tempo that `tempo-seam.ts` finds; where the score states none, that is an
+ * estimate, and `secondsFor` gives a range.
  *
  * All arithmetic is exact rational. The dataset carries half-quaver values and
  * the Pacheco threshold rule has a knife-edge that turned on a single
@@ -192,7 +192,7 @@ export interface PhonationTotals {
 
 /**
  * The metre each measure must close to, from the score's own `expectedDuration`
- * (which `types.ts:227` states is derived from `timeSignature`, never from the
+ * (which `Measure` in `types.ts` states is derived from `timeSignature`, never from the
  * notes). That independence is the whole point: the oracle must not come from
  * the events it judges. A pickup bar is excluded, since it is shorter than its
  * metre by definition and a rule may not fail on facts outside its subject.

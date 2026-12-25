@@ -158,12 +158,12 @@ export function renderDemo(options?: StaffRenderOptions): string {
 }
 
 /**
- * The demo profile with NO measured formants. `overlay-engine.ts:160-161`
+ * The demo profile with NO measured formants. `analyzeScore`
  * skips a note whose vowel has no fR1, so `analyzed.events` comes back
  * empty and the render takes the notation-only path a singer sees before
  * measuring. The declared range, tessitura, and passaggio stay in place so
  * the fixture isolates the one gate that matters, `completenessOf`'s
- * `formants` at `analyze-score-adapter.ts:76`.
+ * `formants` (`analyze-score-adapter.ts`).
  */
 export const demoProfileUnmeasured: VoiceProfileSnapshot = { ...demoProfile, fR1: {} };
 

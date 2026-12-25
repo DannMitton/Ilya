@@ -1,11 +1,8 @@
 /**
  * What a MusicXML `<note>` prints in its `<notations>` (N.188): fermatas, the
  * articulation marks, and the slur ends, plus the pass that pairs the slur ends
- * over the whole vocal line.
- *
- * The reader (`XmlEl`) is the parser's own structural interface, restated here
- * because the parser keeps it module-private. Anything a W3C DOM Element or the
- * test mini-DOM satisfies satisfies this.
+ * over the whole vocal line; and which notes and signs the file holds but
+ * does not print.
  */
 import { directChildren, kids, type XmlEl } from './xml-el';
 import type { Articulation, FermataInfo, ParseWarning, SlurEnd, VocalLineEvent } from './types';
@@ -14,7 +11,7 @@ import type { Articulation, FermataInfo, ParseWarning, SlurEnd, VocalLineEvent }
 export type PrintedAccidental = NonNullable<NonNullable<VocalLineEvent['accidentalDisplay']>['print']>;
 
 /**
- * N.204 lane 125, step 1: a `<note>` the file does not print (`print-object="no"`) or prints as a cue (`<cue/>`).
+ * A `<note>` the file does not print (`print-object="no"`) or prints as a cue (`<cue/>`).
  * The parser lets it take its time and adds no event for it. `print-object="no"` on a child (an accidental, a stem,
  * a lyric) is not this rule.
  */

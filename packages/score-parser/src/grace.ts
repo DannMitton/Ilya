@@ -3,8 +3,8 @@
  * left out of every bar's sum, and kept in its own list on the score
  * (`ParsedScore.graceNotes`), never in `vocalLine`.
  *
- * WHY A LIST OF ITS OWN. About forty-five sites iterate `vocalLine`, and most of
- * them sum durations, count notes, or seat syllables. A grace note in that list
+ * WHY A LIST OF ITS OWN. Most of the code that walks `vocalLine`
+ * sum durations, count notes, or seat syllables. A grace note in that list
  * would have to be filtered out of each. Kept apart, every one of them is
  * unchanged by construction, every saved song's corrections, pairings, bar
  * answers, and library fingerprint still land after a re-parse (the ids of the
@@ -15,8 +15,7 @@
  * bar is its principal's, so a re-bar that moves the principal moves the grace
  * note with it and nothing stored goes stale.
  *
- * THE PARSER'S PART lives here so `musicxml-parser.ts`, which is at its ceiling,
- * pays for it: `keepGrace` reads one `<note>` that carries `<grace/>`, and
+ * THE PARSER'S PART lives here: `keepGrace` reads one `<note>` that carries `<grace/>`, and
  * `resolveGraces` gives each its principal once the whole line is read.
  */
 import { childText, firstChild, type XmlEl } from './xml-el';

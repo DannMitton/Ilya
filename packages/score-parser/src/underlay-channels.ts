@@ -72,7 +72,7 @@ export interface UnderlayChannels {
    * N.55b, R6 (Dann, E.47). Per event id, the Cyrillic the SINGER paired
    * to this note, overriding `ev.syllable?.text`. A score that arrived
    * with no lyric underlay carries no Cyrillic at all by the data model
-   * (`types.ts:470-479`), so without this channel a pairing can put IPA
+   * (`VocalLineEvent.syllable`), so without this channel a pairing can put IPA
    * under a note and never the word it transcribes. Fed into
    * `underlayHalfWidth` for the same reason `withheldIpa` is: ink the
    * spacing engine cannot see is ink that collides.

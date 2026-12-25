@@ -1,5 +1,5 @@
 /**
- * Reading a slur back out of the SVG, for the tests (A8, brief r3 done-when 8).
+ * Reading a slur back out of the SVG, for the tests (row A8).
  *
  * A slur is drawn by `slurArcOutline` (`arc-outline.ts`): the outer edge
  * `M x1 y1 C ax ay bx by x2 y2`, then the inner edge back. The tests read the

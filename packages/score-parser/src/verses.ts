@@ -1,3 +1,9 @@
+/**
+ * One verse of a score at a time. A score holds every verse on the same notes; `verseView` gives the score as one verse sings it, with
+ * that verse's words as the only words. What sings alone, and what to do in a bar where a verse has no words of its own, is decided here
+ * and nowhere else.
+ */
+
 import type { DictionMarksRecord, ParsedScore, SyllableInfo, VocalLineEvent } from './types';
 
 /**
@@ -136,7 +142,7 @@ function marksOf(rec: DictionMarksRecord, parsed: ParsedScore, verse: number, ba
 /**
  * The bars (printed-order indices of `parsed.measures`) in which some sung verse
  * other than `verse` has words and `verse` has none, so `verseView(parsed, verse)`
- * leaves `verse` a continuation there. The step report lists them.
+ * leaves `verse` a continuation there.
  */
 export function verseGapBars(parsed: ParsedScore, verse: number): number[] {
 	const sung = sungVerseNumbers(parsed);

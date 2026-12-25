@@ -1,14 +1,14 @@
 /**
- * The long-sustain test (§A.117), lifted from apps/web's watch list into the
- * pure score-parser package so the overlay engine can compute it too.
+ * The long-sustain test (§A.117).
  *
  * A note is a "long sustain" when it carries a fermata, or when its sounding
  * length at the active tempo is at least `SUSTAIN_SECONDS_THRESHOLD` seconds.
  * The overlay engine reads this as one of the three gates of the `[o]→[ɑ]`
  * cover exposure predicate (`AnalyzedEvent.sustainedCeilingExposure`: close
  * timbre + at-or-above ceiling + long sustain); the watch list's own sustain
- * tier (§A.150) reads the same test. This is the single source of truth, so
- * the two cannot drift (the watch list imports it back — a de-duplication).
+ * tier (§A.150) calls the same function. `conditions.ts` calls it too where the
+ * score prints a metronome mark, and applies the same threshold to the tempo
+ * seam's seconds where it does not.
  *
  * SOURCED §A.117 (Dann): a sustain is `duration.fraction` × the bpm active at
  * the note ≥ 2.5 s, OR a fermata; silent (false) when neither. Pure and
