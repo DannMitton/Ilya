@@ -45,7 +45,7 @@ import { paperTone } from './underlay-frame';
 import { INK_BELOW_PAPER } from './underlay-rows';
 import type { GreyPage } from './grey-page';
 import { countBeams, type BeamCount } from './beam-count';
-import { readDigit, type MarkMask, type TemplateMark } from './tuplet-digits';
+import { loopsOf, readDigit, type MarkMask, type TemplateMark } from './tuplet-digits';
 
 export type { GreyPage };
 
@@ -373,35 +373,6 @@ export function shapeOf(mark: Mark): Shape {
 	const w = mark.x1 - mark.x0 + 1;
 	const h = mark.y1 - mark.y0 + 1;
 	const m = mark.mask;
-	// Loops: background regions that do not reach the box's edge, at least 2 percent of it.
-	const seen = new Uint8Array(w * h);
-	let holes = 0;
-	const stack: number[] = [];
-	for (let i = 0; i < w * h; i++) {
-		if (m[i] || seen[i]) continue;
-		let edge = false;
-		let n = 0;
-		seen[i] = 1;
-		stack.push(i);
-		while (stack.length) {
-			const p = stack.pop() as number;
-			const px = p % w;
-			const py = (p - px) / w;
-			n++;
-			if (px === 0 || py === 0 || px === w - 1 || py === h - 1) edge = true;
-			for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-				const qx = px + dx;
-				const qy = py + dy;
-				if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue;
-				const q = qy * w + qx;
-				if (!m[q] && !seen[q]) {
-					seen[q] = 1;
-					stack.push(q);
-				}
-			}
-		}
-		if (!edge && n >= 0.02 * w * h) holes++;
-	}
 	// Where the ink begins in each row, from the left and from the right, as a share of the width.
 	const lo = Math.round(h * 0.05);
 	const hi = Math.round(h * 0.95);
@@ -419,7 +390,7 @@ export function shapeOf(mark: Mark): Shape {
 		}
 		return raw;
 	};
-	return { holes, openLeft: notches(edge(true)), openRight: notches(edge(false)) };
+	return { holes: loopsOf({ width: w, height: h, mask: m }).count, openLeft: notches(edge(true)), openRight: notches(edge(false)) };
 }
 
 /**
