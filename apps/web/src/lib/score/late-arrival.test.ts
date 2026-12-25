@@ -68,6 +68,31 @@ describe('what was dropped into a song lands in that song', () => {
 		expect(await late.takeLate(songId)).toEqual([{ kind: 'refused', message: 'no' }]);
 	});
 
+	it('takes a refusal to its own song at once where that song is open again, and never to the open one', async () => {
+		const late = await opened();
+		const [here, other] = [vi.fn(), vi.fn()];
+		const refused = { kind: 'refused', message: 'no' } as const;
+		late.songOpen('another', other, noop);
+		await late.arriveLate(songId, refused, late.nextDrop());
+		expect(other).not.toHaveBeenCalled();
+		expect(await late.takeLate('another')).toEqual([]);
+		late.songOpen(songId, here, noop);
+		expect(await late.takeLate(songId)).toEqual([refused]);
+		await late.arriveLate(songId, refused, late.nextDrop());
+		expect(here).toHaveBeenCalledExactlyOnceWith(refused);
+	});
+
+	it('lets a refusal go once something dropped later has landed', async () => {
+		const late = await opened();
+		const here = vi.fn();
+		late.songOpen(songId, here, noop);
+		const [first, second] = [late.nextDrop(), late.nextDrop()];
+		late.hasLanded(songId, 'score', second);
+		await late.arriveLate(songId, { kind: 'refused', message: 'no' }, first);
+		expect(here).not.toHaveBeenCalled();
+		expect(await late.takeLate(songId)).toEqual([]);
+	});
+
 	it('holds what ends while the song is on its way off the page', async () => {
 		const late = await opened();
 		const here = vi.fn();

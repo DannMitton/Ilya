@@ -7,7 +7,8 @@
  * browser refuses the write, what was found still waits in memory for as long as the page is open. The FILE is not kept while it is being read: a tab
  * closed in the middle of a read still loses that read, as it always has.
  *
- * A LATER DROP OUTRANKS AN EARLIER ONE. A score that ends after a later score has landed is let go, and so with poems.
+ * A LATER DROP OUTRANKS AN EARLIER ONE. A score that ends after a later score has landed is let go, and so with poems. A
+ * refusal is let go once anything dropped later has landed: the page would call the file it shows unread.
  */
 import type { OmrProgress } from '$lib/omr/homr-reader';
 import type { KeptReading } from '$lib/omr/stamp';
@@ -30,6 +31,7 @@ const STORE = 'arrivals';
 let opening: Promise<IDBDatabase> | null = null;
 const database = () => (opening ??= openDatabase('ilya-arrivals', 1, [{ name: STORE, keyPath: 'key' }]));
 
+const KINDS = ['score', 'poem', 'refused'] as const;
 const keyOf = (songId: string, kind: LateArrival['kind']) => `${songId}|${kind}`;
 const waiting = new Map<string, LateArrival>();
 /** The last drop that has landed, by song and kind. */
@@ -99,7 +101,8 @@ export function waitFor(songId: string): WaitHooks & { busy: (key: string) => vo
 /** Hands what was found to its song, or holds it until the song is opened. `hold`: the song is on its way off the page, so it must wait. */
 export async function arriveLate(songId: string, arrival: LateArrival, drop: number, hold = false): Promise<void> {
 	const key = keyOf(songId, arrival.kind);
-	if (drop < (landed.get(key) ?? 0)) return;
+	const outrankedBy = arrival.kind === 'refused' ? KINDS.map((kind) => keyOf(songId, kind)) : [key];
+	if (outrankedBy.some((k) => drop < (landed.get(k) ?? 0))) return;
 	if (arrival.kind !== 'refused') landed.set(key, drop);
 	if (!hold && open?.songId === songId) return open.take(arrival);
 	waiting.set(key, arrival);
@@ -123,8 +126,6 @@ export async function arriveLate(songId: string, arrival: LateArrival, drop: num
 		console.error('[Ilya] what was read waits in memory only:', err);
 	}
 }
-
-const KINDS = ['score', 'poem', 'refused'] as const;
 
 /** Everything that waits for this song, once: asking again finds nothing. A refusal is told only where nothing better came after it. */
 export async function takeLate(songId: string): Promise<LateArrival[]> {
