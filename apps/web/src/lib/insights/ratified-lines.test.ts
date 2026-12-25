@@ -115,8 +115,8 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 			'Votre partition a fourni les paroles du champ PAROLES. Ajoutez ici le poème publié en entier pour voir où la mise en musique s\u2019en écarte.',
 		],
 		'intake.view.landedPoem': [
-			'This page read as a poem and is in POEM. The sung words in LYRICS may differ from it.',
-			'Cette page a été lue comme un poème; elle est dans le champ POÈME. Les paroles chantées, dans le champ PAROLES, peuvent en différer.',
+			'Ilya extracted the poem in your file, and put it in POEM.',
+			'Ilya a extrait le poème de votre fichier et l’a placé dans POÈME.',
 		],
 		'input.watermarkLyrics': ['lyrics', 'paroles'],
 		'intake.placeholderLyrics': [
@@ -125,8 +125,8 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 		],
 		'intake.poemReplace.title': ['Replace the poem?', 'Remplacer le poème?'],
 		'intake.poemReplace.body': [
-			'This page was read as a poem, and POEM already holds one. Ilya cannot undo its replacement.',
-			'Cette page a été lue comme un poème, et le champ POÈME en contient déjà un. Ilya ne peut pas annuler le remplacement de celui-ci.',
+			'Ilya found a poem in your file, but you already have one in POEM. If you replace it, Ilya can’t bring the old one back. To save a copy first, please choose Keep the poem, copy it, then add your file again.',
+			'Ilya a trouvé un poème dans votre fichier, mais vous en avez déjà un dans POÈME. Si vous le remplacez, Ilya ne pourra pas rétablir l’ancien. Pour en garder d’abord une copie, veuillez choisir Conserver le poème, le copier, puis ajouter de nouveau votre fichier.',
 		],
 		'intake.poemReplace.replace': ['Replace the poem', 'Remplacer le poème'],
 		'intake.poemReplace.keep': ['Keep the poem', 'Conserver le poème'],

@@ -225,6 +225,10 @@ export class SongDocument {
 	 * source untouched, which is every autosave; a value replaces it.
 	 */
 	#pendingSource: SourceBytes | null | undefined = undefined;
+	/** The score no save has written yet (`null`: cleared), for an export, which must carry what the page shows. */
+	get unsavedSource(): SourceBytes | null | undefined {
+		return this.#pendingSource;
+	}
 	/** True while a remote record is being applied, so the apply does not echo. */
 	#applying = false;
 

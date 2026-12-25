@@ -66,3 +66,68 @@ export async function walkRefusedSave(page: Page, lang: Lang, type: (words: stri
 	await expect(page.locator('.song-error')).toHaveCount(0);
 	await expect(notice(page)).toHaveCount(0);
 }
+
+const SAID = {
+	en: { tab: 'another Ilya tab', notes: 'have no note in this score', clear: 'Clear', export: 'don’t have a copy yet' },
+	fr: { tab: 'un autre onglet', notes: 'n’ont plus de note', clear: 'Retirer', export: 'pas encore de copie' }
+};
+const field = (page: Page) => page.locator('textarea.text-input');
+const FIXTURES = 'src/lib/score/ingestion/fixtures';
+
+/** In sight with every band closed, without the Export button where exporting saves nothing, and gone once it is closed. */
+async function saidOnce(page: Page, lang: Lang, words: string): Promise<void> {
+	await expect(notice(page)).toContainText(words);
+	await expect(notice(page)).toBeInViewport({ ratio: 1 });
+	await expect(notice(page).getByRole('button', { name: WORDS[lang].save })).toHaveCount(0);
+	await notice(page).getByRole('button', { name: WORDS[lang].close }).click();
+	await expect(notice(page)).toHaveCount(0);
+}
+
+export async function otherTabIsSaid(page: Page, lang: Lang, ready = async () => {}): Promise<void> {
+	await page.goto('/');
+	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await ready();
+	await field(page).fill('Я тебя любил');
+	await expect.poll(() => page.evaluate(() => localStorage.getItem('ilya:activeSongId'))).not.toBeNull();
+	await page.waitForTimeout(1500); // that save lands
+	await field(page).fill('Я тебя любил, люблю');
+	// The other tab's save is announced while this tab's own edit still waits for its save.
+	await page.evaluate(() => {
+		const songId = localStorage.getItem('ilya:activeSongId');
+		new BroadcastChannel('ilya-library').postMessage({ songId, updatedAt: '2030-01-01T00:00:00.000Z' });
+	});
+	await saidOnce(page, lang, SAID[lang].tab);
+}
+
+export async function lostNotesAreSaid(page: Page, lang: Lang): Promise<void> {
+	await page.goto('/');
+	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	const input = page.locator('input.hidden-input');
+	await input.setInputFiles(`${FIXTURES}/sunless-01-engraved.musicxml`);
+	await expect(page.getByText('sunless-01-engraved.musicxml').first()).toBeAttached({ timeout: 30_000 });
+	await page.waitForTimeout(3000); // its syllables are seated
+	// Clearing the score keeps the syllables, so the next one arrives with no question asked.
+	await page.locator('.receipt-score').locator('button', { hasText: SAID[lang].clear }).dispatchEvent('click');
+	await expect(page.getByText('sunless-01-engraved.musicxml')).toHaveCount(0);
+	await input.setInputFiles('../../packages/score-parser/src/fixtures/key-changes.musicxml');
+	await saidOnce(page, lang, SAID[lang].notes);
+	// Said once: the song keeps the placements, and opening it again does not say so again.
+	await page.waitForTimeout(1500);
+	await page.reload();
+	await expect(page.getByText('key-changes.musicxml').first()).toBeAttached({ timeout: 45_000 });
+	await page.waitForTimeout(3000);
+	await expect(notice(page)).toHaveCount(0);
+}
+
+export async function failedExportIsSaid(page: Page, lang: Lang, ready = async () => {}): Promise<void> {
+	await page.goto('/');
+	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await ready();
+	await refuseSaves(page);
+	await field(page).fill('Средь шумного бала');
+	await expect(notice(page)).toBeInViewport({ ratio: 1 });
+	await page.evaluate(() => (window.CompressionStream = class { constructor() { throw new Error('refused'); } } as unknown as typeof CompressionStream));
+	await notice(page).getByRole('button', { name: WORDS[lang].save }).click();
+	await expect(notice(page)).toContainText(SAID[lang].export);
+	await expect(notice(page)).toBeInViewport({ ratio: 1 });
+}

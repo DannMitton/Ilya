@@ -461,8 +461,7 @@
 			ocrText = text;
 		} catch (err) {
 			console.error('[ScoreUploader] the picture could not be recognised:', err);
-			const failed = language === 'en' ? 'OCR processing failed.' : 'Échec du traitement OCR.';
-			ui = { kind: 'error', message: isOffline() ? T('offline.part') : failed };
+			ui = { kind: 'error', message: T(isOffline() ? 'offline.part' : 'upload.err.wordsUnread') };
 			return null;
 		}
 		// N.146 step 2b. The guard must not judge `ocrText` against a

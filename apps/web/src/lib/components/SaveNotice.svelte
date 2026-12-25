@@ -2,6 +2,7 @@
 	/**
 	 * A save this browser refused, said wherever the singer is working, with the one thing to do about it. It stood at the foot of VOICE,
 	 * and a singer with VOICE closed lost the song without a word. Once it is closed the sentence stands in REPERTOIRE, until a save lands.
+	 * Two more that stood there speak here too, without the button: another tab changed this song, and syllables whose note is gone.
 	 *
 	 * AT THE TOP, AND OVER THE LOUPE: most refused saves are syllables and corrections made there, and the Loupe's own keys, PRINT, and the
 	 * CONTROLS pull are at the foot of the screen.
@@ -12,7 +13,8 @@
 	interface Props {
 		notices: string[];
 		language: Language;
-		onexport: () => void;
+		/** Given only where exporting is what saves the work. */
+		onexport?: () => void;
 		onclose: () => void;
 	}
 	let { notices, language, onexport, onclose }: Props = $props();
@@ -25,7 +27,7 @@
 			<div class="save-notice-text">
 				{#each notices as notice}<p><IlyaName text={notice} /></p>{/each}
 			</div>
-			<button class="save-notice-export" onclick={onexport}>{t('binder.export', language)}</button>
+			{#if onexport}<button class="save-notice-export" onclick={onexport}>{t('binder.export', language)}</button>{/if}
 			<button class="save-notice-close" aria-label={t('update.dismiss', language)} onclick={onclose}>×</button>
 		</div>
 	{/if}
@@ -74,6 +76,7 @@
 		color: #fff;
 	}
 	.save-notice-close {
+		grid-column: -2 / -1;
 		min-width: 44px;
 		background: none;
 		color: inherit;
