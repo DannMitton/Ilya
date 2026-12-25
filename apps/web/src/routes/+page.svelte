@@ -152,6 +152,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	} from '$lib/components/Drawer/bandState';
 	import MarkupPane from '$lib/melody/MarkupPane.svelte';
 	import InsightsPane from '$lib/insights/InsightsPane.svelte';
+	import { arriveLate, forgetArrivals, nextDrop } from '$lib/score/late-arrival';
 	import ScoreUploader from '$lib/score/ScoreUploader.svelte';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
 	import {
@@ -2401,6 +2402,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		quietTimer = setTimeout(() => { quietTimer = null; settledPoem = null; joinText('paste'); }, QUIET_MS);
 	}
 	function handlePoemPage(text: string): void {
+		if (switching) return void arriveLate(doc.id, { kind: 'poem', text }, nextDrop(), true);
 		const say = (key: string) => tOrEnglish(key, language);
 		routePoemPage(text, {
 			held: poemOffer.heldForGuard(doc.publishedPoem),
@@ -2606,6 +2608,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		page?: PageProvenance,
 		scan?: { file: File; reading: KeptReading },
 	): Promise<void> {
+		const home = doc;
+		// The singer opened another song in this very moment: it waits for its own (`late-arrival.ts`).
+		const leftHome = (): boolean => origin === 'upload' && (switching || doc !== home) && (void arriveLate(home.id, { kind: 'score', file: scan?.file ?? file, reading: scan?.reading }, nextDrop(), true), true);
+		if (leftHome()) return;
 		arrivalPage = page ?? null;
 		arrivalScan = scan ?? null;
 		/* N.108-5. CONTINUE TO ANALYSIS ALSO TRANSCRIBES, and this is the one
@@ -2640,6 +2646,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			// No fingerprint means no evidence, and an unprovable suspicion must
 			// not stand between a singer and their score.
 		}
+		if (leftHome()) return;
 		const decision = incoming
 			? arrivalDecision({
 					storedFingerprint: doc.source?.fingerprint,
@@ -2655,7 +2662,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// mutated until they give one. A song that already has a score is not
 		// neutral, and that path is `arrivalDecision`'s, untouched.
 		if (doc.source === null) {
-			const matches = await recognize(library.plural, incoming, doc.id);
+			const matches = await recognize(library.plural, incoming, doc.id); if (leftHome()) return;
 			const match = matches[0];
 			if (match) {
 				void askToReplace(
@@ -3290,6 +3297,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 		const outcome = await deleteSong(library.plural, id);
 		libraryError = outcome.ok ? null : t('songs.err.write', language);
+		if (outcome.ok) await forgetArrivals(id);
 		await refreshSongs();
 	}
 
@@ -4034,6 +4042,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 									onpoem={handlePoemPage}
 									{loaderState}
 									{loupeOpen}
+									songId={doc.id}
 								/>
 							{/key}
 							{#if readerNoticeKey(ingestedScore?.result.score.source.origin) && !scanBanners.isDismissed('upload.banner.reader', '')}<ScanBanner noticeKey="upload.banner.reader" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.reader', '')} />{/if}{#if noLyricsFile}
