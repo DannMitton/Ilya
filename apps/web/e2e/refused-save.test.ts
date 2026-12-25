@@ -4,6 +4,7 @@
  * the words were gone, with nothing said (N.204 unit m, D6). The refusal is injected: writes to the song store throw.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { walkRefusedSave } from './refused-save-rig';
 
 const field = (page: Page) => page.locator('textarea.text-input');
 const pointer = (page: Page) => page.evaluate(() => localStorage.getItem('ilya:activeSongId'));
@@ -41,3 +42,11 @@ test('unsaved words stay on the page, and the song can be left once they are sav
 	await expect.poll(() => pointer(page)).toBe(first);
 	await expect(field(page)).toHaveValue('Я тебя любил');
 });
+
+for (const lang of ['en', 'fr'] as const) {
+	test(`with VOICE closed, the singer is told, can export, and is told no more once a save lands (${lang})`, async ({ page }) => {
+		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), lang);
+		await page.goto('/');
+		await walkRefusedSave(page, lang, (words) => field(page).fill(words), () => page.getByRole('button', { name: /^R[EÉ]PERTOIRE$/ }).click());
+	});
+}

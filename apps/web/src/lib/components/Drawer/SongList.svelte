@@ -17,6 +17,7 @@
 	 * it says why the others are out of sight (`closed`). Delete is withheld on the same rule when there
 	 * is only one song left, because there would be no survivor to open.
 	 */
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import { tick } from 'svelte';
 	import Ru from '$lib/components/Ru.svelte';
 	import { t, type Language } from '$lib/i18n';
@@ -183,7 +184,7 @@
 	{#if error}
 		<!-- N.27: no act on the library is silent. Unstyled beyond its
 		     neighbours, like every other notice in this drawer. -->
-		<p class="song-error">{error}</p>
+		<p class="song-error"><IlyaName text={error} /></p>
 	{/if}
 
 	{#if plural}

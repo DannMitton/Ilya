@@ -53,7 +53,7 @@
 	// N.67 step 6, the sweep. WHICH SENTENCE, AND WHETHER, is decided in plain
 	// TypeScript where a gate can reach it. What is left in this file is looking
 	// the key up and drawing the paragraph.
-	import { bootNotices, drawerNotices, fillNotice, type NoticeLine } from '$lib/library/notices';
+	import { bootNotices, drawerNotices, fillNotice, refusedSaveNotices, type NoticeLine } from '$lib/library/notices';
 	import { hashBytes, fingerprintVocalLine } from '$lib/library/fingerprint';
 	import { arrivalDecision } from '$lib/library/library';
 	import { readBinder } from '$lib/library/binder';
@@ -98,6 +98,7 @@
 	import Paper from '$lib/components/Paper/Paper.svelte';
 	import IlyaName from '$lib/components/IlyaName.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
+import SaveNotice from '$lib/components/SaveNotice.svelte';
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { ReadingViewChoice } from '$lib/reading-view.svelte';
 import TextSourceLine from '$lib/components/TextSourceLine.svelte';
@@ -2922,15 +2923,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// once-per-device eviction notice a second time: `bootNotices` writes the
 	// flag as it decides, which is what makes "once" survive a reload.
 	let bootLines = $state<NoticeLine[]>([]);
-	const storageLines = $derived(
-		drawerNotices({
-			boot: bootLines,
-			saveFailure: doc.saveFailure,
-			loadFailure: doc.loadFailure,
-			reading: storageReading,
-			profileSaveFailure: profileSave.failure,
-		}),
+	const storageLines = $derived(drawerNotices({ boot: bootLines, saveFailure: doc.saveFailure, loadFailure: doc.loadFailure }));
+	/** A refused save, said over the page (`SaveNotice`) until the singer closes it, and in REPERTOIRE from then until a save lands. */
+	const refusedSave = $derived(
+		refusedSaveNotices({ saveFailure: doc.saveFailure, profileSaveFailure: profileSave.failure, reading: storageReading }).map((line) => fillNotice(t(line.key, language), line.args)),
 	);
+	let refusedSaveClosed = $state(false);
+	$effect(() => { if (refusedSave.length === 0) refusedSaveClosed = false; });
 	$effect(() => {
 		// A REAL FIGURE OR NONE: the numbers worth showing are from the moment a write refused.
 		if (doc.saveFailure !== 'quota-exceeded' && profileSave.failure !== 'quota-exceeded') return;
@@ -3308,7 +3307,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// Six localStorage keys have no room for a second song and are not being
 		// given one, so on the legacy driver New song and Delete do not render.
 		plural: library.plural !== undefined, closed: !!opened?.libraryClosed,
-		error: libraryError,
+		error: libraryError ?? (refusedSaveClosed && refusedSave.length > 0 ? refusedSave.join(' ') : null),
 		// N.67 step 6. The two sentences a row may have to say about itself,
 		// looked up here because the list holds no dictionary: `SongList.svelte`
 		// draws, and every string it draws is handed to it.
@@ -4248,11 +4247,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     Clear placements and Place from here, a row under the loupe's
 					     tray (`LoupePlacementRow.svelte`), cover it. Whole-piece Clear,
 					     then Place from here on the first note. -->
-					<!-- R5, N.27: no save site is silent. N.67 step 0 made this the
-					     WHOLE song's report rather than the pairing map's alone, and
-					     N.67 step 6 finalized what it says: quota with its figures,
-					     eviction, no storage at all, the partial-loss oddity, an
-					     unreadable record, and a record from a newer Ilya. WHICH
+					<!-- What this browser said at boot, and a song that did not come
+					     back whole. A refused SAVE left for `SaveNotice`. WHICH
 					     sentences and in WHAT ORDER is `notices.ts`, where a gate can
 					     reach it. Unstyled on purpose, matching its neighbours. -->
 					{#each storageLines as line}
@@ -4516,7 +4512,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		corrections={loupeCorrections}
 	/>
 {/if}
-{#if updated.current && !updateDismissed && !calibrating}
+<SaveNotice notices={refusedSaveClosed ? [] : refusedSave} {language} onexport={() => void handleExport()} onclose={() => (refusedSaveClosed = true)} />
+<!-- Not while a save is refused: Refresh reloads the page, and the work is nowhere else. -->
+{#if updated.current && !updateDismissed && !calibrating && refusedSave.length === 0}
 	<div class="update-toast screen-only" role="status">
 		<span class="update-toast-text">{t(updateOffline ? 'update.offline' : 'update.notice', language)}</span>
 		<!-- N.54: location.reload() alone lands the singer back on the OLD build.

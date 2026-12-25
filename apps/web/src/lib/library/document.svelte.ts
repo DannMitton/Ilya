@@ -58,7 +58,8 @@ import {
 
 export type SaveState =
 	| { status: 'saved' }
-	| { status: 'saving' }
+	/** `reason`: the save before this one was refused, so what it says stays on the page while this one tries. */
+	| { status: 'saving'; reason: FailureReason | null }
 	| { status: 'failed'; reason: FailureReason };
 
 /**
@@ -439,7 +440,7 @@ export class SongDocument {
 		// Belt beside braces. Nothing schedules a read-only document, and a direct
 		// `flush()` must not get round that either.
 		if (this.readOnly) return true;
-		this.saveState = { status: 'saving' };
+		this.saveState = { status: 'saving', reason: this.saveFailure };
 		// $state.snapshot IS REQUIRED, NOT TIDINESS. `$state` deeply proxies
 		// plain objects and arrays, IndexedDB writes through the structured
 		// clone algorithm, and structured clone THROWS on a Proxy. Step 0 never
@@ -588,7 +589,7 @@ export class SongDocument {
 
 	/** For the page's notice, so the template holds no reason strings. */
 	get saveFailure(): FailureReason | null {
-		return this.saveState.status === 'failed' ? this.saveState.reason : null;
+		return this.saveState.status === 'saved' ? null : this.saveState.reason;
 	}
 
 	/** This song as a row of the drawer's list, live (`libraryRows`). */
