@@ -54,7 +54,7 @@ test('the stress circles, the ё sign, the choices, and the reset are 44 px to a
 	await floor(page.locator('.yo-sigla').first(), 'the ё sign');
 
 	// The letter above the ё sign keeps its own area.
-	const letter = page.locator('.atom:has(.yo-sigla)').first();
+	const letter = page.locator('.atom-cell:has(.yo-sigla)').first();
 	const above = await letter.evaluate((el) => {
 		const box = el.getBoundingClientRect();
 		const hit = document.elementFromPoint(box.x + box.width / 2, box.y + 22);
