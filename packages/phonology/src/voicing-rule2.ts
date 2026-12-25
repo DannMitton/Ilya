@@ -24,6 +24,9 @@ export const VOICING_PREPOSITIONS: ReadonlySet<string> = new Set([
   'вокруг', 'сквозь', 'близ', 'средь', 'изпод', 'вслед', 'вглубь', 'промеж',
 ]);
 
+/** «бог» in any case, with whatever marks stand round it. Its two halves are here (`finishBog`) and in the engine's `transcribe`. */
+export const isBog = (word: string): boolean => lettersOf(word) === 'бог';
+
 /** Cyrillic letters only, lower case: strips punctuation, quotes, and hyphens. */
 export function lettersOf(word: string): string {
   return word.replace(/[^а-яёА-ЯЁ]/g, '').toLowerCase();
@@ -97,7 +100,7 @@ export function finishBog(
   isVoicedObstruent: (c: string) => boolean,
 ): void {
   words.forEach((word, i) => {
-    if (lettersOf(word.cleanWord ?? word.cyrillic) !== 'бог') return;
+    if (!isBog(word.cleanWord ?? word.cyrillic)) return;
     const stem = word.ipaSurface.replace(/[\u0261kx]$/, '');
     if (stem === word.ipaSurface) return;
     let final = 'x';

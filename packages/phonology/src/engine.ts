@@ -10,11 +10,12 @@
  *
  * @module @ilya/phonology
  */
-import { MODERN_VOWEL_LETTERS, stripMarks, TRAILING_MARKS } from '@ilya/dictionary'; import { isIpaVowel } from './ipa-vowels';
+import { MODERN_VOWEL_LETTERS, stripMarks, TRAILING_MARKS } from '@ilya/dictionary';
 import { CLITIC_DATA, ENCLITICS, PROCLITICS } from './clitic-data';
 import { applyCrossWordAssimilation, getFinalConsonant, getInitialConsonant } from './cross-word-voicing';
 import { applyFinalDevoicing, applyRegressiveVoicing, parseIPASegments, voicedToVoiceless, voicelessToVoiced } from './word-voicing';
 import { settleVoicingAgents } from './voicing-agent';
+import { isBog } from './voicing-rule2';
 import { NO_STRESS, UNKNOWN_STRESS } from './stress-values';
 import { lexicalSoftIndices } from './lexical-palatalization';
 import { lexicalSoftRIndices } from './lexical-r';
@@ -994,7 +995,6 @@ export const GraysonEngine = {
         }
 
         if (this.isVowel(char)) {
-          const prevCharInSyllable = chars[i - 1];
           // Use word-level previous char for j-glide and interpalatal detection
           const prevCharInWord = cleanWord[globalIndex - 1];
 
@@ -1252,7 +1252,7 @@ export const GraysonEngine = {
     if (!isClitic) {
       // Exception: бог → /box/ (Grayson p. 144) — г becomes /x/ not /k/
       // This is a Church Slavonic preservation
-      if (cleanWord === 'бог' && ipa.endsWith('ɡ')) {
+      if (isBog(cleanWord) && ipa.endsWith('ɡ')) {
         ipaSurface = ipa.slice(0, -1) + 'x';
         // Update syllable data to show /x/ not /ɡ/
         const lastSyl = syllableData[syllableData.length - 1];
