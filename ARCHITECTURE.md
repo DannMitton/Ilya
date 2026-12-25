@@ -28,9 +28,9 @@ claim is load-bearing for the project's credibility, and the approval tests in
 `__approved__/` directories pin it. Reading a scan or a photograph is the
 exception, and it uses trained models, all run in the browser: homr's ONNX
 models for the music (`scripts/fetch-omr-models.mjs`, run with
-`onnxruntime-web`), Ilya's own time-signature network (`omr/metre-model.ts`),
+`onnxruntime-web`), Ilya's own time-signature network (`omr/metre/metre-model.ts`),
 `tesseract.js` for a poem's words, and a fine-tuned tesseract model for the
-words under the notes (`omr/underlay-recognize.ts`). Their output is shown to
+words under the notes (`omr/words/underlay-recognize.ts`). Their output is shown to
 the singer to check and correct.
 
 The app is bilingual (English and French), runs entirely in the browser as a
@@ -130,8 +130,9 @@ search, page layout, and `staff-renderer.ts`, which engraves a staff as SVG.
   compared with the lyrics (`poem-compare.ts`, `relining.ts`).
 - `src/lib/omr/` reads a scan. `scan.ts` turns a PDF or a picture of staves into
   MusicXML through homr (`homr-reader.ts`, from `third_party/homr-web/`);
-  `metre-*.ts` reads a printed time signature, and `underlay-*.ts` reads the words
-  printed under the notes.
+  `metre/` reads a printed time signature, `words/` reads the words printed under
+  the notes, `notes/` mends what homr misread in the notes, and `poem/` finds a
+  poem printed on its own.
 - `src/lib/tempo/` is the singer's own tempo: `TempoControl.svelte` is the floating
   panel, `TempoReceipt.svelte` the Input band's row, and `singer-tempo.ts` puts the
   choice on a score and reads it back.
@@ -243,8 +244,8 @@ two lines name the same decision.
 | what kind of score file has arrived, and who reads it | `apps/web/src/lib/score/ingestion/ingest.ts` |
 | whether a picture is a poem or a score | `apps/web/src/lib/score/ingestion/poem-or-score.ts` |
 | how a scan is read | `apps/web/src/lib/omr/scan.ts` |
-| which printed syllable stands under which note of a scan | `apps/web/src/lib/omr/underlay-seat.ts` |
-| when a misread letter is put right | `apps/web/src/lib/omr/misread-vowels.ts` |
+| which printed syllable stands under which note of a scan | `apps/web/src/lib/omr/words/underlay-seat.ts` |
+| when a misread letter is put right | `apps/web/src/lib/omr/words/misread-vowels.ts` |
 | that every sung note has exactly one vowel, on arrival | `apps/web/src/lib/score/ingestion/vowelless-fold.ts` |
 | which syllable sits on which note, and what the singer moved | `apps/web/src/lib/score/pairings.ts` |
 | which vowel a note takes | `apps/web/src/lib/score/vowel-resolver.ts` |
