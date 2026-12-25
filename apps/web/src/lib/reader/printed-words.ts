@@ -63,14 +63,19 @@ export function printedWords(items: readonly TextItemLike[], toPixels: (x: numbe
 	return words.sort((a, b) => a.y - b.y || a.x0 - b.x0).map(({ text, x0, x1, y }) => ({ text, x0, x1, y }));
 }
 
-const byPage = new WeakMap<Blob, readonly PrintedWord[]>();
+const byPage = new WeakMap<Blob, { words: readonly PrintedWord[]; picture: Blob }>();
 
-/** Keeps a page's printed words beside its picture. */
-export function keepPrintedWords(page: Blob, words: readonly PrintedWord[]): void {
-	if (words.length > 0) byPage.set(page, words);
+/** Keeps a page's printed words beside its picture, and the picture the word reader is to read, where that is another one. */
+export function keepPrintedWords(page: Blob, words: readonly PrintedWord[], picture: Blob = page): void {
+	if (words.length > 0 || picture !== page) byPage.set(page, { words, picture });
 }
 
 /** The printed words of a page's picture; none for a scan or a photograph. */
 export function printedWordsOf(page: Blob): readonly PrintedWord[] {
-	return byPage.get(page) ?? [];
+	return byPage.get(page)?.words ?? [];
+}
+
+/** The picture a page's words are read from: the page's own, but for a typeset PDF's (`browserLetters`, `page-pdf.ts`). Both are one size. */
+export function wordPictureOf(page: Blob): Blob {
+	return byPage.get(page)?.picture ?? page;
 }

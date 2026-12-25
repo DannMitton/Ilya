@@ -153,12 +153,13 @@ interface OpenPdf {
  * The worker is a module of ours (`pdf-worker.ts`), so the shims stand in it before pdf.js does. pdf.js does not watch a worker it was
  * handed, so a worker that does not load is watched here.
  *
- * `disableFontFace`: the letters of an embedded font are drawn from the outlines in the PDF, and the browser is never handed the font.
+ * `disableFontFace`: the letters of an embedded font are drawn from the outlines in the PDF, and the browser is never handed the font,
+ * unless `browserDraws` asks for the browser's own letters (`browserLetters`).
  * `fontExtraProperties`: the outlines stay in reach after the page is drawn, so `undrawnFont` can see that none is missing.
  * `stopAtErrors`, for a page that is drawn: one that pdf.js would leave half drawn, with a line in the console, is an error instead.
  * `useSystemFonts` is pdf.js's own default for a browser, which `disableFontFace` would turn off.
  */
-async function openPdf(bytes: Uint8Array, stopAtErrors: boolean): Promise<OpenPdf> {
+async function openPdf(bytes: Uint8Array, stopAtErrors: boolean, browserDraws = false): Promise<OpenPdf> {
 	let pdfjs: Pdfjs;
 	try {
 		await import('./pdf-shims');
@@ -169,7 +170,7 @@ async function openPdf(bytes: Uint8Array, stopAtErrors: boolean): Promise<OpenPd
 	const port = new Worker(new URL('./pdf-worker.ts', import.meta.url), { type: 'module' });
 	const lost = new Promise<never>((_, reject) => (port.onerror = (e) => reject(new Error(`the PDF worker did not load: ${e.message ?? ''}`))));
 	const worker = new pdfjs.PDFWorker({ port } as unknown as ConstructorParameters<Pdfjs['PDFWorker']>[0]); // its own types say `null`
-	const task = pdfjs.getDocument({ data: bytes, worker, wasmUrl: '/pdfjs-wasm/', disableFontFace: true, fontExtraProperties: true, stopAtErrors, useSystemFonts: true });
+	const task = pdfjs.getDocument({ data: bytes, worker, wasmUrl: '/pdfjs-wasm/', disableFontFace: !browserDraws, fontExtraProperties: true, stopAtErrors, useSystemFonts: true });
 	const end = () => {
 		worker.destroy();
 		port.terminate();
@@ -199,20 +200,73 @@ async function textItems(page: PdfPage): Promise<Awaited<ReturnType<PdfPage['get
 	}
 }
 
-/** The page's words as the PDF's own text, in the picture's pixels; none where the page holds a picture or invisible text, or cannot say. */
-async function wordsOnPage(pdfjs: Pdfjs, page: PdfPage, viewport: ReturnType<PdfPage['getViewport']>): Promise<PrintedWord[]> {
+/**
+ * What a page holds beside its picture. `words`: its words as the PDF's own text, in the picture's pixels; none where the page holds a
+ * picture or invisible text, or cannot say. `lettered`: letters of a font were drawn on it, which a scan with a hidden text layer has not.
+ */
+async function textOnPage(pdfjs: Pdfjs, page: PdfPage, viewport: ReturnType<PdfPage['getViewport']>): Promise<{ words: PrintedWord[]; lettered: boolean }> {
+	let lettered = false;
 	try {
 		const { OPS } = pdfjs;
 		const ops = await page.getOperatorList();
 		const pictures = new Set<number>([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject, OPS.paintImageXObjectRepeat, OPS.paintImageMaskXObjectGroup, OPS.paintImageMaskXObjectRepeat, OPS.paintInlineImageXObjectGroup]);
 		const INVISIBLE = 3;
-		if (ops.fnArray.some((fn, i) => pictures.has(fn) || (fn === OPS.setTextRenderingMode && ops.argsArray[i]?.[0] === INVISIBLE))) return [];
+		if (ops.fnArray.some((fn, i) => fn === OPS.setTextRenderingMode && ops.argsArray[i]?.[0] === INVISIBLE)) return { words: [], lettered };
+		lettered = ops.fnArray.some((fn) => fn === OPS.showText || fn === OPS.showSpacedText);
+		if (ops.fnArray.some((fn) => pictures.has(fn))) return { words: [], lettered };
 		const items = await textItems(page);
-		return printedWords(items.filter((i) => 'str' in i) as TextItemLike[], (x, y) => viewport.convertToViewportPoint(x, y) as number[]);
+		return { words: printedWords(items.filter((i) => 'str' in i) as TextItemLike[], (x, y) => viewport.convertToViewportPoint(x, y) as number[]), lettered };
 	} catch (err) {
 		console.info(`[omr] the PDF's own text was not read: ${messageOf(err)}`);
-		return [];
+		return { words: [], lettered };
 	}
+}
+
+/** A white sheet the size the page is drawn at, and the page's own view onto it. */
+function sheetFor(page: PdfPage) {
+	const unit = page.getViewport({ scale: 1 });
+	const viewport = page.getViewport({ scale: renderScaleFor(unit.width, unit.height) });
+	const canvas = new OffscreenCanvas(
+		Math.max(1, Math.round(viewport.width)),
+		Math.max(1, Math.round(viewport.height))
+	);
+	const ctx = canvas.getContext('2d', { willReadFrequently: true });
+	if (!ctx) throw new PdfUnreadableError('no 2d context for the page canvas');
+	// A PDF page is transparent where nothing is drawn, and the reader
+	// binarises on `img < 128`, so an unpainted background would read as
+	// ink over the whole page. Paint the paper white first.
+	ctx.fillStyle = '#FFFFFF';
+	ctx.fillRect(0, 0, canvas.width, canvas.height);
+	return { viewport, canvas, ctx };
+}
+
+/**
+ * The same page drawn with the browser's own letters, for the reader of the words. The outlines land a fraction of a pixel from them,
+ * and each reader does better on one: in «Не пой, красавица» homr lost three sharps and half a bar on the browser's letters, and the
+ * word reader read «Өе-рег» for «бе-рег» on the outlines (both measured 2026-12-25). The PDF is opened a second time for this, once a
+ * page with letters on it comes, because pdf.js draws all of a document one way. Null where it cannot be drawn: the first picture serves.
+ */
+function browserLetters(file: File) {
+	let opened: Promise<OpenPdf> | null = null;
+	return {
+		async draw(n: number): Promise<ArrayBuffer | null> {
+			try {
+				opened ??= file.arrayBuffer().then((b) => openPdf(new Uint8Array(b), true, true));
+				const page = await (await opened).doc.getPage(n);
+				try {
+					const { viewport, canvas, ctx } = sheetFor(page);
+					await page.render({ canvas: canvas as unknown as HTMLCanvasElement, canvasContext: ctx as unknown as CanvasRenderingContext2D, viewport }).promise;
+					return await greyscaleCanvasToPng(canvas, ctx);
+				} finally {
+					page.cleanup();
+				}
+			} catch (err) {
+				console.info(`[omr] page ${n} was not drawn a second time for its words: ${messageOf(err)}`);
+				return null;
+			}
+		},
+		close: async () => void (await opened?.then((pdf) => pdf.close()).catch(() => {})),
+	};
 }
 
 /**
@@ -233,13 +287,14 @@ async function wordsOnPage(pdfjs: Pdfjs, page: PdfPage, viewport: ReturnType<Pdf
  * at a time without opening the PDF again for each, and without rendering
  * pages after the one it wanted.
  *
- * `onWords`, when given, is told the words each page holds as text (`printed-words.ts`): none for a scan.
+ * `forWords`, when given, is told what the reader of the words needs of each page: the words it holds as text (`printed-words.ts`), and
+ * the picture to read them from where that is another one (`browserLetters`). A scan has neither.
  */
 export async function rasterizePdf(
 	file: File,
 	maxPages?: number,
 	stop?: (ink: ArrayBuffer, page: number) => boolean | Promise<boolean>,
-	onWords?: (page: number, words: PrintedWord[]) => void
+	forWords?: (page: number, words: PrintedWord[], picture: ArrayBuffer | null) => void
 ): Promise<ArrayBuffer[]> {
 	const bytes = new Uint8Array(await file.arrayBuffer());
 
@@ -264,6 +319,7 @@ export async function rasterizePdf(
 	// entirely white page with no error thrown anywhere the app can see it. The
 	// trailing slash is required, because pdf.js appends filenames directly.
 	const { pdfjs, doc, close } = await openPdf(bytes, true);
+	const second = browserLetters(file);
 
 	try {
 		if (doc.numPages < 1) throw new PdfUnreadableError('this PDF has no pages');
@@ -272,19 +328,7 @@ export async function rasterizePdf(
 		for (let n = 1; n <= last; n++) {
 			const page = await doc.getPage(n);
 			try {
-				const unit = page.getViewport({ scale: 1 });
-				const viewport = page.getViewport({ scale: renderScaleFor(unit.width, unit.height) });
-				const canvas = new OffscreenCanvas(
-					Math.max(1, Math.round(viewport.width)),
-					Math.max(1, Math.round(viewport.height))
-				);
-				const ctx = canvas.getContext('2d', { willReadFrequently: true });
-				if (!ctx) throw new PdfUnreadableError('no 2d context for the page canvas');
-				// A PDF page is transparent where nothing is drawn, and the reader
-				// binarises on `img < 128`, so an unpainted background would read as
-				// ink over the whole page. Paint the paper white first.
-				ctx.fillStyle = '#FFFFFF';
-				ctx.fillRect(0, 0, canvas.width, canvas.height);
+				const { viewport, canvas, ctx } = sheetFor(page);
 				try {
 					await page.render({
 						canvas: canvas as unknown as HTMLCanvasElement,
@@ -312,7 +356,10 @@ export async function rasterizePdf(
 				const undrawn = undrawnFont(page.commonObjs);
 				if (undrawn) throw new PdfSignsUndrawnError(`page ${n}: ${undrawn}`);
 				pages.push(await greyscaleCanvasToPng(canvas, ctx));
-				if (onWords) onWords(n, await wordsOnPage(pdfjs, page, viewport));
+				if (forWords) {
+					const { words, lettered } = await textOnPage(pdfjs, page, viewport);
+					forWords(n, words, lettered ? await second.draw(n) : null);
+				}
 				if (stop && (await stop(pages[pages.length - 1], n))) return pages;
 			} finally {
 				page.cleanup();
@@ -320,6 +367,7 @@ export async function rasterizePdf(
 		}
 		return pages;
 	} finally {
+		await second.close();
 		await close();
 	}
 }

@@ -100,3 +100,26 @@ test('a page whose fonts cannot be drawn is refused, never handed on without its
 	await open(page, FONTS_FAIL);
 	expect((await draw(page, [])).code).toBe('PDF_SIGNS_UNDRAWN');
 });
+
+test('the words get a picture of their own, in the browser\u2019s letters, the same size and with the same signs', async ({ page }) => {
+	await open(page, WITHOUT_NEW_FUNCTIONS);
+	const got = await page.evaluate(async (pdf) => {
+		const { rasterizePdf } = await import(/* @vite-ignore */ '/src/lib/reader/page-pdf.ts' as string);
+		const seen: ArrayBuffer[] = [];
+		const file = new File([Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0))], 'song.pdf');
+		const inks = await rasterizePdf(file, undefined, undefined, (_: number, __: unknown, picture: ArrayBuffer | null) => picture && seen.push(picture));
+		const dark = async (ink: ArrayBuffer) => {
+			const picture = await createImageBitmap(new Blob([ink], { type: 'image/png' }));
+			const ctx = new OffscreenCanvas(picture.width, picture.height).getContext('2d')!;
+			ctx.drawImage(picture, 0, 0);
+			const { data } = ctx.getImageData(0, 0, picture.width, picture.height);
+			let n = 0;
+			for (let i = 0; i < data.length; i += 4) if (data[i] < 128) n++;
+			return { size: [picture.width, picture.height], dark: n };
+		};
+		return { notes: await dark(inks[0]), words: await Promise.all(seen.map(dark)) };
+	}, PDF);
+	expect(got.words).toHaveLength(1);
+	expect(got.words[0].size).toEqual(got.notes.size);
+	expect(Math.abs(got.words[0].dark - got.notes.dark) / got.notes.dark).toBeLessThan(0.02);
+});

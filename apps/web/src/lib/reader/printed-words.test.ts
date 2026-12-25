@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keepPrintedWords, printedWords, printedWordsOf, type TextItemLike } from './printed-words';
+import { keepPrintedWords, printedWords, printedWordsOf, wordPictureOf, type TextItemLike } from './printed-words';
 
 const SIZE = 10;
 const item = (str: string, x: number, y: number, width: number, fontName = 'words'): TextItemLike => ({ str, fontName, transform: [SIZE, 0, 0, SIZE, x, y], width });
@@ -42,5 +42,25 @@ describe('the words beside a page', () => {
 		keepPrintedWords(scan, []);
 		expect(printedWordsOf(page).map((w) => w.text)).toEqual(['не']);
 		expect(printedWordsOf(scan)).toEqual([]);
+	});
+});
+
+describe('what travels beside a page', () => {
+	const page = () => new Blob(['page']);
+	it('its words, and the picture they are read from where that is another one', () => {
+		const [plain, typeset, letters] = [page(), page(), page()];
+		const words = [{ text: 'Гру', x0: 0, x1: 9, y: 4 }];
+		keepPrintedWords(typeset, words, letters);
+		expect(printedWordsOf(typeset)).toBe(words);
+		expect(wordPictureOf(typeset)).toBe(letters);
+		expect(printedWordsOf(plain)).toEqual([]);
+		expect(wordPictureOf(plain)).toBe(plain);
+	});
+	it('the second picture stands where the PDF holds no words, and the page\u2019s own where there is no second', () => {
+		const [a, b, letters] = [page(), page(), page()];
+		keepPrintedWords(a, [], letters);
+		keepPrintedWords(b, [{ text: 'и', x0: 0, x1: 1, y: 0 }]);
+		expect(wordPictureOf(a)).toBe(letters);
+		expect(wordPictureOf(b)).toBe(b);
 	});
 });
