@@ -104,13 +104,11 @@ export function analyzeScore(
   const secondoHz = profile.passaggio ? pitchToHz(profile.passaggio.secondo) : undefined;
 
   const events: Record<string, AnalyzedEvent> = {};
-  const sungMidis: number[] = [];
   const sounded = soundedNotes(parsed.vocalLine);
 
   for (const ev of parsed.vocalLine) {
     if (ev.type !== 'note' || !ev.pitch) continue;
     const pitchHz = pitchToHz(ev.pitch);
-    sungMidis.push(pitchToMidi(ev.pitch));
 
     const vowel = vowelForEvent(ev);
     if (vowel === undefined) continue; // no operative vowel → no acoustic forecast
@@ -189,7 +187,7 @@ export function analyzeScore(
     };
   }
 
-  const global = buildGlobal(parsed, profile, sungMidis);
+  const global = buildGlobal(profile);
 
   return {
     sourceScoreId: scoreContentId(parsed),
@@ -200,22 +198,10 @@ export function analyzeScore(
   };
 }
 
-function buildGlobal(parsed: ParsedScore, profile: VoiceProfileSnapshot, sungMidis: number[]): AnalyzedGlobal {
-  const sorted = [...sungMidis].sort((a, b) => a - b);
-  const lowestMidi = sorted[0] ?? 60;
-  const highestMidi = sorted[sorted.length - 1] ?? 60;
-
-  const firstTime = parsed.timeSignatures[0]?.signature;
-  const firstKey = parsed.keySignatures[0]?.signature;
-
-  return {
-    range: { lowest: midiToPitch(lowestMidi), highest: midiToPitch(highestMidi) },
-    ...(profile.passaggio
-      ? { passaggio: { primo: { ...profile.passaggio.primo }, secondo: { ...profile.passaggio.secondo } } }
-      : {}),
-    keyFifths: firstKey?.fifths ?? 0,
-    timeSignature: firstTime ? `${firstTime.beats}/${firstTime.beatType}` : '4/4',
-  };
+/** The song's range, key, and metre are the score's own to state (`ParsedScore`): an overlay that repeated them had to invent them for an empty score. */
+function buildGlobal(profile: VoiceProfileSnapshot): AnalyzedGlobal {
+  const { passaggio } = profile;
+  return passaggio ? { passaggio: { primo: { ...passaggio.primo }, secondo: { ...passaggio.secondo } } } : {};
 }
 
 /** A copy, so that measuring again cannot alter an overlay already made. */

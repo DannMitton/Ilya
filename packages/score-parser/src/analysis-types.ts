@@ -158,20 +158,11 @@ export interface AnalyzedScore {
 }
 
 export interface AnalyzedGlobal {
-  /** The song's demands: its lowest and highest sung pitch. */
-  range: { lowest: Pitch; highest: Pitch };
-
   /**
    * The singer's forecast passaggio band, carried from the profile for
    * overlay display. Absent when the profile carried no passaggio.
    */
   passaggio?: { primo: Pitch; secondo: Pitch };
-
-  /** Fifths of the initial key signature (from ParsedScore). */
-  keyFifths: number;
-
-  /** Initial time signature, `beats/beatType` (e.g. `'3/4'`). */
-  timeSignature: string;
 }
 
 /**

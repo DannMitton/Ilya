@@ -141,14 +141,8 @@ describe('overlay engine: analyzeScore', () => {
     expect(analyzed.events.n1.vowelModification).toBeUndefined();
   });
 
-  it('summarises the song globally (range, passaggio carried, key/time)', () => {
-    expect(analyzed.global.range).toEqual({
-      lowest: { step: 'E', octave: 3, alter: 0 },
-      highest: { step: 'D', octave: 5, alter: 0 },
-    });
-    expect(analyzed.global.passaggio).toEqual(profile.passaggio);
-    expect(analyzed.global.keyFifths).toBe(-1);
-    expect(analyzed.global.timeSignature).toBe('4/4');
+  it('carries the passaggio, and says nothing of the song that the score itself says', () => {
+    expect(analyzed.global).toEqual({ passaggio: profile.passaggio });
   });
 
   it('pins generatedAt and produces a stable content id', () => {
