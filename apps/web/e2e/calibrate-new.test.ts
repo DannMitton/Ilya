@@ -1,7 +1,7 @@
 /**
  * N.199 Step 6: the new capture screen, in a browser, on `StubCaptureSession` (`?capture=stub`, development server only). Since N.199 Step 8 the screen is the capture phase for every singer: no switch is in the address.
  * A full tour (ten captures), a manual pick, a cancel in each phase, a rolled-back re-take and an error, the finish-early control after one
- * vowel, Start over's two taps, hidden mode, and a soprano's view. Real time: the count-in is 8 s (Breathe, Sing, Shape) and the stub’s sweep 3.5 to 4 s,
+ * vowel, Start over's two taps, hidden mode, and a soprano's view. Real time: the count-in is 8 s (Breathe, Sing, Shape), then three fry samples of 3.5 to 4 s with 2 s between, about 24 s a take,
  * so these tests are long by design. The stub gives clean readings, so what is asserted is the screen's behaviour and what it keeps,
  * not the extractor's.
  */
@@ -54,9 +54,9 @@ const startTake = async (page: Page, name: RegExp) => {
 
 test.describe('the new capture screen on the stub', () => {
 	test('a full tour: ten captures in Ilya’s order, the hull whole, Re-take and See your vowel space, and every take kept', async ({ page }) => {
-		test.setTimeout(300_000);
-		// Ten clean takes: the stub's default makes [ɨ] and [ʌ] Provisional, whose notices stay on screen by design.
-		await open(page, { next: Array(10).fill('captured') });
+		test.setTimeout(480_000);
+		// Ten clean takes of three fry samples each: the stub's default makes [ɨ] and [ʌ] Provisional, whose notices stay on screen by design.
+		await open(page, { next: Array(30).fill('captured') });
 		await toCapture(page);
 		await expect(cue(page)).toHaveText('Ready for [i].');
 		expect(await page.locator('.vowel-btn').count()).toBe(10);
@@ -78,7 +78,8 @@ test.describe('the new capture screen on the stub', () => {
 		const v = await stored(page);
 		expect(Object.keys(v.formants)).toHaveLength(10);
 		for (const f of Object.values(v.formants) as Array<{ visibility?: string }>) expect(f.visibility).toBe('zone');
-		expect(v.takes).toHaveLength(10);
+		expect(v.takes).toHaveLength(30); // one record a fry sample
+		for (const f of Object.values(v.formants) as Array<{ samples?: number }>) expect(f.samples).toBe(3);
 		expect(v.takes.every((t: { outcome: string; raw?: unknown; voiceType: string; visible: string }) => ['captured', 'provisional'].includes(t.outcome) && !!t.raw && t.voiceType === 'bass' && t.visible === 'zone')).toBe(true);
 		await page.getByRole('button', { name: 'See your vowel space' }).click();
 		await expect(page.getByRole('heading', { name: 'Your vowel space' })).toBeVisible();
@@ -345,7 +346,7 @@ test.describe('the new capture screen on the stub', () => {
 	test('an unclear re-take is not stored: the reading stays and the cue says Try once more; an error says what happened; both leave a record', async ({ page }) => {
 		test.setTimeout(120_000);
 		// Lane 162 (A2, Dann 2026-12-16 05:05 UTC): an unclear take is not stored, so the saved [i] stays; its record says rolled-back. From a saved seven.
-		await open(page, { formants: SEVEN, next: ['provisional-low', 'error-no-audio'] });
+		await open(page, { formants: SEVEN, next: ['provisional-low', 'provisional-low', 'error-no-audio'] });
 		await page.getByRole('button', { name: /^carry on recording$/i }).click();
 		await btn(page, /^cardinal-i/).click(); // focus [i]: Start re-takes it
 		await expect(page.locator('.capture')).toBeVisible();
@@ -354,12 +355,12 @@ test.describe('the new capture screen on the stub', () => {
 		await expect(page.locator('.capture')).toBeVisible(); // a notice to read: no automatic return
 		let v = await stored(page);
 		expect(v.formants.i.f1).toBe(296);
-		expect(v.takes.map((t: { outcome: string }) => t.outcome)).toEqual(['rolled-back']);
+		expect(v.takes.map((t: { outcome: string }) => t.outcome)).toEqual(['rolled-back', 'rolled-back']); // the second unclear sample ends the take
 		await settled(page);
-		await page.locator('.main').click(); // the second scripted take: an error
+		await page.locator('.main').click(); // the second take: an error at its first fry
 		await expect(cue(page)).toHaveText('No sound came through. Can you check the microphone and try again?', { timeout: 40_000 });
 		v = await stored(page);
-		expect(v.takes.map((t: { outcome: string; errorCode?: string }) => [t.outcome, t.errorCode])).toEqual([['rolled-back', undefined], ['failed', 'NO_AUDIO_INPUT']]);
+		expect(v.takes.map((t: { outcome: string; errorCode?: string }) => [t.outcome, t.errorCode])).toEqual([['rolled-back', undefined], ['rolled-back', undefined], ['failed', 'NO_AUDIO_INPUT']]);
 		await expect(page.locator('.main')).toBeEnabled(); // a way back in
 		await page.getByRole('button', { name: /^Let Ilya synthesize the other three$/ }).click(); // the seven core vowels saved: [ɨ], [ɪ], and [ʌ] are synthesized (`finish-early.ts`)
 		await expect(page.locator('.vowel-sheet tr[data-row]:not(.placed)')).toHaveCount(7);

@@ -280,7 +280,7 @@ describe('three fry samples a take (Dann 2026-12-16 05:07, 2026-12-25 04:37 UTC)
 		for (const [part, n] of [['rest2', 2], ['rest3', 3]] as const) {
 			vi.advanceTimersByTime(SWEEP);
 			r.session.last.onComplete(formant());
-			expect([r.ritual.phase, r.ritual.vowel, r.ritual.cue]).toEqual(['rest', 'i', { key: 'pacifier.pause', vowel: 'i' }]);
+			expect([r.ritual.phase, r.ritual.vowel, r.ritual.cue]).toEqual(['rest', 'i', { key: 'capture.cue.rest', vowel: 'i' }]);
 			expect(r.ritual.take).toEqual({ part, within: 0, holding: false });
 			expect(r.captured).toHaveLength(0);
 			vi.advanceTimersByTime(REST / 2);
@@ -290,7 +290,7 @@ describe('three fry samples a take (Dann 2026-12-16 05:07, 2026-12-25 04:37 UTC)
 			vi.advanceTimersByTime(1);
 			expect(r.session.starts).toHaveLength(n);
 			expect(r.session.starts[n - 1].vowel).toBe('i');
-			expect([r.ritual.phase, r.ritual.cue.key, r.ritual.take!.part]).toEqual(['listening', 'pacifier.beginPhonating', `fry${n}`]);
+			expect([r.ritual.phase, r.ritual.cue.key, r.ritual.take!.part]).toEqual(['listening', 'capture.cue.again', `fry${n}`]);
 			r.session.last.onStableFry();
 			expect(r.ritual.take).toEqual({ part: `fry${n}`, within: 0.25, holding: false });
 		}
@@ -540,7 +540,8 @@ describe('errors', () => {
 		expect(r.failed).toHaveLength(1);
 		expect(r.ritual.begin('a')).toBe(true); // a way back in
 	});
-	it.each(CODES)('%j in the first sweep ends it too, and the clock does not deliver afterwards', (error) => {
+	const ENDS = CODES.filter(([e]) => e.code !== 'SAMPLE_TOO_SHORT' && e.code !== 'EXTRACTION_FAILED');
+	it.each(ENDS)('%j in the first sweep ends it too, and the clock does not deliver afterwards', (error) => {
 		const r = rig();
 		toFirstSweep(r, 'a');
 		vi.advanceTimersByTime(1000);
@@ -549,6 +550,18 @@ describe('errors', () => {
 		vi.advanceTimersByTime(SWEEP * 2);
 		expect(r.captured).toHaveLength(0);
 		expect(r.failed).toHaveLength(1);
+	});
+	it('a first fry that was heard and could not be read is one miss, like any other; a second ends the take as unclear', () => {
+		const bad: CaptureError = { code: 'EXTRACTION_FAILED', message: 'not fry' };
+		const r = rig();
+		toFirstSweep(r);
+		r.session.last.onError(bad);
+		expect(r.ritual.phase).toBe('rest');
+		vi.advanceTimersByTime(REST);
+		r.session.last.onStableFry();
+		r.session.last.onError(bad);
+		expect([r.ritual.phase, r.ritual.cue.key]).toEqual(['landing', 'capture.unclear']);
+		expect([r.captured.length, r.rolledBack.length, r.failed.length]).toEqual([0, 1, 0]);
 	});
 	it('names a key for any code', () => {
 		expect(errorCueKey('SOMETHING_NEW')).toBe('pacifier.error.default');

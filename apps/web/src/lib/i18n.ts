@@ -28,7 +28,7 @@
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
    binder.        15  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RootPanel.svelte
    calib.        115  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
-   capture.       67  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
+   capture.       70  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
    collide.        9  routes/+page.svelte
    comment.       40  the note comments: lib/insights/singer-blocks.ts, lib/insights/comment-text.ts, lib/analysis/watchlist.ts
@@ -2877,8 +2877,10 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.part.sing': { en: 'Sing', fr: 'Chant' },
 	'capture.part.shape': { en: 'Shape', fr: 'Forme' },
 	'capture.part.fry': { en: 'Fry', fr: 'Friture' },
-	// DRAFT, NOT RULED (three fry samples a take, 2026-12-25): what a screen reader hears for each fry sample; the eye reads `capture.part.fry` three times. The last two sentences of `capture.firstTime` are drafts of the same day.
+	// DRAFT, NOT RULED (three fry samples a take, 2026-12-25): what a screen reader hears for each fry sample; the eye reads `capture.part.fry` three times. The two cues below and the last two sentences of `capture.firstTime` are drafts of the same day.
 	'capture.part.fryOf': { en: 'Fry {n} of 3', fr: 'Friture {n} sur 3' },
+	'capture.cue.rest': { en: 'Stop. Breathe, and maintain that shape.', fr: 'Arrêtez. Respirez, et gardez cette forme.' },
+	'capture.cue.again': { en: 'Again, {v} in vocal fry.', fr: 'Encore une fois, {v} en friture vocale.' },
 	'capture.cue.breathe': { en: 'Breathe.', fr: 'Respirez.' },
 	// N.203 counted forms and consent captions (sheet-english r2 and sheet-french r1, RATIFIED by Dann 2026-11-16 01:35; lines 22 and 23). Numbers in words,
 	// two to nine (the sheets' rule "words (one to nine)", one being "the last one"); {vowels} is a bracketed list in `VOWELS` order, `capture.list.and` its word.
@@ -2898,7 +2900,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.number.9': { en: 'nine', fr: 'neuf' },
 	// N.203 sheet line 17, RATIFIED (2026-11-16 01:13 English, 01:20 French): the first-time explanation, with {v} the bracketed symbol.
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:23; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
-	'capture.firstTime': { en: 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures the fry to find your resonances. Your fry changes a little each time, so Ilya takes three samples in a row and keeps the middle value. Between samples, stop, and maintain that shape in silence.', fr: 'Commencer vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, sur une note grave ou médiane, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors : cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya mesure la friture pour trouver vos résonances. Votre friture change un peu d’une fois à l’autre\u00a0: Ilya prélève donc trois échantillons de suite et garde la valeur du milieu. Entre les échantillons, arrêtez-vous et maintenez cette forme en silence.' },
+	'capture.firstTime': { en: 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures the fry to find your resonances. Your fry changes a little each time, so Ilya asks for it three times and keeps the reading that falls between the other two. To keep the vowel the same each time, breathe between frys and maintain that shape.', fr: 'Commencer vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, sur une note grave ou médiane, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors : cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya mesure la friture pour trouver vos résonances. Votre friture change un peu d’une fois à l’autre\u00a0: Ilya vous la demande donc trois fois et garde la lecture qui se situe entre les deux autres. Pour que la voyelle reste la même chaque fois, respirez entre les fritures et maintenez cette forme.' },
 	// N.203 sheet line 24, RATIFIED by Dann 2026-11-16 01:13 and 01:20.
 	'capture.seeSpace': { en: 'See your vowel space', fr: 'Voir votre espace vocalique' },
 	'capture.stop': { en: 'Stop', fr: 'Arrêter' },

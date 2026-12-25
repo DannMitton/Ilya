@@ -12,9 +12,9 @@
  *     still advances, in coarser steps.
  *   - THREE FRY SAMPLES A TAKE (Dann 2026-12-16 05:07, 2026-12-25 04:37 UTC). She sings the vowel once; the fry follows three times. Each sample is a
  *     session run of its own. What is stored is the middle value of the clear ones (`engine/combine.ts`), and two clear samples are enough.
- *     ONE sample may be missed: the take goes on. At the second miss it ends at once, since two clear samples are out of reach. A FIRST sample
- *     with no reading at all (no fry heard) ends the take with its own message, as before: there is nothing yet to carry on from. A microphone failure
- *     ends it at any sample.
+ *     ONE sample may be missed: the take goes on. At the second miss it ends at once, since two clear samples are out of reach. Where
+ *     no fry is heard at the FIRST sample, the take ends with its own message, as before: she has not begun, and a second wait would only delay the news. A
+ *     microphone failure ends it at any sample.
  *   - WHAT IS STORED (lane 162): a clear reading inside an adult voice's resonances, which replaces any earlier one, so a re-take is a whole new set of
  *     samples and never mixes with the old. Anything else is not stored.
  *   - CANCEL: Stop, Escape, and the visit's close call `cancel()`, which works in every phase up to the moment the reading is DELIVERED
@@ -284,7 +284,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		progress = 0;
 		fryStartedAt = Date.now();
 		take = { part: FRY_PARTS[n], within: 0, holding: false };
-		say('pacifier.beginPhonating', v);
+		say(n === 0 ? 'pacifier.beginPhonating' : 'capture.cue.again', v);
 		sessionStarted = true;
 		deps.session.start(v, deps.voiceType(), {
 			onStableFry: () => {
@@ -297,7 +297,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 			},
 			onError: (error) => {
 				if (!current()) return;
-				if (n === 0 || error.code === 'CANCELLED' || MIC_FAILURES.includes(error.code)) return fail(v, error);
+				if ((n === 0 && phase === 'listening') || error.code === 'CANCELLED' || MIC_FAILURES.includes(error.code)) return fail(v, error);
 				endSample(id, v, { at: new Date(), error });
 			}
 		});
@@ -347,7 +347,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		progress = 0;
 		partStartedAt = Date.now();
 		take = { part: REST_PARTS[sample], within: 0, holding: false };
-		say('pacifier.pause', v);
+		say('capture.cue.rest', v);
 		startTicker(id);
 		runRest((step) => {
 			if (id !== takeId) return;
@@ -367,8 +367,8 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 			say('pacifier.captured', v);
 			deps.onCaptured?.(v, reading, samples);
 		} else {
-			// Not stored: "Try once more". Every sample that gave a clear signal outside any adult voice says so (A3); any other mix is unclear (A2).
-			const outside = readings.every((x) => x.formant.reading !== 'provisional' && outsideAdultVoice(v, x.formant.f1));
+			// Not stored: "Try once more". Where every sample read clearly and outside any adult voice, it says so (A3); any other mix is unclear (A2).
+			const outside = readings.length === samples.length && readings.every((x) => x.formant.reading !== 'provisional' && outsideAdultVoice(v, x.formant.f1));
 			say(outside ? 'capture.outsideAdult' : 'capture.unclear', v);
 			deps.onRolledBack?.(v, samples.map((x) => ('used' in x ? { ...x, used: false } : x)));
 		}
