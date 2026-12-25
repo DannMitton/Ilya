@@ -1,7 +1,7 @@
 # Changes by the Ilya project
 
 This copy of homr-web 0.2.0 (commit `cb333a5`) was changed by the Ilya
-project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, 2026-12-21, 2026-12-24, and 2026-12-25 and is published as `0.2.0-ilya.16`. It is not a release
+project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, 2026-12-21, 2026-12-24, and 2026-12-25 and is published as `0.2.0-ilya.17`. It is not a release
 by homr-web's author. It stays under the GNU Affero General Public License
 version 3, as homr and homr-web are; LICENSE and NOTICE are unchanged.
 
@@ -87,6 +87,8 @@ All homr paths are at commit `560ca5c` unless said otherwise.
 | `README.md`, `package.json` (0.2.0-ilya.15) | version `0.2.0-ilya.15` | none |
 | `src/pipeline/parse-staffs.ts` (0.2.0-ilya.16) | the new `voicesFromMissedPianos`: a grand staff alone, with a third staff printed below it on the same system line, is the voice and the upper staff of its piano | none: a departure from homr main, `homr/staff_parsing.py` `parse_staffs` |
 | `README.md`, `package.json` (0.2.0-ilya.16) | version `0.2.0-ilya.16` | none |
+| `src/pipeline/parse-staffs.ts` (0.2.0-ilya.17) | `printedLineJoins`: a line is thin, does not run off the picture, and stands at the left end of one of the two staffs | none: a departure from homr main, `homr/staff_parsing.py` `parse_staffs` |
+| `README.md`, `package.json` (0.2.0-ilya.17) | version `0.2.0-ilya.17` | none |
 
 ## Not ported
 
@@ -430,3 +432,21 @@ lines, about as far down as the lower staff of the page's other pianos, joined
 to it by the line at the left edge. Where they are printed, the upper staff is
 the voice, and the lower staff and the one found are the piano. On the staff
 grouping of 156 pages of 38 scores, it acts on this page alone.
+
+## 0.2.0-ilya.17, 2026-12-25
+
+Two of three systems lost from a photograph (Ilya lane 195: a photograph of Cui,
+op. 62 no. 12, on a dark table).
+
+`printedLineJoins` looks at the left edge for the line that joins the staffs of
+a system. On that photograph it found the dark table beside the paper, which
+runs past every system, so 0.2.0-ilya.15 joined all three into one, and only the
+first system's voice was read. Now the line must be at most one line space
+thick, must not run off the picture, and must stand within one and a half line
+spaces of the left end of one of the two staffs.
+
+Checked on the staff grouping of 144 pages of 38 scores: nothing changes. With
+a dark table, or a shadow a third of a space wide, painted beside the paper on the
+same pages, 0.2.0-ilya.16 grouped 554 of 691 pictures otherwise than without it;
+this version does so on one page in two of them, where homr took a title for
+staffs.

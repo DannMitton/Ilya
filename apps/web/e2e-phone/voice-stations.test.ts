@@ -73,7 +73,8 @@ for (const raised of [false, true]) {
 		const describe = band(page, /^describe your voice$/i);
 		await expect(describe).toHaveAttribute('aria-expanded', 'true');
 		const box = await page.locator('[data-describe="range"]').boundingBox();
-		expect(box!.y, 'the Range pickers are inside the window').toBeGreaterThanOrEqual(0);
+		// Less than a pixel: a scroll lands on whole pixels, and the pickers' own place is a fraction.
+		expect(box!.y, 'the Range pickers are inside the window').toBeGreaterThan(-1);
 		expect(box!.y).toBeLessThan(844);
 	});
 }

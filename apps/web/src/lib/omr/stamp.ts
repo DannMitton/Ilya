@@ -16,7 +16,7 @@
 import type { KeptSystem } from './kept-bands';
 
 /** The `version` of the installed `homr-web` package. */
-export const HOMR_WEB_VERSION = '0.2.0-ilya.16';
+export const HOMR_WEB_VERSION = '0.2.0-ilya.17';
 
 /** The model `createRecognizer` is asked for (`homr-reader.ts`). */
 export const OMR_MODEL = '465';
