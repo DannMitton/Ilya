@@ -1,11 +1,11 @@
 /**
- * Each token under its note (N.135, stage 2a).
+ * Each token under its note (N.135).
  *
  * A reader returns the tokens of one text row, each with the box it stands in
  * on the page. The notes of the voice staff above that row carry the x of their
  * head (homr's `<!-- imgpos: x, y -->`, `join-pages.ts` `placeOf`). `seatTokens`
  * says which token sits under which note. It is the third of the three rules the
- * stage 1 harness measured
+ * first harness measured
  * (`docs/sessions/report-code-n135-underlay-harness_r1_2026-10-15.md`, 4.4,
  * `score44.py`), the one Ilya took, and N.204 (k-S7) removed the other two.
  *
@@ -71,8 +71,8 @@ export interface Token {
 	y0?: number;
 	y1?: number;
 	/**
-	 * The token's letter boxes, one for each letter the reader gave, in page pixels (row 181 B0 step 1). Present only where the reader gave
-	 * them; read through `letterBoxes` (`underlay-units.ts`) by `splitTokens` and `cutUnits` to put a piece where its vowel's ink is (step 3). Nothing else reads it.
+	 * The token's letter boxes, one for each letter the reader gave, in page pixels (row 181). Present only where the reader gave
+	 * them; read through `letterBoxes` (`underlay-units.ts`) by `splitTokens` and `cutUnits` to put a piece where its vowel's ink is. Nothing else reads it.
 	 */
 	syms?: { c: string; x0: number; x1: number }[];
 }
@@ -96,7 +96,7 @@ export interface NotePlace {
 	 */
 	inSlur?: boolean;
 	/**
-	 * The note takes no syllable of the voice's own: a grace note or a chord tone (`note-kinds.ts`, row 181 B0g). `seatPage` leaves it out
+	 * The note takes no syllable of the voice's own: a grace note or a chord tone (`note-kinds.ts`, row 181). `seatPage` leaves it out
 	 * of the notes it seats and marks; the layout keeps it. Not a continuation: it is outside the one-vowel-per-note count by ruling.
 	 */
 	skip?: 'grace' | 'chord';

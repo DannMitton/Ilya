@@ -1,5 +1,5 @@
 /**
- * Reads one page's underlay (N.135 stage 2b): the two halves joined, with
+ * Reads one page's underlay (N.135): the two halves joined, with
  * everything that touches the browser passed in, so every branch is a unit test.
  *
  * `prepare` is the Worker's half (`underlay-prepare.ts`, by way of
@@ -27,7 +27,7 @@ export interface UnderlayParts<Row> {
 	/** The Worker's half: one framed image per row, in `layout`'s order. */
 	prepare(image: Blob, musicXml: string, staves: readonly StaffBoxLike[]): Promise<{ layout: PageLayout; rows: Row[]; ms: number }>;
 	/**
-	 * The second looks (row 181 step 2): the page decoded again and each wanted system cut as each look says, as framed rows
+	 * The second looks (row 181): the page decoded again and each wanted system cut as each look says, as framed rows
 	 * and where each stands (ids from 0 within the look). Absent, a system with no Russian row stays unread, as before.
 	 */
 	looks?(image: Blob, musicXml: string, staves: readonly StaffBoxLike[], wants: { system: number; looks: Look[] }[]): Promise<{ system: number; look: Look; rows: Row[]; layoutRows: RowLayout[] }[]>;
@@ -88,7 +88,7 @@ export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay
 			stage = 'the seating';
 			const options = { extenderArm: parts.arm?.() ?? 'off' } as const;
 			let seated = seatPage(made.layout, reads, seams, options);
-			// THE SECOND LOOK (row 181 step 2; Dann 2026-11-04 10:12 items 6 (b) and 7), for a system whose band held ink and gave no Russian
+			// THE SECOND LOOK (row 181; Dann 2026-11-04 10:12 items 6 (b) and 7), for a system whose band held ink and gave no Russian
 			// row. LIMIT: each such system gets each of `LOOKS` (four) at most once, so four further looks per system and no more; no look
 			// is itself looked at again. The look kept is the one whose first Russian row holds the most dictionary words.
 			const failing = parts.looks && (parts.looksOn?.() ?? true) ? seated.systems.flatMap((s, i) => (s.why === 'no Russian row' && made.layout.systems[i].hasBand ? [i] : [])) : [];

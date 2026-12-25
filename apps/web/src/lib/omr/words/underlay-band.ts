@@ -1,5 +1,5 @@
 /**
- * The lyric band: Dann's rectangle (N.135 stage 2b; Dann 2026-10-27 14:18 and
+ * The lyric band: Dann's rectangle (N.135; Dann 2026-10-27 14:18 and
  * 14:27, `docs/memory/INBOX.md`).
  *
  * The band is the rectangle between the voice staff (A) and the staff below it,
@@ -7,7 +7,7 @@
  * to the staff space, never in fixed pixels. It runs from A's bottom line plus
  * `MARGIN` staff spaces to B's top line minus `MARGIN`; where no staff lies
  * below A, to A's bottom line plus `BELOW` spaces or the page's end. This is the
- * stage 1 harness's rule (`measure-row82-retrain_2026-10-15/harness/rowsys.py`,
+ * first harness's rule (`measure-row82-retrain_2026-10-15/harness/rowsys.py`,
  * lines 37 to 39), stated in spaces. One departure: the harness dropped a band
  * under 40 px; a band under `DROP` staff spaces is dropped here (DESK DEFAULT,
  * on Dann's proportion ruling).

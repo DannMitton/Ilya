@@ -90,7 +90,7 @@ describe('rowWords', () => {
 		expect(rowWords(tokens)).toEqual(['Комнат', 'ка', 'тесная']);
 	});
 
-	/* The row's words end at a long dash (integration step 7c); a hyphen still sews. Since lane 105 the page's words may join across the dash
+	/* The row's words end at a long dash; a hyphen still sews. Since lane 105 the page's words may join across the dash
 	   (`seatPage`, `dashJoins`), but the row's words do not, deliberately: `rowWordSpans` feeds the seats, and they must not move. */
 	it('ends the word at a long dash between two syllables, and sews across a hyphen (row 181 step 7c)', () => {
 		const tokens = splitTokens([t('ту', 0, 30), t('—', 40, 80), t('ман', 90, 120)], { inkHeight: 32 });

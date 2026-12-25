@@ -1,5 +1,5 @@
 /**
- * Fold the clitics the transcription knows (N.135 stage 2b, brief r5 step 4).
+ * Fold the clitics the transcription knows (N.135).
  *
  * Dann's ruling of 2026-10-28 (06:16, 06:19, 06:21): a syllable holds one vowel
  * and the vowel is its nucleus; a vowelless word is a clitic that joins its host
@@ -32,13 +32,10 @@
  * function returns, and `seatPage` drops them with `assertVowelPerNote`
  * (`assert-vowel-per-note.ts`); nothing here seats them. `counts.left` is the
  * number of clitics left for want of a host, which that drop then removes. The
- * print's letters are not altered. This replaces the desk departure of
- * 2026-10-29 (a vowelless word the transcription did not call a clitic stayed a
- * unit of its own), which broke §0.1. `buildSlotQueue` (`pairings.ts`) agrees in
+ * print's letters are not altered. `buildSlotQueue` (`pairings.ts`) agrees in
  * effect, not in mechanism: it folds a vowelless piece leftward, the scan drops.
  *
- * COUNT ONLY, step 7 (desk ruling 2026-10-29 02:2x, withdrawing the proposal that
- * Ilya follow a print that gives a clitic a note of its own): a clitic the
+ * COUNT ONLY (desk ruling 2026-10-29), where a print gives a clitic a note of its own: a clitic the
  * transcription calls a clitic ALWAYS joins its host, and the note the print may
  * have given it is left empty. Reason: a clitic left on its own note is written
  * into `<lyric>` and, on arrival, `seatCliticFolds` moves every later syllable one

@@ -20,7 +20,7 @@
  * back upright and whole. This module adds no orientation step.
  *
  * It runs in the page, not a Worker: the glue is synchronous either way, and a
- * Worker also loads in Chromium (measured, step 0), so moving it is open if the
+ * Worker also loads in Chromium (measured), so moving it is open if the
  * block on the page proves too long on a phone.
  */
 

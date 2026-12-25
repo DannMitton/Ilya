@@ -672,7 +672,7 @@ const reader = makeReader({
 		typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined'
 			? undefined
 			: (image, xml, staves) => import('./metre/metre-client').then(({ readMetresInWorker }) => readMetresInWorker(image, xml, staves)),
-	// The words printed under the voice staff are read on every scan (integration step 8a). Without a Worker or an OffscreenCanvas
+	// The words printed under the voice staff are read on every scan. Without a Worker or an OffscreenCanvas
 	// (a test, an old browser) no underlay reader is made and the scan is read for its notes alone.
 	underlay:
 		typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'

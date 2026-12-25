@@ -1,11 +1,11 @@
 /**
- * The hybrid cut (N.135 stage 2b, configuration C2 of the desk's lever 2
+ * The hybrid cut (N.135, configuration C2 of the desk's lever 2
  * measure): a token that holds two or more vowel letters is cut into the
  * engine's own syllables, each placed inside the token's box in proportion to
  * its letters; a token with one vowel or none stays whole.
  *
  * The cut, `divideSyllables` (`packages/phonology/src/divide-syllables.ts`),
- * is passed in as `cut`, never imported here (stage 2a review, amendment 4):
+ * is passed in as `cut`, never imported here:
  * it is asked for the letters alone, so each piece's text is taken from the
  * token itself, with its marks. Every piece but the
  * last ends in a hyphen, so that `sewWords` joins them into the word the print
@@ -22,7 +22,7 @@ export { VOWEL_LETTER as VOWEL } from '@ilya/dictionary';
 const LETTER = /\p{L}/u;
 
 /**
- * Where the boxes came from, counted for the console (row 181 B0 step 3): `placed` pieces put where their own vowel's ink is,
+ * Where the boxes came from, counted for the console (row 181): `placed` pieces put where their own vowel's ink is,
  * `fallbackNoMatch` tokens whose letter boxes were missing or did not match the token's letters (the letter share stands), and
  * `fallbackNoVowel` pieces that hold no vowel letter (the letter share stands). On row 114 f1 the desk's measure gave 0 fallbacks.
  */
@@ -105,8 +105,7 @@ export function cutUnits(tokens: readonly Token[], cut: (word: string) => string
 			if (letterAt.includes(i)) seen++;
 			text[pieceOfLetter[Math.max(0, seen)]] += c;
 		});
-		// EACH PIECE IS PLACED WHERE ITS OWN VOWEL'S INK IS (row 181 B0; Dann 2026-11-05 00:32 and 00:35, `OPEN.md`, "THE VOWEL IS THE
-		// NUCLEUS"; `CONTRACT.md` §0.2: a position comes from evidence, never from an arbitrary rule). WHAT IT CHECKS: that the token's
+		// EACH PIECE IS PLACED WHERE ITS OWN VOWEL'S INK IS (row 181; Dann 2026-11-05 00:32 and 00:35, `OPEN.md`, "THE VOWEL IS THE NUCLEUS"; `CONTRACT.md` §0.2: a position comes from evidence, never from an arbitrary rule). WHAT IT CHECKS: that the token's
 		// letter boxes (`letterBoxes`) are its letters; then the piece takes the box of the first vowel letter in it. WHY: the letter
 		// share put a piece a share of the way along the word's box, which on a long vowel or a wide consonant is not where the vowel
 		// is, so a syllable under a melisma landed on the neighbouring note. WHAT FOLLOWS when it fails: the letter share stands, and

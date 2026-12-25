@@ -1,6 +1,5 @@
 /**
- * The row to seat in a system where no row passes `rowLanguage` (N.135, brief
- * `brief-n135-row-fallback_r3`, Phase 1 "DS", dictionary sewing).
+ * The row to seat in a system where no row passes `rowLanguage` (N.135, Phase 1 "DS", dictionary sewing).
  *
  * A publisher who sets wide-spaced syllables with low marks between them gives
  * a row the reader reads exactly and `rowLanguage` throws away: «ме ло чи» is

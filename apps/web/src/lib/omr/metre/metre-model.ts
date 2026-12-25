@@ -10,8 +10,8 @@
  * onnxruntime's WebAssembly from `/omr/ort/`, the files homr-web's own
  * onnxruntime-web already uses (the app pins the same version, 1.30.0).
  *
- * The network runs on WebAssembly in the page's own thread: it is small,
- * and WebGPU is homr's while a scan is read.
+ * It runs on WebAssembly in a Worker (`metre.worker.ts`): WebGPU is homr's while
+ * a scan is read, and in the page's thread it stopped the page.
  */
 import type { GreyPage } from '../grey-page';
 import { firstPartText } from '../first-part';

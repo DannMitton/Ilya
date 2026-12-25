@@ -1,5 +1,5 @@
 /**
- * The seated tokens as words, and the words as lyrics (N.135, stage 2a).
+ * The seated tokens as words, and the words as lyrics (N.135).
  *
  * `seatTokens` (`underlay-seat.ts`) says which token sits under which note.
  * `sewWords` joins those tokens into the words the print divides them into,
@@ -86,9 +86,8 @@ function core(text: string): string {
  * syllable seats that share a note, the first in x order keeps it; each other
  * becomes an unseated token (`note: null`, `unseated: true`), and `sewWords` treats
  * it as it treats any unseated piece: it stays with the open word, with no note, where
- * a hyphen says the word goes on, and a whole unseated word is left out. Until step 5 the
- * texts of all of them were joined into one syllable, which wrote a note of two
- * vowels («тере»). The refusals are counted by `underlay-counts.ts`
+ * a hyphen says the word goes on, and a whole unseated word is left out. Joining the
+ * texts would write a note of two vowels («тере»). The refusals are counted by `underlay-counts.ts`
  * (`manyVowelsMerged`, shown as refused in the console line).
  */
 function oneToANote(seats: Seat[]): Seat[] {
@@ -116,11 +115,10 @@ function oneToANote(seats: Seat[]): Seat[] {
  *
  * A syllable token with no note (`unseated`) never loses its letters inside a
  * word, and NEVER GOES UNDER A NEIGHBOUR'S NOTE. It is kept on the word as a
- * syllable no note took (`Word.noteless`), at its own place. Until N.204's row
- * K-B1 its text was joined to the next syllable or the last one («ны-» then «е»
- * gave «ные» on one note). That is what put two vowels under a note, and the
- * arrival, finding two, divided them again and dealt every later syllable of the
- * song one note late. Where no word is open and the token ends in a hyphen, it is
+ * syllable no note took (`Word.noteless`), at its own place. Joined to
+ * the next syllable or the last one («ны-» then «е», «ные» on one note), it would
+ * put two vowels under a note, and the arrival, finding two, would divide them
+ * again and deal every later syllable of the song one note late. Where no word is open and the token ends in a hyphen, it is
  * held for the word the next syllable opens. A piece with no vowel is no
  * syllable, and joins its neighbour as before. Any other unseated token is a
  * whole unseated word and is left out: stage 2b counts those.
@@ -248,8 +246,7 @@ function escapeText(text: string): string {
 /** The `<lyric>` for one syllable, laid out as the note it goes into is, or compact where the note is. */
 function lyricFor(body: string, s: Syllable): { at: number; text: string } {
 	const syllabic = `<syllabic>${s.syllabic}</syllabic>`;
-	// A syllable the print sustains carries the print's line on: `<extend type="start"/>` after its text (standard MusicXML; row 181
-	// step 1, review amendment 1). `extend-convention.ts` says whose they are.
+	// A syllable the print sustains carries the print's line on: `<extend type="start"/>` after its text (standard MusicXML; row 181). `extend-convention.ts` says whose they are.
 	const text = `<text>${escapeText(s.text)}</text>`;
 	const extend = s.sustained ? EXTEND : '';
 	const tail = /(\r?\n)([ \t]*)$/.exec(body);

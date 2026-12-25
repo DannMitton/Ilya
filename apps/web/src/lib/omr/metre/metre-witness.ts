@@ -58,11 +58,11 @@
  * Bar lengths are in quarter notes. Cut C is 2/2, four quarters.
  */
 
-/** A window of the voice staff, read: where it is on its page image and what it states. */
 import { gcd } from '@ilya/score-parser';
 import { isChordTone, isCue, isGrace } from '../notes/note-kinds';
 import { durationOf, isNote } from '../score-xml';
 
+/** A window of the voice staff, read: where it is on its page image and what it states. */
 export interface MetreSeen {
 	/** Left edge, page pixels. */
 	x0: number;
@@ -180,7 +180,7 @@ export function barFacts(measures: readonly string[]): BarFacts[] {
 			if (d) div = Number(d[1]);
 			if (!isNote(p)) continue;
 			const note = p.slice(0, p.indexOf('</note>') + 7);
-			// The same three tests the underlay's seating reads (`note-kinds.ts`, row 181 B0g); `note-kinds.test.ts` holds them equal to the old one regex. The voice test below is this file's own and unchanged.
+			// The same three tests the underlay's seating reads (`note-kinds.ts`, row 181). The voice test below is this file's own.
 			if (isGrace(note) || isChordTone(note) || isCue(note)) continue;
 			const v = /<voice>\s*(\d+)\s*<\/voice>/.exec(note);
 			if (v && v[1] !== '1') continue;
@@ -219,7 +219,7 @@ export interface Verdict {
  * force before it, `next` the next proposal's signature when that proposal is
  * on the very next bar, and `guessed` the bars the tuplet checks changed under
  * the proposal from homr's notes alone (rules 1 to 3 of `triplets.ts`), which
- * are not counted for it or against it (DESK DEFAULT, run 3 of round 6): run
+ * are not counted for it or against it (DESK DEFAULT): run
  * under a signature two thirds as long as the page's, rule 1 reads every bar
  * as triplets and the bars then add up to it, so a wrong proposal would pass.
  * A bar changed because a printed number was read counts.

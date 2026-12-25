@@ -1,8 +1,7 @@
 /**
- * Tokens from a reader's word boxes (N.135 stage 2b; stage 2a review
- * amendments 4 and 9).
+ * Tokens from a reader's word boxes (N.135).
  *
- * `splitTokens` is the stage 1 harness's `tokens_of`
+ * `splitTokens` is the first harness's `tokens_of`
  * (`docs/sessions/measure-n135-underlay-harness_2026-10-15/score44.py`, lines
  * 21 to 30, with `common2.py`'s `split_internal`): a word box that holds a
  * non-letter between letters, a hyphen or the period or dash a reader gives
@@ -19,9 +18,7 @@
  *   into one word.
  * - A token with no letter is kept (a lone hyphen, an extender, a mark),
  *   because `seatTokens` and `sewWords` read it; the harness dropped it. A lone
- *   long dash, wider than half the row's ink height, was an empty mark (stage 2a
- *   review, amendment 9), then an `extender` token (row 181 step 1), then a joint (step 8a); since
- *   integration step 7c it is an empty mark again, with `longDash: true` and its box unchanged. It ends the
+ *   long dash, wider than half the row's ink height, is an empty mark, with `longDash: true` and its box unchanged. It ends the
  *   row's words; the page's words join across it where `dashJoins` passes it (`underlay-dash-join.ts`).
  *
  * `rowWords` sews a row's tokens into the words `rowLanguage` judges.
@@ -57,11 +54,7 @@ export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}
 			// hyphen-only box wider than half the ink height keeps its box and its `longDash: true` flag, and its text is '' (an empty
 			// mark, which `sewWords` drops), so `rowWordSpans` ends a word at it. `seatPage` then hands it to `seatTokens` as a joint,
 			// `-`, where the print and the dictionary both witness the join (`dashJoins`, `underlay-dash-join.ts`), so the page's words
-			// sew across it there. WHY NOT HERE: a joint here would move seats through `rowWordSpans`. HISTORY: integration step 7c
-			// (2026-11-09) made every long dash end the word on one measure, row 114's first file, one capture per arm: 376 of 590
-			// seats right with the dash a joint, 385 with it splitting the word. Its report says the two may be reader variance, NOT
-			// ESTABLISHED (`docs/sessions/report-desk-row181-c-drop_r1_2026-11-05.md`), and that the drop in word credit measures
-			// "more syllables sewn into longer words", not more words wrong. The `longDash` flag also counts the dashes for the
+			// sew across it there. WHY NOT HERE: a joint here would move seats through `rowWordSpans`. The `longDash` flag also counts the dashes for the
 			// console and for `?extender=a|b` (`underlay-extender.ts`), which reads the box and not the text.
 			out.push(longDash ? { ...token, text: '', longDash: true } : { ...token, text });
 			continue;
@@ -75,8 +68,7 @@ export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}
 			continue;
 		}
 		const total = parts.reduce((n, p) => n + letters(p), 0);
-		// EACH PART IS PLACED WHERE ITS OWN VOWEL'S INK IS (row 181 B0; Dann 2026-11-05 00:32 and 00:35, `OPEN.md`, "THE VOWEL IS THE
-		// NUCLEUS"; `CONTRACT.md` §0.2). WHAT IT CHECKS: that the token's letter boxes are its letters (`letterBoxes`); then a part
+		// EACH PART IS PLACED WHERE ITS OWN VOWEL'S INK IS (row 181; Dann 2026-11-05 00:32 and 00:35, `OPEN.md`, "THE VOWEL IS THE NUCLEUS"; `CONTRACT.md` §0.2). WHAT IT CHECKS: that the token's letter boxes are its letters (`letterBoxes`); then a part
 		// of exactly one vowel letter takes that letter's box, and a part of two vowels or more, or none, takes the span of its own
 		// letters' boxes. WHY: the letter share put a part a share of the way along the word's box, not where its vowel is. WHAT FOLLOWS
 		// when it fails: the letter share stands and the token is counted (`fallbackNoMatch`). Each part carries its own letter boxes

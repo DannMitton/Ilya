@@ -1,5 +1,5 @@
 /**
- * ONE VOWEL PER NOTE, as a check (N.135 stage 2b r5, step 6; `CONTRACT.md` §0.1,
+ * ONE VOWEL PER NOTE, as a check (`CONTRACT.md` §0.1,
  * Dann 2026-10-29 01:18): Russian lyric diction sings one vowel per note, no more
  * and no less. A note whose text has letters and no vowel, a note whose text has
  * two vowels or more, and a note whose text is a mark alone are breaches. It
@@ -7,17 +7,16 @@
  *
  * - A note with only a hyphen or an underscore (a joint, an extender) is not
  *   tested. A note with no text is a `no-syllable` breach unless the caller says it
- *   is a continuation (N.135 step 5, Fable's review of the reader plan, finding 3):
+ *   is a continuation:
  *   the caller hands in EVERY sung note of a system, not only the notes that carry
- *   text, and what makes a note a continuation (ties today; slur interiors and
- *   extenders later) is the caller's input, never a rule baked in here.
+ *   text, and what makes a note a continuation (ties, slur interiors, and
+ *   extenders) is the caller's input, never a rule baked in here.
  *   `noSyllable: false` turns this kind off for a caller that lists only notes
  *   with text.
  * - A note that is a continuation (tied into, under an extender, a melisma's
  *   later note) is tested for its letters like any other: letters with no vowel
- *   on it are a breach (`CONTRACT.md` §0.1, no exceptions; until N.135 step 4 a
- *   continuation holding letters and no vowel was skipped). A continuation with
- *   no text is not a `no-syllable` breach: that is what `continuation` now means.
+ *   on it are a breach (`CONTRACT.md` §0.1, no exceptions). A continuation with
+ *   no text is not a `no-syllable` breach: that is what `continuation` means.
  * - A letter of U+00A0-joined text is part of the one unit: «в бью» is one
  *   unit with one vowel, «бью ж» one.
  * - «й» is a consonant (Dann, 2026-10-29 01:18). A mark alone, `#` above all, is
@@ -28,9 +27,9 @@
  * THE VOWEL LETTERS are the one list (`vowel-letters.ts` of `@ilya/dictionary`):
  * а е ё и о у ы э ю я and ѣ і ѵ.
  *
- * The caller runs the vowel count on a verse that holds a Cyrillic letter, and
- * the mark check on every verse (`isCyrillicVerse`): an IPA syllable has letters
- * and no Cyrillic vowel.
+ * The vowel count is for Cyrillic text alone: an IPA syllable has letters and no
+ * Cyrillic vowel. `isCyrillicVerse` says which a verse is; only the tests ask it,
+ * because the app hands in Russian and nothing else.
  *
  * Pure.
  */

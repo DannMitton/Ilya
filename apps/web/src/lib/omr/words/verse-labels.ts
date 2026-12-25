@@ -1,6 +1,6 @@
 /**
  * The label printed at the head of a verse, «Купл. 2.», and the bracketed line that ends one, «(Refrain wie bei Vers 1.)»
- * (Dann, 2026-11-25 02:16; `docs/memory/OPEN.md`, "VERSES WRITTEN OUT AS THEIR OWN SYSTEMS", steps 1 and 4). `written-verses.ts` says what
+ * (Dann, 2026-11-25 02:16; `docs/memory/OPEN.md`, "VERSES WRITTEN OUT AS THEIR OWN SYSTEMS"). `written-verses.ts` says what
  * the two license.
  *
  * THE LABEL stands in the margin, level with the staff and left of it, so it is under no band and no row reader sees it. Only the systems

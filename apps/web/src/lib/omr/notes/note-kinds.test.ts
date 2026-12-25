@@ -1,5 +1,5 @@
 /**
- * Which notes take no syllable (row 181 B0g): the four tests over one `<note>`, the two lists the metre read and the seating share,
+ * Which notes take no syllable (row 181): the four tests over one `<note>`, the two lists the metre read and the seating share,
  * `voiceNotes`' flags, and a measure whose grace note stands before a long note.
  */
 import type { GreyPage } from '../grey-page';

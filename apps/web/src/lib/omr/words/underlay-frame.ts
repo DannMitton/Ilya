@@ -1,5 +1,5 @@
 /**
- * A text row framed for a reader (N.135, stage 2a, step 3).
+ * A text row framed for a reader (N.135).
  *
  * `cutRows` (`underlay-rows.ts`) says where a row is; this module makes the
  * crop a reader reads well. The desk's measured configuration, in this order,
@@ -48,23 +48,21 @@
  * absolute pixel value except `inkHeight`, which is the reader's own preferred
  * letter size in reader pixels and so the one legitimate absolute. The padding is
  * a fraction of it, applied after the scale; the sweep's mask padding is the
- * crop's own height. The measured 16 px of padding is now 0.5 of the ink height.
+ * crop's own height.
  *
- * The closing (step 2) is applied before the scale, on the page's own pixels,
+ * The closing is applied before the scale, on the page's own pixels,
  * so its size cannot be a share of `inkHeight`. It is a share of the STAFF SPACE,
- * the one length Ilya knows on both of its paths. (This replaces a fixed 3 by 3,
- * argued from the print's resolution: that holds for a PDF, which Ilya rasters at
- * 400 dpi, and not for a picture, whose pixels per staff space are whatever the
- * camera gave.) Whether 0.1 is the right share at other staff spaces is NOT
+ * the one length Ilya knows on both of its paths. A picture's pixels per
+ * staff space are whatever the camera gave, so no fixed size holds for one. Whether 0.1 is the right share at other staff spaces is NOT
  * ESTABLISHED: row 117 measured kernels of 2, 3, 4, and 5 at one resolution only
- * (+8, +38, +31, +32). DESK DEFAULT; stage 2b measures it.
+ * (+8, +38, +31, +32). DESK DEFAULT.
  *
  * The paper tone is taken once, from the crop as given, and used for both the
  * rotation's border and the padding.
  *
  * A box read on the framed crop maps back to the original crop with
  * `unframeBox`. The mapping is EXACT for the scale and the padding. It is
- * APPROXIMATE for the angle: the stage 1 harness ignored the rotation when
+ * APPROXIMATE for the angle: the first harness ignored the rotation when
  * mapping boxes. `unframePoint` turns a point back exactly (up to the
  * resampling); `unframeBox` takes the bounding box of the four turned corners,
  * which is larger than the glyph the box holds. At most 3 degrees, a point moves

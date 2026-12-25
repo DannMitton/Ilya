@@ -1,6 +1,5 @@
 /**
- * Two vowels or more in one seated unit: COUNTED, never repaired (N.135 stage 2b
- * r5, step 7C; `CONTRACT.md` §0.1: a second vowel under one note would shift every
+ * Two vowels or more in one seated unit: COUNTED, never repaired (`CONTRACT.md` §0.1: a second vowel under one note would shift every
  * later note, a cascade nothing here may start). The desk designs any repair from
  * these counts.
  *
@@ -8,9 +7,9 @@
  * - `cut`: a unit with two vowel letters or more that `cutUnits` could not divide
  *   (the engine's cut failed or did not add up, `underlay-units.ts`), counted on
  *   the units before seating;
- * - `merged`: two tokens seated on one note, which `oneToANote`
- *   (`underlay-words.ts`) joins into one syllable, counted on the seats `seatPage`
- *   hands to `sewWords`.
+ * - `merged`: two tokens seated on one note, counted on the seats `seatPage` hands
+ *   to `sewWords`. `oneToANote` (`underlay-words.ts`) then keeps the first and
+ *   refuses the second, so no note sings both.
  * Each entry has the unit's text, its box, and how many free noteheads lie
  * between the box's x0 and x1.
  *

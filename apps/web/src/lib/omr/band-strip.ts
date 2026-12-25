@@ -1,9 +1,8 @@
 /**
- * The strip of the print under a system, cut from the stored scan when it is asked for (row 181, step 3; Fable's review
- * amendment 13, design (a)). Dann ruled the print is shown for every bar of a scanned song (2026-11-04 13:52), so every system
+ * The strip of the print under a system, cut from the stored scan when it is asked for (row 181). Dann ruled the print is shown for every bar of a scanned song (2026-11-04 13:52), so every system
  * has a strip, and the picture is not kept: the scan is kept byte for byte, and the band is a few numbers (`kept-bands.ts`).
  *
- * THIS STEP BUILDS THE MEASURE, NOT THE LOUPE (step 6). `measureBandStrips` renders each page of the stored scan, cuts each
+ * THIS STEP BUILDS THE MEASURE, NOT THE LOUPE. `measureBandStrips` renders each page of the stored scan, cuts each
  * band, and says on the console what design (a), (b), and (c) of the amendment cost on that machine: the seconds to render a
  * page and to cut a band, and the bytes of the cut strip, per page and per song, for the unread systems alone and for every
  * system. It runs only with `?strips=measure` in the address, and never changes a thing the singer sees.

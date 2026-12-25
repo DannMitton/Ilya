@@ -1,5 +1,5 @@
 /**
- * One staff on the page image: the box homr gives it, and its five lines, found from the ink inside that box (QUEUE row 57, round 6).
+ * One staff on the page image: the box homr gives it, and its five lines, found from the ink inside that box (QUEUE row 57).
  *
  * Five evenly spaced rows of ink, in strips 2 spaces wide, are linked across the staff; its left and right ends are where the five lines
  * stop. The page is not deskewed, so the lines are followed along their slope. Shared by the metre reader (`metre-windows.ts`), the lyric

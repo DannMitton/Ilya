@@ -1,5 +1,5 @@
 /**
- * The underlay through the reader (N.135 stage 2b): `makeReader` with a fake
+ * The underlay through the reader (N.135): `makeReader` with a fake
  * recognizer that answers with real homr readings (the fixtures), and a fake
  * `ReadUnderlay` that returns a fixed seat list. The joined MusicXML then
  * carries the `<lyric>`s, `no-lyrics-found` does not fire, and

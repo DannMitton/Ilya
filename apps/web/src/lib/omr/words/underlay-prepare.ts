@@ -1,5 +1,5 @@
 /**
- * The worker's half of one page's underlay (N.135 stage 2b): from the page's
+ * The worker's half of one page's underlay (N.135): from the page's
  * pixels, homr's MusicXML for it, and homr's staff boxes, to the framed rows
  * the reader will read and the layout that `seatPage` (`underlay-page.ts`)
  * needs to put the reader's answer back on the page.
@@ -86,7 +86,7 @@ function slurEndsOf(note: string): SlurEnd[] {
  *
  * Follows `slurContinuationIds` (`score/slur-seat.ts`): a span runs from its start to its stop, inclusive, and the start
  * note is not in it; overlapping or nested spans take the union; a rest inside a span does not end it and is never marked
- * (`rest[i]`). The pairing is a STACK (row 177 step 5): a `stop` closes the most recent open `start` of its `number`, or of
+ * (`rest[i]`). The pairing is a STACK (row 177): a `stop` closes the most recent open `start` of its `number`, or of
  * any number where the stop gives none, so two starts never share one stop and overlapping slurs (start, start, stop, stop,
  * homr writing every voice slur as number 1) each end where they end; a note stays in the union while any slur is open,
  * including the note where the last one stops. A stop on a start's own note closes the slur before it. A `start` never closed
@@ -152,7 +152,7 @@ export function voiceNotes(musicXml: string): VoiceNote[] {
 		});
 		ends.push(slurEndsOf(m[0]));
 	}
-	// A SKIPPED NOTE HAS NO SLUR OF ITS OWN (row 181 B0g step 6; Fable 5.2's as-built review, amendment 40-1). WHAT IT DOES: a grace note or
+	// A SKIPPED NOTE HAS NO SLUR OF ITS OWN (row 181; Fable 5.2's as-built review, amendment 40-1). WHAT IT DOES: a grace note or
 	// a chord tone (`skip`) gives its slur ends to the notes that take a syllable: a start goes to the next note with no `skip`, a stop to the
 	// last non-rest note with no `skip` before it, and `slurSpans` marks no skipped note. It follows the typed path's rule
 	// (`packages/score-parser/src/musicxml-parser.ts`, N.188 A.2a: a dropped grace note's starts wait for the next kept note, its stops
@@ -273,7 +273,7 @@ export interface PreparedSystem {
 }
 
 /**
- * One system, one look (row 181 step 2; review amendment 14): the system's band cut again as `look` says
+ * One system, one look (row 181; review amendment 14): the system's band cut again as `look` says
  * (`underlay-looks.ts`), its rows cut by `cutRows` and framed by `frameRow` exactly as `prepareUnderlay` does them. Null where
  * the page has no system `system` (the index `prepareUnderlay` gave it), the system has no band, or the look leaves no row.
  * Row ids are from 0; the caller renumbers them into the page's rows.

@@ -1,5 +1,5 @@
 /**
- * Which kind of note a `<note>` element is, for the notes that take no syllable (row 181 B0g, step 2).
+ * Which kind of note a `<note>` element is, for the notes that take no syllable (row 181).
  *
  * `isGrace`, `isChordTone`, `isCue`, and `voiceOf` read the text of one `<note>` element and nothing else. They are the
  * tests `metre-witness.ts` (`barFacts`) has always made for the bar's sum, in one place, so the metre read and the underlay
@@ -7,10 +7,10 @@
  *
  * WHAT TAKES NO SYLLABLE (`skipOf`): a grace note (Dann 2026-11-05 00:19, `OPEN.md`, "A GRACE NOTE TAKES NO SYLLABLE BY DEFAULT")
  * and a chord tone, the later note of a chord (DESK DEFAULT in the same section). A cue note and a note in voice 2 or later are
- * DETECTED (`wouldSkipOf`) and counted, not skipped, in this build (DESK DEFAULT; Fable's review of the r1 brief, amendment 6).
+ * DETECTED (`wouldSkipOf`) and counted, not skipped, in this build (DESK DEFAULT).
  * The score parser still keeps a note in voice 2 or later as an ordinary event, and the poem join's `buildRuns`
  * (`text/poem-join-wire.ts`) would fill an empty one from the poem, so skipping it in the scan's seating alone would make the two
- * paths disagree. A cue note, and a note with `print-object="no"`, is no longer kept: since lane 125's step 1 the parser takes its
+ * paths disagree. A cue note, and a note with `print-object="no"`, is not kept: the parser takes its
  * time and adds no event for it (`isUnprinted`, read at `musicxml-parser.ts`). N.191 and the join must read
  * `skip` before they join it.
  *

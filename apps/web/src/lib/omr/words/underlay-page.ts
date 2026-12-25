@@ -1,5 +1,5 @@
 /**
- * One page's underlay, assembled (N.135 stage 2b): the rows the worker framed
+ * One page's underlay, assembled (N.135): the rows the worker framed
  * and the reader read, taken to the words that go under the page's notes.
  *
  * The work is in two halves. `underlay-prepare.ts` runs in the Worker: the
@@ -12,10 +12,9 @@
  * C2), seated on the system's notes (`seatTokens`), and sewn into
  * words (`sewWords`).
  *
- * THE THRESHOLD, per system (brief r5 step 2, which replaces the page and song
- * gates of brief r2 section 4). A system takes words where it has a band and at
+ * THE THRESHOLD, per system. A system takes words where it has a band and at
  * least one Russian row in it. That a Russian row has at least `RUSSIAN_SHARE`
- * (three in ten since brief r5 step 1) of its sewn words of two letters or more
+ * of its sewn words of two letters or more
  * in the dictionary is what `rowLanguage` calls Russian; `stats.words` and
  * `stats.known` report the share over the page's Russian rows. A system with
  * several Russian rows is seated from the first, the top one, which is the
@@ -62,7 +61,7 @@ export interface WordBox {
 	y0: number;
 	x1: number;
 	y1: number;
-	/** The reader's letter boxes in the same pixels, where it gave them (`wordsOf`, row 181 B0 step 1). */
+	/** The reader's letter boxes in the same pixels, where it gave them (`wordsOf`, row 181). */
 	symbols?: { text: string; x0: number; y0: number; x1: number; y1: number }[];
 	/** How sure the reader was of the word, 0 to 100, where it said (`underlay-script.ts`). */
 	conf?: number;
@@ -97,7 +96,7 @@ export interface SystemLayout {
 }
 
 /**
- * The ink share at or under which a band that holds no text-line candidate is «no ink» (row 181 step 1, review amendment 15).
+ * The ink share at or under which a band that holds no text-line candidate is «no ink» (row 181).
  * NOT MEASURED. It is a share of the band's pixels, to be set from row 114's own bands: the share of every band whose system
  * was written against every band that holds no text row, which the desk reads from the console line (`inkBands`). Until
  * then it is nought, and nought means exactly no ink pixel at all: a band with a hairpin, a slur, a stem, or a speck is NOT
@@ -137,7 +136,7 @@ export interface SystemWords {
 	written: boolean;
 	/** The system's first and last bar, as homr numbers them on this page (from 1 on every page); null where it holds no voice note. */
 	bars: readonly [number, number] | null;
-	/** Why it took none, for one console line; null where it did. «no ink» and «no Russian row» are different (row 181 step 1). */
+	/** Why it took none, for one console line; null where it did. «no ink» and «no Russian row» are different (row 181). */
 	why: string | null;
 	/**
 	 * A system whose band held no ink and whose every sung note is a continuation (a tie): it has nothing to read and
@@ -175,7 +174,7 @@ export interface UnderlayPage {
 	stats: UnderlayStats;
 	/** Milliseconds: the worker's preparation, the reader, and the assembly; `look`, where a second look was made, its Worker, reader, and seating together (not in `seat`). */
 	ms: { prepare: number; read: number; seat: number; look?: number };
-	/** The second looks made (row 181 step 2), one entry for each look of each system, in the order tried. Absent where none was. */
+	/** The second looks made (row 181), one entry for each look of each system, in the order tried. Absent where none was. */
 	looks?: LookReport[];
 }
 
@@ -202,7 +201,7 @@ const knownWords = (words: readonly string[], isWord: (word: string) => boolean)
 export function pageTokens(row: RowLayout, words: readonly WordBox[], boxes?: VowelBoxCounts): Token[] {
 	const raw = words.map((w): Token => {
 		const b = unframeBox(row.transform, w);
-		// The letter boxes are taken back to the page as the word's box is: `unframeBox`, then the row's offset (row 181 B0 step 1).
+		// The letter boxes are taken back to the page as the word's box is: `unframeBox`, then the row's offset (row 181).
 		const syms = w.symbols?.map((y) => {
 			const u = unframeBox(row.transform, y);
 			return { c: y.text, x0: u.x0 + row.offsetX, x1: u.x1 + row.offsetX };
@@ -244,7 +243,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 	layout.systems.forEach((system, s) => {
 		let seated = false;
 		let line: number | null = null;
-		// The rows are read first (row 181 step 1, review amendment 4): the extender flag has to exist before `tiesOnly` and
+		// The rows are read first (row 181): the extender flag has to exist before `tiesOnly` and
 		// `free` are made, because `free` feeds the rescue decision and `foldClitics`, and a syllable's seat is known only
 		// at `seatTokens`. The flag comes from the token's own box (`underlay-extender.ts`); no seat is consulted.
 		const read = readRows[s];
@@ -259,12 +258,10 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 				if (mended.length > 0) p.words = rowWordSpans(tokens).map((w) => w.text);
 			}
 		}
-		// The extender marks are CANDIDATES (step 8b): `ext` holds them, `notes` does not. They are taken below, after the units exist,
+		// The extender marks are CANDIDATES: `ext` holds them, `notes` does not. They are taken below, after the units exist,
 		// for a system where they bring the free notes and the syllable units to equal and nothing else does (the slur gate's rule,
 		// Dann 2026-10-20 03:37), and for no other. `notes` is the layout's, which the extender has not touched.
-		// THE NOTES THIS SYSTEM SEATS AND MARKS are those that take a syllable: a grace note and a chord tone are left out (row 181
-		// B0g; Dann 2026-11-05 00:19, `OPEN.md`, "A GRACE NOTE TAKES NO SYLLABLE BY DEFAULT"; chord tones DESK DEFAULT in the same
-		// section). WHAT IT CHECKS: nothing; it only chooses the list. WHY: a grace note printed before a long note stands nearest the
+		// THE NOTES THIS SYSTEM SEATS AND MARKS are those that take a syllable: a grace note and a chord tone are left out (row 181; Dann 2026-11-05 00:19, `OPEN.md`, "A GRACE NOTE TAKES NO SYLLABLE BY DEFAULT"; chord tones DESK DEFAULT in the same section). WHAT IT CHECKS: nothing; it only chooses the list. WHY: a grace note printed before a long note stands nearest the
 		// syllable meant for the long note, and `seatTokens` takes the nearest, so the syllable went one note early. WHAT FOLLOWS when it
 		// is wrong (a grace note that does sing): it gets no syllable, and the page's check shows no breach, because it also leaves `sung`
 		// below. A skipped note is outside the one-vowel-per-note count by that ruling, so `CONTRACT.md` §0.1's "none" clause is not
@@ -343,7 +340,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			// which `inSlur` changes nothing. `seatFree` is that reading's free set, for every number derived from it.
 			let seatNotes = slurReading ? notes : tiesOnly;
 			let seatFree = slurReading ? freeNoteXs(seatNotes) : free;
-			// THE EXTENDER GATE (step 8b), per system, the slur gate's rule: the marks are taken only where the unmarked readings do
+			// THE EXTENDER GATE, per system, the slur gate's rule: the marks are taken only where the unmarked readings do
 			// not already make the free notes and the units equal (the ties-only count, or the slur reading) and the marked ones do.
 			// A mark that brings the counts to equal is evidence of a melisma the print draws; a mark that leaves them apart, or
 			// takes a count away from a reading that was equal (row 114 song 2, page 2 system 4: ties 16, slur 15, units 15, the slur
@@ -425,7 +422,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 	});
 	const { words: sewn, leftOut, goesOn } = sewWordsAndLeftOut(joinGaps(seats, verse, apart).seats);
 	const words = smallInsideWords(sewn, seams.isWord);
-	// Step 6's check on the page's sewn words, as written, now over EVERY sung note of the seated systems (N.135 step 5):
+	// The check on the page's sewn words, as written, over EVERY sung note of the seated systems:
 	// a note with no syllable that is not a continuation is `no-syllable`. Counted, never repaired.
 	const textOf = new Map<number, string>();
 	for (const w of words) for (const y of w.syllables) if (!textOf.has(y.note)) textOf.set(y.note, y.text);

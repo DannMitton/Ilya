@@ -1,8 +1,8 @@
 /**
- * The text rows of a band under a voice staff (N.135, stage 2a).
+ * The text rows of a band under a voice staff (N.135).
  *
  * A band is the strip of the page between a voice staff and the next staff
- * (`systems` of the stage 1 harness: from 1.5 staff spaces under the staff's
+ * (`systems` of the first harness: from 1.5 staff spaces under the staff's
  * bottom line to 1.5 under the next staff's top). The words printed under the
  * notes sit in it as one row, or two where the print sets a second language
  * beneath the first. `cutRows` finds those rows in the band's grey pixels.
@@ -109,7 +109,7 @@ function inkProfile(band: GreyBand, staffSpace: number): number[] {
 }
 
 /**
- * What the band holds, for the question «did it hold ink?» (row 181, step 1). `share` is the ink pixels over all the
+ * What the band holds, for the question «did it hold ink?» (row 181). `share` is the ink pixels over all the
  * band's pixels, ink being what `cutRows` calls ink (darker than the paper tone less `INK_BELOW_PAPER`). `lines` is the
  * number of band lines that `cutRows` counts as text-line candidates (ink on more than `LINE_SHARE` of the width), before
  * its height and merge rules drop any: a band with one is never «no ink». One `paperOf`, one `inkProfile`, so the

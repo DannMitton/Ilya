@@ -43,7 +43,7 @@ function skippedLine(stats: UnderlayStats): string {
 	return `; skipped notes: ${grace} grace, ${chord} chord (not skipped, counted: ${wouldSkip.cue} cue, ${wouldSkip.voice2} voice 2)`;
 }
 
-/** «; vowel boxes: 41 placed by the vowel's ink, 0 by the letter share (0 letter boxes did not match, 0 pieces with no vowel)»: row 181 B0, for the desk's measure. */
+/** «; vowel boxes: 41 placed by the vowel's ink, 0 by the letter share (0 letter boxes did not match, 0 pieces with no vowel)»: row 181, for the desk's measure. */
 function vowelBoxesLine(stats: UnderlayStats): string {
 	const { placed, fallbackNoMatch, fallbackNoVowel } = stats.vowelBoxes;
 	return `; vowel boxes: ${placed} placed by the vowel's ink, fallbacks to the letter share: ${fallbackNoMatch} token(s) whose letter boxes did not match, ${fallbackNoVowel} piece(s) with no vowel`;

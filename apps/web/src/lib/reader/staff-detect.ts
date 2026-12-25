@@ -8,8 +8,7 @@
  * THIS IS THE "LIGHT CHECK" FROM THE BRIEF'S STEP 0, chosen over the photo
  * reader's own `detect_staves` (`tools/e16-harness/reader/reader.py`)
  * because it agreed with that function on all fifteen pages measured for the
- * brief (memo `../../../../../../docs/sessions/memo-n146-poem-or-score-detected_r1_2026-09-16.md`,
- * step 0), at a fraction of the cost: `detect_staves` runs in well under
+ * brief (memo `../../../../../../docs/sessions/memo-n146-poem-or-score-detected_r1_2026-09-16.md`), at a fraction of the cost: `detect_staves` runs in well under
  * 40ms once loaded, but reaching it at all means Pyodide plus numpy, opencv
  * and matplotlib, a warm-up N.59 measured at 2.9s and N.26 ruled that "a
  * drop of one kind never pays for another's warm-up". Every text PDF and

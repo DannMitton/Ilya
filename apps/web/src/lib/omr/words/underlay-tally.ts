@@ -41,12 +41,12 @@ export interface UnderlayStats {
 	/** Per system with a band: its ink share, its text-line candidates, and the rows cut; the desk sets `NO_INK_SHARE_MAX` from these on row 114. */
 	inkBands: { system: number; written: boolean; inkShare: number | null; textLines: number | null; rows: number }[];
 	/**
-	 * The notes the layout holds that take no syllable (row 181 B0g): `grace` and `chord`, left out of the notes each system seats; and
+	 * The notes the layout holds that take no syllable (row 181): `grace` and `chord`, left out of the notes each system seats; and
 	 * `wouldSkip`, the cue notes and the notes in voice 2 or later, counted and NOT skipped in this build (`note-kinds.ts`). Over every
 	 * system of the page, seated or not; a note is counted once, under the first kind that applies.
 	 */
 	skippedNotes: { grace: number; chord: number; wouldSkip: { cue: number; voice2: number } };
-	/** Where the seated rows' split and cut boxes came from (row 181 B0): by the vowel's ink (`placed`), or the letter share, and why (`underlay-units.ts`). */
+	/** Where the seated rows' split and cut boxes came from (row 181): by the vowel's ink (`placed`), or the letter share, and why (`underlay-units.ts`). */
 	vowelBoxes: VowelBoxCounts;
 	counted: {
 		ownNote: (OwnNote & { system: number; row: number })[];
@@ -57,7 +57,7 @@ export interface UnderlayStats {
 		 * the free notes if a printed slur's notes were continuations too (`slurFree`), and whether the count gate took the slur
 		 * reading (`slurReading`: `slurFree` equals `units` and a free note is under a slur).
 		 */
-		perSystem: { system: number; free: number; slurFree: number; units: number; slurReading: boolean; /** The extender marks were taken for the system (step 8b). */ extender?: boolean }[];
+		perSystem: { system: number; free: number; slurFree: number; units: number; slurReading: boolean; /** The extender marks were taken for the system. */ extender?: boolean }[];
 		breaches: Breach[];
 	};
 	/** The letters `repairMisreadVowels` put right, each as the word was read and as it is now: for the console and the desk's measure. */

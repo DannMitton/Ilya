@@ -1,5 +1,5 @@
 /**
- * Which second look to keep (row 181, step 2).
+ * Which second look to keep (row 181).
  *
  * Each look (`underlay-looks.ts`) of a system gives rows and the reader's answer for them. A look passes where one of its
  * rows is Russian by the same test as the first look (`cyrillicRows`, `rowLanguage`). Of those that pass, the one

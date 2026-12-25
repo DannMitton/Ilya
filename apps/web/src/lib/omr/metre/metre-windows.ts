@@ -2,7 +2,7 @@
  * Where a time signature can stand on the voice staff (QUEUE row 57), on the
  * page image homr read.
  *
- * Dann's placement rule (row 57 r4, "Dann's design"): a metre sits right of
+ * Dann's placement rule (row 57, "Dann's design"): a metre sits right of
  * the clef and key signature at a system's start, or right of a bar line mid
  * piece; look only there. homr gives each staff's box on the page
  * (`StaffBox`) but no staff lines and no bar lines. The lines are found in

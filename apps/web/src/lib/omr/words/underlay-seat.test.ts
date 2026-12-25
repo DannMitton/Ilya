@@ -1,5 +1,5 @@
 /**
- * seatTokens: the rule Ilya took from the stage 1 harness (4.4), on tokens and
+ * seatTokens: the rule Ilya took from the first harness (4.4), on tokens and
  * notes made by hand. Note ids are 10, 11, 12, ... so a test cannot pass by
  * confusing an id with a position.
  */

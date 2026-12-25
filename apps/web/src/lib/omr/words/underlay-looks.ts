@@ -1,5 +1,5 @@
 /**
- * The second look at a system's band (row 181, step 2; Dann 2026-11-04 10:12 items 6 (b) and 7).
+ * The second look at a system's band (row 181; Dann 2026-11-04 10:12 items 6 (b) and 7).
  *
  * A system with a band that held ink but no Russian row may be one the cut missed by a little: the band cut a line of
  * words in two, or the ink was too pale for the cut. Before the banner names the bars, the band is looked at again, in

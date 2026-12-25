@@ -103,7 +103,7 @@ export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.pageUnread' | 'up
 
 /**
  * INTEGRATION STEP 10 (desk, 2026-11-10): the banner that says a score is Ilya's synthesis from an image, ratified by Dann
- * (step 8b) and until now shown nowhere. It checks one thing, the score's own `source.origin`: `homr-musicxml-from-image` (a
+ * and until now shown nowhere. It checks one thing, the score's own `source.origin`: `homr-musicxml-from-image` (a
  * scan or photograph read by homr) earns it, and every other origin (MusicXML, MXL, MEI, MNX, a vector PDF, a MIDI file) does
  * not. WHY: only an image reading is imperfect in the way the sentence names. WHEN IT FAILS: a singer is told to check a
  * MusicXML file against an original it was never read from, or is not told so of a scan. The page draws it above the

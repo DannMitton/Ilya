@@ -87,8 +87,8 @@ export interface RestoreHooks {
  * reader's own, otherwise a read by homr, logged as a dropped scan's is. Never
  * rejects.
  *
- * THE SAVED SONG STAYS ON THE PAGE WHILE IT IS READ AGAIN (Dann's desk, 2026-12-24). A new reader takes a minute or more, and
- * until now MELODY stood empty for all of it, as if the song were gone. The reading kept with the song is shown first, and the new
+ * THE SAVED SONG STAYS ON THE PAGE WHILE IT IS READ AGAIN (Dann's desk, 2026-12-24). A new reader takes a minute or more, and an
+ * empty MELODY would look as if the song were gone. The reading kept with the song is shown first, and the new
  * one replaces it in one step. Where the read fails or gives no score, the kept one stays, and so does its stamp.
  */
 export async function restoreStoredScan(

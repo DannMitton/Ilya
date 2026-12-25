@@ -1,5 +1,5 @@
 /**
- * The print's extender line, carried with the reading (row 181, step 1; Fable's review amendment 1).
+ * The print's extender line, carried with the reading (row 181).
  *
  * A scan's reader can see the line a printed syllable is sustained on (`underlay-extender.ts`). A kept reading holds only
  * homr's joined MusicXML (`stamp.ts`), and a reopened scan is ingested again from that text (`restore.ts`), so the fact has

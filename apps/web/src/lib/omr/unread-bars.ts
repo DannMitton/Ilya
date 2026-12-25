@@ -1,6 +1,6 @@
 /**
  * The bars whose words the reader could not read, carried with the reading
- * (N.135 stage 2b, brief r5 step 2).
+ * (N.135).
  *
  * A scanned song may be read in part: a system with no Russian row takes no
  * words, and the singer is told which bars (the banner ratified by Dann

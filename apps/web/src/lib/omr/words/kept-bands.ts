@@ -1,6 +1,5 @@
 /**
- * Where each system's lyric band stood, kept with the reading (row 181, step 3; Dann 2026-11-04 10:12 items 1 and 8, and
- * 10:26: proportions, not fixed pixels; Fable's review amendments 12 and 13).
+ * Where each system's lyric band stood, kept with the reading (row 181; Dann 2026-11-04 10:12 items 1 and 8, and 10:26: proportions, not fixed pixels).
  *
  * The band's PICTURE is not kept. The scan is already kept byte for byte beside the reading (`CONTRACT.md` §8, the second
  * exception), so the Loupe's aperture can show the stored page, positioned by these numbers, when the Loupe opens (lane A: nothing is cut). What is new to keep is a few

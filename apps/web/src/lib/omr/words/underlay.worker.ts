@@ -1,5 +1,5 @@
 /**
- * The underlay's Worker (N.135 stage 2b): one page in, its framed rows and
+ * The underlay's Worker (N.135): one page in, its framed rows and
  * their layout out, off the page's thread.
  *
  * It decodes the page image, finds the staves, the bands, and the rows, and
@@ -21,7 +21,7 @@ export interface UnderlayRequest {
 	image: Blob;
 	musicXml: string;
 	staves: StaffBoxLike[];
-	/** Absent: the page's rows. `looks`: the second looks (row 181 step 2) for the systems in `wants`; the page is decoded again. */
+	/** Absent: the page's rows. `looks`: the second looks (row 181) for the systems in `wants`; the page is decoded again. */
 	wants?: { system: number; looks: Look[] }[];
 }
 

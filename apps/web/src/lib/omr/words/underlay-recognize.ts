@@ -1,6 +1,6 @@
 /**
  * The reader of the framed rows: tesseract.js with the fine-tuned float model
- * (N.135 stage 2b).
+ * (N.135).
  *
  * The model is `rus_prereform_r2_29000`, in its float form
  * (`rus_prereform_r2_29000.traineddata`, 7,827,478 bytes), read at page
@@ -15,9 +15,8 @@
  * keeps it; `/omr/` is not the service worker's), `workerBlobURL: false`.
  *
  * `createWorker` runs in THE PAGE'S THREAD, and makes its own Worker. It is not
- * nested inside `underlay.worker.ts`: the brief asks that it not be unless
- * the nested form has been measured to load in headless Chromium, and it has
- * not been.
+ * nested inside `underlay.worker.ts`: whether the nested form loads has not been
+ * measured.
  *
  * The files are served: `scripts/copy-underlay-model.mjs` runs in `dev` and
  * `build`. Where they are not (a site built without that script), `createWorker` rejects, the page answers null, and the song is joined
@@ -33,7 +32,7 @@ export const UNDERLAY_CORE = 'tesseract-core-simd-lstm.wasm.js';
 export const UNDERLAY_WORKER = 'worker.min.js';
 
 /**
- * THE PHOTO READER'S ARGUMENTS (closing polish lane, step 6). A photograph of a poem is read by `createWorker('rus')`, which, given no
+ * THE PHOTO READER'S ARGUMENTS (closing polish lane). A photograph of a poem is read by `createWorker('rus')`, which, given no
  * paths, fetched its worker, its core, and the Russian model from cdn.jsdelivr.net. These are Ilya's own: the worker and the SIMD core
  * the scan reader is served (`recognizerPaths`).
  *
@@ -81,8 +80,7 @@ interface TesseractBlock {
 
 /**
  * The words of a recognition's blocks, in the order tesseract gave them, each with its letter boxes where the reader gave
- * them (row 181 B0 step 1: `letterBoxes` (`underlay-units.ts`) reads them, for `splitTokens` and `cutUnits`; a word without `symbols` has
- * no `symbols` key, so it is exactly the word of before).
+ * them (row 181: `letterBoxes` (`underlay-units.ts`) reads them, for `splitTokens` and `cutUnits`; a word without `symbols` has no `symbols` key, so it is exactly the word of before).
  */
 export function wordsOf(blocks: TesseractBlock[] | null | undefined): WordBox[] {
 	return (blocks ?? []).flatMap((b) =>

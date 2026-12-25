@@ -1,17 +1,17 @@
 /**
- * The notes a printed extender lies under (row 181, step 1; Fable's review amendments 2, 3, and 4).
+ * The notes a printed extender lies under (row 181).
  *
- * A note under the print's own line (an underscore the reader gave as a token, or a long dash kept as one:
- * `underlay-tokens.ts`) sings no new syllable. `NotePlace.underExtender` has always been read by `isContinuation`
- * (`underlay-seat.ts`) and was set by nothing. This sets it, from the token's own box and nothing else
+ * A note under the print's own line (an underscore the reader gave as a token, or a long dash, which
+ * `underlay-tokens.ts` keeps as an empty mark with its box) sings no new syllable. This sets `NotePlace.underExtender`, which
+ * `isContinuation` (`underlay-seat.ts`) reads, from the token's own box and nothing else
  * (`CONTRACT.md` §0.2: a position comes from the ink, never from an inference).
  *
  * NO SEAT IS CONSULTED. The note the syllable stands on is found by geometry: the note nearest the preceding syllable
- * token's centre (`nearestOf`). The marks are CANDIDATES (step 8b): `seatPage` takes them for a system only where they bring
+ * token's centre (`nearestOf`). The marks are CANDIDATES: `seatPage` takes them for a system only where they bring
  * that system's free notes and syllable units to equal, as the slur gate does, and never where they make the counts disagree.
  *
- * THREE SETTINGS, chosen by `?extender=` (`underlay-switch.ts`) and measured by the desk on row 114; DEFAULT `'off'` until it has
- * (step 8a: on row 114 the long dash is the printed hyphen between syllables, and step 1's marking lost seats):
+ * THREE SETTINGS, chosen by `?extender=` (`underlay-switch.ts`) and measured by the desk on row 114; DEFAULT `'off'`,
+ * because on row 114 the long dash is the printed hyphen between syllables, and marking notes under it lost seats:
  * - `'off'`: no note is marked at all. The long dash ends the row's words, and joins the page's words only where the print and
  *   the dictionary both witness it (`underlay-dash-join.ts`).
  * - `'a'`: an `extender` token (an underscore) or a long dash standing after a syllable token on the same row.
@@ -24,13 +24,13 @@ import { isContinuation, kindOf, nearestOf, type NotePlace, type Token } from '.
 
 export type ExtenderArm = 'off' | 'a' | 'b';
 
-/** What the rows held, for the console line the desk reads (row 181 step 1, review amendment 2). */
+/** What the rows held, for the console line the desk reads (row 181). */
 export interface ExtenderCounts {
 	/** `extender` tokens that were not a long dash (an underscore line the reader gave). */
 	extender: number;
 	/** `joint` tokens (hyphens). */
 	joint: number;
-	/** Long dashes kept as `extender` tokens (`Token.longDash`). */
+	/** Long dashes (`Token.longDash`). */
 	longDash: number;
 	/** Notes this call newly marked `underExtender`. */
 	marked: number;
@@ -53,7 +53,7 @@ export function markExtenderNotes(notes: readonly NotePlace[], rows: readonly (r
 			if (token.longDash) counts.longDash++;
 			else if (kind === 'extender') counts.extender++;
 			else if (kind === 'joint') counts.joint++;
-			// Arm `off` marks nothing (row 181 step 8a). A long dash is a candidate in arm `a` as an underscore is; a plain hyphen only in arm `b`.
+			// Arm `off` marks nothing (row 181). A long dash is a candidate in arm `a` as an underscore is; a plain hyphen only in arm `b`.
 			if (arm === 'off') return;
 			const line = kind === 'extender' || token.longDash === true;
 			if (!line && !(arm === 'b' && kind === 'joint')) return;

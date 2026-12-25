@@ -1,12 +1,10 @@
 /**
- * A song's words, written where they were read (N.135 stage 2b, brief r5 step 2).
+ * A song's words, written where they were read (N.135).
  *
  * Each system that has a Russian row keeps its own words. A system without one,
  * a system with no band, and a page that answers null take none, and lose only
- * themselves. This reverses Fable's amendment 7 to brief r2 (a song's words
- * written only when every page passes), whose reason was that a song with one
- * bare page would show the singer no sign of the bare half. The sign is now the
- * banner ratified for it (`unread-bars.ts`, `ingest.ts`): it names the bars.
+ * themselves. The singer is told by the
+ * banner ratified for it (`unread-bars.ts`, `ingest.ts`), which names the bars.
  *
  * THE BARS ARE THE SONG'S. `NotePlace.bar` is homr's bar on its own page, and
  * homr numbers every page from bar 1 (B04's three captured pages each begin
@@ -24,8 +22,7 @@
  * every note's text unchanged (its header), so a `<lyric>` rides with its note
  * through the join; and the ordinal of a note in a page is known where it is
  * read, while its place in the joined file moves with the metres, the rests
- * the join adds, and the staff it drops. This departs from the brief's step 9
- * ("on the joined MusicXML after `joinLookingAtPages`"); `homr-reader.test.ts`
+ * the join adds, and the staff it drops. `homr-reader.test.ts`
  * and `underlay-song.test.ts` hold that the lyrics come through the join.
  *
  * Pure.

@@ -51,7 +51,7 @@ describe('foldClitics', () => {
 		expect(out.units.map((u) => u.text)).toEqual([`в${NBSP}с${NBSP}силах`]);
 	});
 
-	// Was (N.135 stage 2b): a vowelless token the transcription does not call a clitic stayed a unit of its own. Now: it is dropped (CONTRACT §0.1).
+	// Was (N.135): a vowelless token the transcription does not call a clitic stayed a unit of its own. Now: it is dropped (CONTRACT §0.1).
 	it('drops a vowelless token the transcription does not call a clitic (a misread letter): it takes no note', () => {
 		const out = fold([tok('мой', 100, 150), tok('т', 160, 170), tok('друг', 200, 260)], [null, null, null]);
 		expect(out.units.map((u) => u.text)).toEqual(['мой', 'друг']);

@@ -1,12 +1,11 @@
 /**
- * No test of Ilya rests on a file that breaks the rule (N.135 stage 2b r5, step 8;
- * `CONTRACT.md` §0.1, ONE VOWEL PER NOTE, Dann 2026-10-29 01:18).
+ * No test of Ilya rests on a file that breaks the rule (N.135 stage 2b r5; `CONTRACT.md` §0.1, ONE VOWEL PER NOTE, Dann 2026-10-29 01:18).
  *
  * Two checks, over what is tracked (`git ls-files`):
  *
  * 1. THE RULE. Every tracked MusicXML with Cyrillic lyrics, and every tracked
  *    truth extract, has one vowel on each note of each verse that holds a
- *    Cyrillic letter (`vowelsPerNote`, step 6), and no note anywhere, IPA verse
+ *    Cyrillic letter (`vowelsPerNote`), and no note anywhere, IPA verse
  *    included, whose text is a mark alone (`#` above all: "An isolated octothrope
  *    is not possible or permissible", Dann 2026-10-29 01:44). A breach that is
  *    not on `ALLOWED` fails. Each entry names the test that needs the breach and

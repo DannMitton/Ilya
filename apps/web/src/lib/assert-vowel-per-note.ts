@@ -3,14 +3,14 @@
  * Dann 2026-10-29 01:18 and 2026-11-02 13:46, no exceptions): a note is assigned
  * a vowel, so a unit whose letters hold no vowel letter takes no note.
  *
- * Every path that writes text under a note passes through this file:
- * - the scan, in `seatPage` (`omr/words/underlay-page.ts`), on the row's units before
+ * The rule is kept in three places, each by its own mechanism:
+ * - the scan, through this file, in `seatPage` (`omr/words/underlay-page.ts`), on the row's units before
  *   `seatTokens`, where the unit is dropped and counted;
  * - typed text and every re-seat, in `buildSlotQueue` (`score/pairings.ts`),
- *   where a vowelless piece joins the neighbouring piece of its word;
+ *   where a vowelless piece joins the neighbouring piece of its word
+ *   (`score/slot-pieces.ts` asks this file);
  * - a file's own lyrics on arrival (`score/ingestion/`), where a vowelless
  *   syllable joins its host.
- * The mechanisms differ, the rule is the same one: `hasVowelLetter`.
  *
  * WHICH LETTERS ARE VOWELS is the one list (`vowel-letters.ts` of `@ilya/dictionary`). «й» is a consonant. ѣ, і, and ѵ are vowels in a word that holds other letters.
  *
