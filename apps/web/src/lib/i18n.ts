@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,522 keys.
+   This file holds 1,521 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -56,7 +56,7 @@
    insights.     228  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     65  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/TakeoverFrame.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    install.        9  lib/components/InstallPrompt.svelte
-   intake.        60  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   intake.        59  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MelodyPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
@@ -1045,7 +1045,6 @@ const strings: Record<string, Record<Language, string>> = {
 	// FRENCH IS OWED, as it is for every N.108 string: the English stands in
 	// both slots because `t()` prints `[MISSING: key]` for an absent variant.
 	'intake.picture.title':   { en: 'Is this picture the poem, or the score?', fr: 'Cette image est-elle le poème ou la partition?' },
-	'intake.picture.failed': { en: 'OCR processing failed.', fr: 'Échec du traitement OCR.' },
 	'intake.picture.reading': { en: 'Reading the words out of the picture…', fr: 'Lecture des mots de l\u2019image…' },
 
 	// ── Word Console placeholder ─────────────────────────────
