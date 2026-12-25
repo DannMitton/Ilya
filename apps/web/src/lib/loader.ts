@@ -439,13 +439,11 @@ function scheduleGlossBinary(manifest: DictionaryManifest, reader: CompactDictio
 	const ref = manifest.compact?.gloss;
 	if (!ref) return;
 
-	const start = () => {
+	whenIdle(() => {
 		loadGlossBinary(ref, reader).catch((err) => {
 			console.warn('[Ilya] Gloss tier load failed (short glosses remain in use):', err);
 		});
-	};
-
-	whenIdle(start);
+	});
 }
 
 /**
@@ -466,11 +464,9 @@ export const poemLibrary: Promise<LoadedPoemLibrary | null> = new Promise((resol
  * failure answers `null` and is not an error.
  */
 function schedulePoemTier(manifest: DictionaryManifest): void {
-	const start = () => {
+	whenIdle(() => {
 		loadPoemLibrary(manifest, { fetchFile: (url) => fetch(url), getStored, setStored }).then(settlePoemLibrary, () => settlePoemLibrary(null));
-	};
-
-	whenIdle(start);
+	});
 }
 
 // -------------------------------------------------------------------
