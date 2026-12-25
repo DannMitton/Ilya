@@ -20,7 +20,7 @@ beforeAll(() => {
 
 describe('French gloss parity across the poem library (lane 149, A gate)', () => {
 	it('reads every poem', () => {
-		expect(m.poems).toBe(354);
+		expect(m.poems).toBe(356);
 	});
 	it('the page: no French blank where English prints a gloss, except the listed words', () => {
 		expect(m.pageGaps.map((g) => g.word).filter((w) => !(w in PAGE_EXCEPTIONS))).toEqual([]);

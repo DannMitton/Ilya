@@ -416,8 +416,8 @@ describe('the shortlist (a large library on a phone)', () => {
 		expect(shortlist(foldLetters(fixture('P')), twenty).size).toBe(20);
 	});
 
-	it('row 182, lane 45: the shipped library has 293 works (42, then the 224 harvested poems and the 27 of lane 190), so the shortlist engages, and each fixture\'s poem lands in it', () => {
-		expect(new Set(library.entries.map((e) => e.work)).size).toBe(293);
+	it('row 182, lane 45: the shipped library has 295 works (42, then the 224 harvested poems and the 29 of lane 190), so the shortlist engages, and each fixture\'s poem lands in it', () => {
+		expect(new Set(library.entries.map((e) => e.work)).size).toBe(295);
 		for (const name of ['P', 'S', 'T', 'U1', 'U4', 'U5', 'U6', 'r114-song1', 'r114-song2', 'r114-song3', 'r114-song4', 'r114-song5']) {
 			expect(shortlist(foldLetters(fixture(name)), library).size, name).toBe(SHORTLIST);
 		}

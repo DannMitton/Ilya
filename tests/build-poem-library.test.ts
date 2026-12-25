@@ -115,11 +115,11 @@ describe('poem library build: an entry and the file', () => {
 		expect(a.name).toBe(`dictionary.poems.${a.hash}.json`);
 	});
 
-	it('ships the 265 poems of 264 works (the 14 of the first library, the 224 harvested, and the 27 of lane 190), and the 89 arias of 29 operas', () => {
+	it('ships the 267 poems of 266 works (the 14 of the first library, the 224 harvested, and the 29 of lane 190), and the 89 arias of 29 operas', () => {
 		const file = JSON.parse(buildPoemFile(library).text);
 		const poems = file.entries.filter((e: { kind?: string }) => e.kind === undefined);
-		expect(poems).toHaveLength(265);
-		expect(new Set(poems.map((e: { work: string }) => e.work)).size).toBe(264);
+		expect(poems).toHaveLength(267);
+		expect(new Set(poems.map((e: { work: string }) => e.work)).size).toBe(266);
 		expect(file.entries.filter((e: { kind?: string }) => e.kind === 'libretto')).toHaveLength(89);
 		// The 14 first poems are still there, by id, and the 224 harvested ones follow the 89 arias.
 		expect(poems.slice(0, 14).map((e: { id: string }) => e.id)).toEqual(FIRST_FOURTEEN);
@@ -369,10 +369,10 @@ describe('poem library build: the provenance a libretto carries (row 182, step 3
 		expect([count('Russian Wikisource'), count('operalib.eu'), count('FEB')]).toEqual([20, 60, 9]);
 	});
 
-	it('the build holds 354 entries of 293 works, and ships every aria with its opera and no provenance', () => {
+	it('the build holds 356 entries of 295 works, and ships every aria with its opera and no provenance', () => {
 		const file = JSON.parse(buildPoemFile(library).text);
-		expect(file.entries).toHaveLength(354);
-		expect(new Set(file.entries.map((e: { work: string }) => e.work)).size).toBe(293);
+		expect(file.entries).toHaveLength(356);
+		expect(new Set(file.entries.map((e: { work: string }) => e.work)).size).toBe(295);
 		const shipped = file.entries.filter((e: { kind?: string }) => e.kind === 'libretto');
 		expect(shipped).toHaveLength(89);
 		for (const e of shipped) {
@@ -428,7 +428,7 @@ describe('poem library build: the trail a poem carries (lane 45, step 1)', () =>
 			poems += 1;
 			expect(poemTrailFault(e), e.id).toBeNull();
 		}
-		expect(poems).toBe(265);
+		expect(poems).toBe(267);
 	});
 
 	it('does not apply to a libretto, whose trail is its own', () => {
