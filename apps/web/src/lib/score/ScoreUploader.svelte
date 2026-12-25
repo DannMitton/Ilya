@@ -67,11 +67,12 @@
 	import { WebmscoreMsczConverter } from '$lib/reader/mscz-converter';
 	import { inkPng, toGreyscalePng } from '$lib/reader/page-image';
 	import { routePdf, type PdfRoute } from '$lib/score/ingestion/first-staved-page';
-	import { photoWorkerArgs, readScanAsScore, readingWait } from '$lib/omr/scan';
+	import { photoWorkerArgs, readingFile, readScan, readScanAsScore, readingWait } from '$lib/omr/scan';
 	import { restoreStoredScan, type KeptReading } from '$lib/omr/restore';
 	import WaitBar from '$lib/components/WaitBar.svelte'; // lane 147: the reader's wait in the drawer, the one exposed progressbar
 	import { formatLabelKey } from './format-label';
-	import { classify } from './ingest-error-copy';
+	import { classify, readableKind, undecodablePictureMessage } from './ingest-error-copy';
+	import { arriveLate, hasLanded, nextDrop, showRunningRead, songOpen, takeLate, waitFor, type LateArrival } from './late-arrival';
 	import {
 		ingestReadingAsBefore,
 		ingestScoreFile,
@@ -79,7 +80,6 @@
 		type IngestedScore,
 		type IngestOutcome,
 	} from './ingestion/ingest';
-	import { detectScoreFormat, isHeifImage, SNIFF_LENGTH } from './ingestion/format-detection';
 	import { decidePoemOrScore, firstReading } from './ingestion/poem-or-score';
 	import { dictionaryGuardMode, isKnownWordForGuard } from './ingestion/ocr-guard';
 	import { isKnownWord } from '$lib/pipeline';
@@ -135,9 +135,11 @@
 		loaderState: LoaderState;
 		/** The Loupe is open on the page: a scan read again behind it waits to replace the score. */
 		loupeOpen?: boolean;
+		/** The song this component belongs to: what is dropped here lands there, whichever song is open by then (`late-arrival.ts`). */
+		songId: string;
 	}
 
-	let { language, oningested, onreading, restore = null, onpoem, loaderState, loupeOpen = false }: Props = $props();
+	let { language, oningested, onreading, restore = null, onpoem, loaderState, loupeOpen = false, songId }: Props = $props();
 
 	const T = (key: string) => t(key, language);
 
@@ -178,8 +180,10 @@
 	const getReader = (): WorkerScoreReader => (reader ??= new WorkerScoreReader());
 	let converter: WebmscoreMsczConverter | null = null;
 	const getConverter = (): WebmscoreMsczConverter => (converter ??= new WebmscoreMsczConverter());
-	/** This component belongs to one song (`{#key doc.id}`): what it is still reading when the singer opens another must not arrive there. */
+	/** This component belongs to one song (`{#key doc.id}`): what it is still reading when the singer opens another is handed on to its own. */
 	let gone = false;
+	const home = untrack(() => songId);
+	const closeSong = songOpen(home, (arrival) => void receive(arrival), (key) => (ui = { kind: 'busy', label: '', key }));
 	/** Files dropped so far: a stored scan being read again gives way to the first. */
 	let drops = 0;
 	let whenLoupeCloses: (() => void) | null = null;
@@ -197,6 +201,8 @@
 	});
 	onDestroy(() => {
 		gone = true;
+		closeSong();
+		for (const go of dictionaryWaiters) go();
 		if (ui.kind === 'busy') readingWait.cancel();
 		reader?.dispose();
 		converter?.dispose();
@@ -222,38 +228,85 @@
 	 */
 	export async function take(file: File): Promise<void> {
 		drops++;
+		const drop = nextDrop();
 		const kind = await readableKind(file);
-		if (kind === null) {
-			await handleFile(file);
-			announceArrival();
-			return;
+		const found = kind === null ? await takeScore(file) : await takePage(file, kind);
+		if (!gone) return void (found && deliver(found, drop));
+		if (kind === null) return arriveLate(home, { kind: 'score', file }, drop); // its converter went with the component: the file is converted when the song opens
+		if (found) return arriveLate(home, found, drop);
+		if (ui.kind === 'error') await arriveLate(home, { kind: 'refused', message: ui.message }, drop);
+	}
+
+	/** What was found goes on the page. */
+	function deliver(found: LateArrival, drop: number): void {
+		if (found.kind === 'refused') return void (ui = { kind: 'error', message: found.message });
+		hasLanded(home, found.kind, drop);
+		if (found.kind === 'score') return announceArrival(found.reading && { file: found.file, reading: found.reading });
+		onpoem(found.text);
+		reset();
+	}
+
+	/** What was dropped into this song while another was open, or what ends now that the song is open again. It arrives as a drop does. */
+	async function receive(found: LateArrival): Promise<void> {
+		drops++;
+		const drop = nextDrop();
+		await waitForDictionaryGuard(); // a score is seated under the transcribed words
+		if (found.kind === 'score' && !gone) {
+			await handleFile(found.reading ? readingFile(found.file, found.reading.musicXml) : found.file);
+			if (ui.kind === 'arrived' && found.scanKind) ui = { ...ui, scanKind: found.scanKind };
 		}
+		if (gone) return arriveLate(home, found, drop);
+		deliver(found, drop);
+	}
+
+	/** Once the song's own score is back: what waited for it, and the read that is still running for it. */
+	async function receiveWaiting(): Promise<void> {
+		if (gone) return;
+		if (showRunningRead(home, restore !== null)) drops++;
+		for (const found of await takeLate(home)) await receive(found);
+	}
+
+	/** A score file, converted and parsed. */
+	async function takeScore(file: File): Promise<LateArrival | null> {
+		await handleFile(file);
+		return ui.kind === 'arrived' ? { kind: 'score', file } : null;
+	}
+
+	/** A picture or a PDF: the score or the poem found in it, or null with the refusal in `ui`. */
+	async function takePage(file: File, kind: 'image' | 'pdf'): Promise<LateArrival | null> {
 		bannerDismissed = false;
 		ui = { kind: 'busy', label: T('upload.status.reading') };
 		const rasterized = await rasterizeFirstPage(file, kind);
 		if ('errorMessage' in rasterized) {
 			ui = { kind: 'error', message: rasterized.errorMessage };
-			return;
+			return null;
 		}
 		const { ink } = rasterized;
 		const route = rasterized.route ?? null;
 		const stavesFound = route?.to === 'reader' && route.stavesFound;
-		if (firstReading(kind, route) === 'reader') {
-			await readScanAsScore(file, kind, {
-				busy: (key) => (ui = { kind: 'busy', label: '', key }),
+		if (firstReading(kind, route) !== 'reader') return readPdfAsPoem(file, ink, false, null);
+		const wait = waitFor(home);
+		let found: LateArrival | null = null;
+		await readScanAsScore(
+			file,
+			kind,
+			{
+				busy: wait.busy,
 				ingest: async (xml, reading) => {
-					if (gone) return;
-					await handleFile(xml);
+					if (!gone) await handleFile(xml);
 					if (ui.kind === 'arrived') ui = { ...ui, scanKind: kind };
-					announceArrival({ file, reading });
+					if (gone || ui.kind === 'arrived') found = { kind: 'score', file, reading, scanKind: kind };
 				},
-				poem: () => (kind === 'pdf' ? readPdfAsPoem(file, ink, stavesFound, stavesFound ? false : null) : readAsPoemByOcr(inkPng(file, ink), null, false, null)),
+				poem: async () => {
+					found = await (kind === 'pdf' ? readPdfAsPoem(file, ink, stavesFound, stavesFound ? false : null) : readAsPoemByOcr(inkPng(file, ink), null, false, null));
+				},
 				fail: () => (ui = { kind: 'error', message: T('upload.err.parseFailed') }),
 				readerDown: () => (ui = { kind: 'error', message: T('upload.err.readerLoadFailed') }), // lane 180: no "poem" of a music page
-			});
-			return;
-		}
-		await readPdfAsPoem(file, ink, false, null);
+			},
+			readScan,
+			wait,
+		);
+		return found;
 	}
 
 	/**
@@ -284,11 +337,10 @@
 	 * own, handed down as a prop the same way `IntakePanel` and
 	 * `AnalysisStation` already receive it.
 	 */
-	function waitForDictionaryGuard(): Promise<void> {
-		if (dictionaryGuardMode(loaderState) !== 'wait') return Promise.resolve();
-		return new Promise((resolve) => {
-			dictionaryWaiters.push(resolve);
-		});
+	async function waitForDictionaryGuard(): Promise<void> {
+		// Once the component is gone its effects no longer run, so it looks for itself.
+		while (dictionaryGuardMode(loaderState) === 'wait')
+			await new Promise<void>((resolve) => (gone ? void setTimeout(resolve, 250) : void dictionaryWaiters.push(resolve)));
 	}
 
 	/**
@@ -305,7 +357,7 @@
 				return { ink: await toGreyscalePng(file) };
 			} catch (err) {
 				console.error('[ScoreUploader] the picture could not be rasterized:', err);
-				return { errorMessage: await undecodablePictureMessage(file) };
+				return { errorMessage: await undecodablePictureMessage(file, T) };
 			}
 		}
 		const { PdfUnreadableError, PdfJbig2UndecodedError } = await import('$lib/reader/page-pdf');
@@ -338,7 +390,7 @@
 		ink: ArrayBuffer,
 		stavesFound: boolean,
 		sungLineFound: boolean | null
-	): Promise<void> {
+	): Promise<LateArrival | null> {
 		ui = { kind: 'busy', label: T('intake.pdf.reading') };
 		let text: string;
 		try {
@@ -347,14 +399,10 @@
 		} catch (err) {
 			console.error('[ScoreUploader] the PDF text could not be read:', err);
 			ui = { kind: 'error', message: T('upload.err.pdfUnreadable') };
-			return;
+			return null;
 		}
-		if (text.trim() !== '') {
-			onpoem(text);
-			reset();
-			return;
-		}
-		await readAsPoemByOcr(inkPng(file, ink), text, stavesFound, sungLineFound);
+		if (text.trim() !== '') return { kind: 'poem', text };
+		return readAsPoemByOcr(inkPng(file, ink), text, stavesFound, sungLineFound);
 	}
 
 	/**
@@ -387,7 +435,7 @@
 		textLayer: string | null,
 		stavesFound: boolean,
 		sungLineFound: boolean | null
-	): Promise<void> {
+	): Promise<LateArrival | null> {
 		ui = { kind: 'busy', label: T('intake.picture.reading') };
 		let ocrText = '';
 		try {
@@ -404,7 +452,7 @@
 					? 'OCR processing failed.'
 					: 'Échec du traitement OCR.',
 			};
-			return;
+			return null;
 		}
 		// N.146 step 2b. The guard must not judge `ocrText` against a
 		// dictionary that has not loaded (empty `ocrText` skips the wait: it
@@ -419,35 +467,13 @@
 			{ stavesFound, sungLineFound, textLayer, ocrText },
 			isKnownWordForGuard(mode, isKnownWord)
 		);
-		if (result.kind === 'poem') {
-			onpoem(result.text);
-			reset();
-			return;
-		}
+		if (result.kind === 'poem') return { kind: 'poem', text: result.text };
 		// BOTH READINGS FAILED (N.146): no sung line worth showing (or no
 		// staves at all), no text layer, and OCR found nothing the guard
 		// accepts. Ruled 2026-09-24: one honest refusal for all of it, the
 		// guard's included, since "no text" was false where OCR found text
 		// the guard refused.
 		ui = { kind: 'error', message: T('upload.err.pictureUnclear') };
-	}
-
-	/**
-	 * The refusal for a picture this browser could not decode: HEIC and
-	 * HEIF get their own (ruled 2026-09-24), every other picture keeps
-	 * `upload.err.imageUndecodable`.
-	 */
-	async function undecodablePictureMessage(file: File): Promise<string> {
-		const head = new Uint8Array(await file.slice(0, SNIFF_LENGTH).arrayBuffer());
-		return T(isHeifImage(head) ? 'upload.err.imageHeic' : 'upload.err.imageUndecodable');
-	}
-
-	async function readableKind(file: File): Promise<'image' | 'pdf' | null> {
-		const head = new Uint8Array(await file.slice(0, SNIFF_LENGTH).arrayBuffer());
-		const detected = detectScoreFormat(file.name, head);
-		if (!detected.ok) return null;
-		if (detected.format === 'image') return 'image';
-		if (detected.format === 'pdf') return 'pdf';
 		return null;
 	}
 
@@ -532,7 +558,7 @@
 	 * busy label still shows, because a `.musx` really does take a conversion.
 	 */
 	onMount(async () => {
-		if (!restore) return;
+		if (!restore) return receiveWaiting();
 		const mine = restore;
 		const stale = () => gone || drops > 0 || restore !== mine;
 		const arrive = () => {
@@ -551,6 +577,7 @@
 					await handleFile(xml);
 					const arrived = ui.kind === 'arrived';
 					arrive();
+					if (arrived) await receiveWaiting();
 					return arrived;
 				},
 				settled: () => (loupeOpen ? new Promise((resolve) => (whenLoupeCloses = resolve)) : Promise.resolve()),
@@ -572,6 +599,7 @@
 		}
 		// This path calls `oningested` itself and resets to `idle`, unlike an upload's `announceArrival` (N.145).
 		arrive();
+		await receiveWaiting();
 		// A stored source that no longer parses leaves its own error on screen: the song is still there, the score is not.
 	});
 

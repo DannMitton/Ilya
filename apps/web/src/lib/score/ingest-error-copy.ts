@@ -1,3 +1,4 @@
+import { detectScoreFormat, isHeifImage, SNIFF_LENGTH } from './ingestion/format-detection';
 import type { IngestError } from './ingestion/ingest';
 
 /** Map a typed ingest error to user copy, and flag the "coming soon" cases
@@ -63,4 +64,24 @@ export function classify(err: IngestError, isMscz: boolean, T: (key: string) => 
 		default:
 			return { soon: false, message: T('upload.err.unrecognised') };
 	}
+}
+
+/**
+ * The refusal for a picture this browser could not decode: HEIC and
+ * HEIF get their own (ruled 2026-09-24), every other picture keeps
+ * `upload.err.imageUndecodable`.
+ */
+export async function undecodablePictureMessage(file: File, T: (key: string) => string): Promise<string> {
+	const head = new Uint8Array(await file.slice(0, SNIFF_LENGTH).arrayBuffer());
+	return T(isHeifImage(head) ? 'upload.err.imageHeic' : 'upload.err.imageUndecodable');
+}
+
+/** The kind of a file that is read as a page, or null for every other file. */
+export async function readableKind(file: File): Promise<'image' | 'pdf' | null> {
+	const head = new Uint8Array(await file.slice(0, SNIFF_LENGTH).arrayBuffer());
+	const detected = detectScoreFormat(file.name, head);
+	if (!detected.ok) return null;
+	if (detected.format === 'image') return 'image';
+	if (detected.format === 'pdf') return 'pdf';
+	return null;
 }
