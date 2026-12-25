@@ -52,11 +52,12 @@ export async function readScan(
 	} catch (err) {
 		return { ok: false, error: (err as { code?: unknown } | null)?.code === 'PDF_SIGNS_UNDRAWN' ? SIGNS_UNDRAWN : 'bad_input', log: describeError(err) };
 	}
-	const { readScanPages } = await import('./homr-reader');
+	const homr = await import('./homr-reader').catch(describeError);
+	if (typeof homr === 'string') return { ok: false, error: 'start_failed', log: homr };
 	const png = (ink: ArrayBuffer) => new Blob([ink], { type: 'image/png' });
 	const pages = inks.map(png);
 	pages.forEach((page, i) => texts[i] && keepPrintedWords(page, texts[i].words, texts[i].picture ? png(texts[i].picture) : page));
-	return { ...(await readScanPages(pages, onProgress)), images: pages };
+	return { ...(await homr.readScanPages(pages, onProgress)), images: pages };
 }
 
 /** What `readScanAsScore` asks of the component that owns the screen. */
@@ -71,8 +72,8 @@ export interface ScanHooks {
 	ingest: (musicXml: File, reading: KeptReading, poem: string) => Promise<void>;
 	/** The dictionary, once it has loaded or failed. Given, a poem printed outside the systems is looked for (row 112); absent (a stored scan read again), none is, because the song's Poem is the singer's. */
 	knownWord?: () => Promise<(word: string) => boolean>;
-	/** homr found no music on any page, or (a picture) could not read it at all: try the poem route instead. */
-	poem: () => Promise<void>;
+	/** homr found no music on any page, or (a picture) could not read it at all: try the poem route instead. `readerDown`: the reader never ran. */
+	poem: (readerDown: boolean) => Promise<void>;
 	/** homr could not read a PDF for any other reason, named by its message's key (`failKey`). */
 	fail: (key: ReturnType<typeof failKey>) => void;
 	/** The reader itself could not load (its models did not download, or it did not start): say so, so the singer can retry. */
@@ -115,7 +116,7 @@ export async function readScanAsScore(
 		// sees staves on is music, and OCR made a "poem" of its noteheads: it takes the failure instead, as a PDF does,
 		// and a reader that never loaded says so.
 		if (result.error !== 'not_music' && (kind === 'pdf' || (await showsStaves(file)))) return readerDown(result) ? hooks.readerDown() : hooks.fail(failKey(result.error));
-		if (result.error === 'not_music' || kind === 'image') return hooks.poem();
+		if (result.error === 'not_music' || kind === 'image') return hooks.poem(readerDown(result));
 		return hooks.fail(failKey(result.error));
 	}
 	const poem = hooks.knownWord && result.images && result.pageStaves ? await find(result.images, result.pageStaves, hooks.knownWord) : '';

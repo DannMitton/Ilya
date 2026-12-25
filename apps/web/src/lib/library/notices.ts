@@ -169,30 +169,29 @@ export function saveNotice(
 /**
  * Every sentence the drawer's notice position shows, in the order it shows them.
  *
- * THE PRECEDENCE IS THE ONE THE DRAWER ALREADY HAD: a failed SAVE speaks over a
- * failed LOAD, because the save is what is happening now and the load is what
- * happened at boot. Saying both would tell the singer their work is at risk for
- * two different reasons at once, which reads as two losses rather than one.
+ * A failed SAVE is not here: it speaks wherever the singer is working (`refusedSaveNotices`), and a failed
+ * LOAD keeps quiet meanwhile, or the singer reads two losses where there is one.
  *
  * The boot lines come first because they are about the browser rather than
- * about this song, and a singer who cannot save at all needs to know that
- * before they read why one write refused.
+ * about this song.
  */
 export function drawerNotices(input: {
 	boot: readonly NoticeLine[];
 	saveFailure: FailureReason | null;
 	loadFailure: FailureReason | null;
-	reading: StorageReading;
-	/** Why the voice profile's last save refused (N.27); absent means none. */
-	profileSaveFailure?: FailureReason | null;
 }): NoticeLine[] {
-	const lines = [...input.boot];
-	if (input.saveFailure) {
-		lines.push(...saveNotice(input.saveFailure, input.reading));
-	} else {
-		const song = songNotice(input.loadFailure);
-		if (song) lines.push(song);
-	}
+	const song = input.saveFailure ? null : songNotice(input.loadFailure);
+	return song ? [...input.boot, song] : [...input.boot];
+}
+
+/** What a save this browser refused says, the song's or the voice profile's. Empty once a save lands. */
+export function refusedSaveNotices(input: {
+	saveFailure: FailureReason | null;
+	/** Why the voice profile's last save refused (N.27). */
+	profileSaveFailure: FailureReason | null;
+	reading: StorageReading;
+}): NoticeLine[] {
+	const lines = saveNotice(input.saveFailure, input.reading);
 	// THE VOICE SPEAKS ONLY FOR SPACE. A full origin is the one profile failure
 	// with a ratified sentence that fits, and the song's own `storage.quotaFull`
 	// is the same sentence, so the dedupe below says it once whichever hit first.
@@ -205,14 +204,7 @@ export function drawerNotices(input: {
 	if (input.profileSaveFailure === 'quota-exceeded') {
 		lines.push(...saveNotice('quota-exceeded', input.reading));
 	}
-	// **NO SENTENCE IS SAID TWICE, AND THIS ONE IS NOT TIDINESS.** A browser with
-	// no storage at all reports `no-storage` at boot AND on the first write, so
-	// `storage.none` arrived twice and the drawer drew the same paragraph either
-	// side of itself. Found on the walk, 2026-08-18, where it did worse than read
-	// badly: the template keyed its `{#each}` on the notice key, two identical
-	// keys threw `each_key_duplicate`, and the whole notice region died in
-	// exactly the state it exists to describe. The template no longer keys on
-	// anything, and this is the rule that means it never has to.
+	// NO SENTENCE IS SAID TWICE, where the song and the voice both met a full browser.
 	const seen = new Set<string>();
 	return lines.filter((line) => (seen.has(line.key) ? false : (seen.add(line.key), true)));
 }

@@ -18,6 +18,7 @@ import {
 	drawerNotices,
 	EVICTION_NOTICE_KEY,
 	fillNotice,
+	refusedSaveNotices,
 	saveNotice,
 	songNotice,
 	type PointerState,
@@ -186,26 +187,10 @@ describe('the drawer, in order', () => {
 			boot: [],
 			saveFailure: 'write-failed',
 			loadFailure: 'malformed',
-			reading: { persisted: null },
 		});
 
-		expect(keys(lines)).toEqual(['storage.saveFailed.generic']);
-	});
-
-	it('never says the same sentence twice', () => {
-		// **FOUND ON THE WALK, 2026-08-18.** A browser with no storage at all
-		// reports `no-storage` at boot AND on the first write, so `storage.none`
-		// arrived twice. The template keyed its `{#each}` on the notice key, two
-		// identical keys threw `each_key_duplicate`, and the notice region died in
-		// exactly the state it exists to describe.
-		const lines = drawerNotices({
-			boot: [{ key: 'storage.none' }],
-			saveFailure: 'no-storage',
-			loadFailure: 'no-storage',
-			reading: { persisted: null },
-		});
-
-		expect(keys(lines)).toEqual(['storage.none']);
+		expect(lines).toEqual([]);
+		expect(keys(refusedSaveNotices({ saveFailure: 'write-failed', profileSaveFailure: null, reading: { persisted: null } }))).toEqual(['storage.saveFailed.generic']);
 	});
 
 	it('puts the browser-wide sentences before the song-level one', () => {
@@ -213,14 +198,13 @@ describe('the drawer, in order', () => {
 			boot: [{ key: 'storage.evictionRisk' }],
 			saveFailure: null,
 			loadFailure: 'malformed',
-			reading: { persisted: null },
 		});
 
 		expect(keys(lines)).toEqual(['storage.evictionRisk', 'song.unreadable']);
 	});
 });
 
-describe('the voice profile, in the drawer (N.27)', () => {
+describe('a refused save, the song’s or the voice profile’s (N.27)', () => {
 	const REAL: { persisted: boolean | null; usage?: number; quota?: number } = {
 		persisted: null,
 		usage: 5_000_000,
@@ -228,10 +212,8 @@ describe('the voice profile, in the drawer (N.27)', () => {
 	};
 
 	it('says the quota sentence once, with the figures, when only the voice hit the quota', () => {
-		const lines = drawerNotices({
-			boot: [],
+		const lines = refusedSaveNotices({
 			saveFailure: null,
-			loadFailure: null,
 			reading: REAL,
 			profileSaveFailure: 'quota-exceeded',
 		});
@@ -240,10 +222,8 @@ describe('the voice profile, in the drawer (N.27)', () => {
 	});
 
 	it('says the quota sentence once when the song and the voice both hit it', () => {
-		const lines = drawerNotices({
-			boot: [],
+		const lines = refusedSaveNotices({
 			saveFailure: 'quota-exceeded',
-			loadFailure: null,
 			reading: REAL,
 			profileSaveFailure: 'quota-exceeded',
 		});
@@ -253,11 +233,9 @@ describe('the voice profile, in the drawer (N.27)', () => {
 
 	it('leaves the lines unchanged for write-failed and no-storage, which have no ratified sentence for the voice', () => {
 		for (const reason of ['write-failed', 'no-storage'] as const) {
-			const without = drawerNotices({ boot: [], saveFailure: null, loadFailure: null, reading: REAL });
-			const withVoice = drawerNotices({
-				boot: [],
+			const without = refusedSaveNotices({ saveFailure: null, profileSaveFailure: null, reading: REAL });
+			const withVoice = refusedSaveNotices({
 				saveFailure: null,
-				loadFailure: null,
 				reading: REAL,
 				profileSaveFailure: reason,
 			});

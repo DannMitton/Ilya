@@ -43,6 +43,8 @@ export interface ExportDeps {
 	 * (`SongDocument.readOnly`). Then the vault's answer is taken for it as well.
 	 */
 	openReadOnly?: boolean;
+	/** The open song's score where no save has written it yet, `null` where the singer cleared it (`SongDocument.unsavedSource`). */
+	openSource?: SourceBytes | null;
 	/**
 	 * THE WHOLE LOAD RESULT, not the record alone.
 	 *
@@ -120,7 +122,8 @@ export async function exportBinder(deps: ExportDeps): Promise<ExportResult> {
 				continue;
 			}
 			const record = live ? deps.openRecord : loaded.record;
-			const source = await deps.loadSource(id);
+			// A refused save leaves the new score here alone, and the vault would hand back the old one, or none.
+			const source = live && deps.openSource !== undefined ? deps.openSource : await deps.loadSource(id);
 			// THE SINGER'S NAME WINS. Recomputing an auto-name here would ignore a
 			// rename, which is the one thing the library door exists to let them do.
 			const name = record.name || autoName(record, deps.today, deps.untitled);

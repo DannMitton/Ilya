@@ -1,4 +1,5 @@
 import { detectScoreFormat, isHeifImage, SNIFF_LENGTH } from './ingestion/format-detection';
+import { isOffline } from '$lib/offline';
 import type { IngestError } from './ingestion/ingest';
 
 /** Map a typed ingest error to user copy, and flag the "coming soon" cases
@@ -54,7 +55,7 @@ export function classify(err: IngestError, isMscz: boolean, T: (key: string) => 
 		case 'WASM_LOAD_FAILED':
 			return {
 				soon: false,
-				message: T(isMscz ? 'upload.err.msczWasmLoadFailed' : 'upload.err.wasmLoadFailed'),
+				message: T(isOffline() ? 'offline.part' : isMscz ? 'upload.err.msczWasmLoadFailed' : 'upload.err.wasmLoadFailed'),
 			};
 		case 'SCORE_TOO_LARGE_FOR_DEVICE':
 			return {

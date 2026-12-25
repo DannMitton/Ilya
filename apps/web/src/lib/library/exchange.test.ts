@@ -112,6 +112,18 @@ describe('exportBinder', () => {
 		expect(read.songs[0].record.publishedGlosses).toEqual([['0-0', 'poet', 'слово']]);
 	});
 
+	it('carries the open song’s score that no save has written, over the vault’s', async () => {
+		const score = (fileName: string) => ({ fileName, bytes: new TextEncoder().encode(fileName).buffer as ArrayBuffer });
+		const sources = async (openSource: unknown) => {
+			const result = await exportBinder(deps({ openSource, loadSource: async () => score('old.musicxml') }));
+			const read = result.ok ? await readBinder(result.bytes, NOW) : null;
+			return read?.ok ? (read.songs[0].source?.fileName ?? null) : 'unread';
+		};
+		expect(await sources(score('new.musicxml'))).toBe('new.musicxml');
+		expect(await sources(null)).toBeNull(); // cleared
+		expect(await sources(undefined)).toBe('old.musicxml'); // nothing waiting
+	});
+
 	it('takes every OTHER song from the vault', async () => {
 		const result = await exportBinder(deps({ ids: ['a', 'b'] }));
 

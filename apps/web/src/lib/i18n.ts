@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,506 keys.
+   This file holds 1,510 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -26,7 +26,7 @@
    aid.            3  lib/components/ReadingAid.svelte
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
-   binder.        15  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RootPanel.svelte
+   binder.        16  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RootPanel.svelte
    calib.        115  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
    capture.       67  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
@@ -57,6 +57,7 @@
    notation.      16  lib/score/CorrectionSurface.svelte, lib/score/ParensCell.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.        20  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
+   offline.        2  lib/score/ScoreUploader.svelte, lib/components/Reading/ReadingDocument.svelte
    pacifier.      16  lib/voice/capture-ritual.svelte.ts
    paper.          5  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
@@ -83,7 +84,7 @@
    toc.           78  the tables of contents: lib/components/Drawer/Drawer.svelte
    underlay.       1  read only by lib/names.ts, the record of names; no component reads it
    update.         4  routes/+page.svelte
-   upload.        57  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
+   upload.        58  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
    verify.         1  lib/components/Paper/WordStack.svelte
    voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/Drawer.svelte
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
@@ -956,7 +957,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.view.landedLyrics':  { en: 'Your score supplied the words in LYRICS. Add the whole published poem here to see where the song departs from it.', fr: 'Votre partition a fourni les paroles du champ PAROLES. Ajoutez ici le poème publié en entier pour voir où la mise en musique s\u2019en écarte.' },
 	// A page that holds a poem and its score (row 112). Both languages in Dann's words, 2026-12-25 04:12 to 04:13 UTC.
 	'intake.view.landedBoth':    { en: 'Ilya found both a poem and a score in your file. The full poem itself now sits in POEM, while the lyrics actually set under each note appear in LYRICS.', fr: 'Ilya a trouvé à la fois un poème et une partition dans votre fichier. Le poème complet se trouve maintenant dans POÈME, tandis que les paroles placées sous chaque note figurent dans PAROLES.' },
-	'intake.view.landedPoem':    { en: 'This page read as a poem and is in POEM. The sung words in LYRICS may differ from it.', fr: 'Cette page a été lue comme un poème; elle est dans le champ POÈME. Les paroles chantées, dans le champ PAROLES, peuvent en différer.' },
+	// RATIFIED by Dann 2026-12-25 04:13 UTC, with 'intake.poemReplace.body' below.
+	'intake.view.landedPoem':    { en: 'Ilya extracted the poem in your file, and put it in POEM.', fr: 'Ilya a extrait le poème de votre fichier et l’a placé dans POÈME.' },
 	// THE LYRICS PLACEHOLDER: the line ratified 2026-10-16 01:18 told the singer
 	// to type hyphens, which this slice cannot read (a typed hyphen reaches the
 	// dictionary as a letter, `pipeline.ts`), so the review struck it. Its
@@ -965,9 +967,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.placeholderLyrics':  { en: 'Your score\'s sung words appear here. You can also paste or type them.', fr: 'Les paroles chantées de votre partition s’affichent ici. Vous pouvez aussi les coller ou les saisir.' },
 	// THE QUESTION ASKED BEFORE A POEM PAGE REPLACES A POEM, on the page's one
 	// replace dialog (`askToReplace`, safe answer last; ruling default 9). Both
-	// languages RATIFIED by Dann 2026-10-16 19:54 to 20:11.
+	// languages RATIFIED by Dann 2026-10-16 19:54 to 20:11, the body again 2026-12-25 04:13 UTC.
 	'intake.poemReplace.title':   { en: 'Replace the poem?', fr: 'Remplacer le poème?' },
-	'intake.poemReplace.body':    { en: 'This page was read as a poem, and POEM already holds one. Ilya cannot undo its replacement.', fr: 'Cette page a été lue comme un poème, et le champ POÈME en contient déjà un. Ilya ne peut pas annuler le remplacement de celui-ci.' },
+	'intake.poemReplace.body':    { en: 'Ilya found a poem in your file, but you already have one in POEM. If you replace it, Ilya can’t bring the old one back. To save a copy first, please choose Keep the poem, copy it, then add your file again.', fr: 'Ilya a trouvé un poème dans votre fichier, mais vous en avez déjà un dans POÈME. Si vous le remplacez, Ilya ne pourra pas rétablir l’ancien. Pour en garder d’abord une copie, veuillez choisir Conserver le poème, le copier, puis ajouter de nouveau votre fichier.' },
 	'intake.poemReplace.replace': { en: 'Replace the poem', fr: 'Remplacer le poème' },
 	'intake.poemReplace.keep':    { en: 'Keep the poem', fr: 'Conserver le poème' },
 	// POEM LIBRARY, BUILD 1 (2026-11-03): THE CARD AND THE LINES. RATIFIED by Dann 2026-11-03 20:21 (every poem-card, gloss-offer,
@@ -1124,6 +1126,10 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Update notice ─────────────────────────────────────────
 	'update.notice':               { en: 'A new version of Ilya is ready.', fr: 'Une nouvelle version d\u2019Ilya est pr\u00eate.' },
+	// NOT RULED: drafts of the offline lane, 2026-12-24, both languages (offline.ts). `part` is a part the worker has not kept yet;
+	// `reader` is the score reader before its first read, whose models are too large to keep unasked.
+	'offline.part':   { en: 'This part of Ilya is not on this device yet. Check your connection and try again. After that, it works offline.', fr: 'Cette partie d’Ilya n’est pas encore sur cet appareil. Vérifiez votre connexion et réessayez. Ensuite, elle fonctionnera hors ligne.' },
+	'offline.reader': { en: 'The first time Ilya reads a score from a photo or a PDF on this device, it needs a connection. Connect to the internet and try again. After that, it reads scores offline too.', fr: 'La première fois qu’Ilya lit une partition à partir d’une photo ou d’un PDF sur cet appareil, il lui faut une connexion. Connectez-vous à Internet et réessayez. Ensuite, la lecture des partitions fonctionne aussi hors ligne.' },
 	'update.offline':              { en: 'The new version could not be loaded. Check your connection, then press Refresh again.', fr: 'La nouvelle version n\u2019a pas pu \u00eatre charg\u00e9e. V\u00e9rifiez votre connexion, puis appuyez de nouveau sur Actualiser.' },
 	'update.action':               { en: 'Refresh',                      fr: 'Actualiser' },
 	'update.dismiss':              { en: 'Dismiss',                      fr: 'Ignorer' },
@@ -1250,6 +1256,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// HEIC or HEIF; `pictureUnclear` is every refusal of a picture the poem
 	// route could not read, the Russian guard's included.
 	'upload.err.imageHeic':        { en: 'Ilya could not open this iPhone photo. On a Mac, open the photo in Preview and choose File, then Export, then JPEG, and try again.', fr: 'Ilya n’a pas pu ouvrir cette photo d’iPhone. Sur un Mac, ouvrez la photo dans Aperçu et choisissez Fichier, puis Exporter, puis JPEG, et réessayez.' },
+	// The word reader did not load, or stopped. Typed into `ScoreUploader.svelte` before ("OCR processing failed."). DRAFT, NOT RULED.
+	'upload.err.wordsUnread':     { en: 'Ilya can’t read the words in this picture. Please add the picture again, or type the poem into POEM.', fr: 'Ilya ne peut pas lire les mots de cette image. Veuillez ajouter de nouveau l’image, ou taper le poème dans POÈME.' },
 	'upload.err.pictureUnclear':   { en: 'Ilya could not read this picture clearly. A flat scan or a PDF works best.', fr: 'Ilya n’a pas pu lire cette image clairement. Une numérisation à plat ou un PDF donne de meilleurs résultats.' },
 	'upload.err.pdfUnreadable':    { en: 'Ilya could not open that PDF. If it is password protected, save an unlocked copy and try again.', fr: 'Ilya n’a pas pu ouvrir ce PDF. S’il est protégé par un mot de passe, enregistrez-en une copie déverrouillée et réessayez.' },
 	// N.96. Both strings are Dann's own wording, the French ruled 2026-08-24
@@ -1273,7 +1281,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'upload.err.msczConversionFailed': { en: 'This MuseScore file could not be converted.', fr: 'Ce fichier MuseScore n’a pas pu être converti.' },
 	'upload.err.msczWasmLoadFailed':   { en: 'The MuseScore converter could not load. Reload Ilya and try again.', fr: 'Le convertisseur MuseScore n’a pas pu se charger. Rechargez Ilya et réessayez.' },
 	'upload.err.tooLarge':         { en: 'This score is too large to process on this device.', fr: 'Cette partition est trop volumineuse pour être traitée sur cet appareil.' },
-	'upload.err.parseFailed':      { en: 'This score could not be read. It may be incomplete or use unsupported features.', fr: 'Cette partition n’a pas pu être lue. Elle est peut-être incomplète ou utilise des fonctions non prises en charge.' },
+	// THE WORDS BELOW ARE DANN'S OWN, 2026-12-25 04:07 UTC, and the French is approved by Dann.
+	'upload.err.parseFailed':      { en: 'Ilya can’t read this score. If you made it in a notation program, please export it again as MusicXML and try the new file. If you have it in hard copy, please scan all of the pages into a single PDF and try again.', fr: 'Ilya ne peut pas lire cette partition. Si vous l’avez créée dans un logiciel de notation, veuillez l’exporter de nouveau en MusicXML et essayer le nouveau fichier. Si vous l’avez sur papier, veuillez en numériser toutes les pages dans un seul PDF et réessayer.' },
 	// RULED by Dann, all three (2026-12-25, 03:46 to 03:50 UTC): the English in Dann's own words, the French approved. Poems' text files and
 	// documents are read now (`score/ingestion/poem-file.ts`). `document` is one locked, damaged, or without words; `gdoc` is Google Drive's link.
 	'upload.err.document':         { en: 'Ilya can’t read the words in this document. Please open it manually, copy the poem, and paste it here.', fr: 'Ilya ne peut pas lire les mots de ce document. Veuillez l’ouvrir vous-même, copier le poème et le coller ici.' },
@@ -1723,7 +1732,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// song rather than about the pairing map alone and carries the figures, and
 	// DANN RULED IT DELETED 2026-08-18. Load's reasons now split rather than
 	// share: see 'song.unreadable' and 'song.newerIlya' below.
-	'storage.saveFailed.generic': { en: 'Your syllable placements could not be saved on this device. They will be lost when you close this tab.', fr: 'Vos syllabes n’ont pas pu être enregistrées sur cet appareil. Elles seront perdues lorsque vous fermerez cet onglet.' },
+	// THE WORDS BELOW ARE DANN'S OWN, 2026-12-25 04:06 UTC, and the French is approved by Dann. They speak of the whole song, which is what is lost.
+	'storage.saveFailed.generic': { en: 'WARNING: Ilya can’t save this song. If you close this tab, you will lose your latest changes. To keep your file, please choose Export this song.', fr: 'ATTENTION : Ilya ne peut pas enregistrer ce chant. Si vous fermez cet onglet, vous perdrez vos dernières modifications. Pour garder votre fichier, veuillez choisir Exporter ce chant.' },
 	// N.67 step 6, THE SWEEP. Design §4's failure handling, finalized in both
 	// languages. **Ratified by Dann as a whole table, 2026-08-18, French seen
 	// first, before a word of it entered the tree.** Singer-facing copy says
@@ -1815,6 +1825,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// That finding is N.72. An instruction that might not work must not ship.
 	'binder.err.newer': { en: 'This file was made by a newer version of Ilya than this one, which cannot read it. Open it in the newest Ilya. Nothing has changed.', fr: 'Ce fichier a été créé par une version d’Ilya plus récente que celle-ci, qui ne peut pas le lire. Ouvrez-le dans la version la plus récente. Rien n’a été modifié.' },
 	'binder.err.damaged': { en: 'This file is damaged and could not be read. Nothing has changed.', fr: 'Ce fichier est endommagé et n’a pas pu être lu. Rien n’a été modifié.' },
+	// A file Ilya could not MAKE; it said `damaged` before, about a file that did not exist. DRAFT, NOT RULED.
+	'binder.err.notMade': { en: 'Ilya couldn’t make your export file, so you don’t have a copy yet. Your songs are still here. Please keep this tab open, and export again.', fr: 'Ilya n’a pas pu créer votre fichier d’exportation : vous n’avez donc pas encore de copie. Vos chants sont toujours ici. Veuillez garder cet onglet ouvert et exporter de nouveau.' },
 	// N.67 step 5, the remainder. Dann's ruling 2026-08-18: AN IMPORT ADDS SONGS
 	// AND NEVER TOUCHES THE SONG YOU ARE IN, so `import.title` and `import.body`
 	// are RETIRED. They warned that importing would destroy the open song, which

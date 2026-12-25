@@ -1,5 +1,10 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import '../app.css';
+	import { keepOffline } from '$lib/keep-offline';
+	import { everythingLoaded } from '$lib/loader';
+
+	onMount(() => void keepOffline(everythingLoaded));
 
 	let { children } = $props();
 </script>

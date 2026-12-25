@@ -428,14 +428,21 @@ async function loadGlossBinary(ref: CompactFile, reader: CompactDictionary): Pro
 	if (fetched) void setStored(binKey(ref.file), bytes);
 }
 
+let settleGloss: () => void = () => {};
+const glossSettled: Promise<void> = new Promise((resolve) => {
+	settleGloss = resolve;
+});
+
 function scheduleGlossBinary(manifest: DictionaryManifest, reader: CompactDictionary): void {
 	const ref = manifest.compact?.gloss;
-	if (!ref) return;
+	if (!ref) return settleGloss();
 
 	const start = () => {
-		loadGlossBinary(ref, reader).catch((err) => {
-			console.warn('[Ilya] Gloss tier load failed (short glosses remain in use):', err);
-		});
+		loadGlossBinary(ref, reader)
+			.catch((err) => {
+				console.warn('[Ilya] Gloss tier load failed (short glosses remain in use):', err);
+			})
+			.finally(settleGloss);
 	};
 
 	if (typeof requestIdleCallback === 'function') {
@@ -456,6 +463,9 @@ let settlePoemLibrary: (library: LoadedPoemLibrary | null) => void = () => {};
 export const poemLibrary: Promise<LoadedPoemLibrary | null> = new Promise((resolve) => {
 	settlePoemLibrary = resolve;
 });
+
+/** Settles when the dictionary, its full glosses, and the poem library have each arrived or failed: the connection is free (`keep-offline.ts`). */
+export const everythingLoaded: Promise<unknown> = Promise.all([glossSettled, poemLibrary]);
 
 /**
  * Schedule the poem library to load after the app is interactive, as the gloss
@@ -594,6 +604,7 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 		state.error = message;
 		state.progress = 0;
 		callbacks.onStateChange({ ...state });
+		settleGloss();
 		settlePoemLibrary(null);
 	}
 }
