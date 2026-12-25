@@ -32,7 +32,7 @@ describe('L1, "What INSIGHTS shares, and how", on the notes block', () => {
 		expect(t('calib.pane.door.insights', 'fr')).toBe('Ce que partagent les APERÇUS, et comment');
 	});
 	it('is hidden in print, as the page’s other controls are', () => {
-		const src = readFileSync('src/lib/insights/SingerBlock.svelte', 'utf8');
+		const src = readFileSync(new URL('./SingerBlock.svelte', import.meta.url), 'utf8');
 		const printBlock = src.slice(src.lastIndexOf('@media print'));
 		expect(printBlock).toMatch(/\.notes-links,[\s\S]*display:\s*none/);
 	});
@@ -90,6 +90,6 @@ describe('L6, INPUT and VOICE in the blank page\u2019s squircle (lane 78)', () =
 	it('SingerBlock no longer reaches for the link: a silence line is plain text', () => {
 		const other = { kind: 'silence', lines: [t('insights.silence.begins', 'en')] } as never;
 		expect(render(SingerBlock, { props: { block: other, language: 'en', width: 600, links: { input: () => {} } } as never }).body).not.toContain('<button');
-		expect(readFileSync('src/lib/insights/SingerBlock.svelte', 'utf8')).not.toContain('withInput');
+		expect(readFileSync(new URL('./SingerBlock.svelte', import.meta.url), 'utf8')).not.toContain('withInput');
 	});
 });
