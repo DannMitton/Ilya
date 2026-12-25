@@ -59,7 +59,7 @@ describe('READER_STAMP', () => {
 	/* Lane 176: a photograph is turned upright, and capped at 2,400 pixels, before it is read, so its band strip is cut from a different page. A reading
 	   kept from the unturned page is read again once. If the stamp were left, a kept sideways reading would be reused and its bands misplaced. */
 	it('carries the page ink, turned upright, and a reading kept before it is stale', () => {
-		expect(PAGE_INK).toBe('ink@2');
+		expect(PAGE_INK).toBe('ink@3');
 		expect(READER_STAMP).toContain(`+${PAGE_INK}`);
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}`);
 	});
