@@ -886,7 +886,7 @@
 							<tbody>
 								<tr><td>Interpalatal</td><td>Consonne palatalisée</td><td>Consonne palatalisée</td><td>дверь [dʲvʲ<strong>e</strong>rʲ]</td></tr>
 								<tr><td>Toujours dure</td><td>⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩</td><td>Consonne palatalisée</td><td>шесть [ʃ<strong>e</strong>sʲtʲ]</td></tr>
-								<tr><td>⟨э⟩ initial</td><td>Rien (début de mot)</td><td>Consonne palatalisée</td><td>эти [ˈ<strong>e</strong>tʲi]</td></tr>
+								<tr><td>⟨э⟩ initial</td><td>Rien (début de mot)</td><td>Consonne palatalisée</td><td>эти [ˈ<strong>e</strong> tʲi]</td></tr>
 							</tbody>
 						</table>
 
@@ -1008,7 +1008,7 @@
 
 						<h4 id="learn-u4-ikanye">⟨е⟩ et ⟨я⟩ se réduisent vers [ɪ].</h4>
 
-						<p>L’ikanié est le processus parallèle pour ⟨е⟩ et ⟨я⟩ après une consonne palatalisée. Contrairement à l’akanié, où la position par rapport à l’accent crée une hiérarchie, l’ikanié est plus simple&#160;: les deux lettres se réduisent à <code>[ɪ]</code> dans toute position inaccentuée. Dans весна <code>[vʲɪ ˈsnɑ]</code> (printemps), le ⟨е⟩ inaccentué après le ⟨в⟩ palatalisé se réduit à <code>[ɪ]</code>.</p>
+						<p>L’ikanié est le processus parallèle pour ⟨е⟩ et ⟨я⟩ après une consonne palatalisée. Contrairement à l’akanié, où la position par rapport à l’accent crée une hiérarchie, l’ikanié est plus simple&#160;: les deux lettres se réduisent à <code>[ɪ]</code> dans toute position inaccentuée. Dans весна <code>[vʲɪs ˈnɑ]</code> (printemps), le ⟨е⟩ inaccentué après le ⟨в⟩ palatalisé se réduit à <code>[ɪ]</code>.</p>
 
 						<p>Deux raffinements qualifient cette règle&#160;:</p>
 
@@ -1248,7 +1248,7 @@
 						<tr><td>обед</td><td>⟨д⟩ → <code>[t]</code></td><td><code>[ɑ ˈbʲɛt]</code></td><td>le déjeuner</td></tr>
 						<tr><td>нож</td><td>⟨ж⟩ → <code>[ʃ]</code></td><td><code>[noʃ]</code></td><td>un couteau</td></tr>
 						<tr><td>глаз</td><td>⟨з⟩ → <code>[s]</code></td><td><code>[ɡɫɑs]</code></td><td>un œil</td></tr>
-						<tr><td>князь</td><td>⟨зь⟩ → <code>[sʲ]</code></td><td><code>[kʲnɑsʲ]</code></td><td>un prince</td></tr>
+						<tr><td>князь</td><td>⟨зь⟩ → <code>[sʲ]</code></td><td><code>[kɲasʲ]</code></td><td>un prince</td></tr>
 						<tr><td>кровь</td><td>⟨вь⟩ → <code>[fʲ]</code></td><td><code>[krofʲ]</code></td><td>le sang</td></tr>
 						</tbody>
 						</table>
@@ -1432,8 +1432,8 @@
 						<tr><td>⟨ё⟩ palatalise + [o]</td><td>⟨о⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne [o] (toujours accentuée).</td><td>тёмный [ˈtʲom nɨj] (« sombre ») vs том [tom] (« tome »)</td></tr>
 						<tr><td>⟨ю⟩ palatalise + [u]</td><td>⟨у⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne [u] (accentuée ou non).</td><td>тюк [tʲuk] (« balle ») vs тук [tuk] (« toc »)</td></tr>
 						<tr><td>⟨и⟩ palatalise + [i]</td><td>⟨ы⟩ [ɨ] après consonne dure</td><td>La consonne précédente se palatalise; la voyelle sonne [i].</td><td>мир [mʲir] (« monde »)</td></tr>
-						<tr><td>⟨ь⟩ (signe mou)</td><td>⟨ъ⟩ (signe dur)</td><td>Palatalise la consonne à sa gauche. Ne produit aucun son en lui-même.</td><td>мать [mɑtʲ] (« mère ») vs подъезд [pɑdˈjɛst]</td></tr>
-						<tr><td>⟨ч⟩, ⟨щ⟩ (toujours molles)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (toujours dures)</td><td>Palatalisées par nature; peuvent palataliser nombre de consonnes précédentes dans un groupe consonantique.</td><td>мальчик [ˈmɑlʲtʃʲik] (« garçon »)</td></tr>
+						<tr><td>⟨ь⟩ (signe mou)</td><td>⟨ъ⟩ (signe dur)</td><td>Palatalise la consonne à sa gauche. Ne produit aucun son en lui-même.</td><td>мать [mɑtʲ] (« mère ») vs подъезд [pɑd ˈjɛst]</td></tr>
+						<tr><td>⟨ч⟩, ⟨щ⟩ (toujours molles)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (toujours dures)</td><td>Palatalisées par nature; peuvent palataliser nombre de consonnes précédentes dans un groupe consonantique.</td><td>мальчик [ˈmɑlʲ tʃʲik] (« garçon »)</td></tr>
 						<tr><td>Consonne déjà palatalisée</td><td>—</td><td>Propage la palatalisation vers la gauche au sein d’un groupe (assimilation régressive), jusqu’à ce qu’une frontière l’arrête.</td><td>гость [ɡosʲtʲ] (« invité »)</td></tr>
 						</tbody>
 						</table>
@@ -1535,7 +1535,7 @@
 						<td>Frontière orthographique qui empêche la
 						palatalisation d’atteindre la consonne à sa gauche. Exception&#160;: ⟨в⟩, ⟨с⟩
 						et ⟨з⟩ se palatalisent malgré la présence du ⟨ъ⟩.</td>
-						<td>подъезд [pɑdˈjɛst]&#160;: le ⟨ъ⟩ empêche le ⟨е⟩
+						<td>подъезд [pɑd ˈjɛst]&#160;: le ⟨ъ⟩ empêche le ⟨е⟩
 						de palataliser le ⟨д⟩. Comparez съезд [sʲjɛst]&#160;: le ⟨с⟩ se palatalise
 						parce qu’il fait partie des trois consonnes qui font exception.</td>
 						</tr>
@@ -1545,7 +1545,7 @@
 						Quand une deuxième lettre indicatrice ou un deuxième signe mou apparait,
 						il établit un nouveau point d’influence régressive, indépendant du
 						premier.</td>
-						<td>сестрёнка [sʲi ˈsʲtʲrʲon kɑ]&#160;: le ⟨ё⟩
+						<td>сестрёнка [sʲisʲtʲ ˈrʲon kɑ]&#160;: le ⟨ё⟩
 						palatalise le groupe ⟨стр⟩; le ⟨е⟩ est un agent distinct qui palatalise
 						le ⟨с⟩ initial de manière indépendante.</td>
 						</tr>
@@ -1720,7 +1720,7 @@
 						car la voyelle ⟨о⟩ est une frontière. Elle ne peut pas se propager vers
 						la droite, car le ⟨ш⟩ est toujours dur&#160;: imperméable, il joue le rôle de
 						mur (6.3).</p>
-						<p><strong>сестрёнка → [sʲi ˈsʲtʲrʲon kɑ].</strong> Le ⟨ё⟩ palatalise le
+						<p><strong>сестрёнка → [sʲisʲtʲ ˈrʲon kɑ].</strong> Le ⟨ё⟩ palatalise le
 						groupe consonantique à sa gauche&#160;: ⟨р⟩, puis ⟨т⟩, puis ⟨с⟩. Chaque
 						consonne palatalisée devient un agent pour la suivante, en se propageant
 						régressivement jusqu’à la frontière vocalique. Le ⟨е⟩ atone de la
@@ -1728,7 +1728,7 @@
 						place en position interpalatale; il se réduit à [i]. Le ⟨к⟩ ne se
 						palatalise pas, car le ⟨а⟩ qui le suit n’est pas un agent
 						palatalisant.</p>
-						<p><strong>симметрический → [sʲi mʲmʲi ˈtʲrʲi tʃʲɪ skɨj].</strong>
+						<p><strong>симметрический → [sʲi mʲmʲitʲ ˈrʲi tʃʲɪs kɨj].</strong>
 						Palatalisation complète des groupes consonantiques sur plusieurs
 						syllabes, selon la tradition scénique vieux-moscovite. La terminaison
 						⟨-ский⟩ se résout en [skɨj], et non en [sʲkʲij], par convention de diction lyrique (Grayson 2012, pp. 301–303; voir
@@ -1843,10 +1843,10 @@
 
 						<p>Dans les radicaux ⟨мягк-⟩ et ⟨лёгк-⟩ et leurs dérivés, ⟨г⟩ devant ⟨к⟩ ou ⟨ч⟩ s’assourdit en <code>[x]</code> (<code>[xʲ]</code> devant un ⟨к⟩ mou) plutôt qu’en <code>[k]</code>, son partenaire habituel&#160;:</p>
 
-						<p>⟨гк⟩ → <code>[xk]</code>&#160;: мягко <code>[ˈmʲɑxkʌ]</code>, легко <code>[lʲɪxˈko]</code><br/>
-						⟨гч⟩ → <code>[xtʃʲ]</code>&#160;: легче <code>[ˈlʲɛxtʃʲɪ]</code>, мягче <code>[ˈmʲɑxtʃʲɪ]</code></p>
+						<p>⟨гк⟩ → <code>[xk]</code>&#160;: мягко <code>[ˈmʲɑx kʌ]</code>, легко <code>[lʲɪx ˈko]</code><br/>
+						⟨гч⟩ → <code>[xtʃʲ]</code>&#160;: легче <code>[ˈlʲɛx tʃʲɪ]</code>, мягче <code>[ˈmʲɑx tʃʲɪ]</code></p>
 
-						<p>Grayson nomme ces cas la règle de мягко [ˈmʲɑxkʌ] (<em>doucement</em>) et la règle de легче [ˈlʲɛxtʃʲɪ] (<em>plus léger; plus facile</em>) (Grayson 2012, pp. 240–241). Ce sont des cas particuliers, propres à ces radicaux et à leurs dérivés, et qui ne s’appliquent qu’à l’intérieur du mot, jamais au-delà d’une frontière de mot.</p>
+						<p>Grayson nomme ces cas la règle de мягко [ˈmʲɑx kʌ] (<em>doucement</em>) et la règle de легче [ˈlʲɛx tʃʲɪ] (<em>plus léger; plus facile</em>) (Grayson 2012, pp. 240–241). Ce sont des cas particuliers, propres à ces radicaux et à leurs dérivés, et qui ne s’appliquent qu’à l’intérieur du mot, jamais au-delà d’une frontière de mot.</p>
 
 						<p>La section 5 a présenté l’assourdissement final (comme en allemand)&#160;: une obstruante voisée perd son voisement à la fin d’un mot. Lorsque le mot suivant s’enchaine sans rupture, elle peut le conserver; la section 7.4 précise dans quels cas.</p>
 
@@ -1883,10 +1883,10 @@
 						<table>
 						<thead><tr><th>Type</th><th>Cyrillique</th><th>API</th><th>Glose</th></tr></thead>
 						<tbody>
-						<tr><td>Proclitique</td><td>в саду</td><td><code>[fsɑˈdu]</code></td><td>dans le jardin</td></tr>
-						<tr><td>Proclitique</td><td>к Дмитрию</td><td><code>[ɡ ˈdʲmʲitʲrʲiju]</code></td><td>vers Dmitri</td></tr>
+						<tr><td>Proclitique</td><td>в саду</td><td><code>[fsɑ ˈdu]</code></td><td>dans le jardin</td></tr>
+						<tr><td>Proclitique</td><td>к Дмитрию</td><td><code>[ˈɡdʲmʲitʲ rʲi ju]</code></td><td>vers Dmitri</td></tr>
 						<tr><td>Enclitique</td><td>кот бы</td><td><code>[ˈkod bɨ]</code></td><td>un matou pourrait</td></tr>
-						<tr><td>Enclitique</td><td>если б мог</td><td><code>[ˈjesʲlʲi b mok]</code></td><td>si l’on pouvait</td></tr>
+						<tr><td>Enclitique</td><td>если б мог</td><td><code>[ˈjesʲ lʲib ˈmok]</code></td><td>si l’on pouvait</td></tr>
 						</tbody>
 						</table>
 
@@ -1929,10 +1929,10 @@
 
 						<!-- RULED by Dann, 2026-12-25 (04:04 UTC): the English in Dann's own words, the French approved. -->
 						<p>Le tableau termine голландский par <code>/sʲkʲij/</code>, mais TEXTE affiche <code>[s kɨj]</code>. Les deux formes sont valables. En diction lyrique, il est plus sage de préparer la terminaison plus guindée, <code>[kɨj]</code>, mais restez souple si votre coach vous demande plutôt <code>[kʲij]</code> (Grayson 2012, p. 303).</p>
-						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>cœur</em>)&#160;: le ⟨д⟩ est muet.</p>
-						<p><strong>поздно</strong> [ˈpoznʌ] (<em>tard</em>)&#160;: le ⟨д⟩ est muet.</p>
-						<p><strong>солнце</strong> [ˈsontsɨ] (<em>soleil</em>)&#160;: le ⟨л⟩ est muet.</p>
-						<p><strong>здравствуйте</strong> [ˈzdrɑstvujtʲɪ] (<em>bonjour</em>)&#160;: le premier ⟨в⟩ est muet.</p>
+						<p><strong>сердце</strong> [ˈsʲɛr tsɨ] (<em>cœur</em>)&#160;: le ⟨д⟩ est muet.</p>
+						<p><strong>поздно</strong> [ˈpoz nʌ] (<em>tard</em>)&#160;: le ⟨д⟩ est muet.</p>
+						<p><strong>солнце</strong> [ˈson tsɨ] (<em>soleil</em>)&#160;: le ⟨л⟩ est muet.</p>
+						<p><strong>здравствуйте</strong> [ˈzdrɑst vuj tʲɪ] (<em>bonjour</em>)&#160;: le premier ⟨в⟩ est muet.</p>
 
 						<h4 id="learn-u7-mergers">Fusions et absorptions</h4>
 
@@ -1965,8 +1965,8 @@
 						<table>
 						<thead><tr><th>Groupe</th><th>Lecture</th><th>Exemples</th></tr></thead>
 						<tbody>
-						<tr><td>⟨чн⟩</td><td><code>[ʃn]</code></td><td>скучный <code>[ˈsku ʃnɨj]</code>, скучно <code>[ˈsku ʃnʌ]</code>, конечно <code>[kɑ ˈɲɛ ʃnʌ]</code></td></tr>
-						<tr><td>⟨чт⟩</td><td><code>[ʃt]</code></td><td>что <code>[ʃto]</code>, чтобы <code>[ˈʃto bɨ]</code>, ничто <code>[ɲi ˈʃto]</code></td></tr>
+						<tr><td>⟨чн⟩</td><td><code>[ʃn]</code></td><td>скучный <code>[ˈskuʃ nɨj]</code>, скучно <code>[ˈskuʃ nʌ]</code>, конечно <code>[kɑ ˈɲɛʃ nʌ]</code></td></tr>
+						<tr><td>⟨чт⟩</td><td><code>[ʃt]</code></td><td>что <code>[ʃto]</code>, чтобы <code>[ˈʃto bɨ]</code>, ничто <code>[ɲiʃ ˈto]</code></td></tr>
 						</tbody>
 						</table>
 						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED (lane 201). -->
@@ -2001,7 +2001,7 @@
 
 						<p><strong>Par-delà la frontière.</strong> Transcrivez в саду (dans le jardin). Le proclitique ⟨в⟩ s’est assourdi en <code>[f]</code> devant le <code>[s]</code> sourd de son mot hôte. Transcrivez maintenant к Дмитрию (vers Dmitri). Le proclitique ⟨к⟩ s’est voisé en <code>[ɡ]</code> devant le ⟨д⟩ voisé.</p>
 
-						<p><strong>L’effacement.</strong> Transcrivez сердце [ˈsʲɛrtsɨ] (<em>cœur</em>), солнце [ˈsontsɨ] (<em>soleil</em>) et поздно [ˈpoznʌ] (<em>tard</em>). Dans chaque mot, comptez les consonnes dans la ligne cyrillique, puis comptez-les dans la ligne API. Une consonne que la graphie conserve a été silencieusement effacée.</p>
+						<p><strong>L’effacement.</strong> Transcrivez сердце [ˈsʲɛr tsɨ] (<em>cœur</em>), солнце [ˈson tsɨ] (<em>soleil</em>) et поздно [ˈpoz nʌ] (<em>tard</em>). Dans chaque mot, comptez les consonnes dans la ligne cyrillique, puis comptez-les dans la ligne API. Une consonne que la graphie conserve a été silencieusement effacée.</p>
 
 						<p><strong>La fusion.</strong> Transcrivez сжигать (bruler). Deux consonnes, ⟨сж⟩, ont fusionné en un <code>[ʒː]</code> allongé unique. Transcrivez мужчина (homme). Le groupe ⟨жч⟩ se lit <code>[ʃʲʃʲ]</code>. Transcrivez боится (a peur). La terminaison réfléchie ⟨-тся⟩ se lit <code>[tːsʌ]</code>.</p>
 
@@ -2029,7 +2029,7 @@
 
 						<p>Or, les prononciations correctes de la diction lyrique russe ne se déduisent pas toutes des règles de cette manière. Certaines prononciations établies ne reposent que sur la pratique observée.</p>
 
-						<p>Prenons quelques cas. L’assourdissement final est une règle phonologique&#160;: on l’apprend une fois, on l’applique partout, comme dans зуб <code>[zup]</code> (<em>dent</em>). Mais скучно <code>[ˈsku ʃnʌ]</code> (<em>ennuyeux</em>) est tout à fait différent&#160;: la composante occlusive <code>[t]</code> de l’affriquée ⟨ч⟩ <code>[tʃʲ]</code> s’efface pour ne laisser que <code>[ʃn]</code>. On peut décrire ce qui se produit, mais on ne peut prédire quels mots le subissent. конечно <code>[kɑ ˈɲɛ ʃnʌ]</code> (<em>bien sûr</em>) oui; точно <code>[ˈtotʃʲ nʌ]</code> (<em>exactement</em>) non. Considérons aussi сейчас <code>/si ˈtʃʲɑs/</code> (<em>maintenant</em>). Les règles des sections 1 à 7 prévoient un <code>[sʲ]</code> palatalisé devant ⟨е⟩ et un <code>[j]</code> pour ⟨й⟩. Grayson ne donne ni l’un ni l’autre&#160;: une tradition bien ancrée a dépalatalisé le <code>[s]</code>, et sa transcription ne comporte pas de glide (Grayson 2012, p. 288). Il donne aussi <code>/se ˈtʃʲɑs/</code>.</p>
+						<p>Prenons quelques cas. L’assourdissement final est une règle phonologique&#160;: on l’apprend une fois, on l’applique partout, comme dans зуб <code>[zup]</code> (<em>dent</em>). Mais скучно <code>[ˈskuʃ nʌ]</code> (<em>ennuyeux</em>) est tout à fait différent&#160;: la composante occlusive <code>[t]</code> de l’affriquée ⟨ч⟩ <code>[tʃʲ]</code> s’efface pour ne laisser que <code>[ʃn]</code>. On peut décrire ce qui se produit, mais on ne peut prédire quels mots le subissent. конечно <code>[kɑ ˈɲɛʃ nʌ]</code> (<em>bien sûr</em>) oui; точно <code>[ˈtotʃʲ nʌ]</code> (<em>exactement</em>) non. Considérons aussi сейчас <code>/si ˈtʃʲɑs/</code> (<em>maintenant</em>). Les règles des sections 1 à 7 prévoient un <code>[sʲ]</code> palatalisé devant ⟨е⟩ et un <code>[j]</code> pour ⟨й⟩. Grayson ne donne ni l’un ni l’autre&#160;: une tradition bien ancrée a dépalatalisé le <code>[s]</code>, et sa transcription ne comporte pas de glide (Grayson 2012, p. 288). Il donne aussi <code>/se ˈtʃʲɑs/</code>.</p>
 
 						<p>Ces cas occupent deux paliers distincts au-delà des règles phonologiques. Dans l’un, la cause est connue mais son application est imprévisible. Dans l’autre, le mécanisme est descriptible mais son occurrence est gouvernée par le lexique. Dans les deux, le fil conducteur tient à l’étymologie et à la tradition. On peut nommer la cause après coup. On ne peut engendrer la règle d’avance.</p>
 
@@ -2923,7 +2923,7 @@
 							<tbody>
 								<tr><td>Interpalatal</td><td>Palatalized consonant</td><td>Palatalized consonant</td><td>дверь [dʲvʲ<strong>e</strong>rʲ]</td></tr>
 								<tr><td>Always-hard</td><td>⟨ж⟩, ⟨ш⟩, or ⟨ц⟩</td><td>Palatalized consonant</td><td>шесть [ʃ<strong>e</strong>sʲtʲ]</td></tr>
-								<tr><td>Initial ⟨э⟩</td><td>Nothing (word-initial)</td><td>Palatalized consonant</td><td>эти [ˈ<strong>e</strong>tʲi]</td></tr>
+								<tr><td>Initial ⟨э⟩</td><td>Nothing (word-initial)</td><td>Palatalized consonant</td><td>эти [ˈ<strong>e</strong> tʲi]</td></tr>
 							</tbody>
 						</table>
 
@@ -3045,7 +3045,7 @@
 
 						<h4 id="learn-u4-ikanye">⟨е⟩ and ⟨я⟩ reduce toward [ɪ].</h4>
 
-						<p>Ikanye is the parallel process for ⟨е⟩ and ⟨я⟩ after a palatalized consonant. Unlike akanye, where position relative to stress creates a hierarchy, ikanye is simpler: both letters reduce to <code>[ɪ]</code> in any unstressed position. In весна <code>[vʲɪ ˈsnɑ]</code> (spring), the unstressed ⟨е⟩ after palatalized ⟨в⟩ reduces to <code>[ɪ]</code>.</p>
+						<p>Ikanye is the parallel process for ⟨е⟩ and ⟨я⟩ after a palatalized consonant. Unlike akanye, where position relative to stress creates a hierarchy, ikanye is simpler: both letters reduce to <code>[ɪ]</code> in any unstressed position. In весна <code>[vʲɪs ˈnɑ]</code> (spring), the unstressed ⟨е⟩ after palatalized ⟨в⟩ reduces to <code>[ɪ]</code>.</p>
 
 						<p>Two refinements qualify this rule:</p>
 
@@ -3283,7 +3283,7 @@
 						<tr><td>обед</td><td>⟨д⟩ → <code>[t]</code></td><td><code>[ɑ ˈbʲɛt]</code></td><td>lunch</td></tr>
 						<tr><td>нож</td><td>⟨ж⟩ → <code>[ʃ]</code></td><td><code>[noʃ]</code></td><td>a knife</td></tr>
 						<tr><td>глаз</td><td>⟨з⟩ → <code>[s]</code></td><td><code>[ɡɫɑs]</code></td><td>an eye</td></tr>
-						<tr><td>князь</td><td>⟨зь⟩ → <code>[sʲ]</code></td><td><code>[kʲnɑsʲ]</code></td><td>a prince</td></tr>
+						<tr><td>князь</td><td>⟨зь⟩ → <code>[sʲ]</code></td><td><code>[kɲasʲ]</code></td><td>a prince</td></tr>
 						<tr><td>кровь</td><td>⟨вь⟩ → <code>[fʲ]</code></td><td><code>[krofʲ]</code></td><td>blood</td></tr>
 						</tbody>
 						</table>
@@ -3459,8 +3459,8 @@
 						<tr><td>⟨ё⟩ palatalizes + [o]</td><td>⟨о⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds [o] (always stressed).</td><td>тёмный [ˈtʲom nɨj] (“dark”) vs том [tom] (“tome”)</td></tr>
 						<tr><td>⟨ю⟩ palatalizes + [u]</td><td>⟨у⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds [u] (stressed or unstressed).</td><td>тюк [tʲuk] (“bale”) vs тук [tuk] (“knock”)</td></tr>
 						<tr><td>⟨и⟩ palatalizes + [i]</td><td>⟨ы⟩ [ɨ] after hard consonant</td><td>Palatalizes the preceding consonant; the vowel sounds [i].</td><td>мир [mʲir] (“world”)</td></tr>
-						<tr><td>⟨ь⟩ (soft sign)</td><td>⟨ъ⟩ (hard sign)</td><td>Palatalizes the consonant to its left. Produces no sound of its own.</td><td>мать [mɑtʲ] (“mother”) vs подъезд [pɑdˈjɛst]</td></tr>
-						<tr><td>⟨ч⟩, ⟨щ⟩ (always-soft)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (always-hard)</td><td>Inherently palatalized; may palatalize many (but not all) preceding consonants in a cluster.</td><td>мальчик [ˈmɑlʲtʃʲik] (“boy”)</td></tr>
+						<tr><td>⟨ь⟩ (soft sign)</td><td>⟨ъ⟩ (hard sign)</td><td>Palatalizes the consonant to its left. Produces no sound of its own.</td><td>мать [mɑtʲ] (“mother”) vs подъезд [pɑd ˈjɛst]</td></tr>
+						<tr><td>⟨ч⟩, ⟨щ⟩ (always-soft)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (always-hard)</td><td>Inherently palatalized; may palatalize many (but not all) preceding consonants in a cluster.</td><td>мальчик [ˈmɑlʲ tʃʲik] (“boy”)</td></tr>
 						<tr><td>Already-palatalized consonant</td><td>—</td><td>Spreads palatalization leftward through a cluster (regressive assimilation), until a boundary stops it.</td><td>гость [ɡosʲtʲ] (“guest”)</td></tr>
 						</tbody>
 						</table>
@@ -3560,7 +3560,7 @@
 						<td>A spelling-based boundary that blocks
 						palatalization from reaching the consonant to its left. Exception: ⟨в⟩,
 						⟨с⟩, and ⟨з⟩ do palatalize before ⟨ъ⟩.</td>
-						<td>подъезд [pɑdˈjɛst]: the ⟨ъ⟩ prevents ⟨е⟩ from
+						<td>подъезд [pɑd ˈjɛst]: the ⟨ъ⟩ prevents ⟨е⟩ from
 						palatalizing ⟨д⟩. Compare съезд [sʲjɛst]: the ⟨с⟩ palatalizes because it is
 						one of the three exception consonants.</td>
 						</tr>
@@ -3569,7 +3569,7 @@
 						<td>Not a wall but a reset. When a second
 						indicator letter or soft sign appears, it establishes a new, independent
 						point of regressive influence.</td>
-						<td>сестрёнка [sʲi ˈsʲtʲrʲon kɑ]: the ё
+						<td>сестрёнка [sʲisʲtʲ ˈrʲon kɑ]: the ё
 						palatalizes the cluster стр; the ⟨е⟩ is a separate agent that palatalizes
 						the initial ⟨с⟩ independently.</td>
 						</tr>
@@ -3741,14 +3741,14 @@
 						⟨л⟩. Palatalization cannot spread further left because the vowel ⟨о⟩ is a
 						boundary. It cannot spread right because ⟨ш⟩ is always hard: impervious,
 						functioning as a wall (6.3).</p>
-						<p><strong>сестрёнка → [sʲi ˈsʲtʲrʲon kɑ].</strong> The ⟨ё⟩ palatalizes
+						<p><strong>сестрёнка → [sʲisʲtʲ ˈrʲon kɑ].</strong> The ⟨ё⟩ palatalizes
 						the cluster to its left: ⟨р⟩, then ⟨т⟩, then ⟨с⟩. Each palatalized consonant
 						becomes an agent for the next, spreading regressively until the vowel
 						boundary. The unstressed ⟨е⟩ in the first syllable is also preceded by a
 						palatalized ⟨с⟩, making it interpalatal; it reduces to [i]. The ⟨к⟩ does not
 						palatalize because the ⟨а⟩ that follows it is not a palatalizing
 						agent.</p>
-						<p><strong>симметрический → [sʲi mʲmʲi ˈtʲrʲi tʃʲɪ skɨj].</strong> Full
+						<p><strong>симметрический → [sʲi mʲmʲitʲ ˈrʲi tʃʲɪs kɨj].</strong> Full
 						cluster palatalization across multiple syllables, following the Old
 						Muscovite stage tradition. The ending ⟨-ский⟩ routes to [skɨj], not [sʲkʲij], by
 						lyric diction convention (Grayson 2012, pp. 301–303; see “Velar-i [ɨ]” below): the velar-i [ɨ]
@@ -3865,10 +3865,10 @@
 
 						<p>In the roots ⟨мягк-⟩ and ⟨лёгк-⟩ and their derivatives, ⟨г⟩ before ⟨к⟩ or ⟨ч⟩ devoices to <code>[x]</code> (<code>[xʲ]</code> before a soft ⟨к⟩) rather than to its usual partner <code>[k]</code>:</p>
 
-						<p>⟨гк⟩ → <code>[xk]</code>: мягко <code>[ˈmʲɑxkʌ]</code>, легко <code>[lʲɪxˈko]</code><br/>
-						⟨гч⟩ → <code>[xtʃʲ]</code>: легче <code>[ˈlʲɛxtʃʲɪ]</code>, мягче <code>[ˈmʲɑxtʃʲɪ]</code></p>
+						<p>⟨гк⟩ → <code>[xk]</code>: мягко <code>[ˈmʲɑx kʌ]</code>, легко <code>[lʲɪx ˈko]</code><br/>
+						⟨гч⟩ → <code>[xtʃʲ]</code>: легче <code>[ˈlʲɛx tʃʲɪ]</code>, мягче <code>[ˈmʲɑx tʃʲɪ]</code></p>
 
-						<p>Grayson names these the мягко [ˈmʲɑxkʌ] (<em>softly</em>) rule and the легче [ˈlʲɛxtʃʲɪ] (<em>lighter; easier</em>) rule (Grayson 2012, pp. 240–241). They are rules-of-one, specific to these root words and their derivatives, and they apply only within the word, not across word boundaries.</p>
+						<p>Grayson names these the мягко [ˈmʲɑx kʌ] (<em>softly</em>) rule and the легче [ˈlʲɛx tʃʲɪ] (<em>lighter; easier</em>) rule (Grayson 2012, pp. 240–241). They are rules-of-one, specific to these root words and their derivatives, and they apply only within the word, not across word boundaries.</p>
 
 						<p>Section 5 introduced final devoicing (as in German): a voiced obstruent loses its voicing at the end of a word. When the next word follows without a break, it can keep its voicing; Section 7.4 gives the cases.</p>
 
@@ -3905,10 +3905,10 @@
 						<table>
 						<thead><tr><th>Type</th><th>Cyrillic</th><th>IPA</th><th>Gloss</th></tr></thead>
 						<tbody>
-						<tr><td>Proclitic</td><td>в саду</td><td><code>[fsɑˈdu]</code></td><td>in the garden</td></tr>
-						<tr><td>Proclitic</td><td>к Дмитрию</td><td><code>[ɡ ˈdʲmʲitʲrʲiju]</code></td><td>to Dmitri</td></tr>
+						<tr><td>Proclitic</td><td>в саду</td><td><code>[fsɑ ˈdu]</code></td><td>in the garden</td></tr>
+						<tr><td>Proclitic</td><td>к Дмитрию</td><td><code>[ˈɡdʲmʲitʲ rʲi ju]</code></td><td>to Dmitri</td></tr>
 						<tr><td>Enclitic</td><td>кот бы</td><td><code>[ˈkod bɨ]</code></td><td>a tomcat could</td></tr>
-						<tr><td>Enclitic</td><td>если б мог</td><td><code>[ˈjesʲlʲi b mok]</code></td><td>if one could</td></tr>
+						<tr><td>Enclitic</td><td>если б мог</td><td><code>[ˈjesʲ lʲib ˈmok]</code></td><td>if one could</td></tr>
 						</tbody>
 						</table>
 
@@ -3951,10 +3951,10 @@
 
 						<!-- RULED by Dann, 2026-12-25 (04:04 UTC): the English in Dann's own words, the French approved. -->
 						<p>The table ends голландский in <code>/sʲkʲij/</code>, but TEXT shows it as <code>[s kɨj]</code>. Both forms are valid. In lyric diction it is wiser to prepare the stuffier <code>[kɨj]</code> ending, but please remain flexible if your coach should ask you for <code>[kʲij]</code> instead (Grayson 2012, p. 303).</p>
-						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>heart</em>): the ⟨д⟩ is silent.</p>
-						<p><strong>поздно</strong> [ˈpoznʌ] (<em>late</em>): the ⟨д⟩ is silent.</p>
-						<p><strong>солнце</strong> [ˈsontsɨ] (<em>sun</em>): the ⟨л⟩ is silent.</p>
-						<p><strong>здравствуйте</strong> [ˈzdrɑstvujtʲɪ] (<em>hello</em>): the first ⟨в⟩ is silent.</p>
+						<p><strong>сердце</strong> [ˈsʲɛr tsɨ] (<em>heart</em>): the ⟨д⟩ is silent.</p>
+						<p><strong>поздно</strong> [ˈpoz nʌ] (<em>late</em>): the ⟨д⟩ is silent.</p>
+						<p><strong>солнце</strong> [ˈson tsɨ] (<em>sun</em>): the ⟨л⟩ is silent.</p>
+						<p><strong>здравствуйте</strong> [ˈzdrɑst vuj tʲɪ] (<em>hello</em>): the first ⟨в⟩ is silent.</p>
 
 						<h4 id="learn-u7-mergers">Mergers and Acquisitions</h4>
 
@@ -3987,8 +3987,8 @@
 						<table>
 						<thead><tr><th>Cluster</th><th>Reading</th><th>Examples</th></tr></thead>
 						<tbody>
-						<tr><td>⟨чн⟩</td><td><code>[ʃn]</code></td><td>скучный <code>[ˈsku ʃnɨj]</code>, скучно <code>[ˈsku ʃnʌ]</code>, конечно <code>[kɑ ˈɲɛ ʃnʌ]</code></td></tr>
-						<tr><td>⟨чт⟩</td><td><code>[ʃt]</code></td><td>что <code>[ʃto]</code>, чтобы <code>[ˈʃto bɨ]</code>, ничто <code>[ɲi ˈʃto]</code></td></tr>
+						<tr><td>⟨чн⟩</td><td><code>[ʃn]</code></td><td>скучный <code>[ˈskuʃ nɨj]</code>, скучно <code>[ˈskuʃ nʌ]</code>, конечно <code>[kɑ ˈɲɛʃ nʌ]</code></td></tr>
+						<tr><td>⟨чт⟩</td><td><code>[ʃt]</code></td><td>что <code>[ʃto]</code>, чтобы <code>[ˈʃto bɨ]</code>, ничто <code>[ɲiʃ ˈto]</code></td></tr>
 						</tbody>
 						</table>
 						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED (lane 201). -->
@@ -4023,7 +4023,7 @@
 
 						<p><strong>Across the boundary.</strong> Transcribe в саду (in the garden). The proclitic ⟨в⟩ has devoiced to <code>[f]</code> before the voiceless <code>[s]</code> of its host word. Now transcribe к Дмитрию (to Dmitri). The proclitic ⟨к⟩ has voiced to <code>[ɡ]</code> before the voiced ⟨д⟩.</p>
 
-						<p><strong>Deletion.</strong> Transcribe сердце [ˈsʲɛrtsɨ] (<em>heart</em>), солнце [ˈsontsɨ] (<em>sun</em>), and поздно [ˈpoznʌ] (<em>late</em>). In each word, count the consonants in the Cyrillic line, then count them in the IPA line. A consonant that the spelling preserves has been silently dropped.</p>
+						<p><strong>Deletion.</strong> Transcribe сердце [ˈsʲɛr tsɨ] (<em>heart</em>), солнце [ˈson tsɨ] (<em>sun</em>), and поздно [ˈpoz nʌ] (<em>late</em>). In each word, count the consonants in the Cyrillic line, then count them in the IPA line. A consonant that the spelling preserves has been silently dropped.</p>
 
 						<p><strong>Merger.</strong> Transcribe сжигать (to burn). Two consonants, ⟨сж⟩, have merged into a single lengthened <code>[ʒː]</code>. Now transcribe мужчина (man). The cluster ⟨жч⟩ reads as <code>[ʃʲʃʲ]</code>. Transcribe боится (is afraid). The reflexive ending ⟨-тся⟩ reads as <code>[tːsʌ]</code>.</p>
 
@@ -4051,7 +4051,7 @@
 
 						<p>But not every correct pronunciation in Russian lyric diction is derivable from rules this way. Some established pronunciations rest on observed practice alone.</p>
 
-						<p>Consider a few cases. Final devoicing is a phonological rule: learn it once, apply it everywhere, as in зуб <code>[zup]</code> (<em>tooth</em>). But скучно <code>[ˈsku ʃnʌ]</code> (<em>boring</em>) is something totally different: the plosive component <code>[t]</code> of the affricate ⟨ч⟩ <code>[tʃʲ]</code> elides, leaving <code>[ʃn]</code>. We can describe what happens, but we cannot predict which words undergo it. конечно <code>[kɑ ˈɲɛ ʃnʌ]</code> (<em>of course</em>) does; точно <code>[ˈtotʃʲ nʌ]</code> (<em>exactly</em>) does not. Or consider сейчас <code>/si ˈtʃʲɑs/</code> (<em>now</em>). The rules of Sections 1–7 predict a soft <code>[sʲ]</code> before ⟨е⟩ and a <code>[j]</code> for ⟨й⟩. Grayson gives neither: a strong tradition has depalatalized the <code>[s]</code>, and his transcription carries no glide (Grayson 2012, p. 288). He also prints <code>/se ˈtʃʲɑs/</code>.</p>
+						<p>Consider a few cases. Final devoicing is a phonological rule: learn it once, apply it everywhere, as in зуб <code>[zup]</code> (<em>tooth</em>). But скучно <code>[ˈskuʃ nʌ]</code> (<em>boring</em>) is something totally different: the plosive component <code>[t]</code> of the affricate ⟨ч⟩ <code>[tʃʲ]</code> elides, leaving <code>[ʃn]</code>. We can describe what happens, but we cannot predict which words undergo it. конечно <code>[kɑ ˈɲɛʃ nʌ]</code> (<em>of course</em>) does; точно <code>[ˈtotʃʲ nʌ]</code> (<em>exactly</em>) does not. Or consider сейчас <code>/si ˈtʃʲɑs/</code> (<em>now</em>). The rules of Sections 1–7 predict a soft <code>[sʲ]</code> before ⟨е⟩ and a <code>[j]</code> for ⟨й⟩. Grayson gives neither: a strong tradition has depalatalized the <code>[s]</code>, and his transcription carries no glide (Grayson 2012, p. 288). He also prints <code>/se ˈtʃʲɑs/</code>.</p>
 
 						<p>These cases occupy two distinct tiers beyond the phonological rules. In one, the cause is known but its application is unpredictable. In the other, the mechanism is describable but its occurrence is lexically governed. In both, the through-line is etymology and tradition. We can name the cause after the fact. We cannot generate the rule before the fact.</p>
 
