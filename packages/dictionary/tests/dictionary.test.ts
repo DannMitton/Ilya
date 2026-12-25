@@ -11,6 +11,7 @@
  *   1.7  formatGlossForDisplay returns correct curated gloss for тебе
  */
 
+import { setDictionary } from '@ilya/dictionary';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   extractGloss,
@@ -20,7 +21,6 @@ import {
   getLemmaGloss,
   truncateGloss,
   formatGlossForDisplay,
-  setGlossDictionary,
   CURATED_GLOSSES,
   addStressMarkToCyrillic,
 } from '../src/index';
@@ -406,8 +406,8 @@ describe('extractLemmaFromGloss', () => {
 // ===================================================================
 
 describe('getLemmaGloss', () => {
-  beforeEach(() => setGlossDictionary(TEST_DICTIONARY));
-  afterEach(() => setGlossDictionary({}));
+  beforeEach(() => setDictionary(TEST_DICTIONARY));
+  afterEach(() => setDictionary({}));
 
   it('returns semantic gloss for known lemma', () => {
     expect(getLemmaGloss('ходить')).toBe('to walk');
@@ -585,8 +585,8 @@ describe('truncateGloss', () => {
 // ===================================================================
 
 describe('formatGlossForDisplay', () => {
-  beforeEach(() => setGlossDictionary(TEST_DICTIONARY));
-  afterEach(() => setGlossDictionary({}));
+  beforeEach(() => setDictionary(TEST_DICTIONARY));
+  afterEach(() => setDictionary({}));
 
   // -----------------------------------------------------------------
   // Curated gloss priority

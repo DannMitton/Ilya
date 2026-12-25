@@ -18,26 +18,13 @@
  * pure and testable without global state.
  */
 
-import { stripMarks } from './word-marks';
+import { stripMarks, withoutAcute } from './word-marks';
 import { countModernVowelLetters } from './vowel-letters';
-import type { BilingualGloss, GlossLanguage, StressDictionary, DictionaryEntry } from './types';
+import type { BilingualGloss, GlossLanguage, DictionaryEntry } from './types';
+import { entryOf } from './dictionary-store';
 import { CURATED_GLOSSES } from './curated-glosses';
 import { CURATED_FORM_GLOSSES } from './curated-form-glosses';
 import { normalizePoetic } from './poetic-normalizer';
-
-// ---------------------------------------------------------------------------
-// Module-level dictionary reference (for lemma fallback lookups)
-// ---------------------------------------------------------------------------
-
-let _dictionary: StressDictionary = {};
-
-/**
- * Set the dictionary reference used by getLemmaGloss() for lemma fallback.
- * Call this after loading the dictionary, before using formatGlossForDisplay().
- */
-export function setGlossDictionary(dict: StressDictionary): void {
-  _dictionary = dict;
-}
 
 /**
  * Look up the raw dictionary entry for a word, preserving all fields
@@ -54,16 +41,16 @@ export function setGlossDictionary(dict: StressDictionary): void {
  * @returns Raw dictionary entry, array of entries (homographs), or null
  */
 export function lookupFullEntry(word: string): DictionaryEntry | DictionaryEntry[] | null {
-  const clean = stripMarks(word.normalize('NFC').replace(/\u0301/g, ''))
+  const clean = stripMarks(withoutAcute(word))
     .replace(/[-–—]+$/, '')
     .toLowerCase();
-  const entry = _dictionary[clean];
+  const entry = entryOf(clean);
   if (entry) return entry;
 
   // Poetic normalization fallback: try soft-sign contraction rules
   const candidates = normalizePoetic(clean);
   for (const candidate of candidates) {
-    const normalized = _dictionary[candidate];
+    const normalized = entryOf(candidate);
     if (normalized) {
       // Return a shallow copy tagged with provenance (never mutate the dictionary)
       if (Array.isArray(normalized)) {
@@ -322,7 +309,7 @@ export function getLemmaGloss(
 ): string | BilingualGloss | null {
   if (!lemma) return null;
 
-  const entry = _dictionary[lemma.toLowerCase()];
+  const entry = entryOf(lemma.toLowerCase());
   if (!entry) return null;
 
   // Handle homographs: the reading the pointer's stress names, else the first entry

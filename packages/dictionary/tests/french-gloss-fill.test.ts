@@ -1,8 +1,9 @@
 /**
  * Lane 149 (French gloss fill, lane A): A0, A4 fix 1, the machine flag, and the явиться curation.
  */
+import { setDictionary } from '@ilya/dictionary';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { formatGlossForDisplay, formatGlossWithSource, isGrammatical, setGlossDictionary, truncateGloss } from '../src/gloss';
+import { formatGlossForDisplay, formatGlossWithSource, isGrammatical, truncateGloss } from '../src/gloss';
 import type { StressDictionary } from '../src/types';
 
 describe('A0: isGrammatical reads a short gloss cut with a trailing ellipsis', () => {
@@ -24,7 +25,7 @@ describe('A0: isGrammatical reads a short gloss cut with a trailing ellipsis', (
 			собака: { s: 1, e: 'dog', f: 'chien, chienne', p: 'noun', l: 'собака', g: { en: 'dog', fr: 'chien, chienne' } },
 			собакой: { s: 1, e: 'dog', f: 'instrumental…', p: 'noun', l: 'собака', g: { en: 'dog', fr: 'instrumental…' } },
 		};
-		setGlossDictionary(dict);
+		setDictionary(dict);
 		expect(formatGlossForDisplay({ en: 'dog', fr: 'instrumental…' }, 'собака', 'собакой', 'fr')).toBe('chien, chienne');
 	});
 });
@@ -52,7 +53,7 @@ describe('A4 fix 1: no dangling French particle after a comma', () => {
 
 describe('the machine flag travels with the text (formatGlossWithSource)', () => {
 	beforeEach(() => {
-		setGlossDictionary({
+		setDictionary({
 			мимолётный: { s: 2, e: 'fleeting', f: 'fugace', t: 1, p: 'adj', l: 'мимолётный', g: { en: 'fleeting', fr: 'fugace', t: 1 } },
 			мимолётное: { s: 2, e: 'fleeting', f: '', p: 'adj', l: 'мимолётный', g: { en: 'fleeting', fr: '' } },
 			лес: { s: 0, e: 'forest', f: 'forêt', p: 'noun', l: 'лес', g: { en: 'forest', fr: 'forêt' } },

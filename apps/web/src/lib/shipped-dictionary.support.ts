@@ -8,9 +8,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { setSingerSupplement, setStressDictionary } from '@ilya/phonology';
 import { setBlurbData } from '@ilya/blurb';
-import { CompactDictionary, compactDictionaryRecord, setGlossDictionary } from '@ilya/dictionary';
+import { CompactDictionary, compactDictionaryRecord, setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { installHomographEntries } from './loader';
 
 const DATA = join(__dirname, '../../static/data');
@@ -18,8 +17,7 @@ const json = (file: string) => JSON.parse(readFileSync(join(DATA, file), 'utf8')
 const manifest = json('dictionary-manifest.json');
 
 function hand(dictionary: Record<string, any>): Record<string, any> {
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
+	setDictionary(dictionary);
 	setSingerSupplement(json('singer-supplement.json'));
 	return dictionary;
 }

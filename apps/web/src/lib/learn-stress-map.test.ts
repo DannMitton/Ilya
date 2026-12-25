@@ -5,18 +5,16 @@
  * WHEN IT FAILS: the figure was edited by hand or the engine changed. Copy the engine's output into the figure (never
  * hand-write IPA), or fix the engine if it is wrong. It reads `LearnStressMap.svelte` and `pipeline.ts` only.
  */
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import { loadShippedDictionary } from './shipped-dictionary.support';
 
 beforeAll(() => void loadShippedDictionary(), 30_000);
 afterAll(() => {
-	setStressDictionary({});
-	setGlossDictionary({});
+	setDictionary({});
 	setSingerSupplement({});
 });
 

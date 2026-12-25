@@ -41,8 +41,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, softnessOfReason } from '@ilya/phonology';
-import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '@ilya/dictionary';
+import { softnessOfReason } from '@ilya/phonology';
+import { CompactDictionary, compactDictionaryRecord, setDictionary } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import { loadShardDictionary } from '../shipped-dictionary.support';
 
@@ -178,14 +178,12 @@ describe('processText approval: 40-line public-domain art-song corpus', () => {
 		const record = compactDictionaryRecord(reader);
 		const plainCount = entryCount;
 		try {
-			setStressDictionary(record);
-			setGlossDictionary(record);
+			setDictionary(record);
 			entryCount = reader.size;
 			await expect(renderCorpus()).toMatchFileSnapshot('./__approved__/ipa-corpus.txt');
 		} finally {
 			entryCount = plainCount;
-			setStressDictionary(plainDictionary);
-			setGlossDictionary(plainDictionary);
+			setDictionary(plainDictionary);
 		}
 	}, 30_000);
 

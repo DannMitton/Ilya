@@ -1,5 +1,5 @@
 /** Where a word's stress is found: the singer supplement, then the dictionary, then the same word with ё put back (out of `engine.ts`). */
-import { stripMarks } from '@ilya/dictionary';
+import { entryOf, stripMarks, supplementOf, withoutAcute } from '@ilya/dictionary';
 import { findYoSpelling, yieldsToYo } from './yo-restoration';
 
 /** Result of a stress dictionary lookup */
@@ -13,22 +13,6 @@ export interface StressLookupResult {
   allEntries?: any[];
   canonicalForm: string;
   originalInput?: string;
-}
-
-/** Stress dictionary — 1.29M-word Russian dictionary with stress markings */
-let STRESS_DICTIONARY: Record<string, any> = {};
-
-/** Singer supplement — high-frequency vocabulary overrides */
-let SINGER_SUPPLEMENT: Record<string, any> = {};
-
-/** Inject the main stress dictionary (called by @ilya/dictionary after load) */
-export function setStressDictionary(dict: Record<string, any>): void {
-  STRESS_DICTIONARY = dict;
-}
-
-/** Inject the singer supplement (called by @ilya/dictionary after load) */
-export function setSingerSupplement(supp: Record<string, any>): void {
-  SINGER_SUPPLEMENT = supp;
 }
 
 /** One dictionary entry, short keys or long, as a lookup result for the spelling `cleanWord`. */
@@ -66,23 +50,23 @@ function normalizeEntry(entry: any, cleanWord: string, source: string): StressLo
 
 /** The dictionary's answer for a word, with its first reading where it is a homograph; null where nothing lists it. */
 export function lookupStress(word: string): StressLookupResult | null {
-  const cleanWord = stripMarks(word.normalize('NFC').replace(/\u0301/g, '')).toLowerCase();
+  const cleanWord = stripMarks(withoutAcute(word)).toLowerCase();
 
-  // Phase 1: Check SINGER_SUPPLEMENT first (authoritative overrides)
+  // Phase 1: The supplement first (authoritative overrides)
   // This catches critical corrections like и→"and" (not "the tenth letter")
-  const supplementEntry = SINGER_SUPPLEMENT[cleanWord];
+  const supplementEntry = supplementOf(cleanWord);
   if (supplementEntry) {
     return normalizeEntry(supplementEntry, cleanWord, 'supplement');
   }
 
   // Phase 1b: dictionary. A dotless spelling (stress −1, or Wiktionary's alternative spelling) yields to a stressed ё-spelling (lane 160, yo-restoration.ts)
-  const exactEntry = STRESS_DICTIONARY[cleanWord];
+  const exactEntry = entryOf(cleanWord);
   if (exactEntry && !yieldsToYo(cleanWord, exactEntry)) return normalizeEntry(exactEntry, cleanWord, 'dictionary');
 
   // Phase 2: ё-restoration. Publishers often print ⟨е⟩ where ⟨ё⟩ belongs
-  const yoWord = findYoSpelling(cleanWord, (w) => STRESS_DICTIONARY[w] || SINGER_SUPPLEMENT[w], !!exactEntry);
+  const yoWord = findYoSpelling(cleanWord, (w) => entryOf(w) || supplementOf(w), !!exactEntry);
   if (yoWord) {
-    const result = normalizeEntry(STRESS_DICTIONARY[yoWord] || SINGER_SUPPLEMENT[yoWord], cleanWord, 'yo-restored');
+    const result = normalizeEntry(entryOf(yoWord) || supplementOf(yoWord), cleanWord, 'yo-restored');
     if (result) { result.canonicalForm = yoWord; result.originalInput = cleanWord; }
     return result;
   }
@@ -93,7 +77,7 @@ export function lookupStress(word: string): StressLookupResult | null {
   // If user types ёлка but dictionary has елка, try that
   if (cleanWord.includes('ё')) {
     const normalizedWord = cleanWord.replace(/ё/g, 'е');
-    const normalizedEntry = STRESS_DICTIONARY[normalizedWord] || SINGER_SUPPLEMENT[normalizedWord];
+    const normalizedEntry = entryOf(normalizedWord) || supplementOf(normalizedWord);
     if (normalizedEntry) {
       const result = normalizeEntry(normalizedEntry, cleanWord, 'yo-normalized');
       if (result) {

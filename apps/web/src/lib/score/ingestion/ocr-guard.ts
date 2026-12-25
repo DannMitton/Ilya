@@ -78,7 +78,7 @@ export function passesRussianGuard(text: string, isKnownWord: (token: string) =>
 /**
  * N.146 step 2b. Every `isKnownWord` call is `GraysonEngine.lookupStress`,
  * and that reads a dictionary the app injects asynchronously
- * (`loader.ts`'s `setStressDictionary`) -- BEFORE it has loaded, every word
+ * (`loader.ts`'s `setDictionary`) -- BEFORE it has loaded, every word
  * looks unknown, and a real Russian poem dropped during that window would
  * read as garble. This is not a hypothetical: the desk found it live in the
  * tree (`loader.ts:655`, `+page.svelte:2882-2887`) the same day step 2

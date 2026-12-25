@@ -3,17 +3,15 @@
  * and join the word they govern, as из and под do when printed apart (Grayson p. 334). Entries: `cliticData` in
  * packages/phonology/src/engine.ts, keyed as `cleanWord` spells them, without the hyphen.
  */
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import { loadShippedDictionary } from './shipped-dictionary.support';
 
 
 beforeAll(() => void loadShippedDictionary());
 afterAll(() => {
-	setStressDictionary({});
-	setGlossDictionary({});
+	setDictionary({});
 	setSingerSupplement({});
 });
 

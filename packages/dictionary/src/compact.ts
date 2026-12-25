@@ -779,9 +779,8 @@ export function isCompactDictionary(value: unknown): value is CompactDictionary 
 }
 
 /**
- * Lane 146b. The reader as the plain record that `setStressDictionary` and
- * `setGlossDictionary` hold, so the six lookup lines (`engine.ts` three,
- * `gloss.ts` three) read it unchanged: `record[word]` is `reader.get(word)`.
+ * Lane 146b. The reader as the plain record that `setDictionary` holds
+ * (`dictionary-store.ts`), so every lookup reads it unchanged: `record[word]` is `reader.get(word)`.
  * Only string keys answer; `constructor` and `__proto__` answer `undefined`
  * (the null prototype), the one intended difference named above. Nothing
  * enumerates the dictionary, so the record lists no keys: take the size from

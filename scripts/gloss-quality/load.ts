@@ -1,5 +1,6 @@
 import fs from 'node:fs';
-import { setGlossDictionary, formatGlossWithSource } from './src/gloss.ts';
+import { formatGlossWithSource } from './src/gloss.ts';
+import { setDictionary } from './src/dictionary-store.ts';
 export const D = '/home/user/ilya/data/';
 export const dict: any = {};
 export const full: Map<string, any> = new Map();
@@ -17,7 +18,7 @@ for (const f of ['dictionary.83709634-gloss-a.json','dictionary.83709634-gloss-b
     const [w, e] = JSON.parse(t); full.set(w, e);
   }
 }
-setGlossDictionary(dict);
+setDictionary(dict);
 export function show(w: string) {
   let e = dict[w] ?? dict[w.replace(/ё/g,'е')];
   if (!e) return null;

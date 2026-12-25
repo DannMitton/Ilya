@@ -2,9 +2,8 @@
  * Lane 186, with the REAL compact dictionary the app loads: «все» reads всё where the line allows no plural, and stays
  * все where a plural stands. Every line here is from the poem library. Rule: `vse-yo.ts`.
  */
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { processText, wordGrid } from '$lib/pipeline';
 import { applyYoToggles } from '$lib/yo-swap';
 import type { YoToggle } from '$lib/types';
@@ -13,8 +12,7 @@ import { loadShippedDictionary } from './shipped-dictionary.support';
 
 beforeAll(() => void loadShippedDictionary());
 afterAll(() => {
-	setStressDictionary({});
-	setGlossDictionary({});
+	setDictionary({});
 	setSingerSupplement({});
 });
 

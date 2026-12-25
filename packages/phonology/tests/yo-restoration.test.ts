@@ -3,8 +3,9 @@
  * Entries are copied from data/dictionary.83709634-*.json (fields s, l only).
  * The real-dictionary pins live in apps/web/src/lib/yo-restoration.test.ts.
  */
+import { setDictionary } from '@ilya/dictionary';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { GraysonEngine, setStressDictionary } from '../src/index';
+import { GraysonEngine } from '../src/index';
 import { findYoSpelling, isStresslessEntry, yieldsToYo } from '../src/yo-restoration';
 import { YO_ALTERNATIVE_SPELLINGS } from '../src/yo-alternative-spellings';
 
@@ -21,8 +22,8 @@ const DICT: Record<string, { s: number; l: string }> = {
   ведомый: { s: -1, l: 'ведомый' }, вёдомый: { s: -1, l: 'вёдомый' },
 };
 
-beforeAll(() => setStressDictionary(DICT));
-afterAll(() => setStressDictionary({}));
+beforeAll(() => setDictionary(DICT));
+afterAll(() => setDictionary({}));
 
 describe('isStresslessEntry', () => {
   it('is true only for a single entry with stress −1', () => {
@@ -86,8 +87,8 @@ describe('lookupStress prefers the ё-spelling over a stressless е-entry', () =
     expect(GraysonEngine.lookupStress('ведомый')!.source).toBe('dictionary');
   });
   it('still restores a word the dictionary lacks in its е-spelling', () => {
-    setStressDictionary({ ёлка: { s: 0, l: 'ель' } });
+    setDictionary({ ёлка: { s: 0, l: 'ель' } });
     expect(GraysonEngine.lookupStress('елка')!.canonicalForm).toBe('ёлка');
-    setStressDictionary(DICT);
+    setDictionary(DICT);
   });
 });

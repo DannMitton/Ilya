@@ -15,7 +15,10 @@ export {
 } from './vowel-letters';
 
 // The marks around a word: the one list
-export { stripMarks, stripDashes, isMark, endsInMark, TRAILING_MARKS } from './word-marks';
+export { withoutAcute, stripMarks, stripDashes, isMark, endsInMark, TRAILING_MARKS } from './word-marks';
+
+// The dictionary and the supplement, held once
+export { setDictionary, setSingerSupplement, entryOf, supplementOf } from './dictionary-store';
 
 // Gloss pipeline
 export {
@@ -28,7 +31,6 @@ export {
   truncateGloss,
   formatGlossForDisplay,
   formatGlossWithSource,
-  setGlossDictionary,
   lookupFullEntry,
 } from './gloss';
 
@@ -36,10 +38,8 @@ export {
 export { CLITIC_GLOSSES } from './clitic-glosses';
 
 // Poetic form normalisation
-export {
-  normalizePoetic,
-  restoreCasing,
-} from './poetic-normalizer';
+export { normalizePoetic } from './poetic-normalizer';
+export { applyCasePattern, restoreCasing } from './casing';
 
 // Old and poetic forms that take their stress from the listed form they stand for
 export { wordTwin, markedTwin } from './word-twins';
@@ -77,5 +77,6 @@ export type {
   BilingualGloss,
   GlossLanguage,
   DictionaryEntry,
+  StressDictionary,
 } from './types';
 

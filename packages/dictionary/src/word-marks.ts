@@ -19,6 +19,9 @@ const DASHES = new RegExp(`[${HYPHENS}\\u2013\\u2014]`, 'g');
 const ONE_MARK = new RegExp(`^[${MARKS}${SINGLE_QUOTES}${HYPHENS}]$`);
 const ENDS_IN_MARK = new RegExp(`[${MARKS}${SINGLE_QUOTES}]$`);
 
+/** The word without the acute that marks a stress. A letter typed in two parts is joined first, so ё and й stay themselves. */
+export const withoutAcute = (word: string): string => word.normalize('NFC').replace(/\u0301/g, '');
+
 /** The word without its punctuation. Hyphens stay, and so does an apostrophe inside the word. */
 export const stripMarks = (word: string): string => word.replace(ANY_MARK, '').replace(EDGE_QUOTES, '');
 

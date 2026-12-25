@@ -10,7 +10,6 @@
  * @module @ilya/phonology
  */
 import { stripMarks } from '@ilya/dictionary';
-import { applyCasePattern } from './case-pattern';
 import { CLITIC_DATA, ENCLITICS, PROCLITICS } from './clitic-data';
 import { applyCrossWordAssimilation, getFinalConsonant, getInitialConsonant } from './cross-word-voicing';
 import type { EngineConfig, TranscriptionResult } from './engine-types';
@@ -25,7 +24,7 @@ export * from './engine-types';
 export type { TranscriptionLogEntry } from './log-entry';
 export { applyNotationPreferences, type NotationPreferences } from './notation-preferences';
 export type { SpecialClusterInfo } from './special-clusters';
-export { setSingerSupplement, setStressDictionary, type StressLookupResult } from './stress-lookup';
+export type { StressLookupResult } from './stress-lookup';
 export type { VowelPosition } from './letter-sounds';
 
 export const GraysonEngine = {
@@ -35,7 +34,6 @@ export const GraysonEngine = {
   specialClusters: SPECIAL_CLUSTERS,
   findSpecialClusters,
   lookupStress,
-  applyCasePattern,
   syllabify,
   findYoSyllable,
   transcribe,

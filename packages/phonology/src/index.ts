@@ -20,8 +20,6 @@ export {
   GraysonEngine,
   transcribeWord,
   applyNotationPreferences,
-  setStressDictionary,
-  setSingerSupplement,
   DEFAULT_ENGINE_CONFIG,
 } from './engine';
 

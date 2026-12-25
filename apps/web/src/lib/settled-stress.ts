@@ -10,7 +10,7 @@
  * about, never the "is this a word?" probe that typed hyphens and scan repairs use (`knownForm`), so what those decide does not move.
  */
 import { GraysonEngine, type StressLookupResult } from '@ilya/phonology';
-import { correctedWord, countModernVowelLetters, EXACT_WORDS, exactWord, hasAbolishedLetter, lookupFullEntry, markedTwin, restoreCasing, wordTwin } from '@ilya/dictionary';
+import { correctedWord, countModernVowelLetters, EXACT_WORDS, exactWord, hasAbolishedLetter, lookupFullEntry, markedTwin, restoreCasing, wordTwin, applyCasePattern } from '@ilya/dictionary';
 
 interface Reading {
 	bareWord: string;
@@ -74,7 +74,7 @@ export function restoredCompound(token: string, build: (part: string) => BuiltPa
 	if (pieces.length < 2 || !/е/iu.test(token)) return null;
 	const letters = token.replace(LETTERS_AND_HYPHEN, '');
 	const listed = markedTwin(letters.toLowerCase(), lookupFullEntry);
-	if (listed && listed.word !== letters.toLowerCase()) return token.replace(letters, GraysonEngine.applyCasePattern(letters, listed.word));
+	if (listed && listed.word !== letters.toLowerCase()) return token.replace(letters, applyCasePattern(letters, listed.word));
 	const read = pieces.map((p) => build(p));
 	if (read.some((p) => p.stress < 0 || countModernVowelLetters(p.cleanWord) < 2) || !read.some((p) => p.yoSource === 'yo-restored')) return null;
 	return read.map((p) => p.cyrillic).join('-');

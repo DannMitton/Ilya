@@ -2,9 +2,8 @@
  * Lane 163, with the REAL compact dictionary the app loads: моем, нем, and чем read as моём, нём, and чём
  * straight after a preposition that takes the prepositional case. Rule: `withContextYo` in context-reading.ts.
  */
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import type { YoToggle } from '$lib/types';
 import { loadShippedDictionary } from './shipped-dictionary.support';
@@ -12,8 +11,7 @@ import { loadShippedDictionary } from './shipped-dictionary.support';
 
 beforeAll(() => void loadShippedDictionary());
 afterAll(() => {
-	setStressDictionary({});
-	setGlossDictionary({});
+	setDictionary({});
 	setSingerSupplement({});
 });
 

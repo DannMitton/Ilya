@@ -1,5 +1,5 @@
+import { applyCasePattern } from '@ilya/dictionary';
 import { describe, expect, it } from 'vitest';
-import { GraysonEngine } from '../src/engine';
 
 describe('applyCasePattern: a word whose ё is restored keeps its case and its closing marks', () => {
 	it.each([
@@ -8,6 +8,6 @@ describe('applyCasePattern: a word whose ё is restored keeps its case and its c
 		['зарею”', 'зарёю', 'зарёю”'],
 		['ПУТЕМ!', 'путём', 'ПУТЁМ!'],
 	])('%s with %s is %s', (typed, canonical, shown) => {
-		expect(GraysonEngine.applyCasePattern(typed, canonical)).toBe(shown);
+		expect(applyCasePattern(typed, canonical)).toBe(shown);
 	});
 });

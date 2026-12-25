@@ -45,8 +45,7 @@
  * - Gloss binary unavailable → short glosses remain; the next open retries
  */
 
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '@ilya/dictionary';
+import { CompactDictionary, compactDictionaryRecord, setDictionary, setSingerSupplement, type StressDictionary } from '@ilya/dictionary';
 import { setBlurbData } from '@ilya/blurb';
 import type { BlurbData } from '@ilya/blurb';
 import { messageOf } from './error-message';
@@ -569,12 +568,11 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 			})
 		]);
 
-		// Step 4: Inject into Phase 1 packages. One record over the reader, held
-		// by both packages, as the one plain object was.
+		// Step 4: Inject into Phase 1 packages. One record over the reader, held once,
+		// in the dictionary package (dictionary-store.ts).
 		const dictionary = compactDictionaryRecord(reader);
-		setStressDictionary(dictionary);
-		setSingerSupplement(supplementData);
-		setGlossDictionary(dictionary);
+		setDictionary(dictionary);
+		setSingerSupplement(supplementData as StressDictionary);
 		if (blurbData) setBlurbData(blurbData);
 
 		state.isLoading = false;

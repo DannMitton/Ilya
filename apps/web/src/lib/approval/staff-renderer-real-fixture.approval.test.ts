@@ -21,7 +21,7 @@
  * (`$lib/score/vowel-resolver.ts`): that function runs the fixture's
  * Cyrillic verse through `processText`, which needs Ilya's ~1.29M-word
  * dictionary injected via module-level state
- * (`@ilya/phonology`'s `setStressDictionary`). This suite's other file,
+ * (`@ilya/dictionary`'s `setDictionary`). This suite's other file,
  * `ipa-corpus.approval.test.ts`, injects that real dictionary into the
  * SAME module-level state inside one vitest worker, and vitest's default
  * per-file isolation was not verified strong enough to guarantee this

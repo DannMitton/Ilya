@@ -57,10 +57,3 @@ export interface DictionaryEntry {
  * to either a single entry or an array of entries (homographs).
  */
 export type StressDictionary = Record<string, DictionaryEntry | DictionaryEntry[]>;
-
-/**
- * Singer supplement entry format.
- * Same structure as DictionaryEntry but typically includes
- * hand-curated stress and gloss data for high-frequency vocabulary.
- */
-export type SingerSupplement = Record<string, DictionaryEntry | DictionaryEntry[]>;
