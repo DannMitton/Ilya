@@ -38,11 +38,11 @@ export async function readScan(
 	onProgress?: (p: OmrProgress) => void,
 ): Promise<OmrReadResult> {
 	let inks: ArrayBuffer[];
-	const words: PrintedWord[][] = [];
+	const texts: { words: PrintedWord[]; picture: ArrayBuffer | null }[] = [];
 	try {
 		if (kind === 'pdf') {
 			const { rasterizePdf } = await import('$lib/reader/page-pdf');
-			inks = await rasterizePdf(file, undefined, undefined, (page, printed) => (words[page - 1] = printed));
+			inks = await rasterizePdf(file, undefined, undefined, (page, words, picture) => (texts[page - 1] = { words, picture }));
 		} else {
 			inks = [await toGreyscalePng(file)];
 		}
@@ -50,8 +50,9 @@ export async function readScan(
 		return { ok: false, error: (err as { code?: unknown } | null)?.code === 'PDF_SIGNS_UNDRAWN' ? SIGNS_UNDRAWN : 'bad_input', log: describeError(err) };
 	}
 	const { readScanPages } = await import('./homr-reader');
-	const pages = inks.map((ink) => new Blob([ink], { type: 'image/png' }));
-	pages.forEach((page, i) => keepPrintedWords(page, words[i] ?? []));
+	const png = (ink: ArrayBuffer) => new Blob([ink], { type: 'image/png' });
+	const pages = inks.map(png);
+	pages.forEach((page, i) => texts[i] && keepPrintedWords(page, texts[i].words, texts[i].picture ? png(texts[i].picture) : page));
 	return readScanPages(pages, onProgress);
 }
 
