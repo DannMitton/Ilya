@@ -46,6 +46,8 @@ import { fileURLToPath } from 'node:url';
 const IS_SOURCE = /\.(ts|svelte)$/;
 const IS_TOOL = /\.(ts|mjs|svelte)$/;
 const IS_TEST = /\.(test|spec)\.ts$|\.d\.ts$/;
+/** A test's helper loads fixtures as a test does. */
+const IS_TEST_SUPPORT = /\.(test-)?support\.ts$/;
 /** How far a file may sit under its ceiling before the ceiling must follow it down. */
 export const MAX_SLACK = 25;
 
@@ -155,8 +157,8 @@ export function check(root, config) {
 			if (own && target && target !== own && !MODULES[own].includes(target)) {
 				breaches.push(`MODULE ${file} imports "${spec}". ${own}/ may not import ${target}/.`);
 			}
-			// The other checks skip tests, which may load a package's fixtures directly.
-			if (isTest) continue;
+			// The other checks skip tests and their helpers, which may load a package's fixtures directly.
+			if (isTest || IS_TEST_SUPPORT.test(file)) continue;
 			if (file.startsWith('packages/')) {
 				if (spec.startsWith('$lib') || spec.startsWith('$app') || /(^|\/)apps\//.test(spec)) {
 					breaches.push(`LAYER ${file} imports "${spec}". A package must not depend on the application.`);
