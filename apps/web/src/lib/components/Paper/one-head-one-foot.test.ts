@@ -13,7 +13,7 @@ import { firstPages, laterTextPage } from './draw-page.support';
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
-const markup = read('../../melody/MarkupPane.svelte');
+const markup = read('../../melody/MelodyPane.svelte');
 const insights = read('../../insights/InsightsPane.svelte');
 
 describe('one running head for all three tabs', () => {

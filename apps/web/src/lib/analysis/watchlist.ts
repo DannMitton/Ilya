@@ -40,7 +40,7 @@
  * Dann's, in `i18n.ts` and `watch-copy.ts`.
  *
  * This module is PURE and framework-free, so it is unit-testable the way the
- * parsers are. `MarkupPane` consumes it for the printed band.
+ * parsers are. `MelodyPane` consumes it for the printed band.
  */
 
 import { centsBetween, barNumberOf, isLongSustain, pitchToHz, pitchToMidi, soundedNotes, suggestTranspositions, type AnalyzedScore, type ParsedScore, type TranspositionSuggestion, type VocalLineEvent, type VoiceProfileSnapshot, type VowelResolver } from '@ilya/score-parser';

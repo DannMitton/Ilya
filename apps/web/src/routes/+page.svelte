@@ -75,7 +75,7 @@
 	import { StorageNotices } from '$lib/library/storage-notices.svelte';
 	import { emptySongRecord, LEGACY_SONG_ID } from '$lib/library/types';
 	import { loadDictionary, type LoaderState, poemLibrary } from '$lib/loader';
-	import MarkupPane from '$lib/melody/MarkupPane.svelte';
+	import MelodyPane from '$lib/melody/MelodyPane.svelte';
 	import { transpositionRulerState } from '$lib/melody/transposition-ruler-state.svelte';
 	import { clearScoreFilled, dropTagsForEdits, type MetadataState, onScoreIngested, revertToScoreHeader } from '$lib/metadata-provenance';
 	import { storedWithReading } from '$lib/omr/restore';
@@ -1384,7 +1384,7 @@
 					ondismiss={() => scanBanners.dismiss(key, arg)}
 				/>
 			{/if}
-			<MarkupPane
+			<MelodyPane
 				{phoneLayout}
 				pageSize={paperSize.current}
 				transcribedLines={transcriber.lines}

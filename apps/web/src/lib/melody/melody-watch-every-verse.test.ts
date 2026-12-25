@@ -24,7 +24,7 @@ beforeAll(() => {
 });
 afterAll(() => vi.useRealTimers());
 
-/** MELODY's verse-1 analysis, as `MarkupPane.svelte` derives it for its pages. */
+/** MELODY's verse-1 analysis, as `MelodyPane.svelte` derives it for its pages. */
 function verse1(readingScore: ParsedScore) {
 	const vowel = buildUnderlayResolvers(readingScore, 1, O).vowel;
 	return { vowel, analyzed: resolveAdvice(analyzeScore(scoreInPerformanceOrder(readingScore).score, VOICE, vowel)) };

@@ -76,7 +76,7 @@ const MARKUP_WITHHELD_COPY: Record<Language, string> = {
  * draws at least one note with a timbre analysis (the condition under which
  * the stave's stems are semantic, `staff-renderer.ts`, `a ? a.timbre === 'close'`),
  * so the footer never explains a mark that is not there. The flags come from
- * the render (`channels.withheldIpa` and `analyzed` in `MarkupPane`), which is the only
+ * the render (`channels.withheldIpa` and `analyzed` in `MelodyPane`), which is the only
  * place that knows.
  *
  * The withheld entry carries its circle, and `PageFooter` draws it from
@@ -91,7 +91,7 @@ const MARKUP_WITHHELD_COPY: Record<Language, string> = {
  * placeholder (`AdaptedProfile.generic`, row 166, Fable's amendment 39-5): no filled head is drawn, so its entry
  * ("your pitch of turning for this vowel") is left out.
  */
-export function buildMarkupLegend(
+export function buildMelodyLegend(
 	language: Language,
 	options: { withheldSyllables?: boolean; stems?: boolean; turningHeads?: boolean; hollowHeads?: boolean; filledHeads?: boolean } = {}
 ): LegendItem[] {

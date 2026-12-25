@@ -2,7 +2,7 @@
 import type { Component, ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import InsightsPane from '$lib/insights/InsightsPane.svelte';
-import MarkupPane from '$lib/melody/MarkupPane.svelte';
+import MelodyPane from '$lib/melody/MelodyPane.svelte';
 import type { NotationPreferences } from '@ilya/phonology';
 import type { Language } from '$lib/i18n';
 import SubsequentPage from './SubsequentPage.svelte';
@@ -27,7 +27,7 @@ export const firstTextPage = (language: Language, over: Partial<ComponentProps<t
 /** Each document's first page, with no score and no voice. */
 export const firstPages = {
 	TEXT: (language: Language) => firstTextPage(language),
-	MELODY: (language: Language) => html(MarkupPane, { formants: {}, language, notationPrefs }),
+	MELODY: (language: Language) => html(MelodyPane, { formants: {}, language, notationPrefs }),
 	INSIGHTS: (language: Language) => html(InsightsPane, { formants: {}, language }),
 };
 

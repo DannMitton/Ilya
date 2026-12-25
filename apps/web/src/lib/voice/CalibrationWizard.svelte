@@ -93,7 +93,7 @@
 	}: CalibrationWizardProps = $props();
 
 	// N.22: dictionary lookup, following ScoreUploader.svelte and
-	// MarkupPane.svelte's convention.
+	// MelodyPane.svelte's convention.
 	const T = (key: string) => t(key, language);
 
 	/** The saved voices and the working readings (`voices.svelte.ts`). Another voice opens at the sheet if it has readings, else at Welcome. */

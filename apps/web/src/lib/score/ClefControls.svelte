@@ -166,7 +166,7 @@
 	</div>
 {/snippet}
 
-<!-- THE CHIP IN THE PAGE FLOW (lane 148 fix 9, Dann 2026-12-14): under the tabs, above page 1, not floating over them. `MarkupPane` mounts
+<!-- THE CHIP IN THE PAGE FLOW (lane 148 fix 9, Dann 2026-12-14): under the tabs, above page 1, not floating over them. `MelodyPane` mounts
      these controls before its pages; the hit areas, the menu, and the sheet stay in the overlay. -->
 {#if clefUi.shown && anchors.length > 0 && clefUi.chipOpen}
 	<div class="chip" data-clef-chip data-clef-surface role="group" aria-label={t('upload.ask.clef', language)}>

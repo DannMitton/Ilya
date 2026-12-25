@@ -1,6 +1,6 @@
 /**
  * The last sheet of a print breaks nowhere (closing polish lane, step 12, `print-pages.test.ts`). A TEXT TEST over `app.css`: the rule that clears
- * `break-after` on the last `.paper-page` must also match a sheet that is not its parent's last child, as MELODY's is (`MarkupPane.svelte` draws a
+ * `break-after` on the last `.paper-page` must also match a sheet that is not its parent's last child, as MELODY's is (`MelodyPane.svelte` draws a
  * zero-height wrapper after the sheets), or Chromium prints a blank page after it.
  */
 import { readFileSync } from 'node:fs';

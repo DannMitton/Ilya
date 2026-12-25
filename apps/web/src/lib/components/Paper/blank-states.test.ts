@@ -89,7 +89,7 @@ describe('no directional word in any string the three blank pages draw', () => {
 });
 
 describe('one component, drawn once by each of the three pages', () => {
-	const pages = { TEXT: 'src/lib/components/Paper/TitlePage.svelte', MELODY: 'src/lib/melody/MarkupPane.svelte', INSIGHTS: 'src/lib/insights/InsightsPane.svelte' };
+	const pages = { TEXT: 'src/lib/components/Paper/TitlePage.svelte', MELODY: 'src/lib/melody/MelodyPane.svelte', INSIGHTS: 'src/lib/insights/InsightsPane.svelte' };
 	for (const [name, file] of Object.entries(pages)) {
 		it(`${name} draws one BlankState`, () => {
 			expect(read(file).match(/<BlankState\b/g)).toHaveLength(1);
@@ -107,7 +107,7 @@ describe('one component, drawn once by each of the three pages', () => {
 		expect(b).toMatch(/\.blank-window\s*\{[^}]*flex-direction: column/);
 	});
 	it('MELODY\u2019s first-page window is the shared frame\u2019s: its own 18 is gone (lane 80) and the blank state does not read the score\u2019s window edges', () => {
-		const m = read('src/lib/melody/MarkupPane.svelte');
+		const m = read('src/lib/melody/MelodyPane.svelte');
 		expect(m).not.toContain('TITLE_HEADER_GAP');
 		expect(m).toContain('const firstFrame = $derived(pageFrame(headerHeight, footerReserve));');
 		expect(m).toContain('const page1WindowHeight = $derived(dims.height - contentTop - contentBottom);');
@@ -134,7 +134,7 @@ describe('one component, drawn once by each of the three pages', () => {
 		expect(paper).toContain('const contentBottom = $derived(frameOf(0).bottom);');
 	});
 	it('none of the retired window constants appears in any page component (lane 80, gate 4 pins by name)', () => {
-		const files = ['Paper', 'TitlePage', 'SubsequentPage', 'TitleHeader', 'RunningHeader', 'PageFooter', 'BlankState'].map((n) => `src/lib/components/Paper/${n}.svelte`).concat(['src/lib/melody/MarkupPane.svelte', 'src/lib/melody/NotesColumn.svelte', 'src/lib/insights/InsightsPane.svelte']);
+		const files = ['Paper', 'TitlePage', 'SubsequentPage', 'TitleHeader', 'RunningHeader', 'PageFooter', 'BlankState'].map((n) => `src/lib/components/Paper/${n}.svelte`).concat(['src/lib/melody/MelodyPane.svelte', 'src/lib/melody/NotesColumn.svelte', 'src/lib/insights/InsightsPane.svelte']);
 		for (const file of files) {
 			const src = withoutComments(read(file));
 			for (const gone of ['TITLE_HEADER_GAP', 'CLEAR', 'HEADER_HEIGHTS.', 'FOOTER_MAX_HEIGHT', 'left: 96px', 'right: 96px', 'top: 48px', 'bottom: 48px']) expect(src, `${file} ${gone}`).not.toContain(gone);
@@ -163,7 +163,7 @@ describe('no blank state prints, and the withheld list still does', () => {
 		// And the pane still hands it to the score pages: lane 78 did not touch what a score-present page shows.
 		// Lane 148 fix 4 (Dann 2026-12-14) replaced INSIGHTS' withheld list with one positive line and a way to VOICE; MELODY keeps its list.
 		expect(read('src/lib/insights/InsightsPane.svelte')).toContain("lines: [T('insights.silence.begins')], action: links?.voice ? { label: T('insights.silence.openVoice'), run: links.voice } : undefined");
-		expect(read('src/lib/melody/MarkupPane.svelte')).toContain('withheld={showWithheld ? withheld : null}');
+		expect(read('src/lib/melody/MelodyPane.svelte')).toContain('withheld={showWithheld ? withheld : null}');
 	});
 });
 
@@ -218,7 +218,7 @@ describe('blankFrame, the window of a blank page (lane 79, and its second addend
 
 describe('the frame expressions, pinned whole (second addendum, amendment 4)', () => {
 	const paper = read('src/lib/components/Paper/Paper.svelte');
-	const melody = read('src/lib/melody/MarkupPane.svelte');
+	const melody = read('src/lib/melody/MelodyPane.svelte');
 	const insights = read('src/lib/insights/InsightsPane.svelte');
 	it('Paper.svelte passes the one exact expression, guard included', () => {
 		expect(paper).toContain('frame={titleHeader > 0 && footerMeasured > 0 ? blankFrame(titleHeader, footerMeasured) : null}');

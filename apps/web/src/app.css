@@ -361,7 +361,7 @@ body {
 
 	/* THE THREE PAGE STACKS, ONE RULE. `.paper-container` (Text) was the only
 	   stack this reset named, but MELODY's `.markup-paper-container`
-	   (MarkupPane.svelte) and Insights' `.insights-container` (InsightsPane.svelte)
+	   (MelodyPane.svelte) and Insights' `.insights-container` (InsightsPane.svelte)
 	   are flex columns with `gap: 2rem` and `padding-bottom: 2rem` of their own,
 	   and neither screen rule had a print counterpart. Measured 2026-10-09:
 	   after the last 1056 px sheet those 32 px spilled onto one more page, so
@@ -415,7 +415,7 @@ body {
 		line-height: 1.5;
 	}
 
-	/* The last sheet breaks nowhere. `:last-child` alone would miss MELODY's last sheet: `MarkupPane` draws a zero-height wrapper after the sheets
+	/* The last sheet breaks nowhere. `:last-child` alone would miss MELODY's last sheet: `MelodyPane` draws a zero-height wrapper after the sheets
 	   (the notes measurer), so the sheet is not its parent's last child, and Chromium would print a blank page after it (`print-pages.test.ts`).
 	   `:last-of-type` is the last `article`, whatever follows it. */
 	.paper-page:last-child,

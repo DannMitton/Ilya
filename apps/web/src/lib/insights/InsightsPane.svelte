@@ -106,7 +106,7 @@
 		drawnUnderlay?: DrawnUnderlay;
 		openSyllabification?: boolean;
 		phoneLayout?: boolean;
-		/** The sheet, as `Paper` and `MarkupPane` take it; the page shell passes letter today. */
+		/** The sheet, as `Paper` and `MelodyPane` take it; the page shell passes letter today. */
 		pageSize?: PageSize;
 		/** N.164, lane 61: "Add your range" opens "Describe your voice" at the Range. */
 		onaddrange?: () => void;
@@ -155,7 +155,7 @@
 
 	const dims = $derived(PAGE_SIZES[pageSize]);
 
-	// ── The chain, as `MarkupPane` runs it ───────────────────────
+	// ── The chain, as `MelodyPane` runs it ───────────────────────
 	const adapted = $derived(buildVoiceProfileSnapshot(formants, characteristics, voiceName, intake, voiceType?.voiceType));
 	// Row 48: the singer's tempo rides on the score, so every readout below that prices time follows it.
 	const parsed = $derived(withSingerTempo(ingested?.result.score ?? null, tempoChoice));
@@ -178,7 +178,7 @@
 	const watchList = $derived(sung && analyzed ? sungWatchList(sung, analyzed, adapted.snapshot) : null);
 
 	/* THE CONDITION IS THE MEASURED VOICE, as it is for the score page's
-	   withheld statement (`MarkupPane.svelte`, `showWithheld`). With no
+	   withheld statement (`MelodyPane.svelte`, `showWithheld`). With no
 	   measured resonance nothing about this voice can be forecast, so the page
 	   prints no number at all (brief §7), even where a typed range exists, unless a declared type gives it placeholders (ROW 166, `generic`). */
 	const measured = $derived(adapted.completeness.formants);
@@ -554,7 +554,7 @@
 </PageFit>
 
 <style>
-	/* The page stack: `MarkupPane`'s `.markup-paper-container`, whose
+	/* The page stack: `MelodyPane`'s `.markup-paper-container`, whose
 	   declarations are byte-identical to `Paper.svelte`'s `.paper-container`. */
 	.insights-container {
 		display: flex;

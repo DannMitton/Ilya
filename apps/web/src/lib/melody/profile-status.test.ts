@@ -25,7 +25,7 @@ describe('the Markup profile status lines', () => {
 	});
 
 	it('counts the vowels the singer sampled, never the values the forecast holds', () => {
-		const pane = readFileSync(new URL('./MarkupPane.svelte', import.meta.url), 'utf8');
+		const pane = readFileSync(new URL('./MelodyPane.svelte', import.meta.url), 'utf8');
 		expect(pane).toMatch(/const sampledVowels = \$derived\(TOUR_ORDER\.filter\(\(g\) => isSung\(formants\[g\]\)\)\);/);
 		// The pane hands the count to `melodyNotes`, which calls `statusLineFor` (`melody/blank-notes.ts`).
 		expect(pane).toMatch(/melodyNotes\(\{ generic: adapted\.generic, sampledCount: sampledVowels\.length, personal: isPersonal\(formants\), core: stableCore\(formants\)/);

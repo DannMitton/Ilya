@@ -26,7 +26,7 @@
 	import { isPersonal, isSung, stableCore } from '$lib/voice/engine/sung';
 	import { TOUR_ORDER } from '$lib/voice/tour';
 	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
-	import { buildMarkupLegend } from '$lib/melody/legend';
+	import { buildMelodyLegend } from '$lib/melody/legend';
 	import {
 		analyzeScore,
 		renderScoreOf, sourceIdOf,
@@ -444,7 +444,7 @@
 	);
 	// The turning-head entries; the hollow one only when a placeholder head is drawn.
 	const hollowHeads = $derived(!!analyzed && Object.values((paginated?.analyzed ?? analyzed).events).some((e) => e.placeholder));
-	let markupLegend = $derived(buildMarkupLegend(language, { withheldSyllables: !!(paginated ? paginated.withheld : channels.withheldIpa), stems: hasAcousticMarks, turningHeads: hasAcousticMarks, hollowHeads, filledHeads: !adapted.generic }));
+	let melodyLegend = $derived(buildMelodyLegend(language, { withheldSyllables: !!(paginated ? paginated.withheld : channels.withheldIpa), stems: hasAcousticMarks, turningHeads: hasAcousticMarks, hollowHeads, filledHeads: !adapted.generic }));
 	const scorePages = $derived(paginated?.pages ?? null);
 
 	// The commentary (octave notice, watch list, withheld statement) follows the score (Dann 2026-07-18) and starts below the
@@ -538,7 +538,7 @@
 						opus=""
 						{language}
 						note={[keyRuler?.header(language), placeholderNote]}
-						legendItems={markupLegend}
+						legendItems={melodyLegend}
 						{notationFont}
 						onheightchange={handleHeaderHeight}
 						markAccent="var(--lavender-ink)"
@@ -594,7 +594,7 @@
 		translator=""
 		opus=""
 		{language}
-		legendItems={markupLegend}
+		legendItems={melodyLegend}
 		{notationFont}
 		onheightchange={handleHeaderHeight}
 		markAccent="var(--lavender-ink)"

@@ -79,7 +79,7 @@ export interface Concept {
 	folder?: Identifier;
 	persisted?: readonly Persisted[];
 	retired: readonly RetiredWord[];
-	/** Retired identifiers (`MarkupPane`, `scoreMarkup`): exact tokens, not prose. Empty until batch 3. */
+	/** Retired identifiers (`MelodyPane`, `scoreMarkup`): exact tokens, not prose. Empty until batch 3. */
 	retiredIdentifiers: readonly string[];
 }
 
@@ -113,7 +113,7 @@ export const CONCEPTS: readonly Concept[] = [
 		gender: 'm',
 		identifiers: [
 			{ today: 'markup', after: 'melody' },
-			{ today: 'MarkupPane', after: 'MelodyPane' },
+			{ today: 'MelodyPane', after: 'MelodyPane' },
 		],
 		folder: { today: 'apps/web/src/lib/melody/', after: 'apps/web/src/lib/melody/' },
 		persisted: [

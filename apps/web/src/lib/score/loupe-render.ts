@@ -28,7 +28,7 @@ export function systemMarkup(r: StaffDrawing, range: SystemRange): string {
 }
 
 /**
- * The options `MarkupPane` gave `paginateScore`, rebuilt from the bundle.
+ * The options `MelodyPane` gave `paginateScore`, rebuilt from the bundle.
  */
 export function bundleRenderOptions(bundle: LoupeRenderBundle): StaffRenderOptions {
 	return {

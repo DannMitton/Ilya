@@ -1,7 +1,7 @@
 /**
  * MELODY's blank state: what it asks, and what its NOTES say. PURE: the voice's state and a language in, runs out, so the state table is tested without a browser.
  *
- * THE TABLE (the lane's contract; `MarkupPane.svelte` reads `adapted.completeness.formants` and `adapted.generic`, and adds no fourth test):
+ * THE TABLE (the lane's contract; `MelodyPane.svelte` reads `adapted.completeness.formants` and `adapted.generic`, and adds no fourth test):
  *
  * | Voice state                                  | Ask          | NOTES                                                              |
  * | none (`!completeness.formants`)              | both missing | none                                                               |

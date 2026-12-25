@@ -4,10 +4,10 @@
  * ONE OBJECT, SHARED BY THE PLACES THAT TOUCH THE KEY: the page shell
  * builds it, the KEY receipt in INPUT and a tap on the printed key signature open it (`KeyReceipt.svelte`, `KeySignatureTap.svelte`), the
  * MELODY pane draws the page in its key and floats the ruler
- * (`MarkupPane.svelte`, `TranspositionRuler.svelte`), or docks it on a phone
+ * (`MelodyPane.svelte`, `TranspositionRuler.svelte`), or docks it on a phone
  * (`TranspositionDock.svelte`), and Insights reads the song in the chosen key
  * and opens the ruler on a key it recommends (`InsightsPane.svelte`, slice 2). It lives here rather
- * than as props and handlers in `+page.svelte` and `MarkupPane.svelte`
+ * than as props and handlers in `+page.svelte` and `MelodyPane.svelte`
  * because both files sit at their size ceilings (`ARCHITECTURE.md` invariant
  * 12; the brief's addendum of 2026-09-28 21:40).
  *

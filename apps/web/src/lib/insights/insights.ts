@@ -11,7 +11,7 @@
  * owns it and is tested there:
  *
  *   - the compass reads the performance-order vocal line,
- *     the same projection `MarkupPane` hands `analyzeScore`;
+ *     the same projection `MelodyPane` hands `analyzeScore`;
  *   - the tessitura is `pachecoTessitura` over `aggregatePhonation`'s
  *     `byPitch`, and `PhonationTrust` decides whether it may print;
  *   - what is flagged is `buildWatchList`'s entries, past the gates.

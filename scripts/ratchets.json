@@ -13,7 +13,7 @@
     "packages/phonology/src/engine.ts": 57,
     "apps/web/src/lib/voice/CalibrationWizard.svelte": 581,
     "apps/web/src/lib/components/Drawer/Drawer.svelte": 495,
-    "apps/web/src/lib/melody/MarkupPane.svelte": 1065,
+    "apps/web/src/lib/melody/MelodyPane.svelte": 698,
     "apps/web/src/lib/score/pairings.ts": 37,
     "apps/web/src/lib/insights/InsightsPane.svelte": 635,
     "apps/web/src/lib/score/ScoreUploader.svelte": 447,

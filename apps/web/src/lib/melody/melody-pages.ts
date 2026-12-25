@@ -2,7 +2,7 @@
  * MELODY's pagination (strophic lane A, brief r5, D5 and the extraction under
  * "Ratchets").
  *
- * `MarkupPane.svelte` hands this module the notated score, verse 1's analysis,
+ * `MelodyPane.svelte` hands this module the notated score, verse 1's analysis,
  * and verse 1's five channels, and gets pages back. For a song with one verse, or
  * where no later pass is kept, it is `paginateScore` on the notated score with
  * the same options, and the output is byte-identical to the call it replaced
@@ -13,7 +13,7 @@
  * ids. A later verse's note that the singer's map holds (`score/word-line.ts`)
  * draws from it, as verse 1's does (lane B, 2026-12-24).
  *
- * Agrees with: `MarkupPane.svelte` (verse 1's live channels), `render-score.ts`
+ * Agrees with: `MelodyPane.svelte` (verse 1's live channels), `render-score.ts`
  * (the derived id form `<id>~v<k>`), and `render-seam.ts` (what the page does to
  * a later pass's markup).
  */

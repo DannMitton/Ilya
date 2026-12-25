@@ -16,7 +16,7 @@
  *
  * The pages are shared between visits, so a caller must not change them.
  *
- * Agrees with: `melody-pages.ts` (the layout) and `MarkupPane.svelte` (the one caller).
+ * Agrees with: `melody-pages.ts` (the layout) and `MelodyPane.svelte` (the one caller).
  */
 import { dictionaryInUse } from '@ilya/dictionary';
 import { paginateMelody, type MelodyPages, type MelodyPagesInput } from './melody-pages';

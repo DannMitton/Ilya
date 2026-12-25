@@ -3,7 +3,7 @@
  * `melody/` because it draws through MELODY's pages and reads the watch list, which `score/` may not import.
  *
  * EVERY "DRAWN" AND "NOT DRAWN" ASSERTION COUNTS `data-marking="<kind>"` IN THE RENDERED SVG, through MELODY's own call
- * (`paginateMelody`, `MarkupPane.svelte`) on the score `BarLayer.score` builds from the map, never on `articulations`
+ * (`paginateMelody`, `MelodyPane.svelte`) on the score `BarLayer.score` builds from the map, never on `articulations`
  * alone. Each score below is built so that the note under test is the ONLY note that could carry the kind counted,
  * so the count over the page is that note's count.
  *

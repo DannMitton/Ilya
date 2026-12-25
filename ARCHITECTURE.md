@@ -146,7 +146,7 @@ search, page layout, and `staff-renderer.ts`, which engraves a staff as SVG.
 - `src/lib/approval/` holds tests only: the approval suites whose outputs sit in
   `__approved__/`, and the tests for invariants 4 and 11.
 - `src/lib/melody/` is the MELODY document (its files and identifiers still say
-  `markup` until consistency batch 3; the screen says MELODY). `MarkupPane.svelte` analyzes the score, paginates it (`paginateScore`
+  `markup` until consistency batch 3; the screen says MELODY). `MelodyPane.svelte` analyzes the score, paginates it (`paginateScore`
   in `packages/score-parser`), and hands each page's SVG to
   `Paper/PageFit.svelte`. `legend.ts` builds its footer legend.
 - `src/lib/insights/` is the INSIGHTS document. `insights.ts` builds the page's figures, `comments.ts`, `comment-text.ts`, and `comment-sources.ts`
@@ -181,7 +181,7 @@ rules for naming are in `docs/house-style/`.
 | id | key | EN | FR | code today | folder today | retired |
 |---|---|---|---|---|---|---|
 | text | `tab.text` | TEXT | TEXTE | `text` | `apps/web/src/lib/text/` | `Transcribe and fit`, `click Transcribe`, `cliquez sur Transcrire`, `Transcription tab`, `l'onglet Transcription` |
-| melody | `tab.markedScore` | MELODY | CHANT | `markup`, `MarkupPane` | `apps/web/src/lib/melody/` | `\bMarkup\b`, `\bAnnotation\b`, `Partition annotée` |
+| melody | `tab.markedScore` | MELODY | CHANT | `markup`, `MelodyPane` | `apps/web/src/lib/melody/` | `\bMarkup\b`, `\bAnnotation\b`, `Partition annotée` |
 | insights | `tab.insights` | INSIGHTS | APERÇUS | `insights` | `apps/web/src/lib/insights/` | `\bFit\b` |
 | learn | `tab.learn` | LEARN | LEÇONS | `learn` |  |  |
 | guide | `tab.guide` | GUIDE | GUIDE | `guide` |  |  |
