@@ -181,6 +181,14 @@ interface Bar {
 	pieces: Piece[];
 }
 
+/** The line as it came, where no mark governs an entry. */
+const unmarked = (score: ParsedScore, line: VocalLineEvent[]): Rebarred => ({
+	score: line === score.vocalLine ? score : { ...score, vocalLine: line },
+	line,
+	bars: IDENTITY_BARS,
+	applied: false,
+});
+
 /**
  * Apply the layer.
  *
@@ -189,23 +197,9 @@ interface Bar {
  * the map carries no mark, so a song with none costs nothing.
  */
 export function rebar(score: ParsedScore, line: VocalLineEvent[], map: CorrectionMap): Rebarred {
-	if (!hasLayerMarks(map)) {
-		return {
-			score: line === score.vocalLine ? score : { ...score, vocalLine: line },
-			line,
-			bars: IDENTITY_BARS,
-			applied: false,
-		};
-	}
+	if (!hasLayerMarks(map)) return unmarked(score, line);
 	const marks = effectiveMarks(score.vocalLine, line, map, score.graceNotes);
-	if (marks.size === 0) {
-		return {
-			score: line === score.vocalLine ? score : { ...score, vocalLine: line },
-			line,
-			bars: IDENTITY_BARS,
-			applied: false,
-		};
-	}
+	if (marks.size === 0) return unmarked(score, line);
 
 	/* ── 1. The reading bars' entries, in order. */
 	const groups = new Map<number, VocalLineEvent[]>();
@@ -358,12 +352,15 @@ export function rebar(score: ParsedScore, line: VocalLineEvent[], map: Correctio
 
 	/* ── 6. The lists keyed by bar. */
 	const firstBarOf = (r: number) => piecesOf.get(r)?.[0]?.bar ?? r;
-	const place = (r: number, pos: Fraction): { bar: number; pos: Fraction } => {
-		const ps = piecesOf.get(r);
-		if (!ps || ps.length === 0) return { bar: r, pos };
+	/** A mark that stands at a beat of its bar, moved to the song bar that beat now falls in. */
+	const place = <T extends TempoMarking | TempoWord | MetricModulation>(t: T): T => {
+		const pos = t.rhythmicPosition.fraction;
+		const ps = piecesOf.get(t.measureIndex);
+		if (!ps || ps.length === 0) return t;
 		let chosen = ps[0];
 		for (const p of ps) if (p.events.length > 0 && fracCompare(p.origStart, pos) <= 0) chosen = p;
-		return { bar: chosen.bar, pos: addFrac(subFrac(pos, chosen.origStart), chosen.offset) };
+		const fraction = addFrac(subFrac(pos, chosen.origStart), chosen.offset);
+		return { ...t, measureIndex: chosen.bar, rhythmicPosition: { ...t.rhythmicPosition, fraction } };
 	};
 	const timeSignatures: TimeSignatureChange[] = [];
 	sigs.forEach((sig, b) => {
@@ -375,22 +372,13 @@ export function rebar(score: ParsedScore, line: VocalLineEvent[], map: Correctio
 	});
 	const keySignatures: KeySignatureChange[] = score.keySignatures.map((k) => ({ ...k, measureIndex: firstBarOf(k.measureIndex) }));
 	const clefs: ClefChange[] | undefined = score.clefs?.map((c) => ({ ...c, measureIndex: firstBarOf(c.measureIndex) }));
-	const tempoMarkings: TempoMarking[] = score.tempoMarkings.map((t) => {
-		const p = place(t.measureIndex, t.rhythmicPosition.fraction);
-		return { ...t, measureIndex: p.bar, rhythmicPosition: { ...t.rhythmicPosition, fraction: p.pos } };
-	});
-	const tempoWords: TempoWord[] | undefined = score.tempoWords?.map((t) => {
-		const p = place(t.measureIndex, t.rhythmicPosition.fraction);
-		return { ...t, measureIndex: p.bar, rhythmicPosition: { ...t.rhythmicPosition, fraction: p.pos } };
-	});
-	const metricModulations: MetricModulation[] | undefined = score.metricModulations?.map((t) => {
-		const p = place(t.measureIndex, t.rhythmicPosition.fraction);
-		return { ...t, measureIndex: p.bar, rhythmicPosition: { ...t.rhythmicPosition, fraction: p.pos } };
-	});
+	const tempoMarkings: TempoMarking[] = score.tempoMarkings.map(place);
+	const tempoWords: TempoWord[] | undefined = score.tempoWords?.map(place);
+	const metricModulations: MetricModulation[] | undefined = score.metricModulations?.map(place);
 
 	const bars_: BarMap = {
 		identity: false,
-		toSong: (r) => piecesOf.get(r)?.[0]?.bar ?? r,
+		toSong: firstBarOf,
 		toReading: (s) => bars[s]?.pieces[0].reading ?? s,
 	};
 	return {
