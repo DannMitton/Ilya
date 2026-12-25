@@ -633,13 +633,6 @@ export function applyCorrections(
 			carried = [];
 			for (const g of readGraces.get(ev.id)?.before ?? []) emitEntered(g.id, stubAt(ev), 0);
 		} else if (mine) carried.push(...mine.before, ...mine.after);
-		if (!c) {
-			out.push(ev);
-			if (mine) for (const g of mine.after) emitFull(g, ev);
-			emitEntered(ev.id, ev, 0);
-			for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
-			continue;
-		}
 		if (!standing) {
 			// The entries hung off a deleted one still stand: the singer deleted
 			// the reader's note, not their own work, and re-anchoring them keeps
@@ -651,7 +644,7 @@ export function applyCorrections(
 			for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
 			continue;
 		}
-		out.push(amend(ev, c));
+		out.push(c ? amend(ev, c) : ev);
 		if (mine) for (const g of mine.after) emitFull(g, ev);
 		emitEntered(ev.id, ev, 0);
 		for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
