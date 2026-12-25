@@ -18,7 +18,6 @@
 		buildSlotQueue,
 		refreshPairings,
 		drawPairings,
-		drawnSeatCount,
 		melismaIds,
 		toggleMelisma,
 		vacatedNotes,
@@ -33,7 +32,7 @@
 	import { syllableTargetIds } from '$lib/score/sung-notes';
 	import { clearPlacements, placeFromHere, unplacedSlots, type ClearScope, type PlacementNote } from '$lib/score/placement-scope';
 	import type { PlacementControls } from '$lib/score/LoupePlacementRow.svelte';
-	import { applyHeal, dryRunLog, healLog, planHeal } from '$lib/score/heal';
+	import { applyHeal, healLog, planHeal } from '$lib/score/heal';
 	import { seatedTextDiff } from '$lib/score/seated-text';
 	import { inputViews } from '$lib/text/input-views.svelte'; import { verseLineCount } from '$lib/text/line-ends';
 	import { resetWord } from '$lib/word-reset';
@@ -207,16 +206,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { idsOfPlace, pairingsOfPlace, placeOf, placesOf, slotsOfPlace, withLaterExtenders, wordLine, wordLineText, wordScoreFor } from '$lib/score/word-line';
 	import { VersePlace } from '$lib/score/verse-place.svelte';
 	import {
-		COARSE_TAP_SPACES,
-		FINE_TAP_SPACES,
-		nearestTarget,
-		tapBand,
-	} from '$lib/score/loupe';
-	import {
 		beatOfEntry,
 		measureFill,
 	} from '$lib/score/entry';
-	import { currentPitch, orphanIds } from '$lib/score/correction';
+	import { orphanIds } from '$lib/score/correction';
 	import { BarLayer } from '$lib/score/bar-layer';
 	import { barlineUi } from '$lib/score/barline-ui';
 	import { timeSignatureUi } from '$lib/score/time-signature-ui.svelte';
@@ -225,7 +218,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { createUndoHistory } from '$lib/score/undo-wiring.svelte';
 	import { breakControl } from '$lib/text/break-here';
 	import { CorrectionCursor } from '$lib/score/correction-cursor.svelte';
-	import { valueParts } from '$lib/score/value-name';
+	import { gapFollows, gapLine, headerLine, takenLine } from '$lib/score/loupe-readout';
+	import { clickLeavesLoupe, entryTapped } from '$lib/score/page-tap';
 	import { mergeOnUploadObserving, withExtenderMelismas } from '$lib/score/slur-seat';
 	import { LoupePanel } from '$lib/score/loupe-panel.svelte';
 	import { createPressAndHold } from '$lib/score/press-and-hold';
@@ -758,18 +752,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		setCursor({ kind: 'entry', id: versePlace.take(eventId) }); if (open && loupeAvailable) loupeOpen = true; // Enter on a note opens the Loupe (must-fix 6, `melody/note-keys.ts`)
 	}
 
-	/**
-	 * A tap on an entry INSIDE the loupe: it takes the entry, and nothing more.
-	 *
-	 * RULED BY DANN 2026-09-17 (N.147), "unacceptable": before this, a tap here
-	 * both selected the entry and placed whatever syllable was armed
-	 * (`placeArmedSyllable`), so a singer moving around the loupe reassigned
-	 * syllables by accident. Placement now runs the other way: a tap on a
-	 * SYLLABLE, in the loupe's own row, places it on whichever note is already
-	 * selected (`placeSyllableOnSelected`). This function is identical to
-	 * `handleNotePick` and stays separate only because the two taps land on two
-	 * different surfaces and a future ruling could still tell them apart.
-	 */
+	/** A tap on an entry in the Loupe takes it, and places nothing (Dann 2026-09-17). The Loupe names an entry as the cursor does, with no verse. */
 	function handleLoupePick(eventId: string): void {
 		setCursor({ kind: 'entry', id: eventId });
 	}
@@ -914,16 +897,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const armedBase = $derived(verbs.armedBase);
 	const armedDots = $derived(verbs.armedDots);
 	const gapAnchor = $derived(verbs.gapAnchor);
-	const selectedLabel = $derived(verbs.selectedLabel);
 	const selectedBase = $derived(verbs.selectedBase);
-	const selectedDots = $derived(verbs.selectedDots);
 	const selectedDotted = $derived(verbs.selectedDotted);
 	const restoreAvailable = $derived(verbs.restoreAvailable);
 	const tieAvailable = $derived(verbs.tieAvailable);
 	const selectedIsRest = $derived(verbs.selectedIsRest);
 	const selectedTied = $derived(verbs.selectedTied);
 	const {
-		durationWord,
 		handleStep,
 		handleOctave,
 		handleSemitone,
@@ -1074,81 +1054,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	const held = $derived(heldMeasureReads(stopLine, heldMeasureIndex)); // `held-measure.ts`: the held bar's ids, the next bar's, and its carets
 
-	/* THE READOUT, `F3 · quarter · на`. Every part of it is a string the app
-	   already ships, and a part that has no value is absent rather than
-	   printed empty: an unpaired note simply has no syllable segment. */
-	/** What the gap sentence calls the entry the bar follows: its syllable if
-	    it carries one, else its pitch, which is what the singer can see. */
-	const gapAnchorName = $derived.by(() => {
-		const ev = gapAnchor;
-		if (!ev) return null;
-		const p = shownPairings[ev.id];
-		if (p && p.kind === 'syllable') return p.cyrillic;
-		const pitch = currentPitch(ev, doc.corrections);
-		return pitch ? pitchLabel(pitch) : null;
-	});
-
-	const readoutLine = $derived.by(() => {
-		/* IN A GAP THE READOUT NAMES THE PLACE, not a note: the schematic's own
-		   sentence, because a bar standing between two entries has nothing to
-		   name and the singer still has to know where the next duration lands. */
-		if (inGap) {
-			const name = gapAnchorName;
-			return name === null
-				? t('loupe.gapHead', language)
-				: fillSlots(t('loupe.gap', language), [name]);
-		}
-		/* A REST LEADS WITH THE WORD AND SHOWS NO PITCH, and the readout names the
-		   dot STATE in words ("Dotted quarter", row 133), which is what makes the
-		   cumulative cell honest: two dots and one dot are different durations. */
-		const parts = valueParts({ isRest: selectedIsRest, label: selectedLabel, base: selectedBase, dots: selectedDots, language, word: durationWord });
-		const p = wordNote ? shownPairings[wordNote] : undefined;
-		if (p && p.kind === 'syllable') parts.push(p.cyrillic);
-		return parts.join(' \u00b7 ');
-	});
-
-	/* ── THE LOUPE'S SECOND LINE (N.113b item 2) ─────────────────────────
-	   RULED BY DANN 2026-09-08 on his walk of `00149c3`: the locator, which
-	   reads `m. 7 · system 3 of 8`, gains a line naming the taken note, its
-	   beat within the measure, and its duration. The shape is plate 4's
-	   `note 5, F♯4, quarter` from the N.114 drawing, which he liked.
-
-	   IT REUSES THE DOCK'S OWN PARTS rather than formatting a second time, and
-	   that is the brief's instruction and the one-term rule together: the dock
-	   under the loupe and this line name a duration through one function
-	   (`valueParts`, row 133), so one duration has one spelling on one screen.
-	   Dann ratified the words on 2026-10-19 23:41: "Dotted quarter", « Noire
-	   pointée ». The beat clause between is the only new copy.
-
-	   THE SIGNATURE IS THE SELECTED NOTE'S OWN MEASURE'S, not the held one's,
-	   so a metre change between them cannot be counted in the wrong beat. */
-	const selectedSignature = $derived.by(() => {
-		const ev = selectedEvent;
-		if (!ev) return undefined;
-		return layer.measureAt(ev.measureIndex)?.timeSignature;
-	});
-
-	const selectedBeat = $derived.by(() => {
-		const ev = selectedEvent;
-		if (!ev) return null;
-		return beatOfEntry(correctedLine, ev.measureIndex, ev.id, selectedSignature);
-	});
-
-	const loupeNoteLine = $derived.by(() => {
-		/* IN A GAP THE LINE SAYS NOTHING. `readoutLine` already names the place
-		   in the dock's own sentence, and a bar standing between two entries has
-		   no note to name, no beat of its own, and no duration. */
-		if (inGap || !selectedEvent) return '';
-		const b = selectedBeat;
-		const beat = !b
-			? undefined
-			: b.pulse === undefined
-				? fillSlots(t('loupe.beat', language), [b.beat])
-				: fillSlots(t('loupe.beatPulse', language), [b.beat, b.pulse]);
-		const parts = valueParts({ isRest: selectedIsRest, label: selectedLabel, base: selectedBase, dots: selectedDots, language, word: durationWord, beat });
-		return parts.join(' \u00b7 ');
-	});
-
 	/* THE DOCK'S LYRIC VERBS ANCHOR ON THE TAKEN ENTRY, ruled by Dann
 	   2026-08-26. The schematic said so in its own §4, labelling the station
 	   `LYRIC · TAKE A NOTE TO SHIFT ITS SYLLABLE`, and slice 2 measured what
@@ -1192,6 +1097,19 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const versePlace = new VersePlace(() => correctedWords.map((ev) => ev.id));
 	const wordNote = $derived(versePlace.key(selectedEventId));
 	const loupePlace = $derived(wordNote ? placeOf(wordNote) : versePlace.place); // the verse whose words the Loupe shows
+
+	/* What the Loupe says of the taken note, or of the gap (`score/loupe-readout.ts`). The beat is counted in the note's own bar. */
+	const gapAnchorName = $derived(gapFollows(verbs.gapAnchor, shownPairings, doc.corrections, pitchLabel));
+	const takenValue = $derived({ isRest: verbs.selectedIsRest, label: verbs.selectedLabel, base: verbs.selectedBase, dots: verbs.selectedDots });
+	const readoutLine = $derived(
+		inGap ? gapLine(gapAnchorName, language) : takenLine(takenValue, wordNote ? shownPairings[wordNote] : undefined, { language, word: verbs.durationWord }),
+	);
+	const loupeNoteLine = $derived.by(() => {
+		if (inGap || !selectedEvent) return '';
+		const { id, measureIndex } = selectedEvent;
+		const beat = beatOfEntry(correctedLine, measureIndex, id, layer.measureAt(measureIndex)?.timeSignature);
+		return headerLine(takenValue, beat, { language, word: verbs.durationWord });
+	});
 
 	/* N.179: every sung note in order, for the scopes of Clear placements and for
 	   Place from here (`placement-scope.ts`). A tie's continuation is a note but
@@ -1271,134 +1189,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const undoLabel = $derived(stackLabel(undoHistory.undoStack, (key) => t(key, language)));
 	const redoLabel = $derived(stackLabel(undoHistory.redoStack, (key) => t(key, language)));
 
-	/* THE PAGE'S FIRST STATE: every measure takes a tap, and a tap resolves to
-	   the nearest entry rather than needing to land on a 7 px notehead. That
-	   is what makes item 9's exemption for the page's own glyphs safe: coarse
-	   tap picks the measure, and fine work happens inside the loupe.
-
-	   IT DOES NOT DISTURB PLACEMENT. `handleNotePick`, MarkupPane's own
-	   delegated listener, still runs on a tap that lands on a hit rectangle
-	   and still places the pending syllable. This adds the loupe and the
-	   nearest-entry fallback, and takes nothing away. */
 	function handlePageTap(e: MouseEvent): void {
 		if (!loupeAvailable) return;
-		/* A CLICK OUTSIDE THE LOUPE RETIRES IT, on a fine pointer only. Ruled by
-		   Dann 2026-08-27 and ruled at the same time as an ACCEPTED DISPARITY
-		   with the phone, where a stray tap stays dead.
-
-		   THE DISPARITY IS THE POINT, not an oversight in it. The ruled tap
-		   grammar says a tap outside the loupe deliberately does nothing,
-		   because on glass a stray tap is the easiest gesture to make by
-		   accident and no Undo restores a lost place. A mouse does not stray:
-		   a click is aimed, it costs a deliberate movement, and on a desk the
-		   page is large enough that clicking it is the natural way to say "not
-		   that measure, this one". */
 		if (loupeOpen) {
-			if (isPhone) return;
-			if ((e.target as Element | null)?.closest?.('.loupe, .surface, [data-ts-overlay], [data-ks-overlay]')) return;
-			/* THE PLACING CLICK'S OWN TARGET IS GONE BY THE TIME IT GETS HERE,
-			   and that is why the loupe closed on every placement Dann walked on
-			   `d5a49ff`. RULED BY DANN 2026-09-07: "I expected to see the change
-			   reflected in the Loupe first." The loupe stays.
-
-			   THE CAUSE, and it is N.111-3a's redraw fix casting a shadow. A
-			   click inside the loupe places the syllable, `doc.pairings` changes,
-			   the pane redraws, `pageRevision` bumps, and the loupe rebuilds its
-			   own `{@html frame.inner}`. The clicked element is detached from
-			   the loupe in that flush, and a detached subtree keeps only the
-			   ancestors it was removed WITH: the `{@html}` content's chain now
-			   stops short of `.loupe`, so the target test above answers null.
-			   The geometry test then finds a sheet under the pointer, because on
-			   a desk the loupe stands over the page, and dismisses. A click that
-			   places nothing (no armed syllable) mutates nothing, rebuilds
-			   nothing, and never closed, which is why this reads as a rule about
-			   placement rather than about clicks.
-
-			   THE FLAG IS READ AT `pointerdown`, when the DOM is still whole, and
-			   it is the same flag the branch below already trusts for the same
-			   reason. It is cleared on the frame AFTER `pointerup`, so it is
-			   still standing when the click arrives. */
-			if (swipe.onSurface) return;
-			/* A POINT-IN-BOX TEST, and `elementFromPoint` cannot serve here for a
-			   reason that is the ruling working: while the loupe is up the page
-			   is DEAF, `pointer-events: none`, so the topmost element at a page
-			   coordinate is never a sheet. Measured: the outside click did
-			   nothing at all until this became a geometry question instead of a
-			   hit-testing one. The target test above has already excluded the
-			   loupe and the surface, so a point inside a sheet's box is a click
-			   on the page and nothing else. */
-			const onSheet = [...document.querySelectorAll('.score-page')].some((el) => {
-				const r = el.getBoundingClientRect();
-				return (
-					e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
-				);
-			});
-			if (onSheet) dismissLoupe();
+			if (!isPhone && clickLeavesLoupe(e, swipe.onSurface)) dismissLoupe();
 			return;
 		}
-		/* A TAP THAT BEGAN ON THE LOUPE OR THE DOCK IS NEVER A TAP ON THE PAGE,
-		   and this is the fix for the dead dismissal Dann walked on the deploy.
-
-		   THE CAUSE, exactly. The chevron's own `onclick` runs first, at the
-		   target, and sets `loupeOpen` false. Svelte flushes and takes the dock
-		   out of the DOM. The SAME click event then finishes bubbling to the
-		   window and reaches this handler, where `loupeOpen` is now false so the
-		   guard above lets it through, and `elementFromPoint` is a LIVE query:
-		   the dock that stood at those coordinates is gone, so it answers with
-		   the page underneath and the loupe rises again on whatever measure sits
-		   there. Reproduced: a chevron press at 396, 538 in portrait re-tagged
-		   the loupe from `m. 9 · system 3 of 6` to `m. 16 · system 5 of 6`,
-		   which is Dann's own reading of it. In landscape the same press
-		   dismissed correctly, because no sheet sits under the chevron there,
-		   and that is why the first walk missed it.
-
-		   TWO TESTS, BECAUSE THERE ARE TWO CASES. The click's own target still
-		   answers `closest` after Svelte removes it, because a detached subtree
-		   keeps its own ancestors, and that covers the chevron. A click
-		   synthesized at the end of a swipe can carry a target that is already
-		   the page, so the gesture that produced it is remembered on
-		   `pointerdown` and consulted here. */
-		if ((e.target as Element | null)?.closest?.('.loupe, .dock, .surface, .drawer, [data-transposition-ribbon], button, a')) return; // and CONTROLS and the key ruler, which close on a tap the same way (lane 201); nor is a press on a button: the page it moves may put a note under the finger
-		if (swipe.onSurface) return;
-		/* THE SHEET IS FOUND AT THE POINT, NOT FROM `e.target`, and both halves
-		   of that are measured requirements rather than preferences.
-
-		   NOT `e.target`, because a tap that lands on a hit rectangle reaches
-		   MarkupPane's delegated listener first, and on a desk that
-		   listener places the pending syllable and re-renders the page through
-		   `{@html}`. By the time the event reaches the window, the rectangle it
-		   started on has been replaced and `closest` finds nothing, so the
-		   loupe never rose on a score that had lyrics waiting.
-
-		   `elementFromPoint` RATHER THAN A POINT-IN-BOX TEST over the sheets,
-		   which is what this was first. A box test asks only whether the sheet
-		   is under the finger and never whether anything is on top of it, and
-		   the drawer on a phone covers the whole screen while the sheet keeps
-		   its box behind it. Measured: every tap on an open drawer raised the
-		   loupe. This asks the document what is actually topmost, and it
-		   re-queries live, so it cannot be detached out from under itself
-		   either. */
-		const [x, y] = swipe.tapPoint(e), sheet = document.elementFromPoint(x, y)?.closest('.score-page'); // the finger's point, not the touch-adjusted click's (lane 154)
-		if (!sheet) return;
-		/* THE BAND IS THE POINTER'S, and it is read once per tap rather than
-		   stored, so a trackpad plugged into a tablet is answered as it is
-		   used rather than as the page was first opened. */
-		const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
-		const spaces = coarse ? COARSE_TAP_SPACES : FINE_TAP_SPACES;
-		const targets = [...sheet.querySelectorAll('[data-hit], [data-verse-hit]')].map((el) => {
-			const r = el.getBoundingClientRect();
-			return {
-				id: el.getAttribute('data-hit') ?? el.getAttribute('data-verse-hit') ?? '', // a later verse's copy names its verse
-				cx: r.left + r.width / 2,
-				cy: r.top + r.height / 2,
-				...tapBand(r.top, r.height, spaces),
-			};
-		});
-		/* A TAP OUTSIDE EVERY BAND DOES NOTHING AT ALL: no loupe, no cursor
-		   moved, no dismissal of what is already up. It is the same silence a
-		   stray tap beside the loupe already keeps, and for the same reason —
-		   no Undo restores a lost place. */
-		const id = nearestTarget(targets, x, y);
+		const id = entryTapped(e, swipe.onSurface, swipe.tapPoint(e));
 		if (!id) return;
 		setCursor({ kind: 'entry', id: versePlace.take(id) });
 		loupeOpen = true;
@@ -1783,43 +1580,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			syllableOverrides: lyricsMarks.syllables,
 		}),
 	);
-	/* N.160's instrument, and only an instrument: once per song per load, the
-	   console says how many seats draw from the live poem and how many keep
-	   the text they were stored with. Nothing is drawn on the page and nothing
-	   is put in the drawer (brief N.159 r3 s5). It waits for `lines` to be
-	   THIS poem's (`transcribedText`), or a song switch would be counted
-	   against the previous song's words. A plain `let`, so the guard is not
-	   itself a dependency. */
-	let seatCountLoggedFor: string | null = null;
-	$effect(() => {
-		if (lines.length === 0 || transcribedText !== doc.inputText) return;
-		const { live, stored } = drawnSeatCount(drawnUnderlay);
-		if (live + stored === 0 || seatCountLoggedFor === doc.id) return;
-		seatCountLoggedFor = doc.id;
-		console.info(
-			`[Ilya] N.160 seats: ${live} drawn live, ${stored} kept as stored, of ${live + stored} seated`,
-		);
-	});
-	/* N.160 step 2, THE DRY RUN OF THE HEAL (`heal.ts`). Once per song per
-	   load, the console says, seat by seat, how the heal WOULD find each
-	   seat's word in this poem: by its address, by its anchor, by the
-	   joined-run rule, refused by the guard, or not at all. IT WRITES
-	   NOTHING: `planHeal` reads `doc.pairings` and returns a plan, and the
-	   plan goes to the console only. Nothing is drawn on the page and
-	   nothing is put in the drawer (CONTRACT s6).
-
-	   Same gate as the count above, plus the score's notes: `switchSong`
-	   drops `ingestedScore` with `lines`, so a song's seats are never set
-	   against another song's notes. It reads the STORED map, not
-	   `shownPairings`, because the stored map is what step 3 would write. */
-	let dryRunLoggedFor: string | null = null;
-	$effect(() => {
-		if (lines.length === 0 || transcribedText !== doc.inputText || eventIds.length === 0) return;
-		const plan = planHeal(doc.pairings, lines, eventIds);
-		if (plan.seated === 0 || dryRunLoggedFor === doc.id) return;
-		dryRunLoggedFor = doc.id;
-		for (const line of dryRunLog(plan)) console.info(line);
-	});
 	function runPipeline() {
 		transcribeError = '';
 		try {
@@ -2171,12 +1931,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			studioDocument = 'text';
 			remember(ACTIVE_TAB_KEY, 'text');
 		}
-		console.log('[Ilya] Selected:', word.cleanWord, word.ipaDisplay, {
-			stress: word.stressIndex,
-			source: word.stressSource,
-			gloss: word.gloss,
-			displayLog: word.displayLog,
-		});
 	}
 	function handleNotationChange(prefs: NotationPreferences) {
 		notationPrefs = prefs;
@@ -2410,7 +2164,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	let transcribedText = $state<string | null>(null);
 
 	// Row 108 C: where the music ends a phrase, read from the TRANSCRIBED text, never `doc.inputText` (it changes per key).
-	const phraseEnds = $derived(ingestedScore ? musicPhraseEnds(wordsOf(ingestedScore.result.score), doc.pairings, wordGrid(transcribedText ?? '')) : undefined);
+	const transcribedWords = $derived(wordGrid(transcribedText ?? ''));
+	const phraseEnds = $derived(wordScore ? musicPhraseEnds(wordScore, doc.pairings, transcribedWords) : undefined);
 	let lastPhraseEndsKey = '';
 	$effect(() => { const key = phraseEndsKey(phraseEnds); untrack(() => { if (shouldRerunForPhraseEnds(lastPhraseEndsKey, key, transcribedText, doc.inputText, lines.length > 0)) { runPipeline(); const fresh = refreshPairings(doc.pairings, buildSlotQueue(lines)); if (Object.keys(fresh).some((k) => fresh[k] !== doc.pairings[k])) doc.pairings = fresh; } lastPhraseEndsKey = key; }); });
 
@@ -3855,17 +3610,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				{#snippet consoleContent()}
 					{#if selectedWord}
 						{@const wordKey = keyOfWord(selectedWord.lineIndex, selectedWord.wordIndex)}
-						{@const wordYoToggles = (() => {
-							const prefix = `${wordKey}-`;
-							const m = new Map<number, import('$lib/types').YoToggle>();
-							for (const [k, v] of marks.yo) {
-								if (k.startsWith(prefix)) {
-									const ci = parseInt(k.substring(prefix.length), 10);
-									if (!isNaN(ci)) m.set(ci, v);
-								}
-							}
-							return m;
-						})()}
 						<InspectorPanel
 							word={selectedWord}
 							{language}
@@ -3877,7 +3621,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 							rhymeSetAside={marks.rhyme.has(wordKey)}
 							onrhymetoggle={handleRhymeToggle}
 							promotedFromClitic={marks.stress.get(wordKey)?.promotedFromClitic ?? false}
-							yoCharToggles={wordYoToggles}
+							yoCharToggles={marks.yoOf(wordKey)}
 							onspotrecontoggle={handleSpotReconToggle}
 							onstressassign={handleStressAssign}
 							onstressrevert={() => handleStressAssign(null)}

@@ -50,6 +50,12 @@ export class WordMarks {
 	 */
 	rhyme = $state<Map<string, boolean>>(new Map());
 
+	/** One word's ё marks, by the place of the letter in the word. */
+	yoOf(wordKey: string): Map<number, YoToggle> {
+		const prefix = `${wordKey}-`;
+		return new Map([...this.yo].flatMap(([key, mark]) => (key.startsWith(prefix) ? [[Number(key.slice(prefix.length)), mark]] : [])));
+	}
+
 	/** Replace all five from a loaded song, and the same five back out as plain maps for the save. */
 	load(maps: MarkMaps): void {
 		this.stress = new Map(maps.stress);

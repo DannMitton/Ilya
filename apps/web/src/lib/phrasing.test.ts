@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { t } from './i18n';
 import { deBefore, fill, fillMarks, fillSlots, joinList } from './phrasing';
 
 describe('fill', () => {
@@ -41,5 +42,26 @@ describe('joinList', () => {
 describe('deBefore', () => {
 	it('elides before a vowel and a mute h', () => {
 		expect(['ouvrir', 'éviter', 'habiter', 'laisser'].map(deBefore)).toEqual(['d’', 'd’', 'd’', 'de ']);
+	});
+});
+
+/* Each function knows one kind of blank and leaves the others as written, so a line filled by the wrong one shows its blank: the
+   Loupe once said "beat %b". */
+describe('every line is filled by the function that knows its blanks', () => {
+	const sources = import.meta.glob(['../**/*.svelte', '../**/*.ts', '!../**/*.test.ts'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+	const uses = Object.entries(sources).flatMap(([file, source]) =>
+		[...source.matchAll(/\b(fillSlots|fillMarks|fill)\(\s*t\w*\(\s*'([\w.-]+)'/gi)].map(([, how, key]) => ({ file, how, key })),
+	).filter(({ key }) => !t(key, 'en').startsWith('[MISSING')); // INSIGHTS' comments keep a table of their own
+	const KNOWS: Record<string, RegExp> = { fillSlots: /%s/g, fillMarks: /%[a-z]/g, fill: /\{\w+\}/g };
+
+	it('in English and in French', () => {
+		expect(uses.length).toBeGreaterThan(50);
+		const wrong = uses.filter(({ how, key }) =>
+			(['en', 'fr'] as const).some((language) => {
+				const line = t(key, language);
+				return !line.match(KNOWS[how]) || /%[a-z]|\{\w+\}/.test(line.replace(KNOWS[how], ''));
+			}),
+		);
+		expect(wrong).toEqual([]);
 	});
 });

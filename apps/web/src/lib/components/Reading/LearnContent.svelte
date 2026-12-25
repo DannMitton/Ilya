@@ -13,8 +13,7 @@
 
 	let { language, onready }: Props = $props();
 
-	/* Each section is one screen. A card or a back link opens its screen as the table of contents does, and
-	   writes the anchor to the address bar, so the browser's Back and Forward move between screens. */
+	/* Each section is one screen. A link opens its screen and writes the address, so Back and Forward move between screens. */
 	onMount(() => {
 		onready?.();
 		return onReadingPopstate('learn', (id) => scrollToAnchor(id));

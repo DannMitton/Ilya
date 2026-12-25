@@ -412,7 +412,7 @@ export function measureFill(
    two agree on what a beat is. */
 
 /** Where a position inside a measure falls, counted in the metre's own beats. */
-interface BeatPosition {
+export interface BeatPosition {
 	/** The beat, counted from 1. */
 	beat: number;
 	/** The pulse inside that beat, counted from 1. Absent on the beat itself. */
