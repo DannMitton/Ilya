@@ -7,6 +7,7 @@
  * would be a blank screen and a hung one would be a blank screen that never
  * resolves. Every failure degrades to a working app plus a reported reason.
  */
+import { recall, remember } from '$lib/device-store';
 import { messageOf } from '$lib/error-message';
 import {
 	createIndexedDbDriver,
@@ -76,13 +77,7 @@ export function newId(): string {
 }
 
 function readActiveSongId(store: KeyValueStore | null): string | null {
-	if (!store) return null;
-	try {
-		const id = store.getItem(ACTIVE_SONG_KEY);
-		return id && id !== '' ? id : null;
-	} catch {
-		return null;
-	}
+	return recall(ACTIVE_SONG_KEY, store) || null;
 }
 
 /**
@@ -90,11 +85,7 @@ function readActiveSongId(store: KeyValueStore | null): string | null {
  * this write plus `close()` then `open()`.
  */
 export function writeActiveSongId(store: KeyValueStore | null, id: string): void {
-	try {
-		store?.setItem(ACTIVE_SONG_KEY, id);
-	} catch {
-		// A lost pointer costs which song opens first, never a song.
-	}
+	remember(ACTIVE_SONG_KEY, id, store); // a lost pointer costs which song opens first, never a song
 }
 
 /**

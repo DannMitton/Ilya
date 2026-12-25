@@ -577,9 +577,9 @@
 							<div class="band-body" id="band-input">{@render inputGroup?.()}</div>
 						{/if}
 					</section>
-					<!-- ═══ ANALYSIS, N.201. Its own band after INPUT. NOTATION is its
-					     first row (a station, closed on arrival, never stored open)
-					     and the chosen word's analysis follows. A word tap reveals
+					<!-- ═══ ANALYSIS, N.201. Its own band after INPUT: the chosen
+					     word's analysis, and NOTATION at its foot (Dann, 2026-12-02;
+					     a station, closed on arrival, never stored open). A word tap reveals
 					     this band (`+page.svelte`, `revealAnalysis`). -->
 					<section class="group group-analysis">
 						{@render bandHead(BAND_IDS.analysis, t('console.placeholder', language), analysisState, false, analysisOpenState)}
@@ -972,7 +972,7 @@
 	   ruled set is now 0, 4 (control), 20 (surface), and full-round. */
 	.group {
 		background: var(--drawer-bg);
-		border-radius: 20px;
+		border-radius: 20px; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 		overflow: hidden;
 		padding-bottom: 4px;
 	}
@@ -986,7 +986,7 @@
 	}
 
 	.group:has(:global(.select-dropdown)) .group-band {
-		border-radius: 20px 20px 0 0;
+		border-radius: 20px 20px 0 0; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 	}
 
 	/* ── THE GROUP BAND ───────────────────────────────────────
@@ -1005,7 +1005,7 @@
 		height: 40px;
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1031,12 +1031,12 @@
 	   meeting the band's foot 8 px in and its side 24 px down), drawn a hair
 	   outside that circle, so while the clip works nothing on screen changes. */
 	.group-band {
-		border-radius: 20px 20px 0 0;
+		border-radius: 20px 20px 0 0; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 	}
 
 	.group-band:last-child {
-		border-bottom-left-radius: 8px 16px;
-		border-bottom-right-radius: 8px 16px;
+		border-bottom-left-radius: 8px 16px; /* shape: the group's own corner, cut across the band */
+		border-bottom-right-radius: 8px 16px; /* shape: the group's own corner, cut across the band */
 	}
 
 	.band-name {
@@ -1145,11 +1145,11 @@
 	.band-state {
 		display: flex;
 		align-items: baseline;
-		gap: 10px;
-		margin: 0.35rem 0 0;
-		padding: 0 var(--band-inset) 0.35rem;
+		gap: 0.5rem;
+		margin: 0.25rem 0 0;
+		padding: 0 var(--band-inset) 0.25rem;
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-variant-numeric: tabular-nums;
 		color: var(--ink-primary);
 	}
@@ -1168,7 +1168,7 @@
 	   headers and this is the fifth. */
 	.band-state-tag {
 		flex: none;
-		font-size: 12px;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
 		white-space: nowrap;
@@ -1184,7 +1184,7 @@
 	}
 
 	.band-inset {
-		margin: 0 18px;
+		margin: 0 1rem;
 	}
 
 	/* ── THE STATION BOX, ONE OWNER ───────────────────────────
@@ -1205,8 +1205,8 @@
 	   did. No boundary above the first station in a group, because the band
 	   above it is that boundary. */
 	.group :global(.station) {
-		margin: 0 18px;
-		border-top: 1px solid rgba(26, 22, 18, 0.1);
+		margin: 0 1rem;
+		border-top: 1px solid rgba(var(--ink-primary-rgb), 0.1);
 	}
 
 	/* NO BOUNDARY UNDER THE BAND, and it is written as adjacency rather than
@@ -1245,7 +1245,7 @@
 	   DESK DEFAULT: every band, which is what the brief asks for first. */
 	.group-band + :global(.station),
 	.group-band + .band-body {
-		margin-top: 0.35rem;
+		margin-top: 0.25rem;
 	}
 
 	/* A station's contents. The prototype's `.station-body`: no top padding,
@@ -1341,7 +1341,7 @@
 		flex: 1;
 		min-height: 0;
 		background: var(--drawer-bg);
-		border-radius: 20px;
+		border-radius: 20px; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 		overflow: hidden;
 		animation: bodyIn var(--motion) both;
 	}
@@ -1358,11 +1358,11 @@
 		flex: none;
 		height: 40px;
 		margin: 0;
-		padding: 0 18px;
+		padding: 0 1rem;
 		background: var(--rose-head);
 		color: var(--rose-ink);
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1392,12 +1392,12 @@
 	.takeover-back {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
+		gap: 0.5rem;
 		flex: none;
 		min-height: 40px;
 		padding: 0;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-1);
 		font-weight: 500;
 		letter-spacing: 0.04em;
 		text-transform: none;
@@ -1424,7 +1424,7 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
-		padding: 4px 18px 16px;
+		padding: 4px 1rem 16px;
 	}
 
 	/* THE STATION'S OWN NAME. The band says the group, so this says the
@@ -1434,9 +1434,9 @@
 	   asking for anything. */
 	.takeover-title {
 		margin: 0;
-		padding-top: 10px;
+		padding-top: 0.75rem;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1498,15 +1498,15 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		height: 44px;
+		height: var(--pull-height);
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
 		margin: 0;
 		padding: 0;
-		background: var(--drawer-bg, #FAF8F5);
+		background: var(--drawer-bg);
 		border: none;
-		border-top: 1px solid rgba(26, 22, 18, 0.1);
+		border-top: 1px solid rgba(var(--ink-primary-rgb), 0.1);
 		cursor: pointer;
 		z-index: 70;
 		-webkit-tap-highlight-color: transparent;
@@ -1514,7 +1514,7 @@
 	}
 
 	.drawer-pull:focus-visible {
-		outline: 2px solid var(--ink-primary, #1a1612);
+		outline: 2px solid var(--ink-primary);
 		outline-offset: -2px;
 	}
 
@@ -1522,11 +1522,11 @@
 	   on paper here rather than reversed, because this is not a band. */
 	.pull-label {
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	/* DRAWN POINTING DOWN, flipped when the paper is up. The chevron points
@@ -1534,8 +1534,8 @@
 	   chevron in this drawer follows and the one the station headers keep. */
 	.pull-chevron {
 		flex: none;
-		color: var(--ink-secondary, #4a4540);
-		transition: transform var(--motion, 180ms ease-out);
+		color: var(--ink-secondary);
+		transition: transform var(--motion);
 	}
 
 	.pull-chevron.up {
@@ -1558,12 +1558,12 @@
 	   drift. One name for one concept: a station label is `StationHeader`,
 	   and this is the TOC's heading. */
 	.toc-heading {
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 		margin: 0 0 1rem 0;
 	}
 
@@ -1599,11 +1599,11 @@
 		background: none;
 		border: none;
 		border-left: 3px solid transparent;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.9rem;
-		color: var(--ink-secondary, #4a4540);
+		font-family: var(--font-serif);
+		font-size: var(--text-2);
+		color: var(--ink-secondary);
 		line-height: 1.4;
-		padding: 0.4rem 0 0.4rem 0.75rem;
+		padding: 0.5rem 0 0.5rem 0.75rem;
 		cursor: pointer;
 		transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
 	}
@@ -1611,13 +1611,13 @@
 	.toc-link:hover {
 		border-left-color: color-mix(in srgb, var(--ochre) 40%, transparent);
 		background: color-mix(in srgb, var(--ochre) 6%, transparent);
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 	}
 
 	.toc-link:focus-visible {
 		outline: 2px solid var(--sage-jewel);
 		outline-offset: -2px;
-		border-radius: 2px;
+		border-radius: 6px;
 	}
 
 	/* ── Active heading indicator ─────────────────────────── */
@@ -1625,7 +1625,7 @@
 	.toc-link.active {
 		border-left-color: var(--ochre);
 		border-left-width: 4px;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		background: color-mix(in srgb, var(--ochre) 8%, transparent);
 		font-weight: 500;
 		padding-left: calc(0.75rem - 1px);
@@ -1633,13 +1633,13 @@
 
 	.toc-link.active:hover {
 		border-left-color: var(--ochre);
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 	}
 
 	.toc-link.toc-title {
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		font-weight: 600;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		padding-top: 0.25rem;
 		padding-bottom: 0.5rem;
 	}
@@ -1657,8 +1657,8 @@
 
 	.toc-sub {
 		padding-left: 2.5rem !important;
-		font-size: 0.8rem !important;
-		color: var(--ink-secondary, #4a4540);
+		font-size: var(--text-2) !important;
+		color: var(--ink-secondary);
 		opacity: 0.85;
 	}
 
@@ -1672,8 +1672,8 @@
 
 	.toc-deep {
 		padding-left: 3.5rem !important;
-		font-size: 0.75rem !important;
-		color: var(--ink-secondary, #4a4540);
+		font-size: var(--text-2) !important;
+		color: var(--ink-secondary);
 		opacity: 0.75;
 	}
 
@@ -1710,12 +1710,12 @@
 		border: none;
 		cursor: pointer;
 		padding: 0;
-		color: var(--ink-tertiary, #8a8780);
+		color: var(--ink-tertiary);
 		transition: color 150ms ease;
 	}
 
 	.toc-chevron:hover {
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.toc-chevron.contains-active {
@@ -1752,7 +1752,7 @@
 	.toc-chevron:focus-visible {
 		outline: 2px solid var(--sage-jewel);
 		outline-offset: -2px;
-		border-radius: 2px;
+		border-radius: 6px;
 	}
 
 	.chevron-icon {
@@ -1820,7 +1820,7 @@
 			   rises has to leave it room or it would rise over its own
 			   control. */
 			top: 0 !important;
-			bottom: 44px !important;
+			bottom: var(--pull-height) !important;
 			width: auto !important;
 			height: auto !important;
 			z-index: 60;
@@ -1840,13 +1840,13 @@
 			   the box Dann ruled to have no fill and it keeps none. This is
 			   the overlay's own ground. On the desk this rule does not apply
 			   at all and the drawer paints nothing. */
-			background: var(--desk-fill, var(--desk-surface, #D8D4C8));
+			background: var(--desk-fill, var(--desk-surface));
 			/* ONE DURATION FOR THE TRAVEL. It was 400ms with the horizontal
 			   slide; the vertical model is a shorter distance under a thumb
 			   and takes `--motion`, `app.css`'s one duration, like every other
 			   thing this drawer animates since N.108. TRANSFORM ONLY: nothing
 			   here animates a height. */
-			transition: transform var(--motion, 180ms ease-out) !important;
+			transition: transform var(--motion) !important;
 		}
 
 		/* Lowered, the drawer sits entirely below the viewport, under the bar
@@ -1859,7 +1859,7 @@
 		   leaving every station header in the Tab order, which is the one
 		   combination the a11y model forbids. `inert` takes both. */
 		.drawer.lowered {
-			transform: translateY(calc(100% + 44px));
+			transform: translateY(calc(100% + var(--pull-height)));
 			pointer-events: none;
 		}
 

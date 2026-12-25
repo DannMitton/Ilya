@@ -25,6 +25,7 @@
 import {
 	renderScoreOf,
 	sourceIdOf,
+	derivedId,
 	sungVerseNumbers,
 	sungVersesByBar,
 	versePlaceOf,
@@ -214,7 +215,7 @@ export function pairingsOfPlace(map: PairingMap, place: number, ids: ReadonlySet
 	const out: PairingMap = {};
 	for (const [id, p] of Object.entries(map)) {
 		if (placeOf(id) === place) out[sourceIdOf(id)] = p;
-		else out[!isLater(id) && ids.has(`${id}~v${place}`) ? `${id}~v1` : id] = p;
+		else out[!isLater(id) && ids.has(derivedId(id, place)) ? derivedId(id, 1) : id] = p;
 	}
 	return out;
 }

@@ -21,14 +21,14 @@
 	.gloss-sigil {
 		display: inline-block;
 		flex-shrink: 0;
-		color: #78716c;
+		color: var(--stone-500);
 		opacity: 1;
 		vertical-align: -0.1em;
 	}
 
 	@media print {
 		.gloss-sigil {
-			color: #78716c;
+			color: var(--stone-500);
 			opacity: 1;
 		}
 	}

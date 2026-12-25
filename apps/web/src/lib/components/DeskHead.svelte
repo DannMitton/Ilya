@@ -5,23 +5,18 @@
 	every destination with it (audit finding F4), and as a fixed 56 px footer
 	on the phone.
 
-	Two objects, one line. The boxed pair on the left switches Studio's
+	Two objects, one line. The boxed pair on the left (`ViewPair.svelte`) switches Studio's
 	documents, Text, Markup, and Insights (N.127, N.132). Learn and Guide
 	sit on the right as set-apart text links. Placement B, ruled by Dann (N.42 §1.3): the
 	pair is flush with the sheet's left edge, not the desk's.
 
-	The pair rests as state 1c (N.42 §1.4): no sliding thumb, both words at
-	equal weight, the track drawn around them. The destination in the pair is
-	drawn as a card, --paper-cream inside the track's full-ink border. When the
-	destination is Learn or Guide, neither member is a card, because neither is
-	where the singer is.
-
-	The pair is one tab stop with arrow keys inside it, which is the roving
-	focus TabBar carried. Learn and Guide are ordinary buttons, so Tab reaches
-	each of them, matching how they read: links, not segments.
+	When the destination is Learn or Guide, no member of the pair is a card,
+	because none is where the singer is. Learn and Guide are ordinary buttons, so
+	Tab reaches each of them, matching how they read: links, not segments.
 -->
 <script lang="ts">
 	import { t, type Language } from '$lib/i18n';
+	import ViewPair from './ViewPair.svelte';
 	import type { TabId } from '$lib/destinations';
 	import { INCLUDE_MARKUP_INSIGHTS } from '$lib/wall';
 
@@ -101,35 +96,6 @@
 			case 'guide': return T('tab.guide');
 		}
 	}
-
-	/* In LEARN and the GUIDE no member of the pair is active, so the first takes the Tab stop (lane 192): with none, a
-	   keyboard could not leave them for TEXT, MELODY, or INSIGHTS. */
-	/* Roving focus inside the pair, carried over from TabBar:40-62. Arrows
-	   move and switch; Home and End go to the ends. With the wall closed
-	   there is one member and every branch is a no-op. */
-	function handlePairKeydown(event: KeyboardEvent) {
-		const currentIndex = pairIds.findIndex((id) => id === activeTab);
-		let newIndex = currentIndex;
-
-		if (event.key === 'ArrowRight') {
-			newIndex = (currentIndex + 1) % pairIds.length;
-			event.preventDefault();
-		} else if (event.key === 'ArrowLeft') {
-			newIndex = (currentIndex - 1 + pairIds.length) % pairIds.length;
-			event.preventDefault();
-		} else if (event.key === 'Home') {
-			newIndex = 0;
-			event.preventDefault();
-		} else if (event.key === 'End') {
-			newIndex = pairIds.length - 1;
-			event.preventDefault();
-		}
-
-		if (newIndex !== currentIndex && newIndex >= 0) {
-			ontabchange(pairIds[newIndex]);
-			document.getElementById(`tab-${pairIds[newIndex]}`)?.focus();
-		}
-	}
 </script>
 
 <div class="desk-head" class:covering bind:this={headEl}>
@@ -144,22 +110,7 @@
 	     optional on a `tab` in ARIA 1.2, and an absent reference beats a broken
 	     one. `aria-selected` still carries the state, which is what a screen
 	     reader announces. `Drawer.svelte` drops its half in the same ship. -->
-	<div class="pair" class:single={pairIds.length === 1} role="tablist" aria-label={T('a11y.tabs')}>
-		{#each pairIds as id (id)}
-			<button
-				class="pair-member"
-				class:active={activeTab === id}
-				role="tab"
-				id="tab-{id}"
-				aria-selected={activeTab === id}
-				tabindex={activeTab === id || (id === pairIds[0] && !pairIds.includes(activeTab)) ? 0 : -1}
-				onclick={() => ontabchange(id)}
-				onkeydown={handlePairKeydown}
-			>
-				{label(id)}
-			</button>
-		{/each}
-	</div>
+	<ViewPair items={pairIds.map((id) => ({ id, label: label(id) }))} active={activeTab} idPrefix="tab" name={T('a11y.tabs')} onchoose={(id) => ontabchange(id as TabId)} desk />
 	<div class="links">
 		{#each linkIds as id (id)}
 			<button class="link" id="tab-{id}" aria-current={activeTab === id ? 'page' : undefined} onclick={() => ontabchange(id)}>
@@ -204,9 +155,9 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.35rem 0 0.6rem;
-		background-color: var(--desk-fill, var(--desk-surface, #D8D4C8));
-		box-shadow: 0 0 0 100vmax var(--desk-fill, var(--desk-surface, #D8D4C8));
+		padding: 0.35rem 0 0.6rem; /* ruled 2026-12-14: 42 px stuck, and 44 px tap boxes inside it */
+		background-color: var(--desk-fill, var(--desk-surface));
+		box-shadow: 0 0 0 100vmax var(--desk-fill, var(--desk-surface));
 		/* 24 px of headroom above the band, so lane 148's 44 px tap boxes around the
 		   tabs and links (they reach 3 px above the band) are not clipped away. That
 		   strip only ever paints the desk's own colour over the desk. */
@@ -215,7 +166,7 @@
 
 	/* 320 px is a 1280 px window at 400%: in French the five names ran 4 px past it (lane 192). */
 	@media (max-width: 340px) {
-		.desk-head { gap: 0.6rem; }
+		.desk-head { gap: 0.5rem; }
 	}
 
 	/* The hairline, full width, only while page content is beneath the band.
@@ -229,7 +180,7 @@
 	   do not overlap, so the line keeps one tone (overlapping copies darkened
 	   where they met). The page area's own edge clips what is left over. */
 	.desk-head::after {
-		--line: rgba(26, 22, 18, 0.24);
+		--line: rgba(var(--ink-primary-rgb), 0.24);
 		content: '';
 		position: absolute;
 		left: 0;
@@ -259,52 +210,34 @@
 	@media (max-width: 767px) {
 		.desk-head {
 			padding-bottom: 0.6rem;
-			margin-bottom: calc(var(--portrait-gutter, 24px) - 0.6rem);
+			margin-bottom: calc(var(--portrait-gutter) - 0.6rem);
 		}
 	}
 
-	/* ── The pair ────────────────────────────────────────── */
+	/* ── Learn and Guide ─────────────────────────────────── */
 
-	/* Not `overflow: hidden` any more (lane 148 fix 6): the members' hit areas reach past the track. The end members round their own
-	   corners instead, at the track's inner radius (4 px less the 1 px border), so the card fills the same pixels it did. */
-	.pair {
-		display: inline-flex;
-		border: 1px solid var(--ink-primary, #1a1612);
-		border-radius: 4px;
-	}
-	.pair-member:first-child { border-radius: 3px 0 0 3px; }
-	.pair-member:last-child { border-radius: 0 3px 3px 0; }
-	.pair-member:only-child { border-radius: 3px; }
-
-	/* Wall closed: no track, no divider, no pair. */
-	.pair.single {
-		border: none;
-		border-radius: 0;
-		overflow: visible;
+	.links {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
 	}
 
-	.pair-member {
+	.link {
 		border: none;
+		border-bottom: 1px solid var(--ink-primary);
 		background: transparent;
-		color: var(--ink-primary, #1a1612);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
+		color: var(--ink-primary);
+		font-family: var(--font-sans);
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		/* 0.5 rem, not 0.7, N.132: ruled by Dann 2026-09-13 and on screen
-		   2026-09-21. ONE value at every width, so no media query touches it. */
-		padding: 0.3rem 0.5rem;
+		padding: 0 0 1px;
 		cursor: pointer;
-	}
-
-	/* HIT AREAS OF 44 BY 44 (lane 148 fix 6; WCAG 2.5.5): an invisible box centred on each control, so a finger finds it and nothing
-	   on screen moves. The tab row and the header row above it are far enough apart that the boxes never overlap (measured, 390 by 844). */
-	.pair-member,
-	.link {
 		position: relative;
 	}
-	.pair-member::after,
+
+	/* A finger's hit area, 44 by 44, as the pair's members have (`ViewPair.svelte`). */
 	.link::after {
 		content: '';
 		position: absolute;
@@ -313,56 +246,14 @@
 		left: min(0px, calc(50% - 22px));
 		right: min(0px, calc(50% - 22px));
 	}
-	/* The divider, at the track's weight and full ink. */
-	.pair-member + .pair-member {
-		border-left: 1px solid var(--ink-primary, #1a1612);
-	}
-
-	/* Treatment C: the card. */
-	.pair-member.active {
-		background: var(--paper-cream, #F0EBE0);
-		cursor: default;
-	}
-
-	.pair.single .pair-member.active {
-		border: 1px solid var(--ink-primary, #1a1612);
-		border-radius: 4px;
-	}
-
-	.pair-member:not(.active):hover {
-		background: rgba(26, 22, 18, 0.06);
-	}
-
-	/* ── Learn and Guide ─────────────────────────────────── */
-
-	.links {
-		display: flex;
-		align-items: center;
-		gap: 0.9rem;
-	}
-
-	.link {
-		border: none;
-		border-bottom: 1px solid var(--ink-primary, #1a1612);
-		background: transparent;
-		color: var(--ink-primary, #1a1612);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
-		font-weight: 600;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		padding: 0 0 1px;
-		cursor: pointer;
-	}
 
 	.link:hover {
 		border-bottom-width: 2px;
 		padding-bottom: 0;
 	}
 
-	.pair-member:focus-visible,
 	.link:focus-visible {
-		outline: 2px solid var(--ink-primary, #1a1612);
+		outline: 2px solid var(--ink-primary);
 		outline-offset: 2px;
 	}
 

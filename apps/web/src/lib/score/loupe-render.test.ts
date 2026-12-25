@@ -213,7 +213,7 @@ describe('the loupe\'s meter run-in (loupe remainder, item 2)', () => {
 	it('hands the renderer a run-in of 1 stave space, where the page keeps 2', async () => {
 		const b = await bundle();
 		const opts = { ...bundleRenderOptions(b), minGap: b.spacing.minGap };
-		const page = renderSystemSlice(b.readingScore, b.analyzed, opts, 0, 0, { finalBarline: false });
+		const page = renderSystemSlice(b.readingScore, b.analyzed, opts, 0, 0, { finalBarline: false }).svg;
 		const loupe = renderLoupeMeasure(b, 0, b.spacing.minGap)!;
 		const width = (svg: string) => Number(svg.match(/viewBox="0 [\d.-]+ ([\d.]+)/)![1]);
 		// Measure 0 declares the meter, so its slice draws one at the head; the loupe's first note stands one space nearer.

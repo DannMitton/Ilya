@@ -61,7 +61,7 @@
 		{#each CLEAR_SCOPES as scope (scope)}
 			<button
 				type="button"
-				class="loupe-place-pill is-scope"
+				class="loupe-place-pill"
 				disabled={scope !== 'all' && !placement.hasSelection}
 				onclick={() => clear(scope)}>{t(`loupe.place.scope.${scope}`, language)}</button
 			>
@@ -90,18 +90,15 @@
 		margin-top: 8px;
 	}
 	.loupe-place-pill {
-		border: 1px solid rgba(74, 69, 64, 0.35);
+		border: 1px solid rgba(var(--ink-secondary-rgb), 0.35);
 		border-radius: 999px;
 		background: transparent;
-		color: #4a4540;
-		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 12px;
+		color: var(--ink-secondary);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
 		line-height: 1;
 		padding: 7px 12px;
 		cursor: pointer;
-	}
-	.loupe-place-pill.is-scope {
-		border-style: dashed;
 	}
 	.loupe-place-pill[aria-expanded='true'] {
 		border-color: var(--lavender);
@@ -113,9 +110,9 @@
 	/* N.194 addendum: one line of reason beside the off break pill. Inside the row, so it is not part of the printed page. */
 	.loupe-place-reason {
 		align-self: center;
-		color: #4a4540;
-		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 12px;
+		color: var(--ink-secondary);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
 		line-height: 1.2;
 	}
 	.loupe-place-pill:focus-visible {

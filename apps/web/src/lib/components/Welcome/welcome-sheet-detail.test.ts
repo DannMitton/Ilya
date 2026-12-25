@@ -18,8 +18,17 @@ const boardLines = (lang: 'en' | 'fr') =>
 	readFileSync(here(`../../../../../../docs/sessions/welcome-sheet/ilya-welcome-2026-12-03-${lang}.html`), 'utf8').split('\n').slice(18, 34);
 const normalize = (s: string) => s.replace(/\s+/g, ' ').replace(/> </g, '><').trim();
 
-/** The component's `<svg class="detail" ...>` through its closing tag. */
-const componentSvg = sheet.match(/<svg class="detail"[\s\S]*?<\/svg>/)![0];
+/** A palette colour, as `app.css` writes it. */
+const token = (name: string): string => {
+	const m = appCss.match(new RegExp(`\\n\\t--${name}:\\s*([^;]+);`));
+	if (!m) throw new Error(`token not found: ${name}`);
+	const v = m[1].trim();
+	const ref = v.match(/^var\(--([\w-]+)\)$/);
+	return ref ? token(ref[1]) : v.match(/^#[0-9a-fA-F]{6}/)![0];
+};
+
+/** The component's `<svg class="detail" ...>` through its closing tag, each `var(--name)` read as the colour it names. */
+const componentSvg = sheet.match(/<svg class="detail"[\s\S]*?<\/svg>/)![0].replace(/var\(--([\w-]+)\)/g, (_, name) => token(name));
 const boardSvg = boardLines('en').join('\n');
 
 describe('the detail is the ratified board\'s SVG', () => {
@@ -53,34 +62,27 @@ describe('the detail scales with the sheet: s is the sheet\'s width over 760', (
 });
 
 describe('the detail\'s colours are the palette\'s, written against the sets', () => {
-	const token = (name: string): string => {
-		const m = appCss.match(new RegExp(`\\n\\t--${name}:\\s*([^;]+);`));
-		if (!m) throw new Error(`token not found: ${name}`);
-		const v = m[1].trim();
-		const ref = v.match(/^var\(--([\w-]+)\)$/);
-		return (ref ? token(ref[1]) : v.match(/^#[0-9a-fA-F]{6}/)![0]).toUpperCase();
-	};
 	const attrs = (tag: string, attr: string): string[] => [...componentSvg.matchAll(new RegExp(`<${tag}\\b[^>]*?\\s${attr}="([^"]*)"`, 'g'))].map((m) => m[1].toUpperCase());
 	it('the ellipse fills are exactly the personal zone, open-e, dark-a, o, and u', () => {
-		expect(new Set(attrs('ellipse', 'fill'))).toEqual(new Set([token('zone-personal'), token('zone-open-e'), token('zone-dark-a'), token('zone-o'), token('zone-u')]));
+		expect(new Set(attrs('ellipse', 'fill'))).toEqual(new Set(['zone-personal', 'zone-open-e', 'zone-dark-a', 'zone-o', 'zone-u'].map((n) => token(n).toUpperCase())));
 	});
 	it('`--zone-personal` resolves through `--lavender-jewel`', () => {
 		expect(appCss).toMatch(/--zone-personal:\s*var\(--lavender-jewel\);/);
-		expect(token('zone-personal')).toBe(token('lavender-jewel'));
+		expect(token('zone-personal')).toBe(token('lavender-jewel').toUpperCase());
 	});
 	it('every circle fill is `--lavender-jewel`', () => {
 		const fills = attrs('circle', 'fill');
 		expect(fills).toHaveLength(3);
-		for (const f of fills) expect(f).toBe(token('lavender-jewel'));
+		for (const f of fills) expect(f).toBe(token('lavender-jewel').toUpperCase());
 	});
 	it('every #FAF8F5 stroke is `--drawer-bg`', () => {
 		const strokes = [...componentSvg.matchAll(/stroke(?:="|: )(#[0-9a-fA-F]{6})/g)].map((m) => m[1].toUpperCase()).filter((c) => c === '#FAF8F5');
 		expect(strokes.length).toBeGreaterThan(0);
-		for (const s of strokes) expect(s).toBe(token('drawer-bg'));
+		for (const s of strokes) expect(s).toBe(token('drawer-bg').toUpperCase());
 	});
 	it('every text fill is `--ink-primary`', () => {
 		const fills = attrs('text', 'fill');
 		expect(fills).toHaveLength(3);
-		for (const f of fills) expect(f).toBe(token('ink-primary'));
+		for (const f of fills) expect(f).toBe(token('ink-primary').toUpperCase());
 	});
 });

@@ -319,7 +319,7 @@
 		/* The 44px floor (`PRODUCT.md`) is met by the members' hit areas
 		   below, not by the drawn pair, so the row holds the room they need. */
 		min-height: 24px;
-		margin-bottom: 6px;
+		margin-bottom: 0.5rem;
 	}
 
 	@media (pointer: coarse) {
@@ -337,13 +337,13 @@
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
-		margin-bottom: 6px;
+		margin-bottom: 0.5rem;
 	}
 
 	.views-line {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 
@@ -370,11 +370,11 @@
 	.face {
 		width: 100%;
 		font-family: var(--font-serif);
-		font-size: 0.9rem;
+		font-size: var(--text-3);
 		line-height: 1.5;
-		padding: 0.5rem 0.6rem;
+		padding: 0.5rem 0.5rem;
 		border: 1px solid var(--sage);
-		border-radius: 4px;
+		border-radius: 6px;
 		box-sizing: border-box;
 		white-space: pre-wrap;
 		overflow-wrap: break-word;
@@ -389,7 +389,7 @@
 	   textarea's own. */
 	@media (pointer: coarse) {
 		.layer {
-			font-size: max(1rem, 16px);
+			font-size: max(1rem, 16px); /* type: a phone zooms the page into any field under 16 px */
 		}
 	}
 
@@ -522,7 +522,7 @@
 		   On a coarse pointer `app.css`'s N.23 block raises this to 16px with
 		   every other placeholder, so the two displays each show one size. */
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 	}
 
 	.text-input:disabled {

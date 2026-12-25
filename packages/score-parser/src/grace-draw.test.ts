@@ -16,7 +16,7 @@ const OPTS = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMi
 
 const fixture = (): Promise<ParsedScore> => scoreFromText(fixtureText('grace-notes.musicxml'));
 const analyse = (s: ParsedScore) => analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
-const draw = (s: ParsedScore, a = 0, b = s.measures.length - 1): string => renderSystemSlice(s, analyse(s), OPTS, a, b, { finalBarline: b === s.measures.length - 1 });
+const draw = (s: ParsedScore, a = 0, b = s.measures.length - 1): string => renderSystemSlice(s, analyse(s), OPTS, a, b, { finalBarline: b === s.measures.length - 1 }).svg;
 const groups = (svg: string): string[] => [...svg.matchAll(/<g data-grace="([^"]*)"/g)].map((m) => m[1]);
 const without = (s: ParsedScore): ParsedScore => ({ ...s, graceNotes: undefined });
 const widthOf = (svg: string): number => Number(svg.match(/viewBox="0 [\d.-]+ ([\d.]+) /)![1]);
@@ -81,7 +81,7 @@ describe('a grace note takes no time', () => {
 		const s = await fixture();
 		const a = analyse(s);
 		for (const [from, to, last] of [[0, 0, false], [1, 1, false], [2, 2, false], [7, 7, false], [0, 9, true], [7, 9, true]] as const) {
-			expect(widthOf(renderSystemSlice(s, a, OPTS, from, to, { finalBarline: last }))).toBeCloseTo(sliceWidth(s, from, to, OPTS, a), 1);
+			expect(widthOf(renderSystemSlice(s, a, OPTS, from, to, { finalBarline: last }).svg)).toBeCloseTo(sliceWidth(s, from, to, OPTS, a), 1);
 		}
 	});
 
@@ -107,7 +107,7 @@ describe('each grace note is selectable like a note', () => {
 describe('primitive mode (no font loaded)', () => {
 	it('draws the grace notes with the primitive head and accidental, and does not throw', async () => {
 		const s = await fixture();
-		const svg = renderSystemSlice(s, analyse(s), { lineGap: 12, staffMidY: 60 }, 0, s.measures.length - 1, { finalBarline: true });
+		const svg = renderSystemSlice(s, analyse(s), { lineGap: 12, staffMidY: 60 }, 0, s.measures.length - 1, { finalBarline: true }).svg;
 		expect(groups(svg)).toHaveLength(10);
 		expect(svg).toContain('<ellipse');
 	});

@@ -18,6 +18,7 @@ import { hasStem } from './note-values';
 import { placeholderMark, rotatedEllipseHeight } from './placeholder-mark';
 import { escAttr, isReadScan } from './printed-marks';
 import { round2 } from './round2';
+import { HIT_REACH } from './ring-geometry';
 import type { RequiredGlyphName } from './smufl-metadata';
 import { BARLINE_TO_COLUMN_PX, graceMetricsFor } from './staff-columns';
 import { flagCount, type Placed, type StaffFrame } from './staff-frame';
@@ -246,9 +247,8 @@ function graceDrawFor(frame: StaffFrame, gm: GraceMetrics): GraceDraw {
  */
 function hitRect(frame: StaffFrame, id: string, left: number, right: number): string {
   const { o, staffTop, staffBottom } = frame;
-  // `loupe-ink.ts` reads this height back to find the stave, and a grace note's area has the same (`grace-draw.ts`).
-  const hitTop = staffTop - 3.5 * o.lineGap;
-  const hitBottom = staffBottom + 3.5 * o.lineGap;
+  const hitTop = staffTop - HIT_REACH * o.lineGap;
+  const hitBottom = staffBottom + HIT_REACH * o.lineGap;
   return `<rect data-hit="${escAttr(id)}" x="${round2(left)}" y="${round2(hitTop)}" width="${round2(right - left)}" height="${round2(hitBottom - hitTop)}" fill="transparent" pointer-events="all" cursor="pointer"/>`;
 }
 

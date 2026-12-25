@@ -26,6 +26,7 @@
  * hold with it.
  */
 import { CYR_FONT_SIZE } from '@ilya/score-parser';
+import { glyphRise, ownMarks } from './event-ink';
 
 export class GrowOnlyWidth {
 	#key: string | null = null;
@@ -127,7 +128,7 @@ export function followEntry(
 	if (across) win.scrollLeft = followScroll(win.scrollLeft, win.clientWidth, across[0], across[1], pad.across);
 
 	/* A GLYPH'S CLIENT RECT IS ITS FONT'S LAYOUT BOX, not its ink (the trap
-	   `Loupe.svelte`'s `textInk` records for `getBBox`): MEASURED, F♯6's
+	   `event-ink.ts` records for `getBBox`): MEASURED, F♯6's
 	   notehead reported 350 to 543 px. So a `<text>` is read at its own `y`,
 	   the notehead's staff position, half a stave space either side. */
 	const lines = [...body.querySelectorAll(':scope > g:first-of-type > line')].map((l) => l.getBoundingClientRect());
@@ -140,10 +141,7 @@ export function followEntry(
 	const spans: [number, number][] =
 		id === null
 			? [[staveTop - 1.2 * half, staveBottom + 1.2 * half]]
-			: [
-					...(group ? [...group.children].filter((c) => !c.hasAttribute('data-loupe-hit')) : []),
-					...body.querySelectorAll(`[data-of-event="${CSS.escape(id)}"]`),
-				].flatMap((el): [number, number][] => {
+			: ownMarks(body, group, id).flatMap((el): [number, number][] => {
 					if (el instanceof SVGTextElement) {
 						const ctm = el.getScreenCTM();
 						const y = ctm ? new DOMPoint(0, Number(el.getAttribute('y'))).matrixTransform(ctm).y : NaN;
@@ -180,18 +178,14 @@ export function followEntry(
  * and withheld sigla stand on those rows and widen the band they fall in.
  */
 function underlayRows(body: Element): [number, number][] {
-	const ctx = (rowCanvas ??= document.createElement('canvas').getContext('2d'));
 	const spans: [number, number][] = [];
 	for (const t of body.querySelectorAll('text')) {
 		if (!t.hasAttribute('data-ipa-of') && Number(t.getAttribute('font-size')) !== CYR_FONT_SIZE) continue;
 		const ctm = t.getScreenCTM();
-		const y = Number(t.getAttribute('y'));
-		if (!ctx || !ctm || !Number.isFinite(y)) continue;
-		const cs = getComputedStyle(t);
-		ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-		const m = ctx.measureText(t.textContent ?? '');
-		const a = new DOMPoint(0, y - m.actualBoundingBoxAscent).matrixTransform(ctm).y;
-		const b = new DOMPoint(0, y + m.actualBoundingBoxDescent).matrixTransform(ctm).y;
+		const ink = ctm && glyphRise(t);
+		if (!ink) continue;
+		const a = new DOMPoint(0, ink.top).matrixTransform(ctm).y;
+		const b = new DOMPoint(0, ink.bottom).matrixTransform(ctm).y;
 		if (b > a) spans.push([a, b]);
 	}
 	for (const el of body.querySelectorAll('[data-withheld], [data-hyphen], [data-extender]')) {
@@ -208,7 +202,6 @@ function underlayRows(body: Element): [number, number][] {
 	}
 	return rows;
 }
-let rowCanvas: CanvasRenderingContext2D | null = null;
 
 /**
  * Move the scroll the least it can so that no underlay row is cut by the

@@ -9,10 +9,8 @@
  * The place outlives a walk: from verse 4's last bar into the refrain, whose words
  * are held once, `key` answers the refrain's own note, and back again verse 4's.
  */
-import { derivedId, sourceIdOf } from '@ilya/score-parser';
+import { copyIdOf, derivedId, sourceIdOf } from '@ilya/score-parser';
 import { idsOfPlace, placeOf } from './word-line';
-
-const GRACE = /(~[ga]\d+)?$/;
 
 export class VersePlace {
 	/** The verse last tapped, by its printed place. */
@@ -42,7 +40,7 @@ export class VersePlace {
 	};
 
 	/** The page's id for a notated note, in the verse being corrected: its copy there, whoever holds its words. */
-	pageId = (id: string | null): string | null => (id === null || this.place === 1 ? id : id.replace(GRACE, (g) => `~v${this.place}${g}`));
+	pageId = (id: string | null): string | null => (id === null || this.place === 1 ? id : copyIdOf(id, this.place));
 
 	/** The word line's ids for the verse `key` stands in, in sung order: the reach of a shift. */
 	reach = (key: string | null, ids: readonly string[]): string[] => idsOfPlace(ids, key === null ? 1 : placeOf(key));

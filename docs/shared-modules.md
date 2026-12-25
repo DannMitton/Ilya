@@ -18,7 +18,7 @@ Import anything in `packages/` by its package name (`@ilya/score-parser`, `@ilya
 | `packages/score-parser/src/tacet-run.ts` | `tacetRuns` | A run of silent bars |
 | `packages/score-parser/src/grace.ts` | `graceGroupsOf` | Which grace notes belong to which note |
 | `packages/score-parser/src/verses.ts` | `verseEntryOf` | One verse's words under a note |
-| `packages/score-parser/src/render-score.ts` | `sourceIdOf`, `versePlaceOf` | A note's id without its verse, and its verse |
+| `packages/score-parser/src/render-score.ts` | `derivedId`, `copyIdOf`, `sourceIdOf`, `versePlaceOf` | A note's id in a later verse, its id without its verse, and its verse |
 | `packages/score-parser/src/parser-core.ts` | `chooseVocalPart`, `syllableId`, `keepVerses` | What the MusicXML and MNX readers share |
 
 ## Drawing the score
@@ -27,6 +27,11 @@ Import anything in `packages/` by its package name (`@ilya/score-parser`, `@ilya
 |---|---|---|
 | `packages/score-parser/src/ink.ts` | `INK`, `STAVE_INK`, `IPA_INK` | The notation's colours |
 | `packages/score-parser/src/underlay-channels.ts` | `wordUnder`, `wordRunsOn`, `joinsWord` | The words, IPA, and glosses under the notes |
+| `packages/score-parser/src/staff-drawing.ts` | `staffDrawing` | A drawn system: its markup, its box, its staff line, and its first word. Read these, never the markup |
+| `apps/web/src/lib/score/event-ink.ts` | `ownMarks`, `marksIn`, `staffOfHit`, `glyphInk`, `glyphRise`, `drawnBox`, `drawnSpan`, `barlineOf`, `isHitRect` | A drawn note's own ink, the staff it stands on, and the barlines |
+| `apps/web/src/lib/score/notation-fonts.ts` | `NOTATION_FACE` | The face the notation is set in |
+| `apps/web/src/lib/score/follow-page.svelte.ts` | `followPage` | A layer that stays over a place on the page as it scrolls |
+| `packages/score-parser/src/draw-underlay.ts` | `hyphenMark` | A hyphen between syllables |
 | `packages/score-parser/src/primitive-marks.ts` | `primitiveMark` | Marks drawn without the music font |
 | `packages/score-parser/src/barline-geometry.ts` | `closingBarlineStrokes` | The final barline |
 | `packages/score-parser/src/smufl-metadata.ts` | `accidentalClearance` | Room for an accidental |
@@ -45,6 +50,9 @@ Import anything in `packages/` by its package name (`@ilya/score-parser`, `@ilya
 | `apps/web/src/lib/text/gloss-survival.ts` | `glossAnchorForm`, `glossesStillAt` | Comparing words without case or ё |
 | `apps/web/src/lib/text/break-glue.ts` | `NBSP` | The no-break space |
 | `apps/web/src/lib/error-message.ts` | `messageOf` | The words of any error |
+| `apps/web/src/lib/device-store.ts` | `recall`, `remember`, `browserStore` | What this device remembers between visits, where storage may refuse |
+| `apps/web/src/lib/portal.ts` | `portal` | Moving a layer to the end of the page, clear of what holds it |
+| `apps/web/src/lib/input-modality.ts` | `TAP_FLOOR_PX`, `watchCoarsePointer` | The least size a finger can press, and whether a finger is in use |
 
 ## Corrections, scans, and the voice
 

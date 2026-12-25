@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { fixtureScore } from './mini-xml.test-support';
-import { derivedId, renderScoreOf, sourceIdOf, versePlaceOf } from './render-score';
+import { copyIdOf, derivedId, principalIdOf, renderScoreOf, sourceIdOf, versePlaceOf } from './render-score';
 import type { ParsedScore, VocalLineEvent } from './types';
 
 const sources = (r: ReturnType<typeof renderScoreOf>) => r.bars.map((b) => b.source);
@@ -256,5 +256,25 @@ describe('the verse tag on an event id (N.204, entry 9)', () => {
 	});
 	it('keeps the grace tag that follows a verse tag', () => {
 		expect(sourceIdOf(`${derivedId('m17-1-2', 2)}~g1`)).toBe('m17-1-2~g1');
+	});
+});
+
+describe('the verse tag of an id', () => {
+	it('goes on the note, before a grace note\'s own tag, and comes off again', () => {
+		expect(copyIdOf('m3-1-4', 2)).toBe(derivedId('m3-1-4', 2));
+		expect(copyIdOf('m3-1-4~g1', 2)).toBe('m3-1-4~v2~g1');
+		expect(copyIdOf('m3-1-4~a2', 3)).toBe('m3-1-4~v3~a2');
+		for (const id of ['m3-1-4', 'm3-1-4~g1', 'm3-1-4~a2']) {
+			expect(versePlaceOf(copyIdOf(id, 4))).toBe(4);
+			expect(sourceIdOf(copyIdOf(id, 4))).toBe(id);
+			expect(principalIdOf(copyIdOf(id, 4))).toBe('m3-1-4~v4');
+		}
+	});
+
+	it('is the tag the render score gives a grace note\'s copy', async () => {
+		const p = await fixtureScore('strophic-repeat-grace.musicxml');
+		const copies = (renderScoreOf(p).score.graceNotes ?? []).filter((g) => versePlaceOf(g.id) !== undefined);
+		expect(copies.length).toBeGreaterThan(0);
+		for (const g of copies) expect(g.id).toBe(copyIdOf(sourceIdOf(g.id), versePlaceOf(g.id)!));
 	});
 });

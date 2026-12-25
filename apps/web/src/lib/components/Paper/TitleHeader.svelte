@@ -236,7 +236,7 @@
 		margin-bottom: 8px;
 		margin-left: -6px;
 		color: var(--sage-ink);
-		font-size: 24px;
+		font-size: var(--text-5);
 		line-height: 1;
 	}
 
@@ -253,7 +253,7 @@
 
 	.song-title {
 		font-family: var(--font-serif);
-		font-size: 28px;
+		font-size: var(--text-6);
 		font-weight: 400;
 		color: var(--ink-primary);
 		line-height: 1.2;
@@ -268,7 +268,7 @@
 
 	.metadata-line {
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-weight: 600;
 		/* colour: inherited from `.metadata-block`, which carries `labelInk` */
 		letter-spacing: 1.5px;
@@ -299,7 +299,7 @@
 	}
 
 	.header-legend {
-		--legend-font-size: 14px;
+		--legend-font-size: var(--text-2);
 		flex: none;
 		display: flex;
 		flex-direction: row;
@@ -365,7 +365,7 @@
 		white-space: nowrap;
 		pointer-events: none;
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-weight: 600;
 		letter-spacing: 1.5px;
 		font-variant-caps: all-small-caps;
@@ -394,7 +394,7 @@
 	.header-note {
 		margin: 0 0 8px;
 		font-family: var(--font-serif);
-		font-size: 13px;
+		font-size: var(--text-2);
 		line-height: 1.4;
 	}
 

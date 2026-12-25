@@ -4,6 +4,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import { DEAD_IOS_KEY, DECLINE_KEY, declineIsFresh } from '$lib/install-decline';
 	import { installPlatform } from '$lib/install-platform';
+	import { recall, remember } from '$lib/device-store';
 	import { plainLabel } from '$lib/first-success';
 
 	interface Props {
@@ -72,22 +73,12 @@
 
 	/** May Ilya ask right now? Read at each decision point, never cached. */
 	function mayAsk(): boolean {
-		let stored: string | null = null;
-		try {
-			stored = localStorage.getItem(DECLINE_KEY);
-		} catch {
-			// localStorage unavailable (private browsing)
-		}
-		return !declineIsFresh(stored, new Date());
+		return !declineIsFresh(recall(DECLINE_KEY), new Date());
 	}
 
 	/** Record a decline. One key, one rule, both platforms. */
 	function recordDecline() {
-		try {
-			localStorage.setItem(DECLINE_KEY, new Date().toISOString());
-		} catch {
-			// localStorage unavailable (private browsing)
-		}
+		remember(DECLINE_KEY, new Date().toISOString());
 	}
 
 	onMount(() => {
@@ -177,7 +168,7 @@
 		width: min(480px, calc(100vw - 32px));
 		background: var(--paper-light);
 		border: 1px solid var(--sage);
-		border-radius: 8px;
+		border-radius: 12px;
 		box-shadow: 0 4px 24px rgba(0,0,0,0.12);
 		padding: 20px 24px;
 		z-index: 9000;
@@ -192,10 +183,10 @@
 			bottom: auto;
 			top: 50%;
 			transform: translate(-50%, -50%);
-			padding: 14px 18px;
+			padding: 1rem 1rem;
 			animation-name: rise-in;
 		}
-		.install-prompt-inner { gap: 6px; }
+		.install-prompt-inner { gap: 0.5rem; }
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -215,22 +206,22 @@
 	.install-prompt-inner { display: flex; flex-direction: column; gap: 8px; }
 
 	.install-heading {
-		font-family: 'Source Serif 4', serif;
-		font-size: 15px;
+		font-family: var(--font-serif);
+		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
 		margin: 0;
 	}
 
 	.install-body {
-		font-family: 'Source Sans 3', sans-serif;
-		font-size: 13px;
-		color: var(--ink-secondary, #5a5248);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
+		color: var(--ink-secondary);
 		margin: 0;
 		line-height: 1.5;
 	}
 
-	.install-actions { display: flex; gap: 10px; margin-top: 4px; }
+	.install-actions { display: flex; gap: 0.5rem; margin-top: 4px; }
 
 	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
 		 calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
@@ -239,14 +230,14 @@
 		 buttons share its rounded ends?" Only the corners move; the fill, the
 		 border, the type and the padding are untouched. */
 	.install-btn-primary {
-		font-family: 'Source Sans 3', sans-serif;
-		font-size: 13px;
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
 		font-weight: 600;
 		background: var(--sage-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 		border: none;
 		border-radius: 999px;
-		padding: 7px 18px;
+		padding: 0.5rem 1rem;
 		cursor: pointer;
 		transition: background 0.15s;
 	}
@@ -254,13 +245,13 @@
 	.install-btn-primary:hover { background: var(--sage-ink); }
 
 	.install-btn-ghost {
-		font-family: 'Source Sans 3', sans-serif;
-		font-size: 13px;
-		color: var(--ink-secondary, #5a5248);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
+		color: var(--ink-secondary);
 		background: transparent;
 		border: 1px solid var(--stone-300);
 		border-radius: 999px;
-		padding: 7px 14px;
+		padding: 0.5rem 1rem;
 		cursor: pointer;
 	}
 

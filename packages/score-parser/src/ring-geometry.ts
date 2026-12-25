@@ -60,3 +60,9 @@ export const CROSSING_RING_REACH = RING_PAD_X + CROSSING_RING_OFFSET + CROSSING_
  * beyond it. 4.9.
  */
 export const CROSSING_RING_HEADROOM = CROSSING_RING_OFFSET + CROSSING_STROKE / 2;
+
+/**
+ * How far a note's tap target reaches past the staff, above and below, in staff spaces. The page finds the staff again from the target
+ * (`event-ink.ts` in the app), so the two must agree.
+ */
+export const HIT_REACH = 3.5;

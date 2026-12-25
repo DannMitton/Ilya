@@ -154,7 +154,7 @@
 	   inside. */
 	.notation-changed {
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-weight: 400;
 		font-variant-numeric: tabular-nums;
 		color: var(--ink-secondary);
@@ -166,14 +166,14 @@
 	.cosmetic-grid {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
-		gap: 0.45rem 0.6rem;
+		gap: 0.5rem 0.5rem;
 		align-items: center;
 	}
 
 	.cosmetic-label-left,
 	.cosmetic-label-right {
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		transition: color 0.15s ease;
 	}
@@ -197,7 +197,7 @@
 		position: relative;
 		width: 32px;
 		height: 18px;
-		border-radius: 9px;
+		border-radius: 999px;
 		border: none;
 		background: var(--stone-300);
 		cursor: pointer;
@@ -217,7 +217,7 @@
 		width: 14px;
 		height: 14px;
 		border-radius: 50%;
-		background: white;
+		background: var(--control-surface);
 		transition: transform 0.15s ease;
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 	}

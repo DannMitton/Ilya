@@ -716,7 +716,7 @@
 	     is the same ruling applied to the field that survived.
 	   - Lavender names the score intake and sage names the text intake
 	     (2026-07-13, ratified since): SPENT, not reversed. Hue names place, and
-	     there is one place. The one field takes the neutral dashed frame Design
+	     there is one place. The one field takes the neutral frame Design
 	     drew for it in the r2 prototype at `:190`; the memo says so and it is
 	     Dann's to rule on the walk.
 
@@ -725,13 +725,13 @@
 	.status {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		min-height: 132px;
 		justify-content: center;
 	}
 
 	.status-label {
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
@@ -755,33 +755,33 @@
 	.result {
 		display: flex;
 		flex-direction: column;
-		gap: 0.6rem;
+		gap: 0.5rem;
 	}
 
 	.format-label {
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 
 	.banner {
 		display: flex;
 		flex-direction: column;
-		gap: 0.4rem;
-		padding: 0.6rem 0.7rem;
+		gap: 0.5rem;
+		padding: 0.5rem 0.75rem;
 		border-left: 3px solid var(--lavender); /* lavender, denigma tier (Round 9 Item 1) */
 		background: color-mix(in srgb, var(--lavender) 8%, transparent);
-		border-radius: 3px;
+		border-radius: 12px;
 	}
 
 	.banner-text {
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.45;
 		color: var(--ink-secondary);
 	}
 
 	.banner-dismiss {
 		align-self: flex-end;
-		font-size: 0.72rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		background: transparent;
 		border: none;
@@ -801,8 +801,8 @@
 		flex-direction: column;
 		gap: 0.5rem;
 		align-items: flex-start;
-		padding: 0.7rem;
-		border-radius: 4px;
+		padding: 0.75rem;
+		border-radius: 12px;
 	}
 
 	.note {
@@ -810,16 +810,16 @@
 	}
 
 	.note-text {
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
 	.error {
-		background: rgba(217, 119, 6, 0.06);
+		background: rgba(var(--alert-rgb), 0.06);
 	}
 
 	.error-text {
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: #b45309;
 		line-height: 1.4;
 	}
@@ -835,9 +835,9 @@
 
 	   The one button this component draws, in its refusals. */
 	.btn-secondary {
-		padding: 0.4rem 0.7rem;
+		padding: 0.5rem 0.75rem;
 		font-family: var(--font-sans);
-		font-size: 0.78rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		border-radius: 999px;
 		cursor: pointer;
@@ -847,7 +847,7 @@
 
 	.btn-secondary {
 		color: var(--ink-secondary);
-		background: white;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
 	}
 

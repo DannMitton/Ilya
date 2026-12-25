@@ -14,8 +14,8 @@
 
 /* The opening: one deep block, then the numbered QuickStart rows on cream, divided by hairlines. */
 .reading-paper .reading-inner .screen-home h2.home-label {
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-	font-size: 0.8rem;
+	font-family: var(--font-sans);
+	font-size: var(--text-2);
 	font-weight: 700;
 	letter-spacing: 0.16em;
 	line-height: 1.4;
@@ -44,34 +44,34 @@
 }
 .reading-paper .reading-inner .row-num,
 .reading-paper .reading-inner .step-num {
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-weight: 600;
 	line-height: 1;
 	color: var(--cobalt-jewel);
 	font-variant-numeric: lining-nums tabular-nums;
 }
 .reading-paper .reading-inner .row-num {
-	font-size: 48px;
+	font-size: var(--display-2);
 }
 .reading-paper .reading-inner .row-title {
 	display: block;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-	font-size: 1.5rem;
+	font-family: var(--font-sans);
+	font-size: var(--text-5);
 	font-weight: 700;
 	line-height: 1.25;
 }
 .reading-paper .reading-inner .row-scene {
 	display: block;
-	font-family: var(--font-serif, 'Source Serif 4', serif);
-	font-size: 1.05rem;
+	font-family: var(--font-serif);
+	font-size: var(--text-3);
 	line-height: 1.45;
 	color: var(--ink-secondary);
-	margin-top: 0.15rem;
+	margin-top: 0.125rem;
 }
 .reading-paper .reading-inner .row-arrow {
 	justify-self: end;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-	font-size: 1.5rem;
+	font-family: var(--font-sans);
+	font-size: var(--text-5);
 	color: var(--cobalt-jewel);
 }
 .reading-paper .reading-inner a.home-row:hover .row-title {
@@ -85,9 +85,9 @@
 /* How do I…'s groups as plain rows: on the phone's opening, and on the How do I… screen. */
 .reading-paper .reading-inner ul.screen-rows a {
 	display: block;
-	padding: 0.7rem 0;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-	font-size: 1.15rem;
+	padding: 0.75rem 0;
+	font-family: var(--font-sans);
+	font-size: var(--text-4);
 	font-weight: 700;
 	color: var(--ink-primary);
 	text-decoration: none;
@@ -115,25 +115,25 @@
 	}
 	.reading-paper .reading-inner .find-slot {
 		display: block;
-		margin: 0 0 18px;
+		margin: 0 0 1rem;
 	}
 }
 .reading-paper .reading-inner .screen-home .home-pointer {
-	margin: 18px 0 0;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-	font-size: 1rem;
-	color: var(--ink-secondary, var(--ink-primary));
+	margin: 1rem 0 0;
+	font-family: var(--font-sans);
+	font-size: var(--text-3);
+	color: var(--ink-secondary);
 }
 @media (max-width: 767px) {
 	.reading-paper .reading-inner a.home-row {
 		grid-template-columns: 52px 1fr 28px;
-		padding: 18px 0;
+		padding: 1rem 0;
 	}
 	.reading-paper .reading-inner .row-num {
-		font-size: 36px;
+		font-size: var(--display-1);
 	}
 	.reading-paper .reading-inner .row-title {
-		font-size: 1.2rem;
+		font-size: var(--text-4);
 	}
 }
 
@@ -153,11 +153,11 @@
 	position: absolute;
 	left: 0;
 	top: 0.15rem;
-	font-size: 56px;
+	font-size: var(--display-2);
 }
 .reading-paper .reading-inner ol.qs-steps > li > strong:first-of-type {
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-	font-size: 1.15rem;
+	font-family: var(--font-sans);
+	font-size: var(--text-4);
 	font-weight: 700;
 }
 .reading-paper .reading-inner .screen-qs .qs-leave,
@@ -173,8 +173,8 @@
 .reading-paper .reading-inner .screen-qs .qs-leave > strong:first-child,
 .reading-paper .reading-inner .screen-qs .qs-further > strong:first-child {
 	display: block;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-	font-size: 0.85rem;
+	font-family: var(--font-sans);
+	font-size: var(--text-2);
 	font-weight: 700;
 	letter-spacing: 0.1em;
 	margin-bottom: 0.25rem;
@@ -185,7 +185,7 @@
 		min-height: 40px;
 	}
 	.reading-paper .reading-inner ol.qs-steps > li > .step-num {
-		font-size: 40px;
+		font-size: var(--display-1);
 	}
 	.reading-paper .reading-inner .screen-qs .qs-leave,
 	.reading-paper .reading-inner .screen-qs .qs-further {
@@ -207,8 +207,8 @@
 	display: block;
 	grid-column: 1;
 	grid-row: 1 / span 99;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-	font-size: 1.1rem;
+	font-family: var(--font-sans);
+	font-size: var(--text-4);
 	font-weight: 700;
 	line-height: 1.35;
 }
@@ -233,7 +233,7 @@
 	}
 	.main-content .reading-inner .screen-howdo .guide-entry > h4.run-in {
 		grid-row: auto;
-		margin-bottom: 0.4rem;
+		margin-bottom: 0.5rem;
 	}
 	.reading-paper .reading-inner .screen-howdo .guide-entry > :not(h4) {
 		grid-column: 1;
@@ -246,19 +246,19 @@
 	}
 	.reading-paper .reading-inner dl.guide-map {
 		grid-template-columns: 1fr;
-		row-gap: 0.1rem;
+		row-gap: 0.125rem;
 	}
 	.reading-paper .reading-inner dl.guide-map dd {
-		margin-bottom: 0.6rem;
+		margin-bottom: 0.5rem;
 	}
 	.reading-paper .reading-inner ul.screen-index li {
 		margin: 0;
 	}
 	.reading-paper .reading-inner ul.screen-index a {
 		display: block;
-		padding: 0.3rem 0;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 1rem;
+		padding: 0.25rem 0;
+		font-family: var(--font-sans);
+		font-size: var(--text-3);
 	}
 }
 
@@ -295,8 +295,8 @@
 .reading-paper .reading-inner a.learn-card.step-7 { background: var(--ochre-step-7); }
 .reading-paper .reading-inner a.learn-card.step-8 { background: var(--ochre-step-8); }
 .reading-paper .reading-inner .card-num {
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-	font-size: 56px;
+	font-family: var(--font-sans);
+	font-size: var(--display-2);
 	font-weight: 600;
 	line-height: 1;
 	color: var(--ochre-jewel);
@@ -304,17 +304,17 @@
 }
 .reading-paper .reading-inner .card-title {
 	display: block;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-	font-size: 1.5rem;
+	font-family: var(--font-sans);
+	font-size: var(--text-5);
 	font-weight: 700;
 	line-height: 1.25;
 }
 .reading-paper .reading-inner .card-deck {
 	display: block;
-	font-family: var(--font-serif, 'Source Serif 4', serif);
-	font-size: 1.02rem;
+	font-family: var(--font-serif);
+	font-size: var(--text-3);
 	line-height: 1.45;
-	margin-top: 0.2rem;
+	margin-top: 0.25rem;
 }
 .reading-paper .reading-inner a.learn-card:hover .card-title {
 	text-decoration: underline;
@@ -334,10 +334,10 @@
 		padding: 16px 16px 16px 14px;
 	}
 	.reading-paper .reading-inner .card-num {
-		font-size: 40px;
+		font-size: var(--display-1);
 	}
 	.reading-paper .reading-inner .card-title {
-		font-size: 1.2rem;
+		font-size: var(--text-4);
 	}
 }
 @media (forced-colors: active) {
@@ -359,7 +359,7 @@
 .find-arrived {
 	outline: 2px solid var(--cobalt-jewel);
 	outline-offset: 4px;
-	border-radius: 4px;
+	border-radius: 6px;
 }
 .find-arrived-learn {
 	outline-color: var(--ochre-jewel);
@@ -390,7 +390,7 @@
 .reading-paper .reading-inner .stress-map .tone-near { background: var(--ochre-step-2); }
 .reading-paper .reading-inner .stress-map .tone-stress { background: var(--ochre-head); }
 .reading-paper .reading-inner .stress-map thead th {
-	font-size: 0.8rem;
+	font-size: var(--text-2);
 	font-weight: 700;
 	line-height: 1.25;
 	color: var(--ochre-ink);
@@ -408,7 +408,7 @@
 .reading-paper .reading-inner .stress-map tbody th {
 	width: 4.5rem;
 	background: none;
-	font-size: 0.75rem;
+	font-size: var(--text-2);
 	font-weight: 600;
 	color: var(--ink-secondary);
 	text-align: right;
@@ -417,7 +417,7 @@
 .reading-paper .reading-inner .stress-map .row-ru td { padding-top: 0.75rem; }
 .reading-paper .reading-inner .stress-map .syl {
 	display: block;
-	font-size: 1.35rem;
+	font-size: var(--text-5);
 	line-height: 1.2;
 }
 .reading-paper .reading-inner .stress-map td code.syl-ipa {
@@ -425,12 +425,12 @@
 	background: none;
 	padding: 0;
 	margin-top: 0.2rem;
-	font-size: 0.85rem;
+	font-size: var(--text-2);
 	color: var(--ochre-ink);
 }
 .reading-paper .reading-inner .stress-map .row-other td {
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-	font-size: 1rem;
+	font-family: var(--font-sans);
+	font-size: var(--text-3);
 	border-radius: 0 0 12px 12px;
 	padding-bottom: 0.75rem;
 }
@@ -440,13 +440,13 @@
 	.reading-paper .reading-inner .stress-map table { border-spacing: 2px 0; }
 	.reading-paper .reading-inner .stress-map th,
 	.reading-paper .reading-inner .stress-map td { padding: 0.4rem 0.1rem; }
-	.reading-paper .reading-inner .stress-map thead th { font-size: 0.66rem; border-radius: 8px 8px 0 0; }
-	.reading-paper .reading-inner .stress-map .row-other td { border-radius: 0 0 8px 8px; font-size: 0.9rem; }
-	.reading-paper .reading-inner .stress-map table.ru-only .row-ru td { border-radius: 0 0 8px 8px; }
+	.reading-paper .reading-inner .stress-map thead th { font-size: var(--text-1); border-radius: 12px 12px 0 0; }
+	.reading-paper .reading-inner .stress-map .row-other td { border-radius: 0 0 12px 12px; font-size: var(--text-2); }
+	.reading-paper .reading-inner .stress-map table.ru-only .row-ru td { border-radius: 0 0 12px 12px; }
 	.reading-paper .reading-inner .stress-map .corner,
 	.reading-paper .reading-inner .stress-map tbody th { width: 0; padding: 0; font-size: 0; }
-	.reading-paper .reading-inner .stress-map .syl { font-size: 1.1rem; }
-	.reading-paper .reading-inner .stress-map td code.syl-ipa { font-size: 0.75rem; }
+	.reading-paper .reading-inner .stress-map .syl { font-size: var(--text-4); }
+	.reading-paper .reading-inner .stress-map td code.syl-ipa { font-size: var(--text-2); }
 }
 @media (forced-colors: active) {
 	.reading-paper .reading-inner .stress-map th,

@@ -33,6 +33,7 @@ import { hasStem } from './note-values';
 import { escAttr } from './printed-marks';
 import { CROSSING_RING_HEADROOM } from './ring-geometry';
 import { newStaffFrame, type StaffFrame } from './staff-frame';
+import { staffDrawing, type StaffDrawing } from './staff-drawing';
 import type { StaffRenderOptions } from './staff-options';
 import { layOutSystem, type SystemLayout } from './system-layout';
 import { arcInkOf, drawDerivedSlurs, drawPrintedSlurs, drawTies, planPrintedSlurs, type ArcCtx } from './ties-and-slurs';
@@ -40,21 +41,21 @@ import { bracketMarkup, layTupletBrackets, type BracketRec } from './tuplet-brac
 import type { ParsedScore, VocalLineEvent } from './types';
 
 /** Render the analysed vocal line to a standalone SVG string. */
-export function renderAnalyzedStaff(parsed: ParsedScore, analyzed: AnalyzedScore, options: StaffRenderOptions = {}): string {
+export const renderAnalyzedStaff = (parsed: ParsedScore, analyzed: AnalyzedScore, options: StaffRenderOptions = {}): string =>
+  drawStaff(parsed, analyzed, options).svg;
+
+/** Draw the analysed vocal line: its markup, its box, and where its staff and first word stand. */
+export function drawStaff(parsed: ParsedScore, analyzed: AnalyzedScore, options: StaffRenderOptions = {}): StaffDrawing {
   const frame = newStaffFrame(parsed, analyzed, options);
   const { parts, ink, staffTop, sp } = frame;
   const lay = layOutSystem(frame);
   const { placed, width } = lay;
   const beams = layBeams(frame, placed);
-  // The svg tag is patched at the end, once the true height (underlay placed
-  // clear of the lowest ink) is known.
-  //
   // NO BACKGROUND, N.133. Ruled by Dann 2026-09-13: "The renderer stops
   // painting the rectangle at all, and every surface provides its own
-  // ground." This slot held a `#F0EBE0` rectangle behind every system, and the
+  // ground." The drawing began with a `#F0EBE0` rectangle behind every system, and the
   // loupe, which crops a clone of the system, showed the measure mounted on it
   // instead of on its own paper.
-  parts.push('');
   drawHead(frame, lay);
   const brackets = layTupletBrackets(frame, placed, beams);
   const melisma = melismaRuns(frame, placed);
@@ -67,7 +68,7 @@ export function renderAnalyzedStaff(parsed: ParsedScore, analyzed: AnalyzedScore
     ink.lowest = Math.max(ink.lowest, s.tipY + frame.beamT / 2);
     ink.highest = Math.min(ink.highest, s.tipY - frame.beamT / 2);
   }
-  const cyrY = drawUnderlay(frame, placed, notes, melisma);
+  const { foot, firstWord } = drawUnderlay(frame, placed, notes, melisma);
 
   // Beams and tuplet brackets (drawn once, after the notes they govern).
   parts.push(...beams.parts);
@@ -76,9 +77,8 @@ export function renderAnalyzedStaff(parsed: ParsedScore, analyzed: AnalyzedScore
     ink.highest = Math.min(ink.highest, b.yBr);
   }
   drawClosingBarline(frame, lay);
-  parts.push('</svg>');
 
-  // Patch the svg tag with the true extent. The LOWER of the
+  // The box, now that the true extent is known. The LOWER of the
   // two underlay baselines governs the bottom, which is the Cyrillic since
   // the swap; `ink.highest` governs the top (N.6a).
   //
@@ -92,14 +92,9 @@ export function renderAnalyzedStaff(parsed: ParsedScore, analyzed: AnalyzedScore
   // hit-testing math is unaffected, and the headroom is sized by what
   // actually occupies it (Gould r184: a gap is sized by what must live
   // inside it), never by a constant.
-  //
-  // `paginateScore` MUST read this viewBox's min-y. `viewBoxOf` was written
-  // when the origin was always 0.
   const top = Math.max(0, Math.floor(Math.min(ink.highest, staffTop) - sp(1) - (placed.some((p) => analyzed.events[p.ev.id]?.crossing) ? CROSSING_RING_HEADROOM : 0)));
-  const height = cyrY + 20 - top;
-  // `page-layout.ts` (`viewBoxOf`) and `render-seam.ts` read this tag as text: keep its attributes in this order.
-  parts[0] = `<svg viewBox="0 ${top} ${width} ${height}" xmlns="http://www.w3.org/2000/svg" font-family="'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif">`;
-  return parts.join('\n');
+  const height = foot + 20 - top;
+  return staffDrawing({ body: `\n${parts.join('\n')}\n`, minY: top, width, height, staffTop, firstWord });
 }
 
 /**

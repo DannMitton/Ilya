@@ -73,7 +73,7 @@ test.describe('Tchaikovsky op. 38 no. 3, no printed tempo', () => {
 		await load(page, TCHAIKOVSKY);
 		const receipt = page.locator('.receipt-tempo');
 		await expect(receipt).toBeVisible();
-		await expect(receipt).toContainText('TEMPO');
+		await expect(receipt).toContainText('Tempo');
 		await expect(receipt).toContainText('60–72');
 		await expect(receipt).toContainText('estimated');
 		await expect(receipt.locator('[data-sigil="estimated"]')).toHaveText('≈');

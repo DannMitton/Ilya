@@ -51,7 +51,7 @@ test('the word card\'s DICTIONARY list gives за́мок "castle" in English', 
 	const w = page.locator('.paper-container [data-word-index="0-0"]');
 	await w.waitFor();
 	await w.click();
-	await page.getByRole('button', { name: 'DICTIONARY', exact: true }).click();
+	await page.getByRole('button', { name: 'Dictionary', exact: true }).click();
 	await expect.poll(async () => (await page.locator('.dict-entry-cell .dict-senses').allTextContents()).join(' | '), { timeout: 30_000 }).toContain('castle');
 	const senses = await page.locator('.dict-entry-cell .dict-senses').allTextContents();
 	expect(senses.join(' | ')).not.toMatch(/FR|serrure/i);

@@ -35,12 +35,12 @@ async function heads(page: Page): Promise<{ mark: string; running: string[] }> {
 }
 
 const STATES = [
-	{ name: 'Lyrics only', en: 'TEXT: LYRICS', fr: `TEXTE${NB}: PAROLES`, setup: async (p: Page) => put(p, 'lyrics', LONG) },
-	{ name: 'Poem only, INPUT on LYRICS', en: 'TEXT: POEM', fr: `TEXTE${NB}: POÈME`, setup: async (p: Page) => { await put(p, 'poem', LONG); await p.locator('#intake-tab-lyrics').click(); } },
-	{ name: 'both and the same: no pair', en: 'TEXT: LYRICS', fr: `TEXTE${NB}: PAROLES`, setup: async (p: Page) => { await put(p, 'lyrics', LONG); await put(p, 'poem', LONG); }, noPair: true },
-	{ name: 'both, different, INPUT on LYRICS', en: 'TEXT: LYRICS', fr: `TEXTE${NB}: PAROLES`, setup: async (p: Page) => { await put(p, 'lyrics', LONG); await put(p, 'poem', OTHER); await p.locator('#intake-tab-lyrics').click(); } },
-	{ name: 'both, different, INPUT on POEM', en: 'TEXT: POEM', fr: `TEXTE${NB}: POÈME`, setup: async (p: Page) => { await put(p, 'lyrics', LONG); await put(p, 'poem', OTHER); }, pairOnPoem: true },
-	{ name: 'a POEM view with an empty POEM', en: 'TEXT: LYRICS', fr: `TEXTE${NB}: PAROLES`, setup: async (p: Page) => { await put(p, 'lyrics', LONG); await p.locator('#intake-tab-poem').click(); } },
+	{ name: 'Lyrics only', en: 'Text: Lyrics', fr: `Texte${NB}: Paroles`, setup: async (p: Page) => put(p, 'lyrics', LONG) },
+	{ name: 'Poem only, INPUT on LYRICS', en: 'Text: Poem', fr: `Texte${NB}: Poème`, setup: async (p: Page) => { await put(p, 'poem', LONG); await p.locator('#intake-tab-lyrics').click(); } },
+	{ name: 'both and the same: no pair', en: 'Text: Lyrics', fr: `Texte${NB}: Paroles`, setup: async (p: Page) => { await put(p, 'lyrics', LONG); await put(p, 'poem', LONG); }, noPair: true },
+	{ name: 'both, different, INPUT on LYRICS', en: 'Text: Lyrics', fr: `Texte${NB}: Paroles`, setup: async (p: Page) => { await put(p, 'lyrics', LONG); await put(p, 'poem', OTHER); await p.locator('#intake-tab-lyrics').click(); } },
+	{ name: 'both, different, INPUT on POEM', en: 'Text: Poem', fr: `Texte${NB}: Poème`, setup: async (p: Page) => { await put(p, 'lyrics', LONG); await put(p, 'poem', OTHER); }, pairOnPoem: true },
+	{ name: 'a POEM view with an empty POEM', en: 'Text: Lyrics', fr: `Texte${NB}: Paroles`, setup: async (p: Page) => { await put(p, 'lyrics', LONG); await p.locator('#intake-tab-poem').click(); } },
 ] as const;
 
 for (const language of ['en', 'fr'] as const) {
@@ -72,6 +72,6 @@ for (const language of ['en', 'fr'] as const) {
 		await page.evaluate(() => (document.querySelector('#tab-text') as HTMLElement | null)?.click());
 		await page.waitForTimeout(2500);
 		const h = await heads(page);
-		expect(h.mark).toBe(language === 'en' ? 'TEXT' : 'TEXTE');
+		expect(h.mark).toBe(language === 'en' ? 'Text' : 'Texte');
 	});
 }

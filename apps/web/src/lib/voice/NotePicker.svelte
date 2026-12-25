@@ -294,7 +294,7 @@
 							y={noteY}
 							font-size="{glyphSize}px"
 							font-family={font.family}
-							fill="#1a1612">{prepared.glyph(ACC_GLYPH[value.alter]).char}</text
+							fill="var(--ink-primary)">{prepared.glyph(ACC_GLYPH[value.alter]).char}</text
 						>
 					{/if}
 					<text
@@ -302,15 +302,15 @@
 						y={noteY}
 						font-size="{glyphSize}px"
 						font-family={font.family}
-						fill="#1a1612">{prepared.glyph('noteheadWhole').char}</text
+						fill="var(--ink-primary)">{prepared.glyph('noteheadWhole').char}</text
 					>
 				{:else}
 					{#if value.alter !== 0}
-						<text x={ACC_X} y={noteY + 4} text-anchor="middle" font-size="12" fill="#1a1612"
+						<text x={ACC_X} y={noteY + 4} text-anchor="middle" font-size="12" fill="var(--ink-primary)"
 							>{ACC_TEXT[value.alter]}</text
 						>
 					{/if}
-					<ellipse cx={NOTE_X} cy={noteY} rx="5.5" ry="3.6" fill="none" stroke="#1a1612" stroke-width="1.6" />
+					<ellipse cx={NOTE_X} cy={noteY} rx="5.5" ry="3.6" fill="none" stroke="var(--ink-primary)" stroke-width="1.6" />
 				{/if}
 			{/if}
 		</svg>
@@ -343,8 +343,8 @@
 	}
 	.np-legend {
 		padding: 0;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.875rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary);
 		margin-bottom: 0.25rem;
@@ -358,16 +358,16 @@
 	}
 	.np-controls {
 		display: flex;
-		gap: 0.375rem;
+		gap: 0.25rem;
 	}
 	.np-select {
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.875rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		color: var(--ink-primary);
-		background: #ffffff;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
-		border-radius: 0.375rem;
-		padding: 0.25rem 0.375rem;
+		border-radius: 6px;
+		padding: 0.25rem;
 	}
 	.np-staff {
 		flex-shrink: 0;
@@ -386,13 +386,13 @@
 	   line-height 0 keeps a glyph whose em box spans four staff spaces from
 	   opening up the readout line. */
 	.np-acc {
-		font-size: 1.067em;
+		font-size: 1.067em; /* type: a music glyph sits by the text it is in */
 		line-height: 0;
 		vertical-align: baseline;
 	}
 	.np-name {
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 1rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
 		font-variant-numeric: tabular-nums;
@@ -402,8 +402,8 @@
 		font-weight: 400;
 	}
 	.np-clear {
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.75rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		background: transparent;
 		border: none;

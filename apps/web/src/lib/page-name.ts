@@ -17,6 +17,7 @@ import { COMPOSERS, formatNameForPaper, extractSurnameCased } from './composers-
 import { TAB_NAME_KEY, type StudioDocument } from './destinations';
 import { t, type Language } from './i18n';
 import { nameTail, safeFileName } from './file-name';
+import { inCapitals } from './names';
 
 /**
  * WITH NOTHING AT ALL, THE APP'S NAME STANDS IN. The chain used to end at
@@ -59,7 +60,7 @@ export function pageName(input: PageNameInput): string {
 				surname ||
 				safeFileName(nameTail(input.fileName, input.publishedPoem, input.poem)) ||
 				APP_NAME;
-	return `${safeFileName(song).replace(TRAILING_JOIN, '')} - ${t(TAB_NAME_KEY[input.page], language)}`;
+	return `${safeFileName(song).replace(TRAILING_JOIN, '')} - ${inCapitals(t(TAB_NAME_KEY[input.page], language), language)}`;
 }
 
 /* ── The tab's title ───────────────────────────────────────────── */

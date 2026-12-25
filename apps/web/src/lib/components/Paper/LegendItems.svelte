@@ -7,7 +7,7 @@
 	/**
 	 * The legend's entries, drawn one after another as inline items. The footer's
 	 * legend and the MELODY header's both draw an entry through this file. The
-	 * entry's size follows `--legend-font-size` (9.5px where unset), so a
+	 * entry's size follows `--legend-font-size` (`--text-1` where unset), so a
 	 * caller sets it on a wrapper rather than this component knowing where it sits.
 	 */
 	interface Props {
@@ -92,13 +92,13 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 11px;
+		font-size: var(--text-1);
 		line-height: 1;
 	}
 
 	.legend-label {
 		font-family: var(--font-sans);
-		font-size: var(--legend-font-size, 9.5px);
+		font-size: var(--legend-font-size, var(--text-1)); /* type: a step either way; the title block asks for step 2 */
 		font-variant-caps: small-caps;
 		letter-spacing: 0.04em;
 	}

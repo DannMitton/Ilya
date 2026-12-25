@@ -18,25 +18,8 @@ import {
 	type PageInk,
 	type Vertical,
 } from '$lib/score/loupe';
-import { loadNotationFont } from '$lib/score/notation-fonts';
-
-/* ONE CANVAS, MEASURED THE WAY THE GLYPH CELLS ARE. `getBBox` on an SVG
-   `<text>` returns the font's LAYOUT box, not its ink, and a survey built
-   on it reported systems whose "ink" stood taller than the viewBox that
-   contained them. Canvas answers with the inked bounds. */
-let inkCanvas: CanvasRenderingContext2D | null = null;
-
-export function textInk(el: Element): { top: number; bottom: number } | null {
-	const ctx = (inkCanvas ??= document.createElement('canvas').getContext('2d'));
-	if (!ctx) return null;
-	const cs = getComputedStyle(el);
-	ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-	const m = ctx.measureText(el.textContent ?? '');
-	if (!(m.actualBoundingBoxAscent > 0 || m.actualBoundingBoxDescent > 0)) return null;
-	const y = Number(el.getAttribute('y'));
-	if (!Number.isFinite(y)) return null;
-	return { top: y - m.actualBoundingBoxAscent, bottom: y + m.actualBoundingBoxDescent };
-}
+import { barlineOf, drawnBox, glyphRise, isHitRect, staffOfHit, type Staff } from '$lib/score/event-ink';
+import { loadNotationFont, NOTATION_FACE } from '$lib/score/notation-fonts';
 
 /** The size glyphs are measured at, and the SVG `font-size` that draws them: the two must be equal. */
 export const MEASURE_PX = 100;
@@ -52,7 +35,7 @@ export function measureGlyphInk(
 	glyphs: readonly string[],
 	ctx: Pick<CanvasRenderingContext2D, 'font' | 'measureText'>,
 ): Record<string, InkBox> {
-	ctx.font = `${MEASURE_PX}px 'Finale Maestro'`;
+	ctx.font = `${MEASURE_PX}px '${NOTATION_FACE}'`;
 	const next: Record<string, InkBox> = {};
 	for (const glyph of glyphs) {
 		const m = ctx.measureText(glyph);
@@ -82,7 +65,7 @@ export async function measureGlyphInkInBrowser(glyphs: readonly string[]): Promi
 	// ready to SHAPE with, so the canvas measures the real face and not the
 	// fallback serif.
 	try {
-		await document.fonts.load(`${MEASURE_PX}px 'Finale Maestro'`);
+		await document.fonts.load(`${MEASURE_PX}px '${NOTATION_FACE}'`);
 	} catch {
 		// A browser that refuses the check still has the face registered.
 	}
@@ -93,8 +76,7 @@ export async function measureGlyphInkInBrowser(glyphs: readonly string[]): Promi
 /* STROPHIC LANE A, D6. A later pass's events are inert: every handle on them carries a `data-verse-` prefix (render-seam.ts),
    so a lookup by `data-hit` or `data-event-id` sees verse 1 only. The walks below look at EVERY element of a system, so
    they name the renamed rectangle and the label out as well, as they name the hit rectangle and the bar number out. */
-const isHitRect = (el: Element): boolean => el.hasAttribute('data-hit') || el.hasAttribute('data-verse-hit');
-const isVerseLabel = (el: Element): boolean => el.hasAttribute('data-verse-label');
+const isVerseLabel = (el: Element): boolean => el.hasAttribute('data-verse-label') || el.hasAttribute('data-verse-label-box');
 
 /** A rest as the renderer draws it: a bare SMuFL rest glyph, in no note's group. */
 const isRestText = (el: Element): boolean => el.tagName === 'text' && !el.closest('[data-event-id]') && isRestGlyph(el.textContent);
@@ -136,13 +118,8 @@ export function musicInk(sys: Element): MusicInk {
 		if (el.closest('[data-meter], [data-key-change]')) continue;
 		const tacet = el.closest('[data-tacet]');
 		if (tacet && tacet !== el) continue;
-		let b: DOMRect;
-		try {
-			b = (el as SVGGraphicsElement).getBBox();
-		} catch {
-			continue;
-		}
-		if (!b || !(b.width || b.height)) continue;
+		const b = drawnBox(el);
+		if (!b) continue;
 		xs.push(b.x);
 		if (el.hasAttribute('data-marking')) marks.push({ left: b.x, right: b.x + b.width });
 		else musicXs.push(b.x);
@@ -172,13 +149,8 @@ export function preGateBand(nodes: readonly Element[], gate: number, sysWidth: n
 		/* N.139: a page head meter stands in this band and is stripped from
 		   the clone, so it must not open a carried band of empty stave. */
 		if (el.closest('[data-meter]')) continue;
-		let b: DOMRect;
-		try {
-			b = (el as SVGGraphicsElement).getBBox();
-		} catch {
-			continue;
-		}
-		if (!b || !(b.width || b.height) || b.width >= sysWidth / 2) continue;
+		const b = drawnBox(el);
+		if (!b || b.width >= sysWidth / 2) continue;
 		band.push({ left: b.x, right: b.x + b.width });
 	}
 	return band;
@@ -245,40 +217,15 @@ export function restOrNoteInk(sys: Element): number[] {
 		const isNote = !!el.parentElement?.hasAttribute('data-event-id') || el.hasAttribute('data-of-event') || !!el.parentElement?.hasAttribute('data-verse-event-id') || el.hasAttribute('data-verse-of-event');
 		const isRest = tacet ? tacet === el : isRestText(el);
 		if (!isNote && !isRest) continue;
-		try {
-			const b = (el as SVGGraphicsElement).getBBox();
-			if (b && (b.width || b.height)) xs.push(b.x);
-		} catch {
-			/* not rendered */
-		}
+		const b = drawnBox(el);
+		if (b) xs.push(b.x);
 	}
 	return xs;
 }
 
-/** The barlines, found as drawn: every vertical that spans exactly the
-    staff, the staff's extent taken from the hit rectangle. Slice 3 §11's
-    test, with the stroke width kept so a crop can end on a line's edge. */
-export function staffVerticals(sys: Element, staffTop: number, gap: number): Vertical[] {
-	const staffBottom = staffTop + 4 * gap;
-	const tol = gap * 0.3;
-	const out: Vertical[] = [];
-	for (const el of sys.querySelectorAll('line')) {
-		/* A STEM IS NOT A BARLINE, and a stem can span the staff to within
-		   the tolerance. MEASURED 2026-09-15 on Kabalevsky T05, m. 15: a stem
-		   at x = 151.85 runs 85.88 to 106.95 against a staff of 85 to 107,
-		   so the closing search took it and the loupe showed 12.25 units of
-		   an 80-unit measure. A barline is never inside a note's group, a
-		   stem always is, so the group is the test. Since `8bb406c`. */
-		if (el.closest('[data-event-id]') || el.closest('[data-analysis]')) continue;
-		const x1 = Number(el.getAttribute('x1'));
-		if (Math.abs(x1 - Number(el.getAttribute('x2'))) > 0.01) continue;
-		const y1 = Number(el.getAttribute('y1'));
-		const y2 = Number(el.getAttribute('y2'));
-		if (Math.abs(Math.min(y1, y2) - staffTop) > tol) continue;
-		if (Math.abs(Math.max(y1, y2) - staffBottom) > tol) continue;
-		out.push({ x: x1, width: Number(el.getAttribute('stroke-width')) || 0 });
-	}
-	return out;
+/** The barlines, found as drawn (`barlineOf`). Slice 3 §11's test. */
+export function staffVerticals(sys: Element, staff: Staff): Vertical[] {
+	return [...sys.querySelectorAll('line')].flatMap((el) => barlineOf(el, staff) ?? []);
 }
 
 /** Where the header ends: the right edge of the clef and of the key
@@ -288,13 +235,8 @@ export function staffVerticals(sys: Element, staffTop: number, gap: number): Ver
 export function headerRightOf(sys: Element): number {
 	let right = -Infinity;
 	for (const el of sys.querySelectorAll('[data-clef], [data-key-signature]')) {
-		let b: DOMRect;
-		try {
-			b = (el as SVGGraphicsElement).getBBox();
-		} catch {
-			continue;
-		}
-		if (b && (b.width || b.height)) right = Math.max(right, b.x + b.width);
+		const b = drawnBox(el);
+		if (b) right = Math.max(right, b.x + b.width);
 	}
 	return right;
 }
@@ -314,11 +256,10 @@ export function pageMetrics(container: Element): PageInk | null {
 	for (const sys of systems) {
 		const hit = sys.querySelector('[data-hit]');
 		if (!hit) continue;
-		const hitH = Number(hit.getAttribute('height'));
-		const gap = hitH / 11;
-		const staffTop = Number(hit.getAttribute('y')) + 3.5 * gap;
+		const staff = staffOfHit(hit);
+		if (!staff) continue;
+		const { staffTop, gap } = staff;
 		const sysWidth = Number(sys.getAttribute('width'));
-		if (!(gap > 0) || !Number.isFinite(staffTop)) continue;
 		for (const el of sys.querySelectorAll('*')) {
 			if (el.tagName === 'g') continue;
 			/* WHAT THE LOUPE DOES NOT DRAW CANNOT SET ITS FRAME. The hit
@@ -338,17 +279,12 @@ export function pageMetrics(container: Element): PageInk | null {
 			let top: number;
 			let bottom: number;
 			if (el.tagName === 'text') {
-				const ink = textInk(el);
+				const ink = glyphRise(el);
 				if (!ink) continue;
 				({ top, bottom } = ink);
 			} else {
-				let b: DOMRect;
-				try {
-					b = (el as SVGGraphicsElement).getBBox();
-				} catch {
-					continue;
-				}
-				if (!b || (!b.width && !b.height)) continue;
+				const b = drawnBox(el);
+				if (!b) continue;
 				top = b.y;
 				bottom = b.y + b.height;
 			}
@@ -359,7 +295,7 @@ export function pageMetrics(container: Element): PageInk | null {
 		/* The system's measures, off its barlines. The same vertical test
 		   the held measure's own boundary search uses: a barline is the
 		   vertical that spans the staff exactly. */
-		const bars = staffVerticals(sys, staffTop, gap).map((v) => v.x);
+		const bars = staffVerticals(sys, staff).map((v) => v.x);
 		const heads = [...sys.querySelectorAll('[data-hit], [data-verse-hit]')].map((el) => Number(el.getAttribute('x')));
 		const head = heads.length > 0 ? Math.max(0, Math.min(...heads)) : 0;
 		const edges = [head, ...bars.sort((a, b) => a - b), sysWidth];

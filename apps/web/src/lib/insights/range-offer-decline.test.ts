@@ -11,8 +11,8 @@ import {
 	RANGE_OFFER_DECLINE_KEY,
 	rangeOfferDeclined,
 	recordRangeOfferDecline,
-	type KeyStore,
 } from './range-offer-decline';
+import type { KeyStore } from '$lib/device-store';
 import { verdictLine } from './verdict';
 
 function mapStore(): KeyStore & { map: Map<string, string> } {

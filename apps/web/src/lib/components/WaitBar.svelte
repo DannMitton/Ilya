@@ -47,22 +47,22 @@
 	.wait-bar {
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
+		gap: 0.25rem;
 		width: 100%;
 		text-align: left;
 	}
 	.wait-title {
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		line-height: 1.3;
 		color: var(--ink-primary);
 	}
 	.wait-step {
 		display: flex;
-		gap: 0.4rem;
+		gap: 0.5rem;
 		min-height: 1.2em;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		line-height: 1.3;
-		color: var(--ink-secondary, var(--ink-primary));
+		color: var(--ink-secondary);
 	}
 	.dot {
 		flex: none;

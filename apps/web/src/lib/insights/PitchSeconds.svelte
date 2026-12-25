@@ -229,7 +229,7 @@
 	.name,
 	.line-name,
 	.bracket-name {
-		font-size: 9.5px;
+		font-size: var(--text-1);
 		fill: var(--rose-ink);
 	}
 
@@ -272,7 +272,7 @@
 		padding: 0;
 		list-style: none;
 		font-family: var(--font-sans);
-		font-size: 9.5px;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 	}
 
@@ -305,7 +305,7 @@
 	}
 
 	sup {
-		font-size: 0.7em;
+		font-size: 0.7em; /* type: a superscript sits by its text */
 		line-height: 0;
 	}
 </style>

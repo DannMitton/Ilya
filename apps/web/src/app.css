@@ -27,12 +27,32 @@
 	--font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
 	--font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-mono: 'Menlo', 'Consolas', monospace;
+	--font-ipa: 'IPA Vowel Sans', sans-serif; /* the score's IPA row, and the IPA a singer reads back */
+	--font-ipa-label: 'IPA Vowel Sans', 'Source Sans 3', sans-serif; /* one vowel among words: on the chart, on a capture card */
+	--font-notation: 'Finale Maestro', serif; /* a note or an accidental inside a line of words; `NOTATION_FACE` in notation-fonts.ts is the same face for a drawing */
+
+	/* ── The type scale (Dann, 2026-12-03 20:28 to 20:49; docs/sessions/design-system-ilya_r1_2026-12-03.md) ──
+	   Minor Third, ratio 1.2, base 16, six steps: whole pixels at a 16 px root, carried in rem so that a reader's own
+	   font size still works. Nothing is set below 11 px. A size that is none of these is forced by a measurement, and
+	   says so beside itself: `type-scale.test.ts` holds every stylesheet to it. */
+	--text-1: 0.6875rem;  /* 11: fine print, small labels */
+	--text-2: 0.8125rem;  /* 13: page captions and metadata; the chrome's body and labels */
+	--text-3: 1rem;       /* 16: the page's reading text; the chrome's primary controls */
+	--text-4: 1.1875rem;  /* 19: subheadings, station titles */
+	--text-5: 1.4375rem;  /* 23: section headings */
+	--text-6: 1.75rem;    /* 28: a document's title */
+	/* The display tier, "of 40 and 48 only" (Dann, 2026-12-04 18:35). */
+	--display-1: 2.5rem;  /* 40 */
+	--display-2: 3rem;    /* 48 */
 
 	/* ── Ink hierarchy ────────────────────────────────────── */
 	--ink-primary: #1a1612;       /* warm charcoal — headings, Cyrillic, body */
 	--ink-secondary: #4a4540;     /* warm grey — IPA, metadata, secondary text */
 	--ink-tertiary: #6A655F;      /* lighter warm grey — captions, placeholders */
 	--ink-stave: #3A352F;         /* the stave's furniture: staff lines, clefs, barlines, rests */
+	/* The same inks as channels, for a tint: `rgba(var(--ink-primary-rgb), 0.08)`. */
+	--ink-primary-rgb: 26, 22, 18;
+	--ink-secondary-rgb: 74, 69, 64;
 
 	/* ── The five families (ratified 2026-10-30 16:22, docs/sessions/palette-ratified_2026-10-30.css) ── */
 	/* Each family has six steps. band: the top bar and the chapter band.
@@ -94,6 +114,23 @@
 	--stone-500: #78716c;
 	--stone-600: #57534e;
 
+	/* ── A notice that needs the singer ───────────────────── */
+	--alert: #d97706;
+	--alert-rgb: 217, 119, 6;
+
+	/* ── The glyph table (LEARN) ──────────────────────────── */
+	/* A plate with its own near-neutral greys, like a printed table's. */
+	--plate-ink: #3c3a36;
+	--plate-note: #8a8780;
+	--plate-faint: #a0a09b;
+	--plate-rule: #c8c8c3;
+
+	/* ── White, by its job (Dann, 2026-11-21 20:59: "Yes Ilya needs a white token") ──
+	   Two names, because a skin may need one of them not to be white. Print and artwork keep plain white: a printer's
+	   paper is white whatever the skin. `white-token.test.ts` holds every other stylesheet to these. */
+	--ink-on-jewel: #ffffff;      /* words and marks on a filled colour: buttons, pills, the header band */
+	--control-surface: #ffffff;   /* the ground of a control a singer types in, chooses from, or drags */
+
 	/* ── Surfaces ─────────────────────────────────────────── */
 	--paper-cream: #F0EBE0;       /* Paper — primary reading surface */
 	--paper-light: #F5F1E8;       /* Paper Light — alternate/secondary backgrounds */
@@ -127,12 +164,12 @@
 	   content line the band's label ends on. Two edges, one number, and neither
 	   is a literal copied into the other's file.
 
-	   FOUR OTHER 18px LITERALS IN `Drawer.svelte` ARE THE SAME RULED INSET and
+	   FOUR OTHER 16px LITERALS IN `Drawer.svelte` ARE THE SAME RULED INSET and
 	   are deliberately left alone: the station margin, `.band-body`'s margin,
 	   the takeover header and its body. They are the same measure but they are
 	   not what this ruling keys, and rewriting them is a wider ship than the
 	   one that was asked for. */
-	--band-inset: 18px;
+	--band-inset: 16px; /* 18 until the spacing pass (2026-12-24), now on the 4 px grid */
 
 	/* ── The drawer's one motion (N.108) ───────────────────── */
 	/* ONE DURATION AND ONE CURVE, ruled by the N.108 build brief §2 from the
@@ -171,6 +208,10 @@
 		0 1px 2px rgba(46, 42, 38, 0.2),
 		0 8px 16px rgba(46, 42, 38, 0.13),
 		0 20px 44px rgba(46, 42, 38, 0.07);
+	--pull-height: 44px;                                          /* the drawer's pull along a narrow screen's foot */
+	--menu-shadow: 0 6px 24px rgba(var(--ink-primary-rgb), 0.18); /* a card or a menu that opens over the page */
+	--sheet-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);               /* a sheet of paper on the desk, ruled for all three documents */
+	--ribbon-rgb: 250, 248, 243;                                  /* the transposition ribbon's ground, which fades at its ends */
 
 	/* ── Calibration ───────────────────────────────────────── */
 	/* The vowel wheel's tokens (--surround-voice, --arc-green, --signal-red) went with the wheel, N.199 Step 8. */
@@ -354,7 +395,7 @@ body {
 		   The container above still carries font-size/line-height 0; that is
 		   what collapses the whitespace nodes BETWEEN pages, and it is
 		   untouched here. */
-		font-size: 1rem;
+		font-size: var(--text-3);
 		line-height: 1.5;
 	}
 
@@ -402,9 +443,9 @@ body {
 		background: transparent !important;
 	}
 
+	/* The page's size is the singer's paper size, written by `routes/+layout.svelte` (`paper-size.svelte.ts`). */
 	@page {
 		margin: 0;
-		size: letter;
 	}
 }
 
@@ -453,7 +494,7 @@ body {
 	   that shrinks on the phone while the other grows is the same defect this
 	   block already fixed once for `.select-trigger`. */
 	.dz-placeholder {
-		font-size: max(1rem, 16px) !important;
+		font-size: max(1rem, 16px) !important; /* type: a phone zooms the page into any field under 16 px */
 	}
 
 	/* A `::placeholder` inherits its control's size, so the rule above
@@ -463,7 +504,7 @@ body {
 	   be the one field whose placeholder stayed small on the phone. */
 	input::placeholder,
 	textarea::placeholder {
-		font-size: max(1rem, 16px) !important;
+		font-size: max(1rem, 16px) !important; /* type: a phone zooms the page into any field under 16 px */
 	}
 }
 
@@ -490,7 +531,7 @@ body {
 	border: 1px solid currentColor;
 	border-radius: 999px;
 	font-family: var(--font-sans);
-	font-size: 0.92em;
+	font-size: 0.92em; /* type: a key sits by the text it is in */
 	font-weight: 600;
 	line-height: 1.5;
 	white-space: nowrap;

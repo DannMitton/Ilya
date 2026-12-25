@@ -105,7 +105,11 @@ test('the page runs the frame, the conclusion, then the moments, the totals, and
 		[...document.querySelectorAll('.insights-container .paper-page')].map((p) => {
 			const page = p.getBoundingClientRect();
 			const foot = (p.querySelector('.page-footer') as HTMLElement).getBoundingClientRect();
-			const blocks = [...p.querySelectorAll('.column .block, .column .squircle')].map((b) => b.getBoundingClientRect().bottom);
+			const blocks = [...p.querySelectorAll('.column .block, .column .squircle')].map((b) => {
+				// A block broken between lines draws whole inside a window of its part's height, which hides the rest: what the singer sees ends with the window.
+				const part = b.closest('.part');
+				return Math.min(b.getBoundingClientRect().bottom, part?.getBoundingClientRect().bottom ?? Infinity);
+			});
 			return { gap: foot.top - Math.max(...blocks), inside: Math.max(...blocks) <= page.bottom };
 		}),
 	);

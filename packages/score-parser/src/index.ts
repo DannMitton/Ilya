@@ -55,14 +55,14 @@ export { analyzeScore, CROSSING_TOLERANCE_CENTS, type VowelResolver, type Analyz
 export { isLongSustain, soundedNotes } from './sustain';
 export { barNumberOf } from './bar-number';
 export { sungVerseNumbers, sungVersesByBar, verseEntryOf, verseView, verseGapBars } from './verses';
-export { renderScoreOf, derivedId, sourceIdOf, versePlaceOf, type RenderScore } from './render-score';
-export { systemSeam } from './render-seam';
+export { renderScoreOf, copyIdOf, derivedId, sourceIdOf, versePlaceOf, type RenderScore } from './render-score';
+export { systemSeam, VERSE_LABEL } from './render-seam';
 
 export { renderAnalyzedStaff } from './staff-renderer';
 export { CYR_FONT_SIZE, HYPHEN_HALF, LINE_END_HYPHEN_OFFSET_PX, IPA_FONT_FAMILY, IPA_FONT_SIZE, IPA_TO_CYR_BASELINE, WITHHELD_SIGLA } from './underlay-metrics';
 export { METER_RUN_IN_SP, type StaffRenderOptions } from './staff-options';
 export type { UnderlayChannels } from './underlay-channels';
-export { INK } from './ink';
+export { INK, IPA_INK, STAVE_INK } from './ink';
 export { estimateCyrillicWidthPx } from './underlay-widths';
 export { PLACEHOLDER_DASH } from './placeholder-mark';
 export { stemLegendDrawing, turningHeadLegendDrawing } from './stem-legend';
@@ -89,6 +89,8 @@ export {
 
 export { prepareSmuflFont, spToPx, smuflFontSizePx, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
 export { paginateScore, renderSystemSlice, type PaginatedScore } from './page-layout';
+export { hyphenMark } from './draw-underlay';
+export { staffDrawing, type StaffDrawing } from './staff-drawing';
 
 /*
  * ── The measurement layer (built E.20, wired E.21) ───────────────────────
@@ -161,6 +163,7 @@ export {
 	RING_RADIUS,
 	RING_REACH,
 	RING_STROKE,
+  HIT_REACH,
 } from './ring-geometry';
 export { READ_SCAN_ORIGIN, isReadScan, drawsKindOn } from './printed-marks';
 export { keySignatureAlter, accidentalDrawn, advanceAccidentalState, carryIntoMeasure, newAccidentalCarry, type AccidentalDrawn } from './accidental-carry';

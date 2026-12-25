@@ -26,6 +26,9 @@ export interface PrintScan {
 	kind: 'image' | 'pdf';
 }
 
+/** A scan with its bands. A file is a PDF or a picture by its name. */
+export const printScan = (file: File, systems: readonly KeptSystem[]): PrintScan => ({ systems, file, kind: /\.pdf$/i.test(file.name) ? 'pdf' : 'image' });
+
 export interface PrintDeps {
 	songId(): string;
 	/** The open song's scan with its kept bands, or null where the song is not a scan read with bands (the strip is then not drawn). */
@@ -77,7 +80,7 @@ export class LoupePrint {
 
 	/** The scan a drop just read, with the file it was cut from, for the session: the stored copy is not in memory until the song is opened again. */
 	dropped(songId: string, file: File, systems: readonly KeptSystem[]): void {
-		this.#dropped = { songId, scan: { systems, file, kind: /\.pdf$/i.test(file.name) ? 'pdf' : 'image' } };
+		this.#dropped = { songId, scan: printScan(file, systems) };
 	}
 
 	/** The scan of the open song: the one just dropped, else the stored one the page lends. */

@@ -26,6 +26,7 @@ import { CYR_FONT_SIZE, IPA_FONT_FAMILY, IPA_FONT_SIZE, IPA_TO_CYR_BASELINE } fr
 /* The ring's numbers live in `@ilya/score-parser` since QUEUE row 78c (`ring-geometry.ts`), because the renderer
    now leaves room for the red crossing ring and must read the same padding and stroke. Re-exported here under
    their old names, so every reader of this module is unchanged. */
+import { drawnBox, glyphInk, inkCanvas, ownMarks, staffOfHit } from './event-ink';
 import { RING_MIN_W, RING_PAD_X, RING_PAD_Y, RING_STROKE } from '@ilya/score-parser';
 export { RING_MIN_W, RING_PAD_X, RING_PAD_Y, RING_RADIUS, RING_REACH, RING_STROKE } from '@ilya/score-parser';
 
@@ -99,47 +100,11 @@ export interface RingBox {
    was ruled out by Dann 2026-09-15: height follows the system's IPA
    baseline now, not the box's width. */
 
-/** A glyph's INK, not its font box. The distinction is the whole bug. */
-function glyphInk(el: SVGTextElement): { top: number; bottom: number; left: number; right: number } | null {
-	const ctx = (inkCanvas ??= document.createElement('canvas').getContext('2d'));
-	if (!ctx) return null;
-	const cs = getComputedStyle(el);
-	ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-	const m = ctx.measureText(el.textContent ?? '');
-	if (!(m.actualBoundingBoxAscent > 0 || m.actualBoundingBoxDescent > 0)) return null;
-	const x = Number(el.getAttribute('x'));
-	const y = Number(el.getAttribute('y'));
-	if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-	/* THE ANCHOR PLACES THE ADVANCE, NOT THE INK. `text-anchor="middle"`
-	   centres the string's advance width on x, and the ink sits inside that
-	   advance by the string's own side bearings. This used to centre the INK
-	   on x, which is only right for a string whose ink is symmetric in its
-	   advance. An IPA syllable is not: its stress mark hangs left of the
-	   first letter and its superscripts trail right. Found on N.141's IPA
-	   increment, 2026-09-15, where m. 15's « ˈpʲe » crossed the ring's left
-	   edge. Canvas measures from the start of the advance, so the start is
-	   placed first and the ink read from it. */
-	const anchor = el.getAttribute('text-anchor');
-	const start = anchor === 'middle' ? x - m.width / 2 : anchor === 'end' ? x - m.width : x;
-	return {
-		top: y - m.actualBoundingBoxAscent,
-		bottom: y + m.actualBoundingBoxDescent,
-		left: start - m.actualBoundingBoxLeft,
-		right: start + m.actualBoundingBoxRight,
-	};
-}
-let inkCanvas: CanvasRenderingContext2D | null = null;
-
 /** One element's box: a glyph's ink, or any other element's geometry. */
 function markBox(el: Element): { top: number; bottom: number; left: number; right: number } | null {
-	if (el.tagName === 'text') return glyphInk(el as SVGTextElement);
-	try {
-		const b = (el as SVGGraphicsElement).getBBox();
-		if (b && (b.width || b.height)) return { top: b.y, bottom: b.y + b.height, left: b.x, right: b.x + b.width };
-	} catch {
-		/* not rendered */
-	}
-	return null;
+	if (el.tagName === 'text') return glyphInk(el);
+	const b = drawnBox(el);
+	return b && { top: b.y, bottom: b.y + b.height, left: b.x, right: b.x + b.width };
 }
 
 /**
@@ -160,11 +125,8 @@ function eventInk(
 	let bottom = -Infinity;
 	let left = Infinity;
 	let right = -Infinity;
-	const parts = [
-		...[...group.children].filter((c) => !c.hasAttribute('data-hit') && !c.hasAttribute('data-verse-hit') && !c.hasAttribute('data-analysis')),
-		...(id ? [...scope.querySelectorAll(`[data-of-event="${CSS.escape(id)}"], [data-verse-of-event="${CSS.escape(id)}"]`)] : []),
-	];
-	for (const el of parts) {
+	for (const el of ownMarks(scope, group, id)) {
+		if (el.parentElement === group && el.hasAttribute('data-analysis')) continue;
 		const box = markBox(el);
 		if (!box) continue;
 		top = Math.min(top, box.top);
@@ -211,7 +173,7 @@ function ipaBaselineOf(sys: Element): number | null {
  * carries about half a unit of rounding. Zero where the canvas cannot say.
  */
 function ipaFaceDescent(): number {
-	const ctx = (inkCanvas ??= document.createElement('canvas').getContext('2d'));
+	const ctx = inkCanvas();
 	if (!ctx) return 0;
 	ctx.font = `${IPA_FONT_SIZE}px ${IPA_FONT_FAMILY}`;
 	const d = ctx.measureText('a').fontBoundingBoxDescent;
@@ -247,15 +209,10 @@ export function entryGroup(hit: Element): Element | null {
  * passes only the elements it already has.
  */
 export function ringBox(hit: Element, group: Element, id: string): RingBox | null {
-	/* THE STAVE, off the tap rectangle. The renderer builds each one from
-	   `staffTop - 3.5 * lineGap` to `staffBottom + 3.5 * lineGap` around a
-	   staff of four gaps, so the rectangle is eleven gaps tall and one gap
-	   is an eleventh of it — the same recovery `loupe.ts` makes. */
-	const hitY = Number(hit.getAttribute('y'));
-	const hitH = Number(hit.getAttribute('height'));
-	if (!(hitH > 0) || !Number.isFinite(hitY)) return null;
-	const gap = hitH / 11;
-	const staffTop = hitY + 3.5 * gap;
+	/* THE STAVE, off the tap rectangle. */
+	const staff = staffOfHit(hit);
+	if (!staff) return null;
+	const { staffTop, gap } = staff;
 	const staffBottom = staffTop + 4 * gap;
 
 	const sysEl = group.closest('[data-system], [data-verse-system]');

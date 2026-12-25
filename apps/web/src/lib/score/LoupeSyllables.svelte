@@ -199,10 +199,10 @@
 		cursor: pointer;
 		font: inherit;
 		/* N.114 ruling 4, unchanged: "Committed is black." */
-		color: #6a655f;
+		color: var(--ink-tertiary);
 	}
 	.loupe-syl-slot.is-placed {
-		color: #1a1612;
+		color: var(--ink-primary);
 	}
 	/* THE ONE HIGHLIGHT N.147 RULES: white fill, 1.4 px lavender INSET
 	   outline, 4 px radius. `outline-offset: -1.4px` is what makes a CSS
@@ -211,17 +211,17 @@
 	   already draws OUTSIDE at `+2px`; this one is deliberately the other
 	   way, per the brief. */
 	.loupe-syl-slot.is-selected {
-		background: #ffffff;
+		background: var(--control-surface);
 		outline: 1.4px solid var(--lavender);
 		outline-offset: -1.4px;
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 	/* Row 163 step 4: THE # OF A SYNTACTIC BREAK, beside its unit's last syllable and outside the button, so a tap on it
 	   places nothing. One word space of the IPA font (256/1000 em) before it, as on Text and MELODY (Dann 2026-10-30 14:17).
 	   Never in the Russian under the notes or in the Poem. On the strip it is not a syllable and claims no pan of its own. */
 	.loupe-syl-hash {
 		margin-inline-start: 0.256em;
-		color: #6a655f;
+		color: var(--ink-tertiary);
 		cursor: default;
 	}
 	.loupe-syl-slot:focus-visible {
@@ -240,8 +240,8 @@
 		   `touch-action: none`. See the head comment and the memo. */
 		touch-action: pan-x;
 		scrollbar-width: none;
-		font-family: var(--font-serif, Georgia, serif);
-		font-size: 17px;
+		font-family: var(--font-serif);
+		font-size: var(--text-3);
 		/* NO VISIBLE SCROLL BAR, and a soft fade at both ends, ruled. */
 		mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
 		-webkit-mask-image: linear-gradient(
@@ -298,7 +298,7 @@
 		display: block;
 		width: 1px;
 		height: 16px;
-		background: rgba(74, 69, 64, 0.25);
+		background: rgba(var(--ink-secondary-rgb), 0.25);
 	}
 
 	/* ── THE DESK PARAGRAPH ── */
@@ -309,8 +309,8 @@
 	}
 	.loupe-syl-text {
 		margin: 0;
-		font-family: var(--font-serif, Georgia, serif);
-		font-size: 16px;
+		font-family: var(--font-serif);
+		font-size: var(--text-3);
 		line-height: 26px;
 	}
 	.loupe-syl-wrap .loupe-syl-slot {

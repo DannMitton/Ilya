@@ -311,8 +311,8 @@
 		position: relative;
 		overflow: hidden;
 		border: 1px solid var(--ink-tertiary);
-		border-radius: 3px;
-		background: #fff;
+		border-radius: 0;
+		background: var(--control-surface);
 		touch-action: none;
 		cursor: grab;
 		line-height: 0;
@@ -349,7 +349,7 @@
 	.unplaced {
 		margin: 2px 0 0;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
@@ -359,7 +359,7 @@
 		cursor: ns-resize;
 		touch-action: none;
 		background: linear-gradient(var(--ink-tertiary), var(--ink-tertiary)) center / 36px 3px no-repeat;
-		border-radius: 3px;
+		border-radius: 999px;
 	}
 
 	.handle:focus-visible {
@@ -388,11 +388,11 @@
 	.step,
 	.fill {
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--sage-ink);
 		background: none;
 		border: 1px solid var(--sage);
-		border-radius: 4px;
+		border-radius: 999px;
 		min-height: 32px;
 		min-width: 32px;
 		padding: 0 8px;

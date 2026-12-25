@@ -16,7 +16,7 @@ import type { BarRange } from './bar-ranges';
 import type { JoinDeps } from '$lib/text/poem-join.svelte';
 import type { RunEvent } from '$lib/text/poem-join-wire';
 import { barsOf } from './bar-ranges';
-import { barsOfMeasures, firstNoteOfBar, type PrintDeps } from './loupe-print.svelte';
+import { barsOfMeasures, firstNoteOfBar, printScan, type PrintDeps } from './loupe-print.svelte';
 
 /** The parts of the page's ingested score the two builders read. */
 export interface IngestedLend {
@@ -77,7 +77,7 @@ export function printDeps(l: PrintLend): PrintDeps {
 		songId: l.songId,
 		scan: () => {
 			const s = l.stored();
-			return s?.reading?.bands ? { systems: s.reading.bands, file: new File([s.bytes], s.fileName), kind: /\.pdf$/i.test(s.fileName) ? 'pdf' : 'image' } : null;
+			return s?.reading?.bands ? printScan(new File([s.bytes], s.fileName), s.reading.bands) : null;
 		},
 		toCheck: () => barsOf(unreadBarsOf(l.ingested())),
 		bars: () => barsOfMeasures(l.ingested()?.result.score.measures ?? []),

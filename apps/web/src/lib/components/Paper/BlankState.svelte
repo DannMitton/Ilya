@@ -90,7 +90,7 @@
 		text-align: left;
 		font-family: var(--font-serif);
 		font-style: normal;
-		font-size: 14px;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-primary);
 	}
@@ -111,7 +111,7 @@
 	/* `SingerBlock`'s `.section-head`, in the page's accent. */
 	.notes-head {
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-3);
 		font-weight: 600;
 		letter-spacing: 1.5px;
 		line-height: 1.5;
@@ -123,14 +123,14 @@
 	/* `SingerBlock`'s `.source-line`. */
 	.notes-line {
 		font-family: var(--font-serif);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
 
 	/* The IPA glyphs keep the calibration surfaces' IPA face, with the wizard's 0.3em breath between glyph and informal name. */
 	.ipa {
-		font-family: 'IPA Vowel Sans', sans-serif;
+		font-family: var(--font-ipa);
 		margin-right: 0.3em;
 	}
 

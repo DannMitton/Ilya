@@ -324,7 +324,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-print" class="run-in">Imprimer.</h4>
-							<p>Choisissez Imprimer sous la page, et la fenêtre d’impression de votre appareil s’ouvre, pour que vous puissiez imprimer sur papier ou enregistrer un PDF. Imprimer figure sous la page de TEXTE, de CHANT et d’APERÇUS. Pour garder un PDF sur votre téléphone, touchez IMPRIMER. Sur iPhone, touchez le bouton de partage dans les options d’impression, puis Enregistrer dans Fichiers. Sur Android, choisissez Enregistrer au format PDF comme imprimante.</p>
+							<p>Choisissez Imprimer sous la page, et la fenêtre d’impression de votre appareil s’ouvre, pour que vous puissiez imprimer sur papier ou enregistrer un PDF. Imprimer figure sous la page de TEXTE, de CHANT et d’APERÇUS. Pour garder un PDF sur votre téléphone, touchez IMPRIMER. Sur iPhone, touchez le bouton de partage dans les options d’impression, puis Enregistrer dans Fichiers. Sur Android, choisissez Enregistrer au format PDF comme imprimante.<!-- ÉBAUCHE, que Dann doit trancher --> <em>Ilya</em> nomme le PDF d’après le chant et la page, par exemple Tchaïkovski - Средь шумного бала - CHANT. Si vous enseignez à plusieurs personnes, ajoutez le nom de chacune au fichier, pour distinguer leurs pages.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
@@ -1090,7 +1090,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-print" class="run-in">Print.</h4>
-							<p>Choose Print under the page, and your device’s print dialogue opens, so that you can print on paper or save a PDF. Print appears under the page on TEXT, MELODY, and INSIGHTS. To keep a PDF on your phone, tap PRINT. On iPhone, tap the share button in the print options, then Save to Files. On Android, choose Save as PDF as the printer.</p>
+							<p>Choose Print under the page, and your device’s print dialogue opens, so that you can print on paper or save a PDF. Print appears under the page on TEXT, MELODY, and INSIGHTS. To keep a PDF on your phone, tap PRINT. On iPhone, tap the share button in the print options, then Save to Files. On Android, choose Save as PDF as the printer.<!-- DRAFT for Dann to rule (asked 2026-12-03 00:41) --> <em>Ilya</em> names the PDF after the song and the page, for example Tchaikovsky - Средь шумного бала - MELODY. If you teach several students, add each student’s name to the file, so that you can tell their pages apart.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
@@ -1588,10 +1588,10 @@
 	/* Lane 132. A How do I… or Why entry is a heading for screen readers and the table of contents, shown run-in:
 	   its bold title, with Dann's ratified closing period, leads straight into its paragraph. */
 	:global(.reading-inner .guide-entry) {
-		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.05rem;
+		font-family: var(--font-serif);
+		font-size: var(--text-3);
 		line-height: 1.75;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		margin: 0 0 1.25rem 0;
 	}
 	/* Written with .main-content so it outranks the GUIDE's h4 landmark size in +page.svelte; the title keeps the
@@ -1618,9 +1618,9 @@
 	:global(.reading-inner dl.guide-map) {
 		display: grid;
 		grid-template-columns: max-content 1fr;
-		gap: 0.4rem 1.25rem;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.05rem;
+		gap: 0.5rem 1.25rem;
+		font-family: var(--font-serif);
+		font-size: var(--text-3);
 		line-height: 1.6;
 		margin: 0 0 1.5rem 0;
 	}
@@ -1630,7 +1630,7 @@
 	/* Each number matches a marker on the "Where things live" picture (Dann's ruling). */
 	:global(.reading-inner dl.guide-map .map-num) {
 		display: inline-block; min-width: 1.4em; height: 1.4em; margin-right: 0.5em; border-radius: 50%; text-align: center; vertical-align: 0.1em;
-		background: var(--ink-primary); color: var(--paper-light); font: 700 0.75em/1.4em var(--font-sans, 'Source Sans 3', sans-serif);
+		background: var(--ink-primary); color: var(--paper-light); font: 700 0.75em/1.4em var(--font-sans);
 	}
 	:global(.reading-inner dl.guide-map dd) {
 		margin: 0;

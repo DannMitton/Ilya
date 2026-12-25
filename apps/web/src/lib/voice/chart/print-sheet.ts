@@ -2,8 +2,8 @@
  * Prints the vowel-space sheet on its own letter page (N.199 Step 2). The app prints by `window.print()` of the page, and its
  * print rules hide the drawer (`app.css`, `@media print`), where the sheet lives; so the sheet is mounted a second time as a
  * direct child of the body, the body is marked, the sheet's own print rules hide everything else (`VowelSpaceSheet.svelte`),
- * and the mount is taken down when the dialogue closes. The copy on the screen is not touched. Letter portrait is the page
- * (`app.css` `@page`); A4 is the print dialogue's to choose.
+ * and the mount is taken down when the dialogue closes. The copy on the screen is not touched. The page is the singer's paper
+ * size (`paper-size.svelte.ts`), as for the three documents.
  */
 import { mount, unmount } from 'svelte';
 import type { Language } from '$lib/i18n';

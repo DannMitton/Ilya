@@ -305,12 +305,12 @@
 		width: 100%;
 		max-width: 26rem;
 		margin: 0 auto;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 	}
 	.ps-first {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
+		gap: 1rem;
 		align-items: center;
 		padding: 0.75rem 0 0.5rem;
 	}
@@ -318,7 +318,7 @@
 	   Larger, centred, primary ink; the input row below reads as the
 	   response to this invitation, not the main event. */
 	.ps-first-lede {
-		font-size: 1.0625rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		line-height: 1.45;
 		color: var(--ink-primary);
@@ -331,20 +331,21 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.375rem;
+		gap: 0.5rem;
 		width: 100%;
 		background: transparent;
 		border: none;
-		padding: 0.375rem 0.5rem;
+		padding: 0.5rem 0.5rem;
 		cursor: pointer;
 		color: var(--ink-secondary);
-		border-radius: 0.5rem;
+		border-radius: 6px;
+		font-family: var(--font-sans);
 	}
 	.ps-header:hover {
 		background: var(--drawer-bg);
 	}
 	.ps-name {
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		letter-spacing: 0.01em;
 	}
@@ -353,10 +354,10 @@
 		opacity: 0.6;
 	}
 	.ps-panel {
-		margin-top: 0.375rem;
-		padding: 0.625rem 0.75rem;
+		margin-top: 0.5rem;
+		padding: 0.75rem 0.75rem;
 		border: 1px solid var(--stone-300);
-		border-radius: 0.75rem;
+		border-radius: var(--float-radius);
 		background: var(--drawer-bg);
 		display: flex;
 		flex-direction: column;
@@ -378,16 +379,16 @@
 		width: 100%;
 		background: transparent;
 		border: none;
-		border-radius: 0.375rem;
-		padding: 0.375rem 0.5rem;
+		border-radius: 6px;
+		padding: 0.5rem 0.5rem;
 		cursor: pointer;
 		font-family: inherit;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		text-align: left;
 	}
 	.ps-voice:hover {
-		background: #ffffff;
+		background: var(--control-surface);
 	}
 	.ps-voice[aria-current='true'] {
 		color: var(--ink-primary);
@@ -402,24 +403,24 @@
 	   without forcing dates into names. */
 	.ps-date {
 		flex-shrink: 0;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		font-variant-numeric: tabular-nums;
 	}
 	.ps-verbs {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.375rem;
+		gap: 0.5rem;
 		justify-content: center;
 	}
 	.ps-verbs button {
 		font-family: inherit;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		padding: 0.25rem 0.75rem;
 		border-radius: 999px;
 		border: 1px solid var(--stone-300);
-		background: #ffffff;
+		background: var(--control-surface);
 		color: var(--ink-secondary);
 		cursor: pointer;
 	}
@@ -429,20 +430,20 @@
 	}
 	.ps-confirm p {
 		margin: 0 0 0.25rem;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		text-align: center;
 		line-height: 1.4;
 	}
 	.ps-label {
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-secondary);
 		text-align: center;
 	}
 	.ps-name-row {
 		display: flex;
-		gap: 0.375rem;
+		gap: 0.5rem;
 		align-items: center;
 		justify-content: center;
 	}
@@ -450,12 +451,12 @@
 		flex: 1;
 		min-width: 0;
 		font-family: inherit;
-		font-size: 0.875rem;
-		padding: 0.375rem 0.625rem;
+		font-size: var(--text-2);
+		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--stone-300);
-		border-radius: 0.5rem;
+		border-radius: 6px;
 		color: var(--ink-primary);
-		background: #ffffff;
+		background: var(--control-surface);
 	}
 	.ps-input:focus {
 		outline: 2px solid var(--rose-jewel);
@@ -464,9 +465,9 @@
 	/* Mid rose, as `CalibrationWizard.svelte`'s `.wizard-primary` is. */
 	.ps-primary {
 		font-family: inherit;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		font-weight: 600;
-		padding: 0.375rem 1rem;
+		padding: 0.5rem 1rem;
 		border-radius: 999px;
 		border: 1px solid transparent;
 		background: var(--rose);
@@ -479,12 +480,12 @@
 	}
 	.ps-quiet {
 		font-family: inherit;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		background: transparent;
 		border: none;
 		color: var(--ink-tertiary);
 		text-decoration: underline;
 		cursor: pointer;
-		padding: 0.25rem 0.375rem;
+		padding: 0.25rem 0.5rem;
 	}
 </style>

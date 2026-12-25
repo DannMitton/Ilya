@@ -172,7 +172,7 @@
 		position: relative;
 		cursor: pointer;
 		padding: 2px 4px;
-		border-radius: 2px;
+		border-radius: 6px;
 		transition: background-color 150ms ease;
 		line-height: 1.15;
 		box-sizing: border-box;
@@ -207,8 +207,8 @@
 		left: -2px;
 		right: -2px;
 		bottom: -5px;
-		border: 1.5px dashed #78716c;
-		border-radius: 3px;
+		border: 1.5px dashed var(--stone-500);
+		border-radius: 6px;
 		pointer-events: none;
 	}
 
@@ -236,7 +236,7 @@
 	.ipa-row {
 		order: 1;
 		font-family: var(--font-sans);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		color: var(--ink-secondary);
 		white-space: nowrap;
 	}
@@ -244,7 +244,7 @@
 	.cyrillic-row {
 		order: 2;
 		font-family: var(--font-serif);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
 		white-space: nowrap;
@@ -262,7 +262,7 @@
 	.gloss-row {
 		order: 3;
 		font-family: var(--font-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--sage-ink);
 		white-space: nowrap;
@@ -281,7 +281,7 @@
 
 	.clitic-arrow {
 		color: var(--sage-ink);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 	}
 
 	.clitic-gloss {
@@ -313,8 +313,8 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 1px;
-		color: #78716c; /* at full strength: touch and print have no hover, and at 0.4 it drew at 1.7 to 1 on white */
-		font-size: 12px;
+		color: var(--stone-500); /* at full strength: touch and print have no hover, and at 0.4 it drew at 1.7 to 1 on white */
+		font-size: var(--text-2);
 	}
 
 	.word-stack:hover .icon-area {
@@ -347,7 +347,7 @@
 		border-radius: 50%;
 		font-family: var(--font-sans);
 		font-weight: 700;
-		font-size: 9px;
+		font-size: 9px; /* type: a letter drawn inside a ring, sized by the ring */
 		line-height: 1;
 	}
 
@@ -360,10 +360,10 @@
 		left: 50%;
 		transform: translateX(-50%);
 		font-family: var(--font-sans);
-		font-size: 10px;
+		font-size: var(--text-1);
 		font-variant-caps: small-caps;
 		letter-spacing: 0.04em;
-		color: #78716c;
+		color: var(--stone-500);
 		background: var(--paper-cream);
 		padding: 0 4px;
 		white-space: nowrap;

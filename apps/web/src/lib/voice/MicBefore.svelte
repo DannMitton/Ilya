@@ -46,19 +46,19 @@
 <style>
 	.mic-before {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		color: var(--ink-secondary);
 	}
 	/* Matches the readiness screen's lede beside it (`CalibrationWizard.svelte`, `.wizard-lede`). */
 	.readiness {
 		max-width: 30rem;
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		line-height: 1.5;
 		text-align: center;
 	}
 	/* Matches the capture screen's first-time explanation (`VowelCapture.svelte`, `.explain-first`). */
 	.capture {
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 	}
 </style>

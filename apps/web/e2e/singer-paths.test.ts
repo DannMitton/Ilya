@@ -165,16 +165,16 @@ test.describe('Learn and Guide', () => {
 	});
 
 	test('Learn and Guide open and show their first heading in English and French', async ({ page }) => {
-		await page.getByRole('button', { name: 'LEARN', exact: true }).click();
+		await page.getByRole('button', { name: 'Learn', exact: true }).click();
 		await expect(page.locator('#learn-title')).toHaveText('Russian Lyric Diction for Singers');
 
-		await page.getByRole('button', { name: 'GUIDE', exact: true }).click();
+		await page.getByRole('button', { name: 'Guide', exact: true }).click();
 		await expect(page.locator('main h1').first()).toHaveText('Guide');
 
 		await page.locator('.lang-pill').click();
 		await expect(page.locator('main h1').first()).toHaveText('Guide');
 
-		await page.getByRole('button', { name: 'LEÇONS', exact: true }).click();
+		await page.getByRole('button', { name: 'Leçons', exact: true }).click();
 		await expect(page.locator('#learn-title')).toHaveText('La diction lyrique russe pour chanteuses et chanteurs');
 	});
 

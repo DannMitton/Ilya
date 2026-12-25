@@ -261,12 +261,12 @@
 
 	.select-trigger {
 		width: 100%;
-		padding: 0.25rem 0.4rem;
-		background: white;
+		padding: 0.25rem 0.5rem;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
-		border-radius: 3px;
+		border-radius: 6px;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		cursor: pointer;
 		display: flex;
@@ -322,9 +322,9 @@
 		max-height: 220px;
 		display: flex;
 		flex-direction: column;
-		background: white;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
-		border-radius: 4px;
+		border-radius: 6px;
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 		z-index: 200;
 	}
@@ -340,7 +340,7 @@
 		border: none;
 		border-bottom: 1px solid var(--stone-300);
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		background: transparent;
 	}
@@ -380,19 +380,19 @@
 	}
 
 	.option-primary {
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		line-height: 1.3;
 	}
 
 	.option-secondary {
-		font-size: 0.68rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		line-height: 1.3;
 	}
 
 	.custom-option {
-		font-size: 0.78rem;
+		font-size: var(--text-2);
 		color: var(--sage-ink);
 		font-style: italic;
 		border-top: 1px solid var(--stone-300);

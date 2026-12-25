@@ -26,6 +26,7 @@
 	import { t, type Language } from '$lib/i18n'; import Ru from '$lib/components/Ru.svelte';
 	import { fillSlots } from '$lib/phrasing';
 	import { MEASURE_PX, measureGlyphInkInBrowser } from '$lib/score/loupe-ink';
+	import { NOTATION_FACE } from '$lib/score/notation-fonts';
 	import { centredViewBox, commonInkBox, type InkBox } from '$lib/score/loupe';
 	import type { NoteBase } from '@ilya/score-parser';
 	import type { ShiftDirection } from '$lib/score/pairings';
@@ -321,9 +322,7 @@
 			aria-hidden="true"
 			focusable="false"
 		>
-			<text x="0" y="0" font-family="Finale Maestro" font-size={MEASURE_PX} fill="currentColor"
-				>{glyph}</text
-			>
+			<text x="0" y="0" font-family={NOTATION_FACE} font-size={MEASURE_PX} fill="currentColor">{glyph}</text>
 		</svg>
 	{:else}
 		{word}
@@ -723,7 +722,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 	}
 
 	/* THE PANEL ADDS NOTHING BUT ITS SEAT. It is a tenant of the drawer's
@@ -751,10 +750,10 @@
 		flex: 1 1 auto;
 		margin: 0;
 		text-align: center;
-		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.875rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
 		font-weight: 600;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 	}
 
 	/* A NAVIGATION MARK IS BARE. No border and no fill, and the 44 px floor is
@@ -766,14 +765,14 @@
 		padding: 0;
 		border: none;
 		background: none;
-		color: var(--ink-secondary, #4a4540);
-		font-size: 1.125rem;
+		color: var(--ink-secondary);
+		font-size: var(--text-4);
 		line-height: 1;
 		cursor: pointer;
 	}
 
 	.chevron {
-		font-size: 1.375rem;
+		font-size: var(--text-5);
 	}
 
 	/* THE CONTEXTUAL LINE. Its row is reserved whether it speaks or not, so the
@@ -782,15 +781,15 @@
 	.surface-context {
 		margin: 0;
 		min-height: 1.15rem;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.15rem;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.station-label {
 		margin: 8px 0 4px;
-		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.6875rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -805,7 +804,7 @@
 		margin-left: 0.5em;
 		font-weight: 400;
 		letter-spacing: 0.02em;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.cells {
@@ -855,18 +854,18 @@
 		min-width: 44px;
 		min-height: 44px;
 		padding: 6px 8px;
-		border: 1px solid var(--stone-300, #d6d3d1);
+		border: 1px solid var(--stone-300);
 		border-radius: 999px;
-		background: var(--paper-light, #f5f1e8);
-		color: var(--ink-primary, #1a1612);
+		background: var(--paper-light);
+		color: var(--ink-primary);
 		font: inherit;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.15;
 		cursor: pointer;
 	}
 
 	.cell:disabled, :global(.cell-g:disabled) {
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 		opacity: 0.5;
 		cursor: default;
 	}
@@ -923,9 +922,9 @@
 
 	.lyric-label {
 		flex: 1 1 auto;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.2;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	/* ── THE NOLET ROW ───────────────────────────────────────────────────
@@ -975,7 +974,7 @@
 		min-width: 44px;
 		min-height: 44px;
 		padding: 0;
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		line-height: 1;
 	}
 
@@ -988,17 +987,17 @@
 	}
 
 	.nolet-number {
-		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 1rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-3);
 		font-weight: 600;
 		line-height: 1;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 	}
 
 	.nolet-word {
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-style: italic;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.nolet-value {
@@ -1020,7 +1019,7 @@
 		   sage it would have been the one thing left behind when the label
 		   above turned lavender, splitting one header line across two hues. */
 		color: var(--lavender-ink);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		line-height: 1;
 		cursor: pointer;
 		vertical-align: middle;
@@ -1030,7 +1029,7 @@
 		flex: 0 0 auto;
 		min-width: 52px;
 		text-align: center;
-		font-size: 1rem;
+		font-size: var(--text-3);
 	}
 
 </style>

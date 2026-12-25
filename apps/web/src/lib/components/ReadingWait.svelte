@@ -134,17 +134,17 @@
 		width: 26rem;
 		min-height: 44px;
 		margin: 0;
-		padding: 0.9rem 1.5rem 1rem;
+		padding: 1rem 1.5rem 1rem;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		text-align: center;
 		font: inherit;
 		color: var(--wait-ink);
 		background: var(--wait-fill);
 		border: 0;
-		border-radius: var(--float-radius, 10px);
+		border-radius: var(--float-radius);
 		box-shadow: var(--float-shadow);
 		transition:
 			top 240ms ease,
@@ -158,11 +158,11 @@
 		opacity: 0;
 	}
 	.wait-line {
-		font-size: 1.05rem;
+		font-size: var(--text-3);
 		line-height: 1.3;
 	}
 	.wait-once {
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		line-height: 1.3;
 		opacity: 0.85;

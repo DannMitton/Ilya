@@ -35,14 +35,14 @@
 	.intake-receipt {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 0.5rem;
 		min-height: 44px;
-		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
+		border-bottom: 1px solid rgba(var(--ink-primary-rgb), 0.08);
 	}
 
 	.intake-receipt .tag {
 		font-family: var(--font-mono);
-		font-size: 10px;
+		font-size: var(--text-1);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-tertiary);
@@ -57,7 +57,7 @@
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		cursor: pointer;
 	}

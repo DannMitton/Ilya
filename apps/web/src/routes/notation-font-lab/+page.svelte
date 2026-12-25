@@ -103,25 +103,25 @@
 		margin: 0 auto;
 		padding: 2rem 1.5rem 4rem;
 		font-family: 'Source Serif 4', Georgia, serif;
-		color: #1a1612;
+		color: var(--ink-primary);
 	}
 
 	.lab h1 {
-		font-size: 1.5rem;
+		font-size: var(--text-5);
 		margin-bottom: 0.5rem;
 	}
 
 	.lab-note {
 		max-width: 62ch;
 		line-height: 1.55;
-		color: #4a4540;
+		color: var(--ink-secondary);
 		margin-bottom: 1.5rem;
 	}
 
 	.lab-status,
 	.lab-error {
 		font-style: italic;
-		color: #4a4540;
+		color: var(--ink-secondary);
 	}
 
 	.lab-error {
@@ -141,14 +141,14 @@
 		border-radius: 999px;
 		padding: 0.35rem 1rem;
 		font: inherit;
-		font-size: 0.9rem;
+		font-size: var(--text-2);
 		cursor: pointer;
 	}
 
 	.lab-chip.active {
-		background: #1a1612;
+		background: var(--ink-primary);
 		color: #f9f7f5;
-		border-color: #1a1612;
+		border-color: var(--ink-primary);
 	}
 
 	.lab-chip:disabled {
@@ -161,12 +161,12 @@
 	}
 
 	.lab-card h2 {
-		font-size: 1.1rem;
+		font-size: var(--text-4);
 		margin-bottom: 0.5rem;
 	}
 
 	.lab-warnings {
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: #8a6d3b;
 		margin-bottom: 0.5rem;
 	}

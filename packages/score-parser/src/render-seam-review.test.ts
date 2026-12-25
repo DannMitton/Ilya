@@ -8,7 +8,7 @@ import { analyzeScore } from './overlay-engine';
 import { paginateScore } from './page-layout';
 import { layoutColumns, TACET_REST } from './staff-columns';
 import { renderScoreOf, derivedId } from './render-score';
-import { systemSeam } from './render-seam';
+import { systemSeam, VERSE_LABEL } from './render-seam';
 import type { ParsedScore } from './types';
 
 const TEXT = { label: (k: number) => `Verse ${k}`, tag: (bar: string, k: number) => `${bar} · verse ${k}` };
@@ -127,5 +127,41 @@ describe('follow-up 2, fix 1: an ending sung on two later passes has one live co
 			[10, 11, 'data-verse-system="10-11"'], // source 2 and the second, inert copy of source 4
 			[12, 12, 'data-system="5-5"'],
 		]);
+	});
+});
+
+describe('the verse label in its squircle (Dann, 2026-12-02 20:09)', () => {
+	const box = (svg: string) => [...svg.matchAll(/<rect data-verse-label-box="\d+" x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"[^>]*\/>\n<text data-verse-label="\d+" x="([-\d.]+)" y="([-\d.]+)"/g)].map((m) => m.slice(1).map(Number));
+	const staffTop = (svg: string) => Math.min(...[...svg.matchAll(/<line x1="0" y1="([-\d.]+)" x2="[\d.]+" y2="\1"/g)].map((m) => Number(m[1])));
+
+	it('stands half as far above the staff as it did, with its text inside it', async () => {
+		const { out } = pages(await fixtureScore('strophic-repeat.musicxml'), 624);
+		const held = out.systems.filter((s) => labels(s.svg).length > 0);
+		expect(held).toHaveLength(2);
+		for (const s of held) {
+			const [[x, y, w, h, tx, ty]] = box(s.svg);
+			expect(staffTop(s.svg) - ty).toBeCloseTo(VERSE_LABEL.aboveStaff, 1);
+			expect(tx - x).toBeCloseTo(VERSE_LABEL.padX, 1);
+			expect(x + w).toBeLessThanOrEqual(624);
+			expect(y).toBeGreaterThan(s.minY);
+			expect(ty).toBeLessThan(y + h);
+		}
+	});
+
+	it('rises clear of a high note under it, and no higher than the system asks', async () => {
+		const p = await fixtureScore('strophic-repeat.musicxml');
+		for (const e of p.vocalLine) if (e.pitch) e.pitch = { ...e.pitch, octave: 6 };
+		const { out } = pages(p, 624);
+		const held = out.systems.filter((s) => labels(s.svg).length > 0);
+		expect(held.length).toBeGreaterThan(0);
+		for (const s of held) {
+			const [[x, y, w, h]] = box(s.svg);
+			const heads = [...s.svg.matchAll(/<ellipse cx="([-\d.]+)" cy="([-\d.]+)" rx="([-\d.]+)" ry="([-\d.]+)"/g)]
+				.map((m) => m.slice(1).map(Number))
+				.filter(([cx, , rx]) => cx + rx > x && cx - rx < x + w);
+			expect(heads.length).toBeGreaterThan(0);
+			for (const [, cy, , ry] of heads) expect(y + h).toBeLessThan(cy - ry);
+			expect(staffTop(s.svg) - (y + h)).toBeGreaterThan(VERSE_LABEL.aboveStaff);
+		}
 	});
 });

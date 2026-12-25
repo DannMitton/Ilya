@@ -16,6 +16,7 @@
  * Every string is read from `i18n.ts`; none is written here.
  */
 import { t, type Language } from '$lib/i18n';
+import { inCapitals } from '$lib/names';
 
 /** The two sections a blank page sends a singer to. */
 export type SectionName = 'input' | 'voice';
@@ -41,7 +42,7 @@ export function askKey(ask: BlankAsk): string {
 
 /** The section names in `language`, as the Drawer prints them. */
 export function sectionNames(language: Language): Record<SectionName, string> {
-	return { input: t('group.input', language), voice: t('group.scoreMarkup', language) };
+	return { input: inCapitals(t('group.input', language), language), voice: inCapitals(t('group.scoreMarkup', language), language) };
 }
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -23,19 +23,11 @@
  * justified measure on the fixture (measured 2026-09-20), so narrowing without
  * deriving would have made the drawing worse. This is the deriving.
  */
-import { renderSystemSlice, type StaffRenderOptions } from '@ilya/score-parser';
+import { renderSystemSlice, type StaffDrawing, type StaffRenderOptions } from '@ilya/score-parser';
+import { TAP_FLOOR_PX } from '$lib/input-modality';
 import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 import { withLeadingHyphen } from '$lib/score/loupe-lead-hyphen';
 import { LOUPE_METER_RUN_IN_SP, RUN_ON_SP, type SystemRange } from '$lib/score/loupe';
-
-export interface LoupeSystemRender {
-	/** The standalone SVG string, exactly as the renderer returned it. */
-	svg: string;
-	/** The system's box, from the string's own viewBox: `0 minY width height`. */
-	minY: number;
-	width: number;
-	height: number;
-}
 
 /**
  * The system as the page wraps it: a nested `<svg>` carrying its own box and
@@ -46,9 +38,8 @@ export interface LoupeSystemRender {
  * the page's. The newlines are the page's own, from joining its parts with
  * one, kept so the two are the same markup and not merely the same drawing.
  */
-export function systemMarkup(r: LoupeSystemRender, range: SystemRange): string {
-	const inner = r.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-	return `<svg width="${r.width}" height="${r.height}" viewBox="0 ${r.minY} ${r.width} ${r.height}" data-system="${range.fromMeasure}-${range.toMeasure}">\n${inner}\n</svg>`;
+export function systemMarkup(r: StaffDrawing, range: SystemRange): string {
+	return `<svg width="${r.width}" height="${r.height}" viewBox="0 ${r.minY} ${r.width} ${r.height}" data-system="${range.fromMeasure}-${range.toMeasure}">\n${r.body}\n</svg>`;
 }
 
 /**
@@ -63,8 +54,6 @@ export function bundleRenderOptions(bundle: LoupeRenderBundle): StaffRenderOptio
 	};
 }
 
-/** The tap floor in CSS pixels: what this surface draws every control at. */
-export const TAP_FLOOR_PX = 44;
 /**
  * Float guard on the tap floor, in CSS px: a separation computed as 43.99999
  * meets a 44 px floor, and a real 43.99 does not. Float noise only, never a
@@ -77,14 +66,14 @@ export const TAP_FLOOR_EPS_PX = 0.001;
  * knob. `pxPerWhole` stays the page's, so the engraving keeps the page's
  * rhythmic proportion and only the floor under the short gaps moves.
  */
-export function renderLoupeMeasure(bundle: LoupeRenderBundle, m: number, minGap: number): LoupeSystemRender | null {
+export function renderLoupeMeasure(bundle: LoupeRenderBundle, m: number, minGap: number): StaffDrawing | null {
 	const measures = bundle.readingScore.measures.length;
 	if (m < 0 || m >= measures) return null;
 	/* The loupe's meter run-in is 1 sp, the page's stays 2 (`LOUPE_METER_RUN_IN_SP`). */
 	const options: StaffRenderOptions = { ...bundleRenderOptions(bundle), minGap, meterRunInSp: LOUPE_METER_RUN_IN_SP, runOnTieSp: m === measures - 1 ? 0 : RUN_ON_SP };
 	delete options.targetWidth;
 	/* N.192: the loupe's one bar is not at the end of a system, so it closes with no courtesy key signature. */
-	const svg = withLeadingHyphen(
+	return withLeadingHyphen(
 		renderSystemSlice(bundle.readingScore, bundle.analyzed, options, m, m, {
 			finalBarline: m === measures - 1,
 			courtesy: false,
@@ -92,8 +81,6 @@ export function renderLoupeMeasure(bundle: LoupeRenderBundle, m: number, minGap:
 		bundle,
 		m,
 	);
-	const box = svg.match(/viewBox="0 ([\d.-]+) ([\d.]+) ([\d.]+)"/);
-	return box ? { svg, minY: Number(box[1]), width: Number(box[2]), height: Number(box[3]) } : null;
 }
 
 /** What the search settled on. */
@@ -125,15 +112,17 @@ export interface SpacingReading {
 	pairs?: Readonly<Record<string, number>>;
 }
 
+/** Each pair of carets with none between them, left to right, by the gaps' own ids (`head` for the first), and the distance in CSS pixels. */
+function neighbours(marks: readonly { after: string | null; x: number }[], scale: number): { left: string; right: string; px: number }[] {
+	const sorted = [...marks].sort((a, b) => a.x - b.x);
+	return sorted.slice(1).map((mark, i) => ({ left: sorted[i].after ?? 'head', right: mark.after ?? 'head', px: (mark.x - sorted[i].x) * scale }));
+}
+
 /** Each neighbouring pair of carets under the floor, named by the gaps' own ids, for the console. Moved from `Loupe.svelte` (calm-loupe slice 7). */
 export function offendingPairs(marks: readonly { after: string | null; x: number }[], scale: number): string[] {
-	const sorted = [...marks].sort((a, b) => a.x - b.x);
-	const out: string[] = [];
-	for (let i = 1; i < sorted.length; i++) {
-		const px = (sorted[i].x - sorted[i - 1].x) * scale;
-		if (px < TAP_FLOOR_PX - TAP_FLOOR_EPS_PX) out.push(`${sorted[i - 1].after ?? 'head'} to ${sorted[i].after ?? 'head'} ${px.toFixed(1)} px`);
-	}
-	return out;
+	return neighbours(marks, scale)
+		.filter((n) => n.px < TAP_FLOOR_PX - TAP_FLOOR_EPS_PX)
+		.map((n) => `${n.left} to ${n.right} ${n.px.toFixed(1)} px`);
 }
 
 /** FNV-1a over a string, as a hex word: a key for a drawing, not a security matter. Moved from `Loupe.svelte` (calm-loupe slice 7). */
@@ -154,10 +143,8 @@ export function pairSeparations(
 ): Record<string, number> {
 	const out: Record<string, number> = {};
 	for (const set of sets) {
-		const xs = [...set].sort((a, b) => a.x - b.x);
-		for (let i = 1; i < xs.length; i++) {
-			const key = `${xs[i - 1].after ?? 'head'}>${xs[i].after ?? 'head'}`;
-			const px = (xs[i].x - xs[i - 1].x) * scale;
+		for (const { left, right, px } of neighbours(set, scale)) {
+			const key = `${left}>${right}`;
 			out[key] = Math.min(out[key] ?? Infinity, px);
 		}
 	}
@@ -326,7 +313,7 @@ export function renderLoupeSystem(
 	bundle: LoupeRenderBundle,
 	range: SystemRange,
 	targetWidth: number,
-): LoupeSystemRender | null {
+): StaffDrawing | null {
 	const measures = bundle.readingScore.measures.length;
 	if (range.toMeasure >= measures) return null;
 	const options = bundleRenderOptions(bundle);
@@ -335,11 +322,6 @@ export function renderLoupeSystem(
 			finalBarline: range.toMeasure === measures - 1,
 			...(stretchTo !== undefined ? { targetWidth: stretchTo } : {}),
 		});
-	const read = (svg: string): LoupeSystemRender | null => {
-		const m = svg.match(/viewBox="0 ([\d.-]+) ([\d.]+) ([\d.]+)"/);
-		return m ? { svg, minY: Number(m[1]), width: Number(m[2]), height: Number(m[3]) } : null;
-	};
-	const natural = read(draw());
-	if (!natural || natural.width >= targetWidth) return natural;
-	return read(draw(targetWidth));
+	const natural = draw();
+	return natural.width >= targetWidth ? natural : draw(targetWidth);
 }

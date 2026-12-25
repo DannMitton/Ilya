@@ -208,7 +208,7 @@
 	.station-body {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 	.songs {
@@ -231,16 +231,16 @@
 		flex: 1 1 auto;
 		min-width: 0;
 		overflow: hidden;
-		padding: 0.35rem 0.5rem;
+		padding: 0.25rem 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		text-align: left;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		background: none;
 		border: 1px solid transparent;
-		border-radius: 4px;
+		border-radius: 6px;
 		cursor: pointer;
 	}
 
@@ -255,22 +255,22 @@
 	   Weight carries it too, so it does not rest on colour alone. */
 	.is-open .song-open {
 		font-weight: 600;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		border-left: 3px solid var(--sage);
-		border-radius: 0 4px 4px 0;
+		border-radius: 0 6px 6px 0;
 		background: rgb(0 0 0 / 0.03);
 	}
 
 	.song-name-input {
 		flex: 1 1 auto;
 		min-width: 0;
-		padding: 0.3rem 0.45rem;
+		padding: 0.25rem 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
-		color: var(--ink-primary, #1a1612);
-		background: white;
+		font-size: var(--text-2);
+		color: var(--ink-primary);
+		background: var(--control-surface);
 		border: 1px solid var(--stone-600);
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 
 	/* Pill ends, as ruled in `RepertoirePanel.svelte`. `.song-open` is not one of
@@ -278,9 +278,9 @@
 	   down its left edge. */
 	.song-btn {
 		flex: 0 0 auto;
-		padding: 0.3rem 0.45rem;
+		padding: 0.25rem 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 		background: none;
 		border: 1px solid transparent;
@@ -302,14 +302,14 @@
 	   columns. Change both together. */
 	.new-row {
 		margin-top: 4px;
-		margin-bottom: 6px;
+		margin-bottom: 0.5rem;
 	}
 
 	/* Pill ends, as ruled in `RepertoirePanel.svelte`. */
 	.new-btn {
-		padding: 0.45rem 0.5rem;
+		padding: 0.5rem 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--stone-500);
 		background: transparent;
@@ -329,7 +329,7 @@
 	.song-note {
 		margin: 0 0 4px 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
@@ -337,7 +337,7 @@
 	.song-error {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}

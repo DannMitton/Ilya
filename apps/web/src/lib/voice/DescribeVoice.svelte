@@ -107,13 +107,13 @@
 	.dv {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: 0.5rem;
 		text-align: left;
 	}
 	.dv-lede {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1.4;
 	}
@@ -122,34 +122,32 @@
 		width: 100%;
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
-		padding-top: 0.625rem;
+		gap: 0.5rem;
+		padding-top: 0.75rem;
 		border-top: 1px solid var(--stone-300);
 	}
 	.dv-questions {
-		gap: 0.875rem;
+		gap: 1rem;
 	}
 	.dv-heading {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.65rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		color: var(--ink-tertiary);
+		font-size: var(--text-2);
+		color: var(--ink-primary);
 		font-weight: 600;
 		text-align: left;
 	}
 	.dv-hint {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		line-height: 1.4;
 	}
 	.dv-note {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		color: var(--prep-amber);
 		line-height: 1.4;
 	}

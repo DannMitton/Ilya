@@ -200,7 +200,7 @@
 		stroke-width: 1.5;
 	}
 	.sym {
-		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
+		font-family: var(--font-ipa-label);
 		line-height: 1;
 	}
 	.ghost-sym {
@@ -218,7 +218,7 @@
 	}
 	/* The subscript R1 or R2 is one tspan, so the R and the numeral share one size (Titze et al. 2015, Table I; Dann 2026-11-13 15:44). */
 	.axis-words .sub {
-		font-size: 0.78em;
+		font-size: 0.78em; /* type: a subscript sits by its symbol */
 	}
 	.numbers text {
 		fill: var(--ink-tertiary);

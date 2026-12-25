@@ -16,7 +16,7 @@ test('desk: Find in the GUIDE lists LEARN too, opens a LEARN result at its match
 	await field.fill('velar-i');
 	const results = page.locator('.drawer-body .find-results');
 	await expect(results.locator('.find-count')).toHaveText(/\d+ results?/);
-	await expect(results.locator('h3')).toContainText(['LEARN']);
+	await expect(results.locator('h3')).toContainText(['Learn']);
 	await results.locator('a[href="#learn-u6-velari"]').first().click();
 	await expect(page).toHaveURL(/#learn-u6-velari$/);
 	await expect(page.locator('section[data-screen="learn-unit-6"]')).toBeVisible();

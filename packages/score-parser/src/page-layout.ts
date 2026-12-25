@@ -8,7 +8,7 @@
  *   2. packs measures into systems greedily against the page's inner
  *      width, using the same x-advance arithmetic as the renderer, so the
  *      estimate and the rendering never disagree;
- *   3. renders each system through `renderAnalyzedStaff` (primitive or
+ *   3. renders each system through `drawStaff` (primitive or
  *      SMuFL mode, per options) and stacks systems onto 816 × 1056 letter
  *      pages (Ilya's `PAGE_DIMENSIONS`), breaking to a new page when a
  *      system would cross the bottom margin.
@@ -25,7 +25,8 @@ import type { AnalyzedScore } from './analysis-types';
 import { accidentalStateAtEndOf } from './accidental-carry';
 import { headMeterSignature, systemHead } from './system-head';
 import { keyCourtesyRoom, layoutColumns } from './staff-columns';
-import { renderAnalyzedStaff } from './staff-renderer';
+import type { StaffDrawing } from './staff-drawing';
+import { drawStaff } from './staff-renderer';
 import type { StaffRenderOptions } from './staff-options';
 import { tacetRuns, unitEnd } from './tacet-run';
 import { keepGraceNotes } from './grace';
@@ -84,22 +85,10 @@ export const MAX_SYSTEM_GAP_FACTOR = 2;
 // the head: `systemHead` says where the first column stands, and both call it.
 /** Vertical justification produces fractional offsets; keep the SVG tidy. */
 
-interface SystemSlice {
+interface SystemSlice extends StaffDrawing {
   /** Measure range in ORIGINAL indices, inclusive. */
   fromMeasure: number;
   toMeasure: number;
-  /** The rendered system SVG string. */
-  svg: string;
-  /** Parsed from the system's viewBox. */
-  width: number;
-  height: number;
-  /**
-   * The system's viewBox min-y. Non-zero since N.6a: the renderer crops the
-   * unoccupied space above the staff rather than reserving a fixed 96 px, so
-   * a system's coordinate space no longer starts at 0 and the nested `<svg>`
-   * has to carry the offset or the staff is clipped out of view.
-   */
-  minY: number;
   /** The wrapper's attribute where a seam supplied it (`data-system="a-b"` is the default). */
   attr?: string;
 }
@@ -162,7 +151,7 @@ export function sliceWidth(
   const { columns, trailing } = layoutColumns(parsed, options, fromMeasure, toMeasure, analyzed);
   /* N.139. The head this range's system would draw, asked the way the render
      asks it: the slice's first measure supplies the key and the meter, and the
-     bar before it says whether that meter is a change. `renderAnalyzedStaff`
+     bar before it says whether that meter is a change. `drawStaff`
      receives the same bar as `incomingTimeSignature` from `paginateScore`. */
   const from = Number.isFinite(fromMeasure) ? Math.max(0, fromMeasure) : 0;
   const first = parsed.measures[from];
@@ -175,11 +164,6 @@ export function sliceWidth(
   // Nothing past the closing barline: the renderer's `width` is exactly its `contentRight` and the barline's stroke sits inside it (N.6b-2).
   // N.192: a change of key at the break closes this system with a courtesy signature, which is part of its width.
   return head.contentLeft + columns.reduce((total, c) => total + c.advance, 0) + trailing + keyCourtesyRoom(parsed, toMeasure, options);
-}
-
-function viewBoxOf(svg: string): { minY: number; width: number; height: number } {
-  const m = svg.match(/viewBox="0 (-?[\d.]+) ([\d.]+) ([\d.]+)"/); // strophic lane A: a label can lift a system above y = 0
-  return { minY: Number(m?.[1] ?? 0), width: Number(m?.[2] ?? 0), height: Number(m?.[3] ?? 0) };
 }
 
 /**
@@ -195,7 +179,7 @@ function viewBoxOf(svg: string): { minY: number; width: number; height: number }
 export const LAST_SYSTEM_JUSTIFY_FILL = 0.75;
 
 /**
- * One system's SVG, rendered from the score exactly as `paginateScore` renders
+ * One system's drawing, rendered from the score exactly as `paginateScore` renders
  * it, so a caller that wants the same system again gets the same drawing.
  *
  * N.153 stage 3a. The loupe draws the held measure from this rather than
@@ -216,7 +200,7 @@ export function renderSystemSlice(
   fromMeasure: number,
   toMeasure: number,
   extra: { finalBarline: boolean; targetWidth?: number; courtesy?: boolean },
-): string {
+): StaffDrawing {
   /* N.102 increment 1b. Every system is rendered from a slice whose measure
      indices start at 0, so the renderer cannot see what the measure before the
      slice stated and drew no courtesy accidental on any measure that opens a
@@ -233,7 +217,7 @@ export function renderSystemSlice(
      key, so `fifths` here is only the fallback for a score with no snapshot. */
   const fifths = parsed.keySignatures[0]?.signature.fifths ?? 0;
   const outgoing = outgoingKeyAfter(parsed, toMeasure);
-  return renderAnalyzedStaff(sliceScore(parsed, fromMeasure, toMeasure), analyzed, {
+  return drawStaff(sliceScore(parsed, fromMeasure, toMeasure), analyzed, {
     ...options,
     clef: options.clef ?? chooseClef(parsed),
     finalBarline: extra.finalBarline,
@@ -363,21 +347,17 @@ function groupPages(systems: readonly SystemSlice[], o: PageSettings): SystemSli
  * only shorten a system (the syllabic slur's lift grows with span), so a
  * system that already fit its page still fits.
  */
-function settleLastSystem(systems: SystemSlice[], pageGroups: SystemSlice[][], innerWidth: number, natural: (last: SystemSlice) => string): void {
+function settleLastSystem(systems: SystemSlice[], pageGroups: SystemSlice[][], innerWidth: number, natural: (last: SystemSlice) => StaffDrawing): void {
   const lastGroup = pageGroups[pageGroups.length - 1];
   const lastSystem = systems[systems.length - 1];
   if (lastGroup && lastSystem) {
-    const svg = natural(lastSystem);
-    const box = viewBoxOf(svg);
+    const box = natural(lastSystem);
     const aloneOnFinalPage = lastGroup.length === 1 && pageGroups.length > 1;
     const fallsShort = box.width < innerWidth;
     if (fallsShort && (box.width <= innerWidth * LAST_SYSTEM_JUSTIFY_FILL || aloneOnFinalPage)) {
       const settled: SystemSlice = {
         ...lastSystem,
-        svg,
-        width: box.width,
-        height: box.height,
-        minY: box.minY,
+        ...box,
       };
       // The last element of the last page group IS the last system: the groups
       // hold the same objects, pushed in order.
@@ -404,7 +384,7 @@ function drawPage(group: readonly SystemSlice[], pageIndex: number, gap: number,
     pageParts.push(
       `<svg x="${o.marginLeft}" y="${round2(y)}" width="${s.width}" height="${s.height}" viewBox="0 ${s.minY} ${s.width} ${s.height}" ${s.attr ?? `data-system="${s.fromMeasure}-${s.toMeasure}"`}>`,
     );
-    pageParts.push(s.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, ''));
+    pageParts.push(s.body);
     pageParts.push('</svg>');
     y += s.height + gap;
   }
@@ -440,16 +420,13 @@ export function paginateScore(
       finalBarline: i === ranges.length - 1,
       targetWidth: innerWidth,
     });
-    const seamed = options.seam?.(drawn, a, b);
-    const svg = seamed ? seamed.svg : drawn;
-    const { minY, width, height } = viewBoxOf(svg);
-    return { fromMeasure: a, toMeasure: b, svg, width, height, minY, ...(seamed ? { attr: seamed.attr } : {}) };
+    return { fromMeasure: a, toMeasure: b, ...(options.seam?.(drawn, a, b) ?? drawn) };
   });
 
   const pageGroups = groupPages(systems, o);
   settleLastSystem(systems, pageGroups, innerWidth, ({ fromMeasure: a, toMeasure: b }) => {
     const drawn = renderSystemSlice(parsed, analyzed, renderOptions, a, b, { finalBarline: true });
-    return options.seam ? options.seam(drawn, a, b).svg : drawn;
+    return options.seam ? options.seam(drawn, a, b) : drawn;
   });
 
   const pages: string[] = [];

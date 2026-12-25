@@ -50,7 +50,7 @@ describe('N.62 accessible names', () => {
 describe('lane 112: CONTROLS, « LES COMMANDES », and the IPA row', () => {
 	it('names the surface, its two aria-labels, and the row as ruled, in both languages', () => {
 		const ruled: Record<string, { en: string; fr: string }> = {
-			'drawer.pull':      { en: 'CONTROLS',          fr: 'LES COMMANDES' },
+			'drawer.pull':      { en: 'Controls',          fr: 'Les commandes' },
 			'drawer.collapse':  { en: 'Collapse controls', fr: 'Réduire les commandes' },
 			'drawer.expand':    { en: 'Expand controls',   fr: 'Ouvrir les commandes' },
 			'cosmetic.heading': { en: 'IPA',               fr: 'API' },
@@ -99,7 +99,7 @@ describe("the loupe's French", () => {
 	it('leaves the two keys the spec names as identical on purpose alone', () => {
 		const onPurpose: Record<string, string> = {
 			'loupe.pitch.octave':         'octave',
-			'loupe.station.corrections':  'CORRECTIONS'
+			'loupe.station.corrections':  'Corrections'
 		};
 
 		for (const [key, word] of Object.entries(onPurpose)) {

@@ -78,7 +78,8 @@
 	} from '$lib/library/exchange';
 	import { newId, writeActiveSongId } from '$lib/library'; import { announced } from '$lib/library/channel';
 	// Ilya 2027: Export everything carries the voices, glossary, and IPA preferences too; the rules are in `backup.ts`.
-	import { collectSettings, restoreSettings, voiceNoticeKey, NOTATION_PREFS_KEY, STRESS_DIACRITICS_KEY, type VoiceCollision } from '$lib/library/backup';
+	import { ACTIVE_TAB_KEY, LANGUAGE_KEY, NOTATION_PREFS_KEY, recall, remember, STRESS_DIACRITICS_KEY } from '$lib/device-store';
+	import { collectSettings, restoreSettings, voiceNoticeKey, type VoiceCollision } from '$lib/library/backup';
 	import { newVoiceId } from '$lib/voice/profileStore'; import { deviceStorage } from '$lib/text/glossary';
 	// N.67 step 4b, the library door. Every decision it makes is in this plain
 	// TypeScript module, where vitest can reach it; what is left below is wiring.
@@ -230,6 +231,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { createCorrectionKeys } from '$lib/score/correction-keys';
 	import { CorrectionVerbs } from '$lib/score/correction-verbs.svelte';
 	import { TupletRow } from '$lib/score/tuplet-row.svelte';
+	import { paperSize } from '$lib/paper-size.svelte';
 	import { pitchLabel } from '$lib/voice/note-picker';
 	import { scanNotice, readerNoticeKey, otherLinesKey, type IngestedScore, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
 	import { bundleForVerse, type LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
@@ -1355,7 +1357,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   synthesized at the end of a swipe can carry a target that is already
 		   the page, so the gesture that produced it is remembered on
 		   `pointerdown` and consulted here. */
-		if ((e.target as Element | null)?.closest?.('.loupe, .dock, .surface, .drawer, [data-transposition-ribbon]')) return; // and CONTROLS and the key ruler, which close on a tap the same way (lane 201)
+		if ((e.target as Element | null)?.closest?.('.loupe, .dock, .surface, .drawer, [data-transposition-ribbon], button, a')) return; // and CONTROLS and the key ruler, which close on a tap the same way (lane 201); nor is a press on a button: the page it moves may put a note under the finger
 		if (swipe.onSurface) return;
 		/* THE SHEET IS FOUND AT THE POINT, NOT FROM `e.target`, and both halves
 		   of that are measured requirements rather than preferences.
@@ -2181,11 +2183,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (destination !== 'studio' || studioDocument !== 'text') {
 			destination = 'studio';
 			studioDocument = 'text';
-			try {
-				localStorage.setItem('ilya:activeTab', 'text');
-			} catch {
-				// localStorage unavailable
-			}
+			remember(ACTIVE_TAB_KEY, 'text');
 		}
 		console.log('[Ilya] Selected:', word.cleanWord, word.ipaDisplay, {
 			stress: word.stressIndex,
@@ -2196,30 +2194,22 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	function handleNotationChange(prefs: NotationPreferences) {
 		notationPrefs = prefs;
-		try {
-			localStorage.setItem(NOTATION_PREFS_KEY, JSON.stringify(prefs));
-		} catch {
-			// localStorage unavailable (private browsing)
-		}
+		remember(NOTATION_PREFS_KEY, JSON.stringify(prefs));
 	}
 	/** The IPA preferences as this device stores them: read at boot, and again after an import brings them in. */
 	function restoreIpaPrefs() {
 		try {
-			const savedPrefs = localStorage.getItem(NOTATION_PREFS_KEY);
+			const savedPrefs = recall(NOTATION_PREFS_KEY);
 			if (savedPrefs) notationPrefs = { ...notationPrefs, ...JSON.parse(savedPrefs) };
-			const savedDiacritics = localStorage.getItem(STRESS_DIACRITICS_KEY);
+			const savedDiacritics = recall(STRESS_DIACRITICS_KEY);
 			if (savedDiacritics) showStressDiacritics = JSON.parse(savedDiacritics);
 		} catch {
-			// localStorage unavailable, or a value it holds is not JSON: the defaults stand
+			// what is stored is not JSON: the defaults stand
 		}
 	}
 	function handleStressDiacriticsChange(value: boolean) {
 		showStressDiacritics = value;
-		try {
-			localStorage.setItem(STRESS_DIACRITICS_KEY, JSON.stringify(value));
-		} catch {
-			// localStorage unavailable
-		}
+		remember(STRESS_DIACRITICS_KEY, JSON.stringify(value));
 	}
 	function handleOpenSyllabificationChange(value: boolean) {
 		doc.openSyllabification = value;
@@ -3404,11 +3394,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	function handleLanguageChange(lang: Language) {
 		const doSwap = () => {
 			language = lang;
-			try {
-				localStorage.setItem('ilya:language', lang);
-			} catch {
-				// localStorage unavailable
-			}
+			remember(LANGUAGE_KEY, lang);
 			// Re-run pipeline to update glosses in the new language
 			if (hasResults && doc.inputText.trim().length > 0) {
 				runPipeline();
@@ -3509,11 +3495,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   hand and an id read out of localStorage cannot disagree. */
 		({ destination, studioDocument } = surfaceFor(tab));
 		tabTransitionClass = direction;
-		try {
-			localStorage.setItem('ilya:activeTab', tab);
-		} catch {
-			// localStorage unavailable
-		}
+		remember(ACTIVE_TAB_KEY, tab);
 		// Clear animation class after it completes (175ms + buffer)
 		setTimeout(() => {
 			tabTransitionClass = '';
@@ -3645,7 +3627,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 		checkMobile();
 		try {
-			language = firstLanguage(localStorage.getItem('ilya:language'), navigator.languages); // lane 148 fix 7: a French browser opens in French; never saved
+			language = firstLanguage(localStorage.getItem(LANGUAGE_KEY), navigator.languages); // lane 148 fix 7: a French browser opens in French; never saved
 			firstSuccess = pastFirstSuccess(localStorage.getItem(FIRST_SUCCESS_KEY), opened?.pointer.songCount ?? 0);
 			readingView.restore(localStorage); // lane 158
 			restoreIpaPrefs();
@@ -3655,7 +3637,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			   the ones that mean nothing, so a value this build does not know
 			   lands somewhere on purpose rather than by falling through a
 			   four-way string comparison. E.27 §3.4. */
-			({ destination, studioDocument } = restoreSurface(localStorage.getItem('ilya:activeTab')));
+			({ destination, studioDocument } = restoreSurface(localStorage.getItem(ACTIVE_TAB_KEY)));
 			/* N.65 ship B, §B.4. THE OPEN SET PERSISTS PER DEVICE, under
 			   `ilya:openStations`. An unrecognised or corrupt stored value
 			   falls back to the first-run default and does not throw, which
@@ -4048,27 +4030,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     `Loupe.svelte`), beside the notes it places onto. -->
 				</IntakePanel>
 			{/snippet}
-			<!-- ═══ ANALYSIS'S BODY (N.201): NOTATION, then the chosen word's
-			     Inspector. It moved out of `inputGroup` verbatim. -->
+			<!-- ═══ ANALYSIS'S BODY (N.201): the chosen word's Inspector, then
+			     NOTATION. It moved out of `inputGroup` verbatim. -->
 			{#snippet analysisGroup()}
-				<!-- NOTATION (item N.7), ANALYSIS's first row (N.201): one
-				     instance on both Studio documents, a station, closed on
-				     arrival and never stored open. The accent is sage
-				     unconditionally (N.73 S3 ship two). The stress-acutes
-				     toggle reaches Markup since N.119. -->
-				<NotationFields
-					{notationPrefs}
-					{showStressDiacritics}
-					openSyllabification={doc.openSyllabification}
-					{language}
-					accent="var(--sage)"
-					onnotationchange={handleNotationChange}
-					onstressdiacriticschange={handleStressDiacriticsChange}
-					onopensyllabificationchange={handleOpenSyllabificationChange}
-					expanded={sections.has(STATION_IDS.notation)}
-					onexpandedchange={() => sections.toggle(STATION_IDS.notation)}
-					changed={notationStateText}
-				/>
 				<AnalysisStation {loaderState} {language} {showInspector}>
 				{#snippet consoleContent()}
 					{#if selectedWord}
@@ -4110,6 +4074,23 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					{/if}
 				{/snippet}
 				</AnalysisStation>
+				<!-- NOTATION (item N.7), at ANALYSIS's foot (Dann, 2026-12-02 20:09): the
+				     analysis stands under the header, and NOTATION opens downward and never
+				     displaces the Inspector. A station, closed on arrival and never stored
+				     open; sage unconditionally (N.73 S3 ship two). -->
+				<NotationFields
+					{notationPrefs}
+					{showStressDiacritics}
+					openSyllabification={doc.openSyllabification}
+					{language}
+					accent="var(--sage)"
+					onnotationchange={handleNotationChange}
+					onstressdiacriticschange={handleStressDiacriticsChange}
+					onopensyllabificationchange={handleOpenSyllabificationChange}
+					expanded={sections.has(STATION_IDS.notation)}
+					onexpandedchange={() => sections.toggle(STATION_IDS.notation)}
+					changed={notationStateText}
+				/>
 			{/snippet}
 			<!-- ═══ THE VOICE GROUP (N.108 increment 1, renamed N.150 from Score
 			     markup; Corrections left it at N.149). It was `shanePanel`, a column of score
@@ -4266,7 +4247,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     document. -->
 			{#snippet transcriptionPaper()}
 				{#if witnessDiffer}<TextSourceLine {language} witness={shown} />{/if}
-				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize="letter" {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={selectedWordKey} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={openInput} />
+				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize={paperSize.current} {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={selectedWordKey} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={openInput} />
 			{/snippet}
 			{#if isMobile}
 				<!-- N.73 portrait C. The stage holds both views. The one that is
@@ -4307,7 +4288,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     singer's pairings and transcription, the active voice), so the
 			     findings it names are the marks that page draws. -->
 			<InsightsPane
-				{isMobile}
+				{isMobile} pageSize={paperSize.current}
 				formants={voiceFormants}
 				characteristics={voiceCharacteristics}
 				intake={voiceIntake}
@@ -4340,7 +4321,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     applies its own open syllabification, so the display view would
 			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->{#if noLyricsFile && !scanBanners.isDismissed(noLyricsKey, noLyricsFile) && (noLyricsKey.startsWith('upload.banner.wordsPartlyRead') || noLyricsKey.startsWith('upload.banner.page') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === ''))}<WordlessHint {language} noticeKey={noLyricsKey} arg={noLyricsFile} onpoem={() => { inputViews.show('poem'); openInput(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(noLyricsKey, noLyricsFile!)} />{/if}
 			<MarkupPane
-				{isMobile}
+				{isMobile} pageSize={paperSize.current}
 				transcribedLines={lines}
 				pairings={shownPairings}
 				{drawnUnderlay}
@@ -4475,7 +4456,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		noteLine={loupeNoteLine}
 		measureIndex={heldMeasureIndex}
 		ownIds={held.ids}
-		nextIds={held.nextIds}
 		{selectedEventId} {gapAfter}
 		revision={pageRevision}
 		bundle={verseBundle}
@@ -4544,8 +4524,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	.group-notices {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
-		margin: 0 18px;
+		gap: 0.5rem;
+		margin: 0 1rem;
 	}
 
 	/* N.73 S3 ship one. The takeover's own column, so the ritual keeps the
@@ -4562,7 +4542,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	.takeover-panel {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 	.takeover-panel :global(:focus-visible) {
@@ -4579,8 +4559,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   silently. */
 	.markup-provenance {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.75rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		white-space: nowrap;
 		overflow: hidden;
@@ -4608,9 +4588,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		max-width: 32rem;
 		padding: 1.25rem 1.5rem;
 		border: 1px solid var(--stone-600);
-		border-radius: 6px;
-		background: var(--paper-cream, #f5f0e6);
-		color: var(--ink-primary, #1a1612);
+		border-radius: var(--float-radius);
+		background: var(--paper-cream);
+		color: var(--ink-primary);
 		font-family: var(--font-sans);
 	}
 	.replace-dialog::backdrop {
@@ -4618,12 +4598,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	.replace-dialog h2 {
 		margin: 0 0 0.5rem;
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 	}
 	.replace-dialog p {
 		margin: 0 0 1rem;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		line-height: 1.5;
 	}
 	.replace-actions {
@@ -4643,12 +4623,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   The confirm panel's answers. `.replace-destructive` sets colour only and
 	   inherits the ends. */
 	.replace-actions button {
-		padding: 0.45rem 0.75rem;
+		padding: 0.5rem 0.75rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-secondary);
-		background: white;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-600);
 		border-radius: 999px;
 		cursor: pointer;
@@ -4688,24 +4668,22 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	:global(.gt-table thead th) {
 		background: #f5f7f3;
-		border-bottom: 2px solid #3c3a36;
-		border-right: 1px solid #c8c8c3;
+		border-bottom: 2px solid var(--plate-ink);
+		border-right: 1px solid var(--plate-rule);
 		padding: 6px 2px;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.5rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-1);
 		font-weight: 600;
 		text-align: center;
 		vertical-align: bottom;
 		line-height: 1.3;
-		color: #3c3a36;
-		min-width: 48px;
-		max-width: 48px;
-		width: 48px;
+		color: var(--plate-ink);
+		min-width: 72px; /* ITALIQUE at 11 px; a phone scrolls the table */
+		max-width: 72px;
+		width: 72px;
 		white-space: normal;
 		word-wrap: break-word;
 		overflow-wrap: break-word;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
 	}
 
 	:global(.gt-table thead th:last-child) { border-right: none; }
@@ -4715,10 +4693,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	:global(.gt-col-sub) {
 		font-weight: 400;
-		font-size: 0.45rem;
-		color: #8a8780;
+		font-size: var(--text-1);
+		color: var(--plate-note);
 		white-space: normal;
-		text-transform: uppercase;
 	}
 
 	:global(.gt-cursive-h) {
@@ -4726,18 +4703,18 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		border-bottom-width: 3px !important;
 	}
 
-	:global(.gt-table tbody tr) { border-bottom: 1px solid #c8c8c3; }
+	:global(.gt-table tbody tr) { border-bottom: 1px solid var(--plate-rule); }
 	:global(.gt-table tbody tr:nth-child(even) td) { background: #fcfdfc; }
 	:global(.gt-table tbody tr:last-child) { border-bottom: none; }
 
 	:global(.gt-table td) {
-		border-right: 1px solid #c8c8c3;
+		border-right: 1px solid var(--plate-rule);
 		text-align: center;
 		vertical-align: middle;
 		height: 48px;
-		min-width: 48px;
-		max-width: 48px;
-		width: 48px;
+		min-width: 72px;
+		max-width: 72px;
+		width: 72px;
 		aspect-ratio: 1;
 		padding: 0;
 	}
@@ -4747,16 +4724,16 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.gt-num) {
 		min-width: 30px !important;
 		width: 30px !important;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.6rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-1);
 		color: #aaa8a0;
 	}
 
 	:global(.gt-label) {
 		min-width: 56px !important;
 		width: 56px !important;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.75rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
 		text-align: right !important;
 		padding-right: 8px !important;
 		white-space: nowrap;
@@ -4764,7 +4741,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	:global(.gt-cell) {
-		font-size: 1.5rem;
+		font-size: var(--text-5);
 		line-height: 1;
 	}
 
@@ -4776,9 +4753,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.gt-cursive) {
 		background: #ebeee8 !important;
 		color: var(--sage-ink);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-style: normal;
-		font-size: 0.6rem !important;
+		font-size: var(--text-1) !important;
 		letter-spacing: 0.03em;
 	}
 
@@ -4787,7 +4764,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.gt-cursive svg) { display: block; height: 40px; width: auto; margin: 0 auto; }
 
 	:global(.gt-null) {
-		font-size: 1.15rem !important;
+		font-size: var(--text-4) !important;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		line-height: 48px;
@@ -4804,12 +4781,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.gt-obsolete .gt-num) { color: #96918a !important; }
 
 	:global(.gt-divider td) {
-		background: #fff !important;
-		border-bottom: 2px solid #a0a09b !important;
-		padding: 6px 8px !important;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem !important;
-		color: #a0a09b;
+		background: #fff !important; /* white: the glyph table is a plate with its own near-whites */
+		border-bottom: 2px solid var(--plate-faint) !important;
+		padding: 0.5rem 8px !important;
+		font-family: var(--font-sans);
+		font-size: var(--text-1) !important;
+		color: var(--plate-faint);
 		letter-spacing: 0.04em;
 		height: auto !important;
 		text-align: left !important;
@@ -4830,7 +4807,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   makes "no corner can mismatch the desk" true by construction rather
 		   than by two boxes agreeing: there is one value, and everything that
 		   paints the desk reads it from here. */
-		--desk-fill: var(--desk-surface, #D8D4C8);
+		--desk-fill: var(--desk-surface);
 		background-color: var(--desk-fill);
 	}
 	.main-content { scroll-padding-bottom: 64px; /* Lane 192: a control reached by Tab stops above the CONTROLS pull, not under it. */
@@ -4885,7 +4862,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		/* The desk head's own gap to the sheet, spent on the other side of it.
 		   `.desk-head` is `padding: 0.35rem 0 0.6rem`, so 0.6rem is the ruled
 		   distance between the pair and the paper. */
-		padding-top: 0.6rem;
+		padding-top: 0.5rem;
 	}
 
 	/* THE PAIR'S IDIOM, NOT THE ACTION BUTTONS'. The brief left this open and
@@ -4921,16 +4898,16 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   Its look was ruled untouched on 2026-08-21 as to POSITION and IDIOM; the
 	   corners are neither, and Dann's 2026-09-03 ruling reaches every button. */
 	.sheet-print-btn {
-		border: 1px solid var(--ink-primary, #1a1612);
+		border: 1px solid var(--ink-primary);
 		border-radius: 999px;
 		background: transparent;
-		color: var(--ink-primary, #1a1612);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.8rem;
+		color: var(--ink-primary);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		padding: 0.45rem 0.5rem;
+		padding: 0.5rem 0.5rem;
 		cursor: pointer;
 	}
 
@@ -4941,12 +4918,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   button tinted after a singer printed. */
 	@media (hover: hover) {
 		.sheet-print-btn:hover {
-			background: rgba(26, 22, 18, 0.06);
+			background: rgba(var(--ink-primary-rgb), 0.06);
 		}
 	}
 
 	.sheet-print-btn:focus-visible {
-		outline: 2px solid var(--ink-primary, #1a1612);
+		outline: 2px solid var(--ink-primary);
 		outline-offset: 2px;
 	}
 
@@ -4964,7 +4941,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   full width wherever the layout is the phone's. */
 	@media (max-width: 1399px) {
 		.sheet-print {
-			padding-top: var(--portrait-gutter, 24px);
+			padding-top: var(--portrait-gutter);
 		}
 	}
 
@@ -5187,7 +5164,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		padding: 0 0 0 1rem;
 		margin: 2rem 0;
 		border-radius: 0;
-		font-size: 0.92em;
+		font-size: var(--text-3);
 		position: relative;
 	}
 	:global(.learn-callout)::before {
@@ -5199,8 +5176,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		color: var(--ochre-ink);
 		margin-bottom: 0.5rem;
 		margin-left: -4px;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.85rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
 	}
 	:global(.learn-callout p:last-child) {
 		margin-bottom: 0;
@@ -5217,10 +5194,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	/* ── Guide question headers: welcoming landmarks ───────── */
 	.main-content.tab-guide :global(.reading-inner h4) {
-		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.35rem;
+		font-family: var(--font-serif);
+		font-size: var(--text-5);
 		font-weight: 500;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		margin-top: 3rem;
 		margin-bottom: 0.75rem;
 		line-height: 1.35;
@@ -5313,15 +5290,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		border: none;
 		border-radius: 0;
 		/* The reading view's band, THE PAGE (`ReadingAid.svelte`): sage jewel with cream at 5.29:1 (lane 158). */
-		background: var(--sage-jewel, #45693C);
-		color: var(--paper-cream, #F0EBE0);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.85rem;
+		background: var(--sage-jewel);
+		color: var(--paper-cream);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
 		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
 		/* 0.9rem either side of a 0.85rem line clears the 44px floor. */
-		padding: 0.9rem 0;
+		padding: 1rem 0;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
@@ -5332,7 +5307,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	.portrait-action:focus-visible {
-		outline: 2px solid var(--paper-cream, #F0EBE0);
+		outline: 2px solid var(--paper-cream);
 		outline-offset: -4px;
 	}
 
@@ -5384,7 +5359,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			   deleted, and this is the value that keeps them there and brings
 			   Studio's two documents down to meet them. The BOTTOM is
 			   unchanged: `padding-bottom` below re-sets it to 0.5rem. */
-			padding: 1rem var(--portrait-gutter, 24px);
+			padding: 1rem var(--portrait-gutter);
 			width: 100%;
 			align-items: flex-start;
 			-webkit-overflow-scrolling: touch;
@@ -5404,7 +5379,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			   padding and it is kept, spent above the bar rather than at the
 			   viewport's edge, so the last line of a sheet still clears the
 			   pull by the ruled distance. */
-			padding-bottom: calc(44px + 0.5rem);
+			padding-bottom: calc(var(--pull-height) + 0.5rem);
 		}
 	}
 
@@ -5427,14 +5402,14 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		padding: 0.6rem 0.9rem 0.6rem 1.1rem;
-		background: var(--paper, #faf7f2);
-		border: 2px solid var(--stone-300, #d6d3d1);
+		padding: 0.5rem 1rem 0.5rem 1rem;
+		background: #faf7f2;
+		border: 2px solid var(--stone-300);
 		border-radius: 999px;
 		box-shadow: 0 4px 16px rgba(40, 38, 35, 0.18);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.88rem;
-		color: var(--ink-secondary, #4a4540);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
+		color: var(--ink-secondary);
 	}
 	/* The sentence takes the slack; the two controls never shrink. */
 	.update-toast-text {
@@ -5446,11 +5421,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		flex: 0 0 auto;
 		border: none;
 		border-radius: 999px;
-		padding: 0.35rem 0.9rem;
+		padding: 0.25rem 1rem;
 		background: var(--sage-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 		font-family: inherit;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		cursor: pointer;
 	}
 
@@ -5461,18 +5436,18 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	.update-toast-dismiss {
 		border: none;
 		background: none;
-		color: var(--ink-secondary, #4a4540);
-		font-size: 1.1rem;
+		color: var(--ink-secondary);
+		font-size: var(--text-4);
 		line-height: 1;
 		cursor: pointer;
-		padding: 0.2rem;
+		padding: 0.25rem;
 	}
 
 	/* The phone's DRAWER pull is fixed at the bottom, 44 px tall (`Drawer.svelte`
 	   `.drawer-pull`): the toast stands clear above it. */
 	@media (max-width: 767px) {
 		.update-toast {
-			bottom: calc(44px + 0.75rem);
+			bottom: calc(var(--pull-height) + 0.75rem);
 		}
 	}
 

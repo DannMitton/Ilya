@@ -67,7 +67,7 @@
 	}
 
 	.yo-sigla.is-yo .sigil-yo-char {
-		color: white;
+		color: var(--ink-on-jewel);
 	}
 
 	.yo-sigla.is-yo:hover {
@@ -81,7 +81,7 @@
 
 	.sigil-yo-char {
 		font-family: var(--font-sans);
-		font-size: 9px;
+		font-size: 9px; /* type: a letter drawn inside a ring, sized by the ring */
 		font-weight: 700;
 		line-height: 1;
 		color: var(--ink-secondary);

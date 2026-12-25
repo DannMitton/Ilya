@@ -238,11 +238,11 @@
 	     It was two: a textarea for the poem and a drop zone for the score,
 	     side by side under one heading since N.73 S2. It is one now, and the
 	     kind is decided by what arrives rather than by which box it was put
-	     in. The frame is Design's r2 prototype, a neutral dashed
+	     in. The frame is Design's r2 prototype, a neutral solid
 	     rule around the whole intake; the field inside it is the textarea,
 	     unchanged in font, size and behaviour.
 
-	     THE DASHED RULE IS THE DROP AFFORDANCE, and it is neutral on purpose.
+	     THE RULE IS THE DROP AFFORDANCE, and it is neutral on purpose.
 	     "Hue names place" ruled sage for the text intake and lavender for the
 	     score intake (Dann, 2026-07-13, ratified since). There is one place
 	     now, so there is one hue and it is neither of theirs. Design drew it
@@ -441,8 +441,8 @@
 	.dict-status {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.75rem;
+		gap: 0.5rem;
+		font-size: var(--text-2);
 	}
 
 	.status-dot {
@@ -452,7 +452,7 @@
 		flex-shrink: 0;
 	}
 
-	.status-dot.error { background: #d97706; }
+	.status-dot.error { background: var(--alert); }
 
 	.status-text {
 		color: var(--ink-tertiary);
@@ -479,8 +479,8 @@
 	   as it held the watermark and the OCR button before it. */
 	.intake {
 		position: relative;
-		border: 1px dashed rgba(26, 22, 18, 0.28);
-		border-radius: 4px;
+		border: 1px solid rgba(var(--ink-primary-rgb), 0.28);
+		border-radius: 6px;
 		background: var(--paper-light);
 		padding: 12px;
 		/* `.dropzone`'s own value, kept so the frame tints at the speed the
@@ -515,14 +515,14 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		column-gap: 10px;
+		column-gap: 0.5rem;
 		min-height: 44px;
-		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
+		border-bottom: 1px solid rgba(var(--ink-primary-rgb), 0.08);
 	}
 
 	.intake-receipt .tag {
 		font-family: var(--font-mono);
-		font-size: 10px;
+		font-size: var(--text-1);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-tertiary);
@@ -545,7 +545,7 @@
 		flex: 1 1 6rem;
 		min-width: 0;
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -558,7 +558,7 @@
 
 	.verbs {
 		display: flex;
-		gap: 10px;
+		gap: 0.5rem;
 		margin-left: auto;
 	}
 
@@ -566,7 +566,7 @@
 	   figures so it does not jitter as the count grows. */
 	.intake-receipt .count {
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		font-variant-numeric: tabular-nums;
 		flex: none;
@@ -578,7 +578,7 @@
 	   note on the receipt rather than a second tag beside `poem`. */
 	.intake-receipt .from-score {
 		flex: none;
-		font-size: 12px;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
 		white-space: nowrap;
@@ -593,7 +593,7 @@
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--ink-tertiary); /* 4.25 to 1 at 12 px before */
 		cursor: pointer;
@@ -607,7 +607,7 @@
 		margin: 0;
 		padding-top: 8px;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 
@@ -619,7 +619,7 @@
 		margin: 0;
 		padding-top: 8px;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 
@@ -654,14 +654,14 @@
 	   before (N.108 increment 4), and `.intake`'s `position: relative` stays. */
 
 	.char-warning {
-		font-size: 0.7rem;
-		color: #d97706;
+		font-size: var(--text-1);
+		color: var(--alert);
 		font-family: var(--font-sans);
 	}
 
 	.error-text {
-		font-size: 0.75rem;
-		color: #d97706;
+		font-size: var(--text-2);
+		color: var(--alert);
 		font-family: var(--font-sans);
 	}
 
@@ -676,7 +676,7 @@
 	.station-body {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 	/* THE INTAKE'S NAME IS SPOKEN AND NOT DRAWN. N.108: the intake is the one
