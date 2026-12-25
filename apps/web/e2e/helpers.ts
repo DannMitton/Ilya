@@ -56,7 +56,8 @@ export async function expandStation(page: Page, label: string): Promise<void> {
 	// reads VOICE), and `exact: true` is case-sensitive, so match the whole name
 	// without regard to case.
 	// Lane 78: the blank pages carry INPUT and VOICE links (`[data-link]`), which share these names; the band's toggle is the other.
-	const button = page.getByRole('button', { name: new RegExp(`^${label}$`, 'i') }).and(page.locator(':not([data-link])'));
+	// IPA's toggle also says how many of its switches the song has changed.
+	const button = page.getByRole('button', { name: new RegExp(`^${label}(?: \\d+ of \\d+ changed)?$`, 'i') }).and(page.locator(':not([data-link])'));
 	const expanded = await button.getAttribute('aria-expanded');
 	if (expanded !== 'true') {
 		await button.click();

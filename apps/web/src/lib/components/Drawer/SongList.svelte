@@ -13,11 +13,13 @@
 	 *
 	 * ON THE LEGACY DRIVER, New song and Delete DO NOT RENDER. Six localStorage
 	 * keys have no room for a second song, and a control that cannot work is
-	 * worse than no control. No new string, no apology, no explanation: the door
-	 * shows the one song it has. Delete is withheld on the same rule when there
+	 * worse than no control. The door shows the one song it has, and since lane 185
+	 * it says why the others are out of sight (`closed`). Delete is withheld on the same rule when there
 	 * is only one song left, because there would be no survivor to open.
 	 */
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import { tick } from 'svelte';
+	import Ru from '$lib/components/Ru.svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { SongRow } from '$lib/library/songs';
 
@@ -26,6 +28,8 @@
 		activeId: string;
 		/** False where the driver cannot hold two songs. */
 		plural: boolean;
+		/** The library would not open, so its songs are out of sight and this tab keeps one. */
+		closed: boolean;
 		/** Why the last act on the library did not happen. N.27: never silent. */
 		error: string | null;
 		/**
@@ -35,6 +39,8 @@
 		 * no logic.
 		 */
 		unreadable: string;
+		/** The same, under a song that is not the open one: Export this song exports the open one. */
+		notes: readonly string[];
 		newerIlya: string;
 		language: Language;
 		onopen: (id: string) => void;
@@ -47,8 +53,10 @@
 		songs,
 		activeId,
 		plural,
+		closed,
 		error,
 		unreadable,
+		notes,
 		newerIlya,
 		language,
 		onopen,
@@ -138,7 +146,7 @@
 						aria-label={t('songs.openAria', language).replace('%s', song.label)}
 						onclick={() => onopen(song.id)}
 					>
-						{song.label}
+						<Ru text={song.label} />
 					</button>
 					<!-- N.201: Rename and Delete show on the song in hand only; the
 					     other rows read as titles. A row that cannot be read keeps
@@ -156,26 +164,32 @@
 				{/if}
 			</li>
 			{#if song.readFailure}
-				<!-- N.67 step 6, design §4. THE RECORD IS NEVER OVERWRITTEN AND NEVER
-				     DELETED, so the row stays and says what is wrong with it. The
-				     whole sentence rather than a mark, because its last clause is the
+				<!-- N.67 step 6, design §4. ILYA NEVER SAVES OVER THE RECORD AND NEVER
+				     DELETES IT (an import of a good copy takes its place), so the row stays and says what is wrong with it. The
+				     whole sentence rather than a mark, because its last sentence is the
 				     salvage path and a badge cannot carry that. Rename and Delete are
 				     still drawn: a rename is a write this song refuses, and deleting
 				     it is the singer's own choice to make. -->
 				<li class="song-note-row">
-					<p class="song-note">{song.readFailure === 'newer-schema' ? newerIlya : song.readFailure === 'read-failed' ? t('song.readFailed', language) : unreadable}</p>
+					<p class="song-note"><IlyaName text={song.readFailure === 'newer-schema' ? newerIlya : song.readFailure === 'read-failed' ? t('song.readFailed', language) : unreadable} /></p>
 					{#if song.readFailure === 'read-failed' && song.id === activeId}
-						<p class="song-note">{t('song.readFailed.open', language)}</p>
+						<p class="song-note"><IlyaName text={t('song.readFailed.open', language)} /></p>
 					{/if}
 				</li>
 			{/if}
 		{/each}
 	</ul>
 
+	{#if closed}
+		<p class="song-note"><IlyaName text={t('storage.libraryClosed', language)} /></p>
+	{/if}
+
+	{#each notes as note}<p class="song-note"><IlyaName text={note} /></p>{/each}
+
 	{#if error}
 		<!-- N.27: no act on the library is silent. Unstyled beyond its
 		     neighbours, like every other notice in this drawer. -->
-		<p class="song-error">{error}</p>
+		<p class="song-error"><IlyaName text={error} /></p>
 	{/if}
 
 	{#if plural}
@@ -290,6 +304,11 @@
 
 	.song-btn:hover {
 		border-color: var(--stone-600, #57534e);
+	}
+
+	/* A finger's floor, 44 px (lane 201, audit g-4.3). */
+	@media (pointer: coarse) {
+		.song-btn { min-height: 44px; min-width: 44px; }
 	}
 
 	/* RootPanel's .button-row / .action-btn / .btn-ghost are scoped to RootPanel,

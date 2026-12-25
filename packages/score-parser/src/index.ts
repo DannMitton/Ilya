@@ -37,7 +37,7 @@ export {
 } from './overlay-engine';
 export { modificationTarget, type ModificationTarget } from './modification-engine';
 export { isLongSustain, SUSTAIN_SECONDS_THRESHOLD } from './sustain';
-export { sungVerseNumbers, verseView, verseGapBars } from './verses';
+export { sungVerseNumbers, sungVersesByBar, verseView, verseGapBars } from './verses';
 export { renderScoreOf, derivedId, type RenderScore, type RenderBar } from './render-score';
 export { systemSeam, renameLaterPassAttributes, type SystemSeam, type SeamText } from './render-seam';
 export {
@@ -64,7 +64,7 @@ export {
 export { estimateCyrillicWidthPx } from './underlay-widths';
 export { placeholderMark, rotatedEllipseHeight, PLACEHOLDER_DASH, PLACEHOLDER_HOLLOW_STROKE_SP, type HollowHead, type PlaceholderStyle } from './placeholder-mark';
 export { stemLegendDrawing, turningHeadLegendDrawing, TURNING_LEGEND_LINE_GAP, type StemLegendDirection, type StemLegendDrawing, type TurningHeadLegendKind } from './stem-legend';
-export { chooseClef, chooseClefForSpan, clefFromSource, type RenderClef } from './clef-select';
+export { chooseClef, chooseClefForSpan, clefFromSource, clefInForce, clefKey, mainClef, notesByClef, type ClefNotes, type RenderClef } from './clef-select';
 export { resolveVocalReadingOctave, shiftVocalOctave } from './vocal-octave';
 export { scoreInPerformanceOrder, type PerformanceOrderScore } from './performance-order';
 export {

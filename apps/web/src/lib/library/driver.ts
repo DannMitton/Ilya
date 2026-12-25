@@ -164,6 +164,13 @@ export interface PluralStore {
 	 * bytes nothing can ever reach or delete.
 	 */
 	remove(id: string): Promise<Outcome>;
+	/**
+	 * Copy a song Ilya can't read, record and stored bytes, out of the way before an import takes its place.
+	 *
+	 * The copy may be newer than the file, and a later Ilya may read what this one can't: `validateRecord`
+	 * refuses a whole song over one field it doesn't know. Nothing shows the copy yet. `remove` takes it too.
+	 */
+	setAside(id: string): Promise<Outcome>;
 	/** Songs whose score is this music. Recognition only, never identity (§2.3). */
 	findByFingerprint(fingerprint: string): Promise<SongSummary[]>;
 }
@@ -180,6 +187,65 @@ export const LEGACY_KEYS = {
 } as const;
 
 /**
+ * Everything about the song that the six keys have no place for (lane 185): POEM, the
+ * glosses on it, word marks, the chosen key, the tempo, and whatever `SongRecord` gains
+ * next. One JSON object, so a new field needs no work here. Written only while there is
+ * such work, so a song without any leaves exactly the six keys. An older Ilya never
+ * reads this key and never deletes it.
+ */
+export const SONG_REST_KEY = 'ilya:songRest';
+
+/** The keys that hold the song's own work. `openSyllabification` is a device default too, so it is not one. */
+export const SONG_KEYS = [
+	LEGACY_KEYS.poem, LEGACY_KEYS.metadata, LEGACY_KEYS.fromScore, LEGACY_KEYS.glosses, LEGACY_KEYS.pairings, SONG_REST_KEY,
+] as const;
+
+/** Which refused tab's song the keys hold (lane 204, `moved-song.ts`), with a seal over what they said when it was signed. */
+export const LINEAGE_KEY = 'ilya:songLineage';
+
+/** FNV-1a over the keys' stored strings. An older Ilya writes the keys and not the signature, and then the seal is broken. */
+function sealOf(store: KeyValueStore): number {
+	let hash = 0x811c9dc5;
+	for (const char of JSON.stringify(SONG_KEYS.map((key) => store.getItem(key)))) {
+		hash = Math.imul(hash ^ (char.codePointAt(0) as number), 0x01000193);
+	}
+	return hash >>> 0;
+}
+
+/** The lineage that signed what the keys hold now, or null where none did. */
+export function readLineage(store: KeyValueStore): string | null {
+	try {
+		const signed = JSON.parse(store.getItem(LINEAGE_KEY) ?? 'null') as { lineage?: unknown; seal?: unknown } | null;
+		return typeof signed?.lineage === 'string' && signed.seal === sealOf(store) ? signed.lineage : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * The part of a record that goes under `SONG_REST_KEY`.
+ *
+ * Left out: the six fields with keys of their own, `source` (the score's bytes have no
+ * room here, and a record must not claim a score it cannot produce), and the id and the
+ * dates, which are given to the song when it moves into the library.
+ */
+export function songRest(record: SongRecord): Partial<SongRecord> {
+	const {
+		poem: _poem, metadata: _metadata, fromScore: _fromScore, glosses: _glosses,
+		openSyllabification: _open, pairings: _pairings, source: _source,
+		id: _id, createdAt: _created, updatedAt: _updated,
+		...rest
+	} = record;
+	return rest;
+}
+
+/** Whether that part holds any of the singer's work, beyond what an empty song has. */
+function hasRest(rest: Partial<SongRecord>): boolean {
+	const { schema: _schema, name, corrections, ...optional } = rest;
+	return !!name || Object.keys(corrections ?? {}).length > 0 || Object.keys(optional).length > 0;
+}
+
+/**
  * The detection `savePairings` once performed (`pairings.ts`, removed in lane 123). A quota
  * failure has its own notice, so it must not be flattened into the generic one.
  */
@@ -190,7 +256,7 @@ function reasonFor(err: unknown): FailureReason {
 }
 
 /** The global store, or null where it is absent or blocked (private browsing). */
-export function globalStore(): KeyValueStore | null {
+export function globalStore(): Storage | null {
 	try {
 		return typeof localStorage === 'undefined' ? null : localStorage;
 	} catch {
@@ -293,11 +359,34 @@ function readLegacy(store: KeyValueStore, id: string, now: string): LoadResult {
 		}
 	}
 
+	const rawRest = store.getItem(SONG_REST_KEY);
+	if (rawRest !== null) {
+		try {
+			const parsed: unknown = JSON.parse(rawRest);
+			if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+				// The six keys win: an older Ilya may have written them since. The whole
+				// goes through the one validator, as a record out of the vault does.
+				const whole = validateRecord({ ...record, ...parsed, ...sixFields(record), id, source: null }, id, now);
+				return { ...whole, ...(reason ?? whole.reason ? { reason: reason ?? whole.reason } : {}) };
+			}
+			malformed();
+		} catch {
+			malformed();
+		}
+	}
+
 	return reason ? { record, reason } : { record };
 }
 
+/** The six fields that have a key each. */
+function sixFields(record: SongRecord): Partial<SongRecord> {
+	const { poem, metadata, fromScore, glosses, openSyllabification, pairings } = record;
+	return { poem, metadata, fromScore, glosses, openSyllabification, pairings };
+}
+
 /**
- * Write the six keys.
+ * Write the six keys, then `SONG_REST_KEY`. The rest goes last, so that where the browser
+ * runs out of room the words and the placements are already down.
  *
  * Every write goes through one try, so a quota failure part way through is
  * reported once with its own reason rather than five times or not at all.
@@ -306,7 +395,7 @@ function readLegacy(store: KeyValueStore, id: string, now: string): LoadResult {
  * write, the spot-reconstitution write, the transcribe result write, and the
  * width measurement.
  */
-function writeLegacy(store: KeyValueStore, record: SongRecord): Outcome {
+function writeLegacy(store: KeyValueStore, record: SongRecord, lineage?: string): Outcome {
 	try {
 		store.setItem(LEGACY_KEYS.poem, record.poem);
 		store.setItem(LEGACY_KEYS.metadata, JSON.stringify(record.metadata));
@@ -314,6 +403,10 @@ function writeLegacy(store: KeyValueStore, record: SongRecord): Outcome {
 		store.setItem(LEGACY_KEYS.glosses, JSON.stringify(record.glosses));
 		store.setItem(LEGACY_KEYS.openSyllabification, JSON.stringify(record.openSyllabification));
 		store.setItem(LEGACY_KEYS.pairings, JSON.stringify(record.pairings));
+		const rest = songRest(record);
+		if (hasRest(rest)) store.setItem(SONG_REST_KEY, JSON.stringify(rest));
+		else store.removeItem(SONG_REST_KEY);
+		if (lineage) store.setItem(LINEAGE_KEY, JSON.stringify({ lineage, seal: sealOf(store) }));
 		return { ok: true };
 	} catch (err) {
 		return { ok: false, reason: reasonFor(err) };
@@ -344,7 +437,7 @@ export function readLegacySync(
  * carried on the record but nothing keys on it until step 1, because these six
  * keys have no room for a second song and are not being given one.
  */
-export function createLegacyDriver(store: KeyValueStore | null = globalStore()): StorageDriver {
+export function createLegacyDriver(store: KeyValueStore | null = globalStore(), lineage?: string): StorageDriver {
 	return {
 		kind: 'legacy',
 		async load(id) {
@@ -355,9 +448,10 @@ export function createLegacyDriver(store: KeyValueStore | null = globalStore()):
 		},
 		async save(record) {
 			if (!store) return { ok: false, reason: 'no-storage' };
-			// The source is dropped, not half-kept: six string keys have no room
-			// for a score, and this driver only runs where IndexedDB refused.
-			return writeLegacy(store, { ...record, source: null });
+			// The source is dropped, not half-kept: localStorage has no room for a
+			// score, and this driver only runs where IndexedDB refused. `storage.libraryClosed`,
+			// in REPERTOIRE, tells the singer to add it again.
+			return writeLegacy(store, { ...record, source: null }, lineage);
 		},
 		async loadSource() {
 			return null;
@@ -396,6 +490,10 @@ export function createMemoryDriver(seed: SongRecord[] = []): StorageDriver {
 				sources.delete(id);
 				return { ok: true };
 			},
+			async setAside() {
+				// Nothing here outlives the tab, so no later Ilya could read it.
+				return { ok: true };
+			},
 			async findByFingerprint(fingerprint) {
 				if (fingerprint === '') return [];
 				return [...songs.values()].filter((r) => r.source?.fingerprint === fingerprint).map(summarize);
@@ -412,6 +510,14 @@ export const SONGS_STORE = 'songs';
 export const SOURCES_STORE = 'sources';
 export const META_STORE = 'meta';
 export const META_KEY = 'library';
+/** In the `meta` store, so that the database keeps its version and an older Ilya can still open it. The full key is [this, song id, date]. */
+export const SET_ASIDE = 'set-aside';
+
+export interface SetAsideSong {
+	/** Exactly as it was stored. */
+	record: unknown;
+	source: SourceBytes | null;
+}
 
 export const LIBRARY_STORES: StoreSpec[] = [
 	{
@@ -537,9 +643,25 @@ export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
 			},
 			async remove(id) {
 				try {
-					await writeAcross(db, [SONGS_STORE, SOURCES_STORE], (store) => {
+					await writeAcross(db, [SONGS_STORE, SOURCES_STORE, META_STORE], (store) => {
 						store(SONGS_STORE).delete(id);
 						store(SOURCES_STORE).delete(id);
+						// An array sorts after every string, so this reaches each date.
+						store(META_STORE).delete(IDBKeyRange.bound([SET_ASIDE, id], [SET_ASIDE, id, []]));
+					});
+					return { ok: true };
+				} catch (err) {
+					return { ok: false, reason: idbReason(err) };
+				}
+			},
+			async setAside(id) {
+				try {
+					const record = await getFrom<unknown>(db, SONGS_STORE, id);
+					if (record === undefined) return { ok: true };
+					const source = (await getFrom<SourceBytes>(db, SOURCES_STORE, id)) ?? null;
+					const copy: SetAsideSong = { record, source };
+					await writeAcross(db, [META_STORE], (store) => {
+						store(META_STORE).put(copy, [SET_ASIDE, id, new Date().toISOString()]);
 					});
 					return { ok: true };
 				} catch (err) {

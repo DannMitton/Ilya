@@ -36,6 +36,8 @@ function seat(text: string, note: number | null = null, offset = 0): Seat {
 const tok = (text: string, x: number): Token => ({ text, x0: x - 20, x1: x + 20 });
 
 const shape = (words: Word[]) => words.map((w) => w.syllables.map((s) => [s.text, s.syllabic, s.note]));
+/** The syllables of each word that no note took, with the place each holds. */
+const noteless = (words: Word[]) => words.map((w) => (w.noteless ?? []).map((s) => [s.before, s.text]));
 
 describe('sewWords', () => {
 	it('gives a word of one syllable the role single', () => {
@@ -48,6 +50,26 @@ describe('sewWords', () => {
 			[['шум', 'begin', 0], ['но', 'middle', 1], ['го', 'end', 2]],
 			[['ба', 'begin', 3], ['ла', 'end', 4]],
 		]);
+	});
+
+	it('ends a word at a comma, or at a full stop before a capital, though a hyphen was seen there', () => {
+		expect(shape(sewWords([seat('рѣчь,-', 0), seat('груст-', 1), seat('но', 2)]))).toEqual([[['рѣчь,', 'single', 0]], [['груст', 'begin', 1], ['но', 'end', 2]]]);
+		expect(shape(sewWords([seat('еномъ.-', 0), seat('Спитъ!', 1)]))).toEqual([[['еномъ.', 'single', 0]], [['Спитъ!', 'single', 1]]]);
+	});
+
+	it('ends a word at the comma of a syllable no note took', () => {
+		const words = sewWords([seat('ви-', 0), seat('дѣлъ,-', null), seat('но', 1)]);
+		expect(shape(words)).toEqual([[['ви', 'single', 0]], [['но', 'single', 1]]]);
+		expect(words[0].noteless).toEqual([{ before: 1, text: 'дѣлъ,' }]);
+	});
+
+	it('ends a word at any other mark that ends one, after a syllable of one letter too', () => {
+		expect(shape(sewWords([seat('я,-', 0), seat('вновь', 1)]))).toEqual([[['я,', 'single', 0]], [['вновь', 'single', 1]]]);
+		expect(shape(sewWords([seat('рѣчь;-', 0), seat('но', 1)]))).toEqual([[['рѣчь;', 'single', 0]], [['но', 'single', 1]]]);
+	});
+
+	it('takes a full stop before a small letter for a speck', () => {
+		expect(shape(sewWords([seat('ка.-', 0), seat('чать', 1)]))).toEqual([[['ка.', 'begin', 0], ['чать', 'end', 1]]]);
 	});
 
 	it('does not join two tokens with no hyphen between them', () => {
@@ -75,7 +97,7 @@ describe('sewWords', () => {
 
 	it('keeps the print\'s punctuation, case, and old letters, and strips only the joining hyphens', () => {
 		const words = sewWords([seat('Зву-', 0), seat('читъ!', 1), seat('гѣ,', 2), seat('–мир', 3)]);
-		expect(shape(words)).toEqual([[['Зву', 'begin', 0], ['читъ!', 'end', 1]], [['гѣ,', 'begin', 2], ['мир', 'end', 3]]]);
+		expect(shape(words)).toEqual([[['Зву', 'begin', 0], ['читъ!', 'end', 1]], [['гѣ,', 'single', 2]], [['мир', 'single', 3]]]); // a comma ends the word, whatever dash follows it (song trial, 2026-12-24)
 	});
 
 	it('marks a syllable an extender follows as sustained, and no other', () => {
@@ -96,11 +118,20 @@ describe('sewWords', () => {
 		]);
 	});
 
-	// Was (before N.135 step 5): two tokens on a note were merged into one syllable. Now the second is unseated and, as the hyphen says the word goes
-	// on, its letters join the open word like any unseated piece. The result is the same text here; the next two tests show where it differs.
-	it('carries the letters of a second token on a note into the open word where a hyphen says the word goes on', () => {
+	// ONE VOWEL TO A NOTE (N.204, row K-B1; Dann 2026-12-24 17:32). Until then a piece no note took had its letters joined to a neighbour's
+	// syllable: «суе» on one note here, and «ные», «куха», and «чальные» in the tests that follow. The word now keeps it as a syllable with no note.
+	it('keeps a second token on a note with its word, and never on that note, where a hyphen says the word goes on', () => {
 		const words = sewWords([seat('су-', 3, 40), seat('е', 3, -6), seat('ты', 4)]);
-		expect(shape(words)).toEqual([[['суе', 'single', 3]], [['ты', 'single', 4]]]);
+		expect(shape(words)).toEqual([[['су', 'single', 3]], [['ты', 'single', 4]]]);
+		expect(noteless(words)).toEqual([[[1, 'е']], []]);
+	});
+
+	it('writes no syllable of two vowels, whatever is left over', () => {
+		const all = ['те-', 'бя-', 'лю-', 'би-', 'мо-', 'го'];
+		for (let left = 0; left < 1 << all.length; left++) {
+			const words = sewWords(all.map((t, i) => seat(t, left & (1 << i) ? null : i)));
+			for (const w of words) for (const s of w.syllables) expect(s.text.match(/[еяюио]/g), `${left}: ${s.text}`).toHaveLength(1);
+		}
 	});
 
 	// Was: one syllable «суе» on the note. Now: the note keeps the first token in x order; the second is unseated and, with no hyphen to carry it, left out.
@@ -111,9 +142,10 @@ describe('sewWords', () => {
 		expect(shape(sewWords(seats))).toEqual([[['су', 'single', 2]]]);
 	});
 
-	it('joins a lone hyphen between two tokens on one note into the syllable, and does not let it glue the next word', () => {
+	it('reads a lone hyphen between two tokens on one note, and does not let it glue the next word', () => {
 		const words = sewWords([seat('су', 3), seat('-'), seat('е', 3), seat('ты', 4)]);
-		expect(shape(words)).toEqual([[['суе', 'single', 3]], [['ты', 'single', 4]]]);
+		expect(shape(words)).toEqual([[['су', 'single', 3]], [['ты', 'single', 4]]]);
+		expect(noteless(words)).toEqual([[[1, 'е']], []]);
 	});
 
 	// Was: «аб» on the note, either way. Now: the first token in the order given keeps the note, whichever is nearer its head.
@@ -128,26 +160,32 @@ describe('sewWords', () => {
 		expect(words.flatMap((w) => w.syllables.map((y) => y.text))).toEqual(['а', 'в']);
 	});
 
-	it('merges a token the rule left over, inside a word, into the next syllable of the word: «ны-» then «е» gives «ные»', () => {
+	it('keeps a token the rule left over at its place inside the word: «ны-» stands before «е», with no note', () => {
 		const notes = [1, 2, 3].map((id) => ({ id, x: id * 100, bar: 1 }));
 		const tokens = [tok('пе-', 100), tok('чаль-', 200), tok('ны-', 250), tok('е', 300)];
 		const seats = seatTokens(tokens, notes, 'monotone');
 		expect(seats.filter((s) => s.unseated).map((s) => s.text)).toEqual(['ны-']);
 		const words = sewWords(seats);
-		expect(shape(words)).toEqual([[['пе', 'begin', 1], ['чаль', 'middle', 2], ['ные', 'end', 3]]]);
+		expect(shape(words)).toEqual([[['пе', 'begin', 1], ['чаль', 'middle', 2], ['е', 'end', 3]]]);
+		expect(noteless(words)).toEqual([[[2, 'ны']]]);
 	});
 
-	it('keeps the letters of an unseated token that ends the seats with a hyphen after it, in the last syllable', () => {
-		expect(shape(sewWords([seat('ку-', 0), seat('ха-', null)]))).toEqual([[['куха', 'single', 0]]]);
+	it('keeps an unseated token that ends the seats with a hyphen after it', () => {
+		const words = sewWords([seat('ку-', 0), seat('ха-', null)]);
+		expect(shape(words)).toEqual([[['ку', 'single', 0]]]);
+		expect(noteless(words)).toEqual([[[1, 'ха']]]);
 	});
 
-	it('merges a token the rule left over at the end of a word into the last syllable of it', () => {
-		expect(shape(sewWords([seat('ку-', 0), seat('ха', null), seat('ты', 1)]))).toEqual([[['куха', 'single', 0]], [['ты', 'single', 1]]]);
+	it('keeps a token the rule left over at the end of a word, and gives the next word nothing of it', () => {
+		const words = sewWords([seat('ку-', 0), seat('ха', null), seat('ты', 1)]);
+		expect(shape(words)).toEqual([[['ку', 'single', 0]], [['ты', 'single', 1]]]);
+		expect(noteless(words)).toEqual([[[1, 'ха']], []]);
 	});
 
 	it('keeps every letter of a word whose middle was left over', () => {
 		const words = sewWords([seat('пе-', 0), seat('чаль-', null), seat('ные', 1)]);
-		expect(shape(words)).toEqual([[['пе', 'begin', 0], ['чальные', 'end', 1]]]);
+		expect(shape(words)).toEqual([[['пе', 'begin', 0], ['ные', 'end', 1]]]);
+		expect(noteless(words)).toEqual([[[1, 'чаль']]]);
 	});
 
 	it('leaves out a whole unseated word between two words, and merges it into neither', () => {
@@ -155,9 +193,10 @@ describe('sewWords', () => {
 		expect(shape(words)).toEqual([[['Средь', 'single', 0]], [['шум', 'single', 1]]]);
 	});
 
-	it('holds an unseated token that begins a word with a hyphen, and puts it before the syllable that continues it', () => {
+	it('holds an unseated token that begins a word with a hyphen for the word the next syllable opens', () => {
 		const words = sewWords([seat('ты', 0), seat('ны-', null), seat('е', 1)]);
-		expect(shape(words)).toEqual([[['ты', 'single', 0]], [['ные', 'single', 1]]]);
+		expect(shape(words)).toEqual([[['ты', 'single', 0]], [['е', 'single', 1]]]);
+		expect(noteless(words)).toEqual([[], [[0, 'ны']]]);
 	});
 
 	it('leaves out a held unseated token that nothing continues', () => {
@@ -350,14 +389,15 @@ describe('from homr\'s reading of Tchaikovsky op. 38 no. 3 to the words the pars
 		expect(words.flatMap((w) => w.cells.map((c) => c.eventId))).toEqual(sung.slice(0, 10).map((e) => e.id));
 	});
 
-	it('keeps «печальные» whole when a syllable was left over: one word of three slots, though it holds four vowels', async () => {
+	it('keeps «печальные» one word when a syllable was left over, with one vowel on each note', async () => {
 		const seats3: Seat[] = [seat('пе-', at(0)), seat('чаль-', at(1)), seat('ны-', null), seat('е', at(2))];
 		const out = writeLyrics(fixture, sewWords(seats3));
 		const { score: parsed } = await parse(out);
 		const words = collectScoreWords(parsed, 1);
-		expect(words.map((w) => w.raw)).toEqual(['печальные']);
+		// The lyrics alone: the syllable with no note rides beside them (`markNoteless`), and `noteless-syllables.test.ts` follows it to the text.
+		expect(words.map((w) => w.raw)).toEqual(['печалье']);
 		expect(words[0].slots).toHaveLength(3);
-		expect([...out.matchAll(/<text>([^<]*)<\/text>/g)].map((m) => m[1])).toEqual(['пе', 'чаль', 'ные']);
+		expect([...out.matchAll(/<text>([^<]*)<\/text>/g)].map((m) => m[1])).toEqual(['пе', 'чаль', 'е']);
 	});
 
 	it('goes from boxes to lyrics: seatTokens, sewWords, writeLyrics, and the parser', async () => {

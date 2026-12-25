@@ -64,11 +64,12 @@
 	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
 		import { applyIghDivergence } from '$lib/voice/engine/divergence';
 	import { anchorF1sFor, checkPlausibility, buildPlausibilityEvent } from '$lib/voice/engine/plausibility';
+	import { voiceLogOn } from '$lib/voice/engine/voice-log';
 	import { isPersonal } from '$lib/voice/engine/sung';
 	import {
 		loadStore,
 		saveStore,
-		newVoiceId,
+		duplicateVoice, newVoiceId,
 		// N.73 S3: lifted out of this file so the drawer's voice anchor and
 		// this wizard cannot disagree about whether a voice is calibrated.
 		hasAnyReadings,
@@ -280,7 +281,7 @@
 	 * "never demotes" (Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1270`). Before lane 64 an `implausible` Captured
 	 * reading became Provisional here; `plausibility` now stays beside it as information, and `confidence` is untouched
 	 * (orthogonal facts, Kimi's ruling). The guard sits at this boundary because the profile (the anchors) lives here,
-	 * as with withIghPass. The structured console event is emitted for EVERY extraction (ruled): the distance-to-edge
+	 * as with withIghPass. The structured console event is emitted for EVERY extraction while the log is on (`voice-log.ts`): the distance-to-edge
 	 * distribution of honest readings is the evidence base for any future margin tightening.
 	 */
 	function withPlausibility(vowel: Vowel, formant: CalibratedFormant): CalibratedFormant {
@@ -289,10 +290,7 @@
 		const out: CalibratedFormant = { ...formant, plausibility: res.plausibility };
 		// No re-prompt is ever shown now (2026-09-30, `outside.ts`); the field stays in the ruled schema.
 		const rePromptShown = false;
-		console.info(
-			'[voice] plausibility',
-			JSON.stringify(buildPlausibilityEvent(vowel, formant.f1, res, rePromptShown, guardSessionId, voiceType))
-		);
+		if (voiceLogOn()) console.info('[voice] plausibility', JSON.stringify(buildPlausibilityEvent(vowel, formant.f1, res, rePromptShown, guardSessionId, voiceType)));
 		return out;
 	}
 
@@ -305,7 +303,7 @@
 	let profile = $state<Partial<Record<Vowel, CalibratedFormant>>>({ ...initialFormants });
 	let phase = $state<Phase>(hasAnyReadings(initialFormants) ? 'summary' : 'welcome');
 
-	/* N.164: answer each new `openRequest` once. Refused only for "Add your range" pressed over the capture screen (`requestRefused`); a
+	/* N.164: answer each new `openRequest` once. Refused only for a door asked for over the capture screen (`requestRefused`); a
 	   refused request is dropped. A `record` request meets a fresh capture screen: `captureKey` remounts it on the vowel `openTour` names. */
 	let answeredRequest = 0;
 	let captureKey = $state(0);
@@ -408,15 +406,12 @@
 		phase = to;
 	}
 
-	function createVoice(name: string, fromFormants?: Partial<Record<Vowel, CalibratedFormant>>) {
+	function createVoice(name: string) {
 		const now = new Date().toISOString();
-		const v: StoredVoice = {
-			id: newVoiceId(),
-			name,
-			createdAt: now,
-			updatedAt: now,
-			formants: fromFormants ?? {}
-		};
+		addVoice({ id: newVoiceId(), name, createdAt: now, updatedAt: now, formants: {} });
+	}
+
+	function addVoice(v: StoredVoice) {
 		store.voices.push(v);
 		store.activeId = v.id;
 		profile = { ...v.formants };
@@ -427,7 +422,8 @@
 	function duplicateActiveVoice(name: string) {
 		// A duplicate serves Dann's cases 2 and 3: a style variant you re-take
 		// a few vowels on, or a progress snapshot you leave alone.
-		createVoice(name, $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>);
+		const v = store.voices.find((x) => x.id === store.activeId);
+		if (v) addVoice(duplicateVoice($state.snapshot(v) as StoredVoice, name, $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>));
 	}
 
 	function selectVoice(id: string) {
@@ -782,7 +778,8 @@
 					<TakeLine parts={fryParts} current={readinessStep} within={fryLine.within} holding={readinessStep === 'quiet' && fryLine.waiting} label={T('calib.readiness.captureAria')} {reducedMotion} beats={fryBeats} />
 				{:else if readinessStep === 'unmeasured'}
 					<!-- No microphone: it states what happened, assigns no fault, and names the next action. The gate makes no claim about the room or the fry, and does not block. -->
-					<p class="wizard-lede">{T('calib.readiness.noMic')}</p>
+					<p class="wizard-lede"><Italics text={ilyaItalic(T('calib.readiness.noMic'))} /></p>
+					<button type="button" class="wizard-secondary" onclick={startFry}>{T('calib.roster.tryAgain')}</button>
 					<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
 				{:else if readinessStep === 'refused'}
 					<!-- No fry heard (sheet lines 13 and 14). Try again is quiet and first, Continue filled and last: the gate never blocks, and a strict verdict must not trap a singer in a loop (DESK DEFAULT). -->

@@ -35,6 +35,10 @@ export interface SurfaceWord {
 	voicedBy?: string;
 	/** Set by the cross-word pass where с/з merged into this word's first ш/ж (`sibilant-merger.ts`, Grayson pp. 235-236). */
 	mergedInitial?: { from: string; to: string };
+	/** Set by the cross-word pass where this word's final с/з merged into the next word's ш/ж: the letter it merged into (the same). */
+	mergedFinal?: { before: string };
+	/** Set by the cross-word pass where this preposition's final т/д became the affricate before ш/ж (`sibilant-merger.ts`, Grayson p. 237). */
+	affricatedFinal?: { ipa: string; before: string };
 }
 
 /**
@@ -48,6 +52,17 @@ function writeMergedInitial(tw: SurfaceWord): void {
 	first.ipa = m.to + first.ipa.slice(m.from.length);
 	const entry = tw.transcriptionLog?.find((e) => e.features?.type === 'consonant');
 	if (entry?.ipa === m.from) entry.ipa = m.to;
+}
+
+/**
+ * с шумом, образ желанный: the final с/з has gone into the next word's long [ʃː] or [ʒː], so its card shows no sound of its own and
+ * the note of the cluster the two letters make (сш, зш, сж, зж; Grayson 2012, p. 236), as ⟨с⟩ does inside бесшумно (lane 202).
+ */
+function writeMergedFinal(tw: SurfaceWord): void {
+	const entry = tw.mergedFinal && tw.transcriptionLog.findLast((e) => e.features?.type === 'consonant' && e.ipa);
+	if (!entry) return;
+	entry.ipa = '';
+	entry.features.crossWordCluster = (entry.char ?? '').toLowerCase() + tw.mergedFinal!.before;
 }
 
 export function writeSurfaceToWord(tw: SurfaceWord): void {
@@ -68,7 +83,13 @@ export function writeSurfaceToWord(tw: SurfaceWord): void {
 					const entry = tw.transcriptionLog[i];
 					if (entry.features && entry.features.type === 'consonant') {
 						const devoicingMap = GraysonEngine.voicedToVoiceless;
-						if (tw.softenedFinal) {
+						if (tw.mergedFinal) {
+							writeMergedFinal(tw);
+						} else if (tw.affricatedFinal) {
+							// под шапкой [pɑtʃ ˈʃɑp kʌj]: the card shows the note of the cluster the two letters make (дш, p. 237)
+							entry.ipa = tw.affricatedFinal.ipa;
+							entry.features.crossWordCluster = (entry.char ?? '').toLowerCase() + tw.affricatedFinal.before;
+						} else if (tw.softenedFinal) {
 							// A preposition's final softened by the next word (Grayson pp. 249-250, cross-word-palatalization.ts)
 							const final = GraysonEngine.getFinalConsonant(tw.ipaSurface);
 							if (final && devoicingMap[entry.ipa] === final.replace('ʲ', '')) entry.features.voicingAssimilation = entry.features.devoiced = true;
@@ -76,10 +97,11 @@ export function writeSurfaceToWord(tw: SurfaceWord): void {
 							entry.features.soft = true;
 							entry.features.palReason = 'cross-word-preposition';
 							entry.features.trigger = tw.softenedBy ?? '';
-						} else if (tw.voicedBy && GraysonEngine.voicelessToVoiced[entry.ipa]) {
+						} else if (tw.voicedBy && VOICED_ACROSS_WORDS[entry.ipa]) {
 							// любят гуся [ˈlʲu bʲɪd ˈɡu sʲɪ]: the final takes the voicing of the next word's first consonant (Grayson pp. 251-252, 255)
 							markCrossWordVoicing(tw.transcriptionLog, i, tw.voicedBy);
-						} else if (devoicingMap[entry.ipa]) {
+						} else if (devoicingMap[entry.ipa] && GraysonEngine.getFinalConsonant(tw.ipaSurface) === devoicingMap[entry.ipa]) {
+							// Only where the word ENDS in that consonant: in нас ждёт the change is at the front, and ⟨д⟩ stays [d]
 							entry.ipa = devoicingMap[entry.ipa];
 							entry.features.finalDevoicing = true;
 							markClusterDevoicing(tw.transcriptionLog, i, newLastSylIpa);
@@ -115,9 +137,12 @@ function markClusterDevoicing(log: any[], from: number, lastSylIpa: string): voi
 	}
 }
 
+/** What a final can voice to before the next word: the engine's pairs, and ⟨х⟩ to [ɣ], which happens only here (слух был /sɫuɣ bɨɫ/, Grayson 2012, p. 257). */
+const VOICED_ACROSS_WORDS: Readonly<Record<string, string>> = { ...GraysonEngine.voicelessToVoiced, 'x': 'ɣ', 'xʲ': 'ɣʲ' };
+
 /** The final, and the voiceless consonants before it that the voicing passes through, take their voiced form and name the agent. */
 function markCrossWordVoicing(log: any[], from: number, agent: string): void {
-	const voiced = GraysonEngine.voicelessToVoiced;
+	const voiced = VOICED_ACROSS_WORDS;
 	for (let k = from; k >= 0; k--) {
 		const e = log[k];
 		if (e.features?.type === 'sign' || e.features?.silent) continue;

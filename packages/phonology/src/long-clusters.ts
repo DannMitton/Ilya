@@ -16,11 +16,14 @@
  *   отцветать /ɑ tʲːsʲvʲɪ ˈtɑtʲ/. Every тц or дц before the root цвет reads /tʲːsʲ/ here (отцвёл): DESK INFERENCE from his one
  *   example. Before this module the engine printed two segments, [t] then [ts] (ɑt ˈtsɑ), and [ttʲsʲ] in отцветать.
  *   ТС, ДС (отсюда, подсказка) stay two sounds, /t-s/ (p. 238); the reflexive -тся, -ться are engine.ts's reflexiveSuffixes.
- *   p. 238's table prints отсюда /ɑtʲ ˈsʲu/ and подсевать with [tʲ]; pp. 249-250 say palatalization does not cross a prefix
- *   boundary, so the engine keeps a hard [t] there. RULED (Dann, 2026-12-14): keep Grayson's stated prefix rule.
+ *   Its т softens before the soft с, /ɑtʲ ˈsʲu/, as p. 238 prints it (Dann, 2026-12-18; `palatalization.ts`).
  *
- * NOT HERE: ТЧ, ДЧ /tʲːʃʲ/ (вотчина, подчас). The engine already prints [tʲtʃʲ], a soft stop before the soft affricate, which is the
- * same double-stopped sound: Grayson treats a doubled symbol and a length mark as interchangeable (p. 226).
+ * NOT HERE: ТЧ, ДЧ /tʲːʃʲ/ (p. 237). Inside a root the engine prints [tʲtʃʲ] (вотчина, отчизна), a soft stop before the soft
+ * affricate, which is the same double-stopped sound: Grayson treats a doubled symbol and a length mark as interchangeable (p. 226).
+ * At a prefix or a preposition (подчас, отчего, от чердака) it prints a hard [t tʃʲ]. Grayson prints both: подчас /pɑ ˈtʲːʃʲɑs/ and
+ * от чердака /ɑtʲ‿tʲʃʲɪr dɑ ˈkɑ/ soft on p. 237, отчёт /ɑt‿ˈtʃʲot/ hard on p. 250. OPEN, for Dann (second Grayson check, 2026-12-24).
+ *
+ * Across a preposition (под шапкой, под жакет) the affricate is made by `sibilant-merger.ts`, not here.
  *
  * ⟨дж⟩ and ⟨тж⟩ read long only where a prefix ending in ⟨д⟩ or ⟨т⟩ meets a root in ⟨ж⟩ (под-, над-, пред-, перед-, от-): every
  * example Grayson gives is such a junction, inside the word or across a preposition. Elsewhere ⟨дж⟩ is a loanword's one affricate

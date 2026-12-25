@@ -23,6 +23,7 @@
 	 * must not take focus.
 	 */
 	import { t, type Language } from '$lib/i18n';
+	import { octavePartKeys, octaveSentenceKey, type OctavePart } from '$lib/score/clef-choice';
 
 	interface Props {
 		language: Language;
@@ -30,16 +31,19 @@
 		applied: boolean;
 		/** Lane 180: 'voiceType' where no range is typed and a man's voice type asked for the octave. */
 		basis?: 'range' | 'voiceType';
+		/** Lane 195: the song changes clef, and only this clef's bars take the octave. */
+		part?: OctavePart;
 		ontoggle?: () => void;
 		interactive?: boolean;
 	}
 
-	let { language, shift, applied, basis = 'range', ontoggle = undefined, interactive = true }: Props = $props();
+	let { language, shift, applied, basis = 'range', part = undefined, ontoggle = undefined, interactive = true }: Props = $props();
 
 	const byType = $derived(basis === 'voiceType');
-	const state = $derived(t(applied ? (shift < 0 ? (byType ? 'octave.readLowerVoiceType' : 'octave.readLower') : 'octave.readHigher') : 'octave.asWrittenState', language));
-	// Lane 180: paper has no As written button, so the voice-type note prints without its last sentence.
-	const printState = $derived(applied && shift < 0 && byType ? t('octave.readLowerVoiceTypePrint', language) : state);
+	const say = (keys: string[]) => keys.map((k) => t(k, language)).join(' ');
+	const state = $derived(applied && part ? say(octavePartKeys(part, false)) : say([octaveSentenceKey({ shift: applied ? shift : 0, basis })]));
+	// Paper has no As written button, so a note that names it prints without those words (lanes 180 and 195).
+	const printState = $derived(applied && part ? say(octavePartKeys(part, true)) : applied && shift < 0 && byType ? t('octave.readLowerVoiceTypePrint', language) : state);
 	const tap = $derived(t(applied ? 'octave.toAsWritten' : byType ? 'octave.toForVoiceType' : 'octave.toForRange', language));
 </script>
 
@@ -95,7 +99,7 @@
 	}
 
 	.octave-tap:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 		border-radius: 3px;
 	}

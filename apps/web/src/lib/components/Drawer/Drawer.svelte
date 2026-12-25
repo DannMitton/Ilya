@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
-	import { GUIDE_TOC, GUIDE_COLLAPSIBLE, guideLabel, guideParents, type GuideNode } from '$lib/guide-outline'; import ReadingFind from '$lib/components/Reading/ReadingFind.svelte';
+	import { GUIDE_TOC, GUIDE_COLLAPSIBLE, guideLabel, guideParents, type GuideNode } from '$lib/guide-outline'; import ReadingFind from '$lib/components/Reading/ReadingFind.svelte'; import IlyaName from '$lib/components/IlyaName.svelte';
 	import { tick, untrack } from 'svelte';
 	import { SectionSet, BAND_IDS } from './sections.svelte';
-	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll'; import { arriveAtCard } from './word-arrival';
+	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll'; import { arriveAtCard } from './word-arrival'; import { calmScroll } from '$lib/calm-scroll'; import Ru from '$lib/components/Ru.svelte';
 	import { readSwipe } from './gesture';
 	import { TAB_NAME_KEY, type Destination, type TabId } from '$lib/destinations';
 
@@ -115,7 +115,7 @@
 		/** Whether Piece's title came from a score header. Draws the tag. */
 		pieceFromScore?: boolean;
 		inputState?: string;
-		analysisState?: string;
+		analysisState?: string; /** What ANALYSIS still says while open: the count of words to verify (lane 201). */ analysisOpenState?: string;
 		/* `textState` IS GONE, N.115 increment 2. The count it carried is on the
 		   NOTATION station's own row since increment 3 deleted the fold that
 		   held it; see `NotationFields`. */
@@ -163,7 +163,7 @@
 		onheadingnavigate: (id: string) => void;
 	}
 
-	let { width, raised, isMobile, language, destination, activeTab, activeHeadingId = null, repertoireGroup, inputGroup, analysisGroup, scoreGroup, metadataBody, sections, repertoireState = '', pieceState = '', pieceFromScore = false, inputState = '', analysisState = '', scoreState = '', voiceTakeover, takeoverActive = false, onexittakeover, ontogglepull, revealRequest = 0, revealTarget = '', gesturesBlocked = false, ontabchange, onheadingnavigate }: Props = $props();
+	let { width, raised, isMobile, language, destination, activeTab, activeHeadingId = null, repertoireGroup, inputGroup, analysisGroup, scoreGroup, metadataBody, sections, repertoireState = '', pieceState = '', pieceFromScore = false, inputState = '', analysisState = '', analysisOpenState = '', scoreState = '', voiceTakeover, takeoverActive = false, onexittakeover, ontogglepull, revealRequest = 0, revealTarget = '', gesturesBlocked = false, ontabchange, onheadingnavigate }: Props = $props();
 
 	/* ── THE SILHOUETTE AND THE BOOKMARK TAB ARE GONE (N.108 increment 1a) ──
 	   Ruled by Dann 2026-09-02: the desk has no pull, chevron or collapsed
@@ -324,7 +324,7 @@
 			const cRect = drawerContentEl.getBoundingClientRect();
 			const bRect = btn.getBoundingClientRect();
 			if (bRect.top < cRect.top + 20 || bRect.bottom > cRect.bottom - 60) {
-				btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+				btn.scrollIntoView({ behavior: calmScroll(), block: 'center' });
 			}
 		});
 	});
@@ -505,9 +505,10 @@
 
 					     A CLOSED BAND SHOWS ITS STATE LINE AND AN OPEN ONE ITS
 					     CONTENT: "an open band shows its content, and the content
-					     is the state." An empty state line draws no element. -->
-					{#snippet bandHead(id: string, label: string, state: string, fromScore: boolean)}
-						{@const open = sections.has(id)}
+					     is the state." An empty state line draws no element. ANALYSIS alone
+					     keeps a line while open (`openState`): the open band shows one word, not the count.  -->
+					{#snippet bandHead(id: string, label: string, state: string, fromScore: boolean, openState = '')}
+						{@const open = sections.has(id)}{@const line = open ? openState : state}
 						<!-- Lane 178: a div, not an h2, so VoiceOver says "button, collapsed" (it read only "heading level 2"). -->
 						<div class="group-band" data-band-head={id}>
 							<button
@@ -521,9 +522,9 @@
 								<svg class="band-chevron" class:expanded={open} aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg>
 							</button>
 						</div>
-						{#if !open && state}
+						{#if line}
 							<p class="band-state">
-								<span class="band-state-text">{state}</span>
+								<span class="band-state-text"><Ru text={line} /></span>
 								{#if fromScore}<span class="band-state-tag">{t('meta.fromScore', language)}</span>{/if}
 							</p>
 						{/if}
@@ -581,7 +582,7 @@
 					     and the chosen word's analysis follows. A word tap reveals
 					     this band (`+page.svelte`, `revealAnalysis`). -->
 					<section class="group group-analysis">
-						{@render bandHead(BAND_IDS.analysis, t('console.placeholder', language), analysisState, false)}
+						{@render bandHead(BAND_IDS.analysis, t('console.placeholder', language), analysisState, false, analysisOpenState)}
 						{#if sections.has(BAND_IDS.analysis)}
 							<div class="band-body" id="band-analysis">{@render analysisGroup?.()}</div>
 						{/if}
@@ -600,17 +601,17 @@
 						<h2 class="toc-heading toc-heading-learn">{t('tab.learn', language)}</h2>
 						<ul class="toc-list">
 							<li>
-								<button class="toc-link toc-title" class:active={isActive('learn-title')} data-heading-id="learn-title" onclick={() => handleTocClick('learn-title')}>
+								<button class="toc-link toc-title" class:active={isActive('learn-title')} aria-current={isActive('learn-title') ? "location" : undefined} data-heading-id="learn-title" onclick={() => handleTocClick('learn-title')}>
 									{t('toc.learn.title', language)}
 								</button>
 							</li>
 							<li>
-								<button class="toc-link" class:active={isActive('learn-about')} data-heading-id="learn-about" onclick={() => handleTocClick('learn-about')}>
+								<button class="toc-link" class:active={isActive('learn-about')} aria-current={isActive('learn-about') ? "location" : undefined} data-heading-id="learn-about" onclick={() => handleTocClick('learn-about')}>
 									{t('toc.learn.about', language)}
 								</button>
 							</li>
 							<li>
-								<button class="toc-link" class:active={isActive('learn-arc')} data-heading-id="learn-arc" onclick={() => handleTocClick('learn-arc')}>
+								<button class="toc-link" class:active={isActive('learn-arc')} aria-current={isActive('learn-arc') ? "location" : undefined} data-heading-id="learn-arc" onclick={() => handleTocClick('learn-arc')}>
 									{t('toc.learn.arc', language)}
 								</button>
 							</li>
@@ -618,129 +619,129 @@
 							<!-- ── Unit 1 ── -->
 							<li>
 								<div class="toc-parent">
-									<button class="toc-chevron" class:expanded={toc.has('learn-unit-1')} class:contains-active={sectionContainsActive('learn-unit-1')} onclick={() => toc.toggle('learn-unit-1')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-									<button class="toc-link" class:active={isActive('learn-unit-1')} data-heading-id="learn-unit-1" onclick={() => handleTocClick('learn-unit-1')}>
+									<button class="toc-chevron" class:expanded={toc.has('learn-unit-1')} class:contains-active={sectionContainsActive('learn-unit-1')} onclick={() => toc.toggle('learn-unit-1')} aria-expanded={toc.has('learn-unit-1')} aria-label={`${t('a11y.tocToggle', language)}, ${t('toc.learn.unit-1', language)}`}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
+									<button class="toc-link" class:active={isActive('learn-unit-1')} aria-current={isActive('learn-unit-1') ? "location" : undefined} data-heading-id="learn-unit-1" onclick={() => handleTocClick('learn-unit-1')}>
 										{t('toc.learn.unit-1', language)}
 									</button>
 								</div>
 								<div class="toc-children" class:expanded={toc.has('learn-unit-1')}><div class="toc-children-inner"><ul class="toc-subsections">
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-song')} data-heading-id="learn-u1-song" onclick={() => handleTocClick('learn-u1-song')}>{t('toc.learn.u1-song', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-alphabet')} data-heading-id="learn-u1-alphabet" onclick={() => handleTocClick('learn-u1-alphabet')}>{t('toc.learn.u1-alphabet', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-familiar')} data-heading-id="learn-u1-familiar" onclick={() => handleTocClick('learn-u1-familiar')}>{t('toc.learn.u1-familiar', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-signs')} data-heading-id="learn-u1-signs" onclick={() => handleTocClick('learn-u1-signs')}>{t('toc.learn.u1-signs', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-yo')} data-heading-id="learn-u1-yo" onclick={() => handleTocClick('learn-u1-yo')}>{t('toc.learn.u1-yo', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-glyphs')} data-heading-id="learn-u1-glyphs" onclick={() => handleTocClick('learn-u1-glyphs')}>{t('toc.learn.u1-glyphs', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-try')} data-heading-id="learn-u1-try" onclick={() => handleTocClick('learn-u1-try')}>{t('toc.learn.u1-try', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-song')} aria-current={isActive('learn-u1-song') ? "location" : undefined} data-heading-id="learn-u1-song" onclick={() => handleTocClick('learn-u1-song')}>{t('toc.learn.u1-song', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-alphabet')} aria-current={isActive('learn-u1-alphabet') ? "location" : undefined} data-heading-id="learn-u1-alphabet" onclick={() => handleTocClick('learn-u1-alphabet')}>{t('toc.learn.u1-alphabet', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-familiar')} aria-current={isActive('learn-u1-familiar') ? "location" : undefined} data-heading-id="learn-u1-familiar" onclick={() => handleTocClick('learn-u1-familiar')}>{t('toc.learn.u1-familiar', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-signs')} aria-current={isActive('learn-u1-signs') ? "location" : undefined} data-heading-id="learn-u1-signs" onclick={() => handleTocClick('learn-u1-signs')}>{t('toc.learn.u1-signs', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-yo')} aria-current={isActive('learn-u1-yo') ? "location" : undefined} data-heading-id="learn-u1-yo" onclick={() => handleTocClick('learn-u1-yo')}><Ru text={t('toc.learn.u1-yo', language)} /></button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-glyphs')} aria-current={isActive('learn-u1-glyphs') ? "location" : undefined} data-heading-id="learn-u1-glyphs" onclick={() => handleTocClick('learn-u1-glyphs')}>{t('toc.learn.u1-glyphs', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u1-try')} aria-current={isActive('learn-u1-try') ? "location" : undefined} data-heading-id="learn-u1-try" onclick={() => handleTocClick('learn-u1-try')}><IlyaName text={t('toc.learn.u1-try', language)} /></button></li>
 								</ul></div></div>
 							</li>
 
 							<!-- ── Unit 2 ── -->
 							<li>
 								<div class="toc-parent">
-									<button class="toc-chevron" class:expanded={toc.has('learn-unit-2')} class:contains-active={sectionContainsActive('learn-unit-2')} onclick={() => toc.toggle('learn-unit-2')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-									<button class="toc-link" class:active={isActive('learn-unit-2')} data-heading-id="learn-unit-2" onclick={() => handleTocClick('learn-unit-2')}>
+									<button class="toc-chevron" class:expanded={toc.has('learn-unit-2')} class:contains-active={sectionContainsActive('learn-unit-2')} onclick={() => toc.toggle('learn-unit-2')} aria-expanded={toc.has('learn-unit-2')} aria-label={`${t('a11y.tocToggle', language)}, ${t('toc.learn.unit-2', language)}`}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
+									<button class="toc-link" class:active={isActive('learn-unit-2')} aria-current={isActive('learn-unit-2') ? "location" : undefined} data-heading-id="learn-unit-2" onclick={() => handleTocClick('learn-unit-2')}>
 										{t('toc.learn.unit-2', language)}
 									</button>
 								</div>
 								<div class="toc-children" class:expanded={toc.has('learn-unit-2')}><div class="toc-children-inner"><ul class="toc-subsections">
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u2-meaning')} data-heading-id="learn-u2-meaning" onclick={() => handleTocClick('learn-u2-meaning')}>{t('toc.learn.u2-meaning', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u2-moves')} data-heading-id="learn-u2-moves" onclick={() => handleTocClick('learn-u2-moves')}>{t('toc.learn.u2-moves', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u2-dictionary')} data-heading-id="learn-u2-dictionary" onclick={() => handleTocClick('learn-u2-dictionary')}>{t('toc.learn.u2-dictionary', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u2-sounds')} data-heading-id="learn-u2-sounds" onclick={() => handleTocClick('learn-u2-sounds')}>{t('toc.learn.u2-sounds', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u2-try')} data-heading-id="learn-u2-try" onclick={() => handleTocClick('learn-u2-try')}>{t('toc.learn.u2-try', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u2-meaning')} aria-current={isActive('learn-u2-meaning') ? "location" : undefined} data-heading-id="learn-u2-meaning" onclick={() => handleTocClick('learn-u2-meaning')}>{t('toc.learn.u2-meaning', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u2-moves')} aria-current={isActive('learn-u2-moves') ? "location" : undefined} data-heading-id="learn-u2-moves" onclick={() => handleTocClick('learn-u2-moves')}>{t('toc.learn.u2-moves', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u2-dictionary')} aria-current={isActive('learn-u2-dictionary') ? "location" : undefined} data-heading-id="learn-u2-dictionary" onclick={() => handleTocClick('learn-u2-dictionary')}>{t('toc.learn.u2-dictionary', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u2-sounds')} aria-current={isActive('learn-u2-sounds') ? "location" : undefined} data-heading-id="learn-u2-sounds" onclick={() => handleTocClick('learn-u2-sounds')}>{t('toc.learn.u2-sounds', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u2-try')} aria-current={isActive('learn-u2-try') ? "location" : undefined} data-heading-id="learn-u2-try" onclick={() => handleTocClick('learn-u2-try')}><IlyaName text={t('toc.learn.u2-try', language)} /></button></li>
 								</ul></div></div>
 							</li>
 
 							<!-- ── Unit 3 ── -->
 							<li>
 								<div class="toc-parent">
-									<button class="toc-chevron" class:expanded={toc.has('learn-unit-3')} class:contains-active={sectionContainsActive('learn-unit-3')} onclick={() => toc.toggle('learn-unit-3')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-									<button class="toc-link" class:active={isActive('learn-unit-3')} data-heading-id="learn-unit-3" onclick={() => handleTocClick('learn-unit-3')}>
+									<button class="toc-chevron" class:expanded={toc.has('learn-unit-3')} class:contains-active={sectionContainsActive('learn-unit-3')} onclick={() => toc.toggle('learn-unit-3')} aria-expanded={toc.has('learn-unit-3')} aria-label={`${t('a11y.tocToggle', language)}, ${t('toc.learn.unit-3', language)}`}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
+									<button class="toc-link" class:active={isActive('learn-unit-3')} aria-current={isActive('learn-unit-3') ? "location" : undefined} data-heading-id="learn-unit-3" onclick={() => handleTocClick('learn-unit-3')}>
 										{t('toc.learn.unit-3', language)}
 									</button>
 								</div>
 								<div class="toc-children" class:expanded={toc.has('learn-unit-3')}><div class="toc-children-inner"><ul class="toc-subsections">
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-inventory')} data-heading-id="learn-u3-inventory" onclick={() => handleTocClick('learn-u3-inventory')}>{t('toc.learn.u3-inventory', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-note-o')} data-heading-id="learn-u3-note-o" onclick={() => handleTocClick('learn-u3-note-o')}>{t('toc.learn.u3-note-o', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-interpalatal')} data-heading-id="learn-u3-interpalatal" onclick={() => handleTocClick('learn-u3-interpalatal')}>{t('toc.learn.u3-interpalatal', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-iotated')} data-heading-id="learn-u3-iotated" onclick={() => handleTocClick('learn-u3-iotated')}>{t('toc.learn.u3-iotated', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-yo')} data-heading-id="learn-u3-yo" onclick={() => handleTocClick('learn-u3-yo')}>{t('toc.learn.u3-yo', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-try')} data-heading-id="learn-u3-try" onclick={() => handleTocClick('learn-u3-try')}>{t('toc.learn.u3-try', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-inventory')} aria-current={isActive('learn-u3-inventory') ? "location" : undefined} data-heading-id="learn-u3-inventory" onclick={() => handleTocClick('learn-u3-inventory')}>{t('toc.learn.u3-inventory', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-note-o')} aria-current={isActive('learn-u3-note-o') ? "location" : undefined} data-heading-id="learn-u3-note-o" onclick={() => handleTocClick('learn-u3-note-o')}>{t('toc.learn.u3-note-o', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-interpalatal')} aria-current={isActive('learn-u3-interpalatal') ? "location" : undefined} data-heading-id="learn-u3-interpalatal" onclick={() => handleTocClick('learn-u3-interpalatal')}>{t('toc.learn.u3-interpalatal', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-iotated')} aria-current={isActive('learn-u3-iotated') ? "location" : undefined} data-heading-id="learn-u3-iotated" onclick={() => handleTocClick('learn-u3-iotated')}>{t('toc.learn.u3-iotated', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-yo')} aria-current={isActive('learn-u3-yo') ? "location" : undefined} data-heading-id="learn-u3-yo" onclick={() => handleTocClick('learn-u3-yo')}><Ru text={t('toc.learn.u3-yo', language)} /></button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u3-try')} aria-current={isActive('learn-u3-try') ? "location" : undefined} data-heading-id="learn-u3-try" onclick={() => handleTocClick('learn-u3-try')}><IlyaName text={t('toc.learn.u3-try', language)} /></button></li>
 								</ul></div></div>
 							</li>
 
 							<!-- ── Unit 4 ── -->
 							<li>
 								<div class="toc-parent">
-									<button class="toc-chevron" class:expanded={toc.has('learn-unit-4')} class:contains-active={sectionContainsActive('learn-unit-4')} onclick={() => toc.toggle('learn-unit-4')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-									<button class="toc-link" class:active={isActive('learn-unit-4')} data-heading-id="learn-unit-4" onclick={() => handleTocClick('learn-unit-4')}>
+									<button class="toc-chevron" class:expanded={toc.has('learn-unit-4')} class:contains-active={sectionContainsActive('learn-unit-4')} onclick={() => toc.toggle('learn-unit-4')} aria-expanded={toc.has('learn-unit-4')} aria-label={`${t('a11y.tocToggle', language)}, ${t('toc.learn.unit-4', language)}`}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
+									<button class="toc-link" class:active={isActive('learn-unit-4')} aria-current={isActive('learn-unit-4') ? "location" : undefined} data-heading-id="learn-unit-4" onclick={() => handleTocClick('learn-unit-4')}>
 										{t('toc.learn.unit-4', language)}
 									</button>
 								</div>
 								<div class="toc-children" class:expanded={toc.has('learn-unit-4')}><div class="toc-children-inner"><ul class="toc-subsections">
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-akanye')} data-heading-id="learn-u4-akanye" onclick={() => handleTocClick('learn-u4-akanye')}>{t('toc.learn.u4-akanye', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-ikanye')} data-heading-id="learn-u4-ikanye" onclick={() => handleTocClick('learn-u4-ikanye')}>{t('toc.learn.u4-ikanye', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-reconstitution')} data-heading-id="learn-u4-reconstitution" onclick={() => handleTocClick('learn-u4-reconstitution')}>{t('toc.learn.u4-reconstitution', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-try')} data-heading-id="learn-u4-try" onclick={() => handleTocClick('learn-u4-try')}>{t('toc.learn.u4-try', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-akanye')} aria-current={isActive('learn-u4-akanye') ? "location" : undefined} data-heading-id="learn-u4-akanye" onclick={() => handleTocClick('learn-u4-akanye')}><Ru text={t('toc.learn.u4-akanye', language)} /></button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-ikanye')} aria-current={isActive('learn-u4-ikanye') ? "location" : undefined} data-heading-id="learn-u4-ikanye" onclick={() => handleTocClick('learn-u4-ikanye')}><Ru text={t('toc.learn.u4-ikanye', language)} /></button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-reconstitution')} aria-current={isActive('learn-u4-reconstitution') ? "location" : undefined} data-heading-id="learn-u4-reconstitution" onclick={() => handleTocClick('learn-u4-reconstitution')}>{t('toc.learn.u4-reconstitution', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-try')} aria-current={isActive('learn-u4-try') ? "location" : undefined} data-heading-id="learn-u4-try" onclick={() => handleTocClick('learn-u4-try')}><IlyaName text={t('toc.learn.u4-try', language)} /></button></li>
 								</ul></div></div>
 							</li>
 
 							<!-- ── Unit 5 ── -->
 							<li>
 								<div class="toc-parent">
-									<button class="toc-chevron" class:expanded={toc.has('learn-unit-5')} class:contains-active={sectionContainsActive('learn-unit-5')} onclick={() => toc.toggle('learn-unit-5')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-									<button class="toc-link" class:active={isActive('learn-unit-5')} data-heading-id="learn-unit-5" onclick={() => handleTocClick('learn-unit-5')}>
+									<button class="toc-chevron" class:expanded={toc.has('learn-unit-5')} class:contains-active={sectionContainsActive('learn-unit-5')} onclick={() => toc.toggle('learn-unit-5')} aria-expanded={toc.has('learn-unit-5')} aria-label={`${t('a11y.tocToggle', language)}, ${t('toc.learn.unit-5', language)}`}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
+									<button class="toc-link" class:active={isActive('learn-unit-5')} aria-current={isActive('learn-unit-5') ? "location" : undefined} data-heading-id="learn-unit-5" onclick={() => handleTocClick('learn-unit-5')}>
 										{t('toc.learn.unit-5', language)}
 									</button>
 								</div>
 								<div class="toc-children" class:expanded={toc.has('learn-unit-5')}><div class="toc-children-inner"><ul class="toc-subsections">
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-familiar')} data-heading-id="learn-u5-familiar" onclick={() => handleTocClick('learn-u5-familiar')}>{t('toc.learn.u5-familiar', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-pairs')} data-heading-id="learn-u5-pairs" onclick={() => handleTocClick('learn-u5-pairs')}>{t('toc.learn.u5-pairs', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-attention')} data-heading-id="learn-u5-attention" onclick={() => handleTocClick('learn-u5-attention')}>{t('toc.learn.u5-attention', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-fixed')} data-heading-id="learn-u5-fixed" onclick={() => handleTocClick('learn-u5-fixed')}>{t('toc.learn.u5-fixed', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-signs')} data-heading-id="learn-u5-signs" onclick={() => handleTocClick('learn-u5-signs')}>{t('toc.learn.u5-signs', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-devoicing')} data-heading-id="learn-u5-devoicing" onclick={() => handleTocClick('learn-u5-devoicing')}>{t('toc.learn.u5-devoicing', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-try')} data-heading-id="learn-u5-try" onclick={() => handleTocClick('learn-u5-try')}>{t('toc.learn.u5-try', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-familiar')} aria-current={isActive('learn-u5-familiar') ? "location" : undefined} data-heading-id="learn-u5-familiar" onclick={() => handleTocClick('learn-u5-familiar')}>{t('toc.learn.u5-familiar', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-pairs')} aria-current={isActive('learn-u5-pairs') ? "location" : undefined} data-heading-id="learn-u5-pairs" onclick={() => handleTocClick('learn-u5-pairs')}>{t('toc.learn.u5-pairs', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-attention')} aria-current={isActive('learn-u5-attention') ? "location" : undefined} data-heading-id="learn-u5-attention" onclick={() => handleTocClick('learn-u5-attention')}>{t('toc.learn.u5-attention', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-fixed')} aria-current={isActive('learn-u5-fixed') ? "location" : undefined} data-heading-id="learn-u5-fixed" onclick={() => handleTocClick('learn-u5-fixed')}>{t('toc.learn.u5-fixed', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-signs')} aria-current={isActive('learn-u5-signs') ? "location" : undefined} data-heading-id="learn-u5-signs" onclick={() => handleTocClick('learn-u5-signs')}>{t('toc.learn.u5-signs', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-devoicing')} aria-current={isActive('learn-u5-devoicing') ? "location" : undefined} data-heading-id="learn-u5-devoicing" onclick={() => handleTocClick('learn-u5-devoicing')}>{t('toc.learn.u5-devoicing', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u5-try')} aria-current={isActive('learn-u5-try') ? "location" : undefined} data-heading-id="learn-u5-try" onclick={() => handleTocClick('learn-u5-try')}><IlyaName text={t('toc.learn.u5-try', language)} /></button></li>
 								</ul></div></div>
 							</li>
 
 							<!-- ── Unit 6 ── -->
 							<li>
 								<div class="toc-parent">
-									<button class="toc-chevron" class:expanded={toc.has('learn-unit-6')} class:contains-active={sectionContainsActive('learn-unit-6')} onclick={() => toc.toggle('learn-unit-6')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-									<button class="toc-link" class:active={isActive('learn-unit-6')} data-heading-id="learn-unit-6" onclick={() => handleTocClick('learn-unit-6')}>
+									<button class="toc-chevron" class:expanded={toc.has('learn-unit-6')} class:contains-active={sectionContainsActive('learn-unit-6')} onclick={() => toc.toggle('learn-unit-6')} aria-expanded={toc.has('learn-unit-6')} aria-label={`${t('a11y.tocToggle', language)}, ${t('toc.learn.unit-6', language)}`}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
+									<button class="toc-link" class:active={isActive('learn-unit-6')} aria-current={isActive('learn-unit-6') ? "location" : undefined} data-heading-id="learn-unit-6" onclick={() => handleTocClick('learn-unit-6')}>
 										{t('toc.learn.unit-6', language)}
 									</button>
 								</div>
 								<div class="toc-children" class:expanded={toc.has('learn-unit-6')}><div class="toc-children-inner"><ul class="toc-subsections">
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-what')} data-heading-id="learn-u6-what" onclick={() => handleTocClick('learn-u6-what')}>{t('toc.learn.u6-what', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-signals')} data-heading-id="learn-u6-signals" onclick={() => handleTocClick('learn-u6-signals')}>{t('toc.learn.u6-signals', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-stops')} data-heading-id="learn-u6-stops" onclick={() => handleTocClick('learn-u6-stops')}>{t('toc.learn.u6-stops', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-paired')} data-heading-id="learn-u6-paired" onclick={() => handleTocClick('learn-u6-paired')}>{t('toc.learn.u6-paired', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-clusters')} data-heading-id="learn-u6-clusters" onclick={() => handleTocClick('learn-u6-clusters')}>{t('toc.learn.u6-clusters', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-practice')} data-heading-id="learn-u6-practice" onclick={() => handleTocClick('learn-u6-practice')}>{t('toc.learn.u6-practice', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-velari')} data-heading-id="learn-u6-velari" onclick={() => handleTocClick('learn-u6-velari')}>{t('toc.learn.u6-velari', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-what')} aria-current={isActive('learn-u6-what') ? "location" : undefined} data-heading-id="learn-u6-what" onclick={() => handleTocClick('learn-u6-what')}>{t('toc.learn.u6-what', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-signals')} aria-current={isActive('learn-u6-signals') ? "location" : undefined} data-heading-id="learn-u6-signals" onclick={() => handleTocClick('learn-u6-signals')}>{t('toc.learn.u6-signals', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-stops')} aria-current={isActive('learn-u6-stops') ? "location" : undefined} data-heading-id="learn-u6-stops" onclick={() => handleTocClick('learn-u6-stops')}>{t('toc.learn.u6-stops', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-paired')} aria-current={isActive('learn-u6-paired') ? "location" : undefined} data-heading-id="learn-u6-paired" onclick={() => handleTocClick('learn-u6-paired')}>{t('toc.learn.u6-paired', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-clusters')} aria-current={isActive('learn-u6-clusters') ? "location" : undefined} data-heading-id="learn-u6-clusters" onclick={() => handleTocClick('learn-u6-clusters')}>{t('toc.learn.u6-clusters', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-practice')} aria-current={isActive('learn-u6-practice') ? "location" : undefined} data-heading-id="learn-u6-practice" onclick={() => handleTocClick('learn-u6-practice')}>{t('toc.learn.u6-practice', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u6-velari')} aria-current={isActive('learn-u6-velari') ? "location" : undefined} data-heading-id="learn-u6-velari" onclick={() => handleTocClick('learn-u6-velari')}>{t('toc.learn.u6-velari', language)}</button></li>
 								</ul></div></div>
 							</li>
 
 							<!-- ── Unit 7 ── -->
 							<li>
 								<div class="toc-parent">
-									<button class="toc-chevron" class:expanded={toc.has('learn-unit-7')} class:contains-active={sectionContainsActive('learn-unit-7')} onclick={() => toc.toggle('learn-unit-7')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-									<button class="toc-link" class:active={isActive('learn-unit-7')} data-heading-id="learn-unit-7" onclick={() => handleTocClick('learn-unit-7')}>
+									<button class="toc-chevron" class:expanded={toc.has('learn-unit-7')} class:contains-active={sectionContainsActive('learn-unit-7')} onclick={() => toc.toggle('learn-unit-7')} aria-expanded={toc.has('learn-unit-7')} aria-label={`${t('a11y.tocToggle', language)}, ${t('toc.learn.unit-7', language)}`}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
+									<button class="toc-link" class:active={isActive('learn-unit-7')} aria-current={isActive('learn-unit-7') ? "location" : undefined} data-heading-id="learn-unit-7" onclick={() => handleTocClick('learn-unit-7')}>
 										{t('toc.learn.unit-7', language)}
 									</button>
 								</div>
 								<div class="toc-children" class:expanded={toc.has('learn-unit-7')}><div class="toc-children-inner"><ul class="toc-subsections">
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-two')} data-heading-id="learn-u7-two" onclick={() => handleTocClick('learn-u7-two')}>{t('toc.learn.u7-two', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-voiced')} data-heading-id="learn-u7-voiced" onclick={() => handleTocClick('learn-u7-voiced')}>{t('toc.learn.u7-voiced', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-stops')} data-heading-id="learn-u7-stops" onclick={() => handleTocClick('learn-u7-stops')}>{t('toc.learn.u7-stops', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-boundary')} data-heading-id="learn-u7-boundary" onclick={() => handleTocClick('learn-u7-boundary')}>{t('toc.learn.u7-boundary', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-deletion')} data-heading-id="learn-u7-deletion" onclick={() => handleTocClick('learn-u7-deletion')}>{t('toc.learn.u7-deletion', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-mergers')} data-heading-id="learn-u7-mergers" onclick={() => handleTocClick('learn-u7-mergers')}>{t('toc.learn.u7-mergers', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-unusual')} data-heading-id="learn-u7-unusual" onclick={() => handleTocClick('learn-u7-unusual')}>{t('toc.learn.u7-unusual', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-geminates')} data-heading-id="learn-u7-geminates" onclick={() => handleTocClick('learn-u7-geminates')}>{t('toc.learn.u7-geminates', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-tryit')} data-heading-id="learn-u7-tryit" onclick={() => handleTocClick('learn-u7-tryit')}>{t('toc.learn.u7-tryit', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-two')} aria-current={isActive('learn-u7-two') ? "location" : undefined} data-heading-id="learn-u7-two" onclick={() => handleTocClick('learn-u7-two')}>{t('toc.learn.u7-two', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-voiced')} aria-current={isActive('learn-u7-voiced') ? "location" : undefined} data-heading-id="learn-u7-voiced" onclick={() => handleTocClick('learn-u7-voiced')}>{t('toc.learn.u7-voiced', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-stops')} aria-current={isActive('learn-u7-stops') ? "location" : undefined} data-heading-id="learn-u7-stops" onclick={() => handleTocClick('learn-u7-stops')}>{t('toc.learn.u7-stops', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-boundary')} aria-current={isActive('learn-u7-boundary') ? "location" : undefined} data-heading-id="learn-u7-boundary" onclick={() => handleTocClick('learn-u7-boundary')}>{t('toc.learn.u7-boundary', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-deletion')} aria-current={isActive('learn-u7-deletion') ? "location" : undefined} data-heading-id="learn-u7-deletion" onclick={() => handleTocClick('learn-u7-deletion')}>{t('toc.learn.u7-deletion', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-mergers')} aria-current={isActive('learn-u7-mergers') ? "location" : undefined} data-heading-id="learn-u7-mergers" onclick={() => handleTocClick('learn-u7-mergers')}>{t('toc.learn.u7-mergers', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-unusual')} aria-current={isActive('learn-u7-unusual') ? "location" : undefined} data-heading-id="learn-u7-unusual" onclick={() => handleTocClick('learn-u7-unusual')}><Ru text={t('toc.learn.u7-unusual', language)} /></button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-geminates')} aria-current={isActive('learn-u7-geminates') ? "location" : undefined} data-heading-id="learn-u7-geminates" onclick={() => handleTocClick('learn-u7-geminates')}>{t('toc.learn.u7-geminates', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u7-tryit')} aria-current={isActive('learn-u7-tryit') ? "location" : undefined} data-heading-id="learn-u7-tryit" onclick={() => handleTocClick('learn-u7-tryit')}><IlyaName text={t('toc.learn.u7-tryit', language)} /></button></li>
 								</ul></div></div>
 							</li>
 
@@ -748,18 +749,18 @@
 							<li>
 								<div class="toc-parent">
 									<span class="toc-chevron-spacer" aria-hidden="true"></span>
-									<button class="toc-link" class:active={isActive('learn-coda')} data-heading-id="learn-coda" onclick={() => handleTocClick('learn-coda')}>
+									<button class="toc-link" class:active={isActive('learn-coda')} aria-current={isActive('learn-coda') ? "location" : undefined} data-heading-id="learn-coda" onclick={() => handleTocClick('learn-coda')}>
 										{t('toc.learn.coda', language)}
 									</button>
 								</div>
 							</li>
 							<li>
-								<button class="toc-link" class:active={isActive('learn-try')} data-heading-id="learn-try" onclick={() => handleTocClick('learn-try')}>
+								<button class="toc-link" class:active={isActive('learn-try')} aria-current={isActive('learn-try') ? "location" : undefined} data-heading-id="learn-try" onclick={() => handleTocClick('learn-try')}>
 									{t('toc.learn.try', language)}
 								</button>
 							</li>
 							<li>
-								<button class="toc-link" class:active={isActive('learn-notation')} data-heading-id="learn-notation" onclick={() => handleTocClick('learn-notation')}>
+								<button class="toc-link" class:active={isActive('learn-notation')} aria-current={isActive('learn-notation') ? "location" : undefined} data-heading-id="learn-notation" onclick={() => handleTocClick('learn-notation')}>
 									{t('toc.learn.notation', language)}
 								</button>
 							</li>
@@ -775,8 +776,8 @@
 							<li>
 								{#if node.children?.length}
 									<div class="toc-parent" class:toc-parent-nested={depth > 0}>
-										<button class="toc-chevron" class:toc-chevron-nested={depth > 0} class:expanded={toc.has(node.id)} class:contains-active={sectionContainsActive(node.id)} onclick={() => toc.toggle(node.id)} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-										<button class={linkClass} class:active={isActive(node.id)} data-heading-id={node.id} onclick={() => handleTocClick(node.id)}>{guideLabel(node, language)}</button>
+										<button class="toc-chevron" class:toc-chevron-nested={depth > 0} class:expanded={toc.has(node.id)} class:contains-active={sectionContainsActive(node.id)} onclick={() => toc.toggle(node.id)} aria-expanded={toc.has(node.id)} aria-label={`${t('a11y.tocToggle', language)}, ${guideLabel(node, language)}`}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
+										<button class={linkClass} class:active={isActive(node.id)} aria-current={isActive(node.id) ? "location" : undefined} data-heading-id={node.id} onclick={() => handleTocClick(node.id)}><IlyaName text={guideLabel(node, language)} /></button>
 									</div>
 									<div class="toc-children" class:expanded={toc.has(node.id)}><div class="toc-children-inner"><ul class="toc-subsections">
 										{#each node.children as child (child.id)}
@@ -784,7 +785,7 @@
 										{/each}
 									</ul></div></div>
 								{:else}
-									<button class={linkClass} class:active={isActive(node.id)} data-heading-id={node.id} onclick={() => handleTocClick(node.id)}>{guideLabel(node, language)}</button>
+									<button class={linkClass} class:active={isActive(node.id)} aria-current={isActive(node.id) ? "location" : undefined} data-heading-id={node.id} onclick={() => handleTocClick(node.id)}><IlyaName text={guideLabel(node, language)} /></button>
 								{/if}
 							</li>
 						{/snippet}
@@ -1065,7 +1066,7 @@
 	/* THE VOICE GROUP'S FOCUS RING IS ROSE (lavender until lane 127), not the global sage: Dann's arrangement of
 	   2026-07-13, so focusing a score field mirrors the sage ring in rose. */
 	.group-score :global(:focus-visible) {
-		outline-color: var(--rose);
+		outline-color: var(--rose-jewel);
 	}
 
 	/* THE BAND IS THE TOGGLE, N.115, ruled 2026-09-10. `.band-link`, METADATA's
@@ -1391,12 +1392,11 @@
 		color: inherit;
 		background: transparent;
 		border: none;
-		opacity: 0.88;
-		cursor: pointer;
+		cursor: pointer; /* no opacity: at 0.88 the word was 4.06:1 on the rose head (lane 192) */
 	}
 
 	.takeover-back:hover {
-		opacity: 1;
+		text-decoration: underline;
 	}
 
 	.takeover-back:focus-visible {
@@ -1768,12 +1768,12 @@
 	}
 
 	.toc-parent-nested .toc-sub {
-		padding-left: calc(2.5rem - 20px) !important;
+		padding-left: calc(2.5rem - 24px) !important;
 	}
 
 	.toc-chevron-nested {
-		width: 20px;
-		height: 20px;
+		width: 24px; /* WCAG 2.5.8 */
+		height: 24px;
 	}
 
 	/* ── Collapsible children: grid animation ────────────── */
@@ -1788,9 +1788,8 @@
 		grid-template-rows: 1fr;
 	}
 
-	.toc-children-inner {
-		overflow: hidden;
-	}
+	.toc-children-inner { overflow: hidden; visibility: hidden; transition: visibility 250ms; }
+	.toc-children.expanded > .toc-children-inner { visibility: visible; transition: none; } /* lane 192: a closed list takes no Tab stop */
 
 	/* ── THE PHONE'S LAYOUT (N.108 increment 1a) ─────────────
 	   THE BREAKPOINT IS 1400, NOT 768, and it is an arithmetic rather than a

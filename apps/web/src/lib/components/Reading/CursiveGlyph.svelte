@@ -21,7 +21,7 @@
 
 	const svg = $derived.by(() => {
 		const capital = letter.toUpperCase();
-		return drawings.get(`${capital}-${letter === capital ? 'upper' : 'lower'}`) ?? '';
+		return drawings.get(`${capital}-${letter === capital ? 'upper' : 'lower'}`)?.replace('<svg ', '<svg lang="ru" ') ?? '';
 	});
 </script>
 

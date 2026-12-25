@@ -28,7 +28,8 @@
  *
  * - A word whose two counts disagree, the score's slots against the poem
  *   queue's slots for the same word. The brief's own instruction.
- * - The whole seat, where the two walks lose sync (`align` returns null). Row 108
+ * - The whole seat, where the two walks lose sync (`alignVerses` returns null; a song
+ *   whose verses are written out loses only the verse that lost it). Row 108
  *   A: the poem may be in several lines (the singer's, or the poem's own line
  *   breaks laid over Lyrics); the walk reads the lines as one run of words, and
  *   a line break changes no word.
@@ -47,7 +48,7 @@
  * NOTHING IS MUTATED. A new map is returned, matching `clitic-seat.ts`.
  */
 
-import { align, carryPunctuation } from './clitic-seat';
+import { alignVerses, carryPunctuation } from './clitic-seat';
 import { buildSlotQueue, type PairingMap } from './pairings';
 import { collectScoreWords, CYRILLIC_VOWEL } from './vowel-resolver';
 import type { LineData } from '$lib/types';
@@ -115,7 +116,7 @@ export function seatScoreWords(
 	const queue = buildSlotQueue(lines);
 	const widths = lines.map((l) => l.words.length);
 	const starts = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
-	const rows = align(words, lines.flatMap((l) => l.words), queue, widths);
+	const rows = alignVerses(words, lines.flatMap((l) => l.words), queue, widths);
 	if (!rows) return { map, seated: 0, withheld: 0 };
 
 	const next: PairingMap = { ...map };
@@ -134,13 +135,15 @@ export function seatScoreWords(
 	for (const row of rows) {
 		const nuclei = row.word.cells.filter((c) => CYRILLIC_VOWEL.test(c.text));
 		const owned = row.firstSlot < 0 ? 0 : row.lastSlot - row.firstSlot + 1;
-		if (owned !== row.word.slots.length || nuclei.length !== owned) {
+		// A syllable no note took holds an empty slot and no cell (`vowel-resolver.ts`, `NotelessSyllable`): the others are still seated, each on its own.
+		const taken = row.word.slots.flatMap((slot, k) => (slot.length > 0 ? [k] : []));
+		if (owned !== row.word.slots.length || nuclei.length !== taken.length) {
 			withheld += owned;
 			continue;
 		}
-		for (let k = 0; k < owned; k++) {
+		for (const [n, k] of taken.entries()) {
 			const slot = queue[row.firstSlot + k];
-			const cell = nuclei[k];
+			const cell = nuclei[n];
 			if (next[cell.eventId] !== undefined || blocked(slot)) continue;
 			next[cell.eventId] = {
 				kind: 'syllable',

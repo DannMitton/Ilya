@@ -29,7 +29,7 @@ const FIXTURES = join(__dirname, 'score/ingestion/fixtures');
 
 beforeAll(() => {
 	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.d9b74b4e-a.json', 'dictionary.d9b74b4e-b.json'])
+	for (const f of ['dictionary.83709634-a.json', 'dictionary.83709634-b.json'])
 		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
 			if (!line.trim()) continue;
 			try {
@@ -142,5 +142,16 @@ describe('the old spelling under the notes', () => {
 		const r = buildUnderlayResolvers(parsed, 1, {});
 		expect(parsed.vocalLine.filter((e) => r.cyrillic?.(e) !== undefined)).toEqual([]);
 		expect(parsed.vocalLine.filter((e) => r.withheld(e))).toEqual([]);
+	});
+});
+
+describe('a word no dictionary holds, in the old spelling', () => {
+	it.each([
+		['зацѣлуетъ', 'zɑ tsɛ ɫu jɛt'],
+		['сѣрень', 'sʲe rʲeɲ'],
+	])('%s keeps every syllable, and the letters as printed', (word, ipa) => {
+		const w = processText(word)[0].words[0];
+		expect(w.ipaDisplay).toBe(ipa);
+		expect(w.syllables.map((s) => s.cyrillic).join('')).toBe(word);
 	});
 });

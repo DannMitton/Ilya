@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Language } from '$lib/i18n';
+	import { scrollStops } from '$lib/scroll-stops';
 	// Lane 136: the GUIDE's and LEARN's own parts (rows, steps, entries, cards), global, beside this file's shared rules.
 	import '../Reading/reading-screens.css';
 
@@ -13,7 +14,7 @@
 </script>
 
 <article class="reading-paper" lang={language === 'fr' ? 'fr' : 'en'}>
-	<div class="reading-inner">
+	<div class="reading-inner" use:scrollStops>
 		{@render content()}
 	</div>
 </article>
@@ -188,7 +189,7 @@
 	}
 
 	.reading-paper .reading-inner :global(.band-learn .band-kicker) {
-		color: var(--ochre-ink);
+		color: color-mix(in srgb, var(--ochre-ink) 84%, black); /* #5E3E00: 4.86:1 on the deepest step, where ochre ink is 3.94 (lane 192) */
 	}
 
 	.reading-paper .reading-inner :global(.chapter-band .band-deck),

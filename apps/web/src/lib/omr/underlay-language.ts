@@ -38,6 +38,13 @@ function lettersOf(word: string): string {
 }
 
 /**
+ * A hard sign after a vowel letter, which no Russian spelling has, old or new. A row of piano chords on their ledger lines can
+ * read as «яъ яъ яъ», and with the final ъ taken off as an old spelling's each is the word «я»: Rachmaninoff op. 4 no. 4 lost
+ * «но ты поёшь, и предо-» to such a row (lane 190).
+ */
+const HARD_SIGN_AFTER_VOWEL = /[аеёиіоуыэюяѣѵ]ъ/u;
+
+/**
  * Whether the dictionary holds the word: null for a word of fewer than
  * `MIN_LETTERS` letters, which counts toward nothing; else true or false.
  * `isWord` is asked for the word's letters in lower case, and, where the word
@@ -46,6 +53,7 @@ function lettersOf(word: string): string {
 export function wordKnown(word: string, isWord: (word: string) => boolean): boolean | null {
 	const letters = lettersOf(word);
 	if ([...letters].length < MIN_LETTERS) return null;
+	if (HARD_SIGN_AFTER_VOWEL.test(letters)) return false;
 	return isWord(letters) || (letters.includes('ё') && isWord(letters.replace(/ё/g, 'е')));
 }
 

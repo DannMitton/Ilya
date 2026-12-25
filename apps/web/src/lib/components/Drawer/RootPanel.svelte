@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t, type Language } from '$lib/i18n';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 import SongList from './SongList.svelte';
 import StationHeader from './StationHeader.svelte';
 import type { SongRow } from '$lib/library/songs';
@@ -56,6 +57,8 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 		onexport: () => void;
 		onimport: () => void;
 		onexportall: () => void;
+		/** What the last export or import has to say, an error first. Drawn under the buttons it answers (lane 201). */
+		notices?: readonly string[];
 		/**
 		 * Ilya 2027: the device holds a voice or glossary words, which Export
 		 * everything carries and Export this song does not, so the two buttons
@@ -71,9 +74,13 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 			songs: SongRow[];
 			activeId: string;
 			plural: boolean;
+			closed: boolean;
 			error: string | null;
 			/** N.67 step 6: what a row says when its record cannot be read. */
 			unreadable: string;
+			/** The same, under a song that is not the open one. */
+			/** What this browser may do to the library. */
+			notes: readonly string[];
 			/** N.67 step 6: what a row says when a newer Ilya wrote it. */
 			newerIlya: string;
 			onopen: (id: string) => void;
@@ -95,6 +102,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 		onexport,
 		onimport,
 		onexportall,
+		notices = [],
 		holdsMore = false,
 		songLibrary,
 		sections,
@@ -122,8 +130,10 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	songs={songLibrary.songs}
 	activeId={songLibrary.activeId}
 	plural={songLibrary.plural}
+	closed={songLibrary.closed}
 	error={songLibrary.error}
 	unreadable={songLibrary.unreadable}
+	notes={songLibrary.notes}
 	newerIlya={songLibrary.newerIlya}
 	onopen={songLibrary.onopen}
 	onnew={songLibrary.onnew}
@@ -180,6 +190,10 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 		<button class="action-btn btn-ghost" onclick={onexport}>{t('binder.export', language)}</button>
 		<button class="action-btn btn-ghost" onclick={onimport}>{t('binder.import', language)}</button>
 	</div>
+	<!-- The region stands before it has anything to say, so a screen reader hears the message arrive. -->
+	<div class="output-notices" role="status">
+		{#each notices as notice}<p><IlyaName text={notice} /></p>{/each}
+	</div>
 	</div>
 	{/if}
 </div>
@@ -205,6 +219,9 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: 6px;
+	}
+	.output-notices p {
+		margin: 8px 0 0;
 	}
 	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
 	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s

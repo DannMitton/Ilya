@@ -31,6 +31,7 @@
 import { kindOf, type Seat, type Token } from './underlay-seat';
 import { letterBoxes, VOWEL, type VowelBoxCounts } from './underlay-units';
 import { sewWords } from './underlay-words';
+import { endsWord } from './word-ends';
 
 /** A run of non-letters (and no mark) between two letters. */
 const INTERNAL = /(?<=[\p{L}\p{M}])[^\p{L}\p{M}]+(?=[\p{L}\p{M}])/u;
@@ -67,6 +68,9 @@ export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}
 			continue;
 		}
 		const parts = text.split(INTERNAL).filter((p) => p !== '');
+		// A mark that ends a word ends it inside a box too: «рывомъ,какъ» is two words, and no hyphen joins them (`word-ends.ts`).
+		const marks = text.match(new RegExp(INTERNAL, 'gu')) ?? [];
+		const joint = (i: number): string => (endsWord(marks[i] ?? '', parts[i + 1]) ? marks[i].trim() : '-');
 		if (parts.length === 1) {
 			out.push({ ...token, text });
 			continue;
@@ -83,7 +87,7 @@ export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}
 		let x = token.x0;
 		let at = 0;
 		parts.forEach((p, i) => {
-			const label = i < parts.length - 1 ? `${p}-` : p;
+			const label = i < parts.length - 1 ? `${p}${joint(i)}` : p;
 			const mine = own ? own.slice(at, at + letters(p)) : [];
 			at += letters(p);
 			if (own && mine.length > 0) {

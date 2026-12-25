@@ -10,8 +10,8 @@
  * render score (`renderScoreOf`, `@ilya/score-parser`) in place of the notated
  * one, with each later verse built the way verse 1 is: its own view
  * (`verseView`), its own underlay resolvers, its own analysis, keyed by derived
- * ids. No pairings, no blanks, no transcribed lines: those belong to verse 1
- * (lane B).
+ * ids. A later verse's note that the singer's map holds (`score/word-line.ts`)
+ * draws from it, as verse 1's does (lane B, 2026-12-24).
  *
  * Agrees with: `MarkupPane.svelte` (verse 1's live channels), `render-score.ts`
  * (the derived id form `<id>~v<k>`), and `render-seam.ts` (what the page does to
@@ -34,6 +34,8 @@ import {
 import { applyNotationPreferences, type NotationPreferences } from '@ilya/phonology';
 import { verseResolvers } from '$lib/analysis/verse-resolvers';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
+import { mirroredIds } from '$lib/score/word-line';
+import { withPairedVowel, type DrawnUnderlay, type PairingMap } from '$lib/score/pairings';
 import type { EngravingValues } from '$lib/score/engraving';
 import { t, type Language } from '$lib/i18n';
 
@@ -51,6 +53,10 @@ export interface VerseBuild {
 	profile: VoiceProfileSnapshot;
 	notationPrefs: NotationPreferences;
 	openSyllabification: boolean;
+	/** The placements, every verse's, with what each draws and the notes that draw nothing: MELODY's own, for verse 1 and here alike. */
+	pairings?: PairingMap;
+	drawnUnderlay?: DrawnUnderlay;
+	blankUnderlay?: ReadonlySet<string>;
 }
 
 export interface MelodyPagesInput {
@@ -78,13 +84,16 @@ export interface MelodyPages extends PaginatedScore {
 	analyzed: AnalyzedScore;
 	/** The withheld set the pages were drawn from, later verses included; undefined when nothing is withheld. */
 	withheld: ReadonlySet<string> | undefined;
+	/** The five channels the pages were drawn from, later verses included under derived ids: the Loupe reads one verse's (`channelsOfPlace`). */
+	channels: MelodyChannels;
 }
 
 /** One later verse's analysis and five channels, keyed by derived ids (D5). */
 function laterVerse(score: ParsedScore, lyricNumber: number, place: number, build: VerseBuild) {
 	const { view, resolvers } = verseResolvers(score, lyricNumber, build.openSyllabification);
 	const analysisScore = scoreInPerformanceOrder(view).score;
-	const analysed = resolveAdvice(analyzeScore(analysisScore, build.profile, resolvers.vowel));
+	const vowel = withPairedVowel((ev: { id: string; own: Parameters<typeof resolvers.vowel>[0] }) => resolvers.vowel(ev.own), build.pairings, build.drawnUnderlay);
+	const analysed = resolveAdvice(analyzeScore(analysisScore, build.profile, (ev) => vowel({ id: derivedId(ev.id, place), own: ev })));
 	const events: AnalyzedScore['events'] = {};
 	for (const [id, ev] of Object.entries(analysed.events)) events[derivedId(id, place)] = { ...ev, eventId: derivedId(id, place) };
 	const ipa: Record<string, string> = {};
@@ -92,6 +101,13 @@ function laterVerse(score: ParsedScore, lyricNumber: number, place: number, buil
 	const withheld = new Set<string>();
 	for (const ev of view.vocalLine) {
 		const id = derivedId(ev.id, place);
+		// The singer's syllable outranks the reading, its withholding included (R7); its Cyrillic is already in MELODY's own channel.
+		const placed = build.pairings?.[id];
+		if (placed?.kind === 'syllable') {
+			ipa[id] = applyNotationPreferences(build.drawnUnderlay?.[id]?.ipa ?? placed.ipa, build.notationPrefs, true);
+			continue;
+		}
+		if (build.blankUnderlay?.has(id)) continue; // it draws nothing: the empty strings are in MELODY's own channels
 		const sound = resolvers.ipa(ev);
 		if (sound) ipa[id] = applyNotationPreferences(sound, build.notationPrefs, true);
 		const modern = resolvers.cyrillic?.(ev);
@@ -130,7 +146,7 @@ export function paginateMelody(i: MelodyPagesInput): MelodyPages {
 			...(c.sylTypePreview ? { sylTypePreview: c.sylTypePreview } : {}),
 			...(c.melismaPreview ? { melismaPreview: c.melismaPreview } : {}),
 		});
-		return { ...out, render, analyzed: i.analyzed, withheld: c.withheldIpa };
+		return { ...out, render, analyzed: i.analyzed, withheld: c.withheldIpa, channels: c };
 	}
 	// A strophic song: verse 1's channels plus each later verse's, under derived ids.
 	const events = { ...i.analyzed.events };
@@ -144,11 +160,12 @@ export function paginateMelody(i: MelodyPagesInput): MelodyPages {
 		Object.assign(cyr, v.cyr);
 		for (const id of v.withheld) withheld.add(id);
 	}
-	// A live later-pass bar that carries verse 1's own one-line words (a second ending) draws them from verse 1's channels under the bare id,
-	// so a correction made there (a placed syllable, a spelling, a melisma) reaches the page. The later verse's own channels are dropped for it.
+	// A later-pass copy of a bar of one line (a refrain, a second ending) draws verse 1's own words from verse 1's channels under the bare id,
+	// so a correction made there (a placed syllable, a spelling, a melisma) reaches every copy. The later verse's own channels are dropped for it.
 	const sylType = c.sylTypePreview ? { ...c.sylTypePreview } : undefined;
 	const melisma = c.melismaPreview ? new Set(c.melismaPreview) : undefined;
-	for (const id of render.liveVerse1Ids) {
+	for (const id of mirroredIds(i.score, render)) {
+		if (!c.ipaPreview && !render.liveVerse1Ids.has(id)) continue; // verse 1 transcribes nothing: a refrain's copy keeps its own reading
 		const bare = id.replace(/~v\d+/, '');
 		delete ipa[id];
 		delete cyr[id];
@@ -158,19 +175,24 @@ export function paginateMelody(i: MelodyPagesInput): MelodyPages {
 		if (c.withheldIpa?.has(bare)) withheld.add(id);
 		if (sylType && c.sylTypePreview && bare in c.sylTypePreview) sylType[id] = c.sylTypePreview[bare];
 		if (melisma && c.melismaPreview?.has(bare)) melisma.add(id);
+		delete events[id];
+		if (i.analyzed.events[bare]) events[id] = { ...i.analyzed.events[bare], eventId: id };
 	}
-	const out = paginateScore(render.score, { ...i.analyzed, events }, {
-		...base,
+	const channels: MelodyChannels = {
 		ipaPreview: ipa,
 		cyrPreview: cyr,
 		...(withheld.size > 0 ? { withheldIpa: withheld } : {}),
 		...(sylType ? { sylTypePreview: sylType } : {}),
 		...(melisma ? { melismaPreview: melisma } : {}),
+	};
+	const out = paginateScore(render.score, { ...i.analyzed, events }, {
+		...base,
+		...channels,
 		breakRunsAt: render.boundaries,
 		seam: systemSeam(render.bars, {
 			label: (place) => t('markup.verseLabel', lang).replace('%s', String(place)),
 			tag: (bar, place) => t('markup.verseTag', lang).replace('%m', bar).replace('%v', String(place)),
 		}, render.liveIds),
 	});
-	return { ...out, render, analyzed: { ...i.analyzed, events }, withheld: withheld.size > 0 ? withheld : undefined };
+	return { ...out, render, analyzed: { ...i.analyzed, events }, withheld: withheld.size > 0 ? withheld : undefined, channels };
 }

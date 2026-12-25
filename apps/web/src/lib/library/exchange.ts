@@ -19,7 +19,7 @@
  * on the result, and every caller has something to say about it.
  */
 import { autoName, binderFileName, buildBinder, type BinderFailure, type BinderSettings, type BinderSong } from './binder';
-import { placeholderName, uniqueName } from './songs';
+import { placeholderName, uniqueName, withWholeName } from './songs';
 import type { SongSummary, SourceBytes } from './driver';
 import type { LoadResult, SongRecord } from './types';
 
@@ -43,6 +43,8 @@ export interface ExportDeps {
 	 * (`SongDocument.readOnly`). Then the vault's answer is taken for it as well.
 	 */
 	openReadOnly?: boolean;
+	/** The open song's score where no save has written it yet, `null` where the singer cleared it (`SongDocument.unsavedSource`). */
+	openSource?: SourceBytes | null;
 	/**
 	 * THE WHOLE LOAD RESULT, not the record alone.
 	 *
@@ -120,7 +122,8 @@ export async function exportBinder(deps: ExportDeps): Promise<ExportResult> {
 				continue;
 			}
 			const record = live ? deps.openRecord : loaded.record;
-			const source = await deps.loadSource(id);
+			// A refused save leaves the new score here alone, and the vault would hand back the old one, or none.
+			const source = live && deps.openSource !== undefined ? deps.openSource : await deps.loadSource(id);
 			// THE SINGER'S NAME WINS. Recomputing an auto-name here would ignore a
 			// rename, which is the one thing the library door exists to let them do.
 			const name = record.name || autoName(record, deps.today, deps.untitled);
@@ -203,6 +206,8 @@ export interface ImportDeps {
 	 * is written, and the caller has said by omission that it accepts that.
 	 */
 	salvage?: (raw: unknown, id: string, source: SourceBytes | null) => Promise<{ ok: boolean }>;
+	/** Keep a copy of the stored song before the file's takes its place (`PluralStore.setAside`). Where it refuses, the stored song stays. */
+	setAside?: (id: string) => Promise<{ ok: boolean }>;
 	ask: (collision: Collision) => Promise<CollisionAnswer>;
 	newId: () => string;
 	/** The song the singer is in, which is the only one a reload can be owed to. */
@@ -210,7 +215,7 @@ export interface ImportDeps {
 }
 
 export interface ImportOutcome {
-	/** Songs the library did not have before: fresh arrivals and kept-both copies. */
+	/** Songs the library did not have before: fresh arrivals, kept-both copies, and songs that came back over a stored one Ilya couldn't read. */
 	added: number;
 	/** Songs whose stored version was overwritten by the file's. */
 	replaced: number;
@@ -289,11 +294,36 @@ export async function importBinder(deps: ImportDeps): Promise<ImportOutcome> {
 		return true;
 	};
 
-	for (const incoming of deps.songs) {
+	/** Write the file's song over the stored one. One that Ilya can't make sense of is set aside first. */
+	const replace = async (mine: SongSummary, incoming: BinderSong): Promise<boolean> => {
+		// A song the browser itself can't read has nothing to copy, and the singer was asked about it.
+		if (deps.setAside && (mine.readFailure === 'malformed' || mine.readFailure === 'newer-schema')) {
+			const kept = await deps.setAside(mine.id).catch(() => ({ ok: false }));
+			if (!kept.ok) {
+				outcome.failed = true;
+				return false;
+			}
+		}
+		return write(incoming.record, incoming.source, incoming.raw);
+	};
+
+	for (const song of deps.songs) {
+		// A backup from before 2026-12-25 can hold a song named by its first letter. One that could not be read stays exactly as it is.
+		const incoming = song.raw === undefined ? { ...song, record: withWholeName(song.record, [...byId.values()]) } : song;
 		const mine = byId.get(incoming.record.id);
 
 		if (!mine) {
 			if (await write(incoming.record, incoming.source, incoming.raw)) outcome.added++;
+			continue;
+		}
+
+		// The stored one can't be read, and this one can: there is nothing to choose between, and `song.unreadable` sent the
+		// singer here to bring the song back. A copy that can't be read either, or a song a newer Ilya wrote, is still asked about.
+		if (mine.readFailure === 'malformed' && incoming.raw === undefined) {
+			if (await replace(mine, incoming)) {
+				outcome.added++;
+				if (incoming.record.id === deps.openId) outcome.replacedOpen = true;
+			}
 			continue;
 		}
 
@@ -315,7 +345,7 @@ export async function importBinder(deps: ImportDeps): Promise<ImportOutcome> {
 			// bytes and `undefined` leaves them; handing `undefined` here would
 			// leave the old score attached to the new record, which is the chimera
 			// N.67 step 4a exists to prevent.
-			if (await write(incoming.record, incoming.source, incoming.raw)) {
+			if (await replace(mine, incoming)) {
 				outcome.replaced++;
 				if (incoming.record.id === deps.openId) outcome.replacedOpen = true;
 			}
@@ -346,11 +376,9 @@ export function keepBoth(
 ): [SongRecord, SourceBytes | null, unknown] {
 	// An unnamed song has nothing to number; the list draws it a placeholder.
 	const base = incoming.record.name || incoming.name;
-	const record: SongRecord = {
-		...incoming.record,
-		id,
-		name: base === '' ? '' : uniqueName(base, takenNames),
-	};
+	const name = base === '' ? '' : uniqueName(base, takenNames);
+	const { namedBy } = incoming.record;
+	const record: SongRecord = { ...incoming.record, id, name, ...(namedBy?.name === base ? { namedBy: { ...namedBy, name } } : {}) };
 	const source = incoming.source ? { ...incoming.source, songId: id } : null;
 	// N.67 step 6. THE COPY OF AN UNREADABLE SONG IS STILL UNREADABLE, and its
 	// raw value is re-identified for exactly the reason the source bytes are:
@@ -367,7 +395,7 @@ export function keepBoth(
 /* ── What the singer is told ────────────────────────────────────── */
 
 /**
- * FIVE CONDITIONS, THREE SENTENCES.
+ * FIVE CONDITIONS, THREE SENTENCES. A file named .ilya that does not open is a backup cut short, so it is damaged, not somebody else's.
  *
  * To a singer, "not an archive" and "an archive that is not Ilya's" are one
  * situation, and "no songs" and "damaged" are another. All three sentences end
@@ -395,7 +423,8 @@ export function collisionName(collision: Collision, untitled: string): string {
 	return placeholderName(collision.mine.createdAt, untitled);
 }
 
-export function binderFailureKey(reason: BinderFailure): string {
+export function binderFailureKey(reason: BinderFailure, fileName = ''): string {
+	if (reason === 'not-a-zip' && /\.ilya$/i.test(fileName)) return 'binder.err.damaged';
 	if (reason === 'newer-schema') return 'binder.err.newer';
 	if (reason === 'not-a-zip' || reason === 'not-a-binder') return 'binder.err.notIlya';
 	return 'binder.err.damaged';

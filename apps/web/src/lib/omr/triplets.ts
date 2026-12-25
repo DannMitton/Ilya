@@ -67,6 +67,12 @@
  * a bar that adds up (Dann, 2026-10-08 15:50, `OPEN.md`, THE CORRECTIONS
  * REDESIGN, item 5).
  *
+ * Lane 195 (2026-12-24): rule 3 also acts on a bar too short, in compound
+ * metre, where the page has been read and the piano's staves fill the bar, so
+ * that the metre is not what is wrong (Blumenfeld op. 42 no. 2, bar 16, two
+ * duplets in 9/8). It reads the older duplet too, two halves in the space of
+ * three quarters in 6/4 (*Sunless* 1, bar 17): 4:3 in quarters, printed 2.
+ *
  * The bar check: whatever the page and the rules make of a bar is kept only
  * where the bar then fits its metre; otherwise the bar is left as homr wrote
  * it (the desk, row 56: "Where a read digit does not make the bar fit it,
@@ -88,6 +94,8 @@
  * Works on the text of one measure's children, as `join-pages.ts` does,
  * so it runs the same in the browser and in vitest.
  */
+
+import type { BeamCount } from './beam-count';
 
 /** A fraction of a whole note, kept in lowest terms. */
 interface Frac {
@@ -117,6 +125,8 @@ const TYPE: Record<string, Frac> = {
 	'32nd': { n: 1, d: 32 },
 	'64th': { n: 1, d: 64 },
 };
+
+const HALF_OF: Record<string, string> = { breve: 'whole', whole: 'half', half: 'quarter', quarter: 'eighth', eighth: '16th', '16th': '32nd', '32nd': '64th' };
 
 /** The metre in force, as MusicXML states it: `<beats>` over `<beat-type>`. */
 export interface Metre {
@@ -158,7 +168,16 @@ interface Read {
 export interface Ratio {
 	n: number;
 	m: number;
+	/** The m notes are of the next smaller value: two halves in the space of three quarters, the older way to print a duplet in 6/4. */
+	halved?: true;
+	/** The number printed, where it is not n: a triplet inside a triplet is nine in the space of four, printed 3. */
+	printed?: number;
+	/** The value the number counts, where it is not the note's own: seven sixteenths under one 3 are a triplet of eighths. */
+	of?: string;
 }
+
+/** What a tuplet does to a note's length: m/n, or half of that where the m notes are of the next smaller value. */
+const shrink = (r: Ratio): Frac => fr(r.m, r.halved ? 2 * r.n : r.n);
 
 function readNote(note: string): Read | null {
 	const type = /<type>\s*([^<\s]+)\s*<\/type>/.exec(note)?.[1];
@@ -183,7 +202,7 @@ function readNote(note: string): Read | null {
 	return { written, printed: base, dotted: dots > 0, ratio };
 }
 
-const sameRatio = (a: Ratio | null, b: Ratio | null): boolean => (a === null ? b === null : b !== null && a.n === b.n && a.m === b.m);
+const sameRatio = (a: Ratio | null, b: Ratio | null): boolean => (a === null ? b === null : b !== null && a.n === b.n && a.m === b.m && a.halved === b.halved);
 const TRIPLET_RATIO: Ratio = { n: 3, m: 2 };
 
 /** True when `time` is a whole number of `span`s. */
@@ -241,7 +260,7 @@ function onlyRunsThatFill(
 		for (const ratio of ratios) {
 			const run = notes.slice(i, i + ratio.n);
 			if (!isRun(run, ratio.n, ratio) || !allowed(i, ratio)) continue;
-			const span = mul(run[0].printed, { n: ratio.m, d: 1 });
+			const span = mul(run[0].printed, fr(ratio.m, ratio.halved ? 2 : 1));
 			if (onMultipleOf(time, span)) walk(i + ratio.n, add(time, span), [...runs, { start: i, ratio }]);
 		}
 	};
@@ -259,14 +278,26 @@ function onlyRunsThatFill(
 export interface PageReading {
 	numbers: { n: number; m: number | null; at: number }[];
 	marksAt: number[];
+	/** Where a mark a little wider than a numeral stands above the staff. Asked only over a bar too short that the piano fills, and beside a number read in the same bar. */
+	wideAt?: number[];
+	/** Where a 3 stands over a mark of its own size. */
+	nestedAt?: number[];
+	/** The beams on each side of each note. */
+	beams?: BeamCount[];
 }
 export type PageLook = (notes: readonly string[]) => PageReading | null;
 
 /** The note with an n:m time-modification after its `<type>` and dots, and its duration scaled by `scale` and by m/n. */
 function makeTuplet(note: string, scale: number, ratio: Ratio): string {
 	const dur = Number(/<duration>\s*(\d+)\s*<\/duration>/.exec(note)?.[1]);
-	let out = note.replace(/<duration>\s*\d+\s*<\/duration>/, `<duration>${(dur * scale * ratio.m) / ratio.n}</duration>`);
-	const tm = `<time-modification><actual-notes>${ratio.n}</actual-notes><normal-notes>${ratio.m}</normal-notes></time-modification>`;
+	const by = shrink(ratio);
+	let out = note.replace(/<duration>\s*\d+\s*<\/duration>/, `<duration>${(dur * scale * by.n) / by.d}</duration>`);
+	// MusicXML counts both sides in one value: two halves for three quarters are four quarters for three, and the number printed is still 2.
+	const smaller = ratio.halved ? HALF_OF[/<type>\s*([^<\s]+)/.exec(note)?.[1] ?? ''] : undefined;
+	const counted = smaller ?? ratio.of;
+	const tm = `<time-modification><actual-notes>${ratio.halved ? 2 * ratio.n : ratio.n}</actual-notes><normal-notes>${ratio.m}</normal-notes>${counted ? `<normal-type>${counted}</normal-type>` : ''}</time-modification>`;
+	const printed = smaller ? ratio.n : ratio.printed;
+	if (printed) out = out.replace('</note>', `<notations><tuplet><tuplet-actual><tuplet-number>${printed}</tuplet-number></tuplet-actual></tuplet></notations></note>`);
 	out = out.replace(/(<type>[^<]*<\/type>(?:\s*<dot\s*\/>)*)/, `$1${tm}`);
 	return out;
 }
@@ -276,16 +307,17 @@ function scaleDuration(text: string, scale: number): string {
 	return text.replace(/<duration>\s*(\d+)\s*<\/duration>/, (_m, d) => `<duration>${Number(d) * scale}</duration>`);
 }
 
-/** The ratios rules 2 and 3 may read without the page: 3:2, and the duplet and quadruplet in compound metre. */
+/** The ratios rule 3 may read, and rule 2 in 3:2: the triplet, and in compound metre the duplet, in both its printings, and the quadruplet. */
 function ruleRatios(metre: Metre): Ratio[] {
-	return compound(metre) ? [TRIPLET_RATIO, { n: 2, m: 3 }, { n: 4, m: 3 }] : [TRIPLET_RATIO];
+	return compound(metre) ? [TRIPLET_RATIO, { n: 2, m: 3 }, { n: 2, m: 3, halved: true }, { n: 4, m: 3 }] : [TRIPLET_RATIO];
 }
 
 /**
  * Applies the page and the three rules to one bar's children (each child a
  * whole element's text, as `join-pages.ts` keeps them). `metre` is the metre
  * in force in the bar, `divisions` the divisions in force, and `statesMetre`
- * whether the bar states a `<time>` of its own.
+ * whether the bar states a `<time>` of its own. `pianoFills`: every other staff
+ * comes to the metre in this bar (`staffLengths`, `metre-witness.ts`).
  */
 export function completeTriplets(
 	children: readonly string[],
@@ -293,6 +325,7 @@ export function completeTriplets(
 	divisions: number | null,
 	statesMetre: boolean,
 	look?: PageLook,
+	pianoFills = false,
 ): TripletResult {
 	const unchanged: TripletResult = { children: [...children], rule: null, divisions: null };
 	if (!metre || !divisions || statesMetre) return unchanged;
@@ -351,7 +384,7 @@ export function completeTriplets(
 			const s0 = runUnder(at, { n, m: 0 });
 			if (s0 >= 0) {
 				const run = notes.slice(s0, s0 + n);
-				const others = notes.reduce((s, r, i) => (i >= s0 && i < s0 + n ? s : add(s, byPage[i] ? mul(r.written, fr(byPage[i]!.m, byPage[i]!.n)) : r.written)), ZERO);
+				const others = notes.reduce((s, r, i) => (i >= s0 && i < s0 + n ? s : add(s, byPage[i] ? mul(r.written, shrink(byPage[i]!)) : r.written)), ZERO);
 				const left = add(bar, mul(others, { n: -1, d: 1 }));
 				const space = mul(left, fr(run[0].printed.d, run[0].printed.n));
 				const m = space.d === 1 ? space.n : 0;
@@ -362,7 +395,7 @@ export function completeTriplets(
 			rule = 'page';
 			notes = notes.map((r, i) => {
 				const ratio = byPage[i];
-				return ratio ? { ...r, written: mul(r.written, fr(ratio.m, ratio.n)), ratio } : r;
+				return ratio ? { ...r, written: mul(r.written, shrink(ratio)), ratio } : r;
 			});
 			total = notes.reduce((s, r) => add(s, r.written), ZERO);
 		}
@@ -370,9 +403,12 @@ export function completeTriplets(
 	const plain = notes.filter((r) => r.ratio === null);
 	let change: (Ratio | null)[] = byPage.slice();
 	// Grace notes keep the rules off a bar unless the page has been read over it.
-	if ((!hasGrace || reading !== null) && plain.length > 0 && gt(total, bar)) {
+	// A bar too short is rule 3's alone, and only with the page read: a duplet or a quadruplet missed in compound metre leaves the bar short,
+	// and the piano's staves say that the metre is not what is wrong.
+	const long = gt(total, bar);
+	if ((!hasGrace || reading !== null) && plain.length > 0 && (long || (pianoFills && reading !== null && compound(metre) && !eq(total, bar)))) {
 		let completed: 1 | 2 | 3 | null = null;
-		if (!plain.some((r) => r.dotted)) {
+		if (long && !plain.some((r) => r.dotted)) {
 			const marked = notes.filter((r) => r.ratio !== null);
 			if (marked.length === 0) {
 				if (eq(total, mul(bar, THREE_HALVES))) {
@@ -393,7 +429,7 @@ export function completeTriplets(
 			// Where the page has been read over the bar, rule 3 chooses only among runs with
 			// a mark the size of a numeral over their middle, where a printed number stands.
 			const marked = (start: number, ratio: Ratio) =>
-				reading === null || reading.marksAt.some((a) => Math.abs(a - (start + (ratio.n - 1) / 2)) <= 0.6);
+				reading === null || [...reading.marksAt, ...(long && reading.numbers.length === 0 ? [] : (reading.wideAt ?? []))].some((a) => Math.abs(a - (start + (ratio.n - 1) / 2)) <= 0.6);
 			const runs = onlyRunsThatFill(notes, bar, ruleRatios(metre), marked);
 			if (runs !== null) {
 				completed = 3;
@@ -408,15 +444,22 @@ export function completeTriplets(
 	}
 	if (rule === null) return unchanged;
 	// The bar check: whatever the page and the rules make of the bar is kept only where it then fits the metre.
-	const after = notes.reduce((s, r, i) => add(s, change[i] && !byPage[i] ? mul(r.written, fr(change[i]!.m, change[i]!.n)) : r.written), ZERO);
+	const after = notes.reduce((s, r, i) => add(s, change[i] && !byPage[i] ? mul(r.written, shrink(change[i]!)) : r.written), ZERO);
 	if (!eq(after, bar)) return unchanged;
+	return { ...withRatios(children, change, divisions), rule };
+}
+
+/** The bar's children with each sounding note made the tuplet given for it, and the divisions they then run in, or null where those stay. */
+export function withRatios(children: readonly string[], change: readonly (Ratio | null)[], divisions: number): { children: string[]; divisions: number | null } {
+	const sounding = children.filter((t) => TIMED.test(t) && !/<grace[\s/>]/.test(t));
 	// Each changed duration times m/n must be a whole number of divisions: else every duration is multiplied first.
 	let scale = 1;
 	sounding.forEach((t, i) => {
 		const ratio = change[i];
 		if (!ratio) return;
 		const d = Number(/<duration>\s*(\d+)\s*<\/duration>/.exec(t)?.[1]);
-		const need = ratio.n / gcd(d * ratio.m, ratio.n);
+		const by = shrink(ratio);
+		const need = by.d / gcd(d * by.n, by.d);
 		scale = (scale * need) / gcd(scale, need);
 	});
 	let k = 0;
@@ -427,8 +470,8 @@ export function completeTriplets(
 		const ratio = change[i];
 		return ratio ? makeTuplet(t, scale, ratio) : scaleDuration(t, scale);
 	});
-	if (scale === 1) return { children: out, rule, divisions: null };
+	if (scale === 1) return { children: out, divisions: null };
 	const first = out.findIndex((t) => TIMED.test(t));
 	out.splice(first, 0, `<attributes><divisions>${divisions * scale}</divisions></attributes>`);
-	return { children: out, rule, divisions: divisions * scale };
+	return { children: out, divisions: divisions * scale };
 }

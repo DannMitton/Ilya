@@ -93,13 +93,13 @@
 	import { profileSubtitle } from './subtitle';
 	import { loadNotationFont, type LoadedNotationFont } from '$lib/score/notation-fonts';
 	import { drawCrossingRings, selectionAnchor } from '$lib/score/crossing-ring';
-	import { entryGroup, RING_RADIUS, ringBox } from '$lib/score/selection-ring';
+	import { entryGroup, RING_RADIUS, ringBox } from '$lib/score/selection-ring'; import { bareId, wordLine } from '$lib/score/word-line';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
 	import { melodyWatch, sungSearchScore } from '$lib/analysis/sung-reading';
 	import { createNoteKeys, noteNames, seatNotes } from './note-keys';
 	import { gateBand, gatedLines } from '$lib/analysis/gates';
 	import NotesColumn from './NotesColumn.svelte';
-	import ScoreControls from '$lib/score/ScoreControls.svelte';
+	import ScoreControls from '$lib/score/ScoreControls.svelte'; import KeySignatureTap from './KeySignatureTap.svelte';
 	import { planNotes, type NotesMeasure } from './notes-pages';
 
 	interface Props {
@@ -314,7 +314,7 @@
 		if (!pick) return;
 		const handler = (e: MouseEvent) => {
 			const el = (e.target as Element | null)?.closest?.('[data-hit], [data-verse-hit]');
-			const id = (el?.getAttribute('data-hit') ?? el?.getAttribute('data-verse-hit'))?.replace(/~v\d+/, ''); // a tap on a later-pass copy picks its source note
+			const id = el?.getAttribute('data-hit') ?? el?.getAttribute('data-verse-hit'); // a later verse's copy names its verse (`score/verse-place.svelte.ts`)
 			if (id) pick(id);
 		};
 		document.addEventListener('click', handler);
@@ -322,7 +322,7 @@
 	});
 	// Must-fix 6 (2026-12-14): the notes from the keyboard, focus into the Loupe and back to the note (`note-keys.ts`).
 	let scoreEl: HTMLElement | null = $state(null), noteKeys: ReturnType<typeof createNoteKeys> | null = null;
-	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { pick: (id, open) => pick(id.replace(/~v\d+/, ''), open) })); return () => keys.destroy(); });
+	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { pick })); return () => keys.destroy(); });
 	$effect(() => { const id = selectedEventId; if (id) noteKeys?.follow(id); else noteKeys?.back(); });
 
 	// N.92, the selection state. Applied to the INJECTED SVG from here rather
@@ -360,14 +360,14 @@
 			for (const el of page.querySelectorAll('[data-selection-ring]')) el.remove();
 		}
 		if (!id) return;
-		const hit = root.querySelector(`[data-hit="${CSS.escape(id)}"]`);
+		const on = (hitId: string) => root.querySelector(`.markup-paper-container :is([data-hit="${CSS.escape(hitId)}"], [data-verse-hit="${CSS.escape(hitId)}"])`), hit = on(id) ?? on(bareId(id));
 		if (!hit) return;
 		const group = entryGroup(hit); // a note's, or a rest's (calm-loupe slice 7)
 		if (!group) return;
 		group.setAttribute('data-note-selected', '');
 
-		const sysEl = group.closest('[data-system]');
-		const box = ringBox(hit, group, id);
+		const sysEl = group.closest('[data-system], [data-verse-system]');
+		const box = ringBox(hit, group, hit.getAttribute('data-hit') ?? id);
 		if (!sysEl || !box) return;
 
 		const ring = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -569,13 +569,13 @@
 	// (rows 47, 127, 144): the analysis and the render read the same place. Non-destructive.
 	const reading = $derived(readingClef(parsed, adapted.snapshot.range, octaveReading, voiceType));
 	const { suggestedShift, shift: octaveShift } = $derived(reading);
-	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, octaveShift) : parsed);
+	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, reading.byBar ?? octaveShift) : parsed);
 	// N.94: the key, at the same seam, over the octave (`transposition-ruler-state.svelte.ts`).
 	const readingScore = $derived(printedReading && (keyRuler?.draw(printedReading) ?? printedReading));
 	// ROW 47: the long notice (`profile.octaveNotice`, approved by Dann 2026-07-18) is retired;
 	// the quiet line replaces it, shown wherever a shift WOULD apply (Dann, 2026-10-08).
 	const octaveLine = $derived(
-		suggestedShift !== 0 ? { shift: suggestedShift < 0 ? (-1 as const) : (1 as const), applied: octaveShift !== 0, basis: reading.basis } : null,
+		suggestedShift !== 0 ? { shift: suggestedShift < 0 ? (-1 as const) : (1 as const), applied: octaveShift !== 0, basis: reading.basis, part: reading.part } : null,
 	);
 
 	// ── Performance order for the analysis path (M0 jump-family wiring) ───
@@ -702,7 +702,7 @@
 	   here for `cyrPreview`'s own reason: this component holds `pairings`, and
 	   a prop carrying a projection of that map could go stale against it. */
 	const sylTypePreview = $derived(
-		pairedSyllableType(pairings, readingScore?.vocalLine.map((ev) => ev.id)),
+		pairedSyllableType(pairings, readingScore ? wordLine(readingScore).vocalLine.map((ev) => ev.id) : undefined),
 	);
 
 	/* N.113. THE SINGER'S MELISMA, as its own channel to the renderer.
@@ -784,13 +784,7 @@
 	const showWithheld = $derived(!adapted.completeness.formants);
 	const withheld = $derived({
 		heading: T('profile.withheld.heading'),
-		lede: T('profile.withheld.lede'),
-		items: [
-			T('profile.withheld.item1'),
-			T('profile.withheld.item2'),
-			T('profile.withheld.item3')
-		],
-		close: T('profile.withheld.close')
+		lede: T('profile.withheld.lede')
 	});
 
 	// The broad-analysis legend text (§B.5): composed from localized parts by
@@ -810,7 +804,7 @@
 					engraving,
 					channels: { ipaPreview, withheldIpa, cyrPreview, sylTypePreview, melismaPreview },
 					font: notationFont ? { prepared: notationFont.prepared, family: notationFont.family } : undefined,
-					verses: { profile: adapted.snapshot, notationPrefs, openSyllabification }, language,
+					verses: { profile: adapted.snapshot, notationPrefs, openSyllabification, pairings, drawnUnderlay, blankUnderlay }, language,
 				})
 			: null,
 	);
@@ -881,7 +875,7 @@
 							withheldIpa,
 							cyrPreview,
 							sylTypePreview,
-							melismaPreview,
+							melismaPreview, pages: paginated ?? undefined,
 						}
 					: null,
 			),
@@ -895,7 +889,7 @@
 	const tabName = $derived(T('tab.markedScore'));
 </script>
 
-<ScoreControls {language} pages={scorePages} />
+<ScoreControls {language} pages={scorePages} />{#if keyRuler}<KeySignatureTap {keyRuler} {language} pages={scorePages} />{/if}
 <PageFit fit={isMobile} pageWidth={dims.width}>
 	{#snippet content()}
 {#if scorePages && scorePages.length > 0}

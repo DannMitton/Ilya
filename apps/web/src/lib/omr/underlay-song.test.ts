@@ -21,7 +21,7 @@ const pianoAlone = (bars: number) =>
 const withPiano = (bars: number) =>
 	`<score-partwise><part id="P1">${Array.from({ length: bars }, (_, i) => `<measure number="${i + 1}"><note><pitch/></note></measure>`).join('')}</part><part id="P2"><staves>2</staves><measure number="1"><note><pitch/><staff>2</staff></note></measure></part></score-partwise>`;
 
-const stats = (unseated = 0) => ({ systems: 1, banded: 1, rows: 1, russianRows: 1, systemsRussian: 1, fallback: 0, tokens: 1, units: 1, cuts: { cut: 0, whole: 1, mismatched: 0 }, seated: 1, unseated, words: 1, known: 1, clitics: { folded: 0, left: 0, ownNote: 0 }, dropped: { vowelless: 0, stray: 0 }, extenders: { extender: 0, joint: 0, longDash: 0, marked: 0 }, inkBands: [], skippedNotes: { grace: 0, chord: 0, wouldSkip: { cue: 0, voice2: 0 } }, vowelBoxes: { placed: 0, fallbackNoMatch: 0, fallbackNoVowel: 0 }, counted: { ownNote: [], manyVowels: { cut: [], merged: [] }, perSystem: [], breaches: [] } });
+const stats = (unseated = 0) => ({ systems: 1, banded: 1, rows: 1, russianRows: 1, systemsRussian: 1, fallback: 0, tokens: 1, units: 1, cuts: { cut: 0, whole: 1, mismatched: 0 }, seated: 1, unseated, words: 1, known: 1, clitics: { folded: 0, left: 0, ownNote: 0 }, dropped: { vowelless: 0, stray: 0 }, extenders: { extender: 0, joint: 0, longDash: 0, marked: 0 }, inkBands: [], skippedNotes: { grace: 0, chord: 0, wouldSkip: { cue: 0, voice2: 0 } }, vowelBoxes: { placed: 0, fallbackNoMatch: 0, fallbackNoVowel: 0 }, counted: { ownNote: [], manyVowels: { cut: [], merged: [] }, perSystem: [], breaches: [] }, letterRepairs: [] });
 const ok = (bars: [number, number] = [1, 2]): SystemWords => ({ written: true, bars, why: null });
 const bare = (bars: [number, number], why = 'no Russian row'): SystemWords => ({ written: false, bars, why });
 const page = (texts: string[], systems: SystemWords[] = [ok()], unseated = 0): UnderlayPage => ({
@@ -41,6 +41,16 @@ describe('applyUnderlay', () => {
 		expect(out.line).toBe('3 syllables written on 2 of 2 pages');
 		expect(out.unread).toEqual([]);
 		expect(out.unreadBars).toEqual([]);
+	});
+
+	it('writes a word printed over a page turn as one word, and counts it once', () => {
+		const first = { ...page(['ты', 'ко']), goesOn: true as const, carried: [{ text: 'ах', at: 1, far: false }] };
+		const next = { ...page(['вой', 'я']), carried: [{ text: 'ох', at: 2, far: false }] };
+		const out = applyUnderlay([xml(1, '1'), xml(1, '2')], [first, next]);
+		expect(out.xmls[0]).toContain('<syllabic>begin</syllabic><text>ко</text>');
+		expect(out.xmls[1]).toContain('<syllabic>end</syllabic><text>вой</text>');
+		// Three words: «ты», «ковой», «я».
+		expect(out.carried).toMatchObject({ given: 3, words: [{ text: 'ах', at: 1 }, { text: 'ох', at: 3 }] });
 	});
 
 	it('reports the unseated units', () => {

@@ -204,7 +204,7 @@
 		{@render heading(block.heading)}
 		<p class:prose={!block.small} class:source-line={block.small}>{@render rich(block.text)}{#if block.link}{' '}<button type="button" class="tempo-link" tabindex={ontempo ? 0 : -1} onclick={() => ontempo?.()}>{block.link}</button>{/if}</p>
 	{:else if block.kind === 'octave'}
-		<OctaveLine {language} shift={block.shift} applied={block.applied} basis={block.basis} ontoggle={onoctave} interactive={!!onoctave} />
+		<OctaveLine {language} shift={block.shift} applied={block.applied} basis={block.basis} part={block.part} ontoggle={onoctave} interactive={!!onoctave} />
 	{:else if block.kind === 'endnote'}
 		{@render heading(block.heading)}
 		{#if block.teacher}<p class="teacher-c">{block.teacher}</p>{/if}
@@ -398,7 +398,7 @@
 	}
 
 	.tempo-link:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 		border-radius: 3px;
 	}

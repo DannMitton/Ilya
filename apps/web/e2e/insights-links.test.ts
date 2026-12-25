@@ -158,7 +158,7 @@ test.describe('L6: INPUT and VOICE, in the blank page\u2019s squircle for a piec
 		await page.waitForTimeout(800);
 		await expect(page.locator('[data-band-head="input"]')).toBeInViewport();
 	});
-	test('over the capture screen it is dropped, and never answered later', async ({ page }) => {
+	test('over the capture screen it leaves the takeover and opens INPUT, and the vowel screen is there on the way back', async ({ page }) => {
 		await open(page, { formants: { ...FOUR, 'ɛ': R(577, 1311), 'ɑ': R(617, 1013), o: R(489, 826) } }); // lane 162: "Carry on recording" needs the seven core vowels saved
 		await shutInput(page);
 		await expandStation(page, 'Voice');
@@ -166,11 +166,10 @@ test.describe('L6: INPUT and VOICE, in the blank page\u2019s squircle for a piec
 		await page.getByRole('button', { name: /^carry on recording$/i }).first().click();
 		await expect(page.locator('.capture')).toBeVisible();
 		await inputLink(page).click();
-		await page.waitForTimeout(1200);
+		await expect(page.locator('.capture')).toBeHidden();
+		await expect(inputBand(page)).toHaveAttribute('aria-expanded', 'true');
+		await page.getByRole('button', { name: /^carry on recording$/i }).first().click();
 		await expect(page.locator('.capture')).toBeVisible();
-		await page.locator('.takeover-back').click();
-		await page.waitForTimeout(1200);
-		await expect(inputBand(page)).toHaveAttribute('aria-expanded', 'false');
 	});
 	test('the blank state does not print: the sheet keeps its header and footer, and the squircle is screen only (DESK DEFAULT)', async ({ page }) => {
 		await open(page);

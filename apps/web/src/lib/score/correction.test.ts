@@ -379,6 +379,11 @@ describe('N.97 the correction id migration', () => {
 		expect(migrateCorrectionIds(migrateCorrectionIds(once))).toEqual(once);
 	});
 
+	it('leaves a file’s own four-part note id alone, so a correction to that note survives a reload', () => {
+		const map: CorrectionMap = { 'P1-m3-v1-n2': { dots: 1 }, 'note-1-2-3': { deleted: true }, 'r3-a-4-9': { dots: 1 } };
+		expect(migrateCorrectionIds(map)).toBe(map);
+	});
+
 	it('leaves a collision-suffixed new id alone, three segments and all', () => {
 		const map: CorrectionMap = { 'r2-804-2': { base: 'half' }, 'r2-804-3': { base: 'whole' } };
 		expect(migrateCorrectionIds(map)).toBe(map);
@@ -594,6 +599,22 @@ describe('the barline and time signature marks (QUEUE row 138)', () => {
 	});
 });
 
+describe('two notes the singer entered in one gap', () => {
+	const line = [note('a', P('C', 4)), note('b', P('D', 4))];
+	const first = { entered: { after: 'a' }, base: 'quarter' as NoteBase, pitch: P('E', 4) };
+	const second = { entered: { after: 'hand:1' }, base: 'quarter' as NoteBase, pitch: P('F', 4) };
+	const ids = (m: CorrectionMap) => applyCorrections(line, m).map((e) => e.id);
+
+	it('with the first deleted, the second still stands', () => {
+		const m: CorrectionMap = { 'hand:1': first, 'hand:2': second };
+		expect(ids(m)).toEqual(['a', 'hand:1', 'hand:2', 'b']);
+		expect(ids(withCorrection(m, 'hand:1', { deleted: true }))).toEqual(['a', 'hand:2', 'b']);
+	});
+	it('with the note they hang on deleted too, the second stands where they were', () => {
+		expect(ids({ a: { deleted: true }, 'hand:1': { ...first, deleted: true }, 'hand:2': second })).toEqual(['hand:2', 'b']);
+	});
+});
+
 describe('an entry made after a read grace note, when its principal is gone', () => {
 	/* a, b, c in one measure; `b~g1` is a read grace note leaning on b, and
 	   `hand:1` is a note the singer entered after it. */
@@ -610,9 +631,17 @@ describe('an entry made after a read grace note, when its principal is gone', ()
 		const m: CorrectionMap = { b: { deleted: true }, 'hand:2': { entered: { after: 'b' }, base: 'quarter', pitch: P('G', 4) } };
 		expect(ids(applyCorrections(line, m, graces))).toEqual(['a', 'hand:2', 'c']);
 	});
-	it('with the grace note itself deleted, its entry is not drawn on either side of the repair', () => {
+	it('with the grace note itself deleted, its entry still stands, whether or not the principal does (row 231)', () => {
+		expect(ids(applyCorrections(line, { 'b~g1': { deleted: true }, 'hand:1': entry }, graces))).toEqual(['a', 'hand:1', 'b', 'c']);
 		const m: CorrectionMap = { b: { deleted: true }, 'b~g1': { deleted: true }, 'hand:1': entry };
-		expect(ids(applyCorrections(line, m, graces))).toEqual(['a', 'c']);
+		expect(ids(applyCorrections(line, m, graces))).toEqual(['a', 'hand:1', 'c']);
+	});
+	it('with the grace note made a full note, its entry stands after it', () => {
+		expect(ids(applyCorrections(line, { 'b~g1': { grace: 'none' }, 'hand:1': entry }, graces))).toEqual(['a', 'b~g1', 'hand:1', 'b', 'c']);
+	});
+	it('a grace note made full whose principal, the last note, is deleted closes the line', () => {
+		const onLast = [{ ...graces[0], id: 'c~g1', principalId: 'c' }];
+		expect(ids(applyCorrections(line, { c: { deleted: true }, 'c~g1': { grace: 'none' } }, onLast))).toEqual(['a', 'b', 'c~g1']);
 	});
 
 	// The defect: before the repair this read ['a', 'c'], with no orphan.

@@ -563,10 +563,11 @@ export function applyCorrections(
 	};
 	const standsAsGrace = madeGrace;
 	/* An entry the singer made in the gap after a READ grace note hangs on that grace note's id, which is in no line: it
-	   stands where the grace note stands, before its principal (after it, for an after-grace), seated in the principal's bar. */
+	   stands where the grace note stands, before its principal (after it, for an after-grace), seated in the principal's bar.
+	   A grace note the singer deleted keeps its place here, so what they entered after it stands, as it does after any deleted note. */
 	const readGraces = new Map<string, { before: GraceNote[]; after: GraceNote[] }>();
 	for (const g of graceNotes ?? []) {
-		if (map[g.id]?.deleted || map[g.id]?.grace === 'none') continue;
+		if (map[g.id]?.grace === 'none' && !map[g.id]?.deleted) continue;
 		const e = readGraces.get(g.principalId) ?? { before: [], after: [] };
 		(g.after ? e.after : e.before).push(g);
 		readGraces.set(g.principalId, e);
@@ -603,9 +604,9 @@ export function applyCorrections(
 		);
 		for (const id of ids) {
 			const c = map[id];
-			if (!c || c.deleted) continue;
-			// N.187: a hand-added grace note is not in the line; what hangs on it still is.
-			if (standsAsGrace(c)) {
+			if (!c) continue;
+			// One the singer deleted, or made a grace note (N.187), is not in the line; what they entered after it still is.
+			if (c.deleted || standsAsGrace(c)) {
 				emitEntered(id, anchor, depth + 1);
 				continue;
 			}
@@ -615,23 +616,23 @@ export function applyCorrections(
 		}
 	};
 
+	/** A grace note made a full note, and what the singer entered after it. */
+	const emitFull = (g: GraceNote, host: VocalLineEvent): void => {
+		const ev = asEvent(g, host);
+		out.push(ev);
+		emitEntered(g.id, ev, 0);
+	};
+
 	emitEntered(HEAD, null, 0);
 	for (const ev of vocalLine) {
 		const c = map[ev.id];
 		const standing = !c || !(c.deleted || standsAsGrace(c));
 		const mine = madeFull.get(ev.id);
 		if (standing) {
-			for (const g of [...carried, ...(mine?.before ?? [])]) out.push(asEvent(g, ev));
+			for (const g of [...carried, ...(mine?.before ?? [])]) emitFull(g, ev);
 			carried = [];
 			for (const g of readGraces.get(ev.id)?.before ?? []) emitEntered(g.id, stubAt(ev), 0);
 		} else if (mine) carried.push(...mine.before, ...mine.after);
-		if (!c) {
-			out.push(ev);
-			if (mine) for (const g of mine.after) out.push(asEvent(g, ev));
-			emitEntered(ev.id, ev, 0);
-			for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
-			continue;
-		}
 		if (!standing) {
 			// The entries hung off a deleted one still stand: the singer deleted
 			// the reader's note, not their own work, and re-anchoring them keeps
@@ -643,11 +644,14 @@ export function applyCorrections(
 			for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
 			continue;
 		}
-		out.push(amend(ev, c));
-		if (mine) for (const g of mine.after) out.push(asEvent(g, ev));
+		out.push(c ? amend(ev, c) : ev);
+		if (mine) for (const g of mine.after) emitFull(g, ev);
 		emitEntered(ev.id, ev, 0);
 		for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
 	}
+	// No later note stands to take them: they close the line where the last note was.
+	const last = vocalLine[vocalLine.length - 1];
+	if (last) for (const g of carried) emitFull(g, last);
 	return reflowOnsets(vocalLine, out, map);
 }
 
@@ -910,6 +914,8 @@ export function firstNoteId(vocalLine: VocalLineEvent[], map: CorrectionMap): st
  */
 export { pitchToMidi };
 
+const OLD_READER_ID = /^(r\d+)-(?:na-na|\d+-\d+)-([^-]+)$/;
+
 /**
  * THE ID RE-KEY, N.97, ruled by Dann 2026-08-24.
  *
@@ -923,10 +929,11 @@ export { pitchToMidi };
  * where the ink is, neither of which moves when a neighbour is removed.
  *
  * A stored map is re-keyed HERE, at load, by stripping the two onset segments.
- * The rule is SYNTACTIC and needs no knowledge of the score: an old id has
- * exactly four dash-separated segments and a new one has two, or three when the
- * reader's collision suffix fired. So a four-segment id is old, and nothing
- * else is.
+ * The rule is SYNTACTIC and needs no knowledge of the score: an old id is the
+ * reader's `r` and bar number, an onset of two numbers or `na-na`, and an x. A
+ * new one has two segments, or three when the reader's collision suffix fired.
+ * Four segments alone are not enough: a MusicXML file's own note ids are kept as
+ * they are, and `P1-m3-v1-n2` is not old (N.204 unit e, D7).
  *
  * IDEMPOTENT BY THAT SAME COUNT. A migrated id has two or three segments and is
  * never four, so running this again is a no-op. It is safe on a map that has
@@ -943,13 +950,13 @@ export function migrateCorrectionIds(map: CorrectionMap): CorrectionMap {
 	let changed = false;
 	const out: CorrectionMap = {};
 	for (const [id, correction] of Object.entries(map)) {
-		const parts = id.split('-');
-		if (parts.length !== 4) {
+		const old = OLD_READER_ID.exec(id);
+		if (!old) {
 			out[id] = correction;
 			continue;
 		}
 		changed = true;
-		const next = `${parts[0]}-${parts[3]}`;
+		const next = `${old[1]}-${old[2]}`;
 		if (!(next in out)) out[next] = correction;
 	}
 	return changed ? out : map;

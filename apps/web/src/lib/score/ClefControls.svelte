@@ -61,10 +61,10 @@
 			const height = Math.max(r.height + 8, min);
 			const left = r.left + r.width / 2 - width / 2;
 			/* ITS TAP AREA STOPS SHORT OF THE FIRST NOTE'S OWN HIT AREA (N.187): at phone width the 44 px floor reaches over the first note, or
-			   the grace note before it, of the system, and took its tap. The button keeps its ruled place and its 44 px box; only the part of it
+			   the grace note before it, of the system, and took its tap; it reached past the middle of the time signature too (lane 195). The button keeps its ruled place and its 44 px box; only the part of it
 			   that lies over that hit area is clipped away (`clip-path` limits where a tap lands), never to less than 16 px (the time signature hit's own floor). */
 			let first = Infinity;
-			for (const h of el.ownerSVGElement?.querySelectorAll<SVGElement>('[data-hit], [data-verse-hit]') ?? []) {
+			for (const h of el.ownerSVGElement?.querySelectorAll<SVGElement>('[data-hit], [data-verse-hit], [data-meter]') ?? []) {
 				const b = h.getBoundingClientRect();
 				if (b.left > r.left + 4 && b.bottom > r.top && b.top < r.bottom) first = Math.min(first, b.left);
 			}
@@ -177,7 +177,7 @@
 </script>
 
 {#snippet choices(kind: 'chip' | 'menu')}
-	<p class="sentence">{t(clefUi.sentenceKey, language)}</p>
+	<p class="sentence">{clefUi.sentenceKeys.map((k) => t(k, language)).join(' ')}</p>
 	<div class="choices" role={kind === 'menu' ? 'menu' : 'group'} aria-label={t('upload.ask.clef', language)} tabindex="-1" onkeydown={arrows}>
 		{#each clefUi.menu.options as c (c)}
 			<button
@@ -256,7 +256,7 @@
 	}
 
 	.clef-hit:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
 
@@ -342,7 +342,7 @@
 	}
 
 	.choice:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
 

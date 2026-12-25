@@ -9,6 +9,7 @@ import { loadRealDictionary, measureRepertoire, type RepertoireMeasure } from '.
 /** Page blanks that stay, each with its reason (desk to review with Dann). */
 const PAGE_EXCEPTIONS: Record<string, string> = {
 	б: 'the letter бэ; the page’s English “would” is the particle бы’s clitic reading',
+	должно: 'до́лжно, "it is necessary", once the print’s own accent is read; French « il faut » is drafted and waits for Dann (2026-12-24)',
 };
 
 let m: RepertoireMeasure;
@@ -19,7 +20,7 @@ beforeAll(() => {
 
 describe('French gloss parity across the poem library (lane 149, A gate)', () => {
 	it('reads every poem', () => {
-		expect(m.poems).toBe(327);
+		expect(m.poems).toBe(356);
 	});
 	it('the page: no French blank where English prints a gloss, except the listed words', () => {
 		expect(m.pageGaps.map((g) => g.word).filter((w) => !(w in PAGE_EXCEPTIONS))).toEqual([]);

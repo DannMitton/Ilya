@@ -40,11 +40,13 @@ describe('the page asks no outside host for a font', () => {
 });
 
 describe('the photo reader is given Ilya’s own paths', () => {
-	it('calls createWorker with the helper’s arguments, and the helper keeps tesseract’s defaults for gzip and cacheMethod', () => {
-		expect(read('src/lib/score/ScoreUploader.svelte')).toContain('createWorker(...photoWorkerArgs(location.origin))');
+	it('calls createWorker with the helper’s arguments, and the helper keeps tesseract’s default for cacheMethod', () => {
+		expect(read('src/lib/omr/underlay-recognize.ts')).toMatch(/= photoWorkerArgs\(location\.origin, model\);\n[\s\S]*createWorker\(lang, engine, \{ \.\.\.options, errorHandler: reject \}\)/);
+		expect(read('src/lib/omr/poem-finder.ts')).toContain("startPhotoReader('modern')");
+		expect(read('src/lib/score/ScoreUploader.svelte')).not.toContain('createWorker(');
 		const helper = read('src/lib/omr/underlay-recognize.ts');
 		const body = /export function photoWorkerArgs[\s\S]*?\n}/.exec(helper)![0];
-		expect(body).not.toMatch(/gzip|cacheMethod/);
+		expect(body).not.toMatch(/cacheMethod/);
 	});
 	it('copies the model as it is, and the package is pinned exactly', () => {
 		expect(read('scripts/copy-underlay-model.mjs')).toContain("[photoModel, 'rus.traineddata.gz']");
