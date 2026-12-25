@@ -209,12 +209,20 @@ describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:
 		'octave.tradition': ['Notation tradition writes treble-clef notes for your voice that you are meant to sing an octave below their printed values.', 'La tradition veut que l\u2019on note en clé de sol, pour votre voix, des notes que vous devez chanter une octave sous leur hauteur imprimée.'],
 		'octave.atPitchBass': ['Ilya writes them at pitch on an F clef by default, unless you choose As written to restore their printed values.', 'Par défaut, Ilya les écrit à leur hauteur réelle, en clé de fa, à moins que vous ne choisissiez «\u00a0Telle qu\u2019écrite\u00a0» pour rétablir leur hauteur imprimée.'],
 		'octave.atPitchBassPrint': ['Ilya writes them at pitch on an F clef.', 'Ilya les écrit à leur hauteur réelle, en clé de fa.'],
+		// Its companions A, B, and C. RULED by Dann 2026-12-25 04:58 UTC.
+		'octave.atPitchOttava': ['Ilya writes them at pitch, with a small 8 below the treble clef.', 'Ilya les écrit à leur hauteur réelle, avec un petit 8 sous la clé de sol.'],
+		'octave.trebleFitsLower': ['The notes printed in treble clef fit your range better an octave lower, so Ilya writes them there.', 'Les notes imprimées en clé de sol conviennent mieux à votre étendue une octave plus bas\u00a0: Ilya les écrit donc à cette hauteur.'],
+		'octave.trebleFitsHigher': ['The notes printed in treble clef fit your range better an octave higher, so Ilya writes them there.', 'Les notes imprimées en clé de sol conviennent mieux à votre étendue une octave plus haut\u00a0: Ilya les écrit donc à cette hauteur.'],
+		'octave.bassFitsLower': ['The notes printed in bass clef fit your range better an octave lower, so Ilya writes them there.', 'Les notes imprimées en clé de fa conviennent mieux à votre étendue une octave plus bas\u00a0: Ilya les écrit donc à cette hauteur.'],
+		'octave.bassFitsHigher': ['The notes printed in bass clef fit your range better an octave higher, so Ilya writes them there.', 'Les notes imprimées en clé de fa conviennent mieux à votre étendue une octave plus haut\u00a0: Ilya les écrit donc à cette hauteur.'],
+		'octave.chosenBass': ['The bass clef you chose moves the treble-clef notes an octave lower.', 'La clé de fa que vous avez choisie place les notes de la clé de sol une octave plus bas.'],
+		'octave.restore': ['To restore their printed values, please choose As written.', 'Pour rétablir leur hauteur imprimée, veuillez choisir «\u00a0Telle qu\u2019écrite\u00a0».'],
 	};
 
 	/** Lane 195: a song read by its clefs. DRAFTS, waiting for Dann's ruling; once ruled, each moves into `RATIFIED` with its words. */
-	const DRAFTS = ['atPitchOttava', 'atPitchOttavaPrint', 'trebleFitsLower', 'trebleFitsHigher', 'bassFitsLower', 'bassFitsHigher', 'there', 'therePrint', 'chosenClef'].map((k) => `octave.${k}`);
+	const DRAFTS = ['octave.atPitch', 'octave.chosenOttava'];
 
-	it('carry the ratified words in both languages, and only these eleven and the nine drafts exist', () => {
+	it('carry the ratified words in both languages, and only these eighteen and the two drafts exist', () => {
 		for (const [key, [en, fr]] of Object.entries(RATIFIED)) {
 			expect(t(key, 'en'), key).toBe(en);
 			expect(t(key, 'fr'), key).toBe(fr);
@@ -225,7 +233,7 @@ describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:
 	it('take the typographic apostrophe, and no colon or guillemets, in French', () => {
 		for (const key of [...Object.keys(RATIFIED), ...DRAFTS]) {
 			// Lane 180: the voice-type note names the button « Telle qu’écrite » (ruled 2026-12-21), in guillemets with U+00A0 inside.
-			const fr = t(key, 'fr').replace('«\u00a0Telle qu\u2019\u00e9crite\u00a0»', '');
+			const fr = t(key, 'fr').replace('«\u00a0Telle qu\u2019\u00e9crite\u00a0»', '').replace('\u00a0: Ilya', ' Ilya');
 			expect(fr, key).not.toMatch(/[:«»']/);
 		}
 		expect(t('octave.asWrittenState', 'fr')).toContain('\u2019');

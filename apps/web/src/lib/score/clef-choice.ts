@@ -33,7 +33,7 @@
  * PURE, and given the UNSHIFTED score: the source clef is read off `parsed`, never
  * off the shifted reading, whose clef list `shiftVocalOctave` clears.
  */
-import { clefFromSource, clefInForce, clefKey, mainClef, notesByClef, resolveVocalReadingOctave, type ParsedScore, type Pitch, type RenderClef } from '@ilya/score-parser';
+import { chooseClef, clefFromSource, clefInForce, clefKey, mainClef, notesByClef, resolveVocalReadingOctave, shiftVocalOctave, type ParsedScore, type Pitch, type RenderClef } from '@ilya/score-parser';
 import type { OctaveReading } from '$lib/library/types';
 
 /** What the Clef choices offer, and the stored value each stands for (`'range'` is `null`: "for your range"). */
@@ -65,7 +65,7 @@ export interface OctavePart {
 	shift: -1 | 1;
 	/** A low voice reading a treble part; the typed range; or a clef the singer chose, where neither asks for it. */
 	why: 'tradition' | 'range' | 'choice';
-	drawn: RenderClef | null;
+	drawn: RenderClef;
 }
 
 /** The voice types that read a plain treble part an octave lower (Tier 1 ids, `voice/voiceTypes.ts`). */
@@ -91,6 +91,7 @@ export function readingClef(parsed: ParsedScore | null | undefined, range: Range
 	const sign = ({ G: 'treble', F: 'bass' } as const)[named.printed.sign as 'G' | 'F'];
 	const at = clefInForce(parsed);
 	const octaveUnder = new Map(read.map((r) => [clefKey(r.printed), r.shift]));
+	const byBar = (bar: number) => octaveUnder.get(clefKey(at(bar) ?? main)) ?? 0;
 	// The shifted copy names no clef, so the main one is said here where its own notes stay as printed.
 	const clef = first.clef ?? (first.shift === 0 ? clefFromSource(main) : null);
 	const way = (named.shift || named.suggestedShift) < 0 ? -1 : 1;
@@ -102,8 +103,8 @@ export function readingClef(parsed: ParsedScore | null | undefined, range: Range
 		suggestedShift: asked.suggestedShift,
 		basis: asked.basis,
 		clef,
-		...(alike('shift') ? {} : { byBar: (bar: number) => octaveUnder.get(clefKey(at(bar) ?? main)) ?? 0 }),
-		...(sign ? { part: { clef: sign, shift: way, why, drawn: clef } } : {}),
+		...(alike('shift') ? {} : { byBar }),
+		...(sign ? { part: { clef: sign, shift: way, why, drawn: clef ?? chooseClef(shiftVocalOctave(parsed, byBar)) } } : {}),
 	};
 }
 
@@ -114,12 +115,16 @@ export function octaveSentenceKey({ shift, basis = 'range' }: { shift: number; b
 	return basis === 'voiceType' ? 'octave.readLowerVoiceType' : 'octave.readLower';
 }
 
-/** The same for a song read by its clefs: which notes, then where they are written. `print` leaves out what names a button. */
+/** The same for a song read by its clefs: why its notes moved, then how to put them back. `print` leaves out what names a button. */
 export function octavePartKeys({ clef, shift, why, drawn }: OctavePart, print: boolean): string[] {
-	if (why === 'choice') return ['octave.chosenClef'];
-	const end = print ? 'Print' : '';
-	if (why === 'range') return [`octave.${clef}Fits${shift < 0 ? 'Lower' : 'Higher'}`, `octave.there${end}`];
-	return ['octave.tradition', `octave.${drawn === 'bass' ? 'atPitchBass' : drawn === 'treble-8vb' ? 'atPitchOttava' : 'there'}${end}`];
+	// Dann's own note, ruled whole: its second sentence says both where the notes went and how to put them back.
+	if (why === 'tradition' && drawn === 'bass') return ['octave.tradition', print ? 'octave.atPitchBassPrint' : 'octave.atPitchBass'];
+	const reason = {
+		tradition: ['octave.tradition', drawn === 'treble-8vb' ? 'octave.atPitchOttava' : 'octave.atPitch'],
+		range: [`octave.${clef}Fits${shift < 0 ? 'Lower' : 'Higher'}`],
+		choice: [drawn === 'bass' ? 'octave.chosenBass' : 'octave.chosenOttava'],
+	}[why];
+	return print ? reason : [...reason, 'octave.restore'];
 }
 
 /** The table, for a line that stands under one clef. */

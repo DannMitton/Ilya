@@ -61,10 +61,10 @@ export class ClefUi {
 		return clefOptions(this.#score(), this.#range(), this.#song().octaveReading, this.#voiceType());
 	}
 
-	/** The reading's sentences, as `octave.*` string keys. The choices stand beside them, so a song read by its clefs takes the short form. */
+	/** The reading's sentences, as `octave.*` string keys. */
 	get sentenceKeys(): string[] {
 		const { shift, basis, part } = this.reading;
-		return shift !== 0 && part ? octavePartKeys(part, true) : [octaveSentenceKey({ shift, basis })];
+		return shift !== 0 && part ? octavePartKeys(part, false) : [octaveSentenceKey({ shift, basis })];
 	}
 
 	/** Whether the Clef row, the chip, and the clef button show: the score has a voice line. */
