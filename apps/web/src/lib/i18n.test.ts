@@ -208,9 +208,9 @@ describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:
 	};
 
 	/** Lane 195: a song read by its clefs. DRAFTS, waiting for Dann's ruling; once ruled, each moves into `RATIFIED` with its words. */
-	const DRAFTS = ['octave.trebleBarsLower', 'octave.trebleBarsHigher', 'octave.bassBarsLower', 'octave.bassBarsHigher'];
+	const DRAFTS = ['octave.trebleBarsLower', 'octave.trebleBarsHigher', 'octave.bassBarsLower', 'octave.bassBarsHigher', 'octave.seeAsPrinted'];
 
-	it('carry the ratified words in both languages, and only these eight and the four drafts exist', () => {
+	it('carry the ratified words in both languages, and only these eight and the five drafts exist', () => {
 		for (const [key, [en, fr]] of Object.entries(RATIFIED)) {
 			expect(t(key, 'en'), key).toBe(en);
 			expect(t(key, 'fr'), key).toBe(fr);
@@ -221,7 +221,7 @@ describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:
 	it('take the typographic apostrophe, and no colon or guillemets, in French', () => {
 		for (const key of [...Object.keys(RATIFIED), ...DRAFTS]) {
 			// Lane 180: the voice-type note names the button « Telle qu’écrite » (ruled 2026-12-21), in guillemets with U+00A0 inside.
-			const fr = key === 'octave.readLowerVoiceType' ? t(key, 'fr').replace('«\u00a0Telle qu\u2019\u00e9crite\u00a0»', '') : t(key, 'fr');
+			const fr = key === 'octave.readLowerVoiceType' || key === 'octave.seeAsPrinted' ? t(key, 'fr').replace('«\u00a0Telle qu\u2019\u00e9crite\u00a0»', '') : t(key, 'fr');
 			expect(fr, key).not.toMatch(/[:«»']/);
 		}
 		expect(t('octave.asWrittenState', 'fr')).toContain('\u2019');

@@ -1,10 +1,11 @@
-// Changed by the Ilya project, 2026-10-05: drops lower2 as well as lower on a single staff, as homr main does (staff_parsing_tromr.py, 560ca5c), the same result for model 396; maps note positions back to the input image with model 465. 0.2.0-ilya.3 (2026-10-06): the number of voices is the largest system's. 0.2.0-ilya.4 (2026-10-06): a system that does not print the top staff gives that voice rests, and its grand staff stays with the piano. 0.2.0-ilya.5 (2026-10-08): a piano whose brace was not found is joined into its grand staff. 0.2.0-ilya.14 (2026-12-24): a piano detected apart from the voices above it is joined to their system, and a system with fewer voices keeps its piano with the piano.
+// Changed by the Ilya project, 2026-10-05: drops lower2 as well as lower on a single staff, as homr main does (staff_parsing_tromr.py, 560ca5c), the same result for model 396; maps note positions back to the input image with model 465. 0.2.0-ilya.3 (2026-10-06): the number of voices is the largest system's. 0.2.0-ilya.4 (2026-10-06): a system that does not print the top staff gives that voice rests, and its grand staff stays with the piano. 0.2.0-ilya.5 (2026-10-08): a piano whose brace was not found is joined into its grand staff. 0.2.0-ilya.14 (2026-12-24): a piano detected apart from the voices above it is joined to their system, and a system with fewer voices keeps its piano with the piano. 0.2.0-ilya.15 (2026-12-25): the pieces of a system that homr detected apart are joined where the page prints the line at their left edge.
 /**
  * staff_parsing.py's parse_staffs and parse_staff_image, with
  * staff_parsing_tromr.py's predict_best between them: canvas, encoder,
  * decoder, and the lower-position filter for a single staff.
  */
 
+import { median } from "../image/numeric.js";
 import { followsHomrMain } from "../model/homr-version.js";
 import { barLengthsMain } from "../musicxml/generate-main.js";
 import { type Ratio, compareRatio, ratio } from "../transformer/duration.js";
@@ -15,6 +16,7 @@ import { DetectionError, type StaffCanvas } from "../model/pipeline.js";
 import {
   createMultiStaff,
   type MultiStaff,
+  mergeMultiStaffs,
   mergeStaffs,
   type Staff,
 } from "../model/staff.js";
@@ -226,6 +228,112 @@ export function joinUnbracedPianos(
   });
 }
 
+/** The top left and bottom left of a staff, and the space between two of its lines. */
+function leftEdge(staff: Staff): { bottom: number; top: number; unit: number; x: number } {
+  const first = staff.grid.reduce((a, b) => (b.x < a.x ? b : a));
+  return {
+    bottom: first.y.at(-1) ?? first.y[4],
+    top: first.y[0],
+    unit: (first.y[4] - first.y[0]) / 4,
+    x: first.x,
+  };
+}
+
+/** How much of the way down a line must be printed for it to join two staffs. */
+const PRINTED_LINE = 0.9;
+/** The part of the paper's grey below which a pixel is ink. */
+const INK = 0.55;
+
+/**
+ * Whether a line is printed at the left edge from the staff `upper` down to
+ * the staff `lower`, straight, but as slanted as a scanned page may stand.
+ */
+export function printedLineJoins(
+  page: GrayImage,
+  upper: Staff,
+  lower: Staff
+): boolean {
+  const from = leftEdge(upper);
+  const to = leftEdge(lower);
+  const unit = Math.min(from.unit, to.unit);
+  const top = Math.trunc(from.bottom + unit / 2);
+  const rows = Math.trunc(to.top - unit / 2) - top;
+  const left = Math.max(1, Math.trunc(Math.min(from.x, to.x) - 3 * unit));
+  const right = Math.min(page.width - 2, Math.trunc(Math.min(from.x, to.x) + 2 * unit));
+  if (rows < 2 * unit || top < 0 || top + rows > page.height || right <= left) {
+    return false;
+  }
+  const greys: number[] = [];
+  for (let row = 0; row < rows; row += 1) {
+    for (let x = left; x <= right; x += 1) {
+      greys.push(page.data[(top + row) * page.width + x] ?? 0);
+    }
+  }
+  const ink = median(greys) * INK;
+  const isInk = (x: number, y: number): boolean =>
+    (page.data[y * page.width + x] ?? 0) < ink;
+  const lean = Math.trunc(1.5 * unit);
+  for (let start = left; start <= right; start += 1) {
+    for (let slant = -lean; slant <= lean; slant += 1) {
+      if (start + slant < left || start + slant > right) {
+        continue;
+      }
+      let missing = 0;
+      const allowed = (1 - PRINTED_LINE) * rows;
+      for (let row = 0; row < rows && missing <= allowed; row += 1) {
+        const x = Math.round(start + (slant * row) / rows);
+        const y = top + row;
+        if (!(isInk(x, y) || isInk(x - 1, y) || isInk(x + 1, y))) {
+          missing += 1;
+        }
+      }
+      if (missing <= allowed) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Added by the Ilya project (0.2.0-ilya.15). The pieces of one system that
+ * homr detected apart, joined where the page prints the line that joins them.
+ *
+ * Every system of more than one staff opens with a line from its top staff
+ * down to its lowest. homr looks for it among the bar lines and the braces it
+ * finds, and where it misses a piece of it, the system arrives as two or three
+ * (Rimsky-Korsakov, *Sadko*, the Song of the Varangian Guest, the last two
+ * pages: a chorus of four, a solo viola, and the piano, each a system). A
+ * viola staff was then a row of its own, and its notes were the voice's.
+ *
+ * So, with model 465: two systems detected one below the other are one where
+ * that line runs, on the page itself, from the lowest staff of the first to
+ * the top staff of the second.
+ */
+export function joinSystemsByPrintedLine(
+  multiStaffs: readonly MultiStaff[],
+  page: GrayImage
+): readonly MultiStaff[] {
+  if (!followsHomrMain()) {
+    return multiStaffs;
+  }
+  const joined: MultiStaff[] = [];
+  for (const system of multiStaffs) {
+    const above = joined.at(-1);
+    const lowest = above?.staffs.at(-1);
+    if (
+      above !== undefined &&
+      lowest !== undefined &&
+      printedLineJoins(page, lowest, system.staffs[0])
+    ) {
+      joined[joined.length - 1] = mergeMultiStaffs(above, system);
+    } else {
+      joined.push(system);
+    }
+  }
+  return joined;
+}
+
 /** Whether a system prints a voice directly above its piano. */
 const isOverPiano = (system: MultiStaff): boolean =>
   system.staffs.some(
@@ -412,8 +520,12 @@ export async function parseStaffs(
   // found is joined into its grand staff first (joinUnbracedPianos).
   // 0.2.0-ilya.14: a piano detected apart from its voices is joined to them
   // before that (joinPianosBelowVoices).
+  // 0.2.0-ilya.15: and before both, the pieces of a system that a printed line
+  // joins are joined (joinSystemsByPrintedLine).
   const systems = ensureSameNumberOfStaffs(
-    joinUnbracedPianos(joinPianosBelowVoices(multiStaffs)),
+    joinUnbracedPianos(
+      joinPianosBelowVoices(joinSystemsByPrintedLine(multiStaffs, page))
+    ),
     page.height
   );
   const regions = staffRegions(systems);

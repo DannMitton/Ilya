@@ -1,7 +1,7 @@
 # Changes by the Ilya project
 
 This copy of homr-web 0.2.0 (commit `cb333a5`) was changed by the Ilya
-project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, 2026-12-21, and 2026-12-24 and is published as `0.2.0-ilya.14`. It is not a release
+project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, 2026-12-21, 2026-12-24, and 2026-12-25 and is published as `0.2.0-ilya.15`. It is not a release
 by homr-web's author. It stays under the GNU Affero General Public License
 version 3, as homr and homr-web are; LICENSE and NOTICE are unchanged.
 
@@ -82,6 +82,9 @@ All homr paths are at commit `560ca5c` unless said otherwise.
 | `README.md`, `package.json` (0.2.0-ilya.13) | version `0.2.0-ilya.13` | none |
 | `src/pipeline/parse-staffs.ts` (0.2.0-ilya.14) | the new `joinPianosBelowVoices` (a grand staff detected alone, directly below a system of single staffs, joins it) and `voiceSlots` (the piano is a part of its own, and the voices a system leaves out rest) | none: a departure from homr main, `homr/staff_parsing.py` `parse_staffs` |
 | `README.md`, `package.json` (0.2.0-ilya.14) | version `0.2.0-ilya.14` | none |
+| `src/pipeline/parse-staffs.ts` (0.2.0-ilya.15) | the new `joinSystemsByPrintedLine` and `printedLineJoins`: two systems detected one below the other are one where a line is printed from the lowest staff of the first to the top staff of the second | none: a departure from homr main, `homr/staff_parsing.py` `parse_staffs` |
+| `src/pipeline/staff-image.ts` (0.2.0-ilya.15) | `regroupingCutsASystem`: the staffs trimmed from the ends of a page may not be part of a system that is kept | none: a departure from homr main, `homr/staff_parsing.py` `_ensure_same_number_of_staffs` |
+| `README.md`, `package.json` (0.2.0-ilya.15) | version `0.2.0-ilya.15` | none |
 
 ## Not ported
 
@@ -389,3 +392,26 @@ two of *Sadko* and one of Zhitomirsky, op. 6 no. 2 (page 4, a first system
 whose piano was detected apart).
 
 A page whose systems all hold the same staffs reads as before.
+
+## 0.2.0-ilya.15, 2026-12-25
+
+A viola read as the voice, found on the last page of the Song of the Varangian
+Guest (Ilya lane 195: Rimsky-Korsakov, *Sadko*).
+
+**The pieces of one system, joined.** After the aria the page prints a chorus
+of four, a solo viola, and the piano as one system, and homr found each of the
+three apart. The page then held systems of different shapes, two of the chorus
+staves were taken for a piano whose brace was missed
+(`joinUnbracedPianos`), and the viola became the voice of a system of its own.
+A system of more than one staff opens with a line from its top staff to its
+lowest, so `joinSystemsByPrintedLine` looks for that line on the page itself,
+between the lowest staff of one detected system and the top staff of the next.
+Where ink runs nine tenths of the way, straight but as slanted as a scan may
+stand, the two are one system. This comes before every other rule, and where
+the line is too faint to find, those rules act as before.
+
+**A chorus is not cut in two.** `findPeriodicCore` may trim staffs from the
+ends of a page so that the rest repeats. It could trim two staffs of a chorus
+of three, and the third was read as the voice (the Song of the Indian Guest,
+on a drawing of its first page where homr missed the fourth chorus staff).
+`regroupingCutsASystem` now counts that as cutting a system.

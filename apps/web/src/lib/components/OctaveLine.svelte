@@ -40,9 +40,11 @@
 	let { language, shift, applied, basis = 'range', part = undefined, ontoggle = undefined, interactive = true }: Props = $props();
 
 	const byType = $derived(basis === 'voiceType');
-	const state = $derived(t(octaveSentenceKey({ shift: applied ? shift : 0, basis, part }), language));
-	// Lane 180: paper has no As written button, so the voice-type note prints without its last sentence.
-	const printState = $derived(applied && shift < 0 && byType && !part ? t('octave.readLowerVoiceTypePrint', language) : state);
+	const sentence = $derived(t(octaveSentenceKey({ shift: applied ? shift : 0, basis, part }), language));
+	const byClef = $derived(applied && !!part);
+	const state = $derived(byClef ? `${sentence} ${t('octave.seeAsPrinted', language)}` : sentence);
+	// Paper has no As written button, so a note that names it prints without its last sentence (lanes 180 and 195).
+	const printState = $derived(!byClef && applied && shift < 0 && byType ? t('octave.readLowerVoiceTypePrint', language) : sentence);
 	const tap = $derived(t(applied ? 'octave.toAsWritten' : byType ? 'octave.toForVoiceType' : 'octave.toForRange', language));
 </script>
 

@@ -5,9 +5,13 @@
  * the piano. homr found the first system as two, the chorus and a grand staff
  * alone, and the piano's notes were read as the voice's bars 8 to 14
  * (CHANGES-ilya.md, 0.2.0-ilya.14).
+ *
+ * 0.2.0-ilya.15 joins the pieces of a system by the line printed at their left
+ * edge: the last two pages of the Song of the Varangian Guest print a chorus of
+ * four, a solo viola, and the piano, and homr found each of the three apart.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createMultiStaff, createStaff, createStaffPoint, joinPianosBelowVoices, setActiveModel, voiceSlots, type MultiStaff, type TransformerModel } from 'homr-web/internal';
+import { createMultiStaff, createStaff, createStaffPoint, ensureSameNumberOfStaffs, joinPianosBelowVoices, joinSystemsByPrintedLine, joinUnbracedPianos, setActiveModel, voiceSlots, type MultiStaff, type TransformerModel } from 'homr-web/internal';
 
 const lines = (top: number, count = 5) => Array.from({ length: count }, (_, i) => top + i * 10);
 const grid = (ys: number[]) => [createStaffPoint(100, ys, 0), createStaffPoint(1100, ys, 0)];
@@ -73,5 +77,43 @@ describe('voiceSlots', () => {
 	});
 	it('a system of the piano alone still leaves the voice at rest', () => {
 		expect(voiceSlots([system(voice(100), piano(200)), system(piano(500))])).toEqual([[0, 1], [1]]);
+	});
+});
+
+describe('joinSystemsByPrintedLine', () => {
+	/** White paper, 1200 by 1800, with a line two pixels wide for each [from y, to y, slant in px]. */
+	const paper = (...printed: [number, number, number?][]) => {
+		const page = { channels: 1, data: new Uint8Array(1200 * 1800).fill(250), height: 1800, kind: 'gray', width: 1200 } as unknown as Parameters<typeof joinSystemsByPrintedLine>[1];
+		for (const [from, to, slant = 0] of printed)
+			for (let y = from; y < to; y++) for (const dx of [0, 1]) page.data[y * 1200 + Math.round(98 + (slant * (y - from)) / (to - from)) + dx] = 20;
+		return page;
+	};
+	const viola = () => system(voice(550));
+	const varangian = () => [chorus(), viola(), system(piano(700)), system(voice(1000), voice(1100), voice(1200), voice(1300), voice(1450), piano(1600))];
+	it('joins a chorus, a viola, and a piano that one line joins, and no two systems', () => {
+		const page = paper([100, 840], [1000, 1740]);
+		const joined = joinSystemsByPrintedLine(varangian(), page);
+		expect(shape(joined)).toEqual(['voice voice voice voice voice piano', 'voice voice voice voice voice piano']);
+		// Without the line, two chorus staffs were taken for a piano, and the viola for the voice of a system of its own.
+		expect(joinUnbracedPianos(joined)).toEqual(joined);
+	});
+	it('follows a line that leans, as on a page scanned askew', () => {
+		expect(joinSystemsByPrintedLine([chorus(), viola()], paper([440, 550, 8]))).toHaveLength(1);
+	});
+	it('leaves systems apart where the line is not printed, or stops short', () => {
+		expect(joinSystemsByPrintedLine(varangian(), paper())).toEqual(varangian());
+		expect(joinSystemsByPrintedLine([chorus(), viola()], paper([440, 500]))).toHaveLength(2);
+	});
+	it('changes nothing for model 396', () => {
+		setActiveModel('396');
+		const systems = varangian();
+		expect(joinSystemsByPrintedLine(systems, paper([100, 840]))).toBe(systems);
+	});
+});
+
+describe('ensureSameNumberOfStaffs', () => {
+	it('does not cut a chorus in two to make the page repeat', () => {
+		const systems = [system(voice(100), voice(200), voice(300), piano(500)), ...songSystems()];
+		expect(ensureSameNumberOfStaffs(systems, 1800)).toEqual(systems);
 	});
 });
