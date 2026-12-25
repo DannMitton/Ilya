@@ -34,10 +34,15 @@ const NUMERAL_PX = 11;
 const NUMERAL_HALF_GAP = 7;
 /** How far the numeral's baseline sits below the line. */
 const NUMERAL_BASELINE_DROP = 3.5;
+/** The two hooks at the bracket's ends, in px. */
+const HOOK = 5;
+/** How far the line reaches past the run's first and last note, and how far it stands over the ink below it, in px. */
+const OVERHANG = 8;
+const CLEARANCE = 8;
 
 /**
- * The box the numeral occupies, in px: x from `midX - 7` to `midX + 7` (the gap
- * the line leaves), the top 0.75 of its font size above its baseline, the bottom
+ * The box the numeral occupies, in px: as wide as the gap
+ * the line leaves, the top 0.75 of its font size above its baseline, the bottom
  * at the line. Defined once so the slur planner and the tests agree on it.
  */
 export function numeralBox(b: Pick<BracketRec, 'midX' | 'yBr'>): { left: number; right: number; top: number; bottom: number } {
@@ -58,7 +63,7 @@ export function bracketSpan(
   run: ReadonlyArray<{ x: number; ev: { id: string } }>,
   beamStemById: ReadonlyMap<string, { sx: number; up: boolean; group?: object }>,
 ): { xa: number; xb: number; midX: number; bare: boolean } {
-  const ends = { xa: run[0].x - 8, xb: run[run.length - 1].x + 8 };
+  const ends = { xa: run[0].x - OVERHANG, xb: run[run.length - 1].x + OVERHANG };
   const stems = run.map((p) => beamStemById.get(p.ev.id));
   const mid = stems[run.length >> 1];
   if (run.length % 2 === 1 && mid && stems.every((st) => st && st.group === mid.group && st.up === mid.up)) {
@@ -88,7 +93,7 @@ export function bracketOver(
   const to = from + run.length - 1;
   const inner = drawn.filter((b) => b.from >= from && b.to <= to);
   const span = bracketSpan(run, inner.length > 0 ? new Map() : beamStemById);
-  return { from, to, ...span, yBr: Math.min(top - 8, ...inner.map((b) => b.yBr - OVER_INNER)), n, thickness };
+  return { from, to, ...span, yBr: Math.min(top - CLEARANCE, ...inner.map((b) => b.yBr - OVER_INNER)), n, thickness };
 }
 
 /** Each note value in whole notes, as a number. */
@@ -187,14 +192,14 @@ function divided<T extends TupletNote>(run: T[], written: (p: T) => number): T[]
 
 export function bracketMarkup(b: BracketRec): string {
   const { xa, xb, midX, yBr, thickness: tupletT } = b;
-  const numeral = `<text x="${midX}" y="${yBr + 3.5}" text-anchor="middle" font-size="11" font-style="italic" fill="${INK}">${b.n}</text>`;
+  const numeral = `<text x="${midX}" y="${yBr + NUMERAL_BASELINE_DROP}" text-anchor="middle" font-size="${NUMERAL_PX}" font-style="italic" fill="${INK}">${b.n}</text>`;
   if (b.bare) return `<g data-tuplet="${b.n}">${numeral}</g>`;
   return (
     `<g data-tuplet="${b.n}">` +
-    `<line x1="${xa}" y1="${yBr + 5}" x2="${xa}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
-    `<line x1="${xa}" y1="${yBr}" x2="${midX - 7}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
-    `<line x1="${midX + 7}" y1="${yBr}" x2="${xb}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
-    `<line x1="${xb}" y1="${yBr}" x2="${xb}" y2="${yBr + 5}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${xa}" y1="${yBr + HOOK}" x2="${xa}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${xa}" y1="${yBr}" x2="${midX - NUMERAL_HALF_GAP}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${midX + NUMERAL_HALF_GAP}" y1="${yBr}" x2="${xb}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${xb}" y1="${yBr}" x2="${xb}" y2="${yBr + HOOK}" stroke="${INK}" stroke-width="${tupletT}"/>` +
     numeral +
     `</g>`
   );
