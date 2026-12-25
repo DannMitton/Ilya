@@ -13,6 +13,7 @@
  * Tags: SOURCED (a ruling or a page), DESK (the desk's call, Dann's to change), JUDGEMENT (unsourced taste).
  */
 import { aggregatePhonation, centsBetween, CROSSING_TOLERANCE_CENTS, fractionToNumber, hzOf, pitchToMidi, transposePitch, type IntakeTopic, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import type { Tier1Id } from '$lib/voice/voiceTypes';
 import { CLOSE_VOWELS, COMMENT_DEFAULTS, OPEN_VOWELS, isTreble, type CommentKind, type NoteComment, type NoteFacts } from './comments';
 
 // ── The numbers ──────────────────────────────────────────────────────
@@ -89,7 +90,7 @@ export interface Landmarks {
  * Item 5 for a mezzo and item 6 for a contralto are WIDER THAN THE RULED VOICE (DESK DEFAULT). Countertenor and
  * bass-baritone have no row in the memo. Comments 1 to 3 keep `isTreble` in this lane.
  */
-const BY_TYPE: Record<string, Omit<Landmarks, 'cue'> & { cue: Exclude<WhoopCue, 'none'> }> = {
+const BY_TYPE: Record<Exclude<Tier1Id, 'not-sure'>, Landmarks & { cue: Exclude<WhoopCue, 'none'> }> = {
 	soprano: { cue: 'treble', bassFact: false, handoff: true, mezzo: false, colour: false, tenorClose: false },
 	'mezzo-soprano': { cue: 'treble', bassFact: false, handoff: true, mezzo: true, colour: false, tenorClose: false },
 	contralto: { cue: 'treble', bassFact: false, handoff: false, mezzo: true, colour: false, tenorClose: false },
@@ -102,7 +103,7 @@ const BY_TYPE: Record<string, Omit<Landmarks, 'cue'> & { cue: Exclude<WhoopCue, 
 
 /** "Not sure", or none: the cue from `isTreble`; with no typed secondo, no question (the note prints place, fact, and pencil). Item 4 only. */
 export function landmarksFor(voiceType: string | undefined, profile: VoiceProfileSnapshot): Landmarks {
-	const own = voiceType ? BY_TYPE[voiceType] : undefined;
+	const own = voiceType && voiceType in BY_TYPE ? BY_TYPE[voiceType as keyof typeof BY_TYPE] : undefined;
 	// Lane 180: "near the top of your range" speaks only where the singer typed a range. With none, the page has
 	// just said it doesn't know the range yet, and the voice type alone made the second line contradict it.
 	if (own) return own.bassFact && !profile.range ? { ...own, bassFact: false } : own;
