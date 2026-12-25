@@ -19,7 +19,7 @@
     "apps/web/src/lib/insights/InsightsPane.svelte": 639,
     "apps/web/src/lib/score/ScoreUploader.svelte": 864,
     "apps/web/src/lib/score/CorrectionSurface.svelte": 1053,
-    "packages/score-parser/src/mnx-parser.ts": 1008,
+    "packages/score-parser/src/mnx-parser.ts": 300,
     "packages/score-parser/src/musicxml-parser.ts": 350,
     "apps/web/src/lib/pipeline.ts": 350,
     "scripts/build-dictionary.ts": 1256
