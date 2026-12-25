@@ -56,7 +56,7 @@ test('a second file asks before it replaces the poem', async ({ page }) => {
 test('a score misnamed .txt is still a score, and what is neither is refused with the way on', async ({ page }) => {
 	await open(page);
 	await picker(page).setInputFiles({ name: 'photo.txt', mimeType: 'text/plain', buffer: Buffer.from([0x7f, 0x45, 0x4c, 0x46, 0, 0, 1]) });
-	await expect(page.locator('.uploader')).toContainText('To add a poem, paste its text.');
+	await expect(page.locator('.uploader')).toContainText('For a poem, please paste the text here.');
 	await picker(page).setInputFiles({ name: 'song.txt', mimeType: 'text/plain', buffer: readFileSync('src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml') });
 	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 30_000 });
 });
@@ -91,11 +91,11 @@ test.describe('documents and web pages', () => {
 	test('a link from Google Drive says how to go on, in both languages', async ({ page }) => {
 		await open(page);
 		await drop(page, 'Сосна.gdoc', Buffer.from('{"doc_id":"x"}'));
-		await expect(page.locator('.uploader')).toContainText('Open the document, copy the poem, and paste it here.');
+		await expect(page.locator('.uploader')).toContainText('Please open your document, copy the poem, and paste it here.');
 		await page.evaluate(() => localStorage.setItem('ilya:language', 'fr'));
 		await open(page);
 		await drop(page, 'Сосна.gdoc', Buffer.from('{"doc_id":"x"}'));
-		await expect(page.locator('.uploader')).toContainText('Ouvrez le document, copiez le poème et collez-le ici.');
+		await expect(page.locator('.uploader')).toContainText('Veuillez ouvrir votre document, copier le poème et le coller ici.');
 	});
 });
 
