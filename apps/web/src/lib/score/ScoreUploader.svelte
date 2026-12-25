@@ -60,7 +60,7 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
-	import { isOffline, partMissing } from '$lib/offline';
+	import { isOffline, partMissing, pdfReaderMissing } from '$lib/offline';
 	import { whileReading } from '$lib/keep-offline';
 	import IlyaName from '$lib/components/IlyaName.svelte';
 	import type { LoaderState } from '$lib/loader';
@@ -318,7 +318,7 @@
 					// No poem either, and the score reader never ran: the picture is not at fault.
 					if (down && ui.kind === 'error') readerMissing();
 				},
-				fail: (key) => (ui = { kind: 'error', message: T(key) }),
+				fail: async (key) => void (ui = { kind: 'error', message: T(kind === 'pdf' && (await pdfReaderMissing()) ? 'offline.part' : key) }),
 				readerDown: readerMissing, // lane 180: no "poem" of a music page
 			},
 			readScan,
@@ -392,7 +392,7 @@
 			if (!found) throw new PdfUnreadableError('this PDF has no pages');
 			return found;
 		} catch (err) {
-			if (partMissing(err)) return { errorMessage: T('offline.part') };
+			if (partMissing(err) || (await pdfReaderMissing())) return { errorMessage: T('offline.part') };
 			if (err instanceof PdfJbig2UndecodedError) return { errorMessage: T('upload.err.pdfJbig2') };
 			if (err instanceof PdfSignsUndrawnError) return { errorMessage: T('upload.err.pdfSigns') };
 			if (!(err instanceof PdfUnreadableError)) console.error('[ScoreUploader] the PDF could not be rasterized:', err);
@@ -424,7 +424,7 @@
 			const { extractPdfText } = await import('$lib/reader/page-pdf');
 			text = await extractPdfText(file);
 		} catch (err) {
-			return refuse(err, 'upload.err.pdfUnreadable');
+			return refuse(err, (await pdfReaderMissing()) ? 'offline.part' : 'upload.err.pdfUnreadable');
 		}
 		if (text.trim() !== '') return { kind: 'poem', text };
 		return readAsPoemByOcr(inkPng(file, ink), text, stavesFound, sungLineFound);

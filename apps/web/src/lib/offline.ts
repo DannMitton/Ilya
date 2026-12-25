@@ -16,3 +16,22 @@ export function partMissing(err: unknown): boolean {
 
 /** The browser says there is no connection. False proves nothing: a connected device can still reach no host. */
 export const isOffline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
+
+/** pdf.js's worker, and the picture decoders it fetches (`page-pdf.ts`). */
+const PDF_READER = /^\/pdfjs-wasm\/.*\.(wasm|js)$|\/workers\/pdf-worker-/;
+
+/**
+ * True where a PDF failed because Ilya's PDF reader is not all here, offline before the worker has kept it. The failure cannot say so: a
+ * browser gives no reason for a worker that did not load, and pdf.js reports a missing decoder as a bad picture. No list: nothing is kept.
+ */
+export async function pdfReaderMissing(): Promise<boolean> {
+	if (!isOffline()) return false;
+	try {
+		const list = await caches.match('/offline-files.json');
+		if (!list) return true;
+		const urls = Object.keys(((await list.json()) as { files: Record<string, string> }).files).filter((url) => PDF_READER.test(url));
+		return !(await Promise.all(urls.map((url) => caches.match(url)))).every(Boolean);
+	} catch {
+		return false;
+	}
+}
