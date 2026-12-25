@@ -11,7 +11,9 @@
  */
 import { isOldSpelling } from '$lib/score/ingestion/ocr-guard';
 import type { StaffBoxLike } from './metre-windows';
+import { clearEdges, leanOf, unlean } from './poem-level';
 import { freeStrips, LOOK_ROWS, poemBlocks, poemText, type Block } from './poem-region';
+import { levelPage } from './underlay-photo';
 import { describeError } from './underlay-reader';
 
 /** A block's place on its page, cut out as a picture. */
@@ -87,11 +89,18 @@ export async function lookInBrowser(page: Blob, staves: readonly StaffBoxLike[] 
 		const data = new Uint8Array(width * height);
 		for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4];
 		const out: PoemPicture[] = [];
-		for (const b of strips.flatMap((strip) => poemBlocks({ width, height, data }, strip))) {
-			const [x, y, w, h] = [b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0].map((v) => Math.round(v / scale));
-			const cut = new OffscreenCanvas(w, h);
-			cut.getContext('2d')!.drawImage(bitmap, x, y, w, h, 0, 0, w, h);
-			out.push({ image: await cut.convertToBlob({ type: 'image/png' }), lines: b.lines, stanzas: b.stanzas });
+		const level = clearEdges(levelPage({ width, height, data }, staves ?? []));
+		for (const strip of strips) {
+			const lean = leanOf(level, Math.floor(strip.y0 * height), Math.floor(strip.y1 * height));
+			for (const b of poemBlocks(unlean(level, lean), strip)) {
+				const [x, y, w, h] = [b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0].map((v) => Math.round(v / scale));
+				const cut = new OffscreenCanvas(w, h);
+				const on = cut.getContext('2d')!;
+				// Each column is drawn as much higher as `unlean` took it lower, so a leaning line is cut level.
+				on.setTransform(1, -lean, 0, 1, -x, lean * (bitmap.width / 2) - y);
+				on.drawImage(bitmap, 0, 0);
+				out.push({ image: await cut.convertToBlob({ type: 'image/png' }), lines: b.lines, stanzas: b.stanzas });
+			}
 		}
 		return out;
 	} finally {
