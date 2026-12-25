@@ -246,6 +246,7 @@ function graceDrawFor(frame: StaffFrame, gm: GraceMetrics): GraceDraw {
  */
 function hitRect(frame: StaffFrame, id: string, left: number, right: number): string {
   const { o, staffTop, staffBottom } = frame;
+  // `loupe-ink.ts` reads this height back to find the stave, and a grace note's area has the same (`grace-draw.ts`).
   const hitTop = staffTop - 3.5 * o.lineGap;
   const hitBottom = staffBottom + 3.5 * o.lineGap;
   return `<rect data-hit="${escAttr(id)}" x="${round2(left)}" y="${round2(hitTop)}" width="${round2(right - left)}" height="${round2(hitBottom - hitTop)}" fill="transparent" pointer-events="all" cursor="pointer"/>`;

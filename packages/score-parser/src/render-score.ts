@@ -59,6 +59,7 @@ export interface RenderScore {
 }
 
 /** The derived id of an event in verse place `k`. */
+/** The id of a note on a later pass. The suffix is read back in `render-seam.ts` and by whatever looks a drawn note up in the score. */
 export const derivedId = (id: string, k: number): string => `${id}~v${k}`;
 
 const VERSE_TAG = /~v(\d+)/;

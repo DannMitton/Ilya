@@ -260,6 +260,11 @@ function markPen(c: MarkingsContext) {
   return { sp, staffTop, staffBottom, tol, metricsOf, markup, lay, stack };
 }
 
+/**
+ * The printed articulations and fermatas, stacked clear of each note's own ink, the
+ * tuplet numerals, and one another. Returns the markup, and the ink the lines
+ * outside the stave must clear.
+ */
 export function drawMarkings(c: MarkingsContext): MarkingsResult {
   const out: MarkingsResult = { parts: [], top: new Map(), bottom: new Map(), lowest: -Infinity, highest: Infinity };
   const { sp, staffTop, staffBottom, tol, metricsOf, markup, lay, stack } = markPen(c);

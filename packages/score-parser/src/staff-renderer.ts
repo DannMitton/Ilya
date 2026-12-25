@@ -3,49 +3,20 @@
  * Appendix B analytical markup. Chosen over driving an engraver (OSMD /
  * Verovio) by the renderer spike (2026-07-12): the turning-pitch
  * noteheads and red crossing boxes are not notation primitives, so any
- * engraver route needs a fragile coordinate-mapping overlay anyway; the
- * melody-only staff is bounded enough to render ourselves and own every
- * coordinate (and every `data-event-id` for the correction UI).
+ * engraver route needs a fragile overlay to map coordinates. One melody stave is
+ * small enough to draw ourselves, and every note then carries its `data-event-id`.
  *
- * This is the production layout engine (increment 4). It handles:
- *   - proportional rhythmic spacing (x by onset time, with a minimum gap);
- *   - multiple measures with barlines;
- *   - a clef (treble, treble-8vb, or bass; source clef when captured,
- *     else the tessitura heuristic — v37 §A.17) and the key signature
- *     at that clef's standard positions;
- *   - accidentals (sung line and turning layer) with per-measure carry and
- *     the measure-opening barline nudge (Kimi's collision rule);
- *   - ledger lines, for the sung head and for a turning head outside the
- *     stave alike (N.107, one shared `ledgerLines`); rests; flags for
- *     unbeamed short notes;
- *   - beaming, derived by beat (Dann's ruling, 2026-07-12): the data model
- *     carries no source beams, and the forced semantic stems would break an
- *     engraver's groups anyway, so groups are computed here — flagged notes
- *     joined within one measure, one beat (compound-metre aware), and one
- *     timbre, with multi-level beams and stubs for mixed values;
- *   - tuplet brackets and numerals in standard black (Dann's ruling,
- *     2026-07-12: the appendix sample's blue is engraving cosmetics);
- *   - the four analytical marks (forced semantic stems, lavender turning-pitch
- *     noteheads, red crossing squircles, dual Cyrillic/IPA underlay) and the
- *     `#` phonation break. The turning layer (Mitton 2020, App. B pref.
- *     p. 206) renders in the lavender jewel (the `--lavender-jewel` app
- *     token; `TURNING_COLOUR`, `ink.ts`), noteheads and
- *     accidentals in one colour, with
- *     its own per-measure accidental carry state independent of the sung
- *     line (Dann's rulings, 2026-07-12);
- *   - TWO RENDERING MODES: pass `options.font` (a `PreparedSmuflFont`) and
- *     `options.fontFamily` for production SMuFL glyph output (clef, heads,
- *     accidentals, rests, flags as font glyphs; stems from the font's
- *     anchors; thicknesses from its engraving defaults). Omit `font` for
- *     the primitive shapes, which stay byte-stable for sandbox tests.
+ * TWO WAYS TO DRAW. With `options.font` and `options.fontFamily` every mark is a
+ * SMuFL glyph with the font's own anchors and thicknesses. Without them it is a
+ * primitive shape, which is what a singer sees until the music font arrives. The
+ * red crossing box is not drawn here: the page draws it from the selection ring's
+ * box (`crossing-ring.ts`).
  *
  * This file sets the order. Each part has its own: `staff-frame.ts` (what every part works with), `system-layout.ts` (where
  * each column stands), `draw-head.ts`, `draw-barlines.ts`, `draw-tacet.ts`, `draw-note.ts`, `draw-beams.ts`,
  * `tuplet-bracket.ts`, `melisma-runs.ts`, `draw-underlay.ts`, `markings.ts`, and `ties-and-slurs.ts`.
- *
- * Deliberately deferred to later increments: multi-system pagination onto
- * the letter Paper page; wiring to live overlay data and the correction-UI
- * editable bindings.
+ * The order is load-bearing: a later part reads where an earlier one put its ink.
+ * `page-layout.ts` cuts the score into systems and calls this once for each.
  */
 
 import type { AnalyzedScore } from './analysis-types';
@@ -126,6 +97,7 @@ export function renderAnalyzedStaff(parsed: ParsedScore, analyzed: AnalyzedScore
   // when the origin was always 0.
   const top = Math.max(0, Math.floor(Math.min(ink.highest, staffTop) - sp(1) - (placed.some((p) => analyzed.events[p.ev.id]?.crossing) ? CROSSING_RING_HEADROOM : 0)));
   const height = cyrY + 20 - top;
+  // `page-layout.ts` (`viewBoxOf`) and `render-seam.ts` read this tag as text: keep its attributes in this order.
   parts[0] = `<svg viewBox="0 ${top} ${width} ${height}" xmlns="http://www.w3.org/2000/svg" font-family="'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif">`;
   return parts.join('\n');
 }

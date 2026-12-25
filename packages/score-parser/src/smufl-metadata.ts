@@ -91,6 +91,7 @@ export const PARENS_GLYPHS: Readonly<Record<number, string>> = {
 
 // ── SMuFL glyph registry subset (SMuFL 1.4, spec-stable codepoints) ──
 
+/** Every glyph here is REQUIRED: a font without one is refused. A glyph that may be missing goes in a list of its own, as `PARENS_GLYPHS` does. */
 export const SMUFL_CODEPOINTS = {
   gClef: 0xe050,
   gClef8vb: 0xe052,

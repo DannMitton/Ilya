@@ -117,10 +117,7 @@ export interface StaffRenderOptions extends UnderlayChannels {
    * from inside this call. Where it is passed and differs from the slice's
    * first measure, the head draws the new signature.
    *
-   * NOTHING PASSES IT YET. `paginateScore` would, in one line; that file was
-   * outside N.139's scope and the change is reported rather than made. Until
-   * then a change landing on a system's first measure draws nothing.
-   * A render with `measureOffset` 0 opens the piece and always draws its
+   * `page-layout.ts` passes it for every system. A render with `measureOffset` 0 opens the piece and always draws its
    * signature, so this is not read there.
    */
   incomingTimeSignature?: TimeSignature;
