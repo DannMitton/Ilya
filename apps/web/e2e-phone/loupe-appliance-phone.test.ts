@@ -8,7 +8,7 @@
  *     pnpm --filter @ilya/web exec playwright test --project=phone loupe-appliance-phone
  */
 import { test, expect, type Page } from '@playwright/test';
-import { FIXTURE, attachScan, footPair, PRINT_W } from '../e2e/loupe-appliance-rig';
+import { FIXTURE, attachScan, footPair } from '../e2e/loupe-appliance-rig';
 import { writeFileSync, existsSync, readFileSync } from 'node:fs';
 
 function record(name: string, data: unknown): void {
@@ -82,7 +82,7 @@ test.describe('the phone: the foot pair drives the print and never the engraving
 		expect(r.touchAction).toBe('pan-x');
 	});
 
-	/* THE PHONE SEQUENCE: foot minus, minus, then plus twice. On this rig the print opens at the kept print's own pixels (`PRINT_W`), so a plus first has nowhere to go (done-when 13). The ENGRAVING does not
+	/* THE PHONE SEQUENCE: foot minus, minus, then plus twice. On this rig the print opens at the scan's own pixels (3598), so a plus first has nowhere to go (done-when 13). The ENGRAVING does not
 	   follow the pair any more (Dann 2026-12-01 18:54): its strip and its window hold one figure at every reading (done-when 11). Readings 5 and 6 of the old sequence pressed a plus that is now grey,
 	   and are replaced by the grey assertions in the next tests. The window height below is NOT DERIVED: it was taken from a run on 2026-12-03. */
 	test('foot minus, minus, then plus twice: the print follows the pair, the engraving holds one width and one height, and the card stays at the phone\'s cap', async ({ page }) => {
@@ -94,7 +94,7 @@ test.describe('the phone: the foot pair drives the print and never the engraving
 			seen.push(await reading(page));
 		}
 		record('phone.sequence', seen);
-		const imgW = [1, 0.8, 0.64, 0.8, 1].map((scale) => scale * PRINT_W);
+		const imgW = [3598, 2878.39, 2302.72, 2878.39, 3598];
 		seen.forEach((r, i) => {
 			expect(r.imgW, `the print's drawn width at reading ${i}`).toBeCloseTo(imgW[i], 0);
 			expect(Math.abs(r.winH - WIN_H), `the engraving window's height at reading ${i} is near the rig's size`).toBeLessThanOrEqual(WIN_H_BAND);

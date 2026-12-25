@@ -37,6 +37,7 @@ test.describe('a browser in Europe', () => {
 		await page.evaluate(() => localStorage.setItem('ilya:paperSize', 'letter'));
 		await page.reload();
 		await waitForDictionary(page);
+		await page.locator('#tab-text').click(); // a reload keeps the last tab
 		await page.waitForSelector('[data-word-index="0-0"]', { timeout: 10_000 });
 		await expectSheets(page, 'letter');
 		await expect.poll(() => page.evaluate(() => document.getElementById('ilya-print-page')?.textContent)).toContain('8.5in 11in');

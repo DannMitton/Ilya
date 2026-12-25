@@ -111,8 +111,8 @@ test('after one visit online, every part of Ilya opens offline', async ({ contex
 		await expect(answer(page)).toContainText('could not open that PDF', { timeout: 60_000 });
 	});
 	await test.step('GUIDE and LEARN', async () => {
-		for (const [name, first] of [['GUIDE', 'guide-start'], ['LEARN', 'learn-title']]) {
-			await page.getByRole('button', { name, exact: true }).or(page.getByRole('tab', { name, exact: true })).or(page.getByRole('link', { name, exact: true })).first().click();
+		for (const [name, first] of [[/^guide$/i, 'guide-start'], [/^learn$/i, 'learn-title']] as const) {
+			await page.getByRole('button', { name }).or(page.getByRole('tab', { name })).or(page.getByRole('link', { name })).first().click();
 			await expect(page.locator(`[data-screen="${first}"]`)).toBeVisible();
 		}
 	});
@@ -257,7 +257,7 @@ for (const language of ['en', 'fr'] as const) {
 		}, language);
 		const page = await context.newPage();
 		await open(page);
-		await page.getByRole('button', { name: 'GUIDE', exact: true }).or(page.getByRole('tab', { name: 'GUIDE', exact: true })).or(page.getByRole('link', { name: 'GUIDE', exact: true })).first().click();
+		await page.getByRole('button', { name: /^guide$/i }).or(page.getByRole('tab', { name: /^guide$/i })).or(page.getByRole('link', { name: /^guide$/i })).first().click();
 		await expect(page.getByText(language === 'en' ? 'isn’t on your device yet' : 'n’est pas encore sur votre appareil')).toBeVisible();
 	});
 }

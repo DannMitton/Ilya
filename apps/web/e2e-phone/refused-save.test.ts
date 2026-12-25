@@ -15,7 +15,7 @@ for (const lang of ['en', 'fr'] as const) {
 			page,
 			lang,
 			async (words) => {
-				if (!(await field.isVisible())) await page.getByRole('button', { name: /^(INPUT|ENTRÉE)$/ }).tap(); // one band is open at a time
+				if (!(await field.isVisible())) await page.getByRole('button', { name: /^(INPUT|ENTRÉE)$/i }).tap(); // one band is open at a time
 				await field.fill(words);
 				if ((await notice(page).count()) === 0) return;
 				for (let i = 0; i < 2; i++) {
@@ -23,7 +23,7 @@ for (const lang of ['en', 'fr'] as const) {
 					await expect(notice(page)).toBeInViewport({ ratio: 1 });
 				}
 			},
-			() => page.getByRole('button', { name: /^R[EÉ]PERTOIRE$/ }).tap()
+			() => page.getByRole('button', { name: /^R[EÉ]PERTOIRE$/i }).tap()
 		);
 	});
 }
