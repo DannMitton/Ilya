@@ -1,0 +1,42 @@
+/* PROTOTYPE ONLY (open rulings, row 56): see `motion-trial.ts`. Every rule needs `data-motion` on <html>. */
+
+@media (prefers-reduced-motion: no-preference) {
+	/* BLEND. The browser cross-fades the two pictures; only the length and the curve are ours. */
+	[data-motion='blend']::view-transition-old(root),
+	[data-motion='blend']::view-transition-new(root) {
+		animation-duration: 220ms;
+		animation-timing-function: ease-in-out;
+	}
+
+	/* SLIDE. The page is its own picture, so CONTROLS and the top bar stay where they are. */
+	[data-motion='slide'] .main-content { view-transition-name: page; }
+	/* The switch the singer just pressed stays under the finger while the page beneath it moves. */
+	[data-motion='slide'] .desk-head { view-transition-name: switch; }
+	/* The moving page stays inside its own box: beside CONTROLS on a desk, and under the CONTROLS button on a phone. */
+	[data-motion='slide']::view-transition-group(page) { overflow: clip; }
+	[data-motion='slide'] .drawer-pull { view-transition-name: pull; }
+	[data-motion='slide']::view-transition-old(switch),
+	[data-motion='slide']::view-transition-new(switch) { animation-duration: 320ms; }
+	[data-motion='slide']::view-transition-group(root),
+	[data-motion='slide']::view-transition-old(root),
+	[data-motion='slide']::view-transition-new(root) { animation-duration: 320ms; }
+	[data-motion='slide']::view-transition-old(page) { animation: page-out 320ms cubic-bezier(0.3, 0, 0.1, 1) both; }
+	[data-motion='slide']::view-transition-new(page) { animation: page-in 320ms cubic-bezier(0.3, 0, 0.1, 1) both; }
+	[data-motion='slide'][data-motion-to='next'] { --out: -22%; --in: 22%; }
+	[data-motion='slide'][data-motion-to='previous'] { --out: 22%; --in: -22%; }
+	@keyframes page-out { to { opacity: 0; transform: translateX(var(--out)); } }
+	@keyframes page-in { from { opacity: 0; transform: translateX(var(--in)); } }
+}
+
+@media (max-width: 1399px) and (prefers-reduced-motion: no-preference) {
+	/* BLEND: a 28 px rise and a fade. `visibility` waits for the fade on the way down, so the page takes taps at once. */
+	[data-motion='blend'] .drawer { transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease-out, visibility 0s !important; }
+	[data-motion='blend'] .drawer.lowered { transform: translateY(28px); opacity: 0; visibility: hidden; transition-delay: 0s, 0s, 180ms !important; }
+
+	/* SLIDE: the full travel, with a long, soft arrival. */
+	[data-motion='slide'] .drawer { transition: transform 380ms cubic-bezier(0.2, 0, 0, 1) !important; }
+}
+
+@media (max-width: 1399px) {
+	[data-motion='still'] .drawer { transition: none !important; }
+}

@@ -58,6 +58,7 @@
 	import { arrivalDecision } from '$lib/library/library';
 	import { readBinder } from '$lib/library/binder';
 	import { syncPageTitle } from '$lib/page-name';
+	import { changeScreen } from '$lib/motion-trial'; import '$lib/motion-trial.css'; // PROTOTYPE, row 56
 	// N.67 step 5, the remainder. Which songs go into a binder, and what happens
 	// to each song that comes out of one, are decisions in plain TypeScript for
 	// the same reason the door's are: runes are inert under vitest, so a rule
@@ -3523,8 +3524,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   `surfaceFor` is what turns it into the two values, and it is the
 		   same function the stored-tab migration uses, so an id chosen by
 		   hand and an id read out of localStorage cannot disagree. */
-		({ destination, studioDocument } = surfaceFor(tab));
-		tabTransitionClass = direction;
+		// PROTOTYPE, row 56: with `?motion=` the trial changes the screen; without it, today's 175 ms slide.
+		const change = () => { ({ destination, studioDocument } = surfaceFor(tab)); };
+		if (!changeScreen(change, newIndex > oldIndex)) {
+			change();
+			tabTransitionClass = direction;
+		}
 		try {
 			localStorage.setItem('ilya:activeTab', tab);
 		} catch {
