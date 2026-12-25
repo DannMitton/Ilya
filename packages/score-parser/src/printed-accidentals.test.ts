@@ -168,14 +168,14 @@ const SUN3_2_SEQUENCE =
 	'm0-1-4:# m0-5-8:n m0-3-4:b m1-0-1:b m1-1-4:b m1-1-2:b m2-0-1:b m2-11-16:(n) m4-0-1:b m4-3-4:b m4-5-4:n m5-0-1:b m6-0-1:b m6-3-4:b m6-5-4:n m7-0-1:b m8-0-1:b m9-0-1:b m10-1-2:b m11-3-4:b';
 
 /*
- * A7 r2 item 6: the Loupe draws one bar at a time through `renderSystemSlice(m, m)` (`apps/web/src/lib/score/loupe-render.ts`), with the
+ * A7 r2 item 6: the Loupe draws one bar at a time through `renderSystemSlice(m, m).svg` (`apps/web/src/lib/score/loupe-render.ts`), with the
  * closing state of the bar before it handed in. Sunless no. 1 (`sunless-01-engraved.musicxml`) prints its signs, so bars 3 and 6, the two
  * where the rule drew a courtesy on the base (step 1's table), draw none in the Loupe either. The same bars with the print stripped draw
  * the rule's courtesy, so the test sees the difference.
  */
 const SUNLESS = readFileSync(new URL('../../../apps/web/src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url), 'utf8');
 describe("Sunless bars 3 and 6 through the Loupe's slice (A7 r2)", () => {
-	const slice = (s: ParsedScore, m: number) => drawnBy(renderSystemSlice(s, analyse(s), OPTS, m, m, { finalBarline: false, courtesy: false }));
+	const slice = (s: ParsedScore, m: number) => drawnBy(renderSystemSlice(s, analyse(s), OPTS, m, m, { finalBarline: false, courtesy: false }).svg);
 	it('draws no courtesy on either bar; with the print stripped, the rule draws one on each', async () => {
 		const { score } = await parseText(SUNLESS);
 		const { score: bare } = await parseText(SUNLESS.replace(/<accidental[^>]*>[^<]*<\/accidental>/g, ''));

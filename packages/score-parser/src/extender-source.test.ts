@@ -22,7 +22,7 @@ const tchaikovsky = (): Promise<ParsedScore> =>
 	scoreFromText(readFileSync(new URL('../../../docs/sessions/measure-phase1_r1_2026-10-02/tchaikovsky-op38-3-voice.musicxml', import.meta.url), 'utf8'));
 const draw = (s: ParsedScore, extra: Record<string, unknown> = {}): string => {
 	const a = analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
-	return renderSystemSlice(s, a, { ...OPTS, ...extra }, 0, s.measures.length - 1, { finalBarline: true });
+	return renderSystemSlice(s, a, { ...OPTS, ...extra }, 0, s.measures.length - 1, { finalBarline: true }).svg;
 };
 const extenders = (svg: string): string[] => [...svg.matchAll(/data-extender="([^"]*)"/g)].map((m) => m[1]);
 const notes = (s: ParsedScore): string[] => s.vocalLine.filter((e) => e.type === 'note').map((e) => e.id);

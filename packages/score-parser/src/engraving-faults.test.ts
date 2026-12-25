@@ -32,7 +32,7 @@ async function score(beats: number, unit: number, ...bars: string[]): Promise<Pa
 	return scoreFromText(xml);
 }
 const draw = (s: ParsedScore, options: Record<string, unknown> = OPTS): string =>
-	renderSystemSlice(s, analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-12-24T00:00:00.000Z' }), options, 0, s.measures.length - 1, { finalBarline: true });
+	renderSystemSlice(s, analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-12-24T00:00:00.000Z' }), options, 0, s.measures.length - 1, { finalBarline: true }).svg;
 const count = (svg: string, re: RegExp): number => (svg.match(re) ?? []).length;
 
 describe('a tuplet is a span of time, not a count of notes (unit c, D3)', () => {
@@ -124,7 +124,7 @@ describe('a tie over a line break (unit c, D1)', () => {
 	const tied = (p: string, type: 'start' | 'stop'): string =>
 		`<note>${pitch(p)}<duration>96</duration><tie type="${type}"/><type>whole</type><notations><tied type="${type}"/></notations></note>`;
 	const system = (s: ParsedScore, bar: number, options: Record<string, unknown> = OPTS, extra: Record<string, unknown> = {}): string =>
-		renderSystemSlice(s, analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-12-24T00:00:00.000Z' }), options, bar, bar, { finalBarline: false, ...extra });
+		renderSystemSlice(s, analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-12-24T00:00:00.000Z' }), options, bar, bar, { finalBarline: false, ...extra }).svg;
 	const ends = (svg: string): { x1: number; y1: number; bow: number; x2: number } => {
 		const m = svg.match(/<path d="M([\d.-]+) ([\d.-]+) Q ([\d.-]+) ([\d.-]+) ([\d.-]+) ([\d.-]+)[^"]*"[^>]*data-tie-half/)!;
 		return { x1: Number(m[1]), y1: Number(m[2]), bow: Math.sign(Number(m[4]) - Number(m[2])), x2: Number(m[5]) };

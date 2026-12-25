@@ -220,8 +220,8 @@ describe('N.188 renderer: one arc per printed slur', () => {
 	it('draws a half slur to each system’s edge when a narrow system forces the break, and neither is cut', async () => {
 		const { score } = await parseScoreText(FIXTURE);
 		const analyzed = analyse(score);
-		const a = renderSystemSlice(score, analyzed, OPTS, 0, 4, { finalBarline: false, targetWidth: 900 });
-		const b = renderSystemSlice(score, analyzed, OPTS, 5, 7, { finalBarline: true, targetWidth: 900 });
+		const a = renderSystemSlice(score, analyzed, OPTS, 0, 4, { finalBarline: false, targetWidth: 900 }).svg;
+		const b = renderSystemSlice(score, analyzed, OPTS, 5, 7, { finalBarline: true, targetWidth: 900 }).svg;
 		expect(count(a, /data-slur-half="out"/g)).toBe(1);
 		expect(count(b, /data-slur-half="in"/g)).toBe(1);
 		expect(count(a, /data-slur-half="in"/g)).toBe(0);
@@ -243,8 +243,8 @@ describe('N.188 renderer: one arc per printed slur', () => {
 	it('the loupe’s leaving half carries `data-slur-runon`; the page’s does not', async () => {
 		const { score } = await parseScoreText(FIXTURE);
 		const analyzed = analyse(score);
-		const page = renderSystemSlice(score, analyzed, OPTS, 0, 4, { finalBarline: false, targetWidth: 900 });
-		const loupe = renderSystemSlice(score, analyzed, { ...OPTS, runOnTieSp: 3 }, 3, 3, { finalBarline: false });
+		const page = renderSystemSlice(score, analyzed, OPTS, 0, 4, { finalBarline: false, targetWidth: 900 }).svg;
+		const loupe = renderSystemSlice(score, analyzed, { ...OPTS, runOnTieSp: 3 }, 3, 3, { finalBarline: false }).svg;
 		expect(page).not.toContain('data-slur-runon');
 		expect(loupe).toContain('data-slur-runon="');
 		expect(loupe).toContain('data-slur-half="out"');
@@ -253,13 +253,13 @@ describe('N.188 renderer: one arc per printed slur', () => {
 	it('a system between a slur’s two ends draws it edge to edge, and a loupe measure there does too', async () => {
 		const { score } = await parseScoreText(FIXTURE);
 		const analyzed = analyse(score);
-		const middle = renderSystemSlice(score, analyzed, OPTS, 4, 4, { finalBarline: false, targetWidth: 400 });
+		const middle = renderSystemSlice(score, analyzed, OPTS, 4, 4, { finalBarline: false, targetWidth: 400 }).svg;
 		expect(count(middle, /data-slur-half="through"/g)).toBe(1);
-		const loupe = renderSystemSlice(score, analyzed, { ...OPTS, runOnTieSp: 3 }, 4, 4, { finalBarline: false });
+		const loupe = renderSystemSlice(score, analyzed, { ...OPTS, runOnTieSp: 3 }, 4, 4, { finalBarline: false }).svg;
 		expect(loupe).toContain('data-slur-half="through"');
 		expect(loupe).toContain('data-slur-runon="');
 		// the notes under it take the tie’s opposite bow, as under any slur: nothing here ties, so only the arc is asserted
-		expect(count(renderSystemSlice(score, analyzed, OPTS, 6, 7, { finalBarline: true, targetWidth: 400 }), /data-slur-half=/g)).toBe(0);
+		expect(count(renderSystemSlice(score, analyzed, OPTS, 6, 7, { finalBarline: true, targetWidth: 400 }).svg, /data-slur-half=/g)).toBe(0);
 	});
 
 	it('a slur whose partner is on no system draws nothing, and raises no error', async () => {
@@ -267,7 +267,7 @@ describe('N.188 renderer: one arc per printed slur', () => {
 		// Corrections deleted the note that ended the long slur.
 		const stop = score.vocalLine.filter((e) => e.measureIndex === 5)[1];
 		const edited: ParsedScore = { ...score, vocalLine: score.vocalLine.filter((e) => e.id !== stop.id) };
-		const svg = renderSystemSlice(edited, analyse(edited), OPTS, 3, 5, { finalBarline: false, targetWidth: 900 });
+		const svg = renderSystemSlice(edited, analyse(edited), OPTS, 3, 5, { finalBarline: false, targetWidth: 900 }).svg;
 		expect(count(svg, /data-slur-printed="/g)).toBe(0); // the long slur's start now has no partner anywhere
 		expect(slurEndsAcross(edited, 3, 3).size).toBe(0);
 	});

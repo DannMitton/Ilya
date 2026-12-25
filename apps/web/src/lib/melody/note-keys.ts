@@ -62,7 +62,7 @@ const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
  */
 export function seatNotes(svg: string, names: ReadonlyMap<string, string>, firstPage: boolean): string {
 	let first = firstPage;
-	return hideGlyphs(svg).replace(/<rect data-(?:verse-)?hit="([^"]+)"/g, (whole, id: string) => {
+	return hideGlyphs(svg).replace(/<rect\b[^>]*?\sdata-(?:verse-)?hit="([^"]+)"/g, (whole, id: string) => {
 		const name = names.get(id.replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
 		if (!name) return whole;
 		const stop = first ? '0' : '-1';

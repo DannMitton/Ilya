@@ -9,25 +9,20 @@
  * `end` with no entry before it, and nothing marks that the syllable is not a
  * word of its own: «бя» for «тебя», read by a singer who does not know better.
  *
- * THE MARK IS DRAWN HERE, on the string the renderer returned, so no line of
- * `staff-renderer.ts` changes and the page's path is never touched. It uses the
- * renderer's own constants and its own width estimate, so it is the mirror of
+ * THE MARK IS ADDED HERE, to the drawing the renderer returned, so the page's
+ * path is never touched. The drawing says where its first word stands; this uses
+ * the renderer's own constants and its own width estimate, so it is the mirror of
  * N.155's line-end hyphen: centred `LINE_END_HYPHEN_OFFSET_PX` to the LEFT of
  * the syllable's ink instead of to the right.
  *
  * CYRILLIC ROW ONLY. The IPA row carries no hyphen anywhere in Ilya (Dann,
  * 2026-12-01 02:40: "We fdon't use hyphens in IPA").
  *
- * The string's `viewBox` is never touched: the mark is one more child.
+ * The drawing's box is never touched: the mark is one more child.
  */
-import { CYR_FONT_SIZE, HYPHEN_HALF, INK, LINE_END_HYPHEN_OFFSET_PX, estimateCyrillicWidthPx } from '@ilya/score-parser';
+import { CYR_FONT_SIZE, HYPHEN_HALF, LINE_END_HYPHEN_OFFSET_PX, estimateCyrillicWidthPx, hyphenMark, staffDrawing, type StaffDrawing } from '@ilya/score-parser';
 import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 
-/** The renderer's hyphen height, above the Cyrillic baseline (`hyphenY = cyrY - 4`). */
-const HYPHEN_RAISE_PX = 4;
-
-const unesc = (s: string): string => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
-const round2 = (n: number): number => Math.round(n * 100) / 100;
 
 /**
  * The first underlay entry of measure `m` that carries Cyrillic, read as the
@@ -46,26 +41,19 @@ export function firstSungSyllable(bundle: LoupeRenderBundle, m: number): { id: s
 }
 
 /**
- * `svg` with one `<line data-hyphen>` added before the syllable of its first
+ * `drawn` with one `<line data-hyphen>` added before the syllable of its first
  * Cyrillic text, where that syllable continues a word (`middle` or `end`).
- * Returned unchanged for `whole`, `start`, no syllable, or a string whose first
+ * Returned unchanged for `whole`, `start`, no syllable, or a drawing whose first
  * Cyrillic text is not the syllable the score says it is.
  *
  * Where the room to the left is tighter than the mark, the mark is held at
  * `x1 = 0` so it never leaves the drawing; it then sits nearer the ink.
  */
-export function withLeadingHyphen(svg: string, bundle: LoupeRenderBundle, m: number): string {
+export function withLeadingHyphen(drawn: StaffDrawing, bundle: LoupeRenderBundle, m: number): StaffDrawing {
 	const first = firstSungSyllable(bundle, m);
-	if (!first || (first.type !== 'middle' && first.type !== 'end')) return svg;
-	const re = new RegExp(`<text x="(-?[\\d.]+)" y="(-?[\\d.]+)" text-anchor="(start|middle)" font-size="${CYR_FONT_SIZE}"[^>]*>([^<]*)</text>`);
-	const t = re.exec(svg);
-	if (!t || unesc(t[4]) !== first.cyr) return svg;
-	const x = Number(t[1]);
-	const y = Number(t[2]);
-	const left = t[3] === 'start' ? x : x - estimateCyrillicWidthPx(first.cyr, CYR_FONT_SIZE) / 2;
+	const word = drawn.firstWord;
+	if (!first || !word || (first.type !== 'middle' && first.type !== 'end') || word.text !== first.cyr) return drawn;
+	const left = word.align === 'start' ? word.x : word.x - estimateCyrillicWidthPx(first.cyr, CYR_FONT_SIZE) / 2;
 	const hx = Math.max(left - LINE_END_HYPHEN_OFFSET_PX, HYPHEN_HALF);
-	const hy = y - HYPHEN_RAISE_PX;
-	const line = `<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hy}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hy}" stroke="${INK}" stroke-width="1" data-hyphen="${first.id.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"/>`;
-	const close = svg.lastIndexOf('</svg>');
-	return close < 0 ? svg : svg.slice(0, close) + line + svg.slice(close);
+	return staffDrawing({ ...drawn, body: drawn.body + hyphenMark(hx, word.y, first.id) });
 }

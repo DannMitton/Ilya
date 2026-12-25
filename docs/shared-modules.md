@@ -18,7 +18,7 @@ Import anything in `packages/` by its package name (`@ilya/score-parser`, `@ilya
 | `packages/score-parser/src/tacet-run.ts` | `tacetRuns` | A run of silent bars |
 | `packages/score-parser/src/grace.ts` | `graceGroupsOf` | Which grace notes belong to which note |
 | `packages/score-parser/src/verses.ts` | `verseEntryOf` | One verse's words under a note |
-| `packages/score-parser/src/render-score.ts` | `sourceIdOf`, `versePlaceOf` | A note's id without its verse, and its verse |
+| `packages/score-parser/src/render-score.ts` | `derivedId`, `copyIdOf`, `sourceIdOf`, `versePlaceOf` | A note's id in a later verse, its id without its verse, and its verse |
 | `packages/score-parser/src/parser-core.ts` | `chooseVocalPart`, `syllableId`, `keepVerses` | What the MusicXML and MNX readers share |
 
 ## Drawing the score
@@ -27,6 +27,8 @@ Import anything in `packages/` by its package name (`@ilya/score-parser`, `@ilya
 |---|---|---|
 | `packages/score-parser/src/ink.ts` | `INK`, `STAVE_INK`, `IPA_INK` | The notation's colours |
 | `packages/score-parser/src/underlay-channels.ts` | `wordUnder`, `wordRunsOn`, `joinsWord` | The words, IPA, and glosses under the notes |
+| `packages/score-parser/src/staff-drawing.ts` | `staffDrawing` | A drawn system: its markup, its box, its staff line, and its first word. Read these, never the markup |
+| `packages/score-parser/src/draw-underlay.ts` | `hyphenMark` | A hyphen between syllables |
 | `packages/score-parser/src/primitive-marks.ts` | `primitiveMark` | Marks drawn without the music font |
 | `packages/score-parser/src/barline-geometry.ts` | `closingBarlineStrokes` | The final barline |
 | `packages/score-parser/src/smufl-metadata.ts` | `accidentalClearance` | Room for an accidental |

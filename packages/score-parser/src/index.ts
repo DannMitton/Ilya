@@ -55,7 +55,7 @@ export { analyzeScore, CROSSING_TOLERANCE_CENTS, type VowelResolver, type Analyz
 export { isLongSustain, soundedNotes } from './sustain';
 export { barNumberOf } from './bar-number';
 export { sungVerseNumbers, sungVersesByBar, verseEntryOf, verseView, verseGapBars } from './verses';
-export { renderScoreOf, derivedId, sourceIdOf, versePlaceOf, type RenderScore } from './render-score';
+export { renderScoreOf, copyIdOf, derivedId, sourceIdOf, versePlaceOf, type RenderScore } from './render-score';
 export { systemSeam, VERSE_LABEL } from './render-seam';
 
 export { renderAnalyzedStaff } from './staff-renderer';
@@ -90,6 +90,8 @@ export {
 
 export { prepareSmuflFont, spToPx, smuflFontSizePx, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
 export { paginateScore, renderSystemSlice, type PaginatedScore } from './page-layout';
+export { hyphenMark } from './draw-underlay';
+export { staffDrawing, type StaffDrawing } from './staff-drawing';
 
 /*
  * ── The measurement layer (built E.20, wired E.21) ───────────────────────

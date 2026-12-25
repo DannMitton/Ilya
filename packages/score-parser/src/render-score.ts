@@ -69,6 +69,15 @@ export const versePlaceOf = (id: string): number | undefined => {
 	return k === undefined ? undefined : Number(k);
 };
 
+/** A grace note's own tag, at the end of its id (`grace.ts`). */
+const GRACE_TAG = /(?:~[ga]\d+)?$/;
+
+/** The id of the note a grace note hangs on; any other id is its own. */
+export const principalIdOf = (id: string): string => id.replace(GRACE_TAG, '');
+
+/** The id verse place `k`'s copy of a note goes by: a grace note keeps its own tag last, after its principal's verse. */
+export const copyIdOf = (id: string, k: number): string => id.replace(GRACE_TAG, (tag) => derivedId('', k) + tag);
+
 /** The id of the note in the file that `id` is a copy of; a bare id is its own. A grace note's own tag (`~g1`) stays. */
 export const sourceIdOf = (id: string): string => id.replace(VERSE_TAG, '');
 

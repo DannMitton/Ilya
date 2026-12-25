@@ -77,7 +77,7 @@ describe('row 141: the packer’s width of a range is the render’s', () => {
 	it.each([[18, 27], [18, 25], [24, 30], [62, 66], [62, 67], [100, 106]])('the natural render of indices %i to %i is as wide as sliceWidth says', async (a, b) => {
 		const { parsed, analyzed } = await build();
 		const opts = { clef: chooseClef(parsed) };
-		const svg = renderSystemSlice(parsed, analyzed, opts, a, b, {});
+		const svg = renderSystemSlice(parsed, analyzed, opts, a, b, { finalBarline: false }).svg;
 		const width = Number(svg.match(/viewBox="0 [\d.-]+ ([\d.]+) [\d.]+"/)![1]);
 		expect(width).toBeCloseTo(sliceWidth(parsed, a, b, opts, analyzed), 1);
 	});

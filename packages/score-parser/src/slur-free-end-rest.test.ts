@@ -32,7 +32,7 @@ async function parse(bars: string[][]): Promise<ParsedScore> {
 const N = (step: string, slur?: 'start' | 'stop'): string =>
 	`<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type>${slur ? `<notations><slur type="${slur}" number="1"/></notations>` : ''}</note>`;
 const R = '<note><rest/><duration>1</duration><type>quarter</type></note>';
-const slice = (score: ParsedScore, a: number, b: number): string => renderSystemSlice(score, analyse(score), OPTS, a, b, { finalBarline: false, targetWidth: 600 });
+const slice = (score: ParsedScore, a: number, b: number): string => renderSystemSlice(score, analyse(score), OPTS, a, b, { finalBarline: false, targetWidth: 600 }).svg;
 const halves = (svg: string): string[] => [...svg.matchAll(/data-slur-half="([^"]*)"/g)].map((m) => m[1]);
 
 describe('step 2b: a half slur whose free end sits beside a rest', () => {

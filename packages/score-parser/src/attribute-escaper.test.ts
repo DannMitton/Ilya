@@ -55,7 +55,7 @@ describe('step 3: one attribute escaper', () => {
 			{ number: '1', notes: rest(1) + rest(3) },
 			{ number, notes: sharp(id) + rest(3) },
 		]);
-		const svg = renderSystemSlice(score, analyse(score), OPTS, 1, 1, { finalBarline: true, targetWidth: 400 });
+		const svg = renderSystemSlice(score, analyse(score), OPTS, 1, 1, { finalBarline: true, targetWidth: 400 }).svg;
 		expect(wellFormed(svg)).toEqual([]);
 		expect(attrNames(svg)).not.toContain('onclick');
 		expect(attrNames(svg)).not.toContain('onload');

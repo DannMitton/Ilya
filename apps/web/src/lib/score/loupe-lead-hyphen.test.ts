@@ -3,7 +3,7 @@
  * continues a word, on the Cyrillic row only, and leaves the string's box alone.
  */
 import { describe, expect, it } from 'vitest';
-import { analyzeScore, chooseClef, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, chooseClef, staffDrawing, type ParsedScore, type StaffDrawing } from '@ilya/score-parser';
 import { demoProfileUnmeasured } from '@ilya/score-parser/src/demo-fixture';
 import { ENGRAVING_DEFAULTS as E } from './engraving';
 import { renderLoupeMeasure } from './loupe-render';
@@ -50,16 +50,19 @@ async function forced(type: 'whole' | 'start' | 'middle' | 'end') {
 }
 
 /**
- * The string with the word position held at `whole` (so the renderer draws what
- * it would draw with no leading mark), and the same string through
+ * The drawing with the word position held at `whole` (so the renderer draws what
+ * it would draw with no leading mark), and the same drawing through
  * `withLeadingHyphen` under a bundle that says `type`. Each comparison is of the
- * string with itself, so only the mark differs.
+ * drawing with itself, so only the mark differs.
  */
 async function pair(type: 'whole' | 'start' | 'middle' | 'end') {
 	const { b, m, id } = await forced(type);
 	const raw = renderLoupeMeasure(await bundle(() => ({ [id]: 'whole' })), m, E.minGap)!;
-	return { raw, out: withLeadingHyphen(raw.svg, b, m), rendered: renderLoupeMeasure(b, m, E.minGap)!, id, m };
+	return { raw, out: withLeadingHyphen(raw, b, m).svg, rendered: renderLoupeMeasure(b, m, E.minGap)!, id, m };
 }
+
+/** An empty system whose first word is `firstWord`. */
+const drawn = (firstWord: StaffDrawing['firstWord']): StaffDrawing => staffDrawing({ body: '', minY: 0, width: 10, height: 100, staffTop: 20, firstWord });
 
 describe('A3: a syllable that continues a word carries a hyphen in the Loupe', () => {
 	for (const type of ['middle', 'end'] as const) {
@@ -107,16 +110,15 @@ describe('A3: a syllable that continues a word carries a hyphen in the Loupe', (
 
 	it('holds the mark at x1 = 0 where the room is tighter than the mark', () => {
 		const b = { readingScore: { vocalLine: [{ id: 'e1', measureIndex: 0, syllable: { text: 'бя', type: 'middle' } }] }, channels: {} } as unknown as LoupeRenderBundle;
-		const svg = '<svg viewBox="0 0 10 10" width="10" height="10"><text x="3" y="90" text-anchor="start" font-size="12.5" font-family="serif" fill="#1a1612">бя</text></svg>';
-		const out = withLeadingHyphen(svg, b, 0);
+		const out = withLeadingHyphen(drawn({ text: 'бя', x: 3, y: 90, align: 'start' }), b, 0).svg;
 		expect(out).toContain('x1="0"');
 		expect(out).toContain('x2="5"');
 		expect(out).toContain('y1="86"');
 	});
 
-	it('leaves the string alone where the first Cyrillic text is not the score\'s syllable', () => {
+	it('leaves the drawing alone where the first Cyrillic text is not the score\'s syllable', () => {
 		const b = { readingScore: { vocalLine: [{ id: 'e1', measureIndex: 0, syllable: { text: 'бя', type: 'end' } }] }, channels: {} } as unknown as LoupeRenderBundle;
-		const svg = '<svg viewBox="0 0 10 10"><text x="30" y="90" text-anchor="middle" font-size="12.5">другое</text></svg>';
-		expect(withLeadingHyphen(svg, b, 0)).toBe(svg);
+		const other = drawn({ text: 'другое', x: 30, y: 90, align: 'middle' });
+		expect(withLeadingHyphen(other, b, 0)).toBe(other);
 	});
 });

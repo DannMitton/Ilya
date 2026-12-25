@@ -7,6 +7,7 @@ import { INK, IPA_INK } from './ink';
 import type { MelismaRuns } from './melisma-runs';
 import { escAttr, escText } from './printed-marks';
 import { round2 } from './round2';
+import type { DrawnWord } from './staff-drawing';
 import type { Placed, StaffFrame } from './staff-frame';
 import { wordRunsOn } from './underlay-channels';
 import { CYR_FONT_FAMILY, CYR_FONT_SIZE, HYPHEN_HALF, HYPHEN_PAD, IPA_FONT_FAMILY, IPA_FONT_SIZE, IPA_TO_CYR_BASELINE, LINE_END_HYPHEN_OFFSET_PX, WITHHELD_SIGLA, clampHyphenX } from './underlay-metrics';
@@ -24,8 +25,8 @@ export interface UnderlayEntry {
   evId: string;
 }
 
-/** Draws the words, and returns the baseline of the lower line, which is the system's foot. */
-export function drawUnderlay(frame: StaffFrame, placed: readonly Placed[], notes: DrawnNotes, melisma: MelismaRuns): number {
+/** Draws the words. `foot` is the baseline of the lower line, and `firstWord` the first Cyrillic on it. */
+export function drawUnderlay(frame: StaffFrame, placed: readonly Placed[], notes: DrawnNotes, melisma: MelismaRuns): { foot: number; firstWord: DrawnWord | null } {
   const { parts, ink, staffBottom } = frame;
   const { underlay, breaks } = notes;
   // Underlay baselines: clear of the lowest ink, never above the classic
@@ -66,7 +67,14 @@ export function drawUnderlay(frame: StaffFrame, placed: readonly Placed[], notes
   }
   drawHyphens(frame, placed, underlay, cyrY);
   drawExtenders(frame, underlay, melisma, cyrY);
-  return cyrY;
+  const first = underlay.find((u) => u.cyr);
+  return { foot: cyrY, firstWord: first ? { text: first.cyr, x: first.x, y: cyrY, align: first.align } : null };
+}
+
+/** A hyphen centred at `hx`, over the words' baseline, named by the syllable it follows. The Loupe draws one of its own with this. */
+export function hyphenMark(hx: number, baseline: number, id: string): string {
+  const y = baseline - 4; // raised to roughly x-height midpoint
+  return `<line x1="${round2(hx - HYPHEN_HALF)}" y1="${y}" x2="${round2(hx + HYPHEN_HALF)}" y2="${y}" stroke="${INK}" stroke-width="1" data-hyphen="${escAttr(id)}"/>`;
 }
 
 /**
@@ -119,7 +127,6 @@ const leftEdgeOf = (u: UnderlayEntry): number => (u.align === 'start' ? u.x : u.
 function drawHyphens(frame: StaffFrame, placed: readonly Placed[], underlay: readonly UnderlayEntry[], cyrY: number): void {
   const { parts } = frame;
   const noteXs = placed.filter((p) => p.ev.type === 'note').map((p) => p.x);
-  const hyphenY = cyrY - 4; // raised to roughly x-height midpoint
 
   // Hyphens: between consecutive syllables of one word (start|middle
   // followed by middle|end). One per gap; wide gaps fill at intervals;
@@ -127,7 +134,7 @@ function drawHyphens(frame: StaffFrame, placed: readonly Placed[], underlay: rea
   // An entry with IPA alone sits inside a syllable, so it is no neighbour here (c-D4).
   const words = underlay.filter((u) => u.cyr);
   const hyphenAt = (hx: number, id: string): void => {
-    parts.push(`<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hyphenY}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hyphenY}" stroke="${INK}" stroke-width="1" data-hyphen="${escAttr(id)}"/>`);
+    parts.push(hyphenMark(hx, cyrY, id));
   };
   for (let i = 0; i < words.length - 1; i++) {
     const a = words[i];
