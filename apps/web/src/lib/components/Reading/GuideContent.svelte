@@ -1588,10 +1588,10 @@
 	/* Lane 132. A How do I… or Why entry is a heading for screen readers and the table of contents, shown run-in:
 	   its bold title, with Dann's ratified closing period, leads straight into its paragraph. */
 	:global(.reading-inner .guide-entry) {
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.75;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		margin: 0 0 1.25rem 0;
 	}
 	/* Written with .main-content so it outranks the GUIDE's h4 landmark size in +page.svelte; the title keeps the
@@ -1619,7 +1619,7 @@
 		display: grid;
 		grid-template-columns: max-content 1fr;
 		gap: 0.5rem 1.25rem;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.6;
 		margin: 0 0 1.5rem 0;
@@ -1630,7 +1630,7 @@
 	/* Lane 134: each number matches a marker on the "Where things live" picture (Dann's ruling, lane 134). */
 	:global(.reading-inner dl.guide-map .map-num) {
 		display: inline-block; min-width: 1.4em; height: 1.4em; margin-right: 0.5em; border-radius: 50%; text-align: center; vertical-align: 0.1em;
-		background: var(--ink-primary); color: var(--paper-light); font: 700 0.75em/1.4em var(--font-sans, 'Source Sans 3', sans-serif);
+		background: var(--ink-primary); color: var(--paper-light); font: 700 0.75em/1.4em var(--font-sans);
 	}
 	:global(.reading-inner dl.guide-map dd) {
 		margin: 0;

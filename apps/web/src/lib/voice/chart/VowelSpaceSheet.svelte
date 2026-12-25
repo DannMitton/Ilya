@@ -251,7 +251,7 @@
 		height: auto;
 	}
 	.chart-ground {
-		fill: var(--paper-light, #f5f1e8);
+		fill: var(--paper-light);
 	}
 	.chart-frame {
 		fill: none;
@@ -287,7 +287,7 @@
 		fill: var(--rose-jewel);
 	}
 	.swatch-ghost {
-		fill: var(--paper-light, #f5f1e8);
+		fill: var(--paper-light);
 		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 		stroke-dasharray: 2.5 2;
@@ -318,7 +318,7 @@
 	.readings td {
 		text-align: left;
 		padding: 0.18rem 0.5rem 0.18rem 0;
-		border-bottom: 1px solid var(--stone-300, #d6d3d1);
+		border-bottom: 1px solid var(--stone-300);
 		font-weight: 400;
 	}
 	.readings thead th {
@@ -410,7 +410,7 @@
 	.row-sym {
 		display: inline-block;
 		min-width: 1.4em;
-		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
+		font-family: var(--font-ipa-label);
 		font-size: 1.05em; /* type: an IPA symbol, matched to the letters beside it */
 	}
 	.row-name {

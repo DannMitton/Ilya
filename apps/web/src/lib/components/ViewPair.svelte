@@ -127,7 +127,7 @@
 	}
 
 	.pair-member:not(.active):hover {
-		background: rgba(26, 22, 18, 0.06);
+		background: rgba(var(--ink-primary-rgb), 0.06);
 	}
 
 	/* THE 44px TOUCH FLOOR WITHOUT CHANGING THE DRAWN HEIGHT: a transparent

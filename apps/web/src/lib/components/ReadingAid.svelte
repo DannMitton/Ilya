@@ -129,7 +129,7 @@
 		   fill, with cream at 5.29:1. */
 		background: var(--sage-jewel);
 		color: var(--paper-cream);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
 		/* 0.9rem either side of a 0.85rem line clears the 44px floor. */
@@ -166,7 +166,7 @@
 	/* ── The label that says what this is ──────────────────── */
 
 	.aid-label {
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		text-align: center;
@@ -205,7 +205,7 @@
 	}
 
 	.aid-end {
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		text-align: center;

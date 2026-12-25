@@ -4097,9 +4097,9 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
-		color: #8a8780;
+		color: var(--plate-note);
 		margin-bottom: 1rem;
 	}
 
@@ -4116,7 +4116,7 @@
 	.gt-scroll {
 		overflow: auto;
 		max-height: 70vh;
-		border: 2px solid #3c3a36;
+		border: 2px solid var(--plate-ink);
 		border-radius: 0;
 		margin-bottom: 1.5rem;
 	}

@@ -1206,7 +1206,7 @@
 	   above it is that boundary. */
 	.group :global(.station) {
 		margin: 0 1rem;
-		border-top: 1px solid rgba(26, 22, 18, 0.1);
+		border-top: 1px solid rgba(var(--ink-primary-rgb), 0.1);
 	}
 
 	/* NO BOUNDARY UNDER THE BAND, and it is written as adjacency rather than
@@ -1498,15 +1498,15 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		height: 44px;
+		height: var(--pull-height);
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
 		margin: 0;
 		padding: 0;
-		background: var(--drawer-bg, #FAF8F5);
+		background: var(--drawer-bg);
 		border: none;
-		border-top: 1px solid rgba(26, 22, 18, 0.1);
+		border-top: 1px solid rgba(var(--ink-primary-rgb), 0.1);
 		cursor: pointer;
 		z-index: 70;
 		-webkit-tap-highlight-color: transparent;
@@ -1514,7 +1514,7 @@
 	}
 
 	.drawer-pull:focus-visible {
-		outline: 2px solid var(--ink-primary, #1a1612);
+		outline: 2px solid var(--ink-primary);
 		outline-offset: -2px;
 	}
 
@@ -1526,7 +1526,7 @@
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	/* DRAWN POINTING DOWN, flipped when the paper is up. The chevron points
@@ -1534,8 +1534,8 @@
 	   chevron in this drawer follows and the one the station headers keep. */
 	.pull-chevron {
 		flex: none;
-		color: var(--ink-secondary, #4a4540);
-		transition: transform var(--motion, 180ms ease-out);
+		color: var(--ink-secondary);
+		transition: transform var(--motion);
 	}
 
 	.pull-chevron.up {
@@ -1558,12 +1558,12 @@
 	   drift. One name for one concept: a station label is `StationHeader`,
 	   and this is the TOC's heading. */
 	.toc-heading {
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 		margin: 0 0 1rem 0;
 	}
 
@@ -1599,9 +1599,9 @@
 		background: none;
 		border: none;
 		border-left: 3px solid transparent;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-size: var(--text-2);
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 		line-height: 1.4;
 		padding: 0.5rem 0 0.5rem 0.75rem;
 		cursor: pointer;
@@ -1611,7 +1611,7 @@
 	.toc-link:hover {
 		border-left-color: color-mix(in srgb, var(--ochre) 40%, transparent);
 		background: color-mix(in srgb, var(--ochre) 6%, transparent);
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 	}
 
 	.toc-link:focus-visible {
@@ -1625,7 +1625,7 @@
 	.toc-link.active {
 		border-left-color: var(--ochre);
 		border-left-width: 4px;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		background: color-mix(in srgb, var(--ochre) 8%, transparent);
 		font-weight: 500;
 		padding-left: calc(0.75rem - 1px);
@@ -1633,13 +1633,13 @@
 
 	.toc-link.active:hover {
 		border-left-color: var(--ochre);
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 	}
 
 	.toc-link.toc-title {
 		font-size: var(--text-3);
 		font-weight: 600;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		padding-top: 0.25rem;
 		padding-bottom: 0.5rem;
 	}
@@ -1658,7 +1658,7 @@
 	.toc-sub {
 		padding-left: 2.5rem !important;
 		font-size: var(--text-2) !important;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 		opacity: 0.85;
 	}
 
@@ -1673,7 +1673,7 @@
 	.toc-deep {
 		padding-left: 3.5rem !important;
 		font-size: var(--text-2) !important;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 		opacity: 0.75;
 	}
 
@@ -1710,12 +1710,12 @@
 		border: none;
 		cursor: pointer;
 		padding: 0;
-		color: var(--ink-tertiary, #8a8780);
+		color: var(--ink-tertiary);
 		transition: color 150ms ease;
 	}
 
 	.toc-chevron:hover {
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.toc-chevron.contains-active {
@@ -1820,7 +1820,7 @@
 			   rises has to leave it room or it would rise over its own
 			   control. */
 			top: 0 !important;
-			bottom: 44px !important;
+			bottom: var(--pull-height) !important;
 			width: auto !important;
 			height: auto !important;
 			z-index: 60;
@@ -1840,13 +1840,13 @@
 			   the box Dann ruled to have no fill and it keeps none. This is
 			   the overlay's own ground. On the desk this rule does not apply
 			   at all and the drawer paints nothing. */
-			background: var(--desk-fill, var(--desk-surface, #D8D4C8));
+			background: var(--desk-fill, var(--desk-surface));
 			/* ONE DURATION FOR THE TRAVEL. It was 400ms with the horizontal
 			   slide; the vertical model is a shorter distance under a thumb
 			   and takes `--motion`, `app.css`'s one duration, like every other
 			   thing this drawer animates since N.108. TRANSFORM ONLY: nothing
 			   here animates a height. */
-			transition: transform var(--motion, 180ms ease-out) !important;
+			transition: transform var(--motion) !important;
 		}
 
 		/* Lowered, the drawer sits entirely below the viewport, under the bar
@@ -1859,7 +1859,7 @@
 		   leaving every station header in the Tab order, which is the one
 		   combination the a11y model forbids. `inert` takes both. */
 		.drawer.lowered {
-			transform: translateY(calc(100% + 44px));
+			transform: translateY(calc(100% + var(--pull-height)));
 			pointer-events: none;
 		}
 

@@ -123,7 +123,7 @@
 	}
 
 	.sigil-bracket {
-		font-family: var(--font-mono, 'SF Mono', 'Fira Code', 'Cascadia Code', monospace);
+		font-family: var(--font-mono);
 		font-size: var(--text-5);
 		color: var(--ink-on-jewel);
 		font-weight: 400;

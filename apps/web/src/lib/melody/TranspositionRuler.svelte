@@ -362,7 +362,7 @@
 		left: 0;
 		right: 0;
 		overflow: hidden;
-		background: rgba(250, 248, 243, 0.97);
+		background: rgba(var(--ribbon-rgb), 0.97);
 		border: 1.4px solid var(--ink-primary);
 		border-radius: var(--float-radius);
 		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
@@ -670,12 +670,12 @@
 
 	.fade.l {
 		left: 0;
-		background: linear-gradient(to right, rgba(250, 248, 243, 1), rgba(250, 248, 243, 0));
+		background: linear-gradient(to right, rgba(var(--ribbon-rgb), 1), rgba(var(--ribbon-rgb), 0));
 	}
 
 	.fade.r {
 		right: 0;
-		background: linear-gradient(to left, rgba(250, 248, 243, 1), rgba(250, 248, 243, 0));
+		background: linear-gradient(to left, rgba(var(--ribbon-rgb), 1), rgba(var(--ribbon-rgb), 0));
 	}
 
 	/* Bottom right, as `mockup-ribbon-no-buttons_r2` draws it, on its own row so

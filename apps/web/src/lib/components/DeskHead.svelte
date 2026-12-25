@@ -156,8 +156,8 @@
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 0.35rem 0 0.6rem; /* ruled 2026-12-14: 42 px stuck, and 44 px tap boxes inside it */
-		background-color: var(--desk-fill, var(--desk-surface, #D8D4C8));
-		box-shadow: 0 0 0 100vmax var(--desk-fill, var(--desk-surface, #D8D4C8));
+		background-color: var(--desk-fill, var(--desk-surface));
+		box-shadow: 0 0 0 100vmax var(--desk-fill, var(--desk-surface));
 		/* 24 px of headroom above the band, so lane 148's 44 px tap boxes around the
 		   tabs and links (they reach 3 px above the band) are not clipped away. That
 		   strip only ever paints the desk's own colour over the desk. */
@@ -180,7 +180,7 @@
 	   do not overlap, so the line keeps one tone (overlapping copies darkened
 	   where they met). The page area's own edge clips what is left over. */
 	.desk-head::after {
-		--line: rgba(26, 22, 18, 0.24);
+		--line: rgba(var(--ink-primary-rgb), 0.24);
 		content: '';
 		position: absolute;
 		left: 0;
@@ -210,7 +210,7 @@
 	@media (max-width: 767px) {
 		.desk-head {
 			padding-bottom: 0.6rem;
-			margin-bottom: calc(var(--portrait-gutter, 24px) - 0.6rem);
+			margin-bottom: calc(var(--portrait-gutter) - 0.6rem);
 		}
 	}
 
@@ -224,10 +224,10 @@
 
 	.link {
 		border: none;
-		border-bottom: 1px solid var(--ink-primary, #1a1612);
+		border-bottom: 1px solid var(--ink-primary);
 		background: transparent;
-		color: var(--ink-primary, #1a1612);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		color: var(--ink-primary);
+		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.1em;
@@ -253,7 +253,7 @@
 	}
 
 	.link:focus-visible {
-		outline: 2px solid var(--ink-primary, #1a1612);
+		outline: 2px solid var(--ink-primary);
 		outline-offset: 2px;
 	}
 

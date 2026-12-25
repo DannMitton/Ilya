@@ -208,7 +208,7 @@
 	.install-prompt-inner { display: flex; flex-direction: column; gap: 8px; }
 
 	.install-heading {
-		font-family: 'Source Serif 4', serif;
+		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
@@ -216,7 +216,7 @@
 	}
 
 	.install-body {
-		font-family: 'Source Sans 3', sans-serif;
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		margin: 0;
@@ -232,7 +232,7 @@
 		 buttons share its rounded ends?" Only the corners move; the fill, the
 		 border, the type and the padding are untouched. */
 	.install-btn-primary {
-		font-family: 'Source Sans 3', sans-serif;
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
 		background: var(--sage-jewel);
@@ -247,7 +247,7 @@
 	.install-btn-primary:hover { background: var(--sage-ink); }
 
 	.install-btn-ghost {
-		font-family: 'Source Sans 3', sans-serif;
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		background: transparent;

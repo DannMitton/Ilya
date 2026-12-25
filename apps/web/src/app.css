@@ -25,6 +25,9 @@
 	--font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
 	--font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-mono: 'Menlo', 'Consolas', monospace;
+	--font-ipa: 'IPA Vowel Sans', sans-serif; /* the score's IPA row, and the IPA a singer reads back */
+	--font-ipa-label: 'IPA Vowel Sans', 'Source Sans 3', sans-serif; /* one vowel among words: on the chart, on a capture card */
+	--font-notation: 'Finale Maestro', serif; /* a note or an accidental inside a line of words; `NOTATION_FACE` in notation-fonts.ts is the same face for a drawing */
 
 	/* ── The type scale (Dann, 2026-12-03 20:28 to 20:49; docs/sessions/design-system-ilya_r1_2026-12-03.md) ──
 	   Minor Third, ratio 1.2, base 16, six steps: whole pixels at a 16 px root, carried in rem so that a reader's own
@@ -45,6 +48,9 @@
 	--ink-secondary: #4a4540;     /* warm grey — IPA, metadata, secondary text */
 	--ink-tertiary: #6A655F;      /* lighter warm grey — captions, placeholders */
 	--ink-stave: #3A352F;         /* the stave's furniture: staff lines, clefs, barlines, rests */
+	/* The same inks as channels, for a tint: `rgba(var(--ink-primary-rgb), 0.08)`. */
+	--ink-primary-rgb: 26, 22, 18;
+	--ink-secondary-rgb: 74, 69, 64;
 
 	/* ── The five families (ratified 2026-10-30 16:22, docs/sessions/palette-ratified_2026-10-30.css) ── */
 	/* Each family has six steps. band: the top bar and the chapter band.
@@ -106,6 +112,17 @@
 	--stone-400: #a8a29e;
 	--stone-500: #78716c;
 	--stone-600: #57534e;
+
+	/* ── A notice that needs the singer ───────────────────── */
+	--alert: #d97706;
+	--alert-rgb: 217, 119, 6;
+
+	/* ── The glyph table (LEARN) ──────────────────────────── */
+	/* A plate with its own near-neutral greys, like a printed table's. */
+	--plate-ink: #3c3a36;
+	--plate-note: #8a8780;
+	--plate-faint: #a0a09b;
+	--plate-rule: #c8c8c3;
 
 	/* ── White, by its job (Dann, 2026-11-21 20:59: "Yes Ilya needs a white token") ──
 	   Two names, because a skin may need one of them not to be white. Print and artwork keep plain white: a printer's
@@ -190,6 +207,10 @@
 		0 1px 2px rgba(46, 42, 38, 0.2),
 		0 8px 16px rgba(46, 42, 38, 0.13),
 		0 20px 44px rgba(46, 42, 38, 0.07);
+	--pull-height: 44px;                                          /* the drawer's pull along a narrow screen's foot */
+	--menu-shadow: 0 6px 24px rgba(var(--ink-primary-rgb), 0.18); /* a card or a menu that opens over the page */
+	--sheet-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);               /* a sheet of paper on the desk, ruled for all three documents */
+	--ribbon-rgb: 250, 248, 243;                                  /* the transposition ribbon's ground, which fades at its ends */
 
 	/* ── Calibration ───────────────────────────────────────── */
 	/* The vowel wheel's tokens (--surround-voice, --arc-green, --signal-red) went with the wheel, N.199 Step 8. */

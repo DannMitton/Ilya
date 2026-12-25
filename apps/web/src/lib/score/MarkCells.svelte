@@ -22,6 +22,7 @@
 	import { onMount } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { MEASURE_PX, measureGlyphInkInBrowser } from '$lib/score/loupe-ink';
+	import { NOTATION_FACE } from '$lib/score/notation-fonts';
 	import { commonInkBox, type InkBox } from '$lib/score/loupe';
 	import { LENGTH_CELLS } from '$lib/score/correction';
 
@@ -86,8 +87,8 @@
 	<button type="button" class="cell-g" class:engaged={m.on} data-mark-cell={m.mark} aria-pressed={m.on} aria-label={T(`correct.${m.mark}`)} disabled={!m.enabled} onclick={() => cells.onmark(m.mark)}>
 		{#if d}
 			<svg class="mark-glyph" viewBox={d.viewBox} width={d.width} height={d.height} aria-hidden="true" focusable="false">
-				<text x="0" y="0" font-family="Finale Maestro" font-size={MEASURE_PX} fill="currentColor">{HEAD}</text>
-				<text x={d.mx} y={d.my} font-family="Finale Maestro" font-size={MEASURE_PX} fill="currentColor">{GLYPH[m.mark]}</text>
+				<text x="0" y="0" font-family={NOTATION_FACE} font-size={MEASURE_PX} fill="currentColor">{HEAD}</text>
+				<text x={d.mx} y={d.my} font-family={NOTATION_FACE} font-size={MEASURE_PX} fill="currentColor">{GLYPH[m.mark]}</text>
 			</svg>
 		{:else}{T(`correct.${m.mark}`)}{/if}
 	</button>

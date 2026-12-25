@@ -546,7 +546,7 @@
 		flex-shrink: 0;
 	}
 
-	.status-dot.error { background: #d97706; }
+	.status-dot.error { background: var(--alert); }
 
 	.status-text {
 		color: var(--ink-tertiary);
@@ -577,7 +577,7 @@
 	   as it held the watermark and the OCR button before it. */
 	.intake {
 		position: relative;
-		border: 1px solid rgba(26, 22, 18, 0.28);
+		border: 1px solid rgba(var(--ink-primary-rgb), 0.28);
 		border-radius: 6px;
 		background: var(--paper-light);
 		padding: 12px;
@@ -621,7 +621,7 @@
 		align-items: center;
 		column-gap: 0.5rem;
 		min-height: 44px;
-		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
+		border-bottom: 1px solid rgba(var(--ink-primary-rgb), 0.08);
 	}
 
 	.intake-receipt .tag {
@@ -765,13 +765,13 @@
 
 	.char-warning {
 		font-size: var(--text-1);
-		color: #d97706;
+		color: var(--alert);
 		font-family: var(--font-sans);
 	}
 
 	.error-text {
 		font-size: var(--text-2);
-		color: #d97706;
+		color: var(--alert);
 		font-family: var(--font-sans);
 	}
 

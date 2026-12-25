@@ -161,7 +161,7 @@
 	}
 	/* Quiet pills: nothing in the pane at rest is filled but the first-launch Start. */
 	.vp-door {
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		font-weight: 600;
 		min-height: 2.5rem;

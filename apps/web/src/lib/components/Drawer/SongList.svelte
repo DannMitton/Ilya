@@ -240,7 +240,7 @@
 		text-align: left;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		background: none;
 		border: 1px solid transparent;
 		border-radius: 6px;
@@ -258,7 +258,7 @@
 	   Weight carries it too, so it does not rest on colour alone. */
 	.is-open .song-open {
 		font-weight: 600;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		border-left: 3px solid var(--sage);
 		border-radius: 0 6px 6px 0;
 		background: rgb(0 0 0 / 0.03);
@@ -270,7 +270,7 @@
 		padding: 0.25rem 0.5rem;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		background: var(--control-surface);
 		border: 1px solid var(--stone-600);
 		border-radius: 6px;

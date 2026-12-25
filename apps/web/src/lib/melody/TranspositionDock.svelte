@@ -109,7 +109,7 @@
 		right: 0;
 		bottom: 0;
 		z-index: 9050;
-		background: rgba(250, 248, 243, 0.98);
+		background: rgba(var(--ribbon-rgb), 0.98);
 		border-top: 1.4px solid var(--ink-primary);
 		border-radius: var(--float-radius) var(--float-radius) 0 0;
 		box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.15);

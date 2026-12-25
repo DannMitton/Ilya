@@ -201,7 +201,7 @@
 		stroke-width: 1.5;
 	}
 	.sym {
-		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
+		font-family: var(--font-ipa-label);
 		line-height: 1;
 	}
 	.ghost-sym {

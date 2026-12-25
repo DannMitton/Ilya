@@ -1420,7 +1420,7 @@
 		background: var(--control-surface);
 	}
 
-	.dict-gloss-field { display: flex; align-items: center; gap: 4px; color: #78716c; }
+	.dict-gloss-field { display: flex; align-items: center; gap: 4px; color: var(--stone-500); }
 	.dict-gloss-input {
 		width: 100%;
 		font-family: var(--font-serif);
@@ -1699,7 +1699,7 @@
 		pointer-events: none;
 		z-index: 10;
 		transform: translate(-50%, -50%);
-		box-shadow: 0 2px 8px rgba(26, 22, 18, 0.12);
+		box-shadow: 0 2px 8px rgba(var(--ink-primary-rgb), 0.12);
 	}
 
 	.drag-ghost-char {
@@ -1937,7 +1937,7 @@
 		padding: 16px;
 		max-height: 200px;
 		overflow-y: auto;
-		box-shadow: 0 4px 12px rgba(26, 22, 18, 0.08);
+		box-shadow: 0 4px 12px rgba(var(--ink-primary-rgb), 0.08);
 	}
 	@media (max-width: 767px) { .blurb-box { max-height: none; overflow-y: visible; } } /* Lane 163: on a phone the card grows and the drawer scrolls; the 200 px cap hid the French citation below the card's own fold. */
 	.blurb-header {
@@ -1991,7 +1991,7 @@
 	.blurb-promotion-divider {
 		width: 100%;
 		height: 0;
-		border-top: 0.5px solid var(--stone-300, #d6d3d1);
+		border-top: 0.5px solid var(--stone-300);
 		margin: 0.5rem 0;
 	}
 

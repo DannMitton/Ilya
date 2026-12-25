@@ -103,7 +103,7 @@
 		margin: 0 auto;
 		padding: 2rem 1.5rem 4rem;
 		font-family: 'Source Serif 4', Georgia, serif;
-		color: #1a1612;
+		color: var(--ink-primary);
 	}
 
 	.lab h1 {
@@ -114,14 +114,14 @@
 	.lab-note {
 		max-width: 62ch;
 		line-height: 1.55;
-		color: #4a4540;
+		color: var(--ink-secondary);
 		margin-bottom: 1.5rem;
 	}
 
 	.lab-status,
 	.lab-error {
 		font-style: italic;
-		color: #4a4540;
+		color: var(--ink-secondary);
 	}
 
 	.lab-error {
@@ -146,9 +146,9 @@
 	}
 
 	.lab-chip.active {
-		background: #1a1612;
+		background: var(--ink-primary);
 		color: #f9f7f5;
-		border-color: #1a1612;
+		border-color: var(--ink-primary);
 	}
 
 	.lab-chip:disabled {

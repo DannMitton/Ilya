@@ -599,7 +599,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
+		font-family: var(--font-ipa-label);
 		font-size: min(3.25rem, 11cqw); /* type: the vowel fills its circle, and the circle is sized by its container */
 		line-height: 1;
 	}
@@ -642,7 +642,7 @@
 		position: relative;
 		width: 100%;
 		aspect-ratio: 484 / 280;
-		background: var(--paper-light, #f5f1e8);
+		background: var(--paper-light);
 		border: 1.25px solid var(--ink-stave);
 		box-sizing: border-box;
 		overflow: hidden;
@@ -709,7 +709,7 @@
 		padding: 0;
 		border-radius: 999px;
 		box-sizing: border-box;
-		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
+		font-family: var(--font-ipa-label);
 		font-size: var(--text-4);
 		cursor: pointer;
 		background: transparent;
@@ -841,7 +841,7 @@
 	.readings td {
 		text-align: left;
 		padding: 0.125rem 0.5rem 0.125rem 0;
-		border-bottom: 1px solid var(--stone-300, #d6d3d1);
+		border-bottom: 1px solid var(--stone-300);
 		font-weight: 400;
 		white-space: nowrap;
 	}
@@ -866,7 +866,7 @@
 		fill: var(--rose-jewel);
 	}
 	.mark-placed {
-		fill: var(--paper-light, #f5f1e8);
+		fill: var(--paper-light);
 		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 		stroke-dasharray: 2.5 2;
@@ -874,7 +874,7 @@
 	.row-sym {
 		display: inline-block;
 		min-width: 1.1em;
-		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
+		font-family: var(--font-ipa-label);
 		font-size: var(--text-3);
 	}
 	.num {

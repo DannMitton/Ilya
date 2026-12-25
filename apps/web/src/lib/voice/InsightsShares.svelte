@@ -73,7 +73,7 @@
 	/* A copy of `.dv-lede` (`DescribeVoice.svelte`), so the two stations' opening sentences read alike (lane 113). Copied, not `:global`. */
 	.intake-lede {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1.4;
@@ -88,7 +88,7 @@
 	}
 	.intake-question legend {
 		padding: 0 0 0.25rem;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		font-weight: 600;
 		line-height: 1.35;
@@ -103,7 +103,7 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 0.5rem;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary);

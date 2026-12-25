@@ -62,7 +62,7 @@
 		min-height: 1.2em;
 		font-size: var(--text-2);
 		line-height: 1.3;
-		color: var(--ink-secondary, var(--ink-primary));
+		color: var(--ink-secondary);
 	}
 	.dot {
 		flex: none;

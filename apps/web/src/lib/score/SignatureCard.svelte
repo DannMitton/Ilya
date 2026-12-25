@@ -87,7 +87,7 @@
 		position: fixed;
 		inset: 0;
 		z-index: 9290;
-		background: rgba(26, 22, 18, 0.18);
+		background: rgba(var(--ink-primary-rgb), 0.18);
 	}
 
 	.card,
@@ -98,7 +98,7 @@
 		background: var(--paper-cream);
 		color: var(--ink-primary);
 		border: 1px solid var(--lavender);
-		box-shadow: 0 6px 24px rgba(26, 22, 18, 0.18);
+		box-shadow: var(--menu-shadow);
 		font-family: var(--font-sans);
 	}
 

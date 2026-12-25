@@ -62,7 +62,7 @@ export { renderAnalyzedStaff } from './staff-renderer';
 export { CYR_FONT_SIZE, HYPHEN_HALF, LINE_END_HYPHEN_OFFSET_PX, IPA_FONT_FAMILY, IPA_FONT_SIZE, IPA_TO_CYR_BASELINE, WITHHELD_SIGLA } from './underlay-metrics';
 export { METER_RUN_IN_SP, type StaffRenderOptions } from './staff-options';
 export type { UnderlayChannels } from './underlay-channels';
-export { INK } from './ink';
+export { INK, IPA_INK, STAVE_INK } from './ink';
 export { estimateCyrillicWidthPx } from './underlay-widths';
 export { PLACEHOLDER_DASH } from './placeholder-mark';
 export { stemLegendDrawing, turningHeadLegendDrawing } from './stem-legend';

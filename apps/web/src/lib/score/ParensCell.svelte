@@ -30,6 +30,7 @@
 	import { onMount } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { MEASURE_PX, measureGlyphInkInBrowser } from '$lib/score/loupe-ink';
+	import { NOTATION_FACE } from '$lib/score/notation-fonts';
 	import { centredViewBox, type InkBox } from '$lib/score/loupe';
 
 	interface Props {
@@ -62,7 +63,7 @@
 	<button type="button" class="cell-g" class:engaged={cell.on} data-parens-cell aria-pressed={cell.on} aria-label={word} title={word} disabled={!cell.enabled} onclick={() => cell.onpress()}>
 		{#if d}
 			<svg class="parens-glyph" viewBox={d.viewBox} width={d.width} height={H} aria-hidden="true" focusable="false">
-				<text x="0" y="0" font-family="Finale Maestro" font-size={MEASURE_PX} fill="currentColor">{PARENS_CELL_GLYPH}</text>
+				<text x="0" y="0" font-family={NOTATION_FACE} font-size={MEASURE_PX} fill="currentColor">{PARENS_CELL_GLYPH}</text>
 			</svg>
 		{:else}{word}{/if}
 	</button>

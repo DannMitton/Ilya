@@ -69,7 +69,7 @@
 		align-items: center;
 		column-gap: 0.5rem;
 		min-height: 44px;
-		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
+		border-bottom: 1px solid rgba(var(--ink-primary-rgb), 0.08);
 	}
 
 	.intake-receipt .tag {
@@ -97,7 +97,7 @@
 	}
 
 	.mus {
-		font-family: 'Finale Maestro', serif;
+		font-family: var(--font-notation);
 		font-size: 1.2em; /* type: a music glyph sits by the text it is in */
 		vertical-align: -0.1em;
 	}

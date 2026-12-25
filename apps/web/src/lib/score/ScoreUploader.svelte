@@ -815,7 +815,7 @@
 	}
 
 	.error {
-		background: rgba(217, 119, 6, 0.06);
+		background: rgba(var(--alert-rgb), 0.06);
 	}
 
 	.error-text {

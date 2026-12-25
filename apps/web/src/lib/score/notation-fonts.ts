@@ -41,6 +41,9 @@ export const NOTATION_FONTS: readonly NotationFontSpec[] = [
 
 const DEFAULT_NOTATION_FONT_ID: NotationFontId = 'finale-maestro';
 
+/** The default face's family name, for a drawing or a canvas that sets a note in it. app.css's `--font-notation` is the same face. */
+export const NOTATION_FACE = NOTATION_FONTS.find((f) => f.id === DEFAULT_NOTATION_FONT_ID)!.family;
+
 export interface LoadedNotationFont {
 	prepared: PreparedSmuflFont;
 	/** CSS font-family to pass alongside `prepared` as `fontFamily`. */

@@ -203,7 +203,7 @@
 		left: -2px;
 		right: -2px;
 		bottom: -5px;
-		border: 1.5px dashed #78716c;
+		border: 1.5px dashed var(--stone-500);
 		border-radius: 6px;
 		pointer-events: none;
 	}
@@ -309,7 +309,7 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 1px;
-		color: #78716c; /* at full strength: touch and print have no hover, and at 0.4 it drew at 1.7 to 1 on white */
+		color: var(--stone-500); /* at full strength: touch and print have no hover, and at 0.4 it drew at 1.7 to 1 on white */
 		font-size: var(--text-2);
 	}
 
@@ -359,7 +359,7 @@
 		font-size: var(--text-1);
 		font-variant-caps: small-caps;
 		letter-spacing: 0.04em;
-		color: #78716c;
+		color: var(--stone-500);
 		background: var(--paper-cream);
 		padding: 0 4px;
 		white-space: nowrap;

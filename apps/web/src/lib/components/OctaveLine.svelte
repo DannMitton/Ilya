@@ -58,11 +58,11 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.25rem 0.5rem;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-style: italic;
 		font-size: var(--text-3);
 		line-height: 1.5;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.octave-circle {

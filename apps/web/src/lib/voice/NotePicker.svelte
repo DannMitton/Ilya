@@ -295,7 +295,7 @@
 							y={noteY}
 							font-size="{glyphSize}px"
 							font-family={font.family}
-							fill="#1a1612">{prepared.glyph(ACC_GLYPH[value.alter]).char}</text
+							fill="var(--ink-primary)">{prepared.glyph(ACC_GLYPH[value.alter]).char}</text
 						>
 					{/if}
 					<text
@@ -303,15 +303,15 @@
 						y={noteY}
 						font-size="{glyphSize}px"
 						font-family={font.family}
-						fill="#1a1612">{prepared.glyph('noteheadWhole').char}</text
+						fill="var(--ink-primary)">{prepared.glyph('noteheadWhole').char}</text
 					>
 				{:else}
 					{#if value.alter !== 0}
-						<text x={ACC_X} y={noteY + 4} text-anchor="middle" font-size="12" fill="#1a1612"
+						<text x={ACC_X} y={noteY + 4} text-anchor="middle" font-size="12" fill="var(--ink-primary)"
 							>{ACC_TEXT[value.alter]}</text
 						>
 					{/if}
-					<ellipse cx={NOTE_X} cy={noteY} rx="5.5" ry="3.6" fill="none" stroke="#1a1612" stroke-width="1.6" />
+					<ellipse cx={NOTE_X} cy={noteY} rx="5.5" ry="3.6" fill="none" stroke="var(--ink-primary)" stroke-width="1.6" />
 				{/if}
 			{/if}
 		</svg>
@@ -344,7 +344,7 @@
 	}
 	.np-legend {
 		padding: 0;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary);
@@ -362,7 +362,7 @@
 		gap: 0.25rem;
 	}
 	.np-select {
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-primary);
 		background: var(--control-surface);
@@ -392,7 +392,7 @@
 		vertical-align: baseline;
 	}
 	.np-name {
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
@@ -403,7 +403,7 @@
 		font-weight: 400;
 	}
 	.np-clear {
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		background: transparent;

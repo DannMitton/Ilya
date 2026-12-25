@@ -89,7 +89,7 @@
 		border-radius: calc(var(--float-radius) - 1.4px) calc(var(--float-radius) - 1.4px) 0 0; /* shape: inside the Loupe's 1.4 px edge */
 		background: var(--lavender-head);
 		color: var(--lavender-ink);
-		font-family: var(--font-sans, system-ui, sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;

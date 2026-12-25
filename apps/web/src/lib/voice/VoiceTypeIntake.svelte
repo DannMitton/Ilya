@@ -172,7 +172,7 @@
 
 	.vt-hint {
 		margin: 0 0 0.25rem;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		line-height: 1.4;
@@ -186,7 +186,7 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 0.5rem;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary);
@@ -221,7 +221,7 @@
 		padding: 0;
 		border: 0;
 		background: none;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		text-decoration: underline;

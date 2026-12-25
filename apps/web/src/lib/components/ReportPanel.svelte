@@ -272,7 +272,7 @@
 		align-items: center;
 		justify-content: center;
 		padding: 24px;
-		background: rgba(26, 22, 18, 0.38);
+		background: rgba(var(--ink-primary-rgb), 0.38);
 	}
 
 	.report-panel {
@@ -283,7 +283,7 @@
 		background: var(--drawer-bg);
 		color: var(--ink-primary);
 		border-radius: var(--float-radius);
-		box-shadow: 0 12px 40px rgba(26, 22, 18, 0.28);
+		box-shadow: 0 12px 40px rgba(var(--ink-primary-rgb), 0.28);
 		padding: 1.5rem 24px 20px;
 		font-family: var(--font-sans);
 		font-size: var(--text-3);

@@ -37,7 +37,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		min-height: 44px;
-		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
+		border-bottom: 1px solid rgba(var(--ink-primary-rgb), 0.08);
 	}
 
 	.intake-receipt .tag {

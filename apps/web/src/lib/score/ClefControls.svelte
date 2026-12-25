@@ -238,10 +238,10 @@
 		z-index: 80;
 		box-sizing: border-box;
 		pointer-events: auto;
-		background: var(--paper-cream, #f6f1e6);
-		color: var(--ink-primary, #1a1612);
+		background: var(--paper-cream);
+		color: var(--ink-primary);
 		border: 1px solid var(--lavender);
-		box-shadow: 0 6px 24px rgba(26, 22, 18, 0.18);
+		box-shadow: var(--menu-shadow);
 		font-family: var(--font-sans);
 	}
 
@@ -253,8 +253,8 @@
 		margin: 0 auto 16px;
 		padding: 0.5rem 0.75rem 0.75rem;
 		border-radius: var(--float-radius);
-		background: var(--paper-cream, #f6f1e6);
-		color: var(--ink-primary, #1a1612);
+		background: var(--paper-cream);
+		color: var(--ink-primary);
 		border: 1px solid var(--lavender);
 		font-family: var(--font-sans);
 	}
@@ -278,7 +278,7 @@
 		margin: 0 0 0.5rem;
 		font-size: var(--text-2);
 		font-style: italic;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.choices {

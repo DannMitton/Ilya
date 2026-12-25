@@ -30,7 +30,7 @@
 	import LoupeSyllables from '$lib/score/LoupeSyllables.svelte';
 import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	import { LoupePlace } from '$lib/score/loupe-place.svelte';
-	import type { RequiredGlyphName } from '@ilya/score-parser';
+	import { IPA_INK, STAVE_INK, type RequiredGlyphName } from '@ilya/score-parser';
 	import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 	import { cardWidth, fitRoom, followEntry, GrowOnlyWidth, HeldHeight, heldWindow } from '$lib/score/loupe-hold';
 	import { releasesFocus, type LoupeMode } from '$lib/score/loupe-panel.svelte';
@@ -913,7 +913,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 				foundLines.length === 5
 					? foundLines.map((el) => Number(el.getAttribute('y1'))).sort((a, b) => a - b)
 					: [0, 1, 2, 3, 4].map((i) => staffTop + i * lineGap),
-			lineStroke: sampleLine?.getAttribute('stroke') ?? '#3a352f',
+			lineStroke: sampleLine?.getAttribute('stroke') ?? STAVE_INK,
 			lineWidth: sampleLine
 				? Number(sampleLine.getAttribute('stroke-width'))
 				: font
@@ -978,7 +978,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 					glyphs: layout.glyphs,
 					fontFamily: family,
 					fontSize: clefText.getAttribute('font-size') ?? `${4 * lineGap}px`,
-					fill: clefText.getAttribute('fill') ?? '#3a352f',
+					fill: clefText.getAttribute('fill') ?? STAVE_INK,
 				};
 			} else {
 				carry = null;
@@ -1489,7 +1489,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			   together to stay a pair. */
 			const nudgeBarline = (nativeX: number, deltaX: number): void => {
 				for (const line of clone.querySelectorAll('line')) {
-					if (line.getAttribute('stroke') !== '#3a352f') continue;
+					if (line.getAttribute('stroke') !== STAVE_INK) continue;
 					const x1 = Number(line.getAttribute('x1'));
 					const x2 = Number(line.getAttribute('x2'));
 					if (Math.abs(x1 - x2) > 0.01 || Math.abs(x1 - nativeX) > 0.5) continue;
@@ -1545,7 +1545,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 				   flat `1`: the stave's OWN sampled line width, `stave.lineWidth`,
 				   so the caret reads as fine as the staff at every magnification
 				   instead of as a bar drawn one unit thick regardless of it. */
-				const ink = '#6A655F';
+				const ink = IPA_INK;
 				const strokeWidth = stave.lineWidth > 0 ? stave.lineWidth : 1;
 				/* THE HIT RECTANGLE IS WIDER THAN THE DRAWN MARK, on the shipped
 				   note's own precedent (`staff-renderer.ts`'s "a transparent hit
@@ -2596,7 +2596,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	   two, 18 px apart, MEASURED on «Скучай» m. 3). */
 	.loupe-tag {
 		margin: 0 0 1px;
-		font-family: var(--font-sans, system-ui, sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
@@ -2610,7 +2610,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	   labels. */
 	.loupe-note {
 		margin: 0 0 6px;
-		font-family: var(--font-sans, system-ui, sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 400;
 		color: var(--ink-tertiary);
@@ -2653,7 +2653,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe-syl-hairline {
 		margin: 10px 0 8px;
 		height: 1px;
-		background: rgba(74, 69, 64, 0.25);
+		background: rgba(var(--ink-secondary-rgb), 0.25);
 	}
 
 	/* THE DISCLOSURE ROW, full width, in the loupe's own tag style
@@ -2686,7 +2686,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		border: none;
 		background: transparent;
 		color: var(--ink-primary);
-		font-family: var(--font-sans, system-ui, sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
@@ -2708,7 +2708,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	}
 
 	.loupe-pair-member:not(.chosen):hover {
-		background: rgba(26, 22, 18, 0.06);
+		background: rgba(var(--ink-primary-rgb), 0.06);
 	}
 
 	.loupe-pair-member:focus-visible,
@@ -2770,7 +2770,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		border: none;
 		background: none;
 		cursor: pointer;
-		font-family: var(--font-sans, system-ui, sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
 		color: var(--ink-tertiary);

@@ -332,7 +332,7 @@
 		width: 100%;
 		max-width: 26rem;
 		margin: 0 auto;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 	}
 	.ps-first {
 		display: flex;

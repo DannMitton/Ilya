@@ -113,7 +113,7 @@
 	}
 	.dv-lede {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1.4;
@@ -140,14 +140,14 @@
 	}
 	.dv-hint {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		line-height: 1.4;
 	}
 	.dv-note {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--prep-amber);
 		line-height: 1.4;

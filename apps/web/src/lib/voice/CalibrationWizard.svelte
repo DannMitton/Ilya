@@ -833,7 +833,7 @@
 	   and gate 3's baseline is 7. */
 
 	.ipa-tag {
-		font-family: 'IPA Vowel Sans', sans-serif;
+		font-family: var(--font-ipa);
 		opacity: 0.7;
 		margin-right: 0.3em;
 	}
@@ -875,7 +875,7 @@
 	.wizard-guidance {
 		margin: 0;
 		max-width: 30rem;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-3);
 		line-height: 1.5;
 		text-align: center;
@@ -889,7 +889,7 @@
 	.wizard-expander {
 		width: 100%;
 		max-width: 26rem;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
@@ -906,7 +906,7 @@
 
 	.wizard-primary,
 	.wizard-secondary {
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-3);
 		font-weight: 600;
 		border-radius: 999px;
@@ -975,7 +975,7 @@
 	}
 	.wizard-inline-banner p {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		text-align: center;
@@ -985,7 +985,7 @@
 		gap: 0.5rem;
 	}
 	.wizard-hold-actions button {
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		font-weight: 600;
 		padding: 0.5rem 1rem;
@@ -1012,7 +1012,7 @@
 	}
 	.wizard-toast p {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1.4;

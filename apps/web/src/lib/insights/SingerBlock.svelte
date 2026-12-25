@@ -325,7 +325,7 @@
 		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.comment {
@@ -351,7 +351,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.sub-caption {
@@ -359,7 +359,7 @@
 		font-size: var(--text-1);
 		font-weight: 500;
 		letter-spacing: 0.02em;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.ipa {
@@ -372,7 +372,7 @@
 
 	/* A metronome note in the notation face (row 48), the page's own Finale Maestro. */
 	.mus {
-		font-family: 'Finale Maestro', serif;
+		font-family: var(--font-notation);
 		font-style: normal;
 		font-size: 1.15em; /* type: a music glyph sits by the text it is in */
 		line-height: 1;

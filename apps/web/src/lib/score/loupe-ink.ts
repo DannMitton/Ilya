@@ -18,7 +18,7 @@ import {
 	type PageInk,
 	type Vertical,
 } from '$lib/score/loupe';
-import { loadNotationFont } from '$lib/score/notation-fonts';
+import { loadNotationFont, NOTATION_FACE } from '$lib/score/notation-fonts';
 
 /* ONE CANVAS, MEASURED THE WAY THE GLYPH CELLS ARE. `getBBox` on an SVG
    `<text>` returns the font's LAYOUT box, not its ink, and a survey built
@@ -52,7 +52,7 @@ export function measureGlyphInk(
 	glyphs: readonly string[],
 	ctx: Pick<CanvasRenderingContext2D, 'font' | 'measureText'>,
 ): Record<string, InkBox> {
-	ctx.font = `${MEASURE_PX}px 'Finale Maestro'`;
+	ctx.font = `${MEASURE_PX}px '${NOTATION_FACE}'`;
 	const next: Record<string, InkBox> = {};
 	for (const glyph of glyphs) {
 		const m = ctx.measureText(glyph);
@@ -82,7 +82,7 @@ export async function measureGlyphInkInBrowser(glyphs: readonly string[]): Promi
 	// ready to SHAPE with, so the canvas measures the real face and not the
 	// fallback serif.
 	try {
-		await document.fonts.load(`${MEASURE_PX}px 'Finale Maestro'`);
+		await document.fonts.load(`${MEASURE_PX}px '${NOTATION_FACE}'`);
 	} catch {
 		// A browser that refuses the check still has the face registered.
 	}

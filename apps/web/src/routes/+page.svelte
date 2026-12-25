@@ -4560,7 +4560,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   silently. */
 	.markup-provenance {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		white-space: nowrap;
@@ -4590,8 +4590,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		padding: 1.25rem 1.5rem;
 		border: 1px solid var(--stone-600);
 		border-radius: var(--float-radius);
-		background: var(--paper-cream, #f5f0e6);
-		color: var(--ink-primary, #1a1612);
+		background: var(--paper-cream);
+		color: var(--ink-primary);
 		font-family: var(--font-sans);
 	}
 	.replace-dialog::backdrop {
@@ -4669,16 +4669,16 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	:global(.gt-table thead th) {
 		background: #f5f7f3;
-		border-bottom: 2px solid #3c3a36;
-		border-right: 1px solid #c8c8c3;
+		border-bottom: 2px solid var(--plate-ink);
+		border-right: 1px solid var(--plate-rule);
 		padding: 6px 2px;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
 		text-align: center;
 		vertical-align: bottom;
 		line-height: 1.3;
-		color: #3c3a36;
+		color: var(--plate-ink);
 		min-width: 72px; /* ITALIQUE at 11 px; a phone scrolls the table */
 		max-width: 72px;
 		width: 72px;
@@ -4695,7 +4695,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.gt-col-sub) {
 		font-weight: 400;
 		font-size: var(--text-1);
-		color: #8a8780;
+		color: var(--plate-note);
 		white-space: normal;
 	}
 
@@ -4704,12 +4704,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		border-bottom-width: 3px !important;
 	}
 
-	:global(.gt-table tbody tr) { border-bottom: 1px solid #c8c8c3; }
+	:global(.gt-table tbody tr) { border-bottom: 1px solid var(--plate-rule); }
 	:global(.gt-table tbody tr:nth-child(even) td) { background: #fcfdfc; }
 	:global(.gt-table tbody tr:last-child) { border-bottom: none; }
 
 	:global(.gt-table td) {
-		border-right: 1px solid #c8c8c3;
+		border-right: 1px solid var(--plate-rule);
 		text-align: center;
 		vertical-align: middle;
 		height: 48px;
@@ -4725,7 +4725,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.gt-num) {
 		min-width: 30px !important;
 		width: 30px !important;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		color: #aaa8a0;
 	}
@@ -4733,7 +4733,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.gt-label) {
 		min-width: 56px !important;
 		width: 56px !important;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		text-align: right !important;
 		padding-right: 8px !important;
@@ -4754,7 +4754,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.gt-cursive) {
 		background: #ebeee8 !important;
 		color: var(--sage-ink);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-style: normal;
 		font-size: var(--text-1) !important;
 		letter-spacing: 0.03em;
@@ -4783,11 +4783,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	:global(.gt-divider td) {
 		background: #fff !important; /* white: the glyph table is a plate with its own near-whites */
-		border-bottom: 2px solid #a0a09b !important;
+		border-bottom: 2px solid var(--plate-faint) !important;
 		padding: 0.5rem 8px !important;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-1) !important;
-		color: #a0a09b;
+		color: var(--plate-faint);
 		letter-spacing: 0.04em;
 		height: auto !important;
 		text-align: left !important;
@@ -4808,7 +4808,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   makes "no corner can mismatch the desk" true by construction rather
 		   than by two boxes agreeing: there is one value, and everything that
 		   paints the desk reads it from here. */
-		--desk-fill: var(--desk-surface, #D8D4C8);
+		--desk-fill: var(--desk-surface);
 		background-color: var(--desk-fill);
 	}
 	.main-content { scroll-padding-bottom: 64px; /* Lane 192: a control reached by Tab stops above the CONTROLS pull, not under it. */
@@ -4899,11 +4899,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   Its look was ruled untouched on 2026-08-21 as to POSITION and IDIOM; the
 	   corners are neither, and Dann's 2026-09-03 ruling reaches every button. */
 	.sheet-print-btn {
-		border: 1px solid var(--ink-primary, #1a1612);
+		border: 1px solid var(--ink-primary);
 		border-radius: 999px;
 		background: transparent;
-		color: var(--ink-primary, #1a1612);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		color: var(--ink-primary);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
 		letter-spacing: 0.1em;
@@ -4919,12 +4919,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   button tinted after a singer printed. */
 	@media (hover: hover) {
 		.sheet-print-btn:hover {
-			background: rgba(26, 22, 18, 0.06);
+			background: rgba(var(--ink-primary-rgb), 0.06);
 		}
 	}
 
 	.sheet-print-btn:focus-visible {
-		outline: 2px solid var(--ink-primary, #1a1612);
+		outline: 2px solid var(--ink-primary);
 		outline-offset: 2px;
 	}
 
@@ -4942,7 +4942,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   full width wherever the layout is the phone's. */
 	@media (max-width: 1399px) {
 		.sheet-print {
-			padding-top: var(--portrait-gutter, 24px);
+			padding-top: var(--portrait-gutter);
 		}
 	}
 
@@ -5177,7 +5177,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		color: var(--ochre-ink);
 		margin-bottom: 0.5rem;
 		margin-left: -4px;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 	}
 	:global(.learn-callout p:last-child) {
@@ -5195,10 +5195,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	/* ── Guide question headers: welcoming landmarks ───────── */
 	.main-content.tab-guide :global(.reading-inner h4) {
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-size: var(--text-5);
 		font-weight: 500;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		margin-top: 3rem;
 		margin-bottom: 0.75rem;
 		line-height: 1.35;
@@ -5291,9 +5291,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		border: none;
 		border-radius: 0;
 		/* The reading view's band, THE PAGE (`ReadingAid.svelte`): sage jewel with cream at 5.29:1 (lane 158). */
-		background: var(--sage-jewel, #45693C);
-		color: var(--paper-cream, #F0EBE0);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		background: var(--sage-jewel);
+		color: var(--paper-cream);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
 		/* 0.9rem either side of a 0.85rem line clears the 44px floor. */
@@ -5308,7 +5308,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	.portrait-action:focus-visible {
-		outline: 2px solid var(--paper-cream, #F0EBE0);
+		outline: 2px solid var(--paper-cream);
 		outline-offset: -4px;
 	}
 
@@ -5360,7 +5360,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			   deleted, and this is the value that keeps them there and brings
 			   Studio's two documents down to meet them. The BOTTOM is
 			   unchanged: `padding-bottom` below re-sets it to 0.5rem. */
-			padding: 1rem var(--portrait-gutter, 24px);
+			padding: 1rem var(--portrait-gutter);
 			width: 100%;
 			align-items: flex-start;
 			-webkit-overflow-scrolling: touch;
@@ -5380,7 +5380,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			   padding and it is kept, spent above the bar rather than at the
 			   viewport's edge, so the last line of a sheet still clears the
 			   pull by the ruled distance. */
-			padding-bottom: calc(44px + 0.5rem);
+			padding-bottom: calc(var(--pull-height) + 0.5rem);
 		}
 	}
 
@@ -5404,13 +5404,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.5rem 1rem 0.5rem 1rem;
-		background: var(--paper, #faf7f2);
-		border: 2px solid var(--stone-300, #d6d3d1);
+		background: #faf7f2;
+		border: 2px solid var(--stone-300);
 		border-radius: 999px;
 		box-shadow: 0 4px 16px rgba(40, 38, 35, 0.18);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 	/* The sentence takes the slack; the two controls never shrink. */
 	.update-toast-text {
@@ -5437,7 +5437,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	.update-toast-dismiss {
 		border: none;
 		background: none;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 		font-size: var(--text-4);
 		line-height: 1;
 		cursor: pointer;
@@ -5448,7 +5448,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   `.drawer-pull`): the toast stands clear above it. */
 	@media (max-width: 767px) {
 		.update-toast {
-			bottom: calc(44px + 0.75rem);
+			bottom: calc(var(--pull-height) + 0.75rem);
 		}
 	}
 

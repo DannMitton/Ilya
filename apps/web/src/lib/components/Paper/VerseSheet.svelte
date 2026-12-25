@@ -112,7 +112,7 @@
 		position: relative;
 		box-sizing: border-box;
 		background: var(--paper-cream);
-		box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+		box-shadow: var(--sheet-shadow);
 		flex-shrink: 0;
 	}
 

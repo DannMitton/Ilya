@@ -90,11 +90,11 @@
 		margin-top: 8px;
 	}
 	.loupe-place-pill {
-		border: 1px solid rgba(74, 69, 64, 0.35);
+		border: 1px solid rgba(var(--ink-secondary-rgb), 0.35);
 		border-radius: 999px;
 		background: transparent;
-		color: #4a4540;
-		font-family: var(--font-sans, system-ui, sans-serif);
+		color: var(--ink-secondary);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		line-height: 1;
 		padding: 7px 12px;
@@ -110,8 +110,8 @@
 	/* N.194 addendum: one line of reason beside the off break pill. Inside the row, so it is not part of the printed page. */
 	.loupe-place-reason {
 		align-self: center;
-		color: #4a4540;
-		font-family: var(--font-sans, system-ui, sans-serif);
+		color: var(--ink-secondary);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		line-height: 1.2;
 	}

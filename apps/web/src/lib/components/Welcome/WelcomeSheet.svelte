@@ -165,20 +165,20 @@
 			>
 				<div class="stage">
 					<svg class="detail" viewBox="300 100 340 250" aria-hidden="true">
-					<ellipse cx="372" cy="168.1" rx="82.8" ry="38.6" fill="#6C4D8C" fill-opacity="0.3" style="mix-blend-mode: multiply"></ellipse>
-					<ellipse cx="272" cy="219.9" rx="82.8" ry="61.7" fill="#B07A12" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
-					<ellipse cx="365.3" cy="302.1" rx="82.8" ry="38.6" fill="#6C4D8C" fill-opacity="0.3" style="mix-blend-mode: multiply"></ellipse>
-					<ellipse cx="419.9" cy="250.8" rx="82.8" ry="77.2" fill="#A8606F" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
-					<ellipse cx="338.3" cy="264.8" rx="82.8" ry="38.6" fill="#6C4D8C" fill-opacity="0.3" style="mix-blend-mode: multiply"></ellipse>
-					<ellipse cx="536.9" cy="165.9" rx="82.8" ry="69.5" fill="#5E8A55" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
-					<ellipse cx="552.4" cy="81" rx="82.8" ry="61.7" fill="#4E6478" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
-					<polyline points="116,92.7 242.2,214.7 389.6,282 447.2,272.5 618.9,156.5" fill="none" stroke="#6C4D8C" stroke-width="1.19" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4.17 3.33" opacity="0.85"></polyline>
-					<circle cx="389.6" cy="282" r="3.87" fill="#6C4D8C" stroke="#FAF8F5" stroke-width="0.83"></circle>
-					<circle cx="447.2" cy="272.5" r="3.87" fill="#6C4D8C" stroke="#FAF8F5" stroke-width="0.83"></circle>
-					<circle cx="397.2" cy="228.9" r="3.87" fill="#6C4D8C" stroke="#FAF8F5" stroke-width="0.83"></circle>
-					<text x="402.1" y="267" font-size="12.5" fill="#1a1612" style="paint-order: stroke; stroke: #FAF8F5; stroke-width: 1.19px; stroke-linejoin: round">a</text>
-					<text x="459.7" y="257.5" font-size="12.5" fill="#1a1612" style="paint-order: stroke; stroke: #FAF8F5; stroke-width: 1.19px; stroke-linejoin: round">ɑ</text>
-					<text x="409.7" y="213.9" font-size="12.5" fill="#1a1612" style="paint-order: stroke; stroke: #FAF8F5; stroke-width: 1.19px; stroke-linejoin: round">ʌ</text>
+					<ellipse cx="372" cy="168.1" rx="82.8" ry="38.6" fill="var(--lavender-jewel)" fill-opacity="0.3" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="272" cy="219.9" rx="82.8" ry="61.7" fill="var(--zone-open-e)" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="365.3" cy="302.1" rx="82.8" ry="38.6" fill="var(--lavender-jewel)" fill-opacity="0.3" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="419.9" cy="250.8" rx="82.8" ry="77.2" fill="var(--zone-dark-a)" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="338.3" cy="264.8" rx="82.8" ry="38.6" fill="var(--lavender-jewel)" fill-opacity="0.3" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="536.9" cy="165.9" rx="82.8" ry="69.5" fill="var(--zone-o)" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="552.4" cy="81" rx="82.8" ry="61.7" fill="var(--zone-u)" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
+					<polyline points="116,92.7 242.2,214.7 389.6,282 447.2,272.5 618.9,156.5" fill="none" stroke="var(--lavender-jewel)" stroke-width="1.19" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4.17 3.33" opacity="0.85"></polyline>
+					<circle cx="389.6" cy="282" r="3.87" fill="var(--lavender-jewel)" stroke="var(--drawer-bg)" stroke-width="0.83"></circle>
+					<circle cx="447.2" cy="272.5" r="3.87" fill="var(--lavender-jewel)" stroke="var(--drawer-bg)" stroke-width="0.83"></circle>
+					<circle cx="397.2" cy="228.9" r="3.87" fill="var(--lavender-jewel)" stroke="var(--drawer-bg)" stroke-width="0.83"></circle>
+					<text x="402.1" y="267" font-size="12.5" fill="var(--ink-primary)" style="paint-order: stroke; stroke: var(--drawer-bg); stroke-width: 1.19px; stroke-linejoin: round">a</text>
+					<text x="459.7" y="257.5" font-size="12.5" fill="var(--ink-primary)" style="paint-order: stroke; stroke: var(--drawer-bg); stroke-width: 1.19px; stroke-linejoin: round">ɑ</text>
+					<text x="409.7" y="213.9" font-size="12.5" fill="var(--ink-primary)" style="paint-order: stroke; stroke: var(--drawer-bg); stroke-width: 1.19px; stroke-linejoin: round">ʌ</text>
 					</svg>
 
 					<button type="button" class="pill" lang={sw.other} onclick={() => onlanguagechange(sw.other)}>{sw.label}</button>
@@ -221,7 +221,7 @@
 		position: fixed;
 		inset: 0;
 		z-index: 9400;
-		background: rgba(26, 22, 18, 0.36);
+		background: rgba(var(--ink-primary-rgb), 0.36);
 		-webkit-backdrop-filter: blur(2px);
 		backdrop-filter: blur(2px);
 		display: grid;

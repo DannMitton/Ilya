@@ -29,7 +29,7 @@
 	import { beatGlyph, beatName } from './beat-glyph';
 	import { beatChips, BPM_MAX, BPM_MIN, clampBpm, convertBpm, resetLabelKey, tempoFigure, type Beat } from './singer-tempo';
 	import { tempoUi } from './tempo-ui.svelte';
-	import { loadNotationFont } from '$lib/score/notation-fonts';
+	import { loadNotationFont, NOTATION_FACE } from '$lib/score/notation-fonts';
 
 	let { language }: { language: Language } = $props();
 
@@ -160,7 +160,7 @@
 					<button type="button" class="chip" class:on aria-pressed={on} aria-label={beatName(c.unit, c.dots, language)} onclick={() => pickChip(c)}>
 						{#if d}
 							<svg class="glyph" viewBox={d.viewBox} width={d.width} height={d.height} aria-hidden="true" focusable="false">
-								<text x="0" y="0" font-family="Finale Maestro" font-size={MEASURE_PX} fill="currentColor">{g}</text>
+								<text x="0" y="0" font-family={NOTATION_FACE} font-size={MEASURE_PX} fill="currentColor">{g}</text>
 							</svg>
 						{:else}
 							<span class="mus" aria-hidden="true">{g}</span>
@@ -203,9 +203,9 @@
 		padding: 0.75rem 1rem 1rem;
 		border: 1px solid var(--lavender);
 		border-radius: var(--float-radius);
-		background: var(--paper-cream, #f6f1e6);
-		box-shadow: 0 6px 24px rgba(26, 22, 18, 0.18);
-		color: var(--ink-primary, #1a1612);
+		background: var(--paper-cream);
+		box-shadow: var(--menu-shadow);
+		color: var(--ink-primary);
 		font-family: var(--font-sans);
 	}
 
@@ -213,7 +213,7 @@
 		margin: 0 0 0.5rem;
 		font-size: var(--text-2);
 		font-style: italic;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.row {
@@ -278,7 +278,7 @@
 	}
 
 	.mus {
-		font-family: 'Finale Maestro', serif;
+		font-family: var(--font-notation);
 		font-size: var(--text-5);
 	}
 
@@ -308,7 +308,7 @@
 	}
 
 	.bpm::placeholder {
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.use-estimate {

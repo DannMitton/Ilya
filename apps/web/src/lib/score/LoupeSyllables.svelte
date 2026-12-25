@@ -199,10 +199,10 @@
 		cursor: pointer;
 		font: inherit;
 		/* N.114 ruling 4, unchanged: "Committed is black." */
-		color: #6a655f;
+		color: var(--ink-tertiary);
 	}
 	.loupe-syl-slot.is-placed {
-		color: #1a1612;
+		color: var(--ink-primary);
 	}
 	/* THE ONE HIGHLIGHT N.147 RULES: white fill, 1.4 px lavender INSET
 	   outline, 4 px radius. `outline-offset: -1.4px` is what makes a CSS
@@ -221,7 +221,7 @@
 	   Never in the Russian under the notes or in the Poem. On the strip it is not a syllable and claims no pan of its own. */
 	.loupe-syl-hash {
 		margin-inline-start: 0.256em;
-		color: #6a655f;
+		color: var(--ink-tertiary);
 		cursor: default;
 	}
 	.loupe-syl-slot:focus-visible {
@@ -240,7 +240,7 @@
 		   `touch-action: none`. See the head comment and the memo. */
 		touch-action: pan-x;
 		scrollbar-width: none;
-		font-family: var(--font-serif, Georgia, serif);
+		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		/* NO VISIBLE SCROLL BAR, and a soft fade at both ends, ruled. */
 		mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
@@ -298,7 +298,7 @@
 		display: block;
 		width: 1px;
 		height: 16px;
-		background: rgba(74, 69, 64, 0.25);
+		background: rgba(var(--ink-secondary-rgb), 0.25);
 	}
 
 	/* ── THE DESK PARAGRAPH ── */
@@ -309,7 +309,7 @@
 	}
 	.loupe-syl-text {
 		margin: 0;
-		font-family: var(--font-serif, Georgia, serif);
+		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 26px;
 	}

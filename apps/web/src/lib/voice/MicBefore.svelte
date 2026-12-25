@@ -46,7 +46,7 @@
 <style>
 	.mic-before {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		color: var(--ink-secondary);
 	}
 	/* Matches the readiness screen's lede beside it (`CalibrationWizard.svelte`, `.wizard-lede`). */

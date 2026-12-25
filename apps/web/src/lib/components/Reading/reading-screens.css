@@ -14,7 +14,7 @@
 
 /* The opening: one deep block, then the numbered QuickStart rows on cream, divided by hairlines. */
 .reading-paper .reading-inner .screen-home h2.home-label {
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-size: var(--text-2);
 	font-weight: 700;
 	letter-spacing: 0.16em;
@@ -44,7 +44,7 @@
 }
 .reading-paper .reading-inner .row-num,
 .reading-paper .reading-inner .step-num {
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-weight: 600;
 	line-height: 1;
 	color: var(--cobalt-jewel);
@@ -55,14 +55,14 @@
 }
 .reading-paper .reading-inner .row-title {
 	display: block;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-size: var(--text-5);
 	font-weight: 700;
 	line-height: 1.25;
 }
 .reading-paper .reading-inner .row-scene {
 	display: block;
-	font-family: var(--font-serif, 'Source Serif 4', serif);
+	font-family: var(--font-serif);
 	font-size: var(--text-3);
 	line-height: 1.45;
 	color: var(--ink-secondary);
@@ -70,7 +70,7 @@
 }
 .reading-paper .reading-inner .row-arrow {
 	justify-self: end;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-size: var(--text-5);
 	color: var(--cobalt-jewel);
 }
@@ -86,7 +86,7 @@
 .reading-paper .reading-inner ul.screen-rows a {
 	display: block;
 	padding: 0.75rem 0;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-size: var(--text-4);
 	font-weight: 700;
 	color: var(--ink-primary);
@@ -120,9 +120,9 @@
 }
 .reading-paper .reading-inner .screen-home .home-pointer {
 	margin: 1rem 0 0;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-size: var(--text-3);
-	color: var(--ink-secondary, var(--ink-primary));
+	color: var(--ink-secondary);
 }
 @media (max-width: 767px) {
 	.reading-paper .reading-inner a.home-row {
@@ -156,7 +156,7 @@
 	font-size: var(--display-2);
 }
 .reading-paper .reading-inner ol.qs-steps > li > strong:first-of-type {
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-size: var(--text-4);
 	font-weight: 700;
 }
@@ -173,7 +173,7 @@
 .reading-paper .reading-inner .screen-qs .qs-leave > strong:first-child,
 .reading-paper .reading-inner .screen-qs .qs-further > strong:first-child {
 	display: block;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-size: var(--text-2);
 	font-weight: 700;
 	letter-spacing: 0.1em;
@@ -207,7 +207,7 @@
 	display: block;
 	grid-column: 1;
 	grid-row: 1 / span 99;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-size: var(--text-4);
 	font-weight: 700;
 	line-height: 1.35;
@@ -257,7 +257,7 @@
 	.reading-paper .reading-inner ul.screen-index a {
 		display: block;
 		padding: 0.25rem 0;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-3);
 	}
 }
@@ -295,7 +295,7 @@
 .reading-paper .reading-inner a.learn-card.step-7 { background: var(--ochre-step-7); }
 .reading-paper .reading-inner a.learn-card.step-8 { background: var(--ochre-step-8); }
 .reading-paper .reading-inner .card-num {
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-size: var(--display-2);
 	font-weight: 600;
 	line-height: 1;
@@ -304,14 +304,14 @@
 }
 .reading-paper .reading-inner .card-title {
 	display: block;
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-size: var(--text-5);
 	font-weight: 700;
 	line-height: 1.25;
 }
 .reading-paper .reading-inner .card-deck {
 	display: block;
-	font-family: var(--font-serif, 'Source Serif 4', serif);
+	font-family: var(--font-serif);
 	font-size: var(--text-3);
 	line-height: 1.45;
 	margin-top: 0.25rem;
@@ -429,7 +429,7 @@
 	color: var(--ochre-ink);
 }
 .reading-paper .reading-inner .stress-map .row-other td {
-	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-family: var(--font-sans);
 	font-size: var(--text-3);
 	border-radius: 0 0 12px 12px;
 	padding-bottom: 0.75rem;

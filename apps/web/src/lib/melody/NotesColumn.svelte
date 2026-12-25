@@ -159,7 +159,7 @@
 
 	.octave-notice {
 		box-sizing: border-box;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-style: italic;
 		font-size: var(--text-3);
 		line-height: 1.5;
@@ -190,7 +190,7 @@
 	.withheld-heading,
 	.watch-band-header {
 		margin: 0 0 0.25rem;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-3);
 		font-weight: 600;
 		letter-spacing: 1.5px;
@@ -201,7 +201,7 @@
 
 	.withheld-lede {
 		margin: 0 0 0.5rem;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-secondary);
@@ -217,7 +217,7 @@
 
 	.withheld-line,
 	.watch-band-line {
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-secondary);
@@ -225,7 +225,7 @@
 
 	.withheld-close {
 		margin: 0;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-style: italic;
 		font-size: var(--text-3);
 		line-height: 1.45;
