@@ -1,4 +1,6 @@
 <script lang="ts">
+	/* About twenty tests read this file as text: for its French, its figures, and its links. `ratified-lines.test.ts` finds four
+	   paragraphs by their ids (`guide-markup-stand-ins`, `guide-ref-break`, `guide-markup-how-ilya-reads`, `guide-licences-method`). */
 	import { onMount } from 'svelte';
 	import type { Language } from '$lib/i18n';
 	import { ILYA_VERSION, ILYA_BUILD, ILYA_VERSION_YEAR } from '$lib/version';

@@ -15,6 +15,7 @@
  *     the board stays the file its md5 names.
  * The sheet's foot is set ragged right; the boards' `text-align: justify` is styling, read here only to find the paragraphs.
  * The pill's word is an autonym and is compared against `languageSwitch`, not against `t()`.
+ * Reads `GuideContent.svelte` as text too.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

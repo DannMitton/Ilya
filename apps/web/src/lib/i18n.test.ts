@@ -16,6 +16,7 @@
  * `[MISSING` is asserted separately from the values because it is the failure
  * `t()` prints for an absent key or an absent language variant, and an
  * `a11y.*` slot with no French would be spoken aloud as that literal string.
+ * Reads `GuideContent.svelte` and `LearnContent.svelte` as text too, for the spaces in their French.
  */
 
 import { describe, it, expect } from 'vitest';

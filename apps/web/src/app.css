@@ -2,6 +2,8 @@
    ILYA — Design Tokens
    Typography: Source Serif 4 (text) + Source Sans 3 (IPA, UI)
    Palette: Kimi Round 2 — Calm Authority
+   About ten tests read this file as text, for a token's value or a
+   rule's name: a colour or a class renamed here fails them.
    ═══════════════════════════════════════════════════════════ */
 
 /* ── Pacifier font: IPA Vowel Sans, a renamed subset of Lato ───

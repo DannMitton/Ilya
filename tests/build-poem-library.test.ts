@@ -1,3 +1,7 @@
+/**
+ * The poem library's build (`scripts/build-poem-library.mjs`), on the real `tools/poems/library.json`. Reads the shipped manifest,
+ * and `static/sw.js` as text, for the file names the service worker leaves alone.
+ */
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';

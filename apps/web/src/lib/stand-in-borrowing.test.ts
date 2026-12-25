@@ -7,6 +7,7 @@
  * Replaces lane 71's test of QUEUE row 167, whose principle (a sentence never says the values are the singer's own type's when they are a
  * neighbour's) Dann superseded with this ruling. Lives at the root of `lib/`, outside the six modules, because it reads MELODY, INSIGHTS, the
  * VOICE pane, and the chart together (`scripts/ratchets.mjs`, MODULES).
+ * Reads `VoiceTypeIntake.svelte` and `VoiceTypeFirst.svelte` as text, for a borrowing line that came back.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

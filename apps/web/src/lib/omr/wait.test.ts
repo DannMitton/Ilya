@@ -1,4 +1,7 @@
-/** The wait for the reader: the fill, the line, and the colours. Expected values are written out by hand from the brief. */
+/**
+ * The wait for the reader: the fill, the line, and the colours. Expected values are written out by hand from the brief.
+ * Reads `app.css` as text, for the ratified colours.
+ */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { advanceWait, completeWait, megabytes, readingLine, stepLine, waitLine, waitParts, WAIT_START } from './wait';

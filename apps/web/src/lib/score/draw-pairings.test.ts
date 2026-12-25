@@ -8,6 +8,7 @@
  * control in each test is Transcription's own word, read from the same
  * `lines`, so the comparison does not depend on which stresses the
  * dictionary would have supplied.
+ * Reads `+page.svelte` as text, for the lines the page hands to `drawPairings`.
  */
 
 import { describe, expect, it } from 'vitest';

@@ -1,6 +1,6 @@
 /**
  * What fills Poem and how the stored source changes (poem library, build 1, step 4),
- * on the real library and the real fixtures where they can be.
+ * on the real library and the real fixtures where they can be. `PoemLibraryCard.svelte` is read as text.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

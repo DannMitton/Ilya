@@ -1,12 +1,12 @@
 /**
- * QUEUE row 157, step 3: the Inspector blurb for a final consonant that keeps its voicing
+ * QUEUE row 157: the Inspector blurb for a final consonant that keeps its voicing
  * (`docs/sessions/ratified-retained-voicing-blurb_2026-10-26.md`, RATIFIED by Dann 2026-10-26 21:58, English and French).
  *
  * Reads the real `data/blurb-composer.json`. The strings are pinned by code point: the French has a no-break space
  * (U+00A0) before the colon and none before the semicolon (OQLF; `docs/memory/CONTRACT.md` §7, Fable's review of row 157,
  * finding 1), and « d’un » keeps its U+2019. It checks the data against the ratified words with the one OQLF correction;
  * if the semicolon regains a no-break space, the implication pins fail (a wrong space would reach the singer's
- * Inspector). `i18n.test.ts:103-116` runs the same rule over `i18n.ts` only, not over these templates.
+ * Inspector). `i18n.test.ts` runs the same rule over `i18n.ts` only, not over these templates.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
