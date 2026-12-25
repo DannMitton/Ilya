@@ -36,10 +36,10 @@
 	const T = (key: string) => t(key, language);
 
 	/** SMuFL `noteheadBlack`, and the four marks (`smufl-metadata.ts`): `articStaccatoAbove`, `articTenutoAbove`, `fermataAbove`, `breathMarkComma`. */
-	const HEAD = '';
-	const GLYPH: Record<SingerMark, string> = { staccato: '', tenuto: '', fermata: '', breath: '' };
+	const HEAD = '\uE0A4';
+	const GLYPH: Record<SingerMark, string> = { staccato: '\uE4A2', tenuto: '\uE4A4', fermata: '\uE4C0', breath: '\uE4CE' };
 	/** The surface's `DOT_GLYPH` and `NOTE_H`, so the scale is the duration cells'. */
-	const DOT = '';
+	const DOT = '\uE1E7';
 	const NOTE_H = 26;
 	/** JUDGEMENT. Clear air between the notehead and its mark, and the cell's margin, in measured units (100 px glyphs). */
 	const GAP = 12;

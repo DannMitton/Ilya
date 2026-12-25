@@ -195,8 +195,8 @@ describe('the phonation sentence, branch by branch', () => {
 
 describe('the pieces the sentence and the receipt are made of', () => {
 	it('beat glyphs are the metronome notes of the notation face, dots after, and names are the note-value words', () => {
-		expect(beatGlyph('quarter', 0)).toBe('');
-		expect(beatGlyph('quarter', 1)).toBe(`${DOT}`);
+		expect(beatGlyph('quarter', 0)).toBe('\uE1D5');
+		expect(beatGlyph('quarter', 1)).toBe(`\uE1D5${DOT}`);
 		expect(beatGlyph('breve', 0)).toBe('');
 		expect(beatName('eighth', 0, 'en')).toBe(t('correct.len8th', 'en'));
 		expect(beatName('half', 1, 'en')).toBe('Dotted half');

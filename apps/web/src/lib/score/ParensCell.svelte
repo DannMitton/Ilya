@@ -12,7 +12,7 @@
 	 * parentheses alone (`accidentalParensLeft`, `accidentalParensRight`, U+E26A and U+E26B). The brief asks
 	 * the lane to show both; the desk chooses from the pictures. DESK CHOICE PENDING.
 	 */
-	export const PARENS_CELL_GLYPHS = { natural: '', bare: '' } as const;
+	export const PARENS_CELL_GLYPHS = { natural: '\uF5D6', bare: '\uE26A\uE26B' } as const;
 	export const PARENS_CELL_GLYPH: string = PARENS_CELL_GLYPHS.natural;
 </script>
 

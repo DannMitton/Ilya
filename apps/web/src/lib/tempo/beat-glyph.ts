@@ -17,7 +17,7 @@ import { LENGTH_CELLS } from '$lib/score/correction';
 import { valueName } from '$lib/score/value-name';
 
 /** SMuFL `metAugmentationDot`. */
-export const DOT = '';
+export const DOT = '\uE1E7';
 
 /** The beat's glyphs: the stem-up metronome note, then one dot per dot. Empty for a unit the face has none for. */
 export function beatGlyph(unit: NoteBase, dots: number): string {
