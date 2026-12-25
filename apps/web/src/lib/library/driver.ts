@@ -30,6 +30,7 @@ import {
 	type Outcome,
 	type SongRecord,
 } from './types';
+import { storageFailure } from './storage-failure';
 
 /** The slice of the `Storage` interface this file uses. */
 export interface KeyValueStore {
@@ -238,16 +239,6 @@ function hasRest(rest: Partial<SongRecord>): boolean {
 	return !!name || Object.keys(corrections ?? {}).length > 0 || Object.keys(optional).length > 0;
 }
 
-/**
- * The detection `savePairings` once performed (`pairings.ts`, removed in lane 123). A quota
- * failure has its own notice, so it must not be flattened into the generic one.
- */
-function reasonFor(err: unknown): FailureReason {
-	return err instanceof DOMException && (err.name === 'QuotaExceededError' || err.code === 22)
-		? 'quota-exceeded'
-		: 'write-failed';
-}
-
 /** The global store, or null where it is absent or blocked (private browsing). */
 export function globalStore(): KeyValueStore | null {
 	try {
@@ -402,7 +393,7 @@ function writeLegacy(store: KeyValueStore, record: SongRecord, lineage?: string)
 		if (lineage) store.setItem(LINEAGE_KEY, JSON.stringify({ lineage, seal: sealOf(store) }));
 		return { ok: true };
 	} catch (err) {
-		return { ok: false, reason: reasonFor(err) };
+		return { ok: false, reason: storageFailure(err) };
 	}
 }
 
@@ -533,16 +524,6 @@ export async function openLibraryDatabase(): Promise<IDBDatabase> {
 }
 
 /**
- * A quota failure arrives from IndexedDB as a `QuotaExceededError` DOMException
- * on the transaction, the same name localStorage uses, so one mapping serves
- * both. Anything else is a write failure with its own reason kept in the log.
- */
-function idbReason(err: unknown): FailureReason {
-	if (err instanceof DOMException && err.name === 'QuotaExceededError') return 'quota-exceeded';
-	return 'write-failed';
-}
-
-/**
  * The list, one song at a time, for when reading them all together is refused.
  *
  * One song the browser cannot read must not hide the others, or the singer has no
@@ -595,7 +576,7 @@ export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
 				});
 				return { ok: true };
 			} catch (err) {
-				return { ok: false, reason: idbReason(err) };
+				return { ok: false, reason: storageFailure(err) };
 			}
 		},
 		async loadSource(songId) {
@@ -630,7 +611,7 @@ export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
 					});
 					return { ok: true };
 				} catch (err) {
-					return { ok: false, reason: idbReason(err) };
+					return { ok: false, reason: storageFailure(err) };
 				}
 			},
 			async findByFingerprint(fingerprint) {

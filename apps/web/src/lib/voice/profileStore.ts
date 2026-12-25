@@ -38,6 +38,7 @@ import type { TakeRecord } from './takes';
 import type { Vowel, CalibratedFormant, VoiceCharacteristics, VoiceType } from './engine/types';
 import type { FryRangeVerdict } from './engine/readiness';
 import { isSung } from './engine/sung';
+import { storageFailure } from '$lib/library/storage-failure';
 import type { Outcome } from '$lib/library/types';
 import { profileSave } from './profile-save.svelte';
 
@@ -357,13 +358,6 @@ function write(store: ProfileStore): Outcome {
 		s.setItem(KEY, JSON.stringify(store));
 		return { ok: true };
 	} catch (err) {
-		// The same test as `reasonFor` in `library/driver.ts`, copied rather than
-		// imported so the voice folder does not depend on the vault's driver.
-		return {
-			ok: false,
-			reason: err instanceof DOMException && (err.name === 'QuotaExceededError' || err.code === 22)
-				? 'quota-exceeded'
-				: 'write-failed',
-		};
+		return { ok: false, reason: storageFailure(err) };
 	}
 }
