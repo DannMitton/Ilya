@@ -18,6 +18,7 @@ import { INK, STAVE_INK } from './ink';
 import type { GraceNote } from './grace';
 import type { NoteBase } from './types';
 import { escAttr } from './printed-marks';
+import { withAttribute } from './with-attribute';
 
 export const GRACE_SCALE = 0.7;
 const GRACE_STEM_SP = 2.25;
@@ -126,7 +127,7 @@ export function drawGrace(
     for (let ly = d.staffBottom + m.lineGap; ly <= y + 0.01 && y > d.staffBottom + 0.01; ly += m.lineGap)
       out.push(`<line x1="${round(cx - ledgerHalf)}" y1="${round(ly)}" x2="${round(cx + ledgerHalf)}" y2="${round(ly)}" stroke="${STAVE_INK}" stroke-width="1"/>`);
     if (marks[i] !== 'none') {
-      for (const acc of d.acc(g.pitch.alter, round(x), y, marks[i])) out.push(acc.replace(/^<(\w+) /, (_m, tag: string) => `<${tag} data-of-event="${escAttr(g.id)}" `)); // a function, so a `$` in an id is literal
+      for (const acc of d.acc(g.pitch.alter, round(x), y, marks[i])) out.push(withAttribute(acc, 'data-of-event', g.id));
     }
     if (d.font) out.push(d.glyph('noteheadBlack', round(cx - s.head / 2), y, true));
     else out.push(`<ellipse cx="${round(cx)}" cy="${round(y)}" rx="${round(6.2 * GRACE_SCALE)}" ry="${round(4.6 * GRACE_SCALE)}" fill="${INK}" transform="rotate(-18 ${round(cx)} ${round(y)})"/>`);

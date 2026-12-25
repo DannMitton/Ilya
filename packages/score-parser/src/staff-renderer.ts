@@ -54,6 +54,7 @@ import { chooseClef, type RenderClef } from './clef-select';
 import { diatonicOf } from './pitch';
 import { hasStem } from './note-values';
 import { drawMarkings, type MarkingsResult } from './markings';
+import { withAttribute } from './with-attribute';
 import { escAttr, escText, isReadScan, type TieAcross } from './printed-marks';
 import { bracketMarkup, bracketOver, isInnerTriplet, tupletGroups, type BracketRec } from './tuplet-bracket';
 import { clipRun, meterDeclaredAt, tacetRuns, type TacetRun } from './tacet-run';
@@ -669,7 +670,7 @@ const NO_FONT_ARC_MIDPOINT_SP = 0.2;
  * change. That is the argument for the attribute, made in retrospect.
  */
 function analysisMark(markup: string, kind: string): string {
-  return markup.replace(/^<(\w+) /, `<$1 data-analysis="${kind}" `);
+  return withAttribute(markup, 'data-analysis', kind);
 }
 
 /**
@@ -689,7 +690,7 @@ function analysisMark(markup: string, kind: string): string {
  * left", and that would work until the first chord.
  */
 function partOfEvent(markup: string, id: string): string {
-  return markup.replace(/^<(\w+) /, (_m, tag: string) => `<${tag} data-of-event="${escAttr(id)}" `); // a function, so a `$` in an id is literal
+  return withAttribute(markup, 'data-of-event', id);
 }
 
 /**
@@ -1958,7 +1959,7 @@ export function renderAnalyzedStaff(
   // note's ledger line, which carry no handle of their own. Same stamping as
   // `partOfEvent`, and nothing on the page reads it.
   let ksX = ksStart;
-  const keyGlyph = (markup: string): string => markup.replace(/^<(\w+) /, '<$1 data-key-signature="" ');
+  const keyGlyph = (markup: string): string => withAttribute(markup, 'data-key-signature', '');
   for (let i = 0; i < ksCount; i++) {
     const step = order[i];
     const ky = yFor({ step, octave: ksTable[step] - (clef === 'treble-8vb' ? 1 : 0), alter: 0 });

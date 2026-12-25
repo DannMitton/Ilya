@@ -28,6 +28,7 @@
  *
  * Kept out of `staff-renderer.ts`, which stands at its size ceiling.
  */
+import { withAttribute } from './with-attribute';
 import { round2 } from './round2';
 
 /** The dash of a stroked mark: long enough to read as a dash at stave size. */
@@ -74,7 +75,7 @@ export function placeholderMark(placeholder: boolean | undefined, markup: string
     const r = (how.d - w) / 2;
     return `<circle data-placeholder="true"${kind ? ` data-analysis="${kind}"` : ''} cx="${round2(how.cx)}" cy="${round2(how.cy)}" r="${round2(r)}" fill="none" stroke="${colour}" stroke-width="${round2(w)}"${opacity ? ` opacity="${opacity}"` : ''}/>`;
   }
-  const tagged = markup.replace(/^<(\w+) /, '<$1 data-placeholder="true" ');
+  const tagged = withAttribute(markup, 'data-placeholder', 'true');
   if (how === 'tag') return tagged;
-  return tagged.replace(/^(<\w+ )/, `$1stroke-dasharray="${PLACEHOLDER_DASH}" `);
+  return withAttribute(tagged, 'stroke-dasharray', PLACEHOLDER_DASH);
 }
