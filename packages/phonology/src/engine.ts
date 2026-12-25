@@ -48,7 +48,7 @@ export interface NotationPreferences {
   shcha: boolean;
   /** false = ɲ (Grayson default), true = nʲ */
   palatalNasal: boolean;
-  /** Phase 3 — not wired yet */
+  /** The app restores the reduced vowels itself (`lib/reconstitution.ts`), so `applyNotationPreferences` does not read this one */
   reconstitution: boolean;
 }
 
@@ -680,10 +680,6 @@ export const GraysonEngine = {
           while (splitPoint > 0 && (cluster[splitPoint] === 'ь' || cluster[splitPoint] === 'ъ')) {
             splitPoint--;
           }
-          // Keep at least one consonant for the next syllable (unless it's all signs)
-          if (splitPoint === cluster.length - 1) {
-            splitPoint = Math.max(1, cluster.length - 1);
-          }
           current += cluster.slice(0, splitPoint).join('');
           syllables.push(current);
           current = '';
@@ -692,10 +688,7 @@ export const GraysonEngine = {
       }
     }
 
-    if (current && !syllables.includes(current)) {
-      syllables.push(current);
-    }
-
+    // A word with no vowel is one syllable.
     return syllables.length > 0 ? syllables : [word];
   },
 
