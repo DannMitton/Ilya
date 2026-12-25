@@ -49,10 +49,8 @@
 	`readPdfAsPoem` always worked, just reached without a press. `askKind` and
 	the question it asked (`intake.pdf.title` / `intake.picture.title`) are
 	gone; `decidePoemOrScore` (`ingestion/poem-or-score.ts`) is the pure
-	branch table behind the whole decision, including what happens where
-	NEITHER reading answers.
-
-	Lane 175: a picture skips that check and goes to the reader (`firstReading`).
+	branch table behind the whole decision, including what happens where NEITHER
+	reading answers. Lane 175: a picture skips that check and goes to the reader (`firstReading`).
 
 	2026-10-27, ruled by Dann: THE OLD PAGE READER'S ROUTE (`?reader=ilya`) IS
 	RETIRED. Its `asking` state (a picture's clef and key questions), its read
@@ -80,6 +78,7 @@
 		type IngestedScore,
 		type IngestOutcome,
 	} from './ingestion/ingest';
+	import { readPoemFile } from './ingestion/poem-file';
 	import { decidePoemOrScore, firstReading } from './ingestion/poem-or-score';
 	import { dictionaryGuardMode, isKnownWordForGuard } from './ingestion/ocr-guard';
 	import { isKnownWord } from '$lib/pipeline';
@@ -232,7 +231,7 @@
 		const kind = await readableKind(file);
 		const found = kind === null ? await takeScore(file) : await takePage(file, kind);
 		if (!gone) return void (found && deliver(found, drop));
-		if (kind === null) return arriveLate(home, { kind: 'score', file }, drop); // its converter went with the component: the file is converted when the song opens
+		if (kind === null && (found?.kind ?? 'score') === 'score') return arriveLate(home, { kind: 'score', file }, drop); // its converter went with the component: the file is converted when the song opens
 		if (found) return arriveLate(home, found, drop);
 		if (ui.kind === 'error') await arriveLate(home, { kind: 'refused', message: ui.message }, drop);
 	}
@@ -266,8 +265,10 @@
 		for (const found of await takeLate(home)) await receive(found);
 	}
 
-	/** A score file, converted and parsed. */
+	/** A poem saved as text, or else a score file, converted and parsed. */
 	async function takeScore(file: File): Promise<LateArrival | null> {
+		const poem = await readPoemFile(file, T);
+		if (poem) return poem;
 		await handleFile(file);
 		return ui.kind === 'arrived' ? { kind: 'score', file } : null;
 	}

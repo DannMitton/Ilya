@@ -19,5 +19,5 @@ describe('the accent toggle under IPA names the Russian it changes, not the IPA 
 
 it('a file that is not a score is refused with the way to add a poem (fault 13)', () => {
 	expect(t('upload.err.unrecognised', 'en')).toMatch(/poem.*paste/i);
-	expect(t('upload.err.unrecognised', 'fr')).toMatch(/poème.*collez/i);
+	expect(t('upload.err.unrecognised', 'fr')).toMatch(/poème.*coller/i);
 });
