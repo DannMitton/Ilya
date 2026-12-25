@@ -116,6 +116,8 @@ export interface ReaderDeps {
 	metres?: ReadMetres;
 	/** Reads the words printed under a page's voice staff (`underlay-page.ts`). Absent: the song is joined without words, as before N.135. Wired only with the hidden switch on. */
 	underlay?: ReadUnderlay;
+	/** The dictionary, to tell a word that goes on over a page turn from two (`page-turn-words.ts`). Absent: the print's hyphen alone decides. */
+	isWord?: () => Promise<(word: string) => boolean>;
 	/** Reads the margins left of a page's staves, for the labels of written-out verses (`verse-labels.ts`). Absent: such a song is left as printed. */
 	margins?: ReadMargins;
 }
@@ -598,7 +600,7 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 		let bands: KeptSystem[] | undefined;
 		let marks: number[] = [];
 		if (deps.underlay) {
-			const applied = applyUnderlay(pages, await Promise.all(song.map((p) => p.underlay)), song.map((p) => p.scanPage));
+			const applied = applyUnderlay(pages, await Promise.all(song.map((p) => p.underlay)), song.map((p) => p.scanPage), await deps.isWord?.().catch(() => undefined));
 			bands = applied.systems;
 			console.info(`[omr] underlay: ${applied.line}`);
 			pages = applied.xmls;
@@ -672,6 +674,7 @@ const reader = makeReader({
 		typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
 			? (image, xml, staves) => import('./underlay-client').then(({ readUnderlayInWorker }) => readUnderlayInWorker(image, xml, staves))
 			: undefined,
+	isWord: () => import('../underlay-seams').then(({ loadSeams }) => loadSeams()).then((seams) => seams.isWord),
 	margins: typeof OffscreenCanvas === 'undefined' ? undefined : readMarginsInBrowser,
 });
 
