@@ -45,7 +45,7 @@
  */
 
 import { centsBetween, barNumberOf, isLongSustain, pitchToHz, pitchToMidi, soundedNotes, suggestTranspositions, type AnalyzedScore, type ParsedScore, type TranspositionSuggestion, type VocalLineEvent, type VoiceProfileSnapshot, type VowelResolver } from '@ilya/score-parser';
-import { collectScoreWords } from '$lib/score/vowel-resolver';
+import { collectScoreWords } from '$lib/score/score-words';
 import type { AdviceAction } from './advice-resolver';
 
 // ── Tunable constants (each tagged; all single-point-of-change) ──────

@@ -4,8 +4,9 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText, wordGrid } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
-import { buildSlotQueue, syllableTargetIds } from '$lib/score/pairings';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
+import { buildSlotQueue } from '$lib/score/pairings';
+import { syllableTargetIds } from '$lib/score/sung-notes';
 import { reseatByDiff } from '$lib/score/reseat';
 import { seatScoreWords } from '$lib/score/score-seat';
 import { seatedTextDiff } from '$lib/score/seated-text';

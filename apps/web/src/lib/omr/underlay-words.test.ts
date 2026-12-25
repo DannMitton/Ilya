@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { collectScoreWords } from '$lib/score/vowel-resolver';
+import { collectScoreWords } from '$lib/score/score-words';
 import { placeOf } from './join-pages';
 import { kindOf, seatTokens, type NotePlace, type Seat, type Token } from './underlay-seat';
 import { sewWords, writeLyrics, type Word } from './underlay-words';

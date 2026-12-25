@@ -1,7 +1,7 @@
 /**
  * THE COUNT, and the melisma evidence (item 3 of the arrival seam, cloud-lane-88; brief r5 "Then one count decides the rest").
  *
- * After `foldVowelessSyllables` has dealt a Cyrillic verse, this counts syllables against sung notes, per verse.
+ * After `foldVowellessSyllables` has dealt a Cyrillic verse, this counts syllables against sung notes, per verse.
  *
  * - EQUAL: seat, one vowel per note. Nothing to say.
  * - A SURPLUS NOTE IS A MELISMA ONLY WHERE THE PRINT SAYS SO: by a tie (`syllableTargetIds` already leaves a note tied into the

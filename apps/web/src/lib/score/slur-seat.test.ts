@@ -11,8 +11,9 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { analyzeScore, prepareSmuflFont, renderAnalyzedStaff, type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { buildSlotQueue, melismaIds, syllableTargetIds, toggleMelisma, type PairingMap } from '$lib/score/pairings';
-import { mergeOnUploadObserving, observedTargets, slurContinuationIds } from '$lib/score/slur-seat';
+import { buildSlotQueue, melismaIds, toggleMelisma, type PairingMap } from '$lib/score/pairings';
+import { syllableTargetIds, slurContinuationIds } from '$lib/score/sung-notes';
+import { mergeOnUploadObserving, observedTargets } from '$lib/score/slur-seat';
 import { loadShardDictionary } from '../shipped-dictionary.support';
 import { scoreFromText } from './ingestion/parse-score.support';
 

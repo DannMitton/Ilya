@@ -13,7 +13,7 @@
  *   take the following notes, cascading. Dividing asks for a note.
  *
  * This is safe because sung Russian has no true polyvowel diphthong, only vowel plus glide, and the glide is a consonant
- * («й» is not a vowel letter: `vowel-resolver.ts`, `CYRILLIC_VOWEL`).
+ * («й» is not a vowel letter: `VOWEL_LETTER` of `@ilya/dictionary`).
  *
  * THE REPAIR IS A RE-DEAL, per Cyrillic verse, on the `ParsedScore`. The notes that held text keep their places; the tokens
  * are fused and divided; the syllables are dealt back in order onto those notes; what is left at either end is COUNTED, never
@@ -309,7 +309,7 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
  * note. A claimed note is a continuation of the host the print holds, so it is skipped by the deal: the fragment's text goes onto
  * the host, the note is left with no syllable (the print's own melisma), and every later syllable stays where the print put it.
  */
-export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: ReadonlySet<string> = new Set(), print = false, cut: Cut = divideSyllables): VowellessFold {
+export function foldVowellessSyllables(parsed: ParsedScore, extenderIds: ReadonlySet<string> = new Set(), print = false, cut: Cut = divideSyllables): VowellessFold {
 	const verses = new Set<number>();
 	for (const ev of parsed.vocalLine) {
 		const syl = ev.syllable;

@@ -4,7 +4,7 @@
  * alone writes and reads them. They survive every function that derives a score by spread, as `dictionMarks` does.
  */
 import type { ParsedScore } from '@ilya/score-parser';
-import type { ScoreWord } from './vowel-resolver';
+import type { ScoreWord } from './score-words';
 
 /**
  * A word the reader found on the print and left unseated, brought back to the singer's text (lane 1, `brief-code-the-words-the-reader-threw-away_r2`).

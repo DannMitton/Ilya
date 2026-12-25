@@ -8,7 +8,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { processText } from '$lib/pipeline';
-import { buildSlotQueue, mergeOnUpload, syllableTargetIds } from '$lib/score/pairings';
+import { buildSlotQueue, mergeOnUpload } from '$lib/score/pairings';
+import { syllableTargetIds } from '$lib/score/sung-notes';
 import { shouldSeatFirstTranscription } from '$lib/score/first-seat';
 import { lyricsTakesPoem } from './witness-lines';
 import { scoreFromText } from '../score/ingestion/parse-score.support';

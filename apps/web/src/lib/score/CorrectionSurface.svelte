@@ -31,10 +31,11 @@
 	import type { ShiftDirection } from '$lib/score/pairings';
 	import { LENGTH_CELLS } from '$lib/score/correction';
 	import { barlineUi } from '$lib/score/barline-ui';
-	import { tsUi } from '$lib/score/time-signature-ui.svelte';
+	import { timeSignatureUi } from '$lib/score/time-signature-ui.svelte';
 	import GraceCells, { type GraceCellsModel } from '$lib/score/GraceCells.svelte';
+	import KeySignatureCell from '$lib/score/KeySignatureCell.svelte';
 	import MarkCells, { type MarkCellsModel } from '$lib/score/MarkCells.svelte';
-	import ParensCell from '$lib/score/ParensCell.svelte';
+	import ParensCell, { type ParensCellModel } from '$lib/score/ParensCell.svelte';
 	import { stepCount, stepValue, type TupletDefinition } from '$lib/score/entry';
 	import { onMount, type Snippet } from 'svelte';
 
@@ -89,6 +90,8 @@
 		grace?: GraceCellsModel;
 		/** A6: the four singer's marks, after Dot. */
 		marks?: MarkCellsModel;
+		/** A7: the bracket cell of the ACCIDENTAL row. */
+		parens?: ParensCellModel;
 		/** N.65's counter, on the LYRIC label. Drawn only where there are slots. */
 		placed?: number;
 		total?: number;
@@ -151,6 +154,7 @@
 		onrestore,
 		grace,
 		marks,
+		parens,
 		restoreAvailable,
 		placed = 0,
 		total = 0,
@@ -593,7 +597,7 @@
 					{@render cell(a.glyph, accidentalCommon, ACCIDENTAL_H, T(a.key))}
 				</button>
 			{/each}
-			<ParensCell cell={marks?.parens} {language} />
+			<ParensCell cell={parens} {language} />
 			<!-- REST is lit in a gap, where it enters one, and on an entry, where
 			     it converts both ways. It is the one cell in this station that a
 			     gap does not disable. -->
@@ -614,9 +618,10 @@
 			     (the last entry, inside a tuplet, a removal the layer would not honour). The face is one word beside Rest and Tie, the
 			     accessible name says which. -->
 			{#if barlineUi.mode || inGap}<button type="button" class="cell" class:engaged={barlineUi.mode === 'remove'} data-barline={barlineUi.mode ?? 'none'} disabled={inGap} aria-label={T(barlineUi.mode === 'remove' ? 'correct.barlineRemove' : 'correct.barlineAdd')} onclick={() => barlineUi.act()}>{T('loupe.barline')}</button>{/if}
-			<GraceCells cells={grace} {inGap} {language} />
+			<GraceCells cells={grace} {language} />
+			<KeySignatureCell {inGap} {language} />
 			<!-- TIME SIGNATURE (QUEUE row 138, T1): opens the card, which changes it from the bar held to the next change or the end. -->
-			<button type="button" class="cell" data-ts-open disabled={inGap || !tsUi.held} aria-haspopup="dialog" aria-label={T('correct.tsChange')} onclick={(e) => tsUi.show(e.currentTarget)}>{T('loupe.timeSignature')}</button>
+			<button type="button" class="cell" data-ts-open disabled={inGap || !timeSignatureUi.held} aria-haspopup="dialog" aria-label={T('correct.tsChange')} onclick={(e) => timeSignatureUi.show(e.currentTarget)}>{T('loupe.timeSignature')}</button>
 			<!-- RESTORE clears every correction on ONE entry, which the Undo pill cannot do: the pill reverses the last verb and this reverses all
 			     of them here. It is offered only where the READ still carries the entry, because a hand-entered one has nothing to be restored to and Delete is the verb that removes it. -->
 			<button

@@ -4,7 +4,7 @@ import type { ParseResult } from '@ilya/score-parser';
 import { parseXml } from '@ilya/score-parser/src/mini-xml.test-support';
 import { ingestReadingAsBefore, ingestScoreFile } from './ingestion/ingest';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { collectScoreWords, scoreWordsText } from './score-words';
 import { seatCliticFolds } from './clitic-seat';
 import type { PairingMap } from './pairings';
 import { rekeySeatsToLines, seatScoreWords } from './score-seat';

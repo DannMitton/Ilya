@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { engraveInKey, shiftVocalOctave, transposeScore, verseView, type ParsedScore } from '@ilya/score-parser';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 import type { ScoreWithUnseatedWords } from '$lib/score/unseated-words';
 import { withSingerTempo } from '$lib/tempo/singer-tempo';
 import { CARRIED_FIELD, decodeCarried, encodeCarried, readCarriedField, type LeftOutAt } from './carried-words';

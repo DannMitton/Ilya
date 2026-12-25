@@ -25,7 +25,7 @@
 	import { caretRingBox, entryGroup, hasUnderlay, RING_RADIUS, RING_REACH, RING_STROKE, ringBox } from '$lib/score/selection-ring';
 	import { caretRingFloor, caretRingHalf, inkRoom, ringBoundary } from '$lib/score/stop-ring';
 	import type { Slot, PairingMap } from '$lib/score/pairings';
-	import type { PlacementControls } from '$lib/score/placement-scope';
+	import type { PlacementControls } from '$lib/score/LoupePlacementRow.svelte';
 	import type { Cursor } from '$lib/score/entry';
 	import LoupeSyllables from '$lib/score/LoupeSyllables.svelte';
 import LoupeHeader from '$lib/score/LoupeHeader.svelte';

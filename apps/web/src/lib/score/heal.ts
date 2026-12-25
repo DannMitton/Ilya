@@ -247,7 +247,7 @@ export function planHeal(
 		if (after - before > 1 && run.length > 0) {
 			const window = owners.slice(before + 1, after);
 			if (run.length * window.length <= ALIGN_CELLS) {
-				for (const [w, m] of align(run, window)) {
+				for (const [w, m] of matchInOrder(run, window)) {
 					w.match = { start: before + 1 + m.start, end: before + 1 + m.end, via: m.via };
 				}
 			}
@@ -338,7 +338,7 @@ function soleBetweenFixed(words: readonly SeatedWord[], i: number): boolean {
  *
  * A whole-word match is preferred over a join where both score the same.
  */
-function align(
+function matchInOrder(
 	olds: readonly SeatedWord[],
 	cur: readonly OwnerWord[],
 ): Map<SeatedWord, { start: number; end: number; via: 'anchor' | 'joined' }> {

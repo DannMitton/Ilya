@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText, buildUnderlayResolvers } from '$lib/score/vowel-resolver';
+import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 import type { ScoreWithUnseatedWords } from '$lib/score/unseated-words';
 import { readScoreText } from '$lib/score/clitic-seat';
 import { oneLine } from '$lib/score/row108.support';

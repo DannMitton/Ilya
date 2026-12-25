@@ -25,7 +25,7 @@ import { seatCliticFolds } from './clitic-seat';
 import type { PairingMap } from './pairings';
 import { rekeySeatsToLines, seatScoreWords } from './score-seat';
 import { withExtenderMelismas } from './slur-seat';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { collectScoreWords, scoreWordsText } from './score-words';
 import { wordKey } from '$lib/text-diff';
 
 export interface SavedScanSong {

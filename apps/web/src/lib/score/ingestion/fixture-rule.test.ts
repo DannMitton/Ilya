@@ -379,7 +379,7 @@ describe('the fixtures against their truth', () => {
  * N.135 step 4, writer 3 (`CONTRACT.md` §0.1, no exceptions). The checks above read
  * the file's bytes, and `ALLOWED` names the files that breach the rule on purpose.
  * These read what the app reads: the file after `ingestScoreFile` (the real
- * MusicXML parser, then `foldDictionMarks` and `foldVowelessSyllables`). There is
+ * MusicXML parser, then `foldDictionMarks` and `foldVowellessSyllables`). There is
  * NO `ALLOWED` list here. `sunless-01-finale-lone-v.musicxml` and
  * `n188-markings.musicxml` stay named inputs of the raw check above that breach
  * the rule on purpose, so that this repair is tested on them: the file is not

@@ -4,7 +4,7 @@ import { type Fraction, type ParsedScore, type VocalLineEvent } from '@ilya/scor
 import { applyCorrections, withCorrection, type CorrectionMap } from './correction';
 import { canTie, isEnteredId, measureFill } from './entry';
 import { rebar } from './rebar';
-import { syllableTargetIds } from './pairings';
+import { syllableTargetIds } from './sung-notes';
 import { notatable, rebarNotes } from './rebar-notes';
 import { setSignature } from './time-signature';
 import { scoreFromText } from './ingestion/parse-score.support';

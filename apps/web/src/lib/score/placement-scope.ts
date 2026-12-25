@@ -31,28 +31,6 @@ export interface PlacementNote {
 	target: boolean;
 }
 
-/** What the loupe's placement row needs from the page. */
-export interface PlacementControls {
-	onclear: (scope: ClearScope) => void;
-	onfromhere: () => void;
-	/** A note is selected, which the two narrow scopes need. */
-	hasSelection: boolean;
-	/** Something is placed, so there is something to clear. */
-	canClear: boolean;
-	/** A note is selected and the tray still holds a syllable. */
-	canFromHere: boolean;
-	/** N.194: the break button. Its state is computed in `text/break-here.ts` from the engine's verdict on the unit's last word. */
-	break: BreakControl;
-}
-
-/** The Loupe's third pill: "Break after this word", "Remove break", or off. */
-export interface BreakControl {
-	onbreak: () => void;
-	state: 'insert' | 'remove' | 'off';
-	/** Off because the unit already ends in a break the engine took for itself: the pill's reason line shows (the 2026-10-26 addendum). */
-	implied: boolean;
-}
-
 /** The notes a scope covers, from the selected note. Empty where it needs a selection and there is none. */
 export function noteIdsInScope(notes: readonly PlacementNote[], selectedId: string | null, scope: ClearScope): string[] {
 	if (scope === 'all') return notes.map((n) => n.id);
@@ -90,10 +68,14 @@ export function clearPlacements(
 	return removed > 0 ? next : null;
 }
 
+/** The slots that some note's pairing came from, by key: by origin rather than by text, so two identical syllables in one line are two slots. */
+export function placedSlotKeys(map: PairingMap): ReadonlySet<string> {
+	return new Set(Object.values(map).flatMap((p) => (p.kind === 'syllable' ? [slotKey(p.origin)] : [])));
+}
+
 /** The tray's remaining syllables: the slots no note's pairing came from, in the queue's order. */
 export function unplacedSlots(slots: readonly Slot[], map: PairingMap): Slot[] {
-	const placed = new Set<string>();
-	for (const p of Object.values(map)) if (p.kind === 'syllable') placed.add(slotKey(p.origin));
+	const placed = placedSlotKeys(map);
 	return slots.filter((s) => !placed.has(slotKey(s.origin)));
 }
 

@@ -25,18 +25,11 @@ import {
 	seatCliticFolds,
 	readScoreText,
 } from './clitic-seat';
-import { collectScoreWords } from './vowel-resolver';
-import {
-	pairedCyrillic,
-	pairedSyllableType,
-	applyBlank,
-	buildSlotQueue,
-	placeSyllable,
-	syllableTargetIds,
-} from './pairings';
+import { collectScoreWords, scoreWordsText } from './score-words';
+import { pairedCyrillic, pairedSyllableType, applyBlank, buildSlotQueue, placeSyllable } from './pairings';
+import { syllableTargetIds } from './sung-notes';
 import { seatScoreWords } from './score-seat';
 import { processText } from '$lib/pipeline';
-import { scoreWordsText } from './vowel-resolver';
 import { scoreFromText } from './ingestion/parse-score.support';
 
 const NBSP = '\u00A0';

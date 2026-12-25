@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Recognizer } from 'homr-web';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 import { seatScoreWords } from '$lib/score/score-seat';
 import { processText } from '$lib/pipeline';
 import { sameWords } from '$lib/text/same-words';

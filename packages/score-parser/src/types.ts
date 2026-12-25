@@ -498,7 +498,13 @@ export interface VocalLineEvent {
 
   /** N.188. Slur ends printed on this note, in document order (MusicXML only; never on a rest). */
   slurs?: SlurEnd[];
-  accidentalDisplay?: { print?: { alter: number; parens: boolean } | 'none'; form?: 'parens' | 'bare' }; // A7 (N.190): `print`, where the MusicXML part prints signs, the sign this note prints ('none': none); `form`, the singer's bracket record. `accidental-carry.ts`, `accidentalDrawn`
+  /** How this note's accidental is drawn (A7, N.190; `accidentalDrawn` in `accidental-carry.ts`). */
+  accidentalDisplay?: {
+    /** Where the MusicXML part prints signs: the sign that this note prints, or `'none'`. */
+    print?: { alter: number; parens: boolean } | 'none';
+    /** The singer's own choice of brackets. */
+    form?: 'parens' | 'bare';
+  };
 }
 
 // ── Sub-event detail ─────────────────────────────────────────────
@@ -575,7 +581,11 @@ export interface TupletInfo {
 
   /** The base value of `normalNotes`. e.g., `'eighth'` for an eighth-triplet. */
   normalType: NoteBase;
-  /** The number printed, and how many notes stand under it, where that is not `actualNotes`: two halves for three quarters are 4:3 in quarters and print 2 (MusicXML `<tuplet-actual>`). */
+  /**
+   * The number printed, and how many notes stand under it, where that is not
+   * `actualNotes`: two halves for three quarters are 4:3 in quarters and print
+   * 2 (MusicXML `<tuplet-actual>`).
+   */
   printed?: number;
 }
 

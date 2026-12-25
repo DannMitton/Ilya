@@ -1,5 +1,5 @@
 <script module lang="ts">
-	/** What the bracket cell needs (`CorrectionVerbs.markCells.parens`, A7). */
+	/** What the bracket cell needs (`CorrectionVerbs.parensCell`, A7). */
 	export interface ParensCellModel {
 		/** The note in hand draws a bracketed sign. */
 		on: boolean;
@@ -36,7 +36,9 @@
 		cell?: ParensCellModel;
 		language: Language;
 	}
-	let { cell, language }: Props = $props();
+	let { cell: held, language }: Props = $props();
+	/** Read once for each change: the page's getter walks the whole line as MELODY draws it (`CorrectionVerbs.#drawnHere`). */
+	const cell = $derived(held);
 	const word = $derived(t('notation.tool.parens', language));
 	/** The surface's `ACCIDENTAL_H`. */
 	const H = 22;

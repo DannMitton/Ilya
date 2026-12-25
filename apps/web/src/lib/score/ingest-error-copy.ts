@@ -1,5 +1,6 @@
 import { fillSlots } from '$lib/phrasing';
-import { detectScoreFormat, isHeifImage, SNIFF_LENGTH } from './ingestion/format-detection';
+import { isHeifImage } from '$lib/reader/heif-brand';
+import { detectScoreFormat, SNIFF_LENGTH } from './ingestion/format-detection';
 import type { IngestError } from './ingestion/ingest';
 
 /** Map a typed ingest error to user copy, and flag the "coming soon" cases

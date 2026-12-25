@@ -46,13 +46,9 @@
 
 import { NBSP } from '$lib/text/break-glue';
 import { processText } from '$lib/pipeline';
-import {
-	collectScoreWords,
-	CYRILLIC_VOWEL,
-	scoreWordsText,
-	wordsSpelling,
-	type ScoreWord,
-} from './vowel-resolver';
+import { wordsSpelling } from './vowel-resolver';
+import { collectScoreWords, scoreWordsText, type ScoreWord } from './score-words';
+import { VOWEL_LETTER } from '@ilya/dictionary';
 import { buildSlotQueue, pairingFromSlot, type PairingMap, type Slot } from './pairings';
 import type { LineData, WordStackData } from '$lib/types';
 import type { ParsedScore } from '@ilya/score-parser';
@@ -150,7 +146,7 @@ export function findCliticFolds(parsed: ParsedScore, verseNumber = 1): CliticFol
 	if (!read) return [];
 	const { words, lines, queue } = read;
 	const pipelineWords = lines[0]?.words ?? [];
-	const rows = align(words, pipelineWords, queue);
+	const rows = pairWithPipeline(words, pipelineWords, queue);
 	// A WALK THAT LOST SYNC PROPOSES NOTHING. `vowel-resolver.ts` latches its
 	// own fallback walk off at the first mismatch, "because its index is
 	// meaningless afterwards"; this is stricter, because a cell index that is
@@ -179,7 +175,7 @@ export function findCliticFolds(parsed: ParsedScore, verseNumber = 1): CliticFol
  * word by word from these same rows, so the fold and the seat cannot disagree
  * about which slots belong to which score word.
  */
-export function align(
+export function pairWithPipeline(
 	words: readonly ScoreWord[],
 	pipelineWords: readonly WordStackData[],
 	queue: readonly Slot[],
@@ -258,7 +254,7 @@ function foldAt(
 	const row = rows[k];
 	const w = row.word;
 	if (w.cells.length !== 1) return null;
-	if (CYRILLIC_VOWEL.test(w.cells[0].text)) return null;
+	if (VOWEL_LETTER.test(w.cells[0].text)) return null;
 	// One pipeline word, or the file has already folded this cell and there is
 	// nothing here to seat.
 	if (row.pipelineWords.length !== 1) return null;

@@ -15,7 +15,7 @@
 import { describe, expect, it } from 'vitest';
 import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 import { seatScoreWords } from '$lib/score/score-seat';
 import { layOutLikePoem } from './poem-compare';
 import { sameWords } from './same-words';

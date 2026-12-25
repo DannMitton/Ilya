@@ -30,7 +30,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { collectScoreWords, scoreWordsText } from './score-words';
 import { seatCliticFolds } from './clitic-seat';
 import { buildSlotQueue, mergeOnUpload, type PairingMap } from './pairings';
 import { seatScoreWords } from './score-seat';
@@ -179,7 +179,7 @@ describe('N.157 reseatOnReplace, on the corrected Sunless no. 1', () => {
 
 	it('with a poem that does not match the file, seats nothing and still refreshes and keeps the live seats', async () => {
 		const { after, afterLines, placed } = await setup();
-		// One word's letters changed in the poem: the file's word no longer matches, so `align` gives up.
+		// One word's letters changed in the poem: the file's word no longer matches, so `pairWithPipeline` gives up.
 		const text = scoreWordsText(collectScoreWords(after, 1)).replace('Комнатка', 'Комнотка');
 		const other = processText(text, { language: 'en' });
 		expect(other).not.toEqual(afterLines);

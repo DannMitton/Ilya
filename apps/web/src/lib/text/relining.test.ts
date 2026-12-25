@@ -6,7 +6,7 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText, wordGrid } from '$lib/pipeline';
-import { collectScoreWords } from '$lib/score/vowel-resolver';
+import { collectScoreWords } from '$lib/score/score-words';
 import { buildSlotQueue, drawPairings, drawnSeatCount, type PairingMap } from '$lib/score/pairings';
 import { seatCliticFolds } from '$lib/score/clitic-seat';
 import { rekeySeatsToLines, seatScoreWords } from '$lib/score/score-seat';

@@ -69,6 +69,7 @@ import type { HeldBar, Through } from './time-signature';
 import type { HeldKey, KeySpec } from './key-signature';
 import { markAllowed, markDrawn, SINGER_MARKS, writeMark, type SingerMark } from './singer-marks';
 import type { MarkCellsModel } from './MarkCells.svelte';
+import type { ParensCellModel } from './ParensCell.svelte';
 import { drawnAt, pressParens } from './accidental-brackets';
 
 /** The clef in force, as `arrivalPitch` and `middleLine` read it. */
@@ -170,9 +171,13 @@ export class CorrectionVerbs {
 		return {
 			marks: SINGER_MARKS.map((mark) => ({ mark, on: !at.inGap && !!ev && markDrawn(ev, mark, scan), enabled: !!ev && markAllowed(mark, at) })),
 			onmark: this.handleMark,
-			// A7: the bracket cell rides in this model, so the page passes nothing new. Engaged where the note draws a bracketed sign.
-			parens: { on: this.#parensAllowed && this.#drawnHere()?.now === 'parens', enabled: this.#parensAllowed, onpress: this.handleParens },
 		};
+	}
+
+	/** A7: the bracket cell. Engaged where the note draws a bracketed sign. */
+	get parensCell(): ParensCellModel {
+		const enabled = this.#parensAllowed;
+		return { on: enabled && this.#drawnHere()?.now === 'parens', enabled, onpress: this.handleParens };
 	}
 
 	/** A7: the bracket cell acts on a full note: not in a gap, on a rest, or on a grace note (`markAllowed`'s tests). */

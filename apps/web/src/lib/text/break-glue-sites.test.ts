@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { type ParsedScore } from '@ilya/score-parser';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
-import { collectScoreWords } from '$lib/score/vowel-resolver';
+import { collectScoreWords } from '$lib/score/score-words';
 import { carryPunctuation } from '$lib/score/clitic-seat';
 import { proposeName } from '$lib/library/songs';
 import { wordGrid } from '$lib/pipeline';

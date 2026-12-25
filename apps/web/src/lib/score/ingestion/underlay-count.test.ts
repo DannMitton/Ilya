@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { foldDictionMarks, type ParsedScore, type SyllableInfo, type VocalLineEvent } from '@ilya/score-parser';
-import { foldVowelessSyllables } from './vowelless-fold';
+import { foldVowellessSyllables } from './vowelless-fold';
 import { countUnderlay } from './underlay-count';
 import { parseScoreText } from './parse-score.support';
 
@@ -15,7 +15,7 @@ const syl = (text: string): SyllableInfo => ({ id: `s-${text}`, text, type: 'who
 const note = (id: string, text?: string, extra: Partial<VocalLineEvent> = {}): VocalLineEvent =>
 	({ id, type: 'note', ...(text ? { syllable: syl(text) } : {}), ...extra }) as unknown as VocalLineEvent;
 const scoreOf = (...events: VocalLineEvent[]): ParsedScore => ({ vocalLine: events }) as unknown as ParsedScore;
-const count = (score: ParsedScore, extenders: string[] = []) => countUnderlay(foldVowelessSyllables(score, new Set(extenders)));
+const count = (score: ParsedScore, extenders: string[] = []) => countUnderlay(foldVowellessSyllables(score, new Set(extenders)));
 
 describe('countUnderlay: hand-built', () => {
 	it('is equal where one syllable sits on each sung note: nothing to record', () => {
@@ -76,7 +76,7 @@ describe('countUnderlay: the kept fixtures, through the real parser', () => {
 	const counted = async (path: string) => {
 		const result = await parseScoreText(readFileSync(path, 'utf8'), 'x.musicxml');
 		const extenders = new Set(result.warnings.find((w) => w.code === 'extender-notes')?.eventIds ?? []);
-		return countUnderlay(foldVowelessSyllables(foldDictionMarks(result.score).score, extenders));
+		return countUnderlay(foldVowellessSyllables(foldDictionMarks(result.score).score, extenders));
 	};
 
 	it('the Finale copy as Finale printed it: 97 sung notes, 96 syllables, damage this lane cannot repair, the last note recorded', async () => {
@@ -97,6 +97,6 @@ describe('countUnderlay: the kept fixtures, through the real parser', () => {
 	it('the engraved copy leaves the score BY REFERENCE: dividing and fusing do not touch a correct file', async () => {
 		const result = await parseScoreText(readFileSync(here('./fixtures/sunless-01-engraved.musicxml'), 'utf8'), 'x.musicxml');
 		const marked = foldDictionMarks(result.score).score;
-		expect(foldVowelessSyllables(marked).score).toBe(marked);
+		expect(foldVowellessSyllables(marked).score).toBe(marked);
 	});
 });

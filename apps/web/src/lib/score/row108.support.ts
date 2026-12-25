@@ -5,7 +5,7 @@
  */
 import { join } from 'node:path';
 import { type ParsedScore } from '@ilya/score-parser';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { collectScoreWords, scoreWordsText } from './score-words';
 import type { PairingMap } from './pairings';
 import { fixtureScore, scoreFromText } from './ingestion/parse-score.support';
 

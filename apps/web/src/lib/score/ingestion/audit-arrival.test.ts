@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import { processText } from '$lib/pipeline';
 import { buildSlotQueue } from '$lib/score/pairings';
-import { buildUnderlayResolvers, collectScoreWords } from '$lib/score/vowel-resolver';
+import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
+import { collectScoreWords } from '$lib/score/score-words';
 import { ingestScoreFile } from './ingest';
 import { musicxmlParser } from './parse-score.support';
 

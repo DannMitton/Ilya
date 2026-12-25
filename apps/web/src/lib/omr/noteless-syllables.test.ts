@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { countVowelLetters } from '@ilya/dictionary';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
-import { buildUnderlayResolvers, collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 import { decodeNoteless, encodeNoteless, markNoteless, readNotelessField, type NotelessAt } from './carried-words';
 import { joinPages } from './join-pages';
 import { applyUnderlay } from './underlay-song';

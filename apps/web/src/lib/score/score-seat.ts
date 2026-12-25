@@ -47,9 +47,10 @@
  * NOTHING IS MUTATED. A new map is returned, matching `clitic-seat.ts`.
  */
 
-import { align, carryPunctuation } from './clitic-seat';
+import { pairWithPipeline, carryPunctuation } from './clitic-seat';
 import { buildSlotQueue, pairingFromSlot, type PairingMap } from './pairings';
-import { collectScoreWords, CYRILLIC_VOWEL } from './vowel-resolver';
+import { collectScoreWords } from './score-words';
+import { VOWEL_LETTER } from '@ilya/dictionary';
 import type { LineData } from '$lib/types';
 import type { ParsedScore } from '@ilya/score-parser';
 
@@ -115,7 +116,7 @@ export function seatScoreWords(
 	const queue = buildSlotQueue(lines);
 	const widths = lines.map((l) => l.words.length);
 	const starts = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
-	const rows = align(words, lines.flatMap((l) => l.words), queue, widths);
+	const rows = pairWithPipeline(words, lines.flatMap((l) => l.words), queue, widths);
 	if (!rows) return { map, seated: 0, withheld: 0 };
 
 	const next: PairingMap = { ...map };
@@ -132,7 +133,7 @@ export function seatScoreWords(
 	let seated = 0;
 	let withheld = 0;
 	for (const row of rows) {
-		const nuclei = row.word.cells.filter((c) => CYRILLIC_VOWEL.test(c.text));
+		const nuclei = row.word.cells.filter((c) => VOWEL_LETTER.test(c.text));
 		const owned = row.firstSlot < 0 ? 0 : row.lastSlot - row.firstSlot + 1;
 		// A syllable no note took holds an empty slot and no cell (`vowel-resolver.ts`, `NotelessSyllable`): the others are still seated, each on its own.
 		const taken = row.word.slots.flatMap((slot, k) => (slot.length > 0 ? [k] : []));

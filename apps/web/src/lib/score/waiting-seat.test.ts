@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { collectScoreWords, scoreWordsText } from './score-words';
 import { findCliticFolds, seatCliticFolds } from './clitic-seat';
 import { buildSlotQueue, type PairingMap } from './pairings';
 import { seatScoreWords } from './score-seat';

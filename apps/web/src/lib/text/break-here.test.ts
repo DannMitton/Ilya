@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { type ParsedScore } from '@ilya/score-parser';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 import { buildSlotQueue, drawPairings, refreshPairings, type PairingMap, type Slot, type SlotOrigin } from '$lib/score/pairings';
 import { CorrectionCursor } from '$lib/score/correction-cursor.svelte';
 import { createUndoHistory } from '$lib/score/undo-wiring.svelte';

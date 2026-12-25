@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { cutUnits, VOWEL } from './underlay-units';
-import { CYRILLIC_VOWEL } from '$lib/score/vowel-resolver';
+import { VOWEL_LETTER } from '@ilya/dictionary';
 import type { Token } from './underlay-seat';
 
 const t = (text: string, x0: number, x1: number): Token => ({ text, x0, x1 });
@@ -13,9 +13,9 @@ const dictionary: Record<string, string[]> = { шумного: ['шум', 'но'
 const cut = (w: string) => dictionary[w.toLowerCase()] ?? [w.toLowerCase()];
 
 describe('cutUnits', () => {
-	it('holds the same vowels as the score reader\'s CYRILLIC_VOWEL', () => {
-		expect(VOWEL.source).toBe(CYRILLIC_VOWEL.source);
-		expect(VOWEL.flags).toBe(CYRILLIC_VOWEL.flags);
+	it('holds the same vowels as the score reader\'s VOWEL_LETTER', () => {
+		expect(VOWEL.source).toBe(VOWEL_LETTER.source);
+		expect(VOWEL.flags).toBe(VOWEL_LETTER.flags);
 	});
 
 	it('cuts a token of two vowels or more into the engine\'s syllables, each but the last ending in a hyphen', () => {

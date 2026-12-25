@@ -107,7 +107,7 @@ describe('row 144: one state, every door', () => {
 	const make = (octaveReading: 'as-written' | 'bass' | 'ottava' | null, clefChipShown = false) => {
 		const record = { octaveReading, clefChipShown };
 		const ui = new ClefUi();
-		ui.bind(() => record, () => song(TREBLE), () => BASS_RANGE);
+		ui.attach(() => record, () => song(TREBLE), () => BASS_RANGE);
 		return { record, ui };
 	};
 	it('the octave line’s tap: null to as written, as written back to null, any other choice to as written', () => {
@@ -132,7 +132,7 @@ describe('row 144: one state, every door', () => {
 	it('shows on a song with a voice line, and on none without one', () => {
 		expect(make(null).ui.shown).toBe(true);
 		const flat = new ClefUi();
-		flat.bind(() => ({ octaveReading: null, clefChipShown: false }), () => song(TREBLE, []), () => undefined);
+		flat.attach(() => ({ octaveReading: null, clefChipShown: false }), () => song(TREBLE, []), () => undefined);
 		expect(flat.shown).toBe(false);
 	});
 	it('the chip is raised once per song: the first drawing stores that it was shown, a later one does not raise it', () => {
@@ -179,7 +179,7 @@ describe('lane 180: a man\'s voice type with no range reads a plain treble line 
 	});
 	it('the octave line and the menu name the voice type', () => {
 		const ui = new ClefUi();
-		ui.bind(() => ({ octaveReading: null, clefChipShown: false }), () => song(TREBLE), () => undefined, () => 'bass');
+		ui.attach(() => ({ octaveReading: null, clefChipShown: false }), () => song(TREBLE), () => undefined, () => 'bass');
 		expect(ui.sentenceKey).toBe('octave.readLowerVoiceType');
 		expect(ui.labelKey('range')).toBe('octave.toForVoiceType');
 		expect(ui.labelKey('as-written')).toBe('octave.toAsWritten');

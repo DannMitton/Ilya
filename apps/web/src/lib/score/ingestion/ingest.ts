@@ -48,11 +48,11 @@ import {
 } from './format-detection';
 import { listZipEntries, readZipEntry, ZipReadError, type ZipFailureKind } from '$lib/reader/zip-reader';
 import { t, type Language } from '$lib/i18n';
-import { earlierCut, foldVowelessSyllables } from './vowelless-fold';
+import { earlierCut, foldVowellessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount, type VerseCount } from './underlay-count';
 import { decodeBars, encodeBars, mergeRanges, readUnreadBars, readUnreadPages, type BarRange } from '$lib/omr/unread-bars';
 import { isCarriable, readCarriedField, readNotelessField } from '$lib/omr/carried-words';
-import { cleanForAlignment } from '$lib/score/vowel-resolver';
+import { cleanForAlignment } from '$lib/score/score-words';
 import { withNotelessSyllables, withUnseatedWords, type CarriedWord } from '$lib/score/unseated-words';
 
 // ── Provenance (drives the fidelity surface, Round 9 Item 1) ─────
@@ -428,7 +428,7 @@ function withElidedClitics(result: ParseResult): ParseResult {
 function withVowelPerNote(result: ParseResult, print = false, cut?: (word: string) => string[]): ParseResult {
 	if (!Array.isArray(result.score?.vocalLine)) return result;
 	const extenders = new Set(result.warnings.find((w) => w.code === 'extender-notes')?.eventIds ?? []);
-	const fold = foldVowelessSyllables(result.score, extenders, print, cut);
+	const fold = foldVowellessSyllables(result.score, extenders, print, cut);
 	if (fold.undrawn > 0) console.warn(`${fold.undrawn} syllable${fold.undrawn === 1 ? '' : 's'} with no note in the file's lyrics, not drawn (CONTRACT 0.1)`);
 	const noteless = fold.noteless.map((s) => ({ ...s, before: false }));
 	const score = noteless.length > 0 ? withNotelessSyllables(fold.score, noteless) : fold.score;

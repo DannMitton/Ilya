@@ -1,5 +1,5 @@
 /**
- * Row 93, 2026-10-13. A stored song's seats filed under the old reader's note
+ * N.185 (QUEUE row 93), 2026-10-13. A stored song's seats filed under the old reader's note
  * names find their notes again.
  *
  * THE FAULT. Ilya's own page reader named each note `r{measureIndex}-{x}`, or
@@ -52,7 +52,8 @@
  * their old keys they stay recoverable, and `orphanIds` already counts them.
  */
 import { placeOf } from '$lib/omr/join-pages';
-import { syllableTargetIds, type PairingMap } from './pairings';
+import type { PairingMap } from './pairings';
+import { syllableTargetIds } from './sung-notes';
 
 /** The old reader's note name: `r{measureIndex}-{x}` or `r{measureIndex}-{x}-{ordinal}`. */
 export const OLD_READER_ID = /^r(\d+)-(\d+)(?:-(\d+))?$/;

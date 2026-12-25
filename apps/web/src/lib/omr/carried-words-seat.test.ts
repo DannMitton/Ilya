@@ -1,6 +1,6 @@
 /**
  * Lane 1, step 5 (`brief-code-the-words-the-reader-threw-away_r2`): the rest of the song still seats. A carried word has no cell and no
- * slot, so `align` walks past it, `seatScoreWords` withholds its row and seats every other, and the offset it leaves makes `foldAt`
+ * slot, so `pairWithPipeline` walks past it, `seatScoreWords` withholds its row and seats every other, and the offset it leaves makes `foldAt`
  * refuse the clitic folds after it (`clitic-seat.ts`, condition 5). The arrival and the reopening are in `underlay-integration.test.ts`.
  */
 import { readFileSync } from 'node:fs';
@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 import type { ScoreWithUnseatedWords } from '$lib/score/unseated-words';
-import { align, findCliticFolds } from '$lib/score/clitic-seat';
+import { pairWithPipeline, findCliticFolds } from '$lib/score/clitic-seat';
 import { buildSlotQueue } from '$lib/score/pairings';
 import { seatScoreWords } from '$lib/score/score-seat';
 import { musicxmlParser, scoreFromText } from '../score/ingestion/parse-score.support';
@@ -26,10 +26,10 @@ const withWord = (score: ParsedScore, text: string, at: number): ScoreWithUnseat
 const linesOf = (score: ParsedScore) => processText(scoreWordsText(collectScoreWords(score, 1)), { language: 'en' });
 const rowsOf = (score: ParsedScore) => {
 	const lines = linesOf(score);
-	return align(collectScoreWords(score, 1), lines.flatMap((l) => l.words), buildSlotQueue(lines), lines.map((l) => l.words.length));
+	return pairWithPipeline(collectScoreWords(score, 1), lines.flatMap((l) => l.words), buildSlotQueue(lines), lines.map((l) => l.words.length));
 };
 
-describe('align walks past a carried word and goes on', () => {
+describe('pairWithPipeline walks past a carried word and goes on', () => {
 	it('returns a row for it, and every later row is one vowel lower than it was (the offset goes negative)', async () => {
 		const score = await parse('sunless-01-engraved');
 		const base = rowsOf(score)!;

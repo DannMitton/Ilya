@@ -28,7 +28,6 @@ import {
 	refreshPairings,
 	mergeOnUpload,
 	firstPass,
-	syllableTargetIds,
 	toggleMelisma,
 	melismaIds,
 	melismaRuns,
@@ -38,9 +37,9 @@ import {
 	nextOpenSyllableTarget,
 	stressAcutedCyrillic,
 } from './pairings';
+import { syllableTargetIds, type TieAwareEvent } from './sung-notes';
 import type { LineData, WordStackData } from '$lib/types';
-import type { Pairing, PairingMap, Slot, TieAwareEvent } from './pairings';
-
+import type { Pairing, PairingMap, Slot } from './pairings';
 const slot = (cyrillic: string, ipa: string, vowel: string | undefined, slotIndex: number, word: string): Slot => ({
 	cyrillic,
 	ipa,

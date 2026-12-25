@@ -16,7 +16,6 @@
 	import Drawer from '$lib/components/Drawer/Drawer.svelte';
 	import {
 		buildSlotQueue,
-		syllableTargetIds,
 		refreshPairings,
 		drawPairings,
 		drawnSeatCount,
@@ -27,12 +26,13 @@
 		shiftToNextOpenNote,
 		placeSyllable,
 		nextOpenSyllableTarget,
-		slotKey,
 		type PairingMap,
 		type ShiftDirection,
 		type Slot,
 	} from '$lib/score/pairings';
-	import { clearPlacements, placeFromHere, unplacedSlots, type ClearScope, type PlacementControls, type PlacementNote } from '$lib/score/placement-scope';
+	import { syllableTargetIds } from '$lib/score/sung-notes';
+	import { clearPlacements, placeFromHere, unplacedSlots, type ClearScope, type PlacementNote } from '$lib/score/placement-scope';
+	import type { PlacementControls } from '$lib/score/LoupePlacementRow.svelte';
 	import { applyHeal, dryRunLog, healLog, planHeal } from '$lib/score/heal';
 	import { seatedTextDiff } from '$lib/score/seated-text';
 	import { inputViews } from '$lib/text/input-views.svelte';
@@ -200,7 +200,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { shouldFoldOnArrival, shouldSeatFirstTranscription } from '$lib/score/first-seat';
 	import { rekeyOnArrival } from '$lib/score/old-reader-seats';
 	import { seatWaitingScore } from '$lib/score/waiting-seat';
-	import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+	import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 	import {
 		COARSE_TAP_SPACES,
 		FINE_TAP_SPACES,
@@ -214,7 +214,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { currentPitch, orphanIds } from '$lib/score/correction';
 	import { BarLayer } from '$lib/score/bar-layer';
 	import { barlineUi } from '$lib/score/barline-ui';
-	import { tsUi } from '$lib/score/time-signature-ui.svelte';
+	import { timeSignatureUi } from '$lib/score/time-signature-ui.svelte';
 	import { keyUi } from '$lib/score/key-signature-ui.svelte';
 	import { stackLabel } from '$lib/score/undo-history.svelte';
 	import { createUndoHistory } from '$lib/score/undo-wiring.svelte';
@@ -528,17 +528,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   and a `$derived` declared below its reader is a TDZ error even where the
 	   closure would only run later. It reads `shownPairings` and `slotQueue`,
 	   both of which stand above this line. */
-	const placedSlotCount = $derived.by(() => {
-		const placed = new Set<string>();
-		for (const p of Object.values(shownPairings)) {
-			if (p.kind === 'syllable') {
-				placed.add(slotKey(p.origin));
-			}
-		}
-		return slotQueue.filter(
-			(s) => placed.has(slotKey(s.origin)),
-		).length;
-	});
+	const placedSlotCount = $derived(slotQueue.length - unplacedSlots(slotQueue, shownPairings).length);
 
 	/* ── N.111, THE CLITIC SEAT ──────────────────────────────────────────
 	   A vowelless clitic the FILE seated alone on a sung pitch. Read off the
@@ -916,7 +906,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	});
 	barlineUi.attach({ mode: () => verbs.barline?.kind ?? null, act: () => verbs.handleBarline() });
 	keyUi.attach({ held: (id) => (id ? layer.heldKey(id) : verbs.heldKey), commit: (spec, id) => verbs.handleKeySignature(spec, id) });
-	tsUi.attach({ held: (id) => (id ? layer.heldBar(id) : verbs.heldBar), commit: (sig, through, id, rebar) => verbs.handleTimeSignature(sig, through, id, rebar) });
+	timeSignatureUi.attach({ held: (id) => (id ? layer.heldBar(id) : verbs.heldBar), commit: (sig, through, id, rebar) => verbs.handleTimeSignature(sig, through, id, rebar) });
 	const selectedEvent = $derived(verbs.selectedEvent);
 	const armedBase = $derived(verbs.armedBase);
 	const armedDots = $derived(verbs.armedDots);
@@ -1006,8 +996,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		() => { if (isPhone) loupeOpen = false; stepAside(); }, // QUEUE 223: on a phone the drawer lowers, so the page shows. Lane 201: the Loupe lies over the ruler's own keys
 	);
 	// Row 48: the tempo control reads and writes the song's own tempo; the Insights sentence and the Input receipt open it.
-	tempoUi.bind(() => doc, () => correctedScore?.result.score);
-	clefUi.bind(() => doc, () => correctedScore?.result.score, () => (voiceCharacteristics?.rangeLow && voiceCharacteristics.rangeHigh ? { lowest: voiceCharacteristics.rangeLow, highest: voiceCharacteristics.rangeHigh } : undefined), () => voiceTypeChoice?.voiceType);
+	tempoUi.attach(() => doc, () => correctedScore?.result.score);
+	clefUi.attach(() => doc, () => correctedScore?.result.score, () => (voiceCharacteristics?.rangeLow && voiceCharacteristics.rangeHigh ? { lowest: voiceCharacteristics.rangeLow, highest: voiceCharacteristics.rangeHigh } : undefined), () => voiceTypeChoice?.voiceType);
 	/* N.92 mobile slice 2. A PHONE IS A SMALLEST-SIDE TEST, not a width test,
 	   and the two answer different questions. `isMobile` asks whether THIS
 	   frame is narrower than the page, which is what decides the fit and which
@@ -4462,6 +4452,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			onrestore={handleRestoreNote}
 			grace={verbs.graceCells}
 			marks={verbs.markCells}
+			parens={verbs.parensCell}
 			{restoreAvailable}
 			placed={placedSlotCount}
 			total={slotQueue.length}

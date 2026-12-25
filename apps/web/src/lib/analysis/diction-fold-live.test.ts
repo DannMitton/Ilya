@@ -17,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 import { type ParsedScore } from '@ilya/score-parser';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
-import { buildUnderlayResolvers, collectScoreWords } from '$lib/score/vowel-resolver';
+import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
+import { collectScoreWords } from '$lib/score/score-words';
 import { scoreMetrics } from './score-metrics';
 import { musicxmlParser } from '$lib/score/ingestion/parse-score.support';
 

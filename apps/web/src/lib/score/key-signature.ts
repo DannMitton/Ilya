@@ -35,7 +35,10 @@ export const KEY_CHOICES: readonly number[] = [-7, -6, -5, -4, -3, -2, -1, 0, 1,
 
 /** The i18n key and the count for a signature's label (the upload question's own strings: count the sharps or flats on your paper). */
 export function keyLabelKey(fifths: number): { key: string; n: number } {
-	return { key: fifths === 0 ? 'correct.keyNone' : fifths === 1 ? 'correct.keySharp' : fifths > 1 ? 'correct.keySharps' : fifths === -1 ? 'correct.keyFlat' : 'correct.keyFlats', n: Math.abs(fifths) };
+	const n = Math.abs(fifths);
+	if (n === 0) return { key: 'correct.keyNone', n };
+	const sign = fifths > 0 ? 'Sharp' : 'Flat';
+	return { key: `correct.key${sign}${n === 1 ? '' : 's'}`, n };
 }
 
 interface Placed {
@@ -113,7 +116,9 @@ export function applyKeyLayer(
 		}
 	});
 	const measures = score.measures.map((m, i) => (fifths[i] === m.keySignature.fifths ? m : { ...m, keySignature: { ...m.keySignature, fifths: fifths[i] } }));
-	const keySignatures = measures.flatMap((m, i) => (i === 0 || m.keySignature.fifths !== measures[i - 1].keySignature.fifths ? [{ measureIndex: i, signature: m.keySignature }] : []));
+	const keySignatures = measures
+		.map((m, i) => ({ measureIndex: i, signature: m.keySignature }))
+		.filter((k, i) => i === 0 || k.signature.fifths !== measures[i - 1].keySignature.fifths);
 	const barOf = new Map(line.map((e) => [e.id, e.measureIndex] as const));
 	const movable = (id: string): boolean => map[id]?.pitch === undefined && !map[id]?.entered;
 	const respelled = (id: string, bar: number | undefined, p: Pitch): Pitch => {
@@ -161,7 +166,15 @@ export function heldKey(read: ParsedScore, line: VocalLineEvent[], map: Correcti
 	const fifths = k.score.measures.find((m) => m.index === bar)?.keySignature.fifths ?? here.keySignature.fifths;
 	const before = k.score.measures.find((m) => m.index === bar - 1)?.keySignature.fifths;
 	const mine = marksIn(r.line, map, read).find((p) => p.bar === bar)?.mark;
-	return { bar, openerId: opener.id, fifths, reading: here.keySignature.fifths, ...(before !== undefined ? { before } : {}), ...(mine ? { mine } : {}), canRemove: bar > 0 && before !== undefined && before !== fifths };
+	return {
+		bar,
+		openerId: opener.id,
+		fifths,
+		reading: here.keySignature.fifths,
+		...(before !== undefined ? { before } : {}),
+		...(mine ? { mine } : {}),
+		canRemove: bar > 0 && before !== undefined && before !== fifths,
+	};
 }
 
 /** The map after the singer's marks in this bar (and, for 'end', every later bar) are cleared. */

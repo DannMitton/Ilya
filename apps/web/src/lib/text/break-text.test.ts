@@ -5,7 +5,7 @@
  * (the fixture `score-seat.test.ts` reads), whose sung verse fills Lyrics as one line of 39 words.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 import { processText, splitIntoPreLines } from '$lib/pipeline';
 import { wordsOf } from '$lib/syntactic-break.support';
 import { insertBreak, removeBreak, tokenEndOffset, unitStart, BREAK_MARK } from './break-text';

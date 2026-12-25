@@ -86,7 +86,7 @@ function station(score: ParsedScore, initial: CorrectionMap = {}) {
 		},
 		drawn: () => drawn(layer.score!),
 		get cell() {
-			return verbs.markCells.parens!;
+			return verbs.parensCell;
 		},
 	};
 }

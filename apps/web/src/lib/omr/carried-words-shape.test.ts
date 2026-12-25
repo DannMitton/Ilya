@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 import type { ScoreWithUnseatedWords } from '$lib/score/unseated-words';
 import { seatScoreWords } from '$lib/score/score-seat';
 import { sameWords } from '$lib/text/same-words';

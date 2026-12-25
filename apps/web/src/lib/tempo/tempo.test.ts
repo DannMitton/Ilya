@@ -98,7 +98,7 @@ describe('a song with no printed tempo (Tchaikovsky, 3/8)', async () => {
 	it('the TEMPO receipt reads the source in three words, and the control reads from the same place', () => {
 		let tempo: { bpm: number; beatUnit: 'quarter' | 'eighth'; beatUnitDots: number } | null = null;
 		const ui = new TempoUi();
-		ui.bind(() => ({ get tempo() { return tempo; }, set tempo(v) { tempo = v; } }) as never, () => score);
+		ui.attach(() => ({ get tempo() { return tempo; }, set tempo(v) { tempo = v; } }) as never, () => score);
 		expect(tempoSource(ui.current!)).toBe('estimated');
 		ui.choose({ bpm: 60, beatUnit: 'quarter', beatUnitDots: 1 });
 		expect(tempoSource(ui.current!)).toBe('yours');
@@ -111,7 +111,7 @@ describe('a song with no printed tempo (Tchaikovsky, 3/8)', async () => {
 		const ui = (s: ParsedScore) => {
 			let tempo: { bpm: number; beatUnit: 'quarter' | 'eighth'; beatUnitDots: number } | null = null;
 			const u = new TempoUi();
-			u.bind(() => ({ get tempo() { return tempo; }, set tempo(v) { tempo = v; } }) as never, () => s);
+			u.attach(() => ({ get tempo() { return tempo; }, set tempo(v) { tempo = v; } }) as never, () => s);
 			u.choose({ bpm: 60, beatUnit: 'quarter', beatUnitDots: 1 });
 			return u;
 		};
@@ -235,7 +235,7 @@ describe('a tempo printed as a word or as a figure (N.204 unit l, D3 and D9)', a
 	const worded = { ...score, tempoWords: [{ ...at, text: 'Andante con moto' }] } as unknown as ParsedScore;
 	const marked = { ...score, tempoMarkings: [{ ...at, bpm: 80, beatUnit: 'half', beatUnitDots: 0 }] } as unknown as ParsedScore;
 	const receipt = (s: ParsedScore) => {
-		tempoUi.bind(() => ({ tempo: null }), () => s);
+		tempoUi.attach(() => ({ tempo: null }), () => s);
 		return render(TempoReceipt, { props: { language: 'en' } }).body.replace(/<!--.*?-->/gs, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
 	};
 

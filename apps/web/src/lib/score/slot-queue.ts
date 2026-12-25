@@ -5,7 +5,8 @@
 import { wordKey } from '$lib/text-diff';
 import { NBSP } from '$lib/text/break-glue';
 import type { LineData, WordStackData } from '$lib/types';
-import { CYRILLIC_VOWEL, vowelOfSyllable } from '$lib/score/vowel-resolver';
+import { vowelOfSyllable } from '$lib/score/vowel-resolver';
+import { VOWEL_LETTER } from '@ilya/dictionary';
 import { closeSyllable, foldVowellessPieces } from './slot-pieces';
 import { graftBreak } from '$lib/syntactic-break';
 import { syllableTargetIds, type TieAwareEvent } from './sung-notes';
@@ -189,7 +190,7 @@ export function buildSlotQueue(lines: readonly LineData[]): Slot[] {
 		let lastInLine: Slot | null = null;
 		for (let wordIndex = 0; wordIndex < line.words.length; wordIndex++) {
 			const w = line.words[wordIndex];
-			if (!CYRILLIC_VOWEL.test(w.cleanWord)) {
+			if (!VOWEL_LETTER.test(w.cleanWord)) {
 				const cliticIpa = w.ipaContent || '';
 				// The guard reads the LETTERS, so a token that is punctuation
 				// alone still contributes nothing, exactly as before N.118.
@@ -230,8 +231,6 @@ export function buildSlotQueue(lines: readonly LineData[]): Slot[] {
 }
 
 /* ── The first pass (R3) ────────────────────────────────────────── */
-
-export { syllableTargetIds, type TieAwareEvent } from './sung-notes';
 
 /**
  * The seat a slot makes on a note: every seat is written here, so a slot's letters, IPA, and vowel always travel together (N.204, entry 8).
