@@ -43,7 +43,7 @@ import {
 } from '@ilya/score-parser';
 import { withForm } from './accidental-brackets';
 import { saysNothing, withCorrection, type CorrectionMap, type NoteCorrection } from './correction-record';
-import { gracesByPrincipal } from './grace-sides';
+import { gracesByPrincipal, type GraceSides } from './grace-sides';
 import { withMarks } from './singer-marks';
 
 export { withCorrection, type CorrectionMap, type NoteCorrection };
@@ -369,7 +369,6 @@ export function applyCorrections(
 			pitch: c.pitch ?? g.pitch
 		}, c.noteMarks), c.accidentalForm);
 	};
-	const standsAsGrace = madeGrace;
 	/* An entry the singer made in the gap after a READ grace note hangs on that grace note's id, which is in no line: it
 	   stands where the grace note stands, before its principal (after it, for an after-grace), seated in the principal's bar. */
 	const readGraces = gracesByPrincipal(stillRead.filter((g) => map[g.id]?.grace !== 'none'));
@@ -407,7 +406,7 @@ export function applyCorrections(
 			const c = map[id];
 			if (!c || c.deleted) continue;
 			// N.187: a hand-added grace note is not in the line; what hangs on it still is.
-			if (standsAsGrace(c)) {
+			if (madeGrace(c)) {
 				emitEntered(id, anchor, depth + 1);
 				continue;
 			}
@@ -420,35 +419,25 @@ export function applyCorrections(
 	emitEntered(HEAD, null, 0);
 	for (const ev of vocalLine) {
 		const c = map[ev.id];
-		const standing = !c || !(c.deleted || standsAsGrace(c));
-		const mine = madeFull.get(ev.id);
+		const standing = !c || !(c.deleted || madeGrace(c));
+		const full = madeFull.get(ev.id) ?? NO_GRACES;
+		const graces = readGraces.get(ev.id) ?? NO_GRACES;
 		if (standing) {
-			for (const g of [...carried, ...(mine?.before ?? [])]) out.push(asEvent(g, ev));
+			for (const g of [...carried, ...full.before]) out.push(asEvent(g, ev));
 			carried = [];
-			for (const g of readGraces.get(ev.id)?.before ?? []) emitEntered(g.id, stubAt(ev), 0);
-		} else if (mine) carried.push(...mine.before, ...mine.after);
-		if (!c) {
-			out.push(ev);
-			if (mine) for (const g of mine.after) out.push(asEvent(g, ev));
-			emitEntered(ev.id, ev, 0);
-			for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
-			continue;
+		} else carried.push(...full.before, ...full.after);
+		for (const g of graces.before) emitEntered(g.id, stubAt(ev), 0);
+		if (standing) {
+			out.push(c ? amend(ev, c) : ev);
+			for (const g of full.after) out.push(asEvent(g, ev));
 		}
-		if (!standing) {
-			// The entries hung off a deleted one still stand: the singer deleted
-			// the reader's note, not their own work, and re-anchoring them keeps
-			// them in the line where they were entered. A note made a grace note
-			// (N.187) is left out the same way, and its entries stand too, and so
-			// do the entries made after the read grace notes that leaned on it.
-			for (const g of readGraces.get(ev.id)?.before ?? []) emitEntered(g.id, stubAt(ev), 0);
-			emitEntered(ev.id, ev, 0);
-			for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
-			continue;
-		}
-		out.push(amend(ev, c));
-		if (mine) for (const g of mine.after) out.push(asEvent(g, ev));
+		/* THE ENTRIES HUNG OFF A DELETED NOTE STILL STAND: the singer deleted
+		   the reader's note, not their own work, and re-anchoring them keeps
+		   them in the line where they were entered. A note made a grace note
+		   (N.187) is left out the same way, and its entries stand too, and so
+		   do the entries made after the read grace notes that leaned on it. */
 		emitEntered(ev.id, ev, 0);
-		for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
+		for (const g of graces.after) emitEntered(g.id, ev, 0);
 	}
 	return reflowOnsets(vocalLine, out, map);
 }
@@ -556,6 +545,8 @@ function summable(f: Fraction | undefined): f is Fraction {
 		!!f && Number.isFinite(f.numerator) && Number.isFinite(f.denominator) && f.denominator > 0
 	);
 }
+
+const NO_GRACES: GraceSides = { before: [], after: [] };
 
 /** How many hand-entered entries deep one gap's chain is followed. Nothing writes a chain that loops; the bound keeps one from hanging the page. */
 const MAX_CHAIN = 512;
