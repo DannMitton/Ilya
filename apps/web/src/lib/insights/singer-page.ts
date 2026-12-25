@@ -132,7 +132,7 @@ export function longestAboveSecondo(
 export function firstOutsideRange(
 	score: ParsedScore,
 	profile: VoiceProfileSnapshot,
-	vowelOf?: (eventId: string) => string | undefined,
+	vowelOf?: VowelForEvent,
 	barTag: (bar: string, index: number) => string = (bar) => bar,
 ): (NamedNote & { direction: 'above' | 'below' }) | null {
 	if (!profile.range) return null;
@@ -155,7 +155,7 @@ export function firstOutsideRange(
 				eventId: ev.id,
 				measure: barTag(barNumberOf(score, ev.measureIndex), ev.measureIndex),
 				pitch,
-				vowel: vowelOf?.(ev.id) ?? '',
+				vowel: vowelOf?.(ev) ?? '',
 				direction: m > high ? 'above' : 'below',
 			};
 		}

@@ -211,7 +211,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 			verdict,
 			noneFlagged,
 			held: longestAboveSecondo(facts, analysisScore, verses.tag),
-			outside: firstOutsideRange(analysisScore, adapted.snapshot, (id) => vowelResolver({ id } as never), verses.tag),
+			outside: firstOutsideRange(analysisScore, adapted.snapshot, vowelResolver, verses.tag),
 			keys,
 			comments: shown,
 			more,

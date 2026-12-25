@@ -316,7 +316,7 @@
 				noneFlagged,
 				transposed: !!keyRuler?.header(language),
 				held: longestAboveSecondo(facts, analysisScore, verses.tag),
-				outside: firstOutsideRange(analysisScore, adapted.snapshot, (id) => vowelResolver?.({ id } as never), verses.tag),
+				outside: firstOutsideRange(analysisScore, adapted.snapshot, vowelResolver ?? undefined, verses.tag),
 				keys,
 				comments: renderedComments.shown,
 				more: renderedComments.more, folded: renderedComments.folded,
