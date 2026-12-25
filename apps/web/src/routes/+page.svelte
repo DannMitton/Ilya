@@ -4186,7 +4186,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     wider test, on purpose. -->
 					<div class="station">
 						<div class="station-body">
-							<VoicePane {language} seam={voiceSeam} voiceType={voiceTypeChoice} usable={usableReadingCount(voiceFormants)} core={stableCore(voiceFormants)}
+							<VoicePane {language} seam={voiceSeam} formants={voiceFormants} voiceType={voiceTypeChoice} usable={usableReadingCount(voiceFormants)} core={stableCore(voiceFormants)}
 								hasStoredReading={hasAnyReadings(voiceFormants)} restWorkedOut={finishEarlyState(voiceFormants, voiceTypeChoice?.voiceType).kind === 'work-out'} synthetic={SYNTHETIC_VOWELS.filter((v) => !isSung(voiceFormants[v]))} onopen={openVoice} {sections} characteristics={voiceCharacteristics} intake={voiceIntake} />
 						</div>
 					</div>

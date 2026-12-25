@@ -111,6 +111,13 @@ export interface StoredVoice {
 	voiceTypeSpecific?: string;
 	voiceTypeOther?: string;
 	/**
+	 * The pairing of chosen type and heard type the singer answered with "Keep" (`Heard.key`, `engine/type-guess.ts`), so the same response
+	 * does not return. Optional and additive, the same discipline as voiceType.
+	 */
+	voiceTypeKept?: string;
+	/** The range notes she answered with "That's right" (`range-check.ts`), so each stays answered until the note or the type changes. Optional and additive. */
+	rangeNotesKept?: string[];
+	/**
 	 * Typed range/tessitura/passaggio (Kimi's Q5 ruling, 2026-07-13).
 	 * Optional and additive, same discipline as voiceType: absent on
 	 * voices that skipped the wizard's Voice characteristics phase, and
@@ -141,8 +148,8 @@ export interface StoredVoice {
 	takes?: TakeRecord[];
 }
 
-/** Voice type slice A: the three fields the voice-type intake writes together. */
-export type VoiceTypeChoice = Pick<StoredVoice, 'voiceType' | 'voiceTypeSpecific' | 'voiceTypeOther'>;
+/** Voice type slice A: the three fields the voice-type intake writes together, and the answer to what Ilya heard (`voiceTypeKept`) and to the range note (`rangeNotesKept`), each written alone. */
+export type VoiceTypeChoice = Pick<StoredVoice, 'voiceType' | 'voiceTypeSpecific' | 'voiceTypeOther' | 'voiceTypeKept' | 'rangeNotesKept'>;
 
 /**
  * Writes the singer's own statements (the intake, the voice type) into a

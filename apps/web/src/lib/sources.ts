@@ -290,6 +290,24 @@ export const WORKS: Record<string, Work> = {
 		url: null,
 		record: 'Insights Research/long-works-toc-screen_r1_2026-09-23.md, §6; the imprint from the title and copyright pages, PDF pp. 1 to 8 (desk, 2026-09-30)',
 	},
+	boldrey1994: {
+		key: 'boldrey1994',
+		author: 'Boldrey',
+		authorFull: 'Boldrey, Richard',
+		shortTitle: 'Guide to Operatic Roles and Arias',
+		fullTitle: 'Guide to Operatic Roles and Arias',
+		year: 1994,
+		edition: null,
+		place: 'Redmond, WA',
+		publisher: 'PST...Inc',
+		printing: 'second printing',
+		isbn: '1-877761-64-8',
+		group: 'voice',
+		degree: null,
+		container: null,
+		url: null,
+		record: 'The desk, 2026-09-30, from photos of the title and copyright pages (`docs/memory/`, "Boldrey, Richard"). Cited by the range note (`voice/range-check.ts`), p. 11',
+	},
 	titze2017: {
 		key: 'titze2017',
 		author: 'Titze, Maxfield, and Walker',
@@ -692,6 +710,7 @@ function frenchPlace(place: string): string {
 /** The registry's printing notes, in French. DESK DEFAULT; an unknown note prints as written. */
 const FRENCH_PRINTING: Record<string, string> = {
 	'third printing 1999': '3e tirage, 1999',
+	'second printing': '2e tirage',
 	'reissued 2005': 'réédition, 2005',
 };
 

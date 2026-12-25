@@ -25,6 +25,7 @@
 	import { zoneColour } from './colours';
 	import { sheetProvenance } from './screen-logic';
 	import { isPersonal } from '../engine/sung';
+	import { ovalType } from '../engine/type-guess';
 
 	let {
 		profile,
@@ -54,6 +55,8 @@
 	let chartWidth = $state(0);
 	const labelSize = $derived(forPrint ? 12 : labelSizeFor(W, chartWidth));
 	const model = $derived(buildChartModel(profile, voiceType));
+	/** The type the ovals are drawn from: hers, or with none chosen the closest (`ovalType`). */
+	const ovals = $derived(ovalType(profile, voiceType));
 	// A row for each recorded vowel's reading and for each placeholder the chart draws (N.203 lane 60, Step 5): ten for a declared type. Where no
 	// placeholder is drawn (lane 106, item 1b: the union bands), the table lists the recorded vowels only, so nothing says a placeholder exists.
 	const hasZones = $derived(model.zones.length > 0);
@@ -156,7 +159,7 @@
 					<ellipse cx="14" cy="8" rx="7" ry="5" style="fill: {zoneColour('e')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
 					<ellipse cx="17" cy="8" rx="6" ry="4.5" style="fill: {zoneColour('ɨ')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
 				</svg>
-				<span>{tv('sheet.legend.zones', language)}</span>
+				<span>{tv('sheet.legend.zones', language)}{#if ovals !== voiceType}{' '}{tv('sheet.legend.closest', language)}{/if}</span>
 			</li>
 		{:else}
 			<!-- Lane 106, item 1b: no ovals are drawn, so the legend says what the chart shows and how to bring the ovals in. No swatch: there is nothing to match it to. -->
@@ -173,7 +176,7 @@
 
 	{#if hasZones}
 		<!-- Where the ovals come from; with no ovals drawn (lane 106) there is nothing to source. -->
-		<p class="provenance"><Italics text={sheetProvenance(voiceType, language)} /></p>
+		<p class="provenance"><Italics text={sheetProvenance(ovals, language)} /></p>
 	{/if}
 </section>
 

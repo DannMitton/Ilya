@@ -8,6 +8,7 @@ import { anchorF1sFor, checkPlausibility, windowFor } from '../engine/plausibili
 import { resolveVowelValues } from '../engine/resolve-values';
 import { FR2_HALF_SPAN_SEMITONES, computeZones, sungDots, type Zone } from './zones';
 import { isPersonal } from '../engine/sung';
+import { ovalType } from '../engine/type-guess';
 import { buildChartModel, CHART_W, CHART_H } from './model';
 import { zoneEllipse } from './tap';
 import BASE_ZONES from './zones-base-0b94e97f.fixture.json';
@@ -53,8 +54,10 @@ describe('every area with basis guard is the guard’s window (lane 106, item 4;
 		for (const profile of [{}, sung('i', 'ɑ'), sung('i', 'e', 'ɛ', 'ɑ', 'u'), BASS]) {
 			it(`${type ?? 'no type'}, ${Object.keys(profile).length} sung`, () => {
 				const anchors = anchorF1sFor(profile);
+				// With no type and all seven core vowels, the areas are the closest type's (rule 3), so theirs is the window to match.
+				const drawn = ovalType(profile, type);
 				for (const z of computeZones(profile, type).zones) {
-					const w = windowFor(z.vowel, type, anchors);
+					const w = windowFor(z.vowel, drawn, anchors);
 					if (z.basis === 'guard') {
 						expect(w).not.toBeNull();
 						if (!w) continue;
@@ -62,16 +65,16 @@ describe('every area with basis guard is the guard’s window (lane 106, item 4;
 						expect(z.f1Low).toBe(w.low);
 						expect(z.f1High).toBe(w.high);
 						// Behaviour, not only equality: a reading a hair inside the zone is plausible to the guard, a hair outside is not.
-						expect(checkPlausibility(z.f1Low * 1.0002, z.vowel, type, anchors).plausibility).toBe('plausible');
-						expect(checkPlausibility(z.f1High * 0.9998, z.vowel, type, anchors).plausibility).toBe('plausible');
-						expect(checkPlausibility(z.f1Low * 0.9998, z.vowel, type, anchors).plausibility).toBe('implausible');
-						expect(checkPlausibility(z.f1High * 1.0002, z.vowel, type, anchors).plausibility).toBe('implausible');
+						expect(checkPlausibility(z.f1Low * 1.0002, z.vowel, drawn, anchors).plausibility).toBe('plausible');
+						expect(checkPlausibility(z.f1High * 0.9998, z.vowel, drawn, anchors).plausibility).toBe('plausible');
+						expect(checkPlausibility(z.f1Low * 0.9998, z.vowel, drawn, anchors).plausibility).toBe('implausible');
+						expect(checkPlausibility(z.f1High * 1.0002, z.vowel, drawn, anchors).plausibility).toBe('implausible');
 					} else {
 						// Round its placeholder: a lavender vowel, unsung, of a voice not yet personal (item 2), or one with no guard window (no anchor sung).
 						expect(PERSONAL).toContain(z.vowel);
 						expect(z.basis).toBe('placeholder');
 						expect(!isPersonal(profile) || w === null).toBe(true);
-						if (w === null) expect(checkPlausibility(500, z.vowel, type, anchors).plausibility).toBe('unchecked');
+						if (w === null) expect(checkPlausibility(500, z.vowel, drawn, anchors).plausibility).toBe('unchecked');
 					}
 				}
 			});
@@ -180,7 +183,7 @@ describe('a personal zone stays put when its own vowel is sung (Step 6a)', () =>
 	it('the fR2 centre is the same before and after [ɨ], [ɪ], [a], or [ʌ] is sung four semitones off, in every voice type', () => {
 		const off = (v: Vowel) => ({ ...BASS[v], f1: BASS[v].f1 * Math.pow(2, 4 / 12), f2: BASS[v].f2! * Math.pow(2, 4 / 12) });
 		const anchors = sung(...SEVEN);
-		// Lane 106: no type is left out; a personal voice with no type draws no area (DESK DEFAULT).
+		// No type is left out here: it takes the closest type's areas, below.
 		for (const type of ['soprano', 'tenor', 'baritone', 'bass', 'contralto']) {
 			const before = byVowel(computeZones(anchors, type).zones);
 			for (const v of ['ɨ', 'ɪ', 'a', 'ʌ'] as Vowel[]) {
@@ -219,12 +222,18 @@ describe('lane 106, item 1: no union areas, no average dots', () => {
 		});
 	}
 
-	it('a personal voice with no type draws no zones (DESK DEFAULT), and keeps its placeholders, scaled from her own tract', () => {
+	it('a personal voice with no type, far from every type, draws no zones', () => {
+		const far = Object.fromEntries(SEVEN.map((v) => [v, { ...BASS[v], f1: BASS[v].f1 * 2 }]));
+		expect(computeZones(far, undefined).zones).toEqual([]);
+	});
+
+	it('a personal voice with no type draws the closest type\'s zones (Dann 2026-12-25), and keeps its placeholders, scaled from her own tract', () => {
 		const profile = sung(...SEVEN);
 		expect(isPersonal(profile)).toBe(true);
 		for (const type of ['not-sure', undefined]) {
 			const { zones, placeholders } = computeZones(profile, type);
-			expect(zones).toEqual([]);
+			expect(zones).toEqual(computeZones(profile, 'bass').zones);
+			expect(zones).toHaveLength(10);
 			expect(placeholders.map((p) => p.vowel)).toEqual(VOWELS.filter((v) => !(v in profile)));
 			const r = resolveVowelValues(profile, type, { placeholders: 'always' });
 			for (const p of placeholders) expect([p.f1, p.f2]).toEqual([r.fR1[p.vowel], r.fR2[p.vowel]]);

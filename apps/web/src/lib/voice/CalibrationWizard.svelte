@@ -687,7 +687,7 @@
 			// readings' own date, `calibratedAt`, which Insights prints (desk, 2026-09-30).
 			activeVoice?.updatedAt && (activeVoice.calibratedAt ?? activeVoice.updatedAt),
 			$state.snapshot(activeVoice?.intake) as IntakeAnswers | undefined,
-			{ voiceType, voiceTypeSpecific: activeVoice?.voiceTypeSpecific, voiceTypeOther: activeVoice?.voiceTypeOther }
+			{ voiceType, voiceTypeSpecific: activeVoice?.voiceTypeSpecific, voiceTypeOther: activeVoice?.voiceTypeOther, voiceTypeKept: activeVoice?.voiceTypeKept, rangeNotesKept: $state.snapshot(activeVoice?.rangeNotesKept) }
 		);
 	});
 

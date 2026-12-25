@@ -164,6 +164,18 @@ describe('lane 106, item 1b: a voice with no zone (no type, "Not sure", an unkno
 			expect(empty).toContain(t('sheet.legend.noZones', 'en'));
 		});
 	}
+	it('with all seven core vowels recorded and no type: the closest type\'s ovals, a line that says so, and the sources note; with a type, no such line', () => {
+		const seven = pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u');
+		const plain = (h: string) => h.replace(/&#39;|&#x27;/g, "'");
+		for (const voiceType of [undefined, 'not-sure']) {
+			const h = plain(html({ voiceType, profile: seven }));
+			expect(count(h, /data-zone=/g)).toBe(10);
+			expect(h).toContain(t('sheet.legend.closest', 'en'));
+			expect(h).toContain('scaled by Ilya to the bass staff');
+			expect(h).not.toContain(t('sheet.legend.noZones', 'en'));
+		}
+		expect(plain(html({ voiceType: 'bass', profile: seven }))).not.toContain(t('sheet.legend.closest', 'en'));
+	});
 	it('in French, the noZones entry is the draft French', () => {
 		expect(html({ voiceType: undefined, language: 'fr', profile: pick('i') }).replace(/&#39;|&#x27;/g, "'")).toContain(t('sheet.legend.noZones', 'fr'));
 	});

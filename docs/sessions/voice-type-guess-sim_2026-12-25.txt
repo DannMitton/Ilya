@@ -1,0 +1,78 @@
+// Rerun: save an.py's part as /tmp/w/an.py (it needs phonTools' h95 data from GitHub), run it, then run the vitest part from src/lib/voice/engine/.
+// ===== an.py
+import rdata,numpy as np,pandas as pd,warnings,json
+warnings.filterwarnings('ignore')
+rng=np.random.default_rng(1)
+S=lambda a,b:(a*b)**.5
+V=['i','e','ɛ','ɑ','o','u']
+B={'soprano':[(329.63,440),(493.88,659.26),(523.25,698.46),(587.33,783.99),(493.88,659.26),(349.23,493.88)],
+'mezzo/tenor':[(293.66,392),(493.88,659.26),(523.25,698.46),(587.33,783.99),(440,659.26),(329.63,440)],
+'baritone':[(293.66,392),(440,587.33),(493.88,659.26),(523.25,698.46),(440,587.33),(293.66,392)],
+'bass':[(293.66,329.63),(392,493.88),(493.88,587.33),(523.25,698.46),(392,493.88),(293.66,349.23)]}
+K=list(B); C=np.array([[12*np.log2(S(*b)) for b in B[k]] for k in K])
+print('staff separations, semitones, mean over six vowels'); 
+for a in range(4):
+  print(K[a],[round(float((C[a]-C[b]).mean()),2) for b in range(4)])
+def dist(x): return np.sqrt(((x[None]-C)**2).mean(1))
+def show(n,h):
+  x=12*np.log2(np.array(h)); d=dist(x); print(n,{k:round(float(v),2) for k,v in zip(K,d)},'signed',{k:round(float((x-c).mean()),2) for k,c in zip(K,C)})
+show('Mitton T5.3',[296,381,577,617,489,346])
+show('Dann 2026-12-17',[330.2,390.3,473,582.8,435.8,397.7])
+h=rdata.read_rda('dl/h95.rda')['h95']; print(h.columns.tolist(),h.type.unique(),sorted(h.vowel.unique()))
+A=['i','e','E','A','o','u']
+for t in ['m','w']:
+  p=[h[h.type==t].pivot_table(index='speaker',columns='vowel',values=f)[A].dropna() for f in ('f1','f2')]
+  ix=p[0].index.intersection(p[1].index); L1=12*np.log2(p[0].loc[ix].values.astype(float));L2=12*np.log2(p[1].loc[ix].values.astype(float))
+  L=np.hstack([L1,L2]); r1=L1-L1.mean(0)
+  s=r1.mean(1); res=r1-s[:,None]
+  both=(L-L.mean(0)).mean(1)
+  # reliability-corrected true scale sd
+  sv=max(0,s.var(ddof=1)-res.var(ddof=0)*6/5/6)
+  print(t,len(ix),'fR1 speaker scale sd %.2f st (noise-corrected %.2f); vowel residual sd %.2f st; both-formant scale sd %.2f'%(s.std(ddof=1),sv**.5,res.std()*(6/5)**.5,both.std(ddof=1)))
+  c=[int(np.argmin(dist(x))) for x in L1]; print('  nearest staff',{K[i]:c.count(i) for i in range(4)})
+  globals()['L_'+t]=L1
+  if t=='m': RES=res*(6/5)**.5; SV=sv**.5
+def sim(sc,ns,n=40000,margin=None):
+  M=np.zeros((4,4)); un=0;W=np.zeros(4)
+  for a in range(4):
+    X=C[a]+rng.normal(0,sc,(n,1))+ (RES[rng.integers(0,len(RES),n)]*ns)
+    D=np.sqrt(((X[:,None]-C[None])**2).mean(2)); c=D.argmin(1)
+    for b in range(4): M[a,b]=(c==b).mean()
+  return M
+for sc,ns in [(0,1),(0,.5),(.5,1),(1,1),(SV,1)]:
+  M=sim(sc,ns); print('\nsinger scale sd',round(sc,2),'x vowel scatter',ns,'four-way correct %.0f%%'%(100*np.trace(M)/4)); print(pd.DataFrame((100*M).round(0),K,K))
+# clear mismatch rule: chosen-vs-best by >=2 steps and margin
+print('\nmismatch false alarm rates: best staff >=k steps away AND distance margin >=m')
+for sc in (.5,SV):
+  for m in (0,.5,1,1.5):
+    o=[]
+    for a in range(4):
+      X=C[a]+rng.normal(0,sc,(40000,1))+RES[rng.integers(0,len(RES),40000)]
+      D=np.sqrt(((X[:,None]-C[None])**2).mean(2)); c=D.argmin(1); g=D[:,a]-D.min(1)
+      o.append([round(100*((abs(c-a)>=k)&(g>=m)).mean(),1) for k in (1,2,3)])
+    print('scale %.2f margin %.1f'%(sc,m),dict(zip(K,o)))
+print('single-vowel mis-take: shift one vowel by 5 st, how often nearest changes from centre'); 
+for a in range(4):
+  print(K[a],[K[int(np.argmin(dist(C[a]+np.eye(6)[v]*s)))] for v in range(6) for s in (5,)])
+json.dump({'res':RES.tolist(),'men':[list(map(float,2**(x/12))) for x in L_m],'women':[list(map(float,2**(x/12))) for x in L_w]},open('/tmp/w/d.json','w'))
+
+// ===== zz-sim.test.ts
+import { it } from 'vitest'; import { readFileSync, writeFileSync } from 'node:fs';
+import { hearVoiceType } from './type-guess'; import { CORE_BANDS } from './plausibility';
+it('sim', () => {
+ const d = JSON.parse(readFileSync('/tmp/w/d.json','utf8')); const V=['i','e','ɛ','ɑ','o','u'] as const; const K=['soprano','tenor-mezzo','baritone','bass'] as const;
+ const decl:any={soprano:'soprano','tenor-mezzo':'tenor',baritone:'baritone',bass:'bass'}; const nm:any={soprano:'soprano','tenor-mezzo':'tenor',baritone:'baritone',bass:'bass'};
+ let s=7; const u=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296}; const g=()=>Math.sqrt(-2*Math.log(u()+1e-12))*Math.cos(2*Math.PI*u());
+ const mk=(f:number[])=>{const o:any={a:{f1:700,reading:'captured'}};V.forEach((v,i)=>o[v]={f1:f[i],reading:'captured'});return o};
+ let out='';
+ for (const sc of [0.5,0.74,1]) for (const bias of [0,1]) { out+=`\nscale ${sc} st, fry bias ${bias} st\n`;
+  for (const k of K){ const N=8000; let named=0,sizes=0,none=0; const diff:any={};
+   for(let n=0;n<N;n++){const r=d.res[Math.floor(u()*d.res.length)],z=g()*sc+bias; const f=mk(V.map((v,i)=>Math.sqrt(CORE_BANDS[k][v][0]*CORE_BANDS[k][v][1])*2**((z+r[i])/12)));
+    const h=hearVoiceType(f,undefined); if(!h)none++; else {if((h.types as any).includes(nm[k]))named++; sizes+=h.types.length;}
+    for(const c of K) if(hearVoiceType(f,decl[c])) diff[c]=(diff[c]??0)+1;}
+   out+=`true ${k}: guess names the truth ${(100*named/N).toFixed(0)}%, mean names ${(sizes/(N-none)).toFixed(2)}, no guess ${(100*none/N).toFixed(1)}%; 'differs' fires if chosen: ${K.map(c=>c+' '+(100*(diff[c]??0)/N).toFixed(1)+'%').join(', ')}\n`; } }
+ for (const w of ['men','women']){const c:any={};for(const f of d[w]){const h=hearVoiceType(mk(f),undefined);const q=h?h.types.join('/'):'none';c[q]=(c[q]??0)+1}out+=w+' '+JSON.stringify(c)+'\n'}
+ const show=(n:string,f:number[])=>out+=n+' '+[undefined,'soprano','tenor','baritone','bass'].map(t=>t+':'+JSON.stringify(hearVoiceType(mk(f),t))).join(' | ')+'\n';
+ show('Mitton T5.3',[296,381,577,617,489,346]); show('Dann 12-17',[330.2,390.3,473,582.8,435.8,397.7]);
+ writeFileSync('/tmp/w/sim.txt',out);
+},120000);
