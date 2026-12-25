@@ -1,23 +1,20 @@
 #!/usr/bin/env node
 /**
- * build-dictionary.ts — Ilya Dictionary Build Script
+ * build-dictionary.ts: the FIRST STAGE of the dictionary's build, and not the whole
+ * of it. `scripts/README.md` gives the stages in order. Its inputs are not in the
+ * repository, and it writes one file and a manifest of its own shape, which only
+ * the next stage reads.
  *
- * Three-pass streaming build that produces a single dictionary JSON file
- * from Kaikki.org Wiktionary extractions.
+ * It streams kaikki.org's extractions of Wiktionary in three passes.
  *
  * Pass 1: English JSONL → word-form map + lemma index (stress, English glosses, POS)
- *         Now includes inflection expansion: declension and conjugation forms from
- *         each entry's forms array are extracted as separate dictionary entries,
- *         inheriting the lemma's gloss and POS.
+ *         Each declined and conjugated form becomes an entry of its own, with its
+ *         lemma's gloss and POS.
  * Pass 2: French JSONL → cross-reference French glosses + lemma fallback
  * Pass 3: Output → apply overrides, truncate, validate, write final file
  *
  * Usage:
  *   npx tsx scripts/build-dictionary.ts --en <english.jsonl> [--fr <french.jsonl>]
- *
- * Authority: DICTIONARY_REBUILD_PLAN_FINAL.md
- * Implementation: Claude (Anthropic)
- * Date: February 19, 2026
  */
 
 import * as fs from 'fs';
@@ -469,14 +466,12 @@ async function pass1(enPath: string): Promise<{
     bytesRead += Buffer.byteLength(line, 'utf-8') + 1; // +1 for newline
     stats.totalLines++;
 
-    // Progress reporting
     const pct = Math.floor((bytesRead / fileSize) * 100);
     if (pct > lastProgressPct && pct % 5 === 0) {
       lastProgressPct = pct;
       process.stdout.write(`  Progress: ${pct}% (${wordMap.size.toLocaleString()} word forms)\r`);
     }
 
-    // Parse JSON
     let entry: any;
     try {
       entry = JSON.parse(line);
@@ -485,7 +480,6 @@ async function pass1(enPath: string): Promise<{
       continue;
     }
 
-    // Filter: Russian only
     if (entry.lang_code !== 'ru') {
       stats.skippedNonRussian++;
       continue;
@@ -496,7 +490,6 @@ async function pass1(enPath: string): Promise<{
     const wordForm = (entry.word || '').normalize('NFC').toLowerCase();
     if (!wordForm) continue;
 
-    // Stress extraction
     const accentedForm = getAccentedForm(entry);
     const ipaData = getIpaData(entry);
     const { stress, method } = kaikkiStressSource.extract(accentedForm, ipaData);
@@ -513,7 +506,6 @@ async function pass1(enPath: string): Promise<{
       stats.stressUnknown++;
     }
 
-    // Gloss extraction
     const { short: englishShort, full: englishFull } = extractGlosses(entry.senses || []);
     if (englishShort) {
       stats.withGloss++;
@@ -521,10 +513,8 @@ async function pass1(enPath: string): Promise<{
       stats.withoutGloss++;
     }
 
-    // POS
     const pos = entry.pos || '';
 
-    // Lemma
     const lemma = extractLemma(entry);
 
     // Build entry (stress -1 for unknown; engine can handle this)
@@ -562,7 +552,6 @@ async function pass1(enPath: string): Promise<{
       stats.entriesWithForms++;
 
       for (const form of forms) {
-        // Skip metadata rows
         const tags: string[] = form.tags || [];
         const hasSkipTag = tags.some(t => INFLECTION_SKIP_TAGS.has(t));
         if (hasSkipTag) {
@@ -573,7 +562,6 @@ async function pass1(enPath: string): Promise<{
         // Must be from declension or conjugation table
         if (form.source !== 'declension' && form.source !== 'conjugation') continue;
 
-        // Must have a form string
         if (!form.form || typeof form.form !== 'string') continue;
 
         // Skip multi-word analytical forms and parenthesized variants
@@ -618,10 +606,8 @@ async function pass1(enPath: string): Promise<{
     }
   }
 
-  // Final progress
   process.stdout.write('\n');
 
-  // Report
   console.log('\n  Pass 1 Results:');
   console.log(`  ─────────────────────────────────────`);
   console.log(`  Total lines processed:    ${stats.totalLines.toLocaleString()}`);
@@ -653,7 +639,6 @@ async function pass1(enPath: string): Promise<{
   console.log(`    Skipped (metadata):      ${stats.inflectionSkippedMetadata.toLocaleString()}`);
   console.log(`    Skipped (multi-word):    ${stats.inflectionSkippedMultiword.toLocaleString()}`);
 
-  // Canary word check
   console.log(`\n  Canary words:`);
   for (const canary of CANARY_WORDS) {
     const found = wordMap.get(canary);
@@ -666,7 +651,6 @@ async function pass1(enPath: string): Promise<{
     }
   }
 
-  // Spot-check inflection canaries
   const inflCanaries = ['тесная', 'тихая', 'глубокая', 'думаю', 'думает'];
   console.log(`\n  Inflection canaries:`);
   for (const canary of inflCanaries) {
@@ -786,10 +770,8 @@ async function pass2(
   console.log('  Phase B: applying lemma fallback...');
 
   for (const [wordForm, pass1Entry] of wordMap) {
-    // Skip if already has a direct French match
     if (frenchMap.has(wordForm)) continue;
 
-    // Look up the lemma in the lemma index
     const lemmaKey = pass1Entry.lemma.normalize('NFC').toLowerCase();
     const lemmaFrench = lemmaIndex.get(lemmaKey);
 
@@ -805,7 +787,6 @@ async function pass2(
     }
   }
 
-  // Report
   const totalCoverage = frenchMap.size;
   const coveragePct = ((totalCoverage / wordMap.size) * 100).toFixed(1);
 
@@ -823,7 +804,6 @@ async function pass2(
   console.log(`    Total with French:      ${totalCoverage.toLocaleString()} / ${wordMap.size.toLocaleString()} (${coveragePct}%)`);
   console.log(`    Missing French:         ${stats.noMatch.toLocaleString()} (${((stats.noMatch / wordMap.size) * 100).toFixed(1)}%)`);
 
-  // Canary word French check
   console.log('\n  Canary words (French):');
   for (const canary of CANARY_WORDS) {
     const found = frenchMap.get(canary);
@@ -1002,7 +982,6 @@ function applySupplementaryGlosses(
     console.log('\n  [Skipping Stage 7C: no --stage7c flag provided]');
   }
 
-  // Canary word check post-supplement
   console.log('\n  Canary words (post-supplement):');
   for (const canary of CANARY_WORDS) {
     const inWord = wordMap.has(canary) ? '✓' : '✗';
@@ -1023,7 +1002,6 @@ async function pass3(
   console.log('  PASS 3: Output');
   console.log('══════════════════════════════════════════\n');
 
-  // Ensure output directory exists
   if (!fs.existsSync(outDir)) {
     fs.mkdirSync(outDir, { recursive: true });
   }
@@ -1045,19 +1023,16 @@ async function pass3(
   for (const [wordForm, pass1Entry] of wordMap) {
     totalEntries++;
 
-    // Merge French data
     const frenchData = frenchMap.get(wordForm);
     const frenchShort = frenchData?.frenchShort || '';
     const frenchFull = frenchData?.frenchFull || '';
     const frenchProvenance = frenchData?.provenance;
 
-    // Determine provenance
     let provenance: string = 'kaikki-en';
     if (frenchProvenance === 'kaikki-fr') provenance = 'kaikki-en'; // primary source is English
     if (frenchProvenance === 'lemma-fallback') provenance = 'kaikki-en';
     if (frenchProvenance === 'supplement') provenance = 'supplement';
 
-    // Stats
     if (pass1Entry.stress >= 0) withStress++;
     else withoutStress++;
 
@@ -1073,11 +1048,9 @@ async function pass3(
     const frenchFullStored = frenchFull && frenchFull !== frenchShort ? frenchFull : undefined;
     if (englishFullStored || frenchFullStored) fullFieldsStored++;
 
-    // Track truncation
     if (pass1Entry.englishShort.endsWith('…')) truncatedCount++;
     if (frenchShort.endsWith('…')) truncatedCount++;
 
-    // Flag for review
     if (shouldFlag(pass1Entry.englishFull, pass1Entry.englishShort)) {
       flagged.push({ word: wordForm, field: 'english', short: pass1Entry.englishShort, full: pass1Entry.englishFull });
     }
@@ -1085,7 +1058,6 @@ async function pass3(
       flagged.push({ word: wordForm, field: 'french', short: frenchShort, full: frenchFull });
     }
 
-    // Build compressed entry
     const compressed: CompressedEntry = {
       s: pass1Entry.stress,
       e: pass1Entry.englishShort,
@@ -1101,7 +1073,6 @@ async function pass3(
     output[wordForm] = compressed;
   }
 
-  // Write dictionary file
   console.log('  Writing dictionary file...');
   const dictLines = [];
   for (const [word, entry] of Object.entries(output)) {
@@ -1116,7 +1087,6 @@ async function pass3(
   const fileSizeMB = (fs.statSync(dictPath).size / 1024 / 1024).toFixed(1);
   console.log(`  Written: ${dictFilename} (${fileSizeMB} MB)`);
 
-  // Write manifest
   const manifest = {
     version: new Date().toISOString().slice(0, 10),
     hash: contentHash,
@@ -1126,14 +1096,12 @@ async function pass3(
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf-8');
   console.log(`  Written: dictionary-manifest.json`);
 
-  // Write flagged glosses
   const scriptsDir = path.join(process.cwd(), 'scripts');
   if (!fs.existsSync(scriptsDir)) fs.mkdirSync(scriptsDir, { recursive: true });
   const flaggedPath = path.join(scriptsDir, 'flagged-glosses.json');
   fs.writeFileSync(flaggedPath, JSON.stringify(flagged, null, 2), 'utf-8');
   console.log(`  Written: scripts/flagged-glosses.json (${flagged.length.toLocaleString()} entries)`);
 
-  // Validation report
   const frenchTotalCoverage = withFrenchDirect + withFrenchLemma + withFrenchSupplement;
   const frenchCoveragePct = ((frenchTotalCoverage / totalEntries) * 100).toFixed(1);
 
@@ -1159,7 +1127,6 @@ async function pass3(
     canaryWords: {} as Record<string, any>,
   };
 
-  // Canary word validation
   for (const canary of CANARY_WORDS) {
     const entry = output[canary];
     report.canaryWords[canary] = entry
@@ -1171,7 +1138,6 @@ async function pass3(
   fs.writeFileSync(reportPath, JSON.stringify(report, null, 2), 'utf-8');
   console.log(`  Written: scripts/build-report.json`);
 
-  // Console summary
   console.log('\n  Pass 3 Results:');
   console.log('  ─────────────────────────────────────');
   console.log(`  Total entries:            ${totalEntries.toLocaleString()}`);
@@ -1197,7 +1163,6 @@ async function pass3(
   console.log(`    Flagged for review:     ${flagged.length.toLocaleString()}`);
   console.log(`    Full fields stored:     ${fullFieldsStored.toLocaleString()}`);
 
-  // Canary words final check
   console.log('\n  Canary words (final):');
   for (const canary of CANARY_WORDS) {
     const entry = output[canary];
@@ -1225,7 +1190,6 @@ async function main(): Promise<void> {
 
   const { enPath, frPath, stage7aPath, stage7cPath, outDir } = parseArgs();
 
-  // Pass 1: English
   const { wordMap, lemmaIndex } = await pass1(enPath);
 
   // Pass 2: French (if provided)

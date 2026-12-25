@@ -1,5 +1,6 @@
 /**
- * FR gloss enrichment transform (French Wiktionnaire candidate merge)
+ * FR gloss enrichment transform (French Wiktionnaire candidate merge): the third
+ * stage (`scripts/README.md`), run once, 2026-06-12.
  *
  * Reads the current two-tier dictionary payload plus a candidate file of
  * French full glosses (frwikt-F-candidates.ndjson, prepared 2026-06-12

@@ -105,7 +105,7 @@ const CALL = new RegExp(String.raw`\bimport\(\s*${SPEC}\s*\)`, 'g');
 const GLOB = /import\.meta\.glob(?:<[^(]*>)?\(\s*(\[[^\]]*\]|'[^']*'|"[^"]*")/g;
 const SCRIPT_BLOCK = /<script[^>]*>([\s\S]*?)<\/script>/g;
 
-/** Every specifier a file imports, however it is written. */
+/** Every specifier a file imports, however it is written. A path put together while the page runs, from a variable, is not seen. */
 export function importsOf(file, text) {
 	const svelte = file.endsWith('.svelte');
 	const code = withoutComments(svelte ? [...text.matchAll(SCRIPT_BLOCK)].map((m) => m[1]).join('\n') : text);

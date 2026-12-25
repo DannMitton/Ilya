@@ -70,7 +70,7 @@ const LATIN_LETTERS = /\p{Script=Latin}/gu;
  * A Latin word (Dann 2026-11-09 23:32, closing polish lane step 5): a word with at least one letter, every letter of which is Latin
  * script. «à» and «cœur» are Latin; «et» is; a Russian word with a Latin look-alike inside it (a garble) is not. It is applied to the
  * `cleanWord` as the pipeline made it, which is not split again. The poem library's builder holds the same test
- * (`scripts/build-poem-library.mjs`, `isLatinWord`); `latin.test.ts` runs one word list through both.
+ * (`scripts/build-poem-library.mjs`, `isLatinWord`); `tests/build-poem-library.test.ts` runs one word list through both.
  */
 export function isLatinWord(word: string): boolean {
 	return ANY_LETTER.test(word) && !ANY_LETTER.test(word.replace(LATIN_LETTERS, ''));

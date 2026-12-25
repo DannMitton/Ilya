@@ -120,8 +120,8 @@ export const TEXT_FAULTS = [
 /**
  * ONE DEFINITION OF A LATIN WORD, for the builder and the app (Dann 2026-11-09 23:32; closing polish lane, step 5): a word with at least one
  * letter, every letter of which is `\p{Script=Latin}`. The builder applies it to each run of `[\p{L}\p{M}]`, so a hyphen or an apostrophe
- * divides words; the app (`apps/web/src/lib/latin.ts`, `isLatinWord`) applies the same test to the whole `cleanWord` it is given. A plain
- * `.mjs` cannot import the app's TypeScript, so the two are copies, held equal by `src/lib/latin.test.ts`.
+ * divides words; the app (`apps/web/src/lib/latin.ts`, `isLatinWord`) applies the same test to the whole `cleanWord` it is given. The two
+ * are copies, so that this script needs nothing of the app, and `tests/build-poem-library.test.ts` holds them equal.
  */
 export const isLatinWord = (word) => /\p{L}/u.test(word) && !/\p{L}/u.test(word.replace(/\p{Script=Latin}/gu, ''));
 export const WORDS = /[\p{L}\p{M}]+/gu;

@@ -60,8 +60,8 @@ assimilation, and clitic chains, turning Cyrillic into Grayson's IPA
 The English and French gloss pipeline, the normalizers for poetic and
 pre-1918 spelling, and a helper that marks stress in Cyrillic for display.
 Stress itself is looked up in `@ilya/phonology`. Data comes from English and French
-Wiktionary through kaikki.org (CC BY-SA 4.0); `scripts/build-dictionary.ts`
-builds it.
+Wiktionary through kaikki.org (CC BY-SA 4.0); the scripts that build it, and
+their order, are in `scripts/README.md`.
 
 ### `packages/blurb` (`@ilya/blurb`)
 

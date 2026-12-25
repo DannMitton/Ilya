@@ -7,21 +7,18 @@
  * discarded it (scripts/build-dictionary.ts, counted as
  * `duplicatesOverwritten`). го́ре (grief) and му́ка (torment) were lost that way.
  *
- * The lookup path already reads array-valued entries and has since before this
- * script existed: packages/phonology/src/engine.ts returns
- * `isHomograph` with `allEntries`, packages/dictionary/src/gloss.ts returns
- * arrays, apps/web/src/lib/pipeline.ts selects the entry whose `s`
- * matches the singer's effective stress, and
- * InspectorPanel.svelte renders every entry with the stress-matched
- * one marked. This script supplies the data those four sites are waiting for.
+ * An array is read in four places: `lookupStress` (packages/phonology) says that the
+ * word is a homograph and hands back every entry, `gloss.ts` (packages/dictionary)
+ * returns their glosses, the pipeline takes the entry whose `s` matches the singer's
+ * stress, and `InspectorPanel.svelte` lists them all.
  *
  * POLICIES
  *  1. A word earns an array only when its source entries disagree about STRESS
  *     POSITION. Same-stress polysemy is not a stress problem, and the printed
  *     gloss is already the singer's to override (InspectorPanel.svelte).
  *  2. ELEMENT 0 IS THE ENTRY WE SHIP TODAY, verbatim. lookupStress returns
- *     entry[0], so this guarantees no stress and no printed gloss moves on any
- *     score that exists today. The alternatives are additive.
+ *     entry[0], so no stress and no printed gloss moves. `homograph-defaults.mjs`
+ *     then puts the likelier reading first, word by word.
  *  3. Same-stress siblings ARE carried, after element 0. They are what makes a
  *     choice legible in the dictionary panel; collapsing to one per stress had
  *     already thrown away the prepositional of гора́ and kept the adverb "up".
@@ -31,6 +28,8 @@
  *     geometry is defended.
  *  5. A word absent from the shipped shards is skipped. This payload corrects
  *     entries; it does not introduce headwords.
+ *  6. A same-stress sibling that names the same lemma as the shipped entry IS the
+ *     shipped entry, and is not carried twice.
  *
  * SOURCES: kaikki.org extractions of English Wiktionary and French
  * Wiktionnaire, the same files scripts/build-dictionary.ts was built from,
@@ -59,6 +58,7 @@ function arg(name, fallback) {
 const EN_PATH = arg('--en');
 const FR_PATH = arg('--fr');
 const OUT_PATH = arg('--out', 'data/homographs.json');
+// The shards the manifest names today. New shards have new names, and these must follow them.
 const SHARDS = [
   arg('--shard-a', 'data/dictionary.83709634-a.json'),
   arg('--shard-b', 'data/dictionary.83709634-b.json'),

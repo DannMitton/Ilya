@@ -13,11 +13,10 @@
  * reported to exhaust memory, onnxruntime issue 26827). QUEUE row 102 had
  * dropped the plain pair when nothing named it.
  *
- * THE COPIES ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED, for
- * copy-pdfjs-wasm.mjs's reason: `static/omr/` is git-ignored, and the
- * lockfile's onnxruntime-web is the source of truth for these bytes.
+ * THE COPIES ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED: a committed
+ * copy could drift from the version the lockfile pins. `static/omr/` is git-ignored.
  *
- * IT FAILS LOUDLY, for copy-pdfjs-wasm.mjs's reason: a missing file here is a
+ * IT FAILS LOUDLY: a missing file here is a
  * scan that cannot be read, in a build that otherwise looks healthy.
  */
 import { copyFileSync, existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs';

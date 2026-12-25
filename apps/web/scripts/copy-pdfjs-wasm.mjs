@@ -1,5 +1,5 @@
 /**
- * copy-pdfjs-wasm.mjs — put pdf.js's own codec modules where the browser can
+ * copy-pdfjs-wasm.mjs: put pdf.js's own codec modules where the browser can
  * fetch them.
  *
  * N.96. `pdfjs-dist` 6.x decodes JBIG2, JPEG 2000, and ICC colour in
@@ -12,20 +12,16 @@
  *
  * `page-pdf.ts` passes `wasmUrl: '/pdfjs-wasm/'`, which is this directory.
  *
- * THE COPIES ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED, for
- * the reason the old page reader's copy was (`apps/web/static/reader/`):
- * `apps/web/static/pdfjs-wasm/` is gitignored,
- * because an untracked file blocks the ship script, and because a second copy
- * of a dependency's binaries in the repository is a copy that can drift from
- * the pinned version in the lockfile. `pdfjs-dist` is pinned exactly, so the
- * lockfile is the source of truth for these bytes.
+ * THE COPIES ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED: a committed
+ * copy could drift from the version the lockfile pins.
+ * `apps/web/static/pdfjs-wasm/` is gitignored.
  *
  * THE WHOLE DIRECTORY IS COPIED, not only `jbig2.*`. The other codecs fail the
  * identical way on the identical code path, so shipping a subset would leave
  * the same silent blank page waiting behind a JPEG 2000 scan. The LICENSE_*
  * files travel with the binaries they cover.
  *
- * IT FAILS LOUDLY, for stamp-sw.mjs's reason. A silent no-op here restores
+ * IT FAILS LOUDLY. A silent no-op here restores
  * N.96 in a build that otherwise looks healthy.
  */
 import { copyFileSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';

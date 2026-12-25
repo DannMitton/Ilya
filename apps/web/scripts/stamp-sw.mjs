@@ -1,7 +1,9 @@
 /**
- * stamp-sw.mjs — give every build its own service worker.
+ * stamp-sw.mjs: two things a build must write into its service worker, after `vite
+ * build`: the build's own version, and the names of the HEIC decoder's two files,
+ * which the worker keeps for an offline singer (row 113).
  *
- * N.72. `static/sw.js` is copied verbatim by the static adapter, so nothing in
+ * THE VERSION (N.72). `static/sw.js` is copied verbatim by the static adapter, so nothing in
  * the normal build pipeline can vary it. This runs after `vite build` and
  * replaces `__BUILD_VERSION__` with SvelteKit's own per-build version, which it
  * already writes to `_app/version.json`.
@@ -51,7 +53,8 @@ const walk = (dir) => {
 		if (entry.isDirectory()) walk(here);
 		else if (entry.name.endsWith('.js')) {
 			const text = readFileSync(here, 'utf8');
-			// the glue defines HeifDecoder; heic-decode.ts holds the wasm URL
+			// Two strings that are not ours to choose: libheif's glue defines `HeifDecoder`, and `heic-decode.ts` holds
+			// the wasm's address. If either changes, no file is found, and the build stops at the count below.
 			if (text.includes('HeifDecoder') || text.includes('/heif/libheif.wasm')) {
 				chunks.push(here.pathname.slice(BUILD.pathname.length - 1));
 			}

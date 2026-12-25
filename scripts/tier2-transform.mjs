@@ -1,5 +1,8 @@
 /**
- * Tier 2 dictionary transform
+ * Tier 2 dictionary transform: the second stage (`scripts/README.md`).
+ *
+ * RUN ONCE, 2026-06-12. Never run it on the shipped dictionary: that one is split
+ * already, and this would write an empty gloss tier over the real one.
  *
  * Reads the current NDJSON dictionary files and emits a two-tier payload:
  *
