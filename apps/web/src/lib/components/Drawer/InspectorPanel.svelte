@@ -168,6 +168,8 @@
 		hoverDragIndices = new Set();
 		hoverPreview = null;
 		if (hoverDwellTimer) { clearTimeout(hoverDwellTimer); hoverDwellTimer = null; }
+		yoTogglePending = null;
+		dictPanelOpen = false;
 	});
 
 	// ── Ribbon entries with clitic arrows ────────────────────────
@@ -513,12 +515,6 @@
 	/** Pending yo toggle: charIndex of sigil awaiting provenance confirmation. */
 	let yoTogglePending = $state<number | null>(null);
 
-	// Reset yo pending when word changes
-	$effect(() => {
-		void word.cleanWord;
-		yoTogglePending = null;
-	});
-
 	function handleYoSigilClick(re: RibbonEntry) {
 		const charIdx = re.displayLogIndex;
 		if (charIdx < 0) return;
@@ -863,12 +859,6 @@
 	let dictGlossInput = $state(''); let glossSaved = $state(false); const glossFlag = savedFlag((v) => (glossSaved = v)); // QUEUE row 62
 	let dictPanelEl: HTMLElement | undefined = $state(undefined);
 	let dictButtonEl: HTMLElement | undefined = $state(undefined);
-
-	// Close dictionary panel when the inspected word changes
-	$effect(() => {
-		void word.cleanWord;
-		dictPanelOpen = false;
-	});
 
 	// Sync input field with current gloss (override or dictionary)
 	$effect(() => {
