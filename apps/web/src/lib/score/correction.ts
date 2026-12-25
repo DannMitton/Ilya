@@ -354,8 +354,8 @@ export function applyCorrections(
 	   the line, immediately before it (after it, for an after-grace). Where the
 	   principal is itself gone (deleted, or made a grace note) it passes to the
 	   next note that stands. */
-	const stillRead = (graceNotes ?? []).filter((g) => !map[g.id]?.deleted);
-	const madeFull = gracesByPrincipal(stillRead.filter((g) => map[g.id]?.grace === 'none'));
+	const isFull = (g: GraceNote): boolean => map[g.id]?.grace === 'none' && !map[g.id]?.deleted;
+	const madeFull = gracesByPrincipal((graceNotes ?? []).filter(isFull));
 	let carried: GraceNote[] = [];
 	const asEvent = (g: GraceNote, host: VocalLineEvent): VocalLineEvent => {
 		const c = map[g.id]!;
@@ -370,8 +370,9 @@ export function applyCorrections(
 		}, c);
 	};
 	/* An entry the singer made in the gap after a READ grace note hangs on that grace note's id, which is in no line: it
-	   stands where the grace note stands, before its principal (after it, for an after-grace), seated in the principal's bar. */
-	const readGraces = gracesByPrincipal(stillRead.filter((g) => map[g.id]?.grace !== 'none'));
+	   stands where the grace note stands, before its principal (after it, for an after-grace), seated in the principal's bar.
+	   A grace note the singer deleted keeps its place here, so what they entered after it stands, as it does after any deleted note. */
+	const readGraces = gracesByPrincipal((graceNotes ?? []).filter((g) => !isFull(g)));
 	const stubAt = (host: VocalLineEvent): VocalLineEvent => ({ ...host, duration: { ...host.duration, fraction: { numerator: 0, denominator: 1 } } });
 
 	/* N.92 slice 3. Hand-entered entries, gathered by the entry they follow so
@@ -404,9 +405,9 @@ export function applyCorrections(
 		);
 		for (const id of ids) {
 			const c = map[id];
-			if (!c || c.deleted) continue;
-			// N.187: a hand-added grace note is not in the line; what hangs on it still is.
-			if (madeGrace(c)) {
+			if (!c) continue;
+			// One the singer deleted, or made a grace note (N.187), is not in the line; what they entered after it still is.
+			if (c.deleted || madeGrace(c)) {
 				emitEntered(id, anchor, depth + 1);
 				continue;
 			}
@@ -416,6 +417,13 @@ export function applyCorrections(
 		}
 	};
 
+	/** A grace note made a full note, and what the singer entered after it. */
+	const emitFull = (g: GraceNote, host: VocalLineEvent): void => {
+		const ev = asEvent(g, host);
+		out.push(ev);
+		emitEntered(g.id, ev, 0);
+	};
+
 	emitEntered(HEAD, null, 0);
 	for (const ev of vocalLine) {
 		const c = map[ev.id];
@@ -423,13 +431,13 @@ export function applyCorrections(
 		const full = madeFull.get(ev.id) ?? NO_GRACES;
 		const graces = readGraces.get(ev.id) ?? NO_GRACES;
 		if (standing) {
-			for (const g of [...carried, ...full.before]) out.push(asEvent(g, ev));
+			for (const g of [...carried, ...full.before]) emitFull(g, ev);
 			carried = [];
 		} else carried.push(...full.before, ...full.after);
 		for (const g of graces.before) emitEntered(g.id, stubAt(ev), 0);
 		if (standing) {
 			out.push(c ? amend(ev, c) : ev);
-			for (const g of full.after) out.push(asEvent(g, ev));
+			for (const g of full.after) emitFull(g, ev);
 		}
 		/* THE ENTRIES HUNG OFF A DELETED NOTE STILL STAND: the singer deleted
 		   the reader's note, not their own work, and re-anchoring them keeps
@@ -439,6 +447,9 @@ export function applyCorrections(
 		emitEntered(ev.id, ev, 0);
 		for (const g of graces.after) emitEntered(g.id, ev, 0);
 	}
+	// No later note stands to take them: they close the line where the last note was.
+	const last = vocalLine[vocalLine.length - 1];
+	if (last) for (const g of carried) emitFull(g, last);
 	return reflowOnsets(vocalLine, out, map);
 }
 
@@ -549,7 +560,7 @@ function summable(f: Fraction | undefined): f is Fraction {
 const NO_GRACES: GraceSides = { before: [], after: [] };
 
 /** How many hand-entered entries deep one gap's chain is followed. Nothing writes a chain that loops; the bound keeps one from hanging the page. */
-const MAX_CHAIN = 512;
+export const MAX_CHAIN = 512;
 
 /** The anchor key standing for the head of the part. */
 const HEAD = '\u0000head';
