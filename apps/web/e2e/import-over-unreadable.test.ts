@@ -31,6 +31,20 @@ const damage = (page: Page) =>
 		return damaged;
 	}, POEM);
 
+/** The poems of the songs set aside: the damaged copy has to outlive the import. */
+const setAside = (page: Page) =>
+	page.evaluate(async () => {
+		const db = await new Promise<IDBDatabase>((done, failed) => {
+			const request = indexedDB.open('ilya-library');
+			request.onsuccess = () => done(request.result);
+			request.onerror = () => failed(request.error);
+		});
+		const all = db.transaction('meta').objectStore('meta').getAll();
+		await new Promise((done) => (all.onsuccess = done));
+		db.close();
+		return all.result.flatMap((kept) => (kept.record ? [kept.record.poem] : []));
+	});
+
 const openExports = async (page: Page) => {
 	await expandStation(page, 'Repertoire');
 	await expandStation(page, 'Export and import');
@@ -63,6 +77,7 @@ for (const open of [true, false]) {
 		if (open) await expect(page.locator('textarea.text-input')).toHaveValue(POEM);
 		else await expect(page.locator('#station-binder [role="status"]').getByText('added one song to REPERTOIRE')).toBeVisible();
 		await expect(page.locator('dialog[open]')).toHaveCount(0);
+		expect(await setAside(page)).toEqual([5]);
 		await expandStation(page, 'Repertoire');
 		await expect(cannotRead).toHaveCount(0);
 		await row(page).click();
