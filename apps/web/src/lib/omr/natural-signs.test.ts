@@ -1,6 +1,7 @@
 /** A printed natural sign known by its shape, on a page drawn by hand (lane 188). */
+import type { GreyPage } from './grey-page';
 import { describe, expect, it } from 'vitest';
-import type { Grey, Staff } from './metre-windows';
+import type { Staff } from './metre-windows';
 import { naturalsBeside, pitchedNotes, writeNaturals } from './natural-signs';
 
 const S = 12;
@@ -8,7 +9,7 @@ const TOP = 100;
 const staff: Staff = { xs: [0, 400], ls: [0, 400].map(() => [0, 1, 2, 3, 4].map((k) => TOP + k * S)), space: S, x0: 0, x1: 400 };
 
 /** The staff, and strokes given as column, top, and foot in staff spaces from the staff's middle line. */
-function page(...strokes: [number, number, number][]): Grey {
+function page(...strokes: [number, number, number][]): GreyPage {
 	const data = new Uint8Array(400 * 250).fill(255);
 	const mid = TOP + 2 * S;
 	for (let k = 0; k < 5; k++) for (let x = 0; x < 400; x++) data[(TOP + k * S) * 400 + x] = 60;

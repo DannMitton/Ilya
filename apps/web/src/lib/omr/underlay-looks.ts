@@ -11,7 +11,7 @@
  *
  * Pure.
  */
-import { paperTone } from './underlay-frame';
+import { paperTone, toneAt } from './grey-page';
 
 /** `down` and `up`: the cut shifted by half a staff space. `wide`: the band widened by a staff space each way. `stretch`: the band's own ink and paper tones stretched to black and white. */
 export type Look = 'down' | 'up' | 'wide' | 'stretch';
@@ -41,19 +41,6 @@ export function lookWindow(y0: number, y1: number, space: number, height: number
 	const from = Math.max(0, Math.round(a));
 	const to = Math.min(height, Math.round(b));
 	return to > from ? [from, to] : null;
-}
-
-/** The grey at `share` of the pixels, darkest first. */
-export function toneAt(data: ArrayLike<number>, share: number): number {
-	const bins = new Array<number>(256).fill(0);
-	for (let i = 0; i < data.length; i++) bins[data[i]]++;
-	const target = Math.max(1, Math.ceil(share * data.length));
-	let n = 0;
-	for (let g = 0; g < 256; g++) {
-		n += bins[g];
-		if (n >= target) return g;
-	}
-	return 255;
 }
 
 /**

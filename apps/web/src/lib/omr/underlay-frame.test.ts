@@ -3,32 +3,23 @@
  * transform back. Glyphs are solid blocks, so every expectation is a count of
  * pixels a person can check by hand.
  */
+import { paperTone } from './grey-page';
 import { describe, expect, it } from 'vitest';
-import {
-	DEFAULT_INK_HEIGHT,
-	DEFAULT_PAD_RATIO,
-	closingKernel,
-	skewAngle,
-	frameRow,
-	inkExtent,
-	paperTone,
-	unframeBox,
-	unframePoint,
-} from './underlay-frame';
-import type { GreyBandLike } from './underlay-rows';
+import { DEFAULT_INK_HEIGHT, DEFAULT_PAD_RATIO, closingKernel, skewAngle, frameRow, inkExtent, unframeBox, unframePoint } from './underlay-frame';
+import type { GreyBand } from './underlay-rows';
 
-function blank(width: number, height: number, paper = 255): GreyBandLike {
+function blank(width: number, height: number, paper = 255): GreyBand {
 	return { width, height, data: new Uint8Array(width * height).fill(paper) };
 }
 
 /** Ink over columns [x0, x1) of lines [y0, y1). */
-function rect(c: GreyBandLike, x0: number, x1: number, y0: number, y1: number, value = 0): void {
+function rect(c: GreyBand, x0: number, x1: number, y0: number, y1: number, value = 0): void {
 	const data = c.data as Uint8Array;
 	for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) data[y * c.width + x] = value;
 }
 
 /** A line of glyph blocks, 14 by 20, every 36 px, sloping `slope` px of drop per px across (y grows down). */
-function slanted(slope: number, paper = 255): GreyBandLike {
+function slanted(slope: number, paper = 255): GreyBand {
 	const c = blank(600, 80, paper);
 	for (let k = 0; k < 16; k++) {
 		const x = 20 + 36 * k;
@@ -39,7 +30,7 @@ function slanted(slope: number, paper = 255): GreyBandLike {
 }
 
 /** The mean row of the ink (grey under 128) in columns [x0, x1). */
-function centroidY(c: GreyBandLike, x0: number, x1: number): number {
+function centroidY(c: GreyBand, x0: number, x1: number): number {
 	let sum = 0;
 	let n = 0;
 	for (let y = 0; y < c.height; y++) {
@@ -54,7 +45,7 @@ function centroidY(c: GreyBandLike, x0: number, x1: number): number {
 }
 
 /** The first and last row, and column, of the ink. */
-function inkBox(c: GreyBandLike) {
+function inkBox(c: GreyBand) {
 	let x0 = c.width;
 	let x1 = -1;
 	let y0 = c.height;
@@ -72,7 +63,7 @@ function inkBox(c: GreyBandLike) {
 	return { x0, x1, y0, y1 };
 }
 
-const span = (c: GreyBandLike) => {
+const span = (c: GreyBand) => {
 	const b = inkBox(c);
 	return b.y1 - b.y0 + 1;
 };
@@ -138,7 +129,7 @@ describe('frameRow, what counts as ink', () => {
 
 describe('frameRow, the sweep over the ink pixels only', () => {
 	/** A line of glyph blocks 14 by 20 every 36 px across `width`, dropping `slope` px per px across, from `top`. */
-	function lineOf(width: number, height: number, slope: number, top: number): GreyBandLike {
+	function lineOf(width: number, height: number, slope: number, top: number): GreyBand {
 		const c = blank(width, height);
 		for (let x = 20; x + 14 < width - 20; x += 36) rect(c, x, x + 14, top + Math.round((x - width / 2) * slope), top + Math.round((x - width / 2) * slope) + 20);
 		return c;

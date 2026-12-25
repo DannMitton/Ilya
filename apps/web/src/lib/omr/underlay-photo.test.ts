@@ -1,12 +1,12 @@
 /** A photograph's page levelled, and a band cut along a staff that climbs (lane 188). */
+import { paperTone, type GreyPage } from './grey-page';
 import { describe, expect, it } from 'vitest';
-import type { Grey, Staff } from './metre-windows';
-import { paperTone } from './underlay-frame';
+import type { Staff } from './metre-windows';
 import { bandAlongStaff, columnsOf, levelPage, staffDrift } from './underlay-photo';
 
 const box = { cx: 0.5, cy: 0.5, w: 0.5, h: 0.5, index: 0 };
 
-function drawn(width: number, height: number, tone: (x: number, y: number) => number): Grey {
+function drawn(width: number, height: number, tone: (x: number, y: number) => number): GreyPage {
 	const data = new Uint8Array(width * height);
 	for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) data[y * width + x] = tone(x, y);
 	return { width, height, data };

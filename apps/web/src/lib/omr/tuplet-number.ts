@@ -41,9 +41,8 @@
  * rather than guesses; anything refused leaves the bar as homr wrote it.
  */
 
-import { paperTone } from './underlay-frame';
 import { INK_BELOW_PAPER } from './underlay-rows';
-import type { GreyPage } from './grey-page';
+import { paperTone, type GreyPage } from './grey-page';
 import { countBeams, type BeamCount } from './beam-count';
 import { loopsOf, readDigit, type MarkMask, type TemplateMark } from './tuplet-digits';
 

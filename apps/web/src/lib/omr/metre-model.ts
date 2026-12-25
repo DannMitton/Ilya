@@ -13,9 +13,10 @@
  * The network runs on WebAssembly in the page's own thread: it is small,
  * and WebGPU is homr's while a scan is read.
  */
+import type { GreyPage } from './grey-page';
 import { firstPartText } from './first-part';
 import { decide, readWindow, type Classify, type MetreSettings, type ShapeReference, type Verdict, CLASSES, CROP, FEAT } from './metre-reader';
-import { bandOf, inkLevels, isCourtesyPlace, linesAt, placesOf, staffIn, windowsOf, type Grey, type MetreWindow, type Staff, type StaffBoxLike } from './metre-windows';
+import { bandOf, inkLevels, isCourtesyPlace, linesAt, placesOf, staffIn, windowsOf, type MetreWindow, type Staff, type StaffBoxLike } from './metre-windows';
 import { placeOf } from './join-pages';
 
 export const METRE_BASE = '/omr/models/metre/';
@@ -156,7 +157,7 @@ export interface WindowRead {
  * others (`small`), are counted apart and not read.
  */
 export async function readPageMetres(
-	page: Grey,
+	page: GreyPage,
 	musicXml: string,
 	staves: readonly StaffBoxLike[],
 	net: MetreNet,

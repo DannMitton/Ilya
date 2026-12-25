@@ -9,6 +9,7 @@
  *
  * Every poem found is kept, in the order of the pages, with a blank line between two. An edition of several songs may print one before each.
  */
+import { firstChannel } from './grey-page';
 import { isOldSpelling } from '$lib/score/ingestion/ocr-guard';
 import type { StaffBoxLike } from './metre-windows';
 import { clearEdges, leanOf, unlean } from './poem-level';
@@ -85,9 +86,7 @@ export async function lookInBrowser(page: Blob, staves: readonly StaffBoxLike[] 
 		const ctx = small.getContext('2d')!;
 		ctx.imageSmoothingQuality = 'high';
 		ctx.drawImage(bitmap, 0, 0, width, height);
-		const rgba = ctx.getImageData(0, 0, width, height).data;
-		const data = new Uint8Array(width * height);
-		for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4];
+		const data = firstChannel(ctx.getImageData(0, 0, width, height).data);
 		const out: PoemPicture[] = [];
 		const level = clearEdges(levelPage({ width, height, data }, staves ?? []));
 		for (const strip of strips) {

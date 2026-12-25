@@ -6,7 +6,7 @@
  *
  * A PAGE THAT STANDS LEVEL IS NOT TURNED (`GAIN`), so the lines of a scan are found where they were. Pure.
  */
-import type { Grey } from './metre-windows';
+import type { GreyPage } from './grey-page';
 
 /** A cell this much darker than white, on a page whose light is even, is not paper. */
 const DARK = 80;
@@ -19,7 +19,7 @@ const STEP = 0.0025;
 const GAIN = 1.15;
 
 /** The page with everything dark that reaches its edge written white: a desk, or a scan's shadow. */
-export function clearEdges(page: Grey): Grey {
+export function clearEdges(page: GreyPage): GreyPage {
 	const { width, height, data } = page;
 	const gone = new Uint8Array(data.length);
 	const queue: number[] = [];
@@ -51,7 +51,7 @@ export function clearEdges(page: Grey): Grey {
 }
 
 /** How many rows a line of print between rows `y0` and `y1` falls for each column across; 0 where the lines are level. */
-export function leanOf(page: Grey, y0: number, y1: number): number {
+export function leanOf(page: GreyPage, y0: number, y1: number): number {
 	const { width, data } = page;
 	const xs: number[] = [];
 	const ys: number[] = [];
@@ -73,7 +73,7 @@ export function leanOf(page: Grey, y0: number, y1: number): number {
 }
 
 /** The page with a line on this lean brought level: column x is taken `lean` rows lower for each column from the middle. */
-export function unlean(page: Grey, lean: number): Grey {
+export function unlean(page: GreyPage, lean: number): GreyPage {
 	if (lean === 0) return page;
 	const { width, height, data } = page;
 	const out = new Uint8Array(data.length).fill(255);

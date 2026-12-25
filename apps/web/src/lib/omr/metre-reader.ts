@@ -18,13 +18,7 @@
  * A false signature is worse than a missed one, so anything less states
  * nothing. This module never loads the network: the caller passes `classify`.
  */
-
-/** A strip of the page at TEN pixels a staff space, greyscale, 0 black and 255 white. */
-export interface Band {
-	width: number;
-	height: number;
-	data: Uint8Array;
-}
+import type { GreyPage } from './grey-page';
 
 /** The network: for `n` crops of CROP by CROP ink (0 to 1), each crop's 13 class probabilities and 96 features. */
 export type Classify = (ink: Float32Array, n: number) => Promise<{ probs: Float32Array; feats: Float32Array }>;
@@ -91,7 +85,7 @@ export function toHalf(x: number): number {
  * band at cx + (i - CROP/2) / s, bilinear, with ink 0 beyond the band. This is
  * PyTorch's grid_sample with align_corners false, as the Python reader cuts.
  */
-export function cut(band: Band, cx: readonly number[], cy: readonly number[], s: number): Float32Array {
+export function cut(band: GreyPage, cx: readonly number[], cy: readonly number[], s: number): Float32Array {
 	const { width: W, height: H, data } = band;
 	const out = new Float32Array(cx.length * CROP * CROP);
 	const ink = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : 1 - data[y * W + x] / 255);
@@ -126,7 +120,7 @@ export interface Reading {
  * (band pixels over SP); `seats(x)` gives the three seat heights, in band
  * pixels, at place x.
  */
-export async function readWindow(band: Band, xs: readonly number[], seats: (x: number) => readonly number[], classify: Classify): Promise<Reading[]> {
+export async function readWindow(band: GreyPage, xs: readonly number[], seats: (x: number) => readonly number[], classify: Classify): Promise<Reading[]> {
 	const out: Reading[] = [];
 	for (const [off, s] of READINGS) {
 		const at = xs.map((x) => x + off);
@@ -330,7 +324,7 @@ function nnDist(ref: ShapeReference, f: Float32Array | undefined, cls: number, k
 }
 
 /** Column ink of the upper and lower seat rows over [x0, x1), staff-line rows left out, as checks5.profiles. */
-function profiles(band: Band, L: readonly number[], x0: number, x1: number): { pu: Float64Array; pl: Float64Array; a: number } {
+function profiles(band: GreyPage, L: readonly number[], x0: number, x1: number): { pu: Float64Array; pl: Float64Array; a: number } {
 	const { width: W, height: H, data } = band;
 	const a = Math.max(0, Math.trunc(x0));
 	const b = Math.min(W, Math.trunc(x1));
@@ -354,7 +348,7 @@ function profiles(band: Band, L: readonly number[], x0: number, x1: number): { p
 }
 
 /** Uncovered ink: (left, right) runs, each (upper, lower) in spaces of full-seat ink, or null. */
-export function uncovered(band: Band, lines: (x: number) => readonly number[], xs: readonly number[], marks: readonly Mark[]): [number, number][] | null {
+export function uncovered(band: GreyPage, lines: (x: number) => readonly number[], xs: readonly number[], marks: readonly Mark[]): [number, number][] | null {
 	const xm = marks.filter((m) => m[0] === 0 || m[0] === 2).map((m) => markX(xs, m[4]) * SP);
 	if (xm.length === 0) return null;
 	const c = xm.reduce((t, v) => t + v, 0) / xm.length;
@@ -413,7 +407,7 @@ export function uncoveredVoid(unc: [number, number][] | null | undefined, tau: n
 }
 
 /** C against cut C: ink in a narrow column through the sign's middle, just above and below the staff. */
-export function cutRatio(band: Band, lines: (x: number) => readonly number[], xs: readonly number[], mark: Mark): number {
+export function cutRatio(band: GreyPage, lines: (x: number) => readonly number[], xs: readonly number[], mark: Mark): number {
 	const { width: W, height: H, data } = band;
 	const x = markX(xs, mark[4]) * SP;
 	const L = lines(x / SP);
@@ -491,7 +485,7 @@ export type Verdict = { lab: string } | { lab: null; why: string };
 /** The window's statement from its nine readings. */
 export function decide(
 	readings: readonly Reading[],
-	band: Band,
+	band: GreyPage,
 	lines: (x: number) => readonly number[],
 	settings: MetreSettings,
 	ref: ShapeReference | null,

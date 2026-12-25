@@ -22,13 +22,8 @@
  * note or rest of the first part (the part Ilya sings from). The page is not
  * deskewed, so the lines are followed along their slope.
  */
-import type { Band } from './metre-reader';
 import { SP } from './metre-reader';
-import type { GreyPage } from './grey-page';
-import { paperTone } from './underlay-frame';
-import { toneAt } from './underlay-looks';
-
-export type { GreyPage as Grey };
+import { paperTone, toneAt, type GreyPage } from './grey-page';
 
 /** homr's box for one staff, page-normalised (`third_party/homr-web/src/result.ts`, `StaffBox`). */
 export interface StaffBoxLike {
@@ -474,7 +469,7 @@ function toByte(v: number): number {
  * cv2.resize(INTER_AREA) shrinks (pages5.band). Returns the band, the page
  * row it starts at, and the scale.
  */
-export function bandOf(g: GreyPage, st: Staff): { band: Band; y0: number; k: number } {
+export function bandOf(g: GreyPage, st: Staff): { band: GreyPage; y0: number; k: number } {
 	const Lm = linesAt(st, (st.x0 + st.x1) / 2);
 	const y0 = Math.max(0, Math.trunc(Lm[0] - 5 * st.space));
 	const y1 = Math.min(g.height, Math.trunc(Lm[4] + 5 * st.space));

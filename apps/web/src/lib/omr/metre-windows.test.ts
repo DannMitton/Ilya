@@ -3,8 +3,9 @@
  * staves are the voice's (`metre-model.ts`), on a hand-drawn page: a staff
  * of five lines 20 pixels apart, a bar line, and a stem with a notehead.
  */
+import type { GreyPage } from './grey-page';
 import { describe, expect, it } from 'vitest';
-import { bandOf, barLines, inkLevels, isCourtesyPlace, linesAt, placesOf, staffIn, windowsOf, type Grey } from './metre-windows';
+import { bandOf, barLines, inkLevels, isCourtesyPlace, linesAt, placesOf, staffIn, windowsOf } from './metre-windows';
 import { barGaps, halves, voiceBoxes } from './metre-model';
 
 const W = 1600;
@@ -12,7 +13,7 @@ const H = 400;
 const TOP = 150;
 const SPACE = 20;
 
-function page(): Grey {
+function page(): GreyPage {
 	const data = new Uint8Array(W * H).fill(255);
 	const ink = (x: number, y: number) => {
 		if (x >= 0 && y >= 0 && x < W && y < H) data[y * W + x] = 0;
@@ -56,7 +57,7 @@ describe('barLines and windowsOf', () => {
 
 /** Rachmaninoff op. 14 no. 2, bar 6: its bar line runs more than half a space past the staff, as a stem does, and a 2/4 stands after it. */
 describe('a bar line that looks like a stem', () => {
-	const past = (): Grey => {
+	const past = (): GreyPage => {
 		const g = page();
 		for (let y = TOP; y <= TOP + 4 * SPACE + 14; y++) for (let x = 1100; x < 1104; x++) g.data[y * W + x] = 0;
 		return g;
@@ -87,7 +88,7 @@ describe('a bar line that looks like a stem', () => {
  * A light scan: paper 230, staff lines 180, glyph ink 60. Every other page in these tests is two greys, and on those the
  * two levels read the same ink, so a reader handed the wrong one still passes. Here each of the four readers fails.
  */
-function greyPage(): Grey {
+function greyPage(): GreyPage {
 	const data = new Uint8Array(W * H).fill(230);
 	const fill = (grey: number, x0: number, x1: number, y0: number, y1: number) => {
 		for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) data[y * W + x] = grey;

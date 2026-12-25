@@ -72,7 +72,8 @@
  *
  * Pure: typed arrays in, typed arrays out. No DOM, no canvas.
  */
-import { INK_BELOW_PAPER, MIN_ROW, type GreyBandLike } from './underlay-rows';
+import { paperTone } from './grey-page';
+import { INK_BELOW_PAPER, MIN_ROW, type GreyBand } from './underlay-rows';
 
 export interface FrameOptions {
 	/** The ink's vertical extent in the framed crop, in px. */
@@ -97,8 +98,8 @@ export interface FrameTransform {
 	height: number;
 }
 
-/** A framed crop: a `GreyBandLike` whose pixels are a `Uint8Array`, and whose `paper` is the tone it was padded with. */
-export interface FramedCrop extends GreyBandLike {
+/** A framed crop: a `GreyBand` whose pixels are a `Uint8Array`, and whose `paper` is the tone it was padded with. */
+export interface FramedCrop extends GreyBand {
 	data: Uint8Array;
 	paper: number;
 }
@@ -143,15 +144,6 @@ const TAIL_DENOMINATOR = 50;
 const CUBIC_A = -0.75;
 /** The closing kernel is the odd number nearest this share of the staff space. */
 export const CLOSE_SHARE = 0.1;
-
-/** The most frequent grey of the crop: the first of the 256 bins at the top. */
-export function paperTone(data: ArrayLike<number>): number {
-	const bins = new Array<number>(256).fill(0);
-	for (let i = 0; i < data.length; i++) bins[data[i]]++;
-	let best = 0;
-	for (let g = 1; g < 256; g++) if (bins[g] > bins[best]) best = g;
-	return best;
-}
 
 /**
  * The rows added above and below for the sweep: the crop's height plus what a
@@ -385,7 +377,7 @@ function padAll(data: Uint8Array, w: number, h: number, pad: number, fill: numbe
  * unchanged and is padded. `staffSpace` is the staff space of the voice staff above the row, in the
  * crop's pixels, as `cutRows` takes it; it sizes the closing.
  */
-export function frameRow(crop: GreyBandLike, staffSpace: number, options: FrameOptions = {}): FramedRow {
+export function frameRow(crop: GreyBand, staffSpace: number, options: FrameOptions = {}): FramedRow {
 	const inkHeight = options.inkHeight ?? DEFAULT_INK_HEIGHT;
 	const pad = Math.round((options.padRatio ?? DEFAULT_PAD_RATIO) * inkHeight);
 	const { width, height } = crop;

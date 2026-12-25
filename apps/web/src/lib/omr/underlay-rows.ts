@@ -30,12 +30,10 @@
  *
  * Pure: pixels in, boxes out. No DOM, no canvas.
  */
+import type { GreyPage } from './grey-page';
 
-/** A greyscale band, one byte per pixel, row-major, 0 black to 255 white. */
-export interface GreyBandLike {
-	width: number;
-	height: number;
-	data: ArrayLike<number>;
+/** A strip of a greyscale page. */
+export interface GreyBand extends GreyPage {
 	/**
 	 * The paper tone, where the caller measured it on the whole page. The
 	 * harness did (the median of a grid over the page); without it, `cutRows`
@@ -88,7 +86,7 @@ function median(values: number[]): number {
 }
 
 /** The paper tone: the caller's, else the median of a grid one staff space apart over the band itself. */
-function paperOf(band: GreyBandLike, staffSpace: number): number {
+function paperOf(band: GreyBand, staffSpace: number): number {
 	if (band.paper !== undefined) return band.paper;
 	const grid = Math.max(1, Math.round(staffSpace));
 	const sample: number[] = [];
@@ -99,7 +97,7 @@ function paperOf(band: GreyBandLike, staffSpace: number): number {
 }
 
 /** The ink pixels in each line of the band. */
-function inkProfile(band: GreyBandLike, staffSpace: number): number[] {
+function inkProfile(band: GreyBand, staffSpace: number): number[] {
 	const ink = paperOf(band, staffSpace) - INK_BELOW_PAPER;
 	const profile = new Array<number>(band.height).fill(0);
 	for (let y = 0; y < band.height; y++) {
@@ -117,7 +115,7 @@ function inkProfile(band: GreyBandLike, staffSpace: number): number[] {
  * its height and merge rules drop any: a band with one is never «no ink». One `paperOf`, one `inkProfile`, so the
  * numbers cannot disagree with the rows cut from the same band.
  */
-export function bandInk(band: GreyBandLike, staffSpace: number): { share: number; lines: number } {
+export function bandInk(band: GreyBand, staffSpace: number): { share: number; lines: number } {
 	const profile = inkProfile(band, staffSpace);
 	const lineMin = LINE_SHARE * band.width;
 	const total = band.width * band.height;
@@ -164,7 +162,7 @@ function splitAtValleys(profile: number[], from: number, to: number, space: numb
  * the voice staff above the band, in the band's pixels. Band rows count from 0
  * at the band's top. `pad` is in staff spaces.
  */
-export function cutRows(band: GreyBandLike, staffSpace: number, pad = PAD): RowBox[] {
+export function cutRows(band: GreyBand, staffSpace: number, pad = PAD): RowBox[] {
 	const profile = inkProfile(band, staffSpace);
 	const lineMin = LINE_SHARE * band.width;
 	const on = profile.map((count) => count > lineMin);

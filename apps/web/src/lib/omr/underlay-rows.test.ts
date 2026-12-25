@@ -5,19 +5,19 @@
  * under 9 px apart merge, and a core over 48 px is looked at for a valley.
  */
 import { describe, expect, it } from 'vitest';
-import { cutRows, type GreyBandLike } from './underlay-rows';
+import { cutRows, type GreyBand } from './underlay-rows';
 
 const W = 2000;
 const SPACE = 30;
 const PAPER = 235;
 const INK = 20;
 
-function blank(height: number, paper = PAPER): GreyBandLike {
+function blank(height: number, paper = PAPER): GreyBand {
 	return { width: W, height, data: new Uint8Array(W * height).fill(paper) };
 }
 
 /** Ink over columns [x0, x1) of lines [y0, y1]. */
-function ink(band: GreyBandLike, x0: number, x1: number, y0: number, y1: number, value = INK): void {
+function ink(band: GreyBand, x0: number, x1: number, y0: number, y1: number, value = INK): void {
 	const data = band.data as Uint8Array;
 	for (let y = y0; y <= y1; y++) for (let x = x0; x < x1; x++) data[y * band.width + x] = value;
 }
@@ -158,7 +158,7 @@ describe('cutRows, the notes of the staff above and the line below', () => {
 	});
 
 	it('does make a row of a head wider than 2 percent: cutRows says where ink is, not what it is', () => {
-		const narrowBand: GreyBandLike = { width: 1000, height: 200, data: new Uint8Array(1000 * 200).fill(PAPER) };
+		const narrowBand: GreyBand = { width: 1000, height: 200, data: new Uint8Array(1000 * 200).fill(PAPER) };
 		ink(narrowBand, 100, 900, 60, 89);
 		ink(narrowBand, 500, 536, 130, 153); // 36 px of 1000 is over 2 percent
 		expect(cutRows(narrowBand, SPACE).map((r) => r.core)).toEqual([[60, 89], [130, 153]]);

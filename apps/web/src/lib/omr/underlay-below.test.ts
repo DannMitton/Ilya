@@ -4,8 +4,8 @@
  * columns, on white. A is the voice staff (a hand-made `Staff`); homr's boxes
  * are fractions of the page.
  */
+import type { GreyPage } from './grey-page';
 import { describe, expect, it } from 'vitest';
-import type { Grey } from './metre-windows';
 import { inkLevels, staffIn } from './metre-windows';
 import { lyricBand, MARGIN, systemsOf, type PlacedStaff } from './underlay-band';
 import { SHARE, topFromColumns, topLineBelow } from './underlay-below';
@@ -14,15 +14,15 @@ const W = 1200;
 const H = 1000;
 const SP = 20;
 
-function blank(): Grey {
+function blank(): GreyPage {
 	return { width: W, height: H, data: new Uint8Array(W * H).fill(255) };
 }
 /** A staff of five 2 px lines, `SP` apart, from `top`, over columns `x0` to `x1`. */
-function draw(g: Grey, top: number, x0 = 100, x1 = 1100, space = SP): void {
+function draw(g: GreyPage, top: number, x0 = 100, x1 = 1100, space = SP): void {
 	for (let k = 0; k < 5; k++) for (let x = x0; x < x1; x++) for (let t = 0; t < 2; t++) g.data[(top + k * space + t) * g.width + x] = 0;
 }
 /** One line across columns `x0` to `x1` at `y`: a ledger line. */
-function line(g: Grey, y: number, x0: number, x1: number): void {
+function line(g: GreyPage, y: number, x0: number, x1: number): void {
 	for (let x = x0; x < x1; x++) for (let t = 0; t < 2; t++) g.data[(y + t) * g.width + x] = 0;
 }
 const box = (y0: number, y1: number, index = 1) => ({ cx: 0.5, cy: (y0 + y1) / 2 / H, w: 0.9, h: (y1 - y0) / H, index });

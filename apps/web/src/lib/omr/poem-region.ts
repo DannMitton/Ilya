@@ -20,8 +20,9 @@
  * the printed number of lines in each. The dictionary did not know 0.15 to 0.27 of the words of the Russian columns, and 0.87 to 0.94 of
  * the German ones; the one page with an English poem (Balakirev) gave 0.88. No cover, catalogue, or page of music gave a poem.
  */
+import type { GreyPage } from './grey-page';
 import { unknownWordShare } from '$lib/score/ingestion/ocr-guard';
-import type { Grey, StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './metre-windows';
 
 /** A strip of the page, as fractions of its height, all columns. */
 export interface Strip {
@@ -89,7 +90,7 @@ export function freeStrips(staves: readonly StaffBoxLike[] | null): Strip[] {
 const median = (values: readonly number[]): number => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 
 /** The page's ink in square cells: `at(x, y)` is true where the cell is darker than the paper. */
-function inkCells(page: Grey, strip: Strip): { width: number; height: number; cell: number; top: number; ink: Uint8Array } {
+function inkCells(page: GreyPage, strip: Strip): { width: number; height: number; cell: number; top: number; ink: Uint8Array } {
 	const cell = Math.max(1, Math.round(page.height / LOOK_ROWS));
 	const top = Math.floor((strip.y0 * page.height) / cell) * cell;
 	const width = Math.floor(page.width / cell);
@@ -144,7 +145,7 @@ function rowsBetween(c: ReturnType<typeof inkCells>, a: number, b: number): Row[
 }
 
 /** The blocks of a strip that are shaped like a poem, each a rectangle of the page. */
-export function poemBlocks(page: Grey, strip: Strip): Block[] {
+export function poemBlocks(page: GreyPage, strip: Strip): Block[] {
 	const c = inkCells(page, strip);
 	const rim = Math.round(c.width * RIM);
 	const total = page.height / c.cell;

@@ -4,6 +4,7 @@
  * run 2 of round 6 measured the port against the Python reader window by
  * window (`docs/sessions/report-code-the-metre-seen-and-summed_r6-run2_2026-10-11.md`).
  */
+import type { GreyPage } from './grey-page';
 import { describe, expect, it } from 'vitest';
 import {
 	candidates,
@@ -21,7 +22,6 @@ import {
 	toHalf,
 	uncovered,
 	uncoveredVoid,
-	type Band,
 	type MetreSettings,
 	type Reading,
 } from './metre-reader';
@@ -52,7 +52,7 @@ function threeFour(p = 0.95): Reading {
 }
 
 const SETTINGS: MetreSettings = { cut: 0.5, centre: 0.4, dist: Infinity, tau: 0.6, cLow: 0.1, cutHigh: 0, margin: 0.8 };
-const white = (w: number, h: number): Band => ({ width: w, height: h, data: new Uint8Array(w * h).fill(255) });
+const white = (w: number, h: number): GreyPage => ({ width: w, height: h, data: new Uint8Array(w * h).fill(255) });
 
 describe('toHalf', () => {
 	it('rounds as float16 stores a value, halves to even', () => {

@@ -33,6 +33,7 @@
  * onnxruntime's `.wasm` and `.mjs` files are served under `ORT_WASM_BASE`;
  * `scripts/copy-ort-wasm.mjs` copies them from the installed onnxruntime-web.
  */
+import { firstChannel } from './grey-page';
 import type { Progress, Recognizer } from 'homr-web';
 import { joinPages, type LookAtPage } from './join-pages';
 import { lookOverNotes, type GreyPage } from './tuplet-number';
@@ -186,9 +187,7 @@ export const decodeRegionInBrowser: DecodeRegion = async (image, region) => {
 		if (!ctx) return null;
 		ctx.drawImage(bitmap, x, y, width, height, 0, 0, width, height);
 		bitmap.close();
-		const rgba = ctx.getImageData(0, 0, width, height).data;
-		const data = new Uint8Array(width * height);
-		for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4];
+		const data = firstChannel(ctx.getImageData(0, 0, width, height).data);
 		return { width, height, data, x, y } as GreyPage & { x: number; y: number };
 	} catch {
 		return null;

@@ -28,7 +28,8 @@
  *
  * Reads pixels; the arithmetic is `topFromColumns`, pure.
  */
-import { fives, lineRows, type Grey, type InkLevels } from './metre-windows';
+import type { GreyPage } from './grey-page';
+import { fives, lineRows, type InkLevels } from './metre-windows';
 import { MARGIN, type PlacedStaff } from './underlay-band';
 
 /** A group counts at a space within these shares of A's. */
@@ -59,7 +60,7 @@ export function topFromColumns(tops: readonly number[], space: number): number |
  * The top line of the staff below voice staff `a`, in page pixels: found in the
  * ink, else the top of homr's box `b`, else null (no staff below).
  */
-export function topLineBelow(page: Grey, a: PlacedStaff, b: PlacedStaff | null, ink: InkLevels): number | null {
+export function topLineBelow(page: GreyPage, a: PlacedStaff, b: PlacedStaff | null, ink: InkLevels): number | null {
 	const space = a.staff.space;
 	const bottom = a.staff.ls.reduce((m, l) => Math.max(m, l[4]), -Infinity);
 	const start = Math.max(0, Math.ceil(bottom + MARGIN * space));

@@ -20,8 +20,9 @@
  *
  * Pure. The page is `levelPage`'s, so ink is told from paper by one grey.
  */
+import type { GreyPage } from './grey-page';
 import { firstPartSpan, firstPartText } from './first-part';
-import { linesAt, type Grey, type Staff } from './metre-windows';
+import { linesAt, type Staff } from './metre-windows';
 
 /** The sign's measures, in staff spaces, but for the shares. */
 export const SIGN = {
@@ -86,7 +87,7 @@ export function pitchedNotes(musicXml: string): PitchedNote[] {
 }
 
 /** The share of rows `y0` to `y1` that are ink at column `x`, one column of slack either side for a stroke that leans. */
-function inkShare(page: Grey, ink: number, x: number, y0: number, y1: number): number {
+function inkShare(page: GreyPage, ink: number, x: number, y0: number, y1: number): number {
 	const a = Math.max(0, Math.round(y0));
 	const b = Math.min(page.height - 1, Math.round(y1));
 	if (b < a || x < 1 || x >= page.width - 1) return 0;
@@ -105,7 +106,7 @@ interface Found {
 }
 
 /** The natural sign at height `y` whose left stroke is between columns `from` and `to`, the one nearest `to`; or null. */
-function naturalAt(page: Grey, space: number, y: number, from: number, to: number, sign = SIGN): Found | null {
+function naturalAt(page: GreyPage, space: number, y: number, from: number, to: number, sign = SIGN): Found | null {
 	const near = Math.max(1, Math.round(sign.near * space));
 	const wide = Math.round(sign.wide * space);
 	const off = Math.round(sign.off * space);
@@ -131,7 +132,7 @@ function naturalAt(page: Grey, space: number, y: number, from: number, to: numbe
  * The ordinals of the notes a printed natural stands beside. `place` gives a note's staff and the column of its head, or null.
  * A sign two notes could claim is the one's whose height it stands at more nearly, and of two at one height the later's, whose head it is nearer.
  */
-export function naturalsBeside(page: Grey, notes: readonly PitchedNote[], place: (ordinal: number) => { staff: Staff; x: number } | null, sign = SIGN): number[] {
+export function naturalsBeside(page: GreyPage, notes: readonly PitchedNote[], place: (ordinal: number) => { staff: Staff; x: number } | null, sign = SIGN): number[] {
 	const claims: { ordinal: number; x: number; off: number; staff: Staff }[] = [];
 	for (const n of notes) {
 		const at = place(n.ordinal);

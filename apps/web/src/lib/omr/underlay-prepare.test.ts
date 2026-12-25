@@ -3,17 +3,18 @@
  * staves (the voice's, the piano's two), a row of text under the voice staff,
  * and a MusicXML whose notes carry `imgpos` over the voice staff.
  */
+import type { GreyPage } from './grey-page';
 import { describe, expect, it } from 'vitest';
 import { prepareLooks, prepareSystem, prepareUnderlay, slurSpans, voiceNotes } from './underlay-prepare';
 import { inkExtent } from './underlay-frame';
 import { seatPage, type Seams, type WordBox } from './underlay-page';
-import type { Grey, StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './metre-windows';
 
 const W = 1200;
 const H = 1100;
 const SPACE = 30;
 
-function page(): Grey & { data: Uint8Array } {
+function page(): GreyPage & { data: Uint8Array } {
 	const data = new Uint8Array(W * H).fill(255);
 	const fill = (x0: number, x1: number, y0: number, y1: number) => {
 		for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) data[y * W + x] = 20;

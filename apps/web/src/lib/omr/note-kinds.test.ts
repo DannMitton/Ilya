@@ -2,12 +2,13 @@
  * Which notes take no syllable (row 181 B0g): the four tests over one `<note>`, the two lists the metre read and the seating share,
  * `voiceNotes`' flags, and a measure whose grace note stands before a long note.
  */
+import type { GreyPage } from './grey-page';
 import { describe, expect, it } from 'vitest';
 import { isChordTone, isCue, isGrace, skipOf, voiceOf, wouldSkipOf } from './note-kinds';
 import { barFacts } from './metre-witness';
 import { prepareUnderlay, voiceNotes } from './underlay-prepare';
 import { seatPage, type PageLayout, type Seams, type SystemLayout, type WordBox } from './underlay-page';
-import type { Grey, StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './metre-windows';
 import { writeLyrics } from './underlay-words';
 
 const n = (extra = '', voice = '') => `<note>${extra}<pitch><step>C</step><octave>5</octave></pitch><duration>4</duration>${voice}</note>`;
@@ -78,7 +79,7 @@ describe('voiceNotes flags the notes that take no syllable, and moves no ordinal
 describe('prepareUnderlay carries the flags to the layout\'s notes', () => {
 	const W = 1200;
 	const H = 1100;
-	const page = (): Grey => {
+	const page = (): GreyPage => {
 		const data = new Uint8Array(W * H).fill(255);
 		for (const top of [100, 500, 800]) for (let k = 0; k < 5; k++) for (let y = top + k * 30 - 1; y < top + k * 30 + 2; y++) for (let x = 100; x < 1100; x++) data[y * W + x] = 20;
 		return { width: W, height: H, data };

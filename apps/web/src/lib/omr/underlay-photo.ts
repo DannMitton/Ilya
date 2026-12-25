@@ -17,8 +17,8 @@
  *
  * Lengths are in staff spaces or shares of the page, never in fixed pixels. Pure.
  */
-import { type Grey, type Staff, type StaffBoxLike } from './metre-windows';
-import { paperTone } from './underlay-frame';
+import { paperTone, type GreyPage } from './grey-page';
+import { type Staff, type StaffBoxLike } from './metre-windows';
 
 /** The page is judged in tiles, this many across its width. */
 export const TILES = 40;
@@ -41,7 +41,7 @@ const at = (sorted: readonly number[], share: number): number => sorted[Math.min
  * The page with its paper brought to one white, or the page itself where it is even already. `staves` are homr's boxes:
  * the tiles inside the rectangle that holds them all say what the paper is.
  */
-export function levelPage(page: Grey, staves: readonly StaffBoxLike[]): Grey {
+export function levelPage(page: GreyPage, staves: readonly StaffBoxLike[]): GreyPage {
 	const { width, height, data } = page;
 	if (staves.length === 0 || width === 0 || height === 0) return page;
 	const size = Math.max(8, Math.round(width / TILES));
@@ -173,7 +173,7 @@ export interface CutBand {
  * The band `y0` to `y1` (its rows at the staff's centre) cut along the staff: column x is taken `drift(x)` lower, between
  * two rows where that is not whole, so a word stands on one row from end to end. Only y is moved, so a box read in the band is at its own column on the page.
  */
-export function bandAlongStaff(page: Grey, drift: ((x: number) => number) | null, x0: number, x1: number, y0: number, y1: number): CutBand {
+export function bandAlongStaff(page: GreyPage, drift: ((x: number) => number) | null, x0: number, x1: number, y0: number, y1: number): CutBand {
 	const width = x1 - x0;
 	const height = y1 - y0;
 	const data = new Uint8Array(width * height);
