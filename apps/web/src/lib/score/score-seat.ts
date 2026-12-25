@@ -28,7 +28,8 @@
  *
  * - A word whose two counts disagree, the score's slots against the poem
  *   queue's slots for the same word. The brief's own instruction.
- * - The whole seat, where the two walks lose sync (`align` returns null). Row 108
+ * - The whole seat, where the two walks lose sync (`pairVersesWithPipeline` returns null; a song
+ *   whose verses are written out loses only the verse that lost it). Row 108
  *   A: the poem may be in several lines (the singer's, or the poem's own line
  *   breaks laid over Lyrics); the walk reads the lines as one run of words, and
  *   a line break changes no word.
@@ -47,9 +48,10 @@
  * NOTHING IS MUTATED. A new map is returned, matching `clitic-seat.ts`.
  */
 
-import { align, carryPunctuation } from './clitic-seat';
-import { buildSlotQueue, type PairingMap } from './pairings';
-import { collectScoreWords, CYRILLIC_VOWEL } from './vowel-resolver';
+import { pairVersesWithPipeline, carryPunctuation } from './clitic-seat';
+import { buildSlotQueue, pairingFromSlot, type PairingMap } from './pairings';
+import { collectScoreWords } from './score-words';
+import { VOWEL_LETTER } from '@ilya/dictionary';
 import type { LineData } from '$lib/types';
 import type { ParsedScore } from '@ilya/score-parser';
 
@@ -71,7 +73,7 @@ export interface ScoreSeatResult {
  * (`lineIndex` 0, `wordIndex` the flat place) and the same slot on six lines
  * therefore agree. The word itself tells two texts apart.
  */
-function slotKey(o: { lineIndex: number; wordIndex: number; slotIndex: number }, starts: readonly number[]): string {
+function flatSlotKey(o: { lineIndex: number; wordIndex: number; slotIndex: number }, starts: readonly number[]): string {
 	return `${(starts[o.lineIndex] ?? 0) + o.wordIndex}-${o.slotIndex}`;
 }
 
@@ -115,24 +117,24 @@ export function seatScoreWords(
 	const queue = buildSlotQueue(lines);
 	const widths = lines.map((l) => l.words.length);
 	const starts = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
-	const rows = align(words, lines.flatMap((l) => l.words), queue, widths);
+	const rows = pairVersesWithPipeline(words, lines.flatMap((l) => l.words), queue, widths);
 	if (!rows) return { map, seated: 0, withheld: 0 };
 
 	const next: PairingMap = { ...map };
 	// slot -> the word it was made for; a seat with no word (stored before `origin.word`) blocks the slot, as before
 	const placed = new Map<string, string | undefined>();
 	for (const p of Object.values(map)) {
-		if (p.kind === 'syllable') placed.set(slotKey(p.origin, starts), p.origin.word);
+		if (p.kind === 'syllable') placed.set(flatSlotKey(p.origin, starts), p.origin.word);
 	}
-	const blocked = (slot: { origin: Parameters<typeof slotKey>[0] & { word?: string } }): boolean => {
-		const at = slotKey(slot.origin, starts);
+	const blocked = (slot: { origin: Parameters<typeof flatSlotKey>[0] & { word?: string } }): boolean => {
+		const at = flatSlotKey(slot.origin, starts);
 		return placed.has(at) && (placed.get(at) === undefined || placed.get(at) === slot.origin.word);
 	};
 
 	let seated = 0;
 	let withheld = 0;
 	for (const row of rows) {
-		const nuclei = row.word.cells.filter((c) => CYRILLIC_VOWEL.test(c.text));
+		const nuclei = row.word.cells.filter((c) => VOWEL_LETTER.test(c.text));
 		const owned = row.firstSlot < 0 ? 0 : row.lastSlot - row.firstSlot + 1;
 		// A syllable no note took holds an empty slot and no cell (`vowel-resolver.ts`, `NotelessSyllable`): the others are still seated, each on its own.
 		const taken = row.word.slots.flatMap((slot, k) => (slot.length > 0 ? [k] : []));
@@ -144,17 +146,10 @@ export function seatScoreWords(
 			const slot = queue[row.firstSlot + k];
 			const cell = nuclei[n];
 			if (next[cell.eventId] !== undefined || blocked(slot)) continue;
-			next[cell.eventId] = {
-				kind: 'syllable',
-				// The file's own punctuation, where the text is the same word
-				// (Dann 2026-09-04). This seat writes over the file's own cell, so
-				// without it every comma the file printed would leave the page.
-				cyrillic: carryPunctuation(slot.cyrillic, cell.text),
-				ipa: slot.ipa,
-				vowel: slot.vowel,
-				origin: slot.origin,
-			};
-			placed.set(slotKey(slot.origin, starts), slot.origin.word);
+			// The file's own punctuation, where the text is the same word (Dann 2026-09-04). This seat writes over the file's own cell, so
+			// without it every comma the file printed would leave the page.
+			next[cell.eventId] = pairingFromSlot(slot, carryPunctuation(slot.cyrillic, cell.text));
+			placed.set(flatSlotKey(slot.origin, starts), slot.origin.word);
 			seated++;
 		}
 	}

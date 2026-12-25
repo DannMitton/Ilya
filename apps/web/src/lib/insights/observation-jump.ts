@@ -23,7 +23,7 @@ export const FLASH_MS = 1600;
 const ARRIVE_FALLBACK_MS = 700;
 
 /** The copies of the observation on the page, the measurer's excluded. */
-export function copiesOf(root: ParentNode, id: string): HTMLElement[] {
+function copiesOf(root: ParentNode, id: string): HTMLElement[] {
 	return [...root.querySelectorAll<HTMLElement>(`[data-observation="${CSS.escape(id)}"]`)].filter((el) => !el.closest('.measurer'));
 }
 
@@ -40,7 +40,7 @@ export function landingCopy(copies: readonly HTMLElement[]): HTMLElement | null 
 }
 
 /** Clear space kept between the desk head's lower edge and the entry's tag, in px. */
-export const HEAD_GAP = 12;
+const HEAD_GAP = 12;
 
 /**
  * The vertical scroll that brings `target` into the part of `scroller` that nothing covers, or 0 when the whole of it is
@@ -56,13 +56,11 @@ export function scrollDelta(target: DOMRect, scroller: DOMRect, topInset = 0): n
 	return target.top + target.height / 2 - (top + room / 2);
 }
 
-/** How far the sticky desk head reaches into the scroller from its top, plus `HEAD_GAP`; 0 with no head. Measured, so a taller row is met. */
-export function headInset(scroller: Element, scrollerTop: number): number {
-	const head = scroller.querySelector<HTMLElement>('.desk-head');
-	if (!head) return 0;
-	const box = head.getBoundingClientRect();
-	if (box.height === 0) return 0;
-	return Math.max(0, box.bottom - scrollerTop) + HEAD_GAP;
+/** How far the sticky desk head, and a save notice stuck under it, reach into the scroller from its top, plus `HEAD_GAP`; 0 with no head. Measured, so a taller row is met. */
+function headInset(scroller: Element, scrollerTop: number): number {
+	const boxes = [...scroller.querySelectorAll('.desk-head, .save-notices')].map((el) => el.getBoundingClientRect()).filter((box) => box.height > 0);
+	if (boxes.length === 0) return 0;
+	return Math.max(0, ...boxes.map((box) => box.bottom - scrollerTop)) + HEAD_GAP;
 }
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

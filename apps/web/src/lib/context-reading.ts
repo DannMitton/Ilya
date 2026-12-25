@@ -14,7 +14,7 @@
  * a word whose stress still comes from the dictionary, so it never undoes a
  * singer's mark. The reading it sets is the page's default, so the original
  * stress moves with it, and a reset returns here. The dictionary is reached
- * through `lookup`, because `pipeline.ts` is the one file that imports the engine.
+ * through `lookup`, so that this file can be tested without the engine.
  */
 
 import { correctedWord } from '@ilya/dictionary';
@@ -44,7 +44,7 @@ export type HomographLookup = (word: string) => { stress?: number | null; allEnt
 const GENITIVE = ['из', 'изо', 'у', 'до', 'от', 'ото', 'для', 'без', 'безо', 'около', 'возле', 'из-за', 'из-под'];
 
 /** word -> the words before it that select a reading, and that reading (its stress and lemma). */
-export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: string }> = {
+const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: string }> = {
 	горе: { after: ['по', 'к', 'ко'], s: 1, l: 'гора' },
 	// Lane 169 (Grayson 2012): a pronoun subject names the verb; a genitive preposition names the genitive singular.
 	берегу: { after: ['я'], s: 2, l: 'беречь' }, // я берегу́, I keep (not бе́регу, to the shore)
@@ -54,7 +54,27 @@ export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: s
 	окна: { after: GENITIVE, s: 1, l: 'окно' }, // из окна́ /ɑk ˈnɑ/, "of the window (gen. sing)" p. 265
 	села: { after: GENITIVE, s: 1, l: 'село' }, // из села /isʲ‿sʲɪ ˈɫɑ/ p. 233
 	дома: { after: GENITIVE, s: 0, l: 'дом' }, // у до́ма (not дома́, houses)
-	слова: { after: ['ни'], s: 0, l: 'слово' }, // ни сло́ва, not a word («Не говори ей ни слова…», anapaest)
+	слова: { after: ['ни', 'прежнем'], s: 0, l: 'слово' }, // ни сло́ва, not a word («Не говори ей ни слова…», anapaest); «Не заводи о прежнем слова» rhymes with больного
+};
+
+interface LineReading { s: number; l: string; when: (before: string | undefined, after: string | undefined, word: ContextReadingWord, line: ContextReadingWord[], lineBefore: ContextReadingWord[] | undefined) => boolean }
+
+/**
+ * READINGS FROM THE LINE (2026-12-25, the 29 poems added that day, each line read and scanned). Where the word before it is not
+ * enough: the word after it, its punctuation, or the line above. Each names the line that showed it.
+ */
+const LINE_READINGS: Record<string, LineReading> = {
+	// «Полно пугаться, мой друг!», «Полно, друг», «Но полно, час настал»: enough. Not «и скорбью сердце полно», full.
+	полно: { s: 0, l: 'полно', when: (b, a, w) => (b === undefined || /^(?:но|уж|уже|да|ну)$/.test(b)) && (!!w.punctuation || /(?:ть|ться|ти|чь)$/.test(a ?? '')) },
+	// The imperative, not "you look": «Смотрите: хочет говорить», «В землю потом свои кости сложите».
+	смотрите: { s: 1, l: 'смотреть', when: (b) => !/^(?:вы|как|что|куда|зачем|если|когда)$/.test(b ?? '') },
+	сложите: { s: 1, l: 'сложить', when: (b) => !/^(?:вы|как|если|когда)$/.test(b ?? '') },
+	брони: { s: 0, l: 'броня', when: (b) => b === 'блещут' }, // «блещут брони» rhymes with кони
+	глоткам: { s: 1, l: 'глоток', when: (b) => b === 'по' }, // «пьем мы по глоткам»: in sips, not throats
+	ветра: { s: 0, l: 'ветер', when: (_, a) => a === 'спрашивает' }, // «Ветра спрашивает мать»
+	// «Поплелся / Дорогой», along the road, rhymes with убогой: a line of its own that finishes a verb's phrase.
+	дорогой: { s: 1, l: 'дорога', when: (_b, _a, _w, line, above) => line.length === 1 && /(?:лся|лась|лось|лись|л|ла|ли|ёт|ет|ит)$/.test(above?.at(-1)?.cleanWord.toLowerCase() ?? '') && !above!.at(-1)!.punctuation },
+	лила: { s: 0, l: 'Лила', when: (b) => /^(?:младая|милая)$/.test(b ?? '') }, // «младая Лила» rhymes with пробудила
 };
 
 /**
@@ -164,7 +184,7 @@ function readNado(line: ContextReadingWord[], i: number): void {
 }
 
 /** Applies the rules to one line, in place. */
-export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup): void {
+export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup, lineBefore?: ContextReadingWord[]): void {
 	line.forEach((word, i) => {
 		if (word.cleanWord.toLowerCase() === 'надо') return readNado(line, i);
 		const locative = NOT_LOCATIVE.has(word.cleanWord.toLowerCase()) ? undefined : SECOND_LOCATIVE[word.cleanWord.toLowerCase()];
@@ -182,6 +202,20 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
 			word.stress = (genitive.s ?? genitive.stress)!;
 			word.originalStress = word.stress;
 			word.originalStressSource = word.stressSource;
+			return;
+		}
+		const near = LINE_READINGS[word.cleanWord.toLowerCase()];
+		if (near && word.stressSource === 'dictionary' && near.when(line[i - 1]?.cleanWord.toLowerCase(), word.punctuation ? undefined : line[i + 1]?.cleanWord.toLowerCase(), word, line, lineBefore)) {
+			const found = lookup(word.cleanWord)?.allEntries?.find((e) => (e.s ?? e.stress) === near.s && (e.l ?? e.lemma) === near.l);
+			word.stress = near.s;
+			word.originalStress = near.s;
+			word.originalStressSource = word.stressSource;
+			// Only the stress moves for the others: the dictionary has a grammar label or a blank French meaning for those readings.
+			if (near.l === 'дорога') {
+				word.gloss = found?.g ?? found?.gloss ?? word.gloss;
+				word.pos = found?.p ?? found?.pos ?? word.pos;
+				word.lemma = near.l;
+			}
 			return;
 		}
 		const rule = CONTEXT_READINGS[word.cleanWord.toLowerCase()];
@@ -211,7 +245,7 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
  * Only the word straight after the preposition; не and an adjective between are not read.
  */
 const PREPOSITIONAL_ONLY = new Set(['в', 'во', 'о', 'об', 'обо', 'на', 'при']);
-export const YO_AFTER_PREPOSITION: Record<string, string> = { моем: 'моём', нем: 'нём', чем: 'чём' };
+const YO_AFTER_PREPOSITION: Record<string, string> = { моем: 'моём', нем: 'нём', чем: 'чём' };
 
 /** `readSpelling`'s result with the lookup swapped for the ё-word's, marked restored, where the rule applies. */
 export function withContextYo<L extends object, T extends { bareWord: string; lookup: L | null; twin?: unknown; modernisedForm?: unknown }>(

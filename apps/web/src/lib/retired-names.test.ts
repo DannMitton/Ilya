@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { stringKeys, t } from './i18n';
-import { CONCEPTS, type RetiredWord, type Surface } from './names';
+import { CONCEPTS, type RetiredWord, type WordSurface } from './names';
 
 /**
  * THE RETIRED NAMES LEAVE EVERYTHING A SINGER READS, AND THE CONTRIBUTORS' LEGEND.
@@ -79,14 +79,14 @@ interface Pattern {
 	source: string;
 	language: Lang;
 	kind: RetiredWord['kind'];
-	surfaces?: readonly Surface[];
+	surfaces?: readonly WordSurface[];
 }
 
 const PATTERNS: Pattern[] = CONCEPTS.flatMap((c) =>
 	c.retired.map((r) => ({ conceptId: c.id, re: new RegExp(r.pattern, 'u'), source: r.pattern, language: r.language, kind: r.kind, surfaces: r.surfaces })),
 );
 
-const readsOn = (p: Pattern, surface: Surface) => !p.surfaces || p.surfaces.includes(surface);
+const readsOn = (p: Pattern, surface: WordSurface) => !p.surfaces || p.surfaces.includes(surface);
 
 /** The patterns among `patterns` that match `text`, as `conceptId: pattern`. */
 function retiredIn(text: string, patterns: readonly Pattern[]): string[] {

@@ -7,19 +7,24 @@
  * voice. Which key to suggest is `key-suggest.ts` (N.182, row 71). `InsightsPane.svelte` only words
  * and draws what these functions return, so every gate here has a test.
  */
+import type { Language } from '$lib/i18n';
 import {
 	aggregatePhonation,
 	fractionToNumber,
 	pitchToMidi,
 	spellPitch,
+	hzOf,
+	nearestMidi,
 	type ParsedScore,
 	type Pitch,
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
-import { secondsPerQuaver, type InsightsModel, type SecondsFigure } from './insights';
+import { secondsPerQuaver, type SecondsFigure } from './seconds';
+import type { InsightsModel } from './insights';
 import type { NoteFacts } from './comments';
 import { VOWELS } from '$lib/voice/engine/types';
 import type { VowelForEvent } from '@ilya/score-parser';
+import { barNamer, type BarName } from './bar-name';
 
 // ── The thresholds, each in one place ────────────────────────────────
 
@@ -29,7 +34,7 @@ import type { VowelForEvent } from '@ilya/score-parser';
  * A whole tone. DESK DEFAULT in the brief (§1 item 2), tethered to the verdict
  * that exists.
  */
-export const UNLIKELY_TESSITURA_MARGIN = 2;
+const UNLIKELY_TESSITURA_MARGIN = 2;
 
 /**
  * A key matters against the key read only when it moves a share of sung time
@@ -94,10 +99,6 @@ export interface NamedNote {
 	vowel: string;
 }
 
-function measureNumber(score: ParsedScore, index: number): string {
-	return score.measures[index]?.number || String(index + 1);
-}
-
 /**
  * The longest note held above the typed secondo, over its whole tie chain,
  * with its seconds. Held is `NoteCondition.held`, the sustain test the
@@ -107,7 +108,7 @@ function measureNumber(score: ParsedScore, index: number): string {
 export function longestAboveSecondo(
 	facts: readonly NoteFacts[] | null,
 	score: ParsedScore,
-	barTag: (bar: string, index: number) => string = (bar) => bar,
+	barName: BarName = barNamer(score),
 ): (NamedNote & { seconds: number }) | null {
 	if (!facts) return null;
 	let best: NoteFacts | null = null;
@@ -121,7 +122,7 @@ export function longestAboveSecondo(
 	if (!ev?.pitch) return null;
 	return {
 		eventId: ev.id,
-		measure: barTag(measureNumber(score, best.note.measureIndex), best.note.measureIndex),
+		measure: barName(best.note.measureIndex),
 		pitch: ev.pitch,
 		vowel: best.note.vowel ?? '',
 		seconds: best.chainSeconds,
@@ -132,8 +133,8 @@ export function longestAboveSecondo(
 export function firstOutsideRange(
 	score: ParsedScore,
 	profile: VoiceProfileSnapshot,
-	vowelOf?: (eventId: string) => string | undefined,
-	barTag: (bar: string, index: number) => string = (bar) => bar,
+	vowelOf?: VowelForEvent,
+	barName: BarName = barNamer(score),
 ): (NamedNote & { direction: 'above' | 'below' }) | null {
 	if (!profile.range) return null;
 	const low = pitchToMidi(profile.range.lowest);
@@ -153,9 +154,9 @@ export function firstOutsideRange(
 			if (m >= low && m <= high) continue;
 			return {
 				eventId: ev.id,
-				measure: barTag(measureNumber(score, ev.measureIndex), ev.measureIndex),
+				measure: barName(ev.measureIndex),
 				pitch,
-				vowel: vowelOf?.(ev.id) ?? '',
+				vowel: vowelOf?.(ev) ?? '',
 				direction: m > high ? 'above' : 'below',
 			};
 		}
@@ -168,7 +169,7 @@ export function firstOutsideRange(
 export interface VowelTurn {
 	vowel: string;
 	/** Seconds sung on this vowel, and those past its turn; null without a tempo. */
-	seconds: SecondsFigure | null;
+	seconds: SecondsFigure;
 	past: SecondsFigure | null;
 	/** Shares of all vowel time, for drawing without a tempo too. */
 	share: number;
@@ -201,7 +202,7 @@ export function vowelTurns(score: ParsedScore, profile: VoiceProfileSnapshot, vo
 	const time = new Map<string, number>();
 	const past = new Map<string, number>();
 	for (const [midi, byVowel] of totals.byPitchByVowel) {
-		const hz = 440 * 2 ** ((midi - 69) / 12);
+		const hz = hzOf(midi);
 		for (const [vowel, q] of byVowel) {
 			const n = fractionToNumber(q);
 			time.set(vowel, (time.get(vowel) ?? 0) + n);
@@ -219,15 +220,15 @@ export function vowelTurns(score: ParsedScore, profile: VoiceProfileSnapshot, vo
 		const q = time.get(vowel) ?? 0;
 		const p = past.get(vowel) ?? 0;
 		const fR1 = profile.fR1[vowel];
-		const turn = typeof fR1 === 'number' && fR1 > 0 ? spellPitch(Math.round(69 + 12 * Math.log2(fR1 / 2 / 440))) : null;
+		const turn = typeof fR1 === 'number' && fR1 > 0 ? spellPitch(nearestMidi(fR1 / 2)) : null;
 		if (turn) {
 			anyTurn = true;
 			pastAll += p;
 		}
 		return {
 			vowel,
-			seconds: pricing ? pricing.price(q) : null,
-			past: pricing && turn ? pricing.price(p) : null,
+			seconds: pricing.price(q),
+			past: turn ? pricing.price(p) : null,
 			share: q / total,
 			pastShare: p / total,
 			turn,
@@ -247,7 +248,7 @@ const WORDS_FR = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sep
  * « Dans onze mesures » spell it; digits above (DESK DEFAULT). French takes
  * the feminine « une » because the counted noun, « mesure », is feminine.
  */
-export function countWord(n: number, language: 'en' | 'fr'): string {
+export function countWord(n: number, language: Language): string {
 	const words = language === 'fr' ? WORDS_FR : WORDS_EN;
 	return Number.isInteger(n) && n >= 0 && n < words.length ? words[n] : String(n);
 }

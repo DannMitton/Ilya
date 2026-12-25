@@ -40,7 +40,7 @@
 import type { ParsedScore, VocalLineEvent } from './types';
 import { markersFromMeasures, unfold, type UnfoldFlag } from './unfold';
 
-export interface PerformanceOrderScore {
+interface PerformanceOrderScore {
   /**
    * The score whose `vocalLine` is in sung performance order. When unfolding was
    * a no-op (as-written) or fell back on a flag, this is the input by reference,

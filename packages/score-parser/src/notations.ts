@@ -10,20 +10,11 @@
  * because the parser keeps it module-private. Anything a W3C DOM Element or the
  * test mini-DOM satisfies satisfies this.
  */
+import { directChildren, kids, type XmlEl } from './xml-el';
 import type { Articulation, FermataInfo, ParseWarning, SlurEnd, VocalLineEvent } from './types';
 
 /** A7 (N.190): what one note prints for its accidental, as `VocalLineEvent.accidentalDisplay.print` holds it. */
 export type PrintedAccidental = NonNullable<NonNullable<VocalLineEvent['accidentalDisplay']>['print']>;
-
-interface XmlEl {
-	readonly tagName: string;
-	getAttribute(name: string): string | null;
-	readonly children: ArrayLike<XmlEl>;
-	readonly textContent: string | null;
-}
-
-const kids = (el: XmlEl): XmlEl[] => Array.from(el.children);
-const directChildren = (el: XmlEl, tag: string): XmlEl[] => kids(el).filter((c) => c.tagName === tag);
 
 /**
  * N.204 lane 125, step 1: a `<note>` the file does not print (`print-object="no"`) or prints as a cue (`<cue/>`).
@@ -64,7 +55,7 @@ const MARKING_TO_ARTICULATION: Record<string, Articulation> = {
 const FERMATA_SHAPES: ReadonlySet<string> = new Set(['normal', 'angled', 'square', 'double-angled', 'double-square']);
 
 /** What one note's `<notations>` blocks carry. */
-export interface NoteNotations {
+interface NoteNotations {
 	fermata?: FermataInfo;
 	articulations?: Articulation[];
 	/** Slur ends in document order; `partnerEventId` is filled later by `pairSlurs`. */
@@ -184,22 +175,29 @@ export function pairSlurs(vocalLine: readonly VocalLineEvent[], warnings: ParseW
 
 // ── The printed accidental (A7, N.190) ──────────────────────────────
 
-/** The five signs the renderer draws, by MusicXML's `<accidental>` value, as the alteration each one shows. */
-const PRINTED_ALTER: Record<string, number> = { sharp: 1, flat: -1, natural: 0, 'double-sharp': 2, 'flat-flat': -2 };
+/**
+ * The signs the renderer draws, by MusicXML's `<accidental>` value, as the alteration each one shows. The last four
+ * are other spellings of the same five: two sharps side by side is a double sharp, `double-flat` is a common
+ * misspelling of `flat-flat`, and the cancelling natural of the older style (♮♯, ♮♭) adds no alteration of its own.
+ */
+const PRINTED_ALTER: Record<string, number> = {
+	sharp: 1, flat: -1, natural: 0, 'double-sharp': 2, 'flat-flat': -2,
+	'sharp-sharp': 2, 'double-flat': -2, 'natural-sharp': 1, 'natural-flat': -1,
+};
 
 /**
  * The sign one `<note>` prints (A7, N.190; Dann 2026-10-19 and 2026-12-07): a bare or a
  * parenthesized sign (`parentheses="yes"`), or `'none'`. `print-object="no"` prints nothing.
  * `bracket`, `cautionary`, and `editorial` change nothing drawn. A value outside the five
- * (`natural-sharp`, `sharp-sharp`, the quarter tones) is read as no sign, with a warning.
+ * alterations (the quarter tones, the arrows) is read as no sign, with a warning.
  */
-export function readPrintedAccidental(note: XmlEl, warnings: ParseWarning[], measureIndex: number, eventId: string): PrintedAccidental {
+export function readPrintedAccidental(note: XmlEl, warnings: ParseWarning[], measureIndex: number, eventId: string | undefined): PrintedAccidental {
 	const el = directChildren(note, 'accidental')[0];
 	if (!el || el.getAttribute('print-object') === 'no') return 'none';
 	const value = (el.textContent ?? '').trim();
 	const alter = PRINTED_ALTER[value];
 	if (alter === undefined) {
-		warnings.push({ code: 'unrecognised-element', message: `Accidental '${value}' is not one Ilya draws; the note takes the accidental rule.`, location: { measureIndex, eventId } });
+		warnings.push({ code: 'unrecognised-element', message: `Accidental '${value}' is not one Ilya draws; the note takes the accidental rule.`, location: { measureIndex, ...(eventId !== undefined ? { eventId } : {}) } });
 		return 'none';
 	}
 	return { alter, parens: el.getAttribute('parentheses') === 'yes' };
@@ -210,7 +208,8 @@ export function readPrintedAccidental(note: XmlEl, warnings: ParseWarning[], mea
  * a file that prints none), no note keeps a mark, so every note takes the accidental rule
  * whole. Where it prints one, every note keeps its own: its sign, or `'none'`.
  */
-export function unmarkUnprintedPart(vocalLine: VocalLineEvent[]): void {
-	if (vocalLine.some((ev) => typeof ev.accidentalDisplay?.print === 'object')) return;
+export function unmarkUnprintedPart(vocalLine: VocalLineEvent[], graces: Array<{ print?: PrintedAccidental }> = []): void {
+	if (vocalLine.some((ev) => typeof ev.accidentalDisplay?.print === 'object') || graces.some((g) => typeof g.print === 'object')) return;
 	for (const ev of vocalLine) delete ev.accidentalDisplay;
+	for (const g of graces) delete g.print;
 }

@@ -191,6 +191,103 @@ rules for naming are in `docs/house-style/`.
 | spotReduction | `inspector.spot.reduction` | Spot reduction | Réduction ponctuelle |  |  | `Réduction ciblée` |
 | spotReconstitution | `inspector.spot.reconstitution` | Spot reconstitution | Reconstitution ponctuelle |  |  | `Reconstitution ciblée` |
 
+## Glossary: what Ilya decides, and where
+
+To change something that Ilya does, find it here in a singer's words and open the module beside it. Each line names the
+one home of a decision, so a new version of it goes there and nowhere else (Dann, 2026-11-19: "an in-house glossary can
+help future developers locate" the code "and work there, instead of straight up developing a new graft"). A lane that
+gives a decision a new home changes its line in the same commit. `glossary.test.ts` fails if a module here has moved, or if
+two lines name the same decision.
+
+### Words and their sounds
+
+| Ilya decides | Module |
+|---|---|
+| how a word sounds in IPA | `packages/phonology/src/engine.ts` |
+| where a word is stressed when the dictionary has no stress, or an accent is printed | `apps/web/src/lib/settled-stress.ts` |
+| which words have their stress written down by hand | `packages/dictionary/src/exact-words.ts` |
+| which old form takes the stress of an everyday one (билося, склонясь) | `packages/dictionary/src/word-twins.ts` |
+| whether a printed е is really ё | `packages/phonology/src/yo-restoration.ts` |
+| when a rhyme keeps the е | `apps/web/src/lib/rhyme-yo.ts` |
+| whether «все» reads as «всё» | `apps/web/src/lib/vse-yo.ts` |
+| which reading a lookalike word takes from its neighbour | `apps/web/src/lib/context-reading.ts` |
+| which common words break the sound rules (ангел, сейчас) | `packages/phonology/src/common-exceptions.ts` |
+| which letters are vowels | `packages/dictionary/src/vowel-letters.ts` |
+| which IPA symbols are vowels | `packages/phonology/src/ipa-vowels.ts` |
+| where a word divides into syllables | `packages/phonology/src/divide-syllables.ts` |
+| what a hyphen inside a typed word means | `apps/web/src/lib/typed-hyphens.ts` |
+| how a hyphenated word is read by its parts | `apps/web/src/lib/hyphen-compound.ts` |
+| which small words lean on a neighbour | `packages/phonology/src/clitics.ts` |
+| how a leaning word is shown on the page | `apps/web/src/lib/clitic-merge.ts` |
+| where one word stops changing the next | `apps/web/src/lib/boundaries.ts` |
+| when a consonant is soft, and why | `packages/phonology/src/palatalization.ts` |
+| when a doubled consonant is long | `packages/phonology/src/geminates.ts` |
+| how pre-1918 spelling becomes modern | `packages/dictionary/src/pre-reform-normalizer.ts` |
+| how a slow, sustained note restores a full vowel | `apps/web/src/lib/reconstitution.ts` |
+
+### Meanings and explanations
+
+| Ilya decides | Module |
+|---|---|
+| which meaning a word opens on, and in which language | `apps/web/src/lib/gloss-resolve.ts` |
+| which meanings a word card offers | `apps/web/src/lib/text/card-meanings.ts` |
+| the singer’s own glossary | `apps/web/src/lib/text/glossary.ts` |
+| what the word card says about each sound | `packages/blurb/src/composer.ts` |
+| every interface word, in English and French | `apps/web/src/lib/i18n.ts` |
+| every work that Ilya cites | `apps/web/src/lib/sources.ts` |
+
+### Scores and scans
+
+| Ilya decides | Module |
+|---|---|
+| what kind of score file has arrived, and who reads it | `apps/web/src/lib/score/ingestion/ingest.ts` |
+| whether a picture is a poem or a score | `apps/web/src/lib/score/ingestion/poem-or-score.ts` |
+| how a scan is read | `apps/web/src/lib/omr/scan.ts` |
+| which printed syllable stands under which note of a scan | `apps/web/src/lib/omr/underlay-seat.ts` |
+| when a misread letter is put right | `apps/web/src/lib/omr/misread-vowels.ts` |
+| that every sung note has exactly one vowel, on arrival | `apps/web/src/lib/score/ingestion/vowelless-fold.ts` |
+| which syllable sits on which note, and what the singer moved | `apps/web/src/lib/score/pairings.ts` |
+| which vowel a note takes | `apps/web/src/lib/score/vowel-resolver.ts` |
+| which notes may begin a syllable | `apps/web/src/lib/score/sung-notes.ts` |
+| what the print says is sustained on one vowel | `apps/web/src/lib/score/ingestion/melisma-evidence.ts` |
+| what a hand correction may change | `apps/web/src/lib/score/correction.ts` |
+| which bars a singer is asked to check | `apps/web/src/lib/score/bars-to-confirm.ts` |
+| how poem and lyrics are joined on a scan | `apps/web/src/lib/text/poem-join.ts` |
+
+### Drawing the page
+
+| Ilya decides | Module |
+|---|---|
+| which clef a line is drawn in | `packages/score-parser/src/clef-select.ts` |
+| when an accidental is drawn | `packages/score-parser/src/accidental-carry.ts` |
+| how systems fill a page of MELODY | `packages/score-parser/src/page-layout.ts` |
+| how the staff itself is drawn | `packages/score-parser/src/staff-renderer.ts` |
+| where a page of TEXT ends | `apps/web/src/lib/page-fit.ts` |
+| what a saved or printed page is called | `apps/web/src/lib/page-name.ts` |
+
+### The voice and INSIGHTS
+
+| Ilya decides | Module |
+|---|---|
+| how a recorded vowel becomes a measurement | `apps/web/src/lib/voice/engine/extract.ts` |
+| which value a vowel has: sung, or expected | `apps/web/src/lib/voice/engine/resolve-values.ts` |
+| how the voice meets the score, note by note | `packages/score-parser/src/overlay-engine.ts` |
+| how long the voice sounds, and where the singing sits | `packages/score-parser/src/phonation.ts` |
+| what INSIGHTS says, in order | `apps/web/src/lib/insights/singer-blocks.ts` |
+| which note comments are worth printing | `apps/web/src/lib/insights/comments.ts` |
+| which other key Ilya suggests | `apps/web/src/lib/insights/key-suggest.ts` |
+| what tempo the singer chose | `apps/web/src/lib/tempo/singer-tempo.ts` |
+
+### Keeping work safe
+
+| Ilya decides | Module |
+|---|---|
+| what one saved song holds | `apps/web/src/lib/library/types.ts` |
+| how a song is saved, opened, and removed | `apps/web/src/lib/library/library.ts` |
+| what an exported file contains | `apps/web/src/lib/library/binder.ts` |
+| what Ilya says when saving fails | `apps/web/src/lib/library/notices.ts` |
+| how the dictionary reaches the browser | `apps/web/src/lib/loader.ts` |
+
 ## Invariants
 
 Each is a default. Departing from one needs a deliberate ruling from Dann, and
@@ -239,7 +336,8 @@ broken.
     `scripts/ratchets.mjs`.
 13. **Six modules under `src/lib/` import only from the ones before them:**
     `reader`, then `score`, `voice`, and `analysis`, then `melody` and
-    `insights`, which do not import each other. Other folders are not checked.
+    `insights`, which do not import each other. What every other folder, and
+    the files beside the folders, may import is the table `MODULES`.
     *Tested:* `scripts/ratchets.mjs`.
 14. **A part that prints its accidentals is drawn as printed.** Where any note
     of the sung line prints a sign, every note carries `accidentalDisplay.print`,
@@ -272,6 +370,7 @@ broken.
 
 ## Where to start
 
+- To change what Ilya decides: the glossary, "what Ilya decides, and where".
 - To name anything, on screen or in code: the Names table above, then
   `docs/house-style/interface-text.md` and `docs/house-style/code-conventions.md`.
 - To change a pronunciation rule: `packages/phonology`, with its tests, and
@@ -294,3 +393,5 @@ broken.
 - `docs/sessions/` holds the dated designs, briefs, and memos behind them.
   Nothing there is authoritative on its own: the code beats `docs/memory/`,
   and `docs/memory/` beats `docs/sessions/`.
+  Its scores, pictures, and ratified wordings are also the tests' own input, as are
+  parts of `tools/`: move or edit one only with the tests that name it.

@@ -15,6 +15,7 @@
  * WHAT IS STORED: (c) keeps the room's values and records `fryRateHz: null` and `fryRange: 'not-measured'`, so a rustle's rate is never stored as
  * the voice's. (a) and (b) record that nothing was measured, as the built error path did.
  */
+import { MIC_FAILURES } from './engine/clock';
 import type { CaptureError } from './engine/errors';
 import type { ReadinessResult } from './engine/readiness';
 import type { ReadinessRecord } from './profileStore';
@@ -23,8 +24,6 @@ export type FryView =
 	| { kind: 'no-mic'; record: ReadinessRecord }
 	| { kind: 'refused'; record: ReadinessRecord }
 	| { kind: 'accepted'; marginal: boolean; record: ReadinessRecord };
-
-const MIC_CODES = ['MIC_NOT_FOUND', 'MIC_PERMISSION_DENIED', 'NO_AUDIO_INPUT'];
 
 const NOT_MEASURED = (at: string): ReadinessRecord => ({ measuredAt: at, measured: false, roomSnrDb: null, roomLively: false, fryRateHz: null, fryRange: 'not-measured' });
 
@@ -36,7 +35,7 @@ export function fryView(run: { result?: ReadinessResult; error?: CaptureError },
 	const { result, error } = run;
 	if (error) {
 		if (error.code === 'CANCELLED') return undefined;
-		if (MIC_CODES.includes(error.code)) return { kind: 'no-mic', record: NOT_MEASURED(at) };
+		if (MIC_FAILURES.includes(error.code)) return { kind: 'no-mic', record: NOT_MEASURED(at) };
 		return { kind: 'refused', record: NOT_MEASURED(at) };
 	}
 	if (!result) return undefined;

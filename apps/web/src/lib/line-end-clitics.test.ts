@@ -1,21 +1,10 @@
 /** N.204, ledger row n-D9: a word at the end of a line never prints as an arrow alone, and «надо» is read as the word it is. */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setSingerSupplement, setStressDictionary } from '@ilya/phonology';
-import { CompactDictionary, compactDictionaryRecord, setGlossDictionary } from '@ilya/dictionary';
 import { processText } from './pipeline';
+import { loadShippedDictionary } from './shipped-dictionary.support';
 
-const DATA = join(__dirname, '../../static/data');
 
-beforeAll(() => {
-	const manifest = JSON.parse(readFileSync(join(DATA, 'dictionary-manifest.json'), 'utf8'));
-	const buf = readFileSync(join(DATA, manifest.compact.core.file));
-	const dict = compactDictionaryRecord(CompactDictionary.open(new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)));
-	setStressDictionary(dict);
-	setGlossDictionary(dict);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-});
+beforeAll(() => void loadShippedDictionary());
 
 const words = (line: string, language: 'en' | 'fr' = 'en') => processText(line, { language })[0].words;
 const ipa = (line: string) => words(line).map((w) => w.ipaDisplay);

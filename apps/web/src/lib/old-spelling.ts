@@ -46,7 +46,7 @@ const ADJECTIVAL_POS = new Set(['adj', 'det', 'pron', 'num', 'participle']);
  * pronoun, or a participle, the only words these endings belong to (DESK
  * DEFAULT).
  */
-export function lemmaAgrees(printed: StressLookupResult | null, twin: StressLookupResult): boolean {
+function lemmaAgrees(printed: StressLookupResult | null, twin: StressLookupResult): boolean {
 	if (printed) {
 		const theirs = lemmasOf(twin);
 		return lemmasOf(printed).some((l) => theirs.includes(l));
@@ -112,4 +112,28 @@ export function hearOldLetters(printed: string, transcribe: (word: string) => Tr
 		return { ...s, cyrillic: printed.slice(from, i === last ? undefined : at) };
 	});
 	return { ...result, syllables };
+}
+
+/**
+ * The score's syllables respelled letter by letter in `modern`, a word's modern
+ * spelling, lowercased and letters only. The old spelling maps one letter to one
+ * letter (ѣ → е, і → и, -аго → -ого) except a hard sign that ends a word or a
+ * part of one, which the modern word drops; punctuation, case, and the score's
+ * own division are kept. Null if the letters do not line up, and the score's
+ * text then stands.
+ */
+export function modernSyllables(texts: readonly string[], modern: string): string[] | null {
+	const m = [...modern];
+	let p = 0;
+	const out = texts.map((text) =>
+		[...text.normalize('NFC')]
+			.map((c) => {
+				if (!/[\p{L}\p{M}]/u.test(c)) return c;
+				if ((c === 'ъ' || c === 'Ъ') && m[p] !== 'ъ') return '';
+				const next = m[p++] ?? '';
+				return c !== c.toLowerCase() ? next.toUpperCase() : next;
+			})
+			.join(''),
+	);
+	return p === m.length ? out : null;
 }

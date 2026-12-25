@@ -31,7 +31,7 @@
  *
  * Computed per snapshot and never stored (`CONTRACT.md` §6).
  */
-import { CORE_BANDS, type BozemanVowel } from './plausibility';
+import { bucketFor, CORE_BANDS, type BozemanVowel } from './plausibility';
 import { DERIVE_ANCHORS, derive } from './derivations';
 import type { Vowel } from './types';
 
@@ -49,16 +49,14 @@ export const MITTON_FR2: Readonly<Record<BozemanVowel, number>> = { i: 1705, e: 
  * The starting staff for a declared voice type (the ruling's mapping). Mezzo,
  * contralto, tenor, and countertenor share Bozeman's tenor-mezzo staff, which
  * agrees with the 2013 page's Mezzo and Tenor staves on every vowel Ilya uses.
+ * The routing is the guard's own (`bucketFor`, `plausibility.ts`), so a type can
+ * never take its placeholders from one staff and its areas from another.
  * COUNTERTENOR BY THE TRACT: DESK INFERENCE, flagged in the ruling. "Not sure"
  * or none: the middle of all five staves.
  */
 export function standInBucket(voiceType?: string): StandInBucket {
-	const t = (voiceType ?? '').trim().toLowerCase();
-	if (t === 'soprano') return 'soprano';
-	if (t === 'mezzo-soprano' || t === 'mezzo' || t === 'contralto' || t === 'tenor' || t === 'countertenor') return 'tenor-mezzo';
-	if (t === 'baritone') return 'baritone';
-	if (t === 'bass' || t === 'bass-baritone') return 'bass';
-	return 'middle';
+	const bucket = bucketFor(voiceType);
+	return bucket === 'union' ? 'middle' : bucket;
 }
 
 /**

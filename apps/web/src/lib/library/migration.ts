@@ -28,7 +28,8 @@ import type { KeyValueStore, StorageDriver } from './driver';
 import { readLegacySync, readLineage, LEGACY_KEYS, LINEAGE_KEY, SONG_KEYS, SONG_REST_KEY } from './driver';
 import { validateRecord } from './library';
 import { decideMove, movedName, readMoved, sameSong, writeMoved, type MovedSong } from './moved-song';
-import type { FailureReason, SongRecord } from './types';
+import type { SongRecord } from './types';
+import type { FailureReason } from '../storage-outcome';
 
 /**
  * The keys that MOVE. `ilya:openSyllabification` is deliberately not one

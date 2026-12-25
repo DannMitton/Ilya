@@ -26,14 +26,12 @@
  * after a reload has no memory of the earlier Lyrics: Poem empties and Lyrics
  * stays as stored (the fill only ever changes Lyrics' line breaks, `relining.ts`).
  */
-import type { PoemSource } from '$lib/library/types';
+import { type PoemSource, edited, heldForGuard, kept, replacesLibraryPoem, resolveSource, cutFor, type ResolvedSource } from '$lib/text/poem-source';
 import type { SongMetadata } from '$lib/types';
 import type { LoadedPoemLibrary } from './poem-library';
 import { emptyWhatWasPut, entryFields, fillEmpty, putBack, type FieldValues } from './poem-metadata';
 import { foldLetters, matchPoem } from './poem-match';
 import { poemJoin } from './poem-join.svelte';
-import { edited, heldForGuard, kept, replacesLibraryPoem, resolveSource, cutFor, type ResolvedSource } from './poem-source';
-
 /** The part of the open song this reads and writes. `SongDocument` has all of it. */
 export interface OfferDoc {
 	readonly id: string;

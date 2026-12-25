@@ -6,20 +6,20 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
+import type { ScoreWithUnseatedWords } from '$lib/score/unseated-words';
 import { seatScoreWords } from '$lib/score/score-seat';
 import { sameWords } from '$lib/text/same-words';
 import type { LineData } from '$lib/types';
 import { isCarriable } from './carried-words';
+import { musicxmlParser, scoreFromText } from '../score/ingestion/parse-score.support';
 
 const xml = readFileSync(fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
 
 async function parse(): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'sunless-01-engraved.musicxml' });
-	return res.score;
+	return scoreFromText(xml, 'sunless-01-engraved.musicxml');
 }
 const withWords = (score: ParsedScore, ...words: [text: string, at: number][]): ScoreWithUnseatedWords => ({
 	...score,
@@ -41,7 +41,7 @@ describe('the field is read whole and the text takes only the carriable', () => 
 	it('brings a Cyrillic word into scoreWordsText and keeps a Latin word, a digit, and a mark between letters out of it', async () => {
 		const { ingestScoreFile } = await import('$lib/score/ingestion/ingest');
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { setMiscField } = await import('./unread-bars');
+		const { setMiscField } = await import('./misc-field');
 		const { CARRIED_FIELD, encodeCarried } = await import('./carried-words');
 		const field = encodeCarried([
 			{ at: 1, text: 'лѣсъ', far: false },
@@ -50,7 +50,6 @@ describe('the field is read whole and the text takes only the carriable', () => 
 			{ at: 4, text: "м'ир", far: true },
 		]);
 		const text = setMiscField(xml, CARRIED_FIELD, field);
-		const musicxmlParser = { canParse: () => true, parse: (input: Record<string, unknown>) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document } as never) };
 		const out = await ingestScoreFile(new File([text], 's.musicxml'), { scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} }, musicxmlParser } as never);
 		if (!out.ok) throw new Error('ingest failed');
 		const words = collectScoreWords(out.ingested.result.score, 1).map((w) => w.raw);

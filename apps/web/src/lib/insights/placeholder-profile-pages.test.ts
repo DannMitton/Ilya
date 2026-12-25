@@ -4,24 +4,23 @@
  * with no sampled vowel and no typed edge, for each of the five declared types.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, analyzeScore, noteConditions, scoreInPerformanceOrder, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { analyzeScore, noteConditions, scoreInPerformanceOrder, type ParsedScore } from '@ilya/score-parser';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
 import { placeholderLine, placeholderVowels } from '$lib/analysis/placeholder-line';
 import { isTreble, noteComments, noteFacts } from './comments';
 import { speaks } from './comment-text';
-import { buildInsights, verdictLine } from './insights';
+import { buildInsights } from './insights';
+import { verdictLine } from './verdict';
 import { singerBlocks } from './singer-blocks';
 import { vowelTurns } from './singer-page';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
+import { fixtureScore } from '../score/ingestion/parse-score.support';
+import { capturedReading } from '../voice/captured-reading.support';
 
-const xml = readFileSync(fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
 const parse = async (): Promise<ParsedScore> =>
-	(await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'sunless-01-engraved.musicxml' })).score;
+	await fixtureScore('sunless-01-engraved.musicxml');
 
 async function chain(voiceType: string) {
 	const adapted = buildVoiceProfileSnapshot({}, undefined, undefined, undefined, voiceType);
@@ -68,7 +67,7 @@ describe('row 166: a generic soprano with no typed passaggio', () => {
 describe('step 5: the vowels block\'s ring on song 1', () => {
 	const FORMANTS: Record<string, [number, number]> = { i: [280, 2250], e: [400, 2100], 'ɪ': [330, 1900], 'ɨ': [350, 1500], 'ɛ': [520, 1800], a: [700, 1300], 'ɑ': [650, 1000], 'ʌ': [600, 1200], o: [450, 900], u: [320, 800] };
 	const sungTen = Object.fromEntries(
-		Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, { f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', plausibility: 'plausible', source: 'measured-user' }]),
+		Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, capturedReading(f1, f2, { plausibility: 'plausible' })]),
 	) as unknown as Partial<Record<Vowel, CalibratedFormant>>;
 
 	async function vowelsBlock(sampled: Partial<Record<Vowel, CalibratedFormant>>, type: string) {

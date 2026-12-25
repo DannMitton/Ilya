@@ -102,11 +102,6 @@ export interface TranscriptionFeatures {
   alwaysHard?: boolean;
   alwaysSoft?: boolean;
   clusterAssimilation?: boolean;
-  sibilantMerger?: boolean;
-  mergesInto?: string;
-  voices?: boolean;
-  devoices?: boolean;
-  receivesLength?: boolean;
   geminateSimplified?: boolean;
   /** The two letters a preposition's final and the next word's first consonant make (под шапкой: дш; Grayson p. 237). */
   crossWordCluster?: string;

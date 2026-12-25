@@ -23,7 +23,7 @@ export const OPENING = { guide: 'guide-start', learn: 'learn-title' } as const;
 export type ReadingDoc = keyof typeof OPENING;
 
 /** The screen each document shows now. Survives a trip to another tab, as the address's anchor does. */
-export const readingScreens = $state<Record<ReadingDoc, string>>({ ...OPENING });
+const readingScreens = $state<Record<ReadingDoc, string>>({ ...OPENING });
 
 /**
  * Where the reader last arrived, for the table of contents to mark (2026-12-13). The page's scroll-spy reads a band a

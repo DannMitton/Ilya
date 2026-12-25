@@ -20,6 +20,7 @@
  * inserted `<lyric>` stays as it was.
  */
 import { VOWEL_LETTER } from '@ilya/dictionary';
+import { firstPartSpan } from './first-part';
 import type { Seat } from './underlay-seat';
 import { endsWord } from './word-ends';
 
@@ -98,7 +99,7 @@ function oneToANote(seats: Seat[]): Seat[] {
 			taken.add(s.note);
 			return s;
 		}
-		return { ...s, note: null, offset: null, unseated: true, shared: false };
+		return { ...s, note: null, offset: null, unseated: true };
 	});
 }
 
@@ -151,7 +152,10 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 		pending = '';
 	};
 	const noteless = (w: Word, text: string) => void (w.noteless ??= []).push({ before: w.syllables.length, text });
-	for (const seat of oneToANote(seats)) {
+	const row = oneToANote(seats);
+	for (const [i, seat] of row.entries()) {
+		// A mark in a box of its own is left out on purpose (N204-k-D11). On 14 scanned songs there were 653 such boxes: 248 were lone points and
+		// 74 were «!», most of them the bar line that opens the row. A false point would stop two words from changing each other.
 		if (seat.kind === 'mark') continue;
 		if (seat.kind === 'joint') {
 			if (held) held.goes = true;
@@ -186,7 +190,8 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 					pending = '';
 					glue = false;
 				}
-			} else if (endsHyphen) {
+			} else if (endsHyphen || (!continues && row[i + 1]?.kind === 'joint')) {
+				// It begins a word: its own hyphen says so, or a dash the page joins stands next. Without the second arm the dash glued what follows onto the word BEFORE.
 				flush();
 				held = { parts: [text], goes: true, at: words.length, far: seat.far === true };
 				glue = false;
@@ -231,7 +236,6 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 	return { words, leftOut, ...(glue && open !== null ? { goesOn: true as const } : {}) };
 }
 
-const PART = /<part(?=[\s>])[^>]*>/;
 const NOTE = /<note(?=[\s>])[^>]*>/g;
 const EXTEND = '<extend type="start"/>';
 const REST = /<rest[\s/>]/;
@@ -273,15 +277,14 @@ function lyricFor(body: string, s: Syllable): { at: number; text: string } {
 export function writeLyrics(musicXml: string, words: Word[]): string {
 	const byNote = new Map<number, Syllable>();
 	for (const word of words) for (const s of word.syllables) if (!byNote.has(s.note)) byNote.set(s.note, s);
-	const part = PART.exec(musicXml);
+	const part = firstPartSpan(musicXml);
 	if (byNote.size === 0 || !part) return musicXml;
 
-	const partEnd = musicXml.indexOf('</part>', part.index);
-	const stop = partEnd < 0 ? musicXml.length : partEnd;
+	const stop = part.to;
 	let out = '';
 	let copied = 0;
 	let ordinal = 0;
-	NOTE.lastIndex = part.index + part[0].length;
+	NOTE.lastIndex = part.from;
 	for (let m = NOTE.exec(musicXml); m && m.index < stop; m = NOTE.exec(musicXml)) {
 		const sung = byNote.get(ordinal++);
 		if (m[0].endsWith('/>')) continue;

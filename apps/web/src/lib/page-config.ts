@@ -10,7 +10,7 @@
  */
 
 import type { Language } from './i18n';
-import { COMPOSERS, POETS, formatNameForPaper } from './composers-poets';
+import { COMPOSERS, extractSurname, formatNameForPaper, POETS } from './composers-poets';
 
 // ── Page dimensions (px at 96dpi) ────────────────────────────────
 
@@ -141,7 +141,7 @@ export const ROW_HEIGHT = 56;
  * the window. One place, so the pages and the probe cannot disagree about the width a line wraps at.
  */
 /** The inset a word stack puts inside its own box (`WordStack.svelte`, 4 px), so a window's first glyph is `left + padLeft + WORD_STACK_PAD` from the sheet's edge. */
-export const WORD_STACK_PAD = 4;
+const WORD_STACK_PAD = 4;
 const TEXT_PAD_LEFT = 4;
 export const TEXT_CONTENT = {
 	/** 96 - 4 - 4 = 88: the window sits left of the margin by what is spent inside it, so the first glyph lands on `MARGINS.horizontal`. */
@@ -157,43 +157,6 @@ export function contentWidth(pageWidth: number): number {
 }
 
 // ── Running header ───────────────────────────────────────────────
-
-/**
- * Extract a surname from a display name string.
- *
- * - Strips parenthesized content (dates, birth/death years)
- * - If name contains a comma, text before the comma is the surname
- * - Otherwise, the last word is the surname
- * - Returns uppercase
- */
-export function extractSurname(name: string): string {
-	const stripped = name.replace(/\s*\([^)]*\)/g, '').trim();
-
-	if (stripped.includes(',')) {
-		return stripped.split(',')[0].trim().toUpperCase();
-	}
-
-	const parts = stripped.split(/\s+/);
-	return parts[parts.length - 1].toUpperCase();
-}
-
-/**
- * `extractSurname`'s mixed-case sibling (row 137): the same stripping rules, with the case the name was written in.
- * A page's file name reads `Mussorgsky - Sunless 1 - MELODY`, and the running header's uppercase would shout it.
- * It is not named `extractSurname`, since `composers-poets.ts` already carries one of that name and
- * `extractSurname` above is not edited (the header depends on its uppercase, `one-head-one-foot.test.ts`).
- * A test ties the two: this uppercased equals `extractSurname`.
- */
-export function extractSurnameCased(name: string): string {
-	const stripped = name.replace(/\s*\([^)]*\)/g, '').trim();
-
-	if (stripped.includes(',')) {
-		return stripped.split(',')[0].trim();
-	}
-
-	const parts = stripped.split(/\s+/);
-	return parts[parts.length - 1];
-}
 
 /**
  * Format a running header string for subsequent pages.

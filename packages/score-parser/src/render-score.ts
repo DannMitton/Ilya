@@ -61,6 +61,17 @@ export interface RenderScore {
 /** The derived id of an event in verse place `k`. */
 export const derivedId = (id: string, k: number): string => `${id}~v${k}`;
 
+const VERSE_TAG = /~v(\d+)/;
+
+/** The verse place a derived id carries; undefined for a bare id, which is the first pass. */
+export const versePlaceOf = (id: string): number | undefined => {
+	const k = VERSE_TAG.exec(id)?.[1];
+	return k === undefined ? undefined : Number(k);
+};
+
+/** The id of the note in the file that `id` is a copy of; a bare id is its own. A grace note's own tag (`~g1`) stays. */
+export const sourceIdOf = (id: string): string => id.replace(VERSE_TAG, '');
+
 const notated = (parsed: ParsedScore, flags: UnfoldFlag[] = [], declined?: 'id-shape'): RenderScore => ({
 	score: parsed,
 	bars: parsed.measures.map((m) => ({ source: m.index, place: 1, later: false })),
@@ -92,8 +103,8 @@ function repeatSpans(markers: ReturnType<typeof markersFromMeasures>): Array<{ s
 	const spans: Array<{ start: number; end: number }> = [];
 	let start = 0;
 	markers.forEach((m, i) => {
-		if (m.startRepeat) start = i;
-		if (m.endRepeat) {
+		if (m.repeatStart) start = i;
+		if (m.repeatEnd) {
 			spans.push({ start, end: i });
 			start = 0;
 		}
@@ -105,20 +116,20 @@ function repeatSpans(markers: ReturnType<typeof markersFromMeasures>): Array<{ s
 function planFromRepeats(parsed: ParsedScore, sung: number[], byBar: Map<number, Set<number>>): { plan?: Plan; flags: UnfoldFlag[] } {
 	const markers = markersFromMeasures(parsed.measures);
 	const hasEndings = markers.some((m) => m.endingPasses && m.endingPasses.length > 0);
-	const hasForward = markers.some((m) => m.startRepeat);
+	const hasForward = markers.some((m) => m.repeatStart);
 	const spans = repeatSpans(markers);
 	const wordsIn = (from: number, to: number, verse: number): boolean => {
 		for (let b = from; b <= to; b++) if (byBar.get(b)?.has(verse)) return true;
 		return false;
 	};
 	if (!hasEndings) {
-		// The pass count comes from the verses: a backward repeat plays `times` (default 2) at least.
+		// The pass count comes from the verses: a backward repeat plays `repeatTimes` (default 2) at least.
 		for (const sp of spans) {
 			const count = sung.filter((v) => wordsIn(sp.start, sp.end, v)).length;
-			markers[sp.end].times = Math.max(markers[sp.end].times ?? 2, count);
+			markers[sp.end].repeatTimes = Math.max(markers[sp.end].repeatTimes ?? 2, count);
 		}
 	} else if (!hasForward) {
-		markers[0].startRepeat = true; // a repeat from the top with endings: bar 0 takes the forward repeat (unfold.ts:215)
+		markers[0].repeatStart = true; // a repeat from the top with endings: bar 0 takes the forward repeat (unfold.ts:215)
 	}
 	const result = unfold(markers);
 	if (!result.ok) return { flags: [result.flag] };
@@ -203,10 +214,10 @@ export function renderScoreOf(parsed: ParsedScore): RenderScore {
 		path = 'stacked';
 	}
 	if (!plan) return notated(parsed, fromRepeats.flags);
-	return build(parsed, sung, plan, path, fromRepeats.flags);
+	return build(parsed, sung, byBar, plan, path, fromRepeats.flags);
 }
 
-function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScore['path'], flags: UnfoldFlag[]): RenderScore {
+function build(parsed: ParsedScore, sung: number[], wordsByBar: Map<number, Set<number>>, plan: Plan, path: RenderScore['path'], flags: UnfoldFlag[]): RenderScore {
 	const { printed } = plan;
 	const places = Math.max(...printed.map((p) => p.place));
 	const views = new Map<number, Map<number, VocalLineEvent[]>>();
@@ -296,7 +307,8 @@ function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScor
 			} else if (tie.type === 'start') {
 				delete ev.tied;
 			} else {
-				ev.tied = { type: 'stop', ...(tie.partnerEventId && partnerCopy(f.bar, tie.partnerEventId) ? { partnerEventId: partnerCopy(f.bar, tie.partnerEventId) } : {}) };
+				const copy = tie.partnerEventId && partnerCopy(f.bar, tie.partnerEventId);
+				ev.tied = { type: 'stop', ...(copy ? { partnerEventId: copy } : {}) };
 			}
 		} else if (tie.partnerEventId) {
 			const copy = partnerCopy(f.bar, tie.partnerEventId);
@@ -351,7 +363,6 @@ function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScor
 		return true;
 	});
 	const liveIds = new Set(flat.filter((f) => liveBar[f.bar]).map((f) => f.ev.id));
-	const wordsByBar = sungVersesByBar(parsed, new Set(sung));
 	const oneLine = (source: number): boolean => [...(wordsByBar.get(source) ?? [])].every((v) => v === sung[0]);
 	const liveVerse1Ids = new Set(flat.filter((f) => liveBar[f.bar] && oneLine(printed[f.bar].source)).map((f) => f.ev.id));
 	const firstOf = new Map<number, string>();

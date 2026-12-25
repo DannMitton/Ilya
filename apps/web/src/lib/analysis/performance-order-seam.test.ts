@@ -27,6 +27,7 @@ import {
 	type VowelResolver
 } from '@ilya/score-parser';
 import { buildWatchList } from './watchlist';
+import { scoreWith } from '../score/empty-score.support';
 
 const TS = { beats: 4, beatType: 4 } as const;
 const KS = { fifths: 0 } as const;
@@ -55,15 +56,12 @@ function note(id: string, measureIndex: number): VocalLineEvent {
 }
 
 function scoreOf(measures: Measure[]): ParsedScore {
-	return {
-		source: { format: 'musicxml', fidelity: 'native', origin: 'musicxml-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
+	return scoreWith({
 		measures,
 		keySignatures: [{ measureIndex: 0, signature: { ...KS } }],
 		timeSignatures: [{ measureIndex: 0, signature: { ...TS } }],
-		tempoMarkings: [],
 		vocalLine: measures.map((m) => note(`n${m.index}`, m.index))
-	};
+	});
 }
 
 const allA: VowelResolver = () => 'a';

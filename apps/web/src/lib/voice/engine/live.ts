@@ -97,18 +97,17 @@ import {
 } from './readiness';
 import { runCapture, type CaptureOutcome, type Picker } from './analyze';
 import { captureFileEnabled, holdCapture } from './capture-file';
+import { GATE_WINDOW_MS, MIC_FAILURES, SWEEP_MS } from './clock';
 import type { ExtractTrace } from './extract';
+import { dbg, fmt } from './live-debug';
+import { MicGraph } from './mic-graph';
+import { TakeBuffer } from './take-buffer';
 
-/** Preferred capture rate; the engine's FFT constants assume 44.1/48 kHz. */
-const TARGET_SR = 48000;
-/** Live-gate analysis window: 8 pulses at the 20 Hz floor need 0.4 s; 1.0 s gives margin. */
-const GATE_WINDOW_S = 1.0;
+const GATE_WINDOW_S = GATE_WINDOW_MS / 1000;
 /** Live-gate evaluation cadence. */
 const GATE_HOP_MS = 250;
 /** Audio kept from before the stable-fry confirm (the gate-settling window, spec §2). */
 const PREROLL_S = 0.5;
-/** The fixed sweep the capture screen's bar paces (spec §2). */
-const SWEEP_S = 3.0;
 /** Fixed trim from each end of the recorded buffer at analysis time (spec §2). */
 const TRIM_S = 0.5;
 /** Rolling retention while listening; keeps the 5 s ceiling unreachable. */
@@ -132,69 +131,6 @@ const QUIET_SETTLE_S = 0.25;
  * timeout, which was indeterminate and therefore undrawable.
  */
 
-const WORKLET_NAME = 'voice-capture-tap';
-/**
- * The worklet source, inlined so no static asset needs placing. It batches
- * the render quantum (128 samples) into 2048-sample posts, about 23
- * messages per second instead of 375. The partial tail buffer at stop is
- * discarded (under 43 ms), which the 500 ms end trim swallows anyway.
- */
-const WORKLET_SRC = `
-class VoiceCaptureTap extends AudioWorkletProcessor {
-	constructor() {
-		super();
-		this.buf = new Float32Array(2048);
-		this.n = 0;
-	}
-	process(inputs) {
-		const ch = inputs[0] && inputs[0][0];
-		if (ch) {
-			let i = 0;
-			while (i < ch.length) {
-				const take = Math.min(ch.length - i, 2048 - this.n);
-				this.buf.set(ch.subarray(i, i + take), this.n);
-				this.n += take;
-				i += take;
-				if (this.n === 2048) {
-					this.port.postMessage(this.buf.slice(0));
-					this.n = 0;
-				}
-			}
-		}
-		return true;
-	}
-}
-registerProcessor('${WORKLET_NAME}', VoiceCaptureTap);
-`;
-
-/**
- * TEMPORARY diagnostic switch (2026-07-02): logs the capture pipeline to the
- * browser console so the gate's behaviour can be read on real devices and
- * rooms. Flip to false (or strip the dbg calls) once the gate is tuned.
- */
-const DEBUG = true;
-function dbg(...args: unknown[]): void {
-	if (DEBUG) console.info('[voice-live]', ...args);
-}
-function fmt(x: number | null, digits = 2): string {
-	return x === null || Number.isNaN(x) ? 'n/a' : x.toFixed(digits);
-}
-
-/** The failures that release the microphone even inside a visit: there is nothing live to keep. */
-const MIC_FAILURES: readonly string[] = ['MIC_PERMISSION_DENIED', 'MIC_NOT_FOUND', 'NO_AUDIO_INPUT'];
-
-/** Map a getUserMedia rejection onto the locked CaptureError vocabulary. */
-function mapMicError(e: unknown): CaptureError {
-	const name = e instanceof DOMException || e instanceof Error ? e.name : '';
-	if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError')
-		return { code: 'MIC_PERMISSION_DENIED', message: 'Microphone permission was denied.' };
-	if (name === 'NotFoundError' || name === 'OverconstrainedError' || name === 'DevicesNotFoundError')
-		return { code: 'MIC_NOT_FOUND', message: 'No microphone was found.' };
-	if (name === 'NotReadableError' || name === 'AbortError' || name === 'TrackStartError')
-		return { code: 'NO_AUDIO_INPUT', message: 'The microphone could not be read.' };
-	return { code: 'EXTRACTION_FAILED', message: 'Microphone setup failed.', cause: e };
-}
-
 export class LiveCaptureSession implements CaptureSession {
 	/** Which picker reads the take: `path` unless the address says `?measure=shipped` or `?measure=open` (`chart/measure-switch.ts`). */
 	constructor(private readonly picker: Picker = 'path') {}
@@ -205,25 +141,16 @@ export class LiveCaptureSession implements CaptureSession {
 	private active = false;
 	/** A visit is open (`openVisit()`): the stream and the context outlive a run. */
 	private visit = false;
-	/** This visit has called `getUserMedia` (session contract, `micRequested`). Cleared by `closeVisit()`. */
-	private asked = false;
 	get micRequested(): boolean {
-		return this.asked;
+		return this.mic.asked;
 	}
-	/** The held graph is whole: its source is connected to its tap. Set only once the graph is built; a cancel during `resume()` or `buildTap()` leaves it false. */
-	private graphReady = false;
 	private recording = false;
 	private handlers: CaptureHandlers | null = null;
 	/** Set for a readiness run instead of `handlers`; never both at once. */
 	private readinessHandlers: ReadinessHandlers | null = null;
-	private stream: MediaStream | null = null;
-	private ctx: AudioContext | null = null;
-	private srcNode: MediaStreamAudioSourceNode | null = null;
-	private tapNode: AudioNode | null = null;
-	private sinkNode: GainNode | null = null;
-	private sampleRate = TARGET_SR;
-	private chunks: Float32Array[] = [];
-	private chunkSamples = 0;
+	/** The block handler reads the generation when it is called: a graph kept across runs belongs to whichever run is current, and `onChunk` drops what arrives between runs. */
+	private readonly mic = new MicGraph((data) => this.onChunk(this.gen, data));
+	private readonly take = new TakeBuffer();
 	private loggedFirstChunk = false;
 	private gateTimer: ReturnType<typeof setInterval> | null = null;
 	private stopTimer: ReturnType<typeof setTimeout> | null = null;
@@ -288,12 +215,12 @@ export class LiveCaptureSession implements CaptureSession {
 	openVisit(): void {
 		this.visit = true;
 		// Inside the Start tap (a user gesture): a context the system suspended between takes is resumed here, because start() itself runs later, from a timer.
-		if (this.ctx && this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
+		this.mic.wake();
 	}
 
 	closeVisit(): void {
 		this.visit = false;
-		this.asked = false;
+		this.mic.asked = false;
 		this.gen++;
 		this.endRun(true);
 	}
@@ -340,89 +267,14 @@ export class LiveCaptureSession implements CaptureSession {
 	}
 
 	/**
-	 * Acquire the microphone and stand up the graph. Shared by both drivers:
-	 * one owner of getUserMedia, which is the whole reason Option A was ruled.
-	 * Returns false when the run has failed or been superseded, in which case
-	 * the caller must do nothing further.
+	 * Acquire the microphone for this run. Shared by both drivers: one owner of getUserMedia, which is the whole reason Option A was
+	 * ruled. Returns false when the run has failed or been superseded, in which case the caller must do nothing further.
 	 */
 	private async acquire(gen: number): Promise<boolean> {
-		if (this.stream && this.ctx) {
-			// A visit keeps the graph between runs. Reuse it while it is whole, its track is live, and its context is open; otherwise (a call, a headset
-			// pulled, an interruption, a run cancelled before the graph was built) let it go and acquire again.
-			if (this.graphReady && this.stream.getAudioTracks()[0]?.readyState === 'live' && this.ctx.state !== 'closed') {
-				try {
-					if (this.ctx.state === 'suspended') await this.ctx.resume();
-				} catch {
-					// Best-effort, as below.
-				}
-				return gen === this.gen;
-			}
-			this.releaseGraph();
-		}
-		let stream: MediaStream;
-		try {
-			const md = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
-			if (!md?.getUserMedia) {
-				this.fail(gen, {
-					code: 'MIC_NOT_FOUND',
-					message: 'Microphone capture is not available in this browser context.'
-				});
-				return false;
-			}
-			this.asked = true;
-			stream = await md.getUserMedia({
-				audio: {
-					echoCancellation: false,
-					noiseSuppression: false,
-					autoGainControl: false,
-					channelCount: 1
-				}
-			});
-		} catch (e) {
-			this.fail(gen, mapMicError(e));
-			return false;
-		}
-		if (gen !== this.gen) {
-			for (const t of stream.getTracks()) t.stop();
-			return false;
-		}
-		this.stream = stream;
-		const track = stream.getAudioTracks()[0];
-		dbg('mic acquired:', track?.label ?? '(unlabelled)');
-		dbg('track settings:', JSON.stringify(track?.getSettings() ?? {}));
-
-		let ctx: AudioContext;
-		try {
-			ctx = new AudioContext({ sampleRate: TARGET_SR });
-		} catch {
-			ctx = new AudioContext();
-		}
-		this.ctx = ctx;
-		this.sampleRate = ctx.sampleRate;
-		dbg('audio context: sampleRate', ctx.sampleRate, 'state', ctx.state);
-		try {
-			if (ctx.state === 'suspended') await ctx.resume();
-		} catch {
-			// Best-effort; the two-tap arming means a user gesture preceded this.
-		}
-		if (gen !== this.gen) return false;
-
-		try {
-			this.srcNode = ctx.createMediaStreamSource(stream);
-			this.sinkNode = ctx.createGain();
-			this.sinkNode.gain.value = 0; // capture-only: the mic must never be audible
-			this.sinkNode.connect(ctx.destination);
-			const tap = await this.buildTap(ctx);
-			if (gen !== this.gen) return false;
-			this.tapNode = tap;
-			this.srcNode.connect(tap);
-			tap.connect(this.sinkNode);
-			this.graphReady = true;
-		} catch (e) {
-			this.fail(gen, { code: 'EXTRACTION_FAILED', message: 'Audio capture setup failed.', cause: e }, true);
-			return false;
-		}
-		return true;
+		const got = await this.mic.acquire(() => gen === this.gen);
+		if (got === 'ready') return gen === this.gen;
+		if (got !== 'superseded') this.fail(gen, got.error, got.force);
+		return false;
 	}
 
 	private async run(gen: number, vowel: Vowel, voiceType: VoiceType | undefined): Promise<void> {
@@ -441,28 +293,27 @@ export class LiveCaptureSession implements CaptureSession {
 	/** The readiness driver: bank the quiet second, then listen for the fry. */
 	private async runReadiness(gen: number): Promise<void> {
 		if (!(await this.acquire(gen))) return;
-		const need = Math.floor((QUIET_SETTLE_S + QUIET_S) * this.sampleRate);
-		const want = Math.floor(QUIET_S * this.sampleRate);
+		const need = Math.floor((QUIET_SETTLE_S + QUIET_S) * this.mic.sampleRate);
+		const want = Math.floor(QUIET_S * this.mic.sampleRate);
 		this.quietTimer = setInterval(() => {
 			if (gen !== this.gen || !this.active) return;
-			if (this.chunkSamples < need) {
-				dbg('readiness quiet: buffering', this.chunkSamples, '/', need, 'samples');
+			if (this.take.samples < need) {
+				dbg('readiness quiet: buffering', this.take.samples, '/', need, 'samples');
 				return;
 			}
 			if (this.quietTimer) {
 				clearInterval(this.quietTimer);
 				this.quietTimer = null;
 			}
-			this.quietBuf = this.tail(want);
+			this.quietBuf = this.take.tail(want);
 			// The reference for every presence test below (E.26). Measured once
 			// here rather than per hop, because this buffer never changes again.
-			this.quietPower = bandPower(this.quietBuf, this.sampleRate);
+			this.quietPower = bandPower(this.quietBuf, this.mic.sampleRate);
 			// Start the fry side from an empty buffer, so no ambient audio can
 			// leak into the sample that supplies the signal side of the ratio.
-			this.chunks = [];
-			this.chunkSamples = 0;
+			this.take.clear();
 			dbg(
-				'readiness: quiet second banked,', want, 'samples at', this.sampleRate, 'Hz',
+				'readiness: quiet second banked,', want, 'samples at', this.mic.sampleRate, 'Hz',
 				'| quiet band power', this.quietPower === null ? 'n/a' : this.quietPower.toExponential(3)
 			);
 			this.readinessHandlers?.onQuiet();
@@ -474,8 +325,7 @@ export class LiveCaptureSession implements CaptureSession {
 			this.prepTimer = setTimeout(() => {
 				if (gen !== this.gen || !this.active) return;
 				// Discard the countdown's audio so the capture window starts clean.
-				this.chunks = [];
-				this.chunkSamples = 0;
+				this.take.clear();
 				dbg('readiness: countdown over; fry capture window open for', READINESS_CAPTURE_MS, 'ms');
 				this.gateTimer = setInterval(() => this.readinessTick(gen), GATE_HOP_MS);
 				this.listenTimer = setTimeout(() => {
@@ -487,82 +337,29 @@ export class LiveCaptureSession implements CaptureSession {
 		}, GATE_HOP_MS);
 	}
 
-	/** AudioWorklet tap, with a ScriptProcessorNode fallback. */
-	private async buildTap(ctx: AudioContext): Promise<AudioNode> {
-		// The handler reads the generation when it is called, not when it is built: a graph kept across runs belongs to whichever run is
-		// current, and `onChunk` drops everything that arrives between runs (`active` is false then).
-		if (typeof AudioWorkletNode === 'function' && ctx.audioWorklet) {
-			try {
-				const url = URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'application/javascript' }));
-				try {
-					await ctx.audioWorklet.addModule(url);
-				} finally {
-					URL.revokeObjectURL(url);
-				}
-				const node = new AudioWorkletNode(ctx, WORKLET_NAME, {
-					numberOfInputs: 1,
-					numberOfOutputs: 1,
-					outputChannelCount: [1]
-				});
-				node.port.onmessage = (ev: MessageEvent) => this.onChunk(this.gen, ev.data as Float32Array);
-				dbg('tap: AudioWorklet');
-				return node;
-			} catch {
-				// Fall through to the ScriptProcessor path.
-			}
-		}
-		const node = ctx.createScriptProcessor(4096, 1, 1);
-		node.onaudioprocess = (ev: AudioProcessingEvent) =>
-			this.onChunk(this.gen, new Float32Array(ev.inputBuffer.getChannelData(0)));
-		dbg('tap: ScriptProcessor fallback');
-		return node;
-	}
-
 	private onChunk(gen: number, data: Float32Array): void {
 		if (gen !== this.gen || !this.active) return;
 		if (!this.loggedFirstChunk) {
 			this.loggedFirstChunk = true;
 			dbg('first audio chunk received:', data.length, 'samples');
 		}
-		this.chunks.push(data);
-		this.chunkSamples += data.length;
-		if (!this.recording) this.trimToTail(Math.floor(LISTEN_RETAIN_S * this.sampleRate));
-	}
-
-	/** Drop whole chunks from the front until at most `cap` samples remain. */
-	private trimToTail(cap: number): void {
-		while (this.chunks.length > 1 && this.chunkSamples - this.chunks[0].length >= cap) {
-			this.chunkSamples -= this.chunks[0].length;
-			this.chunks.shift();
-		}
-	}
-
-	/** Assemble the trailing `n` samples into a Float64Array. */
-	private tail(n: number): Float64Array {
-		const out = new Float64Array(n);
-		let need = n;
-		for (let ci = this.chunks.length - 1; ci >= 0 && need > 0; ci--) {
-			const c = this.chunks[ci];
-			const take = Math.min(need, c.length);
-			for (let i = 0; i < take; i++) out[need - take + i] = c[c.length - take + i];
-			need -= take;
-		}
-		return out;
+		this.take.push(data);
+		if (!this.recording) this.take.trimToTail(Math.floor(LISTEN_RETAIN_S * this.mic.sampleRate));
 	}
 
 	/** The live stable-fry gate: engine spec §3 on the trailing window. */
 	private gateTick(gen: number, vowel: Vowel, voiceType: VoiceType | undefined): void {
 		if (gen !== this.gen || !this.active || this.recording) return;
-		const win = Math.floor(GATE_WINDOW_S * this.sampleRate);
-		if (this.chunkSamples < win) {
-			dbg('gate: buffering', this.chunkSamples, '/', win, 'samples');
+		const win = Math.floor(GATE_WINDOW_S * this.mic.sampleRate);
+		if (this.take.samples < win) {
+			dbg('gate: buffering', this.take.samples, '/', win, 'samples');
 			return;
 		}
-		const y = this.tail(win);
+		const y = this.take.tail(win);
 		let sumSq = 0;
 		for (let i = 0; i < y.length; i++) sumSq += y[i] * y[i];
 		const rms = Math.sqrt(sumSq / y.length);
-		const det = detect(y, this.sampleRate);
+		const det = detect(y, this.mic.sampleRate);
 		this.lastFailed = det.failed;
 		dbg(
 			'gate: rms', rms.toFixed(4),
@@ -590,10 +387,10 @@ export class LiveCaptureSession implements CaptureSession {
 			clearTimeout(this.listenTimer);
 			this.listenTimer = null;
 		}
-		this.trimToTail(Math.floor(PREROLL_S * this.sampleRate));
+		this.take.trimToTail(Math.floor(PREROLL_S * this.mic.sampleRate));
 		dbg('stable fry confirmed; sweep started');
 		this.handlers?.onStableFry();
-		this.stopTimer = setTimeout(() => this.finish(gen, vowel, voiceType), SWEEP_S * 1000);
+		this.stopTimer = setTimeout(() => this.finish(gen, vowel, voiceType), SWEEP_MS);
 	}
 
 	/**
@@ -604,20 +401,20 @@ export class LiveCaptureSession implements CaptureSession {
 	 */
 	private readinessTick(gen: number): void {
 		if (gen !== this.gen || !this.active) return;
-		const win = Math.floor(GATE_WINDOW_S * this.sampleRate);
-		if (this.chunkSamples < win) {
-			dbg('readiness gate: buffering', this.chunkSamples, '/', win, 'samples');
+		const win = Math.floor(GATE_WINDOW_S * this.mic.sampleRate);
+		if (this.take.samples < win) {
+			dbg('readiness gate: buffering', this.take.samples, '/', win, 'samples');
 			return;
 		}
-		const y = this.tail(win);
-		const det = detect(y, this.sampleRate);
+		const y = this.take.tail(win);
+		const det = detect(y, this.mic.sampleRate);
 		this.lastFailed = det.failed;
 		// Is anything happening at all? (E.26.) The detector answers "at what
 		// rate", never "is there a voice", and on 2026-08-04 it answered the
 		// first question about a silent room and was believed. The room ratio
 		// is the instrument for the second question, and we already hold both
 		// sides of it here.
-		const snr = roomSnrDb(this.quietPower, bandPower(y, this.sampleRate));
+		const snr = roomSnrDb(this.quietPower, bandPower(y, this.mic.sampleRate));
 		const heard = classifyFryPresence(snr);
 		dbg(
 			'readiness gate: pulses', det.nPulses,
@@ -648,7 +445,7 @@ export class LiveCaptureSession implements CaptureSession {
 		const handlers = this.readinessHandlers;
 		const quiet = this.quietBuf;
 		const fry = this.fryBuf;
-		const sr = this.sampleRate;
+		const sr = this.mic.sampleRate;
 		const failed = this.lastFailed;
 		// Terminal before any callback, so a cancel() issued from inside a
 		// callback is a no-op rather than a spurious CANCELLED.
@@ -674,20 +471,13 @@ export class LiveCaptureSession implements CaptureSession {
 	private finish(gen: number, vowel: Vowel, voiceType: VoiceType | undefined): void {
 		if (gen !== this.gen || !this.active) return;
 		const handlers = this.handlers;
-		const sr = this.sampleRate;
-		const chunks = this.chunks;
-		const total = this.chunkSamples;
+		const sr = this.mic.sampleRate;
+		const full = this.take.tail(this.take.samples);
 		// Terminal before any callback, so a cancel() issued from inside a
 		// callback is a no-op rather than a spurious CANCELLED.
 		this.endRun();
 
-		dbg('sweep complete; analysing', total, 'samples at', sr, 'Hz');
-		const full = new Float64Array(total);
-		let off = 0;
-		for (const c of chunks) {
-			full.set(c, off);
-			off += c.length;
-		}
+		dbg('sweep complete; analysing', full.length, 'samples at', sr, 'Hz');
 		const trim = Math.floor(TRIM_S * sr);
 		if (full.length <= 2 * trim) {
 			handlers?.onError({
@@ -742,8 +532,7 @@ export class LiveCaptureSession implements CaptureSession {
 		this.recording = false;
 		this.handlers = null;
 		this.readinessHandlers = null;
-		this.chunks = [];
-		this.chunkSamples = 0;
+		this.take.clear();
 		this.quietBuf = null;
 		this.quietPower = null;
 		this.fryBuf = null;
@@ -757,7 +546,7 @@ export class LiveCaptureSession implements CaptureSession {
 	 */
 	private releaseAudio(force = false): void {
 		this.stopTimers();
-		if (force || !this.visit) this.releaseGraph();
+		if (force || !this.visit) this.mic.release();
 	}
 
 	private stopTimers(): void {
@@ -781,41 +570,5 @@ export class LiveCaptureSession implements CaptureSession {
 			clearTimeout(this.listenTimer);
 			this.listenTimer = null;
 		}
-	}
-
-	/** Release the graph, the tracks, and the context. */
-	private releaseGraph(): void {
-		this.graphReady = false;
-		if (this.tapNode) {
-			// typeof guard first: on the ScriptProcessor fallback path the
-			// AudioWorkletNode global may not exist, and a bare instanceof
-			// against undefined throws.
-			if (typeof AudioWorkletNode === 'function' && this.tapNode instanceof AudioWorkletNode)
-				this.tapNode.port.onmessage = null;
-			if ('onaudioprocess' in this.tapNode)
-				(this.tapNode as ScriptProcessorNode).onaudioprocess = null;
-		}
-		try {
-			this.srcNode?.disconnect();
-		} catch {
-			// already disconnected
-		}
-		try {
-			this.tapNode?.disconnect();
-		} catch {
-			// already disconnected
-		}
-		try {
-			this.sinkNode?.disconnect();
-		} catch {
-			// already disconnected
-		}
-		if (this.stream) for (const t of this.stream.getTracks()) t.stop();
-		if (this.ctx && this.ctx.state !== 'closed') void this.ctx.close().catch(() => undefined);
-		this.stream = null;
-		this.ctx = null;
-		this.srcNode = null;
-		this.tapNode = null;
-		this.sinkNode = null;
 	}
 }

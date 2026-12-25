@@ -11,37 +11,20 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { collectScoreWords, scoreWordsText } from './score-words';
 import { findCliticFolds, seatCliticFolds } from './clitic-seat';
 import { buildSlotQueue, type PairingMap } from './pairings';
 import { seatScoreWords } from './score-seat';
 import type { LineData } from '$lib/types';
+import { fixtureScore } from './ingestion/parse-score.support';
 
 const NBSP = ' ';
 
-const xml = readFileSync(
-	fileURLToPath(new URL('./ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)),
-	'utf8',
-);
 /** Sunless 1 as Finale printed it, the lone «в»: the tests of the clitic fold read it (allow-listed in `ingestion/fixture-rule.test.ts`). */
-const loneV = readFileSync(
-	fileURLToPath(new URL('./ingestion/fixtures/sunless-01-finale-lone-v.musicxml', import.meta.url)),
-	'utf8',
-);
-
-async function parse(source = xml): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({
-		format: 'musicxml',
-		data: parseXml(source) as unknown as Document,
-		sourcePath: 'sunless-01-engraved.musicxml',
-	});
-	return res.score;
-}
+const LONE_V = 'sunless-01-finale-lone-v.musicxml';
+const ENGRAVED = 'sunless-01-engraved.musicxml';
 
 /** The poem the box is filled with, transcribed the way `runPipeline` does. */
 function poemLines(score: ParsedScore): LineData[] {
@@ -63,7 +46,7 @@ function arrive(score: ParsedScore, lines: LineData[]): PairingMap {
 
 describe('N.134 the fill text', () => {
 	it('is 39 words, beginning with the first line of the poem, punctuation included', async () => {
-		const text = scoreWordsText(collectScoreWords(await parse(), 1));
+		const text = scoreWordsText(collectScoreWords(await fixtureScore(ENGRAVED), 1));
 		// 38 tokens, 39 words: «в бьющемся» is one token joined by U+00A0, as the extract's cell «в\u00A0бью» has it (step 10).
 		expect(text.split(' ')).toHaveLength(38);
 		expect(text.startsWith('Комнатка тесная, тихая, милая;')).toBe(true);
@@ -75,7 +58,7 @@ describe('N.134 the fill text', () => {
 
 describe('N.134 seating from the score, on the engraved Sunless no. 1', () => {
 	it('places every slot of the poem exactly once', async () => {
-		const score = await parse();
+		const score = await fixtureScore(ENGRAVED);
 		const lines = poemLines(score);
 		const queue = buildSlotQueue(lines);
 		expect(queue).toHaveLength(96);
@@ -85,7 +68,7 @@ describe('N.134 seating from the score, on the engraved Sunless no. 1', () => {
 	});
 
 	it('copies the file mapping before the clitic, carrying the file punctuation', async () => {
-		const score = await parse(loneV);
+		const score = await fixtureScore(LONE_V);
 		const map = arrive(score, poemLines(score));
 		const words = collectScoreWords(score, 1);
 		const fold = findCliticFolds(score)[0];
@@ -110,7 +93,7 @@ describe('N.134 seating from the score, on the engraved Sunless no. 1', () => {
 	});
 
 	it('leaves the clitic run as the fold ruled it, the last note undecided', async () => {
-		const score = await parse(loneV);
+		const score = await fixtureScore(LONE_V);
 		const map = arrive(score, poemLines(score));
 		const fold = findCliticFolds(score)[0];
 		const p = map[fold.cliticEventId];
@@ -120,7 +103,7 @@ describe('N.134 seating from the score, on the engraved Sunless no. 1', () => {
 	});
 
 	it('run on its own, puts the fused slot on the note the file gave бью', async () => {
-		const score = await parse(loneV);
+		const score = await fixtureScore(LONE_V);
 		const { map, seated, withheld } = seatScoreWords(score, {}, poemLines(score));
 		// The file's last word «одинокая.» now has 5 cells for its 5 slots, so it is
 		// seated like every other word and nothing is withheld.
@@ -136,7 +119,7 @@ describe('N.134 seating from the score, on the engraved Sunless no. 1', () => {
 	});
 
 	it('never overwrites a decided note, and never seats a slot twice', async () => {
-		const score = await parse();
+		const score = await fixtureScore(ENGRAVED);
 		const lines = poemLines(score);
 		const first = collectScoreWords(score, 1)[0].cells[0].eventId;
 		const decided: PairingMap = { [first]: { kind: 'melisma' } };
@@ -148,7 +131,7 @@ describe('N.134 seating from the score, on the engraved Sunless no. 1', () => {
 	});
 
 	it('withholds a word whose two counts disagree, and seats the rest', async () => {
-		const score = await parse();
+		const score = await fixtureScore(ENGRAVED);
 		const lines = poemLines(score);
 		// Комнатка, with its engine syllables cut from three to two.
 		const [w0, ...rest] = lines[0].words;
@@ -164,7 +147,7 @@ describe('N.134 seating from the score, on the engraved Sunless no. 1', () => {
 	});
 
 	it('seats nothing against a poem that is not the score text', async () => {
-		const score = await parse();
+		const score = await fixtureScore(ENGRAVED);
 		const other = processText('Я помню чудное мгновенье', { language: 'en' });
 		const { map, seated } = seatScoreWords(score, {}, other);
 		expect(seated).toBe(0);

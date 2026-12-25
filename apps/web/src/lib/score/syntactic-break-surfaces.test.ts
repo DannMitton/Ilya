@@ -6,22 +6,22 @@
  * a separate field (`IntakeViews.svelte:72-73`), so Poem has no test here.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, analyzeScore, demoProfile, renderAnalyzedStaff, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
+import { analyzeScore, renderAnalyzedStaff, type ParsedScore } from '@ilya/score-parser';
+import { demoProfile } from '@ilya/score-parser/src/demo-fixture';
 import { processText } from '$lib/pipeline';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import { comparePoem, layOutLikePoem, lyricsSegments, poemSegments } from '$lib/text/poem-compare';
 import { sameWords } from '$lib/text/same-words';
 import { proposeName } from '$lib/library/songs';
-import { loadRealData, wordsOf } from '$lib/syntactic-break.support';
+import { wordsOf } from '$lib/syntactic-break.support';
 import { buildSlotQueue, drawPairings, firstPass, type DrawSwitches } from './pairings';
 import { buildUnderlayResolvers } from './vowel-resolver';
 import { rekeySeatsToLines, seatScoreWords } from './score-seat';
+import { loadShardDictionary } from '../shipped-dictionary.support';
+import { musicxmlParser } from './ingestion/parse-score.support';
 
-beforeAll(loadRealData, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const OFF: DrawSwitches = { openSyllabification: false, reconstitution: false };
 const ON: DrawSwitches = { openSyllabification: true, reconstitution: true };
@@ -134,10 +134,6 @@ const sunless04Shape = `<?xml version="1.0" encoding="UTF-8"?>
 ${note('C', 'я')}${note('D', '#')}${note('E', 'на')}${note('F', 'прав', 'begin')}${note('G', 'ду', 'end')}
 </measure></part></score-partwise>`;
 
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const inertReader: ScoreReader = { convert: async () => { throw new Error('not reached'); }, dispose: () => {} };
 const deps: IngestDeps = { scoreReader: inertReader, musicxmlParser };
 

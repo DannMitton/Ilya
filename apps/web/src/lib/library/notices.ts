@@ -20,7 +20,7 @@
  */
 import type { KeyValueStore } from './driver';
 import { formatBytes, type StorageReading } from './quota';
-import type { FailureReason } from './types';
+import type { FailureReason } from '../storage-outcome';
 
 /**
  * One sentence to draw, named by its dictionary key.
@@ -218,14 +218,16 @@ export function drawerNotices(input: {
 }
 
 /**
- * Fill a notice's `%s` slots, in order.
+ * Which lines must be seen now, and which can wait in the drawer.
  *
- * HERE RATHER THAN IN THE PAGE because `String.prototype.replace` takes the
- * FIRST match only, so a two-slot string needs two calls and a page that
- * forgets the second draws a raw `%s` at the singer. One loop, one place.
+ * A failed save tells the singer that work on screen will be lost. It stood at the foot of the VOICE band, and a closed
+ * band drew nothing, so the one sentence that matters most was the easiest to miss (2026-12-24). Every line is urgent
+ * except the browser's general habit of deleting old storage, which is true every day and stays where it was.
  */
-export function fillNotice(sentence: string, args: readonly string[] = []): string {
-	let filled = sentence;
-	for (const arg of args) filled = filled.replace('%s', arg);
-	return filled;
+export function splitNotices(lines: readonly NoticeLine[]): { urgent: NoticeLine[]; quiet: NoticeLine[] } {
+	const isQuiet = (line: NoticeLine): boolean => line.key === 'storage.evictionRisk';
+	return { urgent: lines.filter((line) => !isQuiet(line)), quiet: lines.filter(isQuiet) };
 }
+
+/** Fill a notice's `%s` slots, in order. The page's name for `fillSlots`. */
+export { fillSlots as fillNotice } from '$lib/phrasing';

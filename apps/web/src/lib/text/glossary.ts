@@ -20,7 +20,7 @@
  * is refused. The copy of the failure test is deliberate, as that file's is.
  */
 import type { Language } from '$lib/i18n';
-import type { Outcome } from '$lib/library/types';
+import { storageFailure, type Outcome } from '$lib/storage-outcome';
 import { glossAnchorForm } from './gloss-survival';
 
 export const GLOSSARY_KEY = 'ilya.glossary.v1';
@@ -103,9 +103,6 @@ export function writeGlossary(storage: Pick<Storage, 'setItem'> | undefined, ent
 		storage.setItem(GLOSSARY_KEY, serializeGlossary(entries));
 		return { ok: true };
 	} catch (err) {
-		return {
-			ok: false,
-			reason: err instanceof DOMException && (err.name === 'QuotaExceededError' || err.code === 22) ? 'quota-exceeded' : 'write-failed',
-		};
+		return { ok: false, reason: storageFailure(err) };
 	}
 }

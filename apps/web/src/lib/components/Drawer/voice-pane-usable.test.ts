@@ -19,7 +19,7 @@ describe('the closed Voice band and the pane follow the usable readings', () => 
 
 	/* The page is the one reader of the count: the band's line and the pane's sentence. Neither may count raw keys again; the wider test the wizard's opening phase uses is `hasAnyReadings`, named. */
 	it('is wired in the page from one function', () => {
-		const page = readFileSync('src/routes/+page.svelte', 'utf8');
+		const page = readFileSync(new URL('../../../routes/+page.svelte', import.meta.url), 'utf8');
 		expect(page).toMatch(/usable=\{usableReadingCount\(voiceFormants\)\}/);
 		expect(page).toMatch(/usableReadingCount\(voiceFormants\),\s+VOWELS\.length/);
 		expect(page).toMatch(/hasStoredReading=\{hasAnyReadings\(voiceFormants\)\}/);

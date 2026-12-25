@@ -10,12 +10,11 @@
  *     reductionPosttonic, interpalatal)
  *   - regression-cases.md (Sections 1.1, 1.8, 2.1, 2.3, 4.1, 4.3, 4.5, 4.7, 4.8)
  */
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   GraysonEngine,
   transcribeWord,
-  setStressDictionary,
-  setSingerSupplement,
 } from '../src/index';
 
 // ─────────────────────────────────────────────────────────────────────
@@ -85,12 +84,12 @@ const TEST_SUPPLEMENT: Record<string, any> = {
 describe('Task 7a: Stress and Vowels', () => {
 
   beforeEach(() => {
-    setStressDictionary(TEST_DICTIONARY);
+    setDictionary(TEST_DICTIONARY);
     setSingerSupplement(TEST_SUPPLEMENT);
   });
 
   afterEach(() => {
-    setStressDictionary({});
+    setDictionary({});
     setSingerSupplement({});
   });
 
@@ -190,7 +189,7 @@ describe('Task 7a: Stress and Vowels', () => {
   describe('stress assignment: unknown cascade (regression 1.8)', () => {
 
     it('uses cardinal vowels when word is not in dictionary', () => {
-      setStressDictionary({});
+      setDictionary({});
       setSingerSupplement({});
       const result = transcribeWord('\u043C\u0443\u0437\u044B\u043A\u0430');
       expect(result.ipa).not.toContain('\u02C8');
@@ -200,7 +199,7 @@ describe('Task 7a: Stress and Vowels', () => {
     });
 
     it('uses cardinal vowels for missing-stress words from regression 2.3', () => {
-      setStressDictionary({});
+      setDictionary({});
       setSingerSupplement({});
       const result = transcribeWord('\u043F\u0440\u0438\u0440\u043E\u0434\u0430');
       expect(result.ipa).not.toContain('\u02C8');

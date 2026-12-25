@@ -13,6 +13,7 @@
 	import TextFitProbe from './TextFitProbe.svelte';
 	import TitlePage from './TitlePage.svelte';
 	import SubsequentPage from './SubsequentPage.svelte';
+	import type { WordDrawing } from './VerseLine.svelte';
 	import type { EmptyTextNotice } from '$lib/one-action';
 	import type { InputView } from '$lib/text/input-views.svelte';
 
@@ -103,6 +104,11 @@
 	const wholeLegend = $derived(buildProvenanceLegend(lines, language, spotReconstitution, false, glossOverrides));
 	const wholeCredit = $derived(showsRichterIpa(lines));
 
+	/** What a word's width depends on. */
+	const measuredDrawing = $derived<WordDrawing>({ notationPrefs, language, showStressDiacritics, spotReconstitution, glossOverrides });
+	/** How the pages draw a word: the same, and what marks it. */
+	const drawing = $derived<WordDrawing>({ ...measuredDrawing, mutedWords, onwordclick, selectedKey });
+
 	/** What the measurement depends on besides `lines`: anything that can change a word's width. */
 	const drawn = $derived(JSON.stringify([language, showStressDiacritics, pageSize, notationPrefs, [...glossOverrides], [...spotReconstitution]]));
 	$effect(() => {
@@ -161,7 +167,7 @@
 		<PageFooter pageNumber={1} {totalPages} {language} legendItems={wholeLegend} richterCredit={wholeCredit} onheightchange={(h) => (footerMeasured = h)} />
 	</div>
 	{#if requests.length > 0}
-		<TextFitProbe pieces={requests} pageWidth={dims.width} {notationPrefs} {language} {showStressDiacritics} {spotReconstitution} {glossOverrides} onmeasured={handleMeasured} />
+		<TextFitProbe pieces={requests} pageWidth={dims.width} drawing={measuredDrawing} onmeasured={handleMeasured} />
 	{/if}
 	{#each pages as page, i}
 		{@const pageLines = page.lines}
@@ -173,18 +179,12 @@
 		{#if i === 0}
 			<TitlePage
 				lines={pageLines}
-				{notationPrefs}
 				{language}
+				{drawing}
 				{metadata}
 				{pageSize}
 				{totalPages}
 				{legendItems}
-				{showStressDiacritics}
-				{spotReconstitution}
-				{glossOverrides}
-				{mutedWords}
-				{onwordclick}
-				{selectedKey}
 				{witness}
 				documentHasLines={lines.length > 0}
 				contentTop={contentTopOf(0)}
@@ -198,19 +198,13 @@
 		{:else}
 			<SubsequentPage
 				lines={pageLines}
-				{notationPrefs}
 				{language}
+				{drawing}
 				{pageSize}
 				pageNumber={i + 1}
 				{totalPages}
 				{runningHeader}
 				{legendItems}
-				{showStressDiacritics}
-				{spotReconstitution}
-				{glossOverrides}
-				{mutedWords}
-				{onwordclick}
-				{selectedKey}
 				{witness}
 				documentHasLines={lines.length > 0}
 				contentTop={contentTopOf(i)}

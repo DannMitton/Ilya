@@ -7,10 +7,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { completeTriplets, conventionalSpace, readMetre } from './triplets';
 import { joinPages } from './join-pages';
+import { parseScoreText } from '../score/ingestion/parse-score.support';
 
 const C44 = { beats: 4, beatType: 4 };
 const n = (type: string, duration: number, extra = '') =>
@@ -257,7 +256,7 @@ describe('the triplet check inside joinPages', () => {
 		// The first bar states the metre, so it is left alone: the second page's bars are the ones changed.
 		expect(out).not.toContain('time-modification');
 		const two = joinPages([page(`<measure number="1">${head}${n('whole', 8)}</measure>`), page(`<measure number="1">${n('half', 4)}${n('quarter', 2)}${n('half', 4)}${n('quarter', 2)}</measure><measure number="2">${n('half', 4)}${n('half', 4)}</measure>`)]);
-		const result = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(two) as unknown as Document, sourcePath: 'triplets.musicxml' });
+		const result = await parseScoreText(two, 'triplets.musicxml');
 		const score = result.score!;
 		const inBar = (i: number) => score.vocalLine.filter((ev) => ev.measureIndex === score.measures[i].index).map((ev) => ev.duration.fraction);
 		expect(inBar(1)).toEqual([

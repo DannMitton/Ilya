@@ -13,7 +13,6 @@ import { describe, expect, it } from 'vitest';
 import {
 	PHONATION_BREAK_MARK,
 	foldDictionMarks,
-	phonationBreakEventIds,
 	vowelResolverAbstentions,
 } from './diction-marks';
 import type { ParsedScore, SyllableInfo, VocalLineEvent } from './types';
@@ -102,7 +101,6 @@ describe('folding # out of the syllable slot', () => {
 		expect(fold.breaks[0].afterEventId).toBe('n69');
 		expect(fold.breaks[0].vacatedEventId).toBe('n70');
 		expect(fold.breaks[0].verseNumber).toBe(2);
-		expect([...phonationBreakEventIds(fold)]).toEqual(['n69']);
 	});
 
 	it('leaves the tail ABSENT rather than inventing a syllable for it', () => {

@@ -159,10 +159,10 @@ export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay
 						for (const row of g.rows) read.push(await parts.recognize(row));
 						candidates.push({ look: g.look, layoutRows: g.layoutRows, reads: rowsFromPrint(g.layoutRows, read, printed, seams.isWord), ms: Math.round(now() - t4) });
 					}
-					const best = chooseLook(candidates, seams);
+					const scores = candidates.map((c) => scoreLook(c, seams));
+					const best = chooseLook(scores);
 					for (const [i, c] of candidates.entries()) {
-						const score = scoreLook(c, seams);
-						looks.push({ system: system + 1, look: c.look, ms: c.ms, russian: score.russian, known: score.known, kept: i === best });
+						looks.push({ system: system + 1, look: c.look, ms: c.ms, ...scores[i], kept: i === best });
 					}
 					if (best !== null) kept.set(system, { layoutRows: [...candidates[best].layoutRows], reads: candidates[best].reads.map((r) => [...r]) });
 				}

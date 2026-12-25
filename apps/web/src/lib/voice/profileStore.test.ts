@@ -13,7 +13,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { duplicateVoice, hasAnyReadings, saveStore, usableReadingCount, type ProfileStore, type StoredVoice } from './profileStore';
+import { duplicateVoice, freeVoiceName, hasAnyReadings, saveStore, touchVoice, usableReadingCount, voiceAfterDelete, type ProfileStore, type StoredVoice } from './profileStore';
 import { profileSave } from './profile-save.svelte';
 
 const STORE: ProfileStore = { version: 2, activeId: null, voices: [] };
@@ -145,5 +145,23 @@ describe('duplicateVoice (N.204 unit j, D1)', () => {
 	it('dates the readings by when they were sung, for a voice saved before that date had its own field', () => {
 		const { calibratedAt: _c, ...older } = from;
 		expect(duplicateVoice(older as StoredVoice, 'x', from.formants).calibratedAt).toBe('2026-06-01');
+	});
+});
+
+describe('voices in the list (N.204 unit j, D5, D6, D8)', () => {
+	const voices = [{ id: 'a', name: 'Anna' }, { id: 'b', name: 'Anna 2' }, { id: 'c', name: 'Bass' }];
+	it('gives a name another voice has the next free number, and leaves a voice its own name', () => {
+		expect(freeVoiceName('anna ', voices)).toBe('anna 3');
+		expect(freeVoiceName('Tenor', voices)).toBe('Tenor');
+		expect(freeVoiceName('Anna', voices, 'a')).toBe('Anna');
+	});
+	it('stands on the neighbour of a deleted voice', () => {
+		expect(voiceAfterDelete(['a', 'c'], 1)).toBe('c');
+		expect(voiceAfterDelete(['a', 'b'], 2)).toBe('b');
+	});
+	it('gives no calibration date to a voice with no readings', () => {
+		const v = { id: 'a', name: 'A', createdAt: '2026-01-01', updatedAt: '2026-01-01', formants: {} } as StoredVoice;
+		touchVoice(v);
+		expect(v.calibratedAt).toBeUndefined();
 	});
 });

@@ -10,7 +10,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SongDocument } from './document.svelte';
 import { LIBRARY_CHANNEL } from './channel';
 import type { Library, SaveScheduler } from './library';
-import { emptySongRecord, type LoadResult, type PoemSource, type SongRecord } from './types';
+import { emptySongRecord, type LoadResult, type SongRecord } from './types';
+import type { PoemSource } from '../text/poem-source';
 
 const NOW = '2026-11-03T00:00:00.000Z';
 const REMOTE_AT = '2026-11-03T00:00:07.000Z';

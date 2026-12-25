@@ -7,8 +7,8 @@
  * no curly quote, so «города…» reached the dictionary as «города…» and missed.
  * A small dictionary keeps the lookups to the words named here.
  */
+import { setDictionary } from '@ilya/dictionary';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary } from '@ilya/phonology';
 import { processText } from './pipeline';
 import { swapYoAt } from './yo-swap';
 
@@ -19,8 +19,8 @@ const DICTIONARY = {
 	'кто-то': { s: 0, e: 'someone', p: 'pron', l: 'кто-то' },
 };
 
-beforeAll(() => setStressDictionary(DICTIONARY));
-afterAll(() => setStressDictionary({}));
+beforeAll(() => setDictionary(DICTIONARY));
+afterAll(() => setDictionary({}));
 
 const first = (text: string) => processText(text)[0].words[0];
 const ipa = (text: string): string => processText(text)[0].words.map((w) => w.ipaDisplay).join(' ');

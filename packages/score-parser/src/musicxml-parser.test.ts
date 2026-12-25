@@ -3,7 +3,7 @@
  *
  * Faithful synthetic MusicXML 3.1/4.0 partwise fixtures, built to the
  * public, stable structure of the format (no real copyrighted score is
- * needed). A tiny dependency-free XML reader (`parseXml`, below) turns the
+ * needed). A tiny dependency-free XML reader (`mini-xml.test-support.ts`) turns the
  * fixture strings into a mini-DOM implementing the small structural surface
  * the parser reads, so the tests run in the sandbox with no `@xmldom`
  * dependency; in the browser the parser uses the global `DOMParser` on a
@@ -20,98 +20,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { parseXml } from './mini-xml.test-support';
 import { MusicXmlScoreParser } from './musicxml-parser';
 import type { MusicXmlScoreInput, ParseResult } from './types';
 import { markersFromMeasures, unfold, type UnfoldResult } from './unfold';
 
 const parser = new MusicXmlScoreParser();
-
-// ── A tiny, dependency-free XML reader for the fixtures ─────────────
-
-type MiniNode = { t: 'e'; el: MiniEl } | { t: 't'; s: string };
-
-function decodeEntities(s: string): string {
-	return s
-		.replace(/&lt;/g, '<')
-		.replace(/&gt;/g, '>')
-		.replace(/&quot;/g, '"')
-		.replace(/&apos;/g, "'")
-		.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(parseInt(n, 10)))
-		.replace(/&amp;/g, '&');
-}
-
-class MiniEl {
-	tagName: string;
-	attrs = new Map<string, string>();
-	nodes: MiniNode[] = [];
-	constructor(tagName: string) {
-		this.tagName = tagName;
-	}
-	getAttribute(name: string): string | null {
-		return this.attrs.has(name) ? (this.attrs.get(name) as string) : null;
-	}
-	get children(): MiniEl[] {
-		return this.nodes.filter((n): n is { t: 'e'; el: MiniEl } => n.t === 'e').map((n) => n.el);
-	}
-	get textContent(): string {
-		return this.nodes.map((n) => (n.t === 't' ? n.s : n.el.textContent)).join('');
-	}
-	getElementsByTagName(tag: string): MiniEl[] {
-		const out: MiniEl[] = [];
-		const rec = (el: MiniEl) => {
-			for (const c of el.children) {
-				if (tag === '*' || c.tagName === tag) out.push(c);
-				rec(c);
-			}
-		};
-		rec(this);
-		return out;
-	}
-}
-
-function parseXml(src: string): MiniEl {
-	const cleaned = src
-		.replace(/<\?xml[\s\S]*?\?>/g, '')
-		.replace(/<!--[\s\S]*?-->/g, '')
-		.replace(/<!DOCTYPE[\s\S]*?>/g, '');
-	const doc = new MiniEl('#document');
-	const stack: MiniEl[] = [doc];
-	const attrRe = /([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
-	let pos = 0;
-	const addText = (text: string) => {
-		if (text.length === 0) return;
-		stack[stack.length - 1].nodes.push({ t: 't', s: decodeEntities(text) });
-	};
-	while (pos < cleaned.length) {
-		const lt = cleaned.indexOf('<', pos);
-		if (lt < 0) {
-			addText(cleaned.slice(pos));
-			break;
-		}
-		if (lt > pos) addText(cleaned.slice(pos, lt));
-		const gt = cleaned.indexOf('>', lt);
-		if (gt < 0) break;
-		const raw = cleaned.slice(lt + 1, gt);
-		pos = gt + 1;
-		if (raw.startsWith('/')) {
-			if (stack.length > 1) stack.pop();
-			continue;
-		}
-		const selfClose = raw.endsWith('/');
-		const inner = selfClose ? raw.slice(0, -1) : raw;
-		const nameMatch = /^([^\s/]+)([\s\S]*)$/.exec(inner);
-		if (!nameMatch) continue;
-		const el = new MiniEl(nameMatch[1]);
-		attrRe.lastIndex = 0;
-		let am: RegExpExecArray | null;
-		while ((am = attrRe.exec(nameMatch[2])) !== null) {
-			el.attrs.set(am[1], decodeEntities(am[2] !== undefined ? am[2] : am[3]));
-		}
-		stack[stack.length - 1].nodes.push({ t: 'e', el });
-		if (!selfClose) stack.push(el);
-	}
-	return doc;
-}
 
 function xmlInput(src: string, sourcePath?: string): MusicXmlScoreInput {
 	return {
@@ -388,22 +302,17 @@ describe('MusicXmlScoreParser: the main fixture', () => {
 		expect(score.vocalLine.find((e) => e.id === 'm1-3-8')!.articulations).toEqual(['breath-mark']);
 	});
 
-	it('detects Russian from Cyrillic verse-1 text', async () => {
+	it('defaults provenance to musicxml-direct', async () => {
 		const { score } = await parseMain();
-		expect(score.source.languageHint).toBe('rus');
-	});
-
-	it('defaults provenance to musicxml-direct / native', async () => {
-		const { score } = await parseMain();
-		expect(score.source).toMatchObject({ format: 'musicxml', origin: 'musicxml-direct', fidelity: 'native' });
+		expect(score.source).toMatchObject({ format: 'musicxml', origin: 'musicxml-direct' });
 	});
 });
 
 describe('MusicXmlScoreParser: provenance from the software stamp', () => {
 	it('reads homr, PDFtoMusic, and MuseScore origins', async () => {
-		expect((await parseMain({ software: 'homr 0.6' })).score.source).toMatchObject({ origin: 'homr-musicxml-from-image', fidelity: 'medium' });
-		expect((await parseMain({ software: 'PDFtoMusic Pro 1.7' })).score.source).toMatchObject({ origin: 'pdftomusic-pro-musicxml-from-vector-pdf', fidelity: 'high' });
-		expect((await parseMain({ software: 'MuseScore 4.2' })).score.source).toMatchObject({ origin: 'musescore-cli-musicxml-from-mscz', fidelity: 'high' });
+		expect((await parseMain({ software: 'homr 0.6' })).score.source).toMatchObject({ origin: 'homr-musicxml-from-image' });
+		expect((await parseMain({ software: 'PDFtoMusic Pro 1.7' })).score.source).toMatchObject({ origin: 'pdftomusic-pro-musicxml-from-vector-pdf' });
+		expect((await parseMain({ software: 'MuseScore 4.2' })).score.source).toMatchObject({ origin: 'musescore-cli-musicxml-from-mscz' });
 	});
 });
 
@@ -453,6 +362,16 @@ describe('MusicXmlScoreParser: diagnostics and degraded sources', () => {
 			{ text: 'ко', type: 'end' },
 			{ text: 'я', type: 'start' },
 		]);
+	});
+
+	it('gives «в‿тре-» the place in the word that «тре» has', async () => {
+		const doc = `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list>
+      <part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>quarter</type>
+          <lyric number="1"><syllabic>single</syllabic><text>в</text><elision>‿</elision><syllabic>begin</syllabic><text>тре</text></lyric>
+        </note></measure></part></score-partwise>`;
+		const s = (await parser.parse(xmlInput(doc))).score.vocalLine[0].syllable!;
+		expect([s.text, s.type]).toEqual(['в‿тре', 'start']);
 	});
 
 	it('drops a note with an unreadable duration as a non-fatal error', async () => {

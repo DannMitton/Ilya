@@ -5,10 +5,10 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, engraveInKey, shiftVocalOctave, transposeScore, verseView, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { engraveInKey, shiftVocalOctave, transposeScore, verseView, type ParsedScore } from '@ilya/score-parser';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
-import { collectScoreWords, scoreWordsText, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
+import type { ScoreWithUnseatedWords } from '$lib/score/unseated-words';
 import { withSingerTempo } from '$lib/tempo/singer-tempo';
 import { CARRIED_FIELD, decodeCarried, encodeCarried, readCarriedField, type LeftOutAt } from './carried-words';
 import { joinPages } from './join-pages';
@@ -17,12 +17,9 @@ import { voiceNotes } from './underlay-prepare';
 import { markCarriedWords, markNoteless } from './carried-words';
 import { seatPage, type PageLayout, type RowLayout, type Seams, type UnderlayPage, type WordBox } from './underlay-page';
 import { writeLyrics } from './underlay-words';
-import { setMiscField } from './unread-bars';
+import { setMiscField } from './misc-field';
+import { musicxmlParser } from '../score/ingestion/parse-score.support';
 
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const ingestDeps = { scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} }, musicxmlParser } as unknown as IngestDeps;
 
 async function arrive(text: string): Promise<ParsedScore & { unseatedWords?: unknown }> {

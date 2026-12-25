@@ -77,11 +77,9 @@ describe('anchorF1sFor', () => {
 	});
 });
 
-describe('the two bucket functions are not one (pinned, not unified)', () => {
-	// `bucketFor` (the guard) and `standInBucket` (the stand-ins) route differently; N.199's chart reads both. Where they
-	// differ is pinned here so a change to either is a decision, not an accident. CONTRACT.md section 4's list of sites.
-	// Lane 106, item 3: the countertenor now routes to tenor-mezzo in both, so they agree on every declared Tier 1 type and differ only for no type,
-	// "Not sure", and one spelling (reported, not fixed: `mezzo soprano`, below).
+describe('the guard and the stand-ins route a voice type alike (N.204, entry 18)', () => {
+	// `standInBucket` calls `bucketFor`, so they differ in one name only: with no type, or "Not sure", the guard takes the union of the bands and
+	// the stand-ins take the middle. Lane 106, item 3 made the countertenor agree; the last difference, one spelling, went with the second copy.
 	it('differ for no type and "Not sure", agree on every declared Tier 1 type, countertenor included', async () => {
 		const { standInBucket } = await import('./stand-ins');
 		const rows: Array<[string | undefined, string, string]> = [
@@ -100,8 +98,8 @@ describe('the two bucket functions are not one (pinned, not unified)', () => {
 		for (const [type, guard, standIn] of rows) {
 			expect([type, bucketFor(type), standInBucket(type)]).toEqual([type, guard, standIn]);
 		}
-		// And one spelling only the guard accepts.
+		// The spelling only the guard accepted until N.204.
 		expect(bucketFor('mezzo soprano')).toBe('tenor-mezzo');
-		expect(standInBucket('mezzo soprano')).toBe('middle');
+		expect(standInBucket('mezzo soprano')).toBe('tenor-mezzo');
 	});
 });

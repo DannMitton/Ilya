@@ -18,14 +18,15 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
-import { buildSlotQueue, syllableTargetIds, type PairingMap } from './pairings';
+import { collectScoreWords, scoreWordsText } from './score-words';
+import { buildSlotQueue, type PairingMap } from './pairings';
+import { syllableTargetIds } from './sung-notes';
 import { reseatByDiff } from './reseat';
 import { seatedTextDiff } from './seated-text';
 import { seatScoreWords } from './score-seat';
+import { scoreFromText } from './ingestion/parse-score.support';
 
 const fixture = (name: string) => readFileSync(fileURLToPath(new URL(`./ingestion/fixtures/${name}`, import.meta.url)), 'utf8');
 /** The repaired fixture (brief r5 step 8): one vowel per note, verses 1 and 2 from the desk's extract on bars 2 to 16 and bar 17's first two notes. */
@@ -34,7 +35,7 @@ const xml = fixture('sunless-01-engraved.musicxml');
 const lone = fixture('sunless-01-finale-lone-v.musicxml');
 
 async function parse(text: string): Promise<ParsedScore> {
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(text) as unknown as Document, sourcePath: 'x.musicxml' })).score;
+	return scoreFromText(text, 'x.musicxml');
 }
 
 /** The score's MusicXML with the `<lyric>` taken off every note of bars `from` to `to`. */

@@ -42,9 +42,11 @@ function notes(specs: NoteSpec[]): NoteCondition[] {
 		...(s.leapFrom !== undefined
 			? { approach: { semitones: s.midi - s.leapFrom, band: s.midi > s.leapFrom ? 'leap-up' : 'leap-down', afterRest: false } }
 			: {}),
-		phrase: { index: s.phrase, position: 'middle', quavers: 0 },
+		phrase: { index: s.phrase, position: 'middle', quavers: 0, seconds: 0 },
 		quavers: 1,
+		seconds: 0.5,
 		onsetPhonationQuavers: i,
+		onsetPhonationSeconds: i / 2,
 	}));
 }
 

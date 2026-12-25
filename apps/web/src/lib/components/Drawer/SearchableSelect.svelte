@@ -5,6 +5,7 @@
 		personNameForDisplay,
 		type PersonEntry,
 	} from '$lib/composers-poets';
+	import { fill } from '$lib/phrasing';
 	import { t, type Language } from '$lib/i18n';
 
 	interface Props {
@@ -74,7 +75,7 @@
 				? ''
 				: filtered.length === 0
 					? t('select.noResults', language)
-					: t(filtered.length === 1 ? 'select.resultCount.one' : 'select.resultCount.many', language).replace('{n}', String(filtered.length))
+					: fill(t(filtered.length === 1 ? 'select.resultCount.one' : 'select.resultCount.many', language), { n: filtered.length })
 			: ''
 	);
 

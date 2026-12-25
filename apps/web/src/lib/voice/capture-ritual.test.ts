@@ -143,6 +143,17 @@ describe('the count-in and the fry', () => {
 		expect(r.ritual.take!.within).toBe(1);
 	});
 
+	it('finishes a take whose session completes without saying the fry was stable (N.204 unit j, D7)', () => {
+		const r = rig();
+		r.ritual.begin('i');
+		vi.advanceTimersByTime(FRY_AT);
+		r.session.last.onComplete(formant());
+		vi.advanceTimersByTime(3000);
+		expect(r.captured).toHaveLength(1);
+		vi.advanceTimersByTime(5000);
+		expect(r.ritual.phase).toBe('idle');
+	});
+
 	it('does not rewrite the take line while it holds: the same object stands through the whole wait for steady fry (follow-up fix 8)', () => {
 		const r = rig();
 		r.ritual.begin('i');

@@ -43,7 +43,7 @@ export const SLUR_RISE_PER_H = 0.75;
  * and the longest slurs near 1.8, under the 2.0 cap. In stave spaces, so the
  * law draws the same proportion at every `lineGap`.
  */
-export const SLUR_LAW = { near: 0.4, far: 1.8, length: 8.4 } as const;
+const SLUR_LAW = { near: 0.4, far: 1.8, length: 8.4 } as const;
 
 /**
  * JUDGEMENT, the default cap on the rise, in stave spaces (brief step 2). Dann
@@ -78,7 +78,7 @@ function xFrac(u: number, f1: number, f2: number): number {
 }
 
 /** The parameter `u` at which the curve stands over the fraction `t` of its span, by bisection. */
-export function slurParamAt(t: number, f1: number = SLUR_CURVE_F, f2: number = f1): number {
+function slurParamAt(t: number, f1: number = SLUR_CURVE_F, f2: number = f1): number {
   if (t <= 0) return 0;
   if (t >= 1) return 1;
   let lo = 0;

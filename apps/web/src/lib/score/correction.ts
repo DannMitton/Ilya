@@ -26,8 +26,13 @@
  */
 
 import {
+	addFrac,
+	frac,
+	noteLength,
 	pitchToMidi,
 	spellPitch,
+	STEPS,
+	subFrac,
 	type Fraction,
 	type GraceNote,
 	type NoteBase,
@@ -36,156 +41,15 @@ import {
 	type TupletInfo,
 	type VocalLineEvent
 } from '@ilya/score-parser';
-import { withMarks, type NoteMarks } from './singer-marks';
-import { withForm, type AccidentalForm } from './accidental-brackets';
+import { withForm } from './accidental-brackets';
+import { saysNothing, withCorrection, type CorrectionMap, type NoteCorrection } from './correction-record';
+import { gracesByPrincipal, type GraceSides } from './grace-sides';
+import { withMarks } from './singer-marks';
 
-/**
- * One note's correction. Every field is optional and absent means untouched,
- * so a correction that only changes a duration carries no pitch and cannot
- * silently restate one.
- *
- * `deleted` is `true` or absent, never `false`: an un-delete is the removal of
- * the entry, so there is one representation of each state and no way to store
- * a contradiction.
- */
-export interface NoteCorrection {
-	pitch?: Pitch;
-	base?: NoteBase;
-	dots?: number;
-	deleted?: true;
-
-	/* ── N.92 slice 3, and every one of these is ADDITIVE ─────────────────
-	   The stored shape grew by four optional fields and lost nothing. A map
-	   written by slice 1 or slice 2 carries none of them, reads back
-	   identically, and behaves as it always did; a map written by this slice
-	   and read by an older build would lose the four and keep the rest, which
-	   is the same forward story `dots` had when it arrived.
-
-	   NO NEW SAVE SITE. N.27's rule stands: corrections are still the one
-	   stored diff, still keyed by event id, still written where they were
-	   written before. What changed is what a record may say, not where it
-	   lives. */
-
-	/**
-	 * This entry is not in the read: the singer entered it by hand, and the
-	 * record IS the entry rather than an amendment to one.
-	 *
-	 * `after` names the entry it follows, or null for the head of the part. It
-	 * may name a reader event or another hand-entered one, so several entries
-	 * in one gap form a chain whose order cannot be ambiguous. An id, never an
-	 * index, for the reason the whole diff is keyed by id: an index into the
-	 * read moves when the next pass finds one more event.
-	 *
-	 * `measureIndex` (cause 1c, 2026-10-15, ADDITIVE like every field in this
-	 * block) is the measure the singer entered it in. A gap has no measure of
-	 * its own, so the head gap of measure k is anchored to the last entry of
-	 * k − 1; without this the note would be seated at the end of k − 1 while
-	 * the loupe showed k. ABSENT MEANS THE ANCHOR'S MEASURE, which is what every
-	 * record written before this field reads as. A record written with it and
-	 * read by an older build loses the field and seats the note in the anchor's
-	 * measure, which is the old behaviour.
-	 */
-	entered?: { after: string | null; measureIndex?: number };
-
-	/**
-	 * Note or rest, overriding what the read said. Absent means untouched,
-	 * exactly as `pitch` and `base` do.
-	 *
-	 * A STRING RATHER THAN A FLAG, and deliberately unlike `deleted`. `deleted`
-	 * is `true` or absent because absence has a natural meaning there. Here
-	 * three states are real: as read, forced to a rest, and forced back to a
-	 * note, and a boolean could only carry two of them.
-	 */
-	type?: 'note' | 'rest';
-
-	/**
-	 * A tie to the entry that follows, overriding the read. `'none'` is the
-	 * singer removing a tie the reader found, which absence cannot say.
-	 */
-	tied?: 'start' | 'none';
-
-	/** The hand-defined tuplet group this entry belongs to. */
-	tuplet?: TupletInfo;
-
-	/* ── THE BARLINE AND TIME SIGNATURE LAYER (QUEUE row 138, 2026-11-10) ────
-	   Two more ADDITIVE fields, and a layer over the reading rather than a change
-	   to it: the kept MusicXML is never touched, so no event id is renamed and no
-	   stored correction is orphaned (`docs/sessions/review-fable-barline-correction_r1_2026-11-10.md`,
-	   findings 4 and 5). `rebar.ts` applies them after `applyCorrections`.
-	   Both sit on the ENTRY THAT OPENS THE BAR, so a mark does not move when the
-	   note before it is deleted. A record map written before this carries neither
-	   and reads back as it always did. */
-
-	/**
-	 * A barline the reading does not have (`'before'`: a bar opens at this entry),
-	 * or one it has and the singer removed (`'none'`: the reading's barline before
-	 * this entry, which must be the first of its bar, is gone). Absent means the
-	 * reading's own barlines stand.
-	 */
-	barline?: 'before' | 'none';
-
-	/**
-	 * A time signature the singer set from the bar this entry sits in. `through`
-	 * `'next'` runs to the next change of signature (the reading's own, or one of
-	 * the singer's), Finale's "to next time change"; `'end'` runs to the end of the
-	 * song and overrides the reading's later changes. Whether the notes were
-	 * re-barred is not stored: re-barring writes ordinary `barline`, `tied`, and
-	 * entered-note records (`rebar-notes.ts`).
-	 */
-	timeSignature?: { beats: number; beatType: number; through: 'next' | 'end' };
-
-	/* ── GRACE NOTES (N.187) ──────────────────────────────────────────────
-	   One ADDITIVE field. A grace note is a sung pitch that takes no time and
-	   lives in `ParsedScore.graceNotes`, never in the line, so a correction
-	   that moves a note across that boundary has to be a record of its own. */
-
-	/**
-	 * `{ slash }`: this note is a grace note. On a read full note it is the
-	 * singer making a grace note of it (the scan read a grace note as a full
-	 * note): `applyCorrections` leaves it out of the line exactly as it leaves
-	 * out a deleted note, and `grace-layer.ts` puts it in the grace list. On a
-	 * hand-added entry it is the entry itself (`entered.after` the entry it
-	 * follows). On a read grace note it says whether the stroke is drawn.
-	 *
-	 * `'none'`: a grace note the reader found, made a full note again by the
-	 * singer: `applyCorrections` emits it into the line, before its principal,
-	 * with its own `base` as its duration.
-	 */
-	grace?: { slash: boolean } | 'none';
-
-	/* ── KEY CHANGES (N.192, step 6b) ─────────────────────────────────────
-	   One ADDITIVE field, a layer over the reading as the barline and the time
-	   signature are: the kept MusicXML is never touched. It sits on the ENTRY THAT
-	   OPENS THE BAR, applied by `key-signature.ts` where `BarLayer` builds the
-	   corrected score. */
-
-	/**
-	 * The key signature the singer set from the bar this entry opens. `through`
-	 * `'next'` runs to the next change of key (the reading's own or another of the
-	 * singer's); `'end'` runs to the end of the song. `notes` `'follow'` re-spells the
-	 * notes that sat on the old key's altered letters to the new key's (the scan's
-	 * case: the reader applied a misread signature); `'keep'` changes no pitch.
-	 * `'remove'` takes the bar back to the key before it, the notes following.
-	 */
-	keySignature?: { fifths: number; through: 'next' | 'end'; notes: 'follow' | 'keep' } | 'remove';
-
-	/** A6, ADDITIVE: the four singer's marks, `'on'` added, `'off'` removed from the read, an absent key the read.
-	 *  Never stored empty; written, settled, and applied by `singer-marks.ts`. */
-	noteMarks?: NoteMarks;
-
-	/** A7 (N.190 part 2), ADDITIVE: the singer's brackets on this note's accidental, `'parens'` on or `'bare'` off; absent, as read.
-	 *  Never a sign (the sign is the pitch's own); written and settled by `accidental-brackets.ts`. */
-	accidentalForm?: AccidentalForm;
-}
+export { withCorrection, type CorrectionMap, type NoteCorrection };
 
 /** N.187: a correction that makes this (read or entered) note a grace note: it stands out of the line. */
 export const madeGrace = (c: NoteCorrection | undefined): boolean => !!c && c.grace !== undefined && c.grace !== 'none';
-
-/** Corrections by event id, the shape `PairingMap` already established. */
-export type CorrectionMap = Record<string, NoteCorrection>;
-
-/** The diatonic letters in order from C, for stepping. */
-const STEPS: Pitch['step'][] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
 /**
  * The seven digits Finale's Speedy Entry binds, kept because Dann knows them in
@@ -221,23 +85,6 @@ export const LENGTH_CELLS: ReadonlyArray<{ base: NoteBase; glyph: string; key: s
 	{ base: 'whole', glyph: '\uE1D2', key: 'correct.lenWhole' },
 ];
 
-/** Whole-note units of each base, before dots. */
-const BASE_FRACTION: Record<NoteBase, Fraction> = {
-	breve: { numerator: 2, denominator: 1 },
-	whole: { numerator: 1, denominator: 1 },
-	half: { numerator: 1, denominator: 2 },
-	quarter: { numerator: 1, denominator: 4 },
-	eighth: { numerator: 1, denominator: 8 },
-	'16th': { numerator: 1, denominator: 16 },
-	'32nd': { numerator: 1, denominator: 32 },
-	'64th': { numerator: 1, denominator: 64 },
-	'128th': { numerator: 1, denominator: 128 }
-};
-
-function gcd(a: number, b: number): number {
-	return b === 0 ? Math.abs(a) : gcd(b, a % b);
-}
-
 /**
  * The sounding length of `base` with `dots`, in whole-note units, reduced.
  *
@@ -249,11 +96,7 @@ function gcd(a: number, b: number): number {
  * keeps it and keeps the parser's own fraction.
  */
 export function durationFraction(base: NoteBase, dots: number): Fraction {
-	const b = BASE_FRACTION[base];
-	const num = b.numerator * (2 ** (dots + 1) - 1);
-	const den = b.denominator * 2 ** dots;
-	const g = gcd(num, den) || 1;
-	return { numerator: num / g, denominator: den / g };
+	return noteLength(base, dots);
 }
 
 /**
@@ -312,8 +155,8 @@ export function semitonePitch(
  * (C1's own pitch) is inside and C♯7 is not. A note already read outside the
  * limits may still step TOWARD them, so a misread can always be walked home.
  */
-export const PITCH_FLOOR_MIDI = 24;
-export const PITCH_CEILING_MIDI = 96;
+const PITCH_FLOOR_MIDI = 24;
+const PITCH_CEILING_MIDI = 96;
 
 export function stepAllowed(from: Pitch, to: Pitch): boolean {
 	const t = pitchToMidi(to);
@@ -371,47 +214,6 @@ export function currentDuration(
 }
 
 /**
- * Fold one change into the map without disturbing the rest of that note's
- * correction. Returns a NEW map; nothing here mutates, so Svelte's own
- * reactivity sees an assignment rather than an in-place edit.
- *
- * An entry that ends up saying nothing is REMOVED rather than stored empty, so
- * a singer who nudges a note up and back down leaves no correction behind and
- * the stored document does not grow a record of a decision that was undone.
- */
-export function withCorrection(
-	map: CorrectionMap,
-	id: string,
-	change: NoteCorrection
-): CorrectionMap {
-	const next = { ...map, [id]: { ...map[id], ...change } };
-	const entry = next[id];
-	/* AN ENTERED RECORD IS NEVER PRUNED. For every other id the record is an
-	   amendment and an empty amendment is worth nothing, but here the record is
-	   the entry's whole existence: pruning it would delete the note. */
-	if (entry.entered) return next;
-	if (
-		entry.deleted === undefined &&
-		entry.pitch === undefined &&
-		entry.base === undefined &&
-		entry.dots === undefined &&
-		entry.type === undefined &&
-		entry.tied === undefined &&
-		entry.tuplet === undefined &&
-		entry.barline === undefined &&
-		entry.timeSignature === undefined &&
-		entry.grace === undefined &&
-		entry.keySignature === undefined &&
-		entry.noteMarks === undefined &&
-		entry.accidentalForm === undefined
-	) {
-		const { [id]: _dropped, ...rest } = next;
-		return rest;
-	}
-	return next;
-}
-
-/**
  * Drop a note's corrections to the NOTE, restoring exactly what the reader read.
  *
  * THE BAR'S OWN MARKS STAY (review of 2026-11-10, amendment 6). "Undo my
@@ -466,7 +268,8 @@ export function clearCorrection(map: CorrectionMap, id: string): CorrectionMap {
  * the exact alternative, comparing with what the note would draw after the key
  * layer, was ruled too large a change at the centre of the model.
  */
-export type SettleField = 'pitch' | 'base' | 'dots' | 'type' | 'tied';
+export const SETTLE_FIELDS = ['pitch', 'base', 'dots', 'type', 'tied'] as const;
+export type SettleField = (typeof SETTLE_FIELDS)[number];
 
 export function settleAgainstRead(
 	map: CorrectionMap,
@@ -504,11 +307,21 @@ export function settleAgainstRead(
 	return withCorrection({ ...map, [id]: next }, id, {});
 }
 
+/** The map with one field of an entry's record set, or removed where `value` is undefined; a record left saying nothing is dropped. */
+export function withField<K extends keyof NoteCorrection>(map: CorrectionMap, id: string, field: K, value: NoteCorrection[K] | undefined): CorrectionMap {
+	const next: NoteCorrection = { ...map[id] };
+	if (value === undefined) delete next[field];
+	else next[field] = value;
+	if (!saysNothing(next)) return { ...map, [id]: next };
+	const { [id]: _gone, ...others } = map;
+	return others;
+}
+
 /** Whether a record says anything about the NOTE, beyond the bar's own marks. */
 export function amendsNote(c: NoteCorrection | undefined): boolean {
 	if (!c) return false;
 	const { barline: _b, timeSignature: _t, keySignature: _k, ...rest } = c;
-	return Object.values(rest).some((v) => v !== undefined);
+	return !saysNothing(rest);
 }
 
 /**
@@ -541,36 +354,24 @@ export function applyCorrections(
 	   the line, immediately before it (after it, for an after-grace). Where the
 	   principal is itself gone (deleted, or made a grace note) it passes to the
 	   next note that stands. */
-	const madeFull = new Map<string, { before: GraceNote[]; after: GraceNote[] }>();
-	for (const g of graceNotes ?? []) {
-		if (map[g.id]?.grace !== 'none' || map[g.id]?.deleted) continue;
-		const e = madeFull.get(g.principalId) ?? { before: [], after: [] };
-		(g.after ? e.after : e.before).push(g);
-		madeFull.set(g.principalId, e);
-	}
+	const stillRead = (graceNotes ?? []).filter((g) => !map[g.id]?.deleted);
+	const madeFull = gracesByPrincipal(stillRead.filter((g) => map[g.id]?.grace === 'none'));
 	let carried: GraceNote[] = [];
 	const asEvent = (g: GraceNote, host: VocalLineEvent): VocalLineEvent => {
 		const c = map[g.id]!;
 		const base = c.base ?? g.base;
-		return withForm(withMarks({
+		return withSingersMarks({
 			id: g.id,
 			type: 'note',
 			measureIndex: host.measureIndex,
 			rhythmicPosition: { fraction: host.rhythmicPosition.fraction },
 			duration: { base, dots: c.dots ?? 0, fraction: durationFraction(base, c.dots ?? 0) },
 			pitch: c.pitch ?? g.pitch
-		}, c.noteMarks), c.accidentalForm);
+		}, c);
 	};
-	const standsAsGrace = madeGrace;
 	/* An entry the singer made in the gap after a READ grace note hangs on that grace note's id, which is in no line: it
 	   stands where the grace note stands, before its principal (after it, for an after-grace), seated in the principal's bar. */
-	const readGraces = new Map<string, { before: GraceNote[]; after: GraceNote[] }>();
-	for (const g of graceNotes ?? []) {
-		if (map[g.id]?.deleted || map[g.id]?.grace === 'none') continue;
-		const e = readGraces.get(g.principalId) ?? { before: [], after: [] };
-		(g.after ? e.after : e.before).push(g);
-		readGraces.set(g.principalId, e);
-	}
+	const readGraces = gracesByPrincipal(stillRead.filter((g) => map[g.id]?.grace !== 'none'));
 	const stubAt = (host: VocalLineEvent): VocalLineEvent => ({ ...host, duration: { ...host.duration, fraction: { numerator: 0, denominator: 1 } } });
 
 	/* N.92 slice 3. Hand-entered entries, gathered by the entry they follow so
@@ -590,7 +391,7 @@ export function applyCorrections(
 	const emitEntered = (anchorId: string, anchor: VocalLineEvent | null, depth: number) => {
 		// A cycle in the anchors, which nothing should be able to write, would
 		// otherwise be an infinite line. Bounded rather than trusted.
-		if (depth > 512) return;
+		if (depth > MAX_CHAIN) return;
 		/* Entries in one gap keep the order they were entered in, EXCEPT that one
 		   naming a later measure (cause 1c) comes after those that stay in the
 		   anchor's: it is past the barline. A stable sort on the measure each
@@ -605,7 +406,7 @@ export function applyCorrections(
 			const c = map[id];
 			if (!c || c.deleted) continue;
 			// N.187: a hand-added grace note is not in the line; what hangs on it still is.
-			if (standsAsGrace(c)) {
+			if (madeGrace(c)) {
 				emitEntered(id, anchor, depth + 1);
 				continue;
 			}
@@ -618,35 +419,25 @@ export function applyCorrections(
 	emitEntered(HEAD, null, 0);
 	for (const ev of vocalLine) {
 		const c = map[ev.id];
-		const standing = !c || !(c.deleted || standsAsGrace(c));
-		const mine = madeFull.get(ev.id);
+		const standing = !c || !(c.deleted || madeGrace(c));
+		const full = madeFull.get(ev.id) ?? NO_GRACES;
+		const graces = readGraces.get(ev.id) ?? NO_GRACES;
 		if (standing) {
-			for (const g of [...carried, ...(mine?.before ?? [])]) out.push(asEvent(g, ev));
+			for (const g of [...carried, ...full.before]) out.push(asEvent(g, ev));
 			carried = [];
-			for (const g of readGraces.get(ev.id)?.before ?? []) emitEntered(g.id, stubAt(ev), 0);
-		} else if (mine) carried.push(...mine.before, ...mine.after);
-		if (!c) {
-			out.push(ev);
-			if (mine) for (const g of mine.after) out.push(asEvent(g, ev));
-			emitEntered(ev.id, ev, 0);
-			for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
-			continue;
+		} else carried.push(...full.before, ...full.after);
+		for (const g of graces.before) emitEntered(g.id, stubAt(ev), 0);
+		if (standing) {
+			out.push(c ? amend(ev, c) : ev);
+			for (const g of full.after) out.push(asEvent(g, ev));
 		}
-		if (!standing) {
-			// The entries hung off a deleted one still stand: the singer deleted
-			// the reader's note, not their own work, and re-anchoring them keeps
-			// them in the line where they were entered. A note made a grace note
-			// (N.187) is left out the same way, and its entries stand too, and so
-			// do the entries made after the read grace notes that leaned on it.
-			for (const g of readGraces.get(ev.id)?.before ?? []) emitEntered(g.id, stubAt(ev), 0);
-			emitEntered(ev.id, ev, 0);
-			for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
-			continue;
-		}
-		out.push(amend(ev, c));
-		if (mine) for (const g of mine.after) out.push(asEvent(g, ev));
+		/* THE ENTRIES HUNG OFF A DELETED NOTE STILL STAND: the singer deleted
+		   the reader's note, not their own work, and re-anchoring them keeps
+		   them in the line where they were entered. A note made a grace note
+		   (N.187) is left out the same way, and its entries stand too, and so
+		   do the entries made after the read grace notes that leaned on it. */
 		emitEntered(ev.id, ev, 0);
-		for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
+		for (const g of graces.after) emitEntered(g.id, ev, 0);
 	}
 	return reflowOnsets(vocalLine, out, map);
 }
@@ -697,8 +488,8 @@ function reflowOnsets(
 		const length = summable(ev.duration.fraction) ? ev.duration.fraction : null;
 		readMeasure.set(ev.id, ev.measureIndex);
 		startOf.set(ev.id, { base: onset, before: sum });
-		sum = sum && length ? addFractions(sum, length) : null;
-		endOf.set(ev.id, { base: length ? addFractions(onset, length) : onset, before: sum });
+		sum = sum && length ? addFrac(sum, length) : null;
+		endOf.set(ev.id, { base: length ? addFrac(onset, length) : onset, before: sum });
 	}
 
 	/* The measure an anchor sits in, entered ones included (cause 1c). */
@@ -707,7 +498,7 @@ function reflowOnsets(
 		if (!e) return readMeasure.get(id);
 		if (e.measureIndex !== undefined) return e.measureIndex;
 		if (e.after === null) return 0;
-		return depth > 512 ? undefined : measureOf(e.after, depth + 1);
+		return depth > MAX_CHAIN ? undefined : measureOf(e.after, depth + 1);
 	};
 
 	const slotOf = (id: string, depth = 0): Slot | undefined => {
@@ -722,7 +513,7 @@ function reflowOnsets(
 			if (anchorMeasure !== undefined && anchorMeasure !== named) return { base: ZERO, before: ZERO };
 		}
 		if (after === null) return { base: ZERO, before: ZERO };
-		if (depth > 512) return undefined;
+		if (depth > MAX_CHAIN) return undefined;
 		return map[after]?.entered ? slotOf(after, depth + 1) : endOf.get(after);
 	};
 
@@ -734,10 +525,10 @@ function reflowOnsets(
 			sum = ZERO;
 		}
 		const before = sum;
-		sum = sum && summable(ev.duration.fraction) ? addFractions(sum, ev.duration.fraction) : null;
+		sum = sum && summable(ev.duration.fraction) ? addFrac(sum, ev.duration.fraction) : null;
 		const slot = slotOf(ev.id);
 		if (!slot || !slot.before || !before) return ev;
-		let onset = addFractions(slot.base, subtractFractions(before, slot.before));
+		let onset = addFrac(slot.base, subFrac(before, slot.before));
 		// Never before the barline, the parser's own floor for a `<backup>`.
 		if (onset.numerator < 0) onset = ZERO;
 		const was = ev.rhythmicPosition.fraction;
@@ -754,6 +545,11 @@ function summable(f: Fraction | undefined): f is Fraction {
 		!!f && Number.isFinite(f.numerator) && Number.isFinite(f.denominator) && f.denominator > 0
 	);
 }
+
+const NO_GRACES: GraceSides = { before: [], after: [] };
+
+/** How many hand-entered entries deep one gap's chain is followed. Nothing writes a chain that loops; the bound keeps one from hanging the page. */
+const MAX_CHAIN = 512;
 
 /** The anchor key standing for the head of the part. */
 const HEAD = '\u0000head';
@@ -805,8 +601,11 @@ function amend(ev: VocalLineEvent, c: NoteCorrection): VocalLineEvent {
 	   an absence rather than as a no-op. */
 	if (c.tied === 'start') out.tied = { type: 'start' };
 	else if (c.tied === 'none') delete out.tied;
-	return withForm(withMarks(out, c.noteMarks), c.accidentalForm);
+	return withSingersMarks(out, c);
 }
+
+/** An event with the marks and the accidental's form that the singer gave it. */
+const withSingersMarks = (ev: VocalLineEvent, c: NoteCorrection): VocalLineEvent => withForm(withMarks(ev, c.noteMarks), c.accidentalForm);
 
 /** A hand-entered record, built into an event the renderer can draw. */
 function synthesize(
@@ -832,9 +631,9 @@ function synthesize(
 	   opens the measure it names, so it starts on that downbeat. */
 	const onset =
 		anchor && measureIndex === anchorMeasure
-			? addFractions(anchor.rhythmicPosition.fraction, anchor.duration.fraction)
+			? addFrac(anchor.rhythmicPosition.fraction, anchor.duration.fraction)
 			: { numerator: 0, denominator: 1 };
-	return withForm(withMarks({
+	return withSingersMarks({
 		id,
 		type,
 		measureIndex,
@@ -842,7 +641,7 @@ function synthesize(
 		duration: { base, dots, ...(c.tuplet ? { tuplet: c.tuplet } : {}), fraction },
 		...(type === 'note' && c.pitch ? { pitch: c.pitch } : {}),
 		...(c.tied === 'start' ? { tied: { type: 'start' as const } } : {})
-	}, c.noteMarks), c.accidentalForm);
+	}, c);
 }
 
 /**
@@ -852,29 +651,9 @@ function synthesize(
  * divided between `actualNotes` entries. Exported so the fraction the diff
  * writes and the fraction anything else computes are one function.
  */
-export function tupletFraction(t: TupletInfo): Fraction {
+function tupletFraction(t: TupletInfo): Fraction {
 	const unit = durationFraction(t.normalType, 0);
-	return reduceFraction(unit.numerator * t.normalNotes, unit.denominator * t.actualNotes);
-}
-
-function addFractions(a: Fraction, b: Fraction): Fraction {
-	return reduceFraction(
-		a.numerator * b.denominator + b.numerator * a.denominator,
-		a.denominator * b.denominator
-	);
-}
-
-function subtractFractions(a: Fraction, b: Fraction): Fraction {
-	return addFractions(a, { numerator: -b.numerator, denominator: b.denominator });
-}
-
-function reduceFraction(numerator: number, denominator: number): Fraction {
-	const g = greatestCommonDivisor(Math.abs(numerator), Math.abs(denominator));
-	return { numerator: numerator / g, denominator: denominator / g };
-}
-
-function greatestCommonDivisor(a: number, b: number): number {
-	return b === 0 ? a || 1 : greatestCommonDivisor(b, a % b);
+	return frac(unit.numerator * t.normalNotes, unit.denominator * t.actualNotes);
 }
 
 /**
@@ -984,7 +763,7 @@ export function orphanIds(vocalLine: VocalLineEvent[], map: CorrectionMap, grace
 	   does, so a chain is orphaned or kept whole. */
 	const entered = new Set(ids.filter((id) => map[id]?.entered));
 	const lands = (id: string, depth: number): boolean => {
-		if (depth > 512) return false;
+		if (depth > MAX_CHAIN) return false;
 		const after = map[id]?.entered?.after ?? null;
 		if (after === null) return true;
 		if (entered.has(after)) return lands(after, depth + 1);

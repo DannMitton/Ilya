@@ -13,8 +13,9 @@
  * The network runs on WebAssembly in the page's own thread: it is small,
  * and WebGPU is homr's while a scan is read.
  */
+import { firstPartText } from './first-part';
 import { decide, readWindow, type Classify, type MetreSettings, type ShapeReference, type Verdict, CLASSES, CROP, FEAT } from './metre-reader';
-import { bandOf, inkLevels, isCourtesyPlace, placesOf, staffIn, windowsOf, type Grey, type MetreWindow, type Staff, type StaffBoxLike } from './metre-windows';
+import { bandOf, inkLevels, isCourtesyPlace, linesAt, placesOf, staffIn, windowsOf, type Grey, type MetreWindow, type Staff, type StaffBoxLike } from './metre-windows';
 import { placeOf } from './join-pages';
 
 export const METRE_BASE = '/omr/models/metre/';
@@ -87,12 +88,20 @@ export function loadMetreNet(fetcher: typeof fetch = fetch): Promise<MetreNet> {
 	return loading;
 }
 
+/** A staff box this many times as tall as the page's shortest is a grand staff: measured, a voice staff's box is 0.024 to 0.026 of the page and the piano's 0.086 to 0.088. */
+const GRAND_STAFF = 2;
+
 /**
  * The voice's staves on a page: the boxes nearest the notes and rests of the
- * first part, the part Ilya sings from (`join-pages.ts`, `firstPart`).
+ * first part, the part Ilya sings from (`first-part.ts`), and
+ * never a box of the piano (QUEUE row 226). Where the voice rests, homr may
+ * read a page as one part, and its first part is then the piano: a box much
+ * taller than the page's shortest is a grand staff and is left out, and
+ * where every box is alike and the first part is on two staves, the page is the
+ * piano alone and has no voice staff.
  */
 export function voiceBoxes(musicXml: string, staves: readonly StaffBoxLike[], height: number): number[] {
-	const part = /<part\b[^>]*>([\s\S]*?)<\/part>/.exec(musicXml)?.[1] ?? '';
+	const part = firstPartText(musicXml);
 	const held = new Set<number>();
 	for (const note of part.match(/<note\b[\s\S]*?<\/note>/g) ?? []) {
 		const at = placeOf(note);
@@ -108,7 +117,30 @@ export function voiceBoxes(musicXml: string, staves: readonly StaffBoxLike[], he
 		});
 		if (best >= 0) held.add(best);
 	}
-	return [...held].sort((a, b) => staves[a].cy - staves[b].cy);
+	const shortest = Math.min(...staves.map((b) => b.h));
+	const voice = [...held].filter((i) => staves[i].h < GRAND_STAFF * shortest);
+	const pianoAlone = /<staves>\s*[2-9]\s*<\/staves>/.test(part) && staves.every((b) => b.h < GRAND_STAFF * shortest);
+	return pianoAlone ? [] : voice.sort((a, b) => staves[a].cy - staves[b].cy);
+}
+
+/**
+ * Where homr ends one bar and begins the next on a staff: from the last note or rest of the one to the first of the other, in page
+ * pixels, for each two bars in a row that both stand on it. Notes are the staff's within four spaces of it, as in `barOfWindow`.
+ */
+export function barGaps(musicXml: string, st: Staff): [number, number][] {
+	const part = /<part\b[^>]*>([\s\S]*?)<\/part>/.exec(musicXml)?.[1] ?? '';
+	const L = linesAt(st, (st.x0 + st.x1) / 2);
+	const out: [number, number][] = [];
+	let last: number | null = null;
+	for (const bar of part.match(/<measure(?=[\s>])[\s\S]*?<\/measure>/g) ?? []) {
+		const xs = (bar.match(/<note\b[\s\S]*?<\/note>/g) ?? []).flatMap((n) => {
+			const at = placeOf(n);
+			return at && at.y >= L[0] - 4 * st.space && at.y <= L[4] + 4 * st.space ? [at.x] : [];
+		});
+		if (xs.length > 0 && last !== null && Math.min(...xs) > last) out.push([last, Math.min(...xs)]);
+		last = xs.length > 0 ? Math.max(...xs) : null;
+	}
+	return out;
 }
 
 /** One window read: where, and what it states or why not. A courtesy place states nothing new, by rule. */
@@ -150,7 +182,7 @@ export async function readPageMetres(
 			continue;
 		}
 		const { band, y0, k } = bandOf(page, st);
-		for (const w of windowsOf(page, st, i, ink)) {
+		for (const w of windowsOf(page, st, i, ink, barGaps(musicXml, st))) {
 			const { xs, seats, lines } = placesOf(w, y0, k);
 			if (xs.length === 0) continue;
 			const readings = await readWindow(band, xs, seats, net.classify);

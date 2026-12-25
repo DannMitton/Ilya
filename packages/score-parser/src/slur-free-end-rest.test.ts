@@ -7,20 +7,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont, type PreparedSmuflFont } from './smufl-metadata';
+import { maestro } from './notation-fonts.test-support';
 import type { StaffRenderOptions } from './staff-renderer';
 import { renderSystemSlice } from './page-layout';
 import type { ParsedScore } from './types';
 import type { AnalyzedScore } from './analysis-types';
 
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const bravura = prepareSmuflFont(readJson('bravura/bravura_metadata.json'));
-const maestro: PreparedSmuflFont = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), bravura);
 const analyse = (parsed: ParsedScore): AnalyzedScore => analyzeScore(parsed, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 const OPTS: StaffRenderOptions = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMidY: 60 };
 
@@ -33,8 +27,7 @@ async function parse(bars: string[][]): Promise<ParsedScore> {
 		)
 		.join('');
 	const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1">${measures}</part></score-partwise>`;
-	const r = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
-	return r.score;
+	return scoreFromText(xml);
 }
 const N = (step: string, slur?: 'start' | 'stop'): string =>
 	`<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type>${slur ? `<notations><slur type="${slur}" number="1"/></notations>` : ''}</note>`;
@@ -64,7 +57,7 @@ describe('step 2b: a half slur whose free end sits beside a rest', () => {
 		expect(halves(svg)).toEqual(['through']);
 	});
 
-	it('control: a half whose free end sits beside a note draws the same markup as before the fix (hashes taken at the base, a15baeb4)', async () => {
+	it('control: a half whose free end sits beside a note draws the same markup as before the fix (hashes taken at the base, a15baeb4; the two that arrive re-taken in N.204 c-D1, which starts them after the head)', async () => {
 		const score = await parse([[N('C', 'start'), N('D'), N('E'), N('F')], [N('G'), N('A'), N('B'), N('C')], [N('D', 'stop'), N('E'), N('F'), N('G')]]);
 		const sha = (s: string): string => createHash('sha256').update(s).digest('hex');
 		const out = slice(score, 0, 0);
@@ -73,8 +66,8 @@ describe('step 2b: a half slur whose free end sits beside a rest', () => {
 		expect([halves(out), halves(through), halves(inn)]).toEqual([['out'], ['through'], ['in']]);
 		expect([sha(out), sha(through), sha(inn)]).toEqual([
 			'44b9247d3153bd17cf2b52dad65ab73dc728235f78c03d3414feab5ab175f0e8',
-			'79f6c701b64ef3813857a99c89df0dba26d82eae8af2cf0b5b996fc6d5f59591',
-			'a087a22a0f2f5a7341e24c3354282fd0252ff3176eaec4bb0c3e280b5fdf3beb',
+			'2de27af14e489c9f5b765740ad9900f118aa374c105d3afd3b44a2fd213e10e4',
+			'7786bfb13eab0657f2d9755b740d7b4025b6a08feb4a881645fae3f647a9e9e9',
 		]);
 	});
 });

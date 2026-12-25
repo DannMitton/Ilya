@@ -271,8 +271,3 @@ export function voiceNoticeKey(outcome: SettingsOutcome): { key: string; count: 
 		count: outcome.voicesAdded,
 	};
 }
-
-/** The voice dialog's title name: the device's own voice, the one being asked about (`collisionName`'s rule). */
-export function voiceCollisionName(collision: VoiceCollision): string {
-	return collision.mine.name;
-}

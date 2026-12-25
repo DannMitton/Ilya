@@ -10,7 +10,8 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { renderDemo, type PreparedSmuflFont } from '@ilya/score-parser';
+	import type { PreparedSmuflFont } from '@ilya/score-parser';
+	import { renderDemo } from '@ilya/score-parser/src/demo-fixture';
 	import { NOTATION_FONTS, loadNotationFont } from '$lib/score/notation-fonts';
 
 	// The lab now loads through the shared notation-font loader (extracted
@@ -176,7 +177,7 @@
 		border: 1px solid #ddd9d4;
 		border-radius: 6px;
 		overflow-x: auto;
-		background: var(--paper-cream, #f0ebe0);
+		background: var(--paper-cream);
 	}
 
 	.lab-score :global(svg) {

@@ -3,18 +3,13 @@
  * by their principal note, and leaves `vocalLine` exactly as it was.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, parseScoreText } from './mini-xml.test-support';
 import { sliceScore } from './page-layout';
 import { engraveInKey, transposeScore } from './transposition';
-import type { ParseResult, ParsedScore } from './types';
+import type { ParsedScore } from './types';
 
-async function parseText(xml: string): Promise<ParseResult> {
-	return new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
-}
-const FIXTURE = readFileSync(new URL('./fixtures/grace-notes.musicxml', import.meta.url), 'utf8');
-const load = async (): Promise<ParsedScore> => (await parseText(FIXTURE)).score;
+const FIXTURE = fixtureText('grace-notes.musicxml');
+const load = async (): Promise<ParsedScore> => (await parseScoreText(FIXTURE)).score;
 
 /** A one-part 4/4 score from bar bodies (divisions 4: quarter 4, eighth 2). */
 const song = (bars: string[]): string =>
@@ -88,26 +83,26 @@ describe('the parser keeps grace notes', () => {
 	});
 
 	it('a file with no grace note carries no graceNotes field', async () => {
-		const { score } = await parseText(song([N('C') + N('D') + N('E') + N('F')]));
+		const { score } = await parseScoreText(song([N('C') + N('D') + N('E') + N('F')]));
 		expect(score).not.toHaveProperty('graceNotes');
 	});
 });
 
 describe('the principal rule covers every case (amendment 3)', () => {
 	it('with no kept note in the bar the grace note takes the next note in the line', async () => {
-		const { score } = await parseText(song([N('C') + N('D') + N('E') + N('F'), REST() + G('B') + REST() + REST() + REST(), N('G', 'whole', 16)]));
+		const { score } = await parseScoreText(song([N('C') + N('D') + N('E') + N('F'), REST() + G('B') + REST() + REST() + REST(), N('G', 'whole', 16)]));
 		expect(score.graceNotes).toHaveLength(1);
 		expect(score.graceNotes![0]).toMatchObject({ principalId: 'm2-0-1' });
 		expect(score.graceNotes![0].after).toBeUndefined();
 	});
 
 	it('with no note after it at all it takes the last note before it, as an after-grace', async () => {
-		const { score } = await parseText(song([N('C') + N('D') + N('E') + N('F'), REST() + G('B') + REST() + REST() + REST()]));
+		const { score } = await parseScoreText(song([N('C') + N('D') + N('E') + N('F'), REST() + G('B') + REST() + REST() + REST()]));
 		expect(score.graceNotes![0]).toMatchObject({ principalId: 'm0-3-4', after: true });
 	});
 
 	it('with no note in the line at all it is dropped with a warning', async () => {
-		const { score, warnings } = await parseText(song([REST() + G('B') + REST() + REST() + REST()]));
+		const { score, warnings } = await parseScoreText(song([REST() + G('B') + REST() + REST() + REST()]));
 		expect(score.graceNotes).toBeUndefined();
 		expect(warnings.some((w) => w.message.startsWith('grace note dropped'))).toBe(true);
 	});
@@ -115,7 +110,7 @@ describe('the principal rule covers every case (amendment 3)', () => {
 	it('a supplied <note id> on a grace note is never honoured', async () => {
 		const xml = song([`<note id="x1"><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><type>whole</type></note>`.replace('<note id="x1">', '<note id="x1">')]);
 		const withGrace = xml.replace('<note id="x1">', `<note id="x0"><grace/><pitch><step>B</step><octave>3</octave></pitch><type>eighth</type></note><note id="x1">`);
-		const { score } = await parseText(withGrace);
+		const { score } = await parseScoreText(withGrace);
 		expect(score.graceNotes![0].id).toMatch(/~g1$/);
 		expect(score.graceNotes![0].id).not.toBe('x0');
 	});

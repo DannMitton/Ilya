@@ -18,9 +18,9 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyzeScore, MusicXmlScoreParser, paginateScore, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { analyzeScore, paginateScore, type ParsedScore } from '@ilya/score-parser';
 import { ENGRAVING_DEFAULTS } from '$lib/score/engraving';
+import { scoreFromFile } from '../score/ingestion/parse-score.support';
 
 const PANE = fileURLToPath(new URL('./MarkupPane.svelte', import.meta.url));
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
@@ -63,8 +63,7 @@ function trackedScores(): string[] {
 }
 
 async function parse(path: string): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(readFileSync(path, 'utf8')) as unknown as Document } as never);
-	return res.score;
+	return scoreFromFile(path);
 }
 
 // Markup's own geometry: the content column, a page 1 window of a typical

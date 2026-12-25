@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,495 keys.
+   This file holds 1,507 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -26,7 +26,7 @@
    aid.            3  lib/components/ReadingAid.svelte
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
-   binder.        15  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RootPanel.svelte
+   binder.        15  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RepertoirePanel.svelte
    calib.        115  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
    capture.       67  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
@@ -46,8 +46,9 @@
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
    insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
-   inspector.     63  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
-   intake.        58  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   inspector.     64  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
+   install.        9  lib/components/InstallPrompt.svelte
+   intake.        59  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
@@ -76,14 +77,14 @@
    source.         1  lib/components/Drawer/IntakePanel.svelte, lib/score/ingestion/ingest.ts
    station.        1  routes/+page.svelte
    storage.        8  lib/library/notices.ts, lib/library/library.ts, lib/components/Drawer/SongList.svelte
-   stress.         9  `stressSourceLabel`, at the foot of this file
+   stress.         9  no reader: `stressSourceLabel` was removed in N.204, entry 6
    tab.            5  lib/components/DeskHead.svelte, lib/components/Paper/RunningHeader.svelte, lib/insights/InsightsPane.svelte (LEGACY KEY: `tab.markedScore`)
    tempo.          4  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
    text.           2  lib/components/TextSourceLine.svelte
    toc.           78  the tables of contents: lib/components/Drawer/Drawer.svelte
    underlay.       1  read only by lib/names.ts, the record of names; no component reads it
    update.         4  routes/+page.svelte
-   upload.        56  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
+   upload.        57  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
    verify.         1  lib/components/Paper/WordStack.svelte
    voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/Drawer.svelte
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
@@ -844,6 +845,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.ribbon':            { en: 'Character breakdown',          fr: 'Décomposition par caractère' },
 	'inspector.blurbs':            { en: 'Phonological notes',           fr: 'Notes phonologiques' },
 	// Ruled 2026-12-17: a letter with no sound of its own shows a muted en dash in its cell (∅ read as the vowel [ø]); tapped, it reads this.
+	'inspector.promotedFromClitic': { en: 'This word was originally identified as an unstressed clitic. Independent stress has been assigned, and the word now receives its own phonological treatment.', fr: 'Ce mot a été identifié comme un clitique atone. Un accent indépendant lui a été attribué, et il reçoit désormais son propre traitement phonologique.' },
 	'inspector.noSound':           { en: 'no sound of its own', fr: 'aucun son propre' },
 	'inspector.noBlurb':           { en: 'No phonological note for this character.', fr: 'Aucune note phonologique pour ce caractère.' },
 	'inspector.notationDefault': { en: 'Notation: default (Grayson)', fr: 'Notation\u00a0: par défaut (Grayson)' },
@@ -1068,6 +1070,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// FRENCH IS OWED, as it is for every N.108 string: the English stands in
 	// both slots because `t()` prints `[MISSING: key]` for an absent variant.
 	'intake.picture.title':   { en: 'Is this picture the poem, or the score?', fr: 'Cette image est-elle le poème ou la partition?' },
+	'intake.picture.failed': { en: 'OCR processing failed.', fr: 'Échec du traitement OCR.' },
 	'intake.picture.reading': { en: 'Reading the words out of the picture…', fr: 'Lecture des mots de l\u2019image…' },
 
 	// ── Word Console placeholder ─────────────────────────────
@@ -1665,6 +1668,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'upload.banner.wordsPartlyReadOne': { en: 'Ilya’s reading of printed words is still imperfect; it could not read the words in bar {bar}. Choose the bar to see your score’s print there and fill the missing words. Check every word against your score.', fr: 'Ilya lit encore imparfaitement les paroles imprimées et n’a pas pu lire celles de la mesure {bar}. Choisissez la mesure pour voir l’imprimé de votre partition et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.' },
 	// Cloud-lane-88, round 3. The record a verse carries when its slur gate failed: ONE sentence, the words RATIFIED by Dann 2026-11-24 21:43 in both languages.
 	// {n} is the verse's syllables and {m} its sung notes, the two counts a singer can make on her own page. Not a derived figure.
+	// Row 227, lane 196 (2026-12-24): DRAFT, English and French, NOT RULED. Dann asked for the line to be named (2026-11-25 02:16) and gave no words.
+	'upload.banner.otherLines': { en: 'Your score prints its words in more than one language. Ilya transcribed the Russian line and left the others out.', fr: 'Votre partition donne les paroles en plus d’une langue. Ilya a transcrit la ligne en russe et a laissé les autres de côté.' },
 	'upload.banner.slurEvidenceUnchecked': { en: 'This verse has {n} syllables for {m} sung notes, and its slurs do not account for the difference. Ilya has left the words where your score prints them rather than choose which notes carry a melisma. Check the melismas here.', fr: 'Ce couplet compte {n} syllabes pour {m} notes chantées, et ses liaisons de phrasé n’expliquent pas l’écart. Ilya laisse donc les paroles telles qu’imprimées dans votre partition, plutôt que de choisir quelles notes portent un mélisme. Vérifiez les mélismes ici.' },
 	// N.65 ship B. `station.syllables` IS DELETED. Dann ruled the SYLLABLES
 	// header away on 2026-08-21 and its text became the first element under
@@ -2267,23 +2272,23 @@ const strings: Record<string, Record<Language, string>> = {
 	// Lane 120's event notes: every French line below, and the new English (the plural bass line, mezzo.moved, leap.lead.*,
 	// readingTopic.*, placeholder.event.*), RULED by Dann on 2026-12-08 at 23:54 Toronto in project chat ("ok these look good"),
 	// with « une sonorité de type « youhou » » (23:53) and « pièce » for « mélodie » (23:53).
-	'insights.event.whoop.treble.fact': { en: 'Here the pitch reaches the vowel’s first resonance.', fr: 'Ici, la hauteur atteint la première résonance de la voyelle.' }, // RULED 15:23
+	'insights.event.whoop.treble.fact': { en: '{where} the pitch reaches the vowel’s first resonance.', fr: '{where} la hauteur atteint la première résonance de la voyelle.' }, // RULED 15:23
 	'insights.event.whoop.treble.question': { en: 'What helps the vowel open as the pitch rises?', fr: 'Qu\u2019est-ce qui aide la voyelle à s\u2019ouvrir à mesure que la hauteur monte?' }, // RULED 15:23
-	'insights.event.whoop.men.fact': { en: 'Here the pitch reaches the vowel’s first resonance, and the sound tends to grow rounder (a \u201chooty\u201d quality).', fr: 'Ici, la hauteur atteint la première résonance de la voyelle, et le son tend à s\u2019arrondir (une sonorité de type «\u00a0youhou\u00a0»).' }, // RULED 15:24
+	'insights.event.whoop.men.fact': { en: '{where} the pitch reaches the vowel’s first resonance, and the sound tends to grow rounder (a \u201chooty\u201d quality).', fr: '{where} la hauteur atteint la première résonance de la voyelle, et le son tend à s\u2019arrondir (une sonorité de type «\u00a0youhou\u00a0»).' }, // RULED 15:24
 	'insights.event.whoop.men.question': { en: 'What helps the vowel keep its own colour here?', fr: 'Qu\u2019est-ce qui aide la voyelle à garder ici sa propre couleur?' }, // RULED 15:24
 	'insights.event.whoop.bass.fact': { en: 'This note also sits near the top of your range.', fr: 'Cette note se situe aussi près du sommet de votre étendue.' }, // RULED 15:25
 	'insights.event.whoop.bass.fact.many': { en: 'These notes also sit near the top of your range.', fr: 'Ces notes se situent aussi près du sommet de votre étendue.' }, // DESK DRAFT: the ruled line for several notes
 	'insights.event.whoop.close': { en: 'For close vowels such as [i] and [u], this point comes at a lower pitch than for open vowels.', fr: 'Pour les voyelles fermées comme [i] et [u], ce point se situe à une hauteur plus grave que pour les voyelles ouvertes.' }, // RULED 15:27
-	'insights.event.handoff.fact': { en: 'Here the sustained vowel sits where the strongest part of the tone passes from the vowel’s second resonance to its first.', fr: 'Ici, la voyelle soutenue se situe là où la partie la plus puissante du son passe de la deuxième résonance de la voyelle à la première.' }, // RULED 15:28
+	'insights.event.handoff.fact': { en: '{where} the sustained vowel sits where the strongest part of the tone passes from the vowel’s second resonance to its first.', fr: '{where} la voyelle soutenue se situe là où la partie la plus puissante du son passe de la deuxième résonance de la voyelle à la première.' }, // RULED 15:28
 	'insights.event.handoff.question': { en: 'What helps the tone stay even through the change?', fr: 'Qu\u2019est-ce qui aide le son à rester égal pendant ce changement?' }, // RULED 15:28
 	'insights.event.mezzo.share': { en: 'In this song, about {share} of your sung time falls between {low} and {high}, where your register changes and the colour of your vowels changes too.', fr: 'Dans cette pièce, environ {share} de votre temps chanté se situe entre {low} et {high}, là où votre registre change et où la couleur de vos voyelles change aussi.' }, // RULED 15:30, with {low} and {high} E♭4 and G4; they follow a typed primo (Dann 21:50)
 	'insights.event.mezzo.question': { en: 'What helps you move through this zone with ease?', fr: 'Qu\u2019est-ce qui vous aide à traverser cette zone avec aisance?' }, // RULED 15:30
 	'insights.event.mezzo.moved': { en: 'This span starts at your own primo passaggio; the span Bozeman publishes is {low} to {high}.', fr: 'Cette zone part de votre propre *primo passaggio*; la zone que publie Bozeman va de {low} à {high}.' }, // DESK DRAFT (Dann 21:50: "a note comparing it to Bozeman's published values")
-	'insights.event.mezzo.place': { en: 'Here a sustained {vowel} sits where your register changes and the pitch reaches the vowel’s first resonance.', fr: 'Ici, un {vowel} soutenu se situe là où votre registre change et où la hauteur atteint la première résonance de la voyelle.' }, // RULED 15:35
+	'insights.event.mezzo.place': { en: '{where} a sustained {vowel} sits where your register changes and the pitch reaches the vowel’s first resonance.', fr: '{where} un {vowel} soutenu se situe là où votre registre change et où la hauteur atteint la première résonance de la voyelle.' }, // RULED 15:35
 	// insights.event.colour.fact: amended by Dann on 2026-12-08 at 23:35 Toronto to Bozeman's own wording (2010, p. 293); French DRAFT.
-	'insights.event.colour.fact': { en: 'Here the octave above the sung pitch reaches the vowel’s first resonance, and the vowel tends to shift toward a closer vowel.', fr: 'Ici, l\u2019octave au-dessus de la hauteur chantée atteint la première résonance de la voyelle, et la voyelle tend à glisser vers une voyelle plus fermée.' }, // RULED 15:36; amended (see the line above)
+	'insights.event.colour.fact': { en: '{where} the octave above the sung pitch reaches the vowel’s first resonance, and the vowel tends to shift toward a closer vowel.', fr: '{where} l\u2019octave au-dessus de la hauteur chantée atteint la première résonance de la voyelle, et la voyelle tend à glisser vers une voyelle plus fermée.' }, // RULED 15:36; amended (see the line above)
 	'insights.event.colour.question': { en: 'What helps the colour change smoothly?', fr: 'Qu\u2019est-ce qui aide la couleur à changer en douceur?' }, // RULED 15:36
-	'insights.event.tenorClose.fact': { en: 'Here a close vowel sits above its first resonance, where vowels become harder to tell apart.', fr: 'Ici, une voyelle fermée se situe au-dessus de sa première résonance, là où les voyelles deviennent plus difficiles à distinguer.' }, // RULED 15:37
+	'insights.event.tenorClose.fact': { en: '{where} a close vowel sits above its first resonance, where vowels become harder to tell apart.', fr: '{where} une voyelle fermée se situe au-dessus de sa première résonance, là où les voyelles deviennent plus difficiles à distinguer.' }, // RULED 15:37
 	'insights.event.tenorClose.question': { en: 'What helps the word stay clear?', fr: 'Qu\u2019est-ce qui aide le mot à rester clair?' }, // RULED 15:37
 	'insights.event.leap.fact': { en: 'This leap crosses a resonance change for the vowel.', fr: 'Ce saut franchit un changement de résonance pour la voyelle.' }, // RULED 15:39
 	'insights.event.leap.question': { en: 'What helps the vowel carry across the leap?', fr: 'Qu\u2019est-ce qui aide la voyelle à traverser le saut?' }, // RULED 15:39
@@ -2943,6 +2948,18 @@ const strings: Record<string, Record<Language, string>> = {
 	// not leave the sheet. Dann's dissertation title carries `class="nowrap"` where the board carries `style="white-space: nowrap"`, so the phone layout can lift it. The licence
 	// name links to gnu.org (DESK DEFAULT; the board's `#licences` is a mockup placeholder). Begin reuses `calib.welcome.beginButton` (en "Begin", fr "Commencer"). The flag of
 	// Canada is drawn by the component after `welcome.madeIn`. The 83-word paragraph (`welcome.body`) left the sheet by Dann's ruling of 2026-12-03 21:38 and now lives in the Guide's How Ilya Works as markup.
+	// ── The install banner ───────────────────────────────────────
+	// The Chrome line was ratified by Dann 2026-11-09 23:14; `phoneReason`, why installing helps, 2026-12-14 (lane 148, shown on a phone only).
+	'install.heading': { en: 'Make <em>Ilya</em> yours', fr: 'Faites d’<em>Ilya</em> le vôtre' },
+	'install.body': { en: 'Install <em>Ilya</em> on this device for your own persistent workspace. It works offline too.', fr: 'Installez <em>Ilya</em> sur cet appareil pour disposer de votre propre espace de travail persistant. <em>Ilya</em> fonctionne aussi hors ligne.' },
+	'install.button': { en: 'Install', fr: 'Installer' },
+	'install.later': { en: 'Not now', fr: 'Plus tard' },
+	'install.iosHeading': { en: 'Add <em>Ilya</em> to your Home Screen', fr: 'Ajoutez <em>Ilya</em> à votre écran d’accueil' },
+	'install.iosSafari': { en: 'Tap the <strong>Share</strong> button below, then choose <strong>Add to Home Screen</strong>.', fr: 'Appuyez sur le bouton <strong>Partager</strong> en bas, puis choisissez <strong>Sur l’écran d’accueil</strong>.' },
+	'install.iosChrome': { en: 'In Chrome, tap the <strong>Share</strong> button at the right inside the address bar, tap <strong>View More</strong>, then choose <strong>Add to Home Screen</strong>.', fr: 'Dans Chrome, appuyez sur le bouton <strong>Partager</strong>, à droite dans la barre d’adresse, puis sur <strong>Afficher plus</strong>, et choisissez <strong>Sur l’écran d’accueil</strong>.' },
+	'install.iosClose': { en: 'Got it', fr: 'Compris' },
+	'install.phoneReason': { en: 'It helps keep your songs and your voice profile on this phone.', fr: 'Cela aide à garder vos chants et votre profil vocal sur ce téléphone.' },
+
 	'welcome.beta': { en: 'Public beta', fr: 'Bêta publique' },
 	'welcome.title': { en: 'Sung Russian made easier.', fr: 'Le russe chanté, simplifié.' },
 	'welcome.lead': { en: '<em>Ilya</em> can make mistakes.', fr: '<em>Ilya</em> peut se tromper.' },
@@ -3037,22 +3054,4 @@ export function tOrEnglish(key: string, lang: Language): string {
 /** True when the key carries a value in this language. `comment-text.ts` uses it to fall back between registers. */
 export function hasString(key: string, lang: Language): boolean {
 	return !!strings[key]?.[lang];
-}
-
-/**
- * Map a stressSource value to its translated label.
- */
-export function stressSourceLabel(source: string, lang: Language): string {
-	switch (source) {
-		case 'dictionary':       return t('stress.dictionary', lang);
-		case 'supplement':       return t('stress.supplement', lang);
-		case 'yo-rule':          return t('stress.yoRule', lang);
-		case 'yo-restored':      return t('stress.yoRestored', lang);
-		case 'inferred':         return t('stress.inferred', lang);
-		case 'unknown':          return t('stress.unknown', lang);
-		case 'user-dictionary':  return t('stress.userDictionary', lang);
-		case 'user-composer':    return t('stress.userComposer', lang);
-		case 'user-override':    return t('stress.userOverride', lang);
-		default:                 return source;
-	}
 }

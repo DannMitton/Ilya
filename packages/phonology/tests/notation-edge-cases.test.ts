@@ -10,13 +10,12 @@
  *   - golden-master.json (categories: jGlideInitial, jGlideAfterVowel,
  *     jGlideAfterHardSign, jGlideAfterSoftSign, suffixVelarAdj, suffixAya)
  */
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   GraysonEngine,
   transcribeWord,
   applyNotationPreferences,
-  setStressDictionary,
-  setSingerSupplement,
   DEFAULT_ENGINE_CONFIG,
 } from '../src/index';
 import type { NotationPreferences, EngineConfig } from '../src/index';
@@ -73,12 +72,12 @@ const TEST_SUPPLEMENT: Record<string, any> = {};
 describe('Task 7c: Notation and Edge Cases', () => {
 
   beforeEach(() => {
-    setStressDictionary(TEST_DICTIONARY);
+    setDictionary(TEST_DICTIONARY);
     setSingerSupplement(TEST_SUPPLEMENT);
   });
 
   afterEach(() => {
-    setStressDictionary({});
+    setDictionary({});
     setSingerSupplement({});
   });
 

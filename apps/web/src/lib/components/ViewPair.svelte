@@ -72,7 +72,7 @@
 	   curve the clip drew. */
 	.pair {
 		display: inline-flex;
-		border: 1px solid var(--ink-primary, #1a1612);
+		border: 1px solid var(--ink-primary);
 		border-radius: 6px;
 	}
 
@@ -80,7 +80,7 @@
 		position: relative;
 		border: none;
 		background: transparent;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-size: var(--text-1);
 		font-weight: 600;
@@ -102,12 +102,12 @@
 
 	/* THE DIVIDER, at the track's weight and full ink. */
 	.pair-member + .pair-member {
-		border-left: 1px solid var(--ink-primary, #1a1612);
+		border-left: 1px solid var(--ink-primary);
 	}
 
 	/* Treatment C: the card. */
 	.pair-member.active {
-		background: var(--paper-cream, #F0EBE0);
+		background: var(--paper-cream);
 		cursor: default;
 	}
 

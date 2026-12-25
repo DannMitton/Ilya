@@ -12,8 +12,8 @@ import { READINESS_CLICK_TIMES, readinessDotsLit } from './count-in';
 import { createSoftTicks, type SoftTicks } from './soft-tick';
 
 /** Quiet fills toward this, then pulses: the engine's 0.25 s settle and 1.0 s room window (`engine/live.ts` QUIET_SETTLE_S, QUIET_S). */
-export const QUIET_FILL_TO = 0.9;
-export const QUIET_FILL_MS = 1250;
+const QUIET_FILL_TO = 0.9;
+const QUIET_FILL_MS = 1250;
 
 export interface ReadinessLine {
 	readonly within: number;

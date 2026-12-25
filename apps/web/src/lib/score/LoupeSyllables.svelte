@@ -35,8 +35,10 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { slotKey } from '$lib/score/pairings';
 	import type { Slot, PairingMap } from '$lib/score/pairings';
-	import type { PlacementControls } from '$lib/score/placement-scope';
+	import { placedSlotKeys } from '$lib/score/placement-scope';
+	import type { PlacementControls } from '$lib/score/LoupePlacementRow.svelte';
 	import type { Language } from '$lib/i18n';
 	import LoupePlacementRow from '$lib/score/LoupePlacementRow.svelte';
 
@@ -58,20 +60,12 @@
 	}
 	let { slots, pairings, selectedEventId, isPhone, onplace, id, placement, language = 'en' }: Props = $props();
 
-	const keyOf = (s: Slot) => `${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`;
+	const keyOf = (s: Slot) => slotKey(s.origin);
 
-	/* A slot counts as placed when SOME note carries a pairing that came from
-	   it, the same rule `SyllableStation` kept: keyed by origin rather than by
-	   text, so two identical syllables in one line are still two slots.
+	/* A slot counts as placed when SOME note carries a pairing that came from it.
 	   COLOURS UNCHANGED FROM N.114 RULING 4 ("Committed is black"): unplaced
 	   #6A655F, placed #1a1612. */
-	const placedKeys = $derived.by(() => {
-		const s = new Set<string>();
-		for (const p of Object.values(pairings)) {
-			if (p.kind === 'syllable') s.add(`${p.origin.lineIndex}-${p.origin.wordIndex}-${p.origin.slotIndex}`);
-		}
-		return s;
-	});
+	const placedKeys = $derived(placedSlotKeys(pairings));
 
 	/**
 	 * THE ONE HIGHLIGHT N.147 RULES: the syllable sitting on the SELECTED
@@ -83,7 +77,7 @@
 	const selectedKey = $derived.by(() => {
 		if (!selectedEventId) return null;
 		const p = pairings[selectedEventId];
-		return p?.kind === 'syllable' ? `${p.origin.lineIndex}-${p.origin.wordIndex}-${p.origin.slotIndex}` : null;
+		return p?.kind === 'syllable' ? slotKey(p.origin) : null;
 	});
 
 	/* THE READING ORDER, `SyllableStation`'s own grouping carried over
@@ -161,14 +155,14 @@
 	     listener; verified on the built-in browser's touch emulation, see the
 	     memo. -->
 	<div class="loupe-syl-row" bind:this={rowEl} {id}>
-		{#each items as it (keyOf(it.slot))}{#if it.lead === 'line'}<span
+		{#each items as it (keyOf(it.slot))}{@const key = keyOf(it.slot)}{#if it.lead === 'line'}<span
 					class="loupe-syl-break"
 					aria-hidden="true"
 				></span>{:else if it.lead === 'space'}{' '}{/if}<button
 				type="button"
 				class="loupe-syl-slot"
-				class:is-placed={placedKeys.has(keyOf(it.slot))}
-				class:is-selected={selectedKey === keyOf(it.slot)}
+				class:is-placed={placedKeys.has(key)}
+				class:is-selected={selectedKey === key}
 				class:joins-prev={it.lead === null}
 				class:joins-next={it.trailingHyphen}
 				data-slot-index={it.index}
@@ -182,12 +176,12 @@
 	     lines (`max-height: 104px`, the CSS below). No swipe exists on a
 	     desk (`+page.svelte:1882-1883`), so there is no glide to build. -->
 	<div class="loupe-syl-wrap">
-		<p class="loupe-syl-text" {id}>{#each items as it (keyOf(it.slot))}{#if it.lead === 'line'}<br
+		<p class="loupe-syl-text" {id}>{#each items as it (keyOf(it.slot))}{@const key = keyOf(it.slot)}{#if it.lead === 'line'}<br
 					/>{:else if it.lead === 'space'}{' '}{/if}<button
 					type="button"
 					class="loupe-syl-slot"
-					class:is-placed={placedKeys.has(keyOf(it.slot))}
-					class:is-selected={selectedKey === keyOf(it.slot)}
+					class:is-placed={placedKeys.has(key)}
+					class:is-selected={selectedKey === key}
 					onclick={() => tap(it.index)}
 				>{it.slot.cyrillic}{it.trailingHyphen ? '-' : ''}</button>{#if it.brk}<span class="loupe-syl-hash" aria-hidden="true">#</span>{/if}{/each}</p>
 	</div>

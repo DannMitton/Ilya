@@ -24,7 +24,6 @@
 	import { t, type Language } from '$lib/i18n';
 	import type { TabId } from '$lib/destinations';
 	import { INCLUDE_MARKUP_INSIGHTS } from '$lib/wall';
-	import ReadingWait from './ReadingWait.svelte';
 
 	interface Props {
 		activeTab: TabId;
@@ -54,7 +53,9 @@
 		let frame = 0;
 		const measure = () => {
 			frame = 0;
-			const next = head.nextElementSibling;
+			// The save notices stand between the head and the page and stick with the head, so they are not what slides beneath it.
+			let next = head.nextElementSibling;
+			if (next?.matches('.save-notices')) next = next.nextElementSibling;
 			covering = !!next && scroller.scrollTop > 0 && next.getBoundingClientRect().top < head.getBoundingClientRect().bottom - 0.5;
 		};
 		const onScroll = () => {
@@ -132,7 +133,6 @@
 </script>
 
 <div class="desk-head" class:covering bind:this={headEl}>
-	<ReadingWait {activeTab} {language} />
 	<!-- aria-label carried over verbatim from TabBar's tablist rather than
 	     written fresh: the ratified table has no string for this, and an
 	     invented one would be untranslated French. -->

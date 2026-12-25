@@ -22,6 +22,21 @@ function pairs(o: unknown, path = ''): [string, Pair][] {
 	return Object.entries(rec).flatMap(([k, v]) => pairs(v, `${path}/${k}`));
 }
 
+/**
+ * Pairs whose two languages have a different number of sentences on purpose, each read side by side. An entry that matches no difference
+ * fails, so the list cannot go stale. Before adding one, check that neither language says less.
+ */
+const SPLIT = 'the French makes two sentences where the English has a semicolon; both say the same things (read 2026-12-24)';
+const SENTENCES_DIFFER: Record<string, string> = {
+	'/identities/ж': SPLIT, '/identities/ц': SPLIT, '/identities/ч': SPLIT, '/identities/ш': SPLIT, '/identities/щ': SPLIT,
+};
+
+/** How many sentences a template has. What stands inside brackets or guillemets, and the points of "p." and "e.g.", end none. */
+function sentences(template: string): number {
+	const plain = template.replace(/⟨[^⟩]*⟩|\[[^\]]*\]|\{\w+\}|«[^»]*»/g, 'X').replace(/\b(p|pp|cf|ex|e\.g|i\.e|etc|vs)\./g, 'X');
+	return plain.split(/[.!?…]+(?=\s|$)/).filter((x) => x.trim()).length;
+}
+
 const PLACEHOLDER = /\{\w+\}/g;
 const all = pairs(data).filter(([path]) => path !== '/citation_style');
 
@@ -63,6 +78,12 @@ describe('the word explanations in French', () => {
 			return en.size !== fr.size || [...en].some((x) => !fr.has(x)) || p.fr?.citation !== p.en.citation;
 		});
 		expect(wrong.map(([path]) => path)).toEqual([]);
+	});
+
+	// Dann, 2026-11-25 18:04 (QUEUE row 216): one language had quietly said less than the other, and placeholders and citations matched.
+	it('says as much in one language as in the other, by its count of sentences', () => {
+		const differ = all.filter(([, p]) => sentences(p.en.template) !== sentences(p.fr?.template ?? '')).map(([path]) => path);
+		expect(differ.sort()).toEqual(Object.keys(SENTENCES_DIFFER).sort());
 	});
 
 	it('uses no em dash, per the house style', () => {

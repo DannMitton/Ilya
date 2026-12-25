@@ -26,10 +26,12 @@
  * because `score/` may not import `voice/` or the page's language state.
  */
 import type { GraceNote, NoteBase, ParsedScore, Pitch, SpellingContext, VocalLineEvent } from '@ilya/score-parser';
+import { sameCorrections } from './correction-record';
 import { addGrace, isGraceId, toggleGrace, toggleSlash } from './grace-verbs';
 import {
 	amendsNote,
 	clearCorrection,
+	LENGTH_CELLS,
 	currentDuration,
 	currentPitch,
 	DIGIT_BASE,
@@ -42,7 +44,7 @@ import {
 	stepAllowed,
 	stepPitch,
 	settleAgainstRead,
-	type SettleField,
+	SETTLE_FIELDS,
 	withCorrection,
 	type CorrectionMap,
 } from './correction';
@@ -67,6 +69,7 @@ import type { HeldBar, Through } from './time-signature';
 import type { HeldKey, KeySpec } from './key-signature';
 import { markAllowed, markDrawn, SINGER_MARKS, writeMark, type SingerMark } from './singer-marks';
 import type { MarkCellsModel } from './MarkCells.svelte';
+import type { ParensCellModel } from './ParensCell.svelte';
 import { drawnAt, pressParens } from './accidental-brackets';
 
 /** The clef in force, as `arrivalPitch` and `middleLine` read it. */
@@ -114,16 +117,6 @@ export interface CorrectionVerbsDeps {
 		write(id: string, sig: { beats: number; beatType: number }, through: Through, rebar?: boolean): CorrectionMap | null;
 	};
 }
-
-/** The seven duration words the surface ships, by base (the 32nd and 64th since N.183). */
-const DURATION_KEY: Partial<Record<NoteBase, string>> = {
-	'64th': 'correct.len64th', '32nd': 'correct.len32nd',
-	'16th': 'correct.len16th',
-	eighth: 'correct.len8th',
-	quarter: 'correct.lenQuarter',
-	half: 'correct.lenHalf',
-	whole: 'correct.lenWhole',
-};
 
 export class CorrectionVerbs {
 	/* THE ARMED DURATION, which is what a gap has instead of a selection.
@@ -178,9 +171,13 @@ export class CorrectionVerbs {
 		return {
 			marks: SINGER_MARKS.map((mark) => ({ mark, on: !at.inGap && !!ev && markDrawn(ev, mark, scan), enabled: !!ev && markAllowed(mark, at) })),
 			onmark: this.handleMark,
-			// A7: the bracket cell rides in this model, so the page passes nothing new. Engaged where the note draws a bracketed sign.
-			parens: { on: this.#parensAllowed && this.#drawnHere()?.now === 'parens', enabled: this.#parensAllowed, onpress: this.handleParens },
 		};
+	}
+
+	/** A7: the bracket cell. Engaged where the note draws a bracketed sign. */
+	get parensCell(): ParensCellModel {
+		const enabled = this.#parensAllowed;
+		return { on: enabled && this.#drawnHere()?.now === 'parens', enabled, onpress: this.handleParens };
 	}
 
 	/** A7: the bracket cell acts on a full note: not in a gap, on a rest, or on a grace note (`markAllowed`'s tests). */
@@ -293,7 +290,7 @@ export class CorrectionVerbs {
 	}
 
 	durationWord = (base: NoteBase): string => {
-		const key = DURATION_KEY[base];
+		const key = LENGTH_CELLS.find((cell) => cell.base === base)?.key;
 		return key ? this.#d.word(key) : base;
 	};
 
@@ -303,7 +300,7 @@ export class CorrectionVerbs {
 	#correct(change: Parameters<typeof withCorrection>[2]): void {
 		const id = this.#d.selectedEventId();
 		if (!id) return;
-		const written = Object.keys(change).filter((k): k is SettleField => ['pitch', 'base', 'dots', 'type', 'tied'].includes(k));
+		const written = SETTLE_FIELDS.filter((k) => k in change);
 		this.#d.setCorrections(settleAgainstRead(withCorrection(this.#d.corrections(), id, change), id, this.#readOf(id), written));
 	}
 
@@ -312,23 +309,27 @@ export class CorrectionVerbs {
 		return this.#d.readLine().find((e) => e.id === id);
 	}
 
-	handleStep = (direction: 1 | -1): void => {
+	/** Move the taken note's pitch to what `to` answers, as one Undo step. No answer, or the same pitch, changes nothing. */
+	#movePitch(to: (pitch: Pitch, ev: VocalLineEvent) => Pitch | null | undefined): void {
 		const ev = this.selectedEvent;
 		const p = ev && currentPitch(ev, this.#d.corrections());
-		const next = p && stepPitch(p, direction);
-		if (!p || !next || !stepAllowed(p, next)) return;
+		const next = p && to(p, ev);
+		if (!next || next === p) return;
 		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
 		this.#correct({ pitch: next });
-	};
+	}
 
-	handleOctave = (direction: 1 | -1): void => {
-		const ev = this.selectedEvent;
-		const p = ev && currentPitch(ev, this.#d.corrections());
-		const next = p && octavePitch(p, direction);
-		if (!p || !next || !stepAllowed(p, next)) return;
-		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
-		this.#correct({ pitch: next });
-	};
+	/** The same, where the note must also stay within reach (`stepAllowed`). */
+	#stepTo(to: (pitch: Pitch, ev: VocalLineEvent) => Pitch | null | undefined): void {
+		this.#movePitch((p, ev) => {
+			const next = to(p, ev);
+			return next && stepAllowed(p, next) ? next : null;
+		});
+	}
+
+	handleStep = (direction: 1 | -1): void => this.#stepTo((p) => stepPitch(p, direction));
+
+	handleOctave = (direction: 1 | -1): void => this.#stepTo((p) => octavePitch(p, direction));
 
 	/* N.92 slice 2. The context the spelling policy reads: the key in force in
 	   this note's own measure, and the note before it in the line.
@@ -350,32 +351,14 @@ export class CorrectionVerbs {
 		return { ...(key ? { key } : {}), ...(previous ? { previous } : {}) };
 	}
 
-	handleSemitone = (direction: 1 | -1): void => {
-		const ev = this.selectedEvent;
-		const p = ev && currentPitch(ev, this.#d.corrections());
-		const next = p && ev && semitonePitch(p, direction, this.#spellingContextFor(ev));
-		if (!p || !next || !stepAllowed(p, next)) return;
-		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
-		this.#correct({ pitch: next });
-	};
+	handleSemitone = (direction: 1 | -1): void => this.#stepTo((p, ev) => semitonePitch(p, direction, this.#spellingContextFor(ev)));
 
 	/* The accidental verbs. Cumulative, capped at doubles, and the policy is
 	   NOT consulted: a spelling the singer chose by hand is the answer, and
-	   nothing re-spells it afterwards. */
-	handleAccidental = (kind: 'flat' | 'natural' | 'sharp'): void => {
-		const ev = this.selectedEvent;
-		const p = ev && currentPitch(ev, this.#d.corrections());
-		if (!p) return;
-		const next =
-			kind === 'flat' ? flatPitch(p) : kind === 'sharp' ? sharpPitch(p) : naturalPitch(p);
-		// A capped click returns the same pitch, so the map is left alone and no
-		// correction is recorded for a decision that changed nothing. The stack
-		// stays out of it for the same reason: a pill offering to reverse a
-		// change that never happened would be a lie.
-		if (next === p) return;
-		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
-		this.#correct({ pitch: next });
-	};
+	   nothing re-spells it afterwards. A capped press returns the same pitch, so it
+	   records nothing and offers no Undo for a change that never happened. */
+	handleAccidental = (kind: 'flat' | 'natural' | 'sharp'): void =>
+		this.#movePitch(kind === 'flat' ? flatPitch : kind === 'sharp' ? sharpPitch : naturalPitch);
 
 	/** A7 (N.190 part 2): the bracket cell. Brackets the drawn sign, takes the brackets off, or adds a bracketed sign; never the pitch. */
 	handleParens = (): void => {
@@ -601,7 +584,7 @@ export class CorrectionVerbs {
 	handleKeySignature = (spec: KeySpec | 'remove', entryId?: string): void => {
 		const id = entryId ?? this.#d.selectedEventId();
 		const next = id ? this.#d.keySignature?.write(id, spec) : null;
-		if (!next || JSON.stringify(next) === JSON.stringify(this.#d.corrections())) return;
+		if (!next || sameCorrections(next, this.#d.corrections())) return;
 		this.#d.pushUndo({ kind: 'text', key: spec === 'remove' ? 'loupe.undo.keyRemoved' : 'loupe.undo.keyChanged' });
 		this.#d.setCorrections(next);
 	};
@@ -610,7 +593,7 @@ export class CorrectionVerbs {
 	handleTimeSignature = (sig: { beats: number; beatType: number }, through: Through, entryId?: string, rebar = false): void => {
 		const id = entryId ?? this.#d.selectedEventId();
 		const next = id ? this.#d.timeSignature?.write(id, sig, through, rebar) : null;
-		if (!next || JSON.stringify(next) === JSON.stringify(this.#d.corrections())) return;
+		if (!next || sameCorrections(next, this.#d.corrections())) return;
 		this.#d.pushUndo({ kind: 'text', key: 'loupe.undo.timeSignature' });
 		this.#d.setCorrections(next);
 	};

@@ -24,24 +24,15 @@ import {
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
-import {
-	buildInsights,
-	formatSeconds,
-	formatSecondsFine,
-	formatTempo,
-	groupFindings,
-	wholePercents,
-	tessituragram,
-	verdictOf,
-	verdictLine,
-	printsNoFindingsLine,
-	type Finding,
-	type RangeRow,
-	type TessituraRow,
-} from './insights';
+import { buildInsights, type RangeRow, type TessituraRow } from './insights';
+import { formatSeconds, formatSecondsFine, wholePercents } from './seconds';
+import { groupFindings, type Finding } from './findings';
+import { tessituragram } from './tessituragram';
+import { verdictOf, verdictLine, printsNoFindingsLine } from './verdict';
 import { buildWatchList, type WatchEntry } from '$lib/analysis/watchlist';
 import { gateBand, gatedLines } from '$lib/analysis/gates';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
+import { scoreWith } from '../score/empty-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 
@@ -75,15 +66,7 @@ function measure(index: number): Measure {
 }
 
 function score(events: VocalLineEvent[], measures: number): ParsedScore {
-	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
-		measures: Array.from({ length: measures }, (_, i) => measure(i)),
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
-		vocalLine: events,
-	} as unknown as ParsedScore;
+	return scoreWith({ measures: Array.from({ length: measures }, (_, i) => measure(i)), vocalLine: events });
 }
 
 /* Bar 1: A2 A2 D3 D3. Bar 2: D3 D3 F3 F3. Bar 3: E♭4 (half) D3 (half).
@@ -212,7 +195,7 @@ describe('N.123 phonation time', () => {
 		expect(ph.timing).toBe('point');
 		expect(ph.phonation).toEqual({ kind: 'point', seconds: 12 });
 		expect(ph.length).toBe(16);
-		expect(formatTempo(ph.tempo!, 'en')).toBe('\u2669\u00a0=\u00a060');
+		expect(ph.tempo).toMatchObject({ bpm: 60, beatUnit: 'quarter' });
 	});
 
 	it('gives a range and no length when the tempo is inferred from a word', () => {
@@ -328,7 +311,7 @@ describe('N.123 the tessituragram', () => {
 		const raw = score([note('a', 0, 0, P('A', 2)), note('b', 0, 1, P('C', 3, 1)), note('c', 0, 2, P('E', 4, -1), HALF)], 1);
 		const parsed = {
 			...raw,
-			source: { format: 'musicxml', fidelity: 'native', origin: 'musicxml-direct', sourceWarnings: [] },
+			source: { format: 'musicxml', origin: 'musicxml-direct' },
 			clefs: [{ measureIndex: 0, clef: { sign: 'G', line: 2, octaveChange: -1 } }],
 		} as unknown as ParsedScore;
 		const shift = resolveVocalReadingOctave(parsed, profile.range);

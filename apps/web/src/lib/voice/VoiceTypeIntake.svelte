@@ -211,7 +211,7 @@
 		background: var(--control-surface);
 	}
 	.vt-text:focus {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--rose-jewel);
 		outline-offset: 1px;
 	}
 

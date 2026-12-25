@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
+import { addScore, openIlya } from './helpers';
 
 /*
  * THE INSIGHTS PAGE, REARRANGED (Dann's walk, 2026-10-09; `OPEN.md` "THE INSIGHTS
@@ -51,21 +52,8 @@ function storedVoice(voiceType: string, seed: Seed = {}) {
 }
 
 async function openInsights(page: Page, language: 'en' | 'fr', voiceType = 'bass', seed: Seed = {}) {
-	await page.addInitScript(
-		([lang, store]) => {
-			try {
-				localStorage.setItem('ilya:language', lang);
-				localStorage.setItem('shane.profiles.v2', store);
-			} catch {
-				/* a blocked store leaves the page to render without a voice */
-			}
-		},
-		[language, JSON.stringify(storedVoice(voiceType, seed))] as const,
-	);
-	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
-	await page.locator('input[type="file"].hidden-input').setInputFiles(FIXTURE);
-	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
+	await openIlya(page, { language, store: JSON.stringify(storedVoice(voiceType, seed)) });
+	await addScore(page, FIXTURE);
 	await page.locator('#tab-insights').click();
 	await expect(page.locator('.insights-container .paper-page .pitch-seconds svg').first()).toBeVisible({ timeout: 20_000 });
 	await page.waitForTimeout(1_500);

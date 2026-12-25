@@ -19,6 +19,7 @@
  * practice for vocal scores.
  */
 
+import { round2 } from './round2';
 import type { ParsedScore } from './types';
 import type { AnalyzedScore } from './analysis-types';
 import {
@@ -28,17 +29,16 @@ import {
 	systemHead,
 	renderAnalyzedStaff,
 	layoutColumns,
-	tacetRuns,
 	type StaffRenderOptions,
 } from './staff-renderer';
-import { unitEnd } from './tacet-run';
+import { tacetRuns, unitEnd } from './tacet-run';
 import { keepGraceNotes } from './grace';
 import { keyDeclaredAt, outgoingKeyAfter } from './accidental-carry';
 import { chooseClef } from './clef-select';
-import { slurEndsAcross, slursThrough } from './printed-marks';
+import { slurEndsAcross, slursThrough, tiesAcross } from './printed-marks';
 import type { SystemSeam } from './render-seam';
 
-export interface PageLayoutOptions extends StaffRenderOptions {
+interface PageLayoutOptions extends StaffRenderOptions {
   /** Page size in px at 96 dpi. Defaults: US letter, 816 × 1056. */
   pageWidth?: number;
   pageHeight?: number;
@@ -87,9 +87,8 @@ export const MAX_SYSTEM_GAP_FACTOR = 2;
 // N.104, when a system gained a second kind of column). N.139 does the same for
 // the head: `systemHead` says where the first column stands, and both call it.
 /** Vertical justification produces fractional offsets; keep the SVG tidy. */
-const round2 = (v: number): number => Math.round(v * 100) / 100;
 
-export interface SystemSlice {
+interface SystemSlice {
   /** Measure range in ORIGINAL indices, inclusive. */
   fromMeasure: number;
   toMeasure: number;
@@ -259,6 +258,8 @@ export function renderSystemSlice(
     printedSlurs: parsed.carriesPrintedSlurs === true,
     slurAcross: slurEndsAcross(parsed, fromMeasure, toMeasure),
     slurThrough: slursThrough(parsed, fromMeasure, toMeasure),
+    // A system draws its half of a tie over a line break; the Loupe's one bar has its own run-on.
+    ...(extra.courtesy !== false ? { tieAcross: tiesAcross(parsed, fromMeasure, toMeasure) } : {}),
     ...(extra.targetWidth !== undefined ? { targetWidth: extra.targetWidth } : {}),
   });
 }

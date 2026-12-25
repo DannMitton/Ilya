@@ -56,6 +56,9 @@ interface Pass1Entry {
   lemma: string;
 }
 
+/** The French glosses found for each word form, and where each came from. */
+type FrenchMap = Map<string, { frenchShort: string; frenchFull: string; provenance: 'kaikki-fr' | 'lemma-fallback' | 'supplement' }>;
+
 /** Lemma index entry for French fallback */
 interface LemmaFrench {
   frenchShort: string | null;
@@ -297,10 +300,10 @@ function cleanGloss(raw: string): string {
 }
 
 /**
- * Extract the best English gloss from a Kaikki senses array.
+ * Extract the best gloss from a Kaikki senses array, English or French.
  * Returns { short, full } where short is truncated and full is all senses joined.
  */
-function extractEnglishGlosses(senses: any[]): { short: string; full: string } {
+function extractGlosses(senses: any[]): { short: string; full: string } {
   const allGlosses: string[] = [];
 
   for (const sense of senses) {
@@ -386,6 +389,14 @@ function extractLemma(entry: any): string {
 // ============================================================
 // Pass 1: English JSONL → word-form map + lemma index
 // ============================================================
+
+/** Put an entry in the map. A word form already there gives way only to one that brings a stress it lacks, or a stressed one that brings a gloss it lacks. */
+function putBetter(wordMap: Map<string, Pass1Entry>, wordForm: string, entry: Pass1Entry): 'added' | 'replaced' | 'kept' {
+  const existing = wordMap.get(wordForm);
+  const better = !existing || (entry.stress >= 0 && (existing.stress === -1 || (existing.englishShort === '' && entry.englishShort !== '')));
+  if (better) wordMap.set(wordForm, entry);
+  return !existing ? 'added' : better ? 'replaced' : 'kept';
+}
 
 async function pass1(enPath: string): Promise<{
   wordMap: Map<string, Pass1Entry>;
@@ -503,7 +514,7 @@ async function pass1(enPath: string): Promise<{
     }
 
     // Gloss extraction
-    const { short: englishShort, full: englishFull } = extractEnglishGlosses(entry.senses || []);
+    const { short: englishShort, full: englishFull } = extractGlosses(entry.senses || []);
     if (englishShort) {
       stats.withGloss++;
     } else {
@@ -525,21 +536,7 @@ async function pass1(enPath: string): Promise<{
       lemma,
     };
 
-    // Insert into map. If duplicate word form, prefer the entry with resolved stress.
-    if (wordMap.has(wordForm)) {
-      const existing = wordMap.get(wordForm)!;
-      if (existing.stress === -1 && pass1Entry.stress >= 0) {
-        wordMap.set(wordForm, pass1Entry);
-        stats.duplicatesOverwritten++;
-      } else if (existing.stress >= 0 && pass1Entry.stress >= 0 && existing.englishShort === '' && pass1Entry.englishShort !== '') {
-        // Both have stress, but existing lacks gloss — prefer the one with a gloss
-        wordMap.set(wordForm, pass1Entry);
-        stats.duplicatesOverwritten++;
-      }
-      // Otherwise keep existing
-    } else {
-      wordMap.set(wordForm, pass1Entry);
-    }
+    if (putBetter(wordMap, wordForm, pass1Entry) === 'replaced') stats.duplicatesOverwritten++;
 
     // Build lemma index (for French fallback in Pass 2)
     if (lemma === wordForm || lemma === entry.word) {
@@ -614,23 +611,9 @@ async function pass1(enPath: string): Promise<{
           lemma: wordForm, // the lemma is the parent entry's word
         };
 
-        // Same duplicate-resolution logic as lemma entries
-        if (wordMap.has(inflKey)) {
-          const existing = wordMap.get(inflKey)!;
-          if (existing.stress === -1 && inflEntry.stress >= 0) {
-            wordMap.set(inflKey, inflEntry);
-            stats.duplicatesOverwritten++;
-            stats.inflectionFormsAdded++;
-          } else if (existing.stress >= 0 && inflEntry.stress >= 0 && existing.englishShort === '' && inflEntry.englishShort !== '') {
-            wordMap.set(inflKey, inflEntry);
-            stats.duplicatesOverwritten++;
-            stats.inflectionFormsAdded++;
-          }
-          // Otherwise keep existing (it already has stress and gloss)
-        } else {
-          wordMap.set(inflKey, inflEntry);
-          stats.inflectionFormsAdded++;
-        }
+        const put = putBetter(wordMap, inflKey, inflEntry);
+        if (put === 'replaced') stats.duplicatesOverwritten++;
+        if (put !== 'kept') stats.inflectionFormsAdded++;
       }
     }
   }
@@ -700,33 +683,6 @@ async function pass1(enPath: string): Promise<{
 }
 
 // ============================================================
-// French Gloss Extraction
-// ============================================================
-
-/**
- * Extract French glosses from a French Wiktionary senses array.
- * Same structure as English, but glosses are in French.
- */
-function extractFrenchGlosses(senses: any[]): { short: string; full: string } {
-  const allGlosses: string[] = [];
-
-  for (const sense of senses) {
-    const glosses = sense.glosses || [];
-    for (const g of glosses) {
-      const cleaned = cleanGloss(g);
-      if (cleaned) allGlosses.push(cleaned);
-    }
-  }
-
-  if (allGlosses.length === 0) return { short: '', full: '' };
-
-  const full = allGlosses.join('; ');
-  const short = truncateAtWordBoundary(allGlosses[0]);
-
-  return { short, full };
-}
-
-// ============================================================
 // Pass 2: French JSONL → cross-reference + lemma fallback
 // ============================================================
 
@@ -735,7 +691,7 @@ async function pass2(
   wordMap: Map<string, Pass1Entry>,
   lemmaIndex: Map<string, LemmaFrench>
 ): Promise<{
-  frenchMap: Map<string, { frenchShort: string; frenchFull: string; provenance: 'kaikki-fr' | 'lemma-fallback' | 'supplement' }>;
+  frenchMap: FrenchMap;
   stats: {
     totalLines: number;
     russianEntries: number;
@@ -754,7 +710,7 @@ async function pass2(
   const fileSize = fs.statSync(frPath).size;
   console.log(`Source: ${path.basename(frPath)} (${(fileSize / 1024 / 1024).toFixed(1)} MB)`);
 
-  const frenchMap = new Map<string, { frenchShort: string; frenchFull: string; provenance: 'kaikki-fr' | 'lemma-fallback' | 'supplement' }>();
+  const frenchMap: FrenchMap = new Map();
 
   const stats = {
     totalLines: 0,
@@ -802,7 +758,7 @@ async function pass2(
     const wordForm = (entry.word || '').normalize('NFC').toLowerCase();
     if (!wordForm) continue;
 
-    const { short: frenchShort, full: frenchFull } = extractFrenchGlosses(entry.senses || []);
+    const { short: frenchShort, full: frenchFull } = extractGlosses(entry.senses || []);
     if (!frenchShort) continue;
 
     // Direct match: word form exists in our English-derived wordMap
@@ -920,7 +876,7 @@ function applySupplementaryGlosses(
   stage7aPath: string | undefined,
   stage7cPath: string | undefined,
   wordMap: Map<string, Pass1Entry>,
-  frenchMap: Map<string, { frenchShort: string; frenchFull: string; provenance: 'kaikki-fr' | 'lemma-fallback' | 'supplement' }>
+  frenchMap: FrenchMap
 ): {
   stage7aAdded: number;
   stage7aSkipped: number;
@@ -1060,7 +1016,7 @@ function applySupplementaryGlosses(
 
 async function pass3(
   wordMap: Map<string, Pass1Entry>,
-  frenchMap: Map<string, { frenchShort: string; frenchFull: string; provenance: 'kaikki-fr' | 'lemma-fallback' | 'supplement' }>,
+  frenchMap: FrenchMap,
   outDir: string
 ): Promise<void> {
   console.log('\n══════════════════════════════════════════');
@@ -1273,7 +1229,7 @@ async function main(): Promise<void> {
   const { wordMap, lemmaIndex } = await pass1(enPath);
 
   // Pass 2: French (if provided)
-  let frenchMap = new Map<string, { frenchShort: string; frenchFull: string; provenance: 'kaikki-fr' | 'lemma-fallback' | 'supplement' }>();
+  let frenchMap: FrenchMap = new Map();
   if (frPath) {
     const pass2Result = await pass2(frPath, wordMap, lemmaIndex);
     frenchMap = pass2Result.frenchMap;

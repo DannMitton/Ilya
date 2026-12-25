@@ -4,14 +4,12 @@
  * way it always has (every grace note is left out of the vocal line).
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, parseScoreText } from './mini-xml.test-support';
 import type { ParseResult } from './types';
 
 async function parseFixture(name: string): Promise<ParseResult> {
-	const xml = readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
-	return new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+	const xml = fixtureText(name);
+	return parseScoreText(xml);
 }
 
 describe('key-changes.musicxml', () => {

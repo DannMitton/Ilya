@@ -15,6 +15,7 @@
 	 * failure falls back to the pickers' primitive shapes, never blocking.
 	 */
 	import { onMount } from 'svelte';
+	import { fill } from '$lib/phrasing';
 	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
 	import { t, type Language } from '$lib/i18n';
 	import Italics from '$lib/components/Italics.svelte';
@@ -40,7 +41,7 @@
 	const T = (key: string) => t(key, language);
 	const inverted = $derived(invertedPairs(characteristics));
 	/* The intro's number counts the questions shown here (Dann's edit, 14:30), so it stays true when a question is added. */
-	const intro = $derived(T('voiceIntake.intro').replace('{count}', T(`voiceIntake.count.${BEFORE_TOPICS.length}`)));
+	const intro = $derived(fill(T('voiceIntake.intro'), { count: T(`voiceIntake.count.${BEFORE_TOPICS.length}`) }));
 
 	let notationFont = $state<LoadedNotationFont | null>(null);
 	onMount(() => {

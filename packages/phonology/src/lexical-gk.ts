@@ -14,13 +14,13 @@
  * covered. «смягчить» (мягч-, no ⟨гк⟩) falls under the related легче rule below. The root is matched on the folded spelling, ⟨ё⟩ as ⟨е⟩.
  *
  * WHEN IT FAILS: a word with the root shows [k] where the rule gives [x], a soft к is preceded by [x] where Grayson gives [xʲ], or a
- * word outside the roots shows [x]. It relates to `engine.ts` (`applyRegressiveVoicing`, which it follows) and to LEARN's
+ * word outside the roots shows [x]. It relates to `applyRegressiveVoicing` (word-voicing.ts), which it follows, and to LEARN's
  * letter-name table, which `learn-letter-names.test.ts` pins to the engine.
  */
-import type { TranscriptionLogEntry } from './engine';
+import type { TranscriptionLogEntry } from './log-entry';
 
 /** The roots whose ⟨гк⟩ is [x]; ⟨ё⟩ is folded to ⟨е⟩ before the match. */
-export const LEXICAL_GK_ROOTS: readonly string[] = ['мягк', 'легк'];
+const LEXICAL_GK_ROOTS: readonly string[] = ['мягк', 'легк'];
 
 /** The index in the word of the ⟨г⟩ of a root's ⟨гк⟩, or -1 where the word has none of the roots. */
 export function lexicalGkIndex(word: string): number {
@@ -33,7 +33,7 @@ export function lexicalGkIndex(word: string): number {
 }
 
 /** The roots whose ⟨гч⟩ is [x]: the comparatives легче, мягче and their derivatives (облегчать, смягчать); ⟨ё⟩ is folded to ⟨е⟩. */
-export const LEXICAL_GCH_ROOTS: readonly string[] = ['мягч', 'легч'];
+const LEXICAL_GCH_ROOTS: readonly string[] = ['мягч', 'легч'];
 
 /**
  * The index in the word of the ⟨г⟩ of a root's ⟨гч⟩, or -1 where the word has none of the roots.

@@ -101,8 +101,11 @@
 	--ochre-step-8: #D5B283;
 
 	/* ── Stone palette (UI chrome) ────────────────────────── */
+	--stone-200: #e7e5e4;
 	--stone-300: #d6d3d1;
+	--stone-400: #a8a29e;
 	--stone-500: #78716c;
+	--stone-600: #57534e;
 
 	/* ── White, by its job (Dann, 2026-11-21 20:59: "Yes Ilya needs a white token") ──
 	   Two names, because a skin may need one of them not to be white. Print and artwork keep plain white: a printer's

@@ -35,9 +35,6 @@ export function slurPaths(svg: string, attr: 'data-slur-printed' | 'data-slur' =
 /** The outer edge's y at x. */
 export const slurYAt = (a: SlurArc, x: number): number => slurCurve(a).yAt(x);
 
-/** The outer edge's outermost y (the lowest y for a slur above). */
-export const slurApexOf = (a: SlurArc): number => slurCurve(a).apex;
-
 /** Points along the outer edge between two x, inclusive. */
 export const slurSamples = (a: SlurArc, from = a.x1, to = a.x2, n = 50): Array<{ x: number; y: number }> =>
   Array.from({ length: n + 1 }, (_, i) => {

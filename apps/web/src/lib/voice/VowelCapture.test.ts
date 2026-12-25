@@ -8,12 +8,11 @@ import type { CalibratedFormant, Vowel } from './engine/types';
 import { VOWELS } from './engine/types';
 import { StubCaptureSession } from './engine/stub';
 import VowelCapture from './VowelCapture.svelte';
+import { capturedReading } from './captured-reading.support';
 
-const f = (f1: number, f2?: number): CalibratedFormant =>
-	({ f1, ...(f2 === undefined ? {} : { f2 }), confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
 const BASS: Record<Vowel, CalibratedFormant> = {
-	i: f(296, 1705), e: f(381, 1532), ɪ: f(393, 1600), ɨ: f(404, 1100), ɛ: f(577, 1311),
-	a: f(711, 1113), ɑ: f(617, 1013), ʌ: f(616, 1167), o: f(489, 826), u: f(346, 804)
+	i: capturedReading(296, 1705), e: capturedReading(381, 1532), ɪ: capturedReading(393, 1600), ɨ: capturedReading(404, 1100), ɛ: capturedReading(577, 1311),
+	a: capturedReading(711, 1113), ɑ: capturedReading(617, 1013), ʌ: capturedReading(616, 1167), o: capturedReading(489, 826), u: capturedReading(346, 804)
 };
 const pick = (...vs: Vowel[]) => Object.fromEntries(vs.map((v) => [v, BASS[v]])) as Partial<Record<Vowel, CalibratedFormant>>;
 const html = (props: Record<string, unknown> = {}) =>
@@ -84,7 +83,7 @@ describe('the screen at rest', () => {
 		expect(text(h)).toContain('296 Hz');
 		expect(text(h)).toContain('1705 Hz');
 		expect(h).toContain('aria-label="f R 1"');
-		expect(html({ profile: { e: f(381) }, startVowel: 'e' })).toContain('Try again');
+		expect(html({ profile: { e: capturedReading(381) }, startVowel: 'e' })).toContain('Try again');
 		// An unsung selection shows no numbers.
 		expect(text(html({ profile: pick('i'), startVowel: 'e' }))).not.toContain('381 Hz');
 	});
@@ -229,7 +228,7 @@ describe('the readings list (readings brief, Step 1)', () => {
 	});
 
 	it('says “Try again” for a sung reading with no usable fR2, and never for a placeholder; a stored 0 never prints “0 Hz”', () => {
-		const h = html({ profile: { e: f(381), u: f(346, 0) } });
+		const h = html({ profile: { e: capturedReading(381), u: capturedReading(346, 0) } });
 		const row = (v: string) => h.match(new RegExp(`<tr[^>]*data-row="${v}"[\\s\\S]*?</tr>`))![0];
 		expect(row('e')).toContain('Try again');
 		expect(row('u')).toContain('Try again');
@@ -274,7 +273,7 @@ describe('lane 106: a voice with no zone (no type, "Not sure", an unknown id)', 
 	});
 
 	it('a sung reading with no fR2 and no zone draws as a short bar on the frame, never at fR2 = 1 Hz', () => {
-		const h = html({ voiceType: undefined, profile: { i: f(296) }, startVowel: 'i' });
+		const h = html({ voiceType: undefined, profile: { i: capturedReading(296) }, startVowel: 'i' });
 		const bar = h.match(/<line class="bar[^"]*" x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)"/);
 		expect(bar).not.toBeNull();
 		const [x1, x2] = [Number(bar![1]), Number(bar![3])];

@@ -4,7 +4,7 @@
  * Walk the letters: a voiced obstruent other than [v] passes voicing back (Grayson p. 213); a vowel, sonorant, or word end
  * does not. Only the log changes; the surface IPA is already right.
  */
-interface Entry { position?: number; char: string; ipa: string; features: Record<string, any> }
+import type { PlacedLogEntry as Entry } from './log-entry';
 
 export function settleVoicingAgents(log: Entry[], word: string, toVoiced: Record<string, string>, toVoiceless: Record<string, string>): void {
   const letters = [...word];

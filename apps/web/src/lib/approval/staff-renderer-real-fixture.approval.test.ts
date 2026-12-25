@@ -15,16 +15,13 @@
  * The no-DOM-in-node fix: `MusicXmlScoreParser.parse` needs a global
  * `DOMParser` for string input (musicxml-parser.ts:863-872) and none
  * exists under vitest/node, so this test uses `parseXml` from
- * `$lib/score/ingestion/mini-dom.ts`, the app's own dependency-free XML
- * reader, exactly as `score-seat.test.ts`, `waiting-seat.test.ts`, and
- * five other test files in this app already do (grep
- * `from './ingestion/mini-dom'` under `src/lib/score`).
+ * the score parser's own `mini-xml.test-support.ts`, a dependency-free XML reader.
  *
  * The vowel resolver is NOT `buildVowelResolver`
  * (`$lib/score/vowel-resolver.ts`): that function runs the fixture's
  * Cyrillic verse through `processText`, which needs Ilya's ~1.29M-word
  * dictionary injected via module-level state
- * (`@ilya/phonology`'s `setStressDictionary`). This suite's other file,
+ * (`@ilya/dictionary`'s `setDictionary`). This suite's other file,
  * `ipa-corpus.approval.test.ts`, injects that real dictionary into the
  * SAME module-level state inside one vitest worker, and vitest's default
  * per-file isolation was not verified strong enough to guarantee this
@@ -49,17 +46,11 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import {
-	MusicXmlScoreParser,
-	analyzeScore,
-	demoProfile,
-	renderAnalyzedStaff,
-	type ParsedScore,
-	type VowelResolver,
-} from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { analyzeScore, renderAnalyzedStaff, type ParsedScore, type VowelResolver } from '@ilya/score-parser';
+import { demoProfile } from '@ilya/score-parser/src/demo-fixture';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { scoreFromText } from '../score/ingestion/parse-score.support';
 
 const FIXTURE_PATH = join(
 	__dirname,
@@ -94,12 +85,7 @@ function vowelFromVerse2(parsed: ParsedScore): VowelResolver {
 
 async function parseFixture(): Promise<ParsedScore> {
 	const xml = readFileSync(FIXTURE_PATH, 'utf8');
-	const result = await new MusicXmlScoreParser().parse({
-		format: 'musicxml',
-		data: parseXml(xml) as unknown as Document,
-		sourcePath: 'sunless-01-engraved.musicxml',
-	});
-	return result.score;
+	return scoreFromText(xml, 'sunless-01-engraved.musicxml');
 }
 
 describe('renderAnalyzedStaff approval: real MusicXML fixture (sunless-01-engraved)', () => {

@@ -1,4 +1,5 @@
 import type { Vowel } from '$lib/voice/engine/types';
+import { fill } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
 
 // Speakable per-vowel names for the button labels and the aria-live caption.
@@ -23,4 +24,4 @@ import { t, type Language } from '$lib/i18n';
 // screen need not import the wheel it replaced (deleted in Step 8).
 export const spokenName = (g: Vowel, lang: Language): string => t(`vowel.name.${g}`, lang);
 export const spoken = (g: Vowel, lang: Language): string =>
-	t('vowel.spoken', lang).replace('{name}', spokenName(g, lang));
+	fill(t('vowel.spoken', lang), { name: spokenName(g, lang) });

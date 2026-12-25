@@ -5,11 +5,11 @@
  * turning-layer accidentals with measure carry, and all four analytical
  * marks plus the `#` phonation break.
  *
- * Used by `staff-renderer.test.ts` (string assertions) and by the
- * in-browser font lab (visual taste test). NOT production data.
+ * Used by the tests and by the in-browser font lab (`routes/notation-font-lab`), which import it by its path:
+ * it is not in the package's public list (`index.ts`). NOT production data.
  *
  * The IPA strings here are PLACEHOLDERS for layout work only, carried via
- * `lastIpaPreview` / `StaffRenderOptions.ipaPreview`, never on
+ * `ipaPreview` and `StaffRenderOptions.ipaPreview`, never on
  * `SyllableInfo.verses` (that field is real sung text for other verses,
  * §A.86, and the two were conflated here until a 2026-07-17 fix). Production
  * underlay comes verbatim from Ilya's GraysonEngine via processText
@@ -20,30 +20,25 @@
 import { analyzeScore, type VowelResolver } from './overlay-engine';
 import { renderAnalyzedStaff, type StaffRenderOptions } from './staff-renderer';
 import { PARENS_GLYPHS, prepareSmuflFont, REQUIRED_GLYPHS, type PreparedSmuflFont } from './smufl-metadata';
+import { NOTE_VALUES } from './note-values';
 import type { Fraction, NoteBase, ParsedScore, Pitch, TieInfo, TupletInfo, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 const frac = (n: number, d: number): Fraction => ({ numerator: n, denominator: d });
-const DUR: Record<NoteBase, Fraction> = {
-  breve: frac(2, 1), whole: frac(1, 1), half: frac(1, 2), quarter: frac(1, 4), eighth: frac(1, 8),
-  '16th': frac(1, 16), '32nd': frac(1, 32), '64th': frac(1, 64), '128th': frac(1, 128),
+
+/** The placeholder IPA under each note that carries a syllable. */
+const ipaPreview: Readonly<Record<string, string>> = {
+  n1: 'vɨ', n2: 'po', n3: 'gru', n5: 'zi', n6: 'lʲi',
+  n7: 'no', n8: 'tʃʲu', n9: 'po', n10: 'go', n11: 'dʲi',
+  n13: 'tʲmɑ', n14: 'nɑ', n15: 'stɑ', n16: 'pʲatʲ', n18: 'po',
 };
 
-/**
- * Reset per `demoScore()` call, then read by `renderDemo()`. A demo-only
- * side channel for the font-lab's placeholder IPA row; module-scoped
- * because `demoScore()` is deterministic and this module has no
- * concurrent/re-entrant callers. Never touches `SyllableInfo.verses`.
- */
-let lastIpaPreview: Map<string, string> = new Map();
-
-function note(id: string, measureIndex: number, pos: Fraction, pitch: Pitch | null, base: NoteBase, verses?: [string, string], tuplet?: TupletInfo, sylType: 'whole' | 'start' | 'middle' | 'end' = 'whole', tied?: TieInfo): VocalLineEvent {
-  const plain = DUR[base];
+function note(id: string, measureIndex: number, pos: Fraction, pitch: Pitch | null, base: NoteBase, text?: string, tuplet?: TupletInfo, sylType: 'whole' | 'start' | 'middle' | 'end' = 'whole', tied?: TieInfo): VocalLineEvent {
+  const plain = NOTE_VALUES[base];
   const fraction = tuplet
     ? { numerator: plain.numerator * tuplet.normalNotes, denominator: plain.denominator * tuplet.actualNotes }
     : plain;
-  if (verses) lastIpaPreview.set(id, verses[1]);
   return {
     id,
     type: pitch ? 'note' : 'rest',
@@ -52,7 +47,7 @@ function note(id: string, measureIndex: number, pos: Fraction, pitch: Pitch | nu
     duration: { base, dots: 0, fraction, ...(tuplet ? { tuplet } : {}) },
     ...(pitch ? { pitch } : {}),
     ...(tied ? { tied } : {}),
-    ...(verses ? { syllable: { id: `s-${id}`, text: verses[0], type: sylType, verseNumber: 1, wordContext: verses[0] } } : {}),
+    ...(text ? { syllable: { id: `s-${id}`, text, type: sylType, verseNumber: 1, wordContext: text } } : {}),
   };
 }
 
@@ -75,40 +70,39 @@ const vowelById: Record<string, string> = {
 export const demoResolver: VowelResolver = (e) => vowelById[e.id];
 
 export function demoScore(): ParsedScore {
-  lastIpaPreview = new Map(); // fresh per call; note() repopulates it below
   const events = [
-    // «Ты погрузись»: the polysyllable по-гру-зи-сь carries syllable types
+    // «Вы погрузили»: the polysyllable по-гру-зи-ли carries syllable types
     // (start/middle/middle/end) so hyphenation is exercised, including
     // across the rest n4 (hyphens flank rests, Gould extraction r32).
-    note('n1', 0, frac(0, 1), P('F', 2), 'quarter', ['Ты', 'tɨ']),
-    note('n2', 0, frac(1, 4), P('A', 2), 'eighth', ['по', 'po'], undefined, 'start'),
-    note('n3', 0, frac(3, 8), P('B', 2), 'eighth', ['гру', 'gru'], undefined, 'middle'), // B natural vs Bb key → ♮
+    note('n1', 0, frac(0, 1), P('F', 2), 'quarter', 'Вы'),
+    note('n2', 0, frac(1, 4), P('A', 2), 'eighth', 'по', undefined, 'start'),
+    note('n3', 0, frac(3, 8), P('B', 2), 'eighth', 'гру', undefined, 'middle'), // B natural vs Bb key → ♮
     note('n4', 0, frac(1, 2), null, 'quarter'), // rest
     // Sung D3 on [i]: the turning pitch for [i] (fR1 300 → 150 Hz) is ALSO
     // D3, a deliberate unison collision exercising the two-voice offset
     // rule (turning notehead displaced beside the sung note).
-    note('n5', 1, frac(0, 1), P('D', 3), 'quarter', ['зи', 'zi'], undefined, 'middle'),
-    note('n6', 1, frac(1, 4), P('D', 4), 'half', ['сь', 'sʲ'], undefined, 'end'), // crossing (≈ fR1 300)
+    note('n5', 1, frac(0, 1), P('D', 3), 'quarter', 'зи', undefined, 'middle'),
+    note('n6', 1, frac(1, 4), P('D', 4), 'half', 'ли', undefined, 'end'), // crossing (≈ fR1 300)
     // Measure 3: beaming cases. Beat 1: an eighth pair, both open → one
     // primary beam despite differing vowels (grouping is by timbre).
     // Beat 2: a 16th pair (open, double beam) then an eighth whose vowel
     // flips the timbre to close → the beam breaks and it takes a flag.
-    note('n7', 2, frac(0, 1), P('F', 2), 'eighth', ['но', 'no']),
-    note('n8', 2, frac(1, 8), P('G', 2), 'eighth', ['чу', 'tʃʲu']),
-    note('n9', 2, frac(1, 4), P('A', 2), '16th', ['по', 'po']),
-    note('n10', 2, frac(5, 16), P('B', 2, -1), '16th', ['го', 'go']),
-    note('n11', 2, frac(3, 8), P('E', 3), 'eighth', ['ди', 'dʲi']), // close vs open n9/n10 → beam break
+    note('n7', 2, frac(0, 1), P('F', 2), 'eighth', 'но'),
+    note('n8', 2, frac(1, 8), P('G', 2), 'eighth', 'чу'),
+    note('n9', 2, frac(1, 4), P('A', 2), '16th', 'по'),
+    note('n10', 2, frac(5, 16), P('B', 2, -1), '16th', 'го'),
+    note('n11', 2, frac(3, 8), P('E', 3), 'eighth', 'ди'), // close vs open n9/n10 → beam break
     note('n12', 2, frac(1, 2), null, 'quarter'), // rest
     // Measure 4: an eighth-note triplet on dark-a (fR1 622 → turning D#4:
     // the sage sharp appears once and carries through the measure), then a
     // quarter on [a] whose natural turning E4 needs no accidental.
-    note('n13', 3, frac(0, 1), P('A', 2), 'eighth', ['тьма', 'tʲmɑ'], TRIPLET),
-    note('n14', 3, frac(1, 12), P('B', 2, -1), 'eighth', ['на', 'nɑ'], TRIPLET),
-    note('n15', 3, frac(1, 6), P('C', 3), 'eighth', ['ста', 'stɑ'], TRIPLET),
+    note('n13', 3, frac(0, 1), P('A', 2), 'eighth', 'тьма', TRIPLET),
+    note('n14', 3, frac(1, 12), P('B', 2, -1), 'eighth', 'на', TRIPLET),
+    note('n15', 3, frac(1, 6), P('C', 3), 'eighth', 'ста', TRIPLET),
     // «пять» [pʲatʲ]: interpalatal bright-a (Mitton 2020 §4.6.6), placed
     // beside the dark-a [ɑ] syllables so the a/ɑ contrast is visually
     // checkable in the font lab.
-    note('n16', 3, frac(1, 4), P('D', 3), 'quarter', ['пять', 'pʲatʲ']),
+    note('n16', 3, frac(1, 4), P('D', 3), 'quarter', 'пять'),
     note('n17', 3, frac(1, 2), null, 'quarter'), // rest
     // Measure 5: a three-note melisma on «по» (syllable on n18 only;
     // n19 and n20 continue the vowel, encoded by absent syllables per the
@@ -116,14 +110,14 @@ export function demoScore(): ParsedScore {
     // melisma syllable (extraction rules 4 to 6).
     // n19 ties into n20 (same pitch): the tie is a melisma-interior case,
     // exercising flat head-anchored tie rendering (extraction Section R).
-    note('n18', 4, frac(0, 1), P('G', 2), 'eighth', ['по', 'po']),
+    note('n18', 4, frac(0, 1), P('G', 2), 'eighth', 'по'),
     note('n19', 4, frac(1, 8), P('A', 2), 'eighth', undefined, undefined, 'whole', { type: 'start' }),
     note('n20', 4, frac(1, 4), P('A', 2), 'quarter', undefined, undefined, 'whole', { type: 'stop' }),
     note('n21', 4, frac(1, 2), null, 'quarter'), // rest
   ];
   const m = (index: number) => ({ index, number: String(index + 1), timeSignature: { beats: 3, beatType: 4 }, keySignature: { fifths: -1 }, expectedDuration: frac(3, 4) });
   return {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
+    source: { format: 'mnx', origin: 'mnx-direct' },
     vocalPart: { partId: 'P1', partName: 'Voice' },
     measures: [m(0), m(1), m(2), m(3), m(4)],
     keySignatures: [{ measureIndex: 0, signature: { fifths: -1 } }],
@@ -146,7 +140,6 @@ export function demoScore(): ParsedScore {
  */
 export function renderDemoDotted(options?: StaffRenderOptions): string {
   const parsed = demoScore();
-  const ipaPreview = Object.fromEntries(lastIpaPreview);
   for (const ev of parsed.vocalLine) {
     if (ev.id === 'n1') ev.duration = { ...ev.duration, dots: 1, fraction: frac(3, 8) };
     if (ev.id === 'n3') ev.duration = { ...ev.duration, dots: 2, fraction: frac(7, 32) };
@@ -157,8 +150,7 @@ export function renderDemoDotted(options?: StaffRenderOptions): string {
 
 /** Analyse the demo and mark n2 as a phonation break (as the diction layer would). */
 export function renderDemo(options?: StaffRenderOptions): string {
-  const parsed = demoScore(); // populates lastIpaPreview as a side effect
-  const ipaPreview = Object.fromEntries(lastIpaPreview);
+  const parsed = demoScore();
   const analyzed = analyzeScore(parsed, demoProfile, demoResolver, { generatedAt: '2026-07-12T00:00:00.000Z' });
   analyzed.events.n2.phonationBreak = true;
   return renderAnalyzedStaff(parsed, analyzed, { ...options, ipaPreview });
@@ -180,8 +172,7 @@ export const demoProfileUnmeasured: VoiceProfileSnapshot = { ...demoProfile, fR1
  * is no `analyzed.events.n2` to mark.
  */
 export function renderDemoUnmeasured(options?: StaffRenderOptions): string {
-  const parsed = demoScore(); // populates lastIpaPreview as a side effect
-  const ipaPreview = Object.fromEntries(lastIpaPreview);
+  const parsed = demoScore();
   const analyzed = analyzeScore(parsed, demoProfileUnmeasured, demoResolver, { generatedAt: '2026-07-12T00:00:00.000Z' });
   return renderAnalyzedStaff(parsed, analyzed, { ...options, ipaPreview });
 }
@@ -201,9 +192,9 @@ export function syntheticSmuflFont(fontName = 'TestFont'): PreparedSmuflFont {
   /* A7: the five one-glyph parenthesized accidentals are optional glyphs with no registry codepoint, so the
      synthetic face takes Finale Maestro 2.7's own (`FinaleMaestro.json`, `optionalGlyphs`), the product face. */
   const optionalGlyphs: Record<string, { codepoint: string }> = {};
-  for (const [alter, name] of Object.entries(PARENS_GLYPHS)) {
+  for (const name of Object.values(PARENS_GLYPHS)) {
     glyphBBoxes[name] = { bBoxNE: [2.36, 0.5], bBoxSW: [0, -0.5] };
-    optionalGlyphs[name] = { codepoint: `U+${(MAESTRO_PARENS_FROM + MAESTRO_PARENS_ORDER.indexOf(Number(alter))).toString(16).toUpperCase()}` };
+    optionalGlyphs[name] = { codepoint: MAESTRO_PARENS[name] };
   }
   return prepareSmuflFont({
     fontName,
@@ -225,6 +216,11 @@ export function syntheticSmuflFont(fontName = 'TestFont'): PreparedSmuflFont {
   });
 }
 
-/** Finale Maestro 2.7 puts `accidentalFlatParens` at U+F5D5, then natural, sharp, double sharp, double flat. */
-const MAESTRO_PARENS_FROM = 0xf5d5;
-const MAESTRO_PARENS_ORDER = [-1, 0, 1, 2, -2];
+/** Where Finale Maestro 2.7 puts each parenthesized accidental, as its own `FinaleMaestro.json` says (`demo-fixture.test.ts` reads both). */
+export const MAESTRO_PARENS: Readonly<Record<string, string>> = {
+  accidentalFlatParens: 'U+F5D5',
+  accidentalNaturalParens: 'U+F5D6',
+  accidentalSharpParens: 'U+F5D7',
+  accidentalDoubleSharpParens: 'U+F5D8',
+  accidentalDoubleFlatParens: 'U+F5D9',
+};

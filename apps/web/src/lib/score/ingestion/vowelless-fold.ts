@@ -13,7 +13,7 @@
  *   take the following notes, cascading. Dividing asks for a note.
  *
  * This is safe because sung Russian has no true polyvowel diphthong, only vowel plus glide, and the glide is a consonant
- * («й» is not a vowel letter: `vowel-resolver.ts`, `CYRILLIC_VOWEL`).
+ * («й» is not a vowel letter: `VOWEL_LETTER` of `@ilya/dictionary`).
  *
  * THE REPAIR IS A RE-DEAL, per Cyrillic verse, on the `ParsedScore`. The notes that held text keep their places; the tokens
  * are fused and divided; the syllables are dealt back in order onto those notes; what is left at either end is COUNTED, never
@@ -44,6 +44,10 @@
  * already stands under the note the print gives it, so a cascade can only move right ones: one glued syllable moved 59 of the 95 in
  * «В четырёх стенах». There the first syllable keeps the note, and the others stay with their word as syllables no note took (`noteless`).
  *
+ * AN EMPTY NOTE STOPS THE CASCADE (N204-f-D-delta1). A divided syllable takes the first note to its right that has no text and that
+ * nothing holds (no tie, extender, or slur), and the syllables after that note stay where the file put them. Passing over it moved the
+ * whole rest of the verse and pushed its last syllable off the page. Where the verse's slurs do not add up, no note is known to be empty.
+ *
  * DESK DEFAULTS, each marked, none Dann's yet:
  * - a token that holds an elision (U+203F) is the print's own mark for two syllables on one note; it is one unit and is not
  *   divided;
@@ -67,17 +71,17 @@
  *
  * Pure and non-destructive: the input is never mutated, and a score with nothing to repair comes back BY REFERENCE.
  */
+import { NBSP } from '$lib/text/break-glue';
 import { divideSyllables, GraysonEngine } from '@ilya/phonology';
 import { countVowelLetters, modernisePreReform } from '@ilya/dictionary';
-import type { ParsedScore, SyllableInfo, VocalLineEvent } from '@ilya/score-parser';
+import { verseEntryOf, type ParsedScore, type SyllableInfo, type VocalLineEvent } from '@ilya/score-parser';
 import { evidenceFor, scopeOf, type Evidence } from './melisma-evidence';
 
-const NBSP = ' ';
 const ELISION = '‿';
 const LETTERS = /\p{L}/gu;
 const CYRILLIC = /[Ѐ-ӿ]/u;
 const LETTER_RUN = /^[\p{L}\p{M}]+$/u;
-const EDGES = /^([^\p{L}\p{M}]*)([\p{L}\p{M}\s \-‐‑]*[\p{L}\p{M}])([^\p{L}\p{M}]*)$/u;
+const EDGES = /^([^\p{L}\p{M}]*)([\p{L}\p{M}\s\u00A0\-\u2010\u2011]*[\p{L}\p{M}])([^\p{L}\p{M}]*)$/u;
 
 type Type = SyllableInfo['type'];
 
@@ -97,14 +101,8 @@ export interface Place {
 /** What the re-deal did and left over in one Cyrillic verse. */
 export interface VerseRedeal {
 	verse: number;
-	/** Notes that held text in this verse before the deal. */
-	held: number;
 	/** Syllables after fusing and dividing. */
 	syllables: number;
-	/** Fragments joined to a host. */
-	folded: number;
-	/** Tokens divided into their syllables. */
-	divided: number;
 	/** Notes at the end of the run left with no syllable: the leftover, to be recorded so the resolver abstains. */
 	vacated: Place[];
 	/** Syllables pushed past the last note that held text: they leave the notes. */
@@ -154,15 +152,6 @@ interface Unit {
 	from: number;
 }
 
-/** One verse's entry on a syllable, or undefined where the syllable has none for it. */
-function entryOf(syl: SyllableInfo, verse: number): { text: string; type: Type } | undefined {
-	if (syl.versesInfo && syl.versesInfo.length > 0) {
-		const found = syl.versesInfo.find((v) => v.verseNumber === verse);
-		return found ? { text: found.text, type: found.type } : undefined;
-	}
-	return syl.verseNumber === verse ? { text: syl.text, type: syl.type } : undefined;
-}
-
 /** The syllable with the changed verses applied (`null` removes a verse's entry); null where it is left with no verse. */
 function rewrite(syl: SyllableInfo, changes: Map<number, { text: string; type: Type } | null>): SyllableInfo | null {
 	if (syl.versesInfo && syl.versesInfo.length > 0) {
@@ -192,6 +181,17 @@ function rewrite(syl: SyllableInfo, changes: Map<number, { text: string; type: T
 	if (next === undefined) return syl;
 	if (next === null) return null;
 	return next.text === syl.text ? { ...syl, type: next.type } : { ...syl, text: next.text, type: next.type, segments: undefined, parseFlag: undefined };
+}
+
+/** The event's syllable with a place for each verse that is to sing on it: a note that was empty in a verse is given one. */
+function seated(ev: VocalLineEvent, changes: Map<number, { text: string; type: Type } | null>): SyllableInfo {
+	const fresh = [...changes].flatMap(([verseNumber, next]) => (next && !verseEntryOf(ev.syllable, verseNumber) ? [{ verseNumber, ...next }] : []));
+	const [first] = fresh;
+	const base: SyllableInfo = ev.syllable ?? { id: `${ev.id}:divided`, text: first.text, type: first.type, verseNumber: first.verseNumber, wordContext: first.text };
+	if (fresh.length === 0 || (!ev.syllable && fresh.length === 1)) return base;
+	const had = !ev.syllable ? [] : base.versesInfo?.length ? base.versesInfo : [{ verseNumber: base.verseNumber, text: base.text, type: base.type }];
+	const versesInfo = [...had, ...fresh].sort((a, b) => a.verseNumber - b.verseNumber);
+	return { ...base, versesInfo, verses: versesInfo.map((v) => v.text) };
 }
 
 /** A unit begins a word if its first part does, and ends one if its last part does. */
@@ -247,7 +247,6 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
 	/** Entries of fragments fused backward: the note each sat on, which a tie, an extender, or a slur under the gate may claim. */
 	const back: number[] = [];
 	let folded = 0;
-	let divided = 0;
 	let pending: { text: string; joiner: string; type: Type; from: number } | null = null;
 	const place = (k: number, why?: Place['why']): Place => ({ eventId: eventIds[entries[k].eventIndex], verse, text: entries[k].text, ...(why ? { why } : {}) });
 
@@ -271,7 +270,6 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
 					noteless.push(...pieces.slice(1).map((p) => ({ eventId: eventIds[e.eventIndex], text: p.text })));
 				} else {
 					these = pieces.map((p) => ({ ...p, from: k }));
-					divided++;
 				}
 			}
 			if (pending) {
@@ -300,7 +298,7 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
 		folded++;
 	});
 	if (pending) orphans.push(place((pending as { from: number }).from));
-	return { units, pins, back, orphans, undivided, pinned, folded, divided, noteless };
+	return { units, pins, back, orphans, undivided, pinned, folded, noteless };
 }
 
 /**
@@ -311,7 +309,7 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
  * note. A claimed note is a continuation of the host the print holds, so it is skipped by the deal: the fragment's text goes onto
  * the host, the note is left with no syllable (the print's own melisma), and every later syllable stays where the print put it.
  */
-export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: ReadonlySet<string> = new Set(), print = false, cut: Cut = divideSyllables): VowellessFold {
+export function foldVowellessSyllables(parsed: ParsedScore, extenderIds: ReadonlySet<string> = new Set(), print = false, cut: Cut = divideSyllables): VowellessFold {
 	const verses = new Set<number>();
 	for (const ev of parsed.vocalLine) {
 		const syl = ev.syllable;
@@ -329,7 +327,7 @@ export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: Readonly
 	for (const verse of [...verses].sort((a, b) => a - b)) {
 		const entries: Entry[] = [];
 		parsed.vocalLine.forEach((ev, eventIndex) => {
-			const entry = ev.syllable ? entryOf(ev.syllable, verse) : undefined;
+			const entry = ev.syllable ? verseEntryOf(ev.syllable, verse) : undefined;
 			if (entry) entries.push({ eventIndex, text: entry.text, type: entry.type });
 		});
 		// Only a Cyrillic verse: an IPA verse is Latin letters, none of them a Cyrillic vowel, and is not under this rule's reading.
@@ -345,6 +343,19 @@ export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: Readonly
 		const released = new Set(dealt.back.filter(claimed));
 		// The notes the units are dealt onto: those that held text, less the notes left on their own and the claimed fragments' notes.
 		const seats = entries.map((_, k) => k).filter((k) => !pins.has(k) && !released.has(k));
+		if (cut !== earlierCut && evidence.gate !== 'failed') {
+			const indexOf = new Map(eventIds.map((id, i) => [id, i] as const));
+			const texted = new Set(entries.map((e) => e.eventIndex));
+			const empty = evidence.scope.filter((id) => !evidence.held.has(id)).map((id) => indexOf.get(id) ?? -1).filter((i) => i >= 0 && !texted.has(i));
+			const second = units.filter((u, i) => i > 0 && units[i - 1].from === u.from);
+			for (const u of second) {
+				if (seats.length >= units.length) break;
+				const at = empty.findIndex((i) => i > entries[u.from].eventIndex);
+				if (at < 0) break;
+				seats.push(entries.push({ eventIndex: empty.splice(at, 1)[0], text: '', type: 'whole' }) - 1);
+			}
+			seats.sort((a, b) => entries[a].eventIndex - entries[b].eventIndex);
+		}
 		const vacated: Place[] = [];
 		const overflow: Place[] = [];
 		const next = new Map<number, { text: string; type: Type } | null>();
@@ -364,15 +375,15 @@ export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: Readonly
 		}
 		const lastSeat = seats.length > 0 ? seats[seats.length - 1] : entries.length - 1;
 		for (let i = seats.length; i < units.length; i++) overflow.push({ eventId: eventIds[entries[lastSeat].eventIndex], verse, text: units[i].text });
-		results.push({ verse, held: entries.length, syllables: units.length, folded: dealt.folded, divided: dealt.divided, vacated, overflow, orphans: dealt.orphans, undivided: dealt.undivided, pinned: dealt.pinned, evidence });
+		results.push({ verse, syllables: units.length, vacated, overflow, orphans: dealt.orphans, undivided: dealt.undivided, pinned: dealt.pinned, evidence });
 		folded += dealt.folded;
 		undrawn += dealt.orphans.length + overflow.length;
 	}
 	if (changes.size === 0) return { score: parsed, noteless, folded, undrawn, verses: results };
 	const vocalLine: VocalLineEvent[] = parsed.vocalLine.map((ev, eventIndex) => {
 		const perEvent = changes.get(eventIndex);
-		if (!perEvent || !ev.syllable) return ev;
-		const next = rewrite(ev.syllable, perEvent);
+		if (!perEvent) return ev;
+		const next = rewrite(seated(ev, perEvent), perEvent);
 		if (next === null) {
 			const { syllable: _dropped, ...rest } = ev;
 			return rest as VocalLineEvent;

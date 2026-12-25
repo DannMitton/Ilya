@@ -233,6 +233,12 @@ describe('joinPieces: one printed word read as several (song trial, 2026-12-24)'
 		expect(joinedText('не, го', 'него').joined).toEqual([]);
 		expect(joinedText('не го', 'него', (i) => (i === 1 ? 'hand' : 'print')).joined).toEqual([]);
 	});
+	it('knows an old prefix in -з before a voiceless consonant, and a hard sign read after a soft one', () => {
+		const poem = 'Я пришёл рассказать, что солнце встало';
+		expect(joinedText('раз сказать, раз ска зать; раз сказатьъ, что', poem).text).toBe('рассказать, рассказать; рассказать, что');
+		expect(joinedText('раз сказать', 'раз сказать, и рассказать').joined).toEqual([]);
+		expect(joinedText('раз говорить', poem).joined).toEqual([]);
+	});
 	it('changes nothing where no letters add up', () => {
 		const r = joinedText('Не пой, красавица', 'Не пой, красавица, при мне');
 		expect(r).toEqual({ text: 'Не пой, красавица', joined: [], newIndex: [0, 1, 2] });
@@ -261,5 +267,11 @@ describe('mendStretches: spaces in the wrong places (song trial, 2026-12-24)', (
 		expect(mend('мне нон равил ся тонкий', 'мне понравился тонкий', { by: () => 'hand' as By }).joined).toEqual([]);
 		expect(mend('мне нон равил ся тонкий', 'мне понравился тонкий', { runs: [run({ afterWord: 1, beforeWord: 2 })] }).joined).toEqual([]);
 		expect(mend('мне нон равил ся тонкий', 'мне понравился тонкий').text).toBe('мне понравился тонкий');
+	});
+	it('moves a space where the letters are the poem\'s own, a melisma between them or not', () => {
+		const known = new Set('напоминают мне оне другую жизнь'.split(' '));
+		const r = mend('напоминают мне о недру гую жизнь', 'напоминают мне оне другую жизнь', { isWord: (w) => known.has(w), runs: [run({ afterWord: 3, beforeWord: 3 })] });
+		expect(r.text).toBe('напоминают мне оне другую жизнь');
+		expect(r.newIndex).toEqual([0, 1, 2, 3, 3, 4]);
 	});
 });

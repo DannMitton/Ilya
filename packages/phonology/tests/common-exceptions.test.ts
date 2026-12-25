@@ -4,12 +4,13 @@
  * ангел /ˈɑɲ ɡʲɪɫ/, ага /ɑ ˈhɑ/, сейчас /si ˈtʃʲɑs/, танцевать /tʌn tsɑ ˈvɑtʲ/. If one of them prints the rules' reading again,
  * the override stopped reaching it; if a word outside the stems changes, a match widened. The stress entries are a fixture.
  */
+import { setDictionary } from '@ilya/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, transcribeWord } from '../src/index';
+import { transcribeWord } from '../src/index';
 import { angelSoftNIndex, commonExceptionVowel, tantsevatEIndex } from '../src/common-exceptions';
 
 beforeAll(() => {
-  setStressDictionary({
+  setDictionary({
     'ангел': { s: 0, l: 'ангел' },
     'ангелы': { s: 0, l: 'ангел' },
     'ангельский': { s: 0, l: 'ангельский' },

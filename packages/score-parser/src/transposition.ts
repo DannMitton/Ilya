@@ -27,7 +27,8 @@
  * shifted COPY, and `analyzeScore` (itself pure) does the acoustic count.
  */
 
-import { analyzeScore, pitchToMidi, STEP_SEMITONE, type VowelResolver } from './overlay-engine';
+import { isCrossing, type VowelResolver } from './overlay-engine';
+import { diatonicOf, midiToPitch, pitchToHz, pitchToMidi, SHARP_SPELLING, STEP_INDEX, STEP_SEMITONE, STEPS } from './pitch';
 import type { KeySignature, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
 import { accidentalDrawn, carryIntoMeasure, keyInForce, newAccidentalCarry, withoutPrint } from './accidental-carry';
@@ -37,19 +38,7 @@ const DEFAULT_MAX_SEMITONES = 6;
 /** Default number of suggestions ("X or Y" ⇒ 2). JUDGEMENT. */
 const DEFAULT_MAX_SUGGESTIONS = 2;
 
-/**
- * Naturals-and-sharps spelling by pitch class; height-correct. This is the
- * SHARP SIDE of the spelling policy below, and it is also what
- * `transposePitch` uses on its own: a caller that wants height without a
- * spelling opinion opts out of the policy by calling that.
- */
-const SPELLING: Array<{ step: Pitch['step']; alter: number }> = [
-  { step: 'C', alter: 0 }, { step: 'C', alter: 1 }, { step: 'D', alter: 0 }, { step: 'D', alter: 1 },
-  { step: 'E', alter: 0 }, { step: 'F', alter: 0 }, { step: 'F', alter: 1 }, { step: 'G', alter: 0 },
-  { step: 'G', alter: 1 }, { step: 'A', alter: 0 }, { step: 'A', alter: 1 }, { step: 'B', alter: 0 },
-];
-
-/** Naturals-and-flats spelling by pitch class; the FLAT SIDE of the policy. */
+/** Naturals-and-flats spelling by pitch class; the FLAT SIDE of the policy. `SHARP_SPELLING` is the sharp side. */
 const FLAT_SPELLING: Array<{ step: Pitch['step']; alter: number }> = [
   { step: 'C', alter: 0 }, { step: 'D', alter: -1 }, { step: 'D', alter: 0 }, { step: 'E', alter: -1 },
   { step: 'E', alter: 0 }, { step: 'F', alter: 0 }, { step: 'G', alter: -1 }, { step: 'G', alter: 0 },
@@ -62,9 +51,7 @@ const FLAT_SPELLING: Array<{ step: Pitch['step']; alter: number }> = [
  * beat's concern, not this cost search's.
  */
 export function transposePitch(p: Pitch, semitones: number): Pitch {
-  const midi = pitchToMidi(p) + semitones;
-  const spelling = SPELLING[((midi % 12) + 12) % 12];
-  return { step: spelling.step, alter: spelling.alter, octave: Math.floor(midi / 12) - 1 };
+  return midiToPitch(pitchToMidi(p) + semitones);
 }
 
 // ── The spelling policy (N.92 slice 2, ruled by Dann 2026-08-24) ──────
@@ -83,8 +70,6 @@ export interface SpellingContext {
 /** The seven letters in fifths order: the first n take a key's n sharps. */
 const FIFTHS_ORDER: Pitch['step'][] = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
 
-/** Letter positions for interval arithmetic (C = 0 … B = 6). */
-const STEP_INDEX: Record<Pitch['step'], number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
 
 /**
  * Semitone spans each letter distance can carry and still be a plain interval:
@@ -133,7 +118,7 @@ function atOctave(spelling: { step: Pitch['step']; alter: number }, midi: number
 /** True when `a` to `b` is a perfect, major, or minor interval (any octave). */
 function isPlainInterval(a: Pitch, b: Pitch): boolean {
   let letters = Math.abs(
-    a.octave * 7 + STEP_INDEX[a.step] - (b.octave * 7 + STEP_INDEX[b.step]),
+    diatonicOf(a) - diatonicOf(b),
   );
   let semitones = Math.abs(pitchToMidi(a) - pitchToMidi(b));
   while (letters >= 7 && semitones >= 12) {
@@ -191,13 +176,13 @@ export function spellPitch(midi: number, context: SpellingContext = {}): Pitch {
   if (context.key) {
     const diatonic = diatonicSpellings(context.key.fifths).get(pc);
     if (diatonic) return atOctave(diatonic, midi);
-    return atOctave(context.key.fifths < 0 ? FLAT_SPELLING[pc] : SPELLING[pc], midi);
+    return atOctave(context.key.fifths < 0 ? FLAT_SPELLING[pc] : SHARP_SPELLING[pc], midi);
   }
 
-  const sharp = atOctave(SPELLING[pc], midi);
+  const sharp = atOctave(SHARP_SPELLING[pc], midi);
   // The seven white keys are spelled the same on both sides, so there is
   // nothing to choose and tier 3 never runs for them.
-  if (SPELLING[pc].step === FLAT_SPELLING[pc].step) return sharp;
+  if (SHARP_SPELLING[pc].step === FLAT_SPELLING[pc].step) return sharp;
 
   const flat = atOctave(FLAT_SPELLING[pc], midi);
   const previous = context.previous;
@@ -222,7 +207,7 @@ export function transposeScore(parsed: ParsedScore, semitones: number): ParsedSc
     vocalLine: parsed.vocalLine.map((e: VocalLineEvent) =>
       e.pitch ? { ...withoutPrint(e), pitch: transposePitch(e.pitch, semitones) } : e, // A7: a page in another key takes the rule whole
     ),
-    ...(parsed.graceNotes ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, pitch: transposePitch(g.pitch, semitones) })) } : {}),
+    ...(parsed.graceNotes ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, print: undefined, pitch: transposePitch(g.pitch, semitones) })) } : {}),
   };
 }
 
@@ -352,7 +337,7 @@ export function engraveInKey(parsed: ParsedScore, choice: KeyChoice): ParsedScor
     }),
     // N.187: a grace note is a sung pitch and moves with the rest.
     ...(parsed.graceNotes
-      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, pitch: fewerAccidentals(carrySpelling(g.pitch, letters, pitchToMidi(g.pitch) + choice.semitones)) })) }
+      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, print: undefined, pitch: fewerAccidentals(carrySpelling(g.pitch, letters, pitchToMidi(g.pitch) + choice.semitones)) })) }
       : {}),
   };
 }
@@ -376,9 +361,9 @@ function letterShift(source: KeySignature, choice: KeyChoice): number {
 
 /** `p` moved by `letters` letters, altered so it sounds at `midi`. */
 function carrySpelling(p: Pitch, letters: number, midi: number): Pitch {
-  const n = p.octave * 7 + STEP_INDEX[p.step] + letters;
+  const n = diatonicOf(p) + letters;
   const octave = Math.floor(n / 7);
-  const step = (Object.keys(STEP_INDEX) as Pitch['step'][])[n - octave * 7];
+  const step = STEPS[n - octave * 7];
   return { step, alter: midi - ((octave + 1) * 12 + STEP_SEMITONE[step]), octave };
 }
 
@@ -449,10 +434,14 @@ function countOutOfRange(parsed: ParsedScore, profile: VoiceProfileSnapshot): nu
 
 /** Forecast fR1/fo crossings under this score (needs the vowel and its fR1). */
 function countCrossings(parsed: ParsedScore, profile: VoiceProfileSnapshot, vowel: VowelResolver): number {
-  const analyzed = analyzeScore(parsed, profile, vowel);
-  let n = 0;
-  for (const ev of Object.values(analyzed.events)) if (ev.crossing) n++;
-  return n;
+  const crossed = new Set<string>(); // by note, so one that a repeat sings twice counts once
+  for (const ev of parsed.vocalLine) {
+    if (ev.type !== 'note' || !ev.pitch) continue;
+    const v = vowel(ev);
+    const fR1 = v === undefined ? undefined : profile.fR1[v];
+    if (typeof fR1 === 'number' && fR1 > 0 && isCrossing(pitchToHz(ev.pitch), fR1)) crossed.add(ev.id);
+  }
+  return crossed.size;
 }
 
 export interface TranspositionCandidate {
@@ -495,7 +484,7 @@ export interface TranspositionSuggestion {
   suggestions: TranspositionCandidate[];
 }
 
-export interface SuggestTranspositionOptions {
+interface SuggestTranspositionOptions {
   /** Search ± this many semitones. Default 6. */
   maxSemitones?: number;
   /** Cap the returned suggestions. Default 2 ("X or Y"). */
@@ -562,10 +551,8 @@ export function keyAfterTransposition(
   // semitone on the circle, folded to the nearest representative in [−5, 6].
   const r = (((7 * semitones) % 12) + 12) % 12;
   const delta = r > 6 ? r - 12 : r;
-  let fifths = source.fifths + delta;
-  if (fifths > 7) fifths -= 12;
-  else if (fifths < -7) fifths += 12;
-  if (fifths < -7 || fifths > 7) return null;
+  const fifths = foldFifths(source.fifths + delta);
+  if (fifths < -7 || fifths > 7) return null; // only where the file states a signature no staff can print
   return { fifths, mode: source.mode };
 }
 

@@ -52,11 +52,12 @@
  *
  * Pure.
  */
+import { NBSP } from '$lib/text/break-glue';
 import type { Token } from './underlay-seat';
 import { nearestOf } from './underlay-seat';
 import { VOWEL } from './underlay-units';
 
-export const NBSP = ' ';
+export { NBSP };
 
 /** The transcription's call for a word. */
 export type CliticCall = 'proclitic' | 'enclitic' | null;

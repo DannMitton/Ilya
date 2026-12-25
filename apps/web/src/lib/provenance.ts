@@ -10,8 +10,17 @@ import type { LineData } from './types';
 import type { Language } from './i18n';
 import { t } from './i18n';
 import { glossSigilFor } from './components/Paper/gloss-sigil';
+import { MARKED_STRESS_SOURCES } from './stress-source';
+import { wordKey } from './text-diff';
 
 // ── Legend item ───────────────────────────────────────────────────
+
+/**
+ * The withheld entry's type, which `LegendItems.svelte` compares against to draw its
+ * sigla. `LegendItem.type` is a plain string, so one constant, imported on
+ * both sides, is what keeps the two from drifting apart (N.174 D.2.2).
+ */
+export const MARKUP_WITHHELD_TYPE = 'markup-withheld';
 
 export interface LegendItem {
 	/** The provenance type key (e.g. 'yo-restored', 'user-override'). */
@@ -59,12 +68,7 @@ export function showProvenance(stressSource: string): boolean {
  * Ordering for provenance types in the legend.
  * ё-rule first, then the user-attributed types.
  */
-const LEGEND_ORDER: string[] = [
-	'yo-restored',
-	'user-dictionary',
-	'user-composer',
-	'user-override',
-];
+const LEGEND_ORDER = MARKED_STRESS_SOURCES;
 
 /**
  * The one legend entry that is NOT a stress source.
@@ -113,7 +117,7 @@ export const TEMPO_ESTIMATED = 'tempo-estimated';
  * each word's `glossMachine` and the page's resolved glosses. The singer's own
  * gloss carries the torso, so it adds the existing `user-override` entry.
  */
-export const MACHINE_TRANSLATION = 'machine-translation';
+const MACHINE_TRANSLATION = 'machine-translation';
 
 const LEGEND_DISPLAY_ORDER: string[] = [...LEGEND_ORDER, SPOT_RECONSTITUTION, TEMPO_ESTIMATED, MACHINE_TRANSLATION];
 
@@ -192,7 +196,7 @@ export function buildProvenanceLegend(
 			   ruled rather than incidental. It also drops synthetic pipeline
 			   entries (clitic arrows with negative stressIndex), whose stress
 			   source is irrelevant to the legend. */
-			if (word.isProclitic || word.isEnclitic || word.stressSource === 'clitic') continue;
+			if (word.isProclitic || word.isEnclitic) continue;
 			if (word.stressIndex < 0) continue;
 			if (LEGEND_ORDER.includes(word.stressSource)) {
 				seen.add(word.stressSource);
@@ -208,7 +212,7 @@ export function buildProvenanceLegend(
 	   which is the filtering the other four already do.
 
 	   THE KEY AND THE PREDICATE ARE `VerseLine.svelte`'s, not new ones.
-	   `VerseLine.svelte:69` builds `${lineIndex}-${wordIndex}` and
+	   `VerseLine.svelte` builds the same `wordKey` and
 	   `VerseLine.svelte:20-22` renders a stack only for words carrying
 	   Cyrillic. Testing both is what stops this emitting a legend for a mark
 	   the page never drew, which would be Dann's own ruling in a mirror. */
@@ -216,7 +220,7 @@ export function buildProvenanceLegend(
 		outer: for (const line of lines) {
 			for (const word of line.words) {
 				if (!/[А-Яа-яЁё]/.test(word.cyrillic || '')) continue;
-				if (spotReconstitution.has(`${word.lineIndex}-${word.wordIndex}`)) {
+				if (spotReconstitution.has(wordKey(word.lineIndex, word.wordIndex))) {
 					seen.add(SPOT_RECONSTITUTION);
 					break outer;
 				}
@@ -232,7 +236,7 @@ export function buildProvenanceLegend(
 	for (const line of lines) {
 		for (const word of line.words) {
 			if (!/[А-Яа-яЁё]/.test(word.cyrillic || '')) continue;
-			const kind = glossSigilFor(word, language, glossOverrides?.get(`${word.lineIndex}-${word.wordIndex}`));
+			const kind = glossSigilFor(word, language, glossOverrides?.get(wordKey(word.lineIndex, word.wordIndex)));
 			if (kind === 'machine') seen.add(MACHINE_TRANSLATION);
 			else if (kind === 'own') seen.add('user-override');
 		}

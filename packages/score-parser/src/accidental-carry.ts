@@ -12,7 +12,8 @@
  * system's first key.
  */
 import type { ParsedScore, Pitch, VocalLineEvent } from './types';
-import { graceGroupsOf } from './grace-draw';
+import { graceGroupsOf } from './grace';
+import { diatonicOf } from './pitch';
 
 /**
  * The key signature's fifths at a bar, from the measure's own snapshot, else
@@ -129,7 +130,7 @@ export function advanceAccidentalState(
  * its sign. What it held is kept under `TIED` for the next bar only, so the next bar's courtesy (rule 121) still
  * reads it.
  */
-export const TIED = 'tied:';
+const TIED = 'tied:';
 
 /** True for the second or a later note of a tie chain, as the score marks it. */
 export function continuesTie(ev: { tied?: { type: string } }): boolean {
@@ -141,27 +142,26 @@ export function continuesTie(ev: { tied?: { type: string } }): boolean {
    note. The last sung note is kept in the bar's state under these two keys (the next bar reads it from `prevMeasureAcc`). */
 const LAST_POS = 'last:pos';
 const LAST_ALTER = 'last:alter';
-const STEPS = 'CDEFGAB';
 
 /** Records a sung note (not a grace note) as the last one of the line, for the next note's tie check. */
-export function noteSung(pitch: Pitch, measureAcc: Record<string, number>): void {
-  measureAcc[LAST_POS] = pitch.octave * 7 + STEPS.indexOf(pitch.step);
+function noteSung(pitch: Pitch, measureAcc: Record<string, number>): void {
+  measureAcc[LAST_POS] = diatonicOf(pitch);
   measureAcc[LAST_ALTER] = pitch.alter ?? 0;
 }
 
 /** True when `ev` continues a tie from a note of the same pitch and alteration, the note sung just before it. */
-export function tiedFromSamePitch(
+function tiedFromSamePitch(
   ev: { pitch: Pitch; tied?: { type: string } },
   measureAcc: Record<string, number>,
   prevMeasureAcc: Record<string, number>,
 ): boolean {
   if (!continuesTie(ev)) return false;
   const from = LAST_POS in measureAcc ? measureAcc : prevMeasureAcc;
-  return from[LAST_POS] === ev.pitch.octave * 7 + STEPS.indexOf(ev.pitch.step) && from[LAST_ALTER] === (ev.pitch.alter ?? 0);
+  return from[LAST_POS] === diatonicOf(ev.pitch) && from[LAST_ALTER] === (ev.pitch.alter ?? 0);
 }
 
 /** A tied-over note's step of the carry: nothing stated in this bar; its alteration kept for the next bar's courtesy. */
-export function advanceTiedOver(pitch: Pitch, measureAcc: Record<string, number>): void {
+function advanceTiedOver(pitch: Pitch, measureAcc: Record<string, number>): void {
   measureAcc[TIED + accidentalKey(pitch)] = pitch.alter;
 }
 
@@ -218,6 +218,16 @@ export function accidentalDrawn(
   if (form === 'parens') return 'parens';
   if (form === 'bare') return drawn === 'none' ? 'none' : 'bare';
   return drawn;
+}
+
+/**
+ * What a grace note's accidental draws (N.204 unit c, D9): `accidentalDrawn`'s order without the tie and without the
+ * singer's record, which a grace note does not take. The one decision `layoutColumns` and the draw loop share.
+ */
+export function graceAccidentalDrawn(g: { pitch: Pitch; print?: { alter: number; parens: boolean } | 'none' }, c: AccidentalCarry): AccidentalDrawn {
+  const mark = advanceAccidentalState(g.pitch, c.fifths, c.measureAcc, c.prevMeasureAcc);
+  if (typeof g.print === 'object' && g.print.alter === g.pitch.alter) return g.print.parens ? 'parens' : 'bare';
+  return mark === 'required' ? 'bare' : mark === 'courtesy' && g.print === undefined ? 'parens' : 'none';
 }
 
 /** A7: the event with the print's mark dropped and the singer's record kept, for a drawing in another key (step 4). */

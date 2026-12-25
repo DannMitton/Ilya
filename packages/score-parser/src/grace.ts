@@ -19,8 +19,11 @@
  * pays for it: `keepGrace` reads one `<note>` that carries `<grace/>`, and
  * `resolveGraces` gives each its principal once the whole line is read.
  */
+import { childText, firstChild, type XmlEl } from './xml-el';
 import type { NoteBase, ParsedScore, ParseWarning, Pitch, SlurEnd, VocalLineEvent } from './types';
-import { readSlurEnds } from './notations';
+import { readPrintedAccidental, readSlurEnds, type PrintedAccidental } from './notations';
+import { isNoteBase } from './note-values';
+import { isStep } from './pitch';
 
 /** One grace note. */
 export interface GraceNote {
@@ -48,6 +51,29 @@ export interface GraceNote {
 	slash?: boolean;
 	/** A slur starts on the grace note. The slur itself is carried onto the next kept note, as before. */
 	slurred?: true;
+	/** A7: the sign the score prints on it, or `'none'`; absent where the part prints none, and in a page set in another key. */
+	print?: PrintedAccidental;
+}
+
+interface GraceGroups {
+	before: GraceNote[];
+	after: GraceNote[];
+}
+
+const memo = new WeakMap<readonly GraceNote[], Map<string, GraceGroups>>();
+/** The grace notes of each principal, in the list's order. Memoised on the list. */
+export function graceGroupsOf(list: readonly GraceNote[] | undefined): Map<string, GraceGroups> {
+	const none = new Map<string, GraceGroups>();
+	if (!list || list.length === 0) return none;
+	const hit = memo.get(list);
+	if (hit) return hit;
+	for (const g of list) {
+		const e = none.get(g.principalId) ?? { before: [], after: [] };
+		(g.after ? e.after : e.before).push(g);
+		none.set(g.principalId, e);
+	}
+	memo.set(list, none);
+	return none;
 }
 
 /** What `keepGrace` reads off one `<note>`, before the line is complete and a principal can be named. */
@@ -59,19 +85,8 @@ export interface RawGrace {
 	base: NoteBase;
 	slash?: boolean;
 	slurred?: true;
+	print?: PrintedAccidental;
 }
-
-interface XmlEl {
-	readonly tagName: string;
-	getAttribute(name: string): string | null;
-	readonly children: ArrayLike<XmlEl>;
-	readonly textContent: string | null;
-}
-const child = (el: XmlEl, tag: string): XmlEl | undefined => Array.from(el.children).find((c) => c.tagName === tag);
-const text = (el: XmlEl, tag: string): string => child(el, tag)?.textContent?.trim() ?? '';
-
-const BASES: ReadonlySet<string> = new Set(['128th', '64th', '32nd', '16th', 'eighth', 'quarter', 'half', 'whole', 'breve']);
-const STEPS: ReadonlySet<string> = new Set(['C', 'D', 'E', 'F', 'G', 'A', 'B']);
 
 /**
  * A `<note>` that carries `<grace/>`. Returns nothing to the cursor: it must not
@@ -94,23 +109,24 @@ export function keepGrace(
 			if (prev) (prev.slurs ??= []).push(end);
 		}
 	}
-	const pitchEl = child(note, 'pitch');
-	const step = pitchEl ? text(pitchEl, 'step') : '';
-	const octave = pitchEl ? parseInt(text(pitchEl, 'octave'), 10) : NaN;
-	if (!pitchEl || !STEPS.has(step) || !Number.isFinite(octave)) {
+	const pitchEl = firstChild(note, 'pitch');
+	const step = pitchEl ? childText(pitchEl, 'step') : '';
+	const octave = pitchEl ? parseInt(childText(pitchEl, 'octave'), 10) : NaN;
+	if (!pitchEl || !isStep(step) || !Number.isFinite(octave)) {
 		ctx.warnings.push({ code: 'unrecognised-element', message: 'Grace note without a readable <pitch>; dropped.', location: { measureIndex } });
 		return;
 	}
-	const alter = parseInt(text(pitchEl, 'alter'), 10);
-	const typeText = text(note, 'type');
-	const slash = child(note, 'grace')?.getAttribute('slash');
+	const alter = parseInt(childText(pitchEl, 'alter'), 10);
+	const typeText = childText(note, 'type');
+	const slash = firstChild(note, 'grace')?.getAttribute('slash');
 	ctx.graces.push({
 		measureIndex,
 		at: ctx.vocalLine.length,
 		pitch: { step: step as Pitch['step'], octave, alter: Number.isFinite(alter) ? alter : 0 },
-		base: BASES.has(typeText) ? (typeText as NoteBase) : 'eighth',
+		base: isNoteBase(typeText) ? typeText : 'eighth',
 		...(slash === 'yes' ? { slash: true } : slash === 'no' ? { slash: false } : {}),
 		...(ends.some((e) => e.type === 'start') ? { slurred: true as const } : {}),
+		print: readPrintedAccidental(note, ctx.warnings, measureIndex, undefined),
 	});
 }
 
@@ -121,7 +137,7 @@ export function keepGrace(
  * measure, it takes the next note in the line; with none, the last note before
  * it; with no note at all, it is dropped with a warning.
  */
-export function resolveGraces(raw: readonly RawGrace[], line: readonly VocalLineEvent[], warnings: ParseWarning[]): GraceNote[] {
+function resolveGraces(raw: readonly RawGrace[], line: readonly VocalLineEvent[], warnings: ParseWarning[]): GraceNote[] {
 	const out: GraceNote[] = [];
 	const nextOrder = new Map<string, number>();
 	for (const g of raw) {
@@ -157,6 +173,7 @@ export function resolveGraces(raw: readonly RawGrace[], line: readonly VocalLine
 			base: g.base,
 			...(g.slash !== undefined ? { slash: g.slash } : {}),
 			...(g.slurred ? { slurred: true as const } : {}),
+			...(g.print !== undefined ? { print: g.print } : {}),
 		});
 	}
 	return out;

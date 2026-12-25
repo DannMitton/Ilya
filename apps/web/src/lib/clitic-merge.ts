@@ -1,6 +1,6 @@
 /**
  * Clitic display merging, lifted out of `pipeline.ts` (row 139) so the file stays under its
- * ratchet. It imports nothing from the engine: `pipeline.ts` is the one file that does.
+ * ratchet. It imports one type from the engine and no code.
  *
  * Runs after cross-word assimilation and after each word's own IPA is built. A clitic's
  * display becomes an arrow and its IPA is merged into its host, so every word's `ipaDisplay`
@@ -8,11 +8,23 @@
  */
 
 import { isModernVowelLetter } from '@ilya/dictionary';
+import type { TranscriptionLogEntry } from '@ilya/phonology';
 import { applyReconstitution } from './reconstitution';
 import { SYNTACTIC_BREAK } from './syntactic-break';
 
 export function hasVowel(word: string): boolean {
   return Array.from(word).some(isModernVowelLetter);
+}
+
+/** The host's IPA with a proclitic joined on: one with a vowel stands before it, and one without tucks in behind its stress mark. */
+export function joinProclitic(host: string, clitic: string, vowelless: boolean): string {
+  if (!vowelless) return clitic + ' ' + host;
+  return host.startsWith('ˈ') ? 'ˈ' + clitic + host.slice(1) : clitic + host;
+}
+
+/** The host's IPA with an enclitic joined on: one with a vowel stands after it, and one without closes it. */
+export function joinEnclitic(host: string, clitic: string, vowelless: boolean): string {
+  return vowelless ? host + clitic : host + ' ' + clitic;
 }
 
 /** What the merge reads and writes of `pipeline.ts`'s `TranscribedWord`. */
@@ -22,7 +34,7 @@ export interface CliticMergeWord {
   isEnclitic: boolean;
   isVowellessClitic?: boolean;
   syntacticBreak?: boolean;
-  transcriptionLog: any[];
+  transcriptionLog: TranscriptionLogEntry[];
   ipaContent?: string;
   ipaDisplay?: string;
   ipaReconstituted?: string;
@@ -84,27 +96,10 @@ export function mergeCliticDisplay(transcribedWords: CliticMergeWord[]): void {
         for (let ci = idx - 1; ci >= chainStart; ci--) {
           const proclitic = transcribedWords[ci];
           const isVowelless = !hasVowel(proclitic.cleanWord);
-
-          if (isVowelless) {
-            // Vowelless proclitic: tuck IPA into host's stressed syllable
-            if (hostWord.ipaDisplay?.startsWith('ˈ')) {
-              hostWord.ipaDisplay =
-                'ˈ' + proclitic.ipaContent + hostWord.ipaDisplay!.slice(1);
-            } else {
-              hostWord.ipaDisplay = (proclitic.ipaContent ?? '') + (hostWord.ipaDisplay ?? '');
-            }
-            if (hostWord.ipaReconstituted?.startsWith('ˈ')) {
-              hostWord.ipaReconstituted =
-                'ˈ' + proclitic.ipaContent + hostWord.ipaReconstituted!.slice(1);
-            } else {
-              hostWord.ipaReconstituted = (proclitic.ipaContent ?? '') + (hostWord.ipaReconstituted ?? '');
-            }
-          } else {
-            // Vowel-bearing proclitic: separate with space
-            hostWord.ipaDisplay = proclitic.ipaContent + ' ' + hostWord.ipaDisplay;
-            const cliticReconstituted = applyReconstitution(proclitic.ipaContent ?? '', proclitic.transcriptionLog);
-            hostWord.ipaReconstituted = cliticReconstituted + ' ' + hostWord.ipaReconstituted;
-          }
+          const own = proclitic.ipaContent ?? '';
+          const reconstituted = isVowelless ? own : applyReconstitution(own, proclitic.transcriptionLog);
+          hostWord.ipaDisplay = joinProclitic(hostWord.ipaDisplay ?? '', own, isVowelless);
+          hostWord.ipaReconstituted = joinProclitic(hostWord.ipaReconstituted ?? '', reconstituted, isVowelless);
         }
       }
       // idx already points past the chain; continue to process host or next word
@@ -127,17 +122,10 @@ export function mergeCliticDisplay(transcribedWords: CliticMergeWord[]): void {
         for (let ci = chainStart; ci < idx; ci++) {
           const enclitic = transcribedWords[ci];
           const isVowelless = !hasVowel(enclitic.cleanWord);
-
-          if (isVowelless) {
-            hostWord.ipaDisplay = (hostWord.ipaDisplay ?? '') + enclitic.ipaContent;
-            hostWord.ipaReconstituted = (hostWord.ipaReconstituted ?? '') + enclitic.ipaContent;
-          } else {
-            hostWord.ipaDisplay =
-              (hostWord.ipaDisplay ?? '') + ' ' + enclitic.ipaContent;
-            const encliticReconstituted = applyReconstitution(enclitic.ipaContent ?? '', enclitic.transcriptionLog);
-            hostWord.ipaReconstituted =
-              (hostWord.ipaReconstituted ?? '') + ' ' + encliticReconstituted;
-          }
+          const own = enclitic.ipaContent ?? '';
+          const reconstituted = isVowelless ? own : applyReconstitution(own, enclitic.transcriptionLog);
+          hostWord.ipaDisplay = joinEnclitic(hostWord.ipaDisplay ?? '', own, isVowelless);
+          hostWord.ipaReconstituted = joinEnclitic(hostWord.ipaReconstituted ?? '', reconstituted, isVowelless);
         }
       }
       // idx already points past the chain; no increment needed

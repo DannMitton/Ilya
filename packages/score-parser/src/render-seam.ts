@@ -17,11 +17,13 @@
  * held bar up by its source index); a system of later-pass bars only carries
  * `data-verse-system`, with printed indices.
  */
+import { round2 } from './round2';
 import type { RenderBar } from './render-score';
+import { INK } from './ink';
 import { BAR_NUMBER, CYR_FONT_FAMILY, CYR_FONT_SIZE } from './staff-renderer';
 import { escAttr, escText } from './printed-marks';
 
-export interface SeamResult {
+interface SeamResult {
 	/** The system's markup, renamed. */
 	svg: string;
 	/** The whole attribute that stands on the system's wrapper: `data-system="a-b"` or `data-verse-system="a-b"`. */
@@ -34,7 +36,7 @@ export type SystemSeam = (svg: string, fromMeasure: number, toMeasure: number) =
 const LOOKUP_ATTRIBUTES = /\sdata-(hit|event-id|of-event|ipa-of)="([^"]*)"/g;
 
 /** The D6 rename over one system's markup. Markup that names no later-pass event is returned as it is. */
-export function renameLaterPassAttributes(svg: string, live?: ReadonlySet<string>): string {
+function renameLaterPassAttributes(svg: string, live?: ReadonlySet<string>): string {
 	if (!svg.includes('~v')) return svg;
 	return svg.replace(/<[A-Za-z][^<>]*>/g, (tag) => {
 		if (!tag.includes('~v')) return tag;
@@ -52,7 +54,7 @@ export function renameLaterPassAttributes(svg: string, live?: ReadonlySet<string
 }
 
 /** The two ratified strings, handed in by the page (this package holds no copy of its own). */
-export interface SeamText {
+interface SeamText {
 	/** "Verse 2": the label above the first bar of a later pass. */
 	label: (place: number) => string;
 	/** "12 · verse 2": the bar number's tag at a system start inside a later pass. */
@@ -60,7 +62,6 @@ export interface SeamText {
 }
 
 const esc = (t: string): string => escText(t).replace(/"/g, '&quot;'); // the two text sites keep their bytes: they have always escaped `"`
-const round2 = (v: number): number => Math.round(v * 100) / 100;
 /** An upper bound on an italic serif string's width in em per character, so the tag never passes the left edge. JUDGEMENT; e2e measures the real ink. */
 const EM_PER_CHAR = 0.62;
 
@@ -94,7 +95,7 @@ function tacetLeft(svg: string, printed: number): number | undefined {
  */
 export const VERSE_LABEL = {
 	fill: '#D4C8E1',
-	ink: '#1a1612',
+	ink: INK,
 	/** The baseline above the staff's top line: half of the 34.4 it stood at before the ruling. */
 	aboveStaff: 17.2,
 	/** The squircle's edge beyond the text's sides, above its baseline, and below it. JUDGEMENT. */

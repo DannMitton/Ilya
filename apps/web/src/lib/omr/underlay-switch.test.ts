@@ -4,7 +4,7 @@
  * Integration step 8a (2026-11-09; Dann 2026-11-09 11:56): the singer's `?words=read` switch is gone, the underlay reader is
  * always on, and `UNDERLAY_READER` is part of `READER_STAMP`. These check that a reading kept with the homr stamp alone (every
  * scan stored before this change) is read again once, on its next opening, and kept with the joined stamp; that a reading kept
- * under an older underlay version is read again; and that the measure switches change no stamp. WHEN THEY FAIL: a stored scan is
+ * under an older underlay version is read again; and that a reading made under a measure switch carries its own stamp. WHEN THEY FAIL: a stored scan is
  * either never read again (it keeps showing no words) or read at every opening. It relates to `stamp.test.ts` and `restore.ts`.
  */
 import { describe, expect, it } from 'vitest';
@@ -27,7 +27,7 @@ describe('extenderArm (row 181 step 8a)', () => {
 });
 
 describe('looksOn (row 181: the measure switch for the second look)', () => {
-	it('is on unless the address says ?looks=off, and the stamp does not change with it', () => {
+	it('is on unless the address says ?looks=off', () => {
 		expect(looksOn('')).toBe(true);
 		expect(looksOn('?looks=off')).toBe(false);
 		expect(looksOn('?looks=on')).toBe(true);
@@ -35,7 +35,13 @@ describe('looksOn (row 181: the measure switch for the second look)', () => {
 });
 
 describe('scanStamp', () => {
-	it('is the one stamp, naming both readers, whatever the address says', () => {
+	it('marks a reading made under a measure switch, so it is never kept as a singer\'s (N.204 k-D9)', () => {
+		expect(scanStamp('?extender=b')).toBe(`${READER_STAMP}+extender-b`);
+		expect(scanStamp('?looks=off')).toBe(`${READER_STAMP}+looks-off`);
+		expect(isCurrent({ musicXml: '<x/>', stamp: scanStamp('?extender=a') })).toBe(false);
+	});
+
+	it('is the one stamp, naming both readers, with no switch in the address', () => {
 		expect(scanStamp()).toBe(READER_STAMP);
 		expect(scanStamp()).toBe(`${HOMR_ONLY}+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`);
 		expect(HOMR_ONLY).not.toBe(READER_STAMP);
@@ -60,7 +66,7 @@ describe('a stored reading, met by the reader that always reads the words', () =
 	});
 
 	it.each(['underlay@0', 'underlay@1', 'underlay@2', 'underlay@3', 'underlay@4', 'underlay@5', 'underlay@6', 'underlay@7', 'underlay@8'])('is read again when it was kept under %s', async (old) => {
-		expect(UNDERLAY_READER).toBe('underlay@9');
+		expect(UNDERLAY_READER).toBe('underlay@10');
 		const before = kept(`${HOMR_ONLY}+${old}`);
 		expect(isCurrent(before)).toBe(false);
 		const r = await restoreScan(new File([], 'a.pdf'), 'pdf', before, read);

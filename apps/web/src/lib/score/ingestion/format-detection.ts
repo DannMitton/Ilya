@@ -28,6 +28,8 @@
  * than guessed at.
  */
 
+import { HEIF_BRANDS } from '../../reader/heif-brand';
+
 /** Formats the dispatch layer can route today. */
 export type ScoreFormat = 'mnx' | 'musicxml' | 'mxl' | 'mscz' | 'musx' | 'image' | 'pdf';
 
@@ -61,8 +63,6 @@ const startsWithBytes = (bytes: Uint8Array, sig: number[]): boolean =>
 const isZip = (b: Uint8Array) =>
 	startsWithBytes(b, [0x50, 0x4b, 0x03, 0x04]) || // local file header
 	startsWithBytes(b, [0x50, 0x4b, 0x05, 0x06]); // empty archive (EOCD only)
-
-import { HEIF_BRANDS, isHeifImage } from '../../reader/heif-brand';
 
 const isMidi = (b: Uint8Array) => startsWithBytes(b, [0x4d, 0x54, 0x68, 0x64]); // "MThd"
 
@@ -103,8 +103,6 @@ const isIsoBmffImage = (b: Uint8Array): boolean => {
 	const brand = String.fromCharCode(b[8], b[9], b[10], b[11]).toLowerCase();
 	return ISO_BMFF_IMAGE_BRANDS.includes(brand);
 };
-
-export { isHeifImage };
 
 const isImage = (b: Uint8Array) =>
 	startsWithBytes(b, [0x89, 0x50, 0x4e, 0x47]) || // PNG

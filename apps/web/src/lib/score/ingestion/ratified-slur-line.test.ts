@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { ParsedScore, VocalLineEvent } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
 import { slurUnchecked } from './ingest';
-import { foldVowelessSyllables } from './vowelless-fold';
+import { foldVowellessSyllables } from './vowelless-fold';
 import { countUnderlay } from './underlay-count';
 
 describe('ratified line: a verse whose slurs could not be checked against its syllable count', () => {
@@ -28,9 +28,10 @@ describe('ratified line: a verse whose slurs could not be checked against its sy
 		const note = (id: string, text?: string, extra: Record<string, unknown> = {}) => ({ id, type: 'note', measureIndex: 0, ...(text ? { syllable: { id: `s-${id}`, text, type: 'whole', verseNumber: 1, wordContext: text } } : {}), ...extra }) as unknown as VocalLineEvent;
 		// Six sung notes: «ты» under a slur, its continuation, a mark alone, «мой», «дом», and a last note with no text. The mark comes off the gate, never off {m}.
 		const score = { vocalLine: [note('a', 'ты', { slurs: [{ type: 'start', number: 1, partnerEventId: 'b' }] }), note('b', undefined, { slurs: [{ type: 'stop', number: 1 }] }), note('c', '—'), note('d', 'мой'), note('e', 'дом'), note('f')] } as unknown as ParsedScore;
-		const v = countUnderlay(foldVowelessSyllables(score)).verses[0];
+		const fold = foldVowellessSyllables(score);
+		const v = countUnderlay(fold).verses[0];
 		expect(v.slurGate).toBe('failed');
-		expect(v.sung).toBe(5);
+		expect(fold.verses[0].evidence.scope).toHaveLength(5);
 		expect(v.notes).toBe(6);
 		const w = slurUnchecked({ verse: v.verse, syllables: v.syllables, notes: v.notes });
 		expect(w.counts).toEqual([3, 6]);

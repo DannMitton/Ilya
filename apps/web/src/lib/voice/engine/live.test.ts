@@ -160,11 +160,11 @@ describe('one microphone per visit', () => {
 		const s = new LiveCaptureSession('shipped');
 		s.openVisit();
 		await take(s, run());
-		const internals = s as unknown as { chunkSamples: number };
+		const internals = s as unknown as { take: { samples: number } };
 		await feed(ctxNow(), FRY(), 0, 1);
-		expect(internals.chunkSamples).toBe(0);
+		expect(internals.take.samples).toBe(0);
 		await startAndSettle(s, run());
-		expect(internals.chunkSamples).toBe(0);
+		expect(internals.take.samples).toBe(0);
 	});
 
 	it('a gate timeout inside a visit keeps the microphone: the next take does not call getUserMedia again', async () => {

@@ -25,7 +25,7 @@
  * `readCarriedField` is the reader: plain data, so ingestion reads it without loading the OMR reader or the pipeline (the same rule as
  * `unread-bars.ts`). `ingest.ts` (`withUnseatedWords`) turns each entry into a `ScoreWord` of the shape `CarriedWord` states.
  */
-import { setMiscField } from './unread-bars';
+import { readMiscField, setMiscField } from './misc-field';
 
 /** The `name` of the `<miscellaneous-field>` that holds the left-out words. */
 export const CARRIED_FIELD = 'ilya-unseated-words';
@@ -121,21 +121,16 @@ export function markNoteless(xml: string, carried: SongCarried | undefined): { x
 	return { xml: setMiscField(xml, NOTELESS_FIELD, encodeNoteless(noteless)), line: `${n} syllable${n === 1 ? '' : 's'} with no note carried in the file` };
 }
 
-const fieldPattern = (name: string): RegExp => new RegExp(`<miscellaneous-field\\s+name="${name}"\\s*>([^<]*)</miscellaneous-field>`);
-const FIELD_PATTERN = fieldPattern(CARRIED_FIELD);
-const NOTELESS_PATTERN = fieldPattern(NOTELESS_FIELD);
-
 /** The syllables no note took that a MusicXML text carries; nothing where it carries none, or where it holds fewer lyrics than they name. */
 export function readNotelessField(xml: string): NotelessAt[] {
-	const m = xml.includes(NOTELESS_FIELD) ? NOTELESS_PATTERN.exec(xml) : null;
-	return m ? decodeNoteless(m[1]) : [];
+	const value = readMiscField(xml, NOTELESS_FIELD);
+	return value === undefined ? [] : decodeNoteless(value);
 }
 
 /** The words a MusicXML text carries, in the order written; nothing where it carries none or the field is not an encoding. */
 export function readCarriedField(xml: string): LeftOutAt[] {
-	if (!xml.includes(CARRIED_FIELD)) return [];
-	const m = FIELD_PATTERN.exec(xml);
-	return m ? decodeCarried(m[1]) : [];
+	const value = readMiscField(xml, CARRIED_FIELD);
+	return value === undefined ? [] : decodeCarried(value);
 }
 
 /**

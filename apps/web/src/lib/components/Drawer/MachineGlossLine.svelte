@@ -24,6 +24,6 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		line-height: 1.35;
-		color: var(--ink-secondary, #57534e);
+		color: var(--ink-secondary);
 	}
 </style>

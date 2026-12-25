@@ -5,12 +5,12 @@
  * not belong to. The tests read the constants (`acoustic-events.ts`), never a literal threshold, so a later ruling
  * moves the constant and the tests follow.
  */
+import { fill } from '$lib/phrasing';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, CROSSING_TOLERANCE_CENTS, type NoteCondition, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { CROSSING_TOLERANCE_CENTS, type NoteCondition, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
 import { COMMENT_DEFAULTS, noteFacts, type NoteComment } from './comments';
 import {
@@ -34,13 +34,14 @@ import {
 import { eventPage, placed, runsText } from './acoustic-event-text';
 import { EVENT_CITATIONS, OWED_EVENT_CITATIONS, type EventLine } from './acoustic-event-sources';
 import { ROWS, WORKS, pagesOf, pagesText, shortCitations, type CitedRow } from './comment-sources';
+import { scoreFromText } from '../score/ingestion/parse-score.support';
 
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 let SCORE: ParsedScore;
 beforeAll(async () => {
 	const rel = 'packages/score-parser/src/fixtures/key-changes.musicxml';
 	const xml = readFileSync(join(ROOT, rel), 'utf8');
-	SCORE = (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: rel })).score;
+	SCORE = await scoreFromText(xml, rel);
 });
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
@@ -94,13 +95,12 @@ describe('sustained (DESK answer 3)', () => {
 		expect(isSustained(head({ midi: 60, vowel: 'a', held: false, quavers: SUSTAINED_QUAVERS_NO_TEMPO * 4 }))).toBe(false);
 	});
 	it('is a dotted quarter or longer where the score gives no metronome mark', () => {
-		for (const basis of ['inferred-tempo', 'fermata-only'] as const) {
-			expect(isSustained(head({ midi: 60, vowel: 'a', basis, quavers: SUSTAINED_QUAVERS_NO_TEMPO }))).toBe(true);
-			expect(isSustained(head({ midi: 60, vowel: 'a', basis, quavers: SUSTAINED_QUAVERS_NO_TEMPO - 0.5 }))).toBe(false);
-		}
+		const basis = 'inferred-tempo';
+		expect(isSustained(head({ midi: 60, vowel: 'a', basis, quavers: SUSTAINED_QUAVERS_NO_TEMPO }))).toBe(true);
+		expect(isSustained(head({ midi: 60, vowel: 'a', basis, quavers: SUSTAINED_QUAVERS_NO_TEMPO - 0.5 }))).toBe(false);
 	});
 	it('sums the tie chain', () => {
-		const facts = noteFacts(notes([{ midi: 60, vowel: 'a', basis: 'fermata-only', quavers: SUSTAINED_QUAVERS_NO_TEMPO - 1 }, { midi: 60, vowel: 'a', basis: 'fermata-only', quavers: 1 }]), TREBLE);
+		const facts = noteFacts(notes([{ midi: 60, vowel: 'a', basis: 'inferred-tempo', quavers: SUSTAINED_QUAVERS_NO_TEMPO - 1 }, { midi: 60, vowel: 'a', basis: 'inferred-tempo', quavers: 1 }]), TREBLE);
 		facts[1].chainHead = false;
 		facts[1].headIndex = 0;
 		expect(isSustained(headsOf(facts)[0])).toBe(true);
@@ -261,14 +261,15 @@ describe('the words', () => {
 		['insights.event.pencil.one', 'Mark this note in your score.'],
 	];
 	it.each(ruled)('%s is the ruled line, exactly', (key, line) => {
-		expect(t(key, 'en')).toBe(line);
+		// A "Here" sentence keeps its opening as a blank, which `placed` fills with the bars.
+		expect(fill(t(key, 'en'), { where: 'Here' })).toBe(line);
 	});
 
 	it('places the ruled "Here" sentence (Dann 21:48)', () => {
-		expect(placed('insights.event.whoop.treble.fact', ['15'], 'en')).toBe("In bar 15, the pitch reaches the vowel’s first resonance.");
-		expect(placed('insights.event.whoop.treble.fact', ['15', '31', '39'], 'en')).toBe("In bars 15, 31, and 39, the pitch reaches the vowel’s first resonance.");
-		expect(placed('insights.event.whoop.treble.fact', ['15'], 'fr')).toBe('À la mesure 15, la hauteur atteint la première résonance de la voyelle.');
-		expect(placed('insights.event.whoop.treble.fact', ['15', '31'], 'fr')).toBe('Aux mesures 15 et 31, la hauteur atteint la première résonance de la voyelle.');
+		expect(placed('insights.event.whoop.treble.fact', { labels: ['15'], many: false }, 'en')).toBe("In bar 15, the pitch reaches the vowel’s first resonance.");
+		expect(placed('insights.event.whoop.treble.fact', { labels: ['15', '31', '39'], many: true }, 'en')).toBe("In bars 15, 31, and 39, the pitch reaches the vowel’s first resonance.");
+		expect(placed('insights.event.whoop.treble.fact', { labels: ['15'], many: false }, 'fr')).toBe('À la mesure 15, la hauteur atteint la première résonance de la voyelle.');
+		expect(placed('insights.event.whoop.treble.fact', { labels: ['15', '31'], many: true }, 'fr')).toBe('Aux mesures 15 et 31, la hauteur atteint la première résonance de la voyelle.');
 	});
 
 	/** A line's text with its citation, as `withCite` sets it: before a full stop, after a question mark. */

@@ -7,9 +7,19 @@
  * (`poem-offer.svelte.ts`) does the filling; this file decides what is filled
  * and how the stored record changes.
  */
-import type { PoemSource } from '$lib/library/types';
 import type { PoemEntry } from './poem-library';
 import { MAX_LENGTH_RATIO, type PoemMatch } from './poem-match';
+
+/** Where a library poem on a song came from (`SongRecord.poemSource`). */
+export interface PoemSource {
+	id: string;
+	work: string;
+	poemHash: string;
+	start: number;
+	end: number;
+	answered: boolean;
+	edited: boolean;
+}
 
 /** The stanzas of a text: blank-line blocks, as offsets into it. Each block starts at its first letter and ends after its last. */
 export function stanzas(text: string): { start: number; end: number }[] {
@@ -114,7 +124,7 @@ export function lineAt(text: string, offset: number): string {
 }
 
 /** A passage's wording runs from its first line until the words so far reach this many (D4, step 7, part 4). */
-export const PASSAGE_WORDS = 4;
+const PASSAGE_WORDS = 4;
 
 /**
  * THE WORDING OF A PASSAGE (D4; Dann's ratified example is the oracle: «Дитя моё, останься здесь со мной»). The lines of

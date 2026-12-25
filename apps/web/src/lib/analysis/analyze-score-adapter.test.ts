@@ -19,6 +19,7 @@ import { analyzeScore } from '@ilya/score-parser';
 import type { ParsedScore, Pitch, VocalLineEvent, VowelResolver } from '@ilya/score-parser';
 import { buildVoiceProfileSnapshot, completenessOf, composeBroadNote, isBroadAnalysis } from './analyze-score-adapter';
 import type { CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
+import { scoreWith } from '../score/empty-score.support';
 
 // ── fixtures ────────────────────────────────────────────────────────
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
@@ -55,15 +56,11 @@ function note(id: string, pitch: Pitch): VocalLineEvent {
 }
 
 function scoreOf(...events: VocalLineEvent[]): ParsedScore {
-	return {
-		source: { format: 'musicxml', fidelity: 'native', origin: 'musicxml-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
-		measures: [],
+	return scoreWith({
 		keySignatures: [{ measureIndex: 0, signature: { fifths: 0 } }],
 		timeSignatures: [{ measureIndex: 0, signature: { beats: 4, beatType: 4 } }],
-		tempoMarkings: [],
 		vocalLine: events,
-	};
+	});
 }
 
 const resolveA: VowelResolver = () => 'a';

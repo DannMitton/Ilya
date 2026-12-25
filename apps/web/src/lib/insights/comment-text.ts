@@ -28,11 +28,13 @@
  * desk correction). `speaks()` keeps it off the page. DESK DEFAULT.
  */
 
+import { deBefore, fill } from '$lib/phrasing';
 import { hzToPitch, type Pitch } from '@ilya/score-parser';
 import { hasString, t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
 import { COMMENT_DEFAULTS, STAKES_ORDER, type Challenge, type NoteComment, type Register } from './comments';
-import { ROWS, WORKS, shortCitation, type Run } from './comment-sources';
+import { ROWS, WORKS, shortCitation } from './comment-sources';
+import type { Run } from '../italics';
 import { authorIn } from '$lib/sources';
 
 // ── The suggestions ──────────────────────────────────────────────────
@@ -193,7 +195,7 @@ export function songSeed(parts: readonly string[]): number {
  * two per count, rotated like the openers so no two observations on one page
  * open their second paragraph alike where the pool allows.
  */
-export const PARAGRAPH_OPENERS = ['a', 'b'] as const;
+const PARAGRAPH_OPENERS = ['a', 'b'] as const;
 export type ParagraphOpener = (typeof PARAGRAPH_OPENERS)[number];
 
 export interface Voicing {
@@ -283,14 +285,6 @@ export function partKey(register: Register, part: string, language: Language): s
 	return hasString(own, language) ? own : `comment.working.${part}`;
 }
 
-const fill = (s: string, vars: Record<string, string | number>) =>
-	Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
-
-/** « de » before an infinitive, elided before a vowel or a mute h. */
-function de(action: string): string {
-	return /^[aeiouhâàéèêîôû]/i.test(action) ? 'd’' : 'de ';
-}
-
 /** Stands in for "(fR1)" until the text becomes runs. */
 const FR1 = '\u0001';
 
@@ -363,7 +357,7 @@ function secondoPart(toSecondo: number | undefined): string | null {
 }
 
 /** The frame, and whether it named "(fR1)". `nameFR1`: no comment before it on the page has. */
-export function frameRuns(c: NoteComment, ctx: RenderContext, nameFR1: boolean): { runs: Run[]; namedFR1: boolean } {
+function frameRuns(c: NoteComment, ctx: RenderContext, nameFR1: boolean): { runs: Run[]; namedFR1: boolean } {
 	const { language, register } = ctx;
 	const T = (part: string) => t(partKey(register, part, language), language);
 	const pitch = ctx.pitchOf(c.eventId);
@@ -404,7 +398,7 @@ export function frameRuns(c: NoteComment, ctx: RenderContext, nameFR1: boolean):
 }
 
 /** The consequence sentence for the comment's spoken challenge, and the rows it cites. */
-export function consequenceRuns(c: NoteComment, ctx: RenderContext): { runs: Run[]; rows: string[] } {
+function consequenceRuns(c: NoteComment, ctx: RenderContext): { runs: Run[]; rows: string[] } {
 	const part = c.challenges.includes('turn')
 		? 'consequence.turn'
 		: c.challenges.includes('closedU')
@@ -418,7 +412,7 @@ export function consequenceRuns(c: NoteComment, ctx: RenderContext): { runs: Run
 	return { runs: toRuns(text, ctx.language, rows), rows };
 }
 
-export function suggestionRuns(
+function suggestionRuns(
 	c: NoteComment,
 	s: SuggestionDef,
 	opener: Opener | 'own',
@@ -430,7 +424,7 @@ export function suggestionRuns(
 	const vars = { vowel: c.vowel, pitch: pitch ? pitchName(pitch, language) : '' };
 	const action = fill(t(partKey(register, `try.${s.id}.action`, language), language), vars);
 	const author = authorIn(WORKS[ROWS[s.row].work].author, language);
-	const lead = opener === 'own' ? action : fill(t(`comment.opener.${opener}`, language), { action, author, de: de(action) });
+	const lead = opener === 'own' ? action : fill(t(`comment.opener.${opener}`, language), { action, author, de: deBefore(action) });
 	const closer = withCloser && s.closer ? fill(t(partKey(register, `try.${s.id}.closer`, language), language), vars) : '';
 	if (s.cite === false) return toRuns(`${lead}${closer}.`, language);
 	return [...toRuns(`${lead}${closer} `, language), ...shortCitation(s.row, language, false, true), { text: '.' }];

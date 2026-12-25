@@ -7,15 +7,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
 import { voiceNotes } from '$lib/omr/underlay-prepare';
 import { writeLyrics, type Word } from '$lib/omr/underlay-words';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
-import { buildSlotQueue, syllableTargetIds } from './pairings';
+import { collectScoreWords, scoreWordsText } from './score-words';
+import { buildSlotQueue } from './pairings';
+import { syllableTargetIds } from './sung-notes';
 import { findCliticFolds, seatCliticFolds } from './clitic-seat';
 import { seatScoreWords } from './score-seat';
+import { scoreFromText } from './ingestion/parse-score.support';
 
 const NBSP = ' ';
 const page = readFileSync(new URL('../omr/fixtures/tch-1.musicxml', import.meta.url), 'utf8');
@@ -29,7 +30,7 @@ const WORDS: Word[] = [
 
 async function score(): Promise<ParsedScore> {
 	const xml = writeLyrics(page, WORDS);
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'x.musicxml' })).score;
+	return scoreFromText(xml, 'x.musicxml');
 }
 
 describe('a folded clitic through the whole path', () => {

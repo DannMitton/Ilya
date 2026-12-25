@@ -34,7 +34,7 @@
 	 *
 	 * THE VOWEL-SPACE DETAIL. ONE FIXED CROP of Ilya's own vowel-space chart, drawn from the chart's own numbers, shipped as the board holds it. NOT computed at runtime: no voice exists
 	 * at a first visit, and a runtime computation would make a first-visit screen depend on the voice engine (brief section 5). The drawing is the ratified board's lines 19 to 34, identical in
-	 * the English and French boards, md5 `5a4fef2b2a0666e8599e385adca7ec8b` (`welcome-sheet-detail.test.ts` compares the children byte for byte once whitespace is normalized, and pins the
+	 * the English and French boards (`welcome-sheet-detail.test.ts` holds the board to its hash, compares the children byte for byte once whitespace is normalized, and pins the
 	 * colours to the tokens). The root `<svg>` differs from the board's in three attributes only (`width`, `height`, and the inline `style` that positioned it in pixels), which a class sets in
 	 * container units so the detail scales with the sheet: let `s` be the sheet's width divided by 760; its width is 571 s, its left is minus 115 s, its top is minus 95 s.
 	 * Sources, read at commit `e014a259` (2026-12-03): zone colours `app.css:166-172` and `:52`; fill opacities `voice/chart/ChartLayers.svelte:60`; equal widths from
@@ -89,8 +89,6 @@
 			sheetEl
 				? [...sheetEl.querySelectorAll<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length > 0)
 				: [];
-		/** Where focus lives: the dialog itself, which is the scroll container, so the keys that scroll work at once. */
-		const home = (): HTMLElement | undefined => sheetEl;
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
 				e.preventDefault();
@@ -117,11 +115,12 @@
 			}
 		};
 		const onFocusIn = (e: FocusEvent) => {
-			if (sheetEl && e.target instanceof Node && !sheetEl.contains(e.target)) home()?.focus();
+			if (sheetEl && e.target instanceof Node && !sheetEl.contains(e.target)) sheetEl.focus();
 		};
 		window.addEventListener('keydown', onKey, true);
 		document.addEventListener('focusin', onFocusIn, true);
-		queueMicrotask(() => home()?.focus());
+		// Focus lives on the dialog itself, which is the scroll container, so the keys that scroll work at once.
+		queueMicrotask(() => sheetEl?.focus());
 		return () => {
 			window.removeEventListener('keydown', onKey, true);
 			document.removeEventListener('focusin', onFocusIn, true);
@@ -305,6 +304,12 @@
 		padding: 10px 18px;
 		cursor: pointer;
 		white-space: nowrap;
+	}
+
+	@media (pointer: coarse) {
+		.pill {
+			min-height: 44px;
+		}
 	}
 
 	.copy {

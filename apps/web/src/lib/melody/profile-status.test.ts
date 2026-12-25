@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Vowel } from '$lib/voice/engine/types';
-import { listSep, statusLineFor } from './profile-status';
+import { listSep } from '$lib/phrasing';
+import { statusLineFor } from './profile-status';
 
 // Pins the words moved out of `MarkupPane.svelte` (N.94 slice 1 addendum): the
 // same strings the pane drew before the move.
@@ -25,11 +26,11 @@ describe('the Markup profile status lines', () => {
 	});
 
 	it('counts the vowels the singer sampled, never the values the forecast holds', () => {
-		const pane = readFileSync('src/lib/melody/MarkupPane.svelte', 'utf8');
-		expect(pane).toMatch(/const sampledVowels = \$derived\(ROSTER_ORDER\.filter\(\(g\) => isSung\(formants\[g\]\)\)\);/);
+		const pane = readFileSync(new URL('./MarkupPane.svelte', import.meta.url), 'utf8');
+		expect(pane).toMatch(/const sampledVowels = \$derived\(TOUR_ORDER\.filter\(\(g\) => isSung\(formants\[g\]\)\)\);/);
 		// Lane 78: the pane hands the count to `melodyNotes`, which calls `statusLineFor` (`melody/blank-notes.ts`).
 		expect(pane).toMatch(/melodyNotes\(\{ generic: adapted\.generic, sampledCount: sampledVowels\.length, personal: isPersonal\(formants\), core: stableCore\(formants\)/);
-		expect(readFileSync('src/lib/melody/blank-notes.ts', 'utf8')).toMatch(/statusLineFor\(\{ sampledCount: o\.sampledCount, personal: o\.personal, core: o\.core \}, o\.language\)/);
+		expect(readFileSync(new URL('./blank-notes.ts', import.meta.url), 'utf8')).toMatch(/statusLineFor\(\{ sampledCount: o\.sampledCount, personal: o\.personal, core: o\.core \}, o\.language\)/);
 		expect(pane).not.toMatch(/snapshot\.fR1\[/);
 	});
 

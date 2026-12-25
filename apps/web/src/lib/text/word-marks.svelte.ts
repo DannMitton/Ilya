@@ -16,9 +16,20 @@
  * of review r2, amendment 5). The poem join's scan-repair marks are not here
  * and stay session-only. The bodies are the page's own, moved unchanged.
  */
+import type { UserStressSource } from '$lib/stress-source';
 import type { SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';
 import { rekeyByWord, rekeyByWordChar, type TextDiff } from '$lib/text-diff';
-import type { MarkMaps } from '$lib/library/word-mark-rows';
+
+/** The four maps one witness holds, as plain Maps. */
+export interface MarkMaps {
+	stress: ReadonlyMap<string, UserStressOverride>;
+	yo: ReadonlyMap<string, YoToggle>;
+	syllables: ReadonlyMap<string, SyllableOverride>;
+	/** The singer's choice for the word: true reconstituted, false reduced. */
+	spot: ReadonlyMap<string, boolean>;
+	/** The words whose -кий rhyme reading the singer set aside (value `true`; the word then reads stage). */
+	rhyme: ReadonlyMap<string, boolean>;
+}
 
 export class WordMarks {
 	/** Keyed by `"lineIndex-wordIndex"`. Saved with the song. */
@@ -89,13 +100,13 @@ export class WordMarks {
 		this.rhyme = next;
 	}
 
-	assignStress(key: string, word: { isProclitic?: boolean; isEnclitic?: boolean }, syllableIndex: number, source: string): void {
+	assignStress(key: string, word: { isProclitic?: boolean; isEnclitic?: boolean }, syllableIndex: number, source: UserStressSource): void {
 		const existing = this.stress.get(key);
 		const isClitic = word.isProclitic || word.isEnclitic || existing?.promotedFromClitic;
 		const next = new Map(this.stress);
 		next.set(key, {
 			stressIndex: syllableIndex,
-			stressSource: source as UserStressOverride['stressSource'],
+			stressSource: source,
 			...(isClitic ? { promotedFromClitic: true } : {}),
 		});
 		this.stress = next;
@@ -108,10 +119,10 @@ export class WordMarks {
 	}
 
 	/** A null source reverts the toggle. */
-	toggleYo(key: string, source: string | null, to?: YoToggle['to']): void {
+	toggleYo(key: string, source: UserStressSource | null, to?: YoToggle['to']): void {
 		const next = new Map(this.yo);
 		if (source === null) next.delete(key);
-		else next.set(key, { source: source as YoToggle['source'], ...(to ? { to } : {}) });
+		else next.set(key, { source, ...(to ? { to } : {}) });
 		this.yo = next;
 	}
 

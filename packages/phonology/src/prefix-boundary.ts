@@ -49,7 +49,7 @@ export const VZS_PREFIXES: readonly string[] = [
 /** A root that a stop prefix's letters seem to begin, and does not. */
 export interface LookAlikeRoot {
   /** The prefix the word seems to begin with. */
-  readonly look: string;
+  readonly prefix: string;
   /** The root the consonant belongs to, as printed in the comment. */
   readonly root: string;
   /** Word-start stems that identify the root's family. */
@@ -66,17 +66,17 @@ export interface LookAlikeRoot {
  * meant exactly these; the row 175 step 1 report lists what each stem matches.
  */
 export const LOOK_ALIKE_ROOTS: readonly LookAlikeRoot[] = [
-  { look: 'под', root: 'двиг', stems: ['подвиг'] },
-  { look: 'под', root: 'движ', stems: ['подвиж'] },
-  { look: 'под', root: 'двин', stems: ['подвин'] },
-  { look: 'под', root: 'двиз', stems: ['подвиз'] },
-  { look: 'от', root: 'отч', stems: ['отчий', 'отчим', 'отчизн', 'отчеств', '=отче'] }, // '=': the whole word (отче, vocative of отец; not отчего)
+  { prefix: 'под', root: 'двиг', stems: ['подвиг'] },
+  { prefix: 'под', root: 'движ', stems: ['подвиж'] },
+  { prefix: 'под', root: 'двин', stems: ['подвин'] },
+  { prefix: 'под', root: 'двиз', stems: ['подвиз'] },
+  { prefix: 'от', root: 'отч', stems: ['отчий', 'отчим', 'отчизн', 'отчеств', '=отче'] }, // '=': the whole word (отче, vocative of отец; not отчего)
 ];
 
 export type PrefixBoundary =
   | { kind: 'stop'; prefix: string; end: number }
   | { kind: 'vzs'; prefix: string; end: number }
-  | { kind: 'look-alike'; prefix: string; look: string; root: string; end: number };
+  | { kind: 'look-alike'; prefix: string; root: string; end: number };
 
 /**
  * The prefix boundary a word starts with, or null. `end` is the index of the
@@ -99,12 +99,12 @@ const OUTER_PREFIXES: readonly string[] = ['недо', 'пере', 'при', 'н
 function prefixBoundaryAtStart(w: string): PrefixBoundary | null {
   for (const la of LOOK_ALIKE_ROOTS) {
     if (la.stems.some((s) => (s.startsWith('=') ? w === s.slice(1) : w.startsWith(s)))) {
-      return { kind: 'look-alike', prefix: la.look, look: la.look, root: la.root, end: la.look.length - 1 };
+      return { kind: 'look-alike', prefix: la.prefix, root: la.root, end: la.prefix.length - 1 };
     }
   }
   const stop = STOP_PREFIXES.find((p) => w.startsWith(p));
-  const vzs = VZS_PREFIXES.find((p) => w.startsWith(p));
-  if (stop && (!vzs || stop.length >= vzs.length)) return { kind: 'stop', prefix: stop, end: stop.length - 1 };
+  if (stop) return { kind: 'stop', prefix: stop, end: stop.length - 1 };
+  const vzs = VZS_PREFIXES.find((p) => w.startsWith(p)); // no word begins with one of each list
   if (vzs) return { kind: 'vzs', prefix: vzs, end: vzs.length - 1 };
   return null;
 }

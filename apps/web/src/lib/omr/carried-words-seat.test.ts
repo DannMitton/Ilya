@@ -1,23 +1,23 @@
 /**
  * Lane 1, step 5 (`brief-code-the-words-the-reader-threw-away_r2`): the rest of the song still seats. A carried word has no cell and no
- * slot, so `align` walks past it, `seatScoreWords` withholds its row and seats every other, and the offset it leaves makes `foldAt`
+ * slot, so `pairWithPipeline` walks past it, `seatScoreWords` withholds its row and seats every other, and the offset it leaves makes `foldAt`
  * refuse the clitic folds after it (`clitic-seat.ts`, condition 5). The arrival and the reopening are in `underlay-integration.test.ts`.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
-import { align, findCliticFolds } from '$lib/score/clitic-seat';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
+import type { ScoreWithUnseatedWords } from '$lib/score/unseated-words';
+import { pairWithPipeline, findCliticFolds } from '$lib/score/clitic-seat';
 import { buildSlotQueue } from '$lib/score/pairings';
 import { seatScoreWords } from '$lib/score/score-seat';
+import { musicxmlParser, scoreFromText } from '../score/ingestion/parse-score.support';
 
 const fixture = (name: string) => readFileSync(fileURLToPath(new URL(`../score/ingestion/fixtures/${name}.musicxml`, import.meta.url)), 'utf8');
 async function parse(name: string): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(fixture(name)) as unknown as Document, sourcePath: `${name}.musicxml` });
-	return res.score;
+	return scoreFromText(fixture(name), `${name}.musicxml`);
 }
 const withWord = (score: ParsedScore, text: string, at: number): ScoreWithUnseatedWords => ({
 	...score,
@@ -26,10 +26,10 @@ const withWord = (score: ParsedScore, text: string, at: number): ScoreWithUnseat
 const linesOf = (score: ParsedScore) => processText(scoreWordsText(collectScoreWords(score, 1)), { language: 'en' });
 const rowsOf = (score: ParsedScore) => {
 	const lines = linesOf(score);
-	return align(collectScoreWords(score, 1), lines.flatMap((l) => l.words), buildSlotQueue(lines), lines.map((l) => l.words.length));
+	return pairWithPipeline(collectScoreWords(score, 1), lines.flatMap((l) => l.words), buildSlotQueue(lines), lines.map((l) => l.words.length));
 };
 
-describe('align walks past a carried word and goes on', () => {
+describe('pairWithPipeline walks past a carried word and goes on', () => {
 	it('returns a row for it, and every later row is one vowel lower than it was (the offset goes negative)', async () => {
 		const score = await parse('sunless-01-engraved');
 		const base = rowsOf(score)!;
@@ -104,9 +104,8 @@ describe('a clitic fold and a carried word', () => {
 
 	it('THROUGH THE ARRIVAL, as every file reaches the page: the lone «в» is fused into its host, so there is no fold to refuse, with or without a carried word', async () => {
 		const { ingestScoreFile } = await import('$lib/score/ingestion/ingest');
-		const { setMiscField } = await import('./unread-bars');
+		const { setMiscField } = await import('./misc-field');
 		const { CARRIED_FIELD, encodeCarried } = await import('./carried-words');
-		const musicxmlParser = { canParse: () => true, parse: (input: Record<string, unknown>) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document } as never) };
 		const deps = { scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} }, musicxmlParser } as never;
 		const folds: number[] = [];
 		for (const at of [null, 0, 20, 99]) {

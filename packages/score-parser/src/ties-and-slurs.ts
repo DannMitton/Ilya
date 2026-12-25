@@ -12,12 +12,14 @@
  * Everything here returns SVG parts and the ink it adds, so the renderer's
  * `lowestInk` and `highestInk` stay the renderer's.
  */
+import { INK } from './ink';
 import type { AnalyzedScore } from './analysis-types';
 import { arcOutline, slurArcOutline } from './arc-outline';
 import { slurCurve, slurInsets, slurLawSp, slurShapeAt, SLUR_RISE_CAP_SP, SLUR_RISE_PER_H, SLUR_SKEWS } from './slur-curve';
-import { escAttr, slurEndKey } from './printed-marks';
+import { escAttr, slurEndKey, type TieAcross } from './printed-marks';
 import { numeralBox, OVER_INNER, type BracketRec } from './tuplet-bracket';
-import type { PreparedSmuflFont, RequiredGlyphName } from './smufl-metadata';
+import { accidentalClearance, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
+import { hasStem } from './note-values';
 import type { NoteBase, Pitch, SlurEnd, VocalLineEvent } from './types';
 
 /**
@@ -40,8 +42,18 @@ import type { NoteBase, Pitch, SlurEnd, VocalLineEvent } from './types';
  * up-stem or beam tip, and the turning layer above its own accidental
  * clearance.
  */
-export const SLUR_HEAD_ANCHOR_SP = 4 / 5.5;
-export const SLUR_CLEAR_SP = 6 / 5.5;
+const SLUR_HEAD_ANCHOR_SP = 4 / 5.5;
+const SLUR_CLEAR_SP = 6 / 5.5;
+
+/** The tie's own clearances, in stave spaces: the pixels they were at the shipping stave, over its 5.5 (N.204 unit c, D12). */
+const TIE_HEAD_GAP_SP = 1 / 5.5;
+const TIE_LINE_NEAR_SP = 1.5 / 5.5;
+const TIE_LINE_NUDGE_SP = 3 / 5.5;
+/** JUDGEMENT. How long the half that arrives on a new system is, and how far short of the last barline the half that leaves stops. */
+const TIE_HALF_SP = 2;
+const TIE_BARLINE_CLEAR_SP = 0.5;
+/** JUDGEMENT. The air between a system's head and a tie or slur that arrives from the system before. */
+const TIE_HEAD_CLEAR_SP = 0.3;
 
 /**
  * The clearing order's numbers (A8, brief r3 step 3). All JUDGEMENT: Gould gives
@@ -62,8 +74,8 @@ export const SLUR_CLEAR_SP = 6 / 5.5;
  * climbs steeply to clear something near one end).
  */
 export const SLUR_NUMERAL_CLEAR_SP = 0.3;
-export const SLUR_END_LIFT_SP = 1.0;
-export const SLUR_END_LIFT_MAX_SP = 5.0;
+const SLUR_END_LIFT_SP = 1.0;
+const SLUR_END_LIFT_MAX_SP = 5.0;
 const SLUR_MIDDLE_FROM = 0.4;
 const SLUR_SHAPE_NEAR_END = 0.5;
 /** JUDGEMENT: a skewed peak must lower the rise by more than this, in stave spaces, to win over a more centred one. */
@@ -77,7 +89,7 @@ const SLUR_STEM_END_SP = 0.25;
 /** JUDGEMENT. Clear air between a printed slur and a marking standing between it and the head. */
 const MARK_SLUR_CLEAR_SP = 0.3;
 
-export interface ArcPlaced {
+interface ArcPlaced {
   ev: VocalLineEvent;
   x: number;
 }
@@ -100,6 +112,10 @@ export interface ArcCtx {
   staffBottom: number;
   /** Where the system's music starts, after its head. */
   contentLeft: number;
+  /** Where the system's head ends: its time signature, or else its key signature or clef. */
+  headRight: number;
+  /** The left edge of the first note's accidental, where it draws one. */
+  openAccLeft?: number;
   contentRight: number;
   arcInk: { tieMid: number; tieEnd: number; slurMid: number; slurEnd: number };
   /** The ink bounds as they stand; the pass returns them widened. */
@@ -107,14 +123,14 @@ export interface ArcCtx {
   highestInk: number;
 }
 
-export interface ArcOut {
+interface ArcOut {
   parts: string[];
   lowestInk: number;
   highestInk: number;
 }
 
 /** The derived melisma slur's spans, as the renderer detects them. */
-export interface ArcMelismaSpan {
+interface ArcMelismaSpan {
   startIdx: number;
   endIdx: number;
   id: string;
@@ -124,9 +140,10 @@ export interface ArcMelismaSpan {
 /**
  * Ties. `slurredIdx` holds the placed indices under a slur that arches ABOVE
  * (the derived one or a printed one), where the tie takes the opposite bow;
- * `slurredBelowIdx` holds those under a printed slur that bows below.
+ * `slurredBelowIdx` holds those under a printed slur that bows below. `across`
+ * names the notes on other systems that this system's first and last are tied to.
  */
-export function drawTies(c: ArcCtx, slurredIdx: ReadonlySet<number>, slurredBelowIdx: ReadonlySet<number>): ArcOut {
+export function drawTies(c: ArcCtx, slurredIdx: ReadonlySet<number>, slurredBelowIdx: ReadonlySet<number>, across: TieAcross = {}): ArcOut {
   const { placed, o, smufl, sp, yFor, analyzed, headNameFor, staffTop, staffBottom, contentRight, arcInk } = c;
   const parts: string[] = [];
   let lowestInk = c.lowestInk;
@@ -138,43 +155,33 @@ export function drawTies(c: ArcCtx, slurredIdx: ReadonlySet<number>, slurredBelo
   // and its apex is nudged off staff lines. Drawn here, before the
   // underlay baselines are computed, because a downward tie is ink the
   // text must clear.
-  for (let i = 0; i < placed.length; i++) {
-    const e = placed[i].ev;
-    if (e.type !== 'note' || !e.pitch || !e.tied) continue;
-    if (e.tied.type !== 'start' && e.tied.type !== 'continue') continue;
-    const nxt = placed[i + 1];
-    /* THE LOUPE'S RUN-ON (loupe remainder, item 3). A slice ends where its measure does, so a tie
-       that leaves the last note has no partner here. With `runOnTieSp` set it is drawn as if it
-       reached a note that is not shown, and tagged `data-tie-runon` so the page's `[data-tie]`
-       readers never see it. Its partner is read as the note itself: a tie joins one pitch. */
-    const runOn = !nxt && !!o.runOnTieSp && o.runOnTieSp > 0;
-    if (!runOn && (!nxt || nxt.ev.type !== 'note' || !nxt.ev.pitch)) continue;
-    const y1 = yFor(e.pitch);
-    const a1 = analyzed.events[e.id];
-    const a2 = nxt ? analyzed.events[nxt.ev.id] : a1;
+  const headHalf = (ev: VocalLineEvent): number => (smufl ? sp(smufl.glyph(headNameFor(ev.duration.base)).widthSp / 2) : 6.2);
+  /** One tie, or one half of a tie over a line break. `at` is the placed note it is drawn from; `a` and `b` are the two notes it joins. */
+  const tie = (at: number, a: VocalLineEvent, b: VocalLineEvent, x1: number, x2: number, handle: string): void => {
+    if (x2 <= x1) return;
+    const y1 = yFor(placed[at].ev.pitch!);
+    const a1 = analyzed.events[a.id];
+    const a2 = analyzed.events[b.id];
     // Direction: OPPOSITE the syllabic slur when one arches above the
     // span (extraction r174); otherwise away from shared stems (open =
     // stems down → tie up); mixed or unanalysed: away from the middle
-    // staff line.
-    const up = slurredIdx.has(i)
+    // staff line. Both halves over a line break read the same two notes,
+    // so they bow one way (r161: the direction is not altered).
+    const up = slurredIdx.has(at)
       ? false
-      : slurredBelowIdx.has(i)
+      : slurredBelowIdx.has(at)
         ? true
         : a1 && a2 && a1.timbre === a2.timbre
           ? a1.timbre === 'open'
           : y1 < o.staffMidY;
-    const half1 = smufl ? sp(smufl.glyph(headNameFor(e.duration.base)).widthSp / 2) : 6.2;
-    const half2 = !nxt ? 0 : smufl ? sp(smufl.glyph(headNameFor(nxt.ev.duration.base)).widthSp / 2) : 6.2;
-    const x1 = placed[i].x + half1 + 1;
-    const x2 = nxt ? nxt.x - half2 - 1 : contentRight + sp(o.runOnTieSp!);
-    if (x2 <= x1) continue;
-    const ey = y1 + (up ? -4 : 4);
-    let depth = (up ? -1 : 1) * o.lineGap * 0.9; // shallow: flatness is identity
-    // Quadratic apex sits at ey + depth/2; keep it off staff lines.
+    const out = up ? -1 : 1;
+    const ey = y1 + out * sp(SLUR_HEAD_ANCHOR_SP);
+    let depth = out * o.lineGap * 0.9; // shallow: flatness is identity
+    // Quadratic apex sits at ey + depth/2. One that has only just passed a stave line, measured the way the tie bows, goes on until it is clear.
     const apex = ey + depth / 2;
-    if (apex >= staffTop && apex <= staffBottom && Math.abs((apex - staffTop) % o.lineGap) < 1.5) {
-      depth += up ? -3 : 3;
-    }
+    const near = sp(TIE_LINE_NEAR_SP);
+    const past = out * (apex - staffTop) - o.lineGap * Math.floor((out * (apex - staffTop)) / o.lineGap);
+    if (apex > staffTop - near && apex < staffBottom + near && past < near) depth += out * sp(TIE_LINE_NUDGE_SP);
     /* A FILLED TWO-CURVE OUTLINE, not a stroked path. Dann's ruling of
        2026-08-27, from his walk: an engraved tie is a filled shape, thickest at
        its centre and tapering to fine points at both terminals, and a stroked
@@ -194,11 +201,32 @@ export function drawTies(c: ArcCtx, slurredIdx: ReadonlySet<number>, slurredBelo
        `FinaleMaestro.json` for `tie` or `slur` returns only articulations and
        `textTie`, which is the lyric elision character. SMuFL has none either,
        so ties stay drawn geometry and there was never a second option. */
-    parts.push(
-      `<path d="${arcOutline(x1, x2, ey, depth, arcInk.tieMid, arcInk.tieEnd)}" fill="#1a1612" data-tie${nxt ? '' : '-runon'}="${escAttr(e.id)}"/>`,
-    );
+    parts.push(`<path d="${arcOutline(x1, x2, ey, depth, arcInk.tieMid, arcInk.tieEnd)}" fill="${INK}" ${handle}/>`);
     lowestInk = Math.max(lowestInk, ey + Math.max(0, depth));
     highestInk = Math.min(highestInk, ey + Math.min(0, depth));
+  };
+  const gap = sp(TIE_HEAD_GAP_SP);
+  const opens = placed[0]?.ev;
+  if (across.from && opens?.pitch && !o.runOnTieSp) {
+    // r161: the arriving half starts after the new system's clef, key, and time, and keeps the whole tie's shape.
+    const x2 = (c.openAccLeft ?? placed[0].x - headHalf(opens)) - gap;
+    tie(0, across.from, opens, Math.max(x2 - sp(TIE_HALF_SP), c.headRight + sp(TIE_HEAD_CLEAR_SP)), x2, `data-tie-half="in" data-tie-to="${escAttr(opens.id)}"`);
+  }
+  for (let i = 0; i < placed.length; i++) {
+    const e = placed[i].ev;
+    if (e.type !== 'note' || !e.pitch || !e.tied) continue;
+    if (e.tied.type !== 'start' && e.tied.type !== 'continue') continue;
+    const nxt = placed[i + 1];
+    const x1 = placed[i].x + headHalf(e) + gap;
+    /* THE LOUPE'S RUN-ON (loupe remainder, item 3). A slice ends where its measure does, so a tie
+       that leaves the last note has no partner here. With `runOnTieSp` set it is drawn as if it
+       reached a note that is not shown, and tagged `data-tie-runon` so the page's `[data-tie]`
+       readers never see it. Its partner is read as the note itself: a tie joins one pitch. */
+    if (nxt) {
+      if (nxt.ev.type === 'note' && nxt.ev.pitch) tie(i, e, nxt.ev, x1, nxt.x - headHalf(nxt.ev) - gap, `data-tie="${escAttr(e.id)}"`);
+    } else if (o.runOnTieSp && o.runOnTieSp > 0) tie(i, e, e, x1, contentRight + sp(o.runOnTieSp), `data-tie-runon="${escAttr(e.id)}"`);
+    // r161: on the page, the leaving half stops short of the system's last barline.
+    else if (across.to) tie(i, e, across.to, x1, contentRight - sp(TIE_BARLINE_CLEAR_SP), `data-tie-half="out" data-tie-from="${escAttr(e.id)}"`);
   }
   return { parts, lowestInk, highestInk };
 }
@@ -215,7 +243,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
   // never sit inside a span (detection breaks at rests), so the r70
   // suppression case cannot arise. Deeper than ties by design.
   {
-    const accClearSlur = smufl ? Math.max(6, sp(smufl.glyph('accidentalSharp').bBoxNE[1])) : 12;
+    const accClearSlur = accidentalClearance(smufl, sp);
     for (const s of melismaSpans) {
       if (!s.slur) continue;
       const first = placed[s.startIdx];
@@ -238,7 +266,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
         // close timbre, so an unmeasured page's positional up-stems never
         // pushed the slur clear, and the fallback was a hardcoded 30 px that
         // ignored the stave size.
-        if (ev2.duration.base !== 'whole' && ev2.duration.base !== 'breve' && stemUpFor(ev2, y2)) {
+        if (hasStem(ev2.duration.base) && stemUpFor(ev2, y2)) {
           sy = Math.min(sy, (beamStemById.get(ev2.id)?.tipY ?? y2 - stemLen) - sp(SLUR_CLEAR_SP));
         }
       }
@@ -264,7 +292,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
          `last.x` at `sy`. `data-slur` stays: N.141 and N.142 both read this
          attribute to tell a slur from a tie. */
       parts.push(
-        `<path d="${slurArcOutline(first.x, sy, last.x, sy, -rise / SLUR_RISE_PER_H, arcInk.slurMid, arcInk.slurEnd)}" fill="#1a1612" data-slur="${escAttr(s.id)}"/>`,
+        `<path d="${slurArcOutline(first.x, sy, last.x, sy, -rise / SLUR_RISE_PER_H, arcInk.slurMid, arcInk.slurEnd)}" fill="${INK}" data-slur="${escAttr(s.id)}"/>`,
       );
     }
   }
@@ -274,7 +302,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
 // ── The printed slurs (N.188) ───────────────────────────────────────────────
 
 /** One printed slur, planned: where it stands, and which way it bows. */
-export interface PrintedSlurPlan {
+interface PrintedSlurPlan {
   /** The event carrying the START end, which is the slur's identity on the page. */
   id: string;
   dir: 'above' | 'below';
@@ -297,6 +325,10 @@ export interface PrintedSlurPlan {
   to: number;
 }
 
+/** The y of a planned slur's outermost point: the curve's own, not a control point's. */
+const apexOf = (p: Pick<PrintedSlurPlan, 'x1' | 'y1' | 'x2' | 'y2' | 'depth' | 'skew'>): number =>
+  slurCurve({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, h: p.depth, skew: p.skew }).apex;
+
 /** What `slurGeometryAt` reads from `planPrintedSlurs`: the arc context, the marks edges, and the clearances in px. */
 interface SlurGeometryCtx {
   c: ArcCtx;
@@ -313,7 +345,7 @@ interface SlurGeometryCtx {
 /** How far a slur stands outside one it encloses, from the inner one's outer edge, in staff spaces. */
 const SLUR_OVER_SLUR_SP = 0.7;
 
-const stemless = (ev: VocalLineEvent): boolean => ev.duration.base === 'whole' || ev.duration.base === 'breve';
+const stemless = (ev: VocalLineEvent): boolean => !hasStem(ev.duration.base);
 
 /** One slur's geometry in one direction and skew: the clearing order, lifted out of `planPrintedSlurs` with its behaviour unchanged. */
 function slurGeometryAt(
@@ -366,7 +398,8 @@ function slurGeometryAt(
   const overlaps = (a: number, b: number): BracketRec[] => (dir === 'above' ? clearBrackets.filter((br) => br.xb >= a && br.xa <= b) : []);
   const bracketLevel = (br: BracketRec): number => (br.bare ? numeralBox(br).top : br.yBr) + s * numeralClear;
   if (freeB) xB = c.contentRight + (c.o.runOnTieSp && c.o.runOnTieSp > 0 ? sp(c.o.runOnTieSp) : 0);
-  if (freeA) xA = c.contentLeft;
+  // On the page an arriving slur starts right after the head: from `contentLeft`, the first note's own centre, one that stops on that note had no length.
+  if (freeA) xA = c.o.runOnTieSp === undefined ? c.headRight + sp(TIE_HEAD_CLEAR_SP) : c.contentLeft;
   const over = overlaps(xA, xB);
   // An end that stands within a bracket's span clears the bracket's line.
   for (const br of over) {
@@ -572,7 +605,7 @@ export function planPrintedSlurs(
   const { placed, smufl, sp } = c;
   const plans: PrintedSlurPlan[] = [];
   const indexOf = new Map(placed.map((p, i) => [p.ev.id, i] as const));
-  const accClear = smufl ? Math.max(6, sp(smufl.glyph('accidentalSharp').bBoxNE[1])) : 12;
+  const accClear = accidentalClearance(smufl, sp);
   const anchor = sp(SLUR_HEAD_ANCHOR_SP);
   const clear = sp(SLUR_CLEAR_SP);
   const markClear = sp(MARK_SLUR_CLEAR_SP);
@@ -617,12 +650,12 @@ export function planPrintedSlurs(
     const wanted = placementOf(ev, end) ?? 'above';
     let g = geometry(wanted, i, j, half, clearBrackets);
     if (wanted === 'below') {
-      if (slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth, skew: g.skew }).apex > inkBelow) g = geometry('above', i, j, half, clearBrackets);
+      if (apexOf(g) > inkBelow) g = geometry('above', i, j, half, clearBrackets);
     }
     // A slur drawn above and wholly inside a bracket's run raises that bracket to clear its apex (row 126).
     const run = !half && g.dir === 'above' ? brackets.find((br) => br.from <= i && j <= br.to) : undefined;
     if (run && clearBrackets.length === 0) {
-      const apex = slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth, skew: g.skew }).apex;
+      const apex = apexOf(g);
       run.yBr = Math.min(run.yBr, apex - 8);
       for (const br of brackets) if (br !== run && br.from <= run.from && run.to <= br.to) br.yBr = Math.min(br.yBr, run.yBr - OVER_INNER);
     }
@@ -637,7 +670,7 @@ export function planPrintedSlurs(
       if (placed.length === 0) break;
       const wanted = t.placement ?? 'above';
       let g = geometry(wanted, 0, placed.length - 1, 'through', brackets);
-      if (wanted === 'below' && slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth, skew: g.skew }).apex > inkBelow) g = geometry('above', 0, placed.length - 1, 'through', brackets);
+      if (wanted === 'below' && apexOf(g) > inkBelow) g = geometry('above', 0, placed.length - 1, 'through', brackets);
       plans.push({ id: t.id, ...g, half: 'through', from: 0, to: placed.length - 1 });
       for (let k = 0; k < placed.length; k++) (g.dir === 'above' ? slurredAbove : slurredBelow).add(k);
     }
@@ -681,9 +714,9 @@ export function drawPrintedSlurs(c: ArcCtx, plans: readonly PrintedSlurPlan[]): 
   const loupe = !!c.o.runOnTieSp && c.o.runOnTieSp > 0;
   for (const p of plans) {
     const handle = `data-slur-printed="${escAttr(p.id)}"${p.half ? ` data-slur-half="${p.half}"` : ''}${(p.half === 'out' || p.half === 'through') && loupe ? ` data-slur-runon="${escAttr(p.id)}"` : ''}`;
-    parts.push(`<path d="${slurArcOutline(p.x1, p.y1, p.x2, p.y2, p.depth, c.arcInk.slurMid, c.arcInk.slurEnd, p.skew)}" fill="#1a1612" ${handle}/>`);
+    parts.push(`<path d="${slurArcOutline(p.x1, p.y1, p.x2, p.y2, p.depth, c.arcInk.slurMid, c.arcInk.slurEnd, p.skew)}" fill="${INK}" ${handle}/>`);
     // The curve's own outermost point and both ends (A8 step 4), not a control point.
-    const apex = slurCurve({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, h: p.depth, skew: p.skew }).apex;
+    const apex = apexOf(p);
     highestInk = Math.min(highestInk, p.y1, p.y2, apex);
     if (p.dir === 'below') lowestInk = Math.max(lowestInk, p.y1, p.y2, apex);
   }

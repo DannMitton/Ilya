@@ -20,24 +20,13 @@
  * carries the tie the read note had. A REST that crosses is split with no tie. A length no single value holds (five sixteenths) is a chain.
  * The seats survive: a note after a tie start takes no syllable (`pairings.ts`), so the syllable stays on the first part.
  */
-import type { Fraction, NoteBase, ParsedScore, VocalLineEvent } from '@ilya/score-parser';
-import { applyCorrections, madeGrace, currentPitch, durationFraction, type CorrectionMap, type NoteCorrection } from './correction';
+import { addFrac, frac, fracCompare, subFrac, ZERO, type Fraction, type NoteBase, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
+import { currentPitch, durationFraction, withField, type CorrectionMap, type NoteCorrection } from './correction';
 import { currentTie, currentType, nextEnteredId } from './entry';
-import { effectiveMarks, mergeBlocked, sameSignature } from './rebar';
+import { effectiveMarks, mergeBlocked, sameSignature, sameTuplet } from './rebar';
+import { leftTheLine, standingEntries } from './standing';
 import { heldBar, setSignature, type Through } from './time-signature';
 
-const ZERO: Fraction = { numerator: 0, denominator: 1 };
-
-function gcd(a: number, b: number): number {
-	return b === 0 ? Math.abs(a) || 1 : gcd(b, a % b);
-}
-function frac(n: number, d: number): Fraction {
-	const g = gcd(n, d);
-	return { numerator: n / g, denominator: d / g };
-}
-const add = (a: Fraction, b: Fraction) => frac(a.numerator * b.denominator + b.numerator * a.denominator, a.denominator * b.denominator);
-const sub = (a: Fraction, b: Fraction) => frac(a.numerator * b.denominator - b.numerator * a.denominator, a.denominator * b.denominator);
-const cmp = (a: Fraction, b: Fraction) => a.numerator * b.denominator - b.numerator * a.denominator;
 const isZero = (a: Fraction) => a.numerator === 0;
 function summable(f: Fraction | undefined): f is Fraction {
 	return !!f && Number.isFinite(f.numerator) && Number.isFinite(f.denominator) && f.denominator > 0 && f.numerator > 0;
@@ -46,17 +35,17 @@ function summable(f: Fraction | undefined): f is Fraction {
 /** Every single note value, longest first, with its length: a whole down to a 64th, each undotted, dotted, and double-dotted. */
 const VALUES: ReadonlyArray<{ base: NoteBase; dots: number; length: Fraction }> = (['whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th'] as const).flatMap((base) =>
 	[0, 1, 2].map((dots) => ({ base, dots, length: durationFraction(base, dots) })),
-).sort((a, b) => cmp(b.length, a.length));
+).sort((a, b) => fracCompare(b.length, a.length));
 
 /** `length` as a chain of single note values, longest first, or null where the 64th cannot reach it. */
 export function notatable(length: Fraction): Array<{ base: NoteBase; dots: number }> | null {
 	const out: Array<{ base: NoteBase; dots: number }> = [];
 	let left = length;
 	while (!isZero(left)) {
-		const v = VALUES.find((x) => cmp(x.length, left) <= 0);
+		const v = VALUES.find((x) => fracCompare(x.length, left) <= 0);
 		if (!v || out.length > 16) return null;
 		out.push({ base: v.base, dots: v.dots });
-		left = sub(left, v.length);
+		left = subFrac(left, v.length);
 	}
 	return out;
 }
@@ -68,49 +57,19 @@ interface Part {
 	opens: boolean;
 }
 
-function sameTuplet(a: VocalLineEvent, b: VocalLineEvent): boolean {
-	const x = a.duration.tuplet;
-	const y = b.duration.tuplet;
-	return !!x && !!y && x.actualNotes === y.actualNotes && x.normalNotes === y.normalNotes && x.normalType === y.normalType;
-}
-
-/** The record with its `barline` set or removed; a record left saying nothing is dropped. */
-function withBarlineMark(map: CorrectionMap, id: string, value: 'before' | 'none' | undefined): CorrectionMap {
-	const { barline: _was, ...rest } = map[id] ?? {};
-	const next = value === undefined ? rest : { ...rest, barline: value };
-	if (!Object.values(next).some((v) => v !== undefined)) {
-		const { [id]: _gone, ...others } = map;
-		return others;
-	}
-	return { ...map, [id]: next };
-}
-
 /**
  * `map` with the `barline` taken off every DELETED record whose mark would carry (`rebar.ts`, `effectiveMarks`) to a standing entry strictly between
  * `from` and `to` in `line`. The rebar replaces the barlines in its scope, so a deleted note's barline, which the layer carries to the next entry
  * standing, goes with them (lane 47, amendment 5).
  */
 function withoutDeletedBarlines(read: ParsedScore, line: VocalLineEvent[], map: CorrectionMap, from: number, to: number): CorrectionMap {
-	if (!Object.values(map).some((c) => (c.deleted || madeGrace(c)) && c.barline !== undefined)) return map;
-	const kept: CorrectionMap = {};
-	for (const [id, c] of Object.entries(map)) {
-		if (c.deleted || madeGrace(c)) {
-			// N.187: a note made a grace note leaves the line as a deleted one does, so its marks pass on the same way.
-			const { deleted: _d, grace: _g, ...rest } = c;
-			kept[id] = rest;
-		} else kept[id] = c;
-	}
+	if (!Object.values(map).some((c) => leftTheLine(c) && c.barline !== undefined)) return map;
 	const place = new Map(line.map((e, i) => [e.id, i] as const));
 	let next = map;
-	let pending: string[] = [];
-	for (const ev of applyCorrections(read.vocalLine, kept, read.graceNotes)) {
-		if (map[ev.id]?.deleted || madeGrace(map[ev.id])) {
-			if (map[ev.id].barline !== undefined) pending.push(ev.id);
-			continue;
-		}
-		const i = place.get(ev.id);
-		if (i !== undefined && i > from && i < to) for (const id of pending) next = withBarlineMark(next, id, undefined);
-		pending = [];
+	for (const { id, left } of standingEntries(read.vocalLine, map, read.graceNotes)) {
+		const i = place.get(id);
+		if (i === undefined || i <= from || i >= to) continue;
+		for (const gone of left) if (map[gone].barline !== undefined) next = withField(next, gone, 'barline', undefined);
 	}
 	return next;
 }
@@ -179,7 +138,7 @@ export function rebarNotes(
 		}
 		// A reading barline the layer keeps stays, whatever the fill: the bar before it may be short and flagged, and the next bar starts here.
 		if (i > start && barlineBefore(i) === 'blocked') fill = ZERO;
-		const remaining = sub(length, fill);
+		const remaining = subFrac(length, fill);
 		if (ev.duration.tuplet && i >= groupEnd) {
 			// The head of a group. A tuplet is never split across a barline: it fits whole into the bar it falls in, or it is left exactly as read
 			// (no plan, no record, no barline of ours), and the fill starts again after it, as at a blocked barline. The bar that holds it is short
@@ -190,35 +149,35 @@ export function rebarNotes(
 			for (let k = i; k < Math.min(i + members, stop) && sameTuplet(line[k], ev); k++) {
 				const f = line[k].duration.fraction;
 				if (!summable(f)) break;
-				total = add(total, f);
+				total = addFrac(total, f);
 				end = k + 1;
 			}
 			groupEnd = end;
-			if (cmp(total, remaining) > 0) {
+			if (fracCompare(total, remaining) > 0) {
 				fill = ZERO;
 				i = end - 1;
 				continue;
 			}
 		}
 		const chunks: Array<{ length: Fraction; opens: boolean }> = [];
-		if (cmp(d, remaining) <= 0) {
+		if (fracCompare(d, remaining) <= 0) {
 			chunks.push({ length: d, opens: isZero(fill) });
-			fill = cmp(d, remaining) === 0 ? ZERO : add(fill, d);
+			fill = fracCompare(d, remaining) === 0 ? ZERO : addFrac(fill, d);
 		} else {
 			chunks.push({ length: remaining, opens: isZero(fill) });
-			let left = sub(d, remaining);
+			let left = subFrac(d, remaining);
 			fill = ZERO;
 			while (!isZero(left)) {
-				const c = cmp(left, length) < 0 ? left : length;
+				const c = fracCompare(left, length) < 0 ? left : length;
 				chunks.push({ length: c, opens: true });
-				left = sub(left, c);
-				fill = cmp(c, length) === 0 ? ZERO : c;
+				left = subFrac(left, c);
+				fill = fracCompare(c, length) === 0 ? ZERO : c;
 			}
 		}
 		const parts: Part[] = [];
 		for (const chunk of chunks) {
 			// An entry that stays one chunk of its own length is not re-valued, so it needs no notatable chain: a triplet member (1/6) never has one.
-			if (chunks.length === 1 && cmp(chunk.length, d) === 0) {
+			if (chunks.length === 1 && fracCompare(chunk.length, d) === 0) {
 				parts.push({ base: ev.duration.base, dots: ev.duration.dots, opens: chunk.opens });
 				continue;
 			}
@@ -233,17 +192,17 @@ export function rebarNotes(
 
 	/* ── Write it. The barlines in scope are replaced; the opener of the held bar keeps its own. */
 	let next = withoutDeletedBarlines(read, line, signed, start, stop);
-	for (let i = start + 1; i < stop; i++) if (next[line[i].id]?.barline !== undefined) next = withBarlineMark(next, line[i].id, undefined);
+	for (let i = start + 1; i < stop; i++) if (next[line[i].id]?.barline !== undefined) next = withField(next, line[i].id, 'barline', undefined);
 	for (let i = start + 1; i < stop; i++) {
 		const parts = plan.get(i);
 		if (!parts) continue;
 		// Only where the reading has no barline is one written; at a blocked barline the reading's own stays and no mark is written on the entry after it.
 		const before = barlineBefore(i);
-		if (parts[0].opens && before === 'none') next = withBarlineMark(next, line[i].id, 'before');
-		else if (!parts[0].opens && before === 'removable') next = withBarlineMark(next, line[i].id, 'none');
+		if (parts[0].opens && before === 'none') next = withField(next, line[i].id, 'barline', 'before');
+		else if (!parts[0].opens && before === 'removable') next = withField(next, line[i].id, 'barline', 'none');
 	}
 	// The bar after the scope opens where the scope ended, so the short bar before it closes there.
-	if (stop < line.length && barlineBefore(stop) === 'none' && next[line[stop].id]?.barline !== 'before') next = withBarlineMark(next, line[stop].id, 'before');
+	if (stop < line.length && barlineBefore(stop) === 'none' && next[line[stop].id]?.barline !== 'before') next = withField(next, line[stop].id, 'barline', 'before');
 
 	for (const [i, parts] of plan) {
 		if (parts.length < 2) continue;
@@ -266,7 +225,7 @@ export function rebarNotes(
 			};
 			working = { ...working, [id]: rec };
 			ids.push(id);
-			if (p.opens) working = withBarlineMark(working, id, 'before');
+			if (p.opens) working = withField(working, id, 'barline', 'before');
 		});
 		working = { ...working, [ev.id]: { ...working[ev.id], base: parts[0].base, dots: parts[0].dots, ...(isNote ? { tied: 'start' as const } : {}) } };
 		next = working;

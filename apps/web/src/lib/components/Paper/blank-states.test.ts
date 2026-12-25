@@ -9,11 +9,12 @@
  * handed to the component whole. SECOND ADDENDUM (Dann 22:55): the squircle's top edge is `BLANK_ANCHOR` below the title rule, not its centre between the rules. The pins
  * below fail if any one of the three goes back to computing its own window, or to centring.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { stringKeys, t } from '$lib/i18n';
 import { BLANK_ANCHOR, HEADER_GAP, MARGINS, blankFrame, pageFrame } from '$lib/page-config';
+import { sourceFiles, withoutComments } from '../../source-files.support';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const SRC = 'src';
@@ -66,15 +67,7 @@ describe('what the lane retires is gone, and nothing reads it', () => {
 		expect(keys.has('profile.emptyStateAria')).toBe(true); // the article's label stays
 	});
 	it('is read by no source file in the app, in code or in a comment that cites the key', () => {
-		const files: string[] = [];
-		const walk = (d: string) => {
-			for (const n of readdirSync(d)) {
-				const p = join(d, n);
-				if (statSync(p).isDirectory()) walk(p);
-				else if (/\.(ts|svelte)$/.test(n) && !/\.test\.ts$/.test(n) && n !== 'i18n.ts') files.push(p);
-			}
-		};
-		walk(SRC);
+		const files = sourceFiles().filter((f) => !f.endsWith('/i18n.ts'));
 		const hits = files.flatMap((f) => RETIRED.filter((k) => new RegExp(`['"\`]${k.replace(/\./g, '\\.')}['"\`]`).test(read(f))).map((k) => `${f}: ${k}`));
 		expect(hits).toEqual([]);
 	});
@@ -142,10 +135,9 @@ describe('one component, drawn once by each of the three pages', () => {
 		expect(paper).toContain('const contentBottom = $derived(frameOf(0).bottom);');
 	});
 	it('none of the retired window constants appears in any page component (lane 80, gate 4 pins by name)', () => {
-		const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '');
 		const files = ['Paper', 'TitlePage', 'SubsequentPage', 'TitleHeader', 'RunningHeader', 'PageFooter', 'BlankState'].map((n) => `src/lib/components/Paper/${n}.svelte`).concat(['src/lib/melody/MarkupPane.svelte', 'src/lib/melody/NotesColumn.svelte', 'src/lib/insights/InsightsPane.svelte']);
 		for (const file of files) {
-			const src = strip(read(file));
+			const src = withoutComments(read(file));
 			for (const gone of ['TITLE_HEADER_GAP', 'CLEAR', 'HEADER_HEIGHTS.', 'FOOTER_MAX_HEIGHT', 'left: 96px', 'right: 96px', 'top: 48px', 'bottom: 48px']) expect(src, `${file} ${gone}`).not.toContain(gone);
 			expect(src, `${file} GAP +`).not.toMatch(/(?<![A-Z_])GAP \+/); // the retired 8 px `GAP`, not `LEGEND_GAP`
 		}

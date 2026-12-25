@@ -17,14 +17,14 @@
  *    skips it and nothing else marks it.
  */
 import { GraysonEngine } from '@ilya/phonology';
-import type { SyllableData } from '@ilya/phonology';
+import type { SyllableData, TranscriptionLogEntry } from '@ilya/phonology';
 
 /** The fields of a transcribed word this reads and writes. */
 export interface SurfaceWord {
 	ipaSurface: string;
 	ipaUnderlying: string;
 	syllables: SyllableData[];
-	transcriptionLog: any[];
+	transcriptionLog: TranscriptionLogEntry[];
 	/** Set by the cross-word pass where a final consonant kept its voicing at boundary #4, not through в. */
 	retainedVoicing?: boolean;
 	/** Set by the cross-word pass where a preposition's final takes the next word's softness (Grayson pp. 249-250). */
@@ -120,7 +120,7 @@ export function writeSurfaceToWord(tw: SurfaceWord): void {
  * A final cluster devoiced through (въезд, съезд /st/, Grayson pp. 194, 201; `applyFinalDevoicing`): the voiced
  * obstruents before the final take the surface's voiceless form, marked as regressive devoicing. A vowel or a sonorant stops it.
  */
-function markClusterDevoicing(log: any[], from: number, lastSylIpa: string): void {
+function markClusterDevoicing(log: TranscriptionLogEntry[], from: number, lastSylIpa: string): void {
 	const devoicingMap = GraysonEngine.voicedToVoiceless;
 	for (let k = from - 1; k >= 0; k--) {
 		const e = log[k];
@@ -141,7 +141,7 @@ function markClusterDevoicing(log: any[], from: number, lastSylIpa: string): voi
 const VOICED_ACROSS_WORDS: Readonly<Record<string, string>> = { ...GraysonEngine.voicelessToVoiced, 'x': 'ɣ', 'xʲ': 'ɣʲ' };
 
 /** The final, and the voiceless consonants before it that the voicing passes through, take their voiced form and name the agent. */
-function markCrossWordVoicing(log: any[], from: number, agent: string): void {
+function markCrossWordVoicing(log: TranscriptionLogEntry[], from: number, agent: string): void {
 	const voiced = VOICED_ACROSS_WORDS;
 	for (let k = from; k >= 0; k--) {
 		const e = log[k];

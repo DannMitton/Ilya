@@ -6,7 +6,7 @@
  * parts of the page that share no parent short of the page itself, and
  * drilling the song, the score, and the open flag through the drawer's bands
  * would add props to files that are at their size ceilings. `+page.svelte`
- * calls `bind` once with closures over the song document and the score it
+ * calls `attach` once with closures over the song document and the score it
  * shows; nothing else writes to it.
  *
  * Under vitest the runes are inert (`document.svelte.ts` records why), so this
@@ -22,7 +22,7 @@ export class TempoUi {
 	#song: () => { tempo: TempoChoice | null } = () => ({ tempo: null });
 	#score: () => ParsedScore | null | undefined = () => null;
 
-	bind(song: () => { tempo: TempoChoice | null }, score: () => ParsedScore | null | undefined): void {
+	attach(song: () => { tempo: TempoChoice | null }, score: () => ParsedScore | null | undefined): void {
 		this.#song = song;
 		this.#score = score;
 	}
@@ -39,13 +39,13 @@ export class TempoUi {
 	/** The tempo in force: the singer's, else a printed mark or word, else Ilya's estimate. Null with no score. */
 	get current(): TempoResolution | null {
 		const s = this.score;
-		return s ? (resolveTempo(withSingerTempo(s, this.choice)) ?? null) : null;
+		return s ? resolveTempo(withSingerTempo(s, this.choice)) : null;
 	}
 
 	/** What the tempo would be with no choice of the singer's: printed, or the estimate. */
 	get withoutChoice(): TempoResolution | null {
 		const s = this.score;
-		return s ? (resolveTempo(s) ?? null) : null;
+		return s ? resolveTempo(s) : null;
 	}
 
 	/** Sets the singer's tempo, or clears it with null ("Use the printed tempo" or "Use Ilya's estimate", by `resetLabelKey`). */

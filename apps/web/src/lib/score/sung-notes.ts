@@ -1,8 +1,8 @@
 /**
  * The two pure walks over a vocal line that decide which notes may begin a syllable and which a printed slur continues, in a
- * LEAF module: they import nothing but a type. They lived in `pairings.ts` and `slur-seat.ts`, which load `vowel-resolver.ts` and
+ * LEAF module: they import nothing but a type. `pairings.ts` and `slur-seat.ts` load `vowel-resolver.ts` and
  * so `$lib/pipeline`; the arrival seam (`ingestion/`) reads them, and round 2 of cloud-lane-88 (fix 5) moved them here so the seam
- * does not pull the pipeline in. Both original modules re-export them, so no caller changes. The code is moved, not altered.
+ * does not pull the pipeline in.
  */
 import type { SlurEnd } from '@ilya/score-parser';
 

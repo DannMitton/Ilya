@@ -15,7 +15,8 @@ import { ACTIVE_SONG_KEY, openLibrary } from './index';
 import { createSaveScheduler, Library, type SaveScheduler } from './library';
 import { bootNotices } from './notices';
 import { renameSong } from './songs';
-import { emptySongRecord, type Outcome, type SongRecord } from './types';
+import { emptySongRecord, type SongRecord } from './types';
+import type { Outcome } from '../storage-outcome';
 
 const NOW = '2026-12-24T00:00:00.000Z';
 const song = (id: string, poem = 'Я тебя любил'): SongRecord => ({ ...emptySongRecord(id, NOW), poem });

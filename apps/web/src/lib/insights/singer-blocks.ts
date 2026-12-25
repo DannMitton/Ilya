@@ -9,16 +9,19 @@
  * organized", 2026-10-11 03:53): the opening frame; the conclusion, unboxed;
  * squircle 1, the moments; squircle 2, the totals; squircle 3, the sources.
  */
+import { fill, joinList } from '$lib/phrasing';
 import { pitchToMidi, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
 import { fillVoiceType } from '$lib/voice/voiceTypes';
 import { placeholderCommentSentence, placeholderTurnsSentence } from '$lib/analysis/placeholder-line';
-import type { Run } from './comment-sources';
+import type { Run } from '../italics';
 import type { RenderedComment } from './comment-text';
 import { readingList } from './further-reading';
 import { readingTopics, type EventPage } from './acoustic-event-text';
-import type { InsightsModel, TessituragramModel, VerdictLine } from './insights';
+import type { InsightsModel } from './insights';
+import type { TessituragramModel } from './tessituragram';
+import type { VerdictLine } from './verdict';
 import { formatCycles, doseValue, type CycleDose, type CycleDoseSplit } from './singing-measures';
 import type { KeyLine, KeyWords } from './key-lines';
 import {
@@ -129,16 +132,6 @@ export interface BlockInputs {
 	/** Lane 120: the acoustic-event notes, item 9's joins, and item 6's share line. Absent prints none. */
 	events?: EventPage | null;
 	footnote?: string | null;
-}
-
-const fill = (s: string, vars: Record<string, string | number>) =>
-	Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
-
-/** "11, 18, and 64"; « 11, 18 et 64 ». */
-export function joinList(items: readonly string[], language: Language): string {
-	if (items.length <= 1) return items.join('');
-	if (items.length === 2) return items.join(language === 'fr' ? ' et ' : ' and ');
-	return `${items.slice(0, -1).join(', ')}${language === 'fr' ? ' et ' : ', and '}${items[items.length - 1]}`;
 }
 
 function doseText(d: CycleDose, language: Language): string {
@@ -365,14 +358,13 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		}
 		if (i.turns) {
 			const rows = i.turns.rows.map((row) => {
-				const s = secondsText(row.seconds, language, formatFine);
+				const amount = secondsText(row.seconds, language, formatFine);
 				const p = secondsText(row.past, language, formatFine);
 				const pct = (x: number) => fill(T('insights.phonation.share'), { n: percent(x) });
-				const amount = row.seconds ? s : pct(row.share);
 				const pastAmount = row.past ? p : pct(row.pastShare);
 				// An unsung vowel prints a whole zero, as the vowel chart did; one with nothing past its turn prints its time alone.
 				let text: string;
-				if (!row.sung) text = row.seconds ? '0\u00a0s' : pct(0);
+				if (!row.sung) text = '0\u00a0s';
 				else if (!row.turn) text = fill(T('insights.r2.vowels.noTurn'), { s: amount });
 				else if (row.pastShare <= 0) text = amount;
 				else if (row.pastShare >= row.share - 1e-12) text = fill(T('insights.r2.vowels.allPast'), { s: amount });
@@ -391,7 +383,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 			const dashed = i.generic ? null : placeholderTurnsSentence(rows.filter((r) => r.placeholder).map((r) => r.vowel), language);
 			totals.push({
 				kind: 'vowels',
-				caption: T(model.phonation.timing === 'none' ? 'insights.phonation.byVowelShare' : 'insights.phonation.byVowel'),
+				caption: T('insights.phonation.byVowel'),
 				sub: i.generic && i.voiceTypeLabel ? fillVoiceType(T('insights.r2.vowels.against.generic'), i.voiceTypeLabel, language) : T('insights.r2.vowels.against'),
 				turns: i.turns,
 				ring: i.turns.pastShare !== null ? fill(T('insights.r2.vowels.ring'), { n: percent(i.turns.pastShare) }) : null,

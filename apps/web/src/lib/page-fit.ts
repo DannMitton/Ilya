@@ -35,8 +35,8 @@ import { PAGE_SIZES, TEXT_CONTENT } from './page-config';
 import type { LineData, WordStackData } from './types';
 
 /** The most rows a page is tried with, and the fewest. */
-export const MAX_ROWS = 10;
-export const MIN_ROWS = 8;
+const MAX_ROWS = 10;
+const MIN_ROWS = 8;
 /** The gap between rows: at least this (below it the page drops a row), at most this (a short page does not spread). */
 export const MIN_GAP = 18;
 export const MAX_GAP = 28;
@@ -73,8 +73,10 @@ const CYRILLIC_RE = /[А-Яа-яЁё]/;
 
 /** The words a line shows: `VerseLine`'s own filter (Cyrillic words, and Latin words, `latin.ts`). */
 export function displayedWords(line: LineData): WordStackData[] {
-	return line.words.filter((w) => w.latin || CYRILLIC_RE.test(w.cyrillic || ''));
+	return line.words.filter(isDisplayed);
 }
+
+const isDisplayed = (w: WordStackData): boolean => !!w.latin || CYRILLIC_RE.test(w.cyrillic || '');
 
 /** A line (or a part of one) by what it holds: its number and its first and last word. Stable across a re-slice. */
 export function pieceKey(line: LineData): string {
@@ -124,18 +126,8 @@ export function contentHeight(sumHeight: number, rows: number, gap: number, fit:
  * `wordIndex`, so a click on either part finds its word.
  */
 function cutBefore(line: LineData, displayedIndex: number): [LineData, LineData] {
-	let shown = 0;
-	let at = line.words.length;
-	for (let i = 0; i < line.words.length; i++) {
-		const w = line.words[i];
-		if (w.latin || CYRILLIC_RE.test(w.cyrillic || '')) {
-			if (shown === displayedIndex) {
-				at = i;
-				break;
-			}
-			shown++;
-		}
-	}
+	const word = displayedWords(line)[displayedIndex];
+	let at = word ? line.words.indexOf(word) : line.words.length;
 	while (at > 1 && line.words[at - 1].isProclitic) at--;
 	const { endsStanza, ...rest } = line;
 	return [{ ...rest, words: line.words.slice(0, at) }, { ...line, words: line.words.slice(at) }];

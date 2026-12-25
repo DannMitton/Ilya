@@ -13,9 +13,10 @@
  *
  * On LEARN and GUIDE the title stays the static one (`app.html`), DESK DEFAULT.
  */
-import { COMPOSERS, formatNameForPaper } from './composers-poets';
+import { COMPOSERS, formatNameForPaper, extractSurnameCased } from './composers-poets';
+import { TAB_NAME_KEY, type StudioDocument } from './destinations';
 import { t, type Language } from './i18n';
-import { nameTail } from './library/songs';
+import { nameTail, safeFileName } from './file-name';
 import { inCapitals } from './names';
 
 /**
@@ -24,19 +25,6 @@ import { inCapitals } from './names';
  * not exist. The page name still follows, so the three documents keep three names. The app's name is never translated.
  */
 const APP_NAME = 'Ilya';
-import { safeFileName } from './library/binder';
-import { extractSurnameCased } from './page-config';
-
-/** The three documents a name is built for, which are the tab ids Studio shows. */
-export type NamedPage = 'text' | 'markup' | 'insights';
-
-/** The tab's own word for each document (`i18n.ts`, ratified in both languages), so the French needs no new string. */
-const PAGE_KEY: Record<NamedPage, string> = {
-	text: 'tab.text',
-	markup: 'tab.markedScore',
-	insights: 'tab.insights',
-};
-
 /** What a name is built from: plain strings, so a test needs no document. */
 export interface PageNameInput {
 	composer: string;
@@ -47,7 +35,7 @@ export interface PageNameInput {
 	poem: string;
 	/** The song's creation time, ISO. No longer read by the chain (lane 178); kept so callers need no change. */
 	createdAt: string;
-	page: NamedPage;
+	page: StudioDocument;
 	language: Language;
 }
 
@@ -72,7 +60,7 @@ export function pageName(input: PageNameInput): string {
 				surname ||
 				safeFileName(nameTail(input.fileName, input.publishedPoem, input.poem)) ||
 				APP_NAME;
-	return `${safeFileName(song).replace(TRAILING_JOIN, '')} - ${inCapitals(t(PAGE_KEY[input.page], language), language)}`;
+	return `${safeFileName(song).replace(TRAILING_JOIN, '')} - ${inCapitals(t(TAB_NAME_KEY[input.page], language), language)}`;
 }
 
 /* ── The tab's title ───────────────────────────────────────────── */

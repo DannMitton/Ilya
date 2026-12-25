@@ -4,13 +4,11 @@
  * `apps/web/src/lib/omr/extend-convention.ts` already defines (`extenderMelismaIds`), adopted rather than redrawn.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, parseScoreText } from './mini-xml.test-support';
 
 const read = async (name: string) => {
-	const xml = readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
-	return new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+	const xml = fixtureText(name);
+	return parseScoreText(xml);
 };
 
 describe('the parser reads <extend>', () => {

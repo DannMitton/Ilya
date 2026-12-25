@@ -12,26 +12,21 @@
  * where the clearances are in their real proportions; (d) also runs at 12.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont } from './smufl-metadata';
+import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff } from './staff-renderer';
 import { numeralBox } from './tuplet-bracket';
 import { slurPaths, slurSamples, type SlurPath } from './slur-path.test-support';
 
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const maestro = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), prepareSmuflFont(readJson('bravura/bravura_metadata.json')));
 const OPTS = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 5.5, staffMidY: 60 };
 
 async function render(xml: string, lineGap = 5.5): Promise<string> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+	const res = await parseScoreText(xml);
 	const analyzed = analyzeScore(res.score, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 	return renderAnalyzedStaff(res.score, analyzed, { ...OPTS, lineGap });
 }
-const FIXTURE = readFileSync(new URL('./fixtures/row126-song1-bars-9-10.musicxml', import.meta.url), 'utf8');
+const FIXTURE = fixtureText('row126-song1-bars-9-10.musicxml');
 
 const arcs = (svg: string): SlurPath[] => slurPaths(svg);
 const samples = slurSamples;

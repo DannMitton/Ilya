@@ -1,5 +1,5 @@
 /**
- * Row 93, 2026-10-13. A stored song's seats filed under the old reader's note
+ * N.185 (QUEUE row 93), 2026-10-13. A stored song's seats filed under the old reader's note
  * names find their notes again.
  *
  * THE FAULT. Ilya's own page reader named each note `r{measureIndex}-{x}`, or
@@ -52,7 +52,8 @@
  * their old keys they stay recoverable, and `orphanIds` already counts them.
  */
 import { placeOf } from '$lib/omr/join-pages';
-import { syllableTargetIds, type PairingMap } from './pairings';
+import type { PairingMap } from './pairings';
+import { syllableTargetIds } from './sung-notes';
 
 /** The old reader's note name: `r{measureIndex}-{x}` or `r{measureIndex}-{x}-{ordinal}`. */
 export const OLD_READER_ID = /^r(\d+)-(\d+)(?:-(\d+))?$/;
@@ -97,11 +98,11 @@ export interface Scale {
 }
 
 /** Amendment 1's thresholds, in page pixels. */
-export const SHARED_MEDIAN = 20;
-export const SHARED_P95 = 40;
-export const RAW_REACH = 60;
+const SHARED_MEDIAN = 20;
+const SHARED_P95 = 40;
+const RAW_REACH = 60;
 /** Amendment 1b: fewer seats placed in order than this, and the scale test fails. */
-export const SHARED_MIN_PAIRS = 20;
+const SHARED_MIN_PAIRS = 20;
 
 const NOTHING = (map: PairingMap): Rekeyed => ({ map, moved: 0, left: 0, bars: [], scale: null });
 
@@ -264,18 +265,7 @@ export function rekeyLine(r: Rekeyed): string | null {
  * nearest is a tie, two seats share one, or the order would cross.
  */
 function byPosition(seatXs: number[], targetXs: number[], barXs: number[]): number[] | null {
-	const seatN = normaliser(seatXs);
-	const barN = normaliser(barXs);
-	const ts = targetXs.map(barN);
-	const picks: number[] = [];
-	for (const x of seatXs.map(seatN)) {
-		const d = ts.map((t) => Math.abs(t - x));
-		const best = Math.min(...d);
-		if (d.filter((v) => v === best).length !== 1) return null;
-		picks.push(d.indexOf(best));
-	}
-	for (let i = 1; i < picks.length; i++) if (picks[i] <= picks[i - 1]) return null;
-	return picks;
+	return nearestInOrder(seatXs.map(normaliser(seatXs)), targetXs.map(normaliser(barXs)));
 }
 
 /**
@@ -284,14 +274,20 @@ function byPosition(seatXs: number[], targetXs: number[], barXs: number[]): numb
  * would cross.
  */
 function byRawPosition(seatXs: number[], targetXs: number[]): number[] | null {
+	return nearestInOrder(seatXs, targetXs, RAW_REACH);
+}
+
+/** The index of the nearest target to each x, or null where one is a tie or beyond `reach`, or where they do not strictly ascend. */
+function nearestInOrder(xs: number[], targets: number[], reach = Infinity): number[] | null {
 	const picks: number[] = [];
-	for (const x of seatXs) {
-		const d = targetXs.map((t) => Math.abs(t - x));
+	for (const x of xs) {
+		const d = targets.map((t) => Math.abs(t - x));
 		const best = Math.min(...d);
-		if (best > RAW_REACH || d.filter((v) => v === best).length !== 1) return null;
-		picks.push(d.indexOf(best));
+		if (best > reach || d.filter((v) => v === best).length !== 1) return null;
+		const pick = d.indexOf(best);
+		if (picks.length > 0 && pick <= picks[picks.length - 1]) return null;
+		picks.push(pick);
 	}
-	for (let i = 1; i < picks.length; i++) if (picks[i] <= picks[i - 1]) return null;
 	return picks;
 }
 

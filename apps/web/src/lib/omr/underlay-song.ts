@@ -66,6 +66,10 @@ export interface SongUnderlay {
 	unread: Unread[];
 	/** `unread`'s bars merged: what the banner names. Empty where no voice system was written, and where none was left. */
 	unreadBars: BarRange[];
+	/** True where half the systems with words, and two or more, print a line in another script that was left out (row 227): the song has a translation under it, not a scrap. */
+	otherLines: boolean;
+	/** The song's first bar of each system that ends with a bracketed line set apart (`verse-labels.ts`). */
+	marks: number[];
 	/**
 	 * The words no note took, in the song's order, each placed among the words as the arrival reads them (a fused pair counts two),
 	 * and the number of words the pages gave that reach the joined text, a fused pair counted once (lane 1, `carried-words.ts`). Absent where none was left out, so a song with none has the record it had.
@@ -103,6 +107,7 @@ export function applyUnderlay(read: readonly string[], pages: readonly (Underlay
 	}
 	const unread: Unread[] = [];
 	const kept: KeptSystem[] = [];
+	const marks: number[] = [];
 	let writtenSystems = 0;
 	pages.forEach((page, i) => {
 		if (alone[i]) return;
@@ -114,15 +119,17 @@ export function applyUnderlay(read: readonly string[], pages: readonly (Underlay
 		}
 		page.systems.forEach((system, s) => {
 			if (system.bars) kept.push({ page: (scanPages?.[i] ?? i) + 1, system: s + 1, bars: [system.bars[0] + before[i], system.bars[1] + before[i]], why: whyOf(system.why), ...(system.band ? { band: system.band } : {}), ...(system.barXs ? { barXs: system.barXs.map((b) => ({ ...b, bar: b.bar + before[i] })) } : {}), ...(system.foot !== undefined ? { foot: system.foot } : {}) });
+			if (system.mark && system.bars) marks.push(system.bars[0] + before[i]);
 			if (system.written) writtenSystems++;
 			else if (system.bars && !system.silent) unread.push({ page: i + 1, system: s + 1, bars: [system.bars[0] + before[i], system.bars[1] + before[i]], why: system.why ?? 'not written' });
 		});
 	});
+	const others = pages.flatMap((p, i) => (p && !alone[i] ? p.systems.filter((s) => s.written && s.otherLine) : []));
 	const syllables = pages.reduce((n, p, i) => n + (p && !alone[i] ? p.words.reduce((m, w) => m + w.syllables.length, 0) : 0), 0);
 	const notRead = pages.flatMap((p, i) => (p === null ? [`page ${i + 1} could not be read`] : []));
 	if (syllables === 0) {
 		const why = notRead.length ? `${notRead.join('; ')}, and no other page has a word, so nothing is written` : 'no voice staff with words was found, so nothing is written';
-		return { xmls: [...xmls], written: false, line: why, syllables: 0, unseated, unread, unreadBars: [], systems: kept };
+		return { xmls: [...xmls], written: false, line: why, syllables: 0, unseated, unread, unreadBars: [], otherLines: false, marks, systems: kept };
 	}
 	// The left-out words in the song's order. A word's place is a count of the words as the ARRIVAL reads them (`vowel-resolver.ts`,
 	// `withCarried`): a fused pair, a word holding a no-break space the reader's fold wrote, is two there, so each page word weighs one
@@ -164,6 +171,8 @@ export function applyUnderlay(read: readonly string[], pages: readonly (Underlay
 		unseated,
 		unread,
 		unreadBars: writtenSystems > 0 ? mergeRanges(unread.map((u) => u.bars)) : [],
+		otherLines: others.length >= 2 && others.length * 2 >= writtenSystems,
+		marks,
 		systems: kept,
 		...(carried.length > 0 || noteless.length > 0 ? { carried: { words: carried, given, ...(noteless.length > 0 ? { noteless, syllables: lyrics } : {}) } } : {}),
 	};

@@ -10,25 +10,22 @@
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont } from './smufl-metadata';
-import { renderAnalyzedStaff, tacetRuns } from './staff-renderer';
+import { maestro } from './notation-fonts.test-support';
+import { renderAnalyzedStaff } from './staff-renderer';
+import { tacetRuns } from './tacet-run';
 import { renderSystemSlice, sliceScore, sliceWidth } from './page-layout';
 import { keyChangeGlyphs } from './key-change';
 import { accidentalStateAtEndOf, keyDeclaredAt, keyInForce, outgoingKeyAfter } from './accidental-carry';
 import { doubleAccidentalsDrawn, engraveInKey } from './transposition';
 import type { ParsedScore } from './types';
 
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const maestro = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), prepareSmuflFont(readJson('bravura/bravura_metadata.json')));
 const OPTS = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMidY: 60 };
 
 async function parse(path: string): Promise<ParsedScore> {
 	const xml = readFileSync(new URL(path, import.meta.url), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
+	return scoreFromText(xml);
 }
 const analyse = (s: ParsedScore) => analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 const fixture = (): Promise<ParsedScore> => parse('./fixtures/key-changes.musicxml');
@@ -190,12 +187,14 @@ describe('a song with no key change renders as it did before this lane', () => {
 		'./fixtures/n188-markings.musicxml': 'a113f45dca62f6d4f88839a62b1dee83',
 		'./fixtures/row126-song1-bars-9-10.musicxml': 'a4bb06ba02033eb5568936abbb23934b',
 		// Lane 195: tch-1's seven dotted rests and tch-2's one print their dots, and sun3-2's halves and quarters stand under their 3s; were 3e523ca9, 42ceb9e5, and 6a0c13b1.
-		'../../../apps/web/src/lib/omr/fixtures/tch-1.musicxml': 'b8b3dcc9d171a1d74fd0af9947d0f65e',
+		// N.204 on the same three: tch-1's bars of 3/8 beam as one (c-D7), a tie over a slice's edge draws its two halves in tch-2 (c-D1), and
+		// sun3-2's bar 8 is two triplets (c-D3). The hashes are of both lanes' work together.
+		'../../../apps/web/src/lib/omr/fixtures/tch-1.musicxml': '34db46d4b25478700e85ce1c5ed650ca',
 		// A7 (lane 111): tch-2 and sun3-2 each draw one courtesy, now one glyph rather than three; were 09fa6380 and f416ffd7.
 		// `printed-accidentals.test.ts` holds sun3-2's glyph sequence, the same as on the cut but for that one glyph.
-		'../../../apps/web/src/lib/omr/fixtures/tch-2.musicxml': '3466c51018b35c8ca69fb7b3630bd3da',
+		'../../../apps/web/src/lib/omr/fixtures/tch-2.musicxml': 'bbcdcc7b0a90bd0296b381660b7857ca',
 		'../../../apps/web/src/lib/omr/fixtures/barline-clean-4-4.musicxml': 'cb185997556cb0a3cd58f89cd78e3bef',
-		'../../../apps/web/src/lib/omr/fixtures/sun3-2.musicxml': '2991af14b6ea899fe11129543f6fde7e',
+		'../../../apps/web/src/lib/omr/fixtures/sun3-2.musicxml': '6957ddb37c2b078d5965e64cb2cd91b5',
 	};
 	for (const [path, expected] of Object.entries(BASELINE)) {
 		it(`${path.split('/').pop()} is byte-identical`, async () => {
@@ -220,8 +219,8 @@ describe('a song with no key change renders as it did before this lane', () => {
 
 describe('the barline at a key change is the one the source prints (Gould p. 92)', () => {
 	const load = async (edit: (xml: string) => string): Promise<ParsedScore> => {
-		const xml = edit(readFileSync(new URL('./fixtures/key-changes.musicxml', import.meta.url), 'utf8'));
-		return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
+		const xml = edit(fixtureText('key-changes.musicxml'));
+		return scoreFromText(xml);
 	};
 	const DOUBLE = '<barline location="right"><bar-style>light-light</bar-style></barline>';
 	/** Bar 4's closing barline, in the source (the fixture's bar 5 changes key). */

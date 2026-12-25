@@ -35,69 +35,18 @@
  * which needs the vowel).
  */
 
-import type { ParsedScore, Pitch, VocalLineEvent } from './types';
+import type { ParsedScore, VocalLineEvent } from './types';
 import type {
   AnalyzedEvent,
   AnalyzedGlobal,
   AnalyzedScore,
   VoiceProfileSnapshot,
 } from './analysis-types';
-import { isLongSustain } from './sustain';
+import { centsBetween, hzToPitch, midiToPitch, pitchToHz, pitchToMidi } from './pitch';
+import { isLongSustain, soundedNotes } from './sustain';
 
 /** Resolves the operative sung vowel (IPA) for an event, or undefined if none applies. */
 export type VowelResolver = (event: VocalLineEvent) => string | undefined;
-
-// ── Pitch ↔ frequency ──────────────────────────────────────────────
-
-/**
- * Semitone of each letter above C. Exported inside the package (not from
- * `index.ts`) so the spelling policy in `transposition.ts` reads the same
- * table this file's `pitchToMidi` reads, rather than keeping a second copy.
- */
-export const STEP_SEMITONE: Record<Pitch['step'], number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-// Chromatic spelling for a synthesised pitch (turning pitch): naturals and sharps.
-const SEMITONE_SPELLING: Array<{ step: Pitch['step']; alter: number }> = [
-  { step: 'C', alter: 0 }, { step: 'C', alter: 1 }, { step: 'D', alter: 0 }, { step: 'D', alter: 1 },
-  { step: 'E', alter: 0 }, { step: 'F', alter: 0 }, { step: 'F', alter: 1 }, { step: 'G', alter: 0 },
-  { step: 'G', alter: 1 }, { step: 'A', alter: 0 }, { step: 'A', alter: 1 }, { step: 'B', alter: 0 },
-];
-
-/** MIDI note number for a pitch (middle C = C4 = 60). */
-export function pitchToMidi(p: Pitch): number {
-  return (p.octave + 1) * 12 + STEP_SEMITONE[p.step] + p.alter;
-}
-
-/** Frequency in Hz for a pitch (A4 = 440). */
-export function pitchToHz(p: Pitch): number {
-  return 440 * 2 ** ((pitchToMidi(p) - 69) / 12);
-}
-
-/** The nearest musical pitch to a frequency, spelled with naturals and sharps. */
-export function hzToPitch(hz: number): Pitch {
-  const midi = Math.round(69 + 12 * Math.log2(hz / 440));
-  const octave = Math.floor(midi / 12) - 1;
-  const spelling = SEMITONE_SPELLING[((midi % 12) + 12) % 12];
-  return { step: spelling.step, octave, alter: spelling.alter };
-}
-
-/** Signed interval in cents from `a` to `b` (positive when b is higher). */
-export function centsBetween(aHz: number, bHz: number): number {
-  return 1200 * Math.log2(bHz / aHz);
-}
-
-// ── Percentile helper (for the song's tessitura band) ──────────────
-
-function percentilePitch(sortedMidi: number[], p: number): number {
-  if (sortedMidi.length === 0) return 0;
-  const idx = Math.min(sortedMidi.length - 1, Math.max(0, Math.round((p / 100) * (sortedMidi.length - 1))));
-  return sortedMidi[idx];
-}
-
-function midiToPitch(midi: number): Pitch {
-  const octave = Math.floor(midi / 12) - 1;
-  const spelling = SEMITONE_SPELLING[((midi % 12) + 12) % 12];
-  return { step: spelling.step, octave, alter: spelling.alter };
-}
 
 // ── Content-addressable id (deterministic; for cache + stale-detect) ─
 
@@ -129,6 +78,8 @@ export function scoreContentId(parsed: ParsedScore): string {
 // ── The engine ─────────────────────────────────────────────────────
 
 export const CROSSING_TOLERANCE_CENTS = 50; // within a semitone of fR1 counts as a crossing (read by conditions.ts)
+/** Crossing: fo within a semitone of fR1 itself. */
+export const isCrossing = (foHz: number, fR1: number): boolean => Math.abs(centsBetween(foHz, fR1)) <= CROSSING_TOLERANCE_CENTS;
 const RANGE_EPSILON_CENTS = 1; // guard against float noise at the boundaries
 
 export interface AnalyzeOptions {
@@ -154,6 +105,7 @@ export function analyzeScore(
 
   const events: Record<string, AnalyzedEvent> = {};
   const sungMidis: number[] = [];
+  const sounded = soundedNotes(parsed.vocalLine);
 
   for (const ev of parsed.vocalLine) {
     if (ev.type !== 'note' || !ev.pitch) continue;
@@ -169,8 +121,7 @@ export function analyzeScore(
     const turningHz = fR1 / 2;
     const timbre: 'open' | 'close' = pitchHz < turningHz ? 'open' : 'close';
 
-    // Crossing: fo within a semitone of fR1 itself.
-    const crossing = Math.abs(centsBetween(pitchHz, fR1)) <= CROSSING_TOLERANCE_CENTS;
+    const crossing = isCrossing(pitchHz, fR1);
 
     // Ladder fact: fo above fR1 (the whoop side of the crossing). Content-free
     // (§A.190). The advice resolver reads it to separate the whoop regime (open
@@ -219,7 +170,7 @@ export function analyzeScore(
     } else {
       const atOrAboveCeiling = centsBetween(rangeHighHz, pitchHz) >= -RANGE_EPSILON_CENTS;
       sustainedCeilingExposure =
-        timbre === 'close' && atOrAboveCeiling && isLongSustain(ev, parsed.tempoMarkings);
+        timbre === 'close' && atOrAboveCeiling && isLongSustain(sounded.get(ev.id) ?? ev, parsed);
     }
 
     events[ev.id] = {
@@ -253,16 +204,12 @@ function buildGlobal(parsed: ParsedScore, profile: VoiceProfileSnapshot, sungMid
   const sorted = [...sungMidis].sort((a, b) => a - b);
   const lowestMidi = sorted[0] ?? 60;
   const highestMidi = sorted[sorted.length - 1] ?? 60;
-  // Tessitura: the central band where the melody mostly sits (15th–85th percentile).
-  const tessLowMidi = percentilePitch(sorted, 15);
-  const tessHighMidi = percentilePitch(sorted, 85);
 
   const firstTime = parsed.timeSignatures[0]?.signature;
   const firstKey = parsed.keySignatures[0]?.signature;
 
   return {
     range: { lowest: midiToPitch(lowestMidi), highest: midiToPitch(highestMidi) },
-    tessitura: { low: midiToPitch(tessLowMidi), high: midiToPitch(tessHighMidi) },
     ...(profile.passaggio
       ? { passaggio: { primo: { ...profile.passaggio.primo }, secondo: { ...profile.passaggio.secondo } } }
       : {}),
@@ -276,11 +223,14 @@ function deepCopyProfile(p: VoiceProfileSnapshot): VoiceProfileSnapshot {
   return {
     fR1: { ...p.fR1 },
     ...(p.fR2 ? { fR2: { ...p.fR2 } } : {}),
+    ...(p.fR1Source ? { fR1Source: { ...p.fR1Source } } : {}),
+    ...(p.fR2Source ? { fR2Source: { ...p.fR2Source } } : {}),
     ...(p.range ? { range: { lowest: { ...p.range.lowest }, highest: { ...p.range.highest } } } : {}),
     ...(p.tessitura ? { tessitura: { low: { ...p.tessitura.low }, high: { ...p.tessitura.high } } } : {}),
     ...(p.passaggio
       ? { passaggio: { primo: { ...p.passaggio.primo }, secondo: { ...p.passaggio.secondo } } }
       : {}),
+    ...(p.intake ? { intake: { ...p.intake, ...(p.intake.topics ? { topics: { ...p.intake.topics } } : {}) } } : {}),
     ...(p.label !== undefined ? { label: p.label } : {}),
   };
 }

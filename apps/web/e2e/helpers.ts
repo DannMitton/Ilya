@@ -75,3 +75,63 @@ export async function openInspectorFor(page: Page, wordLocatorSelector: string):
 	await page.locator(wordLocatorSelector).click();
 	await expandStation(page, 'Analysis');
 }
+
+/** The voices store as the app keeps it, with one voice, named Dann, holding what a test gives. */
+export function voiceStore(voice: Record<string, unknown> = {}): string {
+	const now = new Date().toISOString();
+	return JSON.stringify({ version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: now, updatedAt: now, calibratedAt: now, formants: {}, ...voice }] });
+}
+
+/**
+ * Open Ilya with the dictionary loaded. The language and the voice (`voiceStore`) are put in the browser's store on the first load only,
+ * so a reload keeps what the test did since.
+ */
+export async function openIlya(page: Page, { language = 'en', store = null, url = '/' }: { language?: string; store?: string | null; url?: string } = {}): Promise<void> {
+	await page.addInitScript(
+		([lang, voices]) => {
+			if (sessionStorage.getItem('test-seeded')) return;
+			sessionStorage.setItem('test-seeded', '1');
+			localStorage.setItem('ilya:language', lang!);
+			if (voices) localStorage.setItem('shane.profiles.v2', voices);
+		},
+		[language, store],
+	);
+	await page.goto(url);
+	await waitForDictionary(page);
+}
+
+type ScoreFile = Parameters<ReturnType<Page['locator']>['setInputFiles']>[0];
+
+/** Give INPUT a score, and wait for its receipt. */
+export async function addScore(page: Page, file: ScoreFile): Promise<void> {
+	await page.locator('input.hidden-input').setInputFiles(file);
+	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
+}
+
+/** Open MELODY on a score. The page redraws the score once its poem is seated, so this lets that settle. */
+export async function openMelody(page: Page, file: ScoreFile, { settle = 3_000, french = false } = {}): Promise<void> {
+	await page.goto('/');
+	if (french) await page.locator('.lang-pill').click();
+	await page.locator('input.hidden-input').setInputFiles(file);
+	await page.getByRole('tab', { name: french ? 'CHANT' : 'MELODY' }).click();
+	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached', timeout: 30_000 });
+	await page.waitForTimeout(settle);
+}
+
+/** Tap a note or rest, by its event's id, and open the Loupe's corrections on it. */
+export async function raiseCorrections(page: Page, id: string, { tap = false, force = false } = {}): Promise<void> {
+	const hit = page.locator(`.score-page [data-hit="${id}"]`).first();
+	await hit.scrollIntoViewIfNeeded();
+	await (tap ? hit.tap() : hit.click({ force }));
+	await page.locator('.loupe .loupe-body').waitFor();
+	await page.locator('#loupe-mode-corrections').click();
+}
+
+/** In MELODY, show the notes as written if the song opened in another key. */
+export async function showAsWritten(page: Page): Promise<void> {
+	const asWritten = page.getByRole('button', { name: 'As written' });
+	if (await asWritten.count()) await asWritten.first().click();
+}
+
+/** What the Loupe says is open: its bar, and the note or rest. */
+export const loupeTag = async (page: Page): Promise<string> => ((await page.locator('.loupe .loupe-tag').textContent()) ?? '').replace(/\s+/g, ' ').trim();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Vowel } from '$lib/voice/engine/types';
 import { melodyAsk, melodyNotes } from './blank-notes';
-import type { BlankPart } from '$lib/components/Paper/blank-state';
+import type { BlankPart } from '$lib/blank-state';
 
 /* Lane 78, brief step 2: MELODY's state table. The pane reads `adapted.completeness.formants` and `adapted.generic`; this file reads what each row asks and says. */
 

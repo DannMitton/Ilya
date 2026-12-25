@@ -83,7 +83,7 @@ export function choosePath(probe: AdapterProbe): PathChoice {
  * Safari, and every browser on an iPhone or iPad (all are WebKit there): the user agent names AppleWebKit and no Blink browser.
  * Chrome, Edge, Opera, and Samsung Internet name AppleWebKit too, beside their own token; on iOS, Chrome says CriOS, not Chrome.
  */
-export function isAppleWebKit(userAgent: string | undefined | null): boolean {
+function isAppleWebKit(userAgent: string | undefined | null): boolean {
 	if (!userAgent) return false;
 	return /AppleWebKit\//.test(userAgent) && !/(Chrome|Chromium|Edg|OPR|SamsungBrowser)\//.test(userAgent);
 }

@@ -25,7 +25,7 @@ test('бесшумно: chips and IPA in both positions of the geminate toggle',
 	expect(doubled.groups).toBe(3);
 
 	await expandStation(page, 'IPA');
-	const toggle = page.getByRole('switch', { name: 'Separate geminates [tt]' });
+	const toggle = page.getByRole('switch', { name: 'Length markers [tː]' });
 	await toggle.click();
 	await expect(toggle).toHaveAttribute('aria-checked', 'true');
 	await expect(page.locator('.word-ipa').first()).toHaveText('bʲɪ ˈʃːum nʌ');
@@ -35,6 +35,7 @@ test('бесшумно: chips and IPA in both positions of the geminate toggle',
 	// Drag ⟨с⟩ back into the first syllable: the pair is split, two symbols even with length marks; drag it back and ː returns
 	const drag = async (dx: number) => {
 		const chip = page.locator('.ribbon-body .atom').nth(2);
+		await chip.scrollIntoViewIfNeeded(); // opening IPA can leave the chips below the window, where the mouse cannot take one
 		const box = (await chip.boundingBox())!;
 		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 		await page.mouse.down();
@@ -56,6 +57,6 @@ test('ванна on the page: the long consonant whole in the later syllable, in
 	await expect(word).toContainText('ванна');
 	await expect(word).toContainText('ˈvɑ nnɑ');
 	await expandStation(page, 'IPA');
-	await page.getByRole('switch', { name: 'Separate geminates [tt]' }).click();
+	await page.getByRole('switch', { name: 'Length markers [tː]' }).click();
 	await expect(word).toContainText('ˈvɑ nːɑ');
 });

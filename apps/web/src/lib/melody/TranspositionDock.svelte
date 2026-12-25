@@ -26,6 +26,7 @@
 	 * NEVER PRINTED (`CONTRACT.md` §6): the print rule hides it.
 	 */
 	import type { Snippet } from 'svelte';
+	import { fill } from '$lib/phrasing';
 	import type { KeyChoice } from '@ilya/score-parser';
 	import { t, type Language } from '$lib/i18n';
 	import { homeStop, stopLabel } from './transposition-ruler';
@@ -45,7 +46,7 @@
 	const pick = $derived(keyRuler.ruler!.pick);
 	const home = $derived(homeStop(printed));
 	const chip = (key: string, stop: KeyChoice) =>
-		t(key, language).replace('{tonic}', stopLabel(stop, printed, language));
+		fill(t(key, language), { tonic: stopLabel(stop, printed, language) });
 
 	/** Out of the transformed page stack, onto the body (see the header). */
 	function toBody(node: HTMLElement) {

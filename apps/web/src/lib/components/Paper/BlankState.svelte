@@ -22,7 +22,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import type { BlankFrame } from '$lib/page-config';
 	import Italics from '$lib/components/Italics.svelte';
-	import { linkParts, type BlankPart, type SectionName } from './blank-state';
+	import { linkParts, type BlankPart, type SectionName } from '$lib/blank-state';
 
 	interface Props {
 		language: Language;

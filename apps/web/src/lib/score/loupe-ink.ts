@@ -96,6 +96,9 @@ export async function measureGlyphInkInBrowser(glyphs: readonly string[]): Promi
 const isHitRect = (el: Element): boolean => el.hasAttribute('data-hit') || el.hasAttribute('data-verse-hit');
 const isVerseLabel = (el: Element): boolean => el.hasAttribute('data-verse-label') || el.hasAttribute('data-verse-label-box');
 
+/** A rest as the renderer draws it: a bare SMuFL rest glyph, in no note's group. */
+const isRestText = (el: Element): boolean => el.tagName === 'text' && !el.closest('[data-event-id]') && isRestGlyph(el.textContent);
+
 /* ── THREE READINGS OF A SYSTEM AS DRAWN, shared by the frame and the survey ──
    The frame effect and `pageMetrics` used to walk these each in their own
    copy. N.138 increments 2 and 3 need all three in both places, so they
@@ -117,7 +120,9 @@ export interface MusicInk {
     `musicXs` and `marks` beside `xs`, which it leaves as it was. */
 export function musicInk(sys: Element): MusicInk {
 	const nodes = [...sys.querySelectorAll('*')];
-	const gate = nodes.findIndex((el) => el.matches(MUSIC_MARK));
+	/* A bar of rests has no such mark, so its music opens at its first rest; without this the head was cut at nothing and the clef went undrawn. */
+	const marked = nodes.findIndex((el) => el.matches(MUSIC_MARK));
+	const gate = marked >= 0 ? marked : nodes.findIndex(isRestText);
 	const xs: number[] = [];
 	const musicXs: number[] = [];
 	const marks: InkSpan[] = [];
@@ -217,7 +222,11 @@ export function headEnd(ink: Pick<MusicInk, 'musicXs' | 'marks'>, band: readonly
 	const music = headBound(ink.musicXs);
 	const over = ink.marks.filter((m) => m.right <= music);
 	const counted = ink.marks.filter((m) => m.right > music).map((m) => m.left);
-	return { head: headBound([...ink.musicXs, ...counted]), band: [...band, ...over] };
+	const head = headBound([...ink.musicXs, ...counted]);
+	/* A first note's ledger line is painted before the gate and reaches left of its notehead, so it straddles the head: the head
+	   gives way to it and the body draws it whole, where the carry panel used to take its left end (N.204 unit e, delta 2). */
+	const straddling = band.filter((b) => b.left < head && b.right > head).map((b) => b.left);
+	return { head: Math.min(head, ...straddling), band: [...band, ...over] };
 }
 
 /** The x of every RESTS-OR-NOTES mark on the system, and of nothing else.
@@ -234,7 +243,7 @@ export function restOrNoteInk(sys: Element): number[] {
 		if (isHitRect(el) || isVerseLabel(el) || el.hasAttribute('data-selection-ring') || el.hasAttribute('data-bar-number')) continue;
 		const tacet = el.closest('[data-tacet]');
 		const isNote = !!el.parentElement?.hasAttribute('data-event-id') || el.hasAttribute('data-of-event') || !!el.parentElement?.hasAttribute('data-verse-event-id') || el.hasAttribute('data-verse-of-event');
-		const isRest = tacet ? tacet === el : el.tagName === 'text' && !el.closest('[data-event-id]') && isRestGlyph(el.textContent);
+		const isRest = tacet ? tacet === el : isRestText(el);
 		if (!isNote && !isRest) continue;
 		try {
 			const b = (el as SVGGraphicsElement).getBBox();

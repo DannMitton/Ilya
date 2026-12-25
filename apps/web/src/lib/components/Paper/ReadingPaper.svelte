@@ -413,7 +413,7 @@
 
 	.reading-inner :global(td) {
 		padding: 0.5rem 0.75rem;
-		border-bottom: 1px solid var(--stone-200, #e7e5e4);
+		border-bottom: 1px solid var(--stone-200);
 		line-height: 1.5;
 		vertical-align: top;
 	}

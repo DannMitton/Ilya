@@ -100,10 +100,15 @@ export function clefOptions(parsed: ParsedScore | null | undefined, range: Range
 	};
 	const candidates: OctaveReading[] = source === null ? ['as-written'] : ['ottava', 'bass', 'as-written'];
 	// Equal drawings collapse onto "As written", else onto the first of them.
-	const kept = candidates.filter((c) => c === 'as-written' || !candidates.some((o) => o !== c && drawing(o) === drawing(c) && (o === 'as-written' || candidates.indexOf(o) < candidates.indexOf(c))));
+	const speaksFor = (c: OctaveReading): OctaveReading | undefined => {
+		const same = candidates.filter((o) => drawing(o) === drawing(c));
+		return same.includes('as-written') ? 'as-written' : same[0];
+	};
+	const kept = candidates.filter((c) => speaksFor(c) === c);
 	const equivalent = (r: OctaveReading | null): ClefChoice | null => kept.find((k) => drawing(k) === drawing(r)) ?? null;
 	const inForce = equivalent(stored) ?? 'range';
-	const readsForSinger = range !== undefined || readingClef(parsed, range, null, voiceType).basis === 'voiceType' || equivalent(null) === null;
-	const options: ClefChoice[] = [...((stored !== null && readsForSinger) || inForce === 'range' ? (['range'] as const) : []), ...kept];
-	return { options, current: inForce };
+	const readsForSinger =
+		range !== undefined || readingClef(parsed, range, null, voiceType).basis === 'voiceType' || equivalent(null) === null;
+	const offersRange = inForce === 'range' || (stored !== null && readsForSinger);
+	return { options: offersRange ? ['range', ...kept] : kept, current: inForce };
 }

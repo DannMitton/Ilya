@@ -5,8 +5,11 @@
  * it counts the pointers down. The print strip takes a two-finger pinch (`LoupePrintStrip.svelte`); the second finger's
  * `pointerdown` used to overwrite where the gesture began, and the `pointerup` of either finger, 60 px lower, read as the
  * dismiss swipe and closed the Loupe under her hand. While two pointers are down, and for the `pointerup` that ends either, the
- * swipe test is skipped. `onSurface` is the flag the page's tap handlers read ("the gesture began on the loupe or the dock"), so a
+ * swipe test is skipped. `onSurface` is the flag the page's tap handlers read ("the gesture began on the loupe"), so a
  * pinch that drifts onto the drawn notes cannot place a syllable by the click that follows it.
+ *
+ * `.loupe` ALONE: the correction dock this also named is inside the Loupe now, and the only `.dock` left is the key ruler's
+ * (`TranspositionDock.svelte`), where a downward drag must not close a Loupe that is open above it.
  *
  * A gesture that begins in the print's aperture or on its stretch handle (`[data-loupe-aperture]`) is never the swipe (lane A step 6).
  *
@@ -22,7 +25,7 @@ export interface SwipeDeps {
 }
 
 export class LoupeSwipe {
-	/** Whether the gesture now in flight started on the loupe or the dock. */
+	/** Whether the gesture now in flight started on the loupe. */
 	onSurface = $state(false);
 	#from: { x: number; y: number } | null = null;
 	#down = new Set<number>();
@@ -37,7 +40,7 @@ export class LoupeSwipe {
 
 	down(e: PointerEvent): void {
 		this.#down.add(e.pointerId);
-		const el = (e.target as Element | null)?.closest?.('.loupe, .dock');
+		const el = (e.target as Element | null)?.closest?.('.loupe');
 		if (this.#down.size > 1) {
 			// A second finger: a pinch or a two-finger gesture, never the swipe. It began on the surface if either finger did.
 			this.#pinch = true;

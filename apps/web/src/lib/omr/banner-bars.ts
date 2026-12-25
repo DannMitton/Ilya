@@ -6,6 +6,8 @@
  * that is a bar number carries the bar; the words and commas between do not. A range of two numbers has two links, the first
  * and the last bar (the bars between are reached with Next). Pure.
  */
+import type { Language } from '$lib/i18n';
+import { listSep } from '$lib/phrasing';
 import type { BarRange } from './unread-bars';
 
 export interface BarPiece {
@@ -14,16 +16,12 @@ export interface BarPiece {
 	bar?: number;
 }
 
-export function barPieces(ranges: readonly BarRange[], language: 'en' | 'fr'): BarPiece[] {
+export function barPieces(ranges: readonly BarRange[], language: Language): BarPiece[] {
 	const to = language === 'fr' ? ' à ' : ' to ';
 	const out: BarPiece[] = [];
 	const push = (piece: BarPiece): void => void out.push(piece);
 	ranges.forEach(([a, b], i) => {
-		if (i > 0) {
-			const last = i === ranges.length - 1;
-			if (language === 'fr') push({ text: last ? ' et ' : ', ' });
-			else push({ text: ranges.length === 2 ? ' and ' : last ? ', and ' : ', ' });
-		}
+		if (i > 0) push({ text: listSep(i, ranges.length, language) });
 		push({ text: String(a), bar: a });
 		if (b !== a) {
 			push({ text: to });

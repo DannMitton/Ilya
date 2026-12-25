@@ -3,10 +3,11 @@ import type { CalibratedFormant } from './engine/types';
 import { MAX_TAKES_PER_VOWEL, addTake, appendTake, failedTake, readingTake, type TakeRecord } from './takes';
 import { saveStore, type ProfileStore, type StoredVoice } from './profileStore';
 import { profileSave } from './profile-save.svelte';
+import { capturedReading } from './captured-reading.support';
 
 const NOW = new Date('2026-11-13T12:00:00Z');
 const f = (extra: Partial<CalibratedFormant> = {}): CalibratedFormant =>
-	({ f1: 296, f2: 1705, confidence: 'high', f2Quality: 'clear', reading: 'captured', source: 'measured-user', plausibility: 'plausible', ...extra }) as CalibratedFormant;
+	capturedReading(296, 1705, { plausibility: 'plausible', ...extra });
 const ctx = { vowel: 'i' as const, voiceType: 'bass', visible: 'zone' as const, now: NOW };
 
 describe('a take that ended with a reading', () => {

@@ -9,11 +9,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 import { buildSlotQueue, drawPairings, refreshPairings, type PairingMap, type Slot, type SlotOrigin } from '$lib/score/pairings';
 import { CorrectionCursor } from '$lib/score/correction-cursor.svelte';
 import { createUndoHistory } from '$lib/score/undo-wiring.svelte';
@@ -22,9 +21,10 @@ import type { SongDocument } from '$lib/library/document.svelte';
 import { t } from '$lib/i18n';
 import { processText } from '$lib/pipeline';
 import type { LineData } from '$lib/types';
-import { loadRealData } from '$lib/syntactic-break.support';
 import { sameWords } from './same-words';
 import { breakControl, breakState, noteOfOrigin, planBreak, type BreakInput } from './break-here';
+import { loadShardDictionary } from '../shipped-dictionary.support';
+import { fixtureScore, musicxmlParser } from '../score/ingestion/parse-score.support';
 
 let song1 = '';
 let sunless04: ParsedScore;
@@ -39,17 +39,12 @@ const sunless04Shape = `<?xml version="1.0" encoding="UTF-8"?>
 <part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>5</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
 ${note('C', 'я')}${note('D', '#')}${note('E', 'на')}${note('F', 'прав', 'begin')}${note('G', 'ду', 'end')}
 </measure></part></score-partwise>`;
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const inertReader: ScoreReader = { convert: async () => { throw new Error('not reached'); }, dispose: () => {} };
 const deps: IngestDeps = { scoreReader: inertReader, musicxmlParser };
 
 beforeAll(async () => {
-	loadRealData();
-	const xml = readFileSync(fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
-	const { score } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'sunless-01-engraved.musicxml' });
+	loadShardDictionary();
+	const score = await fixtureScore('sunless-01-engraved.musicxml');
 	song1 = scoreWordsText(collectScoreWords(score, 1));
 	const out = await ingestScoreFile(new File([sunless04Shape], 'sunless-04-shape.musicxml'), deps);
 	if (!out.ok) throw new Error(`ingest failed: ${JSON.stringify(out.error)}`);

@@ -22,8 +22,10 @@ import {
 	type VowelResolver
 } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
-import { buildWatchList, watchBandLines, watchEntryLine, type WatchEntry, type WatchOpener } from './watchlist';
+import { buildWatchList, type WatchEntry } from './watchlist';
+import { watchBandLines, watchEntryLine, type WatchOpener } from './watch-copy';
 import { resolveAdvice } from './advice-resolver';
+import { scoreWith } from '../score/empty-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 /** The English line, with the advice's opener (1 unless given). */
@@ -65,15 +67,7 @@ function scoreOf(
 	events: VocalLineEvent[],
 	extra: { measures?: Measure[]; tempoMarkings?: TempoMarking[] } = {}
 ): ParsedScore {
-	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
-		measures: extra.measures ?? [],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: extra.tempoMarkings ?? [],
-		vocalLine: events
-	};
+	return scoreWith({ measures: extra.measures ?? [], tempoMarkings: extra.tempoMarkings ?? [], vocalLine: events });
 }
 
 /** Stub resolver: the operative vowel per event id (Ilya's seam in the app). */

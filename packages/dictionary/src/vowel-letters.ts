@@ -17,7 +17,7 @@
  */
 
 export const MODERN_VOWEL_LETTERS = 'аеёиоуыэюя';
-export const VOWEL_LETTERS = `${MODERN_VOWEL_LETTERS}ѣіѵ`;
+const VOWEL_LETTERS = `${MODERN_VOWEL_LETTERS}ѣіѵ`;
 
 /** One vowel letter of any spelling, in either case. No `g` flag, so `.test` keeps no state between calls. */
 export const VOWEL_LETTER = new RegExp(`[${VOWEL_LETTERS}]`, 'iu');

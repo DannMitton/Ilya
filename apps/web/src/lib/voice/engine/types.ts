@@ -19,8 +19,7 @@ import type { Pitch } from '@ilya/score-parser';
  * is the wizard's to reorder. The ten belong to the domain, so they live where
  * the type is declared.
  *
- * THE WIZARD IS NOT REWIRED. Its `DEFAULT_VOWELS` and `CHALLENGING_VOWELS`
- * keep their own order, which drives the roster and the summary's invitation; this array
+ * The order the tour asks them in is `TOUR_ORDER` (`voice/chart/tour.ts`); this array
  * is the type's order and is only ever counted, never walked for display.
  */
 export const VOWELS = ['i', 'e', 'ɪ', 'ɨ', 'ɛ', 'a', 'ɑ', 'ʌ', 'o', 'u'] as const;
@@ -74,7 +73,7 @@ export interface CalibratedFormant {
 	plausibilityOverride?: true;
 	/**
 	 * The singer chose "Use Ilya's estimate for now" for this reading (lane 67, Step 7; Dann 2026-11-13 15:13, `docs/memory/OPEN.md:3800`): [ɨ] only, at the summary,
-	 * when a sung [ɨ] sits far from where the singer's [i] and [u] place it (`voice/engine/divergence.ts`). The reading stays stored, and in the take record; `isSung`
+	 * when a sung [ɨ] sits far from where the singer's [i] and [u] place it. The reading stays stored, and in the take record; `isSung`
 	 * (`voice/engine/sung.ts`) returns false for it, so every site (the count, the chart, INSIGHTS, the resolution) shows Ilya's estimate. A fresh take replaces the
 	 * reading object, so it carries no mark; an unclear re-take is not stored, so the reading and its mark stay.
 	 */

@@ -27,7 +27,7 @@ import type { Pitch } from './types';
 import { FLAT_ORDER, SHARP_ORDER } from './accidental-carry';
 
 /** The distance between the two strokes of the light double barline, in stave-spaces. JUDGEMENT. */
-export const DOUBLE_BAR_GAP_SP = 0.5;
+const DOUBLE_BAR_GAP_SP = 0.5;
 /** Barline to the first glyph of a key change, in stave-spaces. The head's own figure for the meter. JUDGEMENT. */
 export const KEY_CHANGE_CLEAR_SP = 1;
 

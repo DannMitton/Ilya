@@ -7,6 +7,7 @@
  * would be a blank screen and a hung one would be a blank screen that never
  * resolves. Every failure degrades to a working app plus a reported reason.
  */
+import { messageOf } from '$lib/error-message';
 import {
 	createIndexedDbDriver,
 	createLegacyDriver,
@@ -22,11 +23,11 @@ import { migrateFromLocalStorage } from './migration';
 import { forgetMoved, openFallbackSong } from './moved-song';
 import { holdLock, LOCK_WAIT_MS, songLock } from './locks';
 import { readStorageEstimate, type StorageReading } from './quota';
-import { LEGACY_SONG_ID } from './document.svelte';
+import { LEGACY_SONG_ID, mustNotWrite, type LoadResult, type SongRecord } from './types';
 import { followName, isOneLetterName, listSongs, withWholeName } from './songs';
 import type { SongSummary, StorageDriver } from './driver';
 import type { PointerState } from './notices';
-import { mustNotWrite, type FailureReason, type LoadResult, type SongRecord } from './types';
+import type { FailureReason } from '../storage-outcome';
 
 /**
  * A pointer, not data. Losing it loses nothing but which song opens first,
@@ -150,7 +151,7 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 		// Private browsing, a blocked upgrade from another tab, or no IndexedDB
 		// at all. The app keeps running on the legacy keys, which hold one whole song
 		// without its score, and `storage.libraryClosed` says so.
-		vaultError = err instanceof Error ? err.message : String(err);
+		vaultError = messageOf(err);
 	}
 
 	if (!db) {

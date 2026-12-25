@@ -32,7 +32,7 @@
 
 export type TempoTier = 'slow' | 'moderate' | 'fast';
 
-export interface TempoTermResolution {
+interface TempoTermResolution {
 	/** Canonical term matched, for display. */
 	term: string;
 	tier: TempoTier;
@@ -135,6 +135,16 @@ function lev(a: string, b: string): number {
 	return dp[m][n];
 }
 
+/**
+ * How many letters a word may be off and still be read as a tempo term: one edit in five or six letters, two in
+ * seven or more, and none in four or fewer. Without the length, two edits make "dim.", "mf", and "ff" into *vif*,
+ * "ten." and "legato" into *lento*, and "Fine" into *vite* (N.204 unit b, D1). JUDGEMENT.
+ */
+function editsAllowed(word: string, key: string): number {
+	const letters = Math.min(word.length, key.length);
+	return letters < 5 ? 0 : letters < 7 ? 1 : 2;
+}
+
 function toResolution(e: TermEntry): TempoTermResolution {
 	return {
 		term: e.term,
@@ -149,7 +159,7 @@ function toResolution(e: TermEntry): TempoTermResolution {
 /**
  * Resolve a written tempo word to a tier default, or null when it is not a
  * recognized steady tempo word. Match order: exact (diacritic-preserving,
- * then stripped), bounded fuzzy (edit distance <= 2, but a tie spanning more
+ * then stripped), bounded fuzzy (`editsAllowed`, but a tie spanning more
  * than one tier resolves to null rather than a guess), then a head-term token
  * match so modified markings like "Allegro con brio" classify by their head
  * (v1 ignores modifier nudges). A full compound term ("Allegro moderato")
@@ -168,6 +178,7 @@ export function resolveTempoTerm(text: string): TempoTermResolution | null {
 		let cands: TermEntry[] = [];
 		for (const [key, e] of STRIPPED) {
 			const d = lev(sn, key);
+			if (d > editsAllowed(sn, key)) continue;
 			if (d < best) {
 				best = d;
 				cands = [e];

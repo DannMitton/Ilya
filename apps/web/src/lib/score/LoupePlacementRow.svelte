@@ -15,9 +15,28 @@
   `text/break-here.ts`'s. While it is off because the unit already ends in a
   break the engine took for itself, one line of reason shows beside it.
 -->
+<script module lang="ts">
+	import type { BreakControl } from '$lib/text/break-here';
+	import type { ClearScope } from '$lib/score/placement-scope';
+
+	/** What the loupe's placement row needs from the page. */
+	export interface PlacementControls {
+		onclear: (scope: ClearScope) => void;
+		onfromhere: () => void;
+		/** A note is selected, which the two narrow scopes need. */
+		hasSelection: boolean;
+		/** Something is placed, so there is something to clear. */
+		canClear: boolean;
+		/** A note is selected and the tray still holds a syllable. */
+		canFromHere: boolean;
+		/** N.194: the break button. Its state is computed in `text/break-here.ts` from the engine's verdict on the unit's last word. */
+		break: BreakControl;
+	}
+</script>
+
 <script lang="ts">
 	import { t, type Language } from '$lib/i18n';
-	import { CLEAR_SCOPES, type PlacementControls } from '$lib/score/placement-scope';
+	import { CLEAR_SCOPES } from '$lib/score/placement-scope';
 
 	let { placement, language }: { placement: PlacementControls; language: Language } = $props();
 
@@ -29,7 +48,8 @@
 	}
 </script>
 
-<div class="loupe-place-row" role="group" aria-label={t('loupe.place.clear', language)}>
+<!-- No group name: each button names itself, and the row once took Clear's name for all three. -->
+<div class="loupe-place-row">
 	<button
 		type="button"
 		class="loupe-place-pill"

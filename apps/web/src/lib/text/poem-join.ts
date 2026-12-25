@@ -42,11 +42,11 @@
  * dropped and counted (`dropped`). `crossCheck` runs the word-level tiers a second time on the plan's own output; a second
  * pass that finds anything to repair is a FAULT, counted and reported, never looped further (Dann 10:36, item 7).
  *
- * NUMBERS THAT ARE JUDGEMENT, not measured (row 114 sets them): `NEAR`, `GAP`, and the confusion table. Each is named where
+ * NUMBERS THAT ARE JUDGEMENT, not measured (row 114 sets them): `NEAR`, `GAP_COST`, and the confusion table. Each is named where
  * it stands. Pure.
  */
 import { oldEndingCandidates } from '@ilya/dictionary';
-import { vowelsPerNote } from '$lib/omr/vowels-per-note';
+import { vowelsPerNote } from '$lib/vowels-per-note';
 import { comparePoem, fold, tokenize, type Comparison } from './poem-compare';
 
 /** Who placed a word: the print (a scan's reader), the poem (this join), the singer's hand, or a score file. */
@@ -61,10 +61,10 @@ export interface SlotLike {
 export interface JoinRun {
 	id: string;
 	kind: 'blank' | 'unread';
-	/** The LYRICS word (token index, as `comparePoem` numbers them) the run follows; -1 at the song's start. */
-	afterWord: number;
-	/** The LYRICS word the run precedes; the number of LYRICS tokens at the song's end. */
-	beforeWord: number;
+	/** The LYRICS word (token index, as `comparePoem` numbers them) the run follows; -1 at the song's start; null where no word anchors that side. */
+	afterWord: number | null;
+	/** The LYRICS word the run precedes; the number of LYRICS tokens at the song's end; null where no word anchors that side. */
+	beforeWord: number | null;
 	/** The counts of notes that need a word: a blank run has one; an unread system two (ties alone, ties with the slur). */
 	needs: number[];
 	bars: readonly [number, number];
@@ -106,7 +106,7 @@ export interface JoinResult {
  */
 export const NEAR = 0.5;
 /** The cost of leaving a word unaligned in the gap's alignment, against a distance in 0..1. JUDGEMENT. */
-export const GAP = 0.5;
+export const GAP_COST = 0.5;
 
 /**
  * OCR confusions of Cyrillic print, symmetric, substitutions only (the list never holds a deletion: «иль» from «или» is not
@@ -157,7 +157,7 @@ const normalized = (a: string, b: string): number => distance(a, b) / Math.max(a
 const rawOf = (text: string, t: { start: number; end: number }): string => text.slice(t.start, t.end);
 
 /** The word's letters only: the edges stripped, as `fold` strips them, without lower-casing or the modern spelling. */
-export function coreOf(raw: string): string {
+function coreOf(raw: string): string {
 	return raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 }
 
@@ -166,15 +166,15 @@ function alignGap(cmp: Comparison, l: number[], p: number[]): [number, number][]
 	if (l.length === 0 || p.length === 0) return [];
 	if (l.length === p.length) return l.map((li, k) => [li, p[k]] as [number, number]);
 	const cost = (a: number, b: number): number => normalized(cmp.lyrics[a].folded, cmp.poem[b].folded);
-	// Monotone alignment by dynamic programming: match at the distance, or leave a word out at GAP.
+	// Monotone alignment by dynamic programming: match at the distance, or leave a word out at GAP_COST.
 	const n = l.length;
 	const m = p.length;
 	const t: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
 	for (let i = n; i >= 0; i--) {
 		for (let j = m; j >= 0; j--) {
-			if (i === n) t[i][j] = (m - j) * GAP;
-			else if (j === m) t[i][j] = (n - i) * GAP;
-			else t[i][j] = Math.min(t[i + 1][j + 1] + cost(l[i], p[j]), t[i + 1][j] + GAP, t[i][j + 1] + GAP);
+			if (i === n) t[i][j] = (m - j) * GAP_COST;
+			else if (j === m) t[i][j] = (n - i) * GAP_COST;
+			else t[i][j] = Math.min(t[i + 1][j + 1] + cost(l[i], p[j]), t[i + 1][j] + GAP_COST, t[i][j + 1] + GAP_COST);
 		}
 	}
 	const out: [number, number][] = [];
@@ -186,7 +186,7 @@ function alignGap(cmp: Comparison, l: number[], p: number[]): [number, number][]
 			if (cost(l[i], p[j]) <= NEAR) out.push([l[i], p[j]]);
 			i++;
 			j++;
-		} else if (Math.abs(here - (t[i + 1][j] + GAP)) < 1e-9) i++;
+		} else if (Math.abs(here - (t[i + 1][j] + GAP_COST)) < 1e-9) i++;
 		else j++;
 	}
 	return out;
@@ -221,7 +221,7 @@ function alignWords(cmp: Comparison): Map<number, { poem: number; how: 'pair' | 
 }
 
 /** The slots of each word, from one call: `perWord[k]` are the slots of `words[k]`, and `okWord[k]` that none of them breaks the one-vowel check (`vowelsPerNote`). */
-function slotsFor(input: JoinInput, words: readonly string[]): { perWord: SlotLike[][]; okWord: boolean[]; ok: boolean } {
+function slotsOfRun(input: JoinInput, words: readonly string[]): { perWord: SlotLike[][]; okWord: boolean[]; ok: boolean } {
 	const slots = input.slotsOf(words);
 	const perWord: SlotLike[][] = words.map(() => []);
 	for (const s of slots) perWord[s.word]?.push(s);
@@ -259,7 +259,7 @@ export function planJoin(input: JoinInput): JoinResult {
 			continue;
 		}
 		if (!scanKnown && poemKnown) {
-			const { perWord, okWord } = slotsFor(input, [lw, pw]);
+			const { perWord, okWord } = slotsOfRun(input, [lw, pw]);
 			if (perWord[0].length !== perWord[1].length) result.proposals.push({ kind: 'offer', lyricsToken: i, poemToken: j, why: 'count' });
 			else if (!okWord[1] || perWord[1].length === 0) result.dropped.repair++;
 			else result.proposals.push({ kind: 'repair', lyricsToken: i, poemToken: j, from: lw, to: pw });
@@ -272,16 +272,17 @@ export function planJoin(input: JoinInput): JoinResult {
 
 	// The runs: a stretch of notes with no word, between two aligned words.
 	for (const run of input.runs ?? []) {
-		const a = run.afterWord < 0 ? { poem: -1 } : result.aligned.get(run.afterWord);
-		const b = run.beforeWord >= cmp.lyrics.length ? { poem: cmp.poem.length } : result.aligned.get(run.beforeWord);
+		const { afterWord, beforeWord } = run;
+		const a = afterWord === null ? undefined : afterWord < 0 ? { poem: -1 } : result.aligned.get(afterWord);
+		const b = beforeWord === null ? undefined : beforeWord >= cmp.lyrics.length ? { poem: cmp.poem.length } : result.aligned.get(beforeWord);
 		const offer = (why: OfferWhy, extra: { poemFrom?: number; poemTo?: number } = {}): void => {
 			result.proposals.push({ kind: 'offer', lyricsToken: null, poemToken: null, run: run.id, why, ...extra });
 		};
-		if (run.afterWord >= 0 && run.afterWord === run.beforeWord) {
+		if (afterWord !== null && afterWord >= 0 && afterWord === beforeWord) {
 			offer('inside-word');
 			continue;
 		}
-		if (!a || !b) {
+		if (afterWord === null || !a || !b) {
 			offer('unanchored');
 			continue;
 		}
@@ -297,13 +298,13 @@ export function planJoin(input: JoinInput): JoinResult {
 		const to = b.poem - 1;
 		const words: number[] = [];
 		for (let x = from; x <= to; x++) if (cmp.poem[x].folded !== '') words.push(x);
-		const { perWord, ok } = slotsFor(input, words.map(poemOf));
+		const { perWord, ok } = slotsOfRun(input, words.map(poemOf));
 		const count = perWord.reduce((n, s) => n + s.length, 0);
 		if (!run.needs.includes(count)) offer('count-refused', { poemFrom: from, poemTo: to });
 		else if (!ok || count === 0) {
 			result.dropped.fill++;
 			offer('vowel', { poemFrom: from, poemTo: to });
-		} else result.proposals.push({ kind: 'fill', run: run.id, afterWord: run.afterWord, poemFrom: from, poemTo: to, slots: count });
+		} else result.proposals.push({ kind: 'fill', run: run.id, afterWord, poemFrom: from, poemTo: to, slots: count });
 	}
 	return result;
 }
@@ -330,6 +331,14 @@ export interface JoinedText {
 const MAX_PIECES = 8;
 /** A mark that ends a word or a phrase: no printed word runs on across it. A full stop does not count, because the reader often takes a syllable's hyphen for one («ук. лоны»). */
 const CLOSES = /[,;:!?…»)]$/u;
+
+/** A prefix in -з before a voiceless consonant, as the old spelling wrote it: «разсказать», now «рассказать». */
+const OLD_PREFIX = /^(ра|ро|во|в|и|ни|бе|чре|чере)з(?=[кпстфхцчшщ])/u;
+/** The modern spellings that put-together letters may stand for: the endings, the prefixes, and a hard sign read after a soft one. */
+function modernForms(letters: string): string[] {
+	const plain = letters.replace(/ьъ$/u, 'ь');
+	return [plain, plain.replace(OLD_PREFIX, '$1с'), ...oldEndingCandidates(letters).map(fold)];
+}
 
 /**
  * SYLLABLES PRINTED APART, READ AS WORDS (song trial, 2026-12-24). A score prints a word in syllables, and where the reader
@@ -361,7 +370,7 @@ export function joinPieces(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 'sl
 			if (next === '' || CLOSES.test(raw(k - 1)) || (input.by?.(k) ?? 'print') !== 'print') break;
 			letters += next;
 			if (letters.length > longest) break;
-			const word = whole.get(letters) ?? oldEndingCandidates(letters).map((c) => whole.get(fold(c))).find((j) => j !== undefined);
+			const word = whole.get(letters) ?? modernForms(letters).map((c) => whole.get(c)).find((j) => j !== undefined);
 			if (word !== undefined && !(k === i + 1 && apart.has(`${tokens[i].folded} ${next}`))) best = { end: k, word };
 		}
 		return best;
@@ -413,7 +422,8 @@ const VOWEL = /[аеиоуыэюя]/gu;
  *  3. the reading holds a word the dictionary lacks, the poem's are all words, and no real word of four letters or more in the
  *     reading is missing from the poem's letters, since that may be the composer's own change (tier 2);
  *  4. most vowels stand in the same place in both, so a note's vowel is not moved to its neighbour;
- *  5. every piece came from the print, and no piece of the same words is left standing beside it.
+ *  5. every piece came from the print, and no piece of the same words is left standing beside it;
+ *  6. no run of notes with no word cuts it, unless its letters are the poem's own, every one.
  * Exact joins have already been made (`joinPieces`), and equal numbers of words are left to the tiers.
  * WHEN IT FAILS: a composer's change is written over by the poet's words. It is marked as a repair, and Restore undoes it.
  */
@@ -427,7 +437,7 @@ export function mendStretches(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 
 	const bounds: [number, number][] = [[-1, -1], ...cmp.pairs, [cmp.lyrics.length, cmp.poem.length]];
 	/** A run of notes with no word that ends inside the stretch, or on its one word: the notes would no longer be where they were. */
 	const cutsRun = (from: number, to: number): boolean =>
-		(input.runs ?? []).some((r) => (r.afterWord >= from && r.beforeWord <= to) || (from === to && (r.afterWord === from || r.beforeWord === from)));
+		(input.runs ?? []).some((r) => (r.afterWord !== null && r.beforeWord !== null && r.afterWord >= from && r.beforeWord <= to) || (from === to && (r.afterWord === from || r.beforeWord === from)));
 
 	type Mend = { from: number; to: number; first: number; last: number; far: number };
 	const best = (l: number[], p: number[]): Mend | null => {
@@ -436,7 +446,8 @@ export function mendStretches(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 
 			for (let b = a; b < l.length && b < a + STRETCH_WORDS; b++) {
 				const read = l.slice(a, b + 1);
 				const word = letters(read.map((i) => cmp.lyrics[i].folded).join(''));
-				if (word.length < STRETCH_LETTERS || cutsRun(l[a], l[b])) continue;
+				if (word.length < STRETCH_LETTERS) continue;
+				const cut = cutsRun(l[a], l[b]);
 				if (read.some((i) => (input.by?.(i) ?? 'print') !== 'print') || read.every((i) => input.isWord(cmp.lyrics[i].folded))) continue;
 				for (let c = 0; c < p.length; c++) {
 					for (let d = c; d < p.length && d < c + STRETCH_WORDS; d++) {
@@ -444,6 +455,8 @@ export function mendStretches(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 
 						const meant = p.slice(c, d + 1);
 						const line = letters(meant.map((j) => cmp.poem[j].folded).join(''));
 						if (Math.abs(line.length - word.length) > STRETCH * Math.max(line.length, word.length)) continue;
+						// The very same letters keep every syllable on its note, blank notes between them or not: «о недру гую» for «оне другую».
+						if (cut && word !== line) continue;
 						const far = normalized(word, line);
 						// Closest first; between two as close, the longer stretch, which leaves less unread beside it.
 						if (far > STRETCH || (found && (far > found.far || (far === found.far && b - a <= found.to - found.from)))) continue;

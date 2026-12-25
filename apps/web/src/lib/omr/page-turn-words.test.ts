@@ -4,7 +4,7 @@ import type { UnderlayPage } from './underlay-page';
 import type { Seat } from './underlay-seat';
 import { sewWordsAndLeftOut } from './underlay-words';
 
-const seat = (text: string, note: number): Seat => ({ token: note, kind: 'syllable', text, x: note * 100, note, offset: 0, by: null, unseated: false, runTogether: false, shared: false });
+const seat = (text: string, note: number): Seat => ({ token: note, kind: 'syllable', text, x: note * 100, note, offset: 0, unseated: false, runTogether: false });
 const page = (...texts: string[]) => sewWordsAndLeftOut(texts.map(seat)) as unknown as UnderlayPage;
 const syllabics = (words: UnderlayPage['words']) => words.map((w) => w.syllables.map((s) => `${s.text}:${s.syllabic}`));
 

@@ -18,6 +18,7 @@
 	 * is only one song left, because there would be no survivor to open.
 	 */
 	import { tick } from 'svelte';
+	import { fillSlots } from '$lib/phrasing';
 	import Ru from '$lib/components/Ru.svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { SongRow } from '$lib/library/songs';
@@ -139,7 +140,7 @@
 						type="button"
 						class="song-open"
 						aria-current={song.id === activeId ? 'true' : undefined}
-						aria-label={t('songs.openAria', language).replace('%s', song.label)}
+						aria-label={fillSlots(t('songs.openAria', language), [song.label])}
 						onclick={() => onopen(song.id)}
 					>
 						<Ru text={song.label} />
@@ -271,7 +272,7 @@
 		font-size: var(--text-2);
 		color: var(--ink-primary, #1a1612);
 		background: var(--control-surface);
-		border: 1px solid var(--stone-600, #57534e);
+		border: 1px solid var(--stone-600);
 		border-radius: 6px;
 	}
 
@@ -297,7 +298,7 @@
 	}
 
 	.song-btn:hover {
-		border-color: var(--stone-600, #57534e);
+		border-color: var(--stone-600);
 	}
 
 	/* A finger's floor, 44 px (lane 201, audit g-4.3). */
@@ -327,7 +328,7 @@
 		font-weight: 500;
 		color: var(--stone-500);
 		background: transparent;
-		border: 1px solid var(--stone-600, #57534e);
+		border: 1px solid var(--stone-600);
 		border-radius: 999px;
 		cursor: pointer;
 		transition: opacity 0.12s;

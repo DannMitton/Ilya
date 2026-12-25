@@ -7,22 +7,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { pitchToMidi, type Measure, type ParsedScore, type Pitch, type VocalLineEvent, type VoiceProfileSnapshot } from '@ilya/score-parser';
-import { buildInsights, type InsightsModel } from './insights';
+import { type InsightsModel } from './insights';
 import { firstOutsideRange } from './singer-page';
 import { cycleDose, cycleDoseSplit } from './singing-measures';
-import {
-	BETTER_KEY_MIN_DROP,
-	articleFor,
-	countWord,
-	isUnlikely,
-	longestAboveSecondo,
-	shareAtOrAbovePrimo,
-	suggestsApproach,
-	vowelTurns,
-} from './singer-page';
+import { articleFor, countWord, isUnlikely, longestAboveSecondo, suggestsApproach, vowelTurns } from './singer-page';
 import type { NoteFacts } from './comments';
 import { VOWELS } from '$lib/voice/engine/types';
 import { pitchName } from '$lib/voice/note-picker';
+import { scoreWith } from '../score/empty-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 const QUARTER = { base: 'quarter' as const, dots: 0, fraction: { numerator: 1, denominator: 4 } };
@@ -34,20 +26,15 @@ function note(id: string, measureIndex: number, pos: number, pitch: Pitch, durat
 
 function score(events: VocalLineEvent[]): ParsedScore {
 	const bars = Math.max(...events.map((e) => e.measureIndex)) + 1;
-	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
+	return scoreWith({
 		measures: Array.from({ length: bars }, (_, i) => ({
 			index: i,
 			number: String(i + 1),
 			timeSignature: { beats: 4, beatType: 4 },
 			expectedDuration: { numerator: 1, denominator: 1 },
 		})) as Measure[],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
 		vocalLine: events,
-	} as unknown as ParsedScore;
+	});
 }
 
 /** Quarters, four to a bar, in the order given. */
@@ -119,9 +106,8 @@ describe('the cycle dose, split by the typed tessitura', () => {
 		expect(whole.kind === 'point' && Math.abs(whole.cycles - sum) < 1e-6).toBe(true);
 	});
 
-	it('prints zero for an empty part, and nothing without a tempo or a typed tessitura', () => {
+	it('prints zero for an empty part, and nothing without a typed tessitura', () => {
 		expect(cycleDoseSplit([row(55, 8)], price, { low: 50, high: 60 })!.under).toEqual({ kind: 'point', cycles: 0 });
-		expect(cycleDoseSplit(rows, null, { low: 50, high: 60 })).toBeNull();
 		expect(cycleDoseSplit(rows, price, null)).toBeNull();
 	});
 });

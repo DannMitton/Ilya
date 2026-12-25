@@ -4,19 +4,7 @@
  * мимолётное has no French in Wiktionnaire; its lemma мимолётный was machine-translated by the gloss fill.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { transcribe, waitForDictionary } from './helpers';
-
-async function open(page: Page, language: 'en' | 'fr') {
-	await page.addInitScript((l) => {
-		if (!sessionStorage.getItem('sigil-init')) {
-			sessionStorage.setItem('sigil-init', '1');
-			localStorage.setItem('ilya:language', l);
-			localStorage.setItem('ilya:welcomeSeen', '1');
-		}
-	}, language);
-	await page.goto('/');
-	await waitForDictionary(page);
-}
+import { openIlya, transcribe } from './helpers';
 
 async function openField(page: Page, word = '0-1') {
 	await page.locator(`[data-word-index="${word}"]`).first().click();
@@ -30,7 +18,7 @@ const shots = process.env.SIGIL_SHOTS;
 
 test.describe('the machine-translation sigil', () => {
 	test('French: T after the gloss, decoded by the legend; the card invites an edit; her gloss takes the torso', async ({ page }) => {
-		await open(page, 'fr');
+		await openIlya(page, { language: 'fr' });
 		await transcribe(page, 'явилась мимолётное');
 		const word = page.locator('.paper-page [data-word-index="0-1"]').first();
 		await expect(word.locator('.gloss-row')).toHaveText('fugace, passager');
@@ -61,7 +49,7 @@ test.describe('the machine-translation sigil', () => {
 	});
 
 	test('English: no T; the singer’s own gloss gains the torso and "Manual entry"', async ({ page }) => {
-		await open(page, 'en');
+		await openIlya(page, { language: 'en' });
 		await transcribe(page, 'явилась мимолётное');
 		const word = page.locator('.paper-page [data-word-index="0-1"]').first();
 		await expect(page.locator('.paper-page [data-word-index="0-0"] .gloss-row').first()).toHaveText('to appear');

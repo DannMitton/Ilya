@@ -1,12 +1,14 @@
 <script lang="ts">
+	import type { UserStressSource } from '$lib/stress-source';
 	import type { WordStackData, YoToggle, SyllableOverride } from '$lib/types';
 	import type { DisplayLogEntry } from '@ilya/blurb';
 	import { isModernVowelLetter } from '@ilya/dictionary';
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
-	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
+	import { t, tv, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
 	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import YoSigil from './YoSigil.svelte'; import { markRussian } from '$lib/russian-spans.js'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
+	import { stressCircleGlyph } from '$lib/text/provenance-icon';
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 
 	interface Props {
@@ -26,12 +28,12 @@
 		yoCharToggles?: Map<number, YoToggle>;
 		onspotrecontoggle?: () => void;
 		onrhymetoggle?: () => void;
-		onstressassign?: (syllableIndex: number, source: string) => void;
+		onstressassign?: (syllableIndex: number, source: UserStressSource) => void;
 		/** Lane 183: she tapped a reading of the DICTIONARY list, or one meaning of it (the text the page is to print). */
 		onreading?: (index: number, meaning: string | undefined, glossaryText: string | undefined) => void;
 		onstressrevert?: () => void;
 		/** Character-level ё toggle: source = provenance, or null to revert. */
-		onyochartoggle?: (charIndex: number, source: string | null) => void;
+		onyochartoggle?: (charIndex: number, source: UserStressSource | null) => void;
 		/** Per-word syllable boundary override committed from drag-and-drop. */
 		onsyllableoverride?: (override: SyllableOverride) => void;
 		/** Clear per-word syllable override, reverting to global behaviour. */
@@ -81,7 +83,7 @@
 	// word the singer set aside still draws it, ticked (rhyme lane 49, Fable amendment 4).
 	const readingBoxes = $derived<ReadingBox[]>([
 		...(canSpotToggle ? [{ id: 'spot' as const, label: spotCheckboxLabel, checked: spotReconstituted, onchange: () => onspotrecontoggle?.() }] : []),
-		...(word.rhymePartner !== undefined ? [{ id: 'rhyme' as const, label: t('inspector.rhyme.stage', language), note: t(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language).replace('{word}', word.rhymePartner), checked: rhymeSetAside, onchange: () => onrhymetoggle?.() }] : []),
+		...(word.rhymePartner !== undefined ? [{ id: 'rhyme' as const, label: t('inspector.rhyme.stage', language), note: tv(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language, { word: word.rhymePartner }), checked: rhymeSetAside, onchange: () => onrhymetoggle?.() }] : []),
 	]);
 
 	// Per-entry reconstituted IPA map (index → reconstituted IPA for entries that differ)
@@ -167,6 +169,8 @@
 		hoverDragIndices = new Set();
 		hoverPreview = null;
 		if (hoverDwellTimer) { clearTimeout(hoverDwellTimer); hoverDwellTimer = null; }
+		yoTogglePending = null;
+		dictPanelOpen = false;
 	});
 
 	// ── Ribbon entries with clitic arrows ────────────────────────
@@ -419,7 +423,7 @@
 		}
 	}
 
-	function handleProvenanceChoice(syllableIndex: number, source: string) {
+	function handleProvenanceChoice(syllableIndex: number, source: UserStressSource) {
 		onstressassign?.(syllableIndex, source);
 		assigningSyllable = null;
 	}
@@ -430,26 +434,6 @@
 	}
 
 	// ── Stress circle icon SVGs (match WordStack provenance icons) ──
-	function getStressIconSvg(stressSource: string): string {
-		switch (stressSource) {
-			case 'dictionary':
-			case 'supplement':
-			case 'user-dictionary':
-				// Open book: two pages with visible spine crease
-				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="var(--ink-on-jewel)" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="var(--ink-on-jewel)" stroke-width="1"/>';
-			case 'user-composer':
-				// Beamed eighth notes: two noteheads, two stems, one beam
-				return '<ellipse cx="4" cy="13" rx="2.5" ry="1.8" transform="rotate(-20 4 13)" fill="var(--ink-on-jewel)"/><ellipse cx="11.5" cy="12" rx="2.5" ry="1.8" transform="rotate(-20 11.5 12)" fill="var(--ink-on-jewel)"/><rect x="5.5" y="1.5" width="1.3" height="11.5" fill="var(--ink-on-jewel)"/><rect x="12.5" y="1.5" width="1.3" height="10.5" fill="var(--ink-on-jewel)"/><rect x="5.5" y="1.5" width="8.3" height="2" rx="0.3" fill="var(--ink-on-jewel)"/>';
-			case 'user-override':
-				// Genderless torso (same path as WordStack)
-				return '<path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" fill="var(--ink-on-jewel)"/>';
-			case 'inferred':
-				// Question mark
-				return '<text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--font-sans)" fill="var(--ink-on-jewel)">?</text>';
-			default:
-				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="var(--ink-on-jewel)" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="var(--ink-on-jewel)" stroke-width="1"/>';
-		}
-	}
 
 	// ── Blurb helpers ───────────────────────────────────────────
 	function hasBlurb(entry: DisplayLogEntry): boolean {
@@ -512,12 +496,6 @@
 	/** Pending yo toggle: charIndex of sigil awaiting provenance confirmation. */
 	let yoTogglePending = $state<number | null>(null);
 
-	// Reset yo pending when word changes
-	$effect(() => {
-		void word.cleanWord;
-		yoTogglePending = null;
-	});
-
 	function handleYoSigilClick(re: RibbonEntry) {
 		const charIdx = re.displayLogIndex;
 		if (charIdx < 0) return;
@@ -541,7 +519,7 @@
 		}
 	}
 
-	function confirmYoToggle(source: string) {
+	function confirmYoToggle(source: UserStressSource) {
 		if (yoTogglePending === null) return;
 		onyochartoggle?.(yoTogglePending, source);
 		yoTogglePending = null;
@@ -863,12 +841,6 @@
 	let dictPanelEl: HTMLElement | undefined = $state(undefined);
 	let dictButtonEl: HTMLElement | undefined = $state(undefined);
 
-	// Close dictionary panel when the inspected word changes
-	$effect(() => {
-		void word.cleanWord;
-		dictPanelOpen = false;
-	});
-
 	// Sync input field with current gloss (override or dictionary)
 	$effect(() => {
 		if (dictPanelOpen) {
@@ -1112,7 +1084,7 @@
 									>
 										{#if circleStressed}
 											<svg class="stress-icon" viewBox="0 0 16 16" width="9" height="9" aria-hidden="true">
-												{@html getStressIconSvg(word.stressSource)}
+												{@html stressCircleGlyph(word.stressSource)}
 											</svg>
 										{/if}
 									</button>
@@ -1251,9 +1223,7 @@
 							<div class="blurb-box" aria-live="polite">
 								{#if promotedFromClitic}
 									<p class="blurb-promotion">
-										{language === 'en'
-											? 'This word was originally identified as an unstressed clitic. Independent stress has been assigned, and the word now receives its own phonological treatment.'
-											: 'Ce mot a été identifié comme un clitique atone. Un accent indépendant lui a été attribué, et il reçoit désormais son propre traitement phonologique.'}
+										{t('inspector.promotedFromClitic', language)}
 									</p>
 									<div class="blurb-promotion-divider"></div>
 								{/if}
@@ -1296,7 +1266,6 @@
 	}
 
 	/* ═══ Word-change breath (sections 2–5) ══════════════════════ */
-
 	.word-content {
 		animation: breathIn 300ms cubic-bezier(0.4, 0, 0.2, 1);
 	}
@@ -1304,12 +1273,6 @@
 	@keyframes breathIn {
 		from { opacity: 0; transform: translateY(-2px); }
 		to   { opacity: 1; transform: translateY(0); }
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.word-content {
-			animation: none;
-		}
 	}
 
 	/* ═══ 2. Word header ═════════════════════════════════════════ */
@@ -1338,7 +1301,7 @@
 		display: inline-flex;
 		flex-direction: column;
 		align-items: flex-start;
-		border: 1.5px solid var(--stone-400, #a8a29e);
+		border: 1.5px solid var(--stone-400);
 		border-radius: 6px;
 		padding: 0.5rem 0.75rem;
 		background: var(--drawer-bg);
@@ -1426,12 +1389,6 @@
 		to {
 			opacity: 1;
 			transform: translateY(0);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.dict-expansion {
-			animation: none;
 		}
 	}
 
@@ -1566,7 +1523,7 @@
 		display: flex;
 		gap: 2px;
 		padding: 3px;
-		border: 1.5px solid var(--stone-400, #a8a29e);
+		border: 1.5px solid var(--stone-400);
 		border-radius: 6px;
 		transition: border-color 150ms ease, box-shadow 150ms ease;
 	}
@@ -1588,7 +1545,7 @@
 
 	.yo-chooser-wrapper {
 		padding: 8px 0 4px;
-		border-top: 1px solid var(--stone-200, #e7e5e4);
+		border-top: 1px solid var(--stone-200);
 		margin-top: 8px;
 	}
 
@@ -1609,7 +1566,7 @@
 
 	.stress-chooser-wrapper {
 		padding: 8px 0 4px;
-		border-top: 1px solid var(--stone-200, #e7e5e4);
+		border-top: 1px solid var(--stone-200);
 		margin-top: 8px;
 	}
 
@@ -1829,7 +1786,7 @@
 		height: 100px;
 		padding: 10px 0;
 		background: transparent;
-		border: 1px solid var(--stone-200, #e7e5e4);
+		border: 1px solid var(--stone-200);
 		border-radius: 6px;
 		cursor: default;
 		display: flex;
@@ -1840,7 +1797,7 @@
 
 	.atom-arrow-icon {
 		font-size: var(--text-4);
-		color: var(--stone-400, #a8a29e);
+		color: var(--stone-400);
 		font-weight: 600;
 		line-height: 1;
 	}
@@ -1909,6 +1866,7 @@
 
 	.stress-icon {
 		display: block;
+		color: white;
 	}
 
 	/* ═══ Blurb (inside organism, below ribbon body) ══════════════ */
@@ -1953,6 +1911,16 @@
 		z-index: 1;
 		overflow: visible;
 		transition: left 200ms ease;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.blurb-wrapper, .blurb-caret {
+			transition: none;
+		}
+
+		.word-content, .dict-expansion, .yo-chooser, .stress-chooser, .blurb-container {
+			animation: none;
+		}
 	}
 
 	.blurb-lip {
@@ -2078,7 +2046,7 @@
 		justify-content: center;
 		width: 22px;
 		height: 22px;
-		border: 1px solid var(--stone-400, #a8a29e);
+		border: 1px solid var(--stone-400);
 		border-radius: 50%;
 		background: var(--drawer-bg);
 		color: var(--ink-secondary);

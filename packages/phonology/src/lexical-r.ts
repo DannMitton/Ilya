@@ -18,7 +18,7 @@
 import { lemmasOf, type LemmaLookup } from './lexical-palatalization';
 
 /** Lemmas whose ⟨р⟩ is soft before a consonant (D&P 1980, p. 87, 3R(c)). */
-export const LEXICAL_SOFT_R_LEMMAS: ReadonlySet<string> = new Set(['борщ', 'скорбь', 'церковь']);
+const LEXICAL_SOFT_R_LEMMAS: ReadonlySet<string> = new Set(['борщ', 'скорбь', 'церковь']);
 
 /** Character indices of the soft ⟨р⟩ of those lemmas' forms. */
 export function lexicalSoftRIndices(word: string, lookup: LemmaLookup | null): number[] {

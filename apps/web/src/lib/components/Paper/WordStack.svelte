@@ -1,12 +1,14 @@
 <script lang="ts">
 	import type { WordStackData } from '$lib/types';
-	import { isModernVowelLetter } from '@ilya/dictionary';
+	import { wordKey } from '$lib/text-diff';
+	import { VOWEL_LETTER, withAcute } from '@ilya/dictionary';
+	import { takesAcute } from '$lib/stress-source';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
-	import { hasProvenanceIcon } from './provenance-icon';
+	import { hasProvenanceIcon, provenanceGlyph } from '$lib/text/provenance-icon';
 	import { splitBreakMark } from '$lib/syntactic-break';
-	import { shownIpa, reconActiveFor } from './shown-ipa';
-	import { isCliticWord, isVerifyWord } from './verify-words';
+	import { shownIpa, reconActiveFor } from '$lib/text/shown-ipa';
+	import { isCliticWord, isVerifyWord } from '$lib/text/verify-words';
 	import GlossSigil from './GlossSigil.svelte';
 	import { glossSigilFor } from './gloss-sigil';
 
@@ -49,66 +51,25 @@
 	// Row 163: a typed # is drawn as its own element a word space after its host, not fused to it.
 	const ipaParts = $derived(splitBreakMark(displayIpa));
 
-	// Apply combining acute accent to the stressed vowel in Cyrillic
-	const displayCyrillic = $derived.by(() => {
-		if (!showStressDiacritics || !word.cyrillic) return word.cyrillic;
-		if (word.stressIndex === undefined || word.stressIndex < 0) return word.cyrillic;
-		// Acute accent is a confidence signal: suppress for clitics (no independent stress)
-		// and inferred/VERIFY words (stress uncertain). Unreduced cardinal vowels may
-		// still display — that is a vowel quality question, not a confidence question.
-		if (isClitic || word.stressSource === 'inferred') return word.cyrillic;
-
-		const chars = [...word.cyrillic];
-		let vowelCount = 0;
-
-		for (let i = 0; i < chars.length; i++) {
-			if (isModernVowelLetter(chars[i])) {
-				if (vowelCount === (word.governingStress?.[vowelCount] ?? word.stressIndex)) {
-					// ё and Ё are inherently stressed — never add acute accent
-					if (chars[i] !== 'ё' && chars[i] !== 'Ё') {
-						chars[i] = chars[i] + '\u0301';
-					}
-					if (!word.governingStress) break;
-				}
-				vowelCount++;
-			}
-		}
-
-		return chars.join('');
-	});
-
-	// Strip leading subject pronouns from verb glosses, but ONLY when
-	// 2+ words remain after stripping (preserves conjugation signal).
-	// "we will descend" → "will descend" ✓
-	// "I love" → "I love" (kept: single word after strip looks like infinitive)
-	const displayGloss = $derived.by(() => {
-		// Gloss override from Dictionary panel takes precedence
-		const raw = glossOverride ?? word.gloss;
-		if (!raw) return '';
-		const pronouns = ['i ', 'you ', 'he ', 'she ', 'it ', 'we ', 'they ', 'one '];
-		const lower = raw.toLowerCase();
-		for (const p of pronouns) {
-			if (lower.startsWith(p)) {
-				const remainder = raw.slice(p.length);
-				// Only strip if remainder is multi-word (has a space)
-				if (remainder.includes(' ')) {
-					return remainder;
-				}
-			}
-		}
-		return raw;
-	});
-
 	const isClitic = $derived(isCliticWord(word));
+
+	// The acute on each stressed vowel of the word as printed: a compound has one in each part, and a kept old spelling (однѣхъ) counts its old vowels too.
+	const displayCyrillic = $derived(
+		showStressDiacritics && word.cyrillic && takesAcute(word)
+			? withAcute(word.cyrillic, (nth) => nth === (word.governingStress?.[nth] ?? word.stressIndex), (c) => VOWEL_LETTER.test(c))
+			: word.cyrillic,
+	);
+
+	// The gloss prints whole, in both languages, the singer's own included ("one hundred", "I love you").
+	const displayGloss = $derived(glossOverride ?? word.gloss ?? '');
 
 	// Lane 149: the gloss-end sigil, a circled T for a machine translation (French), the torso for the singer's own gloss.
 	const glossSigil = $derived(glossSigilFor(word, language, glossOverride !== undefined ? { text: glossOverride, source: glossSource ?? 'song' } : undefined));
 
-	// Show provenance icon only for non-standard sources (not dictionary, supplement, clitic)
+	// Show provenance icon only for non-standard sources (not dictionary, supplement)
 	const showProvenance = $derived(
 		word.stressSource !== 'dictionary' &&
 		word.stressSource !== 'supplement' &&
-		word.stressSource !== 'clitic' &&
 		word.stressSource !== undefined &&
 		!word.latin
 	);
@@ -140,6 +101,7 @@
 <div
 	class="word-stack"
 	class:is-clitic={isClitic}
+	class:is-enclitic={isClitic && word.isEnclitic}
 	class:has-top-right-icon={hasTopRightIcon}
 	class:is-inferred={isInferred}
 	class:is-latin={word.latin}
@@ -148,7 +110,7 @@
 	role="button"
 	tabindex={word.latin ? -1 : 0}
 	aria-disabled={word.latin || undefined}
-	data-word-index={probe ? undefined : `${word.lineIndex}-${word.wordIndex}`}
+	data-word-index={probe ? undefined : wordKey(word.lineIndex, word.wordIndex)}
 	onclick={handleClick}
 	onkeydown={handleKeydown}
 >
@@ -157,15 +119,7 @@
 		<span class="icon-area" aria-hidden="true">
 			{#if iconed}
 				<span class="provenance-icon">
-					{#if word.stressSource === 'user-dictionary'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="currentColor" stroke-width="1"/></svg>
-					{:else if word.stressSource === 'user-composer'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><ellipse cx="4" cy="13" rx="2.5" ry="1.8" transform="rotate(-20 4 13)" fill="currentColor"/><ellipse cx="11.5" cy="12" rx="2.5" ry="1.8" transform="rotate(-20 11.5 12)" fill="currentColor"/><rect x="5.5" y="1.5" width="1.3" height="11.5" fill="currentColor"/><rect x="12.5" y="1.5" width="1.3" height="10.5" fill="currentColor"/><rect x="5.5" y="1.5" width="8.3" height="2" rx="0.3" fill="currentColor"/></svg>
-					{:else if word.stressSource === 'user-override'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" fill="currentColor"/></svg>
-					{:else if word.stressSource === 'yo-restored'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><circle cx="5.5" cy="2.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="2.5" r="1.3" fill="currentColor"/><path d="M4 10h8c0-3-2-4.5-4-4.5S4 7 4 10c0 2.5 1.5 4.5 4 4.5 1.5 0 3-.5 4-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-					{/if}
+					<svg viewBox="0 0 16 16" class="prov-svg">{@html provenanceGlyph(word.stressSource)}</svg>
 				</span>
 			{/if}
 			{#if spotReconstituted}
@@ -330,10 +284,14 @@
 		font-style: italic;
 	}
 
-	/* Reduced gap for clitics to visually connect with host */
+	/* Reduced gap for clitics to visually connect with host. A proclitic keeps the full inset on its left, where no host
+	   stands, so a line that begins with one starts at the same edge as every other line. */
 	.is-clitic {
 		padding-left: 1px;
 		padding-right: 1px;
+	}
+	.is-clitic:not(.is-enclitic) {
+		padding-left: 4px;
 	}
 
 	/* ── Top-right icon area ──────────────────────────────── */
@@ -351,14 +309,11 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 1px;
-		color: #78716c;
-		opacity: 0.4;
-		transition: opacity 150ms ease;
+		color: #78716c; /* at full strength: touch and print have no hover, and at 0.4 it drew at 1.7 to 1 on white */
 		font-size: var(--text-2);
 	}
 
 	.word-stack:hover .icon-area {
-		opacity: 1;
 		color: var(--ink-secondary);
 	}
 
@@ -417,16 +372,10 @@
 		opacity: 0.45;
 	}
 
+	/* The tint and the cursor are taken off on paper by `app.css`, for every word. */
 	@media print {
 		.word-stack.selected {
 			outline: none;
-		}
-		.word-stack {
-			cursor: default;
-			background: transparent !important;
-		}
-		.word-stack:hover {
-			background: transparent;
 		}
 		.verify-label {
 			background: white;

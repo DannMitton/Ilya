@@ -17,14 +17,27 @@
  * English). Nothing migrates; the row is written tagged on the song's next
  * ordinary save.
  */
+import { wordKey } from '../text-diff';
 import type { Language } from '$lib/i18n';
-import type { GlossRow } from '$lib/library/types';
 
 /** What the singer has typed on one word of one song, by language. `''` is her "no gloss here". */
 export interface GlossEdit {
 	en?: string;
 	fr?: string;
 }
+
+/**
+ * One stored gloss: the word key, the gloss, and the word the gloss was
+ * written for. Exactly today's serialized row, the object literal
+ * `persistGlosses` passes to `doc.save` in `+page.svelte`, which is what keeps
+ * step 0 byte-compatible.
+ *
+ * ROW 179: a fourth element names the language the singer typed it in. It is
+ * ABSENT on every row written before then, and any value that is not `'en'` or
+ * `'fr'` reads as absent, never as malformed; an absent one reads as English
+ * (`editsFromRows`). An older Ilya reads the row unchanged.
+ */
+export type GlossRow = [key: string, gloss: string, anchorWord: string, language?: Language];
 
 /** Where the gloss a word shows came from. */
 export type GlossSource = 'song' | 'glossary' | 'dictionary' | 'none';
@@ -87,7 +100,7 @@ export function rowsFromEdits(edits: ReadonlyMap<string, GlossEdit>, anchors: Re
 export function sameWordKeys(lines: ReadonlyArray<{ words?: ReadonlyArray<{ cleanWord: string; lineIndex: number; wordIndex: number }> }>, cleanWord: string): string[] {
 	const want = cleanWord.toLowerCase();
 	const keys: string[] = [];
-	for (const line of lines) for (const w of line.words ?? []) if (w.cleanWord.toLowerCase() === want) keys.push(`${w.lineIndex}-${w.wordIndex}`);
+	for (const line of lines) for (const w of line.words ?? []) if (w.cleanWord.toLowerCase() === want) keys.push(wordKey(w.lineIndex, w.wordIndex));
 	return keys;
 }
 
@@ -154,7 +167,7 @@ export function resolvedGlosses(
 	if (!glossary) return out;
 	for (const line of lines) {
 		for (const word of line.words ?? []) {
-			const key = `${word.lineIndex}-${word.wordIndex}`;
+			const key = wordKey(word.lineIndex, word.wordIndex);
 			if (out.has(key)) continue;
 			const resolved = glossFor(word, language, edits.get(key), glossary);
 			if (resolved.source === 'glossary') out.set(key, resolved);

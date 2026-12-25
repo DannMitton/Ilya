@@ -10,11 +10,11 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { composeBlurb, lookupBlurb, setBlurbData } from '@ilya/blurb';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
-import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/components/Paper/shown-ipa';
+import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/text/shown-ipa';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => loadWholeDictionary());
 
 const prefs = { reducedVowel: false, shcha: false, palatalNasal: false, geminate: false, reconstitution: false } as any;
 function shown(text: string): string {

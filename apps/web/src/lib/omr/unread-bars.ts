@@ -18,11 +18,12 @@
  * `withUnreadBars`), and turns it into the `words-partly-read` warning.
  *
  * The writer (`markUnreadBars`) and the reader (`readUnreadBars`) are two
- * halves of one convention, kept together here. No import: ingestion reads it
+ * halves of one convention, kept together here. It imports only the slot (`misc-field.ts`): ingestion reads it
  * without loading the reader.
  *
  * Pure.
  */
+import { readMiscField, setMiscField } from './misc-field';
 
 /** A run of bars, first and last, both inclusive and both the song's numbers. */
 export type BarRange = readonly [number, number];
@@ -31,7 +32,7 @@ export type BarRange = readonly [number, number];
 export const UNREAD_FIELD = 'ilya-words-unread-bars';
 
 /** The `name` of the `<miscellaneous-field>` that holds the pages of the scan homr could not read at all (N.204, rows k-D3 and k-O2), counted from 1 as the file has them. */
-export const UNREAD_PAGES_FIELD = 'ilya-unread-pages';
+const UNREAD_PAGES_FIELD = 'ilya-unread-pages';
 
 /** Ranges sorted, with those that overlap or touch joined: 44 to 46 and 47 to 51 make 44 to 51. */
 export function mergeRanges(ranges: readonly BarRange[]): BarRange[] {
@@ -64,9 +65,8 @@ export function decodeBars(text: string): BarRange[] {
 }
 
 function readRanges(xml: string, name: string): BarRange[] {
-	if (!xml.includes(name)) return [];
-	const m = new RegExp(`<miscellaneous-field\\s+name="${name}"\\s*>([^<]*)</miscellaneous-field>`).exec(xml);
-	return m ? decodeBars(m[1]) : [];
+	const value = readMiscField(xml, name);
+	return value === undefined ? [] : decodeBars(value);
 }
 
 /** The bars a MusicXML text carries, merged; nothing where it carries none. */
@@ -74,30 +74,6 @@ export const readUnreadBars = (xml: string): BarRange[] => readRanges(xml, UNREA
 
 /** The pages a MusicXML text says were not read, merged; nothing where it says none. */
 export const readUnreadPages = (xml: string): BarRange[] => readRanges(xml, UNREAD_PAGES_FIELD);
-
-/**
- * The MusicXML with a `<miscellaneous-field name>` of the file's `<identification>` set to `value`: replaced where it is
- * there, else added. `<miscellaneous>` is the last child `<identification>` allows, so the field goes in before its end;
- * where the file has no `<identification>` one is made before the first of `<defaults>`, `<credit>`, and `<part-list>`.
- * `value` holds no `<`. The text as it was where nothing can be written. Shared by the two conventions that ride this
- * slot (`markUnreadBars`, and `extend-convention.ts`).
- */
-export function setMiscField(xml: string, name: string, value: string): string {
-	const field = `<miscellaneous-field name="${name}">${value}</miscellaneous-field>`;
-	const pattern = new RegExp(`<miscellaneous-field\\s+name="${name}"\\s*>[^<]*</miscellaneous-field>`);
-	if (pattern.test(xml)) return xml.replace(pattern, field);
-	const head = xml.search(/<part-list[\s>]/);
-	const end = xml.indexOf('</identification>');
-	if (end >= 0 && (head < 0 || end < head)) {
-		const misc = xml.indexOf('</miscellaneous>', xml.indexOf('<identification'));
-		if (misc >= 0 && misc < end) return `${xml.slice(0, misc)}${field}${xml.slice(misc)}`;
-		return `${xml.slice(0, end)}<miscellaneous>${field}</miscellaneous>${xml.slice(end)}`;
-	}
-	const identification = `<identification><miscellaneous>${field}</miscellaneous></identification>`;
-	if (/<identification\s*\/>/.test(xml)) return xml.replace(/<identification\s*\/>/, identification);
-	const at = xml.search(/<(?:defaults|credit|part-list)[\s>/]/);
-	return at < 0 ? xml : `${xml.slice(0, at)}${identification}${xml.slice(at)}`;
-}
 
 /** The MusicXML with the bars written into its `<identification>`; the text as it was where there are none. A field already there is replaced. */
 export function markUnreadBars(xml: string, ranges: readonly BarRange[]): string {

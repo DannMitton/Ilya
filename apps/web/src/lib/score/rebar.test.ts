@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
 import { applyCorrections, withCorrection, type CorrectionMap } from './correction';
 import { measureFill } from './entry';
 import { hasLayerMarks, rebar } from './rebar';
+import { scoreFromText } from './ingestion/parse-score.support';
 
 /* The layer's arithmetic, on the synthetic fixtures of `omr/fixtures/` (QUEUE row 138, B0 and B1).
    Bars are read the way the page reads them: `MusicXmlScoreParser` on the kept bytes. */
 
 async function load(name: string, edit: (xml: string) => string = (x) => x): Promise<ParsedScore> {
 	const xml = edit(readFileSync(new URL(`../omr/fixtures/${name}.musicxml`, import.meta.url), 'utf8'));
-	const { score } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: `${name}.musicxml` });
+	const score = await scoreFromText(xml, `${name}.musicxml`);
 	return score;
 }
 

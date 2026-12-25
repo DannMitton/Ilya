@@ -11,11 +11,11 @@ import { isPersonal } from '../engine/sung';
 import { buildChartModel, CHART_W, CHART_H } from './model';
 import { zoneEllipse } from './tap';
 import BASE_ZONES from './zones-base-0b94e97f.fixture.json';
+import { capturedReading } from '../captured-reading.support';
 
-const f = (f1: number, f2: number): CalibratedFormant => ({ f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
 const BASS: Record<Vowel, CalibratedFormant> = {
-	i: f(296, 1705), e: f(381, 1532), ɪ: f(393, 1600), ɨ: f(404, 1100), ɛ: f(577, 1311),
-	a: f(711, 1113), ɑ: f(617, 1013), ʌ: f(616, 1167), o: f(489, 826), u: f(346, 804),
+	i: capturedReading(296, 1705), e: capturedReading(381, 1532), ɪ: capturedReading(393, 1600), ɨ: capturedReading(404, 1100), ɛ: capturedReading(577, 1311),
+	a: capturedReading(711, 1113), ɑ: capturedReading(617, 1013), ʌ: capturedReading(616, 1167), o: capturedReading(489, 826), u: capturedReading(346, 804),
 };
 const sung = (...vs: Vowel[]) => Object.fromEntries(vs.map((v) => [v, BASS[v]])) as Partial<Record<Vowel, CalibratedFormant>>;
 const TYPES: Array<string | undefined> = [undefined, 'soprano', 'mezzo-soprano', 'contralto', 'tenor', 'countertenor', 'baritone', 'bass-baritone', 'bass', 'not-sure'];
@@ -276,7 +276,7 @@ describe('lane 106, item 2: every placeholder dot of a voice not yet personal li
 	};
 	const prov = (f1: number, f2: number): CalibratedFormant => ({ f1, f2, f2Quality: 'clear', confidence: 'low', reading: 'provisional', source: 'measured-user' }) as CalibratedFormant;
 	const DANN: Partial<Record<Vowel, CalibratedFormant>> = {
-		i: prov(273, 1658), e: prov(365, 1622), ɛ: f(531, 1352), a: prov(681, 1080), ɑ: prov(586, 999), ʌ: prov(587, 1052), o: f(425, 744), u: prov(289, 702)
+		i: prov(273, 1658), e: prov(365, 1622), ɛ: capturedReading(531, 1352), a: prov(681, 1080), ɑ: prov(586, 999), ʌ: prov(587, 1052), o: capturedReading(425, 744), u: prov(289, 702)
 	};
 	const outside = (profile: Partial<Record<Vowel, CalibratedFormant>>, type: string) => {
 		const m = buildChartModel(profile, type);
@@ -334,7 +334,7 @@ describe('lane 106, item 2: every placeholder dot of a voice not yet personal li
 
 describe('the sung dots', () => {
 	it('are the stored readings in Grayson’s order, an estimate left out, and a missing fR2 left off the dot', () => {
-		const noF2 = { f1: 381, confidence: 'high', reading: 'captured', source: 'measured-user' } as CalibratedFormant;
+		const noF2 = capturedReading(381);
 		const dots = sungDots({ u: BASS.u, i: BASS.i, e: noF2, ɨ: { ...BASS['ɨ'], reading: 'estimated' } });
 		expect(dots).toEqual([
 			{ vowel: 'i', f1: 296, f2: 1705 },

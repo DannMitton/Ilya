@@ -51,11 +51,7 @@
  */
 
 import type { Fraction } from './types';
-import { fractionToNumber, normalizeFraction } from './phonation';
-
-function cmpF(a: Fraction, b: Fraction): number {
-	return a.numerator * b.denominator - b.numerator * a.denominator;
-}
+import { fracCompare, normalizeFraction } from './fraction';
 
 function halveF(f: Fraction): Fraction {
 	return normalizeFraction({ numerator: f.numerator, denominator: f.denominator * 2 });
@@ -140,11 +136,11 @@ export function pachecoTessitura(
 	const bars = [...byPitch.entries()].filter(([, q]) => q.numerator > 0);
 	if (bars.length === 0) return undefined;
 
-	const heights = bars.map(([, q]) => q).sort((a, b) => cmpF(b, a));
+	const heights = bars.map(([, q]) => q).sort((a, b) => fracCompare(b, a));
 	const tallest = heights[0];
 
 	const cut = (threshold: Fraction) => {
-		const reaching = bars.filter(([, q]) => cmpF(q, threshold) >= 0).map(([midi]) => midi);
+		const reaching = bars.filter(([, q]) => fracCompare(q, threshold) >= 0).map(([midi]) => midi);
 		return reaching.sort((a, b) => a - b);
 	};
 
@@ -157,7 +153,7 @@ export function pachecoTessitura(
 		// The published rule cut one bar or none. Re-base on the second-tallest
 		// DISTINCT height: re-basing on an equal height would change nothing and
 		// would loop.
-		const secondDistinct = heights.find((h) => cmpF(h, tallest) !== 0);
+		const secondDistinct = heights.find((h) => fracCompare(h, tallest) !== 0);
 		if (secondDistinct) {
 			degenerate = true;
 			threshold = halveF(secondDistinct);
@@ -175,7 +171,7 @@ export function pachecoTessitura(
 				numerator: Math.abs(q.numerator * threshold.denominator - threshold.numerator * q.denominator),
 				denominator: q.denominator * threshold.denominator,
 			});
-			return cmpF(diff, margin) <= 0;
+			return fracCompare(diff, margin) <= 0;
 		})
 		.map(([midi]) => midi)
 		.sort((a, b) => a - b);
@@ -215,9 +211,4 @@ export function optimalRegion(
 		high = Math.min(high, t.high);
 	}
 	return low <= high ? { low, high } : undefined;
-}
-
-/** Decimal threshold, for display only. Never for accumulation. */
-export function thresholdAsNumber(r: TessituraResult): number {
-	return fractionToNumber(r.threshold);
 }

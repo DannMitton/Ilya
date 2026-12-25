@@ -11,7 +11,7 @@ export interface Scheduler {
 	cancel(id: number): void;
 }
 
-export const browserScheduler: Scheduler = {
+const browserScheduler: Scheduler = {
 	now: () => performance.now(),
 	request: (fn) => requestAnimationFrame(fn),
 	cancel: (id) => cancelAnimationFrame(id)

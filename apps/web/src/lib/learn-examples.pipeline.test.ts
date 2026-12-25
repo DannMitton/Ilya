@@ -1,10 +1,10 @@
 /** LEARN prints an example as TEXT does, or says beside it why not (the newcomer walk of 2026-12-24, lane 201). */
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => loadWholeDictionary());
 
 const learn = readFileSync(new URL('./components/Reading/LearnContent.svelte', import.meta.url), 'utf8').replace(/<[^>]+>/g, '');
 const text = (word: string) => processText(word, { language: 'en' })[0].words[0].ipaDisplay.replace(/ /g, '');

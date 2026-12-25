@@ -4,13 +4,12 @@
  * Verifies that the extracted engine produces identical output to the prototype.
  * These are smoke tests for the extraction; comprehensive testing is Tasks 7a–7c.
  */
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { describe, it, expect } from 'vitest';
 import {
   GraysonEngine,
   transcribeWord,
   applyNotationPreferences,
-  setStressDictionary,
-  setSingerSupplement,
   DEFAULT_ENGINE_CONFIG,
 } from '../src/index';
 import type {
@@ -90,7 +89,7 @@ describe('GraysonEngine extraction', () => {
 
     it('finds word in dictionary when loaded', () => {
       // Inject a minimal test dictionary
-      setStressDictionary({
+      setDictionary({
         'молоко': { stress: 2, gloss: { en: 'milk', fr: 'lait' }, pos: 'noun', lemma: 'молоко' }
       });
 
@@ -100,11 +99,11 @@ describe('GraysonEngine extraction', () => {
       expect(result!.source).toBe('dictionary');
 
       // Clean up
-      setStressDictionary({});
+      setDictionary({});
     });
 
     it('finds word in singer supplement with priority over dictionary', () => {
-      setStressDictionary({
+      setDictionary({
         'и': { stress: 0, gloss: 'the tenth letter', pos: 'noun', lemma: 'и' }
       });
       setSingerSupplement({
@@ -116,12 +115,12 @@ describe('GraysonEngine extraction', () => {
       expect(result!.source).toBe('supplement');
 
       // Clean up
-      setStressDictionary({});
+      setDictionary({});
       setSingerSupplement({});
     });
 
     it('performs ё-restoration when е-form not found', () => {
-      setStressDictionary({
+      setDictionary({
         'ёлка': { stress: 0, gloss: { en: 'fir tree', fr: 'sapin' }, pos: 'noun', lemma: 'ёлка' }
       });
 
@@ -132,7 +131,7 @@ describe('GraysonEngine extraction', () => {
       expect(result!.canonicalForm).toBe('ёлка');
 
       // Clean up
-      setStressDictionary({});
+      setDictionary({});
     });
 
   });
@@ -140,7 +139,7 @@ describe('GraysonEngine extraction', () => {
   describe('transcribeWord() convenience function', () => {
 
     it('transcribes with dictionary stress when available', () => {
-      setStressDictionary({
+      setDictionary({
         'молоко': { stress: 2, gloss: { en: 'milk', fr: 'lait' }, pos: 'noun', lemma: 'молоко' }
       });
 
@@ -148,12 +147,12 @@ describe('GraysonEngine extraction', () => {
       expect(result.ipa).toBe('mʌɫɑˈko');
 
       // Clean up
-      setStressDictionary({});
+      setDictionary({});
     });
 
     it('uses unknown-stress cascade when word not in dictionary', () => {
       // No dictionary loaded → stress = -2 → all vowels get cardinal treatment
-      setStressDictionary({});
+      setDictionary({});
       const result = transcribeWord('молоко');
       // With unknown stress (-2), getSyllablePosition returns 'stressed' for all
       // So all vowels are cardinal (stressed) values

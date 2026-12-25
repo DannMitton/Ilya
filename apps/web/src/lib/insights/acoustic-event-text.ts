@@ -5,14 +5,16 @@
  *
  * CONSOLIDATE LIKE PASSAGES (Dann, 2026-12-08 15:31): where several places would print the same fact and question,
  * INSIGHTS prints them once and names every place. "HERE" WHEN PLACES ARE GROUPED (Dann, 2026-12-08 21:48, "yes"):
- * the ruled sentence's opening "Here" becomes "In bars 15, 31, 39," naming the places, and the rest stays as ruled.
+ * where the ruled sentence opens with "Here", its string opens with `{where}`, filled with "In bars 15, 31, and 39,".
  * THE POINTER AND THE PENCIL print once per section (ruled 15:40).
  */
+import { fill, joinList, vowelList } from '$lib/phrasing';
 import type { IntakeAnswers } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
-import { vowelList } from '$lib/analysis/placeholder-line';
-import { shortCitations, type Run } from './comment-sources';
+import type { BarName } from './bar-name';
+import { shortCitations } from './comment-sources';
+import type { Run } from '../italics';
 import { EVENT_CITATIONS, type EventLine } from './acoustic-event-sources';
 import { ACOUSTIC_CLOSE_VOWELS, EVENT_TOPIC, type AcousticEvents, type EventItem, type Place } from './acoustic-events';
 import { MEZZO_ZONE_PITCHES } from './acoustic-events';
@@ -31,7 +33,7 @@ export interface EventNote {
 	/** Every row the note cites, for Further reading. */
 	rows: string[];
 	/** The bars it names, for its Further reading topic. */
-	bars: string[];
+	bars: NamedBars;
 }
 
 export interface EventPage {
@@ -57,7 +59,7 @@ export interface EventPageInputs {
 	language: Language;
 	intake?: IntakeAnswers;
 	/** The printed bar of a measure index, as the comments name it (verse tags included). */
-	barOf: (measureIndex: number) => string;
+	barOf: BarName;
 	/** The notes that carry a note comment, before the budget: item 9 joins them. */
 	commentIds: ReadonlySet<string>;
 	/** Vowels whose fR1 is a placeholder on this page. */
@@ -65,39 +67,30 @@ export interface EventPageInputs {
 	generic?: boolean;
 }
 
-const fill = (s: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
-
-/** "11, 18, and 64"; « 11, 18 et 64 ». */
-function joinList(items: readonly string[], language: Language): string {
-	if (items.length <= 1) return items.join('');
-	if (items.length === 2) return items.join(language === 'fr' ? ' et ' : ' and ');
-	return `${items.slice(0, -1).join(', ')}${language === 'fr' ? ' et ' : ', and '}${items[items.length - 1]}`;
+/** The bars a note names: their labels, and whether they are more than one bar (one label may span several, "14 to 16"). */
+export interface NamedBars {
+	labels: string[];
+	many: boolean;
 }
 
 /** The places' bars, each once, in performance order: "15", or "14 to 16" for a place that spans bars. */
-function barsOf(places: readonly Place[], i: EventPageInputs): string[] {
-	const out: string[] = [];
+function barsOf(places: readonly Place[], i: EventPageInputs): NamedBars {
+	const labels: string[] = [];
+	let spans = false;
 	for (const p of places) {
 		const a = i.barOf(p.heads[0].f.note.measureIndex);
 		const b = i.barOf(p.heads[p.heads.length - 1].f.note.measureIndex);
 		const label = a === b ? a : fill(t('insights.event.barRange', i.language), { a, b });
-		if (!out.includes(label)) out.push(label);
+		if (!labels.includes(label)) labels.push(label);
+		spans ||= a !== b;
 	}
-	return out;
+	return { labels, many: spans || labels.length > 1 };
 }
 
-/**
- * Whether one place label spans bars ("14 to 16", « 14 à 16 »). A verse tag ("12 · verse 2") is one bar, so a space
- * alone does not make it plural (Fable's as-built review, 2026-12-09).
- */
-const spansBars = (b: string): boolean => / (to|à) /.test(b);
-
-/** A ruled "Here …" sentence, its opening replaced by the places (Dann 21:48). */
-export function placed(sentenceKey: string, bars: readonly string[], language: Language, vars: Record<string, string> = {}): string {
-	const ruled = fill(t(sentenceKey, language), vars);
-	const rest = ruled.replace(/^(Here |Ici, )/, '');
-	const many = bars.length > 1 || bars.some(spansBars);
-	return `${fill(t(many ? 'insights.event.lead.many' : 'insights.event.lead.one', language), { bars: joinList(bars, language) })} ${rest}`;
+/** A ruled "Here …" sentence, opening with the places (Dann 21:48). */
+export function placed(sentenceKey: string, bars: NamedBars, language: Language, vars: Record<string, string> = {}): string {
+	const where = fill(t(bars.many ? 'insights.event.lead.many' : 'insights.event.lead.one', language), { bars: joinList(bars.labels, language) });
+	return fill(t(sentenceKey, language), { ...vars, where });
 }
 
 const cite = (line: EventLine, language: Language): Run[] => shortCitations(EVENT_CITATIONS[line], language);
@@ -161,7 +154,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 	const byItem = (item: EventItem) => events.places.filter((p) => p.item === item);
 	/* `bare` and `citeText` (QUEUE row 130, item D): a question whose citation repeats the one just before it prints it once (`onceCited`). */
 	type Sentence = { runs: Run[]; question?: boolean; rows: readonly string[]; bare?: Run[]; citeText?: string };
-	const note = (item: EventItem, places: Place[], sentences: Sentence[], bars: string[] = barsOf(places, i), lead: Sentence[] = []) => {
+	const note = (item: EventItem, places: Place[], sentences: Sentence[], bars = barsOf(places, i), lead: Sentence[] = []) => {
 		if (places.length === 0) return;
 		if (!topicOn(item, i.intake)) {
 			hidden++;
@@ -173,7 +166,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 		const paragraphs = [...(lead.length ? [space(onceCited(lead))] : []), space(onceCited(sentences))];
 		notes.push({ item, order: places[0].order, paragraphs, ...(ph ? { placeholder: ph, placeholderVowels: placeholderVowelsOf(places, i) } : {}), rows: [...lead, ...sentences].flatMap((s) => [...s.rows]), bars });
 	};
-	const line = (key: string, slot: EventLine | null, bars: string[] | null, vars: Record<string, string> = {}, question = false): Sentence => {
+	const line = (key: string, slot: EventLine | null, bars: NamedBars | null, vars: Record<string, string> = {}, question = false): Sentence => {
 		const text = bars ? placed(key, bars, language, vars) : fill(T(key), vars);
 		return { runs: withCite(text, slot, language), question, rows: slot ? EVENT_CITATIONS[slot] : [], bare: [{ text }], citeText: slot ? runsText(cite(slot, language)) : '' };
 	};
@@ -221,7 +214,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 		if (!topicOn('mezzoPlace', i.intake)) hidden++;
 		else {
 			questions++;
-			notes.push({ item: 'mezzoPlace', order: -1, paragraphs: [space(onceCited(share))], rows: share.flatMap((s) => [...s.rows]), bars: [] });
+			notes.push({ item: 'mezzoPlace', order: -1, paragraphs: [space(onceCited(share))], rows: share.flatMap((s) => [...s.rows]), bars: { labels: [], many: false } });
 		}
 	}
 	// Item 7, the colour change.
@@ -244,8 +237,8 @@ export function eventPage(i: EventPageInputs): EventPage {
 	}
 	if (alone.length) {
 		const bars = barsOf(alone, i);
-		const many = bars.length > 1;
-		const leadText = fill(T(many ? 'insights.event.leap.lead.many' : 'insights.event.leap.lead.one'), { bars: joinList(bars, language) });
+		// One leap over a barline is still one leap, so the labels are counted, not the bars.
+		const leadText = fill(T(bars.labels.length > 1 ? 'insights.event.leap.lead.many' : 'insights.event.leap.lead.one'), { bars: joinList(bars.labels, language) });
 		note('leap', alone, [
 			{ runs: withCite(leadText, 'leap.fact', language), rows: EVENT_CITATIONS['leap.fact'], bare: [{ text: leadText }], citeText: runsText(cite('leap.fact', language)) },
 			line('insights.event.leap.question', 'leap.question', null, {}, true),
@@ -264,7 +257,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 	let ringed: EventPage['ringed'];
 	if (ringedPlaces.length) {
 		const ids = new Set(ringedPlaces.flatMap((p) => p.heads.map((h) => h.f.note.eventId)));
-		ringed = { ids, ...(ids.size === 1 ? { one: { vowel: ringedPlaces[0].vowels[0], bar: barsOf(ringedPlaces, i)[0] } } : {}) };
+		ringed = { ids, ...(ids.size === 1 ? { one: { vowel: ringedPlaces[0].vowels[0], bar: barsOf(ringedPlaces, i).labels[0] } } : {}) };
 	}
 	const budgetSlots = notes.filter((n) => n.item !== 'whoop').length;
 	return { notes, joins, hidden, budgetSlots, ...(ringed ? { ringed } : {}) };
@@ -277,9 +270,9 @@ export function readingTopics(page: EventPage, language: Language): Array<{ key:
 		.map((n, k) => ({
 			key: `event:${n.item}:${k}`,
 			label:
-				n.bars.length === 0
+				n.bars.labels.length === 0
 					? t('insights.event.readingTopic.song', language)
-					: fill(t(n.bars.length > 1 || n.bars.some(spansBars) ? 'insights.event.readingTopic.many' : 'insights.event.readingTopic.one', language), { bars: joinList(n.bars, language) }),
+					: fill(t(n.bars.many ? 'insights.event.readingTopic.many' : 'insights.event.readingTopic.one', language), { bars: joinList(n.bars.labels, language) }),
 			rows: n.rows,
 		}));
 }

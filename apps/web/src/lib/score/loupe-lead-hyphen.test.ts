@@ -3,20 +3,16 @@
  * continues a word, on the Cyrillic row only, and leaves the string's box alone.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, analyzeScore, chooseClef, type ParsedScore } from '@ilya/score-parser';
-import { demoProfileUnmeasured } from '../../../../../packages/score-parser/src/demo-fixture';
-import { parseXml } from './ingestion/mini-dom';
+import { analyzeScore, chooseClef, type ParsedScore } from '@ilya/score-parser';
+import { demoProfileUnmeasured } from '@ilya/score-parser/src/demo-fixture';
 import { ENGRAVING_DEFAULTS as E } from './engraving';
 import { renderLoupeMeasure } from './loupe-render';
 import { firstSungSyllable, withLeadingHyphen } from './loupe-lead-hyphen';
 import type { LoupeRenderBundle } from './loupe-render-bundle';
-
-const xml = readFileSync(fileURLToPath(new URL('./ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
+import { fixtureScore } from './ingestion/parse-score.support';
 
 async function bundle(types?: (ids: { id: string }[]) => Record<string, 'whole' | 'start' | 'middle' | 'end'>): Promise<LoupeRenderBundle> {
-	const { score } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'sunless-01-engraved.musicxml' });
+	const score = await fixtureScore('sunless-01-engraved.musicxml');
 	const readingScore: ParsedScore = score;
 	return {
 		readingScore,
@@ -25,11 +21,10 @@ async function bundle(types?: (ids: { id: string }[]) => Record<string, 'whole' 
 		spacing: { lineGap: E.lineGap, pxPerWhole: E.pxPerWhole, minGap: E.minGap, leftMargin: E.leftMargin },
 		font: undefined,
 		fontFamily: undefined,
-		ipaPreview: Object.fromEntries(readingScore.vocalLine.map((e) => [e.id, 'ba'])),
-		withheldIpa: undefined,
-		cyrPreview: undefined,
-		sylTypePreview: types ? types(readingScore.vocalLine) : undefined,
-		melismaPreview: undefined,
+		channels: {
+			ipaPreview: Object.fromEntries(readingScore.vocalLine.map((e) => [e.id, 'ba'])),
+			sylTypePreview: types ? types(readingScore.vocalLine) : undefined,
+		},
 	};
 }
 
@@ -111,7 +106,7 @@ describe('A3: a syllable that continues a word carries a hyphen in the Loupe', (
 	});
 
 	it('holds the mark at x1 = 0 where the room is tighter than the mark', () => {
-		const b = { readingScore: { vocalLine: [{ id: 'e1', measureIndex: 0, syllable: { text: 'бя', type: 'middle' } }] }, sylTypePreview: undefined, cyrPreview: undefined, melismaPreview: undefined } as unknown as LoupeRenderBundle;
+		const b = { readingScore: { vocalLine: [{ id: 'e1', measureIndex: 0, syllable: { text: 'бя', type: 'middle' } }] }, channels: {} } as unknown as LoupeRenderBundle;
 		const svg = '<svg viewBox="0 0 10 10" width="10" height="10"><text x="3" y="90" text-anchor="start" font-size="12.5" font-family="serif" fill="#1a1612">бя</text></svg>';
 		const out = withLeadingHyphen(svg, b, 0);
 		expect(out).toContain('x1="0"');
@@ -120,7 +115,7 @@ describe('A3: a syllable that continues a word carries a hyphen in the Loupe', (
 	});
 
 	it('leaves the string alone where the first Cyrillic text is not the score\'s syllable', () => {
-		const b = { readingScore: { vocalLine: [{ id: 'e1', measureIndex: 0, syllable: { text: 'бя', type: 'end' } }] }, sylTypePreview: undefined, cyrPreview: undefined, melismaPreview: undefined } as unknown as LoupeRenderBundle;
+		const b = { readingScore: { vocalLine: [{ id: 'e1', measureIndex: 0, syllable: { text: 'бя', type: 'end' } }] }, channels: {} } as unknown as LoupeRenderBundle;
 		const svg = '<svg viewBox="0 0 10 10"><text x="30" y="90" text-anchor="middle" font-size="12.5">другое</text></svg>';
 		expect(withLeadingHyphen(svg, b, 0)).toBe(svg);
 	});

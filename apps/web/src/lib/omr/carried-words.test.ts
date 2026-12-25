@@ -21,10 +21,8 @@ function seat(text: string, note: number | null = null, far = false): Seat {
 		x: 0,
 		note: kind === 'syllable' ? note : null,
 		offset: kind === 'syllable' && note !== null ? 0 : null,
-		by: kind === 'syllable' && note !== null ? 'monotone' : null,
 		unseated: kind === 'syllable' && note === null,
 		runTogether: false,
-		shared: false,
 		...(far ? { far: true as const } : {}),
 	};
 }

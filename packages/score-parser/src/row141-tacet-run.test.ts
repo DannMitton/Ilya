@@ -7,11 +7,11 @@
  * bars 1 to 6, 23 to 29, 66 to 68, and 104 to 109.
  */
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { paginateScore, renderSystemSlice, sliceWidth } from './page-layout';
-import { layoutColumns, tacetRuns } from './staff-renderer';
+import { layoutColumns } from './staff-renderer';
+import { tacetRuns } from './tacet-run';
 import { chooseClef } from './clef-select';
 
 const EMPTY = new Set<number>([
@@ -35,7 +35,7 @@ function xml(): string {
 }
 
 async function build() {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml()) as unknown as Document } as never);
+	const res = await parseScoreText(xml());
 	const analyzed = analyzeScore(res.score, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 	return { parsed: res.score, analyzed };
 }

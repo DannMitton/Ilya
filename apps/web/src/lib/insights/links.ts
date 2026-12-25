@@ -9,7 +9,7 @@
  * page and the pane name the same door alike; the page passes the key because it holds the usable count.
  * `input` and `voice`: L6, and lane 78's VOICE link: the words INPUT and VOICE in the blank page's squircle (`components/Paper/BlankState.svelte`), which open
  * those two bands in the Drawer. They were the sentence's INPUT alone, found by an exact-string test in `SingerBlock.svelte`; `BlankState` finds every section
- * name in a sentence by position instead (`components/Paper/blank-state.ts`), so a sentence may carry both.
+ * name in a sentence by position instead (`blank-state.ts`), so a sentence may carry both.
  */
 export interface InsightsLinks {
 	shares?: () => void;

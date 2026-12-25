@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { computeZones } from './zones';
 import {
-	BOZEMAN_FR2_HZ, EXTRACTOR_FR1_HZ, EXTRACTOR_FR2_HZ, ZOOM_MAX, ZOOM_MIN,
+	BOZEMAN_FR2_HZ, EXTRACTOR_FR1_HZ, EXTRACTOR_FR2_HZ, READING_FR1_HZ, READING_FR2_HZ, ZOOM_MAX, ZOOM_MIN,
 	ease, fullView, gridTicks, hull, mixView, project, zoomFactor, zoomTarget, type View
 } from './geometry';
 
@@ -48,12 +48,20 @@ describe('the full view', () => {
 		expect(L(180)).toBeGreaterThanOrEqual(v.v0);
 	});
 
-	it('never goes beyond the extractor’s search range, however far a point lies', () => {
-		const v = fullView([], [{ f1: 5000, f2: 9000 }, { f1: 20, f2: 100 }]);
-		expect(v.u0).toBeLessThanOrEqual(L(EXTRACTOR_FR2_HZ.high) + 1e-12);
-		expect(v.u1).toBeGreaterThanOrEqual(L(EXTRACTOR_FR2_HZ.low) - 1e-12);
-		expect(v.v0).toBeGreaterThanOrEqual(L(EXTRACTOR_FR1_HZ.low) - 1e-12);
-		expect(v.v1).toBeLessThanOrEqual(L(EXTRACTOR_FR1_HZ.high) + 1e-12);
+	it('lets out an edge for a reading past the usual limits, and never beyond what a picker can read', () => {
+		// N.204 unit i, D2: the path picker read a 3,100 Hz resonance as 3,096 Hz, and the [i] dot stood off the left edge.
+		const { zones, placeholders } = computeZones({}, 'soprano');
+		const i = { f1: 269, f2: 3096 };
+		const full = fullView(zones, [...placeholders, i]);
+		const zone = zones.find((z) => z.vowel === 'i') ?? zones[0];
+		for (const v of [full, zoomTarget(full, zone, [i])]) {
+			const at = project(v, 484, 400, i.f1, i.f2);
+			expect(at.x).toBeGreaterThan(6); // the dot's own radius
+			expect(at.x).toBeLessThan(484);
+		}
+		const far = fullView([], [{ f1: 5000, f2: 9000 }, { f1: 20, f2: 100 }]);
+		expect([far.u0, far.u1]).toEqual([L(READING_FR2_HZ.high), L(READING_FR2_HZ.low)]);
+		expect([far.v0, far.v1]).toEqual([L(READING_FR1_HZ.low), L(READING_FR1_HZ.high)]);
 	});
 
 	it('holds fR2 to Bozeman’s F5 to D7 where the data lie inside it, and lets data outside it through', () => {

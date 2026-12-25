@@ -24,15 +24,11 @@
  */
 import type { Band } from './metre-reader';
 import { SP } from './metre-reader';
+import type { GreyPage } from './grey-page';
 import { paperTone } from './underlay-frame';
 import { toneAt } from './underlay-looks';
 
-/** A page image, greyscale, 0 black and 255 white. */
-export interface Grey {
-	width: number;
-	height: number;
-	data: Uint8Array;
-}
+export type { GreyPage as Grey };
 
 /** homr's box for one staff, page-normalised (`third_party/homr-web/src/result.ts`, `StaffBox`). */
 export interface StaffBoxLike {
@@ -69,7 +65,7 @@ const GLYPH_INK = 140;
  * One page's ink levels, computed once for the page and handed to every reader. The comparison with a level is strict, so
  * a page that is all one grey (a blank page, or one under one per cent ink on white, level 255) still divides.
  */
-export function inkLevels(g: Grey): InkLevels {
+export function inkLevels(g: GreyPage): InkLevels {
 	const anchor = toneAt(g.data, ANCHOR_SHARE);
 	return { rule: Math.round(anchor + RULE_SHARE * (paperTone(g.data) - anchor)), glyph: GLYPH_INK };
 }
@@ -95,12 +91,12 @@ export interface MetreWindow {
 	tail?: number;
 }
 
-function inkAt(g: Grey, x: number, y: number, level: number): boolean {
+function inkAt(g: GreyPage, x: number, y: number, level: number): boolean {
 	return g.data[y * g.width + x] < level;
 }
 
 /** Rows of ink across a strip: (centre, thickness) of each run of rows at least `frac` ink, at the rule level. */
-export function lineRows(g: Grey, x0: number, x1: number, y0: number, y1: number, frac: number, ink: InkLevels): [number, number][] {
+export function lineRows(g: GreyPage, x0: number, x1: number, y0: number, y1: number, frac: number, ink: InkLevels): [number, number][] {
 	const rows: [number, number][] = [];
 	const n = y1 - y0;
 	const on = new Uint8Array(n);
@@ -195,7 +191,7 @@ export function linesBeyond(st: Staff, x: number): number[] {
 }
 
 /** The staff's left and right ends: where all five lines stop being ink, at the rule level. */
-function extent(g: Grey, st: Staff, ink: InkLevels): void {
+function extent(g: GreyPage, st: Staff, ink: InkLevels): void {
 	const ok = (x: number) => {
 		let hit = 0;
 		for (const y of linesBeyond(st, x)) {
@@ -238,7 +234,7 @@ const STRIP_SPACES = 2;
  * staff.find_staves does a page, kept to the rows of the box and a quarter of
  * its height either side; or null.
  */
-export function staffIn(g: Grey, box: StaffBoxLike, ink: InkLevels): Staff | null {
+export function staffIn(g: GreyPage, box: StaffBoxLike, ink: InkLevels): Staff | null {
 	const bx0 = Math.max(0, Math.floor((box.cx - box.w / 2) * g.width));
 	const bx1 = Math.min(g.width, Math.ceil((box.cx + box.w / 2) * g.width));
 	const pad = (box.h * g.height) / 4;
@@ -295,7 +291,7 @@ interface BarStroke {
 	headBot: number;
 }
 
-function meanInk(g: Grey, ya: number, yb: number, xa: number, xb: number, ink: InkLevels): number {
+function meanInk(g: GreyPage, ya: number, yb: number, xa: number, xb: number, ink: InkLevels): number {
 	ya = Math.max(0, ya);
 	yb = Math.min(g.height, yb);
 	xa = Math.max(0, xa);
@@ -320,7 +316,7 @@ function slopeAt(st: Staff, x: number): number {
  * pixels wide, and the slope is known to about a pixel over a staff's
  * height). On a level page a stroke is still the column, a pixel either side.
  */
-export function strokes(g: Grey, st: Staff, ink: InkLevels, minFrac = 0.97): BarStroke[] {
+export function strokes(g: GreyPage, st: Staff, ink: InkLevels, minFrac = 0.97): BarStroke[] {
 	const sp = st.space;
 	const cols: number[] = [];
 	for (let x = st.x0; x <= st.x1; x++) {
@@ -377,17 +373,31 @@ export function strokes(g: Grey, st: Staff, ink: InkLevels, minFrac = 0.97): Bar
 	return out;
 }
 
-export function isBar(b: BarStroke, sp: number): boolean {
+function isBar(b: BarStroke, sp: number): boolean {
 	const heavy = b.w >= 0.35 * sp;
 	return b.above < 0.25 && b.below < 0.25 && (heavy || (b.headTop < 0.3 && b.headBot < 0.3));
 }
 
-/** The bar lines of a staff, past the system's opening line, a double bar line's strokes as one (its right edge). */
-export function barLines(g: Grey, st: Staff, ink: InkLevels): { x0: number; x1: number }[] {
+/**
+ * The bar lines of a staff, past the system's opening line, a double bar line's strokes as one (its right edge).
+ *
+ * A bar line that runs past the staff, or stands on thick staff lines, looks like a stem to `isBar`, and the signature after it was never
+ * looked for (Rachmaninoff op. 14 no. 2, bar 6, 2026-12-24). `gaps` are the stretches where homr ends one bar and begins the
+ * next (`metre-model.ts`, `barGaps`). In a gap with no bar line of its own, the first stroke that stands a space or more clear of the
+ * notes on both sides is one: a stem stands at its notehead. A wrong one adds a place to look, and what is read there still has to
+ * pass the reader's checks and the sums.
+ */
+export function barLines(g: GreyPage, st: Staff, ink: InkLevels, gaps: readonly (readonly [number, number])[] = []): { x0: number; x1: number }[] {
 	const sp = st.space;
 	const merged: { x0: number; x1: number }[] = [];
-	for (const b of strokes(g, st, ink)) {
-		if (!isBar(b, sp) || b.x0 <= st.x0 + 1.5 * sp) continue;
+	const all = strokes(g, st, ink);
+	const taken = new Set(all.filter((b) => isBar(b, sp)));
+	for (const [from, to] of gaps) {
+		const inside = all.filter((b) => b.x0 >= from + sp && b.x1 <= to - sp);
+		if (inside.length > 0 && !inside.some((b) => taken.has(b))) taken.add(inside[0]);
+	}
+	for (const b of all) {
+		if (!taken.has(b) || b.x0 <= st.x0 + 1.5 * sp) continue;
 		const last = merged[merged.length - 1];
 		if (last && b.x0 - last.x1 <= 1.2 * sp) merged[merged.length - 1] = { x0: last.x0, x1: b.x1 };
 		else merged.push({ x0: b.x0, x1: b.x1 });
@@ -396,10 +406,10 @@ export function barLines(g: Grey, st: Staff, ink: InkLevels): { x0: number; x1: 
 }
 
 /** The windows of one voice staff: its start, and after each bar line. */
-export function windowsOf(g: Grey, st: Staff, box: number, ink: InkLevels): MetreWindow[] {
+export function windowsOf(g: GreyPage, st: Staff, box: number, ink: InkLevels, gaps: readonly (readonly [number, number])[] = []): MetreWindow[] {
 	const sp = st.space;
 	const out: MetreWindow[] = [{ staff: st, box, kind: 'start', x0: Math.trunc(st.x0), x1: Math.trunc(st.x0 + 15 * sp) }];
-	const bars = barLines(g, st, ink);
+	const bars = barLines(g, st, ink, gaps);
 	bars.forEach((b, j) => {
 		out.push({
 			staff: st,
@@ -464,7 +474,7 @@ function toByte(v: number): number {
  * cv2.resize(INTER_AREA) shrinks (pages5.band). Returns the band, the page
  * row it starts at, and the scale.
  */
-export function bandOf(g: Grey, st: Staff): { band: Band; y0: number; k: number } {
+export function bandOf(g: GreyPage, st: Staff): { band: Band; y0: number; k: number } {
 	const Lm = linesAt(st, (st.x0 + st.x1) / 2);
 	const y0 = Math.max(0, Math.trunc(Lm[0] - 5 * st.space));
 	const y1 = Math.min(g.height, Math.trunc(Lm[4] + 5 * st.space));

@@ -53,8 +53,10 @@
  * and never mutated.
  */
 
+import { wordKey } from '$lib/text-diff';
+import { glossAnchorForm } from '$lib/text/gloss-survival';
 import type { LineData } from '$lib/types';
-import { buildSlotQueue, type PairingMap, type Slot } from './pairings';
+import { buildSlotQueue, pairingFromSlot, slotKey, type PairingMap, type Slot } from './pairings';
 
 /** The five outcomes. Every seated note lands in exactly one. */
 export type HealKind = 'address' | 'anchor' | 'joined' | 'rejected' | 'unfound';
@@ -104,11 +106,6 @@ export interface HealPlan {
 	cases: HealCase[];
 }
 
-/** Case and ё folded, as `glossAnchorForm` folds them. */
-export function foldLetters(word: string): string {
-	return word.toLowerCase().replace(/ё/g, 'е');
-}
-
 /** A word of the current poem that owns at least one note. */
 interface OwnerWord {
 	line: number;
@@ -155,8 +152,8 @@ export function planHeal(
 	const ownerAt = new Map<string, number>();
 	for (const s of queue) {
 		const o = s.origin;
-		bySlot.set(`${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`, s);
-		const key = `${o.lineIndex}-${o.wordIndex}`;
+		bySlot.set(slotKey(o), s);
+		const key = wordKey(o.lineIndex, o.wordIndex);
 		let at = ownerAt.get(key);
 		if (at === undefined) {
 			at = owners.length;
@@ -164,7 +161,7 @@ export function planHeal(
 			owners.push({
 				line: o.lineIndex,
 				word: o.wordIndex,
-				letters: foldLetters(o.word),
+				letters: glossAnchorForm(o.word),
 				slots: [],
 			});
 		}
@@ -187,7 +184,7 @@ export function planHeal(
 			from: { line: o.lineIndex, word: o.wordIndex, slot: o.slotIndex },
 			kind: 'unfound',
 		};
-		const slot = bySlot.get(`${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`);
+		const slot = bySlot.get(slotKey(o));
 		if (slot !== undefined && o.word !== undefined && slot.origin.word === o.word) {
 			c.kind = 'address';
 			c.to = { ...c.from };
@@ -211,7 +208,7 @@ export function planHeal(
 			continue;
 		}
 		const fixedAt =
-			c.kind === 'address' ? (ownerAt.get(`${c.from.line}-${c.from.word}`) ?? null) : null;
+			c.kind === 'address' ? (ownerAt.get(wordKey(c.from.line, c.from.word)) ?? null) : null;
 		const last = seatedWords[seatedWords.length - 1];
 		const head = last?.cases[0];
 		if (
@@ -228,7 +225,7 @@ export function planHeal(
 		}
 		seatedWords.push({
 			cases: [c],
-			letters: foldLetters(c.word ?? ''),
+			letters: glossAnchorForm(c.word ?? ''),
 			fixedAt,
 			match: null,
 		});
@@ -250,7 +247,7 @@ export function planHeal(
 		if (after - before > 1 && run.length > 0) {
 			const window = owners.slice(before + 1, after);
 			if (run.length * window.length <= ALIGN_CELLS) {
-				for (const [w, m] of align(run, window)) {
+				for (const [w, m] of matchInOrder(run, window)) {
 					w.match = { start: before + 1 + m.start, end: before + 1 + m.end, via: m.via };
 				}
 			}
@@ -341,7 +338,7 @@ function soleBetweenFixed(words: readonly SeatedWord[], i: number): boolean {
  *
  * A whole-word match is preferred over a join where both score the same.
  */
-function align(
+function matchInOrder(
 	olds: readonly SeatedWord[],
 	cur: readonly OwnerWord[],
 ): Map<SeatedWord, { start: number; end: number; via: 'anchor' | 'joined' }> {
@@ -403,14 +400,14 @@ function align(
 /* ── The log ─────────────────────────────────────────────────────── */
 
 /** The console prefix the desk searches for. */
-export const DRY_RUN_PREFIX = '[Ilya] N.160 dry run';
+const DRY_RUN_PREFIX = '[Ilya] N.160 dry run';
 
 function address(a: HealAddress): string {
 	return `${a.line}-${a.word}.${a.slot}`;
 }
 
 /** One seat, as the log prints it. */
-export function describeCase(c: HealCase): string {
+function describeCase(c: HealCase): string {
 	const note = c.note === null ? 'no note' : `note ${c.note}`;
 	let s = `${note} ${c.eventId} «${c.syllable}» of «${c.word ?? '?'}» ${address(c.from)}`;
 	if (c.kind !== 'address' && c.to) s += ` -> ${address(c.to)}`;
@@ -457,29 +454,23 @@ export function applyHeal(
 ): { map: PairingMap; wrote: HealCase[] } {
 	const bySlot = new Map<string, Slot>();
 	for (const s of buildSlotQueue(lines)) {
-		bySlot.set(`${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`, s);
+		bySlot.set(slotKey(s.origin), s);
 	}
 	const wrote: HealCase[] = [];
 	let next: PairingMap | null = null;
 	for (const c of plan.cases) {
 		if ((c.kind !== 'anchor' && c.kind !== 'joined') || !c.to) continue;
-		const slot = bySlot.get(`${c.to.line}-${c.to.word}-${c.to.slot}`);
+		const slot = bySlot.get(slotKey({ lineIndex: c.to.line, wordIndex: c.to.word, slotIndex: c.to.slot }));
 		if (slot === undefined || map[c.eventId]?.kind !== 'syllable') continue;
 		next ??= { ...map };
-		next[c.eventId] = {
-			kind: 'syllable',
-			cyrillic: slot.cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		};
+		next[c.eventId] = pairingFromSlot(slot);
 		wrote.push(c);
 	}
 	return { map: next ?? map, wrote };
 }
 
 /** The console prefix of the heal's own record of what it wrote. */
-export const HEAL_PREFIX = '[Ilya] N.160 heal';
+const HEAL_PREFIX = '[Ilya] N.160 heal';
 
 /**
  * What the heal wrote, per song, in the dry run's format. Printed only when

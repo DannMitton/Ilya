@@ -22,16 +22,16 @@
  *   how a part without a vowel is joined to its neighbour, and the cut of the
  *   engine's own syllables along them.
  *
- * The dictionary is reached through `known`, which `pipeline.ts` passes in,
- * because `pipeline.ts` is the one file in the app that imports the engine
- * (the `ne-join.ts` pattern). Nothing here is cached: the dictionary can load
+ * The dictionary is reached through `known`, which `pipeline.ts` passes in, so
+ * that this file can be tested without it (the `ne-join.ts` pattern). Nothing here is cached: the dictionary can load
  * after the first call.
  *
  * A resolved word never writes a lexical hyphen into `cleanWord`: that is the
  * identity `wordGrid`, `origin.word`, and a stored gloss's anchor turn on.
  */
-import { isModernVowelLetter } from '@ilya/dictionary';
+import { isModernVowelLetter, TRAILING_MARKS } from '@ilya/dictionary';
 import type { SyllableData } from '@ilya/phonology';
+import { modernSyllables } from './old-spelling';
 import { applySyllableOverride } from './syllable-utils';
 
 /** The characters a singer types as a syllable hyphen. */
@@ -128,7 +128,6 @@ export function resolvesToWord(token: string, known: KnownForm, toClean: ToClean
  * and enclitic treatment. Lowercase; matching is case-insensitive.
  */
 const HYPHENATED_PARTICLES = new Set(['ли', 'ль', 'бы', 'б', 'же', 'ж']);
-const TRAILING_PUNCT = /[.,!?;:"""''\-‐‑–—\u2026()\u201C\u201D\u201E\u2018\u2019]+$/;
 
 /**
  * Expand hyphenated particles into separate tokens, but only where the whole
@@ -150,7 +149,7 @@ export function expandHyphenatedParticles(tokens: string[], resolves: (token: st
 		chars.forEach((c, i) => ANY_HYPHEN.test(c) && (last = i));
 		if (last > 0 && last < chars.length - 1) {
 			const after = chars.slice(last + 1).join('');
-			const afterClean = after.replace(TRAILING_PUNCT, '').toLowerCase();
+			const afterClean = after.replace(TRAILING_MARKS, '').toLowerCase();
 			if (HYPHENATED_PARTICLES.has(afterClean) && !resolves(token)) {
 				result.push(chars.slice(0, last + 1).join(''), after);
 				continue;
@@ -159,34 +158,6 @@ export function expandHyphenatedParticles(tokens: string[], resolves: (token: st
 		result.push(token);
 	}
 	return result;
-}
-
-/**
- * The score's syllables respelled letter by letter in `modern`, a word's modern
- * spelling, lowercased and letters only. The old spelling maps one letter to one
- * letter (ѣ → е, і → и, -аго → -ого) except a hard sign that ends a word or a
- * part of one, which the modern word drops; punctuation, case, and the score's
- * own division are kept. Null if the letters do not line up, and the score's
- * text then stands.
- *
- * Lives here rather than in `score/vowel-resolver.ts` so the pipeline can carry
- * a typed division across an old spelling without importing the score module,
- * which imports the pipeline. `vowel-resolver.ts` re-exports it.
- */
-export function modernSyllables(texts: readonly string[], modern: string): string[] | null {
-	const m = [...modern];
-	let p = 0;
-	const out = texts.map((text) =>
-		[...text.normalize('NFC')]
-			.map((c) => {
-				if (!/[\p{L}\p{M}]/u.test(c)) return c;
-				if ((c === 'ъ' || c === 'Ъ') && m[p] !== 'ъ') return '';
-				const next = m[p++] ?? '';
-				return c !== c.toLowerCase() ? next.toUpperCase() : next;
-			})
-			.join(''),
-	);
-	return p === m.length ? out : null;
 }
 
 /**

@@ -127,7 +127,7 @@ function assertLittleEndian(): void {
 }
 
 /** Explicit UTF-8 byte order: the order keys are stored and searched in. */
-export function compareUtf8(a: Uint8Array, b: Uint8Array): number {
+function compareUtf8(a: Uint8Array, b: Uint8Array): number {
 	const n = Math.min(a.length, b.length);
 	for (let i = 0; i < n; i++) {
 		const d = a[i] - b[i];
@@ -488,7 +488,7 @@ export function compileCompactDictionary(src: CompactSources): CompactBuild {
 // ===========================================================================
 
 /** Brand shared across copies of this package (detection never uses `get`). */
-export const COMPACT_DICTIONARY_BRAND: unique symbol = Symbol.for('ilya.compactDictionary.v1');
+const COMPACT_DICTIONARY_BRAND: unique symbol = Symbol.for('ilya.compactDictionary.v1');
 
 type Column = Uint8Array | Uint16Array | Uint32Array;
 // The format stores each flag as a u8 (1..255); lane 149's types narrow it to 1.
@@ -779,9 +779,8 @@ export function isCompactDictionary(value: unknown): value is CompactDictionary 
 }
 
 /**
- * Lane 146b. The reader as the plain record that `setStressDictionary` and
- * `setGlossDictionary` hold, so the six lookup lines (`engine.ts` three,
- * `gloss.ts` three) read it unchanged: `record[word]` is `reader.get(word)`.
+ * Lane 146b. The reader as the plain record that `setDictionary` holds
+ * (`dictionary-store.ts`), so every lookup reads it unchanged: `record[word]` is `reader.get(word)`.
  * Only string keys answer; `constructor` and `__proto__` answer `undefined`
  * (the null prototype), the one intended difference named above. Nothing
  * enumerates the dictionary, so the record lists no keys: take the size from

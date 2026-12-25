@@ -118,6 +118,7 @@ describe('loadDictionary without a connection (N.195)', () => {
 	interface Net {
 		manifest?: object | 'reject' | 'http500';
 		json?: 'ok' | 'reject' | 'http503';
+		blurb?: 'reject';
 		files?: 'ok' | 'reject';
 		gz?: 'ok' | 'http404';
 	}
@@ -135,7 +136,7 @@ describe('loadDictionary without a connection (N.195)', () => {
 				return json(net.manifest);
 			}
 			if (path.endsWith('singer-supplement.json') || path.endsWith('blurb-composer.json')) {
-				if (net.json === 'reject') throw new TypeError('Failed to fetch');
+				if (net.json === 'reject' || (net.blurb === 'reject' && path.endsWith('blurb-composer.json'))) throw new TypeError('Failed to fetch');
 				if (net.json === 'http503') return new Response('', { status: 503 });
 				return json({});
 			}
@@ -326,6 +327,13 @@ describe('loadDictionary without a connection (N.195)', () => {
 		serve({ manifest: manifestFor('h1'), json: 'reject' });
 		const state = await start();
 		expect(state.error).toBe('Failed to fetch');
+	});
+
+	it('(e) the dictionary stands when only the card notes do not load (N.204 unit n, D6)', async () => {
+		serve({ manifest: manifestFor('h1'), blurb: 'reject' });
+		const state = await start();
+		expect(state.error).toBeNull();
+		expect(state.entryCount).toBe(2);
 	});
 
 	it('(e) a response that is not ok throws, whatever is stored', async () => {

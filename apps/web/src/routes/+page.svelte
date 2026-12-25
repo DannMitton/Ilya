@@ -1,19 +1,21 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
+	import { fillSlots } from '$lib/phrasing';
 	import { updated } from '$app/state';
 	import { startUpdateChecks, refreshToNewVersion } from '$lib/update-check';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { loadDictionary, poemLibrary, type LoaderState } from '$lib/loader';
+	import { isDictionaryReady } from '$lib/dictionary-ready';
 	import { processText, wordGrid } from '$lib/pipeline';
 	import { applyOpenSyllabificationToLines } from '$lib/syllable-utils';
 	import type { LineData, WordStackData, SongMetadata, SyllableOverride } from '$lib/types';
+	import type { UserStressSource } from '$lib/stress-source';
 	import { t, tOrEnglish, type Language } from '$lib/i18n';
 	import HeaderBar from '$lib/components/HeaderBar.svelte';
 	import WelcomeSheet from '$lib/components/Welcome/WelcomeSheet.svelte';
 	import Drawer from '$lib/components/Drawer/Drawer.svelte';
 	import {
 		buildSlotQueue,
-		syllableTargetIds,
 		refreshPairings,
 		drawPairings,
 		drawnSeatCount,
@@ -28,7 +30,9 @@
 		type ShiftDirection,
 		type Slot,
 	} from '$lib/score/pairings';
-	import { clearPlacements, placeFromHere, unplacedSlots, type ClearScope, type PlacementControls, type PlacementNote } from '$lib/score/placement-scope';
+	import { syllableTargetIds } from '$lib/score/sung-notes';
+	import { clearPlacements, placeFromHere, unplacedSlots, type ClearScope, type PlacementNote } from '$lib/score/placement-scope';
+	import type { PlacementControls } from '$lib/score/LoupePlacementRow.svelte';
 	import { applyHeal, dryRunLog, healLog, planHeal } from '$lib/score/heal';
 	import { seatedTextDiff } from '$lib/score/seated-text';
 	import { inputViews } from '$lib/text/input-views.svelte';
@@ -43,19 +47,20 @@
 	// N.67 step 0: the song document owns the per-song state and is the only
 	// thing that talks to storage. `savePairings` / `loadPairings` are no
 	// longer called from here; the legacy driver writes the same key.
-	import { isDeskLayout } from '$lib/components/Drawer/layout';
+	import { DRAWER_WIDTH, isDeskLayout } from '$lib/components/Drawer/layout';
 	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width';
-	import { SongDocument, LEGACY_SONG_ID } from '$lib/library/document.svelte';
+	import { innerWidth } from 'svelte/reactivity/window';
+	import { SongDocument } from '$lib/library/document.svelte';
+	import { LEGACY_SONG_ID, emptySongRecord, type PageProvenance } from '$lib/library/types';
 	import { Library } from '$lib/library/library';
 	import { createMemoryDriver, globalStore } from '$lib/library/driver';
-	import { emptySongRecord } from '$lib/library/types';
 	import { readStorageEstimate, type StorageReading } from '$lib/library/quota';
 	// N.67 step 6, the sweep. WHICH SENTENCE, AND WHETHER, is decided in plain
 	// TypeScript where a gate can reach it. What is left in this file is looking
 	// the key up and drawing the paragraph.
-	import { bootNotices, drawerNotices, fillNotice, type NoticeLine } from '$lib/library/notices';
+	import { bootNotices, drawerNotices, fillNotice, splitNotices, type NoticeLine } from '$lib/library/notices';
 	import { hashBytes, fingerprintVocalLine } from '$lib/library/fingerprint';
-	import { arrivalDecision } from '$lib/library/library';
+	import { weighArrival } from '$lib/library/weigh-arrival';
 	import { readBinder } from '$lib/library/binder';
 	import { syncPageTitle } from '$lib/page-name';
 	// N.67 step 5, the remainder. Which songs go into a binder, and what happens
@@ -92,17 +97,19 @@
 	import type { SourceBytes } from '$lib/library/driver';
 	import { ILYA_VERSION, ILYA_BUILD } from '$lib/version';
 	import type { OpenedLibrary } from '$lib/library';
-	import RootPanel from '$lib/components/Drawer/RootPanel.svelte';
+	import RepertoirePanel from '$lib/components/Drawer/RepertoirePanel.svelte';
 	import IntakePanel from '$lib/components/Drawer/IntakePanel.svelte';
 	import InspectorPanel from '$lib/components/Drawer/InspectorPanel.svelte';
 	import Paper from '$lib/components/Paper/Paper.svelte';
 	import IlyaName from '$lib/components/IlyaName.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
+import ReadingWait from '$lib/components/ReadingWait.svelte';
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { ReadingViewChoice } from '$lib/reading-view.svelte';
 import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import ReadingPaper from '$lib/components/Paper/ReadingPaper.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
+	import SaveNotices from '$lib/components/SaveNotices.svelte';
 	import {
 		tabIdFor,
 		surfaceFor,
@@ -153,6 +160,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import MarkupPane from '$lib/melody/MarkupPane.svelte';
 	import InsightsPane from '$lib/insights/InsightsPane.svelte';
 	import { arriveLate, forgetArrivals, nextDrop } from '$lib/score/late-arrival';
+	import { withWaitingNames } from '$lib/score/waiting-names.svelte';
 	import ScoreUploader from '$lib/score/ScoreUploader.svelte';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
 	import {
@@ -164,8 +172,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		type MetadataState,
 	} from '$lib/metadata-provenance';
 	import NotationFields from '$lib/components/Drawer/NotationFields.svelte';
-	import { countVerifyWords } from '$lib/components/Paper/verify-words';
-	import { shownIpaAt } from '$lib/components/Paper/shown-ipa';
+	import { countVerifyWords } from '$lib/text/verify-words';
+	import { shownIpaAt } from '$lib/text/shown-ipa';
 	import AnalysisStation from '$lib/components/Drawer/AnalysisStation.svelte';
 	import StationHeader from '$lib/components/Drawer/StationHeader.svelte';
 	import Loupe from '$lib/score/Loupe.svelte';
@@ -176,6 +184,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		diffWordGrid,
 		emptyDiff,
 		rekeyByWord,
+		wordKey as keyOfWord,
 		type TextDiff,
 	} from '$lib/text-diff';
 	import { reseatByDiff } from '$lib/score/reseat';
@@ -192,7 +201,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { shouldFoldOnArrival, shouldSeatFirstTranscription } from '$lib/score/first-seat';
 	import { rekeyOnArrival } from '$lib/score/old-reader-seats';
 	import { seatWaitingScore } from '$lib/score/waiting-seat';
-	import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+	import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
+	import { idsOfPlace, pairingsOfPlace, placeOf, placesOf, slotsOfPlace, withLaterExtenders, wordLine, wordLineText, wordScoreFor } from '$lib/score/word-line';
+	import { VersePlace } from '$lib/score/verse-place.svelte';
 	import {
 		COARSE_TAP_SPACES,
 		FINE_TAP_SPACES,
@@ -206,7 +217,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { currentPitch, orphanIds } from '$lib/score/correction';
 	import { BarLayer } from '$lib/score/bar-layer';
 	import { barlineUi } from '$lib/score/barline-ui';
-	import { tsUi } from '$lib/score/time-signature-ui.svelte';
+	import { timeSignatureUi } from '$lib/score/time-signature-ui.svelte';
 	import { keyUi } from '$lib/score/key-signature-ui.svelte';
 	import { stackLabel } from '$lib/score/undo-history.svelte';
 	import { createUndoHistory } from '$lib/score/undo-wiring.svelte';
@@ -221,12 +232,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { TupletRow } from '$lib/score/tuplet-row.svelte';
 	import { paperSize } from '$lib/paper-size.svelte';
 	import { pitchLabel } from '$lib/voice/note-picker';
-	import { scanNotice, readerNoticeKey, type IngestedScore, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
-	import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
-	import type { PageProvenance } from '$lib/library/types';
+	import { scanNotice, readerNoticeKey, otherLinesKey, type IngestedScore, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
+	import { bundleForVerse, type LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 	import { storedWithReading, type KeptReading } from '$lib/omr/restore';
 	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
-	import { isReadScan, type IntakeAnswers } from '@ilya/score-parser';
+	import { isReadScan, type IntakeAnswers, type ParsedScore } from '@ilya/score-parser';
 	import { lineWithGraceStops } from '$lib/score/grace-layer';
 	import { heldMeasureReads } from '$lib/score/held-measure';
 	// Dictionary loading state
@@ -408,18 +418,17 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   coincidence and is worth keeping: `reconcilePairings` compares a stored
 	   pairing's origin against this queue, so the automatic seat reads as
 	   placed rather than as drift. */
-	const scoreTextQueue = $derived(
-		ingestedScore ? (readScoreText(ingestedScore.result.score, 1)?.queue ?? []) : [],
-	);
+	/* STROPHIC LANE B: `wordScore` is the score as one line of words, every written-out verse of it (`score/word-line.ts`). */
+	const wordsOf = (score: ParsedScore) => wordScoreFor(score, doc.inputText, doc.pairings);
+	const wordScore = $derived(ingestedScore ? wordsOf(ingestedScore.result.score) : null);
+	const scoreTextQueue = $derived(wordScore ? (readScoreText(wordScore, 1)?.queue ?? []) : []);
 	/** The singer's OWN queue, from their transcription. Empty until it runs. */
 	const poemQueue = $derived(buildSlotQueue(lines));
 	const slotQueue = $derived(poemQueue.length > 0 ? poemQueue : scoreTextQueue);
 	/* N.134. THE SCORE'S OWN WORDS AS ONE LINE, the text an empty poem box is
 	   filled with when a score arrives carrying words (Dann 2026-09-10). Empty
 	   where there is no score or the score carries no words. */
-	const scoreText = $derived(
-		ingestedScore ? scoreWordsText(collectScoreWords(ingestedScore.result.score, 1)) : '',
-	);
+	const scoreText = $derived(wordScore ? wordLineText(wordScore) : '');
 	/* N.134. THE POEM RECEIPT'S `from score` TAG. DESK DEFAULT, 2026-09-14:
 	   DERIVED, NOT STORED. The poem is from the score exactly while it is the
 	   score's words verbatim, so the tag clears on the singer's first edit, as a
@@ -455,7 +464,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const poemMarks = $derived(doc.poemMarks);
 	const derivedLines = $derived.by((): LineData[] => {
 		void loaderState.homographsReady; // read again once the late homograph tier lands
-		if (derivedPoem === '' || loaderState.isLoading || loaderState.entryCount === 0) return [];
+		if (derivedPoem === '' || !isDictionaryReady(loaderState)) return [];
 		try {
 			return processText(derivedPoem, {
 				language,
@@ -488,7 +497,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   means "follow the live poem", so every path that writes `doc.publishedPoem` without a typed key needs no change here. */
 	let settledPoem = $state<string | null>(null);
 	const poemLines = $derived(
-		shown === 'poem' && !loaderState.isLoading && loaderState.entryCount > 0 ? (void loaderState.homographsReady, witnessLines(settledPoem ?? doc.publishedPoem, language, poemMarks)) : [], // read again once the late homograph tier lands
+		shown === 'poem' && isDictionaryReady(loaderState) ? (void loaderState.homographsReady, witnessLines(settledPoem ?? doc.publishedPoem, language, poemMarks)) : [], // read again once the late homograph tier lands
 	);
 	/* A saved stress on a homograph (замо́к) must print its own gloss after a reload: the first transcription runs before the homograph tier lands, so run once more when it does. */
 	$effect(() => { if (loaderState.homographsReady) untrack(() => { if (lyricsMarks.stress.size > 0 && lines.length > 0) runPipeline(); }); });
@@ -521,17 +530,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   and a `$derived` declared below its reader is a TDZ error even where the
 	   closure would only run later. It reads `shownPairings` and `slotQueue`,
 	   both of which stand above this line. */
-	const placedSlotCount = $derived.by(() => {
-		const placed = new Set<string>();
-		for (const p of Object.values(shownPairings)) {
-			if (p.kind === 'syllable') {
-				placed.add(`${p.origin.lineIndex}-${p.origin.wordIndex}-${p.origin.slotIndex}`);
-			}
-		}
-		return slotQueue.filter(
-			(s) => placed.has(`${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`),
-		).length;
-	});
+	const placedSlotCount = $derived(slotQueue.length - unplacedSlots(slotQueue, shownPairings).length);
 
 	/* ── N.111, THE CLITIC SEAT ──────────────────────────────────────────
 	   A vowelless clitic the FILE seated alone on a sung pitch. Read off the
@@ -560,9 +559,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   DERIVED FROM THE INGESTED SCORE, so it costs one pipeline run per score
 	   rather than one per render. `buildUnderlayResolvers` already makes the
 	   same call on the same reconstruction. */
-	const cliticFolds = $derived(
-		ingestedScore ? findCliticFolds(ingestedScore.result.score, 1) : [],
-	);
+	const cliticFolds = $derived(wordScore ? findCliticFolds(wordScore, 1) : []);
 	/* WHICH FOLDS ARE ACTUALLY ON THE PAGE. It reported a sentence until
 	   N.108-5 removed the sentence; what still reads it is `blankUnderlay`
 	   below, which must blank a run only where the seat really landed. A fold
@@ -594,7 +591,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   run, because his deletion ruling leaves the hole where the word was.
 		   The rule and its DESK DEFAULT gate are `vacatedNotes`', where a test
 		   can reach them. */
-		for (const id of vacatedNotes(doc.pairings, eventIds, queueExhausted)) out.add(id);
+		for (const place of placesOf(eventIds)) for (const id of vacatedNotes(doc.pairings, idsOfPlace(eventIds, place), queueExhausted)) out.add(id); // a verse at a time: one with no seat keeps the file's words
 		return out.size > 0 ? out : undefined;
 	});
 
@@ -660,7 +657,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * (the rule `placeSyllableOnSelected` states).
 	 */
 	function handleClearPlacements(scope: ClearScope): void {
-		const next = clearPlacements(doc.pairings, placementNotes, selectedEventId, scope);
+		const next = clearPlacements(doc.pairings, placementNotes, wordNote, scope);
 		if (!next) return;
 		pushUndo({ kind: 'text', key: 'loupe.undo.cleared' });
 		doc.pairings = next;
@@ -683,13 +680,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	function handlePlaceFromHere(): void {
 		if (!ingestedScore || !selectedEventId) return;
 		flushText();
-		const parsed = ingestedScore.result.score;
+		const parsed = wordsOf(ingestedScore.result.score);
 		let next: PairingMap | null;
 		if (scoreText !== '' && sameWords(doc.inputText, scoreText)) {
 			const seated = seatScoreWords(parsed, doc.pairings, lines);
 			next = seated.seated > 0 ? rekeySeatsToLines(seatCliticFolds(parsed, seated.map), lines).map : null;
 		} else {
-			const placed = placeFromHere(doc.pairings, placementNotes, selectedEventId, slotQueue);
+			const placed = placeFromHere(doc.pairings, placementNotes, wordNote, slotQueue);
 			next = placed && seatCliticFolds(parsed, placed);
 		}
 		if (!next) return;
@@ -720,7 +717,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * the selection on.
 	 */
 	function placeSyllableOnSelected(slot: Slot): void {
-		const eventId = selectedEventId;
+		const eventId = wordNote;
 		if (!eventId) return;
 		const placed = placeSyllable(doc.pairings, eventIds, eventId, slot);
 		if (!placed) return;
@@ -731,7 +728,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		pushUndo({ kind: 'text', key: 'loupe.undo.placed' });
 		doc.pairings = placed;
 		const next = nextOpenSyllableTarget(placed, eventIds, eventId);
-		if (next) setCursor({ kind: 'entry', id: next });
+		if (next) setCursor({ kind: 'entry', id: versePlace.take(next) });
 	}
 
 	/**
@@ -755,7 +752,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * desk's old behaviour exactly.
 	 */
 	function handleNotePick(eventId: string, open = false): void {
-		setCursor({ kind: 'entry', id: eventId }); if (open && loupeAvailable) loupeOpen = true; // Enter on a note opens the Loupe (must-fix 6, `melody/note-keys.ts`)
+		setCursor({ kind: 'entry', id: versePlace.take(eventId) }); if (open && loupeAvailable) loupeOpen = true; // Enter on a note opens the Loupe (must-fix 6, `melody/note-keys.ts`)
 	}
 
 	/**
@@ -909,7 +906,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	});
 	barlineUi.attach({ mode: () => verbs.barline?.kind ?? null, act: () => verbs.handleBarline() });
 	keyUi.attach({ held: (id) => (id ? layer.heldKey(id) : verbs.heldKey), commit: (spec, id) => verbs.handleKeySignature(spec, id) });
-	tsUi.attach({ held: (id) => (id ? layer.heldBar(id) : verbs.heldBar), commit: (sig, through, id, rebar) => verbs.handleTimeSignature(sig, through, id, rebar) });
+	timeSignatureUi.attach({ held: (id) => (id ? layer.heldBar(id) : verbs.heldBar), commit: (sig, through, id, rebar) => verbs.handleTimeSignature(sig, through, id, rebar) });
 	const selectedEvent = $derived(verbs.selectedEvent);
 	const armedBase = $derived(verbs.armedBase);
 	const armedDots = $derived(verbs.armedDots);
@@ -999,8 +996,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		() => { if (isPhone) loupeOpen = false; stepAside(); }, // QUEUE 223: on a phone the drawer lowers, so the page shows. Lane 201: the Loupe lies over the ruler's own keys
 	);
 	// Row 48: the tempo control reads and writes the song's own tempo; the Insights sentence and the Input receipt open it.
-	tempoUi.bind(() => doc, () => correctedScore?.result.score);
-	clefUi.bind(() => doc, () => correctedScore?.result.score, () => (voiceCharacteristics?.rangeLow && voiceCharacteristics.rangeHigh ? { lowest: voiceCharacteristics.rangeLow, highest: voiceCharacteristics.rangeHigh } : undefined), () => voiceTypeChoice?.voiceType);
+	tempoUi.attach(() => doc, () => correctedScore?.result.score);
+	clefUi.attach(() => doc, () => correctedScore?.result.score, () => (voiceCharacteristics?.rangeLow && voiceCharacteristics.rangeHigh ? { lowest: voiceCharacteristics.rangeLow, highest: voiceCharacteristics.rangeHigh } : undefined), () => voiceTypeChoice?.voiceType);
 	/* N.92 mobile slice 2. A PHONE IS A SMALLEST-SIDE TEST, not a width test,
 	   and the two answer different questions. `isMobile` asks whether THIS
 	   frame is narrower than the page, which is what decides the fit and which
@@ -1096,13 +1093,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			const name = gapAnchorName;
 			return name === null
 				? t('loupe.gapHead', language)
-				: t('loupe.gap', language).replace('%s', name);
+				: fillSlots(t('loupe.gap', language), [name]);
 		}
 		/* A REST LEADS WITH THE WORD AND SHOWS NO PITCH, and the readout names the
 		   dot STATE in words ("Dotted quarter", row 133), which is what makes the
 		   cumulative cell honest: two dots and one dot are different durations. */
 		const parts = valueParts({ isRest: selectedIsRest, label: selectedLabel, base: selectedBase, dots: selectedDots, language, word: durationWord });
-		const p = selectedEventId ? shownPairings[selectedEventId] : undefined;
+		const p = wordNote ? shownPairings[wordNote] : undefined;
 		if (p && p.kind === 'syllable') parts.push(p.cyrillic);
 		return parts.join(' \u00b7 ');
 	});
@@ -1143,8 +1140,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const beat = !b
 			? undefined
 			: b.pulse === undefined
-				? t('loupe.beat', language).replace('%b', String(b.beat))
-				: t('loupe.beatPulse', language).replace('%b', String(b.beat)).replace('%p', String(b.pulse));
+				? fillSlots(t('loupe.beat', language), [b.beat])
+				: fillSlots(t('loupe.beatPulse', language), [b.beat, b.pulse]);
 		const parts = valueParts({ isRest: selectedIsRest, label: selectedLabel, base: selectedBase, dots: selectedDots, language, word: durationWord, beat });
 		return parts.join(' \u00b7 ');
 	});
@@ -1186,14 +1183,19 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   directly, `:1448-1461`, unaffected); only these placement-adjacent verbs
 	   now read it as unavailable there, which is the correct state for a note
 	   that can never carry a syllable of its own. */
-	const eventIds = $derived(syllableTargetIds(correctedLine));
+	const correctedWords = $derived(layer.score ? wordsOf(layer.score).vocalLine : correctedLine);
+	const eventIds = $derived(syllableTargetIds(correctedWords));
+	/** The verse being corrected, and the taken note as the placements name it there (strophic lane B, `score/verse-place.svelte.ts`). */
+	const versePlace = new VersePlace(() => correctedWords.map((ev) => ev.id));
+	const wordNote = $derived(versePlace.key(selectedEventId));
+	const loupePlace = $derived(wordNote ? placeOf(wordNote) : versePlace.place); // the verse whose words the Loupe shows
 
 	/* N.179: every sung note in order, for the scopes of Clear placements and for
 	   Place from here (`placement-scope.ts`). A tie's continuation is a note but
 	   not a syllable target. */
 	const placementNotes = $derived.by((): PlacementNote[] => {
 		const targets = new Set(eventIds);
-		return correctedLine.filter((ev) => ev.type !== 'rest').map((ev) => ({ id: ev.id, measureIndex: ev.measureIndex, target: targets.has(ev.id) }));
+		return correctedWords.filter((ev) => ev.type !== 'rest').map((ev) => ({ id: ev.id, measureIndex: ev.measureIndex, target: targets.has(ev.id) }));
 	});
 	const placementControls = $derived<PlacementControls>({
 		onclear: handleClearPlacements,
@@ -1202,14 +1204,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		canClear: Object.keys(doc.pairings).length > 0,
 		canFromHere: selectedEventId !== null && unplacedSlots(slotQueue, doc.pairings).length > 0,
 		break: breakControl(
-			{ text: doc.inputText, lines, slots: slotQueue, pairings: doc.pairings, selectedEventId, targetIds: eventIds },
-			{ push: pushUndo, write: (text) => handleInput(text, 'paste'), pairings: () => doc.pairings, select: (id) => setCursor({ kind: 'entry', id }) },
+			{ text: doc.inputText, lines, slots: slotQueue, pairings: doc.pairings, selectedEventId: wordNote, targetIds: eventIds },
+			{ push: pushUndo, write: (text) => handleInput(text, 'paste'), pairings: () => doc.pairings, select: (id) => setCursor({ kind: 'entry', id: versePlace.take(id) }) },
 		),
 	});
 
-	const dockShiftAnchor = $derived(
-		selectedEventId && eventIds.includes(selectedEventId) ? selectedEventId : null,
-	);
+	const dockShiftAnchor = $derived(wordNote && eventIds.includes(wordNote) ? wordNote : null);
 	const dockShiftDisabled = $derived(dockShiftAnchor === null);
 
 	/**
@@ -1229,9 +1229,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * the control, because the pill reads what it will take back.
 	 */
 	function handleMelisma(): void {
-		const id = selectedEventId;
+		const id = wordNote;
 		if (!id) return;
-		const result = toggleMelisma(doc.pairings, eventIds, id);
+		const result = toggleMelisma(doc.pairings, versePlace.reach(id, eventIds), id);
 		pushUndo({
 			kind: 'text',
 			key: result.set ? 'loupe.undo.melisma' : 'loupe.undo.melismaOff',
@@ -1240,9 +1240,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	/** Whether the taken note already carries the mark, for the toggle's state. */
-	const selectedMelisma = $derived(
-		selectedEventId ? doc.pairings[selectedEventId]?.kind === 'melisma' : false,
-	);
+	const selectedMelisma = $derived(wordNote ? doc.pairings[wordNote]?.kind === 'melisma' : false);
 
 	/**
 	 * Whether Melisma can act at all.
@@ -1256,12 +1254,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	function handleDockShift(scope: 'end' | 'nextOpen', direction: ShiftDirection): void {
 		const anchor = dockShiftAnchor;
 		if (anchor === null) return;
-		const fromIndex = eventIds.indexOf(anchor);
+		const reach = versePlace.reach(anchor, eventIds), fromIndex = reach.indexOf(anchor); // a shift stays in its verse
 		if (fromIndex === -1) return;
 		const result =
 			scope === 'end'
-				? shiftToEndOfLyric(doc.pairings, eventIds, fromIndex, direction)
-				: shiftToNextOpenNote(doc.pairings, eventIds, fromIndex, direction);
+				? shiftToEndOfLyric(doc.pairings, reach, fromIndex, direction)
+				: shiftToNextOpenNote(doc.pairings, reach, fromIndex, direction);
 		pushUndo({ kind: 'text', key: 'loupe.undo.lyrics' });
 		doc.pairings = result.map;
 	}
@@ -1387,7 +1385,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const targets = [...sheet.querySelectorAll('[data-hit], [data-verse-hit]')].map((el) => {
 			const r = el.getBoundingClientRect();
 			return {
-				id: (el.getAttribute('data-hit') ?? el.getAttribute('data-verse-hit') ?? '').replace(/~v\d+/, ''), // a later-pass copy names its source note
+				id: el.getAttribute('data-hit') ?? el.getAttribute('data-verse-hit') ?? '', // a later verse's copy names its verse
 				cx: r.left + r.width / 2,
 				cy: r.top + r.height / 2,
 				...tapBand(r.top, r.height, spaces),
@@ -1399,7 +1397,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   no Undo restores a lost place. */
 		const id = nearestTarget(targets, x, y);
 		if (!id) return;
-		setCursor({ kind: 'entry', id });
+		setCursor({ kind: 'entry', id: versePlace.take(id) });
 		loupeOpen = true;
 	}
 
@@ -1413,11 +1411,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	/* SWIPE DOWN, from anywhere on either, sends both away together (`loupe-swipe.svelte.ts`, moved out of this file in row 181 step 6, with the pointer count a pinch on the print strip needs). */
 	const swipe = new LoupeSwipe({ phone: () => isPhone, open: () => loupeOpen, dismiss: () => dismissLoupe() });
 
-	/* The loupe cannot stand without something to hold. Leaving the phone, the
-	   score document, or the selection closes it, so it never survives into a
-	   state where it would be drawing a measure nobody is working on. */
+	/* The loupe cannot stand without something to hold: leaving the score document
+	   or the selection closes it. Leaving the score document drops the selection
+	   too, or the arrow keys stay claimed on every page and a ring waits on MELODY. */
 	$effect(() => {
-		if (!loupeAvailable || !cursor) loupeOpen = false;
+		if (!loupeAvailable && cursor) dismissLoupe();
+		else if (!cursor) loupeOpen = false;
 	});
 
 	/* ONE SURFACE AT A TIME. Ruled by Dann 2026-08-26 on the deploy walk:
@@ -1474,6 +1473,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	/* N.153 stage 2: what the loupe will render a measure from. Raw, because it
 	   is a snapshot handed over whole and never mutated. Nothing reads it yet. */
 	let loupeBundle = $state.raw<LoupeRenderBundle | null>(null);
+	const verseBundle = $derived(bundleForVerse(loupeBundle, versePlace.place));
 	/* A FUNCTION DECLARATION, NOT AN INLINE ARROW. An arrow here is a new
 	   identity on every render of this file, and the pane reads this prop inside
 	   the effect that reports the rebuild, so a fresh identity would re-run that
@@ -1599,7 +1599,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   widen a reading drawer. MEASURED both ways; the numbers are in the
 	   ship-two memo. */
 	const drawerWidth = $derived(
-		destination === 'studio' && selectedWord ? calculateDrawerWidth(selectedWord) : 520
+		destination === 'studio' && selectedWord ? calculateDrawerWidth(selectedWord, innerWidth.current) : DRAWER_WIDTH
 	);
 	/* WHAT THE LOUPE MUST STAND CLEAR OF, on each modality.
 
@@ -1844,10 +1844,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			lines = result;
 			// Update selected word to reflect new pipeline results
 			if (selectedWord) {
-				// On a derived poem the selection lives in `derivedLines`, which
-				// has already recomputed from the marks this run was asked for.
-				const shown = result.length > 0 ? result : derivedLines;
-				const newWord = shown[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
+				// The Poem's word is read from the Poem. On a derived poem the selection lives
+				// in `derivedLines`, already recomputed from the marks this run was asked for.
+				const from = shown === 'poem' ? poemLines : result.length > 0 ? result : derivedLines;
+				const newWord = from[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
 				if (newWord) selectedWord = newWord;
 			}
 		} catch (e: unknown) {
@@ -1879,6 +1879,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 */
 	function resetSessionState() {
 		resetTranscriptionView();
+		setCursor(null); // the outgoing song's note
 		lyricsMarks.clear();
 		transcribedGrid = [];
 	}
@@ -1971,13 +1972,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			if (
 				waiting === ingestedScore &&
 				lines.length > 0 &&
-				sameWords(doc.inputText, scoreWordsText(collectScoreWords(waiting.result.score, 1)))
+				sameWords(doc.inputText, wordLineText(wordsOf(waiting.result.score)))
 			) {
 				/* N.161b. NOT `seatFilledPoem`: the singer can place by hand
 				   while the dictionary loads, and its fold would rewrite them.
 				   `seatWaitingScore` fills empty notes only, and folds only a
 				   map with no syllable in it (`waiting-seat.ts`). */
-				doc.pairings = seatWaitingScore(waiting.result.score, doc.pairings, lines);
+				doc.pairings = seatWaitingScore(wordsOf(waiting.result.score), doc.pairings, lines);
 				queueMicrotask(() => adoptPoemLines('paste')); // after this run ends, never inside it
 			}
 		}
@@ -1996,7 +1997,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   `seatFilledPoem` (N.144) where the field still holds the score's own
 		   words verbatim. */
 		if (ingestedScore && shouldSeatFirstTranscription(doc.pairings, true)) {
-			const parsed = ingestedScore.result.score;
+			const parsed = wordsOf(ingestedScore.result.score);
 			if (scoreText !== '' && sameWords(doc.inputText, scoreText)) {
 				seatFilledPoem(ingestedScore);
 			} else {
@@ -2230,8 +2231,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   the word Text shows. A mark that changes the sound re-runs the shown text:
 	   Lyrics through `runPipeline`, the poem through its derived lines, from
 	   which the selected word is read afresh. */
-	const selectedKey = () => `${selectedWord!.lineIndex}-${selectedWord!.wordIndex}`;
-	const selectedWordKey = $derived(selectedWord ? `${selectedWord.lineIndex}-${selectedWord.wordIndex}` : null); // the page and the reading view mark the same word (lane 164)
+	const selectedKey = () => keyOfWord(selectedWord!.lineIndex, selectedWord!.wordIndex);
+	const selectedWordKey = $derived(selectedWord ? keyOfWord(selectedWord.lineIndex, selectedWord.wordIndex) : null); // the page and the reading view mark the same word (lane 164)
 	function rerunShown(): void {
 		if (shown === 'lyrics') return runPipeline();
 		const word = selectedWord && poemLines[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
@@ -2252,7 +2253,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// The song's gloss maps, for the text shown (lyrics or poem), and a write back to them.
 	const songGlosses = (): [typeof doc.glossOverrides, typeof doc.glossAnchors] => shown === 'poem' ? [doc.publishedGlosses, doc.publishedGlossAnchors] : [doc.glossOverrides, doc.glossAnchors];
 	const setSongGlosses = (next: ReturnType<typeof songGlosses>) => { if (shown === 'poem') [doc.publishedGlosses, doc.publishedGlossAnchors] = next; else [doc.glossOverrides, doc.glossAnchors] = next; };
-	function handleStressAssign(syllableIndex: number | null, source = '') { // null: back to the dictionary's stress
+	function handleStressAssign(...[syllableIndex, source]: [number, UserStressSource] | [null]) { // null: back to the dictionary's stress
 		if (selectedWord) claimDerivedPoem();
 		if (!selectedWord) return;
 		setSongGlosses(glossesForReading(...songGlosses(), selectedKey(), selectedWord, syllableIndex)); // a chosen meaning goes with its reading
@@ -2271,7 +2272,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		rerunShown();
 	}
 	// ── Character-level ё toggle handler ─────────────────────────
-	function handleYoCharToggle(charIndex: number, source: string | null) {
+	function handleYoCharToggle(charIndex: number, source: UserStressSource | null) {
 		if (!selectedWord) return;
 		claimDerivedPoem();
 		if (!selectedWord) return;
@@ -2280,7 +2281,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	// ── Per-word syllable override handler, and its removal (a null override) ──
 	function handleSyllableOverride(lineIndex: number, wordIndex: number, override: SyllableOverride | null) {
-		marks.setSyllable(`${lineIndex}-${wordIndex}`, override);
+		marks.setSyllable(keyOfWord(lineIndex, wordIndex), override);
 	}
 	// ── Per-word gloss override handler ───────────────────────────
 	function handleGlossOverride(gloss: string | null) {
@@ -2488,7 +2489,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	let transcribedText = $state<string | null>(null);
 
 	// Row 108 C: where the music ends a phrase, read from the TRANSCRIBED text, never `doc.inputText` (it changes per key).
-	const phraseEnds = $derived(ingestedScore ? musicPhraseEnds(ingestedScore.result.score, doc.pairings, wordGrid(transcribedText ?? '')) : undefined);
+	const phraseEnds = $derived(ingestedScore ? musicPhraseEnds(wordsOf(ingestedScore.result.score), doc.pairings, wordGrid(transcribedText ?? '')) : undefined);
 	let lastPhraseEndsKey = '';
 	$effect(() => { const key = phraseEndsKey(phraseEnds); untrack(() => { if (shouldRerunForPhraseEnds(lastPhraseEndsKey, key, transcribedText, doc.inputText, lines.length > 0)) { runPipeline(); const fresh = refreshPairings(doc.pairings, buildSlotQueue(lines)); if (Object.keys(fresh).some((k) => fresh[k] !== doc.pairings[k])) doc.pairings = fresh; } lastPhraseEndsKey = key; }); });
 
@@ -2551,7 +2552,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			{
 				poem: doc.inputText,
 				transcribedText,
-				dictionaryReady: !loaderState.isLoading && loaderState.entryCount > 0,
+				dictionaryReady: isDictionaryReady(loaderState),
 			},
 			how,
 		);
@@ -2593,8 +2594,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   re-trigger the effect that wrote it; nothing about the poem or the
 	   pairings is a dependency, and a singer typing does not reach this. */
 	$effect(() => {
-		const ready = !loaderState.isLoading && loaderState.entryCount > 0;
-		if (!ready) return;
+		if (!isDictionaryReady(loaderState)) return;
 		untrack(() => {
 			if (!transcribeWhenDictionaryReady) return;
 			transcribeWhenDictionaryReady = false;
@@ -2607,11 +2607,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		file: File,
 		origin: 'upload' | 'restore',
 		page?: PageProvenance,
-		scan?: { file: File; reading: KeptReading },
+		scan?: { file: File; reading: KeptReading; poem?: string },
 	): Promise<void> {
 		const home = doc;
 		// The singer opened another song in this very moment: it waits for its own (`late-arrival.ts`).
-		const leftHome = (): boolean => origin === 'upload' && (switching || doc !== home) && (void arriveLate(home.id, { kind: 'score', file: scan?.file ?? file, reading: scan?.reading }, nextDrop(), true), true);
+		const leftHome = (): boolean => origin === 'upload' && (switching || doc !== home) && (void arriveLate(home.id, { kind: 'score', file: scan?.file ?? file, reading: scan?.reading, poem: scan?.poem }, nextDrop(), true), true);
 		if (leftHome()) return;
 		arrivalPage = page ?? null;
 		arrivalScan = scan ?? null;
@@ -2635,26 +2635,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			applyArrival(ingested, file, origin, false);
 			return;
 		}
-		const eventIds = ingested.result.score.vocalLine.filter((ev) => ev.type !== 'rest').map((ev) => ev.id);
-		const present = new Set(eventIds);
-		const stored = Object.keys(doc.pairings);
-		const orphaned = stored.filter((id) => !present.has(id)).length;
-
-		let incoming = '';
-		try {
-			incoming = await fingerprintVocalLine(ingested.result.score.vocalLine);
-		} catch {
-			// No fingerprint means no evidence, and an unprovable suspicion must
-			// not stand between a singer and their score.
-		}
+		const { incoming, orphaned, total, decision } = await weighArrival(ingested.result.score.vocalLine, wordsOf(ingested.result.score).vocalLine, doc);
 		if (leftHome()) return;
-		const decision = incoming
-			? arrivalDecision({
-					storedFingerprint: doc.source?.fingerprint,
-					incomingFingerprint: incoming,
-					orphanCount: orphaned,
-				})
-			: 'attach';
 
 		// DESIGN §2.6, SECOND BRANCH. From a NEUTRAL state, which is what New
 		// song creates, an arriving score is checked against the library before
@@ -2663,7 +2645,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// mutated until they give one. A song that already has a score is not
 		// neutral, and that path is `arrivalDecision`'s, untouched.
 		if (doc.source === null) {
-			const matches = await recognize(library.plural, incoming, doc.id); if (leftHome()) return;
+			const matches = await recognize(library.plural, incoming, doc.id);
+			if (leftHome()) return;
 			const match = matches[0];
 			if (match) {
 				void askToReplace(
@@ -2682,10 +2665,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 
 		if (decision === 'ask') {
-			pendingArrival = { ingested, file, orphaned, total: stored.length };
+			pendingArrival = { ingested, file, orphaned, total };
 			void askToReplace(
 				t('replace.title', language),
-				t('replace.body', language).replace('%s', String(orphaned)).replace('%s', String(stored.length)),
+				fillSlots(t('replace.body', language), [orphaned, total]),
 				[
 					{
 						label: t('replace.replace', language),
@@ -2738,7 +2721,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * would rewrite that placement. It spends through `seatWaitingScore`.
 	 */
 	function seatFilledPoem(ingested: IngestedScore): void {
-		const parsed = ingested.result.score;
+		const parsed = wordsOf(ingested.result.score);
 		doc.pairings = rekeySeatsToLines(seatCliticFolds(parsed, seatScoreWords(parsed, doc.pairings, lines).map), lines).map;
 	}
 
@@ -2751,7 +2734,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * this is step 3's behaviour exactly, unchanged.
 	 */
 	/** A scan homr read, as it arrived: stored as the source with its reading beside it (`attachUploadedSource`). */
-	let arrivalScan: { file: File; reading: KeptReading } | null = null;
+	let arrivalScan: { file: File; reading: KeptReading; poem?: string } | null = null;
 
 	async function applyArrival(
 		ingested: IngestedScore,
@@ -2759,6 +2742,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		origin: 'upload' | 'restore',
 		replaceWholeSong: boolean,
 	): Promise<void> {
+		const poem = arrivalScan?.poem; // row 112: the poem printed in the score, which goes to Poem last, once the staves' words have theirs
 		if (replaceWholeSong) {
 			doc.pairings = {};
 			/* N.160 step 3. The seats are cleared, so the seated text restarts
@@ -2840,10 +2824,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   questioned". ONE EXCEPTION, N.204: a scan read again whose words nobody has touched is seated as a new one (`saved-scan-seat.ts`). */
 		const again = seatAgain({ text: doc.inputText, poem: doc.publishedPoem, pairings: doc.pairings, marked: doc.lyricsMarked }, ingested.before, ingested.result);
 		if (again) doc.pairings = {};
-		const fillText =
-			again || (origin === 'upload' && !noLyrics && doc.inputText.trim() === '')
-				? scoreWordsText(collectScoreWords(ingested.result.score, 1))
-				: '';
+		// Strophic lane B: every written-out verse. A song that holds verse 1's words verbatim, saved before the others came with them, takes them on a new drop.
+		const every = wordLineText(wordLine(ingested.result.score)), first = scoreWordsText(collectScoreWords(ingested.result.score, 1));
+		const fillText = again ? again.words : origin === 'upload' && !noLyrics && (doc.inputText.trim() === '' || (every !== first && sameWords(doc.inputText, first))) ? every : '';
 		if (again) handleInput(again.words);
 		else if (fillText !== '') { handleInput(fillText); inputViews.land('lyrics', doc.publishedPoem.trim() === ''); void poemOffer.offer(fillText); /* POEM LIBRARY: a file's or a scan's words are an arrival */ }
 		// ROW 109 B: a score with no words onto an empty Lyrics takes the poem's text, and the seat below runs on it.
@@ -2864,13 +2847,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// as belonging to a note the score no longer has. `syllableTargetIds`
 		// narrows further, for `firstPass` alone: a tie's continuation may
 		// never begin a syllable (`pairings.ts`).
-		const rekeyed = rekeyOnArrival(doc.pairings, ingested.result.score.vocalLine, () => file.text()); // row 93, before the merge counts orphans
+		const rekeyed = rekeyOnArrival(doc.pairings, wordsOf(ingested.result.score).vocalLine, () => file.text()); // row 93, before the merge counts orphans
 		doc.pairings = (rekeyed instanceof Promise ? await rekeyed : rekeyed).map;
-		const foldOnArrival = shouldFoldOnArrival(doc.pairings);
-		const merged = mergeOnUploadObserving(doc.pairings, ingested.result.score.vocalLine, buildSlotQueue(lines), noLyrics);
-		doc.pairings = withExtenderMelismas(merged.map, ingested.result.warnings); // row 181: the print's extender line is a melisma here too
+		const foldOnArrival = shouldFoldOnArrival(doc.pairings), arrived = wordsOf(ingested.result.score);
+		const merged = mergeOnUploadObserving(doc.pairings, arrived.vocalLine, buildSlotQueue(lines), noLyrics);
+		doc.pairings = withExtenderMelismas(merged.map, withLaterExtenders(ingested.result.warnings, arrived)); // row 181: the print's extender line is a melisma here too
 		// N.157: a replacement re-derives its seats (`replace-seat.ts`); a restore or a first upload does not.
-		const reseated = origin === 'upload' && !foldOnArrival ? reseatOnReplace(doc.pairings, ingested.result.score, lines) : null;
+		const reseated = origin === 'upload' && !foldOnArrival ? reseatOnReplace(doc.pairings, arrived, lines) : null;
 		if (reseated) doc.pairings = reseated.map;
 		/* N.111 increment 3, RULED BY DANN 2026-09-04: Ilya seats a vowelless
 		   clitic with its host HERE, at ingest, with no proposal and no button.
@@ -2882,7 +2865,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   not: the fold reads the score alone, and whenever `isCliticSeated`
 		   read a stored seat as unseated it rewrote the run from «в» to the
 		   end, up to 60 decided notes, on a plain reload. */
-		if (foldOnArrival) doc.pairings = seatCliticFolds(ingested.result.score, doc.pairings);
+		if (foldOnArrival) doc.pairings = seatCliticFolds(arrived, doc.pairings);
 		// Kept, never dropped, and reported as a count.
 		orphanedCount = reseated?.orphaned ?? merged.orphaned.length; if (origin === 'upload') loupePrint.arrived(); // row 181 step 6: the Loupe opens itself once, on a dropped scan with bars to check
 		/* N.134, RULED BY DANN 2026-09-14: the words the box was just filled with
@@ -2903,6 +2886,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			else scoreSeatWaiting = ingested;
 		}
 		if (again) { adoptPoemLines('paste'); handleInput(again.corrected(doc.inputText)); } // the poem's lines, then its corrections
+		if (poem) handlePoemPage(poem);
 	}
 
 	/* ── N.67 step 5: the binder ────────────────────────────────────── */
@@ -2923,13 +2907,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// flag as it decides, which is what makes "once" survive a reload.
 	let bootLines = $state<NoticeLine[]>([]);
 	const storageLines = $derived(
-		drawerNotices({
+		splitNotices(drawerNotices({
 			boot: bootLines,
 			saveFailure: doc.saveFailure,
 			loadFailure: doc.loadFailure,
 			reading: storageReading,
 			profileSaveFailure: profileSave.failure,
-		}),
+		})),
 	);
 	$effect(() => {
 		// A REAL FIGURE OR NONE: the numbers worth showing are from the moment a write refused.
@@ -2989,7 +2973,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			binderError = t(result.unread > 0 ? 'song.readFailed' : 'binder.err.damaged', language);
 			return;
 		}
-		if (result.unread > 0) binderNotice = t(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany', language).replace('%s', String(result.unread));
+		if (result.unread > 0) binderNotice = fillSlots(t(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany', language), [result.unread]);
 		const url = URL.createObjectURL(new Blob([result.bytes as BlobPart], { type: 'application/zip' }));
 		const anchor = document.createElement('a');
 		anchor.href = url;
@@ -3047,8 +3031,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		return new Promise((resolve) => {
 			collisionResolve = resolve;
 			void askToReplace(
-				t(`${prefix}.title`, language).replace('%s', name),
-				t(`${prefix}.body`, language).replace('%s', mineAt.slice(0, 10)).replace('%s', theirsAt.slice(0, 10)),
+				fillSlots(t(`${prefix}.title`, language), [name]),
+				fillSlots(t(`${prefix}.body`, language), [mineAt.slice(0, 10), theirsAt.slice(0, 10)]),
 				[
 					{ label: k('take'), destructive: true, run: () => settleCollision('take') },
 					{ label: k('both'), run: () => settleCollision('both') },
@@ -3101,7 +3085,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// Ilya 2027: then the voices, glossary, and IPA preferences, by `backup.ts`'s rules (it adds and never quietly overwrites).
 		const kept = await restoreSettings({ settings: read.settings, storage: deviceStorage(), ask: askVoiceCollision, newId: newVoiceId });
 		if (outcome.failed || kept.failed) binderError = t('songs.err.write', language);
-		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [t(n.key, language).replace('%s', String(n.count))] : []));
+		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [fillSlots(t(n.key, language), [n.count])] : []));
 		binderNotice = said.length > 0 ? said.join(' ') : binderError ? null : t('binder.importedPlain', language);
 		if (kept.glossaryAdded > 0) glossary.reload();
 		if (kept.voicesChanged) voiceEpoch += 1; // the voice panel reads its store once, so it is remounted on the new one
@@ -3135,10 +3119,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	const songRows = $derived(
 		libraryRows(
-			songs, doc.summary, t('songs.untitled', language),
-			// N.67 step 6: a song that cannot be written to keeps its STORED name
-			// in the list, never the live one, which for a damaged record is a name
-			// the page invented and can never save.
+			withWaitingNames(songs), doc.summary, t('songs.untitled', language),
+			// N.67 step 6: a song that cannot be written to keeps its STORED name in the list, never the live one, which for a damaged
+			// record is a name the page invented and can never save.
 			doc.readOnly,
 		),
 	);
@@ -3181,12 +3164,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (id === doc.id || switching) return;
 		switching = true;
 		try {
+			// The next song is read while this one is still open: what the singer typed meanwhile used to go to a closed document.
+			const next = await SongDocument.open(library, id), bytes = await library.loadSource(id);
 			await doc.flush(); // A song whose last write was refused stays open: its work is nowhere but on this page (N.204 unit m, D6).
-			if (doc.saveFailure && leaving === 'saved') { libraryError = t('songs.err.write', language); sections.reveal(BAND_IDS.repertoire); return; }
+			if (doc.saveFailure && leaving === 'saved') { await next.close(); libraryError = t('songs.err.write', language); sections.reveal(BAND_IDS.repertoire); return; }
 			libraryError = null; undoHistory.clear(); await doc.close();
 			writeActiveSongId(localStorage, id);
-			const next = await SongDocument.open(library, id);
-			const bytes = await library.loadSource(id);
 			// Everything belonging to the OUTGOING song, dropped before the new
 			// document lands, so nothing of one song is ever drawn against the
 			// other's music.
@@ -3270,7 +3253,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (!row) return;
 		void askToReplace(
 			t('songs.deleteTitle', language),
-			t('songs.deleteBody', language).replace('%s', row.label),
+			fillSlots(t('songs.deleteBody', language), [row.label]),
 			[
 				{ label: t('songs.deleteConfirm', language), destructive: true, run: () => void commitDelete(id) },
 				{ label: t('binder.exportFirst', language), run: () => void handleExport(id), keepOpen: true },
@@ -3955,7 +3938,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     import. It was the Piece group's contents; REPERTOIRE is the
 			     first band now. -->
 			{#snippet repertoireGroup()}
-				<RootPanel
+				<RepertoirePanel
 					{language}
 					onexport={() => void handleExport()}
 					onimport={() => importInputEl?.click()}
@@ -3993,7 +3976,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					{wordCount}
 					lineCount={poemLineCount}
 					{hasResults}
-					isMobile={isPhone}
 					score={ingestedScore ? { fileName: ingestedScore.fileName } : null}
 					poemFromScore={poemFromScore || derivedPoem !== ''}
 					onfile={(file) => void uploaderEl?.take(file)}
@@ -4045,7 +4027,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 									songId={doc.id}
 								/>
 							{/key}
-							{#if readerNoticeKey(ingestedScore?.result.score.source.origin) && !scanBanners.isDismissed('upload.banner.reader', '')}<ScanBanner noticeKey="upload.banner.reader" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.reader', '')} />{/if}{#if noLyricsFile}
+							{#if readerNoticeKey(ingestedScore?.result.score.source.origin) && !scanBanners.isDismissed('upload.banner.reader', '')}<ScanBanner noticeKey="upload.banner.reader" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.reader', '')} />{/if}{#if otherLinesKey(ingestedScore?.result.warnings) && !scanBanners.isDismissed('upload.banner.otherLines', '')}<ScanBanner noticeKey="upload.banner.otherLines" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.otherLines', '')} />{/if}{#if noLyricsFile}
 								<!-- N.55a's courtesy message (Dann, E.47). It lives in the
 								     DRAWER and not on the page because it names the FILE, and
 								     a file name dates a printed study sheet to an export
@@ -4072,7 +4054,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				<AnalysisStation {loaderState} {language} {showInspector}>
 				{#snippet consoleContent()}
 					{#if selectedWord}
-						{@const wordKey = `${selectedWord.lineIndex}-${selectedWord.wordIndex}`}
+						{@const wordKey = keyOfWord(selectedWord.lineIndex, selectedWord.wordIndex)}
 						{@const wordYoToggles = (() => {
 							const prefix = `${wordKey}-`;
 							const m = new Map<number, import('$lib/types').YoToggle>();
@@ -4225,7 +4207,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						     palette this re-cut replaces. -->
 						{#if orphanCount > 0}
 							<p>
-								{t('notation.orphans', language).replace('%s', String(orphanCount))}
+								{fillSlots(t('notation.orphans', language), [orphanCount])}
 							</p>
 						{/if}
 					{/if}
@@ -4235,7 +4217,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						     the score just uploaded. Twins the drift surface in
 						     restraint, and unstyled on purpose like its neighbours. -->
 						<p>
-							{t('station.orphaned', language).replace('%s', String(orphanedCount))}
+							{fillSlots(t('station.orphaned', language), [orphanedCount])}
 						</p>
 					{/if}
 					<!-- START PLACEMENT OVER LEFT THIS BLOCK, N.114b item 3, RULED BY
@@ -4253,17 +4235,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     unreadable record, and a record from a newer Ilya. WHICH
 					     sentences and in WHAT ORDER is `notices.ts`, where a gate can
 					     reach it. Unstyled on purpose, matching its neighbours. -->
-					{#each storageLines as line}
+					{#each storageLines.quiet as line}
 						<p>{fillNotice(t(line.key, language), line.args)}</p>
 					{/each}
-					{#if doc.remoteChange}
-						<!-- N.67 step 1, socket §4.1. Last-write-wins WITH the notice.
-						     A clean tab reloads silently and never reaches here; this
-						     is only the tab that had unsaved work, and its work is
-						     kept. Placed beside the storage notice because that is
-						     where storage speaks today. -->
-						<p>{t('storage.otherTab', language)}</p>
-					{/if}
 					</div>
 				{/if}
 			{/snippet}
@@ -4280,7 +4254,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		     above the sheet, on every display. It is the cure for audit finding
 		     F4: with the tab bar living inside the drawer, closing the drawer
 		     took every destination with it. -->
+		<ReadingWait {activeTab} {language} />
 		<DeskHead {activeTab} {language} ontabchange={handleTabChange} />
+		<!-- `storage.otherTab` (N.67 step 1, socket §4.1): last write wins WITH the notice. A clean tab reloads silently; only the tab that had unsaved work, kept, says so. -->
+		<SaveNotices {language} lines={doc.remoteChange ? [...storageLines.urgent, { key: 'storage.otherTab' }] : storageLines.urgent} />
 		{#if destination === 'studio' && studioDocument === 'text'}
 			<!-- ONE Paper, rendered from one snippet in both branches. Two call
 			     sites for the same component drift, and a drifted prop list here
@@ -4368,7 +4345,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				{drawnUnderlay}
 				{blankUnderlay}
 				onnotepick={handleNotePick}
-				{selectedEventId}
+				selectedEventId={versePlace.pageId(selectedEventId)}
 				formants={voiceFormants}
 				voiceName={voiceName}
 				characteristics={voiceCharacteristics}
@@ -4477,6 +4454,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			onrestore={handleRestoreNote}
 			grace={verbs.graceCells}
 			marks={verbs.markCells}
+			parens={verbs.parensCell}
 			{restoreAvailable}
 			placed={placedSlotCount}
 			total={slotQueue.length}
@@ -4492,14 +4470,14 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 {#if loupeAvailable && loupeOpen && cursor}
 	<Loupe
 		open={loupeOpen}
-		measureLabel={heldMeasureLabel}
+		measureLabel={loupePlace > 1 && heldMeasureLabel ? t('markup.verseTag', language).replace('%m', heldMeasureLabel).replace('%v', String(loupePlace)) : heldMeasureLabel}
 		noteLine={loupeNoteLine}
 		measureIndex={heldMeasureIndex}
 		ownIds={held.ids}
 		nextIds={held.nextIds}
 		{selectedEventId} {gapAfter}
 		revision={pageRevision}
-		bundle={loupeBundle}
+		bundle={verseBundle}
 		{language}
 		fill={heldFill}
 		meter={heldMeter}
@@ -4508,8 +4486,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		onpickgap={handleLoupePickGap}
 		dockInset={loupeInset}
 		{isPhone}
-		slots={slotQueue}
-		pairings={shownPairings}
+		slots={slotsOfPlace(slotQueue, shownPairings, loupePlace)}
+		pairings={pairingsOfPlace(shownPairings, loupePlace, new Set(eventIds))}
 		onplace={placeSyllableOnSelected}
 		placement={placementControls}
 		syllablesOpen={loupePanel.open}
@@ -4628,7 +4606,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		margin: auto;
 		max-width: 32rem;
 		padding: 1.25rem 1.5rem;
-		border: 1px solid var(--stone-600, #57534e);
+		border: 1px solid var(--stone-600);
 		border-radius: var(--float-radius);
 		background: var(--paper-cream, #f5f0e6);
 		color: var(--ink-primary, #1a1612);
@@ -4670,7 +4648,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-weight: 600;
 		color: var(--ink-secondary);
 		background: var(--control-surface);
-		border: 1px solid var(--stone-600, #57534e);
+		border: 1px solid var(--stone-600);
 		border-radius: 999px;
 		cursor: pointer;
 	}
@@ -5484,14 +5462,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		padding: 0.25rem;
 	}
 
-	/* N.53 raised the toast to clear the fixed tab bar it was sitting on:
-	   the bar was bottom 0, height 56px, z-index 50, and the toast at bottom
-	   1.25rem covered its upper 36px. N.73 S1 deleted the bar, so the
-	   clearance has nothing left to clear and the toast sits where the phone
-	   has room for it. */
+	/* The phone's DRAWER pull is fixed at the bottom, 44 px tall (`Drawer.svelte`
+	   `.drawer-pull`): the toast stands clear above it. */
 	@media (max-width: 767px) {
 		.update-toast {
-			bottom: 0.75rem;
+			bottom: calc(44px + 0.75rem);
 		}
 	}
 

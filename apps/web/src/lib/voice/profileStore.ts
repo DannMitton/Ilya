@@ -38,7 +38,7 @@ import type { TakeRecord } from './takes';
 import type { Vowel, CalibratedFormant, VoiceCharacteristics, VoiceType } from './engine/types';
 import type { FryRangeVerdict } from './engine/readiness';
 import { isSung } from './engine/sung';
-import type { Outcome } from '$lib/library/types';
+import { storageFailure, type Outcome } from '$lib/storage-outcome';
 import { profileSave } from './profile-save.svelte';
 
 /**
@@ -163,7 +163,7 @@ export function assignToVoice(v: StoredVoice, patch: Partial<VoiceTypeChoice & P
  * date, so its first edit does not move the date Insights prints.
  */
 export function touchVoice(v: StoredVoice): void {
-	v.calibratedAt ??= v.updatedAt;
+	if (hasAnyReadings(v.formants)) v.calibratedAt ??= v.updatedAt;
 	v.updatedAt = new Date().toISOString();
 }
 
@@ -210,6 +210,19 @@ export function duplicateVoice(from: StoredVoice, name: string, formants: Stored
 	const now = new Date().toISOString();
 	const { takes: _takes, ...kept } = structuredClone(from);
 	return { ...kept, id: newVoiceId(), name, formants, createdAt: now, updatedAt: now, calibratedAt: from.calibratedAt ?? from.updatedAt };
+}
+
+/** The name, or the name with the first free number after it where another voice already has it ("Anna 2"), so no two rows read alike. */
+export function freeVoiceName(name: string, voices: readonly Pick<StoredVoice, 'id' | 'name'>[], own?: string): string {
+	const same = (n: string) => voices.some((v) => v.id !== own && v.name.trim().toLocaleLowerCase() === n.trim().toLocaleLowerCase());
+	let free = name.trim();
+	for (let n = 2; same(free); n++) free = `${name.trim()} ${n}`;
+	return free;
+}
+
+/** The voice to stand on once the one at `at` is deleted: the next in the list, or the last where it was the last. */
+export function voiceAfterDelete<T>(left: readonly T[], at: number): T {
+	return left[Math.min(at, left.length - 1)];
 }
 
 /** A collision-safe id; crypto.randomUUID with a time-random fallback. */
@@ -344,13 +357,6 @@ function write(store: ProfileStore): Outcome {
 		s.setItem(KEY, JSON.stringify(store));
 		return { ok: true };
 	} catch (err) {
-		// The same test as `reasonFor` in `library/driver.ts`, copied rather than
-		// imported so the voice folder does not depend on the vault's driver.
-		return {
-			ok: false,
-			reason: err instanceof DOMException && (err.name === 'QuotaExceededError' || err.code === 22)
-				? 'quota-exceeded'
-				: 'write-failed',
-		};
+		return { ok: false, reason: storageFailure(err) };
 	}
 }

@@ -86,8 +86,6 @@
 		 */
 		onflush: () => void;
 		onclear: () => void;
-		/** N.70's ruling arrives with the picker it governs; see `acceptList`. */
-		isMobile?: boolean;
 		/** The transcription's own count, shown once there has been one. */
 		wordCount: number;
 		/**
@@ -141,7 +139,6 @@
 		oninput,
 		onflush,
 		onclear,
-		isMobile = false,
 		wordCount,
 		lineCount,
 		hasResults,
@@ -186,9 +183,8 @@
 	 * every refusal is named. This only changes which files the picker will let
 	 * a singer point at.
 	 *
-	 * NAMED CONSEQUENCE: `isMobile` is a WIDTH test, not an iOS test, so a
-	 * narrow desktop window also gets the unfiltered picker. Accepted rather
-	 * than inventing a second detector.
+	 * The test is the POINTER, the one `IntakeCamera` reads. It was a width, so
+	 * every laptop under 1400 px got the unfiltered picker (N.204 g-4.12).
 	 *
 	 * N.108 increment 4: THERE IS ONE PICKER NOW and this rule governs it, as
 	 * it governed the two before. The photograph picker that carried the same
@@ -197,7 +193,7 @@
 	 * a coarse one, which is the whole of N.70.
 	 */
 	const ACCEPT = `.mnx,.json,.xml,.musicxml,.mxl,.musx,.mscz,.pdf,image/*,${POEM_ACCEPT}`;
-	const acceptList = $derived(isMobile ? undefined : ACCEPT);
+	const acceptList = $derived(pointer.coarse ? undefined : ACCEPT);
 
 	let dragging = $state(false);
 	let views = $state<ReturnType<typeof IntakeViews> | undefined>(undefined);
@@ -498,7 +494,7 @@
 	</div>
 
 	{#if showWarning}
-		<p class="char-warning">{charCount.toLocaleString()} {t('input.warning', language)}</p>
+		<p class="char-warning">{charCount.toLocaleString(language === 'fr' ? 'fr-CA' : 'en-CA')} {t('input.warning', language)}</p>
 	{/if}
 
 	<!-- THE SCORE ENGINE'S ANSWERS, and nothing else: `ScoreUploader` draws

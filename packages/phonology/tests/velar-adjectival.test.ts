@@ -1,9 +1,10 @@
 /** Lane 191: the Stage reading [ɨj] is the adjective's ending only (`src/velar-adjectival.ts`; Grayson 2012, pp. 301-303). */
+import { setDictionary } from '@ilya/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, transcribeWord } from '../src/index';
+import { transcribeWord } from '../src/index';
 
 beforeAll(() => {
-  setStressDictionary({
+  setDictionary({
     'великий': { s: 1, p: 'adj', l: 'великий' }, 'долгий': { s: 0, p: 'adj', l: 'долгий' }, 'тихий': { s: 0, p: 'adj', l: 'тихий' },
     'всякий': { s: 0, p: 'det', l: 'всякий' }, 'некий': { s: 0, p: 'pron', l: 'некий' }, 'пегий': { s: 0, p: 'adj', l: 'пегий' },
     'дворецкий': { s: 1, p: 'noun', l: 'дворецкий' },

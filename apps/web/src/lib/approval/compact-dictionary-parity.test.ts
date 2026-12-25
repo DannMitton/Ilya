@@ -28,8 +28,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { GraysonEngine, setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { CompactDictionary, compactDictionaryRecord, getLemmaGloss, lookupFullEntry, setGlossDictionary } from '@ilya/dictionary';
+import { GraysonEngine } from '@ilya/phonology';
+import { CompactDictionary, compactDictionaryRecord, getLemmaGloss, lookupFullEntry, setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { installHomographEntries } from '$lib/loader';
 
 const DATA_DIR = join(__dirname, '../../../static/data');
@@ -71,8 +71,7 @@ beforeAll(() => {
 }, 120_000);
 
 afterAll(() => {
-	setStressDictionary({});
-	setGlossDictionary({});
+	setDictionary({});
 	plain = {};
 });
 
@@ -83,11 +82,9 @@ function compare(words: Iterable<string>): { checked: number; mismatches: string
 	let checked = 0;
 	for (const word of words) {
 		checked++;
-		setStressDictionary(plain);
-		setGlossDictionary(plain);
+		setDictionary(plain);
 		const before = answers(word);
-		setStressDictionary(record);
-		setGlossDictionary(record);
+		setDictionary(record);
 		const after = answers(word);
 		if (before !== after && mismatches.length < 20) mismatches.push(`${word}\n  plain:  ${before}\n  reader: ${after}`);
 	}

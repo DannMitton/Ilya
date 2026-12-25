@@ -18,8 +18,9 @@
  */
 import type { GraceNote, ParsedScore, Pitch, VocalLineEvent } from '@ilya/score-parser';
 import { keySignatureAlter } from '@ilya/score-parser';
-import { applyCorrections, madeGrace, type CorrectionMap, type NoteCorrection } from './correction';
+import { withField, type CorrectionMap, type NoteCorrection } from './correction';
 import { rebar } from './rebar';
+import { standingEntries } from './standing';
 
 export type KeyMark = NonNullable<NoteCorrection['keySignature']>;
 export type KeyThrough = 'next' | 'end';
@@ -34,7 +35,10 @@ export const KEY_CHOICES: readonly number[] = [-7, -6, -5, -4, -3, -2, -1, 0, 1,
 
 /** The i18n key and the count for a signature's label (the upload question's own strings: count the sharps or flats on your paper). */
 export function keyLabelKey(fifths: number): { key: string; n: number } {
-	return { key: fifths === 0 ? 'correct.keyNone' : fifths === 1 ? 'correct.keySharp' : fifths > 1 ? 'correct.keySharps' : fifths === -1 ? 'correct.keyFlat' : 'correct.keyFlats', n: Math.abs(fifths) };
+	const n = Math.abs(fifths);
+	if (n === 0) return { key: 'correct.keyNone', n };
+	const sign = fifths > 0 ? 'Sharp' : 'Flat';
+	return { key: `correct.key${sign}${n === 1 ? '' : 's'}`, n };
 }
 
 interface Placed {
@@ -47,49 +51,29 @@ interface Placed {
  * The singer's key marks, each with the bar it governs.
  *
  * A MARK ON A DELETED NOTE, OR ON A NOTE MADE A GRACE NOTE, IS CARRIED to the next entry standing, as the time signature layer carries its own
- * (`rebar.ts`, `effectiveMarks`): the singer deleted a note, not the bar. Both leave the line the mark was keyed to. `read` is what the walk needs
- * to know where such an entry stood; without it a mark on an entry that has left the line is not placed, as before. A standing entry's own
+ * (`rebar.ts`, `effectiveMarks`): the singer deleted a note, not the bar. Both leave the line the mark was keyed to. `read`, the
+ * score as read, says where such an entry stood. A standing entry's own
  * mark is placed after the carried ones, so it wins the bar. `id` is always the record the mark is written on, so clearing it clears the right one.
  */
-function marksIn(line: readonly VocalLineEvent[], map: CorrectionMap, read?: ParsedScore): Placed[] {
+function marksIn(line: readonly VocalLineEvent[], map: CorrectionMap, read: ParsedScore): Placed[] {
+	if (!hasKeyMarks(map)) return [];
 	const out: Placed[] = [];
-	const left = (c: NoteCorrection | undefined): boolean => !!c && (!!c.deleted || madeGrace(c));
-	const carries = !!read && Object.values(map).some((c) => c.keySignature !== undefined && left(c));
-	if (!carries) {
-		for (const [id, c] of Object.entries(map)) {
-			if (c.keySignature === undefined || c.deleted) continue;
-			const ev = line.find((e) => e.id === id);
-			if (ev) out.push({ bar: ev.measureIndex, id, mark: c.keySignature });
-		}
-		return out.sort((a, b) => a.bar - b.bar);
-	}
-	// The line with the deletions and the made-grace notes undone, so each one's place is known.
-	const kept: CorrectionMap = {};
-	for (const [id, c] of Object.entries(map)) {
-		if (left(c)) {
-			const { deleted: _d, grace: _g, ...rest } = c;
-			kept[id] = rest;
-		} else kept[id] = c;
-	}
-	const full = applyCorrections(read!.vocalLine, kept, read!.graceNotes);
 	const inLine = new Map(line.map((e) => [e.id, e] as const));
-	let pending: { id: string; mark: KeyMark }[] = [];
-	for (const ev of full) {
-		const c = map[ev.id];
-		if (left(c)) {
-			if (c!.keySignature !== undefined) pending.push({ id: ev.id, mark: c!.keySignature });
-			continue;
-		}
-		const here = inLine.get(ev.id);
+	let pending: string[] = [];
+	for (const { id, left } of standingEntries(read.vocalLine, map, read.graceNotes)) {
+		pending.push(...left);
+		const here = inLine.get(id);
 		if (!here) continue;
-		for (const p of pending) out.push({ bar: here.measureIndex, id: p.id, mark: p.mark });
+		for (const src of [...pending, id]) {
+			const mark = map[src]?.keySignature;
+			if (mark !== undefined) out.push({ bar: here.measureIndex, id: src, mark });
+		}
 		pending = [];
-		if (c?.keySignature !== undefined) out.push({ bar: here.measureIndex, id: ev.id, mark: c.keySignature });
 	}
 	return out.sort((a, b) => a.bar - b.bar);
 }
 
-export const hasKeyMarks = (map: CorrectionMap): boolean => Object.values(map).some((c) => c.keySignature !== undefined);
+const hasKeyMarks = (map: CorrectionMap): boolean => Object.values(map).some((c) => c.keySignature !== undefined);
 
 /** Re-spell one pitch from the old key to the new, or return it as it is. */
 function respell(p: Pitch, old: number, next: number): Pitch {
@@ -106,11 +90,10 @@ export function applyKeyLayer(
 	score: ParsedScore,
 	line: VocalLineEvent[],
 	map: CorrectionMap,
-	graces?: GraceNote[],
+	graces: GraceNote[] | undefined,
 	/** The score as read, so a mark on a deleted or grace-made entry can be carried to the next one standing. */
-	read?: ParsedScore,
+	read: ParsedScore,
 ): { score: ParsedScore; line: VocalLineEvent[]; graces: GraceNote[] | undefined } {
-	if (!hasKeyMarks(map)) return { score, line, graces };
 	const placed = marksIn(line, map, read);
 	if (placed.length === 0) return { score, line, graces };
 	const n = score.measures.length;
@@ -133,7 +116,9 @@ export function applyKeyLayer(
 		}
 	});
 	const measures = score.measures.map((m, i) => (fifths[i] === m.keySignature.fifths ? m : { ...m, keySignature: { ...m.keySignature, fifths: fifths[i] } }));
-	const keySignatures = measures.flatMap((m, i) => (i === 0 || m.keySignature.fifths !== measures[i - 1].keySignature.fifths ? [{ measureIndex: i, signature: m.keySignature }] : []));
+	const keySignatures = measures
+		.map((m, i) => ({ measureIndex: i, signature: m.keySignature }))
+		.filter((k, i) => i === 0 || k.signature.fifths !== measures[i - 1].keySignature.fifths);
 	const barOf = new Map(line.map((e) => [e.id, e.measureIndex] as const));
 	const movable = (id: string): boolean => map[id]?.pitch === undefined && !map[id]?.entered;
 	const respelled = (id: string, bar: number | undefined, p: Pitch): Pitch => {
@@ -181,23 +166,22 @@ export function heldKey(read: ParsedScore, line: VocalLineEvent[], map: Correcti
 	const fifths = k.score.measures.find((m) => m.index === bar)?.keySignature.fifths ?? here.keySignature.fifths;
 	const before = k.score.measures.find((m) => m.index === bar - 1)?.keySignature.fifths;
 	const mine = marksIn(r.line, map, read).find((p) => p.bar === bar)?.mark;
-	return { bar, openerId: opener.id, fifths, reading: here.keySignature.fifths, ...(before !== undefined ? { before } : {}), ...(mine ? { mine } : {}), canRemove: bar > 0 && before !== undefined && before !== fifths };
-}
-
-function withoutKey(map: CorrectionMap, id: string): CorrectionMap {
-	const { keySignature: _k, ...rest } = map[id] ?? {};
-	if (!Object.values(rest).some((v) => v !== undefined)) {
-		const { [id]: _gone, ...others } = map;
-		return others;
-	}
-	return { ...map, [id]: rest };
+	return {
+		bar,
+		openerId: opener.id,
+		fifths,
+		reading: here.keySignature.fifths,
+		...(before !== undefined ? { before } : {}),
+		...(mine ? { mine } : {}),
+		canRemove: bar > 0 && before !== undefined && before !== fifths,
+	};
 }
 
 /** The map after the singer's marks in this bar (and, for 'end', every later bar) are cleared. */
 function cleared(read: ParsedScore, line: VocalLineEvent[], map: CorrectionMap, bar: number, through: KeyThrough | 'bar'): CorrectionMap {
 	const r = rebar(read, line, map);
 	let next = map;
-	for (const p of marksIn(r.line, map, read)) if (p.bar === bar || (through === 'end' && p.bar > bar)) next = withoutKey(next, p.id);
+	for (const p of marksIn(r.line, map, read)) if (p.bar === bar || (through === 'end' && p.bar > bar)) next = withField(next, p.id, 'keySignature', undefined);
 	return next;
 }
 

@@ -16,9 +16,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, analyzeScore, paginateScore, type ParsedScore } from '@ilya/score-parser';
-import { demoProfileUnmeasured } from '../../../../../packages/score-parser/src/demo-fixture';
-import { parseXml } from './ingestion/mini-dom';
+import { analyzeScore, paginateScore, type ParsedScore } from '@ilya/score-parser';
+import { demoProfileUnmeasured } from '@ilya/score-parser/src/demo-fixture';
 import {
 	findCliticFolds,
 	applyCliticSeat,
@@ -26,18 +25,12 @@ import {
 	seatCliticFolds,
 	readScoreText,
 } from './clitic-seat';
-import { collectScoreWords } from './vowel-resolver';
-import {
-	pairedCyrillic,
-	pairedSyllableType,
-	applyBlank,
-	buildSlotQueue,
-	placeSyllable,
-	syllableTargetIds,
-} from './pairings';
+import { collectScoreWords, scoreWordsText } from './score-words';
+import { pairedCyrillic, pairedSyllableType, applyBlank, buildSlotQueue, placeSyllable } from './pairings';
+import { syllableTargetIds } from './sung-notes';
 import { seatScoreWords } from './score-seat';
 import { processText } from '$lib/pipeline';
-import { scoreWordsText } from './vowel-resolver';
+import { scoreFromText } from './ingestion/parse-score.support';
 
 const NBSP = '\u00A0';
 
@@ -68,12 +61,7 @@ const truncatedXml = (() => {
 })();
 
 async function parse(source: string): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({
-		format: 'musicxml',
-		data: parseXml(source) as unknown as Document,
-		sourcePath: 'sunless-01-engraved.musicxml',
-	});
-	return res.score;
+	return scoreFromText(source, 'sunless-01-engraved.musicxml');
 }
 
 /** The verse-1 cells in vocal-line order: what the FILE prints under each note. */

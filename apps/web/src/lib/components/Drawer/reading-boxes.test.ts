@@ -33,7 +33,7 @@ describe('the Stage reading box', () => {
 		expect(t('inspector.rhyme.inForce', 'fr')).toBe('Se chante de façon à rimer avec «\u00a0{word}\u00a0» (Grayson 2012, p. 302).');
 		expect(t('inspector.rhyme.setAside', 'fr')).toBe('Prononciation scénique, plutôt que la rime avec «\u00a0{word}\u00a0».');
 		const src = read('./InspectorPanel.svelte');
-		expect(src).toContain("note: t(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language).replace('{word}', word.rhymePartner)");
+		expect(src).toContain("note: tv(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language, { word: word.rhymePartner })");
 		expect(read('./ReadingBoxes.svelte')).toContain('{#if box.note}<p class="reading-box-note {box.id}-note">{box.note}</p>{/if}');
 	});
 

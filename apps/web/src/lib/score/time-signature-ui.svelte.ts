@@ -89,4 +89,4 @@ class TimeSignatureUi {
 	}
 }
 
-export const tsUi = new TimeSignatureUi();
+export const timeSignatureUi = new TimeSignatureUi();

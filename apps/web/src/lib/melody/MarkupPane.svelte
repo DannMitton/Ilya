@@ -53,23 +53,25 @@
 	import { withSingerTempo } from '$lib/tempo/singer-tempo';
 	import type { OctaveReading, TempoChoice } from '$lib/library/types';
 	import { readingClef } from '$lib/score/clef-choice';
-	import { t, type Language } from '$lib/i18n';
+	import { t, tv, type Language } from '$lib/i18n';
 	import { isPersonal, isSung, stableCore } from '$lib/voice/engine/sung';
+	import { TOUR_ORDER } from '$lib/voice/chart/tour';
 	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
 	import { buildMarkupLegend } from '$lib/melody/legend';
 	import {
 		analyzeScore,
 		shiftVocalOctave,
-		renderScoreOf,
+		renderScoreOf, sourceIdOf,
 		scoreInPerformanceOrder,
 		chooseClef,
+		type UnderlayChannels,
 	} from '@ilya/score-parser';
 	import { paginateMelody } from './melody-pages';
 	import TranspositionRuler from './TranspositionRuler.svelte';
 	import { rulerOpening } from './transposition-ruler';
 	import type { TranspositionRulerState } from './transposition-ruler-state.svelte';
 	import BlankState from '$lib/components/Paper/BlankState.svelte';
-	import { askKey } from '$lib/components/Paper/blank-state';
+	import { askKey } from '$lib/blank-state';
 	import { melodyAsk, melodyNotes } from './blank-notes';
 	import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 	import type { IngestedScore } from '$lib/score/ingestion/ingest';
@@ -85,8 +87,7 @@
 		type PairingMap,
 		type DrawnUnderlay,
 	} from '$lib/score/pairings';
-	import type { NotationPreferences } from '@ilya/phonology';
-	import { applyNotationPreferences } from '@ilya/phonology';
+	import { applyNotationPreferences, type NotationPreferences } from '@ilya/phonology';
 	import { resolveAdvice } from '$lib/analysis/advice-resolver';
 	import { buildVoiceProfileSnapshot, composeBroadNote, isBroadAnalysis } from '$lib/analysis/analyze-score-adapter';
 	import { placeholderLine, placeholderVowels } from '$lib/analysis/placeholder-line';
@@ -94,6 +95,7 @@
 	import { loadNotationFont, type LoadedNotationFont } from '$lib/score/notation-fonts';
 	import { drawCrossingRings, selectionAnchor } from '$lib/score/crossing-ring';
 	import { entryGroup, RING_RADIUS, ringBox } from '$lib/score/selection-ring';
+	import { wordLine } from '$lib/score/word-line';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
 	import { melodyWatch, sungSearchScore } from '$lib/analysis/sung-reading';
 	import { createNoteKeys, noteNames, seatNotes } from './note-keys';
@@ -314,7 +316,7 @@
 		if (!pick) return;
 		const handler = (e: MouseEvent) => {
 			const el = (e.target as Element | null)?.closest?.('[data-hit], [data-verse-hit]');
-			const id = (el?.getAttribute('data-hit') ?? el?.getAttribute('data-verse-hit'))?.replace(/~v\d+/, ''); // a tap on a later-pass copy picks its source note
+			const id = el?.getAttribute('data-hit') ?? el?.getAttribute('data-verse-hit'); // a later verse's copy names its verse (`score/verse-place.svelte.ts`)
 			if (id) pick(id);
 		};
 		document.addEventListener('click', handler);
@@ -322,7 +324,7 @@
 	});
 	// Must-fix 6 (2026-12-14): the notes from the keyboard, focus into the Loupe and back to the note (`note-keys.ts`).
 	let scoreEl: HTMLElement | null = $state(null), noteKeys: ReturnType<typeof createNoteKeys> | null = null;
-	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { pick: (id, open) => pick(id.replace(/~v\d+/, ''), open) })); return () => keys.destroy(); });
+	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { pick })); return () => keys.destroy(); });
 	$effect(() => { const id = selectedEventId; if (id) noteKeys?.follow(id); else noteKeys?.back(); });
 
 	// N.92, the selection state. Applied to the INJECTED SVG from here rather
@@ -335,7 +337,6 @@
 	// The mark rides the note's own group, found through the `data-hit`
 	// rectangle the correction UI already has, so there is ONE way to name a
 	// note on this page and no second id scheme.
-
 	$effect(() => {
 		const id = selectedEventId;
 		// Re-read on every re-render too: `{@html page}` replaces the whole SVG,
@@ -360,14 +361,14 @@
 			for (const el of page.querySelectorAll('[data-selection-ring]')) el.remove();
 		}
 		if (!id) return;
-		const hit = root.querySelector(`[data-hit="${CSS.escape(id)}"]`);
+		const on = (hitId: string) => root.querySelector(`.markup-paper-container :is([data-hit="${CSS.escape(hitId)}"], [data-verse-hit="${CSS.escape(hitId)}"])`), hit = on(id) ?? on(sourceIdOf(id));
 		if (!hit) return;
 		const group = entryGroup(hit); // a note's, or a rest's (calm-loupe slice 7)
 		if (!group) return;
 		group.setAttribute('data-note-selected', '');
 
-		const sysEl = group.closest('[data-system]');
-		const box = ringBox(hit, group, id);
+		const sysEl = group.closest('[data-system], [data-verse-system]');
+		const box = ringBox(hit, group, hit.getAttribute('data-hit') ?? id);
 		if (!sysEl || !box) return;
 
 		const ring = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -438,17 +439,13 @@
 	// dodge elision: a bare "de {voice}" breaks on a vowel-initial name
 	// ("d’Anne", not "de Anne"). Dann's ruling, 2026-08-11.
 
-	// The roster's canonical display order (wizard spec v1 §2: the seven
-	// defaults in the fixed counterclockwise order, then the three optional
-	// vowels), so the trio lists provisional vowels in the same order the
-	// singer sees them in the workshop roster.
-	const ROSTER_ORDER: Vowel[] = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u', 'ɨ', 'ɪ', 'ʌ'];
+	// Every roster list below is in the tour's order (`TOUR_ORDER`), the one the singer meets.
 
 	// The provisional roster still reads capture STATUS: it names which vowels
 	// the singer may want to re-take. That is a different question from what
 	// the singer sampled, which the status line counts (`sampledVowels`, §B.2).
 	let provisionalVowels = $derived(
-		ROSTER_ORDER.filter((g) => isSung(formants[g]) && formants[g]?.reading === 'provisional')
+		TOUR_ORDER.filter((g) => isSung(formants[g]) && formants[g]?.reading === 'provisional')
 	);
 
 	/**
@@ -561,7 +558,7 @@
 	 * values the singer never gave. This line prints on a page with no score, where
 	 * no marks are drawn for the count to match.
 	 */
-	const sampledVowels = $derived(ROSTER_ORDER.filter((g) => isSung(formants[g])));
+	const sampledVowels = $derived(TOUR_ORDER.filter((g) => isSung(formants[g])));
 
 	// ── Vocal reading octave (denigma treble-8vb repair) ─────────────────
 	// A treble-notated lower-voice line arrives an octave too high (denigma flattens the octave clef). The
@@ -702,7 +699,7 @@
 	   here for `cyrPreview`'s own reason: this component holds `pairings`, and
 	   a prop carrying a projection of that map could go stale against it. */
 	const sylTypePreview = $derived(
-		pairedSyllableType(pairings, readingScore?.vocalLine.map((ev) => ev.id)),
+		pairedSyllableType(pairings, readingScore ? wordLine(readingScore).vocalLine.map((ev) => ev.id) : undefined),
 	);
 
 	/* N.113. THE SINGER'S MELISMA, as its own channel to the renderer.
@@ -718,6 +715,9 @@
 		const out = melismaIds(pairings ?? {});
 		return out.size > 0 ? out : undefined;
 	});
+
+	/** The five together, as the page and the Loupe both take them. */
+	const channels = $derived<UnderlayChannels>({ ipaPreview, withheldIpa, cyrPreview, sylTypePreview, melismaPreview });
 
 	// N.94: where the ruler opens, against the printed key's sung order.
 	// Must-fix 5 (2026-12-14): it searches every verse, as INSIGHTS does, through the sung reading's resolver.
@@ -808,9 +808,9 @@
 					pageHeight: page1WindowHeight,
 					laterPageHeight: dims.height - subsequentTop - contentBottom, // row 79: later pages pack against their own, taller window
 					engraving,
-					channels: { ipaPreview, withheldIpa, cyrPreview, sylTypePreview, melismaPreview },
+					channels,
 					font: notationFont ? { prepared: notationFont.prepared, family: notationFont.family } : undefined,
-					verses: { profile: adapted.snapshot, notationPrefs, openSyllabification }, language,
+					verses: { profile: adapted.snapshot, notationPrefs, openSyllabification, pairings, drawnUnderlay, blankUnderlay }, language,
 				})
 			: null,
 	);
@@ -877,11 +877,8 @@
 							},
 							font: notationFont?.prepared,
 							fontFamily: notationFont?.family,
-							ipaPreview,
-							withheldIpa,
-							cyrPreview,
-							sylTypePreview,
-							melismaPreview,
+							channels,
+							pages: paginated ?? undefined,
 						}
 					: null,
 			),
@@ -922,7 +919,7 @@
 			<article
 				class="paper-page profile-page score-page"
 				style="width: {dims.width}px; height: {dims.height}px;"
-				aria-label={T('profile.scorePageAria').replace('{n}', String(i + 1)).replace('{total}', String(scorePages.length))}
+				aria-label={tv('profile.scorePageAria', language, { n: i + 1, total: scorePages.length })}
 			>
 				{#if i === 0}
 					<RunningHeader headerText="" {tabName} accentInk="var(--lavender-ink)" tabOnly />

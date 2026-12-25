@@ -50,10 +50,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, analyzeScore, noteConditions, pitchToMidi, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, noteConditions, pitchToMidi, type ParsedScore } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
-import { loadRealDictionary } from '$lib/score/row108.support';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
 import { placeholderVowels } from '$lib/analysis/placeholder-line';
@@ -63,8 +61,12 @@ import { commentsWithEvents } from './acoustic-event-page';
 import { renderComments, songSeed, speaks, type RenderedComment } from './comment-text';
 import { explainOnce } from './explain-once';
 import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
-import { buildInsights, formatSeconds, formatSecondsFine, formatTempo, printsNoFindingsLine, secondsPerQuaver, verdictLine, type PhonationSection } from './insights';
+import { buildInsights } from './insights';
+import { formatSeconds, formatSecondsFine, secondsPerQuaver } from './seconds';
+import { printsNoFindingsLine, verdictLine } from './verdict';
+import type { PhonationSection } from './phonation-section';
 import { cycleDoseSplit } from './singing-measures';
+import { barNamer } from './bar-name';
 import { firstOutsideRange, longestAboveSecondo, vowelTurns } from './singer-page';
 import { suggestKeys } from './key-suggest';
 import { keyWords } from './key-lines';
@@ -72,6 +74,9 @@ import { phonationHeadline } from './phonation-headline';
 import { noScoreBlocks, notesBlock, singerBlocks, type PlacedBlock } from './singer-blocks';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 import { isGenericMethodKey, methodLineKey, placeholderLabel, restsOnSamples } from './identity';
+import { loadShardDictionary } from '../shipped-dictionary.support';
+import { scoreFromText } from '../score/ingestion/parse-score.support';
+import { capturedReading } from '../voice/captured-reading.support';
 
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 const BASELINE = fileURLToPath(new URL('./insights-blocks-baseline.json', import.meta.url));
@@ -92,7 +97,7 @@ const STROPHIC_FIXTURES: readonly string[] = [
 
 const FORMANTS: Record<string, [number, number]> = { i: [280, 2250], e: [400, 2100], 'ɪ': [330, 1900], 'ɨ': [350, 1500], 'ɛ': [520, 1800], a: [700, 1300], 'ɑ': [650, 1000], 'ʌ': [600, 1200], o: [450, 900], u: [320, 800] };
 const SUNG_TEN = Object.fromEntries(
-	Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, { f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', plausibility: 'plausible', source: 'measured-user' }]),
+	Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, capturedReading(f1, f2, { plausibility: 'plausible' })]),
 ) as unknown as Partial<Record<Vowel, CalibratedFormant>>;
 
 interface Voice {
@@ -114,7 +119,7 @@ function oneVerseScores(): string[] {
 
 async function parse(rel: string): Promise<ParsedScore> {
 	const xml = readFileSync(join(ROOT, rel), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: rel })).score;
+	return scoreFromText(xml, rel);
 }
 
 const fill = (s: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
@@ -128,12 +133,13 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	const analysisScore = sung.analysisScore;
 	const vowelResolver = sung.vowelResolver;
 	const verses = verseBars(sung.render, language);
+	const barName = barNamer(analysisScore, verses.tag);
 	const analyzed = resolveAdvice(analyzeScore(analysisScore, adapted.snapshot, vowelResolver));
 	const placeholders = placeholderVowels(analyzed);
 	const watchList = sungWatchList(sung, analyzed, adapted.snapshot);
 	const measured = adapted.completeness.formants;
 	const model = measured
-		? buildInsights({ analysisScore, profile: adapted.snapshot, watchList, barTag: verses.tag, vowelForEvent: vowelResolver, analyzed, readingScore: sung.score })
+		? buildInsights({ analysisScore, profile: adapted.snapshot, watchList, barName, vowelForEvent: vowelResolver, analyzed, readingScore: sung.score })
 		: null;
 
 	const typed = adapted.completeness.range || adapted.completeness.tessitura || adapted.completeness.passaggio;
@@ -158,7 +164,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 		voiceType,
 		score: analysisScore,
 		language,
-		barOf: (k) => verses.tag(analysisScore.measures[k]?.number || String(k + 1), k),
+		barOf: barName,
 		placeholders,
 		generic: adapted.generic,
 		keep: (c) => !c.treble && speaks(c),
@@ -175,7 +181,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 		pitchOf: (id) => pitchById.get(id),
 	});
 	const P = (p: NonNullable<ParsedScore['vocalLine'][number]['pitch']>) => pitchName(p, language);
-	const commentBar = (r: RenderedComment) => verses.tag(analysisScore.measures[r.comment.measureIndex]?.number || String(r.comment.measureIndex + 1), r.comment.measureIndex);
+	const commentBar = (r: RenderedComment) => barName(r.comment.measureIndex);
 	const commentPitch = (r: RenderedComment) => {
 		const p = analysisScore.vocalLine.find((e) => e.id === r.comment.eventId)?.pitch;
 		return p ? P(p) : '';
@@ -192,13 +198,13 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	const verdict = verdictLine(model, false);
 	const noneFlagged = model.findings.length === 0 && printsNoFindingsLine(model.verdict);
 	const facts = noteFacts(commentNotes, adapted.snapshot);
-	const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType, facts, vowelForEvent: vowelResolver, intake: undefined, verses });
+	const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType, facts, vowelForEvent: vowelResolver, intake: undefined, verses, barName });
 	// No key ruler in this chain, so no stop: the pane's callback then answers `{}`.
 	const keys = found && keyWords(found, () => ({}), language, undefined);
 	const pricing = secondsPerQuaver(analysisScore);
 	const typedTess = adapted.snapshot.tessitura;
 	const untrusted = model.phonation.untrustedMeasures;
-	const headline = (ph: PhonationSection) => phonationHeadline(ph, { language, T, fill, formatSeconds, formatTempo });
+	const headline = (ph: PhonationSection) => phonationHeadline(ph, { language, T, fill, formatSeconds });
 
 	return singerBlocks(
 		{
@@ -207,8 +213,8 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 			profile: adapted.snapshot,
 			verdict,
 			noneFlagged,
-			held: longestAboveSecondo(facts, analysisScore, verses.tag),
-			outside: firstOutsideRange(analysisScore, adapted.snapshot, (id) => vowelResolver({ id } as never), verses.tag),
+			held: longestAboveSecondo(facts, analysisScore, barName),
+			outside: firstOutsideRange(analysisScore, adapted.snapshot, vowelResolver, barName),
 			keys,
 			comments: shown,
 			more,
@@ -221,7 +227,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 			tempoLink: null,
 			octave: null,
 			untrustedLine: untrusted ? fill(T(untrusted.length === 1 ? 'insights.phonation.untrustedOne' : 'insights.phonation.untrustedMany'), { measures: untrusted.join(', ') }) : null,
-			split: model.figure && typedTess ? cycleDoseSplit(model.figure.rows, pricing ? pricing.price : null, { low: pitchToMidi(typedTess.low), high: pitchToMidi(typedTess.high) }) : null,
+			split: model.figure && typedTess ? cycleDoseSplit(model.figure.rows, pricing.price, { low: pitchToMidi(typedTess.low), high: pitchToMidi(typedTess.high) }) : null,
 			cycles: model.figure?.cycles ?? null,
 			turns: vowelTurns(analysisScore, adapted.snapshot, vowelResolver),
 			placeholders,
@@ -249,7 +255,7 @@ async function hashOf(rel: string, voice: VoiceKey, language: Language): Promise
 const keyOf = (rel: string, voice: VoiceKey, language: Language) => `${rel} | ${voice} | ${language}`;
 
 describe('lane 120: the INSIGHTS blocks are byte-identical to the base commit', () => {
-	beforeAll(() => loadRealDictionary());
+	beforeAll(() => loadShardDictionary());
 	const files = oneVerseScores();
 	const baseline: Record<string, string> = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {};
 

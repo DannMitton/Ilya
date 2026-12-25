@@ -18,6 +18,8 @@
  */
 
 import {
+	centsBetween,
+	hzOf,
 	pitchToMidi,
 	type IntakeAnswers,
 	type IntakePoint,
@@ -86,7 +88,7 @@ export const CLOSE_VOWELS: ReadonlySet<string> = new Set(['i', 'ɪ', 'ɨ', 'e', 
  * (RMR-057) has no ratified form, so [o] and [u] carry no comment-1 resonance
  * clause in this slice; [u] is served by comment 3. DESK DEFAULT.
  */
-export const FRONT_CLOSE_VOWELS: ReadonlySet<string> = new Set(['i', 'ɪ', 'ɨ', 'e']);
+const FRONT_CLOSE_VOWELS: ReadonlySet<string> = new Set(['i', 'ɪ', 'ɨ', 'e']);
 
 /** A skip counts as point 3 and "not sure" as point 2. Dann, 2026-09-24 23:22 and 23:37. */
 export function effectivePoint(p: IntakePoint | undefined): 1 | 2 | 3 | 4 | 5 {
@@ -143,8 +145,6 @@ export interface NoteFacts {
 	headIndex: number;
 }
 
-const hzOfMidi = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
-
 /** One `NoteFacts` per note, in the order given (performance order in the app and the run). */
 export function noteFacts(notes: readonly NoteCondition[], profile: VoiceProfileSnapshot): NoteFacts[] {
 	const phraseTop = new Map<number, number>();
@@ -156,18 +156,18 @@ export function noteFacts(notes: readonly NoteCondition[], profile: VoiceProfile
 	notes.forEach((n, i) => heads.push(n.approach?.band === 'tie' && i > 0 ? heads[i - 1] : i));
 	const chainSeconds = new Map<number, number>();
 	notes.forEach((n, i) => {
-		if (n.seconds !== undefined) chainSeconds.set(heads[i], (chainSeconds.get(heads[i]) ?? 0) + n.seconds);
+		chainSeconds.set(heads[i], (chainSeconds.get(heads[i]) ?? 0) + n.seconds);
 	});
 
 	return notes.map((n, i) => {
-		const foHz = hzOfMidi(n.midi);
+		const foHz = hzOf(n.midi);
 		const fR1 = n.vowel !== undefined ? profile.fR1[n.vowel] : undefined;
 		const fR1Hz = typeof fR1 === 'number' && fR1 > 0 ? fR1 : undefined;
 		const turningHz = fR1Hz !== undefined ? fR1Hz / 2 : undefined;
 		return {
 			note: n,
 			foHz,
-			...(fR1Hz !== undefined ? { fR1Hz, centsFromFR1: 1200 * Math.log2(foHz / fR1Hz) } : {}),
+			...(fR1Hz !== undefined ? { fR1Hz, centsFromFR1: centsBetween(fR1Hz, foHz) } : {}),
 			...(turningHz !== undefined ? { turningHz, semitonesFromTurning: 12 * Math.log2(foHz / turningHz) } : {}),
 			...(primo !== undefined && secondo !== undefined
 				? {
@@ -196,7 +196,7 @@ export type Challenge = 'sustain' | 'leap' | 'resonance' | 'turn' | 'closedU';
 export const STAKES_ORDER: readonly Challenge[] = ['sustain', 'leap', 'turn', 'resonance', 'closedU'];
 
 /** Which Q6 topic hides each comment. Comment 3 answers to none (DESK DEFAULT, 13:28). */
-export const TOPIC_OF: Record<CommentKind, IntakeTopic | null> = {
+const TOPIC_OF: Record<CommentKind, IntakeTopic | null> = {
 	sustained: 'sustained',
 	turning: 'passaggi',
 	closedU: null,

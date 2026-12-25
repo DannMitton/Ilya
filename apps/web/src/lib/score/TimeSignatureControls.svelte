@@ -15,7 +15,8 @@
 	 * sentence, and its way out `upload.ask.cancel`; no string was coined for it. DESK DEFAULT, to strike.
 	 */
 	import { t, type Language } from '$lib/i18n';
-	import { tsUi } from './time-signature-ui.svelte';
+	import { sourceIdOf } from '@ilya/score-parser';
+	import { timeSignatureUi } from './time-signature-ui.svelte';
 	import { COMMON_SIGNATURES } from './time-signature';
 	import { watchLayout } from './layout-watch';
 
@@ -43,7 +44,7 @@
 				const b = h.getBoundingClientRect();
 				const dx = b.left - r.right;
 				if (dx < -2 || b.bottom < r.top - 40 || b.top > r.bottom + 40) continue;
-				if (!best || dx < best.dx) best = { id: (h.getAttribute('data-hit') ?? h.getAttribute('data-verse-hit') ?? '').replace(/~v\d+/, ''), dx, left: b.left }; // a later-pass copy names its source bar
+				if (!best || dx < best.dx) best = { id: sourceIdOf(h.getAttribute('data-hit') ?? h.getAttribute('data-verse-hit') ?? ''), dx, left: b.left }; // a later-pass copy names its source bar
 			}
 			if (!best?.id) continue;
 			const min = coarse ? MIN_HIT : 24;
@@ -76,7 +77,7 @@
 	$effect(() => {
 		void pages;
 		void language;
-		void tsUi.open;
+		void timeSignatureUi.open;
 		const id = setTimeout(measure, 0);
 		return () => clearTimeout(id);
 	});
@@ -87,18 +88,21 @@
 
 	$effect(() => {
 		const query = window.matchMedia('(pointer: coarse)');
-		const sync = () => (coarse = query.matches);
+		const sync = () => {
+			coarse = query.matches;
+			schedule(); // the tap areas are sized by the pointer
+		};
 		sync();
 		query.addEventListener('change', sync);
 		return () => query.removeEventListener('change', sync);
 	});
 
 	$effect(() => {
-		if (!tsUi.open) return;
+		if (!timeSignatureUi.open) return;
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
 				e.stopPropagation();
-				tsUi.close();
+				timeSignatureUi.close();
 			}
 		};
 		window.addEventListener('keydown', onKey, true);
@@ -112,58 +116,58 @@
 		return { destroy: () => node.remove() };
 	}
 
-	const on = (b: number, u: number) => Number(tsUi.beats) === b && Number(tsUi.beatType) === u;
+	const on = (b: number, u: number) => Number(timeSignatureUi.beats) === b && Number(timeSignatureUi.beatType) === u;
 	const T = (key: string) => t(key, language);
 </script>
 
-{#if anchors.length > 0 && !tsUi.open}
+{#if anchors.length > 0 && !timeSignatureUi.open}
 	<div class="ts-overlay" data-ts-hits use:portal>
 		{#each anchors as a, i (i)}
 			{#if visible(a)}
-				<button type="button" class="ts-hit" data-ts-hit={a.id} aria-haspopup="dialog" aria-label={T('correct.tsChange')} style="left:{a.left}px;top:{a.top}px;width:{a.width}px;height:{a.height}px" onclick={(e) => tsUi.show(e.currentTarget, a.id)}></button>
+				<button type="button" class="ts-hit" data-ts-hit={a.id} aria-haspopup="dialog" aria-label={T('correct.tsChange')} style="left:{a.left}px;top:{a.top}px;width:{a.width}px;height:{a.height}px" onclick={(e) => timeSignatureUi.show(e.currentTarget, a.id)}></button>
 			{/if}
 		{/each}
 	</div>
 {/if}
 
-{#if tsUi.open}
+{#if timeSignatureUi.open}
 	<div class="ts-overlay" data-ts-overlay use:portal>
-		<div class="scrim" aria-hidden="true" onpointerdown={() => tsUi.close()}></div>
+		<div class="scrim" aria-hidden="true" onpointerdown={() => timeSignatureUi.close()}></div>
 		<div bind:this={cardEl} class={coarse ? 'sheet' : 'card'} data-ts-card={coarse ? 'sheet' : 'card'} role="dialog" aria-modal="true" aria-label={T('loupe.timeSignature')}>
 			<h2 class="title">{T('loupe.timeSignature')}</h2>
 
 			<div class="common" role="group" aria-label={T('loupe.timeSignature')}>
 				{#each COMMON_SIGNATURES as s (`${s.beats}/${s.beatType}`)}
-					<button type="button" class="chip" class:on={on(s.beats, s.beatType)} aria-pressed={on(s.beats, s.beatType)} data-ts-common="{s.beats}/{s.beatType}" onclick={() => tsUi.choose(s.beats, s.beatType)}>{s.beats}/{s.beatType}</button>
+					<button type="button" class="chip" class:on={on(s.beats, s.beatType)} aria-pressed={on(s.beats, s.beatType)} data-ts-common="{s.beats}/{s.beatType}" onclick={() => timeSignatureUi.choose(s.beats, s.beatType)}>{s.beats}/{s.beatType}</button>
 				{/each}
 			</div>
 
 			<div class="fields">
 				<label class="field">
 					<span>{T('correct.tsBeats')}</span>
-					<input type="number" inputmode="numeric" min="1" max="99" step="1" data-ts-beats bind:value={tsUi.beats} />
+					<input type="number" inputmode="numeric" min="1" max="99" step="1" data-ts-beats bind:value={timeSignatureUi.beats} />
 				</label>
 				<label class="field">
 					<span>{T('correct.tsBeatType')}</span>
-					<input type="number" inputmode="numeric" list="ts-beat-types" min="1" max="64" step="1" data-ts-beat-type bind:value={tsUi.beatType} />
+					<input type="number" inputmode="numeric" list="ts-beat-types" min="1" max="64" step="1" data-ts-beat-type bind:value={timeSignatureUi.beatType} />
 					<datalist id="ts-beat-types">
-						{#each tsUi.beatTypes as n (n)}<option value={n}></option>{/each}
+						{#each timeSignatureUi.beatTypes as n (n)}<option value={n}></option>{/each}
 					</datalist>
 				</label>
 			</div>
 
 			<fieldset class="scope">
 				<legend class="visually-hidden">{T('correct.tsChange')}</legend>
-				<label class="radio"><input type="radio" name="ts-through" value="next" data-ts-through="next" bind:group={tsUi.through} /><span>{T('correct.tsToNext')}</span></label>
-				<label class="radio"><input type="radio" name="ts-through" value="end" data-ts-through="end" bind:group={tsUi.through} /><span>{T('correct.tsToEnd')}</span></label>
+				<label class="radio"><input type="radio" name="ts-through" value="next" data-ts-through="next" bind:group={timeSignatureUi.through} /><span>{T('correct.tsToNext')}</span></label>
+				<label class="radio"><input type="radio" name="ts-through" value="end" data-ts-through="end" bind:group={timeSignatureUi.through} /><span>{T('correct.tsToEnd')}</span></label>
 			</fieldset>
 
-			<label class="radio check"><input type="checkbox" data-ts-rebar bind:checked={tsUi.rebar} aria-describedby="ts-rebar-help" /><span>{T('correct.tsRebar')}</span></label>
+			<label class="radio check"><input type="checkbox" data-ts-rebar bind:checked={timeSignatureUi.rebar} aria-describedby="ts-rebar-help" /><span>{T('correct.tsRebar')}</span></label>
 			<p class="help" id="ts-rebar-help">{T('correct.tsRebarHelp')}</p>
 
 			<div class="actions">
-				<button type="button" class="apply" data-ts-apply disabled={!tsUi.valid} onclick={() => tsUi.apply()}>{T('correct.tsChange')}</button>
-				<button type="button" class="cancel" data-ts-cancel onclick={() => tsUi.close()}>{T('upload.ask.cancel')}</button>
+				<button type="button" class="apply" data-ts-apply disabled={!timeSignatureUi.valid} onclick={() => timeSignatureUi.apply()}>{T('correct.tsChange')}</button>
+				<button type="button" class="cancel" data-ts-cancel onclick={() => timeSignatureUi.close()}>{T('upload.ask.cancel')}</button>
 			</div>
 		</div>
 	</div>

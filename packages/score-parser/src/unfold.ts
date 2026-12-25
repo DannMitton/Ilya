@@ -40,14 +40,16 @@
  * admits. See the handover for the ruling hook.
  */
 
+import type { Measure } from './types';
+
 /** A measure's structural markers relevant to performance order (source-agnostic). */
 export interface MeasureRepeatMarkers {
 	/** Forward repeat barline: the start of a repeated span. */
-	startRepeat?: boolean;
+	repeatStart?: boolean;
 	/** Backward repeat barline: the end of a repeated span. */
-	endRepeat?: boolean;
+	repeatEnd?: boolean;
 	/** Total plays for a backward repeat with no voltas. Default 2. Ignored when voltas govern. */
-	times?: number;
+	repeatTimes?: number;
 	/**
 	 * Passes on which this measure sounds, when it is inside an ending (volta), e.g.
 	 * [1] or [1, 2]. Absent means the measure plays on every pass.
@@ -68,7 +70,7 @@ export interface MeasureRepeatMarkers {
 	/** Fine: on the return, the piece ends here. From `<sound fine="yes">`. */
 	fine?: boolean;
 	/** `<repeat after-jump="yes">`: re-take this repeat on the jump pass. Not supported; flags. */
-	afterJump?: boolean;
+	repeatAfterJump?: boolean;
 	/** A navigation `<sound>` carried `time-only`, overriding default jump timing. Not supported; flags. */
 	timeOnly?: boolean;
 	/**
@@ -76,11 +78,11 @@ export interface MeasureRepeatMarkers {
 	 * with no `<sound>` navigation to make it playable. The parser sets this; the
 	 * unfolder flags it rather than guessing (the memo's most likely failure mode).
 	 */
-	jumpMarkWithoutSound?: boolean;
+	markWithoutSound?: boolean;
 }
 
 /** One sung measure in performance order. */
-export interface UnfoldedMeasure {
+interface UnfoldedMeasure {
 	/** 0-based source measure index. */
 	source: number;
 	/** 1-based pass: which time through the enclosing repeat (or, on a jump return, which sung occurrence). */
@@ -122,9 +124,9 @@ function hasAnyJumpMarker(m: MeasureRepeatMarkers): boolean {
 		m.coda !== undefined ||
 		m.segno !== undefined ||
 		m.fine === true ||
-		m.afterJump === true ||
+		m.repeatAfterJump === true ||
 		m.timeOnly === true ||
-		m.jumpMarkWithoutSound === true
+		m.markWithoutSound === true
 	);
 }
 
@@ -153,7 +155,7 @@ export function unfold(measures: MeasureRepeatMarkers[]): UnfoldResult {
  * Increment 1: repeats and voltas, no jumps. Unchanged. Callers reach it through
  * `unfold` when no jump marker is present.
  */
-export function unfoldRepeatsAndVoltas(measures: MeasureRepeatMarkers[]): UnfoldResult {
+function unfoldRepeatsAndVoltas(measures: MeasureRepeatMarkers[]): UnfoldResult {
 	const n = measures.length;
 	if (n === 0) return { ok: true, order: [] };
 
@@ -164,8 +166,8 @@ export function unfoldRepeatsAndVoltas(measures: MeasureRepeatMarkers[]): Unfold
 	let maxEndingPass = 0;
 	for (let i = 0; i < n; i++) {
 		const m = measures[i];
-		if (m.startRepeat) startRepeatCount++;
-		if (m.endRepeat) hasEndRepeat = true;
+		if (m.repeatStart) startRepeatCount++;
+		if (m.repeatEnd) hasEndRepeat = true;
 		if (m.endingPasses && m.endingPasses.length > 0) {
 			hasEndings = true;
 			for (const p of m.endingPasses) if (p > maxEndingPass) maxEndingPass = p;
@@ -219,7 +221,7 @@ export function unfoldRepeatsAndVoltas(measures: MeasureRepeatMarkers[]): Unfold
 		}
 
 		// Opening an explicit repeat span. Re-entry via jump-back keeps the same span.
-		if (m.startRepeat) {
+		if (m.repeatStart) {
 			if (inExplicitSpan && spanStart !== i) {
 				return flag('unsupported', 'nested-repeat', 'Nested repeats are not yet unfolded.', i);
 			}
@@ -232,8 +234,8 @@ export function unfoldRepeatsAndVoltas(measures: MeasureRepeatMarkers[]): Unfold
 
 		order.push({ source: i, pass });
 
-		if (m.endRepeat) {
-			const numPasses = hasEndings ? maxEndingPass : m.times ?? 2;
+		if (m.repeatEnd) {
+			const numPasses = hasEndings ? maxEndingPass : m.repeatTimes ?? 2;
 			if (pass < numPasses) {
 				pass++;
 				i = spanStart;
@@ -267,253 +269,128 @@ interface JumpFacts {
 	fineIndex?: number;
 }
 
+/** Every reason a jump is not followed, by name: its kind, its code, and the sentence that says so. */
+const JUMP_FLAGS = {
+	'jump-mark-without-sound': ['ambiguous', 'jump-mark-without-sound', 'This score prints a jump instruction (D.C., D.S., To Coda, or Fine) with no playback data, so its performance order cannot be computed.'],
+	'after-jump-unsupported': ['unsupported', 'after-jump-unsupported', 'This score re-takes a repeat after a jump (after-jump), which is not yet unfolded.'],
+	'time-only-unsupported': ['unsupported', 'time-only-unsupported', 'This score overrides a jump’s timing (time-only), which is not yet unfolded.'],
+	'jump-repeat-collision': ['ambiguous', 'jump-repeat-collision', 'This score places a jump instruction on the same barline as a repeat, so the order of operations is ambiguous.'],
+	'volta-with-jump': ['unsupported', 'volta-with-jump', 'This score combines endings (voltas) with a jump, which is not yet unfolded together.'],
+	'jump-marker-without-origin': ['ambiguous', 'jump-marker-without-origin', 'This score marks a Coda, To Coda, or Fine but has no Da Capo or Dal Segno to trigger it.'],
+	'multiple-jumps': ['unsupported', 'multiple-jumps', 'This score uses more than one Da Capo or Dal Segno, which is not yet unfolded.'],
+	'multiple-fine': ['ambiguous', 'multiple-fine', 'This score marks Fine in more than one place, so where it ends is ambiguous.'],
+	'segno-missing': ['ambiguous', 'jump-target-missing', 'This score has a Dal Segno but no matching segno sign to return to.'],
+	'many-segnos': ['unsupported', 'multiple-targets', 'This score has more than one segno sign, which is not yet unfolded.'],
+	'segno-not-named': ['ambiguous', 'jump-target-missing', 'This score’s Dal Segno names a segno sign that is not present.'],
+	'segno-after-dalsegno': ['ambiguous', 'segno-after-dalsegno', 'This score’s segno sign is not before its Dal Segno, so the jump cannot be followed.'],
+	'many-codas': ['unsupported', 'multiple-targets', 'This score has more than one Coda or To Coda, which is not yet unfolded.'],
+	'coda-missing': ['ambiguous', 'jump-target-missing', 'This score has a To Coda or a Coda but not both, so the coda jump cannot be followed.'],
+	'coda-not-named': ['ambiguous', 'jump-target-missing', 'This score’s To Coda names a Coda sign that is not present.'],
+	'coda-before-tocoda': ['ambiguous', 'coda-before-tocoda', 'This score’s Coda sign is not after its To Coda, so the coda jump cannot be followed.'],
+	'fine-and-coda': ['ambiguous', 'fine-and-coda', 'This score marks both Fine and a Coda for one jump, so its ending is ambiguous.'],
+} as const satisfies Record<string, readonly [UnfoldFlag['kind'], string, string]>;
+
+type JumpRefusal = { flag: UnfoldFlag };
+
+function refuse(reason: keyof typeof JUMP_FLAGS, at?: number): JumpRefusal {
+	const [kind, code, message] = JUMP_FLAGS[reason];
+	return { flag: { kind, code, message, ...(at !== undefined ? { at } : {}) } };
+}
+
+/** A sign with the token that ties it to its jump. */
+interface Sign {
+	index: number;
+	token: string;
+}
+
+/** Where every jump, sign, and ending stands in the score. */
+interface JumpMarks {
+	daCapo: number[];
+	dalSegno: Sign[];
+	segno: Sign[];
+	coda: Sign[];
+	toCoda: Sign[];
+	fine: number[];
+	hasVolta: boolean;
+}
+
+/** Collect the marks, or say which bar carries one that cannot be followed. */
+function collectJumpMarks(measures: MeasureRepeatMarkers[]): JumpRefusal | { marks: JumpMarks } {
+	const marks: JumpMarks = { daCapo: [], dalSegno: [], segno: [], coda: [], toCoda: [], fine: [], hasVolta: false };
+	for (const [i, m] of measures.entries()) {
+		// A printed jump mark with no playback data: honest ambiguity, not a guess.
+		if (m.markWithoutSound) return refuse('jump-mark-without-sound', i);
+		if (m.repeatAfterJump) return refuse('after-jump-unsupported', i);
+		if (m.timeOnly) return refuse('time-only-unsupported', i);
+		// A jump control sharing a barline with a repeat barline: order of operations is
+		// genuinely underspecified (the memo's flagged unresolved case).
+		const controls = m.daCapo || m.dalSegno !== undefined || m.toCoda !== undefined || m.fine;
+		if (controls && (m.repeatStart || m.repeatEnd)) return refuse('jump-repeat-collision', i);
+
+		if (m.endingPasses?.length) marks.hasVolta = true;
+		if (m.daCapo) marks.daCapo.push(i);
+		if (m.fine) marks.fine.push(i);
+		for (const sign of ['dalSegno', 'segno', 'coda', 'toCoda'] as const) {
+			const token = m[sign];
+			if (token !== undefined) marks[sign].push({ index: i, token });
+		}
+	}
+	return { marks };
+}
+
+/** The bar a Dal Segno returns to: exactly one matching segno, before it. */
+function segnoTarget(origin: Sign, segnos: Sign[]): JumpRefusal | { destIndex: number } {
+	if (segnos.length === 0) return refuse('segno-missing', origin.index);
+	if (segnos.length > 1) return refuse('many-segnos');
+	const [segno] = segnos;
+	if (segno.token !== origin.token) return refuse('segno-not-named', origin.index);
+	if (segno.index >= origin.index) return refuse('segno-after-dalsegno', origin.index);
+	return { destIndex: segno.index };
+}
+
+/** Coda family: To Coda and Coda must appear together and match, or neither appear. */
+function codaPair(toCodas: Sign[], codas: Sign[]): JumpRefusal | { toCodaIndex?: number; codaIndex?: number } {
+	if (toCodas.length === 0 && codas.length === 0) return {};
+	if (toCodas.length > 1 || codas.length > 1) return refuse('many-codas');
+	if (toCodas.length !== codas.length) return refuse('coda-missing');
+	const [from] = toCodas;
+	const [to] = codas;
+	if (from.token !== to.token) return refuse('coda-not-named', from.index);
+	if (to.index <= from.index) return refuse('coda-before-tocoda', from.index);
+	return { toCodaIndex: from.index, codaIndex: to.index };
+}
+
 /**
  * Validate that a jump-bearing score falls inside increment 2's supported scope, and
  * resolve the single jump's facts. Returns a flag for anything outside scope (never a
  * guess), or `{ facts }` for the supported case, or `{ noJumpEffect: true }` when the
  * only jump marker is inert (a lone segno destination with no D.S. to reach it).
  */
-function validateJumpScope(
-	measures: MeasureRepeatMarkers[]
-): { flag: UnfoldFlag } | { facts: JumpFacts } | { noJumpEffect: true } {
-	const n = measures.length;
-
-	const daCapoAt: number[] = [];
-	const dalSegnoAt: { index: number; token: string }[] = [];
-	const segnoAt: { index: number; token: string }[] = [];
-	const codaAt: { index: number; token: string }[] = [];
-	const toCodaAt: { index: number; token: string }[] = [];
-	const fineAt: number[] = [];
-	let hasVolta = false;
-
-	for (let i = 0; i < n; i++) {
-		const m = measures[i];
-
-		// A printed jump mark with no playback data: honest ambiguity, not a guess.
-		if (m.jumpMarkWithoutSound) {
-			return {
-				flag: {
-					kind: 'ambiguous',
-					code: 'jump-mark-without-sound',
-					message:
-						'This score prints a jump instruction (D.C., D.S., To Coda, or Fine) with no playback data, so its performance order cannot be computed.',
-					at: i,
-				},
-			};
-		}
-		if (m.afterJump) {
-			return {
-				flag: {
-					kind: 'unsupported',
-					code: 'after-jump-unsupported',
-					message: 'This score re-takes a repeat after a jump (after-jump), which is not yet unfolded.',
-					at: i,
-				},
-			};
-		}
-		if (m.timeOnly) {
-			return {
-				flag: {
-					kind: 'unsupported',
-					code: 'time-only-unsupported',
-					message: 'This score overrides a jump’s timing (time-only), which is not yet unfolded.',
-					at: i,
-				},
-			};
-		}
-		// A jump control sharing a barline with a repeat barline: order of operations is
-		// genuinely underspecified (the memo's flagged unresolved case).
-		if (
-			(m.daCapo || m.dalSegno !== undefined || m.toCoda !== undefined || m.fine) &&
-			(m.startRepeat || m.endRepeat)
-		) {
-			return {
-				flag: {
-					kind: 'ambiguous',
-					code: 'jump-repeat-collision',
-					message:
-						'This score places a jump instruction on the same barline as a repeat, so the order of operations is ambiguous.',
-					at: i,
-				},
-			};
-		}
-
-		if (m.endingPasses && m.endingPasses.length > 0) hasVolta = true;
-		if (m.daCapo) daCapoAt.push(i);
-		if (m.dalSegno !== undefined) dalSegnoAt.push({ index: i, token: m.dalSegno });
-		if (m.segno !== undefined) segnoAt.push({ index: i, token: m.segno });
-		if (m.coda !== undefined) codaAt.push({ index: i, token: m.coda });
-		if (m.toCoda !== undefined) toCodaAt.push({ index: i, token: m.toCoda });
-		if (m.fine) fineAt.push(i);
-	}
+function validateJumpScope(measures: MeasureRepeatMarkers[]): JumpRefusal | { facts: JumpFacts } | { noJumpEffect: true } {
+	const found = collectJumpMarks(measures);
+	if ('flag' in found) return found;
+	const { daCapo, dalSegno, segno, coda, toCoda, fine, hasVolta } = found.marks;
 
 	// Voltas combined with any jump: flagged, not guessed (interaction is ambiguous).
-	if (hasVolta) {
-		return {
-			flag: {
-				kind: 'unsupported',
-				code: 'volta-with-jump',
-				message: 'This score combines endings (voltas) with a jump, which is not yet unfolded together.',
-			},
-		};
-	}
-
-	const originCount = daCapoAt.length + dalSegnoAt.length;
-
-	if (originCount === 0) {
+	if (hasVolta) return refuse('volta-with-jump');
+	const origins = daCapo.length + dalSegno.length;
+	if (origins === 0) {
 		// No D.C./D.S. origin. To Coda, Coda, or Fine markers with nothing to trigger
-		// them are malformed; a lone segno destination is simply inert.
-		if (toCodaAt.length > 0 || codaAt.length > 0 || fineAt.length > 0) {
-			return {
-				flag: {
-					kind: 'ambiguous',
-					code: 'jump-marker-without-origin',
-					message:
-						'This score marks a Coda, To Coda, or Fine but has no Da Capo or Dal Segno to trigger it.',
-				},
-			};
-		}
-		return { noJumpEffect: true };
+		// them are malformed; a lone segno destination is inert.
+		return toCoda.length || coda.length || fine.length ? refuse('jump-marker-without-origin') : { noJumpEffect: true };
 	}
+	if (origins > 1) return refuse('multiple-jumps');
+	if (fine.length > 1) return refuse('multiple-fine');
 
-	if (originCount > 1) {
-		return {
-			flag: {
-				kind: 'unsupported',
-				code: 'multiple-jumps',
-				message: 'This score uses more than one Da Capo or Dal Segno, which is not yet unfolded.',
-			},
-		};
-	}
-
-	if (fineAt.length > 1) {
-		return {
-			flag: {
-				kind: 'ambiguous',
-				code: 'multiple-fine',
-				message: 'This score marks Fine in more than one place, so where it ends is ambiguous.',
-			},
-		};
-	}
-
-	// Exactly one origin.
-	const isDaCapo = daCapoAt.length === 1;
-	const originIndex = isDaCapo ? daCapoAt[0] : dalSegnoAt[0].index;
-
-	let destIndex: number;
-	if (isDaCapo) {
-		destIndex = 0;
-	} else {
-		// Dal Segno: need exactly one matching segno destination, before the origin.
-		if (segnoAt.length === 0) {
-			return {
-				flag: {
-					kind: 'ambiguous',
-					code: 'jump-target-missing',
-					message: 'This score has a Dal Segno but no matching segno sign to return to.',
-					at: originIndex,
-				},
-			};
-		}
-		if (segnoAt.length > 1) {
-			return {
-				flag: {
-					kind: 'unsupported',
-					code: 'multiple-targets',
-					message: 'This score has more than one segno sign, which is not yet unfolded.',
-				},
-			};
-		}
-		const token = dalSegnoAt[0].token;
-		if (segnoAt[0].token !== token) {
-			return {
-				flag: {
-					kind: 'ambiguous',
-					code: 'jump-target-missing',
-					message: 'This score’s Dal Segno names a segno sign that is not present.',
-					at: originIndex,
-				},
-			};
-		}
-		destIndex = segnoAt[0].index;
-		if (destIndex >= originIndex) {
-			return {
-				flag: {
-					kind: 'ambiguous',
-					code: 'segno-after-dalsegno',
-					message: 'This score’s segno sign is not before its Dal Segno, so the jump cannot be followed.',
-					at: originIndex,
-				},
-			};
-		}
-	}
-
-	// Coda family: To Coda and Coda must appear together and match, or neither appear.
-	let toCodaIndex: number | undefined;
-	let codaIndex: number | undefined;
-	if (toCodaAt.length > 0 || codaAt.length > 0) {
-		if (toCodaAt.length > 1 || codaAt.length > 1) {
-			return {
-				flag: {
-					kind: 'unsupported',
-					code: 'multiple-targets',
-					message: 'This score has more than one Coda or To Coda, which is not yet unfolded.',
-				},
-			};
-		}
-		if (toCodaAt.length !== 1 || codaAt.length !== 1) {
-			return {
-				flag: {
-					kind: 'ambiguous',
-					code: 'jump-target-missing',
-					message: 'This score has a To Coda or a Coda but not both, so the coda jump cannot be followed.',
-				},
-			};
-		}
-		if (toCodaAt[0].token !== codaAt[0].token) {
-			return {
-				flag: {
-					kind: 'ambiguous',
-					code: 'jump-target-missing',
-					message: 'This score’s To Coda names a Coda sign that is not present.',
-					at: toCodaAt[0].index,
-				},
-			};
-		}
-		toCodaIndex = toCodaAt[0].index;
-		codaIndex = codaAt[0].index;
-		if (codaIndex <= toCodaIndex) {
-			return {
-				flag: {
-					kind: 'ambiguous',
-					code: 'coda-before-tocoda',
-					message: 'This score’s Coda sign is not after its To Coda, so the coda jump cannot be followed.',
-					at: toCodaIndex,
-				},
-			};
-		}
-	}
-
+	const target = daCapo.length === 1 ? { destIndex: 0 } : segnoTarget(dalSegno[0], segno);
+	if ('flag' in target) return target;
+	const codas = codaPair(toCoda, coda);
+	if ('flag' in codas) return codas;
 	// A jump cannot be both al Coda and al Fine.
-	if (codaIndex !== undefined && fineAt.length > 0) {
-		return {
-			flag: {
-				kind: 'ambiguous',
-				code: 'fine-and-coda',
-				message: 'This score marks both Fine and a Coda for one jump, so its ending is ambiguous.',
-			},
-		};
-	}
+	if (codas.codaIndex !== undefined && fine.length > 0) return refuse('fine-and-coda');
 
-	return {
-		facts: {
-			originIndex,
-			destIndex,
-			...(toCodaIndex !== undefined ? { toCodaIndex } : {}),
-			...(codaIndex !== undefined ? { codaIndex } : {}),
-			...(fineAt.length === 1 ? { fineIndex: fineAt[0] } : {}),
-		},
-	};
+	const originIndex = daCapo[0] ?? dalSegno[0].index;
+	return { facts: { originIndex, ...target, ...codas, ...(fine.length === 1 ? { fineIndex: fine[0] } : {}) } };
 }
 
 /**
@@ -526,7 +403,7 @@ function validateJumpScope(
  * D.C./D.S. fires, then a return traversal (repeats suppressed) that ends at Fine,
  * jumps at To Coda, or runs to the end.
  */
-export function unfoldWithJumps(measures: MeasureRepeatMarkers[]): UnfoldResult {
+function unfoldWithJumps(measures: MeasureRepeatMarkers[]): UnfoldResult {
 	const scope = validateJumpScope(measures);
 	if ('flag' in scope) return { ok: false, flag: scope.flag };
 	if ('noJumpEffect' in scope) return unfoldRepeatsAndVoltas(measures);
@@ -562,7 +439,7 @@ export function unfoldWithJumps(measures: MeasureRepeatMarkers[]): UnfoldResult 
 		}
 
 		// Opening a repeat span (first traversal only; suppressed on the return).
-		if (!returning && m.startRepeat) {
+		if (!returning && m.repeatStart) {
 			if (inSpan && spanStart !== i) {
 				return flag('unsupported', 'nested-repeat', 'Nested repeats are not yet unfolded.', i);
 			}
@@ -582,8 +459,8 @@ export function unfoldWithJumps(measures: MeasureRepeatMarkers[]): UnfoldResult 
 
 		// Backward repeat (first traversal only; suppressed on the return). The play
 		// count is the occurrence count of this end-repeat measure.
-		if (!returning && m.endRepeat) {
-			const times = m.times ?? 2;
+		if (!returning && m.repeatEnd) {
+			const times = m.repeatTimes ?? 2;
 			const plays = occ.get(i) ?? 1;
 			if (plays < times) {
 				i = spanStart;
@@ -611,50 +488,27 @@ export function unfoldWithJumps(measures: MeasureRepeatMarkers[]): UnfoldResult 
 	return { ok: true, order };
 }
 
-/**
- * The measure fields the unfolder needs. `ParsedScore`'s `Measure` satisfies this
- * structurally, so the adapter below decouples the unfolder from the full score type
- * and stays sandbox-testable in isolation.
- */
-export interface MeasureLike {
-	repeatStart?: boolean;
-	repeatEnd?: boolean;
-	repeatTimes?: number;
-	repeatAfterJump?: boolean;
-	ending?: { passes: number[] };
-	/** Jump-family navigation, populated by the parser from MusicXML `<sound>`. */
-	jump?: {
-		segno?: string;
-		coda?: string;
-		daCapo?: boolean;
-		dalSegno?: string;
-		toCoda?: string;
-		fine?: boolean;
-		timeOnly?: boolean;
-		markWithoutSound?: boolean;
-	};
-}
+/** The fields of a measure the unfolder needs. */
+export type MeasureLike = Pick<Measure, 'repeatStart' | 'repeatEnd' | 'repeatTimes' | 'repeatAfterJump' | 'ending' | 'jump'>;
 
-/** Bridge a parsed measure list to the unfolder's markers (naming differs by layer). */
+/** Lay a parsed measure's markers flat for the unfolder, under the names the measure gives them. */
 export function markersFromMeasures(measures: MeasureLike[]): MeasureRepeatMarkers[] {
 	return measures.map((m) => {
-		const marker: MeasureRepeatMarkers = {};
-		if (m.repeatStart) marker.startRepeat = true;
-		if (m.repeatEnd) marker.endRepeat = true;
-		if (m.repeatTimes !== undefined) marker.times = m.repeatTimes;
-		if (m.repeatAfterJump) marker.afterJump = true;
-		if (m.ending) marker.endingPasses = m.ending.passes;
-		const j = m.jump;
-		if (j) {
-			if (j.segno !== undefined) marker.segno = j.segno;
-			if (j.coda !== undefined) marker.coda = j.coda;
-			if (j.daCapo) marker.daCapo = true;
-			if (j.dalSegno !== undefined) marker.dalSegno = j.dalSegno;
-			if (j.toCoda !== undefined) marker.toCoda = j.toCoda;
-			if (j.fine) marker.fine = true;
-			if (j.timeOnly) marker.timeOnly = true;
-			if (j.markWithoutSound) marker.jumpMarkWithoutSound = true;
-		}
-		return marker;
+		const { segno, coda, daCapo, dalSegno, toCoda, fine, timeOnly, markWithoutSound } = m.jump ?? {};
+		return {
+			...(m.repeatStart ? { repeatStart: true } : {}),
+			...(m.repeatEnd ? { repeatEnd: true } : {}),
+			...(m.repeatTimes !== undefined ? { repeatTimes: m.repeatTimes } : {}),
+			...(m.repeatAfterJump ? { repeatAfterJump: true } : {}),
+			...(m.ending ? { endingPasses: m.ending.passes } : {}),
+			...(segno !== undefined ? { segno } : {}),
+			...(coda !== undefined ? { coda } : {}),
+			...(daCapo ? { daCapo } : {}),
+			...(dalSegno !== undefined ? { dalSegno } : {}),
+			...(toCoda !== undefined ? { toCoda } : {}),
+			...(fine ? { fine } : {}),
+			...(timeOnly ? { timeOnly } : {}),
+			...(markWithoutSound ? { markWithoutSound } : {}),
+		};
 	});
 }

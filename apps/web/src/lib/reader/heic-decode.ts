@@ -25,7 +25,7 @@
  */
 
 /** Where scripts/copy-heif-wasm.mjs puts the binary. Absolute, as `/pdfjs-wasm/` is. */
-export const HEIF_WASM_URL = '/heif/libheif.wasm';
+const HEIF_WASM_URL = '/heif/libheif.wasm';
 
 export interface HeicRgba {
 	width: number;

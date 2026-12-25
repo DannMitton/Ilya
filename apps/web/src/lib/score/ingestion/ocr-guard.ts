@@ -25,12 +25,10 @@
  * `isKnownWord` is the one thing this file does not supply: a pure function
  * takes no dictionary along for the ride, and testing it needs no dictionary
  * either. The one caller that matters, `ScoreUploader.svelte`, binds it to
- * `GraysonEngine.lookupStress(word) !== null` -- the same first lookup
- * `pipeline.ts` itself makes before its own poetic-forms retry, which this
- * guard does not replicate: neither walk fixture needed it, and reaching
- * into `@ilya/dictionary`'s poetic normaliser from here would be a second
- * package this file has no other reason to know about.
+ * `joinIsWord` (`text/poem-join-wire.ts`): the first lookup `pipeline.ts`
+ * makes, and again once a spelling from before 1918 is modernized.
  */
+import { isDictionaryReady, type DictionaryLoad } from '$lib/dictionary-ready';
 
 /** Below this length, a Cyrillic run is not counted as a word token in
  *  either direction. See the file header for why. */
@@ -40,12 +38,14 @@ const MIN_TOKEN_LENGTH = 3;
  *  "mostly," not a tie. */
 const MAX_UNKNOWN_SHARE = 0.5;
 
-/** Every maximal run of Cyrillic letters in the text, at least
+/** Every maximal run of Cyrillic letters in the text, the four letters that
+ *  the 1918 reform abolished among them (ѣ, і, ѳ, ѵ: without them «видѣнье»
+ *  was two scraps, and a correctly read old poem was refused), at least
  *  `MIN_TOKEN_LENGTH` long. Anything else in the text -- punctuation,
  *  digits, Latin noise, a lone letter or pair -- is not a word token at all
  *  for this guard's purposes. */
 function wordTokens(text: string): string[] {
-	const matches = text.normalize('NFC').match(/[а-яёА-ЯЁ]+/g) ?? [];
+	const matches = text.normalize('NFC').match(/[а-яёА-ЯЁіІѣѢѳѲѵѴ]+/g) ?? [];
 	return matches.filter((token) => token.length >= MIN_TOKEN_LENGTH);
 }
 
@@ -77,16 +77,14 @@ export function passesRussianGuard(text: string, isKnownWord: (token: string) =>
 /**
  * N.146 step 2b. Every `isKnownWord` call is `GraysonEngine.lookupStress`,
  * and that reads a dictionary the app injects asynchronously
- * (`loader.ts`'s `setStressDictionary`) -- BEFORE it has loaded, every word
+ * (`loader.ts`'s `setDictionary`) -- BEFORE it has loaded, every word
  * looks unknown, and a real Russian poem dropped during that window would
  * read as garble. This is not a hypothetical: the desk found it live in the
  * tree (`loader.ts:655`, `+page.svelte:2882-2887`) the same day step 2
  * shipped.
  *
- * `state` is kept structural, matching `loader.ts`'s own `LoaderState`
- * shape field for field, rather than importing that type: this file has no
- * other reason to know about the loader, and the three fields it reads are
- * the whole of what the decision needs.
+ * `state` is the part of the loader's state the decision needs
+ * (`dictionary-ready.ts`): this file has no other reason to know the loader.
  *
  * - Still loading (`isLoading`): `'wait'`. The reading must not be judged
  *   yet -- `ScoreUploader.svelte` holds the busy state it is already
@@ -99,12 +97,8 @@ export function passesRussianGuard(text: string, isKnownWord: (token: string) =>
  */
 export type DictionaryGuardMode = 'wait' | 'skip' | 'judge';
 
-export function dictionaryGuardMode(state: {
-	isLoading: boolean;
-	error: string | null;
-	entryCount: number;
-}): DictionaryGuardMode {
-	if (!state.isLoading && state.entryCount > 0) return 'judge';
+export function dictionaryGuardMode(state: DictionaryLoad & { error: string | null }): DictionaryGuardMode {
+	if (isDictionaryReady(state)) return 'judge';
 	if (!state.isLoading && state.error !== null) return 'skip';
 	return 'wait';
 }
@@ -130,4 +124,25 @@ export function isKnownWordForGuard(
 	isKnownWord: (token: string) => boolean
 ): (token: string) => boolean {
 	return mode === 'judge' ? isKnownWord : () => true;
+}
+
+/** A mark of the spelling before 1918: an abolished letter, or a word that ends in ъ. */
+const OLD_SPELLING = /[іѣѳѵ]|ъ$/;
+
+/** At or past this share of its recognized words, a poem is printed in the old spelling. Measured on 66 readings (2026-12-24):
+ *  modern poems gave 0, old ones 0.23 and more. */
+const OLD_SPELLING_SHARE = 0.1;
+
+/**
+ * Is this photographed poem printed in the spelling before 1918? Asked of the pre-1918 model's reading, which reads both spellings
+ * but drops the two dots of ё and slips on italics where the stock model does not, so a modern page is read again with the
+ * stock model (`readAsPoemByOcr`, `ScoreUploader.svelte`). Only words that `isKnownWord` knows are counted (it must know an old spelling by
+ * its modern one), so that a German column, which comes back as Cyrillic letters, decides nothing. No known word at all is not old.
+ */
+export function isOldSpelling(text: string, isKnownWord: (token: string) => boolean): boolean {
+	const known = wordTokens(text)
+		.map((token) => token.toLowerCase())
+		.filter(isKnownWord);
+	const old = known.filter((token) => OLD_SPELLING.test(token)).length;
+	return old > 0 && old / known.length >= OLD_SPELLING_SHARE;
 }

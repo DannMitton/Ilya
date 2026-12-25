@@ -51,6 +51,7 @@
  * `adjectival-stage-hard`.
  */
 
+import type { PlacedLogEntry } from './log-entry';
 import { MODERN_VOWEL_LETTERS } from '@ilya/dictionary';
 import { prefixBoundary, type PrefixBoundary } from './prefix-boundary';
 
@@ -138,10 +139,13 @@ export interface PalInput {
 
 const VOWELS: ReadonlySet<string> = new Set(MODERN_VOWEL_LETTERS);
 const CONSONANTS = new Set(['б', 'в', 'г', 'д', 'ж', 'з', 'й', 'к', 'л', 'м', 'н', 'п', 'р', 'с', 'т', 'ф', 'х', 'ц', 'ч', 'ш', 'щ']);
-const ALWAYS_SOFT = new Set(['ч', 'щ', 'й']);
-const ALWAYS_HARD = new Set(['ж', 'ш', 'ц']);
-const INDICATORS = new Set(['е', 'ё', 'и', 'ю', 'я']);
-const IOTATED = new Set(['е', 'ё', 'ю', 'я']);
+export const ALWAYS_SOFT: ReadonlySet<string> = new Set(['ч', 'щ', 'й']);
+/** Never soft (Grayson p. 206); е and и after them are sung [ɨ] where unstressed (pp. 102-103). */
+export const ALWAYS_HARD: ReadonlySet<string> = new Set(['ж', 'ш', 'ц']);
+/** The letters that soften the consonant before them (Grayson p. 206). */
+export const INDICATORS: ReadonlySet<string> = new Set(['е', 'ё', 'и', 'ю', 'я']);
+/** The letters that say [j] with their vowel at a word's start and after a vowel, ь, or ъ. */
+export const IOTATED: ReadonlySet<string> = new Set(['е', 'ё', 'ю', 'я']);
 const VELARS = new Set(['к', 'г', 'х']);
 /** Labials of Grayson p. 209 rule 5, plus м (D&P 1980, pp. 76, 78; Grayson pp. 211, 250). */
 const LABIALS = new Set(['б', 'п', 'в', 'ф', 'м']);
@@ -260,17 +264,14 @@ export function computePalatalization(input: PalInput): PalMap {
       if (cls.has(nx)) reason = 'regressive-homorganic';
       else if (LABIALS.has(c) && LABIAL_FULL_CLUSTER.has(nx)) reason = 'regressive-full-cluster';
       else { soft = false; reason = VELARS.has(c) ? 'blocked-velar' : 'blocked-labial'; }
-    } else if (c === 'т' || c === 'д' || c === 'с' || c === 'з') {
+    } else { // т, д, с, з: every other consonant was decided in pass 1 or by a branch before this one
       reason = DP_DIFFERS.has(nx) ? 'regressive-dental-dp-differs' : 'regressive-dental';
-    } else {
-      soft = false;
-      reason = 'no-soft-follower';
     }
     // The prefix boundary (p. 249): not crossed, unless the same consonant stands on both sides.
     // A dental before a soft dental crosses it too: отсюда /ɑtʲ ˈsʲu dɑ/, подсевать (p. 238), отзимовать (p. 221); Dann 2026-12-18.
     if (soft && boundary && boundary.end === i && boundary.kind !== 'vzs' && c !== nx && !('тдсз'.includes(c) && 'тдсз'.includes(nx) && !'чщ'.includes(chars[i + 2] ?? ''))) {
       if (boundary.kind === 'look-alike') {
-        put(i, true, 'look-alike-root', { look: boundary.look, root: boundary.root });
+        put(i, true, 'look-alike-root', { look: boundary.prefix, root: boundary.root });
       } else {
         put(i, false, 'boundary-prefix');
       }
@@ -287,13 +288,6 @@ export function softAt(map: PalMap, i: number): boolean {
 }
 
 /** The fields of a transcription-log consonant entry that `annotatePalatalization` fills. */
-interface LogEntryLike {
-  char: string;
-  ipa: string;
-  position?: number;
-  features: Record<string, any>;
-}
-
 /**
  * Fill `trigger`, `baseIpa`, and (for look-alike roots) `word`, `look`, `root`
  * on the consonant entries of a word's log, so that the comment can name the
@@ -302,13 +296,13 @@ interface LogEntryLike {
  * regressive reason or a limit that held.
  */
 export function annotatePalatalization(
-  log: LogEntryLike[],
+  log: PlacedLogEntry[],
   word: string,
   map: PalMap,
   baseOf: (ch: string) => string,
 ): void {
   const chars = [...word];
-  const byPos = new Map<number, LogEntryLike>();
+  const byPos = new Map<number, PlacedLogEntry>();
   for (const e of log) if (e.features?.type === 'consonant' && e.position !== undefined) byPos.set(e.position, e);
   for (const e of byPos.values()) {
     const pos = e.position as number;

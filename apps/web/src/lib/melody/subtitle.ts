@@ -4,6 +4,7 @@
  * values these are. `{voiceType}` is the staff the values came from (`borrowedStaffLabel`, on the Tier 1 id alone; QUEUE row 167, ruling of 2026-11-19 section 6, RATIFIED 10:08), so a bass who typed octavist reads "bass" (lane 74, item 3).
  */
 import { t, type Language } from '$lib/i18n';
+import { fill } from '$lib/phrasing';
 import type { VoiceTypeChoice } from '$lib/voice/profileStore';
 import { chosenTypeLabel, fillVoiceType } from '$lib/voice/voiceTypes';
 
@@ -12,5 +13,5 @@ export function profileSubtitle(o: { generic: boolean; voiceName?: string; voice
 	if (o.noValues && !o.generic) return t('profile.subtitleNoVoice', o.language);
 	const label = o.generic ? chosenTypeLabel(o.voiceType?.voiceType, o.language) : undefined;
 	if (label) return fillVoiceType(t('profile.subtitlePlaceholder', o.language), label, o.language);
-	return o.voiceName ? t('profile.subtitleNamed', o.language).replace('{voice}', o.voiceName) : t('profile.subtitleYours', o.language);
+	return o.voiceName ? fill(t('profile.subtitleNamed', o.language), { voice: o.voiceName }) : t('profile.subtitleYours', o.language);
 }

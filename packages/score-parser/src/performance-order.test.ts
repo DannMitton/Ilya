@@ -3,6 +3,7 @@ import { scoreInPerformanceOrder } from './performance-order';
 import { analyzeScore, type VowelResolver } from './overlay-engine';
 import type { VoiceProfileSnapshot } from './analysis-types';
 import type { Measure, ParsedScore, VocalLineEvent } from './types';
+import { scoreWith } from './empty-score.test-support';
 
 // ── Fixture builders: one note per measure, id `n{index}` ─────────────────────
 
@@ -34,15 +35,12 @@ function note(id: string, measureIndex: number): VocalLineEvent {
 
 /** A score with one note per measure (`n{index}`), unless `events` overrides. */
 function scoreOf(measures: Measure[], events?: VocalLineEvent[]): ParsedScore {
-	return {
-		source: { format: 'musicxml', fidelity: 'native', origin: 'musicxml-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
+	return scoreWith({
 		measures,
 		keySignatures: [{ measureIndex: 0, signature: { ...KS } }],
 		timeSignatures: [{ measureIndex: 0, signature: { ...TS } }],
-		tempoMarkings: [],
 		vocalLine: events ?? measures.map((m) => note(`n${m.index}`, m.index))
-	};
+	});
 }
 
 const ids = (s: ParsedScore): string => s.vocalLine.map((e) => e.id).join(' ');

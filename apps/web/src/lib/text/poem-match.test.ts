@@ -7,12 +7,11 @@
  * `tools/poems/reference_sw_match.py`. A score here equals the reference's to
  * three decimals, or the matcher is not the reference.
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { decodeOffsets, type PoemEntry, type PoemLibrary } from './poem-library';
 import {
-	align,
+	alignLetters,
 	ENTRY_TIE,
 	evaluate,
 	foldLetters,
@@ -25,11 +24,7 @@ import {
 	SHORTLIST,
 	shortlist,
 } from './poem-match';
-
-const ROOT = join(__dirname, '../../../../..');
-const manifest = JSON.parse(readFileSync(join(ROOT, 'data/dictionary-manifest.json'), 'utf8'));
-const library: PoemLibrary = JSON.parse(readFileSync(join(ROOT, 'data', manifest.poemFiles[0]), 'utf8'));
-const fixture = (name: string): string => readFileSync(join(ROOT, 'tools/poems/fixtures', `${name}.lyrics.txt`), 'utf8');
+import { fixture, fixtureFile, library } from './poem-fixtures.support';
 
 interface Expected {
 	name: string;
@@ -40,7 +35,7 @@ interface Expected {
 	secondScore: string;
 	margin: string;
 }
-const expected: Expected[] = readFileSync(join(ROOT, 'tools/poems/fixtures/expected_r3.txt'), 'utf8')
+const expected: Expected[] = fixtureFile('expected_r3.txt')
 	.split('\n')
 	.filter((l) => l.trim() !== '')
 	.map((l) => {
@@ -111,7 +106,7 @@ describe('align: local alignment, +2 / -1 / -2', () => {
 		for (let k = 0; k < 300; k += 1) {
 			const q = word(r, 1 + Math.floor(r() * 30));
 			const p = word(r, 1 + Math.floor(r() * 60));
-			expect(align(toCodes(q), toCodes(p)).score, `${q} / ${p}`).toBe(naive(q, p).score);
+			expect(alignLetters(toCodes(q), toCodes(p)).score, `${q} / ${p}`).toBe(naive(q, p).score);
 		}
 	});
 
@@ -120,22 +115,22 @@ describe('align: local alignment, +2 / -1 / -2', () => {
 		for (let k = 0; k < 300; k += 1) {
 			const q = word(r, 3 + Math.floor(r() * 30));
 			const p = word(r, 3 + Math.floor(r() * 60));
-			const a = align(toCodes(q), toCodes(p));
+			const a = alignLetters(toCodes(q), toCodes(p));
 			if (a.score === 0) continue;
 			expect(q[a.queryStart], `${q} / ${p}`).toBe(p[a.poemStart]);
 			expect(q[a.queryEnd], `${q} / ${p}`).toBe(p[a.poemEnd]);
 			expect(a.queryStart).toBeLessThanOrEqual(a.queryEnd);
 			expect(a.poemStart).toBeLessThanOrEqual(a.poemEnd);
 			// Aligning the named stretches alone finds the same score: nothing of the best alignment lies outside them.
-			const inside = align(toCodes(q.slice(a.queryStart, a.queryEnd + 1)), toCodes(p.slice(a.poemStart, a.poemEnd + 1)));
+			const inside = alignLetters(toCodes(q.slice(a.queryStart, a.queryEnd + 1)), toCodes(p.slice(a.poemStart, a.poemEnd + 1)));
 			expect(inside.score, `${q} / ${p}`).toBe(a.score);
 		}
 	});
 
 	it('says so, with no stretch, where nothing matches', () => {
-		expect(align(toCodes('абв'), toCodes('еёж'))).toEqual({ score: 0, queryStart: -1, queryEnd: -1, poemStart: -1, poemEnd: -1 });
-		expect(align(toCodes(''), toCodes('абв')).score).toBe(0);
-		expect(align(toCodes('абв'), toCodes('')).score).toBe(0);
+		expect(alignLetters(toCodes('абв'), toCodes('еёж'))).toEqual({ score: 0, queryStart: -1, queryEnd: -1, poemStart: -1, poemEnd: -1 });
+		expect(alignLetters(toCodes(''), toCodes('абв')).score).toBe(0);
+		expect(alignLetters(toCodes('абв'), toCodes('')).score).toBe(0);
 	});
 });
 
@@ -319,7 +314,7 @@ describe('which entry of a work fills (amendment 10)', () => {
 		const modern: PoemEntry = { ...pre, id: 'modern-twin', spelling: 'modern', textModern, letters: foldLetters(textModern) };
 		const lib: PoemLibrary = { version: 1, entries: [pre, modern] };
 		const ranked = rankWorks(foldLetters(pre.textModern), lib);
-		const scoreOf = (id: string) => align(Uint16Array.from([...foldLetters(pre.textModern)].map((c) => c.charCodeAt(0))), Uint16Array.from([...(id === pre.id ? pre.letters : modern.letters)].map((c) => c.charCodeAt(0)))).score / (2 * pre.letters.length);
+		const scoreOf = (id: string) => alignLetters(Uint16Array.from([...foldLetters(pre.textModern)].map((c) => c.charCodeAt(0))), Uint16Array.from([...(id === pre.id ? pre.letters : modern.letters)].map((c) => c.charCodeAt(0)))).score / (2 * pre.letters.length);
 		expect(scoreOf(pre.id) - scoreOf(modern.id)).toBeGreaterThan(0); // the pre-reform entry is the higher
 		expect(scoreOf(pre.id) - scoreOf(modern.id)).toBeLessThan(ENTRY_TIE); // ... by less than the tie
 		expect(ranked[0].entry.id).toBe('modern-twin');
@@ -416,8 +411,8 @@ describe('the shortlist (a large library on a phone)', () => {
 		expect(shortlist(foldLetters(fixture('P')), twenty).size).toBe(20);
 	});
 
-	it('row 182, lane 45: the shipped library has 266 works (42, then the 224 harvested poems), so the shortlist engages, and each fixture\'s poem lands in it', () => {
-		expect(new Set(library.entries.map((e) => e.work)).size).toBe(266);
+	it('row 182, lane 45: the shipped library has 295 works (42, then the 224 harvested poems and the 29 of lane 190), so the shortlist engages, and each fixture\'s poem lands in it', () => {
+		expect(new Set(library.entries.map((e) => e.work)).size).toBe(295);
 		for (const name of ['P', 'S', 'T', 'U1', 'U4', 'U5', 'U6', 'r114-song1', 'r114-song2', 'r114-song3', 'r114-song4', 'r114-song5']) {
 			expect(shortlist(foldLetters(fixture(name)), library).size, name).toBe(SHORTLIST);
 		}

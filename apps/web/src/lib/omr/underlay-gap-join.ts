@@ -166,7 +166,7 @@ export function joinGaps(seats: readonly Seat[], isWord: (word: string) => boole
 		if (before.has(i)) text = text.trim().replace(OPENS_PERIOD, '');
 		if (after.has(i) && ENDS_ONE_PERIOD.test(text.trim())) text = text.trim().slice(0, -1);
 		out.push(text === seat.text ? seat : { ...seat, text });
-		if (after.has(i)) out.push({ ...seat, kind: 'joint', text: '-', note: null, offset: null, by: null, unseated: false, runTogether: false, shared: false });
+		if (after.has(i)) out.push({ ...seat, kind: 'joint', text: '-', note: null, offset: null, unseated: false, runTogether: false });
 	});
 	return { seats: out, joined: after.size };
 }

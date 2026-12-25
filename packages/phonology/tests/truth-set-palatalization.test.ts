@@ -19,7 +19,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GraysonEngine, softnessOfReason } from '../src/index';
-import type { PalReason } from '../src/index';
+import type { PalReason } from '../src/palatalization';
 
 type Exp = [letter: string, nth: number, soft: boolean, reason?: PalReason];
 /** A merged cluster (Grayson p. 236): one cluster entry carries the sound, and the absorbed letters have no consonant entry. */

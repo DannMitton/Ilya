@@ -8,12 +8,11 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
-import { collectScoreWords } from '$lib/score/vowel-resolver';
+import { collectScoreWords } from '$lib/score/score-words';
 import { placeOf } from './join-pages';
 import { kindOf, seatTokens, type NotePlace, type Seat, type Token } from './underlay-seat';
 import { sewWords, writeLyrics, type Word } from './underlay-words';
+import { parseScoreText } from '../score/ingestion/parse-score.support';
 
 /** A seat made by hand: a syllable on `note`, or a joint, extender, or mark. */
 function seat(text: string, note: number | null = null, offset = 0): Seat {
@@ -25,10 +24,8 @@ function seat(text: string, note: number | null = null, offset = 0): Seat {
 		x: 0,
 		note: kind === 'syllable' ? note : null,
 		offset: kind === 'syllable' && note !== null ? offset : null,
-		by: kind === 'syllable' && note !== null ? 'monotone' : null,
 		unseated: kind === 'syllable' && note === null,
 		runTogether: false,
-		shared: false,
 	};
 }
 
@@ -40,6 +37,13 @@ const shape = (words: Word[]) => words.map((w) => w.syllables.map((s) => [s.text
 const noteless = (words: Word[]) => words.map((w) => (w.noteless ?? []).map((s) => [s.before, s.text]));
 
 describe('sewWords', () => {
+	// N.204, row k-D-delta2: the dash after an unseated first syllable glued the rest of its word onto the word before.
+	it('keeps a word whole where its first syllable has no note and a dash the page joins follows it', () => {
+		const words = sewWords([seat('мой', 0), seat('ра'), seat('-'), seat('дость', 1)]);
+		expect(shape(words)).toEqual([[['мой', 'single', 0]], [['дость', 'single', 1]]]);
+		expect(noteless(words)).toEqual([[], [[0, 'ра']]]);
+	});
+
 	it('gives a word of one syllable the role single', () => {
 		expect(shape(sewWords([seat('Средь', 0)]))).toEqual([[['Средь', 'single', 0]]]);
 	});
@@ -135,13 +139,6 @@ describe('sewWords', () => {
 	});
 
 	// Was: one syllable «суе» on the note. Now: the note keeps the first token in x order; the second is unseated and, with no hyphen to carry it, left out.
-	it('gives two tokens on one note, under nearest, to the first in x order and leaves the second unseated', () => {
-		const notes = [{ id: 1, x: 100, bar: 1 }, { id: 2, x: 200, bar: 1 }];
-		const seats = seatTokens([tok('е', 205), tok('су', 190)], notes, 'nearest');
-		expect(seats.filter((s) => s.note === 2)).toHaveLength(2);
-		expect(shape(sewWords(seats))).toEqual([[['су', 'single', 2]]]);
-	});
-
 	it('reads a lone hyphen between two tokens on one note, and does not let it glue the next word', () => {
 		const words = sewWords([seat('су', 3), seat('-'), seat('е', 3), seat('ты', 4)]);
 		expect(shape(words)).toEqual([[['су', 'single', 3]], [['ты', 'single', 4]]]);
@@ -163,7 +160,7 @@ describe('sewWords', () => {
 	it('keeps a token the rule left over at its place inside the word: «ны-» stands before «е», with no note', () => {
 		const notes = [1, 2, 3].map((id) => ({ id, x: id * 100, bar: 1 }));
 		const tokens = [tok('пе-', 100), tok('чаль-', 200), tok('ны-', 250), tok('е', 300)];
-		const seats = seatTokens(tokens, notes, 'monotone');
+		const seats = seatTokens(tokens, notes);
 		expect(seats.filter((s) => s.unseated).map((s) => s.text)).toEqual(['ны-']);
 		const words = sewWords(seats);
 		expect(shape(words)).toEqual([[['пе', 'begin', 1], ['чаль', 'middle', 2], ['е', 'end', 3]]]);
@@ -326,7 +323,7 @@ describe('from homr\'s reading of Tchaikovsky op. 38 no. 3 to the words the pars
 	const notes = voiceNotes(fixture);
 	const pitched = notes.filter((n) => !n.rest);
 	const parse = async (xml: string) =>
-		new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'tch-3.musicxml' });
+		parseScoreText(xml, 'tch-3.musicxml');
 
 	// «Средь шумного бала, и гѣ звучитъ!» as the print divides it, on the first ten sung notes.
 	const at = (k: number) => pitched[k].ordinal;
@@ -405,7 +402,7 @@ describe('from homr\'s reading of Tchaikovsky op. 38 no. 3 to the words the pars
 		const places: NotePlace[] = pitched.slice(0, 10).map((n) => ({ id: n.ordinal, x: n.x as number, bar: n.bar }));
 		const texts = ['Средь', 'шум-', 'но-', 'го', 'ба-', 'ла,', 'и', 'гѣ', 'зву-', 'читъ!'];
 		const tokens: Token[] = texts.map((text, k) => ({ text, x0: places[k].x - 11, x1: places[k].x + 29 }));
-		const { score: parsed } = await parse(writeLyrics(fixture, sewWords(seatTokens(tokens, places, 'monotone'))));
+		const { score: parsed } = await parse(writeLyrics(fixture, sewWords(seatTokens(tokens, places))));
 		expect(collectScoreWords(parsed, 1).map((w) => w.raw)).toEqual(seated);
 	});
 });

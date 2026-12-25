@@ -5,33 +5,16 @@
  * /ˌbrɑt ɨ sʲɪ ˈstrɑ/ (p. 103), kept under reconstitution (p. 129). A break stops it (pp. 254-255, «меж нас и видел»).
  * WHEN IT FAILS: к Ивану prints [ki], or брать и, брат, и, or a placed break print [ɨ].
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
-import { composeBlurb, setBlurbData } from '@ilya/blurb';
+import { composeBlurb } from '@ilya/blurb';
 import { processText } from '$lib/pipeline';
+import { loadBlurbData, loadShardDictionary } from './shipped-dictionary.support';
 
-const DATA = join(__dirname, '../../static/data');
 
 beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.83709634-a.json', 'dictionary.83709634-b.json'])
-		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [w, e] = JSON.parse(line);
-				if (e.e !== undefined || e.f !== undefined) e.g = { en: e.e || '', fr: e.f || '' };
-				dictionary[w] = e;
-			} catch {
-				/* a malformed line is skipped, as the loader skips it */
-			}
-		}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-	setBlurbData(JSON.parse(readFileSync(join(DATA, 'blurb-composer.json'), 'utf8')));
+	loadShardDictionary();
+	loadBlurbData();
 }, 60_000);
 
 const ipa = (text: string, options = {}) => processText(text, options)[0].words.map((w) => w.ipaDisplay).join(' ');

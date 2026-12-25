@@ -10,9 +10,9 @@
  * notice clears the next time a write succeeds, the way the song's does
  * (`library/document.svelte.ts`, `#write`).
  */
-import type { FailureReason } from '$lib/library/types';
+import type { FailureReason } from '$lib/storage-outcome';
 
-export class ProfileSave {
+class ProfileSave {
 	failure = $state<FailureReason | null>(null);
 }
 

@@ -43,7 +43,7 @@ export const TWEEN_IN_MS = 220;
 /** The tween out, toward Syllables, in milliseconds. */
 export const TWEEN_OUT_MS = 150;
 /** The one curve, for the carets and the perimeter alike. CODE DEFAULT: `ease-out`, the curve `loupe-rise` already uses. */
-export const TWEEN_EASING = 'ease-out';
+const TWEEN_EASING = 'ease-out';
 
 export type TweenDirection = 'in' | 'out';
 

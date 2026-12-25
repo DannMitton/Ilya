@@ -4,7 +4,7 @@
  *
  * The same shape as `tempo-ui.svelte.ts`, for the same reason: the row sits in the
  * drawer, which has no song, and `+page.svelte` is at its ceiling, so the page
- * calls `bind` once with closures over the song, the score it shows, and the
+ * calls `attach` once with closures over the song, the score it shows, and the
  * singer's range. One state, every door: the select, the chip, the clef button's
  * menu, and the octave line's tap all write `SongRecord.octaveReading`.
  *
@@ -18,7 +18,7 @@ type Range = { lowest: Pitch; highest: Pitch } | undefined;
 type Song = { octaveReading: OctaveReading | null; clefChipShown: boolean };
 
 /** The ratified string behind each choice (`upload.ask.clef*` and `octave.*`; none is new). */
-export const CLEF_CHOICE_KEY: Record<ClefChoice, string> = {
+const CLEF_CHOICE_KEY: Record<ClefChoice, string> = {
 	range: 'octave.toForRange',
 	ottava: 'upload.ask.clefTrebleOttava',
 	bass: 'upload.ask.clefBass',
@@ -38,7 +38,7 @@ export class ClefUi {
 	/** The menu (or the phone's sheet) is open, from the clef button. */
 	menuOpen = $state(false);
 
-	bind(song: () => Song, score: () => ParsedScore | null | undefined, range: () => Range, voiceType: () => string | undefined = () => undefined): void {
+	attach(song: () => Song, score: () => ParsedScore | null | undefined, range: () => Range, voiceType: () => string | undefined = () => undefined): void {
 		this.#song = song;
 		this.#score = score;
 		this.#range = range;

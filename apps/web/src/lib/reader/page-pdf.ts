@@ -30,6 +30,7 @@
  * stated as a boundary and not as a fix.
  */
 
+import { messageOf } from '../error-message';
 import { pdfLines, type PdfTextItem } from './pdf-lines';
 import { greyscaleCanvasToPng } from './page-image';
 import { undrawnFont } from './pdf-fonts-drawn';
@@ -185,8 +186,6 @@ async function openPdf(bytes: Uint8Array, stopAtErrors: boolean, browserDraws = 
 	}
 }
 
-const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
-
 /**
  * The page's text items. pdf.js's own `getTextContent` walks its stream with `for await`, which Safari learned only in version 27,
  * and the legacy build does not fill that gap; a reader of the same stream works in every browser Ilya runs in.
@@ -241,11 +240,9 @@ function sheetFor(page: PdfPage) {
 	return { viewport, canvas, ctx };
 }
 
-/** The sheet as a picture. Its pixels, about 60 MB at 400 dpi, are given back at once, so that a page drawn twice never holds two sheets. */
-async function pictureOf(canvas: OffscreenCanvas, ctx: OffscreenCanvasRenderingContext2D): Promise<ArrayBuffer> {
-	const png = await greyscaleCanvasToPng(canvas, ctx);
+/** The sheet's pixels, about 60 MB at 400 dpi, given back at once, so that a page drawn twice never holds two sheets. */
+function giveBack(canvas: OffscreenCanvas): void {
 	canvas.width = canvas.height = 0;
-	return png;
 }
 
 /**
@@ -264,7 +261,9 @@ function browserLetters(file: File) {
 				try {
 					const { viewport, canvas, ctx } = sheetFor(page);
 					await page.render({ canvas: canvas as unknown as HTMLCanvasElement, canvasContext: ctx as unknown as CanvasRenderingContext2D, viewport }).promise;
-					return await pictureOf(canvas, ctx);
+					const picture = await greyscaleCanvasToPng(canvas, ctx);
+					giveBack(canvas);
+					return picture;
 				} finally {
 					page.cleanup();
 				}
@@ -289,7 +288,7 @@ function browserLetters(file: File) {
  * page score twice. Omitted, every page is rendered, which is what the read
  * itself always asks for.
  *
- * `stop`, when given, sees each page's ink as it is rendered and returns true
+ * `stop`, when given, sees each page's ink and pixels as it is rendered and returns true
  * to end the render there (that page is the last one returned). It lets the
  * cover-page search (`score/ingestion/first-staved-page.ts`) look at one page
  * at a time without opening the PDF again for each, and without rendering
@@ -301,13 +300,12 @@ function browserLetters(file: File) {
 export async function rasterizePdf(
 	file: File,
 	maxPages?: number,
-	stop?: (ink: ArrayBuffer, page: number) => boolean | Promise<boolean>,
+	stop?: (ink: ArrayBuffer, page: number, pixels: () => ImageData) => boolean | Promise<boolean>,
 	forWords?: (page: number, words: PrintedWord[], picture: ArrayBuffer | null) => void
 ): Promise<ArrayBuffer[]> {
 	const bytes = new Uint8Array(await file.arrayBuffer());
 
-
-	// SCANNED BEFORE `getDocument`, AND THE ORDER IS THE WHOLE POINT. pdf.js
+	// SCANNED BEFORE `openPdf`, AND THE ORDER IS THE WHOLE POINT. pdf.js
 	// TRANSFERS this buffer to its worker, which DETACHES it: after that call
 	// `bytes.length` is 0 and any scan of it finds nothing. Reading the marker
 	// afterwards reported every PDF as carrying no JBIG2, so the named failure
@@ -316,9 +314,6 @@ export async function rasterizePdf(
 	// blank, as it should, under the generic message rather than the JBIG2 one.
 	const hasJbig2 = hasJbig2Marker(bytes);
 
-	// Teardown lives on the LOADING TASK, not on the document proxy, which has
-	// only `cleanup()`. Holding the task is the only way to release the worker.
-	//
 	// wasmUrl per N.96: pdf.js's own JBIG2 and JPEG 2000 decoders are WASM
 	// modules it fetches lazily from this directory, which
 	// `scripts/copy-pdfjs-wasm.mjs` fills at dev and build. Without the option
@@ -363,12 +358,14 @@ export async function rasterizePdf(
 				}
 				const undrawn = undrawnFont(page.commonObjs);
 				if (undrawn) throw new PdfSignsUndrawnError(`page ${n}: ${undrawn}`);
-				pages.push(await pictureOf(canvas, ctx));
+				pages.push(await greyscaleCanvasToPng(canvas, ctx));
+				const stopHere = stop && (await stop(pages[pages.length - 1], n, () => ctx.getImageData(0, 0, canvas.width, canvas.height)));
+				giveBack(canvas);
 				if (forWords) {
 					const { words, lettered } = await textOnPage(pdfjs, page, viewport);
 					forWords(n, words, lettered ? await second.draw(n) : null);
 				}
-				if (stop && (await stop(pages[pages.length - 1], n))) return pages;
+				if (stopHere) return pages;
 			} finally {
 				page.cleanup();
 			}
@@ -408,7 +405,6 @@ export async function rasterizePdf(
  */
 export async function extractPdfText(file: File): Promise<string> {
 	const bytes = new Uint8Array(await file.arrayBuffer());
-
 
 	const { doc, close } = await openPdf(bytes, false);
 

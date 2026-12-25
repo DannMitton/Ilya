@@ -18,6 +18,7 @@
  * while the next page reads, so they are no wait. The fill only rises.
  */
 import type { OmrProgress } from './homr-reader';
+import { fill } from '$lib/phrasing';
 import { t, tv, type Language } from '$lib/i18n';
 import type { TabId } from '$lib/destinations';
 import type { LinePart } from '$lib/components/progress-line';
@@ -28,13 +29,13 @@ export type WaitStep = 'download' | 'staves' | 'staff' | 'words' | 'metre';
 type Tail = 'words' | 'metre';
 
 /** The measured share of a page's time per homr-web stage (see the head of this file). */
-export const STAGE_SHARE = { segment: 0.43, detect: 0.02, staff: 0.55 } as const;
+const STAGE_SHARE = { segment: 0.43, detect: 0.02, staff: 0.55 } as const;
 /** Page 1's share for a first-time download, by bytes. The network sets the real time; this keeps the bar moving while bytes do. */
-export const DOWNLOAD_SHARE = 0.1;
+const DOWNLOAD_SHARE = 0.1;
 /** The closing span after the last page's notes, as a share of the whole (the recording's tail was 6 percent of the read). */
 export const CLOSING = 0.06;
 /** Up to this many pages each page is a named part; past it, one track with ticks (Dann 2026-12-14 05:46 UTC). */
-export const MAX_NAMED_PAGES = 6;
+const MAX_NAMED_PAGES = 6;
 
 /** One pass over the pages: what has been counted on the page being read. */
 interface PassState {
@@ -211,7 +212,7 @@ export function completeWait(prev: WaitState): WaitState {
 /** "Reading your score · page 2 of 3", in the language now, or null before the first page. */
 export function readingLine(s: WaitState, language: Language): string | null {
 	if (s.phase !== 'reading') return null;
-	return t('wait.reading', language).replace('{page}', String(s.page)).replace('{pages}', String(s.pages));
+	return fill(t('wait.reading', language), { page: s.page, pages: s.pages });
 }
 
 /** The line for the Paper's squircle and the drawer's echo: the preparing text until a page starts. */

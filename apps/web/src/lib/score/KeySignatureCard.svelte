@@ -7,6 +7,7 @@
 	 * a bar that opens with one and is not the first. Strings are PENDING DANN (the English drafts stand). NOTHING PRINTS (`CONTRACT.md` §8).
 	 */
 	import { t, type Language } from '$lib/i18n';
+	import { fillSlots } from '$lib/phrasing';
 	import { keyUi } from './key-signature-ui.svelte';
 	import { KEY_CHOICES, keyLabelKey } from './key-signature';
 
@@ -16,7 +17,7 @@
 	const T = (key: string) => t(key, language);
 	const label = (f: number): string => {
 		const { key, n } = keyLabelKey(f);
-		return T(key).replace('%s', String(n));
+		return fillSlots(T(key), [n]);
 	};
 
 	$effect(() => {

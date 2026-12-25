@@ -19,12 +19,13 @@
 
 	   IT PRINTS NOTHING, like the selection mark it carries. ------------- */
 	import { onMount, tick, type Snippet } from 'svelte';
+	import { fillMarks } from '$lib/phrasing';
 	import { t, type Language } from '$lib/i18n';
 	import { loadNotationFont, type LoadedNotationFont } from '$lib/score/notation-fonts';
 	import { caretRingBox, entryGroup, hasUnderlay, RING_RADIUS, RING_REACH, RING_STROKE, ringBox } from '$lib/score/selection-ring';
 	import { caretRingFloor, caretRingHalf, inkRoom, ringBoundary } from '$lib/score/stop-ring';
 	import type { Slot, PairingMap } from '$lib/score/pairings';
-	import type { PlacementControls } from '$lib/score/placement-scope';
+	import type { PlacementControls } from '$lib/score/LoupePlacementRow.svelte';
 	import type { Cursor } from '$lib/score/entry';
 	import LoupeSyllables from '$lib/score/LoupeSyllables.svelte';
 import LoupeHeader from '$lib/score/LoupeHeader.svelte';
@@ -59,11 +60,10 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		openAfterPageMeter,
 		nearestTarget,
 		hitsFor,
-		systemIndexOf,
 		type InkSpan,
 		type SystemRange,
 	} from '$lib/score/loupe';
-	import { pageSystemRanges } from '$lib/score/page-systems';
+	import { pageSystemOf, pageSystemRanges } from '$lib/score/page-systems';
 
 	interface Props {
 		/** Whether the loupe is up. The dock rises and falls with it. */
@@ -1944,7 +1944,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			centreY,
 			stageTop,
 			stageBottom,
-			system: systemIndexOf(ranges, measureIndex) + 1,
+			system: pageSystemOf(container, ranges, measureIndex, bundle) + 1,
 			systems: ranges.length,
 			},
 		};
@@ -2108,26 +2108,15 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   which way decides `short` or `over`. Over carries no alarm: a
 		   sextuplet under construction reads over the meter until it binds. */
 		if (fill && frame.system > 0 && frame.systems > 0) {
-			return `${T('loupe.measureTagBoth')
-				.replace('%m', measureLabel)
-				.replace('%s', String(frame.system))
-				.replace('%t', String(frame.systems))
-				.replace('%a', String(fill.actual))
-				.replace('%e', String(fill.expected))}, ${T(fill.actual < fill.expected ? 'loupe.fill.short' : 'loupe.fill.over')}`;
+			return `${fillMarks(T('loupe.measureTagBoth'), { m: measureLabel, s: frame.system, t: frame.systems, a: fill.actual, e: fill.expected })}, ${T(fill.actual < fill.expected ? 'loupe.fill.short' : 'loupe.fill.over')}`;
 		}
 		if (fill) {
-			return `${T('loupe.measureTagFill')
-				.replace('%m', measureLabel)
-				.replace('%a', String(fill.actual))
-				.replace('%e', String(fill.expected))}, ${T(fill.actual < fill.expected ? 'loupe.fill.short' : 'loupe.fill.over')}`;
+			return `${fillMarks(T('loupe.measureTagFill'), { m: measureLabel, a: fill.actual, e: fill.expected })}, ${T(fill.actual < fill.expected ? 'loupe.fill.short' : 'loupe.fill.over')}`;
 		}
 		if (frame.system > 0 && frame.systems > 0) {
-			return T('loupe.measureTag')
-				.replace('%m', measureLabel)
-				.replace('%s', String(frame.system))
-				.replace('%t', String(frame.systems));
+			return fillMarks(T('loupe.measureTag'), { m: measureLabel, s: frame.system, t: frame.systems });
 		}
-		return T('loupe.measureTagShort').replace('%m', measureLabel);
+		return fillMarks(T('loupe.measureTagShort'), { m: measureLabel });
 	});
 
 	/**
@@ -2538,10 +2527,10 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		touch-action: none;
 		box-sizing: border-box;
 		padding: 0 10px 12px;
-		border: 1.4px solid var(--ink-secondary, #4a4540);
+		border: 1.4px solid var(--ink-secondary);
 		border-radius: var(--float-radius);
 		/* Hung from its top since N.149; see `anchorTop` in the script. */
-		background: var(--paper-light, #f5f1e8);
+		background: var(--paper-light);
 		/* ── THREE LAYERS, TO SELL THE LIFT ──────────────────────────────
 		   Ruled by Dann 2026-08-28, out of §15's proposal. The geometry of
 		   that same round is the precondition: while the frame matched the
@@ -2611,7 +2600,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	/* The second line, N.113b item 2. The measure tag says WHERE the loupe is
@@ -2624,7 +2613,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		font-family: var(--font-sans, system-ui, sans-serif);
 		font-size: var(--text-1);
 		font-weight: 400;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	/* The window is a constant height and the drawing is centred in it, so a
@@ -2688,7 +2677,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe-pair {
 		display: inline-flex;
 		flex: none;
-		border: 1px solid var(--ink-primary, #1a1612);
+		border: 1px solid var(--ink-primary);
 		border-radius: 6px;
 		overflow: hidden;
 	}
@@ -2696,7 +2685,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe-pair-member {
 		border: none;
 		background: transparent;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		font-family: var(--font-sans, system-ui, sans-serif);
 		font-size: var(--text-1);
 		font-weight: 600;
@@ -2707,7 +2696,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	}
 
 	.loupe-pair-member + .loupe-pair-member {
-		border-left: 1px solid var(--ink-primary, #1a1612);
+		border-left: 1px solid var(--ink-primary);
 	}
 
 	/* N.149 r2: the fill marks an OPEN panel and which one it is, so it is
@@ -2725,7 +2714,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe-pair-member:focus-visible,
 	.loupe-action:focus-visible,
 	.loupe-syl-toggle:focus-visible {
-		outline: 2px solid var(--ink-primary, #1a1612);
+		outline: 2px solid var(--ink-primary);
 		outline-offset: 2px;
 	}
 
@@ -2784,7 +2773,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		font-family: var(--font-sans, system-ui, sans-serif);
 		font-size: var(--text-1);
 		font-weight: 600;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.loupe-zoom {
@@ -2861,7 +2850,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		flex-shrink: 0;
 		transform: rotate(90deg);
 		transition: transform 150ms ease;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.loupe-syl-chevron.expanded {

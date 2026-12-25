@@ -19,28 +19,21 @@
  * requires (a C♭4 sits on the C4 staff position but sounds B3).
  */
 
-import { pitchToMidi, type Pitch } from '@ilya/score-parser';
+import { diatonicOf, pitchToMidi, type Pitch } from '@ilya/score-parser';
 import { bucketFor } from './engine/plausibility';
 import { t, type Language } from '$lib/i18n';
 import type { CharacteristicField } from './seam';
 
+/** Select-control order: the diatonic letters from C. */
+export { STEPS } from '@ilya/score-parser';
 export type Step = Pitch['step'];
 export type PickerClef = 'treble' | 'bass';
 
-/** Select-control order: the diatonic letters from C. */
-export const STEPS: Step[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
-
-const DIATONIC: Record<Step, number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
-
 /** Middle staff line as a diatonic number (staff-renderer convention). */
 const MIDDLE_LINE: Record<PickerClef, number> = {
-	bass: 3 * 7 + DIATONIC.D, // D3
-	treble: 4 * 7 + DIATONIC.B // B4
+	bass: diatonicOf({ step: 'D', alter: 0, octave: 3 }),
+	treble: diatonicOf({ step: 'B', alter: 0, octave: 4 })
 };
-
-function diatonicNumber(p: Pitch): number {
-	return p.octave * 7 + DIATONIC[p.step];
-}
 
 /**
  * The clef the singer's declared voice type asks for, or `null` where it asks
@@ -72,7 +65,7 @@ export function clefForVoiceType(voiceType?: string): PickerClef | null {
  * The three upper fields of "Describe your voice": the higher limit of each group (`DescribeVoice.svelte`, range, comfortable working
  * zone, and passaggio). Lane 113 (brief A1 r2 item 3).
  */
-export const UPPER_FIELDS: readonly CharacteristicField[] = ['rangeHigh', 'tessituraHigh', 'passaggioSecondary'];
+const UPPER_FIELDS: readonly CharacteristicField[] = ['rangeHigh', 'tessituraHigh', 'passaggioSecondary'];
 
 /**
  * What an EMPTY picker shows before the singer picks anything: the clef of the
@@ -134,7 +127,7 @@ export function clefFor(p: Pitch, voiceType?: string): PickerClef {
  * positive above (y = staffMidY - offset * halfGap).
  */
 export function staffOffset(p: Pitch, clef: PickerClef): number {
-	return diatonicNumber(p) - MIDDLE_LINE[clef];
+	return diatonicOf(p) - MIDDLE_LINE[clef];
 }
 
 /** A glyph's vertical extent in staff spaces, from the font's `glyphBBoxes`: `ne` is `bBoxNE[1]` (above the baseline), `sw` is `bBoxSW[1]`. */
@@ -264,7 +257,7 @@ export function pitchLabel(p: Pitch): string {
  * fixed-do solfège with the French index of 04:12 (QUEUE row 68). The
  * language stays a parameter so a caller says which page it writes for.
  */
-export function pitchName(p: Pitch, _language: 'en' | 'fr'): string {
+export function pitchName(p: Pitch, _language: Language): string {
 	return pitchLabel(p);
 }
 

@@ -13,11 +13,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { demoScore } from '@ilya/score-parser';
+import { demoScore } from '@ilya/score-parser/src/demo-fixture';
 import type { ParsedScore, Pitch, VocalLineEvent } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
 import { buildVowelResolver, buildUnderlayResolvers } from './vowel-resolver';
 import type { LineData, UserStressOverride, WordStackData } from '$lib/types';
+import { scoreWith } from './empty-score.support';
 
 const TEN_VOWELS = new Set(['i', 'e', 'ɪ', 'ɨ', 'ɛ', 'a', 'ɑ', 'ʌ', 'o', 'u']);
 
@@ -97,15 +98,7 @@ function mvNote(
 }
 
 function scoreOf(events: VocalLineEvent[]): ParsedScore {
-	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
-		measures: [],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
-		vocalLine: events
-	};
+	return scoreWith({ vocalLine: events });
 }
 
 /** Independent extraction: the single vowel of word `w`, syllable `k`,

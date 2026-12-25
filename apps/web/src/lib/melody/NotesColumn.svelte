@@ -163,7 +163,7 @@
 		font-style: italic;
 		font-size: var(--text-3);
 		line-height: 1.5;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	/* Item 1.8, the withheld statement. Twinned on .watch-band deliberately:
@@ -204,7 +204,7 @@
 		font-family: var(--font-serif, 'Source Serif 4', serif);
 		font-size: var(--text-3);
 		line-height: 1.45;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.withheld-list {
@@ -220,7 +220,7 @@
 		font-family: var(--font-serif, 'Source Serif 4', serif);
 		font-size: var(--text-3);
 		line-height: 1.45;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.withheld-close {
@@ -229,7 +229,7 @@
 		font-style: italic;
 		font-size: var(--text-3);
 		line-height: 1.45;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	/* Outline-only lavender squircle; an in-flow block below the score. */
