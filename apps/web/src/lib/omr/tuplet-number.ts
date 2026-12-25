@@ -117,39 +117,38 @@ export interface Word {
 	x1: number;
 }
 
-/**
- * The words of numeral-sized marks in the band around the notes (seven staff
- * spaces above and below them, and five beyond each side), and the centres of
- * the words that hold a mark of a digit's proportions, whatever they read as.
- *
- * A word is numeral-sized marks on one line, each within 0.6 of a space of
- * the next, with a colon (two small dots, one above the other) allowed
- * between two of them. A word beside a smaller letter on its line, or on a
- * line with two other letter-sized marks within four spaces, is a word of
- * the lyric and is left out.
- */
-export function markWords(
-	page: GreyPage,
-	notes: readonly { x: number; y: number }[],
-	space: number,
-	level = INK,
-): { words: Word[]; centres: number[]; wide: number[]; numerals: Candidate[] } {
+/** The part of the page around a bar's notes: its ink, one byte a pixel, and where it lies on the page. */
+interface Around {
+	ink: Uint8Array;
+	w: number;
+	h: number;
+	/** The page column and row of its first pixel. */
+	x0: number;
+	y0: number;
+	space: number;
+}
+
+/** The band around the notes: seven staff spaces above and below them, and eight beyond each side. */
+function inkAround(page: GreyPage, notes: readonly { x: number; y: number }[], space: number, level: number): Around {
 	const xs = notes.map((n) => n.x);
 	const ys = notes.map((n) => n.y);
-	const minX = Math.min(...xs);
-	const maxX = Math.max(...xs);
-	const bx0 = Math.max(0, Math.round(minX - 8 * space));
-	const bx1 = Math.min(page.width - 1, Math.round(maxX + 8 * space));
-	const by0 = Math.max(0, Math.round(Math.min(...ys) - 7 * space));
-	const by1 = Math.min(page.height - 1, Math.round(Math.max(...ys) + 7 * space));
-	const w = bx1 - bx0 + 1;
-	const h = by1 - by0 + 1;
+	const x0 = Math.max(0, Math.round(Math.min(...xs) - 8 * space));
+	const x1 = Math.min(page.width - 1, Math.round(Math.max(...xs) + 8 * space));
+	const y0 = Math.max(0, Math.round(Math.min(...ys) - 7 * space));
+	const y1 = Math.min(page.height - 1, Math.round(Math.max(...ys) + 7 * space));
+	const w = x1 - x0 + 1;
+	const h = y1 - y0 + 1;
 	const ink = new Uint8Array(w * h);
-	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) ink[y * w + x] = page.data[(by0 + y) * page.width + bx0 + x] < level ? 1 : 0;
-	// Take out the thin long strokes (staff lines, brackets, ledger lines,
-	// extender lines): ink in a horizontal run longer than one and a half
-	// spaces whose own column of ink is no thicker than a staff line. A
-	// numeral's stroke across a staff line is thicker, so it stays whole.
+	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) ink[y * w + x] = page.data[(y0 + y) * page.width + x0 + x] < level ? 1 : 0;
+	return { ink, w, h, x0, y0, space };
+}
+
+/**
+ * Takes out the thin long strokes (staff lines, brackets, ledger lines, extender lines): ink in a horizontal run longer than one and a half
+ * spaces whose own column of ink is no thicker than a staff line. A numeral's stroke across a staff line is thicker, so it stays whole.
+ * Gives the pixels taken out in each row of the band.
+ */
+function cutLongStrokes({ ink, w, h, space }: Around): Uint32Array {
 	const tall = new Uint8Array(w * h);
 	for (let x = 0; x < w; x++) {
 		let y = 0;
@@ -166,7 +165,7 @@ export function markWords(
 	}
 	const thin = Math.max(2, Math.round(0.22 * space));
 	const long = 1.5 * space;
-	const cut: number[] = [];
+	const cutRows = new Uint32Array(h);
 	for (let y = 0; y < h; y++) {
 		let x = 0;
 		while (x < w) {
@@ -176,41 +175,65 @@ export function markWords(
 			}
 			let e = x;
 			while (e < w && ink[y * w + e]) e++;
-			if (e - x > long) for (let k = x; k < e; k++) if (tall[y * w + k] <= thin) cut.push(y * w + k);
+			if (e - x > long) {
+				for (let k = x; k < e; k++) {
+					if (tall[y * w + k] > thin) continue;
+					ink[y * w + k] = 0;
+					cutRows[y]++;
+				}
+			}
 			x = e;
 		}
 	}
-	for (const i of cut) ink[i] = 0;
-	// The staff the notes stand on: five of the long thin strokes taken out, a space apart, nearest the notes.
-	const cutRows = new Uint32Array(h);
-	for (const i of cut) cutRows[Math.floor(i / w)]++;
+	return cutRows;
+}
+
+/** The staff the notes stand on, in page rows: five of the long thin strokes taken out, a space apart, nearest the notes. */
+function staffOfNotes({ w, h, y0, space }: Around, cutRows: Uint32Array, noteY: number): { top: number; bottom: number } | null {
 	const lines: number[] = [];
 	for (let y = 0; y < h; y++) {
 		if (cutRows[y] < 0.4 * w) continue;
 		let e = y;
 		while (e + 1 < h && cutRows[e + 1] >= 0.4 * w) e++;
-		lines.push((y + e) / 2 + by0);
+		lines.push((y + e) / 2 + y0);
 		y = e;
 	}
-	const noteY = ys.reduce((a, b) => a + b, 0) / ys.length;
+	const away = (s: { top: number; bottom: number }): number => (noteY < s.top ? s.top - noteY : noteY > s.bottom ? noteY - s.bottom : 0);
 	let staff: { top: number; bottom: number } | null = null;
 	for (let i = 0; i + 4 < lines.length; i++) {
 		const five = lines.slice(i, i + 5);
-		const gaps = five.slice(1).map((v, k) => v - five[k]);
-		if (!gaps.every((g) => Math.abs(g - space) <= 0.25 * space)) continue;
-		const top = five[0];
-		const bottom = five[4];
-		const dist = noteY < top ? top - noteY : noteY > bottom ? noteY - bottom : 0;
-		if (!staff || dist < (noteY < staff.top ? staff.top - noteY : noteY > staff.bottom ? noteY - staff.bottom : 0)) staff = { top, bottom };
+		if (!five.slice(1).every((v, k) => Math.abs(v - five[k] - space) <= 0.25 * space)) continue;
+		const here = { top: five[0], bottom: five[4] };
+		if (!staff || away(here) < away(staff)) staff = here;
 	}
-	// Connected marks, eight neighbours.
+	return staff;
+}
+
+/** One piece of joined ink in the band, in the band's own pixels, and what its size and shape say it can be. */
+interface Piece {
+	x0: number;
+	y0: number;
+	x1: number;
+	y1: number;
+	wide: number;
+	tall: number;
+	/** The share of its box that is ink. */
+	density: number;
+	/** The size and proportions of a numeral, and clear of the band's edge. */
+	numeral: boolean;
+	/** Small enough to be a dot. */
+	dot: boolean;
+	mask: () => Uint8Array;
+}
+
+/** The joined pieces of ink in the band, eight neighbours to a pixel. */
+function piecesOfInk({ ink, w, h, space }: Around): Piece[] {
 	const label = new Int32Array(w * h);
-	const boxes: Candidate[] = [];
-	const counts: number[] = [];
+	const pieces: Piece[] = [];
 	const stack: number[] = [];
 	for (let i = 0; i < w * h; i++) {
 		if (!ink[i] || label[i]) continue;
-		const id = boxes.length + 1;
+		const id = pieces.length + 1;
 		const box = { x0: w, y0: h, x1: -1, y1: -1 };
 		let n = 0;
 		label[i] = id;
@@ -236,124 +259,149 @@ export function markWords(
 					}
 				}
 		}
-		boxes.push(box);
-		counts.push(n);
+		const wide = box.x1 - box.x0 + 1;
+		const tall = box.y1 - box.y0 + 1;
+		const density = n / (wide * tall);
+		const numeral =
+			tall >= 0.6 * space && tall <= 2.0 * space && wide >= 0.3 * space && wide <= 1.6 * space &&
+			tall / wide >= 0.9 && tall / wide <= 4 &&
+			density >= 0.15 && density <= 0.7 &&
+			box.x0 > 0 && box.y0 > 0 && box.x1 < w - 1 && box.y1 < h - 1;
+		const mask = (): Uint8Array => {
+			const out = new Uint8Array(wide * tall);
+			for (let y = 0; y < tall; y++) for (let x = 0; x < wide; x++) out[y * wide + x] = label[(box.y0 + y) * w + box.x0 + x] === id ? 1 : 0;
+			return out;
+		};
+		pieces.push({ ...box, wide, tall, density, numeral, dot: tall <= 0.45 * space && wide <= 0.45 * space && tall >= 0.1 * space, mask });
 	}
-	const bw = (b: Candidate) => b.x1 - b.x0 + 1;
-	const bh = (b: Candidate) => b.y1 - b.y0 + 1;
-	const numeral = boxes.map((b, i) => {
-		const h0 = bh(b);
-		const w0 = bw(b);
-		if (h0 < 0.6 * space || h0 > 2.0 * space || w0 < 0.3 * space || w0 > 1.6 * space) return false;
-		if (h0 / w0 < 0.9 || h0 / w0 > 4) return false;
-		const density = counts[i] / (w0 * h0);
-		if (density < 0.15 || density > 0.7) return false;
-		return !(b.x0 === 0 || b.y0 === 0 || b.x1 === w - 1 || b.y1 === h - 1);
-	});
-	const dot = boxes.map((b) => bh(b) <= 0.45 * space && bw(b) <= 0.45 * space && bh(b) >= 0.1 * space);
-	const order = boxes.map((_, i) => i).filter((i) => numeral[i]).sort((a, b) => boxes[a].x0 - boxes[b].x0);
-	const used = new Set<number>();
-	const words: Word[] = [];
-	for (const first of order) {
+	return pieces;
+}
+
+/** Numerals side by side on one line, before it is known whether they are a number: `colonBefore` as in `Word`. */
+interface Row {
+	members: Piece[];
+	colonBefore: number;
+	x0: number;
+	x1: number;
+	top: number;
+	bottom: number;
+	/** The height and the middle of its first numeral, which the rest of its line is measured by. */
+	height: number;
+	middle: number;
+}
+
+/** The numerals gathered into rows: each within 0.6 of a space of the next, or either side of a colon. `numerals` runs left to right. */
+function rowsOf(pieces: readonly Piece[], numerals: readonly Piece[], space: number): Row[] {
+	const used = new Set<Piece>();
+	const rows: Row[] = [];
+	for (const first of numerals) {
 		if (used.has(first)) continue;
+		used.add(first);
 		const members = [first];
 		let colonBefore = -1;
-		used.add(first);
-		const h0 = bh(boxes[first]);
-		const cy = (boxes[first].y0 + boxes[first].y1) / 2;
-		const onLine = (j: number) => Math.abs((boxes[j].y0 + boxes[j].y1) / 2 - cy) <= 0.35 * h0 && bh(boxes[j]) >= 0.6 * h0 && bh(boxes[j]) <= 1.5 * h0;
+		const height = first.tall;
+		const middle = (first.y0 + first.y1) / 2;
+		const following = (last: Piece, gap: number): Piece | undefined =>
+			numerals.find(
+				(b) => !used.has(b) && Math.abs((b.y0 + b.y1) / 2 - middle) <= 0.35 * height && b.tall >= 0.6 * height && b.tall <= 1.5 * height && b.x0 > last.x1 && b.x0 - last.x1 < gap * space,
+			);
 		for (;;) {
-			const last = boxes[members[members.length - 1]];
-			const next = order.find((j) => !used.has(j) && onLine(j) && boxes[j].x0 > last.x1 && boxes[j].x0 - last.x1 < 0.6 * space);
-			if (next !== undefined) {
-				members.push(next);
-				used.add(next);
-				continue;
-			}
-			// A colon: two dots, one above the other, in a gap of up to 1.2 spaces, then a numeral.
-			const after = order.find((j) => !used.has(j) && onLine(j) && boxes[j].x0 > last.x1 && boxes[j].x0 - last.x1 < 1.2 * space);
-			if (colonBefore < 0 && after !== undefined) {
-				const dots = boxes
-					.map((b, k) => k)
-					.filter((k) => dot[k] && boxes[k].x0 >= last.x1 && boxes[k].x1 <= boxes[after].x0 && Math.abs((boxes[k].y0 + boxes[k].y1) / 2 - cy) < 0.6 * h0);
-				if (dots.length === 2 && Math.abs(boxes[dots[0]].x0 - boxes[dots[1]].x0) < 0.3 * space) {
+			const last = members[members.length - 1];
+			let next = following(last, 0.6);
+			if (!next && colonBefore < 0) {
+				// A colon: two dots, one above the other, in a gap of up to 1.2 spaces, then a numeral.
+				const after = following(last, 1.2);
+				const dots = after ? pieces.filter((b) => b.dot && b.x0 >= last.x1 && b.x1 <= after.x0 && Math.abs((b.y0 + b.y1) / 2 - middle) < 0.6 * height) : [];
+				if (dots.length === 2 && Math.abs(dots[0].x0 - dots[1].x0) < 0.3 * space) {
 					colonBefore = members.length;
-					members.push(after);
-					used.add(after);
-					continue;
+					next = after;
 				}
 			}
-			break;
+			if (!next) break;
+			members.push(next);
+			used.add(next);
 		}
-		const x0 = Math.min(...members.map((m) => boxes[m].x0));
-		const x1 = Math.max(...members.map((m) => boxes[m].x1));
+		rows.push({
+			members, colonBefore, height, middle,
+			x0: Math.min(...members.map((m) => m.x0)), x1: Math.max(...members.map((m) => m.x1)),
+			top: Math.min(...members.map((m) => m.y0)), bottom: Math.max(...members.map((m) => m.y1)),
+		});
+	}
+	return rows;
+}
+
+/** True where the ink beside a row says it is lettering, not a number: a word of the lyric, a sign such as 8va, or a letter with a dot over it. */
+function isLettering(row: Row, pieces: readonly Piece[], space: number): boolean {
+	const { x0, x1, top, bottom, height, middle } = row;
+	const others = pieces.filter((b) => !row.members.includes(b));
+	// A word of the lyric: a letter-sized mark (not numeral-sized and not a dot) on its line touching it,
+	// or two letter-sized marks within four spaces.
+	const neighbours = others.flatMap((o) => {
+		if (o.dot || o.tall < 0.5 * height || o.tall > 1.5 * height || o.wide > 2.5 * space) return [];
+		// On its line: centred on it, or standing on its baseline.
+		if (Math.abs((o.y0 + o.y1) / 2 - middle) > 0.35 * height && Math.abs(o.y1 - bottom) > 0.3 * height) return [];
+		return [o.x0 > x1 ? o.x0 - x1 : x0 > o.x1 ? x0 - o.x1 : 0];
+	});
+	if (neighbours.some((g) => g < 0.6 * space) || neighbours.filter((g) => g < 4 * space).length >= 2) return true;
+	// A sign, not a number: smaller letters joined on its right (8va, 8vb, 15ma).
+	if (others.some((o) => !o.dot && o.x0 > x1 && o.x0 - x1 < 0.4 * space && o.tall >= 0.25 * height && o.tall < 0.8 * height && o.y1 > top && o.y0 < top + 0.8 * height)) return true;
+	// A letter with a dot over it (i, j, ё): a dot directly above, within 0.6 of a space. No digit has one.
+	const round = (o: Piece): boolean => o.wide >= 0.15 * space && o.tall >= 0.15 * space && o.wide / o.tall >= 0.6 && o.wide / o.tall <= 1.6 && o.density >= 0.5;
+	return pieces.some((o) => o.dot && round(o) && (o.x0 + o.x1) / 2 >= x0 && (o.x0 + o.x1) / 2 <= x1 && o.y1 < top && top - o.y1 < 0.6 * space);
+}
+
+/**
+ * The words of numeral-sized marks in the band around the notes (`inkAround`), and the centres of
+ * the words that hold a mark of a digit's proportions, whatever they read as.
+ *
+ * A word is numeral-sized marks on one line, each within 0.6 of a space of
+ * the next, with a colon (two small dots, one above the other) allowed
+ * between two of them. A word beside a smaller letter on its line, or on a
+ * line with two other letter-sized marks within four spaces, is a word of
+ * the lyric and is left out.
+ */
+export function markWords(
+	page: GreyPage,
+	notes: readonly { x: number; y: number }[],
+	space: number,
+	level = INK,
+): { words: Word[]; centres: number[]; wide: number[]; numerals: Candidate[] } {
+	const band = inkAround(page, notes, space, level);
+	const staff = staffOfNotes(band, cutLongStrokes(band), notes.reduce((s, n) => s + n.y, 0) / notes.length);
+	const pieces = piecesOfInk(band);
+	const numerals = pieces.filter((b) => b.numeral).sort((a, b) => a.x0 - b.x0);
+	const onPage = (b: Candidate): Candidate => ({ x0: b.x0 + band.x0, y0: b.y0 + band.y0, x1: b.x1 + band.x0, y1: b.y1 + band.y0 });
+	const words: Word[] = [];
+	for (const row of rowsOf(pieces, numerals, space)) {
 		// Too near either end of the band to see the letters beside it: not taken (a number that
 		// matters stands over the notes, eight spaces inside each end).
-		if (x0 < 4 * space || x1 > w - 1 - 4 * space) continue;
-		// A word of the lyric: a letter-sized mark (not numeral-sized and not a dot) on its line touching it,
-		// or two letter-sized marks within four spaces.
-		const bottom = Math.max(...members.map((m) => boxes[m].y1));
-		const neighbours = boxes.flatMap((o, j) => {
-			if (members.includes(j) || dot[j]) return [];
-			const oh = bh(o);
-			if (oh < 0.5 * h0 || oh > 1.5 * h0 || bw(o) > 2.5 * space) return [];
-			// On its line: centred on it, or standing on its baseline.
-			if (Math.abs((o.y0 + o.y1) / 2 - cy) > 0.35 * h0 && Math.abs(o.y1 - bottom) > 0.3 * h0) return [];
-			return [o.x0 > x1 ? o.x0 - x1 : x0 > o.x1 ? x0 - o.x1 : 0];
-		});
-		if (neighbours.some((g) => g < 0.6 * space) || neighbours.filter((g) => g < 4 * space).length >= 2) continue;
-		// A sign, not a number: smaller letters joined on its right (8va, 8vb, 15ma).
-		const top = Math.min(...members.map((m) => boxes[m].y0));
-		const signLetters = boxes.some(
-			(o, j) => !members.includes(j) && !dot[j] && o.x0 > x1 && o.x0 - x1 < 0.4 * space && bh(o) >= 0.25 * h0 && bh(o) < 0.8 * h0 && o.y1 > top && o.y0 < top + 0.8 * h0,
-		);
-		if (signLetters) continue;
-		// A letter with a dot over it (i, j, ё): a dot directly above, within 0.6 of a space. No digit has one.
-		const round = (j: number) => {
-			const ow = bw(boxes[j]);
-			const oh = bh(boxes[j]);
-			return ow >= 0.15 * space && oh >= 0.15 * space && ow / oh >= 0.6 && ow / oh <= 1.6 && counts[j] / (ow * oh) >= 0.5;
-		};
-		const dotted = boxes.some((o, j) => dot[j] && round(j) && (o.x0 + o.x1) / 2 >= x0 && (o.x0 + o.x1) / 2 <= x1 && o.y1 < top && top - o.y1 < 0.6 * space);
-		if (dotted) continue;
+		if (row.x0 < 4 * space || row.x1 > band.w - 1 - 4 * space) continue;
+		if (isLettering(row, pieces, space)) continue;
 		// Not between the staff's inner lines (from its second line to its fourth), where rests, accidentals and notes stand.
-		const wy = (top + Math.max(...members.map((m) => boxes[m].y1))) / 2 + by0;
-		if (staff && wy > staff.top + space && wy < staff.bottom - space) continue;
-		const marks = members.map((i) => {
-			const b = boxes[i];
-			const w0 = bw(b);
-			const h1 = bh(b);
-			const mask = new Uint8Array(w0 * h1);
-			for (let y = 0; y < h1; y++) for (let x = 0; x < w0; x++) mask[y * w0 + x] = label[(b.y0 + y) * w + b.x0 + x] === i + 1 ? 1 : 0;
-			return { x0: b.x0 + bx0, y0: b.y0 + by0, x1: b.x1 + bx0, y1: b.y1 + by0, mask };
-		});
-		words.push({ marks, colonBefore, x0: x0 + bx0, x1: x1 + bx0 });
+		const y = (row.top + row.bottom) / 2 + band.y0;
+		if (staff && y > staff.top + space && y < staff.bottom - space) continue;
+		words.push({ marks: row.members.map((b) => ({ ...onPage(b), mask: b.mask() })), colonBefore: row.colonBefore, x0: row.x0 + band.x0, x1: row.x1 + band.x0 });
 	}
 	// Where a number could stand: the words left (not of the lyric) that hold a mark of a digit's
 	// proportions (row 54's: 0.45 to 1.6 spaces wide, 0.9 to 2.8 times as tall as wide).
-	const digitLike = (m: Mark) => {
-		const mw = m.x1 - m.x0 + 1;
-		const mh = m.y1 - m.y0 + 1;
-		return mw >= 0.45 * space && mw <= 1.6 * space && mh / mw >= 0.9 && mh / mw <= 2.8;
+	const digitLike = (m: Candidate): boolean => {
+		const wide = m.x1 - m.x0 + 1;
+		const tall = m.y1 - m.y0 + 1;
+		return wide >= 0.45 * space && wide <= 1.6 * space && tall / wide >= 0.9 && tall / wide <= 2.8;
 	};
-	const centres = words.filter((w) => w.marks.some(digitLike)).map((w) => (w.x0 + w.x1) / 2);
-	// Every mark of a digit's proportions in the band, taken as a word or not: what the stack and row
-	// tests look at (a bracket's hook or a stem is too narrow to be one).
-	const numerals = order
-		.map((i) => ({ x0: boxes[i].x0 + bx0, x1: boxes[i].x1 + bx0, y0: boxes[i].y0 + by0, y1: boxes[i].y1 + by0, mask: new Uint8Array(0) }))
-		.filter(digitLike)
-		.map(({ x0, x1, y0, y1 }) => ({ x0, x1, y0, y1 }));
 	// A number whose foot runs along the staff's top line keeps a little of the line, and comes out wider than any digit stands
 	// (a sloping 2 in Blumenfeld op. 42 no. 2, bar 16; a 3 in *Sunless* 3, bar 37). It is not read. Above the staff, where no lyric stands, its place is given on its own.
-	const wide = boxes.flatMap((b, i) => {
-		const w0 = bw(b);
-		const h0 = bh(b);
-		if (!staff || numeral[i] || h0 < space || h0 > 2 * space || w0 < 1.2 * space || w0 > 2.1 * space || h0 / w0 > 1.2 || h0 / w0 < 0.65) return [];
-		const density = counts[i] / (w0 * h0);
-		if (density < 0.2 || density > 0.5 || (b.y0 + b.y1) / 2 + by0 > staff.top + 0.5 * space) return [];
-		return [(b.x0 + b.x1) / 2 + bx0];
-	});
-	return { words, centres, wide, numerals };
+	const overStaff = (b: Piece): boolean =>
+		staff !== null && !b.numeral && b.tall >= space && b.tall <= 2 * space && b.wide >= 1.2 * space && b.wide <= 2.1 * space &&
+		b.tall / b.wide <= 1.2 && b.tall / b.wide >= 0.65 && b.density >= 0.2 && b.density <= 0.5 && (b.y0 + b.y1) / 2 + band.y0 <= staff.top + 0.5 * space;
+	return {
+		words,
+		centres: words.filter((w) => w.marks.some(digitLike)).map((w) => (w.x0 + w.x1) / 2),
+		wide: pieces.filter(overStaff).map((b) => (b.x0 + b.x1) / 2 + band.x0),
+		// Every mark of a digit's proportions in the band, taken as a word or not: what the stack and row
+		// tests look at (a bracket's hook or a stem is too narrow to be one).
+		numerals: numerals.map(onPage).filter(digitLike),
+	};
 }
 
 /** What the shape of a mark says. */
