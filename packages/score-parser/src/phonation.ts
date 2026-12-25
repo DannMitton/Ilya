@@ -49,7 +49,7 @@
 
 import type { Duration, Fraction, ParsedScore, VocalLineEvent } from './types';
 import { addFrac, fracCompare, fractionToNumber, mulFrac, normalizeFraction, ZERO } from './fraction';
-import { isNoteBase, NOTE_VALUES, withDots } from './note-values';
+import { NOTE_VALUES, withDots } from './note-values';
 import { hzOf, midiOf } from './pitch';
 import { resolveTempo, type ResolveTempoOptions, type TempoResolution } from './tempo-seam';
 
@@ -391,12 +391,11 @@ export function secondsFor(
 	// "dotted-quarter = 60" is a different beat from "quarter = 60" by half
 	// again, and 6/8 songs state it that way. Ignoring `beatUnitDots` would
 	// make every seconds figure in compound metre wrong by 1.5x.
-	const beatBase = isNoteBase(tempo.beatUnit) ? NOTE_VALUES[tempo.beatUnit] : NOTE_VALUES.quarter;
 	const beatUnitInWholes = soundingFromNotation({
 		base: tempo.beatUnit,
-		dots: tempo.beatUnitDots ?? 0,
-		fraction: beatBase,
-	} as Duration);
+		dots: tempo.beatUnitDots,
+		fraction: NOTE_VALUES[tempo.beatUnit],
+	});
 
 	const wholes = mulFrac(quavers, { numerator: 1, denominator: 8 });
 	const beats = fractionToNumber(wholes) / fractionToNumber(beatUnitInWholes);

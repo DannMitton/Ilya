@@ -41,7 +41,7 @@
 	const T = (key: string) => t(key, language);
 
 	const cur = $derived(tempoUi.current);
-	const inForce = $derived<Beat | null>(cur ? { unit: cur.beatUnit as Beat['unit'], dots: cur.beatUnitDots } : null);
+	const inForce = $derived<Beat | null>(cur ? { unit: cur.beatUnit, dots: cur.beatUnitDots } : null);
 	/* The beat a chip chose while the tempo is still a band. A band names no one speed, so the tap changes what the numbers count and
 	   nothing else: the page goes on saying "estimated" until the singer types or steps a number (N204-l-D6). */
 	let heldBeat = $state<Beat | null>(null);

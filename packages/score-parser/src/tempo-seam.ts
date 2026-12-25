@@ -131,7 +131,7 @@ export interface TempoResolution {
 	/** The text as printed on the page, when there was any. */
 	printedText?: string;
 	/** The beat the bpm counts, taken from the metre in force, not assumed. */
-	beatUnit: string;
+	beatUnit: NoteBase;
 	beatUnitDots: number;
 	/** Display glyph for that beat, so a UI never has to re-derive it. */
 	beatGlyph?: string;
@@ -376,7 +376,7 @@ const NEXT_SMALLER: Partial<Record<NoteBase, NoteBase>> = {
 	eighth: '16th',
 	'16th': '32nd',
 };
-const GLYPH_OF: Record<string, string> = { whole: '\u{1D15D}', half: '\u{1D15E}', quarter: '\u2669', eighth: '\u266A', '16th': '\u{1D161}', '32nd': '\u{1D162}' };
+const GLYPH_OF: Partial<Record<NoteBase, string>> & Record<'whole' | 'half' | 'quarter' | 'eighth', string> = { whole: '\u{1D15D}', half: '\u{1D15E}', quarter: '\u2669', eighth: '\u266A', '16th': '\u{1D161}', '32nd': '\u{1D162}' };
 
 /**
  * The beat the ESTIMATE counts, and the second reading beside it.
@@ -439,7 +439,7 @@ export interface ResolveTempoOptions {
 	 */
 	overrideBpm?: number;
 	/** Beat unit for the override. Defaults to a quarter, as bpm conventionally is. */
-	overrideBeatUnit?: string;
+	overrideBeatUnit?: NoteBase;
 	overrideBeatUnitDots?: number;
 }
 
