@@ -64,7 +64,7 @@ export {
 export { estimateCyrillicWidthPx } from './underlay-widths';
 export { placeholderMark, rotatedEllipseHeight, PLACEHOLDER_DASH, PLACEHOLDER_HOLLOW_STROKE_SP, type HollowHead, type PlaceholderStyle } from './placeholder-mark';
 export { stemLegendDrawing, turningHeadLegendDrawing, TURNING_LEGEND_LINE_GAP, type StemLegendDirection, type StemLegendDrawing, type TurningHeadLegendKind } from './stem-legend';
-export { chooseClef, chooseClefForSpan, clefFromSource, type RenderClef } from './clef-select';
+export { chooseClef, chooseClefForSpan, clefFromSource, clefInForce, clefKey, mainClef, notesByClef, type ClefNotes, type RenderClef } from './clef-select';
 export { resolveVocalReadingOctave, shiftVocalOctave } from './vocal-octave';
 export { scoreInPerformanceOrder, type PerformanceOrderScore } from './performance-order';
 export {
