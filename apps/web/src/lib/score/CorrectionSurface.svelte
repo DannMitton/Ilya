@@ -42,9 +42,7 @@
 		language: Language;
 		/**
 		 * The syllabified text, first under the LYRIC label. Dann's N.65 ship B
-		 * arrangement, kept: the boxed text, then the shift rows. Passed only by
-		 * the container that has room for it, which is the drawer; the dock's
-		 * stations are sized to fit a phone and the queue is not a verb.
+		 * arrangement, kept: the boxed text, then the shift rows.
 		 */
 		syllables?: Snippet;
 		/* N.111's `seat` SNIPPET IS GONE, N.108-5. It rendered `CliticSeat`
@@ -393,27 +391,14 @@
 	     not move when the bar steps in and out of a gap. -->
 	<p class="surface-context" class:idle={!inGap}>{inGap ? pitchLine : ''}</p>
 
-	<!-- THE UNDO ROW IS GONE, N.114a, RULED BY DANN 2026-09-09 from the user's
-	     side: "the button is hard to find." Undo and Redo are at the right end
-	     of the top bar now (`HeaderBar.svelte`), which is the one strip that
-	     does not move when the dock, the drawer or the loupe does.
-
-	     WHAT WENT WITH THEM. The row, its reservation (ruled 2026-08-26 so an
-	     absent pill could not shorten the dock and jump the loupe), the
-	     absent-rather-than-disabled rule, and this surface's `undoLabel`,
-	     `redoLabel`, `onundo` and `onredo` props. ONE UNDO, ONE PLACE: the
-	     reservation existed to stop the dock's height moving, and a row that no
-	     longer exists cannot move it. The dock closes up by 44 px and the
-	     loupe's anchor moves with it; the two numbers are in the N.114a memo.
-
-	     `handleUndo` and `handleRedo` in `+page.svelte` are untouched, and so
-	     are the Cmd-Z and Shift-Cmd-Z hotkeys that call them. One stack, as
-	     N.111-3b required. -->
+	<!-- Undo and Redo are at the right end of the top bar (`HeaderBar.svelte`),
+	     RULED BY DANN 2026-09-09: "the button is hard to find." One undo, one
+	     place. -->
 
 	<!-- The stepper flanks the readout, and both marks are BARE: they walk the
 	     singer along the line and change nothing in the score. A coarse tap on
 	     the page chooses the measure; these are the fine step. -->
-	<div class="dock-row dock-row-readout">
+	<div class="stepper-row">
 		<button
 			type="button"
 			class="mark"
@@ -751,18 +736,11 @@
 		padding-top: 6px;
 	}
 
-	.dock-row {
+	.stepper-row {
 		display: flex;
 		align-items: center;
 		gap: 6px;
 	}
-
-	/* The row the pill sits on, reserved whether it is there or not. 44 px is
-	   the pill's own floor. `.dock-row-undo` AND `.undo-pill` ARE GONE, N.114a,
-	   with the row and the two pills they drew: the reservation was there so an
-	   absent pill could not shorten the dock, and there is no row left to
-	   reserve. They are deleted rather than left, because `svelte-check` counts
-	   an unused selector as a warning and gate 3's baseline is 7. */
 
 	.readout {
 		flex: 1 1 auto;
@@ -925,7 +903,7 @@
 		gap: 4px;
 	}
 
-	/* N.113a. THE ROWS TAKE THE GAP THE DOCK'S OTHER ROWS HAVE. Dann's walk of
+	/* N.113a. THE ROWS TAKE THE GAP THE OTHER ROWS HAVE. Dann's walk of
 	   `e1bcb67`, 2026-09-07: "the dock's Melisma pill sits on the two
 	   shift-arrow pairs with no gap, and the arrow pairs touch each other."
 
