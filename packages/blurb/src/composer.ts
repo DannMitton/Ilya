@@ -511,46 +511,6 @@ export function lookupClusterCharBlurb(
   const ownNote = clusterProcessNote(clusterSource, ipa ?? '');
   if (ownNote) return ownNote;
 
-  // Cluster assimilation (сч, зч → щ sound)
-  if (features.clusterAssimilation && clusterSource === 'сч') {
-    return {
-      blurb: `The cluster ⟨сч⟩ is pronounced like ⟨щ⟩: a long soft hushing sound /ʃʲʃʲ/. The ⟨с⟩ fully assimilates to match the following ⟨ч⟩.`,
-      citation: 'pp. 230–231',
-      notable: true,
-    };
-  }
-
-  if (features.clusterAssimilation && clusterSource === 'зч') {
-    return {
-      blurb: `The cluster ⟨зч⟩ is pronounced like ⟨щ⟩: a long soft hushing sound /ʃʲʃʲ/. The ⟨з⟩ fully assimilates to match the following ⟨ч⟩.`,
-      citation: 'pp. 230–231',
-      notable: true,
-    };
-  }
-
-  // Sibilant mergers (Grayson pp. 235-236)
-  if (features.sibilantMerger) {
-    const mergeTarget = features.mergesInto;
-    const voiceChange = features.voices
-      ? ' (voicing)'
-      : features.devoices
-        ? ' (devoicing)'
-        : '';
-    return {
-      blurb: `The ⟨${char}⟩ merges completely into the following ⟨${mergeTarget}⟩${voiceChange}, lengthening it to /ʒː/ or /ʃː/.`,
-      citation: 'pp. 235–236',
-      notable: true,
-    };
-  }
-
-  if (features.receivesLength) {
-    return {
-      blurb: `This ⟨${char}⟩ receives length from the preceding sibilant, producing a geminate /ʒː/ or /ʃː/.`,
-      citation: 'pp. 235–236',
-      notable: true,
-    };
-  }
-
   // чн as [ʃn] in a few words (p. 239) and чт as [ʃt] in что and its derivatives (p. 240): bilingual notes in blurb-composer.json
   if (features.clusterAssimilation && (clusterSource === 'чн' || clusterSource === 'чт')) {
     const note = _data.processes[`cluster-assimilation:${clusterSource}`];

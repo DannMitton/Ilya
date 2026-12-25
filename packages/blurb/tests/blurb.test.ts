@@ -18,6 +18,7 @@
  * - setBlurbData / getBlurbData: injection pattern
  */
 
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   setBlurbData,
@@ -977,68 +978,21 @@ describe('@ilya/blurb', () => {
       expect((result.blurb as { fr: string }).fr).toContain('русский');
     });
 
-    // --- Cluster assimilation: сч ---
+    // --- Clusters read as one sound, or merged into one ---
 
-    it('returns сч assimilation blurb', () => {
-      const result = lookupClusterCharBlurb(
-        { char: 'с', ipa: '', features: { type: 'consonant', clusterAssimilation: true } },
-        'сч'
-      );
-      expect(result.notable).toBe(true);
-      expect(result.blurb as string).toContain('⟨сч⟩');
-      expect(result.blurb as string).toContain('/ʃʲʃʲ/');
-    });
-
-    // --- Cluster assimilation: зч ---
-
-    it('returns зч assimilation blurb', () => {
-      const result = lookupClusterCharBlurb(
-        { char: 'з', ipa: '', features: { type: 'consonant', clusterAssimilation: true } },
-        'зч'
-      );
-      expect(result.notable).toBe(true);
-      expect(result.blurb as string).toContain('⟨зч⟩');
-      expect(result.blurb as string).toContain('/ʃʲʃʲ/');
-    });
-
-    // --- Sibilant mergers ---
-
-    it('returns sibilant merger blurb (no voicing change)', () => {
-      const result = lookupClusterCharBlurb(
-        { char: 'с', ipa: '', features: { type: 'consonant', sibilantMerger: true, mergesInto: 'ш' } },
-        'сш'
-      );
-      expect(result.notable).toBe(true);
-      expect(result.blurb as string).toContain('⟨ш⟩');
-      expect(result.blurb as string).not.toContain('voicing');
-      expect(result.blurb as string).not.toContain('devoicing');
-    });
-
-    it('returns sibilant merger blurb with voicing flag', () => {
-      const result = lookupClusterCharBlurb(
-        { char: 'с', ipa: '', features: { type: 'consonant', sibilantMerger: true, mergesInto: 'ж', voices: true } },
-        'сж'
-      );
-      expect(result.notable).toBe(true);
-      expect(result.blurb as string).toContain('(voicing)');
-    });
-
-    it('returns sibilant merger blurb with devoicing flag', () => {
-      const result = lookupClusterCharBlurb(
-        { char: 'з', ipa: '', features: { type: 'consonant', sibilantMerger: true, mergesInto: 'ш', devoices: true } },
-        'зш'
-      );
-      expect(result.notable).toBe(true);
-      expect(result.blurb as string).toContain('(devoicing)');
-    });
-
-    it('returns receivesLength blurb', () => {
-      const result = lookupClusterCharBlurb(
-        { char: 'ш', ipa: 'ʃː', features: { type: 'consonant', receivesLength: true } },
-        'сш'
-      );
-      expect(result.notable).toBe(true);
-      expect(result.blurb as string).toContain('receives length');
+    it.each(['сч', 'зч', 'сш', 'зш', 'сж', 'зж'])('⟨%s⟩ has its own note, in English and French, for each of its letters', (cluster) => {
+      const real = JSON.parse(readFileSync(new URL('../../../apps/web/static/data/blurb-composer.json', import.meta.url), 'utf8')) as BlurbData;
+      setBlurbData(real);
+      try {
+        for (const char of cluster) {
+          const { blurb, notable } = lookupClusterCharBlurb({ char, ipa: '', features: { type: 'consonant' } }, cluster);
+          expect(notable).toBe(true);
+          expect((blurb as { en: string }).en).toContain(`⟨${cluster}⟩`);
+          expect((blurb as { fr: string }).fr).toContain(`⟨${cluster}⟩`);
+        }
+      } finally {
+        setBlurbData(TEST_BLURB_DATA);
+      }
     });
 
     // --- чн / чт assimilation ---
@@ -1372,24 +1326,6 @@ describe('@ilya/blurb', () => {
 
     // --- Sibilant merger data ---
 
-    it('sibilant merger entries have correct feature flags', () => {
-      const sibilantKeys = ['сш', 'зш', 'сж', 'зж'];
-      sibilantKeys.forEach((key) => {
-        const breakdown = CLUSTER_BREAKDOWNS[key] as any[];
-        expect(breakdown[0].features.sibilantMerger).toBe(true);
-        expect(breakdown[1].features.receivesLength).toBe(true);
-      });
-    });
-
-    it('зш has devoicing flag on first member', () => {
-      const breakdown = CLUSTER_BREAKDOWNS['зш'] as any[];
-      expect(breakdown[0].features.devoices).toBe(true);
-    });
-
-    it('сж has voicing flag on first member', () => {
-      const breakdown = CLUSTER_BREAKDOWNS['сж'] as any[];
-      expect(breakdown[0].features.voices).toBe(true);
-    });
   });
 
   // =================================================================
