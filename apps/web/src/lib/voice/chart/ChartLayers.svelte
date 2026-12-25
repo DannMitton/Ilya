@@ -67,9 +67,8 @@
 	const rowNumbers = $derived(rows.filter((r) => grid.f1Numbers.includes(r.f)));
 	const dots = $derived(
 		sung.map((s) => {
-			const hasF2 = typeof s.f2 === 'number' && s.f2 > 0;
-			const p = project(view, width, height, s.f1, hasF2 ? s.f2! : 1);
-			return { vowel: s.vowel, hasF2, x: r1(p.x), y: r1(p.y) };
+			const p = project(view, width, height, s.f1, s.f2 ?? 1);
+			return { vowel: s.vowel, hasF2: s.f2 !== undefined, x: r1(p.x), y: r1(p.y) };
 		})
 	);
 	const ghosts = $derived(

@@ -110,7 +110,7 @@ export interface CaptureRecord {
 }
 
 /** What the panel holds for one take: the two files. */
-export interface HeldTake { base: string; wav: Uint8Array; json: string }
+interface HeldTake { base: string; wav: Uint8Array; json: string }
 
 const held: HeldTake[] = [];
 let savedCount = 0;
@@ -170,7 +170,7 @@ export function heldZip(): Uint8Array {
 }
 
 /** One download, called from the Save button's tap. Returns how many takes it holds. */
-export function saveAllCaptures(): number {
+function saveAllCaptures(): number {
 	if (!held.length) return 0;
 	const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 	const url = URL.createObjectURL(new Blob([heldZip() as BlobPart], { type: 'application/zip' }));

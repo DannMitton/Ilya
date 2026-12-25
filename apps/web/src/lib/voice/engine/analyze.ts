@@ -47,7 +47,7 @@ const T_HALVES_F1 = 0.08;
  * fR1 and fR2 read from each half of the analysed stretch, with the picker the reading used, and whether the halves agree.
  * `spread2` and `steady2` (N.200 Step 3, item 9) are the same for fR2; `steady2` is null when either half gave no fR2.
  */
-export interface Steadiness {
+interface Steadiness {
 	halvesF1: [number | null, number | null];
 	/** |a - b| over their mean, three places; null when either half gave no fR1. */
 	spread: number | null;

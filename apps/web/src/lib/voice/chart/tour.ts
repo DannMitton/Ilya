@@ -30,7 +30,7 @@ export function nextVowel(sung: Iterable<Vowel>, last: Vowel | null, pass?: read
 	const at = last === null ? -1 : TOUR_ORDER.indexOf(last);
 	// Round the seven from the singer's last vowel, wrapping.
 	for (let q = 1; q <= n; q++) {
-		const k = TOUR_ORDER[(((at < 0 ? -1 : at) + q) % n + n) % n];
+		const k = TOUR_ORDER[(at + q) % n];
 		if (!done.has(k) && TOUR_SEVEN.includes(k)) return k;
 	}
 	// Then the three hardest, in their order.

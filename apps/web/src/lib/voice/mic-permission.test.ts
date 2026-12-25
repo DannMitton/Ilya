@@ -3,6 +3,7 @@
  * announces the browser's prompt. The module is driven with a fake `navigator.permissions`; the line is rendered on the server with each state passed
  * in (on the server nothing is read, so the state is the one given).
  */
+import type { Language } from '$lib/i18n';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -120,7 +121,7 @@ describe('when the line shows, and when the first Start asks at the tap', () => 
 	});
 });
 
-const line = (props: { permission?: MicPermission; asked?: boolean; place?: 'readiness' | 'capture'; language?: 'en' | 'fr' }) => {
+const line = (props: { permission?: MicPermission; asked?: boolean; place?: 'readiness' | 'capture'; language?: Language }) => {
 	const session = { micRequested: props.asked ?? false };
 	return render(MicBefore, { props: { session, language: props.language ?? 'en', place: props.place ?? 'readiness', ...(props.permission ? { permission: props.permission } : {}) } as never }).body.replace(/&#39;/g, "'");
 };

@@ -19,12 +19,12 @@
  */
 import { polesOf, resampleTo, type Resonance } from './dsp';
 
-export const BURG_ORDER = 10;
-export const WIN_EFFECTIVE_S = 0.025;
+const BURG_ORDER = 10;
+const WIN_EFFECTIVE_S = 0.025;
 export const STEP_S = 0.00625;
 export const PREEMPH_HZ = 50;
 /** Roots kept from this frequency to the ceiling minus this margin, in Hz. */
-export const ROOT_MARGIN_HZ = 50;
+const ROOT_MARGIN_HZ = 50;
 
 /** Burg's method: predictor coefficients a[0..order], a[0] = 1, so that A(z) = Σ a[i] z^-i. */
 export function burgCoefficients(x: ArrayLike<number>, order: number): number[] {
@@ -69,7 +69,7 @@ export interface BurgFrame {
 	poles: Resonance[];
 }
 
-export interface BurgOptions { stepS?: number; order?: number }
+interface BurgOptions { stepS?: number; order?: number }
 
 /** Every frame of a stretch analysed at one ceiling. */
 export function burgFrames(y: Float64Array, sr: number, ceiling: number, opts: BurgOptions = {}): BurgFrame[] {

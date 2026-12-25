@@ -47,8 +47,8 @@ import { detect } from './detector';
  * inclusive, which is 80 Hz down to 20 Hz. Restated here as a rate so the
  * range check reads in the units the singer's voice is described in.
  */
-export const FRY_RANGE_LO_HZ = 20;
-export const FRY_RANGE_HI_HZ = 80;
+const FRY_RANGE_LO_HZ = 20;
+const FRY_RANGE_HI_HZ = 80;
 
 /**
  * Wizard spec §2 Phase 1: "flag, do not block, when marginal (approaching the
@@ -56,12 +56,12 @@ export const FRY_RANGE_HI_HZ = 80;
  * mechanism, which is why these are the only readiness figures the fidelity
  * tests may assert against directly.
  */
-export const FRY_MARGINAL_LO_HZ = 25;
-export const FRY_MARGINAL_HI_HZ = 75;
+const FRY_MARGINAL_LO_HZ = 25;
+const FRY_MARGINAL_HI_HZ = 75;
 
 /** Wizard spec §4, "SNR band: engine's [100, 4000] Hz flatness band". */
-export const SNR_BAND_LO_HZ = 100;
-export const SNR_BAND_HI_HZ = 4000;
+const SNR_BAND_LO_HZ = 100;
+const SNR_BAND_HI_HZ = 4000;
 
 /** Welch segment length, matching `detector.ts:11` and `detector.ts:17`. */
 export const PSD_NPERSEG = 2048;
@@ -165,7 +165,7 @@ export function fryCandidateRank(
 }
 
 /** What the quiet second and the throwaway fry say about the room. */
-export interface RoomMeasurement {
+interface RoomMeasurement {
 	/** Mean PSD over the SNR band of the quiet second. `null` = not measurable. */
 	noiseFloor: number | null;
 	/** Mean PSD over the same band of the throwaway fry. `null` = not measurable. */

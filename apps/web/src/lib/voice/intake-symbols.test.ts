@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
-import { t } from '$lib/i18n';
+import { t, type Language } from '$lib/i18n';
 import { stemParts } from './intake-symbols';
 import InsightsShares from './InsightsShares.svelte';
 import DescribeVoice from './DescribeVoice.svelte';
@@ -32,11 +32,11 @@ describe('the intake question, drawn', () => {
 	/** The markup with Svelte's hydration comments and scoped classes taken out. */
 	const clean = (h: string) => h.replace(/<!--.*?-->/gs, '').replace(/ class="[^"]*"/g, '');
 	/* The acoustics question is drawn by "What INSIGHTS shares, and how"; the other five questions, with the <em> in two stems, by "Describe your voice". */
-	const html = (language: 'en' | 'fr') => clean(render(InsightsShares, { props: { value: undefined, language, onchange: () => {} } as never }).body);
-	const describeHtml = (language: 'en' | 'fr') =>
+	const html = (language: Language) => clean(render(InsightsShares, { props: { value: undefined, language, onchange: () => {} } as never }).body);
+	const describeHtml = (language: Language) =>
 		clean(render(DescribeVoice, { props: { characteristics: undefined, intake: undefined, voiceType: undefined, language, onnote: () => {}, onintake: () => {} } as never }).body);
 	const legends = (h: string) => [...h.matchAll(/<legend>(.*?)<\/legend>/gs)].map((m) => m[1]);
-	const acoustics = (h: string, language: 'en' | 'fr') => legends(h).find((l) => plain(l).replace(/\s+/g, ' ') === t(STEM, language).replace(/\s+/g, ' '))!;
+	const acoustics = (h: string, language: Language) => legends(h).find((l) => plain(l).replace(/\s+/g, ' ') === t(STEM, language).replace(/\s+/g, ' '))!;
 
 	it('sets each symbol as an italic letter with an upright subscript', () => {
 		for (const lang of ['en', 'fr'] as const) {

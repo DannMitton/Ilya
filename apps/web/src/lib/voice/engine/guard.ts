@@ -100,7 +100,7 @@ function shown(x: number): number | null {
  * yes or no, and a [u] take that came back `Provisional` said nothing about which
  * of the four tests refused it or by how much.
  */
-export interface GuardWindowDiag {
+interface GuardWindowDiag {
 	spanS: number;
 	cv1: number | null; cv2: number | null; mincor: number | null; cvr: number | null;
 	failed: string[];
@@ -117,7 +117,7 @@ export interface GuardWindowDiag {
  * and `segmentS` is null: `best` then says which window came closest and what
  * stopped it.
  */
-export interface GuardDiag { full: GuardWindowDiag; best: GuardWindowDiag | null; }
+interface GuardDiag { full: GuardWindowDiag; best: GuardWindowDiag | null; }
 
 export interface GuardResult { reading: 'Captured' | 'Provisional'; fullWindow: boolean; segmentS: [number, number] | null; spanS: number; diag: GuardDiag; }
 

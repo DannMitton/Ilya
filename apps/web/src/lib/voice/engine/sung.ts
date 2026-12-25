@@ -14,6 +14,9 @@ import type { CalibratedFormant, Vowel } from './types';
 export const isSung = (f: CalibratedFormant | undefined): f is CalibratedFormant =>
 	!!f && f.reading !== 'estimated' && f.useEstimate !== true && typeof f.f1 === 'number' && f.f1 > 0;
 
+/** A reading's second resonance where it has one: a number above zero. Its quality takes no part, as it takes none in the chart (`resolve-values.ts` asks for that too). */
+export const usableF2 = (f: Pick<CalibratedFormant, 'f2'>): number | undefined => (typeof f.f2 === 'number' && f.f2 > 0 ? f.f2 : undefined);
+
 /**
  * THE SEVEN CORE VOWELS (lane 162; Dann 2026-12-16 04:22 UTC): [i e ɛ a ɑ o u]. [a] is required and never synthesized. A personal profile
  * needs all seven (Dann 05:13 to 05:18 UTC: "require now, not just solicit"); below seven there is no personalized output, and the voice

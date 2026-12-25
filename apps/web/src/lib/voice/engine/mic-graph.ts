@@ -58,7 +58,7 @@ function mapMicError(e: unknown): CaptureError {
 }
 
 /** `superseded`: the run that asked has ended, so its caller does nothing further. `force`: the graph could not be built, so it is let go even inside a visit. */
-export type AcquireResult = 'ready' | 'superseded' | { error: CaptureError; force: boolean };
+type AcquireResult = 'ready' | 'superseded' | { error: CaptureError; force: boolean };
 
 export class MicGraph {
 	/** `onBlock` receives every block of samples for as long as the graph stands, between runs too. */

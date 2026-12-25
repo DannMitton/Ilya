@@ -2,7 +2,7 @@
 // Validated under Node against the Python/scipy reference before use.
 
 /** In-place iterative radix-2 FFT. Length must be a power of two. */
-export function fft(re: Float64Array, im: Float64Array, inverse = false): void {
+function fft(re: Float64Array, im: Float64Array, inverse = false): void {
 	const n = re.length;
 	for (let i = 1, j = 0; i < n; i++) {
 		let bit = n >> 1;
@@ -33,10 +33,10 @@ export function fft(re: Float64Array, im: Float64Array, inverse = false): void {
 	if (inverse) { for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; } }
 }
 
-export function nextPow2(n: number): number { let p = 1; while (p < n) p <<= 1; return p; }
+function nextPow2(n: number): number { let p = 1; while (p < n) p <<= 1; return p; }
 
 /** Roots of a real polynomial by Durand-Kerner. coeffs highest-degree first. */
-export function polyRoots(coeffs: number[]): { re: number; im: number }[] {
+function polyRoots(coeffs: number[]): { re: number; im: number }[] {
 	// strip leading zeros, normalise to monic
 	let c = coeffs.slice();
 	while (c.length > 1 && Math.abs(c[0]) < 1e-14) c.shift();
@@ -112,7 +112,7 @@ export function cepstralEnvelopeDb(mag: Float64Array, sr: number, lifterMs: numb
 	return out;
 }
 
-export function autocorr(signal: Float64Array | number[], maxLag: number): Float64Array {
+function autocorr(signal: Float64Array | number[], maxLag: number): Float64Array {
 	const r = new Float64Array(maxLag + 1);
 	const n = signal.length;
 	for (let lag = 0; lag <= maxLag; lag++) {
@@ -124,7 +124,7 @@ export function autocorr(signal: Float64Array | number[], maxLag: number): Float
 }
 
 /** Levinson-Durbin: returns LPC coeffs a[0..order] with a[0] = 1. */
-export function levinson(r: Float64Array, order: number): number[] {
+function levinson(r: Float64Array, order: number): number[] {
 	const a = new Float64Array(order + 1); a[0] = 1;
 	let err = r[0];
 	if (err <= 0) return Array.from(a);

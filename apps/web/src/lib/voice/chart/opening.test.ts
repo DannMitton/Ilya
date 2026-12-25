@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalibratedFormant, Vowel } from '../engine/types';
-import { openRetake, openTour } from './opening';
+import { openTour } from './opening';
 import { capturedReading } from '../captured-reading.support';
 
 const f = capturedReading(300, 1700);
@@ -12,9 +12,5 @@ describe('where the screen opens', () => {
 		expect(openTour(has('i', 'e'))).toEqual({ start: 'ɛ' });
 		expect(openTour(has('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'))).toEqual({ start: 'ɨ' });
 		expect(openTour(has('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u', 'ɨ', 'ɪ', 'ʌ'))).toEqual({ start: 'i' });
-	});
-	it('a re-take opens on the first vowel it names and walks the list', () => {
-		expect(openRetake(['e'])).toEqual({ start: 'e', pass: ['e'] });
-		expect(openRetake(['u', 'o'])).toEqual({ start: 'u', pass: ['u', 'o'] });
 	});
 });

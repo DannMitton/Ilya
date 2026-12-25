@@ -9,7 +9,7 @@ import type { Language } from '$lib/i18n';
 import { centsBetween, hzToPitch, pitchToHz } from '@ilya/score-parser';
 import type { CalibratedFormant, Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
-import { isSung } from '../engine/sung';
+import { isSung, usableF2 } from '../engine/sung';
 import { pitchName } from '../note-picker';
 import type { PlaceholderDot } from './zones';
 
@@ -25,13 +25,6 @@ export interface NoteReading {
 	centsText: string;
 	/** "D4 +16". */
 	text: string;
-}
-
-export interface ReadingRow {
-	vowel: Vowel;
-	fR1: NoteReading;
-	/** Absent when the reading has no usable fR2. */
-	fR2?: NoteReading;
 }
 
 /** The signed cents as text. A true minus (U+2212) so it reads as a number, not a hyphen; ±0 for none. */
@@ -75,12 +68,12 @@ export function readingListRows(
 	for (const vowel of VOWELS) {
 		const f = profile[vowel];
 		if (isSung(f)) {
-			rows.push({ vowel, kind: 'sung', fR1: noteReading(f.f1, language), ...(typeof f.f2 === 'number' && f.f2 > 0 ? { fR2: noteReading(f.f2, language) } : {}) });
+			const f2 = usableF2(f);
+			rows.push({ vowel, kind: 'sung', fR1: noteReading(f.f1, language), ...(f2 !== undefined ? { fR2: noteReading(f2, language) } : {}) });
 			continue;
 		}
 		const p = placeholders.find((q) => q.vowel === vowel);
-		if (!p || !(p.f1 > 0)) continue;
-		rows.push({ vowel, kind: 'placed', fR1: noteReading(p.f1, language), ...(typeof p.f2 === 'number' && p.f2 > 0 ? { fR2: noteReading(p.f2, language) } : {}) });
+		if (p) rows.push({ vowel, kind: 'placed', fR1: noteReading(p.f1, language), fR2: noteReading(p.f2, language) });
 	}
 	return rows;
 }

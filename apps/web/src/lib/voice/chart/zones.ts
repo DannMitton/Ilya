@@ -34,7 +34,7 @@
 import type { CalibratedFormant, Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
 import { anchorF1sFor, applyMargins, bucketFor, windowFor, type VoiceTypeBucket } from '../engine/plausibility';
-import { isPersonal, isSung } from '../engine/sung';
+import { isPersonal, isSung, usableF2 } from '../engine/sung';
 import { DERIVE_ANCHORS } from '../engine/derivations';
 import { resolveVowelValues } from '../engine/resolve-values';
 import { WIDE_MARK_VOWEL } from '../engine/synthesis';
@@ -160,41 +160,8 @@ export function sungDots(profile: Partial<Record<Vowel, CalibratedFormant>>): Su
 	for (const vowel of VOWELS) {
 		const f = profile[vowel];
 		if (!isSung(f)) continue;
-		out.push({ vowel, f1: f.f1, ...(typeof f.f2 === 'number' && f.f2 > 0 ? { f2: f.f2 } : {}) });
+		const f2 = usableF2(f);
+		out.push({ vowel, f1: f.f1, ...(f2 !== undefined ? { f2 } : {}) });
 	}
 	return out;
-}
-
-/**
- * THE ZONE TEST. How far a sung dot sits from the centre of its own
- * zone, in the zone's own half-widths, squared: the ellipse the chart draws (`zoneEllipse`, `tap.ts`; `ChartLayers.svelte`) is where this is 1. The
- * chart's view cancels, so the figure is the same at every zoom. Along fR1 the centre is the window's geometric middle and the half-width half its
- * span in log frequency; along fR2 the centre is `f2Centre` and the half-width `f2HalfSpanSemitones` semitones. `f2Quality` takes no part, as it
- * takes none in the drawing: the dot is the dot `sungDots` gives. A dot with no fR2 is drawn as a bar across the zone, so only its fR1 counts.
- */
-export function zoneDistanceSquared(dot: SungDot, zone: Zone): number {
-	const lnLow = Math.log(zone.f1Low);
-	const lnHigh = Math.log(zone.f1High);
-	const y = (Math.log(dot.f1) - (lnLow + lnHigh) / 2) / ((lnHigh - lnLow) / 2);
-	if (dot.f2 === undefined) return y * y;
-	const x = (Math.log(zone.f2Centre) - Math.log(dot.f2)) / ((zone.f2HalfSpanSemitones * Math.LN2) / 12);
-	return x * x + y * y;
-}
-
-/**
- * Floating point's allowance at the edge (DESK DEFAULT, 2026-12-07): a point built exactly on the ellipse computes to within a few parts in
- * 1e15 of 1 (1.0000000000000022 at (0.6, 0.8)), so the test reads "over 1" as over `1 + EDGE_TOLERANCE`, and a dot on the edge counts as inside, as the
- * brief says. This is not a tolerance band: Dann's "no tolerance band" (2026-11-18 23:49, `outside.ts`) stands, and 1e-9 only absorbs float error, far
- * below anything a reading can resolve.
- */
-export const EDGE_TOLERANCE = 1e-9;
-
-/**
- * Whether a sung dot lies outside its own zone as drawn: outside where the squared distance is over 1 (with `EDGE_TOLERANCE`); a dot exactly
- * on the edge is inside. A dot with no fR2 (the bar) is outside where its fR1 is below `f1Low` or above `f1High`. Pure. It judges nothing about the reading: the summary's
- * note (`outside.ts`, `outsideZoneVowels`) only describes, and no reading is dropped, demoted, or altered (`docs/memory/PRODUCT.md`).
- */
-export function outsideOwnZone(dot: SungDot, zone: Zone): boolean {
-	if (dot.f2 === undefined) return dot.f1 < zone.f1Low || dot.f1 > zone.f1High;
-	return zoneDistanceSquared(dot, zone) > 1 + EDGE_TOLERANCE;
 }

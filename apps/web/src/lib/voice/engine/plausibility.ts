@@ -149,7 +149,7 @@ export function bucketFor(voiceType?: string): VoiceTypeBucket {
 	return 'union';
 }
 
-export interface PlausibilityResult {
+interface PlausibilityResult {
 	plausibility: Plausibility;
 	/** Guarded window (margin applied), Hz; absent when `unchecked`. */
 	windowLow?: number;
@@ -192,7 +192,7 @@ export function anchorF1sFor(profile: Partial<Record<Vowel, CalibratedFormant>>)
 }
 
 /** The guard's window for a vowel: margin applied, Hz, unrounded, and where it came from. */
-export interface GuardWindow {
+interface GuardWindow {
 	low: number;
 	high: number;
 	anchorSource: 'bozeman' | 'anchors-derived';
@@ -280,7 +280,7 @@ export function checkPlausibility(
  * in semitones, and a session id for retrieving audio for manual audit.
  * Emission happens at the wizard boundary, which knows `rePromptShown`.
  */
-export interface PlausibilityEvent {
+interface PlausibilityEvent {
 	vowel: Vowel;
 	declaredVoiceType: string | null;
 	extractedFR1: number;

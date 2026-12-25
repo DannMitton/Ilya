@@ -74,9 +74,8 @@ export function vowelForTap(
 		const p = placeholders.find((d) => d.vowel === vowel);
 		let dot: { x: number; y: number } | null = null;
 		if (s) {
-			const hasF2 = typeof s.f2 === 'number' && s.f2 > 0;
-			const q = project(view, w, h, s.f1, hasF2 ? s.f2! : 1);
-			dot = { x: hasF2 ? q.x : barAcross(z ? zoneEllipse(z, view, w, h) : null, w).mid, y: q.y };
+			const q = project(view, w, h, s.f1, s.f2 ?? 1);
+			dot = { x: s.f2 !== undefined ? q.x : barAcross(z ? zoneEllipse(z, view, w, h) : null, w).mid, y: q.y };
 		} else if (p) dot = project(view, w, h, p.f1, p.f2);
 		if (!dot) continue;
 		const d = Math.hypot(dot.x - x, dot.y - y);
