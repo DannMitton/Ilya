@@ -17,7 +17,7 @@
     "apps/web/src/lib/score/pairings.ts": 37,
     "apps/web/src/lib/insights/InsightsPane.svelte": 635,
     "apps/web/src/lib/score/ScoreUploader.svelte": 862,
-    "apps/web/src/lib/score/CorrectionSurface.svelte": 1035,
+    "apps/web/src/lib/score/CorrectionSurface.svelte": 842,
     "packages/score-parser/src/mnx-parser.ts": 277,
     "packages/score-parser/src/musicxml-parser.ts": 334,
     "apps/web/src/lib/pipeline.ts": 336,

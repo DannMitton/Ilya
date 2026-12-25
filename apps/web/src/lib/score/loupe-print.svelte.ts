@@ -1,17 +1,15 @@
 /**
- * THE PRINT IN THE LOUPE (row 181, step 6; `OPEN.md` JOINING POEM TO LYRICS ON A SCAN items 8 to 15; Fable's memo
- * `memo-fable-loupe-print-strip_r1_2026-11-04.md`).
+ * The singer's own print in the Loupe. On any bar of a scanned song the Loupe shows the stored scan under its header, then the drawn notes, then
+ * the syllables, so she can compare what Ilya read with the page. It is never printed. This module holds what the Loupe and the banner share:
  *
- * On any bar of a scanned song the Loupe shows the strip of the singer's own scan under the header, cut from the stored scan when
- * the Loupe opens (design (a), `omr/scan-page.ts`), then the drawn notes, then the syllables. It is the assistive witness of
- * what Ilya replicated, never printed (Dann 2026-11-04 14:00). This module holds what the Loupe and the banner share:
- * - the bars the banner lists, as one list the Loupe steps through («m. 14 · to check, 1 of 3», Previous, Next);
- * - the strip of a bar, cut once and kept for the session (the page is rendered once per page);
- * - the Loupe opening itself ONCE, when a dropped scan arrives with bars to check, never on a restore (memo finding 8), and the
- *   focus it takes and gives back (finding 9);
- * - the way into the Loupe from the banner: the page lends `openAt`, which does the order the whole fix lives in (finding 1:
- *   switch to Markup, lower the drawer on a phone, set the cursor, only then open).
- * Session state only. Nothing here is stored.
+ * - the bars the banner lists, and where one stands among them («m. 14 · to check, 1 of 3»);
+ * - each scan page, rendered once for the open song;
+ * - the Loupe opening itself once, when a dropped scan arrives with bars to check and never when a song is restored, and the focus it takes
+ *   and gives back;
+ * - the way in from the banner. The page lends `openAt`, which must keep its order: show Markup, lower the drawer on a phone, set the cursor, and
+ *   only then open.
+ *
+ * Nothing here is stored.
  */
 import { t, type Language } from '$lib/i18n';
 import { fill, fillMarks } from '$lib/phrasing';
@@ -35,7 +33,7 @@ export interface PrintDeps {
 	scan(): PrintScan | null;
 	/** The bars the banner lists, as song bars, in order. */
 	toCheck(): number[];
-	/** Every bar of the song, in order, in the numbers the print carries: what Previous and Next walk (lane A step 8). */
+	/** Every bar of the song, in order, in the numbers the print carries: what Previous and Next walk. */
 	bars(): number[];
 	/** Open the Loupe on a bar, in the order that holds on a phone (the page's). */
 	openAt(bar: number): void;
@@ -51,7 +49,7 @@ export interface PrintDeps {
 	release?: (url: string) => void;
 }
 
-/** The stored scan page as the Loupe's aperture draws it (lane A step 3): the WHOLE page, and where to put it. */
+/** The stored scan page as the Loupe draws it: the WHOLE page, and where to put it. */
 export interface PrintStrip {
 	url: string;
 	/** The page's own pixels, as rendered from the stored scan. */
@@ -118,7 +116,7 @@ export class LoupePrint {
 		return at < 0 ? null : { index: at + 1, total: list.length };
 	}
 
-	/** The bar before or after this one in the song, flagged or not, or null at an end (Previous and Next stop there; they do not wrap). Lane A step 8: the arrows walk measures however the Loupe was opened. */
+	/** The bar before or after this one in the song, listed or not, or null at either end. */
 	neighbour(bar: number, direction: -1 | 1): number | null {
 		const list = this.#deps?.bars() ?? [];
 		const at = list.indexOf(bar);
@@ -157,10 +155,8 @@ export class LoupePrint {
 		const drawn = this.#drawn;
 		let made = drawn.get(system.page);
 		if (!made) {
-			/* WHEN THE PAGE CANNOT BE SHOWN (integration step 7f). It checks the two places a page can be lost, the render and the
-			   measure, and says which in one console line naming the page and the bar; the page then resolves to null and the Loupe
-			   draws none. WHY: the loss was silent, so a singer's missing print could not be told from a scan with no band.
-			   It relates to `renderScanPage` and `measurePage`, whose failures it names, and to the cache below, which forgets a null. */
+			/* A page that cannot be rendered or measured resolves to null, and the Loupe draws no print. The console says which it was, so
+			   a missing print can be told from a scan with no bands. A null is forgotten, so the next bar tries again. */
 			const lost = (what: string): null => {
 				console.info(`[Ilya] print strip: page ${system.page}, bar ${bar}: ${what}`);
 				return null;
@@ -181,8 +177,8 @@ export class LoupePrint {
 	}
 
 	/**
-	 * A dropped scan has arrived and read: open the Loupe once on the first bar to check. Never on a restore (the page calls this
-	 * from the arrival of an upload only), never again for the same song (memo finding 8), never when nothing is listed.
+	 * A dropped scan has arrived and been read: open the Loupe on the first bar to check. Once for a song, never for a restored one (the page calls
+	 * this only when an upload arrives), and never when nothing is listed.
 	 */
 	arrived(): boolean {
 		const deps = this.#deps;
@@ -206,21 +202,20 @@ export class LoupePrint {
 	}
 }
 
-/** The least letter height the print is drawn at, on every device, in CSS pixels (memo finding 4: a target to measure on row 114, not a number read). JUDGEMENT. */
+/** The least height, in CSS pixels, that the print's letters are drawn at. A judgement: no reading was measured against it. */
 export const MIN_LETTER_PX = 18;
 /**
- * A printed lyric letter's height as a share of the staff space: the body, top to baseline. MEASURED, one edition only: the median of 1.59 over
- * the 16 systems of Nightingale p4 (range 1.38 to 2.08, staff space 19.25 px), `design-loupe-snapshot_r3_2026-11-28.md`, measurement 1. It
- * replaces 0.80, which was JUDGEMENT and half the measured height. The Tchaikovsky edition is not measured.
+ * A printed lyric letter's height as a share of the staff space, top to baseline: the median of 16 systems on one page of one edition (they run
+ * from 1.38 to 2.08). No other edition is measured.
  */
 export const LETTER_OF_SPACE = 1.59;
 
 /**
- * CSS pixels per scan pixel the page is drawn at (lane A steps 3 and 5). The BASE is the bar's span fitted to the window (his 17:50 ruling), raised
- * where that would draw the print's letters under `MIN_LETTER_PX`, on every device. Her pinch multiplies it, and ON THE PHONE the Loupe's plus and minus do too
- * (the foot pair drives the print alone since the engraving's zoom retired, Dann 2026-12-01 18:54), so the singer may choose smaller. ON THE DESKTOP `zoom` is 1 here (the foot pair is absent where `isPhone` is false, Dann 2026-12-01 18:54, and the foot pair never reaches the engraving any more), and the strip's own pair holds a scale of its own (`loupeAperture.scale`) that replaces this BASE once she has pressed it. Never past the scan's own pixels: the page is drawn from the stored scan at
- * its own resolution, and enlarging it further would stretch the picture, not show more. Where the floor and the fit cannot both hold, the floor wins and the
- * bar is wider than the window; the aperture then opens at the bar's start (`openOffset`) and she drags for its tail.
+ * The scale the page is drawn at, in CSS pixels for each pixel of the scan. The bar fits the window, unless that would draw the print's letters
+ * under `MIN_LETTER_PX`: then the letters win, the bar is wider than the window, and she drags for its end (`openOffset`).
+ *
+ * `pinch` multiplies that, and so does `zoom`, the phone's plus and minus, so the singer may choose smaller. On the desktop `zoom` is 1, and
+ * the strip's own buttons set `loupeAperture.scale` instead. Never past the scan's own pixels: more would stretch the picture and show nothing new.
  */
 export function apertureScale(strip: Pick<PrintStrip, 'width' | 'spacePx' | 'focus'>, windowPx: number, o: { zoom: number; pinch: number }): number {
 	const span = (strip.focus.x1 - strip.focus.x0) * strip.width;

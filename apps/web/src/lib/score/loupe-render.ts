@@ -1,27 +1,12 @@
 /**
- * N.153 stage 3b. The loupe's drawing of ONE measure, rendered from the score at
- * a horizontal spacing the loupe derives for itself.
+ * The Loupe's drawing of ONE measure, rendered from the score at a horizontal spacing that the Loupe finds for itself. Nothing here measures: the
+ * renderer returns a string, and `loupe-engraver.ts` mounts it off-screen to read it.
  *
- * `renderAnalyzedStaff` returns a string, and a string has no layout, so
- * nothing here measures. `Loupe.svelte` mounts the result off-screen and reads
- * it there (`getBBox` on a detached element answers all zeros), and it parses
- * the same string again, detached, for the markup it draws.
+ * The render never passes a `targetWidth`. The renderer reaches a target by stretching every column by one factor, so with a target a wider
+ * `minGap` narrows the gaps that were already wide enough, and the search below might never stop. At natural width each column advances by the
+ * largest of `minGap`, its duration, its text, and its ink, so no gap ever narrows as `minGap` grows.
  *
- * THE RENDER PASSES NO `targetWidth`, EVER. `renderAnalyzedStaff` stretches
- * every column by one scalar, `targetSpan / naturalSpan`
- * (`staff-renderer.ts`, "const stretch"). Hold a target fixed and raise
- * `minGap`: the natural span rises, the scalar falls, and a gap that was not on
- * the floor gets narrower. Widening for one gap opens another, and the search
- * below need not stop. At natural width each column's advance is
- * `max(minGap, duration term, textNeed, inkNeed)`, and none of the other three
- * reads `minGap`, so every advance is non-decreasing in `minGap` and the search
- * is a search over a monotone quantity. The page's width is not a target the
- * loupe honours (OPEN.md, THE CARET, clause 8).
- *
- * Stage 3a rendered the whole system at the page's width. A one-measure render
- * at the page's own spacing is 17 to 71 percent narrower than the page's
- * justified measure on the fixture (measured 2026-09-20), so narrowing without
- * deriving would have made the drawing worse. This is the deriving.
+ * A measure at natural width and the page's own spacing is 17 to 71 per cent narrower than the page draws it, which is why the search is needed.
  */
 import { renderSystemSlice, type StaffDrawing, type StaffRenderOptions } from '@ilya/score-parser';
 import { TAP_FLOOR_PX } from '$lib/input-modality';
@@ -72,7 +57,7 @@ export function renderLoupeMeasure(bundle: LoupeRenderBundle, m: number, minGap:
 	/* The loupe's meter run-in is 1 sp, the page's stays 2 (`LOUPE_METER_RUN_IN_SP`). */
 	const options: StaffRenderOptions = { ...bundleRenderOptions(bundle), minGap, meterRunInSp: LOUPE_METER_RUN_IN_SP, runOnTieSp: m === measures - 1 ? 0 : RUN_ON_SP };
 	delete options.targetWidth;
-	/* N.192: the loupe's one bar is not at the end of a system, so it closes with no courtesy key signature. */
+	/* The Loupe's one bar does not end a system, so it closes with no courtesy key signature. */
 	return withLeadingHyphen(
 		renderSystemSlice(bundle.readingScore, bundle.analyzed, options, m, m, {
 			finalBarline: m === measures - 1,
@@ -118,14 +103,14 @@ function neighbours(marks: readonly { after: string | null; x: number }[], scale
 	return sorted.slice(1).map((mark, i) => ({ left: sorted[i].after ?? 'head', right: mark.after ?? 'head', px: (mark.x - sorted[i].x) * scale }));
 }
 
-/** Each neighbouring pair of carets under the floor, named by the gaps' own ids, for the console. Moved from `Loupe.svelte` (calm-loupe slice 7). */
+/** Each neighbouring pair of carets under the floor, named by the gaps' own ids, for the console. */
 function offendingPairs(marks: readonly { after: string | null; x: number }[], scale: number): string[] {
 	return neighbours(marks, scale)
 		.filter((n) => n.px < TAP_FLOOR_PX - TAP_FLOOR_EPS_PX)
 		.map((n) => `${n.left} to ${n.right} ${n.px.toFixed(1)} px`);
 }
 
-/** FNV-1a over a string, as a hex word: a key for a drawing, not a security matter. Moved from `Loupe.svelte` (calm-loupe slice 7). */
+/** FNV-1a over a string, as a hex word: a key for a drawing, not a security matter. */
 export function fingerprint(text: string): string {
 	let h = 0x811c9dc5;
 	for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
@@ -159,24 +144,14 @@ const CEILING_FACTOR = 4;
 export const MAX_SPACING_RENDERS = 14;
 
 /**
- * Find the smallest `minGap` at which no adjacent pair of carets stands nearer
- * than the floor, by bisection between the page's `minGap` and a ceiling.
+ * Find the smallest `minGap` at which no pair of neighbouring carets stands nearer than the floor, by bisection between the page's `minGap` and a
+ * ceiling. `worstAt` renders at a `minGap` and answers the smallest separation in CSS pixels with the scale it was drawn at, or null where it
+ * cannot say.
  *
- * `worstAt` renders at a `minGap` and answers the smallest separation in CSS
- * pixels with the scale it was drawn at, or null where it cannot say. The search relies on advances being
- * non-decreasing in `minGap`, which holds at natural width (module head).
- *
- * A PAIR THE CEILING CANNOT CLEAR IS SET ASIDE, NOT OBEYED (calm-loupe slice
- * 4, 2026-09-28). Until then the search answered the ceiling itself for the
- * whole measure. MEASURED on «Скучай» m. 3: the head caret and the caret
- * after the opening rest stand 18 to 34 px apart at every spacing, because
- * the rest's lead-in does not read `minGap`, so the measure was drawn at
- * minGap 80.67 against the page's 14 and ran 1,298 px into a 907 px window,
- * past its own closing barline. Four measures of that song did the same.
- * Now the pairs under the floor at the ceiling are named in `stuck`, the
- * search clears every other pair at the smallest spacing that does, and the
- * answer stays unconverged so the caller still reports the stuck ones.
- * Where the reading names no pairs, the ceiling is answered as before.
+ * A pair that even the ceiling cannot clear is set aside. The carets around a measure's opening rest are the usual case: their distance does
+ * not depend on `minGap`, and obeying them drew the whole measure at its widest, past its own closing barline. Such pairs are named in
+ * `stuck`, the search clears every other pair, and the answer stays unconverged so that the caller reports them. Where the reading names no
+ * pairs, the answer is the ceiling.
  */
 export function deriveMinGap(
 	pageMinGap: number,
@@ -249,30 +224,21 @@ export interface PairSource {
 	scale: number;
 }
 
-/**
- * One attempt's pairs and their worst, for `deriveMinGap`. Caret pairs are
- * added where `coarse` is true; ring pairs always. Moved from `Loupe.svelte`
- * (A4, step 1).
- */
+/** One attempt's pairs and their worst, for `deriveMinGap`. Caret pairs are added where `coarse` is true; ring pairs always. */
 export function assemblePairs(a: PairSource, coarse: boolean): { worst: number; pairs: Record<string, number> } {
 	const pairs = coarse ? pairSeparations(a.derivationSets, a.scale) : {};
-	// Calm-loupe slice 7: a caret's ring room meets the floor exactly when it holds the ring.
+	// A caret's ring room meets the floor exactly when it holds the ring.
 	for (const r of a.ringRooms) pairs[`ring ${r.after ?? 'head'}`] = r.room * TAP_FLOOR_PX;
 	return { worst: Math.min(Infinity, ...Object.values(pairs)), pairs };
 }
 
 /**
- * The console's warning for a measure the search could not clear, to be called
- * where `!derived.converged || derived.worst < floor`. `at` is the attempt at
- * the spacing the search returned, or null where it cannot be drawn. Moved from
- * `Loupe.svelte` (A4, step 1).
+ * The console's warning for a measure the search could not clear. Call it where `!derived.converged || derived.worst < floor`. `at` is the
+ * attempt at the spacing the search returned, or null where it cannot be drawn.
  *
- * UNDER A COARSE POINTER the line is as it was: every caret pair under the
- * floor, by `offendingPairs`, which `e2e-phone/loupe-rules.ts` parses (prefix,
- * `'; '` separator). UNDER A FINE POINTER a caret pair is no offence, so the
- * list names only the pairs that still bind, which are rings. A ring's entry in
- * the search's pairs is a ratio times the floor, not a distance, so it is
- * printed as the share of its ring's room it has, never as pixels.
+ * Under a finger it lists every caret pair below the floor, in a form that `e2e-phone/loupe-rules.ts` parses (its prefix and the `'; '`
+ * separator). Under a mouse no caret pair is an offence, so it lists the pairs that still bind, which are rings. A ring's figure in the search is
+ * a ratio times the floor, so it is printed as a share of the ring's room and never as pixels.
  */
 export function warnShort(measure: number, derived: DerivedSpacing, at: PairSource | null, coarse: boolean): void {
 	/* THE MEASURE CANNOT HAVE THE WIDTH IT NEEDS. Best spacing reached is

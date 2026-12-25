@@ -1,10 +1,10 @@
 /**
- * loupe-carets.ts: where the Loupe's carets stand, and how they are drawn. A caret is the mark of a GAP, a place between two entries where a new one can go.
+ * Where the Loupe's carets stand, and how they are drawn. A caret is the mark of a GAP, a place between two entries where a new one can go.
  *
- * THE POSITION RULE (Dann 2026-09-17, `docs/memory/OPEN.md`, THE CARET, clause 6): a caret stands in the middle of the space it names. That space is bounded
- * by drawn ink, never by a tap rectangle: a note's own marks, the taken note's squircle, or a barline for the first and last gaps. Where a measure has no
- * barline of its own, the body's edge stands in. Where the first or last space is too small for a caret, the BARLINE moves: nothing else is placed from it,
- * while a note also carries its beam, tie, and ledger lines.
+ * A caret stands in the middle of the space it names (Dann 2026-09-17). That space is bounded by drawn ink, never by a tap rectangle: a note's
+ * own marks, the taken note's squircle, or a barline for the first and last gaps. Where a measure has no barline of its own, the body's edge
+ * stands in. Where the first or last space is too small for a caret, the BARLINE moves: nothing else is placed from it, while a note also
+ * carries its beam, tie, and ledger lines.
  *
  * KNOWN LIMIT: a gap between two notes whose space is too small still puts its caret at the middle, so the caret can touch a beam or a note's ink.
  *

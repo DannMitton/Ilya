@@ -1,28 +1,9 @@
 /**
- * correction.ts — the hand correction of a read, as pure data.
+ * The singer's corrections to a score that was read, as pure data, after the behaviour of Finale's Speedy Entry (Dann 2026-08-24).
  *
- * N.92 first slice, ruled by Dann 2026-08-24: the template is Finale's Speedy
- * Entry BEHAVIOUR, not its chrome. Scope for this ship is ALTER and DELETE of
- * existing notes. Insertion is N.92 proper and is not here.
- *
- * WHY A DIFF AND NOT AN EDITED SCORE. A page read is not stored as its result:
- * `restoreFrom` in `+page.svelte` re-ingests the STORED BYTES on reload, so the
- * reader runs again and rebuilds the vocal line from the same greyscale ink.
- * A correction that edited the line in place would be destroyed by that
- * re-read, and "a placement made by hand must survive a re-read" is the ruled
- * protected class. So a correction is a map keyed by EVENT ID, applied after
- * the read, exactly as `PairingMap` already is. The reader's ids are
- * deterministic (`run_page2.py` builds them from measure and x since N.97), so
- * the same bytes re-read give the same ids and the same corrections land again.
- * `migrateCorrectionIds` below carries a map written under the older
- * measure-onset-x scheme across to this one.
- *
- * PURE, AND OUT OF THE COMPONENT ON PURPOSE, the note-picker.ts discipline:
- * every rule below is testable under vitest's node environment with no DOM.
- *
- * `VocalLineEvent` was not touched by the first ship. A6 added one field to it,
- * `singerMarks`, which `singer-marks.ts` writes; `applyCorrections` returns
- * ordinary events built from the ones the parser produced.
+ * The corrections are kept as a map by event id and applied after the read, as placements are. A song stores the bytes it was read from and reads
+ * them again when it opens, so a change made in the line itself would be lost. The ids are built from the measure and the ink's x, so the same
+ * bytes give the same ids and the corrections land again. `migrateCorrectionIds` carries over a map with older ids.
  */
 
 import {
@@ -48,15 +29,10 @@ import { withMarks } from './singer-marks';
 
 export { withCorrection, type CorrectionMap, type NoteCorrection };
 
-/** N.187: a correction that makes this (read or entered) note a grace note: it stands out of the line. */
+/** A correction that makes this note a grace note: it stands out of the line. */
 export const madeGrace = (c: NoteCorrection | undefined): boolean => !!c && c.grace !== undefined && c.grace !== 'none';
 
-/**
- * The seven digits Finale's Speedy Entry binds, kept because Dann knows them in
- * his fingers. 2 and 1 (the 32nd and the 64th) joined at N.183, QUEUE row 75
- * (Dann 2026-10-11 18:59). The map is exported so the touch buttons and the key handler
- * cannot drift apart: there is one table, and both read it.
- */
+/** The digits that Finale's Speedy Entry binds to lengths. The touch buttons and the keys both read this table. */
 export const DIGIT_BASE: Record<string, NoteBase> = {
 	'1': '64th',
 	'2': '32nd',
@@ -67,14 +43,7 @@ export const DIGIT_BASE: Record<string, NoteBase> = {
 	'7': 'whole'
 };
 
-/**
- * The lengths a singer chooses from on touch, in order 64th to whole, each with
- * its SMuFL metronome-note glyph (the stem-up form) and its word (N.92 slice 2;
- * the 32nd and 64th since N.183, QUEUE row 75). `metNote64thUp` U+E1DD and
- * `metNote32ndUp` U+E1DB follow SMuFL's sequence, as the five before them do
- * (`metNote16thUp` U+E1D9, `metNote8thUp` U+E1D7); Finale Maestro carries both
- * (`FinaleMaestro.json`, `glyphBBoxes`). `CorrectionSurface.svelte` draws them.
- */
+/** The lengths a singer chooses from on touch, from 64th to whole, each with its SMuFL metronome note (stem up) and its word. */
 export const LENGTH_CELLS: ReadonlyArray<{ base: NoteBase; glyph: string; key: string }> = [
 	{ base: '64th', glyph: '\uE1DD', key: 'correct.len64th' },
 	{ base: '32nd', glyph: '\uE1DB', key: 'correct.len32nd' },
@@ -123,17 +92,10 @@ export function octavePitch(p: Pitch, direction: 1 | -1): Pitch {
 }
 
 /**
- * One semitone up or down, spelled by the app's ONE speller in the key the note
- * sounds in (N.92 slice 2, ruled by Dann 2026-08-24).
+ * One semitone up or down, spelled by the app's one speller in the key the note sounds in, so D nudged down is D♭ in E♭ major and not C♯. Pass
+ * the key in force at this note and, where the score has no key, the note before it.
  *
- * This used to call `transposePitch`, which spells sharps only, so nudging D
- * down gave C♯ in every key including E flat major, where the note on the page
- * is a D flat. `spellPitch` reads the key instead. Pass the key in force at
- * this note and, where the score carries no key at all, the note before it.
- *
- * A nudge is a change of PITCH, so the spelling it lands on is the policy's to
- * choose. The three accidental verbs below are a change of SPELLING, and there
- * the singer's choice is the answer and the policy is not consulted.
+ * A nudge changes the pitch, so the speller chooses its name. The accidental verbs below change the spelling, so there the singer chooses.
  */
 export function semitonePitch(
 	p: Pitch,
@@ -166,20 +128,12 @@ export function stepAllowed(from: Pitch, to: Pitch): boolean {
 }
 
 /**
- * THE ACCIDENTAL VERBS (N.92 slice 2, ruled by Dann 2026-08-24).
+ * The accidental verbs. Flat lowers the spelling one degree for each press (B, B♭, B𝄫), sharp raises it, and natural returns to the plain letter. A
+ * double is the limit.
  *
- * CUMULATIVE, AND TWO CLICKS REACH DOUBLES. Flat lowers the spelling one degree
- * per click (B, B♭, B𝄫), sharp raises it, and natural resets to the plain
- * letter. A third click in the same direction does nothing: the alteration is
- * capped at a double, which is where notation itself stops.
+ * The sound follows the spelling: the letter and octave never move, so a flattened B sounds a semitone lower, as the singer sees it.
  *
- * SOUND FOLLOWS SPELLING. The letter and the octave never move, so a flattened
- * B sounds a semitone lower, exactly as the singer sees it. That is the whole
- * point of the slice: a B natural the reader got wrong becomes a B flat, and
- * not the A sharp a semitone nudge used to give.
- *
- * Each verb returns the SAME pitch object when it would change nothing, so a
- * capped click leaves the correction map untouched.
+ * Each verb returns the SAME object when it changes nothing, so a press past the limit leaves the corrections as they were.
  */
 export function flatPitch(p: Pitch): Pitch {
 	return p.alter <= -2 ? p : { ...p, alter: p.alter - 1 };
@@ -237,36 +191,19 @@ export function clearCorrection(map: CorrectionMap, id: string): CorrectionMap {
 }
 
 /**
- * Take out of one note's record whatever the read already says, and the record
- * itself if nothing is left (Corrections keeps what she did, defect 4).
+ * Take out of one note's record whatever the read already says, and the record itself if nothing is left. So a verb that ends where the read began
+ * leaves no correction: a tie put on and taken off, a pitch nudged up and back. `withCorrection` drops only an empty record, since it does not know
+ * the read.
  *
- * A VERB THAT ENDS WHERE THE READ BEGAN LEAVES NO CORRECTION BEHIND. A tie on
- * and off, a dot on and off, a pitch nudged up and back, a length pressed that
- * the note already had: each wrote a record equal to the read, which lit
- * Restore and counted as a correction. `withCorrection` prunes an EMPTY record
- * only; it cannot know the read, so this compares against it.
+ * `read` is the event as it was read. A note the singer entered has none, and neither does a grace note: the map then comes back as given.
  *
- * `read` is the event as the reader read it. Without one (a note the singer
- * entered, a grace stop) nothing is compared and the map comes back as given,
- * because an entered record IS the entry and a grace note has no read event
- * in the line.
+ * `fields` names what the verb wrote, and only those are settled, because any other field is her earlier decision. Without it every field is.
  *
- * `fields` names the fields the verb wrote, and ONLY those are settled: a
- * field the verb did not write is the singer's earlier decision and is not
- * this function's to take. Without it every field is settled (the helper's
- * own tests use that).
- *
- * THREE CASES ARE LEFT ALONE ON PURPOSE. A pitch on a note the singer made a
- * rest is kept: it is the memory `toggleRest` returns to, and so is a pitch on
- * a rest the reader found, which may be her nudge (Dann, 2026-11-24: keep it).
- * A base or dots on a record that holds a tuplet is kept: the tuplet row wrote
- * it as part of the definition. And NO PITCH IS SETTLED WHILE THE MAP HOLDS A
- * KEY MARK: under a "notes follow" mark the key layer leaves a note alone when
- * its record holds a pitch (`key-signature.ts`, `movable`), so a pitch equal to
- * the read is then her pin and not an empty decision. Coarse on purpose, the
- * cost being that a pitch nudged up and back leaves a record under a key mark;
- * the exact alternative, comparing with what the note would draw after the key
- * layer, was ruled too large a change at the centre of the model.
+ * Three cases are left alone on purpose:
+ * - A pitch on a rest. It is what `toggleRest` returns to, and on a rest that was read it may be her nudge (Dann 2026-11-24).
+ * - A base or dots on a record that holds a tuplet, whose definition includes them.
+ * - Any pitch while the map holds a key mark. Under a mark that notes follow, a recorded pitch pins the note (`movable` in `key-signature.ts`), so one
+ *   that equals the read is a decision. The cost is that a pitch nudged up and back then leaves a record.
  */
 export const SETTLE_FIELDS = ['pitch', 'base', 'dots', 'type', 'tied'] as const;
 type SettleField = (typeof SETTLE_FIELDS)[number];
@@ -325,35 +262,23 @@ export function amendsNote(c: NoteCorrection | undefined): boolean {
 }
 
 /**
- * The corrected vocal line: pitches and durations replaced where corrected,
- * deleted events removed, everything else carried through untouched.
+ * The corrected vocal line: pitches and durations replaced, deleted events removed, and everything else carried through.
  *
- * THE SYLLABLE SURVIVES A PITCH CHANGE. It is carried by the spread, and it is
- * named here because the ship's constraint names it: a corrected pitch keeps
- * its attached syllable, and the syllable-assignment machinery is not consulted
- * or altered by anything in this file. The event ID is likewise preserved, so
- * `PairingMap` and every id-keyed consumer downstream still resolve.
+ * A corrected note keeps its id and its syllable, so placements still find it. A deleted note's syllable goes with it: most deletions are notes the
+ * reader found by mistake, and removing one puts the syllables after it back in place.
  *
- * A DELETED NOTE'S SYLLABLE GOES WITH IT, which is the point: the deletions
- * this ship exists for are the reader's false positives, a measured 13 of 55 on
- * the Lamm scan, and a false positive carrying a syllable is exactly the note
- * whose removal re-aligns everything after it.
- *
- * Returns the input array unchanged where the map is empty, so a score with no
- * corrections costs nothing and renders the identical object.
+ * Returns the input array itself where the map is empty.
  */
 export function applyCorrections(
 	vocalLine: VocalLineEvent[],
 	map: CorrectionMap,
-	/** N.187: the read grace notes, so one the singer made a full note ('none') can enter the line before its principal. */
+	/** The read grace notes, so that one the singer made a full note ('none') can enter the line before its main note. */
 	graceNotes?: readonly GraceNote[]
 ): VocalLineEvent[] {
 	if (Object.keys(map).length === 0) return vocalLine;
 
-	/* N.187. A read grace note made a full note takes its principal's place in
-	   the line, immediately before it (after it, for an after-grace). Where the
-	   principal is itself gone (deleted, or made a grace note) it passes to the
-	   next note that stands. */
+	/* A grace note made a full note stands in the line immediately before its main note, or after it for an after-grace. Where the main note is gone
+	   (deleted, or made a grace note), it passes to the next note that stands. */
 	const isFull = (g: GraceNote): boolean => map[g.id]?.grace === 'none' && !map[g.id]?.deleted;
 	const madeFull = gracesByPrincipal((graceNotes ?? []).filter(isFull));
 	let carried: GraceNote[] = [];
@@ -375,10 +300,8 @@ export function applyCorrections(
 	const readGraces = gracesByPrincipal((graceNotes ?? []).filter((g) => !isFull(g)));
 	const stubAt = (host: VocalLineEvent): VocalLineEvent => ({ ...host, duration: { ...host.duration, fraction: { numerator: 0, denominator: 1 } } });
 
-	/* N.92 slice 3. Hand-entered entries, gathered by the entry they follow so
-	   the walk below can emit each one in its place. A chain in one gap is
-	   resolved by following anchors, so two entries entered into the same gap
-	   keep the order they were entered in. */
+	/* Entered notes, gathered by the entry they follow so that the walk below emits each in its place. Two in one gap keep the order they were
+	   entered in, because the second is anchored to the first. */
 	const enteredAfter = new Map<string, string[]>();
 	for (const [id, c] of Object.entries(map)) {
 		if (!c.entered) continue;
@@ -406,7 +329,7 @@ export function applyCorrections(
 		for (const id of ids) {
 			const c = map[id];
 			if (!c) continue;
-			// One the singer deleted, or made a grace note (N.187), is not in the line; what they entered after it still is.
+			// One the singer deleted, or made a grace note, is not in the line; what they entered after it still is.
 			if (c.deleted || madeGrace(c)) {
 				emitEntered(id, anchor, depth + 1);
 				continue;
@@ -439,11 +362,8 @@ export function applyCorrections(
 			out.push(c ? amend(ev, c) : ev);
 			for (const g of full.after) emitFull(g, ev);
 		}
-		/* THE ENTRIES HUNG OFF A DELETED NOTE STILL STAND: the singer deleted
-		   the reader's note, not their own work, and re-anchoring them keeps
-		   them in the line where they were entered. A note made a grace note
-		   (N.187) is left out the same way, and its entries stand too, and so
-		   do the entries made after the read grace notes that leaned on it. */
+		/* What the singer entered after a deleted note still stands: she deleted the reader's note and not her own work. The same holds for a note
+		   made a grace note, and for what follows the grace notes that leaned on it. */
 		emitEntered(ev.id, ev, 0);
 		for (const g of graces.after) emitEntered(g.id, ev, 0);
 	}
@@ -454,27 +374,14 @@ export function applyCorrections(
 }
 
 /**
- * N.128. THE ONSETS, MOVED BY WHAT THE CORRECTIONS DID TO THE DURATIONS.
+ * Move the onsets by what the corrections did to the durations. The renderer spaces on durations and groups beams on onsets, so without this a
+ * lengthened first note drew the bar with new spacing and old beats.
  *
- * `amend` changes a duration and `synthesize` seats an entry, and neither can
- * see the notes after them, so without this pass every later note in the
- * measure kept the onset the reader gave it. The renderer spaces on durations
- * and groups beams on onsets (`staff-renderer.ts`, the beam pass's group key),
- * so a lengthened first note drew the bar with new spacing and old beats.
+ * Each onset moves by the durations now before it in its measure, less those the read held there. It is a shift and not a new count from the
+ * barline, so a gap that the source wrote with `<forward>` survives, and an untouched measure keeps its own event objects.
  *
- * A SHIFT, NOT A RE-COUNT FROM THE BARLINE. Each event's onset moves by the
- * durations the line now holds before it in its measure, less the durations
- * the read held there. A measure nothing touched shifts by zero and keeps the
- * reader's own event object, and a gap the source wrote with `<forward>`
- * survives, because the reader's onset is the base the shift is added to.
- *
- * A HAND-ENTERED ENTRY takes its base from the end of the read event its chain
- * hangs off, which is where `synthesize` seats it, and it held no duration in
- * the read. At the head of the part both are zero.
- *
- * A DURATION NO ONE CAN SUM leaves the rest of its measure where it stood,
- * `beatOfEntry`'s precedent in `entry.ts`: an onset derived from an unreadable
- * length is not more honest than the one already stored.
+ * An entered note's base is the end of the read event its chain follows, or zero at the head of the part. A duration that cannot be summed leaves
+ * the rest of its measure where it stood.
  */
 function reflowOnsets(
 	read: VocalLineEvent[],
@@ -576,19 +483,9 @@ function amend(ev: VocalLineEvent, c: NoteCorrection): VocalLineEvent {
 	const out: VocalLineEvent = {
 		...ev,
 		type,
-		/* A CONVERTED REST CARRIES NO PITCH on the drawn event, and the record
-		   still remembers one, which is what lets a conversion back return the
-		   note that was there rather than the arrival guess.
-
-		   THE TEST IS `c.type`, NOT `type`, and an N.97b acceptance test is why.
-		   A rest a reader read can carry a pitch correction: the id resolves,
-		   the correction lands, and the pitch is inert because the renderer
-		   draws the rest and never reaches it
-		   (`staff-renderer.ts`). The test that pinned exactly that, on a
-		   real captured page, belonged to the old page reader's converter and
-		   went with it on 2026-10-27; no remaining test pins it. Dropping the
-		   pitch from every rest broke it. Only the singer's own conversion
-		   drops one. */
+		/* A note made a rest carries no pitch on the drawn event. The record keeps it, so that making it a note again brings back the same one.
+		   The test is `c.type` and not `type`: a rest that was READ may carry a corrected pitch, which must stay, although the renderer
+		   does not draw it. No test covers that case. */
 		...(c.type === 'rest' ? { pitch: undefined } : c.pitch ? { pitch: c.pitch } : {}),
 		duration: durationChanged
 			? {
@@ -596,11 +493,7 @@ function amend(ev: VocalLineEvent, c: NoteCorrection): VocalLineEvent {
 					base,
 					dots,
 					...(tuplet ? { tuplet } : {}),
-					/* SLICE 1'S NOTE IS SUPERSEDED, and here is why. It kept the
-					   parser's fraction under a tuplet because that ship could not
-					   change one and had no input to recompute from. This ship
-					   defines tuplets, so the ratio IS the input: the group's own
-					   `normalNotes` of `normalType`, divided by its count. */
+					/* The singer's tuplet is the ratio itself: the group's `normalNotes` of `normalType`, divided by its count. */
 					fraction: tuplet ? tupletFraction(tuplet) : durationFraction(base, dots)
 				}
 			: ev.duration
@@ -697,34 +590,14 @@ export { pitchToMidi };
 const OLD_READER_ID = /^(r\d+)-(?:na-na|\d+-\d+)-([^-]+)$/;
 
 /**
- * THE ID RE-KEY, N.97, ruled by Dann 2026-08-24.
+ * Re-key a stored map from the older ids. An id was once `r{measure}-{onsetNum}-{onsetDen}-{x}`, with `na-na` for an unknown onset. The onset is a
+ * running sum, so removing one event renamed every event after it and their corrections stopped landing. It is now `r{measure}-{x}`.
  *
- * The reader used to build an event id as `r{measureIndex}-{onsetNum}-{onsetDen}-{x}`,
- * with `na-na` standing in for the onset where a duration abstention had cost
- * it. The onset is a RUNNING SUM over the measure's preceding events, so
- * removing one event early in a measure renamed every event after it and every
- * correction keyed to those names stopped landing. N.97 removes clef and
- * key-signature false positives on purpose, which is exactly the change that
- * would have done it, so the id is now `r{measureIndex}-{x}`: two properties of
- * where the ink is, neither of which moves when a neighbour is removed.
+ * The rule reads the id alone: the reader's `r` and a measure number, an onset of two numbers or `na-na`, and an x. Four segments alone are not
+ * enough, because a MusicXML file keeps its own note ids and `P1-m3-v1-n2` is not old. A new id has two or three segments, so a map can safely
+ * pass through again.
  *
- * A stored map is re-keyed HERE, at load, by stripping the two onset segments.
- * The rule is SYNTACTIC and needs no knowledge of the score: an old id is the
- * reader's `r` and bar number, an onset of two numbers or `na-na`, and an x. A
- * new one has two segments, or three when the reader's collision suffix fired.
- * Four segments alone are not enough: a MusicXML file's own note ids are kept as
- * they are, and `P1-m3-v1-n2` is not old (N.204 unit e, D7).
- *
- * IDEMPOTENT BY THAT SAME COUNT. A migrated id has two or three segments and is
- * never four, so running this again is a no-op. It is safe on a map that has
- * already been through it, on a mixed map, and on a map from a future version.
- *
- * ON A COLLISION THE FIRST ENTRY WINS. Two old ids in one measure can strip to
- * the same new id only if they shared an x, which means the reader emitted two
- * events at one x in one measure; the later ones are dropped and become
- * orphans, which `orphanIds` then counts and the drawer declares. Insertion
- * order decides, which for an object read back from IndexedDB is the order it
- * was written in.
+ * If two old ids become one, the first wins. The other is dropped, and `orphanIds` does not see it.
  */
 export function migrateCorrectionIds(map: CorrectionMap): CorrectionMap {
 	let changed = false;
@@ -758,14 +631,10 @@ export function migrateCorrectionIds(map: CorrectionMap): CorrectionMap {
 export function orphanIds(vocalLine: VocalLineEvent[], map: CorrectionMap, graceIds: readonly string[] = []): string[] {
 	const ids = Object.keys(map);
 	if (ids.length === 0) return [];
-	// N.187: a read grace note's id is live (it is in `graceNotes`, not in the line).
+	// A read grace note's id is live (it is in `graceNotes`, not in the line).
 	const live = new Set([...vocalLine.map((ev) => ev.id), ...graceIds]);
-	/* N.92 slice 3. A HAND-ENTERED ENTRY IS NEVER IN THE READ, so measuring it
-	   against the read would report every one of them lost the moment it was
-	   entered. It is judged by its ANCHOR instead: an entry lands when the
-	   entry it follows is still there, and the head of the part is always
-	   there. An entry anchored to another hand-entered one lands when that one
-	   does, so a chain is orphaned or kept whole. */
+	/* An entered note is never in the read, so it is judged by its anchor: it lands when the entry it follows is still there, or is itself an
+	   entered note that lands. The head of the part is always there. */
 	const entered = new Set(ids.filter((id) => map[id]?.entered));
 	const lands = (id: string, depth: number): boolean => {
 		if (depth > MAX_CHAIN) return false;

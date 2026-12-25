@@ -1,27 +1,15 @@
 /**
- * singer-marks.ts — the four singer's marks in Corrections' Length group (A6):
- * Staccato, Tenuto, Fermata, and Breath.
+ * The four marks a singer can add or take off in Corrections: Staccato, Tenuto, Fermata, and Breath. They stand in the Length group beside Dot,
+ * because each changes how long her voice sounds (Dann 2026-11-29). The breath sits on the note it follows, as the score draws it.
  *
- * RULED. Dann 2026-11-29 21:48 (`OPEN.md`): the four belong in the
- * Length group, beside Dot, because each changes how long her voice sounds
- * (2026-09-17, `spec-n92-edit-surface_r1_2026-09-17.md`). The breath sits on
- * the note it follows, as the score draws it (`OPEN.md`).
+ * `NoteCorrection.noteMarks` holds `'on'` for a mark she added and `'off'` for one she removed. An absent key is the score's own reading.
+ * `writeMark` settles each key against what is DRAWN, and drops an empty record, so a mark pressed twice leaves no trace.
  *
- * THE RECORD. `NoteCorrection.noteMarks` holds, per mark, `'on'` (she added it)
- * or `'off'` (she removed one the read draws); an absent key is the read. Never
- * `'off'` where the read draws nothing, never `'on'` where it already draws the
- * mark: `writeMark` settles each key against WHAT THE READ DRAWS, and an empty
- * `noteMarks` is deleted, so a mark pressed twice leaves the map as it was.
+ * `withMarks` lists every kind she turned on in `singerMarks`. A mark is drawn when the score draws that kind or when it is in her list
+ * (`drawsOnEvent`). So on a scan, where only some kinds are drawn, her staccato shows and a tenuto the reader found on the same note does not.
  *
- * WHAT IS HERS IS RECORDED PER KIND. `withMarks` lists every kind she turned on
- * in `VocalLineEvent.singerMarks`, and the drawing draws a kind when the score's
- * own gate allows it OR it is in her list (`drawsOnEvent`, `printed-marks.ts`).
- * On a scan, where only measured kinds are drawn, her staccato is drawn and the
- * reader's undrawn tenuto on the same note stays undrawn.
- *
- * WHY ITS OWN SETTLE. `settleAgainstRead` compares a record with the read event
- * alone. A mark's baseline also needs the score's origin, because on a scan a
- * staccato the reader wrote is not drawn and so is not what she sees.
+ * `settleAgainstRead` in `correction.ts` cannot do this settling: it does not know the score's origin, and on a scan a mark that was read may not
+ * be drawn.
  */
 import { drawsKindOn, type Articulation, type VocalLineEvent } from '@ilya/score-parser';
 import { SINGER_MARKS, withCorrection, type CorrectionMap, type NoteCorrection, type NoteMarks, type SingerMark } from './correction-record';
@@ -41,11 +29,7 @@ function carriesMark(ev: Pick<VocalLineEvent, 'fermata' | 'articulations'>, mark
 	return mark === 'fermata' ? !!ev.fermata : !!ev.articulations?.includes(KIND[mark] as Articulation);
 }
 
-/**
- * Whether the mark is DRAWN on the event: the data carries it, and either the
- * score draws the read's marks of that kind or the kind is hers. This is the
- * cell's state (brief change 4): Corrections shows what she can see.
- */
+/** Whether the mark is DRAWN on the event, which is what its cell shows: the data carries it, and the score draws that kind or she added it. */
 export function markDrawn(
 	ev: Pick<VocalLineEvent, 'fermata' | 'articulations' | 'singerMarks'>,
 	mark: SingerMark,
@@ -90,10 +74,7 @@ export function withMarks(ev: VocalLineEvent, marks: NoteMarks | undefined): Voc
 	return out;
 }
 
-/**
- * Which marks the entry in hand may take (brief change 6, DESK DEFAULT): none
- * in a gap or on a grace note; on a rest, Fermata only.
- */
+/** Which marks the taken entry may have: none in a gap or on a grace note; on a rest, Fermata only. */
 export function markAllowed(mark: SingerMark, at: { inGap: boolean; grace: boolean; rest: boolean }): boolean {
 	if (at.inGap || at.grace) return false;
 	return !at.rest || mark === 'fermata';

@@ -1,19 +1,10 @@
 <script lang="ts">
-	/* ── THE LOUPE'S HEADER (row 164) ────────────────────────────────────
-	   A solid lavender band across the top of the card, drawn as the drawer's
-	   group band is drawn (`Drawer.svelte`, `.group-band` and `.group-score`):
-	   the family's head tint, the family's ink for the label, 0.7 rem, 600,
-	   0.12 em tracking, uppercase. LOUPE flush left; Undo, Redo, and Close flush
-	   right. It lives in its own file because `Loupe.svelte` has no ratchet
-	   room (`scripts/ratchets.json`).
+	/* The Loupe's header: a lavender band drawn as the drawer's group bands are, with LOUPE at the left, and Undo, Redo, and Close at the right.
+	   Undo and Redo are drawn only when there is something to undo or redo.
 
-	   THE LABEL IS STORED IN MIXED CASE and drawn in capitals here, as every one
-	   of Ilya's names is (ruled 2026-12-03), so a screen reader hears the word.
-	   Undo and Redo are the bar's old pair, moved up, with
-	   the same words and the same sentences; an empty stack draws nothing.
-	   Close is the Loupe's one way out that a pointer can find on a desk. The
-	   page's `dismissLoupe` is the only close path: Escape, the Corrections
-	   panel's Done, the phone swipe, and this button all call it. */
+	   The label is stored in mixed case and drawn in capitals, so a screen reader hears a word.
+
+	   Close, Escape, the Corrections panel's Done, and the phone's swipe all call the page's `dismissLoupe`. */
 	import { t, type Language } from '$lib/i18n';
 	import { stackActions } from './undo-actions';
 	import type { LoupePlace } from '$lib/score/loupe-place.svelte';

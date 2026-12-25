@@ -1,5 +1,5 @@
 /**
- * loupe-meter.ts: the parts of the Loupe's strip that it draws itself, beside its copies of the render: the meter between the clef and the music, and the
+ * The parts of the Loupe's strip that it draws itself, beside its copies of the render: the meter between the clef and the music, and the
  * short run of bare stave after the barline. Both take their lines, ink, and face from the render, so the strip reads as one stave.
  *
  * A measure lifted out of its system must carry the meter that counts it, whether or not its own system prints one (Dann 2026-09-14).

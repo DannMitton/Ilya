@@ -1,19 +1,9 @@
 /**
- * Row 164, the phone's top and bottom. A tap on the Loupe's header flips the
- * card between the top of the screen and the bottom; the downward swipe still
- * closes it. Pure, so the arithmetic is tested with no DOM (`loupe-edge.test.ts`).
+ * The phone's three places for the card. It opens at `seat`, centred on the part of the page that shows, which keeps the singer's bar
+ * clear. `top` pins it at the gutter; `bottom` pins its foot `foot` above the screen's. A tap on the header goes first to the edge farther from
+ * the seat, then flips between the two. A swipe down closes the card.
  *
- * THREE PLACES, not two. `seat` is where the loupe has always put the card,
- * centred on the page's visible stage (`centreOnPage`, `loupe.ts`), and it is
- * where a phone's Loupe opens: the centring is what keeps the bar the singer
- * is looking at clear. `top` pins the card at the gutter; `bottom` pins its
- * bottom edge `foot` above the screen's foot. The first tap goes to the edge
- * farther from the seat; after that a tap flips between the two edges.
- *
- * AT THE BOTTOM THE PANEL RISES. Dann 2026-11-01 13:05: the header and the
- * music stay at the foot, where the thumb is, and Syllables or Corrections
- * open ABOVE them. The room is what lies between the fixed part and the top
- * gutter. At the top and at the seat the panel hangs below, as it always did.
+ * At the bottom the panel opens above the header and the music, which stay by the thumb (Dann 2026-11-01). Elsewhere it hangs below.
  */
 
 export type LoupeEdge = 'seat' | 'top' | 'bottom';

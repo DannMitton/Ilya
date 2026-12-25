@@ -1,20 +1,14 @@
 /**
- * The swipe that sends the Loupe away, and the pointers that must not (row 181 step 6; Fable's memo finding 2).
+ * The swipe that closes the Loupe, and the pointers that must not.
  *
- * MOVED OUT OF `routes/+page.svelte` (which is at its size ceiling) unchanged in what it does, and given one thing it lacked:
- * it counts the pointers down. The print strip takes a two-finger pinch (`LoupePrintStrip.svelte`); the second finger's
- * `pointerdown` used to overwrite where the gesture began, and the `pointerup` of either finger, 60 px lower, read as the
- * dismiss swipe and closed the Loupe under her hand. While two pointers are down, and for the `pointerup` that ends either, the
- * swipe test is skipped. `onSurface` is the flag the page's tap handlers read ("the gesture began on the loupe"), so a
- * pinch that drifts onto the drawn notes cannot place a syllable by the click that follows it.
+ * It counts the pointers that are down. The print takes a pinch, and without the count the second finger moved the gesture's start, so lifting
+ * either finger 60 px lower closed the Loupe. While two pointers are down, and for the `pointerup` that ends either, there is no swipe.
+ * `onSurface` tells the page's tap handlers that the gesture began on the Loupe, so a pinch that drifts onto the notes places no syllable.
  *
- * `.loupe` ALONE: the correction dock this also named is inside the Loupe now, and the only `.dock` left is the key ruler's
- * (`TranspositionDock.svelte`), where a downward drag must not close a Loupe that is open above it.
+ * Only `.loupe` counts. The key ruler (`TranspositionDock.svelte`) has a dock of its own, where a downward drag must not close a Loupe open above
+ * it. Neither does a gesture that begins on the print or its handle (`[data-loupe-aperture]`).
  *
- * A gesture that begins in the print's aperture or on its stretch handle (`[data-loupe-aperture]`) is never the swipe (lane A step 6).
- *
- * THE SWIPE IS THE PHONE'S GESTURE AND STAYS THERE (Dann, slice 4): a mouse dragged down the loupe would dismiss it, which
- * nobody on a desk does on purpose and everybody does by accident while selecting. The desk's ways out are Escape and Close.
+ * The swipe is the phone's alone. A mouse dragged down the Loupe is usually selecting something; the desktop has Escape and Close.
  */
 import { isDismissSwipe } from '$lib/score/loupe';
 
@@ -30,7 +24,7 @@ export class LoupeSwipe {
 	#from: { x: number; y: number } | null = null;
 	#down = new Set<number>();
 	#pinch = false;
-	/** Where the last touch was lifted, before the browser's touch adjustment moved it (lane 154, see `tapPoint`). */
+	/** Where the last touch was lifted, before the browser moved it (see `tapPoint`). */
 	#lift: { x: number; y: number; at: number } | null = null;
 	#deps: SwipeDeps;
 
@@ -49,9 +43,8 @@ export class LoupeSwipe {
 			return;
 		}
 		this.onSurface = !!el;
-		/* A drag inside the aperture or on its handle pans or stretches it and is never the dismiss (lane A step 6). `#from` is cleared and
-		   `onSurface` left true: the page's tap handlers still read that the gesture began on the loupe. NOT `stopPropagation`, which
-		   would starve `onSurface`. Pointer capture is not enough: this listens at the window and tests coordinates only. */
+		/* A drag on the print or its handle moves or stretches it, and never closes the Loupe. `onSurface` stays true, because the gesture did
+		   begin on the Loupe. `stopPropagation` would lose that. Pointer capture is not enough: this listens at the window. */
 		const inAperture = !!(e.target as Element | null)?.closest?.('[data-loupe-aperture]');
 		this.#from = el && !inAperture ? { x: e.clientX, y: e.clientY } : null;
 	}
@@ -71,12 +64,10 @@ export class LoupeSwipe {
 	}
 
 	/**
-	 * WHERE A TAP REALLY LANDED (lane 154). On a touch screen Chromium's touch adjustment moves the `click` a tap synthesizes to the centre of
-	 * the clickable element it judges the finger meant. MEASURED at 390 px (phone project): a tap at the centre of a grace note's 4.5 px hit
-	 * reached the page as a click at its principal's centre, 7 px right, so the Loupe opened on the principal and a grace note could not be
-	 * taken by touch. The page already resolves a tap itself, nearest centre within a band in stave-spaces (`nearestTarget`, `loupe.ts`); it
-	 * reads the point the finger was lifted at, which the browser does not move, and falls back to the click's own point for a mouse, a pen,
-	 * a keyboard, or a click that is not the tap's.
+	 * Where a tap landed. On a touch screen Chromium moves the click it makes from a tap to the centre of the clickable element it judges the
+	 * finger meant. A grace note's target is 4.5 px wide, so a tap on its centre arrived on the main note beside it. The page finds the nearest
+	 * note itself (`nearestTarget`), so it reads the point where the finger was lifted. A mouse, a pen, a keyboard, and a click that is not the
+	 * tap's use the click's own point.
 	 */
 	tapPoint(e: MouseEvent): [number, number] {
 		const lift = this.#lift;

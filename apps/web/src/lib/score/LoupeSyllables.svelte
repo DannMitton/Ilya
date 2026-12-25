@@ -1,37 +1,11 @@
 <!--
-  LoupeSyllables.svelte
+  The syllables, inside the Loupe's panel. A tap on one places it on the note that is taken (`placeSyllableOnSelected` in `+page.svelte`). On a phone
+  they are a strip that scrolls sideways, and glides after a placement; on the desktop, a wrapped paragraph.
 
-  N.147, RULED BY DANN 2026-09-17: the syllable line leaves the drawer
-  entirely and lives in the loupe, an accordion row under the notes, drawing
-  1 ("Hairline") of the three the desk put to him that day. `Loupe.svelte`
-  draws the hairline and the SYLLABLES disclosure itself (its own `.loupe-tag`
-  neighbourhood); this component is the row's CONTENT, open, on the loupe's
-  own paper.
+  It shows the syllables and where each has landed, and never edits one. Placing a syllable does not remove it: the list is made from the
+  transcription each time.
 
-  REPLACES `SyllableStation.svelte` rather than reusing it. That component was
-  built for the drawer's cursor-then-click-note gesture (Finale's Lyrics
-  window: arm a syllable, then click notes in the score) and carried a
-  `cursor` prop, an `oncursor` arm-only callback, a `clipped` two-size render
-  for the drawer's own collapsed row, and the drawer's sans 0.8125rem type.
-  None of that survives N.147's ruling 3 ("no syllable is focused or armed by
-  default") or its inverted gesture (tap a SYLLABLE, it places on the note
-  already selected, `+page.svelte`'s `placeSyllableOnSelected`), and the two
-  surfaces now differ in type (serif, not sans), in per-platform layout (a
-  horizontal 44 px strip on a phone, a wrapped paragraph on a desk), and in
-  the phone's own gliding scroll after a placement. Keeping one component
-  branching on all of that read as more confusing than two components each
-  telling one story, so this is a new file.
-
-  READ-ONLY, still: this shows the syllables and where a placement has landed.
-  It never edits one. NOTHING IS CONSUMED, exactly as the retired component's
-  own head comment: placing a syllable does not remove it from the queue,
-  which is derived from the transcription on every render.
-
-  NOTHING IS FOCUSED WHEN THIS APPEARS. There is no call to `.focus()`
-  anywhere in this file and no `autofocus` attribute; ruling 3 is satisfied by
-  omission; a Tab from the singer is what puts focus on a syllable, and only
-  then does Return or Space place it, which is a `<button>`'s native behaviour
-  and needs no code of its own.
+  Nothing takes focus when this appears (Dann 2026-09-17). A singer who tabs to a syllable places it with Return or Space, as with any button.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -54,7 +28,7 @@
 		onplace: (slot: Slot) => void;
 		/** `Loupe.svelte`'s own toggle button points `aria-controls` at this id. */
 		id: string;
-		/** N.179: Clear placements and Place from here, a row under the tray. Absent: no row. */
+		/** Clear placements and Place from here, a row under the syllables. Absent: no row. */
 		placement?: PlacementControls;
 		language?: Language;
 	}
@@ -62,29 +36,18 @@
 
 	const keyOf = (s: Slot) => slotKey(s.origin);
 
-	/* A slot counts as placed when SOME note carries a pairing that came from it.
-	   COLOURS UNCHANGED FROM N.114 RULING 4 ("Committed is black"): unplaced
-	   #6A655F, placed #1a1612. */
+	/* A slot counts as placed when SOME note carries a pairing that came from it. Placed syllables are drawn darker. */
 	const placedKeys = $derived(placedSlotKeys(pairings));
 
-	/**
-	 * THE ONE HIGHLIGHT N.147 RULES: the syllable sitting on the SELECTED
-	 * note, found by reading that note's own pairing back rather than by
-	 * tracking an index. There is no cursor here; a note that is selected but
-	 * carries no syllable yet highlights nothing, which is correct, since
-	 * nothing in the row is "next."
-	 */
+	/** The one highlight: the syllable on the taken note, read from that note's own pairing. A note with no syllable highlights nothing, since no syllable is "next". */
 	const selectedKey = $derived.by(() => {
 		if (!selectedEventId) return null;
 		const p = pairings[selectedEventId];
 		return p?.kind === 'syllable' ? slotKey(p.origin) : null;
 	});
 
-	/* THE READING ORDER, `SyllableStation`'s own grouping carried over
-	   verbatim: a new poem line at a line boundary, a space at a word
-	   boundary, a hyphen (kept inside the PRECEDING syllable, not a separate
-	   element) within one word. `buildSlotQueue` already walks slots in this
-	   document order, so this only looks at neighbours. */
+	/* The reading order: a new line at a poem's line, a space between words, and a hyphen inside a word, kept with the syllable before it. The slots
+	   already come in this order, so this looks only at neighbours. */
 	type Lead = 'line' | 'space' | null;
 	const items = $derived.by(() =>
 		slots.map((s, i) => {
@@ -103,8 +66,7 @@
 				next !== undefined &&
 				next.origin.lineIndex === s.origin.lineIndex &&
 				next.origin.wordIndex === s.origin.wordIndex;
-			// Row 163 step 4: the # of a syntactic break follows its unit's last syllable (`pairings.ts` grafts it onto
-			// `slot.ipa`, never onto `slot.cyrillic`, which `syntactic-break-surfaces.test.ts` pins).
+			// The # of a syntactic break follows its unit's last syllable, in the IPA and never in the Cyrillic (`pairings.ts`).
 			return { slot: s, index: i, lead, trailingHyphen, brk: s.ipa.endsWith('#') };
 		}),
 	);
@@ -145,15 +107,8 @@
 </script>
 
 {#if isPhone}
-	<!-- THE PHONE STRIP: one row, 44 px tall, its own height the touch floor
-	     for every syllable in it (`align-items: stretch` below), scrolling
-	     sideways under `touch-action: pan-x` so it can scroll inside the
-	     loupe's own `touch-action: none` (`Loupe.svelte`, there for the
-	     dismiss swipe). DESK INFERENCE, PER THE BRIEF: a child's `pan-x`
-	     leaves vertical touch movement on it unclaimed by the browser, so a
-	     downward drag starting on the row should still reach the dismiss
-	     listener; verified on the built-in browser's touch emulation, see the
-	     memo. -->
+	<!-- The phone's strip: one row, as tall as a touch target, that scrolls sideways. The Loupe takes every touch for its closing swipe
+	     (`touch-action: none`), so the strip claims the sideways pan for itself, and a downward drag that begins here still closes the Loupe. -->
 	<div class="loupe-syl-row" bind:this={rowEl} {id}>
 		{#each items as it (keyOf(it.slot))}{@const key = keyOf(it.slot)}{#if it.lead === 'line'}<span
 					class="loupe-syl-break"
@@ -189,8 +144,7 @@
 {#if placement}<LoupePlacementRow {placement} {language} />{/if}
 
 <style>
-	/* Shared reset. Plain inline text, not a chip, same rule
-	   `SyllableStation` drew: only `.is-selected` gets a visible box. */
+	/* Plain text and not a chip: only `.is-selected` gets a visible box. */
 	.loupe-syl-slot {
 		border: none;
 		background: none;
@@ -198,27 +152,21 @@
 		padding: 0;
 		cursor: pointer;
 		font: inherit;
-		/* N.114 ruling 4, unchanged: "Committed is black." */
+		/* A placed syllable is black. */
 		color: var(--ink-tertiary);
 	}
 	.loupe-syl-slot.is-placed {
 		color: var(--ink-primary);
 	}
-	/* THE ONE HIGHLIGHT N.147 RULES: white fill, 1.4 px lavender INSET
-	   outline, 4 px radius. `outline-offset: -1.4px` is what makes a CSS
-	   `outline` sit inside the box's own edge rather than outside it, which
-	   is how the loupe's other mark (`.loupe :global([data-loupe-selected])`)
-	   already draws OUTSIDE at `+2px`; this one is deliberately the other
-	   way, per the brief. */
+	/* The one highlight: a white fill with a lavender outline inside the box's edge, where the Loupe's own mark is drawn outside it. */
 	.loupe-syl-slot.is-selected {
 		background: var(--control-surface);
 		outline: 1.4px solid var(--lavender);
 		outline-offset: -1.4px;
 		border-radius: 6px;
 	}
-	/* Row 163 step 4: THE # OF A SYNTACTIC BREAK, beside its unit's last syllable and outside the button, so a tap on it
-	   places nothing. One word space of the IPA font (256/1000 em) before it, as on Text and MELODY (Dann 2026-10-30 14:17).
-	   Never in the Russian under the notes or in the Poem. On the strip it is not a syllable and claims no pan of its own. */
+	/* The # of a syntactic break: outside the button, so a tap on it places nothing, and one word space of the IPA font after its syllable, as on Text
+	   and MELODY. */
 	.loupe-syl-hash {
 		margin-inline-start: 0.256em;
 		color: var(--ink-tertiary);
@@ -236,8 +184,7 @@
 		height: 44px;
 		overflow-x: auto;
 		overflow-y: hidden;
-		/* THE ROW'S OWN PAN, so it can scroll inside the loupe's
-		   `touch-action: none`. See the head comment and the memo. */
+		/* The strip's own sideways pan, inside the Loupe's `touch-action: none`. */
 		touch-action: pan-x;
 		scrollbar-width: none;
 		font-family: var(--font-serif);
@@ -281,10 +228,7 @@
 	.loupe-syl-row .loupe-syl-slot.joins-next {
 		padding-right: 0;
 	}
-	/* A POEM LINE BREAK, shown on the strip as a wider gap with a short
-	   vertical hairline rather than a line break, since the strip is one
-	   line. Sizing is the desk's own call (DESK DEFAULT): the brief asks for
-	   "a wider gap" and "a short vertical hairline" without pixel values. */
+	/* A poem's line break: a wider gap with a short hairline, since the strip is one line. */
 	.loupe-syl-break {
 		display: inline-flex;
 		flex: 0 0 auto;

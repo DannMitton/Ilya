@@ -1,28 +1,14 @@
 <script lang="ts">
-	/* THE APERTURE AND THE BAR ROW (row 181 step 6, and lane A of the Loupe's aperture, `brief-code-loupe-aperture-lane-a_r2_2026-11-29.md`;
-	   `OPEN.md` JOINING POEM TO LYRICS ON A SCAN items 8 to 15).
+	/* The singer's print and the row under it. A fixed window shows her stored scan page, opened on this bar. The whole page is drawn, so a bar found a
+	   little off costs a drag and no music. It is a picture and nothing more: it is not aligned to the drawn notes, which the Loupe spaces for a
+	   finger. It shows on every bar of a scanned song, and a song with no scan draws nothing.
 
-	   Directly under the LOUPE header, above the drawn notes (item 15): a fixed window onto the singer's own stored scan PAGE, at the
-	   bar. Nothing is cut: the whole page is drawn and the window shows part of it, opened on the bar's span across and the system's own
-	   ink down, so a frame that opens imperfectly costs a drag and not the music. A hairline frame, a picture of the print and nothing
-	   more (memo finding 3: it is not aligned to the drawn notes, which the Loupe spaces for the finger). It is open on every bar of a
-	   scanned song (item 13), a running witness to what Ilya replicated, never printed. A song that is not a scan read with bands draws
-	   nothing at all.
+	   The row has Previous and Next through the bars, and "Fill from the poem" on a bar the banner lists where the poem has words for it. A
+	   hidden twin of the bar's name takes focus when the Loupe opens itself.
 
-	   On a bar the banner lists, a row under it: Previous and Next through the listed bars, and "Fill from the poem" where the join
-	   has poem words for that bar (`poemJoin.canFill`). The count, «m. 14 · to check, 1 of 3», is the Loupe's tag, replaced for a
-	   listed bar by the same string (`loupePrint.tagFor`); the row's hidden twin takes focus when the Loupe opens itself (finding 9).
-
-	   ZOOM. ON THE PHONE the Loupe's foot pair (`loupeZoom`) drives the print alone, and appears only where there is a scan (Dann 2026-12-01 18:54, amended 23:08 and 23:10, ratified 23:35: the engraving's zoom retires).
-	   ON THE DESKTOP (the appliance lane, `brief-code-loupe-appliance_r4_2026-11-30.md`, step 5) the print has a zoom of its own, the pair flush right in this row, and the
-	   foot pair is absent: a press steps the scale ON SCREEN by `ZOOM_STEP`, holds it for the session (`loupeAperture.scale`, null until her first press,
-	   so every bar still opens fitted), and returns her pinch to 1. Her pinch on the aperture, or a trackpad pinch (a wheel with the control key down), or a tap, enlarges it
-	   further, up to the scan's own pixels: it is drawn from the stored scan at its own resolution, never stretched past it. One finger or a mouse drags it in both axes; a drag
-	   past `DRAG_SLOP_PX` is not a tap. The window's height is held (`loupeAperture`) as she steps between bars and zooms.
-	   TWO POINTERS ARE A PINCH AND NEVER THE DISMISS SWIPE (`loupe-swipe.svelte.ts`, memo finding 2).
-
-	   NOT RUN IN A BROWSER in the step that wrote it: the build is unit tested for its logic and checked by `svelte-check`; the walk
-	   is the desk's. */
+	   ZOOM. On the phone the Loupe's own plus and minus (`loupeZoom`) move the print. On the desktop the pair is in this row: a press steps the scale
+	   on screen, keeps it for the session (`loupeAperture.scale`), and returns her pinch to 1. A pinch, a wheel with the control key, or a tap enlarges
+	   further, up to the scan's own pixels. One finger or a mouse drags the page; a drag past `DRAG_SLOP_PX` is not a tap. */
 	import { onDestroy, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { apertureScale, loupePrint, type PrintStrip } from '$lib/score/loupe-print.svelte';
@@ -56,9 +42,8 @@
 	const canFill = $derived(bar !== null && listed !== null && poemJoin.canFill(bar));
 	/* The least the strip's zoom may reach: the page's whole width in the aperture (the page's range, not the bar's). */
 	const floor = $derived(strip ? scaleFloor(strip.width, boxW) : 1);
-	/* CSS pixels per scan pixel now, and with her pinch at 1: the second is where the window's height is first taken and what the pinch may grow from.
-	   THE PHONE reads the Loupe's zoom, as at `d7f174b9`. THE DESKTOP reads the held scale once she has pressed the strip's pair, and before that the bar fitted (zoom 1: the foot pair
-	   no longer drives the print). */
+	/* CSS pixels for each pixel of the scan, with her pinch at 1. The window's first height comes from it, and the pinch grows from it. The phone reads
+	   the Loupe's zoom. The desktop reads the held scale once she has pressed a button, and before that the bar fitted. */
 	const openScale = $derived(
 		!strip
 			? 1
@@ -72,9 +57,9 @@
 	/* Each end of the strip's range goes quiet when reached. */
 	const canOut = $derived(strip !== null && scale > floor + 1e-6);
 	const canIn = $derived(strip !== null && scale < 1 - 1e-6);
-	/* The Loupe's foot pair (the phone) goes grey on these too: its own step limits cannot see the print's range (A4 step 2). */
+	/* The phone's plus and minus go grey on these too: their own steps cannot see the print's range. */
 	$effect.pre(() => { loupePrint.reach = { out: canOut, in: canIn }; });
-	/* The window's height: held once set; before that, the opening system's own ink at the opening scale (Dann 2026-11-29 20:27). */
+	/* The window's height: held once set; before that, the opening system's own ink at the opening scale. */
 	const windowH = $derived(loupeAperture.height ?? (strip && boxW > 0 ? inkHeight(strip.focus, strip.height, openScale) : 0));
 
 	$effect(() => {
@@ -140,8 +125,8 @@
 	/* Her pinch cannot take the page past its own pixels: the most it may reach is what returns the scale to 1. */
 	const limit = (p: number): number => Math.min(Math.max(1, 1 / Math.max(1e-6, openScale)), Math.max(1, p));
 
-	/* A press of the strip's pair (desktop): the scale ON SCREEN, which is the held scale times her pinch, stepped and held, and her pinch returned to 1. Without that last
-	   clause a press after a tap is dead: the held scale would become the value it already was while the pinch still stood. */
+	/* A press of the desktop's zoom: the scale ON SCREEN, which is the held scale times her pinch, is stepped and held, and her pinch returns to 1. If the pinch
+	   stayed, a press after a tap would do nothing. */
 	function pressZoom(direction: 1 | -1): void {
 		if (!strip) return;
 		loupeAperture.scale = pressedScale(scale, direction, floor);
@@ -192,7 +177,7 @@
 		if (pinched || travelled > DRAG_SLOP_PX) return;
 		pinch = pinch > 1 ? 1 : limit(2);
 	}
-	/* ── The stretch handle (lane A step 6) ────────────────────────────── */
+	/* ── The stretch handle ────────────────────────────────────────────── */
 	/* A hand-built handle, not CSS `resize`: INPUT's field uses `resize: vertical`, which does nothing under WebKit, and the singer walks on an iPhone. */
 	let stretch: { y: number; h: number } | null = null;
 	const tallest = (): number => (strip ? strip.height * scale : 0);
@@ -250,7 +235,7 @@
 		>
 			{#if strip}
 				{#if strip.focus.how === 'extent'}
-					<!-- The marker (lane A step 7): "the notes of your bar are here", a soft wash with no hard edge. The extents are note-based and begin late on a bar that opens with a rest, so this claims the notes' place and not the barlines'; the panel's line keeps the exact claim in words. Not drawn where the bar has no extent of its own. -->
+					<!-- "The notes of your bar are here": a soft wash with no hard edge. It is found from the notes, so it begins late on a bar that opens with a rest and claims nothing about the barlines. Not drawn where the bar was not found. -->
 					<div class="wash" aria-hidden="true" style:left="{pos.x + strip.focus.x0 * strip.width * scale}px" style:width="{(strip.focus.x1 - strip.focus.x0) * strip.width * scale}px"></div>
 				{/if}
 				<img src={strip.url} alt={loupePrint.altFor(bar, language)} style:width="{strip.width * scale}px" style:transform="translate({pos.x}px, {pos.y}px)" draggable="false" />
@@ -278,8 +263,8 @@
 		{#if strip && strip.focus.how === 'unplaced'}
 			<p class="unplaced">{t('loupe.printUnplaced', language)}</p>
 		{/if}
-		<!-- The row is drawn on every bar (lane A step 8): the arrows step to the adjacent measure however the Loupe was opened, and the banner's flagged list is what the tag reports. -->
-		<!-- THE NAVIGATION STRIP on the desktop (appliance lane, step 5; Dann 2026-11-30 00:34, "Cheverons flush left, zoom fluch right", "under the aperture"): the two chevrons, `.fill` where it is listed, then the print's own zoom pair. The chevron is the CONTROLS surface's one mark (`viewBox 0 0 10 10`, `points="3,1.5 7,5 3,8.5"`, 1.8 px, round caps, 10 by 10), rotated for left. THE PHONE keeps its two text glyphs and no pair. -->
+		<!-- The arrows step to the next measure, whether or not the banner lists it. -->
+		<!-- On the desktop: the two chevrons at the left, `.fill` where it is listed, and the print's own zoom at the right. The phone keeps two text glyphs and no zoom. -->
 		<div class="row" class:desk={!isPhone}>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<span class="twin" tabindex="-1" bind:this={counter}>{tag}</span>
@@ -305,8 +290,8 @@
 		margin: 0 8px 4px;
 	}
 
-	/* A hairline frame: a picture of the print, a fixed window onto the page. It does not scroll: the page is moved inside it by a drag
-	   (`onMove`), so the browser's own pan is taken away here, and `LoupeSwipe` is told the gesture is not the dismiss (step 6). */
+	/* A hairline frame, a fixed window onto the page. It does not scroll: a drag moves the page inside it (`onMove`), so the browser's own pan is taken
+	   away here. */
 	.strip {
 		position: relative;
 		overflow: hidden;

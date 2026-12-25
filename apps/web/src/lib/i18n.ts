@@ -319,6 +319,7 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Metadata fields ─────────────────────────────────────
 	'meta.heading':                { en: 'Metadata',                     fr: 'Métadonnées' },
+	// Keys built from the field: `meta.${field}` in MetadataFields.svelte.
 	'meta.title':                  { en: 'Aria or song title',            fr: 'Aria ou titre du chant' },
 	'meta.composer':               { en: 'Composer',                     fr: 'Compositrice ou compositeur' },
 	'meta.poet':                   { en: 'Poet or librettist',            fr: 'Poète ou librettiste' },
@@ -391,6 +392,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'correct.dot':                 { en: 'Dot',                           fr: 'Point' },
 	// A6, the four singer's marks in the Length group: RATIFIED by Dann 2026-11-29 21:48 (English) and 21:51 (French, `OPEN.md`).
 	// The French capital is the desk's, the row's convention applied to his words; it is shown to Dann at his next sitting.
+	// Keys built from the mark: `correct.${mark}` in MarkCells.svelte.
 	'correct.staccato':            { en: 'Staccato',                      fr: 'Staccato' },
 	'correct.tenuto':              { en: 'Tenuto',                        fr: 'Tenuto' },
 	'correct.fermata':             { en: 'Fermata',                       fr: 'Point d’orgue' },
@@ -552,6 +554,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// sets it typographic, as `loupe.lyric.toEnd` does.
 	// `loupe.undo.cleared` and `loupe.place.clear` made plural in lane 133, RULED by Dann 2026-12-10 04:03 UTC (« placements retirés », « Retirer les placements »).
 	'loupe.place.clear':           { en: 'Clear placements',             fr: 'Retirer les placements' },
+	// Keys built from the scope: `loupe.place.scope.${scope}` in LoupePlacementRow.svelte.
 	'loupe.place.scope.measure':   { en: 'this measure',                 fr: 'cette mesure' },
 	'loupe.place.scope.toEnd':     { en: 'to the end',                   fr: 'jusqu\u2019à la fin' },
 	'loupe.place.scope.all':       { en: 'the whole piece',              fr: 'toute la pièce' },
@@ -628,6 +631,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// ROW 133, ratified by Dann 2026-10-19 23:41 (`docs/sessions/ratified-loupe-dot-words_2026-10-19.md`):
 	// the loupe and a tempo chip name a dotted value in words, and a French rest by its own name.
 	// Whole phrases, not words assembled by grammar, so the French agreement stays as ratified.
+	// Keys built from the length and its dots, here and in `loupe.restValue`: value-name.ts.
 	'loupe.value.whole.1':         { en: 'Dotted whole',          fr: 'Ronde pointée' },
 	'loupe.value.whole.2':         { en: 'Double-dotted whole',   fr: 'Ronde doublement pointée' },
 	'loupe.value.half.1':          { en: 'Dotted half',           fr: 'Blanche pointée' },
@@ -2413,6 +2417,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// The Guide's Sources section (`brief-code-guide-sources_r1_2026-09-27.md` §6). RATIFIED by Dann in both languages 2026-09-27 01:02.
 	'guide.sources.heading': { en: 'Sources', fr: 'Sources' },
 	'guide.sources.deck': { en: 'Every work Ilya cites or builds on, in full, so that each claim can be checked at its page.', fr: 'Tous les ouvrages qu\u2019Ilya cite ou sur lesquels il s\u2019appuie, en référence complète, pour que chaque affirmation puisse être vérifiée à sa page.' },
+	// Keys built from the group: GuideSources.svelte.
 	'guide.sources.group.diction': { en: 'Russian lyric diction', fr: 'La diction lyrique russe' },
 	'guide.sources.group.voice': { en: 'The voice and its acoustics', fr: 'La voix et son acoustique' },
 	'guide.sources.group.texts': { en: 'Song texts', fr: 'Les textes chantés' },
@@ -2808,6 +2813,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.machineGlossLine':  { en: 'Machine translation. Check it, and type your own below if you prefer.', fr: 'Traduction automatique. Vérifiez-la, et saisissez la vôtre ci-dessous si vous préférez.' },
 	// The dictionary entry's part of speech (walk 5: « adjective » stood in English on the French page). RATIFIED by Dann
 	// 2026-12-09 08:52 Toronto (project chat), the grammar's ordinary French names.
+	// Keys built from the part of speech: DictionaryEntries.svelte.
 	'inspector.pos.noun': { en: 'noun', fr: 'nom' },
 	'inspector.pos.verb': { en: 'verb', fr: 'verbe' },
 	'inspector.pos.adj': { en: 'adjective', fr: 'adjectif' },

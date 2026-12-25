@@ -1,24 +1,12 @@
 /**
- * A1/A3: the Loupe's one bar draws the hyphen its first syllable owes the word's
- * first half, which lives in the bar before and so outside this slice.
+ * The hyphen that a bar's first syllable owes to the rest of its word in the bar before.
  *
- * WHY IT IS ABSENT. The page draws a hyphen between consecutive syllables of one
- * word (`staff-renderer.ts`, "Hyphens: between consecutive syllables"), and in a
- * full system a word's left-hand neighbour is in the same slice. The Loupe
- * renders one measure alone, so its first underlay entry can be `middle` or
- * `end` with no entry before it, and nothing marks that the syllable is not a
- * word of its own: «бя» for «тебя», read by a singer who does not know better.
+ * The renderer draws a hyphen between consecutive syllables of one word. The Loupe renders one bar alone, so a bar that opens in the middle of
+ * a word would have none, and «бя» of «тебя» would read as a word of its own.
  *
- * THE MARK IS ADDED HERE, to the drawing the renderer returned, so the page's
- * path is never touched. The drawing says where its first word stands; this uses
- * the renderer's own constants and its own width estimate, so it is the mirror of
- * N.155's line-end hyphen: centred `LINE_END_HYPHEN_OFFSET_PX` to the LEFT of
- * the syllable's ink instead of to the right.
- *
- * CYRILLIC ROW ONLY. The IPA row carries no hyphen anywhere in Ilya (Dann,
- * 2026-12-01 02:40: "We fdon't use hyphens in IPA").
- *
- * The drawing's box is never touched: the mark is one more child.
+ * The mark is added to the drawing the renderer returned, with the renderer's own constants and width estimate: the mirror of the hyphen at
+ * the end of a line, centred to the left of the syllable. The drawing's box does not change. Only the Cyrillic row takes it: Ilya's IPA has
+ * no hyphens (Dann 2026-12-01).
  */
 import { CYR_FONT_SIZE, HYPHEN_HALF, LINE_END_HYPHEN_OFFSET_PX, estimateCyrillicWidthPx, hyphenMark, staffDrawing, type StaffDrawing } from '@ilya/score-parser';
 import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';

@@ -1,44 +1,15 @@
 /**
- * loupe-fit.ts — one notation size per song, and the zoom beside it.
+ * One notation size for each song, and the zoom beside it.
  *
- * Loupe remainder brief, item 4, 2026-10-02
- * (`docs/sessions/brief-code-loupe-remainder_r1_2026-09-30.md`).
+ * The size is set once for a song, so that its ordinary measures fit the room without scrolling; a measure that still cannot fit scrolls
+ * sideways (Dann 2026-09-28). It is a factor on the Loupe's own magnification and never above 1.
  *
- * ── THE RULING ──────────────────────────────────────────────────────────
- * `docs/memory/OPEN.md`, clause 8 of THE CARET (2026-09-18), AMENDED by Dann
- * 2026-09-28 01:34: *"The notation's point size is the fixed quantity"* is
- * retracted. **The notation's size is set once per song**, chosen so the
- * song's ordinary measures fit the room without scrolling; only a measure that
- * still cannot fit (a dense one) scrolls sideways. Offered by the desk; Dann:
- * *"I guess? Maybe include a zoom/pan control as courtesy to users who need
- * finer control."* The zoom: a small minus and plus in the loupe's bar beside
- * Undo; the chosen zoom holds for the session and applies to every measure;
- * at a zoom that no longer fits, the measure scrolls sideways, which is the
- * pan. Browser zoom is untouched. The plan is Code's own, in
- * `report-code-calm-loupe_r1_2026-09-28.md` §4 item 2.
- *
- * ── WHAT THIS FILE DECIDES, AND WHAT IS A CODE DEFAULT ──────────────────
- * The size is a FACTOR on the magnification the loupe already asks for
- * (`Loupe.svelte`, `MAGNIFICATION` and the desk's derived figure), never above
- * 1: the fit only lowers. Every number below that the ruling does not give is
- * a CODE DEFAULT, reversible, and named so:
- *
- * - A measure is DENSE when its strip is wider than `DENSE_OVER_MEDIAN` (1.6)
- *   times the song's median strip at factor 1. Dense measures do not set the
- *   size; they scroll.
- * - The size never goes below the printed vocal score's stave space,
- *   `LEGIBLE_STAVE_SPACE_PX` (6.5), which `Loupe.svelte` (the note on
- *   `DESKTOP_TARGET_LINE_GAP`) takes from Gould's rastral of about 7 mm at
- *   96 dpi. A phone's loupe is already below it (about 6.2 px), so the fit
- *   leaves a phone alone. The acceptance criterion of `AGENTS.md` outranks
- *   density: a size the singer cannot read is worse than a scroll.
- * - A strip is not linear in the factor: the tap floor (44 px between carets)
- *   is in pixels, so a floor-limited measure shrinks less than the notation
- *   does. `fitSong` therefore measures the measures that limit it again after
- *   each lowering, up to `FIT_PASSES` times.
- * - The zoom (the phone's foot pair, which drives the PRINT alone since Dann's
- *   ruling of 2026-12-01 18:54) steps by `ZOOM_STEP` (1.25) either way,
- *   `ZOOM_LIMIT` (3) steps each side, and ignores the legibility floor.
+ * - A measure is dense when its strip is wider than `DENSE_OVER_MEDIAN` times the song's median strip. Dense measures do not set the size.
+ * - The size never goes below `LEGIBLE_STAVE_SPACE_PX`, a printed vocal score's stave space (Gould's 7 mm stave at 96 dpi): a size the singer
+ *   cannot read is worse than a scroll. A phone's Loupe is already just under it, so the fit leaves a phone alone.
+ * - A strip does not shrink in step with the factor, because the 44 px between carets is in pixels. So `fitSong` measures the limiting measures
+ *   again after each lowering, up to `FIT_PASSES` times.
+ * - The zoom belongs to the phone's pair of buttons, which moves the print and not the notation. It ignores the legibility floor.
  */
 import type { ParsedScore, VocalLineEvent } from '@ilya/score-parser';
 import { positionsInMeasure, type Cursor } from '$lib/score/entry';
