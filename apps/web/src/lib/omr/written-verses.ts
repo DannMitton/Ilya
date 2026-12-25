@@ -35,6 +35,7 @@ import { setMiscField } from './misc-field';
 import { NBSP } from './underlay-clitics';
 import { encodeBars, readUnreadBars, UNREAD_FIELD } from './unread-bars';
 import type { BarRange } from '$lib/score/bar-ranges';
+import { MEASURES, NOTES } from './score-xml';
 
 const SAME_PITCH = 0.9;
 const SAME_LENGTH = 0.8;
@@ -48,14 +49,12 @@ interface SungNote {
 	end: number;
 }
 
-const MEASURE = /<measure(?=[\s>])[\s\S]*?<\/measure>/g;
-const NOTE = /<note(?=[\s>])[\s\S]*?<\/note>/g;
 const LYRIC = /[ \t]*<lyric\b[\s\S]*?<\/lyric>(?:\r?\n)?/g;
 
 /** The notes of a bar that a syllable can stand under: no rest, no grace note, no chord tone. */
 function sungNotes(bar: string): SungNote[] {
 	const out: SungNote[] = [];
-	for (const m of bar.matchAll(NOTE)) {
+	for (const m of bar.matchAll(NOTES)) {
 		const text = m[0];
 		if (/<(?:rest|grace|chord)[\s/>]/.test(text)) continue;
 		const one = (tag: string): string => new RegExp(`<${tag}>\\s*([^<]*?)\\s*</${tag}>`).exec(text)?.[1] ?? '';
@@ -68,7 +67,7 @@ function sungNotes(bar: string): SungNote[] {
 /** Each part's bars, with the text around them. */
 function partsOf(xml: string): { start: number; end: number; bars: string[] }[] {
 	return [...xml.matchAll(/<part(?=[\s>])[^>]*>[\s\S]*?<\/part>/g)].map((p) => {
-		const bars = [...p[0].matchAll(MEASURE)];
+		const bars = [...p[0].matchAll(MEASURES)];
 		const last = bars[bars.length - 1];
 		return bars.length === 0
 			? { start: p.index, end: p.index, bars: [] }

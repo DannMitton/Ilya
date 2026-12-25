@@ -13,12 +13,14 @@
  */
 import { lengthOf } from './misread-bar';
 import { withRatios, type PageReading, type Ratio } from './triplets';
+import { isGrace } from './note-kinds';
+import { isNote } from './score-xml';
 
 const BY_BEAMS = ['quarter', 'eighth', '16th', '32nd', '64th'];
 /** Three in the space of two, inside three in the space of two; the number printed is still 3. */
 const INNER: Ratio = { n: 9, m: 4, printed: 3 };
 
-const isNote = (t: string): boolean => /^<note[\s>]/.test(t) && !/<grace[\s/>]/.test(t);
+const takesTime = (t: string): boolean => isNote(t) && !isGrace(t);
 const pitched = (t: string): boolean => /<pitch[\s>]/.test(t);
 const levelOf = (t: string): number => BY_BEAMS.indexOf(/<type>\s*([^<\s]+)/.exec(t)?.[1] ?? '');
 
@@ -27,7 +29,7 @@ export function valuesByBeams(children: readonly string[], page: PageReading | n
 	let k = -1;
 	let changed = false;
 	const out = children.map((t) => {
-		if (!isNote(t)) return t;
+		if (!takesTime(t)) return t;
 		k++;
 		const seen = page?.beams?.[k];
 		const beams = Math.max(seen?.left ?? 0, seen?.right ?? 0);
@@ -42,7 +44,7 @@ export function valuesByBeams(children: readonly string[], page: PageReading | n
 
 /** The bar's children with the seven notes under a 3 over a 3 written as the page prints them, and the divisions they then run in; else null. */
 export function nestedTriplet(children: readonly string[], page: PageReading | null, bar: number, divisions: number): { children: string[]; divisions: number | null } | null {
-	const notes = children.filter(isNote);
+	const notes = children.filter(takesTime);
 	if (!page?.nestedAt?.length || !page.beams || lengthOf(children) === null) return null;
 	for (const at of page.nestedAt) {
 		const first = Math.round(at) - 3;
@@ -56,7 +58,7 @@ export function nestedTriplet(children: readonly string[], page: PageReading | n
 		const plainTicks = (divisions * 4) / 2 ** (level + 2);
 		let k = -1;
 		const plain = children.map((t) => {
-			if (!isNote(t)) return t;
+			if (!takesTime(t)) return t;
 			k++;
 			if (k < first || k >= first + 7) return t;
 			return t.replace(/<time-modification>[\s\S]*?<\/time-modification>/, '').replace(/<duration>\s*\d+/, `<duration>${plainTicks}`);

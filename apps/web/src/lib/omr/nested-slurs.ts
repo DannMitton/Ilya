@@ -20,8 +20,8 @@
  */
 
 import { isGrace } from './note-kinds';
+import { NOTES } from './score-xml';
 
-const NOTE = /<note[\s>][\s\S]*?<\/note>/g;
 
 /** The note with an end of slur 2 added. */
 function withSecondSlur(note: string, type: 'start' | 'stop'): string {
@@ -36,7 +36,7 @@ export function nestSlurs(measures: readonly string[]): string[] {
 	/** Whether a slur from an earlier bar is still open: its stop is not this bar's to pair. */
 	let carried = false;
 	return measures.map((measure) => {
-		const notes = measure.match(NOTE) ?? [];
+		const notes = measure.match(NOTES) ?? [];
 		if (/<backup[\s>]|<chord\s*\/>/.test(measure)) {
 			carried = false;
 			return measure;
@@ -75,6 +75,6 @@ export function nestSlurs(measures: readonly string[]): string[] {
 		});
 		if (open.length > 0) carried = true;
 		let k = 0;
-		return measure.replace(NOTE, () => out[k++]);
+		return measure.replace(NOTES, () => out[k++]);
 	});
 }

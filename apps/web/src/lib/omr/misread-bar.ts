@@ -24,26 +24,25 @@
  */
 import { isChordTone, isCue, isGrace } from './note-kinds';
 import type { Metre } from './triplets';
+import { durationOf, isNote } from './score-xml';
 
-const NOTE = /^<note[\s>]/;
 const MOVE = /^<(backup|forward)[\s>]/;
-const ticks = (t: string): number => Number(/<duration>\s*(\d+)/.exec(t)?.[1] ?? 0);
-const timed = (t: string): boolean => NOTE.test(t) && !isGrace(t) && !isChordTone(t) && !isCue(t);
+const timed = (t: string): boolean => isNote(t) && !isGrace(t) && !isChordTone(t) && !isCue(t);
 
 /** The time the bar's notes and rests take, in divisions, or null where a move of the cursor leaves more than one voice. */
 export function lengthOf(children: readonly string[]): number | null {
-	return children.some((t) => MOVE.test(t)) ? null : children.filter(timed).reduce((s, t) => s + ticks(t), 0);
+	return children.some((t) => MOVE.test(t)) ? null : children.filter(timed).reduce((s, t) => s + durationOf(t), 0);
 }
 
 /** The bar's children without the one pitched note as long as the bar or longer, where other notes sound beside it; else null. The caller keeps it only where the bar is then full. */
 export function withoutSignReadAsNote(children: readonly string[], bar: number): string[] | null {
 	const pitched = (t: string) => timed(t) && /<pitch[\s>]/.test(t);
-	const at = children.findIndex((t) => pitched(t) && ticks(t) >= bar);
+	const at = children.findIndex((t) => pitched(t) && durationOf(t) >= bar);
 	if (at < 0 || children.filter(pitched).length < 2) return null;
 	const out = [...children];
 	// homr writes the sign in a voice of its own, between two moves of the cursor that cancel its length.
 	const [before, after] = [out[at - 1] ?? '', out[at + 1] ?? ''];
-	const cancels = /^<backup/.test(before) && /^<backup/.test(after) && ticks(before) + ticks(after) === ticks(out[at]);
+	const cancels = /^<backup/.test(before) && /^<backup/.test(after) && durationOf(before) + durationOf(after) === durationOf(out[at]);
 	if (cancels) out.splice(at - 1, 3);
 	else out.splice(at, 1);
 	return out.some((t) => MOVE.test(t)) ? null : out;
@@ -53,17 +52,17 @@ export function withoutSignReadAsNote(children: readonly string[], bar: number):
 export function withMissedDot(children: readonly string[], bar: number): string[] | null {
 	if (children.some((t) => MOVE.test(t))) return null;
 	const at = children.flatMap((t, i) => (timed(t) ? [i] : []));
-	const missing = bar - at.reduce((s, i) => s + ticks(children[i]), 0);
+	const missing = bar - at.reduce((s, i) => s + durationOf(children[i]), 0);
 	if (missing <= 0) return null;
 	const plain = (t: string) => !/<dot\s*\/>|<time-modification>/.test(t);
 	const places: number[] = [];
 	let start = 0;
 	at.forEach((i, k) => {
 		const next = children[at[k + 1]];
-		const long = ticks(children[i]);
+		const long = durationOf(children[i]);
 		// Where a rest follows the pair, a missed rest beside it would say as much: `withMissedLastRest`, or nothing.
 		const beforeRest = /<rest[\s/>]/.test(children[at[k + 2]] ?? '');
-		if (next && !beforeRest && /<pitch[\s>]/.test(children[i]) && long === 2 * missing && ticks(next) === missing && plain(children[i]) && plain(next) && start % (2 * long) === 0) places.push(i);
+		if (next && !beforeRest && /<pitch[\s>]/.test(children[i]) && long === 2 * missing && durationOf(next) === missing && plain(children[i]) && plain(next) && start % (2 * long) === 0) places.push(i);
 		start += long;
 	});
 	if (places.length !== 1) return null;
@@ -85,8 +84,8 @@ export function withoutExtraFlag(children: readonly string[], bar: number): stri
 	at.forEach((i, k) => {
 		const [note, next] = [children[i], children[at[k + 1]]];
 		const dotted = (note.match(/<dot\s*\/>/g) ?? []).length === 1 && !/<time-modification>/.test(note);
-		if (next && dotted && ticks(note) === 6 * missing && ticks(next) === missing && !/<dot\s*\/>|<time-modification>/.test(next) && start % (8 * missing) === 0) places.push(at[k + 1]);
-		start += ticks(note);
+		if (next && dotted && durationOf(note) === 6 * missing && durationOf(next) === missing && !/<dot\s*\/>|<time-modification>/.test(next) && start % (8 * missing) === 0) places.push(at[k + 1]);
+		start += durationOf(note);
 	});
 	if (places.length !== 1) return null;
 	const type = LONGER[/<type>([^<]*)/.exec(children[places[0]])?.[1] ?? ''];

@@ -23,6 +23,7 @@
 import type { GreyPage } from './grey-page';
 import { firstPartSpan, firstPartText } from './first-part';
 import { linesAt, type Staff } from './staff-geometry';
+import { NOTES } from './score-xml';
 
 /** The sign's measures, in staff spaces, but for the shares. */
 export const SIGN = {
@@ -152,7 +153,6 @@ export function naturalsBeside(page: GreyPage, notes: readonly PitchedNote[], pl
 	return claims.map((c) => c.ordinal);
 }
 
-const NOTE = /<note(?=[\s>])[^>]*>[\s\S]*?<\/note>/g;
 const ALTER = /[ \t]*<alter>[^<]*<\/alter>\r?\n?/;
 const TIED_ON = /<tie\s[^>]*type="stop"/;
 
@@ -167,7 +167,7 @@ export function writeNaturals(musicXml: string, ordinals: readonly number[]): st
 	const nameOf = (note: string) => `${/<step>(.)<\/step>/.exec(note)?.[1]}${/<octave>(-?\d+)<\/octave>/.exec(note)?.[1]}`;
 	let ordinal = -1;
 	let carried: string | null = null;
-	const part = musicXml.slice(span.from, span.to).replace(NOTE, (note) => {
+	const part = musicXml.slice(span.from, span.to).replace(NOTES, (note) => {
 		ordinal++;
 		const tied = carried !== null && TIED_ON.test(note) && nameOf(note) === carried;
 		if (!wanted.has(ordinal) && !tied) {

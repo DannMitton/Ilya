@@ -19,6 +19,7 @@ import { decide, readWindow, type Classify, type MetreSettings, type ShapeRefere
 import { bandOf, isCourtesyPlace, placesOf, windowsOf, type MetreWindow } from './metre-windows';
 import { inkLevels, linesAt, staffIn, type Staff, type StaffBoxLike } from './staff-geometry';
 import { placeOf } from './join-pages';
+import { MEASURES, NOTES } from './score-xml';
 
 export const METRE_BASE = '/omr/models/metre/';
 const ORT_WASM = '/omr/ort/';
@@ -105,7 +106,7 @@ const GRAND_STAFF = 2;
 export function voiceBoxes(musicXml: string, staves: readonly StaffBoxLike[], height: number): number[] {
 	const part = firstPartText(musicXml);
 	const held = new Set<number>();
-	for (const note of part.match(/<note\b[\s\S]*?<\/note>/g) ?? []) {
+	for (const note of part.match(NOTES) ?? []) {
 		const at = placeOf(note);
 		if (!at) continue;
 		let best = -1;
@@ -130,12 +131,12 @@ export function voiceBoxes(musicXml: string, staves: readonly StaffBoxLike[], he
  * pixels, for each two bars in a row that both stand on it. Notes are the staff's within four spaces of it, as in `barOfWindow`.
  */
 export function barGaps(musicXml: string, st: Staff): [number, number][] {
-	const part = /<part\b[^>]*>([\s\S]*?)<\/part>/.exec(musicXml)?.[1] ?? '';
+	const part = firstPartText(musicXml);
 	const L = linesAt(st, (st.x0 + st.x1) / 2);
 	const out: [number, number][] = [];
 	let last: number | null = null;
-	for (const bar of part.match(/<measure(?=[\s>])[\s\S]*?<\/measure>/g) ?? []) {
-		const xs = (bar.match(/<note\b[\s\S]*?<\/note>/g) ?? []).flatMap((n) => {
+	for (const bar of part.match(MEASURES) ?? []) {
+		const xs = (bar.match(NOTES) ?? []).flatMap((n) => {
 			const at = placeOf(n);
 			return at && at.y >= L[0] - 4 * st.space && at.y <= L[4] + 4 * st.space ? [at.x] : [];
 		});

@@ -97,6 +97,8 @@
 import { gcd, isNoteBase, NOTE_VALUES } from '@ilya/score-parser';
 
 import type { BeamCount } from './beam-count';
+import { isChordTone, isGrace } from './note-kinds';
+import { durationOf, isNote, isTimed } from './score-xml';
 
 /** A fraction of a whole note, kept in lowest terms. */
 interface Frac {
@@ -141,9 +143,6 @@ export interface TripletResult {
 	/** The divisions the bar now runs in, when they had to change; else null. */
 	divisions: number | null;
 }
-
-const TIMED = /^<(note|backup|forward)[\s>]/;
-const isNote = (t: string): boolean => /^<note[\s>]/.test(t);
 
 interface Read {
 	written: Frac;
@@ -279,7 +278,7 @@ export type PageLook = (notes: readonly string[]) => PageReading | null;
 
 /** The note with an n:m time-modification after its `<type>` and dots, and its duration scaled by `scale` and by m/n. */
 function makeTuplet(note: string, scale: number, ratio: Ratio): string {
-	const dur = Number(/<duration>\s*(\d+)\s*<\/duration>/.exec(note)?.[1]);
+	const dur = durationOf(note);
 	const by = shrink(ratio);
 	let out = note.replace(/<duration>\s*\d+\s*<\/duration>/, `<duration>${(dur * scale * by.n) / by.d}</duration>`);
 	// MusicXML counts both sides in one value: two halves for three quarters are four quarters for three, and the number printed is still 2.
@@ -302,6 +301,89 @@ function ruleRatios(metre: Metre): Ratio[] {
 	return compound(metre) ? [TRIPLET_RATIO, { n: 2, m: 3 }, { n: 2, m: 3, halved: true }, { n: 4, m: 3 }] : [TRIPLET_RATIO];
 }
 
+const lengthOf = (notes: readonly Read[]): Frac => notes.reduce((s, r) => add(s, r.written), ZERO);
+
+/** The note as it stands once it is read under `ratio`; the note itself where that is null. */
+const made = (r: Read, ratio: Ratio | null): Read => (ratio ? { ...r, written: mul(r.written, shrink(ratio)), ratio } : r);
+
+/**
+ * The first note of the run a number stands over: its middle nearest the number, within half a note. -1 where there is none, or two as near.
+ * `taken` holds the ratios already given to notes, which no other run may use.
+ */
+function runUnder(notes: readonly Read[], taken: readonly (Ratio | null)[], at: number, ratio: Ratio): number {
+	let best = -1;
+	let bestOff = Number.POSITIVE_INFINITY;
+	let tie = false;
+	for (let start = 0; start + ratio.n <= notes.length; start++) {
+		if (taken.slice(start, start + ratio.n).some((r) => r !== null)) continue;
+		if (!isRun(notes.slice(start, start + ratio.n), ratio.n, ratio)) continue;
+		const off = Math.abs(at - (start + (ratio.n - 1) / 2));
+		if (off > 0.5 + 1e-9) continue;
+		if (Math.abs(off - bestOff) < 1e-9) tie = true;
+		else if (off < bestOff) ((best = start), (bestOff = off), (tie = false));
+	}
+	return tie ? -1 : best;
+}
+
+/** The ratio the printed numbers give each note, or null for a note under none. */
+function ratiosByPage(notes: readonly Read[], page: PageReading, bar: Frac, metre: Metre): (Ratio | null)[] {
+	const byPage: (Ratio | null)[] = notes.map(() => null);
+	const unspaced: { n: number; at: number }[] = [];
+	for (const number of [...page.numbers].sort((a, b) => a.at - b.at)) {
+		const m = number.m ?? conventionalSpace(number.n, metre);
+		if (m === null) {
+			unspaced.push(number);
+			continue;
+		}
+		const ratio = { n: number.n, m };
+		const start = runUnder(notes, byPage, number.at, ratio);
+		if (start < 0) continue;
+		for (let k = start; k < start + ratio.n; k++) if (notes[k].ratio === null) byPage[k] = ratio;
+	}
+	// A number printed alone with no space by convention (a quadruplet in 3/4, a duplet in 3/8; QUEUE row 89,
+	// 4F, bar 24): where it is the bar's only such number, its n notes fill the space of the m of their value
+	// that leaves the bar exactly full, the bar's other notes as they stand. The reason: the printed number names
+	// the notes and the bar names their time. JUDGEMENT: m lies between n/2 and 2n, and is not n.
+	if (unspaced.length !== 1) return byPage;
+	const { n, at } = unspaced[0];
+	const start = runUnder(notes, byPage, at, { n, m: 0 });
+	if (start < 0) return byPage;
+	const others = lengthOf(notes.map((r, i) => made(r, byPage[i])).filter((_, i) => i < start || i >= start + n));
+	const left = add(bar, mul(others, { n: -1, d: 1 }));
+	const { printed } = notes[start];
+	const space = mul(left, fr(printed.d, printed.n));
+	const m = space.d === 1 ? space.n : 0;
+	if (m !== n && 2 * m > n && m < 2 * n) for (let k = start; k < start + n; k++) byPage[k] = { n, m };
+	return byPage;
+}
+
+/** Rules 1 to 3 on the bar as the page left it: the rule that filled it, and the ratio it gives each note still unmarked; null where none did. */
+function ratiosByRule(notes: readonly Read[], page: PageReading | null, bar: Frac, metre: Metre, pianoFills: boolean): { rule: 1 | 2 | 3; change: (Ratio | null)[] } | null {
+	const total = lengthOf(notes);
+	const plain = notes.filter((r) => r.ratio === null);
+	const long = gt(total, bar);
+	// A bar too short is rule 3's alone, and only with the page read: a duplet or a quadruplet missed in compound metre leaves the bar short,
+	// and the piano's staves say that the metre is not what is wrong.
+	if (plain.length === 0 || !(long || (pianoFills && page !== null && compound(metre) && !eq(total, bar)))) return null;
+	const allPlain = (ratio: Ratio): (Ratio | null)[] => notes.map((r) => (r.ratio === null ? ratio : null));
+	if (long && !plain.some((r) => r.dotted)) {
+		const marked = notes.filter((r) => r.ratio !== null);
+		if (marked.length === 0) {
+			if (eq(total, mul(bar, THREE_HALVES))) return { rule: 1, change: allPlain(TRIPLET_RATIO) };
+		} else if (marked.every((r) => sameRatio(r.ratio, marked[0].ratio))) {
+			const ratio = marked[0].ratio as Ratio;
+			if (eq(add(lengthOf(marked), mul(lengthOf(plain), fr(ratio.m, ratio.n))), bar)) return { rule: 2, change: allPlain(ratio) };
+		}
+	}
+	// Where the page has been read over the bar, rule 3 chooses only among runs with
+	// a mark the size of a numeral over their middle, where a printed number stands.
+	const numerals = page && [...page.marksAt, ...(long && page.numbers.length === 0 ? [] : (page.wideAt ?? []))];
+	const allowed = (start: number, ratio: Ratio): boolean => numerals === null || numerals.some((a) => Math.abs(a - (start + (ratio.n - 1) / 2)) <= 0.6);
+	const runs = onlyRunsThatFill(notes, bar, ruleRatios(metre), allowed);
+	if (runs === null) return null;
+	return { rule: 3, change: notes.map((r, i) => (r.ratio === null ? (runs.find((x) => i >= x.start && i < x.start + x.ratio.n)?.ratio ?? null) : null)) };
+}
+
 /**
  * Applies the page and the three rules to one bar's children (each child a
  * whole element's text, as `join-pages.ts` keeps them). `metre` is the metre
@@ -319,149 +401,54 @@ export function completeTriplets(
 ): TripletResult {
 	const unchanged: TripletResult = { children: [...children], rule: null, divisions: null };
 	if (!metre || !divisions || statesMetre) return unchanged;
-	const timed = children.filter((t) => TIMED.test(t));
+	const timed = children.filter(isTimed);
 	if (timed.length === 0 || timed.some((t) => !isNote(t))) return unchanged;
-	if (timed.some((t) => /<chord\s*\/>/.test(t))) return unchanged;
+	if (timed.some(isChordTone)) return unchanged;
 	// Grace notes take no time: the page may still mark the notes around them; rules 1 to 3 leave such a bar alone.
-	const grace = timed.map((t) => /<grace[\s/>]/.test(t));
-	const hasGrace = grace.some(Boolean);
-	const sounding = timed.filter((_, i) => !grace[i]);
+	const sounding = timed.filter((t) => !isGrace(t));
+	const hasGrace = sounding.length < timed.length;
 	const reads = sounding.map(readNote);
 	if (reads.some((r) => r === null)) return unchanged;
-	let notes = reads as Read[];
+	const asRead = reads as Read[];
 	const bar = fr(metre.beats, metre.beatType);
-	let total = notes.reduce((s, r) => add(s, r.written), ZERO);
+	const length = lengthOf(asRead);
 	// A bar that fits its metre is left alone. One too short is looked at on the page only (a duplet missed in 6/8 leaves the bar short); the rules act on one too long.
-	if (notes.every((r) => r.ratio !== null) || eq(total, bar) || (!gt(total, bar) && !look)) return unchanged;
-	let rule: 1 | 2 | 3 | 'page' | null = null;
-	/** The ratio each note is made, by the page first, then by a rule. */
-	const byPage: (Ratio | null)[] = notes.map(() => null);
-	const reading = look ? look(sounding) : null;
-	if (reading) {
-		// The run of n notes a number stands over: its middle nearest the number, within half a note; -1 where none or two.
-		const runUnder = (at: number, ratio: Ratio): number => {
-			let best = -1;
-			let bestOff = Number.POSITIVE_INFINITY;
-			let tie = false;
-			for (let s0 = 0; s0 + ratio.n <= notes.length; s0++) {
-				if (byPage.slice(s0, s0 + ratio.n).some((r) => r !== null)) continue;
-				if (!isRun(notes.slice(s0, s0 + ratio.n), ratio.n, ratio)) continue;
-				const off = Math.abs(at - (s0 + (ratio.n - 1) / 2));
-				if (off > 0.5 + 1e-9) continue;
-				if (Math.abs(off - bestOff) < 1e-9) tie = true;
-				else if (off < bestOff) ((best = s0), (bestOff = off), (tie = false));
-			}
-			return tie ? -1 : best;
-		};
-		const unspaced: { n: number; at: number }[] = [];
-		for (const number of [...reading.numbers].sort((a, b) => a.at - b.at)) {
-			const m = number.m ?? conventionalSpace(number.n, metre);
-			if (m === null) {
-				unspaced.push(number);
-				continue;
-			}
-			const ratio = { n: number.n, m };
-			const best = runUnder(number.at, ratio);
-			if (best < 0) continue;
-			for (let k = best; k < best + ratio.n; k++) if (notes[k].ratio === null) byPage[k] = ratio;
-		}
-		// A number printed alone with no space by convention (a quadruplet in 3/4, a duplet in 3/8; QUEUE row 89,
-		// 4F, bar 24): where it is the bar's only such number, its n notes fill the space of the m of their value
-		// that leaves the bar exactly full, the bar's other notes as they stand. The reason: the printed number names
-		// the notes and the bar names their time. JUDGEMENT: m lies between n/2 and 2n, and is not n.
-		if (unspaced.length === 1) {
-			const { n, at } = unspaced[0];
-			const s0 = runUnder(at, { n, m: 0 });
-			if (s0 >= 0) {
-				const run = notes.slice(s0, s0 + n);
-				const others = notes.reduce((s, r, i) => (i >= s0 && i < s0 + n ? s : add(s, byPage[i] ? mul(r.written, shrink(byPage[i]!)) : r.written)), ZERO);
-				const left = add(bar, mul(others, { n: -1, d: 1 }));
-				const space = mul(left, fr(run[0].printed.d, run[0].printed.n));
-				const m = space.d === 1 ? space.n : 0;
-				if (m !== n && 2 * m > n && m < 2 * n) for (let k = s0; k < s0 + n; k++) byPage[k] = { n, m };
-			}
-		}
-		if (byPage.some((r) => r !== null)) {
-			rule = 'page';
-			notes = notes.map((r, i) => {
-				const ratio = byPage[i];
-				return ratio ? { ...r, written: mul(r.written, shrink(ratio)), ratio } : r;
-			});
-			total = notes.reduce((s, r) => add(s, r.written), ZERO);
-		}
-	}
-	const plain = notes.filter((r) => r.ratio === null);
-	let change: (Ratio | null)[] = byPage.slice();
+	if (asRead.every((r) => r.ratio !== null) || eq(length, bar) || (!gt(length, bar) && !look)) return unchanged;
+	const page = look ? look(sounding) : null;
+	const byPage = page ? ratiosByPage(asRead, page, bar, metre) : asRead.map(() => null);
+	const notes = asRead.map((r, i) => made(r, byPage[i]));
 	// Grace notes keep the rules off a bar unless the page has been read over it.
-	// A bar too short is rule 3's alone, and only with the page read: a duplet or a quadruplet missed in compound metre leaves the bar short,
-	// and the piano's staves say that the metre is not what is wrong.
-	const long = gt(total, bar);
-	if ((!hasGrace || reading !== null) && plain.length > 0 && (long || (pianoFills && reading !== null && compound(metre) && !eq(total, bar)))) {
-		let completed: 1 | 2 | 3 | null = null;
-		if (long && !plain.some((r) => r.dotted)) {
-			const marked = notes.filter((r) => r.ratio !== null);
-			if (marked.length === 0) {
-				if (eq(total, mul(bar, THREE_HALVES))) {
-					completed = 1;
-					change = notes.map(() => TRIPLET_RATIO);
-				}
-			} else if (marked.every((r) => sameRatio(r.ratio, marked[0].ratio))) {
-				const ratio = marked[0].ratio as Ratio;
-				const sum = marked.reduce((s, r) => add(s, r.written), ZERO);
-				const rest = plain.reduce((s, r) => add(s, r.written), ZERO);
-				if (eq(add(sum, mul(rest, fr(ratio.m, ratio.n))), bar)) {
-					completed = 2;
-					change = notes.map((r, i) => byPage[i] ?? (r.ratio === null ? ratio : null));
-				}
-			}
-		}
-		if (completed === null) {
-			// Where the page has been read over the bar, rule 3 chooses only among runs with
-			// a mark the size of a numeral over their middle, where a printed number stands.
-			const marked = (start: number, ratio: Ratio) =>
-				reading === null || [...reading.marksAt, ...(long && reading.numbers.length === 0 ? [] : (reading.wideAt ?? []))].some((a) => Math.abs(a - (start + (ratio.n - 1) / 2)) <= 0.6);
-			const runs = onlyRunsThatFill(notes, bar, ruleRatios(metre), marked);
-			if (runs !== null) {
-				completed = 3;
-				change = notes.map((r, i) => {
-					if (byPage[i]) return byPage[i];
-					const run = runs.find((x) => i >= x.start && i < x.start + x.ratio.n);
-					return run && r.ratio === null ? run.ratio : null;
-				});
-			}
-		}
-		if (completed !== null) rule = completed;
-	}
-	if (rule === null) return unchanged;
+	const byRule = !hasGrace || page !== null ? ratiosByRule(notes, page, bar, metre, pianoFills) : null;
+	if (!byRule && byPage.every((r) => r === null)) return unchanged;
 	// The bar check: whatever the page and the rules make of the bar is kept only where it then fits the metre.
-	const after = notes.reduce((s, r, i) => add(s, change[i] && !byPage[i] ? mul(r.written, shrink(change[i]!)) : r.written), ZERO);
-	if (!eq(after, bar)) return unchanged;
-	return { ...withRatios(children, change, divisions), rule };
+	if (!eq(lengthOf(notes.map((r, i) => made(r, byRule?.change[i] ?? null))), bar)) return unchanged;
+	const change = notes.map((_, i) => byPage[i] ?? byRule?.change[i] ?? null);
+	return { ...withRatios(children, change, divisions), rule: byRule?.rule ?? 'page' };
 }
 
 /** The bar's children with each sounding note made the tuplet given for it, and the divisions they then run in, or null where those stay. */
 export function withRatios(children: readonly string[], change: readonly (Ratio | null)[], divisions: number): { children: string[]; divisions: number | null } {
-	const sounding = children.filter((t) => TIMED.test(t) && !/<grace[\s/>]/.test(t));
+	const sounding = children.filter((t) => isTimed(t) && !isGrace(t));
 	// Each changed duration times m/n must be a whole number of divisions: else every duration is multiplied first.
 	let scale = 1;
 	sounding.forEach((t, i) => {
 		const ratio = change[i];
 		if (!ratio) return;
-		const d = Number(/<duration>\s*(\d+)\s*<\/duration>/.exec(t)?.[1]);
+		const d = durationOf(t);
 		const by = shrink(ratio);
 		const need = by.d / gcd(d * by.n, by.d);
 		scale = (scale * need) / gcd(scale, need);
 	});
 	let k = 0;
 	const out = children.map((t) => {
-		if (!TIMED.test(t)) return t;
-		if (/<grace[\s/>]/.test(t)) return t;
+		if (!isTimed(t)) return t;
+		if (isGrace(t)) return t;
 		const i = k++;
 		const ratio = change[i];
 		return ratio ? makeTuplet(t, scale, ratio) : scaleDuration(t, scale);
 	});
 	if (scale === 1) return { children: out, divisions: null };
-	const first = out.findIndex((t) => TIMED.test(t));
+	const first = out.findIndex(isTimed);
 	out.splice(first, 0, `<attributes><divisions>${divisions * scale}</divisions></attributes>`);
 	return { children: out, divisions: divisions * scale };
 }

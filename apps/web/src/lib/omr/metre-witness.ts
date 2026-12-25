@@ -61,6 +61,7 @@
 /** A window of the voice staff, read: where it is on its page image and what it states. */
 import { gcd } from '@ilya/score-parser';
 import { isChordTone, isCue, isGrace } from './note-kinds';
+import { durationOf, isNote } from './score-xml';
 
 export interface MetreSeen {
 	/** Left edge, page pixels. */
@@ -177,7 +178,7 @@ export function barFacts(measures: readonly string[]): BarFacts[] {
 		for (const p of parts) {
 			const d = /^<attributes>[\s\S]*?<divisions>\s*(\d+)\s*<\/divisions>/.exec(p);
 			if (d) div = Number(d[1]);
-			if (!/^<note[\s>]/.test(p)) continue;
+			if (!isNote(p)) continue;
 			const note = p.slice(0, p.indexOf('</note>') + 7);
 			// The same three tests the underlay's seating reads (`note-kinds.ts`, row 181 B0g); `note-kinds.test.ts` holds them equal to the old one regex. The voice test below is this file's own and unchanged.
 			if (isGrace(note) || isChordTone(note) || isCue(note)) continue;
@@ -287,7 +288,7 @@ export function staffLengths(parts: readonly (readonly string[])[]): Q[][] {
 					div = Number(/\d+/.exec(t)?.[0]) || div;
 					continue;
 				}
-				const du = q(Number(/<duration>\s*(\d+)/.exec(t)?.[1] ?? 0), div);
+				const du = q(durationOf(t), div);
 				if (t.startsWith('<backup>')) at = qAdd(at, q(-du.n, du.d));
 				else if (t.startsWith('<forward>')) at = qAdd(at, du);
 				else if (!isGrace(t) && !isChordTone(t) && !isCue(t)) {
