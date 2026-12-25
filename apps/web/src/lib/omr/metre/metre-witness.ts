@@ -77,6 +77,8 @@ export interface MetreSeen {
 	courtesy: boolean;
 	/** A system start, not a window after a bar line. */
 	start: boolean;
+	/** How many of the two staves under the voice's print the same signature there, and none another. Absent where none does. */
+	prints?: number;
 }
 
 /** A proposal placed on a bar of the join. */
@@ -85,6 +87,8 @@ export interface Proposal {
 	bar: number;
 	lab: string;
 	page: number;
+	/** `MetreSeen.prints`. */
+	prints?: number;
 }
 
 /** A fraction, in lowest terms. */
@@ -127,6 +131,9 @@ export function labelOf(time: string | null): string | null {
 
 const imgpos = /imgpos:\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)/g;
 
+/** How far before a sign's window homr may put the first note of the bar it opens, in staff spaces: 1.8 was seen (2026-12-25). JUDGEMENT. */
+const STRAY = 2.5;
+
 /**
  * The bar of the page (0-based among `measures`, homr's first part) that a
  * window's statement belongs to, or null. After a bar line: the bar whose
@@ -139,13 +146,18 @@ const imgpos = /imgpos:\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)/g;
 export function barOfWindow(measures: readonly string[], w: MetreSeen): number | null {
 	let best: [number, number] | null = null;
 	measures.forEach((m, i) => {
-		let mx = Infinity;
+		const xs: number[] = [];
 		for (const p of m.matchAll(imgpos)) {
 			const x = Number(p[1]);
 			const y = Number(p[2]);
-			if (y >= w.top - 4 * w.space && y <= w.bottom + 4 * w.space) mx = Math.min(mx, x);
+			if (y >= w.top - 4 * w.space && y <= w.bottom + 4 * w.space) xs.push(x);
 		}
-		if (mx === Infinity || mx < w.x0 - 0.5 * w.space) return;
+		xs.sort((a, b) => a - b);
+		if (xs.length === 0) return;
+		const mx = xs[0];
+		// homr can set a bar's first note a little before the bar line it follows; with every other note after the sign, the bar is still the sign's.
+		const strays = !w.start && xs.length > 1 && xs[1] > w.x0 && mx >= w.x0 - STRAY * w.space;
+		if (mx < w.x0 - 0.5 * w.space && !strays) return;
 		if (w.start ? !best : !best || mx < best[0]) best = [mx, i];
 	});
 	return best ? (best as [number, number])[1] : null;
@@ -263,6 +275,21 @@ export function twoReaders(lab: string, lower: number | null, bar: BarFacts | un
 	const own = lowerOf(lab);
 	if (lower !== own || !bar || !qEq(bar.len, lengthOf(lab))) return null;
 	return { stated: true, why: `homr read a signature over ${own} there too, and the bar comes to ${lab}` };
+}
+
+/**
+ * A signature that the voice's staff and both staves under it print at one place (2026-12-25). Three readings of three printed signs outweigh
+ * the notes of one misread bar, and a bar that stands alone needs no second one to be counted. On 42 pages of nine
+ * other scores it changed the metre at 17 places, every one as printed. It gives way where three bars it would govern, all there are to count up
+ * to the fourth, agree on another length: then the bars are the better witness.
+ */
+export function printedOnEveryStaff(bars: readonly BarFacts[], span: readonly number[], lab: string, prints: number, guessed: ReadonlySet<number> = new Set()): Verdict | null {
+	if (prints < 2) return null;
+	const L = lengthOf(lab);
+	const counted = span.filter((i) => countable(bars, i, L) && !guessed.has(i)).slice(0, 4);
+	const [first] = counted;
+	if (counted.length >= 3 && !qEq(bars[first].len, L) && counted.every((i) => qEq(bars[i].len, bars[first].len))) return null;
+	return { stated: true, why: `the voice's staff and the two under it all print ${lab}` };
 }
 
 /** The length on which a bar's other staves agree (`staffLengths`), or null: none there, or staves that differ. */

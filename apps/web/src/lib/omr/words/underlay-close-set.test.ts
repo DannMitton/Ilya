@@ -97,4 +97,11 @@ describe('pageInOldSpelling', () => {
 		expect(pageInOldSpelling([row('лес!', 'чер', '|', 'ты'), row('слышу', 'свет,')])).toBe(false);
 		expect(pageInOldSpelling([])).toBe(false);
 	});
+
+	it('cuts after a vowel between two words of six letters or more, and not between shorter ones', () => {
+		const known = (w: string) => ['тревогѣ', 'мірской', 'печали', 'моей', 'суеты'].includes(w);
+		const cut = (...texts: string[]) => mendCloseSet(row(...texts), known, true).tokens.map((x) => x.text);
+		expect(cut('вътре-', 'во-', 'гѣмірс-', 'кой', 'суеты')).toEqual(['въ', 'тре-', 'во-', 'гѣ', 'мірс-', 'кой', 'суеты']);
+		expect(cut('печалимоей')).toEqual(['печалимоей']);
+	});
 });

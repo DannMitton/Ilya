@@ -14,7 +14,8 @@
  *     Two equally simple writings prove nothing, and the word stays as it was read.
  *  4. A CUT needs the old spelling (`isOldSpelling`, `pageInOldSpelling`), where a word never ends in a bare consonant. It stands after «ъ», which seldom stands
  *     inside a word; after «ь» or «й», between words of four letters or more; and after a vowel only before «въ», «съ», «къ», or a «бъ» that
- *     follows «если» and its like. A cut after any vowel was tried and refused: it made two words of 229 right ones («унесть», «сомненье»).
+ *     follows «если» and its like, or between two words of six letters or more («вътревогѣ-мірской»), of which few pairs make a word the
+ *     dictionary lacks. A cut after any vowel was tried and refused: it made two words of 229 right ones («унесть», «сомненье»).
  *     It never stands at a hyphen, which says that the word goes on.
  *  5. Each token between hyphens is a syllable, so after the change it has a vowel: «сво-н» is «сво-и» and never «сво-й».
  *  6. A word at the row's edge that a hyphen carries to the next row is only part of a word, and is left alone, as is a capital inside a
@@ -54,6 +55,9 @@ const MOST_IN_WORD = 18;
 const MOST_CHANGED = 3;
 /** The fewest letters of a word that a cut after «ь» or «й» makes, on either side. JUDGEMENT. */
 const LEAST_BESIDE_SOFT = 4;
+/** The fewest letters of a word that a cut after a vowel makes, on either side, and what such a cut counts. JUDGEMENT. */
+const LEAST_BESIDE_VOWEL = 6;
+const CUT_AFTER_VOWEL = 3;
 /** Short words that no Russian word ends in, so that they too may follow «ь» or «й»: «любовьмою». */
 const OWN = /^(?:мо[йяюёеи]|его|онъ|она|они|ихъ)$/u;
 /** The words that «бъ» is printed against: «еслибъ», «когдабъ». */
@@ -155,14 +159,17 @@ export function simplestWriting(run: string, mayCut: (i: number) => boolean, syl
 			// After a vowel nothing marks the end of a word but the small word that follows.
 			const open = j < n && (end === 'н' || VOWEL_LETTER.test(end));
 			const small = open ? chars.slice(j, j + 2).join('') : '';
-			if (open && !(small === 'бъ' || (/^[вкс]ъ$/u.test(small) && j + 2 < n && j - i > 2))) continue;
-			const cut = j === n ? 0 : end === 'ъ' || open ? 1 : 2;
+			const wide = open && end !== 'н' && j - i >= LEAST_BESIDE_VOWEL && n - j >= LEAST_BESIDE_VOWEL;
+			if (open && !wide && !(small === 'бъ' || (/^[вкс]ъ$/u.test(small) && j + 2 < n && j - i > 2))) continue;
+			const beside = /^(?:[вкс]|б)ъ$/u.test(small);
+			const cut = j === n ? 0 : end === 'ъ' || (open && beside) ? 1 : open ? CUT_AFTER_VOWEL : 2;
 			for (const w of wordsFrom(chars.slice(i, j).join(''), isWord, !old && j === n)) {
 				if ((i === 0 && FOLLOWS.has(w.word)) || (!VOWEL_LETTER.test(w.word) && !BARE.test(w.word))) continue;
 				if (open && !VOWEL_LETTER.test(w.word.slice(-1))) continue; // «н» here is «и», or no word ends
 				if (small === 'бъ' && !BEFORE_BY.test(w.word)) continue;
 				for (const rest of after[j]) {
-					if (open && rest.cuts[0] !== j + 2 && j + 2 < n) continue;
+					if (open && beside && rest.cuts[0] !== j + 2 && j + 2 < n) continue;
+					if (open && !beside && (rest.cuts[0] ?? n) - j < LEAST_BESIDE_VOWEL) continue;
 					here.push({ cost: w.cost + cut + rest.cost, letters: w.word + rest.letters, cuts: j < n ? [j, ...rest.cuts] : rest.cuts });
 				}
 			}

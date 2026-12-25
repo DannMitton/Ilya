@@ -58,4 +58,9 @@ describe('joinSplinters', () => {
 		expect(read(18, 'на-', 'м', '-ло')).toEqual(['на-', 'м', '-ло']);
 		expect(read(18, 'да', 'Н')).toEqual(['да', 'Н']);
 	});
+
+	it('joins one that carries its hyphen to the vowel after it: «у -кр а» is «у -кра»', () => {
+		expect(read(18, 'у', '-кр', 'а', '-сил')).toEqual(['у', '-кра', '-сил']);
+		expect(read(18, 'о', '-чн', 'печально')).toEqual(['о', '-чн', 'печально']);
+	});
 });

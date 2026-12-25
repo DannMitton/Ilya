@@ -48,7 +48,7 @@ import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-word
 import { startTally, type UnderlayStats } from './underlay-tally';
 import { joinGaps, verseWord } from './underlay-gap-join';
 import { dropDoubles } from './underlay-doubles';
-import { smallInsideWords } from './underlay-capitals';
+import { noStopsInside, smallInsideWords } from './underlay-capitals';
 import { joinSplinters } from './underlay-splinters';
 import { boxesApart, lineApart, splitAfterShortI } from './underlay-run-together';
 
@@ -167,6 +167,8 @@ export interface UnderlayPage {
 	carried?: LeftOutWord[];
 	/** A hyphen stands after the page's last syllable: its word goes on over the page turn (`page-turn-words.ts`). */
 	goesOn?: true;
+	/** A long hyphen stands there, which may be a line that sustains the last vowel: the word goes on only where the dictionary holds the two together. */
+	mayGoOn?: true;
 	/** The layout's `naturals`, for `applyUnderlay` to write. */
 	naturals?: number[];
 	stats: UnderlayStats;
@@ -303,6 +305,8 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 	const seats: Seat[] = [];
 	/** The seats that a dropped piece with letters stands before in its row. */
 	const apart = new Set<Seat>();
+	/** The long hyphens that joined nothing in their row, as at its end: the word may go on in the next system (`joinGaps`), or on the next page (`page-turn-words.ts`). */
+	const longHyphens = new Set<Seat>();
 	const sung: { id: number; continuation: boolean }[] = [];
 	const { systems: readings, oldPage } = readRows(layout, reads);
 	const systems = layout.systems.map((system, s): SystemWords => {
@@ -323,22 +327,24 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		read.forEach((r, i) => tally.row(r.tokens, row.as[i], row.words[i], seams.isWord));
 		if (row.seat !== null) {
 			const { tokens, boxes } = read[row.seat];
-			const at = { system: s + 1, row: row.seat + 1, pad: system.rows[row.seat].transform.pad, oldPage, notes, ext, arm };
+			const at = { system: s + 1, row: row.seat + 1, pad: system.rows[row.seat].transform.pad, scale: system.rows[row.seat].transform.scale, staffSpace: system.staffSpace, oldPage, notes, ext, arm };
 			const done = seatRow(tokens, boxes, at, seams, verse, tally);
 			seats.push(...done.placed);
 			done.apart.forEach((p) => apart.add(p));
+			done.longHyphens.forEach((p) => longHyphens.add(p));
 			sung.push(...sungNotes(done.reading));
 		}
 		tally.system(s + 1, system, row.seat !== null, row.as.includes('sewn'));
 		const other = read.some((r, i) => !r.cyrillic && row.words[i].filter((w) => wordKnown(w, seams.isWord) !== null).length >= MIN_WORDS);
 		return systemWords(layout, system, reads, row.seat, other);
 	});
-	const { words: sewn, leftOut, goesOn } = sewWordsAndLeftOut(joinGaps(seats, verse, apart).seats);
-	const words = smallInsideWords(sewn, seams.isWord);
+	const { words: sewn, leftOut, goesOn } = sewWordsAndLeftOut(joinGaps(seats, verse, apart, longHyphens).seats);
+	const words = noStopsInside(smallInsideWords(sewn, seams.isWord), seams.isWord);
 	// The check on the page's sewn words, as written, over EVERY sung note of the seated systems:
 	// a note with no syllable that is not a continuation is `no-syllable`. Counted, never repaired.
 	const textOf = new Map<number, string>();
 	for (const w of words) for (const y of w.syllables) if (!textOf.has(y.note)) textOf.set(y.note, y.text);
 	tally.breaches(vowelsPerNote(sung.map((n) => ({ id: n.id, text: textOf.get(n.id) ?? null, continuation: n.continuation }))));
-	return { systems, words, ...(goesOn ? { goesOn } : {}), ...(leftOut.length > 0 ? { carried: leftOut } : {}), ...(layout.naturals ? { naturals: layout.naturals } : {}), stats: tally.stats };
+	const edge = goesOn ? undefined : seats.filter((s) => s.kind !== 'mark' || longHyphens.has(s) || /\p{P}/u.test(s.text)).at(-1);
+	return { systems, words, ...(goesOn ? { goesOn } : {}), ...(edge && longHyphens.has(edge) ? { mayGoOn: true as const } : {}), ...(leftOut.length > 0 ? { carried: leftOut } : {}), ...(layout.naturals ? { naturals: layout.naturals } : {}), stats: tally.stats };
 }

@@ -3,7 +3,10 @@
  * the left of the note before it, or on it (one note in about 120, measured on 20 scans, 2026-12-25), and a syllable then goes to
  * the wrong note: in Musorgsky's Sunless 2, bar 3, «че» was seated between «ска» and «зал».
  *
- * `inPrintedOrder` keeps the longest run of places that go left to right, and spaces every other note evenly between the kept
+ * Two neighbours can come back with their places exchanged (Tchaikovsky op. 38 no. 2: «ручьи текли» was seated as «и ручь текли»). Where the
+ * two would stand in order among the notes beside them, they exchange places, since each place is where a note is printed.
+ *
+ * Of the rest, `inPrintedOrder` keeps the longest run of places that go left to right, and spaces every other note evenly between the kept
  * notes on its two sides. Before the first kept note, or after the last, a note keeps the place it was given. A cue note or a second
  * voice (`wouldSkip`) starts the bar again, so its place stands and is not read.
  */
@@ -25,12 +28,15 @@ function rising(xs: readonly number[]): number[] {
 
 export function inPrintedOrder(notes: readonly NotePlace[]): NotePlace[] {
 	const own = notes.flatMap((n, i) => (n.wouldSkip ? [] : [i]));
-	const kept = rising(own.map((i) => notes[i].x));
-	const out = [...notes];
+	const xs = own.map((i) => notes[i].x);
+	for (let k = 1; k < xs.length; k++) {
+		if (xs[k] < xs[k - 1] && (k < 2 || xs[k - 2] < xs[k]) && (k + 1 === xs.length || xs[k - 1] < xs[k + 1])) [xs[k - 1], xs[k]] = [xs[k], xs[k - 1]];
+	}
+	const kept = rising(xs);
 	for (let k = 0; k + 1 < kept.length; k++) {
 		const [from, to] = [kept[k], kept[k + 1]];
-		const [a, b] = [notes[own[from]].x, notes[own[to]].x];
-		for (let i = from + 1; i < to; i++) out[own[i]] = { ...notes[own[i]], x: a + ((b - a) * (i - from)) / (to - from) };
+		for (let i = from + 1; i < to; i++) xs[i] = xs[from] + ((xs[to] - xs[from]) * (i - from)) / (to - from);
 	}
-	return out;
+	const now = new Map(own.map((i, k) => [i, xs[k]]));
+	return notes.map((n, i) => (now.has(i) && now.get(i) !== n.x ? { ...n, x: now.get(i)! } : n));
 }

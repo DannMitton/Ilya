@@ -27,6 +27,15 @@ describe('a word printed over a page turn', () => {
 		expect(turnsThePage(page('ро-', 'ко-'), page('вой'), isWord)).toBe(true);
 	});
 
+	it('goes on over a long hyphen only where the two together are a word', () => {
+		const long = (text: string) => ({ ...page(text), mayGoOn: true }) as UnderlayPage;
+		const isWord = (w: string) => ['внизу', 'от', 'дам', 'отдам', 'звонкая'].includes(w);
+		expect(turnsThePage(long('вни'), page('зу'), isWord)).toBe(true);
+		expect(turnsThePage(long('от'), page('дам'), isWord)).toBe(true);
+		expect(turnsThePage(long('дам'), page('от'), isWord)).toBe(false);
+		expect(turnsThePage(long('вни'), page('зу'))).toBe(false);
+	});
+
 	it('is one word in the song: its first page opens it, and its last closes it', () => {
 		expect(syllabics(overTheTurn(page('лый', 'ро-', 'ко-').words, false, true))).toEqual([['лый:single'], ['ро:begin', 'ко:middle']]);
 		expect(syllabics(overTheTurn(page('вой', 'те-', 'бя').words, true, false))).toEqual([['вой:end'], ['те:begin', 'бя:end']]);
