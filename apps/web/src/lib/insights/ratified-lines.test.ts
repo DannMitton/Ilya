@@ -396,7 +396,7 @@ describe('row 97: the three ratified Guide passages are seated', () => {
 	it('the French colons in A and B take U+00A0 before them', () => {
 		expect(branches.fr).toContain('susceptible de solliciter votre voix\u00A0: où le timbre');
 		expect(branches.fr).toContain('est sémantique\u00A0: hampe vers le bas');
-		expect(branches.fr).toContain('chaque voyelle chantée\u00A0: pleines lorsque');
+		expect(branches.fr).toContain('pour certaines voix\u00A0: <em>Ilya</em> les calcule');
 	});
 	it('the struck attribution is gone from C', () => {
 		for (const lang of ['en', 'fr'] as const) {
@@ -493,6 +493,11 @@ describe('row 167: the Guide passage is seated whole, EN (09:42) and FR (09:52)'
 	});
 	it('French: the same, with U+2019 apostrophes and U+00A0 before the colon', () => {
 		expect(passage('fr')).toEqual(FR);
+	});
+	it('the noteheads of "Reading MELODY", solid and hollow, as Dann ruled them 2026-12-25 (04:33 UTC)', () => {
+		const plain = (lang: 'en' | 'fr') => branches[lang].replace(/<\/?em>/g, '');
+		expect(plain('en')).toContain('A stemless lavender notehead marks the pitch where the vowel set beneath it turns. A solid notehead means you recorded a vowel sample, while a hollow one shows a placeholder. To fill in the hollow noteheads, record your seven core vowels in VOICE, and Ilya will update MELODY automatically. The other three vowels can be tricky for some singers, so Ilya calculates them from their neighbours. Nevertheless, Ilya happily accepts confident samples of all ten vowels.');
+		expect(plain('fr')).toContain('Une tête de note lavande sans hampe marque la hauteur où bascule la voyelle placée sous elle. Une tête pleine signifie que vous avez capté un échantillon de la voyelle, tandis qu’une tête creuse montre une valeur par défaut. Pour remplir les têtes creuses, captez vos sept voyelles de base dans VOIX, et Ilya mettra le CHANT à jour automatiquement. Les trois autres voyelles peuvent être délicates pour certaines voix\u00a0: Ilya les calcule donc à partir de leurs voisines. Il accepte néanmoins volontiers des échantillons assurés des dix voyelles.');
 	});
 	it('carries its anchor in both languages, and the id is the one the link will point at', () => {
 		expect(branches.en).toContain('id="guide-markup-stand-ins"');
