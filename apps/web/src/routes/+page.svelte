@@ -83,7 +83,7 @@
 		libraryRows,
 		listSongs,
 		listSongsOrNull,
-		nameFor,
+		followName, type GivenName,
 		recognize,
 		renameSong,
 		toRows,
@@ -152,6 +152,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	} from '$lib/components/Drawer/bandState';
 	import MarkupPane from '$lib/melody/MarkupPane.svelte';
 	import InsightsPane from '$lib/insights/InsightsPane.svelte';
+	import { arriveLate, forgetArrivals, nextDrop } from '$lib/score/late-arrival';
 	import ScoreUploader from '$lib/score/ScoreUploader.svelte';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
 	import {
@@ -2400,6 +2401,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		quietTimer = setTimeout(() => { quietTimer = null; settledPoem = null; joinText('paste'); }, QUIET_MS);
 	}
 	function handlePoemPage(text: string): void {
+		if (switching) return void arriveLate(doc.id, { kind: 'poem', text }, nextDrop(), true);
 		const say = (key: string) => tOrEnglish(key, language);
 		routePoemPage(text, {
 			held: poemOffer.heldForGuard(doc.publishedPoem),
@@ -2605,6 +2607,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		page?: PageProvenance,
 		scan?: { file: File; reading: KeptReading; poem?: string },
 	): Promise<void> {
+		const home = doc;
+		// The singer opened another song in this very moment: it waits for its own (`late-arrival.ts`).
+		const leftHome = (): boolean => origin === 'upload' && (switching || doc !== home) && (void arriveLate(home.id, { kind: 'score', file: scan?.file ?? file, reading: scan?.reading, poem: scan?.poem }, nextDrop(), true), true);
+		if (leftHome()) return;
 		arrivalPage = page ?? null;
 		arrivalScan = scan ?? null;
 		/* N.108-5. CONTINUE TO ANALYSIS ALSO TRANSCRIBES, and this is the one
@@ -2639,6 +2645,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			// No fingerprint means no evidence, and an unprovable suspicion must
 			// not stand between a singer and their score.
 		}
+		if (leftHome()) return;
 		const decision = incoming
 			? arrivalDecision({
 					storedFingerprint: doc.source?.fingerprint,
@@ -2654,7 +2661,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// mutated until they give one. A song that already has a score is not
 		// neutral, and that path is `arrivalDecision`'s, untouched.
 		if (doc.source === null) {
-			const matches = await recognize(library.plural, incoming, doc.id);
+			const matches = await recognize(library.plural, incoming, doc.id); if (leftHome()) return;
 			const match = matches[0];
 			if (match) {
 				void askToReplace(
@@ -2764,8 +2771,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// AWAITED, N.143 half B, 2026-09-16: this used to fire with `void` and
 		// run in the background while the rest of this function continued
 		// synchronously. `nameIfUnnamed` (below, and inside `handleInput`) reads
-		// `doc.source` to propose a name from the file, and a name is written
-		// once (`nameIfUnnamed`'s own `doc.name !== ''` guard). Naming used to
+		// `doc.source` to propose a name from the file, and a name is
+		// built from one source and keeps to it (`followName`). Naming used to
 		// run before this promise resolved, so `doc.source` was still null, the
 		// file name never got a turn, and a headerless upload was named from the
 		// poem's first four words instead. Awaiting here costs one microtask
@@ -3236,7 +3243,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	function handleRenameSong(id: string, name: string): void {
-		libraryError = null;
+		libraryError = null; givenName = null; // the name is hers now, even in the same words
 		// THE OPEN SONG IS RENAMED THROUGH ITS DOCUMENT. The document holds the
 		// live record and would write its own name back over a rename that went
 		// round it, so the rename would appear to work and then undo itself.
@@ -3290,6 +3297,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 		const outcome = await deleteSong(library.plural, id);
 		libraryError = outcome.ok ? null : t('songs.err.write', language);
+		if (outcome.ok) await forgetArrivals(id);
 		await refreshSongs();
 	}
 
@@ -3444,17 +3452,17 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * metadata, whether typed or filled from a score header, and the poem.
 	 *
 	 * Not at creation, because a song made a moment ago has nothing to be named
-	 * after, and not on every change, because a name the singer has accepted is
-	 * theirs and Ilya does not argue with it. `nameFor` holds the rule.
+	 * after. A name Ilya gave follows the words as they are typed; a name the
+	 * singer chose is theirs. `followName` holds the rule.
 	 */
+	let givenName: GivenName | null = null;
 	function nameIfUnnamed(): void {
 		// N.67 step 6. Naming is a WRITE, and a record that could not be read is
 		// never written to. Without this the page invents a name for a damaged
 		// song on the singer's first keystroke and nothing can ever store it.
 		if (doc.readOnly) return;
-		if (doc.name !== '') return;
-		const named = nameFor({ ...doc.toRecord(), source: doc.source }, songs); // walk 5: the live source; toRecord's is the last save's, null on a new song
-		if (named !== '') doc.name = named;
+		givenName = followName({ ...doc.toRecord(), source: doc.source }, songs, givenName); // walk 5: the live source; toRecord's is the last save's, null on a new song
+		if (givenName) doc.name = givenName.name;
 	}
 
 	// ── §A.6 metadata provenance ──
@@ -4033,6 +4041,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 									onreading={(reading) => restoreSource && doc.keepReading(storedWithReading(doc.id, restoreSource, doc.source, reading), reading)}
 									onpoem={handlePoemPage}
 									{loaderState}
+									{loupeOpen}
+									songId={doc.id}
 								/>
 							{/key}
 							{#if readerNoticeKey(ingestedScore?.result.score.source.origin) && !scanBanners.isDismissed('upload.banner.reader', '')}<ScanBanner noticeKey="upload.banner.reader" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.reader', '')} />{/if}{#if otherLinesKey(ingestedScore?.result.warnings) && !scanBanners.isDismissed('upload.banner.otherLines', '')}<ScanBanner noticeKey="upload.banner.otherLines" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.otherLines', '')} />{/if}{#if noLyricsFile}
