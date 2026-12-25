@@ -325,6 +325,10 @@ interface PrintedSlurPlan {
   to: number;
 }
 
+/** The y of a planned slur's outermost point: the curve's own, not a control point's. */
+const apexOf = (p: Pick<PrintedSlurPlan, 'x1' | 'y1' | 'x2' | 'y2' | 'depth' | 'skew'>): number =>
+  slurCurve({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, h: p.depth, skew: p.skew }).apex;
+
 /** What `slurGeometryAt` reads from `planPrintedSlurs`: the arc context, the marks edges, and the clearances in px. */
 interface SlurGeometryCtx {
   c: ArcCtx;
@@ -646,12 +650,12 @@ export function planPrintedSlurs(
     const wanted = placementOf(ev, end) ?? 'above';
     let g = geometry(wanted, i, j, half, clearBrackets);
     if (wanted === 'below') {
-      if (slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth, skew: g.skew }).apex > inkBelow) g = geometry('above', i, j, half, clearBrackets);
+      if (apexOf(g) > inkBelow) g = geometry('above', i, j, half, clearBrackets);
     }
     // A slur drawn above and wholly inside a bracket's run raises that bracket to clear its apex (row 126).
     const run = !half && g.dir === 'above' ? brackets.find((br) => br.from <= i && j <= br.to) : undefined;
     if (run && clearBrackets.length === 0) {
-      const apex = slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth, skew: g.skew }).apex;
+      const apex = apexOf(g);
       run.yBr = Math.min(run.yBr, apex - 8);
       for (const br of brackets) if (br !== run && br.from <= run.from && run.to <= br.to) br.yBr = Math.min(br.yBr, run.yBr - OVER_INNER);
     }
@@ -666,7 +670,7 @@ export function planPrintedSlurs(
       if (placed.length === 0) break;
       const wanted = t.placement ?? 'above';
       let g = geometry(wanted, 0, placed.length - 1, 'through', brackets);
-      if (wanted === 'below' && slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth, skew: g.skew }).apex > inkBelow) g = geometry('above', 0, placed.length - 1, 'through', brackets);
+      if (wanted === 'below' && apexOf(g) > inkBelow) g = geometry('above', 0, placed.length - 1, 'through', brackets);
       plans.push({ id: t.id, ...g, half: 'through', from: 0, to: placed.length - 1 });
       for (let k = 0; k < placed.length; k++) (g.dir === 'above' ? slurredAbove : slurredBelow).add(k);
     }
@@ -712,7 +716,7 @@ export function drawPrintedSlurs(c: ArcCtx, plans: readonly PrintedSlurPlan[]): 
     const handle = `data-slur-printed="${escAttr(p.id)}"${p.half ? ` data-slur-half="${p.half}"` : ''}${(p.half === 'out' || p.half === 'through') && loupe ? ` data-slur-runon="${escAttr(p.id)}"` : ''}`;
     parts.push(`<path d="${slurArcOutline(p.x1, p.y1, p.x2, p.y2, p.depth, c.arcInk.slurMid, c.arcInk.slurEnd, p.skew)}" fill="${INK}" ${handle}/>`);
     // The curve's own outermost point and both ends (A8 step 4), not a control point.
-    const apex = slurCurve({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, h: p.depth, skew: p.skew }).apex;
+    const apex = apexOf(p);
     highestInk = Math.min(highestInk, p.y1, p.y2, apex);
     if (p.dir === 'below') lowestInk = Math.max(lowestInk, p.y1, p.y2, apex);
   }
