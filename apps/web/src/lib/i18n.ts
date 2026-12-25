@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,503 keys.
+   This file holds 1,505 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -65,7 +65,7 @@
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
    replace.        4  routes/+page.svelte
-   report.        42  the Report link and panel: lib/report.ts, lib/components/ReportLink.svelte, lib/components/ReportPanel.svelte, lib/components/ReportPicture.svelte
+   report.        44  the Report link and panel: lib/report.ts, lib/components/ReportLink.svelte, lib/components/ReportPanel.svelte, lib/components/ReportPicture.svelte
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
    select.         5  lib/components/Drawer/SearchableSelect.svelte
@@ -2988,6 +2988,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'report.picture.copied': { en: 'Screenshot copied. Paste it into your email.', fr: 'Capture copiée. Collez-la dans votre courriel.' },
 	'report.picture.copyFailed': { en: 'Your browser didn’t let <em>Ilya</em> copy the screenshot. Please choose Save as a file, then attach the file to your email.', fr: 'Votre navigateur n’a pas permis à <em>Ilya</em> de copier la capture. Veuillez choisir Enregistrer comme fichier, puis joindre le fichier à votre courriel.' },
 	'report.picture.attach': { en: 'To send the screenshot too, choose Save as a file, then attach the file to your email.', fr: 'Pour envoyer aussi la capture, choisissez Enregistrer comme fichier, puis joignez le fichier à votre courriel.' },
+	// For browsers that cannot take a screenshot for the singer: Safari, Firefox, and phones.
+	'report.picture.cover': { en: 'This panel covers part of your page. To clear it away for your screenshot, choose Show my page. Then tap or click anywhere to come back.', fr: 'Ce panneau cache une partie de votre page. Pour le retirer le temps de votre capture, choisissez Voir ma page. Touchez ou cliquez ensuite n’importe où pour revenir.' },
+	'report.picture.showPage': { en: 'Show my page', fr: 'Voir ma page' },
 	'report.copy.to': { en: 'To: {v}', fr: 'À : {v}' },
 	'report.copy.subject': { en: 'Subject: {v}', fr: 'Objet : {v}' },
 };

@@ -119,7 +119,7 @@
 	$effect(() => {
 		const focusables = (): HTMLElement[] =>
 			dialogEl
-				? [...(dialogEl.querySelector('[data-report-picture-large]') ?? dialogEl).querySelectorAll<HTMLElement>('button:not([disabled]), a[href], textarea, [tabindex]:not([tabindex="-1"])')].filter(
+				? [...(dialogEl.querySelector('[data-report-over]') ?? dialogEl).querySelectorAll<HTMLElement>('button:not([disabled]), a[href], textarea, [tabindex]:not([tabindex="-1"])')].filter(
 						(el) => el.getClientRects().length > 0,
 					)
 				: [];

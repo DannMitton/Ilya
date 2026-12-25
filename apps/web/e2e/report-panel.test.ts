@@ -54,6 +54,24 @@ test.describe('the Report panel, desktop', () => {
 		const dialog = page.getByRole('dialog');
 		await expect(dialog.locator('[data-report-screenshot]')).toHaveText('A screenshot helps. Take it before you open the email. Or share the screenshot by email, then paste the copied report into it.');
 		await expect(dialog.locator('[data-report-picture-offer]')).toHaveCount(0);
+
+		// Show my page clears the panel away for a screenshot; Escape and a click each bring it back, words kept.
+		await dialog.getByLabel('Your message').fill('Half a thought');
+		const show = dialog.getByRole('button', { name: 'Show my page' });
+		const overlay = page.locator('.report-overlay');
+		await show.click();
+		await expect(overlay).toHaveCSS('opacity', '0');
+		await page.keyboard.press('Tab');
+		await expect(page.getByRole('button', { name: 'Back to your report' })).toBeFocused();
+		await page.keyboard.press('Escape');
+		await expect(overlay).toHaveCSS('opacity', '1');
+		await expect(show).toBeFocused();
+		await show.click();
+		// Where Close stands: the click must only bring the panel back.
+		const close = (await dialog.getByRole('button', { name: 'Close' }).boundingBox())!;
+		await page.mouse.click(close.x + close.width / 2, close.y + close.height / 2);
+		await expect(overlay).toHaveCSS('opacity', '1');
+		await expect(dialog.getByLabel('Your message')).toHaveValue('Half a thought');
 	});
 
 	test('Copy report fills the clipboard and says so', async ({ page }) => {

@@ -8,6 +8,8 @@ import { choosePage } from './phone-view';
 const POEM = 'Средь шумного бала\nслучайно блорфа тайна';
 
 test('Report opens a bottom sheet on a phone', async ({ page }) => {
+	// A phone's browser cannot take the screenshot, so the panel offers to clear itself away (lane 212).
+	await page.addInitScript(() => Object.defineProperty(navigator, 'userAgentData', { value: undefined, configurable: true }));
 	await page.goto('/');
 	await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
 	await page.locator('.drawer-pull').click();
@@ -35,4 +37,10 @@ test('Report opens a bottom sheet on a phone', async ({ page }) => {
 		expect(bb.height).toBeGreaterThanOrEqual(44);
 	}
 	await page.screenshot({ path: test.info().outputPath('report-phone.png') });
+	await dialog.getByRole('button', { name: 'Show my page' }).tap();
+	await expect(page.locator('.report-overlay')).toHaveCSS('opacity', '0');
+	await page.screenshot({ path: test.info().outputPath('report-phone-page.png') });
+	await page.touchscreen.tap(195, 800);
+	await expect(page.locator('.report-overlay')).toHaveCSS('opacity', '1');
+	await expect(dialog).toBeVisible();
 });

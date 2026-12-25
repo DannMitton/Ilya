@@ -5,7 +5,9 @@
 	 *
 	 *   - a picture taken: the thumbnail, which opens at full size, with Remove and Save beside it;
 	 *   - a browser that can take one: what the browser will ask, why, and the button that takes it;
-	 *   - any other browser, or a failure: the line about taking a screenshot by hand (Dann, 2026-12-18).
+	 *   - any other browser, or a failure: the line about taking a screenshot by hand (Dann, 2026-12-18), and Show my
+	 *     page, which clears the panel out of the way until the singer taps, clicks, or presses a key to come back.
+	 *     There is no "choose a picture" here on purpose: attaching a screenshot in the email itself takes fewer steps.
 	 *
 	 * `auto` takes the screenshot as the panel opens, once the singer has allowed one on this browser before.
 	 * The picture lives only as long as the panel.
@@ -24,7 +26,7 @@
 		onremove: () => void;
 		/** The picture, or null. The panel copies it when the singer opens the email. */
 		picture: Blob | null;
-		/** Whether the full-size view is open. The panel's Escape closes that first. */
+		/** Whether something stands over the panel: the full-size view, or the singer's clear page. Escape ends that first. */
 		large: boolean;
 		/** Clears the panel off the page for the one frame, and brings it back. */
 		onhide: () => void;
@@ -38,7 +40,10 @@
 	let asking = $state(false);
 	let url = $state('');
 	let fileName = $state('');
+	/** The panel is out of the way, so the singer can take a screenshot of the page by hand. */
+	let clear = $state(false);
 	let gone = false;
+	let showEl: HTMLButtonElement | undefined = $state();
 	let takeEl: HTMLButtonElement | undefined = $state();
 	let thumbEl: HTMLButtonElement | undefined = $state();
 	let backEl: HTMLButtonElement | undefined = $state();
@@ -105,10 +110,24 @@
 		backEl?.focus();
 	}
 
-	/** Focus returns to the thumbnail, whether the button or the panel's Escape closed the full-size view. */
+	async function showPage() {
+		clear = true;
+		large = true;
+		onhide();
+		await tick();
+		backEl?.focus();
+	}
+
+	/** Focus returns to the control that opened the view, whether its own button or the panel's Escape closed it. */
 	let wasLarge = false;
 	$effect(() => {
-		if (wasLarge && !large) thumbEl?.focus();
+		if (wasLarge && !large) {
+			if (clear) {
+				clear = false;
+				onshow();
+				showEl?.focus();
+			} else thumbEl?.focus();
+		}
 		wasLarge = large;
 	});
 
@@ -135,7 +154,7 @@
 		</div>
 	</div>
 	{#if large}
-		<div class="large" data-report-picture-large>
+		<div class="large" data-report-picture-large data-report-over>
 			<div class="large-bar">
 				<button bind:this={backEl} type="button" class="take" onclick={() => (large = false)}>{T('report.picture.back')}</button>
 			</div>
@@ -154,6 +173,15 @@
 	</div>
 {:else}
 	<p class="by-hand" data-report-screenshot>{T('report.panel.screenshot')}</p>
+	<div class="offer">
+		<p>{T('report.picture.cover')}</p>
+		<button bind:this={showEl} type="button" class="take" onclick={showPage} data-report-show-page>{T('report.picture.showPage')}</button>
+	</div>
+	{#if clear}
+		<div class="clear" data-report-over>
+			<button bind:this={backEl} type="button" aria-label={T('report.picture.back')} onclick={() => (large = false)}></button>
+		</div>
+	{/if}
 {/if}
 
 <style>
@@ -248,6 +276,19 @@
 		display: flex;
 		flex-direction: column;
 		background: var(--drawer-bg);
+	}
+
+	/* The whole window is the way back. The panel around it is already invisible. */
+	.clear,
+	.clear button {
+		position: fixed;
+		inset: 0;
+		z-index: 1;
+		width: 100%;
+		height: 100%;
+		border: 0;
+		background: none;
+		cursor: pointer;
 	}
 
 	.large-bar {
