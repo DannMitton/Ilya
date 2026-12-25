@@ -7,7 +7,6 @@
 	 * storage is `profileStore.ts`'s. The one session is made here, so the microphone opens once for the fry and the vowels together.
 	 */
 	import { onMount, untrack } from 'svelte';
-	import type { IntakeAnswers } from '@ilya/score-parser';
 	import Italics from '$lib/components/Italics.svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { ilyaItalic } from '$lib/italics';
@@ -17,9 +16,10 @@
 	import { READINESS_CLICKS } from './count-in';
 	import type { CaptureSession } from './engine/session';
 	import { isPersonal } from './engine/sung';
-	import type { CalibratedFormant, VoiceCharacteristics, Vowel } from './engine/types';
+	import type { CalibratedFormant, Vowel } from './engine/types';
 	import MicBefore from './MicBefore.svelte';
-	import { hasAnyReadings, type VoiceTypeChoice } from './profileStore';
+	import { hasAnyReadings } from './profileStore';
+	import type { ActiveVoice } from './active-voice';
 	import { landingFor, requestRefused, type VoiceRequest, type VoiceSeam, type WizardPhase } from './seam';
 	import TakeLine from './TakeLine.svelte';
 	import type { TakePart } from './take-line';
@@ -46,34 +46,8 @@
 		 * saving again would move `calibratedAt`, the date INSIGHTS prints.
 		 */
 		onComplete?: (formants: Partial<Record<Vowel, CalibratedFormant>>) => void;
-		/**
-		 * Fires with the active voice's working profile and name whenever
-		 * either changes, including the paths a per-capture callback
-		 * cannot see: hydration on mount, voice switching,
-		 * creation, duplication, deletion, rename, and Start over. This is
-		 * the main pane's subscription — the Voice Profile envelope
-		 * (MarkupPane.svelte, handover v30 §C.1) mirrors the
-		 * workshop's readings through the page shell, so the gallery always
-		 * shows the voice the drawer is working on, and its TitleHeader
-		 * carries the voice's name (Dann's page-furniture ruling in review).
-		 * The name is undefined only before first-launch naming.
-		 */
-		onActiveProfileChange?: (
-			formants: Partial<Record<Vowel, CalibratedFormant>>,
-			voiceName: string | undefined,
-			characteristics: VoiceCharacteristics | undefined,
-			/**
-			 * The voice's `updatedAt`, ISO 8601. N.127 increment 1 prints it on
-			 * Insights' identity line, which closes N.19: written five times,
-			 * rendered nowhere (`memo-release-audit-b_r1_2026-08-24.md`).
-			 * Additive, so the other readers of this callback are unchanged.
-			 */
-			updatedAt?: string,
-			/** N.172: the voice's Insights intake answers. Additive, like `updatedAt`. */
-			intake?: IntakeAnswers,
-			/** Voice type slice A: the declared type, which Insights prints. Additive. */
-			voiceType?: VoiceTypeChoice
-		) => void;
+		/** Publishes the active voice whenever anything about it changes: a reading, another voice, a new name, Start over. */
+		onVoiceChange?: (voice: ActiveVoice) => void;
 		/**
 		 * Opens the Learn module's sung-[o] note (anchor learn-u3-note-o).
 		 * The sung-[o] précis ruling (Kimi 2026-07-11; copy Dann's, approved
@@ -110,7 +84,7 @@
 		// browser API; getUserMedia is requested only inside start() and startReadiness().
 		session: captureSession = captureSessionFor(),
 		onComplete,
-		onActiveProfileChange,
+		onVoiceChange,
 		onOpenLearnNote,
 		language,
 		openRequest = null,
@@ -274,25 +248,16 @@
 		resetFlow('welcome');
 	}
 
-	// The envelope's mirror (see onActiveProfileChange above): $state.snapshot
-	// reads the profile deeply, and activeVoice?.name is read here too, so
-	// this effect re-runs on every path that can change a reading or the
-	// title — per-vowel writes, whole-object reassignment on voice switch,
-	// rename, and the Start over clear — and the main pane never goes stale.
+	// Every field is read here, so the effect runs again on every change to the voice, and `updatedAt` so it runs on every write.
 	$effect(() => {
-		onActiveProfileChange?.(
-			$state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>,
-			activeVoice?.name,
-			// Reading activeVoice?.characteristics here tracks it, so the effect
-			// re-runs when "Describe your voice" writes
-			// and the main pane re-analyses. Snapshotted like the formants.
-			$state.snapshot(activeVoice?.characteristics) as VoiceCharacteristics | undefined,
-			// `updatedAt` is read so every write re-publishes; the value sent is the
-			// readings' own date, `calibratedAt`, which Insights prints (desk, 2026-09-30).
-			activeVoice?.updatedAt && (activeVoice.calibratedAt ?? (hasAnyReadings(activeVoice.formants) ? activeVoice.updatedAt : undefined)),
-			$state.snapshot(activeVoice?.intake) as IntakeAnswers | undefined,
-			{ voiceType, voiceTypeSpecific: activeVoice?.voiceTypeSpecific, voiceTypeOther: activeVoice?.voiceTypeOther }
-		);
+		onVoiceChange?.({
+			formants: $state.snapshot(profile) as ActiveVoice['formants'],
+			name: activeVoice?.name,
+			characteristics: $state.snapshot(activeVoice?.characteristics) as ActiveVoice['characteristics'],
+			updatedAt: activeVoice?.updatedAt && (activeVoice.calibratedAt ?? (hasAnyReadings(activeVoice.formants) ? activeVoice.updatedAt : undefined)),
+			intake: $state.snapshot(activeVoice?.intake) as ActiveVoice['intake'],
+			type: { voiceType, voiceTypeSpecific: activeVoice?.voiceTypeSpecific, voiceTypeOther: activeVoice?.voiceTypeOther },
+		});
 	});
 
 	// The seam (`seam.ts`): one object, republished whenever the list, the active voice, or the next default name changes.

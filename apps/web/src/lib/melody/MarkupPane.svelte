@@ -34,7 +34,7 @@
 	 *
 	 * Data flow: the wizard in the drawer owns the profile store and
 	 * publishes the active voice's name and readings through the page shell
-	 * (CalibrationWizard's onActiveProfileChange); this pane only reads.
+	 * (CalibrationWizard's onVoiceChange); this pane only reads.
 	 * Stored readings are direct samples only (captured or provisional —
 	 * estimated previews are display-only in the workshop and never
 	 * persisted), so the trio's counts are counts of what was actually sung.

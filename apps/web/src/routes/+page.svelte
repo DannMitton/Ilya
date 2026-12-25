@@ -95,7 +95,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import CalibrationWizard from '$lib/voice/CalibrationWizard.svelte';
 	import VoicePane from '$lib/components/Drawer/VoicePane.svelte';
 	import { recordDoorKey } from '$lib/components/Drawer/voice-pane';
-	import type { VoiceRequest, OpenKind, VoiceSeam } from '$lib/voice/seam';
+	import { NO_VOICE, type ActiveVoice } from '$lib/voice/active-voice';
+	import { DrawerDoors } from '$lib/components/Drawer/drawer-doors.svelte';
 	import { finishEarlyState } from '$lib/voice/finish-early';
 	import MetadataFields from '$lib/components/Drawer/MetadataFields.svelte';
 	import {
@@ -109,9 +110,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	} from '$lib/components/Drawer/sections.svelte';
 	// N.73 S3: the one predicate for "is this voice calibrated", lifted out of
 	// the wizard so the voice anchor reads the same answer the wizard does.
-	import { hasAnyReadings, usableReadingCount, type VoiceTypeChoice } from '$lib/voice/profileStore';
+	import { hasAnyReadings, usableReadingCount } from '$lib/voice/profileStore';
 	import { isSung, stableCore } from '$lib/voice/engine/sung'; import { SYNTHETIC_VOWELS } from '$lib/voice/engine/synthesis';
-	import { profileSave } from '$lib/voice/profile-save.svelte';
 	// N.115: the ten sung vowels as a value, so Score markup's state line can
 	// count the denominator of "10 of 10" without reading the wizard's queue.
 	import { VOWELS } from '$lib/voice/engine/types';
@@ -143,7 +143,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { countVerifyWords } from '$lib/text/verify-words';
 	import { shownIpaAt } from '$lib/text/shown-ipa';
 	import AnalysisStation from '$lib/components/Drawer/AnalysisStation.svelte';
-	import StationHeader from '$lib/components/Drawer/StationHeader.svelte';
 	import Loupe from '$lib/score/Loupe.svelte';
 	import CorrectionSurface from '$lib/score/CorrectionSurface.svelte';
 	import { QUIET_MS, emptyTextNotice, notCyrillic, poemWaitsForPause, transcribeVerdict, type TextArrival } from '$lib/one-action';
@@ -199,8 +198,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { bundleForVerse, type LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 	import { storedWithReading } from '$lib/omr/restore';
 	import type { KeptReading } from '$lib/library/kept-reading';
-	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
-	import { isReadScan, type IntakeAnswers, type ParsedScore } from '@ilya/score-parser';
+	import { isReadScan, type ParsedScore } from '@ilya/score-parser';
 	import { lineWithGraceStops } from '$lib/score/grace-layer';
 	import { heldMeasureReads } from '$lib/score/held-measure';
 	// Dictionary loading state
@@ -256,7 +254,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	let lines = $state<LineData[]>([]);
 	let transcribeError = $state('');
 	let selectedWord = $state<WordStackData | null>(null);
-	let revealRequest = $state(0);
 	let lastFocusedWord = $state<{ line: number; word: number } | null>(null);
 	// Drawer state
 	/**
@@ -276,17 +273,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * the drawer is one press or one swipe from it.
 	 */
 	let drawerRaised = $state(false);
-	/**
-	 * N.73 S3 ship one. Whether the calibration takeover has the drawer. E.27:
-	 * a takeover "replaces the entire drawer, shows a single back affordance at
-	 * the top, restores the station accordion in its prior state on exit, and
-	 * is never entered by a chevron"
-	 * (`fable-ruling-e27-four-tab-consolidation_2026-08-05.md`). Deliberately
-	 * NOT persisted, on the same reasoning NOTATION's exemption from the open
-	 * set below carries: a remembered takeover would open a singer into a
-	 * ritual they did not ask for on this visit.
-	 */
-	let calibrating = $state(false);
+	const doors = new DrawerDoors({ raise: () => { if (isMobile) drawerRaised = true; }, reveal: (id) => sections.reveal(id) });
 	// N.43: Notation collapse. Deliberately NOT persisted: a remembered
 	// collapse hides the toggles from a singer who forgot they exist.
 	//
@@ -332,20 +319,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	let destination = $state<Destination>('studio');
 	let studioDocument = $state<StudioDocument>('text');
 	const activeTab = $derived(tabIdFor({ destination, studioDocument }));
-	// The voice: the active voice's stored readings and name, published by the
-	// wizard in the drawer (the workshop) so the main pane (the gallery,
-	// the Voice Profile envelope) mirrors the voice the drawer is working
-	// on. The wizard owns the profile store; this is a read-only reflection.
-	let voiceFormants = $state<Partial<Record<Vowel, CalibratedFormant>>>({});
-	let voiceName = $state<string | undefined>(undefined);
-	let voiceCharacteristics = $state<VoiceCharacteristics | undefined>(undefined);
-	/* N.127: the date Insights prints as the calibration date: the voice's
-	   `calibratedAt`, else its `updatedAt`. Mirrored beside the name. */
-	let voiceUpdatedAt = $state<string | undefined>(undefined);
-	/* N.172: the voice's Insights intake answers, mirrored for Insights' note comments. */
-	let voiceIntake = $state<IntakeAnswers | undefined>(undefined);
-	/* Voice type slice A: the declared type, which Insights prints after the name. */
-	let voiceTypeChoice = $state<VoiceTypeChoice | undefined>(undefined);
+	/** The voice the drawer is working on. VOICE owns the stored voices and writes this; the page and its documents read it. */
+	let voice = $state<ActiveVoice>(NO_VOICE);
 	// The most recently ingested score from the score uploader. Live wiring
 	// (handover v35 §E.7) connects this into the renderer and analysis path.
 	let ingestedScore = $state<IngestedScore | null>(null);
@@ -947,7 +922,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	);
 	// Row 48: the tempo control reads and writes the song's own tempo; the Insights sentence and the Input receipt open it.
 	tempoUi.attach(() => doc, () => correctedScore?.result.score);
-	clefUi.attach(() => doc, () => correctedScore?.result.score, () => (voiceCharacteristics?.rangeLow && voiceCharacteristics.rangeHigh ? { lowest: voiceCharacteristics.rangeLow, highest: voiceCharacteristics.rangeHigh } : undefined), () => voiceTypeChoice?.voiceType);
+	clefUi.attach(() => doc, () => correctedScore?.result.score, () => (voice.characteristics?.rangeLow && voice.characteristics.rangeHigh ? { lowest: voice.characteristics.rangeLow, highest: voice.characteristics.rangeHigh } : undefined), () => voice.type?.voiceType);
 	/* N.92 mobile slice 2. A PHONE IS A SMALLEST-SIDE TEST, not a width test,
 	   and the two answer different questions. `isMobile` asks whether THIS
 	   frame is narrower than the page, which is what decides the fit and which
@@ -1415,62 +1390,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * onto a one-line header: a ritual with its own ritual hidden. There is no
 	 * collapse to undo now, so the takeover simply opens.
 	 */
-	function enterCalibration() {
-		calibrating = true;
-	}
-	function exitCalibration() {
-		calibrating = false;
-	}
-	let calibrationRequest = $state<VoiceRequest | null>(null);
-	/** N.203 lane 60 (`voice/seam.ts`): what the wizard publishes of the voices, whole, for the VOICE pane at rest. Raw: it holds commands. */
-	let voiceSeam = $state.raw<VoiceSeam | undefined>(undefined);
-	/**
-	 * The pane's doors (`record`, `summary`). With no voice saved the takeover has no content (`{#if activeVoice}` in the wizard), so
-	 * nothing opens it: the VOICE pane opens onto its first-launch form instead.
-	 */
-	function openVoice(kind: OpenKind) {
-		if (isMobile) drawerRaised = true;
-		if (!voiceSeam?.voices.length) {
-			sections.reveal(BAND_IDS.scoreMarkup);
-			return;
-		}
-		calibrationRequest = { phase: kind, n: (calibrationRequest?.n ?? 0) + 1, fromRest: !calibrating };
-		enterCalibration();
-	}
-	/**
-	 * N.203 lane 61, Step 2: a link that opens a pane or station (INSIGHTS' "Add your range", and the links of Steps 3 and 4). N.164 (Dann
-	 * 2026-09-25: "so the singer does not have to hunt") brought the Range fields up in the takeover; they are a station now, and Dann
-	 * 2026-11-16 20:13 ruled that such a link scrolls the Drawer to what it opens (`reveal-scroll.ts`). With the takeover up the press goes to
-	 * the wizard as `leave`: the wizard calls `onLeave`, which puts the takeover away as ← Back does, and `action` runs (lane 201: over the capture screen too).
-	 */
-	let afterLeave: (() => void) | null = null;
-	let revealTarget = $state('');
-	function leaveThen(action: () => void) {
-		if (!calibrating) return action();
-		afterLeave = action;
-		calibrationRequest = { phase: 'leave', n: (calibrationRequest?.n ?? 0) + 1, fromRest: false };
-	}
-	/** L6, and lane 78's VOICE link: a band's head, from a link in a page's sentence. Same path as `openStation`: the takeover is left. `openVoice` is not this: for a saved voice it enters the takeover, and the blank pages ask for a voice the singer has not set. */
-	function openBand(id: string) {
-		leaveThen(() => {
-			if (isMobile) drawerRaised = true;
-			sections.reveal(id);
-			revealTarget = `[data-band-head="${id}"]`;
-			revealRequest += 1;
-		});
-	}
-	const openInput = () => openBand(BAND_IDS.input), openVoiceBand = () => openBand(BAND_IDS.scoreMarkup);
-	function openStation(which: 'describe' | 'insights', at?: 'range') {
-		leaveThen(() => {
-			if (isMobile) drawerRaised = true;
-			sections.reveal(BAND_IDS.scoreMarkup);
-			if (!voiceSeam?.voices.length) return;
-			const id = which === 'describe' ? STATION_IDS.describeVoice : STATION_IDS.insightsShares;
-			sections.reveal(id);
-			revealTarget = at === 'range' ? '[data-describe="range"]' : `[data-station="${id}"]`;
-			revealRequest += 1;
-		});
-	}
 	const wordCount = $derived(
 		textLines.reduce((sum, l) => sum + l.words.length, 0)
 	);
@@ -1516,8 +1435,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const scoreStateText = $derived(
 		INCLUDE_MARKUP_INSIGHTS
 			? scoreStateLine(
-					voiceName,
-					usableReadingCount(voiceFormants),
+					voice.name,
+					usableReadingCount(voice.formants),
 					VOWELS.length,
 					language,
 				)
@@ -1890,8 +1809,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   leaves ANALYSIS open on a second tap; the counter asks the Drawer to
 		   scroll (`Drawer.svelte`, `revealScrollTop`). */
 		sections.reveal(BAND_IDS.analysis);
-		revealTarget = '';
-		revealRequest += 1;
+		doors.scrollTo('');
 		// Switch to Transcription if clicking a word from another surface
 		if (destination !== 'studio' || studioDocument !== 'text') {
 			destination = 'studio';
@@ -3050,8 +2968,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		{destination}
 		{activeTab}
 		{activeHeadingId}
-		takeoverActive={calibrating}
-		onexittakeover={exitCalibration}
+		takeoverActive={doors.calibrating}
+		onexittakeover={doors.exit}
 		{sections}
 		repertoireState={repertoireStateText}
 		pieceState={pieceStateText}
@@ -3061,8 +2979,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		analysisOpenState={verifyCountLine(countVerifyWords(effectiveLines), language)}
 		scoreState={scoreStateText}
 		ontogglepull={handlePullToggle}
-		{revealRequest}
-		{revealTarget}
+		revealRequest={doors.scrollRequest}
+		revealTarget={doors.scrollTarget}
 		gesturesBlocked={loupeOpen}
 		ontabchange={handleTabChange}
 		onheadingnavigate={handleHeadingNavigate}
@@ -3105,19 +3023,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     nothing to ask of it. -->
 					{#key voiceEpoch}<CalibrationWizard
 						{language}
-						takeoverVisible={calibrating}
-						openRequest={calibrationRequest}
-						onComplete={exitCalibration}
-						onSeamChange={(s) => (voiceSeam = s)}
-						onLeave={() => { exitCalibration(); const run = afterLeave; afterLeave = null; run?.(); }}
-						onActiveProfileChange={(f, name, characteristics, updatedAt, intake, voiceType) => {
-							voiceFormants = f;
-							voiceName = name;
-							voiceCharacteristics = characteristics;
-							voiceUpdatedAt = updatedAt;
-							voiceIntake = intake;
-							voiceTypeChoice = voiceType;
-						}}
+						takeoverVisible={doors.calibrating}
+						openRequest={doors.request}
+						onComplete={doors.exit}
+						onSeamChange={(s) => (doors.seam = s)}
+						onLeave={doors.left}
+						onVoiceChange={(v) => (voice = v)}
 						onOpenLearnNote={() => {
 							// The sung-[o] glyph's deep link: Learn tab, then the
 							// note's anchor. handleHeadingNavigate already retries
@@ -3125,7 +3036,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 							// left first, because Learn is a different destination
 							// and a takeover held open behind it would be waiting
 							// on a drawer the singer is no longer in.
-							exitCalibration();
+							doors.exit();
 							handleTabChange('learn');
 							handleHeadingNavigate('learn-u3-note-o');
 						}}
@@ -3142,7 +3053,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					onexport={() => void exchange.export([doc.id])}
 					onimport={() => importInputEl?.click()}
 					onexportall={() => void exchange.export(songRows.map((row) => row.id), true)} notices={exchange.notices}
-					holdsMore={voiceName !== undefined || glossary.size > 0}
+					holdsMore={voice.name !== undefined || glossary.size > 0}
 					{songLibrary}
 					{sections}
 				/>
@@ -3356,8 +3267,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     wider test, on purpose. -->
 					<div class="station">
 						<div class="station-body">
-							<VoicePane {language} seam={voiceSeam} voiceType={voiceTypeChoice} usable={usableReadingCount(voiceFormants)} core={stableCore(voiceFormants)}
-								hasStoredReading={hasAnyReadings(voiceFormants)} restWorkedOut={finishEarlyState(voiceFormants, voiceTypeChoice?.voiceType).kind === 'work-out'} synthetic={SYNTHETIC_VOWELS.filter((v) => !isSung(voiceFormants[v]))} onopen={openVoice} {sections} characteristics={voiceCharacteristics} intake={voiceIntake} />
+							<VoicePane {language} seam={doors.seam} voiceType={voice.type} usable={usableReadingCount(voice.formants)} core={stableCore(voice.formants)}
+								hasStoredReading={hasAnyReadings(voice.formants)} restWorkedOut={finishEarlyState(voice.formants, voice.type?.voiceType).kind === 'work-out'} synthetic={SYNTHETIC_VOWELS.filter((v) => !isSung(voice.formants[v]))} onopen={doors.voice} {sections} characteristics={voice.characteristics} intake={voice.intake} />
 						</div>
 					</div>
 					<!-- ── THE NOTICES. Unstyled on purpose, as they have always
@@ -3453,7 +3364,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     document. -->
 			{#snippet transcriptionPaper()}
 				{#if witnessDiffer}<TextSourceLine {language} witness={shown} />{/if}
-				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize={paperSize.current} {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={selectedWordKey} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={openInput} />
+				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize={paperSize.current} {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={selectedWordKey} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={doors.input} />
 			{/snippet}
 			{#if isMobile}
 				<!-- N.73 portrait C. The stage holds both views. The one that is
@@ -3495,12 +3406,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     findings it names are the marks that page draws. -->
 			<InsightsPane
 				{isMobile} pageSize={paperSize.current}
-				formants={voiceFormants}
-				characteristics={voiceCharacteristics}
-				intake={voiceIntake}
-				voiceName={voiceName}
-				voiceUpdatedAt={voiceUpdatedAt}
-				voiceType={voiceTypeChoice}
+				formants={voice.formants}
+				characteristics={voice.characteristics}
+				intake={voice.intake}
+				voiceName={voice.name}
+				voiceUpdatedAt={voice.updatedAt}
+				voiceType={voice.type}
 				{language}
 				ingested={correctedScore}
 				scoreTitle={doc.metadata.title} composer={doc.metadata.composer} poet={doc.metadata.poet}
@@ -3508,8 +3419,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				pairings={shownPairings}
 				{drawnUnderlay}
 				openSyllabification={doc.openSyllabification}
-				onaddrange={() => openStation('describe', 'range')}
-				links={{ shares: voiceSeam?.voices.length ? () => openStation('insights') : undefined, record: () => openVoice('record'), recordKey: recordDoorKey(usableReadingCount(voiceFormants)), input: openInput, voice: openVoiceBand }}
+				onaddrange={() => doors.station('describe', 'range')}
+				links={{ shares: doors.hasVoice ? () => doors.station('insights') : undefined, record: () => doors.voice('record'), recordKey: recordDoorKey(usableReadingCount(voice.formants)), input: doors.input, voice: doors.voiceBand }}
 				{keyRuler}
 				octaveReading={doc.octaveReading}
 				ontoggleoctave={clefUi.toggle}
@@ -3525,7 +3436,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			<!-- N.10 (Dann, 7 August): Markup consumes Transcription's output.
 			     `lines` is passed RAW, not `effectiveLines` — the Markup resolver
 			     applies its own open syllabification, so the display view would
-			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->{#if noLyricsFile && !scanBanners.isDismissed(noLyricsKey, noLyricsFile) && (noLyricsKey.startsWith('upload.banner.wordsPartlyRead') || noLyricsKey.startsWith('upload.banner.page') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === ''))}<WordlessHint {language} noticeKey={noLyricsKey} arg={noLyricsFile} onpoem={() => { inputViews.show('poem'); openInput(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(noLyricsKey, noLyricsFile!)} />{/if}
+			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->{#if noLyricsFile && !scanBanners.isDismissed(noLyricsKey, noLyricsFile) && (noLyricsKey.startsWith('upload.banner.wordsPartlyRead') || noLyricsKey.startsWith('upload.banner.page') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === ''))}<WordlessHint {language} noticeKey={noLyricsKey} arg={noLyricsFile} onpoem={() => { inputViews.show('poem'); doors.input(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(noLyricsKey, noLyricsFile!)} />{/if}
 			<MarkupPane
 				{isMobile} pageSize={paperSize.current}
 				transcribedLines={lines}
@@ -3534,12 +3445,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				{blankUnderlay}
 				onnotepick={handleNotePick}
 				selectedEventId={versePlace.pageId(selectedEventId)}
-				formants={voiceFormants}
-				voiceName={voiceName}
-				characteristics={voiceCharacteristics}
+				formants={voice.formants}
+				voiceName={voice.name}
+				characteristics={voice.characteristics}
 				{language}
 				ingested={correctedScore}
-				scoreTitle={doc.metadata.title} composer={doc.metadata.composer} poet={doc.metadata.poet} voiceType={voiceTypeChoice?.voiceType} voiceTypeChoice={voiceTypeChoice}
+				scoreTitle={doc.metadata.title} composer={doc.metadata.composer} poet={doc.metadata.poet} voiceType={voice.type?.voiceType} voiceTypeChoice={voice.type}
 				{engraving}
 				{notationPrefs}
 				openSyllabification={doc.openSyllabification}
@@ -3548,7 +3459,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				{keyRuler}
 				octaveReading={doc.octaveReading}
 				ontoggleoctave={clefUi.toggle}
-				tempoChoice={doc.tempo} links={{ input: openInput, voice: openVoiceBand }}
+				tempoChoice={doc.tempo} links={{ input: doors.input, voice: doors.voiceBand }}
 			/>
 		{:else}
 			<ReadingPaper {language}>
@@ -3689,7 +3600,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		corrections={loupeCorrections}
 	/>
 {/if}
-{#if updated.current && !updateDismissed && !calibrating}
+{#if updated.current && !updateDismissed && !doors.calibrating}
 	<div class="update-toast screen-only" role="status">
 		<span class="update-toast-text">{t(updateOffline ? 'update.offline' : 'update.notice', language)}</span>
 		<!-- N.54: location.reload() alone lands the singer back on the OLD build.
