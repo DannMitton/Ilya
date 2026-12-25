@@ -30,7 +30,7 @@
 	import LoupeSyllables from '$lib/score/LoupeSyllables.svelte';
 import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	import { LoupePlace } from '$lib/score/loupe-place.svelte';
-	import { IPA_INK, STAVE_INK, type RequiredGlyphName } from '@ilya/score-parser';
+	import { HIT_REACH, IPA_INK, STAVE_INK, type RequiredGlyphName } from '@ilya/score-parser';
 	import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 	import { cardWidth, fitRoom, followEntry, GrowOnlyWidth, HeldHeight, heldWindow } from '$lib/score/loupe-hold';
 	import { releasesFocus, type LoupeMode } from '$lib/score/loupe-panel.svelte';
@@ -39,6 +39,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	import { TAP_FLOOR_PX, watchCoarsePointer } from '$lib/input-modality';
 	import { loupeZoom, songSizes } from '$lib/score/loupe-fit.svelte'; import LoupePrintStrip from './LoupePrintStrip.svelte'; import { loupePrint } from '$lib/score/loupe-print.svelte'; import LoupeBarLine from './LoupeBarLine.svelte';
 	import { headEnd, headerRightOf, musicInk, pageMetrics, preGateBand, restOrNoteInk, staffVerticals } from '$lib/score/loupe-ink';
+	import { barlineOf, drawnSpan, marksIn, ownMarks, staffOfHit } from '$lib/score/event-ink';
 	import { assemblePairs, deriveMinGap, renderLoupeMeasure, spacingKey, systemMarkup, TAP_FLOOR_EPS_PX, warnShort, type DerivedSpacing } from '$lib/score/loupe-render';
 	import {
 		clipToHead,
@@ -82,8 +83,6 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		measureIndex: number | null;
 		/** Entry ids in the held measure, in document order. */
 		ownIds: readonly string[];
-		/** Entry ids in the next measure that carries any, for the right edge. */
-		nextIds: readonly string[];
 		/** The taken entry, marked inside the loupe as it is on the page. */
 		selectedEventId: string | null;
 		/** The gap the bar stands in, as `CorrectionCursor.gapAfter` holds it; its caret takes the ring (`stop-ring.ts`). */
@@ -583,22 +582,15 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   from an adjacent measure, at either end). The window's right edge is
 		   therefore the render's own right edge, which is where the closing
 		   barline stands, and `closingBarline` below takes it from there.
-		   `measureWindow` is handed no next hits on purpose. `nextIds`, which
-		   bounded the window in stage 3a while the next measure shared the
-		   system's render, is no longer read. */
+		   `measureWindow` is handed no next hits on purpose. */
 
 		const sysWidth = Number(sysEl.getAttribute('width'));
 		const sysHeight = Number(sysEl.getAttribute('height'));
 		const sysMinY = Number((sysEl.getAttribute('viewBox') ?? '0 0 0 0').split(/\s+/)[1] ?? 0);
-		/* The staff's own extent, recovered from a hit rectangle. The renderer
-		   builds each one from `staffTop - 3.5 * lineGap` to
-		   `staffBottom + 3.5 * lineGap` around a staff of `4 * lineGap`
-		   (`staff-renderer.ts:1007-1011`), so the rectangle is eleven line gaps
-		   tall and one gap is an eleventh of it. The sage rectangle needs it. */
-		const hitY = Number(first.getAttribute('y'));
-		const hitH = Number(first.getAttribute('height'));
-		/** One line gap, an eleventh of that rectangle. Three things need it. */
-		const lineGap = hitH / 11;
+		/* The staff's own extent, recovered from a hit rectangle. The sage rectangle needs it, and one line gap, which three things need. */
+		const staff = staffOfHit(first);
+		if (!staff) return null;
+		const { staffTop, gap: lineGap } = staff;
 
 		const win = measureWindow(own.rects, [], sysWidth);
 		if (!win || !(sysHeight > 0) || !(sysWidth > 0)) return null;
@@ -669,8 +661,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   (`staff-renderer.ts:541`), so the search finds none and the window
 		   keeps the edge it had. That case was already right and this does not
 		   touch it. */
-		const staffTop = hitY + 3.5 * lineGap;
-		const verticals = staffVerticals(sysEl, staffTop, lineGap);
+		const verticals = staffVerticals(sysEl, staff);
 		/* AN OPENING BARLINE STANDS LEFT OF THE MEASURE'S FIRST NOTE. The window's
 		   right edge is the next measure that carries entries, and where a tacet
 		   run stands between, the window spans the run and its left half can
@@ -680,20 +671,8 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   N.141's measurement; the search is slice 3 §11's and N.104's tacet runs
 		   exposed it. The first note's leftmost ink, accidental included, bounds
 		   the search. */
-		let firstOwnInk = Infinity;
 		const firstGroup = first.closest('[data-event-id]');
-		const firstId = firstGroup?.getAttribute('data-event-id') ?? '';
-		for (const el of [
-			...(firstGroup ? [...firstGroup.children].filter((c) => !c.hasAttribute('data-hit')) : []),
-			...(firstId ? [...sysEl.querySelectorAll(`[data-of-event="${CSS.escape(firstId)}"]`)] : []),
-		]) {
-			try {
-				const b = (el as SVGGraphicsElement).getBBox();
-				if (b && (b.width || b.height)) firstOwnInk = Math.min(firstOwnInk, b.x);
-			} catch {
-				/* not rendered */
-			}
-		}
+		const firstOwnInk = drawnSpan(ownMarks(sysEl, firstGroup, firstGroup?.getAttribute('data-event-id') ?? ''))?.left ?? Infinity;
 		/* THE MEASURE'S OWN OPENING BARLINE, the rightmost left of its first
 		   note, and NOT only one inside the hit window. Found on the walk of
 		   `eb7d220`: a measure that opens on a rest lost the rest, because the
@@ -1309,27 +1288,9 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			   rectangle's own next sibling, which is where the renderer
 			   paints it, immediately after. */
 			const inkOf = (id: string): { left: number; right: number } | null => {
-				let minX = Infinity;
-				let maxX = -Infinity;
-				const widen = (el: Element) => {
-					try {
-						const b = (el as SVGGraphicsElement).getBBox();
-						if (b.width || b.height) {
-							minX = Math.min(minX, b.x);
-							maxX = Math.max(maxX, b.x + b.width);
-						}
-					} catch {
-						/* not rendered */
-					}
-				};
-				const g = sysEl.querySelector(`[data-event-id="${CSS.escape(id)}"]`);
-				if (g) for (const c of g.children) if (!c.hasAttribute('data-hit')) widen(c);
-				for (const c of sysEl.querySelectorAll(`[data-of-event="${CSS.escape(id)}"]`)) widen(c);
-				if (!Number.isFinite(minX)) {
-					const sib = rectOf(id)?.nextElementSibling;
-					if (sib) widen(sib);
-				}
-				return Number.isFinite(minX) ? { left: minX, right: maxX } : null;
+				const own = drawnSpan(ownMarks(sysEl, sysEl.querySelector(`[data-event-id="${CSS.escape(id)}"]`), id));
+				const beside = own ? null : rectOf(id)?.nextElementSibling;
+				return own ?? (beside ? drawnSpan([beside]) : null);
 			};
 			/* WHICH NOTE IS TAKEN, AS THE CARETS SEE IT: its id and the two edges of
 			   its ring. Drawing uses the singer's own selection. A derivation
@@ -1489,12 +1450,9 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			   together to stay a pair. */
 			const nudgeBarline = (nativeX: number, deltaX: number): void => {
 				for (const line of clone.querySelectorAll('line')) {
-					if (line.getAttribute('stroke') !== STAVE_INK) continue;
-					const x1 = Number(line.getAttribute('x1'));
-					const x2 = Number(line.getAttribute('x2'));
-					if (Math.abs(x1 - x2) > 0.01 || Math.abs(x1 - nativeX) > 0.5) continue;
-					line.setAttribute('x1', String(x1 + deltaX));
-					line.setAttribute('x2', String(x2 + deltaX));
+					const bar = barlineOf(line, staff);
+					if (!bar || Math.abs(bar.x - nativeX) > 0.5) continue;
+					for (const end of ['x1', 'x2']) line.setAttribute(end, String(Number(line.getAttribute(end)) + deltaX));
 				}
 			};
 			if (openingNudge > 0 && opening) nudgeBarline(opening.x, -openingNudge);
@@ -1562,8 +1520,8 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 				   rectangle here and keeps a clamped caret's rectangle off its
 				   neighbour's there, and it would be a second, silently agreeing
 				   copy of the same number to declare it twice. */
-				const hitTop = staffTop - 3.5 * lineGap;
-				const hitBottom = staffBottom + 3.5 * lineGap;
+				const hitTop = staffTop - HIT_REACH * lineGap;
+				const hitBottom = staffBottom + HIT_REACH * lineGap;
 				const SVG_NS = 'http://www.w3.org/2000/svg';
 				const carets = document.createElementNS(SVG_NS, 'g');
 				carets.setAttribute('data-loupe-carets', '');
@@ -1812,27 +1770,6 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   CHILDREN, excluding the hit rectangle, the way every other ink
 		   measurement here already does; anything else (an accidental, a
 		   dot, a syllable) is read whole, since none of them carry one. */
-		const markInk = (el: Element): { left: number; right: number } | null => {
-			let minX = Infinity;
-			let maxX = -Infinity;
-			const widen = (node: Element) => {
-				try {
-					const b = (node as SVGGraphicsElement).getBBox();
-					if (b.width || b.height) {
-						minX = Math.min(minX, b.x);
-						maxX = Math.max(maxX, b.x + b.width);
-					}
-				} catch {
-					/* not rendered */
-				}
-			};
-			if (el.tagName === 'g' && el.hasAttribute('data-event-id')) {
-				for (const c of el.children) if (!c.hasAttribute('data-hit')) widen(c);
-			} else {
-				widen(el);
-			}
-			return Number.isFinite(minX) ? { left: minX, right: maxX } : null;
-		};
 		for (const el of sysEl.querySelectorAll(
 			'[data-event-id], [data-of-event], [data-ipa-of], [data-withheld], [data-key-signature], [data-clef]',
 		)) {
@@ -1843,7 +1780,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 				el.getAttribute('data-withheld');
 			const isForeign = el.hasAttribute('data-key-signature') || el.hasAttribute('data-clef') || (id !== null && !ownEvents.has(id));
 			if (!isForeign) continue;
-			const b = markInk(el);
+			const b = drawnSpan(el.tagName === 'g' && el.hasAttribute('data-event-id') ? marksIn(el) : [el]);
 			if (!b) continue;
 			if (b.right <= bodyClipLeft || b.left >= bodyClipRight) continue;
 			/* NEVER PAST THE CLOSING BARLINE ITSELF: clause 7 endorsed it as

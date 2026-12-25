@@ -17,6 +17,7 @@ import type { AccidentalDrawn } from './accidental-carry';
 import type { GraceNote } from './grace';
 import { INK, STAVE_INK } from './ink';
 import { escAttr } from './printed-marks';
+import { HIT_REACH } from './ring-geometry';
 import type { NoteBase } from './types';
 import { withAttribute } from './with-attribute';
 
@@ -119,7 +120,7 @@ export function drawGrace(
     const cx = x + s.acc + s.head / 2;
     // Its own event group and hit rectangle, the width of its own slot and never overlapping its principal's (N.187, amendment 7).
     out.push(`<g data-event-id="${escAttr(g.id)}" pointer-events="none">`);
-    out.push(`<rect data-hit="${escAttr(g.id)}" x="${round(x)}" y="${round(d.staffTop - 3.5 * m.lineGap)}" width="${round(s.width)}" height="${round(d.staffBottom - d.staffTop + 7 * m.lineGap)}" fill="transparent" pointer-events="all" cursor="pointer"/>`);
+    out.push(`<rect data-hit="${escAttr(g.id)}" x="${round(x)}" y="${round(d.staffTop - HIT_REACH * m.lineGap)}" width="${round(s.width)}" height="${round(d.staffBottom - d.staffTop + 2 * HIT_REACH * m.lineGap)}" fill="transparent" pointer-events="all" cursor="pointer"/>`);
     // ledger lines, where the head stands off the stave
     const ledgerHalf = s.head / 2 + m.lineGap * 0.3;
     for (let ly = d.staffTop - m.lineGap; ly >= y - 0.01 && y < d.staffTop - 0.01; ly -= m.lineGap)

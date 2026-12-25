@@ -165,6 +165,7 @@ export {
 	RING_RADIUS,
 	RING_REACH,
 	RING_STROKE,
+  HIT_REACH,
 } from './ring-geometry';
 export { READ_SCAN_ORIGIN, isReadScan, drawsKindOn } from './printed-marks';
 export { keySignatureAlter, accidentalDrawn, advanceAccidentalState, carryIntoMeasure, newAccidentalCarry, type AccidentalDrawn } from './accidental-carry';

@@ -4456,7 +4456,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		noteLine={loupeNoteLine}
 		measureIndex={heldMeasureIndex}
 		ownIds={held.ids}
-		nextIds={held.nextIds}
 		{selectedEventId} {gapAfter}
 		revision={pageRevision}
 		bundle={verseBundle}

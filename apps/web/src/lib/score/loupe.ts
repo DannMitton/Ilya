@@ -12,7 +12,8 @@
  * reconciliation package is not read or imported.
  */
 
-import { METER_RUN_IN_SP } from '@ilya/score-parser';
+import { HIT_REACH, METER_RUN_IN_SP } from '@ilya/score-parser';
+import { gapOfHit } from './event-ink';
 
 /** A system's measure range, from the renderer's own `data-system` attribute. */
 export interface SystemRange {
@@ -155,10 +156,10 @@ export function tapBand(
 	rectHeight: number,
 	spaces: number,
 ): { top: number; bottom: number } {
-	const space = rectHeight / 11;
+	const space = gapOfHit(rectHeight);
 	return {
-		top: rectTop + (3.5 - spaces) * space,
-		bottom: rectTop + (7.5 + spaces) * space,
+		top: rectTop + (HIT_REACH - spaces) * space,
+		bottom: rectTop + (4 + HIT_REACH + spaces) * space,
 	};
 }
 
