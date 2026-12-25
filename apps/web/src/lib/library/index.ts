@@ -7,6 +7,7 @@
  * would be a blank screen and a hung one would be a blank screen that never
  * resolves. Every failure degrades to a working app plus a reported reason.
  */
+import { messageOf } from '$lib/error-message';
 import {
 	createIndexedDbDriver,
 	createLegacyDriver,
@@ -150,7 +151,7 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 		// Private browsing, a blocked upgrade from another tab, or no IndexedDB
 		// at all. The app keeps running on the legacy keys, which hold one whole song
 		// without its score, and `storage.libraryClosed` says so.
-		vaultError = err instanceof Error ? err.message : String(err);
+		vaultError = messageOf(err);
 	}
 
 	if (!db) {
