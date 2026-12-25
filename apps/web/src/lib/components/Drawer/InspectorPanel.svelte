@@ -4,7 +4,7 @@
 	import { isModernVowelLetter } from '@ilya/dictionary';
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
-	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
+	import { t, type Language } from '$lib/i18n'; import { italicRuns } from '$lib/italics'; import { isVerifyWord } from '$lib/components/Paper/verify-words'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
 	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import YoSigil from './YoSigil.svelte'; import { markRussian } from '$lib/russian-spans.js'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { pageDivision, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { letterIpas, ribbonCells } from '$lib/geminate-letters';
@@ -1165,7 +1165,7 @@
 				{/if}
 			</div>
 
-			{#if isClitic}<p class="clitic-note">{t(word.isProclitic ? 'inspector.cliticNote.proclitic' : 'inspector.cliticNote.enclitic', language)}</p>{/if}<!-- Lane 178, ruled 2026-12-21 -->
+			{#if isClitic}<p class="clitic-note">{t(word.isProclitic ? 'inspector.cliticNote.proclitic' : 'inspector.cliticNote.enclitic', language)}</p>{/if}<!-- Lane 178, ruled 2026-12-21 -->{#if isVerifyWord(word)}<p class="clitic-note">{#each italicRuns(t('inspector.verifyNote', language)) as run}{#if run.title}<em>{run.text}</em>{:else}{run.text}{/if}{/each}</p>{/if}
 			<!-- Drag ghost overlay -->
 			{#if dragGhostVisible && dragRibbonIndex >= 0}
 				{@const dragEntry = ribbonEntries.find(re => re.index === dragRibbonIndex)}
