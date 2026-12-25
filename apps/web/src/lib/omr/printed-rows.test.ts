@@ -34,6 +34,14 @@ describe('rowsFromPrint', () => {
 		expect(out[0].symbols!.map((s) => s.text)).toEqual(['Г', 'р', 'у']);
 	});
 
+	it('keeps a hyphen from inside a word narrow, so that it does not pass for a long dash', () => {
+		const reads = [[box('чаль-', 150, 230, [['ч', 150, 165], ['ь', 180, 190], ['-', 200, 230]]), box('ной', 240, 270)]];
+		const [out] = rowsFromPrint([row(0)], reads, [print('чаль', 150, 190), print('ной', 240, 270)]);
+		expect(out.map((w) => w.text)).toEqual(['чаль', '-', 'ной']);
+		expect(out[1].x1 - out[1].x0).toBe(2);
+		expect((out[1].x0 + out[1].x1) / 2).toBe(box('', 215, 215).x0);
+	});
+
 	it('takes no hyphen from the head of the line that carries a syllable on', () => {
 		const reads = [[box('не—', 150, 200, [['н', 150, 160], ['е', 162, 172], ['—', 190, 200]]), box('—', 205, 400), box('дру', 450, 480)]];
 		expect(texts(rowsFromPrint([row(0)], reads, [print('не', 150, 172), print('дру', 450, 480)]))).toEqual([['не', '—', 'дру']]);

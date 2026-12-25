@@ -55,9 +55,13 @@ function asBox(row: RowLayout, w: PrintedWord): WordBox {
 /**
  * The reader's marks that hold no letter, each with its own box: its lone tokens, and the hyphens inside its words. A longer
  * dash at a word's end is the head of the line that carries its last syllable on («не—»), and joins nothing.
+ *
+ * A hyphen inside a word keeps its place and not its width: the reader called it a hyphen, and gives it the paper up to the next
+ * letter, so standing alone it would pass for a long dash (`underlay-tokens.ts`), and «чаль-ной» came apart.
  */
 function marksOf(read: readonly WordBox[]): WordBox[] {
-	return read.flatMap((w) => (/\p{L}/u.test(w.text) ? (w.symbols ?? []).filter((s) => s.text === '-') : [w]));
+	const narrow = (s: WordBox): WordBox => ({ ...s, x0: (s.x0 + s.x1) / 2 - 1, x1: (s.x0 + s.x1) / 2 + 1 });
+	return read.flatMap((w) => (/\p{L}/u.test(w.text) ? (w.symbols ?? []).filter((s) => s.text === '-').map(narrow) : [w]));
 }
 
 /** Each row's words from the print, where the page has them and the reader's agree; the reader's own otherwise. */
