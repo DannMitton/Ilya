@@ -17,7 +17,8 @@ import { readFileSync } from 'node:fs';
 import { MusicXmlScoreParser } from './musicxml-parser';
 import { parseXml } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
+import { maestro } from './notation-fonts.test-support';
+import { type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
 import { renderAnalyzedStaff, type StaffRenderOptions } from './staff-renderer';
 import { besideOrder, drawMarkings } from './markings';
 import type { ParsedScore, VocalLineEvent } from './types';
@@ -28,11 +29,6 @@ import type { AnalyzedEvent, AnalyzedScore } from './analysis-types';
 // Every figure is in stave spaces, y UP from the middle line, so the top
 // stave-line is at 2 and the bottom at -2. The stem is forced by the analysis's
 // timbre (`stemUpFor`, `staff-renderer.ts`: close is stem up, open stem down).
-
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const bravura: PreparedSmuflFont = prepareSmuflFont(readJson('bravura/bravura_metadata.json'));
-const maestro: PreparedSmuflFont = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), bravura);
 
 const LINE_GAP = 12;
 const MID = 60;

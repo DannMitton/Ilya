@@ -9,15 +9,12 @@ import { readFileSync } from 'node:fs';
 import { MusicXmlScoreParser } from './musicxml-parser';
 import { parseXml } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont } from './smufl-metadata';
+import { maestro } from './notation-fonts.test-support';
 import { columnInk, inkMetrics, newAccidentalCarry, renderAnalyzedStaff } from './staff-renderer';
 import { doubleAccidentalsDrawn, engraveInKey, transposeScore } from './transposition';
 import { renderSystemSlice } from './page-layout';
 import type { ParsedScore, ParseWarning } from './types';
 
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const maestro = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), prepareSmuflFont(readJson('bravura/bravura_metadata.json')));
 const OPTS = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMidY: 60, clef: 'treble' as const };
 
 async function parseText(xml: string): Promise<{ score: ParsedScore; warnings: ParseWarning[] }> {

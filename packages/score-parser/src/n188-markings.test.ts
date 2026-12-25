@@ -16,18 +16,13 @@ import { readFileSync } from 'node:fs';
 import { MusicXmlScoreParser } from './musicxml-parser';
 import { parseXml } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont, type PreparedSmuflFont } from './smufl-metadata';
+import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff, type StaffRenderOptions } from './staff-renderer';
 import { paginateScore, renderSystemSlice } from './page-layout';
 import { drawsKind, isReadScan, SCAN_DRAWN_KINDS, slurEndsAcross } from './printed-marks';
 import type { ParseResult, ParsedScore, VocalLineEvent } from './types';
 import type { AnalyzedScore } from './analysis-types';
 import { slurArcOf } from './slur-path.test-support';
-
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const bravura = prepareSmuflFont(readJson('bravura/bravura_metadata.json'));
-const maestro: PreparedSmuflFont = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), bravura);
 
 async function parseText(xml: string): Promise<ParseResult> {
 	return new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);

@@ -11,12 +11,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { MusicXmlScoreParser } from './musicxml-parser';
 import { parseXml } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont } from './smufl-metadata';
+import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff } from './staff-renderer';
-
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const maestro = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), prepareSmuflFont(readJson('bravura/bravura_metadata.json')));
 
 const N = '(-?[\\d.]+)';
 const OUTER = new RegExp(`^M${N} ${N} C ${N} ${N} ${N} ${N} ${N} ${N}`);

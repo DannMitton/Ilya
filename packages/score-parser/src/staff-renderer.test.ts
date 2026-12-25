@@ -12,7 +12,6 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import {
   demoProfile,
   demoResolver,
@@ -26,7 +25,8 @@ import type { AnalyzedEvent, VoiceProfileSnapshot } from './analysis-types';
 import { analyzeScore } from './overlay-engine';
 import { pitchToHz } from './pitch';
 import type { ParsedScore, Pitch, VocalLineEvent } from './types';
-import { prepareSmuflFont } from './smufl-metadata';
+import { bravura, maestro, preparedFont } from './notation-fonts.test-support';
+import type { PreparedSmuflFont } from './smufl-metadata';
 import { estimateCyrillicWidthPx } from './underlay-widths';
 import { paginateScore, sliceScore, sliceWidth } from './page-layout';
 import { slurInkOf } from './slur-path.test-support';
@@ -2065,15 +2065,11 @@ describe('a parenthesized accidental is one glyph (A7)', () => {
     expect(run[1].x + 2.36 * LINE_GAP).toBeCloseTo(nx - (1.18 / 2) * LINE_GAP - 1.5, 5);
   });
 
-  const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-  const face = (path: string, fallback?: ReturnType<typeof prepareSmuflFont>) => prepareSmuflFont(JSON.parse(readFileSync(new URL(path, fonts), 'utf8')), fallback);
-  const bravura = face('bravura/bravura_metadata.json');
-  const maestro = face('finale-maestro/FinaleMaestro.json', bravura);
-  const leland = face('leland/leland_metadata.json', bravura);
+  const leland = preparedFont('leland/leland_metadata.json', bravura);
 
   it("draws each face's own character for the parenthesized sharp, and Leland's three glyphs", () => {
     // An F sharp the singer bracketed (`accidentalDisplay.form`), so the sharp is asked for directly.
-    const run = (font: ReturnType<typeof prepareSmuflFont>) => {
+    const run = (font: PreparedSmuflFont) => {
       const parsed = scoreOf([[0, 'F', 4, 1]]);
       parsed.vocalLine[0] = { ...parsed.vocalLine[0], accidentalDisplay: { form: 'parens' } };
       const analyzed = analyzeScore(parsed, bareProfile, () => undefined, { generatedAt: '2026-12-07T00:00:00.000Z' });

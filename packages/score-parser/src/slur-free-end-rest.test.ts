@@ -7,20 +7,15 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { MusicXmlScoreParser } from './musicxml-parser';
 import { parseXml } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont, type PreparedSmuflFont } from './smufl-metadata';
+import { maestro } from './notation-fonts.test-support';
 import type { StaffRenderOptions } from './staff-renderer';
 import { renderSystemSlice } from './page-layout';
 import type { ParsedScore } from './types';
 import type { AnalyzedScore } from './analysis-types';
 
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const bravura = prepareSmuflFont(readJson('bravura/bravura_metadata.json'));
-const maestro: PreparedSmuflFont = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), bravura);
 const analyse = (parsed: ParsedScore): AnalyzedScore => analyzeScore(parsed, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 const OPTS: StaffRenderOptions = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMidY: 60 };
 
