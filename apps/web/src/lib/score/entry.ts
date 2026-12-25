@@ -399,27 +399,36 @@ export function applyTuplet(
 	return next;
 }
 
+/** One run the tuplet row wrote: its entries, what was written, and the map as it stood before. */
+export interface TupletWrite {
+	ids: readonly string[];
+	def: TupletDefinition;
+	before: CorrectionMap;
+}
+
 /**
- * Take the tuplet row's own write off the entries of its last run, back to what
- * `to` held for them: `base`, `dots`, and `tuplet` only, so a pitch or a tie the
- * singer set on a member since stays. A record left saying nothing is removed.
- * Used when the row retakes its base for the SAME entry, so a smaller count does
- * not leave the old run's last member holding the old count.
+ * Take the tuplet row's own write off the entries of a run, so a smaller count does not leave the old run's last member on the old count.
+ *
+ * Each of `base`, `dots`, and `tuplet` goes back to what `before` held, and only where it still says what the row wrote: a length or a dot
+ * the singer set on a member since is theirs and stays, as a pitch does (row 207), and nothing is put back that they have undone. A record
+ * left saying nothing is removed.
  */
-export function unapplyTuplet(map: CorrectionMap, ids: readonly string[], to: CorrectionMap): CorrectionMap {
+export function unapplyTuplet(map: CorrectionMap, { ids, def, before }: TupletWrite): CorrectionMap {
 	const next = { ...map };
 	for (const id of ids) {
 		const c = next[id];
-		if (!c || c.entered) continue;
-		const was = to[id];
-		const { base: _b, dots: _d, tuplet: _t, ...rest } = c;
+		const { tuplet: t } = c ?? {};
+		if (!t || t.actualNotes !== def.actualNotes || t.normalNotes !== def.normalNotes || t.normalType !== def.normalType) continue;
+		const was = before[id];
+		const { base, dots, tuplet: _t, ...rest } = c;
 		const back: NoteCorrection = {
 			...rest,
-			...(was?.base !== undefined ? { base: was.base } : {}),
-			...(was?.dots !== undefined ? { dots: was.dots } : {}),
-			...(was?.tuplet !== undefined ? { tuplet: was.tuplet } : {}),
+			base: base === def.actualType ? was?.base : base,
+			dots: dots === 0 ? was?.dots : dots,
+			tuplet: was?.tuplet,
 		};
-		if (Object.values(back).some((v) => v !== undefined)) next[id] = back;
+		for (const k of ['base', 'dots', 'tuplet'] as const) if (back[k] === undefined) delete back[k];
+		if (Object.keys(back).length > 0) next[id] = back;
 		else delete next[id];
 	}
 	return next;
