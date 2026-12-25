@@ -32,49 +32,23 @@ const crossWordVoicelessSet = new Set(['p', 'pʲ', 'f', 'fʲ', 't', 'tʲ', 's', 
 const crossWordVoicedObstruentSet = new Set(['b', 'bʲ', 'd', 'dʲ', 'g', 'gʲ', 'ɡ', 'ɡʲ', 'z', 'zʲ', 'ʒ', 'ʒʲ']);
 const crossWordVSet = new Set(['v', 'vʲ']);
 
-/**
- * Extract final consonant(s) from IPA string.
- * Returns null if word ends in vowel.
- */
-export function getFinalConsonant(ipa: string): string | null {
-  // Remove stress marks first
-  const clean = ipa.replace(/[ˈˌ]/g, '');
-  // Match final consonant cluster (including affricates and palatalization)
-  // Order matters: try longer sequences first
-  const patterns = [
-    'ʃʲʃʲ', 'tʲsʲ', 'tʃʲ', 'dʒʲ', 'ts', 'dz',  // Affricates
-    'bʲ', 'pʲ', 'vʲ', 'fʲ', 'dʲ', 'tʲ', 'gʲ', 'ɡʲ', 'kʲ', 'zʲ', 'sʲ', 'ʒʲ', 'ʃʲ', 'xʲ', 'mʲ', 'nʲ', 'lʲ', 'rʲ',  // Palatalized
-    'b', 'p', 'v', 'f', 'd', 't', 'g', 'ɡ', 'k', 'z', 's', 'ʒ', 'ʃ', 'x', 'm', 'n', 'ɲ', 'l', 'ɫ', 'r', 'j'  // Plain
-  ];
+/** Every consonant as the IPA writes it, longest first, so [tʃʲ] is not taken for [ʃʲ]. */
+const CONSONANT_SOUNDS = [
+  'ʃʲʃʲ', 'tʲsʲ', 'tʃʲ', 'dʒʲ', 'ts', 'dz',  // Affricates
+  'bʲ', 'pʲ', 'vʲ', 'fʲ', 'dʲ', 'tʲ', 'gʲ', 'ɡʲ', 'kʲ', 'zʲ', 'sʲ', 'ʒʲ', 'ʃʲ', 'xʲ', 'mʲ', 'nʲ', 'lʲ', 'rʲ',  // Palatalized
+  'b', 'p', 'v', 'f', 'd', 't', 'g', 'ɡ', 'k', 'z', 's', 'ʒ', 'ʃ', 'x', 'm', 'n', 'ɲ', 'l', 'ɫ', 'r', 'j'  // Plain
+];
 
-  for (const pat of patterns) {
-    if (clean.endsWith(pat)) {
-      return pat;
-    }
-  }
-  return null;
+/** The consonant an IPA string ends with, stress marks aside; null where it ends with a vowel. */
+export function getFinalConsonant(ipa: string): string | null {
+  const clean = ipa.replace(/[ˈˌ]/g, '');
+  return CONSONANT_SOUNDS.find((sound) => clean.endsWith(sound)) ?? null;
 }
 
-/**
- * Extract initial consonant(s) from IPA string.
- * Returns null if word starts with vowel.
- */
+/** The consonant an IPA string begins with, stress marks aside; null where it begins with a vowel. */
 export function getInitialConsonant(ipa: string): string | null {
-  // Remove stress marks first
   const clean = ipa.replace(/[ˈˌ]/g, '');
-  // Match initial consonant cluster
-  const patterns = [
-    'ʃʲʃʲ', 'tʲsʲ', 'tʃʲ', 'dʒʲ', 'ts', 'dz',
-    'bʲ', 'pʲ', 'vʲ', 'fʲ', 'dʲ', 'tʲ', 'gʲ', 'ɡʲ', 'kʲ', 'zʲ', 'sʲ', 'ʒʲ', 'ʃʲ', 'xʲ', 'mʲ', 'nʲ', 'lʲ', 'rʲ',
-    'b', 'p', 'v', 'f', 'd', 't', 'g', 'ɡ', 'k', 'z', 's', 'ʒ', 'ʃ', 'x', 'm', 'n', 'ɲ', 'l', 'ɫ', 'r', 'j'
-  ];
-
-  for (const pat of patterns) {
-    if (clean.startsWith(pat)) {
-      return pat;
-    }
-  }
-  return null;
+  return CONSONANT_SOUNDS.find((sound) => clean.startsWith(sound)) ?? null;
 }
 
 /** Check if consonant is voiceless. */
