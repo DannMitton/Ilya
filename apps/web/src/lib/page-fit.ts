@@ -1,35 +1,23 @@
 /**
- * page-fit.ts: how Text's pages are cut, from heights the page measured, never from heights it assumed
- * (poem library, build 1, step 7, part 1; brief `docs/sessions/brief-code-poem-library-build1-step7_r4_2026-11-03.md`,
- * with Fable's two reviews of it).
+ * How TEXT's pages are cut, from heights the page measured, never from heights it assumed.
  *
- * PURE. Lines and measurements in, pages out. Nothing here reads the DOM, so every case below is a unit test with
- * synthetic heights, for Letter and for A4. The DOM side is `components/Paper/TextFitProbe.svelte`, which renders what
- * is asked of it and reads back the numbers this file consumes, and `Paper.svelte`, which joins the two.
+ * Pure: lines and measurements in, pages out, so every case is a unit test with synthetic heights, for Letter and for A4. The
+ * DOM side is `components/Paper/TextFitProbe.svelte`, which renders what is asked of it and reads back the numbers, and
+ * `Paper.svelte`, which joins the two.
  *
- * WHY A MEASURED HEIGHT AND NOT A CONSTANT. Text's page 1 ran 7.4 px into its footer on the Tchaikovsky song once the
- * library filled its poem (step 6). Measured in a browser on 2026-11-03 (the desk's probe, and Code's, on `e4105a84`
- * and after), the page was drawing four things that its arithmetic took as constants:
- *   1. the content window's `padding-top` of 4 px was not subtracted from the window the rows were sized into, and the
- *      gap was rounded up, so ten rows needed 735 px of a 729 px window (6 px over; the ink's 1.4 px made it 7.4);
- *   2. each `.verse-row` draws 56.3 px, not the 56 of `ROW_HEIGHT`;
- *   3. each row's lowest child box reaches 1.1 px below its row box (the "overhang");
- *   4. the footer was 90 px, not the 80 a constant then reserved, as soon as a provenance legend («ё stress») stood in it,
- *      so the legend's top (918 px) sat above the content window's bottom edge (920 px). (That constant, `FOOTER_MAX_HEIGHT`, is gone, with lane 80's
- *      one frame: every page reserves the footer's whole measured height.)
- * Taking those from the page, and passing them in as data, is the fix; restoring any of them as a constant brings the
- * overrun back. The same rule was applied to the marked score's footer by N.83 (`melody/MarkupPane.svelte`), so this is the second instance of a rule, not a
- * special case.
+ * Four things are measured, because each, taken as a constant, ran a page into its footer (2026-11-03):
+ *   1. the content window's `padding-top` of 4 px;
+ *   2. each `.verse-row`, which draws 56.3 px and not a round 56;
+ *   3. each row's lowest child box, which reaches 1.1 px below its row box (the "overhang");
+ *   4. the footer, which grows when a provenance legend («ё stress») stands in it.
  *
- * THE GAP ABOVE THE FOOTER IS WHAT KEEPS THE DASHED "VERIFY" BOX OFF IT. That box is a pseudo-element about 5 px below its word (`WordStack.svelte`), which no
- * `getBoundingClientRect` sees, so the overhang here does not count it. It was an 8 px `GAP` until lane 80; `HEADER_GAP`'s 16 (`page-config.ts`) covers the 5 px
- * with room, so this is a reason for the gap, not a prohibition on making it larger. Do not spend it.
+ * The gap above the footer (`HEADER_GAP`, 16) keeps the dashed "verify" box off it. That box is a pseudo-element about 5 px
+ * below its word (`WordStack.svelte`), which no `getBoundingClientRect` sees, so the overhang here does not count it: a
+ * smaller gap must still cover those 5 px.
  *
- * DANN'S LAYOUT STANDS (2026-02-20, `46829627`, "flex-column page layout resolves word stack collision"): a row grows
- * with its wrap under a hanging indent and pushes the next row down, so words never collide. His rule stands too: try
- * ten rows, drop to nine or eight when the gap falls below 18 px (`fitRows`). Unchanged by this file: the footer's own
- * design, the 18 px minimum gap, the rule that no page but the last is left with an empty band (`PRODUCT.md` rule 2),
- * and that a cut leaves at least two rows on each side.
+ * Dann's layout: a row grows with its wrap under a hanging indent and pushes the next row down, so words never collide
+ * (2026-02-20); try ten rows, and drop to nine or eight when the gap falls below 18 px (`fitRows`); no page but the last is
+ * left with an empty band (`PRODUCT.md` rule 2); and a cut leaves at least two rows on each side.
  */
 import { PAGE_SIZES, TEXT_CONTENT } from './page-config';
 import type { LineData, WordStackData } from './types';

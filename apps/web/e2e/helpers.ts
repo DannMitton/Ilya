@@ -1,15 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * Wait for the dictionary to finish loading.
- *
- * `.status-ok` was removed at commit 5f6a2f3 (N.108-5); see the comment at
- * apps/web/src/lib/components/Drawer/IntakePanel.svelte. The intake
- * textarea's `disabled` attribute is bound to `loaderState.isLoading`, so an
- * enabled field is the app's own signal that loading has ended. A FAILED load
- * re-enables it too (`loader.ts`, the catch block), so the enabled field alone
- * would let every test run against no dictionary; the one line the loader
- * logs on failure catches that. (From the JVoice thread's repair, 95f41c2.)
+ * Wait for the dictionary to finish loading. The intake's field is disabled while the loader works, so an enabled field is
+ * the app's own signal that loading has ended. A failed load enables it too (`loader.ts`), so the enabled field alone would
+ * let every test run against no dictionary; the one line the loader logs on failure catches that.
  */
 export async function waitForDictionary(page: Page): Promise<void> {
 	const failures: string[] = [];

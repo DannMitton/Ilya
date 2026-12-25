@@ -98,14 +98,14 @@ export function pageFrame(header: number, footer: number, gaps: PageGaps = {}): 
 }
 
 /**
- * Header heights MEASURED AT LETTER WIDTH (816 px), in Chromium with Source Sans 3 and Source Serif 4 loaded, 2026-11-21: the running header
- * 25 on every later page of the three documents (it was recorded as 29 on 2026-08-15, before `RunningHeader` was rewritten in `eec57e07`, 2026-10-11), and the
+ * Header heights measured at letter width (816 px), in Chromium with Source Sans 3 and Source Serif 4 loaded, 2026-11-21: the running header
+ * 25 on every later page of the three documents, and the
  * title header 105 on TEXT (127 on INSIGHTS with a score, 154 on MELODY page 1, where its key line and legend add to it).
  *
  * These are the heights a page assumes until its own header reports. A live `bind:offsetHeight` is taken at whatever width the page is on screen; the sheet is
  * always 816 px wide (`PageFit` scales it), so the live number and these agree, and a first pass with them is the measured pass.
  *
- * Both header components END at their rule (it is the last child, nothing renders below it), so
+ * Both header components end at their rule (it is the last child, nothing renders below it), so
  *     visible gap = window top - (MARGINS.vertical + header height)
  * is exactly `HEADER_GAP` on every page.
  */

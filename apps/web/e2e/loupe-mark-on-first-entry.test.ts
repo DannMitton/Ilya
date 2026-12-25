@@ -1,12 +1,11 @@
 /**
- * Lane 110 (`docs/sessions/brief-code-loupe-mark-on-a-first-entry_r2_2026-12-07.md`): the Loupe keeps its bar when a
- * mark sits over the bar's first entry, and its box on the entry taken.
+ * The Loupe keeps its bar when a mark sits over the bar's first entry, and its box on the entry taken.
  *
  * «Средь шумного бала», bar 11 opens on two eighth rests (`m10-0-1`, `m10-1-8`). The Loupe draws them in its carry
- * panel, the crop between the meter and the body. On the base (`a6ae4644`) a fermata on the first rest became the
- * bar's least music ink, so the head ended on it, the carry panel vanished, and both rests and the fermata fell outside
- * every panel. Separately, with or without the fermata, the box was laid in the body's coordinates and stood about
- * 84 px right of the rest the carry panel draws. Every box here is read off the mounted Loupe, in CSS pixels.
+ * panel, the crop between the meter and the body. A fermata on the first rest must not become the bar's least music ink: the
+ * head would end on it, the carry panel would vanish, and both rests and the fermata would fall outside every panel. The box
+ * must be laid in the coordinates of the panel that draws the entry. Every box here is read off the mounted Loupe, in CSS
+ * pixels.
  *
  *     pnpm --filter @ilya/web exec playwright test --project=chromium loupe-mark-on-first-entry
  */

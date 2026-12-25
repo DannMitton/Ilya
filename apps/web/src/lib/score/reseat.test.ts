@@ -1,22 +1,11 @@
 /**
- * N.112 increment 2, AMENDED BY N.113a. The seats follow the diff.
+ * The seats follow the diff (Dann 2026-09-07): a deletion vacates its notes and moves nothing else, an insert takes open notes
+ * only and never pushes the tail, and a replacement takes the notes the old word vacated. *"I expected the mnogo to disappear
+ * without affecting the other text underlays."*
  *
- * **RULED BY DANN 2026-09-07 on his walk of `e1bcb67`**, reversing the desk
- * default this file was written to: a deletion vacates its notes and moves
- * NOTHING else, an insert takes OPEN notes only and never pushes the tail, and
- * a replacement takes the notes the old word vacated. His words: *"I expected
- * the mnogo to disappear without affecting the other text underlays."*
- *
- * Six expectations below were written for the slide and are rewritten here
- * rather than deleted, so the ruling reads against what it replaced.
- *
- * THE SHAPE OF THESE TESTS. A poem's words, a queue built from them by hand,
- * and a line of note ids. The queue is hand-built for the same reason
- * `pairings.test.ts` hand-builds its own: the rule under test is the re-seat,
- * and routing it through `processText` would test the syllabifier instead.
- *
- * The words are the alias's own, `Ком-нат-ка тес-на-я ти-ха-я ми-ла-я`, so a
- * failure reads against the file Dann walks.
+ * The shape of these tests: a poem's words, a queue built from them by hand, and a line of note ids. The queue is hand-built
+ * because the rule under test is the re-seat, and routing it through `processText` would test the syllabifier instead. The
+ * words are `Ком-нат-ка тес-на-я ти-ха-я ми-ла-я`.
  */
 import { describe, expect, it } from 'vitest';
 import { reseatByDiff } from './reseat';
@@ -301,20 +290,10 @@ describe('reseatByDiff', () => {
 		expect(line(original, IDS).slice(0, 2)).toEqual(['раз', 'два']);
 	});
 
-	/* ── The walk defect on `b191867`, Dann 2026-09-07 (memo §9) ──────
-	   On the alias's real state, replacing a word in line 2 seated the new word
-	   on system 1's notes 1 to 5 and left the word it replaced standing. The
-	   anchor for the insert had resolved near the head of the piece.
-
-	   THE CAUSE. `readScoreText` joins a score's whole underlay into ONE line
-	   (`clitic-seat.ts`), so a seat made from the score's own words carries
-	   `lineIndex 0` with a running `wordIndex`. Those coordinates collide with
-	   the poem's first line, and the re-seat consulted the diff BY POSITION
-	   alone, so a score coordinate was read as a poem coordinate: it anchored
-	   the insert, and it was itself rewritten with the poem's word.
-
-	   `origin.word` is the discriminator Dann ruled on 2026-08-13 and it was
-	   never consulted. These four pin that it is now. */
+	/* `readScoreText` joins a score's whole underlay into one line (`clitic-seat.ts`), so a seat made from the score's own words
+	   carries `lineIndex 0` with a running `wordIndex`. Those coordinates collide with the poem's first line, and a lookup by
+	   position alone would anchor an insert near the head of the piece and write the poem's word over the seat. `origin.word`
+	   tells them apart (Dann 2026-08-13), and these four pin it. */
 	const SCORE_ORIGIN = (i: number) => ({ lineIndex: 0, wordIndex: i, slotIndex: 0, word: `w${i}` });
 
 	it('leaves a seat made from the score\'s own words exactly where it stands', () => {

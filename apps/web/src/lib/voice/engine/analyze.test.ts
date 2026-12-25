@@ -1,35 +1,14 @@
 /**
- * N.80: the capture pipeline judges the fry on its best window, not on all 3.5 s.
+ * The capture judges the fry on its best window, not on all 3.5 s.
  *
- * The failure these tests pin is Dann's, 2026-08-23, three [u] takes on the
- * deployed build at `9d314de`. The live gate accepted at 30.3 to 37.8 dB SNR and
- * two takes still came back
- * `{"outcome":"reprompt","reason":"not-fry","failed":["c5_cv"]}`. Level was not the
- * cause. The live gate asks for one regular second; `runCapture` asked `detect()`
- * for a regular 3.5 s. A rounded [u] fry that holds for a second and a half fails
- * the whole-buffer inter-pulse-interval CV and never reaches the extractor.
+ * A rounded [u] fry that holds for a second and a half fails the whole buffer's inter-pulse-interval CV, so `runCapture` shows
+ * the detector and the extractor the longest passing stretch of at least `MIN_STABLE_S` (1.5 s) that `guard()` finds.
  *
- * `guard()` already finds the longest passing stretch of at least MIN_STABLE_S
- * (`MIN_STABLE_S`, 1.5 s) and returns it as `segmentS`. Nothing used
- * it for the fry check. Now `runCapture` shows the detector and the extractor that
- * stretch instead of the whole buffer.
- *
- * Dann's standing condition: no acceptance test may take its expected value from
- * the mechanism under test. So every number asserted below comes from the fixture,
- * which is built here and whose properties are arithmetic on its own pulse
- * schedule:
- *   - the interval CV above 1.0 is computed from the schedule, not read from
- *     `detect()`;
- *   - the 300 Hz that `f1` must land within 30 Hz of is the resonator this file
- *     puts in the signal, not a value the extractor reported;
+ * No acceptance test takes its expected value from the mechanism under test (Dann). Every number asserted below comes from the
+ * fixture, which is built here and whose properties are arithmetic on its own pulse schedule:
+ *   - the interval CV above 1.0 is computed from the schedule, not read from `detect()`;
+ *   - the 300 Hz that `f1` must land within 30 Hz of is the resonator this file puts in the signal;
  *   - 1.5 s is `MIN_STABLE_S`, quoted from `guard.ts`.
- *
- * Control run, performed while this file was written, with the pre-N.80
- * `analyze.ts` swapped back in and this same fixture:
- *   - two-phase buffer: `{"outcome":"reprompt","reason":"not-fry","failed":["c5_cv"]}`
- *   - steady 3.5 s control: `reading`, `confidence: "high"`, f1 298.892 Hz
- * The first line is the defect, reproduced. The second is the proof that the
- * change moves only the case it was written for.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -243,10 +222,7 @@ describe('the confidence tier reads the guard verdict it was given', () => {
 });
 
 describe('the guard says which of its four tests refused a take, and by how much', () => {
-	// N.80 step 2. Three [u] takes on `d491d22` all came back
-	// `{"reading":"Provisional","fullWindow":false,"segmentS":null,"spanS":0}`, and
-	// `c5_cv` never fired. Which of `windowPasses`'s four tests refused them was
-	// not recoverable from anything the engine kept.
+	// Which of `windowPasses`'s four tests refused a take must be recoverable from what the engine keeps.
 
 	it('measures the whole take and names every test the whole take failed', () => {
 		const d = guard(twoPhaseBuffer, SR).diag.full;

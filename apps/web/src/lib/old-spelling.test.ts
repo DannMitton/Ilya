@@ -1,16 +1,11 @@
 /**
- * QUEUE row 25, N.12 increment 2: the old spelling's endings, and the old
- * spelling under the notes. Each test is named for the brief's section 6 item
- * it holds (`docs/sessions/brief-code-old-spelling-endings-and-the-notes_r1_2026-10-02.md`).
+ * The old spelling's endings, and the old spelling under the notes. Each test is named for the brief's section 6 item it
+ * holds (`docs/sessions/brief-code-old-spelling-endings-and-the-notes_r1_2026-10-02.md`).
  *
- * The real dictionary is loaded, as `approval/ipa-corpus.approval.test.ts`
- * loads it, because every rule here is a proposal the dictionary disposes of.
- * The pinned outputs for the words that must not move were recorded on the
- * tree before this row (`cloud-lane` at `18b3b760`, the row 50 commit).
+ * The real dictionary is loaded, because every rule here is a proposal the dictionary disposes of. The words that must not
+ * move have their outputs pinned.
  *
- * The score is Tchaikovsky's op. 38 no. 3 with A. K. Tolstoy's words as
- * Jurgenson printed them in 1878 (public domain), the file of the brief's
- * section 1, kept as a fixture.
+ * The score is Tchaikovsky's op. 38 no. 3 with A. K. Tolstoy's words as Jurgenson printed them in 1878 (public domain).
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

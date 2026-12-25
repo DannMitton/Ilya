@@ -14,19 +14,12 @@
 
 <script lang="ts">
 	/**
-	 * THE CAMERA IN THE FIELD, row 2e, Dann 2026-09-30, on his iPhone: "restore
-	 * the photo glyph in the top right corner of the input field and make it a
-	 * hotspot invoking the mobile device's camera utility". It amends N.108
-	 * increment 4; `IntakePanel.svelte` says why 2026-09-03 does not reach it,
-	 * and mounts this on a coarse pointer (`pointer`, above).
+	 * The camera in the field, on a phone (Dann 2026-09-30): "restore the photo glyph in the top right corner of the input field
+	 * and make it a hotspot invoking the mobile device's camera utility".
 	 *
-	 * Its own hidden input, because `capture` is what asks a phone for the
-	 * camera rather than the photo library, and the one picker must not carry
-	 * it (N.70: no `accept` on a phone, so every kind stays pickable). What the
-	 * camera hands back goes to `onpick`, which is the one picker's own
-	 * handler, so a photograph takes exactly the road a picked picture takes.
-	 *
-	 * The drawing is the old OCR icon's viewfinder, recovered from `8fbc8d7c^`.
+	 * It has its own hidden input, because `capture` is what asks a phone for the camera and not the photo library, and the one
+	 * picker must not carry it. What the camera hands back goes to `onpick`, the picker's own handler, so a photograph takes the
+	 * road a picked picture takes.
 	 */
 	import { t, type Language } from '$lib/i18n';
 

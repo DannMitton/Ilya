@@ -33,7 +33,7 @@ beforeAll(() => {
 });
 afterAll(() => vi.useRealTimers());
 
-/** Today's chain (`InsightsPane.svelte` at `73a637dc`, lines 179 to 206), written out. */
+/** The chain over the first verse alone, written out. */
 function todaysChain(readingScore: ParsedScore, pairings?: PairingMap) {
 	const analysisScore = scoreInPerformanceOrder(readingScore).score;
 	const vowelResolver = withPairedVowel(buildUnderlayResolvers(readingScore, 1, { openSyllabification: false }).vowel, pairings, undefined);

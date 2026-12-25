@@ -4,20 +4,11 @@
 import { type Slot, type Pairing, type PairingMap, pairingFromSlot } from './slot-queue';
 
 /**
- * Mark every blanked event with the EMPTY STRING, in place, without disturbing
- * an event that already has something to say.
+ * Mark every blanked event with the empty string, in place, without disturbing an event that already has something to say.
  *
- * ONE RULE FOR BOTH UNDERLAY CHANNELS, and the walk finding on `c574cf8` is
- * why it is a function rather than two lines in two files. The Cyrillic channel
- * blanked correctly and the IPA channel merely OMITTED the event, which is not
- * the same thing: `staff-renderer.ts` reads
- * `options.ipaPreview?.[ev.id] ?? a?.vowel`, so an omission falls through to
- * the analysis's single sustained vowel and the note drew a stray `ɑ` over a
- * bare Cyrillic cell. Both channels now go through here, so they cannot drift
- * apart again.
- *
- * An EMPTY STRING rather than an absent key, because `??` falls through
- * `undefined` and keeps `''`. That is the whole mechanism, on both lines.
+ * One rule for both underlay channels. `staff-renderer.ts` reads `options.ipaPreview?.[ev.id] ?? a?.vowel`: an absent key
+ * falls through to the analysis's sustained vowel, and the note would draw a stray `ɑ` over a bare Cyrillic cell. `??` keeps
+ * `''`, so an empty string is blank.
  */
 export function applyBlank(
 	out: Record<string, string>,

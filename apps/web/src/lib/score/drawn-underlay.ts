@@ -51,24 +51,15 @@ export function withPairedVowel<E extends { id: string }>(
 }
 
 /**
- * The Cyrillic a pairing puts under each note. Undefined when there is
- * none, so the renderer takes its existing no-op path and an unpaired score
- * renders byte-for-byte as it did before N.55b.
+ * The Cyrillic a pairing puts under each note. Undefined when there is none, so the renderer draws the score's own cells.
  *
- * `blank` IS THE THIRD ANSWER, and N.111 increment 3 is why it exists. The
- * renderer reads `cyrPreview?.[id] ?? ev.syllable?.text ?? ''`
- * (`staff-renderer.ts`), so on a lyric-bearing score an event
- * ABSENT from this record is not blank: it draws the file's own cell. An event
- * mapped to the EMPTY STRING is blank, because `??` keeps an empty string and
- * the renderer's own `if (cyr || ipa)` then draws nothing.
+ * `blank` is the third answer. The renderer reads `cyrPreview?.[id] ?? ev.syllable?.text ?? ''`, so on a score that carries
+ * words an event absent from this record draws the file's own cell. An event mapped to the empty string is blank, because
+ * `??` keeps an empty string.
  *
- * Only a note inside a seated run belongs here, and only while it carries no
- * pairing of its own: the seat moved the text off it, so the file's cell there
- * is stale rather than silent. Dann walked the stale reading on `7875892` as
- * the `ка ка` close and ruled it 2026-09-04. Nothing is written into the map
- * for those notes, because Ilya may claim neither an `empty` note nor a
- * melisma (E.46); the blankness is a fact about the run, not a decision about
- * the note.
+ * Only a note inside a seated run belongs here, and only while it carries no pairing of its own: the seat moved the text off
+ * it, so the file's cell there is stale (Dann 2026-09-04). Nothing is written into the map for those notes, because the
+ * blankness is a fact about the run, not a decision about the note.
  */
 export function pairedCyrillic(
 	map: PairingMap | undefined,

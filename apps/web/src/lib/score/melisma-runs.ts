@@ -126,50 +126,20 @@ export function melismaRuns(map: PairingMap, eventIds: readonly string[]): Melis
 }
 
 /**
- * The notes the singer's own edit emptied, which draw nothing on either line.
+ * The notes the singer's own edit emptied, which draw nothing on either line (Dann 2026-09-07): *"it draws nothing, because
+ * the singer removed the word."* The renderer would otherwise fall through to the file's old word.
  *
- * **RIDER 0, RULED BY DANN 2026-09-07:** *"it draws nothing, because the singer
- * removed the word."* A vacated note drew the engraved file's old word
- * (`memo-n112-text-authoritative_r1_2026-09-07.md` §8), because the renderer
- * falls through to `ev.syllable?.text` for any event the preview does not name.
+ * There are two regions, and only one is gated:
  *
- * **IT WAS `vacatedTail` UNTIL N.113a, AND THE TAIL WAS NEVER THE WHOLE OF
- * IT.** Two things forced the widening, both from Dann's walk of `e1bcb67`:
+ * - Inside the run, between the first seated note and the last, an undecided note is always vacated. Nothing can be waiting
+ *   to fill it, because the run has already passed it, and a syllable a melisma pushed off the end must not change that.
+ * - Outside the run, before the first seat or after the last, an undecided note is vacated only when the queue is exhausted.
+ *   With slots still unplaced, a note past the last seat is one the hand has not reached, and blanking it would take away the
+ *   file's words while the singer is still working from them.
  *
- * 1. **His deletion ruling.** A deletion now vacates its own notes and moves
- *    nothing else (`reseat.ts`), so a vacated note is usually in the MIDDLE of
- *    the seated run rather than past the end of it. The old function looked
- *    only past the last seat and would have found nothing to blank at all.
- * 2. **The defect he walked.** With a melisma having pushed one syllable off
- *    the end, deleting `много` left the last note reading `ка ка` on both
- *    lines. The gate is `queueExhausted`, the displaced syllable left one slot
- *    unplaced, so the gate read false and the vacated notes kept the file's
- *    words. A pending displacement must not be able to make the gate lie about
- *    a note inside the run.
- *
- * **SO THERE ARE TWO REGIONS, and only one of them is gated.**
- *
- * - **INSIDE the run**, between the first seated note and the last, an
- *   undecided note is vacated ALWAYS, with no gate at all. That is Dann's own
- *   ruling of 2026-09-04, on the `ка ка` close he walked then: inside a seated
- *   run an undecided note draws nothing and must not draw the file's stale
- *   cell. Nothing can be waiting to fill it, because the run has already
- *   passed it.
- * - **OUTSIDE the run**, before the first seat or after the last, an undecided
- *   note is vacated only when the queue is exhausted. **That gate is a DESK
- *   DEFAULT of 2026-09-07 and it stands unchanged.** With slots still
- *   unplaced, a note past the last seat is one the hand has not reached, and
- *   blanking it would take away the file's words while the singer is still
- *   working from them, which is the affordance N.111's hand relies on.
- *
- * The alternative considered and NOT taken, twice now: blank every bare note
- * unconditionally. It fixes the same walk and breaks the hand.
- *
- * WHAT IS STILL NOT COVERED, and it is named rather than hidden: with a
- * melisma having displaced a slot, deleting the poem's FIRST word leaves the
- * head notes outside the run with the gate shut, so they keep the file's
- * words. Closing that needs a gate that can tell a seat the singer SPENT from
- * one that is waiting, and no derived value can see the difference.
+ * Not covered: with a melisma having displaced a slot, deleting the poem's first word leaves the head notes outside the run
+ * with the gate shut, so they keep the file's words. Closing that needs a gate that can tell a seat the singer spent from one
+ * that is waiting, and no derived value can see the difference.
  */
 export function vacatedNotes(
 	map: PairingMap,

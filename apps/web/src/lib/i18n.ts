@@ -424,41 +424,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'correct.tsToEnd': { en: 'To the end of the song', fr: 'Jusqu’à la fin du chant' },
 	'correct.tsRebar': { en: 'Rebar the notes', fr: 'Redistribuer les notes' },
 	'correct.tsRebarHelp': { en: 'Moves notes across barlines to fill bars of the new time signature, tying any note that crosses one.', fr: 'Déplace les notes d’une mesure à l’autre pour remplir les mesures du nouveau chiffrage, en liant toute note qui franchit une barre de mesure.' },
-	// ── N.111, the clitic seat ───────────────────────────────
-	//    A vowelless clitic the file seated alone on a sung pitch, and what
-	//    Ilya did about it.
-	//
-	//    REWORDED 2026-09-04 ON DANN'S RULING, on his walk of `7875892`. The
-	//    five keys these replace asked a question and named a button: `в sits
-	//    alone on a note.` / `Seat it with бью?` / `%s notes move.` / `One note
-	//    moves.` / `Seat`. Ilya seats automatically now, so there is nothing to
-	//    ask and no button to press. His words: "I swear to you: no vowelless
-	//    word in Russian can carry its own duration. You are complicating
-	//    things for the user with a situation that is impossible in music
-	//    notation." The station STATES what Ilya did, in one sentence, with
-	//    Undo, and asks nothing.
-	//
-	//    ONE SENTENCE MEANS ONE KEY, so these two carry three placeholders and
-	//    two respectively, filled left to right. That is a departure from the
-	//    dictionary's one-`%s` habit and it is deliberate: a sentence split
-	//    across three entries cannot be translated, because a translator cannot
-	//    reorder its clauses. POSITIONAL `%s` CANNOT BE REORDERED EITHER, so
-	//    the French may want this restructured; that is part of what is owed.
-	//
-	//    FRENCH IS OWED, and these three carry the ENGLISH IN BOTH SLOTS for the
-	//    reason the N.108 block above gives: `t()` prints `[MISSING: key]` for
-	//    an absent variant, which would put that literal in a French singer's
-	//    drawer. That is not a translation. The words a French singer needs
-	//    here are Dann's to rule.
-	//
-	//    UNUSED SINCE N.108-5, ALL THREE. RULED BY DANN 2026-09-04 on his walk
-	//    of `c574cf8`: *"I'm not crazy about the idea of that courtesy warning
-	//    we give about Ilya having concatenated a clitic... I think it's
-	//    unnecessary."* The sentence and its Undo left Corrections and the
-	//    loupe dock, and `CliticSeat.svelte` was deleted with them. Ilya still
-	//    seats, at ingest, and says nothing. Kept in place and not deleted on
-	//    his instruction, the same treatment N.108 increments 2 and 4 gave
-	//    their retired strings above.
+	// ── The clitic seat ──
+	//    Drawn by nothing: Ilya seats a clitic at ingest and says nothing about it (Dann 2026-09-04: *"I think it's
+	//    unnecessary."*). Kept in place on Dann's instruction.
 	'clitic.seated':               { en: '%s cannot take a note of its own, so Ilya seated it with %s and moved %s notes.', fr: '%s ne peut pas avoir de note à lui seul, alors Ilya l\u2019a placé avec %s et a déplacé %s notes.' },
 	'clitic.seatedOne':            { en: '%s cannot take a note of its own, so Ilya seated it with %s and moved one note.', fr: '%s ne peut pas avoir de note à lui seul, alors Ilya l\u2019a placé avec %s et a déplacé une note.' },
 	'clitic.undo':                 { en: 'Undo',                          fr: 'Annuler' },
@@ -512,22 +480,13 @@ const strings: Record<string, Record<Language, string>> = {
 	// The same tag where the page's systems cannot be read. NOT ESTABLISHED
 	// beats an invented system number.
 	'loupe.measureTagShort':       { en: 'm.\u00a0%m',                    fr: 'mes.\u00a0%m' },
-	// THE LOCATOR'S SECOND LINE, N.113b item 2, ruled by Dann 2026-09-08 on his
-	// walk of `00149c3`: the tag gains a line naming the taken note, its beat in
-	// the measure, and its duration. These two keys are the beat clause alone;
-	// the pitch and the duration beside it are the dock's own parts
-	// (`+page.svelte`'s `readoutLine`), so the loupe and the dock say a
-	// duration in the same words.
+	// The Loupe's locator, second line: the taken note, its beat in the measure, and its duration (Dann 2026-09-08). These two
+	// keys are the beat clause alone.
 	//
-	// COMPOUND METRE IS IN THE NUMBER, not in the string: `entry.ts`'s `beatAt`
-	// counts 6/8 as two beats of a dotted quarter, so `%b` is already the beat
-	// a singer would count. `%p` is the pulse inside it, and its clause appears
-	// only where the note is off the beat.
-	//
-	// RULED by Dann 2026-09-16 (`docs/sessions/spec-loupe-french_r1_2026-09-14.md`):
-	// « temps » and « division » are the desk's proposal from its own prior on
-	// French music terminology, ratified rather than adopted from a source read
-	// that session. « division » names what `entry.ts` counts: one pulse is
+	// Compound metre is in the number, not in the string: `entry.ts`'s `beatAt` counts 6/8 as two beats of a dotted quarter, so
+	// `%b` is already the beat a singer would count. `%p` is the pulse inside it, and its clause appears only where the note is
+	// off the beat. « temps » and « division » are ratified (Dann 2026-09-16,
+	// `docs/sessions/spec-loupe-french_r1_2026-09-14.md`); « division » names what `entry.ts` counts: one pulse is
 	// `1 / division` of a beat.
 	'loupe.beat':                  { en: 'beat %b',                      fr: 'temps %b' },
 	'loupe.beatPulse':             { en: 'beat %b, pulse %p',            fr: 'temps %b, division %p' },
@@ -982,8 +941,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// English (the review's) and its French are RATIFIED by Dann 2026-10-16
 	// 19:54 to 20:11.
 	'intake.placeholderLyrics':  { en: 'Your score\'s sung words appear here. You can also paste or type them.', fr: 'Les paroles chantées de votre partition s’affichent ici. Vous pouvez aussi les coller ou les saisir.' },
-	// THE QUESTION ASKED BEFORE A POEM PAGE REPLACES A POEM, on the page's one
-	// replace dialog (`askToReplace`, safe answer last; ruling default 9). Both
+	// The question asked before a poem page replaces a poem, on the page's one replace dialog, safe answer last. Both
 	// languages RATIFIED by Dann 2026-10-16 19:54 to 20:11, the body again 2026-12-25 04:13 UTC.
 	'intake.poemReplace.title':   { en: 'Replace the poem?', fr: 'Remplacer le poème?' },
 	'intake.poemReplace.body':    { en: 'Ilya found a poem in your file, but you already have one in POEM. If you replace it, Ilya can’t bring the old one back. To save a copy first, please choose Keep the poem, copy it, then add your file again.', fr: 'Ilya a trouvé un poème dans votre fichier, mais vous en avez déjà un dans POÈME. Si vous le remplacez, Ilya ne pourra pas rétablir l’ancien. Pour en garder d’abord une copie, veuillez choisir Conserver le poème, le copier, puis ajouter de nouveau votre fichier.' },
@@ -1476,18 +1434,10 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.capture.toast': { en: 'The room sounds a little lively. Your sample is still good, but a quieter space would help.', fr: 'La pièce sonne un peu réverbérante. Votre échantillon reste bon, mais un endroit plus silencieux aiderait.' },
 	'calib.capture.toastDismissAria': { en: 'Dismiss', fr: 'Fermer' },
 
-	// ── Vowel names (N.35) ────────────────────────
-	//    Mitton (2020) §4.6's speakable nicknames, moved out of
-	//    Pacifier.svelte, where they were English-only. Keyed by IPA
-	//    glyph, as the old SPOKEN_NAME Record<Vowel, string> was.
-	//    [o] and [u] were bare letters until Dann named them on
-	//    2026-08-12: Russian-o after Grayson (2012) Appendix K, 'The
-	//    Story of /o/', already cited at LearnContent.svelte;
-	//    cardinal-u to parallel cardinal-i and stand off horseshoe-u.
-	//    FIVE of the French forms are the tree's own, not coinages:
-	//    i vélaire and e fermé (LearnContent.svelte), e ouvert,
-	//    a clair and a sombre (GuideContent.svelte). The other five
-	//    are proposals Dann ratified on 2026-08-12.
+	// ── Vowel names ── Mitton (2020) §4.6's speakable nicknames, keyed by IPA glyph. [o] and [u] named by Dann 2026-08-12:
+	//    Russian-o after Grayson (2012) Appendix K, 'The Story of /o/', cited at LearnContent.svelte; cardinal-u to parallel
+	//    cardinal-i and stand off horseshoe-u. Five of the French forms are LEARN's and GUIDE's own: i vélaire, e fermé,
+	//    e ouvert, a clair, and a sombre. The other five RATIFIED by Dann 2026-08-12.
 	'vowel.name.i': { en: 'cardinal-i', fr: 'i cardinal' },
 	'vowel.name.e': { en: 'close-e', fr: 'e fermé' },
 	'vowel.name.ɪ': { en: 'smallcaps-i', fr: 'i petite capitale' },
@@ -1844,26 +1794,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'binder.err.damaged': { en: 'Ilya can’t read this file, because it’s damaged. If you still have the songs, please export them again.', fr: 'Ilya ne peut pas lire ce fichier, car il est endommagé. Si vous avez toujours les chants, veuillez les exporter de nouveau.' },
 	// A file Ilya could not MAKE; it said `damaged` before, about a file that did not exist.
 	'binder.err.notMade': { en: 'Ilya couldn’t make your export file. Please try again.', fr: 'Ilya n’a pas pu créer votre fichier d’exportation. Veuillez réessayer.' },
-	// N.67 step 5, the remainder. Dann's ruling 2026-08-18: AN IMPORT ADDS SONGS
-	// AND NEVER TOUCHES THE SONG YOU ARE IN, so `import.title` and `import.body`
-	// are RETIRED. They warned that importing would destroy the open song, which
-	// was true when there was only ever one song to destroy; songs have been
-	// plural since cb7a15a and the warning became a lie about what the button
-	// does. The only question an import now raises is the id collision below.
+	// Importing. An import adds songs and never touches the song you are in (Dann 2026-08-18), so the only question it raises is
+	// the id collision below. The dates are ISO, YYYY-MM-DD, as `placeholderName` sets them: they read the same in both
+	// languages. The first %s is the singer's own copy, the second is the file's.
 	//
-	// Design §5, the three answers. Shown to Dann and APPROVED 2026-08-18 before
-	// a line of it was written into the tree. Nothing is coined: 'chant' is
-	// ratified across binder.*, replace.*, and songs.*, and every other word is
-	// ordinary French. No colon, question mark, or exclamation, so this adds no
-	// hard-space site. THE DATES ARE ISO, YYYY-MM-DD, which is the precedent
-	// `placeholderName` already sets: it reads the same in both languages and
-	// cannot be misread as a different day. First %s is the singer's own copy,
-	// second is the file's.
-	// ILYA 2027 (Dann's approval 2026-12-10): this export now carries the
-	// singer's voices, personal glossary, and IPA preferences beside every song
-	// (`library/backup.ts`), so "all songs" undersold it. RULED BY DANN
-	// 2026-12-10; it was 'Export all songs' / 'Exporter tous les chants'.
-	// Lane 184: songs the browser refused to read, left out of the file. RULED BY DANN 2026-12-23.
+	// The export carries the singer's voices, personal glossary, and IPA preferences beside every song (`library/backup.ts`;
+	// Dann 2026-12-10). The songs the browser refused to read, left out of the file: Dann 2026-12-23.
 	'binder.unreadOne': { en: 'This export is missing one song that Ilya couldn’t read. To include it, please reload Ilya and export again.', fr: 'Il manque à cette exportation un chant qu’Ilya n’a pas pu lire. Pour l’inclure, veuillez recharger Ilya et exporter de nouveau.' },
 	'binder.unreadMany': { en: 'This export is missing %s songs that Ilya couldn’t read. To include them, please reload Ilya and export again.', fr: 'Il manque à cette exportation %s chants qu’Ilya n’a pas pu lire. Pour les inclure, veuillez recharger Ilya et exporter de nouveau.' },
 	'binder.exportAll': { en: 'Export everything', fr: 'Tout exporter' },
@@ -2828,8 +2764,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.guide.licences': { en: 'Licences and Acknowledgements', fr: 'Licences et remerciements' },
 	'toc.guide.mitton-note': { en: "Builder's Note", fr: 'Mot du cr\u00e9ateur' },
 
-	// ── Labels moved out of components (consistency batch 1, step 1) ──
-	//    Each was a language ternary typed into the component. Words verbatim.
+	// ── Labels ──
 	'app.title':                   { en: 'Ilya: sung Russian made easier', fr: 'Ilya\u00a0: le russe chanté, simplifié' },
 	'console.selectWord':          { en: 'Select a word on the page to analyse it here.', fr: 'Sélectionnez un mot sur la page pour l’analyser ici.' },
 	'inspector.spot.reduction':    { en: 'Spot reduction',               fr: 'Réduction ponctuelle' },

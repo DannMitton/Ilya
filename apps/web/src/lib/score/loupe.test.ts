@@ -361,18 +361,11 @@ describe('nearestTarget, bounded', () => {
 });
 
 
-// ── N.104 reopened: the head carries the whole clef and key ──────────
+// ── The head carries the whole clef and key ──
 //
-// Dann walked `e347311` and raised the loupe on the second and third drawn
-// bars of the engraved Without Sun song 1. Both heads showed clef, key, a
-// whole rest, and then the held measure's notes, on a rest that is in neither
-// measure. Measuring that found a second fault of the same rule: the head was
-// bounded at a hit rectangle, which begins at the midpoint BEFORE its note at
-// x = 56, and the key signature's second sharp is drawn at 56.01, so six of
-// the seven systems showed one sharp where the page has two.
-//
-// Dann ruled the one rule in, 2026-08-29: the head ends at the leftmost ink
-// the music draws. `MUSIC_INK` is the discriminator; this is its arithmetic.
+// The head ends at the leftmost ink the music draws (Dann 2026-08-29), and `MUSIC_INK` tells music from clef and key; this is
+// its arithmetic. A head bounded at a hit rectangle would cut the key signature: the rectangle begins at the midpoint before
+// its note, x = 56, and the second sharp is drawn at 56.01.
 describe('the head’s bound', () => {
 	it('stops at the leftmost ink where the music opens with a note', () => {
 		// System 3 of that document: the notehead is drawn at 72.5, and the hit
@@ -424,23 +417,12 @@ describe('the head’s bound', () => {
 	});
 });
 
-// ── THE WINDOW BEGINS WHERE THE HEAD ENDS ────────────────────────────────
+// ── The window begins where the head ends ──
 //
-// Dann walked `510a280` on 2026-09-01 and found the loupe drawing THREE
-// sharps in a two-sharp key signature, on m. 4 and m. 7 of the engraved
-// Without Sun song 1. Five gates passed and none of them could have seen it.
-//
-// The cause is a coupling nobody had written down. Until 2026-08-29 the head
-// was bounded on `Math.min(...allHits)`, which is the same quantity
-// `measureWindow` opens on, so the head's right edge and the window's left
-// edge were ONE number by construction and an overlap was impossible. Moving
-// the head onto the music's ink broke that, and on a measure that opens a
-// system the window still opens at the leftmost hit rectangle, x = 56, while
-// the head now runs to 63.53 or beyond. Both crops held the second sharp's
-// ink at 56.01 to 61.25 and both drew it.
-//
-// These pin the coupling, so the two cannot silently diverge again. The
-// numbers are MEASURED off the rendered page on 2026-09-01, before and after.
+// The head ends on the music's ink, and on a measure that opens a system the window would open at the leftmost hit rectangle,
+// x = 56, while the head runs to 63.53 or beyond: both crops would hold the second sharp's ink, at 56.01 to 61.25, and the
+// Loupe would draw three sharps in a two-sharp key. These pin the two edges to each other. The numbers were measured off the
+// rendered page (2026-09-01).
 describe('the window clipped to the head', () => {
 	it('opens the window where the head stops, on a measure that opens a system', () => {
 		// m. 4, system 2. The head runs to 63.53 and the window opened at 56,

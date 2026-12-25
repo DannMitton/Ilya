@@ -1,51 +1,16 @@
 /**
- * The INSIGHTS byte baseline.
- *
- * No INSIGHTS baseline existed: `melody/strophic-byte-baseline.test.ts` hashes MELODY. This test hashes the
- * list of blocks INSIGHTS paginates (`singerBlocks`, `singer-blocks.ts`) for every tracked one-verse
- * `.musicxml`, in English and French, for two voices:
+ * The INSIGHTS byte baseline (`melody/strophic-byte-baseline.test.ts` is MELODY's). It hashes the list of blocks INSIGHTS
+ * paginates (`singerBlocks`, `singer-blocks.ts`) for every tracked one-verse `.musicxml`, in English and French, for three voices:
  *
  * - (a) `none`: no voice type and no samples. The pane then has no measured voice and prints its silence.
  * - (b) `bass`: the bass placeholder profile (declared type, nothing sung, nothing typed).
  * - (c) `sung`: ten sung vowels (the set `placeholder-profile-pages.test.ts` uses), no voice type, nothing typed.
- *   Added by the desk's answer to Step 0 (2026-12-08) and hashed on the merged base (`3c58db1c`) before any change.
  *
- * The chain is `InsightsPane.svelte`'s ("The chain, as `MarkupPane` runs it", and "The blocks"), with no
- * intake, no key ruler, no octave or tempo choice, and the shipped dictionary loaded. The committed file is
- * `insights-blocks-baseline.json`, written on the lane's base commit (`974eee9e`, `Shane`) by running this test
- * with `UPDATE_INSIGHTS_BASELINE=1`. After the acoustic-events build, every (a) hash is unchanged; a (b) hash
- * may move only where the new items print, and the lane lists each one.
+ * The chain is `InsightsPane.svelte`'s, with no intake, no key ruler, no octave or tempo choice, and the shipped dictionary
+ * loaded. The committed file is `insights-blocks-baseline.json`; `UPDATE_INSIGHTS_BASELINE=1` writes it again.
  *
- * LANE 148 (2026-12-14) retook the file for fix 4 (Dann's ruled line for a page with no measured voice): exactly the 426 `none`
- * hashes moved, and every other hash held.
- * STEP 1 (2026-12-09) retook the file after the build. Every (a) hash held; 24 (b) and 24 (c) hashes
- * moved, each by added `event` blocks only (no comment left, none moved behind "more"). The Step 1 report lists
- * them with the added text. `LANE120_DUMP=<dir>` writes each key's blocks as JSON, for such a comparison.
- *
- * QUEUE ROW 130 (2026-12-14) retook the file. Every (a) hash held; 24 (b) and 10 (c) hashes moved, all in
- * acoustic-event notes: a question whose citation repeats the sentence before it prints it once (item D), each such
- * note carries `dashed`, and two (b) notes drop a placeholder sentence an earlier note had printed for the same
- * vowels. None of these voices types passaggi, so no note comment fires here: the explain-once change to the
- * comments themselves is shown by the lane's own probe (`insights/row-130/` in the project files).
- *
- * LANE 162 (2026-12-16, VOICE seven core vowels) retook the file. All 426 `none` hashes moved by the no-voice line (C14, RATIFIED
- * 18:37 UTC); all 426 `bass` hashes moved by the voice-type view's ratified strings (C1 lede, C13 caption "where each vowel changes timbre
- * in a bass voice", no synthetic-value sentence in a voice-type view); 26 `sung` hashes moved by the caption alone (C13 complete form,
- * "where each vowel changes timbre in your voice"). Checked by `LANE120_DUMP` on the tree.
- * Then the French range sweep (« étendue » for her range, « ambitus » for the score's; Dann 2026-12-16 18:34 UTC) moved 11 `bass` French
- * hashes, each by « près du sommet de votre étendue » alone. Checked by `LANE120_DUMP` against the dump before the sweep.
- * LANE 169 (Grayson rulings, 2026-12-18) moved 24 hashes, the Tchaikovsky and Sunless scores only: vowel time shares and their
- * seconds ("4 s to 4 s" to "3 s to 4 s"), because post-stress я, -ся, and ча now read [ɪ] or [ɑ]. No other string moved.
- * Checked by `LANE120_DUMP` on base 3c484a08 and the tree.
- * 2026-12-25: exactly the 426 `none` hashes moved, because a page with no voice no longer prints NOTES: its one line repeated the opening.
- * LANE 180 (2026-12-21) moved 28 hashes, 22 (b) and 6 (c): the bass's "These notes also sit near the top of your range" (and
- * its French) drops where no range is typed, and the pre-1918 «въ моемъ» in the Tchaikovsky scores now reads моём, so their vowel time
- * shares and seconds move. No other string moved. Checked by `LANE120_DUMP` on the tree and on the tree with those two files at 8fdba4b6.
- * LANE 181 (homograph defaults, 2026-12-22) moved 16 hashes, 8 (b) and 8 (c), the four Tchaikovsky op. 38 no. 3 scores only: моря now
- * reads мо́ря, so vowel time shares and seconds move. Checked by `LANE120_DUMP` on base 9fb9ddce and the tree.
- *
- * RETAKEN 2026-12-25: a time whose two ends read the same prints one figure ("3 s", not "3 s to 3 s"), so the vowel rows'
- * text moves there and nowhere else. Checked by `LANE120_DUMP` on base a49f4846 and the tree.
+ * Before writing it again, list each hash that moves and why: `LANE120_DUMP=<dir>` writes each key's blocks as JSON, on the
+ * tree and on its base, for the comparison. The commit that writes the file says what moved.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';

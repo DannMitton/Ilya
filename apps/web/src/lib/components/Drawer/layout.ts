@@ -1,40 +1,16 @@
 /**
- * layout.ts — WHERE THE DESK ENDS AND THE PHONE BEGINS.
+ * Where the desk ends and the phone begins (Dann 2026-09-02): "Desk, at every width where the 520 px drawer and the paper
+ * both fit ... Below that width the layout is the phone's." So the breakpoint is a sum of the widths the desk holds side by
+ * side, 1400:
  *
- * N.108 increment 1a, ruled by Dann 2026-09-02 on his walk of `2c1cecf`:
- * "Desk, at every width where the 520 px drawer and the paper both fit: no
- * pull, no chevron, no collapsed state; the drawer is always present. Below
- * that width the layout is the phone's."
+ * - `DRAWER_WIDTH` 520 is the drawer's ruled width (the page's `drawerWidth`, which widens only for the word card).
+ * - `SHEET_WIDTH` 816 is `PAGE_SIZES.letter.width` in `$lib/page-config.ts`. The sheet does not shrink on the desk: `PageFit`
+ *   scales only when `fit` is true, and `fit` is this very test.
+ * - `DESK_PADDING` 32 is `.main-content`'s `padding: 2rem`, spent on both sides of the sheet.
  *
- * SO THE BREAKPOINT IS NOT A ROUND NUMBER ANY MORE, IT IS AN ARITHMETIC. It
- * was 768, a number with no relation to anything this app draws; it is now
- * the sum of the three widths the desk has to hold side by side, and it moves
- * on its own if any of the three ever moves. Dann estimated "about 1340 px"
- * and asked for the measured figure. It is 1400.
- *
- * WHY EACH TERM IS WHAT IT IS:
- *
- * - `DRAWER_WIDTH` 520 is the drawer's ruled width (`+page.svelte`'s
- *   `drawerWidth`, which widens only for the Inspector and falls back here).
- * - `SHEET_WIDTH` 816 is `PAGE_SIZES.letter.width` in `$lib/page-config.ts`,
- *   which `TitlePage` sets as an inline pixel width. THE SHEET DOES NOT
- *   SHRINK ON THE DESK: `PageFit` scales only when `fit` is true, and `fit`
- *   is this very test, so above the breakpoint the page is 816 px or it is
- *   clipped. That is what "stop fitting" means and it is why the sum is
- *   exact rather than approximate.
- * - `DESK_PADDING` 32 is `.main-content`'s `padding: 2rem`, spent on both
- *   sides of the sheet.
- *
- * THE THREE NUMBERS ARE COPIED, NOT IMPORTED, and that is a real cost: this
- * file is plain TypeScript so vitest can reach it in the `node` environment,
- * and the two it would import from are a Svelte component's inline style and
- * a stylesheet's `2rem`. Neither can be read from here. The test beside this
- * file pins the sum, so a change to any of the three that forgets this file
- * fails a gate rather than a walk.
- *
- * THE CSS CANNOT IMPORT IT EITHER. Every `@media` that switches layout carries
- * `1399px` as a literal and names this file. There is no custom-media syntax
- * in the browsers this ships to.
+ * The three numbers are copied, not imported: this file is plain TypeScript so that vitest can reach it, and two of them live
+ * in a component's inline style and a stylesheet. The test beside this file pins the sum. The CSS cannot import it either:
+ * every `@media` that switches layout carries `1399px` as a literal and names this file.
  */
 
 import { PAGE_SIZES } from '$lib/page-config';

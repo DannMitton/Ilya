@@ -288,13 +288,8 @@
 			{/snippet}
 		</IntakeViews>
 
-		<!-- ── THE HINT IS THE FIELD'S CAPTION. N.114a, RULED BY DANN
-		     2026-09-09 walking `3765314`: it moves from the foot of the frame,
-		     under Choose a file, to sit directly under the textarea and above
-		     the receipts. The copy is `intake.dropHint` unchanged in both
-		     languages, and so is its type: it says what a file dropped on the
-		     field will do, so it reads where the field is rather than three
-		     controls later. Choose a file did not move. -->
+		<!-- The hint is the field's caption, under the textarea and above the receipts (Dann 2026-09-09): it says what a file
+		     dropped on the field will do, so it reads where the field is. -->
 		{#if score}
 			<p class="intake-drop-hint">{t('intake.dropHint', language)}</p>
 		{/if}

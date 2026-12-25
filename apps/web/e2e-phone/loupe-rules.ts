@@ -29,10 +29,9 @@ export interface Derivation {
 	ms: number;
 	worst: number;
 	/**
-	 * INFERRED, NOT LOGGED: `deriveMinGap` returns `converged: false` only where
-	 * the ceiling itself stays under the floor, and every `converged: true`
-	 * return carries a worst of at least the floor (`loupe-render.ts:126-149`),
-	 * so converged is exactly worst >= 44 less the float guard.
+	 * Inferred, not logged: `deriveMinGap` (`loupe-render.ts`) returns `converged: false` only where the ceiling itself stays
+	 * under the floor, and every `converged: true` return carries a worst of at least the floor, so converged is exactly
+	 * worst >= 44 less the float guard.
 	 */
 	convergedInferred: boolean;
 	/** The warn line's pairs, where one followed. */

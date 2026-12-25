@@ -235,31 +235,14 @@ function sameOrder(a: readonly string[], b: readonly string[]): boolean {
 }
 
 /**
- * THE STORED SHAPE CARRIES ITS OWN VERSION. N.108 increment 1a.
+ * The stored shape carries its own version.
  *
- * Ruled by Dann 2026-09-02 on his walk of `2c1cecf`: the migration "lands
- * every singer on the opening state once: drop the old set, write the empty
- * array, so nothing is open except the intake." His own drawer had come back
- * with Repertoire and Analysis open and pushed the Score markup group off the
- * bottom, which is the defect this closes.
+ * When the drawer's map changes, every singer lands on the opening state once (Dann 2026-09-02). "Once" needs a mark: a bare
+ * array of ids cannot say whether an earlier Ilya wrote it or the singer's hand did, so the version is stored beside the set.
+ * A bare array is version 0.
  *
- * WHY A VERSION AND NOT JUST AN EMPTY ARRAY, and this is the whole reason the
- * shape changed. "Once" needs a mark. After increment 1 a returning singer's
- * key already holds NEW ids, `["repertoire","analysis"]`, and a bare array
- * cannot say whether that was written by increment 1 or by the singer's own
- * hand five seconds ago. Reset every boot and no station could ever stay open;
- * reset only sets holding OLD ids and Dann's own drawer is not reset, which is
- * the one case he reported. So the SHAPE is the mark: a bare array is what
- * every build before 1a wrote, and an object is what 1a writes.
- *
- * IT IS STILL ONE KEY AND ONE SAVE SITE. N.27 is open and no second silent
- * save may enter; `#write` below is the same single writer it has always been,
- * and the only thing that changed is the bytes it puts there.
- *
- * AN UNRECOGNISED OR CORRUPT VALUE FALLS BACK AND DOES NOT THROW (§B.4), the
- * pattern N.73 S3 ship two established for `ilya:activeTab` in
- * `restoreSurface`. A corrupt value reads as version 0, so it is reset with
- * everything else rather than being trusted.
+ * An unrecognized or corrupt value falls back and does not throw: it reads as version 0, so it is reset with everything else.
+ * One key and one writer (`#write`).
  */
 export const OPEN_STATIONS_VERSION = 4;
 
@@ -281,14 +264,8 @@ export function carryVersion3(stored: readonly string[]): string[] {
 	);
 }
 
-/* VERSION 3 IS N.115, and it is the same device for the same reason. The MAP
-   changed: the four bands became doors and took ids, `metadata` stopped being
-   a door at all, and a version 2 set names none of the bands. Read one forward
-   unchanged and a returning singer meets four shut bands with nothing under
-   them, which is the state Dann's walk of `2c1cecf` called the defect. So
-   every set below 3 lands on `FIRST_RUN_STATIONS` once, exactly as every set
-   below 2 landed on the empty array once, and the mark is the version rather
-   than the shape this time because the shape already carries one. */
+/* A set below version 3 names none of the bands, so a returning singer would meet four shut bands with nothing under them.
+   Every such set lands on `FIRST_RUN_STATIONS` once. */
 
 /** What a stored value turned out to be. */
 export interface StoredOpenSet {

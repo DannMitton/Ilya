@@ -1,14 +1,7 @@
 /**
- * A9 done-when 5 (`docs/sessions/brief-code-a9-insights-by-verse_r2_2026-12-07.md`): MELODY's pages of every
- * strophic fixture are byte-identical to the lane's base (`Shane` `73a637dc`), in English and in French. The lane
- * lifted the later verse's view and resolvers into `$lib/analysis/verse-resolvers.ts`; `strophic-byte-baseline.test.ts`
- * guards the one-verse scores and names these fixtures as not in its baseline, so this file pins them. The hashes
- * were taken on the base with the call that file makes. Lane 114 (A8, 2026-12-08) re-took four, each of which draws one
- * printed slur that A8's cubic and height law redraw: strophic-repeat, strophic-repeat-grace, strophic-repeat-key, and
- * strophic-repeat-meter (`docs/sessions/report-cloud-lane-114-a8-slur-peak_r2_2026-12-08.md`). Lane 159 (Grayson pp. 102-103, и after a hard
- * final reads [ɨ]) re-took two, whose «туман и» now prints [ɨ]: strophic-stacked and strophic-volta-23.
- * The verse label's squircle and lower seat (Dann, 2026-12-02 20:09) re-took the nine that draw a label.
- * Lane 198 (c-D6) re-took strophic-repeat-grace: drawn without the music font, as here, a lone grace note keeps its flag.
+ * MELODY's pages of every strophic fixture, pinned byte for byte in English and in French. `strophic-byte-baseline.test.ts`
+ * guards the one-verse scores and names these fixtures as not in its baseline. The hashes are written out here: a change to
+ * one is a change to a page, and its commit says why.
  */
 import { describe, expect, it } from 'vitest';
 import { pageHash, STROPHIC_FIXTURES } from './page-hash.support';

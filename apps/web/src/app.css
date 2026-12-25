@@ -415,9 +415,9 @@ body {
 		line-height: 1.5;
 	}
 
-	/* THE LAST SHEET BREAKS NOWHERE. `:last-child` alone missed MELODY's last sheet: MarkupPane draws a zero-height wrapper after the sheets
-	   (`MarkupPane.svelte:1047`, the notes measurer), so the sheet was not its parent's last child, kept `break-after: page`, and Chromium printed a blank
-	   page after it (print-pages.test.ts; closing polish lane, step 12). `:last-of-type` is the last `article`, whatever follows it. */
+	/* The last sheet breaks nowhere. `:last-child` alone would miss MELODY's last sheet: `MarkupPane` draws a zero-height wrapper after the sheets
+	   (the notes measurer), so the sheet is not its parent's last child, and Chromium would print a blank page after it (`print-pages.test.ts`).
+	   `:last-of-type` is the last `article`, whatever follows it. */
 	.paper-page:last-child,
 	.paper-page:last-of-type {
 		page-break-after: auto;

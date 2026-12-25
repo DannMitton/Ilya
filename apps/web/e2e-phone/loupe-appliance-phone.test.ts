@@ -1,8 +1,9 @@
 /**
- * The Loupe's foot pair on the phone (`docs/sessions/brief-code-loupe-zoom-retirement-and-row-e_r4_2026-12-02.md`, step 7; first written for `brief-code-loupe-appliance_r4_2026-11-30.md`). At 390 x 844 on real touch:
- * the row holds its two text glyphs and no zoom pair; `.loupe-window` keeps `overflow-y: hidden` and `touch-action: pan-x`; the dismiss swipe still closes the Loupe; and the foot pair,
- * present only where there is a scan (Dann 2026-12-02 23:35, `OPEN.md:5544`), drives the PRINT and never the engraving: a press changes the print's drawn width and nothing about the
- * engraving's strip or window, and the pair goes grey where the print can go no further. The scan is the SYNTHETIC rig (`e2e/loupe-appliance-rig.ts`), so these are rig figures.
+ * The Loupe's foot pair on the phone. At 390 x 844 on real touch: the row holds its two text glyphs and no zoom pair;
+ * `.loupe-window` keeps `overflow-y: hidden` and `touch-action: pan-x`; the dismiss swipe still closes the Loupe; and the foot
+ * pair, present only where there is a scan (Dann 2026-12-02), drives the print and never the engraving: a press changes the
+ * print's drawn width and nothing about the engraving's strip or window, and the pair goes grey where the print can go no
+ * further. The scan is the synthetic rig (`e2e/loupe-appliance-rig.ts`), so these are rig figures.
  *
  *     pnpm --filter @ilya/web exec playwright test --project=phone loupe-appliance-phone
  */

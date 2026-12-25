@@ -223,14 +223,10 @@ export interface ImportOutcome {
 /**
  * Put a binder's songs into the library, asking about each collision.
  *
- * **AN IMPORT ADDS SONGS. IT NEVER TOUCHES THE SONG THE SINGER IS IN** (Dann's
- * ruling, 2026-08-18), unless they answer "take the one in this file" on that
- * song's own id. That is why the open-song warning that used to guard this is
- * gone: it existed when there was only ever one song to destroy, and songs have
- * been plural since `cb7a15a`. The only question an import raises is the id
- * collision below.
+ * An import adds songs. It never touches the song the singer is in (Dann 2026-08-18), unless they answer "take the one in
+ * this file" on that song's own id. The only question an import raises is the id collision below.
  *
- * Songs are handled IN MANIFEST ORDER, one dialog at a time, and each answer is
+ * Songs are handled in manifest order, one dialog at a time, and each answer is
  * applied before the next is asked, so the names and ids a "keep both" mints
  * are visible to every song after it.
  */

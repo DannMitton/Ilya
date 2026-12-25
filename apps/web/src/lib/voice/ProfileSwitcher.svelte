@@ -125,13 +125,11 @@
 	/**
 	 * Pre-select the prefilled name, and take focus only where focus is free.
 	 *
-	 * On a phone, focusing a text field raises the keyboard, so arriving at the
-	 * pane raised it unasked (Dann's walk of `fa4e0c9`). The PRIMARY pointer
+	 * On a phone, focusing a text field raises the keyboard, so the pane must not do it unasked. The primary pointer
 	 * decides, not the window's width: a laptop, or an iPad with a trackpad,
-	 * reports `(pointer: fine)` and has a hardware keyboard. `any-pointer` would
-	 * be the wrong query: it says a pointer is present, not that it is in use.
+	 * reports `(pointer: fine)` and has a hardware keyboard. `any-pointer` says a pointer is present, not that it is in use.
 	 *
-	 * The selection is NOT gated: it happens on focus, once, so on a phone the
+	 * The selection is not gated: it happens on focus, once, so on a phone the
 	 * singer who taps the field still types over the default name.
 	 */
 	function selectAll(node: HTMLInputElement) {

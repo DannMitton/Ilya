@@ -440,12 +440,8 @@ describe('vacatedNotes', () => {
 		expect([...vacatedNotes(map, IDS, true)]).toEqual(['n1', 'n2', 'n3', 'n5']);
 	});
 
-	/* ── N.113a, the defect Dann walked on `e1bcb67` ──────────────────────
-	   *"after a Melisma press had pushed one syllable off the end, deleting
-	   много left the last note reading ка ка on both lines."* The melisma
-	   displaced a slot, so `queueExhausted` was false for ever after, and the
-	   gate that guards the hand's affordance shut the blanking off everywhere.
-	   Inside the run there is no gate any more. */
+	/* A melisma has displaced a slot, so the queue is never exhausted. Inside the run there is no gate, so a deleted word's notes
+	   are blank all the same (Dann 2026-09-07). */
 
 	it('vacates a hole INSIDE the run even while the queue is not exhausted', () => {
 		// `много`'s note, vacated in place by the deletion, with a displaced

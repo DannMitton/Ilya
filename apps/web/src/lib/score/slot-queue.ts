@@ -101,18 +101,11 @@ export type PairingMap = Record<string, Pairing>;
 /* ── The queue ──────────────────────────────────────────────────── */
 
 /**
- * The syllable's Cyrillic WITH THE SINGER'S CASE.
+ * The syllable's Cyrillic with the singer's case.
  *
- * The engine lowercases before syllabifying, so `SyllableData.cyrillic`
- * has lost the capital the singer typed. That never mattered while these
- * strings stayed inside TEXT's own display, and it started mattering
- * the moment N.55b put them on the page: the score-underlay path prints the
- * capital and this path printed lowercase, on the same sheet. Observed on
- * `08a0dae`, 13 August, with a lyric-bearing negative control beside it.
- *
- * `cleanWord` keeps the case and the syllabifier only lowercases and slices,
- * so the offsets line up. Where they do not, the engine's own string stands
- * rather than a wrong slice.
+ * The engine lowercases before syllabifying, so `SyllableData.cyrillic` has lost the capital the singer typed, and the page
+ * prints it. `cleanWord` keeps the case and the syllabifier only lowercases and slices, so the offsets line up. Where they do
+ * not, the engine's own string stands rather than a wrong slice.
  */
 function cyrOfSyllable(w: WordStackData, k: number): string {
 	const own = w.syllables[k]?.cyrillic ?? '';

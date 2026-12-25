@@ -203,18 +203,8 @@ describe('N.108 the open set migrates once', () => {
 });
 
 /**
- * N.108 increment 1a: THE RESET, AND THE MARK THAT MAKES IT HAPPEN ONCE.
- *
- * Ruled by Dann 2026-09-02 on his walk of `2c1cecf`: the migration "lands
- * every singer on the opening state once: drop the old set, write the empty
- * array, so nothing is open except the intake; keep the id mapping code for a
- * singer whose set is already new."
- *
- * `SectionSet.restore` is where the two branches meet, and it holds `$state`
- * and a `localStorage` write, neither of which this repository's `node`
- * environment has. What is testable is the READER: whether a stored value
- * announces itself as pre-1a or post-1a is the whole of the decision, and
- * `readStoredOpenSet` is that decision.
+ * The reset, and the mark that makes it happen once (Dann 2026-09-02): the migration "lands every singer on the opening state
+ * once". Whether a stored value announces itself as old or new is the whole of the decision, and `readStoredOpenSet` makes it.
  */
 describe('N.108 increment 1a the stored shape says who wrote it', () => {
 	it('reads a bare array as version 1, which is every build before 1a', () => {

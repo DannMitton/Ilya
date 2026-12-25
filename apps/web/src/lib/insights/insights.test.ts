@@ -346,8 +346,7 @@ describe('N.127 the tab name', () => {
 });
 
 describe('N.164 the range offer', () => {
-	// The keys the verdict line printed before N.164, copied from
-	// `InsightsPane.svelte` at `ed2dde1`, not from `insights.ts`.
+	// The keys the verdict line prints, written out here and not read from `insights.ts`.
 	const BEFORE = {
 		fit: 'insights.verdict.fit',
 		'outside-range': 'insights.verdict.outsideRange',

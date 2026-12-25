@@ -108,10 +108,8 @@ export function glyphInk(el: Element): { top: number; bottom: number; left: numb
  * A line read as a barline: a vertical that spans exactly the staff, with its stroke width kept so a crop can end on a line's edge. Null
  * for every other line.
  *
- * A STEM IS NOT A BARLINE, and a stem can span the staff to within the tolerance. MEASURED 2026-09-15 on Kabalevsky T05, m. 15: a stem at
- * x = 151.85 runs 85.88 to 106.95 against a staff of 85 to 107, so the closing search took it and the loupe showed 12.25 units of an
- * 80-unit measure. A barline is never inside a note's group, a stem always is, so the group is the test. Since `8bb406c`. A later verse's
- * group has its own name for the same thing, and it counts too.
+ * A stem can span the staff to within the tolerance too. A barline is never inside a note's group and a stem always is, so the group is
+ * the test. A later verse's group has its own name for the same thing, and it counts too.
  */
 export function barlineOf(line: Element, { staffTop, gap }: Staff): Vertical | null {
 	if (line.closest('[data-event-id], [data-verse-event-id], [data-analysis]')) return null;

@@ -169,12 +169,11 @@ test.describe('step 3: zoom moves the contents and nothing else', () => {
 	});
 });
 
-/* A TABLET: 768 x 1024 under a coarse pointer. `isPhone` is `Math.min(innerWidth, innerHeight) < 768` (`routes/+page.svelte`), so this is the DESKTOP branch,
-   in the phone's layout (`isMobile`, width under 1400). IT LOSES THE FOOT PAIR (Dann 2026-12-01 18:54, `OPEN.md:5542`, DESK DEFAULT) AND KEEPS THE STRIP'S OWN PAIR. The finger drag that
-   brought the lower ink into view at full zoom went with the engraving's zoom: nothing sits below the window at zoom 0.
-   THE WINDOW HEIGHT HOLDS PER SYSTEM SCALE, NOT PER PAGE (lane 111 r3, DESK DEFAULT 2026-12-07). The held height is `cropHeight * unitPx * baseMagnification * fit`, and its key
+/* A tablet: 768 x 1024 under a coarse pointer. `isPhone` is `Math.min(innerWidth, innerHeight) < 768` (`routes/+page.svelte`), so this is the desktop branch,
+   in the phone's layout (`isMobile`, width under 1400). It has no foot pair (Dann 2026-12-01) and keeps the strip's own pair.
+   The window height holds per system scale, not per page. The held height is `cropHeight * unitPx * baseMagnification * fit`, and its key
    includes `unitPx` (`loupe-hold.ts`), the page's scale for the system the bar sits on (`Loupe.svelte`), which differs a little from system to system. So the
-   height divided by that scale is what holds; the raw height spreads by the scales' ratio (0.66 % on this page), which the earlier 1 px bound passed by margin only. */
+   height divided by that scale is what holds; the raw height spreads by the scales' ratio (0.66 % on this page). */
 test.describe('step 3 under a coarse pointer at 768 x 1024', () => {
 	test.setTimeout(240_000);
 	test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });

@@ -62,14 +62,10 @@ export interface CliticFold {
 	/**
 	 * Notes inside the run that the queue cannot reach, in vocal-line order.
 	 *
-	 * They stay UNDECIDED, and on a lyric-bearing score undecided is not the
-	 * same as blank: the renderer falls back to the file's own cell
-	 * (`staff-renderer.ts`), which is the stale text the seat has
-	 * just moved off. Dann walked that on `7875892` as the `ка ка` close.
-	 * RULED 2026-09-04: inside a seated run an undecided note DRAWS NOTHING.
-	 * The caller hands these ids to the renderer's blank channel; nothing is
-	 * written into the pairing map, because Ilya may claim neither an `empty`
-	 * note nor a melisma (E.46).
+	 * They stay undecided, and on a score that carries words undecided is not blank: the renderer falls back to the file's own
+	 * cell, the stale text the seat has moved off. Inside a seated run an undecided note draws nothing (Dann 2026-09-04). The
+	 * caller hands these ids to the renderer's blank channel; nothing is written into the pairing map, because Ilya may claim
+	 * neither an `empty` note nor a melisma.
 	 */
 	blanked: readonly string[];
 }

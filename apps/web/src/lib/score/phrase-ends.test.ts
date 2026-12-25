@@ -1,18 +1,9 @@
 /**
- * QUEUE row 108, Part C: the phrase ends come from the music. Each test is
- * named for the letter of the brief's section 6
+ * The phrase ends come from the music. Each test is named for the letter of the brief's section 6
  * (`docs/sessions/brief-code-row108-lyrics-lines_r3_2026-10-19.md`).
  *
- * `phrase-ends.today.json` is the IPA of every word of both fixtures, one line
- * and in lines of seven, recorded on the tree before this row (`5efa88bd`): the
- * guard of test i, and the "today" of tests f, g, and h. Lane 156 (Grayson's consonant deletion, pp. 242-246) moved three of its
- * strings by syllable break only: сердце ˈsʲɛrts ɨ to ˈsʲɛr tsɨ, грустный ˈɡrusn ɨj to ˈɡrus nɨj, грустно ˈɡrusn ʌ to ˈɡrus nʌ.
- * Lane 157 moved three more: a word's first а or о reads [ɑ] however far from the stress (Grayson 2012, p. 97), so одинокая,
- * одинокие, and отдалённой begin with [ɑ], not [ʌ]. The conjunction и is unstressed (Grayson pp. 103, 254), so its
- * ten Tchaikovsky entries read [i], not [ˈi]. Lane 169 (Grayson rulings, 2026-12-18) moved nine strings per layout: песня [ɲɪ]
- * (post-stress я, p. 266); -ся far from the stress [sʌ] in бьющемся, понравился (pp. 197, 282); мне, сомнения [mʲɲ] (p. 329); в бьющемся [vʲbʲ], в тревоге
- * [fʲtʲ], с тех [sʲtʲ] (pp. 249-250); в часы [tʃʲɪ] (p. 112). Lane 181 (homograph defaults, 2026-12-22) moved one per Tchaikovsky
- * layout: моря in «Как моря играющий вал» is the genitive мо́ря, [ˈmo rʲɪ], not the plural моря́.
+ * `phrase-ends.today.json` is the IPA of every word of both fixtures, one line and in lines of seven: the guard of test i, and
+ * the "today" of tests f, g, and h. A ruled change to a reading changes its strings, and the commit that writes them says which.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText, wordGrid } from '$lib/pipeline';

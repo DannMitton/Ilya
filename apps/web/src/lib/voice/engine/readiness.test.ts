@@ -237,17 +237,10 @@ describe('assessReadiness end to end, on synthetic audio', () => {
 });
 
 /*
- * ── The presence veto (E.26) ──────────────────────────────────────────────
+ * ── The presence veto ──
  *
- * Added after a walk on the artifact, not after a code reading. On 2026-08-04,
- * build `a1d58e4`, Dann ran the readiness gate and did not fry. The gate
- * recovered 17 pulses from his silent room, called them 23.1 Hz, and printed
- * "your fry is reading near the edge of our range" while its own room ratio
- * read 0.708 dB. Every test in this file passed at the time, because every
- * fixture in it contained a fry.
- *
- * The expected values below are the construction, never the mechanism: a buffer
- * built from room noise contains no voice, so the only honest verdict about its
+ * A silent room can give pulses: 17 of them once read as a fry near 23 Hz (2026-08-04). The expected values below are the
+ * construction, never the mechanism: a buffer built from room noise contains no voice, so the only honest verdict about its
  * fry is that there was not one.
  */
 describe('the fry rate is the one the detector judges (N.204 unit i, D1)', () => {
