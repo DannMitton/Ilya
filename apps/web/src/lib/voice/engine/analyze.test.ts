@@ -326,7 +326,8 @@ describe('the guard says which of its four tests refused a take, and by how much
 describe('a quiet fry is read, and a dead input is still named', () => {
 	const rms = (y: Float64Array) => Math.sqrt(y.reduce((s, x) => s + x * x, 0) / y.length);
 	const OLD_FLOOR = 0.003;
-	const quiet = steadyBuffer.map((x) => x * (0.0015 / rms(steadyBuffer)));
+	const gain = 0.0015 / rms(steadyBuffer); // measured once: inside the map it was measured for every one of 168,000 samples, six minutes in all
+	const quiet = steadyBuffer.map((x) => x * gain);
 
 	it('reads a fry at half the old floor, the take that used to bounce', () => {
 		expect(rms(quiet)).toBeLessThan(OLD_FLOOR);
