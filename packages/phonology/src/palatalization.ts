@@ -140,8 +140,10 @@ const VOWELS: ReadonlySet<string> = new Set(MODERN_VOWEL_LETTERS);
 const CONSONANTS = new Set(['б', 'в', 'г', 'д', 'ж', 'з', 'й', 'к', 'л', 'м', 'н', 'п', 'р', 'с', 'т', 'ф', 'х', 'ц', 'ч', 'ш', 'щ']);
 const ALWAYS_SOFT = new Set(['ч', 'щ', 'й']);
 const ALWAYS_HARD = new Set(['ж', 'ш', 'ц']);
-const INDICATORS = new Set(['е', 'ё', 'и', 'ю', 'я']);
-const IOTATED = new Set(['е', 'ё', 'ю', 'я']);
+/** The letters that soften the consonant before them (Grayson p. 206). */
+export const INDICATORS: ReadonlySet<string> = new Set(['е', 'ё', 'и', 'ю', 'я']);
+/** The letters that say [j] with their vowel at a word's start and after a vowel, ь, or ъ. */
+export const IOTATED: ReadonlySet<string> = new Set(['е', 'ё', 'ю', 'я']);
 const VELARS = new Set(['к', 'г', 'х']);
 /** Labials of Grayson p. 209 rule 5, plus м (D&P 1980, pp. 76, 78; Grayson pp. 211, 250). */
 const LABIALS = new Set(['б', 'п', 'в', 'ф', 'м']);

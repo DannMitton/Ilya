@@ -17,7 +17,7 @@ import { applyFinalDevoicing, applyRegressiveVoicing, parseIPASegments, voicedTo
 import { settleVoicingAgents } from './voicing-agent';
 import { lexicalSoftIndices } from './lexical-palatalization';
 import { lexicalSoftRIndices } from './lexical-r';
-import { annotatePalatalization, computePalatalization, softAt } from './palatalization';
+import { annotatePalatalization, computePalatalization, INDICATORS, IOTATED, softAt } from './palatalization';
 import { SHCHA_CLUSTERS } from './shcha-clusters'; import { isVelarAdjective } from './velar-adjectival'; import { yoStress } from './yo-stress';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { followVoicing } from './log-assimilation'; import { modernReflexive, reflexiveParticleAt } from './reflexive';
@@ -540,7 +540,7 @@ export const GraysonEngine = {
     if (this.alwaysSoft.has(c)) return true;
     if (this.alwaysHard.has(c)) return false;
     if (nc === 'ь') return true;
-    if (['е', 'ё', 'и', 'ю', 'я'].includes(nc as string)) return true;
+    if (INDICATORS.has(nc as string)) return true;
 
     return false;
   },
@@ -1017,8 +1017,8 @@ export const GraysonEngine = {
           const prevCharInWord = cleanWord[globalIndex - 1];
 
           // Standard j-glide: iotated vowels at word-initial or after vowel/ъ/ь
-          let needsGlide = ['е', 'ё', 'ю', 'я'].includes(char) &&
-                           (globalIndex === 0 || this.isVowel(prevCharInWord) || prevCharInWord === 'ь' || prevCharInWord === 'ъ') && !appendixFNoGlide(cleanWord, globalIndex, lookup); // поэтесса, ателье (p. 346)
+          const iotatedHere = IOTATED.has(char) && (globalIndex === 0 || this.isVowel(prevCharInWord) || prevCharInWord === 'ь' || prevCharInWord === 'ъ');
+          let needsGlide = iotatedHere && !appendixFNoGlide(cleanWord, globalIndex, lookup); // поэтесса, ателье (p. 346)
 
           // EXCEPTION: -ии suffix (Grayson p. 89, 120)
           // The suffix -ии is pronounced /i ji/ for singing clarity.
@@ -1111,19 +1111,11 @@ export const GraysonEngine = {
             // Check if preceded by a special cluster (for interpalatal)
             const prevCluster = specialClusters.find(c => c.endIndex === prevGlobalIndex);
 
-            // Iotated vowels at word-initial or after vowel/ъ/ь produce /j/ glide
-            // The /j/ glide counts as a palatalizing agent (Grayson p. 125)
-            const iotatedVowels = ['е', 'ё', 'ю', 'я'];
-            const isIotated = iotatedVowels.includes(char);
-            const isWordInitialOrAfterVowel = globalIndex === 0 ||
-              this.isVowel(prevCharInWord) || prevCharInWord === 'ъ' || prevCharInWord === 'ь';
-            const precededByJGlide = isIotated && isWordInitialOrAfterVowel;
-
             const isPrecededByPal = prevCluster ?
               /[ʲɲ]/.test(prevCluster.ipa) :
               (prevConsonant ?
                 (softAt(palMap, prevGlobalIndex) || this.isPalatalized(prevConsonant, char)) :
-                precededByJGlide);  // Word-initial iotated → preceded by /j/
+                iotatedHere);  // its own /j/ counts as a palatalizing agent (Grayson p. 125)
 
             // Check following consonant palatalization (Grayson p. 104, 106: interpalatal requires BOTH)
             // Find the next consonant after this vowel - must search in FULL WORD, not just current syllable
@@ -1166,12 +1158,11 @@ export const GraysonEngine = {
               // No following consonant found - check if next vowel is iotated
               // Iotated vowels (е, ё, ю, я) produce /j/ glide which is a palatalizing agent
               // This handles cases like её where /j/-[vowel]-/j/ is interpalatal
-              const iotatedV = ['е', 'ё', 'ю', 'я'];
               for (let j = globalIndex + 1; j < wordChars.length; j++) {
                 if (wordChars[j] === 'ь' || wordChars[j] === 'ъ') continue;
                 if (this.isVowel(wordChars[j])) {
                   // A stressed е before и is [e]: "followed by a palatalized phoneme" (Grayson p. 106; музеи /mu ˈzʲe i/, p. 107)
-                  isFollowedByPal = iotatedV.includes(wordChars[j]) || (wordChars[j] === 'и' && (char === 'е' || char === 'э') && position === 'stressed');
+                  isFollowedByPal = IOTATED.has(wordChars[j]) || (wordChars[j] === 'и' && (char === 'е' || char === 'э') && position === 'stressed');
                   break;
                 }
                 if (this.isConsonant(wordChars[j])) break;
@@ -1184,7 +1175,7 @@ export const GraysonEngine = {
             vowelFeatures.afterHard = ['ж', 'ш', 'ц'].includes(prevConsonantForFeatures as string);
             if (globalIndex === 0 && position === 'remote' && (char === 'а' || char === 'о')) vowelFeatures.position = 'initial'; // [ɑ] however far from the stress (Grayson p. 97)
             // Unstressed а after the letter ч or щ (Grayson pp. 101, 112, 128; unstressed-a-endings.ts)
-            const jNext = 'еёюя'.includes(wordChars[globalIndex + 1] ?? '-'), cha = vowelFeatures.position !== 'stressed' && effectiveStress >= 0 && (followingConsonant || jNext) ? chaReduced(cleanWord, wordChars, globalIndex, followingConsonant ? followingConsonantGlobalIndex : globalIndex + 1, sylIdx < effectiveStress, isFollowedByPal || jNext, (c) => this.isConsonant(c)) : null; // before /j/ too (p. 101)
+            const jNext = IOTATED.has(wordChars[globalIndex + 1]), cha = vowelFeatures.position !== 'stressed' && effectiveStress >= 0 && (followingConsonant || jNext) ? chaReduced(cleanWord, wordChars, globalIndex, followingConsonant ? followingConsonantGlobalIndex : globalIndex + 1, sylIdx < effectiveStress, isFollowedByPal || jNext, (c) => this.isConsonant(c)) : null; // before /j/ too (p. 101)
             if (cha) { vowelIpa = cha.ipa; vowelFeatures.exception = 'cha-reduced'; if (cha.jAt !== undefined) jAfterI.add(cha.jAt); }
             else vowelIpa = this.transcribeVowel(char, vowelFeatures.position, isPrecededByPal, isFollowedByPal, prevConsonantForFeatures);
             if (vowelFeatures.position === 'stressed' && (char === 'е' || char === 'э') && vowelIpa === 'e') vowelFeatures.closedBySoft = true; // the [e] of pp. 106-107: a soft sound follows (lane 166)
