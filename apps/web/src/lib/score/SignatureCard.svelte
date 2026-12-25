@@ -62,7 +62,7 @@
 		<div class="fields">{@render fields()}</div>
 
 		<fieldset class="scope">
-			<legend class="visually-hidden">{action}</legend>
+			<legend class="sr-only">{action}</legend>
 			<label class="radio"><input type="radio" name="{kind}-through" value="next" {...hook('through', 'next')} bind:group={through} /><span>{scope.next}</span></label>
 			<label class="radio"><input type="radio" name="{kind}-through" value="end" {...hook('through', 'end')} bind:group={through} /><span>{scope.end}</span></label>
 		</fieldset>
@@ -219,15 +219,6 @@
 	.apply:disabled {
 		opacity: 0.45;
 		cursor: default;
-	}
-
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 
 	.apply:focus-visible,

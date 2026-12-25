@@ -225,7 +225,8 @@
      (`source.heading`). The dictionary's failure is told here, because this
      is where a poem waits for the dictionary. -->
 <div class="station station-intake">
-	<h3 class="visually-hidden">{t('source.heading', language)}</h3>
+	<!-- INPUT's band already names the intake on the screen; this heading keeps it from being an unnamed region (N.108). -->
+	<h3 class="sr-only">{t('source.heading', language)}</h3>
 	<div class="station-body">
 	{#if loaderState.error}
 		<div class="dict-status">
@@ -677,24 +678,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-	}
-
-	/* THE INTAKE'S NAME IS SPOKEN AND NOT DRAWN. N.108: the intake is the one
-	   station with no visible label, because INPUT's band already names it on
-	   the screen, and a heading a screen reader can reach is what keeps it
-	   from being an unnamed region of controls. `source.heading` is the
-	   ratified string its drawn header used to carry, so no new French is
-	   written and none is owed. The clip recipe is the tree's own, copied
-	   value for value from `NotePicker.svelte`'s `.visually-hidden`. */
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		padding: 0;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-		border: 0;
 	}
 </style>

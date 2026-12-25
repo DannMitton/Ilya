@@ -214,14 +214,14 @@ export function ledgerOffsets(d: number): number[] {
 	return out;
 }
 
-/** Visible accidental text by alteration (empty for natural). */
-const ALTER_GLYPH: Record<number, string> = {
+/** Visible accidental text by alteration (empty for natural): in a note's name, and on the stave where the notation font did not load. */
+export const ALTER_GLYPH: Record<number, string> = {
 	[-2]: '♭♭',
 	[-1]: '♭',
 	0: '',
 	1: '♯',
 	// N.52: 'x', not two sharps. Plain text cannot draw the real glyph, and
-	// two adjacent sharps is not a double sharp. Matches ACC_TEXT in NotePicker.
+	// two adjacent sharps is not a double sharp.
 	2: 'x'
 };
 

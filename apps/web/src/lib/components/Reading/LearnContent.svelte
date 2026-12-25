@@ -32,12 +32,12 @@
 <svelte:document onclick={followLearnLink} />
 
 						{#if language === 'fr'}
-						<h1 class="visually-hidden">LEÇONS</h1>
+						<h1 class="sr-only">LEÇONS</h1>
 
 						<section class="screen screen-home" data-screen="learn-title" hidden={screenHidden('learn-title')}>
 						<div class="find-slot"><ReadingFind {language} doc="learn" /></div>
 						<div class="chapter-band band-learn band-open" tabindex="-1">
-							<h2 id="learn-title" class="visually-hidden">La diction lyrique russe pour chanteuses et chanteurs</h2>
+							<h2 id="learn-title" class="sr-only">La diction lyrique russe pour chanteuses et chanteurs</h2>
 							<div class="band-deck">Les règles de Grayson pour la diction lyrique russe, enseignées pour que vous puissiez aborder par vous-même le répertoire vocal russe.</div>
 						</div>
 
@@ -2069,12 +2069,12 @@
 						</div>
 
 						{:else}
-						<h1 class="visually-hidden">LEARN</h1>
+						<h1 class="sr-only">LEARN</h1>
 
 						<section class="screen screen-home" data-screen="learn-title" hidden={screenHidden('learn-title')}>
 						<div class="find-slot"><ReadingFind {language} doc="learn" /></div>
 						<div class="chapter-band band-learn band-open" tabindex="-1">
-							<h2 id="learn-title" class="visually-hidden">Russian Lyric Diction for Singers</h2>
+							<h2 id="learn-title" class="sr-only">Russian Lyric Diction for Singers</h2>
 							<div class="band-deck">Grayson’s rules for Russian lyric diction, taught so you can access Russian vocal literature on your own.</div>
 						</div>
 

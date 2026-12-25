@@ -42,12 +42,12 @@
 <svelte:document onclick={followGuideLink} />
 
 						{#if language === 'fr'}
-						<h1 class="visually-hidden">Guide</h1>
+						<h1 class="sr-only">Guide</h1>
 
 						<section class="screen screen-home" data-screen="guide-start" hidden={screenHidden('guide-start')}>
 						<div class="find-slot"><ReadingFind {language} doc="guide" /></div>
 						<div class="chapter-band band-guide band-jewel" tabindex="-1">
-							<h2 id="guide-start" class="visually-hidden">Commencer ici</h2>
+							<h2 id="guide-start" class="sr-only">Commencer ici</h2>
 							<div class="band-deck"><em>Ilya</em> transcrit le russe chanté, le place sous les notes de votre partition et montre comment un chant se situe dans une voix.</div>
 						</div>
 
@@ -806,12 +806,12 @@
 						<div class="guide-spacer"></div>
 
 						{:else}
-						<h1 class="visually-hidden">Guide</h1>
+						<h1 class="sr-only">Guide</h1>
 
 						<section class="screen screen-home" data-screen="guide-start" hidden={screenHidden('guide-start')}>
 						<div class="find-slot"><ReadingFind {language} doc="guide" /></div>
 						<div class="chapter-band band-guide band-jewel" tabindex="-1">
-							<h2 id="guide-start" class="visually-hidden">Start here</h2>
+							<h2 id="guide-start" class="sr-only">Start here</h2>
 							<div class="band-deck"><em>Ilya</em> transcribes sung Russian, places it under the notes of your score, and shows how a song sits in a voice.</div>
 						</div>
 

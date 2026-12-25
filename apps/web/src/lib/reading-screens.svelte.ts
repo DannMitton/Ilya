@@ -76,7 +76,7 @@ export function revealScreenOf(el: HTMLElement): { target: HTMLElement; switched
 	}
 	const heading = section.querySelector<HTMLElement>(`#${CSS.escape(next)}`) ?? el;
 	// A visually hidden heading (the openings') hands focus to the block that holds it, which shows a ring.
-	focusQuietly(heading.classList.contains('visually-hidden') ? (heading.closest<HTMLElement>('.chapter-band') ?? heading) : heading);
+	focusQuietly(heading.classList.contains('sr-only') ? (heading.closest<HTMLElement>('.chapter-band') ?? heading) : heading);
 	return { target: section, switched };
 }
 

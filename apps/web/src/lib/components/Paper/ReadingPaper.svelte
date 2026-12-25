@@ -58,7 +58,7 @@
 		scroll-margin-top: calc(var(--sticky-chrome) + var(--anchor-gap));
 	}
 
-	.reading-inner :global(.visually-hidden) {
+	.reading-inner :global(.sr-only) {
 		position: absolute !important;
 		width: 1px;
 		height: 1px;

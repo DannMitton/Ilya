@@ -26,10 +26,10 @@ describe('Learn opens as Guide does', () => {
 	] as const)('%s: a hidden <h1>, then the opening screen, whose band holds h2#learn-title and the ratified deck', (language, h1, title, deck) => {
 		const m = opening(html(LearnContent, language));
 		expect(m, 'the opening').not.toBeNull();
-		expect(m![1]).toBe(`<h1 class="visually-hidden">${h1}</h1>`);
+		expect(m![1]).toBe(`<h1 class="sr-only">${h1}</h1>`);
 		expect(m![2]).toBe('learn-title');
 		expect(m![3]).toContain('class="chapter-band band-learn band-open"');
-		expect(m![3]).toContain(`<h2 id="learn-title" class="visually-hidden">${title}</h2>`);
+		expect(m![3]).toContain(`<h2 id="learn-title" class="sr-only">${title}</h2>`);
 		expect(m![3]).toContain(`<div class="band-deck">${deck}</div>`);
 	});
 
@@ -39,7 +39,7 @@ describe('Learn opens as Guide does', () => {
 	] as const)('%s: the GUIDE opens on one deep block holding the deck’s first sentence', (language, deck) => {
 		const m = opening(html(GuideContent, language));
 		expect(m, 'the opening').not.toBeNull();
-		expect(m![1]).toBe('<h1 class="visually-hidden">Guide</h1>');
+		expect(m![1]).toBe('<h1 class="sr-only">Guide</h1>');
 		expect(m![2]).toBe('guide-start');
 		expect(m![3]).toContain('class="chapter-band band-guide band-jewel"');
 		expect(m![3]).toContain(`<div class="band-deck">${deck}</div>`);

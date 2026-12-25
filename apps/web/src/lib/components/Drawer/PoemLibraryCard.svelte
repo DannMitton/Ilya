@@ -85,7 +85,7 @@
 	}
 </script>
 
-<div class="visually-hidden" aria-live="polite" aria-atomic="true">{announcement}</div>
+<div class="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
 
 {#if card && naming}
 	<div class="card" role="group" aria-labelledby="poem-library-card-heading" data-testid="poem-library-card">
@@ -227,18 +227,5 @@
 		.undo {
 			min-height: 44px;
 		}
-	}
-
-	/* The same recipe as the drawer's other visually hidden text (`IntakePanel.svelte`). */
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		padding: 0;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border: 0;
 	}
 </style>

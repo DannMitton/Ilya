@@ -38,6 +38,7 @@
 	import { smuflFontSizePx, spToPx } from '@ilya/score-parser';
 	import type { LoadedNotationFont } from '$lib/score/notation-fonts';
 	import {
+		ALTER_GLYPH,
 		STEPS,
 		clefFor,
 		emptyPickerStart,
@@ -158,13 +159,6 @@
 		1: 'accidentalSharp',
 		2: 'accidentalDoubleSharp'
 	};
-	// Primitive-fallback accidental text (Unicode, not SMuFL).
-	// N.52: 'x' for the double sharp. Two adjacent sharps is the wrong form,
-	// and this path exists precisely when the notation font cannot draw the
-	// right one. 'x' is the conventional plain-text double sharp and carries
-	// no font-coverage risk, which U+1D12A would.
-	const ACC_TEXT: Record<number, string> = { [-2]: '♭♭', [-1]: '♭', 1: '♯', 2: 'x' };
-
 	const extent = (name: RequiredGlyphName) => {
 		const g = prepared?.glyph(name);
 		return g ? { ne: g.bBoxNE[1], sw: g.bBoxSW[1] } : { ne: 0, sw: 0 };
@@ -307,7 +301,7 @@
 				{:else}
 					{#if value.alter !== 0}
 						<text x={ACC_X} y={noteY + 4} text-anchor="middle" font-size="12" fill="var(--ink-primary)"
-							>{ACC_TEXT[value.alter]}</text
+							>{ALTER_GLYPH[value.alter]}</text
 						>
 					{/if}
 					<ellipse cx={NOTE_X} cy={noteY} rx="5.5" ry="3.6" fill="none" stroke="var(--ink-primary)" stroke-width="1.6" />
@@ -324,11 +318,11 @@
 				     carries the accidental, and a picker is never blocked on a font.
 				     One line deliberately: a newline inside .np-name is text. -->
 				<span class="np-name" aria-hidden="true">{value.step}{#if prepared && font && value.alter !== 0}<span class="np-acc" style="font-family: {font.family};">{prepared.glyph(ACC_GLYPH[value.alter]).char}</span>{/if}{value.octave}</span>
-				<span class="visually-hidden">{spokenPitchLabel(value, language)}</span>
+				<span class="sr-only">{spokenPitchLabel(value, language)}</span>
 				<button type="button" class="np-clear" onclick={clear}>{T('notePicker.clear')}</button>
 			{:else}
 				<span class="np-name np-name-empty" aria-hidden="true">—</span>
-				<span class="visually-hidden">{T('notePicker.empty')}</span>
+				<span class="sr-only">{T('notePicker.empty')}</span>
 			{/if}
 		</div>
 	</div>
@@ -413,16 +407,5 @@
 	}
 	.np-clear:hover {
 		color: var(--ink-secondary);
-	}
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-		border: 0;
 	}
 </style>

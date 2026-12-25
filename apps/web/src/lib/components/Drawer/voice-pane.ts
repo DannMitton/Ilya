@@ -25,7 +25,7 @@ export interface PaneSentenceInput {
 	voiceType?: string;
 	/**
 	 * True when every vowel left can be worked out from the ones recorded (lane 59's `finishEarlyState(...).kind === 'work-out'`,
-	 * `voice/chart/finish-early.ts`). Until that lane is merged the page passes `false`.
+	 * `voice/finish-early.ts`). Until that lane is merged the page passes `false`.
 	 */
 	restWorkedOut: boolean;
 	/** The vowels *Ilya* synthesizes for this voice ([ɨ ɪ ʌ] not recorded), in roster order. Read only once all seven core vowels are recorded. */
