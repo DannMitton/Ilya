@@ -49,15 +49,20 @@ export function photoWorkerArgs(origin: string, model: 'pre1918' | 'modern'): [s
 }
 
 /**
- * A photographed page read with one model, its reader ended before the answer. tesseract.js never settles `createWorker` where a model cannot
- * be fetched (`createWorker.js` ends its chain in an empty `catch`), and tells only `errorHandler`, so offline the wait had no end.
+ * The photo reader on one model. tesseract.js never settles `createWorker` where a model cannot be fetched (`createWorker.js` ends its chain
+ * in an empty `catch`), and tells only `errorHandler`, so offline the wait had no end.
  */
-export async function readPhoto(file: File, model: 'pre1918' | 'modern'): Promise<string> {
+export async function startPhotoReader(model: 'pre1918' | 'modern') {
 	const { createWorker } = await import('tesseract.js');
 	const [lang, engine, options] = photoWorkerArgs(location.origin, model);
-	const worker = await new Promise<Awaited<ReturnType<typeof createWorker>>>((resolve, reject) => {
+	return new Promise<Awaited<ReturnType<typeof createWorker>>>((resolve, reject) => {
 		createWorker(lang, engine, { ...options, errorHandler: reject }).then(resolve, reject);
 	});
+}
+
+/** A photographed page read with one model, its reader ended before the answer. */
+export async function readPhoto(file: File, model: 'pre1918' | 'modern'): Promise<string> {
+	const worker = await startPhotoReader(model);
 	try {
 		return (await worker.recognize(file)).data.text;
 	} finally {
