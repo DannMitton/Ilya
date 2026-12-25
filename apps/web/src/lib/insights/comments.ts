@@ -18,6 +18,7 @@
  */
 
 import {
+	centsBetween,
 	hzOf,
 	pitchToMidi,
 	type IntakeAnswers,
@@ -166,7 +167,7 @@ export function noteFacts(notes: readonly NoteCondition[], profile: VoiceProfile
 		return {
 			note: n,
 			foHz,
-			...(fR1Hz !== undefined ? { fR1Hz, centsFromFR1: 1200 * Math.log2(foHz / fR1Hz) } : {}),
+			...(fR1Hz !== undefined ? { fR1Hz, centsFromFR1: centsBetween(fR1Hz, foHz) } : {}),
 			...(turningHz !== undefined ? { turningHz, semitonesFromTurning: 12 * Math.log2(foHz / turningHz) } : {}),
 			...(primo !== undefined && secondo !== undefined
 				? {

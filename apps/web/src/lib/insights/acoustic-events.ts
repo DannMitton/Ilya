@@ -12,7 +12,7 @@
  *
  * Tags: SOURCED (a ruling or a page), DESK (the desk's call, Dann's to change), JUDGEMENT (unsourced taste).
  */
-import { aggregatePhonation, CROSSING_TOLERANCE_CENTS, fractionToNumber, hzOf, pitchToMidi, transposePitch, type IntakeTopic, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import { aggregatePhonation, centsBetween, CROSSING_TOLERANCE_CENTS, fractionToNumber, hzOf, pitchToMidi, transposePitch, type IntakeTopic, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { CLOSE_VOWELS, COMMENT_DEFAULTS, OPEN_VOWELS, isTreble, type CommentKind, type NoteComment, type NoteFacts } from './comments';
 
 // ── The numbers ──────────────────────────────────────────────────────
@@ -148,7 +148,7 @@ export const isRinged = (h: Head): boolean => h.f.note.fR1Band === 'crossing';
 /** Item 7's "on the turn": 2fo within `ON_TURN_CENTS` of fR1. */
 export function onTheTurn(h: Head): boolean {
 	if (h.f.fR1Hz === undefined) return false;
-	return Math.abs(1200 * Math.log2((2 * h.f.foHz) / h.f.fR1Hz)) <= ON_TURN_CENTS + 1e-9;
+	return Math.abs(centsBetween(h.f.fR1Hz, 2 * h.f.foHz)) <= ON_TURN_CENTS + 1e-9;
 }
 
 /** Item 7's long climb: consecutive rising heads in one phrase, spanning at least `LONG_CLIMB_SEMITONES`, ending here. */
