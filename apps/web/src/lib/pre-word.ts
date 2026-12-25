@@ -11,7 +11,7 @@ import { withContextYo } from './context-reading';
 import { compoundFields, compoundParts, twoYo, type CompoundPart } from './hyphen-compound';
 import { compoundGloss } from './hyphen-pairs';
 import { adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
-import { printedStress, restoredCompound, settleStress, withPrintedStress } from './settled-stress';
+import { colourHead, printedStress, restoredCompound, settleStress, withPrintedStress } from './settled-stress';
 import { carryBreaks, reinsertBreaks, resolveTypedHyphens, settleBreaks, type KnownForm, type ToClean } from './typed-hyphens';
 import type { VseMark } from './vse-yo';
 
@@ -169,7 +169,7 @@ export function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boole
   const spelled = withoutAcute(rawWord);
   const typed = resolveTypedHyphens(spelled, knownForm, toClean);
   const word = buildResolvedWord(typed.spelling, suppressYoRestore || printedStress(rawWord) >= 0, prev); // «е́» is not a ё
-  const withYo = word.stress < 0 && !suppressYoRestore ? restoredCompound(rawWord, (p) => buildResolvedWord(p)) : null;
+  const withYo = (word.stress < 0 || colourHead(rawWord)) && !suppressYoRestore ? restoredCompound(rawWord, (p) => buildResolvedWord(p)) : null;
   if (withYo) return buildRestoredVse(withYo, { ...word, cyrillic: rawWord }); // «темно-зеленые» reads тёмно-зелёные
   const breaks = carryBreaks(typed.breaks, toClean(typed.spelling), word.cleanWord);
   const part = (p: string) => {

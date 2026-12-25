@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
-import { ingestScoreFile, readerNoticeKey, scanNotice, type IngestDeps } from '$lib/score/ingestion/ingest';
+import { ingestScoreFile, otherLinesKey, readerNoticeKey, scanNotice, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte';
 import { t } from '$lib/i18n';
@@ -36,6 +36,23 @@ describe('the reader banner is earned by a scan and by nothing else', () => {
 	it('is absent for a MusicXML fixture, and for every other origin', async () => {
 		expect(readerNoticeKey(await originOf(xml))).toBeNull();
 		for (const o of ['musicxml-direct', 'mnx-direct', 'denigma-mnx-from-musx', 'musescore-cli-musicxml-from-mscz', 'pdftomusic-pro-musicxml-from-vector-pdf', 'midi-converted-musicxml', undefined] as const) expect(readerNoticeKey(o)).toBeNull();
+	});
+});
+
+describe('a score that prints German over the Russian (row 227)', () => {
+	const plainXml = xml.replace(/<lyric name="verse" number="2">[\s\S]*?<\/lyric>/g, ''); // without the fixture's own line of IPA
+	const both = plainXml.replace(/<lyric\b[\s\S]*?<\/lyric>/g, (l) => l.replace(/<text>[^<]*/g, '<text>schmetterling') + l.replace('number="1"', 'number="2"'));
+	const arrive = async (text: string) => {
+		const out = await ingestScoreFile(new File([text], 'a.musicxml'), deps);
+		if (!out.ok) throw new Error(JSON.stringify(out.error));
+		return out.ingested.result;
+	};
+	it('arrives with the words of the Russian line alone, and says so', async () => {
+		expect(both).toContain('schmetterling');
+		const [mixed, plain] = [await arrive(both), await arrive(plainXml)];
+		expect(mixed.score.vocalLine.map((e) => e.syllable?.text)).toEqual(plain.score.vocalLine.map((e) => e.syllable?.text));
+		expect(otherLinesKey(mixed.warnings)).toBe('upload.banner.otherLines');
+		expect(otherLinesKey(plain.warnings)).toBeNull();
 	});
 });
 

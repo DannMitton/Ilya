@@ -2082,7 +2082,7 @@
 		.stress-circle::before, .reset-button::before { content: ''; position: absolute; inset: 0 -5px; }
 		.stress-circle:not(.is-stressed) { opacity: 0.7; } /* no hover to raise them */
 		.reset-button::before { inset: -12px; }
-		.atom-cell:has(:global(.yo-sigla)) .atom { width: 44px; }
+		.atom:has(+ :global(.yo-sigla)) { width: 44px; } /* room for the ё button's own 44 px (YoSigil.svelte) */
 		.provenance-choice { min-height: 44px; min-width: 44px; padding-inline: 12px; }
 	}
 </style>

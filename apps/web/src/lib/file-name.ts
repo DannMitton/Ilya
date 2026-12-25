@@ -54,7 +54,7 @@ export function nameTail(fileName: string, publishedPoem: string, poem: string):
  * `.musicxml`. No allowlist of extensions: a score arrives as one of the
  * formats Ilya reads today, and a future format needs no change here.
  */
-function fileBaseName(fileName: string): string {
+export function fileBaseName(fileName: string): string {
 	const trimmed = fileName.trim();
 	const dot = trimmed.lastIndexOf('.');
 	const base = dot > 0 ? trimmed.slice(0, dot) : trimmed;

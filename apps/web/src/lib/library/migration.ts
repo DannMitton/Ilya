@@ -27,7 +27,7 @@
 import type { KeyValueStore, StorageDriver } from './driver';
 import { readLegacySync, readLineage, LEGACY_KEYS, LINEAGE_KEY, SONG_KEYS, SONG_REST_KEY } from './driver';
 import { validateRecord } from './library';
-import { decideMove, readMoved, sameSong, writeMoved, type MovedSong } from './moved-song';
+import { decideMove, movedName, readMoved, sameSong, writeMoved, type MovedSong } from './moved-song';
 import type { SongRecord } from './types';
 import type { FailureReason } from '../storage-outcome';
 
@@ -122,7 +122,7 @@ async function moveIn(deps: MigrationDeps, store: KeyValueStore, moved?: MovedSo
 		}
 		if (move === 'update') {
 			id = moved.id;
-			record = { ...read.record, id, name: read.record.name || stored.record.name, createdAt: stored.record.createdAt, updatedAt: now() };
+			record = { ...read.record, id, ...movedName(read.record, moved.base, stored.record), createdAt: stored.record.createdAt, updatedAt: now() };
 		}
 	}
 

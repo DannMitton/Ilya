@@ -41,7 +41,7 @@ export function settleStress<T extends Reading>(read: T): T {
 	if (exact) {
 		const none = { gloss: '', pos: '', lemma: '', isHomograph: false };
 		const source = exact.word.includes('ё') && !word.includes('ё') ? 'yo-restored' : 'dictionary';
-		return { ...read, lookup: { ...none, ...lookup, stress: exact.stress, source, canonicalForm: exact.word, originalInput: word } };
+		return { ...read, lookup: { ...none, ...lookup, stress: exact.stress, source, canonicalForm: word.includes('-') ? exact.word : exact.word.replaceAll('-', ''), originalInput: word } };
 	}
 
 	const marked = markedTwin(word, lookupFullEntry);
@@ -64,6 +64,16 @@ export function settleStress<T extends Reading>(read: T): T {
 const HYPHENS = /[-‐‑]/u;
 interface BuiltPart { cyrillic: string; cleanWord: string; stress: number; yoSource: string | null }
 
+/** темно-лазоревой: тёмно-, чёрно-, and жёлто- before a colour have their ё; the adverb темно́ never heads a compound. «темно-темно» is the adverb twice. */
+const COLOUR_HEAD: Readonly<Record<string, string>> = { темно: 'тёмно', черно: 'чёрно', желто: 'жёлто' };
+export function colourHead(token: string): string | null {
+	const pieces = token.split(HYPHENS);
+	const letters = pieces[0].replace(LETTERS_AND_HYPHEN, '');
+	const head = COLOUR_HEAD[letters.toLowerCase()];
+	if (!head || pieces.length !== 2 || !/^\p{L}{4,}(?<!о)(?!\p{L})/u.test(pieces[1])) return null;
+	return token.replace(letters, applyCasePattern(letters, head));
+}
+
 /**
  * A HYPHENATED WORD PRINTED WITHOUT ITS Ё (утеса-великана, темно-зеленые), with its ё put back, or null. Asked only where no other
  * reading gave a stress. The dictionary's own spelling of the whole comes first (тёмно-зелёные, never темно́-). Otherwise each part is read
@@ -75,6 +85,8 @@ export function restoredCompound(token: string, build: (part: string) => BuiltPa
 	const letters = token.replace(LETTERS_AND_HYPHEN, '');
 	const listed = markedTwin(letters.toLowerCase(), lookupFullEntry);
 	if (listed && listed.word !== letters.toLowerCase()) return token.replace(letters, applyCasePattern(letters, listed.word));
+	const colour = colourHead(token);
+	if (colour) return colour;
 	const read = pieces.map((p) => build(p));
 	if (read.some((p) => p.stress < 0 || countModernVowelLetters(p.cleanWord) < 2) || !read.some((p) => p.yoSource === 'yo-restored')) return null;
 	return read.map((p) => p.cyrillic).join('-');

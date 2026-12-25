@@ -13,19 +13,20 @@ import { recognizeRow } from './underlay-recognize';
 import { extenderArm, looksOn } from './underlay-switch';
 import type { LookRows, UnderlayRequest, UnderlayResponse } from './underlay.worker';
 import type { Look } from './underlay-looks';
+import { printedWordsOf, wordPictureOf } from '../reader/printed-words';
 import { workerClient } from './worker-client';
 
 const ask = workerClient<UnderlayRequest, UnderlayResponse>('the underlay', () => new Worker(new URL('./underlay.worker.ts', import.meta.url), { type: 'module' }));
 
 async function prepareInWorker(image: Blob, musicXml: string, staves: readonly StaffBoxLike[]): Promise<{ layout: PageLayout; rows: Blob[]; ms: number }> {
-	const r = await ask({ image, musicXml, staves: staves.map((s) => ({ ...s })) });
+	const r = await ask({ image: wordPictureOf(image), musicXml, staves: staves.map((s) => ({ ...s })) });
 	if (!('layout' in r)) throw new Error("the underlay's Worker answered the page with looks");
 	return { layout: r.layout, rows: r.rows, ms: r.ms };
 }
 
 /** The second looks (row 181 step 2): the Worker decodes the page again and cuts each wanted system as each look says. */
 async function looksInWorker(image: Blob, musicXml: string, staves: readonly StaffBoxLike[], wants: { system: number; looks: Look[] }[]): Promise<LookRows[]> {
-	const r = await ask({ image, musicXml, staves: staves.map((s) => ({ ...s })), wants });
+	const r = await ask({ image: wordPictureOf(image), musicXml, staves: staves.map((s) => ({ ...s })), wants });
 	if (!('looks' in r)) throw new Error("the underlay's Worker answered the looks with a page");
 	return r.looks;
 }
@@ -38,6 +39,7 @@ export const readUnderlayInWorker: ReadUnderlay = makeUnderlayReader<Blob>({
 	prepare: prepareInWorker,
 	looks: looksInWorker,
 	recognize: recognizeRow,
+	printed: printedWordsOf,
 	seams,
 	arm: () => extenderArm(),
 	looksOn: () => looksOn(),

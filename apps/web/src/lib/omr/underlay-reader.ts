@@ -19,6 +19,8 @@ import type { ExtenderArm } from './underlay-extender';
 import { chooseLook, scoreLook, type LookRead } from './underlay-choose';
 import { LOOKS, type Look } from './underlay-looks';
 import { seatPage, type LookReport, type PageLayout, type ReadUnderlay, type RowLayout, type Seams, type SystemWords, type UnderlayPage, type UnderlayStats, type WordBox } from './underlay-page';
+import { rowsFromPrint } from './printed-rows';
+import type { PrintedWord } from '../reader/printed-words';
 import { dashLines } from './underlay-dash-join';
 
 export interface UnderlayParts<Row> {
@@ -31,6 +33,8 @@ export interface UnderlayParts<Row> {
 	looks?(image: Blob, musicXml: string, staves: readonly StaffBoxLike[], wants: { system: number; looks: Look[] }[]): Promise<{ system: number; look: Look; rows: Row[]; layoutRows: RowLayout[] }[]>;
 	/** The reader: the word boxes of one framed row. */
 	recognize(row: Row): Promise<WordBox[]>;
+	/** The words the PDF holds as text for this page (`reader/printed-words.ts`); absent or empty, the reader's words stand. */
+	printed?(image: Blob): readonly PrintedWord[];
 	/** The dictionary and the engine, once they are ready; rejects where they are not. */
 	seams(): Promise<Seams>;
 	now?: () => number;
@@ -124,11 +128,14 @@ export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay
 			prepared = { rows: made.rows.length, ms: Math.round(made.ms) };
 			stage = 'the reader';
 			const t1 = now();
-			const reads: WordBox[][] = [];
-			for (const row of made.rows) reads.push(await parts.recognize(row));
+			const printed = parts.printed?.(image) ?? [];
+			const read: WordBox[][] = [];
+			for (const row of made.rows) read.push(await parts.recognize(row));
+			const layoutRows = made.layout.systems.flatMap((s) => s.rows).sort((a, b) => a.id - b.id);
 			const t2 = now();
 			stage = 'the dictionary';
 			const seams = await parts.seams();
+			const reads = rowsFromPrint(layoutRows, read, printed, seams.isWord);
 			stage = 'the seating';
 			const options = { extenderArm: parts.arm?.() ?? 'off' } as const;
 			let seated = seatPage(made.layout, reads, seams, options);
@@ -150,7 +157,7 @@ export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay
 						const t4 = now();
 						const read: WordBox[][] = [];
 						for (const row of g.rows) read.push(await parts.recognize(row));
-						candidates.push({ look: g.look, layoutRows: g.layoutRows, reads: read, ms: Math.round(now() - t4) });
+						candidates.push({ look: g.look, layoutRows: g.layoutRows, reads: rowsFromPrint(g.layoutRows, read, printed, seams.isWord), ms: Math.round(now() - t4) });
 					}
 					const scores = candidates.map((c) => scoreLook(c, seams));
 					const best = chooseLook(scores);

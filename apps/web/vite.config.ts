@@ -23,7 +23,7 @@ envPrefix: ['VITE_', 'PUBLIC_'],
 // OpenCV.js, a UMD bundle reached only from homr-web's Worker, is.
 optimizeDeps: {
 exclude: ['homr-web', 'onnxruntime-web'],
-include: ['homr-web > @techstark/opencv-js']
+include: ['homr-web > @techstark/opencv-js', 'pdfjs-dist/legacy/build/pdf.mjs', 'pdfjs-dist/legacy/build/pdf.worker.mjs']
 },
 // homr-web's Worker imports its modules lazily, which Vite's default worker
 // format (iife) cannot bundle: `vite build` stops with "Invalid value "iife"

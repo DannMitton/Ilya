@@ -1,7 +1,7 @@
 /**
  * The threshold, both ways, with the arias in the library (row 182, step 7; brief `brief-code-poem-library-arias_r2_2026-11-09.md`).
  *
- * THE LIBRARY IS THE COMMITTED FILE (`data/dictionary.poems.<hash8>.json`): 238 poems of 237 works (the 14 first and the 224 harvested, lane 45) and 89 arias of 29 operas (a libretto's
+ * THE LIBRARY IS THE COMMITTED FILE (`data/dictionary.poems.<hash8>.json`): 267 poems of 266 works (the 14 first, the 224 harvested, lane 45, and the 29 of lane 190) and 89 arias of 29 operas (a libretto's
  * `work` is its opera). The matcher is unchanged. This file asks two things of it:
  *   - FORWARD, from the arias: a Lyrics made from an aria's own text fills that aria, and no other. Nothing is asked of the margin
  *     between two arias of one opera, because they share a `work` and `rankWorks` scores a work by its best entry (so siblings never
@@ -22,11 +22,11 @@ const FILLS = ['P', 'S', 'T', 'U1', 'U6', 'r114-song2', 'r114-song3', 'r114-song
 const REFUSES = ['U4', 'U5', 'r114-song1'];
 
 describe('the library holds the arias', () => {
-	it('has 327 entries of 266 works: 238 poems of 237 works (the 14 first and the 224 harvested) and 89 arias of 29 operas', () => {
-		expect(library.entries).toHaveLength(327);
+	it('has 356 entries of 295 works: 267 poems of 266 works (the 14 first, the 224 harvested, and the 29 of lane 190) and 89 arias of 29 operas', () => {
+		expect(library.entries).toHaveLength(356);
 		expect(arias).toHaveLength(89);
-		expect(library.entries.filter((e) => e.kind === undefined)).toHaveLength(238);
-		expect(new Set(library.entries.map((e) => e.work)).size).toBe(266);
+		expect(library.entries.filter((e) => e.kind === undefined)).toHaveLength(267);
+		expect(new Set(library.entries.map((e) => e.work)).size).toBe(295);
 		expect(new Set(arias.map((e) => e.work)).size).toBe(29);
 		// no work is shared between the poems and the arias
 		const poemWorks = new Set(library.entries.filter((e) => e.kind === undefined).map((e) => e.work));

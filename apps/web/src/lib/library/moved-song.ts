@@ -15,6 +15,7 @@ import { readLegacySync, readLineage, songRest, type KeyValueStore } from './dri
 import { holdLock, LOCK_WAIT_MS } from './locks';
 import { validateRecord } from './library';
 import { hasLegacyWork } from './migration';
+import { isIlyasName } from './songs';
 import type { LoadResult, SongRecord } from './types';
 
 /** What the last move put into the library. It holds a copy of the song, so `forgetMoved` clears it once its tab is gone. */
@@ -65,7 +66,7 @@ export function sameSong(a: SongRecord, b: SongRecord): boolean {
 
 /** The same but for the name, which the library also gives, at the first load (`backfillName`). A score is work too. */
 const sameWork = (a: SongRecord, b: SongRecord): boolean =>
-	!a.source === !b.source && sameSong({ ...a, name: '' }, { ...b, name: '' });
+	!a.source === !b.source && sameSong({ ...a, name: '', namedBy: undefined }, { ...b, name: '', namedBy: undefined });
 
 const words = (record: SongRecord): string[] =>
 	`${record.poem} ${record.publishedPoem ?? ''}`.toLowerCase().match(/\p{L}+/gu) ?? [];
@@ -76,6 +77,16 @@ function sharesWords(a: SongRecord, b: SongRecord): boolean {
 	return left.length === 0 && right.size === 0 ? true : left.some((word) => right.has(word));
 }
 
+/** Whether the singer gave the fallback's song another name. One that Ilya gave only grew with the words. */
+const renamed = (incoming: SongRecord, base: SongRecord): boolean => incoming.name !== base.name && !isIlyasName(incoming);
+
+/** The name an updated song keeps: the library's, where it changed there and the singer did not rename the fallback's. Of two that Ilya gave, the newer. */
+export function movedName(incoming: SongRecord, base: SongRecord, stored: SongRecord): Pick<SongRecord, 'name' | 'namedBy'> {
+	const changedThere = stored.name !== '' && stored.name !== base.name && !(isIlyasName(stored) && isIlyasName(incoming));
+	const { name, namedBy } = incoming.name === '' || (changedThere && !renamed(incoming, base)) ? stored : incoming;
+	return { name, namedBy };
+}
+
 /**
  * What to do with the fallback's song, given what was moved before and what the library
  * holds now: `keep` the library's copy, `update` it, or `add` a song beside it.
@@ -83,7 +94,7 @@ function sharesWords(a: SongRecord, b: SongRecord): boolean {
 export function decideMove(incoming: SongRecord, base: SongRecord, stored: LoadResult): 'keep' | 'update' | 'add' {
 	if (stored.reason) return 'add';
 	const name = { incoming: incoming.name, base: base.name, stored: stored.record.name };
-	const incomingRenamed = name.incoming !== name.base;
+	const incomingRenamed = renamed(incoming, base);
 	if (!incomingRenamed && (sameWork(incoming, base) || sameWork(incoming, stored.record))) return 'keep';
 	// The library names a nameless song by itself, so a new name on both sides may be the singer's twice.
 	if (incomingRenamed && name.stored !== name.base && name.stored !== name.incoming) return 'add';

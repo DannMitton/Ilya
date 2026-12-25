@@ -87,8 +87,7 @@
 		type PairingMap,
 		type DrawnUnderlay,
 	} from '$lib/score/pairings';
-	import type { NotationPreferences } from '@ilya/phonology';
-	import { applyNotationPreferences } from '@ilya/phonology';
+	import { applyNotationPreferences, type NotationPreferences } from '@ilya/phonology';
 	import { resolveAdvice } from '$lib/analysis/advice-resolver';
 	import { buildVoiceProfileSnapshot, composeBroadNote, isBroadAnalysis } from '$lib/analysis/analyze-score-adapter';
 	import { placeholderLine, placeholderVowels } from '$lib/analysis/placeholder-line';
@@ -96,6 +95,7 @@
 	import { loadNotationFont, type LoadedNotationFont } from '$lib/score/notation-fonts';
 	import { drawCrossingRings, selectionAnchor } from '$lib/score/crossing-ring';
 	import { entryGroup, RING_RADIUS, ringBox } from '$lib/score/selection-ring';
+	import { wordLine } from '$lib/score/word-line';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
 	import { melodyWatch, sungSearchScore } from '$lib/analysis/sung-reading';
 	import { createNoteKeys, noteNames, seatNotes } from './note-keys';
@@ -316,7 +316,7 @@
 		if (!pick) return;
 		const handler = (e: MouseEvent) => {
 			const el = (e.target as Element | null)?.closest?.('[data-hit], [data-verse-hit]');
-			const id = sourceIdOf(el?.getAttribute('data-hit') ?? el?.getAttribute('data-verse-hit') ?? ''); // a tap on a later-pass copy picks its source note
+			const id = el?.getAttribute('data-hit') ?? el?.getAttribute('data-verse-hit'); // a later verse's copy names its verse (`score/verse-place.svelte.ts`)
 			if (id) pick(id);
 		};
 		document.addEventListener('click', handler);
@@ -324,7 +324,7 @@
 	});
 	// Must-fix 6 (2026-12-14): the notes from the keyboard, focus into the Loupe and back to the note (`note-keys.ts`).
 	let scoreEl: HTMLElement | null = $state(null), noteKeys: ReturnType<typeof createNoteKeys> | null = null;
-	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { pick: (id, open) => pick(sourceIdOf(id), open) })); return () => keys.destroy(); });
+	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { pick })); return () => keys.destroy(); });
 	$effect(() => { const id = selectedEventId; if (id) noteKeys?.follow(id); else noteKeys?.back(); });
 
 	// N.92, the selection state. Applied to the INJECTED SVG from here rather
@@ -337,7 +337,6 @@
 	// The mark rides the note's own group, found through the `data-hit`
 	// rectangle the correction UI already has, so there is ONE way to name a
 	// note on this page and no second id scheme.
-
 	$effect(() => {
 		const id = selectedEventId;
 		// Re-read on every re-render too: `{@html page}` replaces the whole SVG,
@@ -362,14 +361,14 @@
 			for (const el of page.querySelectorAll('[data-selection-ring]')) el.remove();
 		}
 		if (!id) return;
-		const hit = root.querySelector(`[data-hit="${CSS.escape(id)}"]`);
+		const on = (hitId: string) => root.querySelector(`.markup-paper-container :is([data-hit="${CSS.escape(hitId)}"], [data-verse-hit="${CSS.escape(hitId)}"])`), hit = on(id) ?? on(sourceIdOf(id));
 		if (!hit) return;
 		const group = entryGroup(hit); // a note's, or a rest's (calm-loupe slice 7)
 		if (!group) return;
 		group.setAttribute('data-note-selected', '');
 
-		const sysEl = group.closest('[data-system]');
-		const box = ringBox(hit, group, id);
+		const sysEl = group.closest('[data-system], [data-verse-system]');
+		const box = ringBox(hit, group, hit.getAttribute('data-hit') ?? id);
 		if (!sysEl || !box) return;
 
 		const ring = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -700,7 +699,7 @@
 	   here for `cyrPreview`'s own reason: this component holds `pairings`, and
 	   a prop carrying a projection of that map could go stale against it. */
 	const sylTypePreview = $derived(
-		pairedSyllableType(pairings, readingScore?.vocalLine.map((ev) => ev.id)),
+		pairedSyllableType(pairings, readingScore ? wordLine(readingScore).vocalLine.map((ev) => ev.id) : undefined),
 	);
 
 	/* N.113. THE SINGER'S MELISMA, as its own channel to the renderer.
@@ -811,7 +810,7 @@
 					engraving,
 					channels,
 					font: notationFont ? { prepared: notationFont.prepared, family: notationFont.family } : undefined,
-					verses: { profile: adapted.snapshot, notationPrefs, openSyllabification }, language,
+					verses: { profile: adapted.snapshot, notationPrefs, openSyllabification, pairings, drawnUnderlay, blankUnderlay }, language,
 				})
 			: null,
 	);
@@ -879,6 +878,7 @@
 							font: notationFont?.prepared,
 							fontFamily: notationFont?.family,
 							channels,
+							pages: paginated ?? undefined,
 						}
 					: null,
 			),

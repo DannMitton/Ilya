@@ -248,7 +248,20 @@ export interface SongRecord {
 	 * stay session-only (Dann, 2026-11-09 20:32).
 	 */
 	wordMarks?: { lyrics?: MarkRow[]; poem?: MarkRow[] };
+	/**
+	 * WHO GAVE `name`, 2026-12-25: the singer, or Ilya, and then what Ilya built it from. A name Ilya gave goes on following those
+	 * words as they are typed (`followName`), after a reload too; a name the singer chose is never touched. It holds the name it speaks
+	 * of, so a name changed by an older Ilya, which carries this field unread, no longer matches it. Absent, or not matching, means
+	 * nobody knows, and the name stays. OPTIONAL AND ADDITIVE. `RECORD_SCHEMA` stays 1.
+	 */
+	namedBy?: NamedBy;
 	source: SongSource | null;
+}
+
+/** Who gave a song its name (`SongRecord.namedBy`). */
+export interface NamedBy {
+	name: string;
+	by: 'singer' | 'piece' | 'file' | 'poem';
 }
 
 /**

@@ -50,6 +50,7 @@ import { wordsSpelling } from './vowel-resolver';
 import { collectScoreWords, scoreWordsText, type ScoreWord } from './score-words';
 import { VOWEL_LETTER } from '@ilya/dictionary';
 import { buildSlotQueue, pairingFromSlot, type PairingMap, type Slot } from './pairings';
+import { wordPlaces } from './word-line';
 import type { LineData, WordStackData } from '$lib/types';
 import type { ParsedScore } from '@ilya/score-parser';
 import { GLUED_MARK } from '$lib/text/break-glue';
@@ -146,7 +147,7 @@ export function findCliticFolds(parsed: ParsedScore, verseNumber = 1): CliticFol
 	if (!read) return [];
 	const { words, lines, queue } = read;
 	const pipelineWords = lines[0]?.words ?? [];
-	const rows = pairWithPipeline(words, pipelineWords, queue);
+	const rows = pairVersesWithPipeline(words, pipelineWords, queue);
 	// A WALK THAT LOST SYNC PROPOSES NOTHING. `vowel-resolver.ts` latches its
 	// own fallback walk off at the first mismatch, "because its index is
 	// meaningless afterwards"; this is stricter, because a cell index that is
@@ -155,9 +156,14 @@ export function findCliticFolds(parsed: ParsedScore, verseNumber = 1): CliticFol
 	const cells = words.flatMap((w) => w.cells);
 
 	const folds: CliticFold[] = [];
-	for (let k = 0; k < rows.length; k++) {
-		const fold = foldAt(rows, k, queue, cells);
-		if (fold) folds.push(fold);
+	// VERSE BY VERSE (strophic lane B): a run closes up onto the notes of its own verse, never onto the next one's.
+	for (const verse of rowsByVerse(rows)) {
+		const last = verse[verse.length - 1];
+		const end = last.firstCell + last.word.cells.length;
+		for (let k = 0; k < verse.length; k++) {
+			const fold = foldAt(verse, k, queue, cells, end, Math.max(...verse.map((r) => r.lastSlot)) + 1);
+			if (fold) folds.push(fold);
+		}
 	}
 	return folds;
 }
@@ -180,6 +186,8 @@ export function pairWithPipeline(
 	pipelineWords: readonly WordStackData[],
 	queue: readonly Slot[],
 	lineWidths: readonly number[] = [],
+	/** Where among `pipelineWords` the walk begins, for one verse of several (`pairVersesWithPipeline`): the words after its last are the next verse's. */
+	from?: number,
 ): Aligned[] | null {
 	// ROW 108 A. A slot's word is its place in the FLATTENED lines, since `wordIndex` restarts at 0 on every
 	// line. `lineWidths` is the word count of each line; a one-line text needs none.
@@ -198,7 +206,7 @@ export function pairWithPipeline(
 	const rows: Aligned[] = [];
 	let cell = 0;
 	let offset = 0;
-	let j = 0;
+	let j = from ?? 0;
 	for (const w of words) {
 		const taken = wordsSpelling(pipelineWords, j, w.clean);
 		if (taken === 0) return null;
@@ -220,8 +228,64 @@ export function pairWithPipeline(
 	}
 	// Pipeline words the walk never reached mean the two sides do not describe
 	// the same text, whatever the prefix looked like.
-	if (j !== pipelineWords.length) return null;
+	if (from === undefined && j !== pipelineWords.length) return null;
 	return rows;
+}
+
+/** How many of a verse's words must agree for its place in the text to be found again. */
+const FIND = 3;
+
+/**
+ * `pairWithPipeline`, and where the whole song will not align, each written-out verse by
+ * itself (strophic lane B). One word the pipeline divides otherwise than the print
+ * stops the walk; in a song of seven verses it must cost its own verse its seats
+ * and no other. A verse that does not align has no rows: its notes stay undecided.
+ * A song of one verse has the one answer it always had.
+ */
+export function pairVersesWithPipeline(
+	words: readonly ScoreWord[],
+	pipelineWords: readonly WordStackData[],
+	queue: readonly Slot[],
+	lineWidths: readonly number[] = [],
+): Aligned[] | null {
+	const whole = pairWithPipeline(words, pipelineWords, queue, lineWidths);
+	if (whole) return whole;
+	const places = wordPlaces(words);
+	const out: Aligned[] = [];
+	let from = 0;
+	let cell = 0;
+	for (let i = 0; i < words.length; ) {
+		let k = i;
+		while (k < words.length && places[k] === places[i]) k++;
+		if (i === 0 && k === words.length) return null;
+		const verse = words.slice(i, k);
+		for (let at = from; at < pipelineWords.length; at++) {
+			if (!pairWithPipeline(verse.slice(0, FIND), pipelineWords, queue, lineWidths, at)) continue;
+			const rows = pairWithPipeline(verse, pipelineWords, queue, lineWidths, at);
+			if (!rows) continue;
+			out.push(...rows.map((r) => ({ ...r, firstCell: r.firstCell + cell })));
+			from = at + rows.reduce((n, r) => n + r.pipelineWords.length, 0);
+			break;
+		}
+		cell += verse.reduce((n, w) => n + w.cells.length, 0);
+		i = k;
+	}
+	return out.length > 0 ? out : null;
+}
+
+/** The rows of each verse, its cells-against-slots count begun again at zero. */
+function rowsByVerse(rows: readonly Aligned[]): Aligned[][] {
+	const places = wordPlaces(rows.map((r) => r.word));
+	const out: Aligned[][] = [];
+	rows.forEach((r, i) => {
+		if (i === 0 || places[i] !== places[i - 1]) out.push([]);
+		out[out.length - 1].push(r);
+	});
+	return out.map((verse) => {
+		const first = verse[0];
+		const base = first.offset - (first.word.cells.length - (first.firstSlot < 0 ? 0 : first.lastSlot - first.firstSlot + 1));
+		return base === 0 ? verse : verse.map((r) => ({ ...r, offset: r.offset - base }));
+	});
 }
 
 /**
@@ -250,6 +314,9 @@ function foldAt(
 	k: number,
 	queue: readonly Slot[],
 	cells: readonly { eventId: string; text: string }[],
+	/** Where this verse's cells, and its slots, end. */
+	cellsEnd: number,
+	slotsEnd: number,
 ): CliticFold | null {
 	const row = rows[k];
 	const w = row.word;
@@ -276,7 +343,7 @@ function foldAt(
 
 	// The run: while the file stays exactly one cell ahead of the queue, and no
 	// further than the next fold's own clitic.
-	let endCell = cells.length;
+	let endCell = cellsEnd;
 	for (let j = k + 1; j < rows.length; j++) {
 		if (rows[j].offset !== 1) {
 			// THE SCORE'S LAST WORD, ONE SYLLABLE SHORT. A file that spends a note
@@ -293,7 +360,7 @@ function foldAt(
 
 	const seat: Array<{ eventId: string; slot: Slot; cyrillic: string }> = [];
 	let t = 0;
-	for (; row.firstCell + t < endCell && fusedSlotIndex + t < queue.length; t++) {
+	for (; row.firstCell + t < endCell && fusedSlotIndex + t < slotsEnd; t++) {
 		const cell = cells[row.firstCell + t];
 		const slot = queue[fusedSlotIndex + t];
 		seat.push({

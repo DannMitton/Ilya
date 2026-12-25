@@ -19,7 +19,7 @@
  * on the result, and every caller has something to say about it.
  */
 import { autoName, binderFileName, buildBinder, type BinderFailure, type BinderSettings, type BinderSong } from './binder';
-import { placeholderName, uniqueName } from './songs';
+import { placeholderName, uniqueName, withWholeName } from './songs';
 import type { SongSummary, SourceBytes } from './driver';
 import type { LoadResult, SongRecord } from './types';
 
@@ -289,7 +289,9 @@ export async function importBinder(deps: ImportDeps): Promise<ImportOutcome> {
 		return true;
 	};
 
-	for (const incoming of deps.songs) {
+	for (const song of deps.songs) {
+		// A backup from before 2026-12-25 can hold a song named by its first letter. One that could not be read stays exactly as it is.
+		const incoming = song.raw === undefined ? { ...song, record: withWholeName(song.record, [...byId.values()]) } : song;
 		const mine = byId.get(incoming.record.id);
 
 		if (!mine) {
@@ -346,11 +348,9 @@ export function keepBoth(
 ): [SongRecord, SourceBytes | null, unknown] {
 	// An unnamed song has nothing to number; the list draws it a placeholder.
 	const base = incoming.record.name || incoming.name;
-	const record: SongRecord = {
-		...incoming.record,
-		id,
-		name: base === '' ? '' : uniqueName(base, takenNames),
-	};
+	const name = base === '' ? '' : uniqueName(base, takenNames);
+	const { namedBy } = incoming.record;
+	const record: SongRecord = { ...incoming.record, id, name, ...(namedBy?.name === base ? { namedBy: { ...namedBy, name } } : {}) };
 	const source = incoming.source ? { ...incoming.source, songId: id } : null;
 	// N.67 step 6. THE COPY OF AN UNREADABLE SONG IS STILL UNREADABLE, and its
 	// raw value is re-identified for exactly the reason the source bytes are:

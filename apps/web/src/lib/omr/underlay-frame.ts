@@ -430,6 +430,18 @@ export function unframePoint(t: FrameTransform, x: number, y: number): { x: numb
 	return { x: cx + dx * cos - dy * sin, y: cy + dx * sin + dy * cos };
 }
 
+/** A point of the original crop, on the framed crop: `unframePoint` the other way. */
+export function framePoint(t: FrameTransform, x: number, y: number): { x: number; y: number } {
+	const cx = t.width / 2 + 0.5;
+	const cy = t.height / 2 + 0.5;
+	const rad = (t.angle * Math.PI) / 180;
+	const cos = Math.cos(rad);
+	const sin = Math.sin(rad);
+	const dx = (x - cx) * cos + (y - cy) * sin;
+	const dy = (y - cy) * cos - (x - cx) * sin;
+	return { x: (dx + cx) * t.scale + t.pad, y: (dy + cy) * t.scale + t.pad };
+}
+
 /** A box read on the framed crop, as the bounding box of its four corners in the original crop. */
 export function unframeBox(t: FrameTransform, box: PixelBox): PixelBox {
 	const corners = [

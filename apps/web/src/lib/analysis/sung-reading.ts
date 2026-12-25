@@ -18,8 +18,9 @@
  *
  * The vowel resolver routes by id alone (the pane calls it with `{ id }`): an
  * id carrying `~v<k>` resolves through place k's verse (`verseResolvers`),
- * except a bar MELODY draws from verse 1's channels (`render.liveVerse1Ids`, a
- * second ending), which resolves through verse 1's, as every other id does.
+ * except a bar MELODY draws from verse 1's channels (`mirroredIds`: a refrain, a
+ * second ending of one line), which resolves through verse 1's, as every other id
+ * does. A later verse's own placement outranks its resolver, as verse 1's does.
  *
  * Agrees with: `melody/melody-pages.ts` (the same render score, the same place
  * routing), `InsightsPane.svelte` (its one caller).
@@ -39,6 +40,7 @@ import {
 import { fillMarks } from '$lib/phrasing';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { withPairedVowel, type DrawnUnderlay, type PairingMap } from '$lib/score/pairings';
+import { mirroredIds } from '$lib/score/word-line';
 import { verseResolvers } from './verse-resolvers';
 import { resolveAdvice } from './advice-resolver';
 import { buildWatchList, type WatchList } from './watchlist';
@@ -74,13 +76,19 @@ export function sungReading(readingScore: ParsedScore, o: SungReadingOptions): S
 	for (let place = 2; place <= render.verses.length; place++) {
 		places.set(place, verseResolvers(readingScore, render.verses[place - 1], o.openSyllabification).resolvers.vowel);
 	}
+	const mirrored = mirroredIds(readingScore, render);
+	const later = withPairedVowel(
+		(ev: { id: string; own: () => string | undefined }) => ev.own(),
+		o.pairings,
+		o.drawnUnderlay,
+	);
 	const vowelResolver: VowelForEvent = (ev) => {
 		const place = versePlaceOf(ev.id);
 		if (place === undefined) return first(ev);
 		const bare = { ...ev, id: sourceIdOf(ev.id) };
-		if (render.liveVerse1Ids.has(ev.id)) return first(bare);
+		if (mirrored.has(ev.id)) return first(bare);
 		const own = places.get(place);
-		return own ? own(bare) : first(bare);
+		return own ? later({ id: ev.id, own: () => own(bare) }) : first(bare);
 	};
 	return {
 		render,

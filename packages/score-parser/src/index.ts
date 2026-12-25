@@ -54,7 +54,7 @@ export { MusicXmlScoreParser } from './musicxml-parser';
 export { analyzeScore, CROSSING_TOLERANCE_CENTS, type VowelResolver, type AnalyzeOptions } from './overlay-engine';
 export { isLongSustain, soundedNotes } from './sustain';
 export { barNumberOf } from './bar-number';
-export { sungVerseNumbers, verseEntryOf, verseView, verseGapBars } from './verses';
+export { sungVerseNumbers, sungVersesByBar, verseEntryOf, verseView, verseGapBars } from './verses';
 export { renderScoreOf, derivedId, sourceIdOf, versePlaceOf, type RenderScore } from './render-score';
 export { systemSeam } from './render-seam';
 

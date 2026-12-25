@@ -22,7 +22,7 @@
  * - `worker.min.js` (111,307 bytes), from the installed `tesseract.js`, so that the
  *   worker script is the app's own and not a CDN's;
  * - `rus.traineddata.gz` (2,679,598 bytes, md5 9c66849e0afcfd659d613e71695d6f1c), the Russian model the photo path read from the CDN, from the
- *   installed `@tesseract.js-data/rus` 1.0.0 (`4.0.0_best_int/`), copied as it is (the photo reader's own, `photoWorkerArgs`);
+ *   installed `@tesseract.js-data/rus` 1.0.0 (`4.0.0_best_int/`), copied as it is (the photo reader's for a poem in the modern spelling, `photoWorkerArgs`);
  * - `LICENSE-tesseract.js.txt` and `LICENSE-tesseract.js-core.txt`, each package's own
  *   licence file, copied as it is, because Ilya serves those two packages' code
  *   from its own origin (both state Apache-2.0).

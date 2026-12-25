@@ -135,8 +135,9 @@ export function sewWords(seats: Seat[]): Word[] {
  * run that ends on an unseated token; and a token still held when the walk ends. A token the fold takes (joined into the open word,
  * as a syllable with no note or as letters) is NOT left out: its letters are on the word. The tokens of one printed word that are
  * all left out come back as one word, joined as the print's hyphens join them, with the hyphens at the ends of each token off.
+ * `goesOn`: a hyphen stands after the last seated syllable, so its word goes on past these seats (`page-turn-words.ts`).
  */
-export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: LeftOutWord[] } {
+export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: LeftOutWord[]; goesOn?: true } {
 	const words: Word[] = [];
 	const leftOut: LeftOutWord[] = [];
 	let open: Syllable[] | null = null;
@@ -232,7 +233,7 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 			s.syllabic = n === 1 ? 'single' : i === 0 ? 'begin' : i === n - 1 ? 'end' : 'middle';
 		});
 	}
-	return { words, leftOut };
+	return { words, leftOut, ...(glue && open !== null ? { goesOn: true as const } : {}) };
 }
 
 const NOTE = /<note(?=[\s>])[^>]*>/g;

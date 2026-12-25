@@ -8,7 +8,7 @@ import {
   DEFAULT_ENGINE_CONFIG, GraysonEngine, isUnstressedConjunction, resolveCliticChain,
   type EngineConfig, type ProcliticPosition, type SyllableData,
 } from '@ilya/phonology';
-import { lookupFullEntry, stripMarks, type GlossLanguage } from '@ilya/dictionary';
+import { applyCasePattern, lookupFullEntry, stripMarks, type GlossLanguage } from '@ilya/dictionary';
 import { buildDisplayLog } from '@ilya/blurb';
 import { autoDetectBoundaries } from './boundaries';
 import { hasVowel, mergeCliticDisplay } from './clitic-merge';
@@ -17,6 +17,7 @@ import { transcribeCompound } from './hyphen-compound';
 import { markLatinWords } from './latin';
 import { joinAfterNe } from './ne-join';
 import { hearOldLetters } from './old-spelling';
+import { restoreFromLine } from './plural-yo';
 import { buildPreTranscribeWord, buildRestoredVse, knownForm, toClean, type PreTranscribeWord } from './pre-word';
 import { applyReconstitution } from './reconstitution';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading';
@@ -142,6 +143,7 @@ export function processText(
 
   const preLines: PreTranscribeWord[][] = preEntries.map((entry) => entry.words);
   restoreVse(preLines, (w) => lookupFullEntry(w), buildRestoredVse); // «Все спит» reads всё (`vse-yo.ts`, lane 186)
+  restoreFromLine(preLines, (s, was) => buildRestoredVse(was.cyrillic.replace(was.cleanWord, applyCasePattern(was.cleanWord, s)), was)); // «слезы лью» reads слёзы (`plural-yo.ts`)
 
   /** True where the singer's next raw line is blank. Nothing else is read. */
   const endsStanza: boolean[] = preEntries.map((entry) => {
@@ -157,7 +159,7 @@ export function processText(
   keepRhymingE(preLines, endsStanza, (s, was) => ({ ...buildPreTranscribeWord(s, true), ...(was.syntacticBreak ? { syntacticBreak: true } : {}) }));
   preLines.forEach((line, lineIdx) => {
     joinAfterNe(line, GraysonEngine.lookupStress);
-    applyContextReadings(line, GraysonEngine.lookupStress as any);
+    applyContextReadings(line, GraysonEngine.lookupStress as any, preLines[lineIdx - 1]);
     autoDetectBoundaries(line, GraysonEngine, phraseEnds, lineIdx);
   });
 

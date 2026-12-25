@@ -71,7 +71,7 @@ type ParseWarningCode =
    * a scanned song whose printed words were read on some systems and not
    * others. `bars` names the bars of the others.
    */
-  | 'words-partly-read'
+  | 'words-partly-read' | 'other-lines-left-out' // the second, row 227, set by ingestion too: words in another script were not read
   | 'extender-notes' // a printed extender; `eventIds` names the sustained notes (the parser reads `<extend>`; ingestion reads a scan's)
   | 'underlay-count' | 'slur-evidence-unchecked'; // cloud-lane-88, set by ingestion: syllables and sung notes do not come out even (`bars`, `eventIds`); or a verse's slur gate failed, one record per verse
 

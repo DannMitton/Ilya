@@ -42,8 +42,13 @@ describe('READER_STAMP', () => {
 
 	/* Lane 188: a photograph's page is levelled before its words are cut. A photograph kept under `underlay@7` holds few of its words, or none. */
 	it('is the eighth underlay reader, the photograph levelled, and a scan kept under the seventh is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@9');
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@7+${PAGE_INK}`);
+	});
+
+	/* Lane 188: words printed with no space are put apart. A scan kept under `underlay@9` holds «вътѣ-березъ-то» for «въ тѣни берёзъ то». */
+	it('is the tenth underlay reader, the close-set words apart, and a scan kept under the ninth is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@10');
+		expect(READER_STAMP).not.toContain('underlay@9');
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {
@@ -54,7 +59,7 @@ describe('READER_STAMP', () => {
 	/* Lane 176: a photograph is turned upright, and capped at 2,400 pixels, before it is read, so its band strip is cut from a different page. A reading
 	   kept from the unturned page is read again once. If the stamp were left, a kept sideways reading would be reused and its bands misplaced. */
 	it('carries the page ink, turned upright, and a reading kept before it is stale', () => {
-		expect(PAGE_INK).toBe('ink@1');
+		expect(PAGE_INK).toBe('ink@2');
 		expect(READER_STAMP).toContain(`+${PAGE_INK}`);
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}`);
 	});

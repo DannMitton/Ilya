@@ -35,6 +35,7 @@ const FULL: Required<SongRecord> = {
 	poemSource: { id: 'p', work: 'w', poemHash: 'h', start: 0, end: 4, answered: true, edited: false },
 	barAnswers: { bars: { '2': { kind: 'changed', fingerprint: '4/4|nhalf.0' } }, putAway: true },
 	wordMarks: { lyrics: [['1-0', 'spot', true, 'москва']], poem: [['0-2', 'spot', false, 'тебя']] },
+	namedBy: { name: 'Every field', by: 'singer' },
 	source: { fileName: 'a.mxl', byteLength: 3, importedAt: NOW, contentHash: 'c', fingerprint: 'f', page: null },
 };
 
@@ -42,6 +43,23 @@ let open: SongDocument | null = null;
 afterEach(async () => {
 	await open?.close();
 	open = null;
+});
+
+describe('who gave the name', () => {
+	const read = (namedBy: unknown) => validateRecord({ ...structuredClone(FULL), namedBy }, 'full', NOW);
+	it('is dropped alone where it is not well formed, and the song stays', () => {
+		for (const bad of ['singer', { name: 'Every field' }, { name: 'Every field', by: 'somebody' }, { name: 1, by: 'poem' }, []]) {
+			const { record, reason } = read(bad);
+			expect(reason).toBeUndefined();
+			expect(record).toMatchObject({ name: 'Every field', poem: FULL.poem });
+			expect(record.namedBy).toBeUndefined();
+		}
+	});
+	it('is not stored once it speaks of another name', () => {
+		open = SongDocument.fromLoaded(new Library(createMemoryDriver(), () => NOW), { record: structuredClone(FULL) }, idle);
+		open.name = 'Another';
+		expect(open.toRecord().namedBy).toBeUndefined();
+	});
 });
 
 describe('a song with every field filled', () => {

@@ -13,7 +13,7 @@
 import { BAR_ANSWER_KINDS, barAnswersEmpty, emptyBarAnswers, type BarAnswer, type BarAnswers } from '$lib/score/bar-answers';
 import { rowsFromEdits, type GlossRow } from '$lib/text/gloss-edit';
 import type { SongFields } from './library';
-import type { SongRecord, TempoChoice } from './types';
+import type { NamedBy, SongRecord, TempoChoice } from './types';
 import { validateWordMarks } from './word-mark-rows';
 
 export function isStringRecord(value: unknown): value is Record<string, unknown> {
@@ -40,13 +40,16 @@ export function copyBarAnswers(answers: BarAnswers): BarAnswers {
 /** The beat units `resolveTempo` knows (`feltBeatInWholes`), which a stored tempo may name. */
 const TEMPO_UNITS: readonly string[] = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd'];
 
+const NAME_GIVERS: readonly NamedBy['by'][] = ['singer', 'piece', 'file', 'poem'];
+
 type OptionalField = { [K in keyof SongRecord]-?: Record<never, never> extends Pick<SongRecord, K> ? K : never }[keyof SongRecord];
 
 const MALFORMED = Symbol('malformed');
 
 interface FieldRule<T> {
 	read(stored: unknown): T | undefined | typeof MALFORMED;
-	write(fields: SongFields): T | undefined;
+	/** `name` is the name the song has. */
+	write(fields: SongFields, name: string): T | undefined;
 }
 
 const textOnly = (stored: unknown): string | typeof MALFORMED => (typeof stored === 'string' ? stored : MALFORMED);
@@ -139,6 +142,15 @@ const RULES: { [K in OptionalField]: FieldRule<NonNullable<SongRecord[K]>> } = {
 		},
 		write: (f) => (barAnswersEmpty(f.barAnswers) ? undefined : copyBarAnswers(f.barAnswers)),
 	},
+	/** Who gave the name. Absence: nobody knows. Not well formed, it is dropped alone, never the song. Stored only while it speaks of the name the song has. */
+	namedBy: {
+		read: (stored) => {
+			if (!isStringRecord(stored) || typeof stored.name !== 'string') return undefined;
+			const by = NAME_GIVERS.find((giver) => giver === stored.by);
+			return by && { name: stored.name, by };
+		},
+		write: (f, name) => (f.namedBy?.name === name ? { ...f.namedBy } : undefined),
+	},
 	/** Row 184 (word marks). A row that is not well formed for its kind is dropped alone (`word-mark-rows.ts`), never the song. */
 	wordMarks: {
 		read: (stored) => validateWordMarks(stored) ?? undefined,
@@ -150,8 +162,8 @@ const RULES: { [K in OptionalField]: FieldRule<NonNullable<SongRecord[K]>> } = {
 export const OPTIONAL_FIELDS = Object.keys(RULES) as OptionalField[];
 
 /** The optional fields worth storing for this song, in the order they are written. */
-export function optionalFieldsOf(fields: SongFields): Partial<SongRecord> {
-	const written = OPTIONAL_FIELDS.map((key) => [key, RULES[key].write(fields)] as const);
+export function optionalFieldsOf(fields: SongFields, name: string): Partial<SongRecord> {
+	const written = OPTIONAL_FIELDS.map((key) => [key, RULES[key].write(fields, name)] as const);
 	return Object.fromEntries(written.filter(([, value]) => value !== undefined));
 }
 

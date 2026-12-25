@@ -92,4 +92,10 @@
 		.yo-sigla { left: 14px; opacity: 0.7; } /* centred in that box; no hover to raise it */
 		.yo-sigla::before { inset: auto -15px -6px; height: 44px; }
 	}
+
+	/* A finger's floor, 44 px: the foot of the letter's tile, which InspectorPanel widens to 44 px for it. The mark keeps its size. */
+	@media (pointer: coarse) {
+		.yo-sigla { left: 14px; opacity: 0.7; } /* centred on the wider tile; no hover to raise it */
+		.yo-sigla::before { inset: auto -15px -6px; height: 44px; }
+	}
 </style>

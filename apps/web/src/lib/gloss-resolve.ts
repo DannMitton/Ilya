@@ -86,6 +86,11 @@ export function resolveFullGloss(
 	if (ownShort) {
 		return { text: ownShort, source: lang, fallback: false, ...(lang === 'fr' && entry.t === 1 ? { machine: true } : {}) };
 	}
+	// The headword's short gloss in the interface language, for a form that has none (пролетая, "to fly"; пролетать, « voler »).
+	const lemmaShort = lemmaEntry && (lang === 'fr' ? lemmaEntry.f : lemmaEntry.e);
+	if (lemmaShort && !isGrammatical(lemmaShort)) {
+		return { text: lemmaShort, source: lang, fallback: false, fromLemma: true, ...(lang === 'fr' && lemmaEntry.t === 1 ? { machine: true } : {}) };
+	}
 	if (other) {
 		return { text: other, source: lang === 'fr' ? 'en' : 'fr', fallback: true };
 	}

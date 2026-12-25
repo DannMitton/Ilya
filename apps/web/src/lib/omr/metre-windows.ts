@@ -378,12 +378,26 @@ function isBar(b: BarStroke, sp: number): boolean {
 	return b.above < 0.25 && b.below < 0.25 && (heavy || (b.headTop < 0.3 && b.headBot < 0.3));
 }
 
-/** The bar lines of a staff, past the system's opening line, a double bar line's strokes as one (its right edge). */
-export function barLines(g: GreyPage, st: Staff, ink: InkLevels): { x0: number; x1: number }[] {
+/**
+ * The bar lines of a staff, past the system's opening line, a double bar line's strokes as one (its right edge).
+ *
+ * A bar line that runs past the staff, or stands on thick staff lines, looks like a stem to `isBar`, and the signature after it was never
+ * looked for (Rachmaninoff op. 14 no. 2, bar 6, 2026-12-24). `gaps` are the stretches where homr ends one bar and begins the
+ * next (`metre-model.ts`, `barGaps`). In a gap with no bar line of its own, the first stroke that stands a space or more clear of the
+ * notes on both sides is one: a stem stands at its notehead. A wrong one adds a place to look, and what is read there still has to
+ * pass the reader's checks and the sums.
+ */
+export function barLines(g: GreyPage, st: Staff, ink: InkLevels, gaps: readonly (readonly [number, number])[] = []): { x0: number; x1: number }[] {
 	const sp = st.space;
 	const merged: { x0: number; x1: number }[] = [];
-	for (const b of strokes(g, st, ink)) {
-		if (!isBar(b, sp) || b.x0 <= st.x0 + 1.5 * sp) continue;
+	const all = strokes(g, st, ink);
+	const taken = new Set(all.filter((b) => isBar(b, sp)));
+	for (const [from, to] of gaps) {
+		const inside = all.filter((b) => b.x0 >= from + sp && b.x1 <= to - sp);
+		if (inside.length > 0 && !inside.some((b) => taken.has(b))) taken.add(inside[0]);
+	}
+	for (const b of all) {
+		if (!taken.has(b) || b.x0 <= st.x0 + 1.5 * sp) continue;
 		const last = merged[merged.length - 1];
 		if (last && b.x0 - last.x1 <= 1.2 * sp) merged[merged.length - 1] = { x0: last.x0, x1: b.x1 };
 		else merged.push({ x0: b.x0, x1: b.x1 });
@@ -392,10 +406,10 @@ export function barLines(g: GreyPage, st: Staff, ink: InkLevels): { x0: number; 
 }
 
 /** The windows of one voice staff: its start, and after each bar line. */
-export function windowsOf(g: GreyPage, st: Staff, box: number, ink: InkLevels): MetreWindow[] {
+export function windowsOf(g: GreyPage, st: Staff, box: number, ink: InkLevels, gaps: readonly (readonly [number, number])[] = []): MetreWindow[] {
 	const sp = st.space;
 	const out: MetreWindow[] = [{ staff: st, box, kind: 'start', x0: Math.trunc(st.x0), x1: Math.trunc(st.x0 + 15 * sp) }];
-	const bars = barLines(g, st, ink);
+	const bars = barLines(g, st, ink, gaps);
 	bars.forEach((b, j) => {
 		out.push({
 			staff: st,

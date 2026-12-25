@@ -37,6 +37,7 @@ import {
 	type OctaveReading,
 	type TempoChoice,
 	type PageProvenance,
+	type NamedBy,
 	type SongRecord,
 } from './types';
 import type { FailureReason, Outcome } from '../storage-outcome';
@@ -79,6 +80,8 @@ export interface SongFields {
 	poemSource: PoemSource | null;
 	/** Corrections slice 3: what the singer answered about the bars to confirm. Never absent on the page; empty means none (`SongRecord.barAnswers`). */
 	barAnswers: BarAnswers;
+	/** Who gave the song its name, or null where nobody knows (`SongRecord.namedBy`). */
+	namedBy: NamedBy | null;
 	/** Row 184 (word marks): the Inspector's word marks of both witnesses, as stored rows (`SongRecord.wordMarks`). Empty means none. */
 	wordMarks: WordMarkRows;
 }
@@ -112,6 +115,7 @@ export function fieldsFromRecord(record: SongRecord): SongFields {
 		publishedGlossAnchors,
 		poemSource: record.poemSource ? { ...record.poemSource } : null,
 		barAnswers: record.barAnswers ? copyBarAnswers(record.barAnswers) : emptyBarAnswers(),
+		namedBy: record.namedBy ? { ...record.namedBy } : null,
 		wordMarks: {
 			...(record.wordMarks?.lyrics ? { lyrics: record.wordMarks.lyrics } : {}),
 			...(record.wordMarks?.poem ? { poem: record.wordMarks.poem } : {}),
@@ -138,7 +142,7 @@ export function recordFromFields(base: SongRecord, fields: SongFields): SongReco
 		openSyllabification: fields.openSyllabification,
 		pairings: fields.pairings,
 		corrections: fields.corrections,
-		...optionalFieldsOf(fields),
+		...optionalFieldsOf(fields, base.name),
 	};
 }
 

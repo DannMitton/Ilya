@@ -16,14 +16,15 @@ export interface ArrivalWeight {
 	decision: ReturnType<typeof arrivalDecision>;
 }
 
-export async function weighArrival(vocalLine: readonly VocalLineEvent[], song: { readonly pairings: PairingMap; readonly source: { fingerprint: string } | null }): Promise<ArrivalWeight> {
-	const present = new Set(vocalLine.filter((ev) => ev.type !== 'rest').map((ev) => ev.id));
+/** `words` is the line the song's words are seated on (`score/word-line.ts`); the fingerprint is always the printed line's. */
+export async function weighArrival(printed: readonly VocalLineEvent[], words: readonly VocalLineEvent[], song: { readonly pairings: PairingMap; readonly source: { fingerprint: string } | null }): Promise<ArrivalWeight> {
+	const present = new Set(words.filter((ev) => ev.type !== 'rest').map((ev) => ev.id));
 	const stored = Object.keys(song.pairings);
 	const orphaned = stored.filter((id) => !present.has(id)).length;
 	// No fingerprint means no evidence, and an unprovable suspicion must not stand between a singer and their score.
 	let incoming = '';
 	try {
-		incoming = await fingerprintVocalLine(vocalLine);
+		incoming = await fingerprintVocalLine(printed);
 	} catch {
 		// As above: '' says so, and the score attaches.
 	}

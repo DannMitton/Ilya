@@ -28,7 +28,8 @@
  *
  * - A word whose two counts disagree, the score's slots against the poem
  *   queue's slots for the same word. The brief's own instruction.
- * - The whole seat, where the two walks lose sync (`align` returns null). Row 108
+ * - The whole seat, where the two walks lose sync (`pairVersesWithPipeline` returns null; a song
+ *   whose verses are written out loses only the verse that lost it). Row 108
  *   A: the poem may be in several lines (the singer's, or the poem's own line
  *   breaks laid over Lyrics); the walk reads the lines as one run of words, and
  *   a line break changes no word.
@@ -47,7 +48,7 @@
  * NOTHING IS MUTATED. A new map is returned, matching `clitic-seat.ts`.
  */
 
-import { pairWithPipeline, carryPunctuation } from './clitic-seat';
+import { pairVersesWithPipeline, carryPunctuation } from './clitic-seat';
 import { buildSlotQueue, pairingFromSlot, type PairingMap } from './pairings';
 import { collectScoreWords } from './score-words';
 import { VOWEL_LETTER } from '@ilya/dictionary';
@@ -116,7 +117,7 @@ export function seatScoreWords(
 	const queue = buildSlotQueue(lines);
 	const widths = lines.map((l) => l.words.length);
 	const starts = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
-	const rows = pairWithPipeline(words, lines.flatMap((l) => l.words), queue, widths);
+	const rows = pairVersesWithPipeline(words, lines.flatMap((l) => l.words), queue, widths);
 	if (!rows) return { map, seated: 0, withheld: 0 };
 
 	const next: PairingMap = { ...map };

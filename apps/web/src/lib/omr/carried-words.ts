@@ -77,7 +77,7 @@ export function decodeCarried(value: string): LeftOutAt[] {
 }
 
 /** The `name` of the `<miscellaneous-field>` that holds the syllables no note took. Its own field, so that a build which reads only the first keeps reading it. */
-const NOTELESS_FIELD = 'ilya-noteless-syllables';
+export const NOTELESS_FIELD = 'ilya-noteless-syllables';
 
 const unescape = (text: string): string => text.replace(/%([0-9A-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
 
