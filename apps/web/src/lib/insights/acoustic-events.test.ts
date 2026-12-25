@@ -5,6 +5,7 @@
  * not belong to. The tests read the constants (`acoustic-events.ts`), never a literal threshold, so a later ruling
  * moves the constant and the tests follow.
  */
+import { fill } from '$lib/phrasing';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -260,14 +261,15 @@ describe('the words', () => {
 		['insights.event.pencil.one', 'Mark this note in your score.'],
 	];
 	it.each(ruled)('%s is the ruled line, exactly', (key, line) => {
-		expect(t(key, 'en')).toBe(line);
+		// A "Here" sentence keeps its opening as a blank, which `placed` fills with the bars.
+		expect(fill(t(key, 'en'), { where: 'Here' })).toBe(line);
 	});
 
 	it('places the ruled "Here" sentence (Dann 21:48)', () => {
-		expect(placed('insights.event.whoop.treble.fact', ['15'], 'en')).toBe("In bar 15, the pitch reaches the vowel’s first resonance.");
-		expect(placed('insights.event.whoop.treble.fact', ['15', '31', '39'], 'en')).toBe("In bars 15, 31, and 39, the pitch reaches the vowel’s first resonance.");
-		expect(placed('insights.event.whoop.treble.fact', ['15'], 'fr')).toBe('À la mesure 15, la hauteur atteint la première résonance de la voyelle.');
-		expect(placed('insights.event.whoop.treble.fact', ['15', '31'], 'fr')).toBe('Aux mesures 15 et 31, la hauteur atteint la première résonance de la voyelle.');
+		expect(placed('insights.event.whoop.treble.fact', { labels: ['15'], many: false }, 'en')).toBe("In bar 15, the pitch reaches the vowel’s first resonance.");
+		expect(placed('insights.event.whoop.treble.fact', { labels: ['15', '31', '39'], many: true }, 'en')).toBe("In bars 15, 31, and 39, the pitch reaches the vowel’s first resonance.");
+		expect(placed('insights.event.whoop.treble.fact', { labels: ['15'], many: false }, 'fr')).toBe('À la mesure 15, la hauteur atteint la première résonance de la voyelle.');
+		expect(placed('insights.event.whoop.treble.fact', { labels: ['15', '31'], many: true }, 'fr')).toBe('Aux mesures 15 et 31, la hauteur atteint la première résonance de la voyelle.');
 	});
 
 	/** A line's text with its citation, as `withCite` sets it: before a full stop, after a question mark. */
