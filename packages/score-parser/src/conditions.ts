@@ -47,7 +47,7 @@ import { isLongSustain, soundedNotes, SUSTAIN_SECONDS_THRESHOLD } from './sustai
 const FR1_RUNGS = [3, 4, 5] as const;
 
 /** Highest harmonic tested against fR2. JUDGEMENT (desk default in the N.168 brief). */
-const FR2_MAX_HARMONIC = 8;
+const FR2_RUNGS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
 /** The four fR1 bands of the condition map. `crossing` owns the 50 cents above fR1. */
 type FR1Band = 'open' | 'close' | 'crossing' | 'above';
@@ -170,47 +170,34 @@ function approachBand(semitones: number): Exclude<ApproachBand, 'tie'> {
 const endsPhraseByMark = (ev: VocalLineEvent): PhraseBoundary[] =>
   (ev.articulations ?? []).filter((a): a is 'breath-mark' | 'caesura' => a === 'breath-mark' || a === 'caesura');
 
-export function noteConditions(
-  parsed: ParsedScore,
-  profile: VoiceProfileSnapshot,
-  analyzed: Record<string, AnalyzedEvent>,
-  options: NoteConditionsOptions = {},
-): NoteConditionsResult {
-  const tempoOptions = options.tempo ?? {};
-  const resolution = resolveTempo(parsed, tempoOptions);
-  // DESK DEFAULT (row 48): an estimate is a band like a printed word's, so the held-note flags treat it as 'inferred'.
-  const tempo: TempoState =
-    resolution.provenance === 'inferred' || resolution.provenance === 'estimated' ? 'inferred' : 'stated';
+/** One sung note, with the rests, silences, and marks around it. */
+interface Sung {
+  ev: VocalLineEvent;
+  midi: number;
+  wholes: Fraction;
+  afterRest: boolean;
+  tieContinuation: boolean;
+  /** The boundaries that end the phrase AFTER this note. Empty inside a phrase. */
+  endsWith: PhraseBoundary[];
+}
 
-  // Each bar's sounding length is read the way `aggregatePhonation` chose.
-  const chosen = new Map<number, 'notation' | 'fraction'>();
-  for (const bar of aggregatePhonation(options.barsFrom ?? parsed).trust.bars) {
-    chosen.set(bar.measureIndex, bar.verdict === 'metre-chose-fraction' ? 'fraction' : 'notation');
-  }
-  const wholesOf = (ev: VocalLineEvent): Fraction =>
-    (chosen.get(ev.measureIndex) === 'fraction' ? soundingFromFraction : soundingFromNotation)(ev.duration);
+const EPS = 1e-9;
 
-  // Seconds by `secondsFor`'s arithmetic. An inferred tempo's band gives the
-  // midpoint of the band (brief, "The weighting").
-  const secondsOfWholes = (wholes: Fraction): number => {
-    const quavers = normalizeFraction({ numerator: wholes.numerator * QUAVERS_PER_WHOLE, denominator: wholes.denominator });
-    const s = secondsFor(quavers, parsed, tempoOptions);
-    return s.secondsRange ? (s.secondsRange[0] + s.secondsRange[1]) / 2 : s.seconds;
-  };
+/** Each event's sounding length, its bar read the way `aggregatePhonation` chose. */
+function soundingLengths(score: ParsedScore): (ev: VocalLineEvent) => Fraction {
+  const byFraction = new Set(aggregatePhonation(score).trust.bars.filter((b) => b.verdict === 'metre-chose-fraction').map((b) => b.measureIndex));
+  return (ev) => (byFraction.has(ev.measureIndex) ? soundingFromFraction : soundingFromNotation)(ev.duration);
+}
 
-  // Where each bar starts on the notated timeline, so a silence can be seen.
-  const barLength = new Map<number, { wholes: number; pickup: boolean }>();
-  parsed.measures.forEach((m, i) => {
+/** Does the line fall silent between `a` and the event after it, `b`? */
+function silences(parsed: ParsedScore, wholesOf: (ev: VocalLineEvent) => Fraction): (a: VocalLineEvent, b: VocalLineEvent) => boolean {
+  // Each bar's length on the notated timeline, so a silence can be seen.
+  const barLength = new Map(parsed.measures.map((m, i) => {
     const e = m.expectedDuration;
-    barLength.set(Number.isInteger(m.index) ? m.index : i, {
-      wholes: e && e.denominator ? e.numerator / e.denominator : NaN,
-      pickup: m.isPickup === true,
-    });
-  });
-  const EPS = 1e-9;
+    return [Number.isInteger(m.index) ? m.index : i, { wholes: e && e.denominator ? e.numerator / e.denominator : NaN, pickup: m.isPickup === true }] as const;
+  }));
   const onsetOf = (ev: VocalLineEvent) => ev.rhythmicPosition.fraction.numerator / ev.rhythmicPosition.fraction.denominator;
-  /** True when the line falls silent between `a` and the event after it, `b`. */
-  const silenceBetween = (a: VocalLineEvent, b: VocalLineEvent): boolean => {
+  return (a, b) => {
     const aEnd = onsetOf(a) + fractionToNumber(wholesOf(a));
     if (b.measureIndex === a.measureIndex) return onsetOf(b) > aEnd + EPS;
     // A backward jump is performance order repeating a bar, not a silence.
@@ -220,138 +207,128 @@ export function noteConditions(
     const bar = barLength.get(a.measureIndex);
     return bar !== undefined && !bar.pickup && Number.isFinite(bar.wholes) && aEnd < bar.wholes - EPS;
   };
+}
 
-  // ── Pass 1: sung notes, with the rests, silences, and marks that separate them.
-  interface Sung {
-    ev: VocalLineEvent;
-    midi: number;
-    wholes: Fraction;
-    afterRest: boolean;
-    tieContinuation: boolean;
-    /** The boundaries that end the phrase AFTER this note. Empty inside a phrase. */
-    endsWith: PhraseBoundary[];
-  }
+/** The sung notes in order, each knowing what ends the phrase after it. */
+function sungNotes(parsed: ParsedScore, wholesOf: (ev: VocalLineEvent) => Fraction): Sung[] {
+  const silenceBetween = silences(parsed, wholesOf);
   const sung: Sung[] = [];
   let restSincePrevious = false;
   let previousEvent: VocalLineEvent | undefined;
+  const stop = (boundary: PhraseBoundary): void => {
+    restSincePrevious = true;
+    const last = sung.at(-1);
+    if (last && !last.endsWith.includes(boundary)) last.endsWith.push(boundary);
+  };
   for (const ev of parsed.vocalLine) {
-    const silent = previousEvent !== undefined && silenceBetween(previousEvent, ev);
+    if (previousEvent && silenceBetween(previousEvent, ev)) stop('silence');
     previousEvent = ev;
-    if (silent) {
-      restSincePrevious = true;
-      if (sung.length > 0) {
-        const last = sung[sung.length - 1];
-        if (!last.endsWith.includes('silence')) last.endsWith.push('silence');
-      }
-    }
     if (ev.type === 'rest') {
-      restSincePrevious = true;
-      if (sung.length > 0) {
-        const last = sung[sung.length - 1];
-        if (!last.endsWith.includes('rest')) last.endsWith.push('rest');
-      }
+      stop('rest');
       continue;
     }
     if (!ev.pitch) continue;
     const midi = pitchToMidi(ev.pitch);
-    const prev = sung[sung.length - 1];
-    const tieContinuation =
-      prev !== undefined &&
-      !restSincePrevious &&
-      (ev.tied?.type === 'stop' || ev.tied?.type === 'continue') &&
-      prev.midi === midi;
+    const prev = sung.at(-1);
+    const tiedBack = ev.tied?.type === 'stop' || ev.tied?.type === 'continue';
     sung.push({
       ev,
       midi,
       wholes: wholesOf(ev),
       afterRest: restSincePrevious && prev !== undefined,
-      tieContinuation,
+      tieContinuation: prev !== undefined && !restSincePrevious && tiedBack && prev.midi === midi,
       endsWith: endsPhraseByMark(ev),
     });
     restSincePrevious = false;
   }
-  if (sung.length > 0) {
-    const last = sung[sung.length - 1];
-    if (last.endsWith.length === 0) last.endsWith.push('end');
-  }
+  const last = sung.at(-1);
+  if (last && last.endsWith.length === 0) last.endsWith.push('end');
+  return sung;
+}
 
+type Held = Pick<NoteCondition, 'held' | 'heldBasis'>;
+
+/**
+ * Whether each sung note is held, read over the whole tie chain it belongs to. Where the score states a metronome mark the test is the
+ * overlay's own, over the note at the length it sounds. Where the singer set the tempo (row 48) or a word implies it, the seam's
+ * seconds decide, over the length each bar was found to hold.
+ */
+function heldNotes(sung: Sung[], parsed: ParsedScore, basis: NoteCondition['heldBasis'], secondsOf: (wholes: Fraction) => number): Held[] {
+  const sounded = soundedNotes(parsed.vocalLine);
+  const out: Held[] = [];
+  for (let start = 0; start < sung.length; start = out.length) {
+    let end = start + 1;
+    while (sung[end]?.tieContinuation) end++;
+    const chain = sung.slice(start, end);
+    const head = chain[0].ev;
+    const held = basis === 'is-long-sustain'
+      ? isLongSustain(sounded.get(head.id) ?? head, parsed)
+      : chain.some((m) => m.ev.fermata !== undefined) || secondsOf(chain.map((m) => m.wholes).reduce(addFrac)) >= SUSTAIN_SECONDS_THRESHOLD;
+    out.push(...chain.map(() => ({ held, heldBasis: basis })));
+  }
+  return out;
+}
+
+/** Each note's phrase: which one, where in it the note stands, and how long the whole phrase sounds. */
+function phrasesOf(sung: Sung[], lengths: ReadonlyArray<{ quavers: number; seconds: number }>): NoteCondition['phrase'][] {
+  const out: NoteCondition['phrase'][] = [];
+  for (let index = 0; out.length < sung.length; index++) {
+    const start = out.length;
+    let end = start;
+    while (sung[end].endsWith.length === 0) end++; // the last note of the line always ends one
+    const size = end - start + 1;
+    let quavers = 0;
+    let seconds = 0;
+    for (const l of lengths.slice(start, end + 1)) {
+      quavers += l.quavers;
+      seconds += l.seconds;
+    }
+    for (let k = 0; k < size; k++) {
+      const position: PhrasePosition = size === 1 ? 'only' : k === 0 ? 'first' : k === size - 1 ? 'last' : 'middle';
+      out.push({ index, position, quavers, seconds });
+    }
+  }
+  return out;
+}
+
+export function noteConditions(
+  parsed: ParsedScore,
+  profile: VoiceProfileSnapshot,
+  analyzed: Record<string, AnalyzedEvent>,
+  options: NoteConditionsOptions = {},
+): NoteConditionsResult {
+  const tempoOptions = options.tempo ?? {};
+  const { provenance } = resolveTempo(parsed, tempoOptions);
+  // DESK DEFAULT (row 48): an estimate is a band like a printed word's, so the held-note flags treat it as 'inferred'.
+  const tempo: TempoState = provenance === 'inferred' || provenance === 'estimated' ? 'inferred' : 'stated';
+  const heldBasis = tempo === 'inferred' ? 'inferred-tempo' : provenance === 'user' ? 'singer-tempo' : 'is-long-sustain';
+
+  // Seconds by `secondsFor`'s arithmetic. An inferred tempo's band gives the
+  // midpoint of the band (brief, "The weighting").
+  const secondsOf = (wholes: Fraction): number => {
+    const quavers = normalizeFraction({ numerator: wholes.numerator * QUAVERS_PER_WHOLE, denominator: wholes.denominator });
+    const s = secondsFor(quavers, parsed, tempoOptions);
+    return s.secondsRange ? (s.secondsRange[0] + s.secondsRange[1]) / 2 : s.seconds;
+  };
+
+  const sung = sungNotes(parsed, soundingLengths(options.barsFrom ?? parsed));
   const boundaryCounts: Record<PhraseBoundary, number> = { rest: 0, silence: 0, 'breath-mark': 0, caesura: 0, end: 0 };
   for (const s of sung) for (const b of s.endsWith) boundaryCounts[b] += 1;
 
-  // ── Pass 2: tie chains, so held is read over the whole sustained note.
-  const chainOf: number[] = [];
-  let chainStart = 0;
-  sung.forEach((s, i) => {
-    if (!s.tieContinuation) chainStart = i;
-    chainOf[i] = chainStart;
-  });
-  const sounded = soundedNotes(parsed.vocalLine);
-  const heldByChain = new Map<number, { held: boolean; basis: NoteCondition['heldBasis'] }>();
-  for (let start = 0; start < sung.length; ) {
-    let end = start;
-    while (end + 1 < sung.length && chainOf[end + 1] === start) end++;
-    const members = sung.slice(start, end + 1);
-    const wholes = members.map((m) => m.wholes).reduce(addFrac);
-    const fermata = members.some((m) => m.ev.fermata !== undefined);
-    const head = members[0].ev;
-    let held: boolean;
-    let basis: NoteCondition['heldBasis'];
-    if (tempo === 'stated' && resolution.provenance !== 'user') {
-      // The overlay's own test, over the note at the length it sounds.
-      held = isLongSustain(sounded.get(head.id) ?? head, parsed);
-      basis = 'is-long-sustain';
-    } else if (tempo === 'stated') {
-      // THE SINGER'S OWN TEMPO (row 48): the seam's seconds decide, as they do for a
-      // band, over the length each bar was found to hold. `isLongSustain` reads the
-      // same tempo off the score for the advice and the watch list.
-      const s = secondsOfWholes(wholes);
-      held = fermata || s >= SUSTAIN_SECONDS_THRESHOLD;
-      basis = 'singer-tempo';
-    } else {
-      const s = secondsOfWholes(wholes);
-      held = fermata || s >= SUSTAIN_SECONDS_THRESHOLD;
-      basis = 'inferred-tempo';
-    }
-    heldByChain.set(start, { held, basis });
-    start = end + 1;
-  }
+  const lengths = sung.map((s) => ({ quavers: fractionToNumber(s.wholes) * QUAVERS_PER_WHOLE, seconds: secondsOf(s.wholes) }));
+  const held = heldNotes(sung, parsed, heldBasis, secondsOf);
+  const phrases = phrasesOf(sung, lengths);
 
-  // ── Pass 3: phrases.
-  const phraseOf: number[] = [];
-  let phrase = 0;
-  sung.forEach((s, i) => {
-    phraseOf[i] = phrase;
-    if (s.endsWith.length > 0) phrase++;
-  });
-  const phraseQuavers = new Map<number, number>();
-  const phraseSeconds = new Map<number, number>();
-  const phraseSize = new Map<number, number>();
-
-  // ── Pass 4: the records.
-  const notes: NoteCondition[] = [];
-  let onsetQuavers = 0;
-  let onsetSeconds = 0;
-  sung.forEach((s, i) => {
+  let onsetPhonationQuavers = 0;
+  let onsetPhonationSeconds = 0;
+  const notes = sung.map((s, i): NoteCondition => {
     const a = analyzed[s.ev.id];
     const vowel = a?.vowel ?? options.vowelForEvent?.(s.ev);
     const fo = pitchToHz(s.ev.pitch!);
-    const quavers = fractionToNumber(s.wholes) * QUAVERS_PER_WHOLE;
-    const seconds = secondsOfWholes(s.wholes);
     const prev = sung[i - 1];
-    const { held, basis } = heldByChain.get(chainOf[i])!;
-
     const fR1Rung = vowel !== undefined ? rung(fo, profile.fR1[vowel], FR1_RUNGS) : undefined;
-    const fR2Rung =
-      vowel !== undefined
-        ? rung(fo, profile.fR2?.[vowel], Array.from({ length: FR2_MAX_HARMONIC }, (_, k) => k + 1))
-        : undefined;
-
-    const p = phraseOf[i];
-    phraseQuavers.set(p, (phraseQuavers.get(p) ?? 0) + quavers);
-    phraseSeconds.set(p, (phraseSeconds.get(p) ?? 0) + seconds);
-    phraseSize.set(p, (phraseSize.get(p) ?? 0) + 1);
-
-    notes.push({
+    const fR2Rung = vowel !== undefined ? rung(fo, profile.fR2?.[vowel], FR2_RUNGS) : undefined;
+    const note: NoteCondition = {
       eventId: s.ev.id,
       order: i,
       measureIndex: s.ev.measureIndex,
@@ -361,8 +338,7 @@ export function noteConditions(
       ...(a?.inPassaggio !== undefined ? { inPassaggio: a.inPassaggio } : {}),
       ...(a?.rangeStatus !== undefined ? { rangeStatus: a.rangeStatus } : {}),
       ...(a?.sustainedCeilingExposure !== undefined ? { sustainedCeilingExposure: a.sustainedCeilingExposure } : {}),
-      held,
-      heldBasis: basis,
+      ...held[i],
       ...(fR1Rung !== undefined ? { fR1Rung } : {}),
       ...(fR2Rung !== undefined ? { fR2Rung } : {}),
       ...(prev
@@ -374,30 +350,14 @@ export function noteConditions(
             },
           }
         : {}),
-      phrase: { index: p, position: 'first', quavers: 0, seconds: 0 },
-      quavers,
-      seconds,
-      onsetPhonationQuavers: onsetQuavers,
-      onsetPhonationSeconds: onsetSeconds,
-    });
-    onsetQuavers += quavers;
-    onsetSeconds += seconds;
-  });
-
-  // Phrase totals and positions, once every phrase is summed.
-  let seenInPhrase = 0;
-  notes.forEach((n, i) => {
-    const p = n.phrase.index;
-    seenInPhrase = i > 0 && notes[i - 1].phrase.index === p ? seenInPhrase + 1 : 0;
-    const size = phraseSize.get(p)!;
-    const position: PhrasePosition =
-      size === 1 ? 'only' : seenInPhrase === 0 ? 'first' : seenInPhrase === size - 1 ? 'last' : 'middle';
-    n.phrase = {
-      index: p,
-      position,
-      quavers: phraseQuavers.get(p)!,
-      seconds: phraseSeconds.get(p)!,
+      phrase: phrases[i],
+      ...lengths[i],
+      onsetPhonationQuavers,
+      onsetPhonationSeconds,
     };
+    onsetPhonationQuavers += lengths[i].quavers;
+    onsetPhonationSeconds += lengths[i].seconds;
+    return note;
   });
 
   return { notes, tempo, boundaryCounts };
