@@ -40,7 +40,8 @@ import {
 	type SongFields,
 } from './library';
 import { createLibraryChannel, type LibraryAnnouncement, type LibraryChannel } from './channel';
-import type { SongSummary, SourceBytes } from './driver';
+import { globalStore, type SongSummary, type SourceBytes } from './driver';
+import { dropUnsaved, keepUnsaved, UNSAVED_PREFIX, type UnsavedStore } from './unsaved';
 import { holdLock, songLock } from './locks';
 import type { KeptReading } from '$lib/omr/stamp';
 import {
@@ -221,6 +222,8 @@ export class SongDocument {
 	readonly #channel: LibraryChannel;
 	/** Lane 204: while this tab has the song open, a boot in another tab leaves it alone (`migration.ts`). */
 	readonly #openHere: Promise<(() => void) | null>;
+	/** And while this page lives, its copy of the unsaved words is its own to save (`unsaved.ts`). */
+	readonly #pageHere: Promise<(() => void) | null>;
 	#teardown: () => void;
 	#primed = false;
 	/**
@@ -228,6 +231,12 @@ export class SongDocument {
 	 * source untouched, which is every autosave; a value replaces it.
 	 */
 	#pendingSource: SourceBytes | null | undefined = undefined;
+	/** Where the song is put as the page goes (`unsaved.ts`). Null on a driver that writes at once and needs none. */
+	readonly #unsavedStore: UnsavedStore | null;
+	readonly #unsavedKey = `${UNSAVED_PREFIX}${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+	/** Which copy is there now, or 0. A save that began after it was made holds everything in it. */
+	#unsavedCopy = 0;
+	#copies = 0;
 	/** True while a remote record is being applied, so the apply does not echo. */
 	#applying = false;
 
@@ -238,6 +247,7 @@ export class SongDocument {
 		makeScheduler: (run: () => Promise<boolean>) => SaveScheduler,
 	) {
 		this.#library = library;
+		this.#unsavedStore = library.plural ? globalStore() : null;
 		this.#base = loaded;
 		this.id = loaded.id;
 		this.createdAt = loaded.createdAt;
@@ -249,6 +259,7 @@ export class SongDocument {
 		this.#apply(loaded);
 
 		this.#openHere = holdLock(songLock(this.id), 'shared');
+		this.#pageHere = holdLock(this.#unsavedKey, 'exclusive');
 		this.#scheduler = makeScheduler(() => this.#write());
 		this.#channel = createLibraryChannel((message) => void this.#onRemoteWrite(message));
 
@@ -290,7 +301,10 @@ export class SongDocument {
 				this.#scheduler.schedule();
 			});
 		});
-		const onHide = () => void this.#scheduler.flush();
+		const onHide = () => {
+			this.#keepUnsaved();
+			void this.#scheduler.flush();
+		};
 		if (typeof document !== 'undefined') {
 			// Backgrounding on iOS is the realistic way a phone leaves: flush the
 			// debounce tail there, not only on a clean unload.
@@ -439,6 +453,14 @@ export class SongDocument {
 		this.#say(dropped, this.#base);
 	}
 
+	/** A page that is going does not see its IndexedDB write land, so what is not saved yet is also written where a write is immediate. */
+	#keepUnsaved(): void {
+		if (this.readOnly || !this.#unsavedStore || !this.#scheduler.isPending()) return;
+		this.#unsavedCopy = ++this.#copies;
+		const after = [this.#base.updatedAt, this.#library.lastTriedAt].filter((stamp) => stamp !== null);
+		keepUnsaved(this.#unsavedStore, this.#unsavedKey, { record: $state.snapshot(this.toRecord()) as SongRecord, after });
+	}
+
 	/** Answers whether the work is stored, which is what the scheduler asks (`createSaveScheduler`). */
 	async #write(): Promise<boolean> {
 		// Belt beside braces. Nothing schedules a read-only document, and a direct
@@ -455,6 +477,7 @@ export class SongDocument {
 			recordFromFields({ ...this.#base, name: this.name, source: this.source }, this.#snapshot()),
 		) as SongRecord;
 		const source = this.#pendingSource;
+		const copy = this.#unsavedCopy;
 		const outcome = await this.#library.save(record, source);
 		if (outcome.ok) {
 			// Cleared only on success, so a failed write keeps the bytes queued
@@ -462,6 +485,10 @@ export class SongDocument {
 			if (this.#pendingSource === source) this.#pendingSource = undefined;
 			this.#base = { ...record, updatedAt: this.#library.lastSavedAt ?? record.updatedAt };
 			this.saveState = { status: 'saved' };
+			if (copy !== 0 && copy === this.#unsavedCopy) {
+				dropUnsaved(this.#unsavedStore, this.#unsavedKey);
+				this.#unsavedCopy = 0;
+			}
 			// Announced AFTER the write committed, never before.
 			this.#channel.announce({ songId: this.id, updatedAt: this.#base.updatedAt });
 		} else {
@@ -587,7 +614,7 @@ export class SongDocument {
 		await this.#scheduler.flush();
 		this.#scheduler.dispose();
 		this.#channel.close();
-		void this.#openHere.then((letGo) => letGo?.());
+		for (const lock of [this.#openHere, this.#pageHere]) void lock.then((letGo) => letGo?.());
 		this.#teardown();
 		this.#teardown = () => {};
 	}

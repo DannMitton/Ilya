@@ -249,7 +249,7 @@ function reasonFor(err: unknown): FailureReason {
 }
 
 /** The global store, or null where it is absent or blocked (private browsing). */
-export function globalStore(): KeyValueStore | null {
+export function globalStore(): Storage | null {
 	try {
 		return typeof localStorage === 'undefined' ? null : localStorage;
 	} catch {
