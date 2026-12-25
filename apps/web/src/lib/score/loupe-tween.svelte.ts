@@ -45,10 +45,10 @@ export const TWEEN_OUT_MS = 150;
 /** The one curve, for the carets and the perimeter alike. CODE DEFAULT: `ease-out`, the curve `loupe-rise` already uses. */
 const TWEEN_EASING = 'ease-out';
 
-export type TweenDirection = 'in' | 'out';
+type TweenDirection = 'in' | 'out';
 
 /** What the loupe shows: whether the carets are drawn, and whether the panel is open. */
-export interface TweenState {
+interface TweenState {
 	carets: boolean;
 	panel: boolean;
 }

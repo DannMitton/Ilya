@@ -75,7 +75,7 @@ import { drawnAt, pressParens } from './accidental-brackets';
 /** The clef in force, as `arrivalPitch` and `middleLine` read it. */
 type Clef = { sign: 'G' | 'F' | 'C'; octaveChange?: number };
 
-export interface CorrectionVerbsDeps {
+interface CorrectionVerbsDeps {
 	corrections: () => CorrectionMap;
 	setCorrections: (next: CorrectionMap) => void;
 	/** The line as the page draws it, corrections applied. */

@@ -269,7 +269,7 @@ export function clearCorrection(map: CorrectionMap, id: string): CorrectionMap {
  * layer, was ruled too large a change at the centre of the model.
  */
 export const SETTLE_FIELDS = ['pitch', 'base', 'dots', 'type', 'tied'] as const;
-export type SettleField = (typeof SETTLE_FIELDS)[number];
+type SettleField = (typeof SETTLE_FIELDS)[number];
 
 export function settleAgainstRead(
 	map: CorrectionMap,
@@ -686,12 +686,6 @@ export function neighbourId(
 	if (i < 0) return null;
 	const j = i + delta;
 	return j >= 0 && j < live.length ? live[j].id : null;
-}
-
-/** The first selectable note of a line, or null where there is none. */
-export function firstNoteId(vocalLine: VocalLineEvent[], map: CorrectionMap): string | null {
-	const ev = vocalLine.find((e) => e.type !== 'rest' && !map[e.id]?.deleted);
-	return ev ? ev.id : null;
 }
 
 /**

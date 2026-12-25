@@ -20,9 +20,9 @@
 
 import { prepareSmuflFont, type PreparedSmuflFont } from '@ilya/score-parser';
 
-export type NotationFontId = 'bravura' | 'leland' | 'finale-maestro';
+type NotationFontId = 'bravura' | 'leland' | 'finale-maestro';
 
-export interface NotationFontSpec {
+interface NotationFontSpec {
 	id: NotationFontId;
 	label: string;
 	/** Static font-file path under /fonts (SIL OFL; licences ship with the files). */

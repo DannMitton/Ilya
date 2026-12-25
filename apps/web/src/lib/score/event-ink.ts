@@ -70,7 +70,7 @@ let canvas: CanvasRenderingContext2D | null = null;
 export const inkCanvas = (): CanvasRenderingContext2D | null => (canvas ??= document.createElement('canvas').getContext('2d'));
 
 /** A drawn `<text>` on the canvas, in the face it is drawn in. */
-export function textMetrics(el: Element): TextMetrics | null {
+function textMetrics(el: Element): TextMetrics | null {
 	const ctx = inkCanvas();
 	if (!ctx) return null;
 	const cs = getComputedStyle(el);

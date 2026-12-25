@@ -172,48 +172,6 @@ export function notationStateLine(state: NotationToggleState, language: Language
 }
 
 /**
- * UNDO AND REDO, as the Loupe's header draws them (`LoupeHeader.svelte`):
- * clickable text, each drawn ONLY while its stack holds something. Dann ruled
- * them out of the top bar on 2026-09-10 ("I hate where they are placed").
- *
- * THE DECISION LIVES HERE AND NOT IN THE TEMPLATE, for the reason
- * `sections.svelte.ts` gives: this repository's vitest runs in `node`, where
- * no component renders, so the band draws exactly the list this returns.
- *
- * `undoLabel` AND `redoLabel` ARE `+page.svelte`'s `stackLabel`, `null` for
- * an empty stack. The VERB is the ratified `loupe.undo` or `loupe.redo` with
- * its clause and the separator before it dropped, which is `HeaderBar`'s old
- * `verbOnly` moved here with the pair, so no string is coined. `\s` matches
- * the non-breaking space that carries the French spacing before the colon.
- * The SENTENCE, clause included, is the accessible name. It begins with the
- * verb the singer sees, which keeps the visible label inside the name.
- */
-export interface StackAction {
-	kind: 'undo' | 'redo';
-	verb: string;
-	sentence: string;
-}
-
-export function stackActions(
-	undoLabel: string | null,
-	redoLabel: string | null,
-	language: Language,
-): StackAction[] {
-	const action = (kind: 'undo' | 'redo', clause: string): StackAction => {
-		const key = kind === 'undo' ? 'loupe.undo' : 'loupe.redo';
-		return {
-			kind,
-			verb: t(key, language).replace(/[\s:]*%s\s*$/, ''),
-			sentence: fillSlots(t(key, language), [clause]),
-		};
-	};
-	const out: StackAction[] = [];
-	if (undoLabel !== null) out.push(action('undo', undoLabel));
-	if (redoLabel !== null) out.push(action('redo', redoLabel));
-	return out;
-}
-
-/**
  * VOICE, closed: the voice and the voice's sampled-vowel count, in that
  * order, built from the parts that exist.
  *

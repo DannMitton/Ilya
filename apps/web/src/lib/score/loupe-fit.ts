@@ -78,7 +78,7 @@ export function floorFactor(baseStaveSpacePx: number): number {
 /** Round a factor to a hundredth, so a size is a stable number and not a float's tail. */
 const settle = (f: number): number => Math.round(f * 100) / 100;
 
-export interface FitInput {
+interface FitInput {
 	/** The measures the song sings in, in order. */
 	measures: readonly number[];
 	/** A measure's strip width at a factor, in CSS px, frame sides included; null where it cannot be drawn. */

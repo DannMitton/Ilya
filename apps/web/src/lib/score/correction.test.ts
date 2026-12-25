@@ -18,7 +18,6 @@ import {
 	DIGIT_BASE,
 	durationFraction,
 	LENGTH_CELLS,
-	firstNoteId,
 	flatPitch,
 	migrateCorrectionIds,
 	naturalPitch,
@@ -335,12 +334,6 @@ describe('N.92 moving along the line', () => {
 
 	it('returns null for an id the line does not carry', () => {
 		expect(neighbourId(line, {}, 'nope', 1)).toBeNull();
-	});
-
-	it('finds the first selectable note, skipping rests and deletions', () => {
-		expect(firstNoteId(line, {})).toBe('a');
-		expect(firstNoteId(line, { a: { deleted: true } })).toBe('b');
-		expect(firstNoteId([note('r', undefined)], {})).toBeNull();
 	});
 });
 

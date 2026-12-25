@@ -15,7 +15,7 @@
 	   page's `dismissLoupe` is the only close path: Escape, the Corrections
 	   panel's Done, the phone swipe, and this button all call it. */
 	import { t, type Language } from '$lib/i18n';
-	import { stackActions } from '$lib/components/Drawer/bandState';
+	import { stackActions } from './undo-actions';
 	import type { LoupePlace } from '$lib/score/loupe-place.svelte';
 
 	interface Props {

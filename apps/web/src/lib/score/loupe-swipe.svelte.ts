@@ -18,7 +18,7 @@
  */
 import { isDismissSwipe } from '$lib/score/loupe';
 
-export interface SwipeDeps {
+interface SwipeDeps {
 	phone(): boolean;
 	open(): boolean;
 	dismiss(): void;

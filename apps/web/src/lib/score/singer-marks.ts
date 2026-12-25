@@ -105,7 +105,7 @@ export function markAllowed(mark: SingerMark, at: { inGap: boolean; grace: boole
  * reader read it; for a note she entered and a read grace note made a full note
  * it is undefined, so the baseline is off and `'off'` is never stored.
  */
-export function settleMarks(map: CorrectionMap, id: string, read: VocalLineEvent | undefined, scan: boolean): CorrectionMap {
+function settleMarks(map: CorrectionMap, id: string, read: VocalLineEvent | undefined, scan: boolean): CorrectionMap {
 	const c = map[id];
 	if (!c?.noteMarks) return map;
 	const marks: NoteMarks = { ...c.noteMarks };

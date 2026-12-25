@@ -6,6 +6,7 @@
  * and the last bar (the bars between are reached with Next). Pure.
  */
 import type { Language } from '$lib/i18n';
+import type { RunEvent } from '$lib/text/poem-join-wire';
 import { listSep, rangeWord } from '$lib/phrasing';
 
 /** A run of bars, first and last, both inclusive and both the song's numbers. */
@@ -44,3 +45,14 @@ export function barsOf(ranges: readonly BarRange[]): number[] {
 	for (const [a, b] of ranges) for (let bar = a; bar <= b; bar++) if (!out.includes(bar)) out.push(bar);
 	return out;
 }
+
+/** The parts of the page's ingested score that say which bars were read. */
+export interface IngestedLend {
+	result: {
+		score: { vocalLine: readonly RunEvent[]; measures: readonly { index: number; number: string }[] };
+		warnings: readonly { code: string; bars?: readonly BarRange[] }[];
+	};
+}
+
+/** The bars whose words were read only in part, as the banner lists them. */
+export const unreadBarsOf = (ingested: IngestedLend | null): readonly BarRange[] => ingested?.result.warnings.find((w) => w.code === 'words-partly-read')?.bars ?? [];

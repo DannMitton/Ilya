@@ -20,7 +20,7 @@ import { placeBar, type Placement } from './bar-placement';
 import type { KeptSystem } from '$lib/library/kept-reading';
 
 /** The scan as the Loupe reads it: where its bands are and the stored file they were cut from. */
-export interface PrintScan {
+interface PrintScan {
 	systems: readonly KeptSystem[];
 	file: File;
 	kind: 'image' | 'pdf';
