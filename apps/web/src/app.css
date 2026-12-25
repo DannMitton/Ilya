@@ -296,6 +296,7 @@ body {
 		padding: 0 !important;
 		margin: 0 !important;
 		gap: 0 !important;
+		background: white !important; /* where a browser keeps margins, the desk's sage showed beside the sheet */
 	}
 
 	/* THE THREE PAGE STACKS, ONE RULE. `.paper-container` (Text) was the only
@@ -363,11 +364,32 @@ body {
 		break-after: auto;
 	}
 
+	/* ONE SHEET, ONE PAGE ON AN IPHONE OR IPAD (Dann, 2026-12-21 04:20 UTC: "To my mind a blank entry is one page with header
+	   and footer"). Printed from their iPhone, an empty TEXT took two pages, the footer split across them. The sheet is the
+	   whole letter page, 816 by 1056 px, and `@page` asks for no margins; a browser that keeps margins of its own fits the
+	   width and has too little height left. So on iOS the sheet is drawn at nine tenths, centred in no less than the same 816 px. That fits any
+	   printable area at least 1.17 times as tall as it is wide: letter with 0.25 in at the sides and 0.75 in above and below
+	   is 1.19. `-webkit-touch-callout` exists only in iOS browsers, so no desktop print changes.
+	   MEASURED in Chromium with those margins forced (print-ios.test.ts). NOT measured on an iPhone. */
+	@supports (-webkit-touch-callout: none) {
+		.paper-container,
+		.markup-paper-container,
+		.insights-container {
+			min-width: 816px;
+		}
+
+		.paper-page {
+			zoom: 0.9;
+			margin: 0 auto !important;
+			break-inside: avoid;
+		}
+	}
+
 	/* ── Hide screen chrome at print time ────────────────── */
 
 	.header-bar,
 	.drawer,
-	.drawer-lip,
+	.drawer-pull, /* the phone's CONTROLS bar: fixed, so it printed across the foot of every page */
 	.tab-bar,
 	.ribbon {
 		display: none !important;
