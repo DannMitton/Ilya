@@ -54,7 +54,29 @@ export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: s
 	окна: { after: GENITIVE, s: 1, l: 'окно' }, // из окна́ /ɑk ˈnɑ/, "of the window (gen. sing)" p. 265
 	села: { after: GENITIVE, s: 1, l: 'село' }, // из села /isʲ‿sʲɪ ˈɫɑ/ p. 233
 	дома: { after: GENITIVE, s: 0, l: 'дом' }, // у до́ма (not дома́, houses)
-	слова: { after: ['ни'], s: 0, l: 'слово' }, // ни сло́ва, not a word («Не говори ей ни слова…», anapaest)
+	слова: { after: ['ни', 'прежнем'], s: 0, l: 'слово' }, // ни сло́ва, not a word («Не говори ей ни слова…», anapaest); «Не заводи о прежнем слова» rhymes with больного
+};
+
+type Meaning = { en: string; fr: string };
+interface LineReading { s: number; l: string; when: (before: string | undefined, after: string | undefined, word: ContextReadingWord, line: ContextReadingWord[], lineBefore: ContextReadingWord[] | undefined) => boolean; gloss?: Meaning }
+
+/**
+ * READINGS FROM THE LINE (2026-12-25, the 29 poems added that day, each line read and scanned). Where the word before it is not
+ * enough: the word after it, its punctuation, or the line above. Each names the line that showed it; the meaning is written here where
+ * the dictionary has only a grammar label for the reading, or lacks the word (Лила, a name).
+ */
+const LINE_READINGS: Record<string, LineReading> = {
+	// «Полно пугаться, мой друг!», «Полно, друг», «Но полно, час настал»: enough. Not «и скорбью сердце полно», full.
+	полно: { s: 0, l: 'полно', gloss: { en: 'enough, stop', fr: 'assez, il suffit' }, when: (b, a, w) => (b === undefined || /^(?:но|уж|уже|да|ну)$/.test(b)) && (!!w.punctuation || /(?:ть|ться|ти|чь)$/.test(a ?? '')) },
+	// The imperative, not "you look": «Смотрите: хочет говорить», «В землю потом свои кости сложите».
+	смотрите: { s: 1, l: 'смотреть', gloss: { en: 'to look, to gaze', fr: 'regarder' }, when: (b) => !/^(?:вы|как|что|куда|зачем|если|когда)$/.test(b ?? '') },
+	сложите: { s: 1, l: 'сложить', gloss: { en: 'to lay down', fr: 'déposer' }, when: (b) => !/^(?:вы|как|если|когда)$/.test(b ?? '') },
+	брони: { s: 0, l: 'броня', gloss: { en: 'armour', fr: 'armure' }, when: (b) => b === 'блещут' }, // «блещут брони» rhymes with кони
+	глоткам: { s: 1, l: 'глоток', gloss: { en: 'gulp, sip', fr: 'gorgée' }, when: (b) => b === 'по' }, // «пьем мы по глоткам»: in sips, not throats
+	ветра: { s: 0, l: 'ветер', gloss: { en: 'wind', fr: 'vent' }, when: (_, a) => a === 'спрашивает' }, // «Ветра спрашивает мать»
+	// «Поплелся / Дорогой», along the road, rhymes with убогой: a line of its own that finishes a verb's phrase.
+	дорогой: { s: 1, l: 'дорога', when: (_b, _a, _w, line, above) => line.length === 1 && /(?:лся|лась|лось|лись|л|ла|ли|ёт|ет|ит)$/.test(above?.at(-1)?.cleanWord.toLowerCase() ?? '') && !above!.at(-1)!.punctuation },
+	лила: { s: 0, l: 'Лила', gloss: { en: 'Lila (a name)', fr: 'Lila (prénom)' }, when: (b) => /^(?:младая|милая)$/.test(b ?? '') }, // «младая Лила» rhymes with пробудила
 };
 
 /**
@@ -164,7 +186,7 @@ function readNado(line: ContextReadingWord[], i: number): void {
 }
 
 /** Applies the rules to one line, in place. */
-export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup): void {
+export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup, lineBefore?: ContextReadingWord[]): void {
 	line.forEach((word, i) => {
 		if (word.cleanWord.toLowerCase() === 'надо') return readNado(line, i);
 		const locative = NOT_LOCATIVE.has(word.cleanWord.toLowerCase()) ? undefined : SECOND_LOCATIVE[word.cleanWord.toLowerCase()];
@@ -182,6 +204,17 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
 			word.stress = (genitive.s ?? genitive.stress)!;
 			word.originalStress = word.stress;
 			word.originalStressSource = word.stressSource;
+			return;
+		}
+		const near = LINE_READINGS[word.cleanWord.toLowerCase()];
+		if (near && word.stressSource === 'dictionary' && near.when(line[i - 1]?.cleanWord.toLowerCase(), word.punctuation ? undefined : line[i + 1]?.cleanWord.toLowerCase(), word, line, lineBefore)) {
+			const found = lookup(word.cleanWord)?.allEntries?.find((e) => (e.s ?? e.stress) === near.s && (e.l ?? e.lemma) === near.l);
+			word.stress = near.s;
+			word.originalStress = near.s;
+			word.originalStressSource = word.stressSource;
+			word.gloss = near.gloss ?? found?.g ?? found?.gloss ?? word.gloss;
+			word.pos = found?.p ?? found?.pos ?? word.pos;
+			word.lemma = near.l;
 			return;
 		}
 		const rule = CONTEXT_READINGS[word.cleanWord.toLowerCase()];
