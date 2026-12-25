@@ -1,13 +1,12 @@
 /**
- * The seam between a rendered system and the page (strophic lane A, brief r5, D6
- * and D7).
+ * The seam between a rendered system and the page.
  *
  * `paginateScore` takes it as one optional option and calls it after each system
  * is rendered (both calls: the packed width and the last system again at its
  * natural width) and for the wrapper attribute. With the option absent,
- * `paginateScore`'s output is byte-identical (D8 tests that).
+ * `paginateScore`'s output is byte-identical (`render-seam.test.ts`).
  *
- * D6: every element drawn for a later-pass event names it with a derived id
+ * Every element drawn for a later-pass event names it with a derived id
  * (`<id>~v<k>`). Here the four attributes the page and the Loupe look events up
  * by (`data-hit`, `data-event-id`, `data-of-event`, `data-ipa-of`) are renamed
  * with a `data-verse-` prefix on such an element, and the element gains

@@ -58,7 +58,7 @@ export function melismaRuns(frame: StaffFrame, placed: readonly Placed[]): Melis
       if (needsSlur && drawDerivedSlur) for (let k = i; k <= j - 1; k++) runs.slurredIdx.add(k);
     }
   }
-  // N.113: the runs the SINGER marked, found by the same rule over the same
+  // The runs the SINGER marked, found by the same rule over the same
   // geometry. A run is one or more CONSECUTIVE marked notes following a note
   // that DRAWS a syllable; `pairings.ts`'s `melismaRuns` is the canonical
   // statement of that rule and the one under test on the map.
@@ -75,7 +75,7 @@ export function melismaRuns(frame: StaffFrame, placed: readonly Placed[]): Melis
   //
   // NO SLUR. `spans` is deliberately not extended: Gould r5 slurs a
   // melisma, but a slur is engraving Ilya would be adding to the singer's
-  // score on their behalf, and the brief asks for the extender alone. DESK
+  // score on their behalf. DESK
   // DEFAULT, 2026-09-07.
   const marks = options.melismaPreview;
   if (marks && marks.size > 0) {

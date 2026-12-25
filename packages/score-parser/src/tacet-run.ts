@@ -51,7 +51,7 @@ export interface TacetRun {
  * carries 0 notes, 0 rests and 0 lyrics while the piano's carries 5.
  *
  * A score whose `measures` array is empty yields no runs, so a caller that
- * renders a bare vocal line gets exactly the layout it got before N.104.
+ * renders a bare vocal line has none closed up.
  */
 export function tacetRuns(parsed: ParsedScore, breakAt?: ReadonlySet<number>, offset = 0): TacetRun[] {
   if (parsed.measures.length === 0) return [];

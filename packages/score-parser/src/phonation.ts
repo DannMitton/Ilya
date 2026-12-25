@@ -1,11 +1,11 @@
 /**
  * Phonation-time aggregation.
  *
- * The layer the voice analysis needed and did not have: summed SOUNDING time per
+ * Summed SOUNDING time per
  * pitch, per vowel, and per pitch-and-vowel, in Pacheco's quaver-equivalents,
  * with an optional conversion to seconds where the score states a tempo.
  *
- * Three consumers land on this one layer (E.19 handover §6): the Chapter 6
+ * Three consumers land on this one layer: the Chapter 6
  * pitch-sums histogram, both tessitura methods (Pacheco's half-maximum band
  * and any duration-weighted percentile), and the vocal-fold oscillation count.
  *
@@ -42,7 +42,7 @@
  *
  * All arithmetic is exact rational. The dataset carries half-quaver values and
  * the Pacheco threshold rule has a knife-edge that turned on a single
- * half-quaver bar (E.19 §7.1), so float drift is not an acceptable cost.
+ * half-quaver bar, so float drift is not an acceptable cost.
  *
  * Pure and non-destructive: the input `ParsedScore` is never mutated.
  */
@@ -371,7 +371,7 @@ export interface SecondsResult {
  * labelled and as a band, so the answer is a range and never a bare number.
  *
  * Four caveats belong beside any seconds figure a UI shows, and none of them
- * is this function's to hide (E.19 handover §6): it is nominal, not a measured
+ * is this function's to hide: it is nominal, not a measured
  * performance; it takes the score's first stated tempo and ignores rubato and
  * any later change; equal temperament at A4 = 440 is an assumption worth about
  * five percent against baroque pitch when the figure feeds an oscillation
@@ -385,7 +385,7 @@ export function secondsFor(
 ): SecondsResult {
 	// Reads THE SEAM, not `parsed.tempoMarkings` directly. Reading the markings
 	// bypasses the designed precedence and would never see a tier default or a
-	// singer's override, which is exactly the defect this call site had.
+	// singer's override.
 	const tempo = resolveTempo(parsed, options);
 
 	// "dotted-quarter = 60" is a different beat from "quarter = 60" by half

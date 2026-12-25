@@ -14,7 +14,7 @@
  * property of how long the melody sits on each pitch, not of how many notes it
  * writes there.
  *
- * ── Two traps, both already paid for ──────────────────────────────────
+ * ── Two traps ─────────────────────────────────────────────────────────
  *
  * **"The mean of the graph" means half the MAXIMUM.** Pacheco writes "the mean"
  * but his own worked example proves he means half the tallest bar: tallest 130 at
@@ -30,10 +30,8 @@
  * basis it used rather than silently returning a single note.
  *
  * The band is E3–C4, not E3–C♯4. Mitton's prose at printed p. 99 states it, and
- * the rows-52-to-71 block of his workbook reproduces it. An earlier reading of
- * this docstring took the long line's endpoint off the figure by eye and called
- * it C♯4; that estimate is superseded by the arithmetic and the prose, per
- * `claude/e21-tessitura-block-audit_2026-08-02.md`. "Physical p. 117" is right.
+ * the rows-52-to-71 block of his workbook reproduces it, though the long line's
+ * endpoint looks like C♯4 on the figure.
  *
  * ── And one property of the method worth surfacing ────────────────────
  *

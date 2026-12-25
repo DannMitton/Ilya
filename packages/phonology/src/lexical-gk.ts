@@ -6,7 +6,7 @@
  * /ˈlʲoxʲ kʲij/ for лёгкий (soft к: /xʲkʲ/); he calls it the мягко/мягкий rule. Dann ruled the letter name «мягкий знак»
  * [ˈmʲɑx kɨj ˈznɑk] (2026-11-09 15:42), which is the first case: the engine's stage profile keeps the к of -кий hard, so its г is
  * plain [x]; the forms whose к the engine softens (мягкие, лёгкие) take [xʲ]. (Page 17 is a correction of another author, not this
- * rule: an earlier version of this comment cited it.) It holds only WITHIN a word: a ⟨г⟩ at the end of one word before a к that
+ * rule.) It holds only WITHIN a word: a ⟨г⟩ at the end of one word before a к that
  * begins the next is not touched, because this reads one word's IPA.
  *
  * RESTRICTED to the two roots on purpose: it is NOT every ⟨гк⟩. A ⟨гк⟩ across a prefix boundary or in any other word keeps the

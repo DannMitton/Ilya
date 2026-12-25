@@ -1,6 +1,5 @@
 /**
- * Multi-system pagination onto the letter page (Kimi's sequence step after
- * the glyph pass, consensus 2026-07-12).
+ * Multi-system pagination: the score cut into systems, and the systems stacked on pages.
  *
  * Pure and DOM-free, like the staff renderer it drives. The paginator:
  *   1. slices `ParsedScore` by measure (indices rebased so the renderer's
@@ -9,13 +8,12 @@
  *      width, using the same x-advance arithmetic as the renderer, so the
  *      estimate and the rendering never disagree;
  *   3. renders each system through `drawStaff` (primitive or
- *      SMuFL mode, per options) and stacks systems onto 816 × 1056 letter
- *      pages (Ilya's `PAGE_DIMENSIONS`), breaking to a new page when a
+ *      SMuFL mode, per options) and stacks systems onto pages
+ *      (letter, 816 × 1056, unless told otherwise), breaking to a new page when a
  *      system would cross the bottom margin.
  *
- * Page furniture (title header, footer, metadata line) is Ilya's Paper
- * system's job and attaches at live wiring; this module owns geometry
- * only. Every system carries its own clef and key signature, standard
+ * The page's title, footer, and metadata line are the app's; this module owns
+ * geometry only. Every system carries its own clef and key signature, standard
  * practice for vocal scores.
  */
 
@@ -40,7 +38,7 @@ interface PageLayoutOptions extends StaffRenderOptions {
   pageWidth?: number;
   pageHeight?: number;
   /**
-   * QUEUE row 79: the height of every page after the first, where a page's window differs from page 1's (MELODY's
+   * The height of every page after the first, where a page's window differs from page 1's (MELODY's
    * page 1 carries the title block, the others a running head). Defaults to `pageHeight`.
    */
   laterPageHeight?: number;
@@ -52,8 +50,8 @@ interface PageLayoutOptions extends StaffRenderOptions {
   /** Vertical gap between stacked systems. */
   systemGap?: number;
   /**
-   * Strophic lane A (D6, D7). A function applied to each system's markup after it is rendered, in both render
-   * calls, and the source of the wrapper's attribute. Absent, the output is byte-identical to what it was.
+   * A function applied to each system's markup after it is rendered, in both render
+   * calls, and the source of the wrapper's attribute. Absent, the output is as if there were no seam.
    */
   seam?: SystemSeam;
 }
@@ -69,9 +67,9 @@ const PAGE_DEFAULTS = {
 };
 
 /**
- * PAGES OF MUSIC SHARE OUT THEIR LEFTOVER SPACE UP TO A MAXIMUM GAP (QUEUE row 79; Dann 2026-10-11 21:50, `PRODUCT.md`
+ * PAGES OF MUSIC SHARE OUT THEIR LEFTOVER SPACE UP TO A MAXIMUM GAP (Dann 2026-10-11 21:50, `PRODUCT.md`
  * "No empty space mid-document", rule 4): the gap between systems on a full page never exceeds this many times the
- * normal `systemGap`, and the rest stays at the foot. JUDGEMENT (the brief's DESK DEFAULT of twice the normal gap):
+ * normal `systemGap`, and the rest stays at the foot. JUDGEMENT (DESK DEFAULT, twice the normal gap):
  * Gould's extraction holds no rule on vertical justification that the desk could find (NOT ESTABLISHED that none
  * exists), so the number is taste, shown to Dann in pictures.
  */
@@ -107,7 +105,7 @@ export interface PaginatedScore {
   lastPage: { index: number; endY: number; gap: number } | null;
 }
 
-/** A measure-range slice with rebased indices, renderer-ready. */
+/** A measure-range slice with rebased indices, renderer-ready. `parsed.measures[i]` is the measure whose `index` is `i`, as both parsers write it. */
 export function sliceScore(parsed: ParsedScore, fromMeasure: number, toMeasure: number): ParsedScore {
   const measures = parsed.measures
     .filter((m) => m.index >= fromMeasure && m.index <= toMeasure)
@@ -225,7 +223,7 @@ export function renderSystemSlice(
     // needs the offset back so `data-tacet` prints the score's own scale,
     // the one `data-system` and every event id already print (N.104).
     measureOffset: fromMeasure,
-    // N.102 increment 1b: what the bar before this slice left in force.
+    // What the bar before this slice left in force.
     // Nothing carries across a change of key (N.192), so a system that opens on one inherits none.
     incomingAccidentals: keyDeclaredAt(parsed, fromMeasure) ? {} : accidentalStateAtEndOf(parsed, fromMeasure - 1, fifths),
     // N.192: a change that falls at this system's end closes it with a courtesy signature.
@@ -310,37 +308,17 @@ function groupPages(systems: readonly SystemSlice[], o: PageSettings): SystemSli
  * should be spaced properly and allowed to terminate short of the right
  * margin."
  *
- * THIS SUPERSEDES RULING 9 of 6 August, which exempted only a system
- * standing ALONE on the final page. That test asked the wrong question: a
- * short final system sharing its page with four others is just as stretched,
- * and it was, on Kabalevsky Op. 52 No. 9 page 2, which is what prompted this.
- * The old rule survives as a special case of this one.
- *
  * THE THRESHOLD, Dann's ruling of 8 August: "a final system that is > 75
  * percent full will fully justify to the right margin and space accordingly.
  * So 75 percent is our limit for no justification, 76 percent justifies."
  * At or below the limit the system keeps its natural width; above it, the
  * stretch is small enough to be invisible and consistency wins.
  *
- * Measured on the case that prompted the whole rule: Kabalevsky Op. 52 No. 9
- * page 2's last system is 229.58px against a 624px line, 36.8 percent, so it
- * sits far below the limit. Read off the live DOM, 8 August 2026, not
- * estimated.
+ * A SYSTEM ALONE ON THE FINAL PAGE IS EXEMPT TOO, whatever its fill (Dann,
+ * 6 August 2026: "a system standing ALONE on the final page has nothing to be
+ * consistent with").
  *
- * The 40 percent figure that used to attach here is NOT this number. It
- * belongs to C11's rebalance trigger, "rebalance so no page ends with a lone
- * measure", which is still unbuilt; the E.30 handover's summary welded the
- * two together.
- *
- * ALONENESS SURVIVES AS A SEPARATE EXEMPTION, and deliberately. Ruling 9's
- * stated reason was that "a system standing ALONE on the final page has
- * nothing to be consistent with", and that reason is about company rather
- * than about fill: an 80 percent system alone on a page has no neighbour to
- * look ragged beside. So it is a union, not a replacement. One line to drop
- * if Dann rules otherwise.
- *
- * Ruling 8 still binds everywhere else: every other system, final page or
- * not, is justified to the line.
+ * Every other system, final page or not, is justified to the line.
  *
  * Re-rendered rather than decided up front, because the natural width is not
  * known until it is drawn. Safe in this direction: dropping the stretch can
@@ -369,9 +347,7 @@ function settleLastSystem(systems: SystemSlice[], pageGroups: SystemSlice[][], i
 
 /** One page: its systems from the top margin down, `gap` apart. `endY` is the foot of its last system. */
 function drawPage(group: readonly SystemSlice[], pageIndex: number, gap: number, o: PageSettings): { markup: string; endY: number } {
-  // NO BACKGROUND, N.133, Dann's ruling of 2026-09-13: every surface
-  // provides its own ground. The white page rectangle that stood here was
-  // stripped by its only consumer before it ever drew.
+  // NO BACKGROUND (Dann, 2026-09-13): every surface provides its own ground.
   const pageParts: string[] = [
     `<svg viewBox="0 0 ${o.pageWidth} ${bottomOf(o, pageIndex) + o.marginBottom}" xmlns="http://www.w3.org/2000/svg" data-score-page="${pageIndex + 1}">`,
   ];

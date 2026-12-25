@@ -49,8 +49,7 @@ export const FLAT_ORDER: Pitch['step'][] = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
 
 /**
  * The key an accidental is carried under: step AND octave, so a B flat in one
- * octave says nothing about a B in another (r116, per
- * `brief-n102-courtesy-accidentals_r1_2026-09-02.md` §4).
+ * octave says nothing about a B in another (Gould r116).
  */
 export function accidentalKey(p: Pitch): string {
   return `${p.step}${p.octave}`;
@@ -134,7 +133,7 @@ export function continuesTie(ev: { tied?: { type: string } }): boolean {
   return ev.tied?.type === 'stop' || ev.tied?.type === 'continue';
 }
 
-/* Lane 180, desk review (2026-12-21): a scan reader can mark a tie between two different pitches (F tied to F♯, E to
+/* A scan reader can mark a tie between two different pitches (F tied to F♯, E to
    G♯). Only a tie that joins the same pitch, alteration included, may drop the sign; any other "tie" draws as a struck
    note. The last sung note is kept in the bar's state under these two keys (the next bar reads it from `prevMeasureAcc`). */
 const LAST_POS = 'last:pos';
@@ -227,7 +226,7 @@ export function graceAccidentalDrawn(g: { pitch: Pitch; print?: { alter: number;
   return mark === 'required' ? 'bare' : mark === 'courtesy' && g.print === undefined ? 'parens' : 'none';
 }
 
-/** A7: the event with the print's mark dropped and the singer's record kept, for a drawing in another key (step 4). */
+/** A7: the event with the print's mark dropped and the singer's record kept, for a drawing in another key. */
 export function withoutPrint<E extends Pick<VocalLineEvent, 'accidentalDisplay'>>(ev: E): E {
   if (ev.accidentalDisplay?.print === undefined) return ev;
   const { accidentalDisplay: { form } = {}, ...rest } = ev;

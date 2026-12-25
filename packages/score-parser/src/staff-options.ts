@@ -91,14 +91,13 @@ export interface StaffRenderOptions extends UnderlayChannels {
   breakRunsAt?: ReadonlySet<number>;
   /**
    * The sung line's accidental state at the END of the measure before this
-   * slice's first measure (N.102 increment 1b), keyed as `measureAcc` keys it.
+   * slice's first measure, keyed as `measureAcc` keys it.
    *
    * WHY A SLICE NEEDS TELLING. `paginateScore` renders every system through its
    * own call on a slice whose measure indices `sliceScore` has rebased to 0, so
    * the measure before a system break is drawn by a different call and its
-   * closing state is not reachable from inside this one. Until this option, no
-   * courtesy accidental was ever drawn on a measure that opens a system, and a
-   * cancellation a singer needs was silently lost at every line break.
+   * closing state is not reachable from inside this one. Without it, a
+   * cancellation a singer needs would be lost at a line break.
    *
    * `accidentalStateAtEndOf` computes it, and `paginateScore` passes it. A
    * standalone render omits it, which is the truth there: nothing precedes the
@@ -109,7 +108,7 @@ export interface StaffRenderOptions extends UnderlayChannels {
    */
   incomingAccidentals?: Record<string, number>;
   /**
-   * N.139. The meter in force in the measure before this slice's first measure.
+   * The meter in force in the measure before this slice's first measure.
    *
    * The same gap `incomingAccidentals` fills, for the meter: a slice starts at
    * measure 0 and cannot see what the bar before its system break counted in,
@@ -134,14 +133,14 @@ export interface StaffRenderOptions extends UnderlayChannels {
    */
   printedSlurs?: boolean;
   /**
-   * N.188. The slur ends of this slice whose partner is on ANOTHER system, by
+   * The slur ends of this slice whose partner is on ANOTHER system, by
    * `slurEndKey`. Only the whole line can say whether a partner outside the slice
    * exists, so `renderSystemSlice` computes it; an end in neither this slice nor
    * this set has a partner that is gone, and draws nothing.
    */
   slurAcross?: ReadonlySet<string>;
   /**
-   * N.188. The slurs that started before this slice and stop after it, so cross
+   * The slurs that started before this slice and stop after it, so cross
    * it with no end of their own on it (`slursThrough`); named by their start event.
    */
   slurThrough?: ReadonlyArray<{ id: string; placement?: 'above' | 'below' }>;

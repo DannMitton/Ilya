@@ -126,7 +126,7 @@ export function drawNotes(frame: StaffFrame, lay: SystemLayout, beams: Beams, me
   const carry = newAccidentalCarry(fifths, options.incomingAccidentals, (m) => keyInForce(parsed, m));
   const turningAcc: Record<string, number> = {};
   /**
-   * N.102. The sung line's accidental state as it stood at the END of the
+   * The sung line's accidental state as it stood at the END of the
    * measure immediately before this one, which is what the courtesy
    * accidental across a barline is computed from.
    *
@@ -253,35 +253,13 @@ function hitRect(frame: StaffFrame, id: string, left: number, right: number): st
 }
 
 /**
- * N.92, THE CARETS clause 5: A REST IS A DURATION GLYPH LIKE THE OTHERS,
- * ruled by Dann 2026-09-17, so it takes the SAME hit rectangle the note
- * branch draws, midpoint to midpoint, wrapped in
- * the SAME kind of `pointer-events="none"` group the note branch opens,
- * for the same reason (N.71): the glyph is painted, so without it a
- * click landing on its own few px of ink would resolve to the glyph,
- * not to `closest('[data-hit]')`'s rectangle, and a rest would keep the
- * dead centre notes had before N.71 fixed it. The rectangle is emitted
- * FIRST, so the glyph paints over it, and `ink.highest` is left alone
- * here for the same reason it is left alone there: this rectangle is
- * clipped to the page like any other element rather than resizing the
- * crop around it.
+ * A REST IS A DURATION GLYPH LIKE THE OTHERS (Dann 2026-09-17), so it takes the hit rectangle that a note takes, midpoint to midpoint.
+ * The Loupe reads that rectangle for a tap and for the carets either side of the rest. The glyph stands in a `pointer-events="none"`
+ * group, so a click on its ink reaches the rectangle under it. The rectangle is emitted first, so the glyph paints over it, and
+ * `ink.highest` is left alone: the rectangle is clipped to the page rather than resizing the crop.
  *
- * NOT `data-event-id`, DELIBERATELY: that attribute is also how
- * `Loupe.svelte`'s own ink-walk (`restOrNoteInk`) tells a rest's glyph
- * from a note's, `!el.closest('[data-event-id]')` being half of its own
- * test for a rest. Naming this group `data-event-id` would fail that
- * test for every rest the moment this ships, so the group here is
- * anonymous: `pointer-events="none"` is all a rest ever borrows from
- * the note branch's wrapper.
- *
- * THE CAUSE OF TWO DEFECTS AT ONCE. Without this, a rest could not be
- * tapped at all, although `entry.ts`'s own `positions` already counted
- * it as a place the cursor can stand; and the loupe's carets either
- * side of a rest had no edge to read, so they read as a bare gap
- * rather than as bracketing a glyph. One rectangle fixes both:
- * `Loupe.svelte`'s caret geometry already falls back to a neighbour's
- * edge when an entry has none, so once a rest has its own, nothing
- * there needed to change.
+ * NOT `data-event-id`, DELIBERATELY: the Loupe's `restOrNoteInk` tells a rest's glyph from a note's by its not standing in a
+ * `[data-event-id]` element. So this group is anonymous.
  */
 function drawRest(frame: StaffFrame, { ev, x: nx }: Placed, hitLeft: number, hitRight: number): void {
   const { o, smufl, half, M, glyphAt, parts } = frame;
@@ -293,7 +271,7 @@ function drawRest(frame: StaffFrame, { ev, x: nx }: Placed, hitLeft: number, hit
   } else {
     parts.push(`<rect x="${nx - 5}" y="${o.staffMidY - 3}" width="10" height="6" rx="1.5" fill="${STAVE_INK}"/>`);
   }
-  // A dotted rest prints its dot, in the third space whatever the rest (lane 195: it was left out, so a dotted quarter rest read as a quarter).
+  // A dotted rest prints its dot, in the third space whatever the rest.
   for (const dx of restDotsAt(M, ev.duration).at) {
     const dotY = o.staffMidY - half;
     parts.push(smufl ? glyphAt('augmentationDot', nx + dx, dotY, STAVE_INK, true) : `<circle cx="${round2(nx + dx + M.dotW / 2)}" cy="${round2(dotY)}" r="${round2(M.dotW / 2)}" fill="${STAVE_INK}"/>`);
@@ -330,30 +308,25 @@ function drawNote(walk: NoteWalk, n: NoteAt, hitLeft: number, hitRight: number):
   if (n.a) drawTurningUnit(walk, n, n.a, dotsRight);
   drawSungHead(frame, n);
   drawStem(frame, beams, n);
-  // The red crossing squircle is drawn by the page from the selection ring's box (QUEUE row 34,
-  // `apps/web/src/lib/score/crossing-ring.ts`), so the renderer no longer draws one of its own.
+  // The red crossing squircle is drawn by the page from the selection ring's box 
+  // (`apps/web/src/lib/score/crossing-ring.ts`), not here.
   parts.push(`</g>`);
 }
 
 /**
  * The ledger lines a head at `y` needs, centred on `x`.
  *
- * ONE HELPER, TWO CALLERS, and that is the whole point. N.107, ruled by
- * Dann 2026-09-02: a turning head outside the stave had no ledger lines
- * at all, and in his words, "Without ledger lines, the noteheads are
- * meaningless." A head floating in blank air above the stave states no
- * pitch; the reader counts lines, and there was nothing to count. The fix
- * is not a second copy of this arithmetic in the turning block. Two copies
- * of "which stave positions does a head at `y` cross" are two answers
- * waiting to disagree the first time anything here is touched, so the sung
- * line and the turning layer call the same function or neither does.
+ * ONE HELPER, TWO CALLERS: the sung line and the turning layer, so the two
+ * cannot disagree about which stave positions a head at `y` crosses. A turning
+ * head needs its ledger lines too (Dann, 2026-09-02: "Without ledger lines, the
+ * noteheads are meaningless").
  *
  * SPANNING THE SAME `ledgerHalf` AS THE SUNG HEAD, which the ruling names: `base`
  * is the sung note's, for both callers. In primitive
  * mode that is 11 px whatever the note; in SMuFL mode the turning head is
  * always `noteheadBlack`, so it differs from the sung head's extension
  * only under a half, whole or breve, where the turning ledger is a hair
- * wider than the head it carries. See the memo's NOT ESTABLISHED section.
+ * wider than the head it carries.
  *
  * The lines are returned rather than pushed: the turning caller has to
  * stamp each one with `data-analysis` before it goes on the page, and a
@@ -374,7 +347,7 @@ function ledgerLines(frame: StaffFrame, base: NoteBase, x: number, headY: number
 /**
  * Accidental, if the note's alter differs from what's in effect.
  * Measure-opening notes nudge the accidental right so it clears the
- * barline at nx - 18 (Kimi's collision rule, 2026-07-12).
+ * barline at nx - 18.
  *
  * WHAT DRAWS IS DECIDED IN `accidentalDrawn` (A7, N.190): the rule
  * (`advanceAccidentalState`, N.102), what a MusicXML score prints, and the
@@ -389,10 +362,7 @@ function drawAccidental(walk: NoteWalk, { ev, pitch, x: nx, y, newMeasure }: Not
   const opens = ev === walk.lay.placed[0].ev;
   const drawnAs = accidentalDrawn({ pitch, accidentalDisplay: ev.accidentalDisplay, tied: ev.tied }, carry.fifths, carry.measureAcc, carry.prevMeasureAcc, ev.measureIndex === carry.firstMeasure); // Tied-over notes
   if (drawnAs === 'bare') {
-    /* The width is `inkMetrics`'s in both modes since N.103, so the spacer's
-       left extent and this placement are the same number. Primitive mode's
-       `nx - 20` is now that arithmetic rather than a literal, and lands on
-       the same pixel it always did. */
+    /* The width is `inkMetrics`'s in both modes, so the spacer's left extent and this placement are the same number. */
     const accW = M.accidentalW(pitch.alter);
     const gx = Math.max(nx - headHalfW - ACC_GAP_PX - accW, newMeasure ? (smufl ? nx - 16 : nx - 13) : -Infinity);
     if (opens) walk.openAccLeft = gx;
@@ -448,30 +418,19 @@ function drawAccidental(walk: NoteWalk, { ev, pitch, x: nx, y, newMeasure }: Not
  * Augmentation dots. Returns the last dot's right ink edge as an offset from the note's x, or `-Infinity` where there is no dot:
  * the turning unit clears a dotted note's dots rather than its head (N.106).
  *
- * Added 2026-08-28 on Dann's question: he could assign a dotted quarter
- * and the arithmetic counted it, but nothing drew it. The correction half
- * was complete — the dot cell reaches the stored diff, `durationFraction`
- * gives a dot its 1.5x, and the measure tag counts it — and this file drew
- * no dot at all.
- *
- * PLACEMENT IS GOULD'S, and the project already holds it: **r111, p.54**
- * (`memo-gould-dimensional-priors_r1_2026-08-24.md`) — a duration dot sits
+ * PLACEMENT IS GOULD'S (r111, p. 54): a duration dot sits
  * about half a stave-space clear of the notehead, CENTRED IN A
- * STAVE-SPACE, so a note sitting on a line takes the space ABOVE. That
- * memo also flags r111's own hazard (its §4): half a space is inside the
- * fill-in danger band, where a dot risks fusing into the notehead's ink at
- * small sizes. The clearance is kept as Gould gives it and the caution is
- * recorded here rather than silently widened.
+ * STAVE-SPACE, so a note sitting on a line takes the space ABOVE. At
+ * small sizes half a space is close enough for a dot to fuse with the
+ * notehead's ink; the clearance is kept as Gould gives it.
  *
  * SIZE IS THE FONT'S, not a number of ours: the `augmentationDot` glyph
- * was already in the registry (`smufl-metadata.ts`), so it is drawn and
- * measured like every other glyph on the stave.
+ * is drawn and measured like every other glyph on the stave.
  *
- * THE SECOND DOT'S SPACING IS **NOT ESTABLISHED**. The priors memo covers
- * one dot and says nothing about the gap between two, and the source is
- * off this machine. Engraving convention is that a double dot repeats the
- * same clearance, and that is what this does — marked so it can be checked
- * if the book is ever photographed.
+ * THE SECOND DOT'S SPACING IS **NOT ESTABLISHED**. The source as
+ * read covers one dot and says nothing about the gap between two. Engraving
+ * convention is that a double dot repeats the same clearance, and that is what
+ * this does.
  *
  * AND IT CLEARS THE LEDGER LINES. A dot centred in a space can never land
  * ON a ledger line, but outside the stave it would sit between two of
@@ -485,7 +444,7 @@ function drawDots(frame: StaffFrame, { ev, x: nx, y }: NoteAt): number {
   const { o, smufl, M, glyphAt, parts } = frame;
   const dotCount = ev.type === 'note' ? (ev.duration.dots ?? 0) : 0;
   if (dotCount === 0) return -Infinity;
-  /* Placement and extent from one function since N.103, so the dot the
+  /* Placement and extent come from one function, so the dot the
      spacer allows for is the dot this loop draws. */
   const geo = dotGeometry(M, ev.duration.base, dotCount, y, o.staffMidY);
   const dotY = geo.y;
@@ -509,27 +468,22 @@ function drawDots(frame: StaffFrame, { ev, x: nx, y }: NoteAt): number {
 /**
  * The turning pitch: a stemless notehead in the lavender ink, with its own accidental state
  * (standard per-measure carry, independent of the sung line). It draws NO
- * courtesy accidental across a barline: N.102 is the sung line only, this
- * desk's default and Dann's to wave off.
+ * courtesy accidental across a barline: that rule is the sung line's only (DESK DEFAULT).
  *
  * THE TURNING UNIT KEEPS TO THE RIGHT OF THE SUNG UNIT.
- * N.106, ruled by Dann at the page on 2026-09-02, and the principle is
- * his, in his words: a sung note's accidental, notehead, and
- * augmentation dots are ONE SEMANTIC UNIT (his term, a "TRIGLYPH"),
+ * Dann's ruling, 2026-09-02, in their words: a sung note's accidental, notehead, and
+ * augmentation dots are ONE SEMANTIC UNIT (a "TRIGLYPH"),
  * the turning note's accidental and head are another (a "BIGLYPH"),
  * and NO MARK FROM ONE UNIT MAY SIT INSIDE THE OTHER.
  *
- * GOULD 103'S RISING DIAGONAL IS RETIRED FOR THIS LAYER, on Dann's
- * ruling of 2026-09-02. r103 spaces the two notes of a second inside
- * ONE voice's chord, where the pair is read as a single shape; here
- * the two marks belong to different voices and different alphabets,
- * and the diagonal sent a lower turning note LEFT, through the sung
- * note's own accidental and across the place a singer reads the sung
- * pitch from. That was the rule this file carried from 2026-07-12
- * until today. Nothing below chooses a side any more.
+ * GOULD 103'S RISING DIAGONAL DOES NOT APPLY TO THIS LAYER (Dann, 2026-09-02).
+ * r103 spaces the two notes of a second inside ONE voice's chord, where the
+ * pair is read as a single shape. Here the two marks belong to different voices,
+ * and the diagonal would send a lower turning note LEFT, through the sung note's
+ * own accidental and across the place a singer reads the sung pitch from.
  *
  * THE RULE. At a third or more the turning head aligns with the sung
- * head (`tx = nx`) and its accidental sits to its left, as today. At a
+ * head (`tx = nx`) and its accidental sits to its left. At a
  * unison or a second the WHOLE turning unit is displaced RIGHT, never
  * left: the unit's left ink edge, which is its accidental's left edge
  * when it has one and its head's left edge otherwise, sits at the
@@ -541,14 +495,9 @@ function drawDots(frame: StaffFrame, { ev, x: nx, y }: NoteAt): number {
  * melody's to give up, and an offset is a collision device, never a
  * timing statement.
  *
- * THE INTERVAL IS COUNTED IN STAVE STEPS, not in pixels, and that is a
- * correction. Dann's ruling names `gap > o.lineGap` for "a third or
- * more", which is the predicate this file already carried. But a
- * stave STEP is half a stave space, so a third measures exactly one
- * `lineGap` and `gap <= o.lineGap` swept thirds in with the seconds.
- * The old rule therefore displaced a third too, and no fixture ever
- * held one to catch it. `steps` states the interval the ruling names,
- * and the boundary Dann called for, a third aligns, is a test.
+ * THE INTERVAL IS COUNTED IN STAVE STEPS, not in pixels: a stave step is half
+ * a stave space, so a third measures exactly one `lineGap`, and a test of
+ * `gap <= o.lineGap` would take thirds for seconds.
  *
  * THE SUNG UNIT'S RIGHT EDGE is the rightmost ink the triglyph owns:
  * the notehead, the augmentation dots where there are any (computed
@@ -647,8 +596,8 @@ function drawSungHead(frame: StaffFrame, { ev, x: nx, y }: NoteAt): void {
  *      on the line takes a down-stem by r85's no-clear-case convention.
  * 1 and 3 never both apply: `a` exists only where a profile does, so
  * Gould's positional rule is active only when no voice data constrains
- * the melody. The stem itself is no longer gated on `a`: an unmeasured
- * page still gets stems, and a stemless notehead stays reserved for a
+ * the melody. The stem itself does not need `a`: an unmeasured
+ * page gets stems too, and a stemless notehead stays reserved for a
  * turning pitch. Whole notes and breves excepted.
  */
 function drawStem(frame: StaffFrame, beams: Beams, { ev, x: nx, y }: NoteAt): void {
@@ -699,16 +648,14 @@ function underlayOf(frame: StaffFrame, { ev, x: nx, a }: NoteAt, melisma: Melism
   // read `syl.verses` here, that array is real sung text for OTHER verses
   // (§A.86), not a display convenience, and must not be shown as if it
   // were this note's IPA. `options.ipaPreview` carries the full syllable
-  // IPA. IT IS WIRED: `MarkupPane.svelte` (`ipaPreview`) passes it into
-  // `paginateScore` from `buildUnderlayResolvers(...).ipa` (N.5, 5 August).
-  // This comment claimed otherwise until N.10 corrected it on 8 August;
-  // demo and test callers still pass the fixture's placeholder strings.
+  // IPA, from the app's `buildUnderlayResolvers`; the demo and the tests pass
+  // the fixture's placeholder strings.
   // The `a?.vowel` fallback is a degrade path only, for when no full-IPA
   // resolver ran at all; it is a single acoustic vowel, not the real
   // syllable transcription, so it reads as sparser wherever it is taken.
-  // N.55b R6: the pairing's Cyrillic outranks the score's. See
+  // The pairing's Cyrillic outranks the score's. See
   // `cyrPreview` above for why a paired score may have no other source.
-  // N.113: a note the singer marked as a melisma continuation draws
+  // A note the singer marked as a melisma continuation draws
   // NOTHING on either line, and this file says so itself rather than
   // trusting the caller to have blanked it. The sound is sustained, not
   // re-articulated, so there is no syllable and no onset to transcribe.

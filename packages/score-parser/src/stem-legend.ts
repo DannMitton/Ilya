@@ -1,7 +1,6 @@
 /**
  * The MELODY legend's stems: what a stem's direction means, drawn the way
- * the stave draws it (QUEUE row 10, brief
- * `brief-code-markup-legend-stems_r1_2026-10-01.md`; Dann 2026-10-01 01:51,
+ * the stave draws it (Dann 2026-10-01 01:51,
  * "We need to include a legend on Markup with this information").
  *
  * Source: Mitton 2020, Appendix B (the capture Dann sent; the page is not

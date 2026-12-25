@@ -30,8 +30,8 @@
  *   `measures[i].keySignature` consistent with the score-wide
  *   `timeSignatures[]` and `keySignatures[]` arrays. Any future write
  *   path (correction GUI edits, measure insertion, signature changes)
- *   must update both structures atomically. Per Round 9 review (Kimi),
- *   the parallel-data redundancy is accepted for query performance;
+ *   must update both structures atomically.
+ *   The parallel-data redundancy is accepted for query performance;
  *   the consistency burden is on the parser and any future mutator.
  *
  * @invariant `VocalLineEvent.id` uses a deterministic composite key

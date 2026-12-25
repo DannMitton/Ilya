@@ -11,7 +11,7 @@ import type { VocalLineEvent } from './types';
 export interface UnderlayChannels {
   /**
    * Per event id, the full syllable IPA for the underlay's NEAR line, the
-   * one closest to the stave since the 2026-08-05 swap
+   * one closest to the stave
    * (Dann, 2026-07-17: every lyric MELODY underlays gets two lines, IPA then
    * Cyrillic; "one vowel per syllable per rhythmic value" is the rule,
    * consonants included, never just the acoustic vowel). Verbatim from
@@ -21,11 +21,7 @@ export interface UnderlayChannels {
    * every event through its `.ipa` resolver; the demo fixture supplies its
    * own placeholder strings for the font lab instead. Not to be confused
    * with `SyllableInfo.verses`, which carries real sung text for OTHER
-   * verses (§A.86) and must never be read as an IPA source (the two were
-   * conflated here until a 2026-07-17 fix). WIRED since N.5:
-   * `MarkupPane.svelte` passes it into `paginateScore`, and
-   * `renderDemo` populates it too. This comment claimed the opposite until
-   * N.10 corrected it on 8 August 2026.
+   * verses (§A.86) and must never be read as an IPA source.
    */
   ipaPreview?: Record<string, string>;
   /**
@@ -46,18 +42,18 @@ export interface UnderlayChannels {
    */
   withheldIpa?: ReadonlySet<string>;
   /**
-   * N.113. The notes the SINGER marked as a melisma continuation.
+   * The notes the SINGER marked as a melisma continuation.
    *
    * WHY THE RENDERER NEEDS TELLING AT ALL. Its own melisma detection reads the
    * FILE: a note carrying `ev.syllable` followed by notes carrying none opens a
    * run. That is right for the engraving and blind to the singer, because on a
    * lyric-bearing score every note carries a syllable, so no run is ever found,
-   * and on a score with no underlay none is. `{ kind: 'melisma' }` has existed
-   * in the pairing map since N.55b and nothing has ever drawn it.
+   * and on a score with no underlay none is. So the pairing map's
+   * `{ kind: 'melisma' }` comes in here.
    *
    * IT IS NOT THE SAME AS A BLANK, and keeping the two apart is the whole
    * reason this is a set of its own rather than an inference from empty text.
-   * A blanked note (N.111's seated run, and rider 0's vacated tail) draws
+   * A blanked note (a seated run, and a vacated tail) draws
    * nothing and extends nothing: the singer removed the word. A marked note
    * draws nothing and DOES extend: the singer is sustaining the word. Read off
    * an empty cell the two are identical, and one of them would grow an extender

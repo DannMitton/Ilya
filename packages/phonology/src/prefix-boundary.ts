@@ -86,7 +86,7 @@ export function prefixBoundary(word: string): PrefixBoundary | null {
   const w = word.toLowerCase();
   const own = prefixBoundaryAtStart(w);
   if (own) return own;
-  // A stop prefix behind one outer prefix (Fable review): при-об-нимать, не-пред-взятый keep the boundary that
+  // A stop prefix behind one outer prefix: при-об-нимать, не-пред-взятый keep the boundary that
   // обнимать and предвзятый keep (p. 249). One level only; a compound root (дерево-об-делочный) is not seen.
   const outer = OUTER_PREFIXES.find((p) => w.startsWith(p) && w.length > p.length + 2);
   const inner = outer ? prefixBoundaryAtStart(w.slice(outer.length)) : null;

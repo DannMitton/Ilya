@@ -118,7 +118,7 @@ export function drawGrace(
     const s = slots[i];
     const y = d.yFor(g.pitch);
     const cx = x + s.acc + s.head / 2;
-    // Its own event group and hit rectangle, the width of its own slot and never overlapping its principal's (N.187, amendment 7).
+    // Its own event group and hit rectangle, the width of its own slot and never overlapping its principal's.
     out.push(`<g data-event-id="${escAttr(g.id)}" pointer-events="none">`);
     out.push(`<rect data-hit="${escAttr(g.id)}" x="${round(x)}" y="${round(d.staffTop - HIT_REACH * m.lineGap)}" width="${round(s.width)}" height="${round(d.staffBottom - d.staffTop + 2 * HIT_REACH * m.lineGap)}" fill="transparent" pointer-events="all" cursor="pointer"/>`);
     // ledger lines, where the head stands off the stave

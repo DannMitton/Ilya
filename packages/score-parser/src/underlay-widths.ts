@@ -33,16 +33,11 @@
  *     the same way the app loads it (app.html requests
  *     `family=Source+Serif+4:ital,opsz,wght@0,8..60,400;...`, a
  *     variable font with an `opsz` (optical size) axis spanning 8-60
- *     that the browser resolves from the rendered font-size). The
- *     *first* pass of this measurement used the static default
- *     instance (opsz defaults to 20 in that file) and was WRONG: optical
- *     size changes advance widths, small opsz is wider than the
- *     default instance, and measuring the default instance therefore
- *     systematically UNDERESTIMATED Cyrillic width at the 12.5px this
- *     text actually renders at - exactly the failure mode the max-based
- *     fallback below exists to avoid. This table is now measured
- *     correctly, from the variable font pinned to `opsz=12.5,
- *     wght=400` via fonttools `varLib.instancer`:
+ *     that the browser resolves from the rendered font-size). It is
+ *     measured from the variable font pinned to `opsz=12.5,
+ *     wght=400`, never from the static default instance (opsz 20): small
+ *     opsz is wider, so the default would UNDERESTIMATE Cyrillic width at
+ *     the 12.5px this text renders at. Measured with fonttools `varLib.instancer`:
  *       CSS: https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900&display=swap
  *         (requested with a modern-Chrome User-Agent string, which is
  *         required for Google Fonts to serve the variable woff2
@@ -64,8 +59,7 @@
  *     and contributes no pen advance). Everything past the Russian
  *     alphabet, space, comma, full stop, and hyphen-minus was measured on
  *     2026-12-24 from the same instance of the app's own copies in
- *     apps/web/static/fonts/source-serif-4 (N.204 unit c, D8); the earlier
- *     rows were measured again there and are the same.
+ *     apps/web/static/fonts/source-serif-4.
  *
  *     CAVEAT: because this table is pinned to opsz=12.5, it is
  *     specific to that rendered size. If this same table is ever

@@ -19,12 +19,8 @@
  * in the pre-reform fashion."
  *
  * WHY IT MATTERS, and it is not cosmetic. Ilya's dictionary holds modern forms
- * only. A pre-reform spelling therefore misses every lookup, and
- * `apps/web/src/lib/pipeline.ts` falls through to `stress = -2` with
- * `stressSource = 'inferred'`. Its own comment at that branch reads "no stress
- * mark displayed". So today a pre-reform word prints on Ilya's page with NO
- * STRESS MARK AT ALL, and the singer is given no reason why. That is the
- * defect this module closes.
+ * only. Without this module a pre-reform spelling would miss every lookup, and
+ * the word would print with NO STRESS MARK AT ALL and no reason why.
  *
  * DANN'S RULING, 2026-07-16, and it governs every line here:
  *   - build it;
@@ -151,9 +147,8 @@ const ABOLISHED_LETTERS: ReadonlyMap<string, string> = new Map([
  *
  * The lookahead asks whether a modern Cyrillic letter FOLLOWS, which covers the
  * end of the string, a hyphen, a comma, and a closing guillemet in one test. That
- * matters now that this module runs at intake, where the token still carries its
- * punctuation: an earlier version tested only for end-of-string or a hyphen, so
- * мараѳонъ, kept its hard sign and missed the dictionary.
+ * matters because this module runs at intake, where the token still carries its
+ * punctuation, as in «мараѳонъ,».
  *
  * ORDER IS LOAD-BEARING. This runs on the letter-MAPPED string, never on the raw
  * one, because a pre-reform letter is not a modern Cyrillic letter and would fail
@@ -174,9 +169,9 @@ const ABOLISHED_LETTERS: ReadonlyMap<string, string> = new Map([
  * when used internally."
  *
  * A RUN of word-final hard signs (спитъЪ) is an OCR misread of one heavy printed
- * hard sign, read as two glyphs (QUEUE row 81), so the whole run goes. No Russian
- * word known to the desk ends in two hard signs (not verified against a source),
- * and of row 81's 101 printed word-final hard signs none is doubled on the page.
+ * hard sign, read as two glyphs, so the whole run goes. No Russian
+ * word is known to end in two hard signs (not verified against a source),
+ * and of 101 printed word-final hard signs none is doubled on the page.
  * The capture class omits ъ and Ъ, and the lookahead class keeps them out of
  * "followed by a letter", so a doubled MEDIAL hard sign (съЪесть) is not collapsed.
  */

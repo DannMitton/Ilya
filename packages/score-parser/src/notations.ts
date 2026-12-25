@@ -83,10 +83,10 @@ export function readSlurEnds(note: XmlEl): SlurEnd[] {
 /**
  * Fermata, articulations, and slur ends from a note's `<notations>` blocks.
  *
- * A FERMATA ON A REST IS KEPT (N.188): it used to be read on notes only. An
+ * A FERMATA ON A REST IS KEPT. An
  * inverted fermata (`type="inverted"`) fills `FermataInfo.placement` with
  * `'below'`; an upright one is the default and leaves it unset, so a fermata
- * without a shape or an inversion is still the bare `{}` it has always been.
+ * without a shape or an inversion is the bare `{}`.
  *
  * SLUR ENDS ARE NEVER KEPT ON A REST: the caller drops them with a warning.
  */

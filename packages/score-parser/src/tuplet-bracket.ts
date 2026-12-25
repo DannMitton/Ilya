@@ -114,8 +114,8 @@ interface TupletNote {
  * The line's tuplet groups, in order, each the notes and rests under one number.
  *
  * A group is full when its written lengths come to `actualNotes` of one value, so a half and a quarter under a 3 are a group
- * as three quarters are (Mussorgsky, *Sunless* 3, bar 20; lane 195: a count of notes gave such a group no number, or drew it
- * over the wrong notes). That value is the one the file names (`normalType` where it is not the note's own). Where the file
+ * as three quarters are (Mussorgsky, *Sunless* 3, bar 20):
+ * a count of notes would give such a group no number, or draw it over the wrong notes. That value is the one the file names (`normalType` where it is not the note's own). Where the file
  * names none, a bar's run of tuplets is divided by the shortest value that divides all of it (bar 23: a quarter, two eighths,
  * and a quarter are one group beside three quarters), and failing that by the shortest that fits group by group. A run that
  * does not divide keeps what is left as a group of its own.
@@ -233,9 +233,7 @@ export function layTupletBrackets(frame: StaffFrame, placed: readonly Placed[], 
         const a = analyzed.events[ev.id];
         if (a) minY = Math.min(minY, yFor(a.turningPitch) - accClear);
         // Any up-stem rises above the notehead and the bracket must clear
-        // it, measured or not. Before N.4 only a close-timbre note could
-        // stem up, so this was gated on `a`; unmeasured pages now stem up
-        // positionally too and the old gate would let a bracket collide.
+        // it, measured or not. An unmeasured page stems up too, by position.
         if (hasStem(ev.duration.base) && stemUpFor(frame, beams, ev, y)) {
           const beamed = beams.stems.get(ev.id);
           minY = Math.min(minY, beamed ? beamed.tipY : y - stemLen);

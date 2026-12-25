@@ -18,11 +18,10 @@ import { slurControls, SLUR_RISE_PER_H } from './slur-curve';
  * at its centre and at each terminal. A quadratic reaches only half way to its
  * control point, so the gap between two control points draws half as much ink,
  * and a renderer that feeds the font's number straight into a control point
- * draws a tie half the weight the font asked for. That was the defect N.125
- * measured on 2026-09-16.
+ * draws a tie half the weight the font asked for.
  *
  * THE CONSTRUCTION. The outer edge runs the nominal arc, terminal to terminal
- * with control `y + depth`, exactly where the single curve always ran. The
+ * with control `y + depth`. The
  * inner edge returns `endThick` away at the terminals and `midThick` away at
  * the centre, which gives the shape blunt ends of the font's own height rather
  * than points. Writing the thickness as `2 * midThick - endThick` at the inner
@@ -32,11 +31,10 @@ import { slurControls, SLUR_RISE_PER_H } from './slur-curve';
  *
  * ENDS THAT ARE POINTS STAY POINTS. With `endThick` at 0 the two edges meet at
  * the terminals and the joining segment has no length, so the path is the
- * two-quadratic lens that primitive mode has always emitted, character for
- * character.
+ * two-quadratic lens that primitive mode draws.
  *
  * @param x1 @param x2  The terminals' x, left and right.
- * @param y             The terminals' y; both ends sit level, as they always have.
+ * @param y             The terminals' y; both ends sit level.
  * @param depth         Signed arc height at the control point: negative bows up.
  * @param midThick      Drawn ink at the centre.
  * @param endThick      Drawn ink at each terminal.
@@ -67,8 +65,7 @@ export function arcOutline(
  * and its two controls stand `endThick + (midThick - endThick) / 0.75` inside the
  * outer two, so the ink is `endThick + 3u(1 - u)(k - endThick)`: exactly
  * `endThick` at each end and exactly `midThick` at the middle, the thickest point.
- * (The quadratic's `2 * midThick - endThick` would thin a cubic's stroke, the
- * N.125 defect again.) Both edges share their control x, so the two edges stand
+ * (The quadratic's `2 * midThick - endThick` would thin a cubic's stroke.) Both edges share their control x, so the two edges stand
  * over the same x at `u` and `1 - u`.
  *
  * ENDS THAT ARE POINTS STAY POINTS: with `endThick` at 0 the joining segment is

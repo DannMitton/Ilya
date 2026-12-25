@@ -1,5 +1,5 @@
 /**
- * QUEUE row 163 step 2: THE # DRAWN APART.
+ * THE # DRAWN APART.
  *
  * A typed # is a silence between two words, not part of the syllable it follows (Dann, 2026-10-30
  * 14:07: it "serves the function of a syntactic break" but "does not become part of its host syllable

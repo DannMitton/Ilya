@@ -11,17 +11,14 @@
  * projection for analysis, and the untouched `ParsedScore` for the renderer.
  *
  * This module owns the projection so the wiring in `apps/web` stays a one-liner
- * and the reordering logic is unit-testable in the sandbox, exactly like the
- * unfolder it builds on. It runs the existing `unfold` (increment 1 repeats and
- * voltas, plus increment 2 jumps) over the score's measure markers, then rebuilds
+ * and the reordering logic is unit-testable, like the unfolder it builds on. It runs `unfold` (repeats, voltas, and jumps) over the score's measure markers, then rebuilds
  * the vocal line by concatenating each sung measure's events in performance order.
  *
  * Honesty over guessing: when `unfold` cannot compute an order (an unsupported or
  * ambiguous structure), it returns a flag and this projection falls back to the
  * score AS WRITTEN (identity), carrying the flag so a later notice UI can read it.
  * The as-written no-op is also the fast path for the common score with no repeats
- * or jumps: the input is returned by reference, so nothing changes for the scores
- * that dominate today, and every existing analysis result is preserved exactly.
+ * or jumps: the input is returned by reference.
  *
  * Event identity: a measure sung more than once contributes its events more than
  * once, keeping the SAME `VocalLineEvent.id` (and the same event object) on every

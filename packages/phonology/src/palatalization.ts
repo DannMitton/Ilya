@@ -289,7 +289,6 @@ export function softAt(map: PalMap, i: number): boolean {
   return map.get(i)?.soft ?? false;
 }
 
-/** The fields of a transcription-log consonant entry that `annotatePalatalization` fills. */
 /**
  * Fill `trigger`, `baseIpa`, and (for look-alike roots) `word`, `look`, `root`
  * on the consonant entries of a word's log, so that the comment can name the

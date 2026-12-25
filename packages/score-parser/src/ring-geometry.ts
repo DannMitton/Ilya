@@ -1,14 +1,10 @@
 /**
- * The rings' numbers, in a system's own user units (QUEUE row 78c). The
- * selection ring's padding and stroke lived in the app's `selection-ring.ts`,
- * which draws on the page; since row 78c the renderer must know them too,
- * because the notes make room for the red crossing ring before a pixel is
- * drawn. One source for both, so the room the renderer leaves and the ring the
- * page draws cannot drift. `selection-ring.ts` re-exports the selection ring's
- * numbers under their old names.
+ * The rings' numbers, in a system's own user units. The app draws the rings on
+ * the page (`selection-ring.ts`), and the renderer makes room for the red
+ * crossing ring before a pixel is drawn. One source for both, so the room the
+ * renderer leaves and the ring the page draws cannot drift.
  *
- * THE PROPORTIONS of the selection ring were ruled by Dann 2026-08-28 (§24 of
- * the calm-loupe slice 4 memo), its height grammar 2026-09-14 to 2026-09-20
+ * THE PROPORTIONS of the selection ring were ruled by Dann 2026-08-28, its height grammar 2026-09-14 to 2026-09-20
  * (`OPEN.md` §N.141). The red ring's offset is row 78c's.
  */
 
@@ -29,9 +25,9 @@ export const RING_STROKE = 2;
  */
 export const RING_REACH = RING_PAD_Y + RING_STROKE / 2;
 
-/** The crossing's ink, unchanged from the renderer's old rectangle (row 34). */
+/** The crossing's ink. */
 export const CROSSING_INK = '#b23b3b';
-/** The crossing ring's stroke, unchanged (row 34). */
+/** The crossing ring's stroke. */
 export const CROSSING_STROKE = 1.8;
 
 /**

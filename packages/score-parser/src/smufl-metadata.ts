@@ -1,13 +1,12 @@
 /**
- * SMuFL font-metadata loader and glyph metric cache (Kimi's glyph-pass
- * steps 1 and 2, consensus 2026-07-12).
+ * SMuFL font-metadata loader and glyph metric cache.
  *
  * Pure module: the caller (browser or test) supplies the parsed metadata
  * JSON object; nothing here fetches, touches the DOM, or reads files. The
  * browser side does `fetch(...).then(r => r.json())` and hands the object
  * to `prepareSmuflFont`.
  *
- * Kimi's guardrails, both honoured here:
+ * Two guardrails:
  *  1. Metadata validation on load, with per-glyph fallback to Bravura (the
  *     SMuFL reference font) for any missing bounding box or anchor. Every
  *     fallback is recorded in `warnings` so the taste-test page can surface
@@ -216,7 +215,7 @@ const BRAVURA_ENGRAVING_DEFAULTS: SmuflEngravingDefaults = {
   slurEndpointThickness: 0.1,
 };
 
-// ── Unit conversion (Kimi guardrail 2) ─────────────────────────────
+// ── Unit conversion (guardrail 2) ─────────────────────────────
 
 /** Staff spaces → px. 1 space = the renderer's lineGap. */
 export function spToPx(sp: number, lineGap: number): number {
@@ -244,7 +243,7 @@ interface RawMetadata {
  *
  * @param raw       Parsed metadata JSON (`bravura_metadata.json` and kin).
  * @param fallback  A prepared font (normally Bravura) whose metrics fill
- *                  any gap, per Kimi's guardrail 1. Omit only when
+ *                  any gap, per guardrail 1. Omit only when
  *                  preparing Bravura itself; then a missing required
  *                  bounding box throws, because there is nothing beneath
  *                  the reference font.

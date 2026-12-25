@@ -142,7 +142,7 @@ function drawHyphens(frame: StaffFrame, placed: readonly Placed[], underlay: rea
     if (!wordRunsOn(a.sylType, b.sylType)) continue;
     const from = rightEdgeOf(a) + HYPHEN_PAD;
     const to = leftEdgeOf(b) - HYPHEN_PAD;
-    // N.129 step 2: never omitted (Dann, 2026-09-14). A gap narrower than the
+    // Never omitted (Dann, 2026-09-14). A gap narrower than the
     // hyphen falls to `clampHyphenX`'s guard, which centres it.
     const count = Math.max(1, Math.floor((to - from) / 60));
     for (let k = 1; k <= count; k++) {

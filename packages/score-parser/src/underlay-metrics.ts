@@ -50,8 +50,7 @@ export const WITHHELD_SIGLA = {
 	// with a 1px ring around a 9px glyph.
 	//
 	// SCALED TO 75 PERCENT HERE, ratio preserved, because 16px does not fit this
-	// page: `cyrY = ipaY + 16` when this was measured (it is 20 since N.141),
-	// so a full-size ring centred on the IPA line would sit on the Cyrillic
+	// page: a full-size ring centred on the IPA line would sit on the Cyrillic
 	// beneath it. 16:1:9 becomes 12:0.75:6.75.
 	/** Outer diameter of the ring. 16 x 0.75. */
 	diameterPx: 12,
@@ -110,11 +109,11 @@ export const HYPHEN_HALF = 2.5;
 export const HYPHEN_PAD = 2;
 /**
  * The least gap between two syllables' ink, in px, that holds a hyphen and its
- * clearance: the hyphen's width plus a pad each side. N.129 step 2, applied
+ * clearance: the hyphen's width plus a pad each side. Applied
  * only between two syllables of ONE word (`joinsWord`). DESK INFERENCE from
  * Dann's ruling of 2026-09-14, his to wave off: 9 px is what the drawing loop
  * already demands (`from = right + 2`, `to = left - 2`, hyphen 5 wide), so the
- * spacer now reserves exactly what the loop needs and the loop never omits.
+ * spacer reserves exactly what the loop needs and the loop never omits.
  */
 export const HYPHEN_GAP_PX = HYPHEN_HALF * 2 + HYPHEN_PAD * 2;
 /**
@@ -179,9 +178,7 @@ export const IPA_TO_CYR_BASELINE = 20;
  *
  * The placement loop nudges a hyphen 8 px right when it would sit under a
  * note column. That nudge is unconditional, rightward only, and unbounded,
- * so in a tight pair it pushed the ink inside the following glyph: Dann at
- * the browser, 2026-08-06, found it through «я» in «та-я», through «го» in
- * «е-го», and twice more on Kabalevsky page 2.
+ * so in a tight pair («та-я», «е-го») it would push the ink inside the following glyph.
  *
  * The gap `[from, to]` is measured from real ink edges by the caller. The
  * hyphen is centred on `hx` and draws `HYPHEN_HALF` either side, so the legal
@@ -190,8 +187,8 @@ export const IPA_TO_CYR_BASELINE = 20;
  * When the gap is narrower than the hyphen itself that window is empty and
  * there is no correct answer; the centre of the gap is the least-bad one,
  * overhanging both neighbours slightly rather than one of them entirely.
- * N.129 step 2: Dann ruled against omission (2026-09-14, "I don't want Ilya
- * dropping hyphens"), and `columnAdvance` now reserves `HYPHEN_GAP_PX` inside
+ * Dann ruled against omission (2026-09-14, "I don't want Ilya
+ * dropping hyphens"), and `columnAdvance` reserves `HYPHEN_GAP_PX` inside
  * a word, so this overhang case is a guard that should not be reached.
  */
 export function clampHyphenX(hx: number, from: number, to: number, half = HYPHEN_HALF): number {

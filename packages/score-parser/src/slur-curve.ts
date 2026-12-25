@@ -1,24 +1,21 @@
 /**
- * A slur's curve and its height law (A8, QUEUE row 145; brief
- * `docs/sessions/brief-code-a8-slur-shape_r3_2026-12-07.md`, steps 1, 2, and 4).
+ * A slur's curve and its height law.
  *
- * THE CURVE IS A CUBIC WITH A FLATTER MIDDLE. Every slur Ilya printed was a
- * quadratic, a true parabola: to clear something near one end it had to raise
- * its whole peak, so it climbed steeply (Dann, 2026-12-07 20:52: "The contour of
+ * THE CURVE IS A CUBIC WITH A FLATTER MIDDLE. A quadratic, a true parabola,
+ * has to raise its whole peak to clear something near one end, so it climbs
+ * steeply (Dann, 2026-12-07 20:52: "The contour of
  * the arc is the tripwire"). Here each control point stands inset from its end
  * by a fraction `f` of the chord, and displaced `h` from the chord at that x.
  * The outer edge then stands `3u(1 - u)h` from the chord, where `u` is the
  * curve's parameter, so the rise at the middle is `0.75h`. At `f = 1/3` the
- * curve is the old parabola exactly. Gould (pp. 109 to 111, the desk's
- * paraphrase in `gould-pp108-122-slurs-and-articulation_r1_2026-10-19.md`):
+ * curve is a parabola exactly. Gould (pp. 109 to 111, paraphrased):
  * aim for a consistent curve, and a long slur is flattened, even flat in the
  * middle, to stay close to the stave. She gives no number, so every figure in
  * this file is JUDGEMENT.
  *
  * ONE READER FOR THE HEIGHT. Every slur reader asks this file for an offset,
- * a `y`, or the outermost point (`slurCurve`). No slur reader keeps the
- * quadratic's `depth / 2` or `2t(1 - t)`. Ties keep theirs (`arcOutline`),
- * flatter by convention (Gould rule 151), and are untouched.
+ * a `y`, or the outermost point (`slurCurve`). Ties have a quadratic of their
+ * own (`arcOutline`), flatter by convention (Gould rule 151).
  */
 
 /**
@@ -38,15 +35,15 @@ export const SLUR_RISE_PER_H = 0.75;
  * over every span, rising fastest where slurs are short and flattening toward
  * `far` for long ones (Gould p. 109, item 2), and never past the cap.
  *
- * JUDGEMENT, all three. They put a 2.6 to 2.7 sp slur at 0.77 to 0.78 sp (brief:
- * 0.70 to 0.85), a 9.5 sp slur at 1.35 (brief: 1.15 to 1.5, Dann's eye to judge),
+ * JUDGEMENT, all three. They put a 2.6 to 2.7 sp slur at 0.77 to 0.78 sp (wanted:
+ * 0.70 to 0.85), a 9.5 sp slur at 1.35 (wanted: 1.15 to 1.5),
  * and the longest slurs near 1.8, under the 2.0 cap. In stave spaces, so the
  * law draws the same proportion at every `lineGap`.
  */
 const SLUR_LAW = { near: 0.4, far: 1.8, length: 8.4 } as const;
 
 /**
- * JUDGEMENT, the default cap on the rise, in stave spaces (brief step 2). Dann
+ * JUDGEMENT, the default cap on the rise, in stave spaces. Dann
  * asked for a maximum and named no number (2026-10-20 16:06); LilyPond's
  * `height-limit` is 2.0, and how that parameter maps to a visible rise is NOT
  * ESTABLISHED. Only the past-the-cap step of the clearing order exceeds it.
@@ -123,7 +120,7 @@ export function slurControls(a: SlurArc, f?: number): [number, number, number, n
 }
 
 /**
- * THE ONE READER (brief step 4). The outer edge's offset from its chord at any
+ * THE ONE READER. The outer edge's offset from its chord at any
  * x, its y there, and its outermost point: the lowest y for a slur that bows up,
  * the highest for one that bows down, ends included.
  */

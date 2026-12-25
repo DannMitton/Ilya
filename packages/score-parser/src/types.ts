@@ -236,7 +236,7 @@ export interface Measure {
 
   /** Active key signature for this measure, snapshotted from changes. */
   keySignature: KeySignature;
-  doubleBarBefore?: true; // N.192: the source prints a light-light double barline before this bar
+  doubleBarBefore?: true; // The source prints a light-light double barline before this bar
   /**
    * Active printed clef for this measure, snapshotted from `clefs`.
    * Undefined when the source carries no clef information.
@@ -733,12 +733,8 @@ export interface SyllableInfo {
    * not, and only a self-describing per-verse record recovers it losslessly.
    * `verses` equals `versesInfo.map((v) => v.text)`.
    *
-   * Each entry carries `text` and the syllabic `type`. `type` was
-   * previously kept only for the primary verse, which is exactly what
-   * blocked reconstructing any verse but verse 1 (§A.95). Per-verse
-   * `wordContext`, elision `segments`, and `verseLabel` are deliberately
-   * not stored here yet; they are follow-ons for when multi-verse
-   * reconstruction and rendering consume this.
+   * Each entry carries `text` and the syllabic `type`. Per-verse
+   * `wordContext`, elision `segments`, and `verseLabel` are not stored here.
    */
   versesInfo?: VerseSyllable[];
 

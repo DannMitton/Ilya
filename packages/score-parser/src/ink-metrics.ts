@@ -22,11 +22,8 @@ export const TURNING_HEAD_SCALE = 0.82;
 
 /**
  * The width a primitive-mode turning accidental is treated as having, in px.
- * There is no font to measure, so this is the width the mode's own hard-coded
- * `nx - 19` implied before N.106 (against the 12.4 px head of that day): its half-width, then
- * the sung line's 1.5 px of head-to-accidental clearance. Stating it as a
- * width is what lets primitive mode run the same rule SMuFL mode runs, and
- * keeps an ALIGNED primitive turning accidental on the pixel it always had.
+ * There is no font to measure, so the width is stated, and primitive mode runs
+ * the same rule as SMuFL mode.
  */
 const PRIMITIVE_TURNING_ACC_W = 11.3;
 

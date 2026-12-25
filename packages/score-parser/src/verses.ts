@@ -26,9 +26,9 @@ import type { DictionMarksRecord, ParsedScore, SyllableInfo, VocalLineEvent } fr
  * differ only by the resolved vowel (§A.73, independent passes).
  */
 export function sungVerseNumbers(parsed: ParsedScore): number[] {
-	// Strophic lane A, D1: a lyric line whose syllables carry no Cyrillic letter
+	// A lyric line whose syllables carry no Cyrillic letter
 	// (the sunless fixtures carry the IPA as `<lyric number="2">`) is not a verse.
-	// When no line carries one, every line counts, as before.
+	// When no line carries one, every line counts.
 	const seen = new Map<number, boolean>();
 	const add = (verseNumber: number, text: string): void => {
 		seen.set(verseNumber, (seen.get(verseNumber) ?? false) || CYRILLIC.test(text));

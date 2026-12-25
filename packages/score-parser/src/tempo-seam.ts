@@ -6,20 +6,18 @@
  * is active at a note, because a long note is long at the tempo where it stands,
  * and this module gives one tempo for the whole song.
  *
- * ── Precedence, from the 2026-07-17 design, unchanged ─────────────────
+ * ── Precedence ─────────────────────────────────────────────────────────
  *
  *   1. The singer's override wins over everything. A printed mark may be
  *      editorial, and the singer is in the room and the editor is not.
  *   2. An ENCODED metronome mark wins over a word.
  *   3. A verbal term resolves to Quantz's tier, labelled `inferred`, carrying
  *      the tier's honest band rather than a bare number.
- *   4. THE METRE ESTIMATE (row 48, 2026-10-15; the rung that was "abstain, never
- *      a default bpm" until then). See "Rung 4" below.
+ *   4. THE METRE ESTIMATE. See "Rung 4" below.
  *
  * ── Rung 4: the metre estimate, and on whose authority ────────────────
  *
- * Until 2026-10-08 this rung abstained: "Nothing at all. Never a default bpm"
- * (the 2026-07-17 design). Dann replaced it that day, 01:28 to 01:40: *"Failing
+ * Dann, 2026-10-08: *"Failing
  * all three, it returns something, and this something can be edited easily by
  * the user."* An estimate is therefore labelled (`provenance: 'estimated'`),
  * carries a BAND and not a number, and is never passed off as the composer's.
@@ -94,12 +92,10 @@ type TempoProvenance =
 /**
  * A tempo directive that is not a steady term.
  *
- * TWO SHAPES, and conflating them was a defect. A **ramp** varies the rate over
+ * TWO SHAPES. A **ramp** varies the rate over
  * a span (rit., rall., accel., stringendo). A **step** sets a new constant rate
  * (meno mosso, più mosso, Tempo II, doppio movimento) and is no harder to model
- * than any other steady tempo. An earlier version of this module filed
- * "Meno mosso" under the slower RAMP family and then reported it as unmodellable,
- * which was wrong twice over.
+ * than any other steady tempo.
  */
 interface GradualCue {
 	measureIndex: number;
@@ -247,8 +243,8 @@ export function feltBeatInWholes(b: { unit: NoteBase; dots: number }): Fraction 
  *   3/8, 5/8, 7/8           → the eighth (too few to group in threes)
  *   everything else         → the denominator's own value
  *
- * MEASURED 2026-07-31: *Sunless 1* is in 12/8, and the seam was reporting ♩=72
- * for it where a singer needs ♩.=48. Same speed, unusable unit.
+ * MEASURED 2026-07-31: *Sunless 1* is in 12/8: ♩=72 where a singer
+ * needs ♩.=48. Same speed, unusable unit.
  */
 export function feltBeat(ts: TimeSignature | undefined, tier?: TempoTier): FeltBeat {
 	const beats = ts?.beats ?? 4;

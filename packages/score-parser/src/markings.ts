@@ -12,14 +12,14 @@
  * MusicXML or MNX file, and on a score read from a scan only the kinds whose
  * measured accuracy has earned it.
  *
- * THE WORDS NEVER MOVE LOWER (brief item 6). A mark sits at the notehead on the
+ * THE WORDS NEVER MOVE LOWER. A mark sits at the notehead on the
  * side away from the stem only when that keeps its bottom at or above the
  * stave's bottom line; otherwise it goes above the stave. Either way it is ink,
  * so it widens the system's ink bounds; at the notehead it cannot lower the
  * underlay, and above the stave it can only raise the top of the viewBox.
  *
  * SOURCES, as the project's Gould extraction (`gould-vocal-engraving-rules_v7`,
- * SNIPPET ONLY, read by the desk as search results) words them: rule 74, an
+ * SNIPPET ONLY) words them: rule 74, an
  * articulation at the notehead or above the stave, moving above whenever it
  * would push the text lower; rule 70, a mark and a slur meeting at a note leave
  * the mark between the notehead and the slur. Every number below that carries no
@@ -85,9 +85,8 @@ const CENTRES_ON_STAVE: ReadonlySet<Articulation> = new Set<Articulation>(['stac
 
 /**
  * The clear air between a mark and the next mark out, by pair (nearer, further),
- * in stave spaces. SOURCED to Finale Maestro's combined glyphs, measured by Fable
- * from `FinaleMaestro.otf` (`review-fable-combined-marks-critique_r1_2026-12-07.md`,
- * "The glyphs"): the gap between the parts of `articAccentStaccatoAbove` (0.124),
+ * in stave spaces. SOURCED to Finale Maestro's combined glyphs, measured in
+ * `FinaleMaestro.otf`: the gap between the parts of `articAccentStaccatoAbove` (0.124),
  * `articTenutoStaccatoAbove` (0.312), and `articTenutoAccentAbove` (0.208). The
  * table is Maestro's and is applied under all three fonts (`notation-fonts.ts`);
  * under Bravura and Leland it is JUDGEMENT. Every other pair keeps

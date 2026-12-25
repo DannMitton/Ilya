@@ -1,8 +1,8 @@
 /**
  * The reflexive particle -ся: which words carry it, so the engine reads its с
- * hard and its я as [ʌ] (QUEUE row 91).
+ * hard and its я as [ʌ].
  *
- * Grayson (2012), as the desk read the pages (OWED.md, 2026-10-12):
+ * Grayson (2012):
  *   p. 282: "when singing Russian, the ending -ся is read as /sʌ/, based upon
  *            Old Muscovite tradition".
  *   p. 284: "whenever the combination -ся is specifically a reflexive particle,
@@ -13,7 +13,7 @@
  * Grayson's rule is morphological ("specifically a reflexive particle") and
  * the engine has no morphology. This predicate stands in for it, and every
  * clause below was counted against the 77,034 single-word -ся keys of the
- * dictionary on 2026-10-15 (Fable review of the row 91 brief, amendment 1).
+ * dictionary on 2026-10-15.
  * In order:
  *
  * 1. A word ending in -ться, -тся, or -чься is reflexive. -ться and -тся:
@@ -99,7 +99,7 @@ export function reflexiveParticleAt(word: string, lookup: ReflexiveLookup | null
       if (e.pos === 'name') return false;
       const lemma = e.lemma.toLowerCase();
       // A verb (-ться, -тись, -чься) or a participle or adjectival noun (вьющийся, учащийся); not a noun that merely ends
-      // in -ся (бабуся, клюся: lane 169, Fable review), whose я is the ordinary unstressed я.
+      // in -ся (бабуся, клюся), whose я is the ordinary unstressed я.
       return /(ть|ти|чь)(ся|сь)$/.test(lemma) || /(ий|ый|ой)ся$/.test(lemma) || (lemma.endsWith('сь') && e.pos === 'verb');
     });
     return reflexive ? at : -1;

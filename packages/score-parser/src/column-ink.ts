@@ -17,14 +17,12 @@ import { CROSSING_RING_REACH } from './ring-geometry';
  * The air between the sung unit's right ink edge and the turning unit's left
  * ink edge, in stave spaces (N.106, Dann's ruling 2026-09-02).
  *
- * It is added to the 1.6 px the two-voice offset has always carried, so the
- * displacement is `1.6 + TURNING_CLEARANCE_SP x lineGap` and the two numbers
- * stay legible as what they are: the old offset, and the air Dann asked for
- * on top of it.
+ * It is added to `TURNING_OFFSET_PX`'s 1.6 px, so the displacement is
+ * `1.6 + TURNING_CLEARANCE_SP x lineGap`: the offset, and the air Dann asked
+ * for on top of it.
  *
  * JUDGEMENT, and it carries no rule number. Gould's own two-voice spacing is
- * a chord's, and N.106 is precisely the ruling that this layer is not a
- * chord. Exported so the tests read the same number the renderer draws.
+ * a chord's, and the ruling is that this layer is not a chord. Exported so the tests read the same number the renderer draws.
  */
 export const TURNING_CLEARANCE_SP = 0.25;
 
@@ -82,7 +80,7 @@ export const TURNING_TRAIL_SP = 1.0;
 /** The px between a notehead and its own accidental, sung line and turning alike. */
 export const ACC_GAP_PX = 1.5;
 
-/** The px the two-voice offset has carried since 2026-07-12, kept by N.106. */
+/** The px between two voices that would touch, before the turning clearance. JUDGEMENT. */
 const TURNING_OFFSET_PX = 1.6;
 
 /**

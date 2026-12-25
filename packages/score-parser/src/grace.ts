@@ -48,7 +48,7 @@ export interface GraceNote {
 	 * draws unslashed, as MusicXML defines it).
 	 */
 	slash?: boolean;
-	/** A slur starts on the grace note. The slur itself is carried onto the next kept note, as before. */
+	/** A slur starts on the grace note. The slur itself is carried onto the next kept note. */
 	slurred?: true;
 	/** A7: the sign the score prints on it, or `'none'`; absent where the part prints none, and in a page set in another key. */
 	print?: PrintedAccidental;
@@ -90,9 +90,8 @@ export interface RawGrace {
 /**
  * A `<note>` that carries `<grace/>`. Returns nothing to the cursor: it must not
  * advance, so the bar-duration warning stays right. The grace note's slur ends
- * are carried onto the kept notes either side exactly as N.188 A.2a has always
- * done (a start goes to `slurCarry` for the next kept note, a stop to the last
- * kept note before it), so `vocalLine` and `pairSlurs` see what they saw; the
+ * are carried onto the kept notes either side (a start goes to `slurCarry` for the next kept note, a stop to the last
+ * kept note before it), so `pairSlurs` needs to know nothing of grace notes; the
  * grace note additionally records `slurred` where a slur starts on it.
  */
 export function keepGrace(

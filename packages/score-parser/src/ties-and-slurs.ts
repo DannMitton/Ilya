@@ -18,21 +18,15 @@ import type { NoteBase, Pitch, SlurEnd, VocalLineEvent } from './types';
  * How far a syllabic slur's terminal sits from its notehead's centre, in stave
  * spaces, and how far it clears everything else it has to miss.
  *
- * THE HEAD ANCHOR IS THE TIE'S OWN. Dann on the walk of `34b143c`, 2026-09-16:
- * the m. 87 slur sits too high and the m. 30 tie is right. A tie anchors 4 px
- * from the notehead centre (`ey = y1 ± 4`); the slur was taking `y2 - 6` and
- * then another 6 in `sy = top - 6`, so it sat 12 px off the head, about seven
- * times the tie's clearance measured from the head's edge. One clearance now,
- * at the tie's distance. DESK DEFAULT: Dann judges the height on the walk.
+ * THE HEAD ANCHOR IS THE TIE'S OWN. Dann, 2026-09-16: a tie, 4 px from the
+ * notehead centre, is right, and a slur 12 px off the head sits too high. So
+ * there is one clearance, at the tie's distance (DESK DEFAULT).
  *
- * WHY THESE ARE FRACTIONS AND NOT DECIMALS. Both were px constants that ignored
- * the stave size, which is the second of the two N.4 faults this block already
- * carries a note about. Written over 5.5, the shipping `lineGap`
- * (`apps/web/src/lib/score/engraving.ts`), they draw the same pixel they drew
- * before at the shipping stave and scale everywhere else. `SLUR_CLEAR_SP` is
- * the old 6 px, unchanged in value and applied to the same two things: an
- * up-stem or beam tip, and the turning layer above its own accidental
- * clearance.
+ * WHY THESE ARE FRACTIONS AND NOT DECIMALS. Written over 5.5, the shipping
+ * `lineGap` (`apps/web/src/lib/score/engraving.ts`), they are the 4 px and 6 px
+ * chosen there, and they scale with every other stave. `SLUR_CLEAR_SP` applies
+ * to two things: an up-stem or beam tip, and the turning layer above its own
+ * accidental clearance.
  */
 const SLUR_HEAD_ANCHOR_SP = 4 / 5.5;
 const SLUR_CLEAR_SP = 6 / 5.5;
@@ -92,12 +86,9 @@ interface ArcPlaced {
  * `arcOutline` uses those whenever one is loaded; this is the primitive-mode
  * fallback and nothing else reads it.
  *
- * PROVENANCE: the retired `TIE_CENTRE_SP = 0.4`, Dann's eye 2026-08-27 from a
- * comparison of 0.29, 0.40 and 0.51, and never Gould's. It is 0.2 here, not
- * 0.4, because 0.4 was the gap between two control points and a quadratic
- * reaches half way to its control point, so 0.4 sp of control gap has always
- * drawn 0.2 sp of ink (N.125, measured 2026-09-16). The number that changes is
- * the units it is stated in, not a pixel on the page.
+ * PROVENANCE: Dann's eye, 2026-08-27, from drawings whose control points stood
+ * 0.29, 0.40, and 0.51 sp apart; they chose 0.40. A quadratic reaches half way
+ * to its control point, so that is 0.2 sp of ink. It is not Gould's.
  */
 const NO_FONT_ARC_MIDPOINT_SP = 0.2;
 
@@ -187,7 +178,7 @@ export function drawTies(c: ArcCtx, slurredIdx: ReadonlySet<number>, slurredBelo
   // underlay baselines are computed, because a downward tie is ink the
   // text must clear.
   const headHalf = (ev: VocalLineEvent): number => (smufl ? sp(smufl.glyph(headNameFor(ev.duration.base)).widthSp / 2) : 6.2);
-  /** One tie, or one half of a tie over a line break. `at` is the placed note it is drawn from; `a` and `b` are the two notes it joins. */
+  /** One tie, or one half of a tie over a line break, each end a note with a pitch (the callers ask). `at` is the placed note it is drawn from; `a` and `b` are the two notes it joins. */
   const tie = (at: number, a: VocalLineEvent, b: VocalLineEvent, x1: number, x2: number, handle: string): void => {
     if (x2 <= x1) return;
     const y1 = yFor(placed[at].ev.pitch!);
@@ -216,22 +207,16 @@ export function drawTies(c: ArcCtx, slurredIdx: ReadonlySet<number>, slurredBelo
     /* A FILLED TWO-CURVE OUTLINE, not a stroked path. Dann's ruling of
        2026-08-27, from his walk: an engraved tie is a filled shape, thickest at
        its centre and tapering to fine points at both terminals, and a stroked
-       path cannot taper at all. What stood here was one quadratic at a constant
-       1.1 px, which drew a ribbon of one width end to end.
+       path cannot taper at all.
 
-       THE SHAPE IS `arcOutline`'s, AND ITS WEIGHT IS THE FONT'S. N.125,
-       2026-09-16: the centre and terminal thicknesses are the loaded font's
+       THE SHAPE IS `arcOutline`'s, AND ITS WEIGHT IS THE FONT'S: the centre and terminal thicknesses are the loaded font's
        `tieMidpointThickness` and `tieEndpointThickness`, converted from drawn
-       ink to control points there. Everything that decided WHERE the
-       tie goes is untouched: the terminals are still the two noteheads' own
-       edges (`half1`, `half2` above), the height is still `lineGap * 0.9` with
-       the staff-line nudge, and the direction is still chosen by the syllabic
-       slur, then timbre, then staff position.
+       ink to control points there.
 
        MAESTRO CARRIES NO COMPOSABLE TIE. Searching all 2,728 glyph names in
        `FinaleMaestro.json` for `tie` or `slur` returns only articulations and
        `textTie`, which is the lyric elision character. SMuFL has none either,
-       so ties stay drawn geometry and there was never a second option. */
+       so ties are drawn geometry. */
     parts.push(`<path d="${arcOutline(x1, x2, ey, depth, arcInk.tieMid, arcInk.tieEnd)}" fill="${INK}" ${handle}/>`);
     lowestInk = Math.max(lowestInk, ey + Math.max(0, depth));
     highestInk = Math.min(highestInk, ey + Math.min(0, depth));
@@ -280,11 +265,8 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
       const first = placed[s.startIdx];
       const last = placed[s.endIdx];
       /* ONE CLEARANCE PER THING CLEARED, and the terminal's own is the tie's.
-         What stood here took `y2 - 6` off the notehead and then a second 6 in
-         `sy = top - 6`, so the two stacked and the slur floated 12 px above its
-         own head. Everything else the slur has to miss keeps the 6 px it had,
-         now as `SLUR_CLEAR_SP`. `sy` is computed directly, so no clearance can
-         pick up a second one on the way out. */
+         Everything else the slur has to miss gets `SLUR_CLEAR_SP`. `sy` is
+         computed directly, so no clearance can pick up a second one on the way out. */
       let sy = staffTop - sp(SLUR_CLEAR_SP);
       for (let k = s.startIdx; k <= s.endIdx; k++) {
         const ev2 = placed[k].ev;
@@ -293,10 +275,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
         sy = Math.min(sy, y2 - sp(SLUR_HEAD_ANCHOR_SP));
         const a2 = analyzed.events[ev2.id];
         if (a2) sy = Math.min(sy, yFor(a2.turningPitch) - accClearSlur - sp(SLUR_CLEAR_SP));
-        // The same two N.4 faults the tuplet bracket had: this was gated on
-        // close timbre, so an unmeasured page's positional up-stems never
-        // pushed the slur clear, and the fallback was a hardcoded 30 px that
-        // ignored the stave size.
+        // Every up-stem pushes the slur clear, on an unmeasured page too, and by the stave's own size.
         if (hasStem(ev2.duration.base) && stemUpFor(ev2, y2)) {
           sy = Math.min(sy, (beamStemById.get(ev2.id)?.tipY ?? y2 - stemLen) - sp(SLUR_CLEAR_SP));
         }
@@ -635,7 +614,7 @@ const innerFirst = (jobs: readonly SlurJob[]): readonly SlurJob[] => {
  * on no system, a note deleted in Corrections, is in none of these and draws
  * nothing, with no error.
  *
- * BEAMS AND BRACKETS (row 126). A slur above ends at a beamed up-stem's own
+ * BEAMS AND BRACKETS. A slur above ends at a beamed up-stem's own
  * stem x, above the beam, never between the beam and the heads (Gould p. 111:
  * a slur "should always remain outside a beam"). A slur and a tuplet bracket
  * never touch (Dorico's convention; Gould states no rule): a slur wholly inside
@@ -746,7 +725,7 @@ export function drawPrintedSlurs(c: ArcCtx, plans: readonly PrintedSlurPlan[]): 
   for (const p of plans) {
     const handle = `data-slur-printed="${escAttr(p.id)}"${p.half ? ` data-slur-half="${p.half}"` : ''}${(p.half === 'out' || p.half === 'through') && loupe ? ` data-slur-runon="${escAttr(p.id)}"` : ''}`;
     parts.push(`<path d="${slurArcOutline(p.x1, p.y1, p.x2, p.y2, p.depth, c.arcInk.slurMid, c.arcInk.slurEnd, p.skew)}" fill="${INK}" ${handle}/>`);
-    // The curve's own outermost point and both ends (A8 step 4), not a control point.
+    // The curve's own outermost point and both ends, not a control point.
     const apex = apexOf(p);
     highestInk = Math.min(highestInk, p.y1, p.y2, apex);
     if (p.dir === 'below') lowestInk = Math.max(lowestInk, p.y1, p.y2, apex);

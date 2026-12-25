@@ -1,4 +1,4 @@
-/** Two pieces of text under one note: how each format says so, and what the pair is (moved from the two parsers, N.204). */
+/** Two pieces of text under one note: how each format says so, and what the pair is. */
 import type { SyllableSegment } from './types';
 
 /** The pair's place in its word is the piece's that has one: in «в‿тре-» «в» is a whole word, and «тре» begins «третий» (N204-b-B1). */

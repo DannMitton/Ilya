@@ -35,18 +35,14 @@ export const BARLINE_TO_COLUMN_PX = 18;
 /**
  * THE TACET MEASURE'S GEOMETRY, AND IT IS CONVENTION RATHER THAN GOULD.
  *
- * N.104. Dann's ruling, 2026-08-27: "We absolutely must represent measures
+ * Dann's ruling, 2026-08-27: "We absolutely must represent measures
  * without voice content with a single rest and a number overtop of it saying
  * how many measures are tacet for voice."
  *
- * GOULD HOLDS NOTHING HERE, and the project says so about itself. The priors
- * memo, at its own line 220: "Rest geometry entirely: pp.34 to 38 are
- * unphotographed, so no dimensional priors exist for rests at all." There is
- * no Gould dimension in this project for a rest of any kind, so there is none
- * for a multibar rest's length, its numeral's size, or that numeral's
- * clearance. Every number in this block is CONVENTION, recorded as convention
- * the way the tie's 0.40 is recorded as Dann's eye. If pp. 34 to 38 are ever
- * photographed, these are the four numbers to check.
+ * NO GOULD DIMENSION FOR A REST IS TO HAND (her pp. 34 to 38 have not been
+ * read), so there is none for a multibar rest's length, its numeral's size, or
+ * that numeral's clearance. Every number in this block is CONVENTION, and those
+ * pages are where to check them.
  *
  * WHAT IS NOT CONVENTION, and deliberately: the bar's own thickness and the
  * proportion of its terminal serifs. Those come from the font. Finale Maestro
@@ -148,7 +144,7 @@ export function columnAdvance(
     underlayHalfWidth(prevEv, options, 'right') + (prevInk?.ringReach ?? 0) +
     (ev
       ? underlayHalfWidth(ev, options, 'left') + (nextInk?.ringReach ?? 0) +
-        // N.129 step 2: inside a word the gap must hold a hyphen.
+        // Inside a word the gap must hold a hyphen.
         Math.max(lineGap * 0.5, joinsWord(prevEv, ev, options) ? HYPHEN_GAP_PX : 0)
       : lineGap);
   /* THE INK TERM (N.103). The previous column's rightmost ink, this column's
@@ -196,7 +192,7 @@ interface LayoutColumn {
    */
   meterRoom: number;
   key?: KeyChangeLayout;
-  /** N.187: the grace notes before this column's note take `graceRoom` px of its advance (and of `meterRoom`, where it opens a bar); `graceLeft` is its ink's reach left of `x`, where they end. After-graces: `graceRight`. */
+  /** The grace notes before this column's note take `graceRoom` px of its advance (and of `meterRoom`, where it opens a bar); `graceLeft` is its ink's reach left of `x`, where they end. After-graces: `graceRight`. */
   graceLeft?: number;
   graceRight?: number;
 }
@@ -333,7 +329,7 @@ export function layoutColumns(
       runCursor += 1;
     }
     const newMeasure = ev.measureIndex !== prevMeasure;
-    /* N.187. The grace notes before this note judge their accidentals first, as they are sung first, and take
+    /* The grace notes before this note judge their accidentals first, as they are sung first, and take
        room before it; after-graces judge after it and take room after it (the next column's advance). */
     const gg = graces.get(ev.id);
     let beforeRoom = 0;

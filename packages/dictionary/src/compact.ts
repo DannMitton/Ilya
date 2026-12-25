@@ -9,8 +9,8 @@
  * CompactDictionary.
  *
  * The rule: every lookup returns an entry equal, field for field and in key
- * order, to what the JSON loader builds (apps/web/src/lib/loader.ts at Shane
- * 9f40266f: mergeNDJSON + mapSingleEntry, installHomographEntries, then
+ * order, to what the JSON files say (the reference reader in
+ * tests: mergeNDJSON + mapSingleEntry, installHomographEntries, then
  * mergeGlossTier). tests/compact-dictionary.test.ts proves it for every key.
  *
  * The one intended difference: a plain object answers `constructor` and
@@ -53,7 +53,7 @@
  * Gloss sections: GLOSS_E, GLOSS_F (string index + 1 per entry, 0 = absent),
  * GLOSS_T (u8 flag `T`, 0 = absent), and one string table.
  *
- * The machine-translation flags of the French gloss fill lanes (brief r4 §1) are carried without a format change: `t` (1..255), an optional
+ * The machine-translation flags of the French gloss fill need no format change: `t` (1..255), an optional
  * field after `l` on a core entry, whose `f` is machine-translated; and `T`
  * (1..255), an optional field on a gloss line, whose `F` is. The reader puts
  * `t` before `g`, and `T` after `E` and `F`, as the loader's assignments do.
@@ -423,7 +423,7 @@ export function compileCompactDictionary(src: CompactSources): CompactBuild {
 			if (el === null || typeof el !== 'object' || Array.isArray(el)) fail(`a homograph entry for "${word}" is not an object`);
 		}
 		// Element 0 receives the gloss tier. If it already carries a different
-		// value, today's app gives different results depending on which tier
+		// value, the result would depend on which tier
 		// lands first; refuse rather than pick one.
 		const first = entries[0] as Record<string, unknown>;
 		for (const [k, tier] of [['E', glossE], ['F', glossF], [GLOSS_FLAG, glossT]] as const) {
@@ -571,7 +571,7 @@ interface GlossTier {
 
 /**
  * Read-only lookups over a compiled core file, with the gloss file attached
- * later. `get` returns today's entry shape and memoizes: the same word always
+ * later. `get` returns the JSON entry's shape and memoizes: the same word always
  * returns the same object, and attaching the gloss adds `E`/`F` to every
  * entry already handed out, as the JSON loader's in-place merge does.
  */
@@ -620,8 +620,7 @@ export class CompactDictionary {
 
 	/**
 	 * Attach the full-gloss file. Every entry already handed out gains its
-	 * `E`/`F` in place (element 0 of a homograph array), as mergeGlossTier
-	 * does today. A second attach is a no-op.
+	 * `E`/`F` in place (element 0 of a homograph array). A second attach is a no-op.
 	 */
 	attachGloss(input: ArrayBuffer | Uint8Array): void {
 		if (this.gloss) return;

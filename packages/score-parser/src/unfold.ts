@@ -16,28 +16,27 @@
  * not played on the current pass is skipped. This handles one-bar endings (the same
  * measure opening and closing an ending) and multi-bar endings uniformly.
  *
- * Two layers, deliberately kept separate so increment 1 stays provably correct:
- *   - `unfoldRepeatsAndVoltas`: repeats and voltas, unchanged from increment 1.
- *   - `unfoldWithJumps` (increment 2): the jump family (D.C., D.S., To Coda, Fine),
+ * Two layers, deliberately kept separate so repeats and voltas stay provably correct:
+ *   - `unfoldRepeatsAndVoltas`: repeats and voltas.
+ *   - `unfoldWithJumps`: the jump family (D.C., D.S., To Coda, Fine),
  *     with simple repeats coexisting. Voltas combined with a jump are FLAGGED, not
- *     guessed, because the interaction is genuinely ambiguous (Sonnet memo, Q4/Q5).
+ *     guessed, because the interaction is genuinely ambiguous.
  * `unfold` routes to the second only when a jump marker is present; otherwise the
- * first runs exactly as before.
+ * first runs.
  *
  * Everything outside the supported scope FLAGS and the caller falls back to
  * as-written order. We never emit a guessed order (the cardinal rule).
  *
  * Modelled on music21's repeat.Expander: linear simulation with a fail-loud result
- * rather than a best guess. Jump semantics are grounded in the reconfirmed Sonnet
- * repeat-unfolding memo (2026-07-16) and read from MusicXML `<sound>` only:
+ * rather than a best guess. Jump semantics are read from MusicXML `<sound>` only:
  *   - `dacapo` / `dalsegno` jumps fire the first time through;
  *   - `tocoda` fires on the da-capo / dal-segno return, not the first pass;
  *   - internal repeats are NOT re-taken after a jump (the documented convention);
  *   - `fine` ends the piece on the return.
  * Pass numbering on a return traversal is occurrence-count (a measure's pass is how
  * many times it has been sung so far). This is a JUDGEMENT, not a sourced fact; it is
- * consistent with increment 1 across the no-volta subset, which is all the jump path
- * admits. See the handover for the ruling hook.
+ * consistent with `unfoldRepeatsAndVoltas` across the no-volta subset, which is all the jump path
+ * admits.
  */
 
 import type { Measure } from './types';
@@ -56,7 +55,7 @@ export interface MeasureRepeatMarkers {
 	 */
 	endingPasses?: number[];
 
-	// ── Jump family (increment 2), read from MusicXML `<sound>` only ──────────────
+	// ── Jump family, read from MusicXML `<sound>` only ──────────────
 	/** This measure is a segno destination; token from `<sound segno>`. */
 	segno?: string;
 	/** This measure is a coda destination; token from `<sound coda>`. */
@@ -361,7 +360,7 @@ function codaPair(toCodas: Sign[], codas: Sign[]): JumpRefusal | { toCodaIndex?:
 }
 
 /**
- * Validate that a jump-bearing score falls inside increment 2's supported scope, and
+ * Validate that a jump-bearing score falls inside the supported scope, and
  * resolve the single jump's facts. Returns a flag for anything outside scope (never a
  * guess), or `{ facts }` for the supported case, or `{ noJumpEffect: true }` when the
  * only jump marker is inert (a lone segno destination with no D.S. to reach it).
@@ -394,10 +393,10 @@ function validateJumpScope(measures: MeasureRepeatMarkers[]): JumpRefusal | { fa
 }
 
 /**
- * Increment 2: the jump family, with simple repeats coexisting. Voltas are excluded
+ * The jump family, with simple repeats coexisting. Voltas are excluded
  * by `validateJumpScope` before we get here, so pass numbering is occurrence-count
  * (a measure's pass is how many times it has been sung so far), which coincides with
- * increment 1's span-pass across the no-volta subset.
+ * `unfoldRepeatsAndVoltas`'s span-pass across the no-volta subset.
  *
  * The simulation runs one forward traversal (repeats active) until the single
  * D.C./D.S. fires, then a return traversal (repeats suppressed) that ends at Fine,

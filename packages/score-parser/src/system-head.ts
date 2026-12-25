@@ -11,10 +11,8 @@ import { inkMetrics } from './ink-metrics';
 
 /**
  * The air on each side of the meter that is not its run-in, in stave-spaces.
- * Both are Gould's low end, read from the priors memo and not from the book:
- * r236, p. 41, clef, key and time signature separated by 1 to 1.5 spaces
- * (`memo-gould-dimensional-priors_r1_2026-08-24.md`), which is the figure the
- * header already uses between clef and key; r242, p. 42, one space each side of
+ * Both are Gould's low end:
+ * r236, p. 41, clef, key and time signature separated by 1 to 1.5 spaces; r242, p. 42, one space each side of
  * a barline mid-system. The font's `engravingDefaults` states neither.
  */
 export const METER_KEY_CLEAR_SP = 1;
@@ -42,11 +40,11 @@ export interface MeterInk {
 }
 
 /**
- * N.139. The ink of a meter signature, from the notation font.
+ * The ink of a meter signature, from the notation font.
  *
  * DIGITS ALWAYS, never `timeSigCommon` or `timeSigCutCommon`, even where the
  * MusicXML path recorded a symbol: the MNX path records none, so digits are the
- * only form both paths draw alike (brief r1, desk default 1).
+ * only form both paths draw alike (DESK DEFAULT).
  *
  * THE WIDTH IS THE FONT'S. A group is its digits' bounding boxes laid edge to
  * edge, which is how `meterLayout` in the loupe measures the same digits.
@@ -77,8 +75,7 @@ export function meterInk(sig: TimeSignature | undefined, options: StaffRenderOpt
  * THE RUN-IN FROM A CLEF OR KEY SIGNATURE TO THE MUSIC, in stave-spaces. Gould
  * rule 240, p. 42, the clef and key-signature rows: two and a half spaces to a
  * first note that carries no accidental
- * (`memo-gould-dimensional-priors_r1_2026-08-24.md`, flagged there as read
- * from small table numerals). The time-signature row is `METER_RUN_IN_SP`.
+ * (read from small table numerals). The time-signature row is `METER_RUN_IN_SP`.
  */
 export const HEAD_RUN_IN_SP = 2.5;
 
@@ -120,12 +117,11 @@ export interface SystemHead {
 }
 
 /**
- * N.139. THE SYSTEM HEAD, LAID OUT FORWARDS, as an engraved score lays it out.
- * Ruled at the desk 2026-09-16, replacing the backwards layout from a fixed
- * first-note x that ran out of room once a meter joined the head.
+ * THE SYSTEM HEAD, LAID OUT FORWARDS, as an engraved score lays it out: a layout
+ * backwards from a fixed first-note x runs out of room once a meter joins the head.
  *
  * Every stave starts at the same left edge, `leftMargin`. Then, left to right,
- * each clearance Gould's (read from the priors memo, not the book):
+ * each clearance Gould's:
  *   r81,  p. 6:  the clef indented into the stave by one stave-space;
  *   r236, p. 41: clef and key signature one space apart (`METER_KEY_CLEAR_SP`
  *                is the same rule's figure between key and meter);

@@ -16,17 +16,16 @@
  * treble line (a soprano's) fits as written and is never shifted; a bass line
  * notated in treble fits an octave down and is; a bass-clef line a mezzo
  * would sing fits an octave up and is. An explicitly octave-displaced source
- * clef is authoritative and honoured directly, which also repairs the
- * standing gap that `analyzeScore` never applied a clef's `octaveChange`.
+ * clef is authoritative and honoured directly: `analyzeScore` does not apply a clef's `octaveChange`.
  *
- * ROW 47, 2026-10-15, THE READING GOES BOTH WAYS. Dann, 2026-10-08, on a
+ * THE READING GOES BOTH WAYS. Dann, 2026-10-08, on a
  * mezzo who sang Mussorgsky's *Sunless* an octave up with great success
  * (01:11): "I think we should let it benefit high voices browsing low
  * anthologies." Ruled 01:17 to 01:20: either direction, from any clef, by one
  * octave at most; the reading that fits the typed range STRICTLY better than
  * as written, and a line that fits as written is never moved. So the
  * candidates are −1, 0, and +1 (written, an octave down, an octave up), and
- * the explicit octave-clef branch below is unchanged.
+ * an explicit octave clef still decides first.
  *
  * Pure and non-destructive: `shiftVocalOctave` returns a COPY; the ground
  * truth `ParsedScore` is never mutated.
@@ -119,9 +118,9 @@ export function resolveVocalReadingOctave(
  * changes clef may be read lower under one clef and as written under the
  * other. The source clef list is cleared so the render's tessitura heuristic
  * re-picks a clef suiting the shifted pitches (a shifted-down bass line lands
- * in bass clef, where it sounds). `octaves === 0` returns the input unchanged. The per-measure `clef` snapshots are left as-is; the v1 renderer
- * resolves one clef from `clefs`, so clearing that list is sufficient (revisit
- * if per-system clef rendering lands).
+ * in bass clef, where it sounds). `octaves === 0` returns the input unchanged. The
+ * per-measure `clef` snapshots are left as they are: the renderer resolves its
+ * clef from `clefs`.
  */
 export function shiftVocalOctave(parsed: ParsedScore, octaves: number | ((measureIndex: number) => number)): ParsedScore {
   if (octaves === 0) return parsed;

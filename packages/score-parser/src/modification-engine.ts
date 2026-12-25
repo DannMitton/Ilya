@@ -3,9 +3,8 @@
  *
  * Given a source vowel and the singer's calibrated resonance matrix, compute
  * the acoustic modification TARGET: the neighbour a singer opens toward to move
- * the vowel's first resonance clear of a harmonic. This is the pure math that
- * supersedes the v1 hardcoded `[i]→[ɪ]` case in `apps/web`'s advice resolver;
- * the sourced advice reads a target rather than baking one in.
+ * the vowel's first resonance clear of a harmonic. The app's
+ * advice resolver reads this target rather than baking one in.
  *
  * The rule (§A.162, SOURCED to Mitton 2020 §6 and Bozeman's vowel-opening
  * lever): **raise fR1, hold fR2 in its band.** Among the singer's measured

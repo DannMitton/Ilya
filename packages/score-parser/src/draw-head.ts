@@ -32,9 +32,7 @@ const KS_OCTAVES: Record<'bass' | 'treble', { sharps: Record<Pitch['step'], numb
 };
 
 /**
- * N.126, MEASURE NUMBERS. Ruled by Dann 2026-09-11 at 00:40, from
- * `docs/sessions/drawing-bar-numbers_r1_2026-08-29.html`, on Gould p. 484
- * (`docs/sessions/gould-bar-numbers-p484_2026-08-29.md`, read in full).
+ * MEASURE NUMBERS. Ruled by Dann 2026-09-11, on Gould p. 484.
  *
  * WHICH BARS: the first measure of every system (Gould p484-c: *"Place bar
  * numbers at the beginning of each system, ideally above the clef of the top
@@ -145,7 +143,7 @@ function keyOctaves(clef: RenderClef): { table: (typeof KS_OCTAVES)['bass']; low
 /**
  * Key signature at the head, at the selected clef's standard positions.
  *
- * `data-key-signature` IS A HANDLE, N.138 increment 2. The loupe ends its head
+ * `data-key-signature` IS A HANDLE. The loupe ends its head
  * on the header's last glyph and has to tell a key signature's accidental
  * from anything else painted before the music: an opening rest, or a first
  * note's ledger line, which carry no handle of their own. Same stamping as

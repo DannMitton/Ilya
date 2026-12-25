@@ -85,9 +85,8 @@ function noteSeconds(ev: VocalLineEvent, tempos: TempoMarking[]): number | null 
  * THE SINGER'S OWN TEMPO TOPS THE PRINTED MARKS, as it does in the tempo seam
  * (`tempo-seam.ts`, precedence 1): the control tells her "Your tempo. Every
  * figure follows." The whole score is asked for, not its marks alone, so no
- * caller can leave her tempo out (N.204, entry 15, step 2). Until then the cover
- * advice and the watch list read the printed marks, and could be silent about a
- * note INSIGHTS called sustained.
+ * caller can leave her tempo out: the cover advice, the watch list, and INSIGHTS
+ * must agree on which notes are sustained.
  */
 export function isLongSustain(ev: VocalLineEvent, score: Pick<ParsedScore, 'tempoMarkings' | 'singerTempo'>): boolean {
   if (ev.fermata !== undefined) return true;

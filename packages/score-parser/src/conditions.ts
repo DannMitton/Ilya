@@ -45,7 +45,7 @@ import { isLongSustain, soundedNotes, SUSTAIN_SECONDS_THRESHOLD } from './sustai
 /** The micro-turnings: n·fo meeting fR1. SOURCED, Dann 2026-07-20 (the ladder). */
 const FR1_RUNGS = [3, 4, 5] as const;
 
-/** Highest harmonic tested against fR2. JUDGEMENT (desk default in the N.168 brief). */
+/** Highest harmonic tested against fR2. JUDGEMENT. */
 const FR2_RUNGS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
 /** The four fR1 bands of the condition map. `crossing` owns the 50 cents above fR1. */
@@ -305,7 +305,7 @@ export function noteConditions(
   const heldBasis = tempo === 'inferred' ? 'inferred-tempo' : provenance === 'user' ? 'singer-tempo' : 'is-long-sustain';
 
   // Seconds by `secondsFor`'s arithmetic. An inferred tempo's band gives the
-  // midpoint of the band (brief, "The weighting").
+  // midpoint of the band.
   const secondsOf = (wholes: Fraction): number => {
     const quavers = normalizeFraction({ numerator: wholes.numerator * QUAVERS_PER_WHOLE, denominator: wholes.denominator });
     const s = secondsFor(quavers, parsed, tempoOptions);

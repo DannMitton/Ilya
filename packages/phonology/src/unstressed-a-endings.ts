@@ -34,7 +34,7 @@ export function isAyaSuffixVowel(cleanWord: string, charIndex: number, lookup: A
     if (pos !== 'noun' && pos !== 'name') return true;
     if (/(ой|ый|ий)$/.test(lemma)) return true;
     // A noun in -ая is adjectival when it declines like an adjective: столовой, столовую (стая, стаи is not). The
-    // accusative -ую/-юю is tried too, because ванной is also a form of ванна (Fable review: ванная, прихожая).
+    // accusative -ую/-юю is tried too, because ванной is also a form of ванна (ванная, прихожая).
     if (!/(ая|яя)$/.test(lemma)) return false;
     const stem = lemma.slice(0, -2), soft = lemma.endsWith('яя');
     return [soft ? 'ей' : 'ой', soft ? 'юю' : 'ую'].some((end) => {
