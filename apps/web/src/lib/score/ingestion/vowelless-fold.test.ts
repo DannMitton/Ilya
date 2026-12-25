@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { ParsedScore, SyllableInfo, VocalLineEvent } from '@ilya/score-parser';
 import { foldVowelessSyllables } from './vowelless-fold';
 
-const NBSP = ' ';
+const NBSP = '\u00A0';
 
 const syl = (text: string, verseNumber = 1, over: Partial<SyllableInfo> = {}): SyllableInfo =>
 	({ id: `s-${text}-${verseNumber}`, text, type: 'whole', verseNumber, wordContext: text, ...over }) as SyllableInfo;

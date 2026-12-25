@@ -81,7 +81,7 @@ const ELISION = '‿';
 const LETTERS = /\p{L}/gu;
 const CYRILLIC = /[Ѐ-ӿ]/u;
 const LETTER_RUN = /^[\p{L}\p{M}]+$/u;
-const EDGES = /^([^\p{L}\p{M}]*)([\p{L}\p{M}\s\u00A0\-‐‑]*[\p{L}\p{M}])([^\p{L}\p{M}]*)$/u;
+const EDGES = /^([^\p{L}\p{M}]*)([\p{L}\p{M}\s\u00A0\-\u2010\u2011]*[\p{L}\p{M}])([^\p{L}\p{M}]*)$/u;
 
 type Type = SyllableInfo['type'];
 
