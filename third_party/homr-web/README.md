@@ -1,6 +1,6 @@
 # homr-web
 
-> **This is a modified copy, 0.2.0-ilya.15, made by the Ilya project on
+> **This is a modified copy, 0.2.0-ilya.16, made by the Ilya project on
 > 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, 2026-12-21, 2026-12-24, and 2026-12-25; it is not a release of homr-web by its author.** It adds the
 > option `createRecognizer({ model: "465" })`, which reads pages with homr's
 > newer transformer model 465 and with the code of homr's main branch at

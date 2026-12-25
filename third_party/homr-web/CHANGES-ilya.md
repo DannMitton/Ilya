@@ -1,7 +1,7 @@
 # Changes by the Ilya project
 
 This copy of homr-web 0.2.0 (commit `cb333a5`) was changed by the Ilya
-project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, 2026-12-21, 2026-12-24, and 2026-12-25 and is published as `0.2.0-ilya.15`. It is not a release
+project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, 2026-12-21, 2026-12-24, and 2026-12-25 and is published as `0.2.0-ilya.16`. It is not a release
 by homr-web's author. It stays under the GNU Affero General Public License
 version 3, as homr and homr-web are; LICENSE and NOTICE are unchanged.
 
@@ -85,6 +85,8 @@ All homr paths are at commit `560ca5c` unless said otherwise.
 | `src/pipeline/parse-staffs.ts` (0.2.0-ilya.15) | the new `joinSystemsByPrintedLine` and `printedLineJoins`: two systems detected one below the other are one where a line is printed from the lowest staff of the first to the top staff of the second | none: a departure from homr main, `homr/staff_parsing.py` `parse_staffs` |
 | `src/pipeline/staff-image.ts` (0.2.0-ilya.15) | `regroupingCutsASystem`: the staffs trimmed from the ends of a page may not be part of a system that is kept | none: a departure from homr main, `homr/staff_parsing.py` `_ensure_same_number_of_staffs` |
 | `README.md`, `package.json` (0.2.0-ilya.15) | version `0.2.0-ilya.15` | none |
+| `src/pipeline/parse-staffs.ts` (0.2.0-ilya.16) | the new `voicesFromMissedPianos`: a grand staff alone, with a third staff printed below it on the same system line, is the voice and the upper staff of its piano | none: a departure from homr main, `homr/staff_parsing.py` `parse_staffs` |
+| `README.md`, `package.json` (0.2.0-ilya.16) | version `0.2.0-ilya.16` | none |
 
 ## Not ported
 
@@ -415,3 +417,16 @@ ends of a page so that the rest repeats. It could trim two staffs of a chorus
 of three, and the third was read as the voice (the Song of the Indian Guest,
 on a drawing of its first page where homr missed the fourth chorus staff).
 `regroupingCutsASystem` now counts that as cutting a system.
+
+## 0.2.0-ilya.16, 2026-12-25
+
+A voice read as rests, found on Blumenfeld, op. 42 no. 2 (Ilya lane 195). In
+the second system homr missed the piano's bass staff, and joined the voice and
+the piano's treble into a grand staff. The system then looked like the piano
+alone, and the voice rested for three bars where it sings.
+
+`voicesFromMissedPianos` looks below such a grand staff for a third staff: five
+lines, about as far down as the lower staff of the page's other pianos, joined
+to it by the line at the left edge. Where they are printed, the upper staff is
+the voice, and the lower staff and the one found are the piano. On the staff
+grouping of 156 pages of 38 scores, it acts on this page alone.

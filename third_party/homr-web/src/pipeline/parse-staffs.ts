@@ -1,4 +1,4 @@
-// Changed by the Ilya project, 2026-10-05: drops lower2 as well as lower on a single staff, as homr main does (staff_parsing_tromr.py, 560ca5c), the same result for model 396; maps note positions back to the input image with model 465. 0.2.0-ilya.3 (2026-10-06): the number of voices is the largest system's. 0.2.0-ilya.4 (2026-10-06): a system that does not print the top staff gives that voice rests, and its grand staff stays with the piano. 0.2.0-ilya.5 (2026-10-08): a piano whose brace was not found is joined into its grand staff. 0.2.0-ilya.14 (2026-12-24): a piano detected apart from the voices above it is joined to their system, and a system with fewer voices keeps its piano with the piano. 0.2.0-ilya.15 (2026-12-25): the pieces of a system that homr detected apart are joined where the page prints the line at their left edge.
+// Changed by the Ilya project, 2026-10-05: drops lower2 as well as lower on a single staff, as homr main does (staff_parsing_tromr.py, 560ca5c), the same result for model 396; maps note positions back to the input image with model 465. 0.2.0-ilya.3 (2026-10-06): the number of voices is the largest system's. 0.2.0-ilya.4 (2026-10-06): a system that does not print the top staff gives that voice rests, and its grand staff stays with the piano. 0.2.0-ilya.5 (2026-10-08): a piano whose brace was not found is joined into its grand staff. 0.2.0-ilya.14 (2026-12-24): a piano detected apart from the voices above it is joined to their system, and a system with fewer voices keeps its piano with the piano. 0.2.0-ilya.15 (2026-12-25): the pieces of a system that homr detected apart are joined where the page prints the line at their left edge. 0.2.0-ilya.16 (2026-12-25): a voice joined to its piano's upper staff, where homr missed the lower one, is the voice again.
 /**
  * staff_parsing.py's parse_staffs and parse_staff_image, with
  * staff_parsing_tromr.py's predict_best between them: canvas, encoder,
@@ -12,13 +12,18 @@ import { type Ratio, compareRatio, ratio } from "../transformer/duration.js";
 import { EMPTY, isLowerPosition } from "../transformer/vocabulary.js";
 import type { OpenCv } from "../cv/opencv.js";
 import type { GrayImage } from "../image/plane.js";
+import { LINES_PER_STAFF } from "../model/constants.js";
 import { DetectionError, type StaffCanvas } from "../model/pipeline.js";
 import {
   createMultiStaff,
+  createStaff,
+  createStaffPoint,
   type MultiStaff,
   mergeMultiStaffs,
   mergeStaffs,
   type Staff,
+  type StaffPoint,
+  staffPointAt,
 } from "../model/staff.js";
 import type { ModelSession } from "../models/session.js";
 import {
@@ -341,6 +346,159 @@ const isOverPiano = (system: MultiStaff): boolean =>
       !staff.isGrandstaff && system.staffs[i + 1]?.isGrandstaff === true
   );
 
+/** The five lines of a grand staff's upper or lower staff, as a staff of its own; the symbols go to the nearer of the two. */
+function halfOfGrandStaff(grand: Staff, half: "lower" | "upper"): Staff {
+  const from = half === "upper" ? 0 : LINES_PER_STAFF;
+  return createStaff(
+    grand.grid.map((point) =>
+      createStaffPoint(
+        point.x,
+        point.y.slice(from, from + LINES_PER_STAFF),
+        point.angle
+      )
+    ),
+    {
+      space: grand.space,
+      symbols: grand.symbols.filter((symbol) => {
+        const { x, y } = symbol.center;
+        const point = staffPointAt(grand, x) ?? grand.grid[0];
+        const middle = (point.y[4] + (point.y.at(LINES_PER_STAFF) ?? point.y[4])) / 2;
+        return y < middle === (half === "upper");
+      }),
+    }
+  );
+}
+
+/** How far the lower staff of a grand staff stands below its upper one, in line spaces. */
+function staffDistance(grand: Staff): number {
+  return median(
+    grand.grid.map(
+      (point) =>
+        ((point.y.at(LINES_PER_STAFF) ?? point.y[0]) - point.y[0]) /
+        ((point.y[4] - point.y[0]) / 4)
+    )
+  );
+}
+
+/** The share of a staff's lines, and of its spaces, that must be ink, and may be, for a staff to be printed there. */
+const STAFF_LINES = 0.8;
+const STAFF_SPACES = 0.4;
+
+/** The staff printed `distance` line spaces below `staff`, give or take two fifths, or null where none is printed. */
+function printedStaffBelow(
+  page: GrayImage,
+  staff: Staff,
+  distance: number
+): Staff | null {
+  const paper: number[] = [];
+  for (let i = 0; i < page.data.length; i += 97) {
+    paper.push(page.data[i] ?? 0);
+  }
+  const ink = median(paper) * INK;
+  const isInk = (x: number, y: number): boolean =>
+    [-1, 0, 1].some(
+      (dy) =>
+        (page.data[(Math.round(y) + dy) * page.width + Math.round(x)] ?? 255) < ink
+    );
+  /** How many of the point's lines, or with `between` 0.5 its spaces, are ink that far down. */
+  const inkAt = (point: StaffPoint, offset: number, between: number): number => {
+    const unit = (point.y[4] - point.y[0]) / 4;
+    const ys = between === 0 ? point.y : point.y.slice(0, 4);
+    return ys.filter((y) => isInk(point.x, y + offset + between * unit)).length;
+  };
+  const unit = staff.averageUnitSize;
+  let far = { ink: 0, offset: 0 };
+  for (
+    let offset = Math.round(0.6 * distance * unit);
+    offset <= 1.4 * distance * unit;
+    offset += 1
+  ) {
+    const lines = staff.grid.reduce((sum, p) => sum + inkAt(p, offset, 0), 0);
+    if (lines > far.ink) {
+      far = { ink: lines, offset };
+    }
+  }
+  // The two staffs of a scanned page need not bend alike, so each point finds
+  // its own place near there, and the middle one of its neighbours' is taken.
+  const reach = Math.max(1, Math.round(unit / 4));
+  const own = staff.grid.map((point) => {
+    const offsets: number[] = [];
+    let most = 0;
+    for (let k = -reach; k <= reach; k += 1) {
+      const lines = inkAt(point, far.offset + k, 0);
+      if (lines > most) {
+        most = lines;
+        offsets.length = 0;
+      }
+      if (lines === most) {
+        offsets.push(far.offset + k);
+      }
+    }
+    return median(offsets);
+  });
+  const offsets = own.map((_, i) => median(own.slice(Math.max(0, i - 4), i + 5)));
+  const share = (between: number): number =>
+    staff.grid.reduce((sum, p, i) => sum + inkAt(p, offsets[i] ?? 0, between), 0) /
+    (staff.grid.length * (between === 0 ? 5 : 4));
+  if (share(0) < STAFF_LINES || share(0.5) > STAFF_SPACES) {
+    return null;
+  }
+  return createStaff(
+    staff.grid.map((point, i) =>
+      createStaffPoint(
+        point.x,
+        point.y.map((y) => y + (offsets[i] ?? 0)),
+        point.angle
+      )
+    ),
+    { space: staff.space }
+  );
+}
+
+/**
+ * Added by the Ilya project (0.2.0-ilya.16). A voice that homr joined to the
+ * upper staff of its piano, because it did not find the piano's lower staff.
+ *
+ * In Blumenfeld, op. 42 no. 2, the second system of the first page has its
+ * piano's bass staff missed, and the voice and the piano's treble were made
+ * the grand staff. The system then looked like the piano alone, and the voice
+ * was given three bars of rest where it sings.
+ *
+ * The page shows it: the line at the left edge runs on below that grand
+ * staff, to a third staff. So, with model 465, on a page that prints a voice
+ * above a piano: where a system is one grand staff alone, and five lines are
+ * printed below it, about as far down as the lower staff of the page's other
+ * pianos, and the line at the left edge joins them to it, the upper staff is
+ * the voice, and the lower staff and the one found are the piano.
+ */
+export function voicesFromMissedPianos(
+  multiStaffs: readonly MultiStaff[],
+  page: GrayImage
+): readonly MultiStaff[] {
+  if (!followsHomrMain() || !multiStaffs.some(isOverPiano)) {
+    return multiStaffs;
+  }
+  const pianos = multiStaffs
+    .filter(isOverPiano)
+    .flatMap((system) => system.staffs.filter((staff) => staff.isGrandstaff));
+  const distance = median(pianos.map(staffDistance));
+  return multiStaffs.map((system) => {
+    const [grand] = system.staffs;
+    if (system.staffs.length !== 1 || !grand.isGrandstaff) {
+      return system;
+    }
+    const treble = halfOfGrandStaff(grand, "lower");
+    const bass = printedStaffBelow(page, treble, distance);
+    if (bass === null || !printedLineJoins(page, treble, bass)) {
+      return system;
+    }
+    return createMultiStaff(
+      [halfOfGrandStaff(grand, "upper"), mergeStaffs(treble, bass)],
+      system.connections
+    );
+  });
+}
+
 /** How far down the page a staff homr missed would reach, between the voices above and the piano; 0 where none fits. */
 function missedStaff(above: MultiStaff, piano: Staff): number {
   const steps = above.staffs
@@ -524,7 +682,9 @@ export async function parseStaffs(
   // joins are joined (joinSystemsByPrintedLine).
   const systems = ensureSameNumberOfStaffs(
     joinUnbracedPianos(
-      joinPianosBelowVoices(joinSystemsByPrintedLine(multiStaffs, page))
+      joinPianosBelowVoices(
+        voicesFromMissedPianos(joinSystemsByPrintedLine(multiStaffs, page), page)
+      )
     ),
     page.height
   );

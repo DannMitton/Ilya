@@ -39,8 +39,8 @@ importers:
         specifier: 1.0.0
         version: 1.0.0
       homr-web:
-        specifier: file:../../third_party/homr-web/homr-web-0.2.0-ilya.15.tgz
-        version: file:third_party/homr-web/homr-web-0.2.0-ilya.15.tgz
+        specifier: file:../../third_party/homr-web/homr-web-0.2.0-ilya.16.tgz
+        version: file:third_party/homr-web/homr-web-0.2.0-ilya.16.tgz
       libheif-js:
         specifier: 1.23.5
         version: 1.23.5
@@ -748,9 +748,9 @@ packages:
   guid-typescript@1.0.9:
     resolution: {integrity: sha512-Y8T4vYhEfwJOTbouREvG+3XDsjr8E3kIr7uf+JZ0BYloFsttiHU0WfvANVsR7TxNUJa/WpCnw/Ino/p+DeBhBQ==}
 
-  homr-web@file:third_party/homr-web/homr-web-0.2.0-ilya.15.tgz:
-    resolution: {integrity: sha512-LqPeraIYnC5gYFNHX3UI4mSQsPZtRaBvlaWmubeGI3V+rN5M1x8P6jpkNcRtE4ib4QTwGCdaFDF+EH4M6pegrQ==, tarball: file:third_party/homr-web/homr-web-0.2.0-ilya.15.tgz}
-    version: 0.2.0-ilya.15
+  homr-web@file:third_party/homr-web/homr-web-0.2.0-ilya.16.tgz:
+    resolution: {integrity: sha512-MXpcuwHhW3uroD4lzYMSWDv3p181MHvwDgUNqBKlCrSZA8HG6/xqxIxlTcAXJLfGNnxaoVu3fPNQHO9+EY1Srw==, tarball: file:third_party/homr-web/homr-web-0.2.0-ilya.16.tgz}
+    version: 0.2.0-ilya.16
     engines: {node: '>=22'}
 
   idb-keyval@6.2.2:
@@ -1512,7 +1512,7 @@ snapshots:
 
   guid-typescript@1.0.9: {}
 
-  homr-web@file:third_party/homr-web/homr-web-0.2.0-ilya.15.tgz:
+  homr-web@file:third_party/homr-web/homr-web-0.2.0-ilya.16.tgz:
     dependencies:
       '@techstark/opencv-js': 4.12.0-release.1
       '@webgpu/types': 0.1.74

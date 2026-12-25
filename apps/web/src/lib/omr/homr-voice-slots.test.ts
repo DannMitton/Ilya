@@ -11,7 +11,7 @@
  * four, a solo viola, and the piano, and homr found each of the three apart.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createMultiStaff, createStaff, createStaffPoint, ensureSameNumberOfStaffs, joinPianosBelowVoices, joinSystemsByPrintedLine, joinUnbracedPianos, setActiveModel, voiceSlots, type MultiStaff, type TransformerModel } from 'homr-web/internal';
+import { createMultiStaff, createStaff, createStaffPoint, ensureSameNumberOfStaffs, joinPianosBelowVoices, joinSystemsByPrintedLine, joinUnbracedPianos, setActiveModel, voicesFromMissedPianos, voiceSlots, type MultiStaff, type TransformerModel } from 'homr-web/internal';
 
 const lines = (top: number, count = 5) => Array.from({ length: count }, (_, i) => top + i * 10);
 const grid = (ys: number[]) => [createStaffPoint(100, ys, 0), createStaffPoint(1100, ys, 0)];
@@ -115,5 +115,42 @@ describe('ensureSameNumberOfStaffs', () => {
 	it('does not cut a chorus in two to make the page repeat', () => {
 		const systems = [system(voice(100), voice(200), voice(300), piano(500)), ...songSystems()];
 		expect(ensureSameNumberOfStaffs(systems, 1800)).toEqual(systems);
+	});
+});
+
+describe('voicesFromMissedPianos', () => {
+	/** White paper with the five lines of each staff at `tops`, and a line at the left edge over each [from y, to y]. */
+	const paper = (tops: number[], edges: [number, number][]) => {
+		const page = { channels: 1, data: new Uint8Array(1200 * 1800).fill(250), height: 1800, kind: 'gray', width: 1200 } as unknown as Parameters<typeof voicesFromMissedPianos>[1];
+		for (const top of tops) for (const y of lines(top)) page.data.fill(20, y * 1200 + 100, y * 1200 + 1101);
+		for (const [from, to] of edges) for (let y = from; y < to; y++) page.data[y * 1200 + 95] = 20;
+		return page;
+	};
+	/** The voice at 500 and the piano's treble at 600, taken for a piano; its bass, at 700, was missed. */
+	const systems = () => [system(voice(100), piano(200)), system(piano(500))];
+	it('gives the voice its staff back where the piano’s lower staff was missed', () => {
+		const mended = voicesFromMissedPianos(systems(), paper([100, 200, 300, 500, 600, 700], [[100, 340], [500, 740]]));
+		expect(shape(mended)).toEqual(['voice piano', 'voice piano']);
+		expect(mended[1].staffs.map((s) => [s.minY, s.maxY])).toEqual([[500, 540], [600, 740]]);
+	});
+	it('finds a lower staff that bends otherwise than the upper one, as on a scanned page', () => {
+		const bend = (x: number) => Math.round((3 * (x - 100)) / 1000);
+		const page = paper([100, 200, 300, 500, 600], [[100, 340], [500, 742]]);
+		for (const y of lines(699)) for (let x = 100; x <= 1100; x++) page.data[(y + bend(x)) * 1200 + x] = 20;
+		const across = (ys: number[]) => Array.from({ length: 101 }, (_, i) => createStaffPoint(100 + i * 10, ys, 0));
+		const joined = system(createStaff(across([...lines(500), ...lines(600)]), { isGrandstaff: true }));
+		const mended = voicesFromMissedPianos([systems()[0], joined], page);
+		expect(shape(mended)).toEqual(['voice piano', 'voice piano']);
+		const bass = mended[1].staffs[1].grid.map((point) => Math.abs((point.y[5] ?? 0) - 699 - bend(point.x)));
+		expect(Math.max(...bass)).toBeLessThanOrEqual(1);
+	});
+	it('leaves a piano alone where no staff is printed below, or where it belongs to the next system', () => {
+		expect(voicesFromMissedPianos(systems(), paper([100, 200, 300, 500, 600], [[100, 340], [500, 640]]))).toEqual(systems());
+		expect(voicesFromMissedPianos(systems(), paper([100, 200, 300, 500, 600, 700], [[100, 340], [500, 640]]))).toEqual(systems());
+	});
+	it('changes nothing for model 396', () => {
+		setActiveModel('396');
+		const given = systems();
+		expect(voicesFromMissedPianos(given, paper([], []))).toBe(given);
 	});
 });
