@@ -46,6 +46,25 @@ async function goOffline(context: BrowserContext, page: Page) {
 	await ilya.stop();
 	await open(page);
 }
+/** Take the stored songs away and load again. With a poem already there, Ilya asks before it puts another in its place. */
+async function emptyLibrary(page: Page) {
+	await page.evaluate(
+		() =>
+			new Promise<void>((resolve, reject) => {
+				const ask = indexedDB.open('ilya-library');
+				ask.onerror = () => reject(ask.error);
+				ask.onsuccess = () => {
+					const clear = ask.result.transaction(['songs', 'sources'], 'readwrite');
+					clear.objectStore('songs').clear();
+					clear.objectStore('sources').clear();
+					clear.oncomplete = () => (ask.result.close(), localStorage.removeItem('ilya:activeSongId'), resolve());
+					clear.onerror = () => reject(clear.error);
+				};
+			}),
+	);
+	await open(page);
+	await expect(page.locator('textarea').first()).toHaveValue('');
+}
 const answer = (page: Page) => page.locator('.uploader');
 
 /** A ZIP that holds no Finale score: the converter's own refusal shows that it loaded and ran. */
@@ -164,7 +183,7 @@ test('on an iPhone, which never names its connection, Ilya keeps what the singer
 	expect(await missing(page)).toEqual(expect.arrayContaining(['/heif/libheif.wasm', '/denigma_wasm_mnx.wasm', '/omr/models/underlay/rus.traineddata.gz']));
 
 	await goOffline(context, page);
-	await page.locator('textarea').first().fill('');
+	await emptyLibrary(page);
 	await intake(page).setInputFiles(`${FIXTURES}/two-lines-of-a-poem.pdf`);
 	await expect(page.locator('textarea').first()).toHaveValue(/мгновенье/, { timeout: 60_000 });
 	await intake(page).setInputFiles(`${FIXTURES}/one-bar.mscz`);
