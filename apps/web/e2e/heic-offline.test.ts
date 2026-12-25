@@ -98,7 +98,7 @@ test('a part that never arrived says so, in French, and the page stays', async (
 	page.on('load', () => loads++);
 	for (const file of [`${FIXTURES}/staff-page.heic`, { name: 'song.musx', mimeType: 'application/zip', buffer: NOT_FINALE }]) {
 		await intake(page).setInputFiles(file);
-		await expect(answer(page)).toContainText('Cette partie d’Ilya n’est pas encore sur cet appareil.', { timeout: 60_000 });
+		await expect(answer(page)).toContainText('Cette partie d’Ilya n’est pas encore sur votre appareil.', { timeout: 60_000 });
 		await answer(page).getByRole('button').click();
 	}
 	expect(loads, 'a page that loads again drops the singer’s file').toBe(0);
