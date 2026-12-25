@@ -344,7 +344,7 @@ const LOOKUP_ONLY_TABLE: ReadonlyMap<string, string> = new Map([
  * @param token - Cyrillic word, any case, punctuation permitted.
  */
 export function lookupOnlyTwin(token: string): string | null {
-	const bare = token.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}]/gu, '').normalize('NFC');
+	const bare = token.toLowerCase().replace(/[^\p{L}\p{M}]/gu, '').normalize('NFC');
 	if (!bare) return null;
 	const table = LOOKUP_ONLY_TABLE.get(bare);
 	if (table) return table;
