@@ -169,14 +169,15 @@ export interface MarkingsResult {
   highest: number;
 }
 
-export function drawMarkings(c: MarkingsContext): MarkingsResult {
-  const out: MarkingsResult = { parts: [], top: new Map(), bottom: new Map(), lowest: -Infinity, highest: Infinity };
+/** One mark where it is laid. */
+interface Laid { name: RequiredGlyphName; kind: string; x: number; y: number; top: number; bottom: number }
+
+/** How a mark is measured, laid, and written, in the notation font or in the plain shapes that stand in for it. */
+function markPen(c: MarkingsContext) {
   const sp = (v: number): number => v * c.lineGap;
   const staffTop = c.staffMidY - 2 * c.lineGap;
   const staffBottom = c.staffMidY + 2 * c.lineGap;
   const tol = sp(SNAP_TOL_SP);
-
-  interface Laid { name: RequiredGlyphName; kind: string; x: number; y: number; top: number; bottom: number }
 
   const metricsOf = (name: RequiredGlyphName): Pick<SmuflGlyphMetrics, 'bBoxNE' | 'bBoxSW' | 'widthSp'> => c.font?.glyph(name) ?? primitiveMark(name);
 
@@ -257,6 +258,13 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
     }
     return laid;
   };
+
+  return { sp, staffTop, staffBottom, tol, metricsOf, markup, lay, stack };
+}
+
+export function drawMarkings(c: MarkingsContext): MarkingsResult {
+  const out: MarkingsResult = { parts: [], top: new Map(), bottom: new Map(), lowest: -Infinity, highest: Infinity };
+  const { sp, staffTop, staffBottom, tol, metricsOf, markup, lay, stack } = markPen(c);
 
   const record = (id: string, laid: readonly Laid[]): void => {
     for (const l of laid) {

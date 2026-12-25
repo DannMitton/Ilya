@@ -191,6 +191,41 @@ interface LayoutColumn {
 }
 
 /**
+ * N.139. THE METER'S ROOM LIVES IN THE ADVANCE, and that is the whole of
+ * keeping pagination honest: `sliceWidth` sums these same advances, so a meter
+ * reserved here is a meter the paginator sees. Only a column that opens a
+ * measure mid-system can carry one; the first column of a walk has advance 0
+ * and its measure's signature, if any, belongs to the head.
+ *
+ * A NOTE COLUMN: barline, `METER_BARLINE_CLEAR_SP`, the digits, then
+ * `METER_RUN_IN_SP` to the column's leftmost ink. The barline already stands
+ * `BARLINE_TO_COLUMN_PX` left of the column, so only the excess is added.
+ *
+ * A TACET COLUMN: barline, clearance, digits, and then the run-in less the
+ * H-bar's own inset, which the rest already stands off its left bound.
+ */
+function roomForDeclared(parsed: ParsedScore, options: StaffRenderOptions, measureIndex: number, inkLeft: number | undefined): Pick<LayoutColumn, 'meter' | 'meterRoom' | 'key'> {
+  const lineGap = options.lineGap ?? DEFAULTS.lineGap;
+  const thin = thinBarPx(lineGap, options.font?.engravingDefaults.thinBarlineThickness);
+  const keyStep = keyStepFor(options);
+  const meter = meterDeclaredAt(parsed, measureIndex);
+  const mi = meterInk(meter, options);
+  /* N.192. A key declared here draws between the barline and the meter: barline, the light double's
+     second stroke, the signature, `METER_KEY_CLEAR_SP`, then the digits. */
+  const kd = keyDeclaredAt(parsed, measureIndex);
+  const key = kd ? keyChangeLayout(kd.from, kd.to, keyStep, parsed.measures[measureIndex]?.doubleBarBefore) : undefined;
+  if ((!meter || !mi) && !key) return { meterRoom: 0 };
+  const keyEnd = key ? keyChangeRoom(key, lineGap, thin) : 0;
+  const lead = (key ? keyEnd : METER_BARLINE_CLEAR_SP * lineGap) + (meter && mi ? (key ? METER_KEY_CLEAR_SP * lineGap : 0) + mi.width : 0);
+  const runIn = mi ? (options.meterRunInSp ?? METER_RUN_IN_SP) : HEAD_RUN_IN_SP;
+  const meterRoom =
+    inkLeft === undefined
+      ? lead + Math.max(0, runIn - TACET_REST.barInsetSp) * lineGap
+      : Math.max(0, lead + runIn * lineGap + inkLeft - BARLINE_TO_COLUMN_PX);
+  return { ...(meter && mi ? { meter } : {}), meterRoom, ...(key ? { key } : {}) };
+}
+
+/**
  * The system's columns and the trailing advance past the last one.
  *
  * ONE function, called by `renderAnalyzedStaff` and by `page-layout.ts`'s
@@ -249,37 +284,7 @@ export function layoutColumns(
   const inkOf = (ev: VocalLineEvent): ColumnInk =>
     columnInk(ev, analyzed?.events[ev.id], carry, turningAcc, inkOptions);
 
-  /* N.139. THE METER'S ROOM LIVES IN THE ADVANCE, and that is the whole of
-     keeping pagination honest: `sliceWidth` sums these same advances, so a meter
-     reserved here is a meter the paginator sees. Only a column that opens a
-     measure mid-system can carry one; the first column of a walk has advance 0
-     and its measure's signature, if any, belongs to the head.
-
-     A NOTE COLUMN: barline, `METER_BARLINE_CLEAR_SP`, the digits, then
-     `METER_RUN_IN_SP` to the column's leftmost ink. The barline already stands
-     `BARLINE_TO_COLUMN_PX` left of the column, so only the excess is added.
-
-     A TACET COLUMN: barline, clearance, digits, and then the run-in less the
-     H-bar's own inset, which the rest already stands off its left bound. */
-  const thin = thinBarPx(lineGap, options.font?.engravingDefaults.thinBarlineThickness);
-  const keyStep = keyStepFor(options);
-  const meterRoomFor = (measureIndex: number, inkLeft: number | undefined): { meter?: TimeSignature; meterRoom: number; key?: KeyChangeLayout } => {
-    const meter = meterDeclaredAt(parsed, measureIndex);
-    const mi = meterInk(meter, options);
-    /* N.192. A key declared here draws between the barline and the meter: barline, the light double's
-       second stroke, the signature, `METER_KEY_CLEAR_SP`, then the digits. */
-    const kd = keyDeclaredAt(parsed, measureIndex);
-    const key = kd ? keyChangeLayout(kd.from, kd.to, keyStep, parsed.measures[measureIndex]?.doubleBarBefore) : undefined;
-    if ((!meter || !mi) && !key) return { meterRoom: 0 };
-    const keyEnd = key ? keyChangeRoom(key, lineGap, thin) : 0;
-    const lead = (key ? keyEnd : METER_BARLINE_CLEAR_SP * lineGap) + (meter && mi ? (key ? METER_KEY_CLEAR_SP * lineGap : 0) + mi.width : 0);
-    const runIn = mi ? (options.meterRunInSp ?? METER_RUN_IN_SP) : HEAD_RUN_IN_SP;
-    const meterRoom =
-      inkLeft === undefined
-        ? lead + Math.max(0, runIn - TACET_REST.barInsetSp) * lineGap
-        : Math.max(0, lead + runIn * lineGap + inkLeft - BARLINE_TO_COLUMN_PX);
-    return { ...(meter && mi ? { meter } : {}), meterRoom, ...(key ? { key } : {}) };
-  };
+  const meterRoomFor = (measureIndex: number, inkLeft: number | undefined) => roomForDeclared(parsed, options, measureIndex, inkLeft);
 
   const columns: LayoutColumn[] = [];
   let prevMeasure = -1;
@@ -330,7 +335,7 @@ export function layoutColumns(
        next bar's courtesy is wrong. */
     const ink = inkOf(ev);
     let advance: number;
-    let room: { meter?: TimeSignature; meterRoom: number; key?: KeyChangeLayout } = { meterRoom: 0 };
+    let room: ReturnType<typeof roomForDeclared> = { meterRoom: 0 };
     if (owedByTacet > 0) {
       room = meterRoomFor(ev.measureIndex, ink.left); room = { ...room, meterRoom: room.meterRoom + (ink.ringReach ?? 0) };
       advance = owedByTacet + BARLINE_ROOM + room.meterRoom;

@@ -356,6 +356,9 @@ interface PrintedSlurPlan {
   to: number;
 }
 
+type SlurHalf = NonNullable<PrintedSlurPlan['half']>;
+type SlurGeometry = Omit<PrintedSlurPlan, 'id' | 'from' | 'to' | 'half'>;
+
 /** The y of a planned slur's outermost point: the curve's own, not a control point's. */
 const apexOf = (p: Pick<PrintedSlurPlan, 'x1' | 'y1' | 'x2' | 'y2' | 'depth' | 'skew'>): number =>
   slurCurve({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, h: p.depth, skew: p.skew }).apex;
@@ -378,21 +381,11 @@ const SLUR_OVER_SLUR_SP = 0.7;
 
 const stemless = (ev: VocalLineEvent): boolean => !hasStem(ev.duration.base);
 
-/** One slur's geometry in one direction and skew: the clearing order, lifted out of `planPrintedSlurs` with its behaviour unchanged. */
-function slurGeometryAt(
-  g: SlurGeometryCtx,
-  dir: 'above' | 'below',
-  from: number,
-  to: number,
-  half: 'out' | 'in' | 'through' | undefined,
-  clearBrackets: readonly BracketRec[],
-  skew: number,
-): Omit<PrintedSlurPlan, 'id' | 'from' | 'to' | 'half'> {
+/** Where one slur's two ends stand by default, and what lies between them. */
+function slurEnds(g: SlurGeometryCtx, dir: 'above' | 'below', from: number, to: number, half: SlurHalf | undefined, clearBrackets: readonly BracketRec[]) {
   const { c, marks, accClear, anchor, clear, markClear, numeralClear } = g;
   const { placed, sp, yFor, analyzed, stemUpFor, beamStemById, stemLen } = c;
   const s = dir === 'above' ? -1 : 1;
-  const [f1, f2] = slurInsets(skew);
-  const shapeAt = (t: number): number => slurShapeAt(t, f1, f2);
   /** The outermost of two levels: the one further from the notes in the slur's direction. */
   const outer = (a: number, b: number): number => (dir === 'above' ? Math.min(a, b) : Math.max(a, b));
   const markEdge = (id: string): number | undefined => (dir === 'above' ? marks.top.get(id) : marks.bottom.get(id));
@@ -474,6 +467,17 @@ function slurGeometryAt(
   if (freeB && !freeA) yB = outer(yA, floor);
   else if (freeA && !freeB) yA = outer(yB, floor);
   else if (freeA && freeB) yA = yB = Number.isFinite(floor) ? floor : c.o.staffMidY + s * 2 * c.o.lineGap;
+  return { s, xA, xB, yA, yB, freeA, freeB, over, inner, overEnclosed, clearAt, bracketLevel, beamEnd };
+}
+
+/** One slur's geometry in one direction and skew. */
+function slurGeometryAt(g: SlurGeometryCtx, dir: 'above' | 'below', from: number, to: number, half: SlurHalf | undefined, clearBrackets: readonly BracketRec[], skew: number): SlurGeometry {
+  const { c, numeralClear } = g;
+  const { placed, sp, yFor, stemUpFor, beamStemById, stemLen } = c;
+  const { s, yA, yB, freeA, freeB, over, inner, overEnclosed, clearAt, bracketLevel, beamEnd, ...at } = slurEnds(g, dir, from, to, half, clearBrackets);
+  let { xA, xB } = at;
+  const [f1, f2] = slurInsets(skew);
+  const shapeAt = (t: number): number => slurShapeAt(t, f1, f2);
 
   /* THE CLEARING ORDER (A8, brief r3 step 3; Dann's ruling of 2026-12-07 20:52 to 20:59, `OPEN.md` row 145).
      Every height here is the outer edge's, in px. An end's LIFT is its distance from where it stands now (its
@@ -581,6 +585,27 @@ function slurGeometryAt(
   return { dir, x1: xA, y1: yEnd(0), x2: xB, y2: yEnd(1), depth: (s * rise) / SLUR_RISE_PER_H, skew, lifts: [lifts[0] / c.o.lineGap, lifts[1] / c.o.lineGap], rule };
 }
 
+/**
+ * THE PEAK FOLLOWS THE LINE (Dann, 2026-12-08). Each skew in `SLUR_SKEWS` runs the whole clearing order; the
+ * best plan meets its constraints at the earliest step, then with the least lift, then with a rise lower by more
+ * than `SLUR_SKEW_GAIN_SP`; a tie keeps the smaller skew, so a slur with nothing pulling it keeps a centred peak.
+ * A slur that crosses a whole system has nothing to follow and stays centred.
+ */
+function slurGeometry(g: SlurGeometryCtx, dir: 'above' | 'below', from: number, to: number, half: SlurHalf | undefined, clearBrackets: readonly BracketRec[]): SlurGeometry {
+  let best = slurGeometryAt(g, dir, from, to, half, clearBrackets, 0);
+  if (half === 'through') return best;
+  const liftOf = (q: SlurGeometry): number => q.lifts[0] + q.lifts[1];
+  const riseOf = (q: SlurGeometry): number => (Math.abs(q.depth) * SLUR_RISE_PER_H) / g.c.o.lineGap;
+  for (const skew of SLUR_SKEWS) {
+    if (skew === 0) continue;
+    const next = slurGeometryAt(g, dir, from, to, half, clearBrackets, skew);
+    const better =
+      next.rule !== best.rule ? next.rule < best.rule : Math.abs(liftOf(next) - liftOf(best)) > 1e-6 ? liftOf(next) < liftOf(best) : riseOf(next) < riseOf(best) - SLUR_SKEW_GAIN_SP;
+    if (better) best = next;
+  }
+  return best;
+}
+
 /** One slur to plan, over the notes from `from` to `to`. */
 interface SlurJob {
   from: number;
@@ -649,33 +674,8 @@ export function planPrintedSlurs(
   };
 
   const geometryCtx: SlurGeometryCtx = { c, marks, accClear, anchor, clear, markClear, numeralClear, plans };
-  const geometryAt = (dir: 'above' | 'below', from: number, to: number, half: 'out' | 'in' | 'through' | undefined, clearBrackets: readonly BracketRec[], skew: number) =>
-    slurGeometryAt(geometryCtx, dir, from, to, half, clearBrackets, skew);
-
-  /* THE PEAK FOLLOWS THE LINE (Dann, 2026-12-08). Each skew in `SLUR_SKEWS` runs the whole clearing order; the
-     best plan meets its constraints at the earliest step, then with the least lift, then with a rise lower by more
-     than `SLUR_SKEW_GAIN_SP`; a tie keeps the smaller skew, so a slur with nothing pulling it keeps a centred peak.
-     A slur that crosses a whole system has nothing to follow and stays centred. */
-  const geometry = (
-    dir: 'above' | 'below',
-    from: number,
-    to: number,
-    half: 'out' | 'in' | 'through' | undefined,
-    clearBrackets: readonly BracketRec[],
-  ): Omit<PrintedSlurPlan, 'id' | 'from' | 'to' | 'half'> => {
-    let best = geometryAt(dir, from, to, half, clearBrackets, 0);
-    if (half === 'through') return best;
-    const liftOf = (g: typeof best): number => g.lifts[0] + g.lifts[1];
-    const riseOf = (g: typeof best): number => (Math.abs(g.depth) * SLUR_RISE_PER_H) / c.o.lineGap;
-    for (const skew of SLUR_SKEWS) {
-      if (skew === 0) continue;
-      const g = geometryAt(dir, from, to, half, clearBrackets, skew);
-      const better =
-        g.rule !== best.rule ? g.rule < best.rule : Math.abs(liftOf(g) - liftOf(best)) > 1e-6 ? liftOf(g) < liftOf(best) : riseOf(g) < riseOf(best) - SLUR_SKEW_GAIN_SP;
-      if (better) best = g;
-    }
-    return best;
-  };
+  const geometry = (dir: 'above' | 'below', from: number, to: number, half: SlurHalf | undefined, clearBrackets: readonly BracketRec[]) =>
+    slurGeometry(geometryCtx, dir, from, to, half, clearBrackets);
 
   const plan = (i: number, j: number, ev: VocalLineEvent, end: SlurEnd, half?: 'out' | 'in', clearBrackets: readonly BracketRec[] = brackets): void => {
     const wanted = placementOf(ev, end) ?? 'above';

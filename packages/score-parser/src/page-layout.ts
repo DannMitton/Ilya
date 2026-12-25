@@ -260,23 +260,14 @@ export function renderSystemSlice(
   });
 }
 
-/** Paginate an analysed score onto letter pages. */
-export function paginateScore(
-  parsed: ParsedScore,
-  analyzed: AnalyzedScore,
-  options: PageLayoutOptions = {},
-): PaginatedScore {
-  const o = { ...PAGE_DEFAULTS, ...options };
-  const innerWidth = o.pageWidth - o.marginLeft - o.marginRight;
-  /** A page's inner bottom: page 1's, or every later page's (row 79). */
-  const bottomOf = (pageIndex: number): number => (pageIndex === 0 ? o.pageHeight : (o.laterPageHeight ?? o.pageHeight)) - o.marginBottom;
+type PageSettings = PageLayoutOptions & typeof PAGE_DEFAULTS;
+
+/** A page's inner bottom: page 1's, or every later page's (row 79). */
+const bottomOf = (o: PageSettings, pageIndex: number): number => (pageIndex === 0 ? o.pageHeight : (o.laterPageHeight ?? o.pageHeight)) - o.marginBottom;
+
+/** Packs whole measures into systems against the inner width: each system's first and last bar. */
+function packSystems(parsed: ParsedScore, analyzed: AnalyzedScore, options: StaffRenderOptions, innerWidth: number): Array<[number, number]> {
   const measureCount = parsed.measures.length;
-
-  // Resolve the clef ONCE for the whole score (v37 §A.17): a slice-level
-  // heuristic could flip clefs between systems on a wide-range melody.
-  const renderOptions: StaffRenderOptions = { ...options, clef: options.clef ?? chooseClef(parsed) };
-
-  // ── Pack measures into systems against the inner width ──
   const ranges: Array<[number, number]> = [];
   /* A tacet run is one unit and a system never ends inside it (row 141): a run
      of seven empty bars is one multimeasure rest, not six and one. A unit wider
@@ -287,7 +278,7 @@ export function paginateScore(
     let to = unitEnd(runs, from);
     while (to + 1 < measureCount) {
       const next = unitEnd(runs, to + 1);
-      if (sliceWidth(parsed, from, next, renderOptions, analyzed) > innerWidth) break;
+      if (sliceWidth(parsed, from, next, options, analyzed) > innerWidth) break;
       to = next;
     }
     // A single measure wider than the page still gets its own system
@@ -296,6 +287,145 @@ export function paginateScore(
     ranges.push([from, to]);
     from = to + 1;
   }
+  return ranges;
+}
+
+/**
+ * Assign systems to pages, THEN lay each page out.
+ * Two passes, not one, and the reason is N.6c: a page's spare vertical
+ * space cannot be distributed between its systems until the page knows
+ * which systems it holds. The single-pass version placed each system the
+ * moment it arrived, so every page's slack landed in one lump above the
+ * footer and the page read top-heavy.
+ */
+function groupPages(systems: readonly SystemSlice[], o: PageSettings): SystemSlice[][] {
+  const pageGroups: SystemSlice[][] = [];
+  let group: SystemSlice[] = [];
+  let used = 0;
+  for (const s of systems) {
+    const need = group.length === 0 ? s.height : used + o.systemGap + s.height;
+    if (group.length > 0 && o.marginTop + need > bottomOf(o, pageGroups.length)) {
+      pageGroups.push(group);
+      group = [s];
+      used = s.height;
+    } else {
+      group.push(s);
+      used = need;
+    }
+  }
+  if (group.length > 0) pageGroups.push(group);
+  return pageGroups;
+}
+
+/**
+ * THE LAST SYSTEM OF THE PIECE IS NOT STRETCHED WHEN IT FALLS SHORT ENOUGH.
+ *
+ * Dann's ruling, 8 August 2026, in his words: "a final system on the final
+ * page of the contiguous musical notation that would not otherwise meet the
+ * right margin must not be stretched to meet it; rather, this final system
+ * should be spaced properly and allowed to terminate short of the right
+ * margin."
+ *
+ * THIS SUPERSEDES RULING 9 of 6 August, which exempted only a system
+ * standing ALONE on the final page. That test asked the wrong question: a
+ * short final system sharing its page with four others is just as stretched,
+ * and it was, on Kabalevsky Op. 52 No. 9 page 2, which is what prompted this.
+ * The old rule survives as a special case of this one.
+ *
+ * THE THRESHOLD, Dann's ruling of 8 August: "a final system that is > 75
+ * percent full will fully justify to the right margin and space accordingly.
+ * So 75 percent is our limit for no justification, 76 percent justifies."
+ * At or below the limit the system keeps its natural width; above it, the
+ * stretch is small enough to be invisible and consistency wins.
+ *
+ * Measured on the case that prompted the whole rule: Kabalevsky Op. 52 No. 9
+ * page 2's last system is 229.58px against a 624px line, 36.8 percent, so it
+ * sits far below the limit. Read off the live DOM, 8 August 2026, not
+ * estimated.
+ *
+ * The 40 percent figure that used to attach here is NOT this number. It
+ * belongs to C11's rebalance trigger, "rebalance so no page ends with a lone
+ * measure", which is still unbuilt; the E.30 handover's summary welded the
+ * two together.
+ *
+ * ALONENESS SURVIVES AS A SEPARATE EXEMPTION, and deliberately. Ruling 9's
+ * stated reason was that "a system standing ALONE on the final page has
+ * nothing to be consistent with", and that reason is about company rather
+ * than about fill: an 80 percent system alone on a page has no neighbour to
+ * look ragged beside. So it is a union, not a replacement. One line to drop
+ * if Dann rules otherwise.
+ *
+ * Ruling 8 still binds everywhere else: every other system, final page or
+ * not, is justified to the line.
+ *
+ * Re-rendered rather than decided up front, because the natural width is not
+ * known until it is drawn. Safe in this direction: dropping the stretch can
+ * only shorten a system (the syllabic slur's lift grows with span), so a
+ * system that already fit its page still fits.
+ */
+function settleLastSystem(systems: SystemSlice[], pageGroups: SystemSlice[][], innerWidth: number, natural: (last: SystemSlice) => string): void {
+  const lastGroup = pageGroups[pageGroups.length - 1];
+  const lastSystem = systems[systems.length - 1];
+  if (lastGroup && lastSystem) {
+    const svg = natural(lastSystem);
+    const box = viewBoxOf(svg);
+    const aloneOnFinalPage = lastGroup.length === 1 && pageGroups.length > 1;
+    const fallsShort = box.width < innerWidth;
+    if (fallsShort && (box.width <= innerWidth * LAST_SYSTEM_JUSTIFY_FILL || aloneOnFinalPage)) {
+      const settled: SystemSlice = {
+        ...lastSystem,
+        svg,
+        width: box.width,
+        height: box.height,
+        minY: box.minY,
+      };
+      // The last element of the last page group IS the last system: the groups
+      // hold the same objects, pushed in order.
+      lastGroup[lastGroup.length - 1] = settled;
+      systems[systems.length - 1] = settled;
+    }
+  }
+}
+
+/** One page: its systems from the top margin down, `gap` apart. `endY` is the foot of its last system. */
+function drawPage(group: readonly SystemSlice[], pageIndex: number, gap: number, o: PageSettings): { markup: string; endY: number } {
+  // NO BACKGROUND, N.133, Dann's ruling of 2026-09-13: every surface
+  // provides its own ground. The white page rectangle that stood here was
+  // stripped by its only consumer before it ever drew.
+  const pageParts: string[] = [
+    `<svg viewBox="0 0 ${o.pageWidth} ${bottomOf(o, pageIndex) + o.marginBottom}" xmlns="http://www.w3.org/2000/svg" data-score-page="${pageIndex + 1}">`,
+  ];
+  let y = o.marginTop;
+  for (const s of group) {
+    // Nested svg keeps every system's internal coordinate space intact,
+    // so data-event-id hit-testing math stays system-local. The viewBox
+    // carries the system's own min-y (N.6a) so the cropped headroom is
+    // honoured; passing 0 here would scroll the staff off the top.
+    pageParts.push(
+      `<svg x="${o.marginLeft}" y="${round2(y)}" width="${s.width}" height="${s.height}" viewBox="0 ${s.minY} ${s.width} ${s.height}" ${s.attr ?? `data-system="${s.fromMeasure}-${s.toMeasure}"`}>`,
+    );
+    pageParts.push(s.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, ''));
+    pageParts.push('</svg>');
+    y += s.height + gap;
+  }
+  pageParts.push('</svg>');
+  return { markup: pageParts.join('\n'), endY: y - gap };
+}
+
+/** Paginate an analysed score onto letter pages. */
+export function paginateScore(
+  parsed: ParsedScore,
+  analyzed: AnalyzedScore,
+  options: PageLayoutOptions = {},
+): PaginatedScore {
+  const o = { ...PAGE_DEFAULTS, ...options };
+  const innerWidth = o.pageWidth - o.marginLeft - o.marginRight;
+
+  // Resolve the clef ONCE for the whole score (v37 §A.17): a slice-level
+  // heuristic could flip clefs between systems on a wide-range melody.
+  const renderOptions: StaffRenderOptions = { ...options, clef: options.clef ?? chooseClef(parsed) };
+
+  const ranges = packSystems(parsed, analyzed, renderOptions, innerWidth);
 
   // ── Render each system ──
   const systems: SystemSlice[] = ranges.map(([a, b], i) => {
@@ -316,103 +446,11 @@ export function paginateScore(
     return { fromMeasure: a, toMeasure: b, svg, width, height, minY, ...(seamed ? { attr: seamed.attr } : {}) };
   });
 
-  // ── Assign systems to pages, THEN lay each page out ──
-  // Two passes, not one, and the reason is N.6c: a page's spare vertical
-  // space cannot be distributed between its systems until the page knows
-  // which systems it holds. The single-pass version placed each system the
-  // moment it arrived, so every page's slack landed in one lump above the
-  // footer and the page read top-heavy.
-  const pageGroups: SystemSlice[][] = [];
-  {
-    let group: SystemSlice[] = [];
-    let used = 0;
-    for (const s of systems) {
-      const need = group.length === 0 ? s.height : used + o.systemGap + s.height;
-      if (group.length > 0 && o.marginTop + need > bottomOf(pageGroups.length)) {
-        pageGroups.push(group);
-        group = [s];
-        used = s.height;
-      } else {
-        group.push(s);
-        used = need;
-      }
-    }
-    if (group.length > 0) pageGroups.push(group);
-  }
-
-  // THE LAST SYSTEM OF THE PIECE IS NOT STRETCHED WHEN IT FALLS SHORT ENOUGH.
-  //
-  // Dann's ruling, 8 August 2026, in his words: "a final system on the final
-  // page of the contiguous musical notation that would not otherwise meet the
-  // right margin must not be stretched to meet it; rather, this final system
-  // should be spaced properly and allowed to terminate short of the right
-  // margin."
-  //
-  // THIS SUPERSEDES RULING 9 of 6 August, which exempted only a system
-  // standing ALONE on the final page. That test asked the wrong question: a
-  // short final system sharing its page with four others is just as stretched,
-  // and it was, on Kabalevsky Op. 52 No. 9 page 2, which is what prompted this.
-  // The old rule survives as a special case of this one.
-  //
-  // THE THRESHOLD, Dann's ruling of 8 August: "a final system that is > 75
-  // percent full will fully justify to the right margin and space accordingly.
-  // So 75 percent is our limit for no justification, 76 percent justifies."
-  // At or below the limit the system keeps its natural width; above it, the
-  // stretch is small enough to be invisible and consistency wins.
-  //
-  // Measured on the case that prompted the whole rule: Kabalevsky Op. 52 No. 9
-  // page 2's last system is 229.58px against a 624px line, 36.8 percent, so it
-  // sits far below the limit. Read off the live DOM, 8 August 2026, not
-  // estimated.
-  //
-  // The 40 percent figure that used to attach here is NOT this number. It
-  // belongs to C11's rebalance trigger, "rebalance so no page ends with a lone
-  // measure", which is still unbuilt; the E.30 handover's summary welded the
-  // two together.
-  //
-  // ALONENESS SURVIVES AS A SEPARATE EXEMPTION, and deliberately. Ruling 9's
-  // stated reason was that "a system standing ALONE on the final page has
-  // nothing to be consistent with", and that reason is about company rather
-  // than about fill: an 80 percent system alone on a page has no neighbour to
-  // look ragged beside. So it is a union, not a replacement. One line to drop
-  // if Dann rules otherwise.
-  //
-  // Ruling 8 still binds everywhere else: every other system, final page or
-  // not, is justified to the line.
-  //
-  // Re-rendered rather than decided up front, because the natural width is not
-  // known until it is drawn. Safe in this direction: dropping the stretch can
-  // only shorten a system (the syllabic slur's lift grows with span), so a
-  // system that already fit its page still fits.
-  const lastGroup = pageGroups[pageGroups.length - 1];
-  const lastSystem = systems[systems.length - 1];
-  if (lastGroup && lastSystem) {
-    const drawnAgain = renderSystemSlice(
-      parsed,
-      analyzed,
-      renderOptions,
-      lastSystem.fromMeasure,
-      lastSystem.toMeasure,
-      { finalBarline: true },
-    );
-    const svg = options.seam ? options.seam(drawnAgain, lastSystem.fromMeasure, lastSystem.toMeasure).svg : drawnAgain;
-    const box = viewBoxOf(svg);
-    const aloneOnFinalPage = lastGroup.length === 1 && pageGroups.length > 1;
-    const fallsShort = box.width < innerWidth;
-    if (fallsShort && (box.width <= innerWidth * LAST_SYSTEM_JUSTIFY_FILL || aloneOnFinalPage)) {
-      const natural: SystemSlice = {
-        ...lastSystem,
-        svg,
-        width: box.width,
-        height: box.height,
-        minY: box.minY,
-      };
-      // The last element of the last page group IS the last system: the groups
-      // hold the same objects, pushed in order.
-      lastGroup[lastGroup.length - 1] = natural;
-      systems[systems.length - 1] = natural;
-    }
-  }
+  const pageGroups = groupPages(systems, o);
+  settleLastSystem(systems, pageGroups, innerWidth, ({ fromMeasure: a, toMeasure: b }) => {
+    const drawn = renderSystemSlice(parsed, analyzed, renderOptions, a, b, { finalBarline: true });
+    return options.seam ? options.seam(drawn, a, b).svg : drawn;
+  });
 
   const pages: string[] = [];
   let lastPage: PaginatedScore['lastPage'] = null;
@@ -441,7 +479,7 @@ export function paginateScore(
     const inkHeight = group.reduce((total, s) => total + s.height, 0);
     const gapCount = group.length - 1;
     let gap = establishedGap;
-    const pageBottom = bottomOf(pageIndex);
+    const pageBottom = bottomOf(o, pageIndex);
     if (!isLast && gapCount > 0) {
       // Row 79, rule 4: shared out up to `MAX_SYSTEM_GAP_FACTOR` times the normal gap; beyond it the rest stays at the foot.
       gap = Math.max(o.systemGap, Math.min(o.systemGap * MAX_SYSTEM_GAP_FACTOR, (pageBottom - o.marginTop - inkHeight) / gapCount));
@@ -452,28 +490,9 @@ export function paginateScore(
       gap = Math.max(o.systemGap, Math.min(establishedGap, (pageBottom - o.marginTop - inkHeight) / gapCount));
     }
 
-    // NO BACKGROUND, N.133, Dann's ruling of 2026-09-13: every surface
-    // provides its own ground. The white page rectangle that stood here was
-    // stripped by its only consumer before it ever drew.
-    const pageParts: string[] = [
-      `<svg viewBox="0 0 ${o.pageWidth} ${pageBottom + o.marginBottom}" xmlns="http://www.w3.org/2000/svg" data-score-page="${pageIndex + 1}">`,
-    ];
-    let y = o.marginTop;
-    for (const s of group) {
-      // Nested svg keeps every system's internal coordinate space intact,
-      // so data-event-id hit-testing math stays system-local. The viewBox
-      // carries the system's own min-y (N.6a) so the cropped headroom is
-      // honoured; passing 0 here would scroll the staff off the top.
-      pageParts.push(
-        `<svg x="${o.marginLeft}" y="${round2(y)}" width="${s.width}" height="${s.height}" viewBox="0 ${s.minY} ${s.width} ${s.height}" ${s.attr ?? `data-system="${s.fromMeasure}-${s.toMeasure}"`}>`,
-      );
-      pageParts.push(s.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, ''));
-      pageParts.push('</svg>');
-      y += s.height + gap;
-    }
-    if (isLast) lastPage = { index: pageIndex, endY: round2(y - gap), gap: round2(gap) };
-    pageParts.push('</svg>');
-    pages.push(pageParts.join('\n'));
+    const page = drawPage(group, pageIndex, gap, o);
+    if (isLast) lastPage = { index: pageIndex, endY: round2(page.endY), gap: round2(gap) };
+    pages.push(page.markup);
   });
 
   return { pages, systems, pageCount: pages.length, lastPage };
