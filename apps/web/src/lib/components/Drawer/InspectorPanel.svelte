@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { UserStressSource } from '$lib/stress-source';
 	import type { WordStackData, YoToggle, SyllableOverride } from '$lib/types';
 	import type { DisplayLogEntry } from '@ilya/blurb';
 	import { isModernVowelLetter } from '@ilya/dictionary';
@@ -26,12 +27,12 @@
 		yoCharToggles?: Map<number, YoToggle>;
 		onspotrecontoggle?: () => void;
 		onrhymetoggle?: () => void;
-		onstressassign?: (syllableIndex: number, source: string) => void;
+		onstressassign?: (syllableIndex: number, source: UserStressSource) => void;
 		/** Lane 183: she tapped a reading of the DICTIONARY list, or one meaning of it (the text the page is to print). */
 		onreading?: (index: number, meaning: string | undefined, glossaryText: string | undefined) => void;
 		onstressrevert?: () => void;
 		/** Character-level ё toggle: source = provenance, or null to revert. */
-		onyochartoggle?: (charIndex: number, source: string | null) => void;
+		onyochartoggle?: (charIndex: number, source: UserStressSource | null) => void;
 		/** Per-word syllable boundary override committed from drag-and-drop. */
 		onsyllableoverride?: (override: SyllableOverride) => void;
 		/** Clear per-word syllable override, reverting to global behaviour. */
@@ -419,7 +420,7 @@
 		}
 	}
 
-	function handleProvenanceChoice(syllableIndex: number, source: string) {
+	function handleProvenanceChoice(syllableIndex: number, source: UserStressSource) {
 		onstressassign?.(syllableIndex, source);
 		assigningSyllable = null;
 	}
@@ -541,7 +542,7 @@
 		}
 	}
 
-	function confirmYoToggle(source: string) {
+	function confirmYoToggle(source: UserStressSource) {
 		if (yoTogglePending === null) return;
 		onyochartoggle?.(yoTogglePending, source);
 		yoTogglePending = null;

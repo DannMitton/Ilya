@@ -8,6 +8,7 @@
 	import { processText, wordGrid } from '$lib/pipeline';
 	import { applyOpenSyllabificationToLines } from '$lib/syllable-utils';
 	import type { LineData, WordStackData, SongMetadata, SyllableOverride } from '$lib/types';
+	import type { UserStressSource } from '$lib/stress-source';
 	import { t, tOrEnglish, type Language } from '$lib/i18n';
 	import HeaderBar from '$lib/components/HeaderBar.svelte';
 	import WelcomeSheet from '$lib/components/Welcome/WelcomeSheet.svelte';
@@ -2259,7 +2260,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// The song's gloss maps, for the text shown (lyrics or poem), and a write back to them.
 	const songGlosses = (): [typeof doc.glossOverrides, typeof doc.glossAnchors] => shown === 'poem' ? [doc.publishedGlosses, doc.publishedGlossAnchors] : [doc.glossOverrides, doc.glossAnchors];
 	const setSongGlosses = (next: ReturnType<typeof songGlosses>) => { if (shown === 'poem') [doc.publishedGlosses, doc.publishedGlossAnchors] = next; else [doc.glossOverrides, doc.glossAnchors] = next; };
-	function handleStressAssign(syllableIndex: number | null, source = '') { // null: back to the dictionary's stress
+	function handleStressAssign(...[syllableIndex, source]: [number, UserStressSource] | [null]) { // null: back to the dictionary's stress
 		if (selectedWord) claimDerivedPoem();
 		if (!selectedWord) return;
 		setSongGlosses(glossesForReading(...songGlosses(), selectedKey(), selectedWord, syllableIndex)); // a chosen meaning goes with its reading
@@ -2278,7 +2279,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		rerunShown();
 	}
 	// ── Character-level ё toggle handler ─────────────────────────
-	function handleYoCharToggle(charIndex: number, source: string | null) {
+	function handleYoCharToggle(charIndex: number, source: UserStressSource | null) {
 		if (!selectedWord) return;
 		claimDerivedPoem();
 		if (!selectedWord) return;

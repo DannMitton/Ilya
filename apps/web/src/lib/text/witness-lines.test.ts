@@ -92,7 +92,7 @@ describe('unsetPoemWords', () => {
 describe('a Poem edit carries the poem\'s marks and glosses (test l)', () => {
 	it('a mark and a gloss on a poem word follow it when a line is inserted above', () => {
 		const marks = new WordMarks();
-		marks.assignStress('0-1', {}, 0, 'user');
+		marks.assignStress('0-1', {}, 0, 'user-dictionary');
 		const glosses = new Map([['0-1', 'noisy']]);
 		const anchors = new Map([['0-1', 'шумного']]);
 		const after = `Вступление\n${POEM}`;
@@ -104,7 +104,7 @@ describe('a Poem edit carries the poem\'s marks and glosses (test l)', () => {
 
 	it('marks left from a poem that was emptied do not land on the next poem\'s words (row 184 (word marks): they are saved now)', () => {
 		const marks = new WordMarks();
-		marks.assignStress('0-1', {}, 0, 'user');
+		marks.assignStress('0-1', {}, 0, 'user-dictionary');
 		marks.toggleSpot('0-0', false);
 		carryPoemEdit('', POEM, marks, new Map(), new Map());
 		expect(marks.stress.size + marks.spot.size).toBe(0);
