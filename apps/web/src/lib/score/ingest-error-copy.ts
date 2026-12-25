@@ -57,11 +57,6 @@ export function classify(err: IngestError, isMscz: boolean, T: (key: string) => 
 				soon: false,
 				message: T(isMscz ? 'upload.err.msczWasmLoadFailed' : 'upload.err.wasmLoadFailed'),
 			};
-		case 'SCORE_TOO_LARGE_FOR_DEVICE':
-			return {
-				soon: false,
-				message: `${T('upload.err.tooLarge')}${err.suggestedAction ? ` ${err.suggestedAction}` : ''}`,
-			};
 		default:
 			return { soon: false, message: T('upload.err.unrecognised') };
 	}

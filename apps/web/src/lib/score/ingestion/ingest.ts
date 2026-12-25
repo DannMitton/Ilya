@@ -579,7 +579,7 @@ async function readMxlRootfile(bytes: Uint8Array): Promise<Uint8Array> {
 function asConverterError(e: unknown): IngestError {
 	if (typeof e === 'object' && e !== null && 'code' in e) {
 		const code = (e as { code: unknown }).code;
-		if (code === 'CONVERSION_FAILED' || code === 'WASM_LOAD_FAILED' || code === 'SCORE_TOO_LARGE_FOR_DEVICE') {
+		if (code === 'CONVERSION_FAILED' || code === 'WASM_LOAD_FAILED') {
 			return e as DenigmaError | ResourceError;
 		}
 	}

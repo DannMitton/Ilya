@@ -41,13 +41,8 @@ export type DenigmaError = { code: 'CONVERSION_FAILED'; message: string };
  *
  * - WASM_LOAD_FAILED: the denigma WASM module factory rejected on first load
  *   (fetch or instantiate). Drives the "didn't finish loading" first-load copy.
- * - SCORE_TOO_LARGE_FOR_DEVICE: defined but DORMANT in v1. It carries a
- *   suggestedAction for when it can be raised. With the v1 artifact a too-large
- *   score aborts identically to a malformed one (see DenigmaError), so the two
- *   cannot be told apart at the boundary, and an oversized score is reported as
- *   CONVERSION_FAILED. A real trigger needs either a proactive size pre-check or
- *   an exception-enabled WASM rebuild, both deferred to v1.x.
+ *
+ * A score too large for the device aborts as a malformed one does (see DenigmaError), so the two can't be told apart here,
+ * and it is reported as CONVERSION_FAILED.
  */
-export type ResourceError =
-	| { code: 'SCORE_TOO_LARGE_FOR_DEVICE'; message: string; suggestedAction: string }
-	| { code: 'WASM_LOAD_FAILED'; message: string };
+export type ResourceError = { code: 'WASM_LOAD_FAILED'; message: string };

@@ -19,8 +19,8 @@
  * - Abort recovery (artifact audit, 2026-06-17, and Kimi's review): a malformed
  *   score aborts the WASM instance unrecoverably, surfacing as a CONVERSION_FAILED
  *   message from the Worker. On that message the facade rejects the conversion and
- *   swaps in a fresh warm Worker. SCORE_TOO_LARGE_FOR_DEVICE is dormant in v1:
- *   a too-large score aborts identically and is reported as CONVERSION_FAILED.
+ *   swaps in a fresh warm Worker. A too-large score aborts identically and is
+ *   reported as CONVERSION_FAILED.
  * - Overlap is gated at the UI and, as a backstop, by a plain synchronous guard
  *   here: a second convert() while one is in flight throws.
  */
