@@ -24,12 +24,12 @@ async function raise(page: Page, id: string) {
 }
 
 /** The taken entry's glyph, the fermata, the ring, and the carry panel, each on screen. A glyph's box is its
-    INK, not its layout box: `textInk` (`loupe-ink.ts`) vertically, `getBBox` across, mapped through the carry
+    INK, not its layout box: `glyphRise` (`event-ink.ts`) vertically, `getBBox` across, mapped through the carry
     panel's own viewBox. */
 function read(page: Page, id: string) {
 	return page.evaluate(async (id) => {
-		const path = '/src/lib/score/loupe-ink.ts';
-		const { textInk } = await import(/* @vite-ignore */ path);
+		const path = '/src/lib/score/event-ink.ts';
+		const { glyphRise } = await import(/* @vite-ignore */ path);
 		const loupe = document.querySelector('.loupe')!;
 		const box = (el: Element | null): Span | null => {
 			if (!el) return null;
@@ -46,7 +46,7 @@ function read(page: Page, id: string) {
 			const inkPx = (glyph: Element | null | undefined): Span | null => {
 				if (!glyph) return null;
 				const b = (glyph as SVGGraphicsElement).getBBox();
-				const ink = textInk(glyph) ?? { top: b.y, bottom: b.y + b.height };
+				const ink = glyphRise(glyph) ?? { top: b.y, bottom: b.y + b.height };
 				const a = toPx(b.x, ink.top);
 				const z = toPx(b.x + b.width, ink.bottom);
 				return { left: a.x, right: z.x, top: a.y, bottom: z.y };
