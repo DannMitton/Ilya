@@ -2,10 +2,10 @@
  * The take's spectral envelope, which every picker reads (`extract.ts`, `open-extract.ts`, `path-extract.ts`): the averaged magnitude
  * spectrum of the pre-emphasized take, smoothed by its cepstrum. The frequency limits the pickers share are here too.
  */
-import { cepstralEnvelopeDb, hann, rfftMag } from './dsp';
+import { cepstralEnvelopeDb, hann, preemph, rfftMag } from './dsp';
 
 /** Pre-emphasis of every spectrum the engine takes with a fixed coefficient (`burg.ts` works its own out from a frequency). */
-const PREEMPH = 0.97;
+export const PREEMPH = 0.97;
 const FRAME_MS = 25, NFFT = 4096;
 /** The cepstrum is kept up to this quefrency, which smooths away structure finer than `RESOLUTION_HZ`. */
 const LIFTER_MS = 8;
@@ -20,15 +20,9 @@ export const F2_CEILING = 3000;
 /** The highest envelope peak the open and path pickers read, in Hz: above `F2_CEILING`, so that a third resonance near it is seen. */
 export const PEAK_CEILING = 3500;
 
-export function preemph(y: Float64Array): Float64Array {
-	const o = new Float64Array(y.length); o[0] = y[0];
-	for (let i = 1; i < y.length; i++) o[i] = y[i] - PREEMPH * y[i - 1];
-	return o;
-}
-
 /** The envelope in dB, and the frequency of each of its points in Hz. */
 export function spectralEnvelope(y: Float64Array, sr: number) {
-	const ye = preemph(y);
+	const ye = preemph(y, PREEMPH);
 	const fl = Math.floor((FRAME_MS / 1000) * sr), hop = fl >> 1, w = hann(fl);
 	const half = NFFT / 2 + 1, avg = new Float64Array(half); let nf = 0;
 	for (let s = 0; s + fl <= ye.length; s += hop) {

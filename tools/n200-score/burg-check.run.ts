@@ -7,11 +7,11 @@ import { test } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { writeFileSync, writeSync } from 'node:fs';
 import path from 'node:path';
-import { burgCoefficients, burgFrames, polesOf } from '$lib/voice/engine/burg';
+import { burgCoefficients, burgFrames } from '$lib/voice/engine/burg';
 import { BURG_REF, havePython, KNOWN_POLES, KNOWN_SR, impulseRecord, noiseRecord, rounded10k, thirteenTakes, withTmp, quartiles } from './burg-fixtures';
 import { wavBytes } from '$lib/voice/engine/capture-file';
 import { SYNTH_SR } from '$lib/voice/engine/fry-synth';
-import { median } from '$lib/voice/engine/dsp';
+import { median, polesOf } from '$lib/voice/engine/dsp';
 
 const BURG_PY = path.resolve(__dirname, '../i-extractor-check/burg.py');
 const py = (args: string[]) => {

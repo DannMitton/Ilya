@@ -7,10 +7,10 @@
  * so all three run everywhere; where Python has numpy and scipy, a fourth asks it again.
  */
 import { describe, it, expect } from 'vitest';
-import { burgCoefficients, burgFrames, polesOf, gaussianWindow, PREEMPH_HZ } from './burg';
+import { burgCoefficients, burgFrames, gaussianWindow, PREEMPH_HZ } from './burg';
 import { KNOWN_POLES, KNOWN_SR, askBurg, burgReference, fryFrame, havePython, noiseRecord, rounded10k, thirteenTakes, quartiles, writeBurgReference } from '../../../../../../tools/n200-score/burg-fixtures';
 import { SYNTH_SR } from './fry-synth';
-import { median } from './dsp';
+import { median, polesOf } from './dsp';
 
 const SLOW = 180_000;
 const frame = () => fryFrame(PREEMPH_HZ, gaussianWindow);

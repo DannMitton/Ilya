@@ -3,9 +3,9 @@
  * for the asked vowel's expected peaks (`MITTON`): fR1 from the closed phase where that agrees with the envelope, otherwise from the
  * envelope's nearest peak, and fR2 from the envelope. Where the envelope has no peak for one of them, a linear-prediction fit answers.
  */
-import { findPeaks, autocorr, levinson, polyRoots, resampleTo, hann } from './dsp';
+import { findPeaks, polesOf, preemph, resampleTo, windowedPredictor } from './dsp';
 import { closedPhaseF1, closedPhaseResonances } from './closed-phase';
-import { F1R, F2_CEILING, PROM_DB, parabolic, preemph, spectralEnvelope } from './envelope';
+import { F1R, F2_CEILING, PREEMPH, PROM_DB, parabolic, spectralEnvelope } from './envelope';
 import type { ExtractResult, ExtractTrace } from './extraction';
 import type { Vowel } from './types';
 
@@ -20,22 +20,13 @@ export const F2R: [number, number] = [500, F2_CEILING];
  *  kept all the brief's cases; 0.30 drops the fewest good closed-phase readings. */
 const CLOSED_PHASE_AGREE = 0.3;
 
+/** The fit that answers where the envelope has no peak. Its limit keeps every pole narrower than 1,600 Hz, four times what the closed phase admits (`MAX_BW`). */
+const LPC_SR = 8000, LPC_ORDER = 18, LPC_MAX_BW = 1600;
+
 export function lpcFormants(y: Float64Array, sr: number, vowel: Vowel): { f1: number | null; f2: number | null } {
-	const target = 8000;
-	const yr = resampleTo(preemph(y), sr, target);
-	const w = hann(yr.length), yw = new Float64Array(yr.length);
-	for (let i = 0; i < yr.length; i++) yw[i] = yr[i] * w[i];
-	const order = 18;
-	const r = autocorr(yw, order); if (r[0] <= 0) return { f1: null, f2: null }; r[0] *= 1.0001;
-	const a = levinson(r, order);
-	const cand: number[] = [];
-	for (const rt of polyRoots(a)) {
-		if (rt.im <= 0) continue;
-		const f = (Math.atan2(rt.im, rt.re) * target) / (2 * Math.PI);
-		const bw = -0.5 * (target / (2 * Math.PI)) * Math.log(Math.hypot(rt.re, rt.im) + 1e-12);
-		if (f > 150 && f < 3000 && bw < 400) cand.push(f);
-	}
-	cand.sort((x, y) => x - y);
+	const a = windowedPredictor(resampleTo(preemph(y, PREEMPH), sr, LPC_SR), LPC_ORDER);
+	if (!a) return { f1: null, f2: null };
+	const cand = polesOf(a, LPC_SR).filter((p) => p.f > 150 && p.f < 3000 && p.bw < LPC_MAX_BW).map((p) => p.f);
 	if (!cand.length) return { f1: null, f2: null };
 	const [pe1, pe2] = MITTON[vowel];
 	const inF1 = cand.filter((f) => f > 150 && f < 1200);

@@ -1,10 +1,5 @@
-import { hilbertEnvelope, butterLowpassFiltfilt, welchPSD, findPeaksHeight, mean, std, median } from './dsp';
-
-function envelope(y: Float64Array, sr: number): Float64Array {
-	// Hilbert magnitude, smoothed at 250 Hz (above the 20-80 Hz pulse band; the spec's
-	// 20 Hz figure sits below it and smears the pulses).
-	return butterLowpassFiltfilt(hilbertEnvelope(y), 250, sr);
-}
+import { mean, median, std, welchPSD } from './dsp';
+import { pulseEnvelope, pulsePeaks } from './pulses';
 
 function spectralFlatness(y: Float64Array, sr: number, lo = 100, hi = 4000): number {
 	const { freqs, psd } = welchPSD(y, sr, 2048);
@@ -79,9 +74,7 @@ export interface DetectorResult {
 }
 
 export function detect(y: Float64Array, sr: number): DetectorResult {
-	const env = envelope(y, sr);
-	const thr = mean(env) + 1.5 * std(env);
-	const peaks = findPeaksHeight(env, thr, Math.floor(sr * 0.005));
+	const env = pulseEnvelope(y, sr), peaks = pulsePeaks(env, sr);
 	let meanIpi = NaN, medIpi = NaN, cv = NaN, disp = NaN, rate = NaN, decay = NaN;
 	if (peaks.length >= 2) {
 		const ipi: number[] = [];

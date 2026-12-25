@@ -17,7 +17,7 @@
  * a 6.25 ms step; ten coefficients; roots kept between 50 Hz and the ceiling minus 50 Hz, sorted ascending.
  * 6.25 ms is a DESK DEFAULT: the step P0b's path ran at and the step the plan costed (Weenink 2015 uses 2.5 ms, Weenink 2023's form shows 5 ms).
  */
-import { polyRoots, resampleTo } from './dsp';
+import { polesOf, resampleTo, type Resonance } from './dsp';
 
 export const BURG_ORDER = 10;
 export const WIN_EFFECTIVE_S = 0.025;
@@ -52,19 +52,6 @@ export function burgCoefficients(x: ArrayLike<number>, order: number): number[] 
 	return a;
 }
 
-export interface Pole { f: number; bw: number }
-
-/** Poles of 1/A(z) in the upper half plane, as frequency and bandwidth in Hz, sorted ascending by frequency. */
-export function polesOf(a: number[], sr: number): Pole[] {
-	const out: Pole[] = [];
-	for (const r of polyRoots(a)) {
-		if (r.im <= 0) continue;
-		const mag = Math.hypot(r.re, r.im);
-		out.push({ f: (Math.atan2(r.im, r.re) * sr) / (2 * Math.PI), bw: (-Math.log(mag) * sr) / Math.PI });
-	}
-	return out.sort((p, q) => p.f - q.f);
-}
-
 /** The Gaussian window of the recipe: exp(-12 (t/n)²) with its edge removed, n samples, centred. */
 export function gaussianWindow(n: number): Float64Array {
 	const w = new Float64Array(n), edge = Math.exp(-12 * 0.25);
@@ -79,7 +66,7 @@ export interface BurgFrame {
 	/** Frame centre, seconds from the start of the analysed stretch. */
 	t: number;
 	/** Poles kept (50 Hz to ceiling minus 50 Hz), ascending: the first three are F1 to F3. */
-	poles: Pole[];
+	poles: Resonance[];
 }
 
 export interface BurgOptions { stepS?: number; order?: number }

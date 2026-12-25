@@ -34,8 +34,8 @@
  *  - sqrtWeight: `fitTrack` weights each row by 1/sqrt(b) instead of 1/b.
  */
 import { burgFrames, type BurgFrame } from './burg';
-import { findPeaks } from './dsp';
-import { closedPhaseResonances, MIN_BW, MAX_BW, type ClosedPhaseResult, type Resonance } from './closed-phase';
+import { findPeaks, median, type Resonance } from './dsp';
+import { closedPhaseResonances, MIN_BW, MAX_BW, type ClosedPhaseResult } from './closed-phase';
 import { F1R, PEAK_CEILING, PROM_DB, RESOLUTION_HZ, parabolic, spectralEnvelope } from './envelope';
 import type { ExtractResult, ExtractTrace, PathCase, PathEvidence, PathReason } from './extraction';
 
@@ -153,11 +153,7 @@ export function scoreCeilings(all: CeilingTracks[], opts: PathOptions = {}): (nu
 	});
 }
 
-const med = (v: number[]): number | null => {
-	if (!v.length) return null;
-	const s = [...v].sort((a, b) => a - b), h = s.length >> 1;
-	return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
-};
+const med = (v: number[]): number | null => (v.length ? median(v) : null);
 
 /** `track` and `f2` appear only when `p3` promoted track 3: `f2` is then the value to report in place of the path's second track. */
 interface CrossCheck { case: PathCase; reason?: PathReason; fR2Kept: boolean; f2Prom: number; track?: 3; f2?: number }
