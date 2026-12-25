@@ -29,7 +29,7 @@
 		type Slot,
 	} from '$lib/score/pairings';
 	import { clearPlacements, placeFromHere, unplacedSlots, type ClearScope, type PlacementControls, type PlacementNote } from '$lib/score/placement-scope';
-	import { applyHeal, dryRunLog, healLog, planHeal } from '$lib/score/heal';
+	import { rawSlotOf, slotsAsPrinted } from '$lib/score/printed-breaks'; import { applyHeal, dryRunLog, healLog, planHeal } from '$lib/score/heal';
 	import { seatedTextDiff } from '$lib/score/seated-text';
 	import { inputViews } from '$lib/text/input-views.svelte';
 	import { resetWord } from '$lib/word-reset';
@@ -410,9 +410,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const scoreTextQueue = $derived(
 		ingestedScore ? (readScoreText(ingestedScore.result.score, 1)?.queue ?? []) : [],
 	);
-	/** The singer's OWN queue, from their transcription. Empty until it runs. */
-	const poemQueue = $derived(buildSlotQueue(lines));
+	const poemQueue = $derived(buildSlotQueue(lines)); // the singer's OWN queue, from their transcription; empty until it runs
 	const slotQueue = $derived(poemQueue.length > 0 ? poemQueue : scoreTextQueue);
+	const shownSlots = $derived(slotsAsPrinted(slotQueue, ingestedScore?.result.score, lines)); // the queue as MELODY and the Loupe draw it, broken as the score prints it; every WRITER of a seat takes `slotQueue`
 	/* N.134. THE SCORE'S OWN WORDS AS ONE LINE, the text an empty poem box is
 	   filled with when a score arrives carrying words (Dann 2026-09-10). Empty
 	   where there is no score or the score carries no words. */
@@ -513,7 +513,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   `pairings` stays the singer's own record. The re-seat is the opposite and
 	   deliberately so: it is a decision about the singer's score and is written
 	   into `doc.pairings` once, at the moment the text changes. */
-	const shownPairings = $derived(refreshPairings(doc.pairings, slotQueue));
+	const shownPairings = $derived(refreshPairings(doc.pairings, shownSlots));
 
 	/* MOVED ABOVE `blankUnderlay` BY N.113, and nothing else changed. Rider 0's
 	   gate asks whether the queue is exhausted, `blankUnderlay` asks rider 0,
@@ -721,7 +721,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	function placeSyllableOnSelected(slot: Slot): void {
 		const eventId = selectedEventId;
 		if (!eventId) return;
-		const placed = placeSyllable(doc.pairings, eventIds, eventId, slot);
+		const placed = placeSyllable(doc.pairings, eventIds, eventId, rawSlotOf(slotQueue, slot));
 		if (!placed) return;
 		/* N.111-3b. A PLACEMENT IS A CORRECTION VERB LIKE THE OTHERS and pushes
 		   like the others. RULED BY DANN 2026-09-07 on his walk of `d5a49ff`,
@@ -4508,7 +4508,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		onpickgap={handleLoupePickGap}
 		dockInset={loupeInset}
 		{isPhone}
-		slots={slotQueue}
+		slots={shownSlots}
 		pairings={shownPairings}
 		onplace={placeSyllableOnSelected}
 		placement={placementControls}
