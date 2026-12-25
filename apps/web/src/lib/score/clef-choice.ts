@@ -25,10 +25,15 @@
  * (the countertenor sings it as written). A typed range still decides wherever there is one, and the singer's
  * choice still overrides both. `basis` says which one asked, so the octave line names it.
  *
+ * A SONG THAT CHANGES CLEF (lane 195, 2026-12-24) is answered clef by clef. In the vocal score of *Sadko*, the Varangian
+ * Guest's aria stands in bass clef and the chorus after it in treble; one answer for the whole line read the aria an octave
+ * low because the chorus needed it. Each clef's notes now go through the table on their own, `byBar` gives each bar its
+ * octave where the answers differ, and the line is drawn in the clef that holds the most notes.
+ *
  * PURE, and given the UNSHIFTED score: the source clef is read off `parsed`, never
  * off the shifted reading, whose clef list `shiftVocalOctave` clears.
  */
-import { clefFromSource, resolveVocalReadingOctave, type ParsedScore, type Pitch, type RenderClef } from '@ilya/score-parser';
+import { clefFromSource, clefInForce, clefKey, mainClef, notesByClef, resolveVocalReadingOctave, type ParsedScore, type Pitch, type RenderClef } from '@ilya/score-parser';
 import type { OctaveReading } from '$lib/library/types';
 
 /** What the Clef choices offer, and the stored value each stands for (`'range'` is `null`: "for your range"). */
@@ -48,6 +53,10 @@ export interface ClefReading {
 	shown: boolean;
 	/** What asked for `suggestedShift`: the typed range, or (no range) the voice type. */
 	basis: 'range' | 'voiceType';
+	/** Only where the song's clefs are read at different octaves: each bar's own. `shift` is then the one that is not 0. */
+	byBar?: (measureIndex: number) => number;
+	/** Only where the clefs differ in what they ask for or how they are read: the clef whose bars the octave is for. */
+	part?: 'treble' | 'bass';
 }
 
 /** The voice types that read a plain treble part an octave lower (Tier 1 ids, `voice/voiceTypes.ts`). */
@@ -55,9 +64,45 @@ const READS_TREBLE_LOWER = new Set(['tenor', 'baritone', 'bass-baritone', 'bass'
 
 type Range = { lowest: Pitch; highest: Pitch } | undefined;
 
-const sourceClefOf = (parsed: ParsedScore): RenderClef | null => (parsed.clefs?.[0] ? clefFromSource(parsed.clefs[0].clef) : null);
+const sourceClefOf = (parsed: ParsedScore): RenderClef | null => {
+	const clef = mainClef(parsed);
+	return clef ? clefFromSource(clef) : null;
+};
 
 export function readingClef(parsed: ParsedScore | null | undefined, range: Range, reading: OctaveReading | null, voiceType?: string): ClefReading {
+	const groups = parsed ? notesByClef(parsed) : [];
+	if (!parsed || groups.length < 2) return readingUnderOneClef(parsed, range, reading, voiceType);
+	const read = groups.map(({ clef, notes }) => ({ printed: clef, ...readingUnderOneClef({ ...parsed, clefs: [{ measureIndex: 0, clef }], vocalLine: notes }, range, reading, voiceType) }));
+	const [{ printed: main, ...first }] = read;
+	const alike = (of: 'shift' | 'suggestedShift') => read.every((r) => r[of] === first[of]);
+	if (alike('shift') && alike('suggestedShift')) return first;
+	const moved = read.find((r) => r.shift !== 0);
+	const asked = read.find((r) => r.suggestedShift !== 0) ?? moved ?? read[0];
+	const part = ({ G: 'treble', F: 'bass' } as const)[(moved ?? asked).printed.sign as 'G' | 'F'];
+	const at = clefInForce(parsed);
+	const octaveUnder = new Map(read.map((r) => [clefKey(r.printed), r.shift]));
+	return {
+		...first,
+		shift: moved?.shift ?? 0,
+		suggestedShift: asked.suggestedShift,
+		basis: asked.basis,
+		// The shifted copy names no clef, so the main one is said here where its own notes stay as printed.
+		clef: first.clef ?? (first.shift === 0 ? clefFromSource(main) : null),
+		...(alike('shift') ? {} : { byBar: (bar: number) => octaveUnder.get(clefKey(at(bar) ?? main)) ?? 0 }),
+		...(part ? { part } : {}),
+	};
+}
+
+/** The sentence that says how the line is read: a key of `octave.*`. A song read lower under one clef alone names that clef. */
+export function octaveSentenceKey({ shift, basis = 'range', part }: { shift: number; basis?: ClefReading['basis']; part?: ClefReading['part'] }): string {
+	if (shift === 0) return 'octave.asWrittenState';
+	if (part) return shift < 0 ? (part === 'treble' ? 'octave.trebleBarsLower' : 'octave.bassBarsLower') : part === 'treble' ? 'octave.trebleBarsHigher' : 'octave.bassBarsHigher';
+	if (shift > 0) return 'octave.readHigher';
+	return basis === 'voiceType' ? 'octave.readLowerVoiceType' : 'octave.readLower';
+}
+
+/** The table, for a line that stands under one clef. */
+function readingUnderOneClef(parsed: ParsedScore | null | undefined, range: Range, reading: OctaveReading | null, voiceType?: string): ClefReading {
 	if (!parsed) return { shift: 0, suggestedShift: 0, clef: null, shown: false, basis: 'range' };
 	const source = sourceClefOf(parsed);
 	const byVoiceType = !range && source === 'treble' && READS_TREBLE_LOWER.has((voiceType ?? '').trim().toLowerCase());

@@ -23,6 +23,7 @@
 	 * must not take focus.
 	 */
 	import { t, type Language } from '$lib/i18n';
+	import { octaveSentenceKey } from '$lib/score/clef-choice';
 
 	interface Props {
 		language: Language;
@@ -30,16 +31,18 @@
 		applied: boolean;
 		/** Lane 180: 'voiceType' where no range is typed and a man's voice type asked for the octave. */
 		basis?: 'range' | 'voiceType';
+		/** Lane 195: the song changes clef, and only this clef's bars take the octave. */
+		part?: 'treble' | 'bass';
 		ontoggle?: () => void;
 		interactive?: boolean;
 	}
 
-	let { language, shift, applied, basis = 'range', ontoggle = undefined, interactive = true }: Props = $props();
+	let { language, shift, applied, basis = 'range', part = undefined, ontoggle = undefined, interactive = true }: Props = $props();
 
 	const byType = $derived(basis === 'voiceType');
-	const state = $derived(t(applied ? (shift < 0 ? (byType ? 'octave.readLowerVoiceType' : 'octave.readLower') : 'octave.readHigher') : 'octave.asWrittenState', language));
+	const state = $derived(t(octaveSentenceKey({ shift: applied ? shift : 0, basis, part }), language));
 	// Lane 180: paper has no As written button, so the voice-type note prints without its last sentence.
-	const printState = $derived(applied && shift < 0 && byType ? t('octave.readLowerVoiceTypePrint', language) : state);
+	const printState = $derived(applied && shift < 0 && byType && !part ? t('octave.readLowerVoiceTypePrint', language) : state);
 	const tap = $derived(t(applied ? 'octave.toAsWritten' : byType ? 'octave.toForVoiceType' : 'octave.toForRange', language));
 </script>
 

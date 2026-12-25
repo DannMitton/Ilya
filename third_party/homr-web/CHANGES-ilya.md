@@ -1,7 +1,7 @@
 # Changes by the Ilya project
 
 This copy of homr-web 0.2.0 (commit `cb333a5`) was changed by the Ilya
-project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, 2026-12-21, and 2026-12-24 and is published as `0.2.0-ilya.13`. It is not a release
+project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, 2026-12-21, and 2026-12-24 and is published as `0.2.0-ilya.14`. It is not a release
 by homr-web's author. It stays under the GNU Affero General Public License
 version 3, as homr and homr-web are; LICENSE and NOTICE are unchanged.
 
@@ -80,6 +80,8 @@ All homr paths are at commit `560ca5c` unless said otherwise.
 | `README.md`, `package.json` (0.2.0-ilya.12) | version `0.2.0-ilya.12` | none |
 | `src/models/store.ts` (0.2.0-ilya.13) | `anySignal`, in place of `AbortSignal.any` where a browser lacks it | none (browser support) |
 | `README.md`, `package.json` (0.2.0-ilya.13) | version `0.2.0-ilya.13` | none |
+| `src/pipeline/parse-staffs.ts` (0.2.0-ilya.14) | the new `joinPianosBelowVoices` (a grand staff detected alone, directly below a system of single staffs, joins it) and `voiceSlots` (a system of fewer voices keeps its piano with the piano; the voices it leaves out rest) | none: a departure from homr main, `homr/staff_parsing.py` `parse_staffs` |
+| `README.md`, `package.json` (0.2.0-ilya.14) | version `0.2.0-ilya.14` | none |
 
 ## Not ported
 
@@ -359,3 +361,24 @@ browser without it, `ModelStore` threw before its first download, so every page
 came back `engine_failed`. `anySignal` (`src/models/store.ts`) uses the
 browser's own where there is one, and joins the signals itself where there is
 none. Nothing else changed, and what is read from a page is the same.
+
+## 0.2.0-ilya.14, 2026-12-24
+
+The piano read as the voice, found on a vocal score of an opera (Ilya lane
+195: Rimsky-Korsakov, *Sadko*, the Song of the Indian Guest).
+
+**A piano detected apart from its voices.** The page opens with four chorus
+staves over the piano, and goes on with two systems of the tenor over the
+piano. homr found the first system as two, the four single staffs and the
+grand staff alone, so the grand staff was a row of its own and its notes
+followed the first system's in the voice's part, as bars 8 to 14. Now, on a
+page that prints a voice above a piano in some system, a grand staff detected
+alone is joined to the single staffs directly above it, where it stands no
+farther from them than from the next system (`joinPianosBelowVoices`).
+
+**A system with fewer voices.** homr gives each system's staffs to the parts
+from the top, so the tenor's piano went to the second voice of the chorus.
+Now such a system's piano goes to the page's piano part, and the voices it
+leaves out rest for its bars (`voiceSlots`).
+
+A page whose systems all hold the same staffs reads as before.

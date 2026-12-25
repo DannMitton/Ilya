@@ -173,7 +173,7 @@
 	   follows `octaveShift` with no second switch. */
 	const reading = $derived(readingClef(parsed, adapted.snapshot.range, octaveReading, voiceType?.voiceType));
 	const { suggestedShift, shift: octaveShift } = $derived(reading);
-	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, octaveShift) : parsed);
+	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, reading.byBar ?? octaveShift) : parsed);
 	const readingScore = $derived(printedReading && (keyRuler?.draw(printedReading) ?? printedReading));
 	/* A9 (Dann 2026-12-07 22:05): the song as MELODY prints it, every pass with its own verse's words, in one analysis (`sung-reading.ts`).
 	   `sung.score` stands where the chain read the notated score; a one-verse song's is `readingScore` itself. */
@@ -332,7 +332,7 @@
 				pitchOf: commentPitch,
 				phonationHeadline: model.phonation.nothingSung ? null : headlineOf(model.phonation),
 				tempoLink: ontempo ? T('tempo.change') : null,
-				octave: suggestedShift !== 0 ? { shift: suggestedShift < 0 ? -1 : 1, applied: octaveShift !== 0, basis: reading.basis } : null,
+				octave: suggestedShift !== 0 ? { shift: suggestedShift < 0 ? -1 : 1, applied: octaveShift !== 0, basis: reading.basis, part: reading.part } : null,
 				untrustedLine: untrusted
 					? fill(T(untrusted.length === 1 ? 'insights.phonation.untrustedOne' : 'insights.phonation.untrustedMany'), { measures: untrusted.join(', ') })
 					: null,

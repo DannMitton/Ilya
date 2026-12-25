@@ -22,6 +22,8 @@
  * loses its sign and a re-struck note of that pitch later in the bar gains one, which in Y moves one system break.
  * LANE 195 (2026-12-24) retook 58 of 213: a dotted rest now prints its dot, and a tuplet group is told by its time, so a half
  * and a quarter under a 3 have their 3. Each of the 58 holds a dotted rest or a tuplet of mixed values.
+ * It then retook one, `step2/drops/I.musicxml`: a bass clef stands over bar 1's rests and all 129 notes stand in treble, so
+ * the page is now drawn in the clef of its notes (`mainClef`), not in the first clef named.
  *
  * `FIXTURES_ADDED_BY_THE_LANE` names, by path, the only files the baseline
  * does not hold: the lane's own new fixtures (Step 1). Any other file the

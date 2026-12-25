@@ -12,7 +12,7 @@
  */
 import type { ParsedScore, Pitch } from '@ilya/score-parser';
 import type { OctaveReading } from '$lib/library/types';
-import { clefChoiceOf, clefOptions, readingClef, readingOf, type ClefChoice, type ClefOptions, type ClefReading } from './clef-choice';
+import { clefChoiceOf, clefOptions, octaveSentenceKey, readingClef, readingOf, type ClefChoice, type ClefOptions, type ClefReading } from './clef-choice';
 
 type Range = { lowest: Pitch; highest: Pitch } | undefined;
 type Song = { octaveReading: OctaveReading | null; clefChipShown: boolean };
@@ -61,11 +61,9 @@ export class ClefUi {
 		return clefOptions(this.#score(), this.#range(), this.#song().octaveReading, this.#voiceType());
 	}
 
-	/** The reading's sentence: a ratified `octave.*` string key. */
+	/** The reading's sentence: an `octave.*` string key. */
 	get sentenceKey(): string {
-		const shift = this.reading.shift;
-		if (shift < 0 && this.reading.basis === 'voiceType') return 'octave.readLowerVoiceType';
-		return shift < 0 ? 'octave.readLower' : shift > 0 ? 'octave.readHigher' : 'octave.asWrittenState';
+		return octaveSentenceKey(this.reading);
 	}
 
 	/** Whether the Clef row, the chip, and the clef button show: the score has a voice line. */

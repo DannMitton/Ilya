@@ -1,4 +1,4 @@
-// Changed by the Ilya project, 2026-10-05: drops lower2 as well as lower on a single staff, as homr main does (staff_parsing_tromr.py, 560ca5c), the same result for model 396; maps note positions back to the input image with model 465. 0.2.0-ilya.3 (2026-10-06): the number of voices is the largest system's. 0.2.0-ilya.4 (2026-10-06): a system that does not print the top staff gives that voice rests, and its grand staff stays with the piano. 0.2.0-ilya.5 (2026-10-08): a piano whose brace was not found is joined into its grand staff.
+// Changed by the Ilya project, 2026-10-05: drops lower2 as well as lower on a single staff, as homr main does (staff_parsing_tromr.py, 560ca5c), the same result for model 396; maps note positions back to the input image with model 465. 0.2.0-ilya.3 (2026-10-06): the number of voices is the largest system's. 0.2.0-ilya.4 (2026-10-06): a system that does not print the top staff gives that voice rests, and its grand staff stays with the piano. 0.2.0-ilya.5 (2026-10-08): a piano whose brace was not found is joined into its grand staff. 0.2.0-ilya.14 (2026-12-24): a piano detected apart from the voices above it is joined to their system, and a system with fewer voices keeps its piano with the piano.
 /**
  * staff_parsing.py's parse_staffs and parse_staff_image, with
  * staff_parsing_tromr.py's predict_best between them: canvas, encoder,
@@ -226,6 +226,104 @@ export function joinUnbracedPianos(
   });
 }
 
+/**
+ * Added by the Ilya project (0.2.0-ilya.14). The piano that homr detected as a
+ * system of its own, joined to the voices printed above it.
+ *
+ * An opera's vocal score may open a page with a chorus over the piano, and go
+ * on with one voice over the piano (Rimsky-Korsakov, *Sadko*, the Song of the
+ * Indian Guest: four chorus staffs and the piano, then two systems of the
+ * tenor and the piano). The bracket holds the chorus and the brace holds the
+ * piano, and where homr does not find the line that joins them, the page's
+ * first system arrives as two: four single staffs, and a grand staff alone.
+ * The piano's grand staff was then a row of its own, and its notes were read
+ * as the voice's next seven bars.
+ *
+ * A musician reads that grand staff as the piano of the staffs above it. So,
+ * with model 465: on a page that prints a voice above a piano in some system,
+ * a system of one grand staff alone is joined to a system of single staffs
+ * directly above it, where it stands no farther from those than from the next
+ * system. Farther than that, it is a system of the piano alone, and the voice
+ * rests (`systemOffsets`).
+ */
+export function joinPianosBelowVoices(
+  multiStaffs: readonly MultiStaff[]
+): readonly MultiStaff[] {
+  const overPiano = (system: MultiStaff): boolean =>
+    system.staffs.some(
+      (staff, i) =>
+        !staff.isGrandstaff && system.staffs[i + 1]?.isGrandstaff === true
+    );
+  if (!followsHomrMain() || !multiStaffs.some(overPiano)) {
+    return multiStaffs;
+  }
+  const joined: MultiStaff[] = [];
+  for (const [index, system] of multiStaffs.entries()) {
+    const above = joined.at(-1);
+    const [piano] = system.staffs;
+    const lowest = above?.staffs.at(-1);
+    if (
+      above === undefined ||
+      lowest === undefined ||
+      piano === undefined ||
+      system.staffs.length !== 1 ||
+      !piano.isGrandstaff ||
+      above.staffs.some((staff) => staff.isGrandstaff)
+    ) {
+      joined.push(system);
+      continue;
+    }
+    const next = multiStaffs[index + 1]?.staffs[0];
+    const gapAbove = piano.minY - lowest.maxY;
+    const gapBelow =
+      next === undefined ? Number.POSITIVE_INFINITY : next.minY - piano.maxY;
+    if (gapAbove < 0 || gapAbove > gapBelow) {
+      joined.push(system);
+      continue;
+    }
+    joined[joined.length - 1] = createMultiStaff(
+      [...above.staffs, piano],
+      [...above.connections, ...system.connections]
+    );
+  }
+  return joined;
+}
+
+/**
+ * Added by the Ilya project (0.2.0-ilya.14). For each system, the voice each
+ * of its staffs is.
+ *
+ * The staffs go to the voices from the top, moved down by `systemOffsets`
+ * where the system leaves out the voice. And where a system prints fewer
+ * voices above its piano than the page's layout does, its piano goes to the
+ * layout's piano: homr's order gave the tenor's piano to the second voice of
+ * the chorus.
+ */
+export function voiceSlots(
+  systems: readonly MultiStaff[],
+  voiceCount: number
+): number[][] {
+  const offsets = systemOffsets(systems, voiceCount);
+  const grandAt = (system: MultiStaff | undefined): number =>
+    system?.staffs.findIndex((staff) => staff.isGrandstaff) ?? -1;
+  const layout = grandAt(
+    systems.find((system) => system.staffs.length === voiceCount)
+  );
+  return systems.map((system, index) => {
+    const offset = offsets[index] ?? 0;
+    const grand = grandAt(system);
+    const down =
+      followsHomrMain() &&
+      offset === 0 &&
+      grand > 0 &&
+      grand < layout &&
+      system.staffs.length - grand + layout <= voiceCount
+        ? layout - grand
+        : 0;
+    return system.staffs.map((_, i) => i + offset + (i >= grand ? down : 0));
+  });
+}
+
 const WHOLE_BAR_RESTS: readonly (readonly [Ratio, string])[] = [
   [ratio(1), "rest_1"],
   [ratio(3, 4), "rest_2."],
@@ -287,8 +385,10 @@ export async function parseStaffs(
 ): Promise<EncodedSymbol[][]> {
   // Changed by the Ilya project (0.2.0-ilya.5): a piano whose brace was not
   // found is joined into its grand staff first (joinUnbracedPianos).
+  // 0.2.0-ilya.14: a piano detected apart from its voices is joined to them
+  // before that (joinPianosBelowVoices).
   const systems = ensureSameNumberOfStaffs(
-    joinUnbracedPianos(multiStaffs),
+    joinUnbracedPianos(joinPianosBelowVoices(multiStaffs)),
     page.height
   );
   const regions = staffRegions(systems);
@@ -299,7 +399,9 @@ export async function parseStaffs(
   const voiceCount = Math.max(0, ...systems.map((system) => system.staffs.length));
   // Changed by the Ilya project (0.2.0-ilya.4): a system that leaves out the
   // voice's staff moves down (systemOffsets), and the voice gets rests there.
-  const offsets = systemOffsets(systems, voiceCount);
+  // 0.2.0-ilya.14: a system of fewer voices keeps its piano with the piano,
+  // and the voices it leaves out get rests (voiceSlots).
+  const slots = voiceSlots(systems, voiceCount);
   const total = systems.reduce(
     (sum, system) => sum + Math.min(system.staffs.length, voiceCount),
     0
@@ -309,7 +411,7 @@ export async function parseStaffs(
   for (let voice = 0; voice < voiceCount; voice += 1) {
     const staffs: (DecodedSymbol[] | undefined)[] = [];
     for (const [index, system] of systems.entries()) {
-      const staff = system.staffs[voice - (offsets[index] ?? 0)];
+      const staff = system.staffs[slots[index]?.indexOf(voice) ?? -1];
       if (staff === undefined) {
         staffs.push(undefined);
         continue;
@@ -339,9 +441,11 @@ export async function parseStaffs(
         if (staff !== undefined) {
           return [staff];
         }
-        const offset = offsets[index] ?? 0;
-        const printed = parsed[offset]?.[index];
-        return voice < offset && printed !== undefined
+        // The first staff printed below the missing one says how long the bars are.
+        const below = slots[index]?.find((slot) => slot > voice);
+        const printed =
+          below === undefined ? undefined : parsed[below]?.[index];
+        return printed !== undefined
           ? [restsForBars(printed)]
           : [];
       })

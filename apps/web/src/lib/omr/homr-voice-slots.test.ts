@@ -1,0 +1,66 @@
+/**
+ * Lane 195: homr-web 0.2.0-ilya.14 keeps a piano with the piano. In the vocal
+ * score of Rimsky-Korsakov's *Sadko*, the Song of the Indian Guest opens under
+ * four chorus staffs and a piano, then goes on as two systems of the tenor and
+ * the piano. homr found the first system as two, the chorus and a grand staff
+ * alone, and the piano's notes were read as the voice's bars 8 to 14
+ * (CHANGES-ilya.md, 0.2.0-ilya.14).
+ */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createMultiStaff, createStaff, createStaffPoint, joinPianosBelowVoices, setActiveModel, voiceSlots, type MultiStaff, type TransformerModel } from 'homr-web/internal';
+
+const lines = (top: number, count = 5) => Array.from({ length: count }, (_, i) => top + i * 10);
+const grid = (ys: number[]) => [createStaffPoint(100, ys, 0), createStaffPoint(1100, ys, 0)];
+/** A voice's staff, its top line at `top`; 40 px tall. */
+const voice = (top: number) => createStaff(grid(lines(top)));
+/** A piano's grand staff, its top line at `top`; 140 px tall. */
+const piano = (top: number) => createStaff(grid([...lines(top), ...lines(top + 100)]), { isGrandstaff: true });
+const system = (...staffs: Parameters<typeof createMultiStaff>[0]) => createMultiStaff(staffs);
+const shape = (systems: readonly MultiStaff[]) => systems.map((s) => s.staffs.map((staff) => (staff.isGrandstaff ? 'piano' : 'voice')).join(' '));
+
+const chorus = () => system(voice(100), voice(200), voice(300), voice(400));
+const songSystems = () => [system(voice(900), piano(1000)), system(voice(1400), piano(1500))];
+
+let before: TransformerModel;
+beforeEach(() => void (before = setActiveModel('465')));
+afterEach(() => void setActiveModel(before));
+
+describe('joinPianosBelowVoices', () => {
+	it('joins the piano found apart to the voices above it', () => {
+		expect(shape(joinPianosBelowVoices([chorus(), system(piano(500)), ...songSystems()]))).toEqual(['voice voice voice voice piano', 'voice piano', 'voice piano']);
+	});
+	it('leaves a piano that stands nearer the next system: the voice rests there', () => {
+		const systems = [chorus(), system(piano(740)), ...songSystems()];
+		expect(joinPianosBelowVoices(systems)).toEqual(systems);
+	});
+	it('leaves a page of piano alone, and a page of staffs with no voice over a piano', () => {
+		const pianoPage = [system(piano(100)), system(piano(400))];
+		expect(joinPianosBelowVoices(pianoPage)).toEqual(pianoPage);
+		const apart = [system(voice(100)), system(piano(200))];
+		expect(joinPianosBelowVoices(apart)).toEqual(apart);
+	});
+	it('leaves a piano interlude below a whole system', () => {
+		const systems = [system(voice(100), piano(200)), system(piano(500)), system(voice(900), piano(1000))];
+		expect(joinPianosBelowVoices(systems)).toEqual(systems);
+	});
+	it('changes nothing for model 396', () => {
+		setActiveModel('396');
+		const systems = [chorus(), system(piano(500)), ...songSystems()];
+		expect(joinPianosBelowVoices(systems)).toBe(systems);
+	});
+});
+
+describe('voiceSlots', () => {
+	it('keeps the tenor at the top and his piano with the piano', () => {
+		const systems = joinPianosBelowVoices([chorus(), system(piano(500)), ...songSystems()]);
+		expect(voiceSlots(systems, 5)).toEqual([[0, 1, 2, 3, 4], [0, 4], [0, 4]]);
+	});
+	it('is homr’s own order on a page of one layout, and for model 396', () => {
+		expect(voiceSlots(songSystems(), 2)).toEqual([[0, 1], [0, 1]]);
+		setActiveModel('396');
+		expect(voiceSlots([system(voice(100), voice(200), piano(300)), system(voice(900), piano(1000))], 3)).toEqual([[0, 1, 2], [0, 1]]);
+	});
+	it('a system of the piano alone still leaves the voice at rest', () => {
+		expect(voiceSlots([system(voice(100), piano(200)), system(piano(500))], 2)).toEqual([[0, 1], [1]]);
+	});
+});
