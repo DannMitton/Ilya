@@ -3,7 +3,7 @@
  * its own. Evidence for each word: docs/sessions/table-lane-187-opening-meanings_r1_2026-12-24.md.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { formatGlossWithSource, setGlossDictionary, truncateGloss, CURATED_FORM_GLOSSES, CURATED_GLOSSES, LIBRARY_GLOSSES } from '../src';
+import { formatGlossWithSource, setGlossDictionary, truncateGloss, CURATED_FORM_GLOSSES, CURATED_GLOSSES, LIBRARY_GLOSSES, nameInLatinLetters } from '../src';
 
 const entry = (en: string, fr: string, p: string, l: string) => ({ s: 0, p, l, g: { en, fr } }) as any;
 const page = (e: any, word: string, lang: 'en' | 'fr', curated = true) => formatGlossWithSource(e.g, e.p, e.l, word, lang, curated);
@@ -112,5 +112,23 @@ describe('meanings that lost their bracketed object', () => {
     const lock = entry('lock', 'serrure', 'noun', 'замок');
     expect(page(lock, 'замке', 'fr').text).toBe('château');
     expect(page(lock, 'замке', 'fr', false).text).toBe('serrure');
+  });
+});
+
+describe('names', () => {
+  it('a name prints as itself, in the reader’s letters', () => {
+    const natasha = entry('a diminutive of…', 'Natacha', 'name', 'Наташа');
+    const zarema = entry('a female given…', 'prénom féminin', 'name', 'Зарема');
+    expect([page(natasha, 'Наташа', 'en').text, page(natasha, 'Наташа', 'fr').text]).toEqual(['Natasha', 'Natacha']);
+    expect([page(zarema, 'Зарема', 'en').text, page(zarema, 'Зарема', 'fr').text]).toEqual(['Zarema', 'Zarema']);
+  });
+  it('a common noun that is a diminutive keeps the dictionary’s text', () => {
+    expect(page(entry('a diminutive form', 'petite table', 'noun', 'столик'), 'столик', 'en').text).not.toBe('Stolik');
+  });
+  it.each([
+    ['Алексей', 'Aleksey', 'Alekseï'], ['Сергей', 'Sergey', 'Sergueï'], ['Юрий', 'Yury', 'Iouri'], ['Екатерина', 'Yekaterina', 'Ekaterina'],
+    ['Наталья', 'Natalya', 'Natalia'], ['Ксения', 'Xenia', 'Xenia'], ['Фёдор', 'Fyodor', 'Fiodor'], ['Соловьёв', 'Solovyov', 'Soloviov'],
+  ])('%s', (name, en, fr) => {
+    expect([nameInLatinLetters(name, 'en'), nameInLatinLetters(name, 'fr')]).toEqual([en, fr]);
   });
 });

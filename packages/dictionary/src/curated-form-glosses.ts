@@ -269,4 +269,14 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['полет', { en: 'flight', fr: 'vol' }],  // EN: to weed; полёт printed without its ё, in Pushkin's Prophet
   ['вороты', { en: 'gate', fr: 'portail' }],  // EN: collar; the old plural of ворота, in Pushkin's To My Nanny
   ['зайдёт', { en: 'to set, to go in', fr: 'se coucher, entrer' }],  // EN: to go; the sun in the poem
+  ['садка', { en: 'Sadko', fr: 'Sadko' }],  // EN: fish pond; the genitive of Садко
+  ['милова', { en: 'dear, sweet', fr: 'cher, doux' }],  // EN: a surname; милого, as folk songs sing it
+  ['краснова', { en: 'red, beautiful', fr: 'rouge, beau' }],  // EN: a surname; красного, as folk songs sing it
+  ['царёв', { en: 'tsar’s', fr: 'du tsar' }],  // EN: a surname; the tsar's tavern in the song
+  ['царёва', { en: 'tsar’s', fr: 'du tsar' }],  // As царёв
+  ['любы', { en: 'dear', fr: 'cher' }],  // EN: a diminutive; short plural of любый
+  ['горючими', { en: 'bitter, burning', fr: 'amer, brûlant' }],  // EN: fuel; the bitter tears of the folk songs
+  ['садко', { en: 'Sadko', fr: 'Sadko' }],  // Not in the dictionary
+  ['лель', { en: 'Lel', fr: 'Lel' }],  // Not in the dictionary; the shepherd of The Snow Maiden, and the god of love
+  ['леля', { en: 'Lel', fr: 'Lel' }],  // As лель
 ]);

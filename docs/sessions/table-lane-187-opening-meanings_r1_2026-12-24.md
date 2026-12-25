@@ -385,3 +385,26 @@ The first two now print the right meaning.
 | обводить | 1 | to lead / mener | **to encircle, to scan / entourer, parcourir** | «И обводили ровным взглядом» |
 | подходить | 1 | to approach / approcher | **to approach / s’approcher** | «Не подходите к ней с вопросами» |
 | донестись | 1 | to get / be worn / porter jusqu’à | **to reach the ear / parvenir** | «По ветру к тебе донеслось» |
+
+### Names, 25 December 2026
+
+The dictionary describes a name and cuts the description, so «Борис» printed "a male given name" and «Марта» printed
+"March". A name now prints as itself in the reader's letters (`name-glosses.ts`), in any text. Against the 1,216 names
+that English Wiktionary spells out, the rule gives the same spelling for 1,126; most others are a second accepted
+spelling (Nadya, Nadia). The names below are written out, because the song or the opera has a usual form.
+
+| Name | EN / FR | Where |
+|---|---|---|
+| Марта | Martha / Marthe | Iolanta, by its line; elsewhere марта stays "March" |
+| Буяна | Buyan (island) / Bouïane (île) | by its line; elsewhere буян stays "brawler" |
+| Садко, Садка | Sadko / Sadko | «Садка» printed "fish pond" |
+| Лель, Леля | Lel / Lel | printed nothing |
+| Иоанна | Joan / Jeanne | The Maid of Orléans |
+| милова, краснова | dear, sweet / cher, doux; red, beautiful / rouge, beau | printed surnames; folk forms of милого, красного |
+| царёв, царёва | tsar’s / du tsar | printed a surname |
+| любы | dear / cher | printed "a diminutive" |
+| горючими | bitter, burning / amer, brûlant | printed "fuel, gasoline"; горючими слезами |
+| труба | pipe, trumpet / tuyau, trompette | the shepherd's horn |
+| Москва, Дунай, Днепр, Дон | Moscow, Danube, Dnieper, Don / Moscou, Danube, Dniepr, Don | printed « Moskova, rivière », "Danube is a river" |
+
+cloud-lane-217 `d8fda682` is merged here. It settles the four stresses named under the third batch.

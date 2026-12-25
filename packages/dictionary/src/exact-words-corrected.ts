@@ -259,3 +259,16 @@ export const FROM_A_MISCOUNT: readonly Corrected[] = [
 	['энергоресурс', 'энергоресу́рс'],
 	['энергосистема', 'энергосисте́ма'],
 ];
+
+/**
+ * Found by the metre scan of the library (lane 217, 2026-12-25), each one checked in its own line, and each with one right stress.
+ * отвори́ть moves its stress in the future («Отворят ли с улыбкою мне дверь?»), and отвори́те, the imperative, stays. новей is "newer", not "of
+ * virgin soils"; it rhymes with бровей in Yesenin's farewell. дана and даны are "given", not "of a Dane". Русь is end-stressed in every
+ * case but the nominative, the accusative, and the instrumental («Вдоль по Руси гулять»).
+ */
+export const FROM_THE_SCAN: readonly Corrected[] = [
+	['отворить', 'отво́ришь отво́рит отво́рим отво́рят'],
+	['новый', 'нове́й'],
+	['данный', 'дана́ даны́'],
+	['Русь', 'Руси́'],
+];

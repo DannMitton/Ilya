@@ -23,6 +23,7 @@ import type { BilingualGloss, GlossLanguage, StressDictionary, DictionaryEntry }
 import { CURATED_GLOSSES } from './curated-glosses';
 import { CURATED_FORM_GLOSSES } from './curated-form-glosses';
 import { LIBRARY_GLOSSES } from './library-glosses';
+import { describesName, nameInLatinLetters } from './name-glosses';
 import { normalizePoetic } from './poetic-normalizer';
 
 // ---------------------------------------------------------------------------
@@ -532,6 +533,21 @@ export interface DisplayedGloss {
  * supplied the text (brief r4, section 9, amendment 1). The text is identical.
  */
 export function formatGlossWithSource(
+  gloss: string | BilingualGloss | null | undefined,
+  pos: string | null | undefined,
+  lemma: string | null | undefined,
+  word: string | null | undefined,
+  language: GlossLanguage = 'en',
+  formCurated = true
+): DisplayedGloss {
+  const shown = glossOfWord(gloss, pos, lemma, word, language, formCurated);
+  // Lane 187: a name prints as itself, never as "a male given name".
+  if (pos !== 'name' || !lemma) return shown;
+  const english = gloss && typeof gloss === 'object' ? gloss.en : gloss;
+  return describesName(shown.text) || (!shown.text && describesName(english)) ? { text: nameInLatinLetters(lemma, language), machine: false } : shown;
+}
+
+function glossOfWord(
   gloss: string | BilingualGloss | null | undefined,
   pos: string | null | undefined,
   lemma: string | null | undefined,

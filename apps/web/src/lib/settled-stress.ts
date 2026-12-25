@@ -106,11 +106,12 @@ export function withPrintedStress<W extends { cleanWord: string; stress: number;
 	const printed = printedStress(token);
 	const corrected = printed < 0 ? correctedWord(word.cleanWord) : null;
 	const stress = corrected?.stress ?? printed;
-	if (stress < 0 || stress === word.stress) return {};
+	const printedAccent = printed >= 0 ? { printedAccent: true } : {};
+	if (stress < 0 || stress === word.stress) return printedAccent as Partial<W>;
 	const all = (w: string) => [lookupFullEntry(w) ?? []].flat();
 	const entry = all(word.cleanWord).find((e) => (e.s ?? e.stress) === stress)
 		?? (corrected && corrected.headword !== word.lemma ? all(corrected.headword)[0] : undefined);
 	const meaning = entry ? { gloss: entry.g ?? entry.gloss, pos: entry.p ?? entry.pos ?? '', lemma: entry.l ?? entry.lemma ?? '' } : {};
 	const printedReading = printed >= 0 && !!entry; // The form's own gloss speaks for its likelier reading, not for this one.
-	return { ...meaning, printedReading, stress, stressSource: 'dictionary', originalStress: stress, originalStressSource: 'dictionary' } as unknown as Partial<W>;
+	return { ...meaning, ...printedAccent, printedReading, stress, stressSource: 'dictionary', originalStress: stress, originalStressSource: 'dictionary' } as unknown as Partial<W>;
 }
