@@ -10,7 +10,6 @@
 	import { COMPOSERS, POETS } from '$lib/composers-poets';
 	import type { SongMetadata } from '$lib/types';
 	import SearchableSelect from './SearchableSelect.svelte';
-	import PaperSizeRow from './PaperSizeRow.svelte';
 
 	interface Props {
 		metadata: SongMetadata;
@@ -120,7 +119,7 @@
 			{t('meta.reset', language)}
 		</button>
 	</div>
-	<PaperSizeRow {language} />
+	<!-- `PaperSizeRow` is built and not shown: its words wait for Dann's ruling. Until then the browser's locale decides the size. -->
 </div>
 
 <style>
