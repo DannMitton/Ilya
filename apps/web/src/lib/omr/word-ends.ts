@@ -7,7 +7,7 @@
  * - A comma, «;», «:», «!», «?», «…», «»», or «)» after a word's letters ENDS it, whatever hyphen was seen. «люблю, как» holds no «люка».
  * - A full stop ends a word where a CAPITAL follows. Before a small letter a sentence does not go on after its full stop, so it is a speck or
  *   a hyphen misread, and the dictionary says whether the syllables are one word (`sewHalves`, `joinGaps`).
- * - A lone COLON in the middle of the gap is a hyphen misread, and is made a full stop (`colonsAsStops`), so that the rule above judges it.
+ * - A lone COLON, or a lone low quotation mark, in the middle of the gap is a hyphen misread, and is made a full stop (`hyphensAsStops`), so that the rule above judges it.
  *
  * Every reader of these marks asks here: `sewWords`, `sewHalves` (`misread-vowels.ts`), and `joinGaps` (`underlay-gap-join.ts`).
  *
@@ -39,13 +39,14 @@ export const endsWord = (before: string, after: string): boolean => between(befo
 const IN_THE_MIDDLE = 0.6;
 
 /**
- * The row's tokens, in x order, with each lone colon that stands in the middle of its gap made the full stop a misread hyphen is. A printed
- * colon stands close to the word it ends; a hyphen stands in the middle of the gap between two syllables (lane 188).
+ * The row's tokens, in x order, with each lone colon, or lone low quotation mark, that stands in the middle of its gap made the full stop a
+ * misread hyphen is. A printed colon stands close to the word it ends; a hyphen stands in the middle of the gap between two syllables (lane 188).
+ * A thick hyphen set low comes back as «„», which in print stands against the word it opens: «зе „ ле-ны-е» is «зе-ле-ны-е» (2026-12-25).
  */
-export function colonsAsStops(tokens: readonly Token[]): Token[] {
+export function hyphensAsStops(tokens: readonly Token[]): Token[] {
 	return tokens.map((mark, i) => {
 		const [before, after] = [tokens[i - 1], tokens[i + 1]];
-		if (mark.text.trim() !== ':' || !before || !after || !/\p{L}/u.test(before.text) || !/\p{L}/u.test(after.text)) return mark;
+		if (!/^[:„]$/u.test(mark.text.trim()) || !before || !after || !/\p{L}/u.test(before.text) || !/\p{L}/u.test(after.text)) return mark;
 		const [left, right] = [mark.x0 - before.x1, after.x0 - mark.x1];
 		const middle = left > mark.x1 - mark.x0 && right > 0 && Math.min(left, right) >= IN_THE_MIDDLE * Math.max(left, right);
 		return middle ? { ...mark, text: '.' } : mark;

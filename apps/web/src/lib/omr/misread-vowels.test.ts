@@ -151,4 +151,12 @@ describe('repairMisreadVowels: certain, or nothing', () => {
 		expect(cut.text).toBe('побед');
 		expect(cut.syms?.map((y) => y.x0)).toEqual([0, 1, 3, 4, 5]);
 	});
+
+	it('puts a long word right by its round letter where the count comes out exactly and no other word is near', () => {
+		const known = (w: string) => ['смотрит', 'моря', 'островок'].includes(w);
+		const at = (free: number, isKnown = known) => repairMisreadVowels(['мо-', 'ря', 'емот-', 'рит', 'ост-', 'ро-', 'вок'].map((s, i) => t(s, i * 20)), free, isKnown).repairs.map((r) => r.to);
+		expect(at(7)).toEqual(['смотрит']);
+		expect(at(6)).toEqual([]);
+		expect(at(7, (w) => known(w) || w === 'емотрим')).toEqual([]);
+	});
 });

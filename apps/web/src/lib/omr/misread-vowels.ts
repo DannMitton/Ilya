@@ -23,6 +23,8 @@
  * HALF A WORD PROVES NOTHING, so the halves are sewn first (`sewHalves`): «встре . чал» is «встречал», and never «ветре чал». A word at the
  * edge of a row that a hyphen carries on, and a word beside a long dash, are left alone. A comma ends a word: «люблю, как» holds no «люка».
  *
+ * A LONG WORD needs no wrong spelling (`roundInWhole`): it is one letter from no other word, and the change makes the count come out exactly.
+ *
  * A WORD IN PIECES WITH A LETTER WRONG is no word when it is sewn, so neither step reaches it: `roundRepair` does both at once, for a long word.
  *
  * WHAT IT DOES NOT DO: it moves no syllable, and a letter keeps its box. What it cannot settle stays as it was read, and the check on
@@ -34,7 +36,7 @@ import { countVowelLetters, VOWEL_LETTER } from '@ilya/dictionary';
 import type { Token } from './underlay-seat';
 import { rowWordSpans } from './underlay-tokens';
 import { wordKnown } from './underlay-language';
-import { colonsAsStops, endsWord } from './word-ends';
+import { hyphensAsStops, endsWord } from './word-ends';
 import { misreadEnding } from './misread-endings';
 import RUNS from './letter-runs.json';
 
@@ -226,6 +228,15 @@ function roundRepair(tokens: readonly Token[], span: readonly number[], word: st
 	return found.length === 1 && excess + countVowelLetters(found[0].to) - countVowelLetters(word) === 0 && !hasRival(word, found[0].to, isWord) ? found[0] : null;
 }
 
+/**
+ * The same change in a word the reader kept whole: «емотрит» is «смотрит». The spelling proves nothing («^ем» opens many words), so the other
+ * three witnesses must be as strong as `roundRepair` asks.
+ */
+const roundInWhole: Find = (tokens, at, word, excess, isWord) => {
+	const found = roundRepair(tokens, [...new Set(at.map((l) => l.token))], word, excess, isWord);
+	return found ? [found] : [];
+};
+
 /** The word without a capital vowel that stands inside it; and В read as Е before a whole word. */
 const neverPrinted: Find = (tokens, at, word, excess, isWord) => {
 	if (excess <= 0) return [];
@@ -273,7 +284,7 @@ function readings(tokens: readonly Token[], at: readonly At[], word: string, opt
  * agree with any of them. `sewn` is the words `sewHalves` made of two halves.
  */
 export function repairMisreadVowels(tokens: readonly Token[], free: number | readonly number[], isWord: (word: string) => boolean): { tokens: Token[]; repairs: LetterRepair[]; sewn: string[] } {
-	const halves = sewHalves(colonsAsStops(tokens), isWord);
+	const halves = sewHalves(hyphensAsStops(tokens), isWord);
 	const { sewn } = halves;
 	let now = halves.tokens;
 	const repairs: LetterRepair[] = [];
@@ -312,7 +323,7 @@ export function repairMisreadVowels(tokens: readonly Token[], free: number | rea
 			sewn.push(...pieced.sewn);
 		}
 	}
-	for (const find of [lookAlike, neverPrinted]) {
+	for (const find of [lookAlike, roundInWhole, neverPrinted]) {
 		for (let i = 0, spans = rowWordSpans(now); i < spans.length; i++) {
 			const excess = excessNow();
 			if (excess === 0) return { tokens: now, repairs, sewn };
