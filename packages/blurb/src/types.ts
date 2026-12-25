@@ -92,7 +92,7 @@ export interface TranscriptionFeatures {
   voiced?: boolean;
   finalDevoicing?: boolean;
   genitiveEnding?: boolean;
-  /** Step 10: ⟨г⟩ before ⟨к⟩ in мягк-, лёгк-, легк- is [x] (`lexical-gk.ts` in the phonology package; Grayson 2012 p. 17). */
+  /** ⟨г⟩ before ⟨к⟩ in мягк-, лёгк-, легк- is [x] (`lexical-gk.ts` in the phonology package; Grayson 2012 p. 240). */
   lexicalGk?: boolean;
   /** ⟨г⟩ before ⟨ч⟩ in легч-, мягч- is a hard [x] (`lexical-gk.ts` in the phonology package; Grayson 2012 p. 241). */
   lexicalGch?: boolean;

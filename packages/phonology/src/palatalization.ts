@@ -3,8 +3,10 @@
  * pp. 193, 206 to 211, 249 to 250; Derwing and Priestly 1980, pp. 76 to 87).
  *
  * Row 175 step 1 (brief r2, 2026-11-02). One function decides, for every
- * consonant of a word, whether it is soft and WHY. The log, the comments, and
- * the IPA all read this map; nothing re-derives softness from the IPA string.
+ * consonant of a word, whether it is soft and WHY. The IPA and the notes on
+ * each letter read this map. The vowel beside a consonant asks two things more
+ * (`transcribe.ts`, `isSoftBefore` and `isSoftAfter`): a cluster's own IPA,
+ * because the map is by letter, and the letter that writes the vowel.
  *
  * The rules Ilya implements, and nothing else:
  *
@@ -151,7 +153,7 @@ const VELARS = new Set(['к', 'г', 'х']);
 const LABIALS = new Set(['б', 'п', 'в', 'ф', 'м']);
 /**
  * Triggers of the н rule (the engine's dental set since before row 175): NOT ESTABLISHED that Grayson counts ц
- * so. ч and щ were added in row 175 step 4 (desk default): D&P 1980, p. 81 кончать; Grayson p. 209 silent. It is
+ * so (`docs/open-questions.md`). ч and щ were added in row 175 step 4 (desk default): D&P 1980, p. 81 кончать; Grayson p. 209 silent. It is
  * the authority row 175 already uses for ч as a dental trigger.
  */
 const N_TRIGGERS = new Set(['т', 'д', 'с', 'з', 'н', 'ц', 'ч', 'щ']);

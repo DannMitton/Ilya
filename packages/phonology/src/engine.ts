@@ -1,11 +1,10 @@
 /**
- * GraysonEngine — Phonological analysis engine for Russian lyric diction
+ * The engine that turns Russian words into sung IPA, under one name for the rest of the app.
  *
- * Implements the phonological rules from Craig Grayson's 2012 dissertation
- * "Russian Lyric Diction" — the sole phonological authority for Ilya.
- *
- * Extracted from prototype v6.0.114 (index.html, lines 6169–8202). The rules live in modules of their own, one subject each;
- * this file gathers them under one name for the rest of the app. `transcribe.ts` reads a word.
+ * It follows Craig Grayson's 2012 dissertation, "Russian Lyric Diction". Where the dissertation says nothing, the rule's own module
+ * names the source it uses instead (Derwing and Priestly 1980, in `palatalization.ts`). The rules live in modules of their own, one
+ * subject each; `transcribe.ts` reads a word, and `cross-word-voicing.ts` reads a line of them. What these rules decide must agree with
+ * the notes on each letter (`@ilya/blurb`) and with the tables in LEARN.
  *
  * @module @ilya/phonology
  */

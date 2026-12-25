@@ -12,10 +12,9 @@
  * - Curated gloss overrides for common words
  * - Truncation to word/character limits for display
  *
- * Design note: In the prototype, these functions read the global
- * `currentGlossLanguage`. In the extracted version, language is
- * an explicit parameter (default: 'en'). This makes the functions
- * pure and testable without global state.
+ * The language is a parameter (default: 'en'). The dictionary is not: the
+ * lookups read the one that `setDictionary` (`dictionary-store.ts`) was last
+ * given, so a test must load one first.
  */
 
 import { stripMarks, withoutAcute } from './word-marks';

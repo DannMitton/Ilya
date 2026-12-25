@@ -1,5 +1,5 @@
 /**
- * The short meanings of the little words that lean on a neighbour («в», «не», «же»), curated for the printed page (v5.11.10). They
+ * The short meanings of the little words that lean on a neighbour («в», «не», «же»), curated for the printed page. They
  * print in place of the dictionary's own entry, which lists every sense. Their sounds are `clitic-data.ts` of the phonology package,
  * and a test there keeps the two lists to the same words.
  */

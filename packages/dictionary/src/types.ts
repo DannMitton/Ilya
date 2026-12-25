@@ -22,7 +22,7 @@ export interface BilingualGloss {
  * long keys (stress, gloss, pos, lemma) in the expanded format.
  */
 export interface DictionaryEntry {
-  /** Stress index (0-based syllable index, or -1 for monosyllable, -2 for unknown) */
+  /** The stressed syllable, counted from 0; -1 where none is (a clitic, a letter's name). The engine's own two values are in `stress-values.ts` (`@ilya/phonology`). */
   stress?: number;
   s?: number;
   /** Gloss — may be a string, bilingual object, or absent */

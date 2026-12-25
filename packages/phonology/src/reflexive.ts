@@ -34,7 +34,7 @@
  *    consonant + ся or ь + ся (past -лся, -кся, -бся; 1st plural -мся;
  *    participle -хся; imperative -йся; 2nd singular -шься), except вся.
  * 4. A word the dictionary does not know and that ends in -юся is reflexive
- *    (DESK INFERENCE, Fable review amendment 2b): 8,623 of the 8,624 -юся
+ *    (an inference, `docs/open-questions.md`): 8,623 of the 8,624 -юся
  *    words in the dictionary are, the one exception is the name Люся, and
  *    clause 2 already keeps it soft. This is the archaic first person
  *    (моюся, боюся, молюся, томлюся). It applies p. 284 to a shape the

@@ -16,10 +16,6 @@
  * Data: The IPI data (identities, processes, implications) is loaded
  * from blurb-composer.json and injected via setBlurbData(). This keeps
  * the module independent of any loading mechanism.
- *
- * In the prototype, BlurbComposer and RuleRegistry were separate globals
- * with circular references. Here they are merged into one module with
- * clean function exports.
  */
 
 import type {
@@ -145,16 +141,10 @@ export function formatCitations(citations: string[]): string | null {
   return style.template.replace('{pages}', `${prefix} ${joined}${others.map((o) => `; ${o}`).join('')}`);
 }
 
-// ---------------------------------------------------------------------------
-// deriveRuleStandard — Standard rule derivation (vowel/consonant/sign)
-// ---------------------------------------------------------------------------
-
 /**
  * Derive rule name from transcription log features for standard
  * vowel, consonant, and sign types. Called by deriveRule() after
  * checking for assimilation and j-glide special cases.
- *
- * This was RuleRegistry.deriveRule() in the prototype.
  */
 export function deriveRuleStandard(
   features: TranscriptionFeatures,
@@ -233,10 +223,6 @@ export function deriveRuleStandard(
   return 'unknown';
 }
 
-// ---------------------------------------------------------------------------
-// deriveRule — Full rule derivation (assimilation + j-glide + standard)
-// ---------------------------------------------------------------------------
-
 /**
  * Derive the composer rule key from a transcription log entry.
  * Maps engine features to process keys for blurb-composer.json lookup.
@@ -245,7 +231,7 @@ export function deriveRuleStandard(
  * delegates to deriveRuleStandard() for vowel/consonant/sign rules.
  *
  * @param entry - A transcription log entry from the phonology engine
- * @returns The rule key (e.g., "pretonic", "soft", "final-devoicing")
+ * @returns The rule key (e.g., "pretonic", "stressed", "final-devoicing")
  */
 export function deriveRule(entry: TranscriptionLogEntry): string {
   const { features, char } = entry;
@@ -257,7 +243,7 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
   // Чайковский's ⟨й⟩, not read after the /i/ that ⟨а⟩ reduces to (Grayson p. 32; engine.ts, jAfterI).
   if (features?.silent && features?.jAfterI) return 'silent-j-after-i';
   if (features?.mergedDz) return 'merged-dz'; // Лао Цзы: the silent з voices the ц it merges into (Grayson p. 223)
-  // Step 10: the г of мягк-, лёгк-, легк- is [x] by the root, not by devoicing or by softening ([x] before a hard к, [xʲ] before a soft one).
+  // The г of мягк-, лёгк-, легк- is [x] by the root, not by devoicing or by softening ([x] before a hard к, [xʲ] before a soft one).
   if (features?.lexicalGk) return 'lexical-gk';
   // The г of легч-, мягч- before ч is a hard [x] by the root (Grayson p. 241), not by devoicing.
   if (features?.lexicalGch) return 'lexical-gch';
@@ -422,14 +408,10 @@ function clusterProcessNote(letters: string, ipa: string, kind = 'cluster'): Blu
   return { blurb: { en: note.en.template, fr: note.fr.template }, citation: note.en.citation ? formatCitations([note.en.citation]) : null, notable: true };
 }
 
-// ---------------------------------------------------------------------------
-// lookupBlurb — Blurb lookup with fallback
-// ---------------------------------------------------------------------------
-
 /**
  * Look up blurb data for a transcription log entry.
- * Falls back to a simple bilingual "char → ipa" if composition fails.
- * Always returns BilingualBlurb (never bare string) for consumer consistency.
+ * Falls back to a simple bilingual "char → ipa" if composition fails, so
+ * every letter on the word card has a line in both languages.
  */
 export function lookupBlurb(entry: TranscriptionLogEntry): BlurbResult {
   // русский's second ⟨с⟩, not read (Grayson p. 233): the engine logs it as its own silent entry, with the сс note.

@@ -10,9 +10,8 @@
  * to determine vowel reduction quality for each clitic relative to
  * the actual host word's stress position.
  *
- * The clitic inventory itself lives in `CLITIC_DATA` (clitic-data.ts)
- * (the authoritative single source of truth). This module imports
- * the derived Sets for O(1) classification lookups.
+ * The clitic inventory itself lives in `CLITIC_DATA` (clitic-data.ts).
+ * This module reads its `PROCLITICS`: only a word that leans forward makes a chain.
  *
  * Sources: Grayson 2012 "Russian Lyric Diction" pp. 248-257,
  * standard Russian pedagogical grammars.

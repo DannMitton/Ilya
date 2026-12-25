@@ -18,7 +18,7 @@ import type { RightBoundary } from './cross-word-voicing';
  * 2026-10-26 17:26 (brief N.198, step 1, part B). Read only by the voicing
  * branch. Stress, reduction, and boundaries do not read it. Keys are what
  * `cleanWord` holds: no punctuation and no hyphen, so «из-под» is «изпод».
- * NOT ESTABLISHED in Grayson: whether his "prepositions" take in these.
+ * NOT ESTABLISHED in Grayson: whether his "prepositions" take in these (`docs/open-questions.md`).
  */
 export const VOICING_PREPOSITIONS: ReadonlySet<string> = new Set([
   'вокруг', 'сквозь', 'близ', 'средь', 'изпод', 'вслед', 'вглубь', 'промеж',

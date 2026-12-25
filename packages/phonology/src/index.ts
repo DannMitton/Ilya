@@ -1,8 +1,8 @@
 /**
  * @ilya/phonology — Russian phonological analysis for lyric diction
  *
- * Implements Craig Grayson's 2012 dissertation "Russian Lyric Diction"
- * as the sole phonological authority.
+ * Follows Craig Grayson's 2012 dissertation "Russian Lyric Diction", and
+ * names its other sources where that says nothing.
  *
  * @example
  * ```ts

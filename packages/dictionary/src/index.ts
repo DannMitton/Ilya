@@ -47,7 +47,7 @@ export { wordTwin, markedTwin } from './word-twins';
 // The exact-word list: stresses nothing general finds, each with its source
 export { exactWord, correctedWord, CORRECTED_WORDS, EXACT_WORDS } from './exact-words';
 
-// Pre-1918 orthography normalisation (N.12)
+// Spelling from before the reform of 1917-1918
 // `modernisePreReform` is the intake entry point and returns one form or null.
 export {
   hasAbolishedLetter,

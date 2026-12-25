@@ -35,7 +35,6 @@ function normalizeEntry(entry: any, cleanWord: string, source: string): StressLo
     };
   }
 
-  // Single entry
   const rawGloss = entry.gloss ?? entry.g;
   return {
     stress: entry.stress ?? entry.s,

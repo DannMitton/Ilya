@@ -60,7 +60,6 @@ export function applyRegressiveVoicing(ipa: string): string {
   while (i < segments.length) {
     const seg = segments[i];
 
-    // If it's a vowel, just add it
     if (isIpaVowel(seg)) {
       result.push(seg);
       i++;

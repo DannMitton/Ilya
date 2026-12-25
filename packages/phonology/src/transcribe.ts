@@ -395,7 +395,7 @@ function passSilentTriggers(log: Log, silent: WordReading['silent']): void {
   }
 }
 
-/** The word as sung on its own, its last consonants devoiced (Grayson pp. 199-202). бог keeps its Church Slavonic /x/, /box/ (p. 144). */
+/** The word as sung on its own, its last consonants devoiced (Grayson pp. 199-202). бог keeps /x/, /box/ (p. 144): a Church Slavonic reading, for which no source is cited yet (`docs/open-questions.md`). */
 function devoiceFinal(word: string, ipa: string, syllables: SyllableData[], log: Log): string {
   if (!isBog(word) || !ipa.endsWith('ɡ')) return applyFinalDevoicing(ipa);
   const last = syllables[syllables.length - 1];

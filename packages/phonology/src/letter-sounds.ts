@@ -89,7 +89,7 @@ export function transcribeVowel(
 }
 
 // The sung form of a consonant, given its softness from the palatalization map.
-// The map is the only source of softness (palatalization.ts); nothing here re-derives it.
+// Softness comes from the map alone (`palatalization.ts`).
 export function transcribeConsonant(consonant: string, soft: boolean): string {
   consonant = consonant.toLowerCase();
   const base = CONSONANT_IPA[consonant] || consonant;

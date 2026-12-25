@@ -108,7 +108,6 @@ export function applyCrossWordAssimilation(words: BoundaryWord[]): void {
     const leftWord = words[i];
     const rightWord = words[i + 1];
 
-    // Skip hard boundaries
     if (leftWord.rightBoundary === 'hard') continue;
 
     const leftFinal = getFinalConsonant(leftWord.ipaSurface);
@@ -146,11 +145,8 @@ export function applyCrossWordAssimilation(words: BoundaryWord[]): void {
       leftWord.ipaSurface = applyDevoicingToFinal(leftWord.ipaSurface, leftFinal);
       leftWord.skipFinalDevoicing = true;
     } else if (isVoicedObstruent(effInitial) && isVoicedObstruent(leftFinal)) {
-      // N.13. Voiced obstruent before voiced obstruent: муж дома, нож брата,
-      // дождь был. Nothing changes segmentally, but the following voiced
-      // obstruent blocks the categorical final devoicing applied below.
-      // Without this the fall-through left skipFinalDevoicing false and
-      // :2221 devoiced a consonant that regressive assimilation protects.
+      // Voiced obstruent before voiced obstruent: муж дома, нож брата, дождь был. No sound changes, but the final devoicing
+      // applied to every other word below must pass this one by: the next word's consonant keeps it voiced.
       leftWord.skipFinalDevoicing = true;
     }
   }

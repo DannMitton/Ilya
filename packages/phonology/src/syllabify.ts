@@ -48,8 +48,8 @@ export function syllabify(word: string): string[] {
   return rawSyllables;
 }
 
-// Core open-syllable logic (Maximum Onset Principle)
-// This is the original syllabify, now renamed and called by the wrapper
+// A syllable ends at its vowel where it can: of the consonants before the next vowel, the last opens that vowel's syllable
+// and the rest close this one. `syllabify` protects the suffixes that are not divided so, and calls this for everything else.
 function syllabifyOpenSyllable(word: string): string[] {
   const chars = [...word];
   const syllables: string[] = [];

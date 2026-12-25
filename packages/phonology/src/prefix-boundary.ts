@@ -63,7 +63,7 @@ export interface LookAlikeRoot {
  * the rest are prefix + root, so a bare отч- would return them to soft. The
  * four stems below are the отч- words of the dictionary whose root is the
  * root of отец: отчий, отчим, отчизна, отчество. NOT ESTABLISHED: whether Dann
- * meant exactly these; the row 175 step 1 report lists what each stem matches.
+ * meant exactly these (`docs/open-questions.md`).
  */
 export const LOOK_ALIKE_ROOTS: readonly LookAlikeRoot[] = [
   { prefix: 'под', root: 'двиг', stems: ['подвиг'] },
