@@ -33,10 +33,9 @@ import {
 	type AccidentalDrawn,
 	type VocalLineEvent,
 } from '@ilya/score-parser';
-import { withCorrection, type CorrectionMap, type NoteCorrection } from './correction';
+import { withCorrection, type AccidentalForm, type CorrectionMap, type NoteCorrection } from './correction-record';
 
-/** The singer's bracket record, as `NoteCorrection.accidentalForm` stores it. */
-export type AccidentalForm = 'parens' | 'bare';
+export type { AccidentalForm };
 
 /** Put a record's form onto an event; the event itself where there is none. */
 export function withForm(ev: VocalLineEvent, form: AccidentalForm | undefined): VocalLineEvent {

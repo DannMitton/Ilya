@@ -24,14 +24,9 @@
  * staccato the reader wrote is not drawn and so is not what she sees.
  */
 import { drawsKindOn, type Articulation, type VocalLineEvent } from '@ilya/score-parser';
-import { withCorrection, type CorrectionMap, type NoteCorrection } from './correction';
+import { SINGER_MARKS, withCorrection, type CorrectionMap, type NoteCorrection, type NoteMarks, type SingerMark } from './correction-record';
 
-/** The four marks, in the order the Length row shows them. */
-export const SINGER_MARKS = ['staccato', 'tenuto', 'fermata', 'breath'] as const;
-export type SingerMark = (typeof SINGER_MARKS)[number];
-
-/** One note's marks, as the record stores them. */
-export type NoteMarks = Partial<Record<SingerMark, 'on' | 'off'>>;
+export { SINGER_MARKS, type NoteMarks, type SingerMark };
 
 /** The kind each mark is in the data and the drawing. */
 const KIND: Record<SingerMark, Articulation | 'fermata'> = {
