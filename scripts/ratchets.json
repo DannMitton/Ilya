@@ -79,6 +79,57 @@
         "apps/web/src/lib/score/slur-seat.ts"
       ],
       "why": "The arrival step must not load the pipeline."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/live.ts",
+      "only": [
+        "apps/web/src/lib/voice/engine/analyze.ts",
+        "apps/web/src/lib/voice/engine/capture-file.ts",
+        "apps/web/src/lib/voice/engine/clock.ts",
+        "apps/web/src/lib/voice/engine/detector.ts",
+        "apps/web/src/lib/voice/engine/errors.ts",
+        "apps/web/src/lib/voice/engine/extract.ts",
+        "apps/web/src/lib/voice/engine/live-debug.ts",
+        "apps/web/src/lib/voice/engine/mic-graph.ts",
+        "apps/web/src/lib/voice/engine/readiness.ts",
+        "apps/web/src/lib/voice/engine/session.ts",
+        "apps/web/src/lib/voice/engine/take-buffer.ts",
+        "apps/web/src/lib/voice/engine/types.ts"
+      ],
+      "why": "The sound stays on this device (`calib.mic.before`): the files that hold the microphone's audio import only these."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/mic-graph.ts",
+      "only": [
+        "apps/web/src/lib/voice/engine/errors.ts",
+        "apps/web/src/lib/voice/engine/live-debug.ts"
+      ],
+      "why": "The sound stays on this device (`calib.mic.before`): the files that hold the microphone's audio import only these."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/take-buffer.ts",
+      "only": [],
+      "why": "The sound stays on this device (`calib.mic.before`): the files that hold the microphone's audio import only these."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/live-debug.ts",
+      "only": [
+        "apps/web/src/lib/voice/engine/voice-log.ts"
+      ],
+      "why": "The sound stays on this device (`calib.mic.before`): the files that hold the microphone's audio import only these."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/voice-log.ts",
+      "only": [],
+      "why": "The sound stays on this device (`calib.mic.before`): the files that hold the microphone's audio import only these."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/capture-file.ts",
+      "importedOnlyBy": [
+        "apps/web/src/lib/voice/chart/stub-switch.ts",
+        "apps/web/src/lib/voice/engine/live.ts"
+      ],
+      "why": "The recorder is for the desk. No other file may bring it into the app."
     }
   ]
 }

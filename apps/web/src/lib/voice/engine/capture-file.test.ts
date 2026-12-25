@@ -5,7 +5,7 @@
  * one branch only).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { crc32, zipBytes, takeBase, holdCapture, heldCount, heldZip, clearHeld, setSungVowel, sungVowel, captureFileEnabled, panelFace, panelPickerLine, panelLastTakeLine, panelAddressLine, lastHeldPicker, PANEL_TAB_WIDTH_PX, PANEL_TAB_BOTTOM_PX } from './capture-file';
 import { measurePicker } from '../chart/measure-switch';
@@ -118,19 +118,7 @@ describe('the recorder is out of every build that does not set the flag', () => 
 		}
 	});
 
-	it('no other file in the app imports the recorder', () => {
-		const importers: string[] = [];
-		const walk = (dir: string) => {
-			for (const e of readdirSync(dir, { withFileTypes: true })) {
-				const p = join(dir, e.name);
-				if (e.isDirectory()) { if (e.name !== 'node_modules') walk(p); continue; }
-				if (!/\.(ts|svelte)$/.test(e.name) || /\.test\.ts$/.test(e.name)) continue;
-				if (/from\s+['"][^'"]*capture-file['"]/.test(readFileSync(p, 'utf8'))) importers.push(p.replace(/^.*\/src\//, 'src/'));
-			}
-		};
-		walk(join(__dirname, '../../..'));
-		expect(importers.sort()).toEqual(['src/lib/voice/chart/stub-switch.ts', 'src/lib/voice/engine/live.ts']);
-	});
+	// That no other file imports the recorder is a rule in `scripts/ratchets.json` (`importRules`).
 
 	it('vercel.json sets PUBLIC_RECORDER only inside a branch test, and no other build setting does', () => {
 		const v = JSON.parse(readFileSync(join(__dirname, '../../../../../../vercel.json'), 'utf8')) as { buildCommand: string };

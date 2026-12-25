@@ -5,9 +5,10 @@
  *   1. No source file under `voice/` or `components/Drawer/` (`.ts` and `.svelte`, tests excluded) names a way to reach the network. Raw text, no
  *      comment stripping: a comment that names one fails too, and its writer rewords it. `postMessage` is allowed: `live.ts` posts the audio
  *      worklet's chunks to the page with it, which is not the network.
- *   2. `live.ts`, the one file that holds the microphone's audio, imports only from `voice/engine/`, and only the modules listed here.
- *   3. The session's contract and the modules that carry a take's record out of the engine name no audio type, so the session hands out numbers,
+ *   2. The session's contract and the modules that carry a take's record out of the engine name no audio type, so the session hands out numbers,
  *      never audio.
+ *
+ * What `live.ts`, the one file that holds the microphone's audio, may import is a rule in `scripts/ratchets.json` (`importRules`).
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -39,20 +40,6 @@ describe('the sound stays on this device', () => {
 			for (const token of NETWORK) if (text.includes(token)) found.push(`${relative(LIB, f)}: ${token}`);
 		}
 		expect(found).toEqual([]);
-	});
-
-	it('live.ts and the modules it was split into import only these modules, all under voice/engine/', () => {
-		const importsOf = (file: string): string[] => {
-			const text = readFileSync(join(LIB, 'voice', 'engine', file), 'utf8');
-			const from = [...text.matchAll(/^(?:import|export)[^;]*?from\s+'([^']+)'/gms)].map((m) => m[1]);
-			const bare = [...text.matchAll(/^import\s+'([^']+)'/gm)].map((m) => m[1]);
-			return [...from, ...bare].sort();
-		};
-		expect(importsOf('live.ts')).toEqual(['./analyze', './capture-file', './clock', './detector', './errors', './extract', './live-debug', './mic-graph', './readiness', './session', './take-buffer', './types']);
-		expect(importsOf('mic-graph.ts')).toEqual(['./errors', './live-debug']);
-		expect(importsOf('take-buffer.ts')).toEqual([]);
-		expect(importsOf('live-debug.ts')).toEqual(['./voice-log']);
-		expect(importsOf('voice-log.ts')).toEqual([]);
 	});
 
 	it('the session’s contract and the take’s record name no audio type: the session hands out numbers, never audio', () => {
