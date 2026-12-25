@@ -205,12 +205,16 @@ describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:
 		'octave.readLowerVoiceType': ['These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice. To see the notes as printed, choose As written.', 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix. Pour voir les notes telles qu\u2019imprimées, choisissez «\u00a0Telle qu\u2019\u00e9crite\u00a0».'],
 		'octave.toForVoiceType': ['Where your voice sings it', 'Là où votre voix les chante'],
 		'octave.readLowerVoiceTypePrint': ['These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice.', 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix.'],
+		// Lane 195, a song that changes clef, for a low voice, drawn in bass clef. RULED by Dann 2026-12-25 03:58 UTC.
+		'octave.tradition': ['Notation tradition writes treble-clef notes for your voice that you are meant to sing an octave below their printed values.', 'La tradition veut que l\u2019on note en clé de sol, pour votre voix, des notes que vous devez chanter une octave sous leur hauteur imprimée.'],
+		'octave.atPitchBass': ['Ilya writes them at pitch on an F clef by default, unless you choose As written to restore their printed values.', 'Par défaut, Ilya les écrit à leur hauteur réelle, en clé de fa, à moins que vous ne choisissiez «\u00a0Telle qu\u2019écrite\u00a0» pour rétablir leur hauteur imprimée.'],
+		'octave.atPitchBassPrint': ['Ilya writes them at pitch on an F clef.', 'Ilya les écrit à leur hauteur réelle, en clé de fa.'],
 	};
 
 	/** Lane 195: a song read by its clefs. DRAFTS, waiting for Dann's ruling; once ruled, each moves into `RATIFIED` with its words. */
-	const DRAFTS = ['octave.trebleBarsLower', 'octave.trebleBarsHigher', 'octave.bassBarsLower', 'octave.bassBarsHigher', 'octave.seeAsPrinted'];
+	const DRAFTS = ['atPitchOttava', 'atPitchOttavaPrint', 'trebleFitsLower', 'trebleFitsHigher', 'bassFitsLower', 'bassFitsHigher', 'there', 'therePrint', 'chosenClef'].map((k) => `octave.${k}`);
 
-	it('carry the ratified words in both languages, and only these eight and the five drafts exist', () => {
+	it('carry the ratified words in both languages, and only these eleven and the nine drafts exist', () => {
 		for (const [key, [en, fr]] of Object.entries(RATIFIED)) {
 			expect(t(key, 'en'), key).toBe(en);
 			expect(t(key, 'fr'), key).toBe(fr);
@@ -221,7 +225,7 @@ describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:
 	it('take the typographic apostrophe, and no colon or guillemets, in French', () => {
 		for (const key of [...Object.keys(RATIFIED), ...DRAFTS]) {
 			// Lane 180: the voice-type note names the button « Telle qu’écrite » (ruled 2026-12-21), in guillemets with U+00A0 inside.
-			const fr = key === 'octave.readLowerVoiceType' || key === 'octave.seeAsPrinted' ? t(key, 'fr').replace('«\u00a0Telle qu\u2019\u00e9crite\u00a0»', '') : t(key, 'fr');
+			const fr = t(key, 'fr').replace('«\u00a0Telle qu\u2019\u00e9crite\u00a0»', '');
 			expect(fr, key).not.toMatch(/[:«»']/);
 		}
 		expect(t('octave.asWrittenState', 'fr')).toContain('\u2019');

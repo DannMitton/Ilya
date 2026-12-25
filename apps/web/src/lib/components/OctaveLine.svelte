@@ -23,7 +23,7 @@
 	 * must not take focus.
 	 */
 	import { t, type Language } from '$lib/i18n';
-	import { octaveSentenceKey } from '$lib/score/clef-choice';
+	import { octavePartKeys, octaveSentenceKey, type OctavePart } from '$lib/score/clef-choice';
 
 	interface Props {
 		language: Language;
@@ -32,7 +32,7 @@
 		/** Lane 180: 'voiceType' where no range is typed and a man's voice type asked for the octave. */
 		basis?: 'range' | 'voiceType';
 		/** Lane 195: the song changes clef, and only this clef's bars take the octave. */
-		part?: 'treble' | 'bass';
+		part?: OctavePart;
 		ontoggle?: () => void;
 		interactive?: boolean;
 	}
@@ -40,11 +40,10 @@
 	let { language, shift, applied, basis = 'range', part = undefined, ontoggle = undefined, interactive = true }: Props = $props();
 
 	const byType = $derived(basis === 'voiceType');
-	const sentence = $derived(t(octaveSentenceKey({ shift: applied ? shift : 0, basis, part }), language));
-	const byClef = $derived(applied && !!part);
-	const state = $derived(byClef ? `${sentence} ${t('octave.seeAsPrinted', language)}` : sentence);
-	// Paper has no As written button, so a note that names it prints without its last sentence (lanes 180 and 195).
-	const printState = $derived(!byClef && applied && shift < 0 && byType ? t('octave.readLowerVoiceTypePrint', language) : sentence);
+	const say = (keys: string[]) => keys.map((k) => t(k, language)).join(' ');
+	const state = $derived(applied && part ? say(octavePartKeys(part, false)) : say([octaveSentenceKey({ shift: applied ? shift : 0, basis })]));
+	// Paper has no As written button, so a note that names it prints without those words (lanes 180 and 195).
+	const printState = $derived(applied && part ? say(octavePartKeys(part, true)) : applied && shift < 0 && byType ? t('octave.readLowerVoiceTypePrint', language) : state);
 	const tap = $derived(t(applied ? 'octave.toAsWritten' : byType ? 'octave.toForVoiceType' : 'octave.toForRange', language));
 </script>
 

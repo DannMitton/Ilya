@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,495 keys.
+   This file holds 1,502 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -56,7 +56,7 @@
    meta.          15  lib/components/Drawer/MetadataFields.svelte, lib/components/Paper/TitleHeader.svelte
    notation.      16  lib/score/CorrectionSurface.svelte, lib/score/ParensCell.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
-   octave.        13  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
+   octave.        20  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    pacifier.      16  lib/voice/capture-ritual.svelte.ts
    paper.          5  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
@@ -1601,12 +1601,22 @@ const strings: Record<string, Record<Language, string>> = {
 	'octave.toForRange': { en: 'Read for your range', fr: 'Lire pour votre étendue' },
 	// Lane 180: a man's voice type with no range typed. Both RULED by Dann 2026-12-21 22:13 UTC.
 	'octave.readLowerVoiceType': { en: 'These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice. To see the notes as printed, choose As written.', fr: 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix. Pour voir les notes telles qu\u2019imprimées, choisissez «\u00a0Telle qu\u2019écrite\u00a0».' },
-	// Lane 195: a song that changes clef, where only one clef's bars take the octave (the Varangian Guest and its chorus). `seeAsPrinted` follows on screen; paper has no As written button and leaves it out. DRAFT, not yet ruled by Dann.
-	'octave.trebleBarsLower': { en: 'Your voice sings treble-clef bars an octave below the print, so Ilya writes them there.', fr: 'Votre voix chante les mesures en clé de sol une octave sous la page imprimée, et Ilya les écrit donc à cette hauteur.' },
-	'octave.trebleBarsHigher': { en: 'Your voice sings treble-clef bars an octave above the print, so Ilya writes them there.', fr: 'Votre voix chante les mesures en clé de sol une octave au-dessus de la page imprimée, et Ilya les écrit donc à cette hauteur.' },
-	'octave.bassBarsLower': { en: 'Your voice sings bass-clef bars an octave below the print, so Ilya writes them there.', fr: 'Votre voix chante les mesures en clé de fa une octave sous la page imprimée, et Ilya les écrit donc à cette hauteur.' },
-	'octave.bassBarsHigher': { en: 'Your voice sings bass-clef bars an octave above the print, so Ilya writes them there.', fr: 'Votre voix chante les mesures en clé de fa une octave au-dessus de la page imprimée, et Ilya les écrit donc à cette hauteur.' },
-	'octave.seeAsPrinted': { en: 'To see them as printed, choose As written.', fr: 'Pour les voir telles qu\u2019imprimées, choisissez «\u00a0Telle qu\u2019écrite\u00a0».' },
+	// Lane 195: a song that changes clef, where only one clef's bars take the octave (the Varangian Guest and its chorus). Two sentences: which notes,
+	// then where Ilya writes them. Paper has no As written button, so each second sentence has a `Print` form without it.
+	// A low voice, drawn in bass clef: RULED by Dann 2026-12-25 03:58 UTC, EN and FR (`tradition`, then `atPitchBass`).
+	'octave.tradition': { en: 'Notation tradition writes treble-clef notes for your voice that you are meant to sing an octave below their printed values.', fr: 'La tradition veut que l\u2019on note en clé de sol, pour votre voix, des notes que vous devez chanter une octave sous leur hauteur imprimée.' },
+	'octave.atPitchBass': { en: 'Ilya writes them at pitch on an F clef by default, unless you choose As written to restore their printed values.', fr: 'Par défaut, Ilya les écrit à leur hauteur réelle, en clé de fa, à moins que vous ne choisissiez «\u00a0Telle qu\u2019écrite\u00a0» pour rétablir leur hauteur imprimée.' },
+	'octave.atPitchBassPrint': { en: 'Ilya writes them at pitch on an F clef.', fr: 'Ilya les écrit à leur hauteur réelle, en clé de fa.' },
+	// The other cases, in the same voice. DRAFT, not yet ruled by Dann.
+	'octave.atPitchOttava': { en: 'Ilya writes them at pitch by default, with a small 8 below the treble clef, unless you choose As written to restore their printed values.', fr: 'Par défaut, Ilya les écrit à leur hauteur réelle, avec un petit 8 sous la clé de sol, à moins que vous ne choisissiez «\u00a0Telle qu\u2019écrite\u00a0» pour rétablir leur hauteur imprimée.' },
+	'octave.atPitchOttavaPrint': { en: 'Ilya writes them at pitch, with a small 8 below the treble clef.', fr: 'Ilya les écrit à leur hauteur réelle, avec un petit 8 sous la clé de sol.' },
+	'octave.trebleFitsLower': { en: 'The notes printed in treble clef fit your range better an octave lower.', fr: 'Les notes imprimées en clé de sol conviennent mieux à votre étendue une octave plus bas.' },
+	'octave.trebleFitsHigher': { en: 'The notes printed in treble clef fit your range better an octave higher.', fr: 'Les notes imprimées en clé de sol conviennent mieux à votre étendue une octave plus haut.' },
+	'octave.bassFitsLower': { en: 'The notes printed in bass clef fit your range better an octave lower.', fr: 'Les notes imprimées en clé de fa conviennent mieux à votre étendue une octave plus bas.' },
+	'octave.bassFitsHigher': { en: 'The notes printed in bass clef fit your range better an octave higher.', fr: 'Les notes imprimées en clé de fa conviennent mieux à votre étendue une octave plus haut.' },
+	'octave.there': { en: 'Ilya writes them there by default, unless you choose As written to restore their printed values.', fr: 'Par défaut, Ilya les écrit à cette hauteur, à moins que vous ne choisissiez «\u00a0Telle qu\u2019écrite\u00a0» pour rétablir leur hauteur imprimée.' },
+	'octave.therePrint': { en: 'Ilya writes them there.', fr: 'Ilya les écrit à cette hauteur.' },
+	'octave.chosenClef': { en: 'The clef you chose sets the notes printed in treble clef an octave lower.', fr: 'La clé que vous avez choisie place les notes imprimées en clé de sol une octave plus bas.' },
 	'octave.toForVoiceType': { en: 'Where your voice sings it', fr: 'Là où votre voix les chante' },
 	// The same note on paper (coordinator, 2026-12-21 22:34 UTC): its last sentence names a button paper lacks, so print leaves it out. Screen wording untouched.
 	'octave.readLowerVoiceTypePrint': { en: 'These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice.', fr: 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix.' },

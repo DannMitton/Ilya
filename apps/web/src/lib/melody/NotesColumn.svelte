@@ -18,6 +18,7 @@
 	import type { NotesMeasure, NotesSheet } from './notes-pages';
 	import OctaveLine from '$lib/components/OctaveLine.svelte';
 	import type { Language } from '$lib/i18n';
+	import type { OctavePart } from '$lib/score/clef-choice';
 
 	interface Withheld {
 		heading: string;
@@ -29,7 +30,7 @@
 	interface Props {
 		withheld: Withheld | null;
 		/** Row 47: the quiet octave line, or null where no shift applies. */
-		octave: { shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType'; part?: 'treble' | 'bass' } | null;
+		octave: { shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType'; part?: OctavePart } | null;
 		language: Language;
 		/** Row 47: the line's tap. */
 		ontoggleoctave?: () => void;

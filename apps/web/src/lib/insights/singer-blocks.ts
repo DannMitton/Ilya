@@ -14,6 +14,7 @@ import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
 import { fillVoiceType } from '$lib/voice/voiceTypes';
 import { placeholderCommentSentence, placeholderTurnsSentence } from '$lib/analysis/placeholder-line';
+import type { OctavePart } from '$lib/score/clef-choice';
 import type { Run } from './comment-sources';
 import type { RenderedComment } from './comment-text';
 import { readingList } from './further-reading';
@@ -73,7 +74,7 @@ export type Block =
 	/* `link` (row 48): the "Change the tempo" label that follows the phonation sentence, set as a tap that opens the tempo control. */
 	| { kind: 'prose'; heading?: string; text: string; small?: boolean; link?: string }
 	/** Row 47: the quiet octave line, directly under the phonation sentence. `shift` is the direction the range asks for; `applied` is whether it is. */
-	| { kind: 'octave'; heading?: string; shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType'; part?: 'treble' | 'bass' }
+	| { kind: 'octave'; heading?: string; shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType'; part?: OctavePart }
 	/** One block per work cited (Further reading, 2026-11-03): its full reference once, then one line per topic it is cited for. */
 	| { kind: 'endnote'; heading?: string; teacher?: string; /** The topic the whole list serves, printed once after the teacher line (`readingList`). */ sharedTopic?: string; reference: Run[]; topics: Run[][] }
 	/** QUEUE row 79: the page's notes, once, at the end: the numbered footnote (HTML from i18n), then the method line. */
@@ -111,7 +112,7 @@ export interface BlockInputs {
 	pitchOf: (r: RenderedComment) => string;
 	phonationHeadline: string | null;
 	/** Row 47: set only where the singer's range would shift the voice line, else absent or null. */
-	octave?: { shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType'; part?: 'treble' | 'bass' } | null;
+	octave?: { shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType'; part?: OctavePart } | null;
 	/** Row 48: the label of the tap that opens the tempo control, drawn after the phonation sentence. Absent draws none. */
 	tempoLink?: string | null;
 	untrustedLine: string | null;
