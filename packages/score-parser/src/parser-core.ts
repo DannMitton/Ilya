@@ -9,7 +9,7 @@
  * how verses are numbered, how an elision is marked, and what an empty score holds.
  */
 import { fracCompare } from './fraction';
-import type { Fraction, Measure, ParseWarning, SyllableInfo, VocalLineEvent } from './types';
+import type { Fraction, Measure, ParsedScore, ParseWarning, SyllableInfo, VocalLineEvent } from './types';
 
 /** The vocal part's place among the parts: the first that carries lyrics, or the first part, with the warning each case owes. */
 export function chooseVocalPart(partHasLyrics: readonly boolean[], warnings: ParseWarning[]): number {
@@ -25,6 +25,22 @@ export function chooseVocalPart(partHasLyrics: readonly boolean[], warnings: Par
 		});
 	}
 	return withLyrics[0];
+}
+
+/** A score with nothing in it, for a file that cannot be read: the result carries the error beside it. */
+export function emptyScore(source: ParsedScore['source']): ParsedScore {
+	return {
+		source,
+		vocalPart: { partId: '', partName: '' },
+		measures: [],
+		keySignatures: [],
+		clefs: [],
+		timeSignatures: [],
+		tempoMarkings: [],
+		tempoWords: [],
+		metricModulations: [],
+		vocalLine: [],
+	};
 }
 
 /** A fresh id for a syllable. */

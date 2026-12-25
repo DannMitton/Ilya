@@ -79,7 +79,7 @@ import type {
 	WorkMetadata,
 } from './types';
 import { adoptPickupMeter } from './pickup';
-import { accountForLength, assignWordContexts, chooseVocalPart, keepVerses, syllableId } from './parser-core';
+import { accountForLength, assignWordContexts, chooseVocalPart, emptyScore, keepVerses, syllableId } from './parser-core';
 import { addFrac, frac, fracCompare, subFrac, ZERO } from './fraction';
 import { isNoteBase, NOTE_VALUES } from './note-values';
 import { isStep } from './pitch';
@@ -213,7 +213,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 
 		const fail = (code: ParseError['code'], message: string): ParseResult => {
 			errors.push({ code, message, fatal: true });
-			return { score: emptyScore(), warnings, errors };
+			return { score: emptyScore({ format: 'musicxml', origin: resolveOrigin('') }), warnings, errors };
 		};
 
 		// 1. Resolve the document root to an XmlEl.
@@ -915,9 +915,7 @@ function readMetricModulation(
 
 	// Children in document order: beat-unit [beat-unit-dot...] beat-unit [beat-unit-dot...]
 	const beats: Array<{ base: NoteBase; dots: number }> = [];
-	const kids = metronome.children;
-	for (let i = 0; i < kids.length; i++) {
-		const child = kids[i];
+	for (const child of kids(metronome)) {
 		if (child.tagName === 'beat-unit') {
 			const v = textOf(child).trim();
 			if (!isNoteBase(v)) return undefined;
@@ -983,18 +981,4 @@ function resolveOrigin(software: string): SourceOrigin {
 	if (software.includes('pdftomusic')) return 'pdftomusic-pro-musicxml-from-vector-pdf';
 	if (software.includes('musescore')) return 'musescore-cli-musicxml-from-mscz';
 	return 'musicxml-direct';
-}
-
-function emptyScore(): ParsedScore {
-	return {
-		source: { format: 'musicxml', origin: resolveOrigin('') },
-		vocalPart: { partId: '', partName: '' },
-		measures: [],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
-		tempoWords: [],
-		metricModulations: [],
-		vocalLine: [],
-	};
 }

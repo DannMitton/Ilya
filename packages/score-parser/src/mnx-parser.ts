@@ -71,7 +71,7 @@ import type {
 	VocalLineEvent,
 } from './types';
 import { adoptPickupMeter } from './pickup';
-import { accountForLength, assignWordContexts, chooseVocalPart, keepVerses, syllableId } from './parser-core';
+import { accountForLength, assignWordContexts, chooseVocalPart, emptyScore, keepVerses, syllableId } from './parser-core';
 import { addFrac, frac, mulFrac, ZERO } from './fraction';
 import { isNoteBase, noteLength } from './note-values';
 import { isStep } from './pitch';
@@ -219,7 +219,7 @@ export class MnxScoreParser implements ScoreParser {
 
 		const fail = (code: ParseError['code'], message: string): ParseResult => {
 			errors.push({ code, message, fatal: true });
-			return { score: emptyScore(mnxInput), warnings, errors };
+			return { score: emptyScore(sourceOf(mnxInput)), warnings, errors };
 		};
 
 		// 1. Structural validation. A missing or non-object document, or a
@@ -975,20 +975,8 @@ function forEachEvent(part: MnxPart, visit: (item: MnxContentItem) => void): voi
 	}
 }
 
-/** A minimal, honest empty score for the fatal-error path. */
-function emptyScore(input: MnxScoreInput): ParsedScore {
-	const fromMusx = typeof input.sourcePath === 'string' && input.sourcePath.toLowerCase().endsWith('.musx');
-	return {
-		source: {
-			format: 'mnx',
-			origin: fromMusx ? 'denigma-mnx-from-musx' : 'mnx-direct'
-		},
-		vocalPart: { partId: '', partName: '' },
-		measures: [],
-		keySignatures: [],
-		clefs: [],
-		timeSignatures: [],
-		tempoMarkings: [],
-		vocalLine: [],
-	};
+/** Which program the score came from: a .musx file reaches here through denigma. */
+function sourceOf(input: MnxScoreInput): ParsedScore['source'] {
+	const fromMusx = input.sourcePath?.toLowerCase().endsWith('.musx');
+	return { format: 'mnx', origin: fromMusx ? 'denigma-mnx-from-musx' : 'mnx-direct' };
 }
