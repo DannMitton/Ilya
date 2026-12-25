@@ -20,15 +20,12 @@
 import { analyzeScore, type VowelResolver } from './overlay-engine';
 import { renderAnalyzedStaff, type StaffRenderOptions } from './staff-renderer';
 import { PARENS_GLYPHS, prepareSmuflFont, REQUIRED_GLYPHS, type PreparedSmuflFont } from './smufl-metadata';
+import { NOTE_VALUES } from './note-values';
 import type { Fraction, NoteBase, ParsedScore, Pitch, TieInfo, TupletInfo, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 const frac = (n: number, d: number): Fraction => ({ numerator: n, denominator: d });
-const DUR: Record<NoteBase, Fraction> = {
-  breve: frac(2, 1), whole: frac(1, 1), half: frac(1, 2), quarter: frac(1, 4), eighth: frac(1, 8),
-  '16th': frac(1, 16), '32nd': frac(1, 32), '64th': frac(1, 64), '128th': frac(1, 128),
-};
 
 /**
  * Reset per `demoScore()` call, then read by `renderDemo()`. A demo-only
@@ -39,7 +36,7 @@ const DUR: Record<NoteBase, Fraction> = {
 let lastIpaPreview: Map<string, string> = new Map();
 
 function note(id: string, measureIndex: number, pos: Fraction, pitch: Pitch | null, base: NoteBase, verses?: [string, string], tuplet?: TupletInfo, sylType: 'whole' | 'start' | 'middle' | 'end' = 'whole', tied?: TieInfo): VocalLineEvent {
-  const plain = DUR[base];
+  const plain = NOTE_VALUES[base];
   const fraction = tuplet
     ? { numerator: plain.numerator * tuplet.normalNotes, denominator: plain.denominator * tuplet.actualNotes }
     : plain;
