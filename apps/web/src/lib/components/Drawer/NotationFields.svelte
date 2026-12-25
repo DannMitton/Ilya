@@ -16,8 +16,6 @@
 		showStressDiacritics: boolean;
 		openSyllabification: boolean;
 		language: Language;
-		/** The hue of an engaged switch: sage, on both of Studio's documents, because nothing in the drawer changes when the singer turns the page. */
-		accent?: string;
 		onnotationchange: (prefs: NotationPreferences) => void;
 		onstressdiacriticschange: (value: boolean) => void;
 		onopensyllabificationchange: (value: boolean) => void;
@@ -33,7 +31,6 @@
 		showStressDiacritics,
 		openSyllabification,
 		language,
-		accent = 'var(--sage)',
 		onnotationchange,
 		onstressdiacriticschange,
 		onopensyllabificationchange,
@@ -65,7 +62,7 @@
 	]);
 </script>
 
-<div class="station cosmetic-section" style="--notation-accent: {accent}">
+<div class="station cosmetic-section">
 	<StationHeader
 		label={t('cosmetic.heading', language)}
 		expanded={expanded}
@@ -95,13 +92,6 @@
 </div>
 
 <style>
-	/* N.65 ship one. THE LABEL RECIPE IS NOT HERE ANY MORE. It is
-	   `StationHeader.svelte`, the drawer's one owner for a station label,
-	   and this component's two differences went with it: the accent is that
-	   component's `accent` prop, and the collapsed no-gap variant is its
-	   `tight` prop. The reason for the no-gap case is unchanged and is
-	   recorded there. */
-
 	.cosmetic-section {
 		margin-top: 0;
 	}
@@ -167,8 +157,9 @@
 		transition: background 0.15s ease;
 	}
 
+	/* Sage on both of Studio's documents, because nothing in the drawer changes when the singer turns the page. */
 	.toggle-switch.active {
-		background: var(--notation-accent, var(--sage));
+		background: var(--sage);
 	}
 
 	.toggle-thumb {

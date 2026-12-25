@@ -1233,13 +1233,12 @@
 						/>
 					{/if}
 				{/snippet}
-</AnalysisStation>
+			</AnalysisStation>
 			<NotationFields
 				{notationPrefs}
 				{showStressDiacritics}
 				openSyllabification={doc.openSyllabification}
 				{language}
-				accent="var(--sage)"
 				onnotationchange={handleNotationChange}
 				onstressdiacriticschange={handleStressDiacriticsChange}
 				onopensyllabificationchange={handleOpenSyllabificationChange}

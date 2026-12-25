@@ -161,22 +161,14 @@
 		/* The pill is the family's jewel step, white on it (row 165). Guide alone
 		   keeps its hairline. The five values live in app.css. */
 		background: var(--tab-jewel);
+		position: relative;
 	}
 
 	.tab-guide .lang-pill {
 		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
 	}
 
-	/* Hover is NOT ruled by the brief and this is the smallest thing that
-	   invents nothing. The pair's hover drew an underline in the band's own
-	   hue; that colour cannot survive here, because on Guide the chip IS
-	   the band and the underline would vanish. So the underline stays and
-	   takes the text's own white, which is one declaration for all four and
-	   already measured against every chip. */
 	/* A 44 px tall hit area, invisible, inside the header's own height. */
-	.lang-pill {
-		position: relative;
-	}
 	.lang-pill::after {
 		content: '';
 		position: absolute;
@@ -186,6 +178,7 @@
 		right: min(0px, calc(50% - 22px));
 	}
 
+	/* The underline takes the text's own white: in the band's hue it would vanish on GUIDE, where the pill is the band. */
 	.lang-pill:hover {
 		text-decoration: underline;
 		text-decoration-thickness: 2px;
