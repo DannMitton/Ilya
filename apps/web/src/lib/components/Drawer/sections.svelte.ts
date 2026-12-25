@@ -351,20 +351,13 @@ export class SectionSet {
 	readonly #unpersisted: ReadonlySet<string>;
 
 	/**
-	 * ONE OPEN STATION AT A TIME. N.108 increment 1, ruled 2026-09-02: on a
-	 * phone "one at a time; opening a second closes the first."
+	 * One open station at a time, on a phone (Dann 2026-09-02): "one at a time; opening a second closes the first."
 	 *
-	 * A FIELD RATHER THAN A CONSTRUCTOR OPTION, because the answer changes
-	 * under the singer: a desk rotated, a window narrowed, and `+page.svelte`'s
-	 * `checkMobile` is the one owner of the 767 px rule. It sets this on the
-	 * same line it sets `phoneLayout`. The table of contents' instance never
-	 * touches it and stays at `false`, which is what it has always done.
+	 * A field and not a constructor option, because the answer changes under the singer when a desk is rotated or a window
+	 * narrowed: the page sets it with `phoneLayout`. The table of contents never sets it.
 	 *
-	 * NARROWING DOES NOT CLOSE ANYTHING. A desktop singer with three stations
-	 * open who drags the window under 768 keeps all three until the next
-	 * toggle, which then leaves one. Closing two of them on a resize would be
-	 * the drawer rearranging itself under the hand, which is the thing the
-	 * whole item forbids.
+	 * Narrowing closes nothing. A singer with three stations open who drags the window under 768 keeps all three until the
+	 * next toggle, which leaves one: closing two on a resize would rearrange the drawer under the hand.
 	 */
 	exclusive = $state(false);
 

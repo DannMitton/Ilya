@@ -21,15 +21,8 @@ export async function waitForDictionary(page: Page): Promise<void> {
 }
 
 /**
- * Type text into the intake and wait for the transcription to appear.
- *
- * THERE IS NO TRANSCRIBE BUTTON ANY MORE. `handleTranscribe` was removed
- * 2026-09-16 (N.145); see the comment at apps/web/src/routes/+page.svelte
- * ("yes, remove the button"). Typing now transcribes itself: `joinText`
- * (+page.svelte) transcribes at once on paste and after a short quiet
- * pause (`QUIET_MS`) while typing. `.fill()` fires an `input` event, which
- * the field's `oninput` reads with `arrivalOf(e)`, so we simply wait out the
- * debounce by waiting for the first word to render.
+ * Type text into the intake and wait for the transcription to appear. Typing transcribes itself, at once on a paste and
+ * after a quiet pause (`QUIET_MS`) while typing, so this waits for the first word to render.
  */
 export async function transcribe(page: Page, text: string): Promise<void> {
 	const textarea = page.locator('textarea.text-input');

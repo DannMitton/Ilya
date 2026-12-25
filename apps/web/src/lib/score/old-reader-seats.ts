@@ -225,11 +225,11 @@ export function scaleOf(gaps: readonly number[]): Scale | null {
 }
 
 /**
- * The re-key as `applyArrival` runs it, before the merge counts orphans: by
+ * The re-key as an arrival runs it, before the merge counts orphans: by
  * order first, and only where that leaves a seat, with homr's page positions
  * read from the arrived reading. Prints the console line.
  *
- * SYNCHRONOUS UNLESS IT MUST READ. A plain restore, and every song with no old
+ * Synchronous unless it must read. A plain restore, and every song with no old
  * name, returns at once, so the caller reaches the merge in the same tick and
  * no effect runs on the map in between. Only a bar the order rule left makes it
  * a promise. That never rejects: a reading that cannot be read gives no

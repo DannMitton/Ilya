@@ -1,10 +1,6 @@
 /**
- * The keyboard, moved out of `+page.svelte` by the audit's phase 4, slice 6
- * (2026-10-15). These pin the behaviour the page had at `14e2ff8`: the field
- * guard comes first, Undo and Redo run with no cursor and leave an
- * empty stack alone, the music keys stand down when
- * `LoupePanel.musicKeys` is false, and a key the surface does not
- * claim is not prevented.
+ * The keyboard: the field guard comes first, Undo and Redo run with no cursor and leave an empty stack alone, the music keys
+ * stand down when `LoupePanel.musicKeys` is false, and a key the surface does not claim is not prevented.
  *
  * Every dependency is a spy, so each test names exactly which one was called.
  */

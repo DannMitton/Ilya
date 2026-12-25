@@ -1,9 +1,8 @@
 <script lang="ts">
 	/**
 	 * The small ⟨ё⟩ at the foot of a letter's tile in the word card: press it to read a printed ⟨е⟩ as ⟨ё⟩, or back.
-	 * Moved out of `InspectorPanel.svelte` in lane 192. It was a span inside the letter's own button, which a keyboard could
-	 * not reach and a screen reader does not look into; it stands beside that button now, at the same place on the tile, and
-	 * takes the Tab stop after its letter.
+	 * It stands beside the letter's button and not inside it, where a keyboard could not reach it and a screen reader would
+	 * not look, and it takes the Tab stop after its letter.
 	 */
 	interface Props {
 		/** The letter is read as ⟨ё⟩ now. */

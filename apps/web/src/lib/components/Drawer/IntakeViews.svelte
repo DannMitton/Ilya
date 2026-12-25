@@ -252,7 +252,7 @@
 		oninput(tidy, 'paste');
 	}
 
-	/* N.145, 2026-09-16: Cmd+Enter skips the quiet pause (`flushText`). */
+	/* Cmd+Enter skips the quiet pause. */
 	function onKeydown(e: KeyboardEvent): void {
 		if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
 			e.preventDefault();

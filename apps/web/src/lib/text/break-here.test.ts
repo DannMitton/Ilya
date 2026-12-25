@@ -1,10 +1,9 @@
 /**
- * N.194 r5, step 4: the Loupe's break button, on the pipeline's own output and the real undo wiring.
+ * The Loupe's break button, on the pipeline's own output and the real undo wiring.
  *
- * There is no page here. The harness is a plain document, the real `CorrectionCursor`, the real
- * `createUndoHistory`, and a `setLyrics` that does what the page's does to the things these tests read
- * (sets the text, re-runs the pipeline, advances the seated text). It does NOT run `transcribeText`'s re-seat,
- * so "the seats follow" is proved by re-seating from scratch on the new lines and comparing keys and origins.
+ * There is no page here. The harness is a plain document, the real `CorrectionCursor`, the real `createUndoHistory`, and a
+ * `setLyrics` that sets the text, runs the pipeline again, and advances the seated text. It does not run the re-seat, so "the
+ * seats follow" is proved by re-seating from scratch on the new lines and comparing keys and origins.
  * Reads `LoupePlacementRow.svelte` as text, for the pill's two strings.
  */
 import { beforeAll, describe, expect, it } from 'vitest';

@@ -31,7 +31,7 @@ export interface BreakInput {
 	text: string;
 	/** The transcription of that text (`lines`), not the score's own queue. */
 	lines: readonly LineData[];
-	/** The slot queue the Loupe draws (`slotQueue`): the jump reads this, not a second walk of the words. */
+	/** The slots the Loupe draws: the jump reads this, not a second walk of the words. */
 	slots: readonly Slot[];
 	/** `doc.pairings`. */
 	pairings: PairingMap;

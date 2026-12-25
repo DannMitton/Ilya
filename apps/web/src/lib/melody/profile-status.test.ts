@@ -4,8 +4,7 @@ import type { Vowel } from '$lib/voice/engine/types';
 import { listSep } from '$lib/phrasing';
 import { statusLineFor } from './profile-status';
 
-// Pins the words moved out of `MarkupPane.svelte` (N.94 slice 1 addendum): the
-// same strings the pane drew before the move.
+// Pins the words MELODY prints under the title.
 const SEVEN: Vowel[] = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'];
 const set = (sampledCount: number) => ({ sampledCount, personal: true, core: SEVEN });
 const below = (sampledCount: number, core: Vowel[]) => ({ sampledCount, personal: false, core });

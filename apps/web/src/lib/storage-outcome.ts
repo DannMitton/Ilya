@@ -3,13 +3,7 @@
  * profiles all answer in these words.
  */
 
-/**
- * Why a save or a load did not do what it was asked to.
- *
- * `quota-exceeded` and `write-failed` are `savePairings`' own two reasons
- * (in `pairings.ts`), kept verbatim so the drawer's existing quota
- * branch, `handleExport` in `+page.svelte`, keeps working unchanged.
- */
+/** Why a save or a load did not do what it was asked to. */
 export type FailureReason =
 	| 'no-storage'
 	| 'quota-exceeded'

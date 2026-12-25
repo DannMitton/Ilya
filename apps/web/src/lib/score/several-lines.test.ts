@@ -18,7 +18,7 @@ beforeAll(loadShardDictionary, 60_000);
 const syllables = (m: PairingMap) => Object.values(m).filter((p) => p.kind === 'syllable');
 const switches = { openSyllabification: false, reconstitution: false };
 
-/** The arrival's seat on a Lyrics of several lines: the fold, the word seat, the fold again, then the re-key (`seatFilledPoem`). */
+/** The arrival's seat on a Lyrics of several lines: the fold, the word seat, the fold again, then the re-key. */
 function arrive(score: Awaited<ReturnType<typeof loadFixture>>, lines: ReturnType<typeof processText>): PairingMap {
 	const folded = seatCliticFolds(score, {});
 	const seated = seatScoreWords(score, folded, lines).map;

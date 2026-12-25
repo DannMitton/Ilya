@@ -3,7 +3,7 @@
  *
  * Until `underlay@8`, a syllable with no note was glued onto its neighbour's note, and the arrival step then pushed every later
  * syllable one note late. A new scan no longer does that, but a saved song keeps the placements it was saved with, because a
- * restore must never question what the singer did (`+page.svelte`, `applyArrival`). So the saved song would stay wrong.
+ * restore must never question what the singer did (`ScoreArrival`). So the saved song would stay wrong.
  *
  * THE TEST: is anything in the words the singer's? The kept reading is still beside the song when the scan is read again, so the
  * earlier placements can be worked out again from it. Where the Lyrics are that reading's own words, no word carries the singer's

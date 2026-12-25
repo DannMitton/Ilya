@@ -404,7 +404,7 @@ export class SongDocument {
 	}
 
 	/**
-	 * Where Lyrics come from the score (`derivedPoem`, the page's), the words exist only once the stored scan is read, after
+	 * Where Lyrics come from the score (`ShownText.lent`), the words exist only once the stored scan is read, after
 	 * open. The page calls this with them: the marks keyed to those words follow their grid, and any rows held at load are
 	 * checked against it and applied. Where the singer has typed Lyrics meanwhile, the held rows are checked against those.
 	 * Cheap when there is nothing held and Lyrics hold text.
@@ -583,11 +583,8 @@ export class SongDocument {
 	}
 
 	/**
-	 * Flush, then tear the autosave down. Song switching is `close()` then
-	 * `open()`, so two documents never share an effect and a switch cannot
-	 * cross-write. N.67 calls it: the page's `switchSong` awaits this
-	 * before it constructs the next document, so the outgoing song's tail is
-	 * written before the incoming song's first effect can run.
+	 * Flush, then take the autosave down. Changing song is `close()` then `open()`, so two documents never share an effect:
+	 * `SongShelf.open` awaits this before it builds the next document, so the outgoing song's tail is written first.
 	 */
 	async close(): Promise<void> {
 		await this.#scheduler.flush();

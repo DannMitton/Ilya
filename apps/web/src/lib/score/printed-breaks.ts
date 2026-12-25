@@ -174,7 +174,7 @@ function recut(slots: readonly Slot[], cuts: readonly number[], typedBreaks: rea
  * where the score cuts it. Order, count, IPA, vowel, and origin are the
  * queue's own, so a seat still finds its slot.
  *
- * @param queue the page's `slotQueue`
+ * @param queue the song's slots (`Placements.slots`)
  * @param parsed the score on the page, or null
  * @param lines the singer's transcription; where it holds no slot the queue
  *   came from the score's own words (`readScoreText`), and so do the words here

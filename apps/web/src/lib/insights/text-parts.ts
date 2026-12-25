@@ -1,10 +1,4 @@
-/**
- * text-parts.ts — how Insights splits a line so its IPA and its accidentals
- * set in their own faces, and how it quotes a finding's word. Moved out of
- * `InsightsPane.svelte` unchanged in behaviour (N.94 slice 2 and its
- * addendum), because the pane sits at its size ceiling (`ARCHITECTURE.md`
- * invariant 12). Pure.
- */
+/** How INSIGHTS splits a line so that its IPA and its accidentals set in their own faces, and how it quotes a finding's word. */
 
 /* The word as the score prints it, less the punctuation the engraver set
    against it: `collectScoreWords` keeps the raw cell, comma and all. */

@@ -1,8 +1,6 @@
 /**
- * The tuplet row, moved out of `+page.svelte` by the audit's phase 4, slice 4
- * (2026-10-15). These pin the behaviour the page had at `14e2ff8`: the row
- * opens and closes with a fresh base, a definition applies live, and however
- * many nudges follow the stack is pushed ONCE (`+page.svelte`).
+ * The tuplet row: it opens and closes with a fresh base, a definition applies live, and however many nudges follow the stack
+ * is pushed once.
  *
  * Expected values are written out by hand from the four-entry line below.
  */

@@ -28,8 +28,7 @@ test.describe('opening a score', () => {
 		// The score's receipt (IntakePanel.svelte, tag `upload.watermark` = "score").
 		await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 10_000 });
 
-		// The score's own words fill the poem field and transcribe themselves,
-		// via `flushText()` (+page.svelte's ingestion path).
+		// The score's own words fill Lyrics and transcribe themselves.
 		await page.waitForSelector('[data-word-index="0-0"]', { timeout: 10_000 });
 		const wordCount = await page.locator('[data-word-index]').count();
 		expect(wordCount).toBeGreaterThan(1);

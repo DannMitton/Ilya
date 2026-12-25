@@ -2,18 +2,13 @@
 	import Italics from '$lib/components/Italics.svelte';
 	import { MARGINS } from '$lib/page-config';
 	/**
-	 * The trailing notes sheet's column: the withheld statement (item 1.8), the
-	 * octave notice, and the "For your consideration" band, in that order (Dann's
-	 * placement ruling, 2026-07-18). Lifted out of `MarkupPane.svelte` with its
-	 * styles when the notes learned to run on to a further sheet (Dann's look,
-	 * 2026-09-28; `notes-pages.ts` says why and how).
+	 * The trailing notes' column: the withheld statement, the octave notice, and the "For your consideration" band, in that
+	 * order (Dann 2026-07-18).
 	 *
-	 * TWO MODES. Given a `sheet`, it draws that sheet's share inside the page's
-	 * content window. Given no `sheet`, it lays the whole column out unseen and
-	 * unbounded at the same text width, and reports each piece's place through
-	 * `onmeasure`, so the pane can pack the sheets. It measures with `offsetTop`
-	 * and `offsetHeight`, which are layout pixels: `PageFit`'s scaling
-	 * transform does not reach them, where it would reach a bounding rect.
+	 * Two modes. Given a `sheet`, it draws that sheet's share inside the page's content window. Given none, it lays the whole
+	 * column out unseen and unbounded at the same text width, and reports each piece's place through `onmeasure`, so the pane
+	 * can pack the sheets (`notes-pages.ts`). It measures with `offsetTop` and `offsetHeight`, which are layout pixels:
+	 * `PageFit`'s scaling does not reach them, where it would reach a bounding rect.
 	 */
 	import type { NotesMeasure, NotesSheet } from './notes-pages';
 	import IlyaName from '$lib/components/IlyaName.svelte';

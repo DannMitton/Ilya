@@ -15,22 +15,6 @@ import { waitForDictionary, transcribe, expandStation } from './helpers';
  */
 test.use({ viewport: { width: 1440, height: 900 } });
 
-/*
- * REPAIR NOTES (branch `audit`). Two of the shared assumptions this file
- * was built on are gone from the app:
- *
- * 1. `.status-ok` was removed at commit 5f6a2f3 (N.108-5); see the comment
- *    at apps/web/src/lib/components/Drawer/IntakePanel.svelte. Replaced
- *    by `waitForDictionary` in ./helpers.ts, which waits for the intake
- *    textarea to be enabled (its `disabled` is bound to
- *    `loaderState.isLoading`, IntakePanel.svelte).
- *
- * 2. The Transcribe button (`.btn-primary`, `handleTranscribe`) was removed
- *    2026-09-16 (N.145); see +page.svelte ("yes, remove the button").
- *    Typing now transcribes itself via `joinText` (+page.svelte).
- *    Replaced by `transcribe` in ./helpers.ts, which fills the textarea and
- *    waits for the first word to render.
- */
 
 test.describe('Ilya core loop', () => {
 	test.beforeEach(async ({ page }) => {
@@ -104,14 +88,7 @@ test.describe('Ilya core loop', () => {
 		await expandStation(page, 'Analysis');
 		await expect(page.locator('.inspector-panel')).toBeVisible();
 
-		// REPAIRED SELECTOR: `.btn-secondary` with text "Clear" is gone.
-		// `.btn-secondary` in the current tree belongs only to
-		// ScoreUploader.svelte (Cancel / Try another). The intake's Clear is
-		// now `.receipt-btn` bearing `t('intake.clear', language)`
-		// (IntakePanel.svelte), and it still dismisses the Inspector:
-		// `onclear` -> `handleClear` (+page.svelte) ->
-		// `resetSessionState` -> `resetTranscriptionView` (+page.svelte),
-		// which sets `selectedWord = null`.
+		// The intake's Clear also takes the word card down: it empties the chosen word.
 		const clearBtn = page.locator('.receipt-btn', { hasText: 'Clear' });
 		await clearBtn.click();
 
@@ -121,16 +98,7 @@ test.describe('Ilya core loop', () => {
 	test('keyboard navigation: Tab between WordStacks', async ({ page }) => {
 		await transcribe(page, 'молоко ещё');
 
-		// REPAIRED: the first WordStack no longer receives focus on its own
-		// after transcription. That focus move was part of the removed
-		// Transcribe button's handler: "yes, remove the button. It ran
-		// transcribeText() ... and then, only for an explicit press, the
-		// breath-in animation, a console record of the transcription, and a
-		// focus move onto the first word. All three of those went with it;
-		// nothing replaces them" (+page.svelte, N.145, 2026-09-16).
-		// The Tab-between-WordStacks behaviour itself is untouched, so the
-		// test focuses the first word explicitly rather than asserting an
-		// autofocus that was deliberately removed.
+		// Transcribing moves no focus, so the test focuses the first word itself.
 		const first = page.locator('[data-word-index="0-0"]');
 		await first.focus();
 		await expect(first).toBeFocused();

@@ -1,8 +1,5 @@
 /**
- * Clitic display merging, lifted out of `pipeline.ts` (row 139) so the file stays under its
- * ratchet. It imports one type from the engine and no code.
- *
- * Runs after cross-word assimilation and after each word's own IPA is built. A clitic's
+ * Clitic display merging. Runs after cross-word assimilation and after each word's own IPA is built. A clitic's
  * display becomes an arrow and its IPA is merged into its host, so every word's `ipaDisplay`
  * and `ipaReconstituted` carry the fused string the page prints.
  */

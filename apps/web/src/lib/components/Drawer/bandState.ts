@@ -58,19 +58,12 @@ export function pieceStateLine(title: string, composer: string, language?: Langu
 /**
  * INPUT, closed: `8 lines · 37 words · 37 / 94 placed`.
  *
- * THE THREE PARTS ARE INDEPENDENT. A poem with no transcription behind it has
- * lines and no words; a poem with no score has no placement; an empty song has
- * none of the three and shows nothing under the band. Each part is dropped on
- * its own count being zero, which is what "drop any part that is zero or
- * absent" asks for.
+ * The three parts are independent, and each is dropped when its own count is zero: a poem with no transcription has lines
+ * and no words, a poem with no score has no placement, and an empty song shows nothing under the band.
  *
- * THE PAIR NEEDS A SCORE, not merely a queue. `slotQueue` fills from the poem
- * alone, so a singer who has pasted a poem and attached nothing has 96 slots
- * and no notes to put them on; reporting `0 / 96 placed` there would be the
- * band counting a placement that cannot begin. The syllable line inside the
- * open band is gated on the same fact (`showSyllables`, `score !== null`), so
- * the closed line and the open one agree about when placement exists. Walk
- * finding, 2026-09-10.
+ * The pair needs a score, not merely slots. The slots fill from the poem alone, so a singer who has pasted a poem and
+ * attached nothing would read `0 / 96 placed`, a placement that cannot begin. The syllable line inside the open band is
+ * gated on the same fact, so the closed line and the open one agree.
  */
 export function inputStateLine(
 	lineCount: number,

@@ -64,21 +64,9 @@
 		};
 	});
 
-	/* THE WALL. A pair whose second member compiles out is not a pair (E.44
-	   §CONTRADICTIONS 6), so a wall-closed build draws no track and no
-	   divider: one document, named where the pair would have been, still
-	   reachable from Learn and Guide. INCLUDE_MARKUP_INSIGHTS is a build-time literal,
-	   so Rollup takes the dead half with it.
-
-	   THE PAIR IS THREE, N.127 increment 1: Insights joins as a third segment
-	   in the same track, not as a second row (Design R3, drawing 1d). It
-	   reads the voice and the score the marked score reads, so it sits behind
-	   the same wall. The name `pairIds` stays; renaming it would move every
-	   comment in the tree that cites it. EVERY WIDTH since N.132: Dann ruled
-	   the phone direction 2026-09-21, the ratified names at 0.5 rem padding.
-	   The three documents fit the 342 px head at a 390 px viewport with
-	   54.05 px spare in English and 14.61 px in French, measured on the
-	   live build 2026-09-21 (the desk's harness said 54.20 and 14.81). */
+	/* The wall (`INCLUDE_MARKUP_INSIGHTS`, a build-time literal). Where MELODY and INSIGHTS compile out, there is no track and
+	   no divider: one document, named where the three would have been. The three names fit a 390 px phone's 342 px head with
+	   54 px to spare in English and 14 px in French. */
 	const pairIds: TabId[] = INCLUDE_MARKUP_INSIGHTS ? ['text', 'markup', 'insights'] : ['text'];
 	const linkIds: TabId[] = ['learn', 'guide'];
 

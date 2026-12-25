@@ -1,9 +1,7 @@
 /**
- * Brief r5 step 4, point 5, the whole path: a lyric «в» + U+00A0 + «ти» written
- * by `writeLyrics` reaches Lyrics, and is seated on its note as the slot «в ти»
- * (`seatScoreWords`), and the arrival fold (`clitic-seat.ts`) leaves it as it is.
- * The page runs these in this order on arrival (`+page.svelte`, `applyArrival`:
- * the clitic seat, then the score's seat, as `score-seat.test.ts` `arrive`).
+ * The whole path of a lyric «в» + U+00A0 + «ти»: written by `writeLyrics`, it reaches Lyrics, is seated on its note as the
+ * slot «в ти» (`seatScoreWords`), and the arrival fold (`clitic-seat.ts`) leaves it as it is. An arrival runs these in this
+ * order: the clitic seat, then the score's seat, as `score-seat.test.ts` `arrive`.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';

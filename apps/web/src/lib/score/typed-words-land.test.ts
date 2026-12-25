@@ -1,19 +1,13 @@
 /**
- * Brief r5 step 2, the stop condition: where a typed word lands. The banner
- * (`upload.banner.wordsPartlyRead`) tells the singer to "type the missing words
- * into Lyrics exactly where they fall in the song". The ratified file left it
- * NOT ESTABLISHED that words typed into Lyrics land in the unread bars and leave
- * the read words seated.
+ * Where a typed word lands. The banner (`upload.banner.wordsPartlyRead`) tells the singer to "type the missing words into
+ * Lyrics exactly where they fall in the song", so the typed words must land in the unread bars and leave the read words
+ * seated.
  *
- * The proof runs the app's own functions, in the order the page runs them, on
- * Dann's engraving of Musorgsky's *Without Sun* no. 1 (the fixture
- * `score-seat.test.ts` reads): the score is read with every word; a stretch of
- * its bars loses its words (as a system the reader could not read does); the
- * read words are put in Lyrics and seated from the score (`seatScoreWords`); the
- * singer types the words of the stretch back where they fall in the text
- * (`diffWordGrid`, `reseatByDiff`, as `reseatAcross` in `+page.svelte` calls
- * them). Each retyped word must stand on the notes it stood on in the whole
- * score, and no read word may move.
+ * The proof runs the app's own functions, in the order the app runs them, on Dann's engraving of Musorgsky's *Without Sun*
+ * no. 1 (the fixture `score-seat.test.ts` reads): the score is read with every word; a stretch of its bars loses its words
+ * (as a system the reader could not read does); the read words are put in Lyrics and seated from the score
+ * (`seatScoreWords`); the singer types the words of the stretch back where they fall in the text (`diffWordGrid`,
+ * `reseatByDiff`). Each retyped word must stand on the notes it stood on in the whole score, and no read word may move.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -52,10 +46,8 @@ function seated(score: ParsedScore, text: string) {
 const under = (map: PairingMap, ids: readonly string[]) => ids.map((id) => (map[id]?.kind === 'syllable' ? map[id].cyrillic : null));
 
 /**
- * The seating of the whole score, and of the score with bars `from` to `to`
- * unread and their words then typed back: what each note holds in each, for the
- * notes that differ. `reseatByDiff` is called as `reseatAcross` calls it, with
- * `seatedTextDiff`'s diff and before grid.
+ * The seating of the whole score, and of the score with bars `from` to `to` unread and their words then typed back: what each
+ * note holds in each, for the notes that differ.
  */
 async function typedBack(from: number, to: number, source = xml) {
 	const whole = await parse(source);

@@ -118,8 +118,7 @@ describe('cleanEdges', () => {
 	});
 });
 
-/* STEP 6 OF THE APPLIANCE LANE. The three expressions moved out of `Loupe.svelte` unchanged. Each expected value is the `0e2d6b35` expression written
-   out literally here, with the numbers the file held (MIN_WIDTH 280, APPLIANCE_WIDTH 920), and not read back from the module. */
+/* Each expected value is written out here, with its numbers (MIN_WIDTH 280, APPLIANCE_WIDTH 920), and not read back from the module. */
 describe('cardWidth', () => {
 	it('on the phone is Math.min(maxWidth, Math.max(280, contentWidth))', () => {
 		for (const [maxWidth, contentWidth] of [[299.25, 100], [299.25, 290], [299.25, 900], [160, 100], [600, 450.5]]) {

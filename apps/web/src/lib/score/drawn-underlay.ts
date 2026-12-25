@@ -203,33 +203,21 @@ function reconstitutedWord(w: WordStackData): WordStackData {
 }
 
 /**
- * N.159. WHAT EACH SEATED NOTE DRAWS, worked out fresh from the live poem.
+ * What each seated note draws, worked out from the live poem, so the score obeys every Notation switch as TEXT does. It is a
+ * sibling of `refreshPairings` and composes over its output (`Placements.shown`).
  *
- * Transcription obeys every Notation switch as it draws; the score obeyed
- * four, and Reconstitution, Open syllables, and some acutes never reached it.
- * This is the score's drawing step for those. It is a sibling of
- * `refreshPairings` and composes over its output (`shownPairings`).
+ * It builds a drawn copy of `lines` in which each word is cut again by the shared rule (`reslicedSyllables`) and then
+ * reconstituted where the global switch, inverted by a spot key, says so. It runs `buildSlotQueue` over that copy, so the
+ * clitic fusion and the punctuation rule are the shipped ones. Each seat is looked up by its `(line, word, slot)` and must
+ * match `origin.word`, the test `refreshPairings` and `reseat.ts` make.
  *
- * HOW. It builds a DRAWN copy of `lines` in which each word is re-cut by the
- * shared rule (`reslicedSyllables`) and then reconstituted where the global
- * switch, inverted by a spot key, says so. It runs the existing
- * `buildSlotQueue` over that copy, so the clitic fusion and the punctuation
- * rule are the shipped ones, not a second copy. Each seat is looked up by its
- * `(line, word, slot)` and must match `origin.word`, the same test as
- * `refreshPairings` and `reseat.ts`.
+ * A seat the poem cannot identify draws its stored text. It is never re-keyed, moved, or erased.
  *
- * A SEAT THE POEM CANNOT IDENTIFY draws its stored text, as it did before
- * this existed. It is never re-keyed, moved, or erased.
+ * Nothing is stored. The placement writers (`firstPass`, `placeSyllable`, `reseat.ts`) copy the raw slot: copying this one
+ * would fix the singer's present switches into their record.
  *
- * NOTHING IS STORED AND NOTHING IS WRITTEN. The map is read and never
- * mutated. The placement writers (`firstPass`, `placeSyllable`, `reseat.ts`)
- * keep copying the RAW slot; copying this would bake the singer's current
- * switches into their record.
- *
- * IT NEVER READS `effectiveLines` (`+page.svelte`). Pass it the RAW `lines`.
- * It re-cuts the engine's own syllables once, here. `effectiveLines` carries
- * a re-cut display string, and feeding the score from it is the double slice
- * N.10 ruled out; `draw-pairings.test.ts` holds that line.
+ * Pass it the raw `lines`, never the page's `effectiveLines`, which carry a display string already cut once: the cut would be
+ * made twice (`draw-pairings.test.ts` holds that line).
  */
 export function drawPairings(
 	map: PairingMap,

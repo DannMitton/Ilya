@@ -319,35 +319,22 @@ export function mergeOnUpload(
 /* ── The refresh ────────────────────────────────────────────────── */
 
 /**
- * Bring every stored pairing's TEXT forward from the queue at its origin.
+ * Bring every stored pairing's text forward from the queue at its origin.
  *
- * Whether a word at a position MOVED or was REPLACED is `text-diff.ts`'s
- * question, and `reseat.ts` acts on the answer at transcribe time, so by the
- * time this runs every seat already points at a word that exists. Ruled by Dann 2026-09-06 in
- * numbering N.112: *"drift retires."*
+ * Whether a word at a position moved or was replaced is `text-diff.ts`'s question, and `reseat.ts` acts on the answer when
+ * the text changes, so by the time this runs every seat points at a word that exists.
  *
- * WHAT IT IS FOR. The
- * queue can change without the text changing, and `handleReset`
- * (`+page.svelte`) is the case: a per-word reset drops that word's stress or ё
- * marks and re-runs the pipeline alone, never `transcribeText`, so no diff is
- * computed and no re-seat runs. The word's syllable division can move under
- * that, and its seats have to read the new text.
+ * The queue can also change without the text: resetting one word (`WordEdits.reset`) drops its stress or ё marks, so its
+ * syllable division can move with no diff computed, and its seats have to read the new text.
  *
- * TWO EVENTS THAT ARE NOT THE SAME EVENT (Dann, 2026-08-13).
+ * A re-division moves consonants between slots of the same word. The nuclei are the syllables, so the slot count cannot
+ * change, and the singer's decision about which note holds which nucleus still stands: the text is refreshed in place. A
+ * different word at the same position is a different decision and is left alone (Dann 2026-08-13). `origin.word` tells the
+ * two apart, and its own comment says why the syllable text and the vowel cannot.
  *
- * A RE-DIVISION moves consonants between slots of the same word. The nuclei
- * are the syllables, so they never move, the slot count cannot change, and the
- * singer's decision about WHICH NOTE holds WHICH NUCLEUS still stands. So the
- * text is refreshed in place. A different word at the same position is a
- * different decision and is left alone; `origin.word` is the discriminator,
- * and its own doc comment says why the syllable text and the vowel both fail
- * as tests.
+ * A pairing stored before `origin.word` existed carries `undefined`, which matches no word, so it stays as it was stored.
  *
- * NOTHING IS MUTATED. A new map is returned.
- *
- * A pairing stored before `origin.word` existed carries `undefined`, which
- * matches no word and is therefore left exactly as it was stored. That is the
- * pre-existing behaviour and it is deliberate.
+ * It returns a new map and changes nothing it is given.
  */
 export function refreshPairings(map: PairingMap, queue: readonly Slot[]): PairingMap {
 	const byOrigin = new Map<string, Slot>();

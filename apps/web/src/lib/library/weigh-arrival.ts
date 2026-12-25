@@ -1,6 +1,6 @@
 /**
- * What an arriving score means for the song it arrives in, before anything is changed (N.67). `+page.svelte`'s `handleArrival` acts
- * on the answer. `song` is the live document, and its source is read after the fingerprint is ready, not before.
+ * What an arriving score means for the song it arrives in, before anything is changed. `ScoreArrival.receive` acts on the
+ * answer. `song` is the live document, and its source is read after the fingerprint is ready, not before.
  */
 import type { PairingMap } from '$lib/score/pairings';
 import type { VocalLineEvent } from '@ilya/score-parser';

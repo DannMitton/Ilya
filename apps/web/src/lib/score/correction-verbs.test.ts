@@ -1,9 +1,6 @@
 /**
- * The verbs, moved out of `+page.svelte` by the audit's phase 4, slice 5
- * (2026-10-15). These pin the behaviour the page had at `14e2ff8`, driven
- * through the class with a fake `doc`: the pitch bounds, the capped
- * accidental, a duration cell in a gap and on an entry, the rest both ways,
- * and the four conditions of the per-note restore (`+page.svelte`).
+ * The verbs, driven through the class with a fake `doc`: the pitch bounds, the capped accidental, a duration cell in a gap and
+ * on an entry, the rest both ways, and the four conditions of the per-note restore.
  *
  * Expected values are written out by hand from the three-note line below.
  */

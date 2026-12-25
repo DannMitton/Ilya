@@ -54,13 +54,7 @@ export const DESK_PADDING = 32;
  */
 export const DESK_LAYOUT_MIN_WIDTH = DRAWER_WIDTH + SHEET_WIDTH + DESK_PADDING * 2;
 
-/**
- * Whether this viewport gets the desk's layout.
- *
- * The one owner of the question. `+page.svelte`'s `checkMobile` calls it and
- * publishes the answer as `phoneLayout`, which every component that has to know
- * already reads; nothing else measures a width.
- */
+/** Whether this viewport gets the desk's layout. The one owner of the question: the page publishes the answer as `phoneLayout`, which every component reads. */
 export function isDeskLayout(viewportWidth: number): boolean {
 	return viewportWidth >= DESK_LAYOUT_MIN_WIDTH;
 }

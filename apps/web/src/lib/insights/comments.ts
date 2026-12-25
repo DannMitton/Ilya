@@ -1,20 +1,11 @@
 /**
- * N.168, first slice: the note comments Insights prints, computed.
+ * The note comments INSIGHTS prints, computed. Wording lives in `comment-text.ts`, sources in `comment-sources.ts`.
  *
- * Brief: `docs/sessions/brief-code-n168-first-slice_r2_2026-09-25.md`. The
- * firing tests are r1's (`draft-three-comments_r1_2026-09-25.md` §1.1, §2.1,
- * §3.1, in `~/Documents/Voice Pedagogy Library/Insights Research/_synthesis/`),
- * with the desk defaults of 13:28 for comment 3. Wording lives in
- * `comment-text.ts`; sources in `comment-sources.ts`. Pure functions, no DOM.
+ * The frequency run (`tools/n168-frequency-run/frequency-run.run.ts`) calls `noteFacts` too (the turning pitch, the
+ * semitones to each passaggio, the highest of the phrase), so its figures and this module cannot drift apart.
  *
- * THE ORACLE AND THE APP CALL THE SAME CODE. `noteFacts` is lifted out of
- * `tools/n168-frequency-run/frequency-run.run.ts` (the turning pitch, the
- * semitones to each passaggio, the highest of the phrase), and the run now
- * calls it, so its per-note CSVs and this module cannot drift apart.
- *
- * Every threshold r1 names a "build default" is in `COMMENT_DEFAULTS`, so a
- * number can move without anyone reading code. Tags: SOURCED (a ruling or a
- * row), DESK DEFAULT (reversible, Dann's to wave off), NOT ESTABLISHED.
+ * Every threshold no source gives is in `COMMENT_DEFAULTS`. The tags there: SOURCED (a ruling or a citation), DESK DEFAULT
+ * (reversible, Dann's to change), NOT ESTABLISHED.
  */
 
 import {

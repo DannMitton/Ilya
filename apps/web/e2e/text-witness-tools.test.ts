@@ -19,7 +19,7 @@ test('a gloss on a poem word stays on the poem and survives a reload', async ({ 
 	await page.locator('#intake-tab-poem').click();
 	await expect(page.locator('#text-source')).toHaveText('From POEM');
 	await page.waitForSelector('.paper-container [data-word-index="0-0"]');
-	// Lyrics' typed text transcribes after its quiet pause and clears any selection (`resetTranscriptionView`); let it settle.
+	// Lyrics' typed text transcribes after its quiet pause and clears any selection; let it settle.
 	await page.waitForTimeout(1500);
 	await page.locator('.paper-container [data-word-index="0-0"]').click();
 	await expandStation(page, 'Analysis');

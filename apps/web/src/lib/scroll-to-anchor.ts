@@ -1,9 +1,6 @@
 /**
- * Moved out of `routes/+page.svelte` (integration step 4, 2026-11-09), verbatim, to make room under that file's
- * line ceiling (`scripts/ratchets.json`); the function reads no page state, only the document and its fonts.
- * It checks nothing and returns nothing: given an anchor id it scrolls to it. If the id never appears it gives
- * up after 90 animation frames and leaves the scroll where it is. It relates to the Drawer's table of contents
- * (`handleHeadingNavigate`) and to the deep link in `routes/+page.svelte`, its two callers.
+ * Given an anchor id, it scrolls to it. If the id never appears it gives up after 90 animation frames and leaves the scroll
+ * where it is. The drawer's table of contents and the page's deep link call it.
  */
 
 import { calmScroll } from './calm-scroll';

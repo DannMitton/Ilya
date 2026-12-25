@@ -1,25 +1,17 @@
 /**
- * phonation-headline.ts — the sentence that opens the phonation section.
- *
- * MOVED OUT OF `InsightsPane.svelte` (`headlineOf`) by row 48, 2026-10-15, so
- * its branches can be tested as a pure function, and because the pane is near
- * its size ceiling. Four sentences, by where the tempo came from:
+ * The sentence that opens the phonation section. Four sentences, by where the tempo came from:
  *
  *   encoded    `headline`            a printed metronome mark, one figure
- *   inferred   `headlineInferred`    a printed tempo WORD, a range
+ *   inferred   `headlineInferred`    a printed tempo word, a range
  *   user       `headlineYours`       the singer's own tempo, one figure
- *   estimated  `estimatedMetre`      no tempo printed; Ilya's band from the
- *              `estimatedWalking`    metre, or from a walking pace where the
- *                                    score states no metre either
+ *   estimated  `estimatedMetre`      no tempo printed; Ilya's band from the metre,
+ *              `estimatedWalking`    or from a walking pace where the score states no metre either
  *
- * THE "NO TEMPO" BRANCH IS GONE. `resolveTempo` no longer abstains (row 48),
- * so `timing` is never `'none'`; `insights.phonation.noTempo` stays in
- * `i18n.ts`, dated, and is drawn by nothing (Dann, 2026-10-14: "We must not
- * declare indefensible statements with confidence"). No interim line of any
- * kind stands in its place (Dann, 2026-10-14 23:31).
+ * `resolveTempo` always answers, so there is no "no tempo" sentence, and no interim line stands in its place (Dann
+ * 2026-10-14: "We must not declare indefensible statements with confidence").
  *
- * `{beat}` is the metronome note in the notation face (`beat-glyph.ts`); the
- * page sets the private-use characters in Finale Maestro (`richParts`).
+ * `{beat}` is the metronome note in the notation face (`beat-glyph.ts`); the page sets the private-use characters in Finale
+ * Maestro (`richParts`).
  */
 import type { Language } from '$lib/i18n';
 import { beatGlyph } from '$lib/tempo/beat-glyph';

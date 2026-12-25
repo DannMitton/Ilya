@@ -3,7 +3,6 @@ import { isMark } from '@ilya/dictionary';
 /**
  * The ё ↔ е toggle on a word's typed spelling: swaps е and ё (either case) at the given positions, counted over the
  * letters of the word with punctuation and dashes skipped (the `cleanWord` index, as the singer's toggles are keyed).
- * Moved out of `pipeline.ts`, unchanged, to pay for the rhyme reading's lines there (`pipeline.ts` is at its ceiling).
  */
 export function swapYoAt(cyrillic: string, cleanIndices: readonly number[]): string {
 	const chars = Array.from(cyrillic);

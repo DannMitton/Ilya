@@ -1,7 +1,6 @@
 /**
- * N.161b, on the engraved Sunless no. 1, the fixture `score-seat.test.ts` and
- * `clitic-seat.test.ts` read. The map a waiting seat is spent on is the one
- * `applyArrival` leaves behind: the clitic fold applied to an empty map.
+ * The waiting seat, on the engraved Sunless no. 1, the fixture `score-seat.test.ts` and `clitic-seat.test.ts` read. Its map is
+ * the one an arrival leaves behind: the clitic fold applied to an empty map.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -26,7 +25,7 @@ function poemLines(score: ParsedScore): LineData[] {
 const key = (o: { lineIndex: number; wordIndex: number; slotIndex: number }) =>
 	`${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`;
 
-/** What `seatFilledPoem` did to a waiting seat before N.161b. */
+/** A seat that runs the fold over everything, which is what the waiting seat must not do. */
 function oldSpend(score: ParsedScore, map: PairingMap, lines: LineData[]): PairingMap {
 	return seatCliticFolds(score, seatScoreWords(score, map, lines).map);
 }

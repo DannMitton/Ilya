@@ -19,7 +19,7 @@ export interface WitnessMarks {
 	rhyme: ReadonlyMap<string, boolean>;
 }
 
-/** The text transcribed, or no lines where it is empty or the pipeline throws (as `derivedLines` does). */
+/** The text transcribed, or no lines where it is empty or the pipeline throws. */
 export function witnessLines(text: string, language: Language, marks: WitnessMarks): LineData[] {
 	if (text.trim() === '') return [];
 	try {
@@ -106,8 +106,7 @@ export function shownWitness(lyricsHas: boolean, poemHas: boolean, differ: boole
 }
 
 /**
- * A Poem edit carries the poem's marks and glosses with their words, as an edit
- * to Lyrics does (`carryOverridesAcross`, review r2 amendment 6): the diff is
+ * A Poem edit carries the poem's marks and glosses with their words, as an edit to Lyrics does: the diff is
  * from the poem as it was to the poem now, so a mark on a word follows it when
  * a line is inserted above. The marks are carried in place; the glosses come
  * back as new maps, with any whose anchor word no longer stands there dropped,
@@ -133,12 +132,9 @@ export function carryPoemEdit<G>(
 }
 
 /**
- * ROW 109 B (review r2 amendment 7): does Lyrics take the poem's text now? A
- * score that carries no words seats from Lyrics (N.55b's first pass, every scan
- * today), so where Lyrics is empty, no note carries a syllable yet, and a poem
- * is there to take, Lyrics takes it and the no-lyrics seat runs on it. The
- * caller passes `wordlessScore` false for a restore (a restore never refills,
- * the 2026-09-14 reason in `applyArrival`) and for a poem typed key by key.
+ * Does Lyrics take the poem's text now? A score that carries no words seats from Lyrics, so where Lyrics is empty, no note
+ * carries a syllable yet, and a poem is there to take, Lyrics takes it. The caller passes `wordlessScore` false for a restore,
+ * which never refills what the singer cleared, and for a poem typed key by key.
  */
 export function lyricsTakesPoem(wordlessScore: boolean, lyrics: string, poem: string, placements: number): boolean {
 	return wordlessScore && lyrics.trim() === '' && poem.trim() !== '' && placements === 0;

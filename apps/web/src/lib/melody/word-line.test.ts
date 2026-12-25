@@ -45,7 +45,7 @@ function pages(score: ParsedScore, pairings: PairingMap) {
 	});
 }
 
-/** The page after one word of LYRICS is changed: the diff and the re-seat `transcribeText` runs. */
+/** The page after one word of LYRICS is changed: the diff and the re-seat `SeatKeeper.follow` runs. */
 function edit(line: ParsedScore, map: PairingMap, from: string, to: string): { text: string; map: PairingMap } {
 	const old = wordLineText(line);
 	expect(old).toContain(from);

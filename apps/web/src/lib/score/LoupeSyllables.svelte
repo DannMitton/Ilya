@@ -1,5 +1,5 @@
 <!--
-  The syllables, inside the Loupe's panel. A tap on one places it on the note that is taken (`placeSyllableOnSelected` in `+page.svelte`). On a phone
+  The syllables, inside the Loupe's panel. A tap on one places it on the note that is taken (`Placements.put`). On a phone
   they are a strip that scrolls sideways, and glides after a placement; on the desktop, a wrapped paragraph.
 
   It shows the syllables and where each has landed, and never edits one. Placing a syllable does not remove it: the list is made from the
@@ -89,12 +89,8 @@
 	let rowEl = $state<HTMLElement | undefined>(undefined);
 
 	/**
-	 * A tap on ONE syllable. Places it (`onplace`, which is
-	 * `+page.svelte`'s `placeSyllableOnSelected`; a no-op there with no note
-	 * selected is that function's own guard, not this one's), then, on a
-	 * phone only, glides the strip so the NEXT syllable in this row (not
-	 * necessarily the note selection's own next target, which can land
-	 * anywhere in the score) sits about 64 px in from the left edge.
+	 * A tap on one syllable: it places it (`onplace`, which does nothing where no note is taken), then, on a phone only, glides
+	 * the strip so that the next syllable in this row sits about 64 px in from the left edge.
 	 */
 	function tap(index: number): void {
 		onplace(slots[index]);

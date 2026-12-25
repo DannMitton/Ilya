@@ -84,7 +84,7 @@ function poemLines(score: ParsedScore): LineData[] {
 	return processText(scoreWordsText(collectScoreWords(score, 1)), { language: 'en' });
 }
 
-/** What `applyArrival` did to the original on its first arrival: the clitic seat, then the score's. */
+/** The original's first arrival: the clitic seat, then the score's. */
 function arrive(score: ParsedScore, lines: LineData[]): PairingMap {
 	return seatScoreWords(score, seatCliticFolds(score, {}), lines).map;
 }

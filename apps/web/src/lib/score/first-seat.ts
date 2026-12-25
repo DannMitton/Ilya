@@ -22,21 +22,15 @@ export function shouldSeatFirstTranscription(pairings: PairingMap, hasScore: boo
 }
 
 /**
- * N.161, "the load path should not write." Whether a score's arrival
- * (`+page.svelte`'s `applyArrival`) should run the clitic seat.
+ * Whether a score's arrival (`ScoreArrival`) runs the clitic fold.
  *
- * THE FOLD RUNS ONLY WHERE PLACEMENTS ARE BUILT FROM NOTHING. The fold
- * depends on the score alone, never on the poem (`findCliticFolds`), and it
- * rewrites every syllable from the clitic to the end of the piece. Run over a
- * map that already holds the singer's placements, it can rewrite up to 60 of
- * them on a plain reload, because a restore arrives through the same path.
+ * The fold runs only where placements are built from nothing. It depends on the score alone (`findCliticFolds`), and it
+ * rewrites every syllable from the clitic to the end of the piece: run over a map that holds the singer's placements, it
+ * could rewrite dozens of them on a plain reload, because a restore arrives through the same path.
  *
- * ASKED OF THE MAP BEFORE THE MERGE, and it is the same test as
- * `shouldSeatFirstTranscription`: no syllable placed. A first ingest and a
- * whole-song replace (which clears the map first) both qualify and still
- * seat, so a lone vowelless clitic never reaches the page (Dann, 2026-09-04).
- * A restore or a re-upload onto placed work does not qualify, which agrees
- * with the merge rule: an upload never destroys placements.
+ * It is asked of the map before the merge, and it is the test `shouldSeatFirstTranscription` makes: no syllable placed. A
+ * first arrival and a whole-song replace (which clears the map first) both qualify, so a lone clitic with no vowel never
+ * reaches the page (Dann 2026-09-04). A restore, or an upload onto placed work, does not.
  *
  * @param before the song's placements as they stood before `mergeOnUpload`
  */

@@ -1,18 +1,10 @@
 /**
- * N.160 step 3: the stored seated text, and the heal that writes.
+ * The stored seated text, and the heal that writes: the record's round trip through `recordFromFields`, `validateRecord`, and
+ * `fieldsFromRecord`, then the re-seat `SeatKeeper.follow` runs (`seatedTextDiff` into `reseatByDiff`).
  *
- * THE THREE FREEZING PATHS of `memo-n160b-the-approach_r1_2026-09-21.md` s0,
- * each as the page composes them: the record's round trip through
- * `recordFromFields`, `validateRecord`, and `fieldsFromRecord`, then the
- * re-seat `transcribeText` runs (`seatedTextDiff` into `reseatByDiff`). The
- * page's own wiring is `+page.svelte`, which vitest cannot compile; the
- * browser walk covers it.
- *
- * The seats are placed from the fixture's engraved text on one line, as a
- * score that arrives with words seats them. The poem then becomes the same
- * words typed over four lines, with «непроглядная» and «безответная» whole.
- * Every address above line 0 dies in that change, so a re-seat that does not
- * run leaves most seats frozen, which `planHeal` counts.
+ * The seats are placed from the fixture's engraved text on one line, as a score that arrives with words seats them. The poem
+ * then becomes the same words typed over four lines, with «непроглядная» and «безответная» whole. Every address above line 0
+ * dies in that change, so a re-seat that does not run leaves most seats frozen, which `planHeal` counts.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -59,7 +51,7 @@ function reload(record: SongRecord): SongRecord {
 	return validateRecord(JSON.parse(JSON.stringify(record)), record.id, NOW).record;
 }
 
-/** `transcribeText`'s re-seat, from the seated text to the poem. */
+/** The re-seat, from the seated text to the poem. */
 function transcribeSeats(map: PairingMap, notes: string[], seatedText: string, poem: string) {
 	const lines = transcribe(poem);
 	const { diff, before } = seatedTextDiff(seatedText, poem);

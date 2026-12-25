@@ -211,10 +211,7 @@ export function glossLine(input: {
 	return null;
 }
 
-/**
- * Walk 5: `withGlossEdit` at every key `sameWordKeys` finds for the word, and at `key` itself, so one correction reaches each
- * place the song sings the word (the inspector's gloss field, `handleGlossOverride` in `+page.svelte`).
- */
+/** `withGlossEdit` at every key `sameWordKeys` finds for the word, and at `key` itself, so one correction reaches each place the song sings the word (`WordEdits.setGloss`). */
 export function withGlossEditEverywhere(
 	edits: ReadonlyMap<string, GlossEdit>,
 	anchors: ReadonlyMap<string, string>,

@@ -80,10 +80,8 @@ describe('N.115 Input’s state line', () => {
 		expect(inputStateLine(8, 0, 0, 0, false, 'en')).toBe('8 lines');
 	});
 
-	/* Walk finding, 2026-09-10: `slotQueue` fills from the POEM, so a singer
-	   with no score has 96 slots and nothing to place them on. The pair needs
-	   the score, which is the gate the syllable line inside the open band
-	   already uses. */
+	/* The slots fill from the poem, so a singer with no score has 96 slots and nothing to place them on. The pair needs the
+	   score, the gate the syllable line inside the open band uses. */
 	it('drops the whole placed pair when there is no score', () => {
 		expect(inputStateLine(8, 37, 0, 0, false, 'en')).toBe('8 lines · 37 words');
 		expect(inputStateLine(8, 37, 0, 96, false, 'en')).toBe('8 lines · 37 words');

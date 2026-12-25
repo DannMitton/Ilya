@@ -245,14 +245,11 @@ export function globalStore(): Storage | null {
 /**
  * Read the six keys into a record.
  *
- * ORDER MATTERS IN ONE PLACE: the provenance tags are parsed AFTER the
- * metadata values, because `parseFromScore` only honours a tag for a field
- * that came back with something in it (`applyArrival` in `+page.svelte` says
- * so, and `metadata-provenance.ts`'s `parseFromScore` is the code). Everything
- * else is independent.
+ * Order matters in one place: the provenance tags are parsed after the metadata values, because `parseFromScore`
+ * (`metadata-provenance.ts`) honours a tag only for a field that came back with something in it.
  *
- * A malformed value never throws and never takes the rest of the song with
- * it: that field falls back to its default and the reason is reported once.
+ * A malformed value never throws and never takes the rest of the song with it: that field falls back to its default and the
+ * reason is reported once.
  */
 function readLegacy(store: KeyValueStore, id: string, now: string): LoadResult {
 	const record = emptySongRecord(id, now);
@@ -268,10 +265,7 @@ function readLegacy(store: KeyValueStore, id: string, now: string): LoadResult {
 	if (rawMeta) {
 		try {
 			const parsed: unknown = JSON.parse(rawMeta);
-			// The page merges over its defaults rather than replacing
-			// (`applyArrival` in `+page.svelte`), so a record written by an
-			// older Ilya that
-			// lacks a field keeps the default for it instead of `undefined`.
+			// Merged over the defaults, so a record written by an older Ilya that lacks a field keeps the default for it.
 			if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
 				record.metadata = { ...record.metadata, ...(parsed as Partial<typeof record.metadata>) };
 			} else {
@@ -623,10 +617,8 @@ export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
 				}
 			},
 			async findByFingerprint(fingerprint) {
-				// AN EMPTY FINGERPRINT IS NOT A KEY. `attachUploadedSource` stores
-				// the empty string where `crypto.subtle` was absent, and the empty
-				// string is a perfectly valid IndexedDB key, so without this guard
-				// every unhashable song would recognize every other one.
+				// An empty fingerprint is not a key. A song stored where `crypto.subtle` was absent has the empty string, which is a valid
+				// IndexedDB key, so without this guard every such song would recognize every other one.
 				if (fingerprint === '') return [];
 				const stored = await getAllByIndex<SongRecord>(db, SONGS_STORE, 'by-fingerprint', fingerprint);
 				return stored.map(summarize);

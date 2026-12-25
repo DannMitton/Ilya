@@ -1,15 +1,10 @@
 /**
- * note-keys.ts: MELODY's notes from the keyboard (freeze scope review, must-fix 6, 2026-12-14; WCAG pass of
- * 2026-11-22, barriers 1 and 2, `docs/sessions/report-sonnet-wcag-pass_r1_2026-11-22.md`).
- *
- * The notes are `data-hit` rectangles inside an SVG the pane injects as a string, so they answered a mouse
- * click only, and a keyboard user could never open the Loupe. This module makes them one composite widget
- * with a roving tabindex, the pattern the app's tablists already use:
+ * MELODY's notes from the keyboard. The notes are `data-hit` rectangles inside an SVG the pane injects as a string. This
+ * module makes them one composite widget with a roving tabindex, the pattern the app's tablists use:
  *
  * - Tab reaches the score once, on the first note or the note last moved to, and leaves it on the next Tab.
  * - ArrowRight and ArrowLeft move between notes, Home and End to the first and last. Each note is a
- *   `role="button"` named by its bar and its pitch, in ratified words (`loupe.measureTagShort`,
- *   `spokenPitchLabel`, `loupe.rest`).
+ *   `role="button"` named by its bar and its pitch (`loupe.measureTagShort`, `spokenPitchLabel`, `loupe.rest`).
  * - Enter or Space takes the note and opens the Loupe, as a tap does, and focus moves into the Loupe.
  * - When the Loupe closes, Escape included, focus comes back to the note the Loupe last held.
  * - A screen reader's press (a click with no pointer) counts as Enter.
@@ -17,9 +12,6 @@
  * ArrowUp and ArrowDown are not claimed: with a note taken they change its pitch (`correction-keys.ts`),
  * and they must keep doing that wherever focus stands. ArrowLeft and ArrowRight on a focused note stop
  * here, so they move focus and not the Loupe's cursor.
- *
- * Strings and plain DOM, no state of its own beyond the note to return to, so `MarkupPane.svelte` and the page stay
- * under their line ceilings (`scripts/ratchets.json`).
  */
 
 import { barNumberOf, versePlaceOf, type ParsedScore } from '@ilya/score-parser';

@@ -43,13 +43,7 @@
 		poemText: string;
 		onpoemedit: (text: string, how: TextArrival) => void;
 		onclearpoem: () => void;
-		/**
-		 * The score engine's answers, rendered under the frame. A snippet
-		 * rather than props, so the uploader's wiring (its restore source, its
-		 * `{#key}` on the open song, its arrival handler and the
-		 * `INCLUDE_MARKUP_INSIGHTS` gate) stays in `+page.svelte` where the rest of it
-		 * lives and nothing is drilled through here.
-		 */
+		/** The score engine's answers, drawn under the frame. A snippet, so the uploader's wiring stays in the page. */
 		sourceScore?: Snippet;
 		/**
 		 * N.108-5, RULED BY DANN 2026-09-07. The second argument is HOW the
@@ -80,9 +74,8 @@
 		 */
 		poemFromScore?: boolean;
 		/**
-		 * The poem shown is the score's words, derived and not stored
-		 * (`+page.svelte`, `derivedPoem`). DESK DEFAULT 2026-09-24: its receipt
-		 * offers Replace but not Clear, because there is nothing stored to clear.
+		 * The poem shown is the score's words, lent and not stored (`ShownText.lent`). Its receipt offers Replace but not Clear,
+		 * because there is nothing stored to clear.
 		 */
 		poemDerived?: boolean;
 		/** A file arrived at the one field, by drop or by picker. */

@@ -18,11 +18,9 @@ import { loadNotationFont, NOTATION_FACE } from '$lib/score/notation-fonts';
 export const MEASURE_PX = 100;
 
 /**
- * Each glyph string's inked box, by canvas `measureText`'s `actualBoundingBox*`,
- * relative to the origin and baseline `<text x="0" y="0">` uses. Moved out of
- * `CorrectionSurface.svelte` (row 128) so the tempo control's chips measure the
- * way the duration cells do. A glyph whose box is zero is left out, so the
- * caller draws its fallback.
+ * Each glyph string's inked box, by canvas `measureText`'s `actualBoundingBox*`, relative to the origin and baseline
+ * `<text x="0" y="0">` uses. The duration cells and the tempo control's chips both measure by it. A glyph whose box is zero
+ * is left out, so the caller draws its fallback.
  */
 export function measureGlyphInk(
 	glyphs: readonly string[],

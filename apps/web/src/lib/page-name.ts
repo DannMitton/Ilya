@@ -1,17 +1,13 @@
 /**
- * The name a saved or printed page takes (QUEUE row 137), and the browser tab's title that carries it.
- *
- * A browser proposes `document.title` as the file name of a page she saves or prints. Before this row nothing set it,
- * so MELODY, TEXT, and INSIGHTS all proposed `Ilya — Russian Lyric Diction`. The name is built here, in a pure
- * function, because `routes/+page.svelte` sits at its ratchet ceiling (`scripts/ratchets.json`).
+ * The name a saved or printed page takes, and the browser tab's title that carries it: a browser proposes `document.title`
+ * as the file name of a page it saves or prints.
  *
  * `<song part> - <page name>`, for example `Mussorgsky - Sunless 1 - MELODY`, and in French
- * `Moussorgski - Sunless 1 - CHANT`. Ruled by Dann 2026-11-26 23:07 (the default, in mixed case, surname only, spaced
- * hyphen) and 2026-12-03 00:36 (the composer is spelt in the page's language; no French user is to see an English
- * file name). The song's own title is the score's words and is never translated. No student name is part of it
- * (struck 2026-12-03 00:40). The page name is the tab's own word, so no French is coined here.
+ * `Moussorgski - Sunless 1 - CHANT`. Ruled by Dann 2026-11-26 (mixed case, surname only, spaced hyphen) and 2026-12-03 (the
+ * composer is spelt in the page's language, so no French user sees an English file name; no student's name). The song's own
+ * title is the score's words and is never translated. The page name is the tab's own word.
  *
- * On LEARN and GUIDE the title stays the static one (`app.html`), DESK DEFAULT.
+ * On LEARN and GUIDE the title stays the static one (`app.html`).
  */
 import { COMPOSERS, formatNameForPaper, extractSurnameCased } from './composers-poets';
 import { TAB_NAME_KEY, type StudioDocument } from './destinations';

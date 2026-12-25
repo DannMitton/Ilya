@@ -1,5 +1,5 @@
 /**
- * WHERE A WORD'S PHRASE ENDS (moved out of `pipeline.ts` for QUEUE row 108, Part C).
+ * WHERE A WORD'S PHRASE ENDS.
  *
  * `hard` stops cross-word assimilation and lets final devoicing apply; `soft`
  * and `clitic` are crossed. The rules, in the order a word is tested:

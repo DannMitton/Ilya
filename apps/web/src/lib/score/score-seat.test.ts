@@ -26,7 +26,7 @@ const NBSP = ' ';
 const LONE_V = 'sunless-01-finale-lone-v.musicxml';
 const ENGRAVED = 'sunless-01-engraved.musicxml';
 
-/** The poem the box is filled with, transcribed the way `runPipeline` does. */
+/** The poem the box is filled with, transcribed as the app does. */
 function poemLines(score: ParsedScore): LineData[] {
 	return processText(scoreWordsText(collectScoreWords(score, 1)), { language: 'en' });
 }
@@ -39,7 +39,7 @@ function seatedKeys(map: PairingMap): string[] {
 	return Object.values(map).flatMap((p) => (p.kind === 'syllable' ? [key(p.origin)] : []));
 }
 
-/** What `applyArrival` does to a fresh map: the clitic seat, then this one. */
+/** What an arrival does to a fresh map: the clitic seat, then this one. */
 function arrive(score: ParsedScore, lines: LineData[]): PairingMap {
 	return seatScoreWords(score, seatCliticFolds(score, {}), lines).map;
 }
