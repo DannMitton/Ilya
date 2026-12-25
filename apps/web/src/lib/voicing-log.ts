@@ -4,7 +4,7 @@
  * `GraysonEngine.applyCrossWordAssimilation` works on `ipaSurface`. The syllables the page draws and the
  * transcription log the Inspector reads are separate, so a change to the surface has to be carried into both,
  * once, after the pass. `finishLine` (`pipeline.ts`, at its line ceiling) calls `writeSurfaceToWord` for each word;
- * the block that used to sit there inline is this function, moved verbatim and then extended:
+ * the block that used to sit there inline is this function:
  *
  *  - the surface's last syllable replaces the syllable's own, and the last consonant's log entry is marked as
  *    devoiced where the surface devoiced it (`GraysonEngine.voicedToVoiceless`, which has no ɣ, so a surface

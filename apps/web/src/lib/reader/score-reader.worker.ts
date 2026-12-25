@@ -75,9 +75,8 @@ const POINTER_SIZE = 4;
 const SIZE_T = 'i32';
 
 /**
- * Diagnostic-only, and deliberately generic. The user never reads this: a failed
- * conversion resolves to the calibration reset sigla on the main thread. The
- * abort carries no denigma text, so we invent none.
+ * For the console, and generic on purpose: the singer reads the uploader's own
+ * sentence. The abort carries no denigma text, so we invent none.
  */
 const FAILURE_MESSAGE = 'The score reader could not read this file.';
 

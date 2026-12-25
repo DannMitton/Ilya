@@ -125,7 +125,8 @@ export function resolvesToWord(token: string, known: KnownForm, toClean: ToClean
 
 /**
  * Hyphenated enclitic particles split from their host for independent lookup
- * and enclitic treatment. Lowercase; matching is case-insensitive.
+ * and enclitic treatment. Lowercase; matching is case-insensitive. Shorter than the
+ * engine's enclitics on purpose: only these stand on a hyphen.
  */
 const HYPHENATED_PARTICLES = new Set(['ли', 'ль', 'бы', 'б', 'же', 'ж']);
 
@@ -264,6 +265,7 @@ export function cutAlongTypedBreaks(
 	result.syllables.splice(0, result.syllables.length, ...cut);
 	const sylOfChar: number[] = [];
 	cut.forEach((s, si) => Array.from(s.cyrillic).forEach(() => sylOfChar.push(si)));
+	// A sound the engine put between two letters has a half position, and belongs with the letter after it.
 	for (const e of result.transcriptionLog) e.syllableIndex = sylOfChar[Math.ceil(e.position)] ?? e.syllableIndex;
 	return true;
 }

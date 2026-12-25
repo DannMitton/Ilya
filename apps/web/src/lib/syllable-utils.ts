@@ -193,7 +193,7 @@ export function rebuildIpaFromSyllables(syllables: SyllableData[]): string {
 		.join(' ');
 }
 
-// ── Syllable index remapping (for Ribbon re-grouping) ───────────
+// ── Syllable index remapping (when the singer moves a boundary) ──────────
 
 /**
  * Build a character-index to syllable-index map from syllable data.

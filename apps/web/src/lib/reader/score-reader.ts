@@ -9,9 +9,9 @@
  *
  * Provenance:
  * - Facade-owns-Worker (Decision 1, Option A) and component-owned lifecycle
- *   (Decision 2): the score uploader constructs one ScoreReader on mount
- *   and calls dispose() on unmount. The Worker is warm: it is spawned in the
- *   constructor so the module is loading before the first file is dropped.
+ *   (Decision 2): the score uploader constructs one ScoreReader for the first
+ *   Finale file and calls dispose() on unmount. The Worker is spawned in the
+ *   constructor, so the module loads while the file is read.
  * - Protocol (Decision 3): replies are correlated by a monotonic id through a
  *   Map; a ready handshake gates the first conversion; MNX returns as copied
  *   text, since strings are not transferable; teardown mid-conversion is
@@ -141,6 +141,7 @@ export class WorkerScoreReader implements ScoreReader {
 				this.readyResolve?.();
 				return;
 			case 'load-error':
+				// Nothing is left to convert with: this conversion fails, and the next one starts a new Worker.
 				this.readyReject?.(message.error);
 				this.retire();
 				return;

@@ -126,14 +126,6 @@ export const FOOTER_FALLBACK = 66;
  */
 export const ROW_HEIGHT = 56;
 
-// ── Page slicing ─────────────────────────────────────────────────
-
-/*
- * Text's page slicing is `page-fit.ts` (step 7, part 1): rows and gap come from heights the page measured, and the
- * slicer is pure. `LINES_PER_PAGE`, `WORDS_PER_ROW`, `rowsOf` and `sliceLinesToPages`, which budgeted rows by a
- * seven-words-a-row estimate against a constant, are gone with the estimate: see that file for what they got wrong.
- */
-
 /** The inset a word stack puts inside its own box (`WordStack.svelte`, 4 px), so a window's first glyph is `left + padLeft + WORD_STACK_PAD` from the sheet's edge. */
 const WORD_STACK_PAD = 4;
 const TEXT_PAD_LEFT = 4;

@@ -31,7 +31,7 @@
  * and message; the aborted instance is unrecoverable and the facade restarts the
  * Worker. There is therefore a single conversion-failure code. The message is a
  * short generic line of our own, since the abort exposes no denigma text, and it
- * is diagnostic-only: user-facing failure is the calibration reset sigla.
+ * is for the console: the singer reads the uploader's own sentence.
  */
 export type DenigmaError = { code: 'CONVERSION_FAILED'; message: string };
 

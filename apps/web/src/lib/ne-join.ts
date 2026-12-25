@@ -15,8 +15,7 @@
  * (index 0) says nothing about the apart word, and changes nothing.
  *
  * Runs after the singer's overrides, so it never undoes one. The dictionary is
- * reached through `lookup`, because `pipeline.ts` is the one file in the app
- * that imports the engine.
+ * reached through `lookup`, so that a test needs none.
  */
 
 /** What this reads and writes of a pipeline word. */

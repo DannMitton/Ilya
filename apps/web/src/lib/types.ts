@@ -1,5 +1,5 @@
 /**
- * Shared data interfaces for the Ilya rebuild.
+ * Shared data interfaces: a line, its words, and what `processText` is asked for.
  *
  * These types define the data structures that flow from pipeline.ts
  * into Svelte components. Components receive prepared data via props;
@@ -105,9 +105,9 @@ export interface WordStackData {
   /** IPA with reconstitution applied, before clitic merging (for Inspector analysis). */
   ipaOwnReconstituted: string;
 
-  /** Display log entries from @ilya/blurb (for Inspector ribbon). */
+  /** Display log entries from @ilya/blurb (the Inspector shows it). */
   displayLog: DisplayLogEntry[];
-  /** Per-syllable transcription data from the engine (for Ribbon groupings). */
+  /** Per-syllable transcription data from the engine (the Inspector divides the word by it). */
   syllables: SyllableData[];
   /** Formatted gloss string for display. */
   gloss: string;
