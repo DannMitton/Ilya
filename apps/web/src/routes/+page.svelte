@@ -3111,6 +3111,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			// rebuild, or the round trip would repair what design §4 promised to
 			// leave untouched.
 			salvage: (raw, id, source) => announced(id, library.salvage(raw, id, source)),
+			setAside: async (id) => (await library.plural?.setAside(id)) ?? { ok: false },
 			ask: askCollision,
 			newId,
 			openId: doc.id,

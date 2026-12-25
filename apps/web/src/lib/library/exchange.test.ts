@@ -297,6 +297,29 @@ describe('importBinder', () => {
 		expect(v.songs.get('same')!.poem).toBe('back');
 	});
 
+	it('sets a song Ilya can\'t read aside before the file\'s copy replaces it, and replaces nothing where that fails', async () => {
+		for (const [readFailure, answer] of [['malformed', 'mine'], ['newer-schema', 'take']] as const) {
+			const v = vault([record('same', { name: 'Mine' })]);
+			const run = (ok: boolean) => {
+				const setAside = vi.fn(async (id: string) => {
+					expect(v.songs.get(id)!.poem).not.toBe('back');
+					return { ok };
+				});
+				const existing = v.existing().map((song) => ({ ...song, readFailure }));
+				const songs = [binderSong(record('same', { name: 'Mine', poem: 'back' }))];
+				return importBinder({ songs, existing, save: v.save, setAside, ask: async () => answer, newId: ids(), openId: 'open' }).then((outcome) => ({ outcome, setAside }));
+			};
+
+			expect((await run(false)).outcome).toMatchObject({ added: 0, replaced: 0, failed: true });
+			expect(v.songs.get('same')!.poem).not.toBe('back');
+
+			const { outcome, setAside } = await run(true);
+			expect(setAside).toHaveBeenCalledExactlyOnceWith('same');
+			expect(outcome.failed).toBe(false);
+			expect(v.songs.get('same')!.poem).toBe('back');
+		}
+	});
+
 	it('ASKS when the id is already in the library, and shows both songs', async () => {
 		// This is the defect the step closes. Before it, the save below ran
 		// unconditionally and the singer was never told.

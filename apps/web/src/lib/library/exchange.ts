@@ -206,6 +206,8 @@ export interface ImportDeps {
 	 * is written, and the caller has said by omission that it accepts that.
 	 */
 	salvage?: (raw: unknown, id: string, source: SourceBytes | null) => Promise<{ ok: boolean }>;
+	/** Keep a copy of the stored song before the file's takes its place (`PluralStore.setAside`). Where it refuses, the stored song stays. */
+	setAside?: (id: string) => Promise<{ ok: boolean }>;
 	ask: (collision: Collision) => Promise<CollisionAnswer>;
 	newId: () => string;
 	/** The song the singer is in, which is the only one a reload can be owed to. */
@@ -292,6 +294,19 @@ export async function importBinder(deps: ImportDeps): Promise<ImportOutcome> {
 		return true;
 	};
 
+	/** Write the file's song over the stored one. One that Ilya can't make sense of is set aside first. */
+	const replace = async (mine: SongSummary, incoming: BinderSong): Promise<boolean> => {
+		// A song the browser itself can't read has nothing to copy, and the singer was asked about it.
+		if (deps.setAside && (mine.readFailure === 'malformed' || mine.readFailure === 'newer-schema')) {
+			const kept = await deps.setAside(mine.id).catch(() => ({ ok: false }));
+			if (!kept.ok) {
+				outcome.failed = true;
+				return false;
+			}
+		}
+		return write(incoming.record, incoming.source, incoming.raw);
+	};
+
 	for (const song of deps.songs) {
 		// A backup from before 2026-12-25 can hold a song named by its first letter. One that could not be read stays exactly as it is.
 		const incoming = song.raw === undefined ? { ...song, record: withWholeName(song.record, [...byId.values()]) } : song;
@@ -305,7 +320,7 @@ export async function importBinder(deps: ImportDeps): Promise<ImportOutcome> {
 		// The stored one can't be read, and this one can: there is nothing to choose between, and `song.unreadable` sent the
 		// singer here to bring the song back. A copy that can't be read either, or a song a newer Ilya wrote, is still asked about.
 		if (mine.readFailure === 'malformed' && incoming.raw === undefined) {
-			if (await write(incoming.record, incoming.source)) {
+			if (await replace(mine, incoming)) {
 				outcome.added++;
 				if (incoming.record.id === deps.openId) outcome.replacedOpen = true;
 			}
@@ -330,7 +345,7 @@ export async function importBinder(deps: ImportDeps): Promise<ImportOutcome> {
 			// bytes and `undefined` leaves them; handing `undefined` here would
 			// leave the old score attached to the new record, which is the chimera
 			// N.67 step 4a exists to prevent.
-			if (await write(incoming.record, incoming.source, incoming.raw)) {
+			if (await replace(mine, incoming)) {
 				outcome.replaced++;
 				if (incoming.record.id === deps.openId) outcome.replacedOpen = true;
 			}
