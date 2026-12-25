@@ -273,7 +273,7 @@ export function computePalatalization(input: PalInput): PalMap {
     // A dental before a soft dental crosses it too: отсюда /ɑtʲ ˈsʲu dɑ/, подсевать (p. 238), отзимовать (p. 221); Dann 2026-12-18.
     if (soft && boundary && boundary.end === i && boundary.kind !== 'vzs' && c !== nx && !('тдсз'.includes(c) && 'тдсз'.includes(nx) && !'чщ'.includes(chars[i + 2] ?? ''))) {
       if (boundary.kind === 'look-alike') {
-        put(i, true, 'look-alike-root', { look: boundary.look, root: boundary.root });
+        put(i, true, 'look-alike-root', { look: boundary.prefix, root: boundary.root });
       } else {
         put(i, false, 'boundary-prefix');
       }
