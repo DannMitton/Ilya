@@ -118,6 +118,31 @@ describe('a slip in one note or rest', () => {
 		expect(measure(xml, 2)).not.toContain('whole');
 	});
 
+	/** The note with a syllable under it, as `applyUnderlay` writes it before the join. */
+	const sung = (n: string, text: string, syllabic = 'middle') => n.replace('</note>', `<lyric number="1"><syllabic>${syllabic}</syllabic><text>${text}</text></lyric></note>`);
+	/** Each note of the bar with the syllable it sings. */
+	const sings = (xml: string, n: number) => measure(xml, n).match(/<note>[\s\S]*?<\/note>/g)!.map((t) => `${/<type>(\w+)/.exec(t)![1]} ${/<text>([^<]*)/.exec(t)?.[1] ?? '-'}`);
+	const move = (n: number) => `<backup><duration>${n}</duration></backup>`;
+	const withBar = (bar: string) => {
+		const [a, , c] = bars([[6, 12], [6], [18]], TIME(3, 8));
+		return joinPages([page([a, `<measure number="2">${bar}</measure>`, c], null)]);
+	};
+
+	it('hands the syllable of the note taken out to the next sung note without one (Varlamov, bar 17: про-бу-ди-ла)', () => {
+		const xml = withBar(`${sung(note(6, 100), 'бу')}${move(6)}${sung(note(48, 105), 'ди')}${move(42)}${note(9, 110)}${sung(note(3, 120), 'ла', 'end')}`);
+		expect(sings(xml, 2)).toEqual(['eighth бу', 'eighth ди', '16th ла']);
+	});
+
+	it('hands it to the nearer note where both are bare (Pimpinella, bar 17: a dotted half of a second voice, printed under the quarter)', () => {
+		expect(sings(withBar(`${note(6, 100)}${move(6)}${sung(note(48, 104), 'ю', 'end')}${move(42)}${note(12, 118)}`), 2)).toEqual(['eighth ю', 'quarter -']);
+	});
+
+	it('hands it to the note before where the one after has its own, and never to the end of a tie', () => {
+		expect(sings(withBar(`${note(6, 100)}${move(6)}${sung(note(48, 105), 'я')}${move(42)}${sung(note(9, 110), 'ви')}${sung(note(3, 120), 'жу')}`), 2)).toEqual(['eighth я', 'eighth ви', '16th жу']);
+		const tied = note(9, 110).replace('<voice>', '<tie type="stop"/><voice>');
+		expect(sings(withBar(`${note(6, 100)}${move(6)}${sung(note(48, 105), 'я')}${move(42)}${tied}${note(3, 120)}`), 2)).toEqual(['eighth я', 'eighth -', '16th -']);
+	});
+
 	const dotless = [12, 6, 3, 12, 6, -3, 3];
 	it('puts back the dot between an eighth and a sixteenth that share a beat (Mussorgsky, Sunless 2, bar 5)', () => {
 		const xml = joinPages([song([four, dotless, four], [four, [24, 24], four], [4, 4])]);

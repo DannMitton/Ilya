@@ -164,6 +164,13 @@ export interface PluralStore {
 	 * bytes nothing can ever reach or delete.
 	 */
 	remove(id: string): Promise<Outcome>;
+	/**
+	 * Copy a song Ilya can't read, record and stored bytes, out of the way before an import takes its place.
+	 *
+	 * The copy may be newer than the file, and a later Ilya may read what this one can't: `validateRecord`
+	 * refuses a whole song over one field it doesn't know. Nothing shows the copy yet. `remove` takes it too.
+	 */
+	setAside(id: string): Promise<Outcome>;
 	/** Songs whose score is this music. Recognition only, never identity (§2.3). */
 	findByFingerprint(fingerprint: string): Promise<SongSummary[]>;
 }
@@ -483,6 +490,10 @@ export function createMemoryDriver(seed: SongRecord[] = []): StorageDriver {
 				sources.delete(id);
 				return { ok: true };
 			},
+			async setAside() {
+				// Nothing here outlives the tab, so no later Ilya could read it.
+				return { ok: true };
+			},
 			async findByFingerprint(fingerprint) {
 				if (fingerprint === '') return [];
 				return [...songs.values()].filter((r) => r.source?.fingerprint === fingerprint).map(summarize);
@@ -499,6 +510,14 @@ export const SONGS_STORE = 'songs';
 export const SOURCES_STORE = 'sources';
 export const META_STORE = 'meta';
 export const META_KEY = 'library';
+/** In the `meta` store, so that the database keeps its version and an older Ilya can still open it. The full key is [this, song id, date]. */
+export const SET_ASIDE = 'set-aside';
+
+export interface SetAsideSong {
+	/** Exactly as it was stored. */
+	record: unknown;
+	source: SourceBytes | null;
+}
 
 export const LIBRARY_STORES: StoreSpec[] = [
 	{
@@ -624,9 +643,25 @@ export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
 			},
 			async remove(id) {
 				try {
-					await writeAcross(db, [SONGS_STORE, SOURCES_STORE], (store) => {
+					await writeAcross(db, [SONGS_STORE, SOURCES_STORE, META_STORE], (store) => {
 						store(SONGS_STORE).delete(id);
 						store(SOURCES_STORE).delete(id);
+						// An array sorts after every string, so this reaches each date.
+						store(META_STORE).delete(IDBKeyRange.bound([SET_ASIDE, id], [SET_ASIDE, id, []]));
+					});
+					return { ok: true };
+				} catch (err) {
+					return { ok: false, reason: idbReason(err) };
+				}
+			},
+			async setAside(id) {
+				try {
+					const record = await getFrom<unknown>(db, SONGS_STORE, id);
+					if (record === undefined) return { ok: true };
+					const source = (await getFrom<SourceBytes>(db, SOURCES_STORE, id)) ?? null;
+					const copy: SetAsideSong = { record, source };
+					await writeAcross(db, [META_STORE], (store) => {
+						store(META_STORE).put(copy, [SET_ASIDE, id, new Date().toISOString()]);
 					});
 					return { ok: true };
 				} catch (err) {

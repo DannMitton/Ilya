@@ -49,10 +49,8 @@
 	`readPdfAsPoem` always worked, just reached without a press. `askKind` and
 	the question it asked (`intake.pdf.title` / `intake.picture.title`) are
 	gone; `decidePoemOrScore` (`ingestion/poem-or-score.ts`) is the pure
-	branch table behind the whole decision, including what happens where
-	NEITHER reading answers.
-
-	Lane 175: a picture skips that check and goes to the reader (`firstReading`).
+	branch table behind the whole decision, including what happens where NEITHER
+	reading answers. Lane 175: a picture skips that check and goes to the reader (`firstReading`).
 
 	2026-10-27, ruled by Dann: THE OLD PAGE READER'S ROUTE (`?reader=ilya`) IS
 	RETIRED. Its `asking` state (a picture's clef and key questions), its read
@@ -62,6 +60,9 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
+	import { isOffline, partMissing } from '$lib/offline';
+	import { whileReading } from '$lib/keep-offline';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import type { LoaderState } from '$lib/loader';
 	import { WorkerScoreReader } from '$lib/reader/score-reader';
 	import { WebmscoreMsczConverter } from '$lib/reader/mscz-converter';
@@ -80,6 +81,7 @@
 		type IngestedScore,
 		type IngestOutcome,
 	} from './ingestion/ingest';
+	import { readPoemFile } from './ingestion/poem-file';
 	import { decidePoemOrScore, firstReading } from './ingestion/poem-or-score';
 	import { dictionaryGuardMode, isKnownWordForGuard } from './ingestion/ocr-guard';
 	import { readPoemPicture } from './ingestion/poem-picture';
@@ -231,12 +233,22 @@
 		drops++;
 		const drop = nextDrop();
 		const kind = await readableKind(file);
-		const found = kind === null ? await takeScore(file) : await takePage(file, kind);
+		// No file may end in silence: a part that did not arrive used to leave the wait on screen for good.
+		const found = await whileReading(() => (kind === null ? takeScore(file) : takePage(file, kind))).catch((err) => refuse(err, 'upload.err.parseFailed'));
 		if (!gone) return void (found && deliver(found, drop));
-		if (kind === null) return arriveLate(home, { kind: 'score', file }, drop); // its converter went with the component: the file is converted when the song opens
+		if (kind === null && (found?.kind ?? 'score') === 'score') return arriveLate(home, { kind: 'score', file }, drop); // its converter went with the component: the file is converted when the song opens
 		if (found) return arriveLate(home, found, drop);
 		if (ui.kind === 'error') await arriveLate(home, { kind: 'refused', message: ui.message }, drop);
 	}
+
+	/** Say what went wrong: a part of Ilya that is not on this device (`offline.ts`), or else `key`. */
+	function refuse(err: unknown, key: string): null {
+		console.error('[ScoreUploader] the file could not be taken:', err);
+		readingWait.cancel();
+		ui = { kind: 'error', message: T(partMissing(err) ? 'offline.part' : key) };
+		return null;
+	}
+	const readerMissing = (): void => void (ui = { kind: 'error', message: T(isOffline() ? 'offline.reader' : 'upload.err.readerLoadFailed') });
 
 	/** What was found goes on the page. */
 	function deliver(found: LateArrival, drop: number): void {
@@ -267,8 +279,10 @@
 		for (const found of await takeLate(home)) await receive(found);
 	}
 
-	/** A score file, converted and parsed. */
+	/** A poem saved as text, or else a score file, converted and parsed. */
 	async function takeScore(file: File): Promise<LateArrival | null> {
+		const poem = await readPoemFile(file, T);
+		if (poem) return poem;
 		await handleFile(file);
 		return ui.kind === 'arrived' ? { kind: 'score', file } : null;
 	}
@@ -299,11 +313,13 @@
 					if (gone || ui.kind === 'arrived') found = { kind: 'score', file, reading, scanKind: kind, poem };
 				},
 				knownWord,
-				poem: async () => {
+				poem: async (down) => {
 					found = await (kind === 'pdf' ? readPdfAsPoem(file, ink, stavesFound, stavesFound ? false : null) : readAsPoemByOcr(inkPng(file, ink), null, false, null));
+					// No poem either, and the score reader never ran: the picture is not at fault.
+					if (down && ui.kind === 'error') readerMissing();
 				},
 				fail: (key) => (ui = { kind: 'error', message: T(key) }),
-				readerDown: () => (ui = { kind: 'error', message: T('upload.err.readerLoadFailed') }), // lane 180: no "poem" of a music page
+				readerDown: readerMissing, // lane 180: no "poem" of a music page
 			},
 			readScan,
 			wait,
@@ -366,6 +382,7 @@
 				return { ink: await toGreyscalePng(file) };
 			} catch (err) {
 				console.error('[ScoreUploader] the picture could not be rasterized:', err);
+				if (partMissing(err)) return { errorMessage: T('offline.part') };
 				return { errorMessage: await undecodablePictureMessage(file, T) };
 			}
 		}
@@ -375,6 +392,7 @@
 			if (!found) throw new PdfUnreadableError('this PDF has no pages');
 			return found;
 		} catch (err) {
+			if (partMissing(err)) return { errorMessage: T('offline.part') };
 			if (err instanceof PdfJbig2UndecodedError) return { errorMessage: T('upload.err.pdfJbig2') };
 			if (err instanceof PdfSignsUndrawnError) return { errorMessage: T('upload.err.pdfSigns') };
 			if (!(err instanceof PdfUnreadableError)) console.error('[ScoreUploader] the PDF could not be rasterized:', err);
@@ -406,9 +424,7 @@
 			const { extractPdfText } = await import('$lib/reader/page-pdf');
 			text = await extractPdfText(file);
 		} catch (err) {
-			console.error('[ScoreUploader] the PDF text could not be read:', err);
-			ui = { kind: 'error', message: T('upload.err.pdfUnreadable') };
-			return null;
+			return refuse(err, 'upload.err.pdfUnreadable');
 		}
 		if (text.trim() !== '') return { kind: 'poem', text };
 		return readAsPoemByOcr(inkPng(file, ink), text, stavesFound, sungLineFound);
@@ -452,12 +468,7 @@
 			ocrText = await readPoemPicture((model) => readPhoto(file, model), knownWord);
 		} catch (err) {
 			console.error('[ScoreUploader] the picture could not be recognised:', err);
-			ui = {
-				kind: 'error',
-				message: language === 'en'
-					? 'OCR processing failed.'
-					: 'Échec du traitement OCR.',
-			};
+			ui = { kind: 'error', message: T(isOffline() ? 'offline.part' : 'upload.err.wordsUnread') };
 			return null;
 		}
 		// Empty `ocrText` skips the wait: it reaches `unreadable` on its own, `decidePoemOrScore`'s empty check, with no verdict to wait for.
@@ -471,7 +482,7 @@
 		// accepts. Ruled 2026-09-24: one honest refusal for all of it, the
 		// guard's included, since "no text" was false where OCR found text
 		// the guard refused.
-		ui = { kind: 'error', message: T('upload.err.pictureUnclear') };
+		ui = { kind: 'error', message: T(textLayer === null && !stavesFound ? 'upload.err.wordsUnclear' : 'upload.err.pictureUnclear') };
 		return null;
 	}
 
@@ -589,7 +600,7 @@
 				},
 				fail: (key) => (ui = { kind: 'error', message: T(key) }),
 				keep: (reading) => onreading?.(reading),
-			});
+			}, (...scan) => whileReading(() => readScan(...scan)));
 		} else {
 			// A stored score file (MusicXML, .mxl, .musx, .mscz) is re-ingested here;
 			// a stored scan went to homr above.
@@ -661,14 +672,10 @@
 		</div>
 	{:else if ui.kind === 'error'}
 		<div class="error">
-			<p class="error-text">{ui.message}</p>
+			<p class="error-text"><IlyaName text={ui.message} /></p>
 			<button type="button" class="btn-secondary" onclick={reset}>{T('upload.tryAnother')}</button>
 		</div>
 	{/if}
-
-	<!-- THE HIDDEN FILE INPUT LEFT WITH THE DROPZONE (N.108 increment 2). One
-	     intake means one picker, and `RootPanel` holds it, along with the
-	     `accept` rule N.70 wrote for it. -->
 
 	<!-- THE OLDER-FINALE DISCLOSURE IS GONE. Dann's ruling, 2026-08-20 on his
 	     walk: "Let's eliminate the 'have an older Finale file' subsection. It
@@ -841,22 +848,13 @@
 		font-weight: 600;
 		border-radius: 999px;
 		cursor: pointer;
-		border: none;
+		border: 1px solid var(--stone-300);
 		transition: opacity 0.12s;
-	}
-
-	.btn-secondary {
 		color: var(--ink-secondary);
 		background: white;
-		border: 1px solid var(--stone-300);
 	}
 
 	.btn-secondary:hover {
 		opacity: 0.85;
 	}
-
-	/* The older-Finale guidance's six rules went with its markup, Dann's
-	   ruling 2026-08-20. Its `.mus-help` also carried the drop zone's only
-	   `border-top: 1px solid var(--stone-300)`, which is the line that stood
-	   between the score box and the Output row. */
 </style>

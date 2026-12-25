@@ -569,13 +569,13 @@
 	// (rows 47, 127, 144): the analysis and the render read the same place. Non-destructive.
 	const reading = $derived(readingClef(parsed, adapted.snapshot.range, octaveReading, voiceType));
 	const { suggestedShift, shift: octaveShift } = $derived(reading);
-	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, octaveShift) : parsed);
+	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, reading.byBar ?? octaveShift) : parsed);
 	// N.94: the key, at the same seam, over the octave (`transposition-ruler-state.svelte.ts`).
 	const readingScore = $derived(printedReading && (keyRuler?.draw(printedReading) ?? printedReading));
 	// ROW 47: the long notice (`profile.octaveNotice`, approved by Dann 2026-07-18) is retired;
 	// the quiet line replaces it, shown wherever a shift WOULD apply (Dann, 2026-10-08).
 	const octaveLine = $derived(
-		suggestedShift !== 0 ? { shift: suggestedShift < 0 ? (-1 as const) : (1 as const), applied: octaveShift !== 0, basis: reading.basis } : null,
+		suggestedShift !== 0 ? { shift: suggestedShift < 0 ? (-1 as const) : (1 as const), applied: octaveShift !== 0, basis: reading.basis, part: reading.part } : null,
 	);
 
 	// ── Performance order for the analysis path (M0 jump-family wiring) ───
@@ -784,13 +784,7 @@
 	const showWithheld = $derived(!adapted.completeness.formants);
 	const withheld = $derived({
 		heading: T('profile.withheld.heading'),
-		lede: T('profile.withheld.lede'),
-		items: [
-			T('profile.withheld.item1'),
-			T('profile.withheld.item2'),
-			T('profile.withheld.item3')
-		],
-		close: T('profile.withheld.close')
+		lede: T('profile.withheld.lede')
 	});
 
 	// The broad-analysis legend text (§B.5): composed from localized parts by

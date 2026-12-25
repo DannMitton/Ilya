@@ -45,7 +45,7 @@ import { peelSyntacticBreaks, tokenSpans, type TokenSpan } from './syntactic-bre
 import { markLatinWords } from './latin'; import { hearOldLetters, adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 
 import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, YoToggle } from './types';
-import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { printedStress, readByPart, restoredCompound, settleStress, withPrintedStress } from './settled-stress'; import { restoreVse, vseGloss, type VseMark } from './vse-yo';
+import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { colourHead, printedStress, readByPart, restoredCompound, settleStress, withPrintedStress } from './settled-stress'; import { restoreVse, vseGloss, type VseMark } from './vse-yo'; import { restoreFromLine } from './plural-yo'; import { restoreLineYo } from './line-readings';
 import { applyYoToggles } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading'; import { keepRhymingE } from './rhyme-yo';
 import { autoDetectBoundaries } from './boundaries';
@@ -63,7 +63,7 @@ const DASH_REGEX = /[-\u2010\u2011–—]/g;
 
 /** Word data after stress lookup, before engine transcription. */
 interface PreTranscribeWord {
-  vse?: VseMark;
+  vse?: VseMark; lineYo?: boolean; printedAccent?: boolean; lineGloss?: { en: string; fr: string };
   cyrillic: string;
   cleanWord: string;
   /** The resolved spelling, punctuation and dashes out but a lexical hyphen kept: the Dictionary panel's key. */
@@ -258,7 +258,7 @@ export function processText(
   const preEntries = splitIntoPreLines(allRawLines);
 
   const preLines: PreTranscribeWord[][] = preEntries.map((entry) => entry.words);
-  restoreVse(preLines, (w) => lookupFullEntry(w), buildRestoredVse); // «Все спит» reads всё (`vse-yo.ts`, lane 186)
+  restoreVse(preLines, (w) => lookupFullEntry(w), buildRestoredVse); restoreFromLine(preLines, (s, was) => buildRestoredVse(was.cyrillic.replace(new RegExp(was.cleanWord), GraysonEngine.applyCasePattern(was.cleanWord, s)), was)); restoreLineYo(preLines, buildRestoredVse); // «Все спит» reads всё (`vse-yo.ts`, lane 186); «слезы лью» reads слёзы (`plural-yo.ts`), «ангелов полет» полёт (`line-readings.ts`)
 
   /** True where the singer's next raw line is blank. Nothing else is read. */
   const endsStanza: boolean[] = preEntries.map((entry) => {
@@ -287,7 +287,7 @@ export function processText(
             // Swap е ↔ ё at specified character positions in the cyrillic string,
             // then rebuild the PreTranscribeWord with yo-restoration suppressed
             // so the pipeline doesn't auto-restore ё on top of a user's toggle.
-            const modified = applyYoToggles(line[wordIdx].cyrillic, wordToggles, line[wordIdx].vse?.restored);
+            const modified = applyYoToggles(line[wordIdx].cyrillic, wordToggles, line[wordIdx].vse?.restored || line[wordIdx].lineYo);
             line[wordIdx] = { ...buildPreTranscribeWord(modified, true), ...(line[wordIdx].syntacticBreak ? { syntacticBreak: true } : {}) };
           }
         }
@@ -308,7 +308,7 @@ export function processText(
   // ── Step 2: Auto-detect boundaries per line ───────────────────
 
   // A restored ё yields to a rhyme on е (`rhyme-yo.ts`, p. 252). «не» + a word the dictionary lacks borrows the joined word's stress (`ne-join.ts`); «по горе» reads горе́ (`context-reading.ts`). After every override.
-  keepRhymingE(preLines, endsStanza, (s, was) => ({ ...buildPreTranscribeWord(s, true), ...(was.syntacticBreak ? { syntacticBreak: true } : {}) })); preLines.forEach((line, lineIdx) => { joinAfterNe(line, (w) => GraysonEngine.lookupStress(w)); applyContextReadings(line, (w) => GraysonEngine.lookupStress(w) as any); autoDetectBoundaries(line, GraysonEngine, phraseEnds, lineIdx); });
+  keepRhymingE(preLines, endsStanza, (s, was) => ({ ...buildPreTranscribeWord(s, true), ...(was.syntacticBreak ? { syntacticBreak: true } : {}) })); preLines.forEach((line, lineIdx) => { joinAfterNe(line, (w) => GraysonEngine.lookupStress(w)); applyContextReadings(line, (w) => GraysonEngine.lookupStress(w) as any, preLines[lineIdx - 1]); autoDetectBoundaries(line, GraysonEngine, phraseEnds, lineIdx); });
 
   // An unstressed -кий that rhymes with an unstressed -кой reads [ʌj] (`rhyme-reading.ts`, Grayson p. 302); the probe is one engine call.
   const rhyme = rhymeReading(preLines.map((words, i) => ({ words, endsStanza: endsStanza[i] })), (w, adjectival) => GraysonEngine.transcribe(w.cleanWord, w.stress, false, null, { ...engineConfig, adjectival }).ipa);
@@ -332,7 +332,7 @@ export function processText(
 
         // Gloss: clitics use their canonical gloss; regular words use the pipeline (lane 149: with its machine flag)
         let gloss: string, glossMachine = false; const ownO = oGloss(transcribedWords.map((w) => w.wordData), wordIdx, tw.isOInterjection);
-        const sense = vseGloss(tw.wordData); // всё the adverb: "still"
+        const sense = vseGloss(tw.wordData) ?? tw.wordData.lineGloss; // всё the adverb: "still"; a meaning its line gives (`line-readings.ts`)
         if (ownO) {
           gloss = ownO[language];
         } else if (sense || tw.isProclitic || tw.isEnclitic) {
@@ -571,7 +571,7 @@ const toClean: ToClean = (s) => s.replace(PUNCTUATION_REGEX, '').replace(/^[\u20
 function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
   const typed = resolveTypedHyphens(rawWord.normalize('NFC').replace(/\u0301/g, ''), knownForm, toClean);
   const word = buildResolvedWord(typed.spelling, suppressYoRestore || printedStress(rawWord) >= 0, prev); // «е́» is not a ё
-  const withYo = word.stress < 0 && !suppressYoRestore ? restoredCompound(rawWord, (p) => buildResolvedWord(p)) : null; if (withYo) return buildRestoredVse(withYo, { ...word, cyrillic: rawWord }); // «темно-зеленые» reads тёмно-зелёные
+  const withYo = (word.stress < 0 || colourHead(rawWord)) && !suppressYoRestore ? restoredCompound(rawWord, (p) => buildResolvedWord(p)) : null; if (withYo) return buildRestoredVse(withYo, { ...word, cyrillic: rawWord }); // «темно-зеленые» reads тёмно-зелёные
   const breaks = carryBreaks(typed.breaks, toClean(typed.spelling), word.cleanWord);
   const compound = word.stress >= 0 && typed.found && !twoYo(word.cleanWord) ? null : compoundParts(rawWord.normalize('NFC').replace(/\u0301/g, ''), word.cleanWord, (p) => { const w = buildResolvedWord(p, suppressYoRestore); return { letters: w.cleanWord, stress: GraysonEngine.proclitics.has(w.cleanWord.toLowerCase()) ? -1 : w.stress }; }, toClean); // «баю-баю», «он-то»
   return {

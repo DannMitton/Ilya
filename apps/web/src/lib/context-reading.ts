@@ -18,6 +18,7 @@
  */
 
 import { correctedWord } from '@ilya/dictionary';
+import { applyLineReadings } from './line-readings';
 import SECOND_LOCATIVE_DATA from './second-locative.json';
 
 /** form -> [the stressed syllable, the lemma] (`second-locative.json`). */
@@ -35,13 +36,17 @@ export interface ContextReadingWord {
 	lemma: string;
 	punctuation?: string;
 	promotedFromClitic?: boolean;
+	/** The print carries its own accent (`settled-stress.ts`), which outranks a line reading. */
+	printedAccent?: boolean;
+	/** The meaning its line gives, shown as it is, ahead of the curated gloss of the spelling. */
+	lineGloss?: { en: string; fr: string };
 }
 
 type Entry = { s?: number; stress?: number; l?: string; lemma?: string; p?: string; pos?: string; g?: unknown; gloss?: unknown };
 export type HomographLookup = (word: string) => { stress?: number | null; allEntries?: Entry[] } | null;
 
 /** Prepositions that take only the genitive. */
-const GENITIVE = ['из', 'изо', 'у', 'до', 'от', 'ото', 'для', 'без', 'безо', 'около', 'возле', 'из-за', 'из-под'];
+const GENITIVE = ['из', 'изо', 'у', 'до', 'от', 'ото', 'для', 'без', 'безо', 'около', 'возле', 'из-за', 'из-под', 'изза', 'изпод']; // `cleanWord` drops the hyphen
 
 /** word -> the words before it that select a reading, and that reading (its stress and lemma). */
 export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: string }> = {
@@ -54,7 +59,27 @@ export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: s
 	окна: { after: GENITIVE, s: 1, l: 'окно' }, // из окна́ /ɑk ˈnɑ/, "of the window (gen. sing)" p. 265
 	села: { after: GENITIVE, s: 1, l: 'село' }, // из села /isʲ‿sʲɪ ˈɫɑ/ p. 233
 	дома: { after: GENITIVE, s: 0, l: 'дом' }, // у до́ма (not дома́, houses)
-	слова: { after: ['ни'], s: 0, l: 'слово' }, // ни сло́ва, not a word («Не говори ей ни слова…», anapaest)
+	слова: { after: ['ни', 'прежнем'], s: 0, l: 'слово' }, // ни сло́ва, not a word («Не говори ей ни слова…», anapaest); «Не заводи о прежнем слова» rhymes with больного
+};
+
+interface LineReading { s: number; l: string; when: (before: string | undefined, after: string | undefined, word: ContextReadingWord, line: ContextReadingWord[], lineBefore: ContextReadingWord[] | undefined) => boolean }
+
+/**
+ * READINGS FROM THE LINE (2026-12-25, the 29 poems added that day, each line read and scanned). Where the word before it is not
+ * enough: the word after it, its punctuation, or the line above. Each names the line that showed it.
+ */
+const LINE_READINGS: Record<string, LineReading> = {
+	// «Полно пугаться, мой друг!», «Полно, друг», «Но полно, час настал»: enough. Not «и скорбью сердце полно», full.
+	полно: { s: 0, l: 'полно', when: (b, a, w) => (b === undefined || /^(?:но|уж|уже|да|ну)$/.test(b)) && (!!w.punctuation || /(?:ть|ться|ти|чь)$/.test(a ?? '')) },
+	// The imperative, not "you look": «Смотрите: хочет говорить», «В землю потом свои кости сложите».
+	смотрите: { s: 1, l: 'смотреть', when: (b) => !/^(?:вы|как|что|куда|зачем|если|когда)$/.test(b ?? '') },
+	сложите: { s: 1, l: 'сложить', when: (b) => !/^(?:вы|как|если|когда)$/.test(b ?? '') },
+	брони: { s: 0, l: 'броня', when: (b) => b === 'блещут' }, // «блещут брони» rhymes with кони
+	глоткам: { s: 1, l: 'глоток', when: (b) => b === 'по' }, // «пьем мы по глоткам»: in sips, not throats
+	ветра: { s: 0, l: 'ветер', when: (_, a) => a === 'спрашивает' }, // «Ветра спрашивает мать»
+	// «Поплелся / Дорогой», along the road, rhymes with убогой: a line of its own that finishes a verb's phrase.
+	дорогой: { s: 1, l: 'дорога', when: (_b, _a, _w, line, above) => line.length === 1 && /(?:лся|лась|лось|лись|л|ла|ли|ёт|ет|ит)$/.test(above?.at(-1)?.cleanWord.toLowerCase() ?? '') && !above!.at(-1)!.punctuation },
+	лила: { s: 0, l: 'Лила', when: (b) => /^(?:младая|милая)$/.test(b ?? '') }, // «младая Лила» rhymes with пробудила
 };
 
 /**
@@ -73,6 +98,14 @@ const GENITIVE_SINGULAR = new Set([
 	...GENITIVE, 'с', 'со', 'близ', 'вдоль', 'вместо', 'вне', 'вокруг', 'кроме', 'мимо', 'насупротив', 'подле',
 	'после', 'посреди', 'против', 'ради', 'сверх', 'среди', 'средь',
 ]);
+/**
+ * AFTER TWO, THREE, AND FOUR a noun is in the genitive singular too (lane 217): «Вдали чернели две горы́», «Три окна́», «Три ярких гла́за».
+ * One adjective in the plural may stand between. час, ряд, след, шаг, and шар stress their ending after a number instead (два часа́, три шага́).
+ */
+const COUNTS = new Set(['два', 'две', 'три', 'четыре', 'оба', 'обе']);
+const COUNTED_MODIFIER = /(ых|их|ые|ие)$/;
+const END_STRESSED_WHEN_COUNTED = new Set(['часа', 'ряда', 'следа', 'шага', 'шара']);
+
 const GENITIVE_MODIFIER = /(ого|его|ой|ей)$/;
 const NOT_MODIFIER = new Set(['него', 'его', 'ней', 'ей', 'кого', 'чего', 'мной', 'тобой', 'собой', 'никого', 'ничего']);
 
@@ -85,6 +118,9 @@ function genitivePreposition(line: ContextReadingWord[], i: number): string | un
 	const prev = at(i - 1);
 	if (prev === undefined) return undefined;
 	if (GENITIVE_SINGULAR.has(prev)) return prev;
+	if ((prev === 'за' || prev === 'под') && at(i - 2) === 'из') return 'из'; // «из под снега», printed apart
+	const count = COUNTS.has(prev) ? prev : COUNTED_MODIFIER.test(prev) && COUNTS.has(at(i - 2) ?? '') ? at(i - 2) : undefined;
+	if (count && !line[i - 1].punctuation) return count;
 	for (let k = i - 1; k >= 1 && k >= i - 2; k--) {
 		const modifier = at(k)!;
 		if (!GENITIVE_MODIFIER.test(modifier) || NOT_MODIFIER.has(modifier)) return undefined;
@@ -99,6 +135,7 @@ function genitivePreposition(line: ContextReadingWord[], i: number): string | un
 /** The entry of `word`'s genitive singular, where its plural is stressed elsewhere; undefined when nothing is to change. */
 function genitiveSingular(word: ContextReadingWord, preposition: string, lookup: HomographLookup): Entry | undefined {
 	const form = word.cleanWord.toLowerCase();
+	if (COUNTS.has(preposition) && END_STRESSED_WHEN_COUNTED.has(form)) return { s: 1 };
 	if (form === 'утра') return BEFORE_UTRA.has(preposition) ? lookup(form)?.allEntries?.find((e) => (e.s ?? e.stress) === 1) : undefined;
 	if (!/[аяыи]$/.test(form) || !word.lemma || word.lemma === form) return undefined;
 	const lemmaStress = lookup(word.lemma)?.stress;
@@ -164,11 +201,16 @@ function readNado(line: ContextReadingWord[], i: number): void {
 }
 
 /** Applies the rules to one line, in place. */
-export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup): void {
+export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup, lineBefore?: ContextReadingWord[]): void {
+	const settled = applyLineReadings(line, lookup);
 	line.forEach((word, i) => {
+		if (settled.has(i)) return;
 		if (word.cleanWord.toLowerCase() === 'надо') return readNado(line, i);
 		const locative = NOT_LOCATIVE.has(word.cleanWord.toLowerCase()) ? undefined : SECOND_LOCATIVE[word.cleanWord.toLowerCase()];
 		if (locative && word.stressSource === 'dictionary' && afterLocativePreposition(line, i)) {
+			// дали opens on the verb, "they gave": a preposition rules it out, so в дали́ takes the noun's meaning (lane 217).
+			const noun = word.pos === 'verb' ? lookup(word.cleanWord)?.allEntries?.find((e) => (e.s ?? e.stress) === locative[0] && (e.p ?? e.pos) === 'noun') : undefined;
+			if (noun) Object.assign(word, { gloss: noun.g ?? noun.gloss, pos: 'noun', lemma: noun.l ?? noun.lemma ?? word.lemma });
 			word.stress = locative[0];
 			word.originalStress = locative[0];
 			word.originalStressSource = word.stressSource;
@@ -182,6 +224,20 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
 			word.stress = (genitive.s ?? genitive.stress)!;
 			word.originalStress = word.stress;
 			word.originalStressSource = word.stressSource;
+			return;
+		}
+		const near = LINE_READINGS[word.cleanWord.toLowerCase()];
+		if (near && word.stressSource === 'dictionary' && near.when(line[i - 1]?.cleanWord.toLowerCase(), word.punctuation ? undefined : line[i + 1]?.cleanWord.toLowerCase(), word, line, lineBefore)) {
+			const found = lookup(word.cleanWord)?.allEntries?.find((e) => (e.s ?? e.stress) === near.s && (e.l ?? e.lemma) === near.l);
+			word.stress = near.s;
+			word.originalStress = near.s;
+			word.originalStressSource = word.stressSource;
+			// Only the stress moves for the others: the dictionary has a grammar label or a blank French meaning for those readings.
+			if (near.l === 'дорога') {
+				word.gloss = found?.g ?? found?.gloss ?? word.gloss;
+				word.pos = found?.p ?? found?.pos ?? word.pos;
+				word.lemma = near.l;
+			}
 			return;
 		}
 		const rule = CONTEXT_READINGS[word.cleanWord.toLowerCase()];
@@ -208,10 +264,11 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
  * Tchaikovsky's «Средь шумного бала», «в моем сердце», which read "to wash".
  * The word then reads as a restored ё, exactly as lane 160's твоём does: the same mark, and the ⟨ё⟩ on the
  * letter row switches it back to е. Elsewhere (мы моем руки, он нем, лучше чем) the printed word stays.
+ * сем (lane 217) is seven, or сём (this): «В сем гробе верный чижик мой!»
  * Only the word straight after the preposition; не and an adjective between are not read.
  */
 const PREPOSITIONAL_ONLY = new Set(['в', 'во', 'о', 'об', 'обо', 'на', 'при']);
-export const YO_AFTER_PREPOSITION: Record<string, string> = { моем: 'моём', нем: 'нём', чем: 'чём' };
+export const YO_AFTER_PREPOSITION: Record<string, string> = { моем: 'моём', нем: 'нём', чем: 'чём', сем: 'сём' };
 
 /** `readSpelling`'s result with the lookup swapped for the ё-word's, marked restored, where the rule applies. */
 export function withContextYo<L extends object, T extends { bareWord: string; lookup: L | null; twin?: unknown; modernisedForm?: unknown }>(

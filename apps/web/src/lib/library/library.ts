@@ -512,7 +512,7 @@ export class Library {
 	 * **BUILT 2026-10-15 (N.27):** `profileStore.saveStore`, the last
 	 * catch-and-drop of its kind in the tree, now returns an `Outcome` with a
 	 * `FailureReason` and publishes it to `voice/profile-save.svelte.ts`, which
-	 * `drawerNotices` reads. The quota sentence is `storage.quotaFull`.
+	 * `refusedSaveNotices` reads. The quota sentence is `storage.quotaFull`.
 	 *
 	 * **THE PROFILE STAYS WHERE IT WAS.** It is not a song, it does not live in
 	 * this vault (design §2.2 leaves `shane.profiles.v2` where it is), and

@@ -7,7 +7,8 @@
  *    notehead as a whole note in a second voice (Varlamov, «Скажи, зачем?», bar 17, 3/8), and the bracket of a triplet as
  *    a whole note between two sung notes (Mussorgsky, *Sunless* 3, bars 20 and 21, 4/4). A note as long as the bar, with
  *    other notes beside it, cannot stand there either. It is taken out where the bar's other notes then fill the metre
- *    exactly, as they stand or as triplets.
+ *    exactly, as they stand or as triplets. The words were seated before (`underlay-song.ts`), so a syllable that stood under
+ *    the sign goes to the sung note beside it that has none, the nearer on the page where both are bare.
  * 2. **A missed dot.** Where a note is followed by one of half its value, the two begin on the beat they share, and the
  *    bar is short by that half, the dot between them was missed: Mussorgsky, *Sunless* 2, bar 5, prints a dotted eighth
  *    and a sixteenth with the dot run into the flag. Every notehead, flag, and rest stays as homr read it. It is done only
@@ -35,12 +36,32 @@ export function lengthOf(children: readonly string[]): number | null {
 	return children.some((t) => MOVE.test(t)) ? null : children.filter(timed).reduce((s, t) => s + ticks(t), 0);
 }
 
+const LYRICS = /<lyric[\s>][\s\S]*?<\/lyric>\s*/g;
+
+/** The bar's children with the syllable of the note at `at` on the nearer sung note beside it that has none; as they are where both have their own. */
+function withSyllableHandedOn(children: readonly string[], at: number): string[] {
+	const out = [...children];
+	const words = children[at].match(LYRICS);
+	if (!words) return out;
+	const sung = (i: number) => timed(children[i]) && /<pitch[\s>]/.test(children[i]);
+	const beside = [children.findIndex((_, i) => i > at && sung(i)), children.findLastIndex((_, i) => i < at && sung(i))];
+	// The end of a tie sings on and begins no syllable.
+	const bare = beside.filter((i) => i >= 0 && !/<lyric[\s>]|<tied? [^>]*type="stop"/.test(children[i]));
+	const x = (i: number) => Number(/imgpos:\s*(\d+(?:\.\d+)?)/.exec(children[i])?.[1] ?? NaN);
+	const [to, other] = bare;
+	const near = other !== undefined && Math.abs(x(other) - x(at)) < Math.abs(x(to) - x(at)) ? other : to;
+	if (near === undefined) return out;
+	out[near] = children[near].replace(/\s*<\/note>\s*$/, `${words.join('')}</note>`);
+	out[at] = children[at].replace(LYRICS, '');
+	return out;
+}
+
 /** The bar's children without the one pitched note as long as the bar or longer, where other notes sound beside it; else null. The caller keeps it only where the bar is then full. */
 export function withoutSignReadAsNote(children: readonly string[], bar: number): string[] | null {
 	const pitched = (t: string) => timed(t) && /<pitch[\s>]/.test(t);
 	const at = children.findIndex((t) => pitched(t) && ticks(t) >= bar);
 	if (at < 0 || children.filter(pitched).length < 2) return null;
-	const out = [...children];
+	const out = withSyllableHandedOn(children, at);
 	// homr writes the sign in a voice of its own, between two moves of the cursor that cancel its length.
 	const [before, after] = [out[at - 1] ?? '', out[at + 1] ?? ''];
 	const cancels = /^<backup/.test(before) && /^<backup/.test(after) && ticks(before) + ticks(after) === ticks(out[at]);

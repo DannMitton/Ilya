@@ -38,8 +38,8 @@ describe('the fRn and Fn sentence in the Guide (OPEN.md line 3792, ratified 2026
 	const EN = "Strictly, the values <em>Ilya</em> reads from fry are formants, the peaks that your vocal tract imprints in the sound, which trace your resonances (<em>f</em><sub>R1</sub>, <em>f</em><sub>R2</sub>). <em>Ilya</em> follows most singing voice literature in treating the two as functionally equivalent (Titze, Maxfield, and Walker 2017; Bozeman 2013, p. 11, n. 7).";
 	const FR = "À strictement parler, les valeurs qu’<em>Ilya</em> lit dans la friture vocale sont des formants, les pics que votre conduit vocal imprime dans le son, et qui retracent vos résonances (<em>f</em><sub>R1</sub>, <em>f</em><sub>R2</sub>). Comme la plupart des écrits sur la voix chantée, <em>Ilya</em> traite les deux comme fonctionnellement équivalents (Titze, Maxfield et Walker 2017; Bozeman 2013, p. 11, n. 7).";
 	it('stands in English and in French, after the first sentence of "What INSIGHTS forecasts"', () => {
-		expect(guide).toContain('where the range gets demanding. ' + EN + ' Your voice may align');
-		expect(guide).toContain('où l’ambitus devient exigeant. ' + FR + ' Votre voix');
+		expect(guide).toContain('An ordinary microphone is enough. ' + EN + ' Your voice may align');
+		expect(guide).toContain('Un microphone ordinaire suffit. ' + FR + ' Votre voix');
 	});
 	it('sets F and f in italics with upright subscripts, and « qu’Ilya » with U+2019', () => {
 		for (const s of [EN, FR]) {

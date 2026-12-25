@@ -11,8 +11,8 @@
  * every float model (`docs/memory/ENVIRONMENT.md`, "A FLOAT MODEL LOADS WHEN
  * corePath NAMES THE SIMD CORE FILE"). The call follows the desk's harness
  * (`measure-row82-retrain_2026-10-15/harness/chrome-load-d.mjs`): `gzip: false`
- * (the model is not gzipped), `cacheMethod: 'none'` (the browser's HTTP cache
- * keeps it; `/omr/` is not the service worker's), `workerBlobURL: false`.
+ * (the model is not gzipped), `cacheMethod: 'none'` (the service worker
+ * keeps it, `static/sw.js`), `workerBlobURL: false`.
  *
  * `createWorker` runs in THE PAGE'S THREAD, and makes its own Worker. It is not
  * nested inside `underlay.worker.ts`: the brief asks that it not be unless
@@ -26,7 +26,7 @@
 import type { WordBox } from './underlay-page';
 import { describeError } from './underlay-reader';
 
-/** Where the model and the core are served: under `/omr/`, which the service worker does not touch. */
+/** Where the model and the core are served: under `/omr/`, which the service worker answers from the network first. */
 export const UNDERLAY_BASE = '/omr/models/underlay';
 export const UNDERLAY_LANG = 'rus_prereform_r2_29000';
 export const UNDERLAY_CORE = 'tesseract-core-simd-lstm.wasm.js';
@@ -48,9 +48,21 @@ export function photoWorkerArgs(origin: string, model: 'pre1918' | 'modern'): [s
 	return model === 'pre1918' ? [UNDERLAY_LANG, 1, { ...recognizerPaths(origin), gzip: false }] : [PHOTO_LANG, 1, recognizerPaths(origin)];
 }
 
+/**
+ * The photo reader on one model. tesseract.js never settles `createWorker` where a model cannot be fetched (`createWorker.js` ends its chain
+ * in an empty `catch`), and tells only `errorHandler`, so offline the wait had no end.
+ */
+export async function startPhotoReader(model: 'pre1918' | 'modern') {
+	const { createWorker } = await import('tesseract.js');
+	const [lang, engine, options] = photoWorkerArgs(location.origin, model);
+	return new Promise<Awaited<ReturnType<typeof createWorker>>>((resolve, reject) => {
+		createWorker(lang, engine, { ...options, errorHandler: reject }).then(resolve, reject);
+	});
+}
+
 /** A photographed page read with one model, its reader ended before the answer. */
 export async function readPhoto(file: File, model: 'pre1918' | 'modern'): Promise<string> {
-	const worker = await (await import('tesseract.js')).createWorker(...photoWorkerArgs(location.origin, model));
+	const worker = await startPhotoReader(model);
 	try {
 		return (await worker.recognize(file)).data.text;
 	} finally {

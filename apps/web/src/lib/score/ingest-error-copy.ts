@@ -1,4 +1,5 @@
 import { detectScoreFormat, isHeifImage, SNIFF_LENGTH } from './ingestion/format-detection';
+import { isOffline } from '$lib/offline';
 import type { IngestError } from './ingestion/ingest';
 
 /** Map a typed ingest error to user copy, and flag the "coming soon" cases
@@ -54,7 +55,7 @@ export function classify(err: IngestError, isMscz: boolean, T: (key: string) => 
 		case 'WASM_LOAD_FAILED':
 			return {
 				soon: false,
-				message: T(isMscz ? 'upload.err.msczWasmLoadFailed' : 'upload.err.wasmLoadFailed'),
+				message: T(isOffline() ? 'offline.part' : isMscz ? 'upload.err.msczWasmLoadFailed' : 'upload.err.wasmLoadFailed'),
 			};
 		case 'SCORE_TOO_LARGE_FOR_DEVICE':
 			return {
@@ -78,7 +79,7 @@ export async function undecodablePictureMessage(file: File, T: (key: string) => 
 
 /** The kind of a file that is read as a page, or null for every other file. */
 export async function readableKind(file: File): Promise<'image' | 'pdf' | null> {
-	const head = new Uint8Array(await file.slice(0, SNIFF_LENGTH).arrayBuffer());
+	const head = new Uint8Array(await file.slice(0, SNIFF_LENGTH).arrayBuffer().catch(() => new ArrayBuffer(0))); // a folder, or a link in Google Drive's
 	const detected = detectScoreFormat(file.name, head);
 	if (!detected.ok) return null;
 	if (detected.format === 'image') return 'image';

@@ -21,10 +21,10 @@ const body = src.slice(start, end)
 	.replace('(vowel: Vowel, formant: CalibratedFormant): CalibratedFormant', '(vowel, formant)')
 	.replace('const out: CalibratedFormant =', 'const out =');
 
-function build(voiceType: string) {
+function build(voiceType: string, log = true) {
 	const info = vi.fn();
-	const make = new Function('checkPlausibility', 'anchorF1sFor', 'profile', 'voiceType', 'buildPlausibilityEvent', 'guardSessionId', 'console', `${body}; return withPlausibility;`);
-	const fn = make(checkPlausibility, () => undefined, {}, voiceType, buildPlausibilityEvent, 'session', { info }) as (v: string, f: Record<string, unknown>) => Record<string, unknown>;
+	const make = new Function('checkPlausibility', 'anchorF1sFor', 'profile', 'voiceType', 'buildPlausibilityEvent', 'guardSessionId', 'voiceLogOn', 'console', `${body}; return withPlausibility;`);
+	const fn = make(checkPlausibility, () => undefined, {}, voiceType, buildPlausibilityEvent, 'session', () => log, { info }) as (v: string, f: Record<string, unknown>) => Record<string, unknown>;
 	return { fn, info };
 }
 const reading = (f1: number, over: Record<string, unknown> = {}) => ({ f1, f2: 1700, confidence: 'high', reading: 'captured', source: 'measured-user', ...over });
@@ -37,6 +37,11 @@ describe('withPlausibility describes and never demotes', () => {
 		expect(out.reading).toBe('captured');
 		expect(out.confidence).toBe('high');
 		expect(info).toHaveBeenCalledTimes(1);
+	});
+	it('says the same with the log off, and prints nothing (audit i-F10)', () => {
+		const { fn, info } = build('bass', false);
+		expect(fn('i', reading(90))).toEqual(build('bass').fn('i', reading(90)));
+		expect(info).not.toHaveBeenCalled();
 	});
 	it('a plausible reading is Captured with plausibility "plausible", and a Provisional one is left Provisional', () => {
 		const { fn } = build('bass');

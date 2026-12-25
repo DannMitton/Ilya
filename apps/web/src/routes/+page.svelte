@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { onMount, tick, untrack } from 'svelte';
 	import { updated } from '$app/state';
 	import { startUpdateChecks, refreshToNewVersion } from '$lib/update-check';
@@ -53,7 +54,7 @@
 	// N.67 step 6, the sweep. WHICH SENTENCE, AND WHETHER, is decided in plain
 	// TypeScript where a gate can reach it. What is left in this file is looking
 	// the key up and drawing the paragraph.
-	import { bootNotices, drawerNotices, fillNotice, type NoticeLine } from '$lib/library/notices';
+	import { bootNotices, fillNotice, markEvictionNoticeShown, refusedSaveNotices } from '$lib/library/notices';
 	import { hashBytes, fingerprintVocalLine } from '$lib/library/fingerprint';
 	import { arrivalDecision } from '$lib/library/library';
 	import { readBinder } from '$lib/library/binder';
@@ -98,9 +99,11 @@
 	import Paper from '$lib/components/Paper/Paper.svelte';
 	import IlyaName from '$lib/components/IlyaName.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
+import SaveNotice from '$lib/components/SaveNotice.svelte';
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { ReadingViewChoice } from '$lib/reading-view.svelte';
 import TextSourceLine from '$lib/components/TextSourceLine.svelte';
+	import ReadingDocument from '$lib/components/Reading/ReadingDocument.svelte';
 	import ReadingPaper from '$lib/components/Paper/ReadingPaper.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
 	import {
@@ -153,6 +156,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import MarkupPane from '$lib/melody/MarkupPane.svelte';
 	import InsightsPane from '$lib/insights/InsightsPane.svelte';
 	import { arriveLate, forgetArrivals, nextDrop } from '$lib/score/late-arrival';
+	import { withWaitingNames } from '$lib/score/waiting-names.svelte';
 	import ScoreUploader from '$lib/score/ScoreUploader.svelte';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
 	import {
@@ -377,6 +381,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// N.67 step 3: placements whose note the newly uploaded score does not
 	// contain. Kept, reported, never dropped. Cleared by the next upload.
 	let orphanedCount = $state(0);
+	/** The score just added, or the scan just read again, lost them, and the singer has not closed that notice (`overPage`). */
+	let newlyLost = $state(false);
 	// N.55b: the N.55a courtesy notice's file name. The pairing map itself is
 	// `doc.pairings` now, and the save still does not swallow its exception:
 	// `doc.saveFailure` and `doc.loadFailure` carry the reason the whole song
@@ -2423,8 +2429,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	let pendingArrival = $state<{
 		ingested: IngestedScore;
 		file: File;
-		orphaned: number;
-		total: number;
 	} | null>(null);
 	let replaceDialogEl = $state<HTMLDialogElement | undefined>(undefined);
 	let keepButtonEl = $state<HTMLButtonElement | undefined>(undefined);
@@ -2680,10 +2684,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 
 		if (decision === 'ask') {
-			pendingArrival = { ingested, file, orphaned, total: stored.length };
+			pendingArrival = { ingested, file };
 			void askToReplace(
 				t('replace.title', language),
-				t('replace.body', language).replace('%s', String(orphaned)).replace('%s', String(stored.length)),
+				t('replace.body', language),
 				[
 					{
 						label: t('replace.replace', language),
@@ -2882,7 +2886,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   end, up to 60 decided notes, on a plain reload. */
 		if (foldOnArrival) doc.pairings = seatCliticFolds(arrived, doc.pairings);
 		// Kept, never dropped, and reported as a count.
-		orphanedCount = reseated?.orphaned ?? merged.orphaned.length; if (origin === 'upload') loupePrint.arrived(); // row 181 step 6: the Loupe opens itself once, on a dropped scan with bars to check
+		orphanedCount = reseated?.orphaned ?? merged.orphaned.length; newlyLost = origin === 'upload' || Boolean(ingested.before); if (origin === 'upload') loupePrint.arrived(); // row 181 step 6: the Loupe opens itself once, on a dropped scan with bars to check
 		/* N.134, RULED BY DANN 2026-09-14: the words the box was just filled with
 		   are seated on the notes the file engraved them under.
 		   ONLY INTO A FRESH MAP, the gate `firstPass` runs behind: a song with
@@ -2917,25 +2921,38 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// again the moment a write refuses for quota, because the boot figure is the
 	// one thing a full origin is guaranteed to have moved past.
 	let storageReading = $state<StorageReading>(opened?.storage ?? { persisted: null });
-	// Decided ONCE, at mount, because deciding it again would show the
-	// once-per-device eviction notice a second time: `bootNotices` writes the
-	// flag as it decides, which is what makes "once" survive a reload.
-	let bootLines = $state<NoticeLine[]>([]);
-	const storageLines = $derived(
-		drawerNotices({
-			boot: bootLines,
-			saveFailure: doc.saveFailure,
-			loadFailure: doc.loadFailure,
-			reading: storageReading,
-			profileSaveFailure: profileSave.failure,
-		}),
+	// Decided once, at mount. The eviction line counts as said only when REPERTOIRE is open to show it.
+	let bootLines = $state<ReturnType<typeof bootNotices>>({ overPage: [], library: [] });
+	$effect(() => { if (bootLines.library.length > 0 && sections.has(BAND_IDS.repertoire) && (!isMobile || drawerRaised)) markEvictionNoticeShown(globalStore()); });
+	/** A refused save, said over the page (`SaveNotice`) until the singer closes it, and in REPERTOIRE from then until a save lands. */
+	const refusedSave = $derived(
+		refusedSaveNotices({ saveFailure: doc.saveFailure, profileSaveFailure: profileSave.failure, reading: storageReading }).map((line) => fillNotice(t(line.key, language), line.args)),
 	);
+	let refusedSaveClosed = $state(false);
+	$effect(() => { if (refusedSave.length === 0) { refusedSaveClosed = false; noticeExportError = null; } });
+	/** Why the notice's Export made no file. REPERTOIRE's says so under its own button, which may be folded away here. */
+	let noticeExportError = $state<string | null>(null);
+	const exportFromNotice = async () => { await handleExport(); noticeExportError = binderError; };
+	/* Everything said over the page. Another tab's change (N.67 step 1: last write wins, WITH the notice) stood in VOICE, where a closed
+	   band hid it. Lost placements speak here once, when the score arrives: VOICE keeps the count, or every opening would say it again. */
+	const orphanedLine = $derived(t(orphanedCount === 1 ? 'station.orphanedOne' : 'station.orphaned', language).replace('%s', String(orphanedCount)));
+	const overPage = $derived([
+		...(refusedSaveClosed ? [] : refusedSave),
+		...(noticeExportError ? [noticeExportError] : []),
+		...(doc.remoteChange ? [t('storage.otherTab', language)] : []),
+		...bootLines.overPage.map((line) => t(line.key, language)),
+		...(newlyLost && orphanedCount > 0 ? [orphanedLine] : []),
+	]);
+	function closeOverPage(): void {
+		refusedSaveClosed = refusedSave.length > 0;
+		noticeExportError = doc.remoteChange = null;
+		newlyLost = false;
+		bootLines.overPage = [];
+	}
 	$effect(() => {
 		// A REAL FIGURE OR NONE: the numbers worth showing are from the moment a write refused.
 		if (doc.saveFailure !== 'quota-exceeded' && profileSave.failure !== 'quota-exceeded') return;
-		void readStorageEstimate().then((reading) => {
-			storageReading = reading;
-		});
+		void readStorageEstimate().then((reading) => (storageReading = reading));
 	});
 
 	/** A date a singer would write, in their own language. */
@@ -2971,6 +2988,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			// rename debounces like everything else.
 			openRecord: { ...doc.toRecord(), name: doc.name },
 			openReadOnly: doc.readOnly,
+			openSource: doc.unsavedSource,
 			// THE WHOLE LOAD RESULT. A record that failed validation comes back with
 			// its raw stored value beside it, and that is what the binder carries:
 			// design §4's salvage path, which is the only way anything ever comes
@@ -2985,7 +3003,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			settings: withSettings ? collectSettings(deviceStorage()) : undefined,
 		});
 		if (!result.ok) {
-			binderError = t(result.unread > 0 ? 'song.readFailed' : 'binder.err.damaged', language);
+			binderError = t(result.unread === 1 ? 'song.readFailed' : 'binder.err.notMade', language);
 			return;
 		}
 		if (result.unread > 0) binderNotice = t(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany', language).replace('%s', String(result.unread));
@@ -3078,7 +3096,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const bytes = new Uint8Array(await file.arrayBuffer());
 		const read = await readBinder(bytes, new Date().toISOString());
 		if (!read.ok) {
-			binderError = t(binderFailureKey(read.reason), language);
+			binderError = t(binderFailureKey(read.reason, file.name), language);
 			return;
 		}
 		const outcome = await importBinder({
@@ -3093,6 +3111,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			// rebuild, or the round trip would repair what design §4 promised to
 			// leave untouched.
 			salvage: (raw, id, source) => announced(id, library.salvage(raw, id, source)),
+			setAside: async (id) => (await library.plural?.setAside(id)) ?? { ok: false },
 			ask: askCollision,
 			newId,
 			openId: doc.id,
@@ -3101,7 +3120,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const kept = await restoreSettings({ settings: read.settings, storage: deviceStorage(), ask: askVoiceCollision, newId: newVoiceId });
 		if (outcome.failed || kept.failed) binderError = t('songs.err.write', language);
 		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [t(n.key, language).replace('%s', String(n.count))] : []));
-		binderNotice = said.length > 0 ? said.join(' ') : binderError ? null : t('binder.importedPlain', language);
+		binderNotice = said.length > 0 ? said.join(' ') : binderError || outcome.replaced > 0 ? null : t('binder.importedPlain', language);
 		if (kept.glossaryAdded > 0) glossary.reload();
 		if (kept.voicesChanged) voiceEpoch += 1; // the voice panel reads its store once, so it is remounted on the new one
 		if (kept.ipaApplied) restoreIpaPrefs();
@@ -3134,10 +3153,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	const songRows = $derived(
 		libraryRows(
-			songs, doc.summary, t('songs.untitled', language),
-			// N.67 step 6: a song that cannot be written to keeps its STORED name
-			// in the list, never the live one, which for a damaged record is a name
-			// the page invented and can never save.
+			withWaitingNames(songs), doc.summary, t('songs.untitled', language),
+			// N.67 step 6: a song that cannot be written to keeps its STORED name in the list, never the live one, which for a damaged
+			// record is a name the page invented and can never save.
 			doc.readOnly,
 		),
 	);
@@ -3223,7 +3241,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	/** A song that could not be read is an empty page, and its row is what says so: open the band the row is in. */
-	const revealUnread = (): void => { if (opened?.libraryClosed || doc.loadFailure === 'read-failed') sections.reveal(BAND_IDS.repertoire); };
+	const unread = (): boolean => !!opened?.libraryClosed || (!!doc.loadFailure && doc.loadFailure !== 'no-storage');
+	const revealUnread = (): void => { if (unread()) sections.reveal(BAND_IDS.repertoire); };
+	// A visit starts with a phone's CONTROLS lowered, which would hide that row. Raising it writes history, so it waits for the router.
+	afterNavigate(({ type }) => { if (type === 'enter' && isMobile && unread()) drawerRaised = true; });
 
 	async function handleNewSong(): Promise<void> {
 		// WRITTEN BEFORE IT IS OPENED, so a reload between the two finds a song
@@ -3307,7 +3328,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// Six localStorage keys have no room for a second song and are not being
 		// given one, so on the legacy driver New song and Delete do not render.
 		plural: library.plural !== undefined, closed: !!opened?.libraryClosed,
-		error: libraryError,
+		notes: bootLines.library.map((line) => t(line.key, language)),
+		error: libraryError ?? (refusedSaveClosed && refusedSave.length > 0 ? refusedSave.join(' ') : null),
 		// N.67 step 6. The two sentences a row may have to say about itself,
 		// looked up here because the list holds no dictionary: `SongList.svelte`
 		// draws, and every string it draws is handed to it.
@@ -4235,7 +4257,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						     the score just uploaded. Twins the drift surface in
 						     restraint, and unstyled on purpose like its neighbours. -->
 						<p>
-							{t('station.orphaned', language).replace('%s', String(orphanedCount))}
+							<IlyaName text={orphanedLine} />
 						</p>
 					{/if}
 					<!-- START PLACEMENT OVER LEFT THIS BLOCK, N.114b item 3, RULED BY
@@ -4246,24 +4268,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     Clear placements and Place from here, a row under the loupe's
 					     tray (`LoupePlacementRow.svelte`), cover it. Whole-piece Clear,
 					     then Place from here on the first note. -->
-					<!-- R5, N.27: no save site is silent. N.67 step 0 made this the
-					     WHOLE song's report rather than the pairing map's alone, and
-					     N.67 step 6 finalized what it says: quota with its figures,
-					     eviction, no storage at all, the partial-loss oddity, an
-					     unreadable record, and a record from a newer Ilya. WHICH
-					     sentences and in WHAT ORDER is `notices.ts`, where a gate can
-					     reach it. Unstyled on purpose, matching its neighbours. -->
-					{#each storageLines as line}
-						<p>{fillNotice(t(line.key, language), line.args)}</p>
-					{/each}
-					{#if doc.remoteChange}
-						<!-- N.67 step 1, socket §4.1. Last-write-wins WITH the notice.
-						     A clean tab reloads silently and never reaches here; this
-						     is only the tab that had unsaved work, and its work is
-						     kept. Placed beside the storage notice because that is
-						     where storage speaks today. -->
-						<p>{t('storage.otherTab', language)}</p>
-					{/if}
 					</div>
 				{/if}
 			{/snippet}
@@ -4388,17 +4392,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		{:else}
 			<ReadingPaper {language}>
 				{#snippet content()}
-					{#if destination === 'learn'}
-						{#await import('$lib/components/Reading/LearnContent.svelte') then mod}
-							{@const LearnContent = mod.default}
-							<LearnContent {language} onready={handleReadingContentReady} />
-						{/await}
-					{:else}
-						{#await import('$lib/components/Reading/GuideContent.svelte') then mod}
-							{@const GuideContent = mod.default}
-							<GuideContent {language} onready={handleReadingContentReady} />
-						{/await}
-					{/if}
+					<ReadingDocument which={destination === 'learn' ? 'learn' : 'guide'} {language} onready={handleReadingContentReady} />
 				{/snippet}
 			</ReadingPaper>
 		{/if}
@@ -4524,9 +4518,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		corrections={loupeCorrections}
 	/>
 {/if}
-{#if updated.current && !updateDismissed && !calibrating}
+<SaveNotice notices={overPage} {language} onexport={refusedSave.length > 0 && !refusedSaveClosed ? () => void exportFromNotice() : undefined} onclose={closeOverPage} />
+<!-- Not while a save is refused: Refresh reloads the page, and the work is nowhere else. -->
+{#if updated.current && !updateDismissed && !calibrating && refusedSave.length === 0}
 	<div class="update-toast screen-only" role="status">
-		<span class="update-toast-text">{t(updateOffline ? 'update.offline' : 'update.notice', language)}</span>
+		<span class="update-toast-text"><IlyaName text={t(updateOffline ? 'update.offline' : 'update.notice', language)} /></span>
 		<!-- N.54: location.reload() alone lands the singer back on the OLD build.
 		     static/sw.js serves the app shell stale-while-revalidate, so a plain
 		     reload returns the cached document and only then fetches the new one.

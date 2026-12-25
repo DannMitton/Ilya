@@ -79,7 +79,7 @@
 	import { withSingerTempo } from '$lib/tempo/singer-tempo';
 	import type { OctaveReading, TempoChoice } from '$lib/library/types';
 	import { readingClef } from '$lib/score/clef-choice';
-	import { noScoreBlocks, notesBlock, singerBlocks, type PlacedBlock } from '$lib/insights/singer-blocks';
+	import { noScoreBlocks, singerBlocks, type PlacedBlock } from '$lib/insights/singer-blocks';
 	import type { InsightsLinks } from '$lib/insights/links'; import { partFocus } from './part-focus'; // a cut block's clipped copies take no Tab stop (lane 148)
 	import { breakOffsets, lineBoxes } from '$lib/insights/line-breaks';
 	import { chargeRiders, ridingSegment } from '$lib/insights/insights-geometry';
@@ -173,7 +173,7 @@
 	   follows `octaveShift` with no second switch. */
 	const reading = $derived(readingClef(parsed, adapted.snapshot.range, octaveReading, voiceType?.voiceType));
 	const { suggestedShift, shift: octaveShift } = $derived(reading);
-	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, octaveShift) : parsed);
+	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, reading.byBar ?? octaveShift) : parsed);
 	const readingScore = $derived(printedReading && (keyRuler?.draw(printedReading) ?? printedReading));
 	/* A9 (Dann 2026-12-07 22:05): the song as MELODY prints it, every pass with its own verse's words, in one analysis (`sung-reading.ts`).
 	   `sung.score` stands where the chain read the notated score; a one-verse song's is `readingScore` itself. */
@@ -273,7 +273,7 @@
 	);
 	/* A French page names its octave index once, here: « (A4 = 440 Hz) » (QUEUE row 68; DESK DEFAULT). */
 	const methodKey = $derived(methodLineKey({ generic: adapted.generic, typed: hasTypedCharacteristics, noScore: !analysisScore, samples: restsOnSamples(adapted) }));
-	const methodLine = $derived(methodKey === null ? '' : (!model && analysisScore ? T('insights.method.silent') : fill(T(methodKey), { date: calibratedOn ?? '' })) + (model && language === 'fr' ? ` ${T('insights.r2.pitchKey')}` : '')); // '' only for the blank page with no voice: no NOTES (lane 78)
+	const methodLine = $derived(methodKey === null || (!model && analysisScore) ? '' : fill(T(methodKey), { date: calibratedOn ?? '' }) + (model && language === 'fr' ? ` ${T('insights.r2.pitchKey')}` : '')); // '' for a page with no voice: no NOTES (lane 78)
 	const methodGeneric = $derived((!!model || !analysisScore) && isGenericMethodKey(methodKey)); // L4 follows the three generic Method lines
 
 	// ── Words for the model ────────────────────────────────────────────
@@ -309,7 +309,7 @@
 	});
 	const blocks = $derived.by((): PlacedBlock[] => {
 		if (!analysisScore) return noScoreBlocks(methodLine, language);
-		if (!model) return [{ group: 'totals', block: { kind: 'silence', lines: [T('insights.silence.begins')], action: links?.voice ? { label: T('insights.silence.openVoice'), run: links.voice } : undefined } }, { group: 'free', block: notesBlock(methodLine, null, language) }];
+		if (!model) return [{ group: 'totals', block: { kind: 'silence', lines: [T('insights.silence.begins')], action: links?.voice ? { label: T('insights.silence.openVoice'), run: links.voice } : undefined } }];
 		const pricing = secondsPerQuaver(analysisScore);
 		const typed = adapted.snapshot.tessitura;
 		const untrusted = model.phonation.untrustedMeasures;
@@ -332,7 +332,7 @@
 				pitchOf: commentPitch,
 				phonationHeadline: model.phonation.nothingSung ? null : headlineOf(model.phonation),
 				tempoLink: ontempo ? T('tempo.change') : null,
-				octave: suggestedShift !== 0 ? { shift: suggestedShift < 0 ? -1 : 1, applied: octaveShift !== 0, basis: reading.basis } : null,
+				octave: suggestedShift !== 0 ? { shift: suggestedShift < 0 ? -1 : 1, applied: octaveShift !== 0, basis: reading.basis, part: reading.part } : null,
 				untrustedLine: untrusted
 					? fill(T(untrusted.length === 1 ? 'insights.phonation.untrustedOne' : 'insights.phonation.untrustedMany'), { measures: untrusted.join(', ') })
 					: null,

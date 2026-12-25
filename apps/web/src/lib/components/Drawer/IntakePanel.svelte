@@ -9,6 +9,7 @@
 	import type { TextArrival } from '$lib/one-action';
 	import TempoReceipt from '$lib/tempo/TempoReceipt.svelte';
 	import ClefReceipt from '$lib/score/ClefReceipt.svelte';
+	import { POEM_ACCEPT } from '$lib/score/ingestion/poem-file';
 	import KeyReceipt from '$lib/melody/KeyReceipt.svelte';
 	import type { TranspositionRulerState } from '$lib/melody/transposition-ruler-state.svelte';
 	/*
@@ -195,7 +196,7 @@
 	 * a photograph is pickable on a fine pointer and every kind is pickable on
 	 * a coarse one, which is the whole of N.70.
 	 */
-	const ACCEPT = '.mnx,.json,.xml,.musicxml,.mxl,.musx,.mscz,.pdf,image/*';
+	const ACCEPT = `.mnx,.json,.xml,.musicxml,.mxl,.musx,.mscz,.pdf,image/*,${POEM_ACCEPT}`;
 	const acceptList = $derived(isMobile ? undefined : ACCEPT);
 
 	let dragging = $state(false);

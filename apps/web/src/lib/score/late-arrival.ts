@@ -13,6 +13,7 @@
 import type { OmrProgress } from '$lib/omr/homr-reader';
 import type { KeptReading } from '$lib/omr/stamp';
 import { getAllFrom, openDatabase, writeAcross } from '$lib/library/idb';
+import { nameTaken, nameWaits } from './waiting-names.svelte';
 import { readingWait, type WaitHooks } from './reading-wait.svelte';
 
 export type LateArrival =
@@ -106,6 +107,7 @@ export async function arriveLate(songId: string, arrival: LateArrival, drop: num
 	if (arrival.kind !== 'refused') landed.set(key, drop);
 	if (!hold && open?.songId === songId) return open.take(arrival);
 	waiting.set(key, arrival);
+	nameFrom(songId, arrival.kind === 'score' ? { kind: 'score', name: arrival.file.name } : arrival);
 	try {
 		const row: Row =
 			arrival.kind === 'score'
@@ -128,9 +130,16 @@ export async function arriveLate(songId: string, arrival: LateArrival, drop: num
 	}
 }
 
+/** The list calls an unnamed song by what waits for it (`waiting-names.svelte.ts`). */
+function nameFrom(songId: string, found: { kind: 'score'; name: string } | Exclude<LateArrival, { kind: 'score' }>): void {
+	if (found.kind === 'score') nameWaits(songId, { file: found.name });
+	if (found.kind === 'poem') nameWaits(songId, { poem: found.text });
+}
+
 /** Everything that waits for this song, once: asking again finds nothing. A refusal is told only where nothing better came after it. */
 export async function takeLate(songId: string): Promise<LateArrival[]> {
 	const found = new Map<string, LateArrival>();
+	nameTaken(songId);
 	const held = KINDS.map((kind) => keyOf(songId, kind));
 	for (const key of held) {
 		const arrival = waiting.get(key);
@@ -139,7 +148,9 @@ export async function takeLate(songId: string): Promise<LateArrival[]> {
 	}
 	try {
 		const db = await database();
-		const rows = (await getAllFrom<Row>(db, STORE)).filter((row) => row.songId === songId);
+		const every = await getAllFrom<Row>(db, STORE);
+		const rows = every.filter((row) => row.songId === songId);
+		for (const row of every) if (row.songId !== songId) nameFrom(row.songId, row); // the page was opened again since: the list learns their names here
 		if (rows.length > 0) await writeAcross(db, [STORE], (store) => rows.forEach((row) => store(STORE).delete(row.key)));
 		for (const row of rows) {
 			if (found.has(row.key)) continue;

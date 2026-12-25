@@ -90,6 +90,11 @@ async function openSong(page: Page, id: string): Promise<void> {
 	}
 	expect(await active(page)).toBe(id);
 }
+/** One song goes by this name in the list, whether its reading still waits for it or has landed. */
+async function inList(page: Page, name: string): Promise<void> {
+	await repertoire(page);
+	await expect(page.locator('button.song-open', { hasText: name })).toHaveCount(1);
+}
 async function landed(page: Page): Promise<void> {
 	await melody(page);
 	await expect(sung(page, 'лес')).toHaveCount(1);
@@ -103,12 +108,15 @@ test('the reading waits for its song, through a closed page, and leaves the open
 	await page.waitForTimeout(1500);
 	await expect(lyrics(page)).toHaveValue('');
 	expect(await stored(page)).toBeNull();
+	await inList(page, 'staff-page');
 	await page.reload();
 	await waitForDictionary(page);
 	await page.waitForTimeout(1000);
 	await expect(lyrics(page)).toHaveValue('');
+	await inList(page, 'staff-page');
 	await openSong(page, first);
 	await landed(page);
+	await inList(page, 'staff-page');
 	await page.waitForTimeout(1500);
 	await page.reload(); // once only: it is the song's own now
 	await waitForDictionary(page);
@@ -137,7 +145,7 @@ test('where the reader could not start, its own song says so', async ({ page }) 
 });
 
 /** The refusal of a PDF whose signs could not be drawn (`reader/pdf-fonts-drawn.ts`): said in the song it was dropped into, once, and nowhere else. */
-const SIGNS = 'Some of the printed signs in this PDF could not be drawn';
+const SIGNS = 'Your browser can’t draw some of the musical symbols in this PDF';
 async function refusedInItsOwnSong(page: Page, first: string): Promise<void> {
 	const other = (await active(page))!;
 	await page.waitForTimeout(1500);

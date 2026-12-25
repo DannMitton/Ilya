@@ -16,20 +16,20 @@
 	 * transform does not reach them, where it would reach a bounding rect.
 	 */
 	import type { NotesMeasure, NotesSheet } from './notes-pages';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import OctaveLine from '$lib/components/OctaveLine.svelte';
 	import type { Language } from '$lib/i18n';
+	import type { OctavePart } from '$lib/score/clef-choice';
 
 	interface Withheld {
 		heading: string;
 		lede: string;
-		items: string[];
-		close: string;
 	}
 
 	interface Props {
 		withheld: Withheld | null;
 		/** Row 47: the quiet octave line, or null where no shift applies. */
-		octave: { shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType' } | null;
+		octave: { shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType'; part?: OctavePart } | null;
 		language: Language;
 		/** Row 47: the line's tap. */
 		ontoggleoctave?: () => void;
@@ -87,18 +87,12 @@
 		     governs everything else on the sheet: if no voice has been
 		     measured, nothing below it could have been forecast. -->
 		<aside class="withheld" aria-label={withheld.heading}>
-			<p class="withheld-heading">{withheld.heading}</p>
-			<p class="withheld-lede">{withheld.lede}</p>
-			<ul class="withheld-list">
-				{#each withheld.items as item (item)}
-					<li class="withheld-line"><Italics text={item} /></li>
-				{/each}
-			</ul>
-			<p class="withheld-close">{withheld.close}</p>
+			<p class="withheld-heading"><IlyaName text={withheld.heading} /></p>
+			<p class="withheld-lede"><IlyaName text={withheld.lede} /></p>
 		</aside>
 	{/if}
 	{#if octave && share.octave}
-		<aside class="octave-notice"><OctaveLine {language} shift={octave.shift} applied={octave.applied} basis={octave.basis} ontoggle={ontoggleoctave} interactive={!!sheet} /></aside>
+		<aside class="octave-notice"><OctaveLine {language} shift={octave.shift} applied={octave.applied} basis={octave.basis} part={octave.part} ontoggle={ontoggleoctave} interactive={!!sheet} /></aside>
 	{/if}
 	{#if share.lines}
 		<aside class="watch-band" aria-label={bandHeader}>
@@ -169,9 +163,7 @@
 	/* Item 1.8, the withheld statement. Twinned on .watch-band deliberately:
 	   it stands in the place the watch list would have stood, so it should
 	   carry the same weight rather than read as a warning. Same squircle, same
-	   lavender, same small-caps header. The only departure is the closing line,
-	   which is italic serif to match .octave-notice, because it is a remark
-	   about the page rather than an item in a list. */
+	   lavender, same small-caps header. */
 	.withheld,
 	.watch-band {
 		box-sizing: border-box;
@@ -200,33 +192,15 @@
 	}
 
 	.withheld-lede {
-		margin: 0 0 0.5rem;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.9rem;
-		line-height: 1.45;
-		color: var(--ink-secondary, #4a4540);
-	}
-
-	.withheld-list {
-		margin: 0 0 0.5rem;
-		padding-left: 1.1rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-	}
-
-	.withheld-line,
-	.watch-band-line {
-		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.9rem;
-		line-height: 1.45;
-		color: var(--ink-secondary, #4a4540);
-	}
-
-	.withheld-close {
 		margin: 0;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-style: italic;
+		font-size: 0.9rem;
+		line-height: 1.45;
+		color: var(--ink-secondary, #4a4540);
+	}
+
+	.watch-band-line {
+		font-family: var(--font-serif, 'Source Serif 4', serif);
 		font-size: 0.9rem;
 		line-height: 1.45;
 		color: var(--ink-secondary, #4a4540);

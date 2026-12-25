@@ -47,11 +47,30 @@ function summary(over: Partial<SongSummary> & { id: string }): SongSummary {
 /** A plural store whose every method throws, for the "never crashes" rule. */
 const hostile: PluralStore = {
 	list: () => Promise.reject(new Error('gone')),
+	setAside: () => Promise.reject(new Error('gone')),
 	remove: () => Promise.reject(new Error('gone')),
 	findByFingerprint: () => Promise.reject(new Error('gone')),
 };
 
 describe('proposeName, design §2.3 layer 3', () => {
+	it.each([
+		['Я помню чудное мгновенье, передо мной', 'Я помню чудное мгновенье'],
+		['Не пой, красавица, —', 'Не пой, красавица'],
+		['Он сказал мне: «Иди»', 'Он сказал мне: «Иди»'],
+		['Скажи мне вот что: где', 'Скажи мне вот что'],
+		['Ночь тиха; пустыня – внемлет', 'Ночь тиха; пустыня'],
+		['О чём шумите вы?', 'О чём шумите вы?'],
+		['Как хорошо ты, море!', 'Как хорошо ты, море!'],
+		['Одна и грустна на… утёсе', 'Одна и грустна на…'],
+		['Кто там...', 'Кто там...'],
+		['—', ''],
+	])('a name from the poem «%s» ends on a word, a «?», a «!», or an ellipsis', (poem, name) => {
+		expect(proposeName(song('a', { poem }))).toBe(name);
+	});
+	it('a title or a file name keeps the end it was given', () => {
+		expect(proposeName(song('a', { metadata: { ...emptySongRecord('a', NOW).metadata, title: 'Сонет:' } }))).toBe('Сонет:');
+	});
+
 	it('names a song composer, title, the way a singer names a piece', () => {
 		expect(proposeName(song('a', { metadata: { ...emptySongRecord('a', NOW).metadata, composer: 'Kabalevsky', title: 'Сонет 90' } }))).toBe(
 			'Kabalevsky, Сонет 90',

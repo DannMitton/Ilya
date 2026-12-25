@@ -30,7 +30,9 @@
  * stated as a boundary and not as a fix.
  */
 
-import { greyscaleCanvasToPng } from './page-image';
+import { pdfLines, type PdfTextItem } from './pdf-lines';
+import { greyscaleCanvasToPng, uprightGreyscalePng } from './page-image';
+import { showsMusic } from './page-orientation';
 import { undrawnFont } from './pdf-fonts-drawn';
 import { printedWords, type PrintedWord, type TextItemLike } from './printed-words';
 
@@ -201,24 +203,42 @@ async function textItems(page: PdfPage): Promise<Awaited<ReturnType<PdfPage['get
 }
 
 /**
- * What a page holds beside its picture. `words`: its words as the PDF's own text, in the picture's pixels; none where the page holds a
- * picture or invisible text, or cannot say. `lettered`: letters of a font were drawn on it, which a scan with a hidden text layer has not.
+ * What was drawn on a page. `pictured`: a picture. `lettered`: letters of a font that can be seen, which a scan with a hidden text layer
+ * has not. `hidden`: such a layer. All false where the page cannot say.
  */
-async function textOnPage(pdfjs: Pdfjs, page: PdfPage, viewport: ReturnType<PdfPage['getViewport']>): Promise<{ words: PrintedWord[]; lettered: boolean }> {
-	let lettered = false;
+interface DrawnOnPage {
+	pictured: boolean;
+	lettered: boolean;
+	hidden: boolean;
+}
+
+async function drawnOnPage(pdfjs: Pdfjs, page: PdfPage): Promise<DrawnOnPage> {
 	try {
 		const { OPS } = pdfjs;
 		const ops = await page.getOperatorList();
 		const pictures = new Set<number>([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject, OPS.paintImageXObjectRepeat, OPS.paintImageMaskXObjectGroup, OPS.paintImageMaskXObjectRepeat, OPS.paintInlineImageXObjectGroup]);
 		const INVISIBLE = 3;
-		if (ops.fnArray.some((fn, i) => fn === OPS.setTextRenderingMode && ops.argsArray[i]?.[0] === INVISIBLE)) return { words: [], lettered };
-		lettered = ops.fnArray.some((fn) => fn === OPS.showText || fn === OPS.showSpacedText);
-		if (ops.fnArray.some((fn) => pictures.has(fn))) return { words: [], lettered };
+		const hidden = ops.fnArray.some((fn, i) => fn === OPS.setTextRenderingMode && ops.argsArray[i]?.[0] === INVISIBLE);
+		return {
+			pictured: ops.fnArray.some((fn) => pictures.has(fn)),
+			lettered: !hidden && ops.fnArray.some((fn) => fn === OPS.showText || fn === OPS.showSpacedText),
+			hidden,
+		};
+	} catch (err) {
+		console.info(`[omr] what the PDF's page holds was not read: ${messageOf(err)}`);
+		return { pictured: false, lettered: false, hidden: false };
+	}
+}
+
+/** The page's words as the PDF's own text, in the picture's pixels; none where the page holds a picture or invisible text, or cannot say. */
+async function textOnPage(page: PdfPage, viewport: ReturnType<PdfPage['getViewport']>, drawn: DrawnOnPage): Promise<PrintedWord[]> {
+	if (drawn.pictured || drawn.hidden) return [];
+	try {
 		const items = await textItems(page);
-		return { words: printedWords(items.filter((i) => 'str' in i) as TextItemLike[], (x, y) => viewport.convertToViewportPoint(x, y) as number[]), lettered };
+		return printedWords(items.filter((i) => 'str' in i) as TextItemLike[], (x, y) => viewport.convertToViewportPoint(x, y) as number[]);
 	} catch (err) {
 		console.info(`[omr] the PDF's own text was not read: ${messageOf(err)}`);
-		return { words: [], lettered };
+		return [];
 	}
 }
 
@@ -240,9 +260,15 @@ function sheetFor(page: PdfPage) {
 	return { viewport, canvas, ctx };
 }
 
-/** The sheet as a picture. Its pixels, about 60 MB at 400 dpi, are given back at once, so that a page drawn twice never holds two sheets. */
-async function pictureOf(canvas: OffscreenCanvas, ctx: OffscreenCanvasRenderingContext2D): Promise<ArrayBuffer> {
-	const png = await greyscaleCanvasToPng(canvas, ctx);
+/**
+ * The sheet as a picture. Its pixels, about 60 MB at 400 dpi, are given back at once, so that a page drawn twice never holds two sheets.
+ *
+ * `upright` sets the page upright from its staff lines, as a photograph dropped alone is (`page-image.ts`). A PDF made on a phone from
+ * photographs holds them as the camera had them, and the reader found no music on a page that lay on its side (IMG_6488, 2026-12-25).
+ * It is asked for only where the page is a picture and nothing else, and made only where the page shows music (`showsMusic`); a page that stands upright comes back as it was drawn.
+ */
+async function pictureOf(canvas: OffscreenCanvas, ctx: OffscreenCanvasRenderingContext2D, upright = false): Promise<ArrayBuffer> {
+	const png = await (upright ? uprightGreyscalePng(canvas, ctx, showsMusic) : greyscaleCanvasToPng(canvas, ctx));
 	canvas.width = canvas.height = 0;
 	return png;
 }
@@ -362,10 +388,11 @@ export async function rasterizePdf(
 				}
 				const undrawn = undrawnFont(page.commonObjs);
 				if (undrawn) throw new PdfSignsUndrawnError(`page ${n}: ${undrawn}`);
-				pages.push(await pictureOf(canvas, ctx));
+				const drawn = await drawnOnPage(pdfjs, page);
+				pages.push(await pictureOf(canvas, ctx, drawn.pictured && !drawn.lettered));
 				if (forWords) {
-					const { words, lettered } = await textOnPage(pdfjs, page, viewport);
-					forWords(n, words, lettered ? await second.draw(n) : null);
+					const words = await textOnPage(page, viewport, drawn);
+					forWords(n, words, drawn.lettered ? await second.draw(n) : null);
 				}
 				if (stop && (await stop(pages[pages.length - 1], n))) return pages;
 			} finally {
@@ -401,6 +428,8 @@ export async function rasterizePdf(
  * inside a line are joined with nothing, because their own `str` values carry
  * the spacing a PDF writer emitted.
  *
+ * The blank lines between stanzas are read from the gaps on the page (`pdf-lines.ts`).
+ *
  * It stays lenient where `rasterizePdf` is strict (`stopAtErrors`): a flaw in a page's drawing leaves its words readable.
  */
 export async function extractPdfText(file: File): Promise<string> {
@@ -415,18 +444,7 @@ export async function extractPdfText(file: File): Promise<string> {
 		for (let n = 1; n <= doc.numPages; n++) {
 			const page = await doc.getPage(n);
 			try {
-				let line = '';
-				const lines: string[] = [];
-				for (const item of await textItems(page)) {
-					if (!('str' in item)) continue;
-					line += item.str;
-					if (item.hasEOL) {
-						lines.push(line);
-						line = '';
-					}
-				}
-				if (line !== '') lines.push(line);
-				pages.push(lines.join('\n'));
+				pages.push(pdfLines((await textItems(page)).filter((item) => 'str' in item) as PdfTextItem[]).join('\n'));
 			} finally {
 				page.cleanup();
 			}
