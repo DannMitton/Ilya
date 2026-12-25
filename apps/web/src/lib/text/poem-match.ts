@@ -5,7 +5,7 @@
  * PURE. No DOM, no IndexedDB, no clock: the same Lyrics and the same library give
  * the same answer. It is the TypeScript form of `tools/poems/reference_sw_match.py`,
  * and a test holds the two to the reference's own scores
- * (`tools/poems/fixtures/expected_r1.txt`) to three decimals.
+ * (`tools/poems/fixtures/expected_r3.txt`) to three decimals.
  *
  * HOW. Letters only: the Lyrics and each poem are folded to the letters а-я
  * (`foldLetters`). Smith-Waterman local alignment, match +2, mismatch -1, gap -2.
