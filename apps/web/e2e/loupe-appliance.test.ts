@@ -8,7 +8,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { writeFileSync, existsSync, readFileSync } from 'node:fs';
-import { raise, raiseFresh, read, press, stepTo, sweep, distinct, installPointerStub, setCoarse, watching, collectLoupeLines, footPair, WIDEST_BAR, NARROWEST_BAR, MID_BAR, PAGE_W, SPAN_OF, SPACE, PAGE_H, type Reading } from './loupe-appliance-rig';
+import { raise, raiseFresh, read, press, stepTo, sweep, distinct, installPointerStub, setCoarse, watching, collectLoupeLines, footPair, WIDEST_BAR, NARROWEST_BAR, MID_BAR, PRINT_W, PRINT_H, SPAN_OF, SPACE, type Reading } from './loupe-appliance-rig';
 
 /** The fixture's measures are bars 2 to 18 in the Loupe's tag (the first hit reads m. 2). */
 const FROM = 2;
@@ -236,14 +236,14 @@ test.describe('step 4: the aperture follows the card, which no longer moves', ()
 /* ── STEP 5, the navigation strip ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
 const MINUS = 'Show more of the print';
 const PLUS = 'Show the print closer';
-/** The print's scale, CSS pixels per scan pixel, as drawn. */
-const scaleOf = (r: Reading): number => r.imgW / PAGE_W;
+/** The print's scale, CSS pixels per pixel of the kept print, as drawn. */
+const scaleOf = (r: Reading): number => r.imgW / PRINT_W;
 const stripBtn = (page: import('@playwright/test').Page, name: string) => page.getByRole('button', { name, exact: true });
 
 /** What `apertureScale` answers for a bar at zoom 1 and no pinch: the span fitted to the aperture's CLIENT width (what `bind:clientWidth` gives it), never under the floor, never over 1 (`loupe-print.svelte.ts`). */
 const fitted = (bar: number, apertureClientW: number): number => {
-	const span = (SPAN_OF[bar] ?? NaN) * PAGE_W;
-	const floor = 18 / (1.59 * SPACE * PAGE_H);
+	const span = (SPAN_OF[bar] ?? NaN) * PRINT_W;
+	const floor = 18 / (1.59 * SPACE * PRINT_H);
 	return Math.min(1, Math.max(Math.min(1, apertureClientW / span), floor));
 };
 
@@ -356,9 +356,9 @@ test.describe('step 5: the navigation strip on the desktop', () => {
 		const end = await read(page);
 		/* The scale reads the aperture's `clientWidth` (`bind:clientWidth`), read here from the DOM and not derived from the box. */
 		const inner = end.aperture.clientW;
-		record('step5.range', { steps, endScale: scaleOf(end), apertureBoxW: end.aperture.w, apertureClientW: inner, wholePageFit: inner / PAGE_W, minusQuiet: await stripBtn(page, MINUS).isDisabled() });
+		record('step5.range', { steps, endScale: scaleOf(end), apertureBoxW: end.aperture.w, apertureClientW: inner, wholePageFit: inner / PRINT_W, minusQuiet: await stripBtn(page, MINUS).isDisabled() });
 		expect(await stripBtn(page, MINUS).isDisabled()).toBe(true);
-		expect(scaleOf(end)).toBeCloseTo(inner / PAGE_W, 3);
+		expect(scaleOf(end)).toBeCloseTo(inner / PRINT_W, 3);
 	});
 });
 
