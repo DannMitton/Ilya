@@ -26,4 +26,4 @@ export function show(w: string) {
   const fr = formatGlossWithSource(one.g, one.p, one.l, w, 'fr');
   return { one, en: en.text, fr: fr.text, frT: fr.machine, n: Array.isArray(e) ? e.length : 1 };
 }
-export const poems = JSON.parse(fs.readFileSync(D+'dictionary.poems.eb81f8fc.json','utf8')).entries;
+export const poems = JSON.parse(fs.readFileSync(D+'dictionary.poems.bde12069.json','utf8')).entries;
