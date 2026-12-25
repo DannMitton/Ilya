@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mendPieces } from './underlay-piece-mends';
+import { joinSpacedLetters, mendPieces, mendVowelless } from './underlay-piece-mends';
 import type { Token } from './underlay-seat';
 
 const words = new Set('зеленые его егозе уклоны фиалки фиал тебя себя огонь книги дни ба те бой покой покои'.split(' '));
@@ -36,5 +36,39 @@ describe('mendPieces: one letter, in a word that came back in pieces', () => {
 
 	it('changes nothing where two words are possible', () => {
 		expect(mend(['его', 'уклоны', 'поко', '-', 'ѣ'])).toEqual(['его', 'уклоны', 'поко', '-', 'ѣ']);
+	});
+});
+
+describe('mendVowelless: a syllable that came back with no vowel', () => {
+	const mended = (...texts: string[]) => mendVowelless(row(...texts), (w) => w === 'роковой');
+
+	it('reads «ѳ» as «е», and «н» after a consonant as «и», in the letters\u2019 boxes too', () => {
+		expect(mended('лѳй', 'ѳшь', 'лн,', 'Нн', 'внль').map((t) => t.text)).toEqual(['лей', 'ешь', 'ли,', 'Ни', 'виль']);
+		expect(mended('ѳшь')[0].syms?.map((y) => y.c).join('')).toBe('ешь');
+	});
+
+	it('leaves a piece with neither, one whose «н» stands after a soft sign, and every piece with a vowel', () => {
+		const texts = ['бъ', 'рь', 'нь', 'ньцн', 'ѳе', 'льны', '-'];
+		expect(mended(...texts).map((t) => t.text)).toEqual(texts);
+	});
+
+	it('reads «ѳ» as «о» where only that makes the word', () => {
+		expect(mended('ро', '-', 'кѳ', '-', 'вой').map((t) => t.text)).toEqual(['ро', '-', 'ко', '-', 'вой']);
+	});
+});
+
+describe('joinSpacedLetters: a word printed with its letters spaced out', () => {
+	const joined = (...texts: string[]) => joinSpacedLetters(row(...texts), (w) => ['кажется', 'небу', 'ней', 'я'].includes(w)).map((t) => t.text);
+
+	it('reads «К а - жет - с я» as «Ка-жет-ся»', () => {
+		expect(joined('К', 'а', '-', 'жет', '-', 'с', 'я')).toEqual(['Ка', '-', 'жет', '-', 'ся']);
+	});
+
+	it('leaves a small word that stands before a word', () => {
+		expect(joined('к', 'не', '-', 'бу', 'с', 'ней', 'с', 'я')).toEqual(['к', 'не', '-', 'бу', 'с', 'ней', 'с', 'я']);
+	});
+
+	it('leaves a consonant before a syllable that opens with one: «в ши-том» stays two words', () => {
+		expect(joined('бе', '-', 'реж', '-', 'ку', '-', 'в', 'ши', '-', 'том')).toEqual(['бе', '-', 'реж', '-', 'ку', '-', 'в', 'ши', '-', 'том']);
 	});
 });

@@ -34,10 +34,30 @@ describe('joinGaps', () => {
 		expect(words('бо', '.', 'ка-', 'лы,')).toEqual(['бокалы,']);
 	});
 
-	it('does not join over a comma, a question mark, or into a capital', () => {
+	it('does not join over a comma, a question mark, or a period with a capital after it', () => {
 		expect(words('за,', 'ря')).toEqual(['за,', 'ря']);
 		expect(words('за', '?', 'ря')).toEqual(['за', 'ря']);
-		expect(words('за', 'Ря')).toEqual(['за', 'Ря']);
+		expect(words('за.', 'Ря')).toEqual(['за.', 'Ря']);
+	});
+
+	it('joins into a capital only where the pieces are no words: «сле ЗЫ» is «слезы», and «за Мной» is two', () => {
+		const held = (w: string) => ['слезы', 'за', 'мной', 'замной'].includes(w);
+		const read = (...texts: string[]) => sewWords(joinGaps(seats(...texts), held).seats).map((w) => w.syllables.map((s) => s.text).join(''));
+		expect(read('сле', 'ЗЫ')).toEqual(['слеЗЫ']);
+		expect(read('за', 'Мной')).toEqual(['за', 'Мной']);
+	});
+
+	it('takes a syllable the dictionary holds as a rare word for a syllable: «мо имъ», «вый ди»', () => {
+		const held = (w: string) => ['мо', 'им', 'моим', 'вый', 'ди', 'выйди', 'не', 'го', 'него'].includes(w);
+		const read = (...texts: string[]) => sewWords(joinGaps(seats(...texts), held).seats).map((w) => w.syllables.map((s) => s.text).join(''));
+		expect(read('мо', 'им')).toEqual(['моим']);
+		expect(read('вый', 'ди')).toEqual(['выйди']);
+	});
+
+	it('does not carry a word over the comma that ended it, whatever hyphen was seen there: «вый ди, - се-та»', () => {
+		const held = (w: string) => ['выйди', 'сета'].includes(w);
+		const read = (...texts: string[]) => sewWords(joinGaps(seats(...texts), held).seats).map((w) => w.syllables.map((s) => s.text).join(''));
+		expect(read('вый', 'ди,', '-', 'се-', 'та')).toEqual(['выйди,', 'сета']);
 	});
 
 	it('does not join over a line that sustains a syllable, or over letters the page dropped', () => {

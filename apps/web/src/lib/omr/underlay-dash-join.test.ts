@@ -8,6 +8,19 @@ import { dashJoins, dashLines } from './underlay-dash-join';
 const band = { inkHeight: 32, pad: 16 };
 const t = (text: string, x0: number, x1: number, extra: object = {}) => ({ text, x0, x1, ...extra });
 
+describe('dashJoins', () => {
+	const isWord = (w: string) => ['за', 'чем', 'зачем', 'выйди'].includes(w);
+	const joins = (units: ReturnType<typeof t>[]) => [...dashJoins(units, new Set(), isWord, { system: 1, row: 1, band }).joins];
+
+	it('joins over two long hyphens in a row, as the print sets them where the notes stand far apart', () => {
+		expect(joins([t('за', 0, 20), t('', 50, 75, { longDash: true }), t('', 110, 135, { longDash: true }), t('чем', 160, 190)])).toEqual([2]);
+	});
+
+	it('ends the word at its comma, whatever hyphen was seen after it', () => {
+		expect(joins([t('вый', 0, 20), t('', 30, 55, { longDash: true }), t('ди,', 60, 80), t('-', 90, 95), t('се', 100, 120)])).toEqual([1]);
+	});
+});
+
 describe('dashLines', () => {
 	it('prints nothing for a page whose seated rows hold no long dash', () => {
 		expect(dashLines([], [])).toEqual([]);

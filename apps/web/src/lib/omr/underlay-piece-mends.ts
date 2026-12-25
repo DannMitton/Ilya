@@ -20,6 +20,7 @@ import type { Token } from './underlay-seat';
 import { rowWordSpans } from './underlay-tokens';
 import { wordKnown } from './underlay-language';
 import { between } from './word-ends';
+import { VOWEL } from './underlay-units';
 
 const LETTER = /\p{L}/u;
 const DROPPED = /[ѣѳѵі]/u;
@@ -125,4 +126,72 @@ export function mendPieces(tokens: readonly Token[], isWord: (word: string) => b
 		for (let i = found.first; i <= found.last; i++) done.add(i);
 	});
 	return { tokens: now, mended };
+}
+
+/** «ѳ» after a consonant, and before none or more: «лѳй», «ѳшь». */
+const FITA = /ѳ/iu;
+/** «н» after another consonant, with no «ь» or «ъ» before them, which close a syllable: «лн», «Нн», «внль». */
+const N_AFTER_CONSONANT = /^[^ьъ]*?([бвгджзклмнпрстфхцчшщ])н/iu;
+
+/**
+ * A syllable that came back with no vowel at all, where one of its letters is a vowel's twin: «ѳ» is a worn «е» («лѳй» is «лей»), or «о» where
+ * the dictionary holds the word with that letter and not with «е» («ро-кѳ-вой»); and «н» after a consonant is a worn «и» («Нн-се-та» is
+ * «Ни-се-та»). A piece with no vowel is not sung (`assert-vowel-per-note.ts`), so without this its note stayed empty and its word lost a
+ * syllable. A word the dictionary lacks is mended too, because the song's names are not in it. A piece with neither twin («бъ», «г», «рь»)
+ * stays as it was read.
+ */
+export function mendVowelless(tokens: readonly Token[], isWord: (word: string) => boolean): Token[] {
+	const changed = new Map<number, number>();
+	const now = tokens.map((token, i) => {
+		if (!LETTER.test(token.text) || VOWEL.test(token.text)) return token;
+		const found = FITA.exec(token.text) ?? N_AFTER_CONSONANT.exec(token.text);
+		if (!found) return token;
+		const at = Array.from(token.text.slice(0, found.index + found[0].length)).length - 1;
+		const fita = FITA.test(Array.from(token.text)[at]);
+		if (fita) changed.set(i, at);
+		return withLetter(token, at, fita ? 'е' : 'и');
+	});
+	if (changed.size === 0) return now;
+	for (const span of rowWordSpans(now)) {
+		const mine = span.tokens.filter((t) => changed.has(t));
+		if (mine.length !== 1 || wordKnown(span.text, isWord) === true) continue;
+		const withO = withLetter(now[mine[0]], changed.get(mine[0])!, 'о');
+		if (wordKnown(span.tokens.map((t) => (t === mine[0] ? withO : now[t]).text).join(''), isWord) === true) now[mine[0]] = withO;
+	}
+	return now;
+}
+
+/** The token with `letter` in place of its character `at`, in its own case, in its letter boxes too. */
+function withLetter(token: Token, at: number, letter: string): Token {
+	const chars = Array.from(token.text);
+	chars[at] = chars[at] === chars[at].toLowerCase() ? letter : letter.toUpperCase();
+	const nth = chars.slice(0, at + 1).filter((c) => LETTER.test(c)).length;
+	let seen = 0;
+	const syms = token.syms?.map((y) => (LETTER.test(y.c) && ++seen === nth ? { ...y, c: chars[at] } : y));
+	return { ...token, text: chars.join(''), ...(syms ? { syms } : {}) };
+}
+
+/** The consonants that are also words, and so are not taken for a scrap of the syllable beside them (`underlay-splinters.ts`). */
+const LONE_CONSONANT = /^[вскжб]$/iu;
+const HYPHEN_AT_END = /[-–—‐‑]$/u;
+
+/**
+ * A word printed with its letters spaced out for stress: «К а - жет - с я» is «Ка-жет-ся» (Glière op. 12 no. 6). «К» and «с» are words too, so
+ * they stood apart, before a word that was none. One is joined to the letters after it where those open with a vowel, and either a hyphen stands
+ * before it, since no word begins inside another, or the word after it is none, and is one with it.
+ */
+export function joinSpacedLetters(tokens: readonly Token[], isWord: (word: string) => boolean): Token[] {
+	const row = [...tokens].sort((a, b) => a.x0 - b.x0);
+	const join = (i: number) => {
+		const [a, b] = [row[i], row[i + 1]];
+		row.splice(i, 2, { text: a.text + b.text, x0: a.x0, x1: b.x1, ...(a.syms && b.syms ? { syms: [...a.syms, ...b.syms] } : {}) });
+	};
+	const opens = (i: number) => LONE_CONSONANT.test(row[i].text.trim()) && row[i + 1] !== undefined && VOWEL.test(row[i + 1].text[0]) && /^\p{Ll}/u.test(row[i + 1].text);
+	for (let i = 1; i < row.length; i++) if (opens(i) && HYPHEN_AT_END.test(row[i - 1].text.trim())) join(i);
+	for (let i = 0; i < row.length; i++) {
+		if (!opens(i)) continue;
+		const next = rowWordSpans(row).find((span) => span.tokens[0] === i + 1);
+		if (next && wordKnown(next.text, isWord) !== true && wordKnown(row[i].text + next.text, isWord) === true) join(i);
+	}
+	return row;
 }

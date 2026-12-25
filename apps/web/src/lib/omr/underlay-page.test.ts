@@ -443,10 +443,32 @@ describe('seatPage, a long dash between two syllables (lane 105)', () => {
 		expect(entries(page)).toEqual([['ж', 'бя', false, 'a']]);
 	});
 
-	it('does not join where the syllable after opens with a capital letter, clause (c)', () => {
-		const page = read([box('те', 80, 120), dash(130, 170), box('Бя', 180, 220)], [100, 200], dict('те', 'тебя'));
-		expect(shape(page)).toEqual([[['те', 'single', 0]], [['Бя', 'single', 1]]]);
-		expect(entries(page)).toEqual([['те', 'Бя', false, 'c']]);
+	it('does not join two words where the one after opens with a capital letter, clause (c); a capital on a syllable that is no word is a small letter misread', () => {
+		const two = read([box('по', 80, 120), dash(130, 170), box('Том', 180, 220)], [100, 200], dict('по', 'том', 'потом'));
+		expect(shape(two)).toEqual([[['по', 'single', 0]], [['Том', 'single', 1]]]);
+		const one = read([box('те', 80, 120), dash(130, 170), box('Бя', 180, 220)], [100, 200], dict('те', 'тебя'));
+		expect(shape(one)).toEqual([[['те', 'begin', 0], ['бя', 'end', 1]]]);
+		expect(entries(one)).toEqual([['те', 'Бя', false, 'c']]);
+	});
+
+	it('joins a word over a long hyphen at the end of a system, and a line that sustains the last vowel does not', () => {
+		const two = (hyphen: number) =>
+			seatPage(layout(system(notes(100), [row(0)]), system(notesFrom(1, 100), [row(1)])), [[box('ту', 80, 120), dash(130, 130 + hyphen)], [box('да', 80, 120)]], dict('ту', 'да', 'туда'));
+		expect(shape(two(40))).toEqual([[['ту', 'begin', 0], ['да', 'end', 1]]]);
+		expect(shape(two(200))).toEqual([[['ту', 'single', 0]], [['да', 'single', 1]]]);
+	});
+
+	it('says that a word may go on over the page where a long hyphen ends it', () => {
+		const foot = (...more: WordBox[]) => read([box('ты', 20, 50), box('вни', 80, 120), ...more], [35, 100], dict('ты', 'внизу'));
+		expect(foot(dash(130, 170)).mayGoOn).toBe(true);
+		expect(foot().mayGoOn).toBeUndefined();
+	});
+
+	it('joins «кра-» and «я» over a scrap of the brace left of the notes, and not over letters among them', () => {
+		const two = (x: number) =>
+			seatPage(layout(system(notes(35, 100), [row(0)]), system(notesFrom(2, 600, 700), [row(1)])), [[box('ты', 20, 50), box('кра', 80, 120), dash(130, 170)], [box('т', x, x + 10), box('я', 590, 610), box('ты', 680, 720)]], dict('ты', 'края')).words.map((w) => w.syllables.map((y) => y.text).join('·'));
+		expect(two(300)).toEqual(['ты', 'кра·я', 'ты']);
+		expect(two(520)).toEqual(['ты', 'кра', 'я', 'ты']);
 	});
 
 	it('joins both dashes of «су», «е», «ты» into «суеты»', () => {

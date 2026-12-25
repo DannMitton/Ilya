@@ -51,9 +51,9 @@ describe('READER_STAMP', () => {
 	});
 
 	/* Lane 214: the notes stand in the order they are sung. A scan kept under `underlay@10` holds «и ручь» for «ручьи». */
-	it('is the eleventh underlay reader, the notes in order, and a scan kept under the tenth is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@11');
-		expect(READER_STAMP).not.toContain('underlay@10');
+	it('is the twelfth underlay reader, words cut in pieces joined, and a scan kept under the eleventh is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@12');
+		expect(READER_STAMP).not.toContain('underlay@11');
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {

@@ -60,8 +60,9 @@ export const OMR_MODEL = '465';
  * `underlay@10` is lane 188 again: words printed with no space are put apart, and «и» read as «н» is put right (`underlay-close-set.ts`). The same version
  * folds verses written out as their own systems into one music (`written-verses.ts`). `underlay@11` is lane 214: the notes stand in the order they are
  * sung (`underlay-note-order.ts`), and one misread letter is put right in a word that came back in pieces (`underlay-piece-mends.ts`).
+ * `underlay@12` is lane 188: more words cut in pieces are joined, and a syllable whose vowel was misread is kept (`underlay-gap-join.ts`, `mendVowelless`).
  */
-export const UNDERLAY_READER = 'underlay@11';
+export const UNDERLAY_READER = 'underlay@12';
 
 /**
  * The page a photograph becomes before it is read (`toGreyscalePng`, `reader/page-image.ts`). `ink@1` is lane 176: a photograph is
