@@ -16,15 +16,15 @@ import { keepPrintedWords, type PrintedWord } from '$lib/reader/printed-words';
 import type { OmrProgress, OmrReadResult } from './homr-reader';
 import type { KeptReading } from '$lib/library/kept-reading';
 import { maybeMeasureStrips } from './band-strip';
-import { scanStamp } from './underlay-switch';
+import { scanStamp } from './words/underlay-switch';
 import { readingWait, type WaitHooks } from './reading-wait.svelte';
-import { describeError } from './underlay-reader';
+import { describeError } from './words/underlay-reader';
 import { readerDown } from './reader-down';
 
 export type { OmrProgress, OmrReadResult };
 /** The app's one wait, re-exported for the component that echoes it in the drawer. */
 export { readingWait };
-export { readPhoto } from './underlay-recognize';
+export { readPhoto } from './words/underlay-recognize';
 
 /** A read, with the page pictures it was made from (none where a page could not be drawn, or a test gave none). */
 type ScanRead = OmrReadResult & { images?: readonly Blob[] };
@@ -95,7 +95,7 @@ export function followRead(busy: ScanHooks['busy'], wait: WaitHooks, behind = fa
 	};
 }
 
-type FindPoem = typeof import('./poem-finder').findPoemInBrowser;
+type FindPoem = typeof import('./poem/poem-finder').findPoemInBrowser;
 
 /**
  * Reads a scan with homr and hands the joined MusicXML to `hooks.ingest` as
@@ -109,7 +109,7 @@ export async function readScanAsScore(
 	hooks: ScanHooks,
 	read: typeof readScan = readScan,
 	wait: WaitHooks = readingWait,
-	find: FindPoem = async (...args) => (await import('./poem-finder')).findPoemInBrowser(...args),
+	find: FindPoem = async (...args) => (await import('./poem/poem-finder')).findPoemInBrowser(...args),
 ): Promise<void> {
 	const result = await read(file, kind, followRead(hooks.busy, wait));
 	if (!result.ok) {

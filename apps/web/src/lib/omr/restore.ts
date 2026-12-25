@@ -13,7 +13,7 @@
  */
 import type { KeptReading } from '$lib/library/kept-reading';
 import { maybeMeasureStrips } from './band-strip';
-import { scanStamp } from './underlay-switch';
+import { scanStamp } from './words/underlay-switch';
 import type { OmrProgress, OmrReadResult } from './homr-reader';
 import { failKey, followRead, logRead, readingFile, readScan } from './scan';
 import { readingWait, type WaitHooks } from './reading-wait.svelte';

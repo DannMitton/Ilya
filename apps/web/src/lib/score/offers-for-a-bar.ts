@@ -43,7 +43,7 @@
  */
 
 import { addFrac, frac, fracCompare, subFrac, ZERO, type Fraction, type NoteBase, type ParsedScore, type Pitch, type VocalLineEvent } from '@ilya/score-parser';
-import { compound, type Metre, type Ratio } from '../omr/triplets';
+import { compound, type Metre, type Ratio } from '../omr/notes/triplets';
 import { durationFraction } from './correction';
 import { TUPLET_VALUES } from './entry';
 import type { BarToConfirm } from './bars-to-confirm';

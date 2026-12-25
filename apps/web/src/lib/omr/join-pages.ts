@@ -59,14 +59,14 @@
  * writes. It does not read CDATA sections.
  */
 
-import { completeTriplets, readMetre, type Metre, type PageLook, type TripletResult } from './triplets';
-import { barTicks, lengthOf, withMissedDot, withMissedLastRest, withoutExtraFlag, withoutSignReadAsNote } from './misread-bar';
-import type { BeamCount } from './beam-count';
-import { nestedTriplet, valuesByBeams } from './beamed-bar';
-import { isGrace } from './note-kinds';
-import { nestSlurs } from './nested-slurs';
+import { completeTriplets, readMetre, type Metre, type PageLook, type TripletResult } from './notes/triplets';
+import { barTicks, lengthOf, withMissedDot, withMissedLastRest, withoutExtraFlag, withoutSignReadAsNote } from './notes/misread-bar';
+import type { BeamCount } from './notes/beam-count';
+import { nestedTriplet, valuesByBeams } from './notes/beamed-bar';
+import { isGrace } from './notes/note-kinds';
+import { nestSlurs } from './notes/nested-slurs';
 import { attr, childElements, childText, inner, isNote, isTimed, ScoreXmlError, squash, whole, type Span } from './score-xml';
-import { barFacts, barOfWindow, labelOf, agreed, staffLengths, settleMetres, twoReaders, timeElement, witness, type MetreSeen, type Proposal, type Q } from './metre-witness';
+import { barFacts, barOfWindow, labelOf, agreed, staffLengths, settleMetres, twoReaders, timeElement, witness, type MetreSeen, type Proposal, type Q } from './metre/metre-witness';
 
 /** A page cannot be joined: it has no part to take, or its text is not well formed (`ScoreXmlError`). */
 export class JoinPagesError extends ScoreXmlError {}

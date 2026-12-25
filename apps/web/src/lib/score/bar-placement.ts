@@ -3,7 +3,7 @@
  * The whole page is kept and shown, and nothing is cut. Pure.
  */
 import type { KeptSystem } from '$lib/library/kept-reading';
-import { MARGIN } from '$lib/omr/underlay-band';
+import { MARGIN } from '$lib/omr/words/underlay-band';
 
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 

@@ -19,7 +19,7 @@
  * every branch is a unit test.
  */
 
-import { describeError } from './underlay-reader';
+import { describeError } from './words/underlay-reader';
 
 /** The values of homr-web's `prefer` that this app uses. */
 export type PreferredBackend = 'webgpu' | 'wasm-threads';

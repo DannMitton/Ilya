@@ -1,7 +1,7 @@
 /**
  * What a scan's reading is as the song keeps it: the joined MusicXML, the reader's stamp, and where each system's lyric band stood.
  *
- * The reader makes it (`omr/stamp.ts`, `omr/kept-bands.ts`), the library stores it, and the Loupe opens the stored scan by it
+ * The reader makes it (`omr/stamp.ts`, `omr/words/kept-bands.ts`), the library stores it, and the Loupe opens the stored scan by it
  * (`score/bar-placement.ts`). A stored shape: a field may be added, and none is renamed or removed. Pure, with no import.
  */
 

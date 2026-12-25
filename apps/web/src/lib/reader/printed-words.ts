@@ -8,7 +8,7 @@
  * WHAT IS TAKEN: the text of the fonts that print Cyrillic on the page, and the punctuation of the same font that stands
  * against it. WHAT IS NOT: a page with a picture on it or with invisible text, because a scan's hidden text layer is some
  * other program's reading and not the print. Whether the words are the row's own is asked where they are used
- * (`omr/printed-rows.ts`).
+ * (`omr/words/printed-rows.ts`).
  *
  * They travel beside the page's picture, keyed by its Blob, so every step between passes a page as it did.
  */

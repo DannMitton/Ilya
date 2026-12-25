@@ -16,7 +16,7 @@
  *   it is an UPPER bound for the lossless greyscale crop the amendment names.
  */
 import { isKeptSystems, type BandFractions, type KeptSystem } from '$lib/library/kept-reading';
-import { bandRect } from './kept-bands';
+import { bandRect } from './words/kept-bands';
 import { renderScanPage } from './scan-page';
 
 const STRIPS_QUERY = 'strips';

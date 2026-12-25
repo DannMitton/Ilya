@@ -36,25 +36,25 @@
 import { firstChannel } from './grey-page';
 import type { Progress, Recognizer } from 'homr-web';
 import { joinPages, type LookAtPage } from './join-pages';
-import { lookOverNotes, type GreyPage } from './tuplet-number';
-import { loadTemplates, type TemplateMark } from './tuplet-digits';
+import { lookOverNotes, type GreyPage } from './notes/tuplet-number';
+import { loadTemplates, type TemplateMark } from './notes/tuplet-digits';
 import { OMR_MODEL } from './stamp';
-import type { ReadMetres } from './metre-client';
-import type { MetreSeen } from './metre-witness';
+import type { ReadMetres } from './metre/metre-client';
+import type { MetreSeen } from './metre/metre-witness';
 import type { StaffBoxLike } from './staff-geometry';
-import type { ReadUnderlay, UnderlayPage } from './underlay-page';
-import { applyUnderlay } from './underlay-song';
+import type { ReadUnderlay, UnderlayPage } from './words/underlay-page';
+import { applyUnderlay } from './words/underlay-song';
 import { markUnreadBars, markUnreadPages } from './unread-bars';
 import type { BarRange } from '$lib/score/bar-ranges';
-import { markOtherLines } from './other-lines';
+import { markOtherLines } from './words/other-lines';
 import { readerDown } from './reader-down';
-import { markExtenders } from './extend-convention';
-import { markCarriedWords, markNoteless, type SongCarried } from './carried-words';
+import { markExtenders } from './words/extend-convention';
+import { markCarriedWords, markNoteless, type SongCarried } from './words/carried-words';
 import type { KeptSystem } from '$lib/library/kept-reading';
-import { marginOf, readMarginsInBrowser, verseLabel, type ReadMargins } from './verse-labels';
-import { foldVerses, recurringStarts, verseBlocks } from './written-verses';
+import { marginOf, readMarginsInBrowser, verseLabel, type ReadMargins } from './words/verse-labels';
+import { foldVerses, recurringStarts, verseBlocks } from './words/written-verses';
 import { choosePathFor, type GpuLike, type PathChoice, type PreferredBackend } from './path-choice';
-import { describeError } from './underlay-reader';
+import { describeError } from './words/underlay-reader';
 import { readBytesFor } from './model-bytes';
 
 /**
@@ -671,12 +671,12 @@ const reader = makeReader({
 	metres:
 		typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined'
 			? undefined
-			: (image, xml, staves) => import('./metre-client').then(({ readMetresInWorker }) => readMetresInWorker(image, xml, staves)),
+			: (image, xml, staves) => import('./metre/metre-client').then(({ readMetresInWorker }) => readMetresInWorker(image, xml, staves)),
 	// The words printed under the voice staff are read on every scan (integration step 8a). Without a Worker or an OffscreenCanvas
 	// (a test, an old browser) no underlay reader is made and the scan is read for its notes alone.
 	underlay:
 		typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
-			? (image, xml, staves) => import('./underlay-client').then(({ readUnderlayInWorker }) => readUnderlayInWorker(image, xml, staves))
+			? (image, xml, staves) => import('./words/underlay-client').then(({ readUnderlayInWorker }) => readUnderlayInWorker(image, xml, staves))
 			: undefined,
 	isWord: () => import('../underlay-seams').then(({ loadSeams }) => loadSeams()).then((seams) => seams.isWord),
 	margins: typeof OffscreenCanvas === 'undefined' ? undefined : readMarginsInBrowser,

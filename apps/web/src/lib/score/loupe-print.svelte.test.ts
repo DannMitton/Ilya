@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '$lib/i18n';
-import { barExtents } from '$lib/omr/kept-bands';
+import { barExtents } from '$lib/omr/words/kept-bands';
 import { CLEARANCE_SPACES, placeBar, stripRect, systemOfBar } from './bar-placement';
 import type { KeptSystem } from '$lib/library/kept-reading';
 import { LoupePrint, barsOfMeasures, firstNoteOfBar, apertureScale, LETTER_OF_SPACE, MIN_LETTER_PX, type PrintDeps } from './loupe-print.svelte';
