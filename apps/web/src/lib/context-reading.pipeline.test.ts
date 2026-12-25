@@ -124,3 +124,17 @@ describe('readings settled by verse metre', () => {
 	])('%s', (text, target, stressed) =>
 		expect(processText(text)[0].words.find((w) => w.cleanWord.toLowerCase() === target)!.stressedCyrillic).toBe(stressed));
 });
+
+/** Lane 217: after два, три, четыре, оба a noun is in the genitive singular («Вдали чернели две горы»). */
+describe('context reading: counted nouns', () => {
+	it.each([
+		['две горы', 'горы́'], ['Три окна на вид!', 'окна́'], ['Три ярких глаза', 'гла́за'], ['обе руки', 'руки́'], ['два часа', 'часа́'],
+		['горы', 'го́ры'], ['Глаза', 'Глаза́'], ['две, горы', 'го́ры'],
+	])('%s: %s', (text, want) => {
+		expect(processText(text)[0].words.map((w) => w.stressedCyrillic)).toContain(want);
+	});
+
+	it('«в сем» is this, not seven', () => {
+		expect(processText('В сем гробе')[0].words[1].cyrillic).toBe('сём');
+	});
+});
