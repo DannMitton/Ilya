@@ -38,7 +38,8 @@ const APP_SHELL = [
 //   while a score is being read. Row 113 did this for the HEIC decoder alone.
 // - `light`: the few of those kept even where data is dear (a cellular connection,
 //   or a browser that saves data), so a page of music can still be drawn. There,
-//   whatever else this browser has downloaded already is kept too, at no cost.
+//   whatever else the singer has used is kept too, and whatever this browser has
+//   downloaded already, at no cost.
 // - `scan`: what the score reader needs beside its models (homr-web keeps those).
 //   Kept once a score has been read (homr-web then holds its models), never ahead of it.
 // The dictionary is in none of them: the app keeps it in IndexedDB.
@@ -76,10 +77,12 @@ async function installShell() {
  * is left for the next time; nothing here ever rejects a page.
  *
  * `network`: may anything be fetched at all. `all`: may everything be; where not,
- * only `light` and what the browser holds already. `signal`: stop, the page needs
- * the connection.
+ * only `light`, `used` (what the page has loaded on this visit), the score reader
+ * once it has read a score, and what the browser holds already. A browser may not
+ * hold a large file it has just downloaded, so a used part is asked for by name.
+ * `signal`: stop, the page needs the connection.
  */
-async function keepFiles({ network, all, signal }) {
+async function keepFiles({ network, all, used = [], signal }) {
   const cache = await caches.open(CACHE_STATIC);
   if (network) {
     await fetchList().then((response) => cache.put(LIST, response)).catch(() => {});
@@ -101,7 +104,9 @@ async function keepFiles({ network, all, signal }) {
   const wanted = Object.entries(list.files);
   const scanned = await caches.has(READER_MODELS);
   for (const entry of Object.entries(list.scan)) if (scanned || (await held(entry[0]))) wanted.push(entry);
-  const light = new Set([...list.shell, ...list.light]);
+  const wantedHere = new Set([...list.shell, ...list.light, ...used]);
+  // The score reader's own files, and the workers it runs in, whose requests no page can name.
+  if (scanned) for (const [url] of wanted) if (/^\/(omr|_app\/immutable\/workers)\//.test(url)) wantedHere.add(url);
 
   const keep = async ([url, hash]) => {
     // A file under /_app/immutable/ is named by its content: held is right.
@@ -113,7 +118,7 @@ async function keepFiles({ network, all, signal }) {
     }
     if (!response) {
       if (!network) return;
-      if (all || light.has(url)) response = await fetch(url, { cache: named ? 'default' : 'no-cache', priority: 'low', signal });
+      if (all || wantedHere.has(url)) response = await fetch(url, { cache: named ? 'default' : 'no-cache', priority: 'low', signal });
       else response = await alreadyHere(url, hash);
       if (!response || !isTheFile(url, response)) return;
     }
@@ -139,12 +144,12 @@ async function alreadyHere(url, hash) {
 let round = null;
 let rounds = Promise.resolve();
 const pause = () => round?.stop.abort();
-function keep(all) {
+function keep(all, used) {
   if (round && round.all === all && !round.stop.signal.aborted) return rounds;
   pause();
   const mine = (round = { all, stop: new AbortController() });
   rounds = rounds
-    .then(() => keepFiles({ network: self.navigator?.onLine !== false, all, signal: mine.stop.signal }))
+    .then(() => keepFiles({ network: self.navigator?.onLine !== false, all, used, signal: mine.stop.signal }))
     .catch(() => {})
     .finally(() => { if (round === mine) round = null; });
   return rounds;
@@ -157,7 +162,7 @@ self.addEventListener('install', (event) => {
 // The page asks after every load, after every reading, and whenever the connection
 // changes, so a download that was cut short is finished later.
 self.addEventListener('message', (event) => {
-  if (event.data?.type === 'keep-offline-files') event.waitUntil(keep(event.data.all === true));
+  if (event.data?.type === 'keep-offline-files') event.waitUntil(keep(event.data.all === true, event.data.used ?? []));
   if (event.data?.type === 'pause-offline-files') pause();
 });
 

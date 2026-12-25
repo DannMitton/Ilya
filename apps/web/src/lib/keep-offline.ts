@@ -6,7 +6,8 @@
  *
  * NOT ON DATA THE SINGER PAYS FOR. The whole of it is about 23 MB. Where the browser says that it is saving data, or that the connection
  * is cellular or very slow, the worker keeps Ilya itself and whatever this browser has already downloaded, and the rest waits for a better
- * connection. Chrome says so on Android. Safari and Firefox never do, so there the download goes ahead.
+ * connection. Chrome says so on Android. Safari and Firefox never do. On a phone or a tablet, silence counts as cellular: each part is
+ * kept once the singer has used it, and no singer pays for what they never asked for. On a computer the download goes ahead.
  */
 interface Connection extends EventTarget {
 	saveData?: boolean;
@@ -15,9 +16,17 @@ interface Connection extends EventTarget {
 }
 const connection = (): Connection | undefined => (navigator as Navigator & { connection?: Connection }).connection;
 
-/** True where the browser says that data is dear. */
+/** A phone or a tablet. An iPad calls itself a Macintosh, and no Macintosh has a touch screen. */
+const isHandheld = (): boolean =>
+	/Android|iPhone|iPad|iPod|Mobile|Tablet/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+/** True where the browser says that data is dear, or where a phone or a tablet does not say what it is connected to. */
 export const dataIsDear = (c: Connection | undefined = connection()): boolean =>
-	!!c && (c.saveData === true || c.type === 'cellular' || c.effectiveType === '2g' || c.effectiveType === 'slow-2g');
+	c?.saveData === true ||
+	c?.type === 'cellular' ||
+	c?.effectiveType === '2g' ||
+	c?.effectiveType === 'slow-2g' ||
+	((!c?.type || c.type === 'unknown') && isHandheld());
 
 /** `localhost` is a developer's, and has no worker (`app.html`). */
 const hasWorker = (): boolean =>
@@ -30,7 +39,7 @@ let registered = false;
 let reads = 0;
 
 /** A waiting worker is told first: it is the next one to serve. */
-function tell(message: { type: 'keep-offline-files'; all: boolean } | { type: 'pause-offline-files' }): void {
+function tell(message: { type: 'keep-offline-files'; all: boolean; used: string[] } | { type: 'pause-offline-files' }): void {
 	navigator.serviceWorker.ready.then((r) => (r.waiting ?? r.active)?.postMessage(message)).catch(() => {});
 }
 function register(): void {
@@ -45,10 +54,13 @@ function register(): void {
 		)
 		.catch(() => {});
 }
+/** What this page has loaded, as the worker's list names it: a part the singer has used is worth keeping anywhere. */
+const used = (): string[] =>
+	performance.getEntriesByType('resource').map((e) => new URL(e.name)).filter((u) => u.origin === location.origin).map((u) => u.pathname);
 function keep(): void {
 	if (!free || reads > 0) return;
 	if (!registered) register();
-	tell({ type: 'keep-offline-files', all: !dataIsDear() });
+	tell({ type: 'keep-offline-files', all: !dataIsDear(), used: used() });
 }
 
 /** Called once, by the layout. `loaded` settles when everything Ilya needs on its first open has arrived, or has failed to. */

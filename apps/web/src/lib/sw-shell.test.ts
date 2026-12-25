@@ -285,6 +285,25 @@ describe('everything Ilya promises offline is kept', () => {
 		expect(w.held().has('/heif/libheif.wasm')).toBe(true);
 	});
 
+	it('where data is dear, asks by name for a part the singer has used, and for the whole score reader once it has read a score', async () => {
+		const disk = storage();
+		const files = { '/heif/libheif.wasm': 'h1', '/denigma_wasm_mnx.js': 'd1', '/_app/immutable/workers/homr.js': 'w1', '/omr/models/underlay/rus.traineddata.gz': 'r1' };
+		disk.serve(build('a', files, { '/omr/ort/ort.wasm': 'o1' }));
+		const online = disk.fetch;
+		disk.fetch = async (r, how) => { // a browser that holds nothing it downloaded
+			if (how?.cache === 'only-if-cached') throw new TypeError('Failed to fetch');
+			return online(r);
+		};
+		const w = worker(disk, 'a');
+		await w.tell('install');
+		await w.tell('message', { data: { ...KEEP_LIGHT.data, used: ['/heif/libheif.wasm'] } });
+		const kept = () => [...Object.keys(files), '/omr/ort/ort.wasm'].filter((url) => w.held().has(url));
+		expect(kept()).toEqual(['/heif/libheif.wasm']);
+		await disk.caches.open('homr-web-models');
+		await w.tell('message', KEEP_LIGHT);
+		expect(kept()).toEqual(['/heif/libheif.wasm', '/_app/immutable/workers/homr.js', '/omr/models/underlay/rus.traineddata.gz', '/omr/ort/ort.wasm']);
+	});
+
 	it('stops when the page is reading a score, and finishes when asked again', async () => {
 		const disk = storage();
 		disk.serve(build('a', { '/one.wasm': '1', '/two.wasm': '2', '/three.wasm': '3', '/four.wasm': '4' }));

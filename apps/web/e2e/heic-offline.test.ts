@@ -1,12 +1,13 @@
 /**
  * WHAT ILYA PROMISES OFFLINE. The install card says "It works offline too", and the GUIDE says "Ilya works offline either way". So one
  * visit online, with nothing opened, is enough for every part of Ilya to open with the connection gone. The one exception is the first
- * score read from a photo or a PDF, whose reader is too large to download unasked: Ilya says so.
+ * score read from a photo or a PDF, whose reader is too large to download unasked: Ilya says so. A phone or a tablet keeps the page, the
+ * words, and the engraving, and each other part once it has been used, unless its browser says that it is on wifi.
  *
  * Row 113 (Dann 2026-10-27 14:58, singers with no data plan or wifi) promised this for a HEIC, and this file is named for it. The test
  * failed or was skipped while GUIDE, LEARN, PDFs, Finale files, MuseScore files, and photos failed in silence.
  */
-import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { test, expect, devices, type BrowserContext, type Page } from '@playwright/test';
 import { serveBuiltIlya, type BuiltIlya } from './built-ilya';
 
 const FIXTURES = 'src/lib/reader/fixtures';
@@ -131,6 +132,37 @@ test('on a cellular connection, Ilya keeps words and music, and leaves the rest 
 	await expect(answer(page)).toContainText('Format: MusicXML', { timeout: 60_000 });
 	// Bravura is loaded first and Finale Maestro after it: without either, the page falls back to drawn shapes.
 	await expect.poll(() => page.evaluate(() => [...document.fonts].filter((f) => /Bravura|Maestro/.test(f.family)).map((f) => f.status))).toEqual(['loaded', 'loaded']);
+});
+
+test('on an iPhone, which never names its connection, Ilya keeps what the singer has used', async ({ browser }) => {
+	test.setTimeout(300_000);
+	ilya = await serveBuiltIlya();
+	const { defaultBrowserType: _, ...iPhone } = devices['iPhone 13'];
+	const context = await browser.newContext(iPhone);
+	await context.addInitScript(() => {
+		Object.defineProperty(navigator, 'connection', { get: () => undefined });
+		localStorage.setItem('ilya:welcomeSeen', '1');
+		localStorage.setItem('ilya:language', 'en');
+	});
+	const page = await context.newPage();
+	await open(page);
+	// The one visit with a connection: a poem in a PDF and a MuseScore file, and nothing else.
+	await intake(page).setInputFiles(`${FIXTURES}/two-lines-of-a-poem.pdf`);
+	await expect(page.locator('textarea').first()).toHaveValue(/мгновенье/, { timeout: 60_000 });
+	await intake(page).setInputFiles(`${FIXTURES}/one-bar.mscz`);
+	await expect(answer(page)).toContainText('Format: MuseScore', { timeout: 60_000 });
+	await expect.poll(() => missing(page).then((m) => m.some((url) => /webmscore/.test(url))), { timeout: 60_000 }).toBe(false);
+	expect(await missing(page)).toEqual(expect.arrayContaining(['/heif/libheif.wasm', '/denigma_wasm_mnx.wasm', '/omr/models/underlay/rus.traineddata.gz']));
+
+	await goOffline(context, page);
+	await page.locator('textarea').first().fill('');
+	await intake(page).setInputFiles(`${FIXTURES}/two-lines-of-a-poem.pdf`);
+	await expect(page.locator('textarea').first()).toHaveValue(/мгновенье/, { timeout: 60_000 });
+	await intake(page).setInputFiles(`${FIXTURES}/one-bar.mscz`);
+	await expect(answer(page)).toContainText('Format: MuseScore', { timeout: 60_000 });
+	await intake(page).setInputFiles({ name: 'song.musx', mimeType: 'application/zip', buffer: NOT_FINALE });
+	await expect(answer(page)).toContainText('This part of Ilya is not on this device yet.', { timeout: 60_000 });
+	await context.close();
 });
 
 test('the rest arrives once the singer is on wifi', async ({ context }) => {

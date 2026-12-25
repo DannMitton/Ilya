@@ -1,18 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const MAC = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15', maxTouchPoints: 0 };
+const IPAD = { ...MAC, maxTouchPoints: 5 };
+const IPHONE = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1', maxTouchPoints: 5 };
+const ANDROID_FIREFOX = { userAgent: 'Mozilla/5.0 (Android 14; Mobile; rv:130.0) Gecko/130.0 Firefox/130.0', maxTouchPoints: 5 };
+const WINDOWS_TOUCH = { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0', maxTouchPoints: 10 };
+
 /** A browser with a worker, on a connection that can be changed. */
-function browser(link: Record<string, unknown> | undefined, hostname = 'ilya.test') {
+function browser(link: Record<string, unknown> | undefined, hostname = 'ilya.test', device: { userAgent: string; maxTouchPoints: number } = MAC) {
 	const said: { type: string; all?: boolean }[] = [];
 	const register = vi.fn(async () => new EventTarget());
 	const active = { postMessage: (m: { type: string }) => said.push(m) };
 	const connection = link && Object.assign(new EventTarget(), link);
-	vi.stubGlobal('navigator', { connection, serviceWorker: { ready: Promise.resolve({ waiting: null, active }), register } });
+	vi.stubGlobal('navigator', { ...device, connection, serviceWorker: { ready: Promise.resolve({ waiting: null, active }), register } });
 	vi.stubGlobal('location', { hostname });
 	vi.stubGlobal('window', new EventTarget());
 	return { said, register, connection };
 }
 const soon = () => new Promise((r) => setTimeout(r, 0));
-const KEEP = { type: 'keep-offline-files', all: true };
+const KEEP = { type: 'keep-offline-files', all: true, used: [] as string[] };
 const PAUSE = { type: 'pause-offline-files' };
 
 let mod: typeof import('./keep-offline');
@@ -93,6 +99,31 @@ describe('where data is dear', () => {
 		await mod.keepOffline(Promise.resolve());
 		await soon();
 		expect(said).toEqual([KEEP]);
+	});
+
+	it.each([
+		['an iPhone', IPHONE, undefined, false],
+		['an iPad, which calls itself a Mac', IPAD, undefined, false],
+		['Firefox on Android', ANDROID_FIREFOX, undefined, false],
+		['a phone that cannot name its connection', ANDROID_FIREFOX, { type: 'unknown', effectiveType: '4g' }, false],
+		['a phone that says wifi', ANDROID_FIREFOX, { type: 'wifi', effectiveType: '4g' }, true],
+		['a Mac', MAC, undefined, true],
+		['a Windows computer with a touch screen', WINDOWS_TOUCH, undefined, true],
+	])('%s: everything is asked for only where it costs nothing', async (_name, device, link, all) => {
+		const { said } = browser(link, 'ilya.test', device);
+		await mod.keepOffline(Promise.resolve());
+		await soon();
+		expect(said).toEqual([{ ...KEEP, all }]);
+	});
+
+	it('names the parts this page has used, and no other site’s', async () => {
+		const { said } = browser(undefined, 'ilya.test', IPHONE);
+		vi.stubGlobal('location', { hostname: 'ilya.test', origin: 'https://ilya.test' });
+		vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ name: 'https://ilya.test/heif/libheif.wasm?v=1' }, { name: 'https://models.test/a.onnx' }] as PerformanceEntry[]);
+		await mod.keepOffline(Promise.resolve());
+		await soon();
+		expect(said).toEqual([{ ...KEEP, all: false, used: ['/heif/libheif.wasm'] }]);
+		vi.restoreAllMocks();
 	});
 
 	it('the rest is asked for as soon as the connection changes to wifi, and stops when it changes back', async () => {
