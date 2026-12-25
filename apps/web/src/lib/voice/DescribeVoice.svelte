@@ -13,6 +13,7 @@
 	 * seam's `setCharacteristic` and `setOwn({ intake })`. It loads the notation font itself: the six pickers share one memoized load, and a
 	 * failure falls back to the pickers' primitive shapes, never blocking.
 	 */
+	import './intake.css';
 	import { onMount } from 'svelte';
 	import { fill } from '$lib/phrasing';
 	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
@@ -71,7 +72,7 @@
 {/snippet}
 
 <div class="dv">
-	<p class="dv-lede">{T('calib.characteristics.lede')}</p>
+	<p class="intake-lede">{T('calib.characteristics.lede')}</p>
 	<div class="dv-group" data-describe="range">
 		<h4 class="dv-heading">{T('calib.characteristics.rangeHeading')}</h4>
 		{@render picker('rangeHigh', 'calib.characteristics.rangeHighLabel')}
@@ -82,7 +83,7 @@
 	</div>
 	<div class="dv-group">
 		<h4 class="dv-heading">{T('calib.characteristics.tessituraHeading')}</h4>
-		<p class="dv-hint">{T('calib.characteristics.tessituraHint')}</p>
+		<p class="intake-hint">{T('calib.characteristics.tessituraHint')}</p>
 		{@render picker('tessituraHigh', 'calib.characteristics.tessituraHighLabel')}
 		{@render picker('tessituraLow', 'calib.characteristics.tessituraLowLabel')}
 		{#if inverted.tessitura}
@@ -91,12 +92,12 @@
 	</div>
 	<div class="dv-group">
 		<h4 class="dv-heading"><Italics text={T('calib.characteristics.passaggioHeading')} /></h4>
-		<p class="dv-hint"><Italics text={T('calib.characteristics.passaggioHint')} /></p>
+		<p class="intake-hint"><Italics text={T('calib.characteristics.passaggioHint')} /></p>
 		{@render picker('passaggioSecondary', 'calib.characteristics.passaggioSecondaryLabel')}
 		{@render picker('passaggioPrimary', 'calib.characteristics.passaggioPrimaryLabel')}
 	</div>
 	<div class="dv-group dv-questions">
-		<p class="dv-hint">{intro}</p>
+		<p class="intake-hint">{intro}</p>
 		{#each BEFORE_TOPICS as q (q)}
 			<IntakeScale {q} value={intake?.[q]} {language} onpoint={(p) => onintake(withPoint(intake, q, p))} />
 		{/each}
@@ -109,13 +110,6 @@
 		flex-direction: column;
 		gap: 0.5rem;
 		text-align: left;
-	}
-	.dv-lede {
-		margin: 0;
-		font-family: var(--font-ui);
-		font-size: var(--text-2);
-		color: var(--ink-secondary);
-		line-height: 1.4;
 	}
 	/* Groups fence with a quiet rule; the group heading takes a smaller cut of the phase-heading recipe so the hierarchy reads at a glance. */
 	.dv-group {
@@ -136,13 +130,6 @@
 		color: var(--ink-primary);
 		font-weight: 600;
 		text-align: left;
-	}
-	.dv-hint {
-		margin: 0;
-		font-family: var(--font-ui);
-		font-size: var(--text-2);
-		color: var(--ink-tertiary);
-		line-height: 1.4;
 	}
 	.dv-note {
 		margin: 0;

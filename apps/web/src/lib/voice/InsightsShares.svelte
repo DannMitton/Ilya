@@ -10,6 +10,7 @@
 	 * The component holds no state: the wizard owns the stored voice, and every write is `onchange` with the whole `intake` object
 	 * (`intake-answers.ts`).
 	 */
+	import './intake.css';
 	import type { IntakeAnswers, IntakeTopic } from '@ilya/score-parser';
 	import { t, type Language } from '$lib/i18n';
 	import IntakeScale from './IntakeScale.svelte';
@@ -29,7 +30,7 @@
 <div class="intake">
 	<p class="intake-lede">{T('calib.insights.lede')}</p>
 	<fieldset class="intake-question">
-		<legend><h4>{T('voiceIntake.topics.stem')}</h4></legend>
+		<legend class="intake-legend"><h4>{T('voiceIntake.topics.stem')}</h4></legend>
 		{#each TOPICS as topic (topic)}
 			<label class="intake-option">
 				<input type="checkbox" checked={topicOn(topic)} onchange={(e) => onchange(withTopic(value, topic, e.currentTarget.checked))} />
@@ -41,7 +42,7 @@
 
 	<p class="intake-heading">{T('voiceIntake.appear.heading')}</p>
 	<fieldset class="intake-question">
-		<legend><h4>{T('voiceIntake.appear.count')}</h4></legend>
+		<legend class="intake-legend"><h4>{T('voiceIntake.appear.count')}</h4></legend>
 		{#each ['two', 'all'] as const as n (n)}
 			<label class="intake-option">
 				<input
@@ -67,49 +68,6 @@
 		flex-direction: column;
 		gap: 1rem;
 		text-align: left;
-	}
-	/* A copy of `.dv-lede` (`DescribeVoice.svelte`), so the two stations' opening sentences read alike. Copied, not `:global`. */
-	.intake-lede {
-		margin: 0;
-		font-family: var(--font-ui);
-		font-size: var(--text-2);
-		color: var(--ink-secondary);
-		line-height: 1.4;
-	}
-	.intake-question {
-		margin: 0;
-		padding: 0;
-		border: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-	.intake-question legend {
-		padding: 0 0 0.25rem;
-		font-family: var(--font-ui);
-		font-size: var(--text-2);
-		font-weight: 600;
-		line-height: 1.35;
-		color: var(--ink-primary);
-	}
-	/* The question is the heading; the small line above it is only a label. */
-	.intake-question legend h4 {
-		margin: 0;
-		font: inherit;
-	}
-	.intake-option {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.5rem;
-		font-family: var(--font-ui);
-		font-size: var(--text-2);
-		line-height: 1.35;
-		color: var(--ink-secondary);
-		cursor: pointer;
-	}
-	.intake-option input {
-		margin: 0.125rem 0 0;
-		flex-shrink: 0;
 	}
 	.intake-heading {
 		margin: 0.25rem 0 0;
