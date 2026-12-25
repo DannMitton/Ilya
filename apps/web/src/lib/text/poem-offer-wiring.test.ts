@@ -67,7 +67,7 @@ describe('the poem offer is called from the arrival sites and never from handleI
 		expect(page).toContain("onclearpoem={() => { doc.publishedPoem = ''; poemOffer.onClear(); }}");
 		const pageBody = bodyOf('handlePoemPage');
 		expect(pageBody).toContain('held: poemOffer.heldForGuard(doc.publishedPoem)');
-		expect(pageBody).toContain('poemOffer.onReplace(); handlePoemEdit(t)');
+		expect(pageBody).toContain("poemOffer.onReplace(); handlePoemEdit(broughtText.arrive(doc.id, 'poem', '', t))");
 	});
 
 	it('the page attaches the offer once, with the open song asked for each time (the song can be replaced)', () => {

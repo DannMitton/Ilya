@@ -42,7 +42,7 @@ import { writeSurfaceToWord } from './voicing-log';
 import { compoundFields, compoundParts, governingStress, transcribeCompound, twoYo, type CompoundPart } from './hyphen-compound';
 import { hasVowel, mergeCliticDisplay } from './clitic-merge';
 import { peelSyntacticBreaks, tokenSpans, type TokenSpan } from './syntactic-break';
-import { markLatinWords } from './latin'; import { hearOldLetters, adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
+import { markLatinWords } from './latin'; import { mendWord } from './text/look-alikes'; import { hearOldLetters, adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 
 import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, YoToggle } from './types';
 import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { printedStress, readByPart, restoredCompound, settleStress, withPrintedStress } from './settled-stress'; import { restoreVse, vseGloss, type VseMark } from './vse-yo';
@@ -190,7 +190,7 @@ export function splitIntoPreLines(
 
       return {
         rawIndex: entry.rawIndex, spans: expanded.map(({ span }) => span), // N.194 step 3: each word's raw token, for the Loupe's break button
-        words: expanded.map(({ piece, brk }, k) => ({ ...buildPreTranscribeWord(piece, false, expanded[k - 1]?.piece), ...(brk ? { syntacticBreak: true } : {}) })),
+        words: expanded.map(({ piece, brk }, k) => ({ ...buildPreTranscribeWord(mendWord(piece), false, expanded[k - 1]?.piece), ...(brk ? { syntacticBreak: true } : {}) })),
       };
     })
     .filter((entry) => entry.words.length > 0);
