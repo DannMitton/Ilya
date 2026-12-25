@@ -13,7 +13,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { duplicateVoice, freeVoiceName, hasAnyReadings, saveStore, touchVoice, usableReadingCount, voiceAfterDelete, type ProfileStore, type StoredVoice } from './profileStore';
+import { duplicateVoice, freeVoiceName, hasAnyReadings, readProfileStore, saveStore, touchVoice, usableReadingCount, voiceAfterDelete, type ProfileStore, type StoredVoice } from './profileStore';
 import { profileSave } from './profile-save.svelte';
 
 const STORE: ProfileStore = { version: 2, activeId: null, voices: [] };
@@ -93,6 +93,20 @@ describe('saveStore', () => {
 });
 
 /* Closing polish lane, step 1 (39-6) counted a reading the guard refused as not usable. Lane 66, Step 5 reverses it (Dann 2026-11-13, `docs/memory/PRODUCT.md`): every sung reading counts. */
+describe('readProfileStore (N.204 unit j, F23)', () => {
+	const voice = (id: string, formants: unknown) => ({ id, name: id, createdAt: '2026-01-01', updatedAt: '2026-01-01', formants });
+	it('leaves out a damaged reading and keeps the voice, its other readings, and all it says', () => {
+		const good = { f1: 700, f2: 1200, confidence: 'high', reading: 'captured' };
+		const kept = readProfileStore({ version: 2, activeId: 'b', voices: [voice('a', { a: good, i: null, u: { f1: null }, e: 'x', o: { f1: -1 } }), { ...voice('b', {}), voiceType: 'tenor' }] });
+		expect(kept!.voices).toEqual([voice('a', { a: good }), { ...voice('b', {}), voiceType: 'tenor' }]);
+		expect(kept!.activeId).toBe('b');
+	});
+	it('drops what is no voice, takes the first where the active one is gone, and refuses another shape', () => {
+		expect(readProfileStore({ version: 2, activeId: 'x', voices: [null, { id: 'n' }, voice('a', {})] })).toEqual({ version: 2, activeId: 'a', voices: [voice('a', {})] });
+		for (const bad of [null, 'x', {}, { version: 1, voices: [] }, { version: 2 }]) expect(readProfileStore(bad)).toBeNull();
+	});
+});
+
 describe('usableReadingCount', () => {
 	const ok = { f1: 600, confidence: 'high', reading: 'captured', source: 'measured-user' } as const;
 	const refused = { f1: 90, confidence: 'high', reading: 'provisional', source: 'measured-user', plausibility: 'implausible' } as const;

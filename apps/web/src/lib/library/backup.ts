@@ -30,7 +30,7 @@
 import type { BinderSettings } from './binder';
 import type { CollisionAnswer } from './exchange';
 import { uniqueName } from './songs';
-import { PROFILES_KEY, validVoice, type ProfileStore, type StoredVoice } from '$lib/voice/profileStore';
+import { PROFILES_KEY, readProfileStore, type ProfileStore, type StoredVoice } from '$lib/voice/profileStore';
 import { GLOSSARY_KEY, parseGlossary, serializeGlossary } from '$lib/text/glossary';
 
 /** The page's two IPA keys, named once here so the page and the backup cannot drift apart. */
@@ -62,17 +62,6 @@ function readJson(storage: KeyValue, key: string): unknown {
 	}
 }
 
-/** A voice store as `profileStore.ts` would load it: version 2, valid voices only, an active id that exists. */
-function readVoices(value: unknown): ProfileStore | null {
-	if (!value || typeof value !== 'object') return null;
-	const o = value as Partial<ProfileStore>;
-	if (o.version !== 2 || !Array.isArray(o.voices)) return null;
-	const voices = o.voices.filter(validVoice);
-	const activeId =
-		typeof o.activeId === 'string' && voices.some((v) => v.id === o.activeId) ? o.activeId : (voices[0]?.id ?? null);
-	return { version: 2, activeId, voices };
-}
-
 /** Booleans only: a preference is a switch, and anything else in the file is not one. */
 function readIpa(value: unknown): IpaSettings | null {
 	if (!value || typeof value !== 'object') return null;
@@ -98,7 +87,7 @@ function readIpa(value: unknown): IpaSettings | null {
 export function collectSettings(storage: KeyValue | undefined): BinderSettings | undefined {
 	if (!storage) return undefined;
 	const settings: BinderSettings = {};
-	const voices = readVoices(readJson(storage, PROFILES_KEY));
+	const voices = readProfileStore(readJson(storage, PROFILES_KEY));
 	if (voices && voices.voices.length > 0) settings.voices = voices;
 	const glossary = parseGlossary(readRaw(storage, GLOSSARY_KEY));
 	if (glossary.size > 0) settings.glossary = JSON.parse(serializeGlossary(glossary));
@@ -182,9 +171,9 @@ export async function restoreSettings(deps: SettingsDeps): Promise<SettingsOutco
 		return outcome;
 	}
 
-	const incomingVoices = readVoices(settings.voices);
+	const incomingVoices = readProfileStore(settings.voices);
 	if (incomingVoices && incomingVoices.voices.length > 0) {
-		const store = readVoices(readJson(storage, PROFILES_KEY)) ?? { version: 2 as const, activeId: null, voices: [] };
+		const store = readProfileStore(readJson(storage, PROFILES_KEY)) ?? { version: 2 as const, activeId: null, voices: [] };
 		const hadVoices = store.voices.length > 0;
 		const taken = new Set(store.voices.map((v) => v.name));
 		let added = 0;

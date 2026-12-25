@@ -227,7 +227,7 @@ function emptyStore(): ProfileStore {
 	return { version: 2, activeId: null, voices: [] };
 }
 
-export function validVoice(v: unknown): v is StoredVoice {
+function validVoice(v: unknown): v is StoredVoice {
 	if (!v || typeof v !== 'object') return false;
 	const o = v as StoredVoice;
 	return (
@@ -241,6 +241,20 @@ export function validVoice(v: unknown): v is StoredVoice {
 	);
 }
 
+/** The readings of a saved voice that hold a frequency. A damaged one is left out, so that vowel reads as not yet captured. */
+function soundReadings(formants: StoredVoice['formants']): StoredVoice['formants'] {
+	return Object.fromEntries(Object.entries(formants).filter(([, r]) => Number.isFinite(r?.f1) && r.f1 > 0));
+}
+
+/** A voice store read from outside (the browser's store, a backup file): version 2, valid voices only, an active id that exists. */
+export function readProfileStore(value: unknown): ProfileStore | null {
+	const o = value as Partial<ProfileStore> | null;
+	if (!o || typeof o !== 'object' || o.version !== 2 || !Array.isArray(o.voices)) return null;
+	const voices = o.voices.filter(validVoice).map((v) => ({ ...v, formants: soundReadings(v.formants) }));
+	const activeId = voices.some((v) => v.id === o.activeId) ? (o.activeId as string) : (voices[0]?.id ?? null);
+	return { version: 2, activeId, voices };
+}
+
 /**
  * The saved store, migrating a v1 single profile when present (it becomes
  * the first named voice, `migratedName`, readings intact; the v1 key is
@@ -252,15 +266,8 @@ export function loadStore(migratedName: string): ProfileStore {
 	try {
 		const raw = s.getItem(KEY);
 		if (raw) {
-			const parsed = JSON.parse(raw) as ProfileStore;
-			if (parsed && parsed.version === 2 && Array.isArray(parsed.voices)) {
-				const voices = parsed.voices.filter(validVoice);
-				const activeId =
-					typeof parsed.activeId === 'string' && voices.some((v) => v.id === parsed.activeId)
-						? parsed.activeId
-						: (voices[0]?.id ?? null);
-				return { version: 2, activeId, voices };
-			}
+			const store = readProfileStore(JSON.parse(raw));
+			if (store) return store;
 			// A malformed v2 entry reads as "no store"; fall through.
 		}
 		// Migration path: a v1 single profile becomes the first named voice.
