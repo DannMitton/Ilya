@@ -369,13 +369,13 @@ export function processText(
             );
             matchedEntry = matched ?? null;
             const primary = matched || rawEntry[0];
-            fullGlossEn = (primary as any).E || (primary as any).e || '';
-            fullGlossFr = (primary as any).F || (primary as any).f || '';
+            fullGlossEn = primary.E || primary.e || '';
+            fullGlossFr = primary.F || primary.f || '';
           } else {
             // Single entry
             allDictEntries = [rawEntry];
-            fullGlossEn = (rawEntry as any).E || (rawEntry as any).e || '';
-            fullGlossFr = (rawEntry as any).F || (rawEntry as any).f || '';
+            fullGlossEn = rawEntry.E || rawEntry.e || '';
+            fullGlossFr = rawEntry.F || rawEntry.f || '';
           }
         }
 
@@ -407,7 +407,7 @@ export function processText(
           !tw.isProclitic &&
           !tw.isEnclitic
         ) {
-          ({ text: gloss, machine: glossMachine } = formatGlossWithSource((matchedEntry as any).g ?? (matchedEntry as any).gloss, matchedEntry.p ?? '', matchedEntry.l ?? '', tw.cleanWord, language, false));
+          ({ text: gloss, machine: glossMachine } = formatGlossWithSource(matchedEntry.g ?? matchedEntry.gloss, matchedEntry.p ?? '', matchedEntry.l ?? '', tw.cleanWord, language, false));
         }
 
         return {
