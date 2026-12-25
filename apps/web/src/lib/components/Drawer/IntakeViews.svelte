@@ -10,6 +10,7 @@
 	import { poemJoin } from '$lib/text/poem-join.svelte';
 	import { siteName } from '$lib/text/poem-site';
 	import PoemLibraryCard from './PoemLibraryCard.svelte';
+	import { oneLineEnd } from '$lib/text/line-ends';
 	import { lyricsOnLeave } from '$lib/text/break-tidy';
 	import { pointer } from './IntakeCamera.svelte';
 	import ViewPair from '../ViewPair.svelte';
@@ -221,7 +222,13 @@
 	}
 
 	function onInput(e: Event): void {
-		const value = (e.target as HTMLTextAreaElement).value;
+		const el = e.target as HTMLTextAreaElement;
+		const value = oneLineEnd(el.value);
+		if (value !== el.value) {
+			const at = el.selectionStart; // the same length, so the caret stands where it stood
+			el.value = value;
+			el.setSelectionRange(at, at);
+		}
 		inputViews.edited();
 		noteInput(e, text, value); // lane 148 fix 1: a real paste closes CONTROLS on a phone
 		if (view === 'poem') onpoemedit(value, arrivalOf(e));

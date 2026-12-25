@@ -31,13 +31,19 @@ describe('Read INSIGHTS: Try this key opens MELODY, so the step says to come bac
 	});
 });
 
-describe('GUIDE and LEARN count LEARN the same way', () => {
+describe('the GUIDE sends a newcomer to a section LEARN has (Dann 2026-12-25)', () => {
 	const learn = readFileSync(new URL('./LearnContent.svelte', import.meta.url), 'utf8');
-	it('eight sections, in English and French', () => {
-		expect(learn).toContain('organized into eight sections');
-		expect(guide).toContain('Eight sections run from the letters to what the rules do not teach; a short exercise and a note on notation follow.');
-		expect(learn).toContain('organisé en huit sections');
-		expect(guide).toContain('Huit sections mènent des lettres aux inclassables; un court exercice et une note sur la notation suivent.');
+	it('English and French', () => {
+		expect(guide).toContain('If you are new to Russian, start with “The Letters”. If one sound puzzles you, choose its section from the table of contents in CONTROLS.');
+		expect(learn).toContain('<span class="card-title">The Letters</span>');
+		expect(guide).toContain('Si vous découvrez le russe, commencez par «\u00a0Les lettres\u00a0». Si vous hésitez sur un son, choisissez sa section dans la table des matières, dans LES COMMANDES.');
+		expect(learn).toContain('<span class="card-title">Les lettres</span>');
+	});
+});
+
+describe('no values are used where no voice type is named (`resolveVowelValues`; Dann 2026-12-25)', () => {
+	it('the GUIDE does not promise a middle one', () => {
+		expect(guide).not.toMatch(/middle of its five|milieu de ses cinq/);
 	});
 });
 
@@ -50,8 +56,8 @@ describe('a vowel is never sung in fry (Dann 2026-12-20: "intone", never "sing")
 
 describe('the voice-type values are values, not a staff (Dann 2026-12-16: "research-based values")', () => {
 	it('English and French', () => {
-		expect(lineWith('When Ilya has not yet heard your voice')).not.toMatch(/staff|staves/);
-		expect(lineWith('Tant qu’Ilya n’a pas entendu votre voix')).not.toMatch(/portée/);
+		expect(lineWith('Until you record your own vowels')).not.toMatch(/staff|staves/);
+		expect(lineWith('Tant que vous n’avez pas capté vos propres voyelles')).not.toMatch(/portée/);
 	});
 });
 
