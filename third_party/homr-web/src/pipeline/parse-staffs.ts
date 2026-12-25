@@ -1,4 +1,4 @@
-// Changed by the Ilya project, 2026-10-05: drops lower2 as well as lower on a single staff, as homr main does (staff_parsing_tromr.py, 560ca5c), the same result for model 396; maps note positions back to the input image with model 465. 0.2.0-ilya.3 (2026-10-06): the number of voices is the largest system's. 0.2.0-ilya.4 (2026-10-06): a system that does not print the top staff gives that voice rests, and its grand staff stays with the piano. 0.2.0-ilya.5 (2026-10-08): a piano whose brace was not found is joined into its grand staff. 0.2.0-ilya.14 (2026-12-24): a piano detected apart from the voices above it is joined to their system, and a system with fewer voices keeps its piano with the piano. 0.2.0-ilya.15 (2026-12-25): the pieces of a system that homr detected apart are joined where the page prints the line at their left edge. 0.2.0-ilya.16 (2026-12-25): a voice joined to its piano's upper staff, where homr missed the lower one, is the voice again.
+// Changed by the Ilya project, 2026-10-05: drops lower2 as well as lower on a single staff, as homr main does (staff_parsing_tromr.py, 560ca5c), the same result for model 396; maps note positions back to the input image with model 465. 0.2.0-ilya.3 (2026-10-06): the number of voices is the largest system's. 0.2.0-ilya.4 (2026-10-06): a system that does not print the top staff gives that voice rests, and its grand staff stays with the piano. 0.2.0-ilya.5 (2026-10-08): a piano whose brace was not found is joined into its grand staff. 0.2.0-ilya.14 (2026-12-24): a piano detected apart from the voices above it is joined to their system, and a system with fewer voices keeps its piano with the piano. 0.2.0-ilya.15 (2026-12-25): the pieces of a system that homr detected apart are joined where the page prints the line at their left edge. 0.2.0-ilya.16 (2026-12-25): a voice joined to its piano's upper staff, where homr missed the lower one, is the voice again. 0.2.0-ilya.17 (2026-12-25): the dark table beside a photographed page is not that line.
 /**
  * staff_parsing.py's parse_staffs and parse_staff_image, with
  * staff_parsing_tromr.py's predict_best between them: canvas, encoder,
@@ -246,12 +246,21 @@ function leftEdge(staff: Staff): { bottom: number; top: number; unit: number; x:
 
 /** How much of the way down a line must be printed for it to join two staffs. */
 const PRINTED_LINE = 0.9;
+/** The most line spaces a printed line is thick, and may stand from the left end of a staff it joins. */
+const LINE_THICK = 1;
+const LINE_ASIDE = 1.5;
 /** The part of the paper's grey below which a pixel is ink. */
 const INK = 0.55;
 
 /**
  * Whether a line is printed at the left edge from the staff `upper` down to
  * the staff `lower`, straight, but as slanted as a scanned page may stand.
+ *
+ * 0.2.0-ilya.17: a line is thin, and it stands where one of the two staffs
+ * begins. On a photograph the dark table beside the paper is neither, and it
+ * had joined every system of a page into one (Cui, op. 62 no. 12). On 144
+ * pages of 38 scores, a printed line is at most 0.6 of a line space thick, and
+ * at most 1.3 from a staff's left end; that table is over 6 thick, and 2.3 away.
  */
 export function printedLineJoins(
   page: GrayImage,
@@ -277,22 +286,46 @@ export function printedLineJoins(
   const ink = median(greys) * INK;
   const isInk = (x: number, y: number): boolean =>
     (page.data[y * page.width + x] ?? 0) < ink;
+  const thickest = LINE_THICK * unit;
+  /** Whether the ink at (x, y) runs across no farther than a line is thick. */
+  const isThin = (x: number, y: number): boolean => {
+    let from = x;
+    let past = x + 1;
+    while (past - from <= thickest && from > 0 && isInk(from - 1, y)) {
+      from -= 1;
+    }
+    while (past - from <= thickest && past < page.width && isInk(past, y)) {
+      past += 1;
+    }
+    // Ink that runs off the picture is what lies beside the page.
+    return past - from <= thickest && from > 0 && past < page.width;
+  };
   const lean = Math.trunc(1.5 * unit);
   for (let start = left; start <= right; start += 1) {
     for (let slant = -lean; slant <= lean; slant += 1) {
       if (start + slant < left || start + slant > right) {
         continue;
       }
+      if (
+        Math.abs(start - from.x) > LINE_ASIDE * unit &&
+        Math.abs(start + slant - to.x) > LINE_ASIDE * unit
+      ) {
+        continue;
+      }
       let missing = 0;
+      let thin = 0;
       const allowed = (1 - PRINTED_LINE) * rows;
       for (let row = 0; row < rows && missing <= allowed; row += 1) {
         const x = Math.round(start + (slant * row) / rows);
         const y = top + row;
-        if (!(isInk(x, y) || isInk(x - 1, y) || isInk(x + 1, y))) {
+        const at = [x, x - 1, x + 1].find((near) => isInk(near, y));
+        if (at === undefined) {
           missing += 1;
+        } else if (isThin(at, y)) {
+          thin += 1;
         }
       }
-      if (missing <= allowed) {
+      if (missing <= allowed && thin >= rows / 2) {
         return true;
       }
     }

@@ -104,6 +104,29 @@ describe('joinSystemsByPrintedLine', () => {
 		expect(joinSystemsByPrintedLine(varangian(), paper())).toEqual(varangian());
 		expect(joinSystemsByPrintedLine([chorus(), viola()], paper([440, 500]))).toHaveLength(2);
 	});
+	describe('on a photograph, with something dark beside the paper (Cui, op. 62 no. 12)', () => {
+		// The three systems where homr found them on that photograph, whose lines stand 17 to 20 px apart.
+		const at = (x: number, top: number, unit: number, ...staffs: number[]) => {
+			const ys = staffs.flatMap((start) => [0, 1, 2, 3, 4].map((i) => top + start + i * unit));
+			return createStaff([createStaffPoint(x, ys, 0), createStaffPoint(1100, ys, 0)], { isGrandstaff: staffs.length > 1 });
+		};
+		const cui = () => [system(at(310, 540, 17, 0), at(310, 745, 17, 0, 200)), system(at(140, 1171, 17, 0), at(140, 1390, 17, 0, 190))];
+		/** Dark from `from` to `to`, all the way down the picture, beside the systems' own lines. */
+		const beside = (from: number, to: number) => {
+			const page = paper();
+			for (let y = 0; y < 1800; y++) page.data.fill(70, y * 1200 + from, y * 1200 + to);
+			for (const [x, top, bottom] of [[310, 540, 1013], [140, 1171, 1648]]) for (let y = top; y < bottom; y++) page.data.fill(20, y * 1200 + x, y * 1200 + x + 4);
+			return page;
+		};
+		it.each([['the table it lies on', 0, 101], ['a strip of the table', 85, 101], ['the shadow of its edge', 97, 101]])('does not take %s for a printed line', (_, from, to) => {
+			expect(shape(joinSystemsByPrintedLine(cui(), beside(from, to)))).toEqual(['voice piano', 'voice piano']);
+		});
+		it('still joins the pieces of one system there', () => {
+			const [first, second] = cui();
+			const apart = [first, system(second.staffs[0]), system(second.staffs[1])];
+			expect(shape(joinSystemsByPrintedLine(apart, beside(0, 101)))).toEqual(['voice piano', 'voice piano']);
+		});
+	});
 	it('changes nothing for model 396', () => {
 		setActiveModel('396');
 		const systems = varangian();
