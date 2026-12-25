@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,492 keys.
+   This file holds 1,503 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -65,7 +65,7 @@
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
    replace.        4  routes/+page.svelte
-   report.        31  the Report link and panel: lib/report.ts, lib/components/ReportLink.svelte, lib/components/ReportPanel.svelte
+   report.        42  the Report link and panel: lib/report.ts, lib/components/ReportLink.svelte, lib/components/ReportPanel.svelte, lib/components/ReportPicture.svelte
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
    select.         5  lib/components/Drawer/SearchableSelect.svelte
@@ -2975,6 +2975,19 @@ const strings: Record<string, Record<Language, string>> = {
 	'report.panel.copyFailed': { en: 'Your browser didn’t let <em>Ilya</em> copy the report. Please select the text below, then copy it.', fr: 'Votre navigateur n’a pas permis à <em>Ilya</em> de copier le signalement. Veuillez sélectionner le texte ci-dessous, puis le copier.' },
 	'report.panel.tooLong': { en: 'This message is too long to open in email. Choose Copy report instead.', fr: 'Ce message est trop long pour s’ouvrir dans un courriel. Choisissez plutôt Copier le signalement.' },
 	'report.panel.privacy': { en: '<em>Ilya</em> itself sends nothing. Your email leaves only when you press Send in your own mail. If your mail does not open, choose Copy report.', fr: '<em>Ilya</em> n’envoie rien lui-même. Votre courriel part seulement lorsque vous appuyez sur Envoyer dans votre propre messagerie. Si votre messagerie ne s’ouvre pas, choisissez Copier le signalement.' },
+	// LANE 212, THE REPORT'S SCREENSHOT (`components/ReportPicture.svelte`). DRAFTS, ENGLISH AND FRENCH, NOT RULED by Dann.
+	// "Allow" and « Autoriser » are the words on Chrome's own button, seen in Chrome 159 in each language, 2026-12-25.
+	'report.picture.offer': { en: 'A screenshot shows us exactly what you see. Your browser will ask to let this site see this tab. Choose Allow, and <em>Ilya</em> takes one picture for you to check here before you open your email.', fr: 'Une capture d’écran nous montre exactement ce que vous voyez. Votre navigateur vous demandera d’autoriser ce site à voir cet onglet. Choisissez Autoriser, et <em>Ilya</em> prendra une seule image, que vous pourrez vérifier ici avant d’ouvrir votre courriel.' },
+	'report.picture.take': { en: 'Take a screenshot', fr: 'Prendre une capture d’écran' },
+	'report.picture.taken': { en: 'Open in email copies this screenshot, so that you can paste it into your message. To look at it closely first, select the picture. To leave it out, choose Remove.', fr: 'Ouvrir dans un courriel copie cette capture, pour que vous puissiez la coller dans votre message. Pour la regarder de près d’abord, sélectionnez l’image. Pour ne pas l’envoyer, choisissez Retirer.' },
+	'report.picture.remove': { en: 'Remove', fr: 'Retirer' },
+	'report.picture.save': { en: 'Save as a file', fr: 'Enregistrer comme fichier' },
+	'report.picture.enlarge': { en: 'See the screenshot at full size', fr: 'Voir la capture en grand' },
+	'report.picture.alt': { en: 'The screenshot of your page', fr: 'La capture de votre page' },
+	'report.picture.back': { en: 'Back to your report', fr: 'Revenir au signalement' },
+	'report.picture.copied': { en: 'Screenshot copied. Paste it into your email.', fr: 'Capture copiée. Collez-la dans votre courriel.' },
+	'report.picture.copyFailed': { en: 'Your browser didn’t let <em>Ilya</em> copy the screenshot. Please choose Save as a file, then attach the file to your email.', fr: 'Votre navigateur n’a pas permis à <em>Ilya</em> de copier la capture. Veuillez choisir Enregistrer comme fichier, puis joindre le fichier à votre courriel.' },
+	'report.picture.attach': { en: 'To send the screenshot too, choose Save as a file, then attach the file to your email.', fr: 'Pour envoyer aussi la capture, choisissez Enregistrer comme fichier, puis joignez le fichier à votre courriel.' },
 	'report.copy.to': { en: 'To: {v}', fr: 'À : {v}' },
 	'report.copy.subject': { en: 'Subject: {v}', fr: 'Objet : {v}' },
 };

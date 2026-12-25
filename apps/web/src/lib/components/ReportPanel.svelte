@@ -21,7 +21,11 @@
 	 *     the singer uses. If the browser refuses the clipboard, the whole block appears in a read-only box,
 	 *     selected, for the singer to copy by hand.
 	 *
-	 * Order, top to bottom (Dann, 2026-12-18 01:41 UTC): heading; box; screenshot hint; Open in email and Copy report side by
+	 * THE SCREENSHOT (lane 212, 2026-12-25, `ReportPicture.svelte`): Chrome and Edge on a computer take one for the
+	 * singer, who sees it here and can remove it. A `mailto:` link cannot carry a picture, so Open in email first puts
+	 * it on their clipboard, for them to paste into the email. Everywhere else the line about screenshots stands.
+	 *
+	 * Order, top to bottom (Dann, 2026-12-18 01:41 UTC): heading; box; screenshot; Open in email and Copy report side by
 	 * side; the privacy line last. The panel shows neither the details nor the address (Dann, 01:58 UTC): both go into the
 	 * email and the copied text unchanged, and the address is named again in the line that confirms a copy.
 	 *
@@ -44,6 +48,8 @@
 		reportHref,
 		type ReportSubject,
 	} from '$lib/report';
+	import { copyPicture } from '$lib/report-picture';
+	import ReportPicture from './ReportPicture.svelte';
 
 	interface Props {
 		subject: ReportSubject;
@@ -63,6 +69,11 @@
 	let statusHtml = $state('');
 	let copyFallback = $state('');
 	let done = $state(false);
+	/** The screenshot taken for this report, or null. In memory only, and gone when the panel closes. */
+	let picture: Blob | null = $state(null);
+	let pictureLarge = $state(false);
+	/** True for the moment the screenshot is taken, so the panel is not in its own picture. */
+	let hidden = $state(false);
 	let dialogEl: HTMLElement | undefined = $state();
 	let headingEl: HTMLElement | undefined = $state();
 	let boxEl: HTMLTextAreaElement | undefined = $state();
@@ -108,7 +119,7 @@
 	$effect(() => {
 		const focusables = (): HTMLElement[] =>
 			dialogEl
-				? [...dialogEl.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], textarea, [tabindex]:not([tabindex="-1"])')].filter(
+				? [...(dialogEl.querySelector('[data-report-picture-large]') ?? dialogEl).querySelectorAll<HTMLElement>('button:not([disabled]), a[href], textarea, [tabindex]:not([tabindex="-1"])')].filter(
 						(el) => el.getClientRects().length > 0,
 					)
 				: [];
@@ -116,7 +127,8 @@
 			if (e.key === 'Escape') {
 				e.preventDefault();
 				e.stopPropagation();
-				close();
+				if (pictureLarge) pictureLarge = false;
+				else close();
 				return;
 			}
 			if (e.key !== 'Tab' || !dialogEl) return;
@@ -125,11 +137,11 @@
 			const first = list[0];
 			const last = list[list.length - 1];
 			const here = document.activeElement;
-			const inside = !!here && dialogEl.contains(here);
-			if (e.shiftKey && (here === first || !inside || here === headingEl)) {
+			const inside = !!here && list.some((el) => el === here || el.contains(here));
+			if (e.shiftKey && (here === first || !inside)) {
 				e.preventDefault();
 				last.focus();
-			} else if (!e.shiftKey && (here === last || !inside)) {
+			} else if (!e.shiftKey && (here === last || (!inside && here !== headingEl))) {
 				e.preventDefault();
 				first.focus();
 			}
@@ -189,6 +201,8 @@
 			copyFallback = '';
 			done = true;
 			status = T('report.panel.copied', { address: REPORT_ADDRESS });
+			// The clipboard holds one thing: the words are on it now, so the picture goes as a file.
+			if (picture) status += ` ${T('report.picture.attach')}`;
 			statusHtml = '';
 		} else {
 			copyFallback = text;
@@ -200,12 +214,34 @@
 		}
 	}
 
-	function opened() {
+	/** Copying the picture, before the link is followed. */
+	let copying = false;
+	let handingOver = false;
+
+	/**
+	 * Open in email. With a screenshot, the picture is copied BEFORE the link is followed: a mail app takes the focus,
+	 * and a page without focus may not write to the clipboard. The same link is then pressed again, so the browser
+	 * hands it over exactly as it does without a picture.
+	 */
+	async function opened(e: MouseEvent & { currentTarget: HTMLAnchorElement }) {
 		done = true;
+		if (handingOver || !picture) return;
+		e.preventDefault();
+		// A second press while the first is still copying would open a second email.
+		if (copying) return;
+		copying = true;
+		const link = e.currentTarget;
+		const copied = await copyPicture(picture);
+		copying = false;
+		status = T(copied ? 'report.picture.copied' : 'report.picture.copyFailed').replace(/<\/?em>/g, '');
+		statusHtml = copied ? '' : T('report.picture.copyFailed');
+		handingOver = true;
+		link.click();
+		handingOver = false;
 	}
 </script>
 
-<div class="report-overlay" use:portal>
+<div class="report-overlay" class:hidden use:portal>
 	<div
 		class="report-scrim"
 		role="presentation"
@@ -237,7 +273,16 @@
 				data-report-words
 			></textarea>
 
-			<p class="report-shot" data-report-screenshot>{T('report.panel.screenshot')}</p>
+			<ReportPicture
+				{language}
+				auto={subject.kind !== 'general'}
+				{fits}
+				onremove={() => (status = statusHtml = '')}
+				bind:picture
+				bind:large={pictureLarge}
+				onhide={() => (hidden = true)}
+				onshow={() => (hidden = false)}
+			/>
 
 			<div class="report-actions">
 				{#if fits}
@@ -267,6 +312,11 @@
 		position: fixed;
 		inset: 0;
 		z-index: 9300;
+	}
+
+	/* Not `visibility`, which would take the focus off the writing box. */
+	.report-overlay.hidden {
+		opacity: 0;
 	}
 
 	.report-scrim {
@@ -345,16 +395,6 @@
 		outline: 2px solid var(--ink-secondary);
 		outline-offset: 1px;
 	}
-
-	.report-shot {
-		margin: 6px 0 0;
-		font-size: 14px;
-		color: var(--ink-secondary);
-	}
-
-
-
-
 
 	.report-actions {
 		display: flex;

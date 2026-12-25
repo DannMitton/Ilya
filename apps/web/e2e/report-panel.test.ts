@@ -31,10 +31,11 @@ test.describe('the Report panel, desktop', () => {
 		await expect(box).toHaveAttribute('placeholder', 'Describe what you see and what you expected.');
 		// Dann 01:58 UTC: no details list and no address line in the panel.
 		await expect(dialog.locator('[data-report-details], [data-report-address]')).toHaveCount(0);
-		await expect(dialog.locator('[data-report-screenshot]')).toHaveText('A screenshot helps. Take it before you open the email. Or share the screenshot by email, then paste the copied report into it.');
+		// Lane 212: Chrome on a computer offers to take the screenshot (`report-screenshot.test.ts`).
+		await expect(dialog.getByRole('button', { name: 'Take a screenshot' })).toBeVisible();
 		// Dann's order: box, screenshot hint, the two buttons side by side.
 		const y = async (sel: string) => (await dialog.locator(sel).first().boundingBox())!.y;
-		const order = [await y('[data-report-words]'), await y('[data-report-screenshot]'), await y('[data-report-send]')];
+		const order = [await y('[data-report-words]'), await y('[data-report-picture-offer]'), await y('[data-report-send]')];
 		expect([...order].sort((a, b) => a - b)).toEqual(order);
 		expect(await y('[data-report-copy]')).toBe(await y('[data-report-send]'));
 
@@ -45,6 +46,14 @@ test.describe('the Report panel, desktop', () => {
 		expect(body.startsWith('The second vowel looks wrong to me.\r\n\r\nDetails from Ilya:')).toBe(true);
 		expect(body).toContain('Word: шумного');
 		expect(body).not.toContain('Write what you see');
+	});
+
+	test('a browser that cannot take a screenshot keeps the line about taking one by hand', async ({ page }) => {
+		await page.evaluate(() => Object.defineProperty(navigator, 'userAgentData', { value: undefined, configurable: true }));
+		await page.locator('button[data-report="word"]').click();
+		const dialog = page.getByRole('dialog');
+		await expect(dialog.locator('[data-report-screenshot]')).toHaveText('A screenshot helps. Take it before you open the email. Or share the screenshot by email, then paste the copied report into it.');
+		await expect(dialog.locator('[data-report-picture-offer]')).toHaveCount(0);
 	});
 
 	test('Copy report fills the clipboard and says so', async ({ page }) => {
