@@ -25,7 +25,7 @@ describe('the sheet', () => {
 		expect(count(h, /data-zone=/g)).toBe(10);
 		expect(count(h, /data-placeholder=/g)).toBe(10);
 		expect(count(h, /data-sung=/g)).toBe(0);
-		// N.203 lane 60 Step 5: the table has ten rows even with nothing recorded, each a placeholder with a hollow mark.
+		// The table has ten rows even with nothing recorded, each a placeholder with a hollow mark.
 		expect(count(h, /data-row=/g)).toBe(10);
 		expect(count(h, /<tr data-row="[^"]+" class="[^"]*\bplaced"/g)).toBe(10);
 	});
@@ -64,12 +64,12 @@ describe('the sheet', () => {
 	it('carries the legend’s four entries, the provenance line, and the symbol for fR1 and fR2', () => {
 		const h = html({ profile: {} }).replace(/&#39;|&#x27;/g, "'");
 		for (const k of ['sheet.legend.sung', 'sheet.legend.placeholder', 'sheet.legend.hull'] as const) expect(h).toContain(t(k, 'en'));
-		// Lane 162 (B10): once personal the hollow dot is a synthetic value; during intake there is none, so no entry for it.
+		// Once personal the hollow dot is a synthetic value; during intake there is none, so no entry for it.
 		const seven = html({ profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u') }).replace(/&#39;|&#x27;/g, "'");
 		expect(seven).toContain(t('sheet.legend.synthetic', 'en'));
 		expect(seven).not.toContain(t('sheet.legend.placeholder', 'en'));
 		expect(html({ profile: pick('i') }).replace(/&#39;|&#x27;/g, "'")).not.toContain(t('sheet.legend.placeholder', 'en'));
-		// Lane 106: the ruled provenance (2026-12-04 19:39) names Vennard, Bozeman's bands, Mitton (2020), and the staff; it no longer cites p. 35.
+		// The ruled provenance (2026-12-04 19:39) names Vennard, Bozeman's bands, Mitton (2020), and the staff; it no longer cites p. 35.
 		expect(h).toContain('Vennard');
 		expect(h).toContain('Bozeman');
 		expect(h).toContain('scaled by Ilya to the bass staff');
@@ -117,9 +117,9 @@ describe('the summary’s one table (N.203 lane 60, Step 5)', () => {
 		const none = html({ profile: pick('i', 'o') }).replace(/&#39;|&#x27;/g, "'");
 		expect(none).not.toContain(t('calib.roster.noiseFloorLabel', 'en'));
 		const h = html({ profile: { i: marked('i', { reading: 'provisional' }), e: marked('e', { plausibilityOverride: true }), o: marked('o', { noiseFloor: 'unmeasured' }) } }).replace(/&#39;|&#x27;/g, "'");
-		// Lane 162: an unclear take is never stored, so the "Provisional" mark is retired; an old stored one prints none.
+		// An unclear take is never stored, so the "Provisional" mark is retired; an old stored one prints none.
 		expect(count(h, /Provisional/g)).toBe(0);
-		// Lane 67: the "Beyond Ilya's reference values" mark is retired; a kept reading carries no mark of its own.
+		// The "Beyond Ilya's reference values" mark is retired; a kept reading carries no mark of its own.
 		expect(h).not.toContain(t('calib.roster.kept', 'en'));
 		expect(h).toContain(t('calib.roster.noiseFloorLabel', 'en'));
 	});

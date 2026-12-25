@@ -24,7 +24,7 @@ export function swapYoAt(cyrillic: string, cleanIndices: readonly number[]): str
 }
 
 /**
- * The singer's ⟨ё⟩ marks on one word. A mark that says which letter it chose (`to`, written since lane 186) sets that
+ * The singer's ⟨ё⟩ marks on one word. A mark that says which letter it chose (`to`, written sets that
  * letter, whatever Ilya now prints. An older mark only says "switched". On a «все» Ilya has since begun to read as всё
  * (`restoredVse`), it was made on the printed е, so the singer had chosen ё: the word stays всё.
  */

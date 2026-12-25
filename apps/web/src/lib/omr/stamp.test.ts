@@ -34,18 +34,18 @@ describe('READER_STAMP', () => {
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@5`);
 	});
 
-	/* Lane 105: a long dash between two syllables joins the word, so the same page sews different words. A scan kept under `underlay@6` is
+	/* A long dash between two syllables joins the word, so the same page sews different words. A scan kept under `underlay@6` is
 	   read again once. If it were left at 6, a scan kept before this build would keep «те» and «бя» apart for good. */
 	it('is the seventh underlay reader, the long dash that joins, and a scan kept under the sixth is stale', () => {
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@6`);
 	});
 
-	/* Lane 188: a photograph's page is levelled before its words are cut. A photograph kept under `underlay@7` holds few of its words, or none. */
+	/* A photograph's page is levelled before its words are cut. A photograph kept under `underlay@7` holds few of its words, or none. */
 	it('is the eighth underlay reader, the photograph levelled, and a scan kept under the seventh is stale', () => {
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@7+${PAGE_INK}`);
 	});
 
-	/* Lane 188: words printed with no space are put apart. A scan kept under `underlay@9` holds «вътѣ-березъ-то» for «въ тѣни берёзъ то». */
+	/* Words printed with no space are put apart. A scan kept under `underlay@9` holds «вътѣ-березъ-то» for «въ тѣни берёзъ то». */
 	it('is the tenth underlay reader, the close-set words apart, and a scan kept under the ninth is stale', () => {
 		expect(UNDERLAY_READER).toBe('underlay@10');
 		expect(READER_STAMP).not.toContain('underlay@9');
@@ -56,7 +56,7 @@ describe('READER_STAMP', () => {
 		expect(READER_STAMP).toContain(`+${UNDERLAY_READER}`);
 	});
 
-	/* Lane 176: a photograph is turned upright, and capped at 2,400 pixels, before it is read, so its band strip is cut from a different page. A reading
+	/* A photograph is turned upright, and capped at 2,400 pixels, before it is read, so its band strip is cut from a different page. A reading
 	   kept from the unturned page is read again once. If the stamp were left, a kept sideways reading would be reused and its bands misplaced. */
 	it('carries the page ink, turned upright, and a reading kept before it is stale', () => {
 		expect(PAGE_INK).toBe('ink@2');
@@ -64,7 +64,7 @@ describe('READER_STAMP', () => {
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}`);
 	});
 
-	/* Lane 195: bars that did not add up are settled from the page, so a reading kept before it still holds the bars as homr misread them. */
+	/* Bars that did not add up are settled from the page, so a reading kept before it still holds the bars as homr misread them. */
 	it('carries the bar reader, and a reading kept before it is stale', () => {
 		expect(BAR_READER).toBe('bars@1');
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}`);

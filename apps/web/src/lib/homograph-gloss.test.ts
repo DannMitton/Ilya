@@ -1,5 +1,5 @@
 /**
- * Lane 181 (2026-12-22): the printed gloss names the reading the stress names. A form whose dictionary
+ * The printed gloss names the reading the stress names. A form whose dictionary
  * gloss only points at its headword ("inflection of му́ка (múka)") took the headword's first entry, so
  * муки moved to му́ки still printed "flour, fine meal". Real dictionary, through `processText`.
  */

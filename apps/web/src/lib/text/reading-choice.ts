@@ -1,5 +1,5 @@
 /**
- * CHOOSING A READING OR A MEANING IN THE WORD CARD (lane 181, 2026-12-22; meanings, lane 183).
+ * CHOOSING A READING OR A MEANING IN THE WORD CARD (2026-12-22; meanings).
  *
  * The page prints the first reading that carries the word's stress, so a reading behind it (вина́, guilt, behind вина́,
  * of wine) could be seen in the word card and not chosen. Choosing it writes its gloss, in English and in French, as the

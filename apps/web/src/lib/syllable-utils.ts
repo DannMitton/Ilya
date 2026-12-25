@@ -316,7 +316,7 @@ export function reslicedSyllables(
 		// Global open syllabification for non-overridden words
 		return openSyllabify(word.syllables, word.typedBreaks);
 	}
-	// Lane 161: else a long consonant stays whole in the later syllable, on the page and on MELODY's notes alike (Dann,
+	// Else a long consonant stays whole in the later syllable, on the page and on MELODY's notes alike (Dann,
 	// 2026-12-16: one document seen from two sides); `undefined` where nothing moves keeps the engine's division
 	return geminateOnset(word.syllables, lettersOf(word), word.typedBreaks);
 }

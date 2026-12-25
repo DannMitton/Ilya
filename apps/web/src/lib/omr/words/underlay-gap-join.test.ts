@@ -1,4 +1,4 @@
-/** Syllables joined into a word where the hyphen was misread or missed (lane 188). */
+/** Syllables joined into a word where the hyphen was misread or missed. */
 import { describe, expect, it } from 'vitest';
 import { joinGaps, verseWord } from './underlay-gap-join';
 import { kindOf, type Seat } from './underlay-seat';

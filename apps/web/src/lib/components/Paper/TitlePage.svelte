@@ -1,4 +1,7 @@
 <script lang="ts">
+	/**
+	 * TEXT's page 1: the title header, the first lines, and the foot. With no poem it holds the blank state in the same frame.
+	 */
 	import type { SongMetadata } from '$lib/types';
 	import { t } from '$lib/i18n';
 	import type { BlankFrame } from '$lib/page-config';
@@ -17,7 +20,7 @@
 		onheaderheight?: (height: number) => void;
 		/** Row 2j: what to say with no lines (`emptyTextNotice`); `enter` when absent. */
 		emptyNotice?: EmptyTextNotice;
-		/** Lane 78: the blank state's link to INPUT (the section's own name in the sentence). */
+		/** The blank state's link to INPUT (the section's own name in the sentence). */
 		onopeninput?: () => void;
 	}
 
@@ -53,7 +56,7 @@
 	{/snippet}
 
 	{#snippet blank()}
-		<!-- The blank state (lane 78, lane 79): one squircle, its top edge anchored in the one frame all three documents share (`blankFrame`, `BLANK_ANCHOR`), not in the verse window above. It is drawn once both heights are measured. `loading` says the dictionary's own word and no ask; `quiet` draws nothing (`one-action.ts`). -->
+		<!-- The blank state: one squircle, its top edge anchored in the one frame all three documents share (`blankFrame`, `BLANK_ANCHOR`), not in the verse window above. It is drawn once both heights are measured. `loading` says the dictionary's own word and no ask; `quiet` draws nothing (`one-action.ts`). -->
 		{#if !hasContent && emptyNotice !== 'quiet' && frame}
 			<BlankState
 				{language}

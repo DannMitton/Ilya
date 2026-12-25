@@ -1,5 +1,5 @@
 /**
- * Lane 118: two marks on one note, the order and the spacing
+ * Two marks on one note, the order and the spacing
  * (`docs/sessions/brief-code-mark-order_r3_2026-12-07.md`, done-when 1, 2, 4, 5).
  *
  * The fixture is `fixtures/mark-order.musicxml`: a head on every step from C4

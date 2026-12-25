@@ -1,5 +1,5 @@
 /**
- * Takes out a letter the reader wrote twice for one shape (lane 188, 2026-12-24).
+ * Takes out a letter the reader wrote twice for one shape (2026-12-24).
  *
  * The left half of «ы» is a soft sign, and at some sizes the reader writes both: «раздольньых» for «раздольных». A large capital is
  * read as its small letter and again as itself: «мМного» for «Много».

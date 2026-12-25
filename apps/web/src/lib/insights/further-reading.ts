@@ -51,7 +51,7 @@ function pageOrder(ids: Iterable<string>): string[] {
 }
 
 /**
- * A topic that is not a note comment: an acoustic-event note (lane 120), with its own label and rows. It follows
+ * A topic that is not a note comment: an acoustic-event note, with its own label and rows. It follows
  * the comments' topics under each work, in the order given.
  */
 export interface ExtraTopic {

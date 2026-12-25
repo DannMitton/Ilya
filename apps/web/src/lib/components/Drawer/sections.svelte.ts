@@ -5,13 +5,8 @@
  * a retraction chevron applied to every header. Every header begins a section
  * that is retractable and expandable."
  *
- * EXTRACTED, NOT WRITTEN FRESH. `Drawer.svelte` already held this exact shape
- * inline as `expandedSections`, a `Set<string>`, with a `toggleSection(id)`
- * that rebuilt the set rather than mutating it, and it drove Learn and Guide's
- * table of contents. The brief's instruction was "extract it so the drawer has
- * one mechanism, do not write a second," so this file is that code moved out,
- * with the reassign-rather-than-mutate discipline kept: Svelte does not proxy
- * a `Set`, so a fresh set assigned to the field is what makes a reader run.
+ * Every change assigns a fresh `Set` and never mutates the old one: Svelte does
+ * not proxy a `Set`, so the assignment is what makes a reader run.
  *
  * TWO INSTANCES OF ONE MECHANISM, NOT TWO MECHANISMS. The table of contents
  * keeps its own instance, which persists nothing and holds heading ids. The
@@ -53,8 +48,8 @@ export const OPEN_STATIONS_KEY = 'ilya:openStations';
 export const FIRST_RUN_STATIONS: readonly string[] = ['input'];
 
 /**
- * THE VOICE PANE'S THREE ROWS JOIN NOTATION HERE (N.203 lane 61, Step 1; plan r4 D1, DESK DEFAULT; the voice type row joined in lane 66, Step 3):
- * "Voice type" (its state the type chosen, or "Choose a voice type"; lane 113), "Describe your voice", and "What INSIGHTS shares, and how" open in place, closed on arrival and
+ * THE VOICE PANE'S THREE ROWS JOIN NOTATION HERE (DESK DEFAULT; the voice type row joined in lane 66):
+ * "Voice type" (its state the type chosen, or "Choose a voice type"), "Describe your voice", and "What INSIGHTS shares, and how" open in place, closed on arrival and
  * never stored open, as NOTATION is. The row's state lives in the page's set, so it stays open across a remount of the pane within one page load.
  *
  * NOTATION DOES NOT JOIN THE PERSISTED SET, AND THIS IS DELIBERATE (§B.4).
@@ -74,10 +69,10 @@ export const UNPERSISTED_STATIONS: readonly string[] = ['notation', 'voiceType',
 export const STATION_IDS = {
 	binder: 'binder',
 	notation: 'notation',
-	/* N.203 lane 66: the VOICE pane's voice type row, a station of this tier so the pane's three rows open one at a time on a phone.
+	/* The VOICE pane's voice type row, a station of this tier so the pane's three rows open one at a time on a phone.
 	   Not `voice`: that id is struck (`migrateOpenStations`). `UNPERSISTED_STATIONS` keeps it from storage. */
 	voiceType: 'voiceType',
-	/* N.203 lane 61: the VOICE pane's two stations, wire values (`UNPERSISTED_STATIONS` keeps them from storage). */
+	/* The VOICE pane's two stations, wire values (`UNPERSISTED_STATIONS` keeps them from storage). */
 	describeVoice: 'describeVoice',
 	insightsShares: 'insightsShares',
 	/* `repertoire` AND `analysis` LEFT FOR `BAND_IDS`, N.201 step 1. Their

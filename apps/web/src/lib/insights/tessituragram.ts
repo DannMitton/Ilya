@@ -48,7 +48,7 @@ export interface TessituragramModel {
 	scale: 'seconds' | 'quavers';
 	tessitura: PitchSpan | null;
 	passaggio: { primo: Pitch; secondo: Pitch } | null;
-	/** The piece's first key signature (lane 82): it spells the semitones PitchSeconds draws between and beyond the sung rows. Absent or null: spelled with no key. */
+	/** The piece's first key signature: it spells the semitones PitchSeconds draws between and beyond the sung rows. Absent or null: spelled with no key. */
 	key?: KeySignature | null;
 	/** Whole percents that sum to 100. Null without both passaggi. */
 	zones: PassaggioZones | null;

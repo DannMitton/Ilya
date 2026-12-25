@@ -130,7 +130,7 @@ export function sewWords(seats: Seat[]): Word[] {
 }
 
 /**
- * `sewWords`, and the tokens it leaves out of every word, which is the one place that knows them (lane 1, step 1). Exactly the
+ * `sewWords`, and the tokens it leaves out of every word, which is the one place that knows them. Exactly the
  * syllable tokens no word takes, and no other: a token no branch of the `note === null` arm takes (a whole unseated word); a held
  * run that ends on an unseated token; and a token still held when the walk ends. A token the fold takes (joined into the open word,
  * as a syllable with no note or as letters) is NOT left out: its letters are on the word. The tokens of one printed word that are

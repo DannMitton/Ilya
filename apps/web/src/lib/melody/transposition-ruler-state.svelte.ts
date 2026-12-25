@@ -53,7 +53,7 @@ export function transpositionRulerState(
 	toMarkup: () => void,
 	/** True on a phone, where the ruler docks at the bottom edge (plate 4). */
 	phone: () => boolean,
-	/** On a phone, lowers CONTROLS and puts the Loupe away, so the ruler it opened is in sight (QUEUE 223, lane 201). */
+	/** On a phone, lowers CONTROLS and puts the Loupe away, so the ruler it opened is in sight (QUEUE 223). */
 	uncover: () => void = () => {},
 ) {
 	let open = $state(false);

@@ -1,5 +1,5 @@
 /**
- * N.204 lane 125, step 1 (ledger N204-x-HIDDEN-1): a `<note>` the file does not
+ * A `<note>` the file does not
  * print (`print-object="no"`) or prints as a cue (`<cue/>`) advances the cursor
  * by its duration and adds no event. One warning names the count for the file.
  * Every kept note keeps its id, and no two events share one.

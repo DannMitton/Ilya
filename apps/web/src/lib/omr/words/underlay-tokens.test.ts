@@ -60,7 +60,7 @@ describe('splitTokens', () => {
 	});
 
 	/* Integration step 7c: a long dash is an empty mark with its box and its flag, so it ends the row's words. The hyphen beside it stays a
-	   joint. The page's words join across a long dash only in `seatPage`, where the join test passes (lane 105, `underlay-dash-join.ts`). */
+	   joint. The page's words join across a long dash only in `seatPage`, where the join test passes (`underlay-dash-join.ts`). */
 	it('makes a lone dash wider than half the ink height an empty mark, flagged long, its box unchanged (row 181 step 7c)', () => {
 		const out = splitTokens([t('—', 0, 20), t('-', 30, 38)], { inkHeight: 32 });
 		expect(out.map((o) => o.text)).toEqual(['', '-']);

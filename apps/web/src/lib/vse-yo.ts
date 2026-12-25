@@ -1,5 +1,5 @@
 /**
- * «все» READ AS «всё» WHERE THE LINE ALLOWS NO PLURAL (lane 186, 2026-12-24).
+ * «все» READ AS «всё» WHERE THE LINE ALLOWS NO PLURAL (2026-12-24).
  *
  * Print usually drops the dots, so «все» is two words: все [fsʲɛ], "everyone, all" (plural), and всё [fsʲo],
  * "everything" (neuter singular), or "still, all the time" (adverb). Wiktionary has both ("все: alternative
@@ -187,7 +187,7 @@ export interface VseMark {
 
 /**
  * The glosses of всё the adverb, beside the curated "everything, tout". Wiktionary, всё, adverb: "always, all the time",
- * "still"; всё же, "still, all the same". THE FRENCH AWAITS DANN'S RULING (lane 186).
+ * "still"; всё же, "still, all the same". THE FRENCH AWAITS DANN'S RULING.
  */
 const SENSE_GLOSS: Partial<Record<VseSense, { en: string; fr: string }>> = {
 	still: { en: 'still', fr: 'toujours' },

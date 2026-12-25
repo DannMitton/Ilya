@@ -1,8 +1,7 @@
 <script lang="ts">
 	/**
 	 * Voice type slice A (Dann, 2026-09-30): the singer declares a voice type,
-	 * the first group of Voice characteristics, before Range, because the
-	 * courtesy check (slice B) compares the fields after it against it. The brief is
+	 * in the VOICE pane's "Voice type" row. The brief is
 	 * `docs/sessions/brief-code-voice-type-slice-a_r1_2026-09-30.md`; the ids
 	 * and their order are in `voiceTypes.ts`.
 	 *
@@ -48,7 +47,7 @@
 	const tier1 = $derived(isTier1(value.voiceType) ? value.voiceType : undefined);
 	const specifics = $derived(tier1 ? TIER2[tier1] : []);
 	const notSure = $derived(tier1 === 'not-sure');
-	/* The concession at the moment of choice (lane 74, item 4): for contralto, countertenor, and bass-baritone only, shown while that type is selected. */
+	/* The concession at the moment of choice: for contralto, countertenor, and bass-baritone only, shown while that type is selected. */
 
 	function setSpecific(voiceTypeSpecific: string | undefined) {
 		onchange({ ...choice(), voiceTypeSpecific });

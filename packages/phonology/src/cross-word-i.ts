@@ -1,5 +1,5 @@
 /**
- * ⟨и⟩ AFTER A HARD CONSONANT ACROSS A WORD BOUNDARY (lane 159).
+ * ⟨и⟩ AFTER A HARD CONSONANT ACROSS A WORD BOUNDARY.
  *
  * Grayson (2012) states the rule five times. Read by page image and decoded text, 2026-12-16:
  *

@@ -63,7 +63,7 @@ export function decidePoemOrScore(
 }
 
 /**
- * Lane 175: WHICH READING `take()` TRIES FIRST. A picture goes to the reader
+ * WHICH READING `take()` TRIES FIRST. A picture goes to the reader
  * whatever the light staff check would say, as an image-only PDF already does
  * (QUEUE row 45, `first-staved-page.ts`). The check (`staff-detect.ts`) asks
  * for one staff line darkening 40 percent of the full width in a single pixel

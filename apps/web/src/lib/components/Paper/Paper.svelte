@@ -1,4 +1,8 @@
 <script lang="ts">
+	/**
+	 * TEXT's document: the poem's lines cut into sheets, page 1 with its title, and each sheet scaled to the desk (`PageFit.svelte`).
+	 * What stands on a sheet here is what prints, so nothing may draw on the screen alone.
+	 */
 	import type { ResolvedGloss } from '$lib/text/gloss-edit';
 	import type { LineData, WordStackData, SongMetadata, PageSize } from '$lib/types';
 	import type { NotationPreferences } from '@ilya/phonology';
@@ -34,7 +38,7 @@
 		selectedKey?: string | null;
 		/** Row 2j: what page 1 says with no lines (`emptyTextNotice`). */
 		emptyNotice?: EmptyTextNotice;
-		/** Lane 78: the blank state's link to INPUT. */
+		/** The blank state's link to INPUT. */
 		onopeninput?: () => void;
 		/** Which text `lines` is: `shown` in `+page.svelte`, the value `textLines` branches on. The running head names it (`text/text-header.ts`). */
 		witness?: InputView;
@@ -149,11 +153,6 @@
 		requests = [];
 	}
 
-	/* The fit itself lives in PageFit.svelte (N.73 C2), which the marked
-	   score's page now shares. The 0.74 share that stood here is gone with
-	   it: Dann's C2 ruling spends the gutter in the desk's own padding, so
-	   the page fills the desk that is left and the width follows one token
-	   rather than a percentage. */
 	const runningHeader = $derived(
 		formatRunningHeader(metadata.composer, metadata.title, metadata.poet, language)
 	);

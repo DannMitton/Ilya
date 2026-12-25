@@ -107,11 +107,11 @@
 		drawnUnderlay?: DrawnUnderlay;
 		openSyllabification?: boolean;
 		isMobile?: boolean;
-		/** The sheet, as `Paper` and `MarkupPane` take it; the page shell passes letter today (lane 80). */
+		/** The sheet, as `Paper` and `MarkupPane` take it; the page shell passes letter today. */
 		pageSize?: PageSize;
 		/** N.164, lane 61: "Add your range" opens "Describe your voice" at the Range. */
 		onaddrange?: () => void;
-		/** N.203 lane 61: the notes block's links to the VOICE pane (`links.ts`). */
+		/** The notes block's links to the VOICE pane (`links.ts`). */
 		links?: InsightsLinks;
 		/** N.94 slice 2: the chosen key, which Insights reads (curation rule 3), and "Try this key". */
 		keyRuler?: SungKey;
@@ -207,7 +207,7 @@
 				}).notes
 			: null,
 	);
-	/* Lane 120: the comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
+	/* The comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
 	const commentRun = $derived(
 		commentNotes && model
 			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, time: model.time, language, barOf: barName, placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
@@ -218,7 +218,7 @@
 	   fR1 is not a measured value for rule 1 of r2 §0. */
 	const measuredVowels = $derived(
 		new Set(
-			Object.entries(formants) // lane 68: every sampled vowel, at any count
+			Object.entries(formants) // Every sampled vowel, at any count
 				.filter(([, f]) => isSung(f))
 				.map(([v]) => v),
 		),
@@ -250,7 +250,7 @@
 
 	let headerHeight = $state(0);
 	let runningHeight = $state(0);
-	/* The footer the page reserves: the drawn footer of page 1, as MELODY measures it (lane 80). The clear space above it is the frame's `HEADER_GAP`, the same as
+	/* The footer the page reserves: the drawn footer of page 1, as MELODY measures it. The clear space above it is the frame's `HEADER_GAP`, the same as
 	   TEXT's and MELODY's; the closed disclosures that used to ride in INSIGHTS' own 40 px are charged to their pages (`insights-geometry.ts`). */
 	let footHeight = $state(0);
 	const footer = $derived(footHeight || FOOTER_FALLBACK);
@@ -541,7 +541,7 @@
 							{#each page as s, j (j)}{@render segment(s, COLUMN, INSIDE)}{/each}
 						</div>
 					{:else if headerHeight > 0 && footHeight > 0}
-						<!-- Lane 78, 79: the blank state, one squircle anchored below the title rule in the one shared frame, drawn once both are measured. Its NOTES are this page's own notes block. -->
+						<!-- The blank state, one squircle anchored below the title rule in the one shared frame, drawn once both are measured. Its NOTES are this page's own notes block. -->
 						<BlankState {language} accent="var(--rose)" ink="var(--rose-ink)" frame={blankFrame(headerHeight, footHeight)} paragraphs={[T('insights.blank'), T(askKey(adapted.completeness.formants ? 'score' : 'both'))]} links={{ input: links?.input, voice: links?.voice }} underneath={blocks.length > 0}>
 							{#if blocks.length}{@render blockAt(0, COLUMN)}{/if}
 						</BlankState>

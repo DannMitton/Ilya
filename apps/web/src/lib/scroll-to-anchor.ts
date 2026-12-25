@@ -24,7 +24,7 @@ export { readingArrival } from './reading-screens.svelte';
  */
 export function scrollToAnchor(id: string, smoothFirst = true) {
 	let attempts = 0;
-	// Lane 136: GUIDE and LEARN show one screen at a time. The screen that holds the anchor opens first, and it says
+	// GUIDE and LEARN show one screen at a time. The screen that holds the anchor opens first, and it says
 	// what to scroll to (the screen's top, or the row that leads back), so `target` replaces the bare id.
 	let target: HTMLElement | null = null;
 	const snap = (behavior: ScrollBehavior) => target?.scrollIntoView({ behavior, block: 'start' });

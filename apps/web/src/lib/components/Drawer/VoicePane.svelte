@@ -1,25 +1,18 @@
 <script lang="ts">
 	/**
-	 * THE VOICE PANE AT REST (N.203 lane 60, Step 2; plan r4 sections 4.1 and 4.2). It replaces `VoiceAnchor`.
+	 * THE VOICE PANE AT REST: what VOICE shows in CONTROLS while no vowel is being captured.
 	 *
-	 * In order (Dann 2026-11-17 15:04, his option 2; lane 65 Step 1): the voice's name with the built switcher and its list; three rows of
-	 * equal weight, each a full-width `StationHeader`: "Voice type", with the type chosen (or "Choose a voice type") as its state at the right
-	 * (lane 113, brief A1 r2 item 1, DESK DEFAULT; `voiceTypeRowHeader`, `voice-pane.ts`), which opens the built voice type control in
-	 * place; "Describe your voice"; and "What INSIGHTS shares, and how"; then the voice's sentence; then the doors. With no voice saved it shows
-	 * the built first-launch form and nothing else. The one filled control in the pane is that form's Start (`ProfileSwitcher.svelte`), as the
-	 * Drawer fills one pill at rest (`docs/memory/PRODUCT.md`); every door is quiet, because the next thing on the path is the piece, which
-	 * INPUT already fills.
+	 * In order (Dann 2026-11-17 15:04): the voice's name with its switcher; three rows of equal weight, "Voice type", "Describe your voice", and "What
+	 * INSIGHTS shares, and how"; the voice's sentence; then the doors. With no voice saved it shows the first-launch form and nothing else. The one filled
+	 * control is that form's Start (`ProfileSwitcher.svelte`), as CONTROLS fills one pill at rest (`docs/memory/PRODUCT.md`); every door is quiet, because the
+	 * next thing on the path is the piece.
 	 *
-	 * The three rows open in place, as NOTATION opens in ANALYSIS (Dann 2026-11-15 20:20: "they are analogous to text;'s Notation section"). The
-	 * two stations (N.203 lane 61, Step 1) are closed on arrival, never stored open (`UNPERSISTED_STATIONS`), and on a phone one at a time across
-	 * the station tier. The voice type row is a station of `STATION_IDS` too (`voiceType`, lane 66, Step 3), so all three open one at a time on a phone;
-	 * like the other two it is never stored and closed on arrival. The voice type row shows its type as a state line, open or closed (lane 113,
-	 * DESK DEFAULT); the other two have none, as before: what they show closed is not defaulted (`OPEN.md`, the walk of 2026-11-18/19). Each answer
-	 * and each note saves as it changes, through the seam.
+	 * The three rows open in place, as NOTATION does in ANALYSIS (Dann 2026-11-15 20:20: "they are analogous to text;'s Notation section"). All three are closed
+	 * on arrival and never stored open (`UNPERSISTED_STATIONS`), and on a phone one opens at a time. "Voice type" shows the type as its state, open or closed
+	 * (DESK DEFAULT); the other two show none, because what they would show closed is not settled. Each answer and each note saves as it changes.
 	 *
-	 * This component decides nothing about the voices: it renders the published seam (`voice/seam.ts`) and calls its commands. The sentence,
-	 * the door names, and the vowel-space rule are in `voice-pane.ts`. The pane is never on screen beside the capture screen (the takeover
-	 * stows the Drawer's content), so nothing here is inert during a take.
+	 * This component decides nothing about the voices: it renders what `voice/seam.ts` publishes and calls its commands. The sentence, the door names, and
+	 * the vowel-space rule are in `voice-pane.ts`. The pane is never on screen beside the capture screen, so nothing here is inert during a take.
 	 */
 	import { t, type Language } from '$lib/i18n';
 	import ProfileSwitcher from '$lib/voice/ProfileSwitcher.svelte';
@@ -42,13 +35,13 @@
 		voiceType: VoiceTypeChoice | undefined;
 		/** `usableReadingCount(voiceFormants)`. */
 		usable: number;
-		/** `stableCore(voiceFormants)`: the core vowels sampled and stable, in roster order (lane 68). */
+		/** `stableCore(voiceFormants)`: the core vowels sampled and stable, in roster order. */
 		core: readonly Vowel[];
 		/** Whether the active voice has any stored reading, usable or not. */
 		hasStoredReading: boolean;
 		/** Whether every vowel left can be worked out (lane 59's `finishEarlyState`); `false` until that lane is merged. */
 		restWorkedOut?: boolean;
-		/** Lane 162: the vowels Ilya synthesizes ([ɨ ɪ ʌ] not recorded). */
+		/** The vowels Ilya synthesizes ([ɨ ɪ ʌ] not recorded). */
 		synthetic?: readonly Vowel[];
 		onopen: (kind: OpenKind) => void;
 		/** The Drawer's open set: the two stations read it and toggle through it, as NOTATION does. */

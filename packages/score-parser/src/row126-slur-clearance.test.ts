@@ -100,8 +100,7 @@ describe('row 126: a slur wholly inside a triplet goes under the bracket, and th
 });
 
 describe('row 126: a slur over beamed down-stems, or over unbeamed up-stems, is pinned (re-taken by A8)', () => {
-	// The paths below were what the code before row 126 drew (`f93b9e5`), same inputs, and row 126 left them alone. A8 (lane 114,
-	// `docs/sessions/report-cloud-lane-114-a8-slur-shape_r1_2026-12-08.md`) re-took them once: the ends are where they were,
+	// The paths below were what the code before row 126 drew (`f93b9e5`), same inputs, and row 126 left them alone. A8 (`docs/sessions/report-cloud-lane-114-a8-slur-shape_r1_2026-12-08.md`) re-took them once: the ends are where they were,
 	// and the curve is A8's cubic at A8's law. The old quadratic paths are in that report.
 	const note = (step: string, oct: number, type: string, slur?: string) =>
 		`<note><pitch><step>${step}</step><octave>${oct}</octave></pitch><duration>${type === 'eighth' ? 12 : 24}</duration><type>${type}</type>${slur ? `<notations><slur type="${slur}" number="1"/></notations>` : ''}</note>`;

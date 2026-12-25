@@ -1,6 +1,5 @@
 /**
- * INSIGHTS NAMES THE ACOUSTIC EVENT THAT MATTERS FOR EACH VOICE TYPE (lane 120; brief
- * `docs/sessions/brief-code-insights-acoustic-events_r3_2026-12-08.md`, the desk's answers to Step 0 of 2026-12-08).
+ * INSIGHTS NAMES THE ACOUSTIC EVENT THAT MATTERS FOR EACH VOICE TYPE (the desk's answers to Step 0 of 2026-12-08).
  *
  * Where each event happens: items 4 to 9 of the brief, as pure functions over the facts the note comments
  * already read (`noteFacts`, `comments.ts`). The words are `acoustic-event-text.ts`; the citations are
@@ -58,7 +57,7 @@ export const MEZZO_ZONE_SHARE_THRESHOLD = 0.25;
 
 /**
  * Item 7, "a long climb": consecutive rising notes in one phrase spanning at least this many semitones, a fifth,
- * ending on the turn. JUDGEMENT (lane 120, Step 0; adopted by the desk, answer 5).
+ * ending on the turn. JUDGEMENT (adopted by the desk, answer 5).
  */
 export const LONG_CLIMB_SEMITONES = 7;
 
@@ -104,7 +103,7 @@ const BY_TYPE: Record<Exclude<Tier1Id, 'not-sure'>, Landmarks & { cue: Exclude<W
 /** "Not sure", or none: the cue from `isTreble`; with no typed secondo, no question (the note prints place, fact, and pencil). Item 4 only. */
 export function landmarksFor(voiceType: string | undefined, profile: VoiceProfileSnapshot): Landmarks {
 	const own = voiceType && voiceType in BY_TYPE ? BY_TYPE[voiceType as keyof typeof BY_TYPE] : undefined;
-	// Lane 180: "near the top of your range" speaks only where the singer typed a range. With none, the page has
+	// "near the top of your range" speaks only where the singer typed a range. With none, the page has
 	// just said it doesn't know the range yet, and the voice type alone made the second line contradict it.
 	if (own) return own.bassFact && !profile.range ? { ...own, bassFact: false } : own;
 	const treble = isTreble(profile);

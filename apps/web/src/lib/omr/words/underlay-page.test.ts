@@ -50,7 +50,7 @@ describe('pageTokens, the dash that is the print\'s line', () => {
 	const dash = (scale: number) => pageTokens(row(0, scale), [box('—', 100, 120, scale)]).map((t) => t.text);
 
 	/* Integration step 7c: a long dash is an empty mark that keeps its flag, so the row's words end at it (`underlay-tokens.ts`). The page's
-	   words join across it only where `seatPage`'s join test passes (lane 105). A dash not wider than half the ink height stays a hyphen, a
+	   words join across it only where `seatPage`'s join test passes. A dash not wider than half the ink height stays a hyphen, a
 	   joint. If this changes, the row's words sew across a dash and the seats move, or a word splits at a hyphen it should cross. */
 	it('is an empty mark flagged long where it is wider than half the ink height on the page, and a joint where it is not (row 181 step 7c)', () => {
 		const long = (scale: number) => pageTokens(row(0, scale), [box('—', 100, 120, scale)]).map((t) => [t.text, t.longDash === true]);

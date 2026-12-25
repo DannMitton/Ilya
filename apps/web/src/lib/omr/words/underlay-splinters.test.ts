@@ -1,4 +1,4 @@
-/** A consonant the reader set apart, put back on its syllable (lane 188). */
+/** A consonant the reader set apart, put back on its syllable. */
 import { describe, expect, it } from 'vitest';
 import { joinSplinters } from './underlay-splinters';
 

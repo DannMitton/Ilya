@@ -135,17 +135,9 @@
 
 	/* ── Print rules ───────────────────────────────────────── */
 
-	/* N.73 portrait C, ruled by Dann 2026-08-18, retires the N.45 spike that
-	   stood here. The spike reflowed this sheet on the phone: 100 percent
-	   wide, height auto, the content window taken out of its absolute frame.
-	   That produced a short card at no particular proportion, which is the
-	   thing portrait C exists to cure. The sheet now keeps its true 816 by
-	   1056 geometry on every display and Paper.svelte scales it to fit, so
-	   what the singer reads on the phone is the artefact that prints.
-
-	   Nothing replaces the spike here. The whole breakpoint block is gone,
-	   which is why the shadow, the header block, and the colophon survive
-	   into portrait without a rule of their own. */
+	/* NO PHONE RULE HERE, by Dann's ruling of 2026-08-18: the sheet keeps its true
+	   816 by 1056 on every display, and `PageFit.svelte` scales it, so what the
+	   singer reads on a phone is the page that prints. */
 
 	@media print {
 		.paper-page {

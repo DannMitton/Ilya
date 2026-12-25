@@ -15,11 +15,11 @@
  * reason for the notice. The app then runs exactly as it does today, off the
  * keys that are still there.
  *
- * IT RUNS WHENEVER THERE IS WORK TO MOVE, not once per browser (lane 185). The same keys
+ * IT RUNS WHENEVER THERE IS WORK TO MOVE, not once per browser. The same keys
  * are where Ilya keeps a song while the library cannot open, on a browser whose library
  * opened yesterday as much as on a new one. The run-once flag stranded that song: it sat
  * in localStorage, out of the list, for good. The move adds a song, or brings the one it
- * added before up to date where that can lose nothing (lane 204, `moved-song.ts`).
+ * added before up to date where that can lose nothing (`moved-song.ts`).
  *
  * Plain TypeScript, no browser API of its own: the driver and the store are
  * both injected, so every branch here is gate-checked in node.

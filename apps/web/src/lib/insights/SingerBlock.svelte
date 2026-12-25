@@ -68,7 +68,7 @@
 
 {#snippet prose(text: string)}{#each textParts(text) as part, j (j)}{#if part.ipa}<span class="ipa">{part.text}</span>{:else if part.acc}<span class="acc">{part.text}</span>{:else}{part.text}{/if}{/each}{/snippet}
 
-<!-- Lane 151: a run with `jump` is "bar 11", a link to the observation it names (`observation-jump.ts`). A span with the link role, not an
+<!-- A run with `jump` is "bar 11", a link to the observation it names (`observation-jump.ts`). A span with the link role, not an
      <a href>: no URL can name the entry (the pane draws it more than once), and print must gain no link. It prints as plain text. -->
 {#snippet runs(list: Run[])}{#each list as r, j (j)}{#if r.jump}<span class="jump-link" role="link" tabindex="0" onclick={(e) => jumpToObservation(e.currentTarget, r.jump!)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToObservation(e.currentTarget, r.jump!); } }}>{@render prose(r.text)}</span>{:else if r.title}<em>{r.text}</em>{:else if r.sub}<sub>{r.text}</sub>{:else}{@render prose(r.text)}{/if}{/each}{/snippet}
 
@@ -85,7 +85,7 @@
 		{#if c.alsoAt}<p class="body also-at">{@render runs(c.alsoAt)}</p>{/if}
 		<!-- The other approaches: a plain second paragraph of the same observation, same type, no label (2026-11-03). -->
 		{#if c.hidden.length}<p class="body other-approaches">{@render runs(c.otherApproaches)}{#each c.hidden as s (s.id)}{' '}{@render runs(s.runs)}{/each}</p>{/if}
-		<!-- Lane 120, item 9: the leap's own fact and question, where it arrives on this note. -->
+		<!-- The leap's own fact and question, where it arrives on this note. -->
 		{#if extra}<p class="body event-extra">{@render runs(extra)}</p>{/if}
 		{#if placeholder}<p class="placeholder-note">{@render prose(placeholder)}</p>{/if}
 		{#if teacher}<p class="teacher">{teacher}</p>{/if}
@@ -123,7 +123,7 @@
 		{@render heading(block.heading)}
 		{@render comment(block.tag, block.comment, block.teacher, block.placeholder, block.extra, block.dashed)}
 	{:else if block.kind === 'event'}
-		<!-- Lane 120: an acoustic-event note, drawn as a comment's body is (the same type and rule), with no tag: it names its own bars. -->
+		<!-- An acoustic-event note, drawn as a comment's body is (the same type and rule), with no tag: it names its own bars. -->
 		{@render heading(block.heading)}
 		<div class="comment event" class:on-placeholder={!!block.dashed} data-placeholder={block.dashed ? 'true' : undefined}>
 			{#each block.paragraphs as para, j (j)}<p class="body">{@render runs(para)}{#if song !== undefined && j === block.paragraphs.length - 1}{' '}<ReportLink subject={{ kind: 'claim', song, place: '', claim: said(...block.paragraphs) }} {language} />{/if}</p>{/each}
@@ -452,7 +452,7 @@
 	.comment.on-placeholder {
 		border-left: 1.5px dashed var(--rose-ink);
 		padding-left: 9px;
-		/* The marker hangs in the squircle's padding (measured: the 1.5px border draws as 1px, so 1 + 9 = 10 px) so the comment's text starts where every other block's does, at 123 (lane 81). */
+		/* The marker hangs in the squircle's padding (measured: the 1.5px border draws as 1px, so 1 + 9 = 10 px) so the comment's text starts where every other block's does, at 123. */
 		margin-left: -10px;
 	}
 
@@ -600,7 +600,7 @@
 		font: inherit;
 		cursor: pointer;
 	}
-	/* Lane 151: "bar 11", the pointer's link. No padding or border, so the measured lines and the pages are the same. */
+	/* "bar 11", the pointer's link. No padding or border, so the measured lines and the pages are the same. */
 	.jump-link {
 		color: var(--rose-ink);
 		text-decoration: underline;
@@ -649,7 +649,7 @@
 		text-decoration: underline;
 	}
 
-	/* Lane 148 fix 4: the empty page's way to VOICE. It opens the VOICE band (`links.voice`), never the takeover, and does not print. */
+	/* The empty page's way to VOICE. It opens the VOICE band (`links.voice`), never the takeover, and does not print. */
 	.voice-door {
 		font: 600 0.85rem var(--font-sans);
 		color: var(--ink-primary);

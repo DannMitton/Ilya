@@ -58,7 +58,7 @@ export function lookupStress(word: string): StressLookupResult | null {
     return normalizeEntry(supplementEntry, cleanWord, 'supplement');
   }
 
-  // Phase 1b: dictionary. A dotless spelling (stress −1, or Wiktionary's alternative spelling) yields to a stressed ё-spelling (lane 160, yo-restoration.ts)
+  // Phase 1b: dictionary. A dotless spelling (stress −1, or Wiktionary's alternative spelling) yields to a stressed ё-spelling (yo-restoration.ts)
   const exactEntry = entryOf(cleanWord);
   if (exactEntry && !yieldsToYo(cleanWord, exactEntry)) return normalizeEntry(exactEntry, cleanWord, 'dictionary');
 

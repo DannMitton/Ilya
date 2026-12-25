@@ -1,5 +1,5 @@
 /**
- * The note comments and the acoustic-event notes, chosen together (lane 120), so `InsightsPane.svelte` makes one
+ * The note comments and the acoustic-event notes, chosen together, so `InsightsPane.svelte` makes one
  * call. The order of the steps is the rule:
  *
  * 1. the comments fire as before (`noteComments`), and the events find their places (`acousticEvents`);

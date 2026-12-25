@@ -400,7 +400,7 @@ describe('the shortlist (a large library on a phone)', () => {
 	const big: PoemLibrary = { version: 1, entries: [...library.entries, ...invented(200)] };
 
 	it('with 20 works or fewer, the shortlist is everything (the first 14 poems, by id, are 13 works)', () => {
-		// Lane 45: the 224 harvested poems carry no `kind` either, so "every entry with no kind" is no longer the 14. They are named by id.
+		// The 224 harvested poems carry no `kind` either, so "every entry with no kind" is no longer the 14. They are named by id.
 		const FIRST_FOURTEEN = new Set(['0127a63ffe', '21568f1c1e', '298e556367', '2ba9040d8c', '307359f1d3', '36f13ef599', '419e40dd3c', '56eb0aac20', '6b51c54db7', '7b9b662ad7', '87376c1710', 'c1964bc3bd', 'c8f80d24ec', 'cb6998d772']);
 		const poems: PoemLibrary = { version: 1, entries: library.entries.filter((e) => FIRST_FOURTEEN.has(e.id)) };
 		expect(poems.entries).toHaveLength(14);

@@ -1,4 +1,4 @@
-/** Lane 155: a letter's name never prints as a word's gloss on the page, in either language. */
+/** A letter's name never prints as a word's gloss on the page, in either language. */
 import { setDictionary } from '@ilya/dictionary';
 import { describe, expect, it, beforeAll } from 'vitest';
 import { isLetterNameGloss, formatGlossWithSource } from '../src/gloss';

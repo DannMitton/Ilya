@@ -1,5 +1,5 @@
 /**
- * THE MICROPHONE'S PERMISSION, AS THE PAGE CAN READ IT (lane 117, brief `brief-code-microphone-step_r2_2026-12-08.md` step 3).
+ * THE MICROPHONE'S PERMISSION, AS THE PAGE CAN READ IT.
  *
  * One answer, five states:
  *   - `pending`: not yet answered. The start state, and the only state on the server. The line that announces the browser's prompt shows

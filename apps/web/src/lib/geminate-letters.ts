@@ -1,6 +1,6 @@
 /**
  * LONG CONSONANTS, LETTER BY LETTER: what the Inspector's consonant chips carry, and where the page divides a long consonant by
- * default (lane 161).
+ * default.
  *
  * Dann's rulings, 2026-12-16 (project chat, UTC):
  *  - 04:07 the page keeps both halves of a long consonant in the later syllable by default: ванна [ˈvɑ nnɑ], отдать [ɑ ˈddɑtʲ],

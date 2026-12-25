@@ -1,4 +1,4 @@
-/** Lane 155: «по горе» reads горе́ (hill), with its stress, IPA, and gloss; elsewhere го́ре (grief) stands. */
+/** «по горе» reads горе́ (hill), with its stress, IPA, and gloss; elsewhere го́ре (grief) stands. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText } from '$lib/pipeline';
 import { loadWholeDictionary } from './shipped-dictionary.support';
@@ -33,7 +33,7 @@ describe('context reading: горе', () => {
 	});
 });
 
-/** Lane 157: the second locative, stressed on its ending after в, во, на (English Wiktionary's declension tables, via kaikki.org). */
+/** The second locative, stressed on its ending after в, во, на (English Wiktionary's declension tables, via kaikki.org). */
 describe('context reading: the second locative', () => {
 	const at = (text: string, target: string) => processText(text)[0].words.find((w) => w.cleanWord.toLowerCase() === target)!;
 

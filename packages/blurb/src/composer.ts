@@ -125,7 +125,7 @@ export function formatCitations(citations: string[]): string | null {
     });
   });
 
-  // Lane 166: a page or range inside another range is dropped ("pp. 84–85, 84–86" reads "pp. 84–86").
+  // A page or range inside another range is dropped ("pp. 84–85, 84–86" reads "pp. 84–86").
   const span = (p: string): [number, number] | null => { const m = /^(\d+)(?:[–-](\d+))?$/.exec(p); return m ? [+m[1], +(m[2] ?? m[1])] : null; };
   const kept = allPages.filter((p, i) => { const a = span(p); return !a || !allPages.some((q, j) => { const b = span(q); return j !== i && b !== null && b[0] <= a[0] && a[1] <= b[1] && (b[0] !== a[0] || b[1] !== a[1]); }); });
   allPages.splice(0, allPages.length, ...kept);
@@ -160,7 +160,7 @@ export function deriveRuleStandard(
       // и made [ɨ] by ж, ш, or ц, are not the letter's default value.
       if (features.closedBySoft) return 'stressed-interpalatal';
       if (features.afterHard && char?.toLowerCase() === 'и') return 'after-hard';
-      // Lane 169: between soft sounds only а, я, и, е, э change or have a note of their own; ю, ё, у, о keep their default (любят, берёте).
+      // Between soft sounds only а, я, и, е, э change or have a note of their own; ю, ё, у, о keep their default (любят, берёте).
       return features.interpalatal && 'аяиеэ'.includes(char?.toLowerCase() ?? '') ? 'stressed-interpalatal' : 'stressed';
     }
 
@@ -180,7 +180,7 @@ export function deriveRuleStandard(
       return 'unstressed';
     }
     if (features.position === 'pretonic') {
-      // Lane 169: и, о, а before the stress do as they do anywhere there (лисица [i], йогический [ɑ]); е, я, э front to [i].
+      // И, о, а before the stress do as they do anywhere there (лисица [i], йогический [ɑ]); е, я, э front to [i].
       return features.interpalatal && 'еяэ'.includes(lowerChar ?? '') ? 'pretonic-interpalatal' : 'pretonic';
     }
     if (features.position === 'initial') return 'initial';
@@ -258,7 +258,7 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
   // Row 157: a kept voicing (boundary #4) is its own rule; a word cannot carry it and `finalDevoicing`.
   if (features?.retainedVoicing) return 'retained-voicing';
   if (features?.finalDevoicing) return 'final-devoicing';
-  // Lane 159: a word-initial ⟨и⟩ read [ɨ] after a hard final across the word boundary (Grayson pp. 38, 102-103, 131).
+  // A word-initial ⟨и⟩ read [ɨ] after a hard final across the word boundary (Grayson pp. 38, 102-103, 131).
   if (features?.crossWordHard) return 'cross-word-hard';
   if (features?.genitiveEnding) return 'genitive';
   if (features?.bogException) return 'bog-exception';
@@ -327,9 +327,9 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
   // Implication lookup (optional; absence is valid for some processes). The articulatory sentences keyed
   // soft:* and hard:л (pp. 204-205) are no longer reached: a palatalization comment is exactly its ratified
   // string (row 175 step 3), and the desk rules whether those sentences return or retire.
-  // Lane 166: "the most reduced vowel in Russian" describes [ʌ] alone (Grayson p. 108); a remote or post-stress [ɪ] or [i] gets no such sentence.
+  // "the most reduced vowel in Russian" describes [ʌ] alone (Grayson p. 108); a remote or post-stress [ɪ] or [i] gets no such sentence.
   const reducedOnly = (rule === 'remote' || rule === 'post-stress-immediate') && ipa !== 'ʌ';
-  // Lane 169: a consonant that changes voicing AND softens (сделать [zʲdʲ], сделка p. 220) does not keep "only the voicing changes".
+  // A consonant that changes voicing AND softens (сделать [zʲdʲ], сделка p. 220) does not keep "only the voicing changes".
   const voicingSoft = (rule === 'regressive-voicing' || rule === 'regressive-devoicing') && features?.soft === true;
   const softBy = features?.palReason === 'agent-soft-sign' ? 'voicing-soft-sign' : String(features?.palReason ?? '').startsWith('regressive') ? 'voicing-soft-regressive' : '';
   const implication = !process || reducedOnly ? null : voicingSoft ? (softBy ? _data.implications?.[softBy] ?? null : null) : _data.implications?.[processKey] || null;
@@ -347,7 +347,7 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
     root: features?.root || '',
   };
 
-  // Lane 166: an agent whose sound merged into a cluster is named by its letters; a note never prints an empty [].
+  // An agent whose sound merged into a cluster is named by its letters; a note never prints an empty [].
   const agentLetter = rule === 'regressive-voicing' ? features?.voicingTriggerLetter : features?.triggerLetter;
   const causeText = (template: string): string =>
     substituteVars(!vars.trigger && agentLetter ? template.split('[{trigger}]').join(`⟨${agentLetter}⟩`) : template, vars);
@@ -418,7 +418,7 @@ export function lookupBlurb(entry: TranscriptionLogEntry): BlurbResult {
   if (entry.features?.silent && entry.features?.geminateSimplified) {
     return lookupClusterCharBlurb({ char: entry.char, ipa: entry.ipa, features: entry.features }, entry.features.clusterSource ?? 'сс');
   }
-  // Lane 169: a cluster read as one sound (-ться [tːs], сч [ʃʲʃʲ], тш [tʃː], тц [tːs]; Grayson pp. 198, 235-238, 284)
+  // A cluster read as one sound (-ться [tːs], сч [ʃʲʃʲ], тш [tʃː], тц [tːs]; Grayson pp. 198, 235-238, 284)
   const clusterNote = entry.features?.type === 'cluster' ? clusterProcessNote(entry.char ?? '', entry.ipa ?? '') : null;
   if (clusterNote) return clusterNote;
   // под шапкой: the preposition's final and the next word's ш or ж make the cluster (Grayson p. 237); the same note as inside a word
@@ -465,7 +465,7 @@ export function lookupClusterCharBlurb(
     return { blurb: { en: `⟨${clusterSource}⟩`, fr: `⟨${clusterSource}⟩` }, citation: null, notable: false }; // no note loaded: never back to lookupBlurb, which routes here
   }
 
-  // Lane 169: the cluster's own bilingual note (сш, зш, сж, зж, and the rest), for each of its letters
+  // The cluster's own bilingual note (сш, зш, сж, зж, and the rest), for each of its letters
   const ownNote = clusterProcessNote(clusterSource, ipa ?? '');
   if (ownNote) return ownNote;
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { askKey, linkParts, sectionNames } from './blank-state';
 import { t } from '$lib/i18n';
 
-/* Lane 78: the words' plumbing of the blank states (`blank-state.ts`). The sentences are read from `i18n.ts`; the strings themselves are pinned in `blank-states.test.ts`. */
+/* The words' plumbing of the blank states (`blank-state.ts`). The sentences are read from `i18n.ts`; the strings themselves are pinned in `blank-states.test.ts`. */
 
 const links = (text: string, language: 'en' | 'fr', available: readonly ('input' | 'voice')[] = ['input', 'voice']) =>
 	linkParts(text, language, available).filter((p) => p.kind === 'link').map((p) => (p.kind === 'link' ? `${p.to}:${p.text}` : ''));

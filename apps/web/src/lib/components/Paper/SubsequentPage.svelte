@@ -1,4 +1,7 @@
 <script lang="ts">
+	/**
+	 * TEXT's page 2 and later: a running head in place of the title, then the lines as `VerseSheet.svelte` draws them.
+	 */
 	import RunningHeader from './RunningHeader.svelte';
 	import VerseSheet, { type VerseSheetProps } from './VerseSheet.svelte';
 

@@ -232,7 +232,7 @@ describe('GraysonEngine extraction', () => {
 
     it('handles geminate notation when enabled and includeGeminates is true', () => {
       const prefs = { ...defaultPrefs, geminate: true };
-      // A whole long consonant takes the length mark; split by a syllable space it stays two symbols (lane 161)
+      // A whole long consonant takes the length mark; split by a syllable space it stays two symbols
       expect(applyNotationPreferences('ˈvɑ nnɑ', prefs, true)).toBe('ˈvɑ nːɑ');
       expect(applyNotationPreferences('ˈvɑn nɑ', prefs, true)).toBe('ˈvɑn nɑ');
     });

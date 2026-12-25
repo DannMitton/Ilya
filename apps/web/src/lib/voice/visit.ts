@@ -1,6 +1,5 @@
 /**
- * THE VISIT HELPER (N.203 lane 59 Step 1; Dann 2026-11-16 00:44: "keep the microphone open for as long as you are on the screen with the
- * ten vowels, and close it when you leave"). One rule, in one place: the microphone is held open exactly while the screen wants it AND the
+ * THE VISIT HELPER (Dann 2026-11-16 00:44: "keep the microphone open for as long as you are on the screen with the ten vowels, and close it when you leave"). One rule, in one place: the microphone is held open exactly while the screen wants it AND the
  * page is visible. Chrome on iOS then announces it once per visit, not once per take.
  *
  * It takes the session, a way to end a take, a way to close the take's tick context, and a `wanted()` predicate. The capture screen's

@@ -253,7 +253,7 @@ describe('placeholders (QUEUE row 69)', () => {
 			.find((b): b is Extract<Block, { kind: 'vowels' }> => b.kind === 'vowels')!;
 		expect(v.rows.map((r) => !!r.placeholder)).toEqual([false, true]);
 		expect(v.placeholder).toBe('The turn of [u] rests on a synthetic value, so its bar is drawn dashed.');
-		// Lane 162: a voice-type view keeps the dashed bar and names nothing (the lede says it once).
+		// A voice-type view keeps the dashed bar and names nothing (the lede says it once).
 		const g = singerBlocks(inputs(sc, { turns, placeholders: ['u'], generic: true }), String)
 			.map((b) => b.block)
 			.find((b): b is Extract<Block, { kind: 'vowels' }> => b.kind === 'vowels')!;

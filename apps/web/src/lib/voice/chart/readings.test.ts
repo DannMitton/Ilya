@@ -54,8 +54,8 @@ describe('the capture screen’s readings list, as rows (readings brief, Step 1)
 	const listFor = (profile: Partial<Record<Vowel, CalibratedFormant>>, type?: string) =>
 		readingListRows(profile, computeZones(profile, type).placeholders);
 
-	// Lane 106: "Not sure" and no type draw no placeholder (the union bands), so they list the sung vowels only (the test after this loop).
-	// Lane 162 (Dann 2026-12-16 18:24 UTC): during intake the list fills item by item with her own readings; once all seven core vowels are
+	// "Not sure" and no type draw no placeholder (the union bands), so they list the sung vowels only (the test after this loop).
+	// (Dann 2026-12-16 18:24 UTC): during intake the list fills item by item with her own readings; once all seven core vowels are
 	// recorded, a vowel not sung takes its synthetic value, the very number its hollow dot is drawn at; with nothing sung, the voice type's.
 	const SEVEN = { ...PROFILE, ɛ: capturedReading(577, 1311), a: capturedReading(711, 1113), o: capturedReading(489, 826) } as Partial<Record<Vowel, CalibratedFormant>>;
 	for (const type of TIER1.filter((t) => t !== 'not-sure')) {

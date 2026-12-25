@@ -1,37 +1,14 @@
 /**
- * Voice profile persistence, v2: multiple named voices.
+ * The singer's saved voices: a flat list of named voices, one active at a time. One mechanism serves a guest on someone's
+ * device (a guest is another voice), a style variant (a duplicate, with a few vowels recorded again), and a snapshot
+ * (a duplicate left alone).
  *
- * v1 (2026-07-11, same day): a single profile per device, built on Kimi's
- * gate that the profile-ready main-pane state must not ship before the
- * profile survives a reload. v2 (Claude-Kimi-Dann consensus, 2026-07-11,
- * same session) widens it to a flat list of named voices, one active at a
- * time, serving three cases with one mechanism: a guest on someone's
- * device (a guest is just a new voice, no guest concept anywhere), style
- * variants of one singer (a duplicate you re-take a few vowels on), and
- * progress snapshots (a duplicate you leave alone; the quiet date orders
- * it). Migration: an existing v1 profile becomes the first named voice
- * with its readings intact, and the v1 key is retired.
+ * What is stored is what the singer recorded and what the singer said. A value worked out from those is never stored: it
+ * is derived again each time, so that a better formula reaches every saved voice.
  *
- * What is stored per voice: only what was actually sung (direct samples).
- * Derived Estimated previews are display-only, recomputed from the same
- * derive() on render, never persisted — the standing single-source-of-
- * formulae rule (Mitton 2020 §5.3.3) unchanged.
- *
- * localStorage, client-side only (the app is adapter-static with SSR off,
- * but every entry point guards for a missing window so svelte-check and
- * any future SSR pass stay clean). `saveStore` REPORTS: it returns an
- * `Outcome` and publishes the reason to `profile-save.svelte.ts`, so the
- * drawer can say when a full quota refused the voice (N.27). Every other
- * function degrades: a private-browsing window or a corrupt entry gives an
- * empty store and the session lives on in memory. Persistence must never
- * throw into the calibration UI, and `saveStore` never does.
- *
- * Shape note: the engine schema's VoiceProfile (engine/types.ts) declares
- * calibratedFormants as a complete Record<Vowel, CalibratedFormant>, which
- * a partial in-progress profile cannot satisfy. This store persists its
- * own versioned shape; reconciling the two is recorded for the pending
- * engine-spec version bump (the Ilya2006B / three-tier error contract
- * bump already queued).
+ * In localStorage, on this device only. A profile saved by the first version, one voice and no name, becomes the first
+ * named voice with its readings intact. Every write is guarded: where storage refuses, the session's own copy stands and
+ * CONTROLS says so.
  */
 import type { IntakeAnswers } from '@ilya/score-parser';
 import type { TakeRecord } from './takes';
@@ -113,7 +90,7 @@ export interface StoredVoice {
 	/**
 	 * Typed range/tessitura/passaggio (Kimi's Q5 ruling, 2026-07-13).
 	 * Optional and additive, same discipline as voiceType: absent on
-	 * voices that skipped the wizard's Voice characteristics phase, and
+	 * voices that never filled in "Describe your voice", and
 	 * analyzeScore falls back to permissive defaults when it is missing
 	 * or incomplete.
 	 */
@@ -176,9 +153,8 @@ export interface ProfileStore {
 /**
  * Whether a working profile holds any reading at all.
  *
- * LIFTED here from CalibrationWizard.svelte by N.73 S3, unchanged. It decides
- * which phase the wizard opens on. It no longer decides what the drawer's voice
- * anchor says: the anchor follows `usableReadingCount`, which counts sung readings
+ * It decides
+ * which phase the wizard opens on. What the VOICE pane says follows `usableReadingCount`, which counts sung readings
  * (a stored estimate, or a take with no first resonance, is not one). The wizard keeps
  * this wider test on purpose, so that a singer whose stored readings are all of that
  * kind still opens on the summary, where each can be retaken. The two differ by
@@ -191,7 +167,7 @@ export function hasAnyReadings(f: Partial<Record<Vowel, CalibratedFormant>>): bo
 /**
  * How many of a working profile's readings the app uses: every sung reading
  * (`isSung`, `voice/engine/sung.ts`). The plausibility verdict takes no part: a
- * reading beyond Ilya's reference values counts as a kept one does (lane 66).
+ * reading beyond Ilya's reference values counts as a kept one does.
  * The pane's sentence, its doors, and the Voice band's state line print it.
  * The wizard does not use it (see `hasAnyReadings`).
  */

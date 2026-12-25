@@ -63,11 +63,11 @@ export type Block =
 	  }
 	/** N.182: "Show keys that reach higher", screen only, directly after the conclusion; the pane holds whether it is open. */
 	| { kind: 'keyreveal'; label: string; lines: KeyLine[] }
-	/* `extra` (lane 120): item 9's sentence, where its leap arrives on this comment's note. */
+	/* `extra`: item 9's sentence, where its leap arrives on this comment's note. */
 	/* `dashed` (QUEUE row 130): the finding rests on a placeholder fR1 and is ruled dashed (row 69); its `placeholder` sentence prints only where it names a vowel no earlier finding's sentence named. */
 	| { kind: 'comment'; heading?: string; tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; dashed?: true; extra?: Run[] }
 	| { kind: 'more'; label: string; comments: Array<{ tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; dashed?: true; extra?: Run[] }> }
-	/** Lane 120: an acoustic-event note (`acoustic-event-text.ts`), its paragraphs in order. */
+	/** An acoustic-event note (`acoustic-event-text.ts`), its paragraphs in order. */
 	| { kind: 'event'; heading?: string; paragraphs: Run[][]; placeholder?: string; dashed?: true; close?: Run[] }
 	| { kind: 'note'; heading?: string; text: string }
 	| { kind: 'cycles'; heading?: string; sentence: string; bar: { under: number; within: number; above: number } | null; legend: string[] }
@@ -129,7 +129,7 @@ export interface BlockInputs {
 	voiceTypeLabel?: string;
 	/** QUEUE row 79: the method line, and the tessitura footnote where the page prints its marker. */
 	method?: string;
-	/** Lane 120: the acoustic-event notes, item 9's joins, and item 6's share line. Absent prints none. */
+	/** The acoustic-event notes, item 9's joins, and item 6's share line. Absent prints none. */
 	events?: EventPage | null;
 	footnote?: string | null;
 }
@@ -269,14 +269,14 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 			// Under a second paragraph of other approaches the line is plural (Dann 2026-11-04 09:34); the condition is the one that draws the paragraph.
 			// A later entry (row 130) keeps only the suggestions its full entry did not print, with no second paragraph: plural by their count.
 			...(suggestsApproach(c) ? { teacher: T((c.pointBack ? c.visible.length > 1 : c.hidden.length > 0) ? 'insights.r2.teacherA.many' : 'insights.r2.teacherA') } : {}),
-			// Lane 162 (C9 retired): in a voice-type view the lede says it once (C1), so a finding carries the dash and no sentence.
+			// In a voice-type view the lede says it once (C1), so a finding carries the dash and no sentence.
 			...(onPlaceholder(c) ? (i.generic ? { dashed: true as const } : { placeholder: placeholderCommentSentence(c.comment.vowel, language), dashed: true as const }) : {}),
 			...(i.events?.joins.has(c.comment.eventId) ? { extra: i.events.joins.get(c.comment.eventId)! } : {}),
 		};
 		if ('placeholder' in m && m.placeholder) phVowels.set(m, [c.comment.vowel]);
 		return m;
 	};
-	// Lane 120: the acoustic-event notes sit among the comments in performance order, each at its first place.
+	// The acoustic-event notes sit among the comments in performance order, each at its first place.
 	const ordered: Array<{ order: number; block: Block }> = [
 		...i.comments.map((c) => {
 			const m = moment(c);
@@ -378,7 +378,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 					...(row.turn && placeholders.has(row.vowel) ? { placeholder: true as const } : {}),
 				};
 			});
-			// Lane 162: in a voice-type view the lede says once that the page uses research-based values (C1), so the dashed bars carry no sentence; only a
+			// In a voice-type view the lede says once that the page uses research-based values (C1), so the dashed bars carry no sentence; only a
 			// personal profile's synthetic values are named here (C8).
 			const dashed = i.generic ? null : placeholderTurnsSentence(rows.filter((r) => r.placeholder).map((r) => r.vowel), language);
 			totals.push({
@@ -430,7 +430,7 @@ export function notesBlock(method: string, footnote: string | null, language: La
 
 /**
  * The page with no score: its NOTES block, or nothing. The blank state's squircle (the page's blurb and its ask) is `BlankState`'s, drawn by
- * `InsightsPane` (lane 78; `ratified-blank-state-blurbs_2026-11-19.md`), so this returns only what sits under it. An empty `method` is the voice
+ * `InsightsPane` (`ratified-blank-state-blurbs_2026-11-19.md`), so this returns only what sits under it. An empty `method` is the voice
  * that has nothing at all: both asks, and NOTES none (the companion's table, section 2 and its correction 1).
  */
 export function noScoreBlocks(method: string, language: Language): PlacedBlock[] {

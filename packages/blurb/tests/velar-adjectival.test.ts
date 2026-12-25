@@ -1,5 +1,5 @@
 /**
- * The two notes on ⟨и⟩ of an unstressed -кий/-гий/-хий (rhyme lane 49, step 4). RATIFIED by Dann:
+ * The two notes on ⟨и⟩ of an unstressed -кий/-гий/-хий (rhyme lane 49). RATIFIED by Dann:
  * the stage note 2026-11-11 22:53, the rhyme note R1 22:54 (`docs/memory/OPEN.md`), in both languages, pinned character
  * for character (U+2019 apostrophes, a no-break space U+00A0 before the French colon, Cyrillic that is Cyrillic).
  *

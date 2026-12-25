@@ -1,4 +1,4 @@
-/** A printed natural sign known by its shape, on a page drawn by hand (lane 188). */
+/** A printed natural sign known by its shape, on a page drawn by hand. */
 import type { GreyPage } from '../grey-page';
 import { describe, expect, it } from 'vitest';
 import type { Staff } from '../staff-geometry';

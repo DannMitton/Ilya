@@ -3,8 +3,7 @@
  *
  * The pure logic behind NotePicker.svelte: clef choice, staff position,
  * ledger-line placement, and the visible/spoken note names. Kept out of
- * the component so it is testable under vitest's node environment (the
- * same discipline as vowel-resolver.ts).
+ * the component so that a test can reach it.
  *
  * Positioning vocabulary matches the score-parser's staff renderer
  * (staff-renderer.ts, not exported from the package barrel, so the two
@@ -43,9 +42,8 @@ const MIDDLE_LINE: Record<PickerClef, number> = {
  * countertenor) take the treble clef; no type, "Not sure", or a type this build
  * does not know keeps the pitch rule. The bucket comes from `bucketFor`, the
  * one place a declared type is sorted (`engine/plausibility.ts`). The
- * countertenor is also named here, because the ruling calls it a treble voice;
- * since lane 106 that sort routes it with mezzo and tenor too, so the two
- * agree, and the named line stays as the ruling's own words.
+ * countertenor is also named here, because the ruling calls it a treble voice
+ * in its own words; `bucketFor` agrees.
  */
 export function clefForVoiceType(voiceType?: string): PickerClef | null {
 	if ((voiceType ?? '').trim().toLowerCase() === 'countertenor') return 'treble';
@@ -63,7 +61,7 @@ export function clefForVoiceType(voiceType?: string): PickerClef | null {
 
 /**
  * The three upper fields of "Describe your voice": the higher limit of each group (`DescribeVoice.svelte`, range, comfortable working
- * zone, and passaggio). Lane 113 (brief A1 r2 item 3).
+ * zone, and passaggio).
  */
 const UPPER_FIELDS: readonly CharacteristicField[] = ['rangeHigh', 'tessituraHigh', 'passaggioSecondary'];
 
@@ -72,16 +70,13 @@ const UPPER_FIELDS: readonly CharacteristicField[] = ['rangeHigh', 'tessituraHig
  * declared voice type (`clefForVoiceType`), treble where the type asks for
  * none, and the octave the octave control starts at.
  *
- * The 2026-10-09 ruling's clef reached a picker that held a note and no other.
- * An empty picker drew treble for every type, so a bass saw a treble clef
- * until he chose a note. DESK DEFAULT (lane 63): a bass-clef type starts at
+ * DESK DEFAULT: a bass-clef type starts at
  * octave 3, the octave of the bass clef's own middle line (`MIDDLE_LINE.bass`,
- * D3); every other type starts at octave 4, as before. The baritone takes the
- * bass clef by the ruling, so the brief treats it as it treats the bass; that
+ * D3); every other type starts at octave 4. The baritone takes the
+ * bass clef by the ruling, so it starts where the bass does; that
  * octave 3 suits a baritone's first pick as well is NOT ESTABLISHED.
  *
- * THE OCTAVE FOLLOWS THE FIELD ON THE BASS CLEF (lane 113, brief A1 r2 item 3,
- * DESK DEFAULT): a bass-clef type's three upper fields (`UPPER_FIELDS`) open on
+ * THE OCTAVE FOLLOWS THE FIELD ON THE BASS CLEF (DESK DEFAULT): a bass-clef type's three upper fields (`UPPER_FIELDS`) open on
  * octave 4, where a bass's or baritone's high notes lie; the three lower fields,
  * and a picker that names no field, keep octave 3. THE TREBLE CLEF IS
  * UNCHANGED, octave 4 for every field: a tenor's upper fields lie in octave 4,
@@ -96,10 +91,9 @@ export function emptyPickerStart(voiceType?: string, field?: CharacteristicField
 
 /**
  * How far from the middle line, in half-line-gap steps, a type's clef still
- * draws a note: about five ledger lines, a legibility bound. It once described
- * the picker's fixed drawing box (150 by 136), past which a note was clipped;
- * since lane 113 the box sizes to what it draws (`previewBox`), so nothing
- * clips, and the bound stays for reading, not for room.
+ * draws a note: about five ledger lines, a legibility bound. The box
+ * sizes to what it draws (`previewBox`), so the bound is for reading, not for
+ * room.
  */
 const VISIBLE_STEPS = 15;
 
@@ -165,8 +159,7 @@ const PRIMITIVE = {
 };
 
 /**
- * THE PREVIEW'S BOX SIZES TO WHAT IT DRAWS (lane 113, brief A1 r2 item 2, DESK DEFAULT). It was a fixed 150 by 136 for the whole C1
- * to B6 span, so a note on the stave sat in a tall empty box. Now, in every state, the box is the union of the stave, the clef, and,
+ * THE PREVIEW'S BOX SIZES TO WHAT IT DRAWS (DESK DEFAULT). In every state, the box is the union of the stave, the clef, and,
  * when a note is set, the notehead, its ledger lines, and its accidental, plus one staff space above and below. The clef is always in
  * it: MEASURED from `FinaleMaestro.json` (Fable, review of brief A1 r1, B4), `gClef` reaches 13.4 px above and 14.1 px below the stave
  * at 8 px a space. Extents come from the loaded font's bounding boxes, or the primitive fallback's own (`PRIMITIVE`).

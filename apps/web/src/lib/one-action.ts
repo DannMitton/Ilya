@@ -152,7 +152,7 @@ export type EmptyTextNotice = 'enter' | 'notCyrillic' | 'loading' | 'quiet';
 
 /**
  * Whether there is text and not one Cyrillic letter in it: a transliteration ("Ya pomnyu"), a translation, a score whose words are
- * romanized. The pipeline gives each such word a stack with no IPA, so the page came out blank with no reason given (lane 201). One
+ * romanized. The pipeline gives each such word a stack with no IPA, so the page came out blank with no reason given. One
  * Cyrillic letter is enough to transcribe: a poem may carry a Latin title or a foreign word.
  */
 export function notCyrillic(text: string): boolean {
@@ -160,16 +160,16 @@ export function notCyrillic(text: string): boolean {
 }
 
 /**
- * THE TEXT PAGE TELLS THE TRUTH WHILE IT WAITS. QUEUE row 2j, 2026-09-30; the words are Dann's of 2026-11-19 (lane 78).
+ * THE TEXT PAGE TELLS THE TRUTH WHILE IT WAITS. QUEUE row 2j, 2026-09-30; the words are Dann's of 2026-11-19.
  *
  * The blank state's two paragraphs (`paper.blank`, the blurb, and `paper.blank.ask`) were drawn whenever there were no lines, so a restored poem waiting on the dictionary was told
  * to be entered: false, and against Dann's ruling of 2026-09-24 09:57 ("Text in the system must yield a transcription if that text populates
  * Markup"). They are now said only when the box is empty (`enter`). A poem waiting on the dictionary gets the loader's own
- * `dict.loading`, alone in the same squircle and with no ask (`loading`; brief of lane 78, step 4, DESK DEFAULT). Any other wait (a 600 ms typing
+ * `dict.loading`, alone in the same squircle and with no ask (`loading`; brief of lane 78, DESK DEFAULT). Any other wait (a 600 ms typing
  * pause, or a failed load, which the drawer already reports) draws nothing (`quiet`): nothing on the page is better than a false instruction.
  * `BlankState` draws all three pages' blank state (`components/Paper/BlankState.svelte`), and TEXT's is not split by device any longer.
  *
- * Text with no Cyrillic letter is told so at once, dictionary or not (`notCyrillic`, lane 201).
+ * Text with no Cyrillic letter is told so at once, dictionary or not (`notCyrillic`).
  *
  * `shownPoem` is what the box shows, so a derived poem counts as a poem.
  */

@@ -18,16 +18,16 @@
 
 	let { language, onready }: Props = $props();
 
-	/* Lane 136: one screen at a time; the browser's Back and Forward move between screens. */
+	/* One screen at a time; the browser's Back and Forward move between screens. */
 	onMount(() => {
 		onready?.();
 		return onReadingPopstate('guide', (id) => scrollToAnchor(currentGuideAnchor(id)));
 	});
 
-	/* Lane 132: the privacy statement's two Report controls. Since lane 167 they open the Report panel (`ReportPanel.svelte`). */
+	/* The privacy statement's two Report controls. Since lane 167 they open the Report panel (`ReportPanel.svelte`). */
 	const privacySubject = $derived<ReportSubject>({ kind: 'general', place: language === 'fr' ? 'Votre vie privée' : 'Your privacy' });
 
-	/* Lane 132: a link to another part of the GUIDE ("→ Correct Ilya’s reading", "Go further") scrolls as the
+	/* A link to another part of the GUIDE ("→ Correct Ilya’s reading", "Go further") scrolls as the
 	   table of contents does, and writes the anchor to the address bar. */
 	function followGuideLink(event: MouseEvent) {
 		const a = (event.target as HTMLElement | null)?.closest('a[href^="#guide-"]');
@@ -1627,7 +1627,7 @@
 	:global(.reading-inner dl.guide-map dt) {
 		font-weight: 600;
 	}
-	/* Lane 134: each number matches a marker on the "Where things live" picture (Dann's ruling, lane 134). */
+	/* Each number matches a marker on the "Where things live" picture (Dann's ruling). */
 	:global(.reading-inner dl.guide-map .map-num) {
 		display: inline-block; min-width: 1.4em; height: 1.4em; margin-right: 0.5em; border-radius: 50%; text-align: center; vertical-align: 0.1em;
 		background: var(--ink-primary); color: var(--paper-light); font: 700 0.75em/1.4em var(--font-sans, 'Source Sans 3', sans-serif);

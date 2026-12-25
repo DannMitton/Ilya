@@ -1,5 +1,5 @@
 /**
- * "THE SOUND STAYS ON THIS DEVICE" (lane 117, brief `brief-code-microphone-step_r2_2026-12-08.md` step 4; Fable's review B2 and N5). The line
+ * "THE SOUND STAYS ON THIS DEVICE" (Fable's review B2 and N5). The line
  * `calib.mic.before` says so; these tests hold the code to it.
  *
  *   1. No source file under `voice/` or `components/Drawer/` (`.ts` and `.svelte`, tests excluded) names a way to reach the network. Raw text, no

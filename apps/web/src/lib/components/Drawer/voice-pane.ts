@@ -1,12 +1,12 @@
 /**
- * THE VOICE PANE AT REST, as data (N.203 lane 60, Step 2; plan r4 sections 4.1 and 4.2). The pane's sentence, the name of its door to
+ * THE VOICE PANE AT REST, as data (plan r4 sections 4.1 and 4.2). The pane's sentence, the name of its door to
  * recording, and whether "Your vowel space" shows. Pure, so the sentence states are tested without a browser. A further state of the
  * pane, with no voice saved, is the first-launch form (`ProfileSwitcher.svelte`), not a sentence.
  *
- * BELOW FIVE STABLE CORE VOWELS (lanes 67 and 68; Dann 2026-11-18 13:57 and 14:00) one sentence, for every type, says how many of the six core vowels are sampled and stable, which, and how many
+ * BELOW FIVE STABLE CORE VOWELS (Dann 2026-11-18 13:57 and 14:00) one sentence, for every type, says how many of the six core vowels are sampled and stable, which, and how many
  * more complete the singer's own profile (`calib.pane.belowCore`); it is tested before the count of ten, since five stable core vowels, not ten vowels, complete a profile. The count of the other states is
  * every sung vowel. "Recorded" means sung: the count the closed pane's line prints (`usableReadingCount`, `profileStore.ts`; `isSung`, `voice/engine/sung.ts`), so a
- * reading beyond Ilya's reference values counts as a kept one does (lane 66, Step 5), and a stored estimate or a take with no first resonance does not,
+ * reading beyond Ilya's reference values counts as a kept one does, and a stored estimate or a take with no first resonance does not,
  * where the summary's table, which draws every stored reading, draws them.
  */
 import { t, type Language } from '$lib/i18n';
@@ -19,7 +19,7 @@ import { chosenTypeLabel, fillVoiceType, isTier1, voiceTypePrint } from '$lib/vo
 export interface PaneSentenceInput {
 	/** `usableReadingCount(voiceFormants)`, 0 to 10. */
 	usable: number;
-	/** `stableCore(voiceFormants)` (`voice/engine/sung.ts`): the core vowels sampled and stable, in roster order, 0 to 6 of them. Under five, the profile is not yet complete (lane 68). */
+	/** `stableCore(voiceFormants)` (`voice/engine/sung.ts`): the core vowels sampled and stable, in roster order, 0 to 6 of them. Under five, the profile is not yet complete. */
 	core: readonly Vowel[];
 	/** The stored Tier 1 id, if any. An id this build does not know counts as none. */
 	voiceType?: string;
@@ -28,14 +28,14 @@ export interface PaneSentenceInput {
 	 * `voice/chart/finish-early.ts`). Until that lane is merged the page passes `false`.
 	 */
 	restWorkedOut: boolean;
-	/** Lane 162: the vowels *Ilya* synthesizes for this voice ([ɨ ɪ ʌ] not recorded), in roster order. Read only once all seven core vowels are recorded. */
+	/** The vowels *Ilya* synthesizes for this voice ([ɨ ɪ ʌ] not recorded), in roster order. Read only once all seven core vowels are recorded. */
 	synthetic?: readonly Vowel[];
 }
 
 export type PaneState = 'none' | 'typed-generic' | 'not-sure' | 'some-fills' | 'some-works-out' | 'all';
 
 export function paneState(i: PaneSentenceInput): PaneState {
-	// SEVEN CORE VOWELS OR NONE (lane 162; Dann 2026-12-16 05:13 to 05:18 UTC). With all seven recorded the profile is hers; below seven
+	// SEVEN CORE VOWELS OR NONE (Dann 2026-12-16 05:13 to 05:18 UTC). With all seven recorded the profile is hers; below seven
 	// nothing recorded is used (an unfinished intake is not saved), so the sentence is the voice type's.
 	if (i.core.length >= PERSONAL_CORE_MIN) return i.usable >= 10 ? 'all' : 'some-fills';
 	if (!isTier1(i.voiceType)) return 'none';
@@ -68,7 +68,7 @@ export function paneSentence(i: PaneSentenceInput, language: Language): string {
 
 /** The door to recording, named for the state: 0 usable, 1 to 9, 10. */
 export function recordDoorKey(usable: number): string {
-	// Lane 162: "Carry on recording" from seven core vowels to nine recorded; below seven nothing is saved, so the door is the first one.
+	// "Carry on recording" from seven core vowels to nine recorded; below seven nothing is saved, so the door is the first one.
 	return usable >= 10 ? 'calib.pane.door.again' : usable >= PERSONAL_CORE_MIN ? 'calib.pane.door.carryOn' : 'calib.pane.door.record';
 }
 
@@ -89,10 +89,10 @@ export function typeControlLabel(choice: { voiceType?: string; voiceTypeSpecific
 }
 
 /**
- * THE VOICE-TYPE ROW'S HEADER (lane 113, brief A1 r2 item 1, DESK DEFAULT). The row keeps its name, "Voice type" (`voiceType.heading`), and
- * shows the type as its state in `StationHeader`'s status slot: the built label, the singer's own Other text as typed, "Not sure" by its own
- * name, or, with no type chosen, "Choose a voice type" (`calib.pane.chooseType`). Before lane 113 the label itself was the chosen type, so
- * a closed row read a bare "Bass". Pure, so the three states are tested without a browser.
+ * THE VOICE-TYPE ROW'S HEADER (DESK DEFAULT). The row keeps its name, "Voice type" (`voiceType.heading`), and
+ * shows the type as its state in `StationHeader`'s status slot: the built label, the singer's own Other text with its first letter capitalized, "Not sure" by its own
+ * name, or, with no type chosen, "Choose a voice type" (`calib.pane.chooseType`). The name
+ * stays, because a closed row that read a bare "Bass" said nothing about what it was. Pure, so the three states are tested without a browser.
  */
 export function voiceTypeRowHeader(
 	choice: { voiceType?: string; voiceTypeSpecific?: string; voiceTypeOther?: string } | undefined,

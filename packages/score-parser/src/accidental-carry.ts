@@ -97,7 +97,7 @@ export function advanceAccidentalState(
     measureAcc[key] = pitch.alter;
     return 'required';
   }
-  // Lane 180: a note re-struck in a bar a tie carried another alteration into is cautioned, as the next bar is.
+  // A note re-struck in a bar a tie carried another alteration into is cautioned, as the next bar is.
   const tiedHere = measureAcc[TIED + key];
   if (tiedHere !== undefined && tiedHere !== pitch.alter && !(key in measureAcc)) {
     measureAcc[key] = pitch.alter;
@@ -196,7 +196,7 @@ export function accidentalDrawn(
   opensSystem = false,
 ): AccidentalDrawn {
   const print = ev.accidentalDisplay?.print;
-  // Lane 180: a tied-over note inside a system draws only what the score prints or the singer asked for.
+  // A tied-over note inside a system draws only what the score prints or the singer asked for.
   if (!opensSystem && tiedFromSamePitch(ev, measureAcc, prevMeasureAcc)) {
     advanceTiedOver(ev.pitch, measureAcc);
     noteSung(ev.pitch, measureAcc);
@@ -284,7 +284,7 @@ export function accidentalStateAtEndOf(
   }
   // The bar asked about carried no sung event at all, so it states nothing.
   if (carry.curMeasure !== measureIndex) return {};
-  // Lane 180: the last-note keys serve only the tie check inside the walk; the bar's stated signs are the answer.
+  // The last-note keys serve only the tie check inside the walk; the bar's stated signs are the answer.
   const { [LAST_POS]: _pos, [LAST_ALTER]: _alter, ...stated } = carry.measureAcc;
   return stated;
 }
@@ -298,7 +298,7 @@ export interface AccidentalCarry {
   prevMeasureAcc: Record<string, number>;
   /** The bar the carry currently stands in; -1 before the first. */
   curMeasure: number;
-  /** Lane 180: the first bar the carry stood in, the bar that opens the system a renderer draws. */
+  /** The first bar the carry stood in, the bar that opens the system a renderer draws. */
   firstMeasure?: number;
   /** N.192: the key in force at a bar. Where it names a different key from the carry's, the carry takes it and nothing carries across. */
   fifthsAt?: (measureIndex: number) => number;

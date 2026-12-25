@@ -1,5 +1,5 @@
 /**
- * CONTROLS STEPS ASIDE AFTER AN ARRIVAL (phone fixes, lane 148, fix 1; Dann 2026-12-14). Wherever the CONTROLS pull
+ * CONTROLS STEPS ASIDE AFTER AN ARRIVAL (phone fixes; Dann 2026-12-14). Wherever the CONTROLS pull
  * exists (`isMobile`), a real paste that changes the text, or a score read that succeeds, closes the drawer so the
  * open tab shows what arrived. Nothing closes on a failed read, on the desk, or on an edit that only looks like a
  * paste (autocorrect, a drop, undo and redo: all of them "whole" arrivals in `IntakeViews.svelte`'s `arrivalOf`).

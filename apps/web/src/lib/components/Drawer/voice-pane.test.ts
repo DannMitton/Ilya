@@ -7,7 +7,7 @@ import { CORE_VOWELS } from '$lib/voice/engine/sung';
 import type { Vowel } from '$lib/voice/engine/types';
 
 /**
- * Lane 162 (Dann 2026-12-16): a profile is hers once all seven core vowels are recorded; below seven the pane speaks for the voice type
+ * A profile is hers once all seven core vowels are recorded; below seven the pane speaks for the voice type
  * she chose. `core` is the number of core vowels recorded (the first `core` of the seven); `synthetic` the hard vowels not yet recorded.
  */
 const S = (usable: number, voiceType?: string, core = usable === 0 ? 0 : Math.min(usable, 7), synthetic: Vowel[] = []) => ({ usable, core: CORE_VOWELS.slice(0, core), voiceType, restWorkedOut: false, synthetic });
@@ -89,7 +89,7 @@ describe('the voice type control’s label', () => {
 	});
 });
 
-/** Lane 113 (brief A1 r2 item 1, DESK DEFAULT): the row keeps its name and shows the type as its state. Literals, so the pin does not share code with the function it pins. */
+/** The row keeps its name and shows the type as its state. Literals, so the pin does not share code with the function it pins. */
 describe('the voice type row: its name, and the type as its state', () => {
 	it('a chosen type: "Voice type", and the type at the right', () => {
 		expect(voiceTypeRowHeader({ voiceType: 'bass' }, 'en')).toEqual({ label: 'Voice type', status: 'Bass' });

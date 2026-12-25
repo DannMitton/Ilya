@@ -84,7 +84,7 @@ async function drawGreyscalePng(file: File): Promise<ArrayBuffer> {
 }
 
 /**
- * The longest side a photograph's ink is given, in pixels (lane 176, desk ask 2026-12-21). A phone
+ * The longest side a photograph's ink is given, in pixels (desk ask 2026-12-21). A phone
  * photograph is 12 megapixels (4032 x 3024), and the page held it whole several times over (the
  * decode, the canvas, its pixels, the PNG): the desk measured about 1.3 GB before the reader's
  * models arrived and 2.2 GB at the peak, and iPhone Safari reloads a tab that large. The reader
@@ -173,7 +173,7 @@ export async function greyscaleCanvasToPng(
 
 /**
  * A PHOTOGRAPH's ink: flattened to grey as `greyscaleCanvasToPng` does, then
- * set upright from its staff lines (lane 176, `page-orientation.ts`) before it
+ * set upright from its staff lines (`page-orientation.ts`) before it
  * is encoded. A phone held flat over a book writes the wrong orientation, or
  * none, and the reader cannot read a page lying on its side, or upside down.
  * Only whole quarter turns are made: levelling a small tilt as well lost 9 of

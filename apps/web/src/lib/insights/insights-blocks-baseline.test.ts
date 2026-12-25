@@ -1,6 +1,5 @@
 /**
- * The INSIGHTS byte baseline (lane 120, Step 0 item 8; brief
- * `docs/sessions/brief-code-insights-acoustic-events_r3_2026-12-08.md`).
+ * The INSIGHTS byte baseline.
  *
  * No INSIGHTS baseline existed: `melody/strophic-byte-baseline.test.ts` hashes MELODY. This test hashes the
  * list of blocks INSIGHTS paginates (`singerBlocks`, `singer-blocks.ts`) for every tracked one-verse
@@ -19,11 +18,11 @@
  *
  * LANE 148 (2026-12-14) retook the file for fix 4 (Dann's ruled line for a page with no measured voice): exactly the 426 `none`
  * hashes moved, and every other hash held.
- * STEP 1 (lane 120, 2026-12-09) retook the file after the build. Every (a) hash held; 24 (b) and 24 (c) hashes
+ * STEP 1 (2026-12-09) retook the file after the build. Every (a) hash held; 24 (b) and 24 (c) hashes
  * moved, each by added `event` blocks only (no comment left, none moved behind "more"). The Step 1 report lists
  * them with the added text. `LANE120_DUMP=<dir>` writes each key's blocks as JSON, for such a comparison.
  *
- * QUEUE ROW 130 (lane 142, 2026-12-14) retook the file. Every (a) hash held; 24 (b) and 10 (c) hashes moved, all in
+ * QUEUE ROW 130 (2026-12-14) retook the file. Every (a) hash held; 24 (b) and 10 (c) hashes moved, all in
  * acoustic-event notes: a question whose citation repeats the sentence before it prints it once (item D), each such
  * note carries `dashed`, and two (b) notes drop a placeholder sentence an earlier note had printed for the same
  * vowels. None of these voices types passaggi, so no note comment fires here: the explain-once change to the
@@ -157,7 +156,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	}
 
 	const commentNotes = noteConditions(analysisScore, adapted.snapshot, analyzed.events, { vowelForEvent: vowelResolver, barsFrom: sung.score }).notes;
-	// Lane 120 Step 1: the pane's own chain (`InsightsPane.svelte`, `commentRun`).
+	// The pane's own chain (`InsightsPane.svelte`, `commentRun`).
 	const run = commentsWithEvents({
 		notes: commentNotes,
 		profile: adapted.snapshot,

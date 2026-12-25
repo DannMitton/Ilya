@@ -21,7 +21,7 @@ declare global {
 		__ilyaStubNext?: StubOutcome[];
 		/** The room the stub's readiness reports (default `clear`); `marginal-snr` raises the room notice (N.199 Step 8, B2). */
 		__ilyaStubReadiness?: StubReadinessOutcome;
-		/** The stub session itself, for a browser test that reads `visitOpen` (N.203 lane 59 follow-up, fix 3). Development server only, like the switch. */
+		/** The stub session itself, for a browser test that reads `visitOpen`. Development server only, like the switch. */
 		__ilyaStubSession?: StubCaptureSession;
 	}
 }

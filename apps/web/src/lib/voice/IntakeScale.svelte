@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * ONE SCALED QUESTION of the intake (N.203 lane 61, Step 1; it was the `scale` snippet in `InsightsIntake.svelte`). Drawn by both stations:
+	 * ONE SCALED QUESTION of the intake. Drawn by both stations:
 	 * the five questions on how the voice is doing in "Describe your voice", the acoustics question in "What INSIGHTS shares, and how".
 	 *
 	 * RATIFIED by Dann 2026-09-25 (N.172, `docs/sessions/draft-n172-intake-survey_r1_2026-09-24.md`): each question is one radio group, points 1

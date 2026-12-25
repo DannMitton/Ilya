@@ -23,13 +23,13 @@ const ENTRIES = [
 
 describe('the two version entries', () => {
 	for (const e of ENTRIES) {
-		// Lane 132: the Drawer draws the GUIDE's contents from lib/guide-outline.ts, and outline r3 seats both entries in
+		// The Drawer draws the GUIDE's contents from lib/guide-outline.ts, and outline r3 seats both entries in
 		// the back matter's "Version and citation" chapter.
 		it(`${e.id}: one h4 in each half of the GUIDE, in the outline the Drawer draws, under guide-release`, () => {
 			for (const lang of ['en', 'fr'] as const) {
 				expect(halves[lang].split(`<h4 id="${e.id}">`).length - 1, lang).toBe(1);
 			}
-			// Lane 136: the Drawer draws GUIDE_TOC, the outline less the opening (which QuickStarts reaches).
+			// The Drawer draws GUIDE_TOC, the outline less the opening (which QuickStarts reaches).
 			expect(drawer).toContain('{#each GUIDE_TOC as node (node.id)}');
 			expect(GUIDE_TOC.map((n) => n.id)).toContain('guide-release');
 			expect(guideParents(e.id)).toEqual(['guide-release']);
@@ -39,7 +39,7 @@ describe('the two version entries', () => {
 		it(`${e.id}: the contents label is the heading, word for word, in both languages`, () => {
 			expect(t(e.key, 'en')).toBe(e.en);
 			expect(t(e.key, 'fr')).toBe(e.fr);
-			// Lane 201: the heading sets the name in italics, as the contents list does when it draws the label.
+			// The heading sets the name in italics, as the contents list does when it draws the label.
 			const heading = (label: string) => `<h4 id="${e.id}">${label.replace('Ilya', '<em>Ilya</em>')}</h4>`;
 			expect(halves.en).toContain(heading(e.en));
 			expect(halves.fr).toContain(heading(e.fr));

@@ -1,5 +1,5 @@
 /**
- * Lane 159: the word card for a word-initial ⟨и⟩ read [ɨ] after a hard final across the word boundary (Grayson 2012,
+ * The word card for a word-initial ⟨и⟩ read [ɨ] after a hard final across the word boundary (Grayson 2012,
  * pp. 38, 102-103, 131, 254-255). Both lines RULED by Dann 2026-12-16 (EN 03:31 and 03:37 UTC, FR 03:38 and 03:39 UTC),
  * pinned verbatim by code point: the French has a no-break space (U+00A0) before the colon and none before the semicolon.
  * Ilya is plain, not italic, on the card (Dann 2026-12-16 03:39 UTC: the text also goes into the Report email).

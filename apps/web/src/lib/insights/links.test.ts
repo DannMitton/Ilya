@@ -9,7 +9,7 @@ import { noScoreBlocks, notesBlock } from './singer-blocks';
 import { isGenericMethodKey, methodLineKey } from './identity';
 import type { InsightsLinks } from './links';
 
-/* N.203 lane 61, Step 3: L1 on the notes block. Built words (`calib.pane.door.insights`), no new key. */
+/* L1 on the notes block. Built words (`calib.pane.door.insights`), no new key. */
 const draw = (language: 'en' | 'fr', links?: { shares?: () => void }) =>
 	render(SingerBlock, { props: { block: notesBlock('Method: the line.', null, language), language, width: 600, links } as never }).body;
 

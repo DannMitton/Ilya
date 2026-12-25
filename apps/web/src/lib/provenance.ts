@@ -102,7 +102,7 @@ const SPOT_RECONSTITUTION = 'spot-reconstitution';
 export const TEMPO_ESTIMATED = 'tempo-estimated';
 
 /**
- * Lane 149: the circled T after a French gloss that Ilya machine-translated
+ * The circled T after a French gloss that Ilya machine-translated
  * (`gloss-sigil.ts`). Not a stress source, so not in `LEGEND_ORDER`; read from
  * each word's `glossMachine` and the page's resolved glosses. The singer's own
  * gloss carries the torso, so it adds the existing `user-override` entry.
@@ -137,7 +137,7 @@ const PROVENANCE_ICONS: Record<string, string> = {
 	[SPOT_RECONSTITUTION]: 'R',
 	/* A text character like `ё`, not a drawing (row 48). */
 	[TEMPO_ESTIMATED]: '\u2248',
-	/* Drawn, ring and T together, by `GlossSigil.svelte` (lane 149). */
+	/* Drawn, ring and T together, by `GlossSigil.svelte`. */
 	[MACHINE_TRANSLATION]: 'T',
 };
 
@@ -179,7 +179,7 @@ export function buildProvenanceLegend(
 	/** Row 48: the page prints the ≈ sigil beside a tempo Ilya estimated. Absent prints none. */
 	tempoEstimated = false,
 	/**
-	 * Lane 149: the page's resolved glosses (`resolvedGlosses`, keyed `lineIndex-wordIndex`), so the
+	 * The page's resolved glosses (`resolvedGlosses`, keyed `lineIndex-wordIndex`), so the
 	 * gloss-end sigils the page prints (the circled T, the torso) are decoded. Absent: the
 	 * dictionary's glosses alone, so only the T can be seen.
 	 */
@@ -228,7 +228,7 @@ export function buildProvenanceLegend(
 		}
 	}
 
-	/* THE GLOSS SCAN (lane 149). Like the spot scan it sits outside the clitic and
+	/* THE GLOSS SCAN. Like the spot scan it sits outside the clitic and
 	   stressIndex skip, since `WordStack` prints the gloss-end sigil for any word it
 	   renders, and it keeps `VerseLine`'s Cyrillic test. The predicate is the one
 	   `WordStack` draws with (`glossSigilFor`), so the legend cannot decode a mark the

@@ -33,7 +33,7 @@ export const BOZEMAN_FR2_HZ = { low: 698.46, high: 2349.32 } as const;
 export const EXTRACTOR_FR1_HZ = { low: 150, high: 1200 } as const;
 export const EXTRACTOR_FR2_HZ = { low: 500, high: 3000 } as const;
 /**
- * How far a reading may push the chart past those limits. The path picker, the default since lane 64, can read an fR2 above
+ * How far a reading may push the chart past those limits. The path picker, the default, can read an fR2 above
  * 3,000 Hz, as a high [i] may be: it keeps one while an envelope peak at 3,500 Hz or less stands within 30 percent of it
  * (`path-extract.ts` `PEAK_RANGE`, `T2`), so 5,000 Hz is its top. The others are JUDGEMENTS with the same room.
  */
@@ -82,7 +82,7 @@ function held(view: View, points: readonly ChartPoint[], padU: number, padV: num
  * The full view: every zone, every placeholder, every reading of this voice, with a margin; fR2 held to Bozeman's F5 to
  * D7 wherever the data allow (an edge the data pass is not held back), and beyond the usual limits only for a reading there.
  *
- * THE FLOOR (lane 106, item 1a; DESK DEFAULT in the brief): with no zone to frame, the view is never narrower than the extractor's own
+ * THE FLOOR (DESK DEFAULT in the brief): with no zone to frame, the view is never narrower than the extractor's own
  * ranges, let out for a reading beyond them, so every sung dot is in view, and one dot is never stretched to the
  * frame (with no zones, one sung dot gave a view about half a semitone wide). The test is on the zones handed in, never on a voice type.
  */

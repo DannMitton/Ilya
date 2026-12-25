@@ -1,5 +1,5 @@
 /**
- * THE GEMINATE TOGGLE: every long consonant written one way, doubled [tt] or with a length mark [tː] (lane 161).
+ * THE GEMINATE TOGGLE: every long consonant written one way, doubled [tt] or with a length mark [tː].
  *
  * Grayson writes a long consonant either way: "a doubled symbol and a length mark" carry the same message (p. 226). Ilya's
  * default is the doubled symbol; the toggle in CONTROLS (IPA) writes the length mark. Dann's ruling (2026-12-03, OPEN.md):

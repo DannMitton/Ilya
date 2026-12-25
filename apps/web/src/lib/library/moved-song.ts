@@ -1,5 +1,5 @@
 /**
- * moved-song.ts: one identity for a song that moves in from the fallback (lane 204).
+ * moved-song.ts: one identity for a song that moves in from the fallback.
  *
  * A tab whose library will not open keeps its song in localStorage (`driver.ts`) and goes
  * on saving there after a normal tab has moved the song into the library. Each move used

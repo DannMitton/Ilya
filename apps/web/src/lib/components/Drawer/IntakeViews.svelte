@@ -232,7 +232,7 @@
 			el.setSelectionRange(at, at);
 		}
 		inputViews.edited();
-		noteInput(e, text, value); // lane 148 fix 1: a real paste closes CONTROLS on a phone
+		noteInput(e, text, value); // A real paste closes CONTROLS on a phone
 		if (view === 'poem') onpoemedit(value, arrivalOf(e));
 		else oninput(value, arrivalOf(e));
 	}

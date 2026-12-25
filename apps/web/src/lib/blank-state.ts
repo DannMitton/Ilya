@@ -1,5 +1,5 @@
 /**
- * THE BLANK STATES OF TEXT, MELODY, AND INSIGHTS: the words' plumbing (lane 78).
+ * THE BLANK STATES OF TEXT, MELODY, AND INSIGHTS: the words' plumbing.
  *
  * One component draws all three pages' blank state (`BlankState.svelte`), so they cannot drift apart again. This file holds the two
  * pure pieces that component and the panes share, so they are testable without a browser:

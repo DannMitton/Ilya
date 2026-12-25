@@ -1,5 +1,5 @@
 /**
- * The words of the acoustic-event notes (lane 120; brief r3, "The cue register"). Every English line of the register
+ * The words of the acoustic-event notes (brief r3, "The cue register"). Every English line of the register
  * is RULED by Dann (2026-12-08 15:23 to 15:40 Toronto) and lives in `i18n.ts` under `insights.event.*`, one key per
  * line, so a later revision touches strings and tests only. The French is the desk's DRAFT, NOT RULED.
  *
@@ -133,7 +133,7 @@ function placeholderVowelsOf(places: readonly Place[], i: EventPageInputs): stri
 
 function placeholderOf(places: readonly Place[], i: EventPageInputs): string | undefined {
 	const vowels = placeholderVowelsOf(places, i);
-	// Lane 162 (C9 retired): a voice-type view says it once, in its lede (C1).
+	// A voice-type view says it once, in its lede (C1).
 	if (vowels.length === 0 || i.generic) return undefined;
 	if (vowels.length === 1) return fill(t('placeholder.comment', i.language), { vowel: `[${vowels[0]}]` });
 	return fill(t('placeholder.event.many', i.language), { vowels: vowelList(vowels, i.language) });

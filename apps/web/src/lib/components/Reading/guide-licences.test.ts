@@ -44,7 +44,7 @@ describe('GUIDE, Licences: the Texts paragraph names the poem sources', () => {
 	});
 });
 
-/* The licence notice (RATIFIED by Dann 2026-12-07 22:06 EN, 22:08 FR; brief-code-licence-notice-in-the-guide_r2, lane 116). The AGPL's Appropriate Legal
+/* The licence notice (RATIFIED by Dann 2026-12-07 22:06 EN, 22:08 FR; brief-code-licence-notice-in-the-guide_r2). The AGPL's Appropriate Legal
    Notices: the copyright, permission to share, the no-warranty statement, and how to view the licence and the source. Pinned whole, character for character,
    and followed directly by the paragraph's kept sentence. "version 3" takes a literal U+00A0 in both languages, never an entity. */
 describe('GUIDE, Licences: the licence notice', () => {

@@ -13,7 +13,7 @@ describe('fix 10: the VOICE first screen', () => {
 		expect(ilyaItalic('*Ilya* already')).toBe('*Ilya* already');
 		expect(ilyaItalic('Ilyas')).toBe('Ilyas');
 		for (const lang of ['en', 'fr'] as const)
-			expect(italicRuns(ilyaItalic(t('calib.welcome.lede', lang))).filter((r) => r.title).map((r) => r.text)).toEqual(['Ilya', 'Ilya', 'Ilya', 'Ilya']); // lane 162: A1 adds two sentences that name Ilya; lane 173 adds one more
+			expect(italicRuns(ilyaItalic(t('calib.welcome.lede', lang))).filter((r) => r.title).map((r) => r.text)).toEqual(['Ilya', 'Ilya', 'Ilya', 'Ilya']); // A1 adds two sentences that name Ilya; lane 173 adds one more
 	});
 	it('the choice comes before Begin on every screen: the touch-only order rule is gone', () => {
 		expect(read('./voice/VoiceTypeFirst.svelte')).not.toMatch(/order:\s*1/);

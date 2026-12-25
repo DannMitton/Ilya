@@ -1,7 +1,5 @@
 /**
- * Four slips homr makes in a bar that does not add up, put right from the page before the singer sees it (lane 195; Dann,
- * 2026-12-24: Ilya "repairs what it safely can and flags the rest for an internal review and resolution before known
- * errors reach the singer").
+ * Four slips homr makes in a bar that does not add up, put right from the page before the singer sees it (Dann, 2026-12-24: Ilya "repairs what it safely can and flags the rest for an internal review and resolution before known errors reach the singer").
  *
  * 1. **A sign read as a note.** A note longer than the whole bar cannot stand in it. homr reads a turn (∽) printed after a
  *    notehead as a whole note in a second voice (Varlamov, «Скажи, зачем?», bar 17, 3/8), and the bracket of a triplet as

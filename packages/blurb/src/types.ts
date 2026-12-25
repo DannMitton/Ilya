@@ -81,9 +81,9 @@ export interface TranscriptionFeatures {
   silent?: boolean;
   deletionCluster?: boolean;
   voicingAssimilation?: boolean;
-  /** The voiced obstruent that voices this consonant (lane 166). */
+  /** The voiced obstruent that voices this consonant. */
   voicingTrigger?: string;
-  /** Lane 166: the agent's letter(s) when its sound merged into a cluster entry (ться). */
+  /** The agent's letter(s) when its sound merged into a cluster entry (ться). */
   voicingTriggerLetter?: string;
   triggerLetter?: string;
   /** On ⟨ъ⟩: the prefix's final в, с, or з, softened across the sign (Grayson p. 193); lane 166. */

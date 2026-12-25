@@ -66,9 +66,9 @@ function scoreOf(...events: VocalLineEvent[]): ParsedScore {
 
 const resolveA: VowelResolver = () => 'a';
 /**
- * LANE 162: a voice is personal once all seven core vowels are recorded (`voice/engine/sung.ts`, `isPersonal`); below that the values are those of a
+ * A voice is personal once all seven core vowels are recorded (`voice/engine/sung.ts`, `isPersonal`); below that the values are those of a
  * voice with nothing recorded. These tests are about how a reading maps to a number, so each starts from a full set of the seven core vowels (a bass's,
- * Mitton 2020 Table 5.3) and changes what it is about. (The name CORE6 is kept from lane 67.) `personal(over)` is that set with `over` laid on it.
+ * Mitton 2020 Table 5.3) and changes what it is about. (The name CORE6 is kept.) `personal(over)` is that set with `over` laid on it.
  */
 const CORE6 = {
 	i: formantF2(296, 1705, 'clear'), e: formantF2(381, 1532, 'clear'), ɛ: formantF2(577, 1311, 'clear'),
@@ -113,7 +113,7 @@ describe('buildVoiceProfileSnapshot mapping', () => {
 		expect(completeness.formants).toBe(true);
 	});
 
-	// Lane 66, Step 5 (Dann 2026-11-13, `docs/memory/PRODUCT.md`): the verdict describes a reading and never
+	// (Dann 2026-11-13, `docs/memory/PRODUCT.md`): the verdict describes a reading and never
 	// excludes it. It replaces §B.4 (2026-07-15), which excluded the number the guard judged implausible: every sung
 	// reading counts as a kept one does.
 	it('uses a reading the plausibility guard judged implausible, as it uses a kept one', () => {
@@ -148,7 +148,7 @@ describe('buildVoiceProfileSnapshot mapping', () => {
 		expect(completeness.formants).toBe(true);
 	});
 
-	// A reading the guard never judged (no `plausibility` field) counts like any other, inside the union window and outside it (lane 66, Step 5; lane 67 removed the judging).
+	// A reading the guard never judged (no `plausibility` field) counts like any other, inside the union window and outside it (lane 67 removed the judging).
 	it('uses a reading the guard never judged inside the union window and outside it', () => {
 		const { snapshot } = buildVoiceProfileSnapshot(
 			personal({
@@ -167,7 +167,7 @@ describe('buildVoiceProfileSnapshot mapping', () => {
 	it('derives [ɨ] and [ɪ] from an unjudged [i] the union window fails, as it does from one that passes (lane 66, Step 5)', () => {
 		const anchors = { u: formantF2(320, 800, 'clear'), e: formantF2(450, 1900, 'clear') };
 		const judged = buildVoiceProfileSnapshot(personal({ ...anchors, i: formantF2(1063, 2250, 'clear') }), undefined).snapshot;
-		// Lane 162: synthesized from the median of her ratios, so one outlying [i] does not carry [ɨ] with it.
+		// Synthesized from the median of her ratios, so one outlying [i] does not carry [ɨ] with it.
 		expect(own(judged)['ɨ'] / 404).toBeLessThan(1.1);
 		expect(own(judged)['ɪ']).toBeGreaterThan(0);
 		// An honest 300 Hz anchors both too: the verdict gates nothing, and the number follows the reading.
@@ -404,7 +404,7 @@ describe('derived vowels reach the forecast (N.109)', () => {
 	const I = anchor(300, 2200);
 	const U = anchor(350, 850);
 
-	// Lane 162: an unsung hard vowel is synthesized (Barreda and Nearey 2018): the reference value times her speaker scale, the median of her
+	// An unsung hard vowel is synthesized (Barreda and Nearey 2018): the reference value times her speaker scale, the median of her
 	// seven core ratios to the reference (`engine/synthesis.ts`). CORE6 is the reference's own core, so a scale of 1 gives the reference.
 	it('with no sung ɨ, fR1.ɨ is the reference value times her speaker scale (lane 162)', () => {
 		const { snapshot, completeness } = buildVoiceProfileSnapshot(personal(), undefined);

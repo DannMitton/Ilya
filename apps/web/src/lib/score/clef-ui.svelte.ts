@@ -45,7 +45,7 @@ export class ClefUi {
 		this.#voiceType = voiceType;
 	}
 
-	/** The label of a choice: "for your range" names the voice type where no range is typed (lane 180). */
+	/** The label of a choice: "for your range" names the voice type where no range is typed. */
 	labelKey = (c: ClefChoice): string => (c === 'range' && this.reading.basis === 'voiceType' ? 'octave.toForVoiceType' : CLEF_CHOICE_KEY[c]);
 
 	get choice(): ClefChoice {

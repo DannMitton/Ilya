@@ -1,5 +1,5 @@
 /**
- * Restoring ⟨ё⟩ where a text prints ⟨е⟩ (lane 160).
+ * Restoring ⟨ё⟩ where a text prints ⟨е⟩.
  *
  * Russian texts usually print ⟨е⟩ for ⟨ё⟩. When the printed word is not in
  * the dictionary, `lookupStress` tries each ⟨е⟩ as ⟨ё⟩ and takes the first

@@ -265,7 +265,7 @@ export function repertoireStateLine(songCount: number, language: Language): stri
 }
 
 /**
- * How many songs REPERTOIRE's closed line counts (lane 158; Dann 2026-12-15). The list always draws the open song, but a
+ * How many songs REPERTOIRE's closed line counts (Dann 2026-12-15). The list always draws the open song, but a
  * new tab's open song is a blank placeholder that was never stored: it is not counted until it has words (or a score), so
  * a new tab's line says nothing.
  */

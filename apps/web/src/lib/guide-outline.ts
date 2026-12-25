@@ -1,5 +1,5 @@
 /**
- * THE GUIDE'S OUTLINE (lane 132, 2026-12-10): the one place the GUIDE's table of contents is written. Drawer.svelte
+ * THE GUIDE'S OUTLINE (2026-12-10): the one place the GUIDE's table of contents is written. Drawer.svelte
  * draws the list from this tree, and the parents, the chevrons, and the open-on-arrival set all derive from it, so a
  * section added to GuideContent.svelte is added here once, in its place. `guide-outline.test.ts` holds the two
  * together: in each language branch of GuideContent.svelte the outline's ids appear in this order, and a label
@@ -25,7 +25,7 @@ export interface GuideNode {
 }
 
 export const GUIDE_OUTLINE: readonly GuideNode[] = [
-	// Lane 136: the opening. Its heading is visually hidden and the table of contents leaves it out, because
+	// The opening. Its heading is visually hidden and the table of contents leaves it out, because
 	// QuickStarts lands on the same screen (Dann, 2026-12-11: the QuickStarts are the front door).
 	{ id: 'guide-start', en: 'Start here', fr: 'Commencer ici', toc: false },
 	{ id: 'guide-quickstarts', en: 'QuickStarts', fr: 'Démarrages rapides', children: [
@@ -37,7 +37,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 	] },
 	{ id: 'guide-howdo', en: 'How do I…', fr: 'Comment…', children: [
 		{ id: 'guide-do-around', en: 'Find your way around', fr: 'S’y retrouver', children: [
-			// Lane 136: Start here's map moved here, first, keeping its id (guide-anchors.ts lands two old anchors on it).
+			// Start here's map moved here, first, keeping its id (guide-anchors.ts lands two old anchors on it).
 			{ id: 'guide-start-map', en: 'Where things live', fr: 'Où trouver quoi' },
 			{ id: 'guide-do-switch-language', en: 'Switch language', fr: 'Changer de langue' },
 			{ id: 'guide-do-controls', en: 'Open and close CONTROLS', fr: 'Ouvrir et fermer LES COMMANDES' },

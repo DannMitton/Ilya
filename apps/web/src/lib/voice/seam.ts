@@ -1,5 +1,5 @@
 /**
- * THE SEAM between the VOICE pane at rest and the wizard that holds the voices (N.203 lane 60, Step 1; plan r4 section 7.1, option B).
+ * THE SEAM between the VOICE pane at rest and the wizard that holds the voices.
  *
  * The voices and every write to them live in `CalibrationWizard.svelte` (`store`). The wizard is mounted whenever Studio is up, so the
  * page can hand the pane one published object and one request. Pure, so the rules are tested here and the wizard (at its line ceiling)
@@ -12,7 +12,7 @@ import type { Pitch } from '@ilya/score-parser';
 import type { assignToVoice } from './profileStore';
 
 /**
- * What the page asks the wizard. `record` and `summary` are the pane's doors. `leave` (N.203 lane 61) is a link pressed over the takeover
+ * What the page asks the wizard. `record` and `summary` are the pane's doors. `leave` is a link pressed over the takeover
  * ("Add your range", L1, L6): the wizard answers it by calling `onLeave`, never by landing on a screen, from every screen of the takeover.
  * "sing" is not a name here: it is the modal part of a take only (Dann 2026-11-16 01:13).
  */
@@ -31,7 +31,7 @@ export interface VoiceRequest {
 /** The singer's own answers the wizard saves on every change (`setOwn`): the voice type, its finer label, her own words, the INSIGHTS intake. */
 export type OwnAnswers = Parameters<typeof assignToVoice>[1];
 
-/** The six notes of "Describe your voice" (it was private to the wizard; N.203 lane 61, Step 1). */
+/** The six notes of "Describe your voice" (it was private to the wizard). */
 export type CharacteristicField =
 	| 'rangeLow'
 	| 'rangeHigh'
@@ -72,7 +72,7 @@ export function landingFor(kind: OpenKind, hasReadings: boolean): Landing {
  * screen is showing. A request from rest is never refused: the pane is not on screen beside the takeover. A refused request is dropped,
  * never answered later; nothing moves by itself after a take.
  *
- * `leave` is never refused (lane 201). It was dropped over the capture screen, so INSIGHTS' "Add your range" did nothing at all when
+ * `leave` is never refused. It was dropped over the capture screen, so INSIGHTS' "Add your range" did nothing at all when
  * pressed there. It is the ← Back button's own act, and as safe: a take in progress ends, the takeover is put away as it stands, and
  * the vowels recorded so far are there when the singer returns.
  */

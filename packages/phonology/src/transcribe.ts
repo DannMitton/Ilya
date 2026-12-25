@@ -369,7 +369,7 @@ function readConsonant(r: WordReading, char: string, index: number): Pick<Transc
 /**
  * Divide the word's IPA into its syllables again after voicing, which reaches across them (the кз of вок-зал). Every change so far
  * swaps a sound for one of the same length (d → t, ts → dz), so the split is by length: a count of segments drifts where [t] + [s]
- * re-parses as one [ts] (подсказка, lane 169). By segments only if the length moved.
+ * re-parses as one [ts] (подсказка). By segments only if the length moved.
  */
 function resplit(ipa: string, syllables: SyllableData[]): void {
   const flat = ipa.replace(/ˈ/g, '');

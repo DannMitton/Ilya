@@ -1,5 +1,5 @@
 /**
- * THE TEST FRY'S LINE (lane 170, out of `CalibrationWizard.svelte`, which is at its size ceiling). The clock behind the Quiet, Breathe, Fry line on
+ * THE TEST FRY'S LINE (out of `CalibrationWizard.svelte`, which is at its size ceiling). The clock behind the Quiet, Breathe, Fry line on
  * the Getting ready screen: how far through the current part (`within`), the dots lit on Breathe (`beatsLit`), and the count-in's clicks. It owns
  * no step: the wizard says when each part begins.
  *

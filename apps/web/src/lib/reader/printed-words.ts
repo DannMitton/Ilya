@@ -1,5 +1,5 @@
 /**
- * The words a typeset PDF holds as text (lane 195).
+ * The words a typeset PDF holds as text.
  *
  * A PDF made by a notation program carries its lyrics as text objects, each syllable with its place on the page, so the words
  * need not be read back from the picture of them. Rachmaninov, «Не пой, красавица» (IMSLP99878): the picture gave «ру-зи-и»

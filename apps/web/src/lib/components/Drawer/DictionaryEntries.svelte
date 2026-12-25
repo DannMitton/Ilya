@@ -9,8 +9,7 @@
 	import { chosenReading } from '$lib/text/reading-choice';
 
 	/**
-	 * THE WORD CARD'S DICTIONARY LIST: each reading of the word, and each reading's meanings (lane 183; the list lived in
-	 * `InspectorPanel.svelte` until then).
+	 * THE WORD CARD'S DICTIONARY LIST: each reading of the word, and each reading's meanings (the list lived in `InspectorPanel.svelte` until then).
 	 *
 	 * N.14b: with more than one reading, a reading's headword is the control that chooses it. Its stress re-runs the
 	 * pipeline, so the vowels reduce to it and the gloss follows: го́ре is ˈɡorʲɪ where горе́ is ɡɑˈrʲɛ.
@@ -73,7 +72,7 @@
 					aria-current={ei === chosen ? 'true' : undefined}
 					onclick={() => ei !== chosen && onchoose?.(ei)}
 				>
-					<!-- Words rather than an `aria-label`, so the headword keeps its Russian voice (lane 192). -->
+					<!-- Words rather than an `aria-label`, so the headword keeps its Russian voice. -->
 					<span class="sr-only">{t('inspector.dictChoose', language)}</span>
 					{@render head()}
 				</button>

@@ -1,7 +1,6 @@
 <script lang="ts">
 	/**
-	 * "DESCRIBE YOUR VOICE" (N.203 lane 61, Step 1): the first half of what was `InsightsIntake.svelte` joined to the characteristics screen of
-	 * the takeover (`CalibrationWizard.svelte`, retired at Step 2). Dann 2026-11-15 20:03: "in Voice there is a whol intakle apparatus for
+	 * "DESCRIBE YOUR VOICE": a station of the VOICE pane. Dann 2026-11-15 20:03: "in Voice there is a whol intakle apparatus for
 	 * self-reposted voice qualities. We need that in our plan." No microphone, no recorded vowel, nothing to submit: every answer saves as it
 	 * changes.
 	 *

@@ -1,5 +1,5 @@
 /**
- * N.204 lane 125, step 6 (entry 2, defects N204-n-D1 and D8): a word before an
+ * A word before an
  * ellipsis, in parentheses, or in curly quotation marks keeps its stress.
  *
  * The word-ending mark sets had lost their curly quotation marks, and the

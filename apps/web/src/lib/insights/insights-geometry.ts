@@ -1,6 +1,5 @@
 /**
- * WHERE A CLOSED DISCLOSURE LANDS, AND WHAT IT COSTS THE PAGE IT LANDS ON (lane 80, QUEUE row 202; Dann 2026-11-21: one frame for the content of TEXT, MELODY,
- * and INSIGHTS, so the clear space above the footer is the frame's `HEADER_GAP` and no longer INSIGHTS' own 40).
+ * WHERE A CLOSED DISCLOSURE LANDS, AND WHAT IT COSTS THE PAGE IT LANDS ON (QUEUE row 202; Dann 2026-11-21: one frame for the content of TEXT, MELODY, and INSIGHTS, so the clear space above the footer is the frame's `HEADER_GAP` and no longer INSIGHTS' own 40).
  *
  * "N more observations" and "Show keys that reach higher" are SCREEN-ONLY and closed by default. A closed one is never a block of its own to the paginator
  * (`printed` leaves it out); it rides on the page with the part of the block before it that ends that block. Until this lane that cost was paid out of a 40 px

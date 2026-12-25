@@ -8,7 +8,7 @@
 
 <script lang="ts">
 	/**
-	 * THE REPORT PANEL (lane 167, 2026-12-18). Report on a word's card, after an INSIGHTS observation, and in the
+	 * THE REPORT PANEL (2026-12-18). Report on a word's card, after an INSIGHTS observation, and in the
 	 * GUIDE's privacy statement opens this panel inside Ilya instead of handing a `mailto:` straight to the browser.
 	 * Dann's test (2026-12-17): Chrome passed the link to a mail service that demanded an account, and the old body's
 	 * instruction line was real text that his typing ran into. Here the box has a TRUE placeholder that disappears

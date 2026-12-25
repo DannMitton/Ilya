@@ -1,6 +1,5 @@
 /**
- * WHAT THE TEST FRY SAYS (N.203 lane 60, Step 4; Dann 2026-11-16 00:31 to 00:35: "Ilya is accepting anything as that test input", "I was silent
- * during the green abr. SUffling of clothes and hands"). One pure function from a finished run to one of four outcomes, so the verdict is tested
+ * WHAT THE TEST FRY SAYS (Dann 2026-11-16 00:31 to 00:35: "Ilya is accepting anything as that test input", "I was silent during the green abr. SUffling of clothes and hands"). One pure function from a finished run to one of four outcomes, so the verdict is tested
  * without mounting the wizard (the tree has no DOM test environment).
  *
  * THE RULE: accept only when `fryHeard === true` AND `fryAccepted === true`. `fryAccepted` is the detector's own verdict, the same one the

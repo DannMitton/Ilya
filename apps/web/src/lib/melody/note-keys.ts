@@ -12,7 +12,7 @@
  *   `spokenPitchLabel`, `loupe.rest`).
  * - Enter or Space takes the note and opens the Loupe, as a tap does, and focus moves into the Loupe.
  * - When the Loupe closes, Escape included, focus comes back to the note the Loupe last held.
- * - A screen reader's press (a click with no pointer, lane 178) counts as Enter.
+ * - A screen reader's press (a click with no pointer) counts as Enter.
  *
  * ArrowUp and ArrowDown are not claimed: with a note taken they change its pitch (`correction-keys.ts`),
  * and they must keep doing that wherever focus stands. ArrowLeft and ArrowRight on a focused note stop
@@ -77,7 +77,7 @@ const CYRILLIC = /[\u0400-\u04FF]/;
 const GLYPH = /[\uE000-\uF8FF]|&#x[Ee][0-9A-Fa-f]{3};|&#x[Ff][0-8][0-9A-Fa-f]{2};/;
 
 /**
- * Lane 172 (screen-reader pass): a `<text>` that draws only notation glyphs (clefs, noteheads, flags, rests,
+ * A `<text>` that draws only notation glyphs (clefs, noteheads, flags, rests,
  * accidentals) is hidden from assistive technology. A screen reader has nothing to say for a private-use
  * code point, so it read blanks or "unknown" between the named notes. Lyrics and bar numbers stay readable.
  */
@@ -85,7 +85,7 @@ export function hideGlyphs(svg: string): string {
 	return svg.replace(/<text(?![^>]*aria-hidden)([^>]*)>([^<]*)<\/text>/g, (whole, attrs: string, body: string) => {
 		const glyphsOnly = body.trim() !== '' && [...body.replace(/&#[^;]+;/g, (e) => (GLYPH.test(e) ? '' : e))].every((c) => GLYPH.test(c) || /\s/.test(c));
 		if (glyphsOnly) return `<text aria-hidden="true"${attrs}>${body}</text>`;
-		// Lane 192: a sung syllable is Russian, so a screen reader changes voice for it.
+		// A sung syllable is Russian, so a screen reader changes voice for it.
 		return CYRILLIC.test(body) && !/\slang=/.test(attrs) ? `<text lang="ru"${attrs}>${body}</text>` : whole;
 	});
 }
@@ -142,7 +142,7 @@ export function createNoteKeys(root: HTMLElement, d: NoteKeysDeps) {
 		e.preventDefault();
 		e.stopPropagation();
 	};
-	/* Lane 178 (Dann's VoiceOver walk, 2026-12-21): VoiceOver presses a note with VO + Space, which arrives as a
+	/* VoiceOver presses a note with VO + Space, which arrives as a
 	   click and never as Enter, so the Loupe opened with no note to come back to and Escape left focus on the window.
 	   A click with no pointer behind it (`detail` 0: a screen reader's press, or a keyboard's) is the keyboard's way
 	   in too: it takes the note, opens the Loupe, and moves focus into it, as Enter does. A pointer's click changes nothing. */

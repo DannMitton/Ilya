@@ -174,7 +174,7 @@ export const LEGACY_KEYS = {
 } as const;
 
 /**
- * Everything about the song that the six keys have no place for (lane 185): POEM, the
+ * Everything about the song that the six keys have no place for: POEM, the
  * glosses on it, word marks, the chosen key, the tempo, and whatever `SongRecord` gains
  * next. One JSON object, so a new field needs no work here. Written only while there is
  * such work, so a song without any leaves exactly the six keys. An older Ilya never
@@ -187,7 +187,7 @@ export const SONG_KEYS = [
 	LEGACY_KEYS.poem, LEGACY_KEYS.metadata, LEGACY_KEYS.fromScore, LEGACY_KEYS.glosses, LEGACY_KEYS.pairings, SONG_REST_KEY,
 ] as const;
 
-/** Which refused tab's song the keys hold (lane 204, `moved-song.ts`), with a seal over what they said when it was signed. */
+/** Which refused tab's song the keys hold (`moved-song.ts`), with a seal over what they said when it was signed. */
 export const LINEAGE_KEY = 'ilya:songLineage';
 
 /** FNV-1a over the keys' stored strings. An older Ilya writes the keys and not the signature, and then the seal is broken. */

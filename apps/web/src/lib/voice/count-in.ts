@@ -1,6 +1,6 @@
 /**
  * The take's first eight seconds, before the fry: Breathe (2 s, silent), Sing (4 s, four soft ticks), Shape (2 s, silent). Then the fry
- * begins and the session listens. N.203 lane 59 Step 3, replacing the sung count of 2026-09-30 ("Three. Two. One.", then a 3 s pause).
+ * begins and the session listens.
  *
  * Dann's words: 2026-11-15 18:54, "Can the Breath and Keep the shape segments be the same shorter length while the Sing and Fry match a
  * lottle longer?" (DESK DEFAULT 2, 4, 2, 4 s); 2026-11-16 00:42, "The three two one coun tdown is misleading" (the spoken count leaves the
@@ -41,7 +41,7 @@ export function runCountIn(onStep: (step: CountInStep) => void, after: (ms: numb
 }
 
 /**
- * THE TEST FRY'S COUNT-IN (lane 170; Dann 2026-12-19 19:03 UTC: "a visual warning and maybe a click countdown"). Breathe (`READINESS_PREP_MS`,
+ * THE TEST FRY'S COUNT-IN (Dann 2026-12-19 19:03 UTC: "a visual warning and maybe a click countdown"). Breathe (`READINESS_PREP_MS`,
  * 3.0 s) carries three soft clicks, one at the start of each of its seconds, and three dots on the line that light with them. The fry begins on
  * the fourth beat, which has no click, so no click lands in the window the engine measures. The count is unspoken and unnumbered (the spoken
  * "Three. Two. One." left the takes on 2026-11-16 as misleading).

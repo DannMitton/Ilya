@@ -1,5 +1,5 @@
 /**
- * LANE 78: THE BLANK STATES OF TEXT, MELODY, AND INSIGHTS (brief `docs/sessions/brief-code-lane78-blank-states_r3_2026-11-21.md`, step 6).
+ * THE BLANK STATES OF TEXT, MELODY, AND INSIGHTS (brief `docs/sessions/brief-code-lane78-blank-states_r3_2026-11-21.md`, step 6).
  *
  * The words are `docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`, with its correction block of 2026-11-20. The pages themselves are drawn in the
  * browser (`e2e/core-loop.test.ts`, `e2e/singer-paths.test.ts`, `e2e/insights-no-score.test.ts`, `e2e/insights-links.test.ts`); what this file pins is what a
@@ -114,7 +114,7 @@ describe('one component, drawn once by each of the three pages', () => {
 		expect(m).not.toContain('TITLE_HEADER_GAP');
 		expect(m).toContain('const firstFrame = $derived(pageFrame(headerHeight, footerReserve));');
 		expect(m).toContain('const page1WindowHeight = $derived(dims.height - contentTop - contentBottom);');
-		expect(tagOf(m)).not.toMatch(/contentTop|contentBottom/); // lane 79: the blank state reads neither of the score's window edges
+		expect(tagOf(m)).not.toMatch(/contentTop|contentBottom/); // The blank state reads neither of the score's window edges
 	});
 	it('the squircle\u2019s window is one frame: each page passes it whole and computes no window of its own (lane 79)', () => {
 		for (const [name, file] of Object.entries(pages)) {
@@ -204,7 +204,7 @@ describe('TEXT: loading is the dictionary\u2019s word alone, and quiet draws not
 		expect(page('loading').link).toBe(false);
 		expect(page('notCyrillic').words).toContain(t('paper.notCyrillic', 'en').replace(/\*(.*?)\*/g, '<em>$1</em>'));
 		expect(page('quiet').blank).toBe(false);
-		expect(page('enter', null).blank).toBe(false); // lane 79: only once the frame exists (both heights measured)
+		expect(page('enter', null).blank).toBe(false); // Only once the frame exists (both heights measured)
 	});
 });
 

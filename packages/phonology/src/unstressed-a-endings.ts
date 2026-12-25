@@ -1,5 +1,5 @@
 /**
- * Two readings of an unstressed ⟨а⟩ or ⟨я⟩ that depend on the word around it (Grayson 2012; lane 169, rulings of 2026-12-18).
+ * Two readings of an unstressed ⟨а⟩ or ⟨я⟩ that depend on the word around it (Grayson 2012; rulings of 2026-12-18).
  *
  * 1. The adjectival feminine ending -ая/-яя is always /ɑ jɑ/ (pp. 124, 266: "the adjectival, feminine ending -ая (always
  *    /ɑ jɑ/, in Russian lyric diction)"), and the reflexive participle keeps it before -ся (засмеявшаяся, pp. 266, 341).
@@ -34,7 +34,7 @@ export function isAyaSuffixVowel(cleanWord: string, charIndex: number, lookup: A
     if (pos !== 'noun' && pos !== 'name') return true;
     if (/(ой|ый|ий)$/.test(lemma)) return true;
     // A noun in -ая is adjectival when it declines like an adjective: столовой, столовую (стая, стаи is not). The
-    // accusative -ую/-юю is tried too, because ванной is also a form of ванна (lane 169, Fable review: ванная, прихожая).
+    // accusative -ую/-юю is tried too, because ванной is also a form of ванна (Fable review: ванная, прихожая).
     if (!/(ая|яя)$/.test(lemma)) return false;
     const stem = lemma.slice(0, -2), soft = lemma.endsWith('яя');
     return [soft ? 'ей' : 'ой', soft ? 'юю' : 'ую'].some((end) => {

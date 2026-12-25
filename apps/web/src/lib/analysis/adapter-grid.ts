@@ -1,6 +1,6 @@
 /**
  * The adapter golden's grid (N.199 Step 1), shared: the sets of sung readings and the voice types that `adapter-golden.test.ts` runs through
- * the adapter, and that `every-sung-reading-counts.test.ts` (lane 66, Step 5) reads again. Test support only: nothing in the app imports it.
+ * the adapter, and that `every-sung-reading-counts.test.ts` reads again. Test support only: nothing in the app imports it.
  */
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 
@@ -31,7 +31,7 @@ export const SETS: Record<string, Partial<Record<Vowel, CalibratedFormant>>> = {
 	'no fR2 on [e]': pick(['i', 'ɑ', 'o'], { e: f(381, undefined) }),
 	'provisional [u], [ɨ] sung': pick(['i', 'ɨ'], { u: f(346, 804, { reading: 'provisional', confidence: 'low' }) }),
 	'verdict stored': pick(['i', 'e', 'u'], { ɑ: f(617, 1013, { plausibility: 'plausible' }), ɛ: f(577, 1311, { plausibility: 'unchecked' }) }),
-	// Lane 162: a personal profile needs all seven core vowels, so the grid holds two that have them.
+	// A personal profile needs all seven core vowels, so the grid holds two that have them.
 	seven: pick(['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u']),
 	'bad i kept, seven': pick(['e', 'ɛ', 'a', 'ɑ', 'o', 'u'], { i: f(1063, 2250, { plausibilityOverride: true, plausibility: 'implausible' }) }),
 };

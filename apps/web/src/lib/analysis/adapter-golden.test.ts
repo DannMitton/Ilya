@@ -54,7 +54,7 @@ describe('the adapter output on the grid is unchanged', () => {
 });
 
 /**
- * Lane 162 (Dann 2026-12-16; it replaces lane 68's rule that every sample counts from the first): below all seven core vowels nothing recorded is used,
+ * (Dann 2026-12-16; it replaces lane 68's rule that every sample counts from the first): below all seven core vowels nothing recorded is used,
  * so a set under seven equals its 'none' twin under every type, the voice type's research-based values whole. With all seven, every sampled vowel is used
  * as sampled, flagged sung, and every vowel not sampled is synthesized from her speaker scale, flagged derived.
  */

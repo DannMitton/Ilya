@@ -73,7 +73,7 @@ export interface SongUnderlay {
 	marks: number[];
 	/**
 	 * The words no note took, in the song's order, each placed among the words as the arrival reads them (a fused pair counts two),
-	 * and the number of words the pages gave that reach the joined text, a fused pair counted once (lane 1, `carried-words.ts`). Absent where none was left out, so a song with none has the record it had.
+	 * and the number of words the pages gave that reach the joined text, a fused pair counted once (`carried-words.ts`). Absent where none was left out, so a song with none has the record it had.
 	 */
 	carried?: SongCarried;
 	/** Every voice system of every page the reader answered for, with its band as fractions of the page: what the reading keeps (`kept-bands.ts`). */

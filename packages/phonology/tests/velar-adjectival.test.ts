@@ -1,4 +1,4 @@
-/** Lane 191: the Stage reading [ɨj] is the adjective's ending only (`src/velar-adjectival.ts`; Grayson 2012, pp. 301-303). */
+/** The Stage reading [ɨj] is the adjective's ending only (`src/velar-adjectival.ts`; Grayson 2012, pp. 301-303). */
 import { setDictionary } from '@ilya/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { transcribeWord } from '../src/index';

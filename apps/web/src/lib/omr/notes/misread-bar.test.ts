@@ -1,5 +1,5 @@
 /**
- * The bars Ilya settles for itself before the page reaches the singer (lane 195): a missed metre change shown by the
+ * The bars Ilya settles for itself before the page reaches the singer: a missed metre change shown by the
  * piano's staves (`metre-witness.ts`), a missed duplet (`triplets.ts`), a sign read as a note, a missed dot, a flag too many,
  * and a missed rest (`misread-bar.ts`). Hand-built pages of homr's output, each after the real bar its test names.
  */

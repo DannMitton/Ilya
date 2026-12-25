@@ -3,7 +3,7 @@
 	import GlossSigil from '$lib/components/Paper/GlossSigil.svelte';
 
 	/**
-	 * Lane 149: the word card's line above the gloss field when the printed gloss is a
+	 * The word card's line above the gloss field when the printed gloss is a
 	 * machine translation: the circled T, then the ruled invitation (Dann 2026-12-14
 	 * 06:01 UTC). The gloss field names this line with `aria-describedby`, so the
 	 * invitation and the means to act on it sit together; the sigil itself is hidden.

@@ -88,7 +88,7 @@ function isAppleWebKit(userAgent: string | undefined | null): boolean {
 	return /AppleWebKit\//.test(userAgent) && !/(Chrome|Chromium|Edg|OPR|SamsungBrowser)\//.test(userAgent);
 }
 
-/** Why WebKit reads on WebAssembly (lane 177, 2026-12-21). */
+/** Why WebKit reads on WebAssembly (2026-12-21). */
 export const WEBKIT_REASON =
 	'Safari and iOS browsers read on WebAssembly: onnxruntime\'s WebGPU build has been reported to exhaust memory in Safari 26 (onnxruntime issue 26827), and a 12 MP photo reloaded the tab on an iPhone';
 

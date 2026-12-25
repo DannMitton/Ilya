@@ -383,7 +383,7 @@ describe("the three rendered comments reproduce Dann's ratified r7 text", () => 
 		expect(en.r.hidden).toHaveLength(3);
 		expect(forced(at(t01, 'e11')!, T01, 'fr', false).text).toBe(FR_D4);
 	});
-	// Lane 142: in-text citations are short author-date (Dann 2026-12-08), so titles italicize only in Further reading.
+	// In-text citations are short author-date (Dann 2026-12-08), so titles italicize only in Further reading.
 	it('sets fR1 as Titze prints it, and the terms of art in italics', () => {
 		const { r } = forced(at(t01, 'e4')!, T01, 'en');
 		const i = r.frame.findIndex((x) => x.text === 'f' && x.title);

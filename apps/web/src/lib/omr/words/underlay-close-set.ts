@@ -1,5 +1,5 @@
 /**
- * Words printed with no space between them, and «и» read as «н», put right together (lane 188, 2026-12-24).
+ * Words printed with no space between them, and «и» read as «н», put right together (2026-12-24).
  *
  * Some old engravings close the words up: «въ тѣни берёзъ то» is printed «вътѣ-ни березъто», and the reader gives it back so. The same
  * type draws «и» and «н» almost alike: «весной» comes back as «веснон», and «если» as «еслн». A syllable whose only vowel was read as

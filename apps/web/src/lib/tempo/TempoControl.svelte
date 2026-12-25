@@ -33,7 +33,7 @@
 
 	let { language }: { language: Language } = $props();
 
-	/* Its beat glyphs are set in Finale Maestro: register the face when the control opens (lane 171). The control is always mounted, so
+	/* Its beat glyphs are set in Finale Maestro: register the face when the control opens. The control is always mounted, so
 	   loading on mount would fetch the face for every visit, song or not. */
 	$effect(() => {
 		if (tempoUi.open) loadNotationFont().catch(() => {});

@@ -1,5 +1,5 @@
 <!--
-	WaitBar (lane 147): the score reader's wait as the shared progress line (`ProgressLine.svelte`), with the step under way named beneath it.
+	WaitBar: the score reader's wait as the shared progress line (`ProgressLine.svelte`), with the step under way named beneath it.
 	Drawn twice from the one `readingWait` state: on the Paper's squircle (`ReadingWait.svelte`, decorative there, because the squircle is a
 	button on Text and hidden elsewhere) and in the CONTROLS drawer (`ScoreUploader.svelte`, the one exposed progressbar, with the reading line
 	above it). Words come from numbers at render, so a language switch mid-wait changes them (N.167).

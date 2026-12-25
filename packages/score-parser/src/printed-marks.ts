@@ -12,7 +12,7 @@
 import type { Articulation, ParsedScore, SlurEnd, SourceOrigin, VocalLineEvent } from './types';
 
 /**
- * N.204 lane 125, step 3: the one attribute escaper. An attribute value escapes `&`, `<`, `>`, `"`, and `'`, so a
+ * The one attribute escaper. An attribute value escapes `&`, `<`, `>`, `"`, and `'`, so a
  * crafted measure number or note id can never close its quotes. A text node keeps the three-character escape
  * (`escText`), so lyric text draws byte for byte as before.
  */

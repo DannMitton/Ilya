@@ -91,7 +91,7 @@ export function openDatabase(
 /**
  * Replace a database that holds NO STORES AT ALL with a whole one, at the SAME version.
  *
- * WHERE ONE COMES FROM (lane 184, measured in Chromium): opening a name that does not
+ * WHERE ONE COMES FROM (measured in Chromium): opening a name that does not
  * exist, with no version, creates it at version 1 and empty. Ilya never does that; a
  * peek at storage by hand can. After it, `onupgradeneeded` never fires again at version
  * 1, so every read and every save throws `NotFoundError` for good.

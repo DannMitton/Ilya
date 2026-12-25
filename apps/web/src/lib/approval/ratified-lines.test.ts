@@ -450,7 +450,7 @@ describe('row 166: the six ratified placeholder strings', () => {
 	});
 });
 
-/* QUEUE row 167 (lane 71). The strings Dann ratified 2026-11-19 (`docs/sessions/ratified-voice-type-stand-ins_2026-11-19.md`): the borrowing line and the three staff labels (09:43 English, 09:52
+/* QUEUE row 167. The strings Dann ratified 2026-11-19 (`docs/sessions/ratified-voice-type-stand-ins_2026-11-19.md`): the borrowing line and the three staff labels (09:43 English, 09:52
    French), the Guide passage (09:42, redrafted; French 09:52), `calib.pane.notSure` (11:59), and the Method strings, the broad note, the sheet's sources note, and the capture hint (12:01). Every
    French colon is preceded by U+00A0 and every apostrophe is U+2019. `sheet.provenance` and `capture.hint.placed.typed` are pinned in `voice/chart/ratified-strings.test.ts` with the rest of the
    sheet; the Method strings and the broad note are pinned in the row 166 block above, where they now read as 12:01 ruled them. */
@@ -540,7 +540,7 @@ describe('ratified strophic verse strings (strophic lane A, 2026-11-12 12:58)', 
 	});
 });
 
-/* N.202 Step 4: the GUIDE's two entries (the version entry as Dann's fix 3 rewrote it, RATIFIED 2026-12-10 03:22 UTC, lane 132), RATIFIED by Dann 2026-11-15 14:18 in both languages, as drafted
+/* N.202 Step 4: the GUIDE's two entries (the version entry as Dann's fix 3 rewrote it, RATIFIED 2026-12-10 03:22 UTC), RATIFIED by Dann 2026-11-15 14:18 in both languages, as drafted
    (`docs/memory/OPEN.md`, N.202, "THE GUIDE'S TWO ENTRIES"). The words are typed here from that entry, not read back
    out of the Guide. The version, the year, and the build are placeholders in the markup and come from `lib/version.ts`;
    no year is typed in the entries. U+2019 apostrophes, U+00A0 before each French colon.
@@ -563,7 +563,7 @@ describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 			expect(branches[lang]).toContain(text);
 		});
 	}
-	// Lane 132: outline r3 moves the two entries to the back matter, "Version and citation", after the Why chapter.
+	// Outline r3 moves the two entries to the back matter, "Version and citation", after the Why chapter.
 	it('seats both entries in their own chapter, after the Why chapter and before the privacy statement, in both languages', () => {
 		for (const lang of ['en', 'fr'] as const) {
 			const b = branches[lang];
@@ -584,7 +584,7 @@ describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 	});
 });
 
-/* Lane 87: the two ratified GUIDE resonance paragraphs (`docs/sessions/draft-french-guide-resonance_r2_2026-11-23.md`).
+/* The two ratified GUIDE resonance paragraphs (`docs/sessions/draft-french-guide-resonance_r2_2026-11-23.md`).
    Paragraph 1, `guide-markup-how-ilya-reads`: Dann rewrote it and ratified both languages 2026-11-23 22:28.
    Paragraph 2, `guide-licences-method`: English ratified 2026-11-22 21:44, French 2026-11-23 22:16.
    Each is found by its `<p id="…">` on its own side of the language split. The comparison basis: the seated text with its
@@ -634,7 +634,7 @@ describe('ratified Guide paragraphs (lane 87, resonance)', () => {
 			at.forEach((i, k) => expect(i, marks[k]).toBeGreaterThan(-1));
 			expect([...at].sort((x, y) => x - y)).toEqual(at);
 		};
-		// Lane 132: the notation conventions moved to Reference, ahead of the Why chapter; paragraph 1 still closes the characteristics passage.
+		// The notation conventions moved to Reference, ahead of the Why chapter; paragraph 1 still closes the characteristics passage.
 		order(fr, 'id="guide-markup-characteristics"', 'Ces valeurs se saisissent au clavier', 'id="guide-markup-how-ilya-reads"', 'id="guide-why-profile"');
 		order(en, 'id="guide-markup-characteristics"', 'These values are typed, not sung', 'id="guide-markup-how-ilya-reads"', 'id="guide-why-profile"');
 		order(fr, 'id="guide-licences"', '<strong>Recherche savante.</strong>', 'id="guide-licences-method"', '<strong>Données de dictionnaire.</strong>');
@@ -642,7 +642,7 @@ describe('ratified Guide paragraphs (lane 87, resonance)', () => {
 	});
 });
 
-/* Lane 112 (brief r5, done-when 5): the French Dann ruled for the CONTROLS and IPA rename, 2026-12-03 13:09 to 14:39
+/* The French Dann ruled for the CONTROLS and IPA rename, 2026-12-03 13:09 to 14:39
    (`docs/memory/OPEN.md`, "A2's FRENCH, RULED IN ONE SITTING", rulings 1 to 5), and the English twin of the
    geminate paragraph. Pinned as the files write them: the words are the record's; `<strong>` for `**`, U+2019 for the
    apostrophe, and `&#160;` before a French colon are the file's. GUIDE rows 3, 5, 7, 8, and 16 of the brief's table are
@@ -670,7 +670,7 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 		]) expect(learn.fr, line).toContain(line);
 	});
 
-	/* Re-ruled by Dann 2026-12-16 17:56 UTC (lane 161): the French twin of the lane-161 English, with « marque de durée » as
+	/* Re-ruled by Dann 2026-12-16 17:56 UTC: the French twin of the lane-161 English, with « marque de durée » as
 	   the one French term for the length mark, the ⟨щ⟩ toggle's option included (i18n cosmetic.*.right, notation.geminates.desc). */
 	it('LEARN, French: the geminate paragraph, lane 161', () => {
 		expect(learn.fr).toContain(
@@ -687,7 +687,7 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 		for (const src of [i18n, guide.fr]) expect(src).not.toMatch(/[Mm]arqueurs? de durée/);
 	});
 
-	/* Re-ruled by Dann 2026-12-16 ~05:46 UTC (lane 161): the toggle reaches every long consonant, long affricates double their
+	/* Re-ruled by Dann 2026-12-16 ~05:46 UTC: the toggle reaches every long consonant, long affricates double their
 	   long half, a long consonant sits whole in the later syllable, and a dragged split writes two symbols. Seated with ⟨щ⟩ for
 	   his <щ> and an en dash in pp. 237–238, the file's conventions. */
 	it('LEARN, English: the geminate paragraph, lane 161', () => {
@@ -696,7 +696,7 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 		);
 	});
 
-	/* Lane 132 (2026-12-10): the Walkthrough, whose figure captions carried ruling 5 and rows 3 to 8, is retired; Dann's
+	/* The Walkthrough, whose figure captions carried ruling 5 and rows 3 to 8, is retired; Dann's
 	   outline r3 gives its slot to the QuickStarts. The language toggle now lives in « Changer de langue » (RATIFIED
 	   2026-12-09 17:37), and the agreements are kept where LES COMMANDES still appears. */
 	it('GUIDE, French: the language toggle is described by its successor entry', () => {

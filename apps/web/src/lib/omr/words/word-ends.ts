@@ -40,7 +40,7 @@ const IN_THE_MIDDLE = 0.6;
 
 /**
  * The row's tokens, in x order, with each lone colon that stands in the middle of its gap made the full stop a misread hyphen is. A printed
- * colon stands close to the word it ends; a hyphen stands in the middle of the gap between two syllables (lane 188).
+ * colon stands close to the word it ends; a hyphen stands in the middle of the gap between two syllables.
  */
 export function colonsAsStops(tokens: readonly Token[]): Token[] {
 	return tokens.map((mark, i) => {

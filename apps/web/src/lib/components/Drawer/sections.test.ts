@@ -491,7 +491,7 @@ describe('N.201 REPERTOIRE on arrival', () => {
 	});
 });
 
-/* N.203 lane 61, Step 1: the VOICE pane's two stations open in place, closed on arrival, never stored open, and on a phone one at a time across
+/* The VOICE pane's two stations open in place, closed on arrival, never stored open, and on a phone one at a time across
    the whole station tier (so opening one shuts the other, and NOTATION). The ruled behaviour (brief r3, Step 1). */
 describe('N.203 lane 61: the two VOICE stations', () => {
 	it('are stations, not bands, and are never on first run', () => {

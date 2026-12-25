@@ -1,13 +1,12 @@
 /**
- * FINISH EARLY (N.203 lane 59 Step 6; Dann 2026-11-16 00:42: "there is no option to stop and use what the user has given ... We need to give the use agency
- * over such a choice"). The state of the quiet control at the foot of the capture screen, and its words. Exported so lane 60 imports the same rule.
+ * FINISH EARLY (Dann 2026-11-16 00:42: "there is no option to stop and use what the user has given ... We need to give the use agency over such a choice"). The state of the quiet control at the foot of the capture screen, and its words. Exported so lane 60 imports the same rule.
  *
  * THE STATE comes from the chart's own resolution, `resolveVowelValues(profile, voiceType, { placeholders: 'always' })` (`chart/zones.ts`), never from the
  * count of recorded vowels alone (Fable's review, amendment 10):
- *   - `work-out`: no vowel's fR1 or fR2 rests on a research-based value (`surrogate`), and at least one vowel is not recorded. Lane 162: that is a
+ *   - `work-out`: no vowel's fR1 or fR2 rests on a research-based value (`surrogate`), and at least one vowel is not recorded. That is a
  *     personal profile (all seven core vowels), so every vowel left is one of [ɪ], [ɨ], [ʌ], synthesized (`engine/synthesis.ts`).
  *   - `use-recorded`: every other state (below seven nothing recorded is used, so `anyUsable` is false).
- * It shows from the seventh core vowel (`isPersonal`, `engine/sung.ts`, lane 162) to the ninth recorded (the screen decides that). The control is the
+ * It shows from the seventh core vowel (`isPersonal`, `engine/sung.ts`) to the ninth recorded (the screen decides that). The control is the
  * screen's; it adds no control and never moves the focus.
  *
  * THE WORDS are the ratified counted forms and consent captions (sheet-english r2 and sheet-french r1, "Counted forms and consent captions", Dann 2026-11-16
@@ -48,7 +47,7 @@ export { vowelList };
 /** The control's words: the link, and the caption (null where it is not printed). */
 export function finishEarlyText(state: FinishEarly, language: Language): { link: string; caption: string | null } {
 	const m = state.remaining.length;
-	// Lane 162: the control shows only once the seven core vowels are recorded, so what is left is synthesized (A10). "Use what I've recorded" is retired (A9).
+	// The control shows only once the seven core vowels are recorded, so what is left is synthesized (A10). "Use what I've recorded" is retired (A9).
 	const last = m === 1;
 	return {
 		link: last ? t('capture.finish.workOut.last', language) : tv('capture.finish.workOut.many', language, { m: numberWord(m, language) }),

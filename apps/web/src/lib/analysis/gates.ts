@@ -321,7 +321,7 @@ export function gatedLines(shown: readonly GatedEntry[], language: Language, pla
 	const flagged = (g: GatedEntry) => !!placeholderAt?.(g.entry.eventId) && g.entry.kinds.some((kind) => FROM_FR1.has(kind));
 	return unique.map((g) => {
 		const line = render(g, g.entry.advice ? WATCH_OPENERS[k++ % WATCH_OPENERS.length] : 2);
-		// Lane 162 (C9 retired): a voice-type view says it once, in its lede (C1).
+		// A voice-type view says it once, in its lede (C1).
 		return flagged(g) && !generic ? `${line} ${placeholderCommentSentence(g.entry.vowel, language)}` : line;
 	});
 }

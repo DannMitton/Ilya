@@ -23,7 +23,7 @@
 	 * C, treble from middle C up, by sounding pitch). A note the type's clef
 	 * could not show takes the pitch rule's clef. A bass's low D2 and a
 	 * soprano's high C6 each sit near their staff. The preview's box sizes to
-	 * what it draws (`previewBox`, lane 113), so no legal note from C1 to B6
+	 * what it draws (`previewBox`), so no legal note from C1 to B6
 	 * (the octave controls' span) ever clips, and the controls stay put at the
 	 * row's top when a note changes the box's height.
 	 *
@@ -64,7 +64,7 @@
 		 */
 		voiceType?: string | undefined;
 		/**
-		 * Which of the six fields this picker sets, so an empty bass-clef picker opens on the field's octave (`emptyPickerStart`, lane 113).
+		 * Which of the six fields this picker sets, so an empty bass-clef picker opens on the field's octave (`emptyPickerStart`).
 		 * Optional: a picker that names none opens as before.
 		 */
 		field?: CharacteristicField | undefined;
@@ -123,8 +123,7 @@
 
 	// ── Staff preview geometry ────────────────────────────────────────
 	// lineGap 8, the middle line at y=68 in the drawing's own coordinates,
-	// 150 wide. THE BOX'S HEIGHT SIZES TO WHAT IT DRAWS (lane 113, brief A1 r2
-	// item 2, DESK DEFAULT; `previewBox`): the stave, the clef, and the note
+	// 150 wide. THE BOX'S HEIGHT SIZES TO WHAT IT DRAWS (DESK DEFAULT; `previewBox`): the stave, the clef, and the note
 	// with its ledger lines and accidental, plus one staff space above and
 	// below. That supersedes, for this box, the reserved-space discipline it
 	// kept before (a fixed 150×136 for C1 to B6): choosing a note may change
@@ -350,7 +349,7 @@
 		color: var(--ink-primary);
 		margin-bottom: 0.25rem;
 	}
-	/* Lane 113: top-aligned, not centred, so the controls stay where they are when a note changes the preview's height. */
+	/* Top-aligned, not centred, so the controls stay where they are when a note changes the preview's height. */
 	.np-row {
 		display: flex;
 		align-items: flex-start;

@@ -48,7 +48,7 @@ export interface BlankFrame {
 }
 
 /**
- * WHERE THE SQUIRCLE'S TOP EDGE SITS, in px below the top of a blank page's window (lane 79, second addendum, Dann's ruling of 2026-11-21 22:55).
+ * WHERE THE SQUIRCLE'S TOP EDGE SITS, in px below the top of a blank page's window (second addendum, Dann's ruling of 2026-11-21 22:55).
  *
  * THE FIRST LINE IS THE ANCHOR, NOT THE BOX'S CENTRE. Centring a box whose height follows its words moves the first line, so English and French (and the three
  * documents) began at different heights. The top edge is now one number, the same on all three documents in both languages, and the box grows downward.
@@ -60,7 +60,7 @@ export interface BlankFrame {
 export const BLANK_ANCHOR = 315.2;
 
 /**
- * THE WINDOW OF A BLANK PAGE (lane 79, QUEUE row 201): one function, so TEXT, MELODY, and INSIGHTS cannot each compute their own.
+ * THE WINDOW OF A BLANK PAGE (QUEUE row 201): one function, so TEXT, MELODY, and INSIGHTS cannot each compute their own.
  *
  * Dann asked three times for the three blank pages to sit alike (2026-11-19, 2026-11-20 15:41, 2026-11-21 21:42 to 21:48). Lane 78 built one squircle
  * and left each page to hand it a window. `top` is where the squircle's top edge sits: the title rule's `HEADER_GAP` below, then `BLANK_ANCHOR`. `bottom` is the
@@ -78,7 +78,7 @@ export interface PageGaps {
 }
 
 /**
- * THE WINDOW OF A PAGE (lane 80, QUEUE row 202): one function for every page of TEXT, MELODY, and INSIGHTS.
+ * THE WINDOW OF A PAGE (QUEUE row 202): one function for every page of TEXT, MELODY, and INSIGHTS.
  *
  *     top    = MARGINS.vertical + the header actually drawn + the gap under its rule
  *     bottom = MARGINS.vertical + the footer's whole height + the gap above it
@@ -98,7 +98,7 @@ export function pageFrame(header: number, footer: number, gaps: PageGaps = {}): 
 }
 
 /**
- * Header heights MEASURED AT LETTER WIDTH (816 px), in Chromium with Source Sans 3 and Source Serif 4 loaded, 2026-11-21 (lane 80, step 0): the running header
+ * Header heights MEASURED AT LETTER WIDTH (816 px), in Chromium with Source Sans 3 and Source Serif 4 loaded, 2026-11-21: the running header
  * 25 on every later page of the three documents (it was recorded as 29 on 2026-08-15, before `RunningHeader` was rewritten in `eec57e07`, 2026-10-11), and the
  * title header 105 on TEXT (127 on INSIGHTS with a score, 154 on MELODY page 1, where its key line and legend add to it).
  *
@@ -115,8 +115,7 @@ export const HEADER_HEIGHTS_AT_LETTER = {
 } as const;
 
 /**
- * The footer a page reserves before its own has reported (px): the plain footer, with no legend and no band, MEASURED at 816 px on 2026-11-21 (lane 80,
- * step 0: 66 on every plain page of TEXT, MELODY, and INSIGHTS in both languages). A pane that paginates before its footer reports uses this, so the first pass
+ * The footer a page reserves before its own has reported (px): the plain footer, with no legend and no band, MEASURED at 816 px on 2026-11-21 (step 0: 66 on every plain page of TEXT, MELODY, and INSIGHTS in both languages). A pane that paginates before its footer reports uses this, so the first pass
  * and the measured pass agree.
  */
 export const FOOTER_FALLBACK = 66;
@@ -173,7 +172,7 @@ export function formatRunningHeader(composer: string, title: string, poet?: stri
 
 	const titleUpper = title.trim().toUpperCase();
 
-	// Lane 171: a listed name prints in the reader's own spelling, as the title page does
+	// A listed name prints in the reader's own spelling, as the title page does
 	// (TCHAÏKOVSKI in French). Storage keeps the English form; unlisted names pass through.
 	const nameParts: string[] = [];
 	if (composer.trim()) {

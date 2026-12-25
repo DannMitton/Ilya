@@ -1,4 +1,5 @@
 <script lang="ts">
+	/** The banner that offers to install Ilya. It waits until the singer has seen Ilya work once, and a refusal is kept (`install-decline.ts`). */
 	import { onMount } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { DEAD_IOS_KEY, DECLINE_KEY, declineIsFresh } from '$lib/install-decline';
@@ -7,11 +8,11 @@
 
 	interface Props {
 		language?: Language;
-		/** Lane 148 fix 3: the singer has seen Ilya work once (`first-success.ts`); the banner waits until then. */
+		/** The singer has seen Ilya work once (`first-success.ts`); the banner waits until then. */
 		ready?: boolean;
 		/** A phone held upright: the reason line names the phone, so it shows there only. */
 		phone?: boolean;
-		/** Lane 158: the singer is at work in CONTROLS on the phone layout (the drawer is raised); the banner waits until it lowers. */
+		/** The singer is at work in CONTROLS on the phone layout (the drawer is raised); the banner waits until it lowers. */
 		busy?: boolean;
 	}
 
@@ -39,7 +40,7 @@
 		return () => clearTimeout(timer);
 	});
 
-	/* NEVER OVER THE SINGER'S TYPING (lane 158; found on Dann's iPhone 2026-12-15). The first typed line is a first success, so the
+	/* NEVER OVER THE SINGER'S TYPING (found on Dann's iPhone 2026-12-15). The first typed line is a first success, so the
 		 banner's delay could end while the keyboard was still up, and the banner rose over the text box. Now it rises only once no
 		 text field has focus and CONTROLS is down, after a short settle, and it steps aside (without a decline) if a field takes focus. */
 	const SETTLE_MS = 1500;
@@ -168,11 +169,8 @@
 <style>
 	.install-prompt {
 		position: fixed;
-		/* This cleared the phone's 56px tab bar, which N.73 S1 deleted. Not
-			 bottom: 0, which is the only other honest value: this is a floating
-			 card with an 8px radius and a drop shadow, and flush against the
-			 viewport edge it loses both, under the iOS home indicator. 16px is a
-			 gap, where 56px was clearance for furniture. */
+		/* A gap, and not 0: a floating card with a radius and a shadow loses both when it
+		   stands flush against the edge, under the iPhone's home indicator. */
 		bottom: 16px;
 		left: 50%;
 		transform: translateX(-50%);
@@ -186,7 +184,7 @@
 		animation: slide-up 0.3s ease;
 	}
 
-	/* CLEAR OF THE PULL AND PRINT (lane 148 fix 3). Wherever the CONTROLS pull exists (under 1400 wide, `layout.ts`), the banner stands in the
+	/* CLEAR OF THE PULL AND PRINT. Wherever the CONTROLS pull exists (under 1400 wide, `layout.ts`), the banner stands in the
 		 middle of the screen, over the song's words only: the pull holds the bottom edge, PRINT and Read sit under the page, and the reading view's
 		 way back to the page and the tabs hold the top. Measured at 390 by 844 and 820 by 1180, EN and FR. The desk keeps the bottom. */
 	@media (max-width: 1399.98px) {

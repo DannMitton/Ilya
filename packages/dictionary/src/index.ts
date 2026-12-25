@@ -56,7 +56,7 @@ export {
   lookupOnlyTwin,
 } from './pre-reform-normalizer';
 
-// Compact dictionary reader (lane 146a). The compiler, compileCompactDictionary,
+// Compact dictionary reader. The compiler, compileCompactDictionary,
 // is for scripts/build-compact-dictionary.mjs and tests: import it from
 // '@ilya/dictionary/src/compact' there, not from here.
 export {

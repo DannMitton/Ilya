@@ -16,7 +16,7 @@ export interface Run {
 	text: string;
 	title?: boolean;
 	sub?: boolean;
-	/** Lane 151: on screen, the run is a link that jumps to the observation with this event id (`insights/observation-jump.ts`). Print draws plain text. */
+	/** On screen, the run is a link that jumps to the observation with this event id (`insights/observation-jump.ts`). Print draws plain text. */
 	jump?: string;
 }
 

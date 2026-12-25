@@ -1,5 +1,5 @@
 /**
- * Lane 149 (French gloss fill, lane A): the repertoire measure, through the app's own path.
+ * The repertoire measure, through the app's own path.
  * Every poem of the poem library goes through `processText` in English and in French, with the real dictionary,
  * its gloss tier, the homograph tier, the singer supplement, and the clitic table, as the app holds them. A word
  * is a page gap when English prints a gloss under it and French prints a blank; a card gap when the word card shows

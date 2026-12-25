@@ -1,5 +1,5 @@
 /**
- * Lane 137 (Dann, 2026-12-13): the main screen speaks only the three tab hues. REPERTOIRE and PIECE are lavender
+ * The main screen speaks only the three tab hues. REPERTOIRE and PIECE are lavender
  * (music), INPUT and ANALYSIS sage (text), VOICE rose (voice). Cobalt belongs to the GUIDE alone.
  */
 import { describe, it, expect } from 'vitest';

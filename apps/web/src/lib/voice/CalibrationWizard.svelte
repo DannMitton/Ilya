@@ -1,44 +1,10 @@
 <script lang="ts">
 	/**
-	 * The guided-director calibration wizard, user-facing name "Your
-	 * Resonances" (the drawer's Voice surface).
+	 * The capture screens of VOICE: Welcome, the test fry, one vowel at a time, and the summary sheet. It also holds the saved voices, and publishes
+	 * them to the pane at rest (`seam.ts`).
 	 *
-	 * Source of record: shane-calibration-wizard-spec_v1_2026-06-30.md,
-	 * reconciled between Claude and Kimi over two review rounds, recorded in
-	 * handover v27. This wraps the capture ritual (spec
-	 * v11 §3, §4, §6, §7, §8, §11) in four phases — Welcome, Readiness,
-	 * Capture, Profile summary — plus the skippable Voice
-	 * characteristics phase behind the summary (E.5 slice 3, Kimi's Q5
-	 * ruling, v39 §A.31). N.199 Step 8 (Dann 2026-11-14 21:03): the capture
-	 * phase is `VowelCapture.svelte` for every singer, one vowel at a time.
-	 * The wheel this paragraph once described is deleted. This wizard hands
-	 * the capture screen its opening (`opening`) and the guarded reading
-	 * (`commitReading`), and decides nothing about the take itself.
-	 *
-	 * Locked port order (spec v1 §2): (1) this wizard, built and clickable
-	 * end to end against StubCaptureSession, with the readiness phase as UI
-	 * and permission scaffolding only, its measurements mocked because the
-	 * stub cannot supply live audio; (2) the live CaptureSession, gated on
-	 * Dann's separate go; (3) polish (toast-threshold tuning, copy). Step
-	 * 2's capture side landed 2026-07-02: the capture screen runs
-	 * against LiveCaptureSession (engine/live.ts), so vowel captures are
-	 * real audio. Step 2's READINESS side landed 2026-08-04 (item 1.4a):
-	 * the quiet second and the throwaway fry are measured through the same
-	 * session, the two mocked `after()` timers that stood in for them are
-	 * gone, and the `readinessOutcome` test hook is retired with them. The
-	 * numbers themselves live in engine/readiness.ts, where vitest can
-	 * reach them; this component renders what that returns and decides
-	 * nothing numeric.
-	 *
-	 * Persistence (development plan Phase 2b) landed 2026-07-11 on Kimi's
-	 * gate, and widened the same session to multiple named voices
-	 * (Claude-Kimi-Dann consensus; see profileStore.ts and
-	 * ProfileSwitcher.svelte for the full consensus record). The switcher
-	 * heads the drawer; the active voice's readings hydrate this wizard,
-	 * saving on every change; first launch asks for a name before the
-	 * Welcome phase; Start over clears the active voice's readings only.
-	 *
-	 * Replaces the earlier placeholder shell (Ilya2006B fold-in).
+	 * What it decides is which screen shows and what is saved. The take is `VowelCapture.svelte`'s, the test fry's numbers are `engine/readiness.ts`'s, and
+	 * storage is `profileStore.ts`'s. The one session is made here, so the microphone opens once for the fry and the vowels together.
 	 */
 	import { onMount, untrack } from 'svelte';
 	import { spokenName } from '$lib/voice/vowel-names';
@@ -71,8 +37,6 @@
 		duplicateVoice,
 		freeVoiceName,
 		voiceAfterDelete, newVoiceId,
-		// N.73 S3: lifted out of this file so the drawer's voice anchor and
-		// this wizard cannot disagree about whether a voice is calibrated.
 		hasAnyReadings,
 		assignToVoice, touchVoice,
 		type VoiceTypeChoice,
@@ -86,13 +50,7 @@
 		VoiceCharacteristics
 	} from '$lib/voice/engine/types';
 
-	// The default-name base ("Voice 1", "Voice 2", …), Kimi's ruling:
-	// domain-appropriate, scales to variants and guests without special
-	// pleading. N.22: DEFAULT_NAME_BASE moved below the props destructure
-	// (declared there, see near `const T =`) so it can read
-	// calib.defaultVoiceName through T(), which needs `language`.
-
-	// The characteristics screen left the takeover (N.203 lane 61, Step 2): "Describe your voice" and "What INSIGHTS shares, and how" are stations in the pane.
+	// "Describe your voice" and "What INSIGHTS shares, and how" are not phases: they are stations of the pane.
 	type Phase = 'welcome' | 'readiness' | 'capture' | 'summary';
 
 	interface CalibrationWizardProps {
@@ -101,13 +59,11 @@
 		 * this one). Defaults to the live session, so
 		 * the page shell needs no change; a harness can pass a
 		 * StubCaptureSession to drive the readiness and capture paths without a
-		 * microphone. This replaces the retired `readinessOutcome` hook, which
-		 * forced a mocked outcome the gate no longer produces.
+		 * microphone.
 		 */
 		session?: CaptureSession;
 		/**
-		 * Fires when the singer taps Finish on the summary, or Done on the characteristics
-		 * screen. The page passes it to close the takeover (N.203 lane 60). It writes
+		 * Fires when the singer taps Finish on the summary. The page passes it to close the takeover. It writes
 		 * nothing: every reading is saved when it is captured (`commitReading`), and
 		 * `persist()` would move `calibratedAt`, the date INSIGHTS prints.
 		 */
@@ -158,15 +114,15 @@
 		 * N.164: a parent's request to show a phase. Each new `n` lands the
 		 * wizard on `phase`, wherever it was, because the wizard stays mounted
 		 * while the takeover is stowed and a value read once at mount would
-		 * work only the first time. Absent, nothing changes. N.203 lane 60: the pane's doors send `record` or `summary`; lane 61: a link
+		 * work only the first time. Absent, nothing changes. The pane's doors send `record` or `summary`; a link
 		 * pressed over the takeover sends `leave` (`seam.ts`). A request carries `fromRest`.
 		 */
 		openRequest?: VoiceRequest | null;
-		/** N.203 lane 60: the voices, the active id, and the commands, published whole for the pane at rest (`seam.ts`). */
+		/** The voices, the active id, and the commands, published whole for the pane at rest (`seam.ts`). */
 		onSeamChange?: (seam: VoiceSeam) => void;
-		/** N.203 lane 61: a `leave` request that was not refused. The page leaves the takeover and opens what the link named. Not `onComplete`: Finish calls that too. */
+		/** A `leave` request that was not refused. The page leaves the takeover and opens what the link named. Not `onComplete`: Finish calls that too. */
 		onLeave?: () => void;
-		/** N.203 lane 59: whether the takeover is showing. The wizard stays mounted while it is stowed (Back), so the microphone's visit follows this. */
+		/** Whether the takeover is showing. The wizard stays mounted while it is stowed (Back), so the microphone's visit follows this. */
 		takeoverVisible?: boolean;
 	}
 
@@ -222,9 +178,8 @@
 	/**
 	 * Runs the vowel-aware fR1 window check on a just-captured reading and returns a clone carrying the verdict
 	 * as a description. It never changes the reading's status, which comes from its own evidence: the neighbourhood
-	 * "never demotes" (Dann 2026-11-13, `docs/memory/PRODUCT.md`). Before lane 64 an `implausible` Captured
-	 * reading became Provisional here; `plausibility` now stays beside it as information, and `confidence` is untouched
-	 * (orthogonal facts, Kimi's ruling). The guard sits at this boundary because the profile (the anchors) lives here. The structured console event is emitted for EVERY extraction while the log is on (`voice-log.ts`): the distance-to-edge
+	 * "never demotes" (Dann 2026-11-13, `docs/memory/PRODUCT.md`). `plausibility`
+	 * stands beside it as information, and `confidence` is untouched. The guard sits at this boundary because the profile (the anchors) lives here. The structured console event is emitted for EVERY extraction while the log is on (`voice-log.ts`): the distance-to-edge
 	 * distribution of honest readings is the evidence base for any future margin tightening.
 	 */
 	function withPlausibility(vowel: Vowel, formant: CalibratedFormant): CalibratedFormant {
@@ -267,20 +222,11 @@
 	let askTypeFirst = $state(false);
 	$effect(() => { if (phase === 'welcome' && store.activeId) askTypeFirst = !untrack(() => voiceType); });
 
-	// ── Q3 WIZARD COLLAPSE, GONE (N.114b item 8) ─────────────────────────────
-	// Two effects, `seenScoreRenders`, `pendingCollapse` and the compact label
-	// pair lived here. They collapsed the wizard to a one-line header on each
-	// fresh score render, deferring mid-capture so the ritual was never torn
-	// down (Kimi §A.28; Dann's deferral ruling, 2026-07-13). The takeover
-	// surface made the ceding pointless and Dann ruled the row away
-	// 2026-09-10. `calib.compact.vowelsSampled` is marked UNUSED in `i18n.ts`
-	// rather than deleted, the way this tree's retired strings are.
-
 	function persistStore() {
 		saveStore($state.snapshot(store) as ProfileStore);
 	}
 
-	// The six note pickers moved to `DescribeVoice.svelte` (N.203 lane 61, Step 1), which loads the notation font itself and writes through the seam.
+	// The six note pickers moved to `DescribeVoice.svelte`, which loads the notation font itself and writes through the seam.
 	const CHARACTERISTIC_FIELDS: CharacteristicField[] = [
 		'rangeLow',
 		'rangeHigh',
@@ -397,17 +343,17 @@
 		persistStore();
 	}
 
-	// ── Phase 1, the test fry (N.203 lane 60 Step 4; Dann 2026-11-16 00:31 to 00:35) ─────────────────────────────────────────────────────
+	// ── Phase 1, the test fry (Dann 2026-11-16 00:31 to 00:35) ─────────────────────────────────────────────────────
 	// Before: what is coming, and Start. Nothing listens until Start. The run is `TakeLine` with three parts, Quiet, Breathe, Fry (weights 1, 2, 3),
 	// driven from `readiness-line.svelte.ts`'s clock: the line owns none. Quiet has no fixed length: it lasts until the engine's `onQuiet` (on a first run that
-	// includes the permission prompt): since lane 170 it fills toward 90 % and then `holds`. Breathe (`READINESS_PREP_MS`, 3.0 s, three clicks and three dots) and Fry (`READINESS_CAPTURE_MS`) are `readiness-line.svelte.ts`'s clock, which `engine/readiness.ts`
+	// includes the permission prompt): it fills toward 90 % and then `holds`. Breathe (`READINESS_PREP_MS`, 3.0 s, three clicks and three dots) and Fry (`READINESS_CAPTURE_MS`) are `readiness-line.svelte.ts`'s clock, which `engine/readiness.ts`
 	// and the engine read too. The verdict is `readiness-view.ts`: accepted only when the fry was heard AND the detector accepted it; a refusal offers
 	// Try again and Continue, and the gate never blocks. 'unmeasured' is now only "no microphone".
 	let readinessStep = $state<'before' | 'quiet' | 'breathe' | 'fry' | 'done' | 'unmeasured' | 'refused'>('before');
 	/** The accepted run's result (the room toast and the marginal line read it). Never set for a refusal, so a rustle's room is not a finding. */
 	let readinessResult = $state<ReadinessResult | undefined>(undefined);
 	let fryMarginal = $state(false);
-	/** The line's clock (lane 170, `readiness-line.svelte.ts`): 0 to 1 within the current part, the dots on Breathe, the clicks. Never a measurement. */
+	/** The line's clock (`readiness-line.svelte.ts`): 0 to 1 within the current part, the dots on Breathe, the clicks. Never a measurement. */
 	const fryLine = createReadinessLine();
 	$effect(() => () => fryLine.destroy());
 	let reducedMotion = $state(false);
@@ -443,7 +389,7 @@
 		return () => document.removeEventListener('visibilitychange', hide);
 	});
 
-	// ONE visit spans the test fry and the capture screen (the brief's Step 4 item 4; lane 59's `visit.ts`), so Chrome on iOS announces the microphone once on a first
+	// ONE visit spans the test fry and the capture screen (`visit.ts`), so Chrome on iOS announces the microphone once on a first
 	// journey. There is no second helper: the capture screen is handed this one (`visit` and `onVisitHooks`), and a `captureKey` remount does not close it.
 	let visitHooks: { endTake(): void; closeTicks(): void } | null = null;
 	const visit = createVisit({
@@ -455,7 +401,7 @@
 	$effect(() => visit.sync());
 	$effect(() => () => visit.destroy());
 
-	// The resonance roster is GONE (N.203 lane 60, Step 5): the summary's one table is the sheet's (`chart/VowelSpaceSheet.svelte`), with the roster's marks in it. The
+	// The summary's one table is the sheet's (`chart/VowelSpaceSheet.svelte`), with the roster's marks in it. The
 	// symbol convention (an italic f with an upright roman subscript R1 or R2, Titze et al. 2015, Table I; Dann 2026-07-10 and 2026-11-13) is `FrSym.svelte`'s.
 	let logAnnounce = $state('');
 
@@ -530,7 +476,7 @@
 		visit.resume();
 		captureSession.startReadiness({
 			onQuiet: () => {
-				readinessStep = 'breathe'; // three clicks and three dots, then the fry on the fourth beat (lane 170)
+				readinessStep = 'breathe'; // three clicks and three dots, then the fry on the fourth beat
 				fryLine.countIn(() => { readinessStep = 'fry'; });
 			},
 			onComplete: (result) => finishFry({ result }),
@@ -581,14 +527,14 @@
 		phase = to;
 	}
 
-	/** Lane 162: leave the intake before the seventh core vowel. Nothing from this sitting is kept: the working profile returns to what is saved. */
+	/** Leave the intake before the seventh core vowel. Nothing from this sitting is kept: the working profile returns to what is saved. */
 	function leaveIntake() {
 		const v = activeVoice;
 		profile = (v?.formants ? structuredClone($state.snapshot(v.formants)) : {}) as Partial<Record<Vowel, CalibratedFormant>>;
 		finish();
 	}
 
-	/** Finish, and Done on the characteristics screen (N.203 lane 60 Step 3), close the takeover and write nothing: `persist()` would move `calibratedAt`, the date INSIGHTS prints. */
+	/** Finish closes the takeover and writes nothing: `persist()` would move `calibratedAt`, the date INSIGHTS prints. */
 	function finish() {
 		onComplete?.(profile);
 	}
@@ -621,7 +567,7 @@
 			$state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>,
 			activeVoice?.name,
 			// Reading activeVoice?.characteristics here tracks it, so the effect
-			// re-runs when the Voice characteristics phase writes (E.5 slice 4)
+			// re-runs when "Describe your voice" writes
 			// and the main pane re-analyses. Snapshotted like the formants.
 			$state.snapshot(activeVoice?.characteristics) as VoiceCharacteristics | undefined,
 			// `updatedAt` is read so every write re-publishes; the value sent is the
@@ -670,22 +616,8 @@
 	     update, which some screen readers require to announce reliably. -->
 	<div class="visually-hidden" role="status">{logAnnounce}</div>
 
-	<!-- THE Q3 COLLAPSE HEADER IS GONE, N.114b item 8, RULED BY DANN 2026-09-10
-	     walking `8278429`. Kimi §A.28 built it to cede the score drawer (then Fit's) to the
-	     score once a score had rendered; N.73 S3 gave calibration a TAKEOVER
-	     surface of its own, so there has been nothing to cede since, and the row
-	     folded the whole ritual away and left an empty drawer.
-
-	     THE WHOLE COLLAPSE WENT WITH IT, not just the row: the `collapsed`
-	     binding, the `scoreRenders` prop that drove it, the two effects that
-	     collapsed on a fresh render and deferred that mid-capture, the compact
-	     label pair, and three rules. This component is mounted in ONE place,
-	     `+page.svelte`'s `voiceTakeover` snippet, so there is no second surface
-	     where the fold still had a job and nothing needed scoping.
-
-	     DESK DEFAULT, ruled reversible: the body is always shown. -->
 	<div class="wizard-body" id="calibration-wizard-body">
-	<!-- N.203 lane 60: the switcher is in the VOICE pane at rest (`VoicePane.svelte`, by the seam). Here the voice's name is a plain label at the head of each screen; the summary's sheet carries it on its own line, so the label is not drawn there. -->
+	<!-- The switcher is in the VOICE pane at rest (`VoicePane.svelte`, by the seam). Here the voice's name is a plain label at the head of each screen; the summary's sheet carries it on its own line, so the label is not drawn there. -->
 	{#if activeVoice && phase !== 'summary'}<p class="wizard-voice-name">{activeVoice.name}</p>{/if}
 
 	{#if activeVoice}
@@ -699,9 +631,6 @@
 				</p>
 				<details class="wizard-expander">
 					<summary>{T('calib.welcome.fryQuestion')}</summary>
-					<!-- Placeholder: the newcomer fry-description copy is deferred
-					     (wizard spec v1 §5; pacifier spec v11 §17). Ground in Titze
-					     1988 and Roubeau et al. 2009 when drafted. -->
 					<p>
 						<Italics text={ilyaItalic(T('calib.welcome.fryAnswer'))} />
 					</p>
@@ -758,7 +687,7 @@
 					onCaptured={commitReading} onTake={recordTake} onReturn={() => (phase = 'summary')} onClearAll={confirmReset} onLeave={leaveIntake} savedComplete={isPersonal(activeVoice?.formants ?? {})} {takeoverVisible} {visit} onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />{/key}
 			</div>
 			{:else if phase === 'summary'}
-				<!-- YOUR VOWEL SPACE (N.203 lane 60, Step 5; plan r4 section 4.5). The sheet is the whole summary: the notes (`SummaryNotes.svelte`: the far-off [ɨ]'s, the unstable readings', and lane 107's on readings outside their ovals), then the chart, the one table with the roster's marks in it, the legend, and the sources. Finish is filled and leads, with Print this sheet after it (the wizard's own button, N.204 item 7); the way back to the ten vowels and Start over are quiet (Dann 2026-09-10, "Filled Finish ... in that order"). Finish writes nothing: every reading was saved when it was captured, so a singer who only looked must not re-date them. -->
+				<!-- YOUR VOWEL SPACE. The sheet is the whole summary: the notes (`SummaryNotes.svelte`: the far-off [ɨ]'s, the unstable readings', and the one on readings outside their ovals), then the chart, the one table with the roster's marks in it, the legend, and the sources. Finish is filled and leads, with Print this sheet after it (the wizard's own button, N.204 item 7); the way back to the ten vowels and Start over are quiet (Dann 2026-09-10, "Filled Finish ... in that order"). Finish writes nothing: every reading was saved when it was captured, so a singer who only looked must not re-date them. -->
 				<div class="wizard-phase">
 					<VowelSpaceSheet {profile} {voiceType} {language} voiceName={activeVoice?.name} onLearnNote={onOpenLearnNote} />
 					<button type="button" class="wizard-primary" onclick={finish}>{T('calib.summary.finishButton')}</button>
@@ -787,10 +716,6 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 1rem;
-		/* Outer padding (20px top, 40px bottom, 1rem sides) came from the old
-		   `.shane-panel` column in +page.svelte (gone since N.108), which made the
-		   score drawer read as one surface with the Transcription drawer (Dann's
-		   consistency ruling, 2026-07-12; unified 2026-07-13). */
 		padding: 0;
 	}
 
@@ -807,9 +732,6 @@
 		width: 100%;
 	}
 
-	/* The collapse body wrapper reproduces the section's own column layout
-	   (flex, centred, 1rem gap), so wrapping the switcher and phases for
-	   the Q3 accordion moves nothing visually. */
 	.wizard-body {
 		display: flex;
 		flex-direction: column;
@@ -817,11 +739,6 @@
 		gap: 1rem;
 		width: 100%;
 	}
-
-	/* `.wizard-compact-toggle`, ITS HOVER AND `.wizard-compact-chevron` ARE
-	   GONE, N.114b item 8, with the accordion row they drew. Deleted rather
-	   than left, because `svelte-check` counts an unused selector as a warning
-	   and gate 3's baseline is 7. */
 
 	.ipa-tag {
 		font-family: 'IPA Vowel Sans', sans-serif;
@@ -844,7 +761,7 @@
 	/* Drawer kinship (Dann, 2026-07-12): the wizard adopts Ilya's drawer
 	   vocabulary — the phase heading renders in the section-label recipe
 	   (sans smallcaps, 0.12em tracking, the tab's accent colour: sage on
-	   Ilya, deeper rose here since lane 127), and a 2px accent rule fences the
+	   Ilya, deeper rose here), and a 2px accent rule fences the
 	   working area from the voice switcher, echoing the transcription
 	   panel's fenced console. Headings stay h2 semantically. */
 	.wizard-phase {
@@ -907,11 +824,8 @@
 		cursor: pointer;
 		border: 1px solid transparent;
 	}
-	/* ROSE since lane 127 (LAVENDER before), N.73 S3, third repair from Dann's walk of ship one: the ritual's
-	   own actions take the voice family's colour and match the Calibrate button
-	   that opened them. MID ROSE, DARK TEXT since lane 128 (Dann 2026-12-10 01:44 UTC, over deep rose
-	   with white): `--rose` with `--ink-primary` is 5.63:1. The hover keeps `opacity: 0.85`,
-	   which is also `RootPanel`'s `.action-btn:hover`. */
+	/* The ritual's own actions are mid rose with dark text (Dann 2026-12-10, over deep rose
+	   with white): `--rose` with `--ink-primary` is 5.63:1. */
 	.wizard-primary {
 		background: var(--rose);
 		color: var(--ink-primary);
@@ -942,18 +856,14 @@
 	   ruling puts a third action in this column, so the shortfall is now three
 	   targets rather than two. Coarse pointer only, twinned on
 	   `StationHeader`'s `.station-disclosure` and `IntakePanel`'s row, so a
-	   desk's geometry does not move. It reaches Finish and Add voice
-	   characteristics as well, by half a pixel each. */
+	   desk's geometry does not move. It reaches Finish as well, by half a
+	   pixel. */
 	@media (pointer: coarse) {
 		.wizard-primary,
 		.wizard-secondary {
 			min-height: 44px;
 		}
 	}
-
-	/* The count-in beat and the capture bar (item 1.4a interaction, E.26).
-	   Deliberately plain: this is the wizard's own furniture, not the result
-	   surface, and it borrows the same tokens as everything else here. */
 
 	.wizard-inline-banner {
 		display: flex;

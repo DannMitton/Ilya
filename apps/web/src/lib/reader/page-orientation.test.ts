@@ -1,5 +1,5 @@
 /**
- * Lane 176: a photographed page is turned upright from its staff lines.
+ * A photographed page is turned upright from its staff lines.
  *
  * The real measurement is against the desk's 44 HEIC photographs (2026-10-27), reported in the lane
  * and in `page-orientation.ts`: 44 of 44 set the right way up. This suite has no photograph of its

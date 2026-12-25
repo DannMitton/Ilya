@@ -386,7 +386,7 @@ function drawAccidental(walk: NoteWalk, { ev, pitch, x: nx, y, newMeasure }: Not
   const { smufl, M, glyphAt, parensAt, parts } = frame;
   const headHalfW = M.headHalfW(ev.duration.base);
   const opens = ev === walk.lay.placed[0].ev;
-  const drawnAs = accidentalDrawn({ pitch, accidentalDisplay: ev.accidentalDisplay, tied: ev.tied }, carry.fifths, carry.measureAcc, carry.prevMeasureAcc, ev.measureIndex === carry.firstMeasure); // lane 180: tied-over notes
+  const drawnAs = accidentalDrawn({ pitch, accidentalDisplay: ev.accidentalDisplay, tied: ev.tied }, carry.fifths, carry.measureAcc, carry.prevMeasureAcc, ev.measureIndex === carry.firstMeasure); // Tied-over notes
   if (drawnAs === 'bare') {
     /* The width is `inkMetrics`'s in both modes since N.103, so the spacer's
        left extent and this placement are the same number. Primitive mode's

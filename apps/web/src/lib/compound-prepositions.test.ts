@@ -1,5 +1,5 @@
 /**
- * Lane 163, with the REAL compact dictionary: the compound prepositions из-за and из-под are proclitics, unstressed,
+ * The compound prepositions из-за and из-под are proclitics, unstressed,
  * and join the word they govern, as из and под do when printed apart (Grayson p. 334). Entries: `cliticData` in
  * packages/phonology/src/engine.ts, keyed as `cleanWord` spells them, without the hyphen.
  */

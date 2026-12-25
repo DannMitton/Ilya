@@ -109,7 +109,7 @@ const GROUPS: Array<{ title: string; rows: Row[] }> = [
       { w: 'дверь', src: 'DP p. 80', c: [['д', 1, true, 'regressive-dental'], ['р', 1, true, 'agent-soft-sign']] },
       { w: 'че\'тверть', src: 'DP p. 80', c: [['т', 1, true, 'regressive-dental']] },
       { w: 'зверь', src: 'DP p. 80', c: [['з', 1, true, 'regressive-dental']] },
-      // Doubled л and р (D&P p. 80; Grayson p. 209 rules 1 and 2). Lane 157: inside a word Grayson reads ⟨лл⟩ and ⟨рр⟩ as ONE
+      // Doubled л and р (D&P p. 80; Grayson p. 209 rules 1 and 2). Inside a word Grayson reads ⟨лл⟩ and ⟨рр⟩ as ONE
       // consonant (pp. 228-229; geminates.ts), so the first letter of гулливая's лл and иррегулярно's рр is silent (palReason
       // 'cluster') and the second carries the softness. D&P print both soft; эллин is Grayson's own doubled example and stays.
       { w: 'гулли\'вая', src: 'DP p. 80 (geminate); Grayson p. 229 (one л)', c: [['л', 1, false, 'cluster'], ['л', 2, true, 'agent-vowel']] },

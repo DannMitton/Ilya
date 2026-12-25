@@ -1,5 +1,5 @@
 /**
- * Lane 183 (1b, 1c): over the whole poem library, with the real dictionary, no word card names a letter of the alphabet
+ * Over the whole poem library, with the real dictionary, no word card names a letter of the alphabet
  * or only labels the form in French, wherever the page prints a gloss under the word.
  */
 import { beforeAll, expect, it } from 'vitest';

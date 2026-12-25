@@ -1,6 +1,6 @@
 /**
  * kept-work.test.ts: the audit's faults that could lose a singer's work or raise a false alarm about it
- * (N.204 unit m, D3, D6, D7, D8, and D10; repaired in lane 199). Each test fails on fd5287b8.
+ * (N.204 unit m, and D10; repaired in lane 199). Each test fails on fd5287b8.
  *
  * Runes are inert under this suite, so an edit is modelled as `remote-write.test.ts` models it: the field is set
  * and `schedule()` is called, which is what the autosave effect does.

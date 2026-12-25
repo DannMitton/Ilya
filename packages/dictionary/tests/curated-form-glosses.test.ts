@@ -1,5 +1,5 @@
 /**
- * Lane 155, step 2: exact-form gloss corrections. A key matches only its own
+ * Exact-form gloss corrections. A key matches only its own
  * form, never other forms through their lemma, and a singer's homograph choice
  * sets it aside.
  */

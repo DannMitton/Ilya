@@ -958,7 +958,7 @@ describe('@ilya/blurb', () => {
         'сс'
       );
       expect(result.notable).toBe(true);
-      expect(result.citation).toBe('(Grayson, p. 233)'); // lane 169: formatted like every other note
+      expect(result.citation).toBe('(Grayson, p. 233)'); // Formatted like every other note
       expect((result.blurb as { en: string }).en).toContain('русский');
       expect((result.blurb as { fr: string }).fr).toContain('русский');
     });

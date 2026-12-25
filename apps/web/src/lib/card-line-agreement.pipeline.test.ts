@@ -1,5 +1,5 @@
 /**
- * THE WORD CARD AND THE PRINTED LINE SAY THE SAME THING (lane 202). Every word of every library poem goes through `processText`;
+ * THE WORD CARD AND THE PRINTED LINE SAY THE SAME THING. Every word of every library poem goes through `processText`;
  * the letters on its card, read together, must be the sounds on its line, and no Cyrillic letter may stand inside the IPA.
  *
  * Before lane 202, 129 words of the library failed it: ⟨х⟩ read [x] on the card and [ɣ] on the line before a voiced consonant

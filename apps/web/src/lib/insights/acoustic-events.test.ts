@@ -1,5 +1,5 @@
 /**
- * Lane 120, Step 1: the acoustic events (brief r3, items 4 to 9), their words, and their citation slots.
+ * The acoustic events (brief r3, items 4 to 9), their words, and their citation slots.
  *
  * Each item fires on a constructed case, stays silent on its near miss, and stays silent for a voice type it does
  * not belong to. The tests read the constants (`acoustic-events.ts`), never a literal threshold, so a later ruling

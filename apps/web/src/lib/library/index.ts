@@ -53,7 +53,7 @@ export interface OpenedLibrary {
 	storage: StorageReading;
 	/** Set when the vault could not be opened and the app fell back. */
 	vaultError: string | null;
-	/** Lane 185: this tab keeps one song, without its score. False where nothing is kept at all, which `storage.none` says. */
+	/** This tab keeps one song, without its score. False where nothing is kept at all, which `storage.none` says. */
 	libraryClosed: boolean;
 	/**
 	 * N.67 step 6, the three facts `storage.partialLoss` is decided from. They

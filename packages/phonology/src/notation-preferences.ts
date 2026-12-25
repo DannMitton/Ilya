@@ -33,7 +33,7 @@ export function applyNotationPreferences(
   if (prefs.palatalNasal) {
     result = result.replace(/ɲ/g, 'nʲ');
   }
-  // Every long consonant, doubled or with ː, one way throughout (geminate-notation.ts, lane 161)
+  // Every long consonant, doubled or with ː, one way throughout (geminate-notation.ts)
   if (includeGeminates) result = renderGeminates(result, prefs.geminate ? 'mark' : 'doubled');
 
   return result;

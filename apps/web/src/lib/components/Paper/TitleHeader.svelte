@@ -1,4 +1,8 @@
 <script lang="ts">
+	/**
+	 * The head of page 1 in TEXT, MELODY, and INSIGHTS: the sigil, the title, and who wrote what. Its height is measured and handed up,
+	 * because a long title takes room from the lines below it.
+	 */
 	import { tick, type Snippet } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { MARGINS } from '$lib/page-config';
@@ -15,23 +19,23 @@
 		language: Language;
 		onheightchange?: (height: number) => void;
 		/**
-		 * Colour of the sigil, "[Ilya]" (brackets and name). Transcription
-		 * keeps the default sage; Markup and Insights pass lavender or rose
+		 * Colour of the sigil, "[Ilya]" (brackets and name). TEXT
+		 * keeps the default sage; MELODY and Insights pass lavender or rose
 		 * so the whole sigil harmonizes with their palette (Dann's rulings,
 		 * 2026-07-12 and 2026-07-13). The sigil carries the name alone
 		 * (N.202).
 		 */
 		markAccent?: string;
 		/**
-		 * Colour of the header rule beneath the metadata. Transcription keeps
-		 * the default sage; Markup and Insights pass lavender so the header
+		 * Colour of the header rule beneath the metadata. TEXT keeps
+		 * the default sage; MELODY and Insights pass lavender so the header
 		 * harmonizes with the footer hairline (Dann's ruling, 2026-07-16).
 		 */
 		ruleAccent?: string;
 		/**
 		 * Colour of the metadata lines, the document's label ink. Every
 		 * document's label ink is its own family at OKLCH L 0.420 (ruling 4
-		 * of 4, 2026-09-13): Text keeps the default sage, Markup passes
+		 * of 4, 2026-09-13): Text keeps the default sage, MELODY passes
 		 * lavender, Insights passes rose. It was `--ink-secondary` for every
 		 * document until colour stage 4, 2026-09-14.
 		 */
@@ -40,12 +44,12 @@
 		 * N.94: one line under the metadata saying the page is in a key the
 		 * singer chose, and from which key (drawing r4, plate 3; ruling 13 of
 		 * 2026-08-07). Absent on every page as printed, so no other page moves.
-		 * Several lines stand one under another: Markup's placeholder line
+		 * Several lines stand one under another: MELODY's placeholder line
 		 * (QUEUE row 69) joins the key's. A bracketed vowel draws in the IPA face.
 		 */
 		note?: string | Array<string | null | undefined>;
 		/**
-		 * The Markup legend (the stems key and, when present, the withheld-syllable
+		 * The MELODY legend (the stems key and, when present, the withheld-syllable
 		 * sigla), drawn on the subtitle's line, right-aligned, at the subtitle's
 		 * size and in small caps (walk finding 2026-10-09, `OPEN.md` "N.176,
 		 * AMENDED 2026-10-09 01:27"). Absent on every other page, so no other
@@ -276,7 +280,7 @@
 		max-width: 100%;
 	}
 
-	/* ── The Markup legend on the subtitle's line (walk finding 2026-10-09) ──
+	/* ── The MELODY legend on the subtitle's line (walk finding 2026-10-09) ──
 	   The subtitle keeps its own box and wraps where it must (step 7); the legend takes what it
 	   needs at the right, at the subtitle's 14px and in small caps. Stacked, the
 	   items are short lines at the right, and a long entry (the withheld-syllable

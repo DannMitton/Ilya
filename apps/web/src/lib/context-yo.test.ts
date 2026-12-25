@@ -61,7 +61,7 @@ describe('ё read from the preposition before it', () => {
 		expect(w.stressSource).not.toBe('yo-restored');
 		expect(en(w.gloss)).toBe('to wash');
 	});
-	// Lane 180: the score of op. 38 no. 3 prints «въ моемъ сердцѣ». The hard sign on both words is pre-1918 spelling.
+	// The score of op. 38 no. 3 prints «въ моемъ сердцѣ». The hard sign on both words is pre-1918 spelling.
 	it.each([
 		['въ моемъ сердцѣ', 'моём', 'vmɑ ˈjom', /^my/],
 		['въ моем сердце', 'моём', 'vmɑ ˈjom', /^my/],

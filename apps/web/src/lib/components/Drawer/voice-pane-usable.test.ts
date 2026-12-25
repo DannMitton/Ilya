@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { scoreStateLine } from './bandState';
 import { usableReadingCount } from '../../voice/profileStore';
 
-/* Rewritten from `voice-anchor-usable.test.ts` (N.203 lane 60, Step 2), which pinned the Drawer's anchor and went with it. Lane 66, Step 5: every sung reading counts, so a voice whose only readings are `implausible`, with no override, is counted as it is with them kept; only a stored estimate, or a take with no first resonance, is left out (`voice-pane.test.ts`). */
+/* Rewritten from `voice-anchor-usable.test.ts`, which pinned the Drawer's anchor and went with it. Every sung reading counts, so a voice whose only readings are `implausible`, with no override, is counted as it is with them kept; only a stored estimate, or a take with no first resonance, is left out (`voice-pane.test.ts`). */
 const refused = { f1: 90, confidence: 'high', reading: 'provisional', source: 'measured-user', plausibility: 'implausible' } as const;
 const kept = { ...refused, plausibilityOverride: true } as const;
 

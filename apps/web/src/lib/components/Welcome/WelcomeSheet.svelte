@@ -1,48 +1,27 @@
 <script lang="ts">
 	/**
-	 * THE WELCOME SHEET, REBUILT 2026-12-04 to the design Dann ratified 2026-12-03 (`docs/sessions/brief-code-welcome-sheet-rebuild_r3_2026-12-03.md`). The
-	 * specification is the two boards, filed at `docs/sessions/welcome-sheet/ilya-welcome-2026-12-03-en.html` (md5 `3a6e7a24b43c78ff2dc3b325f5ba561e`) and `-fr.html` (md5
-	 * `02215e6adefcd60f6b6114b1ba9b1c1e`); his rulings are in `docs/sessions/design-system-ilya_r1_2026-12-03.md`. It replaces the sheet of 2026-11-15 (a plate,
-	 * three station labels, a head band, an 83-word paragraph, a foot bar) and does not redesign it. Eighty words, nothing boxed, one right edge.
+	 * THE WELCOME SHEET: what a singer reads before *Ilya* opens for the first time. The design is Dann's, ratified 2026-12-03; the specification is the two
+	 * boards in `docs/sessions/welcome-sheet/` (`ilya-welcome-2026-12-03-en.html` and `-fr.html`), and the rulings are in
+	 * `docs/sessions/design-system-ilya_r1_2026-12-03.md`.
 	 *
-	 * WHAT IT HOLDS, top to bottom: the vowel-space detail bleeding off the top left; the language pill, top right; the wordmark `Ilya`, flush right; the tagline
-	 * (`h1#welcome-title`); the caution (`welcome.lead`, a hard break, `welcome.caution`); a hairline and two justified paragraphs, the credit and then the Canada and
-	 * licence paragraph, the lowest text on the sheet; and Begin, at right 40 px, bottom 36 px of the sheet, with the foot's text stopping 150 px clear of it.
-	 *
-	 * BUILT THE WAY THE CARDS ARE: a `<div role="dialog" aria-modal="true">` moved to `<body>` by `use:portal`, over a full-viewport scrim, as
-	 * `KeySignatureCard.svelte` and `TimeSignatureControls.svelte` are, and NOT a native `<dialog>`: `app.css` resets `margin: 0`, which breaks a
-	 * `showModal()` dialog's centring, and the `close` event does not fire in the in-app browser pane (`docs/memory/ENVIRONMENT.md`, "`app.css`
-	 * BREAKS NATIVE MODALS" and "`<dialog>`'s `close` EVENT DOES NOT FIRE"). Nothing here waits on a `close` event. Two differences from the cards, both
-	 * the brief's: focus is TRAPPED (the cards' is not), and ESCAPE DOES NOTHING (the singer must choose Begin).
+	 * BUILT THE WAY THE CARDS ARE: a `<div role="dialog" aria-modal="true">` moved to `<body>` by `use:portal`, and NOT a native `<dialog>`: `app.css` resets
+	 * `margin: 0`, which breaks a `showModal()` dialog's centring, and the `close` event does not fire in the in-app browser pane
+	 * (`docs/memory/ENVIRONMENT.md`). Two differences from the cards: focus is TRAPPED, and ESCAPE DOES NOTHING (the singer must choose Begin).
 	 *
 	 * BEFORE ANYTHING ELSE IS USABLE: while it is open the app (`.app-shell`, `+layout.svelte`) is `inert`, so nothing behind the scrim takes a key or
-	 * a tap, and the sheet stands over the install banner (z-index 9000) and the clef chip because it sits at 9400. It does not delay the dictionary or the
-	 * service worker: it mounts beside `HeaderBar`, reads one localStorage key, and awaits nothing. It never prints.
+	 * a tap, and the sheet stands over the install banner. It delays neither the dictionary nor the service worker, and it never prints.
 	 *
-	 * THE LANGUAGE follows the app's. The pill is the header pill's rule (`language-switch.ts`) and calls the page's one `handleLanguageChange`; its word is an
-	 * autonym and is never translated.
+	 * FOCUS lands on the DIALOG ITSELF, and the dialog is its own scroll container, so the arrow keys, Space, Page Down, and End scroll it in a short window.
+	 * `aria-describedby` points at the caution, so a screen-reader singer hears it at open and not only the title. Tab order: the pill, then the links in
+	 * reading order, then Begin; Shift+Tab from the dialog reaches Begin.
 	 *
-	 * FOCUS, AND THE SHORT WINDOW (brief section 7). Focus lands on the DIALOG ITSELF, and the dialog is its own scroll container (`overflow-y: auto`), so the element
-	 * that has focus is the element the arrow keys, Space, Page Down, and End scroll. At 1280 x 600 the scrim's 24 px padding leaves 552 px for a 560 px sheet, so the
-	 * sheet scrolls by 8 px and Begin is in view the whole time. `aria-describedby` points at the caution, so a screen-reader singer hears it at open and not only
-	 * the title. DESK DEFAULT, and new rather than kept: the sheet shows a visible focus ring at open (`.sheet:focus-visible`, the app's own ring); `outline: none`
-	 * used to be survivable only because focus landed on text. Tab order: the pill, then the links in reading order, then Begin; Shift+Tab from the dialog reaches Begin.
+	 * ON A PHONE (DESK DEFAULT) Begin is drawn above the hairline, so the Canada paragraph is still the lowest text. It stays last in the document, so the tab
+	 * order is the same at every width.
 	 *
-	 * THE PHONE AND THE SHORT WINDOW ARE THE DESK'S (brief section 8, DESK DEFAULT, Dann's to overrule at the walk). The detail scales with the sheet (see its comment). Below 700 px
-	 * the side margins drop from 40 px to 20 px, the 150 px clearance beside Begin is dropped, and Begin moves ABOVE the hairline, flush right, so the Canada paragraph is
-	 * still the lowest text. Begin stays last in the document, so the tab order is the same at every width; on a phone it is drawn above the credit links but is still reached after them.
-	 *
-	 * THE VOWEL-SPACE DETAIL. ONE FIXED CROP of Ilya's own vowel-space chart, drawn from the chart's own numbers, shipped as the board holds it. NOT computed at runtime: no voice exists
-	 * at a first visit, and a runtime computation would make a first-visit screen depend on the voice engine (brief section 5). The drawing is the ratified board's lines 19 to 34, identical in
-	 * the English and French boards (`welcome-sheet-detail.test.ts` holds the board to its hash, compares the children byte for byte once whitespace is normalized, and pins the
-	 * colours to the tokens). The root `<svg>` differs from the board's in three attributes only (`width`, `height`, and the inline `style` that positioned it in pixels), which a class sets in
-	 * container units so the detail scales with the sheet: let `s` be the sheet's width divided by 760; its width is 571 s, its left is minus 115 s, its top is minus 95 s.
-	 * Sources, read at commit `e014a259` (2026-12-03): zone colours `app.css`; fill opacities `voice/chart/ChartLayers.svelte`; equal widths from
-	 * `FR2_HALF_SPAN_SEMITONES`, `voice/chart/zones.ts`; bands `voice/engine/plausibility.ts`; margins `voice/engine/plausibility.ts`; the fR2 template
-	 * `voice/engine/stand-ins.ts`; the projection `voice/chart/geometry.ts`. THE LAST LEG OF THE DASHED LINE IS THE DESK'S INVENTION, NOT THE HULL: the line is the true hull from [i]
-	 * through [ɛ], [a], and [ɑ], then a final leg from [ɑ] to where the [o] zone's right arc crosses the artboard's top edge, drawn so the line does not lead nowhere (Dann 22:55;
-	 * `docs/sessions/design-system-ilya_r1_2026-12-03.md`, ruling 25). Do not read the whole line as measured data. Glyph coverage of the two IPA letters in the drawing, U+0251 and U+028C, is reported in
-	 * `docs/sessions/report-code-welcome-sheet-rebuild_r1_2026-12-04.md`.
+	 * THE VOWEL-SPACE DETAIL is ONE FIXED CROP of *Ilya*'s own chart, as the board holds it. It is NOT computed: no voice exists at a first visit, and a first
+	 * screen must not wait on the voice engine. `welcome-sheet-detail.test.ts` holds it to the board, and its colours to the tokens. THE LAST LEG OF THE DASHED
+	 * LINE IS DRAWN, NOT MEASURED: the line is the true hull from [i] through [ɛ], [a], and [ɑ], then a leg added so that it does not lead nowhere (Dann,
+	 * 2026-12-03, ruling 25). Where each number came from is in `docs/sessions/report-code-welcome-sheet-rebuild_r1_2026-12-04.md`.
 	 */
 	import { onMount, tick } from 'svelte';
 	import { browser } from '$app/environment';
@@ -251,7 +230,7 @@
 			transform var(--leave-sheet) ease-out;
 	}
 	/* The app's own focus ring, drawn on the dialog at open (DESK DEFAULT, new: see the component comment). Sage jewel,
-	   the sheet's own button colour, since lane 137 (Dann, 2026-12-13: cobalt belongs to the GUIDE alone); 5.9:1 on the sheet. */
+	   the sheet's own button colour (Dann, 2026-12-13: cobalt belongs to the GUIDE alone); 5.9:1 on the sheet. */
 	.sheet:focus-visible {
 		outline: 2px solid var(--sage-jewel);
 		outline-offset: 2px;
@@ -324,7 +303,7 @@
 		font-weight: 400;
 		color: var(--ink-primary);
 	}
-	/* Lane 163: the public beta's quiet label under the wordmark, in the same grey as the line below it. */
+	/* The public beta's quiet label under the wordmark, in the same grey as the line below it. */
 	.beta {
 		margin: 2px 0 0;
 		font-size: 12px;
@@ -352,7 +331,7 @@
 	}
 
 	/* The foot: a hairline across the full measure, two paragraphs set ragged right, and the text stops 150 px clear of Begin rather than wrapping around it.
-	   Ragged right, not justified (lane 171, Dann 2026-12-19): at 11 px in a 530 px measure, with an unbreakable title, justification opened wide word gaps in both languages. */
+	   Ragged right, not justified (Dann 2026-12-19): at 11 px in a 530 px measure, with an unbreakable title, justification opened wide word gaps in both languages. */
 	.foot {
 		position: absolute;
 		left: 40px;

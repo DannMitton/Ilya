@@ -75,7 +75,7 @@ describe.each(['en', 'fr'] as const)('the Glyph Table in %s', (language) => {
 	});
 
 	it('draws one <svg> per file', () => {
-		// Lane 138: the Find field on the opening draws its magnifying glass, which is not a glyph.
+		// The Find field on the opening draws its magnifying glass, which is not a glyph.
 		expect(h.match(/<svg\b(?![^>]*find-glass)/g)).toHaveLength(files.length);
 	});
 

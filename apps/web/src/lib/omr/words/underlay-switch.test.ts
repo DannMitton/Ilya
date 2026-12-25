@@ -74,7 +74,7 @@ describe('a stored reading, met by the reader that always reads the words', () =
 		expect(r.ok && r.reading?.stamp).toBe(READER_STAMP);
 	});
 
-	/* Lane 176: a reading kept from the unturned photograph, under the same two readers, is read again once. */
+	/* A reading kept from the unturned photograph, under the same two readers, is read again once. */
 	it('is read again when it was kept before the page ink was turned upright', async () => {
 		const before = kept(`${HOMR_ONLY}+${UNDERLAY_READER}`);
 		expect(isCurrent(before)).toBe(false);

@@ -327,7 +327,7 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'Journal of the Acoustical Society of America', volume: '144, no. 1', pages: '500\u2013520' },
 		url: 'https://doi.org/10.1121/1.5047742',
 		group: 'voice',
-		// Lane 162 (Dann 2026-12-16 04:35 UTC): the method behind the synthetic [ɪ], [ɨ], and [ʌ] (`voice/engine/synthesis.ts`). Read from the article in Dann's
+		// (Dann 2026-12-16 04:35 UTC): the method behind the synthetic [ɪ], [ɨ], and [ʌ] (`voice/engine/synthesis.ts`). Read from the article in Dann's
 		// library for `research-vowel-prediction_r2_2026-12-16.md`. The authors' first names read from the PDF, p. 1, by the desk (2026-12-16).
 		// Read from: project files `voice-profile/research-vowel-prediction_r2_2026-12-16.md`, line 13 (article in Dann\u2019s library); first names from the PDF, p. 1 (desk, 2026-12-16)
 	},
@@ -370,7 +370,7 @@ export const WORKS: Record<string, Work> = {
 		url: null,
 		// Read from: Insights Research/_extraction/sources_howell-HS_batch-B.md; title page per `docs/sessions/citations-lane-120_r1_2026-12-09.md`, C
 	},
-	// Lane 120 (INSIGHTS acoustic events): the works of the desk's citation file, `docs/sessions/citations-lane-120_r1_2026-12-09.md`, as given there.
+	// The works of the desk's citation file, `docs/sessions/citations-lane-120_r1_2026-12-09.md`, as given there.
 	// Bozeman 2017: the year and the volume are not printed in the PDF (its metadata says March-April 2016); the desk rules the year 2017 and the volume empty.
 	bozeman2017: {
 		key: 'bozeman2017',
@@ -408,7 +408,7 @@ export const WORKS: Record<string, Work> = {
 		group: 'voice',
 		// Read from: Library, A-C/Bozeman_K (2010), JOS 066_03.pdf, p. 291 footer: "Journal of Singing, January/February 2010, Volume 66, No. 3, pp. 291-297"
 	},
-	// Herbst 2020: cited by the ratified Guide essay "Why Ilya listens to your fry" (lane 132). Every value is from that essay's reference list
+	// Herbst 2020: cited by the ratified Guide essay "Why Ilya listens to your fry". Every value is from that essay's reference list
 	// (`docs/sessions/draft-guide-fry-essay_r1_2026-09-30.md`, Sources; its page check: "Herbst p. 178: PDF page 4 of an article starting p. 175. Checked 2026-09-30").
 	// The library PDF was not opened in this session (the desk to confirm).
 	herbst2020: {
@@ -597,7 +597,7 @@ export const OWED: Record<string, string> = {
 	'Titze 2007': 'Insights `insights.r2.sourcesLine`: "Titze 2007, p. 200", no title',
 	'Titze 2012': 'Insights `insights.r2.sourcesLine`: "Titze 2012, p. 544", no title',
 	'Titze 2008': 'Insights `insights.r2.sourcesLine`: "after Titze 2008", no title',
-	// The stage note on ⟨и⟩ of -кий (`data/blurb-composer.json`, `velar-adjectival:и`, ratified 2026-11-11 22:53; rhyme lane 49, step 4): "Avanesov 1989, p. 660". No title, place, or publisher is on file in this tree; none is supplied here.
+	// The stage note on ⟨и⟩ of -кий (`data/blurb-composer.json`, `velar-adjectival:и`, ratified 2026-11-11 22:53; rhyme lane 49): "Avanesov 1989, p. 660". No title, place, or publisher is on file in this tree; none is supplied here.
 	'Avanesov 1989': 'The Inspector\'s stage note on ⟨и⟩ of -кий (`velar-adjectival:и`, `data/blurb-composer.json`): "Avanesov 1989, p. 660", no title',
 	'Popolo 2003': 'Insights `insights.r2.sourcesLine`: "Titze, Švec, and Popolo 2003", the vocal loading index (*JSLHR* 46(4), pp. 919-932, as `singing-measures.ts` cites it); not registered',
 };

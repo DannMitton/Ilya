@@ -42,7 +42,7 @@ describe('lexical-gk', () => {
 });
 
 /**
- * Lane 144: the г of легч-, мягч- before ч (`lexicalGch`, Grayson 2012 p. 241, the легче rule). Its two sentences are the lane's draft,
+ * The г of легч-, мягч- before ч (`lexicalGch`, Grayson 2012 p. 241, the легче rule). Its two sentences are the lane's draft,
  * brought to Dann for ruling with the lane. WHEN IT FAILS: the Inspector's line for легче or мягче differs from the data file's, or the
  * rule falls back to devoicing.
  */

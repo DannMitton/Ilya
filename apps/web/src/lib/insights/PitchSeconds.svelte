@@ -48,7 +48,7 @@
 		document.fonts?.ready.then(() => (fontsTick += 1));
 	});
 
-	/* THE PASSAGGIO NAMES' RESERVATION (lane 82). A passaggio's name starts LINE_LABEL past the bars, and the bracket's tick starts NAMES past them, so
+	/* THE PASSAGGIO NAMES' RESERVATION. A passaggio's name starts LINE_LABEL past the bars, and the bracket's tick starts NAMES past them, so
 	   NAMES is that start, the widest name either language can write ("secondo passaggio" and a letter, an accidental, an octave digit: every one is
 	   measured, in the page's real italic, after `document.fonts.ready`), the bracket's own 6 px clearance, and the tick's 4. One reservation for both
 	   languages, so the figure keeps its shape when the language changes. Until it is measured it is the old 98. */
@@ -116,7 +116,7 @@
 		return out;
 	}
 
-	/* EVERY SEMITONE FROM THE LOWEST TO THE HIGHEST of the sung pitches, the typed zone's two ends, and both typed passaggi, one row each (lane 82), so the
+	/* EVERY SEMITONE FROM THE LOWEST TO THE HIGHEST of the sung pitches, the typed zone's two ends, and both typed passaggi, one row each, so the
 	   bracket and the lines are drawn against a scale that contains them. A row the piece does not sing draws its name and no bar; `figure.rows` itself stays the sung pitches. */
 	const rows = $derived.by(() => {
 		const typed = new Map<number, Pitch>();

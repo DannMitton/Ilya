@@ -51,7 +51,7 @@ describe('N.115 Piece’s state line', () => {
 		expect(pieceStateLine('', 'Mussorgsky')).toBe('Mussorgsky');
 	});
 
-	/* Lane 171: storage holds the English form; the line shows the reader's. */
+	/* Storage holds the English form; the line shows the reader's. */
 	it('shows a listed composer in the reader’s own spelling', () => {
 		const stored = 'Pyotr Tchaikovsky (1840–1893)';
 		expect(pieceStateLine('Серенада Дон-Жуана', stored, 'fr')).toBe(
@@ -211,7 +211,7 @@ describe('N.150 Voice’s state line', () => {
 	});
 
 	/* A voice with readings but no name is the pre-naming instant, and
-	   `VoiceAnchor` already refuses to print an empty pair of guillemets for
+	   the VOICE pane already refuses to print an empty pair of guillemets for
 	   it. This line falls out the same way. */
 	it('drops the voice when it has no name', () => {
 		expect(scoreStateLine('', 10, 10, 'en')).toBe('');

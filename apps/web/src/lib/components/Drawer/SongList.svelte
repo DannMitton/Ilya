@@ -292,7 +292,7 @@
 		border-color: var(--stone-600);
 	}
 
-	/* A finger's floor, 44 px (lane 201, audit g-4.3). */
+	/* A finger's floor, 44 px (audit g-4.3). */
 	@media (pointer: coarse) {
 		.song-btn { min-height: 44px; min-width: 44px; }
 	}

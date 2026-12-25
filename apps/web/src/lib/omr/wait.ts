@@ -1,13 +1,12 @@
 /**
- * The wait for the reader, as numbers and words (`brief-code-wait-on-the-paper_r1_2026-10-07.md`; lane 147,
- * `brief-code-shared-progress-line_r2_2026-12-14.md`).
+ * The wait for the reader, as numbers and words (`brief-code-wait-on-the-paper_r1_2026-10-07.md`; `brief-code-shared-progress-line_r2_2026-12-14.md`).
  *
  * Pure: no DOM, no timers, no store. `reading-wait.svelte.ts` holds the state
  * and the timers; `ReadingWait.svelte` and `WaitBar.svelte` draw it. Everything
  * a test needs to decide is here. The state holds stage ids and numbers, never
  * words, so a language switch mid-wait changes every line (N.167).
  *
- * WHERE THE FILL COMES FROM (lane 147). Every page is an equal span. Inside a
+ * WHERE THE FILL COMES FROM. Every page is an equal span. Inside a
  * page, homr-web's stages count by their measured share of a page's time on
  * the recorded read (`recorded-events_2026-12-14.json`, 2-page scan, desktop
  * CPU): segment 0.43, detect 0.02, staff 0.55; dewarp, xml, and ocr take no

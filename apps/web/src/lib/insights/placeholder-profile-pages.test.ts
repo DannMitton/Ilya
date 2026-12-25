@@ -42,7 +42,7 @@ describe.each(['soprano', 'mezzo-soprano', 'tenor', 'baritone', 'bass'])('row 16
 		const named = placeholderVowels(analyzed);
 		expect(named.length).toBeGreaterThan(0);
 		expect(new Set(named)).toEqual(new Set(events.map((e) => e.vowel)));
-		// Lane 162: below seven core vowels the page's lede names the voice type's research-based values once (C1); the synthetic-values line is not shown.
+		// Below seven core vowels the page's lede names the voice type's research-based values once (C1); the synthetic-values line is not shown.
 		expect(placeholderLine(named, 'en', 'markup', { formants: {}, analysed: true })).toBeNull();
 		// `measuredVowels` (`InsightsPane.svelte`) reads the SAMPLED map handed to the pane, never `adapted`, so a surrogate is outside it by construction.
 		expect(Object.values(adapted.snapshot.fR1Source ?? {}).every((s) => s === 'surrogate')).toBe(true);

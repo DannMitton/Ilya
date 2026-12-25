@@ -181,16 +181,16 @@ describe('a song with no key change renders as it did before this lane', () => {
 	// md5 of every system of each file, sliced three bars at a time, at natural width and justified, plus
 	// `sliceWidth` of each slice, taken on `b1234cf4` (the cut) with the same script and then on this tree.
 	const BASELINE: Record<string, string> = {
-		// A8 (lane 114): both draw printed slurs, re-taken with the cubic and its law; were b7369110 and eed12f3f.
+		// A8: both draw printed slurs, re-taken with the cubic and its law; were b7369110 and eed12f3f.
 		// n188 re-taken again for the peak that follows the line (its bar 3 slur skews right); was 1f640f7c.
-		// Lane 118: n188's lone accent on stem-down D5 centres in the space above the stave (1.80 to 2.04 sp up); was 1a0b909e.
+		// N188's lone accent on stem-down D5 centres in the space above the stave (1.80 to 2.04 sp up); was 1a0b909e.
 		'./fixtures/n188-markings.musicxml': 'a113f45dca62f6d4f88839a62b1dee83',
 		'./fixtures/row126-song1-bars-9-10.musicxml': 'a4bb06ba02033eb5568936abbb23934b',
-		// Lane 195: tch-1's seven dotted rests and tch-2's one print their dots, and sun3-2's halves and quarters stand under their 3s; were 3e523ca9, 42ceb9e5, and 6a0c13b1.
+		// Tch-1's seven dotted rests and tch-2's one print their dots, and sun3-2's halves and quarters stand under their 3s; were 3e523ca9, 42ceb9e5, and 6a0c13b1.
 		// N.204 on the same three: tch-1's bars of 3/8 beam as one (c-D7), a tie over a slice's edge draws its two halves in tch-2 (c-D1), and
 		// sun3-2's bar 8 is two triplets (c-D3). The hashes are of both lanes' work together.
 		'../../../apps/web/src/lib/omr/fixtures/tch-1.musicxml': '34db46d4b25478700e85ce1c5ed650ca',
-		// A7 (lane 111): tch-2 and sun3-2 each draw one courtesy, now one glyph rather than three; were 09fa6380 and f416ffd7.
+		// A7: tch-2 and sun3-2 each draw one courtesy, now one glyph rather than three; were 09fa6380 and f416ffd7.
 		// `printed-accidentals.test.ts` holds sun3-2's glyph sequence, the same as on the cut but for that one glyph.
 		'../../../apps/web/src/lib/omr/fixtures/tch-2.musicxml': 'bbcdcc7b0a90bd0296b381660b7857ca',
 		'../../../apps/web/src/lib/omr/fixtures/barline-clean-4-4.musicxml': 'cb185997556cb0a3cd58f89cd78e3bef',

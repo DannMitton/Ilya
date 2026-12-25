@@ -1,6 +1,6 @@
 <script lang="ts">
 	/*
-	 * One GUIDE picture (lane 164, beta). Shot from the build by the harness in
+	 * One GUIDE picture (beta). Shot from the build by the harness in
 	 * docs/sessions/guide-pictures-beta/ and served from static/guide/pictures/. A picture with a phone
 	 * shot serves it below 768 px (the app's phone breakpoint); every picture is lazy, so a GUIDE screen
 	 * opens no slower, and a tap opens the full-size picture.

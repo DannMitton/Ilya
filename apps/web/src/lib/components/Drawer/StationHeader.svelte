@@ -163,7 +163,7 @@
 		min-width: 0;
 	}
 
-	/* Lane 113: beside a status the name keeps its own width (its basis is its
+	/* Beside a status the name keeps its own width (its basis is its
 	   text, and it never shrinks), so a long status wraps rather than squeezing
 	   the name away. With no status the rule above is unchanged, and a long
 	   name still wraps in the flexible column. */
@@ -174,9 +174,8 @@
 	/* THE CHEVRON STAYS OUTERMOST RIGHT, on every header, with or without a
 	   status beside it. A chevron that sits in a different place on one header
 	   than on every other breaks the pattern Dann ruled. */
-	/* Lane 113: it shrinks and wraps (`min-width: 0`, `overflow-wrap:
-	   anywhere`), never cut, and a wrapped status keeps its right edge beside
-	   the chevron. Was `flex-shrink: 0`, which could not wrap. */
+	/* It shrinks and wraps, never cut, and a wrapped status keeps its right edge beside
+	   the chevron. */
 	.station-status {
 		flex: 0 1 auto;
 		min-width: 0;

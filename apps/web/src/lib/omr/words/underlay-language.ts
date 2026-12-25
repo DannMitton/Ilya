@@ -40,7 +40,7 @@ function lettersOf(word: string): string {
 /**
  * A hard sign after a vowel letter, which no Russian spelling has, old or new. A row of piano chords on their ledger lines can
  * read as «яъ яъ яъ», and with the final ъ taken off as an old spelling's each is the word «я»: Rachmaninoff op. 4 no. 4 lost
- * «но ты поёшь, и предо-» to such a row (lane 190).
+ * «но ты поёшь, и предо-» to such a row.
  */
 const HARD_SIGN_AFTER_VOWEL = /[аеёиіоуыэюяѣѵ]ъ/u;
 

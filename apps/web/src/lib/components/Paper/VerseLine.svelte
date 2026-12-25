@@ -1,4 +1,5 @@
 <script module lang="ts">
+	/** One line of the poem, as a row of word stacks. A line too long for the sheet wraps inside its own block. */
 	import type { ResolvedGloss } from '$lib/text/gloss-edit';
 	import type { WordStackData } from '$lib/types';
 	import type { NotationPreferences } from '@ilya/phonology';
@@ -38,8 +39,7 @@
 	const displayWords = $derived(displayedWords(words));
 
 	// For each host word, whether an adjacent clitic has reconstitution active.
-	// N.201: the rule moved to `shown-ipa.ts`, which the closed ANALYSIS line
-	// also reads, so the stack and the line cannot disagree. A derived, so it
+	// The rule is `shown-ipa.ts`'s, which the closed ANALYSIS line also reads. A derived, so it
 	// updates when `spotReconstitution` or `notationPrefs` change.
 	const besideReconstituted = $derived(adjacentCliticReconFlags(displayWords, notationPrefs, spotReconstitution));
 </script>

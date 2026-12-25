@@ -115,8 +115,8 @@ export async function readScanAsScore(
 	if (!result.ok) {
 		wait.cancel();
 		console.error(`[omr] homr did not read ${file.name}: ${result.error}`, result.log);
-		// Lane 175: a picture goes to the poem route on any failure, so a photographed poem still reads offline; a
-		// score photo the reader failed gets the OCR attempt and its refusal. Lane 180: but a picture the light check
+		// A picture goes to the poem route on any failure, so a photographed poem still reads offline; a
+		// score photo the reader failed gets the OCR attempt and its refusal. But a picture the light check
 		// sees staves on is music, and OCR made a "poem" of its noteheads: it takes the failure instead, as a PDF does,
 		// and a reader that never loaded says so.
 		if (result.error !== 'not_music' && (kind === 'pdf' || (await showsStaves(file)))) return readerDown(result) ? hooks.readerDown() : hooks.fail(failKey(result.error));

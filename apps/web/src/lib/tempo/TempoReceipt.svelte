@@ -30,7 +30,7 @@
 	let { language }: { language: Language } = $props();
 
 	/* The beat note is set in Finale Maestro (`.mus`). The face is registered only by `loadNotationFont`, which MELODY, the Loupe, and VOICE
-	   call; the receipt registers it once it has a tempo to show. Without this, a browser that has not opened one of them draws two empty boxes (desk's Safari check on N.325, lane 171). */
+	   call; the receipt registers it once it has a tempo to show. Without this, a browser that has not opened one of them draws two empty boxes (desk's Safari check on N.325). */
 	$effect(() => {
 		if (tempoUi.current) loadNotationFont().catch(() => {});
 	});
@@ -131,7 +131,7 @@
 		font-family: var(--font-sans);
 		font-size: 0.75rem;
 		font-weight: 500;
-		color: var(--ink-tertiary); /* lane 172: 4.25 to 1 at 12 px before */
+		color: var(--ink-tertiary); /* 4.25 to 1 at 12 px before */
 		cursor: pointer;
 	}
 

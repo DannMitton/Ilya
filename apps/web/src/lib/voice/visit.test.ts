@@ -1,5 +1,5 @@
 /**
- * N.203 lane 59 Step 1: the visit helper. One rule, "the screen wants it AND the page is visible", and what each change does: the take ends
+ * The visit helper. One rule, "the screen wants it AND the page is visible", and what each change does: the take ends
  * first (nothing kept), then the session's visit closes, then the tick's context closes; the visit opens again when wanted again.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

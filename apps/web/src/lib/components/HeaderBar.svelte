@@ -1,4 +1,5 @@
 <script lang="ts">
+	/** The bar over every tab: Ilya's name and the language toggle, in the tab's own colour. */
 	import { t, type Language } from '$lib/i18n';
 	import type { TabId } from '$lib/destinations';
 	import { languageSwitch } from '$lib/language-switch';
@@ -7,15 +8,10 @@
 		language: Language;
 		activeTab: TabId;
 		onlanguagechange: (lang: Language) => void;
-		/** The raised CONTROLS covers this bar below the desk layout, so a keyboard passes it by (lane 192). */
+		/** The raised CONTROLS covers this bar below the desk layout, so a keyboard passes it by. */
 		covered?: boolean;
-		/* `undoLabel`, `redoLabel`, `onundo`, `onredo` AND `drawerWidth` ARE
-		   GONE, N.115 increment 3. RULED BY DANN 2026-09-10 late: "I hate where
-		   they are placed." Undo and Redo left this bar for the right end of the
-		   SCORE MARKUP band header (`Drawer.svelte`, `bandHead`), and the bar
-		   keeps the sigil and the language toggle. `drawerWidth` existed only to
-		   stand the pair flush with the drawer's edge (N.114b), so it went with
-		   them. */
+		/* No Undo or Redo here: Dann ruled them out of this bar on 2026-09-10 ("I hate
+	   where they are placed"). They stand in the Loupe's header. */
 	}
 
 	let { language, activeTab, onlanguagechange, covered = false }: Props = $props();
@@ -137,12 +133,6 @@
 		font-weight: 400;
 	}
 
-	/* `.head-right`, `.head-pill` AND THE 1400 px ANCHOR THAT STOOD THE PAIR
-	   OVER THE DRAWER'S EDGE ARE GONE with the pair, N.115 increment 3. The
-	   pill ends, the band-inset padding and the dimmed-when-empty rule they
-	   carried were the pair's alone; the pair on the band is drawn only
-	   while its stack holds something. */
-
 	/* ── The language pill ───────────────────────────────── */
 	/* ONE control. It is a <button> because it changes application state
 	   and does not navigate, and its own word is its accessible name, per
@@ -183,7 +173,7 @@
 	   the band and the underline would vanish. So the underline stays and
 	   takes the text's own white, which is one declaration for all four and
 	   already measured against every chip. */
-	/* Lane 148 fix 6: a 44 px tall hit area, invisible, inside the header's own height. */
+	/* A 44 px tall hit area, invisible, inside the header's own height. */
 	.lang-pill {
 		position: relative;
 	}

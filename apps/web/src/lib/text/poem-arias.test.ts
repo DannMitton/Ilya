@@ -1,7 +1,7 @@
 /**
  * The threshold, both ways, with the arias in the library (row 182, step 7; brief `brief-code-poem-library-arias_r2_2026-11-09.md`).
  *
- * THE LIBRARY IS THE COMMITTED FILE (`data/dictionary.poems.<hash8>.json`): 267 poems of 266 works (the 14 first, the 224 harvested, lane 45, and the 29 of lane 190) and 89 arias of 29 operas (a libretto's
+ * THE LIBRARY IS THE COMMITTED FILE (`data/dictionary.poems.<hash8>.json`): 267 poems of 266 works (the 14 first, the 224 harvested, and the 29 of lane 190) and 89 arias of 29 operas (a libretto's
  * `work` is its opera). The matcher is unchanged. This file asks two things of it:
  *   - FORWARD, from the arias: a Lyrics made from an aria's own text fills that aria, and no other. Nothing is asked of the margin
  *     between two arias of one opera, because they share a `work` and `rankWorks` scores a work by its best entry (so siblings never

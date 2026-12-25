@@ -180,7 +180,7 @@ describe('a personal zone stays put when its own vowel is sung (Step 6a)', () =>
 	it('the fR2 centre is the same before and after [ɨ], [ɪ], [a], or [ʌ] is sung four semitones off, in every voice type', () => {
 		const off = (v: Vowel) => ({ ...BASS[v], f1: BASS[v].f1 * Math.pow(2, 4 / 12), f2: BASS[v].f2! * Math.pow(2, 4 / 12) });
 		const anchors = sung(...SEVEN);
-		// Lane 106: no type is left out; a personal voice with no type draws no area (DESK DEFAULT).
+		// No type is left out; a personal voice with no type draws no area (DESK DEFAULT).
 		for (const type of ['soprano', 'tenor', 'baritone', 'bass', 'contralto']) {
 			const before = byVowel(computeZones(anchors, type).zones);
 			for (const v of ['ɨ', 'ɪ', 'a', 'ʌ'] as Vowel[]) {
@@ -307,7 +307,7 @@ describe('lane 106, item 2: every placeholder dot of a voice not yet personal li
 			}
 		}
 		expect(misses).toEqual([]);
-		// 8 types, 6 voices, 57 sets. Lane 162: during intake no hollow dot is drawn, so only the empty set's ten are checked.
+		// 8 types, 6 voices, 57 sets. During intake no hollow dot is drawn, so only the empty set's ten are checked.
 		expect(checked).toBe(8 * 6 * 10);
 	});
 

@@ -1,5 +1,5 @@
 /**
- * How many beams the page prints between one note and the next (lane 195).
+ * How many beams the page prints between one note and the next.
  *
  * homr reads a note's value from its stem and beams together, and in a group whose beams change from note to note it can
  * settle on one value for them all: Mussorgsky, «Где ты, звёздочка?», bar 6, prints two sixty-fourths, a thirty-second,

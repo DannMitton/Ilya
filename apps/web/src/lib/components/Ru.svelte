@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
 	 * A line of text in the page's language that may hold Russian words: a song's title, an entry of a table of
-	 * contents. Each run of Cyrillic carries `lang="ru"`, so a screen reader changes voice for it (lane 192).
+	 * contents. Each run of Cyrillic carries `lang="ru"`, so a screen reader changes voice for it.
 	 */
 	import { splitRussian } from '$lib/russian-spans.js';
 

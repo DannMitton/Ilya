@@ -1,5 +1,5 @@
 /**
- * Lane 147: the download total names only the models a read opens (segnet, encoder, decoder), per backend, and matches homr-web's own catalogue.
+ * The download total names only the models a read opens (segnet, encoder, decoder), per backend, and matches homr-web's own catalogue.
  */
 import { describe, expect, it } from 'vitest';
 import { MODEL_465_CATALOG, resolveRole } from 'homr-web/internal';

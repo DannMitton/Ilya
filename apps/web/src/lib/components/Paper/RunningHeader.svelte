@@ -18,7 +18,7 @@
 		headerText: string;
 		/** The tab's name, `t('tab.text')`, `t('tab.markedScore')`, or `t('tab.insights')`. */
 		tabName?: string;
-		/** The tab's colour: sage (Text, the default), lavender (Markup), rose (Insights). */
+		/** The tab's colour: sage (Text, the default), lavender (MELODY), rose (Insights). */
 		accent?: string;
 		/** The tab's ink, for page 1's mark, which is coloured text rather than a rule. */
 		accentInk?: string;

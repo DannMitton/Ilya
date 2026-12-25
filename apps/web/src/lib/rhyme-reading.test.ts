@@ -111,7 +111,7 @@ describe('rhyme-reading: the case table (Fable r1, finding 13)', () => {
 	});
 
 	it('a homograph partner not yet resolved: default; literary once the singer sets the stress', () => {
-		// The singer sets доро́гой (by road); since lane 155 the default is дорого́й (dear), so the stress is given here.
+		// The singer sets доро́гой (by road); the default is дорого́й (dear), so the stress is given here.
 		expect(read('убогий\nдорогой', { дорогой: { isHomograph: true } }).size).toBe(0);
 		expect([...read('убогий\nдорогой', { дорогой: { isHomograph: true, stressSource: 'user-override', stress: 1 } })]).toEqual([['0-0', 'дорогой']]);
 	});

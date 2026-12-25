@@ -1,5 +1,5 @@
 /**
- * Printed natural signs, looked for beside the notes homr reads altered (lane 188, 2026-12-24).
+ * Printed natural signs, looked for beside the notes homr reads altered (2026-12-24).
  *
  * homr reads the pitch of a note with its alteration in it, and a natural sign that goes against the key is the sign it misses
  * most: on Dann's iPhone page both naturals of bar 14, printed plainly before an A in a key of five flats, were read A flat.

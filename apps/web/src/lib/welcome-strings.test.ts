@@ -11,9 +11,9 @@
  *  4. the flag of Canada sits between two strings: the board's Canada paragraph is `welcome.madeIn`, the flag, a hard break, and `welcome.licenceShort`, and the
  *     flag and the break are the component's markup, not a string;
  *  5. the caution is two keys where the board has one paragraph: `welcome.lead`, the board's hard break, and `welcome.caution`.
- *  6. the English credit's apostrophe in "Grayson’s" is U+2019 where the board has a straight one (lane 171, Dann's yes relayed 2026-12-20 04:40 UTC);
+ *  6. the English credit's apostrophe in "Grayson’s" is U+2019 where the board has a straight one (Dann's yes relayed 2026-12-20 04:40 UTC);
  *     the board stays the file its md5 names.
- * The sheet's foot is set ragged right since lane 171; the boards' `text-align: justify` is styling, read here only to find the paragraphs.
+ * The sheet's foot is set ragged right; the boards' `text-align: justify` is styling, read here only to find the paragraphs.
  * The pill's word is an autonym and is compared against `languageSwitch`, not against `t()`.
  */
 import { readFileSync } from 'node:fs';

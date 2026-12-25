@@ -54,9 +54,7 @@ const SNAP_TOL_SP = 0.05;
 const IN_SPACE: ReadonlySet<Articulation> = new Set<Articulation>(['staccato', 'staccatissimo', 'tenuto']);
 
 /**
- * TWO MARKS ON ONE NOTE (lane 118, brief `brief-code-mark-order_r3_2026-12-07.md`;
- * ruled by Dann 2026-12-07, "we follow Gould, we follow Finale, we follow
- * legibility", `OPEN.md`). Sources are the desk's page notes on *Behind Bars*
+ * TWO MARKS ON ONE NOTE (ruled by Dann 2026-12-07, "we follow Gould, we follow Finale, we follow legibility", `OPEN.md`). Sources are the desk's page notes on *Behind Bars*
  * pp. 117 to 122 (`gould-pp108-122-slurs-and-articulation_r1_2026-10-19.md`), a
  * session paraphrase and not the extraction.
  *
@@ -235,7 +233,7 @@ function markPen(c: MarkingsContext) {
   };
 
   /**
-   * A stack of marks laid outward from `edge`, first mark nearest (lane 118).
+   * A stack of marks laid outward from `edge`, first mark nearest.
    * The first mark keeps `lay`'s placement, snap included; an accent that lands
    * on the stave then centres in a space. Each further mark stands at its pair
    * gap from the ink of the mark beneath, unsnapped; if that ink is on the stave

@@ -25,7 +25,7 @@
  * ends; there is no homograph fetch any more. `homographsReady` turns true in
  * the same state change that ends loading.
  *
- * IndexedDB (lane 146b): each binary is ONE uncompressed ArrayBuffer under
+ * IndexedDB: each binary is ONE uncompressed ArrayBuffer under
  * `bin-<file>` (the file name carries its hash). The v3 chunk keys (`dict-`,
  * `gloss-`) and binaries of other builds are deleted before the new core is
  * stored, and the manifest record is written only after the core is (N.195),
@@ -98,7 +98,7 @@ interface DictionaryManifest {
 	/** The NDJSON shards (the source of truth; kept deployed for old clients). */
 	files?: string[];
 	glossFiles?: string[];
-	/** Lane 146a: the compiled binaries the app reads. */
+	/** The compiled binaries the app reads. */
 	compact?: { format: number; entries: number; core: CompactFile; gloss?: CompactFile };
 	/** The poem library (build 1): one file, named by its content hash, fetched after interactive. */
 	poemFiles?: string[];
@@ -115,7 +115,7 @@ export interface LoaderState {
 	 * from 0 to 1 at once. The gloss binary loads in the background and does not move it.
 	 */
 	progress: number;
-	/** Compressed bytes of the core binary received so far (lane 146b, for the shared progress line). */
+	/** Compressed bytes of the core binary received so far (for the shared progress line). */
 	receivedBytes: number;
 	/** Compressed bytes of the core binary in all: `Content-Length`, else the manifest's size; null when neither is known. */
 	totalBytes: number | null;
@@ -365,7 +365,7 @@ function mapSingleEntry(entry: any): void {
 		entry.g = {
 			en: entry.e || '',
 			fr: entry.f || '',
-			// Lane 149: the short French is a machine translation (the circled T).
+			// The short French is a machine translation (the circled T).
 			...(entry.t === 1 ? { t: 1 } : {})
 		};
 	}

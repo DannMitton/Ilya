@@ -1,4 +1,4 @@
-/** LEARN prints an example as TEXT does, or says beside it why not (the newcomer walk of 2026-12-24, lane 201). */
+/** LEARN prints an example as TEXT does, or says beside it why not (the newcomer walk of 2026-12-24). */
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText } from '$lib/pipeline';

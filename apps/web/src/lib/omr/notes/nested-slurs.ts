@@ -1,5 +1,5 @@
 /**
- * A slur inside a slur, where homr could write one end for two (lane 195).
+ * A slur inside a slur, where homr could write one end for two.
  *
  * homr gives a note one slur mark: a start, a stop, or a stop and a start. Two slurs that end on one note share one stop,
  * and two that begin on one note share one start, so one of the two had an end with no partner and was not drawn. The

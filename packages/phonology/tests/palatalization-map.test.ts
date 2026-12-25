@@ -62,7 +62,7 @@ describe('reasons', () => {
 describe('the rules, one word each', () => {
   it('Soft р and л do not stop the chain: doubled л and р are soft (D&P p. 80)', () => {
     expect(transcribeWord('эллин').ipa).toContain('lʲlʲ');
-    // Lane 157: Grayson reads ⟨рр⟩ inside a word as one consonant (p. 228), so иррегулярно has one soft р.
+    // Grayson reads ⟨рр⟩ inside a word as one consonant (p. 228), so иррегулярно has one soft р.
     expect(transcribeWord('иррегулярно').ipa).toContain('irʲɛ');
     expect(transcribeWord('иррегулярно').ipa).not.toContain('rʲrʲ');
   });

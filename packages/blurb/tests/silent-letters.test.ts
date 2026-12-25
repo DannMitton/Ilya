@@ -1,5 +1,5 @@
 /**
- * Lane 156: the engine now logs a letter that is written but not read (consonant-deletion.ts in @ilya/phonology) as its own entry,
+ * The engine now logs a letter that is written but not read (consonant-deletion.ts in @ilya/phonology) as its own entry,
  * instead of one row for the whole cluster. These pin that the Inspector explains such an entry with the lines it already had: the
  * deletion-cluster line (`silent:<letter>`, the cluster filled in from `clusterSource`) and русский's сс line (Grayson p. 233).
  * No wording is added or changed here. WHEN IT FAILS: a silent letter falls back to "д → " or to a softening or devoicing line.
@@ -28,7 +28,7 @@ describe('silent letters from the deletion rule', () => {
 		const b = lookupBlurb(silent('с', { geminateSimplified: true, clusterSource: 'сс' }));
 		expect((b.blurb as { en: string }).en).toBe('In русский and every form of it, sing ⟨сс⟩ as one consonant.');
 		expect((b.blurb as { fr: string }).fr).toContain('chantez ⟨сс⟩ comme une seule consonne');
-		expect(b.citation).toBe('(Grayson 2012, p. 233)'); // lane 169: formatted like every other note
+		expect(b.citation).toBe('(Grayson 2012, p. 233)'); // Formatted like every other note
 	});
 	it.each([
 		['р', 'рр', 'p. 228'], ['в', 'вв', 'p. 228'], ['б', 'бб', 'p. 228'], ['к', 'кк', 'p. 229'],

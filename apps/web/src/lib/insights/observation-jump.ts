@@ -1,5 +1,5 @@
 /**
- * LANE 151: TAP "BAR 11" TO REACH THE OBSERVATION IT NAMES (Dann 2026-12-14 06:14 UTC; brief and Fable's review in the
+ * TAP "BAR 11" TO REACH THE OBSERVATION IT NAMES (Dann 2026-12-14 06:14 UTC; brief and Fable's review in the
  * project files, `insights/bar-jump/`). A later observation points back to its full entry ("The observation at bar 11
  * explains…", `explain-once.ts`); that "bar 11" is a link. This module is the jump: it finds the full entry on the page,
  * scrolls it into view, moves focus to it, and flashes it once it arrives.

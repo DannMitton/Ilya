@@ -1,4 +1,4 @@
-/** A photograph's page levelled, and a band cut along a staff that climbs (lane 188). */
+/** A photograph's page levelled, and a band cut along a staff that climbs. */
 import { paperTone, type GreyPage } from '../grey-page';
 import { describe, expect, it } from 'vitest';
 import type { Staff } from '../staff-geometry';

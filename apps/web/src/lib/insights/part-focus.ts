@@ -1,5 +1,5 @@
 /**
- * A BLOCK CUT ACROSS TWO PAGES TAKES ONE TAB STOP PER CONTROL (lane 148, from lane 151's report, 2026-12-14). A block broken
+ * A BLOCK CUT ACROSS TWO PAGES TAKES ONE TAB STOP PER CONTROL (from lane 151's report, 2026-12-14). A block broken
  * between lines draws whole in each part's window (`InsightsPane.svelte`, `.part`, QUEUE row 79), so every link and button
  * in it exists twice, once clipped out of view. This action takes the clipped copies out of the Tab order and out of the
  * accessibility tree, and leaves the copy on view as it is. It reads the boxes after layout and again on resize.

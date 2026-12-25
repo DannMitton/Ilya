@@ -1,4 +1,4 @@
-/** A letter the reader wrote twice for one shape, taken out (lane 188). */
+/** A letter the reader wrote twice for one shape, taken out. */
 import { describe, expect, it } from 'vitest';
 import { dropDoubles } from './underlay-doubles';
 

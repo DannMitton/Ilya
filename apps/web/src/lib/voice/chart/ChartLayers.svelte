@@ -78,7 +78,7 @@
 			return { vowel: p.vowel, x: r1(q.x), y: r1(q.y), r: p.wide ? 9 : 5.5 };
 		})
 	);
-	// Lane 162: during intake the chart fills item by item with her own dots and draws no hollow dot (Dann 2026-12-16 18:24 UTC). A zone with
+	// During intake the chart fills item by item with her own dots and draws no hollow dot (Dann 2026-12-16 18:24 UTC). A zone with
 	// neither still carries its symbol, at its centre, so no zone is told apart by colour alone.
 	const zoneSymbols = $derived(ellipses.filter((e) => !dots.some((d) => d.vowel === e.vowel) && !ghosts.some((g) => g.vowel === e.vowel)));
 	// Where each symbol goes: four places round its dot, the first clear of every dot and every symbol already set (`labels.ts`).
@@ -86,7 +86,7 @@
 		const anchors: LabelAnchor[] = [];
 		for (const d of dots) {
 			const e = ellipses.find((q) => q.vowel === d.vowel);
-			// A reading with no fR2: its symbol sits on its bar's midpoint, across its zone or, with no zone, at the frame's centre (lane 106, `barAcross`).
+			// A reading with no fR2: its symbol sits on its bar's midpoint, across its zone or, with no zone, at the frame's centre (`barAcross`).
 			anchors.push(d.hasF2 ? { id: d.vowel, x: d.x, y: d.y, r: 6 } : { id: d.vowel, x: r1(barAcross(e, width).mid), y: d.y, r: 0 });
 		}
 		for (const g of ghosts) anchors.push({ id: g.vowel, x: g.x, y: g.y, r: g.r });
@@ -96,7 +96,7 @@
 	const outline = $derived(
 		hull(dots.filter((d) => d.hasF2).map((d) => [d.x, d.y] as [number, number])).map((p) => `${r1(p[0])},${r1(p[1])}`).join(' ')
 	);
-	// The bar for a reading with no fR2, at its fR1: across its own zone, or, where the vowel has no zone, a short bar across the frame's centre (lane 106, item 1a).
+	// The bar for a reading with no fR2, at its fR1: across its own zone, or, where the vowel has no zone, a short bar across the frame's centre.
 	const bars = $derived(
 		dots
 			.filter((d) => !d.hasF2)
@@ -190,7 +190,7 @@
 		stroke-width: 1.5;
 		stroke-dasharray: 2.5 2;
 	}
-	/* Lane 162: [ɨ]'s synthetic value, a likely neighbourhood. */
+	/* [ɨ]'s synthetic value, a likely neighbourhood. */
 	.ghost.wide {
 		stroke-width: 1;
 		stroke-dasharray: 1.5 2.5;

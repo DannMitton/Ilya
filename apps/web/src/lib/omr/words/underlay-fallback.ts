@@ -79,7 +79,7 @@ export const COUNTED_WORD = 4;
 export const COUNTED_OFF = 0.2;
 
 /**
- * The row to seat where neither `rowLanguage` nor `fallbackRow` finds one (lane 188): a short row whose few words are each
+ * The row to seat where neither `rowLanguage` nor `fallbackRow` finds one: a short row whose few words are each
  * read a letter wrong has too few known words for either, and the whole system's words were lost for it. The notes are the other witness. The first row
  * whose syllables match the system's free notes in number, or nearly, and which holds, once sewn, one known word long enough not to be chance, is taken; null where none does.
  * A row of scraps has no such word, and seldom the number.

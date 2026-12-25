@@ -41,7 +41,7 @@ describe('the screen at rest', () => {
 			'cardinal-i, recorded', 'close-e, recorded', 'smallcaps-i, not yet recorded', 'velar-i, not yet recorded', 'open-e, not yet recorded, selected',
 			'bright-a, not yet recorded', 'dark-a, not yet recorded', 'turned-v, not yet recorded', 'Russian-o, not yet recorded', 'cardinal-u, not yet recorded'
 		]);
-		// Lane 162 (A14): once personal, a hollow dot is a synthetic value.
+		// Once personal, a hollow dot is a synthetic value.
 		expect(buttons(html({ profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'), startVowel: 'i' })).filter((l) => l.includes('synthetic value'))).toEqual(['smallcaps-i, synthetic value', 'velar-i, synthetic value', 'turned-v, synthetic value']);
 		expect(VOWELS).toHaveLength(10);
 	});
@@ -156,7 +156,7 @@ describe('the screen at rest', () => {
 
 	it('renders for every voice type and none, and in French, every string French and none missing', () => {
 		for (const voiceType of [undefined, 'soprano', 'contralto', 'countertenor', 'bass-baritone', 'not-sure']) expect(buttons(html({ voiceType }))).toHaveLength(10);
-		// Lane 106, item 1b: with no zone drawn, an unsung vowel's button names the vowel only, never "placeholder"; a declared type's still says it.
+		// With no zone drawn, an unsung vowel's button names the vowel only, never "placeholder"; a declared type's still says it.
 		for (const voiceType of [undefined, 'not-sure', 'castrato']) {
 			const labels = buttons(html({ voiceType, profile: pick('i') }));
 			expect(labels[0], String(voiceType)).toBe('cardinal-i, recorded, selected');
@@ -233,7 +233,7 @@ describe('the readings list (readings brief, Step 1)', () => {
 		expect(row('e')).toContain('Try again');
 		expect(row('u')).toContain('Try again');
 		expect(text(row('u'))).not.toContain('0 Hz Try');
-		// Lane 162: during intake an unrecorded vowel has no row; once personal, a synthetic row never says "Try again".
+		// During intake an unrecorded vowel has no row; once personal, a synthetic row never says "Try again".
 		expect(h).not.toContain('data-row="i"');
 		const seven = html({ profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u') });
 		expect(seven.match(/<tr[^>]*data-row="ɨ"[\s\S]*?<\/tr>/)![0]).not.toContain('Try again');
@@ -241,7 +241,7 @@ describe('the readings list (readings brief, Step 1)', () => {
 	});
 
 	it('does the same with no declared type, and in French', () => {
-		// Lane 106, item 1b: no type draws no placeholder, so the list holds the recorded vowels only.
+		// No type draws no placeholder, so the list holds the recorded vowels only.
 		const none = html({ voiceType: undefined, profile: pick('i') });
 		expect(rowsOf(none)).toEqual([['i', 'sung']]);
 		const fr = html({ language: 'fr', profile: pick('i') });

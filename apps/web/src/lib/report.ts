@@ -55,7 +55,7 @@ export type ReportSubject =
 			claim: string;
 	  }
 	| {
-			/** A report from a page that is about no song: the GUIDE's privacy statement asks for one (lane 132). */
+			/** A report from a page that is about no song: the GUIDE's privacy statement asks for one. */
 			kind: 'general';
 			/** Where the singer was, as that page's heading names it ("Your privacy"). */
 			place: string;

@@ -1,5 +1,5 @@
 /**
- * A note entered mid-bar after a rebar or a join lands where the singer put it (lane 47, Fable's amendment 1). A song bar that spans a reading
+ * A note entered mid-bar after a rebar or a join lands where the singer put it (Fable's amendment 1). A song bar that spans a reading
  * barline (every bar "Rebar the notes" fills across one, and every bar joined by Remove barline) must not rewrite the gap's bar as the reading
  * bar the song bar BEGINS in: that filed the note under the wrong bar and drew it before its anchor, in one probe at onset −3/4.
  */

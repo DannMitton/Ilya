@@ -31,7 +31,7 @@ describe('the acoustics stem split into text and symbols', () => {
 describe('the intake question, drawn', () => {
 	/** The markup with Svelte's hydration comments and scoped classes taken out. */
 	const clean = (h: string) => h.replace(/<!--.*?-->/gs, '').replace(/ class="[^"]*"/g, '');
-	/* The acoustics question is drawn by "What INSIGHTS shares, and how"; the other five questions, with the <em> in two stems, by "Describe your voice" (N.203 lane 61, Step 1). */
+	/* The acoustics question is drawn by "What INSIGHTS shares, and how"; the other five questions, with the <em> in two stems, by "Describe your voice". */
 	const html = (language: 'en' | 'fr') => clean(render(InsightsShares, { props: { value: undefined, language, onchange: () => {} } as never }).body);
 	const describeHtml = (language: 'en' | 'fr') =>
 		clean(render(DescribeVoice, { props: { characteristics: undefined, intake: undefined, voiceType: undefined, language, onnote: () => {}, onintake: () => {} } as never }).body);

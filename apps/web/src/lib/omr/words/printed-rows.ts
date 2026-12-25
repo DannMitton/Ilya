@@ -1,5 +1,5 @@
 /**
- * A lyric row's words from the PDF's own text, in place of the reader's (lane 195; `reader/printed-words.ts`).
+ * A lyric row's words from the PDF's own text, in place of the reader's (`reader/printed-words.ts`).
  *
  * The rows are cut from the picture and read as before. Where the PDF holds the page's words, each row then takes the printed
  * words that stand in it, letter for letter, and keeps from the reader only what the text has no letter for: the hyphens, the

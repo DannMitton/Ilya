@@ -1,5 +1,5 @@
 /**
- * Lane 159: ⟨и⟩ is [ɨ] at the start of a word after a hard final across a crossed word boundary (Grayson 2012, pp. 38,
+ * ⟨и⟩ is [ɨ] at the start of a word after a hard final across a crossed word boundary (Grayson 2012, pp. 38,
  * 102-103, 131, 135; `cross-word-i.ts` in @ilya/phonology), and the conjunction и is unstressed (pp. 103, 254). Read off
  * processText with the real data loaded. The pins are Grayson's examples: к Ивану /k‿ɨ ˈvɑ nu/ and брат и сестра
  * /ˌbrɑt ɨ sʲɪ ˈstrɑ/ (p. 103), kept under reconstitution (p. 129). A break stops it (pp. 254-255, «меж нас и видел»).

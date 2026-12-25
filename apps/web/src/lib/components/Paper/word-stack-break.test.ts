@@ -13,7 +13,7 @@ beforeAll(loadShardDictionary, 60_000);
 const prefs = { reconstitution: false } as never;
 /** The markup with Svelte's hydration comments taken out, as the browser's text sees it. */
 const html = (text: string) => render(WordStack, { props: { word: wordsOf(text)[0], notationPrefs: prefs } }).body.replace(/<!--.*?-->/gs, '');
-// Lane 172: the Cyrillic row comes first in the markup now (a screen reader speaks the rows in that order), so the IPA row ends where the gloss row starts.
+// The Cyrillic row comes first in the markup now (a screen reader speaks the rows in that order), so the IPA row ends where the gloss row starts.
 const ipaRow = (h: string) => /<span class="ipa-row[^"]*"[^>]*>(.*?)<\/span>\s*<span class="gloss-row/s.exec(h)?.[1] ?? '';
 
 describe('Text’s IPA row', () => {

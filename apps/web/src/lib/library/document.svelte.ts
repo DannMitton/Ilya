@@ -213,7 +213,7 @@ export class SongDocument {
 	#base: SongRecord;
 	readonly #scheduler: SaveScheduler;
 	readonly #channel: LibraryChannel;
-	/** Lane 204: while this tab has the song open, a boot in another tab leaves it alone (`migration.ts`). */
+	/** While this tab has the song open, a boot in another tab leaves it alone (`migration.ts`). */
 	readonly #openHere: Promise<(() => void) | null>;
 	#teardown: () => void;
 	#primed = false;

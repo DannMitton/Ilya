@@ -3,7 +3,7 @@ import type { Vowel } from '$lib/voice/engine/types';
 import { melodyAsk, melodyNotes } from './blank-notes';
 import type { BlankPart } from '$lib/blank-state';
 
-/* Lane 78, brief step 2: MELODY's state table. The pane reads `adapted.completeness.formants` and `adapted.generic`; this file reads what each row asks and says. */
+/* MELODY's state table. The pane reads `adapted.completeness.formants` and `adapted.generic`; this file reads what each row asks and says. */
 
 const flat = (paragraphs: BlankPart[][]) => paragraphs.map((p) => p.map((r) => r.text).join(''));
 const base = { generic: false, sampledCount: 10, personal: true, core: ['i', 'e', 'ɛ', 'ɑ', 'o', 'u'] as Vowel[], provisional: [] as Vowel[], language: 'en' as const };

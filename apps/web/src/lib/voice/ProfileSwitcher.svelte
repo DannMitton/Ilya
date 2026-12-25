@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * The voice switcher: the drawer header above the calibration wizard.
+	 * The voice switcher, at the head of the VOICE pane in CONTROLS.
 	 *
 	 * Consensus record (Claude-Kimi-Dann, 2026-07-11):
 	 * - The header is always interactive, from first launch, with one quiet
@@ -125,28 +125,14 @@
 	/**
 	 * Pre-select the prefilled name, and take focus only where focus is free.
 	 *
-	 * N.73 C3. This used to call `focus()` unconditionally, and on a phone
-	 * focusing a text input summons the software keyboard, so arriving at the
-	 * marked score raised it unasked. Walked by Dann on `fa4e0c9`.
+	 * On a phone, focusing a text field raises the keyboard, so arriving at the
+	 * pane raised it unasked (Dann's walk of `fa4e0c9`). The PRIMARY pointer
+	 * decides, not the window's width: a laptop, or an iPad with a trackpad,
+	 * reports `(pointer: fine)` and has a hardware keyboard. `any-pointer` would
+	 * be the wrong query: it says a pointer is present, not that it is in use.
 	 *
-	 * MODALITY, not viewport width, decides, which is the pattern the drawer's
-	 * pull already follows. `(pointer: fine)` reports the PRIMARY pointer, so a
-	 * device that has both answers for the one it is driven with: a touchscreen
-	 * laptop and an iPad with a trackpad attached report fine and keep the
-	 * desktop's behaviour, which is right, because a device with a pointer has
-	 * a hardware keyboard and nothing pops up. A phone reports coarse and is
-	 * left alone. `any-pointer` would be the wrong query here: it answers "is
-	 * such a pointer present anywhere", not "is this how the singer is
-	 * working".
-	 *
-	 * The selection is NOT gated. It happens on focus, once, so the phone
-	 * still gets what the prefill is for: the singer taps the field, the
-	 * keyboard comes because they asked for it, and the default name is
-	 * already selected so typing replaces it. Once only, so a later tap to fix
-	 * a typo places a caret instead of fighting the singer for the word.
-	 *
-	 * `autofocus` is deliberately not used: `svelte-check` raises
-	 * `a11y_autofocus` and the web-check gate would move.
+	 * The selection is NOT gated: it happens on focus, once, so on a phone the
+	 * singer who taps the field still types over the default name.
 	 */
 	function selectAll(node: HTMLInputElement) {
 		let selected = false;
@@ -164,23 +150,10 @@
 			typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
 
 		if (pointerIsFine) {
-			/* The desktop path selects HERE rather than through the listener
-			   above, so it depends on nothing but these two calls: it is the
-			   pair of statements this function has always run, in the order it
-			   always ran them. The listener is the touch path's, where the
-			   focus is the singer's own tap on a live page.
-
-			   `preventScroll` is N.73 S2's, and it is the only line that step
-			   changed outside the drawer. This field used to sit near the top
-			   of the score drawer's own column (then Fit's). Under one Studio drawer it sits
-			   at the foot of a column roughly twice as tall, so focusing it
-			   scrolled the whole drawer to the bottom and a singer opening the
-			   drawer met the calibration wizard instead of the metadata block.
-			   MEASURED on 2026-08-20: with the merged panel rendered the
-			   drawer opened at scrollTop 1160 of 1161; with `preventScroll` it
-			   opens at 0. The focus and the selection are untouched, so
-			   typing still replaces the default name. JUDGEMENT, and one word
-			   to reverse. */
+			/* The desktop selects here; the listener above is the touch path's, where the
+			   focus is the singer's own tap. `preventScroll`, because this field sits at the
+			   foot of a tall column: focusing it scrolled CONTROLS to the bottom, and a singer
+			   opening it met this form instead of the top. */
 			node.focus({ preventScroll: true });
 			selectOnce();
 		}
@@ -488,12 +461,7 @@
 		outline: 2px solid var(--rose-jewel);
 		outline-offset: 1px;
 	}
-	/* ROSE since lane 127 (VOICE is rose, Dann 2026-12-10); LAVENDER before, N.73 S3, third repair. This is the `Start` button Dann named
-	   walking ship one, and `Save` beside it. Same reasoning and same token as
-	   `CalibrationWizard.svelte`'s `.wizard-primary`: the S0 slate's ruling 3
-	   keeps lavender to the voice anchor and the calibration surfaces, and
-	   this switcher is the first thing the takeover shows. The hover is the
-	   anchor's `opacity: 0.85` because no darker lavender token exists. */
+	/* Mid rose, as `CalibrationWizard.svelte`'s `.wizard-primary` is. */
 	.ps-primary {
 		font-family: inherit;
 		font-size: 0.8125rem;

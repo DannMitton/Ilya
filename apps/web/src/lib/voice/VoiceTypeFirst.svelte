@@ -4,10 +4,10 @@
 	 * and 12:44; brief `brief-code-calibration-first-moments_r1_2026-09-30.md`):
 	 * the singer's voice type, asked only when the voice has none yet. The nine
 	 * Tier 1 choices, "Not sure" among them and a good answer. Skippable: Begin
-	 * stands without an answer. The answer is the same stored `voiceType` the
-	 * Voice characteristics step edits (`VoiceTypeIntake.svelte`), so it routes
-	 * the plausibility bands from the first take. Finer labels stay in Voice
-	 * characteristics.
+	 * stands without an answer. The answer is the same stored `voiceType` that
+	 * the pane's "Voice type" row edits (`VoiceTypeIntake.svelte`), so it routes
+	 * the plausibility bands from the first take. Finer labels stay in
+	 * that row.
 	 */
 	import { t, type Language } from '$lib/i18n';
 	import { TIER1, type Tier1Id } from './voiceTypes';
@@ -23,7 +23,7 @@
 	let { value, language, onchange }: Props = $props();
 
 	const T = (key: string) => t(key, language);
-	/* Lane 162: the concession note for contralto, countertenor, and bass-baritone is retired (Dann 2026-12-16 05:36 UTC: the app names the type she chose). */
+	/* The concession note for contralto, countertenor, and bass-baritone is retired (Dann 2026-12-16 05:36 UTC: the app names the type she chose). */
 </script>
 
 <fieldset class="vt-first">
@@ -69,7 +69,7 @@
 		color: var(--ink-tertiary);
 		line-height: 1.4;
 	}
-	/* The choice comes first, then Begin, on every screen (lane 148 fix 10, Dann 2026-12-14). Lane 75's touch-only `order` rule, which laid the picker after Begin on a short phone, is withdrawn. */
+	/* The choice comes first, then Begin, on every screen (Dann 2026-12-14). */
 	.vt-choices {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));

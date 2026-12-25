@@ -1,5 +1,5 @@
 /**
- * Which long dashes join the word (lane 105, `docs/sessions/brief-code-long-dash-joins-the-word_r4_2026-12-04.md`).
+ * Which long dashes join the word (`docs/sessions/brief-code-long-dash-joins-the-word_r4_2026-12-04.md`).
  *
  * A print that sets the hyphen between two syllables as a long dash gave Ilya two pieces that are not words: «те», «бя» for
  * «тебя». `splitTokens` makes every long dash an empty mark, so the page's words end at it (`underlay-tokens.ts`). Here, for the

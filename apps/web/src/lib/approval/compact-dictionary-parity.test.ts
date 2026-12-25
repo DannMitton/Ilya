@@ -47,7 +47,7 @@ beforeAll(() => {
 	for (const file of manifest.files as string[]) {
 		for (const line of readLines(file)) {
 			const [word, entry] = JSON.parse(line);
-			// Lane 150: as loader.ts mapSingleEntry, the machine flag rides on g (the page's circled T reads g.t).
+			// As loader.ts mapSingleEntry, the machine flag rides on g (the page's circled T reads g.t).
 			if (entry.e !== undefined || entry.f !== undefined) entry.g = { en: entry.e || '', fr: entry.f || '', ...(entry.t === 1 ? { t: 1 } : {}) };
 			plain[word] = entry;
 		}

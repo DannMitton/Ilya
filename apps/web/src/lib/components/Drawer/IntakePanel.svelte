@@ -510,7 +510,7 @@
 	   under each is the drawer's own station hairline value, so a receipt
 	   separates from what follows it the way a station does. Where a phone is
 	   too narrow for all of it, the verbs take a line of their own together:
-	   the LYRICS row ran past the drawer at 390px and cut Replace (lane 195). */
+	   the LYRICS row ran past the drawer at 390px and cut Replace. */
 	.intake-receipt {
 		display: flex;
 		flex-wrap: wrap;
@@ -595,7 +595,7 @@
 		font-family: var(--font-sans);
 		font-size: 0.75rem;
 		font-weight: 500;
-		color: var(--ink-tertiary); /* lane 172: 4.25 to 1 at 12 px before */
+		color: var(--ink-tertiary); /* 4.25 to 1 at 12 px before */
 		cursor: pointer;
 	}
 

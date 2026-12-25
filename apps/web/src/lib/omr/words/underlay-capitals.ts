@@ -1,5 +1,5 @@
 /**
- * A capital read inside a word is made small: «до-ле-Та-ет» for «долетает», «каж-Дой» for «каждой» (lane 190, 2026-12-25).
+ * A capital read inside a word is made small: «до-ле-Та-ет» for «долетает», «каж-Дой» for «каждой» (2026-12-25).
  *
  * In print «Т» and «т», «К» and «к», «Ю» and «ю» differ in size alone, and a syllable that stands apart from its neighbours gives the
  * reader nothing to measure it by.
@@ -54,7 +54,7 @@ export function smallInsideWords(words: readonly Word[], isWord: (word: string) 
 }
 
 /**
- * A hyphen read as a period before a syllable read with a capital: «мгно.Ве - нье» is «мгно-ве-нье» (lane 188, 2026-12-25). A period and a
+ * A hyphen read as a period before a syllable read with a capital: «мгно.Ве - нье» is «мгно-ве-нье» (2026-12-25). A period and a
  * capital end a word (`word-ends.ts`), so the two halves would be two words. They are one only where neither half is a word and the
  * dictionary holds the whole. The capital is left for `smallInsideWords`.
  */

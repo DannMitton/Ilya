@@ -116,7 +116,7 @@ function isBorrowingType(voiceType: string | undefined): voiceType is keyof type
  * The staff a voice's placeholder values came from, as a label, or `undefined` for a voice that has none. Takes the Tier 1 id alone; Tier 2 and Other's text never reach it.
  * It fills `{voiceType}` in every sentence that says whose placeholder values a page works from (MELODY's subtitle, INSIGHTS' lede, the vowel chart's caption, the VOICE pane, and the sheet's sources note).
  * The ruling's principle (2026-11-19 10:08, section 6): a sentence never tells a singer the values are their own type's when they are a neighbour's, and a Tier 2 label or Other's text never names a staff Ilya
- * holds no values for. A bass who typed octavist reads "bass" on every one of those pages (lane 74, item 3; DESK DEFAULT, Dann's to overrule).
+ * holds no values for. A bass who typed octavist reads "bass" on every one of those pages (DESK DEFAULT, Dann's to overrule).
  * One contract, four clauses (brief r4 section 3):
  * 1. Contralto, countertenor, and bass-baritone get the fixed staff label, whatever `voiceTypeSpecific` or `voiceTypeOther` hold: the values came from the staff.
  * 2. The five published types get `voiceTypePrint`'s label on the Tier 1 id, so a bass who chose octavist reads "bass", a staff Ilya has, never "octavist".
@@ -130,8 +130,7 @@ export function borrowedStaffLabel(voiceType: string | undefined, language: Lang
 }
 
 /**
- * THE CHOSEN TYPE'S LABEL (lane 162; Dann 2026-12-16 05:36 UTC: contralto and mezzo are "a perfect overlap" for now, and no app line singles
- * out a type). Every sentence that says whose research-based values a page uses names the type the singer chose, on the Tier 1 id alone, so
+ * THE CHOSEN TYPE'S LABEL (Dann 2026-12-16 05:36 UTC: contralto and mezzo are "a perfect overlap" for now, and no app line singles out a type). Every sentence that says whose research-based values a page uses names the type the singer chose, on the Tier 1 id alone, so
  * a bass who typed octavist reads "bass" and a contralto reads "contralto". `undefined` for "Not sure", no type, and any id that is not
  * Tier 1. Only the sources note (`sheet.provenance`) still names a staff (`borrowedStaffLabel`); the GUIDE Reference names the rest.
  */
@@ -148,7 +147,7 @@ const startsWithVowelLetter = (label: string) => VOWEL_LETTER.test(label.normali
  * Fills one token of a string with a voice type's label. `token` names it without braces and defaults to `voiceType`; the borrowing strings (QUEUE row 167) carry `{type}` and
  * `{borrowed}`. In French the « de » before the token elides to « d’ » when the label begins with a vowel letter (« d’octaviste », « de basse », « de heldentenor »).
  * One helper for every fill (MELODY's subtitle, INSIGHTS' lede, the vowel chart's caption, the VOICE pane, the sheet's sources note, and the capture hint), so they cannot
- * disagree. Closing polish lane, step 2, desk default 2026-11-11; the token name is lane 71, step 2. The label goes in by function, so a `$` in Other's text is not a pattern.
+ * disagree. DESK DEFAULT, 2026-11-11. The label goes in by function, so a `$` in Other's text is not a pattern.
  */
 export function fillVoiceType(template: string, label: string, language: Language, token = 'voiceType'): string {
 	const slot = `{${token}}`;

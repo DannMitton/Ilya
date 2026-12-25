@@ -1,5 +1,5 @@
 /**
- * A bar put right by its beams (lane 195), where the voice does not add up and the piano's staves fill the metre.
+ * A bar put right by its beams, where the voice does not add up and the piano's staves fill the metre.
  *
  * 1. **Values the beams state** (`valuesByBeams`). Each note under a beam takes the value the page's beams give it, where
  *    they could be counted (`beam-count.ts`): Mussorgsky, «Где ты, звёздочка?», bar 6, read as four sixty-fourths and

@@ -27,7 +27,7 @@
 		consoleContent,
 	}: Props = $props();
 
-	/* Lane 147: the dictionary's first load is the shared progress line, one part, in sage. It never falls: today's loader runs 0 to 1 once per
+	/* The dictionary's first load is the shared progress line, one part, in sage. It never falls: today's loader runs 0 to 1 once per
 	   file, so a phase that restarts holds the line where it was. Pulse only while the size is unknown (progress -1). Lane 146b adds
 	   `receivedBytes` and `totalBytes`; until it merges they are read behind a check, and the bytes line stays away. */
 	let held = $state(0);

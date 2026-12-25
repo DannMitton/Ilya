@@ -56,7 +56,7 @@ function writeMergedInitial(tw: SurfaceWord): void {
 
 /**
  * с шумом, образ желанный: the final с/з has gone into the next word's long [ʃː] or [ʒː], so its card shows no sound of its own and
- * the note of the cluster the two letters make (сш, зш, сж, зж; Grayson 2012, p. 236), as ⟨с⟩ does inside бесшумно (lane 202).
+ * the note of the cluster the two letters make (сш, зш, сж, зж; Grayson 2012, p. 236), as ⟨с⟩ does inside бесшумно.
  */
 function writeMergedFinal(tw: SurfaceWord): void {
 	const entry = tw.mergedFinal && tw.transcriptionLog.findLast((e) => e.features?.type === 'consonant' && e.ipa);

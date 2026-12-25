@@ -12,7 +12,7 @@
 
 	let { language, onready }: Props = $props();
 
-	/* Lane 136: each section is one screen. A card or a back link opens its screen as the table of contents does, and
+	/* Each section is one screen. A card or a back link opens its screen as the table of contents does, and
 	   writes the anchor to the address bar, so the browser's Back and Forward move between screens. */
 	onMount(() => {
 		onready?.();
@@ -1969,7 +1969,7 @@
 						<tr><td>⟨чт⟩</td><td><code>/ʃt/</code></td><td>что <code>/ʃto/</code>, чтобы <code>/ˈʃto bɨ/</code>, ничто <code>/ɲi ˈʃto/</code></td></tr>
 						</tbody>
 						</table>
-						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED (lane 201). -->
+						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED. -->
 
 						<!-- конечный: [e], not Grayson p. 239’s [ɛ]. His interpalatal fronting rule (p. 125) fronts stressed /ɛ/ before a palatalized consonant, and he flags his exceptions; Dann ruled the p. 239 [ɛ] a slip (2026-12-14). The engine prints [e]. -->
 						<p>конечный conserve <code>/tʃʲ/</code>&#160;: <code>/kɑ ˈɲetʃʲ nɨj/</code>. нечто conserve <code>/tʃʲ/</code>&#160;: <code>/ˈɲetʃʲ tʌ/</code>. Chaque règle s’applique mot par mot.</p>
@@ -3991,7 +3991,7 @@
 						<tr><td>⟨чт⟩</td><td><code>/ʃt/</code></td><td>что <code>/ʃto/</code>, чтобы <code>/ˈʃto bɨ/</code>, ничто <code>/ɲi ˈʃto/</code></td></tr>
 						</tbody>
 						</table>
-						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED (lane 201). -->
+						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED. -->
 
 						<!-- конечный: [e], not Grayson p. 239’s [ɛ]. His interpalatal fronting rule (p. 125) fronts stressed /ɛ/ before a palatalized consonant, and he flags his exceptions; Dann ruled the p. 239 [ɛ] a slip (2026-12-14). The engine prints [e]. -->
 						<p>конечный keeps <code>/tʃʲ/</code>: <code>/kɑ ˈɲetʃʲ nɨj/</code>. нечто keeps <code>/tʃʲ/</code>: <code>/ˈɲetʃʲ tʌ/</code>. Each rule applies word by word.</p>

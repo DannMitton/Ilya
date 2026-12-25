@@ -65,7 +65,7 @@ export const MIN_ROW = 0.4;
 /** Padding on each side of a row's core, in staff spaces. */
 export const PAD = 0.3;
 /**
- * The same on a photograph (lane 188). Its ink is thin and grey at the top of a letter, so the core starts lower and `PAD`
+ * The same on a photograph. Its ink is thin and grey at the top of a letter, so the core starts lower and `PAD`
  * cuts the arm off «б», which is then read «о». Measured on photographs only, so a scan keeps `PAD`.
  */
 export const PHOTO_PAD = 0.5;

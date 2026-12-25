@@ -22,7 +22,7 @@
  *   long dash, wider than half the row's ink height, was an empty mark (stage 2a
  *   review, amendment 9), then an `extender` token (row 181 step 1), then a joint (step 8a); since
  *   integration step 7c it is an empty mark again, with `longDash: true` and its box unchanged. It ends the
- *   row's words; the page's words join across it where `dashJoins` passes it (lane 105, `underlay-dash-join.ts`).
+ *   row's words; the page's words join across it where `dashJoins` passes it (`underlay-dash-join.ts`).
  *
  * `rowWords` sews a row's tokens into the words `rowLanguage` judges.
  *
@@ -53,8 +53,7 @@ export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}
 		const text = token.text.trim();
 		if (letters(text) === 0) {
 			const longDash = options.inkHeight !== undefined && kindOf(text) === 'joint' && token.x1 - token.x0 > 0.5 * options.inkHeight;
-			// A LONG DASH IS A MARK FOR THE ROW'S WORDS AND A JOINT FOR THE PAGE'S WORDS WHERE THE JOIN TEST PASSES (lane 105,
-			// `docs/sessions/brief-code-long-dash-joins-the-word_r4_2026-12-04.md`). Here it checks nothing and decides one thing: a
+			// A LONG DASH IS A MARK FOR THE ROW'S WORDS AND A JOINT FOR THE PAGE'S WORDS WHERE THE JOIN TEST PASSES (`docs/sessions/brief-code-long-dash-joins-the-word_r4_2026-12-04.md`). Here it checks nothing and decides one thing: a
 			// hyphen-only box wider than half the ink height keeps its box and its `longDash: true` flag, and its text is '' (an empty
 			// mark, which `sewWords` drops), so `rowWordSpans` ends a word at it. `seatPage` then hands it to `seatTokens` as a joint,
 			// `-`, where the print and the dictionary both witness the join (`dashJoins`, `underlay-dash-join.ts`), so the page's words

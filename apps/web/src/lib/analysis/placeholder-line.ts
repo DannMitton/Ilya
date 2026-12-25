@@ -32,7 +32,7 @@ export function placeholderVowels(analyzed: AnalyzedScore | null | undefined): s
 /**
  * The line at the top of the page, or null when there is none to show. Markup's ends "drawn hollow or dashed".
  *
- * `stored`: the voice's stored readings. Lane 162: only a personal profile (all seven core vowels) has synthetic values to name.
+ * `stored`: the voice's stored readings. Only a personal profile (all seven core vowels) has synthetic values to name.
  */
 export function placeholderLine(
 	vowels: readonly string[],
@@ -41,7 +41,7 @@ export function placeholderLine(
 	stored?: { formants: Partial<Record<Vowel, CalibratedFormant>>; analysed: boolean },
 ): string | null {
 	const prefix = `placeholder.line${page === 'markup' ? '.markup' : ''}`;
-	// Lane 162: the line names synthetic values, which exist only in a personal profile (C6, C7). Below seven core vowels the page shows the
+	// The line names synthetic values, which exist only in a personal profile (C6, C7). Below seven core vowels the page shows the
 	// voice type's research-based values, and its lede says so once (C1); the partial-profile sentence is retired (C5).
 	if (stored && !isPersonal(stored.formants)) return null;
 	if (vowels.length === 0) return null;

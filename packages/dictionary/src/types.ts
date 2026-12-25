@@ -12,7 +12,7 @@ export type GlossLanguage = 'en' | 'fr';
 export interface BilingualGloss {
   en: string;
   fr?: string | null;
-  /** Lane 149: `1` when `fr` is a machine translation (the core entry's `t`, composed by the loader's mapSingleEntry()). */
+  /** `1` when `fr` is a machine translation (the core entry's `t`, composed by the loader's mapSingleEntry()). */
   t?: 1;
 }
 
@@ -42,9 +42,9 @@ export interface DictionaryEntry {
   E?: string;
   /** Full French gloss (Tier 2), merged in place by the loader's mergeGlossTier() after interactive */
   F?: string;
-  /** Lane 149: `1` when the short French gloss `f` is a machine translation of the English (the circled T). */
+  /** `1` when the short French gloss `f` is a machine translation of the English (the circled T). */
   t?: 1;
-  /** Lane 149: `1` when the full French gloss `F` is a machine translation (gloss tier, merged with E and F). */
+  /** `1` when the full French gloss `F` is a machine translation (gloss tier, merged with E and F). */
   T?: 1;
   /** Source tag (e.g., 'supplement') */
   source?: string;

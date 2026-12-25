@@ -31,8 +31,7 @@ export interface CitedRow {
 	/** First and last page; equal for a single page. `null` where the source has no page to cite (a figure in a book read without its folios): `locator` prints instead. */
 	pages: [number, number] | null;
 	/**
-	 * A chapter or figure ("ch. 9, Fig. 9.1"), printed in place of pages when no page exists (lane 120; the desk's
-	 * answer 6 to Step 0, 2026-12-08, for Miller 2008's locators). As read, in English; never supplied.
+	 * A chapter or figure ("ch. 9, Fig. 9.1"), printed in place of pages when no page exists (the desk's answer 6 to Step 0, 2026-12-08, for Miller 2008's locators). As read, in English; never supplied.
 	 */
 	locator?: string;
 	/** As printed; `null` where the row records none or "unclear". */
@@ -134,7 +133,7 @@ export const ROWS: Record<string, CitedRow> = {
 		heading: null,
 		quote: 'the most egregious culprit in upper resonance energy reduction is the final member of the back-vowel series, the vowel /u/.',
 	},
-	// Lane 120 (INSIGHTS acoustic events): the rows of the desk's file, `docs/sessions/citations-lane-120_r1_2026-12-09.md`. Ids are the
+	// The rows of the desk's file, `docs/sessions/citations-lane-120_r1_2026-12-09.md`. Ids are the
 	// library's csv claim ids where the file gives one; `L120-` ids are the lane's, for rows the file reads without one. Quotations verbatim.
 	'L120-MIL86-074': { id: 'L120-MIL86-074', work: 'miller1986', pages: [74, 74], heading: null, quote: 'Opening the mouth for ascending pitch answers the need to match frequencies when the fundamental frequency in singing is higher than the first formant in most spoken vowels.' },
 	'L120-BOZ17-004-women': { id: 'L120-BOZ17-004-women', work: 'bozeman2017', pages: [4, 4], heading: null, quote: 'For women, in order to maintain and track whoop timbre, opening commences from the pitch of the first formant of each vowel.' },

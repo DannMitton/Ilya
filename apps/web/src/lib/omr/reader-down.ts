@@ -1,5 +1,5 @@
 /**
- * Lane 180: homr's codes for a reader that never ran. `engine_missing` is a model that could not be downloaded,
+ * Homr's codes for a reader that never ran. `engine_missing` is a model that could not be downloaded,
  * verified, or opened (homr-web's `result.d.ts`); `start_failed` is a recognizer that did not start (`homr-reader.ts`).
  * One question with two askers: the screen, to say the reader could not load (`scan.ts`), and the reader, which does not
  * ask for a page again where the reader itself is what is missing (`homr-reader.ts`). No import.

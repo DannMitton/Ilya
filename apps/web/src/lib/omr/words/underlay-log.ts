@@ -54,7 +54,7 @@ function vowelsPutRight(stats: UnderlayStats): string {
 	return stats.letterRepairs.length ? `; vowels put right: ${stats.letterRepairs.map((r) => `${r.from}>${r.to} (system ${r.system})`).join(', ')}` : '';
 }
 
-/** Every line for one page: its counts in one line, then each long dash of the seated rows, judged, and those the dictionary alone refused (lane 105). */
+/** Every line for one page: its counts in one line, then each long dash of the seated rows, judged, and those the dictionary alone refused. */
 export function pageLines(page: UnderlayPage, arm: string): string[] {
 	const { ms } = page;
 	return [

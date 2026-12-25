@@ -1,10 +1,9 @@
 <!--
-	THE CAPTURE SCREEN (N.199 Step 4b; reordered by N.203 lane 59 Step 4, Dann 2026-11-16 00:32). One vowel at a time, in this order: the head and its
+	THE CAPTURE SCREEN (the order is Dann's, 2026-11-16 00:32). One vowel at a time, in this order: the head and its
 	count; the vowel's row (the symbol in a circle, its spoken name, the drawing's credit and the two resonances, and the side view); the take line;
 	the cue, alone; the first-time explanation until a take has begun; the ten buttons in Grayson's order; Start and the second button (and, at ten
 	recorded, See your vowel space); the vowel space chart; then the hint, the sentence on the dots, the folded readings, the toggle that hides the chart
-	and the numbers during a take, and the quiet way back to the summary. A tap on a vowel focuses it; Start records it. It is the capture phase
-	for every singer (Step 8, Dann 2026-11-14 21:03); the wheel it replaced is deleted.
+	and the numbers during a take, and the quiet way back to the summary. A tap on a vowel focuses it; Start records it.
 
 	WHAT IT OWNS: the selection, the idle notice, the Clear-all confirmation, the toggle. WHAT IT DOES NOT: the profile, which is the
 	wizard's and arrives as `profile`; a captured reading goes back to the wizard through `onCaptured`, which runs the guard, persists,
@@ -12,7 +11,7 @@
 	is `capture-ritual.svelte.ts`. Capture shows no verdict: a dot is drawn wherever it falls, the summary asks about it.
 
 	Width: 484 px in the Drawer on desktop, the phone's width on a phone. One component; the chart takes the width it is given. Everything from the
-	VOICE header down to the Start row is in view without scrolling (measured in the Step 4 report); nothing is sticky now.
+	VOICE header down to the Start row is in view without scrolling.
 	Words: `i18n.ts`, English and French, ratified by Dann (`OPEN.md` section N.199); never invented here.
 -->
 <script lang="ts">
@@ -78,14 +77,14 @@
 		onReturn: () => void;
 		/** The second tap of Start over: the wizard clears this voice's readings. */
 		onClearAll: () => void;
-		/** Lane 162: leave the intake before the seventh core vowel. Nothing recorded this time is kept (A4d, A5). */
+		/** Leave the intake before the seventh core vowel. Nothing recorded this time is kept (A4d, A5). */
 		onLeave?: () => void;
-		/** Lane 162: the voice already has a complete profile saved, so leaving loses nothing. */
+		/** The voice already has a complete profile saved, so leaving loses nothing. */
 		savedComplete?: boolean;
 		/** Whether the takeover this screen sits in is showing. The microphone is held open only while it is (`visit.ts`). */
 		takeoverVisible?: boolean;
 		/**
-		 * N.203 lane 60 Step 4: the wizard's one visit, which spans the test fry and this screen, so the microphone is announced once on a first journey and a
+		 * The wizard's one visit, which spans the test fry and this screen, so the microphone is announced once on a first journey and a
 		 * remount of this screen (`captureKey`) does not close and reopen it. When given, this screen creates no helper of its own, never syncs or destroys the
 		 * shared one (the wizard does), and hands the wizard the two things only it can do: end a take, and close the tick context.
 		 */
@@ -108,7 +107,7 @@
 	/** A pass ended with the last capture: return to the summary when the landing is over. */
 	let returnWhenIdle = $state(false);
 	let reducedMotion = $state(false);
-	/** The microphone's permission, read by `MicBefore` (lane 117). Not `granted`, and this visit has not asked: Start asks inside the tap. */
+	/** The microphone's permission, read by `MicBefore`. Not `granted`, and this visit has not asked: Start asks inside the tap. */
 	let micState = $state<MicPermission>('pending');
 	/** LANE 162, THE INTAKE (Dann 2026-12-16 05:05, 05:41, 18:05 to 18:07 UTC). Takes not stored this visit, by vowel: two in a row bring the stuck panel. */
 	let misses = $state<Partial<Record<Vowel, number>>>({});
@@ -141,7 +140,7 @@
 			keepNotice();
 			advanceFrom(v);
 		},
-		// Lane 162: a take that is not stored (A2, A3). The screen stays on the vowel: "Try once more". Two in a row bring the stuck panel (A4a, A4b, A4d).
+		// A take that is not stored (A2, A3). The screen stays on the vowel: "Try once more". Two in a row bring the stuck panel (A4a, A4b, A4d).
 		onRolledBack: (v, f) => {
 			onTake?.(readingTake(takeContext(v), f, true));
 			keepNotice();
@@ -176,7 +175,7 @@
 	function advanceFrom(v: Vowel) {
 		const after = new Set<Vowel>([...sungSet, v, ...skipped]);
 		let next = nextVowel(after, v, pass);
-		// Lane 162 (A4c): once every other vowel the tour asks for is recorded, the skipped core vowels come back.
+		// Once every other vowel the tour asks for is recorded, the skipped core vowels come back.
 		const back = skipped.filter((x) => x !== v);
 		if (back.length > 0 && (next === null || (CORE_VOWELS.every((c) => after.has(c)) && !CORE_VOWELS.includes(next)))) {
 			next = back[0];
@@ -189,8 +188,7 @@
 
 	// ── The chart's view: it rests on the focused vowel and glides on every change of focus (N.203 Step 4) ────────
 	/**
-	 * The view that moves in on a vowel's zone, widened to hold the reading it has (a re-take) or is about to have. A vowel with no zone (lane 106,
-	 * item 1a: no area is drawn on the union bands) has nothing to move in on, so the view rests on the full view, which holds every reading.
+	 * The view that moves in on a vowel's zone, widened to hold the reading it has (a re-take) or is about to have. A vowel with no zone (item 1a: no area is drawn on the union bands) has nothing to move in on, so the view rests on the full view, which holds every reading.
 	 */
 	const targetFor = (v: Vowel, extra?: CalibratedFormant) => {
 		const zone = model.zones.find((z) => z.vowel === v);
@@ -249,7 +247,7 @@
 	const finished = $derived(sungSet.size === VOWELS.length);
 	const hiding = $derived(hideWhileSinging && active);
 	const personalNow = $derived(isPersonal(profile));
-	// Lane 162 (A14): during intake the chart draws no hollow dot, yet every vowel she has not recorded still reads "not yet recorded" where the
+	// During intake the chart draws no hollow dot, yet every vowel she has not recorded still reads "not yet recorded" where the
 	// chart has zones; once personal, a vowel with a hollow dot reads "synthetic value".
 	const states = $derived(buttonStates(sungSet, !personalNow && model.zones.length > 0 ? undefined : new Set(model.placeholders.map((p) => p.vowel))));
 	const cue = $derived(running && ritual.phase !== 'asking' ? cueText(ritual.cue, language) : cueText(notice ?? idleCue(selected, sungSet), language));
@@ -319,7 +317,7 @@
 			ritual.cancel();
 		}
 	}
-	// ── Lane 162: the stuck panel and the leave banner ─────────────────────
+	// ── The stuck panel and the leave banner ─────────────────────
 	/** Which words the stuck panel says: before seven a core vowel skips (A4a) or, already skipped, ends the sitting (A4d); after seven the synthetic or kept value stays (A4b). */
 	const stuckKind = $derived.by(() => {
 		if (stuck === null) return null;
@@ -453,7 +451,7 @@
 		<button type="button" class="main" disabled={main.disabled} onclick={pressMain}>{main.label}</button>
 		<button type="button" class="stop" disabled={stopDisabled} onclick={pressStop}>{stopLabel(active, confirmingClear, language)}</button>
 	</div>
-	<!-- Lane 117: before a visit's first request, what Start will bring (the browser's own prompt). Beside the Start row, so the row stays in view. -->
+	<!-- Before a visit's first request, what Start will bring (the browser's own prompt). Beside the Start row, so the row stays in view. -->
 	<MicBefore {session} {language} place="capture" refresh={ritual.phase} bind:permission={micState} />
 	{#if seeSpaceShown}
 		<button type="button" class="see-space" onclick={onReturn}>{tv('capture.seeSpace', language)}</button>
@@ -523,7 +521,7 @@
 </div>
 
 <style>
-	/* Lane 162: the stuck panel and the leave banner, in the cue's quiet register. */
+	/* The stuck panel and the leave banner, in the cue's quiet register. */
 	.stuck {
 		display: flex;
 		flex-wrap: wrap;
@@ -716,7 +714,7 @@
 		color: var(--ink-primary);
 		border: 1.5px solid var(--rose-jewel);
 	}
-	/* MID ROSE, DARK TEXT, lane 128 (Dann 2026-12-10 01:44 UTC, chose it over deep rose with white): --rose with --ink-primary is 5.63:1. */
+	/* MID ROSE, DARK TEXT (Dann 2026-12-10 01:44 UTC, chose it over deep rose with white): --rose with --ink-primary is 5.63:1. */
 	.vowel-btn.sung {
 		background: var(--rose);
 		color: var(--ink-primary);
@@ -764,7 +762,7 @@
 		background: var(--rose);
 		color: var(--ink-primary);
 	}
-	/* Disabled: a pale wash with quiet text, so it never reads as the mid-rose fill beside it (lane 128; was a lavender-grey literal). */
+	/* Disabled: a pale wash with quiet text, so it never reads as the mid-rose fill beside it (was a lavender-grey literal). */
 	.main:disabled {
 		background: var(--rose-wash);
 		color: var(--ink-tertiary);

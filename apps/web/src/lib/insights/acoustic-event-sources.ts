@@ -1,6 +1,5 @@
 /**
- * The citations of the acoustic-event lines (lane 120; brief r3, "The cue register", the "Cue support" and
- * "Acoustic basis" columns). Every question cites a teacher-researcher (Dann, 2026-12-08 15:37 Toronto); every
+ * The citations of the acoustic-event lines (brief r3, "The cue register", the "Cue support" and "Acoustic basis" columns). Every question cites a teacher-researcher (Dann, 2026-12-08 15:37 Toronto); every
  * fact cites its acoustic basis. A citation prints with its line, in the short form (`shortCitations`); Further
  * reading carries the full reference and the passage once per work.
  *

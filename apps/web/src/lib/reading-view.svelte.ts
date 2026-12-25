@@ -1,5 +1,5 @@
 /**
- * THE PHONE'S VIEW OF TEXT, AND THE SINGER'S CHOICE OF IT (lane 158; Dann 2026-12-15). Kept out of `+page.svelte`, which is at
+ * THE PHONE'S VIEW OF TEXT, AND THE SINGER'S CHOICE OF IT (Dann 2026-12-15). Kept out of `+page.svelte`, which is at
  * its line ceiling. The rule itself is `readingViewFor` in `reading-aid.ts`; this holds its two pieces of state.
  *
  * On a phone held upright the singer's choice is kept across visits (`READING_VIEW_KEY`). A choice made sideways, or on a

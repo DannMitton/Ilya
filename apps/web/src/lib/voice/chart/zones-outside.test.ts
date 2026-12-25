@@ -1,5 +1,5 @@
 /**
- * Lane 107, item 1: `outsideOwnZone`, the zone test (brief `brief-code-reading-outside-its-zone_r4_2026-12-06.md`). A dot outside its own zone as the chart draws
+ * `outsideOwnZone`, the zone test (brief `brief-code-reading-outside-its-zone_r4_2026-12-06.md`). A dot outside its own zone as the chart draws
  * it: the normalised distance over 1; exactly 1 is inside; a dot with no fR2 is a bar, judged on fR1 alone.
  */
 import { describe, expect, it } from 'vitest';

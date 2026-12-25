@@ -29,7 +29,7 @@
  *   it.
  *
  * KNOWN LIMITS. The list sees the word start, and one outer prefix before a
- * stop prefix (не-пред-, при-об-, lane 169); another boundary inside the word is not seen, and the
+ * stop prefix (не-пред-, при-об-); another boundary inside the word is not seen, and the
  * suffix boundary of p. 249 is not built (Dann, row 175). A word that begins
  * with a prefix's letters but is not prefixed is wrong unless it is on the
  * look-alike list. Row 175 step 1's report counts the forms the list returns
@@ -86,7 +86,7 @@ export function prefixBoundary(word: string): PrefixBoundary | null {
   const w = word.toLowerCase();
   const own = prefixBoundaryAtStart(w);
   if (own) return own;
-  // A stop prefix behind one outer prefix (lane 169, Fable review): при-об-нимать, не-пред-взятый keep the boundary that
+  // A stop prefix behind one outer prefix (Fable review): при-об-нимать, не-пред-взятый keep the boundary that
   // обнимать and предвзятый keep (p. 249). One level only; a compound root (дерево-об-делочный) is not seen.
   const outer = OUTER_PREFIXES.find((p) => w.startsWith(p) && w.length > p.length + 2);
   const inner = outer ? prefixBoundaryAtStart(w.slice(outer.length)) : null;

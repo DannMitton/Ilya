@@ -1,5 +1,5 @@
 /**
- * N.204 lane 125, step 4 (entry 31, step 2, second half): a failed scan's error text names its cause. The idiom
+ * A failed scan's error text names its cause. The idiom
  * `String((err as Error)?.message ?? err)` gave `[object Object]` for an event and `undefined` for `undefined`; the seven
  * sites now call `describeError`. Pinned at one site, `probeAdapter`.
  */

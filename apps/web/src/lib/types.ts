@@ -112,7 +112,7 @@ export interface WordStackData {
   /** Formatted gloss string for display. */
   gloss: string;
   /**
-   * Lane 149: the printed French gloss is a machine translation of the English
+   * The printed French gloss is a machine translation of the English
    * Wiktionary gloss (`formatGlossWithSource`). The page prints the circled T
    * after it, in French only. Absent or false otherwise.
    */

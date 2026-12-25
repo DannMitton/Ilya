@@ -19,7 +19,7 @@ import { t, type Language } from './i18n';
 import { nameTail, safeFileName } from './file-name';
 
 /**
- * Lane 178 (Dann's VoiceOver walk, 2026-12-21): WITH NOTHING AT ALL, THE APP'S NAME STANDS IN. The chain used to end at
+ * WITH NOTHING AT ALL, THE APP'S NAME STANDS IN. The chain used to end at
  * the list's placeholder, so a screen reader opened the empty app on "Untitled, 2026-12-21 - TEXT", a song that does
  * not exist. The page name still follows, so the three documents keep three names. The app's name is never translated.
  */
@@ -32,7 +32,7 @@ export interface PageNameInput {
 	fileName: string;
 	publishedPoem: string;
 	poem: string;
-	/** The song's creation time, ISO. No longer read by the chain (lane 178); kept so callers need no change. */
+	/** The song's creation time, ISO. No longer read by the chain; kept so callers need no change. */
 	createdAt: string;
 	page: StudioDocument;
 	language: Language;

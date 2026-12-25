@@ -20,7 +20,7 @@
  * The general modification engine (§A.162, score-parser `modificationTarget`)
  * now supersedes the v1 hardcoded `[i]→[ɪ]` case without waste: each case names
  * a source vowel and its SOURCED target, and the resolver uses the SOURCED
- * target (it no longer calls the engine; lane 133, row 58). The SOURCED target
+ * target (it no longer calls the engine; row 58). The SOURCED target
  * governs what the singer is told (Dann, 2026-07-21): over the curated measured
  * matrix the computed target equals the sourced one, and if a future Jones-full
  * search ever diverges (e.g. computing `[o]→[ɔ]` where Grayson prescribes
@@ -349,7 +349,7 @@ const ADVICE_CASES: readonly AdviceCase[] = [
  *
  * The general modification engine computes the acoustic target from the singer's
  * own measured matrix (§A.162, `modificationTarget`); the SOURCED target governs
- * what ships (Dann, 2026-07-21). The engine is NOT called here (lane 133, row 58):
+ * what ships (Dann, 2026-07-21). The engine is NOT called here (row 58):
  * the call's result was checked against the sourced vowel and both arms of that
  * check gave the sourced vowel, so the computed target never reached the copy.
  */

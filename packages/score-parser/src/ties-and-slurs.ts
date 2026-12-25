@@ -316,7 +316,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
          their tie pair. If a font ever parts them, the slur follows that font
          rather than a constant of ours (Dann's ruling, 2026-09-16).
 
-         ITS SHAPE IS THE PRINTED SLUR'S (A8, lane 114): `slurArcOutline`, the
+         ITS SHAPE IS THE PRINTED SLUR'S: `slurArcOutline`, the
          cubic, at the law's rise. Before A8 it was `arcOutline`, the tie's own
          quadratic, at `min(24, 10 + span / 20)` px of control lift, which did
          not scale with the stave. The terminals are still `first.x` and
@@ -372,7 +372,7 @@ interface SlurGeometryCtx {
   clear: number;
   markClear: number;
   numeralClear: number;
-  /** The whole slurs already planned: one inside this slur's notes is passed over (lane 195). */
+  /** The whole slurs already planned: one inside this slur's notes is passed over. */
   plans: readonly PrintedSlurPlan[];
 }
 

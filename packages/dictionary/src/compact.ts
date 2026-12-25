@@ -1,5 +1,5 @@
 /**
- * @ilya/dictionary – Compact dictionary (lane 146a, 2026-12-14)
+ * @ilya/dictionary – Compact dictionary (2026-12-14)
  *
  * A binary form of the stress dictionary that opens without parsing.
  * The four NDJSON files in data/ and data/homographs.json stay the source of
@@ -53,8 +53,7 @@
  * Gloss sections: GLOSS_E, GLOSS_F (string index + 1 per entry, 0 = absent),
  * GLOSS_T (u8 flag `T`, 0 = absent), and one string table.
  *
- * The machine-translation flags of the French gloss fill lanes (lane 149,
- * brief r4 §1) are carried without a format change: `t` (1..255), an optional
+ * The machine-translation flags of the French gloss fill lanes (brief r4 §1) are carried without a format change: `t` (1..255), an optional
  * field after `l` on a core entry, whose `f` is machine-translated; and `T`
  * (1..255), an optional field on a gloss line, whose `F` is. The reader puts
  * `t` before `g`, and `T` after `E` and `F`, as the loader's assignments do.
@@ -152,7 +151,7 @@ function fnv1a(bytes: Uint8Array): number {
  */
 function applyShortGloss(entry: Record<string, unknown>): void {
 	if (entry.e !== undefined || entry.f !== undefined) {
-		// Lane 150: the page's circled T reads `g.t` (gloss.ts isMachine), so the flag
+		// The page's circled T reads `g.t` (gloss.ts isMachine), so the flag
 		// rides on g too, exactly as loader.ts mapSingleEntry() puts it there.
 		entry.g = { en: entry.e || '', fr: entry.f || '', ...(entry.t === 1 ? { t: 1 } : {}) };
 	}

@@ -297,7 +297,7 @@ describe('the triplet check inside joinPages', () => {
 		const raw = real.split('<measure ').slice(1);
 		const joined = joinPages([first, real]).split('<measure ').slice(2);
 		expect(joined).toHaveLength(12);
-		// Bars 5, 6, 7, 10, and 11 of the page. Bars 8 and 9 hold the printed 3 read as a whole note, which is taken out (`misread-bar.ts`, lane 195), and bar 12 does not add up to half again.
+		// Bars 5, 6, 7, 10, and 11 of the page. Bars 8 and 9 hold the printed 3 read as a whole note, which is taken out (`misread-bar.ts`), and bar 12 does not add up to half again.
 		expect(joined.map((bar, i) => count(bar) - count(raw[i]))).toEqual([0, 0, 0, 0, 4, 5, 4, 2, 4, 4, 7, 0]);
 	});
 });

@@ -1,6 +1,6 @@
 <script lang="ts">
 	/*
-	 * LEARN Section 4: the five places a syllable can hold relative to the stress (lane 168, 2026-12-18).
+	 * LEARN Section 4: the five places a syllable can hold relative to the stress (2026-12-18).
 	 * After Grayson 2012, p. 66 ("Quick View Chart"), which aligns an English and a Russian word of six syllables
 	 * stressed on the fourth. The place names come from the same i18n keys as the word card's syllable headers
 	 * (`ribbon.*`), so LEARN and the card can never disagree. The Russian IPA is the engine's own reading of

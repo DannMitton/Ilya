@@ -74,7 +74,7 @@ export function drawnAt(
 			advanceAccidentalState(ev.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
 			continue;
 		}
-		const at = { pitch: ev.pitch, accidentalDisplay: ev.accidentalDisplay, tied: ev.tied }; // lane 180: a tied-over note draws as the page draws it
+		const at = { pitch: ev.pitch, accidentalDisplay: ev.accidentalDisplay, tied: ev.tied }; // A tied-over note draws as the page draws it
 		if (ev.id !== id) {
 			accidentalDrawn(at, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
 			continue;

@@ -1,5 +1,5 @@
 /**
- * N.204 lane 125, step 2b (entry 39, defect N204-c-D2): a half slur whose free
+ * A half slur whose free
  * end sits beside a rest at a line break drew nothing and threw, so the whole
  * score failed to appear. A free end stands at the content edge and reads no
  * pitch; these tests pin that for each kind of half, and a control pins the

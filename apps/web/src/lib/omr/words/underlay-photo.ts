@@ -1,5 +1,5 @@
 /**
- * What a photograph does to a page that a scan does not, undone before the words are cut (lane 188, 2026-12-24).
+ * What a photograph does to a page that a scan does not, undone before the words are cut (2026-12-24).
  *
  * The underlay's rules were measured on scans: flat paper of one tone, filling the image, its staves level. A photograph of
  * a book breaks each of the three, and each broke the words:

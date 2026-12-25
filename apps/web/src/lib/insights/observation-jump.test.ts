@@ -1,4 +1,4 @@
-/** Lane 151: which copy of an observation the jump lands on, and how far it scrolls. The DOM walk itself is Playwright's (`e2e/insights-bar-jump.test.ts`). */
+/** Which copy of an observation the jump lands on, and how far it scrolls. The DOM walk itself is Playwright's (`e2e/insights-bar-jump.test.ts`). */
 import { describe, expect, it } from 'vitest';
 import { landingCopy, scrollDelta } from './observation-jump';
 

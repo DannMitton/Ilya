@@ -318,7 +318,7 @@ describe('a word the scan read in pieces (song trial, 2026-12-24)', () => {
 	});
 });
 
-/* N.204 unit m, D9 and D4 (lane 199). Each fails on fd5287b8. */
+/* N.204 unit m, D9 and D4. Each fails on fd5287b8. */
 describe('a join that came before the transcription, and a fill the one-vowel check refused', () => {
 	it.each([
 		['the dictionary had not loaded', (r: Rig) => void (r.ready = false), (r: Rig) => void (r.ready = true)],

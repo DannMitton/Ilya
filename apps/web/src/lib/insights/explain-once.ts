@@ -58,7 +58,7 @@ export interface ExplainedComments {
 const BAR_REF = /\S+\s\{bar\}/;
 
 /**
- * Lane 151: the pointer sentence as three runs, its middle one the tappable "bar 11" / « mesure 11 », which jumps to
+ * The pointer sentence as three runs, its middle one the tappable "bar 11" / « mesure 11 », which jumps to
  * the full entry (`observation-jump.ts`). Split at `{bar}` before filling, so a verse tag (« 11 · couplet 2 ») stays
  * whole inside the link. Joined, the runs are the ruled sentence, byte for byte; print draws them as plain text.
  */

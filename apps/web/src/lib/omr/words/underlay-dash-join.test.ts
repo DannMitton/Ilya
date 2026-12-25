@@ -1,5 +1,5 @@
 /**
- * The long-dash log (lane 105): the desk reads it, no rule does. If it fails, the console stops listing the long dashes the desk judges
+ * The long-dash log: the desk reads it, no rule does. If it fails, the console stops listing the long dashes the desk judges
  * against the print, or prints lines for a page that has none.
  */
 import { describe, expect, it } from 'vitest';

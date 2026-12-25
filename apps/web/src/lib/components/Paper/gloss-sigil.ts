@@ -1,5 +1,5 @@
 /**
- * Lane 149: the gloss-end sigils, drawn as one SVG each (ring and mark together),
+ * The gloss-end sigils, drawn as one SVG each (ring and mark together),
  * the same paths on the page, the word card, and the legend.
  *
  * The circled T marks a French gloss that Ilya machine-translated from the
@@ -42,7 +42,7 @@ export function glossSigilInner(kind: GlossSigilKind): string {
  * Which gloss-end sigil a word's printed gloss carries, if any.
  * - `own`: the singer's song edit (non-empty) or her glossary supplies the gloss, in either language.
  * - `machine`: the dictionary supplies it, the page is French, and it is a machine translation.
- * A song edit that reads as one of the dictionary's own meanings was chosen in the word card (lane 183), so it is the
+ * A song edit that reads as one of the dictionary's own meanings was chosen in the word card, so it is the
  * dictionary's: no torso, and the T where that meaning is a machine translation.
  */
 export function glossSigilFor(

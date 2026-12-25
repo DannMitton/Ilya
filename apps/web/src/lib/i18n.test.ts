@@ -41,7 +41,7 @@ describe('N.62 accessible names', () => {
 });
 
 /**
- * Lane 112: the control surface's visible name and the IPA row's name. Copied from Dann's rulings, not read
+ * The control surface's visible name and the IPA row's name. Copied from Dann's rulings, not read
  * back out of `i18n.ts`: CONTROLS and « LES COMMANDES », ruled 2026-11-18 23:41 and 23:55 (`docs/memory/OPEN.md`,
  * "THE NAME OF THE CONTROL SURFACE"), and the row that was NOTATION, IPA and « API », ruled 2026-11-25 01:54
  * (`OPEN.md`, "THE IPA ROW"). The two aria-labels' French is a desk default, his to overrule (brief r5, section 2).
@@ -217,7 +217,7 @@ describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:
 
 	it('take the typographic apostrophe, and no colon or guillemets, in French', () => {
 		for (const key of Object.keys(RATIFIED)) {
-			// Lane 180: the voice-type note names the button « Telle qu’écrite » (ruled 2026-12-21), in guillemets with U+00A0 inside.
+			// The voice-type note names the button « Telle qu’écrite » (ruled 2026-12-21), in guillemets with U+00A0 inside.
 			const fr = key === 'octave.readLowerVoiceType' ? t(key, 'fr').replace('«\u00a0Telle qu\u2019\u00e9crite\u00a0»', '') : t(key, 'fr');
 			expect(fr, key).not.toMatch(/[:«»']/);
 		}

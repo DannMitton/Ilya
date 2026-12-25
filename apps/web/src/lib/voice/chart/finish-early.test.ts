@@ -1,6 +1,6 @@
 /**
- * N.203 lane 59 Step 6: finish early. The state comes from the chart's own resolution (Fable's review, amendment 10), so each case below is one the count of
- * recorded vowels alone would get wrong. And the ratified counted forms and consent captions, in both languages, for every count. Lane 162: the
+ * Finish early. The state comes from the chart's own resolution (Fable's review, amendment 10), so each case below is one the count of
+ * recorded vowels alone would get wrong. And the ratified counted forms and consent captions, in both languages, for every count. The
  * control shows only once all seven core vowels are recorded; "Use what I’ve recorded" is retired (A9).
  */
 import { describe, expect, it } from 'vitest';

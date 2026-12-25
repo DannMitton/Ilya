@@ -1,5 +1,5 @@
 /**
- * Joins the syllables of one word where the print's hyphen did not reach the page's tokens (lane 188, 2026-12-24).
+ * Joins the syllables of one word where the print's hyphen did not reach the page's tokens (2026-12-24).
  *
  * A word set under notes is cut into syllables with a hyphen between them. On a photograph the hyphen is a few grey pixels,
  * and it comes back as a period («бо . ка»), as nothing («за ря»), or not at all because the print left it out where the

@@ -165,7 +165,7 @@ export interface UnderlayPage {
 	words: Word[];
 	/**
 	 * The words the page's tokens made that no note took and `sewWords` left out, each with the number of this page's words that stand before it
-	 * (lane 1, `carried-words.ts`). Absent where there are none, so the record of a page with none is as it was.
+	 * (`carried-words.ts`). Absent where there are none, so the record of a page with none is as it was.
 	 */
 	carried?: LeftOutWord[];
 	/** A hyphen stands after the page's last syllable: its word goes on over the page turn (`page-turn-words.ts`). */
@@ -207,7 +207,7 @@ export function pageTokens(row: RowLayout, words: readonly WordBox[], boxes?: Vo
 			const u = unframeBox(row.transform, y);
 			return { c: y.text, x0: u.x0 + row.offsetX, x1: u.x1 + row.offsetX };
 		});
-		// A letterless box keeps its top and foot in the framed row's pixels, where the ink band is the same for every row (lane 105, the long-dash log).
+		// A letterless box keeps its top and foot in the framed row's pixels, where the ink band is the same for every row (the long-dash log).
 		const ys = /\p{L}/u.test(w.text) ? {} : { y0: w.y0, y1: w.y1 };
 		return { text: w.text, x0: b.x0 + row.offsetX, x1: b.x1 + row.offsetX, ...(syms ? { syms } : {}), ...ys };
 	});
@@ -286,7 +286,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		// Only where no row is Russian, and the system has a note to seat on: the row the dictionary sews into words.
 		const rows = read.map((p, r) => (cyrillic[r] ? p.words : [])); // a row in another script is no candidate, and no measure of a scrap
 		const rescue = free.length > 0 && !read.some((_, r) => isRussian(r)) ? (fallbackRow(rows, seams.isWord) ?? countedRow(rows, read.map((p) => p.tokens.filter((t) => VOWEL.test(t.text)).length), free.length, seams.isWord)) : null;
-		// A scrap of a slur or a tempo mark can read as one word the dictionary holds, and stand above the words themselves (lane 188).
+		// A scrap of a slur or a tempo mark can read as one word the dictionary holds, and stand above the words themselves.
 		const most = Math.max(0, ...rows.map((w) => knownWords(w, seams.isWord)));
 		for (const [r, row] of system.rows.entries()) {
 			const { tokens } = read[r];
@@ -368,7 +368,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			sung.push(...seatNotes.map((n) => ({ id: n.id, continuation: isContinuation(n) })));
 			// A LONG DASH IS THE PRINT'S LINE only in a system that took the marks, where it becomes `_`. Elsewhere it is the empty mark
 			// `splitTokens` made, and it is handed to `seatTokens` as a joint, `-`, where the print and the dictionary both witness that
-			// it joins two syllables of one word (`dashJoins`, lane 105). `seatTokens` aligns syllable tokens only, so the seats do not
+			// it joins two syllables of one word (`dashJoins`). `seatTokens` aligns syllable tokens only, so the seats do not
 			// move; only the page's words do. THE ROW'S WORDS STILL END AT EVERY LONG DASH, deliberately: `rowWordSpans` and its readers
 			// (`rowLanguage`, `wordKnown`, `fallbackRow`, `foldClitics`, and `chooseLook` in `underlay-choose.ts`) are not changed, and
 			// that disagreement with the page's words is what keeps the seats still. `dashes.joins` indexes the units before

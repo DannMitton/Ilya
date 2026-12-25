@@ -61,7 +61,7 @@ export interface GlossWord {
 	cleanWord: string;
 	gloss?: string;
 	lemma?: string;
-	/** Lane 149: the dictionary's gloss is a machine translation (`WordStackData.glossMachine`). */
+	/** The dictionary's gloss is a machine translation (`WordStackData.glossMachine`). */
 	glossMachine?: boolean;
 }
 
@@ -194,7 +194,7 @@ export function glossToWrite(typed: string, dictionaryGloss: string, glossaryTex
  * WHICH LINE STANDS UNDER THE INSPECTOR'S FIELD (row 179, step 3). The offer is a
  * STATE OF THE FIELD, not an event (brief, Fable r2 amendment 1): it stands
  * whenever she has typed an edit of her own in this language, the dictionary's
- * gloss in this language is empty or a machine translation (lane 149), the glossary has no entry for the word, and
+ * gloss in this language is empty or a machine translation, the glossary has no entry for the word, and
  * she has not said "Not now" for this word in this song. The line "From your
  * other songs" stands where the field shows the glossary's fill.
  */
@@ -202,7 +202,7 @@ export function glossLine(input: {
 	source: GlossSource | undefined;
 	songEdit: string | undefined;
 	dictionaryGloss: string;
-	/** Lane 149: the dictionary's gloss is a machine translation, so a correction typed over it is offered for keeping too. */
+	/** The dictionary's gloss is a machine translation, so a correction typed over it is offered for keeping too. */
 	dictionaryMachine?: boolean;
 	glossaryText: string | undefined;
 	dismissed: boolean;

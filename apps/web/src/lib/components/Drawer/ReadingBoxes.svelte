@@ -3,7 +3,7 @@
 	export interface ReadingBox {
 		id: 'spot' | 'rhyme';
 		label: string;
-		/** A line under the box saying why the word reads as it does (the rhyme box names its partner, lane 135). */
+		/** A line under the box saying why the word reads as it does (the rhyme box names its partner). */
 		note?: string;
 		checked: boolean;
 		onchange: () => void;

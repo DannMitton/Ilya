@@ -321,7 +321,7 @@
 					</button>
 				{/if}
 				{#if docked}
-					<!-- A tap on the page closes the ruler too, and nothing on the phone says so (lane 201). -->
+					<!-- A tap on the page closes the ruler too, and nothing on the phone says so. -->
 					<button type="button" class="ruler-close" onclick={() => keyRuler.close()}>{t('loupe.close', language)}</button>
 				{/if}
 			</div>

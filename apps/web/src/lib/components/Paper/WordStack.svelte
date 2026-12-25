@@ -1,4 +1,8 @@
 <script lang="ts">
+	/**
+	 * One word as TEXT prints it: IPA over Cyrillic over its meaning, with the marks for a stress somebody chose. The IPA string is decided
+	 * in `shown-ipa.ts`, where a test can reach it.
+	 */
 	import type { WordStackData } from '$lib/types';
 	import { wordKey } from '$lib/text-diff';
 	import { VOWEL_LETTER, withAcute } from '@ilya/dictionary';
@@ -20,7 +24,7 @@
 		spotReconstituted?: boolean;
 		adjacentCliticReconstituted?: boolean;
 		glossOverride?: string;
-		/** Lane 149: where `glossOverride` came from (`ResolvedGloss.source`), so the gloss-end sigil knows whose it is. */
+		/** Where `glossOverride` came from (`ResolvedGloss.source`), so the gloss-end sigil knows whose it is. */
 		glossSource?: string;
 		/** Rows 109 and 110: a poem word the song does not set, drawn grey as Input's Poem view draws it. */
 		muted?: boolean;
@@ -44,8 +48,8 @@
 	// Matches InspectorPanel's reconActive logic exactly.
 	const reconActive = $derived(reconActiveFor(spotReconstituted, notationPrefs));
 
-	// The IPA the stack draws (`shown-ipa.ts`, N.201: the four cases moved there
-	// unchanged, because the closed ANALYSIS line reads the same string).
+	// The IPA the stack draws (`shown-ipa.ts`); the closed ANALYSIS line reads the
+	// same string.
 	const displayIpa = $derived(shownIpa(word, notationPrefs, spotReconstituted, adjacentCliticReconstituted));
 
 	// Row 163: a typed # is drawn as its own element a word space after its host, not fused to it.
@@ -63,7 +67,7 @@
 	// The gloss prints whole, in both languages, the singer's own included ("one hundred", "I love you").
 	const displayGloss = $derived(glossOverride ?? word.gloss ?? '');
 
-	// Lane 149: the gloss-end sigil, a circled T for a machine translation (French), the torso for the singer's own gloss.
+	// The gloss-end sigil, a circled T for a machine translation (French), the torso for the singer's own gloss.
 	const glossSigil = $derived(glossSigilFor(word, language, glossOverride !== undefined ? { text: glossOverride, source: glossSource ?? 'song' } : undefined));
 
 	// Show provenance icon only for non-standard sources (not dictionary, supplement)
@@ -128,7 +132,7 @@
 		</span>
 	{/if}
 
-	<!-- THE SPOKEN ORDER (lane 172, screen-reader pass). A screen reader names the word from its rows in document order, so the
+	<!-- THE SPOKEN ORDER (screen-reader pass). A screen reader names the word from its rows in document order, so the
 	     Cyrillic comes first, then the IPA, then the gloss; CSS `order` keeps the drawn order (IPA on top). The Cyrillic carries
 	     lang="ru" so a reader with a Russian voice speaks it as Russian. No aria-label: the name is what is printed (WCAG 2.5.3). -->
 	<!-- Cyrillic row: fixed height, anchor row -->
@@ -265,7 +269,7 @@
 		min-height: 1.04rem;
 	}
 
-	/* Lane 149: the gloss-end sigil sits 2px after the gloss, in flow, so the page-fit probe measures it. */
+	/* The gloss-end sigil sits 2px after the gloss, in flow, so the page-fit probe measures it. */
 	.gloss-row :global(.gloss-sigil) {
 		margin-left: 2px;
 	}

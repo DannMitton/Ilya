@@ -1,11 +1,11 @@
 /**
- * A word printed over a page turn (lane 195): «ро-ко-» at the foot of a page, «вой» at the head of the next.
+ * A word printed over a page turn: «ро-ко-» at the foot of a page, «вой» at the head of the next.
  *
  * Each page's words are sewn alone, so such a word was read as two, and transcribed as two: «ко» and «вой» for «роковой»
  * (Rachmaninov, «Не пой, красавица», pages 3 and 4). It is joined where the first page ends on a hyphen and the next page
  * opens on a small letter, both of which the print shows; a capital opens a new line of the poem.
  *
- * A line that extends the last vowel to the edge of the page is sometimes read as a hyphen: «жизнь___», then «мо-ю» (Balakirev, lane 196). So where the
+ * A line that extends the last vowel to the edge of the page is sometimes read as a hyphen: «жизнь___», then «мо-ю» (Balakirev). So where the
  * last word is whole in the dictionary and the two together are no word, they stay two.
  */
 import { wordKnown } from './underlay-language';

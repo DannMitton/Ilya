@@ -1,5 +1,5 @@
 /**
- * Lane 132 (2026-12-10): the GUIDE's table of contents is drawn from one outline (`guide-outline.ts`). These tests
+ * The GUIDE's table of contents is drawn from one outline (`guide-outline.ts`). These tests
  * hold the outline and the page together, so neither can drift: the same ids in the same order in both language
  * branches of GuideContent.svelte, each written label equal to its heading's words, every in-page link landing on an
  * id that exists, and every retired anchor landing on one of the outline's sections.
@@ -50,7 +50,7 @@ describe('the GUIDE outline and the GUIDE page', () => {
 		for (const n of inPage.filter((x) => !x.key)) {
 			const h = headingText(branches[lang], n.id)!.replace(/\.$/, '');
 			const label = (lang === 'en' ? n.en : n.fr)!;
-			// Lane 136: the opening's QUICKSTARTS label is typed in capitals (no text-transform, so it pastes as it
+			// The opening's QUICKSTARTS label is typed in capitals (no text-transform, so it pastes as it
 			// reads); it is still the label's own words.
 			expect(h === label ? h : h === label.toLocaleUpperCase(lang) ? label : h, n.id).toBe(label);
 		}
@@ -95,7 +95,7 @@ describe('the GUIDE outline and the GUIDE page', () => {
 		expect(guideParents('guide-how')).toEqual([]);
 		expect(GUIDE_COLLAPSIBLE.has('guide-howdo')).toBe(true);
 		expect(GUIDE_COLLAPSIBLE.has('guide-privacy')).toBe(false);
-		// Lane 136: Start here's map is the first entry of Find your way around, and the opening leaves the menu.
+		// Start here's map is the first entry of Find your way around, and the opening leaves the menu.
 		expect(guideParents('guide-start-map')).toEqual(['guide-howdo', 'guide-do-around']);
 		expect(GUIDE_TOC.map((n) => n.id)).not.toContain('guide-start');
 		expect(GUIDE_OUTLINE.map((n) => n.id)).toEqual([

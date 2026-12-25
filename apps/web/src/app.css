@@ -71,8 +71,7 @@
 	--ochre-wash: #F7EDE0;
 	--ochre-jewel: #7C5511;
 	--ochre-ink: #704A00;
-	/* GUIDE and LEARN's tonal vocabulary (lane 136, Dann 2026-12-11: one hue per reference, told apart by lightness
-	   steps, numbers, and type). Cream type on the cobalt jewel block; the palest cobalt for a screen's header; eight
+	/* GUIDE and LEARN's tonal vocabulary (Dann 2026-12-11: one hue per reference, told apart by lightness steps, numbers, and type). Cream type on the cobalt jewel block; the palest cobalt for a screen's header; eight
 	   ochre steps that deepen with LEARN's eight sections. Ink reads at 9:1 or more on every one. LEARN moved from slate to
 	   ochre (Dann, 2026-12-13): slate sat 14 degrees from cobalt and lost the colour-is-place signal. */
 	--cream-on-jewel: #FDFBF6;
@@ -230,14 +229,14 @@ body {
 /* Sage green focus ring, 2px offset, replaces browser blue.
    Sage jewel, not sage (must-fix 6, 2026-12-14): sage #7D9D76 on the
    cream page is 2.85:1, short of WCAG 1.4.11's 3:1; sage jewel #45693C
-   is 5.9:1, the welcome sheet's ring since lane 137.              */
+   is 5.9:1, the welcome sheet's ring.              */
 
 :focus-visible {
 	outline: 2px solid var(--sage-jewel);
 	outline-offset: 2px;
 }
 
-/* Lane 172: words for a screen reader only, drawn nowhere (the clitic arrow's meaning on a word). */
+/* Words for a screen reader only, drawn nowhere (the clitic arrow's meaning on a word). */
 .sr-only {
 	position: absolute;
 	width: 1px;

@@ -69,7 +69,7 @@ export const OMR_MODELS_BASE: string =
 export const ORT_WASM_BASE = '/omr/ort/';
 
 /**
- * Progress of a read of several pages: which page, and homr-web's own stage, or one of Ilya's own (lane 147): `words` and `metre` start
+ * Progress of a read of several pages: which page, and homr-web's own stage, or one of Ilya's own: `words` and `metre` start
  * (0 of 1) when a page's notes are written and settle (1 of 1) when that page's underlay or time-signature read ends; `retry` marks the
  * second pass on WebAssembly. A `models` event's total is the bytes this read fetches (`model-bytes.ts`), not homr-web's every model.
  */
@@ -351,7 +351,7 @@ function readWords(read: ReadUnderlay | undefined, image: Blob, musicXml: string
 }
 
 /**
- * A page's words or metre read, reported as it starts (0 of 1) and as it settles (1 of 1), for the wait's closing span (lane 147). No read: the
+ * A page's words or metre read, reported as it starts (0 of 1) and as it settles (1 of 1), for the wait's closing span. No read: the
  * page answers null at once and reports nothing.
  */
 function settles<T>(read: Promise<T | null> | null, report: (done: number, total: number) => void): Promise<T | null> {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * THE BLANK STATE OF TEXT, MELODY, AND INSIGHTS: one squircle, drawn by one component (lane 78).
+	 * THE BLANK STATE OF TEXT, MELODY, AND INSIGHTS: one squircle, drawn by one component.
 	 *
 	 * RULED BY DANN 2026-11-19, 08:45 to 09:25 (`docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`, section 1): each blank page carries
 	 * ONE SQUIRCLE, CENTRED VERTICALLY in the space between the title rule and the footer rule (his 08:49); ordinary formatting inside it, RANGED LEFT
@@ -9,7 +9,7 @@
 	 * TEXT, MELODY, and INSIGHTS is dissimilar." One component draws all three so they cannot drift apart again.
 	 *
 	 * THE SQUIRCLE is `InsightsPane`'s (12 px radius, 1 px accent, padding 16 px 26 px, a 12 px gap), with the accent a prop per page: sage, lavender,
-	 * rose. THE WINDOW is one frame (`blankFrame`, lane 79): its top edge is the squircle's top edge, a fixed `BLANK_ANCHOR` below the page's own title rule, so the first
+	 * rose. THE WINDOW is one frame (`blankFrame`): its top edge is the squircle's top edge, a fixed `BLANK_ANCHOR` below the page's own title rule, so the first
 	 * line sits at the same height in both languages and on all three pages; the box grows downward, and the three pages share a left edge and a width.
 	 *
 	 * NOTES sits under the squircle, unboxed (DESK DEFAULT, the companion's own wording). MELODY gives it as `notes` (paragraphs of runs; this component draws

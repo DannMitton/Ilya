@@ -1,5 +1,5 @@
 /**
- * Lane 149 (French gloss fill, lane A): A0, A4 fix 1, the machine flag, and the явиться curation.
+ * A0, A4 fix 1, the machine flag, and the явиться curation.
  */
 import { setDictionary } from '@ilya/dictionary';
 import { beforeEach, describe, expect, it } from 'vitest';

@@ -1,5 +1,5 @@
 /**
- * Lane 64 Step 5: the plausibility band stops demoting (Dann 2026-11-13, `docs/memory/PRODUCT.md`: the status is the measurement's own, and a
+ * The plausibility band stops demoting (Dann 2026-11-13, `docs/memory/PRODUCT.md`: the status is the measurement's own, and a
  * neighbourhood never demotes). `withPlausibility` lives inside `CalibrationWizard.svelte`, which has no component test, so this test takes that one function's
  * source out of the file, removes its type annotations, and runs it with the real `checkPlausibility`. If the function is renamed or its shape changes so that the
  * extraction fails, the test fails loudly rather than passing on nothing.

@@ -23,7 +23,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 		onexport: () => void;
 		onimport: () => void;
 		onexportall: () => void;
-		/** What the last export or import has to say, an error first. Drawn under the buttons it answers (lane 201). */
+		/** What the last export or import has to say, an error first. Drawn under the buttons it answers. */
 		notices?: readonly string[];
 		/**
 		 * Ilya 2027: the device holds a voice or glossary words, which Export

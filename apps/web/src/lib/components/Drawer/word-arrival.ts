@@ -1,5 +1,5 @@
 /**
- * word-arrival.ts: THE WORD CARD ARRIVES (lane 178, Dann's VoiceOver walk, 2026-12-21).
+ * word-arrival.ts: THE WORD CARD ARRIVES (Dann's VoiceOver walk, 2026-12-21).
  *
  * RULED BY DANN: opening a word, from TEXT or the reading view, brings ANALYSIS into view and moves focus to the
  * word card, which signals its arrival once with a soft perimeter expansion and retraction, in Calm Authority's

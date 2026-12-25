@@ -29,7 +29,7 @@
 		onspotrecontoggle?: () => void;
 		onrhymetoggle?: () => void;
 		onstressassign?: (syllableIndex: number, source: UserStressSource) => void;
-		/** Lane 183: she tapped a reading of the DICTIONARY list, or one meaning of it (the text the page is to print). */
+		/** She tapped a reading of the DICTIONARY list, or one meaning of it (the text the page is to print). */
 		onreading?: (index: number, meaning: string | undefined, glossaryText: string | undefined) => void;
 		onstressrevert?: () => void;
 		/** Character-level ё toggle: source = provenance, or null to revert. */
@@ -130,7 +130,7 @@
 				const base = rebuildIpaFromSyllables(resliced);
 				return applyNotationPreferences(base, notationPrefs, true);
 			}
-			// Lane 161: with neither, the page's default keeps a long consonant whole in the later syllable (geminate-letters.ts)
+			// With neither, the page's default keeps a long consonant whole in the later syllable (geminate-letters.ts)
 			const resliced = openSyllabification ? openSyllabify(word.syllables, word.typedBreaks) : geminateOnset(word.syllables, lettersOf(word), word.typedBreaks);
 			if (resliced) return applyNotationPreferences(rebuildIpaFromSyllables(resliced), notationPrefs, true);
 		}
@@ -202,7 +202,7 @@
 			idx++;
 		}
 
-		// One chip per letter, each half of a long consonant on its own letter, shown as the geminate toggle writes it (lane 161)
+		// One chip per letter, each half of a long consonant on its own letter, shown as the geminate toggle writes it
 		for (const { entry, logIndex: li, charIndex: di, ipa: baseIpa } of ribbonCells(word, notationPrefs.geminate ? 'mark' : 'doubled', effectiveSyllables)) {
 			const displayIpa = reconActive && reconstitutedIpaMap.has(li) ? reconstitutedIpaMap.get(li)! : baseIpa;
 			const originalSi = entry.syllableIndex ?? 0;
@@ -324,7 +324,7 @@
 	function handleRibbonKeydown(e: KeyboardEvent) {
 		const len = ribbonEntries.length;
 		if (len === 0) return;
-		if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { // lane 192: the consonant drag, from the keyboard
+		if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { // The consonant drag, from the keyboard
 			const info = dragEligibility.get(focusedCellIndex), dir = e.key === 'ArrowLeft' ? 'left' : 'right';
 			e.preventDefault();
 			if (dir === 'left' ? info?.canDragLeft : info?.canDragRight) { commitDrag(focusedCellIndex, dir, info!); focusCellByIndex(focusedCellIndex); }
@@ -475,7 +475,7 @@
 	 * Whether a sigil should appear for this entry.
 	 * - е characters are candidates (could become ё)
 	 * - User-toggled positions always show sigil (for undo)
-	 * - Pipeline-confirmed ё characters do NOT show sigil, except a ё read from its context (lane 186)
+	 * - Pipeline-confirmed ё characters do NOT show sigil, except a ё read from its context
 	 */
 	function shouldShowYoSigil(re: RibbonEntry): boolean {
 		if (re.type !== 'character') return false;
@@ -852,7 +852,7 @@
 	}
 
 	const glossaryText = $derived(glossary?.get(word.lemma, word.cleanWord, language));
-	const cardSigil = $derived(glossSigilFor(word, language, gloss)); // Lane 149: T for a machine translation, torso for her own gloss.
+	const cardSigil = $derived(glossSigilFor(word, language, gloss)); // T for a machine translation, torso for her own gloss.
 	function handleGlossInput(e: Event) {
 		const input = e.target as HTMLInputElement;
 		const value = input.value.slice(0, 20);
@@ -1072,7 +1072,7 @@
 							<div class="ordinal">
 								<span class="ordinal-num">{group.syllableIndex + 1}</span>
 								{#if canAssignStress}
-									<!-- Lane 178: a clitic's circle is never filled or pressed (no stress mark on clitics, Dann 2026-08-06); it still promotes the word. -->
+									<!-- A clitic's circle is never filled or pressed (no stress mark on clitics, Dann 2026-08-06); it still promotes the word. -->
 									{@const circleStressed = group.syllableIndex === (word.governingStress?.[group.syllableIndex] ?? word.stressIndex) && !isClitic}
 									<button
 										class="stress-circle"
@@ -1937,7 +1937,7 @@
 		overflow-y: auto;
 		box-shadow: 0 4px 12px rgba(26, 22, 18, 0.08);
 	}
-	@media (max-width: 767px) { .blurb-box { max-height: none; overflow-y: visible; } } /* Lane 163: on a phone the card grows and the drawer scrolls; the 200 px cap hid the French citation below the card's own fold. */
+	@media (max-width: 767px) { .blurb-box { max-height: none; overflow-y: visible; } } /* On a phone the card grows and the drawer scrolls; the 200 px cap hid the French citation below the card's own fold. */
 	.blurb-header {
 		display: flex;
 		align-items: baseline;
@@ -2063,7 +2063,7 @@
 		height: 12px;
 	}
 
-	/* A finger's floor, 44 px (lane 201, audit g-4.3). The marks stay their size; the area grows into empty paper, never over a neighbour. */
+	/* A finger's floor, 44 px (audit g-4.3). The marks stay their size; the area grows into empty paper, never over a neighbour. */
 	@media (pointer: coarse) {
 		.ordinal { position: relative; min-height: 44px; min-width: 44px; }
 		.stress-circle::before, .reset-button::before { content: ''; position: absolute; inset: 0 -5px; }

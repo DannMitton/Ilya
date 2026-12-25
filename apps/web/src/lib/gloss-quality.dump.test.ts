@@ -1,5 +1,5 @@
 /**
- * Lane 155 (gloss quality): dumps every poem-library word with its EN and FR page gloss, through the app's own
+ * Dumps every poem-library word with its EN and FR page gloss, through the app's own
  * path. Runs only when DUMP_OUT is set: DUMP_OUT=/tmp/gloss-dump.tsv npx vitest run src/lib/gloss-quality.dump.test.ts
  * (DUMP_TEXT adds one extra text, poem id "dann"). Analysis scripts: scripts/gloss-quality/.
  */

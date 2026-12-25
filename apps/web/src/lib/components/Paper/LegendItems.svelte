@@ -5,10 +5,8 @@
 	import GlossSigil from './GlossSigil.svelte';
 
 	/**
-	 * The legend's entries, drawn one after another as inline items. Lifted out
-	 * of `PageFooter.svelte` unchanged (walk finding 2026-10-09, the Markup
-	 * legend moves to the header's subtitle line), so the footer's provenance
-	 * legend and the header's Markup legend draw an entry the same way. The
+	 * The legend's entries, drawn one after another as inline items. The footer's
+	 * legend and the MELODY header's both draw an entry through this file. The
 	 * entry's size follows `--legend-font-size` (9.5px where unset), so a
 	 * caller sets it on a wrapper rather than this component knowing where it sits.
 	 */
@@ -33,7 +31,7 @@
 			{@const d = turningHeadLegendDrawing(item.head, notationFont ? { font: notationFont.prepared, fontFamily: notationFont.family } : {})}
 			<svg class="legend-stems" width={d.width} height={d.height} viewBox="0 0 {d.width} {d.height}" aria-hidden="true" data-head={item.head}>{@html d.inner}</svg>
 		{:else if item.type === 'machine-translation'}
-			<!-- Lane 149: the circled T, ring and traced T in one SVG, the same drawing the gloss row prints (`GlossSigil.svelte`). -->
+			<!-- The circled T, ring and traced T in one SVG, the same drawing the gloss row prints (`GlossSigil.svelte`). -->
 			<GlossSigil kind="machine" size={16} />
 		{:else}
 			<span class="legend-circle" aria-hidden="true">
@@ -64,7 +62,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 3px;
-		/* Lane 172: --ink-tertiary, not #78716c, so the 14 px labels pass 4.5 to 1 on the page cream (4.03 before). */
+		/* --ink-tertiary, not #78716c, so the 14 px labels pass 4.5 to 1 on the page cream (4.03 before). */
 		color: var(--ink-tertiary);
 	}
 

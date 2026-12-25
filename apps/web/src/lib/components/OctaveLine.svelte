@@ -28,7 +28,7 @@
 		language: Language;
 		shift: -1 | 1;
 		applied: boolean;
-		/** Lane 180: 'voiceType' where no range is typed and a man's voice type asked for the octave. */
+		/** 'voiceType' where no range is typed and a man's voice type asked for the octave. */
 		basis?: 'range' | 'voiceType';
 		ontoggle?: () => void;
 		interactive?: boolean;
@@ -38,7 +38,7 @@
 
 	const byType = $derived(basis === 'voiceType');
 	const state = $derived(t(applied ? (shift < 0 ? (byType ? 'octave.readLowerVoiceType' : 'octave.readLower') : 'octave.readHigher') : 'octave.asWrittenState', language));
-	// Lane 180: paper has no As written button, so the voice-type note prints without its last sentence.
+	// Paper has no As written button, so the voice-type note prints without its last sentence.
 	const printState = $derived(applied && shift < 0 && byType ? t('octave.readLowerVoiceTypePrint', language) : state);
 	const tap = $derived(t(applied ? 'octave.toAsWritten' : byType ? 'octave.toForVoiceType' : 'octave.toForRange', language));
 </script>

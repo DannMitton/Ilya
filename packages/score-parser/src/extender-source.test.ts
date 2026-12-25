@@ -1,5 +1,5 @@
 /**
- * Lane 83: an extender is drawn from what the page draws, never from where the
+ * An extender is drawn from what the page draws, never from where the
  * words came (Dann, 2026-11-22 04:49). The file loop in `renderAnalyzedStaff`
  * that decides a melisma reads `cyrPreview ?? syllable.text`, the same
  * expression the underlay and the singer's own loop read.

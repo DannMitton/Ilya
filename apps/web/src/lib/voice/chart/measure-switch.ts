@@ -1,5 +1,5 @@
 /**
- * THE MEASURE SWITCH (N.200 lane 64, Step 5). With no `measure` in the address, a take is read by the path picker
+ * THE MEASURE SWITCH. With no `measure` in the address, a take is read by the path picker
  * (`engine/path-extract.ts`): it reads the take alone, by a ladder of ceilings, so no vowel, no voice type, and no other singer's values reach into the
  * measurement (Dann 2026-11-13, "Ilya encounters the voice as it is", `docs/memory/PRODUCT.md`). Only the exact values `shipped` and `open`
  * select the other two pickers, kept for comparison and for the scoring tool until a separate lane removes them after the release (DESK DEFAULT);

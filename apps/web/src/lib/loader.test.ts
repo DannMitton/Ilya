@@ -221,7 +221,7 @@ describe('loadDictionary without a connection (N.195)', () => {
 		expect((await get<ArrayBuffer>(coreKey('h1')))?.byteLength).toBe(fixture('h1').compact.core.bytes);
 	});
 
-	// Lane 146b: the one assertion that changes. Homographs are in the core binary, so they are ready when loading ends.
+	// The one assertion that changes. Homographs are in the core binary, so they are ready when loading ends.
 	it('homographsReady is true in the same state change that ends loading, and is announced once', async () => {
 		serve({ manifest: manifestFor('h2') });
 		const seen: LoaderState[] = [];
@@ -349,7 +349,7 @@ describe('loadDictionary without a connection (N.195)', () => {
 	});
 });
 
-/** Lane 146b: what the compact loader fetches, reports, and injects. */
+/** What the compact loader fetches, reports, and injects. */
 describe('loadDictionary with the compact dictionary (lane 146b)', () => {
 	const f = compactFixture('c1', ['гора', 'горе', 'мир'], { гора: { E: 'a mountain', F: 'une montagne' }, горе: { E: 'grief; the mountain word' } }, {
 		горе: [

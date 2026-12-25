@@ -1,5 +1,5 @@
 /**
- * ONE SCREEN AT A TIME (GUIDE and LEARN style refresh, lane 136, 2026-12-11). Dann ruled that tapping a QuickStart
+ * ONE SCREEN AT A TIME (GUIDE and LEARN style refresh, 2026-12-11). Dann ruled that tapping a QuickStart
  * opens a screen holding only that QuickStart, with a clear way back, and the brief extends the pattern to every
  * top-level part of the GUIDE and to every LEARN section
  * (`/mnt/project-files/guide/style/brief-guide-learn-style-build_r2_2026-12-11.md`).

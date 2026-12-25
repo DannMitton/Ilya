@@ -52,7 +52,7 @@ describe('one running head for all three tabs', () => {
 		expect(formatRunningHeader('Modest Mussorgsky', 'Without Sun, no. 1', 'Arseny Golenishchev-Kutuzov')).toBe(
 			'MUSSORGSKY | GOLENISHCHEV-KUTUZOV | WITHOUT SUN, NO. 1',
 		);
-		// Lane 171: the French page prints the French spelling, as its title page does.
+		// The French page prints the French spelling, as its title page does.
 		expect(formatRunningHeader('Pyotr Tchaikovsky (1840–1893)', 'Серенада Дон-Жуана', '', 'fr')).toBe(
 			'TCHAÏKOVSKI | СЕРЕНАДА ДОН-ЖУАНА',
 		);

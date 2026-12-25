@@ -18,7 +18,7 @@
  * that same rule: the renderer's clef rule, which is treble for a line that
  * fits the range as printed (a decision, row 144's report says so).
  *
- * A MAN'S VOICE TYPE WITH NO RANGE (lane 180, 2026-12-21; NOT YET RULED, Dann's to rule). With no range typed,
+ * A MAN'S VOICE TYPE WITH NO RANGE (2026-12-21; NOT YET RULED, Dann's to rule). With no range typed,
  * a plain treble line was read as written for every voice, so a baritone with a voice type and no range read
  * Tchaikovsky op. 38 no. 3 at B3 to E5, an octave above where he sings it. A tenor, baritone, bass-baritone, or
  * bass voice type now asks for the line an octave lower, the convention for a man singing from a treble part
@@ -107,7 +107,7 @@ export interface ClefOptions {
  * voice type that asks for the octave) to read for, and when `null`'s own drawing
  * matches none of the others (so the select can say what is in force). With neither,
  * its words name a range the singer never gave, and it draws what "As written" does
- * (lane 201).
+ *.
  */
 export function clefOptions(parsed: ParsedScore | null | undefined, range: Range, stored: OctaveReading | null, voiceType?: string): ClefOptions {
 	if (!parsed) return { options: ['as-written'], current: 'as-written' };

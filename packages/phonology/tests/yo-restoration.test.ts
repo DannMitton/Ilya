@@ -1,5 +1,5 @@
 /**
- * Lane 160: an е-spelling with unknown stress (−1) yields to its ё-spelling.
+ * An е-spelling with unknown stress (−1) yields to its ё-spelling.
  * Entries are copied from data/dictionary.83709634-*.json (fields s, l only).
  * The real-dictionary pins live in apps/web/src/lib/yo-restoration.test.ts.
  */

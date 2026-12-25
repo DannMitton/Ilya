@@ -65,7 +65,7 @@ describe('the full view', () => {
 	});
 
 	it('holds fR2 to Bozeman’s F5 to D7 where the data lie inside it, and lets data outside it through', () => {
-		// Lane 106: rewritten with one zone in view, since with none the view is the floor (the test below). The zone is the bass [ɑ]'s, well inside F5 to D7.
+		// Rewritten with one zone in view, since with none the view is the floor (the test below). The zone is the bass [ɑ]'s, well inside F5 to D7.
 		const zone = computeZones({}, 'bass').zones.filter((z) => z.vowel === 'ɑ');
 		const inside = fullView(zone, [{ f1: 300, f2: 800 }, { f1: 600, f2: 1500 }]);
 		expect(inside.u1).toBeGreaterThanOrEqual(L(BOZEMAN_FR2_HZ.low) - 1e-12);

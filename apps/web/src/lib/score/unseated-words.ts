@@ -7,7 +7,7 @@ import type { ParsedScore } from '@ilya/score-parser';
 import type { ScoreWord } from './score-words';
 
 /**
- * A word the reader found on the print and left unseated, brought back to the singer's text (lane 1, `brief-code-the-words-the-reader-threw-away_r2`).
+ * A word the reader found on the print and left unseated, brought back to the singer's text (`brief-code-the-words-the-reader-threw-away_r2`).
  * `word` is `{ raw, clean, slots: [], cells: [] }`: its letters are in `raw` and `clean` and in NO cell and NO slot, so it seats nothing
  * (a cell with no note would pass `score-seat.ts` and be written under the key `undefined`). `at` is the number of the reading's own words
  * that stand before it, over the whole song: a count, never a note, an event id, or a bar, because `withVowelPerNote` deals syllables onto

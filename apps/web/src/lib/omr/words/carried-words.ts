@@ -1,5 +1,5 @@
 /**
- * The words the reader left out, carried with the reading (lane 1, `brief-code-the-words-the-reader-threw-away_r2`, step 1).
+ * The words the reader left out, carried with the reading (`brief-code-the-words-the-reader-threw-away_r2`).
  *
  * Where the print has more syllables than the reader finds notes, the surplus tokens come back unseated and their letters
  * were thrown away: only a count survived. `sewWordsAndLeftOut` (`underlay-words.ts`) now reports them, `applyUnderlay`
@@ -134,7 +134,7 @@ export function readCarriedField(xml: string): LeftOutAt[] {
 }
 
 /**
- * Whether a left-out word may enter the score's words (lane 1, step 3): its text, hyphens already off its ends, is Cyrillic letters
+ * Whether a left-out word may enter the score's words: its text, hyphens already off its ends, is Cyrillic letters
  * (with the combining marks a stress takes) and at most trailing punctuation. `align` (`clitic-seat.ts`) returns null for the WHOLE
  * song on one score word the next one or two pipeline words do not spell, and a Latin letter, a digit, or a mark between letters is
  * a word the pipeline does not give back as it stands. Such a word stays in the field and out of the score's words. DESK DEFAULT.

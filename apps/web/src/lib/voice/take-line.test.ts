@@ -1,5 +1,5 @@
 /**
- * N.203 lane 59 Step 3: the take line's arithmetic, and the component rendered on the server for what a singer would read (four named parts, one
+ * The take line's arithmetic, and the component rendered on the server for what a singer would read (four named parts, one
  * progressbar for the whole take, the current part as its value text, a distinct hold, every label whole in both languages).
  */
 import { describe, expect, it } from 'vitest';

@@ -46,7 +46,7 @@ const GENITIVE = ['из', 'изо', 'у', 'до', 'от', 'ото', 'для', '�
 /** word -> the words before it that select a reading, and that reading (its stress and lemma). */
 const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: string }> = {
 	горе: { after: ['по', 'к', 'ко'], s: 1, l: 'гора' },
-	// Lane 169 (Grayson 2012): a pronoun subject names the verb; a genitive preposition names the genitive singular.
+	// A pronoun subject names the verb; a genitive preposition names the genitive singular.
 	берегу: { after: ['я'], s: 2, l: 'беречь' }, // я берегу́, I keep (not бе́регу, to the shore)
 	начал: { after: ['он'], s: 0, l: 'начать' }, // он на́чал /on ˈnɑ tʃʲɑɫ/ p. 271
 	начало: { after: ['оно'], s: 0, l: 'начать' }, // оно на́чало p. 271
@@ -234,7 +234,7 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
 }
 
 /**
- * Ё READ FROM THE PREPOSITION BEFORE IT (lane 163, 2026-12-17). Three printed spellings are each two words,
+ * Ё READ FROM THE PREPOSITION BEFORE IT (2026-12-17). Three printed spellings are each two words,
  * and the dictionary keeps the е-word: моем is мо́ем (we wash) or моём (my), нем is нем (mute) or нём (him, it),
  * чем is чем (with what; than) or чём (what). After в, во, о, об, обо, на, or при, only the ё-word can stand:
  * those prepositions take the prepositional case, and моём, нём, and чём are the prepositional forms. Neither a
@@ -254,7 +254,7 @@ export function withContextYo<L extends object, T extends { bareWord: string; lo
 	lookup: (word: string) => L | null,
 ): T {
 	// A score printed before 1918 sets въ, объ, моемъ: the hard sign closing a word is dropped before the
-	// match, as intake modernisation drops it from the word itself (lane 180, «въ моемъ сердцѣ», op. 38 no. 3).
+	// match, as intake modernisation drops it from the word itself («въ моемъ сердцѣ», op. 38 no. 3).
 	const prevWord = prev?.replace(/[^\p{L}]/gu, '').toLowerCase().replace(/ъ$/u, '');
 	const yo = YO_AFTER_PREPOSITION[read.bareWord.replace(/[^\p{L}]/gu, '').toLowerCase()];
 	if (!yo || !prevWord || !PREPOSITIONAL_ONLY.has(prevWord) || /[^\p{L}]$/u.test(prev ?? '')) return read;

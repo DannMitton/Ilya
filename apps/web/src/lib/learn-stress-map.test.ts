@@ -1,5 +1,5 @@
 /**
- * LEARN Section 4's stress map (`LearnStressMap.svelte`, lane 168): the IPA under each Russian syllable, and the IPA in
+ * LEARN Section 4's stress map (`LearnStressMap.svelte`): the IPA under each Russian syllable, and the IPA in
  * both captions, is Ilya's own engine's reading of неодинаковый, and the place names are the word card's.
  * WHY: AGENTS.md, "IPA comes verbatim from the GraysonEngine". The figure is hand-written, so this test keeps it honest.
  * WHEN IT FAILS: the figure was edited by hand or the engine changed. Copy the engine's output into the figure (never

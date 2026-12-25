@@ -54,8 +54,8 @@
 	let chartWidth = $state(0);
 	const labelSize = $derived(forPrint ? 12 : labelSizeFor(W, chartWidth));
 	const model = $derived(buildChartModel(profile, voiceType));
-	// A row for each recorded vowel's reading and for each placeholder the chart draws (N.203 lane 60, Step 5): ten for a declared type. Where no
-	// placeholder is drawn (lane 106, item 1b: the union bands), the table lists the recorded vowels only, so nothing says a placeholder exists.
+	// A row for each recorded vowel's reading and for each placeholder the chart draws: ten for a declared type. Where no
+	// placeholder is drawn (item 1b: the union bands), the table lists the recorded vowels only, so nothing says a placeholder exists.
 	const hasZones = $derived(model.zones.length > 0);
 	const hasPlaceholders = $derived(model.placeholders.length > 0);
 	const rows = $derived(summaryRows(profile, model.placeholders, language));
@@ -159,7 +159,7 @@
 				<span>{tv('sheet.legend.zones', language)}</span>
 			</li>
 		{:else}
-			<!-- Lane 106, item 1b: no ovals are drawn, so the legend says what the chart shows and how to bring the ovals in. No swatch: there is nothing to match it to. -->
+			<!-- No ovals are drawn, so the legend says what the chart shows and how to bring the ovals in. No swatch: there is nothing to match it to. -->
 			<li class="no-zones" data-legend="noZones">
 				<span class="swatch-space" aria-hidden="true"></span>
 				<span>{tv('sheet.legend.noZones', language)}</span>
@@ -172,7 +172,7 @@
 	</ul>
 
 	{#if hasZones}
-		<!-- Where the ovals come from; with no ovals drawn (lane 106) there is nothing to source. -->
+		<!-- Where the ovals come from; with no ovals drawn there is nothing to source. -->
 		<p class="provenance"><Italics text={sheetProvenance(voiceType, language)} /></p>
 	{/if}
 </section>
@@ -278,7 +278,7 @@
 		flex: none;
 		margin-top: 0.1rem;
 	}
-	/* The noZones entry has no swatch; this keeps its words in line with the entries that do (lane 106). */
+	/* The noZones entry has no swatch; this keeps its words in line with the entries that do. */
 	.swatch-space {
 		flex: none;
 		width: 24px;
@@ -369,7 +369,7 @@
 		.vowel-sheet:not(.for-print) {
 			gap: 0.55rem;
 		}
-		/* Lane 113 (brief A1 r2 item 4, DESK DEFAULT): one column on a phone. Two columns of 151 px at 390 px ran the first item 228 px tall
+		/* One column on a phone. Two columns of 151 px at 390 px ran the first item 228 px tall
 		   beside a neighbour of 70 (measured). Scoped as the rule above is, so the printed legend is never reached. */
 		.vowel-sheet:not(.for-print) .legend {
 			grid-template-columns: 1fr;

@@ -1,5 +1,5 @@
 /**
- * Puts a splinter back on its syllable (lane 188, 2026-12-24).
+ * Puts a splinter back on its syllable (2026-12-24).
  *
  * Widely set type makes the reader see a space inside a syllable: «м и», «ра з», «те м». The splinter has no vowel, so it
  * takes no note, and `assertVowelPerNote` drops it: «ми-ло-го» was written «и-ло-го». Here a token of consonants alone is joined to the token beside it,

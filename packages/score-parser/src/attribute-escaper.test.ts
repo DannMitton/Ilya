@@ -1,5 +1,5 @@
 /**
- * N.204 lane 125, step 3 (entry 23, defect N204-c-D5): one attribute escaper.
+ * One attribute escaper.
  * A measure number or a note id holding `"`, `'`, `&`, or `$` draws well-formed
  * markup with no injected attribute; a lyric's text node keeps its bytes.
  */

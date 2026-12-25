@@ -33,9 +33,9 @@
 		glossOverrides?: Map<string, ResolvedGloss>;
 		/** Return to the page. */
 		onreturn: () => void;
-		/** A phone held upright (lane 148 fix 2): the notice under the label names the phone, so it shows there only. */
+		/** A phone held upright: the notice under the label names the phone, so it shows there only. */
 		phone?: boolean;
-		/** Lane 164 (Dann 2026-12-17, "wire the tap before the beta"): a tap on a word opens its card, as on the page. */
+		/** (Dann 2026-12-17, "wire the tap before the beta"): a tap on a word opens its card, as on the page. */
 		onwordclick?: (word: WordStackData) => void;
 		/** The tapped word's `"lineIndex-wordIndex"`, so the aid marks the same word the card names. */
 		selectedKey?: string | null;
@@ -64,12 +64,12 @@
 	 */
 	const verses = $derived(groupIntoVerses(lines));
 
-	/** The key to the small marks, built as the page's footer builds it (lane 201): the marks show here, so their key does too. */
+	/** The key to the small marks, built as the page's footer builds it: the marks show here, so their key does too. */
 	const legendItems = $derived(buildProvenanceLegend(lines, language, spotReconstitution, false, glossOverrides));
 </script>
 
 <section class="reading-aid" lang={language === 'fr' ? 'fr' : 'en'}>
-	<!-- Lane 158 (Dann 2026-12-15): on a phone held upright the band carries the second way to the page, turning sideways, as a small
+	<!-- On a phone held upright the band carries the second way to the page, turning sideways, as a small
 	     line under its name. The name stays THE PAGE alone (aria-label); the line is the button's description. -->
 	<button class="aid-return" type="button" onclick={onreturn} aria-label={t('portrait.thePage', language)} aria-describedby={phone ? 'aid-sideways' : undefined}>
 		<span class="aid-return-name"><span class="aid-return-chevron" aria-hidden="true">&lsaquo;</span>{t('portrait.thePage', language)}</span>
@@ -125,7 +125,7 @@
 		width: 100%;
 		border: none;
 		border-radius: 0;
-		/* Sage, TEXT's own hue (lane 158; Dann 2026-12-15 found the black band too heavy): the jewel tier, the language pill's
+		/* Sage, TEXT's own hue (Dann 2026-12-15 found the black band too heavy): the jewel tier, the language pill's
 		   fill, with cream at 5.29:1. */
 		background: var(--sage-jewel);
 		color: var(--paper-cream);

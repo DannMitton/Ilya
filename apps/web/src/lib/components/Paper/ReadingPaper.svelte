@@ -1,8 +1,11 @@
 <script lang="ts">
+	/**
+	 * The surface GUIDE and LEARN are read on, and their one style system.
+	 */
 	import type { Snippet } from 'svelte';
 	import type { Language } from '$lib/i18n';
 	import { scrollStops } from '$lib/scroll-stops';
-	// Lane 136: the GUIDE's and LEARN's own parts (rows, steps, entries, cards), global, beside this file's shared rules.
+	// The GUIDE's and LEARN's own parts (rows, steps, entries, cards), global, beside this file's shared rules.
 	import '../Reading/reading-screens.css';
 
 	interface Props {
@@ -20,7 +23,7 @@
 </article>
 
 <style>
-	/* ── GUIDE AND LEARN: ONE STYLE SYSTEM (lane 136, 2026-12-11) ────────
+	/* ── GUIDE AND LEARN: ONE STYLE SYSTEM (2026-12-11) ────────
 
 	   Ratified by Dann on 2026-12-11 at 20:35 UTC (round 5, "that's the nudge we needed"); the build brief is
 	   `/mnt/project-files/guide/style/brief-guide-learn-style-build_r2_2026-12-11.md`. The rulings it rests on:
@@ -189,7 +192,7 @@
 	}
 
 	.reading-paper .reading-inner :global(.band-learn .band-kicker) {
-		color: color-mix(in srgb, var(--ochre-ink) 84%, black); /* #5E3E00: 4.86:1 on the deepest step, where ochre ink is 3.94 (lane 192) */
+		color: color-mix(in srgb, var(--ochre-ink) 84%, black); /* #5E3E00: 4.86:1 on the deepest step, where ochre ink is 3.94 */
 	}
 
 	.reading-paper .reading-inner :global(.chapter-band .band-deck),
@@ -339,7 +342,7 @@
 
 	/* ── Links ─────────────────────────────────────────────── */
 
-	/* Lane 136: no borrowed hues. Links take the reference's own ink, cobalt in the GUIDE, ochre in LEARN. */
+	/* No borrowed hues. Links take the reference's own ink, cobalt in the GUIDE, ochre in LEARN. */
 	.reading-inner :global(a) {
 		color: var(--cobalt-ink);
 		text-decoration: underline;
@@ -404,7 +407,7 @@
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-size: 0.8rem;
 		font-weight: 600;
-		/* Lane 136: no text-transform, so a header pastes as written (and ⟨о⟩ stays lower-case). */
+		/* No text-transform, so a header pastes as written (and ⟨о⟩ stays lower-case). */
 		color: var(--ink-secondary, #4a4540);
 		text-align: left;
 		padding: 0.5rem 0.75rem;
@@ -432,7 +435,7 @@
 		border-radius: 2px;
 	}
 
-	/* ── The menu beside GUIDE and LEARN (lane 136) ───────────
+	/* ── The menu beside GUIDE and LEARN ───────────
 	   The sidebar is cream (`--paper-light`) on every screen, and the current item carries a 3px inset bar in the
 	   reference's jewel. Written here, with the rest of the two references' style, because `Drawer.svelte` serves
 	   every destination; these selectors reach only GUIDE and LEARN. */

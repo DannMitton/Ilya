@@ -1,5 +1,5 @@
 /**
- * Lane 181 (Dann, 2026-12-22): a lookalike word opens on its literary or poetic reading, and the most common words
+ * A lookalike word opens on its literary or poetic reading, and the most common words
  * keep their everyday one. The lines are the poem library's; scripts/homograph-defaults.mjs holds the table.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
