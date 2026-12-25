@@ -7,13 +7,8 @@
 		enabled: boolean;
 		onpress: () => void;
 	}
-	/**
-	 * The cell's drawing: Finale Maestro's own `accidentalNaturalParens` (U+F5D6), or the two registry
-	 * parentheses alone (`accidentalParensLeft`, `accidentalParensRight`, U+E26A and U+E26B). The brief asks
-	 * the lane to show both; the desk chooses from the pictures. DESK CHOICE PENDING.
-	 */
-	export const PARENS_CELL_GLYPHS = { natural: '\uF5D6', bare: '\uE26A\uE26B' } as const;
-	export const PARENS_CELL_GLYPH: string = PARENS_CELL_GLYPHS.natural;
+	/** The cell's drawing: Finale Maestro's own `accidentalNaturalParens` (U+F5D6), a sign in its brackets, so the cell shows what it does. */
+	const PARENS_CELL_GLYPH = '\uF5D6';
 </script>
 
 <script lang="ts">
