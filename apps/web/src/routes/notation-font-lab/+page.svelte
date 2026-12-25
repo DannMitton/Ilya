@@ -106,7 +106,7 @@
 	}
 
 	.lab h1 {
-		font-size: 1.5rem;
+		font-size: var(--text-5);
 		margin-bottom: 0.5rem;
 	}
 
@@ -140,7 +140,7 @@
 		border-radius: 999px;
 		padding: 0.35rem 1rem;
 		font: inherit;
-		font-size: 0.9rem;
+		font-size: var(--text-2);
 		cursor: pointer;
 	}
 
@@ -160,12 +160,12 @@
 	}
 
 	.lab-card h2 {
-		font-size: 1.1rem;
+		font-size: var(--text-4);
 		margin-bottom: 0.5rem;
 	}
 
 	.lab-warnings {
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: #8a6d3b;
 		margin-bottom: 0.5rem;
 	}

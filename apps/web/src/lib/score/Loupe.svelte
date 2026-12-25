@@ -2538,7 +2538,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		box-sizing: border-box;
 		padding: 0 10px 12px;
 		border: 1.4px solid var(--ink-secondary, #4a4540);
-		border-radius: var(--float-radius, 10px);
+		border-radius: var(--float-radius);
 		/* Hung from its top since N.149; see `anchorTop` in the script. */
 		background: var(--paper-light, #f5f1e8);
 		/* ── THREE LAYERS, TO SELL THE LIFT ──────────────────────────────
@@ -2607,7 +2607,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe-tag {
 		margin: 0 0 1px;
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		color: var(--ink-tertiary, #6a655f);
@@ -2621,7 +2621,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe-note {
 		margin: 0 0 6px;
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		font-weight: 400;
 		color: var(--ink-tertiary, #6a655f);
 	}
@@ -2688,7 +2688,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		display: inline-flex;
 		flex: none;
 		border: 1px solid var(--ink-primary, #1a1612);
-		border-radius: 4px;
+		border-radius: 6px;
 		overflow: hidden;
 	}
 
@@ -2697,7 +2697,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		background: transparent;
 		color: var(--ink-primary, #1a1612);
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
@@ -2781,15 +2781,13 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		background: none;
 		cursor: pointer;
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		font-weight: 600;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
 		color: var(--ink-tertiary, #6a655f);
 	}
 
 	.loupe-zoom {
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 400;
 	}
 
@@ -2952,7 +2950,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe :global([data-loupe-selected]) {
 		outline: 2px solid var(--sage);
 		outline-offset: 2px;
-		border-radius: 2px;
+		border-radius: 6px;
 	}
 
 	@media print {

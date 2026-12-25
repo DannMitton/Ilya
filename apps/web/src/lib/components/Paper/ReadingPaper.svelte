@@ -71,7 +71,7 @@
 
 	.reading-inner :global(h1) {
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.75rem;
+		font-size: var(--text-6);
 		font-weight: 600;
 		color: var(--ink-primary, #1a1612);
 		line-height: 1.3;
@@ -80,7 +80,7 @@
 
 	.reading-inner :global(h2) {
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.35rem;
+		font-size: var(--text-5);
 		font-weight: 600;
 		color: var(--ink-primary, #1a1612);
 		line-height: 1.35;
@@ -89,7 +89,7 @@
 
 	.reading-inner :global(h3) {
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.35rem;
+		font-size: var(--text-5);
 		font-weight: 600;
 		color: var(--ink-primary, #1a1612);
 		line-height: 1.35;
@@ -100,7 +100,7 @@
 
 	.reading-inner :global(h4) {
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.1rem;
+		font-size: var(--text-4);
 		font-weight: 600;
 		color: var(--ink-primary, #1a1612);
 		line-height: 1.4;
@@ -112,12 +112,12 @@
 	.reading-inner :global(a.screen-back) {
 		display: inline-block;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		font-weight: 700;
 		letter-spacing: 0.04em;
 		text-decoration: none;
 		margin: 0 0 1.25rem 0;
-		padding: 0.35rem 0;
+		padding: 0.25rem 0;
 	}
 
 	.reading-inner :global(a.screen-back:last-child) {
@@ -143,7 +143,7 @@
 	   LEARN's opening (`.band-open`) has no field at all: its deck is the first line on the page. */
 	.reading-paper .reading-inner :global(.chapter-band) {
 		margin: 0 0 2rem 0;
-		padding: 30px 32px 28px 32px;
+		padding: 2rem 32px 28px 32px;
 		border-radius: 12px;
 		background: var(--cobalt-pale);
 		color: var(--ink-primary);
@@ -166,7 +166,7 @@
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-weight: 700;
 		/* N.77 ship 6's fluid size, kept: 40px from the desk up, and no single word overflows a 320px phone. */
-		font-size: clamp(26px, calc(2.5vw + 17px), 40px);
+		font-size: clamp(var(--text-6), calc(2.5vw + 17px), var(--display-1)); /* type: fluid, from step 6 to the display tier */
 		line-height: 1.1;
 		letter-spacing: -0.01em;
 		color: var(--ink-primary);
@@ -180,12 +180,12 @@
 	.reading-paper .reading-inner :global(.band-eyebrow),
 	.reading-paper .reading-inner :global(.band-kicker) {
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 700;
 		line-height: 1.4;
 		letter-spacing: 0.14em;
 		color: var(--cobalt-ink);
-		margin: 0 0 0.6rem 0;
+		margin: 0 0 0.5rem 0;
 	}
 
 	.reading-paper .reading-inner :global(.band-learn .band-kicker) {
@@ -195,7 +195,7 @@
 	.reading-paper .reading-inner :global(.chapter-band .band-deck),
 	.reading-paper .reading-inner :global(.chapter-band .qs-scene) {
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.15rem;
+		font-size: var(--text-4);
 		font-weight: 400;
 		line-height: 1.55;
 		color: var(--ink-primary);
@@ -210,7 +210,7 @@
 
 	.reading-paper .reading-inner :global(.chapter-band.band-jewel .band-deck) {
 		color: var(--cream-on-jewel);
-		font-size: 24px;
+		font-size: var(--text-5);
 		line-height: 1.45;
 		margin: 0;
 	}
@@ -222,7 +222,7 @@
 	}
 
 	.reading-paper .reading-inner :global(.chapter-band.band-open .band-deck) {
-		font-size: 24px;
+		font-size: var(--text-5);
 		line-height: 1.45;
 		margin: 0;
 	}
@@ -264,7 +264,7 @@
 	.reading-inner :global(a:focus-visible) {
 		outline: 3px solid var(--cobalt-jewel);
 		outline-offset: 3px;
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 
 	:global(.tab-learn) .reading-inner :global(a:focus-visible) {
@@ -275,7 +275,7 @@
 
 	.reading-inner :global(p) {
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.05rem;
+		font-size: var(--text-3);
 		color: var(--ink-primary, #1a1612);
 		line-height: 1.75;
 		margin: 0 0 1.25rem 0;
@@ -294,10 +294,10 @@
 	/* IPA specimens: monospace for clarity */
 	.reading-inner :global(code) {
 		font-family: var(--font-mono, 'Source Code Pro', monospace);
-		font-size: 0.95em;
+		font-size: 0.95em; /* type: IPA in a sentence, matched to the letters beside it */
 		background: color-mix(in srgb, var(--ink-primary) 6%, transparent);
 		padding: 0.1em 0.35em;
-		border-radius: 3px;
+		border-radius: 0;
 		/* A transcription stays on one line: never broken after its opening slash. */
 		white-space: nowrap;
 	}
@@ -313,7 +313,7 @@
 	}
 
 	.reading-inner :global(blockquote p) {
-		font-size: 1rem;
+		font-size: var(--text-3);
 		margin-bottom: 0.5rem;
 	}
 
@@ -326,7 +326,7 @@
 	.reading-inner :global(ul),
 	.reading-inner :global(ol) {
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.05rem;
+		font-size: var(--text-3);
 		color: var(--ink-primary, #1a1612);
 		line-height: 1.75;
 		margin: 0 0 1.25rem 0;
@@ -369,7 +369,7 @@
 	.reading-inner :global(img) {
 		max-width: 100%;
 		height: auto;
-		border-radius: 4px;
+		border-radius: 0;
 		margin: 1.5rem 0;
 	}
 
@@ -379,7 +379,7 @@
 
 	.reading-inner :global(figcaption) {
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary, #4a4540);
 		text-align: center;
 		margin-top: 0.5rem;
@@ -391,7 +391,7 @@
 		width: 100%;
 		border-collapse: collapse;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		color: var(--ink-primary, #1a1612);
 		margin: 1.5rem 0;
 	}
@@ -402,7 +402,7 @@
 
 	.reading-inner :global(th) {
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		/* Lane 136: no text-transform, so a header pastes as written (and ⟨о⟩ stays lower-case). */
 		color: var(--ink-secondary, #4a4540);
@@ -412,7 +412,7 @@
 	}
 
 	.reading-inner :global(td) {
-		padding: 0.4rem 0.75rem;
+		padding: 0.5rem 0.75rem;
 		border-bottom: 1px solid var(--stone-200, #e7e5e4);
 		line-height: 1.5;
 		vertical-align: top;
@@ -426,10 +426,10 @@
 	.reading-inner :global(td code),
 	.reading-inner :global(th code) {
 		font-family: var(--font-mono, 'Source Code Pro', monospace);
-		font-size: 0.9em;
+		font-size: 0.9em; /* type: IPA in a table, matched to the letters beside it */
 		background: color-mix(in srgb, var(--ink-primary) 6%, transparent);
 		padding: 0.1em 0.3em;
-		border-radius: 2px;
+		border-radius: 0;
 	}
 
 	/* ── The menu beside GUIDE and LEARN (lane 136) ───────────
@@ -472,29 +472,29 @@
 		}
 
 		.reading-paper .reading-inner :global(.chapter-band) {
-			padding: 22px 20px 20px 20px;
+			padding: 1.5rem 20px 20px 20px;
 		}
 
 		.reading-paper .reading-inner :global(.chapter-band.band-jewel) {
-			padding: 22px 18px;
+			padding: 1.5rem 1rem;
 		}
 
 		.reading-paper .reading-inner :global(.chapter-band.band-jewel .band-deck),
 		.reading-paper .reading-inner :global(.chapter-band.band-open .band-deck) {
-			font-size: 20px;
+			font-size: var(--text-4);
 		}
 
 		.reading-paper .reading-inner :global(.chapter-band .band-deck),
 		.reading-paper .reading-inner :global(.chapter-band .qs-scene) {
-			font-size: 1.05rem;
+			font-size: var(--text-3);
 		}
 
 		.reading-inner :global(h1) {
-			font-size: 1.4rem;
+			font-size: var(--text-5);
 		}
 
 		.reading-inner :global(h2) {
-			font-size: 1.15rem;
+			font-size: var(--text-4);
 		}
 
 		.reading-inner :global(table) {
@@ -505,8 +505,8 @@
 
 		.reading-inner :global(th),
 		.reading-inner :global(td) {
-			padding: 0.35rem 0.5rem;
-			font-size: 0.85rem;
+			padding: 0.25rem 0.5rem;
+			font-size: var(--text-2);
 		}
 	}
 

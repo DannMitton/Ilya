@@ -229,7 +229,7 @@
 	/* `TitleHeader`'s metadata line in rose, as the page's section heads were. */
 	.section-head {
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-3);
 		font-weight: 600;
 		letter-spacing: 1.5px;
 		line-height: 1.5;
@@ -240,7 +240,7 @@
 
 	.frame {
 		font-family: var(--font-serif);
-		font-size: 12.5px;
+		font-size: var(--text-2);
 		line-height: 1.5;
 		font-style: italic;
 		color: var(--ink-secondary);
@@ -250,14 +250,14 @@
 	.prose,
 	.body {
 		font-family: var(--font-serif);
-		font-size: 14px;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-primary);
 	}
 	.forward {
 		margin-top: 4px !important;
 		font-family: var(--font-sans);
-		font-size: 13px;
+		font-size: var(--text-2);
 		font-weight: 700;
 		letter-spacing: 0.02em;
 		color: var(--rose-ink);
@@ -266,7 +266,7 @@
 	.teacher {
 		margin-top: 4px !important;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.02em;
 		color: var(--rose-ink);
@@ -274,7 +274,7 @@
 
 	.teacher-c {
 		font-family: var(--font-serif);
-		font-size: 13px;
+		font-size: var(--text-2);
 		line-height: 1.45;
 		font-style: italic;
 		color: var(--ink-secondary);
@@ -285,7 +285,7 @@
 		display: grid;
 		grid-template-columns: 150px 1fr;
 		column-gap: 16px;
-		margin-top: 10px;
+		margin-top: 0.75rem;
 	}
 
 	/* On a narrow page each reason's label stands over its lines. */
@@ -299,32 +299,30 @@
 	}
 
 	.reason-label {
-		padding: 7px 0 6px;
+		padding: 0.5rem 0 0.5rem;
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		font-family: var(--font-sans);
-		font-size: 10.5px;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		line-height: 1.45;
+		font-size: var(--text-2);
+		font-weight: 600;
+		line-height: calc(var(--text-3) * 1.45); /* the lines beside it, so the two share a baseline */
 		color: var(--rose-ink);
 	}
 
 	.reason-lines {
-		padding: 6px 0;
+		padding: 0.5rem 0;
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
 		font-family: var(--font-serif);
-		font-size: 13.5px;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-primary);
 	}
 
 	.tag {
 		font-family: var(--font-sans);
-		font-size: 11px;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		color: var(--ink-tertiary, #6a655f);
@@ -339,28 +337,26 @@
 	.remainder,
 	.source-line {
 		font-family: var(--font-serif);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
 
 	.source-line sup {
-		font-size: 0.62em;
+		font-size: 0.62em; /* type: a superscript sits by its text */
 		line-height: 0;
 	}
 
 	.caption {
 		font-family: var(--font-sans);
-		font-size: 10px;
+		font-size: var(--text-2);
 		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
 		color: var(--ink-tertiary, #6a655f);
 	}
 
 	.sub-caption {
 		font-family: var(--font-sans);
-		font-size: 10.5px;
+		font-size: var(--text-1);
 		font-weight: 500;
 		letter-spacing: 0.02em;
 		color: var(--ink-tertiary, #6a655f);
@@ -378,7 +374,7 @@
 	.mus {
 		font-family: 'Finale Maestro', serif;
 		font-style: normal;
-		font-size: 1.15em;
+		font-size: 1.15em; /* type: a music glyph sits by the text it is in */
 		line-height: 1;
 		vertical-align: -0.1em;
 	}
@@ -387,7 +383,7 @@
 	.tempo-link {
 		appearance: none;
 		margin: 0;
-		padding: 0.1rem 0.15rem;
+		padding: 0.125rem 0.125rem;
 		border: 0;
 		background: none;
 		font: inherit;
@@ -400,11 +396,11 @@
 	.tempo-link:focus-visible {
 		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
-		border-radius: 3px;
+		border-radius: 6px;
 	}
 
 	sub {
-		font-size: 0.7em;
+		font-size: 0.7em; /* type: a subscript sits by its symbol */
 	}
 
 	/* ── The cycle dose bar: under, within, above, low to high (Dann 03:42) ── */
@@ -413,7 +409,7 @@
 		gap: 1px;
 		height: 10px;
 		width: 100%;
-		margin-top: 6px;
+		margin-top: 0.5rem;
 	}
 
 	.under {
@@ -458,7 +454,7 @@
 
 	.placeholder-note {
 		font-family: var(--font-serif);
-		font-size: 13px;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--rose-ink);
 	}
@@ -466,19 +462,19 @@
 	.legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px 18px;
-		margin: 6px 0 0;
+		gap: 4px 1rem;
+		margin: 0.5rem 0 0;
 		padding: 0;
 		list-style: none;
 		font-family: var(--font-sans);
-		font-size: 11px;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 	}
 
 	.legend li {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 	.swatch {
@@ -492,7 +488,7 @@
 	.ring {
 		display: flex;
 		align-items: center;
-		gap: 18px;
+		gap: 1rem;
 		margin: 4px 0;
 	}
 
@@ -516,7 +512,7 @@
 
 	.ring text {
 		font-family: var(--font-sans);
-		font-size: 15px;
+		font-size: var(--text-3);
 		font-weight: 700;
 		fill: var(--ink-primary);
 	}
@@ -525,13 +521,13 @@
 		display: grid;
 		grid-template-columns: 30px 300px 1fr;
 		column-gap: 12px;
-		row-gap: 5px;
+		row-gap: 0.25rem;
 		align-items: center;
 		font-family: var(--font-sans);
 	}
 
 	.vowel {
-		font-size: 13px;
+		font-size: var(--text-2);
 		text-align: right;
 	}
 
@@ -541,7 +537,7 @@
 	}
 
 	.vowel-text {
-		font-size: 10.5px;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 	}
 
@@ -555,20 +551,20 @@
 	.shared-topic,
 	.reading-topic {
 		font-family: var(--font-serif);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
 
 	.reading-topic {
-		padding-left: 18px;
+		padding-left: 1rem;
 	}
 
 	.withheld {
 		margin: 4px 0 0;
-		padding-left: 18px;
+		padding-left: 1rem;
 		font-family: var(--font-serif);
-		font-size: 14px;
+		font-size: var(--text-3);
 	}
 
 	/* ── Controls: never printed ── */
@@ -581,12 +577,12 @@
 
 	.try-key {
 		margin-left: 8px;
-		padding: 1px 10px;
+		padding: 1px 0.75rem;
 		border: 1px solid var(--ink-primary);
 		border-radius: 999px;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--ink-primary);
 	}
@@ -609,13 +605,13 @@
 	.jump-link:focus-visible {
 		outline: 2px solid var(--rose-ink);
 		outline-offset: 2px;
-		border-radius: 3px;
+		border-radius: 6px;
 	}
 	/* The entry it lands on: lit once it arrives, then gone (`FLASH_MS`); a static tint under reduced motion. Layout-neutral: a
 	   background only, no spread, which a cut entry's part would clip. Set from script, so the selector is global. */
 	:global(.insights-container .comment[data-jump-flash]) {
 		background: color-mix(in srgb, var(--rose) 24%, transparent);
-		border-radius: 4px;
+		border-radius: 6px;
 		animation: jump-fade 1.6s ease-in forwards;
 	}
 	:global(.insights-container .comment:focus) {
@@ -624,7 +620,7 @@
 	:global(.insights-container .comment:focus-visible) {
 		outline: 2px solid var(--rose-ink);
 		outline-offset: 3px;
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 	@keyframes jump-fade {
 		0%,
@@ -656,7 +652,7 @@
 		background: var(--rose);
 		border: none;
 		border-radius: 999px;
-		padding: 0.45rem 1.1rem;
+		padding: 0.5rem 1rem;
 		cursor: pointer;
 		position: relative;
 	}
@@ -680,7 +676,7 @@
 	.more summary {
 		cursor: pointer;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		color: var(--rose-ink);
 	}
 
@@ -688,7 +684,7 @@
 	.reveal summary {
 		cursor: pointer;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 	}
 

@@ -183,7 +183,7 @@
 		border: 0;
 		background: transparent;
 		cursor: pointer;
-		border-radius: 8px;
+		border-radius: 6px;
 	}
 
 	.ts-hit:focus-visible {
@@ -215,8 +215,8 @@
 		top: 50%;
 		transform: translate(-50%, -50%);
 		width: min(380px, calc(100vw - 16px));
-		padding: 0.8rem 0.9rem 0.9rem;
-		border-radius: 12px;
+		padding: 0.75rem 1rem 1rem;
+		border-radius: var(--float-radius);
 	}
 
 	/* On a phone the card opens from the foot of the screen, clear of the home bar. */
@@ -226,21 +226,21 @@
 		bottom: 0;
 		max-height: 88vh;
 		overflow-y: auto;
-		padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
-		border-radius: 16px 16px 0 0;
+		padding: 1rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+		border-radius: var(--float-radius) var(--float-radius) 0 0;
 	}
 
 	.title {
-		margin: 0 0 0.6rem;
-		font-size: 0.95rem;
+		margin: 0 0 0.5rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 	}
 
 	.common {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
-		margin-bottom: 0.7rem;
+		gap: 0.25rem;
+		margin-bottom: 0.75rem;
 	}
 
 	.chip,
@@ -249,21 +249,26 @@
 		appearance: none;
 		min-height: 44px;
 		min-width: 44px;
-		padding: 0 0.7rem;
+		padding: 0 0.75rem;
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
-		border-radius: 10px;
+		border-radius: 6px;
 		background: transparent;
 		color: inherit;
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		cursor: pointer;
+	}
+
+	.apply,
+	.cancel {
+		border-radius: 999px;
 	}
 
 	.chip.on,
 	.apply:not(:disabled) {
 		background: var(--lavender-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	.apply:disabled {
@@ -273,16 +278,16 @@
 
 	.fields {
 		display: flex;
-		gap: 0.6rem;
-		margin-bottom: 0.7rem;
+		gap: 0.5rem;
+		margin-bottom: 0.75rem;
 	}
 
 	.field {
 		flex: 1 1 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
-		font-size: 0.75rem;
+		gap: 0.25rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary, #4a4540);
 	}
 
@@ -291,28 +296,28 @@
 		box-sizing: border-box;
 		padding: 0 0.5rem;
 		border: 1px solid var(--lavender);
-		border-radius: 8px;
-		background: #fff;
+		border-radius: 6px;
+		background: var(--control-surface);
 		color: var(--ink-primary, #1a1612);
 		font: inherit;
-		font-size: 1rem;
+		font-size: var(--text-3);
 	}
 
 	.scope {
-		margin: 0 0 0.8rem;
+		margin: 0 0 0.75rem;
 		padding: 0;
 		border: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
+		gap: 0.125rem;
 	}
 
 	.radio {
 		display: flex;
 		align-items: center;
-		gap: 0.55rem;
+		gap: 0.5rem;
 		min-height: 44px;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 	}
 
 	.radio input {
@@ -325,8 +330,8 @@
 	}
 
 	.help {
-		margin: 0 0 0.8rem 1.75rem;
-		font-size: 0.75rem;
+		margin: 0 0 0.75rem 1.75rem;
+		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary, #4a4540);
 	}

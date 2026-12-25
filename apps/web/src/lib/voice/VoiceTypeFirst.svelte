@@ -48,24 +48,22 @@
 		border: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.3rem;
+		gap: 0.25rem;
 		text-align: left;
 		width: 100%;
 		max-width: 22rem;
 	}
 	.vt-legend {
-		padding: 0 0 0.35rem;
+		padding: 0 0 0.25rem;
 		font-family: var(--font-sans);
-		font-size: 0.65rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		color: var(--ink-tertiary);
+		font-size: var(--text-2);
+		color: var(--ink-primary);
 		font-weight: 600;
 	}
 	.vt-hint {
 		margin: 0 0 0.25rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		line-height: 1.4;
 	}
@@ -75,20 +73,20 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		grid-template-rows: repeat(5, auto);
 		grid-auto-flow: column; /* reads down, in `TIER1`'s order */
-		gap: 0.3rem 1rem;
+		gap: 0.25rem 1rem;
 	}
 	.vt-option {
 		display: flex;
 		align-items: flex-start;
 		gap: 0.5rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary);
 		cursor: pointer;
 	}
 	.vt-option input {
-		margin: 0.15rem 0 0;
+		margin: 0.125rem 0 0;
 		flex-shrink: 0;
 	}
 </style>

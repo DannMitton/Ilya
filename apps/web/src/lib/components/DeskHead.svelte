@@ -204,7 +204,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.35rem 0 0.6rem;
+		padding: 0.35rem 0 0.6rem; /* ruled 2026-12-14: 42 px stuck, and 44 px tap boxes inside it */
 		background-color: var(--desk-fill, var(--desk-surface, #D8D4C8));
 		box-shadow: 0 0 0 100vmax var(--desk-fill, var(--desk-surface, #D8D4C8));
 		/* 24 px of headroom above the band, so lane 148's 44 px tap boxes around the
@@ -215,7 +215,7 @@
 
 	/* 320 px is a 1280 px window at 400%: in French the five names ran 4 px past it (lane 192). */
 	@media (max-width: 340px) {
-		.desk-head { gap: 0.6rem; }
+		.desk-head { gap: 0.5rem; }
 	}
 
 	/* The hairline, full width, only while page content is beneath the band.
@@ -270,11 +270,11 @@
 	.pair {
 		display: inline-flex;
 		border: 1px solid var(--ink-primary, #1a1612);
-		border-radius: 4px;
+		border-radius: 6px;
 	}
-	.pair-member:first-child { border-radius: 3px 0 0 3px; }
-	.pair-member:last-child { border-radius: 0 3px 3px 0; }
-	.pair-member:only-child { border-radius: 3px; }
+	.pair-member:first-child { border-radius: 5px 0 0 5px; /* shape: inside a chip's 1 px edge */ }
+	.pair-member:last-child { border-radius: 0 5px 5px 0; /* shape: inside a chip's 1 px edge */ }
+	.pair-member:only-child { border-radius: 5px; /* shape: inside a chip's 1 px edge */ }
 
 	/* Wall closed: no track, no divider, no pair. */
 	.pair.single {
@@ -288,7 +288,7 @@
 		background: transparent;
 		color: var(--ink-primary, #1a1612);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
@@ -326,7 +326,7 @@
 
 	.pair.single .pair-member.active {
 		border: 1px solid var(--ink-primary, #1a1612);
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 
 	.pair-member:not(.active):hover {
@@ -338,7 +338,7 @@
 	.links {
 		display: flex;
 		align-items: center;
-		gap: 0.9rem;
+		gap: 1rem;
 	}
 
 	.link {
@@ -347,7 +347,7 @@
 		background: transparent;
 		color: var(--ink-primary, #1a1612);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;

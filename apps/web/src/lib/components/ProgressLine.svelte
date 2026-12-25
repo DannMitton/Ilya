@@ -131,7 +131,7 @@
 	.track {
 		position: relative;
 		height: 8px;
-		border-radius: 4px;
+		border-radius: 999px;
 		background: var(--pl-track);
 		overflow: hidden;
 	}
@@ -146,14 +146,14 @@
 		width: 2px;
 		height: 8px;
 		margin-left: -1px;
-		background: var(--paper, #fff);
+		background: var(--control-surface);
 		opacity: 0.85;
 	}
 	.name {
 		display: block;
-		margin-top: 0.2rem;
+		margin-top: 0.25rem;
 		white-space: nowrap;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.3;
 		color: var(--ink-tertiary);
 	}

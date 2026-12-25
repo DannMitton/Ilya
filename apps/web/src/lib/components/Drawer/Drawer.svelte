@@ -577,9 +577,9 @@
 							<div class="band-body" id="band-input">{@render inputGroup?.()}</div>
 						{/if}
 					</section>
-					<!-- ═══ ANALYSIS, N.201. Its own band after INPUT. NOTATION is its
-					     first row (a station, closed on arrival, never stored open)
-					     and the chosen word's analysis follows. A word tap reveals
+					<!-- ═══ ANALYSIS, N.201. Its own band after INPUT: the chosen
+					     word's analysis, and NOTATION at its foot (Dann, 2026-12-02;
+					     a station, closed on arrival, never stored open). A word tap reveals
 					     this band (`+page.svelte`, `revealAnalysis`). -->
 					<section class="group group-analysis">
 						{@render bandHead(BAND_IDS.analysis, t('console.placeholder', language), analysisState, false, analysisOpenState)}
@@ -972,7 +972,7 @@
 	   ruled set is now 0, 4 (control), 20 (surface), and full-round. */
 	.group {
 		background: var(--drawer-bg);
-		border-radius: 20px;
+		border-radius: 20px; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 		overflow: hidden;
 		padding-bottom: 4px;
 	}
@@ -993,7 +993,7 @@
 		height: 40px;
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1019,12 +1019,12 @@
 	   meeting the band's foot 8 px in and its side 24 px down), drawn a hair
 	   outside that circle, so while the clip works nothing on screen changes. */
 	.group-band {
-		border-radius: 20px 20px 0 0;
+		border-radius: 20px 20px 0 0; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 	}
 
 	.group-band:last-child {
-		border-bottom-left-radius: 8px 16px;
-		border-bottom-right-radius: 8px 16px;
+		border-bottom-left-radius: 8px 16px; /* shape: the group's own corner, cut across the band */
+		border-bottom-right-radius: 8px 16px; /* shape: the group's own corner, cut across the band */
 	}
 
 	.band-name {
@@ -1133,11 +1133,11 @@
 	.band-state {
 		display: flex;
 		align-items: baseline;
-		gap: 10px;
-		margin: 0.35rem 0 0;
-		padding: 0 var(--band-inset) 0.35rem;
+		gap: 0.5rem;
+		margin: 0.25rem 0 0;
+		padding: 0 var(--band-inset) 0.25rem;
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-variant-numeric: tabular-nums;
 		color: var(--ink-primary);
 	}
@@ -1156,7 +1156,7 @@
 	   headers and this is the fifth. */
 	.band-state-tag {
 		flex: none;
-		font-size: 12px;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
 		white-space: nowrap;
@@ -1172,7 +1172,7 @@
 	}
 
 	.band-inset {
-		margin: 0 18px;
+		margin: 0 1rem;
 	}
 
 	/* ── THE STATION BOX, ONE OWNER ───────────────────────────
@@ -1193,7 +1193,7 @@
 	   did. No boundary above the first station in a group, because the band
 	   above it is that boundary. */
 	.group :global(.station) {
-		margin: 0 18px;
+		margin: 0 1rem;
 		border-top: 1px solid rgba(26, 22, 18, 0.1);
 	}
 
@@ -1233,7 +1233,7 @@
 	   DESK DEFAULT: every band, which is what the brief asks for first. */
 	.group-band + :global(.station),
 	.group-band + .band-body {
-		margin-top: 0.35rem;
+		margin-top: 0.25rem;
 	}
 
 	/* A station's contents. The prototype's `.station-body`: no top padding,
@@ -1329,7 +1329,7 @@
 		flex: 1;
 		min-height: 0;
 		background: var(--drawer-bg);
-		border-radius: 20px;
+		border-radius: 20px; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 		overflow: hidden;
 		animation: bodyIn var(--motion) both;
 	}
@@ -1346,11 +1346,11 @@
 		flex: none;
 		height: 40px;
 		margin: 0;
-		padding: 0 18px;
+		padding: 0 1rem;
 		background: var(--rose-head);
 		color: var(--rose-ink);
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1380,12 +1380,12 @@
 	.takeover-back {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
+		gap: 0.5rem;
 		flex: none;
 		min-height: 40px;
 		padding: 0;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-1);
 		font-weight: 500;
 		letter-spacing: 0.04em;
 		text-transform: none;
@@ -1412,7 +1412,7 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
-		padding: 4px 18px 16px;
+		padding: 4px 1rem 16px;
 	}
 
 	/* THE STATION'S OWN NAME. The band says the group, so this says the
@@ -1422,9 +1422,9 @@
 	   asking for anything. */
 	.takeover-title {
 		margin: 0;
-		padding-top: 10px;
+		padding-top: 0.75rem;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1510,7 +1510,7 @@
 	   on paper here rather than reversed, because this is not a band. */
 	.pull-label {
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1559,7 +1559,7 @@
 	   and this is the TOC's heading. */
 	.toc-heading {
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1600,10 +1600,10 @@
 		border: none;
 		border-left: 3px solid transparent;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.9rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary, #4a4540);
 		line-height: 1.4;
-		padding: 0.4rem 0 0.4rem 0.75rem;
+		padding: 0.5rem 0 0.5rem 0.75rem;
 		cursor: pointer;
 		transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
 	}
@@ -1617,7 +1617,7 @@
 	.toc-link:focus-visible {
 		outline: 2px solid var(--sage-jewel);
 		outline-offset: -2px;
-		border-radius: 2px;
+		border-radius: 6px;
 	}
 
 	/* ── Active heading indicator ─────────────────────────── */
@@ -1637,7 +1637,7 @@
 	}
 
 	.toc-link.toc-title {
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary, #1a1612);
 		padding-top: 0.25rem;
@@ -1657,7 +1657,7 @@
 
 	.toc-sub {
 		padding-left: 2.5rem !important;
-		font-size: 0.8rem !important;
+		font-size: var(--text-2) !important;
 		color: var(--ink-secondary, #4a4540);
 		opacity: 0.85;
 	}
@@ -1672,7 +1672,7 @@
 
 	.toc-deep {
 		padding-left: 3.5rem !important;
-		font-size: 0.75rem !important;
+		font-size: var(--text-2) !important;
 		color: var(--ink-secondary, #4a4540);
 		opacity: 0.75;
 	}
@@ -1752,7 +1752,7 @@
 	.toc-chevron:focus-visible {
 		outline: 2px solid var(--sage-jewel);
 		outline-offset: -2px;
-		border-radius: 2px;
+		border-radius: 6px;
 	}
 
 	.chevron-icon {

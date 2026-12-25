@@ -115,7 +115,7 @@
 		z-index: 9050;
 		background: rgba(250, 248, 243, 0.98);
 		border-top: 1.4px solid var(--ink-primary);
-		border-radius: 16px 16px 0 0;
+		border-radius: var(--float-radius) var(--float-radius) 0 0;
 		box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.15);
 		padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
 		font-family: var(--font-sans);
@@ -144,8 +144,8 @@
 		border: 1px solid var(--ink-tertiary);
 		border-radius: 999px;
 		padding: 3px 10px;
-		background: #fff;
-		font-size: 11px;
+		background: var(--control-surface);
+		font-size: var(--text-1);
 		color: var(--ink-primary);
 		white-space: nowrap;
 	}

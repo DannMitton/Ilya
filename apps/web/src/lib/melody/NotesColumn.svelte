@@ -155,7 +155,7 @@
 		box-sizing: border-box;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
 		font-style: italic;
-		font-size: 0.92rem;
+		font-size: var(--text-3);
 		line-height: 1.5;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -169,7 +169,7 @@
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
 		border-radius: 12px;
-		padding: 0.7rem 1.1rem 0.8rem;
+		padding: 0.75rem 1rem 0.75rem;
 		background: var(--paper-cream);
 	}
 
@@ -181,9 +181,9 @@
 	   withheld heading moves with it, since the two are twins. */
 	.withheld-heading,
 	.watch-band-header {
-		margin: 0 0 0.35rem;
+		margin: 0 0 0.25rem;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 14px;
+		font-size: var(--text-3);
 		font-weight: 600;
 		letter-spacing: 1.5px;
 		line-height: 1.6;
@@ -194,14 +194,14 @@
 	.withheld-lede {
 		margin: 0;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.9rem;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-secondary, #4a4540);
 	}
 
 	.watch-band-line {
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.9rem;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -213,6 +213,6 @@
 		list-style: none;
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
+		gap: 0.25rem;
 	}
 </style>

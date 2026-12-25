@@ -94,7 +94,7 @@ export async function measureGlyphInkInBrowser(glyphs: readonly string[]): Promi
    so a lookup by `data-hit` or `data-event-id` sees verse 1 only. The walks below look at EVERY element of a system, so
    they name the renamed rectangle and the label out as well, as they name the hit rectangle and the bar number out. */
 const isHitRect = (el: Element): boolean => el.hasAttribute('data-hit') || el.hasAttribute('data-verse-hit');
-const isVerseLabel = (el: Element): boolean => el.hasAttribute('data-verse-label');
+const isVerseLabel = (el: Element): boolean => el.hasAttribute('data-verse-label') || el.hasAttribute('data-verse-label-box');
 
 /* ── THREE READINGS OF A SYSTEM AS DRAWN, shared by the frame and the survey ──
    The frame effect and `pageMetrics` used to walk these each in their own

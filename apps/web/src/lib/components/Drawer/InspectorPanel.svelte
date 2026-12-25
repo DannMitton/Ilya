@@ -432,18 +432,18 @@
 			case 'supplement':
 			case 'user-dictionary':
 				// Open book: two pages with visible spine crease
-				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="white" stroke-width="1"/>';
+				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="var(--ink-on-jewel)" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="var(--ink-on-jewel)" stroke-width="1"/>';
 			case 'user-composer':
 				// Beamed eighth notes: two noteheads, two stems, one beam
-				return '<ellipse cx="4" cy="13" rx="2.5" ry="1.8" transform="rotate(-20 4 13)" fill="white"/><ellipse cx="11.5" cy="12" rx="2.5" ry="1.8" transform="rotate(-20 11.5 12)" fill="white"/><rect x="5.5" y="1.5" width="1.3" height="11.5" fill="white"/><rect x="12.5" y="1.5" width="1.3" height="10.5" fill="white"/><rect x="5.5" y="1.5" width="8.3" height="2" rx="0.3" fill="white"/>';
+				return '<ellipse cx="4" cy="13" rx="2.5" ry="1.8" transform="rotate(-20 4 13)" fill="var(--ink-on-jewel)"/><ellipse cx="11.5" cy="12" rx="2.5" ry="1.8" transform="rotate(-20 11.5 12)" fill="var(--ink-on-jewel)"/><rect x="5.5" y="1.5" width="1.3" height="11.5" fill="var(--ink-on-jewel)"/><rect x="12.5" y="1.5" width="1.3" height="10.5" fill="var(--ink-on-jewel)"/><rect x="5.5" y="1.5" width="8.3" height="2" rx="0.3" fill="var(--ink-on-jewel)"/>';
 			case 'user-override':
 				// Genderless torso (same path as WordStack)
-				return '<path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" fill="white"/>';
+				return '<path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" fill="var(--ink-on-jewel)"/>';
 			case 'inferred':
 				// Question mark
-				return '<text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--font-sans)" fill="white">?</text>';
+				return '<text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--font-sans)" fill="var(--ink-on-jewel)">?</text>';
 			default:
-				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="white" stroke-width="1"/>';
+				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="var(--ink-on-jewel)" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="var(--ink-on-jewel)" stroke-width="1"/>';
 		}
 	}
 
@@ -1219,7 +1219,7 @@
 							{t('inspector.stressAssign.myAssignment', language)}
 						</button>
 						{#if showRevertOption}
-							<button class="provenance-choice revert-choice" onclick={handleRevert}>
+							<button class="provenance-choice" onclick={handleRevert}>
 								{t('inspector.stressAssign.default', language)}
 							</button>
 						{/if}
@@ -1337,24 +1337,24 @@
 		border: 1.5px solid var(--stone-400, #a8a29e);
 		border-radius: 6px;
 		padding: 0.5rem 0.75rem;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		position: relative;
 	}
 
 	.word-cyrillic {
 		font-family: var(--font-serif);
-		font-size: 1.6rem;
+		font-size: var(--text-6);
 		font-weight: 600;
 		color: var(--ink-primary);
-		margin-bottom: 0.1rem;
+		margin-bottom: 0.125rem;
 		line-height: 1.3;
 	}
 
 	.word-ipa {
 		font-family: var(--font-sans);
-		font-size: 1.15rem;
+		font-size: var(--text-4);
 		color: var(--ink-secondary);
-		margin-bottom: 0.15rem;
+		margin-bottom: 0.125rem;
 		line-height: 1.3;
 	}
 
@@ -1370,14 +1370,14 @@
 		display: block;
 		width: 100%;
 		min-width: 160px;
-		padding: 0.4rem 0.75rem;
+		padding: 0.5rem 0.75rem;
 		margin-top: 0.25rem;
 		background: var(--sage-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 500;
-		letter-spacing: 0.02em;
+		letter-spacing: 0.02em; text-transform: uppercase;
 		text-align: center;
 		border: none;
 		border-radius: 999px;
@@ -1440,11 +1440,11 @@
 	.dict-lip {
 		height: 6px;
 		background: var(--sage);
-		border-radius: 3px 3px 0 0;
+		border-radius: 6px 6px 0 0;
 	}
 
 	.dict-panel {
-		background: var(--paper-cream, #FDFBF7);
+		background: var(--drawer-bg);
 		border: 2px solid var(--sage);
 		border-top: none;
 		border-radius: 0 0 6px 6px;
@@ -1452,24 +1452,24 @@
 	}
 
 	.dict-edit-cell {
-		padding: 0.5rem 0.6rem 0.3rem;
+		padding: 0.5rem 0.5rem 0.25rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
-		background: #fff;
+		gap: 0.25rem;
+		background: var(--control-surface);
 	}
 
 	.dict-gloss-field { display: flex; align-items: center; gap: 4px; color: #78716c; }
 	.dict-gloss-input {
 		width: 100%;
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--sage-ink);
-		padding: 0.3rem 0.4rem;
+		padding: 0.25rem 0.5rem;
 		border: 1px solid var(--sage);
-		border-radius: 3px;
-		background: #fff;
+		border-radius: 6px;
+		background: var(--control-surface);
 		outline: none;
 		box-sizing: border-box;
 		transition: border-color 150ms ease, box-shadow 150ms ease;
@@ -1482,7 +1482,7 @@
 
 	.dict-capacity {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--sage-ink);
 		text-align: right;
 		margin: 0;
@@ -1494,7 +1494,7 @@
 	}
 
 	.dict-entry-cell {
-		padding: 0.6rem;
+		padding: 0.5rem;
 		background: #F0F3EE;
 	}
 
@@ -1535,7 +1535,7 @@
 
 	.rubric-label {
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 400;
 		font-variant-caps: all-small-caps;
 		letter-spacing: 0.08em;
@@ -1598,7 +1598,7 @@
 
 	.yo-chooser-label {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		margin-right: 0.25rem;
 	}
@@ -1619,13 +1619,9 @@
 
 	.chooser-label {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		margin-right: 0.25rem;
-	}
-
-	.revert-choice {
-		border-style: dashed;
 	}
 
 	/* ── Atoms (glyph cells) ─────────────────────────────────── */
@@ -1639,9 +1635,9 @@
 		width: 32px;
 		height: 100px;
 		padding: 18px 0 4px;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		border: 1px solid var(--stone-300);
-		border-radius: 4px;
+		border-radius: 6px;
 		cursor: pointer;
 		font-family: inherit;
 		transition: border-color 150ms ease, background-color 150ms ease;
@@ -1649,7 +1645,7 @@
 	}
 
 	.atom:hover {
-		background: #faf8f4;
+		background: var(--sage-wash);
 		border-color: var(--sage);
 	}
 
@@ -1700,7 +1696,7 @@
 
 	.atom.drag-highlight {
 		border-color: var(--sage);
-		background: #faf8f4;
+		background: var(--sage-wash);
 		box-shadow: 0 0 0 1px color-mix(in srgb, var(--sage) 25%, transparent);
 	}
 
@@ -1710,8 +1706,9 @@
 		width: 6px;
 		height: 80px;
 		align-self: center;
-		border: 1px dashed var(--stone-300, #d6d3d1);
-		border-radius: 2px;
+		border: 1px solid var(--sage);
+		background: var(--sage-wash);
+		border-radius: 6px;
 		opacity: 0.7;
 		flex-shrink: 0;
 	}
@@ -1720,7 +1717,6 @@
 
 	.atom.is-dragging {
 		opacity: 0.3;
-		border-style: dashed;
 	}
 
 	/* ── Drag ghost (follows cursor) ────────────────────────── */
@@ -1735,9 +1731,9 @@
 		width: 32px;
 		height: 100px;
 		padding: 18px 0 4px;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		border: 1.5px solid var(--sage);
-		border-radius: 4px;
+		border-radius: 6px;
 		opacity: 0.4;
 		pointer-events: none;
 		z-index: 10;
@@ -1747,21 +1743,21 @@
 
 	.drag-ghost-char {
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary);
 		line-height: 1;
 	}
 
 	.drag-ghost-arrow {
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		line-height: 1;
 	}
 
 	.drag-ghost-ipa {
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1;
 	}
@@ -1797,21 +1793,21 @@
 
 	.atom-char {
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary);
 		line-height: 1;
 	}
 
 	.atom-arrow {
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		line-height: 1;
 	}
 
 	.atom-ipa {
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1;
 	}
@@ -1830,7 +1826,7 @@
 		padding: 10px 0;
 		background: transparent;
 		border: 1px solid var(--stone-200, #e7e5e4);
-		border-radius: 4px;
+		border-radius: 6px;
 		cursor: default;
 		display: flex;
 		align-items: center;
@@ -1839,7 +1835,7 @@
 	}
 
 	.atom-arrow-icon {
-		font-size: 1.1rem;
+		font-size: var(--text-4);
 		color: var(--stone-400, #a8a29e);
 		font-weight: 600;
 		line-height: 1;
@@ -1858,7 +1854,7 @@
 
 	.ordinal-num {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-secondary);
 		line-height: 1;
@@ -1929,7 +1925,7 @@
 
 	.blurb-container {
 		position: relative;
-		margin-top: 14px;
+		margin-top: 1rem;
 		padding-bottom: 4px;
 		animation: blurbFadeIn 250ms ease both;
 	}
@@ -1958,7 +1954,7 @@
 	.blurb-lip {
 		height: 6px;
 		background: var(--sage);
-		border-radius: 3px 3px 0 0;
+		border-radius: 6px 6px 0 0;
 	}
 
 	.blurb-box {
@@ -1975,46 +1971,46 @@
 	.blurb-header {
 		display: flex;
 		align-items: baseline;
-		gap: 0.35rem;
+		gap: 0.25rem;
 		margin-bottom: 0.5rem;
 	}
 
 	.blurb-char {
 		font-family: var(--font-serif);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
 	}
 
 	.blurb-arrow-sep {
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 	}
 
 	.blurb-ipa {
 		font-family: var(--font-sans);
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		color: var(--ink-secondary);
 	}
 
 	.blurb-text {
 		font-family: var(--font-serif);
-		font-size: 15px;
+		font-size: var(--text-3);
 		line-height: 1.6;
 		color: var(--ink-primary);
 	}
 
 	.blurb-no-text {
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		font-style: italic;
 	}
 
-	.clitic-note { margin: 0.5rem 0 0; text-align: center; font-family: var(--font-serif); font-size: 0.8rem; line-height: 1.5; color: var(--ink-secondary); }
+	.clitic-note { margin: 0.5rem 0 0; text-align: center; font-family: var(--font-serif); font-size: var(--text-2); line-height: 1.5; color: var(--ink-secondary); }
 	.blurb-promotion {
 		font-family: var(--font-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		line-height: 1.5;
 		color: var(--ink-secondary);
 		font-style: italic;
@@ -2031,9 +2027,9 @@
 
 	.blurb-citation {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
-		margin-top: 0.35rem;
+		margin-top: 0.25rem;
 		line-height: 1.4;
 	}
 
@@ -2048,11 +2044,11 @@
 
 	   It was 3 px, the one control radius nothing else in the tree spent. */
 	.provenance-choice {
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		border: 1px solid var(--stone-300);
 		border-radius: 999px;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 		cursor: pointer;
 		padding: 2px 8px;
@@ -2062,7 +2058,7 @@
 
 	.provenance-choice:hover {
 		border-color: var(--sage);
-		background: #faf8f4;
+		background: var(--sage-wash);
 		color: var(--ink-primary);
 	}
 
@@ -2080,7 +2076,7 @@
 		height: 22px;
 		border: 1px solid var(--stone-400, #a8a29e);
 		border-radius: 50%;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		color: var(--ink-secondary);
 		cursor: pointer;
 		padding: 0;

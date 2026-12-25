@@ -217,10 +217,10 @@
 	   already draws OUTSIDE at `+2px`; this one is deliberately the other
 	   way, per the brief. */
 	.loupe-syl-slot.is-selected {
-		background: #ffffff;
+		background: var(--control-surface);
 		outline: 1.4px solid var(--lavender);
 		outline-offset: -1.4px;
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 	/* Row 163 step 4: THE # OF A SYNTACTIC BREAK, beside its unit's last syllable and outside the button, so a tap on it
 	   places nothing. One word space of the IPA font (256/1000 em) before it, as on Text and Markup (Dann 2026-10-30 14:17).
@@ -247,7 +247,7 @@
 		touch-action: pan-x;
 		scrollbar-width: none;
 		font-family: var(--font-serif, Georgia, serif);
-		font-size: 17px;
+		font-size: var(--text-3);
 		/* NO VISIBLE SCROLL BAR, and a soft fade at both ends, ruled. */
 		mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
 		-webkit-mask-image: linear-gradient(
@@ -316,7 +316,7 @@
 	.loupe-syl-text {
 		margin: 0;
 		font-family: var(--font-serif, Georgia, serif);
-		font-size: 16px;
+		font-size: var(--text-3);
 		line-height: 26px;
 	}
 	.loupe-syl-wrap .loupe-syl-slot {

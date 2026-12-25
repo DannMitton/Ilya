@@ -63,7 +63,7 @@
 
 <div class="voice-type">
 	<fieldset class="vt-question">
-		<legend class="vt-legend">{T('voiceType.heading')}</legend>
+		<legend class="vt-legend vt-named">{T('voiceType.heading')}</legend>
 		<p class="vt-hint">{T('voiceType.hint')}</p>
 		{#each TIER1 as id (id)}
 			<label class="vt-option">
@@ -136,7 +136,7 @@
 	.voice-type {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
+		gap: 1rem;
 		text-align: left;
 	}
 
@@ -146,59 +146,69 @@
 		border: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.3rem;
+		gap: 0.25rem;
 	}
 
 	/* The group heading, the same recipe as `DescribeVoice.svelte`'s `.dv-heading`. */
 	.vt-legend {
-		padding: 0 0 0.35rem;
+		padding: 0 0 0.25rem;
 		font-family: var(--font-sans);
-		font-size: 0.65rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		color: var(--ink-tertiary);
+		font-size: var(--text-2);
+		color: var(--ink-primary);
 		font-weight: 600;
+	}
+
+	/* The station's own header already says it: kept for a screen reader, not drawn twice. */
+	.vt-named {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
 	}
 
 	.vt-hint {
 		margin: 0 0 0.25rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		line-height: 1.4;
 	}
 
 	/* The live region stays in the page so the announcement pattern holds, but while it is empty it must not cost a flex gap. */
 	.vt-note:empty {
-		margin-top: -0.3rem;
+		margin-top: -0.25rem;
 	}
 	.vt-option {
 		display: flex;
 		align-items: flex-start;
 		gap: 0.5rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary);
 		cursor: pointer;
 	}
 
 	.vt-option input {
-		margin: 0.15rem 0 0;
+		margin: 0.125rem 0 0;
 		flex-shrink: 0;
 	}
 
 	/* The voice-name field's recipe (`ProfileSwitcher.svelte`, `.ps-input`). */
 	.vt-text {
-		margin: 0 0 0 1.4rem;
+		margin: 0 0 0 1.5rem;
 		max-width: 16rem;
 		font-family: inherit;
-		font-size: 0.8125rem;
-		padding: 0.375rem 0.625rem;
+		font-size: var(--text-2);
+		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--stone-300);
-		border-radius: 0.5rem;
+		border-radius: 6px;
 		color: var(--ink-primary);
-		background: #ffffff;
+		background: var(--control-surface);
 	}
 	.vt-text:focus {
 		outline: 2px solid var(--sage);
@@ -207,12 +217,12 @@
 
 	.vt-clear {
 		align-self: flex-start;
-		margin: 0.1rem 0 0 1.4rem;
+		margin: 0.125rem 0 0 1.5rem;
 		padding: 0;
 		border: 0;
 		background: none;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		text-decoration: underline;
 		text-underline-offset: 2px;

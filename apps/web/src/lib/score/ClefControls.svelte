@@ -251,7 +251,7 @@
 		background: transparent;
 		cursor: pointer;
 		pointer-events: auto;
-		border-radius: 8px;
+		border-radius: 6px;
 		z-index: 45;
 	}
 
@@ -279,8 +279,8 @@
 		align-self: center;
 		width: min(300px, calc(100vw - 16px));
 		margin: 0 auto 16px;
-		padding: 0.6rem 0.7rem 0.7rem;
-		border-radius: 12px;
+		padding: 0.5rem 0.75rem 0.75rem;
+		border-radius: var(--float-radius);
 		background: var(--paper-cream, #f6f1e6);
 		color: var(--ink-primary, #1a1612);
 		border: 1px solid var(--lavender);
@@ -289,8 +289,8 @@
 
 	.menu {
 		width: min(300px, calc(100vw - 16px));
-		padding: 0.6rem 0.7rem 0.7rem;
-		border-radius: 12px;
+		padding: 0.5rem 0.75rem 0.75rem;
+		border-radius: var(--float-radius);
 	}
 
 	/* On a phone the choices open from the foot of the screen, clear of the home bar. */
@@ -298,13 +298,13 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
-		border-radius: 16px 16px 0 0;
+		padding: 1rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+		border-radius: var(--float-radius) var(--float-radius) 0 0;
 	}
 
 	.sentence {
 		margin: 0 0 0.5rem;
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -312,7 +312,7 @@
 	.choices {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
+		gap: 0.25rem;
 	}
 
 	.sheet .choices,
@@ -324,21 +324,21 @@
 	.choice {
 		appearance: none;
 		min-height: 44px;
-		padding: 0 0.8rem;
+		padding: 0 0.75rem;
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
-		border-radius: 10px;
+		border-radius: 6px;
 		background: transparent;
 		color: inherit;
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		text-align: left;
 		cursor: pointer;
 	}
 
 	.choice.on {
 		background: var(--lavender-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	.choice:focus-visible {

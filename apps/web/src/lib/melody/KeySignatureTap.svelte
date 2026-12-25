@@ -90,7 +90,7 @@
 		border: 0;
 		background: transparent;
 		cursor: pointer;
-		border-radius: 8px;
+		border-radius: 6px;
 	}
 
 	.key-hit:focus-visible {

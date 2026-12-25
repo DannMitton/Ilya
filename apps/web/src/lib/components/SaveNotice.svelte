@@ -47,13 +47,13 @@
 		grid-template-columns: 1fr auto auto;
 		align-items: center;
 		gap: 0.5rem 0.75rem;
-		padding: 0.6rem 0.4rem 0.6rem 1rem;
+		padding: 0.5rem 0.5rem 0.5rem 1rem;
 		background: var(--paper, #faf7f2);
 		border: 2px solid var(--stone-300, #d6d3d1);
-		border-radius: var(--float-radius, 10px);
+		border-radius: var(--float-radius);
 		box-shadow: 0 4px 16px rgba(40, 38, 35, 0.18);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		line-height: 1.35;
 		color: var(--ink-primary, #1a1612);
 	}
@@ -73,7 +73,7 @@
 		padding: 0 1rem;
 		border-radius: 999px;
 		background: var(--sage-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 	.save-notice-close {
 		grid-column: -2 / -1;
@@ -90,7 +90,7 @@
 		.save-notice-export {
 			grid-column: 1 / -1;
 			grid-row: 2;
-			margin-right: 0.6rem;
+			margin-right: 0.5rem;
 		}
 	}
 

@@ -223,7 +223,7 @@
     width: min(480px, calc(100vw - 32px));
     background: var(--paper, #f5f0e8);
     border: 1px solid var(--sage);
-    border-radius: 8px;
+    border-radius: 12px;
     box-shadow: 0 4px 24px rgba(0,0,0,0.12);
     padding: 20px 24px;
     z-index: 9000;
@@ -238,10 +238,10 @@
       bottom: auto;
       top: 50%;
       transform: translate(-50%, -50%);
-      padding: 14px 18px;
+      padding: 1rem 1rem;
       animation-name: rise-in;
     }
-    .install-prompt-inner { gap: 6px; }
+    .install-prompt-inner { gap: 0.5rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -262,7 +262,7 @@
 
   .install-heading {
     font-family: 'Source Serif 4', serif;
-    font-size: 15px;
+    font-size: var(--text-3);
     font-weight: 600;
     color: var(--ink, #1a1612);
     margin: 0;
@@ -270,13 +270,13 @@
 
   .install-body {
     font-family: 'Source Sans 3', sans-serif;
-    font-size: 13px;
+    font-size: var(--text-2);
     color: var(--ink-secondary, #5a5248);
     margin: 0;
     line-height: 1.5;
   }
 
-  .install-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .install-actions { display: flex; gap: 0.5rem; margin-top: 4px; }
 
   /* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
      calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
@@ -286,13 +286,13 @@
      border, the type and the padding are untouched. */
   .install-btn-primary {
     font-family: 'Source Sans 3', sans-serif;
-    font-size: 13px;
+    font-size: var(--text-2);
     font-weight: 600;
     background: var(--sage-jewel);
-    color: #fff;
+    color: var(--ink-on-jewel);
     border: none;
     border-radius: 999px;
-    padding: 7px 18px;
+    padding: 0.5rem 1rem;
     cursor: pointer;
     transition: background 0.15s;
   }
@@ -301,12 +301,12 @@
 
   .install-btn-ghost {
     font-family: 'Source Sans 3', sans-serif;
-    font-size: 13px;
+    font-size: var(--text-2);
     color: var(--ink-secondary, #5a5248);
     background: transparent;
     border: 1px solid var(--border, #d4cec8);
     border-radius: 999px;
-    padding: 7px 14px;
+    padding: 0.5rem 1rem;
     cursor: pointer;
   }
 

@@ -170,6 +170,7 @@
 			{t('meta.reset', language)}
 		</button>
 	</div>
+	<!-- `PaperSizeRow` (row 203) is built and not shown: its words wait for Dann's ruling. Until then the browser's locale decides the size. -->
 </div>
 
 <style>
@@ -186,7 +187,7 @@
 	.meta-fields {
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
+		gap: 0.25rem;
 	}
 
 	.meta-field-wrap {
@@ -202,7 +203,7 @@
 		transform: translateY(-50%);
 		pointer-events: none;
 		font-family: var(--font-sans);
-		font-size: 0.62rem;
+		font-size: var(--text-1);
 		font-style: italic;
 		color: var(--ink-tertiary);
 	}
@@ -214,12 +215,12 @@
 	.meta-input {
 		width: 100%;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
-		background: white;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
-		border-radius: 3px;
-		padding: 0.2rem 0.4rem;
+		border-radius: 6px;
+		padding: 0.25rem 0.5rem;
 		box-sizing: border-box;
 	}
 
@@ -240,9 +241,9 @@
 	   buttons share its rounded ends?" Only the corners move; the fill, the
 	   border, the type and the padding are untouched. */
 	.btn-reset {
-		padding: 0.45rem 0.5rem;
+		padding: 0.5rem 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		border: none;
 		border-radius: 999px;

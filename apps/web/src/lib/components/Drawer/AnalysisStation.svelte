@@ -3,7 +3,7 @@
 	 * ANALYSIS's body, the transcription's own console. N.201: ANALYSIS is its
 	 * own band after INPUT (`Drawer.svelte`), so this draws no header, and the
 	 * "171ms" timing that sat at its head is gone. NOTATION is the band's
-	 * first row (`NotationFields`), drawn by `+page.svelte`'s `analysisGroup`.
+	 * last row (`NotationFields`; Dann, 2026-12-02), drawn by `+page.svelte`'s `analysisGroup`.
 	 * The dictionary loading bar stays here.
 	 */
 	import type { Snippet } from 'svelte';
@@ -46,7 +46,7 @@
 
 <!-- N.201: THE BAND HEAD REPLACES THE STATION HEADER, and "171ms" LEAVES
      (brief r2 step 4.3; the machine's term, CONTRACT section 3 tether 22). ANALYSIS is
-     a band after INPUT; this is its body, drawn under NOTATION. The
+     a band after INPUT; this is its body, drawn above NOTATION. The
      dictionary loading bar stays here. -->
 <div class="station console-section">
 	<div class="station-body" id="station-analysis">
@@ -86,7 +86,7 @@
 	.station-body {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 	/* Analysis takes the frame's station recipe and adds only
@@ -108,7 +108,7 @@
 
 	.placeholder-hint {
 		font-family: var(--font-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
 	}
@@ -125,7 +125,7 @@
 	}
 
 	.dict-progress-text {
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		font-family: var(--font-sans);
 	}

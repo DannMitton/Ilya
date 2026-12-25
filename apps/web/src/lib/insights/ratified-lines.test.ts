@@ -96,8 +96,8 @@ describe('ratified Guide lines (rows 90 and 94)', () => {
    no-break space; the apostrophe in « s’affichent » is U+2019. */
 describe('ratified Input view lines (N.135 stage 3)', () => {
 	const LINES: Record<string, [string, string]> = {
-		'intake.view.poem': ['POEM', 'POÈME'],
-		'intake.view.lyrics': ['LYRICS', 'PAROLES'],
+		'intake.view.poem': ['Poem', 'Poème'],
+		'intake.view.lyrics': ['Lyrics', 'Paroles'],
 		'intake.view.poemLine': [
 			'Edits here change the published poem. The sung words come from your score; edit them in LYRICS.',
 			'Les modifications faites ici changent le poème publié. Les paroles chantées viennent de votre partition; modifiez-les dans le champ PAROLES.',

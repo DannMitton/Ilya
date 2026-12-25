@@ -124,16 +124,16 @@
 
 	.sigil-bracket {
 		font-family: var(--font-mono, 'SF Mono', 'Fira Code', 'Cascadia Code', monospace);
-		font-size: 22px;
-		color: white;
+		font-size: var(--text-5);
+		color: var(--ink-on-jewel);
 		font-weight: 400;
 	}
 
 	.sigil-name {
 		font-family: var(--font-serif);
-		font-size: 22px;
+		font-size: var(--text-5);
 		font-style: italic;
-		color: white;
+		color: var(--ink-on-jewel);
 		font-weight: 400;
 	}
 
@@ -157,16 +157,16 @@
 
 	.lang-pill {
 		font-family: var(--font-sans);
-		font-size: 13px;
+		font-size: var(--text-2);
 		font-weight: 500;
-		color: white;
+		color: var(--ink-on-jewel);
 		border: none;
 		cursor: pointer;
 		transition: background-color 300ms ease;
 		user-select: none;
 		line-height: 1;
 		padding: 4px 12px;
-		border-radius: 9999px;
+		border-radius: 999px;
 		white-space: nowrap;
 		/* The pill is the family's jewel step, white on it (row 165). Guide alone
 		   keeps its hairline. The five values live in app.css. */
@@ -203,7 +203,7 @@
 	}
 
 	.lang-pill:focus-visible {
-		outline: 2px solid white;
+		outline: 2px solid var(--ink-on-jewel);
 		outline-offset: 2px;
 	}
 

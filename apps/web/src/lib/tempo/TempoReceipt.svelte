@@ -63,14 +63,14 @@
 		display: flex;
 		flex-wrap: wrap; /* as the KEY row: the tempo is never cut short */
 		align-items: center;
-		column-gap: 10px;
+		column-gap: 0.5rem;
 		min-height: 44px;
 		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
 	}
 
 	.intake-receipt .tag {
 		font-family: var(--font-mono);
-		font-size: 10px;
+		font-size: var(--text-1);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-tertiary);
@@ -82,20 +82,20 @@
 	.intake-receipt .line {
 		flex: 1 0 auto;
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		white-space: nowrap;
 	}
 
 	.mus {
 		font-family: 'Finale Maestro', serif;
-		font-size: 1.2em;
+		font-size: 1.2em; /* type: a music glyph sits by the text it is in */
 		vertical-align: -0.1em;
 	}
 
 	.source {
-		margin-left: 0.4rem;
-		font-size: 12px;
+		margin-left: 0.25rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
 	}
@@ -120,7 +120,7 @@
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--ink-tertiary); /* lane 172: 4.25 to 1 at 12 px before */
 		cursor: pointer;

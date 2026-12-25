@@ -93,16 +93,16 @@
 		align-items: start;
 		/* lines up with the drawing's beige panel, which sits 20/960 in from each side */
 		margin: 0 2.0833% 2rem;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 	}
 	.hiw-key ul {
 		list-style: none;
 		padding: 0;
-		margin: 0 0 0.9rem;
+		margin: 0 0 1rem;
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 0.45rem;
+		gap: 0.5rem;
 	}
 	@media (max-width: 40rem) {
 		.hiw-key {

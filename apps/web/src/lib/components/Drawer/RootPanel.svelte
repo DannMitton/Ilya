@@ -163,6 +163,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 <div class="station">
 	<StationHeader
 		label={t('binder.heading', language)}
+		capitals
 		expanded={sections.has(STATION_IDS.binder)}
 		ontoggle={() => sections.toggle(STATION_IDS.binder)}
 		controls="station-binder"
@@ -218,7 +219,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	.output-row {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 6px;
+		gap: 0.5rem;
 	}
 	.output-notices p {
 		margin: 8px 0 0;
@@ -235,9 +236,9 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	   the `.btn-primary` that goes with it, are `IntakePanel.svelte`'s since
 	   N.108-5; change one and change both. */
 	.action-btn {
-		padding: 0.45rem 0.5rem;
+		padding: 0.5rem 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		border: none;
 		border-radius: 999px;
@@ -302,7 +303,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	.station-body {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 

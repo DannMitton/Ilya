@@ -129,10 +129,8 @@
 		background: var(--sage-jewel, #45693C);
 		color: var(--paper-cream, #F0EBE0);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
 		/* 0.9rem either side of a 0.85rem line clears the 44px floor. */
 		padding: 0.9rem 0;
 		cursor: pointer;
@@ -153,7 +151,7 @@
 	   note under the band's name and not as a second name. */
 	.aid-sideways {
 		margin-top: 0.2rem;
-		font-size: 0.75rem;
+		font-size: var(--text-1);
 		font-weight: 400;
 		letter-spacing: 0.01em;
 		text-transform: none;
@@ -168,23 +166,21 @@
 
 	.aid-label {
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
-		letter-spacing: 0.22em;
-		text-transform: uppercase;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary, #6A655F);
 		text-align: center;
 		margin: 0;
 		padding: 0.75rem 1rem 0.25rem;
 	}
 
-	/* At 13 px: the page's 9.5 px is for print, and this is read on a phone. */
+	/* A step up from the page's: that is for print, and this is read on a phone. */
 	.aid-legend {
-		--legend-font-size: 13px;
+		--legend-font-size: var(--text-2);
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 0.25rem 0.9rem;
-		padding: 0.35rem 1.25rem 0;
+		gap: 0.25rem 1rem;
+		padding: 0.25rem 1.25rem 0;
 	}
 
 	/* ── The stacks ────────────────────────────────────────── */
@@ -209,9 +205,7 @@
 
 	.aid-end {
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary, #6A655F);
 		text-align: center;
 		margin: 0;

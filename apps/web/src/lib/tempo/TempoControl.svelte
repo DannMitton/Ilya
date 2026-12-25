@@ -182,9 +182,9 @@
 		z-index: 60;
 		box-sizing: border-box;
 		width: min(340px, calc(100vw - 24px));
-		padding: 0.8rem 1rem 0.9rem;
+		padding: 0.75rem 1rem 1rem;
 		border: 1px solid var(--lavender);
-		border-radius: 12px;
+		border-radius: var(--float-radius);
 		background: var(--paper-cream, #f6f1e6);
 		box-shadow: 0 6px 24px rgba(26, 22, 18, 0.18);
 		color: var(--ink-primary, #1a1612);
@@ -192,8 +192,8 @@
 	}
 
 	.hint {
-		margin: 0 0 0.6rem;
-		font-size: 0.8rem;
+		margin: 0 0 0.5rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -206,7 +206,7 @@
 
 	.chips {
 		display: flex;
-		gap: 0.35rem;
+		gap: 0.25rem;
 	}
 
 	.chip,
@@ -216,7 +216,7 @@
 		min-height: 44px;
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
-		border-radius: 10px;
+		border-radius: 6px;
 		background: transparent;
 		color: inherit;
 		cursor: pointer;
@@ -239,7 +239,7 @@
 
 	.chip.on {
 		background: var(--lavender-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	.chip:focus-visible,
@@ -256,16 +256,16 @@
 	}
 
 	.step {
-		font-size: 1.2rem;
+		font-size: var(--text-4);
 	}
 
 	.mus {
 		font-family: 'Finale Maestro', serif;
-		font-size: 1.5rem;
+		font-size: var(--text-5);
 	}
 
 	.equals {
-		font-size: 1rem;
+		font-size: var(--text-3);
 	}
 
 	.stepper {
@@ -279,10 +279,10 @@
 		box-sizing: border-box;
 		width: 4.4rem;
 		min-height: 44px;
-		padding: 0 0.4rem;
+		padding: 0 0.5rem;
 		border: 1px solid var(--lavender);
-		border-radius: 10px;
-		background: #fff;
+		border-radius: 6px;
+		background: var(--control-surface);
 		color: inherit;
 		font: inherit;
 		font-variant-numeric: tabular-nums;
@@ -295,13 +295,13 @@
 
 	.use-estimate {
 		appearance: none;
-		margin: 0.6rem 0 0;
-		padding: 0.25rem 0.1rem;
+		margin: 0.5rem 0 0;
+		padding: 0.25rem 0.125rem;
 		min-height: 44px;
 		border: 0;
 		background: none;
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--lavender-ink);
 		text-decoration: underline;
 		text-underline-offset: 2px;

@@ -34,7 +34,7 @@
 
 <style>
 	.guide-figure {
-		margin: 0.85rem 0 0.25rem 0;
+		margin: 0.75rem 0 0.25rem 0;
 	}
 	@media (min-width: 768px) {
 		.guide-figure.phone-only {
@@ -44,7 +44,7 @@
 	.guide-figure a {
 		display: inline-block;
 		max-width: 100%;
-		border-radius: 10px;
+		border-radius: 12px;
 		line-height: 0;
 	}
 	.guide-figure img {
@@ -54,7 +54,7 @@
 		max-height: 70vh;
 		width: auto;
 		border: 1px solid var(--cobalt-head, #B9CBEB);
-		border-radius: 10px;
+		border-radius: 12px;
 		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 	}
 	.guide-figure a:focus-visible {

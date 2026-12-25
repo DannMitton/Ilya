@@ -39,7 +39,7 @@ export { modificationTarget, type ModificationTarget } from './modification-engi
 export { isLongSustain, SUSTAIN_SECONDS_THRESHOLD } from './sustain';
 export { sungVerseNumbers, sungVersesByBar, verseView, verseGapBars } from './verses';
 export { renderScoreOf, derivedId, type RenderScore, type RenderBar } from './render-score';
-export { systemSeam, renameLaterPassAttributes, type SystemSeam, type SeamText } from './render-seam';
+export { systemSeam, VERSE_LABEL, renameLaterPassAttributes, type SystemSeam, type SeamText } from './render-seam';
 export {
   resolveTempoTerm,
   TEMPO_TIER_BANDS,

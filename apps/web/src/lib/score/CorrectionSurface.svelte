@@ -772,7 +772,7 @@
 		margin: 0;
 		text-align: center;
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary, #1a1612);
 	}
@@ -787,13 +787,13 @@
 		border: none;
 		background: none;
 		color: var(--ink-secondary, #4a4540);
-		font-size: 1.125rem;
+		font-size: var(--text-4);
 		line-height: 1;
 		cursor: pointer;
 	}
 
 	.chevron {
-		font-size: 1.375rem;
+		font-size: var(--text-5);
 	}
 
 	/* THE CONTEXTUAL LINE. Its row is reserved whether it speaks or not, so the
@@ -802,7 +802,7 @@
 	.surface-context {
 		margin: 0;
 		min-height: 1.15rem;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.15rem;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -810,7 +810,7 @@
 	.station-label {
 		margin: 8px 0 4px;
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -880,7 +880,7 @@
 		background: var(--paper-light, #f5f1e8);
 		color: var(--ink-primary, #1a1612);
 		font: inherit;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.15;
 		cursor: pointer;
 	}
@@ -943,7 +943,7 @@
 
 	.lyric-label {
 		flex: 1 1 auto;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.2;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -995,7 +995,7 @@
 		min-width: 44px;
 		min-height: 44px;
 		padding: 0;
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		line-height: 1;
 	}
 
@@ -1009,14 +1009,14 @@
 
 	.nolet-number {
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		line-height: 1;
 		color: var(--ink-primary, #1a1612);
 	}
 
 	.nolet-word {
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -1040,7 +1040,7 @@
 		   sage it would have been the one thing left behind when the label
 		   above turned lavender, splitting one header line across two hues. */
 		color: var(--lavender-ink);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		line-height: 1;
 		cursor: pointer;
 		vertical-align: middle;
@@ -1050,7 +1050,7 @@
 		flex: 0 0 auto;
 		min-width: 52px;
 		text-align: center;
-		font-size: 1rem;
+		font-size: var(--text-3);
 	}
 
 </style>

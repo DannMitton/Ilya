@@ -540,7 +540,7 @@
 	.capture {
 		display: flex;
 		flex-direction: column;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		width: 100%;
 		/* A largest width: the chart's own frame, 484 px (`chart/model.ts` `CHART_W`). In the desk Drawer the content is 484 px already (520 less 32 less
 		   36), so the phone and the desk are unchanged; in the Drawer as a sheet (`max-width: 1399px`) the chart no longer fills the sheet and pushes the
@@ -568,23 +568,23 @@
 		justify-content: space-between;
 		align-items: baseline;
 		border-bottom: 2px solid var(--rose-jewel);
-		padding-bottom: 0.4rem;
+		padding-bottom: 0.5rem;
 	}
 	.head h2 {
 		margin: 0;
 		font-family: var(--font-serif);
-		font-size: 1.375rem;
+		font-size: var(--text-5);
 		font-weight: 600;
 	}
 	.count {
 		margin: 0;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 	.glyph-row {
 		container-type: inline-size;
 		display: flex;
-		gap: 0.7rem;
+		gap: 0.75rem;
 		align-items: center;
 		min-height: 4.5rem;
 	}
@@ -600,7 +600,7 @@
 		align-items: center;
 		justify-content: center;
 		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
-		font-size: min(3.25rem, 11cqw);
+		font-size: min(3.25rem, 11cqw); /* type: the vowel fills its circle, and the circle is sized by its container */
 		line-height: 1;
 	}
 	.glyph {
@@ -611,13 +611,13 @@
 		min-width: 0;
 	}
 	.vowel-name {
-		margin: 0 0 0.3rem;
-		font-size: 0.9375rem;
+		margin: 0 0 0.25rem;
+		font-size: var(--text-3);
 		line-height: 1.35;
 	}
 	.credit {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
@@ -628,8 +628,8 @@
 		width: min(13.75rem, 43cqw);
 		aspect-ratio: 1;
 		box-sizing: border-box;
-		border-radius: 24%;
-		background: #ffffff;
+		border-radius: 24%; /* shape: a squircle in proportion, because the drawing is sized by its container */
+		background: var(--control-surface);
 		border: 2px solid var(--rose-jewel);
 		overflow: hidden;
 	}
@@ -662,7 +662,7 @@
 		justify-content: center;
 		text-align: center;
 		padding: 1.5rem;
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		color: var(--ink-secondary);
 	}
 	/* The cue sits alone in its row, two lines tall at the most: a longer notice (a rolled-back take, an error) grows the row by a line. */
@@ -670,15 +670,15 @@
 		margin: 0;
 		min-height: 2.5em;
 		font-family: var(--font-serif);
-		font-size: 1.1875rem;
+		font-size: var(--text-4);
 		line-height: 1.25;
 	}
 	.readout {
-		margin-top: 0.35rem;
+		margin-top: 0.25rem;
 		display: flex;
 		flex-direction: column;
 		gap: 1px;
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		line-height: 1.3;
 		font-variant-numeric: tabular-nums;
 		font-weight: 600;
@@ -694,7 +694,7 @@
 	}
 	.explain-first {
 		margin: 0;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
@@ -707,10 +707,10 @@
 		min-height: 44px;
 		height: 44px;
 		padding: 0;
-		border-radius: 22px;
+		border-radius: 999px;
 		box-sizing: border-box;
 		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
-		font-size: 1.125rem;
+		font-size: var(--text-4);
 		cursor: pointer;
 		background: transparent;
 		color: var(--ink-primary);
@@ -741,16 +741,16 @@
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem;
+		gap: 0.5rem;
 	}
 	.main,
 	.stop,
 	.see-space,
 	.return {
 		min-height: 44px;
-		border-radius: 22px;
+		border-radius: 999px;
 		font: inherit;
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		cursor: pointer;
 	}
@@ -759,7 +759,7 @@
 	.main {
 		flex: 2;
 		white-space: nowrap;
-		padding: 0 0.9rem;
+		padding: 0 1rem;
 		border: none;
 		background: var(--rose);
 		color: var(--ink-primary);
@@ -785,22 +785,22 @@
 	.hint {
 		margin: 0;
 		min-height: 2.6rem;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
 	.explain {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-tertiary);
 	}
 	.readings summary {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		min-height: 44px;
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		cursor: pointer;
 		list-style: none;
 	}
@@ -813,7 +813,7 @@
 		flex: none;
 		width: 0.5rem;
 		height: 0.5rem;
-		margin: 0 0.25rem 0 0.4rem;
+		margin: 0 0.25rem 0 0.5rem;
 		border-right: 2px solid var(--rose-ink);
 		border-bottom: 2px solid var(--rose-ink);
 		transform: rotate(-45deg);
@@ -833,14 +833,14 @@
 	.readings table {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		font-variant-numeric: tabular-nums;
-		margin-bottom: 0.4rem;
+		margin-bottom: 0.5rem;
 	}
 	.readings th,
 	.readings td {
 		text-align: left;
-		padding: 0.18rem 0.4rem 0.18rem 0;
+		padding: 0.125rem 0.5rem 0.125rem 0;
 		border-bottom: 1px solid var(--stone-300, #d6d3d1);
 		font-weight: 400;
 		white-space: nowrap;
@@ -851,7 +851,7 @@
 	}
 	.col-unit {
 		font-weight: 400;
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 	}
 	.c-vowel {
@@ -860,7 +860,7 @@
 	.mark {
 		display: inline-block;
 		vertical-align: middle;
-		margin-right: 0.3rem;
+		margin-right: 0.25rem;
 	}
 	.mark-sung {
 		fill: var(--rose-jewel);
@@ -875,7 +875,7 @@
 		display: inline-block;
 		min-width: 1.1em;
 		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
-		font-size: 1.05rem;
+		font-size: var(--text-3);
 	}
 	.num {
 		font-weight: 600;
@@ -895,9 +895,9 @@
 	.hide-toggle {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		min-height: 44px;
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		cursor: pointer;
 	}
 	.hide-toggle input {
@@ -908,19 +908,19 @@
 	}
 	.finish-caption {
 		margin: 0;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
 	.see-space {
-		padding: 0 1.1rem;
+		padding: 0 1rem;
 		border: 1.5px solid var(--rose-jewel);
 		background: transparent;
 		color: var(--rose-ink);
 	}
 	.return {
 		align-self: flex-start;
-		padding: 0 1.1rem;
+		padding: 0 1rem;
 		border: none;
 		background: transparent;
 		color: var(--rose-ink);
