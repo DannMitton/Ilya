@@ -64,7 +64,7 @@
 		scoreInPerformanceOrder,
 		chooseClef,
 	} from '@ilya/score-parser';
-	import { paginateMelody } from './melody-pages';
+	import { keptPages } from './melody-keep';
 	import TranspositionRuler from './TranspositionRuler.svelte';
 	import { rulerOpening } from './transposition-ruler';
 	import type { TranspositionRulerState } from './transposition-ruler-state.svelte';
@@ -794,7 +794,7 @@
 
 	const paginated = $derived(
 		readingScore && analyzed
-			? paginateMelody({
+			? keptPages({
 					score: readingScore,
 					analyzed,
 					clef: reading.clef,

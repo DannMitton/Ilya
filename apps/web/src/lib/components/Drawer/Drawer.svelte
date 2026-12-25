@@ -1899,8 +1899,10 @@
 	/* ── Reduced motion ──────────────────────────────────── */
 
 	@media (prefers-reduced-motion: reduce) {
+		/* `!important`, because the phone's travel is: without it the drawer still slid for a reader who asks for no motion
+		   (measured 2026-12-25: 493 of 844 px left to go, 60 ms after the tap). */
 		.drawer {
-			transition: none;
+			transition: none !important;
 		}
 
 		.toc-children {

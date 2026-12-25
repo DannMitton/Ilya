@@ -38,6 +38,11 @@ export function setGlossDictionary(dict: StressDictionary): void {
   _dictionary = dict;
 }
 
+/** The dictionary in use, by identity: for a caller that keeps a result and must know when the dictionary changed. */
+export function dictionaryInUse(): StressDictionary {
+  return _dictionary;
+}
+
 /**
  * Look up the raw dictionary entry for a word, preserving all fields
  * including full glosses (E/F), part of speech (p), lemma (l), and
