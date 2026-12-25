@@ -210,4 +210,139 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['широко', { en: 'widely', fr: 'largement' }],  // FR: generally; adverb means widely
   ['ширь', { en: 'expanse', fr: 'vaste étendue' }],  // EN: to widen; noun means expanse
   ['ярка', { en: 'bright', fr: 'éclatant' }],  // FR: ewe lamb; means bright
+  // THE 29 POEMS ADDED 2026-12-25. First, words with a stress but no meaning in the dictionary: old, poetic, and folk forms, names, and
+  // compounds. Meaning from the Russian Wiktionary page of the headword, or from the line.
+  ['титулярный', { en: 'titular', fr: 'titulaire' }],
+  ['сожжётся', { en: 'to burn up', fr: 'se consumer' }],
+  ['внутренно', { en: 'inwardly', fr: 'intérieurement' }],
+  ['безбрежности', { en: 'boundlessness', fr: 'immensité' }],
+  ['тяжеле', { en: 'heavier', fr: 'plus lourd' }],
+  ['устарелость', { en: 'staleness', fr: 'désuétude' }],
+  ['больнее', { en: 'more painful', fr: 'plus douloureux' }],
+  ['усыпленье', { en: 'slumber', fr: 'assoupissement' }],
+  ['италийских', { en: 'Italian', fr: 'italien' }],
+  ['кирасиры', { en: 'cuirassier', fr: 'cuirassier' }],
+  ['фрунту', { en: 'line of troops', fr: 'front des troupes' }],
+  ['афров', { en: 'Asra (a tribe)', fr: 'Asra (une tribu)' }],
+  ['баюшкибаю', { en: 'hushaby', fr: 'dodo' }],
+  ['баюшкибаюбаю', { en: 'hushaby', fr: 'dodo' }],
+  ['терек', { en: 'Terek (a river)', fr: 'Terek (fleuve)' }],
+  ['чечен', { en: 'Chechen', fr: 'Tchétchène' }],
+  ['вденешь', { en: 'to put in', fr: 'passer, enfiler' }],
+  ['седельце', { en: 'little saddle', fr: 'petite selle' }],
+  ['образок', { en: 'small icon', fr: 'petite icône' }],
+  ['кремнистый', { en: 'flinty, stony', fr: 'pierreux' }],
+  ['дальной', { en: 'distant, far', fr: 'lointain' }],
+  ['хладеющие', { en: 'growing cold', fr: 'se refroidir' }],
+  ['олив', { en: 'olive tree', fr: 'olivier' }],
+  ['траляляляляляля', { en: 'tra-la-la', fr: 'tralala' }],
+  ['истомном', { en: 'languorous', fr: 'languissant' }],
+  ['зацелую', { en: 'to cover with kisses', fr: 'couvrir de baisers' }],
+  ['утоля', { en: 'to quench, to soothe', fr: 'assouvir, apaiser' }],
+  ['нагорая', { en: 'to form snuff', fr: 'charbonner' }],
+  ['раноранёхонько', { en: 'very early', fr: 'de très bon matin' }],
+  ['пожди', { en: 'to wait a little', fr: 'attendre un peu' }],
+  ['трепака', { en: 'trepak (a dance)', fr: 'trépak (danse)' }],
+  ['вкруг', { en: 'around', fr: 'autour' }],
+  ['уснулось', { en: 'to fall asleep', fr: 's’endormir' }],
+  ['темь', { en: 'darkness', fr: 'ténèbres' }],
+  ['развесёлую', { en: 'merry', fr: 'très joyeux' }],
+  ['сплесть', { en: 'to weave, to plait', fr: 'tresser' }],
+  ['снопики', { en: 'little sheaf', fr: 'petite gerbe' }],
+  ['яростней', { en: 'more fiercely', fr: 'plus rageusement' }],
+  ['злей', { en: 'more viciously', fr: 'plus cruellement' }],
+  ['полуночный', { en: 'midnight', fr: 'de minuit' }],
+  ['притопчу', { en: 'to trample down', fr: 'piétiner, tasser' }],
+  ['вовек', { en: 'forever; ever', fr: 'à jamais ; jamais' }],
+  ['обжился', { en: 'to grow used to', fr: 's’habituer' }],
+  ['сбирают', { en: 'to gather', fr: 'ramasser, récolter' }],
+  ['недвижны', { en: 'motionless', fr: 'immobile' }],
+  ['недвижна', { en: 'motionless', fr: 'immobile' }],
+  ['потухает', { en: 'to go out, to fade', fr: 's’éteindre' }],
+  ['смелее', { en: 'more boldly', fr: 'plus hardiment' }],
+  ['вверяйся', { en: 'to trust in', fr: 'se fier' }],
+  ['альпухарры', { en: 'Alpujarras (Spain)', fr: 'Alpujarras (Espagne)' }],
+  ['призывный', { en: 'inviting, calling', fr: 'd’appel' }],
+  ['нисета', { en: 'Nisetta (a name)', fr: 'Nisetta (prénom)' }],
+  ['севильи', { en: 'Seville', fr: 'Séville' }],
+  ['гранады', { en: 'Granada', fr: 'Grenade' }],
+  ['хвалебном', { en: 'laudatory', fr: 'de louange' }],
+  ['темнолазуревой', { en: 'dark azure', fr: 'azur foncé' }],
+  ['темнолазоревой', { en: 'dark azure', fr: 'azur foncé' }],
+  ['тёмнолазуревой', { en: 'dark azure', fr: 'azur foncé' }],
+  ['тёмнолазоревой', { en: 'dark azure', fr: 'azur foncé' }],
+  ['колыбелочку', { en: 'little cradle', fr: 'petit berceau' }],
+  // Then, words whose dictionary gloss names another word or another sense than the poems do.
+  ['волненье', { en: 'agitation', fr: 'émoi, agitation' }],  // poems mean emotion, not only waves; EN: choppiness
+  ['коне', { en: 'horse', fr: 'cheval' }],  // EN: gambling bank
+  ['наступило', { en: 'to come, to begin', fr: 'arriver, commencer' }],  // EN and FR: to step on
+  ['носилась', { en: 'to float, to hover', fr: 'flotter, planer' }],  // EN repeated: to rush
+  ['гробом', { en: 'coffin, grave', fr: 'tombe, cercueil' }],  // «за гробом»: beyond the grave
+  ['искушай', { en: 'to tempt', fr: 'tenter' }],  // EN: to experience
+  ['изменившим', { en: 'to betray', fr: 'trahir' }],  // EN: to change
+  ['изменивший', { en: 'to betray', fr: 'trahir' }],  // EN: to change
+  ['заводи', { en: 'to start, to raise', fr: 'entamer' }],  // «не заводи слова»
+  ['бывалые', { en: 'former, bygone', fr: 'd’autrefois' }],  // EN: worldly-wise
+  ['барабан', { en: 'drum', fr: 'tambour' }],  // FR: cylindre
+  ['усачи', { en: 'moustached man', fr: 'moustachu' }],  // EN truncated; FR: a fish
+  ['егеря', { en: 'rifleman, jaeger', fr: 'chasseur (soldat)' }],  // EN: gamekeeper
+  ['кружок', { en: 'circle, ring', fr: 'cercle' }],  // same sense, without the maths
+  ['спою', { en: 'to sing', fr: 'chanter' }],  // FR: mûrir, to ripen
+  ['бранное', { en: 'martial, of war', fr: 'guerrier' }],  // EN and FR: abusive
+  ['брани', { en: 'battle', fr: 'bataille' }],  // EN: scolding
+  ['точит', { en: 'to sharpen', fr: 'aiguiser' }],  // FR: verser
+  ['закалён', { en: 'hardened, tempered', fr: 'aguerri, trempé' }],  // participle, not infinitive
+  ['юга', { en: 'south', fr: 'sud' }],  // FR: youga
+  ['скучаешь', { en: 'to miss, to be bored', fr: 'languir, s’ennuyer' }],  // same, with "to miss"
+  ['прерывать', { en: 'to interrupt', fr: 'interrompre' }],  // EN: to abort
+  ['отводишь', { en: 'to turn away', fr: 'détourner' }],  // EN and FR: to lead away
+  ['кашки', { en: 'clover', fr: 'trèfle' }],
+  ['стройно', { en: 'in graceful order', fr: 'en bel ordre' }],  // FR: mince; adverb here
+  ['вплоть', { en: 'right up to', fr: 'jusque' }],  // EN truncated
+  ['сменившись', { en: 'to exchange', fr: 'échanger' }],  // EN and FR: to change
+  ['охраняя', { en: 'to guard', fr: 'garder, veiller sur' }],  // FR: sauvegarder
+  ['оглянулась', { en: 'to look back', fr: 'se retourner' }],  // FR: examiner
+  ['вздрогнула', { en: 'to start, to flinch', fr: 'tressaillir' }],  // FR: commencer
+  ['проклятая', { en: 'damned, cursed', fr: 'maudit' }],  // as the headword (ruled default)
+  ['сгубишь', { en: 'to ruin, to destroy', fr: 'détruire, ruiner' }],  // EN: to wreck
+  ['навею', { en: 'to waft, to bring on', fr: 'apporter (sommeil)' }],  // EN and FR: to blow
+  ['внимать', { en: 'to hearken', fr: 'écouter' }],  // FR: percevoir
+  ['напился', { en: 'to get drunk', fr: 's’enivrer' }],  // EN and FR: to quench thirst
+  ['взыграла', { en: 'to surge, to blow up', fr: 'se déchaîner' }],  // EN and FR: to start
+  ['загнала', { en: 'to drive into', fr: 'pousser dans' }],
+  ['снежком', { en: 'snow', fr: 'neige' }],  // EN: snowball
+  ['снежок', { en: 'snow', fr: 'neige' }],  // EN: snowball
+  ['затею', { en: 'to start, to stir up', fr: 'entreprendre' }],  // EN and FR: enterprise, the noun
+  ['взбейка', { en: 'to fluff up', fr: 'faire bouffer' }],  // FR: battre la crème
+  ['лебёдка', { en: 'female swan', fr: 'cygne femelle' }],  // EN: pen
+  ['сжатых', { en: 'reaped', fr: 'moissonné' }],  // EN: to press
+  ['полосках', { en: 'strip (of a field)', fr: 'bande de terre' }],  // EN: stripe
+  ['блестящие', { en: 'shining', fr: 'brillant' }],  // verb gloss; participle
+  ['румяны', { en: 'rosy, ruddy', fr: 'vermeil' }],  // FR: rouge, rougeâtre
+  ['грохочет', { en: 'to thunder', fr: 'gronder, tonner' }],  // EN: to crash; FR: s'écraser
+  ['бьются', { en: 'to fight', fr: 'se battre' }],  // FR: battre
+  ['дерутся', { en: 'to fight', fr: 'se battre' }],  // FR: déchirer
+  ['биться', { en: 'to beat', fr: 'battre' }],  // EN: to fight
+  ['орудья', { en: 'cannon', fr: 'canon' }],  // EN: tool; poems mean guns
+  ['пронёсся', { en: 'to ring out, to rush', fr: 'retentir, filer' }],  // FR: transporter
+  ['миром', { en: 'world; peace', fr: 'monde ; paix' }],  // EN and FR: peace alone
+  ['сложите', { en: 'to lay down', fr: 'déposer' }],  // EN: to lay together
+  ['скован', { en: 'chained, fettered', fr: 'enchaîné' }],  // EN and FR: to forge
+  ['слилось', { en: 'to merge, to blend', fr: 'se fondre' }],  // FR: déverser
+  ['затихает', { en: 'to fall quiet', fr: 'se taire' }],
+  ['равняется', { en: 'to equal', fr: 'égaler' }],  // EN: to compete
+  ['сгорая', { en: 'to burn', fr: 'brûler' }],
+  ['зардел', { en: 'to glow red', fr: 'rougeoyer' }],  // EN: to blush
+  ['заключить', { en: 'to enclose', fr: 'enfermer, étreindre' }],  // EN and FR: to conclude
+  ['сыпались', { en: 'to fall, to scatter', fr: 'pleuvoir, tomber' }],  // FR: saupouder
+  ['отражая', { en: 'to reflect', fr: 'refléter' }],  // EN: to repel
+  ['обоймёт', { en: 'to embrace', fr: 'étreindre' }],  // EN: to come
+  ['значит', { en: 'to mean', fr: 'signifier' }],  // FR: donc, alors
+  ['нема', { en: 'mute', fr: 'muet' }],
+  ['ставь', { en: 'to put, to place', fr: 'poser, mettre' }],  // FR: appliquer
+  ['пробудишь', { en: 'to awaken', fr: 'éveiller' }],
+  ['объяснился', { en: 'to declare love', fr: 'se déclarer' }],  // EN and FR: to explain
+  ['прогнала', { en: 'to drive away', fr: 'chasser' }],  // EN: to drive
+  ['безответны', { en: 'unanswered', fr: 'sans réponse' }],
+  ['глоткам', { en: 'gulp, sip', fr: 'gorgée' }],  // EN and FR: throat
 ]);
