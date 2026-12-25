@@ -1272,11 +1272,11 @@ const strings: Record<string, Record<Language, string>> = {
 	'upload.err.msczWasmLoadFailed':   { en: 'The MuseScore converter could not load. Reload Ilya and try again.', fr: 'Le convertisseur MuseScore n’a pas pu se charger. Rechargez Ilya et réessayez.' },
 	'upload.err.tooLarge':         { en: 'This score is too large to process on this device.', fr: 'Cette partition est trop volumineuse pour être traitée sur cet appareil.' },
 	'upload.err.parseFailed':      { en: 'This score could not be read. It may be incomplete or use unsupported features.', fr: 'Cette partition n’a pas pu être lue. Elle est peut-être incomplète ou utilise des fonctions non prises en charge.' },
-	// DRAFT, NOT RULED (2026-12-25), all three: what happened, then what to do next (Dann's rule, 2026-12-25). Poems' text files and
+	// RULED by Dann, all three (2026-12-25, 03:46 to 03:50 UTC): the English in Dann's own words, the French approved. Poems' text files and
 	// documents are read now (`score/ingestion/poem-file.ts`). `document` is one locked, damaged, or without words; `gdoc` is Google Drive's link.
-	'upload.err.document':         { en: 'The words in this document could not be read. Open the document, copy the poem, and paste it here.', fr: 'Les mots de ce document n’ont pas pu être lus. Ouvrez le document, copiez le poème et collez-le ici.' },
-	'upload.err.gdoc':             { en: 'This file is only a link to your Google Doc. Open the document, copy the poem, and paste it here.', fr: 'Ce fichier n’est qu’un lien vers votre document Google. Ouvrez le document, copiez le poème et collez-le ici.' },
-	'upload.err.unrecognised':     { en: 'Ilya did not recognize this file. To add a poem, paste its text. To add a score, export it as MusicXML or a PDF.', fr: 'Ilya n’a pas reconnu ce fichier. Pour ajouter un poème, collez son texte. Pour ajouter une partition, exportez-la en MusicXML ou en PDF.' },
+	'upload.err.document':         { en: 'Ilya can’t read the words in this document. Please open it manually, copy the poem, and paste it here.', fr: 'Ilya ne peut pas lire les mots de ce document. Veuillez l’ouvrir vous-même, copier le poème et le coller ici.' },
+	'upload.err.gdoc':             { en: 'This file only links to your Google Doc, so Ilya can’t see the poem. Please open your document, copy the poem, and paste it here.', fr: 'Ce fichier renvoie seulement à votre document Google\u00a0: Ilya ne peut pas voir le poème. Veuillez ouvrir votre document, copier le poème et le coller ici.' },
+	'upload.err.unrecognised':     { en: 'Ilya doesn’t recognize this file. For a poem, please paste the text here. For a score, please check that you have a MusicXML or a PDF, then try it again.', fr: 'Ilya ne reconnaît pas ce fichier. Pour un poème, veuillez coller le texte ici. Pour une partition, veuillez vérifier que vous avez un fichier MusicXML ou PDF, puis réessayer.' },
 
 	// ── The voice anchor (N.73 S3) ───────────────────────────
 	//    The drawer's pinned bottom line: a lavender dot, the voice's
