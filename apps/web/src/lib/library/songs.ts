@@ -43,13 +43,11 @@ import { GLUED_MARK } from '../text/break-glue';
  * Nothing keys on this. It is for human eyes, and the singer may edit it.
  */
 export function proposeName(record: SongRecord): string {
-	const composer = record.metadata.composer.trim();
-	const title = record.metadata.title.trim();
-	if (composer && title) return `${composer}, ${title}`;
-	if (title) return title;
-	if (composer) return composer;
-	return nameTail(record.source?.fileName ?? '', record.publishedPoem ?? '', record.poem);
+	return fromPiece(record) || nameTail(record.source?.fileName ?? '', record.publishedPoem ?? '', record.poem);
 }
+
+/** Composer and title, whichever of them the singer has given. */
+const fromPiece = ({ metadata }: SongRecord): string => [metadata.composer.trim(), metadata.title.trim()].filter(Boolean).join(', ');
 
 /**
  * The tail of `proposeName`'s chain, as its own function so a page's name (row 137, `page-name.ts`) draws on the same
@@ -191,11 +189,63 @@ export function libraryRows(
  */
 export function nameFor(record: SongRecord, others: readonly SongSummary[]): string {
 	const proposed = proposeName(record);
-	if (proposed === '') return '';
-	return uniqueName(
-		proposed,
-		new Set(others.filter((song) => song.id !== record.id).map((song) => song.name)),
-	);
+	return proposed === '' ? '' : untaken(proposed, record.id, others);
+}
+
+/** `base`, numbered where another song has it. A song never collides with itself. */
+const untaken = (base: string, id: string, others: readonly SongSummary[]): string =>
+	uniqueName(base, new Set(others.filter((song) => song.id !== id).map((song) => song.name)));
+
+/** A name Ilya gave a song while it was open, and what the name was built from. */
+export interface GivenName {
+	id: string;
+	name: string;
+	from: 'piece' | 'file' | 'poem';
+}
+
+const proposals: Record<GivenName['from'], (record: SongRecord) => string> = {
+	piece: fromPiece,
+	file: (record) => fileBaseName(record.source?.fileName ?? ''),
+	poem: (record) => nameTail('', record.publishedPoem ?? '', record.poem),
+};
+
+/**
+ * The name for a song after the singer's material changed, or null where the name is not Ilya's to change.
+ *
+ * A song with no name takes its first. After that A NAME ILYA GAVE FOLLOWS WHAT IT WAS BUILT FROM while the song stays open,
+ * because a poem or a title typed by hand arrives one letter at a time: written once and left alone, the name of
+ * «На заре ты её не буди» was «Н». It follows its own source only, so a title typed later does not take the poem's name away, and
+ * a poem that is cleared leaves the name standing.
+ *
+ * A NAME THE SINGER CHOSE IS NEVER TOUCHED. `given` is what this function last answered; the page drops it when the singer renames
+ * the song, even to the same words, and a name changed anywhere else no longer matches it.
+ */
+export function followName(record: SongRecord, others: readonly SongSummary[], given: GivenName | null): GivenName | null {
+	const { id } = record;
+	const mine = given !== null && given.id === id && given.name === record.name;
+	if (record.name !== '' && !mine) return null;
+	const from = record.name !== '' && given ? given.from : (['piece', 'file', 'poem'] as const).find((kind) => proposals[kind](record) !== '');
+	if (!from) return null;
+	const base = proposals[from](record);
+	return base === '' ? given : { id, from, name: untaken(base, id, others) };
+}
+
+/** A name that is one letter, with or without the numeral `uniqueName` appends. */
+const ONE_LETTER = /^\p{L}(?: \(\d+\))?$/u;
+
+export const isOneLetterName = (name: string): boolean => ONE_LETTER.test(name);
+
+/**
+ * The whole name of a song that the first typed letter named (see `followName`), or null where the letter is not the beginning of
+ * anything the song holds. For the one repair `openLibrary` makes; a letter that is the whole title or poem is right as it is.
+ */
+export function mendedName(record: SongRecord, others: readonly SongSummary[]): string | null {
+	if (!isOneLetterName(record.name)) return null;
+	const [letter] = record.name;
+	const title = record.metadata.title.trim();
+	const grown = (words: string): boolean => words !== letter && words.startsWith(letter);
+	const from = (['piece', 'file', 'poem'] as const).find((kind) => grown(proposals[kind](record)) || (kind === 'piece' && grown(title)));
+	return from ? untaken(proposals[from](record), record.id, others) : null;
 }
 
 /* ── The six operations ─────────────────────────────────────────── */
