@@ -154,11 +154,15 @@ function seatIndex(
  */
 export function reseatByDiff(
 	map: PairingMap,
-	eventIds: readonly string[],
+	line: readonly string[],
 	queue: readonly Slot[],
 	diff: TextDiff,
 	before: readonly (readonly string[])[],
 ): ReseatResult {
+	/* ONE PLACE PER ID (song trial, 2026-12-25, Borodin's «Спящая княжна»). A scan can read one printed note twice, and both have the id of
+	   their moment in the bar, so one seat fills both. Walked as two places, the second looked taken by the first's syllable, the rest of
+	   the word found no note, and the poem's repairs were all taken back. */
+	const eventIds = [...new Set(line)];
 	if (diff.unchanged) {
 		return { map: { ...map }, removed: 0, refreshed: 0, seated: 0, unseated: 0, kept: 0 };
 	}

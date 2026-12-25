@@ -442,6 +442,17 @@ describe('reseatByDiff', () => {
 		expect(r.seated).toBe(0);
 	});
 
+	it('seats a replaced word whole where the scan read one of its notes twice, so two notes have one id', () => {
+		// Borodin's «Спящая княжна», bar 23: «про мчался» on и, про, про (read twice), мчал, ся.
+		const ids = ['n0', 'n1', 'n1', 'n2', 'n3'];
+		const was = [['и', 'про', 'мчался']];
+		const queue = [slot('и', 0, 0, 0, 'и'), slot('про', 0, 1, 0, 'про'), slot('мчал', 0, 2, 0, 'мчался'), slot('ся', 0, 2, 1, 'мчался')];
+		const now = [['и', 'промчался']];
+		const next = [slot('и', 0, 0, 0, 'и'), slot('пром', 0, 1, 0, 'промчался'), slot('чал', 0, 1, 1, 'промчался'), slot('ся', 0, 1, 2, 'промчался')];
+		const r = reseatByDiff(seatAll(queue, ['n0', 'n1', 'n2', 'n3']), ids, next, diffWordGrid(was, now), was);
+		expect(line(r.map, ['n0', 'n1', 'n2', 'n3'])).toEqual(['и', 'пром', 'чал', 'ся']);
+		expect(r.unseated).toBe(0);
+	});
 	it('gives a replacement only the notes the word it replaced vacated', () => {
 		// Three syllables become five. Two of the five find no open note,
 		// because the word after them is standing on those notes.
