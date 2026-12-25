@@ -402,7 +402,7 @@ export function applyCorrections(
 	const emitEntered = (anchorId: string, anchor: VocalLineEvent | null, depth: number) => {
 		// A cycle in the anchors, which nothing should be able to write, would
 		// otherwise be an infinite line. Bounded rather than trusted.
-		if (depth > 512) return;
+		if (depth > MAX_CHAIN) return;
 		/* Entries in one gap keep the order they were entered in, EXCEPT that one
 		   naming a later measure (cause 1c) comes after those that stay in the
 		   anchor's: it is past the barline. A stable sort on the measure each
@@ -519,7 +519,7 @@ function reflowOnsets(
 		if (!e) return readMeasure.get(id);
 		if (e.measureIndex !== undefined) return e.measureIndex;
 		if (e.after === null) return 0;
-		return depth > 512 ? undefined : measureOf(e.after, depth + 1);
+		return depth > MAX_CHAIN ? undefined : measureOf(e.after, depth + 1);
 	};
 
 	const slotOf = (id: string, depth = 0): Slot | undefined => {
@@ -534,7 +534,7 @@ function reflowOnsets(
 			if (anchorMeasure !== undefined && anchorMeasure !== named) return { base: ZERO, before: ZERO };
 		}
 		if (after === null) return { base: ZERO, before: ZERO };
-		if (depth > 512) return undefined;
+		if (depth > MAX_CHAIN) return undefined;
 		return map[after]?.entered ? slotOf(after, depth + 1) : endOf.get(after);
 	};
 
@@ -566,6 +566,9 @@ function summable(f: Fraction | undefined): f is Fraction {
 		!!f && Number.isFinite(f.numerator) && Number.isFinite(f.denominator) && f.denominator > 0
 	);
 }
+
+/** How many hand-entered entries deep one gap's chain is followed. Nothing writes a chain that loops; the bound keeps one from hanging the page. */
+const MAX_CHAIN = 512;
 
 /** The anchor key standing for the head of the part. */
 const HEAD = '\u0000head';
@@ -776,7 +779,7 @@ export function orphanIds(vocalLine: VocalLineEvent[], map: CorrectionMap, grace
 	   does, so a chain is orphaned or kept whole. */
 	const entered = new Set(ids.filter((id) => map[id]?.entered));
 	const lands = (id: string, depth: number): boolean => {
-		if (depth > 512) return false;
+		if (depth > MAX_CHAIN) return false;
 		const after = map[id]?.entered?.after ?? null;
 		if (after === null) return true;
 		if (entered.has(after)) return lands(after, depth + 1);

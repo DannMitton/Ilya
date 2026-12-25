@@ -26,8 +26,6 @@ interface Item {
 	grace?: { slash?: boolean; pitch: Pitch; base: GraceNote['base']; slurred?: true; read?: GraceNote };
 }
 
-const HEAD = '\u0000head';
-
 /** The pitch a hand-added or converted grace note sings: the record's, else the note's own read pitch. */
 function pitchOf(c: { pitch?: Pitch } | undefined, fallback: Pitch | undefined): Pitch | undefined {
 	return c?.pitch ?? fallback;
@@ -39,7 +37,6 @@ function pitchOf(c: { pitch?: Pitch } | undefined, fallback: Pitch | undefined):
  */
 function sequence(read: readonly GraceNote[] | undefined, map: CorrectionMap, readLine: readonly VocalLineEvent[], line: readonly VocalLineEvent[]): Item[] {
 	const standing = new Set(line.filter((e) => e.type === 'note').map((e) => e.id));
-	const readGrace = new Map<string, GraceNote>((read ?? []).map((g) => [g.id, g]));
 	const kept = (read ?? []).filter((g) => map[g.id]?.grace !== 'none' && !map[g.id]?.deleted);
 	const asItem = (g: GraceNote): Item => {
 		const c = map[g.id];
@@ -95,7 +92,7 @@ function sequence(read: readonly GraceNote[] | undefined, map: CorrectionMap, re
 	}
 	// A grace note the singer added: after the entry it follows, in the order added, repeated until every anchor is placed.
 	let pending = Object.entries(map).filter(([, c]) => c.entered && madeGrace(c) && !c.deleted);
-	for (let guard = 0; pending.length && guard < 64; guard++) {
+	while (pending.length) { // each round places at least one, or the last branch places them all
 		const rest: typeof pending = [];
 		for (const [id, c] of pending) {
 			const anchor = c.entered!.after;
@@ -107,7 +104,6 @@ function sequence(read: readonly GraceNote[] | undefined, map: CorrectionMap, re
 		if (rest.length === pending.length) { for (const [id, c] of rest) seq.splice(0, 0, { id, grace: { slash: (c.grace as { slash: boolean }).slash, pitch: c.pitch ?? { step: 'C', octave: 4, alter: 0 }, base: c.base ?? 'eighth' } }); break; }
 		pending = rest;
 	}
-	void readGrace;
 	return seq;
 }
 
