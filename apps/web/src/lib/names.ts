@@ -30,7 +30,8 @@
  * and « Transcrire » as a heading is a verb a phrase must name in context.
  */
 
-export type Surface = 'i18n' | 'guide' | 'learn' | 'legend';
+/** Where a singer can meet a word. */
+export type WordSurface = 'i18n' | 'guide' | 'learn' | 'legend';
 export type Store = 'localStorage' | 'indexedDB' | 'bandId' | 'tabId' | 'anchor' | 'i18nKey';
 
 /** A retired word or phrase a singer must never read again. */
@@ -42,7 +43,7 @@ export interface RetiredWord {
 	/** One sentence: the ordinary-word collision a phrase avoids, or why the bare word is safe. */
 	why: string;
 	/** Surfaces the guard reads it on; all four when omitted. */
-	surfaces?: readonly Surface[];
+	surfaces?: readonly WordSurface[];
 }
 
 /** A name the machine uses. Checked as an exact token in source and in `git ls-files` paths. */
