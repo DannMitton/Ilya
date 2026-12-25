@@ -79,12 +79,12 @@ describe('the page wires it', () => {
 	const page = readFileSync(fileURLToPath(new URL('../../../routes/+page.svelte', import.meta.url)), 'utf8');
 	it('passes ondismiss to both mounts and hides a dismissed banner', () => {
 		expect(page).toContain("scanBanners.dismiss('upload.banner.reader', '')");
-		expect(page).toContain('scanBanners.dismiss(noLyricsKey, noLyricsFile!)');
+		expect(page).toContain('scanBanners.dismiss(key, arg)');
 		expect(page).toContain("!scanBanners.isDismissed('upload.banner.reader', '')");
-		expect(page).toContain('!scanBanners.isDismissed(noLyricsKey, noLyricsFile)');
+		expect(page).toContain('!scanBanners.isDismissed(key, arg)');
 	});
-	it('resets on an arrival (an upload or a re-read), a clear, and a song switch', () => {
-		expect(page.match(/scanBanners\.reset\(\)/g)).toHaveLength(3);
-		expect(page).toMatch(/noLyricsKey = notice\?\.key \?\? 'upload\.banner\.noLyrics'; scanBanners\.reset\(\);/);
+	/* Which arrivals reset them is `score-arrival.test.ts`'s. */
+	it('resets them where the arrival asks', () => {
+		expect(page).toContain('resetNotices: () => scanBanners.reset()');
 	});
 });

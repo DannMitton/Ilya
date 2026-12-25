@@ -4,7 +4,7 @@
  * Where the reader of a scan gave a garbled word, or left notes with no word, the poem Ilya filled from its library
  * (or the singer pasted) can say what the print most likely shows. This module decides, and only decides. It reads LYRICS
  * and POEM as text, never writes either; its answer is a list of proposals and, for the ones that apply, the LYRICS text
- * they would make (`applyProposals`). The page puts that text through the paths a typed edit takes (`handleInput`), so the
+ * they would make (`applyProposals`). The page puts that text through the paths a typed edit takes (`TextEntry.setLyrics`), so the
  * seats follow by the diff (`score/reseat.ts`: a replaced word takes the notes the old one vacated, an inserted word takes
  * open notes). POEM is never altered (Dann 2026-11-04 10:12 item 3). Same input, same output: Ilya is not AI.
  *

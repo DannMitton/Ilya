@@ -44,7 +44,7 @@ export interface BreakInput {
 export interface BreakHooks {
 	/** The Undo's `push`, with the Lyrics text asked for. */
 	push: (note: UndoNote, options: { inputText: true }) => void;
-	/** `handleInput(text, 'paste')`: the one write that transcribes. */
+	/** `TextEntry.setLyrics`: the one write that transcribes. */
 	write: (text: string) => void;
 	/** `doc.pairings` as it stands NOW, after the transcription has run. */
 	pairings: () => PairingMap;

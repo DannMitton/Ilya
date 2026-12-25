@@ -8,9 +8,8 @@
 	import { isDictionaryReady } from '$lib/dictionary-ready';
 	import { processText, wordGrid } from '$lib/pipeline';
 	import { applyOpenSyllabificationToLines } from '$lib/syllable-utils';
-	import type { LineData, WordStackData, SongMetadata, SyllableOverride } from '$lib/types';
-	import type { UserStressSource } from '$lib/stress-source';
-	import { t, tOrEnglish, type Language } from '$lib/i18n';
+	import type { LineData, WordStackData, SongMetadata } from '$lib/types';
+	import { t, type Language } from '$lib/i18n';
 	import HeaderBar from '$lib/components/HeaderBar.svelte';
 	import WelcomeSheet from '$lib/components/Welcome/WelcomeSheet.svelte';
 	import Drawer from '$lib/components/Drawer/Drawer.svelte';
@@ -32,17 +31,13 @@
 	import { syllableTargetIds } from '$lib/score/sung-notes';
 	import { clearPlacements, placeFromHere, unplacedSlots, type ClearScope, type PlacementNote } from '$lib/score/placement-scope';
 	import type { PlacementControls } from '$lib/score/LoupePlacementRow.svelte';
-	import { applyHeal, healLog, planHeal } from '$lib/score/heal';
-	import { seatedTextDiff } from '$lib/score/seated-text';
 	import { inputViews } from '$lib/text/input-views.svelte'; import { verseLineCount } from '$lib/text/line-ends';
-	import { resetWord } from '$lib/word-reset';
-	import { routePoemPage } from '$lib/text/poem-page';
 	import { sameWords } from '$lib/text/same-words';
-	import { lyricsInPoemLines } from '$lib/text/relining';
 	import { poemOffer } from '$lib/text/poem-offer.svelte'; import { scanBanners } from '$lib/score/scan-banner-state.svelte'; import { LoupeSwipe } from '$lib/score/loupe-swipe.svelte'; import { poemJoin } from '$lib/text/poem-join.svelte'; import { loupePrint } from '$lib/score/loupe-print.svelte'; import { joinDeps } from '$lib/text/poem-join-lend'; import { printDeps } from '$lib/score/loupe-print-wiring'; import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte'; import WordlessHint from '$lib/components/WordlessHint.svelte';
-	import { survivingGlosses } from '$lib/text/gloss-survival'; import { resolvedGlosses, withGlossEditEverywhere } from '$lib/text/gloss-edit'; import { glossesForReading, glossesForTap, stressStep } from '$lib/text/reading-choice'; import { GlossaryStore } from '$lib/text/glossary.svelte';
+	import { resolvedGlosses } from '$lib/text/gloss-edit';
+	import { GlossaryStore } from '$lib/text/glossary.svelte';
 	import { spotInversions } from '$lib/text/spot-choice';
-	import { carryPoemEdit, lyricsTakesPoem, shownWitness, unsetPoemWords, witnessLines, witnessesDiffer } from '$lib/text/witness-lines';
+	import { shownWitness, unsetPoemWords, witnessLines, witnessesDiffer } from '$lib/text/witness-lines';
 	// N.67 step 0: the song document owns the per-song state and is the only
 	// thing that talks to storage. `savePairings` / `loadPairings` are no
 	// longer called from here; the legacy driver writes the same key.
@@ -57,8 +52,6 @@
 	import { StorageNotices } from '$lib/library/storage-notices.svelte';
 	import { SongShelf } from '$lib/library/song-shelf.svelte';
 	import { saveThroughLink, SongExchange } from '$lib/library/song-exchange.svelte';
-	import { hashBytes, fingerprintVocalLine } from '$lib/library/fingerprint';
-	import { weighArrival } from '$lib/library/weigh-arrival';
 	import { syncPageTitle } from '$lib/page-name';
 	import { ACTIVE_TAB_KEY, LANGUAGE_KEY, NOTATION_PREFS_KEY, recall, remember, STRESS_DIACRITICS_KEY } from '$lib/device-store';
 	import { followName, recognize, toRows } from '$lib/library/songs';
@@ -86,6 +79,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		type StudioDocument,
 		type TabId,
 	} from '$lib/destinations';
+	import { ChosenWord } from '$lib/text/chosen-word.svelte';
+	import { TextEntry } from '$lib/text/text-entry.svelte';
+	import { Transcriber } from '$lib/text/transcriber.svelte';
+	import { WordEdits } from '$lib/text/word-edits.svelte';
+	import { ScoreArrival } from '$lib/score/score-arrival.svelte';
+	import { SeatKeeper } from '$lib/score/seat-keeper.svelte';
 	import { INCLUDE_MARKUP_INSIGHTS } from '$lib/wall';
 	import { transpositionRulerState } from '$lib/melody/transposition-ruler-state.svelte';
 	import TempoControl from '$lib/tempo/TempoControl.svelte';
@@ -127,7 +126,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	} from '$lib/components/Drawer/bandState';
 	import MarkupPane from '$lib/melody/MarkupPane.svelte';
 	import InsightsPane from '$lib/insights/InsightsPane.svelte';
-	import { arriveLate, forgetArrivals, nextDrop } from '$lib/score/late-arrival';
+	import { forgetArrivals } from '$lib/score/late-arrival';
 	import { withWaitingNames } from '$lib/score/waiting-names.svelte';
 	import ScoreUploader from '$lib/score/ScoreUploader.svelte';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
@@ -145,31 +144,16 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import AnalysisStation from '$lib/components/Drawer/AnalysisStation.svelte';
 	import Loupe from '$lib/score/Loupe.svelte';
 	import CorrectionSurface from '$lib/score/CorrectionSurface.svelte';
-	import { QUIET_MS, emptyTextNotice, notCyrillic, poemWaitsForPause, transcribeVerdict, type TextArrival } from '$lib/one-action';
+	import { emptyTextNotice, notCyrillic } from '$lib/one-action';
 	import { scrollToAnchor, readingArrival } from '$lib/scroll-to-anchor';
-	import {
-		diffWordGrid,
-		emptyDiff,
-		rekeyByWord,
-		wordKey as keyOfWord,
-		type TextDiff,
-	} from '$lib/text-diff';
-	import { reseatByDiff } from '$lib/score/reseat';
 	import {
 		findCliticFolds,
 		isCliticSeated,
 		readScoreText,
 		seatCliticFolds,
 	} from '$lib/score/clitic-seat';
-	import { rekeySeatsToLines, seatScoreWords } from '$lib/score/score-seat';
 	import { musicPhraseEnds, phraseEndsKey, shouldRerunForPhraseEnds } from '$lib/score/phrase-ends';
-	import { reseatOnReplace } from '$lib/score/replace-seat';
-	import { seatAgain } from '$lib/score/saved-scan-seat';
-	import { shouldFoldOnArrival, shouldSeatFirstTranscription } from '$lib/score/first-seat';
-	import { rekeyOnArrival } from '$lib/score/old-reader-seats';
-	import { seatWaitingScore } from '$lib/score/waiting-seat';
-	import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
-	import { idsOfPlace, pairingsOfPlace, placeOf, placesOf, slotsOfPlace, withLaterExtenders, wordLine, wordLineText, wordScoreFor } from '$lib/score/word-line';
+	import { idsOfPlace, pairingsOfPlace, placeOf, placesOf, slotsOfPlace, wordLineText, wordScoreFor } from '$lib/score/word-line';
 	import { VersePlace } from '$lib/score/verse-place.svelte';
 	import {
 		beatOfEntry,
@@ -186,7 +170,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { CorrectionCursor } from '$lib/score/correction-cursor.svelte';
 	import { gapFollows, gapLine, headerLine, takenLine } from '$lib/score/loupe-readout';
 	import { clickLeavesLoupe, entryTapped } from '$lib/score/page-tap';
-	import { mergeOnUploadObserving, withExtenderMelismas } from '$lib/score/slur-seat';
 	import { LoupePanel } from '$lib/score/loupe-panel.svelte';
 	import { createPressAndHold } from '$lib/score/press-and-hold';
 	import { createCorrectionKeys } from '$lib/score/correction-keys';
@@ -194,10 +177,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { TupletRow } from '$lib/score/tuplet-row.svelte';
 	import { paperSize } from '$lib/paper-size.svelte';
 	import { pitchLabel } from '$lib/voice/note-picker';
-	import { scanNotice, readerNoticeKey, otherLinesKey, type IngestedScore, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
+	import { readerNoticeKey, otherLinesKey, type IngestedScore } from '$lib/score/ingestion/ingest';
 	import { bundleForVerse, type LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 	import { storedWithReading } from '$lib/omr/restore';
-	import type { KeptReading } from '$lib/library/kept-reading';
 	import { isReadScan, type ParsedScore } from '@ilya/score-parser';
 	import { lineWithGraceStops } from '$lib/score/grace-layer';
 	import { heldMeasureReads } from '$lib/score/held-measure';
@@ -250,11 +232,82 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			opened?.loaded ?? { record: emptySongRecord(LEGACY_SONG_ID, new Date().toISOString()) },
 		),
 	);
-	// Pipeline state
-	let lines = $state<LineData[]>([]);
-	let transcribeError = $state('');
-	let selectedWord = $state<WordStackData | null>(null);
-	let lastFocusedWord = $state<{ line: number; word: number } | null>(null);
+	const questions = new Questions();
+	const chosen = new ChosenWord();
+
+	const transcriber: Transcriber = new Transcriber({
+		doc: () => doc,
+		language: () => language,
+		dictionaryReady: () => isDictionaryReady(loaderState),
+		phraseEnds: () => phraseEnds,
+		starting: () => (chosen.word = null),
+		// On words that the score lent, the chosen one is found in their own lines, which are made again already.
+		drawn: (made) => chosen.reread(shown === 'poem' ? poemLines : made.length > 0 ? made : derivedLines),
+		seat: (first) => seats.follow(first),
+	});
+	/** Lyrics, transcribed. */
+	const lines = $derived(transcriber.lines);
+
+	const seats: SeatKeeper = new SeatKeeper({
+		doc: () => doc,
+		score: () => ingestedScore,
+		lines: () => transcriber.lines,
+		transcribedText: () => transcriber.text,
+		slots: () => slotQueue,
+		notes: () => eventIds,
+		scoreText: () => scoreText,
+		seated: () => poemJoin.retry(),
+		layInPoemLines: () => entry.layInPoemLines('paste'),
+	});
+
+	const entry: TextEntry = new TextEntry(transcriber, chosen, questions, {
+		doc: () => doc,
+		language: () => language,
+		derivedPoem: () => derivedPoem,
+		scoreText: () => scoreText,
+		wordlessScore: () => arrival.notice !== null && ingestedScore !== null,
+		switching: () => shelf.switching,
+		nameSong: nameIfUnnamed,
+	});
+
+	const edits = new WordEdits(chosen, {
+		doc: () => doc,
+		language: () => language,
+		shown: () => shown,
+		lines: () => textLines,
+		reconstitution: () => notationPrefs.reconstitution,
+		claimScoreWords: () => entry.claimScoreWords(),
+		soundChanged: () => (shown === 'lyrics' ? transcriber.run() : chosen.reread(poemLines)),
+	});
+
+	const arrival: ScoreArrival = new ScoreArrival(seats, questions, {
+		doc: () => doc,
+		language: () => language,
+		lines: () => transcriber.lines,
+		transcribeNow: () => transcriber.flush(),
+		setLyrics: (text) => entry.setLyrics(text),
+		layInPoemLines: () => entry.layInPoemLines('paste'),
+		wordsArrived(text) {
+			inputViews.land('lyrics', doc.publishedPoem.trim() === '');
+			void poemOffer.offer(text);
+		},
+		poemArrived: (text, where) => entry.poemPage(text, where),
+		fillHeader: (score) =>
+			commitMetadataState(onScoreIngested({ metadata: doc.metadata, fromScore: doc.fromScoreFields }, score.result.score.workMetadata)),
+		scanArrived: ({ file, reading }) => {
+			if (reading.bands) loupePrint.dropped(doc.id, file, reading.bands);
+		},
+		arrived: () => loupePrint.arrived(),
+		resetNotices: () => scanBanners.reset(),
+		switching: () => shelf.switching,
+		async recognize(fingerprint) {
+			const found = await recognize(library.plural, fingerprint, doc.id);
+			return toRows(found.slice(0, 1), t('songs.untitled', language)).map((song) => ({ song, label: song.label }));
+		},
+		openSong: (id) => void shelf.open(id),
+		exportSong: () => void exchange.export([doc.id]),
+	});
+	const ingestedScore = $derived(arrival.score);
 	// Drawer state
 	/**
 	 * PHONE ONLY: whether the drawer is up. N.108 increment 1a.
@@ -321,18 +374,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const activeTab = $derived(tabIdFor({ destination, studioDocument }));
 	/** The voice the drawer is working on. VOICE owns the stored voices and writes this; the page and its documents read it. */
 	let voice = $state<ActiveVoice>(NO_VOICE);
-	// The most recently ingested score from the score uploader. Live wiring
-	// (handover v35 §E.7) connects this into the renderer and analysis path.
-	let ingestedScore = $state<IngestedScore | null>(null);
-	// N.67 step 3: placements whose note the newly uploaded score does not
-	// contain. Kept, reported, never dropped. Cleared by the next upload.
-	let orphanedCount = $state(0);
-	// N.55b: the N.55a courtesy notice's file name. The pairing map itself is
-	// `doc.pairings` now, and the save still does not swallow its exception:
-	// `doc.saveFailure` and `doc.loadFailure` carry the reason the whole song
-	// save or load reported, and the drawer shows it exactly as before.
-	// French ratified by Dann, 2026-08-14.
-	let noLyricsFile = $state<string | null>(null), noLyricsKey = $state<ScanNoticeKey>('upload.banner.noLyrics'); // row 95: a scan is not a file; brief r5 step 2: or a scan read in part, and then noLyricsFile holds the unread bars
 	/* THE QUEUE, AND WHERE IT COMES FROM WHEN THE SINGER HAS TYPED NOTHING.
 
 	   N.111 increment 3, ruled by Dann 2026-09-04: on a lyric-bearing score the
@@ -391,7 +432,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   at startup, which keeps the 2026-09-14 reason for not filling on a
 	   restore (`applyArrival`), and CONTRACT §6 holds.
 
-	   THE SINGER'S FIRST ACT MAKES IT THEIRS (`claimDerivedPoem`) on a song
+	   THE SINGER'S FIRST ACT MAKES IT THEIRS (`claimScoreWords`) on a song
 	   with no stored placement: typing in the box, or a stress, ё, or gloss
 	   change on Text, first writes the score's words into the box exactly as
 	   an upload does, then applies the act. From then on it is an ordinary
@@ -431,19 +472,15 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	$effect(() => doc.syncLyricsMarks(derivedPoem)); // Lyrics that come from the score: their marks are applied once those words are known
 	const shownText = $derived(shown === 'poem' ? doc.publishedPoem : shownPoem);
 	const shownEdits = $derived(shown === 'poem' ? doc.publishedGlosses : doc.glossOverrides);
-	/* ROW 172, STEP 1 (the quiet pause for Poem). While a Poem is typed key by key, Text keeps the poem as it stood when
-	   the keys began (`settledPoem`), and takes the typed one when the one quiet timer fires (`settlePoem`, below). `null`
-	   means "follow the live poem", so every path that writes `doc.publishedPoem` without a typed key needs no change here. */
-	let settledPoem = $state<string | null>(null);
 	const poemLines = $derived(
-		shown === 'poem' && isDictionaryReady(loaderState) ? (void loaderState.homographsReady, witnessLines(settledPoem ?? doc.publishedPoem, language, poemMarks)) : [], // read again once the late homograph tier lands
+		shown === 'poem' && isDictionaryReady(loaderState) ? (void loaderState.homographsReady, witnessLines(transcriber.settledPoem ?? doc.publishedPoem, language, poemMarks)) : [], // read again once the late homograph tier lands
 	);
 	/* A saved stress on a homograph (замо́к) must print its own gloss after a reload: the first transcription runs before the homograph tier lands, so run once more when it does. */
-	$effect(() => { if (loaderState.homographsReady) untrack(() => { if (lyricsMarks.stress.size > 0 && lines.length > 0) runPipeline(); }); });
-	const mutedWords = $derived(shown === 'poem' && lyricsHas ? unsetPoemWords(shownPoem, settledPoem ?? doc.publishedPoem, poemLines) : new Set<string>());
+	$effect(() => { if (loaderState.homographsReady) untrack(() => { if (lyricsMarks.stress.size > 0 && lines.length > 0) transcriber.run(); }); });
+	const mutedWords = $derived(shown === 'poem' && lyricsHas ? unsetPoemWords(shownPoem, transcriber.settledPoem ?? doc.publishedPoem, poemLines) : new Set<string>());
 	$effect(() => {
 		void shown;
-		untrack(() => { selectedWord = null; lastFocusedWord = null; });
+		untrack(() => (chosen.word = null));
 	});
 	/** What Text shows: the shown witness's transcription. */
 	const textLines = $derived(notCyrillic(shownText) ? [] : shown === 'poem' ? poemLines : lines.length > 0 ? lines : derivedLines);
@@ -600,7 +637,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (!next) return;
 		pushUndo({ kind: 'text', key: 'loupe.undo.cleared' });
 		doc.pairings = next;
-		if (scope === 'all') orphanedCount = 0;
+		if (scope === 'all') seats.orphaned = 0;
 	}
 
 	/**
@@ -618,20 +655,16 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 */
 	function handlePlaceFromHere(): void {
 		if (!ingestedScore || !selectedEventId) return;
-		flushText();
-		const parsed = wordsOf(ingestedScore.result.score);
+		transcriber.flush();
 		let next: PairingMap | null;
-		if (scoreText !== '' && sameWords(doc.inputText, scoreText)) {
-			const seated = seatScoreWords(parsed, doc.pairings, lines);
-			next = seated.seated > 0 ? rekeySeatsToLines(seatCliticFolds(parsed, seated.map), lines).map : null;
-		} else {
+		if (seats.holdsScoreWords) next = seats.openNotesFromScore(ingestedScore);
+		else {
 			const placed = placeFromHere(doc.pairings, placementNotes, wordNote, slotQueue);
-			next = placed && seatCliticFolds(parsed, placed);
+			next = placed && seatCliticFolds(wordsOf(ingestedScore.result.score), placed);
 		}
 		if (!next) return;
 		pushUndo({ kind: 'text', key: 'loupe.undo.placedFromHere' });
-		/* N.160 step 3. The seats now describe the text just transcribed. */
-		doc.seatedText = transcribedText ?? doc.inputText;
+		seats.describesCurrentText();
 		doc.pairings = next;
 	}
 
@@ -801,7 +834,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   stays here is what the page owns: which state an entry saves, and the
 	   order it is written back in. The three names below are the ones every
 	   verb, prop, and comment in this file already uses. */
-	const undoHistory = createUndoHistory(() => doc, stationCursor, (text) => handleInput(text, 'paste'));
+	const undoHistory = createUndoHistory(() => doc, stationCursor, entry.setLyrics);
 	const { push: pushUndo, undo: handleUndo, redo: handleRedo } = undoHistory;
 
 	/* ── THE VERBS, and the readings of the taken entry they act on, live in
@@ -1068,7 +1101,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		canFromHere: selectedEventId !== null && unplacedSlots(slotQueue, doc.pairings).length > 0,
 		break: breakControl(
 			{ text: doc.inputText, lines, slots: slotQueue, pairings: doc.pairings, selectedEventId: wordNote, targetIds: eventIds },
-			{ push: pushUndo, write: (text) => handleInput(text, 'paste'), pairings: () => doc.pairings, select: (id) => setCursor({ kind: 'entry', id: versePlace.take(id) }) },
+			{ push: pushUndo, write: entry.setLyrics, pairings: () => doc.pairings, select: (id) => setCursor({ kind: 'entry', id: versePlace.take(id) }) },
 		),
 	});
 
@@ -1321,7 +1354,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}, 150);
 	}
 	// Derived
-	const showInspector = $derived(selectedWord !== null);
+	const showInspector = $derived(chosen.word !== null);
 	// Reading mode means the long-form reading tabs. Markup is a
 	// paper-on-desk gallery like Transcription (Dann's consistency ruling,
 	// 2026-07-12): its page sits exactly where the transcription page
@@ -1341,7 +1374,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   widen a reading drawer. MEASURED both ways; the numbers are in the
 	   ship-two memo. */
 	const drawerWidth = $derived(
-		destination === 'studio' && selectedWord ? calculateDrawerWidth(selectedWord, innerWidth.current) : DRAWER_WIDTH
+		destination === 'studio' && chosen.word ? calculateDrawerWidth(chosen.word, innerWidth.current) : DRAWER_WIDTH
 	);
 	/* WHAT THE LOUPE MUST STAND CLEAR OF, on each modality.
 
@@ -1466,282 +1499,16 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			syllableOverrides: lyricsMarks.syllables,
 		}),
 	);
-	function runPipeline() {
-		transcribeError = '';
-		try {
-			const result = processText(doc.inputText, {
-				language,
-				userStressOverrides: lyricsMarks.stress.size > 0 ? lyricsMarks.stress : undefined,
-				yoToggles: lyricsMarks.yo.size > 0 ? lyricsMarks.yo : undefined,
-				rhymeSetAside: lyricsMarks.rhyme,
-				phraseEnds,
-			});
-			lines = result;
-			// Update selected word to reflect new pipeline results
-			if (selectedWord) {
-				// The Poem's word is read from the Poem. On a derived poem the selection lives
-				// in `derivedLines`, already recomputed from the marks this run was asked for.
-				const from = shown === 'poem' ? poemLines : result.length > 0 ? result : derivedLines;
-				const newWord = from[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
-				if (newWord) selectedWord = newWord;
-			}
-		} catch (e: unknown) {
-			transcribeError = e instanceof Error ? e.message : String(e);
-			console.error('[Ilya] Transcription error:', e);
-		}
-	}
-	/**
-	 * What a fresh transcription clears, which is nothing keyed to a word.
-	 *
-	 * N.112 SPLIT THIS OUT OF `resetSessionState`. Before it, a transcription
-	 * and a Clear dropped the same list, because a transcription could not
-	 * carry a word-keyed mark across an edit and a Clear does not want to. Now
-	 * they differ: the marks FOLLOW the word (`carryOverridesAcross`), and only
-	 * these three go, because none of them names a word. The error belongs to
-	 * the run that is starting, and the selection and the focus memory point at
-	 * a `WordStackData` that `runPipeline` is about to replace.
-	 */
-	function resetTranscriptionView() {
-		transcribeError = '';
-		selectedWord = null;
-		lastFocusedWord = null;
-	}
-	/**
-	 * The per-SESSION state, which is not the song, and Lyrics' word marks, which are (a Clear drops them, saved as dropped;
-	 * a switch brings the new song's own, `doc.lyricsMarks`). TWO CALLERS SINCE N.112: Clear and the song switch.
-	 * `transcribedGrid` GOES WITH THEM: an empty grid is how `transcribeText` says "there is no previous text", and one left
-	 * standing across a song switch would diff the incoming poem against the outgoing one.
-	 */
-	function resetSessionState() {
-		resetTranscriptionView();
-		setCursor(null); // the outgoing song's note
+	/** What belongs to the words on the page and not to the song: the chosen word, the taken note, and Lyrics' marks. */
+	function forgetWords() {
+		chosen.word = null;
+		setCursor(null);
 		lyricsMarks.clear();
-		transcribedGrid = [];
 	}
-	/**
-	 * The poem in the field, transcribed, and nothing else.
-	 *
-	 * N.108-5 LIFTED THIS OUT OF `handleTranscribe`, because after Dann's
-	 * ruling of 2026-09-04 three callers ran it and only one of them was a
-	 * button press: the button, an arriving score, and the dictionary
-	 * finishing its load after a boot that found a poem and a score together.
-	 * What stayed behind in `handleTranscribe` was everything the singer's
-	 * own press was entitled to do and an implicit run was not: the breath,
-	 * the console record, and the focus move onto the first word.
-	 *
-	 * N.145, 2026-09-16: TRANSCRIBE AND FIT IS REMOVED. Dann: *"yes, remove
-	 * the button."* `handleTranscribe` went with it, breath, console record,
-	 * focus move and all; every call here is now implicit (a paste or a
-	 * drop, a typing pause, an arriving score, the dictionary landing at
-	 * boot) or Cmd+Enter in the intake field, which now calls `flushText`
-	 * directly rather than a button handler.
-	 *
-	 * N.57: glosses are deliberately NOT wiped here. `runPipeline()` rebuilds
-	 * `lines`, then `keepSurvivingGlosses()` drops only the ones whose word
-	 * moved. The Guide has promised this since before it was true.
-	 */
-	function transcribeText(): void {
-		/* THE TEXT IS RECORDED FIRST, so a `runPipeline` that throws still
-		   counts as having read this text and the join does not sit in a loop
-		   re-running a poem the pipeline cannot take. `transcribeError` is
-		   what a singer sees in that case, and it already is. */
-		transcribedText = doc.inputText;
-		cancelQuietTimer();
-		/* N.112. THE OVERRIDES FOLLOW THE WORD, and this REPLACES N.108-5's
-		   reset, which that memo named as a cost in the same breath it shipped
-		   it: the keys are positional, so an edit that adds or removes a word
-		   slid every later position, a kept override landed on a word the
-		   singer never marked, and between losing a mark and printing a wrong
-		   one N.108-5 chose to lose the mark. The diff gives the position a way
-		   to MOVE, so neither happens.
-
-		   THE DIFF IS COMPUTED BEFORE `runPipeline`, not after, and the order
-		   is the rule rather than a preference. `runPipeline` passes
-		   `userStressOverrides` and `yoToggles` straight into `processText`, so
-		   an override still holding its old key would be applied at the wrong
-		   word on this very run. Re-key first, then transcribe once.
-
-		   ONE GRID DIFFED, ONE PIPELINE RUN. The alternative was to transcribe
-		   with no overrides, diff the result, re-key, and transcribe again,
-		   which is two engine passes on every typing pause. `wordGrid` is the
-		   pipeline's step 1 alone, lifted so this can ask what the words are
-		   without asking what they sound like. */
-		resetTranscriptionView();
-		const prevGrid = transcribedGrid;
-		const nextGrid = wordGrid(doc.inputText);
-		const diff = prevGrid.length === 0 ? emptyDiff() : diffWordGrid(prevGrid, nextGrid);
-		transcribedGrid = nextGrid;
-		/* ROW 184 (WORD MARKS): THE MARKS FOLLOW THE GRID THEY KEY TO (`doc.lyricsMarksGrid`: the stored text's at load), so a first transcription after a load still moves them. */
-		lyricsMarks.carry(doc.lyricsMarksGrid.length ? diffWordGrid(doc.lyricsMarksGrid, nextGrid) : emptyDiff()); doc.lyricsMarksGrid = nextGrid;
-		carryOverridesAcross(diff);
-		runPipeline();
-		/* N.160 STEP 3. THE SEATS DIFF AGAINST THE SEATED TEXT, not against the
-		   session's grid. `transcribedGrid` keeps its other job, above: carrying
-		   the session's stress, ё, and boundary marks, which a Clear drops on
-		   purpose. The seats outlive a Clear, a reload, and a song switch, so
-		   the text they describe has to outlive them too, and it is stored
-		   (`doc.seatedText`). Before this, all three emptied the grid and the
-		   first transcription after them moved nothing: the freeze
-		   (`memo-n160b-the-approach_r1_2026-09-21.md` s0).
-
-		   THE RE-SEAT IS STILL HANDED THE BEFORE GRID, now the seated text's. It
-		   needs the poem the seats were made against, so it can tell a seat
-		   that describes THIS poem from one made from the score's own words or
-		   carried in from another song. Walk defect on `b191867`, memo §9. */
-		const seated = seatedTextDiff(doc.seatedText, doc.inputText);
-		const followed = reseatAcross(seated.diff, seated.before);
-		/* THE HEAL, once per session of a song: a load, a switch, or a Clear.
-		   It repairs only seats whose address still fails AFTER the exact
-		   re-seat, which are seats frozen before the seated text existed. */
-		if (prevGrid.length === 0) healFrozenSeats();
-		/* The seated text advances only when the seats could follow the text.
-		   With no score attached the re-seat cannot run, so a song that still
-		   holds seats keeps the older text, and the next transcription with the
-		   score present diffs from it. */
-		if (followed) doc.seatedText = doc.inputText; poemJoin.retry(); // a join asked for before this transcription existed
-		/* N.134. A SCORE'S SEAT THAT ARRIVED BEFORE THE DICTIONARY is spent here,
-		   now that `lines` is this poem's. See `scoreSeatWaiting`. */
-		if (scoreSeatWaiting) {
-			const waiting = scoreSeatWaiting;
-			scoreSeatWaiting = null;
-			if (
-				waiting === ingestedScore &&
-				lines.length > 0 &&
-				sameWords(doc.inputText, wordLineText(wordsOf(waiting.result.score)))
-			) {
-				/* N.161b. NOT `seatFilledPoem`: the singer can place by hand
-				   while the dictionary loads, and its fold would rewrite them.
-				   `seatWaitingScore` fills empty notes only, and folds only a
-				   map with no syllable in it (`waiting-seat.ts`). */
-				doc.pairings = seatWaitingScore(wordsOf(waiting.result.score), doc.pairings, lines);
-				queueMicrotask(() => adoptPoemLines('paste')); // after this run ends, never inside it
-			}
-		}
-		/* N.145, "close the gap." A first transcription diffs as unchanged
-		   (`diff` above, from `emptyDiff()`), so `reseatAcross` never runs for
-		   it: before this block, a score already attached and still wholly
-		   unplaced never got a seat at all once its poem finally arrived.
-		   `shouldSeatFirstTranscription` (`first-seat.ts`) is the guard: it
-		   refuses once any note already carries a syllable, by hand, by the
-		   arrival's own fold (which is why the `scoreSeatWaiting` block just
-		   above cannot share this guard, `waiting-seat.ts`), by that block,
-		   or by `reseatAcross` itself, so
-		   a later edit is never swept back through here. Mirrors
-		   `applyArrival`'s own seat for the reverse arrival order:
-		   `mergeOnUpload` for a wordless score (its own `firstPass`),
-		   `seatFilledPoem` (N.144) where the field still holds the score's own
-		   words verbatim. */
-		if (ingestedScore && shouldSeatFirstTranscription(doc.pairings, true)) {
-			const parsed = wordsOf(ingestedScore.result.score);
-			if (scoreText !== '' && sameWords(doc.inputText, scoreText)) {
-				seatFilledPoem(ingestedScore);
-			} else {
-				const noLyrics = ingestedScore.result.warnings.some((w) => w.code === 'no-lyrics-found');
-				const merged = mergeOnUploadObserving(doc.pairings, parsed.vocalLine, buildSlotQueue(lines), noLyrics);
-				doc.pairings = seatCliticFolds(parsed, merged.map);
-			}
-			orphanedCount = 0;
-		}
-		/* N.57's anchor check STAYS, and it is now a second gate rather than
-		   the mechanism. The diff has already moved every gloss whose word
-		   survived; this drops any whose anchor no longer matches the word now
-		   standing at its key, which is the case a diff cannot see because it
-		   compares the poem to the poem and the anchor records what the gloss
-		   was WRITTEN for. Belt and brace, and the brace is cheap. */
-		keepSurvivingGlosses();
-	}
-
-	/**
-	 * Carry every word-keyed override across a text edit. N.112, increment 1.
-	 *
-	 * THE GLOSSES, here; Lyrics' word marks are carried by `transcribeText` from the grid they key to (row 184 (word marks)). The rule
-	 * lives in `text-diff.ts`. What is not keyed on a word is `resetTranscriptionView`'s.
-	 */
-	function carryOverridesAcross(diff: TextDiff): void {
-		if (diff.unchanged) return;
-		doc.glossOverrides = rekeyByWord(doc.glossOverrides, diff);
-		doc.glossAnchors = rekeyByWord(doc.glossAnchors, diff);
-	}
-
-	/**
-	 * Carry the SCORE's seats across a text edit. N.112, increment 2.
-	 *
-	 * IT RUNS AFTER `runPipeline`, and it must: `slotQueue` reads `lines`, so
-	 * the seats have to be re-originated against the queue the new text
-	 * produces rather than the one it replaced.
-	 *
-	 * IT IS WRITTEN INTO `doc.pairings`, which is the one place in this file
-	 * that writes the singer's own record from a derived value, and it is the
-	 * exception CONTRACT §6 leaves room for rather than a breach of it: a seat
-	 * is a DECISION about the score, the singer's edit has moved the word that
-	 * decision was about, and the moved seat is the decision restated, not a
-	 * cached derivation. `shownPairings` remains projected and unstored.
-	 *
-	 * NOTHING RUNS WITHOUT A SCORE. With no `ingestedScore` there are no notes
-	 * to seat onto, `eventIds` is empty, and the pass would be a no-op that
-	 * still wrote the map.
-	 *
-	 * THE CLITIC SEAT DOES NOT RUN HERE (N.161). It ran here until 2026-09-21,
-	 * but the fold reads the score alone, never the poem (`findCliticFolds`):
-	 * deleting the host word vacated its note, the fold then rewrote the whole
-	 * run from the score's own words, and the deleted word came back on the
-	 * page. The fold runs only where placements are built from nothing: Start
-	 * over, a first transcription, the score's own seat, and an arrival onto
-	 * a map with no syllable in it.
-	 */
-	function reseatAcross(diff: TextDiff, before: readonly (readonly string[])[]): boolean {
-		if (diff.unchanged) return true;
-		if (!ingestedScore) {
-			// N.160 step 3: whether the seats now describe the new text, which
-			// with no score to re-seat on is true only when there are none.
-			return !Object.values(doc.pairings).some((p) => p.kind === 'syllable');
-		}
-		doc.pairings = reseatByDiff(doc.pairings, eventIds, slotQueue, diff, before).map;
-		return true;
-	}
-
-	/**
-	 * N.160 STEP 3, THE HEAL THAT WRITES. `heal.ts` works out, seat by seat,
-	 * how each seat whose address fails would find its word in this poem, and
-	 * this writes the ones found by the anchor or the joined-run rule under
-	 * the guard. A rejected or unfound seat is left exactly as it is, and it
-	 * is counted (the safety rule, `OPEN.md` s N.160).
-	 *
-	 * It writes `doc.pairings` ONLY where it repaired a seat, so a song with
-	 * nothing to repair is never saved by it, and every write it makes is
-	 * logged per song (`healLog`), so a repair can be told from a corruption
-	 * without a diff.
-	 *
-	 * No clitic re-seat follows it, unlike `reseatAcross`: the heal writes the
-	 * seats it found and nothing else.
-	 */
-	function healFrozenSeats(): void {
-		if (!ingestedScore || eventIds.length === 0) return;
-		const plan = planHeal(doc.pairings, lines, eventIds);
-		const { map, wrote } = applyHeal(doc.pairings, plan, lines);
-		if (wrote.length === 0) return;
-		doc.pairings = map;
-		for (const line of healLog(doc.id, plan, wrote)) console.info(line);
-	}
-
-	/* N.108-5's `handleTranscribe` IS REMOVED, 2026-09-16 (N.145): Dann,
-	   "yes, remove the button." It ran `transcribeText()`, accepted a score
-	   standing at Continue (`uploaderEl?.acceptWaiting()`, also removed, see
-	   `ScoreUploader.svelte`'s `announceArrival`), and then, only for an
-	   explicit press, the breath-in animation, a console record of the
-	   transcription, and a focus move onto the first word. All three of
-	   those went with it; nothing replaces them, and `transcribeText()`
-	   alone now carries every call this function used to route through it. */
 	function handleClear() {
 		doc.inputText = '';
-		lines = [];
-		/* N.108-5. THE JOIN IS TOLD, or a cleared field would still be
-		   remembered as transcribed and a pending pause would fire over a poem
-		   that is gone. */
-		transcribedText = null;
-		cancelQuietTimer();
-		transcribeWhenDictionaryReady = false;
-		resetSessionState();
+		transcriber.forget();
+		forgetWords();
 		doc.glossOverrides = new Map();
 		doc.glossAnchors = new Map();
 		// The document writes the cleared poem and the cleared glosses itself.
@@ -1766,9 +1533,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * cleared score home again.
 	 */
 	function handleClearScore(): void {
-		ingestedScore = null;
-		noLyricsFile = null; scanBanners.reset();
-		orphanedCount = 0;
+		arrival.clear();
 		restoreSource = null;
 		doc.detachSource();
 		/* THE HEADER FIELDS GO WITH THE SCORE. RULED BY DANN 2026-09-03 on his
@@ -1797,8 +1562,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	$effect(() => syncPageTitle(doc, activeTab, language)); // row 137: the tab's title is the page's name (page-name.ts)
 	function handleWordClick(word: WordStackData) {
-		selectedWord = word;
-		lastFocusedWord = { line: word.lineIndex, word: word.wordIndex };
+		chosen.word = word;
 		/* Raise the drawer when a word is clicked, so the Analysis station has
 		   somewhere to appear. PHONE ONLY: on the desk it is already up, and
 		   `drawerRaised` is not read there. This is the same behaviour the
@@ -1842,594 +1606,29 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		lyricsMarks.syllables = new Map();
 		poemMarks.syllables = new Map();
 	}
-	/* The inspector's tools work on the SHOWN witness's marks (`marks`), keyed by
-	   the word Text shows. A mark that changes the sound re-runs the shown text:
-	   Lyrics through `runPipeline`, the poem through its derived lines, from
-	   which the selected word is read afresh. */
-	const selectedKey = () => keyOfWord(selectedWord!.lineIndex, selectedWord!.wordIndex);
-	const selectedWordKey = $derived(selectedWord ? keyOfWord(selectedWord.lineIndex, selectedWord.wordIndex) : null); // the page and the reading view mark the same word (lane 164)
-	function rerunShown(): void {
-		if (shown === 'lyrics') return runPipeline();
-		const word = selectedWord && poemLines[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
-		if (word) selectedWord = word;
-	}
-	// Toggle spot reconstitution for the currently selected word
-	function handleSpotReconToggle() {
-		if (selectedWord) marks.toggleSpot(selectedKey(), notationPrefs.reconstitution);
-	}
-	// The Stage reading box: set the shown word's -кий rhyme reading aside, or put it back
-	function handleRhymeToggle() {
-		if (!selectedWord) return;
-		claimDerivedPoem();
-		if (!selectedWord) return;
-		marks.toggleRhyme(selectedKey());
-		rerunShown();
-	}
-	// The song's gloss maps, for the text shown (lyrics or poem), and a write back to them.
-	const songGlosses = (): [typeof doc.glossOverrides, typeof doc.glossAnchors] => shown === 'poem' ? [doc.publishedGlosses, doc.publishedGlossAnchors] : [doc.glossOverrides, doc.glossAnchors];
-	const setSongGlosses = (next: ReturnType<typeof songGlosses>) => { if (shown === 'poem') [doc.publishedGlosses, doc.publishedGlossAnchors] = next; else [doc.glossOverrides, doc.glossAnchors] = next; };
-	function handleStressAssign(...[syllableIndex, source]: [number, UserStressSource] | [null]) { // null: back to the dictionary's stress
-		if (selectedWord) claimDerivedPoem();
-		if (!selectedWord) return;
-		setSongGlosses(glossesForReading(...songGlosses(), selectedKey(), selectedWord, syllableIndex)); // a chosen meaning goes with its reading
-		if (syllableIndex === null) marks.revertStress(selectedKey());
-		else marks.assignStress(selectedKey(), selectedWord, syllableIndex, source);
-		rerunShown();
-	}
-	function handleReading(index: number, meaning?: string, glossaryText?: string) { // lanes 181 and 183, `text/reading-choice.ts`
-		if (selectedWord) claimDerivedPoem();
-		if (!selectedWord) return;
-		const step = stressStep(selectedWord, index, meaning !== undefined);
-		setSongGlosses(glossesForTap(...songGlosses(), selectedKey(), selectedWord, index, language, meaning, glossaryText));
-		if (step === 'none') return;
-		if (step === 'revert') marks.revertStress(selectedKey());
-		else marks.assignStress(selectedKey(), selectedWord, selectedWord.allDictEntries![index].s!, 'user-dictionary');
-		rerunShown();
-	}
-	// ── Character-level ё toggle handler ─────────────────────────
-	function handleYoCharToggle(charIndex: number, source: UserStressSource | null) {
-		if (!selectedWord) return;
-		claimDerivedPoem();
-		if (!selectedWord) return;
-		marks.toggleYo(`${selectedKey()}-${charIndex}`, source, /ё/i.test([...selectedWord.cleanWord][charIndex] ?? '') ? 'е' : 'ё');
-		rerunShown();
-	}
-	// ── Per-word syllable override handler, and its removal (a null override) ──
-	function handleSyllableOverride(lineIndex: number, wordIndex: number, override: SyllableOverride | null) {
-		marks.setSyllable(keyOfWord(lineIndex, wordIndex), override);
-	}
-	// ── Per-word gloss override handler ───────────────────────────
-	function handleGlossOverride(gloss: string | null) {
-		if (!selectedWord) return;
-		claimDerivedPoem();
-		if (!selectedWord) return;
-		setSongGlosses(withGlossEditEverywhere(...songGlosses(), textLines, selectedKey(), language, gloss, selectedWord.cleanWord)); // ROW 179: in the language shown (`text/gloss-edit.ts`); walk 5: everywhere
-	}
-	// ---- N.57: gloss persistence and the survival guard (`text/gloss-survival.ts`) ----
-	// The gloss rows are assembled and written by the library now (`library.ts`, `recordFromFields`): assigning the maps is the save.
-	function keepSurvivingGlosses() {
-		const kept = survivingGlosses(doc.glossOverrides, doc.glossAnchors, lines);
-		if (kept) [doc.glossOverrides, doc.glossAnchors] = kept;
-	}
-	// ── Per-word reset: clear all overrides for the selected word ──
-	function handleReset() {
-		if (!selectedWord) return;
-		const [glosses, anchors] = songGlosses();
-		const r = resetWord(selectedKey(), {
-			stress: marks.stress, yo: marks.yo, syllables: marks.syllables, spot: marks.spot, rhyme: marks.rhyme,
-			glosses, anchors,
-		});
-		if (r.stress) marks.stress = r.stress;
-		if (r.yo) marks.yo = r.yo;
-		if (r.syllables) marks.syllables = r.syllables;
-		if (r.spot) marks.spot = r.spot;
-		if (r.rhyme) marks.rhyme = r.rhyme;
-		if (r.glosses && r.anchors) setSongGlosses([r.glosses, r.anchors]);
-		if (r.pipeline) rerunShown();
-	}
-	/**
-	 * The one field changed.
-	 *
-	 * N.108-5, RULED BY DANN 2026-09-07. `how` is the field's own reading of
-	 * the `InputEvent`: a paste transcribes at once, a keystroke after the
-	 * quiet pause. It defaults to `paste` because the other callers are a
-	 * poem read out of a PDF or a photograph, which arrive whole, the way a
-	 * paste does.
-	 *
-	 * N.134 added a fourth caller that arrives whole the same way: a score's
-	 * own underlay filling an empty box, from `applyArrival`.
-	 */
-	/**
-	 * THE SINGER'S FIRST ACT ON A DERIVED POEM MAKES IT THEIRS. The score's
-	 * words go into the box exactly as an upload puts them there: `handleInput`,
-	 * whose transcription seats them through `seatFilledPoem` when, and only
-	 * when, no note carries a syllable yet (`shouldSeatFirstTranscription`,
-	 * N.145).
-	 *
-	 * A SONG THAT ALREADY STORES ANY PLACEMENT IS NOT CLAIMED. DESK DEFAULT
-	 * 2026-09-24, after two walk tests on Without Sun no. 1, whose seats were
-	 * made against a different poem: writing the poem let the transcription
-	 * move 79 of 96 seats, and keeping the map through the act only deferred
-	 * the move to the next load, where N.160's heal re-addresses them. So on
-	 * such a song no poem is written. A stress or ё change applies to the
-	 * derived transcription as session state, which is what those marks are
-	 * on any poem (`resetSessionState`); a gloss is stored as on any poem.
-	 * N.160's heal is untouched. Typing in the box is the singer writing
-	 * their own poem, and writes it as it always has.
-	 *
-	 * THE SELECTION IS CARRIED ACROSS. The transcription replaces every
-	 * `WordStackData`, and the act that follows names the selected word, so
-	 * the same position is picked up from the poem's own lines. The two
-	 * transcriptions are one text under one set of options, so the position
-	 * names the same word.
-	 */
-	function claimDerivedPoem(): void {
-		if (derivedPoem === '') return;
-		if (Object.keys(doc.pairings).length > 0) return;
-		const at = selectedWord ? { line: selectedWord.lineIndex, word: selectedWord.wordIndex } : null;
-		handleInput(derivedPoem);
-		if (at) {
-			selectedWord = lines[at.line]?.words?.[at.word] ?? null;
-			if (selectedWord) lastFocusedWord = at;
-		}
-	}
+	poemOffer.attach({ doc: () => doc, library: poemLibrary, put: entry.editPoem, setLyrics: entry.setLyrics, laid: { get: () => entry.lastLaid, set: (v) => (entry.lastLaid = v) }, metadata: { get: () => doc.metadata, set: (m) => handleMetadataChange(m) } });
+	poemJoin.attach(joinDeps({ doc: () => doc, setLyrics: entry.setLyrics, ingested: () => ingestedScore, scoreText: () => scoreText, lines: () => transcriber.lines, pairings: () => doc.pairings, ready: () => !loaderState.isLoading && loaderState.entryCount > 0, hasScan: () => loupePrint.hasScan() }));
+	loupePrint.attach(printDeps({ songId: () => doc.id, ingested: () => ingestedScore, stored: () => restoreSource, line: () => layer.preLine, readingLabel: (l) => layer.readingLabelOfLabel(l), markupOn: INCLUDE_MARKUP_INSIGHTS, show: (id) => { handleTabChange('markup'); if (isPhone) drawerRaised = false; setCursor({ kind: 'entry', id }); loupeOpen = true; } }));
 
-	/** The poem box's own input. On a derived poem, the box is claimed first. */
-	function handlePoemInput(text: string, how: TextArrival): void {
-		const wasEmpty = doc.inputText.trim() === ''; claimDerivedPoem();
-		handleInput(text, how); if (wasEmpty && how === 'paste') void poemOffer.offer(text); // POEM LIBRARY: a paste into an empty Lyrics is an arrival; never inside handleInput, which a keystroke reaches as 'paste'
-	}
-
-	function handleInput(text: string, how: TextArrival = 'paste') {
-		doc.inputText = text;
-		nameIfUnnamed();
-		joinText(how);
-	}
-	/* ROW 108 B (ruling default 4): Lyrics holding the score's words, in Ilya's own line breaks, takes the poem's (`text/relining.ts`). */
-	let lastLaid = ''; poemOffer.attach({ doc: () => doc, library: poemLibrary, put: (t) => handlePoemEdit(t, 'paste'), setLyrics: (t) => handleInput(t, 'paste'), laid: { get: () => lastLaid, set: (v) => (lastLaid = v) }, metadata: { get: () => doc.metadata, set: (m) => handleMetadataChange(m) } }); poemJoin.attach(joinDeps({ doc: () => doc, setLyrics: (t) => handleInput(t, 'paste'), ingested: () => ingestedScore, scoreText: () => scoreText, lines: () => lines, pairings: () => doc.pairings, ready: () => !loaderState.isLoading && loaderState.entryCount > 0, hasScan: () => loupePrint.hasScan() })); loupePrint.attach(printDeps({ songId: () => doc.id, ingested: () => ingestedScore, stored: () => restoreSource, line: () => layer.preLine, readingLabel: (l) => layer.readingLabelOfLabel(l), markupOn: INCLUDE_MARKUP_INSIGHTS, show: (id) => { handleTabChange('markup'); if (isPhone) drawerRaised = false; setCursor({ kind: 'entry', id }); loupeOpen = true; } })); // ROW 181 steps 5 and 6 (the print in the Loupe: `score/loupe-print.svelte.ts`): the join of Poem to a scan's Lyrics (`text/poem-join.svelte.ts`). The text Ilya last wrote into Lyrics: the witness that its line breaks are still Ilya's
-	function adoptPoemLines(how: TextArrival, previousPoem = ''): void {
-		const laid = lyricsInPoemLines(doc.inputText, doc.publishedPoem, previousPoem, scoreText, lastLaid);
-		if (laid !== null) { lastLaid = laid; handleInput(laid, how); }
-	}
-	/* N.135 STAGE 3, RULED BY DANN 2026-10-16: INPUT HAS TWO VIEWS. Lyrics is
-	   `doc.inputText`, the sung text that seats and transcribes; Poem is the
-	   poet's text, `doc.publishedPoem`. A Poem edit writes that field and seats
-	   nothing. A page read as a poem lands in Poem whichever view shows, and
-	   asks first where Poem already holds text (`routePoemPage`). */
-	/* ROW 109 B: a poem that arrives whole (`how` 'paste') onto a wordless score's
-	   empty Lyrics is taken by Lyrics and seated (`lyricsTakesPoem`); a typed key is not. */
-	function handlePoemEdit(text: string, how: TextArrival = 'paste'): void {
-		const before = doc.publishedPoem, held = settledPoem ?? before;
-		const carried = carryPoemEdit(doc.publishedPoem, text, poemMarks, doc.publishedGlosses, doc.publishedGlossAnchors);
-		if (carried) [doc.publishedGlosses, doc.publishedGlossAnchors] = [carried.glosses, carried.anchors];
-		doc.publishedPoem = text; poemOffer.onPoemEdit(before, text, how);
-		if (lyricsTakesPoem(how === 'paste' && noLyricsFile !== null && ingestedScore !== null, doc.inputText, text, Object.keys(doc.pairings).length)) handleInput(text, 'paste');
-		else { nameIfUnnamed(); adoptPoemLines(how, before); if (quietTimer) joinText(how); /* a Poem key keeps a pending pause waiting */ }
-		settlePoem(how, held);
-	}
-	/* ROW 172, STEP 1. Checks the way the Poem arrived (`poemWaitsForPause`, `one-action.ts`): a typed key is held back from Text, on the
-	   SAME `quietTimer` and `QUIET_MS` that Lyrics typing waits on (no second timer); any other arrival (a paste, a
-	   file, a tap) shows at once. WHY: Text now follows INPUT's pill, so without this it would rebuild on every key of a
-	   poem (e2e-phone `relining.test.ts` "bb"). It runs last in `handlePoemEdit`, after `joinText`, so that a pending
-	   Lyrics pause cannot cancel it. When the timer fires (here or in `joinText`) or is cancelled, `settledPoem` goes
-	   back to null and Text follows the live poem; the join is asked again, as `joinText` asks it on the way out. */
-	function settlePoem(how: TextArrival, held: string): void {
-		if (!poemWaitsForPause(how)) { settledPoem = null; return; }
-		cancelQuietTimer(); settledPoem = held;
-		quietTimer = setTimeout(() => { quietTimer = null; settledPoem = null; joinText('paste'); }, QUIET_MS);
-	}
-	function handlePoemPage(text: string, where: 'poem' | 'both' = 'poem'): void {
-		if (shelf.switching) return void arriveLate(doc.id, { kind: 'poem', text }, nextDrop(), true);
-		const say = (key: string) => tOrEnglish(key, language);
-		routePoemPage(text, {
-			held: poemOffer.heldForGuard(doc.publishedPoem),
-			put: (t) => { poemOffer.onReplace(); handlePoemEdit(t); },
-			land: (where) => inputViews.land(where),
-			ask: (replace) =>
-				void questions.ask(say('intake.poemReplace.title'), say('intake.poemReplace.body'), [
-					{ label: say('intake.poemReplace.replace'), destructive: true, run: replace },
-					{ label: say('intake.poemReplace.keep') },
-				]),
-		}, where);
-	}
-
-	const questions = new Questions();
-
-	/**
-	 * N.108-5, WIDENED BY DANN 2026-09-07: whenever text is present, the
-	 * transcription exists.
-	 *
-	 * `transcribedText` IS THE TEXT THE CURRENT `lines` WERE BUILT FROM, and
-	 * `null` when there are none. It replaced a boolean when the join widened
-	 * from "a score arrived" to "the field changed": a singer types, so the
-	 * question is not whether the pipeline has run but whether it has run over
-	 * THIS text. It is session state and is never stored, exactly like `lines`,
-	 * whose freshness it describes.
-	 */
-	let transcribedText = $state<string | null>(null);
-
-	// Row 108 C: where the music ends a phrase, read from the TRANSCRIBED text, never `doc.inputText` (it changes per key).
-	const transcribedWords = $derived(wordGrid(transcribedText ?? ''));
+	/* Where the music ends a phrase, read from the transcribed text, never from the field, which changes with every key. The words are transcribed
+	   again where that changes, since a phrase's end changes how a word sounds. */
+	const transcribedWords = $derived(wordGrid(transcriber.text ?? ''));
 	const phraseEnds = $derived(wordScore ? musicPhraseEnds(wordScore, doc.pairings, transcribedWords) : undefined);
 	let lastPhraseEndsKey = '';
-	$effect(() => { const key = phraseEndsKey(phraseEnds); untrack(() => { if (shouldRerunForPhraseEnds(lastPhraseEndsKey, key, transcribedText, doc.inputText, lines.length > 0)) { runPipeline(); const fresh = refreshPairings(doc.pairings, buildSlotQueue(lines)); if (Object.keys(fresh).some((k) => fresh[k] !== doc.pairings[k])) doc.pairings = fresh; } lastPhraseEndsKey = key; }); });
-
-	/**
-	 * The word grid the current `lines` were built from. N.112.
-	 *
-	 * HELD RATHER THAN RE-DERIVED, and the reason is cost rather than
-	 * cleanliness: `wordGrid` runs the pipeline's own tokenizer, which
-	 * modernises pre-1918 spellings against the dictionary, and this path runs
-	 * on every 600 ms typing pause. Deriving the old side from
-	 * `transcribedText` would tokenize the whole poem twice per keystroke
-	 * burst instead of once.
-	 *
-	 * IT IS NOT `lines`, AND CANNOT BE. `lines` is the grid AFTER
-	 * `processText`'s step 1.5 has applied the ё toggles, and a ё toggle
-	 * changes `cleanWord`. Diffing that would read the singer's own mark as a
-	 * word they had replaced. See `wordGrid`'s comment.
-	 *
-	 * EMPTY MEANS "NO PREVIOUS TEXT", which is a boot, a Clear, or a song
-	 * switch. There is nothing to carry across in any of those, and the
-	 * override maps are empty in all three.
-	 */
-	let transcribedGrid: string[][] = [];
-
-	/**
-	 * The text waiting on a dictionary that has not loaded yet.
-	 *
-	 * A "NOT YET" IS NOT A "NO". At boot the poem is restored before
-	 * `loadDictionary` finishes, and a singer can type into the field while it
-	 * is still loading. Both land here and are spent by the effect below.
-	 */
-	let transcribeWhenDictionaryReady = $state(false);
-
-	/** The quiet timer for typing. Never more than one. */
-	let quietTimer: ReturnType<typeof setTimeout> | null = null;
-
-	function cancelQuietTimer(): void {
-		if (quietTimer === null) return;
-		clearTimeout(quietTimer);
-		quietTimer = null; settledPoem = null; /* a cancelled pause lets Text follow the live poem (row 172) */
-	}
-
-	/**
-	 * THE ONE JOIN. Every path that can change the text or need it transcribed
-	 * calls this and nothing else decides.
-	 *
-	 * RULED BY DANN 2026-09-07: "at boot, if the field holds text, transcribe
-	 * once the dictionary is ready, score or no score. On paste, transcribe at
-	 * once. While typing, transcribe after a short pause, never per keystroke."
-	 * The verdict itself is `transcribeVerdict` in `one-action.ts`, out there
-	 * in a `.ts` file on purpose, because a rule written inside a `.svelte`
-	 * file is a rule no vitest in this repository can pin.
-	 *
-	 * `nothing` CANCELS A PENDING TIMER, which is not tidying: a singer who
-	 * types three letters and then clears the field would otherwise have the
-	 * pipeline run 600 ms later over the poem they had just deleted.
-	 */
-	function joinText(how: TextArrival): void {
-		const verdict = transcribeVerdict(
-			{
-				poem: doc.inputText,
-				transcribedText,
-				dictionaryReady: isDictionaryReady(loaderState),
-			},
-			how,
-		);
-		if (verdict === 'now') {
-			transcribeText();
-		} else if (verdict === 'soon') {
-			cancelQuietTimer();
-			quietTimer = setTimeout(() => {
-				quietTimer = null; settledPoem = null; /* the one pause also settles a typed poem (row 172) */
-				/* ASKED AGAIN ON THE WAY OUT, as `paste`, because 600 ms is long
-				   enough for the field to have been cleared or for the button to
-				   have been pressed since. The verdict is the one authority and
-				   this is one more reading of it, not a second opinion. */
-				joinText('paste');
-			}, QUIET_MS);
-		} else if (verdict === 'wait') {
-			cancelQuietTimer();
-			transcribeWhenDictionaryReady = true;
-		} else {
-			cancelQuietTimer();
-		}
-	}
-
-	/**
-	 * Transcribe NOW if the text is not already transcribed, cancelling any
-	 * pending pause.
-	 *
-	 * TWO CALLERS, AND BOTH ARE MOMENTS THAT CANNOT WAIT 600 ms: the singer
-	 * pressing the button, and a score arriving, which reads
-	 * `buildSlotQueue(lines)` in the same tick.
-	 */
-	function flushText(): void {
-		cancelQuietTimer();
-		joinText('paste');
-	}
-
-	/* N.108-5. THE WAIT, SPENT. The flag is read inside `untrack` and the
-	   effect depends on the LOADER ALONE, so writing the flag here cannot
-	   re-trigger the effect that wrote it; nothing about the poem or the
-	   pairings is a dependency, and a singer typing does not reach this. */
 	$effect(() => {
-		if (!isDictionaryReady(loaderState)) return;
+		const key = phraseEndsKey(phraseEnds);
 		untrack(() => {
-			if (!transcribeWhenDictionaryReady) return;
-			transcribeWhenDictionaryReady = false;
-			joinText('paste');
+			if (shouldRerunForPhraseEnds(lastPhraseEndsKey, key, transcriber.text, doc.inputText, lines.length > 0)) {
+				transcriber.run();
+				seats.refresh();
+			}
+			lastPhraseEndsKey = key;
 		});
 	});
 
-	async function handleArrival(
-		ingested: IngestedScore,
-		file: File,
-		origin: 'upload' | 'restore',
-		scan?: { file: File; reading: KeptReading; poem?: string },
-	): Promise<void> {
-		const home = doc;
-		// The singer opened another song in this very moment: it waits for its own (`late-arrival.ts`).
-		const leftHome = (): boolean => origin === 'upload' && (shelf.switching || doc !== home) && (void arriveLate(home.id, { kind: 'score', file: scan?.file ?? file, reading: scan?.reading, poem: scan?.poem }, nextDrop(), true), true);
-		if (leftHome()) return;
-		arrivalScan = scan ?? null;
-		/* N.108-5. CONTINUE TO ANALYSIS ALSO TRANSCRIBES, and this is the one
-		   site that does it, so an upload, a drop that reaches accept and a
-		   boot restore cannot end up with three answers.
-
-		   BEFORE ANYTHING ELSE IN THIS FUNCTION, because `applyArrival` reads
-		   `buildSlotQueue(lines)` for the merge: a poem transcribed after that
-		   line has no way to reach the notes, and the singer would read
-		   `0 / 5` with their poem sitting in the field.
-
-		   IT FLUSHES RATHER THAN SCHEDULING. A pending quiet pause is 600 ms
-		   away and this tick needs the queue, so `flushText` cancels it and
-		   runs. Where the text is already transcribed, which after Dann's
-		   widening of 2026-09-07 is the usual case, this costs nothing. */
-		flushText();
-		// A restore is the song's own score coming back from the vault. It is
-		// never a new arrival and must never be questioned.
-		if (origin === 'restore') {
-			applyArrival(ingested, file, origin, false);
-			return;
-		}
-		const { incoming, orphaned, total, decision } = await weighArrival(ingested.result.score.vocalLine, wordsOf(ingested.result.score).vocalLine, doc);
-		if (leftHome()) return;
-
-		// DESIGN §2.6, SECOND BRANCH. From a NEUTRAL state, which is what New
-		// song creates, an arriving score is checked against the library before
-		// it is attached to anything. A hash may GUIDE; only the singer decides,
-		// so the answer is a prompt and never an action, and nothing at all is
-		// mutated until they give one. A song that already has a score is not
-		// neutral, and that path is `arrivalDecision`'s, untouched.
-		if (doc.source === null) {
-			const matches = await recognize(library.plural, incoming, doc.id);
-			if (leftHome()) return;
-			const match = matches[0];
-			if (match) {
-				void questions.ask(
-					t('recognize.title', language),
-					t('recognize.body', language).replace(
-						'%s',
-						toRows([match], t('songs.untitled', language))[0].label,
-					),
-					[
-						{ label: t('recognize.open', language), run: () => void shelf.open(match.id) },
-						{ label: t('recognize.here', language), run: () => applyArrival(ingested, file, origin, false) },
-					],
-				);
-				return;
-			}
-		}
-
-		if (decision === 'ask') {
-			void questions.ask(
-				t('replace.title', language),
-				fillSlots(t('replace.body', language), [orphaned, total]),
-				[
-					{
-						label: t('replace.replace', language),
-						destructive: true,
-						run: () => applyArrival(ingested, file, 'upload', true),
-					},
-					{ label: t('binder.exportFirst', language), run: () => void exchange.export([doc.id]), keepOpen: true },
-					{ label: t('replace.keep', language) },
-				],
-			);
-			return;
-		}
-		applyArrival(ingested, file, origin, false);
-	}
-
-	/**
-	 * N.134. A score whose words filled the box while the dictionary was still
-	 * loading, waiting for the transcription its seat has to read.
-	 *
-	 * SPENT BY `transcribeText`, once, and only while it still describes the page:
-	 * the same score is attached and the box still holds that score's words
-	 * verbatim. A song switch, a Clear, or an edit before the dictionary lands
-	 * each fails one of those tests and the seat is dropped rather than applied
-	 * to a poem it was not made for. Session state, never stored.
-	 */
-	let scoreSeatWaiting: IngestedScore | null = null;
-
-	/**
-	 * N.134. Seat the filled poem from the score's own mapping.
-	 *
-	 * The clitic seat is re-run after it, which is a no-op on the arrival path
-	 * (it has already run). THE WAITING PATH NO LONGER COMES HERE (N.161b): a
-	 * singer can place by hand before the dictionary lands, and this re-run
-	 * would rewrite that placement. It spends through `seatWaitingScore`.
-	 */
-	function seatFilledPoem(ingested: IngestedScore): void {
-		const parsed = wordsOf(ingested.result.score);
-		doc.pairings = rekeySeatsToLines(seatCliticFolds(parsed, seatScoreWords(parsed, doc.pairings, lines).map), lines).map;
-	}
-
-	/**
-	 * Attach a score to the open song.
-	 *
-	 * `replaceWholeSong` empties the placements FIRST, so the merge rule below
-	 * sees a fresh map and proposes into it: title, score file, and placements
-	 * all become the new piece's together, which is the whole point. Without it
-	 * this is step 3's behaviour exactly, unchanged.
-	 */
-	/** A scan homr read, as it arrived: stored as the source with its reading beside it (`attachUploadedSource`). */
-	let arrivalScan: { file: File; reading: KeptReading; poem?: string } | null = null;
-
-	async function applyArrival(
-		ingested: IngestedScore,
-		file: File,
-		origin: 'upload' | 'restore',
-		replaceWholeSong: boolean,
-	): Promise<void> {
-		const poem = arrivalScan?.poem; // row 112: the poem printed in the score, which goes to Poem last, once the staves' words have theirs
-		if (replaceWholeSong) {
-			doc.pairings = {};
-			/* N.160 step 3. The seats are cleared, so the seated text restarts
-			   at the text any new seat below is made from. */
-			doc.seatedText = transcribedText ?? doc.inputText;
-		}
-		// N.67 step 2. The singer's own bytes go down with the song, in one
-		// transaction, so a reload brings the score back. Only a real upload
-		// writes: a restore's bytes came from the vault.
-		//
-		// AWAITED, N.143 half B, 2026-09-16: this used to fire with `void` and
-		// run in the background while the rest of this function continued
-		// synchronously. `nameIfUnnamed` (below, and inside `handleInput`) reads
-		// `doc.source` to propose a name from the file, and a name is
-		// built from one source and keeps to it (`followName`). Naming used to
-		// run before this promise resolved, so `doc.source` was still null, the
-		// file name never got a turn, and a headerless upload was named from the
-		// poem's first four words instead. Awaiting here costs one microtask
-		// tick of local hashing (`hashBytes`, `fingerprintVocalLine`), no
-		// network, so it does not delay the fill a singer would notice; it is
-		// the same single call to `attachSource`, not a second save site.
-		//
-		// CAUGHT, NOT LET FLY: `attachUploadedSource`'s own hashing is already
-		// best-effort (its internal `try`/`catch`), but `file.arrayBuffer()`
-		// ahead of it is not. Before this change a throw there was an unhandled
-		// rejection that never touched the rest of this function, because
-		// nothing awaited it. Awaiting it now would otherwise abort the fill and
-		// the seat below over a failure that is only the source recording, so it
-		// is caught here and the arrival continues without a stored source.
-		if (origin === 'upload') {
-			try {
-				await attachUploadedSource(ingested, file);
-			} catch (err) {
-				console.error('[Ilya] score kept, but its source could not be attached:', err);
-			}
-		}
-		// Live-wired (§E.7 slice 1): MarkupPane renders this as paginated
-		// notation on the Markup page.
-		ingestedScore = ingested;
-		// N.55b R3: the first pass runs on accept, and the N.55a courtesy message
-		// arrives in the same moment or it has no moment at all. It runs ONLY
-		// where the file carried no lyrics, because it counts syllables from the
-		// top. Where the score has an underlay, the desk's INFERENCE here was that
-		// Ilya must not place at all; RULED BY DANN 2026-09-14 (N.134), that is
-		// overturned: a score carrying words seats them on its own notes, from the
-		// file's own mapping, below.
-		const noLyrics = ingested.result.warnings.some((w) => w.code === 'no-lyrics-found');
-		const notice = scanNotice(ingested.result.warnings, ingested.result.score.source.origin, ingested.fileName); noLyricsFile = notice?.arg ?? null; noLyricsKey = notice?.key ?? 'upload.banner.noLyrics'; scanBanners.reset();
-		// A new score arrives: clear whatever the previous score filled, then
-		// fill the blanks from this score's header if it carries one. A score
-		// with no header still clears, and that case is the whole point: at E.23,
-		// Musorgsky's Sunless 1 rendered under the Schubert's title, composer,
-		// and poet, because a header-less score reached no code that touched
-		// metadata at all.
-		//
-		// N.134 MOVED THIS ABOVE THE FILL, and nothing in it changed. Both the
-		// header and the fill name an unnamed song (`nameIfUnnamed`), and the
-		// first to run wins. Below the fill, a song would be named after the
-		// poem's first four words even where the file carries a title and a
-		// composer, which is the name design §2.3 ranks first. Nothing in this
-		// call reads the placements, so the merge below is unaffected.
-		commitMetadataState(
-			onScoreIngested(
-				{ metadata: doc.metadata, fromScore: doc.fromScoreFields },
-				ingested.result.score.workMetadata,
-			),
-		);
-		/* N.134, RULED BY DANN 2026-09-10: a score arriving with words into an
-		   EMPTY poem box fills that box. No question and no narration. A singer's
-		   own words are never overwritten, so any text at all stops it here, and
-		   nothing below fills or seats.
-
-		   BEFORE THE MERGE, because the merge and the seat both read `lines`, and
-		   `lines` is empty until the pipeline has run over this text.
-		   `handleInput` transcribes in this same tick when the dictionary is
-		   ready (a paste's verdict is `now`), so both see this poem's queue.
-
-		   AN UPLOAD, NOT A RESTORE (DESK DEFAULT, 2026-09-14): a restore is the song's own score coming back and "must never be
-		   questioned". ONE EXCEPTION, N.204: a scan read again whose words nobody has touched is seated as a new one (`saved-scan-seat.ts`). */
-		const again = seatAgain({ text: doc.inputText, poem: doc.publishedPoem, pairings: doc.pairings, marked: doc.lyricsMarked }, ingested.before, ingested.result);
-		if (again) doc.pairings = {};
-		// Strophic lane B: every written-out verse. A song that holds verse 1's words verbatim, saved before the others came with them, takes them on a new drop.
-		const every = wordLineText(wordLine(ingested.result.score)), first = scoreWordsText(collectScoreWords(ingested.result.score, 1));
-		const fillText = again ? again.words : origin === 'upload' && !noLyrics && (doc.inputText.trim() === '' || (every !== first && sameWords(doc.inputText, first))) ? every : '';
-		if (again) handleInput(again.words);
-		else if (fillText !== '') { handleInput(fillText); inputViews.land('lyrics', doc.publishedPoem.trim() === ''); void poemOffer.offer(fillText); /* POEM LIBRARY: a file's or a scan's words are an arrival */ }
-		// ROW 109 B: a score with no words onto an empty Lyrics takes the poem's text, and the seat below runs on it.
-		else if (lyricsTakesPoem(origin === 'upload' && noLyrics, doc.inputText, doc.publishedPoem, 0)) handleInput(doc.publishedPoem, 'paste');
-		// N.67 step 3, design §2.6. THE MERGE RULE, and where N.68 closed: an
-		// upload never destroys placements; only the singer does, on purpose,
-		// with Start placement over or with the replace dialog above.
-		//
-		// N.134 LEFT THIS FUNCTION'S SHAPE ALONE. It still decides the one thing
-		// it decided: whether the map is fresh. Its `scoreCarriesNoLyrics` branch
-		// is still the only caller of `firstPass`; the score's own seat is not
-		// folded into it, because that seat needs the parsed score's cells and
-		// the clitic seat has to run between the two (see below).
-		//
-		// N.142, 2026-09-16: TWO LISTS, NOT ONE. `eventIds` (every sung note,
-		// rests excluded) still decides ORPHANED: a tie's continuation is a
-		// real, present note, so a placement sitting on one must not misreport
-		// as belonging to a note the score no longer has. `syllableTargetIds`
-		// narrows further, for `firstPass` alone: a tie's continuation may
-		// never begin a syllable (`pairings.ts`).
-		const rekeyed = rekeyOnArrival(doc.pairings, wordsOf(ingested.result.score).vocalLine, () => file.text()); // row 93, before the merge counts orphans
-		doc.pairings = (rekeyed instanceof Promise ? await rekeyed : rekeyed).map;
-		const foldOnArrival = shouldFoldOnArrival(doc.pairings), arrived = wordsOf(ingested.result.score);
-		const merged = mergeOnUploadObserving(doc.pairings, arrived.vocalLine, buildSlotQueue(lines), noLyrics);
-		doc.pairings = withExtenderMelismas(merged.map, withLaterExtenders(ingested.result.warnings, arrived)); // row 181: the print's extender line is a melisma here too
-		// N.157: a replacement re-derives its seats (`replace-seat.ts`); a restore or a first upload does not.
-		const reseated = origin === 'upload' && !foldOnArrival ? reseatOnReplace(doc.pairings, arrived, lines) : null;
-		if (reseated) doc.pairings = reseated.map;
-		/* N.111 increment 3, RULED BY DANN 2026-09-04: Ilya seats a vowelless
-		   clitic with its host HERE, at ingest, with no proposal and no button.
-		   A lone vowelless clitic cannot exist on the page.
-
-		   AFTER THE MERGE, and ONLY WHERE THE MAP HELD NO SYLLABLE BEFORE IT
-		   (N.161, `shouldFoldOnArrival`). A first ingest and a whole-song
-		   replace still seat. A restore and a re-upload onto placed work do
-		   not: the fold reads the score alone, and whenever `isCliticSeated`
-		   read a stored seat as unseated it rewrote the run from «в» to the
-		   end, up to 60 decided notes, on a plain reload. */
-		if (foldOnArrival) doc.pairings = seatCliticFolds(arrived, doc.pairings);
-		// Kept, never dropped, and reported as a count.
-		orphanedCount = reseated?.orphaned ?? merged.orphaned.length; if (origin === 'upload') loupePrint.arrived(); // row 181 step 6: the Loupe opens itself once, on a dropped scan with bars to check
-		/* N.134, RULED BY DANN 2026-09-14: the words the box was just filled with
-		   are seated on the notes the file engraved them under.
-		   ONLY INTO A FRESH MAP, the gate `firstPass` runs behind: a song with
-		   placements has decisions on it (a replacement is N.157's, above).
-		   AFTER THE CLITIC SEAT, AND THE ORDER IS MEASURED (`score-seat.test.ts`).
-		   The fold writes the run from «в» to the end and leaves the last note
-		   undecided. Seating first would put the last syllable there, the fold
-		   would move it to the note before, and the page would read `ка ка`
-		   (Dann, 2026-09-04). Seating second, every slot the fold placed is
-		   skipped.
-		   WITH THE DICTIONARY STILL LOADING, `lines` is empty, so the seat waits
-		   for the transcription (`scoreSeatWaiting`). A replacement in that window
-		   re-seats nothing, and `scoreSeatWaiting` does not cover it. */
-		if (fillText !== '' && !merged.proposed && Object.keys(merged.map).length === 0) {
-			if (transcribedText === fillText && lines.length > 0) { seatFilledPoem(ingested); adoptPoemLines('paste'); }
-			else scoreSeatWaiting = ingested;
-		}
-		if (again) { adoptPoemLines('paste'); handleInput(again.corrected(doc.inputText)); } // the poem's lines, then its corrections
-		if (poem) handlePoemPage(poem, fillText === '' ? 'poem' : 'both');
-	}
+	$effect(() => {
+		if (isDictionaryReady(loaderState)) untrack(() => transcriber.dictionaryArrived());
+	});
 
 	/* ── Songs: the list, export and import, and what storage has to say ── */
 
@@ -2444,19 +1643,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		waitingNames: withWaitingNames,
 		leaving: () => undoHistory.clear(),
 		show(next, source) {
-			resetSessionState();
-			ingestedScore = null;
-			lines = [];
-			// Forgotten with its lines, or the next song's identical first line would read as transcribed already.
-			transcribedText = null;
-			cancelQuietTimer();
-			orphanedCount = 0;
-			noLyricsFile = null;
-			scanBanners.reset();
+			forgetWords();
+			arrival.clear();
+			transcriber.forget();
 			restoreSource = restoreFrom(source);
 			doc = next;
 		},
-		shown: () => joinText('boot'),
+		shown: () => transcriber.join('boot'),
 		foldList: () => sections.fold(BAND_IDS.repertoire),
 		revealList: () => sections.reveal(BAND_IDS.repertoire),
 		revealInput: () => sections.reveal(BAND_IDS.input),
@@ -2486,8 +1679,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	/** ANALYSIS's closed line: the chosen word and its IPA as the page shows it, else how many words on the page ask to be verified. */
 	const analysisStateText = $derived(
 		analysisStateLine(
-			selectedWord,
-			selectedWord ? shownIpaAt(effectiveLines, selectedWord.lineIndex, selectedWord.wordIndex, notationPrefs, spotInverts) : null,
+			chosen.word,
+			chosen.word ? shownIpaAt(effectiveLines, chosen.word.lineIndex, chosen.word.wordIndex, notationPrefs, spotInverts) : null,
 			countVerifyWords(effectiveLines),
 			language,
 		)
@@ -2537,56 +1730,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   left to fill or leave a ghost. `uploaderEl` itself stays, still bound
 	   to `ScoreUploader` and still read by `onfile` below for `take()`. */
 
-	/**
-	 * Keep the singer's own file, byte for byte.
-	 *
-	 * Two hashes, doing two different jobs (design §2.3, §2.4): `contentHash`
-	 * names these exact bytes and can never go stale, and `fingerprint` answers
-	 * "have I met this music before" for the recognition prompt step 4 builds.
-	 * Neither is identity; the song id is.
-	 */
-	async function attachUploadedSource(
-		ingested: IngestedScore,
-		file: File,
-	): Promise<void> {
-		const scan = arrivalScan;
-		arrivalScan = null; if (scan?.reading.bands) loupePrint.dropped(doc.id, scan.file, scan.reading.bands);
-		if (scan) file = scan.file;
-		const bytes = await file.arrayBuffer();
-		// THE HASHES ARE BEST EFFORT; THE BYTES ARE NOT. `crypto.subtle` is
-		// absent outside a secure context, and losing it must cost recognition
-		// (a step 4 convenience) and never the singer's file. An empty hash is
-		// honestly empty and recomputable at any time from the stored bytes.
-		let contentHash = '';
-		let fingerprint = '';
-		try {
-			[contentHash, fingerprint] = await Promise.all([
-				hashBytes(bytes),
-				fingerprintVocalLine(ingested.result.score.vocalLine),
-			]);
-		} catch (err) {
-			console.error('[Ilya] score kept, but it could not be hashed:', err);
-		}
-		const importedAt = new Date().toISOString();
-		doc.attachSource(
-			{ songId: doc.id, fileName: file.name, bytes, byteLength: bytes.byteLength, contentHash, importedAt, ...(scan && { reading: scan.reading }) },
-			{
-				fileName: file.name,
-				byteLength: bytes.byteLength,
-				importedAt,
-				contentHash,
-				fingerprint,
-				page: null, // what the old page reader recorded; a scan keeps its `reading` instead
-			},
-		);
-	}
 	function handleLanguageChange(lang: Language) {
 		const doSwap = () => {
 			language = lang;
 			remember(LANGUAGE_KEY, lang);
 			// Re-run pipeline to update glosses in the new language
 			if (hasResults && doc.inputText.trim().length > 0) {
-				runPipeline();
+				transcriber.run();
 			}
 		};
 		// If there's content visible, use breath cycle; otherwise swap immediately
@@ -2860,7 +2010,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		shelf.revealUnread();
 		/* N.108-5 (Dann 2026-09-07): at boot, text in the field is transcribed once the dictionary is ready. `loadDictionary` is not awaited, so this
 		   usually returns `wait` and the effect on `loaderState` spends it; a dictionary already in IndexedDB can be ready inside this tick. */
-		joinText('boot');
+		transcriber.join('boot');
 		loadDictionary({
 			onStateChange(state) {
 				loaderState = state;
@@ -2874,7 +2024,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			window.removeEventListener('resize', checkMobile);
 			detachHistory();
 			/* N.108-5. A pending quiet pause does not outlive the page. */
-			cancelQuietTimer();
+			transcriber.cancelPause();
 		};
 	});
 </script>
@@ -3074,14 +2224,14 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					inputText={shownPoem}
 					songId={doc.id}
 					poemText={doc.publishedPoem}
-					onpoemedit={handlePoemEdit}
-					onclearpoem={() => { doc.publishedPoem = ''; poemOffer.onClear(); }}
+					onpoemedit={entry.editPoem}
+					onclearpoem={entry.clearPoem}
 					poemDerived={derivedPoem !== ''}
 					{loaderState}
-					{transcribeError}
+					transcribeError={transcriber.error}
 					{language}
-					oninput={handlePoemInput}
-					onflush={flushText}
+					oninput={entry.typeLyrics}
+					onflush={() => transcriber.flush()}
 					onclear={handleClear}
 					{wordCount}
 					lineCount={poemLineCount}
@@ -3127,23 +2277,24 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 									{language}
 									restore={restoreSource}
 									oningested={(ingested, file, origin, scan) => {
-										void handleArrival(ingested, file, origin, scan);
+										void arrival.receive(ingested, file, origin, scan);
 										if (origin === 'upload') { succeeded(); stepAside(); } // lane 148 fixes 1 and 3: a read that succeeded
 									}}
 									onreading={(reading) => restoreSource && doc.keepReading(storedWithReading(doc.id, restoreSource, doc.source, reading), reading)}
-									onpoem={(text) => handlePoemPage(text)}
+									onpoem={(text) => entry.poemPage(text)}
 									{loaderState}
 									{loupeOpen}
 									songId={doc.id}
 								/>
 							{/key}
-							{#if readerNoticeKey(ingestedScore?.result.score.source.origin) && !scanBanners.isDismissed('upload.banner.reader', '')}<ScanBanner noticeKey="upload.banner.reader" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.reader', '')} />{/if}{#if otherLinesKey(ingestedScore?.result.warnings) && !scanBanners.isDismissed('upload.banner.otherLines', '')}<ScanBanner noticeKey="upload.banner.otherLines" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.otherLines', '')} />{/if}{#if noLyricsFile}
+							{#if readerNoticeKey(ingestedScore?.result.score.source.origin) && !scanBanners.isDismissed('upload.banner.reader', '')}<ScanBanner noticeKey="upload.banner.reader" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.reader', '')} />{/if}{#if otherLinesKey(ingestedScore?.result.warnings) && !scanBanners.isDismissed('upload.banner.otherLines', '')}<ScanBanner noticeKey="upload.banner.otherLines" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.otherLines', '')} />{/if}{#if arrival.notice}
+									{@const { key, arg } = arrival.notice}
 								<!-- N.55a's courtesy message (Dann, E.47). It lives in the
 								     DRAWER and not on the page because it names the FILE, and
 								     a file name dates a printed study sheet to an export
 								     rather than to a song. Unstyled on purpose for the first
 								     walk. -->
-								{#if !scanBanners.isDismissed(noLyricsKey, noLyricsFile)}<ScanBanner noticeKey={noLyricsKey} arg={noLyricsFile} {language} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(noLyricsKey, noLyricsFile!)} />{/if}
+								{#if !scanBanners.isDismissed(key, arg)}<ScanBanner noticeKey={key} {arg} {language} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(key, arg)} />{/if}
 							{/if}
 						{/if}
 					{/snippet}
@@ -3163,10 +2314,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			{#snippet analysisGroup()}
 				<AnalysisStation {loaderState} {language} {showInspector}>
 				{#snippet consoleContent()}
-					{#if selectedWord}
-						{@const wordKey = keyOfWord(selectedWord.lineIndex, selectedWord.wordIndex)}
+					{#if chosen.word}
+						{@const wordKey = chosen.key!}
 						<InspectorPanel
-							word={selectedWord}
+							word={chosen.word}
 							{language}
 							{notationPrefs}
 							openSyllabification={doc.openSyllabification}
@@ -3174,19 +2325,19 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 							syllableOverride={marks.syllables.get(wordKey) ?? null}
 							spotReconstituted={spotInverts.has(wordKey)}
 							rhymeSetAside={marks.rhyme.has(wordKey)}
-							onrhymetoggle={handleRhymeToggle}
+							onrhymetoggle={edits.toggleRhyme}
 							promotedFromClitic={marks.stress.get(wordKey)?.promotedFromClitic ?? false}
 							yoCharToggles={marks.yoOf(wordKey)}
-							onspotrecontoggle={handleSpotReconToggle}
-							onstressassign={handleStressAssign}
-							onstressrevert={() => handleStressAssign(null)}
-							onyochartoggle={handleYoCharToggle}
-							onsyllableoverride={(override) => handleSyllableOverride(selectedWord!.lineIndex, selectedWord!.wordIndex, override)}
-							onsyllableoverrideclear={() => handleSyllableOverride(selectedWord!.lineIndex, selectedWord!.wordIndex, null)}
-							onreset={handleReset}
-							onreading={handleReading} glossEdit={shownEdits.get(wordKey)}
+							onspotrecontoggle={edits.toggleSpot}
+							onstressassign={edits.assignStress}
+							onstressrevert={() => edits.assignStress(null)}
+							onyochartoggle={edits.toggleYo}
+							onsyllableoverride={(override) => edits.setSyllables(chosen.word!.lineIndex, chosen.word!.wordIndex, override)}
+							onsyllableoverrideclear={() => edits.setSyllables(chosen.word!.lineIndex, chosen.word!.wordIndex, null)}
+							onreset={edits.reset}
+							onreading={edits.chooseReading} glossEdit={shownEdits.get(wordKey)}
 							gloss={shownGlosses.get(wordKey)} {glossary} offerScope={`${doc.id}|${wordKey}`} song={pieceStateText}
-							onglossoverride={handleGlossOverride}
+							onglossoverride={edits.setGloss}
 						/>
 					{/if}
 				{/snippet}
@@ -3310,13 +2461,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 							</p>
 						{/if}
 					{/if}
-					{#if orphanedCount > 0}
+					{#if seats.orphaned > 0}
 						<!-- N.67 step 3. Reported, not acted on: the placements are
 						     KEPT and this only says how many have no note to sit on in
 						     the score just uploaded. Twins the drift surface in
 						     restraint, and unstyled on purpose like its neighbours. -->
 						<p>
-							{fillSlots(t('station.orphaned', language), [orphanedCount])}
+							{fillSlots(t('station.orphaned', language), [seats.orphaned])}
 						</p>
 					{/if}
 					<!-- START PLACEMENT OVER LEFT THIS BLOCK, N.114b item 3, RULED BY
@@ -3364,7 +2515,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     document. -->
 			{#snippet transcriptionPaper()}
 				{#if witnessDiffer}<TextSourceLine {language} witness={shown} />{/if}
-				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize={paperSize.current} {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={selectedWordKey} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={doors.input} />
+				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize={paperSize.current} {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={chosen.key} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={doors.input} />
 			{/snippet}
 			{#if isMobile}
 				<!-- N.73 portrait C. The stage holds both views. The one that is
@@ -3391,7 +2542,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 								glossOverrides={shownGlosses}
 								onreturn={() => chooseView('page')}
 								phone={isPhone && phonePortrait}
-								onwordclick={handleWordClick} selectedKey={selectedWordKey}
+								onwordclick={handleWordClick} selectedKey={chosen.key}
 							/>
 						</div>
 					{/if}
@@ -3436,7 +2587,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			<!-- N.10 (Dann, 7 August): Markup consumes Transcription's output.
 			     `lines` is passed RAW, not `effectiveLines` — the Markup resolver
 			     applies its own open syllabification, so the display view would
-			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->{#if noLyricsFile && !scanBanners.isDismissed(noLyricsKey, noLyricsFile) && (noLyricsKey.startsWith('upload.banner.wordsPartlyRead') || noLyricsKey.startsWith('upload.banner.page') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === ''))}<WordlessHint {language} noticeKey={noLyricsKey} arg={noLyricsFile} onpoem={() => { inputViews.show('poem'); doors.input(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(noLyricsKey, noLyricsFile!)} />{/if}
+			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->
+			{#if arrival.notice && !scanBanners.isDismissed(arrival.notice.key, arrival.notice.arg)}
+				{@const { key, arg } = arrival.notice}
+				{#if key.startsWith('upload.banner.wordsPartlyRead') || key.startsWith('upload.banner.page') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === '')}
+					<WordlessHint {language} noticeKey={key} {arg} onpoem={() => { inputViews.show('poem'); doors.input(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(key, arg)} />
+				{/if}
+			{/if}
 			<MarkupPane
 				{isMobile} pageSize={paperSize.current}
 				transcribedLines={lines}

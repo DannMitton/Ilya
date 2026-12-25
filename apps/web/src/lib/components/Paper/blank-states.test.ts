@@ -169,20 +169,11 @@ describe('no blank state prints, and the withheld list still does', () => {
 
 describe('the VOICE link reveals the band; it does not enter the takeover', () => {
 	const page = read('src/routes/+page.svelte');
-	it('openVoiceBand takes openInput\u2019s path (`openBand`: leaveThen, the phone step, the reveal, the scroll to the head), and is not openVoice', () => {
-		expect(page).toMatch(/const openInput = \(\) => openBand\(BAND_IDS\.input\), openVoiceBand = \(\) => openBand\(BAND_IDS\.scoreMarkup\);/);
-		const fn = page.slice(page.indexOf('function openBand(id: string) {'), page.indexOf('const openInput = () =>'));
-		expect(fn).toContain('leaveThen(() => {');
-		expect(fn).toContain('if (isMobile) drawerRaised = true;');
-		expect(fn).toContain('sections.reveal(id);');
-		expect(fn).toContain('revealTarget = `[data-band-head="${id}"]`;');
-		expect(fn).toContain('revealRequest += 1;');
-		expect(fn).not.toMatch(/enterCalibration|calibrationRequest = \{ phase: kind/);
-	});
+	/* That the link opens the band, and not the recording screen, is `drawer-doors.test.ts`'s. */
 	it('the three pages are handed the links, and the INSIGHTS and MELODY panes pass both on', () => {
-		expect(page).toContain('onopeninput={openInput}');
-		expect(page).toContain('links={{ input: openInput, voice: openVoiceBand }}');
-		expect(page).toContain('input: openInput, voice: openVoiceBand }}');
+		expect(page).toContain('onopeninput={doors.input}');
+		expect(page).toContain('links={{ input: doors.input, voice: doors.voiceBand }}');
+		expect(page).toContain('input: doors.input, voice: doors.voiceBand }}');
 	});
 	it('the id it reveals is the band head\u2019s data-band-head value', () => {
 		expect(read('src/lib/components/Drawer/sections.svelte.ts')).toContain("scoreMarkup: 'scoreMarkup',");

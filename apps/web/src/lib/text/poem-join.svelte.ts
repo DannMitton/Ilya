@@ -20,7 +20,7 @@
  * (the dotted underline), the receipt line, and Revert stand only while the Lyrics still have the words the join left, whatever
  * the line breaks; the first edit to those words ends them, which is how a hand edit clears a repaired word's mark.
  *
- * THE SEATING CHECK (integration step 7a, 2026-11-09). `setLyrics` is the page's `handleInput(text, 'paste')`, and a paste is
+ * THE SEATING CHECK (integration step 7a, 2026-11-09). `setLyrics` is `TextEntry.setLyrics`, and a paste is
  * transcribed at once (`transcribeVerdict` says `now` where the dictionary has loaded, which `state().ready` requires), so the
  * reseat (`reseatByDiff`) has run when `setLyrics` returns. `#seated` then counts the syllable pairings whose origin word is a
  * word the join wrote. Where that is fewer than the syllables the join wrote, a note was left blank although the receipt would

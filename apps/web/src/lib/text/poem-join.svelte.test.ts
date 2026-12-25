@@ -18,7 +18,7 @@ const syl = (lineIndex: number, wordIndex: number, slotIndex = 0, word = 'x'): P
 const lineOf = (text: string): LineData[] => [{ lineNumber: 1, words: text.split(/\s+/).map((cleanWord) => ({ cleanWord, lineIndex: 0 })) }] as unknown as LineData[];
 const POEM = 'Средь шумного бала, в тревоге';
 
-/* STEP 7a. The page's `setLyrics` is `handleInput(text, 'paste')`, which transcribes at once and re-seats by the diff
+/* STEP 7a. The page's `setLyrics` is `TextEntry.setLyrics`, which transcribes at once and re-seats by the diff
    (`reseatByDiff`). The rig does the same, with the real `reseatByDiff` on a queue of one slot per vowel, so the join's
    check of the seats counts what the page would have seated and not what the test hand-wrote. */
 const wordsOf = (text: string): string[][] => text.split('\n').map((l) => l.split(/\s+/).filter(Boolean).map((w) => w.replace(/[^\p{L}]/gu, '').toLowerCase()));

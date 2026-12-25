@@ -15,7 +15,7 @@ import { UndoHistory } from './undo-history.svelte';
 export function createUndoHistory(
 	doc: () => SongDocument,
 	cursor: CorrectionCursor,
-	/** The path that transcribes (`handleInput(text, 'paste')`): the one write of the Lyrics text that re-runs the pipeline and lets the seats follow. */
+	/** The path that transcribes (`TextEntry.setLyrics`): the one write of the Lyrics text that re-runs the pipeline and lets the seats follow. */
 	writeText: (text: string) => void,
 ): UndoHistory {
 	return new UndoHistory(

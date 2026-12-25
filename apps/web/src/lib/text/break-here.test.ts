@@ -2,7 +2,7 @@
  * N.194 r5, step 4: the Loupe's break button, on the pipeline's own output and the real undo wiring.
  *
  * There is no page here. The harness is a plain document, the real `CorrectionCursor`, the real
- * `createUndoHistory`, and a `handleInput` that does what the page's does to the things these tests read
+ * `createUndoHistory`, and a `setLyrics` that does what the page's does to the things these tests read
  * (sets the text, re-runs the pipeline, advances the seated text). It does NOT run `transcribeText`'s re-seat,
  * so "the seats follow" is proved by re-seating from scratch on the new lines and comparing keys and origins.
  * Reads `LoupePlacementRow.svelte` as text, for the pill's two strings.
@@ -73,18 +73,18 @@ function page(text: string, opts: { phraseEnds?: ReadonlyMap<string, boolean> } 
 	let lines = process(text);
 	const doc = { inputText: text, seatedText: text, pairings: seatAll(buildSlotQueue(lines)), corrections: {} } as unknown as SongDocument;
 	const cursor = new CorrectionCursor(() => [], () => true);
-	const handleInput = (next: string) => {
+	const setLyrics = (next: string) => {
 		doc.inputText = next;
 		lines = process(next);
 		doc.seatedText = next;
 	};
-	const history = createUndoHistory(() => doc, cursor, handleInput);
+	const history = createUndoHistory(() => doc, cursor, setLyrics);
 	const read = (): BreakInput => ({
 		text: doc.inputText, lines, slots: buildSlotQueue(lines), pairings: doc.pairings,
 		selectedEventId: cursor.selectedEventId, targetIds: Object.keys(doc.pairings),
 	});
-	const control = () => breakControl(read(), { push: history.push, write: handleInput, pairings: () => doc.pairings, select: (id) => (cursor.selectedEventId = id) });
-	return { doc, cursor, history, read, control, get lines() { return lines; }, handleInput };
+	const control = () => breakControl(read(), { push: history.push, write: setLyrics, pairings: () => doc.pairings, select: (id) => (cursor.selectedEventId = id) });
+	return { doc, cursor, history, read, control, get lines() { return lines; }, setLyrics };
 }
 const select = (p: ReturnType<typeof page>, line: number, word: number, slot: number) => (p.cursor.selectedEventId = noteUnder(p.doc.pairings, line, word, slot));
 const ipaOfSlot = (lines: LineData[], line: number, word: number, slot: number) =>
@@ -202,7 +202,7 @@ describe('done-when 3: Remove, and the named Undo', () => {
 		const p = page(song1);
 		select(p, 0, 0, 1);
 		p.history.push({ kind: 'text', key: 'loupe.undo.cleared' }); // a placement verb: no text
-		p.handleInput(song1 + ' слово');
+		p.setLyrics(song1 + ' слово');
 		p.history.undo();
 		expect(p.doc.inputText).toBe(song1 + ' слово');
 	});
@@ -211,7 +211,7 @@ describe('done-when 3: Remove, and the named Undo', () => {
 		select(p, 0, 0, 1);
 		p.control().onbreak();
 		const marked = p.doc.inputText;
-		p.handleInput(marked + ' слово');
+		p.setLyrics(marked + ' слово');
 		p.history.undo();
 		expect(p.doc.inputText).toBe(song1);
 		p.history.redo();

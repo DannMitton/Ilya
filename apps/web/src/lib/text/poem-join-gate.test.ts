@@ -5,7 +5,7 @@
  * `joinDeps` (`poem-join-lend.ts`) returns no state without it. WHY: Dann's ruling is titled "JOINING POEM TO LYRICS ON A SCAN" (`docs/memory/OPEN.md`); a score opened
  * from a MusicXML or MNX file has words of its own and no print to read, and joining a Poem to those would rewrite words a
  * composer's file spelled. WHEN IT FAILS: the gate was removed from the page, and the join would run on every score with words.
- * It reads the page's source, as `poem-offer-wiring.test.ts` does, because a rule inside a `.svelte` file cannot be run under
+ * It reads the page's source, because a rule inside a `.svelte` file cannot be run under
  * vitest; it relates to that file and to `poem-join.svelte.ts`, whose header states the rule.
  */
 import { readFileSync } from 'node:fs';

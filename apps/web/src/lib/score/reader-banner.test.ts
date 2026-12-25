@@ -60,7 +60,7 @@ describe('the page draws it first', () => {
 	const page = readFileSync(fileURLToPath(new URL('../../routes/+page.svelte', import.meta.url)), 'utf8');
 	it('before the wordless and partly-read banner, in the same slot', () => {
 		const reader = page.indexOf('readerNoticeKey(ingestedScore?.result.score.source.origin)');
-		const other = page.indexOf('{#if noLyricsFile}');
+		const other = page.indexOf('{#if arrival.notice}');
 		expect(reader).toBeGreaterThan(0);
 		expect(other).toBeGreaterThan(reader);
 		expect(page.slice(reader, other)).toContain('upload.banner.reader');

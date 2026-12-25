@@ -69,7 +69,7 @@ export function tidyBreaks(text: string): string {
 
 /**
  * What leaving the Lyrics field changes, if anything: the tidied text, or null where nothing changes or where the field is
- * showing the score's derived words (a change there would claim them, `claimDerivedPoem` in `+page.svelte`, and the score's
+ * showing the score's derived words (a change there would claim them, `claimScoreWords` in `text-entry.svelte.ts`, and the score's
  * own text is never touched).
  */
 export function lyricsOnLeave(value: string, shownIsDerived: boolean): string | null {
