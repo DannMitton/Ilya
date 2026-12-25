@@ -29,6 +29,7 @@ import { seatCliticFolds } from './clitic-seat';
 import { shouldFoldOnArrival } from './first-seat';
 import { scanNotice, type IngestedScore, type ScanNoticeKey } from './ingestion/ingest';
 import { arriveLate, nextDrop } from './late-arrival';
+import { loadNotationFont } from './notation-fonts';
 import { rekeyOnArrival } from './old-reader-seats';
 import { buildSlotQueue } from './pairings';
 import { reseatOnReplace } from './replace-seat';
@@ -100,6 +101,8 @@ export class ScoreArrival {
 	}
 
 	async receive(score: IngestedScore, file: File, origin: ArrivalOrigin, scan?: ArrivingScan): Promise<void> {
+		// The music face starts now, so that MELODY's first drawing has it. A page drawn without it is drawn again when it comes, and a tap between the two is lost.
+		loadNotationFont().catch(() => {});
 		const home = this.#page.doc();
 		/* Where the singer has opened another song meanwhile, the score waits for its own. */
 		const leftHome = (): boolean => {

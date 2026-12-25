@@ -54,9 +54,8 @@ const cache = new Map<NotationFontId, Promise<LoadedNotationFont>>();
 
 async function loadRaw(spec: NotationFontSpec, fallback?: PreparedSmuflFont): Promise<LoadedNotationFont> {
 	const face = new FontFace(spec.family, `url(${spec.file})`);
-	await face.load();
+	const [meta] = await Promise.all([fetch(spec.meta).then((r) => r.json()), face.load()]);
 	document.fonts.add(face);
-	const meta = await (await fetch(spec.meta)).json();
 	return { prepared: prepareSmuflFont(meta, fallback), family: spec.family };
 }
 
