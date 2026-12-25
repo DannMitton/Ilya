@@ -247,6 +247,24 @@ body {
 	border: 0;
 }
 
+/* Lane 215: IPA said in words (`src/lib/spoken-ipa.js`). The symbols inside are aria-hidden; a screen reader reads this generated
+   content in their place. Clipped, so nothing is drawn; generated, so copy, Find, and the page's text never hold it. Before the symbols,
+   not after: after them it would part a closing bracket from the comma that kerns with it. */
+[data-said] {
+	position: relative;
+}
+
+[data-said]::before {
+	content: attr(data-said);
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 /* ── Print styles ─────────────────────────────────────────── */
 /* WYSIWYG: the screen IS the document. Print overrides only  */
 /* remove screen chrome (shadows, cream bg) and set margins.  */
@@ -264,6 +282,11 @@ body {
 /* causing Chrome to generate a trailing blank page.           */
 
 @media print {
+	/* The IPA's words are for a screen reader, never for paper (lane 215). */
+	[data-said]::before {
+		content: none;
+	}
+
 	:root {
 		--paper-cream: #ffffff;
 	}

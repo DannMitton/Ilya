@@ -11,8 +11,8 @@
  * - `splitRussian` cuts plain text into runs, for `Ru.svelte`.
  *
  * Plain JavaScript, because `svelte.config.js` imports it before TypeScript is there. Scripts, styles, comments, SVG
- * drawings, `{…}` expressions, and anything already inside `lang="ru"` are left alone. IPA is left alone too: no voice
- * was found that reads it (Dann's VoiceOver walk, 2026-12-21, finding g).
+ * drawings, `{…}` expressions, and anything already inside `lang="ru"` are left alone. IPA is left alone too:
+ * `spoken-ipa.js` says it in words, because no voice was found that reads it (Dann's VoiceOver walk, 2026-12-21, finding g).
  */
 
 /** Cyrillic letters with their stress marks, and the spaces and light punctuation that join two such words. */

@@ -943,12 +943,12 @@
 					/>
 					<div class="score-window" style="top: {contentTop}px; bottom: {contentBottom}px; left: {firstFrame.left}px; right: {firstFrame.right}px;">
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own renderer's SVG -->
-						{@html seatNotes(page, noteNameMap, true)}
+						{@html seatNotes(page, noteNameMap, true, language)}
 					</div>
 				{:else}
 					<RunningHeader headerText={runningHeader} {tabName} accent="var(--lavender)" onheightchange={(h) => (runningHeight = h)} />
 					<div class="score-window" style="top: {subsequentTop}px; bottom: {contentBottom}px; left: {laterFrame.left}px; right: {laterFrame.right}px;">
-						{@html seatNotes(page, noteNameMap, false)}
+						{@html seatNotes(page, noteNameMap, false, language)}
 					</div>
 				{/if}
 				{#if i === scorePages.length - 1 && notesPlan.onLast && lastNotesTop !== null}

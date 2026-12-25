@@ -2,6 +2,7 @@
  * N.199 Step 4b: the capture screen, rendered on the server. What a singer would see at rest for a few profiles. The taps, the
  * take, and Escape are exercised in the browser in Step 6; nothing here mounts or clicks.
  */
+import { drawn } from '$lib/spoken-ipa.test-support';
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import type { CalibratedFormant, Vowel } from './engine/types';
@@ -17,12 +18,12 @@ const BASS: Record<Vowel, CalibratedFormant> = {
 };
 const pick = (...vs: Vowel[]) => Object.fromEntries(vs.map((v) => [v, BASS[v]])) as Partial<Record<Vowel, CalibratedFormant>>;
 const html = (props: Record<string, unknown> = {}) =>
-	render(VowelCapture, {
+	drawn(render(VowelCapture, {
 		props: {
 			session: new StubCaptureSession(), language: 'en', voiceType: 'bass', profile: {}, startVowel: 'i',
 			onCaptured: () => {}, onReturn: () => {}, onClearAll: () => {}, ...props
 		} as never
-	}).body.replace(/&#39;/g, "'");
+	}).body).replace(/&#39;/g, "'");
 const text = (h: string) => h.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 const buttons = (h: string) => [...h.matchAll(/<button[^>]*class="vowel-btn[^"]*"[^>]*aria-label="([^"]*)"/g)].map((m) => m[1]);
 

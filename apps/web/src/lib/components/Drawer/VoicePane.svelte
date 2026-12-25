@@ -30,6 +30,7 @@
 	import type { VoiceTypeChoice } from '$lib/voice/profileStore';
 	import type { VoiceCharacteristics, Vowel } from '$lib/voice/engine/types';
 	import type { IntakeAnswers } from '@ilya/score-parser';
+	import SpokenIpa from '$lib/components/SpokenIpa.svelte';
 	import StationHeader from './StationHeader.svelte';
 	import { STATION_IDS, type SectionSet } from './sections.svelte';
 	import { paneSentence, recordDoorKey, showVowelSpaceDoor, voiceTypeRowHeader } from './voice-pane';
@@ -124,7 +125,7 @@
 					</div>
 				{/if}
 			</div>
-			<p class="vp-sentence">{sentence}</p>
+			<p class="vp-sentence"><SpokenIpa text={sentence} {language} kind="prose" /></p>
 			<div class="vp-doors">
 				<button type="button" class="vp-door" onclick={() => onopen('record')}>{T(recordDoorKey(usable))}</button>
 				{#if showVowelSpaceDoor(hasStoredReading, voiceType?.voiceType)}

@@ -18,6 +18,7 @@
 	import type { CalibratedFormant, Vowel } from '../engine/types';
 	import { spokenName } from '../vowel-names';
 	import FrSym from '../FrSym.svelte';
+	import SpokenIpa from '$lib/components/SpokenIpa.svelte';
 	import ChartLayers from './ChartLayers.svelte';
 	import { buildChartModel } from './model';
 	import { labelSizeFor } from './geometry';
@@ -156,7 +157,7 @@
 					<ellipse cx="14" cy="8" rx="7" ry="5" style="fill: {zoneColour('e')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
 					<ellipse cx="17" cy="8" rx="6" ry="4.5" style="fill: {zoneColour('ɨ')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
 				</svg>
-				<span>{tv('sheet.legend.zones', language)}</span>
+				<span><SpokenIpa text={tv('sheet.legend.zones', language)} {language} kind="prose" /></span>
 			</li>
 		{:else}
 			<!-- Lane 106, item 1b: no ovals are drawn, so the legend says what the chart shows and how to bring the ovals in. No swatch: there is nothing to match it to. -->

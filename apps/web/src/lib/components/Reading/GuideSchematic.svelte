@@ -5,6 +5,7 @@
 	English approved and French ratified by Dann on 2026-12-09 (14:59 Toronto), labels and legend alike.
 -->
 <script lang="ts">
+	import { sayIpa } from '$lib/spoken-ipa.js';
 	import type { Language } from '$lib/i18n';
 	import en from './schematic/how-ilya-works.en.svg?raw';
 	import fr from './schematic/how-ilya-works.fr.svg?raw';
@@ -32,8 +33,12 @@
 	} as const;
 	const L = $derived(LEGEND[language === 'fr' ? 'fr' : 'en']);
 
-	/** The drawing's letter «Я» is Russian, whatever the page's language. */
-	const inRussian = (svg: string) => svg.replace(/<text(?=[^>]*>Я<)/g, '<text lang="ru"');
+	/** The drawing's letter «Я» is Russian, whatever the page's language, and its IPA is said in words (`$lib/spoken-ipa.js`). */
+	const inRussian = (svg: string) =>
+		svg.replace(/<text(?=[^>]*>Я<)/g, '<text lang="ru"').replace(/<text(?=[^>]*>(\[[^\]<]+\])<)/g, (tag, ipa: string) => {
+			const words = sayIpa(ipa, language);
+			return words ? `${tag} role="img" aria-label="${words}"` : tag;
+		});
 
 	// A small squircle (superellipse, n = 5), the drawing's own tile shape.
 	function sq(s: number): string {

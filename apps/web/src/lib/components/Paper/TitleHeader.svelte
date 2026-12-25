@@ -4,6 +4,7 @@
 	import { MARGINS } from '$lib/page-config';
 	import type { LegendItem } from '$lib/provenance';
 	import type { PreparedSmuflFont } from '@ilya/score-parser';
+	import SpokenIpa from '$lib/components/SpokenIpa.svelte';
 	import LegendItems from './LegendItems.svelte';
 
 	interface Props {
@@ -201,7 +202,7 @@
 	</div>
 
 	{#each (Array.isArray(note) ? note : [note]).filter((n): n is string => !!n) as line, i (i)}
-		<p class="header-note" style="color: {labelInk}">{#each line.split(/(\[[^\]]+\])/) as part, j (j)}{#if /^\[.+\]$/.test(part)}<span class="ipa">{part}</span>{:else}{part}{/if}{/each}</p>
+		<p class="header-note" style="color: {labelInk}">{#each line.split(/(\[[^\]]+\])/) as part, j (j)}{#if /^\[.+\]$/.test(part)}<span class="ipa"><SpokenIpa text={part} {language} /></span>{:else}{part}{/if}{/each}</p>
 	{/each}
 
 	<div class="header-rule" style="border-bottom-color: {ruleAccent}"></div>

@@ -19,6 +19,7 @@
 	import type { InsightsLinks } from '$lib/insights/links';
 	import PitchSeconds from '$lib/insights/PitchSeconds.svelte';
 	import OctaveLine from '$lib/components/OctaveLine.svelte';
+	import SpokenIpa from '$lib/components/SpokenIpa.svelte';
 	import ReportLink from '$lib/components/ReportLink.svelte';
 	import { jumpToObservation } from '$lib/insights/observation-jump';
 
@@ -64,9 +65,9 @@
 	const TRACK = $derived(Math.max(80, Math.min(300, width - 250)));
 </script>
 
-{#snippet rich(text: string)}{#each richParts(text) as p, j (j)}{#if p.sub}<sub>{p.text}</sub>{:else if p.ipa}<span class="ipa">{p.text}</span>{:else if p.acc}<span class="acc">{p.text}</span>{:else if p.mus}<span class="mus">{p.text}</span>{:else if p.em}<em>{p.text}</em>{:else}{p.text}{/if}{/each}{/snippet}
+{#snippet rich(text: string)}{#each richParts(text) as p, j (j)}{#if p.sub}<sub>{p.text}</sub>{:else if p.ipa}<span class="ipa"><SpokenIpa text={p.text} {language} /></span>{:else if p.acc}<span class="acc">{p.text}</span>{:else if p.mus}<span class="mus">{p.text}</span>{:else if p.em}<em>{p.text}</em>{:else}{p.text}{/if}{/each}{/snippet}
 
-{#snippet prose(text: string)}{#each textParts(text) as part, j (j)}{#if part.ipa}<span class="ipa">{part.text}</span>{:else if part.acc}<span class="acc">{part.text}</span>{:else}{part.text}{/if}{/each}{/snippet}
+{#snippet prose(text: string)}{#each textParts(text) as part, j (j)}{#if part.ipa}<span class="ipa"><SpokenIpa text={part.text} {language} /></span>{:else if part.acc}<span class="acc">{part.text}</span>{:else}{part.text}{/if}{/each}{/snippet}
 
 <!-- Lane 151: a run with `jump` is "bar 11", a link to the observation it names (`observation-jump.ts`). A span with the link role, not an
      <a href>: no URL can name the entry (the pane draws it more than once), and print must gain no link. It prints as plain text. -->
@@ -79,7 +80,7 @@
 {#snippet comment(tag: string, c: RenderedComment, teacher: string | undefined, placeholder: string | undefined, extra: Run[] | undefined, dashed: boolean | undefined)}
 	<!-- QUEUE row 69: a comment resting on a placeholder fR1 is ruled dashed. Row 130: its sentence prints once per vowel on the page, so the rule reads its own flag. -->
 	<div class="comment" class:on-placeholder={!!dashed} data-placeholder={dashed ? 'true' : undefined} data-observation={c.comment.eventId}>
-		<p class="tag" role="heading" aria-level="3">{@render prose(tag)}{' · '}<span class="ipa">[{c.comment.vowel}]</span></p>
+		<p class="tag" role="heading" aria-level="3">{@render prose(tag)}{' · '}<span class="ipa"><SpokenIpa text={`[${c.comment.vowel}]`} {language} /></span></p>
 		<p class="body">{@render runs(c.frame)}{#if c.consequence.length}{' '}{@render runs(c.consequence)}{/if}{#if c.pointBack}{' '}{@render runs(c.pointBack)}{/if}{#each c.visible as s (s.id)}{' '}{@render runs(s.runs)}{/each}{#if song !== undefined}{' '}<ReportLink subject={{ kind: 'claim', song, place: `${tag} \u00b7 [${c.comment.vowel}]`, claim: said(c.frame, c.consequence, ...(c.pointBack ? [c.pointBack] : []), ...c.visible.map((v) => v.runs)) }} {language} />{/if}</p>
 		<!-- QUEUE row 130: a full entry names the later bars of the same demand, directly after its first paragraph. -->
 		{#if c.alsoAt}<p class="body also-at">{@render runs(c.alsoAt)}</p>{/if}
@@ -182,7 +183,7 @@
 		{/if}
 		<div class="vowel-rows" style="grid-template-columns: 30px {TRACK}px 1fr;">
 			{#each block.rows as row (row.vowel)}
-				<span class="vowel ipa">[{row.vowel}]</span>
+				<span class="vowel ipa"><SpokenIpa text={`[${row.vowel}]`} {language} /></span>
 				<span class="track" class:dashed={!!row.placeholder} data-placeholder={row.placeholder ? 'true' : undefined}><span class="before" style="width: {row.before * TRACK}px;"></span><span class="past" style="width: {row.past * TRACK}px;"></span></span>
 				<span class="vowel-text">{row.text}{#if row.turn}{' · '}<b>{@render prose(row.turn)}</b>{/if}</span>
 			{/each}

@@ -7,14 +7,19 @@ const names = new Map([['m1-0', 'm. 1, G sharp 4'], ['m1-1~v2', 'm. 1 · verse
 
 describe('seatNotes', () => {
 	it('names each known note as a button, the first page’s first note the one Tab stop', () => {
-		const out = seatNotes(svg, names, true);
+		const out = seatNotes(svg, names, true, 'en');
 		expect(out).toContain('<rect data-hit="m1-0" role="button" aria-label="m. 1, G sharp 4" tabindex="0" x="1"/>');
 		expect(out).toContain('<rect data-hit="m1-1~v2" role="button" aria-label="m. 1 · verse 2, &quot;Rest&quot; &amp; &lt;x>" tabindex="-1" x="2"/>');
 		expect(out).toContain('<rect data-hit="gone" x="3"/>');
 	});
+	it('says a syllable’s IPA in words, in the page’s language, and leaves its symbols drawn (lane 215)', () => {
+		const line = '<svg><text data-ipa-of="m1-0" x="1">ˈpomʲ</text></svg>';
+		expect(seatNotes(line, names, true, 'en')).toBe('<svg><text role="img" aria-label="p, stressed Russian-o, soft m" data-ipa-of="m1-0" x="1">ˈpomʲ</text></svg>');
+		expect(seatNotes(line, names, true, 'fr')).toContain('aria-label="p, o russe accentué, m mou"');
+	});
 	it('gives a later page no Tab stop, and draws the same page twice the same', () => {
-		expect(seatNotes(svg, names, false)).not.toContain('tabindex="0"');
-		expect(seatNotes(svg, names, true)).toBe(seatNotes(svg, names, true));
+		expect(seatNotes(svg, names, false, 'en')).not.toContain('tabindex="0"');
+		expect(seatNotes(svg, names, true, 'en')).toBe(seatNotes(svg, names, true, 'en'));
 	});
 });
 

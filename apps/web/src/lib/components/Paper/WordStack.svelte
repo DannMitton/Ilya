@@ -5,6 +5,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import { hasProvenanceIcon } from './provenance-icon';
 	import { splitBreakMark } from '$lib/syntactic-break';
+	import { sayIpa } from '$lib/spoken-ipa.js';
 	import { shownIpa, reconActiveFor } from './shown-ipa';
 	import { isCliticWord, isVerifyWord } from './verify-words';
 	import GlossSigil from './GlossSigil.svelte';
@@ -48,6 +49,12 @@
 
 	// Row 163: a typed # is drawn as its own element a word space after its host, not fused to it.
 	const ipaParts = $derived(splitBreakMark(displayIpa));
+
+	// Lane 215: the IPA in words, for a screen reader. The full stop is a pause before the gloss.
+	const said = $derived.by(() => {
+		const words = sayIpa(displayIpa, language);
+		return words ? `${words}.` : undefined;
+	});
 
 	// Apply combining acute accent to the stressed vowel in Cyrillic
 	const displayCyrillic = $derived.by(() => {
@@ -183,12 +190,12 @@
 	</span>
 
 	<!-- IPA row: fixed height -->
-	<span class="ipa-row" class:clitic-ipa={isClitic && !reconActive}>
+	<span class="ipa-row" class:clitic-ipa={isClitic && !reconActive} data-said={said}>
 		{#if isClitic && !reconActive}
 			<span class="clitic-arrow" aria-hidden="true">{ipaParts.text}</span><span class="sr-only">{t(word.isEnclitic ? 'a11y.enclitic' : 'a11y.proclitic', language)}</span>{#if ipaParts.brk}<span class="ipa-break">#</span>{/if}
 		{:else}
 			<!-- A Latin word with no IPA keeps the row's height, as the gloss row does. -->
-			{ipaParts.text || (word.latin && !ipaParts.brk ? '\u00A0' : '')}{#if ipaParts.brk}<span class="ipa-break">#</span>{/if}
+			<span aria-hidden={said ? 'true' : undefined}>{ipaParts.text || (word.latin && !ipaParts.brk ? '\u00A0' : '')}{#if ipaParts.brk}<span class="ipa-break">#</span>{/if}</span>
 		{/if}
 	</span>
 

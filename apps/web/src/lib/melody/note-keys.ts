@@ -25,6 +25,7 @@
 import type { ParsedScore } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { spokenPitchLabel } from '$lib/voice/note-picker';
+import { sayIpa } from '$lib/spoken-ipa.js';
 
 /** The selector for a note's rectangle on a MELODY page. A later pass's copy (`data-verse-hit`) picks its source note, so it is left to the pointer. */
 export const NOTE_HIT = '.score-page [data-hit]';
@@ -59,9 +60,9 @@ const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
  * into the string, not set on the drawn page afterwards, so a redraw is one change to the page and a page
  * drawn twice from one score is the same page (`e2e/insights-key-lines.test.ts`).
  */
-export function seatNotes(svg: string, names: ReadonlyMap<string, string>, firstPage: boolean): string {
+export function seatNotes(svg: string, names: ReadonlyMap<string, string>, firstPage: boolean, language: Language): string {
 	let first = firstPage;
-	return hideGlyphs(svg).replace(/<rect data-hit="([^"]+)"/g, (whole, id: string) => {
+	return sayUnderlay(hideGlyphs(svg), language).replace(/<rect data-hit="([^"]+)"/g, (whole, id: string) => {
 		const name = names.get(id.replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
 		if (!name) return whole;
 		const stop = first ? '0' : '-1';
@@ -86,6 +87,17 @@ export function hideGlyphs(svg: string): string {
 		if (glyphsOnly) return `<text aria-hidden="true"${attrs}>${body}</text>`;
 		// Lane 192: a sung syllable is Russian, so a screen reader changes voice for it.
 		return CYRILLIC.test(body) && !/\slang=/.test(attrs) ? `<text lang="ru"${attrs}>${body}</text>` : whole;
+	});
+}
+
+/**
+ * Lane 215: a syllable's IPA under its note is said in words. SVG text takes no generated content, so here the words are the
+ * text's own label, and `role="img"` lets the label stand in place of the symbols.
+ */
+function sayUnderlay(svg: string, language: Language): string {
+	return svg.replace(/<text data-ipa-of=([^>]*)>([^<]*)<\/text>/g, (whole, attrs: string, ipa: string) => {
+		const words = sayIpa(ipa, language);
+		return words ? `<text role="img" aria-label="${words}" data-ipa-of=${attrs}>${ipa}</text>` : whole;
 	});
 }
 

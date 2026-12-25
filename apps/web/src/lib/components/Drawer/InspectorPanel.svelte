@@ -5,7 +5,7 @@
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
-	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import YoSigil from './YoSigil.svelte'; import { markRussian } from '$lib/russian-spans.js'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
+	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import YoSigil from './YoSigil.svelte'; import { markRussian } from '$lib/russian-spans.js'; import { markIpa, sayIpa } from '$lib/spoken-ipa.js'; import SpokenIpa from '$lib/components/SpokenIpa.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 
@@ -936,7 +936,7 @@
 		<div class="word-header-group">
 			<div class="word-stack">
 				<h2 class="word-cyrillic" id="inspector-word" lang="ru">{displayCyrillic}</h2>
-				<p class="word-ipa">{headerIpa.replace(/#$/, '')}{#if headerIpa.endsWith('#')}<span class="ipa-break">#</span>{/if}</p>
+				<p class="word-ipa" data-said={sayIpa(headerIpa, language)}><span aria-hidden="true">{headerIpa.replace(/#$/, '')}{#if headerIpa.endsWith('#')}<span class="ipa-break">#</span>{/if}</span></p>
 				<button
 					class="dict-button"
 					bind:this={dictButtonEl}
@@ -1081,7 +1081,7 @@
 										>
 											<span class="atom-char" lang="ru">{re.char}</span>
 											<span class="atom-arrow" aria-hidden="true">↓</span>
-											<span class="atom-ipa" aria-hidden={re.ipa ? undefined : 'true'} style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span>{#if !re.ipa}<span class="sr-only">, {t('inspector.noSound', language)}</span>{/if}<!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
+											<span class="atom-ipa" aria-hidden={re.ipa ? undefined : 'true'} style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{#if re.ipa}<SpokenIpa text={re.ipa} {language} />{:else}–{/if}</span>{#if !re.ipa}<span class="sr-only">, {t('inspector.noSound', language)}</span>{/if}<!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
 										</button>
 											{#if shouldShowYoSigil(re)}
 												<YoSigil isYo={isYoActive(re)} toggled={yoCharToggles.has(re.displayLogIndex)} pending={yoTogglePending === re.displayLogIndex} tabindex={focusedCellIndex === re.index ? 0 : -1} onpress={() => handleYoSigilClick(re)} />
@@ -1138,7 +1138,7 @@
 									>
 										<span class="atom-char" lang="ru">{re.char}</span>
 										<span class="atom-arrow" aria-hidden="true">↓</span>
-										<span class="atom-ipa" aria-hidden={re.ipa ? undefined : 'true'} style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span>{#if !re.ipa}<span class="sr-only">, {t('inspector.noSound', language)}</span>{/if}<!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
+										<span class="atom-ipa" aria-hidden={re.ipa ? undefined : 'true'} style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{#if re.ipa}<SpokenIpa text={re.ipa} {language} />{:else}–{/if}</span>{#if !re.ipa}<span class="sr-only">, {t('inspector.noSound', language)}</span>{/if}<!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
 									</button>
 								</div>
 							</div>
@@ -1261,10 +1261,10 @@
 									<p class="blurb-header">
 										<span class="blurb-char" lang="ru">{selectedRibbonEntry.char}</span>
 										<span class="blurb-arrow-sep">→</span>
-										{#if selectedRibbonEntry.ipa}<span class="blurb-ipa">{selectedRibbonEntry.ipa}</span>{:else}<span class="blurb-no-text">{t('inspector.noSound', language)}</span>{/if}
+										{#if selectedRibbonEntry.ipa}<span class="blurb-ipa"><SpokenIpa text={selectedRibbonEntry.ipa} {language} /></span>{:else}<span class="blurb-no-text">{t('inspector.noSound', language)}</span>{/if}
 									</p>
 									{#if hasBlurb(selectedRibbonEntry.entry)}
-										<p class="blurb-text">{@html markRussian(getBlurbText(selectedRibbonEntry.entry, language))}</p>
+										<p class="blurb-text">{@html markIpa(markRussian(getBlurbText(selectedRibbonEntry.entry, language)), language)}</p>
 										{#if getBlurbCitation(selectedRibbonEntry.entry)}
 											<p class="blurb-citation">{getBlurbCitation(selectedRibbonEntry.entry)}</p>
 										{/if}

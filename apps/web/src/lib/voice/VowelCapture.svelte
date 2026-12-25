@@ -32,6 +32,7 @@
 	import { finishEarlyState, finishEarlyText, vowelList } from './chart/finish-early';
 	import { spokenName } from './vowel-names';
 	import FrSym from './FrSym.svelte';
+	import SpokenIpa from '$lib/components/SpokenIpa.svelte';
 	import VowelChart from './chart/VowelChart.svelte';
 	import { buildChartModel } from './chart/model';
 	import { readingListRows } from './chart/readings';
@@ -409,7 +410,7 @@
 	<p class="cue" aria-hidden="true">{cue.eye}</p>
 	{#if stuckKind}
 		<div class="stuck" role="group">
-			<p>{stuckKind === 'core' ? tv('capture.stuck.core', language) : tv(`capture.stuck.${stuckKind}`, language, { v: bracket(stuck!) })}</p>
+			<p><SpokenIpa text={stuckKind === 'core' ? tv('capture.stuck.core', language) : tv(`capture.stuck.${stuckKind}`, language, { v: bracket(stuck!) })} {language} kind="prose" /></p>
 			{#if stuckKind === 'core'}
 				<button type="button" onclick={skipStuck}>{tv('capture.stuck.skip', language)}</button>
 			{:else}
@@ -418,7 +419,7 @@
 			{/if}
 		</div>
 	{:else if skippedReturned && skipped.length > 0 && ritual.phase === 'idle'}
-		<p class="stuck-note">{skipped.length === 1 ? tv('capture.skipped.one', language, { v: bracket(skipped[0]) }) : tv('capture.skipped.many', language, { vowels: vowelList(skipped, language) })}</p>
+		<p class="stuck-note"><SpokenIpa text={skipped.length === 1 ? tv('capture.skipped.one', language, { v: bracket(skipped[0]) }) : tv('capture.skipped.many', language, { vowels: vowelList(skipped, language) })} {language} kind="prose" /></p>
 	{/if}
 	{#if leaving}
 		<div class="stuck" role="group">
@@ -428,7 +429,7 @@
 		</div>
 	{/if}
 	{#if showExplain}
-		<p class="explain-first">{firstTimeExplanation(selected, language)}</p>
+		<p class="explain-first"><SpokenIpa text={firstTimeExplanation(selected, language)} {language} kind="prose" /></p>
 	{/if}
 
 	<div class="buttons" role="group" aria-label={tv('capture.vowels', language)}>
@@ -450,7 +451,7 @@
 	</div>
 
 	<div class="actions">
-		<button type="button" class="main" disabled={main.disabled} onclick={pressMain}>{main.label}</button>
+		<button type="button" class="main" disabled={main.disabled} onclick={pressMain}><SpokenIpa text={main.label} {language} kind="prose" /></button>
 		<button type="button" class="stop" disabled={stopDisabled} onclick={pressStop}>{stopLabel(active, confirmingClear, language)}</button>
 	</div>
 	<!-- Lane 117: before a visit's first request, what Start will bring (the browser's own prompt). Beside the Start row, so the row stays in view. -->
@@ -468,7 +469,7 @@
 		{/if}
 	</div>
 
-	<p class="hint">{hint}</p>
+	<p class="hint"><SpokenIpa text={hint} {language} kind="prose" /></p>
 	<p class="explain">{tv('capture.explain', language)}</p>
 
 	<!-- The readings list (N.199 readings brief, Step 1): fR1 and fR2 for each of the ten vowels, folded. Closed by default so the chart stays the feature.
@@ -518,7 +519,7 @@
 	{/if}
 	{#if finishWords}
 		<button type="button" class="return" onclick={onReturn}>{finishWords.link}</button>
-		{#if finishWords.caption}<p class="finish-caption">{finishWords.caption}</p>{/if}
+		{#if finishWords.caption}<p class="finish-caption"><SpokenIpa text={finishWords.caption} {language} kind="prose" /></p>{/if}
 	{/if}
 </div>
 

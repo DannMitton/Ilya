@@ -23,6 +23,8 @@
 	   ────────────────────────────────────────────────────────────────── */
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
+	import SpokenIpa from '$lib/components/SpokenIpa.svelte';
+	import { sayInText } from '$lib/spoken-ipa.js';
 	import StationHeader from './StationHeader.svelte';
 
 	interface Props {
@@ -137,32 +139,32 @@
 		<span class="cosmetic-label-right" class:label-inactive={!showStressDiacritics}>{t('cosmetic.stressAcutes.right', language)}</span>
 
 		<!-- Reduced vowel -->
-		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.reducedVowel}>{t('cosmetic.reducedVowel.left', language)}</span>
+		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.reducedVowel}><SpokenIpa text={t('cosmetic.reducedVowel.left', language)} {language} kind="prose" /></span>
 		<button
 			class="toggle-switch"
 			class:active={notationPrefs.reducedVowel}
 			role="switch"
 			aria-checked={notationPrefs.reducedVowel}
-			aria-label={t('cosmetic.reducedVowel.left', language)}
+			aria-label={sayInText(t('cosmetic.reducedVowel.left', language), language)}
 			onclick={() => handleToggle('reducedVowel', !notationPrefs.reducedVowel)}
 		>
 			<span class="toggle-thumb"></span>
 		</button>
-		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.reducedVowel}>{t('cosmetic.reducedVowel.right', language)}</span>
+		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.reducedVowel}><SpokenIpa text={t('cosmetic.reducedVowel.right', language)} {language} kind="prose" /></span>
 
 		<!-- Palatal nasal -->
-		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.palatalNasal}>{t('cosmetic.palatalNasal.left', language)}</span>
+		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.palatalNasal}><SpokenIpa text={t('cosmetic.palatalNasal.left', language)} {language} kind="prose" /></span>
 		<button
 			class="toggle-switch"
 			class:active={notationPrefs.palatalNasal}
 			role="switch"
 			aria-checked={notationPrefs.palatalNasal}
-			aria-label={t('cosmetic.palatalNasal.left', language)}
+			aria-label={sayInText(t('cosmetic.palatalNasal.left', language), language)}
 			onclick={() => handleToggle('palatalNasal', !notationPrefs.palatalNasal)}
 		>
 			<span class="toggle-thumb"></span>
 		</button>
-		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.palatalNasal}>{t('cosmetic.palatalNasal.right', language)}</span>
+		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.palatalNasal}><SpokenIpa text={t('cosmetic.palatalNasal.right', language)} {language} kind="prose" /></span>
 
 		<!-- Geminates -->
 		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.geminate}>{t('cosmetic.geminates.left', language)}</span>
@@ -179,18 +181,18 @@
 		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.geminate}>{t('cosmetic.geminates.right', language)}</span>
 
 		<!-- Shcha -->
-		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.shcha}>{t('cosmetic.shcha.left', language)}</span>
+		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.shcha}><SpokenIpa text={t('cosmetic.shcha.left', language)} {language} kind="prose" /></span>
 		<button
 			class="toggle-switch"
 			class:active={notationPrefs.shcha}
 			role="switch"
 			aria-checked={notationPrefs.shcha}
-			aria-label={t('cosmetic.shcha.left', language)}
+			aria-label={sayInText(t('cosmetic.shcha.left', language), language)}
 			onclick={() => handleToggle('shcha', !notationPrefs.shcha)}
 		>
 			<span class="toggle-thumb"></span>
 		</button>
-		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.shcha}>{t('cosmetic.shcha.right', language)}</span>
+		<span class="cosmetic-label-right" class:label-inactive={!notationPrefs.shcha}><SpokenIpa text={t('cosmetic.shcha.right', language)} {language} kind="prose" /></span>
 
 		<!-- Reconstitution -->
 		<span class="cosmetic-label-left" class:label-inactive={notationPrefs.reconstitution}>{t('cosmetic.reconstitution.left', language)}</span>

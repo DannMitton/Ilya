@@ -11,6 +11,7 @@
 	 * Style: reading-screens.css (`.stress-map`). Real tables, so a screen reader reads each syllable under its place.
 	 */
 	import { t, type Language } from '$lib/i18n';
+	import { sayIpa } from '$lib/spoken-ipa.js';
 
 	let { language }: { language: Language } = $props();
 
@@ -50,7 +51,7 @@
 			<tr class="row-ru">
 				<th scope="row">{fr ? 'Russe' : 'Russian'}</th>
 				{#each russian as s, i}
-					<td class="tone-{tones[i]}"><span class="syl" lang="ru">{#if i === 3}<strong>{s}</strong>{:else}{s}{/if}</span><code class="syl-ipa">{ipa[i]}</code>{#if i === 3}<span class="visually-hidden"> ({stressedWord})</span>{/if}</td>
+					<td class="tone-{tones[i]}"><span class="syl" lang="ru">{#if i === 3}<strong>{s}</strong>{:else}{s}{/if}</span><code class="syl-ipa" data-said={sayIpa(ipa[i], language)}><span aria-hidden="true">{ipa[i]}</span></code>{#if i === 3}<span class="visually-hidden"> ({stressedWord})</span>{/if}</td>
 				{/each}
 			</tr>
 			{#if !fr}

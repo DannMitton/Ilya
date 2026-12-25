@@ -4,7 +4,7 @@
 	import { GUIDE_TOC, GUIDE_COLLAPSIBLE, guideLabel, guideParents, type GuideNode } from '$lib/guide-outline'; import ReadingFind from '$lib/components/Reading/ReadingFind.svelte'; import IlyaName from '$lib/components/IlyaName.svelte';
 	import { tick, untrack } from 'svelte';
 	import { SectionSet, BAND_IDS } from './sections.svelte';
-	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll'; import { arriveAtCard } from './word-arrival'; import { calmScroll } from '$lib/calm-scroll'; import Ru from '$lib/components/Ru.svelte';
+	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll'; import { arriveAtCard } from './word-arrival'; import { calmScroll } from '$lib/calm-scroll'; import Ru from '$lib/components/Ru.svelte'; import SpokenIpa from '$lib/components/SpokenIpa.svelte';
 	import { readSwipe } from './gesture';
 	import { TAB_NAME_KEY, type Destination, type TabId } from '$lib/destinations';
 
@@ -524,7 +524,7 @@
 						</div>
 						{#if line}
 							<p class="band-state">
-								<span class="band-state-text"><Ru text={line} /></span>
+								<span class="band-state-text">{#if id === BAND_IDS.analysis}<SpokenIpa text={line} {language} kind="line" />{:else}<Ru text={line} />{/if}</span>
 								{#if fromScore}<span class="band-state-tag">{t('meta.fromScore', language)}</span>{/if}
 							</p>
 						{/if}
@@ -680,7 +680,7 @@
 								</div>
 								<div class="toc-children" class:expanded={toc.has('learn-unit-4')}><div class="toc-children-inner"><ul class="toc-subsections">
 									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-akanye')} aria-current={isActive('learn-u4-akanye') ? "location" : undefined} data-heading-id="learn-u4-akanye" onclick={() => handleTocClick('learn-u4-akanye')}><Ru text={t('toc.learn.u4-akanye', language)} /></button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-ikanye')} aria-current={isActive('learn-u4-ikanye') ? "location" : undefined} data-heading-id="learn-u4-ikanye" onclick={() => handleTocClick('learn-u4-ikanye')}><Ru text={t('toc.learn.u4-ikanye', language)} /></button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-ikanye')} aria-current={isActive('learn-u4-ikanye') ? "location" : undefined} data-heading-id="learn-u4-ikanye" onclick={() => handleTocClick('learn-u4-ikanye')}><SpokenIpa text={t('toc.learn.u4-ikanye', language)} {language} kind="prose" /></button></li>
 									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-reconstitution')} aria-current={isActive('learn-u4-reconstitution') ? "location" : undefined} data-heading-id="learn-u4-reconstitution" onclick={() => handleTocClick('learn-u4-reconstitution')}>{t('toc.learn.u4-reconstitution', language)}</button></li>
 									<li><button class="toc-link toc-sub" class:active={isActive('learn-u4-try')} aria-current={isActive('learn-u4-try') ? "location" : undefined} data-heading-id="learn-u4-try" onclick={() => handleTocClick('learn-u4-try')}><IlyaName text={t('toc.learn.u4-try', language)} /></button></li>
 								</ul></div></div>
