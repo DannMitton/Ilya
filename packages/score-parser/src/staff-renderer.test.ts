@@ -226,17 +226,17 @@ describe('staff renderer: melisma (build 1: detection and alignment)', () => {
   });
 
   it('draws raised hyphens between syllables of one word, including across the rest', () => {
-    // по-гру (one gap), гру-зи (across rest n4, wide gap), зи-сь: at
+    // по-гру (one gap), гру-зи (across rest n4, wide gap), зи-ли: at
     // least three hyphens, all raised above the Cyrillic baseline.
     const hyphens = (svg.match(/data-hyphen="/g) ?? []).length;
     expect(hyphens > 2).toBe(true);
     expect(svg.includes('data-hyphen="n2"')).toBe(true); // по → гру
     expect(svg.includes('data-hyphen="n3"')).toBe(true); // гру → зи (rest between)
-    expect(svg.includes('data-hyphen="n5"')).toBe(true); // зи → сь
+    expect(svg.includes('data-hyphen="n5"')).toBe(true); // зи → ли
   });
 
   it('never hyphenates after a whole-word syllable', () => {
-    expect(svg.includes('data-hyphen="n1"')).toBe(false); // Ты is a whole word
+    expect(svg.includes('data-hyphen="n1"')).toBe(false); // Вы is a whole word
   });
 
   it('draws a baseline extender for the word-final melisma, to the last notehead', () => {
@@ -455,7 +455,7 @@ describe('staff renderer: melisma (build 1: detection and alignment)', () => {
    statement of the rule these draw. */
 describe('staff renderer: melisma (N.113, the singer\'s mark)', () => {
   it('draws an extender from a word-final syllable to the last marked note', () => {
-    // n6 is `сь`, syllable type `end`, and carries no extender in the
+    // n6 is `ли`, syllable type `end`, and carries no extender in the
     // fixture (asserted above). Marking n7 makes it open a run.
     const svg = renderDemo({ melismaPreview: new Set(['n7']) });
     expect(svg.includes('data-extender="n6"')).toBe(true);
@@ -586,7 +586,7 @@ describe('staff renderer: the singer\'s word division (N.113b item 3)', () => {
   });
 
   it('takes the file\'s own division for any note the singer has not seated', () => {
-    // `n5` and `n6` are absent from the override, so «зи»/«сь» keep the
+    // `n5` and `n6` are absent from the override, so «зи»/«ли» keep the
     // file's `middle`/`end` and the hyphen between them still draws.
     const svg = renderDemo({ sylTypePreview: { n2: 'whole' } });
     expect(svg.includes('data-hyphen="n5"')).toBe(true);
@@ -958,8 +958,8 @@ describe('staff renderer: the four analytical criteria', () => {
     expect(svg.includes('data-analysis="crossing"')).toBe(false);
   });
   it('4. dual Cyrillic / IPA underlay', () => {
-    expect(svg.includes('>Ты<')).toBe(true);
-    expect(svg.includes('>tɨ<')).toBe(true);
+    expect(svg.includes('>Вы<')).toBe(true);
+    expect(svg.includes('>vɨ<')).toBe(true);
   });
   it('renders the phonation break as [#] on the IPA line, not above the staff', () => {
     expect(svg.includes('>[#]<')).toBe(true);
@@ -1134,7 +1134,7 @@ describe('staff renderer: SMuFL glyph mode (increment 4)', () => {
   it('keeps the analytical marks and event bindings intact in glyph mode', () => {
     expect(svg.includes('>[#]<')).toBe(true);
     expect(svg.includes('data-event-id="n13"')).toBe(true);
-    expect(svg.includes('>Ты<')).toBe(true);
+    expect(svg.includes('>Вы<')).toBe(true);
   });
 });
 
@@ -1271,7 +1271,7 @@ describe('staff renderer: how a system ends (N.6b-1)', () => {
 });
 
 describe('column advance: text-aware spacing (N.6b-1)', () => {
-  // Real fixture events, read rather than reconstructed. n1 carries "Ты",
+  // Real fixture events, read rather than reconstructed. n1 carries "Вы",
   // n13 carries "тьма", so their underlays differ in width.
   const byId = new Map(demoScore().vocalLine.map((e) => [e.id, e]));
   const n1 = byId.get('n1')!;
@@ -2380,7 +2380,7 @@ describe('staff renderer: the meter on the page (N.139)', () => {
 });
 
 describe('N.129 step 2: a hyphen is never omitted', () => {
-  it('draws a hyphen at every join of «по-гру-зи-сь», at every tested stave size', () => {
+  it('draws a hyphen at every join of «по-гру-зи-ли», at every tested stave size', () => {
     for (const lineGap of [4, 6, 8, 12]) {
       const svg = renderDemo({ lineGap, pxPerWhole: 10, minGap: 2 });
       for (const id of ['n2', 'n3', 'n5']) {

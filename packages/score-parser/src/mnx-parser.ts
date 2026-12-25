@@ -20,7 +20,7 @@
  * lines, Cyrillic + IPA dual underlay), untyped event content items,
  * `{type:'space'}` spacers with bare `[numerator, denominator]` durations,
  * note-level `ties: [{target, targetType}]`, `markings.breath`, event-level
- * `slurs`/`stemDirection`/`staff` (engraving concerns, not parsed), and
+ * `stemDirection`/`staff` (engraving concerns, not parsed), and
  * note-level `accidentalDisplay` (display concern, not parsed). Structures
  * absent from the fixture (tuplets, grace groups) are implemented to the
  * MNX v17 schema and covered by the synthetic-fixture tests.
@@ -44,6 +44,8 @@
  *   mutations make deterministic syllable keys fragile.
  */
 
+import { splitElision } from './elision';
+import { pairMnxSlurs, type MnxSlurStart } from './mnx-slurs';
 import type {
 	Articulation,
 	Clef,
@@ -62,7 +64,6 @@ import type {
 	ScoreInput,
 	ScoreParser,
 	SyllableInfo,
-	SyllableSegment,
 	TempoMarking,
 	TimeSignature,
 	TimeSignatureChange,
@@ -153,6 +154,8 @@ interface MnxContentItem {
 	notes?: MnxNote[];
 	lyrics?: { lines?: Record<string, { text?: unknown; type?: unknown }> };
 	markings?: Record<string, unknown>;
+	/** Slurs that start here: the start side only, as ties are (MNX schema, `event.slurs`). */
+	slurs?: Array<{ target?: unknown }>;
 	// Tuplet-shaped items (MNX v17):
 	inner?: { duration?: { base?: unknown; dots?: unknown }; multiple?: unknown };
 	outer?: { duration?: { base?: unknown; dots?: unknown }; multiple?: unknown };
@@ -172,7 +175,7 @@ const ONE: Fraction = { numerator: 1, denominator: 1 };
 // MNX marking keys mapped onto the canonical `Articulation` union.
 // Keys outside this table produce one `'unsupported-articulation'`
 // warning per distinct key and are otherwise preserved nowhere: the
-// fixture's engraving-side keys (slurs, stemDirection) are handled
+// fixture's engraving-side key (stemDirection) is handled
 // separately and deliberately not parsed in v1.
 
 const MARKING_TO_ARTICULATION: Record<string, Articulation> = {
@@ -194,6 +197,9 @@ interface TieBookkeeping {
 	noteIdToEventId: Map<string, string>;
 	/** Tie starts: source event id → target MNX note id. */
 	starts: Array<{ eventId: string; targetNoteId: string }>;
+	/** The file's event ids, and the slurs that start on them. */
+	slurEventIds: Map<string, string>;
+	slurStarts: MnxSlurStart[];
 }
 
 export class MnxScoreParser implements ScoreParser {
@@ -530,7 +536,7 @@ export class MnxScoreParser implements ScoreParser {
 		//    positions). `space` items advance the cursor silently; tuplet
 		//    groups scale their children; unknown item types warn and skip.
 		const vocalLine: VocalLineEvent[] = [];
-		const ties: TieBookkeeping = { noteIdToEventId: new Map(), starts: [] };
+		const ties: TieBookkeeping = { noteIdToEventId: new Map(), starts: [], slurEventIds: new Map(), slurStarts: [] };
 
 		const partMeasures = Array.isArray(vocalPart.measures) ? vocalPart.measures : [];
 		if (partMeasures.length !== globalMeasures.length) {
@@ -629,6 +635,10 @@ export class MnxScoreParser implements ScoreParser {
 			}
 		}
 
+		//    Slurs, the same way: MNX names the event each one ends on. The ends go on the events as MusicXML's do, so what a slur says
+		//    of a sustained vowel is read from both formats (`SlurEnd`, `pairSlurs`). Until N.204 (row f-D-delta2) no MNX slur was read.
+		const carriesPrintedSlurs = pairMnxSlurs(vocalLine, ties.slurEventIds, ties.slurStarts, warnings);
+
 		// 7. wordContext: per verse, contiguous start/middle/end syllables
 		//    concatenate into the word each of them belongs to; whole
 		//    syllables are their own word. Melisma notes carry no syllable
@@ -665,6 +675,7 @@ export class MnxScoreParser implements ScoreParser {
 			timeSignatures,
 			tempoMarkings,
 			vocalLine,
+			...(carriesPrintedSlurs ? { carriesPrintedSlurs: true } : {}),
 		};
 
 		if (vocalLine.length > 0 && !vocalLine.some((e) => e.syllable) && partHasLyrics(vocalPart)) {
@@ -843,7 +854,11 @@ export class MnxScoreParser implements ScoreParser {
 					alter: typeof alterRaw === 'number' ? alterRaw : 0,
 				};
 
-				// Tie bookkeeping (resolution happens after the walk).
+				// Tie and slur bookkeeping (resolution happens after the walk).
+				if (typeof item.id === 'string') ctx.ties.slurEventIds.set(item.id, eventId);
+				for (const s of Array.isArray(item.slurs) ? item.slurs : []) {
+					if (typeof s?.target === 'string') ctx.ties.slurStarts.push({ eventId, target: s.target });
+				}
 				if (typeof n.id === 'string') ctx.ties.noteIdToEventId.set(n.id, eventId);
 				if (Array.isArray(n.ties)) {
 					for (const t of n.ties) {
@@ -966,25 +981,6 @@ function forEachEvent(part: MnxPart, visit: (item: MnxContentItem) => void): voi
 			walk(seq?.content);
 		}
 	}
-}
-
-/**
- * Conservative heuristic elision split for a combined lyric token (Kimi's
- * parser contract + guardrail, 2026-07-12). MNX's stable subset carries no
- * elision markup, so a composer's two-syllables-on-one-note arrives as one
- * token; this splits it ONLY on unambiguous signals — the Unicode undertie
- * (U+203F) or a hard internal space (U+0020) — and deliberately NOT on a
- * soft hyphen (U+00AD), a hyphen, or a lyric extender. When the signal is
- * absent, it does not split and the caller does not set `parseFlag`,
- * because a false split silently corrupts the lyric-to-note alignment,
- * whereas a missed elision is caught by the singer in the correction UI.
- * Each part is typed `'whole'`, since the combined token carries no
- * per-part syllabic role.
- */
-function splitElision(text: string): SyllableSegment[] | undefined {
-	const parts = text.split(/[‿ ]+/).filter((p) => p.length > 0);
-	if (parts.length <= 1) return undefined;
-	return parts.map((p) => ({ text: p, type: 'whole' as const }));
 }
 
 /** A minimal, honest empty score for the fatal-error path. */

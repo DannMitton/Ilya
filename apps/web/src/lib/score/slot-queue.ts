@@ -6,7 +6,7 @@ import { wordKey } from '$lib/text-diff';
 import { NBSP } from '$lib/text/break-glue';
 import type { LineData, WordStackData } from '$lib/types';
 import { CYRILLIC_VOWEL, vowelOfSyllable } from '$lib/score/vowel-resolver';
-import { foldVowellessPieces } from './slot-pieces';
+import { closeSyllable, foldVowellessPieces } from './slot-pieces';
 import { graftBreak } from '$lib/syntactic-break';
 import { syllableTargetIds, type TieAwareEvent } from './sung-notes';
 
@@ -197,9 +197,7 @@ export function buildSlotQueue(lines: readonly LineData[]): Slot[] {
 				const cliticCyr = w.cleanWord + w.punctuation;
 				const enclitic = w.isEnclitic || (!w.isProclitic && lastInLine !== null);
 				if (enclitic && lastInLine) {
-					lastInLine.ipa = lastInLine.ipa + cliticIpa;
-					const joiner = /[-–—]$/.test(lastInLine.cyrillic) ? '' : NBSP;
-					lastInLine.cyrillic = lastInLine.cyrillic + joiner + cliticCyr;
+					closeSyllable(lastInLine, { cyrillic: cliticCyr, ipa: cliticIpa });
 				} else {
 					pendingIpa += cliticIpa;
 					pendingCyr = pendingCyr ? pendingCyr + NBSP + cliticCyr : cliticCyr;
@@ -226,6 +224,7 @@ export function buildSlotQueue(lines: readonly LineData[]): Slot[] {
 			pendingIpa = '';
 			pendingCyr = '';
 		}
+		if (pendingCyr && lastInLine) closeSyllable(lastInLine, { cyrillic: pendingCyr, ipa: pendingIpa });
 	}
 	return queue;
 }

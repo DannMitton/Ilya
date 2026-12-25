@@ -369,6 +369,16 @@ describe('MusicXmlScoreParser: diagnostics and degraded sources', () => {
 		]);
 	});
 
+	it('gives «в‿тре-» the place in the word that «тре» has', async () => {
+		const doc = `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list>
+      <part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>quarter</type>
+          <lyric number="1"><syllabic>single</syllabic><text>в</text><elision>‿</elision><syllabic>begin</syllabic><text>тре</text></lyric>
+        </note></measure></part></score-partwise>`;
+		const s = (await parser.parse(xmlInput(doc))).score.vocalLine[0].syllable!;
+		expect([s.text, s.type]).toEqual(['в‿тре', 'start']);
+	});
+
 	it('drops a note with an unreadable duration as a non-fatal error', async () => {
 		const doc = `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list>
       <part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>

@@ -147,16 +147,16 @@
 </g>
 <path d="M1110.48 122.73 Q 1122.1 133.53 1133.72 122.73 Q 1122.1 128.73 1110.48 122.73 Z" fill="#1a1612" data-tie="n19"/>
 <path d="M1062.1 46.91 C 1086.1 28.24 1118.1 28.24 1142.1 46.91 C 1118.1 31.44 1086.1 31.44 1062.1 46.91 Z" fill="#1a1612" data-slur="n18"/>
-<text x="117.2" y="204" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">Ты</text>
-<text data-ipa-of="n1" x="117.2" y="184" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">tɨ</text>
+<text x="117.2" y="204" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">Вы</text>
+<text data-ipa-of="n1" x="117.2" y="184" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">vɨ</text>
 <text x="177.2" y="204" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">по</text>
 <text data-ipa-of="n2" x="177.2" y="184" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">po</text>
 <text x="217.2" y="204" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">гру</text>
 <text data-ipa-of="n3" x="217.2" y="184" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">gru</text>
 <text x="331.2" y="204" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">зи</text>
 <text data-ipa-of="n5" x="331.2" y="184" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">zi</text>
-<text x="391.2" y="204" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">сь</text>
-<text data-ipa-of="n6" x="391.2" y="184" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">sʲ</text>
+<text x="391.2" y="204" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">ли</text>
+<text data-ipa-of="n6" x="391.2" y="184" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">lʲi</text>
 <text x="534.1" y="204" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">но</text>
 <text data-ipa-of="n7" x="534.1" y="184" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">no</text>
 <text x="574.1" y="204" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">чу</text>
@@ -182,7 +182,7 @@
 <text data-analysis="phonation-break" x="197.2" y="184" text-anchor="middle" font-size="12" fill="#1a1612" font-family="'IPA Vowel Sans', sans-serif">[#]</text>
 <line x1="193.24" y1="200" x2="198.24" y2="200" stroke="#1a1612" stroke-width="1" data-hyphen="n2"/>
 <line x1="273.5" y1="200" x2="278.5" y2="200" stroke="#1a1612" stroke-width="1" data-hyphen="n3"/>
-<line x1="358.95" y1="200" x2="363.95" y2="200" stroke="#1a1612" stroke-width="1" data-hyphen="n5"/>
+<line x1="358.25" y1="200" x2="363.25" y2="200" stroke="#1a1612" stroke-width="1" data-hyphen="n5"/>
 <line x1="1074.56" y1="204" x2="1148.1" y2="204" stroke="#1a1612" stroke-width="1" data-extender="n18"/>
 <line x1="171.7" y1="156" x2="211.7" y2="150" stroke="#1a1612" stroke-width="4" data-beam-level="1"/>
 <line x1="528.6" y1="168" x2="568.6" y2="162" stroke="#1a1612" stroke-width="4" data-beam-level="1"/>

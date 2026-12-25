@@ -77,10 +77,10 @@ export const demoResolver: VowelResolver = (e) => vowelById[e.id];
 export function demoScore(): ParsedScore {
   lastIpaPreview = new Map(); // fresh per call; note() repopulates it below
   const events = [
-    // «Ты погрузись»: the polysyllable по-гру-зи-сь carries syllable types
+    // «Вы погрузили»: the polysyllable по-гру-зи-ли carries syllable types
     // (start/middle/middle/end) so hyphenation is exercised, including
     // across the rest n4 (hyphens flank rests, Gould extraction r32).
-    note('n1', 0, frac(0, 1), P('F', 2), 'quarter', ['Ты', 'tɨ']),
+    note('n1', 0, frac(0, 1), P('F', 2), 'quarter', ['Вы', 'vɨ']),
     note('n2', 0, frac(1, 4), P('A', 2), 'eighth', ['по', 'po'], undefined, 'start'),
     note('n3', 0, frac(3, 8), P('B', 2), 'eighth', ['гру', 'gru'], undefined, 'middle'), // B natural vs Bb key → ♮
     note('n4', 0, frac(1, 2), null, 'quarter'), // rest
@@ -88,7 +88,7 @@ export function demoScore(): ParsedScore {
     // D3, a deliberate unison collision exercising the two-voice offset
     // rule (turning notehead displaced beside the sung note).
     note('n5', 1, frac(0, 1), P('D', 3), 'quarter', ['зи', 'zi'], undefined, 'middle'),
-    note('n6', 1, frac(1, 4), P('D', 4), 'half', ['сь', 'sʲ'], undefined, 'end'), // crossing (≈ fR1 300)
+    note('n6', 1, frac(1, 4), P('D', 4), 'half', ['ли', 'lʲi'], undefined, 'end'), // crossing (≈ fR1 300)
     // Measure 3: beaming cases. Beat 1: an eighth pair, both open → one
     // primary beam despite differing vowels (grouping is by timbre).
     // Beat 2: a 16th pair (open, double beam) then an eighth whose vowel

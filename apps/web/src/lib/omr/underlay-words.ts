@@ -151,7 +151,10 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 		pending = '';
 	};
 	const noteless = (w: Word, text: string) => void (w.noteless ??= []).push({ before: w.syllables.length, text });
-	for (const seat of oneToANote(seats)) {
+	const row = oneToANote(seats);
+	for (const [i, seat] of row.entries()) {
+		// A mark in a box of its own is left out on purpose (N204-k-D11). On 14 scanned songs there were 653 such boxes: 248 were lone points and
+		// 74 were «!», most of them the bar line that opens the row. A false point would stop two words from changing each other.
 		if (seat.kind === 'mark') continue;
 		if (seat.kind === 'joint') {
 			if (held) held.goes = true;
@@ -186,7 +189,8 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 					pending = '';
 					glue = false;
 				}
-			} else if (endsHyphen) {
+			} else if (endsHyphen || (!continues && row[i + 1]?.kind === 'joint')) {
+				// It begins a word: its own hyphen says so, or a dash the page joins stands next. Without the second arm the dash glued what follows onto the word BEFORE.
 				flush();
 				held = { parts: [text], goes: true, at: words.length, far: seat.far === true };
 				glue = false;

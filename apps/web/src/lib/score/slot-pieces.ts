@@ -68,3 +68,10 @@ export function foldVowellessPieces(count: number, cyr: (k: number) => string, i
 	if (pieces.length > 0 || !lead.cyrillic) return { pieces, carry: null };
 	return { pieces, carry: { cyrillic: pending.cyrillic ? pending.cyrillic + NBSP + lead.cyrillic : lead.cyrillic, ipa: pending.ipa + lead.ipa } };
 }
+
+/** Letters with no vowel close the syllable before them: a word that leans back, and whatever is left at the end of a line of the poem, where
+ * no nucleus follows (until N204-f-F4-3 those were lost). */
+export function closeSyllable(last: { cyrillic: string; ipa: string }, rest: { cyrillic: string; ipa: string }): void {
+	last.ipa += rest.ipa;
+	last.cyrillic += (/[-–—]$/.test(last.cyrillic) ? '' : NBSP) + rest.cyrillic;
+}

@@ -47,6 +47,7 @@
  * required, since the format's structure is public and stable.
  */
 
+import { placeInWord } from './elision';
 import type {
 	Clef,
 	ClefChange,
@@ -714,8 +715,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 		// several `<syllabic>`/`<text>` pairs joined by `<elision>`), so we
 		// split into real `segments` with per-part syllabic roles and flag
 		// the token `'elided'` (Kimi's ruling, 2026-07-12). The primary
-		// syllable is the lowest-canonical verse; all verse texts collect
-		// into `verses`.
+		// syllable is the lowest-canonical verse; `verses` has every text.
 		let syllable: SyllableInfo | undefined;
 		if (!isRest) {
 			const verseData = new Map<number, { text: string; type: SyllableInfo['type'] }>();
@@ -727,7 +727,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 				const text = elided ? segs.map((s) => s.text).join('‿') : segs[0].text; // U+203F undertie
 				const rawVerse = intAttr(ly, 'number') ?? 1;
 				const verseNumber = ctx.verseToCanonical.get(rawVerse) ?? rawVerse;
-				verseData.set(verseNumber, { text, type: segs[0].type }); if (directChildren(ly, 'extend').some((x) => extendHoldsLine(x.getAttribute('type')))) ctx.extendStarts.add(eventId);
+				const type = placeInWord(segs); verseData.set(verseNumber, { text, type }); if (directChildren(ly, 'extend').some((x) => extendHoldsLine(x.getAttribute('type')))) ctx.extendStarts.add(eventId);
 				if (elided) {
 					ctx.warnings.push({
 						code: 'unrecognised-element',
@@ -739,7 +739,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 				primary = {
 					id: syllableId(),
 					text,
-					type: segs[0].type,
+					type,
 					verseNumber,
 					wordContext: text,
 					...(elided ? { segments: segs, parseFlag: 'elided' as const } : {}),

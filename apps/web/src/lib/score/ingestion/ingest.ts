@@ -26,6 +26,7 @@
  */
 
 import { fill, fillSlots, joinList } from '$lib/phrasing';
+import { joinElidedClitics } from './elided-clitic';
 import {
 	foldDictionMarks,
 	MnxScoreParser,
@@ -388,7 +389,7 @@ function toOutcome(
 ): IngestOutcome {
 	const fatal = result.errors.filter((e) => e.fatal);
 	if (fatal.length > 0) return err({ code: 'PARSE_FAILED', errors: fatal });
-	return { ok: true, ingested: { fileName, provenance, result: withVowelPerNote(withDictionMarksFolded(result), print, cut) } };
+	return { ok: true, ingested: { fileName, provenance, result: withVowelPerNote(withElidedClitics(withDictionMarksFolded(result)), print, cut) } };
 }
 
 /**
@@ -411,6 +412,13 @@ function withDictionMarksFolded(result: ParseResult): ParseResult {
 	if (!Array.isArray(result.score?.vocalLine)) return result;
 	const fold = foldDictionMarks(result.score);
 	return fold.score === result.score ? result : { ...result, score: fold.score };
+}
+
+/** A leaning word tied to its host under one note («в‿тре-») is one syllable (`elided-clitic.ts`). */
+function withElidedClitics(result: ParseResult): ParseResult {
+	if (!Array.isArray(result.score?.vocalLine)) return result;
+	const score = joinElidedClitics(result.score);
+	return score === result.score ? result : { ...result, score };
 }
 
 /**

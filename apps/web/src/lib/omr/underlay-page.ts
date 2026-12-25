@@ -31,6 +31,7 @@ import { rowLanguage, wordKnown } from './underlay-language';
 import { countedRow, fallbackRow } from './underlay-fallback';
 import type { StaffBoxLike } from './metre-windows';
 import { isContinuation, seatTokens, type NotePlace, type Seat, type Token } from './underlay-seat';
+import { joinVowellessPieces } from './underlay-fragments';
 import { assertVowelPerNote, wholeTokenOf } from './assert-vowel-per-note';
 import { foldClitics, type CliticCall, type OwnNote } from './underlay-clitics';
 import { vowelsPerNote, type Breach } from './vowels-per-note';
@@ -381,7 +382,9 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			// Whatever `foldClitics` could not join to a host is dropped here, on every path, with or without calls.
 			const checked = assertVowelPerNote(units, wholeTokenOf(cutRow.origin, origin));
 			const unchecked = units;
-			units = checked.kept;
+			// The letters of a piece the print hyphenates into a known word stay on that word (`underlay-fragments.ts`); it still takes no note.
+			const pieces = joinVowellessPieces(unchecked, new Set(checked.refused.map((x) => x.index)), seams.isWord);
+			units = pieces.joined > 0 ? unchecked.flatMap((u, i) => (checked.kept.includes(u) ? [pieces.texts[i] === u.text ? u : { ...u, text: pieces.texts[i] }] : [])) : checked.kept;
 			// THE SLUR GATE, per system (row 177; Dann 2026-10-20 03:37, `OPEN.md` "A PRINTED SLUR IS A MELISMA ILYA OBSERVES, NOT ONE IT
 			// CREATES"): a slur printed over the voice's notes is evidence of a melisma, and the seating observes it when doing so makes
 			// the free notes and the syllable units come out EVEN; where the counts disagree the system seats one syllable per note,
