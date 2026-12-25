@@ -39,7 +39,7 @@ export interface Rider {
  * The word's pieces with the vowelless ones folded. `cyr(k)` and `ipa(k)` are the
  * engine's piece `k` (with the singer's case, with the stress mark); `punctuation`
  * rides on the word's last piece; `pending` is the proclitics waiting in the line,
- * which join the first piece behind the stress mark (`vowel-resolver.ts:547-551`).
+ * which join the first piece behind the stress mark (`vowel-resolver.ts`).
  * Where no piece holds a vowel letter, `carry` is what the next word takes up
  * instead (`pending` and the word's letters), and `pieces` is empty.
  */

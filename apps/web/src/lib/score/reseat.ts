@@ -80,7 +80,7 @@ export interface ReseatResult {
  * defect Dann walked on `b191867`.** A seat is entered here only when the slot
  * its origin names still exists in the queue AND records the same word. A
  * position alone is not an identity: `readScoreText` joins a score's whole
- * underlay into ONE line (`clitic-seat.ts:449`), so a seat made from the
+ * underlay into ONE line (`clitic-seat.ts`), so a seat made from the
  * score's own words carries `lineIndex 0` and a running `wordIndex`, and those
  * coordinates collide head-on with the poem's first line.
  *
@@ -144,7 +144,7 @@ function seatIndex(
  * exactly those notes open and take them, in order, however many or few of them
  * there are.
  *
- * NOTHING IS MUTATED. A new map is returned, matching `reconcilePairings`'
+ * NOTHING IS MUTATED. A new map is returned, matching `refreshPairings`'
  * habit and `clitic-seat.ts`'s.
  */
 export function reseatByDiff(

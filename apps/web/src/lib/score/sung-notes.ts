@@ -1,7 +1,7 @@
 /**
  * The two pure walks over a vocal line that decide which notes may begin a syllable and which a printed slur continues, in a
  * LEAF module: they import nothing but a type. `pairings.ts` and `slur-seat.ts` load `vowel-resolver.ts` and
- * so `$lib/pipeline`; the arrival seam (`ingestion/`) reads them, and round 2 of cloud-lane-88 (fix 5) moved them here so the seam
+ * so `$lib/pipeline`; the arrival seam (`ingestion/`) reads them, and they stand here so that the seam
  * does not pull the pipeline in.
  */
 import type { SlurEnd } from '@ilya/score-parser';
@@ -9,8 +9,8 @@ import type { SlurEnd } from '@ilya/score-parser';
 /**
  * The minimal shape N.142's predicate needs from an event: enough to tell a
  * rest from a note and a tie's continuation from its onset. A local,
- * structural type rather than an import of `VocalLineEvent`, because this
- * file's own rule (above) is that it never touches `VocalLineEvent`; any
+ * structural type rather than an import of `VocalLineEvent`, so that
+ * this file stays a leaf; any
  * caller's real parsed or corrected events satisfy this shape without a cast.
  */
 export interface TieAwareEvent {

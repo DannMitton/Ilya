@@ -132,7 +132,7 @@ describe('tokenMapOf against the real transcription, one synthetic lyric of each
 	}
 
 	// Shapes that did NOT line up before step 8c, each found in the code and fixed in `tokenMapReport`.
-	it('lines up where the pipeline splits a hyphenated particle off its host: both words are the one Lyrics token (typed-hyphens.ts:146-161)', () => {
+	it('lines up where the pipeline splits a hyphenated particle off its host: both words are the one Lyrics token (typed-hyphens.ts)', () => {
 		for (const [text, tokens] of [['велит-ли он', ['велитли', 'он']], ['ска-же ты', ['скаже', 'ты']], ['места-б, там', ['местаб', 'там']], ['мог-ль он', ['могль', 'он']], ['так-ж он', ['такж', 'он']], ['ты-бы там', ['тыбы', 'там']]] as const) {
 			const lines = processText(text);
 			const map = tokenMapOf(lines, text);

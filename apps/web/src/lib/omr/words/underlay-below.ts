@@ -1,6 +1,6 @@
 /**
  * The piano's upper staff, found inside homr's own box (N.135 stage 2b, brief r5
- * step 3; Dann 2026-10-28 15:57 and 16:00, `docs/memory/INBOX.md:467-468`).
+ * step 3; Dann 2026-10-28 15:57 and 16:00, `docs/memory/INBOX.md`).
  *
  * homr gives the piano's grand staff as ONE box, about fifteen staff spaces
  * tall (B01 page 1: box 3 runs 2585 to 3063 against 139 px for the voice

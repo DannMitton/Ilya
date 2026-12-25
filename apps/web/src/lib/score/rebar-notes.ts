@@ -5,8 +5,8 @@
  * forward and fill bars of the new time signature, tying any note that crosses a boundary. It stops where the signature's scope stops: at the
  * end of the song, at a later signature of hers, or (to the next change) at the reading's own next change of signature. At a key or clef change, a
  * repeat, an ending, a jump, a rehearsal mark, or any other barline the layer will not remove (`rebar.ts`, `mergeBlocked`) it does NOT stop: the
- * reading's barline stays and the fill starts again after it (lane 47, amendment 3). A tuplet group that cannot be counted whole into the bar it falls in is NOT a stop: a tuplet is never
- * split across a barline, so the group is left as read and the fill starts again after it (lane 47, amendment 2). A bar may be short or long: NOTHING IS
+ * reading's barline stays and the fill starts again after it. A tuplet group that cannot be counted whole into the bar it falls in is NOT a stop: a tuplet is never
+ * split across a barline, so the group is left as read and the fill starts again after it. A bar may be short or long: NOTHING IS
  * INVENTED, no rest is added, and the bar stays flagged as not adding up.
  *
  * IT IS NOT A STORED MODE. At the moment the singer chooses it, this computes the barlines and splits the new signature implies and writes
@@ -15,7 +15,7 @@
  * (review of 2026-11-10, amendments 3 and 4). It REPLACES the barlines inside its scope, the singer's own included (Dorico's pitfall is
  * overwriting manual barlines silently; here the scope is the one she chose, and Undo restores them).
  *
- * A TIE NEEDS FOUR THINGS, and a note split in a bar is a note split in the data (amendment 3): the read note takes the shorter length and
+ * A TIE NEEDS FOUR THINGS, and a note split in a bar is a note split in the data: the read note takes the shorter length and
  * `tied: 'start'`; the remainder is an entered entry after it with the same pitch; every remainder but the last is `tied: 'start'`; the last
  * carries the tie the read note had. A REST that crosses is split with no tie. A length no single value holds (five sixteenths) is a chain.
  * The seats survive: a note after a tie start takes no syllable (`pairings.ts`), so the syllable stays on the first part.
@@ -60,7 +60,7 @@ interface Part {
 /**
  * `map` with the `barline` taken off every DELETED record whose mark would carry (`rebar.ts`, `effectiveMarks`) to a standing entry strictly between
  * `from` and `to` in `line`. The rebar replaces the barlines in its scope, so a deleted note's barline, which the layer carries to the next entry
- * standing, goes with them (lane 47, amendment 5).
+ * standing, goes with them.
  */
 function withoutDeletedBarlines(read: ParsedScore, line: VocalLineEvent[], map: CorrectionMap, from: number, to: number): CorrectionMap {
 	if (!Object.values(map).some((c) => leftTheLine(c) && c.barline !== undefined)) return map;
@@ -96,7 +96,7 @@ export function rebarNotes(
 	if (start < 0) return null;
 	const length = frac(sig.beats, sig.beatType);
 
-	/* ── Where the scope ends: where the SIGNATURE's scope ends, and nowhere else (lane 47, amendment 3). `rebar.ts` ends it at a later signature of hers
+	/* ── Where the scope ends: where the SIGNATURE's scope ends, and nowhere else. `rebar.ts` ends it at a later signature of hers
 	   (either scope) and, to the next change, at the reading's own next change of signature; to the end it runs to the last entry. A reading barline the
 	   layer will not remove for any other reason (a key or clef change, a repeat, an ending, a jump, a rehearsal mark, a gap of bars) does not end it:
 	   the fill starts again there and the reading's barline stays. */
@@ -142,7 +142,7 @@ export function rebarNotes(
 		if (ev.duration.tuplet && i >= groupEnd) {
 			// The head of a group. A tuplet is never split across a barline: it fits whole into the bar it falls in, or it is left exactly as read
 			// (no plan, no record, no barline of ours), and the fill starts again after it, as at a blocked barline. The bar that holds it is short
-			// or long and flagged; nothing is invented (lane 47, amendment 2).
+			// or long and flagged; nothing is invented.
 			const members = ev.duration.tuplet.actualNotes;
 			let total = ZERO;
 			let end = i;

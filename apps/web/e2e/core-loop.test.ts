@@ -4,10 +4,10 @@ import { waitForDictionary, transcribe, expandStation } from './helpers';
 /*
  * SURPRISE, found while repairing this file: Playwright's 'Desktop Chrome'
  * device is 1280x720. The app's own desk/phone breakpoint is
- * `isDeskLayout` (apps/web/src/lib/components/Drawer/layout.ts:62-64),
+ * `isDeskLayout` (apps/web/src/lib/components/Drawer/layout.ts),
  * which requires `viewportWidth >= DESK_LAYOUT_MIN_WIDTH`, and
  * `DESK_LAYOUT_MIN_WIDTH` is `DRAWER_WIDTH (520) + SHEET_WIDTH (816) +
- * DESK_PADDING * 2 (64)` = 1400 (layout.ts:41,44,53). At the chromium
+ * DESK_PADDING * 2 (64)` = 1400 (layout.ts). At the chromium
  * project's default 1280px this whole file silently ran the PHONE layout
  * (a bottom drawer sheet, "Tap Drawer at the bottom of the screen…"), not
  * the desk layout every one of these tests was written against. Every test
@@ -20,14 +20,14 @@ test.use({ viewport: { width: 1440, height: 900 } });
  * was built on are gone from the app:
  *
  * 1. `.status-ok` was removed at commit 5f6a2f3 (N.108-5); see the comment
- *    at apps/web/src/lib/components/Drawer/IntakePanel.svelte:233. Replaced
+ *    at apps/web/src/lib/components/Drawer/IntakePanel.svelte. Replaced
  *    by `waitForDictionary` in ./helpers.ts, which waits for the intake
  *    textarea to be enabled (its `disabled` is bound to
- *    `loaderState.isLoading`, IntakePanel.svelte:375).
+ *    `loaderState.isLoading`, IntakePanel.svelte).
  *
  * 2. The Transcribe button (`.btn-primary`, `handleTranscribe`) was removed
- *    2026-09-16 (N.145); see +page.svelte:660 ("yes, remove the button").
- *    Typing now transcribes itself via `joinText` (+page.svelte:3186).
+ *    2026-09-16 (N.145); see +page.svelte ("yes, remove the button").
+ *    Typing now transcribes itself via `joinText` (+page.svelte).
  *    Replaced by `transcribe` in ./helpers.ts, which fills the textarea and
  *    waits for the first word to render.
  */
@@ -81,9 +81,9 @@ test.describe('Ilya core loop', () => {
 		// REPAIRED: selecting a word no longer shows the Inspector by itself.
 		// `InspectorPanel` now mounts only inside AnalysisStation's
 		// `consoleContent` snippet, itself gated `{#if expanded}`
-		// (AnalysisStation.svelte:73,82-83; wired at +page.svelte:4776), and
+		// (AnalysisStation.svelte; wired at +page.svelte), and
 		// Analysis starts collapsed. Clicking the word still selects it
-		// (`selectedWord = word`, +page.svelte:2798); the station just has to
+		// (`selectedWord = word`, +page.svelte); the station just has to
 		// be open to show what it drives.
 		const wordStack = page.locator('[data-word-index="0-0"]');
 		await wordStack.click();
@@ -108,9 +108,9 @@ test.describe('Ilya core loop', () => {
 		// `.btn-secondary` in the current tree belongs only to
 		// ScoreUploader.svelte (Cancel / Try another). The intake's Clear is
 		// now `.receipt-btn` bearing `t('intake.clear', language)`
-		// (IntakePanel.svelte:463), and it still dismisses the Inspector:
-		// `onclear` -> `handleClear` (+page.svelte:2729) ->
-		// `resetSessionState` -> `resetTranscriptionView` (+page.svelte:2474),
+		// (IntakePanel.svelte), and it still dismisses the Inspector:
+		// `onclear` -> `handleClear` (+page.svelte) ->
+		// `resetSessionState` -> `resetTranscriptionView` (+page.svelte),
 		// which sets `selectedWord = null`.
 		const clearBtn = page.locator('.receipt-btn', { hasText: 'Clear' });
 		await clearBtn.click();
@@ -127,7 +127,7 @@ test.describe('Ilya core loop', () => {
 		// transcribeText() ... and then, only for an explicit press, the
 		// breath-in animation, a console record of the transcription, and a
 		// focus move onto the first word. All three of those went with it;
-		// nothing replaces them" (+page.svelte:660-666, N.145, 2026-09-16).
+		// nothing replaces them" (+page.svelte, N.145, 2026-09-16).
 		// The Tab-between-WordStacks behaviour itself is untouched, so the
 		// test focuses the first word explicitly rather than asserting an
 		// autofocus that was deliberately removed.
@@ -173,12 +173,12 @@ test.describe('Ilya core loop', () => {
 
 	test('provenance icons are visible on transcribed words', async ({ page }) => {
 		// REPAIRED WORD: "молоко" is a dictionary word, and `showProvenance`
-		// (apps/web/src/lib/provenance.ts:40-45) explicitly returns false for
+		// (apps/web/src/lib/provenance.ts) explicitly returns false for
 		// stressSource 'dictionary' ("normal operation, no icon"), so a
 		// dictionary word never draws a provenance icon or a VERIFY label. A
 		// word absent from the dictionary gets stressSource 'inferred'
-		// (pipeline.ts:655,671) and WordStack.svelte draws `.verify-label`
-		// for it (`{#if isInferred}`, WordStack.svelte:186-188). "бабамба" is
+		// (pipeline.ts) and WordStack.svelte draws `.verify-label`
+		// for it (`{#if isInferred}`, WordStack.svelte). "бабамба" is
 		// not a real word and is not in the dictionary, so it exercises the
 		// mechanism this test is actually pinning.
 		await transcribe(page, 'бабамба');

@@ -7,50 +7,14 @@ import type { SongRow } from '$lib/library/songs';
 import { STATION_IDS, type SectionSet } from './sections.svelte';
 
 	/*
-	 * REPERTOIRE's contents: the song list, and EXPORT AND IMPORT. Older comments name it `RootPanel`, from when it held the whole drawer.
+	 * REPERTOIRE's contents: the song list, and EXPORT AND IMPORT.
 	 *
-	 * N.108 INCREMENT 1. THIS PANEL IS THE PIECE GROUP'S CONTENTS AND NOTHING
-	 * ELSE. It held four things and now holds three, and it holds them without
-	 * a wrapper.
-	 *
-	 * ANALYSIS LEFT FOR THE TEXT GROUP. It is `AnalysisStation.svelte` now,
-	 * rendered from `+page.svelte`'s `textGroup` snippet beside Notation, and
-	 * the five props that fed it left with it: `hasResults`, `wordCount`,
-	 * `transcribeMs`, `showInspector` and the `consoleContent` snippet. The
-	 * ruling that put Analysis first in the scroll (Dann, 2026-08-27, "the
-	 * bottom is the MUSIC half and the top is the TEXT half") is not reversed:
-	 * it is what the three groups make structural. Analysis is with the text
-	 * because Text is a group.
-	 *
-	 * SOURCE BECAME THE INTAKE AND LOST ITS HEADER. Ruled 2026-09-02: the
-	 * intake has no station row and is never closed. Its two intakes are
-	 * unchanged in increment 1, the textarea above and the score drop below,
-	 * which is increment 2's to unify.
-	 *
-	 * THE BINDER ROW BECAME A STATION. It was a bare row at the foot of
-	 * Source, which N.65 ship B ruled it into ("the appearance that the
-	 * Print/Export/Import row shares the same relationship to the score field
-	 * as the Clear text/Transcribe row does to the text field above it"). The
-	 * three-group map names it: Piece holds "Export and import". That ruling
-	 * is superseded by the map, and the row's own arrangement inside the
-	 * station is untouched.
-	 *
-	 * THERE IS NO `.root-panel` WRAPPER. The stations are direct children of
-	 * the group, because the group frame owns their inset and their boundary
-	 * (`Drawer.svelte`'s `.group :global(.station)`), and a wrapper between
-	 * them and the frame would put the band's adjacency rule out of reach.
-	 * Svelte lets a component have more than one root element; this one has
-	 * three.
+	 * Older comments and rulings name this file `RootPanel`, from when it held
+	 * the whole drawer. The intake is `IntakePanel.svelte`, ANALYSIS is
+	 * `AnalysisStation.svelte`, and the metadata is `MetadataFields.svelte`.
 	 */
 	interface Props {
 		language: Language;
-		/*
-		 * N.73 S3 ship one. `metadata`, `onmetadatachange`, `fromScore`,
-		 * `onrevert` and `arrangerProvenance` are gone from this panel. They
-		 * fed the metadata block and the provenance line, and both are pinned
-		 * at the top of the drawer now; `+page.svelte` passes them straight to
-		 * `MetadataFields` in the `pieceAnchor` snippet.
-		 */
 		/* `onprint` AND `printDisabled` LEFT WITH THE BUTTON, N.65, Dann's
 		   ruling of 2026-08-21. Print is not a drawer control any more; it
 		   sits under the sheet, rendered by `+page.svelte`, whose button calls
@@ -184,17 +148,6 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 </div>
 
 <style>
-	/* ── `.root-panel` IS GONE (N.108 increment 1) ────────────
-	   The wrapper and its three rules left with it: the `0 1rem` sides, which
-	   the group's own 18px station inset replaces; the `:last-child` 40px
-	   foot, which belonged to whichever panel ended the column and there is no
-	   last panel now (the scroll carries a 12px foot instead, in
-	   `Drawer.svelte`); and the flex column, which the group is.
-
-	   The 1rem was ruled: every station rule in the drawer had to share one
-	   inset, Dann 2026-08-20. THE RULING HOLDS AND ITS OWNER MOVED. One inset,
-	   declared once, in the frame that contains every station rather than in
-	   each panel that draws some of them. */
 
 
 	/* Output. Three equal columns. Print was the first of them until N.65
@@ -208,17 +161,10 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	.output-notices p {
 		margin: 8px 0 0;
 	}
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched.
-
-	   It carries this panel's three `.btn-ghost` buttons, which are fill rules
-	   and set no radius of their own. The intake's own copy of this rule, and
-	   the `.btn-primary` that goes with it, are `IntakePanel.svelte`'s since
-	   N.108-5; change one and change both. */
+	/* PILL ENDS. Ruled by Dann 2026-09-03 from the calibration ritual's own two
+	   buttons: "The buttons shown here can form the template. Can we make other
+	   buttons share its rounded ends?" Every button in the drawer ends round; the
+	   other files point here. */
 	.action-btn {
 		padding: 0.45rem 0.5rem;
 		font-family: var(--font-sans);
@@ -252,31 +198,6 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 		opacity: 0.45;
 		cursor: not-allowed;
 	}
-
-	/* ── THE STATION RECIPE MOVED TO THE FRAME (N.108) ───────
-	   `.section`, `.section + .section`, `.section.shut` and the two exemption
-	   comments are gone from this file. What they declared was: a 2px sage
-	   rule between stations, 6px above a label, 12px below a body, 6px below a
-	   shut one, and no rule above whatever was first in the scroll.
-
-	   EVERY ONE OF THOSE IS NOW ONE DECLARATION IN `Drawer.svelte`, on
-	   `.group :global(.station)` and its two neighbours, for the reason that
-	   file gives: the inset and the boundary are properties of the FRAME, and
-	   five components were declaring them. That is the same argument
-	   `StationHeader.svelte` makes for the label.
-
-	   DANN'S RULINGS INSIDE THEM ARE NOT LOST, and here is where each went:
-	   - "one rule per boundary, drawn by the station below it, none above the
-	     first" (2026-08-27) is `.group-band + .station { border-top: none }`.
-	   - "a shut station is the same height as its twins" (2026-08-21) is
-	     satisfied by construction: the row IS the station when it is shut, and
-	     every row is the same box.
-	   - The 2px sage rule itself (2026-08-20) is retired inside a group and
-	     replaced by a 1px hairline, because inside a frame it is a station
-	     that ends and not a region. The band says the region.
-	   - The asymmetry, a label close to the rule above it and a body given air
-	     below it (2026-08-20), survives as the header's 8px and the body's
-	     12px. */
 
 	/* A station's contents, as a box the header is NOT inside. That is what
 	   makes the header's own 0.4rem the whole gap to the first entry, which

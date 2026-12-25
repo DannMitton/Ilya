@@ -92,7 +92,7 @@ describe('saveStore', () => {
 	});
 });
 
-/* Closing polish lane, step 1 (39-6) counted a reading the guard refused as not usable. Lane 66, Step 5 reverses it (Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1273`): every sung reading counts. */
+/* Closing polish lane, step 1 (39-6) counted a reading the guard refused as not usable. Lane 66, Step 5 reverses it (Dann 2026-11-13, `docs/memory/PRODUCT.md`): every sung reading counts. */
 describe('usableReadingCount', () => {
 	const ok = { f1: 600, confidence: 'high', reading: 'captured', source: 'measured-user' } as const;
 	const refused = { f1: 90, confidence: 'high', reading: 'provisional', source: 'measured-user', plausibility: 'implausible' } as const;

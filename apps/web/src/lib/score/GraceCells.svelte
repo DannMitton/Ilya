@@ -14,7 +14,7 @@
 <script lang="ts">
 	/*
 	 * N.187: the Grace note cell and the Slash cell, in the ACCIDENTAL · ENTRY station beside Rest and Tie. The Rest cell is the
-	 * precedent (Fable's amendment 8): in a gap it adds, on a full note it converts, on a grace note it converts back, so one cell
+	 * precedent: in a gap it adds, on a full note it converts, on a grace note it converts back, so one cell
 	 * covers all three; its accessible name says which. Strings are PENDING DANN (the English drafts stand; no French is invented).
 	 * The look is the surface's own `.cell`, which it shares with this component as `.cell-g`.
 	 */

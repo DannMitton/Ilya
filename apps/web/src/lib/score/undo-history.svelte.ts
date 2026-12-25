@@ -4,7 +4,7 @@
  * MOVED OUT OF `+page.svelte` by the audit's phase 4, slice 1, 2026-09-27
  * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`).
  * A move, not a change: the stack, the snapshot, and the order of every
- * write are the ones the page held at `f5d0dd4` (`+page.svelte:915-1016`).
+ * write are the ones the page held at `f5d0dd4` (`+page.svelte`).
  *
  * THE SEAM IS A CLASS WITH `$state` FIELDS, the Svelte docs' shape for
  * shared reactive state. The page reads `undoStack` and `redoStack` inside

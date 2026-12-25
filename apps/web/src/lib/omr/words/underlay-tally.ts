@@ -36,10 +36,6 @@ export interface UnderlayStats {
 	clitics: { folded: number; left: number; ownNote: number };
 	/** Units that took no note because they hold no vowel letter (`vowelless`, clitics left for want of a host among them) or are a lone і, ѣ, or ѵ (`stray`): not seated, not written. */
 	dropped: { vowelless: number; stray: number };
-	/**
-	 * Folded clitics the print appears to give a note of their own, with the row they were in (counted, never acted on:
-	 * `underlay-clitics.ts`), and the units of two vowels or more (`underlay-counts.ts`): cut, and merged on one note.
-	 */
 	/** The tokens the rows held that bear on a printed extender, and the notes marked under one (`underlay-extender.ts`). */
 	extenders: ExtenderCounts;
 	/** Per system with a band: its ink share, its text-line candidates, and the rows cut; the desk sets `NO_INK_SHARE_MAX` from these on row 114. */

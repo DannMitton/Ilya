@@ -2,10 +2,10 @@
  * singer-marks.ts — the four singer's marks in Corrections' Length group (A6):
  * Staccato, Tenuto, Fermata, and Breath.
  *
- * RULED. Dann 2026-11-29 21:48 (`OPEN.md:5246-5262`): the four belong in the
+ * RULED. Dann 2026-11-29 21:48 (`OPEN.md`): the four belong in the
  * Length group, beside Dot, because each changes how long her voice sounds
- * (2026-09-17, `spec-n92-edit-surface_r1_2026-09-17.md:81`). The breath sits on
- * the note it follows, as the score draws it (`OPEN.md:5260`).
+ * (2026-09-17, `spec-n92-edit-surface_r1_2026-09-17.md`). The breath sits on
+ * the note it follows, as the score draws it (`OPEN.md`).
  *
  * THE RECORD. `NoteCorrection.noteMarks` holds, per mark, `'on'` (she added it)
  * or `'off'` (she removed one the read draws); an absent key is the read. Never

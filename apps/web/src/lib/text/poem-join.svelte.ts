@@ -310,7 +310,7 @@ export class PoemJoin {
 	}
 
 	/**
-	 * "Fill from the poem" on a bar (amendment 9): ONE tap inserts the poem's words between the run's two paired neighbours into
+	 * "Fill from the poem" on a bar: ONE tap inserts the poem's words between the run's two paired neighbours into
 	 * Lyrics at that place, marked. The existing reseat seats them on the open notes in order (`score/reseat.ts`); words past the
 	 * last open note stay in Lyrics unseated, as stage 3 item 5 does, and the bar stays in the banner until she places them. It
 	 * applies even where the count rule refused the run: she asked. A run the one-vowel check refused is never offered (`CONTRACT.md` 0.1). The receipt and Revert cover it with the rest of the join.

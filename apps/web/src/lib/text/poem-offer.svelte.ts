@@ -15,7 +15,7 @@
  * (the file and scan fill, and a Lyrics paste into an empty field) and at the
  * Poem field's own edits, its Clear, and a poem page. It is NEVER called from
  * `handleInput`, which a keystroke reaches with `how` defaulting to `'paste'`
- * (review amendment 11). `+page.svelte` is held to its size ratchet, so this file
+ *. `+page.svelte` is held to its size ratchet, so this file
  * holds the logic and the page holds one short call at each site.
  *
  * THE STATE. What outlives the session is `doc.poemSource` (stored, additive;

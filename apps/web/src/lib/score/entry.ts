@@ -360,7 +360,7 @@ export function tupletRun(
 	const run = line.slice(i, i + count);
 	/* IT DOES NOT CROSS A BARLINE, and that is engraving rather than caution. A
 	   tuplet is a division of a beat inside one measure, and the renderer keys
-	   its own grouping on the measure (`staff-renderer.ts:841`), so a run that
+	   its own grouping on the measure (`staff-renderer.ts`), so a run that
 	   crossed one would be drawn as TWO brackets under one definition.
 	   MEASURED on the walk: a five-count run across a barline drew two. */
 	const measure = run[0].measureIndex;
@@ -616,7 +616,7 @@ export function beatAt(
  * because it reads the corrected line.
  *
  * The two agree on an uncorrected score: the parser's cursor also starts at
- * zero at every barline (`musicxml-parser.ts:418`), including a pickup's.
+ * zero at every barline (`musicxml-parser.ts`), including a pickup's.
  */
 export function beatOfEntry(
 	line: readonly VocalLineEvent[],

@@ -52,8 +52,7 @@
  * - a token that holds an elision (U+203F) is the print's own mark for two syllables on one note; it is one unit and is not
  *   divided;
  * - a token with no Cyrillic letter (a mark alone: the `#` fold's, or a bare punctuation sign; or a Latin letter in a Cyrillic
- *   verse) is neither a syllable nor a fragment: it stays on its own note, is not dealt, and is counted (`pinned`, round 2 fixes 2
- *   and 3);
+ *   verse) is neither a syllable nor a fragment: it stays on its own note, is not dealt, and is counted (`pinned`);
  * - a token of two vowels or more that is not one run of letters (a space, a hyphen, or a no-break space inside it) is not
  *   divided and is counted (`undivided`, why `shape`: the named call is never asked); where the call is asked and its pieces do
  *   not serve, why is `engine`.
@@ -297,6 +296,7 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
 		back.push(k);
 		folded++;
 	});
+	// The cast: the compiler doesn't see that the callback above sets `pending`.
 	if (pending) orphans.push(place((pending as { from: number }).from));
 	return { units, pins, back, orphans, undivided, pinned, folded, noteless };
 }
@@ -304,7 +304,7 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
 /**
  * Re-deal every Cyrillic verse of the score: fuse the fragments, divide the polyvowel tokens, deal the syllables back, count the rest.
  *
- * `extenderIds` are the notes a printed extender sustains (`extender-notes`). AMENDMENT 10's EXCEPTION (round 2, blocker 2): a
+ * `extenderIds` are the notes a printed extender sustains (`extender-notes`). THE EXCEPTION: a
  * backward fusion closes the tail up onto the fragment's own note UNLESS a tie, an extender, or a slur under the gate claims that
  * note. A claimed note is a continuation of the host the print holds, so it is skipped by the deal: the fragment's text goes onto
  * the host, the note is left with no syllable (the print's own melisma), and every later syllable stays where the print put it.

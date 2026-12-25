@@ -5,7 +5,7 @@
  * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`,
  * `code-audit-correction-station-map_r1_2026-09-27.md` §4). A move, not a
  * change: the two fields, the plain base, the fit test, and the three verbs
- * are the ones the page held at `14e2ff8` (`+page.svelte:1139-1168`).
+ * are the ones the page held at `14e2ff8` (`+page.svelte`).
  *
  * THE DURATION station is swapped in place for one definition row, and the
  * definition applies LIVE with no confirm, which is ruling 5 holding here as

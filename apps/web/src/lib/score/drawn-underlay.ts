@@ -14,7 +14,7 @@ import { applyBlank } from './shift-lyrics';
 
 /**
  * Wrap a vowel resolver so a hand pairing outranks it, INCLUDING the
- * resolver's whole-word withhold (`vowel-resolver.ts:523-529`). A withhold
+ * resolver's whole-word withhold (`vowel-resolver.ts`). A withhold
  * is Ilya declining to guess; a pairing is the singer not guessing.
  *
  * A `syllable` pairing wins even when its own `vowel` is undefined, because
@@ -57,7 +57,7 @@ export function withPairedVowel<E extends { id: string }>(
  *
  * `blank` IS THE THIRD ANSWER, and N.111 increment 3 is why it exists. The
  * renderer reads `cyrPreview?.[id] ?? ev.syllable?.text ?? ''`
- * (`staff-renderer.ts:709`, `:2462`), so on a lyric-bearing score an event
+ * (`staff-renderer.ts`), so on a lyric-bearing score an event
  * ABSENT from this record is not blank: it draws the file's own cell. An event
  * mapped to the EMPTY STRING is blank, because `??` keeps an empty string and
  * the renderer's own `if (cyr || ipa)` then draws nothing.

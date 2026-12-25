@@ -10,7 +10,7 @@ import { type Slot, type Pairing, type PairingMap, pairingFromSlot } from './slo
  * ONE RULE FOR BOTH UNDERLAY CHANNELS, and the walk finding on `c574cf8` is
  * why it is a function rather than two lines in two files. The Cyrillic channel
  * blanked correctly and the IPA channel merely OMITTED the event, which is not
- * the same thing: `staff-renderer.ts:2463` reads
+ * the same thing: `staff-renderer.ts` reads
  * `options.ipaPreview?.[ev.id] ?? a?.vowel`, so an omission falls through to
  * the analysis's single sustained vowel and the note drew a stray `ɑ` over a
  * bare Cyrillic cell. Both channels now go through here, so they cannot drift
@@ -43,7 +43,7 @@ export type ShiftDirection = 'forward' | 'back';
  * Returns null for a range with nothing to act on: an empty `eventIds`, or
  * `toIndex < fromIndex` once both are clamped into bounds. Every exported
  * function below treats null as a no-op that still returns a fresh copy of
- * the map, matching `reconcilePairings`' habit of always handing back a new
+ * the map, matching `refreshPairings`' habit of always handing back a new
  * object rather than the one it was given.
  *
  * `fromIndex > toIndex` is refused rather than swapped. Swapping would guess
@@ -198,8 +198,8 @@ export function rotateSyllables(
  * N.147. Place ONE slot on ONE note: the loupe's syllable-tap gesture, pulled
  * out of `+page.svelte` so it is testable without mounting the page.
  *
- * REFUSES SILENTLY on a note not in `eventIds`, the same guard
- * `placeArmedSyllable` carried (a rest or a tie's continuation can never take
+ * REFUSES SILENTLY on a note not in `eventIds`, for one reason
+ * (a rest or a tie's continuation can never take
  * a syllable of its own; N.142). Returns `null` rather than a copy of `map`
  * so the caller can tell "nothing happened" from "happened, no-op" without a
  * reference check, and skip its own undo push and cursor advance.
@@ -232,8 +232,7 @@ export function placeSyllable(
  * and does not want a syllable, so it is not "next" for this purpose even
  * though it is not `kind: 'syllable'`.
  *
- * STOPS AT THE END RATHER THAN WRAPPING, the same rule `placeArmedSyllable`
- * followed advancing `pairingCursor`: a wrap would silently start overwriting
+ * STOPS AT THE END RATHER THAN WRAPPING, because a wrap would silently start overwriting
  * seated notes from the top. Returns `null` there, and the caller leaves the
  * selection where the placement left it.
  *

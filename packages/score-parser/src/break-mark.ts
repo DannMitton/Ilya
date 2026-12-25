@@ -45,7 +45,7 @@ export function underlayHalves(
 /**
  * The # as its own `<text>`, standing one word space past the right edge of the host's IPA. It carries
  * NO `data-ipa-of`: the selection squircle and the Loupe's hold rows find a syllable by that handle, and
- * the # is not part of its host (DESK DEFAULT, review amendment 8; Dann's 14:07 reason). Its own handle is
+ * the # is not part of its host (DESK DEFAULT; Dann's 14:07 reason). Its own handle is
  * `data-ipa-break-of`.
  */
 export function breakText(

@@ -88,7 +88,7 @@ const noScore = async (page: Page) => {
 const inputLink = (page: Page, language = 'en') => page.locator('.insights-container').getByRole('button', { name: language === 'fr' ? 'ENTRÉE' : 'INPUT', exact: true });
 
 test.describe('L4: a link to record vowels, beside L1, where the findings rest on placeholder values', () => {
-	/* `adapted.generic` is `!anySung && hasPlaceholderProfile(voiceType)` (`resolve-values.ts:210`): a placeholder Method line means nothing usable is
+	/* `adapted.generic` is `!anySung && hasPlaceholderProfile(voiceType)` (`resolve-values.ts`): a placeholder Method line means nothing usable is
 	   recorded, so in practice the door's words are "Record your vowels". With any vowel recorded the Method line rests on the samples and no link is drawn. */
 	test('with nothing recorded and a voice type it says "Record your vowels" beside L1, and opens Welcome, also when pressed again', async ({ page }) => {
 		test.setTimeout(90_000);

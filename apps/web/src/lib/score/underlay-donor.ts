@@ -21,7 +21,7 @@
  *
  * WHAT THIS IS NOT. It is not the alignment engine. That one detects,
  * classifies, and reports divergence between the two witnesses, and it
- * waits on the research pass (`reconciliation/types.ts:12-14`). This module
+ * waits on the research pass (`reconciliation/types.ts`). This module
  * emits no Divergence, no DisparityClass, and no count; a word that fails
  * to pair is simply not paired, and Markup's own transcription of it stands.
  * Nothing here is an agreement check, per Dann's instruction of 8 August.

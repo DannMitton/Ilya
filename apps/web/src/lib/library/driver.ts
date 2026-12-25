@@ -500,7 +500,7 @@ export const LIBRARY_STORES: StoreSpec[] = [
 /**
  * Open `ilya-library`, a NEW database beside `ilya-data`, never inside it.
  *
- * `loader.ts:105` opens `ilya-data` with an explicit `indexedDB.open(DB_NAME, 1)`.
+ * `loader.ts` opens `ilya-data` with an explicit `indexedDB.open(DB_NAME, 1)`.
  * Upgrading that database to version 2 would make the loader's own open fail
  * with `VersionError` until the loader itself was edited, so sharing it would
  * force a change to working dictionary code on day one. The two also deserve

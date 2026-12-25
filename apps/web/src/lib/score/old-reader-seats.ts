@@ -20,7 +20,7 @@
  *   by x (`run_page2.py`), so x order is its time order; the targets are taken
  *   by onset.
  * - BY RAW PAGE POSITION where they disagree and the song shows its two readers
- *   share a scale (amendment 1, DESK DEFAULT 2026-10-14). Over every seat placed
+ *   share a scale (DESK DEFAULT 2026-10-14). Over every seat placed
  *   in order, the gap between the old key's x and the placed note's imgpos x
  *   (`<!-- imgpos: x, y -->`, `placeOf`) has a median of 20 px or less and a 95th
  *   percentile of 40 px or less («Средь шумного бала»: 9 and 29), over at least 20
@@ -211,9 +211,9 @@ interface Seat {
 }
 
 /**
- * The scale test (amendment 1): the median and the 95th percentile (nearest
+ * The scale test: the median and the 95th percentile (nearest
  * rank) of the gaps between old x and imgpos x, shared only over at least
- * `SHARED_MIN_PAIRS` gaps (amendment 1b). Null where there are no gaps.
+ * `SHARED_MIN_PAIRS` gaps. Null where there are no gaps.
  */
 export function scaleOf(gaps: readonly number[]): Scale | null {
 	if (gaps.length === 0) return null;

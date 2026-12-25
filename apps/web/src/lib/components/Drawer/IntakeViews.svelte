@@ -22,8 +22,8 @@
 	 * "N.135 STAGE 3", defaults 1, 5, 6, 11), strings ratified 01:18.
 	 *
 	 * The pair above the field's top right corner is `DeskHead.svelte`'s pair,
-	 * member for member and rule for rule (the markup is `:113-128` there, the
-	 * styles `:179-226`), so the two look the same on the page; its two members
+	 * member for member and rule for rule (its markup and its
+	 * styles), so the two look the same on the page; its two members
 	 * are Poem and Lyrics. Under it one line always says which view this is.
 	 *
 	 * ONE TEXT SHOWS AT A TIME, in ONE textarea. Poem is the poet's published
@@ -311,12 +311,12 @@
 </div>
 
 <style>
-	/* ── The pair, DeskHead's own (`DeskHead.svelte:179-226`) ────────────── */
+	/* ── The pair, DeskHead's own (`DeskHead.svelte`) ────────────── */
 	.views-head {
 		display: flex;
 		justify-content: flex-end;
 		align-items: center;
-		/* The 44px floor (`PRODUCT.md:595`) is met by the members' hit areas
+		/* The 44px floor (`PRODUCT.md`) is met by the members' hit areas
 		   below, not by the drawn pair, so the row holds the room they need. */
 		min-height: 24px;
 		margin-bottom: 6px;

@@ -1,7 +1,7 @@
 /**
  * N.160 step 2, THE DRY RUN OF THE HEAL. It works out, for every seat on the
  * score, how the heal would find the seat's word in the poem the singer has
- * now, and it WRITES NOTHING.
+ * now, and it writes nothing. `applyHeal`, at the foot of the file, is the write.
  *
  * WHY IT EXISTS. A seat remembers its word by address, `(line, word)`, and an
  * address dies when the poem is re-laid out while no diff is watching (a

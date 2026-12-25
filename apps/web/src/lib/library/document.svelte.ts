@@ -14,7 +14,7 @@
  * in `library.ts`, which is plain TypeScript and fully gate-checked. What is
  * left here is field-holding, the factory's ordering, and the teardown.
  *
- * THE RACE IS GONE, NOT GUARDED. `+page.svelte:94-99` held a flag, with an
+ * THE RACE IS GONE, NOT GUARDED. `+page.svelte` held a flag, with an
  * honest comment, to stop the save effect firing on the unrestored `{}`
  * default one render ahead of `onMount`. There is no flag here because there
  * is no interval to guard: `open()` awaits the load and constructs from the
@@ -161,7 +161,7 @@ export class SongDocument {
 	 * reload inside the quiet pause still writes the mark on its own word (`rowsFromMaps`, Fable's amendment 4).
 	 */
 	lyricsMarksGrid: string[][] = [];
-	/** Lyrics rows loaded while Lyrics were empty: held, neither applied nor dropped, until the score's words are known (amendment 5). */
+	/** Lyrics rows loaded while Lyrics were empty: held, neither applied nor dropped, until the score's words are known. */
 	#heldLyricsRows: MarkRow[] = [];
 	/** The singer's own gloss or word mark stands on a word of the Lyrics. */
 	get lyricsMarked(): boolean {

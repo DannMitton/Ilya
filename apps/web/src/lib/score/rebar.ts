@@ -8,7 +8,7 @@
  *
  * A LAYER OVER THE READING, NEVER A CHANGE TO IT. The reader's MusicXML is kept
  * as it was read. Event ids are built from the reading's bar and position
- * (`musicxml-parser.ts:732-734`), so a bar divided at reading time would rename
+ * (`musicxml-parser.ts`), so a bar divided at reading time would rename
  * every later event and orphan every stored correction. Here no id moves: the
  * singer's `barline` and `timeSignature` marks (on `NoteCorrection`) are applied
  * AFTER `applyCorrections`, to the corrected line, and only the bar an event
@@ -153,7 +153,7 @@ export function sameTuplet(a: VocalLineEvent, b: VocalLineEvent): boolean {
  * Whether the reading's barline between `prev` and `m` may be removed: not where
  * the second bar opens a change of signature, key, or clef, not a repeat, not an
  * ending boundary, and not where it carries a mark a merge would lose.
- * `Measure` holds one signature (`types.ts:265-275`), so a merged bar cannot
+ * `Measure` holds one signature (`types.ts`), so a merged bar cannot
  * hold two.
  */
 export function mergeBlocked(prev: Measure, m: Measure): boolean {

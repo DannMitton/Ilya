@@ -6,7 +6,7 @@
  * every drop before anything is decided.
  *
  * THIS IS THE "LIGHT CHECK" FROM THE BRIEF'S STEP 0, chosen over the photo
- * reader's own `detect_staves` (`tools/e16-harness/reader/reader.py:352`)
+ * reader's own `detect_staves` (`tools/e16-harness/reader/reader.py`)
  * because it agreed with that function on all fifteen pages measured for the
  * brief (memo `../../../../../../docs/sessions/memo-n146-poem-or-score-detected_r1_2026-09-16.md`,
  * step 0), at a fraction of the cost: `detect_staves` runs in well under
@@ -76,7 +76,7 @@ export function detectStavesLight(
 	for (let y = 0; y < height; y++) if (rowfrac[y] > rowGate) candidateRows.push(y);
 	if (candidateRows.length === 0) return false;
 
-	// Proximity grouping, `_lines_from_rows`' own 3px chain (reader.py:341-350).
+	// Proximity grouping, `_lines_from_rows`' own 3px chain (reader.py).
 	const lines: number[] = [];
 	let group: number[] = [candidateRows[0]];
 	for (let i = 1; i < candidateRows.length; i++) {

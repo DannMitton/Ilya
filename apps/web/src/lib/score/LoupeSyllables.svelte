@@ -148,7 +148,7 @@
 	<!-- THE PHONE STRIP: one row, 44 px tall, its own height the touch floor
 	     for every syllable in it (`align-items: stretch` below), scrolling
 	     sideways under `touch-action: pan-x` so it can scroll inside the
-	     loupe's own `touch-action: none` (`Loupe.svelte:1513`, there for the
+	     loupe's own `touch-action: none` (`Loupe.svelte`, there for the
 	     dismiss swipe). DESK INFERENCE, PER THE BRIEF: a child's `pan-x`
 	     leaves vertical touch movement on it unclaimed by the browser, so a
 	     downward drag starting on the row should still reach the dismiss
@@ -174,7 +174,7 @@
 	     `<br>` at `lead === 'line'`, the browser's own wrap everywhere else),
 	     serif at 16 px over a 26 px line, and scrolls downward past four
 	     lines (`max-height: 104px`, the CSS below). No swipe exists on a
-	     desk (`+page.svelte:1882-1883`), so there is no glide to build. -->
+	     desk (`+page.svelte`), so there is no glide to build. -->
 	<div class="loupe-syl-wrap">
 		<p class="loupe-syl-text" {id}>{#each items as it (keyOf(it.slot))}{@const key = keyOf(it.slot)}{#if it.lead === 'line'}<br
 					/>{:else if it.lead === 'space'}{' '}{/if}<button

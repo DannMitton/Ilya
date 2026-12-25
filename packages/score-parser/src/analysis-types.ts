@@ -57,7 +57,7 @@ export interface VoiceProfileSnapshot {
 
   /**
    * Where each vowel's fR1 came from, keyed as `fR1` is (QUEUE row 12). Dann,
-   * 2026-09-16 (`docs/memory/INBOX.md:179`): Ilya operates on a complete set
+   * 2026-09-16 (`docs/memory/INBOX.md`): Ilya operates on a complete set
    * of Grayson's ten sung vowels; any gap is filled from Bozeman's values,
    * FLAGGED, and placed on a continuum, so the profile is a hybrid of sung,
    * derived, and surrogate values. This is the flag's channel. `'sung'`: the

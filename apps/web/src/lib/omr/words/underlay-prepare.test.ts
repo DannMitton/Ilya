@@ -275,7 +275,7 @@ describe('prepareSystem, the second look (row 181 step 2)', () => {
 });
 
 /* Row 181 B0g step 6 (Fable 5.2's as-built review, amendment 40-1): a skipped note has no slur of its own. A slur that starts on a grace note is a
-   slur on the principal note's phrase (the typed path's rule, `musicxml-parser.ts:703-711`), not a melisma beginning on the grace note. Read as
+   slur on the principal note's phrase (the typed path's rule, `musicxml-parser.ts`), not a melisma beginning on the grace note. Read as
    the grace note's own, it marked the principal note `inSlur`, the slur gate took it where the count was one short, and the syllable went one
    note late with the breach silenced. */
 describe('a slur on a grace note (row 181 B0g step 6)', () => {

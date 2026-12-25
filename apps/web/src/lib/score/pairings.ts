@@ -4,7 +4,7 @@
  * N.55b: the pairing layer. A sparse correction map from score EVENT ID to
  * what the singer decided that note carries.
  *
- * WHY A CORRECTION LAYER AND NOT A FIELD ON ParsedScore. `types.ts:470-479`
+ * WHY A CORRECTION LAYER AND NOT A FIELD ON ParsedScore. `types.ts`
  * in score-parser says melismas are encoded by the ABSENCE of a syllable,
  * so the parsed score has two states and N.55b needs three. The third has
  * nowhere to live there. (Same wall LilyPond hit: its documentation forbids
@@ -14,7 +14,7 @@
  * of a decision, not a derivation of the engine's. There is no stable
  * syllable id in this tree and inventing one would not survive the two
  * events it would exist to survive: a re-division is not a rename, and
- * `+page.svelte:275`, `:321`, `:376` rebuild the word objects from scratch
+ * `+page.svelte` rebuild the word objects from scratch
  * on every re-transcription. So a pairing COPIES the text at the moment of
  * the click, exactly as Finale's Click Assignment transfers a syllable onto
  * a note rather than pointing at the Lyrics window.

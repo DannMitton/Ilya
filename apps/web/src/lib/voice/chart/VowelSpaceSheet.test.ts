@@ -84,7 +84,7 @@ describe('the sheet', () => {
 		expect(text).not.toMatch(/\bgoals?\b|\btargets?\b|\bwrong\b|\bimplausible\b|\bfault/);
 	});
 
-	it('holds no control at all, on the screen copy or on paper (the print button is the wizard\u2019s own, CONTRACT.md:222)', () => {
+	it('holds no control at all, on the screen copy or on paper (the print button is the wizard\u2019s own, CONTRACT.md)', () => {
 		expect(html({})).not.toContain('<button');
 		expect(html({ forPrint: true, onLearnNote: () => {} })).not.toContain('<button');
 		expect(html({ forPrint: true })).toContain('for-print');

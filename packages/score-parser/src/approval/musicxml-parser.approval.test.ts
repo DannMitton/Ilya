@@ -12,12 +12,12 @@
  * Read-only: this file only reads that fixture, never writes it.
  *
  * A no-DOM-in-node problem, and the fix already used in this codebase:
- * `musicxml-parser.ts:863-872` (`resolveDocument`) requires a global
+ * `musicxml-parser.ts` (`resolveDocument`) requires a global
  * `DOMParser` for string input and says so when one is absent, so the
  * fixture is read with `mini-xml.test-support.ts`, as every other parser
  * test reads its own.
  *
- * Determinism and the one thing normalized: `musicxml-parser.ts:268-276`
+ * Determinism and the one thing normalized: `musicxml-parser.ts`
  * (`syllableId`) assigns each syllable a fresh `crypto.randomUUID()` (or a
  * `Date.now()`/`Math.random()` fallback) when the source gives it no id of
  * its own, and this fixture's lyrics carry no id attribute, so every

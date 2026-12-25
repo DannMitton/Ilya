@@ -1,10 +1,9 @@
 <script lang="ts">
 	/**
-	 * ANALYSIS's body, the transcription's own console. N.201: ANALYSIS is its
-	 * own band after INPUT (`Drawer.svelte`), so this draws no header, and the
-	 * "171ms" timing that sat at its head is gone. NOTATION is the band's
-	 * first row (`NotationFields`), drawn by `+page.svelte`'s `analysisGroup`.
-	 * The dictionary loading bar stays here.
+	 * ANALYSIS's body, the transcription's own console. ANALYSIS is its own band
+	 * after INPUT (`Drawer.svelte`), so this draws no header. NOTATION is the
+	 * band's first row (`NotationFields`), drawn by `+page.svelte`'s
+	 * `analysisGroup`. The dictionary loading bar is drawn here and nowhere else.
 	 */
 	import type { Snippet } from 'svelte';
 	import type { LoaderState } from '$lib/loader';
@@ -80,7 +79,7 @@
 </div>
 
 <style>
-	/* Twinned on `RootPanel`'s and `SongList`'s: the body is its own flex
+	/* As `RepertoirePanel`'s and `SongList`'s: the body is its own flex
 	   column and the header is not in it, so the header's own gap is the whole
 	   gap to the first entry. Dann's ruling 2 of 2026-08-20. */
 	.station-body {
@@ -91,8 +90,7 @@
 
 	/* Analysis takes the frame's station recipe and adds only
 	   `overflow: visible`, which the Inspector needs. Its border and padding
-	   used to be declared in `RootPanel`; they are `Drawer.svelte`'s
-	   `.group :global(.station)` now. */
+	   are `Drawer.svelte`'s `.group :global(.station)`. */
 	.console-section {
 		overflow: visible;
 	}
@@ -114,7 +112,6 @@
 	}
 
 	/* ── Dictionary progress (lane 147: the shared progress line) ── */
-	/* `RootPanel` keeps no copy: the progress line is drawn here and nowhere else. */
 
 	.dict-progress {
 		display: flex;

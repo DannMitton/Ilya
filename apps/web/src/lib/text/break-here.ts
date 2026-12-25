@@ -14,7 +14,7 @@
  *              typed it, this button wrote it, or a score brought it (Dann 2026-10-25 23:52 (a)).
  * - `'insert'` otherwise. A spaced dash is not a hard boundary, so the pill is on before one (Dann 23:53).
  *
- * A PRESS (amendment 1) pushes one undo entry BEFORE it writes, carrying the Lyrics text, then writes the next
+ * A PRESS pushes one undo entry BEFORE it writes, carrying the Lyrics text, then writes the next
  * text through the one path that transcribes, and only afterwards moves the selection to the note that carries
  * the unit's terminal syllable. Never `doc.inputText = ...`: nothing re-runs the pipeline on that assignment.
  */

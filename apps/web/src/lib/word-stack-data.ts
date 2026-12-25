@@ -120,7 +120,7 @@ function printedGloss(line: readonly TranscribedWord[], at: number, language: Gl
   const isClitic = tw.isProclitic || tw.isEnclitic;
   // N.14c. The printed gloss must name the reading the singer chose.
   // buildWordData took its gloss from normalizeEntry, which returns
-  // element 0 of a homograph array unconditionally (engine.ts:709), so
+  // element 0 of a homograph array unconditionally (`stress-lookup.ts`), so
   // without this the page would carry the stress of one word above the
   // meaning of another. Non-homographs are untouched: there is one entry,
   // it is element 0, and matchedEntry is that same entry. A homograph the
@@ -128,7 +128,7 @@ function printedGloss(line: readonly TranscribedWord[], at: number, language: Gl
   // is still element 0's and it is the first entry carrying it.
   // Only a stress the SINGER set may move the printed gloss. Anything
   // else and a disagreement between singer-supplement.json, which is
-  // consulted first (engine.ts:735), and the dictionary would rewrite the
+  // consulted first (`stress-lookup.ts`), and the dictionary would rewrite the
   // page on load rather than on a tap. вода was the case that exposed
   // this: the supplement asserted stress 0 with the gloss "water" while
   // the dictionary holds вода́ at stress 1 for water and вóда at stress 0

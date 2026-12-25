@@ -367,16 +367,6 @@ export function keepBoth(
 /* ── What the singer is told ────────────────────────────────────── */
 
 /**
- * FIVE CONDITIONS, THREE SENTENCES.
- *
- * To a singer, "not an archive" and "an archive that is not Ilya's" are one
- * situation, and "no songs" and "damaged" are another. All three sentences end
- * the same way, so that none of them invites the reader to infer their file was
- * harmed by one of the others. Keys and not copy: the dictionary stays out of
- * this module, the way `songs.ts` keeps it out by taking `untitled` as an
- * argument.
- */
-/**
  * The name to put in the collision dialog's title.
  *
  * N.67 step 6, walk finding W1, approved by Dann 2026-08-18. The dialog never
@@ -395,6 +385,16 @@ export function collisionName(collision: Collision, untitled: string): string {
 	return placeholderName(collision.mine.createdAt, untitled);
 }
 
+/**
+ * FIVE CONDITIONS, THREE SENTENCES.
+ *
+ * To a singer, "not an archive" and "an archive that is not Ilya's" are one
+ * situation, and "no songs" and "damaged" are another. All three sentences end
+ * the same way, so that none of them invites the reader to infer their file was
+ * harmed by one of the others. Keys and not copy: the dictionary stays out of
+ * this module, the way `songs.ts` keeps it out by taking `untitled` as an
+ * argument.
+ */
 export function binderFailureKey(reason: BinderFailure): string {
 	if (reason === 'newer-schema') return 'binder.err.newer';
 	if (reason === 'not-a-zip' || reason === 'not-a-binder') return 'binder.err.notIlya';

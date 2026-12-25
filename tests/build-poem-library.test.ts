@@ -159,7 +159,7 @@ describe('poem library build: the committed data matches a fresh build', () => {
 		expect(manifest.glossFiles).not.toContain(built.name);
 	});
 
-	it('the service worker leaves the file alone (sw.js:100)', () => {
+	it('the service worker leaves the file alone (sw.js)', () => {
 		const sw = read('apps/web/static/sw.js');
 		expect(sw).toContain("if (url.pathname.includes('dictionary.') && url.pathname.endsWith('.json')) return;");
 		expect(built.name.includes('dictionary.') && built.name.endsWith('.json')).toBe(true);

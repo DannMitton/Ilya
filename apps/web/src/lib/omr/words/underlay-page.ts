@@ -310,7 +310,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			let units = cutRow.units;
 			let origin = cutRow.origin;
 			// `foldClitics` runs before the gate (the gate counts its units), so it first reads the ties-only free notes. The free
-			// notes enter it for the `ownNote` count alone (`underlay-clitics.ts:52`: "Nothing depends on the count"), never the
+			// notes enter it for the `ownNote` count alone (`underlay-clitics.ts`: "Nothing depends on the count"), never the
 			// units, so a system that takes the slur reading is counted again below on its slur-aware free notes.
 			const calls = seams.clitics ? seams.clitics(words) : null;
 			let folded = calls ? foldClitics(units, cutRow.origin, spans, calls, free) : null;

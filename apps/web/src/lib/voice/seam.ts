@@ -5,7 +5,7 @@
  * page can hand the pane one published object and one request. Pure, so the rules are tested here and the wizard (at its line ceiling)
  * carries a line for each.
  *
- * No take-running flag crosses this seam (review amendment 3): the takeover stows the whole Drawer content while it is up, so the pane is
+ * No take-running flag crosses this seam: the takeover stows the whole Drawer content while it is up, so the pane is
  * never on screen beside the capture screen, and every command below that changes the voice ends the flow (`resetFlow`).
  */
 import type { Pitch } from '@ilya/score-parser';

@@ -1,6 +1,6 @@
 /**
  * How long a declined install prompt stays declined (N.105, numbered by Dann
- * 2026-09-01, `docs/memory/INBOX.md:56`).
+ * 2026-09-01, `docs/memory/INBOX.md`).
  *
  * WHAT THIS REPLACES. `InstallPrompt.svelte` used to guard its only write
  * behind `if (isIos)`, and that write went to `sessionStorage`, which dies
@@ -17,8 +17,7 @@
 
 /**
  * The stored key. `ilya:` prefixed, following the tree's own convention for
- * a saved preference (`+page.svelte:1751` activeTab, `:1766` notationPrefs,
- * `:2600` language).
+ * a saved preference.
  */
 export const DECLINE_KEY = 'ilya:installDeclinedAt';
 

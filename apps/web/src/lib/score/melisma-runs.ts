@@ -88,7 +88,7 @@ export interface MelismaRun {
  * CONSECUTIVE marked notes that follow a note holding a syllable. Consecutive
  * is measured in `eventIds`, which is the page's own note order with rests
  * already excluded, because a melisma cannot cross a rest
- * (`vowel-resolver.ts:240`) and a rest is not in this list to cross.
+ * (`vowel-resolver.ts`) and a rest is not in this list to cross.
  *
  * **A MARKED NOTE WITH NO SYLLABLE BEFORE IT OPENS NO RUN, and that is a state
  * the hand can produce**: press Melisma on the first note of a piece, or on a
@@ -100,8 +100,7 @@ export interface MelismaRun {
  *
  * THE RENDERER IMPLEMENTS THIS SAME RULE over its own geometry
  * (`staff-renderer.ts`, the extender loop), because it needs notehead
- * positions this function has no way to know. This is the canonical statement
- * of it and the one under test.
+ * positions this function has no way to know. Change both together.
  */
 export function melismaRuns(map: PairingMap, eventIds: readonly string[]): MelismaRun[] {
 	const runs: MelismaRun[] = [];

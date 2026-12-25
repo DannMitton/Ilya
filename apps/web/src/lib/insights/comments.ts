@@ -55,7 +55,7 @@ export const COMMENT_DEFAULTS = {
 	/**
 	 * The leap clause: an ascending leap of at least this many semitones, a
 	 * minor sixth. Ruled by Dann 2026-09-23 00:27: "a 'large' or 'wide' leap is
-	 * a minor sixth or greater" (`method-leaps_r1_2026-09-22.md:254`). It was a
+	 * a minor sixth or greater" (`method-leaps_r1_2026-09-22.md`). It was a
 	 * fifth, r1 §1.1 clause 3's build default. `GATE_DEFAULTS.leapSemitones`
 	 * carries the same value; change both together.
 	 */
@@ -126,7 +126,7 @@ export interface NoteFacts {
 	foHz: number;
 	/** The singer's fR1 for this note's vowel. Absent: not assessed. */
 	fR1Hz?: number;
-	/** The turning pitch, fR1 ÷ 2 (`frequency-run.run.ts:597`, as it was). */
+	/** The turning pitch, fR1 ÷ 2 (`frequency-run.run.ts`, as it was). */
 	turningHz?: number;
 	/** Signed semitones from the turning pitch to the note; positive above it. */
 	semitonesFromTurning?: number;

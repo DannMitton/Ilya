@@ -11,7 +11,7 @@
  * The score parser still keeps a note in voice 2 or later as an ordinary event, and the poem join's `buildRuns`
  * (`text/poem-join-wire.ts`) would fill an empty one from the poem, so skipping it in the scan's seating alone would make the two
  * paths disagree. A cue note, and a note with `print-object="no"`, is no longer kept: since lane 125's step 1 the parser takes its
- * time and adds no event for it (`isUnprinted`, read at `musicxml-parser.ts:350` and `:725`). N.191 and the join must read
+ * time and adds no event for it (`isUnprinted`, read at `musicxml-parser.ts`). N.191 and the join must read
  * `skip` before they join it.
  *
  * Pure.

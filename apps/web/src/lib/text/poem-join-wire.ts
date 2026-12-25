@@ -65,7 +65,7 @@ export interface TokenMapReport {
  *
  * The lines are the transcription of the LYRICS text. Walking their words in order against the LYRICS tokens that carry letters,
  * a token may be MORE THAN ONE transcribed word: the pipeline splits a token ending in a hyphenated particle («велит-ли»,
- * «ска-же»: `expandHyphenatedParticles`, `typed-hyphens.ts:146-161`, called at `pipeline.ts:181-183`), and both words are that
+ * «ска-же»: `expandHyphenatedParticles`, `typed-hyphens.ts`, called at `pipeline.ts`), and both words are that
  * token. The words read toward a token, joined, must equal the token's letters. Both sides are compared as letters and digits
  * only (`core`), because `fold` leaves a dash or a bracket inside a word that `cleanWord` strips (a token «сред—ь» against the
  * word «Средь»). If a word cannot be part of the token being matched, or the counts run out unequal, there is no map and the

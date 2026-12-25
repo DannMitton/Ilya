@@ -18,7 +18,7 @@ import { STAVE_LINE_GAP } from './ink-metrics';
  *
  * Ruled by Dann 2026-09-14, after the build had borrowed the key signature's 2.5
  * (`docs/memory/OPEN.md`, section N.138). Read from
- * `docs/sessions/memo-gould-dimensional-priors_r1_2026-08-24.md:113`, where the
+ * `docs/sessions/memo-gould-dimensional-priors_r1_2026-08-24.md`, where the
  * row is FLAGGED as read from small table numerals and owed a re-verification;
  * he ruled on it knowing that, and it joins the Gould re-shoot.
  *

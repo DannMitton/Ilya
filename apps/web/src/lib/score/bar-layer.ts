@@ -94,7 +94,7 @@ export class BarLayer {
 		return this.#get().score?.measures.find((m) => m.index === songBar);
 	}
 
-	/** The bar's own display number, the index being the fallback (a pickup is `'0'` or `''`, `types.ts:225`). */
+	/** The bar's own display number, the index being the fallback (a pickup is `'0'` or `''`, `types.ts`). */
 	labelOf(songBar: number): string {
 		return barNumberOf(this.#get().score, songBar);
 	}

@@ -5,8 +5,7 @@
  * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`,
  * `code-audit-correction-station-map_r1_2026-09-27.md` §4). A move, not a
  * change: the two fields, the three states they make, and every write are
- * the ones the page held at `9ebfdc0` (`+page.svelte:786`, `:813-849`, and
- * `:1043-1057`).
+ * the ones the page held at `9ebfdc0` (`+page.svelte`).
  *
  * THE SEAM IS A CLASS WITH `$state` FIELDS, as slice 1's `UndoHistory` is.
  * The page, the loupe, the drawer, and the dock all read the selection

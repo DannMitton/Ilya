@@ -24,7 +24,7 @@ const glossOf = (language: 'en' | 'fr', cyrillic: string) =>
 
 describe('«Ну-те ж все разом»: the gloss under «Ну-те»', () => {
 	// The word stack prints `gloss` through `truncateGloss`, which strips every parenthetical
-	// (`packages/dictionary/src/gloss.ts:336-338`), so the singer reads the ratified gloss
+	// (`packages/dictionary/src/gloss.ts`), so the singer reads the ratified gloss
 	// without "(urging)". The ratified strings themselves are pinned in the next test.
 	it('reads "come now" in English, not "chickpea, garbanzo"', () => {
 		expect(glossOf('en', 'ну-те')).toBe('come now');

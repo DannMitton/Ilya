@@ -4,7 +4,7 @@ import { expect, type Page } from '@playwright/test';
  * Wait for the dictionary to finish loading.
  *
  * `.status-ok` was removed at commit 5f6a2f3 (N.108-5); see the comment at
- * apps/web/src/lib/components/Drawer/IntakePanel.svelte:233. The intake
+ * apps/web/src/lib/components/Drawer/IntakePanel.svelte. The intake
  * textarea's `disabled` attribute is bound to `loaderState.isLoading`, so an
  * enabled field is the app's own signal that loading has ended. A FAILED load
  * re-enables it too (`loader.ts`, the catch block), so the enabled field alone
@@ -24,9 +24,9 @@ export async function waitForDictionary(page: Page): Promise<void> {
  * Type text into the intake and wait for the transcription to appear.
  *
  * THERE IS NO TRANSCRIBE BUTTON ANY MORE. `handleTranscribe` was removed
- * 2026-09-16 (N.145); see the comment at apps/web/src/routes/+page.svelte:660
+ * 2026-09-16 (N.145); see the comment at apps/web/src/routes/+page.svelte
  * ("yes, remove the button"). Typing now transcribes itself: `joinText`
- * (+page.svelte:3186) transcribes at once on paste and after a short quiet
+ * (+page.svelte) transcribes at once on paste and after a short quiet
  * pause (`QUIET_MS`) while typing. `.fill()` fires an `input` event, which
  * the field's `oninput` reads with `arrivalOf(e)`, so we simply wait out the
  * debounce by waiting for the first word to render.
@@ -43,10 +43,10 @@ export async function transcribe(page: Page, text: string): Promise<void> {
  * ANALYSIS are bands now, and a word tap opens ANALYSIS by itself, so this
  * leaves it alone when it is open. IPA (the row that was NOTATION until lane 112) renders
  * their content only `{#if expanded}` (NotationFields.svelte, and
- * AnalysisStation.svelte:73), and both start collapsed in a fresh browser
+ * AnalysisStation.svelte), and both start collapsed in a fresh browser
  * context, so a test that needs the toggle switches (IPA) or the
  * Inspector (Analysis, which mounts InspectorPanel only inside its own
- * `{#if expanded}`, AnalysisStation.svelte:73-83) must open the station
+ * `{#if expanded}`, AnalysisStation.svelte) must open the station
  * first.
  */
 export async function expandStation(page: Page, label: string): Promise<void> {
@@ -68,7 +68,7 @@ export async function expandStation(page: Page, label: string): Promise<void> {
  * conditionally mounts becomes visible. Selecting a word alone no longer
  * shows the Inspector: `InspectorPanel` renders inside AnalysisStation's
  * `consoleContent` snippet, which that component only renders
- * `{#if expanded}` (AnalysisStation.svelte:73,82-83). A fresh page loads
+ * `{#if expanded}` (AnalysisStation.svelte). A fresh page loads
  * with Analysis collapsed.
  */
 export async function openInspectorFor(page: Page, wordLocatorSelector: string): Promise<void> {

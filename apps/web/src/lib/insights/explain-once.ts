@@ -107,7 +107,7 @@ export function explainOnce(shown: readonly RenderedComment[], more: readonly Re
 		laterBars.set(full, bars);
 	}
 
-	// A bar named by two entries is not a unique address: the pointer then adds the pitch (Fable's amendment 5).
+	// A bar named by two entries is not a unique address: the pointer then adds the pitch.
 	const barCount = new Map<string, number>();
 	const folded: RenderedComment[] = [];
 	const decided = all.map((r) => {

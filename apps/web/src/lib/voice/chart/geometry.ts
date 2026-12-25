@@ -27,7 +27,7 @@ export interface ChartPoint {
 export const BOZEMAN_FR2_HZ = { low: 698.46, high: 2349.32 } as const;
 
 /**
- * The first picker's search ranges, `extract.ts:9` (`F1R` 150 to 1200 Hz, `F2R` 500 to 3000 Hz), which are not exported:
+ * The first picker's search ranges, `extract.ts` (`F1R` 150 to 1200 Hz, `F2R` 500 to 3000 Hz), which are not exported:
  * the chart's usual limits. `geometry.test.ts` reads that line and fails if these two drift from it.
  */
 export const EXTRACTOR_FR1_HZ = { low: 150, high: 1200 } as const;

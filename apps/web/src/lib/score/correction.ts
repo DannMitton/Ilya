@@ -216,7 +216,7 @@ export function currentDuration(
 /**
  * Drop a note's corrections to the NOTE, restoring exactly what the reader read.
  *
- * THE BAR'S OWN MARKS STAY (review of 2026-11-10, amendment 6). "Undo my
+ * THE BAR'S OWN MARKS STAY. "Undo my
  * corrections to this note" is about the note; the barline and the time
  * signature that bar carries have their own verbs and their own Undo, and a
  * note that opens a hand-made bar must not take the bar with it.
@@ -584,7 +584,7 @@ function amend(ev: VocalLineEvent, c: NoteCorrection): VocalLineEvent {
 		   A rest a reader read can carry a pitch correction: the id resolves,
 		   the correction lands, and the pitch is inert because the renderer
 		   draws the rest and never reaches it
-		   (`staff-renderer.ts:1064`). The test that pinned exactly that, on a
+		   (`staff-renderer.ts`). The test that pinned exactly that, on a
 		   real captured page, belonged to the old page reader's converter and
 		   went with it on 2026-10-27; no remaining test pins it. Dropping the
 		   pitch from every rest broke it. Only the singer's own conversion

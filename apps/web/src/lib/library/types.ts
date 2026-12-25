@@ -320,7 +320,7 @@ export interface LoadResult {
 	raw?: unknown;
 }
 
-/** The six metadata fields, all empty. Matches `+page.svelte:256-263`. */
+/** The six metadata fields, all empty. Matches `+page.svelte`. */
 export function emptyMetadata(): SongMetadata {
 	return { title: '', composer: '', poet: '', translator: '', opus: '', transcriber: '' };
 }

@@ -248,18 +248,6 @@ export function applyOpenSyllabificationToLines(
 }
 
 /**
- * A word's syllables as the singer's division switches cut them, or
- * `undefined` where they leave the engine's division alone.
- *
- * N.159: THE ONE RULE FOR WHICH WORD IS RE-CUT AND HOW. Transcription's
- * display transform below and the score's drawing step (`drawPairings`,
- * `score/pairings.ts`) both call it, so the two pages cannot disagree about
- * a word's division. A per-word override outranks the global switch; a
- * clitic and a word of one syllable are never re-cut.
- *
- * Does not mutate the word.
- */
-/**
  * ONE VOWEL PER NOTE (`CONTRACT.md` §0.1), on a stored division. A recut is used only where it moves no vowel: the same
  * number of syllables as the engine's, and in each place the same count of vowel letters (`VOWEL`, «й» a consonant).
  * A boundary list can come from storage or a binder, not only from the Inspector's drag, so it is not trusted.
@@ -289,6 +277,18 @@ export function boundariesKeepOneVowel(word: string, boundaries: readonly number
 	return true;
 }
 
+/**
+ * A word's syllables as the singer's division switches cut them, or
+ * `undefined` where they leave the engine's division alone.
+ *
+ * N.159: THE ONE RULE FOR WHICH WORD IS RE-CUT AND HOW. Transcription's
+ * display transform below and the score's drawing step (`drawPairings`,
+ * `score/pairings.ts`) both call it, so the two pages cannot disagree about
+ * a word's division. A per-word override outranks the global switch; a
+ * clitic and a word of one syllable are never re-cut.
+ *
+ * Does not mutate the word.
+ */
 export function reslicedSyllables(
 	word: WordStackData,
 	syllableOverrides?: ReadonlyMap<string, SyllableOverride>,

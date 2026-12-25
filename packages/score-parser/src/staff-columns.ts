@@ -117,6 +117,22 @@ export function keyCourtesyRoom(parsed: ParsedScore, toMeasure: number, options:
   return layout ? keyChangeRoom(layout, lineGap, thinBarPx(lineGap, options.font?.engravingDefaults.thinBarlineThickness), true) : 0;
 }
 
+/**
+ * The minimum x-advance from one event's column to the next, and the SINGLE
+ * definition of it: `page-layout.ts` calls this rather than mirroring the
+ * arithmetic, because that file's own comment warned that a renderer spacing
+ * change would otherwise drift silently away from the pagination estimate.
+ *
+ * Three terms compete and the widest wins:
+ *   1. `minGap`, the floor;
+ *   2. the duration term, `pxPerWhole` per whole note (still strictly
+ *      proportional, which Gould p. 40 prints as the version NOT to use;
+ *      contradiction 38, not addressed here);
+ *   3. the TEXT term, new in N.6b-1: half the previous column's underlay plus
+ *      half this one's, plus half a stave-space of clearance. Gould r8 makes
+ *      vocal spacing answer to syllable width as well as rhythm, and r235
+ *      sets that half-stave-space as the hard floor with nothing colliding.
+ */
 export function columnAdvance(
   prevEv: VocalLineEvent,
   ev: VocalLineEvent | undefined,

@@ -9,7 +9,7 @@
  *
  * - THE GENITIVE ENDINGS change for everything, the page, the transcription,
  *   and the lookup, as the abolished letters do: «шумнаго» is «шумного», so
- *   Ilya's own rule for г in -ого (`engine.ts:669`) gives it [v]. Dann,
+ *   Ilya's own rule for г in -ого (`genitive-ending.ts`) gives it [v]. Dann,
  *   2026-10-02 19:40, on bar 9 of the Tchaikovsky song: "why Ilya isn't
  *   transcribing the suffix as [vo] instead of [go]".
  * - -ыя, -ія, онѣ, однѣ and its forms, ея and нея change for THE LOOKUP ONLY
@@ -76,7 +76,7 @@ export function adoptOldEnding(probe: string, raw: string): string | null {
  * A lookup-only twin for a printed word, with the letters the transcription
  * should read: for a word still carrying an abolished letter («большія»), the
  * letter-mapped form («большия»), because the engine deletes a letter it does
- * not know (`engine.ts:232-233`) and the reform made each pair a homophone;
+ * not know (`letters.ts`) and the reform made each pair a homophone;
  * otherwise null, and the transcription reads the word as it already does.
  */
 export function lookupOnlyTwinFor(

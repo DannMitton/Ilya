@@ -1,12 +1,7 @@
 <!--
-	MetadataFields — the song-metadata block (title, opus, composer, poet,
-	translator, reset). Extracted from RootPanel so the Transcription drawer and
-	the score drawer (then Fit's) could render the same chrome, bound to one source of truth
-	(handover v35 §E.5b; Kimi's placement ruling, questions 1 and 3).
-
-	N.73 S2 merged the two drawers, so there is ONE instance again, RootPanel's,
-	and it serves both of Studio's documents. The two props the score instance
-	carried alone, `fromScore` and `onrevert`, came with it.
+	MetadataFields: the song's title, opus, composer, poet, and translator, and
+	the reset. One instance serves both of Studio's documents, so a name typed
+	once is the name everywhere.
 -->
 <script lang="ts">
 	import { t, type Language } from '$lib/i18n';
@@ -24,7 +19,7 @@
 		 * Fields auto-populated from a score header (§A.6; Kimi's Q1
 		 * ruling, 2026-07-13): each carries a subtle "from score" tag
 		 * that the caller removes on first edit. Optional, and still
-		 * optional after N.73 S2: RootPanel passes it, and a caller
+		 * optional: a caller
 		 * with no score header behind it need not.
 		 */
 		fromScore?: ReadonlySet<string>;
@@ -76,18 +71,8 @@
 	}
 </script>
 
-<!-- N.108 increment 1. THIS COMPONENT DRAWS NO HEADER. Metadata is the one
-     station with no row on the map: its affordance is on the Piece band, drawn
-     by `Drawer.svelte`, and this is the body that affordance opens. Design's
-     prototype took Metadata off the map at 1366 x 768 alone, where the opening
-     state would not otherwise fit; the build brief overrides that and takes it
-     off at every size, on the desk's ruling that two desktops must not show
-     two maps.
-
-     SO `expanded` AND `ontoggle` LEFT THIS FILE. The band owns both, and the
-     component that is only ever rendered when it is open does not need to be
-     told that it is. The four fields, the from-score tags, the reset row and
-     every rule below are untouched. -->
+<!-- NO HEADER HERE: the Piece band draws the one that opens this body
+     (`Drawer.svelte`), so this component is rendered only when it is open. -->
 <div class="metadata-body">
 	<div class="meta-fields" id="station-metadata">
 		<div class="meta-field-wrap">
@@ -144,12 +129,6 @@
 </div>
 
 <style>
-	/* N.108 increment 1. `.section` is gone with the header. It gave 6px above
-	   a label and 6px below a body; there is no label here, and the band above
-	   this body is what the old comment's "no rule above" was already
-	   describing. The bottom 12px comes from the frame, on
-	   `.group :global(.station-body)` in `Drawer.svelte`, and the sides come
-	   from `.band-body`'s own 18px inset there. */
 	.metadata-body {
 		padding-bottom: 12px;
 	}
@@ -204,12 +183,7 @@
 		margin-top: 0.25rem;
 	}
 
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched. */
+	/* Pill ends, as ruled in `RepertoirePanel.svelte`. */
 	.btn-reset {
 		padding: 0.45rem 0.5rem;
 		font-family: var(--font-sans);

@@ -2,7 +2,7 @@
  * Lane 66, Step 5: every sung reading counts, as a kept reading counts. The "Done when" sentence of the brief
  * (`docs/sessions/brief-code-lane66-follow-ups_r3_2026-11-17.md`): for a reading judged outside and not kept, MELODY, INSIGHTS, the VOICE pane, and the chart give
  * exactly what they give for the same reading kept. The only things that tell the two apart are the summary's note and the "Beyond Ilya's reference values" mark.
- * The ruling: Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1273`.
+ * The ruling: Dann 2026-11-13, `docs/memory/PRODUCT.md`.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';

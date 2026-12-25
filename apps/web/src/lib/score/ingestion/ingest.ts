@@ -401,7 +401,7 @@ function toOutcome(
  * arrival passes through, so Text, Markup, the seat, and every resolver read
  * the same repaired underlay.
  *
- * Dann's rule, 2026-07-30 (`diction-marks.ts:8-12`): the mark joins the
+ * Dann's rule, 2026-07-30 (`diction-marks.ts`): the mark joins the
  * syllable before it and is never discarded, so the boundary survives as a
  * fact. The fold records what it did on `score.dictionMarks`, which is how
  * `buildUnderlayResolvers` abstains on the vacated tail rather than carrying a
@@ -446,20 +446,7 @@ function withVowelPerNote(result: ParseResult, print = false, cut?: (word: strin
 }
 
 /**
- * Item 4 of the arrival seam (cloud-lane-88). WHAT IS LEFT OVER IS RECORDED, NEVER COVERED. Ilya invents no syllable and no
- * melisma, so a place the count cannot account for is handed on, with its bars and its reason, in an `underlay-count` warning
- * (`ParseWarning` carries `bars` and `eventIds`; the `Breach` shape cannot). No string a singer reads is added here: the telling
- * belongs to slice 6R of `plan-corrections-build_r2_2026-11-05.md`.
- *
- * RECORDED, NOT MERELY COUNTED: a note with no syllable reads as a melisma to every reader (`types.ts`, `VocalLineEvent.syllable`),
- * and the resolver would sustain the last vowel across it. The `#` fold's vacated tail is the one thing that does not, because
- * the resolver abstains on it (`diction-marks.ts`, `vowelResolverAbstentions`). So the leftover is recorded the SAME way, in
- * `score.dictionMarks.vacatedTailEventIds`: the notes the deal left with no syllable, and the sung notes with no text and no
- * evidence of a held note. Text with no note (a syllable the cascade pushed off the end, a fragment with no host) is in the
- * message with its bar and is never seated somewhere to be rid of it.
- */
-/**
- * THE ONE SENTENCE for Corrections when a verse's slur gate fails (round 3, Dann's ruling). RATIFIED by Dann 2026-11-24 21:43, English
+ * THE ONE SENTENCE for Corrections when a verse's slur gate fails (Dann's ruling). RATIFIED by Dann 2026-11-24 21:43, English
  * and French together, at `upload.banner.slurEvidenceUnchecked`. `{n}` is the verse's syllables and `{m}` EVERY sung note in the verse, pinned ones included: the notes that can begin a syllable in the bars this verse shows (a note tied into the one before is not counted, and for a later verse only the bars where that verse has words of its own). The carrier is a
  * `ParseWarning` whose `verse` and `counts` let Corrections fill the French; the message is the English. Nothing here puts it on a page.
  */
@@ -489,10 +476,10 @@ const countDiffers = (v: VerseCount): boolean => v.syllables !== v.notes;
  */
 function verseRecord(v: VerseCount, failed: boolean, bar: (id: string) => number): { noteless: string[]; named: string[]; said?: string } {
 	const parts: string[] = [];
-	// Fix 1: a vacated note is also a textless one, so the two lists are joined by note, each counted once.
-	// Round 3, Dann's ruling on the gate: where the verse's slur gate FAILED, Ilya seats the verse as it was seated before this seam and
+	// A vacated note is also a textless one, so the two lists are joined by note, each counted once.
+	// Dann's ruling on the gate: where the verse's slur gate FAILED, Ilya seats the verse as it was seated before this seam and
 	// writes ONE record for the verse (`uncheckedSlurs`), not a blank for every note it cannot defend.
-	// Round 4, step 2 (DESK DEFAULT): the notes Ilya ITSELF emptied (`v.vacated`, the close-up's tail) keep their abstention even then, so
+	// DESK DEFAULT: the notes Ilya ITSELF emptied (`v.vacated`, the close-up's tail) keep their abstention even then, so
 	// the resolver does not sustain a vowel onto a note no print supports. Only `v.unexplained` is dropped in a failed verse.
 	const noteless = [...new Set([...v.vacated.map((p) => p.eventId), ...(failed ? [] : v.unexplained)])];
 	// Row 208: where the count is even all the same, there is no difference for `uncheckedSlurs` to speak of, so the notes are named here and left as they are.
@@ -516,7 +503,7 @@ function verseRecord(v: VerseCount, failed: boolean, bar: (id: string) => number
 }
 
 /**
- * Round 4, step 1: the notice speaks only where there was something to name. A failed gate over a verse with no unexplained note and no
+ * The notice speaks only where there was something to name. A failed gate over a verse with no unexplained note and no
  * emptied one (a clean verse with an ordinary phrasing slur) has no difference to say its slurs do not account for, so no record is written.
  */
 const uncheckedSlurs = (count: UnderlayCount): ParseWarning[] =>
@@ -532,6 +519,19 @@ function withBlankNotes(score: ParseResult['score'], blank: ReadonlyArray<{ even
 	return { ...score, dictionMarks: { breaks: score.dictionMarks?.breaks ?? [], vacatedTailEventIds: [...before, ...fresh] } };
 }
 
+/**
+ * WHAT IS LEFT OVER IS RECORDED, NEVER COVERED. Ilya invents no syllable and no
+ * melisma, so a place the count cannot account for is handed on, with its bars and its reason, in an `underlay-count` warning
+ * (`ParseWarning` carries `bars` and `eventIds`; the `Breach` shape cannot). No string a singer reads is added here: the telling
+ * belongs to slice 6R of `plan-corrections-build_r2_2026-11-05.md`.
+ *
+ * RECORDED, NOT MERELY COUNTED: a note with no syllable reads as a melisma to every reader (`types.ts`, `VocalLineEvent.syllable`),
+ * and the resolver would sustain the last vowel across it. The `#` fold's vacated tail is the one thing that does not, because
+ * the resolver abstains on it (`diction-marks.ts`, `vowelResolverAbstentions`). So the leftover is recorded the SAME way, in
+ * `score.dictionMarks.vacatedTailEventIds`: the notes the deal left with no syllable, and the sung notes with no text and no
+ * evidence of a held note. Text with no note (a syllable the cascade pushed off the end, a fragment with no host) is in the
+ * message with its bar and is never seated somewhere to be rid of it.
+ */
 function withUnderlayRecord(result: ParseResult, count: UnderlayCount): ParseResult {
 	const bar = barNumbers(result.score);
 	const records = count.verses.map((v) => ({ verse: v.verse, ...verseRecord(v, count.unchecked.includes(v.verse), bar) }));

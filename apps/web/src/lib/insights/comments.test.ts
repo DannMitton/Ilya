@@ -40,7 +40,7 @@ import { t } from '../i18n';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 
-/** Mitton's profile as the frequency run carries it (`frequency-run.run.ts:87`). */
+/** Mitton's profile as the frequency run carries it (`frequency-run.run.ts`). */
 const MITTON: VoiceProfileSnapshot = {
 	fR1: { i: 296, e: 381, ɪ: 393, ɨ: 404, u: 346, o: 489, ɛ: 577, ʌ: 616, ɑ: 617, a: 711 },
 	range: { lowest: P('A', 2), highest: P('E', 4) },

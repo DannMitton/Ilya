@@ -6,7 +6,7 @@
  * `code-audit-correction-station-map_r1_2026-09-27.md` §4). A move, not a
  * change: the two delays, the three ending events, the disabled guard, and
  * the order of every call are the ones the page held at `eab54f9`
- * (`+page.svelte:1196-1240`).
+ * (`+page.svelte`).
  *
  * A PLAIN MODULE, NOT A `.svelte.ts` ONE. The timers are not state anything
  * renders, so nothing here needs a rune, and the page keeps no `$state` for

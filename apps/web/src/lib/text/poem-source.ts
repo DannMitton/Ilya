@@ -214,7 +214,7 @@ export function showsLine(title: string, firstLine: string, passage: boolean): b
 	return passage || bare(firstLine) !== bare(title);
 }
 
-/* ── The record's transitions (review amendment 6) ─────────────────── */
+/* ── The record's transitions ─────────────────── */
 
 /** The singer answered the card with "Keep this poem". */
 export const kept = (source: PoemSource): PoemSource => ({ ...source, answered: true });
@@ -224,7 +224,7 @@ export const edited = (source: PoemSource): PoemSource => ({ ...source, edited: 
 
 /**
  * What the replace guard is told Poem holds. It asks over a poem the singer filled or edited, and not over
- * an unedited library poem, which a pasted poem or a poem page replaces with no question (amendment 9).
+ * an unedited library poem, which a pasted poem or a poem page replaces with no question.
  */
 export const heldForGuard = (source: PoemSource | null, held: string): string => (source && !source.edited ? '' : held);
 

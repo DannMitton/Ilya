@@ -387,7 +387,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// QUEUE row 62: a settled one-line field. RATIFIED by Dann 2026-10-11 05:11 (*"yes"*), on the OQLF GDT's « enregistrer » = save (« sauvegarder » = back up).
 	'field.saved':                 { en: 'Saved',                         fr: 'Enregistré' },
 	'correct.dot':                 { en: 'Dot',                           fr: 'Point' },
-	// A6, the four singer's marks in the Length group: RATIFIED by Dann 2026-11-29 21:48 (English) and 21:51 (French, `OPEN.md:5246-5264`).
+	// A6, the four singer's marks in the Length group: RATIFIED by Dann 2026-11-29 21:48 (English) and 21:51 (French, `OPEN.md`).
 	// The French capital is the desk's, the row's convention applied to his words; it is shown to Dann at his next sitting.
 	'correct.staccato':            { en: 'Staccato',                      fr: 'Staccato' },
 	'correct.tenuto':              { en: 'Tenuto',                        fr: 'Tenuto' },
@@ -680,7 +680,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// octave) and row by direction, so this key takes the column's own
 	// place, before `step`. Not "tone", because the middle cell moves the
 	// notehead by a diatonic step, which is a semitone or a whole tone
-	// depending on the key (`correction.ts:156`), and "tone" would name a
+	// depending on the key (`correction.ts`), and "tone" would name a
 	// distance it does not always give.
 	'loupe.pitch.semitone':        { en: 'semitone',                     fr: 'demi-ton' },
 	'loupe.pitch.step':            { en: 'step',                         fr: 'degré' },
@@ -788,7 +788,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'loupe.apertureResize':        { en: 'Resize the print window', fr: 'Redimensionner la fenêtre de l’imprimé' },
 	// APPLIANCE LANE step 5. RATIFIED EN AND FR by Dann 2026-12-01 18:47 (`OPEN.md`, THE PRINT ZOOM PAIR). The English changed from "the page" to "the print"
 	// under his ruling of 2026-11-30 20:45 (the singer's scan is "the print"; "the page" is Ilya's own document alone), applied as a DESK DEFAULT, and the pin
-	// moved with it at `apps/web/e2e/loupe-appliance.test.ts:321-322`. « Éloigner » and « Rapprocher » are the desk's, coined for this pair; « l'imprimé » is adopted.
+	// moved with it at `apps/web/e2e/loupe-appliance.test.ts`. « Éloigner » and « Rapprocher » are the desk's, coined for this pair; « l'imprimé » is adopted.
 	// They name the strip's own zoom pair. The foot pair (`loupe.zoomOut`, `loupe.zoomIn`) no longer zooms the engraving, by his ruling of 2026-12-01 18:54 (`OPEN.md`, THE ENGRAVING'S ZOOM RETIRES); it stays only where `isPhone` is true and there is a scan, and drives the print there.
 	'loupe.printZoomOut':          { en: 'Show more of the print', fr: 'Éloigner l’imprimé' },
 	'loupe.printZoomIn':           { en: 'Show the print closer', fr: 'Rapprocher l’imprimé' },
@@ -917,8 +917,8 @@ const strings: Record<string, Record<Language, string>> = {
 	//    five `upload.drop.*` keys were removed in the closing polish lane
 	//    (2026-11-12).
 	//
-	//    `intake.placeholder` IS DESIGN'S OWN SENTENCE, from the r2 prototype
-	//    at `:359`, where it is marked a placeholder string. It says the two
+	//    `intake.placeholder` IS DESIGN'S OWN SENTENCE, from the r2 prototype,
+	//    where it is marked a placeholder string. It says the two
 	//    things the one field has to say: what to put in it, and that a file
 	//    dropped on it is read as whatever it is.
 	//
@@ -1424,7 +1424,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// (`brief-code-calibration-first-moments_r1_2026-09-30.md`). RATIFIED by Dann 2026-09-30 12:49, verbatim.
 	// UNUSED SINCE LANE 67 (Dann 2026-11-17 23:21 to 23:38: the summary no longer compares a reading with reference values; the mark is retired). Kept and marked in place, with its ratified French.
 	'calib.voiceTypeFirst.heading': { en: 'Your voice type', fr: 'Votre type de voix' },
-	// Re-ratified by Dann 2026-11-17 15:46 (en) and 15:47 (fr), after the block above was ratified 2026-09-30 verbatim: the voice type is scaffolding only (PRODUCT.md:1271).
+	// Re-ratified by Dann 2026-11-17 15:46 (en) and 15:47 (fr), after the block above was ratified 2026-09-30 verbatim: the voice type is scaffolding only (PRODUCT.md).
 	'calib.voiceTypeFirst.hint': { en: 'To get started right away, choose a voice type, and Ilya shows research-based values for it until you record your seven core vowels. “Not sure” is a valid answer, but then Ilya has no values to work from, so MELODY and INSIGHTS have less to show you.', fr: 'Pour commencer tout de suite, choisissez un type de voix, et Ilya présente des valeurs fondées sur la recherche pour ce type jusqu’à ce que vous captiez vos sept voyelles de base. «\u00a0Je ne sais pas\u00a0» est une réponse valable, mais Ilya n’a alors aucune valeur sur laquelle s’appuyer, et le CHANT et les APERÇUS ont donc moins à vous montrer.' },
 	// UNUSED SINCE LANE 67 (same: the one note is on the take's own steadiness, `calib.summary.unstable`). Kept and marked in place, with its ratified French.
 	// UNUSED SINCE LANE 67 (same). Kept and marked in place, with its ratified French.
@@ -1435,7 +1435,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// Lane 107 (brief `brief-code-reading-outside-its-zone_r4_2026-12-06.md`, item 5, as replaced): the note on a reading outside its own vowel's coloured oval, read by
 	// `voice/OutsideNote.svelte`, kind 'zone'. English RATIFIED by Dann 2026-12-07 00:47 UTC ("Yes, your editied message is more helpful"), replacing the brief's r4
 	// wording; "Re‑take" carries U+2011, a non-breaking hyphen, so it never breaks across a line (DESK DEFAULT, lane 107 follow-up; words unchanged). French: the desk's DRAFT, NOT RULED. Buttons reuse `calib.summary.keepOne`, `calib.summary.keepAll`, and `calib.common.retake` (« Le garder » against a
-	// feminine « voyelle » is open, `OPEN.md:4125`). These two lines are the only place the words live.
+	// feminine « voyelle » is open, `OPEN.md`). These two lines are the only place the words live.
 	// RATIFIED by Dann 2026-11-18 10:49, English and French (lane 67 brief r2, section 6): the far-off [ɨ]'s two buttons. « Le garder »: a vowel named alone is masculine.
 	// UNUSED SINCE N.199 (Step 8, Dann 2026-11-14 21:03): the wheel's capture branch of the wizard (queue, hold banner, Pause) is deleted and nothing reads this key. Kept and marked in place, with its ratified French.
 	'calib.capture.hold.noted': { en: 'Noted, moving on. You can re-take it from the summary.', fr: 'C\u2019est noté, on poursuit. Vous pourrez la refaire depuis le sommaire.' },
@@ -1452,11 +1452,11 @@ const strings: Record<string, Record<Language, string>> = {
 	//    glyph, as the old SPOKEN_NAME Record<Vowel, string> was.
 	//    [o] and [u] were bare letters until Dann named them on
 	//    2026-08-12: Russian-o after Grayson (2012) Appendix K, 'The
-	//    Story of /o/', already cited at LearnContent.svelte:2819;
+	//    Story of /o/', already cited at LearnContent.svelte;
 	//    cardinal-u to parallel cardinal-i and stand off horseshoe-u.
 	//    FIVE of the French forms are the tree's own, not coinages:
-	//    i vélaire (LearnContent.svelte:787), e fermé (:807), e ouvert,
-	//    a clair and a sombre (GuideContent.svelte:70). The other five
+	//    i vélaire and e fermé (LearnContent.svelte), e ouvert,
+	//    a clair and a sombre (GuideContent.svelte). The other five
 	//    are proposals Dann ratified on 2026-08-12.
 	'vowel.name.i': { en: 'cardinal-i', fr: 'i cardinal' },
 	'vowel.name.e': { en: 'close-e', fr: 'e fermé' },
@@ -1627,7 +1627,7 @@ const strings: Record<string, Record<Language, string>> = {
 	//    OPTIONS carry no glyph: a native iOS picker wheel ignores CSS, so
 	//    the glyph could be neither kerned nor set in the notation font,
 	//    and a word reads better on a wheel than a mis-set symbol.
-	//    French adopted from GuideContent.svelte:64, which names this exact
+	//    French adopted from GuideContent.svelte, which names this exact
 	//    control: "choisissez la lettre, l'altération et l'octave".
 	//    dièse, bécarre and double dièse are COINED, E.43.
 	'notePicker.letterAria':      { en: 'Note letter', fr: 'Lettre de la note' },
@@ -1699,8 +1699,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// N.27 / N.55b storage (R5). COINED, ratified by Dann, 2026-08-14, one
 	// correction along the way: "lorsque", not "si" — leaving the page WILL
 	// lose the work, it is not conditional, and the English already said
-	// "when". Reuses 'enregistré' (calib.summary.savedLede, :418) and
-	// 'syllabe' (upload.banner.noLyrics, :511). THE SAVE DOES NOT SWALLOW ITS
+	// "when". Reuses 'enregistré' (calib.summary.savedLede) and
+	// 'syllabe' (upload.banner.noLyrics). THE SAVE DOES NOT SWALLOW ITS
 	// EXCEPTION (`savePairings`, pairings.ts): 'no-storage' and 'write-failed' share
 	// storage.saveFailed.generic, Dann's own collapse. Quota HAD its own line
 	// here, 'storage.saveFailed.quota'; N.67 step 6 replaced it at the render

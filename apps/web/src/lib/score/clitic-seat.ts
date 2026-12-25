@@ -14,8 +14,7 @@
  * THE METHOD IS DANN'S, and it is why nothing here is a new phonological
  * predicate: the score's own words go back through the transcription pipeline
  * before placement, and the pipeline's slots are what get seated. The pipeline
- * already fuses a vowelless clitic into its host (`pipeline.ts:919-943` and
- * `:960-976`, mirrored by `buildSlotQueue` in `pairings.ts`), so the
+ * already fuses a vowelless clitic into its host (`pipeline.ts`, mirrored by `buildSlotQueue` in `pairings.ts`), so the
  * seat is not a new rule; it is the existing rule reaching the path a score
  * that ARRIVES WITH WORDS takes. `isVowellessClitic` and the engine's clitic
  * tables are the only sources of "vowelless clitic" consulted here.
@@ -37,7 +36,9 @@
  * as `vowel-resolver.ts` withholds it today (E.24 §7), and nothing is seated
  * there. Dann's words, 2026-09-04: *"I like your distinction, especially when
  * we expand Ilya to process Italian text where multiple syllables on a single
- * duration are common."* One-vowel-per-note is not built.
+ * duration are common."* In Russian one note carries one
+ * vowel (`CONTRACT.md` 0.1), and `withVowelPerNote` (`ingest.ts`) is where an
+ * arriving score is held to it.
  *
  * IT WRITES NO `empty` AND NO `melisma` PAIRING (E.46). A note the run cannot
  * reach stays UNDECIDED, and `blanked` names it so the renderer can draw
@@ -54,13 +55,6 @@ import { wordPlaces } from './word-line';
 import type { LineData, WordStackData } from '$lib/types';
 import type { ParsedScore } from '@ilya/score-parser';
 import { GLUED_MARK } from '$lib/text/break-glue';
-
-/**
- * U+00A0 NO-BREAK SPACE, the character `buildSlotQueue` puts between a clitic
- * and its host on the Cyrillic line (`pairings.ts:52-62`). Repeated rather than
- * imported because that constant is private to that module; it is asserted
- * against the queue's own output in `clitic-seat.test.ts`.
- */
 
 /** One vowelless clitic the file seated alone, and the seat that repairs it. */
 export interface CliticFold {
@@ -97,7 +91,7 @@ export interface CliticFold {
 	 *
 	 * They stay UNDECIDED, and on a lyric-bearing score undecided is not the
 	 * same as blank: the renderer falls back to the file's own cell
-	 * (`staff-renderer.ts:709`, `:2462`), which is the stale text the seat has
+	 * (`staff-renderer.ts`), which is the stale text the seat has
 	 * just moved off. Dann walked that on `7875892` as the `ка ка` close.
 	 * RULED 2026-09-04: inside a seated run an undecided note DRAWS NOTHING.
 	 * The caller hands these ids to the renderer's blank channel; nothing is
@@ -297,8 +291,8 @@ function rowsByVerse(rows: readonly Aligned[]): Aligned[][] {
  * 1. The file gave this word exactly one cell, and that cell's Cyrillic carries
  *    no vowel. A vowel-bearing proclitic on its own note (на, за) fails here,
  *    which is the negative control this item is pinned against.
- * 2. The pipeline marks the word `isVowellessClitic`, which `pipeline.ts:927`
- *    and `:972` set only inside the proclitic and enclitic branches, off the
+ * 2. The pipeline marks the word `isVowellessClitic`, which `pipeline.ts`
+ *    sets only inside the proclitic and enclitic branches, off the
  *    engine's own tables. No predicate is hand-rolled.
  * 3. The direction is the table's, not a guess: `isProclitic` sends the clitic
  *    forward onto the next word's first slot, `isEnclitic` back onto the
@@ -429,7 +423,7 @@ export function carryPunctuation(slotText: string, fileText: string | undefined)
 /**
  * Write one fold's seat over the pairing map.
  *
- * NOTHING IS MUTATED, matching `reconcilePairings`' habit of always handing
+ * NOTHING IS MUTATED, matching `refreshPairings`' habit of always handing
  * back a new object. Nothing outside the run is touched, so the singer's own
  * placements before the clitic survive, and the notes the queue could not
  * reach keep no entry at all: undecided, never `empty` and never a melisma.

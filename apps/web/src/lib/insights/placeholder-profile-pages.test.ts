@@ -44,7 +44,7 @@ describe.each(['soprano', 'mezzo-soprano', 'tenor', 'baritone', 'bass'])('row 16
 		expect(new Set(named)).toEqual(new Set(events.map((e) => e.vowel)));
 		// Lane 162: below seven core vowels the page's lede names the voice type's research-based values once (C1); the synthetic-values line is not shown.
 		expect(placeholderLine(named, 'en', 'markup', { formants: {}, analysed: true })).toBeNull();
-		// `measuredVowels` (`InsightsPane.svelte:238-244`) reads the SAMPLED map handed to the pane, never `adapted`, so a surrogate is outside it by construction.
+		// `measuredVowels` (`InsightsPane.svelte`) reads the SAMPLED map handed to the pane, never `adapted`, so a surrogate is outside it by construction.
 		expect(Object.values(adapted.snapshot.fR1Source ?? {}).every((s) => s === 'surrogate')).toBe(true);
 	});
 });
@@ -54,7 +54,7 @@ describe('row 166: a generic soprano with no typed passaggio', () => {
 		const { treble, all } = await chain('soprano');
 		expect(treble).toBeUndefined();
 		// With no typed secondo `isTreble` is undefined, and no comment can fire, on any score: `firesSustained` and the non-treble `firesTurning`
-		// need `toSecondo` (`comments.ts:222`, `:242`), `firesClosedU` needs `treble === false` (`:251`), and the treble form needs `treble === true` (`:234`).
+		// need `toSecondo` (`comments.ts`), `firesClosedU` needs `treble === false`, and the treble form needs `treble === true`.
 		expect(all.filter((c) => c.treble).length).toBe(0);
 		// The count the page shows is what `InsightsPane.svelte` keeps: not treble, and spoken.
 		const shown = all.filter((c) => !c.treble && speaks(c));

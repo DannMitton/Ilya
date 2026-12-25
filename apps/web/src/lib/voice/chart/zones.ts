@@ -193,7 +193,7 @@ export const EDGE_TOLERANCE = 1e-9;
 /**
  * Whether a sung dot lies outside its own zone as drawn (lane 107): outside where the squared distance is over 1 (with `EDGE_TOLERANCE`); a dot exactly
  * on the edge is inside. A dot with no fR2 (the bar) is outside where its fR1 is below `f1Low` or above `f1High`. Pure. It judges nothing about the reading: the summary's
- * note (`outside.ts`, `outsideZoneVowels`) only describes, and no reading is dropped, demoted, or altered (`docs/memory/PRODUCT.md:1328`).
+ * note (`outside.ts`, `outsideZoneVowels`) only describes, and no reading is dropped, demoted, or altered (`docs/memory/PRODUCT.md`).
  */
 export function outsideOwnZone(dot: SungDot, zone: Zone): boolean {
 	if (dot.f2 === undefined) return dot.f1 < zone.f1Low || dot.f1 > zone.f1High;

@@ -26,10 +26,10 @@
  * `demo-fixture.ts` passes a fixed `generatedAt` ('2026-07-12T00:00:00.000Z')
  * into `analyzeScore`, which is the only place `overlay-engine.ts` would
  * otherwise default to `new Date().toISOString()`
- * (overlay-engine.ts:243). No other source of non-determinism (no
+ * (overlay-engine.ts). No other source of non-determinism (no
  * `Math.random`, no `crypto.randomUUID`) is reachable from
- * `renderAnalyzedStaff` itself: `syllableId()` (musicxml-parser.ts:268,
- * mnx-parser.ts:251) is a PARSER concern, not called by the renderer, and
+ * `renderAnalyzedStaff` itself: `syllableId()` (musicxml-parser.ts,
+ * mnx-parser.ts) is a PARSER concern, not called by the renderer, and
  * `demo-fixture.ts`'s events carry hand-assigned syllable ids
  * (`s-n1`, `s-n2`, ...), never generated ones. So these snapshots need no
  * normalization.

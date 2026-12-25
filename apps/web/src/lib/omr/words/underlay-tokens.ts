@@ -61,8 +61,8 @@ export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}
 			// sew across it there. WHY NOT HERE: a joint here would move seats through `rowWordSpans`. HISTORY: integration step 7c
 			// (2026-11-09) made every long dash end the word on one measure, row 114's first file, one capture per arm: 376 of 590
 			// seats right with the dash a joint, 385 with it splitting the word. Its report says the two may be reader variance, NOT
-			// ESTABLISHED (`docs/sessions/report-desk-row181-c-drop_r1_2026-11-05.md:19`), and that the drop in word credit measures
-			// "more syllables sewn into longer words", not more words wrong (`:8`). The `longDash` flag also counts the dashes for the
+			// ESTABLISHED (`docs/sessions/report-desk-row181-c-drop_r1_2026-11-05.md`), and that the drop in word credit measures
+			// "more syllables sewn into longer words", not more words wrong. The `longDash` flag also counts the dashes for the
 			// console and for `?extender=a|b` (`underlay-extender.ts`), which reads the box and not the text.
 			out.push(longDash ? { ...token, text: '', longDash: true } : { ...token, text });
 			continue;

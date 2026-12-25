@@ -3,7 +3,7 @@
  * (2026-10-15). These pin the behaviour the page had at `14e2ff8`, driven
  * through the class with a fake `doc`: the pitch bounds, the capped
  * accidental, a duration cell in a gap and on an entry, the rest both ways,
- * and the four conditions of the per-note restore (`+page.svelte:1007-1012`).
+ * and the four conditions of the per-note restore (`+page.svelte`).
  *
  * Expected values are written out by hand from the three-note line below.
  */

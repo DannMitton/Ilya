@@ -19,7 +19,7 @@
  *
  * Written by consistency batch 1, step 2 (2026-11-01), from the consistency
  * audit (`docs/sessions/report-desk-consistency-audit_r1_2026-11-01.md`,
- * A.2, A.3, A2.3) and Fable's review of the batch brief (amendment 13). The
+ * A.2, A.3, A2.3) and Fable's review of the batch brief. The
  * shape is the review's, verbatim. A name in `retired` is a SCREEN word;
  * `retiredIdentifiers` is for the machine and is empty until batch 3.
  *

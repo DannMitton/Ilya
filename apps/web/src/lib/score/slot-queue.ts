@@ -12,26 +12,11 @@ import { graftBreak } from '$lib/syntactic-break';
 import { syllableTargetIds, type TieAwareEvent } from './sung-notes';
 
 /**
- * The engine's stress mark, declared at `engine.ts:230` as `'stress'`.
+ * The engine's stress mark (`transcribe.ts` in the phonology package).
  * Written as an escape rather than the literal so this file stays ASCII.
  * U+02C8 MODIFIER LETTER VERTICAL LINE.
  */
 export const STRESS_MARK = '\u02C8';
-
-/**
- * U+00A0 NO-BREAK SPACE, between a clitic and its host on the CYRILLIC line.
- *
- * The IPA line fuses a vowelless clitic to its host with NO space, because
- * that is the phonetics and because it is what the tree already does
- * (`pipeline.ts:967` for an enclitic, `:923-936` for a proclitic tucking in
- * behind the stress mark). THE CYRILLIC IS DIFFERENT: «v lesu» is two words
- * and keeps its space in the orthography. It is a hard space rather than an
- * ordinary one because the two sit inside a single underlay cell under a
- * single note, and nothing may break them apart there.
- *
- * Dann, E.47, catching that this code dropped the clitic's Cyrillic
- * altogether rather than spacing it.
- */
 
 /** The localStorage key. Interim until N.67; migrated wholesale then (R5). */
 export const PAIRINGS_KEY = 'ilya:pairings';
@@ -59,7 +44,7 @@ export interface SlotOrigin {
 	 * Both reslicers reslice the SAME concatenated letters: `openSyllabify`
 	 * maps over its input and cannot change length, and
 	 * `applySyllableOverride` takes its count from the override. THE LIST NO
-	 * LONGER ONLY COMES FROM THE INSPECTOR'S DRAG (`InspectorPanel.svelte:781-818`
+	 * LONGER ONLY COMES FROM THE INSPECTOR'S DRAG (`InspectorPanel.svelte`
 	 * only moves a boundary): it is also read from storage and a binder (row 184),
 	 * so `reslicedSyllables` uses it only where it moves no vowel (`keepsEveryVowel`). So a re-division leaves this string identical and
 	 * only changes where it splits. A re-transcription changes it.
@@ -84,8 +69,8 @@ export function slotKey(o: Pick<SlotOrigin, 'lineIndex' | 'wordIndex' | 'slotInd
  * vowelless clitics already fused in.
  *
  * N.9 is why this is not a syllable. A word with no vowel can never own a
- * slot on the score side (`vowel-resolver.ts:478-496`), yet the engine still
- * returns one syllable for it (`engine.ts:1119` falls back to `[word]`), so
+ * slot on the score side (`vowel-resolver.ts`), yet the engine still
+ * returns one syllable for it (`syllabify.ts` falls back to `[word]`), so
  * walking `WordStackData.syllables` would hand a bare consonant to a note.
  */
 export interface Slot {
@@ -115,14 +100,10 @@ export type PairingMap = Record<string, Pairing>;
 
 /* ── The queue ──────────────────────────────────────────────────── */
 
-/** The syllable's IPA with the engine's stress mark restored.
- *  Stress is a FLAG on `SyllableData` (`engine.ts:52-56`), not a character
- *  in `.ipa`, and reading `.ipa` alone once printed Ilya's transcription
- *  with the stress removed (`vowel-resolver.ts:295-299`). */
 /**
  * The syllable's Cyrillic WITH THE SINGER'S CASE.
  *
- * `engine.ts:1026` lowercases before syllabifying, so `SyllableData.cyrillic`
+ * The engine lowercases before syllabifying, so `SyllableData.cyrillic`
  * has lost the capital the singer typed. That never mattered while these
  * strings stayed inside Transcribe's own display, and it started mattering
  * the moment N.55b put them on the page: the score-underlay path prints the
@@ -143,6 +124,7 @@ function cyrOfSyllable(w: WordStackData, k: number): string {
 		: own;
 }
 
+/** The syllable's IPA with the engine's stress mark restored. Stress is a FLAG on `SyllableData` (`engine-types.ts`), not a character in `.ipa`. */
 function syllableIpa(w: WordStackData, k: number): string {
 	const syl = w.syllables[k];
 	if (!syl) return '';
@@ -156,11 +138,11 @@ function syllableIpa(w: WordStackData, k: number): string {
  * Cyrillic vowel owns no slot, and its IPA rides on the slot at either end,
  * a proclitic tucked in BEHIND the stress mark and an enclitic appended.
  * That rule is already implemented at three sites and this mirrors them:
- * `pipeline.ts:919-943` and `:960-976`, `syllable-utils.ts:289-332`, and
- * `vowel-resolver.ts:497-512` with `:544-554`.
+ * `pipeline.ts`, `syllable-utils.ts`, and
+ * `vowel-resolver.ts`.
  *
  * Direction follows the pipeline's own classification where it has one, and
- * falls back to `vowel-resolver.ts:503-506`'s rule otherwise: before any
+ * falls back to `vowel-resolver.ts`'s rule otherwise: before any
  * nucleus it is proclitic, after one it is enclitic.
  *
  * N.118, PUNCTUATION TRAVELS IN THE SLOT. Ruled design 2026-09-09: the word's
@@ -168,6 +150,11 @@ function syllableIpa(w: WordStackData, k: number): string {
  * shift, and re-seat carries it, because each of them copies the slot's text.
  * It is `WordStackData.punctuation` (`types.ts`), which the pipeline already
  * holds beside `cleanWord`; nothing is re-parsed here.
+ *
+ * THE CLITIC'S SPACE. The IPA line fuses a vowelless clitic to its host with no
+ * space, because that is the phonetics. On the Cyrillic line «в лесу» is two
+ * words, so a no-break space (`NBSP`) stands between them: they share one cell
+ * under one note, and nothing may break them apart there (Dann, E.47).
  *
  * A VOWELLESS CLITIC IS A WHOLE WORD, so its punctuation follows its own text
  * inside the slot it fuses into, in the order the poem wrote it: an enclitic's
@@ -281,8 +268,8 @@ export function firstPass(eventIds: readonly string[], queue: readonly Slot[]): 
  * singer's own decisions, and a score WITH lyrics erased them outright. That
  * was N.68.
  *
- * The keys are the parsers' positional event ids (`musicxml-parser.ts:701`,
- * identically `mnx-parser.ts:899`), so every note that stayed where it was
+ * The keys are the parsers' positional event ids (`musicxml-parser.ts`,
+ * identically `mnx-parser.ts`), so every note that stayed where it was
  * keeps its pairing by construction. Nothing is matched by text, and nothing
  * is guessed.
  *
@@ -334,22 +321,12 @@ export function mergeOnUpload(
 /**
  * Bring every stored pairing's TEXT forward from the queue at its origin.
  *
- * **N.112 REDUCED THIS TO A REFRESH, and retired the drift half of it.** It was
- * `reconcilePairings`, and it returned a `drift` list of every pairing whose
- * stored text the current transcription no longer produced, which the Underlay
- * station printed as "Text changed 59". `PairingDrift`, `Reconciliation` and
- * `auditPairings` went with that list.
- *
- * **WHY DRIFT EXISTED, AND WHY IT DOES NOT NOW.** Drift was the honest answer
- * to a question this module could not answer: whether a word at a position had
- * MOVED or been REPLACED. With only the queue to look at, a changed poem could
- * not be told from a different one, so nothing was allowed to act and the
- * count was reported instead. `text-diff.ts` answers that question, and
- * `reseat.ts` acts on it at transcribe time, so by the time this runs every
- * seat already points at a word that exists. Ruled by Dann 2026-09-06 in
+ * Whether a word at a position MOVED or was REPLACED is `text-diff.ts`'s
+ * question, and `reseat.ts` acts on the answer at transcribe time, so by the
+ * time this runs every seat already points at a word that exists. Ruled by Dann 2026-09-06 in
  * numbering N.112: *"drift retires."*
  *
- * **WHAT IS LEFT FOR IT TO DO, which is why it is not deleted outright.** The
+ * WHAT IT IS FOR. The
  * queue can change without the text changing, and `handleReset`
  * (`+page.svelte`) is the case: a per-word reset drops that word's stress or ё
  * marks and re-runs the pipeline alone, never `transcribeText`, so no diff is

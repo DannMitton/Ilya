@@ -307,7 +307,7 @@ describe('reseatByDiff', () => {
 	   anchor for the insert had resolved near the head of the piece.
 
 	   THE CAUSE. `readScoreText` joins a score's whole underlay into ONE line
-	   (`clitic-seat.ts:449`), so a seat made from the score's own words carries
+	   (`clitic-seat.ts`), so a seat made from the score's own words carries
 	   `lineIndex 0` with a running `wordIndex`. Those coordinates collide with
 	   the poem's first line, and the re-seat consulted the diff BY POSITION
 	   alone, so a score coordinate was read as a poem coordinate: it anchored

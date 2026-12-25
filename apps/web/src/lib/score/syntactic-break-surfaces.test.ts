@@ -3,7 +3,7 @@
  *
  * Dann 2026-10-21 00:26: "We should only see octothorpes in the IPa line, not in the staff or the
  * Cyrillic text." (transcribed as written). One test per surface. A # typed in Lyrics never reaches Poem,
- * a separate field (`IntakeViews.svelte:72-73`), so Poem has no test here.
+ * a separate field (`IntakeViews.svelte`), so Poem has no test here.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { analyzeScore, renderAnalyzedStaff, type ParsedScore } from '@ilya/score-parser';

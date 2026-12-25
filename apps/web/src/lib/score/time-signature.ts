@@ -20,7 +20,7 @@
  * Choosing the signature the reading already has, "to the next change", is the
  * way back: it writes nothing, and removes the singer's mark if there was one.
  * Setting the signature back by hand does not move barlines she placed or
- * removed (amendment 4); a barline is hers to take away.
+ * removed; a barline is hers to take away.
  */
 import type { ParsedScore, TimeSignature, VocalLineEvent } from '@ilya/score-parser';
 import { withField, type CorrectionMap, type NoteCorrection } from './correction';
@@ -46,7 +46,7 @@ export const COMMON_SIGNATURES: ReadonlyArray<{ beats: number; beatType: number 
 	{ beats: 12, beatType: 8 },
 ];
 
-/** Beat durations a time signature may have: powers of two, as `TimeSignature.beatType` requires (`types.ts:347`). */
+/** Beat durations a time signature may have: powers of two, as `TimeSignature.beatType` requires (`types.ts`). */
 export const BEAT_TYPES: readonly number[] = [1, 2, 4, 8, 16, 32, 64];
 
 /** Whether the pair is a time signature a bar can be counted in. Any pair that is, may be typed. */
@@ -114,7 +114,7 @@ export function setSignature(
 	const r = rebar(read, line, map);
 	const barOf = (entryId: string) => r.line.find((e) => e.id === entryId)?.measureIndex;
 	let next = map;
-	// One mark stands in a bar, and "to the end" removes her own later ones (amendment 10).
+	// One mark stands in a bar, and "to the end" removes her own later ones.
 	for (const [src, owner] of ownersOf(read, map)) {
 		const b = barOf(owner);
 		if (b === undefined) continue;

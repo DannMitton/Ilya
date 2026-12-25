@@ -1,8 +1,5 @@
-import { READ_SCAN_ORIGIN, type SourceOrigin } from '@ilya/score-parser';
-import type { IngestProvenance } from './ingestion/ingest';
-
 /**
- * QUEUE row 122. Which `upload.format.*` string the arrival receipt draws.
+ * Which `upload.format.*` string the arrival receipt draws (QUEUE row 122).
  *
  * The singer's scan route hands homr's reading back as a `.musicxml` file, so
  * it ingests as `via: 'direct'` and the provenance alone would say "MusicXML
@@ -12,6 +9,10 @@ import type { IngestProvenance } from './ingestion/ingest';
  * with no known kind keeps the direct key. A pure function because the
  * component is inert under vitest.
  */
+
+import { READ_SCAN_ORIGIN, type SourceOrigin } from '@ilya/score-parser';
+import type { IngestProvenance } from './ingestion/ingest';
+
 export type FormatLabelKey =
 	| 'upload.format.mnxDirect'
 	| 'upload.format.musicxmlDirect'

@@ -11,7 +11,7 @@
 	 *
 	 * BUILT THE WAY THE CARDS ARE: a `<div role="dialog" aria-modal="true">` moved to `<body>` by `use:portal`, over a full-viewport scrim, as
 	 * `KeySignatureCard.svelte` and `TimeSignatureControls.svelte` are, and NOT a native `<dialog>`: `app.css` resets `margin: 0`, which breaks a
-	 * `showModal()` dialog's centring, and the `close` event does not fire in the in-app browser pane (`docs/memory/ENVIRONMENT.md`, "`app.css:93`
+	 * `showModal()` dialog's centring, and the `close` event does not fire in the in-app browser pane (`docs/memory/ENVIRONMENT.md`, "`app.css`
 	 * BREAKS NATIVE MODALS" and "`<dialog>`'s `close` EVENT DOES NOT FIRE"). Nothing here waits on a `close` event. Two differences from the cards, both
 	 * the brief's: focus is TRAPPED (the cards' is not), and ESCAPE DOES NOTHING (the singer must choose Begin).
 	 *
@@ -37,9 +37,9 @@
 	 * the English and French boards (`welcome-sheet-detail.test.ts` holds the board to its hash, compares the children byte for byte once whitespace is normalized, and pins the
 	 * colours to the tokens). The root `<svg>` differs from the board's in three attributes only (`width`, `height`, and the inline `style` that positioned it in pixels), which a class sets in
 	 * container units so the detail scales with the sheet: let `s` be the sheet's width divided by 760; its width is 571 s, its left is minus 115 s, its top is minus 95 s.
-	 * Sources, read at commit `e014a259` (2026-12-03): zone colours `app.css:166-172` and `:52`; fill opacities `voice/chart/ChartLayers.svelte:60`; equal widths from
-	 * `FR2_HALF_SPAN_SEMITONES`, `voice/chart/zones.ts:41`; bands `voice/engine/plausibility.ts:75-82`; margins `voice/engine/plausibility.ts:124-127` and `:170-172`; the fR2 template
-	 * `voice/engine/stand-ins.ts:46`; the projection `voice/chart/geometry.ts:139-141`. THE LAST LEG OF THE DASHED LINE IS THE DESK'S INVENTION, NOT THE HULL: the line is the true hull from [i]
+	 * Sources, read at commit `e014a259` (2026-12-03): zone colours `app.css`; fill opacities `voice/chart/ChartLayers.svelte`; equal widths from
+	 * `FR2_HALF_SPAN_SEMITONES`, `voice/chart/zones.ts`; bands `voice/engine/plausibility.ts`; margins `voice/engine/plausibility.ts`; the fR2 template
+	 * `voice/engine/stand-ins.ts`; the projection `voice/chart/geometry.ts`. THE LAST LEG OF THE DASHED LINE IS THE DESK'S INVENTION, NOT THE HULL: the line is the true hull from [i]
 	 * through [ɛ], [a], and [ɑ], then a final leg from [ɑ] to where the [o] zone's right arc crosses the artboard's top edge, drawn so the line does not lead nowhere (Dann 22:55;
 	 * `docs/sessions/design-system-ilya_r1_2026-12-03.md`, ruling 25). Do not read the whole line as measured data. Glyph coverage of the two IPA letters in the drawing, U+0251 and U+028C, is reported in
 	 * `docs/sessions/report-code-welcome-sheet-rebuild_r1_2026-12-04.md`.

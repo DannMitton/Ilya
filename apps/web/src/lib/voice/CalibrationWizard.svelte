@@ -141,15 +141,6 @@
 			voiceType?: VoiceTypeChoice
 		) => void;
 		/**
-		 * Q3 wizard collapse (Kimi's §A.28 ruling, 2026-07-13): counts
-		 * successful score renders on the Markup page — loaded, parsed,
-		 * AND rendered; a load failure never increments (the error belongs
-		 * `scoreRenders` AND `collapsed` ARE GONE, N.114b item 8. They were
-		 * this component's whole collapse mechanism and it has no collapse
-		 * any more; the takeover surface is the wizard's own, so a render on
-		 * the page behind it has nothing to ask of the ritual.
-		 */
-		/**
 		 * Opens the Learn module's sung-[o] note (anchor learn-u3-note-o).
 		 * The sung-[o] précis ruling (Kimi 2026-07-11; copy Dann's, approved
 		 * same day): ONE quiet tertiary ⓘ glyph on the [o] roster row is the
@@ -231,7 +222,7 @@
 	/**
 	 * Runs the vowel-aware fR1 window check on a just-captured reading and returns a clone carrying the verdict
 	 * as a description. It never changes the reading's status, which comes from its own evidence: the neighbourhood
-	 * "never demotes" (Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1270`). Before lane 64 an `implausible` Captured
+	 * "never demotes" (Dann 2026-11-13, `docs/memory/PRODUCT.md`). Before lane 64 an `implausible` Captured
 	 * reading became Provisional here; `plausibility` now stays beside it as information, and `confidence` is untouched
 	 * (orthogonal facts, Kimi's ruling). The guard sits at this boundary because the profile (the anchors) lives here. The structured console event is emitted for EVERY extraction while the log is on (`voice-log.ts`): the distance-to-edge
 	 * distribution of honest readings is the evidence base for any future margin tightening.

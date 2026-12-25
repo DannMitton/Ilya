@@ -62,7 +62,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: null,
 		group: 'diction',
-		// Read from: `NOTICES.md:7-9` and `README.md:105`, which agree
+		// Read from: `NOTICES.md` and `README.md`, which agree
 	},
 	yanushevskaya2015: {
 		key: 'yanushevskaya2015',
@@ -80,7 +80,7 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'Journal of the International Phonetic Association', volume: '45/2' },
 		url: null,
 		group: 'diction',
-		// Read from: `LearnContent.svelte`, Unit 1 sources (English `:2727`, French `:678`)
+		// Read from: `LearnContent.svelte`, Unit 1 sources
 	},
 	montgomery2021: {
 		key: 'montgomery2021',
@@ -98,7 +98,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: null,
 		group: 'diction',
-		// Read from: `LearnContent.svelte:3476-3477` (French `:1447-1448`)
+		// Read from: `LearnContent.svelte`
 	},
 	challis2006: {
 		key: 'challis2006',
@@ -116,7 +116,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: null,
 		group: 'diction',
-		// Read from: `LearnContent.svelte:3443-3444` (French `:1414`)
+		// Read from: `LearnContent.svelte`
 	},
 	mitton2020: {
 		key: 'mitton2020',
@@ -134,7 +134,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: 'https://hdl.handle.net/1807/100864',
 		group: 'voice',
-		// Read from: `README.md:107`
+		// Read from: `README.md`
 	},
 	pacheco2013: {
 		key: 'pacheco2013',
@@ -176,7 +176,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: null,
 		group: 'texts',
-		// Read from: `NOTICES.md:21-22`
+		// Read from: `NOTICES.md`
 	},
 	miller2004: {
 		key: 'miller2004',
@@ -582,17 +582,17 @@ export function authorIn(author: string, language: Language): string {
  */
 export const OWED: Record<string, string> = {
 	'Vennard 1967': 'GUIDE, "The vowel chart and its departure from Vennard" (lane 132; RATIFIED by Dann 2026-12-09 13:58): *Singing: The Mechanism and the Technic*, 1967, p. 137, given in the sentence; its full reference is not yet in Sources',
-	'Challis 1989': 'Learn, the survey of earlier guides (`LearnContent.svelte:2081`, French `:32`): "pioneering Rachmaninoff volume", no title',
-	'Piatak 1991': 'Learn `:2081`; the title *Russian Songs and Arias* is in Grayson\'s introduction as the Guide quotes it (`GuideContent.svelte:488`), with no year',
-	'Richter 1999': 'Learn `:2081`: "six-volume series (1999-2008)", no titles',
-	'Belov 2004': 'Learn `:2081`: "libretti", no title',
-	'Olin 2012': 'Learn `:2081`, no title',
-	'McMaster 2012': 'Learn `:2081`: "in Sheil, 2012", no title',
-	'Thomas 2010': 'Learn `:2081`: "in Karna, 2010", no title',
-	'Lindblom 1983': 'Learn `:3571-3572`: "economy of speech gestures", no title',
-	'Derwing 1980': 'Learn `:3639`: "Derwing and Priestly (1980, 76–87)", no title',
+	'Challis 1989': 'Learn, the survey of earlier guides (`LearnContent.svelte`): "pioneering Rachmaninoff volume", no title',
+	'Piatak 1991': 'Learn, the same survey; the title *Russian Songs and Arias* is in Grayson\'s introduction as the Guide quotes it (`GuideContent.svelte`), with no year',
+	'Richter 1999': 'Learn, the same survey: "six-volume series (1999-2008)", no titles',
+	'Belov 2004': 'Learn, the same survey: "libretti", no title',
+	'Olin 2012': 'Learn, the same survey, no title',
+	'McMaster 2012': 'Learn, the same survey: "in Sheil, 2012", no title',
+	'Thomas 2010': 'Learn, the same survey: "in Karna, 2010", no title',
+	'Lindblom 1983': 'Learn: "economy of speech gestures", no title',
+	'Derwing 1980': 'Learn: "Derwing and Priestly (1980, 76–87)", no title',
 	// Bolla's *A Conspectus of Russian Speech Sounds* is 1981 (the publisher's catalogue; `PRODUCT.md`). Learn read "1980" until the desk's amendment of 2026-11-13, which corrected it here and in Learn.
-	'Bolla 1981': 'Learn `:3382` (French `:1352`): "Bolla 1981, 8", no title; and the drawing credit, `capture.credit.plate` (RATIFIED by Dann 2026-11-13 11:35): "after Bolla (1981), plate {n}"',
+	'Bolla 1981': 'Learn: "Bolla 1981, 8", no title; and the drawing credit, `capture.credit.plate` (RATIFIED by Dann 2026-11-13 11:35): "after Bolla (1981), plate {n}"',
 	// Insights round 2's sources line (`i18n.ts`, `insights.r2.sourcesLine`, QUEUE row 66), as the accepted drawing cites them; no full reference is on file yet.
 	'Titze 2007': 'Insights `insights.r2.sourcesLine`: "Titze 2007, p. 200", no title',
 	'Titze 2012': 'Insights `insights.r2.sourcesLine`: "Titze 2012, p. 544", no title',

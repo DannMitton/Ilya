@@ -33,9 +33,8 @@
  * and B, by start, then by n ascending. Three or more: none offered, all
  * reported.
  *
- * GRACE NOTES. `VocalLineEvent` has no grace field and the parsers drop grace
- * notes before the event list is built (`musicxml-parser.ts:706-708`,
- * `mnx-parser.ts:862-867`), so a grace note is never a candidate and never part
+ * GRACE NOTES. Grace notes stand in a list of their own (`ParsedScore.graceNotes`),
+ * so a grace note is never a candidate and never part
  * of the bar's sum, whatever its printed length.
  *
  * `kind` names the first kind that made an offer. Both kinds are reported side

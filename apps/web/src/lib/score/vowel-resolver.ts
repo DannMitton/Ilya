@@ -99,10 +99,8 @@ import type { ParsedScore, VocalLineEvent, VowelResolver } from '@ilya/score-par
 import { verseEntryOf, vowelResolverAbstentions } from '@ilya/score-parser';
 
 /**
- * The IPA primary-stress mark, U+02C8. The engine's own symbol, declared at
- * `packages/phonology/src/engine.ts:230` as `'stress': 'ˈ'`; repeated here
- * rather than imported because that table is private to the engine. If it is
- * ever exported, import it and delete this.
+ * The IPA primary-stress mark, U+02C8, as the engine writes it
+ * (`transcribe.ts` in the phonology package).
  */
 const STRESS_MARK = 'ˈ';
 
@@ -179,14 +177,11 @@ export function vowelOfSyllable(w: WordStackData, sylIdx: number): string | unde
 function ipaOfSyllable(syllables: readonly SyllableData[], sylIdx: number): string | undefined {
 	const syl = syllables[sylIdx];
 	if (!syl) return undefined;
-	// Stress is a FLAG on the syllable (`engine.ts:52-56`), not a character in
+	// Stress is a FLAG on the syllable (`engine-types.ts`), not a character in
 	// its `.ipa`, so reading `.ipa` alone silently dropped it and the printed
 	// page carried Ilya's transcription with the stress removed (Dann at the
 	// browser, 2026-08-06). The mark precedes its syllable, which is how the
 	// engine's own word-level output reads: ɑtʲ + ˈtʲɛ + nʌk.
-	//
-	// The character is the engine's, declared at `engine.ts:230` as
-	// `'stress': 'ˈ'` (U+02C8), not one chosen here.
 	//
 	// No monosyllable special case, per Dann's ruling 2026-08-06: a stressed
 	// monosyllable takes a mark, and clitics and negation particles do not
@@ -271,7 +266,7 @@ export function buildUnderlayResolvers(
 
 	// N.8: the singer's open-syllable preference, applied to the IPA line only.
 	//
-	// `openSyllabify` (`syllable-utils.ts:48`) re-slices the engine's syllables
+	// `openSyllabify` (`syllable-utils.ts`) re-slices the engine's syllables
 	// so inter-vocalic consonants migrate rightward into the following onset,
 	// which is the consonant-forward division Gould sanctions at r22 to r24
 	// and which her Fit note calls the right priority for a tool whose whole
@@ -339,9 +334,9 @@ export function buildUnderlayResolvers(
 				j += taken;
 			}
 			// N.10, Path C (E.31 §1.5). Where the singer has transcribed this
-			// word, THEIR transcription wins: `pipeline.ts:270-277` writes the
-			// override onto the pre-transcribe word BEFORE the engine runs at
-			// `:288`, so the donor carries the correction in its stress flag and
+			// word, THEIR transcription wins: `pipeline.ts` writes the
+			// override onto the pre-transcribe word BEFORE the engine
+			// runs, so the donor carries the correction in its stress flag and
 			// in its reduced vowels, not merely as a mark. Where they have not,
 			// the fallback run stands for that word alone.
 			const donorIdx = donorFor[swIdx];
@@ -361,23 +356,22 @@ export function buildUnderlayResolvers(
 			//
 			// N.9. A word with no vowel can never own a slot on the score side:
 			// `close()` gives a slot only to a syllable matching VOWEL_LETTER
-			// (`:181`) and merges the rest into a neighbour (`:183`, `:188`).
+			// and merges the rest into a neighbour.
 			// The engine nevertheless returns one syllable for it
-			// (`engine.ts:1119` falls back to `[word]`, and `:1879` pushes one
-			// entry per element), so counting it here made the two sides count
+			// (`syllabify.ts` falls back to `[word]`), so counting it here made the two sides count
 			// by different rules and the guard below omitted words that had
 			// aligned correctly. Found by Dann at the browser, 2026-08-06, on
 			// "в последний" and "в раздоре"; the same host resolves without the
 			// clitic in front of it, on the same page.
 			//
 			// The clitic's IPA is not dropped, and where it goes is not decided
-			// here: `pipeline.ts:752-758` and `syllable-utils.ts:300-315` both
+			// here: `pipeline.ts` and `syllable-utils.ts` both
 			// already tuck a vowelless proclitic into the front of its host,
 			// after the stress mark when the host's IPA carries one, and append
 			// a vowelless enclitic. This mirrors that rule at syllable
 			// granularity, which is the granularity the underlay prints at.
 			// `ipaContent` is the field those two sites read for exactly this
-			// purpose (`types.ts:80`).
+			// purpose (`types.ts`).
 			const sylOwners: Array<{ word: WordStackData; localIdx: number }> = [];
 			let procliticIpa = '';
 			let encliticIpa = '';
@@ -436,7 +430,7 @@ export function buildUnderlayResolvers(
 				// Row 139: a typed # follows the word's last syllable in the IPA line, and nowhere else.
 				if (ipa !== undefined && owner.word.syntacticBreak && owner.localIdx === syllablesOf(owner.word).length - 1) ipa += SYNTACTIC_BREAK;
 				// N.9: the vowelless clitics that own no slot ride on the
-				// syllables at either end, following `pipeline.ts:752-758`.
+				// syllables at either end, following `pipeline.ts`.
 				// A stress mark stays leftmost; the clitic tucks in behind it.
 				if (ipa !== undefined && procliticIpa && k === 0) {
 					ipa = ipa.startsWith(STRESS_MARK)
@@ -468,7 +462,7 @@ export function buildUnderlayResolvers(
 	// N.171: the events a folded `#` left with no syllable in this verse. By
 	// shape they are melisma continuations, and the sustain pointer above
 	// joined them to the verse's last slot; they carry no text, so they
-	// abstain (`diction-marks.ts:49-52`). Empty wherever nothing was folded.
+	// abstain (`diction-marks.ts`). Empty wherever nothing was folded.
 	for (const eventId of vowelResolverAbstentions(parsed.dictionMarks, verseNumber)) {
 		byEventVowel.delete(eventId);
 		byEventIpa.delete(eventId);

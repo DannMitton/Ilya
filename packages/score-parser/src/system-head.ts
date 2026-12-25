@@ -13,9 +13,9 @@ import { inkMetrics } from './ink-metrics';
  * The air on each side of the meter that is not its run-in, in stave-spaces.
  * Both are Gould's low end, read from the priors memo and not from the book:
  * r236, p. 41, clef, key and time signature separated by 1 to 1.5 spaces
- * (`memo-gould-dimensional-priors_r1_2026-08-24.md:22`), which is the figure the
+ * (`memo-gould-dimensional-priors_r1_2026-08-24.md`), which is the figure the
  * header already uses between clef and key; r242, p. 42, one space each side of
- * a barline mid-system (`:34`). The font's `engravingDefaults` states neither.
+ * a barline mid-system. The font's `engravingDefaults` states neither.
  */
 export const METER_KEY_CLEAR_SP = 1;
 export const METER_BARLINE_CLEAR_SP = 1;
@@ -77,7 +77,7 @@ export function meterInk(sig: TimeSignature | undefined, options: StaffRenderOpt
  * THE RUN-IN FROM A CLEF OR KEY SIGNATURE TO THE MUSIC, in stave-spaces. Gould
  * rule 240, p. 42, the clef and key-signature rows: two and a half spaces to a
  * first note that carries no accidental
- * (`memo-gould-dimensional-priors_r1_2026-08-24.md:113`, flagged there as read
+ * (`memo-gould-dimensional-priors_r1_2026-08-24.md`, flagged there as read
  * from small table numerals). The time-signature row is `METER_RUN_IN_SP`.
  */
 export const HEAD_RUN_IN_SP = 2.5;

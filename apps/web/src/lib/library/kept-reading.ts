@@ -18,7 +18,7 @@ export interface BandFractions {
 export type SystemWhy = null | 'no ink' | 'no Russian row' | 'no band';
 
 /**
- * One voice system of one page of the scan, as the reading found it (amendment 12). The join reads option C's inputs from this,
+ * One voice system of one page of the scan, as the reading found it. The join reads option C's inputs from this,
  * never from the banner's merged ranges; the Loupe reads `band` and `foot` to place its aperture.
  */
 export interface KeptSystem {
@@ -36,7 +36,7 @@ export interface KeptSystem {
 	/**
 	 * Where the system's lowest lyric row ends, as a fraction of the page's height (lane A step 2). ADDITIVE and optional: a reading
 	 * kept before it has none, and the Loupe then falls back to the band (`UNDERLAY_READER` is not bumped, so such a reading is never
-	 * re-read, `restore.ts:53`). Absent too where the system had no row.
+	 * re-read, `restore.ts`). Absent too where the system had no row.
 	 */
 	foot?: number;
 }

@@ -11,7 +11,7 @@
  * THE RULINGS THIS BUILDS: `OPEN.md` "JOINING POEM TO LYRICS ON A SCAN" items 1 to 16; "N.135 STAGE 3, HOW ILYA SEATS TEXT
  * ON NOTES" (the tiers, the rule over all of it); `CONTRACT.md` §0.1 (one vowel per note, no exceptions).
  *
- * THE COUNT (review amendment 7). Every count of syllables here is the number of SLOTS `buildSlotQueue` gives the words in
+ * THE COUNT. Every count of syllables here is the number of SLOTS `buildSlotQueue` gives the words in
  * question (one per vowel-bearing unit, clitics fused), through the injected `slotsOf`. Never `syllabify`'s length, and no
  * vowel list of this file's own: a proposal's slots go through `vowelsPerNote`, the check the scan path counts with.
  *
@@ -19,7 +19,7 @@
  * pairs the unmatched LYRICS words and unmatched POEM words (the gap) are aligned by letters: one to one by position where
  * the gap has as many on both sides (two matching anchors are the evidence), else by edit distance (`NEAR`). A LYRICS word
  * the gap leaves over, standing between pairs (i, p) and (j, q), whose folded form equals or is one confusion pair from a
- * POEM word in p..q (amendment 10), is a REPEAT and takes that word as its aligned word. A jump back in the poem is not used
+ * POEM word in p..q, is a REPEAT and takes that word as its aligned word. A jump back in the poem is not used
  * to seat anything: the LCS never makes one, and `phraseEnd` (row 108) is NOT BUILT here (reported).
  *
  * THE TIERS, per aligned pair of words that differ (amendment 5 for tier 1):
@@ -209,7 +209,7 @@ function alignWords(cmp: Comparison): Map<number, { poem: number; how: 'pair' | 
 			out.set(li, { poem: pi, how: 'gap' });
 			taken.add(li);
 		}
-		// A repeat (amendment 10): a word left over whose folded form equals, or is one confusion pair from, a poem word in the window p..q.
+		// A repeat: a word left over whose folded form equals, or is one confusion pair from, a poem word in the window p..q.
 		for (const li of l) {
 			if (taken.has(li)) continue;
 			const f = cmp.lyrics[li].folded;

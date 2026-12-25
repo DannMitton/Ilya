@@ -113,7 +113,7 @@ describe('buildVoiceProfileSnapshot mapping', () => {
 		expect(completeness.formants).toBe(true);
 	});
 
-	// Lane 66, Step 5 (Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1273`): the verdict describes a reading and never
+	// Lane 66, Step 5 (Dann 2026-11-13, `docs/memory/PRODUCT.md`): the verdict describes a reading and never
 	// excludes it. It replaces §B.4 (2026-07-15), which excluded the number the guard judged implausible: every sung
 	// reading counts as a kept one does.
 	it('uses a reading the plausibility guard judged implausible, as it uses a kept one', () => {
@@ -139,7 +139,7 @@ describe('buildVoiceProfileSnapshot mapping', () => {
 		const { snapshot, completeness } = buildVoiceProfileSnapshot(
 			personal({
 				// Dann's real stored [i]: provisional purely from confidence: 'low'
-				// (analyze.ts:34), and plausible on the guard's own window.
+				// (analyze.ts), and plausible on the guard's own window.
 				i: { f1: 247.03, confidence: 'low', reading: 'provisional', source: 'measured-user' },
 			}),
 			undefined,

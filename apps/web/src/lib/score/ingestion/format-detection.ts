@@ -10,11 +10,9 @@
  * - Round 9 spec §2 Item 2 (hybrid ingest widget, auto-detection with
  *   contextual tips) and Item 1 (fidelity tiers; the tier vocabulary starts
  *   from the detected format).
- * - Handover v34 §E.1: dispatch scope for this batch is MNX / MusicXML /
- *   `.mxl` / `.mscz` / `.musx`. PDF, image, and MIDI ingestion are not yet
- *   built (homr refactor and MIDI parsing are later work), so those inputs
- *   are RECOGNISED here and refused honestly, with a failure kind the UI
- *   can key specific copy from. Advertising them as accepted would be a lie.
+ * - MNX, MusicXML, `.mxl`, `.mscz`, and `.musx` go to a parser. A PDF or a
+ *   picture goes to the page reader (N.59, Dann 2026-08-16). MIDI is
+ *   recognised and refused, with a failure kind that has words of its own.
  * - Pre-2014 Finale `.mus` is a closed format (Round 9 §1, architecture
  *   carry-in): recognised by extension, refused with the three-option
  *   guidance (Round 9 §2 Item 6). Never sniffed: we make no claim about its
@@ -77,9 +75,8 @@ const hasBytesAt = (bytes: Uint8Array, offset: number, sig: number[]): boolean =
  * These CANNOT be matched from offset 0. An ISO-BMFF file opens with a
  * four-byte box SIZE, which varies per file, then the literal `ftyp` at
  * offset 4, then the major brand at offset 8. A `startsWithBytes` list
- * therefore misses every one of them, which is why a photographed score
- * previously fell through to `unrecognised` and earned a generic error
- * instead of the honest "images are coming soon" note.
+ * therefore misses every one of them, and a photographed score
+ * would be refused as an unknown file.
  *
  * SOURCED, measured 2026-08-03 from two iPhone photographs of a Musorgsky
  * score (`IMG_5042.HEIC`, `IMG_5043.HEIC`, byte-identical headers):
@@ -87,9 +84,9 @@ const hasBytesAt = (bytes: Uint8Array, offset: number, sig: number[]): boolean =
  *     0000: 00 00 00 28  66 74 79 70  68 65 69 63   ...(  ftyp  heic
  *     0010: 6d 69 66 31  ...                        mif1
  *
- * The brand list is deliberately broad. A false positive costs only a
- * slightly wrong refusal message on a file we refuse either way; a false
- * negative is the defect being fixed here.
+ * The brand list is deliberately broad. A false positive sends a
+ * file to the page reader, which refuses it there; a false negative turns a
+ * singer's photograph away.
  */
 const ISO_BMFF_IMAGE_BRANDS = [
 	...HEIF_BRANDS, // HEIF: heic, heix, heim, heis, hevc, hevx, hevm, hevs, mif1, msf1

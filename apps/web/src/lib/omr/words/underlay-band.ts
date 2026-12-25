@@ -1,6 +1,6 @@
 /**
  * The lyric band: Dann's rectangle (N.135 stage 2b; Dann 2026-10-27 14:18 and
- * 14:27, `docs/memory/INBOX.md:449`).
+ * 14:27, `docs/memory/INBOX.md`).
  *
  * The band is the rectangle between the voice staff (A) and the staff below it,
  * the piano's upper staff (B), found by those landmarks and sized in proportion

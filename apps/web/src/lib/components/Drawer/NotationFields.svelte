@@ -1,25 +1,11 @@
 <script lang="ts">
-	/* ── NOTATION (item N.7) ────────────────────────────────────────────
-	   Extracted from RootPanel.svelte, where this section lived inside the
-	   Transcription drawer alone. The state it writes was already
-	   document-level and persisted (the notationPrefs and openSyllabification declarations),
-	   and Markup already obeyed it: notationPrefs and openSyllabification reach
-	   MarkupPane through its own props of those names. Only the CONTROL was
-	   tab-scoped, so its placement lied about the scope of what it governs.
+	/* ── NOTATION: the seven switches for how the page writes its sounds ──
+	   The state is the document's (`+page.svelte` owns and saves it), and both
+	   Transcription and MELODY obey it: MELODY puts the stress acute on the
+	   Cyrillic underlay (N.119), never on the IPA line, whose stress mark is
+	   always drawn (`pipeline.ts`).
 
-	   Twinned on the MetadataFields precedent: one component, state owned by
-	   +page.svelte, rendered once in each panel. See RootPanel.svelte's
-	   "shared with the Fit drawer" comment on the metadata block (as it read then).
-
-	   THE SEVENTH TOGGLE NOW REACHES MARKUP (N.119). It was the one that did not:
-	   stress acutes were read only on Transcription. MarkupPane takes
-	   showStressDiacritics and puts the acute on the Cyrillic underlay, never
-	   the IPA line. Markup's IPA stress mark is a separate and unconditional
-	   thing (pipeline.ts:711).
-
-	   The class names still read `cosmetic`; the heading has read Notation
-	   since i18n.ts:48. Renaming the classes is cosmetic churn inside a
-	   placement change and is deliberately not done here.
+	   The class names still read `cosmetic`; the heading reads Notation.
 	   ────────────────────────────────────────────────────────────────── */
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
@@ -111,12 +97,6 @@
 </script>
 
 <div class="station cosmetic-section" style="--notation-accent: {accent}">
-	<!-- N.65 ship B. THE DISCLOSURE MARKUP LEFT THIS FILE. It was right here
-	     and it was right here ALONE, so ship B moved it into `StationHeader`
-	     rather than copying it to five more stations. What was a button and a
-	     chevron declared in this component is now three props, and the
-	     behaviour, the `aria-expanded`, the 44px coarse-pointer floor and the
-	     two chevron rotations are unchanged and live there. -->
 	<!-- N.115 increment 3, RULED BY DANN 2026-09-10 late: "if we're going to
 	     offer this courtesy message it should be on the Notation header, not
 	     the Text header." It takes `StationHeader`'s own status slot, the one
@@ -161,21 +141,6 @@
 	   `tight` prop. The reason for the no-gap case is unchanged and is
 	   recorded there. */
 
-	/* N.108 increment 1. `.section` AND ITS 2px SAGE RULE ARE GONE. That rule
-	   was the boundary between Piece and Notation in the pinned top anchor,
-	   and there is no pinned top anchor: Notation is the first station in the
-	   TEXT group and the sage band above it is its boundary. The box, the
-	   inset and the hairline between it and Analysis are the frame's, on
-	   `.group :global(.station)` in `Drawer.svelte`, which is where every
-	   station in the drawer reads them from now. */
-
-	/* N.65 ship B. THE DISCLOSURE RULES ARE NOT HERE ANY MORE. The button
-	   recipe, the 44px coarse-pointer floor, and the two chevron rotations
-	   are `StationHeader.svelte`'s, along with the reasoning each carried:
-	   the E.36 touch ruling, Dann's 19px catch on the centred label, and the
-	   chevron pointing the way the panel will grow. Every station reads them
-	   from there now, which is the whole point of ship B. */
-
 	.cosmetic-section {
 		margin-top: 0;
 	}
@@ -183,8 +148,7 @@
 	/* N.115 increment 3. THE COUNT, IN THE STATE LINE'S STYLE: `Drawer.svelte`'s
 	   `.band-state` recipe, 14 px sans with tabular figures on one line, in
 	   SECONDARY ink because it is apparatus rather than the singer's own
-	   content. It is the recipe the deleted Text fold drew the phrase in, moved
-	   here with the phrase on Dann's ruling of 2026-09-10 late. Declared here
+	   content. Declared here
 	   because Svelte scopes a rule to the file that writes the markup, and it
 	   overrides `StationHeader`'s own quieter status type, which it sits
 	   inside. */

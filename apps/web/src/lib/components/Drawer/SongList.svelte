@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
-	 * SongList.svelte — N.67 step 4b, the library door.
+	 * SongList.svelte: N.67 step 4b, the library door.
 	 *
-	 * THE DOOR IS IN THE DRAWER, NOT ON THE PAPER (CONTRACT §6: the drawer
+	 * THE DOOR IS IN THE DRAWER, NOT ON THE PAPER (CONTRACT §8: the drawer
 	 * manipulates, the page displays and prints). It sits beside the binder row,
 	 * which is where song-level controls already live.
 	 *
@@ -105,10 +105,7 @@
 	}
 </script>
 
-<!-- N.201: THE BAND HEAD REPLACES THE STATION HEADER. REPERTOIRE is a band now
-     (`Drawer.svelte`), which draws the name and the chevron and holds this list
-     as its body, so the `StationHeader` this file drew is gone and the open
-     state is the band's. -->
+<!-- No header here: REPERTOIRE's band draws the name and the chevron (`Drawer.svelte`). -->
 <div class="station song-list">
 	<!-- N.65 ship one. THE BODY IS ITS OWN FLEX COLUMN. `.song-list` used to
 	     be the column, so its 6px gap landed between the header and the list
@@ -276,15 +273,9 @@
 		border-radius: 4px;
 	}
 
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched.
-
-	   `.song-open` is NOT changed: it is the row that names the song, not a
-	   button on it, and `.is-open` draws it with a rule down its left edge. */
+	/* Pill ends, as ruled in `RepertoirePanel.svelte`. `.song-open` is not one of
+	   them: it is the row that names the song, and `.is-open` draws it with a rule
+	   down its left edge. */
 	.song-btn {
 		flex: 0 0 auto;
 		padding: 0.3rem 0.45rem;
@@ -306,21 +297,15 @@
 		.song-btn { min-height: 44px; min-width: 44px; }
 	}
 
-	/* RootPanel's .button-row / .action-btn / .btn-ghost are scoped to RootPanel,
-	   so New song rendered as a bare browser button beneath two ghost buttons it
-	   was supposed to twin. These are those rules, value for value, with the one
-	   change the grid needs: one control, not three columns. */
+	/* Export and Import's own rules (`RepertoirePanel.svelte`), repeated because Svelte
+	   scopes a rule to the file that writes the markup. One control here, not three
+	   columns. Change both together. */
 	.new-row {
 		margin-top: 4px;
 		margin-bottom: 6px;
 	}
 
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched. */
+	/* Pill ends, as ruled in `RepertoirePanel.svelte`. */
 	.new-btn {
 		padding: 0.45rem 0.5rem;
 		font-family: var(--font-sans);

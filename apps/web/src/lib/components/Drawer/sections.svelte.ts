@@ -398,7 +398,8 @@ export class SectionSet {
 	 * existing 767 px rule, read from `exclusive` rather than measured here so
 	 * this file keeps no second opinion about what a phone is.
 	 *
-	 * THE INTAKE IS NOT COUNTED, because it has no id and is never closed.
+	 * THE INTAKE IS NOT COUNTED, because it has no id of its own: INPUT's
+	 * band opens and closes it.
 	 * Design's revision 2 §4 recorded that reading as its own; the build brief
 	 * ruled it by giving the intake no station row.
 	 */

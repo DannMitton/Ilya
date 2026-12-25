@@ -45,7 +45,7 @@ export const WITHHELD_SIGLA = {
 	// THE RING, and it is the sigla's graphic identity rather than decoration.
 	// Dann, 8 August: "Our siglas are enclosed in a circle. This is a visual
 	// identifier." Measured off the two places that already draw one, which
-	// agree exactly: `WordStack.svelte:326-338`, the inline mark on Transcribe's
+	// agree exactly: `WordStack.svelte`, the inline mark on Transcribe's
 	// page, and `PageFooter.svelte`'s `.legend-circle`. Both are a 16px circle
 	// with a 1px ring around a 9px glyph.
 	//
@@ -104,26 +104,6 @@ export function underlayHalfWidth(ev: VocalLineEvent, options: StaffRenderOption
   return underlayHalves(cyr ? estimateCyrillicWidthPx(cyr, CYR_FONT_SIZE) : 0, ipa ? estimateIpaWidthPx(ipa, IPA_FONT_SIZE) : 0, sigla ? WITHHELD_SIGLA_WIDTH_PX : 0, brk, IPA_FONT_SIZE)[side];
 }
 
-/**
- * The minimum x-advance from one event's column to the next, and the SINGLE
- * definition of it: `page-layout.ts` calls this rather than mirroring the
- * arithmetic, because that file's own comment warned that a renderer spacing
- * change would otherwise drift silently away from the pagination estimate.
- *
- * Three terms compete and the widest wins:
- *   1. `minGap`, the floor;
- *   2. the duration term, `pxPerWhole` per whole note (still strictly
- *      proportional, which Gould p. 40 prints as the version NOT to use;
- *      contradiction 38, not addressed here);
- *   3. the TEXT term, new in N.6b-1: half the previous column's underlay plus
- *      half this one's, plus half a stave-space of clearance. Gould r8 makes
- *      vocal spacing answer to syllable width as well as rhythm, and r235
- *      sets that half-stave-space as the hard floor with nothing colliding.
- *
- * Before this existed the IPA line held one character, so text width never
- * governed. N.5 gave it full syllable transcriptions and the columns began to
- * collide on the printed page.
- */
 /** Half the drawn width of a hyphen: its ink spans `hx ± HYPHEN_HALF`. */
 export const HYPHEN_HALF = 2.5;
 /** The padding each side of a hyphen's ink, in px. The hyphen loop's `± 2`. */

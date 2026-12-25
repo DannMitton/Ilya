@@ -1,9 +1,6 @@
 /**
- * drawer-width.ts — the Inspector drawer's width, from the word it shows.
- *
- * Moved out of `+page.svelte` unchanged (N.94 slice 1, the brief's addendum
- * of 2026-09-28 21:40), so the page shell could take the Transposition
- * ruler's wiring and stay at its size ceiling (`ARCHITECTURE.md` invariant 12).
+ * drawer-width.ts: how wide CONTROLS stands while it shows one word's letters
+ * (`InspectorPanel.svelte`), so that a long word keeps to one row.
  */
 import type { WordStackData } from '$lib/types';
 import { DESK_PADDING, DRAWER_WIDTH, SHEET_WIDTH } from './layout';

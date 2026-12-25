@@ -5,7 +5,7 @@
  * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`,
  * `code-audit-correction-station-map_r1_2026-09-27.md` §4). A move, not a
  * change: the handler, the order of its guards, and every key it claims are
- * the ones the page held at `14e2ff8` (`+page.svelte:1193-1283`).
+ * the ones the page held at `14e2ff8` (`+page.svelte`).
  *
  * LAST, BECAUSE IT CALLS EVERY OTHER SLICE. It holds no state of its own, so
  * it is a plain module: `createCorrectionKeys` is handed what to read and

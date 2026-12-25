@@ -257,7 +257,7 @@ function fillBar(children: readonly string[], metre: Metre | null, divisions: nu
  * homr writes a bar in which the voice is silent as a bar holding a rest (a
  * whole rest, whatever the metre). Ilya counts a bar as silent, and draws a
  * run of silent bars as one rest with the count above it, when the vocal line
- * has NO event in the bar (`tacetRuns`, `packages/score-parser/src/staff-renderer.ts:823`;
+ * has NO event in the bar (`tacetRuns`, `packages/score-parser/src/staff-renderer.ts`;
  * N.104, after Gould). So a silent bar's rests are left out here, and the bar
  * arrives empty, which is how Dann's own engraving of a piano-only bar arrives.
  */

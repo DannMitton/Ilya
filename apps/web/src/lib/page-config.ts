@@ -135,14 +135,14 @@ export const ROW_HEIGHT = 56;
  * seven-words-a-row estimate against a constant, are gone with the estimate: see that file for what they got wrong.
  */
 
+/** The inset a word stack puts inside its own box (`WordStack.svelte`, 4 px), so a window's first glyph is `left + padLeft + WORD_STACK_PAD` from the sheet's edge. */
+const WORD_STACK_PAD = 4;
+const TEXT_PAD_LEFT = 4;
 /**
  * The content window's insets on the sheet (px), as `TitlePage` and `SubsequentPage` set them and as the probe that
  * measures wraps must reproduce: its width is the sheet's less `left`, `right` and `padLeft`, and its `padTop` is inside
  * the window. One place, so the pages and the probe cannot disagree about the width a line wraps at.
  */
-/** The inset a word stack puts inside its own box (`WordStack.svelte`, 4 px), so a window's first glyph is `left + padLeft + WORD_STACK_PAD` from the sheet's edge. */
-const WORD_STACK_PAD = 4;
-const TEXT_PAD_LEFT = 4;
 export const TEXT_CONTENT = {
 	/** 96 - 4 - 4 = 88: the window sits left of the margin by what is spent inside it, so the first glyph lands on `MARGINS.horizontal`. */
 	left: MARGINS.horizontal - WORD_STACK_PAD - TEXT_PAD_LEFT,

@@ -73,9 +73,9 @@ const LEGEND_ORDER = MARKED_STRESS_SOURCES;
 /**
  * The one legend entry that is NOT a stress source.
  *
- * `WordStack.svelte:165-166` prints an `R` whenever a spot override inverts the
+ * `WordStack.svelte` prints an `R` whenever a spot override inverts the
  * global reconstitution setting for one word. The renderer and the copy for its
- * legend item were both built (`PageFooter.svelte:58`, `i18n.ts`'s
+ * legend item were both built (`PageFooter.svelte`, `i18n.ts`'s
  * `legend.spot-reconstitution`); the producer never was, so the mark printed
  * and nothing decoded it.
  *
@@ -89,16 +89,6 @@ const LEGEND_ORDER = MARKED_STRESS_SOURCES;
  */
 const SPOT_RECONSTITUTION = 'spot-reconstitution';
 
-/**
- * The order the legend PRINTS in, derived from `LEGEND_ORDER` so the two cannot
- * drift.
- *
- * Spot reconstitution prints last, the position it has held since it was added.
- * It sits after the stress sources because it is not one: it is the singer's own
- * decision about a single word, read from the `spotReconstitution` map rather
- * than from any word's `stressSource`. Appending it leaves `LEGEND_ORDER`'s own
- * ё-first, user-types-after shape untouched.
- */
 /**
  * The tempo Ilya estimated (row 48, 2026-10-15), marked ≈ where a tempo prints.
  * Like the spot `R`, it is not a stress source, so it is NOT a member of
@@ -119,6 +109,16 @@ export const TEMPO_ESTIMATED = 'tempo-estimated';
  */
 const MACHINE_TRANSLATION = 'machine-translation';
 
+/**
+ * The order the legend PRINTS in, derived from `LEGEND_ORDER` so the two cannot
+ * drift.
+ *
+ * Spot reconstitution prints last, the position it has held since it was added.
+ * It sits after the stress sources because it is not one: it is the singer's own
+ * decision about a single word, read from the `spotReconstitution` map rather
+ * than from any word's `stressSource`. Appending it leaves `LEGEND_ORDER`'s own
+ * ё-first, user-types-after shape untouched.
+ */
 const LEGEND_DISPLAY_ORDER: string[] = [...LEGEND_ORDER, SPOT_RECONSTITUTION, TEMPO_ESTIMATED, MACHINE_TRANSLATION];
 
 // ── Icon mapping ─────────────────────────────────────────────────
@@ -205,7 +205,7 @@ export function buildProvenanceLegend(
 	}
 
 	/* THE SPOT SCAN IS SEPARATE, AND IT IS NOT SUBJECT TO THE SKIP ABOVE.
-	   `WordStack.svelte:165` prints the `R` for any word it renders, clitics
+	   `WordStack.svelte` prints the `R` for any word it renders, clitics
 	   included, and the skip above is about a STRESS source, which this is not.
 	   Reading the map here is what makes the legend per-page: a page with a
 	   spot-reconstituted word gets the entry and a page without one does not,
@@ -213,7 +213,7 @@ export function buildProvenanceLegend(
 
 	   THE KEY AND THE PREDICATE ARE `VerseLine.svelte`'s, not new ones.
 	   `VerseLine.svelte` builds the same `wordKey` and
-	   `VerseLine.svelte:20-22` renders a stack only for words carrying
+	   `VerseLine.svelte` renders a stack only for words carrying
 	   Cyrillic. Testing both is what stops this emitting a legend for a mark
 	   the page never drew, which would be Dann's own ruling in a mirror. */
 	if (spotReconstitution && spotReconstitution.size > 0) {

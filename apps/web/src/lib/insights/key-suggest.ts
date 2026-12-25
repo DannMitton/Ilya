@@ -84,7 +84,7 @@ export const primoApplies = (voiceType: string | undefined): boolean => !!voiceT
  * The weight of a challenge by the singer's answer to its question: points 1
  * to 2 weigh 1.0, point 3 weighs 0.75, points 4 to 5 weigh 0.5, and "not sure"
  * or no answer weighs 1.0 (DESK DEFAULT, JUDGEMENT; brief rule 5). N.173 is
- * unruled (`OPEN.md:414`); these weights are this row's own and are not
+ * unruled (`OPEN.md`); these weights are this row's own and are not
  * written back into it (review A8).
  */
 export function challengeWeight(p: IntakePoint | undefined): number {

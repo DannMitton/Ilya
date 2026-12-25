@@ -38,7 +38,7 @@ export interface Placement {
 	how: PlacedHow;
 }
 
-/** The staff's top line less the clearance, to the foot, for a system with a band; null without one. The staff's top line is `band.y0 − (MARGIN + 4)·space`, its value at the staff's centre column (`underlay-band.ts:98`), and on a skewed page it moves along the staff. */
+/** The staff's top line less the clearance, to the foot, for a system with a band; null without one. The staff's top line is `band.y0 − (MARGIN + 4)·space`, its value at the staff's centre column (`underlay-band.ts`), and on a skewed page it moves along the staff. */
 function vertical(system: KeptSystem): { top: number; foot: number; space: number } | null {
 	const b = system.band;
 	if (!b) return null;

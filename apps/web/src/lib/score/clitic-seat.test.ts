@@ -398,7 +398,7 @@ describe('N.111 increment 3, the automatic seat', () => {
 	it('blanks the IPA line by the SAME rule as the Cyrillic line, on the truncated file', async () => {
 		// The walk finding on `c574cf8`. The Cyrillic channel blanked and the IPA
 		// channel merely omitted the event, which is not the same thing:
-		// `staff-renderer.ts:2463` reads `ipaPreview?.[id] ?? a?.vowel`, so an
+		// `staff-renderer.ts` reads `ipaPreview?.[id] ?? a?.vowel`, so an
 		// omission falls through to the analysis's sustained vowel and the note
 		// drew a stray `ɑ` over a bare cell. Both channels call `applyBlank` now.
 		const score = await parse(truncatedXml);

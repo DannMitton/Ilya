@@ -4,21 +4,21 @@
  * The shipped dictionary holds exactly one entry per headword. Where a Russian
  * spelling carries two or more stress positions with different meanings, that
  * format cannot hold the second reading, and the build that produced the shards
- * discarded it (scripts/build-dictionary.ts:564-575, counted as
+ * discarded it (scripts/build-dictionary.ts, counted as
  * `duplicatesOverwritten`). го́ре (grief) and му́ка (torment) were lost that way.
  *
  * The lookup path already reads array-valued entries and has since before this
- * script existed: packages/phonology/src/engine.ts:707-717 returns
- * `isHomograph` with `allEntries`, packages/dictionary/src/gloss.ts:53 returns
- * arrays, apps/web/src/lib/pipeline.ts:338-343 selects the entry whose `s`
+ * script existed: packages/phonology/src/engine.ts returns
+ * `isHomograph` with `allEntries`, packages/dictionary/src/gloss.ts returns
+ * arrays, apps/web/src/lib/pipeline.ts selects the entry whose `s`
  * matches the singer's effective stress, and
- * InspectorPanel.svelte:1026-1044 renders every entry with the stress-matched
+ * InspectorPanel.svelte renders every entry with the stress-matched
  * one marked. This script supplies the data those four sites are waiting for.
  *
  * POLICIES
  *  1. A word earns an array only when its source entries disagree about STRESS
  *     POSITION. Same-stress polysemy is not a stress problem, and the printed
- *     gloss is already the singer's to override (InspectorPanel.svelte:841).
+ *     gloss is already the singer's to override (InspectorPanel.svelte).
  *  2. ELEMENT 0 IS THE ENTRY WE SHIP TODAY, verbatim. lookupStress returns
  *     entry[0], so this guarantees no stress and no printed gloss moves on any
  *     score that exists today. The alternatives are additive.
@@ -26,7 +26,7 @@
  *     choice legible in the dictionary panel; collapsing to one per stress had
  *     already thrown away the prepositional of гора́ and kept the adverb "up".
  *  4. Glosses are copied verbatim from the source. No gloss is composed,
- *     translated, or shortened here: truncateGloss (gloss.ts:329) caps display
+ *     translated, or shortened here: truncateGloss (gloss.ts) caps display
  *     at 5 words and 20 characters at render time, which is where the page
  *     geometry is defended.
  *  5. A word absent from the shipped shards is skipped. This payload corrects

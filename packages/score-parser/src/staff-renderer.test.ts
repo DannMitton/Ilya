@@ -750,7 +750,7 @@ describe('the turning unit keeps to the right of the sung unit (N.106)', () => {
 
   it('displaces the turning unit right at a SECOND ABOVE', () => {
     // A turning pitch ABOVE the sung note makes the timbre open, which forces
-    // the sung stem DOWN (analysis-types.ts:130), and a down-stem is on the
+    // the sung stem DOWN (analysis-types.ts), and a down-stem is on the
     // left of the head. So the sung unit's right ink edge here is the
     // notehead's, and the turning unit is 0.05 px nearer than in the two
     // cases above. The rule is one rule; the sung unit's edge is what moved.
@@ -1845,7 +1845,7 @@ type Slot = [number, Pitch['step'], number, number];
  * A C-major score built from slots, one quarter note per beat, with as many
  * measures declared as the slots reach. `fifths` is 0 throughout, so a
  * natural is exactly what the key signature already gives and the required
- * accidental rule at `staff-renderer.ts:355` draws nothing for it.
+ * accidental rule at `staff-renderer.ts` draws nothing for it.
  */
 const scoreOf = (slots: Slot[], measureCount = Math.max(...slots.map((s) => s[0])) + 1): ParsedScore => {
   const perMeasure = new Map<number, number>();
@@ -1928,7 +1928,7 @@ describe('courtesy accidentals across a barline (N.102 increment 1)', () => {
 
   it('draws a required accidental bare, and never parenthesizes one', () => {
     // A restated flat in bar 2 is mandatory, not a courtesy: the barline reset
-    // it and the note contradicts the key signature, so `:1376` draws it and
+    // it and the note contradicts the key signature, so the draw loop prints it and
     // the courtesy branch is never reached.
     expect(accidentalRun(glyphs([[0, 'B', 4, -1], [1, 'B', 4, -1]]))).toBe(FLAT + FLAT);
     // And a bar-2 sharp against a bar-1 flat is required for the same reason.

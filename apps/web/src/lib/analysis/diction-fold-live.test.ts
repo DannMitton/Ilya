@@ -6,7 +6,7 @@
  * Two scores. The first is Dann's own engraving of Sunless no. 1, the app's
  * existing fixture, whose two marks sit in verse 2 (his IPA line) and never in
  * the sung Cyrillic verse. The second is the Sunless no. 4 shape quoted in
- * `packages/score-parser/src/diction-marks.ts:25-30`, notes 69 to 73, written
+ * `packages/score-parser/src/diction-marks.ts`, notes 69 to 73, written
  * as a small MusicXML file with the mark in the SUNG verse, which is the case
  * the fold exists to repair.
  */

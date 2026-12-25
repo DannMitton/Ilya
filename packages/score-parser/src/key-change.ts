@@ -91,7 +91,7 @@ export function keyChangeRoom(layout: KeyChangeLayout, lineGap: number, thin: nu
 /**
  * The signature's markup, glyphs left to right from `left`. One group stamped `data-key-change`, never
  * `data-key-signature`: the Loupe's head bound reads that handle, and a signature in the middle of a system
- * must not move it (Fable's amendment 11). `place` draws one glyph at (x, y) and returns its markup.
+ * must not move it. `place` draws one glyph at (x, y) and returns its markup.
  */
 export function keyChangeMarkup(
 	layout: KeyChangeLayout,

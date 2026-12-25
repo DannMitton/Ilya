@@ -6,7 +6,7 @@
  * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`,
  * `code-audit-correction-station-map_r1_2026-09-27.md` §4). A move, not a
  * change: every verb, every reading, and every undo sentence are the ones
- * the page held at `14e2ff8` (`+page.svelte:787-854` and `:890-1120`).
+ * the page held at `14e2ff8` (`+page.svelte`).
  *
  * THE SEAM IS A CLASS, as `UndoHistory` and `CorrectionCursor` are. The only
  * state it owns is the armed duration (`armedBase`, `armedDots`), which is
@@ -429,6 +429,22 @@ export class CorrectionVerbs {
 	   pure and tested, so what this file holds is the wiring and the undo
 	   sentence and nothing else. */
 
+	/** Enter at the bar: the measure the entry names is in READING bars, and at the head of a bar the singer made it takes over the bar's marks (`entry-marks.ts`, B5). */
+	#enter(c: Cursor, spec: { base: NoteBase; dots: number; pitch?: Pitch }): { map: CorrectionMap; id: string } {
+		const bars = this.#d.bars?.();
+		let reading: Cursor = c;
+		if (c.kind === 'gap' && c.measureIndex !== undefined && bars) {
+			/* A song bar can span a reading barline, so `toReading` (the reading bar the song bar BEGINS in) is wrong for a note entered after an anchor
+			   that sits in the song bar's later part. Where the anchor stands in the held song bar, write no measure: absent means the anchor's bar
+			   (`correction.ts`, `entered.measureIndex`). Convert only at the head caret. */
+			const anchor = c.after === null ? undefined : this.#d.line().find((e) => e.id === c.after);
+			if (anchor && anchor.measureIndex === c.measureIndex) reading = { kind: 'gap', after: c.after };
+			else reading = { ...c, measureIndex: bars.toReading(c.measureIndex) };
+		}
+		const out = enterEntry(this.#d.corrections(), reading, spec);
+		return c.kind === 'gap' ? { ...out, map: adoptBarMarks(out.map, this.#d.line(), c, out.id) } : out;
+	}
+
 	/**
 	 * A duration cell. In a gap it ENTERS an entry; on one it re-times it.
 	 *
@@ -443,22 +459,6 @@ export class CorrectionVerbs {
 	 * enters a rest. The brief is the later instruction and it is the one
 	 * built; the divergence is named in the memo rather than buried.
 	 */
-	/** Enter at the bar: the measure the entry names is in READING bars, and at the head of a bar the singer made it takes over the bar's marks (`entry-marks.ts`, B5). */
-	#enter(c: Cursor, spec: { base: NoteBase; dots: number; pitch?: Pitch }): { map: CorrectionMap; id: string } {
-		const bars = this.#d.bars?.();
-		let reading: Cursor = c;
-		if (c.kind === 'gap' && c.measureIndex !== undefined && bars) {
-			/* A song bar can span a reading barline, so `toReading` (the reading bar the song bar BEGINS in) is wrong for a note entered after an anchor
-			   that sits in the song bar's later part. Where the anchor stands in the held song bar, write no measure: absent means the anchor's bar
-			   (`correction.ts`, `entered.measureIndex`). Convert only at the head caret (lane 47, Fable's amendment 1). */
-			const anchor = c.after === null ? undefined : this.#d.line().find((e) => e.id === c.after);
-			if (anchor && anchor.measureIndex === c.measureIndex) reading = { kind: 'gap', after: c.after };
-			else reading = { ...c, measureIndex: bars.toReading(c.measureIndex) };
-		}
-		const out = enterEntry(this.#d.corrections(), reading, spec);
-		return c.kind === 'gap' ? { ...out, map: adoptBarMarks(out.map, this.#d.line(), c, out.id) } : out;
-	}
-
 	handleDurationCell = (base: NoteBase): void => {
 		this.armedBase = base;
 		const c = this.#d.cursor();

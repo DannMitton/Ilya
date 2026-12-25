@@ -125,7 +125,6 @@
 		const useReconstituted = reconActive && word.ipaOwnReconstituted;
 
 		if (!useReconstituted && word.syllables?.length > 0) {
-			// Check per-word override first, then global open syllabification
 			if (syllableOverride) {
 				const resliced = applySyllableOverride(word.syllables, letterIpas(word), syllableOverride);
 				const base = rebuildIpaFromSyllables(resliced);
@@ -1327,12 +1326,7 @@
 
 	/* ═══ Dictionary panel ═══════════════════════════════════════ */
 
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched. */
+	/* Pill ends, as ruled in `RepertoirePanel.svelte`. */
 	.dict-button {
 		display: block;
 		width: 100%;
@@ -2011,14 +2005,7 @@
 
 	/* ── Provenance choice buttons (shared by stress and ё choosers) ── */
 
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched.
-
-	   It was 3 px, the one control radius nothing else in the tree spent. */
+	/* Pill ends, as ruled in `RepertoirePanel.svelte`. */
 	.provenance-choice {
 		background: var(--paper-cream);
 		border: 1px solid var(--stone-300);

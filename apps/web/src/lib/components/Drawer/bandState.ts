@@ -1,11 +1,11 @@
 /**
- * bandState.ts — WHAT A CLOSED BAND SAYS, AND NOTHING ELSE.
+ * bandState.ts: WHAT A CLOSED BAND SAYS, AND NOTHING ELSE.
  *
  * N.115, the path pass, RULED BY DANN 2026-09-10: "A closed band shows one
  * line under it, its state; an open band shows its content, and the content is
  * the state" (`PRODUCT.md` §The drawer grammar and the path).
  *
- * FOUR PURE FUNCTIONS IN A `.ts` FILE, and that is the brief's instruction
+ * PURE FUNCTIONS IN A `.ts` FILE, and that is the brief's instruction
  * rather than a preference: this repository's vitest runs in the `node`
  * environment, so a rule written inside a `.svelte` file is a rule no test can
  * pin. `one-action.ts` is the tree's own precedent and its header says the
@@ -114,11 +114,11 @@ export function placedLine(placed: number, total: number, language: Language): s
  * The seven notation toggles, and how many depart from the Grayson default.
  *
  * THE SEVEN, from the brief §3.3: the five `NotationPreferences` fields, which
- * are all `false` at the default (`packages/phonology/src/engine.ts:25-36`
- * says so on each field), `showStressDiacritics` (`+page.svelte:1918`,
+ * are all `false` at the default (`packages/phonology/src/engine-types.ts`
+ * says so on each field), `showStressDiacritics` (`+page.svelte`,
  * `false`), and `doc.openSyllabification`
- * (`apps/web/src/lib/library/document.svelte.ts:67`, `false`; the record's own
- * default at `library/types.ts:170` agrees).
+ * (`apps/web/src/lib/library/document.svelte.ts`, `false`; the record's own
+ * default at `library/types.ts` agrees).
  *
  * EVERY ONE OF THE SEVEN DEFAULTS TO `false`, so the count is the number of
  * `true`s and no per-field default table is needed. That is a fact about
@@ -159,13 +159,11 @@ export const NOTATION_TOGGLE_COUNT = 7;
  * "seems random". The empty string at rest is the convention every other
  * builder in this file keeps, and the caller draws no element for it.
  *
- * IT MOVED FROM THE TEXT FOLD TO NOTATION, N.115 increment 3, RULED BY DANN
- * 2026-09-10 late: "if we're going to offer this courtesy message it should
- * be on the Notation header, not the Text header." The fold is deleted. The
+ * RULED BY DANN 2026-09-10: "if we're going to offer this courtesy message it
+ * should be on the Notation header, not the Text header." The
  * phrase sits at the right end of Notation's own station row, open or shut,
  * in secondary ink, because it is apparatus rather than the singer's own
- * content. It was `textStateLine` and its key was `text.state.changed`;
- * both names lied once the fold went, and the text is unchanged.
+ * content.
  */
 export function notationStateLine(state: NotationToggleState, language: Language): string {
 	const changed = notationDepartures(state);
@@ -174,11 +172,9 @@ export function notationStateLine(state: NotationToggleState, language: Language
 }
 
 /**
- * UNDO AND REDO ON THE SCORE MARKUP BAND, N.115 increment 3. RULED BY DANN
- * 2026-09-10 late ("I hate where they are placed"): the pair leaves the top
- * bar for the right end of the SCORE MARKUP band header, as clickable text
- * in the band's own label style, and each is drawn ONLY while its stack
- * holds something.
+ * UNDO AND REDO, as the Loupe's header draws them (`LoupeHeader.svelte`):
+ * clickable text, each drawn ONLY while its stack holds something. Dann ruled
+ * them out of the top bar on 2026-09-10 ("I hate where they are placed").
  *
  * THE DECISION LIVES HERE AND NOT IN THE TEMPLATE, for the reason
  * `sections.svelte.ts` gives: this repository's vitest runs in `node`, where
@@ -230,9 +226,9 @@ export function stackActions(
  * THE VOICE HALF IS `calib.anchor.named`, the string the Voice station's own
  * line already uses, for the same reason: it reads "Voice: {voice}" and its
  * French is ratified. A voice with readings but no name falls out of the line
- * rather than printing an empty pair of guillemets, which is `VoiceAnchor`'s
- * own rule and this is the second reader of it. The count is of SUNG
- * readings (`usableReadingCount`), as the anchor's "calibrated" is; a voice
+ * rather than printing an empty pair of guillemets, as the VOICE
+ * pane does. The count is of SUNG
+ * readings (`usableReadingCount`), as the VOICE pane counts them; a voice
  * with none prints the name with no count.
  *
  * NO VOICE RETURNS '', band and nothing under it. The export keeps its name

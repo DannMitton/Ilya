@@ -31,9 +31,8 @@ export function inLines(text: string, n = 7): string {
 }
 
 /**
- * One-line coordinates to the coordinates of the same words in lines of `n`.
- * Part A builds the real thing; this is the ad hoc version the Part C tests
- * need before it exists.
+ * One-line coordinates to the coordinates of the same words in lines of `n`, for
+ * the tests alone (the app's own is in `score-seat.ts`).
  */
 export function rekeyToLines(map: PairingMap, n = 7): PairingMap {
 	const out: PairingMap = {};

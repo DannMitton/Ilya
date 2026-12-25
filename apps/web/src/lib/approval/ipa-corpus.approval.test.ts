@@ -21,7 +21,7 @@
  * clitics, voicing assimilation, palatalization, and vowel reduction
  * across a real range of Russian art-song text. The Pushkin "Я вас
  * любил..." lines are the ones already used by
- * `apps/web/src/lib/reading-aid.test.ts:88-95` (this app's own test
+ * `apps/web/src/lib/reading-aid.test.ts` (this app's own test
  * text); the rest is added per the audit brief's citation rule. NOT
  * ESTABLISHED: the exact orthography (dashes, ellipses, capitalization)
  * of the added stanzas was not checked against a critical edition; these

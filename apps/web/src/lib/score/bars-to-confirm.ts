@@ -18,10 +18,10 @@
  *      and the bar after it, and the first and last bar of a repeated section.
  *
  * WHAT THE PARSER DOES NOT CARRY, so this does not apply it. `Measure` has
- * `repeatStart` and `repeatEnd` (`packages/score-parser/src/types.ts:273-274`),
+ * `repeatStart` and `repeatEnd` (`packages/score-parser/src/types.ts`),
  * and they are used here. It has no double bar: the MusicXML reader's
  * `barline` case reads only `<repeat>` and `<ending>`
- * (`musicxml-parser.ts:539-558`) and drops `<bar-style>`. So a pair either side
+ * (`musicxml-parser.ts`) and drops `<bar-style>`. So a pair either side
  * of a double bar that is not also a repeat sign is not set aside; those bars
  * are named. A double bar is never guessed.
  *

@@ -13,7 +13,7 @@
  * only hand-built test data.
  *
  * The no-DOM-in-node fix: `MusicXmlScoreParser.parse` needs a global
- * `DOMParser` for string input (musicxml-parser.ts:863-872) and none
+ * `DOMParser` for string input (musicxml-parser.ts) and none
  * exists under vitest/node, so this test uses `parseXml` from
  * the score parser's own `mini-xml.test-support.ts`, a dependency-free XML reader.
  *
@@ -35,7 +35,7 @@
  * would give; recorded here rather than left implicit.
  *
  * Determinism: `MusicXmlScoreParser` assigns each syllable a fresh
- * `crypto.randomUUID()` (musicxml-parser.ts:268-276) when the source
+ * `crypto.randomUUID()` (musicxml-parser.ts) when the source
  * gives no id, which this fixture never does, so `syllable.id` differs
  * run to run. `staff-renderer.ts` never reads `syllable.id` (grep turns
  * up no `data-syllable` or `.syllable.id` in that file), so it never

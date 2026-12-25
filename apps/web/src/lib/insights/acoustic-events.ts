@@ -254,7 +254,7 @@ export interface EventsInput {
 /**
  * Every place for this voice. One cue per note, by precedence (DESK): item 6's named place over the whoop note
  * (ruled: "a place that prints this does not also print item 4"); the whoop note over items 5, 7, 8, and 9 (the GUIDE
- * promises every ring a description, `GuideContent.svelte:407`); then items 5, 7, 8, and 9 in that order.
+ * promises every ring a description, `GuideContent.svelte`); then items 5, 7, 8, and 9 in that order.
  */
 export function acousticEvents(input: EventsInput): AcousticEvents {
 	const landmarks = landmarksFor(input.voiceType, input.profile);

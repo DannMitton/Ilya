@@ -80,7 +80,7 @@ export function passesRussianGuard(text: string, isKnownWord: (token: string) =>
  * (`loader.ts`'s `setDictionary`) -- BEFORE it has loaded, every word
  * looks unknown, and a real Russian poem dropped during that window would
  * read as garble. This is not a hypothetical: the desk found it live in the
- * tree (`loader.ts:655`, `+page.svelte:2882-2887`) the same day step 2
+ * tree (`loader.ts`, `+page.svelte`) the same day step 2
  * shipped.
  *
  * `state` is the part of the loader's state the decision needs

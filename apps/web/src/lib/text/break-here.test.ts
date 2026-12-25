@@ -255,7 +255,7 @@ describe('done-when 4: the pill is off, and says why only for an implied break',
 		expect(breakState({ ...p.read(), targetIds: [] })).toEqual({ state: 'off', implied: false });
 	});
 	it('the unit ends in a comma, from the note under «ляд» (Dann’s 01:38 example, «тень непроглядная,»): off, and the reason shows', () => {
-		// The brief's example is the hand-typed poem of `one-action.test.ts:134`. The fixture's own sung verse spells it «не проглядная,».
+		// The brief's example is the hand-typed poem of `one-action.test.ts`. The fixture's own sung verse spells it «не проглядная,».
 		const p = page('Комнатка тесная, тихая, милая;\nтень непроглядная, тень безответная;');
 		select(p, 1, 1, 2); // неп-рог-ляд-на-я: «ляд» is the third syllable
 		expect(p.read().slots.find((s) => same(s.origin, { lineIndex: 1, wordIndex: 1, slotIndex: 2, word: '' }))!.cyrillic).toBe('ляд');
@@ -332,7 +332,7 @@ describe('where the selection goes', () => {
 });
 
 describe('done-when 7: a score’s own # reads as placed (Dann 2026-10-25 23:52 (a))', () => {
-	// Song 1's two marks sit in VERSE 2, the engraver's IPA verse (`diction-fold-live.test.ts:7-8`), not the sung verse that fills
+	// Song 1's two marks sit in VERSE 2, the engraver's IPA verse (`diction-fold-live.test.ts`), not the sung verse that fills
 	// Lyrics. The sung-verse case is the Sunless no. 4 shape, whose fold writes «я\u00A0#» into verse 1.
 	it('Lyrics holding the score’s words: the pill reads "Remove break" on «я»; a press removes the # with its \\u00A0 and sameWords stays true', () => {
 		const scoreText = scoreWordsText(collectScoreWords(sunless04, 1));

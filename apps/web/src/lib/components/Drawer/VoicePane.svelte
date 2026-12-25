@@ -7,7 +7,7 @@
 	 * (lane 113, brief A1 r2 item 1, DESK DEFAULT; `voiceTypeRowHeader`, `voice-pane.ts`), which opens the built voice type control in
 	 * place; "Describe your voice"; and "What INSIGHTS shares, and how"; then the voice's sentence; then the doors. With no voice saved it shows
 	 * the built first-launch form and nothing else. The one filled control in the pane is that form's Start (`ProfileSwitcher.svelte`), as the
-	 * Drawer fills one pill at rest (`docs/memory/PRODUCT.md:522`); every door is quiet, because the next thing on the path is the piece, which
+	 * Drawer fills one pill at rest (`docs/memory/PRODUCT.md`); every door is quiet, because the next thing on the path is the piece, which
 	 * INPUT already fills.
 	 *
 	 * The three rows open in place, as NOTATION opens in ANALYSIS (Dann 2026-11-15 20:20: "they are analogous to text;'s Notation section"). The

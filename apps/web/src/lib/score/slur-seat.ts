@@ -76,7 +76,7 @@ export function mergeOnUploadObserving(
 }
 
 /**
- * Row 181 step 1 (review amendment 1): the notes a scan's printed extender sustains become `{ kind: 'melisma' }` decisions on
+ * Row 181 step 1: the notes a scan's printed extender sustains become `{ kind: 'melisma' }` decisions on
  * the typed path, so the print's line is a continuation there as it is on the scan path (`isContinuation`,
  * `omr/words/underlay-seat.ts`). The score parser names the notes in an `extender-notes` warning for ANY MusicXML file that prints an
  * `<extend>` (item 1 of the arrival seam, cloud-lane-88); the page calls this once on the arrival path, after the merge and before any seating, on the

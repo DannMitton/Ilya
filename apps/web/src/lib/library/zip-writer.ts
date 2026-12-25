@@ -6,7 +6,7 @@
  * **So this adds no dependency**, which matters here more than elsewhere: the
  * lockfile cannot be regenerated from the coding sandbox and CI installs
  * frozen, which is the same reason the READER was hand-built
- * (`zip-reader.ts:6-11`). Writer and reader are exact mirrors, so Ilya can
+ * (`zip-reader.ts`). Writer and reader are exact mirrors, so Ilya can
  * always read what Ilya writes.
  *
  * Tests build their archives here too, and the ones that need a corrupt archive spoil an honest one's

@@ -171,15 +171,15 @@
 
 	/* THE NOTATION FACE, AND IT IS THE PAGE'S OWN. Finale Maestro is the
 	   product default for every rendering (Dann, 2026-07-12 and 2026-07-13),
-	   registered as a document-wide FontFace by `notation-fonts.ts:53`, and
-	   the score's glyphs are drawn from it by `staff-renderer.ts:505`. These
+	   registered as a document-wide FontFace by `notation-fonts.ts`, and
+	   the score's glyphs are drawn from it by `staff-renderer.ts`. These
 	   cells set the same family, so a duration on this surface and the same
 	   duration on the page are one object at two sizes, which is what the
 	   design handoff's own NOT ESTABLISHED note asks for.
 
 	   THE CODEPOINTS ARE WRITTEN HERE rather than read from the package's
 	   `SMUFL_CODEPOINTS`, and that duplication has a reason. The package's
-	   registry (`smufl-metadata.ts:71`) carries the glyphs the RENDERER needs,
+	   registry (`smufl-metadata.ts`) carries the glyphs the RENDERER needs,
 	   which is noteheads, flags, and stems drawn separately; it carries no
 	   combined duration glyph, because a staff never draws one. Adding five
 	   entries to `REQUIRED_GLYPHS` changes what `prepareSmuflFont` validates

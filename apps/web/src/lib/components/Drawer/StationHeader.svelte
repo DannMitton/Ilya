@@ -1,77 +1,27 @@
 <script lang="ts">
 	/**
-	 * THE STATION HEADER (N.65, the drawer's stations, ship one and ship B).
+	 * THE STATION HEADER: the row inside a band that names a station, and opens
+	 * and closes it.
 	 *
-	 * ONE owner for the drawer's station label. Before this component the
-	 * recipe was declared five times, in `RootPanel`, `MetadataFields`,
-	 * `NotationFields`, `SongList`, and `Drawer`, because Svelte scopes a
-	 * rule to the component that authors the markup. `SongList` admitted it
-	 * in its own comment: "RootPanel's own .section-label, value for value."
-	 * Consistency was kept by hand, so it drifted, and the drift is what
-	 * Dann saw as uneven header padding on 2026-08-20.
+	 * ONE owner, because five copies kept in step by hand had drifted, and Dann
+	 * saw the drift as uneven header padding on 2026-08-20. A component and not
+	 * a `:global` rule, because the markup has to stay identical too: the
+	 * button, its `aria-expanded`, and its key.
 	 *
-	 * A COMPONENT RATHER THAN A `:global` RULE, and the reason is ship B.
-	 * A `:global` rule fixes the CSS and leaves five copies of the markup,
-	 * so ruling 2's gap would still be enforced by hand at each site, and
-	 * ship B's retraction would have to add a button, `aria-expanded`, and
-	 * a key to five files. Here it is one file. The markup is the thing that
-	 * has to stay identical, not only the values.
+	 * Dann, 2026-08-21: "I'd like a retraction chevron applied to every header.
+	 * Every header begins a section that is retractable and expandable." Pass
+	 * `ontoggle` and the header is a button; omit it and it is a plain `<h3>`.
 	 *
-	 * SHIP B MAKES THE HEADER A CONTROL, and the disclosure markup and its
-	 * chevron came HERE from `NotationFields.svelte`, which had them right and
-	 * had them alone. Dann's ruling of 2026-08-21: "I'd like a retraction
-	 * chevron applied to every header. Every header begins a section that is
-	 * retractable and expandable." Pass `ontoggle` and the header becomes a
-	 * button; omit it and the header is the plain `<h3>` it always was. THE
-	 * VOICE ANCHOR PASSES NEITHER, on Dann's explicit ruling: it has a header
-	 * and no contents, and collapsing it would hide `Calibrate`, the only
-	 * entry to the ritual, for no height.
+	 * THE NAME IS SENTENCE CASE in `--ink-primary`, 0.95 rem
+	 * (`n108-drawer-prototype_r2_2026-09-02.html`, `.station-name`). The band
+	 * above it already speaks in uppercase, and two uppercase rows would say one
+	 * thing twice. THE GAP UNDER IT IS `0.4rem` everywhere.
 	 *
-	 * THE GAP IS `0.4rem`, and it is the tree's own value, not a new step.
-	 * Four of the five declarations already carried it and it measures
-	 * 6.39 px on the desk. The fifth, `Drawer`'s, is 1rem and is NOT a
-	 * station label: it heads the table of contents in Learn and Guide, in
-	 * that room's own ruled rose and cobalt. It is renamed `.toc-heading`
-	 * there so the name stops claiming to be this one.
-	 *
-	 * N.108 INCREMENT 1: THE UPPERCASE LABEL RECIPE LEFT THIS ROW AND WENT
-	 * ONTO THE GROUP BAND. It did not change and it was not deleted; it moved
-	 * up one level. Under the three groups the band above a station says PIECE
-	 * or TEXT or SCORE MARKUP in 0.7 rem, 600, 0.12 em, uppercase, in white on
-	 * full colour, and that IS this recipe, reversed. The build brief ruled it:
-	 * "Label recipe from `StationHeader.svelte`."
-	 *
-	 * SO THE STATION'S OWN NAME BECOMES A NAME AGAIN: 0.95 rem in
-	 * `--ink-primary`, sentence case, the way the prototype draws it
-	 * (`n108-drawer-prototype_r2_2026-09-02.html`, `.station-name`). Two
-	 * uppercase registers stacked, the band's and the row's, would have said
-	 * the same thing twice at two sizes. The strings are untouched: every one
-	 * of them is already sentence case in `i18n.ts` and was being uppercased
-	 * by CSS.
-	 *
-	 * WHAT THIS COSTS, AND IT IS RECORDED RATHER THAN HIDDEN: the `accent`
-	 * prop no longer colours a station's name, because a station name is ink
-	 * now. It still colours a header that draws no button, and there are none
-	 * of those in the drawer today. It is kept because deleting a prop is a
-	 * separate change from restyling a row, and because the caller that passes
-	 * it (`NotationFields`) carries a ruling about which colour it passes.
-	 *
-	 * WHERE THE CLOSED-HEADER STATUS GOES, when Dann writes the copy that
-	 * E.27 §3.6 asks for ("Notation: defaults", "Output: nothing to print
-	 * yet"): the `status` snippet below, a second child of the header, with
-	 * the label taking the flexible column so the status sits at the right.
-	 * SHIP B FILLS THAT SLOT ON ONE HEADER ONLY. SHIFT LYRICS puts its
-	 * placed-syllable counter there, on Dann's ratification of 2026-08-21.
-	 * Whether the two can share the slot is NOT ESTABLISHED and is Dann's,
-	 * once he writes the copy; nothing here decides it, and a header that
-	 * wanted both would render both in this one span.
-	 *
-	 * LANE 113 (brief A1 r2 item 1): THE STATUS MAY WRAP. The VOICE pane's
-	 * voice type row puts the singer's type here, and a type typed into Other
-	 * has no length limit, so a status that could not shrink pushed the name
-	 * to zero width and then ran off the row. The status now shrinks and
-	 * wraps, never cut, and the name keeps its own width whenever a status is
-	 * drawn. NOTATION's changed line keeps its own `nowrap` and is unchanged.
+	 * THE STATUS sits at the right, in the `status` snippet, with the label
+	 * taking the flexible column. IT MAY WRAP: the VOICE pane puts the singer's
+	 * type here, and a type typed into Other has no length limit, so it shrinks
+	 * and wraps, is never cut, and the name keeps its own width beside it.
+	 * NOTATION's changed line keeps its own `nowrap`.
 	 */
 	import type { Snippet } from 'svelte';
 
@@ -130,10 +80,7 @@
 </svelte:element>
 
 <style>
-	/* N.108 increment 1. The uppercase recipe moved onto the group band; see
-	   the header of this file. What is left here is a row that names a station
-	   in ink, at the size a name is read at. The `accent`, `tight`, and
-	   `children` props, which no caller passed, were removed in lane 123. */
+	/* A row that names a station in ink, at the size a name is read at. */
 	.station-label {
 		margin: 0;
 		font-family: var(--font-sans);

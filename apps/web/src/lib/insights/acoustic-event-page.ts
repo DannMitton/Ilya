@@ -7,7 +7,7 @@
  *    place drops comment 2 (`withoutReplaced`);
  * 3. the event notes are worded and consolidated (`eventPage`); item 9 joins a comment at its arrival note;
  * 4. THE BUDGET (DESK, answer 5b): the whoop note is outside it, as the GUIDE promises every ring a description
- *    (`GuideContent.svelte:407`); each other event note that prints on its own takes one of the comments' slots.
+ *    (`GuideContent.svelte`); each other event note that prints on its own takes one of the comments' slots.
  */
 import type { BarName } from './bar-name';
 import { pitchToMidi as pitchMidi, type IntakeAnswers, type NoteCondition, type PhonationTotals, type VoiceProfileSnapshot } from '@ilya/score-parser';

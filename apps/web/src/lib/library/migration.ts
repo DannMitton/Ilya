@@ -4,7 +4,7 @@
  * N.67 step 1, design §3. Moves the six per-song localStorage keys into the
  * vault, then removes the five that moved.
  *
- * WRITE, THEN READ BACK, THEN REMOVE. `profileStore.ts:173-205` is the tree's
+ * WRITE, THEN READ BACK, THEN REMOVE. `profileStore.ts` is the tree's
  * own precedent and this hardens it by one step: the old keys are deleted only
  * after the new record has been read back OUT of IndexedDB and validated,
  * because IndexedDB can fail in ways localStorage does not, and because the

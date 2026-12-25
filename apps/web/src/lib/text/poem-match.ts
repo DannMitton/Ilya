@@ -18,7 +18,7 @@
  *   - the top work scores at least 0.15 (`MIN_SCORE`);
  *   - it beats the second work by at least 0.10 (`MIN_MARGIN`);
  *   - the Lyrics' letters are at most 3 x the chosen entry's (`MAX_LENGTH_RATIO`):
- *     a cycle of several songs gets no fill (review amendment 12).
+ *     a cycle of several songs gets no fill.
  *
  * AND A FLOOR THE BRIEF DOES NOT HAVE (DESK DEFAULT, mine, reversible): the
  * Lyrics must hold at least 80 letters (`MIN_QUERY_LETTERS`). The brief's numbers
@@ -31,13 +31,13 @@
  * 1.000. 80 is under the shortest build song, so every song in the build set keeps its fill.
  *
  * WHICH ENTRY. The best-scoring entry of the work; within 0.01 of the best, the
- * `modern` entry (amendment 10).
+ * `modern` entry.
  *
  * ON A LARGE LIBRARY the alignment is too slow for a phone, so the 20 works
  * that share the most letter trigrams with the Lyrics are aligned and the rest
  * are not (`SHORTLIST`). With 20 works or fewer the shortlist is everything.
  *
- * THE STRETCH (amendment 1). The alignment also gives where the Lyrics sit in the
+ * THE STRETCH. The alignment also gives where the Lyrics sit in the
  * poem: the first and last matched letter, and their offsets in `textModern`.
  * Step 4 cuts the fill to the whole stanzas that hold this stretch. It is carried
  * forward through the table, so memory is one row, not a matrix, and the stretch is

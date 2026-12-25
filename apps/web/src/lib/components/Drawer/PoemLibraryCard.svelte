@@ -193,7 +193,7 @@
 		color: var(--sage-ink);
 	}
 
-	/* The 44px floor (`PRODUCT.md:595`) on a coarse pointer, as the pair above it keeps it. */
+	/* The 44px floor (`PRODUCT.md`) on a coarse pointer, as the pair above it keeps it. */
 	@media (pointer: coarse) {
 		.btn {
 			min-height: 44px;

@@ -66,7 +66,7 @@ export const GATE_DEFAULTS = {
 	/**
 	 * A leap, for the transition demand: a minor sixth. Ruled by Dann
 	 * 2026-09-23 00:27: "a 'large' or 'wide' leap is a minor sixth or greater"
-	 * (`method-leaps_r1_2026-09-22.md:254`). It was a fifth, a build default.
+	 * (`method-leaps_r1_2026-09-22.md`). It was a fifth, a build default.
 	 * Insights' `COMMENT_DEFAULTS.leapSemitones` carries the same value, so the
 	 * two documents agree. It is written twice because `analysis/` may not
 	 * import `insights/` (`scripts/ratchets.mjs`); change both together.
@@ -286,17 +286,16 @@ export function applyGates(input: GateInput): GateResult {
 	return result;
 }
 
+/** The watch kinds computed from a vowel's fR1 (`overlay-engine.ts`); range, passaggio, and sustain are not. */
+const FROM_FR1: ReadonlySet<WatchKind> = new Set(['crossing', 'cover', 'tracking', 'turnover', 'timbre']);
+
 /**
  * The box's lines, in the order given. A folded entry names every bar: its
  * line is rendered at its anchor, then the singular lead every `watch.line.*`
  * template opens with (`watch.lead.one`) becomes the plural, the bars joined
  * by the language's own list ("3, 7, and 9"; « 3, 7 et 9 »). It drops the
  * word, since its bars may carry different words (gate 4).
- */
-/** The watch kinds computed from a vowel's fR1 (`overlay-engine.ts`); range, passaggio, and sustain are not. */
-const FROM_FR1: ReadonlySet<WatchKind> = new Set(['crossing', 'cover', 'tracking', 'turnover', 'timbre']);
-
-/**
+ *
  * `placeholderAt`: whether a note's fR1 is a placeholder (QUEUE row 69). A line
  * whose kinds read that fR1 says so in a sentence of its own after it.
  * `generic` (step 8): the voice has only placeholder values, so the sentence leaves out its remedy.

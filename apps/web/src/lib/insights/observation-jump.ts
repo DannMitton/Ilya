@@ -11,7 +11,7 @@
  * excluded anyway.
  *
  * HOW IT SCROLLS. `.part` is `overflow: hidden`, a scroll container, so `scrollIntoView` would scroll the part itself
- * and pull the next page's lines into it (Fable's amendment 1). The page scrolls `.main-content` by the measured delta
+ * and pull the next page's lines into it. The page scrolls `.main-content` by the measured delta
  * instead, and skips the scroll when the entry is already in view.
  *
  * Nothing here prints: the flash is screen-only, and the link prints as plain text (`SingerBlock.svelte`).
@@ -75,7 +75,7 @@ export function jumpToObservation(from: Element, id: string): HTMLElement | null
 	const target = landingCopy(copies);
 	if (!target) return null;
 
-	// Focus on demand: the entry is focusable only while it holds the focus, so a click never focuses it (amendment 6).
+	// Focus on demand: the entry is focusable only while it holds the focus, so a click never focuses it.
 	target.setAttribute('tabindex', '-1');
 	target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
 	target.focus({ preventScroll: true });

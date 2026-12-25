@@ -155,7 +155,7 @@ export function voiceNotes(musicXml: string): VoiceNote[] {
 	// A SKIPPED NOTE HAS NO SLUR OF ITS OWN (row 181 B0g step 6; Fable 5.2's as-built review, amendment 40-1). WHAT IT DOES: a grace note or
 	// a chord tone (`skip`) gives its slur ends to the notes that take a syllable: a start goes to the next note with no `skip`, a stop to the
 	// last non-rest note with no `skip` before it, and `slurSpans` marks no skipped note. It follows the typed path's rule
-	// (`packages/score-parser/src/musicxml-parser.ts:703-711`, N.188 A.2a: a dropped grace note's starts wait for the next kept note, its stops
+	// (`packages/score-parser/src/musicxml-parser.ts`, N.188 A.2a: a dropped grace note's starts wait for the next kept note, its stops
 	// go to the last kept note before it). WHY: a slur that starts on a grace note before a principal note is a slur on the principal note's
 	// phrase, not a melisma that begins on the grace note; read as the grace note's own, the span marked the principal note `inSlur`, the slur
 	// gate (`seatPage`) took it where the system's count was one short, the principal note entered `sung` as a continuation, the syllable

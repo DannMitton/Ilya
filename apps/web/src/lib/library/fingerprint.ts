@@ -31,7 +31,7 @@ export function hashBytes(bytes: BufferSource): Promise<string> {
  * order, RESTS INCLUDED.
  *
  * The event ids are the ones both parsers already construct positionally and
- * deterministically (`musicxml-parser.ts:701`, identically `mnx-parser.ts:899`),
+ * deterministically (`musicxml-parser.ts`, identically `mnx-parser.ts`),
  * which is why the same music re-exported through a different format
  * fingerprints identically while a genuinely changed note does not.
  *

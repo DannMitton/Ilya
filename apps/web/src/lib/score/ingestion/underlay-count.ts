@@ -1,5 +1,5 @@
 /**
- * THE COUNT, and the melisma evidence (item 3 of the arrival seam, cloud-lane-88; brief r5 "Then one count decides the rest").
+ * THE COUNT, and the melisma evidence.
  *
  * After `foldVowellessSyllables` has dealt a Cyrillic verse, this counts syllables against sung notes, per verse.
  *
@@ -42,7 +42,7 @@ export interface VerseCount extends Pick<VerseRedeal, 'verse' | 'syllables' | Le
 
 export interface UnderlayCount {
 	verses: VerseCount[];
-	/** The verses whose slur gate failed: one count taken whole over the verse did not come out even with its slurs, so their slur evidence could not be checked (round 3). */
+	/** The verses whose slur gate failed: one count taken whole over the verse did not come out even with its slurs, so their slur evidence could not be checked. */
 	unchecked: number[];
 	/** True where any verse is damaged: counts disagree, or text has no note, or a note has no text. */
 	damaged: boolean;

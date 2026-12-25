@@ -72,12 +72,12 @@ function readSpelling(rawNormalized: string) {
   // four jobs, and each is correct for the first time:
   //
   //   DISPLAY. Markup and Transcribe print дети. This keeps the promise Ilya already
-  //   makes at `GuideContent.svelte:291`, "It automatically updates and normalises
+  //   makes at `GuideContent.svelte`, "It automatically updates and normalises
   //   spelling", and the instruction its own Learn table gives the singer at
-  //   `LearnContent.svelte:2124-2127`, "Substitute its modern counterpart."
+  //   `LearnContent.svelte`, to use each old letter's modern counterpart.
   //
   //   TRANSCRIPTION. `cleanWord` below is what reaches `GraysonEngine.transcribe`,
-  //   whose grapheme inventory (`engine.ts:232-233`) holds NO pre-reform letter
+  //   whose grapheme inventory (`letters.ts`) holds NO pre-reform letter
   //   and silently DELETES what it does not recognise. Measured in E.33: дѣти as
   //   printed gives `ˈttʲi`, because dropping ѣ leaves д beside т and the д
   //   assimilates. As дети it gives `ˈdʲetʲi`.

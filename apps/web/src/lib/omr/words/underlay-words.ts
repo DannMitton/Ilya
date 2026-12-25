@@ -11,7 +11,7 @@
  * the syllabic roles.
  *
  * The print's own words, as printed. `writeLyrics` does not modernize
- * (review amendment 5): «читъ!» is written «читъ!» and «гѣ» is written «гѣ».
+ *: «читъ!» is written «читъ!» and «гѣ» is written «гѣ».
  * Modernizing is the pipeline's job, where the dictionary disposes
  * (`pipeline.ts`, `modernisePreReform` adopted only when the modern form is a
  * word Ilya knows), and `CYRILLIC_VOWEL` already counts ѣ, і, and ѵ.
@@ -249,7 +249,7 @@ function escapeText(text: string): string {
 function lyricFor(body: string, s: Syllable): { at: number; text: string } {
 	const syllabic = `<syllabic>${s.syllabic}</syllabic>`;
 	// A syllable the print sustains carries the print's line on: `<extend type="start"/>` after its text (standard MusicXML; row 181
-	// step 1, review amendment 1). The parser reads none, so `extend-convention.ts` reads it at the ingestion seam.
+	// step 1, review amendment 1). `extend-convention.ts` says whose they are.
 	const text = `<text>${escapeText(s.text)}</text>`;
 	const extend = s.sustained ? EXTEND : '';
 	const tail = /(\r?\n)([ \t]*)$/.exec(body);

@@ -21,7 +21,7 @@
  * cross-parser agreement (`mnx-parser.test.ts` and `musicxml-parser.test.ts`
  * already do), only that MnxScoreParser's own output on it is pinned.
  *
- * Determinism and the one thing normalized: `mnx-parser.ts:251-259`
+ * Determinism and the one thing normalized: `mnx-parser.ts`
  * (`syllableId`) assigns each syllable a fresh `crypto.randomUUID()` (or a
  * `Date.now()`/`Math.random()` fallback) when the source's lyric carries
  * no id of its own, as is the case for every lyric in this fixture, so
