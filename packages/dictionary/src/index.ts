@@ -72,6 +72,7 @@ export { CURATED_FORM_GLOSSES } from './curated-form-glosses';
 // Cyrillic display helpers
 export {
   addStressMarkToCyrillic,
+  withAcute,
 } from './cyrillic';
 
 // Types

@@ -2,7 +2,8 @@
  * What each seated note draws: its Cyrillic, its IPA, and its hyphen or extender (N.204, entry 33). Nothing here is stored.
  */
 import { wordKey } from '$lib/text-diff';
-import { isModernVowelLetter } from '@ilya/dictionary';
+import { isModernVowelLetter, withAcute } from '@ilya/dictionary';
+import { takesAcute } from '$lib/stress-source';
 import type { LineData, SyllableOverride, WordStackData } from '$lib/types';
 import { applyReconstitution } from '$lib/reconstitution';
 import { reslicedSyllables } from '$lib/syllable-utils';
@@ -118,31 +119,18 @@ export function stressAcutedCyrillic(
 		if (p?.kind !== 'syllable' || !p.ipa.includes(STRESS_MARK)) continue;
 		const word = lines[p.origin.lineIndex]?.words[p.origin.wordIndex];
 		if (!word || word.cleanWord !== p.origin.word) continue;
-		if (!wordTakesAcute(word)) continue;
-		const marked = withAcute(text);
+		if (!takesAcute(word)) continue;
+		const marked = acuted(text);
 		if (marked !== undefined) out[id] = marked;
 	}
 	return out;
 }
 
-/** The word half of WordStack's conditions: a stress index, no clitic, and
- *  no inferred stress. Shared by `stressAcutedCyrillic` and `drawPairings`
- *  so the two cannot disagree. */
-function wordTakesAcute(word: WordStackData): boolean {
-	if (word.stressIndex === undefined || word.stressIndex < 0) return false;
-	if (word.isProclitic || word.isEnclitic) return false;
-	return word.stressSource !== 'inferred';
-}
-
-/** The syllable half: the acute on the one vowel letter of `text`, or
- *  undefined where there is not exactly one, or where it is `ё`. */
-function withAcute(text: string): string | undefined {
-	const chars = [...text];
-	const at = chars.flatMap((c, i) => (isModernVowelLetter(c) ? [i] : []));
-	if (at.length !== 1) return undefined;
-		if (chars[at[0]] === 'ё' || chars[at[0]] === 'Ё') return undefined;
-		chars[at[0]] += '\u0301';
-	return chars.join('');
+/** The acute on the one vowel letter of `text`, or undefined where there is not exactly one, or where it is `ё`. */
+function acuted(text: string): string | undefined {
+	if ([...text].filter(isModernVowelLetter).length !== 1) return undefined;
+	const marked = withAcute(text, () => true);
+	return marked === text ? undefined : marked;
 }
 
 /* ── N.159, the drawing step ────────────────────────────────────── */
@@ -292,7 +280,7 @@ export function drawPairings(
 			cyrillic: p.cyrillic,
 			ipa: slot.ipa,
 			vowel: slot.vowel,
-			acute: slot.ipa.includes(STRESS_MARK) && wordTakesAcute(word),
+			acute: slot.ipa.includes(STRESS_MARK) && takesAcute(word),
 			answered: true,
 		};
 	}
@@ -311,7 +299,7 @@ export function drawnAcutedCyrillic(
 	const out: Record<string, string> = { ...cyr };
 	for (const [id, text] of Object.entries(cyr)) {
 		if (!drawn[id]?.acute) continue;
-		const marked = withAcute(text);
+		const marked = acuted(text);
 		if (marked !== undefined) out[id] = marked;
 	}
 	return out;

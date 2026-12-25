@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { WordStackData } from '$lib/types';
 	import { wordKey } from '$lib/text-diff';
-	import { VOWEL_LETTER } from '@ilya/dictionary';
+	import { VOWEL_LETTER, withAcute } from '@ilya/dictionary';
+	import { takesAcute } from '$lib/stress-source';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
 	import { hasProvenanceIcon } from './provenance-icon';
@@ -52,33 +53,12 @@
 
 	const isClitic = $derived(isCliticWord(word));
 
-	// Apply combining acute accent to the stressed vowel in Cyrillic
-	const displayCyrillic = $derived.by(() => {
-		if (!showStressDiacritics || !word.cyrillic) return word.cyrillic;
-		if (word.stressIndex === undefined || word.stressIndex < 0) return word.cyrillic;
-		// Acute accent is a confidence signal: suppress for clitics (no independent stress)
-		// and inferred/VERIFY words (stress uncertain). Unreduced cardinal vowels may
-		// still display — that is a vowel quality question, not a confidence question.
-		if (isClitic || word.stressSource === 'inferred') return word.cyrillic;
-
-		const chars = [...word.cyrillic];
-		let vowelCount = 0;
-
-		for (let i = 0; i < chars.length; i++) {
-			if (VOWEL_LETTER.test(chars[i])) { // a kept old spelling (однѣхъ) counts its old vowels too
-				if (vowelCount === (word.governingStress?.[vowelCount] ?? word.stressIndex)) {
-					// ё and Ё are inherently stressed — never add acute accent
-					if (chars[i] !== 'ё' && chars[i] !== 'Ё') {
-						chars[i] = chars[i] + '\u0301';
-					}
-					if (!word.governingStress) break;
-				}
-				vowelCount++;
-			}
-		}
-
-		return chars.join('');
-	});
+	// The acute on each stressed vowel of the word as printed: a compound has one in each part, and a kept old spelling (однѣхъ) counts its old vowels too.
+	const displayCyrillic = $derived(
+		showStressDiacritics && word.cyrillic && takesAcute(word)
+			? withAcute(word.cyrillic, (nth) => nth === (word.governingStress?.[nth] ?? word.stressIndex), (c) => VOWEL_LETTER.test(c))
+			: word.cyrillic,
+	);
 
 	// The gloss prints whole, in both languages, the singer's own included ("one hundred", "I love you").
 	const displayGloss = $derived(glossOverride ?? word.gloss ?? '');

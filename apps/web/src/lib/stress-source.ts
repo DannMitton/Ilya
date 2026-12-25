@@ -13,3 +13,10 @@ export const MARKED_STRESS_SOURCES: readonly string[] = ['yo-restored', ...USER_
 
 /** Every name: the two word lists, ё restored, ё written as е and matched, no stress found, and the singer's own. */
 export const STRESS_SOURCES: readonly string[] = ['dictionary', 'supplement', 'yo-normalized', 'inferred', ...MARKED_STRESS_SOURCES];
+
+/**
+ * Whether the page may draw the acute on a word. The acute is a confidence signal: a clitic has no stress of its own, and an inferred stress
+ * is not certain, so neither takes one. WordStack (TEXT) and `score/drawn-underlay.ts` (MELODY) both ask here, so they cannot disagree.
+ */
+export const takesAcute = (word: { stressIndex?: number; isProclitic?: boolean; isEnclitic?: boolean; stressSource?: string }): boolean =>
+	word.stressIndex !== undefined && word.stressIndex >= 0 && !word.isProclitic && !word.isEnclitic && word.stressSource !== 'inferred';
