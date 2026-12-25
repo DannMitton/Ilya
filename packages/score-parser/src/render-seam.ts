@@ -19,7 +19,7 @@
  */
 import { round2 } from './round2';
 import type { RenderBar } from './render-score';
-import { BAR_NUMBER } from './staff-renderer';
+import { BAR_NUMBER } from './draw-head';
 import { CYR_FONT_FAMILY, CYR_FONT_SIZE } from './underlay-metrics';
 import { escAttr, escText } from './printed-marks';
 

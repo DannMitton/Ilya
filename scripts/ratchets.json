@@ -8,7 +8,6 @@
     "apps/web/src/routes/+page.svelte": 5496,
     "apps/web/src/lib/components/Reading/LearnContent.svelte": 4123,
     "apps/web/src/lib/components/Reading/GuideContent.svelte": 1638,
-    "packages/score-parser/src/staff-renderer.ts": 2985,
     "apps/web/src/lib/score/Loupe.svelte": 2954,
     "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 2088,
     "packages/phonology/src/engine.ts": 70,

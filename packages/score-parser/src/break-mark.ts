@@ -8,7 +8,7 @@
  * full word space of the IPA font after the host, as an element of its own (Dann, 2026-10-30 14:17:
  * "Full gaps all around").
  *
- * `staff-renderer.ts` sits at its ratchet ceiling, so the arithmetic and the element live here.
+ * `underlay-metrics.ts` measures with it, and `draw-underlay.ts` draws with it.
  */
 import { round2 } from './round2';
 import { IPA_INK } from './ink';

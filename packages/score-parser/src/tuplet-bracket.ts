@@ -1,16 +1,19 @@
 /**
  * The tuplet bracket as a record, and its markup (row 126).
  *
- * MOVED OUT OF `staff-renderer.ts`, which is at its ratchet ceiling: the tuplet
- * pass keeps its geometry and pushes a `BracketRec`; the markup is built here,
- * after the printed-slur plan, because a slur wholly inside a bracket's run
+ * `layTupletBrackets` finds each bracket and its place before the notes are drawn;
+ * `bracketMarkup` draws it after the printed-slur plan, because a slur wholly inside a bracket's run
  * raises the bracket (`planPrintedSlurs`), so `yBr` is not final until then.
  *
  * The markup is character for character what the pass built in place, so every
  * approved SVG that carries a `data-tuplet` group comes out identical.
  */
+import { stemUpFor, type Beams } from './draw-beams';
 import { INK } from './ink';
-import { NOTE_VALUES } from './note-values';
+import { NOTE_VALUES, hasStem } from './note-values';
+import { round2 } from './round2';
+import { accidentalClearance } from './smufl-metadata';
+import type { Placed, StaffFrame } from './staff-frame';
 
 export interface BracketRec {
   /** The placed indices of the run's first and last event (a rest inside the run belongs to it). */
@@ -203,4 +206,45 @@ export function bracketMarkup(b: BracketRec): string {
     numeral +
     `</g>`
   );
+}
+
+/**
+ * The brackets of a system's tuplets: one over each run of identical tuplet info, grouped by the time under each number
+ * (`tupletGroups`), rests inside a tuplet belong to its bracket. Standard black ink: the
+ * appendix sample's blue is engraving cosmetics (Dann, 2026-07-12).
+ */
+export function layTupletBrackets(frame: StaffFrame, placed: readonly Placed[], beams: Beams): BracketRec[] {
+  const { analyzed, smufl, ed, sp, yFor, stemLen, staffTop, ink } = frame;
+  const brackets: BracketRec[] = [];
+  const tupletT = smufl ? round2(sp(ed!.tupletBracketThickness)) : 1;
+  for (const run of tupletGroups(placed)) {
+    if (run.length >= 2) {
+      const t = run[0].ev.duration.tuplet!;
+      // The bracket clears ALL ink above the run (Dann's collision fix,
+      // 2026-07-12): noteheads, the turning layer AND its accidentals,
+      // and up-stem tips (beamed or flagged), not noteheads alone.
+      const accClear = accidentalClearance(smufl, sp);
+      let minY = staffTop;
+      for (const p of run) {
+        const ev = p.ev;
+        if (!ev.pitch) continue;
+        const y = yFor(ev.pitch);
+        minY = Math.min(minY, y - 6);
+        const a = analyzed.events[ev.id];
+        if (a) minY = Math.min(minY, yFor(a.turningPitch) - accClear);
+        // Any up-stem rises above the notehead and the bracket must clear
+        // it, measured or not. Before N.4 only a close-timbre note could
+        // stem up, so this was gated on `a`; unmeasured pages now stem up
+        // positionally too and the old gate would let a bracket collide.
+        if (hasStem(ev.duration.base) && stemUpFor(frame, beams, ev, y)) {
+          const beamed = beams.stems.get(ev.id);
+          minY = Math.min(minY, beamed ? beamed.tipY : y - stemLen);
+        }
+      }
+      const bracket = bracketOver(run, placed.indexOf(run[0]), minY, t.printed ?? t.actualNotes, tupletT, beams.stems, brackets);
+      ink.highest = Math.min(ink.highest, bracket.yBr);
+      brackets.push(bracket);
+    }
+  }
+  return brackets;
 }

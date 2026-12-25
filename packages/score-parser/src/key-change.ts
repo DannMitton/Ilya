@@ -5,8 +5,8 @@
  * after the barline the source prints (a light double only where the MusicXML marks one, `bar-style` light-light; else a single, Gould p. 92, Dann 2026-11-12), with cancelling naturals first where the new key
  * gives up sharps or flats of the old one, and a courtesy signature closes the
  * system before a change that falls at a system break. This file holds the
- * arithmetic and the markup, so `staff-renderer.ts` (at its ratchet ceiling)
- * only calls it; its figures are shared by the layout (`layoutColumns`,
+ * arithmetic and the markup, and `draw-head.ts`
+ * places its glyphs; its figures are shared by the layout (`layoutColumns`,
  * `sliceWidth`) and by the drawing, which is what keeps the two in step.
  *
  * THE RULES (Gould p. 152 is not in the repository; what follows is the

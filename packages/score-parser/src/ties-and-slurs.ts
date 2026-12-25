@@ -1,25 +1,17 @@
 /**
  * The tie pass, the derived melisma slur, and the PRINTED slurs (N.188).
  *
- * MOVED OUT OF `staff-renderer.ts`: the tie pass (melisma build 3) and the
- * syllabic slur pass (melisma build 4) are verbatim what stood at
- * `staff-renderer.ts` 3182 to 3309 at `ba6f064`, wrapped as functions over the
- * renderer's own geometry, to make room under that file's ratchet ceiling
- * without raising it. The tie's direction rule gains one clause for a printed
- * slur that bows below; where no printed slur reaches it, the output is the
- * bytes it was.
- *
  * Everything here returns SVG parts and the ink it adds, so the renderer's
  * `lowestInk` and `highestInk` stay the renderer's.
  */
-import { INK } from './ink';
 import type { AnalyzedScore } from './analysis-types';
 import { arcOutline, slurArcOutline } from './arc-outline';
-import { slurCurve, slurInsets, slurLawSp, slurShapeAt, SLUR_RISE_CAP_SP, SLUR_RISE_PER_H, SLUR_SKEWS } from './slur-curve';
-import { escAttr, slurEndKey, type TieAcross } from './printed-marks';
-import { numeralBox, OVER_INNER, type BracketRec } from './tuplet-bracket';
-import { accidentalClearance, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
+import { INK } from './ink';
 import { hasStem } from './note-values';
+import { escAttr, slurEndKey, type TieAcross } from './printed-marks';
+import { SLUR_RISE_CAP_SP, SLUR_RISE_PER_H, SLUR_SKEWS, slurCurve, slurInsets, slurLawSp, slurShapeAt } from './slur-curve';
+import { accidentalClearance, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
+import { OVER_INNER, numeralBox, type BracketRec } from './tuplet-bracket';
 import type { NoteBase, Pitch, SlurEnd, VocalLineEvent } from './types';
 
 /**
@@ -94,6 +86,45 @@ interface ArcPlaced {
   x: number;
 }
 
+/**
+ * The DRAWN centre thickness of a tie or a slur when no font is loaded, in
+ * stave spaces. A font supplies `tieMidpointThickness` and its three kin, and
+ * `arcOutline` uses those whenever one is loaded; this is the primitive-mode
+ * fallback and nothing else reads it.
+ *
+ * PROVENANCE: the retired `TIE_CENTRE_SP = 0.4`, Dann's eye 2026-08-27 from a
+ * comparison of 0.29, 0.40 and 0.51, and never Gould's. It is 0.2 here, not
+ * 0.4, because 0.4 was the gap between two control points and a quadratic
+ * reaches half way to its control point, so 0.4 sp of control gap has always
+ * drawn 0.2 sp of ink (N.125, measured 2026-09-16). The number that changes is
+ * the units it is stated in, not a pixel on the page.
+ */
+const NO_FONT_ARC_MIDPOINT_SP = 0.2;
+
+/** The drawn thickness of a tie and a slur, from the font (Dann's ruling of 2026-09-16), or the primitive lens where none is loaded. */
+export function arcInkOf(ed: PreparedSmuflFont['engravingDefaults'] | undefined, sp: (v: number) => number): ArcCtx['arcInk'] {
+  /* TIE AND SLUR INK COMES FROM THE FONT. Dann's ruling of 2026-09-16: the
+     thickness of these two shapes is the notation font's business, not ours,
+     and SMuFL states all four numbers. They are DRAWN thicknesses in stave
+     spaces, so `arcOutline` converts them to control points rather than using
+     them as control points. With no font loaded there is nothing to ask, so
+     primitive mode keeps the pointed lens it has always drawn, at the
+     historical weight. */
+  return ed
+    ? {
+        tieMid: sp(ed.tieMidpointThickness),
+        tieEnd: sp(ed.tieEndpointThickness),
+        slurMid: sp(ed.slurMidpointThickness),
+        slurEnd: sp(ed.slurEndpointThickness),
+      }
+    : {
+        tieMid: sp(NO_FONT_ARC_MIDPOINT_SP),
+        tieEnd: 0,
+        slurMid: sp(NO_FONT_ARC_MIDPOINT_SP),
+        slurEnd: 0,
+      };
+}
+
 /** The renderer's geometry that the arc passes read, handed over once. */
 export interface ArcCtx {
   placed: ReadonlyArray<ArcPlaced>;
@@ -130,7 +161,7 @@ interface ArcOut {
 }
 
 /** The derived melisma slur's spans, as the renderer detects them. */
-interface ArcMelismaSpan {
+export interface ArcMelismaSpan {
   startIdx: number;
   endIdx: number;
   id: string;

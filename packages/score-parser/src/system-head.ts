@@ -99,7 +99,7 @@ export function headMeterSignature(
 }
 
 /** A system's head, in the system's own px. */
-interface SystemHead {
+export interface SystemHead {
   /** Where the stave's lines begin. `options.leftMargin`. */
   staveLeft: number;
   clefGlyphName: RequiredGlyphName;

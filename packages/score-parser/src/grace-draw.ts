@@ -9,15 +9,15 @@
  * (SOURCED), the grace slur below, notehead to notehead, one slur per group (SOURCED). Everything else
  * below, the slot gaps, the stroke's angle and length, the slur's depth, is JUDGEMENT.
  *
- * This file holds the arithmetic and the markup so `staff-renderer.ts` (at its ratchet ceiling) only
+ * This file holds the arithmetic and the markup and `draw-note.ts`
  * calls it. The room a group takes (`graceRoom`) is computed here and used by BOTH `layoutColumns`
  * (so `sliceWidth` and the drawing agree) and the draw loop, from the same marks, so the two cannot differ.
  */
 import type { AccidentalDrawn } from './accidental-carry';
-import { INK, STAVE_INK } from './ink';
 import type { GraceNote } from './grace';
-import type { NoteBase } from './types';
+import { INK, STAVE_INK } from './ink';
 import { escAttr } from './printed-marks';
+import type { NoteBase } from './types';
 import { withAttribute } from './with-attribute';
 
 export const GRACE_SCALE = 0.7;
@@ -58,7 +58,7 @@ export function graceRoom(group: readonly GraceNote[], marks: readonly Accidenta
 export type GraceFlag = 'flag8thUp' | 'flag16thUp' | 'flag32ndUp';
 
 /** What the draw loop supplies: positions, markers, and the page's own glyph and ink helpers. */
-interface GraceDraw {
+export interface GraceDraw {
   m: GraceMetrics;
   yFor: (p: GraceNote['pitch']) => number;
   staffTop: number;

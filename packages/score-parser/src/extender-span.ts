@@ -1,6 +1,5 @@
 /**
  * Item 1 of the arrival seam (cloud-lane-88): the print's own mark for a held note, `<extend>`, read in any MusicXML file.
- * Kept out of `musicxml-parser.ts` so that file stays under its ratchet ceiling.
  *
  * THE SPAN IS ADOPTED from `apps/web/src/lib/omr/extend-convention.ts` (`extenderMelismaIds`) rather than redrawn: every sung
  * note after a note whose lyric carries a starting or continuing `<extend>`, up to the next note that carries a syllable, never

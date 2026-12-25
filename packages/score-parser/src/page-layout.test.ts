@@ -8,7 +8,7 @@ import { analyzeScore } from './overlay-engine';
 import { pitchToHz } from './pitch';
 import { demoProfile, demoResolver, demoScore } from './demo-fixture';
 import { LAST_SYSTEM_JUSTIFY_FILL, MAX_SYSTEM_GAP_FACTOR, paginateScore, sliceScore, sliceWidth } from './page-layout';
-import { BAR_NUMBER } from './staff-renderer';
+import { BAR_NUMBER } from './draw-head';
 import type { AnalyzedScore, VoiceProfileSnapshot } from './analysis-types';
 import type { ParsedScore, Pitch, VocalLineEvent } from './types';
 import { scoreWith } from './empty-score.test-support';
