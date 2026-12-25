@@ -11,6 +11,16 @@
 
 /* ── The GUIDE ───────────────────────────────────────────── */
 
+/* A question heads each part of the GUIDE, as large as a landmark. */
+.main-content.tab-guide .reading-inner h4 {
+	font-family: var(--font-serif);
+	font-size: var(--text-5);
+	font-weight: 500;
+	color: var(--ink-primary);
+	margin-top: 3rem;
+	margin-bottom: 0.75rem;
+	line-height: 1.35;
+}
 
 /* The opening: one deep block, then the numbered QuickStart rows on cream, divided by hairlines. */
 .reading-paper .reading-inner .screen-home h2.home-label {
@@ -19,7 +29,7 @@
 	font-weight: 700;
 	letter-spacing: 0.16em;
 	line-height: 1.4;
-	color: var(--ink-secondary);
+	color: var(--ink-primary);
 	margin: 2.5rem 0 0.75rem 0;
 }
 .reading-paper .reading-inner ol.home-rows,

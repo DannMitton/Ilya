@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './learn-content.css';
 	import { onMount } from 'svelte';
 	import type { Language } from '$lib/i18n';
 	import CursiveGlyph from './CursiveGlyph.svelte'; import ReadingFind from './ReadingFind.svelte'; import LearnStressMap from './LearnStressMap.svelte';
