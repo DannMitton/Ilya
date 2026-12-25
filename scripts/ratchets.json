@@ -11,7 +11,7 @@
     "apps/web/src/lib/score/Loupe.svelte": 2954,
     "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 2088,
     "packages/phonology/src/engine.ts": 70,
-    "apps/web/src/lib/voice/CalibrationWizard.svelte": 1033,
+    "apps/web/src/lib/voice/CalibrationWizard.svelte": 932,
     "apps/web/src/lib/components/Drawer/Drawer.svelte": 1923,
     "apps/web/src/lib/melody/MarkupPane.svelte": 1071,
     "apps/web/src/lib/score/pairings.ts": 37,
@@ -21,7 +21,7 @@
     "packages/score-parser/src/mnx-parser.ts": 300,
     "packages/score-parser/src/musicxml-parser.ts": 350,
     "apps/web/src/lib/pipeline.ts": 350,
-    "scripts/build-dictionary.ts": 1256
+    "scripts/build-dictionary.ts": 1220
   },
   "importRules": [
     {
