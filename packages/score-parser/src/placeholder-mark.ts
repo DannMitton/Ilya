@@ -28,6 +28,7 @@
  *
  * Kept out of `staff-renderer.ts`, which stands at its size ceiling.
  */
+import { round2 } from './round2';
 
 /** The dash of a stroked mark: long enough to read as a dash at stave size. */
 export const PLACEHOLDER_DASH = '3 2';
@@ -60,7 +61,6 @@ export function rotatedEllipseHeight(rx: number, ry: number, deg: number): numbe
   return 2 * Math.hypot(rx * Math.sin(t), ry * Math.cos(t));
 }
 
-const round2 = (v: number): number => Math.round(v * 100) / 100;
 
 /** `markup` as drawn when `placeholder` holds, else unchanged. */
 export function placeholderMark(placeholder: boolean | undefined, markup: string, how: PlaceholderStyle): string {

@@ -44,6 +44,7 @@
  * editable bindings.
  */
 
+import { round2 } from './round2';
 import { INK, IPA_INK, STAVE_INK } from './ink';
 import { closingBarlineStrokes, closingBarlineStrokeX } from './barline-geometry';
 import type { Fraction, NoteBase, ParsedScore, Pitch, TimeSignature, VocalLineEvent } from './types';
@@ -360,9 +361,6 @@ const MIDDLE_LINE: Record<RenderClef, number> = {
 };
 
 /** Two decimals, the file's rounding for every coordinate it prints. */
-function round2px(v: number): number {
-  return Math.round(v * 100) / 100;
-}
 
 /** The notehead glyph a duration takes: open for half and longer, filled otherwise. */
 export function headNameOf(base: NoteBase): RequiredGlyphName {
@@ -1062,7 +1060,7 @@ export function inkMetrics(options: StaffRenderOptions = {}): InkMetrics {
     lineGap,
     sp,
     headHalfW,
-    ledgerHalf: (base) => (smufl ? round2px(headHalfW(base) + sp(ed!.legerLineExtension)) : 11),
+    ledgerHalf: (base) => (smufl ? round2(headHalfW(base) + sp(ed!.legerLineExtension)) : 11),
     restHalfW: (base) => (smufl ? sp(smufl.glyph(REST_SMUFL[base]).widthSp / 2) : 5),
     accidentalW,
     parensW: (alter) => {
@@ -1078,7 +1076,7 @@ export function inkMetrics(options: StaffRenderOptions = {}): InkMetrics {
     dotW: smufl ? sp(smufl.glyph('augmentationDot').widthSp) : sp(0.4),
     dotClear: sp(0.5),
     // Twice a two-decimal HALF-width, so the unit's centre and both edges stay on the file's two-decimal grid.
-    turningHeadW: 2 * round2px(((smufl ? sp(smufl.glyph('noteheadBlack').widthSp) : 12.4) * TURNING_HEAD_SCALE) / 2),
+    turningHeadW: 2 * round2(((smufl ? sp(smufl.glyph('noteheadBlack').widthSp) : 12.4) * TURNING_HEAD_SCALE) / 2),
     turningAccW: (alter) => {
       if (smufl) {
         const name = ACCIDENTAL_SMUFL[alter];
@@ -1576,7 +1574,6 @@ export function renderAnalyzedStaff(
   // ── SMuFL metrics (undefined in primitive mode) ──
   const glyphSize = smuflFontSizePx(o.lineGap);
   const sp = (v: number): number => v * o.lineGap;
-  const round2 = (v: number): number => Math.round(v * 100) / 100;
   /** Glyph text at a horizontal CENTRE (or left origin when anchorLeft). */
   const glyphAt = (name: RequiredGlyphName, x: number, y: number, fill: string, anchorLeft = false, scale = 1): string => {
     const g = smufl!.glyph(name);

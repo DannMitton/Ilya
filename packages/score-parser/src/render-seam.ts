@@ -17,6 +17,7 @@
  * held bar up by its source index); a system of later-pass bars only carries
  * `data-verse-system`, with printed indices.
  */
+import { round2 } from './round2';
 import type { RenderBar } from './render-score';
 import { BAR_NUMBER, CYR_FONT_FAMILY, CYR_FONT_SIZE } from './staff-renderer';
 import { escAttr, escText } from './printed-marks';
@@ -60,7 +61,6 @@ export interface SeamText {
 }
 
 const esc = (t: string): string => escText(t).replace(/"/g, '&quot;'); // the two text sites keep their bytes: they have always escaped `"`
-const round2 = (v: number): number => Math.round(v * 100) / 100;
 /** An upper bound on an italic serif string's width in em per character, so the tag never passes the left edge. JUDGEMENT; e2e measures the real ink. */
 const EM_PER_CHAR = 0.62;
 

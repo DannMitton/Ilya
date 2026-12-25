@@ -19,6 +19,7 @@
  * practice for vocal scores.
  */
 
+import { round2 } from './round2';
 import type { ParsedScore } from './types';
 import type { AnalyzedScore } from './analysis-types';
 import {
@@ -86,7 +87,6 @@ export const MAX_SYSTEM_GAP_FACTOR = 2;
 // N.104, when a system gained a second kind of column). N.139 does the same for
 // the head: `systemHead` says where the first column stands, and both call it.
 /** Vertical justification produces fractional offsets; keep the SVG tidy. */
-const round2 = (v: number): number => Math.round(v * 100) / 100;
 
 export interface SystemSlice {
   /** Measure range in ORIGINAL indices, inclusive. */

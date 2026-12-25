@@ -4,11 +4,9 @@
  * ratchet ceiling without raising it. A move, not a change.
  */
 
+import { round2 } from './round2';
 import { slurControls, SLUR_RISE_PER_H } from './slur-curve';
 
-function round2px(v: number): number {
-  return Math.round(v * 100) / 100;
-}
 
 /**
  * One tapered arc, outlined and filled: the shape both ties and slurs draw.
@@ -54,12 +52,12 @@ export function arcOutline(
   endThick: number,
 ): string {
   const sgn = Math.sign(depth) || 1;
-  const mid = round2px((x1 + x2) / 2);
+  const mid = round2((x1 + x2) / 2);
   const inner = y + depth - sgn * (2 * midThick - endThick);
-  const back = round2px(y - sgn * endThick);
-  const out = `M${round2px(x1)} ${round2px(y)} Q ${mid} ${round2px(y + depth)} ${round2px(x2)} ${round2px(y)}`;
-  const ret = `Q ${mid} ${round2px(inner)} ${round2px(x1)} ${back} Z`;
-  return endThick === 0 ? `${out} ${ret}` : `${out} L ${round2px(x2)} ${back} ${ret}`;
+  const back = round2(y - sgn * endThick);
+  const out = `M${round2(x1)} ${round2(y)} Q ${mid} ${round2(y + depth)} ${round2(x2)} ${round2(y)}`;
+  const ret = `Q ${mid} ${round2(inner)} ${round2(x1)} ${back} Z`;
+  return endThick === 0 ? `${out} ${ret}` : `${out} L ${round2(x2)} ${back} ${ret}`;
 }
 
 /**
@@ -93,9 +91,9 @@ export function slurArcOutline(
   const sgn = Math.sign(h) || 1;
   const [ax, ay, bx, by] = slurControls({ x1, y1, x2, y2, h, skew });
   const k = endThick + (midThick - endThick) / SLUR_RISE_PER_H;
-  const back1 = round2px(y1 - sgn * endThick);
-  const back2 = round2px(y2 - sgn * endThick);
-  const r = round2px;
+  const back1 = round2(y1 - sgn * endThick);
+  const back2 = round2(y2 - sgn * endThick);
+  const r = round2;
   const out = `M${r(x1)} ${r(y1)} C ${r(ax)} ${r(ay)} ${r(bx)} ${r(by)} ${r(x2)} ${r(y2)}`;
   const ret = `C ${r(bx)} ${r(by - sgn * k)} ${r(ax)} ${r(ay - sgn * k)} ${r(x1)} ${back1} Z`;
   return endThick === 0 ? `${out} ${ret}` : `${out} L ${r(x2)} ${back2} ${ret}`;

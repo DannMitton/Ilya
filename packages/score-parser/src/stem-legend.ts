@@ -16,6 +16,7 @@
  * renderer's do.
  */
 
+import { round2 } from './round2';
 import { INK } from './ink';
 import { headNameOf, inkMetrics, STEM_LENGTH_SP, TURNING_COLOUR, TURNING_HEAD_SCALE, type StaffRenderOptions } from './staff-renderer';
 import { placeholderMark, rotatedEllipseHeight } from './placeholder-mark';
@@ -40,7 +41,6 @@ const NOTE_SPACING_SP = 2.6;
 /** The staff-space the legend is drawn at, in px (the stave's own is 12). */
 export const STEM_LEGEND_LINE_GAP = 3.5;
 
-const round2 = (v: number): number => Math.round(v * 100) / 100;
 
 /**
  * The four notes of the capture, in its order: two beamed eighths, a quarter,

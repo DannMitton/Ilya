@@ -25,6 +25,7 @@
  * the mark between the notehead and the slur. Every number below that carries no
  * rule is JUDGEMENT, marked so.
  */
+import { round2 } from './round2';
 import { INK } from './ink';
 import type { Articulation, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { PreparedSmuflFont, RequiredGlyphName, SmuflGlyphMetrics } from './smufl-metadata';
@@ -171,7 +172,6 @@ export interface MarkingsResult {
 export function drawMarkings(c: MarkingsContext): MarkingsResult {
   const out: MarkingsResult = { parts: [], top: new Map(), bottom: new Map(), lowest: -Infinity, highest: Infinity };
   const sp = (v: number): number => v * c.lineGap;
-  const r2 = (v: number): number => Math.round(v * 100) / 100;
   const staffTop = c.staffMidY - 2 * c.lineGap;
   const staffBottom = c.staffMidY + 2 * c.lineGap;
   const tol = sp(SNAP_TOL_SP);
@@ -204,7 +204,7 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
     const top = bottom - inkH;
     const baseline = bottom + sp(g.bBoxSW[1]);
     const x = cx - sp((g.bBoxSW[0] + g.bBoxNE[0]) / 2);
-    return { name, kind, x: r2(x), y: r2(baseline), top, bottom };
+    return { name, kind, x: round2(x), y: round2(baseline), top, bottom };
   };
 
   /** The band from the top line's ink to the bottom line's ink. */
@@ -214,7 +214,7 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
   /** A laid mark moved outward (in `dir`) by `dy` px. */
   const shift = (l: Laid, dy: number): Laid => {
     if (dy === 0) return l;
-    return { ...l, y: r2(l.y + dy), top: l.top + dy, bottom: l.bottom + dy };
+    return { ...l, y: round2(l.y + dy), top: l.top + dy, bottom: l.bottom + dy };
   };
 
   /**

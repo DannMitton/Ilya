@@ -11,6 +11,7 @@
  * the thick stroke and the half space before it to the thin one, so the
  * H-bar's inset was spent inside the barline.
  */
+import { round2 } from './round2';
 
 /** The weights, in px, a closing barline is drawn with. */
 export interface ClosingBarlineWeights {
@@ -34,11 +35,10 @@ export interface BarlineStroke {
  * all, so the rest cannot be bounded by a line that is drawn elsewhere.
  */
 export function closingBarlineStrokes(contentRight: number, finalBarline: boolean, t: ClosingBarlineWeights): BarlineStroke[] {
-  const r = (v: number): number => Math.round(v * 100) / 100;
-  if (!finalBarline) return [{ x: r(contentRight - t.thin / 2), weight: t.thin }];
-  const thickX = r(contentRight - t.thick / 2);
+  if (!finalBarline) return [{ x: round2(contentRight - t.thin / 2), weight: t.thin }];
+  const thickX = round2(contentRight - t.thick / 2);
   return [
-    { x: r(thickX - t.halfSpace - t.thick / 2), weight: t.thin },
+    { x: round2(thickX - t.halfSpace - t.thick / 2), weight: t.thin },
     { x: thickX, weight: t.thick },
   ];
 }
