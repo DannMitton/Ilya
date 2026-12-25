@@ -51,6 +51,7 @@
  * `adjectival-stage-hard`.
  */
 
+import type { PlacedLogEntry } from './log-entry';
 import { MODERN_VOWEL_LETTERS } from '@ilya/dictionary';
 import { prefixBoundary, type PrefixBoundary } from './prefix-boundary';
 
@@ -287,13 +288,6 @@ export function softAt(map: PalMap, i: number): boolean {
 }
 
 /** The fields of a transcription-log consonant entry that `annotatePalatalization` fills. */
-interface LogEntryLike {
-  char: string;
-  ipa: string;
-  position?: number;
-  features: Record<string, any>;
-}
-
 /**
  * Fill `trigger`, `baseIpa`, and (for look-alike roots) `word`, `look`, `root`
  * on the consonant entries of a word's log, so that the comment can name the
@@ -302,13 +296,13 @@ interface LogEntryLike {
  * regressive reason or a limit that held.
  */
 export function annotatePalatalization(
-  log: LogEntryLike[],
+  log: PlacedLogEntry[],
   word: string,
   map: PalMap,
   baseOf: (ch: string) => string,
 ): void {
   const chars = [...word];
-  const byPos = new Map<number, LogEntryLike>();
+  const byPos = new Map<number, PlacedLogEntry>();
   for (const e of log) if (e.features?.type === 'consonant' && e.position !== undefined) byPos.set(e.position, e);
   for (const e of byPos.values()) {
     const pos = e.position as number;

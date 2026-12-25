@@ -18,7 +18,7 @@ import {
 } from '@ilya/phonology';
 import type {
   EngineConfig,
-  TranscriptionResult,
+  TranscriptionLogEntry, TranscriptionResult,
   SyllableData,
   ProcliticPosition,
 } from '@ilya/phonology';
@@ -132,7 +132,7 @@ interface TranscribedWord {
   engineResult: TranscriptionResult;
   syllables: SyllableData[];
   ipaUnderlying: string;
-  transcriptionLog: any[];
+  transcriptionLog: TranscriptionLogEntry[];
   /** Placeholder until GraysonEngine.applyCrossWordAssimilation() runs; that
    * call unconditionally overwrites this with ipaUnderlying before anything
    * else in the pipeline reads it, so the placeholder itself is never observed. */

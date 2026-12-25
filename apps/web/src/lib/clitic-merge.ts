@@ -1,6 +1,6 @@
 /**
  * Clitic display merging, lifted out of `pipeline.ts` (row 139) so the file stays under its
- * ratchet. It imports nothing from the engine: `pipeline.ts` is the one file that does.
+ * ratchet. It imports one type from the engine and no code.
  *
  * Runs after cross-word assimilation and after each word's own IPA is built. A clitic's
  * display becomes an arrow and its IPA is merged into its host, so every word's `ipaDisplay`
@@ -8,6 +8,7 @@
  */
 
 import { isModernVowelLetter } from '@ilya/dictionary';
+import type { TranscriptionLogEntry } from '@ilya/phonology';
 import { applyReconstitution } from './reconstitution';
 import { SYNTACTIC_BREAK } from './syntactic-break';
 
@@ -33,7 +34,7 @@ export interface CliticMergeWord {
   isEnclitic: boolean;
   isVowellessClitic?: boolean;
   syntacticBreak?: boolean;
-  transcriptionLog: any[];
+  transcriptionLog: TranscriptionLogEntry[];
   ipaContent?: string;
   ipaDisplay?: string;
   ipaReconstituted?: string;

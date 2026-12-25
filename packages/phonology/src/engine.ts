@@ -16,6 +16,8 @@ import { applyCrossWordAssimilation, getFinalConsonant, getInitialConsonant } fr
 import { applyFinalDevoicing, applyRegressiveVoicing, parseIPASegments, voicedToVoiceless, voicelessToVoiced } from './word-voicing';
 import { settleVoicingAgents } from './voicing-agent';
 import { isBog } from './voicing-rule2';
+import type { TranscriptionLogEntry } from './log-entry';
+export type { TranscriptionLogEntry } from './log-entry';
 import { NO_STRESS, UNKNOWN_STRESS } from './stress-values';
 import { lexicalSoftIndices } from './lexical-palatalization';
 import { lexicalSoftRIndices } from './lexical-r';
@@ -68,18 +70,6 @@ export interface SyllableData {
   cyrillic: string;
   ipa: string;
   isStressed: boolean;
-}
-
-/** Per-character transcription log entry (for Phoneme Ribbon) */
-export interface TranscriptionLogEntry {
-  char: string;
-  ipa: string;
-  features: {
-    type: 'vowel' | 'consonant' | 'sign' | 'glide' | 'cluster';
-    [key: string]: any;
-  };
-  syllableIndex: number;
-  position: number;
 }
 
 /** Full transcription result from the engine */
