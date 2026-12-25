@@ -152,7 +152,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		line-height: 1.45;
-		color: #78716c;
+		color: var(--ink-tertiary);
 	}
 
 	/* ── Sage hairline ─────────────────────────────────────── */
@@ -246,7 +246,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		line-height: 1.4;
-		color: #78716c;
+		color: var(--ink-tertiary);
 	}
 
 	/* N.73 portrait C, ruled by Dann 2026-08-18, retires the N.45 footer

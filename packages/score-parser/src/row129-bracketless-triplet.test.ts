@@ -10,7 +10,7 @@ import { parseXml } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { prepareSmuflFont } from './smufl-metadata';
 import { renderAnalyzedStaff } from './staff-renderer';
-import { numeralBox } from './tuplet-bracket';
+import { numeralBox, tupletGroups } from './tuplet-bracket';
 import { slurPaths, slurYAt } from './slur-path.test-support';
 
 const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
@@ -120,5 +120,80 @@ describe('row 129: the slur has only the numeral to clear', () => {
 		const g = groups(svg)[1];
 		expect(g.lines).toBe(0);
 		expect(g.x).toBeCloseTo(560.72, 1);
+	});
+});
+
+describe('a duplet printed 2 whose ratio is 4:3 (two halves for three quarters, lane 195)', () => {
+	it('is drawn as one group of two notes under a 2', async () => {
+		const tm = '<time-modification><actual-notes>4</actual-notes><normal-notes>3</normal-notes><normal-type>quarter</normal-type></time-modification>';
+		const two = '<tuplet><tuplet-actual><tuplet-number>2</tuplet-number></tuplet-actual></tuplet>';
+		const g = groups(await render(doc(note('E', 4, 'half', 36, tm, two) + note('E', 4, 'half', 36, tm, two) + '<note><rest/><duration>24</duration><type>quarter</type></note>')));
+		expect(g.map((x) => x.n)).toEqual([2]);
+	});
+});
+
+describe('a group under a number is told by its time, not by a count of notes (lane 195)', () => {
+	/** `q` a quarter, `h` a half, `e` an eighth, `s` a sixteenth, all under 3:2; the groups as their letters. */
+	const BASE: Record<string, string> = { h: 'half', q: 'quarter', e: 'eighth', s: '16th' };
+	const split = (line: string, actual = 3, normal = 2, normalType?: string) =>
+		tupletGroups([...line].map((c) => ({ c, ev: { measureIndex: 0, duration: { base: BASE[c], dots: 0, tuplet: { actualNotes: actual, normalNotes: normal, normalType: normalType ?? BASE[c] } } } }))).map((g) => g.map((p) => p.c).join(''));
+
+	it('groups the bars of Sunless 3 as they are printed', () => {
+		expect(split('hqhq')).toEqual(['hq', 'hq']); // bar 17
+		expect(split('hqqeeq')).toEqual(['hq', 'qeeq']); // bar 20
+		expect(split('qeeqqqq')).toEqual(['qeeq', 'qqq']); // bar 23
+		expect(split('qqqhess')).toEqual(['qqq', 'hess']); // bar 24
+		expect(split('eeeeeeeeeqe')).toEqual(['eee', 'eee', 'eee', 'qe']); // bar 32
+		expect(split('eeeqeeeeqe')).toEqual(['eee', 'qe', 'eee', 'qe']); // bar 34
+	});
+
+	it('groups by the value the file names, keeps a quadruplet whole, and divides mixed values', () => {
+		expect(split('hh', 4, 3, 'quarter')).toEqual(['hh']);
+		expect(split('eeeeeeee', 4, 3)).toEqual(['eeee', 'eeee']);
+		expect(split('qqqeee')).toEqual(['qqq', 'eee']);
+		expect(split('qe', 3, 2, 'eighth')).toEqual(['qe']);
+		expect(split('eeeee')).toEqual(['eee', 'ee']);
+	});
+
+	it('draws a triplet inside a triplet: a bracketed 3 over a bare 3, and the inner beam stops between them (Mussorgsky, «Где ты, звёздочка?», bar 5)', async () => {
+		const outer = `<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes><normal-type>eighth</normal-type></time-modification>`;
+		const side = (step: string) => note(step, 4, '16th', 4, outer);
+		// Durations in thirds of a division are not whole, so the inner notes run in 72 divisions to the quarter.
+		const inner = (step: string) => note(step, 4, '16th', 8, trip(9, 4), '<tuplet><tuplet-actual><tuplet-number>3</tuplet-number></tuplet-actual></tuplet>');
+		const seven = [side('B'), side('B'), inner('B'), inner('B'), inner('B'), side('A'), side('B')].join('').replace(/<duration>4</g, '<duration>12<');
+		const svg = await render(doc(seven + '<note><rest/><duration>216</duration><type>half</type><dot/></note>').replace('<divisions>24<', '<divisions>72<'));
+		const [low, high] = groups(svg).sort((a, b) => b.y - a.y);
+		expect([low.n, low.lines, high.n, high.lines]).toEqual([3, 0, 3, 4]);
+		expect(low.y - high.y).toBeGreaterThanOrEqual(11);
+		expect((svg.match(/data-beam-level="1"/g) ?? []).length).toBe(1);
+		expect((svg.match(/data-beam-level="2"/g) ?? []).length).toBe(3);
+	});
+
+	it('draws one 3 over a half and a quarter, and the dot of a dotted rest', async () => {
+		const pair = note('B', 4, 'half', 32, T3) + note('B', 4, 'quarter', 16, T3);
+		expect(groups(await render(doc(pair + pair))).map((x) => x.n)).toEqual([3, 3]);
+		const dot = String.fromCodePoint(0xe1e7);
+		const rest = (d: string) => doc(note('G', 4, 'quarter', 24) + `<note><rest/><duration>72</duration><type>half</type>${d}</note>`);
+		const count = (svg: string) => svg.split(dot).length - 1 + (svg.match(/&#xE1E7;/gi) ?? []).length;
+		expect(count(await render(rest('<dot/>')))).toBe(1);
+		expect(count(await render(rest('')))).toBe(0);
+	});
+
+	it('draws a slur outside the one it encloses, at the end they share and over all of it (Mussorgsky, «Где ты, звёздочка?», bars 6 and 8)', async () => {
+		const end = (n: number, type: string) => `<slur number="${n}" type="${type}"/>`;
+		const line = (marks: string[]) => doc(['F', 'E', 'F', 'E'].map((step, i) => note(step, 5, 'quarter', 24, '', marks[i])).join(''));
+		for (const marks of [
+			[end(2, 'start'), '', end(1, 'start'), end(1, 'stop') + end(2, 'stop')],
+			[end(1, 'start') + end(2, 'start'), '', end(1, 'stop'), end(2, 'stop')],
+		]) {
+			const both = slurPaths(await render(line(marks))).sort((a, b) => b.x2 - b.x1 - (a.x2 - a.x1));
+			expect(both).toHaveLength(2);
+			const [outer, inner] = both;
+			for (const t of [0.02, 0.25, 0.5, 0.75, 0.98]) {
+				const x = inner.x1 + (inner.x2 - inner.x1) * t;
+				if (x <= outer.x1 || x >= outer.x2) continue;
+				expect(slurYAt(inner, x) - slurYAt(outer, x)).toBeGreaterThan(2);
+			}
+		}
 	});
 });

@@ -9,12 +9,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { extenderArm, looksOn, scanStamp } from './underlay-switch';
-import { PAGE_INK, READER_STAMP, UNDERLAY_READER } from './stamp';
+import { BAR_READER, PAGE_INK, READER_STAMP, UNDERLAY_READER } from './stamp';
 import { isCurrent, restoreScan } from './restore';
 import type { OmrReadResult } from './homr-reader';
 
 /** The stamp every scan stored before step 8a carries: the homr reader alone. */
-const HOMR_ONLY = READER_STAMP.replace(`+${UNDERLAY_READER}+${PAGE_INK}`, '');
+const HOMR_ONLY = READER_STAMP.replace(`+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`, '');
 
 describe('extenderArm (row 181 step 8a)', () => {
 	it('is off unless the address says ?extender=a or ?extender=b', () => {
@@ -37,7 +37,7 @@ describe('looksOn (row 181: the measure switch for the second look)', () => {
 describe('scanStamp', () => {
 	it('is the one stamp, naming both readers, whatever the address says', () => {
 		expect(scanStamp()).toBe(READER_STAMP);
-		expect(scanStamp()).toBe(`${HOMR_ONLY}+${UNDERLAY_READER}+${PAGE_INK}`);
+		expect(scanStamp()).toBe(`${HOMR_ONLY}+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`);
 		expect(HOMR_ONLY).not.toBe(READER_STAMP);
 	});
 });
@@ -59,8 +59,8 @@ describe('a stored reading, met by the reader that always reads the words', () =
 		expect(r.ok && r.reading?.stamp).toBe(READER_STAMP);
 	});
 
-	it.each(['underlay@0', 'underlay@1', 'underlay@2', 'underlay@3', 'underlay@4', 'underlay@5', 'underlay@6', 'underlay@7'])('is read again when it was kept under %s', async (old) => {
-		expect(UNDERLAY_READER).toBe('underlay@8');
+	it.each(['underlay@0', 'underlay@1', 'underlay@2', 'underlay@3', 'underlay@4', 'underlay@5', 'underlay@6', 'underlay@7', 'underlay@8'])('is read again when it was kept under %s', async (old) => {
+		expect(UNDERLAY_READER).toBe('underlay@9');
 		const before = kept(`${HOMR_ONLY}+${old}`);
 		expect(isCurrent(before)).toBe(false);
 		const r = await restoreScan(new File([], 'a.pdf'), 'pdf', before, read);

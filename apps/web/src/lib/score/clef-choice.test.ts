@@ -185,3 +185,19 @@ describe('lane 180: a man\'s voice type with no range reads a plain treble line 
 		expect(ui.labelKey('as-written')).toBe('octave.toAsWritten');
 	});
 });
+
+describe('« Read for your range » needs a range (lane 201, fault 12)', () => {
+	it('is not offered to a singer who gave neither a range nor a voice type that asks for the octave', () => {
+		for (const stored of ['bass', 'ottava', 'as-written'] as const) {
+			for (const type of [undefined, 'soprano', 'not-sure']) {
+				const { options, current } = clefOptions(song(TREBLE), undefined, stored, type);
+				expect(options, `${stored}, ${type}`).not.toContain('range');
+				expect(options).toContain(current);
+			}
+		}
+	});
+	it('is offered once there is a range, or a voice type that reads the line lower', () => {
+		expect(clefOptions(song(TREBLE), HIGH_RANGE, 'bass').options).toContain('range');
+		expect(clefOptions(song(TREBLE), undefined, 'bass', 'baritone').options).toContain('range');
+	});
+});

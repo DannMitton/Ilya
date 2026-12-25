@@ -103,6 +103,6 @@
 	.apply, .cancel { appearance: none; min-height: 44px; min-width: 44px; padding: 0 0.75rem; box-sizing: border-box; border: 1px solid var(--lavender); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: var(--text-2); cursor: pointer; }
 	.apply { background: var(--lavender-jewel); color: #fff; }
 	.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-	.apply:focus-visible, .cancel:focus-visible, .field select:focus-visible { outline: 2px solid var(--lavender); outline-offset: 2px; }
+	.apply:focus-visible, .cancel:focus-visible, .field select:focus-visible { outline: 2px solid var(--lavender-ink); outline-offset: 2px; }
 	@media print { .ks-overlay { display: none; } }
 </style>

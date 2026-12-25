@@ -16,7 +16,7 @@
  */
 import { announced } from './channel';
 import type { Library } from './library';
-import type { FailureReason, Outcome, SongRecord } from './types';
+import type { FailureReason, NamedBy, Outcome, SongRecord } from './types';
 import { emptySongRecord, mustNotWrite } from './types';
 import type { PluralStore, SongSummary } from './driver';
 import { GLUED_MARK } from '../text/break-glue';
@@ -43,13 +43,11 @@ import { GLUED_MARK } from '../text/break-glue';
  * Nothing keys on this. It is for human eyes, and the singer may edit it.
  */
 export function proposeName(record: SongRecord): string {
-	const composer = record.metadata.composer.trim();
-	const title = record.metadata.title.trim();
-	if (composer && title) return `${composer}, ${title}`;
-	if (title) return title;
-	if (composer) return composer;
-	return nameTail(record.source?.fileName ?? '', record.publishedPoem ?? '', record.poem);
+	return fromPiece(record) || nameTail(record.source?.fileName ?? '', record.publishedPoem ?? '', record.poem);
 }
+
+/** Composer and title, whichever of them the singer has given. */
+const fromPiece = ({ metadata }: SongRecord): string => [metadata.composer.trim(), metadata.title.trim()].filter(Boolean).join(', ');
 
 /**
  * The tail of `proposeName`'s chain, as its own function so a page's name (row 137, `page-name.ts`) draws on the same
@@ -60,8 +58,11 @@ export function nameTail(fileName: string, publishedPoem: string, poem: string):
 	if (fromFile) return fromFile;
 	// N.135 stage 3, DESK DEFAULT: the poet's text names an unnamed song before the sung words do.
 	// Row 139: Poem is not ruled for a typed #, so a title ignores it as it ignores punctuation.
-	return (publishedPoem.trim() ? publishedPoem : poem).replace(GLUED_MARK, '').trim().split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
+	return (publishedPoem.trim() ? publishedPoem : poem).replace(GLUED_MARK, '').trim().split(/\s+/).filter(Boolean).slice(0, 4).join(' ').replace(LEADS_ON, '');
 }
+
+/** What leads on to words the name does not have: a comma, a semicolon, a colon, or a dash at its end. A «?», a «!», and an ellipsis stay. */
+const LEADS_ON = /[\s,;:\u2010-\u2015-]+$/u;
 
 /**
  * A file name with its last extension removed and whitespace trimmed, or the
@@ -182,20 +183,63 @@ export function libraryRows(
 	return toRows(live, untitled);
 }
 
+/** `base`, numbered where another song has it. A song never collides with itself. */
+const untaken = (base: string, id: string, others: readonly SongSummary[]): string =>
+	uniqueName(base, new Set(others.filter((song) => song.id !== id).map((song) => song.name)));
+
+type Source = Exclude<NamedBy['by'], 'singer'>;
+const SOURCES: readonly Source[] = ['piece', 'file', 'poem'];
+
+const proposals: Record<Source, (record: SongRecord) => string> = {
+	piece: fromPiece,
+	file: (record) => fileBaseName(record.source?.fileName ?? ''),
+	poem: (record) => nameTail('', record.publishedPoem ?? '', record.poem),
+};
+
+/** Whether Ilya gave the song the name it has. */
+export const isIlyasName = ({ name, namedBy }: Pick<SongRecord, 'name' | 'namedBy'>): boolean =>
+	namedBy !== undefined && namedBy.name === name && namedBy.by !== 'singer';
+
+/** The two fields of a name the singer chose. */
+export const chosenName = (name: string): Required<Pick<SongRecord, 'name' | 'namedBy'>> => ({ name, namedBy: { name, by: 'singer' } });
+
 /**
- * The name a song takes the FIRST time it has anything to be named after, or
- * the empty string while it still has nothing.
+ * The new name for a song after the singer's material changed, or null where it keeps the one it has.
  *
- * Design §2.3 layer 3, both halves in one place: what the name is built from,
- * and the numeral appended when another song already has it.
+ * A song with no name takes its first. After that A NAME ILYA GAVE FOLLOWS WHAT IT WAS BUILT FROM, because a poem or a title typed by
+ * hand arrives one letter at a time: written once and left alone, the name of «На заре ты её не буди» was «Н». It follows its own
+ * source only, so a title typed later does not take the poem's name away, and a poem that is cleared leaves the name standing. The
+ * record says who gave the name, so a page closed in the middle of the first words goes on from there.
+ *
+ * A NAME THE SINGER CHOSE IS NEVER TOUCHED, nor one that nobody can say who gave.
  */
-export function nameFor(record: SongRecord, others: readonly SongSummary[]): string {
-	const proposed = proposeName(record);
-	if (proposed === '') return '';
-	return uniqueName(
-		proposed,
-		new Set(others.filter((song) => song.id !== record.id).map((song) => song.name)),
-	);
+export function followName(record: SongRecord, others: readonly SongSummary[]): NamedBy | null {
+	if (record.name !== '' && !isIlyasName(record)) return null;
+	const by = record.name === '' ? SOURCES.find((source) => proposals[source](record) !== '') : (record.namedBy?.by as Source);
+	const base = by ? proposals[by](record) : '';
+	const name = untaken(base, record.id, others);
+	return by && base !== '' && name !== record.name ? { by, name } : null;
+}
+
+/** A name that is one letter, with or without the numeral `uniqueName` appends. */
+const ONE_LETTER = /^\p{L}(?: \(\d+\))?$/u;
+
+export const isOneLetterName = (name: string): boolean => ONE_LETTER.test(name);
+
+/**
+ * A song that its first typed letter named, with its whole name; any other song as it came. For songs kept or exported before
+ * `followName`: the one repair `openLibrary` makes, and a binder's songs as they come in. Only a letter that begins the song's own
+ * title, file name, or poem is touched, and never one that somebody is known to have given.
+ */
+export function withWholeName(record: SongRecord, others: readonly SongSummary[]): SongRecord {
+	if (!isOneLetterName(record.name) || record.namedBy?.name === record.name) return record;
+	const [letter] = record.name;
+	const title = record.metadata.title.trim();
+	const grown = (words: string): boolean => words !== letter && words.startsWith(letter);
+	const by = SOURCES.find((source) => grown(proposals[source](record)) || (source === 'piece' && grown(title)));
+	if (!by) return record;
+	const name = untaken(proposals[by](record), record.id, others);
+	return { ...record, name, namedBy: { name, by } };
 }
 
 /* ── The six operations ─────────────────────────────────────────── */
@@ -256,7 +300,7 @@ export async function renameSong(library: Library, id: string, name: string): Pr
 	if (mustNotWrite(loaded.reason)) {
 		return { ok: false, reason: loaded.reason };
 	}
-	return announced(id, library.save({ ...loaded.record, id, name }));
+	return announced(id, library.save({ ...loaded.record, id, ...chosenName(name) }));
 }
 
 /** Remove a song and its bytes together, or neither (design §2.1). */

@@ -82,7 +82,7 @@ describe.each(['en', 'fr'] as const)('the Glyph Table in %s', (language) => {
 	it('shows the null mark in the cursive cell of each capital that has no file', () => {
 		const rows = h.split(/<tr\b/).filter((r) => r.includes('gt-sans-obl'));
 		for (const capital of noCapital) {
-			const row = rows.find((r) => r.includes(`<td class="gt-cell gt-sans-obl">${capital}</td>`));
+			const row = rows.find((r) => r.includes(`<td class="gt-cell gt-sans-obl"><span lang="ru">${capital}</span></td>`));
 			expect(row, capital).toBeDefined();
 			const cursive = row!.match(/<td class="gt-cell gt-cursive[^"]*">.*?<\/td>/gs)!;
 			expect(cursive).toHaveLength(2);

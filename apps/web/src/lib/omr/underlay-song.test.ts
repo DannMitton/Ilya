@@ -43,6 +43,16 @@ describe('applyUnderlay', () => {
 		expect(out.unreadBars).toEqual([]);
 	});
 
+	it('writes a word printed over a page turn as one word, and counts it once', () => {
+		const first = { ...page(['ты', 'ко']), goesOn: true as const, carried: [{ text: 'ах', at: 1, far: false }] };
+		const next = { ...page(['вой', 'я']), carried: [{ text: 'ох', at: 2, far: false }] };
+		const out = applyUnderlay([xml(1, '1'), xml(1, '2')], [first, next]);
+		expect(out.xmls[0]).toContain('<syllabic>begin</syllabic><text>ко</text>');
+		expect(out.xmls[1]).toContain('<syllabic>end</syllabic><text>вой</text>');
+		// Three words: «ты», «ковой», «я».
+		expect(out.carried).toMatchObject({ given: 3, words: [{ text: 'ах', at: 1 }, { text: 'ох', at: 3 }] });
+	});
+
 	it('reports the unseated units', () => {
 		expect(applyUnderlay([xml(2)], [page(['а'], [ok()], 4)]).line).toBe('1 syllables written on 1 of 1 pages, 4 units left unseated');
 	});

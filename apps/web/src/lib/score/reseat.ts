@@ -48,6 +48,14 @@ function slotKey(o: SlotOrigin): string {
 	return `${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`;
 }
 
+/**
+ * The word as `wordGrid` has it. A seat records the word as TRANSCRIBED, where ё has been restored («всё», «дрём»), and the grid of the
+ * text being replaced holds it as TYPED or read («все», «дрем»). Compared letter for letter those are two words, so the seat of every
+ * restored word was taken for the score's own and stayed behind when the text moved. (Song trial, 2026-12-24, «Островок»: «всё» kept its
+ * note, the word after it found one note too few, and the poem's repairs were taken back.)
+ */
+const typed = (word: string | undefined): string | undefined => word?.replaceAll('ё', 'е').replaceAll('Ё', 'Е');
+
 export interface ReseatResult {
 	map: PairingMap;
 	/** Seats whose word left the poem, so their note went back to undecided. */
@@ -111,7 +119,7 @@ function seatIndex(
 		if (p?.kind !== 'syllable') continue;
 		const key = slotKey(p.origin);
 		const slot = bySlot.get(key);
-		if (slot === undefined || slot.origin.word !== p.origin.word) continue;
+		if (slot === undefined || typed(slot.origin.word) !== typed(p.origin.word)) continue;
 		at.set(key, i);
 	}
 	return at;
@@ -160,7 +168,7 @@ export function reseatByDiff(
 
 	/** Whether this seat really describes the poem that is being replaced. */
 	const ownedByPoem = (o: SlotOrigin): boolean =>
-		o.word !== undefined && before[o.lineIndex]?.[o.wordIndex] === o.word;
+		o.word !== undefined && typed(before[o.lineIndex]?.[o.wordIndex]) === typed(o.word);
 
 	/* ── 1 and 2: every existing seat is kept-and-refreshed, or lost. ── */
 	const next: PairingMap = {};

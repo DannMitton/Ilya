@@ -52,6 +52,26 @@ describe('sewWords', () => {
 		]);
 	});
 
+	it('ends a word at a comma, or at a full stop before a capital, though a hyphen was seen there', () => {
+		expect(shape(sewWords([seat('рѣчь,-', 0), seat('груст-', 1), seat('но', 2)]))).toEqual([[['рѣчь,', 'single', 0]], [['груст', 'begin', 1], ['но', 'end', 2]]]);
+		expect(shape(sewWords([seat('еномъ.-', 0), seat('Спитъ!', 1)]))).toEqual([[['еномъ.', 'single', 0]], [['Спитъ!', 'single', 1]]]);
+	});
+
+	it('ends a word at the comma of a syllable no note took', () => {
+		const words = sewWords([seat('ви-', 0), seat('дѣлъ,-', null), seat('но', 1)]);
+		expect(shape(words)).toEqual([[['ви', 'single', 0]], [['но', 'single', 1]]]);
+		expect(words[0].noteless).toEqual([{ before: 1, text: 'дѣлъ,' }]);
+	});
+
+	it('ends a word at any other mark that ends one, after a syllable of one letter too', () => {
+		expect(shape(sewWords([seat('я,-', 0), seat('вновь', 1)]))).toEqual([[['я,', 'single', 0]], [['вновь', 'single', 1]]]);
+		expect(shape(sewWords([seat('рѣчь;-', 0), seat('но', 1)]))).toEqual([[['рѣчь;', 'single', 0]], [['но', 'single', 1]]]);
+	});
+
+	it('takes a full stop before a small letter for a speck', () => {
+		expect(shape(sewWords([seat('ка.-', 0), seat('чать', 1)]))).toEqual([[['ка.', 'begin', 0], ['чать', 'end', 1]]]);
+	});
+
 	it('does not join two tokens with no hyphen between them', () => {
 		expect(sewWords([seat('и', 0), seat('он', 1)])).toHaveLength(2);
 	});
@@ -77,7 +97,7 @@ describe('sewWords', () => {
 
 	it('keeps the print\'s punctuation, case, and old letters, and strips only the joining hyphens', () => {
 		const words = sewWords([seat('Зву-', 0), seat('читъ!', 1), seat('гѣ,', 2), seat('–мир', 3)]);
-		expect(shape(words)).toEqual([[['Зву', 'begin', 0], ['читъ!', 'end', 1]], [['гѣ,', 'begin', 2], ['мир', 'end', 3]]]);
+		expect(shape(words)).toEqual([[['Зву', 'begin', 0], ['читъ!', 'end', 1]], [['гѣ,', 'single', 2]], [['мир', 'single', 3]]]); // a comma ends the word, whatever dash follows it (song trial, 2026-12-24)
 	});
 
 	it('marks a syllable an extender follows as sustained, and no other', () => {

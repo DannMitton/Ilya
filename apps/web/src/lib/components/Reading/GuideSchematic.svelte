@@ -32,6 +32,9 @@
 	} as const;
 	const L = $derived(LEGEND[language === 'fr' ? 'fr' : 'en']);
 
+	/** The drawing's letter «Я» is Russian, whatever the page's language. */
+	const inRussian = (svg: string) => svg.replace(/<text(?=[^>]*>Я<)/g, '<text lang="ru"');
+
 	// A small squircle (superellipse, n = 5), the drawing's own tile shape.
 	function sq(s: number): string {
 		const h = s / 2, n = 5, pts: string[] = [];
@@ -45,8 +48,8 @@
 </script>
 
 <figure class="hiw-figure">
-	<div class="hiw-wide">{@html language === 'fr' ? fr : en}</div>
-	<div class="hiw-narrow">{@html language === 'fr' ? frPhone : enPhone}</div>
+	<div class="hiw-wide">{@html inRussian(language === 'fr' ? fr : en)}</div>
+	<div class="hiw-narrow">{@html inRussian(language === 'fr' ? frPhone : enPhone)}</div>
 </figure>
 
 <div class="hiw-key">

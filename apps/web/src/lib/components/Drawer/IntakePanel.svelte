@@ -8,7 +8,10 @@
 	import { inputViews } from '$lib/text/input-views.svelte';
 	import type { TextArrival } from '$lib/one-action';
 	import TempoReceipt from '$lib/tempo/TempoReceipt.svelte';
-import ClefReceipt from '$lib/score/ClefReceipt.svelte';
+	import ClefReceipt from '$lib/score/ClefReceipt.svelte';
+	import { POEM_ACCEPT } from '$lib/score/ingestion/poem-file';
+	import KeyReceipt from '$lib/melody/KeyReceipt.svelte';
+	import type { TranspositionRulerState } from '$lib/melody/transposition-ruler-state.svelte';
 	/*
 	 * IntakePanel.svelte — THE INPUT GROUP'S CONTENTS AND NOTHING ELSE.
 	 *
@@ -113,6 +116,8 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		onfile: (file: File) => void;
 		/** Clear on the SCORE receipt. Leaves the poem alone. */
 		onclearscore: () => void;
+		/** The song's key and its ruler, for the KEY receipt. Absent where MELODY is walled off. */
+		keyRuler?: TranspositionRulerState;
 		/* N.147, RULED BY DANN 2026-09-17: THE SYLLABLE LINE THAT LIVED HERE
 		   (N.114, 2026-09-07 and 2026-09-09; `syllableLine`, `syllablesPlaced`,
 		   `syllablesTotal`, `onstartover`) IS GONE, collapsed row and all. His
@@ -145,6 +150,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		poemDerived = false,
 		onfile,
 		onclearscore,
+		keyRuler,
 	}: Props = $props();
 
 	/* ONE OWNER FOR "THE SOURCE FIELD IS EMPTY". It bound the watermark and
@@ -190,7 +196,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	 * a photograph is pickable on a fine pointer and every kind is pickable on
 	 * a coarse one, which is the whole of N.70.
 	 */
-	const ACCEPT = '.mnx,.json,.xml,.musicxml,.mxl,.musx,.mscz,.pdf,image/*';
+	const ACCEPT = `.mnx,.json,.xml,.musicxml,.mxl,.musx,.mscz,.pdf,image/*,${POEM_ACCEPT}`;
 	const acceptList = $derived(isMobile ? undefined : ACCEPT);
 
 	let dragging = $state(false);
@@ -436,7 +442,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 				{#if poemFromScore && view === 'lyrics'}
 					<span class="from-score">{t('meta.fromScore', language)}</span>
 				{/if}
-				<span class="receipt-verbs">
+				<span class="verbs">
 					{#if view === 'poem'}
 						<button type="button" class="receipt-btn" onclick={onclearpoem}>{t('intake.clear', language)}</button>
 					{:else if !poemDerived}
@@ -450,13 +456,14 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 			<div class="intake-receipt receipt-score">
 				<span class="tag">{t('upload.watermark', language)}</span>
 				<span class="line" title={score.fileName}>{score.fileName}</span>
-				<span class="receipt-verbs">
+				<span class="verbs">
 					<button type="button" class="receipt-btn" onclick={onclearscore}>{t('intake.clear', language)}</button>
 					<button type="button" class="receipt-btn" onclick={chooseFile}>{t('intake.replace', language)}</button>
 				</span>
 			</div>
 			<TempoReceipt {language} />
 			<ClefReceipt {language} />
+			{#if keyRuler}<KeyReceipt {keyRuler} {language} />{/if}
 		{/if}
 
 		<!-- THE SYLLABLE LINE THAT STOOD HERE (N.114, 2026-09-07 and
@@ -609,12 +616,14 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	   One row per kind, tag then line then count then the two verbs. The
 	   44px minimum is the prototype's and is the thumb target; the hairline
 	   under each is the drawer's own station hairline value, so a receipt
-	   separates from what follows it the way a station does. */
+	   separates from what follows it the way a station does. Where a phone is
+	   too narrow for all of it, the verbs take a line of their own together:
+	   the LYRICS row ran past the drawer at 390px and cut Replace (lane 195). */
 	.intake-receipt {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		flex-wrap: wrap; /* on a phone the verbs take a second line: « Remplacer » ran past the edge */
-		gap: 0 0.5rem;
+		column-gap: 0.5rem;
 		min-height: 44px;
 		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
 	}
@@ -634,23 +643,31 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		   Where every tag fits, the column holds, and both receipts' lines
 		   start at one x. */
 		min-width: 62px;
-		/* The first line keeps the row's height when the verbs wrap under it. */
-		display: flex;
-		align-items: center;
-		min-height: 44px;
+		padding: 8px 0; /* air above and below the first line where the verbs take the second */
 	}
 
 	/* The file name can be long and the drawer is 520px. It takes the room
-	   that is left and ellipsises; the whole name is on the element's title. */
+	   that is left, down to 6rem, and ellipsises; the whole name is on the
+	   element's title. A count of lines is short and is never cut. */
 	.intake-receipt .line {
-		flex: 1;
-		min-width: 4.5rem; /* « 10 lignes » stays whole; the verbs wrap first */
+		flex: 1 1 6rem;
+		min-width: 0;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-primary);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.receipt-poem .line {
+		flex: 1 0 auto;
+	}
+
+	.verbs {
+		display: flex;
+		gap: 0.5rem;
+		margin-left: auto;
 	}
 
 	/* The word count, moved off `AnalysisStation`'s instrument line. Tabular
@@ -688,13 +705,6 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		font-weight: 500;
 		color: var(--ink-tertiary); /* lane 172: 4.25 to 1 at 12 px before */
 		cursor: pointer;
-	}
-
-	/* The two verbs travel together, and wrap together. */
-	.receipt-verbs {
-		flex: none;
-		display: flex;
-		margin-left: auto;
 	}
 
 	.receipt-btn:hover {

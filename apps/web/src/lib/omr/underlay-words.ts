@@ -21,6 +21,7 @@
  */
 import { VOWEL_LETTER } from '@ilya/dictionary';
 import type { Seat } from './underlay-seat';
+import { endsWord } from './word-ends';
 
 export type Syllabic = 'single' | 'begin' | 'middle' | 'end';
 
@@ -66,6 +67,12 @@ export interface LeftOutWord {
 const HYPHEN_AT_START = /^[-–—‐‑]/u;
 const HYPHEN_AT_END = /[-–—‐‑]$/u;
 const HYPHENS_AT_ENDS = /^[-–—‐‑]+|[-–—‐‑]+$/gu;
+
+/** What was read last in the open word: its last syllable, or the syllable no note took after it. */
+function lastText(word: Word | null, open: Syllable[]): string {
+	const tail = word?.noteless?.at(-1);
+	return tail && tail.before === open.length ? tail.text : open[open.length - 1].text;
+}
 
 /** The text of a token without the hyphens that join it to its neighbours. */
 function core(text: string): string {
@@ -127,8 +134,9 @@ export function sewWords(seats: Seat[]): Word[] {
  * run that ends on an unseated token; and a token still held when the walk ends. A token the fold takes (joined into the open word,
  * as a syllable with no note or as letters) is NOT left out: its letters are on the word. The tokens of one printed word that are
  * all left out come back as one word, joined as the print's hyphens join them, with the hyphens at the ends of each token off.
+ * `goesOn`: a hyphen stands after the last seated syllable, so its word goes on past these seats (`page-turn-words.ts`).
  */
-export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: LeftOutWord[] } {
+export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: LeftOutWord[]; goesOn?: true } {
 	const words: Word[] = [];
 	const leftOut: LeftOutWord[] = [];
 	let open: Syllable[] | null = null;
@@ -201,7 +209,7 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 			word = { syllables: [syllable], ...(before.length > 0 ? { noteless: before } : {}) };
 			open = word.syllables;
 			words.push(word);
-		} else if (continues && open) open.push(syllable);
+		} else if (continues && open && !(pending === '' && endsWord(lastText(word, open), text))) open.push(syllable);
 		else {
 			flush();
 			word = { syllables: [syllable] };
@@ -220,7 +228,7 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 			s.syllabic = n === 1 ? 'single' : i === 0 ? 'begin' : i === n - 1 ? 'end' : 'middle';
 		});
 	}
-	return { words, leftOut };
+	return { words, leftOut, ...(glue && open !== null ? { goesOn: true as const } : {}) };
 }
 
 const PART = /<part(?=[\s>])[^>]*>/;

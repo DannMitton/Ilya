@@ -489,3 +489,16 @@ describe('reseatByDiff', () => {
 		expect(r.seated).toBe(1);
 	});
 });
+
+describe('a word whose ё the transcription restored («Островок», song trial 2026-12-24)', () => {
+	it('moves with its text: the seat says «всё» where the text says «все»', () => {
+		const before = [['все', 'дрем', 'лет']];
+		const after = [['все', 'дремлет']];
+		const read = [slot('всё', 0, 0, 0, 'всё'), slot('дрём', 0, 1, 0, 'дрём'), slot('лет', 0, 2, 0, 'лет')];
+		const queue = [slot('всё', 0, 0, 0, 'всё'), slot('дрем', 0, 1, 0, 'дремлет'), slot('лет', 0, 1, 1, 'дремлет')];
+		const r = reseatByDiff(seatAll(read, IDS), IDS, queue, diffWordGrid(before, after), before);
+		expect(line(r.map, IDS.slice(0, 4))).toEqual(['всё', 'дрем', 'лет', null]);
+		expect(r.kept).toBe(0);
+		expect(r.unseated).toBe(0);
+	});
+});

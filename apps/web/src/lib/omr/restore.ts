@@ -15,7 +15,7 @@ import type { KeptReading } from './stamp';
 import { maybeMeasureStrips } from './band-strip';
 import { scanStamp } from './underlay-switch';
 import type { OmrProgress, OmrReadResult } from './homr-reader';
-import { logRead, readingFile, readScan } from './scan';
+import { failKey, logRead, readingFile, readScan } from './scan';
 import { readingWait, type WaitHooks } from '$lib/score/reading-wait.svelte';
 import type { SongSource } from '$lib/library/types';
 import type { SourceBytes } from '$lib/library/driver';
@@ -66,10 +66,18 @@ export async function restoreScan(
 export interface RestoreHooks {
 	/** Show a wait, named by one of the upload strings. */
 	busy: (key: 'upload.status.preparingReader' | 'upload.status.readingPage') => void;
-	/** Ingest the reading as a dropped MusicXML file is ingested; true where it arrived. */
-	ingest: (musicXml: File) => Promise<boolean>;
+	/** Ingest the reading as a dropped MusicXML file is ingested; true where it arrived. `before`: the kept reading this one replaces. */
+	ingest: (musicXml: File, before: string | null) => Promise<boolean>;
+	/** Put the reading the song was saved with on the page, while a newer reader reads the scan again behind it; true where it arrived. */
+	show: (musicXml: File) => Promise<boolean>;
+	/** Resolves when the page may change under the singer: not while the Loupe is open on it. */
+	settled: () => Promise<void>;
+	/** True once this reading has nowhere to go: another song is open, the score was cleared, or another file was dropped. */
+	stale: () => boolean;
+	/** The reading behind the page is over and nothing replaces it. The song stays as it was, and the next opening reads it again. */
+	leave: () => void;
 	/** homr could not read the scan: the song and its scan are still stored. */
-	fail: () => void;
+	fail: (key: ReturnType<typeof failKey>) => void;
 	/** The scan was read again now: keep this reading with the song. */
 	keep: (reading: KeptReading) => void;
 }
@@ -78,6 +86,10 @@ export interface RestoreHooks {
  * Restores a stored scan into the screen: the kept reading where it is the
  * reader's own, otherwise a read by homr, logged as a dropped scan's is. Never
  * rejects.
+ *
+ * THE SAVED SONG STAYS ON THE PAGE WHILE IT IS READ AGAIN (Dann's desk, 2026-12-24). A new reader takes a minute or more, and
+ * until now MELODY stood empty for all of it, as if the song were gone. The reading kept with the song is shown first, and the new
+ * one replaces it in one step. Where the read fails or gives no score, the kept one stays, and so does its stamp.
  */
 export async function restoreStoredScan(
 	file: File,
@@ -87,26 +99,35 @@ export async function restoreStoredScan(
 	read: Parameters<typeof restoreScan>[3] = readScan,
 	wait: WaitHooks = readingWait,
 ): Promise<void> {
+	const older = kept?.musicXml;
+	const behind = !isCurrent(kept) && !!older && (await hooks.show(readingFile(file, older)));
+	if (hooks.stale()) return;
 	if (!isCurrent(kept)) {
 		hooks.busy('upload.status.preparingReader');
-		wait.begin();
+		wait.begin(behind);
 	}
 	let reading = false;
 	const restored = await restoreScan(file, kind, kept, read, (p) => {
+		if (hooks.stale()) return; // the wait is one for the whole app, and belongs to whatever came after
 		wait.progress(p);
 		if (!reading && p.stage !== 'models') {
 			reading = true;
 			hooks.busy('upload.status.readingPage');
 		}
 	});
+	if (hooks.stale()) return;
 	if (!restored.ok) {
 		wait.cancel();
 		console.error(`[omr] homr did not read ${file.name}: ${restored.error}`, restored.log);
-		return hooks.fail();
+		return behind ? hooks.leave() : hooks.fail(failKey(restored.error));
 	}
 	wait.complete();
 	if (restored.result) logRead(file, restored.result);
-	const arrived = await hooks.ingest(readingFile(file, restored.musicXml));
+	if (behind) await hooks.settled();
+	if (hooks.stale()) return;
+	const arrived = await hooks.ingest(readingFile(file, restored.musicXml), (restored.reading && kept?.musicXml) || null);
+	if (hooks.stale()) return;
+	if (!arrived && behind) return hooks.leave();
 	if (arrived && restored.reading) hooks.keep(restored.reading);
 	maybeMeasureStrips(file, kind, restored.reading?.bands ?? kept?.bands);
 }

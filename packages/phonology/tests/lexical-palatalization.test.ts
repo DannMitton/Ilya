@@ -7,7 +7,7 @@
  * nn for his nː (Ilya's default geminate display), and no syllable spaces.
  *
  * The dictionary here is a fixture: each entry copies the real line from
- * data/dictionary.d9b74b4e-{a,b}.json (stress `s`, lemma `l`). The singer
+ * data/dictionary.83709634-{a,b}.json (stress `s`, lemma `l`). The singer
  * supplement is the real file, which carries пшют and the p. 284 examples
  * the dictionary lacks.
  */

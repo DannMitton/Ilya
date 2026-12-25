@@ -31,7 +31,7 @@
 	let { activeTab, language }: Props = $props();
 
 	const colours = $derived(waitColours(activeTab));
-	const shown = $derived(readingWait.visible && colours !== null);
+	const shown = $derived(readingWait.visible && !readingWait.behind && colours !== null);
 	const line = $derived(waitLine(readingWait.state, language));
 	/** On Text a tap tucks the squircle to the bottom of the sheet; elsewhere a tap does nothing. */
 	const tappable = $derived(activeTab === 'text');

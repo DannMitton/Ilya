@@ -131,6 +131,16 @@ export interface VowellessFold {
 	verses: VerseRedeal[];
 }
 
+type Cut = (word: string) => string[];
+
+/** The divider this file asked before N.204, which knows ten vowels: kept for `ingestReadingAsBefore` alone, which must arrange a saved scan as it was. */
+export const earlierCut: Cut = (word) => {
+	const pieces = GraysonEngine.syllabify(word.toLowerCase());
+	if (pieces.join('').length !== word.length) return [];
+	let at = 0;
+	return pieces.map((piece) => word.slice(at, (at += piece.length)));
+};
+
 interface Entry {
 	eventIndex: number;
 	text: string;
@@ -204,13 +214,13 @@ function directionOf(text: string, type: Type): { forward: boolean; joiner: stri
  * (the named call is never asked), `engine` where the named call is asked and its pieces do not serve. The pieces are cut from
  * the token itself, so the case and the punctuation on its ends survive, and they must rejoin to it character for character.
  */
-function divide(text: string, type: Type, vowels: number): Unit[] | 'shape' | 'engine' {
+function divide(text: string, type: Type, vowels: number, cut: Cut): Unit[] | 'shape' | 'engine' {
 	const nfc = text.normalize('NFC');
 	const edges = nfc.match(EDGES);
 	if (!edges) return 'shape';
 	const [, lead, body, trail] = edges;
 	if (!LETTER_RUN.test(body)) return 'shape';
-	const pieces = divideSyllables(body);
+	const pieces = cut(body);
 	if (pieces.join('') !== body || pieces.length !== vowels) return 'engine';
 	if (pieces.some((piece) => vowelCount(piece) !== 1)) return 'engine';
 	const out: Unit[] = [];
@@ -226,7 +236,7 @@ function divide(text: string, type: Type, vowels: number): Unit[] | 'shape' | 'e
 }
 
 /** The re-deal of one verse. `entries` are the notes that held text in it, in event order. */
-function redeal(verse: number, entries: Entry[], eventIds: readonly string[], print: boolean) {
+function redeal(verse: number, entries: Entry[], eventIds: readonly string[], print: boolean, cut: Cut) {
 	const noteless: { eventId: string; text: string }[] = [];
 	const units: Unit[] = [];
 	const orphans: Place[] = [];
@@ -254,7 +264,7 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
 		if (v > 0) {
 			let these: Unit[] = [{ text: e.text, type: e.type, from: k }];
 			if (v >= 2 && !nfc.includes(ELISION)) {
-				const pieces = divide(e.text, e.type, v);
+				const pieces = divide(e.text, e.type, v, cut);
 				if (typeof pieces === 'string') undivided.push(place(k, pieces));
 				else if (print) {
 					these = [{ text: pieces[0].text, type: e.type, from: k }];
@@ -301,7 +311,7 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
  * note. A claimed note is a continuation of the host the print holds, so it is skipped by the deal: the fragment's text goes onto
  * the host, the note is left with no syllable (the print's own melisma), and every later syllable stays where the print put it.
  */
-export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: ReadonlySet<string> = new Set(), print = false): VowellessFold {
+export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: ReadonlySet<string> = new Set(), print = false, cut: Cut = divideSyllables): VowellessFold {
 	const verses = new Set<number>();
 	for (const ev of parsed.vocalLine) {
 		const syl = ev.syllable;
@@ -324,7 +334,7 @@ export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: Readonly
 		});
 		// Only a Cyrillic verse: an IPA verse is Latin letters, none of them a Cyrillic vowel, and is not under this rule's reading.
 		if (!entries.some((o) => CYRILLIC.test(o.text))) continue;
-		const dealt = redeal(verse, entries, eventIds, print);
+		const dealt = redeal(verse, entries, eventIds, print, cut);
 		noteless.push(...dealt.noteless);
 		const { units, pins } = dealt;
 		const evidence = evidenceFor(parsed.vocalLine, scopeOf(parsed, verse), units.length, extenderIds, new Set([...pins].map((k) => eventIds[entries[k].eventIndex])));

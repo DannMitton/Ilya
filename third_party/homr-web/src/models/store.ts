@@ -1,4 +1,4 @@
-// Changed by the Ilya project, 2026-12-21 (0.2.0-ilya.9): `release(role)` closes one role's sessions.
+// Changed by the Ilya project, 2026-12-21 (0.2.0-ilya.9): `release(role)` closes one role's sessions; 2026-12-24 (0.2.0-ilya.13): `anySignal`.
 /**
  * The catalogue of artifacts over one realm's runtime: it resolves a role to a
  * plan, gets that plan's bytes past two boundaries, and reports what it did.
@@ -188,6 +188,29 @@ async function bestEffort(work: Promise<void>): Promise<void> {
 /** Tolerates a baseUrl with no trailing slash rather than silently fetching `/modelsHASH/…`. */
 const urlOf = (baseUrl: string, urlPath: string): string =>
   baseUrl.endsWith("/") ? `${baseUrl}${urlPath}` : `${baseUrl}/${urlPath}`;
+
+/**
+ * Ilya project, 0.2.0-ilya.13: `AbortSignal.any`, also in a browser without it
+ * (Chrome before 116, Firefox before 124, Safari before 17.4), where the first
+ * model's download failed and no page could be read.
+ */
+export function anySignal(signals: readonly AbortSignal[]): AbortSignal {
+  if (typeof AbortSignal.any === "function") {
+    return AbortSignal.any([...signals]);
+  }
+  const either = new AbortController();
+  for (const signal of signals) {
+    if (signal.aborted) {
+      either.abort(signal.reason);
+      break;
+    }
+    signal.addEventListener("abort", () => either.abort(signal.reason), {
+      once: true,
+      signal: either.signal,
+    });
+  }
+  return either.signal;
+}
 
 /** A class, not a factory: it owns mutable state and lives in a Worker, per the project's Worker-state convention. */
 export class ModelStore {
@@ -457,7 +480,7 @@ export class ModelStore {
                   total,
                 });
               },
-        signal: AbortSignal.any(signals),
+        signal: anySignal(signals),
         url,
       });
     } catch (cause) {

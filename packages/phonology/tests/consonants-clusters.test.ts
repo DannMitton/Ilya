@@ -552,6 +552,17 @@ describe('Task 7b: Consonants and Clusters', () => {
       expect(transcribeWord('моюся').ipa).toBe('mojusɑ');
     });
 
+    it('улыбалася reads hard by its modern spelling улыбалась, and a name in the same shape stays soft (song trial, 2026-12-24)', () => {
+      setStressDictionary({ улыбалась: { s: 2, p: 'verb', l: 'улыбаться' }, дусь: { s: 0, p: 'noun', l: 'дуся' } });
+      expect(transcribeWord('улыбалася').ipa.endsWith('sɑ')).toBe(true);
+      expect(transcribeWord('дуся').ipa.endsWith('sʲɑ')).toBe(true);
+    });
+
+    it('гнуся́ (from гнусить) keeps its soft stem, though гнусь is a verb form the dictionary knows', () => {
+      setStressDictionary({ гнусь: { s: 0, p: 'verb', l: 'гнуться' } });
+      expect(GraysonEngine.transcribe('гнуся', 1).ipa.replace(/[ ]/g, '')).toBe('ɡnuˈsʲɑ');
+    });
+
     it('Дуся with no dictionary entry stays soft (an unknown vowel + ся is not treated as reflexive)', () => {
       setStressDictionary({});
       expect(transcribeWord('дуся').ipa).toBe('dusʲɑ');

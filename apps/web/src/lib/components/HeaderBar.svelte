@@ -7,6 +7,8 @@
 		language: Language;
 		activeTab: TabId;
 		onlanguagechange: (lang: Language) => void;
+		/** The raised CONTROLS covers this bar below the desk layout, so a keyboard passes it by (lane 192). */
+		covered?: boolean;
 		/* `undoLabel`, `redoLabel`, `onundo`, `onredo` AND `drawerWidth` ARE
 		   GONE, N.115 increment 3. RULED BY DANN 2026-09-10 late: "I hate where
 		   they are placed." Undo and Redo left this bar for the right end of the
@@ -16,7 +18,7 @@
 		   them. */
 	}
 
-	let { language, activeTab, onlanguagechange }: Props = $props();
+	let { language, activeTab, onlanguagechange, covered = false }: Props = $props();
 
 	/* ONE control, and it names the language the singer is NOT in. Ruled by
 	   Dann 2026-08-20. The pattern is Canada.ca's, which he adopted for
@@ -46,6 +48,7 @@
 	class:tab-guide={activeTab === 'guide'}
 	class:tab-markup={activeTab === 'markup'}
 	class:tab-insights={activeTab === 'insights'}
+	inert={covered}
 >
 	<h1 class="sr-only">{t('app.title', language)}</h1>
 	<div class="sigil" role="img" aria-label="Ilya">

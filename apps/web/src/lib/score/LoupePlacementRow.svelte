@@ -96,7 +96,7 @@
 		line-height: 1.2;
 	}
 	.loupe-place-pill:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 1px;
 	}
 	/* The touch floor, as the syllable strip keeps it. */

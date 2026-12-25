@@ -394,7 +394,7 @@
 	}
 
 	.tempo-link:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 		border-radius: 6px;
 	}

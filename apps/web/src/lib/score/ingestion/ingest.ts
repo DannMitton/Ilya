@@ -44,7 +44,7 @@ import {
 } from './format-detection';
 import { listZipEntries, readZipEntry, ZipReadError, type ZipFailureKind } from '$lib/reader/zip-reader';
 import { t, type Language } from '$lib/i18n';
-import { foldVowelessSyllables } from './vowelless-fold';
+import { earlierCut, foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount } from './underlay-count';
 import { decodeBars, encodeBars, mergeRanges, readUnreadBars, readUnreadPages, type BarRange } from '$lib/omr/unread-bars';
 import { extenderMelismaIds } from '$lib/omr/extend-convention';
@@ -223,7 +223,18 @@ const withNotelessSyllables = (score: ParseResult['score'], more: readonly Notel
 /** Ilya's scan reader wrote this file: homr names itself in every page, and the join keeps it. Its syllables stand where the print puts them. */
 const isPrintRead = (text: string): boolean => /<software>\s*homr\s*<\/software>/.test(text);
 
+/**
+ * A kept scan's reading, arranged on arrival as Ilya arranged a print before N.204: the later syllables of a glued note dealt along.
+ * Only `saved-scan-seat.ts` asks, to learn whether a saved song's words stand where that arrangement put them. Null where it does not parse.
+ */
+export async function ingestReadingAsBefore(musicXml: string): Promise<ParseResult | null> {
+	const outcome = await parseMusicXmlText(musicXml, 'kept.musicxml', new MusicXmlScoreParser(), { format: 'musicxml', via: 'direct' }, earlierCut);
+	return outcome.ok ? outcome.ingested.result : null;
+}
+
 export interface IngestedScore {
+	/** On a restore that read a scan again: the reading the song was seated from, arranged as it was then (`ingestReadingAsBefore`). */
+	before?: ParseResult | null;
 	fileName: string;
 	provenance: IngestProvenance;
 	/** May carry non-fatal warnings; fatal parses become `IngestError`s. */
@@ -375,13 +386,15 @@ async function parseMusicXmlText(
 	text: string,
 	fileName: string,
 	parser: ScoreParser,
-	provenance: IngestProvenance
+	provenance: IngestProvenance,
+	cut?: (word: string) => string[]
 ): Promise<IngestOutcome> {
 	return toOutcome(
 		withNoteless(withUnseatedWords(withExtenders(withUnreadPages(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text), text), text),
 		fileName,
 		provenance,
-		isPrintRead(text)
+		cut === undefined && isPrintRead(text),
+		cut
 	);
 }
 
@@ -389,11 +402,12 @@ function toOutcome(
 	result: ParseResult,
 	fileName: string,
 	provenance: IngestProvenance,
-	print = false
+	print = false,
+	cut?: (word: string) => string[]
 ): IngestOutcome {
 	const fatal = result.errors.filter((e) => e.fatal);
 	if (fatal.length > 0) return err({ code: 'PARSE_FAILED', errors: fatal });
-	return { ok: true, ingested: { fileName, provenance, result: withVowelPerNote(withDictionMarksFolded(result), print) } };
+	return { ok: true, ingested: { fileName, provenance, result: withVowelPerNote(withDictionMarksFolded(result), print, cut) } };
 }
 
 /**
@@ -427,10 +441,10 @@ function withDictionMarksFolded(result: ParseResult): ParseResult {
  * THIS IS THE LAST CHECK BEFORE A SCORE IS SHOWN, for every arrival, a kept scan's reading
  * among them: no note leaves here with two vowels. `print`: `isPrintRead`.
  */
-function withVowelPerNote(result: ParseResult, print = false): ParseResult {
+function withVowelPerNote(result: ParseResult, print = false, cut?: (word: string) => string[]): ParseResult {
 	if (!Array.isArray(result.score?.vocalLine)) return result;
 	const extenders = new Set(result.warnings.find((w) => w.code === 'extender-notes')?.eventIds ?? []);
-	const fold = foldVowelessSyllables(result.score, extenders, print);
+	const fold = foldVowelessSyllables(result.score, extenders, print, cut);
 	if (fold.undrawn > 0) console.warn(`${fold.undrawn} syllable${fold.undrawn === 1 ? '' : 's'} with no note in the file's lyrics, not drawn (CONTRACT 0.1)`);
 	const noteless = fold.noteless.map((s) => ({ ...s, before: false }));
 	const score = noteless.length > 0 ? withNotelessSyllables(fold.score, noteless) : fold.score;

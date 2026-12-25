@@ -244,6 +244,10 @@
     .install-prompt-inner { gap: 0.5rem; }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .install-prompt { animation: none; }
+  }
+
   @keyframes rise-in {
     from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); }
     to   { opacity: 1; transform: translate(-50%, -50%); }

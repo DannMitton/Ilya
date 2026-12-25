@@ -10,10 +10,10 @@ build/
 # Dictionary payload (committed as plain files, no LFS)
 # Ignore all dictionary builds except the current generation
 data/dictionary.*.json
-!data/dictionary.d9b74b4e-a.json
-!data/dictionary.d9b74b4e-b.json
-!data/dictionary.d9b74b4e-gloss-a.json
-!data/dictionary.d9b74b4e-gloss-b.json
+!data/dictionary.83709634-a.json
+!data/dictionary.83709634-b.json
+!data/dictionary.83709634-gloss-a.json
+!data/dictionary.83709634-gloss-b.json
 # Stale build and gap analysis (not needed in repo)
 data/dictionary.0982ad81.json
 
@@ -67,8 +67,8 @@ data/dictionary.core.*.bin
 data/dictionary.core.*.bin.gz
 data/dictionary.gloss.*.bin
 data/dictionary.gloss.*.bin.gz
-!data/dictionary.core.5bd1cbd9.bin
-!data/dictionary.core.5bd1cbd9.bin.gz
-!data/dictionary.gloss.5a8ef6fd.bin
-!data/dictionary.gloss.5a8ef6fd.bin.gz
+!data/dictionary.core.25a6b3e7.bin
+!data/dictionary.core.25a6b3e7.bin.gz
+!data/dictionary.gloss.48f56030.bin
+!data/dictionary.gloss.48f56030.bin.gz
 # End compact dictionary binaries

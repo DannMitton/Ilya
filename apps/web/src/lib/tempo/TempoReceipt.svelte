@@ -61,8 +61,9 @@
 <style>
 	.intake-receipt {
 		display: flex;
+		flex-wrap: wrap; /* as the KEY row: the tempo is never cut short */
 		align-items: center;
-		gap: 10px;
+		column-gap: 0.5rem;
 		min-height: 44px;
 		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
 	}
@@ -75,16 +76,14 @@
 		color: var(--ink-tertiary);
 		flex: none;
 		min-width: 62px;
+		padding: 8px 0;
 	}
 
 	.intake-receipt .line {
-		flex: 1;
-		min-width: 0;
+		flex: 1 0 auto;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-primary);
-		overflow: hidden;
-		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
@@ -95,7 +94,7 @@
 	}
 
 	.source {
-		margin-left: 0.4rem;
+		margin-left: 0.25rem;
 		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
@@ -116,6 +115,7 @@
 	.receipt-btn {
 		flex: none;
 		min-height: 44px;
+		margin-left: auto;
 		padding: 0 8px;
 		border: none;
 		background: transparent;

@@ -49,6 +49,7 @@ import {
 	type FailureReason,
 	type LoadResult,
 	type MarkRow,
+	type NamedBy,
 	type OctaveReading,
 	type TempoChoice,
 	type PoemSource,
@@ -146,6 +147,9 @@ export class SongDocument {
 	 */
 	barAnswers = $state<BarAnswers>(emptyBarAnswers());
 
+	/** Who gave the song `name` (`SongRecord.namedBy`). Whoever writes the one writes the other. */
+	namedBy = $state<NamedBy | null>(null);
+
 	/**
 	 * Row 184 (word marks), RULED BY DANN 2026-11-09 20:44: THE INSPECTOR'S WORD MARKS ARE ON THE SONG, one instance per witness. The
 	 * DOCUMENT owns them (not the page) so that its save effect can see them, and so that `close()` flushes the outgoing
@@ -164,6 +168,10 @@ export class SongDocument {
 	lyricsMarksGrid: string[][] = [];
 	/** Lyrics rows loaded while Lyrics were empty: held, neither applied nor dropped, until the score's words are known (amendment 5). */
 	#heldLyricsRows: MarkRow[] = [];
+	/** The singer's own gloss or word mark stands on a word of the Lyrics. */
+	get lyricsMarked(): boolean {
+		return this.glossOverrides.size > 0 || this.#heldLyricsRows.length > 0 || Object.values(this.lyricsMarks.maps()).some((m) => m.size > 0);
+	}
 	#gridMemo: [text: string, grid: string[][]][] = [];
 
 	/** What the drawer's storage notice renders. Replaces `pairingsSaveError`. */
@@ -343,6 +351,7 @@ export class SongDocument {
 			publishedGlossAnchors: this.publishedGlossAnchors,
 			poemSource: this.poemSource,
 			barAnswers: this.barAnswers,
+			namedBy: this.namedBy,
 			wordMarks: this.#markRows(),
 		};
 	}
@@ -486,6 +495,7 @@ export class SongDocument {
 		this.publishedGlossAnchors = fields.publishedGlossAnchors as Map<string, string>;
 		this.poemSource = fields.poemSource;
 		this.barAnswers = fields.barAnswers;
+		this.namedBy = fields.namedBy;
 		this.#loadMarks(record);
 		// Cleared on the next microtask, after the effect this apply triggered
 		// has run and returned early.

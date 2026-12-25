@@ -34,7 +34,7 @@
  * `scripts/copy-ort-wasm.mjs` copies them from the installed onnxruntime-web.
  */
 import type { Progress, Recognizer } from 'homr-web';
-import { joinPages } from './join-pages';
+import { joinPages, type LookAtPage } from './join-pages';
 import { lookOverNotes, type GreyPage } from './tuplet-number';
 import { loadTemplates, type TemplateMark } from './tuplet-digits';
 import { OMR_MODEL } from './stamp';
@@ -110,6 +110,8 @@ export interface ReaderDeps {
 	metres?: ReadMetres;
 	/** Reads the words printed under a page's voice staff (`underlay-page.ts`). Absent: the song is joined without words, as before N.135. Wired only with the hidden switch on. */
 	underlay?: ReadUnderlay;
+	/** The dictionary, to tell a word that goes on over a page turn from two (`page-turn-words.ts`). Absent: the print's hyphen alone decides. */
+	isWord?: () => Promise<(word: string) => boolean>;
 }
 
 /** A recognizer, with why it is not on WebGPU if it was not asked to be. */
@@ -188,7 +190,7 @@ export const decodeRegionInBrowser: DecodeRegion = async (image, region) => {
 const LOOK_MARGIN = 640;
 
 /** What the page shows over one bar, in page pixels: as `joinPages`'s `look` answers. */
-type Seen = { numbers: { n: number; m: number | null; x: number }[]; centres: number[] };
+type Seen = NonNullable<ReturnType<LookAtPage>>;
 
 /**
  * Joins the pages, looking at the page images for printed tuplet numbers
@@ -243,7 +245,8 @@ export async function joinLookingAtPages(
 				continue;
 			}
 			const over = lookOverNotes(part, q.notes.map((n) => ({ x: n.x - dx, y: n.y - dy })), known);
-			answers.set(k, over.space === null ? null : { numbers: over.numbers.map((n) => ({ ...n, x: n.x + dx })), centres: over.centres.map((c) => c + dx) });
+			const across = (xs: readonly number[]) => xs.map((c) => c + dx);
+			answers.set(k, over.space === null ? null : { numbers: over.numbers.map((n) => ({ ...n, x: n.x + dx })), centres: across(over.centres), wide: across(over.wide), nested: across(over.nested), beams: over.beams });
 		}
 	}
 	const all = [...answers.values()].filter((a): a is Seen => a !== null);
@@ -549,7 +552,7 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 		let carried: SongCarried | undefined;
 		let bands: KeptSystem[] | undefined;
 		if (deps.underlay) {
-			const applied = applyUnderlay(pages, await Promise.all(song.map((p) => p.underlay)), song.map((p) => p.scanPage));
+			const applied = applyUnderlay(pages, await Promise.all(song.map((p) => p.underlay)), song.map((p) => p.scanPage), await deps.isWord?.().catch(() => undefined));
 			bands = applied.systems;
 			console.info(`[omr] underlay: ${applied.line}`);
 			pages = applied.xmls;
@@ -614,6 +617,7 @@ const reader = makeReader({
 		typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
 			? (image, xml, staves) => import('./underlay-client').then(({ readUnderlayInWorker }) => readUnderlayInWorker(image, xml, staves))
 			: undefined,
+	isWord: () => import('../underlay-seams').then(({ loadSeams }) => loadSeams()).then((seams) => seams.isWord),
 });
 
 /**
