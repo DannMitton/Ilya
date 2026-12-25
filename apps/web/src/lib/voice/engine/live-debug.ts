@@ -1,11 +1,8 @@
 /** The capture pipeline's console log and its number format, for `live.ts` and `mic-graph.ts` (N.204, entry 33). */
+import { voiceLogOn } from './voice-log';
 
-/**
- * TEMPORARY diagnostic switch (2026-07-02): logs the capture pipeline to the
- * browser console so the gate's behaviour can be read on real devices and
- * rooms. Flip to false (or strip the dbg calls) once the gate is tuned.
- */
-const DEBUG = true;
+/** Whether this page was opened with the capture log on (`voice-log.ts`). Read once: a take is never logged in part. */
+const DEBUG = voiceLogOn();
 export function dbg(...args: unknown[]): void {
 	if (DEBUG) console.info('[voice-live]', ...args);
 }

@@ -60,7 +60,8 @@ describe('the sound stays on this device', () => {
 		expect(importsOf('live.ts')).toEqual(['./analyze', './capture-file', './clock', './detector', './errors', './extract', './live-debug', './mic-graph', './readiness', './session', './take-buffer', './types']);
 		expect(importsOf('mic-graph.ts')).toEqual(['./errors', './live-debug']);
 		expect(importsOf('take-buffer.ts')).toEqual([]);
-		expect(importsOf('live-debug.ts')).toEqual([]);
+		expect(importsOf('live-debug.ts')).toEqual(['./voice-log']);
+		expect(importsOf('voice-log.ts')).toEqual([]);
 	});
 
 	it('the session’s contract and the take’s record name no audio type: the session hands out numbers, never audio', () => {

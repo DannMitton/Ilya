@@ -63,6 +63,7 @@
 	import type { ReadinessResult } from '$lib/voice/engine/readiness';
 	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
 	import { anchorF1sFor, checkPlausibility, buildPlausibilityEvent } from '$lib/voice/engine/plausibility';
+	import { voiceLogOn } from '$lib/voice/engine/voice-log';
 	import { isPersonal } from '$lib/voice/engine/sung';
 	import {
 		loadStore,
@@ -232,7 +233,7 @@
 	 * as a description. It never changes the reading's status, which comes from its own evidence: the neighbourhood
 	 * "never demotes" (Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1270`). Before lane 64 an `implausible` Captured
 	 * reading became Provisional here; `plausibility` now stays beside it as information, and `confidence` is untouched
-	 * (orthogonal facts, Kimi's ruling). The guard sits at this boundary because the profile (the anchors) lives here. The structured console event is emitted for EVERY extraction (ruled): the distance-to-edge
+	 * (orthogonal facts, Kimi's ruling). The guard sits at this boundary because the profile (the anchors) lives here. The structured console event is emitted for EVERY extraction while the log is on (`voice-log.ts`): the distance-to-edge
 	 * distribution of honest readings is the evidence base for any future margin tightening.
 	 */
 	function withPlausibility(vowel: Vowel, formant: CalibratedFormant): CalibratedFormant {
@@ -241,10 +242,7 @@
 		const out: CalibratedFormant = { ...formant, plausibility: res.plausibility };
 		// No re-prompt is ever shown now (2026-09-30, `outside.ts`); the field stays in the ruled schema.
 		const rePromptShown = false;
-		console.info(
-			'[voice] plausibility',
-			JSON.stringify(buildPlausibilityEvent(vowel, formant.f1, res, rePromptShown, guardSessionId, voiceType))
-		);
+		if (voiceLogOn()) console.info('[voice] plausibility', JSON.stringify(buildPlausibilityEvent(vowel, formant.f1, res, rePromptShown, guardSessionId, voiceType)));
 		return out;
 	}
 
