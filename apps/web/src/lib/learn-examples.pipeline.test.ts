@@ -55,13 +55,11 @@ describe('every bracketed example is the form TEXT shows', () => {
 		const prefs = { reducedVowel: false, shcha: mark, palatalNasal: false, geminate: mark, reconstitution: false } as NotationPreferences;
 		return line.words.map((w) => w.ipaDisplay).filter((d) => d !== '→' && d !== '←').map((d) => applyNotationPreferences(d, prefs, true)).join(' ').trim();
 	};
-	/** One word of one syllable stands bare in LEARN, as Grayson prints it, and marked in TEXT (`learn-letter-names.test.ts`). */
-	const bare = (ipa: string): string => (!ipa.includes(' ') && (ipa.match(NUCLEUS) ?? []).length === 1 ? ipa.replace('ˈ', '') : ipa);
 
 	it('finds the examples', () => expect(examples.length).toBeGreaterThan(200));
 	it('each one is TEXT\u2019s form, or is owed by the engine', () => {
 		const wrong = examples
-			.filter(({ word, form }) => (word in OWED ? form !== OWED[word] : ![shown(word, false), shown(word, true)].some((t) => bare(t) === bare(form))))
+			.filter(({ word, form }) => (word in OWED ? form !== OWED[word] : ![shown(word, false), shown(word, true)].some((t) => t === form)))
 			.map(({ word, form }) => `${word} [${form}], TEXT [${shown(word, false)}]`);
 		expect(wrong).toEqual([]);
 	});

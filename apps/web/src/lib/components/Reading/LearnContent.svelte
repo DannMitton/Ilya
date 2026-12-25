@@ -117,40 +117,40 @@
 						<table>
 						<thead><tr><th>#</th><th>Lettre</th><th>Nom</th><th>Catégorie</th><th>Ancrage</th><th>Notes</th></tr></thead>
 						<tbody>
-						<tr><td>1</td><td><strong>А а</strong></td><td>а <code>[ɑ]</code></td><td>voyelle</td><td><code>[ɑ]</code></td><td>Voyelle ouverte postérieure. Vous la connaissez du français.</td></tr>
-						<tr><td>2</td><td><strong>Б б</strong></td><td>бэ <code>[bɛ]</code></td><td>consonne</td><td><code>[b]</code></td><td>Occlusive bilabiale voisée.</td></tr>
-						<tr><td>3</td><td><strong>В в</strong></td><td>вэ <code>[vɛ]</code></td><td>consonne</td><td><code>[v]</code></td><td>Fricative labiodentale voisée. Ressemble au B latin; se prononce comme V.</td></tr>
-						<tr><td>4</td><td><strong>Г г</strong></td><td>гэ <code>[ɡɛ]</code></td><td>consonne</td><td><code>[ɡ]</code></td><td>Occlusive vélaire voisée.</td></tr>
-						<tr><td>5</td><td><strong>Д д</strong></td><td>дэ <code>[dɛ]</code></td><td>consonne</td><td><code>[d]</code></td><td>Occlusive dentale voisée. Le <code>[d]</code> russe est dental, non alvéolaire.</td></tr>
-						<tr><td>6</td><td><strong>Е е</strong></td><td>е <code>[jɛ]</code></td><td>voyelle</td><td><code>[jɛ]</code></td><td>Voyelle iotée. Après une consonne, le <code>[j]</code> est absorbé sous forme de palatalisation de cette consonne.</td></tr>
-						<tr><td>7</td><td><strong>Ё ё</strong></td><td>ё <code>[jo]</code></td><td>voyelle</td><td><code>[jo]</code></td><td>Voyelle iotée. Presque toujours accentuée&#160;: la voyelle la plus prévisible du russe. Souvent imprimée sans son tréma.</td></tr>
-						<tr><td>8</td><td><strong>Ж ж</strong></td><td>жэ <code>[ʒɛ]</code></td><td>consonne</td><td><code>[ʒ]</code></td><td>Fricative postalvéolaire voisée. Toujours dure, sauf rares exceptions&#160;: жюри et le groupe -жж- peuvent se chanter palatalisés, par choix de style (Grayson, p. 165 et 174).</td></tr>
-						<tr><td>9</td><td><strong>З з</strong></td><td>зэ <code>[zɛ]</code></td><td>consonne</td><td><code>[z]</code></td><td>Fricative dentale voisée.</td></tr>
+						<tr><td>1</td><td><strong>А а</strong></td><td>а <code>[ˈɑ]</code></td><td>voyelle</td><td><code>[ɑ]</code></td><td>Voyelle ouverte postérieure. Vous la connaissez du français.</td></tr>
+						<tr><td>2</td><td><strong>Б б</strong></td><td>бэ <code>[ˈbɛ]</code></td><td>consonne</td><td><code>[b]</code></td><td>Occlusive bilabiale voisée.</td></tr>
+						<tr><td>3</td><td><strong>В в</strong></td><td>вэ <code>[ˈvɛ]</code></td><td>consonne</td><td><code>[v]</code></td><td>Fricative labiodentale voisée. Ressemble au B latin; se prononce comme V.</td></tr>
+						<tr><td>4</td><td><strong>Г г</strong></td><td>гэ <code>[ˈɡɛ]</code></td><td>consonne</td><td><code>[ɡ]</code></td><td>Occlusive vélaire voisée.</td></tr>
+						<tr><td>5</td><td><strong>Д д</strong></td><td>дэ <code>[ˈdɛ]</code></td><td>consonne</td><td><code>[d]</code></td><td>Occlusive dentale voisée. Le <code>[d]</code> russe est dental, non alvéolaire.</td></tr>
+						<tr><td>6</td><td><strong>Е е</strong></td><td>е <code>[ˈjɛ]</code></td><td>voyelle</td><td><code>[jɛ]</code></td><td>Voyelle iotée. Après une consonne, le <code>[j]</code> est absorbé sous forme de palatalisation de cette consonne.</td></tr>
+						<tr><td>7</td><td><strong>Ё ё</strong></td><td>ё <code>[ˈjo]</code></td><td>voyelle</td><td><code>[jo]</code></td><td>Voyelle iotée. Presque toujours accentuée&#160;: la voyelle la plus prévisible du russe. Souvent imprimée sans son tréma.</td></tr>
+						<tr><td>8</td><td><strong>Ж ж</strong></td><td>жэ <code>[ˈʒɛ]</code></td><td>consonne</td><td><code>[ʒ]</code></td><td>Fricative postalvéolaire voisée. Toujours dure, sauf rares exceptions&#160;: жюри et le groupe -жж- peuvent se chanter palatalisés, par choix de style (Grayson, p. 165 et 174).</td></tr>
+						<tr><td>9</td><td><strong>З з</strong></td><td>зэ <code>[ˈzɛ]</code></td><td>consonne</td><td><code>[z]</code></td><td>Fricative dentale voisée.</td></tr>
 						<tr><td>10</td><td><strong>И и</strong></td><td>и <code>[i]</code></td><td>voyelle</td><td><code>[i]</code></td><td>Voyelle fermée antérieure. Identique en italien, en français, en allemand et en diction lyrique anglaise.</td></tr>
 						<tr><td>11</td><td><strong>Й й</strong></td><td>и краткое <code>[ˈi ˈkrɑt kʌ jɪ]</code></td><td>consonne</td><td><code>[j]</code></td><td>La glissante palatale. Les Russes considèrent le «&nbsp;i bref&nbsp;» comme une consonne palatalisée, contrairement à son statut de semi-voyelle en anglais et en français.</td></tr>
-						<tr><td>12</td><td><strong>К к</strong></td><td>ка <code>[kɑ]</code></td><td>consonne</td><td><code>[k]</code></td><td>Occlusive vélaire sourde.</td></tr>
-						<tr><td>13</td><td><strong>Л л</strong></td><td>эл <code>[ɛɫ]</code></td><td>consonne</td><td><code>[l]</code> / <code>[ɫ]</code></td><td>Deux formes&#160;: soit palatalisé <code>[lʲ]</code>, soit vélarisé <code>[ɫ]</code>. Le contexte détermine laquelle.</td></tr>
-						<tr><td>14</td><td><strong>М м</strong></td><td>эм <code>[ɛm]</code></td><td>consonne</td><td><code>[m]</code></td><td>Nasale bilabiale.</td></tr>
-						<tr><td>15</td><td><strong>Н н</strong></td><td>эн <code>[ɛn]</code></td><td>consonne</td><td><code>[n]</code></td><td>Nasale dentale. Ressemble au H latin; se prononce comme N.</td></tr>
-						<tr><td>16</td><td><strong>О о</strong></td><td>о <code>[o]</code></td><td>voyelle</td><td><code>[o]</code></td><td>Voyelle mi-fermée postérieure arrondie. N’apparait comme <code>[o]</code> que sous l’accent. Seul ou en fin de mot, le <code>[o]</code> russe est <code>[oːʌ̯]</code>.</td></tr>
-						<tr><td>17</td><td><strong>П п</strong></td><td>пэ <code>[pɛ]</code></td><td>consonne</td><td><code>[p]</code></td><td>Occlusive bilabiale sourde.</td></tr>
-						<tr><td>18</td><td><strong>Р р</strong></td><td>эр <code>[ɛr]</code></td><td>consonne</td><td><code>[r]</code></td><td>Roulée dentale. Ressemble au P latin; se prononce comme un R roulé.</td></tr>
-						<tr><td>19</td><td><strong>С с</strong></td><td>эс <code>[ɛs]</code></td><td>consonne</td><td><code>[s]</code></td><td>Fricative dentale sourde. Ressemble au C latin; se prononce comme S.</td></tr>
-						<tr><td>20</td><td><strong>Т т</strong></td><td>тэ <code>[tɛ]</code></td><td>consonne</td><td><code>[t]</code></td><td>Occlusive dentale sourde. Le <code>[t]</code> russe est dental, non alvéolaire.</td></tr>
+						<tr><td>12</td><td><strong>К к</strong></td><td>ка <code>[ˈkɑ]</code></td><td>consonne</td><td><code>[k]</code></td><td>Occlusive vélaire sourde.</td></tr>
+						<tr><td>13</td><td><strong>Л л</strong></td><td>эл <code>[ˈɛɫ]</code></td><td>consonne</td><td><code>[l]</code> / <code>[ɫ]</code></td><td>Deux formes&#160;: soit palatalisé <code>[lʲ]</code>, soit vélarisé <code>[ɫ]</code>. Le contexte détermine laquelle.</td></tr>
+						<tr><td>14</td><td><strong>М м</strong></td><td>эм <code>[ˈɛm]</code></td><td>consonne</td><td><code>[m]</code></td><td>Nasale bilabiale.</td></tr>
+						<tr><td>15</td><td><strong>Н н</strong></td><td>эн <code>[ˈɛn]</code></td><td>consonne</td><td><code>[n]</code></td><td>Nasale dentale. Ressemble au H latin; se prononce comme N.</td></tr>
+						<tr><td>16</td><td><strong>О о</strong></td><td>о <code>[ˈo]</code></td><td>voyelle</td><td><code>[o]</code></td><td>Voyelle mi-fermée postérieure arrondie. N’apparait comme <code>[o]</code> que sous l’accent. Seul ou en fin de mot, le <code>[o]</code> russe est <code>[oːʌ̯]</code>.</td></tr>
+						<tr><td>17</td><td><strong>П п</strong></td><td>пэ <code>[ˈpɛ]</code></td><td>consonne</td><td><code>[p]</code></td><td>Occlusive bilabiale sourde.</td></tr>
+						<tr><td>18</td><td><strong>Р р</strong></td><td>эр <code>[ˈɛr]</code></td><td>consonne</td><td><code>[r]</code></td><td>Roulée dentale. Ressemble au P latin; se prononce comme un R roulé.</td></tr>
+						<tr><td>19</td><td><strong>С с</strong></td><td>эс <code>[ˈɛs]</code></td><td>consonne</td><td><code>[s]</code></td><td>Fricative dentale sourde. Ressemble au C latin; se prononce comme S.</td></tr>
+						<tr><td>20</td><td><strong>Т т</strong></td><td>тэ <code>[ˈtɛ]</code></td><td>consonne</td><td><code>[t]</code></td><td>Occlusive dentale sourde. Le <code>[t]</code> russe est dental, non alvéolaire.</td></tr>
 						<tr><td>21</td><td><strong>У у</strong></td><td>у <code>[u]</code></td><td>voyelle</td><td><code>[u]</code></td><td>Voyelle fermée postérieure arrondie. Conserve sa qualité indépendamment de l’accent.</td></tr>
-						<tr><td>22</td><td><strong>Ф ф</strong></td><td>эф <code>[ɛf]</code></td><td>consonne</td><td><code>[f]</code></td><td>Fricative labiodentale sourde.</td></tr>
-						<tr><td>23</td><td><strong>Х х</strong></td><td>ха <code>[xɑ]</code></td><td>consonne</td><td><code>[x]</code></td><td>Fricative vélaire sourde. Ressemble au X latin; cette fricative se produit au même point d’articulation que <code>[k]</code> et <code>[ɡ]</code>.</td></tr>
-						<tr><td>24</td><td><strong>Ц ц</strong></td><td>цэ <code>[tsɛ]</code></td><td>consonne</td><td><code>[ts]</code></td><td>Affriquée dentale sourde. Toujours dure, sauf dans цвет et sa famille, dans certains noms propres, et dans les suffixes -ция et -ционный lorsqu’ils correspondent à -tion ou -ence (Grayson, p. 168, 283–284). <code>[ts]</code> est un digramme inséparable.</td></tr>
-						<tr><td>25</td><td><strong>Ч ч</strong></td><td>че <code>[tʃʲɛ]</code></td><td>consonne</td><td><code>[tʃʲ]</code></td><td>Affriquée postalvéolaire sourde. Toujours molle&#160;: intrinsèquement palatalisée. Trigramme inséparable.</td></tr>
-						<tr><td>26</td><td><strong>Ш ш</strong></td><td>ша <code>[ʃɑ]</code></td><td>consonne</td><td><code>[ʃ]</code></td><td>Fricative postalvéolaire sourde. Toujours dure, sauf dans le mot vieilli пшют (Grayson, p. 163).</td></tr>
-						<tr><td>27</td><td><strong>Щ щ</strong></td><td>ща <code>[ʃʲʃʲɑ]</code></td><td>consonne</td><td><code>[ʃʲʃʲ]</code></td><td>Fricative postalvéolaire palatalisée longue. Toujours molle. Notation moderne de Grayson.</td></tr>
+						<tr><td>22</td><td><strong>Ф ф</strong></td><td>эф <code>[ˈɛf]</code></td><td>consonne</td><td><code>[f]</code></td><td>Fricative labiodentale sourde.</td></tr>
+						<tr><td>23</td><td><strong>Х х</strong></td><td>ха <code>[ˈxɑ]</code></td><td>consonne</td><td><code>[x]</code></td><td>Fricative vélaire sourde. Ressemble au X latin; cette fricative se produit au même point d’articulation que <code>[k]</code> et <code>[ɡ]</code>.</td></tr>
+						<tr><td>24</td><td><strong>Ц ц</strong></td><td>цэ <code>[ˈtsɛ]</code></td><td>consonne</td><td><code>[ts]</code></td><td>Affriquée dentale sourde. Toujours dure, sauf dans цвет et sa famille, dans certains noms propres, et dans les suffixes -ция et -ционный lorsqu’ils correspondent à -tion ou -ence (Grayson, p. 168, 283–284). <code>[ts]</code> est un digramme inséparable.</td></tr>
+						<tr><td>25</td><td><strong>Ч ч</strong></td><td>че <code>[ˈtʃʲɛ]</code></td><td>consonne</td><td><code>[tʃʲ]</code></td><td>Affriquée postalvéolaire sourde. Toujours molle&#160;: intrinsèquement palatalisée. Trigramme inséparable.</td></tr>
+						<tr><td>26</td><td><strong>Ш ш</strong></td><td>ша <code>[ˈʃɑ]</code></td><td>consonne</td><td><code>[ʃ]</code></td><td>Fricative postalvéolaire sourde. Toujours dure, sauf dans le mot vieilli пшют (Grayson, p. 163).</td></tr>
+						<tr><td>27</td><td><strong>Щ щ</strong></td><td>ща <code>[ˈʃʲʃʲɑ]</code></td><td>consonne</td><td><code>[ʃʲʃʲ]</code></td><td>Fricative postalvéolaire palatalisée longue. Toujours molle. Notation moderne de Grayson.</td></tr>
 						<tr><td>28</td><td><strong>Ъ ъ</strong></td><td>твёрдый знак <code>[ˈtʲvʲor dɨj ˈznɑk]</code></td><td>signe</td><td>—</td><td>Le signe dur. Un marqueur de frontière. Aucun son propre.</td></tr>
-						<tr><td>29</td><td><strong>Ы ы</strong></td><td>ы <code>[ɨ]</code></td><td>voyelle</td><td><code>[ɨ]</code></td><td>Voyelle fermée centrale. Le son véritablement nouveau pour la plupart des chanteuses et chanteurs.</td></tr>
+						<tr><td>29</td><td><strong>Ы ы</strong></td><td>ы <code>[ˈɨ]</code></td><td>voyelle</td><td><code>[ɨ]</code></td><td>Voyelle fermée centrale. Le son véritablement nouveau pour la plupart des chanteuses et chanteurs.</td></tr>
 						<tr><td>30</td><td><strong>Ь ь</strong></td><td>мягкий знак <code>[ˈmʲɑx kɨj ˈznɑk]</code></td><td>signe</td><td>—</td><td>Le signe mou. Palatalise la consonne qui le précède. Aucun son propre.</td></tr>
-						<tr><td>31</td><td><strong>Э э</strong></td><td>э <code>[ɛ]</code></td><td>voyelle</td><td><code>[ɛ]</code></td><td>Voyelle mi-ouverte antérieure. Proche du ⟨è⟩ français ou du ⟨e⟩ ouvert italien.</td></tr>
-						<tr><td>32</td><td><strong>Ю ю</strong></td><td>ю <code>[ju]</code></td><td>voyelle</td><td><code>[ju]</code></td><td>Voyelle iotée. Après une consonne, le <code>[j]</code> est absorbé sous forme de palatalisation.</td></tr>
-						<tr><td>33</td><td><strong>Я я</strong></td><td>я <code>[jɑ]</code></td><td>voyelle</td><td><code>[jɑ]</code></td><td>Voyelle iotée. Après une consonne, le <code>[j]</code> est absorbé sous forme de palatalisation.</td></tr>
-						<tr><td>—</td><td><strong>Ѣ ѣ</strong></td><td>ять <code>[jatʲ]</code></td><td>obsolète</td><td>→ Е е</td><td>Avant 1918. Substituez son équivalent moderne.</td></tr>
+						<tr><td>31</td><td><strong>Э э</strong></td><td>э <code>[ˈɛ]</code></td><td>voyelle</td><td><code>[ɛ]</code></td><td>Voyelle mi-ouverte antérieure. Proche du ⟨è⟩ français ou du ⟨e⟩ ouvert italien.</td></tr>
+						<tr><td>32</td><td><strong>Ю ю</strong></td><td>ю <code>[ˈju]</code></td><td>voyelle</td><td><code>[ju]</code></td><td>Voyelle iotée. Après une consonne, le <code>[j]</code> est absorbé sous forme de palatalisation.</td></tr>
+						<tr><td>33</td><td><strong>Я я</strong></td><td>я <code>[ˈjɑ]</code></td><td>voyelle</td><td><code>[jɑ]</code></td><td>Voyelle iotée. Après une consonne, le <code>[j]</code> est absorbé sous forme de palatalisation.</td></tr>
+						<tr><td>—</td><td><strong>Ѣ ѣ</strong></td><td>ять <code>[ˈjatʲ]</code></td><td>obsolète</td><td>→ Е е</td><td>Avant 1918. Substituez son équivalent moderne.</td></tr>
 						<tr><td>—</td><td><strong>Ѳ ѳ</strong></td><td>фита <code>[fʲi ˈtɑ]</code></td><td>obsolète</td><td>→ Ф ф</td><td>Avant 1918. Substituez son équivalent moderne.</td></tr>
 						<tr><td>—</td><td><strong>І і</strong></td><td>и десятеричное <code>[ˈi dʲi sʲi tʲi ˈrʲitʃʲ nʌ jɪ]</code></td><td>obsolète</td><td>→ И и</td><td>Avant 1918. «&nbsp;I décimal.&nbsp;» Substituez son équivalent moderne.</td></tr>
 						<tr><td>—</td><td><strong>Ѵ ѵ</strong></td><td>ижица <code>[ˈi ʒɨ tsʌ]</code></td><td>obsolète</td><td>→ И и</td><td>Avant 1918. Rare même avant la réforme. Substituez son équivalent moderne.</td></tr>
@@ -204,26 +204,26 @@
 						<table>
 						<thead><tr><th>Cyrillique</th><th>Nom</th><th>API</th><th>Catégorie</th></tr></thead>
 						<tbody>
-						<tr><td><strong>Б б</strong></td><td>бэ <code>[bɛ]</code></td><td><code>[b]</code></td><td>consonne</td></tr>
-						<tr><td><strong>Г г</strong></td><td>гэ <code>[ɡɛ]</code></td><td><code>[ɡ]</code></td><td>consonne</td></tr>
-						<tr><td><strong>Д д</strong></td><td>дэ <code>[dɛ]</code></td><td><code>[d]</code></td><td>consonne</td></tr>
-						<tr><td><strong>Ж ж</strong></td><td>жэ <code>[ʒɛ]</code></td><td><code>[ʒ]</code></td><td>consonne (toujours dure)</td></tr>
-						<tr><td><strong>З з</strong></td><td>зэ <code>[zɛ]</code></td><td><code>[z]</code></td><td>consonne</td></tr>
+						<tr><td><strong>Б б</strong></td><td>бэ <code>[ˈbɛ]</code></td><td><code>[b]</code></td><td>consonne</td></tr>
+						<tr><td><strong>Г г</strong></td><td>гэ <code>[ˈɡɛ]</code></td><td><code>[ɡ]</code></td><td>consonne</td></tr>
+						<tr><td><strong>Д д</strong></td><td>дэ <code>[ˈdɛ]</code></td><td><code>[d]</code></td><td>consonne</td></tr>
+						<tr><td><strong>Ж ж</strong></td><td>жэ <code>[ˈʒɛ]</code></td><td><code>[ʒ]</code></td><td>consonne (toujours dure)</td></tr>
+						<tr><td><strong>З з</strong></td><td>зэ <code>[ˈzɛ]</code></td><td><code>[z]</code></td><td>consonne</td></tr>
 						<tr><td><strong>И и</strong></td><td>и <code>[i]</code></td><td><code>[i]</code></td><td>voyelle</td></tr>
 						<tr><td><strong>Й й</strong></td><td>и краткое</td><td><code>[j]</code></td><td>consonne</td></tr>
-						<tr><td><strong>Л л</strong></td><td>эл <code>[ɛɫ]</code></td><td><code>[l]</code> / <code>[ɫ]</code></td><td>consonne</td></tr>
-						<tr><td><strong>П п</strong></td><td>пэ <code>[pɛ]</code></td><td><code>[p]</code></td><td>consonne</td></tr>
-						<tr><td><strong>Ф ф</strong></td><td>эф <code>[ɛf]</code></td><td><code>[f]</code></td><td>consonne</td></tr>
-						<tr><td><strong>Ц ц</strong></td><td>цэ <code>[tsɛ]</code></td><td><code>[ts]</code></td><td>consonne (toujours dure)</td></tr>
-						<tr><td><strong>Ч ч</strong></td><td>че <code>[tʃʲɛ]</code></td><td><code>[tʃʲ]</code></td><td>consonne (toujours molle)</td></tr>
-						<tr><td><strong>Ш ш</strong></td><td>ша <code>[ʃɑ]</code></td><td><code>[ʃ]</code></td><td>consonne (toujours dure)</td></tr>
-						<tr><td><strong>Щ щ</strong></td><td>ща <code>[ʃʲʃʲɑ]</code></td><td><code>[ʃʲʃʲ]</code></td><td>consonne (toujours molle)</td></tr>
+						<tr><td><strong>Л л</strong></td><td>эл <code>[ˈɛɫ]</code></td><td><code>[l]</code> / <code>[ɫ]</code></td><td>consonne</td></tr>
+						<tr><td><strong>П п</strong></td><td>пэ <code>[ˈpɛ]</code></td><td><code>[p]</code></td><td>consonne</td></tr>
+						<tr><td><strong>Ф ф</strong></td><td>эф <code>[ˈɛf]</code></td><td><code>[f]</code></td><td>consonne</td></tr>
+						<tr><td><strong>Ц ц</strong></td><td>цэ <code>[ˈtsɛ]</code></td><td><code>[ts]</code></td><td>consonne (toujours dure)</td></tr>
+						<tr><td><strong>Ч ч</strong></td><td>че <code>[ˈtʃʲɛ]</code></td><td><code>[tʃʲ]</code></td><td>consonne (toujours molle)</td></tr>
+						<tr><td><strong>Ш ш</strong></td><td>ша <code>[ˈʃɑ]</code></td><td><code>[ʃ]</code></td><td>consonne (toujours dure)</td></tr>
+						<tr><td><strong>Щ щ</strong></td><td>ща <code>[ˈʃʲʃʲɑ]</code></td><td><code>[ʃʲʃʲ]</code></td><td>consonne (toujours molle)</td></tr>
 						<tr><td><strong>Ъ ъ</strong></td><td>твёрдый знак</td><td>—</td><td>signe (signe dur)</td></tr>
-						<tr><td><strong>Ы ы</strong></td><td>ы <code>[ɨ]</code></td><td><code>[ɨ]</code></td><td>voyelle</td></tr>
+						<tr><td><strong>Ы ы</strong></td><td>ы <code>[ˈɨ]</code></td><td><code>[ɨ]</code></td><td>voyelle</td></tr>
 						<tr><td><strong>Ь ь</strong></td><td>мягкий знак</td><td>—</td><td>signe (signe mou)</td></tr>
-						<tr><td><strong>Э э</strong></td><td>э <code>[ɛ]</code></td><td><code>[ɛ]</code></td><td>voyelle</td></tr>
-						<tr><td><strong>Ю ю</strong></td><td>ю <code>[ju]</code></td><td><code>[ju]</code></td><td>voyelle</td></tr>
-						<tr><td><strong>Я я</strong></td><td>я <code>[jɑ]</code></td><td><code>[jɑ]</code></td><td>voyelle</td></tr>
+						<tr><td><strong>Э э</strong></td><td>э <code>[ˈɛ]</code></td><td><code>[ɛ]</code></td><td>voyelle</td></tr>
+						<tr><td><strong>Ю ю</strong></td><td>ю <code>[ˈju]</code></td><td><code>[ju]</code></td><td>voyelle</td></tr>
+						<tr><td><strong>Я я</strong></td><td>я <code>[ˈjɑ]</code></td><td><code>[jɑ]</code></td><td>voyelle</td></tr>
 						</tbody>
 						</table>
 
@@ -884,15 +884,15 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr><td>Interpalatal</td><td>Consonne palatalisée</td><td>Consonne palatalisée</td><td>дверь [dʲvʲ<strong>e</strong>rʲ]</td></tr>
-								<tr><td>Toujours dure</td><td>⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩</td><td>Consonne palatalisée</td><td>шесть [ʃ<strong>e</strong>sʲtʲ]</td></tr>
+								<tr><td>Interpalatal</td><td>Consonne palatalisée</td><td>Consonne palatalisée</td><td>дверь [ˈdʲvʲ<strong>e</strong>rʲ]</td></tr>
+								<tr><td>Toujours dure</td><td>⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩</td><td>Consonne palatalisée</td><td>шесть [ˈʃ<strong>e</strong>sʲtʲ]</td></tr>
 								<tr><td>⟨э⟩ initial</td><td>Rien (début de mot)</td><td>Consonne palatalisée</td><td>эти [ˈ<strong>e</strong> tʲi]</td></tr>
 							</tbody>
 						</table>
 
 						<p>⟨е⟩ est une lettre indicatrice (un agent palatalisateur)&#160;: elle palatalise toute consonne régulière qui la précède. Les seules consonnes qui peuvent précéder ⟨е⟩ en restant dures sont ⟨ж⟩, ⟨ш⟩ et ⟨ц⟩, parce que ces trois consonnes rejettent inhéremment la palatalisation. L’espace complet des environnements précédents pour ⟨е⟩ se réduit donc à exactement deux&#160;: palatalisé, ou l’une des trois consonnes toujours dures. La lettre ⟨э⟩ ne palatalise pas la consonne qui la précède. Son seul chemin vers [e] est en début de mot, sans rien devant. Un phonème ([e]), deux lettres (⟨е⟩ ou ⟨э⟩), trois conditions précédentes (consonne palatalisée, consonne toujours dure, ou rien), une seule condition de fermeture commune (une consonne palatalisée).</p>
 
-						<p>Les contre-exemples confirment la règle. Lorsque la consonne suivante est dure, la voyelle reste ouverte&#160;: шест [ʃɛst] ([st] dur suit), дверка [ˈdʲvʲɛr kɑ] ([k] dur suit).</p>
+						<p>Les contre-exemples confirment la règle. Lorsque la consonne suivante est dure, la voyelle reste ouverte&#160;: шест [ˈʃɛst] ([st] dur suit), дверка [ˈdʲvʲɛr kɑ] ([k] dur suit).</p>
 
 						<p><strong>Un seul chemin vers [a]</strong></p>
 
@@ -908,11 +908,11 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr><td>Consonne palatalisée (y compris ⟨ч⟩, ⟨щ⟩)</td><td>⟨а⟩ ou ⟨я⟩ accentué → [a]</td><td>Consonne palatalisée</td><td>пять [pʲ<strong>a</strong>tʲ], мяч [mʲ<strong>a</strong>tʃʲ]</td></tr>
+								<tr><td>Consonne palatalisée (y compris ⟨ч⟩, ⟨щ⟩)</td><td>⟨а⟩ ou ⟨я⟩ accentué → [a]</td><td>Consonne palatalisée</td><td>пять [ˈpʲ<strong>a</strong>tʲ], мяч [ˈmʲ<strong>a</strong>tʃʲ]</td></tr>
 							</tbody>
 						</table>
 
-						<p>Contre-exemple&#160;: пятый [ˈpʲɑ tɨj] (<em>cinquième</em>). La consonne précédente est palatalisée ([pʲ]), mais la consonne suivante est dure ([t]). Un côté mou, un côté dur&#160;: la voyelle reste à [ɑ]. De même, мать [mɑtʲ] (<em>mère</em>)&#160;: le [m] précédent est dur, donc malgré le [tʲ] mou qui suit, la voyelle demeure [ɑ].</p>
+						<p>Contre-exemple&#160;: пятый [ˈpʲɑ tɨj] (<em>cinquième</em>). La consonne précédente est palatalisée ([pʲ]), mais la consonne suivante est dure ([t]). Un côté mou, un côté dur&#160;: la voyelle reste à [ɑ]. De même, мать [ˈmɑtʲ] (<em>mère</em>)&#160;: le [m] précédent est dur, donc malgré le [tʲ] mou qui suit, la voyelle demeure [ɑ].</p>
 
 						<h4 id="learn-u3-iotated">Quatre lettres vocaliques portent une consonne cachée.</h4>
 
@@ -1144,7 +1144,7 @@
 
 						<p>Le l-vélaire <code>[ɫ]</code> est ce que Grayson appelle «&#160;the only unpalatalized Russian consonant that does not have a familiar, coincident phoneme&#160;» («&#160;la seule consonne russe non palatalisée qui ne possède pas de phonème familier et coïncident&#160;») dans les langues européennes. C’est peut-être vrai au sens le plus strict, mais les anglophones nord-américains connaissent bien l’allophone du <code>[l]</code> dans le mot <em>tall</em> («&#160;grand&#160;»), et celui-ci approxime le l-vélaire russe (<code>[ɫ]</code>) suffisamment pour le chant. Il est vélarisé&#160;: la pointe de la langue touche les dents supérieures (comme pour toute consonne dentale), mais le dos de la langue s’élève simultanément vers l’avant du voile du palais, à la transition entre le palais dur et le palais mou. Le son résultant possède une qualité peut-être apparentée au i-vélaire russe <code>[ɨ]</code>.</p>
 
-						<p>Pour obtenir <code>[ɫ]</code>&#160;: placez la langue comme pour le <code>[l]</code> dental italien. En maintenant cette position, prononcez la syllabe «&#160;gou&#160;» et sentez le dos de la langue monter. Gardez le dos de la langue relevé et dites le mot <em>loup</em>, puis ajoutez <code>[k]</code>. Le résultat devrait approcher лук <code>[ɫuk]</code> («&#160;oignon&#160;» ou «&#160;arc&#160;»).</p>
+						<p>Pour obtenir <code>[ɫ]</code>&#160;: placez la langue comme pour le <code>[l]</code> dental italien. En maintenant cette position, prononcez la syllabe «&#160;gou&#160;» et sentez le dos de la langue monter. Gardez le dos de la langue relevé et dites le mot <em>loup</em>, puis ajoutez <code>[k]</code>. Le résultat devrait approcher лук <code>[ˈɫuk]</code> («&#160;oignon&#160;» ou «&#160;arc&#160;»).</p>
 
 						<p>«&#160;<span lang="en">Though the Russian <code>/lʲ/</code>-phoneme is similar to the Italian <code>[ʎ]</code>-allophone (as in the word <em>gli</em>), there is a major difference in the articulation between the two. The Italian <code>[ʎ]</code>-allophone is actually fricative; the laterally escaping air causes a friction or vibration between the sides of the tongue and the back molars. This produces the idiomatic, Italian, lateral lisp-like sound. In Russian, there is no friction, thus the sides of the tongue are sealed against the back molars and do not leak any air. The air actually passes around the base of the tongue and comes up from the well of the lower teeth. The Russian <code>/lʲ/</code> should be liquid (sonorant), not “lisping” (fricative).</span>&#160;» (Grayson 2012, p. 184)</p>
 
@@ -1185,7 +1185,7 @@
 						</tbody>
 						</table>
 
-						<p>Fait étonnant, un signe mou (⟨ь⟩) qui suit ⟨ж⟩ ou ⟨ш⟩ n’indique pas la palatalisation; le signe remplit une fonction traditionnelle et grammaticale uniquement. Le mot рожь («&#160;seigle&#160;») se chante <code>[roʃ]</code>&#160;: le ⟨ж⟩ reste dur, puis se dévoise en fin de mot. De même, ⟨ь⟩ après ⟨ч⟩ ou ⟨щ⟩ n’ajoute aucune mollesse, puisque ces consonnes sont déjà intrinsèquement molles et ne peuvent devenir plus molles.</p>
+						<p>Fait étonnant, un signe mou (⟨ь⟩) qui suit ⟨ж⟩ ou ⟨ш⟩ n’indique pas la palatalisation; le signe remplit une fonction traditionnelle et grammaticale uniquement. Le mot рожь («&#160;seigle&#160;») se chante <code>[ˈroʃ]</code>&#160;: le ⟨ж⟩ reste dur, puis se dévoise en fin de mot. De même, ⟨ь⟩ après ⟨ч⟩ ou ⟨щ⟩ n’ajoute aucune mollesse, puisque ces consonnes sont déjà intrinsèquement molles et ne peuvent devenir plus molles.</p>
 
 						<p><strong>Toujours molles (toujours palatalisées)&#160;:</strong></p>
 
@@ -1212,9 +1212,9 @@
 						<table>
 						<thead><tr><th>Avec ⟨ь⟩</th><th>API</th><th>Sens</th><th>Sans ⟨ь⟩</th><th>API</th><th>Sens</th></tr></thead>
 						<tbody>
-						<tr><td>шесть</td><td><code>[ʃesʲtʲ]</code></td><td>six</td><td>шест</td><td><code>[ʃɛst]</code></td><td>une perche</td></tr>
+						<tr><td>шесть</td><td><code>[ˈʃesʲtʲ]</code></td><td>six</td><td>шест</td><td><code>[ˈʃɛst]</code></td><td>une perche</td></tr>
 						<tr><td>полька</td><td><code>[ˈpolʲ kɑ]</code></td><td>polka</td><td>полка</td><td><code>[ˈpoɫ kɑ]</code></td><td>une étagère</td></tr>
-						<tr><td>мать</td><td><code>[mɑtʲ]</code></td><td>mère</td><td>мат</td><td><code>[mɑt]</code></td><td>échec et mat</td></tr>
+						<tr><td>мать</td><td><code>[ˈmɑtʲ]</code></td><td>mère</td><td>мат</td><td><code>[ˈmɑt]</code></td><td>échec et mat</td></tr>
 						</tbody>
 						</table>
 
@@ -1230,7 +1230,7 @@
 						<thead><tr><th>Avec ⟨ъ⟩</th><th>API</th><th>Sens</th><th>Sans ⟨ъ⟩</th><th>API</th><th>Sens</th></tr></thead>
 						<tbody>
 						<tr><td>объедать</td><td><code>[ɑb jɪ ˈdɑtʲ]</code></td><td>manger autour</td><td>обедать</td><td><code>[ɑ ˈbʲɛ dɑtʲ]</code></td><td>diner</td></tr>
-						<tr><td>съесть</td><td><code>[sʲjesʲtʲ]</code></td><td>manger (compl.)</td><td>сесть</td><td><code>[sʲesʲtʲ]</code></td><td>s’asseoir</td></tr>
+						<tr><td>съесть</td><td><code>[ˈsʲjesʲtʲ]</code></td><td>manger (compl.)</td><td>сесть</td><td><code>[ˈsʲesʲtʲ]</code></td><td>s’asseoir</td></tr>
 						</tbody>
 						</table>
 
@@ -1241,15 +1241,15 @@
 						<table>
 						<thead><tr><th>Orthographe</th><th>Prononciation</th><th>API</th><th>Sens</th></tr></thead>
 						<tbody>
-						<tr><td>зуб</td><td>⟨б⟩ → <code>[p]</code></td><td><code>[zup]</code></td><td>une dent</td></tr>
-						<tr><td>кров</td><td>⟨в⟩ → <code>[f]</code></td><td><code>[krof]</code></td><td>un abri</td></tr>
-						<tr><td>друг</td><td>⟨г⟩ → <code>[k]</code></td><td><code>[druk]</code></td><td>un ami</td></tr>
-						<tr><td>снег</td><td>⟨г⟩ → <code>[k]</code></td><td><code>[sʲɲɛk]</code></td><td>neige</td></tr>
+						<tr><td>зуб</td><td>⟨б⟩ → <code>[p]</code></td><td><code>[ˈzup]</code></td><td>une dent</td></tr>
+						<tr><td>кров</td><td>⟨в⟩ → <code>[f]</code></td><td><code>[ˈkrof]</code></td><td>un abri</td></tr>
+						<tr><td>друг</td><td>⟨г⟩ → <code>[k]</code></td><td><code>[ˈdruk]</code></td><td>un ami</td></tr>
+						<tr><td>снег</td><td>⟨г⟩ → <code>[k]</code></td><td><code>[ˈsʲɲɛk]</code></td><td>neige</td></tr>
 						<tr><td>обед</td><td>⟨д⟩ → <code>[t]</code></td><td><code>[ɑ ˈbʲɛt]</code></td><td>le déjeuner</td></tr>
-						<tr><td>нож</td><td>⟨ж⟩ → <code>[ʃ]</code></td><td><code>[noʃ]</code></td><td>un couteau</td></tr>
-						<tr><td>глаз</td><td>⟨з⟩ → <code>[s]</code></td><td><code>[ɡɫɑs]</code></td><td>un œil</td></tr>
-						<tr><td>князь</td><td>⟨зь⟩ → <code>[sʲ]</code></td><td><code>[kɲasʲ]</code></td><td>un prince</td></tr>
-						<tr><td>кровь</td><td>⟨вь⟩ → <code>[fʲ]</code></td><td><code>[krofʲ]</code></td><td>le sang</td></tr>
+						<tr><td>нож</td><td>⟨ж⟩ → <code>[ʃ]</code></td><td><code>[ˈnoʃ]</code></td><td>un couteau</td></tr>
+						<tr><td>глаз</td><td>⟨з⟩ → <code>[s]</code></td><td><code>[ˈɡɫɑs]</code></td><td>un œil</td></tr>
+						<tr><td>князь</td><td>⟨зь⟩ → <code>[sʲ]</code></td><td><code>[ˈkɲasʲ]</code></td><td>un prince</td></tr>
+						<tr><td>кровь</td><td>⟨вь⟩ → <code>[fʲ]</code></td><td><code>[ˈkrofʲ]</code></td><td>le sang</td></tr>
 						</tbody>
 						</table>
 
@@ -1286,12 +1286,12 @@
 						parle de coarticulation. Grayson est précis&#160;: la consonne est articulée
 						dans une «&#160;integrally palatalized tongue position&#160;» («&#160;position linguale intégralement palatalisée&#160;») (Grayson 2012, p. 169). Un [tʲ] palatalisé est
 						un évènement unique, et non un [t] suivi d’un [j]. Le mot тюк se
-						transcrit [tʲuk]&#160;: trois phonèmes. Si ce que vous produisez ressemble à
-						[tjuk], la langue arrive en retard. Prolongeant ce principe, Grayson
+						transcrit [ˈtʲuk]&#160;: trois phonèmes. Si ce que vous produisez ressemble à
+						[ˈtjuk], la langue arrive en retard. Prolongeant ce principe, Grayson
 						emploie [ɲ] au lieu du techniquement correct [nʲ], en raison de sa
 						familiarité pour les chanteuses et chanteurs habitués à la diction lyrique française
 						et italienne. Une débutante ou un débutant risque moins de confondre [ɲ] avec [nj], alors
-						que [nʲ] et [nj] peuvent sembler à peine distincts sur la page. Écrit [ɲɛt], нет (non) se lit comme trois sons familiers, ce qui évite d’en ajouter un quatrième, comme dans [njɛt].</p>
+						que [nʲ] et [nj] peuvent sembler à peine distincts sur la page. Écrit [ˈɲɛt], нет (non) se lit comme trois sons familiers, ce qui évite d’en ajouter un quatrième, comme dans [ˈnjɛt].</p>
 						<p>Vous faites déjà cela en permanence. Lorsque vous dites « qui » [ki],
 						votre langue prépare un espace buccal en forme de [i] avant même de
 						relâcher le [k]; comparez avec « car » [kɑʁ], où elle ne le fait pas.
@@ -1300,7 +1300,7 @@
 						vous l’effectuez sans y penser. Le [ɲ] italien dans « ogni », le [d]
 						français dans « dire »&#160;: chacun mobilise le même geste. En anglais, en français et en italien, la palatalisation ne change pas le sens.</p>
 						<p>En russe, la palatalisation signale un changement radical de sens&#160;:
-						мат [mɑt] (<em>échec et mat</em>), мать [mɑtʲ] (<em>mère</em>); брат [brɑt] (<em>frère</em>), брать [brɑtʲ] (<em>prendre</em>). La
+						мат [ˈmɑt] (<em>échec et mat</em>), мать [ˈmɑtʲ] (<em>mère</em>); брат [ˈbrɑt] (<em>frère</em>), брать [ˈbrɑtʲ] (<em>prendre</em>). La
 						palatalisation est le seul vecteur de distinction lexicale entre ces
 						paires. Notre tâche est de maitriser consciemment un geste que nous possédons déjà, et de l’appliquer partout où le russe l’exige.</p>
 						<p>Le modèle pratique de Grayson pour ce contrôle est «&#160;arch, pronounce, peel&#160;» («&#160;arquer, prononcer, décoller&#160;») (Grayson 2012, p. 205). Nous
@@ -1427,14 +1427,14 @@
 						<table>
 						<thead><tr><th>Agent palatalisant</th><th>Contrepartie dure</th><th>Ce que fait l’agent</th><th>Exemple</th></tr></thead>
 						<tbody>
-						<tr><td>⟨я⟩ palatalise + [ɑ]</td><td>⟨а⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne [ɑ] (accent) ou se réduit (hors accent).</td><td>мять [mʲatʲ] (« froisser ») vs мать [mɑtʲ] (« mère »)</td></tr>
-						<tr><td>⟨е⟩ palatalise + [ɛ]</td><td>⟨э⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne [ɛ] (accent) ou se réduit (hors accent).</td><td>нет [ɲɛt] (« non ») vs нэп [nɛp]</td></tr>
-						<tr><td>⟨ё⟩ palatalise + [o]</td><td>⟨о⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne [o] (toujours accentuée).</td><td>тёмный [ˈtʲom nɨj] (« sombre ») vs том [tom] (« tome »)</td></tr>
-						<tr><td>⟨ю⟩ palatalise + [u]</td><td>⟨у⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne [u] (accentuée ou non).</td><td>тюк [tʲuk] (« balle ») vs тук [tuk] (« toc »)</td></tr>
-						<tr><td>⟨и⟩ palatalise + [i]</td><td>⟨ы⟩ [ɨ] après consonne dure</td><td>La consonne précédente se palatalise; la voyelle sonne [i].</td><td>мир [mʲir] (« monde »)</td></tr>
-						<tr><td>⟨ь⟩ (signe mou)</td><td>⟨ъ⟩ (signe dur)</td><td>Palatalise la consonne à sa gauche. Ne produit aucun son en lui-même.</td><td>мать [mɑtʲ] (« mère ») vs подъезд [pɑd ˈjɛst]</td></tr>
+						<tr><td>⟨я⟩ palatalise + [ɑ]</td><td>⟨а⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne [ɑ] (accent) ou se réduit (hors accent).</td><td>мять [ˈmʲatʲ] (« froisser ») vs мать [ˈmɑtʲ] (« mère »)</td></tr>
+						<tr><td>⟨е⟩ palatalise + [ɛ]</td><td>⟨э⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne [ɛ] (accent) ou se réduit (hors accent).</td><td>нет [ˈɲɛt] (« non ») vs нэп [ˈnɛp]</td></tr>
+						<tr><td>⟨ё⟩ palatalise + [o]</td><td>⟨о⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne [o] (toujours accentuée).</td><td>тёмный [ˈtʲom nɨj] (« sombre ») vs том [ˈtom] (« tome »)</td></tr>
+						<tr><td>⟨ю⟩ palatalise + [u]</td><td>⟨у⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne [u] (accentuée ou non).</td><td>тюк [ˈtʲuk] (« balle ») vs тук [ˈtuk] (« toc »)</td></tr>
+						<tr><td>⟨и⟩ palatalise + [i]</td><td>⟨ы⟩ [ɨ] après consonne dure</td><td>La consonne précédente se palatalise; la voyelle sonne [i].</td><td>мир [ˈmʲir] (« monde »)</td></tr>
+						<tr><td>⟨ь⟩ (signe mou)</td><td>⟨ъ⟩ (signe dur)</td><td>Palatalise la consonne à sa gauche. Ne produit aucun son en lui-même.</td><td>мать [ˈmɑtʲ] (« mère ») vs подъезд [pɑd ˈjɛst]</td></tr>
 						<tr><td>⟨ч⟩, ⟨щ⟩ (toujours molles)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (toujours dures)</td><td>Palatalisées par nature; peuvent palataliser nombre de consonnes précédentes dans un groupe consonantique.</td><td>мальчик [ˈmɑlʲ tʃʲik] (« garçon »)</td></tr>
-						<tr><td>Consonne déjà palatalisée</td><td>—</td><td>Propage la palatalisation vers la gauche au sein d’un groupe (assimilation régressive), jusqu’à ce qu’une frontière l’arrête.</td><td>гость [ɡosʲtʲ] (« invité »)</td></tr>
+						<tr><td>Consonne déjà palatalisée</td><td>—</td><td>Propage la palatalisation vers la gauche au sein d’un groupe (assimilation régressive), jusqu’à ce qu’une frontière l’arrête.</td><td>гость [ˈɡosʲtʲ] (« invité »)</td></tr>
 						</tbody>
 						</table>
 						<p>Il en découle ce qu’on appelle
@@ -1445,7 +1445,7 @@
 						certaines limites. Cette palatalisation régressive se propage de voisine
 						en voisine, de droite à gauche, jusqu’à ce que quelque chose
 						l’arrête.</p>
-						<p>Considérons гость [ɡosʲtʲ] (<em>invité</em>)&#160;: le ⟨ь⟩ palatalise le ⟨т⟩, et le ⟨т⟩ désormais
+						<p>Considérons гость [ˈɡosʲtʲ] (<em>invité</em>)&#160;: le ⟨ь⟩ palatalise le ⟨т⟩, et le ⟨т⟩ désormais
 						palatalisé palatalise le ⟨с⟩ qui le précède. Toujours vers la gauche. En pratique, la langue prend cette posture antérieure en [i] bien avant que la consonne palatalisée qui la provoque ne soit même prononcée. Deux consonnes russes, ⟨ч⟩ [tʃʲ] et ⟨щ⟩ [ʃʲʃʲ], sont
 						intrinsèquement palatalisées (et les marqueurs de palatalisation
 						figurent dans leurs valeurs API par défaut en conséquence).</p>
@@ -1527,7 +1527,7 @@
 						<td>La palatalisation ne s’applique qu’aux
 						consonnes; une voyelle interrompt donc la chaine régressive. La voyelle
 						peut elle-même être le dernier élément influencé (voir ci-dessous).</td>
-						<td>мать [mɑtʲ]&#160;: le ⟨ь⟩ palatalise le ⟨т⟩;
+						<td>мать [ˈmɑtʲ]&#160;: le ⟨ь⟩ palatalise le ⟨т⟩;
 						la voyelle [ɑ] est la frontière.</td>
 						</tr>
 						<tr class="odd">
@@ -1536,7 +1536,7 @@
 						palatalisation d’atteindre la consonne à sa gauche. Exception&#160;: ⟨в⟩, ⟨с⟩
 						et ⟨з⟩ se palatalisent malgré la présence du ⟨ъ⟩.</td>
 						<td>подъезд [pɑd ˈjɛst]&#160;: le ⟨ъ⟩ empêche le ⟨е⟩
-						de palataliser le ⟨д⟩. Comparez съезд [sʲjɛst]&#160;: le ⟨с⟩ se palatalise
+						de palataliser le ⟨д⟩. Comparez съезд [ˈsʲjɛst]&#160;: le ⟨с⟩ se palatalise
 						parce qu’il fait partie des trois consonnes qui font exception.</td>
 						</tr>
 						<tr class="even">
@@ -1701,16 +1701,16 @@
 						pp. 210–211), appliquent les principes exposés de 6.1 à 6.5, par ordre
 						croissant de complexité. Chaque mot introduit une complication
 						nouvelle.</p>
-						<p><strong>стол → [stoɫ].</strong> Aucun indicateur, aucun agent
+						<p><strong>стол → [ˈstoɫ].</strong> Aucun indicateur, aucun agent
 						palatalisant. Toutes les consonnes sont dures. Le ⟨л⟩ est un l vélaire
 						[ɫ].</p>
-						<p><strong>столь → [stolʲ].</strong> Le signe mou ⟨ь⟩ palatalise le ⟨л⟩&#160;: le l vélaire [ɫ] devient [lʲ]. La voyelle ⟨о⟩ est une frontière; la
+						<p><strong>столь → [ˈstolʲ].</strong> Le signe mou ⟨ь⟩ palatalise le ⟨л⟩&#160;: le l vélaire [ɫ] devient [lʲ]. La voyelle ⟨о⟩ est une frontière; la
 						palatalisation ne se propage pas vers la gauche au-delà.</p>
-						<p><strong>мать → [mɑtʲ].</strong> Le signe mou palatalise le ⟨т⟩. La
+						<p><strong>мать → [ˈmɑtʲ].</strong> Le signe mou palatalise le ⟨т⟩. La
 						voyelle ⟨а⟩ est de nouveau une frontière, et puisqu’elle n’est pas
 						interpalatale (aucun agent palatalisant ne la précède), elle demeure
 						[ɑ].</p>
-						<p><strong>мять → [mʲatʲ].</strong> Deux agents palatalisants, cette fois&#160;: ⟨я⟩ palatalise le ⟨м⟩, et ⟨ь⟩ palatalise le ⟨т⟩. La voyelle ⟨а⟩ est
+						<p><strong>мять → [ˈmʲatʲ].</strong> Deux agents palatalisants, cette fois&#160;: ⟨я⟩ palatalise le ⟨м⟩, et ⟨ь⟩ palatalise le ⟨т⟩. La voyelle ⟨а⟩ est
 						interpalatale (consonne palatalisée de part et d’autre) et accentuée&#160;:
 						elle s’antériorise donc de [ɑ] à [a]. Comparez мать&#160;: même ossature,
 						qualité vocalique différente, parce que la palatalisation entoure
@@ -1751,12 +1751,12 @@
 						des phonèmes distincts en russe; ce sont des variantes positionnelles
 						d’une même voyelle, conditionnées entièrement par la dureté ou la
 						mollesse de la consonne précédente.</p>
-						<p>Considérons жить [ʒɨtʲ] (« vivre »)&#160;: le ⟨ж⟩ toujours dur force le
+						<p>Considérons жить [ˈʒɨtʲ] (« vivre »)&#160;: le ⟨ж⟩ toujours dur force le
 						⟨и⟩ à se rétracter vers [ɨ], mais le ⟨ь⟩ palatalise le ⟨т⟩. Ou цирк
-						[tsɨrk] (« cirque »)&#160;: le ⟨ц⟩ toujours dur rétracte de nouveau la
+						[ˈtsɨrk] (« cirque »)&#160;: le ⟨ц⟩ toujours dur rétracte de nouveau la
 						voyelle. Dans les deux cas, la lettre cyrillique est ⟨и⟩, mais le son
 						est [ɨ]. <em>Ilya</em> marque cela automatiquement.</p>
-						<p><strong>Essayez dans <em>Ilya</em>.</strong> Comparez нет [ɲɛt] (<em>non</em>) avec нот [not] (<em>de notes</em>). Dans нет, le ⟨е⟩ palatalise le ⟨н⟩ en [ɲ]&#160;: un geste unique, et
+						<p><strong>Essayez dans <em>Ilya</em>.</strong> Comparez нет [ˈɲɛt] (<em>non</em>) avec нот [ˈnot] (<em>de notes</em>). Dans нет, le ⟨е⟩ palatalise le ⟨н⟩ en [ɲ]&#160;: un geste unique, et
 						non [nj]. Dans нот, rien ne se palatalise&#160;: le ⟨н⟩ est dur, la voyelle
 						est [o], et le ⟨т⟩ est dur. Si la palatalisation dans
 						нет est audible et que le ⟨н⟩ dans нот est clairement non palatalisé, le
@@ -1838,7 +1838,7 @@
 						<div class="learn-callout">
 						<p><strong>L’exception du ⟨в⟩</strong></p>
 						<p>Sous la graphie ⟨в⟩, le phonème <code>[v]</code> est phonémiquement faible en russe. Il ne déclenche pas l’assimilation de voisement. La lettre ⟨в⟩ est influencée par les consonnes adjacentes (elle subit l’assimilation et s’assourdit en <code>[f]</code> devant une consonne sourde), mais elle n’exerce aucune force assimilatrice propre.</p>
-						<p>On sait que <code>[v]</code> est voisé, et on s’attend à ce qu’il voise ce qui le précède, comme le feraient <code>[b]</code> ou <code>[d]</code>. Il n’en fait rien. Dans сбор, le ⟨б⟩ voise le ⟨с⟩ qui le précède, ce qui donne <code>[zbor]</code>. Dans свобода, le ⟨в⟩ ne le voise pas, et le mot commence par <code>[sv]</code>.</p>
+						<p>On sait que <code>[v]</code> est voisé, et on s’attend à ce qu’il voise ce qui le précède, comme le feraient <code>[b]</code> ou <code>[d]</code>. Il n’en fait rien. Dans сбор, le ⟨б⟩ voise le ⟨с⟩ qui le précède, ce qui donne <code>[ˈzbor]</code>. Dans свобода, le ⟨в⟩ ne le voise pas, et le mot commence par <code>[sv]</code>.</p>
 						</div>
 
 						<p>Dans les radicaux ⟨мягк-⟩ et ⟨лёгк-⟩ et leurs dérivés, ⟨г⟩ devant ⟨к⟩ ou ⟨ч⟩ s’assourdit en <code>[x]</code> (<code>[xʲ]</code> devant un ⟨к⟩ mou) plutôt qu’en <code>[k]</code>, son partenaire habituel&#160;:</p>
@@ -1858,7 +1858,7 @@
 
 						<p><strong>Les sonantes bloquent la transmission.</strong> Les sonantes (<code>[l]</code>, <code>[m]</code>, <code>[n]</code>, <code>[r]</code> et leurs formes palatalisées) forment une autre classe de consonnes. L’air y passe assez librement pour qu’on puisse y soutenir une hauteur, comme dans un fredonnement. Dans le russe chanté, les sonantes sont toujours voisées et, fait important, elles bloquent aussi l’assimilation régressive du voisement. Dans un groupe de la forme [obstruante + sonante + obstruante], la sonante arrête la chaine&#160;: le voisement de la dernière obstruante ne peut la traverser pour atteindre la première.</p>
 
-						<p><strong>L’exception du ⟨в⟩.</strong> La lettre ⟨в⟩ subit l’assimilation (elle s’assourdit en <code>[f]</code> devant une consonne sourde) mais ne la déclenche pas. Comparez сбор, où le ⟨б⟩ voise le ⟨с⟩ qui le précède (<code>[zbor]</code>), et свобода, où le ⟨в⟩ ne le fait pas (<code>[sv]</code>).</p>
+						<p><strong>L’exception du ⟨в⟩.</strong> La lettre ⟨в⟩ subit l’assimilation (elle s’assourdit en <code>[f]</code> devant une consonne sourde) mais ne la déclenche pas. Comparez сбор, où le ⟨б⟩ voise le ⟨с⟩ qui le précède (<code>[ˈzbor]</code>), et свобода, où le ⟨в⟩ ne le fait pas (<code>[sv]</code>).</p>
 
 						<p><strong>La ponctuation constitue la frontière absolue.</strong> Aucune assimilation, de quelque nature qu’elle soit, ne franchit la ponctuation, palatalisation comprise (section 6, sixième frontière). La virgule, le point, le point-virgule ou le point d’interrogation marquent un moment où le conduit vocal se réinitialise, et dans le chant, cette réinitialisation sert le sens poétique.</p>
 
@@ -1966,7 +1966,7 @@
 						<thead><tr><th>Groupe</th><th>Lecture</th><th>Exemples</th></tr></thead>
 						<tbody>
 						<tr><td>⟨чн⟩</td><td><code>[ʃn]</code></td><td>скучный <code>[ˈskuʃ nɨj]</code>, скучно <code>[ˈskuʃ nʌ]</code>, конечно <code>[kɑ ˈɲɛʃ nʌ]</code></td></tr>
-						<tr><td>⟨чт⟩</td><td><code>[ʃt]</code></td><td>что <code>[ʃto]</code>, чтобы <code>[ˈʃto bɨ]</code>, ничто <code>[ɲiʃ ˈto]</code></td></tr>
+						<tr><td>⟨чт⟩</td><td><code>[ʃt]</code></td><td>что <code>[ˈʃto]</code>, чтобы <code>[ˈʃto bɨ]</code>, ничто <code>[ɲiʃ ˈto]</code></td></tr>
 						</tbody>
 						</table>
 						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED (lane 201). -->
@@ -2029,7 +2029,7 @@
 
 						<p>Or, les prononciations correctes de la diction lyrique russe ne se déduisent pas toutes des règles de cette manière. Certaines prononciations établies ne reposent que sur la pratique observée.</p>
 
-						<p>Prenons quelques cas. L’assourdissement final est une règle phonologique&#160;: on l’apprend une fois, on l’applique partout, comme dans зуб <code>[zup]</code> (<em>dent</em>). Mais скучно <code>[ˈskuʃ nʌ]</code> (<em>ennuyeux</em>) est tout à fait différent&#160;: la composante occlusive <code>[t]</code> de l’affriquée ⟨ч⟩ <code>[tʃʲ]</code> s’efface pour ne laisser que <code>[ʃn]</code>. On peut décrire ce qui se produit, mais on ne peut prédire quels mots le subissent. конечно <code>[kɑ ˈɲɛʃ nʌ]</code> (<em>bien sûr</em>) oui; точно <code>[ˈtotʃʲ nʌ]</code> (<em>exactement</em>) non. Considérons aussi сейчас <code>/si ˈtʃʲɑs/</code> (<em>maintenant</em>). Les règles des sections 1 à 7 prévoient un <code>[sʲ]</code> palatalisé devant ⟨е⟩ et un <code>[j]</code> pour ⟨й⟩. Grayson ne donne ni l’un ni l’autre&#160;: une tradition bien ancrée a dépalatalisé le <code>[s]</code>, et sa transcription ne comporte pas de glide (Grayson 2012, p. 288). Il donne aussi <code>/se ˈtʃʲɑs/</code>.</p>
+						<p>Prenons quelques cas. L’assourdissement final est une règle phonologique&#160;: on l’apprend une fois, on l’applique partout, comme dans зуб <code>[ˈzup]</code> (<em>dent</em>). Mais скучно <code>[ˈskuʃ nʌ]</code> (<em>ennuyeux</em>) est tout à fait différent&#160;: la composante occlusive <code>[t]</code> de l’affriquée ⟨ч⟩ <code>[tʃʲ]</code> s’efface pour ne laisser que <code>[ʃn]</code>. On peut décrire ce qui se produit, mais on ne peut prédire quels mots le subissent. конечно <code>[kɑ ˈɲɛʃ nʌ]</code> (<em>bien sûr</em>) oui; точно <code>[ˈtotʃʲ nʌ]</code> (<em>exactement</em>) non. Considérons aussi сейчас <code>/si ˈtʃʲɑs/</code> (<em>maintenant</em>). Les règles des sections 1 à 7 prévoient un <code>[sʲ]</code> palatalisé devant ⟨е⟩ et un <code>[j]</code> pour ⟨й⟩. Grayson ne donne ni l’un ni l’autre&#160;: une tradition bien ancrée a dépalatalisé le <code>[s]</code>, et sa transcription ne comporte pas de glide (Grayson 2012, p. 288). Il donne aussi <code>/se ˈtʃʲɑs/</code>.</p>
 
 						<p>Ces cas occupent deux paliers distincts au-delà des règles phonologiques. Dans l’un, la cause est connue mais son application est imprévisible. Dans l’autre, le mécanisme est descriptible mais son occurrence est gouvernée par le lexique. Dans les deux, le fil conducteur tient à l’étymologie et à la tradition. On peut nommer la cause après coup. On ne peut engendrer la règle d’avance.</p>
 
@@ -2059,7 +2059,7 @@
 
 						<p>La notation phonétique est paradigmatique, non absolue. Une comparaison de dix ressources imprimées de diction lyrique russe révèle dix approches différentes de la notation de la palatalisation seule, et des inventaires vocaliques allant de sept à dix symboles. Les choix API de Grayson représentent un ensemble cohérent et bien raisonné parmi plusieurs. Là où les autorités divergent (sur la transcription de ⟨щ⟩, sur la représentation des nasales palatalisées, sur les symboles de voyelles réduites), les différences reflètent des positions réfléchies, non des erreurs. Les sélecteurs de notation d’<em>Ilya</em>, dans LES COMMANDES, rendent ces choix visibles et réversibles&#160;: vous pouvez lire à leur sujet ici, puis les voir en action là-bas. Il ne s’agit pas de tribalisme; il s’agit de comprendre les principes sous-jacents aux symboles, afin de prendre des décisions éclairées dans votre propre pratique.</p>
 
-						<p><strong>Barres obliques ou crochets droits.</strong> La transcription du linguiste est descriptive&#160;: elle consigne exactement ce qu’une personne a dit, entre crochets droits [&#160;]. Celle du coach de diction lyrique est prescriptive&#160;: elle indique à l’interprète ce qu’il faut viser, et devrait sans doute figurer entre barres obliques /&#160;/ (Mitton 2020, p. 4). Les transcriptions d’<em>Ilya</em> sont prescriptives. Toutefois, l’usage des crochets droits pour les transcriptions API destinées au chant est si tenace dans les ouvrages de diction lyrique qu’on y voit aujourd’hui une convention, et <em>Ilya</em> la suit. Dans LEÇONS, les barres obliques signalent une citation directe de la transcription de Grayson.</p>
+						<p><strong>Barres obliques ou crochets droits.</strong> La transcription du linguiste est descriptive&#160;: elle consigne exactement ce qu’une personne a dit, entre crochets droits [&#160;]. Celle du coach de diction lyrique est prescriptive&#160;: elle indique à l’interprète ce qu’il faut viser, et devrait sans doute figurer entre barres obliques /&#160;/ (Mitton 2020, p.&#160;4). Les transcriptions d’<em>Ilya</em> sont prescriptives. Toutefois, l’usage des crochets droits pour les transcriptions API destinées au chant est si tenace dans les ouvrages de diction lyrique qu’on y voit aujourd’hui une convention, et <em>Ilya</em> la suit. Dans LEÇONS, les barres obliques signalent une citation directe de la transcription de Grayson.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
 						</section>
@@ -2156,40 +2156,40 @@
 						<table>
 						<thead><tr><th>#</th><th>Letter</th><th>Name</th><th>Category</th><th>Anchor</th><th>Notes</th></tr></thead>
 						<tbody>
-						<tr><td>1</td><td><strong>А а</strong></td><td>а <code>[ɑ]</code></td><td>vowel</td><td><code>[ɑ]</code></td><td>Open back vowel. The singer knows this from English.</td></tr>
-						<tr><td>2</td><td><strong>Б б</strong></td><td>бэ <code>[bɛ]</code></td><td>consonant</td><td><code>[b]</code></td><td>Voiced bilabial plosive.</td></tr>
-						<tr><td>3</td><td><strong>В в</strong></td><td>вэ <code>[vɛ]</code></td><td>consonant</td><td><code>[v]</code></td><td>Voiced labiodental fricative. Looks like Latin B; sounds like V.</td></tr>
-						<tr><td>4</td><td><strong>Г г</strong></td><td>гэ <code>[ɡɛ]</code></td><td>consonant</td><td><code>[ɡ]</code></td><td>Voiced velar plosive.</td></tr>
-						<tr><td>5</td><td><strong>Д д</strong></td><td>дэ <code>[dɛ]</code></td><td>consonant</td><td><code>[d]</code></td><td>Voiced dental plosive. Russian <code>[d]</code> is dental, not alveolar.</td></tr>
-						<tr><td>6</td><td><strong>Е е</strong></td><td>е <code>[jɛ]</code></td><td>vowel</td><td><code>[jɛ]</code></td><td>Iotated vowel. After a consonant, the <code>[j]</code> is absorbed as palatalization of that consonant.</td></tr>
-						<tr><td>7</td><td><strong>Ё ё</strong></td><td>ё <code>[jo]</code></td><td>vowel</td><td><code>[jo]</code></td><td>Iotated vowel. Almost always stressed: the most predictable vowel in Russian. Often printed without its diaeresis.</td></tr>
-						<tr><td>8</td><td><strong>Ж ж</strong></td><td>жэ <code>[ʒɛ]</code></td><td>consonant</td><td><code>[ʒ]</code></td><td>Voiced postalveolar fricative. Always hard, with rare exceptions: жюри and the cluster -жж- may be sung palatalized, as a choice of style (Grayson pp. 165, 174).</td></tr>
-						<tr><td>9</td><td><strong>З з</strong></td><td>зэ <code>[zɛ]</code></td><td>consonant</td><td><code>[z]</code></td><td>Voiced dental fricative.</td></tr>
+						<tr><td>1</td><td><strong>А а</strong></td><td>а <code>[ˈɑ]</code></td><td>vowel</td><td><code>[ɑ]</code></td><td>Open back vowel. The singer knows this from English.</td></tr>
+						<tr><td>2</td><td><strong>Б б</strong></td><td>бэ <code>[ˈbɛ]</code></td><td>consonant</td><td><code>[b]</code></td><td>Voiced bilabial plosive.</td></tr>
+						<tr><td>3</td><td><strong>В в</strong></td><td>вэ <code>[ˈvɛ]</code></td><td>consonant</td><td><code>[v]</code></td><td>Voiced labiodental fricative. Looks like Latin B; sounds like V.</td></tr>
+						<tr><td>4</td><td><strong>Г г</strong></td><td>гэ <code>[ˈɡɛ]</code></td><td>consonant</td><td><code>[ɡ]</code></td><td>Voiced velar plosive.</td></tr>
+						<tr><td>5</td><td><strong>Д д</strong></td><td>дэ <code>[ˈdɛ]</code></td><td>consonant</td><td><code>[d]</code></td><td>Voiced dental plosive. Russian <code>[d]</code> is dental, not alveolar.</td></tr>
+						<tr><td>6</td><td><strong>Е е</strong></td><td>е <code>[ˈjɛ]</code></td><td>vowel</td><td><code>[jɛ]</code></td><td>Iotated vowel. After a consonant, the <code>[j]</code> is absorbed as palatalization of that consonant.</td></tr>
+						<tr><td>7</td><td><strong>Ё ё</strong></td><td>ё <code>[ˈjo]</code></td><td>vowel</td><td><code>[jo]</code></td><td>Iotated vowel. Almost always stressed: the most predictable vowel in Russian. Often printed without its diaeresis.</td></tr>
+						<tr><td>8</td><td><strong>Ж ж</strong></td><td>жэ <code>[ˈʒɛ]</code></td><td>consonant</td><td><code>[ʒ]</code></td><td>Voiced postalveolar fricative. Always hard, with rare exceptions: жюри and the cluster -жж- may be sung palatalized, as a choice of style (Grayson pp. 165, 174).</td></tr>
+						<tr><td>9</td><td><strong>З з</strong></td><td>зэ <code>[ˈzɛ]</code></td><td>consonant</td><td><code>[z]</code></td><td>Voiced dental fricative.</td></tr>
 						<tr><td>10</td><td><strong>И и</strong></td><td>и <code>[i]</code></td><td>vowel</td><td><code>[i]</code></td><td>Close front vowel. Identical across Italian, French, German, and English lyric diction.</td></tr>
 						<tr><td>11</td><td><strong>Й й</strong></td><td>и краткое <code>[ˈi ˈkrɑt kʌ jɪ]</code></td><td>consonant</td><td><code>[j]</code></td><td>The palatal glide. Russians consider “Short i” to be a palatalized consonant, unlike its semivowel status in English and French.</td></tr>
-						<tr><td>12</td><td><strong>К к</strong></td><td>ка <code>[kɑ]</code></td><td>consonant</td><td><code>[k]</code></td><td>Voiceless velar plosive.</td></tr>
-						<tr><td>13</td><td><strong>Л л</strong></td><td>эл <code>[ɛɫ]</code></td><td>consonant</td><td><code>[l]</code> / <code>[ɫ]</code></td><td>Two forms: either palatalized <code>[lʲ]</code> or dark <code>[ɫ]</code>. Context determines which.</td></tr>
-						<tr><td>14</td><td><strong>М м</strong></td><td>эм <code>[ɛm]</code></td><td>consonant</td><td><code>[m]</code></td><td>Bilabial nasal.</td></tr>
-						<tr><td>15</td><td><strong>Н н</strong></td><td>эн <code>[ɛn]</code></td><td>consonant</td><td><code>[n]</code></td><td>Dental nasal. Looks like Latin H; sounds like N.</td></tr>
-						<tr><td>16</td><td><strong>О о</strong></td><td>о <code>[o]</code></td><td>vowel</td><td><code>[o]</code></td><td>Close-mid back rounded vowel. Only appears as <code>[o]</code> when stressed. Alone or at the end of words, Russian <code>[o]</code> is <code>[oːʌ̯]</code>.</td></tr>
-						<tr><td>17</td><td><strong>П п</strong></td><td>пэ <code>[pɛ]</code></td><td>consonant</td><td><code>[p]</code></td><td>Voiceless bilabial plosive.</td></tr>
-						<tr><td>18</td><td><strong>Р р</strong></td><td>эр <code>[ɛr]</code></td><td>consonant</td><td><code>[r]</code></td><td>Dental trill. Looks like Latin P; sounds like a rolled R.</td></tr>
-						<tr><td>19</td><td><strong>С с</strong></td><td>эс <code>[ɛs]</code></td><td>consonant</td><td><code>[s]</code></td><td>Voiceless dental fricative. Looks like Latin C; sounds like S.</td></tr>
-						<tr><td>20</td><td><strong>Т т</strong></td><td>тэ <code>[tɛ]</code></td><td>consonant</td><td><code>[t]</code></td><td>Voiceless dental plosive. Russian <code>[t]</code> is dental, not alveolar.</td></tr>
+						<tr><td>12</td><td><strong>К к</strong></td><td>ка <code>[ˈkɑ]</code></td><td>consonant</td><td><code>[k]</code></td><td>Voiceless velar plosive.</td></tr>
+						<tr><td>13</td><td><strong>Л л</strong></td><td>эл <code>[ˈɛɫ]</code></td><td>consonant</td><td><code>[l]</code> / <code>[ɫ]</code></td><td>Two forms: either palatalized <code>[lʲ]</code> or dark <code>[ɫ]</code>. Context determines which.</td></tr>
+						<tr><td>14</td><td><strong>М м</strong></td><td>эм <code>[ˈɛm]</code></td><td>consonant</td><td><code>[m]</code></td><td>Bilabial nasal.</td></tr>
+						<tr><td>15</td><td><strong>Н н</strong></td><td>эн <code>[ˈɛn]</code></td><td>consonant</td><td><code>[n]</code></td><td>Dental nasal. Looks like Latin H; sounds like N.</td></tr>
+						<tr><td>16</td><td><strong>О о</strong></td><td>о <code>[ˈo]</code></td><td>vowel</td><td><code>[o]</code></td><td>Close-mid back rounded vowel. Only appears as <code>[o]</code> when stressed. Alone or at the end of words, Russian <code>[o]</code> is <code>[oːʌ̯]</code>.</td></tr>
+						<tr><td>17</td><td><strong>П п</strong></td><td>пэ <code>[ˈpɛ]</code></td><td>consonant</td><td><code>[p]</code></td><td>Voiceless bilabial plosive.</td></tr>
+						<tr><td>18</td><td><strong>Р р</strong></td><td>эр <code>[ˈɛr]</code></td><td>consonant</td><td><code>[r]</code></td><td>Dental trill. Looks like Latin P; sounds like a rolled R.</td></tr>
+						<tr><td>19</td><td><strong>С с</strong></td><td>эс <code>[ˈɛs]</code></td><td>consonant</td><td><code>[s]</code></td><td>Voiceless dental fricative. Looks like Latin C; sounds like S.</td></tr>
+						<tr><td>20</td><td><strong>Т т</strong></td><td>тэ <code>[ˈtɛ]</code></td><td>consonant</td><td><code>[t]</code></td><td>Voiceless dental plosive. Russian <code>[t]</code> is dental, not alveolar.</td></tr>
 						<tr><td>21</td><td><strong>У у</strong></td><td>у <code>[u]</code></td><td>vowel</td><td><code>[u]</code></td><td>Close back rounded vowel. Maintains its quality regardless of stress.</td></tr>
-						<tr><td>22</td><td><strong>Ф ф</strong></td><td>эф <code>[ɛf]</code></td><td>consonant</td><td><code>[f]</code></td><td>Voiceless labiodental fricative.</td></tr>
-						<tr><td>23</td><td><strong>Х х</strong></td><td>ха <code>[xɑ]</code></td><td>consonant</td><td><code>[x]</code></td><td>Voiceless velar fricative. Looks like Latin X; this fricative has the same place as <code>[k]</code> and <code>[ɡ]</code>.</td></tr>
-						<tr><td>24</td><td><strong>Ц ц</strong></td><td>цэ <code>[tsɛ]</code></td><td>consonant</td><td><code>[ts]</code></td><td>Voiceless dental affricate. Always hard, except in цвет and its family, some names, and the suffixes -ция and -ционный where they answer to -tion or -ence (Grayson pp. 168, 283–284). <code>[ts]</code> is an inseparable digraph.</td></tr>
-						<tr><td>25</td><td><strong>Ч ч</strong></td><td>че <code>[tʃʲɛ]</code></td><td>consonant</td><td><code>[tʃʲ]</code></td><td>Voiceless postalveolar affricate. Always soft: inherently palatalized. Inseparable trigraph.</td></tr>
-						<tr><td>26</td><td><strong>Ш ш</strong></td><td>ша <code>[ʃɑ]</code></td><td>consonant</td><td><code>[ʃ]</code></td><td>Voiceless postalveolar fricative. Always hard, except in the obsolete word пшют (Grayson p. 163).</td></tr>
-						<tr><td>27</td><td><strong>Щ щ</strong></td><td>ща <code>[ʃʲʃʲɑ]</code></td><td>consonant</td><td><code>[ʃʲʃʲ]</code></td><td>Long palatalized postalveolar fricative. Always soft. Grayson’s modern rendering.</td></tr>
+						<tr><td>22</td><td><strong>Ф ф</strong></td><td>эф <code>[ˈɛf]</code></td><td>consonant</td><td><code>[f]</code></td><td>Voiceless labiodental fricative.</td></tr>
+						<tr><td>23</td><td><strong>Х х</strong></td><td>ха <code>[ˈxɑ]</code></td><td>consonant</td><td><code>[x]</code></td><td>Voiceless velar fricative. Looks like Latin X; this fricative has the same place as <code>[k]</code> and <code>[ɡ]</code>.</td></tr>
+						<tr><td>24</td><td><strong>Ц ц</strong></td><td>цэ <code>[ˈtsɛ]</code></td><td>consonant</td><td><code>[ts]</code></td><td>Voiceless dental affricate. Always hard, except in цвет and its family, some names, and the suffixes -ция and -ционный where they answer to -tion or -ence (Grayson pp. 168, 283–284). <code>[ts]</code> is an inseparable digraph.</td></tr>
+						<tr><td>25</td><td><strong>Ч ч</strong></td><td>че <code>[ˈtʃʲɛ]</code></td><td>consonant</td><td><code>[tʃʲ]</code></td><td>Voiceless postalveolar affricate. Always soft: inherently palatalized. Inseparable trigraph.</td></tr>
+						<tr><td>26</td><td><strong>Ш ш</strong></td><td>ша <code>[ˈʃɑ]</code></td><td>consonant</td><td><code>[ʃ]</code></td><td>Voiceless postalveolar fricative. Always hard, except in the obsolete word пшют (Grayson p. 163).</td></tr>
+						<tr><td>27</td><td><strong>Щ щ</strong></td><td>ща <code>[ˈʃʲʃʲɑ]</code></td><td>consonant</td><td><code>[ʃʲʃʲ]</code></td><td>Long palatalized postalveolar fricative. Always soft. Grayson’s modern rendering.</td></tr>
 						<tr><td>28</td><td><strong>Ъ ъ</strong></td><td>твёрдый знак <code>[ˈtʲvʲor dɨj ˈznɑk]</code></td><td>sign</td><td>—</td><td>The hard sign. A boundary marker. No sound of its own.</td></tr>
-						<tr><td>29</td><td><strong>Ы ы</strong></td><td>ы <code>[ɨ]</code></td><td>vowel</td><td><code>[ɨ]</code></td><td>Close central vowel. The genuinely new sound for most singers.</td></tr>
+						<tr><td>29</td><td><strong>Ы ы</strong></td><td>ы <code>[ˈɨ]</code></td><td>vowel</td><td><code>[ɨ]</code></td><td>Close central vowel. The genuinely new sound for most singers.</td></tr>
 						<tr><td>30</td><td><strong>Ь ь</strong></td><td>мягкий знак <code>[ˈmʲɑx kɨj ˈznɑk]</code></td><td>sign</td><td>—</td><td>The soft sign. Palatalizes the preceding consonant. No sound of its own.</td></tr>
-						<tr><td>31</td><td><strong>Э э</strong></td><td>э <code>[ɛ]</code></td><td>vowel</td><td><code>[ɛ]</code></td><td>Open-mid front vowel. Close to French ⟨è⟩ or Italian open ⟨e⟩.</td></tr>
-						<tr><td>32</td><td><strong>Ю ю</strong></td><td>ю <code>[ju]</code></td><td>vowel</td><td><code>[ju]</code></td><td>Iotated vowel. After a consonant, the <code>[j]</code> is absorbed as palatalization.</td></tr>
-						<tr><td>33</td><td><strong>Я я</strong></td><td>я <code>[jɑ]</code></td><td>vowel</td><td><code>[jɑ]</code></td><td>Iotated vowel. After a consonant, the <code>[j]</code> is absorbed as palatalization.</td></tr>
-						<tr><td>—</td><td><strong>Ѣ ѣ</strong></td><td>ять <code>[jatʲ]</code></td><td>obsolete</td><td>→ Е е</td><td>Pre-1918. Substitute its modern counterpart.</td></tr>
+						<tr><td>31</td><td><strong>Э э</strong></td><td>э <code>[ˈɛ]</code></td><td>vowel</td><td><code>[ɛ]</code></td><td>Open-mid front vowel. Close to French ⟨è⟩ or Italian open ⟨e⟩.</td></tr>
+						<tr><td>32</td><td><strong>Ю ю</strong></td><td>ю <code>[ˈju]</code></td><td>vowel</td><td><code>[ju]</code></td><td>Iotated vowel. After a consonant, the <code>[j]</code> is absorbed as palatalization.</td></tr>
+						<tr><td>33</td><td><strong>Я я</strong></td><td>я <code>[ˈjɑ]</code></td><td>vowel</td><td><code>[jɑ]</code></td><td>Iotated vowel. After a consonant, the <code>[j]</code> is absorbed as palatalization.</td></tr>
+						<tr><td>—</td><td><strong>Ѣ ѣ</strong></td><td>ять <code>[ˈjatʲ]</code></td><td>obsolete</td><td>→ Е е</td><td>Pre-1918. Substitute its modern counterpart.</td></tr>
 						<tr><td>—</td><td><strong>Ѳ ѳ</strong></td><td>фита <code>[fʲi ˈtɑ]</code></td><td>obsolete</td><td>→ Ф ф</td><td>Pre-1918. Substitute its modern counterpart.</td></tr>
 						<tr><td>—</td><td><strong>І і</strong></td><td>и десятеричное <code>[ˈi dʲi sʲi tʲi ˈrʲitʃʲ nʌ jɪ]</code></td><td>obsolete</td><td>→ И и</td><td>Pre-1918. “Decimal i.” Substitute its modern counterpart.</td></tr>
 						<tr><td>—</td><td><strong>Ѵ ѵ</strong></td><td>ижица <code>[ˈi ʒɨ tsʌ]</code></td><td>obsolete</td><td>→ И и</td><td>Pre-1918. Rare even before the reform. Substitute its modern counterpart.</td></tr>
@@ -2243,26 +2243,26 @@
 						<table>
 						<thead><tr><th>Cyrillic</th><th>Name</th><th>IPA</th><th>Category</th></tr></thead>
 						<tbody>
-						<tr><td><strong>Б б</strong></td><td>бэ <code>[bɛ]</code></td><td><code>[b]</code></td><td>consonant</td></tr>
-						<tr><td><strong>Г г</strong></td><td>гэ <code>[ɡɛ]</code></td><td><code>[ɡ]</code></td><td>consonant</td></tr>
-						<tr><td><strong>Д д</strong></td><td>дэ <code>[dɛ]</code></td><td><code>[d]</code></td><td>consonant</td></tr>
-						<tr><td><strong>Ж ж</strong></td><td>жэ <code>[ʒɛ]</code></td><td><code>[ʒ]</code></td><td>consonant (always hard)</td></tr>
-						<tr><td><strong>З з</strong></td><td>зэ <code>[zɛ]</code></td><td><code>[z]</code></td><td>consonant</td></tr>
+						<tr><td><strong>Б б</strong></td><td>бэ <code>[ˈbɛ]</code></td><td><code>[b]</code></td><td>consonant</td></tr>
+						<tr><td><strong>Г г</strong></td><td>гэ <code>[ˈɡɛ]</code></td><td><code>[ɡ]</code></td><td>consonant</td></tr>
+						<tr><td><strong>Д д</strong></td><td>дэ <code>[ˈdɛ]</code></td><td><code>[d]</code></td><td>consonant</td></tr>
+						<tr><td><strong>Ж ж</strong></td><td>жэ <code>[ˈʒɛ]</code></td><td><code>[ʒ]</code></td><td>consonant (always hard)</td></tr>
+						<tr><td><strong>З з</strong></td><td>зэ <code>[ˈzɛ]</code></td><td><code>[z]</code></td><td>consonant</td></tr>
 						<tr><td><strong>И и</strong></td><td>и <code>[i]</code></td><td><code>[i]</code></td><td>vowel</td></tr>
 						<tr><td><strong>Й й</strong></td><td>и краткое</td><td><code>[j]</code></td><td>consonant</td></tr>
-						<tr><td><strong>Л л</strong></td><td>эл <code>[ɛɫ]</code></td><td><code>[l]</code> / <code>[ɫ]</code></td><td>consonant</td></tr>
-						<tr><td><strong>П п</strong></td><td>пэ <code>[pɛ]</code></td><td><code>[p]</code></td><td>consonant</td></tr>
-						<tr><td><strong>Ф ф</strong></td><td>эф <code>[ɛf]</code></td><td><code>[f]</code></td><td>consonant</td></tr>
-						<tr><td><strong>Ц ц</strong></td><td>цэ <code>[tsɛ]</code></td><td><code>[ts]</code></td><td>consonant (always hard)</td></tr>
-						<tr><td><strong>Ч ч</strong></td><td>че <code>[tʃʲɛ]</code></td><td><code>[tʃʲ]</code></td><td>consonant (always soft)</td></tr>
-						<tr><td><strong>Ш ш</strong></td><td>ша <code>[ʃɑ]</code></td><td><code>[ʃ]</code></td><td>consonant (always hard)</td></tr>
-						<tr><td><strong>Щ щ</strong></td><td>ща <code>[ʃʲʃʲɑ]</code></td><td><code>[ʃʲʃʲ]</code></td><td>consonant (always soft)</td></tr>
+						<tr><td><strong>Л л</strong></td><td>эл <code>[ˈɛɫ]</code></td><td><code>[l]</code> / <code>[ɫ]</code></td><td>consonant</td></tr>
+						<tr><td><strong>П п</strong></td><td>пэ <code>[ˈpɛ]</code></td><td><code>[p]</code></td><td>consonant</td></tr>
+						<tr><td><strong>Ф ф</strong></td><td>эф <code>[ˈɛf]</code></td><td><code>[f]</code></td><td>consonant</td></tr>
+						<tr><td><strong>Ц ц</strong></td><td>цэ <code>[ˈtsɛ]</code></td><td><code>[ts]</code></td><td>consonant (always hard)</td></tr>
+						<tr><td><strong>Ч ч</strong></td><td>че <code>[ˈtʃʲɛ]</code></td><td><code>[tʃʲ]</code></td><td>consonant (always soft)</td></tr>
+						<tr><td><strong>Ш ш</strong></td><td>ша <code>[ˈʃɑ]</code></td><td><code>[ʃ]</code></td><td>consonant (always hard)</td></tr>
+						<tr><td><strong>Щ щ</strong></td><td>ща <code>[ˈʃʲʃʲɑ]</code></td><td><code>[ʃʲʃʲ]</code></td><td>consonant (always soft)</td></tr>
 						<tr><td><strong>Ъ ъ</strong></td><td>твёрдый знак</td><td>—</td><td>sign (hard sign)</td></tr>
-						<tr><td><strong>Ы ы</strong></td><td>ы <code>[ɨ]</code></td><td><code>[ɨ]</code></td><td>vowel</td></tr>
+						<tr><td><strong>Ы ы</strong></td><td>ы <code>[ˈɨ]</code></td><td><code>[ɨ]</code></td><td>vowel</td></tr>
 						<tr><td><strong>Ь ь</strong></td><td>мягкий знак</td><td>—</td><td>sign (soft sign)</td></tr>
-						<tr><td><strong>Э э</strong></td><td>э <code>[ɛ]</code></td><td><code>[ɛ]</code></td><td>vowel</td></tr>
-						<tr><td><strong>Ю ю</strong></td><td>ю <code>[ju]</code></td><td><code>[ju]</code></td><td>vowel</td></tr>
-						<tr><td><strong>Я я</strong></td><td>я <code>[jɑ]</code></td><td><code>[jɑ]</code></td><td>vowel</td></tr>
+						<tr><td><strong>Э э</strong></td><td>э <code>[ˈɛ]</code></td><td><code>[ɛ]</code></td><td>vowel</td></tr>
+						<tr><td><strong>Ю ю</strong></td><td>ю <code>[ˈju]</code></td><td><code>[ju]</code></td><td>vowel</td></tr>
+						<tr><td><strong>Я я</strong></td><td>я <code>[ˈjɑ]</code></td><td><code>[jɑ]</code></td><td>vowel</td></tr>
 						</tbody>
 						</table>
 
@@ -2923,15 +2923,15 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr><td>Interpalatal</td><td>Palatalized consonant</td><td>Palatalized consonant</td><td>дверь [dʲvʲ<strong>e</strong>rʲ]</td></tr>
-								<tr><td>Always-hard</td><td>⟨ж⟩, ⟨ш⟩, or ⟨ц⟩</td><td>Palatalized consonant</td><td>шесть [ʃ<strong>e</strong>sʲtʲ]</td></tr>
+								<tr><td>Interpalatal</td><td>Palatalized consonant</td><td>Palatalized consonant</td><td>дверь [ˈdʲvʲ<strong>e</strong>rʲ]</td></tr>
+								<tr><td>Always-hard</td><td>⟨ж⟩, ⟨ш⟩, or ⟨ц⟩</td><td>Palatalized consonant</td><td>шесть [ˈʃ<strong>e</strong>sʲtʲ]</td></tr>
 								<tr><td>Initial ⟨э⟩</td><td>Nothing (word-initial)</td><td>Palatalized consonant</td><td>эти [ˈ<strong>e</strong> tʲi]</td></tr>
 							</tbody>
 						</table>
 
 						<p>⟨е⟩ is an indicator letter (a palatalizing agent): it palatalizes any regular consonant before it. The only consonants that can precede ⟨е⟩ and remain hard are ⟨ж⟩, ⟨ш⟩, and ⟨ц⟩, because these three consonants inherently reject palatalization. So, the full space of preceding environments for ⟨е⟩ is exactly two: palatalized, or the set of three always-hard consonants. The letter ⟨э⟩ does not palatalize a preceding consonant. Its only path to [e] is at the start of a word, with nothing before it. One phoneme ([e]), two letters (⟨е⟩ or ⟨э⟩), three preceding conditions (palatalized consonant, always-hard consonant, or nothing), one shared closing condition (a palatalized consonant).</p>
 
-						<p>Counter-examples confirm the rule. When the following consonant is hard, the vowel stays open: шест [ʃɛst] (hard [st] follows), дверка [ˈdʲvʲɛr kɑ] (hard [k] follows).</p>
+						<p>Counter-examples confirm the rule. When the following consonant is hard, the vowel stays open: шест [ˈʃɛst] (hard [st] follows), дверка [ˈdʲvʲɛr kɑ] (hard [k] follows).</p>
 
 						<p><strong>One road to [a]</strong></p>
 
@@ -2947,11 +2947,11 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr><td>Palatalized consonant (incl. ⟨ч⟩, ⟨щ⟩)</td><td>Stressed ⟨а⟩ or ⟨я⟩ → [a]</td><td>Palatalized consonant</td><td>пять [pʲ<strong>a</strong>tʲ], мяч [mʲ<strong>a</strong>tʃʲ]</td></tr>
+								<tr><td>Palatalized consonant (incl. ⟨ч⟩, ⟨щ⟩)</td><td>Stressed ⟨а⟩ or ⟨я⟩ → [a]</td><td>Palatalized consonant</td><td>пять [ˈpʲ<strong>a</strong>tʲ], мяч [ˈmʲ<strong>a</strong>tʃʲ]</td></tr>
 							</tbody>
 						</table>
 
-						<p>Counter-example: пятый [ˈpʲɑ tɨj] (<em>fifth</em>). The preceding consonant is palatalized ([pʲ]), but the following consonant is hard ([t]). One side soft, one side hard: the vowel stays at [ɑ]. Similarly, мать [mɑtʲ] (<em>mother</em>): the preceding [m] is hard, so despite the soft [tʲ] following, the vowel remains [ɑ].</p>
+						<p>Counter-example: пятый [ˈpʲɑ tɨj] (<em>fifth</em>). The preceding consonant is palatalized ([pʲ]), but the following consonant is hard ([t]). One side soft, one side hard: the vowel stays at [ɑ]. Similarly, мать [ˈmɑtʲ] (<em>mother</em>): the preceding [m] is hard, so despite the soft [tʲ] following, the vowel remains [ɑ].</p>
 
 						<h4 id="learn-u3-iotated">Four vowel letters carry a hidden consonant.</h4>
 
@@ -3183,7 +3183,7 @@
 
 						<p>Velarized l <code>[ɫ]</code> is what Grayson calls “the only unpalatalized Russian consonant that does not have a familiar, coincident phoneme” in the European singing languages. This is perhaps true in the strictest sense, but North American English speakers know the allophone of <code>[l]</code> in the word <em>tall</em> well, and it approximates Russian velarized l (<code>[ɫ]</code>) closely enough for singing. It is velarized: the tongue tip contacts the upper teeth (as for any dental consonant), but the tongue body simultaneously rises toward the front of the velum, at the transition between the hard and soft palates. The resulting sound has a quality perhaps akin to Russian velar-i <code>[ɨ]</code>.</p>
 
-						<p>To find <code>[ɫ]</code>: place the tongue as for Italian dental <code>[l]</code>. Maintaining that position, say the nonsense syllable “goo” and feel the tongue body rise. Keep the tongue body raised and say the English name <em>Luke</em>. The result should approximate лук <code>[ɫuk]</code> (“onion” or “bow”).</p>
+						<p>To find <code>[ɫ]</code>: place the tongue as for Italian dental <code>[l]</code>. Maintaining that position, say the nonsense syllable “goo” and feel the tongue body rise. Keep the tongue body raised and say the English name <em>Luke</em>. The result should approximate лук <code>[ˈɫuk]</code> (“onion” or “bow”).</p>
 
 						<p>“Though the Russian <code>/lʲ/</code>-phoneme is similar to the Italian <code>[ʎ]</code>-allophone (as in the word <em>gli</em>), there is a major difference in the articulation between the two. The Italian <code>[ʎ]</code>-allophone is actually fricative; the laterally escaping air causes a friction or vibration between the sides of the tongue and the back molars. This produces the idiomatic, Italian, lateral lisp-like sound. In Russian, there is no friction, thus the sides of the tongue are sealed against the back molars and do not leak any air. The air actually passes around the base of the tongue and comes up from the well of the lower teeth. The Russian <code>/lʲ/</code> should be liquid (sonorant), not ‘lisping’ (fricative).” (Grayson 2012, p. 184)</p>
 
@@ -3222,7 +3222,7 @@
 						</tbody>
 						</table>
 
-						<p>Perhaps surprisingly, a soft sign (⟨ь⟩) following ⟨ж⟩ or ⟨ш⟩ does not signal palatalization; the sign serves a traditional grammatical function only. The word рожь (“rye”) is sung <code>[roʃ]</code>: the ⟨ж⟩ stays hard, then devoices at the end of the word. Likewise, ⟨ь⟩ after ⟨ч⟩ or ⟨щ⟩ adds no softness, since these consonants are already inherently soft and cannot become softer.</p>
+						<p>Perhaps surprisingly, a soft sign (⟨ь⟩) following ⟨ж⟩ or ⟨ш⟩ does not signal palatalization; the sign serves a traditional grammatical function only. The word рожь (“rye”) is sung <code>[ˈroʃ]</code>: the ⟨ж⟩ stays hard, then devoices at the end of the word. Likewise, ⟨ь⟩ after ⟨ч⟩ or ⟨щ⟩ adds no softness, since these consonants are already inherently soft and cannot become softer.</p>
 
 						<p><strong>Always soft (always palatalized):</strong></p>
 
@@ -3249,9 +3249,9 @@
 						<table>
 						<thead><tr><th>With ⟨ь⟩</th><th>IPA</th><th>Meaning</th><th>Without ⟨ь⟩</th><th>IPA</th><th>Meaning</th></tr></thead>
 						<tbody>
-						<tr><td>шесть</td><td><code>[ʃesʲtʲ]</code></td><td>six</td><td>шест</td><td><code>[ʃɛst]</code></td><td>a pole</td></tr>
+						<tr><td>шесть</td><td><code>[ˈʃesʲtʲ]</code></td><td>six</td><td>шест</td><td><code>[ˈʃɛst]</code></td><td>a pole</td></tr>
 						<tr><td>полька</td><td><code>[ˈpolʲ kɑ]</code></td><td>polka</td><td>полка</td><td><code>[ˈpoɫ kɑ]</code></td><td>a shelf</td></tr>
-						<tr><td>мать</td><td><code>[mɑtʲ]</code></td><td>mother</td><td>мат</td><td><code>[mɑt]</code></td><td>checkmate</td></tr>
+						<tr><td>мать</td><td><code>[ˈmɑtʲ]</code></td><td>mother</td><td>мат</td><td><code>[ˈmɑt]</code></td><td>checkmate</td></tr>
 						</tbody>
 						</table>
 
@@ -3267,7 +3267,7 @@
 						<thead><tr><th>With ⟨ъ⟩</th><th>IPA</th><th>Meaning</th><th>Without ⟨ъ⟩</th><th>IPA</th><th>Meaning</th></tr></thead>
 						<tbody>
 						<tr><td>объедать</td><td><code>[ɑb jɪ ˈdɑtʲ]</code></td><td>to eat around</td><td>обедать</td><td><code>[ɑ ˈbʲɛ dɑtʲ]</code></td><td>to dine</td></tr>
-						<tr><td>съесть</td><td><code>[sʲjesʲtʲ]</code></td><td>to eat up</td><td>сесть</td><td><code>[sʲesʲtʲ]</code></td><td>to sit down</td></tr>
+						<tr><td>съесть</td><td><code>[ˈsʲjesʲtʲ]</code></td><td>to eat up</td><td>сесть</td><td><code>[ˈsʲesʲtʲ]</code></td><td>to sit down</td></tr>
 						</tbody>
 						</table>
 
@@ -3278,15 +3278,15 @@
 						<table>
 						<thead><tr><th>Spelling</th><th>Pronunciation</th><th>IPA</th><th>Meaning</th></tr></thead>
 						<tbody>
-						<tr><td>зуб</td><td>⟨б⟩ → <code>[p]</code></td><td><code>[zup]</code></td><td>a tooth</td></tr>
-						<tr><td>кров</td><td>⟨в⟩ → <code>[f]</code></td><td><code>[krof]</code></td><td>a shelter</td></tr>
-						<tr><td>друг</td><td>⟨г⟩ → <code>[k]</code></td><td><code>[druk]</code></td><td>a friend</td></tr>
-						<tr><td>снег</td><td>⟨г⟩ → <code>[k]</code></td><td><code>[sʲɲɛk]</code></td><td>snow</td></tr>
+						<tr><td>зуб</td><td>⟨б⟩ → <code>[p]</code></td><td><code>[ˈzup]</code></td><td>a tooth</td></tr>
+						<tr><td>кров</td><td>⟨в⟩ → <code>[f]</code></td><td><code>[ˈkrof]</code></td><td>a shelter</td></tr>
+						<tr><td>друг</td><td>⟨г⟩ → <code>[k]</code></td><td><code>[ˈdruk]</code></td><td>a friend</td></tr>
+						<tr><td>снег</td><td>⟨г⟩ → <code>[k]</code></td><td><code>[ˈsʲɲɛk]</code></td><td>snow</td></tr>
 						<tr><td>обед</td><td>⟨д⟩ → <code>[t]</code></td><td><code>[ɑ ˈbʲɛt]</code></td><td>lunch</td></tr>
-						<tr><td>нож</td><td>⟨ж⟩ → <code>[ʃ]</code></td><td><code>[noʃ]</code></td><td>a knife</td></tr>
-						<tr><td>глаз</td><td>⟨з⟩ → <code>[s]</code></td><td><code>[ɡɫɑs]</code></td><td>an eye</td></tr>
-						<tr><td>князь</td><td>⟨зь⟩ → <code>[sʲ]</code></td><td><code>[kɲasʲ]</code></td><td>a prince</td></tr>
-						<tr><td>кровь</td><td>⟨вь⟩ → <code>[fʲ]</code></td><td><code>[krofʲ]</code></td><td>blood</td></tr>
+						<tr><td>нож</td><td>⟨ж⟩ → <code>[ʃ]</code></td><td><code>[ˈnoʃ]</code></td><td>a knife</td></tr>
+						<tr><td>глаз</td><td>⟨з⟩ → <code>[s]</code></td><td><code>[ˈɡɫɑs]</code></td><td>an eye</td></tr>
+						<tr><td>князь</td><td>⟨зь⟩ → <code>[sʲ]</code></td><td><code>[ˈkɲasʲ]</code></td><td>a prince</td></tr>
+						<tr><td>кровь</td><td>⟨вь⟩ → <code>[fʲ]</code></td><td><code>[ˈkrofʲ]</code></td><td>blood</td></tr>
 						</tbody>
 						</table>
 
@@ -3322,20 +3322,20 @@
 						sequentially, which is why it is termed a coarticulation. Grayson is
 						precise: the consonant is articulated with an “integrally palatalized
 						tongue position” (Grayson 2012, p. 169). A palatalized [tʲ] is a single
-						event, not [t] followed by [j]. The word тюк is [tʲuk]: three phonemes.
-						If what you produce sounds like [tjuk], the tongue is arriving late.
+						event, not [t] followed by [j]. The word тюк is [ˈtʲuk]: three phonemes.
+						If what you produce sounds like [ˈtjuk], the tongue is arriving late.
 						Extending this principle, Grayson uses [ɲ] in place of the technically
 						correct [nʲ] because of its familiarity to singers from French and
 						Italian lyric diction. Newcomers are less likely to confuse [ɲ] with
 						[nj], whereas [nʲ] and [nj] may seem marginally different on the page.
-						Written [ɲɛt], нет (no) reads as three familiar sounds, which keeps the singer from adding a fourth, as in [njɛt].</p>
+						Written [ˈɲɛt], нет (no) reads as three familiar sounds, which keeps the singer from adding a fourth, as in [ˈnjɛt].</p>
 						<p>You do this all the time. When you say “key,” your tongue prepares an
 						[i]-shaped oral space before it even releases the [k]; compare “car,”
 						where it does not. The ⟨c⟩ in “car” is [k]. The ⟨k⟩ in “key” is [kʲ].
 						Palatalization is that anticipatory tongue-fronting, and you perform it
 						without thinking. Italian [ɲ] in “ogni,” English “cute” versus “coot,”
 						French [d] in “dire”: each involves the same gesture. In English, French, and Italian, palatalization changes no meaning.</p>
-						<p>In Russian, palatalization signals radical change in meaning: мат [mɑt] (<em>checkmate</em>), мать [mɑtʲ] (<em>mother</em>); брат [brɑt] (<em>brother</em>), брать [brɑtʲ] (<em>to take</em>). Palatalization is the sole carrier of
+						<p>In Russian, palatalization signals radical change in meaning: мат [ˈmɑt] (<em>checkmate</em>), мать [ˈmɑtʲ] (<em>mother</em>); брат [ˈbrɑt] (<em>brother</em>), брать [ˈbrɑtʲ] (<em>to take</em>). Palatalization is the sole carrier of
 						lexical distinction between these pairs. Our task is to bring a gesture we already have under conscious control, and to apply it wherever Russian requires it.</p>
 						<p>Grayson’s practical model for this control is “arch, pronounce, peel”
 						(Grayson 2012, p. 205). We might reframe this as Prepare, Pronounce, Peel,
@@ -3456,21 +3456,21 @@
 						<table>
 						<thead><tr><th>Palatalizing agent</th><th>Hard counterpart</th><th>What the agent does</th><th>Example</th></tr></thead>
 						<tbody>
-						<tr><td>⟨я⟩ palatalizes + [ɑ]</td><td>⟨а⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds [ɑ] (stressed) or reduces (unstressed).</td><td>мять [mʲatʲ] (“to crumple”) vs мать [mɑtʲ] (“mother”)</td></tr>
-						<tr><td>⟨е⟩ palatalizes + [ɛ]</td><td>⟨э⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds [ɛ] (stressed) or reduces (unstressed).</td><td>нет [ɲɛt] (“no”) vs нэп [nɛp]</td></tr>
-						<tr><td>⟨ё⟩ palatalizes + [o]</td><td>⟨о⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds [o] (always stressed).</td><td>тёмный [ˈtʲom nɨj] (“dark”) vs том [tom] (“tome”)</td></tr>
-						<tr><td>⟨ю⟩ palatalizes + [u]</td><td>⟨у⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds [u] (stressed or unstressed).</td><td>тюк [tʲuk] (“bale”) vs тук [tuk] (“knock”)</td></tr>
-						<tr><td>⟨и⟩ palatalizes + [i]</td><td>⟨ы⟩ [ɨ] after hard consonant</td><td>Palatalizes the preceding consonant; the vowel sounds [i].</td><td>мир [mʲir] (“world”)</td></tr>
-						<tr><td>⟨ь⟩ (soft sign)</td><td>⟨ъ⟩ (hard sign)</td><td>Palatalizes the consonant to its left. Produces no sound of its own.</td><td>мать [mɑtʲ] (“mother”) vs подъезд [pɑd ˈjɛst]</td></tr>
+						<tr><td>⟨я⟩ palatalizes + [ɑ]</td><td>⟨а⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds [ɑ] (stressed) or reduces (unstressed).</td><td>мять [ˈmʲatʲ] (“to crumple”) vs мать [ˈmɑtʲ] (“mother”)</td></tr>
+						<tr><td>⟨е⟩ palatalizes + [ɛ]</td><td>⟨э⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds [ɛ] (stressed) or reduces (unstressed).</td><td>нет [ˈɲɛt] (“no”) vs нэп [ˈnɛp]</td></tr>
+						<tr><td>⟨ё⟩ palatalizes + [o]</td><td>⟨о⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds [o] (always stressed).</td><td>тёмный [ˈtʲom nɨj] (“dark”) vs том [ˈtom] (“tome”)</td></tr>
+						<tr><td>⟨ю⟩ palatalizes + [u]</td><td>⟨у⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds [u] (stressed or unstressed).</td><td>тюк [ˈtʲuk] (“bale”) vs тук [ˈtuk] (“knock”)</td></tr>
+						<tr><td>⟨и⟩ palatalizes + [i]</td><td>⟨ы⟩ [ɨ] after hard consonant</td><td>Palatalizes the preceding consonant; the vowel sounds [i].</td><td>мир [ˈmʲir] (“world”)</td></tr>
+						<tr><td>⟨ь⟩ (soft sign)</td><td>⟨ъ⟩ (hard sign)</td><td>Palatalizes the consonant to its left. Produces no sound of its own.</td><td>мать [ˈmɑtʲ] (“mother”) vs подъезд [pɑd ˈjɛst]</td></tr>
 						<tr><td>⟨ч⟩, ⟨щ⟩ (always-soft)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (always-hard)</td><td>Inherently palatalized; may palatalize many (but not all) preceding consonants in a cluster.</td><td>мальчик [ˈmɑlʲ tʃʲik] (“boy”)</td></tr>
-						<tr><td>Already-palatalized consonant</td><td>—</td><td>Spreads palatalization leftward through a cluster (regressive assimilation), until a boundary stops it.</td><td>гость [ɡosʲtʲ] (“guest”)</td></tr>
+						<tr><td>Already-palatalized consonant</td><td>—</td><td>Spreads palatalization leftward through a cluster (regressive assimilation), until a boundary stops it.</td><td>гость [ˈɡosʲtʲ] (“guest”)</td></tr>
 						</tbody>
 						</table>
 						<p>From this follows the regressive assimilation of palatalization, or regressive palatalization for short.
 						A palatalized consonant (through whatever means) can usually transmit
 						its palatalization backward, to the consonant immediately to its left,
 						with certain limits. It proceeds neighbour to neighbour, right to left, until something stops it.</p>
-						<p>Consider гость [ɡosʲtʲ] (<em>guest</em>): the ⟨ь⟩ palatalizes the ⟨т⟩, and the now-palatalized ⟨т⟩
+						<p>Consider гость [ˈɡosʲtʲ] (<em>guest</em>): the ⟨ь⟩ palatalizes the ⟨т⟩, and the now-palatalized ⟨т⟩
 						palatalizes the ⟨с⟩ before it. Always to the left. In practice, the tongue takes that fronted [i] posture well before the palatalized consonant that causes it is even sounded.
 						Two Russian consonants, ⟨ч⟩ [tʃʲ] and ⟨щ⟩ [ʃʲʃʲ], are inherently
 						palatalized (and palatalization markers populate their default IPA
@@ -3554,7 +3554,7 @@
 						<td>Palatalization only applies to consonants,
 						so a vowel breaks the backward chain. The vowel may itself be the last
 						element to be influenced (see below).</td>
-						<td>мать [mɑtʲ]: the ь palatalizes т; the
+						<td>мать [ˈmɑtʲ]: the ь palatalizes т; the
 						vowel [ɑ] is the boundary.</td>
 						</tr>
 						<tr class="odd">
@@ -3563,7 +3563,7 @@
 						palatalization from reaching the consonant to its left. Exception: ⟨в⟩,
 						⟨с⟩, and ⟨з⟩ do palatalize before ⟨ъ⟩.</td>
 						<td>подъезд [pɑd ˈjɛst]: the ⟨ъ⟩ prevents ⟨е⟩ from
-						palatalizing ⟨д⟩. Compare съезд [sʲjɛst]: the ⟨с⟩ palatalizes because it is
+						palatalizing ⟨д⟩. Compare съезд [ˈsʲjɛst]: the ⟨с⟩ palatalizes because it is
 						one of the three exception consonants.</td>
 						</tr>
 						<tr class="even">
@@ -3726,15 +3726,15 @@
 						<p>The following worked examples, adapted from Grayson (2012, pp. 210–211),
 						apply the principles from 6.1 through 6.5 in order of increasing
 						complexity. Each word introduces one new complication.</p>
-						<p><strong>стол → [stoɫ].</strong> No indicators, no palatalizing
+						<p><strong>стол → [ˈstoɫ].</strong> No indicators, no palatalizing
 						agents. Every consonant is hard. The ⟨л⟩ is dark [ɫ].</p>
-						<p><strong>столь → [stolʲ].</strong> The soft sign ⟨ь⟩ palatalizes the
+						<p><strong>столь → [ˈstolʲ].</strong> The soft sign ⟨ь⟩ palatalizes the
 						⟨л⟩: dark [ɫ] becomes [lʲ]. The vowel ⟨о⟩ is a boundary; palatalization
 						does not spread leftward past it.</p>
-						<p><strong>мать → [mɑtʲ].</strong> The soft sign palatalizes the ⟨т⟩. The
+						<p><strong>мать → [ˈmɑtʲ].</strong> The soft sign palatalizes the ⟨т⟩. The
 						vowel ⟨а⟩ is again a boundary, and since it is not interpalatal (no
 						palatalizing agent precedes it), it remains [ɑ].</p>
-						<p><strong>мять → [mʲatʲ].</strong> Two palatalizing agents now: ⟨я⟩
+						<p><strong>мять → [ˈmʲatʲ].</strong> Two palatalizing agents now: ⟨я⟩
 						palatalizes the ⟨м⟩, and ⟨ь⟩ palatalizes the ⟨т⟩. The ⟨а⟩ vowel is
 						interpalatal (palatalized consonant on both sides) and stressed, so it
 						fronts from [ɑ] to [a]. Compare мать: same skeletal structure, different
@@ -3776,12 +3776,12 @@
 						two sounds are not separate phonemes in Russian; they are positional
 						variants of a single vowel, conditioned entirely by the hardness or
 						softness of the preceding consonant.</p>
-						<p>Consider жить [ʒɨtʲ] (“to live”): the always-hard ⟨ж⟩ forces the ⟨и⟩
-						to retract to [ɨ], but the ⟨ь⟩ palatalizes the ⟨т⟩. Or цирк [tsɨrk]
+						<p>Consider жить [ˈʒɨtʲ] (“to live”): the always-hard ⟨ж⟩ forces the ⟨и⟩
+						to retract to [ɨ], but the ⟨ь⟩ palatalizes the ⟨т⟩. Or цирк [ˈtsɨrk]
 						(“circus”): the always-hard ⟨ц⟩ again retracts the vowel. In both cases,
 						the Cyrillic letter is ⟨и⟩, but the sound is [ɨ]. <em>Ilya</em> marks this
 						automatically.</p>
-						<p><strong>Try this.</strong> Compare нет [ɲɛt] (<em>no</em>) with нот [not] (<em>of notes</em>). In нет,
+						<p><strong>Try this.</strong> Compare нет [ˈɲɛt] (<em>no</em>) with нот [ˈnot] (<em>of notes</em>). In нет,
 						the ⟨е⟩ palatalizes the ⟨н⟩ to [ɲ]: a single gesture, not [nj]. In нот,
 						nothing palatalizes: the ⟨н⟩ is hard, the vowel is [o], and the ⟨т⟩ is hard.
 						 If the palatalization in нет is audible and the ⟨н⟩ in нот is
@@ -3862,7 +3862,7 @@
 						<div class="learn-callout">
 						<p><strong>The ⟨в⟩ exception</strong></p>
 						<p>When spelled as ⟨в⟩, the phoneme <code>[v]</code> is phonemically weak in Russian. It does not trigger voicing assimilation. The letter ⟨в⟩ is influenced by adjacent consonants (it undergoes assimilation, devoicing to <code>[f]</code> before a voiceless consonant), but it exerts no assimilative power of its own.</p>
-						<p>The singer knows that <code>[v]</code> is voiced, and expects it to voice what precedes it, as <code>[b]</code> or <code>[d]</code> would. It does not. In сбор, the ⟨б⟩ voices the preceding ⟨с⟩, producing <code>[zbor]</code>. In свобода, the ⟨в⟩ does not, and the word begins <code>[sv]</code>.</p>
+						<p>The singer knows that <code>[v]</code> is voiced, and expects it to voice what precedes it, as <code>[b]</code> or <code>[d]</code> would. It does not. In сбор, the ⟨б⟩ voices the preceding ⟨с⟩, producing <code>[ˈzbor]</code>. In свобода, the ⟨в⟩ does not, and the word begins <code>[sv]</code>.</p>
 						</div>
 
 						<p>In the roots ⟨мягк-⟩ and ⟨лёгк-⟩ and their derivatives, ⟨г⟩ before ⟨к⟩ or ⟨ч⟩ devoices to <code>[x]</code> (<code>[xʲ]</code> before a soft ⟨к⟩) rather than to its usual partner <code>[k]</code>:</p>
@@ -3882,7 +3882,7 @@
 
 						<p><strong>Sonorants block transmission.</strong> The sonorants (<code>[l]</code>, <code>[m]</code>, <code>[n]</code>, <code>[r]</code>, and their palatalized forms) are another class of consonants. Air flows through them freely enough to sustain pitch, as in a hum. In sung Russian the sonorants are always voiced, and significantly, they also block the regressive assimilation of voicing. In a cluster shaped [obstruent + sonorant + obstruent], the sonorant will stop the chain: the rightmost obstruent’s voicing cannot pass through it to the leftmost.</p>
 
-						<p><strong>The ⟨в⟩ exception.</strong> The letter ⟨в⟩ undergoes assimilation (it devoices to <code>[f]</code> before a voiceless consonant) but does not trigger it. Compare сбор, where ⟨б⟩ voices the ⟨с⟩ before it (<code>[zbor]</code>), with свобода, where ⟨в⟩ does not (<code>[sv]</code>).</p>
+						<p><strong>The ⟨в⟩ exception.</strong> The letter ⟨в⟩ undergoes assimilation (it devoices to <code>[f]</code> before a voiceless consonant) but does not trigger it. Compare сбор, where ⟨б⟩ voices the ⟨с⟩ before it (<code>[ˈzbor]</code>), with свобода, where ⟨в⟩ does not (<code>[sv]</code>).</p>
 
 						<p><strong>Punctuation is the absolute boundary.</strong> No assimilation of any kind crosses punctuation, palatalization included (Section 6, the sixth boundary). A comma, a period, a semicolon, or a question mark marks a moment where the vocal tract resets, and in singing that reset serves poetic meaning.</p>
 
@@ -3990,7 +3990,7 @@
 						<thead><tr><th>Cluster</th><th>Reading</th><th>Examples</th></tr></thead>
 						<tbody>
 						<tr><td>⟨чн⟩</td><td><code>[ʃn]</code></td><td>скучный <code>[ˈskuʃ nɨj]</code>, скучно <code>[ˈskuʃ nʌ]</code>, конечно <code>[kɑ ˈɲɛʃ nʌ]</code></td></tr>
-						<tr><td>⟨чт⟩</td><td><code>[ʃt]</code></td><td>что <code>[ʃto]</code>, чтобы <code>[ˈʃto bɨ]</code>, ничто <code>[ɲiʃ ˈto]</code></td></tr>
+						<tr><td>⟨чт⟩</td><td><code>[ʃt]</code></td><td>что <code>[ˈʃto]</code>, чтобы <code>[ˈʃto bɨ]</code>, ничто <code>[ɲiʃ ˈto]</code></td></tr>
 						</tbody>
 						</table>
 						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED (lane 201). -->
@@ -4053,7 +4053,7 @@
 
 						<p>But not every correct pronunciation in Russian lyric diction is derivable from rules this way. Some established pronunciations rest on observed practice alone.</p>
 
-						<p>Consider a few cases. Final devoicing is a phonological rule: learn it once, apply it everywhere, as in зуб <code>[zup]</code> (<em>tooth</em>). But скучно <code>[ˈskuʃ nʌ]</code> (<em>boring</em>) is something totally different: the plosive component <code>[t]</code> of the affricate ⟨ч⟩ <code>[tʃʲ]</code> elides, leaving <code>[ʃn]</code>. We can describe what happens, but we cannot predict which words undergo it. конечно <code>[kɑ ˈɲɛʃ nʌ]</code> (<em>of course</em>) does; точно <code>[ˈtotʃʲ nʌ]</code> (<em>exactly</em>) does not. Or consider сейчас <code>/si ˈtʃʲɑs/</code> (<em>now</em>). The rules of Sections 1–7 predict a soft <code>[sʲ]</code> before ⟨е⟩ and a <code>[j]</code> for ⟨й⟩. Grayson gives neither: a strong tradition has depalatalized the <code>[s]</code>, and his transcription carries no glide (Grayson 2012, p. 288). He also prints <code>/se ˈtʃʲɑs/</code>.</p>
+						<p>Consider a few cases. Final devoicing is a phonological rule: learn it once, apply it everywhere, as in зуб <code>[ˈzup]</code> (<em>tooth</em>). But скучно <code>[ˈskuʃ nʌ]</code> (<em>boring</em>) is something totally different: the plosive component <code>[t]</code> of the affricate ⟨ч⟩ <code>[tʃʲ]</code> elides, leaving <code>[ʃn]</code>. We can describe what happens, but we cannot predict which words undergo it. конечно <code>[kɑ ˈɲɛʃ nʌ]</code> (<em>of course</em>) does; точно <code>[ˈtotʃʲ nʌ]</code> (<em>exactly</em>) does not. Or consider сейчас <code>/si ˈtʃʲɑs/</code> (<em>now</em>). The rules of Sections 1–7 predict a soft <code>[sʲ]</code> before ⟨е⟩ and a <code>[j]</code> for ⟨й⟩. Grayson gives neither: a strong tradition has depalatalized the <code>[s]</code>, and his transcription carries no glide (Grayson 2012, p. 288). He also prints <code>/se ˈtʃʲɑs/</code>.</p>
 
 						<p>These cases occupy two distinct tiers beyond the phonological rules. In one, the cause is known but its application is unpredictable. In the other, the mechanism is describable but its occurrence is lexically governed. In both, the through-line is etymology and tradition. We can name the cause after the fact. We cannot generate the rule before the fact.</p>
 
@@ -4083,7 +4083,7 @@
 
 						<p>Phonetic notation is paradigmatic, not absolute. A comparison of ten Russian lyric diction print resources reveals ten different approaches to the notation of palatalization alone, and vowel inventories ranging from seven to ten symbols. Grayson’s IPA choices are one well-reasoned set among several. Where authorities differ (on the transcription of ⟨щ⟩, on the representation of palatalized nasals, on reduced vowel symbols), the differences reflect considered positions, not errors. <em>Ilya</em>’s notation toggles, in CONTROLS, make these choices visible and reversible: you can read about them here, then see them in action there. This is not tribalism; it is understanding the principles beneath the symbols, so that you can make informed decisions in your own practice.</p>
 
-						<p><strong><em>Solidi</em> (slashes) versus square brackets.</strong> A linguist’s transcription is descriptive: it records exactly what a speaker said, captured in square brackets [&#160;]. A lyric diction coach’s is prescriptive: it tells a singer what to aim for, and should probably be captured in slashes used as brackets /&#160;/, also called <em>solidi</em> (Mitton 2020, p. 4). <em>Ilya</em>’s transcriptions are prescriptive. However, the use of square brackets for singers’ IPA transcriptions is so persistent in lyric diction print literature that it is now seen as a convention of this literature, and <em>Ilya</em> follows it. In LEARN, slashes mark a direct quotation of Grayson’s own transcription.</p>
+						<p><strong><em>Solidi</em> (slashes) versus square brackets.</strong> A linguist’s transcription is descriptive: it records exactly what a speaker said, captured in square brackets [&#160;]. A lyric diction coach’s is prescriptive: it tells a singer what to aim for, and should probably be captured in slashes used as brackets /&#160;/, also called <em>solidi</em> (Mitton 2020, p.&#160;4). <em>Ilya</em>’s transcriptions are prescriptive. However, the use of square brackets for singers’ IPA transcriptions is so persistent in lyric diction print literature that it is now seen as a convention of this literature, and <em>Ilya</em> follows it. In LEARN, slashes mark a direct quotation of Grayson’s own transcription.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						</section>
