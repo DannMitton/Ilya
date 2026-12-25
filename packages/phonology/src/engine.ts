@@ -902,7 +902,7 @@ export const GraysonEngine = {
     // This includes regressive AND progressive palatalization (for р after front vowels)
     // Architecture: single source of truth computed BEFORE any transcription
     const lexicalSoft = new Set(lexicalSoftIndices(cleanWord, lookup)); // ц, ш softened by lemma (Grayson pp. 163, 168, 283-284)
-    const modernSya = lookup ? null : modernReflexive(cleanWord); const reflexiveS = reflexiveParticleAt(cleanWord, lookup ?? (modernSya ? this.lookupStress(modernSya) : null)); // the с of a reflexive -ся reads hard, Grayson pp. 282, 284
+    const modernSya = lookup || effectiveStress === vowelCount - 1 ? null : modernReflexive(cleanWord); /* a stressed -ся after a vowel is a stem's (гнуся́) */ const reflexiveS = reflexiveParticleAt(cleanWord, lookup ?? (modernSya ? this.lookupStress(modernSya) : null)); // the с of a reflexive -ся reads hard, Grayson pp. 282, 284
     const velarAdjHard = new Set<number>(); // к, г, х kept hard in -кий/-гий/-хий by the stage profile (Grayson pp. 301-303)
     if (config.adjectival !== 'modern') {
       for (let k = 0; k < cleanWord.length; k++) if (this.checkVelarAdjectival(cleanWord, k).charRole === 'velar') velarAdjHard.add(k);
