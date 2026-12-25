@@ -138,8 +138,9 @@ export interface PalInput {
 
 const VOWELS: ReadonlySet<string> = new Set(MODERN_VOWEL_LETTERS);
 const CONSONANTS = new Set(['б', 'в', 'г', 'д', 'ж', 'з', 'й', 'к', 'л', 'м', 'н', 'п', 'р', 'с', 'т', 'ф', 'х', 'ц', 'ч', 'ш', 'щ']);
-const ALWAYS_SOFT = new Set(['ч', 'щ', 'й']);
-const ALWAYS_HARD = new Set(['ж', 'ш', 'ц']);
+export const ALWAYS_SOFT: ReadonlySet<string> = new Set(['ч', 'щ', 'й']);
+/** Never soft (Grayson p. 206); е and и after them are sung [ɨ] where unstressed (pp. 102-103). */
+export const ALWAYS_HARD: ReadonlySet<string> = new Set(['ж', 'ш', 'ц']);
 /** The letters that soften the consonant before them (Grayson p. 206). */
 export const INDICATORS: ReadonlySet<string> = new Set(['е', 'ё', 'и', 'ю', 'я']);
 /** The letters that say [j] with their vowel at a word's start and after a vowel, ь, or ъ. */

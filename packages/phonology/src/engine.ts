@@ -17,7 +17,7 @@ import { applyFinalDevoicing, applyRegressiveVoicing, parseIPASegments, voicedTo
 import { settleVoicingAgents } from './voicing-agent';
 import { lexicalSoftIndices } from './lexical-palatalization';
 import { lexicalSoftRIndices } from './lexical-r';
-import { annotatePalatalization, computePalatalization, INDICATORS, IOTATED, softAt } from './palatalization';
+import { ALWAYS_HARD, ALWAYS_SOFT, annotatePalatalization, computePalatalization, INDICATORS, IOTATED, softAt } from './palatalization';
 import { SHCHA_CLUSTERS } from './shcha-clusters'; import { isVelarAdjective } from './velar-adjectival'; import { yoStress } from './yo-stress';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { followVoicing } from './log-assimilation'; import { modernReflexive, reflexiveParticleAt } from './reflexive';
@@ -225,8 +225,8 @@ export const GraysonEngine = {
 
   vowels: new Set(MODERN_VOWEL_LETTERS),
   consonants: new Set(['б', 'в', 'г', 'д', 'ж', 'з', 'й', 'к', 'л', 'м', 'н', 'п', 'р', 'с', 'т', 'ф', 'х', 'ц', 'ч', 'ш', 'щ']),
-  alwaysSoft: new Set(['ч', 'щ', 'й']),
-  alwaysHard: new Set(['ж', 'ш', 'ц']),
+  alwaysSoft: ALWAYS_SOFT,
+  alwaysHard: ALWAYS_HARD,
 
   // The clitics, from `clitic-data.ts`
   cliticData: CLITIC_DATA,
@@ -746,7 +746,7 @@ export const GraysonEngine = {
 
     if (vowel === 'ё') return 'o'; // with or without the main stress: трёх- of трёхколёсный keeps its [o]
     // Always-hard consonants ж, ш, ц (Grayson p. 102-103)
-    const isAfterAlwaysHard = ['ж', 'ш', 'ц'].includes(precedingConsonant as string);
+    const isAfterAlwaysHard = ALWAYS_HARD.has(precedingConsonant as string);
 
     if (position === 'stressed') {
       // а → [a] only when interpalatal (Grayson p. 104)
@@ -1172,7 +1172,7 @@ export const GraysonEngine = {
             // Capture interpalatal and afterHard features
             const prevConsonantForFeatures = this.isConsonant(prevCharInWord) && !lexicalSoft.has(prevGlobalIndex) ? prevCharInWord : null; // after lexical ц, и stays [i] (Grayson p. 284)
             vowelFeatures.interpalatal = isPrecededByPal && isFollowedByPal && prevCharInWord !== 'ъ';
-            vowelFeatures.afterHard = ['ж', 'ш', 'ц'].includes(prevConsonantForFeatures as string);
+            vowelFeatures.afterHard = ALWAYS_HARD.has(prevConsonantForFeatures as string);
             if (globalIndex === 0 && position === 'remote' && (char === 'а' || char === 'о')) vowelFeatures.position = 'initial'; // [ɑ] however far from the stress (Grayson p. 97)
             // Unstressed а after the letter ч or щ (Grayson pp. 101, 112, 128; unstressed-a-endings.ts)
             const jNext = IOTATED.has(wordChars[globalIndex + 1]), cha = vowelFeatures.position !== 'stressed' && effectiveStress >= 0 && (followingConsonant || jNext) ? chaReduced(cleanWord, wordChars, globalIndex, followingConsonant ? followingConsonantGlobalIndex : globalIndex + 1, sylIdx < effectiveStress, isFollowedByPal || jNext, (c) => this.isConsonant(c)) : null; // before /j/ too (p. 101)
