@@ -82,6 +82,7 @@
  *     change; noted here, not built.
  */
 
+import { voiceLogOn } from './voice-log';
 import type { Vowel, VoiceType } from './types';
 import type { CaptureError } from './errors';
 import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
@@ -167,12 +168,8 @@ class VoiceCaptureTap extends AudioWorkletProcessor {
 registerProcessor('${WORKLET_NAME}', VoiceCaptureTap);
 `;
 
-/**
- * TEMPORARY diagnostic switch (2026-07-02): logs the capture pipeline to the
- * browser console so the gate's behaviour can be read on real devices and
- * rooms. Flip to false (or strip the dbg calls) once the gate is tuned.
- */
-const DEBUG = true;
+/** Whether this page was opened with the capture log on (`voice-log.ts`). Read once: a take is never logged in part. */
+const DEBUG = voiceLogOn();
 function dbg(...args: unknown[]): void {
 	if (DEBUG) console.info('[voice-live]', ...args);
 }
