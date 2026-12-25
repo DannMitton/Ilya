@@ -561,10 +561,8 @@ export function keyAfterTransposition(
   // semitone on the circle, folded to the nearest representative in [−5, 6].
   const r = (((7 * semitones) % 12) + 12) % 12;
   const delta = r > 6 ? r - 12 : r;
-  let fifths = source.fifths + delta;
-  if (fifths > 7) fifths -= 12;
-  else if (fifths < -7) fifths += 12;
-  if (fifths < -7 || fifths > 7) return null;
+  const fifths = foldFifths(source.fifths + delta);
+  if (fifths < -7 || fifths > 7) return null; // only where the file states a signature no staff can print
   return { fifths, mode: source.mode };
 }
 
