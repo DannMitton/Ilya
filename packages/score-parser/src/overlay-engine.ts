@@ -78,6 +78,8 @@ export function scoreContentId(parsed: ParsedScore): string {
 // ── The engine ─────────────────────────────────────────────────────
 
 export const CROSSING_TOLERANCE_CENTS = 50; // within a semitone of fR1 counts as a crossing (read by conditions.ts)
+/** Crossing: fo within a semitone of fR1 itself. */
+export const isCrossing = (foHz: number, fR1: number): boolean => Math.abs(centsBetween(foHz, fR1)) <= CROSSING_TOLERANCE_CENTS;
 const RANGE_EPSILON_CENTS = 1; // guard against float noise at the boundaries
 
 export interface AnalyzeOptions {
@@ -119,8 +121,7 @@ export function analyzeScore(
     const turningHz = fR1 / 2;
     const timbre: 'open' | 'close' = pitchHz < turningHz ? 'open' : 'close';
 
-    // Crossing: fo within a semitone of fR1 itself.
-    const crossing = Math.abs(centsBetween(pitchHz, fR1)) <= CROSSING_TOLERANCE_CENTS;
+    const crossing = isCrossing(pitchHz, fR1);
 
     // Ladder fact: fo above fR1 (the whoop side of the crossing). Content-free
     // (§A.190). The advice resolver reads it to separate the whoop regime (open

@@ -27,8 +27,8 @@
  * shifted COPY, and `analyzeScore` (itself pure) does the acoustic count.
  */
 
-import { analyzeScore, type VowelResolver } from './overlay-engine';
-import { diatonicOf, midiToPitch, pitchToMidi, SHARP_SPELLING, STEP_INDEX, STEP_SEMITONE, STEPS } from './pitch';
+import { isCrossing, type VowelResolver } from './overlay-engine';
+import { diatonicOf, midiToPitch, pitchToHz, pitchToMidi, SHARP_SPELLING, STEP_INDEX, STEP_SEMITONE, STEPS } from './pitch';
 import type { KeySignature, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
 import { accidentalDrawn, carryIntoMeasure, keyInForce, newAccidentalCarry, withoutPrint } from './accidental-carry';
@@ -434,10 +434,14 @@ function countOutOfRange(parsed: ParsedScore, profile: VoiceProfileSnapshot): nu
 
 /** Forecast fR1/fo crossings under this score (needs the vowel and its fR1). */
 function countCrossings(parsed: ParsedScore, profile: VoiceProfileSnapshot, vowel: VowelResolver): number {
-  const analyzed = analyzeScore(parsed, profile, vowel);
-  let n = 0;
-  for (const ev of Object.values(analyzed.events)) if (ev.crossing) n++;
-  return n;
+  const crossed = new Set<string>(); // by note, so one that a repeat sings twice counts once
+  for (const ev of parsed.vocalLine) {
+    if (ev.type !== 'note' || !ev.pitch) continue;
+    const v = vowel(ev);
+    const fR1 = v === undefined ? undefined : profile.fR1[v];
+    if (typeof fR1 === 'number' && fR1 > 0 && isCrossing(pitchToHz(ev.pitch), fR1)) crossed.add(ev.id);
+  }
+  return crossed.size;
 }
 
 export interface TranspositionCandidate {
