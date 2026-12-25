@@ -162,7 +162,14 @@ export class PoemJoin {
 		const fromPieces = place(pieces.newIndex, pieces.text);
 		const whole = new Map(pieces.joined.map((j) => [j.token, j]));
 		const printed = new Map(pieces.newIndex.map((to, from) => [to, from]));
+		/** How many syllables of each word have a note now. */
+		const notes = new Map<number, number>();
+		for (const p of Object.values(state.pairings)) {
+			const token = p.kind === 'syllable' ? map.get(`${p.origin.lineIndex}:${p.origin.wordIndex}`) : undefined;
+			if (token !== undefined) notes.set(fromPieces(token), (notes.get(fromPieces(token)) ?? 0) + 1);
+		}
 		const mended = mendStretches({
+			notesOf: (i) => notes.get(i) ?? 0,
 			lyrics: pieces.text,
 			poem,
 			by: (i) => (whole.has(i) ? 'poem' : by(printed.get(i) ?? i)),

@@ -259,7 +259,9 @@ describe('mendStretches: spaces in the wrong places (song trial, 2026-12-24)', (
 		expect(q.newIndex).toEqual([0, 1, 1, 1, 1, 2]);
 	});
 	it('leaves a stretch whose vowels would move by a note, and one that adds a bare preposition', () => {
-		expect(mend('тебя Оя незна ю кажется', 'тебя я не знаю, но кажется').joined).toEqual([]);
+		expect(mend('тебя Оя незнае кажется', 'тебя я не знаю, но кажется').joined).toEqual([]);
+		// The space alone stood elsewhere (2026-12-25): the letters are the poem's own, and «Оя» stays as the scan has it.
+		expect(mend('тебя Оя незна ю кажется', 'тебя я не знаю, но кажется').text).toBe('тебя Оя не знаю кажется');
 		expect(mend('и ввонкій тех пор', 'и звонкий с тех пор').joined).toEqual([]);
 	});
 	it('leaves the composer\'s own real word, a hand-typed piece, and a stretch a blank run cuts', () => {
@@ -273,5 +275,23 @@ describe('mendStretches: spaces in the wrong places (song trial, 2026-12-24)', (
 		const r = mend('напоминают мне о недру гую жизнь', 'напоминают мне оне другую жизнь', { isWord: (w) => known.has(w), runs: [run({ afterWord: 3, beforeWord: 3 })] });
 		expect(r.text).toBe('напоминают мне оне другую жизнь');
 		expect(r.newIndex).toEqual([0, 1, 2, 3, 3, 4]);
+	});
+	it('mends a stretch read a letter wrong, across notes with no word, and one whose real words are only its letters cut elsewhere', () => {
+		const known = new Set('в крови горит огонь желанья душа рите'.split(' '));
+		const r = mend('кро виго рите гонь желанья', 'В крови горит огонь желанья', { isWord: (w) => known.has(w), runs: [run({ afterWord: 2, beforeWord: 2 })] });
+		expect(r.text).toBe('крови горит огонь желанья');
+		expect(mend('кро виго рата гонь желанья', 'В крови горит огонь желанья', { isWord: (w) => known.has(w), runs: [run({ afterWord: 2, beforeWord: 2 })] }).joined).toEqual([]);
+	});
+	it('puts a word together over a vowel the scan added, only where that vowel has no note', () => {
+		const known = new Set('ей крепко очи'.split(' '));
+		const notes = (n: number[]) => ({ isWord: (w: string) => known.has(w), notesOf: (i: number) => n[i] ?? 0 });
+		expect(mend('ей креип ко очи', 'ей крепко очи', notes([1, 1, 1, 2])).text).toBe('ей крепко очи');
+		expect(mend('ей креип ко очи', 'ей крепко очи', notes([1, 2, 1, 2])).joined).toEqual([]);
+		expect(mend('ей креип ко очи', 'ей крепко очи', { isWord: (w) => known.has(w) }).joined).toEqual([]);
+	});
+	it('moves a space between two words where the letters are the poem\'s own', () => {
+		const known = new Set('если эта грусть могла'.split(' '));
+		expect(mend('если э тагрусть могла', 'если эта грусть могла', { isWord: (w) => known.has(w) }).text).toBe('если эта грусть могла');
+		expect(mend('если э тагрузть могла', 'если эта грусть могла', { isWord: (w) => known.has(w) }).joined).toEqual([]);
 	});
 });
