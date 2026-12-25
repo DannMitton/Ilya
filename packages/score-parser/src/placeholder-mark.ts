@@ -7,7 +7,7 @@
  * the turning pitch, the timbre, and the crossing are all computed from fR1
  * (`overlay-engine.ts`). The overlay engine sets `AnalyzedEvent.placeholder` on
  * such a note; the renderer passes each mark it draws for that note through
- * here. Markup's line names the vowels and says "Findings that rest on a
+ * here. MELODY's line names the vowels and says "Findings that rest on a
  * placeholder are drawn hollow or dashed", and these are the two ways.
  *
  * THE TURNING NOTEHEAD IS A HOLLOW CIRCLE (QUEUE row 78b; Dann 2026-10-11 19:56,

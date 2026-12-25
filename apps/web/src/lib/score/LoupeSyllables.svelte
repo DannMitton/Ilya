@@ -217,7 +217,7 @@
 		border-radius: 4px;
 	}
 	/* Row 163 step 4: THE # OF A SYNTACTIC BREAK, beside its unit's last syllable and outside the button, so a tap on it
-	   places nothing. One word space of the IPA font (256/1000 em) before it, as on Text and Markup (Dann 2026-10-30 14:17).
+	   places nothing. One word space of the IPA font (256/1000 em) before it, as on Text and MELODY (Dann 2026-10-30 14:17).
 	   Never in the Russian under the notes or in the Poem. On the strip it is not a syllable and claims no pan of its own. */
 	.loupe-syl-hash {
 		margin-inline-start: 0.256em;

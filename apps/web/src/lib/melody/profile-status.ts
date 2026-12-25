@@ -1,10 +1,7 @@
 /**
- * profile-status.ts — the words of the Markup profile's two status lines.
+ * profile-status.ts — the words of the MELODY profile's two status lines.
  *
- * Moved out of `MarkupPane.svelte` unchanged in behaviour (N.94 slice 1, the
- * brief's addendum of 2026-09-28 21:40), so the pane could take the
- * Transposition ruler's wiring and stay at its size ceilings
- * (`ARCHITECTURE.md` invariant 12). PURE: the voice's state (what was sampled,
+ * PURE: the voice's state (what was sampled,
  * whether the profile is complete) and a language in, strings out.
  */
 import { t, type Language } from '$lib/i18n';

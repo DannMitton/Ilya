@@ -9,7 +9,7 @@
  *
  * THE RULES, as the brief numbers them, with the amendments:
  *  1. One source of keys on Insights: this search, whether or not the key the
- *     page reads is in range. Markup's ruler is untouched.
+ *     page reads is in range. MELODY's ruler is untouched.
  *     A1: the reference key is the key INSIGHTS analyses, the key the singer
  *     chose on MELODY (or the printed key), after the octave reading of row 47.
  *     Every move is measured from that score, `analysisScore`.

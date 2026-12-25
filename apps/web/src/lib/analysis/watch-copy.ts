@@ -103,13 +103,14 @@ export function watchEntryLine(entry: WatchEntry, language: Language, opener: Wa
  * Every line on the band, in order. The advice openers rotate so no two advice
  * sentences on the page share one, as Insights' page rule does
  * (`insights/comment-text.ts`, `rotate`); the band sits on one page, so the
- * rotation runs down the whole list. DESK DEFAULT: it starts at opener 1, and
- * a sixth advice line repeats the first, since the pool holds five.
+ * rotation runs down the whole list. DESK DEFAULT: it starts at opener 2, and
+ * a fourth advice line repeats the first, since the pool holds three
+ * (`WATCH_OPENERS`).
  *
  * NO DUPLICATE LINE (Dann's look, 2026-09-28): two entries that would print
  * the same sentence for the same bar are one, the first (hardest) kept. The
  * line leads with its bar, so "same sentence, same bar" is "same text". It is
- * compared at opener 1, before the rotation, since otherwise two identical
+ * compared at opener 2, before the rotation, since otherwise two identical
  * findings would differ only by their opener and both print.
  */
 export function watchBandLines(entries: readonly WatchEntry[], language: Language): string[] {

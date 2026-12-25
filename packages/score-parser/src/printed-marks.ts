@@ -1,5 +1,5 @@
 /**
- * Which printed marks Markup draws, and the keys that let one system's render
+ * Which printed marks MELODY draws, and the keys that let one system's render
  * know about a slur whose other end is in another system (N.188).
  *
  * THE PRINCIPLE (Dann, 2026-10-19 15:26, `PRODUCT.md`, "what the reader already
@@ -22,7 +22,7 @@ export const escAttr = (s: string): string => escText(s).replace(/"/g, '&quot;')
 /** `ScoreSource.origin` of a score the page reader (homr) read from an image. */
 export const READ_SCAN_ORIGIN = 'homr-musicxml-from-image' satisfies SourceOrigin;
 
-/** Every kind of printed mark Markup can draw. */
+/** Every kind of printed mark MELODY can draw. */
 export type MarkKind = 'slur' | 'fermata' | Articulation;
 
 /**
@@ -52,7 +52,7 @@ export function isReadScan(parsed: Pick<ParsedScore, 'source'>): boolean {
   return parsed.source.origin === READ_SCAN_ORIGIN;
 }
 
-/** Whether Markup draws this kind of mark on this score. */
+/** Whether MELODY draws this kind of mark on this score. */
 export function drawsKind(parsed: Pick<ParsedScore, 'source'>, kind: MarkKind): boolean {
   return drawsKindOn(isReadScan(parsed), kind);
 }

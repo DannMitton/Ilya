@@ -398,7 +398,7 @@ function toOutcome(
 /**
  * N.171, "Switch it on" (Dann, 2026-09-24): the `#` phonation-break mark is
  * folded out of the syllable slot it took, here, at the one seam every
- * arrival passes through, so Text, Markup, the seat, and every resolver read
+ * arrival passes through, so Text, MELODY, the seat, and every resolver read
  * the same repaired underlay.
  *
  * Dann's rule, 2026-07-30 (`diction-marks.ts`): the mark joins the

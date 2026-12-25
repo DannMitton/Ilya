@@ -9,7 +9,7 @@
  * homr's reading carries no `<note id>`, so the parser names every note by its
  * cursor, `m{measureIndex}-{num}-{den}` (`musicxml-parser.ts`). A song seated
  * under the old reader and restored with homr's reading keeps every seat under
- * a name no note carries, and Markup draws a blank page («Средь шумного бала»,
+ * a name no note carries, and MELODY draws a blank page («Средь шумного бала»,
  * Dann's library, 170 of 170 seats).
  *
  * THE MIGRATION (invariant 10: a stored id changes only with a migration). Each

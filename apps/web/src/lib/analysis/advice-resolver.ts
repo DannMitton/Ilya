@@ -17,18 +17,10 @@
  * advice. It is NOT threaded through `analyzeScore`, keeping the pure engine
  * content-free.
  *
- * The general modification engine (§A.162, score-parser `modificationTarget`)
- * now supersedes the v1 hardcoded `[i]→[ɪ]` case without waste: each case names
- * a source vowel and its SOURCED target, and the resolver uses the SOURCED
- * target (it no longer calls the engine; row 58). The SOURCED target
- * governs what the singer is told (Dann, 2026-07-21): over the curated measured
- * matrix the computed target equals the sourced one, and if a future Jones-full
- * search ever diverges (e.g. computing `[o]→[ɔ]` where Grayson prescribes
- * `[ɑ]`), or the profile is too sparse to compute a target at all, the sourced
- * target still wins. The computed target is the forecast layer, never the
- * uncited prescription. The `[o]→[ɑ]` cover and the higher-voice cases slot in
- * here as new entries in `ADVICE_CASES`, each with its own predicate, sourced
- * target, and verified citation, at their sourcing beats.
+ * Each case names a source vowel and its SOURCED target, and the target it
+ * writes is that one (Dann, 2026-07-21). The package's `modificationTarget`
+ * can compute a target from the singer's own readings; it is not called here,
+ * because an uncited prescription would never reach the page.
  *
  * Integrity (framework §8): every advice string carries a `citation`, an
  * INTERNAL provenance record verified on the actual source page before it ships
@@ -95,14 +87,7 @@ interface AdviceCase {
 /** The five advice actions, one per case; each is a `watch.advice.*` key. */
 export type AdviceAction = 'iCrossing' | 'openOCrossing' | 'oCover' | 'openTracking' | 'maleTurnover';
 
-/**
- * SOURCED (Mitton 2020, re-verified on the thesis page this cycle,
- * 2026-07-21). The internal provenance record for the `[i]→[ɪ]` crossing
- * advice, never printed. Mitton states BOTH the modification and its acoustic
- * effect in his own words, so this one source carries the whole string; Bozeman
- * (the general vowel-opening lever) is corroborating, not load-bearing here, and
- * joins the acknowledgements at the per-voice sourcing beat.
- */
+/** Checked on the thesis page, 2026-07-21. Never printed. Mitton gives both the modification and its acoustic effect, so this one source carries the line. */
 const MITTON_I_TO_LAX_I_CITATION =
 	'Mitton 2020, Sung Russian for the Low Male Voice Classical Singer (Univ. of Toronto DMA), ' +
 	'§6.2.1 (Kabalevsky Op. 52 no. 1) and §6.1.5 (Sunless 5): the singer "may open [i] slightly ' +
@@ -131,14 +116,7 @@ const I_CROSSING: AdviceCase = {
 	action: 'iCrossing'
 };
 
-/**
- * SOURCED (Godin & Howell 2015, Opus-verified on the rendered poster,
- * 2026-07-22). The internal provenance record for the [ɔ] crossing advice, never
- * printed. At its own crossing (fo meets fR1) the soprano [ɔ] reaches WHOOP
- * coupling (F1/H1), and the poster's fix is to OPEN and MAINTAIN that coupling.
- * Quoted verbatim in the poster's own "F1"/"H1"/"C#5" notation; our own usage is
- * fR1/fo (§A.164/§A.165).
- */
+/** Checked on the rendered poster, 2026-07-22. Never printed. Quoted in the poster's own "F1"/"H1" notation; Ilya writes fR1 and fo. */
 const GODIN_HOWELL_O_CROSSING_CITATION =
 	'Godin & Howell 2015, "Setting Vowels in the Female Secondo Passaggio" (New England ' +
 	'Conservatory, poster), Mussorgsky "Serenade" analysis and Fig. 10: [ɔ] "presents the biggest ' +
@@ -216,16 +194,7 @@ const O_COVER: AdviceCase = {
 	action: 'oCover'
 };
 
-/**
- * SOURCED (Godin & Howell 2015, Opus-verified on the rendered poster,
- * 2026-07-22). The internal provenance record for the exposed close-vowel
- * active-open (formant-tracking) advice, never printed. The poster's fix is
- * ARTICULATORY and names no target vowel: a close vowel carried above its first
- * resonance is opened by dropping the jaw so fR1 rises to track fo (the
- * fundamental). Quoted verbatim in the poster's own "F1"/"H1" notation; our own
- * usage is fR1/fo (§A.164/§A.165). Bozeman KVP2 formant tracking (Ch.10 p.96;
- * glossary p.141) corroborates, Opus-verified on the photographed pages 2026-07-22.
- */
+/** Checked on the rendered poster and the photographed pages, 2026-07-22. Never printed. The fix is articulatory, so it names no target vowel. Quoted in the sources' own notation. */
 const GODIN_HOWELL_TRACKING_CITATION =
 	'Godin & Howell 2015, "Setting Vowels in the Female Secondo Passaggio" (New England ' +
 	'Conservatory, poster), Brahms "Immer Leiser" analysis and Fig. 9: vowels carried above ' +
@@ -269,17 +238,7 @@ const OPEN_TRACKING: AdviceCase = {
 	action: 'openTracking'
 };
 
-/**
- * SOURCED (Bozeman 2008, Choral Journal 48/12, p.69; Bozeman 2010, Journal of
- * Singing 66/3, p.292; Opus-verified on the rendered pages, 2026-07-22). The
- * internal provenance for the male turnover advice, never printed. For a male
- * voice a close vowel carried past its turn but with fo still below fR1 is let
- * to turn over and settle, NOT opened to chase the coupling: opening early
- * "becomes a yell with increasingly pressed phonation" (2010, p.292); "after H2
- * has passed through F1 and the tone has shifted, mouth opening can and should
- * follow" (2008, p.69). Quoted verbatim in Bozeman's F1/H2 notation; our own
- * usage is fR1/fo/2fo (§A.164/§A.165).
- */
+/** Checked on the rendered pages, 2026-07-22. Never printed. Quoted in Bozeman's own F1 and H2 notation. */
 const BOZEMAN_MALE_TURNOVER_CITATION =
 	'Bozeman 2008, "Registration Strategies for Training the Male Passaggio" (Choral Journal 48/12), ' +
 	'p.69, and Bozeman 2010, "The Role of the First Formant in Training the Male Singing Voice" ' +
@@ -346,12 +305,6 @@ const ADVICE_CASES: readonly AdviceCase[] = [
  * carried through unchanged, including a crossing with no v1 advice, which keeps
  * its descriptive whoop line in the watch list (§A.149 dial is additive, Dann's
  * ruling B, 2026-07-21): advice is an add-on, never a gate.
- *
- * The general modification engine computes the acoustic target from the singer's
- * own measured matrix (§A.162, `modificationTarget`); the SOURCED target governs
- * what ships (Dann, 2026-07-21). The engine is NOT called here (row 58):
- * the call's result was checked against the sourced vowel and both arms of that
- * check gave the sourced vowel, so the computed target never reached the copy.
  */
 export function resolveAdvice(analyzed: AnalyzedScore): AnalyzedScore {
 	const events: Record<string, AnalyzedEvent> = {};

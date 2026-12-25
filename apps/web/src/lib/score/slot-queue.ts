@@ -105,7 +105,7 @@ export type PairingMap = Record<string, Pairing>;
  *
  * The engine lowercases before syllabifying, so `SyllableData.cyrillic`
  * has lost the capital the singer typed. That never mattered while these
- * strings stayed inside Transcribe's own display, and it started mattering
+ * strings stayed inside TEXT's own display, and it started mattering
  * the moment N.55b put them on the page: the score-underlay path prints the
  * capital and this path printed lowercase, on the same sheet. Observed on
  * `08a0dae`, 13 August, with a lyric-bearing negative control beside it.
@@ -132,7 +132,7 @@ function syllableIpa(w: WordStackData, k: number): string {
 }
 
 /**
- * Build the consumable slot queue from Transcribe's own output.
+ * Build the consumable slot queue from TEXT's own output.
  *
  * The clitic rule is N.9's and it is not re-derived here: a word carrying no
  * Cyrillic vowel owns no slot, and its IPA rides on the slot at either end,

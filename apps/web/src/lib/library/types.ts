@@ -170,7 +170,7 @@ export interface SongRecord {
 	 */
 	octaveReading?: OctaveReading;
 	/**
-	 * Row 144: the clef chip on Markup's page 1 has been shown for this song. It speaks once, then the
+	 * Row 144: the clef chip on MELODY's page 1 has been shown for this song. It speaks once, then the
 	 * choice lives in the clef itself. Absent reads false, and an older Ilya drops it (additive, like
 	 * `octaveReading`).
 	 */

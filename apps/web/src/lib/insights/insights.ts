@@ -1,5 +1,5 @@
 /**
- * N.127 Insights, increment 1: the numbers page one prints, and nothing else.
+ * The numbers INSIGHTS prints (N.127).
  *
  * Insights is Ilya's third document, numbered and ruled by Dann 2026-09-11
  * (`docs/memory/STATE.md`, the N.127 block). It is read-only, and every line
@@ -42,11 +42,11 @@ import { type TessituragramModel, pitched, tessituragram } from './tessituragram
 export interface SungKey {
 	/** The printed reading engraved in the song's key (`drawInKey`). */
 	draw(reading: ParsedScore): ParsedScore;
-	/** Markup's header line for the key, or undefined as printed. */
+	/** MELODY's header line for the key, or undefined as printed. */
 	header(language: Language): string | undefined;
 	/** The ruler's stop for a range finding's first suggested key, or null. */
 	stopFor(tr: WatchTransposition | undefined): KeyChoice | null;
-	/** "Try this key": Markup comes forward with the ruler open on `stop`. */
+	/** "Try this key": MELODY comes forward with the ruler open on `stop`. */
 	tryKey(stop: KeyChoice): void;
 	/** The key `stop` lands in, named, or undefined as printed (QUEUE row 66). */
 	keyNameFor(stop: KeyChoice, language: Language): string | undefined;
@@ -112,7 +112,7 @@ export interface InsightsInputs {
 	vowelForEvent?: VowelForEvent;
 	/**
 	 * The analysis the watch list was built over. With it and `vowelForEvent`,
-	 * the watch list passes through the same gates as Markup's box (`gateBand`;
+	 * the watch list passes through the same gates as MELODY's box (`gateBand`;
 	 * Dann 2026-09-28 16:28, one set of gates for both documents). WITHOUT
 	 * them the watch list is read as it stands, ungated: the pane always passes
 	 * both, and a watch list cannot exist without them, so this is the seam for

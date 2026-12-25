@@ -3,7 +3,7 @@
  *
  * ONE OBJECT, SHARED BY THE PLACES THAT TOUCH THE KEY: the page shell
  * builds it, the KEY receipt in INPUT and a tap on the printed key signature open it (`KeyReceipt.svelte`, `KeySignatureTap.svelte`), the
- * Markup pane draws the page in its key and floats the ruler
+ * MELODY pane draws the page in its key and floats the ruler
  * (`MarkupPane.svelte`, `TranspositionRuler.svelte`), or docks it on a phone
  * (`TranspositionDock.svelte`), and Insights reads the song in the chosen key
  * and opens the ruler on a key it recommends (`InsightsPane.svelte`, slice 2). It lives here rather
@@ -42,14 +42,14 @@ import {
 
 /**
  * Built during the page shell's initialisation, because the two effects need
- * a component: leaving Markup closes the ruler, and so does a switch of song
+ * a component: leaving MELODY closes the ruler, and so does a switch of song
  * (`song` returns a new document then; nothing else reassigns it).
  */
 export function transpositionRulerState(
 	song: () => { transposition?: KeyChoice | null },
 	score: () => ParsedScore | undefined,
 	inMarkup: () => boolean,
-	/** Shows Markup. Safe to call when it is already in front. */
+	/** Shows MELODY. Safe to call when it is already in front. */
 	toMarkup: () => void,
 	/** True on a phone, where the ruler docks at the bottom edge (plate 4). */
 	phone: () => boolean,
@@ -88,7 +88,7 @@ export function transpositionRulerState(
 		untrack(close);
 	});
 
-	/** Bring Markup forward, clear of a phone's drawer, and float the ruler over it. */
+	/** Bring MELODY forward, clear of a phone's drawer, and float the ruler over it. */
 	function show(): void {
 		toMarkup();
 		open = true;
@@ -162,7 +162,7 @@ export function transpositionRulerState(
 			const fifths = tr?.keys?.[0]?.fifths;
 			return printed && fifths !== undefined ? stopForSuggestion(printed, choice, tr!.semitones[0], fifths) : null;
 		},
-		/** "Try this key" (Insights): Markup comes forward and `stop` is committed, with Undo (DESK DEFAULT). */
+		/** "Try this key" (Insights): MELODY comes forward and `stop` is committed, with Undo (DESK DEFAULT). */
 		tryKey(stop: KeyChoice): void {
 			requested = stop;
 			show();

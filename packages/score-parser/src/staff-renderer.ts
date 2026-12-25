@@ -1,5 +1,5 @@
 /**
- * Bespoke SVG staff renderer for the isolated vocal melody plus Markup's
+ * Bespoke SVG staff renderer for the isolated vocal melody plus MELODY's
  * Appendix B analytical markup. Chosen over driving an engraver (OSMD /
  * Verovio) by the renderer spike (2026-07-12): the turning-pitch
  * noteheads and red crossing boxes are not notation primitives, so any

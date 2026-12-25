@@ -71,7 +71,7 @@ function readSpelling(rawNormalized: string) {
   // top, before anything downstream sees the word. One string then serves all
   // four jobs, and each is correct for the first time:
   //
-  //   DISPLAY. Markup and Transcribe print дети. This keeps the promise Ilya already
+  //   DISPLAY. MELODY and Transcribe print дети. This keeps the promise Ilya already
   //   makes at `GuideContent.svelte`, "It automatically updates and normalises
   //   spelling", and the instruction its own Learn table gives the singer at
   //   `LearnContent.svelte`, to use each old letter's modern counterpart.

@@ -21,8 +21,8 @@ import { estimateCyrillicWidthPx, estimateIpaWidthPx } from './underlay-widths';
  * mark in a colour the transcription never uses reads as apparatus.
  *
  * It is the same traced question mark `PageFooter.svelte` already draws for
- * Transcribe's `inferred`, deliberately reused rather than invented. That
- * carries a known ambiguity, put to Dann and accepted by him: on Transcribe
+ * TEXT's `inferred`, deliberately reused rather than invented. That
+ * carries a known ambiguity, put to Dann and accepted by him: on TEXT
  * the glyph means "the engine had no entry and guessed", here it means
  * "nothing was printed at all". He ruled the recognisability worth more than
  * the distinction.
@@ -31,7 +31,7 @@ import { estimateCyrillicWidthPx, estimateIpaWidthPx } from './underlay-widths';
  * `PageFooter` imports it for the legend circle, so the mark and its legend
  * entry cannot drift into being two different glyphs.
  *
- * Markup's own accent, and a colour the underlay's ink and the acoustic marks leave alone.
+ * MELODY's own accent, and a colour the underlay's ink and the acoustic marks leave alone.
  */
 export const WITHHELD_SIGLA = {
 	/** The traced glyph's own coordinate box, from `PageFooter.svelte`. */
@@ -45,7 +45,7 @@ export const WITHHELD_SIGLA = {
 	// THE RING, and it is the sigla's graphic identity rather than decoration.
 	// Dann, 8 August: "Our siglas are enclosed in a circle. This is a visual
 	// identifier." Measured off the two places that already draw one, which
-	// agree exactly: `WordStack.svelte`, the inline mark on Transcribe's
+	// agree exactly: `WordStack.svelte`, the inline mark on TEXT's
 	// page, and `PageFooter.svelte`'s `.legend-circle`. Both are a 16px circle
 	// with a 1px ring around a 9px glyph.
 	//

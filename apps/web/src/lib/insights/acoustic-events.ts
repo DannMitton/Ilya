@@ -158,7 +158,7 @@ function topOfLongClimb(heads: readonly Head[], h: Head): boolean {
 	return h.f.note.midi - heads[j].f.note.midi >= LONG_CLIMB_SEMITONES;
 }
 
-/** Item 8 as the change (Step 0 item 2): a close vowel that passes above its fR1 where the note before it in the phrase was not above its own. */
+/** Item 8 as the change: a close vowel that passes above its fR1 where the note before it in the phrase was not above its own. */
 function entersAboveOnCloseVowel(heads: readonly Head[], h: Head): boolean {
 	const v = h.f.note.vowel;
 	if (v === undefined || !CLOSE_VOWELS.has(v) || h.f.note.fR1Band !== 'above') return false;

@@ -73,7 +73,7 @@ export interface SuggestionDef {
 	 * always prints its closer, which is part of the ratified sentence.
 	 */
 	opener?: Opener | 'own';
-	/** Behind the tap only, never the lead: McKinney's "position" (r5). */
+	/** Behind the tap only, never the lead: McKinney's "position". */
 	tapOnly?: true;
 	/** False where the comment's consequence already cites the row (r7's [u] lead). */
 	cite?: false;

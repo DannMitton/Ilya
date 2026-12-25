@@ -36,7 +36,7 @@ export interface LegendItem {
 	 */
 	stems?: 'up' | 'down';
 	/**
-	 * Markup's turning-head entries (QUEUE row 78b): the stave's lavender turning
+	 * MELODY's turning-head entries (QUEUE row 78b): the stave's lavender turning
 	 * head, filled or hollow, drawn by `turningHeadLegendDrawing`.
 	 */
 	head?: 'filled' | 'hollow';

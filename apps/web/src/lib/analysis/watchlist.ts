@@ -17,12 +17,12 @@
  *     (1) it carries a markup-invisible fact (out-of-range, at a declared
  *     passaggio edge, or a long sustain on its turning pitch) — always;
  *     (2) it carries a markup-visible mark (crossing or timbre turn) that is
- *     BOTH rare in this score AND advice-bearing; (3) it is a hazard —
- *     DEFERRED (§B), not yet wired (definition and copy both pending Dann);
+ *     BOTH rare in this score AND advice-bearing; (3) it is a hazard: the
+ *     [o] cover, an exposed close vowel, or the male turnover;
  *     (4) it stacks (two or more flagged kinds). Otherwise it is left to the
  *     staff markup; silence stays the feature (§7.3).
- *   - §A.150: the closed copy — the whoop crossing line (the retired "lock or
- *     whistle" line was acoustically wrong and is gone), and the sustain line
+ *   - §A.150: the closed copy — the whoop crossing line (never "lock or
+ *     whistle", which is acoustically wrong), and the sustain line
  *     on the "pitch of turning".
  *   - §A.151: the range line offers a transposition computed by
  *     `suggestTranspositions`, named as a key when the score declares a mode
@@ -37,8 +37,7 @@
  *
  * Tags: SOURCED (from the running code, a type, or a ruling), INFERENCE
  * (derived from them), JUDGEMENT (my build-time default, Dann rules). Copy is
- * Dann's; the copy below is CLOSED (§A.150) except the hazard line, deferred
- * with its definition (§B).
+ * Dann's, in `i18n.ts` and `watch-copy.ts`.
  *
  * This module is PURE and framework-free, so it is unit-testable the way the
  * parsers are. `MarkupPane` consumes it for the printed band.

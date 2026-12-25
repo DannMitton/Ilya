@@ -199,7 +199,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 		share.push(line('insights.event.mezzo.question', 'mezzo.question', null, {}, true));
 		if (m.zone.moved) {
 			// `*…*` marks a term of art in italics (the French *primo passaggio*); event runs carry it as a title run, which
-			// sets in italics, since `prose` does not read the markers (Fable's as-built review of lane 120, 2026-12-09).
+			// sets in italics, since `prose` does not read the markers.
 			const moved = fill(T('insights.event.mezzo.moved'), { low: P(MEZZO_ZONE_PITCHES.low), high: P(MEZZO_ZONE_PITCHES.high) });
 			share.push({ runs: moved.split(/\*([^*]+)\*/).map((text, k) => (k % 2 ? { text, title: true } : { text })).filter((r) => r.text), rows: [] });
 		}
@@ -249,7 +249,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 	if (notes.length > 0) {
 		const close: Run[][] = [];
 		if (questions > 0) close.push([{ text: T('insights.event.pointer') }]);
-		// The pencil only when a note named a place: the share line alone names none (Fable's as-built review, 2026-12-09).
+		// The pencil only when a note named a place: the share line alone names none (2026-12-09).
 		if (placesPrinted > 0) close.push([{ text: T(placesPrinted === 1 ? 'insights.event.pencil.one' : 'insights.event.pencil.many') }]);
 		if (close.length) notes[notes.length - 1].close = space(close);
 	}

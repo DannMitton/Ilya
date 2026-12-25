@@ -1,5 +1,5 @@
 /**
- * The Markup legend: the withheld-syllable sigla, and since N.176 the stems key.
+ * MELODY's legend: the withheld-syllable sigla, the stems key, and the turning heads.
  *
  * The withheld mark is a sigla (N.10b). Where the engraver's word
  * division and the engine's disagree, Ilya declines to transcribe the syllable
@@ -7,18 +7,10 @@
  * is exactly what a legend is for: Dann's ruling of 8 August, "human beings
  * will see a question mark sigla and know to seek out a legend."
  *
- * WHAT WAS HERE, AND WHY IT IS GONE. Until 2026-09-28 this legend also carried
- * four voice-state entries, Captured, Provisional, Estimated, and Unmeasured,
- * built from the singer's `CalibratedFormant` readings (item 1.6). Dann removed
- * them on 2026-09-28 at 22:18. His reason, 22:17: "They don't have a symbol to
- * tie them to anything. Justify them if possible, if not, let's get rid of
- * them." None could be justified: "Captured" appears nowhere on the page, whose
- * prose says "measured"; "Provisional" is already explained by the page's own
- * status sentence; and all four were placeholder copy that was never ruled.
- * Then, 22:18: "Remove the four." The readings themselves stay on
- * `CalibratedFormant` (`reading`, `noiseFloor`), because other code reads them.
+ * NO ENTRY FOR A VOICE STATE (Captured, Provisional, Estimated, Unmeasured), by Dann's ruling of 2026-09-28, 22:17 and 22:18: "They
+ * don't have a symbol to tie them to anything. Justify them if possible, if not, let's get rid of them." "Remove the four."
  *
- * WHAT THIS IS NOT. It is not Transcribe's legend. `buildProvenanceLegend`
+ * WHAT THIS IS NOT. It is not TEXT's legend. `buildProvenanceLegend`
  * (`lib/provenance.ts`) scans `LineData[]` word stacks for STRESS provenance.
  * The two share the `LegendItem` shape and no data, so the footer renders one
  * mechanism and neither builder has to know the other's vocabulary.
@@ -79,7 +71,7 @@ const MARKUP_WITHHELD_COPY: Record<Language, string> = {
 };
 
 /**
- * Build the Markup legend. The withheld entry is present only when the page
+ * Build the MELODY legend. The withheld entry is present only when the page
  * carries a withheld syllable, and the two stems entries only when the page
  * draws at least one note with a timbre analysis (the condition under which
  * the stave's stems are semantic, `staff-renderer.ts`, `a ? a.timbre === 'close'`),

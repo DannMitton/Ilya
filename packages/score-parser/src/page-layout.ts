@@ -39,7 +39,7 @@ interface PageLayoutOptions extends StaffRenderOptions {
   pageWidth?: number;
   pageHeight?: number;
   /**
-   * QUEUE row 79: the height of every page after the first, where a page's window differs from page 1's (Markup's
+   * QUEUE row 79: the height of every page after the first, where a page's window differs from page 1's (MELODY's
    * page 1 carries the title block, the others a running head). Defaults to `pageHeight`.
    */
   laterPageHeight?: number;
@@ -113,7 +113,7 @@ export interface PaginatedScore {
    * Row 142: where the last page's last system ends, in the page SVG's own y
    * (`endY`, below the system's ink, before any gap), the gap that page used
    * (the carried one, not always `systemGap`), and the page's index. Null for a
-   * score with no systems. Markup starts its notes below this when they fit.
+   * score with no systems. MELODY starts its notes below this when they fit.
    */
   lastPage: { index: number; endY: number; gap: number } | null;
 }

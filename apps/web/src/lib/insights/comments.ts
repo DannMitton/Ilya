@@ -55,8 +55,7 @@ export const COMMENT_DEFAULTS = {
 	/**
 	 * The leap clause: an ascending leap of at least this many semitones, a
 	 * minor sixth. Ruled by Dann 2026-09-23 00:27: "a 'large' or 'wide' leap is
-	 * a minor sixth or greater" (`method-leaps_r1_2026-09-22.md`). It was a
-	 * fifth, r1 §1.1 clause 3's build default. `GATE_DEFAULTS.leapSemitones`
+	 * a minor sixth or greater" (`method-leaps_r1_2026-09-22.md`). `GATE_DEFAULTS.leapSemitones`
 	 * carries the same value; change both together.
 	 */
 	leapSemitones: 8,
@@ -67,7 +66,8 @@ export const COMMENT_DEFAULTS = {
 	/**
 	 * A voice whose secondo sits at or above B4 is read as treble. DESK DEFAULT,
 	 * an INFERENCE from Miller 1986: every male secondo on p. 117 is at or under
-	 * A4, every female one on pp. 134 to 135 at or above D5. Ilya asks no voice type.
+	 * A4, every female one on pp. 134 to 135 at or above D5. It reads the typed secondo and not the declared voice type, so a
+	 * singer who typed no secondo gets no comment (audit l-D4, open).
 	 */
 	trebleSecondoMidi: 71,
 	/** Rarity, r1 §4 step 4: a DESK PROPOSAL, not ruled, so OFF. */
@@ -285,7 +285,7 @@ export interface NoteComment {
 	resonance?: { side: 'above' | 'under'; fR1Hz: number; cents: number };
 	/** Comment 2's turn, non-treble. */
 	turn?: { turningHz: number; semitones: number; justPast: boolean };
-	/** Signed semitones from the typed secondo; absent without typed passaggi. Comment 3's frame names it (r7). */
+	/** Signed semitones from the typed secondo; absent without typed passaggi. Comment 3's frame names it. */
 	toSecondo?: number;
 	/** Comment 1's "notice this": the phrase comes down through the zona. Computed, not yet worded. */
 	descent: boolean;

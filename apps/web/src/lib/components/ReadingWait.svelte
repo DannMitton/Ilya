@@ -3,7 +3,7 @@
 	(`brief-code-wait-on-the-paper_r1_2026-10-07.md`, QUEUE row 41). Since lane 147
 	its bar is the shared progress line (`WaitBar.svelte`), not a staff.
 
-	A squircle that floats above the sheet on Text, Markup, and Insights,
+	A squircle that floats above the sheet on Text, MELODY, and Insights,
 	centred on the visible part of the desk's scroll region. It is a layer like
 	the Loupe, and like the Loupe it never prints (CONTRACT.md section 6) and
 	never changes the Paper's layout: it is `position: fixed`, placed from the

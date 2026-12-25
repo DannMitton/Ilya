@@ -1,4 +1,4 @@
-// Single source of truth for the Markup and Insights feature gate,
+// Single source of truth for the MELODY and Insights feature gate,
 // PUBLIC_INCLUDE_MARKUP_INSIGHTS. Its name before N.174 (PUBLIC_INCLUDE_SHANE)
 // was read as well from slice D.1 until D.3 retired it (2026-09-27).
 // Vite replaces import.meta.env.PUBLIC_INCLUDE_MARKUP_INSIGHTS at build time

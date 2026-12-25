@@ -294,7 +294,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	const moreMoments = i.more.map(moment);
 	// QUEUE row 130, A PLACEHOLDER SENTENCE ONCE: walking the page in order (the moments, then "more"), a finding's
 	// sentence prints only where it names a vowel no earlier sentence named; every such finding keeps its dashed rule.
-	// The page top's `placeholder.line.*` already explains the placeholders and the dashes (Fable's review, amendment 8).
+	// The page top's `placeholder.line.*` already explains the placeholders and the dashes.
 	const named = new Set<string>();
 	for (const b of [...moments, ...moreMoments] as object[]) {
 		const vowels = phVowels.get(b);
@@ -387,7 +387,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 				sub: i.generic && i.voiceTypeLabel ? fillVoiceType(T('insights.r2.vowels.against.generic'), i.voiceTypeLabel, language) : T('insights.r2.vowels.against'),
 				turns: i.turns,
 				ring: i.turns.pastShare !== null ? fill(T('insights.r2.vowels.ring'), { n: percent(i.turns.pastShare) }) : null,
-				// Step 5 (Fable's as-built review): the ring's share sums every row, so it is dashed where any row with a turn rests on a placeholder.
+				// Step 5: the ring's share sums every row, so it is dashed where any row with a turn rests on a placeholder.
 				...(rows.some((r) => r.placeholder) ? { ringPlaceholder: true as const } : {}),
 				rows,
 				...(dashed ? { placeholder: dashed } : {}),

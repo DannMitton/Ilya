@@ -32,7 +32,7 @@ export function drawUnderlay(frame: StaffFrame, placed: readonly Placed[], notes
   // fixed offsets (compact systems keep their compact look).
   //
   // IPA IS THE NEAR LINE, Cyrillic beneath it (Dann's ruling, 2026-08-05).
-  // Two reasons, and neither is cosmetic. Transcribe's word stack is already
+  // Two reasons, and neither is cosmetic. TEXT's word stack is already
   // IPA over Cyrillic (`Paper/WordStack.svelte`), and Ilya's output
   // is ONE study document, so a singer learns the reading order once and
   // never relearns it when the score pages begin. And the IPA is the line

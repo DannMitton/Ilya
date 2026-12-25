@@ -244,7 +244,7 @@ export function buildUnderlayResolvers(
 		 *
 		 * Passed RAW, never `effectiveLines`: that view has already had open
 		 * syllabification and the per-word boundary overrides applied for
-		 * Transcribe's display, and this builder applies its own open
+		 * TEXT's display, and this builder applies its own open
 		 * syllabification below (`syllablesOf`), so it would be sliced twice.
 		 * Absent means no donor pass runs at all, which is the pre-N.10
 		 * behaviour exactly.

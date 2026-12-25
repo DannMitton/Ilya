@@ -10,7 +10,7 @@
  * (the note's own evidence), and replaces the consequence and the suggestions with one sentence pointing back to the
  * full entry by bar. It cites nothing of its own, so Further reading lists each passage once.
  *
- * Two refinements (Fable's review): a later note whose frame is word for word the full entry's prints no entry of
+ * Two refinements: a later note whose frame is word for word the full entry's prints no entry of
  * its own and lives only in the full entry's list of bars (`foldIdentical`); and a later note that carries a
  * suggestion its full entry did not print (a leap to another pitch) keeps that suggestion, after the pointer.
  *

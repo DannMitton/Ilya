@@ -2,7 +2,7 @@
 	/* THE SCAN'S BANNER, with the bar numbers as links (row 181 step 6; Dann 2026-11-04 12:02 item 8, strings ratified 14:33).
 	   It replaces the plain `<p>` the page drew for `noticeText` (the courtesy message of N.55a, in the drawer and not on the page
 	   because it names the FILE). Only the two partly-read banners have bars; every other key is the same sentence as before.
-	   A tap on a bar number opens the Loupe on that bar (`loupePrint.goto`): the page switches to Markup, lowers the drawer on a
+	   A tap on a bar number opens the Loupe on that bar (`loupePrint.goto`): the page switches to MELODY, lowers the drawer on a
 	   phone, sets the cursor, and then opens it, in that order, or the drawer's one-surface rule closes it at once. A bar number is a
 	   button, so a keyboard and a screen reader reach it; its name is the bar number and nothing else, the sentence names the rest.
 	   Unstyled on purpose beyond the link's own look, for the first walk. */

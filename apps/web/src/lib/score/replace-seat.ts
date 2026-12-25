@@ -7,7 +7,7 @@
  * engraver missed, fixes a word's spelling or punctuation) and drops the
  * corrected file onto the song. Before this module `mergeOnUpload` returned
  * the existing map untouched, so every seat kept the text it was made with,
- * the added note drew nothing, and the Markup page kept the old text while the
+ * the added note drew nothing, and the MELODY page kept the old text while the
  * Transcription page showed the new. This is the pass that runs on a
  * replacement, after `rekeyOnArrival` and `mergeOnUpload`.
  *

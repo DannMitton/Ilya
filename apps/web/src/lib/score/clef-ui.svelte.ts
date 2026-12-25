@@ -1,5 +1,5 @@
 /**
- * clef-ui.svelte.ts: the Clef choice the Input band's row, the chip on Markup's
+ * clef-ui.svelte.ts: the Clef choice the Input band's row, the chip on MELODY's
  * page 1, and the clef button share (QUEUE rows 127 and 144).
  *
  * The same shape as `tempo-ui.svelte.ts`, for the same reason: the row sits in the
@@ -80,7 +80,7 @@ export class ClefUi {
 	};
 
 	/**
-	 * Raises the chip the first time a song is drawn in Markup, and stores that it was shown with the
+	 * Raises the chip the first time a song is drawn in MELODY, and stores that it was shown with the
 	 * song. A different score than the last call starts clean. Returns whether the chip is up.
 	 */
 	raiseChip = (): boolean => {

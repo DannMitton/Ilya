@@ -30,7 +30,7 @@
  * and a quarter under a 3 have their 3. Each of the 58 holds a dotted rest or a tuplet of mixed values.
  *
  * `STROPHIC_FIXTURES` (`page-hash.support.ts`) names, by path, the only files the baseline
- * does not hold: the lane's own new fixtures (Step 1), which `strophic-melody-unchanged.test.ts` pins in both languages. Any
+ * does not hold: the lane's own new fixtures, which `strophic-melody-unchanged.test.ts` pins in both languages. Any
  * other file the baseline lacks, or holds and cannot find, fails the test, so every tracked score is pinned once.
  */
 import { describe, expect, it } from 'vitest';

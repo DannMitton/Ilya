@@ -1,6 +1,5 @@
 /**
- * INSIGHTS FOR THE SINGER, Design round 2 (QUEUE row 66; accepted by Dann
- * 2026-10-11 03:50; brief `docs/sessions/brief-code-insights-for-the-singer_r1_2026-10-11.md`).
+ * INSIGHTS FOR THE SINGER, Design round 2 (QUEUE row 66; accepted by Dann 2026-10-11 03:50).
  *
  * The pure half of the page: when Ilya calls a key unlikely and why, how the
  * cycle dose splits by the typed tessitura, and where each vowel turns in this

@@ -20,7 +20,7 @@
  *     4 spaces = 4 * lineGap px (one em spans the five-line staff).
  *
  * Codepoints are not part of font metadata files; they come from the SMuFL
- * specification's stable glyph registry. The subset Markup renders is embedded
+ * specification's stable glyph registry. The subset MELODY renders is embedded
  * below (SMuFL 1.4 glyphnames).
  */
 
@@ -43,7 +43,7 @@ export interface SmuflGlyphMetrics {
   anchors: Record<string, SpPoint>;
 }
 
-/** The engraving defaults Markup consumes, in staff spaces. */
+/** The engraving defaults MELODY consumes, in staff spaces. */
 interface SmuflEngravingDefaults {
   staffLineThickness: number;
   stemThickness: number;
@@ -145,7 +145,7 @@ export const SMUFL_CODEPOINTS = {
   restHBarLeft: 0xe4ef,
   restHBarMiddle: 0xe4f0,
   restHBarRight: 0xe4f1,
-  // The note markings and fermatas Markup draws as the file printed them, N.188.
+  // The note markings and fermatas MELODY draws as the file printed them, N.188.
   // Codepoints are the SMuFL registry's, checked 2026-10-20 against the cmap of
   // each shipped face (Finale Maestro, Leland, and Bravura's WOFF2): all twenty
   // are present at these points in all three, and each has a native

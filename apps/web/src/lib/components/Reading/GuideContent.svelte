@@ -1361,7 +1361,7 @@
 						<p>Extending <em>Ilya</em>’s future scholarly reach might include improved accessibility features, or reverse-engineering how other Russian lyric authorities arrive at their signature transcriptions, to offer comparative transcriptions “in the style of” Russian lyric diction greats whose output differs from Grayson. The hope is not to assert Grayson’s superiority over older models, but rather to use direct comparison to highlight points of divergence in transcription, allowing users to register the phonological issues that matter most. <em>Ilya</em> could be the model template for a series of robust next-gen transcription apps centring sung Arabic, English, Finnish, French, German, Italian, Korean, Mandarin, Spanish, Swedish, or Swahili. Because <em>Ilya</em> is free and open source, the improvements it will undergo are limited only by the interest of its users and their ability to enhance <em>Ilya</em> with meaningful modernizations over time.</p>
 
 						<!-- The forecast philosophy (Dann's copy, 2026-07-12): the
-							     statement of what the Markup page is and is not. Its own findable
+							     statement of what the MELODY page is and is not. Its own findable
 							     heading, per Dann. FR flagged for the deferred calibration-UI
 							     French pass. -->
 							<h4 id="guide-markup-forecast">What INSIGHTS forecasts</h4>

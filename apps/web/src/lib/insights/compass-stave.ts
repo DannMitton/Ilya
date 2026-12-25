@@ -3,7 +3,7 @@
  *
  * Dann's walk of 2026-10-09 (`OPEN.md`, "THE INSIGHTS PAGE, REARRANGED", ruling
  * 1): the compass leaves the tessituragram, where it stood at several times the
- * size of the notation on the Markup page, and takes a small stave in the top
+ * size of the notation on the MELODY page, and takes a small stave in the top
  * right corner of Insights' page one, at a normal notation size: the clef, the
  * compass's lowest and highest sung pitch as two notes, and "Compass {low} to
  * {high}" under it. Pure: text is measured by a function the caller supplies and

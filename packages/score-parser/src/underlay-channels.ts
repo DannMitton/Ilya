@@ -12,7 +12,7 @@ export interface UnderlayChannels {
   /**
    * Per event id, the full syllable IPA for the underlay's NEAR line, the
    * one closest to the stave since the 2026-08-05 swap
-   * (Dann, 2026-07-17: every lyric Markup underlays gets two lines, IPA then
+   * (Dann, 2026-07-17: every lyric MELODY underlays gets two lines, IPA then
    * Cyrillic; "one vowel per syllable per rhythmic value" is the rule,
    * consonants included, never just the acoustic vowel). Verbatim from
    * Ilya's GraysonEngine; the renderer never synthesizes IPA (Dann's

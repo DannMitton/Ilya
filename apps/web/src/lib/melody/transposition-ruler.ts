@@ -3,10 +3,9 @@
  *
  * The ruler is a detented slider of semitones, thirteen nodes from -6 to +6
  * (`docs/memory/OPEN.md`, "N.94 THE RIBBON IS A DETENTED SLIDER OF
- * SEMITONES", ruled by Dann 2026-11-26), which supersedes the stop faces, the
- * buttons, and the bracketed twins of drawing r4
- * (`docs/sessions/drawing-key-ruler_r4_2026-09-28.html`). What stays from r4
- * is the readout, the page header, and the twins' ruling. The
+ * SEMITONES", ruled by Dann 2026-11-26). The readout,
+ * the page header, and the twins' ruling are drawing r4's
+ * (`docs/sessions/drawing-key-ruler_r4_2026-09-28.html`). The
  * engine is the package's (`transpositionRulerStops`, `engraveInKey`); this
  * file names what it returns in either language, decides where the ruler
  * opens, and holds the ribbon's rules: nodes, what a tap lands on, the drag's

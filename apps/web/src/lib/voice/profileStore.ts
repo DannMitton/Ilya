@@ -23,7 +23,7 @@ import { profileSave } from './profile-save.svelte';
  * 1.4a: "add the room-monitor toast recorded in the profile's provenance").
  *
  * This is provenance, not a reading: it says what the room and the throwaway
- * fry were like when the vowels below were sampled, so a Markup page printed
+ * fry were like when the vowels below were sampled, so a MELODY page printed
  * from this voice can say so rather than implying laboratory conditions. Every
  * field distinguishes "measured" from "not measured"; nothing here stands in
  * for an absent measurement.

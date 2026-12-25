@@ -183,7 +183,7 @@ export function pagesOf(rows: readonly CitedRow[], language: Language): string {
 	const paged = rows.filter((r): r is CitedRow & { pages: [number, number] } => r.pages !== null);
 	const located = rows.filter((r) => r.pages === null).map((r) => r.locator ?? '');
 	// Adjacent or overlapping pages merge into one span ("45 to 47"); three or more parts take a list
-	// ("pp. 42, 45 to 47, and 50"; « p. 42, 45-47 et 50 »). Fable's as-built review of lane 120, 2026-12-09.
+	// ("pp. 42, 45 to 47, and 50"; « p. 42, 45-47 et 50 »).
 	// Two single pages that merely touch stay two ("pp. 70 and 71").
 	const merged: Array<[number, number, number]> = [];
 	for (const r of [...paged].sort((x, y) => x.pages[0] - y.pages[0])) {

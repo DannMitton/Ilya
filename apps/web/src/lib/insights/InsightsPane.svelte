@@ -1,8 +1,7 @@
 <script lang="ts">
 	/**
 	 * INSIGHTS, Studio's third document (N.127), as Design round 2 draws it
-	 * (QUEUE row 66; accepted by Dann 2026-10-11 03:50; brief
-	 * `docs/sessions/brief-code-insights-for-the-singer_r1_2026-10-11.md`).
+	 * (QUEUE row 66; accepted by Dann 2026-10-11 03:50).
 	 *
 	 * The purpose, ratified 2026-10-10 23:17: a singer learns how this piece
 	 * meets their voice in this key, to decide whether to sing it as written,
@@ -115,7 +114,7 @@
 		links?: InsightsLinks;
 		/** N.94 slice 2: the chosen key, which Insights reads (curation rule 3), and "Try this key". */
 		keyRuler?: SungKey;
-		/** Rows 47, 127, 144: the singer's octave and clef choice (`SongRecord.octaveReading`). Insights reads its octave from `readingClef`, as Markup does. */
+		/** Rows 47, 127, 144: the singer's octave and clef choice (`SongRecord.octaveReading`). Insights reads its octave from `readingClef`, as MELODY does. */
 		octaveReading?: OctaveReading | null;
 		/** Row 48: the singer's tempo for this song (`SongRecord.tempo`); the score reads it as the override that tops every other tempo. */
 		tempoChoice?: TempoChoice | null;

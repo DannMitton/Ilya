@@ -1,5 +1,5 @@
 /**
- * The Markup legend's stems: what a stem's direction means, drawn the way
+ * The MELODY legend's stems: what a stem's direction means, drawn the way
  * the stave draws it (QUEUE row 10, brief
  * `brief-code-markup-legend-stems_r1_2026-10-01.md`; Dann 2026-10-01 01:51,
  * "We need to include a legend on Markup with this information").
@@ -109,7 +109,7 @@ type TurningHeadLegendKind = 'filled' | 'hollow';
 export const TURNING_LEGEND_LINE_GAP = 7;
 
 /**
- * The Markup legend's turning-head entries (QUEUE row 78b; Dann 2026-10-11 19:56 to 20:04, entries RATIFIED 20:01):
+ * The MELODY legend's turning-head entries (QUEUE row 78b; Dann 2026-10-11 19:56 to 20:04, entries RATIFIED 20:01):
  * the stave's own turning head, lavender, stemless, filled for a value from the singer's voice and hollow for a
  * placeholder. Filled is the renderer's head at its size and full opacity; hollow is `placeholderMark`'s circle, the same call the
  * stave makes, so the legend and the page cannot disagree.

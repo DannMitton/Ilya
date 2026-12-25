@@ -1,8 +1,8 @@
 /**
  * The words of N.182's key lines (QUEUE row 71; brief r3, review A3 to A6, Dann
  * 2026-10-11 23:14 to 23:20 and 2026-11-01 22:39). PURE: a suggestion, the
- * singer's answers, and a way to name a key in; lines out. Every string is
- * PROPOSED and its French owed (`i18n.ts`, `insights.key.*`).
+ * singer's answers, and a way to name a key in; lines out. The strings
+ * are Dann's, ratified in both languages (`i18n.ts`, `insights.key.*`).
  *
  * WHAT A LINE SAYS: the key, the move, and only what differs from the key the
  * singer is reading in, for this singer (Dann's two tests: "no line that is

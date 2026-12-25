@@ -21,7 +21,7 @@ describe('what a corrected time signature moves downstream (review of 2026-11-10
 		const secondsAfter = scoreMetrics(fixed, { tempo: { overrideBpm: 60 } }).seconds?.seconds;
 		expect(secondsBefore).toBeGreaterThan(0);
 		/* Same notes, same typed 60: an eighth beat made each quarter two seconds, a quarter beat makes it one. Measured 0.5; the
-		   review of 2026-11-10 (amendment 7) wrote "doubles", which is the wrong direction. */
+		   review of 2026-11-10 wrote "doubles", which is the wrong direction. */
 		expect(secondsAfter! / secondsBefore!).toBeCloseTo(0.5, 5);
 	});
 	it('the phonation oracle reads the rebuilt expectedDuration, not the reading\'s', async () => {

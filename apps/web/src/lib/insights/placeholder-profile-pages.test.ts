@@ -63,7 +63,7 @@ describe('row 166: a generic soprano with no typed passaggio', () => {
 	});
 });
 
-/* Step 5 (Fable's as-built review): the ring's share sums every row, so it is dashed wherever a row with a turn is a placeholder. */
+/* Step 5: the ring's share sums every row, so it is dashed wherever a row with a turn is a placeholder. */
 describe('step 5: the vowels block\'s ring on song 1', () => {
 	const FORMANTS: Record<string, [number, number]> = { i: [280, 2250], e: [400, 2100], 'ɪ': [330, 1900], 'ɨ': [350, 1500], 'ɛ': [520, 1800], a: [700, 1300], 'ɑ': [650, 1000], 'ʌ': [600, 1200], o: [450, 900], u: [320, 800] };
 	const sungTen = Object.fromEntries(

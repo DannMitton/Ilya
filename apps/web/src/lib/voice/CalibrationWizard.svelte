@@ -104,7 +104,7 @@
 		 * no per-vowel framework (Dann gates each vowel individually, and
 		 * only [o] is ruled), and it is hidden mid-wizard: the glyph renders
 		 * on the summary surface only, never inside a capture ritual. The
-		 * return path is the Markup page itself; the wizard rehydrates to the
+		 * return path is the MELODY page itself; the wizard rehydrates to the
 		 * summary because the voice has readings.
 		 */
 		onOpenLearnNote?: () => void;

@@ -16,8 +16,7 @@ export function pitched(score: ParsedScore): Array<VocalLineEvent & { pitch: Pit
 
 /**
  * One row of the tessituragram: one SOUNDING pitch, so enharmonic spellings
- * the piece sings share it (r2, `brief-code-tessituragram_r2_2026-09-23.md`
- * §1).
+ * the piece sings share it (`brief-code-tessituragram_r2_2026-09-23.md` §1).
  */
 export interface FigureRow {
 	midi: number;

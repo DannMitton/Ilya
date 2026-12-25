@@ -6,9 +6,9 @@
  * A vowel the singer has not sampled carries a stand-in fR1 since row 17, and
  * the overlay engine marks each note that rests on one (`AnalyzedEvent
  * .placeholder`). This module names those vowels in roster order and builds
- * the words: the line at the top of Markup and Insights, and the sentences a
+ * the words: the line at the top of MELODY and Insights, and the sentences a
  * comment and the vowel figure carry, all RATIFIED by Dann 2026-10-11 (12:41 to
- * 19:51, `OPEN.md`). Markup's line ends on its own sentence, which names the
+ * 19:51, `OPEN.md`). MELODY's line ends on its own sentence, which names the
  * hollow head (Dann 20:06). A derived vowel,
  * "Estimated" in Voice, is not a placeholder and is not named here.
  *
@@ -30,7 +30,7 @@ export function placeholderVowels(analyzed: AnalyzedScore | null | undefined): s
 }
 
 /**
- * The line at the top of the page, or null when there is none to show. Markup's ends "drawn hollow or dashed".
+ * The line at the top of the page, or null when there is none to show. MELODY's ends "drawn hollow or dashed".
  *
  * `stored`: the voice's stored readings. Only a personal profile (all seven core vowels) has synthetic values to name.
  */

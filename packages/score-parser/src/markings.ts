@@ -1,5 +1,5 @@
 /**
- * The note markings and fermatas Markup draws as the file printed them (N.188):
+ * The note markings and fermatas MELODY draws as the file printed them (N.188):
  * accents, tenuti, staccati and their kin, breath marks, caesuras, and
  * fermatas on a note or a rest.
  *

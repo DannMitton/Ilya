@@ -3,7 +3,7 @@
 	 * THE QUIET LINE for the voice line read an octave up or down for the
 	 * singer's range (QUEUE row 47; Dann, 2026-10-08, 01:11 to 01:20). A small
 	 * circled 8, the state sentence, a middle dot, and a tap, in Insights and
-	 * in Markup. ONE COMPONENT FOR BOTH TABS, so the two cannot say it in two
+	 * in MELODY. ONE COMPONENT FOR BOTH TABS, so the two cannot say it in two
 	 * ways (the row 47 review, amendment 4).
 	 *
 	 * `shift` is the direction the singer's range asks for (−1 lower, +1
@@ -13,7 +13,7 @@
 	 * "As written"; as written, it says so and offers "Read for your range".
 	 *
 	 * The five strings are Dann's, ratified 2026-10-08 01:20 (`octave.*` in
-	 * `i18n.ts`). The circle is drawn as Transcribe's legend draws its circles
+	 * `i18n.ts`). The circle is drawn as TEXT's legend draws its circles
 	 * (`Paper/LegendItems.svelte`, `.legend-circle`): a 16 px ring in the
 	 * current ink. The tap is a real button and it is screen only: a printed
 	 * copy drops it and its dot (the print rule below), as the page's other
