@@ -4,10 +4,10 @@
 	import { isModernVowelLetter } from '@ilya/dictionary';
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
-	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
+	import { t, type Language } from '$lib/i18n'; import { italicRuns } from '$lib/italics'; import { isVerifyWord } from '$lib/components/Paper/verify-words'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
 	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import YoSigil from './YoSigil.svelte'; import { markRussian } from '$lib/russian-spans.js'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
-	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
+	import { pageDivision, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { letterIpas, ribbonCells } from '$lib/geminate-letters';
 
 	interface Props {
 		word: WordStackData;
@@ -129,8 +129,7 @@
 				const base = rebuildIpaFromSyllables(resliced);
 				return applyNotationPreferences(base, notationPrefs, true);
 			}
-			// Lane 161: with neither, the page's default keeps a long consonant whole in the later syllable (geminate-letters.ts)
-			const resliced = openSyllabification ? openSyllabify(word.syllables, word.typedBreaks) : geminateOnset(word.syllables, lettersOf(word), word.typedBreaks);
+			const resliced = pageDivision(word, openSyllabification);
 			if (resliced) return applyNotationPreferences(rebuildIpaFromSyllables(resliced), notationPrefs, true);
 		}
 
@@ -143,10 +142,7 @@
 	const effectiveSyllables = $derived.by(() => {
 		if (!word.syllables || word.syllables.length <= 1) return word.syllables;
 		if (syllableOverride) return applySyllableOverride(word.syllables, letterIpas(word), syllableOverride);
-		if (openSyllabification) {
-			return openSyllabify(word.syllables, word.typedBreaks);
-		}
-		return geminateOnset(word.syllables, lettersOf(word), word.typedBreaks) ?? word.syllables;
+		return pageDivision(word, openSyllabification) ?? word.syllables;
 	});
 
 	const charToSyllableRemap = $derived.by((): Map<number, number> | null => {
@@ -1169,7 +1165,7 @@
 				{/if}
 			</div>
 
-			{#if isClitic}<p class="clitic-note">{t(word.isProclitic ? 'inspector.cliticNote.proclitic' : 'inspector.cliticNote.enclitic', language)}</p>{/if}<!-- Lane 178, ruled 2026-12-21 -->
+			{#if isClitic}<p class="clitic-note">{t(word.isProclitic ? 'inspector.cliticNote.proclitic' : 'inspector.cliticNote.enclitic', language)}</p>{/if}<!-- Lane 178, ruled 2026-12-21 -->{#if isVerifyWord(word)}<p class="clitic-note">{#each italicRuns(t('inspector.verifyNote', language)) as run}{#if run.title}<em>{run.text}</em>{:else}{run.text}{/if}{/each}</p>{/if}
 			<!-- Drag ghost overlay -->
 			{#if dragGhostVisible && dragRibbonIndex >= 0}
 				{@const dragEntry = ribbonEntries.find(re => re.index === dragRibbonIndex)}

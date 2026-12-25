@@ -532,7 +532,7 @@ export function lookupClusterCharBlurb(
   // Cluster assimilation (сч, зч → щ sound)
   if (features.clusterAssimilation && clusterSource === 'сч') {
     return {
-      blurb: `The cluster ⟨сч⟩ is pronounced like ⟨щ⟩: a long soft hushing sound /ʃʲʃʲ/. The ⟨с⟩ fully assimilates to match the following ⟨ч⟩.`,
+      blurb: `The cluster ⟨сч⟩ is pronounced like ⟨щ⟩: a long soft hushing sound [ʃʲʃʲ]. The ⟨с⟩ fully assimilates to match the following ⟨ч⟩.`,
       citation: 'pp. 230–231',
       notable: true,
     };
@@ -540,7 +540,7 @@ export function lookupClusterCharBlurb(
 
   if (features.clusterAssimilation && clusterSource === 'зч') {
     return {
-      blurb: `The cluster ⟨зч⟩ is pronounced like ⟨щ⟩: a long soft hushing sound /ʃʲʃʲ/. The ⟨з⟩ fully assimilates to match the following ⟨ч⟩.`,
+      blurb: `The cluster ⟨зч⟩ is pronounced like ⟨щ⟩: a long soft hushing sound [ʃʲʃʲ]. The ⟨з⟩ fully assimilates to match the following ⟨ч⟩.`,
       citation: 'pp. 230–231',
       notable: true,
     };
@@ -555,7 +555,7 @@ export function lookupClusterCharBlurb(
         ? ' (devoicing)'
         : '';
     return {
-      blurb: `The ⟨${char}⟩ merges completely into the following ⟨${mergeTarget}⟩${voiceChange}, lengthening it to /ʒː/ or /ʃː/.`,
+      blurb: `The ⟨${char}⟩ merges completely into the following ⟨${mergeTarget}⟩${voiceChange}, lengthening it to [ʒː] or [ʃː].`,
       citation: 'pp. 235–236',
       notable: true,
     };
@@ -563,7 +563,7 @@ export function lookupClusterCharBlurb(
 
   if (features.receivesLength) {
     return {
-      blurb: `This ⟨${char}⟩ receives length from the preceding sibilant, producing a geminate /ʒː/ or /ʃː/.`,
+      blurb: `This ⟨${char}⟩ receives length from the preceding sibilant, producing a geminate [ʒː] or [ʃː].`,
       citation: 'pp. 235–236',
       notable: true,
     };

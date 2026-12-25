@@ -44,6 +44,9 @@
  * shares and seconds move. No other string moved. Checked by `LANE120_DUMP` on the tree and on the tree with those two files at 8fdba4b6.
  * LANE 181 (homograph defaults, 2026-12-22) moved 16 hashes, 8 (b) and 8 (c), the four Tchaikovsky op. 38 no. 3 scores only: моря now
  * reads мо́ря, so vowel time shares and seconds move. Checked by `LANE120_DUMP` on base 9fb9ddce and the tree.
+ *
+ * RETAKEN 2026-12-25: a time whose two ends read the same prints one figure ("3 s", not "3 s to 3 s"), so the vowel rows'
+ * text moves there and nowhere else. Checked by `LANE120_DUMP` on base a49f4846 and the tree.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';

@@ -263,6 +263,14 @@ describe('placeholders (QUEUE row 69)', () => {
 		expect(g.placeholder ?? null).toBeNull();
 	});
 
+	it('a time whose two ends read the same prints one figure, in each language (beta check, 2026-12-17, item 5)', () => {
+		const row = { vowel: 'a', sung: true, share: 0.6, pastShare: 0.1, turn: P('E', 4), seconds: { kind: 'range', low: 2.9, high: 3.1 }, past: { kind: 'range', low: 1, high: 2 } };
+		const text = (language: 'en' | 'fr') =>
+			(singerBlocks(inputs(sc, { language, turns: { maxShare: 0.6, pastShare: 0.2, rows: [row] } as unknown as BlockInputs['turns'] }), (n) => `${Math.round(n)} s`).map((b) => b.block).find((b) => b.kind === 'vowels') as Extract<Block, { kind: 'vowels' }>).rows[0].text;
+		expect(text('en')).toBe(t('insights.r2.vowels.somePast', 'en').replace('{s}', '3 s').replace('{p}', '1 s to 2 s'));
+		expect(text('fr')).toBe(t('insights.r2.vowels.somePast', 'fr').replace('{s}', '3 s').replace('{p}', '1 s à 2 s'));
+	});
+
 	/* Closing polish lane, step 2 (Amendment 5): the chart's caption on a placeholder page names the generic voice type; with no label it keeps the old line. */
 	it('the vowel figure\u2019s caption names the generic voice type on a placeholder page, and keeps the old line with no label', () => {
 		const turns = { maxShare: 0.6, pastShare: 0.2, rows: [{ vowel: 'a', sung: true, share: 0.6, pastShare: 0.1, seconds: null, past: null, turn: P('E', 4) }] } as unknown as BlockInputs['turns'];

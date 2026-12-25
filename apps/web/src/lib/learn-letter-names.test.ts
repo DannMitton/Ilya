@@ -9,9 +9,8 @@
  * output, so either the table was edited by hand or the engine changed; change the table to the engine's output (never
  * hand-write IPA), or, if the engine is wrong, fix the engine and let this test show the table follow.
  *
- * ONE CONVENTION, DESK DEFAULT: the engine marks the stress of every one-word name of one syllable («а» gives [ˈɑ]); the
- * table prints such a name bare, as Grayson's letter-name list does, so the comparison removes that one leading ˈ and
- * nothing else. A lone «у» prints its own sound since N.204's row n-D9 (`clitic-merge.ts`), so no letter is exempt.
+ * A name of one syllable wears its stress mark, as TEXT prints it: «бэ» [ˈbɛ] (Dann, 2026-12-25 05:13 UTC). «и» and «у» stay bare,
+ * because TEXT reads them as the words и and у, which carry no stress. No letter is exempt.
  * It relates to `pipeline.ts` (`processText`) and to `LearnContent.svelte`, the only two files it reads.
  */
 import { readFileSync } from 'node:fs';
@@ -45,9 +44,6 @@ const engine = (name: string): string => {
 	const [t] = processText(name);
 	return (t?.words ?? []).map((w) => w.ipaDisplay).filter((d) => d !== '→' && d !== '←').join(' ');
 };
-const NUCLEUS = /[ɑaeɛiɪɨouʌ]/g;
-/** The table's form of the engine's output: a one-word name of one syllable loses its leading stress mark. */
-const asPrinted = (ipa: string): string => (!ipa.includes(' ') && (ipa.match(NUCLEUS) ?? []).length === 1 ? ipa.replace(/^ˈ/, '') : ipa);
 
 const source = readFileSync(join(__dirname, 'components/Reading/LearnContent.svelte'), 'utf8').split('\n');
 const ROW = /<tr><td>(\d+|—)<\/td><td><strong>([^<]*)<\/strong><\/td><td>([^<]*?) <code>\[([^\]]*)\]<\/code><\/td>/;
@@ -71,7 +67,7 @@ describe('LEARN glyph table: the IPA of each letter name is the engine’s', () 
 		it.each(set.map((r) => [r.line, r.letter, r.name, r.printed] as const))(
 			`${label}, line %i, %s «%s»: [%s] is the engine’s`,
 			(_line, _letter, name, printed) => {
-				expect(printed).toBe(asPrinted(engine(name)));
+				expect(printed).toBe(engine(name));
 			},
 		);
 	}

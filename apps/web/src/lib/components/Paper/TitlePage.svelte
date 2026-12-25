@@ -14,6 +14,7 @@
 	import PageFooter from './PageFooter.svelte';
 	import RunningHeader from './RunningHeader.svelte';
 	import { showsRichterIpa } from '$lib/latin';
+	import { nameTail } from '$lib/library/songs';
 	import type { EmptyTextNotice } from '$lib/one-action';
 	import BlankState from './BlankState.svelte';
 
@@ -78,6 +79,8 @@
 
 	const dims = $derived(PAGE_SIZES[pageSize]);
 	const hasContent = $derived(lines.length > 0);
+	/** A poem with no title is known by its first words, as the browser's tab and REPERTOIRE already name it (beta check, 2026-12-17, item 8). */
+	const standIn = $derived(nameTail('', '', lines[0]?.words.map((w) => w.cyrillic).join(' ') ?? ''));
 
 	/**
 	 * Transform names for paper display: "Given Surname (dates)", in the
@@ -109,6 +112,7 @@
 	<RunningHeader headerText="" {tabName} tabOnly />
 	<TitleHeader
 		title={metadata.title}
+		{standIn}
 		composer={composerDisplay}
 		poet={poetDisplay}
 		translator={translatorDisplay}

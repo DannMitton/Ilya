@@ -8,6 +8,8 @@
 
 	interface Props {
 		title: string;
+		/** What stands on screen for a title not given: the poem's first words. Absent, the prompt for one stands. Never printed. */
+		standIn?: string;
 		composer: string;
 		poet: string;
 		translator: string;
@@ -65,7 +67,7 @@
 		aside?: Snippet;
 	}
 
-	let { title, composer, poet, translator, opus, language, onheightchange, markAccent = 'var(--sage-ink)', ruleAccent = 'var(--sage)', labelInk = 'var(--sage-ink)', note = undefined, legendItems = [], notationFont = null, aside }: Props = $props();
+	let { title, standIn = '', composer, poet, translator, opus, language, onheightchange, markAccent = 'var(--sage-ink)', ruleAccent = 'var(--sage)', labelInk = 'var(--sage-ink)', note = undefined, legendItems = [], notationFont = null, aside }: Props = $props();
 
 	/**
 	 * Line 1: COMPOSER (DATES)    OPUS
@@ -162,8 +164,8 @@
 		{#if title.trim()}
 			{title.trim()}
 		{:else}
-			<span class="placeholder-text">
-				{t('meta.title', language)}
+			<span class="placeholder-text" lang={standIn ? 'ru' : undefined}>
+				{standIn || t('meta.title', language)}
 			</span>
 		{/if}
 	</div>
