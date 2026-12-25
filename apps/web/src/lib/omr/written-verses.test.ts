@@ -1,7 +1,7 @@
 /** Verses written out as their own systems, folded into one music with numbered verses (`written-verses.ts`; `OPEN.md`, "VERSES WRITTEN OUT AS THEIR OWN SYSTEMS"). */
 import { describe, expect, it } from 'vitest';
 import { encodeCarried, encodeNoteless, readCarriedField, readNotelessField, CARRIED_FIELD, NOTELESS_FIELD } from './carried-words';
-import type { KeptSystem } from './kept-bands';
+import type { KeptSystem } from '$lib/library/kept-reading';
 import { markUnreadBars, readUnreadBars } from './unread-bars';
 import { setMiscField } from './misc-field';
 import { foldVerses, recurringStarts, verseBlocks, type VerseBlock } from './written-verses';

@@ -4,7 +4,8 @@
  */
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bandFractions, bandRect, isKeptSystems, rowsFoot, type KeptSystem } from './kept-bands';
+import { bandFractions, bandRect, rowsFoot } from './kept-bands';
+import { isKeptSystems, type KeptSystem } from '$lib/library/kept-reading';
 import { cutBandStrip, maybeMeasureStrips, measureBandStrips, stripsLine, stripsMeasureOn, type StripDeps } from './band-strip';
 import { applyUnderlay } from './underlay-song';
 import { seatPage, type PageLayout, type Seams, type SystemLayout, type UnderlayPage, type WordBox } from './underlay-page';

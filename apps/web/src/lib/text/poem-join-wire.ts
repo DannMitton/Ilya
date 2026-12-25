@@ -16,7 +16,7 @@ import type { LineData } from '$lib/types';
 import { isKnownWord, processText } from '$lib/pipeline';
 import { buildSlotQueue, type PairingMap } from '$lib/score/pairings';
 import { slurContinuationIds } from '$lib/score/sung-notes';
-import type { BarRange } from '$lib/omr/unread-bars';
+import type { BarRange } from '$lib/score/bar-ranges';
 import { comparePoem, fold, tokenize, type Token } from './poem-compare';
 import type { By, JoinRun, SlotLike } from './poem-join';
 

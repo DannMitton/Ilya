@@ -3,7 +3,7 @@
  *
  * One shared reactive field, set from plain TypeScript by `saveStore` in
  * `profileStore.ts` and read by the page, which hands it to `drawerNotices`.
- * It follows `score/reading-wait.svelte.ts`: a runes module, because the tree
+ * It follows `omr/reading-wait.svelte.ts`: a runes module, because the tree
  * keeps shared reactive state in runes and nowhere in `svelte/store`.
  *
  * `saveStore` sets it on every call, `null` on a save that landed, so the

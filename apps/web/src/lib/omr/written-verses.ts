@@ -30,10 +30,11 @@
  * Works on the joined MusicXML, whose bars are numbered from 1. Pure.
  */
 import { CARRIED_FIELD, encodeCarried, encodeNoteless, NOTELESS_FIELD, readCarriedField, readNotelessField } from './carried-words';
-import type { KeptSystem } from './kept-bands';
+import type { KeptSystem } from '$lib/library/kept-reading';
 import { setMiscField } from './misc-field';
 import { NBSP } from './underlay-clitics';
-import { encodeBars, readUnreadBars, UNREAD_FIELD, type BarRange } from './unread-bars';
+import { encodeBars, readUnreadBars, UNREAD_FIELD } from './unread-bars';
+import type { BarRange } from '$lib/score/bar-ranges';
 
 const SAME_PITCH = 0.9;
 const SAME_LENGTH = 0.8;

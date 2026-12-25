@@ -8,7 +8,7 @@
 	   Unstyled on purpose beyond the link's own look, for the first walk. */
 	import { t, type Language } from '$lib/i18n';
 	import { noticeText, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
-	import { barPieces } from '$lib/omr/banner-bars';
+	import { barPieces } from '$lib/score/bar-ranges';
 	import { decodeBars } from '$lib/omr/unread-bars';
 
 	interface Props {

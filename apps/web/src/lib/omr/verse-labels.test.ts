@@ -1,6 +1,6 @@
 /** The label at the head of a written-out verse, and the bracketed line that ends one. The texts are the reader's on two old prints (2026-12-24). */
 import { describe, expect, it } from 'vitest';
-import type { KeptSystem } from './kept-bands';
+import type { KeptSystem } from '$lib/library/kept-reading';
 import type { RowLayout, WordBox } from './underlay-page';
 import { isSetApart, marginOf, verseLabel } from './verse-labels';
 

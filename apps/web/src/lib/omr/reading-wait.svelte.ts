@@ -8,9 +8,9 @@
  * `SHOW_AFTER_MS` after it began, so a kept reading, which reopens in about
  * 0.4 s, shows nothing.
  */
-import type { OmrProgress } from '$lib/omr/homr-reader';
+import type { OmrProgress } from './homr-reader';
 import type { Language } from '$lib/i18n';
-import { advanceWait, completeWait, readingLine, FADE_MS, HOLD_MS, SHOW_AFTER_MS, WAIT_START, type WaitState } from '$lib/omr/wait';
+import { advanceWait, completeWait, readingLine, FADE_MS, HOLD_MS, SHOW_AFTER_MS, WAIT_START, type WaitState } from './wait';
 
 /** What the reading flows ask of the wait. */
 export interface WaitHooks {

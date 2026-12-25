@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { type ParseWarning } from '@ilya/score-parser';
 import { markUnreadPages } from '$lib/omr/unread-bars';
-import { barsText, ingestScoreFile, noticeText, scanNotice, type IngestDeps, type IngestProvenance } from './ingestion/ingest';
+import { barsText } from './bar-ranges';
+import { ingestScoreFile, noticeText, scanNotice, type IngestDeps, type IngestProvenance } from '$lib/score/ingestion/ingest';
 import { musicxmlParser } from './ingestion/parse-score.support';
 
 const direct: IngestProvenance = { format: 'musicxml', via: 'direct' };

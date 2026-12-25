@@ -23,10 +23,8 @@
  *
  * Pure.
  */
+import type { BarRange } from '$lib/score/bar-ranges';
 import { readMiscField, setMiscField } from './misc-field';
-
-/** A run of bars, first and last, both inclusive and both the song's numbers. */
-export type BarRange = readonly [number, number];
 
 /** The `name` of the `<miscellaneous-field>` that holds the bars. */
 export const UNREAD_FIELD = 'ilya-words-unread-bars';

@@ -7,15 +7,15 @@
  *
  * It checks nothing itself: each function turns the page's state into the shape the class asks for. WHEN IT GOES WRONG the join
  * runs on a song that is not a scan, or the Loupe's strip is cut from a scan that is not the open song's. It relates to
- * `text/poem-join.svelte.ts` (`JoinDeps`, `JoinState`), `loupe-print.svelte.ts` (`PrintDeps`, `firstNoteOfBar`), and `omr/banner-bars.ts` (`barsOf`).
+ * `text/poem-join.svelte.ts` (`JoinDeps`, `JoinState`), `loupe-print.svelte.ts` (`PrintDeps`, `firstNoteOfBar`), and `bar-ranges.ts` (`barsOf`).
  */
 import type { LineData } from '$lib/types';
 import type { PairingMap } from './pairings';
-import type { KeptSystem } from '$lib/omr/kept-bands';
-import type { BarRange } from '$lib/omr/unread-bars';
+import type { KeptSystem } from '$lib/library/kept-reading';
+import type { BarRange } from './bar-ranges';
 import type { JoinDeps } from '$lib/text/poem-join.svelte';
 import type { RunEvent } from '$lib/text/poem-join-wire';
-import { barsOf } from '$lib/omr/banner-bars';
+import { barsOf } from './bar-ranges';
 import { barsOfMeasures, firstNoteOfBar, type PrintDeps } from './loupe-print.svelte';
 
 /** The parts of the page's ingested score the two builders read. */

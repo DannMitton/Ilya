@@ -1,7 +1,7 @@
 /** The wait's timing: nothing before one second, hold then fade on success, gone at once on failure. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReadingWait } from './reading-wait.svelte';
-import type { OmrProgress } from '$lib/omr/homr-reader';
+import type { OmrProgress } from './homr-reader';
 
 const prog = (page: number, done = 0) => ({ page, pages: 3, stage: 'staff', done, total: 4 }) as OmrProgress;
 

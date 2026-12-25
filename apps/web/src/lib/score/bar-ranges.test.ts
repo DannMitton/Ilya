@@ -1,18 +1,8 @@
-/** Row 181 step 6: the banner's bars as pieces, each bar number a link (`banner-bars.ts`), in the words `barsText` already prints. */
+/** Row 181 step 6: the banner's bars as pieces, each bar number a link (`bar-ranges.ts`). */
 import { describe, expect, it } from 'vitest';
-import { barsText } from '$lib/score/ingestion/ingest';
-import { barPieces, barsOf } from './banner-bars';
-import type { BarRange } from './unread-bars';
-
-const join = (ranges: BarRange[], lang: 'en' | 'fr') => barPieces(ranges, lang).map((p) => p.text).join('');
+import { barPieces, barsOf } from './bar-ranges';
 
 describe('barPieces', () => {
-	const cases: BarRange[][] = [[[4, 4]], [[9, 12]], [[4, 4], [9, 12]], [[4, 4], [9, 12], [39, 39]]];
-
-	it('prints exactly what barsText prints, in both languages', () => {
-		for (const c of cases) for (const lang of ['en', 'fr'] as const) expect(join(c, lang)).toBe(barsText(c, lang));
-	});
-
 	it('links each bar number, a range at its first and last bar, and links nothing else', () => {
 		expect(barPieces([[4, 4], [9, 12], [39, 39]], 'en').filter((p) => p.bar !== undefined).map((p) => p.bar)).toEqual([4, 9, 12, 39]);
 		expect(barPieces([[9, 12]], 'fr').map((p) => [p.text, p.bar])).toEqual([['9', 9], [' à ', undefined], ['12', 12]]);

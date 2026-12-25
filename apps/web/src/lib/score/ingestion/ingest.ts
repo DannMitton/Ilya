@@ -25,7 +25,7 @@
  * sandbox-runnable default and always arrive from the caller.
  */
 
-import { fill, fillSlots, joinList } from '$lib/phrasing';
+import { fill, fillSlots } from '$lib/phrasing';
 import { joinElidedClitics } from './elided-clitic';
 import {
 	foldDictionMarks,
@@ -51,7 +51,8 @@ import { t, type Language } from '$lib/i18n';
 import { earlierCut, foldVowellessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount, type VerseCount } from './underlay-count';
 import { cyrillicLinesOnly, hasOtherLines } from '$lib/omr/other-lines';
-import { decodeBars, encodeBars, mergeRanges, readUnreadBars, readUnreadPages, type BarRange } from '$lib/omr/unread-bars';
+import { decodeBars, encodeBars, mergeRanges, readUnreadBars, readUnreadPages } from '$lib/omr/unread-bars';
+import { barsText, type BarRange } from '$lib/score/bar-ranges';
 import { isCarriable, readCarriedField, readNotelessField } from '$lib/omr/carried-words';
 import { cleanForAlignment } from '$lib/score/score-words';
 import { withNotelessSyllables, withUnseatedWords, type CarriedWord } from '$lib/score/unseated-words';
@@ -132,13 +133,6 @@ export function scanNotice(warnings: readonly ParseWarning[], p: IngestProvenanc
 	if (!bars || bars.length === 0) return null;
 	const one = bars.length === 1 && bars[0][0] === bars[0][1];
 	return { key: one ? 'upload.banner.wordsPartlyReadOne' : 'upload.banner.wordsPartlyRead', arg: encodeBars(bars) };
-}
-
-/** «4, 9 to 12, and 39» or «4, 9 à 12 et 39»: a range of one bar is the bar alone; no comma before «et». */
-export function barsText(ranges: readonly BarRange[], language: Language): string {
-	const to = language === 'fr' ? ' à ' : ' to ';
-	const parts = ranges.map(([a, b]) => (a === b ? `${a}` : `${a}${to}${b}`));
-	return joinList(parts, language);
 }
 
 /** The text of a `scanNotice`: the key's string, with the file or the bars in its slot. */

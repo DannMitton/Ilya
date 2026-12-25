@@ -37,8 +37,9 @@ import type { UnderlayPage } from './underlay-page';
 import { measureCount, voiceNotes } from './underlay-prepare';
 import { writeNaturals } from './natural-signs';
 import { writeLyrics } from './underlay-words';
-import { mergeRanges, type BarRange } from './unread-bars';
-import type { KeptSystem, SystemWhy } from './kept-bands';
+import { mergeRanges } from './unread-bars';
+import type { BarRange } from '$lib/score/bar-ranges';
+import type { KeptSystem, SystemWhy } from '$lib/library/kept-reading';
 import type { LeftOutAt, NotelessAt, SongCarried } from './carried-words';
 
 /** A part of the song that took no words: for the console, and the desk's measure. */

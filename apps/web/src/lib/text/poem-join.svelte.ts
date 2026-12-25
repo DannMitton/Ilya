@@ -35,7 +35,7 @@
  */
 import type { LineData } from '$lib/types';
 import type { PairingMap } from '$lib/score/pairings';
-import type { BarRange } from '$lib/omr/unread-bars';
+import type { BarRange } from '$lib/score/bar-ranges';
 import { layOutLikePoem, tokenize } from './poem-compare';
 import { lyricsInPoemLines } from './relining';
 import { applyProposals, crossCheck, joinPieces, mendStretches, planJoin, type JoinInput, type JoinResult, type JoinRun, type SlotLike } from './poem-join';

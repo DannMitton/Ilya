@@ -43,7 +43,7 @@ import {
 import { createLibraryChannel, type LibraryAnnouncement, type LibraryChannel } from './channel';
 import type { SongSummary, SourceBytes } from './driver';
 import { holdLock, songLock } from './locks';
-import type { KeptReading } from '$lib/omr/stamp';
+import type { KeptReading } from './kept-reading';
 import {
 	emptyMetadata,
 	mustNotWrite,

@@ -11,7 +11,7 @@
  * line comes back as nonsense, and its brackets come back as brackets.
  */
 import type { StaffBoxLike } from './metre-windows';
-import type { KeptSystem } from './kept-bands';
+import type { KeptSystem } from '$lib/library/kept-reading';
 import type { RowLayout, WordBox } from './underlay-page';
 import { unframeBox } from './underlay-frame';
 

@@ -316,7 +316,7 @@ describe('ratified HEIC refusal (row 113)', () => {
    N.135 stage 2b, brief r5 step 2. The banner for a scan whose printed words were read on some
    systems and not others, ratified by Dann 2026-10-28 23:12 (ranges, EN and FR) and 2026-10-29 00:00
    (the single bar; the first sentence's end only). The slots are {bars} and {bar}; the words in them
-   are `barsText` (lib/score/ingestion/ingest.ts), pinned in score/scan-notice.test.ts. The apostrophes
+   are `barsText` (lib/score/bar-ranges.ts), pinned in score/scan-notice.test.ts. The apostrophes
    are U+2019, as in the rest of i18n.ts (DESK DEFAULT; the ratified file wrote U+0027). */
 describe('ratified banner for a scan read in part (brief r5 step 2)', () => {
 	it('ranges, English', () => {

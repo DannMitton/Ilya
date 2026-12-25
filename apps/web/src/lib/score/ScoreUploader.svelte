@@ -66,7 +66,8 @@
 	import { inkPng, toGreyscalePng } from '$lib/reader/page-image';
 	import { routePdf, type PdfRoute } from '$lib/score/ingestion/first-staved-page';
 	import { readingFile, readPhoto, readScan, readScanAsScore, readingWait } from '$lib/omr/scan';
-	import { restoreStoredScan, type KeptReading } from '$lib/omr/restore';
+	import { restoreStoredScan } from '$lib/omr/restore';
+	import type { KeptReading } from '$lib/library/kept-reading';
 	import WaitBar from '$lib/components/WaitBar.svelte'; // lane 147: the reader's wait in the drawer, the one exposed progressbar
 	import { formatLabelKey } from './format-label';
 	import { classify, readableKind, undecodablePictureMessage } from './ingest-error-copy';

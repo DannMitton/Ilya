@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 /** A module of its own each time stands for the page opened again; the database stays. */
 const opened = async () => {
 	vi.resetModules();
-	return { ...(await import('./late-arrival')), readingWait: (await import('./reading-wait.svelte')).readingWait };
+	return { ...(await import('./late-arrival')), readingWait: (await import('$lib/omr/reading-wait.svelte')).readingWait };
 };
 const scan = (name = 'song.pdf') => new File(['the scan'], name);
 const reading = { musicXml: '<score/>', stamp: 's' };

@@ -16,7 +16,7 @@
  */
 import { PAIRINGS_KEY, type PairingMap } from '$lib/score/pairings';
 import { parseFromScore, serializeFromScore, type MetadataField } from '$lib/metadata-provenance';
-import type { KeptReading } from '$lib/omr/stamp';
+import type { KeptReading } from './kept-reading';
 import { getAllByIndex, getAllFrom, getFrom, getIndexKeys, getKeysFrom, openDatabase, rebuildEmptyDatabase, writeAcross, type StoreSpec } from './idb';
 // N.67 step 6. The list must say which rows cannot be read, and there is ONE
 // validator in this codebase. A type-only import runs the other way, so this

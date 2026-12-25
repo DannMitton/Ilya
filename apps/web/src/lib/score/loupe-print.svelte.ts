@@ -3,7 +3,7 @@
  * `memo-fable-loupe-print-strip_r1_2026-11-04.md`).
  *
  * On any bar of a scanned song the Loupe shows the strip of the singer's own scan under the header, cut from the stored scan when
- * the Loupe opens (design (a), `omr/band-strip.ts`), then the drawn notes, then the syllables. It is the assistive witness of
+ * the Loupe opens (design (a), `omr/scan-page.ts`), then the drawn notes, then the syllables. It is the assistive witness of
  * what Ilya replicated, never printed (Dann 2026-11-04 14:00). This module holds what the Loupe and the banner share:
  * - the bars the banner lists, as one list the Loupe steps through («m. 14 · to check, 1 of 3», Previous, Next);
  * - the strip of a bar, cut once and kept for the session (the page is rendered once per page);
@@ -15,8 +15,9 @@
  */
 import { t, type Language } from '$lib/i18n';
 import { fill, fillMarks } from '$lib/phrasing';
-import { measurePage, renderScanPage } from '$lib/omr/band-strip';
-import { placeBar, type KeptSystem, type Placement } from '$lib/omr/kept-bands';
+import { measurePage, renderScanPage } from '$lib/omr/scan-page';
+import { placeBar, type Placement } from './bar-placement';
+import type { KeptSystem } from '$lib/library/kept-reading';
 
 /** The scan as the Loupe reads it: where its bands are and the stored file they were cut from. */
 export interface PrintScan {

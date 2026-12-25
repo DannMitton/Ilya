@@ -20,9 +20,10 @@
 	import { onMount, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { TabId } from '$lib/destinations';
-	import { waitColours, waitLine, waitTone } from '$lib/omr/wait';
+	import { waitColours, waitTone } from './wait-colours';
+	import { waitLine } from '$lib/omr/wait';
 	import WaitBar from './WaitBar.svelte';
-	import { readingWait } from '$lib/score/reading-wait.svelte';
+	import { readingWait } from '$lib/omr/reading-wait.svelte';
 
 	interface Props {
 		activeTab: TabId;
