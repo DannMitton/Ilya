@@ -64,6 +64,20 @@ function clampRange(
 	return { from, to };
 }
 
+/** The pairings of `eventIds[from..to]`, a gap as `undefined`. */
+const pairingsIn = (map: PairingMap, eventIds: readonly string[], from: number, to: number): (Pairing | undefined)[] =>
+	eventIds.slice(from, to + 1).map((id) => map[id]);
+
+/** A copy of `map` with `pairings` written from `eventIds[from]` on, a gap removing what stood there. */
+function withPairings(map: PairingMap, eventIds: readonly string[], from: number, pairings: readonly (Pairing | undefined)[]): PairingMap {
+	const next: PairingMap = { ...map };
+	pairings.forEach((pairing, j) => {
+		if (pairing === undefined) delete next[eventIds[from + j]];
+		else next[eventIds[from + j]] = pairing;
+	});
+	return next;
+}
+
 /**
  * Shift the pairings across `eventIds[from..to]` by one position and report
  * whatever fell off the end that direction pushes toward.
@@ -80,29 +94,11 @@ function shiftRange(
 	to: number,
 	direction: ShiftDirection,
 ): ShiftResult {
-	const next: PairingMap = { ...map };
-	const len = to - from + 1;
-	const vals: (Pairing | undefined)[] = [];
-	for (let j = 0; j < len; j++) vals.push(map[eventIds[from + j]]);
-
-	const newVals: (Pairing | undefined)[] = new Array(len).fill(undefined);
-	let displacedVal: Pairing | undefined;
-	if (direction === 'forward') {
-		for (let j = 1; j < len; j++) newVals[j] = vals[j - 1];
-		displacedVal = vals[len - 1];
-	} else {
-		for (let j = 0; j < len - 1; j++) newVals[j] = vals[j + 1];
-		displacedVal = vals[0];
-	}
-
-	for (let j = 0; j < len; j++) {
-		const id = eventIds[from + j];
-		const v = newVals[j];
-		if (v === undefined) delete next[id];
-		else next[id] = v;
-	}
-
-	return { map: next, displaced: displacedVal !== undefined ? [displacedVal] : [] };
+	const moved = pairingsIn(map, eventIds, from, to);
+	const displaced = direction === 'forward' ? moved.pop() : moved.shift();
+	if (direction === 'forward') moved.unshift(undefined);
+	else moved.push(undefined);
+	return { map: withPairings(map, eventIds, from, moved), displaced: displaced !== undefined ? [displaced] : [] };
 }
 
 /**
@@ -192,26 +188,10 @@ export function rotateSyllables(
 	const range = clampRange(eventIds, fromIndex, toIndex);
 	if (!range) return { map: { ...map }, displaced: [] };
 	const { from, to } = range;
-	const next: PairingMap = { ...map };
-	const len = to - from + 1;
-	const vals: (Pairing | undefined)[] = [];
-	for (let j = 0; j < len; j++) vals.push(map[eventIds[from + j]]);
-
-	const newVals: (Pairing | undefined)[] = new Array(len);
-	if (direction === 'forward') {
-		for (let j = 0; j < len; j++) newVals[j] = vals[(j - 1 + len) % len];
-	} else {
-		for (let j = 0; j < len; j++) newVals[j] = vals[(j + 1) % len];
-	}
-
-	for (let j = 0; j < len; j++) {
-		const id = eventIds[from + j];
-		const v = newVals[j];
-		if (v === undefined) delete next[id];
-		else next[id] = v;
-	}
-
-	return { map: next, displaced: [] };
+	const moved = pairingsIn(map, eventIds, from, to);
+	if (direction === 'forward') moved.unshift(moved.pop());
+	else moved.push(moved.shift());
+	return { map: withPairings(map, eventIds, from, moved), displaced: [] };
 }
 
 /**
