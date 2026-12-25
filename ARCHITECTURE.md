@@ -336,7 +336,8 @@ broken.
     `scripts/ratchets.mjs`.
 13. **Six modules under `src/lib/` import only from the ones before them:**
     `reader`, then `score`, `voice`, and `analysis`, then `melody` and
-    `insights`, which do not import each other. Other folders are not checked.
+    `insights`, which do not import each other. What every other folder, and
+    the files beside the folders, may import is the table `MODULES`.
     *Tested:* `scripts/ratchets.mjs`.
 14. **A part that prints its accidentals is drawn as printed.** Where any note
     of the sung line prints a sign, every note carries `accidentalDisplay.print`,
@@ -392,3 +393,5 @@ broken.
 - `docs/sessions/` holds the dated designs, briefs, and memos behind them.
   Nothing there is authoritative on its own: the code beats `docs/memory/`,
   and `docs/memory/` beats `docs/sessions/`.
+  Its scores, pictures, and ratified wordings are also the tests' own input, as are
+  parts of `tools/`: move or edit one only with the tests that name it.

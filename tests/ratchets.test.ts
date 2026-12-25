@@ -72,6 +72,13 @@ describe('who may import whom', () => {
     expect(breachesOf({ [`${LIB}score/a.test.ts`]: `import x from '../voice/b';` })[0]).toMatch(/^MODULE/);
     expect(breachesOf({ [`${LIB}voice/a.ts`]: `import x from '$lib/score/b';` })).toEqual([]);
   });
+  it('every folder of lib, and the files beside them', () => {
+    expect(breachesOf({ [`${LIB}text/a.ts`]: `import x from '$lib/components/b';` })[0]).toMatch(/^MODULE/);
+    expect(breachesOf({ [`${LIB}a.ts`]: `import x from './voice/b';` })[0]).toMatch(/^MODULE/);
+    expect(breachesOf({ [`${LIB}text/a.ts`]: `import x from '../b';` })).toEqual([]);
+    expect(breachesOf({ [`${LIB}text/a.test.ts`]: `import x from '$lib/components/b';` })).toEqual([]);
+    expect(breachesOf({ [`${LIB}novel/a.ts`]: '' })[0]).toMatch(/novel\/, which MODULES/);
+  });
   it('a package that imports the app, and the app reaching into a package by path', () => {
     expect(breachesOf({ 'packages/p/src/a.ts': `import x from '$lib/b';` })[0]).toMatch(/^LAYER/);
     expect(breachesOf({ [`${LIB}a.ts`]: `import x from '../../../../packages/p/src/b';` })[0]).toMatch(/^SURFACE/);

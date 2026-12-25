@@ -18,10 +18,11 @@
  * 3. PACKAGE SURFACE. Application source reaches into a package's files by
  *    a relative path (../packages/...) instead of through its @ilya/ name.
  *    Tests are exempt, because they may load a package's fixtures directly.
- * 4. MODULES. A file under apps/web/src/lib/<m>/, for <m> one of the six
- *    modules in MODULES below, imports a module <m> may not import. Tests
- *    are NOT exempt here: they obey the same table. Added by N.174 D.2.0,
- *    2026-09-27, per the module map (n174-B, section 8).
+ * 4. MODULES. A file under apps/web/src/lib/ imports a module that MODULES
+ *    below does not let its own module import, or sits in a folder that the
+ *    table does not name. Between two of the six LAYERS, tests are NOT
+ *    exempt. Added by N.174 D.2.0, 2026-09-27, per the module map (n174-B,
+ *    section 8), and carried to every folder on 2026-12-25.
  *
  * 5. ONE FILE'S IMPORTS. A rule in scripts/ratchets.json, `importRules`, is
  *    broken. Each rule names a file and one of three limits: `only` (it may
@@ -52,15 +53,28 @@ const IS_TEST_SUPPORT = /\.(test-)?support\.ts$/;
 export const MAX_SLACK = 25;
 
 const LIB = 'apps/web/src/lib/';
-/** Check 4: what each module under apps/web/src/lib/ may import. */
+/**
+ * Check 4: what each module under apps/web/src/lib/ may import. A module is a folder, and `top` is the files beside the folders, which every
+ * module may import. The first six are the layers of the module map. The rest are the imports each had on 2026-12-25: a list may lose a
+ * name, and gains one only on purpose.
+ */
 const MODULES = {
 	reader: [],
-	score: ['reader'],
-	voice: ['reader', 'score'],
+	score: ['reader', 'components', 'library', 'omr', 'text'],
+	voice: ['reader', 'score', 'components'],
 	analysis: ['reader', 'score', 'voice'],
-	melody: ['reader', 'score', 'voice', 'analysis'],
-	insights: ['reader', 'score', 'voice', 'analysis'],
+	melody: ['reader', 'score', 'voice', 'analysis', 'components', 'library', 'tempo'],
+	insights: ['reader', 'score', 'voice', 'analysis', 'components', 'library', 'tempo'],
+	tempo: ['score', 'library'],
+	library: ['reader', 'score', 'voice', 'text', 'omr'],
+	text: ['score', 'omr'],
+	omr: ['reader', 'score', 'text', 'library', 'components'],
+	components: ['score', 'voice', 'melody', 'library', 'text', 'omr', 'tempo'],
+	approval: [],
+	top: ['text', 'omr', 'components'],
 };
+/** The layers of the module map. A test obeys the table between two of these, and is free elsewhere. */
+const LAYERS = new Set(['reader', 'score', 'voice', 'analysis', 'melody', 'insights']);
 
 /** The files under `dir` whose names match, as paths from `root`. A folder that does not exist has none. */
 function walk(root, dir, wanted, out = []) {
@@ -108,11 +122,11 @@ function pathOfSpec(file, spec) {
 	const path = spec.startsWith('$lib/') ? LIB + spec.slice('$lib/'.length) : spec.startsWith('.') ? posix.normalize(posix.join(posix.dirname(file), spec)) : spec;
 	return path.replace(/\.ts$/, '');
 }
-/** The module a repository path sits in, or null outside the six. */
+/** The module a repository path sits in, or null outside lib/. */
 function moduleOfPath(path) {
 	if (!path.startsWith(LIB)) return null;
-	const name = path.slice(LIB.length).split('/')[0];
-	return name in MODULES ? name : null;
+	const parts = path.slice(LIB.length).split('/');
+	return parts.length === 1 ? 'top' : parts[0];
 }
 
 /** Every check, on the tree at `root` with the settings of scripts/ratchets.json. */
@@ -150,15 +164,18 @@ export function check(root, config) {
 		// Slice D.2.6 (2026-09-27) emptied lib/shane/ into lib/score/: any file there is a breach.
 		if (file.startsWith(`${LIB}shane/`)) breaches.push(`MODULE ${file} is under lib/shane/, which no longer exists.`);
 		const isTest = IS_TEST.test(file);
+		const isTestCode = isTest || IS_TEST_SUPPORT.test(file);
 		const own = moduleOfPath(file);
+		if (own && !(own in MODULES)) breaches.push(`MODULE ${file} is in ${own}/, which MODULES in scripts/ratchets.mjs does not name.`);
 		for (const spec of importsOf(file, readFileSync(join(root, file), 'utf8'))) {
 			const path = pathOfSpec(file, spec);
 			const target = moduleOfPath(path);
-			if (own && target && target !== own && !MODULES[own].includes(target)) {
+			const free = isTestCode && !(LAYERS.has(own) && LAYERS.has(target));
+			if (own && target && target !== own && target !== 'top' && !free && !MODULES[own]?.includes(target)) {
 				breaches.push(`MODULE ${file} imports "${spec}". ${own}/ may not import ${target}/.`);
 			}
 			// The other checks skip tests and their helpers, which may load a package's fixtures directly.
-			if (isTest || IS_TEST_SUPPORT.test(file)) continue;
+			if (isTestCode) continue;
 			if (file.startsWith('packages/')) {
 				if (spec.startsWith('$lib') || spec.startsWith('$app') || /(^|\/)apps\//.test(spec)) {
 					breaches.push(`LAYER ${file} imports "${spec}". A package must not depend on the application.`);
