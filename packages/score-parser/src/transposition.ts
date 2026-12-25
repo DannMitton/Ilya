@@ -494,7 +494,7 @@ export interface TranspositionSuggestion {
   suggestions: TranspositionCandidate[];
 }
 
-export interface SuggestTranspositionOptions {
+interface SuggestTranspositionOptions {
   /** Search ± this many semitones. Default 6. */
   maxSemitones?: number;
   /** Cap the returned suggestions. Default 2 ("X or Y"). */

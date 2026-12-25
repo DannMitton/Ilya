@@ -141,7 +141,7 @@ const AFTER_NOTE: Partial<Record<Articulation, RequiredGlyphName>> = {
   caesura: 'caesura',
 };
 
-export interface MarkingsContext {
+interface MarkingsContext {
   parsed: ParsedScore;
   /** The notation font. Without one, `primitive-marks.ts` gives every mark a plain shape. */
   font: PreparedSmuflFont | undefined;

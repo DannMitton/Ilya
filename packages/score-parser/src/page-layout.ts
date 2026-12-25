@@ -38,7 +38,7 @@ import { chooseClef } from './clef-select';
 import { slurEndsAcross, slursThrough, tiesAcross } from './printed-marks';
 import type { SystemSeam } from './render-seam';
 
-export interface PageLayoutOptions extends StaffRenderOptions {
+interface PageLayoutOptions extends StaffRenderOptions {
   /** Page size in px at 96 dpi. Defaults: US letter, 816 × 1056. */
   pageWidth?: number;
   pageHeight?: number;
@@ -88,7 +88,7 @@ export const MAX_SYSTEM_GAP_FACTOR = 2;
 // the head: `systemHead` says where the first column stands, and both call it.
 /** Vertical justification produces fractional offsets; keep the SVG tidy. */
 
-export interface SystemSlice {
+interface SystemSlice {
   /** Measure range in ORIGINAL indices, inclusive. */
   fromMeasure: number;
   toMeasure: number;

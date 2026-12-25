@@ -22,7 +22,7 @@ import type { RenderBar } from './render-score';
 import { BAR_NUMBER, CYR_FONT_FAMILY, CYR_FONT_SIZE } from './staff-renderer';
 import { escAttr, escText } from './printed-marks';
 
-export interface SeamResult {
+interface SeamResult {
 	/** The system's markup, renamed. */
 	svg: string;
 	/** The whole attribute that stands on the system's wrapper: `data-system="a-b"` or `data-verse-system="a-b"`. */
@@ -35,7 +35,7 @@ export type SystemSeam = (svg: string, fromMeasure: number, toMeasure: number) =
 const LOOKUP_ATTRIBUTES = /\sdata-(hit|event-id|of-event|ipa-of)="([^"]*)"/g;
 
 /** The D6 rename over one system's markup. Markup that names no later-pass event is returned as it is. */
-export function renameLaterPassAttributes(svg: string, live?: ReadonlySet<string>): string {
+function renameLaterPassAttributes(svg: string, live?: ReadonlySet<string>): string {
 	if (!svg.includes('~v')) return svg;
 	return svg.replace(/<[A-Za-z][^<>]*>/g, (tag) => {
 		if (!tag.includes('~v')) return tag;
@@ -53,7 +53,7 @@ export function renameLaterPassAttributes(svg: string, live?: ReadonlySet<string
 }
 
 /** The two ratified strings, handed in by the page (this package holds no copy of its own). */
-export interface SeamText {
+interface SeamText {
 	/** "Verse 2": the label above the first bar of a later pass. */
 	label: (place: number) => string;
 	/** "12 · verse 2": the bar number's tag at a system start inside a later pass. */

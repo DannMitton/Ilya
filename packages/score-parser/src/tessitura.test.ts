@@ -12,7 +12,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_MARGIN, optimalRegion, pachecoTessitura, thresholdAsNumber } from './tessitura';
+import { DEFAULT_MARGIN, optimalRegion, pachecoTessitura } from './tessitura';
+import { fractionToNumber } from './fraction';
 import { midiOf } from './pitch';
 import type { Fraction } from './types';
 
@@ -42,7 +43,7 @@ describe("Pacheco's own published example, Journal of Singing 69/5 (2013) p. 559
 	it('reproduces his threshold: half the tallest bar, which he calls "the mean"', () => {
 		const r = pachecoTessitura(CATALANI)!;
 		// Tallest is 130 at B4. He states "the mean of this graph is 65."
-		expect(thresholdAsNumber(r)).toBe(65);
+		expect(fractionToNumber(r.threshold)).toBe(65);
 	});
 
 	it('reproduces his stated answer, G4 to D5', () => {
@@ -85,7 +86,7 @@ describe("Pacheco's own published example, Journal of Singing 69/5 (2013) p. 559
 		expect(mean).toBe(55);
 
 		const r = pachecoTessitura(discriminating)!;
-		expect(thresholdAsNumber(r)).toBe(50); // half of 100, not the mean of 55
+		expect(fractionToNumber(r.threshold)).toBe(50); // half of 100, not the mean of 55
 		expect(r.low).toBe(midi('C4'));
 		expect(r.high).toBe(midi('F4')); // F4 is IN, which the mean reading would exclude
 		expect(r.barsReaching).toBe(4);
@@ -95,7 +96,7 @@ describe("Pacheco's own published example, Journal of Singing 69/5 (2013) p. 559
 		// A band that survives a changed histogram is measuring the plumbing.
 		const shifted = barsOf({ D4: 130, E4: 100, F4: 70, G4: 40, A4: 10 });
 		const r = pachecoTessitura(shifted)!;
-		expect(thresholdAsNumber(r)).toBe(65);
+		expect(fractionToNumber(r.threshold)).toBe(65);
 		expect(r.low).toBe(midi('D4'));
 		expect(r.high).toBe(midi('F4'));
 	});
@@ -133,7 +134,7 @@ describe('the degeneracy, and Mitton\'s documented fallback', () => {
 		// degeneracy is drawn on Mitton's own page, so reproducing it is the
 		// correct behaviour, not a bug.
 		const r = pachecoTessitura(SUNLESS_4, { allowFallback: false })!;
-		expect(thresholdAsNumber(r)).toBe(25.75);
+		expect(fractionToNumber(r.threshold)).toBe(25.75);
 		expect(r.barsReaching).toBe(1);
 		expect(r.low).toBe(midi('F#3'));
 		expect(r.high).toBe(midi('F#3'));
@@ -148,7 +149,7 @@ describe('the degeneracy, and Mitton\'s documented fallback', () => {
 		const r = pachecoTessitura(SUNLESS_4)!;
 		expect(r.degenerate).toBe(true);
 		expect(r.basis).toBe('half-second-maximum');
-		expect(thresholdAsNumber(r)).toBe(9.5);
+		expect(fractionToNumber(r.threshold)).toBe(9.5);
 		expect(r.low).toBe(midi('E3'));
 		expect(r.high).toBe(midi('C4'));
 	});
@@ -166,7 +167,7 @@ describe('the degeneracy, and Mitton\'s documented fallback', () => {
 	it('NEGATIVE CONTROL: a histogram with no bar near the line is NOT flagged marginal', () => {
 		const clean = barsOf({ C4: 100, D4: 90, E4: 5, F4: 4 });
 		const r = pachecoTessitura(clean)!;
-		expect(thresholdAsNumber(r)).toBe(50);
+		expect(fractionToNumber(r.threshold)).toBe(50);
 		expect(r.marginal).toBe(false);
 		expect(r.marginalPitches).toEqual([]);
 	});

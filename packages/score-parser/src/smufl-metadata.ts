@@ -44,7 +44,7 @@ export interface SmuflGlyphMetrics {
 }
 
 /** The engraving defaults Markup consumes, in staff spaces. */
-export interface SmuflEngravingDefaults {
+interface SmuflEngravingDefaults {
   staffLineThickness: number;
   stemThickness: number;
   beamThickness: number;

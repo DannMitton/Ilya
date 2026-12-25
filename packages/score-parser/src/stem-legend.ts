@@ -22,9 +22,9 @@ import { headNameOf, inkMetrics, STEM_LENGTH_SP, TURNING_COLOUR, TURNING_HEAD_SC
 import { placeholderMark, rotatedEllipseHeight } from './placeholder-mark';
 import type { NoteBase } from './types';
 
-export type StemLegendDirection = 'up' | 'down';
+type StemLegendDirection = 'up' | 'down';
 
-export interface StemLegendDrawing {
+interface StemLegendDrawing {
   /** The drawing's own box, in px: it is an `<svg>` of this width and height. */
   width: number;
   height: number;
@@ -39,7 +39,7 @@ const STAVE_LINE_GAP = 12;
 /** Stave spaces between neighbouring heads' centres. */
 const NOTE_SPACING_SP = 2.6;
 /** The staff-space the legend is drawn at, in px (the stave's own is 12). */
-export const STEM_LEGEND_LINE_GAP = 3.5;
+const STEM_LEGEND_LINE_GAP = 3.5;
 
 
 /**
@@ -104,7 +104,7 @@ export function stemLegendDrawing(direction: StemLegendDirection, options: Staff
   return { width, height, inner: parts.join('') };
 }
 
-export type TurningHeadLegendKind = 'filled' | 'hollow';
+type TurningHeadLegendKind = 'filled' | 'hollow';
 
 /**
  * The staff space the turning-head entries are drawn at, in px. JUDGEMENT (row 78b): at the stems key's 3.5 px a lone

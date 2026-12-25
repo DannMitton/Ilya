@@ -84,7 +84,7 @@ import { resolveTempoTerm, TEMPO_TIER_BANDS, type TempoTier } from './tempo-term
 import { lookupTempoLexicon, type TempoLanguage } from './tempo-lexicon';
 
 /** Where a tempo came from. Ordered by firmness, firmest first. */
-export type TempoProvenance =
+type TempoProvenance =
 	/** The singer set it. Tops everything, including a printed mark. */
 	| 'user'
 	/** A metronome mark or `<sound tempo>` in the score. Firmer, not firm. */
@@ -104,7 +104,7 @@ export type TempoProvenance =
  * "Meno mosso" under the slower RAMP family and then reported it as unmodellable,
  * which was wrong twice over.
  */
-export interface GradualCue {
+interface GradualCue {
 	measureIndex: number;
 	/** The text as printed. */
 	text: string;
@@ -204,7 +204,7 @@ export function rampSeconds(beats: number, t0: number, t1: number): number {
 }
 
 /** The beat a metre is actually counted in. */
-export interface FeltBeat {
+interface FeltBeat {
 	unit: NoteBase;
 	dots: number;
 	/** For display: "♩", "♩.", "𝅗𝅥". */
@@ -279,7 +279,7 @@ export function feltBeat(ts: TimeSignature | undefined, tier?: TempoTier): FeltB
 }
 
 /** The metre in force at a measure, walking back to the last one stated. */
-export function timeSignatureAt(parsed: ParsedScore, measureIndex: number): TimeSignature | undefined {
+function timeSignatureAt(parsed: ParsedScore, measureIndex: number): TimeSignature | undefined {
 	const ms = Array.isArray(parsed.measures) ? parsed.measures : [];
 	let found: TimeSignature | undefined;
 	for (const m of ms) {
@@ -329,7 +329,7 @@ const MODIFIERS: Array<{ re: RegExp; delta: Fraction; label: string }> = [
 	{ re: uw('poco|un\\s+poco|etwas|un\\s+peu|немного'), delta: { numerator: -1, denominator: 10 }, label: 'poco' },
 ];
 
-export interface ModifierEffect {
+interface ModifierEffect {
 	/** Which modifiers were recognised, for display and for attestation. */
 	found: string[];
 	/** Net movement across the band, as a decimal. Display only. */
@@ -350,17 +350,6 @@ export function readModifiers(text: string): ModifierEffect {
 		}
 	}
 	return { found, delta: fractionToNumber(delta), deltaExact: delta };
-}
-
-/**
- * Where a term sits in its band once its modifiers are applied, as a fraction
- * from 0 (band floor) to 1 (band ceiling).
- */
-export function bandPosition(repBpm: number, band: [number, number], delta: number): number {
-	const [lo, hi] = band;
-	if (hi <= lo) return 0;
-	const natural = (repBpm - lo) / (hi - lo);
-	return Math.max(0, Math.min(1, natural + delta));
 }
 
 /** The estimate's felt-beat band, beats a minute: a walking pace. DESK DEFAULT, JUDGEMENT (see "Rung 4"). */

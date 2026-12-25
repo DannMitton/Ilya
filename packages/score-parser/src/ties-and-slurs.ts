@@ -42,8 +42,8 @@ import type { NoteBase, Pitch, SlurEnd, VocalLineEvent } from './types';
  * up-stem or beam tip, and the turning layer above its own accidental
  * clearance.
  */
-export const SLUR_HEAD_ANCHOR_SP = 4 / 5.5;
-export const SLUR_CLEAR_SP = 6 / 5.5;
+const SLUR_HEAD_ANCHOR_SP = 4 / 5.5;
+const SLUR_CLEAR_SP = 6 / 5.5;
 
 /** The tie's own clearances, in stave spaces: the pixels they were at the shipping stave, over its 5.5 (N.204 unit c, D12). */
 const TIE_HEAD_GAP_SP = 1 / 5.5;
@@ -74,8 +74,8 @@ const TIE_HEAD_CLEAR_SP = 0.3;
  * climbs steeply to clear something near one end).
  */
 export const SLUR_NUMERAL_CLEAR_SP = 0.3;
-export const SLUR_END_LIFT_SP = 1.0;
-export const SLUR_END_LIFT_MAX_SP = 5.0;
+const SLUR_END_LIFT_SP = 1.0;
+const SLUR_END_LIFT_MAX_SP = 5.0;
 const SLUR_MIDDLE_FROM = 0.4;
 const SLUR_SHAPE_NEAR_END = 0.5;
 /** JUDGEMENT: a skewed peak must lower the rise by more than this, in stave spaces, to win over a more centred one. */
@@ -89,7 +89,7 @@ const SLUR_STEM_END_SP = 0.25;
 /** JUDGEMENT. Clear air between a printed slur and a marking standing between it and the head. */
 const MARK_SLUR_CLEAR_SP = 0.3;
 
-export interface ArcPlaced {
+interface ArcPlaced {
   ev: VocalLineEvent;
   x: number;
 }
@@ -123,14 +123,14 @@ export interface ArcCtx {
   highestInk: number;
 }
 
-export interface ArcOut {
+interface ArcOut {
   parts: string[];
   lowestInk: number;
   highestInk: number;
 }
 
 /** The derived melisma slur's spans, as the renderer detects them. */
-export interface ArcMelismaSpan {
+interface ArcMelismaSpan {
   startIdx: number;
   endIdx: number;
   id: string;
@@ -302,7 +302,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
 // ── The printed slurs (N.188) ───────────────────────────────────────────────
 
 /** One printed slur, planned: where it stands, and which way it bows. */
-export interface PrintedSlurPlan {
+interface PrintedSlurPlan {
   /** The event carrying the START end, which is the slur's identity on the page. */
   id: string;
   dir: 'above' | 'below';

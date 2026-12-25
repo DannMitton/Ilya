@@ -14,14 +14,14 @@
 import { round2 } from './round2';
 
 /** The weights, in px, a closing barline is drawn with. */
-export interface ClosingBarlineWeights {
+interface ClosingBarlineWeights {
   thin: number;
   thick: number;
   halfSpace: number;
 }
 
 /** One stroke of a closing barline: its centre and its weight, in px. */
-export interface BarlineStroke {
+interface BarlineStroke {
   x: number;
   weight: number;
 }

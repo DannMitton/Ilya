@@ -14,7 +14,7 @@
  */
 import type { RequiredGlyphName, SpPoint } from './smufl-metadata';
 
-export interface PrimitiveMark {
+interface PrimitiveMark {
   bBoxNE: SpPoint;
   bBoxSW: SpPoint;
   widthSp: number;

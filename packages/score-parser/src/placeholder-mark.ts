@@ -45,7 +45,7 @@ export const PLACEHOLDER_DASH = '3 2';
 export const PLACEHOLDER_HOLLOW_STROKE_SP = 0.098;
 
 /** Where a hollow head stands: its centre, its outer diameter in px, and the staff space in px. */
-export interface HollowHead {
+interface HollowHead {
   cx: number;
   cy: number;
   d: number;
@@ -53,7 +53,7 @@ export interface HollowHead {
 }
 
 /** How a mark shows its placeholder: a dashed stroke, the handle alone, or a hollow circle for a notehead. */
-export type PlaceholderStyle = 'stroke' | 'tag' | HollowHead;
+type PlaceholderStyle = 'stroke' | 'tag' | HollowHead;
 
 /** The height of an ellipse of radii `rx` and `ry` turned by `deg` degrees: the primitive head's footprint. */
 export function rotatedEllipseHeight(rx: number, ry: number, deg: number): number {

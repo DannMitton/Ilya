@@ -51,7 +51,7 @@
  */
 
 import type { Fraction } from './types';
-import { fracCompare, fractionToNumber, normalizeFraction } from './fraction';
+import { fracCompare, normalizeFraction } from './fraction';
 
 function halveF(f: Fraction): Fraction {
 	return normalizeFraction({ numerator: f.numerator, denominator: f.denominator * 2 });
@@ -211,9 +211,4 @@ export function optimalRegion(
 		high = Math.min(high, t.high);
 	}
 	return low <= high ? { low, high } : undefined;
-}
-
-/** Decimal threshold, for display only. Never for accumulation. */
-export function thresholdAsNumber(r: TessituraResult): number {
-	return fractionToNumber(r.threshold);
 }

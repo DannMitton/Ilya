@@ -53,7 +53,7 @@ export interface GraceNote {
 	print?: PrintedAccidental;
 }
 
-export interface GraceGroups {
+interface GraceGroups {
 	before: GraceNote[];
 	after: GraceNote[];
 }
@@ -145,7 +145,7 @@ export function keepGrace(
  * measure, it takes the next note in the line; with none, the last note before
  * it; with no note at all, it is dropped with a warning.
  */
-export function resolveGraces(raw: readonly RawGrace[], line: readonly VocalLineEvent[], warnings: ParseWarning[]): GraceNote[] {
+function resolveGraces(raw: readonly RawGrace[], line: readonly VocalLineEvent[], warnings: ParseWarning[]): GraceNote[] {
 	const out: GraceNote[] = [];
 	const nextOrder = new Map<string, number>();
 	for (const g of raw) {

@@ -138,7 +138,7 @@ export const WITHHELD_SIGLA = {
  * a sigla. Still wider than a one-letter Cyrillic syllable (`я`, 7.31px),
  * which is why it is fed to `underlayHalfWidth` at all.
  */
-export const WITHHELD_SIGLA_WIDTH_PX = WITHHELD_SIGLA.diameterPx;
+const WITHHELD_SIGLA_WIDTH_PX = WITHHELD_SIGLA.diameterPx;
 
 /**
  * Underlay type sizes. Both are still absolute px that do NOT scale with
@@ -164,7 +164,7 @@ export const BARLINE_ROOM = 14;
  * The draw loop wrote this as a bare `nx - 18`; named at N.139 because the meter
  * room is added to it and the layout walk has to know it.
  */
-export const BARLINE_TO_COLUMN_PX = 18;
+const BARLINE_TO_COLUMN_PX = 18;
 
 /**
  * THE RUN-IN FROM THE METER TO THE MUSIC, in stave-spaces. Gould rule 240,
@@ -464,7 +464,7 @@ const DIGIT_SMUFL: readonly RequiredGlyphName[] = [
 const NO_FONT_METER_DIGIT_SP = 1.5;
 
 /** One meter signature, as the glyphs it draws and the width of its ink. */
-export interface MeterInk {
+interface MeterInk {
   count: { name: RequiredGlyphName; width: number }[];
   unit: { name: RequiredGlyphName; width: number }[];
   /** The wider of the two digit groups, in px. The narrower is centred on it. */
@@ -485,7 +485,7 @@ export interface MeterInk {
  * reserves and the ink the renderer draws cannot disagree. Null for a signature
  * no digit can spell.
  */
-export function meterInk(sig: TimeSignature | undefined, options: StaffRenderOptions = {}): MeterInk | null {
+function meterInk(sig: TimeSignature | undefined, options: StaffRenderOptions = {}): MeterInk | null {
   if (!sig) return null;
   const valid = (n: number): boolean => Number.isInteger(n) && n > 0;
   if (!valid(sig.beats) || !valid(sig.beatType)) return null;
@@ -510,7 +510,7 @@ export function meterInk(sig: TimeSignature | undefined, options: StaffRenderOpt
  * (`memo-gould-dimensional-priors_r1_2026-08-24.md:113`, flagged there as read
  * from small table numerals). The time-signature row is `METER_RUN_IN_SP`.
  */
-export const HEAD_RUN_IN_SP = 2.5;
+const HEAD_RUN_IN_SP = 2.5;
 
 /**
  * N.139. The meter a system's head draws: the opening signature where the
@@ -529,7 +529,7 @@ export function headMeterSignature(
 }
 
 /** A system's head, in the system's own px. */
-export interface SystemHead {
+interface SystemHead {
   /** Where the stave's lines begin. `options.leftMargin`. */
   staveLeft: number;
   clefGlyphName: RequiredGlyphName;
@@ -1012,7 +1012,7 @@ function staveSteps(a: Pitch, b: Pitch): number {
  * mode's own hard-coded offsets already implied. They are marked where they are
  * defined and they are exact for the placements that already existed.
  */
-export interface InkMetrics {
+interface InkMetrics {
   lineGap: number;
   sp(v: number): number;
   headHalfW(base: NoteBase): number;
@@ -1313,7 +1313,7 @@ export function columnAdvance(
  * `BARLINE_ROOM` where the column opens a measure, and `meterRoom` where that
  * measure declares a meter.
  */
-export interface LayoutColumn {
+interface LayoutColumn {
   ev?: VocalLineEvent;
   tacet?: TacetRun;
   advance: number;

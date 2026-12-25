@@ -44,22 +44,22 @@ import { resolveTempo, type ResolveTempoOptions } from './tempo-seam';
 import { isLongSustain, soundedNotes, SUSTAIN_SECONDS_THRESHOLD } from './sustain';
 
 /** The micro-turnings: n·fo meeting fR1. SOURCED, Dann 2026-07-20 (the ladder). */
-export const FR1_RUNGS = [3, 4, 5] as const;
+const FR1_RUNGS = [3, 4, 5] as const;
 
 /** Highest harmonic tested against fR2. JUDGEMENT (desk default in the N.168 brief). */
-export const FR2_MAX_HARMONIC = 8;
+const FR2_MAX_HARMONIC = 8;
 
 /** The four fR1 bands of the condition map. `crossing` owns the 50 cents above fR1. */
-export type FR1Band = 'open' | 'close' | 'crossing' | 'above';
+type FR1Band = 'open' | 'close' | 'crossing' | 'above';
 
 /**
  * How the note is reached. `tie` is a tied continuation: the same pitch, not
  * re-attacked, so counting it as `repeated` would overstate repeated notes.
  * JUDGEMENT.
  */
-export type ApproachBand = 'repeated' | 'step' | 'leap-up' | 'leap-down' | 'tie';
+type ApproachBand = 'repeated' | 'step' | 'leap-up' | 'leap-down' | 'tie';
 
-export type PhrasePosition = 'first' | 'middle' | 'last' | 'only';
+type PhrasePosition = 'first' | 'middle' | 'last' | 'only';
 
 /**
  * What ended a phrase. A rest; a silence, meaning a stretch of the vocal line
@@ -67,10 +67,10 @@ export type PhrasePosition = 'first' | 'middle' | 'last' | 'only';
  * (JUDGEMENT: silence is a rest the file did not write down); a breath mark;
  * a caesura; or the end of the line.
  */
-export type PhraseBoundary = 'rest' | 'silence' | 'breath-mark' | 'caesura' | 'end';
+type PhraseBoundary = 'rest' | 'silence' | 'breath-mark' | 'caesura' | 'end';
 
 /** The tempo the seconds were computed from. */
-export type TempoState = 'stated' | 'inferred';
+type TempoState = 'stated' | 'inferred';
 
 export interface NoteCondition {
   eventId: string;
@@ -124,14 +124,14 @@ export interface NoteCondition {
   onsetPhonationSeconds: number;
 }
 
-export interface NoteConditionsResult {
+interface NoteConditionsResult {
   notes: NoteCondition[];
   tempo: TempoState;
   /** How many phrase boundaries each kind supplied. A mark on a note before a rest counts under both. */
   boundaryCounts: Record<PhraseBoundary, number>;
 }
 
-export interface NoteConditionsOptions {
+interface NoteConditionsOptions {
   /** Supplies the vowel where the overlay omitted a note (no fR1 for its vowel). */
   vowelForEvent?: (event: VocalLineEvent) => string | undefined;
   /** Threaded to every tempo-consuming call, as `score-metrics.ts` does. */

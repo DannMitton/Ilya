@@ -20,7 +20,7 @@ import type { NoteBase } from './types';
 import { escAttr } from './printed-marks';
 
 export const GRACE_SCALE = 0.7;
-export const GRACE_STEM_SP = 2.25;
+const GRACE_STEM_SP = 2.25;
 /** Between neighbouring grace noteheads, and between the group and its principal's ink, in stave-spaces. JUDGEMENT. */
 const GRACE_GAP_SP = 0.5;
 const GRACE_CLEAR_SP = 0.5;
@@ -57,7 +57,7 @@ export function graceRoom(group: readonly GraceNote[], marks: readonly Accidenta
 export type GraceFlag = 'flag8thUp' | 'flag16thUp' | 'flag32ndUp';
 
 /** What the draw loop supplies: positions, markers, and the page's own glyph and ink helpers. */
-export interface GraceDraw {
+interface GraceDraw {
   m: GraceMetrics;
   yFor: (p: GraceNote['pitch']) => number;
   staffTop: number;
@@ -78,7 +78,7 @@ export interface GraceDraw {
   headHalfH: number;
 }
 
-export interface GraceDrawn {
+interface GraceDrawn {
   markup: string[];
   /** Highest y the group reaches (a smaller number is higher). */
   highest: number;

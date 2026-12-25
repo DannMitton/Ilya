@@ -44,7 +44,7 @@
 import type { VoiceProfileSnapshot } from './analysis-types';
 
 /** A computed modification target: the vowel to open toward, and its resonances. */
-export interface ModificationTarget {
+interface ModificationTarget {
   /** The target vowel (IPA), a measured neighbour with higher fR1 holding fR2 nearest. */
   vowel: string;
   /** The target's first resonance (Hz), from the snapshot. */

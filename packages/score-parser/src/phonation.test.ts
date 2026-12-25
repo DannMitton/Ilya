@@ -13,13 +13,12 @@
 import { describe, expect, it } from 'vitest';
 import {
 	aggregatePhonation,
-	nominalOscillations,
 	secondsFor,
 	soundingFromFraction,
 	soundingFromNotation,
 } from './phonation';
 import { fractionToNumber } from './fraction';
-import { midiOf } from './pitch';
+import { hzOf, midiOf } from './pitch';
 import type { Duration, Measure, ParsedScore, VocalLineEvent } from './types';
 
 // ── minimal synthetic score ─────────────────────────────────────────
@@ -280,7 +279,6 @@ describe('quavers to seconds', () => {
 		const r = secondsFor(oneWhole, s)!;
 		expect(r.tempo.provenance).toBe('estimated');
 		expect(r.secondsRange).toBeDefined();
-		expect(nominalOscillations(69, oneWhole, s)).toBeDefined();
 	});
 
 	it('converts at a stated quarter-note tempo', () => {
@@ -321,7 +319,7 @@ describe('quavers to seconds', () => {
 			[note(0, 'A', 4, dur('whole'))],
 			[{ measureIndex: 0, rhythmicPosition: { fraction: { numerator: 0, denominator: 1 } }, bpm: 60, beatUnit: 'quarter', beatUnitDots: 0 }],
 		);
-		expect(nominalOscillations(69, oneWhole, s)!).toBeCloseTo(1760, 6);
+		expect(hzOf(69) * secondsFor(oneWhole, s).seconds).toBeCloseTo(1760, 6);
 	});
 });
 

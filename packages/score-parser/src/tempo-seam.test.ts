@@ -11,7 +11,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { bandPosition, classifyCue, classifyGradualCue, feltBeat, rampSeconds, readModifiers, resolveTempo, tempoCaveats } from './tempo-seam';
+import { classifyCue, classifyGradualCue, feltBeat, rampSeconds, readModifiers, resolveTempo, tempoCaveats } from './tempo-seam';
 import { aggregatePhonation, secondsFor, totalFoldCycles } from './phonation';
 import { hzOf } from './pitch';
 import { lexiconHeadTerms, lexiconSize } from './tempo-lexicon';
@@ -425,13 +425,6 @@ describe('modifiers move the start point inside the band, inventing no numbers',
 		expect(readModifiers('pas trop vite').found).toContain('non troppo');
 		expect(readModifiers('un peu').found).toContain('poco');
 		expect(readModifiers('не слишком скоро').found).toContain('non troppo');
-	});
-
-	it('bandPosition clamps and is monotonic in the delta', () => {
-		expect(bandPosition(132, [116, 208], 0)).toBeCloseTo((132 - 116) / 92, 9);
-		expect(bandPosition(132, [116, 208], -5)).toBe(0);
-		expect(bandPosition(132, [116, 208], 5)).toBe(1);
-		expect(bandPosition(132, [116, 208], 0.2)).toBeGreaterThan(bandPosition(132, [116, 208], 0.1));
 	});
 })
 

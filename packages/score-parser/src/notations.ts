@@ -64,7 +64,7 @@ const MARKING_TO_ARTICULATION: Record<string, Articulation> = {
 const FERMATA_SHAPES: ReadonlySet<string> = new Set(['normal', 'angled', 'square', 'double-angled', 'double-square']);
 
 /** What one note's `<notations>` blocks carry. */
-export interface NoteNotations {
+interface NoteNotations {
 	fermata?: FermataInfo;
 	articulations?: Articulation[];
 	/** Slur ends in document order; `partnerEventId` is filled later by `pairSlurs`. */

@@ -82,7 +82,7 @@ export interface MeasureRepeatMarkers {
 }
 
 /** One sung measure in performance order. */
-export interface UnfoldedMeasure {
+interface UnfoldedMeasure {
 	/** 0-based source measure index. */
 	source: number;
 	/** 1-based pass: which time through the enclosing repeat (or, on a jump return, which sung occurrence). */
@@ -155,7 +155,7 @@ export function unfold(measures: MeasureRepeatMarkers[]): UnfoldResult {
  * Increment 1: repeats and voltas, no jumps. Unchanged. Callers reach it through
  * `unfold` when no jump marker is present.
  */
-export function unfoldRepeatsAndVoltas(measures: MeasureRepeatMarkers[]): UnfoldResult {
+function unfoldRepeatsAndVoltas(measures: MeasureRepeatMarkers[]): UnfoldResult {
 	const n = measures.length;
 	if (n === 0) return { ok: true, order: [] };
 
@@ -528,7 +528,7 @@ function validateJumpScope(
  * D.C./D.S. fires, then a return traversal (repeats suppressed) that ends at Fine,
  * jumps at To Coda, or runs to the end.
  */
-export function unfoldWithJumps(measures: MeasureRepeatMarkers[]): UnfoldResult {
+function unfoldWithJumps(measures: MeasureRepeatMarkers[]): UnfoldResult {
 	const scope = validateJumpScope(measures);
 	if ('flag' in scope) return { ok: false, flag: scope.flag };
 	if ('noJumpEffect' in scope) return unfoldRepeatsAndVoltas(measures);

@@ -42,13 +42,13 @@ export interface ParseError {
   fatal: boolean;
 }
 
-export interface ParseLocation {
+interface ParseLocation {
   measureIndex?: number;
   eventId?: string;
   partId?: string;
 }
 
-export type ParseWarningCode =
+type ParseWarningCode =
   | 'unrecognised-element'
   | 'multiple-vocal-parts'
   | 'no-lyrics-found' | 'pages-not-read' // the second, N.204: pages of a scan the reader could not read at all; `bars` holds the page numbers
@@ -75,7 +75,7 @@ export type ParseWarningCode =
   | 'extender-notes' // a printed extender; `eventIds` names the sustained notes (the parser reads `<extend>`; ingestion reads a scan's)
   | 'underlay-count' | 'slur-evidence-unchecked'; // cloud-lane-88, set by ingestion: syllables and sung notes do not come out even (`bars`, `eventIds`); or a verse's slur gate failed, one record per verse
 
-export type ParseErrorCode =
+type ParseErrorCode =
   | 'invalid-mnx-json'
   | 'invalid-musicxml'
   | 'no-vocal-part-identified'

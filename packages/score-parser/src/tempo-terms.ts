@@ -32,7 +32,7 @@
 
 export type TempoTier = 'slow' | 'moderate' | 'fast';
 
-export interface TempoTermResolution {
+interface TempoTermResolution {
 	/** Canonical term matched, for display. */
 	term: string;
 	tier: TempoTier;

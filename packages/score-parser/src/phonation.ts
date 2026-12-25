@@ -89,7 +89,7 @@ export function soundingFromFraction(duration: Duration): Fraction {
 }
 
 /** Which reading a measure's events were summed under, and why. */
-export type BarVerdict =
+type BarVerdict =
 	/** Both readings agree. Nothing to arbitrate. */
 	| 'agreed'
 	/** The readings differ and the notation reading closes the bar against its metre. */
@@ -107,7 +107,7 @@ export type BarVerdict =
 	 */
 	| 'pickup-not-arbitrable';
 
-export interface BarReading {
+interface BarReading {
 	measureIndex: number;
 	verdict: BarVerdict;
 	/** The metre in force, when known. */
@@ -128,7 +128,7 @@ export interface BarReading {
  */
 export type VowelForEvent = (event: VocalLineEvent) => string | undefined;
 
-export interface PhonationOptions {
+interface PhonationOptions {
 	/**
 	 * Supplies the operative vowel per event. Omit it and the per-vowel and
 	 * per-pitch-per-vowel totals are absent (not empty): no vowel was ever
@@ -137,7 +137,7 @@ export interface PhonationOptions {
 	vowelForEvent?: VowelForEvent;
 }
 
-export interface PhonationCoverage {
+interface PhonationCoverage {
 	/** Note events carrying a pitch, the population every pitch total is drawn from. */
 	pitchedNotes: number;
 	/** Rest events, excluded by definition: this is phonation time, not elapsed time. */
@@ -150,7 +150,7 @@ export interface PhonationCoverage {
 	notesWithoutVowel?: number;
 }
 
-export interface PhonationTrust {
+interface PhonationTrust {
 	/** Bars where the two readings of sounding length disagreed. */
 	arbitratedBars: number;
 	/** Bars where neither reading closes against the metre. */
@@ -420,23 +420,6 @@ export function secondsFor(
 				? { secondsRange: [at(tempo.range[1]), at(tempo.range[0])] as [number, number] }
 				: {}),
 	};
-}
-
-/**
- * Nominal vocal-fold oscillations over a span of phonation, at equal
- * temperament with A4 = 440.
- *
- * `oscillations = f₀ × seconds`. Nominal, never measured: it counts the oscillations a perfectly
- * in-tune, perfectly metronomic performance of the notated page would
- * produce, which is a property of the score, not of a singer.
- */
-export function nominalOscillations(
-	midi: number,
-	quavers: Fraction,
-	parsed: ParsedScore,
-	options: ResolveTempoOptions = {},
-): number {
-	return hzOf(midi) * secondsFor(quavers, parsed, options).seconds;
 }
 
 export interface FoldCycleResult {

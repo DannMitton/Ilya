@@ -59,7 +59,7 @@ export function numeralBox(b: Pick<BracketRec, 'midX' | 'yBr'>): { left: number;
  * when they are down. Its span is then the numeral's own box, so a slur has only
  * the numeral to clear. Any other run keeps the bracket, centred between its ends.
  */
-export function bracketSpan(
+function bracketSpan(
   run: ReadonlyArray<{ x: number; ev: { id: string } }>,
   beamStemById: ReadonlyMap<string, { sx: number; up: boolean; group?: object }>,
 ): { xa: number; xb: number; midX: number; bare: boolean } {

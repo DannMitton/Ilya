@@ -284,7 +284,7 @@ export interface AnalyzedEvent {
   userCorrections?: UserCorrection[];
 }
 
-export interface UserCorrection {
+interface UserCorrection {
   field: 'timbre' | 'turningPitch' | 'crossing' | 'phonationBreak' | 'vowel' | 'syllableAssignment';
   originalValue: unknown;
   correctedValue: unknown;

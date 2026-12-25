@@ -130,7 +130,7 @@ export function advanceAccidentalState(
  * its sign. What it held is kept under `TIED` for the next bar only, so the next bar's courtesy (rule 121) still
  * reads it.
  */
-export const TIED = 'tied:';
+const TIED = 'tied:';
 
 /** True for the second or a later note of a tie chain, as the score marks it. */
 export function continuesTie(ev: { tied?: { type: string } }): boolean {
@@ -144,13 +144,13 @@ const LAST_POS = 'last:pos';
 const LAST_ALTER = 'last:alter';
 
 /** Records a sung note (not a grace note) as the last one of the line, for the next note's tie check. */
-export function noteSung(pitch: Pitch, measureAcc: Record<string, number>): void {
+function noteSung(pitch: Pitch, measureAcc: Record<string, number>): void {
   measureAcc[LAST_POS] = diatonicOf(pitch);
   measureAcc[LAST_ALTER] = pitch.alter ?? 0;
 }
 
 /** True when `ev` continues a tie from a note of the same pitch and alteration, the note sung just before it. */
-export function tiedFromSamePitch(
+function tiedFromSamePitch(
   ev: { pitch: Pitch; tied?: { type: string } },
   measureAcc: Record<string, number>,
   prevMeasureAcc: Record<string, number>,
@@ -161,7 +161,7 @@ export function tiedFromSamePitch(
 }
 
 /** A tied-over note's step of the carry: nothing stated in this bar; its alteration kept for the next bar's courtesy. */
-export function advanceTiedOver(pitch: Pitch, measureAcc: Record<string, number>): void {
+function advanceTiedOver(pitch: Pitch, measureAcc: Record<string, number>): void {
   measureAcc[TIED + accidentalKey(pitch)] = pitch.alter;
 }
 
