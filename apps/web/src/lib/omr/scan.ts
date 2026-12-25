@@ -75,7 +75,7 @@ export interface ScanHooks {
 	/** homr found no music on any page, or (a picture) could not read it at all: try the poem route instead. `readerDown`: the reader never ran. */
 	poem: (readerDown: boolean) => Promise<void>;
 	/** homr could not read a PDF for any other reason, named by its message's key (`failKey`). */
-	fail: (key: ReturnType<typeof failKey>) => void;
+	fail: (key: ReturnType<typeof failKey>) => void | Promise<void>;
 	/** The reader itself could not load (its models did not download, or it did not start): say so, so the singer can retry. */
 	readerDown: () => void;
 }

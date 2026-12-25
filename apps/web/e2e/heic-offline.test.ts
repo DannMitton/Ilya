@@ -7,10 +7,14 @@
  * Row 113 (Dann 2026-10-27 14:58, singers with no data plan or wifi) promised this for a HEIC, and this file is named for it. The test
  * failed or was skipped while GUIDE, LEARN, PDFs, Finale files, MuseScore files, and photos failed in silence.
  */
+import { readFileSync } from 'node:fs';
 import { test, expect, devices, type BrowserContext, type Page } from '@playwright/test';
 import { serveBuiltIlya, type BuiltIlya } from './built-ilya';
 
 const FIXTURES = 'src/lib/reader/fixtures';
+const POEM_PDF = `${FIXTURES}/two-lines-of-a-poem.pdf`;
+/** A scanned page, whose picture needs pdf.js's own decoder. */
+const SCORE_PDF = '../../tools/e16-harness/scans/sunless-01-v-chetyryokh-stenakh_lamm-scan.pdf';
 let ilya: BuiltIlya;
 test.afterEach(() => ilya?.stop());
 
@@ -100,6 +104,12 @@ test('after one visit online, every part of Ilya opens offline', async ({ contex
 		await intake(page).setInputFiles(`${FIXTURES}/staff-page.heic`);
 		await expect(answer(page)).toContainText('Ilya needs the internet to read your first photo or PDF on this device.', { timeout: 60_000 });
 	});
+	await test.step('the first score from a PDF, and a PDF that is broken', async () => {
+		await intake(page).setInputFiles(SCORE_PDF);
+		await expect(answer(page)).toContainText('Ilya needs the internet to read your first photo or PDF on this device.', { timeout: 60_000 });
+		await intake(page).setInputFiles({ name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\nnothing') });
+		await expect(answer(page)).toContainText('could not open that PDF', { timeout: 60_000 });
+	});
 	await test.step('GUIDE and LEARN', async () => {
 		for (const [name, first] of [['GUIDE', 'guide-start'], ['LEARN', 'learn-title']]) {
 			await page.getByRole('button', { name, exact: true }).or(page.getByRole('tab', { name, exact: true })).or(page.getByRole('link', { name, exact: true })).first().click();
@@ -131,6 +141,24 @@ test('a photo of a poem says so where neither model that reads it arrived, and d
 	await intake(page).setInputFiles(`${FIXTURES}/poem-page.heic`);
 	await expect(answer(page)).toContainText('Ilya needs the internet to read your first photo or PDF on this device.', { timeout: 60_000 });
 });
+
+// The PDF was blamed: "could not open that PDF", with a word about passwords, or "consider printing it".
+for (const [part, withheld, pdfs] of [
+	['worker', /\/workers\/pdf-worker-/, [POEM_PDF, SCORE_PDF]],
+	['picture decoders', /^\/pdfjs-wasm\//, [SCORE_PDF]],
+] as const)
+	test(`offline before the PDF reader’s ${part} arrived, Ilya does not blame the PDF`, async ({ context }) => {
+		test.setTimeout(240_000);
+		ilya = await serveBuiltIlya(withheld);
+		const list = JSON.parse(readFileSync('build/offline-files.json', 'utf8')) as { files: Record<string, string> };
+		const page = await visitOnce(context, 'en', Object.keys(list.files).filter((url) => withheld.test(url)));
+		await goOffline(context, page);
+		for (const pdf of pdfs) {
+			await intake(page).setInputFiles(pdf);
+			await expect(answer(page)).toContainText('This part of Ilya isn’t on your device yet.', { timeout: 60_000 });
+			await answer(page).getByRole('button').click();
+		}
+	});
 
 test('on a cellular connection, Ilya keeps words and music, and leaves the rest for wifi', async ({ context }) => {
 	test.setTimeout(240_000);

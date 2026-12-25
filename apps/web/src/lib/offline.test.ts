@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { partMissing } from './offline';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { partMissing, pdfReaderMissing } from './offline';
 
 describe('partMissing', () => {
 	it.each([
@@ -16,4 +16,28 @@ describe('partMissing', () => {
 		'a file that cannot be read: %s',
 		(message) => expect(partMissing(new Error(message))).toBe(false),
 	);
+});
+
+describe('pdfReaderMissing', () => {
+	const WORKER = '/_app/immutable/workers/pdf-worker-a1.js';
+	const DECODER = '/pdfjs-wasm/jbig2.wasm';
+	const browser = (onLine: boolean, kept: string[] | null) => {
+		const list = { files: { [WORKER]: '1', [DECODER]: '2', '/heif/libheif.wasm': '3' } };
+		vi.stubGlobal('navigator', { onLine });
+		vi.stubGlobal('caches', {
+			match: async (url: string) => (kept && (url === '/offline-files.json' || kept.includes(url)) ? new Response(JSON.stringify(list)) : undefined),
+		});
+	};
+	afterEach(() => vi.unstubAllGlobals());
+
+	it.each([
+		['the worker is not kept', false, [DECODER], true],
+		['a picture decoder is not kept', false, [WORKER], true],
+		['nothing is kept', false, null, true],
+		['all of it is kept, though another part is not', false, [WORKER, DECODER], false],
+		['there is a connection', true, null, false],
+	] as const)('%s', async (_, onLine, kept, missing) => {
+		browser(onLine, kept && [...kept]);
+		expect(await pdfReaderMissing()).toBe(missing);
+	});
 });
