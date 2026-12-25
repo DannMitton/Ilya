@@ -10,13 +10,15 @@
  * is still what this page last knew. Where another tab has saved the song since, both are
  * kept, for the reason `moved-song.ts` gives.
  *
- * The score's bytes have no room here. The song keeps the score that the library has.
+ * The score's bytes have no room here, so the song keeps the score that the library has.
+ * Where the copy was made on another score, both are kept too: one score's words must
+ * never stand on another's music.
  */
 import type { StorageDriver } from './driver';
 import { validateRecord, type Library } from './library';
 import { sameSong } from './moved-song';
 import { listSongs, uniqueName } from './songs';
-import { mustNotWrite, type SongRecord } from './types';
+import { mustNotWrite, type SongRecord, type SongSource } from './types';
 
 export type UnsavedStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
 
@@ -44,6 +46,23 @@ export function dropUnsaved(store: UnsavedStore | null, key: string): void {
 		// The next opening finds the same song in the library, and drops it.
 	}
 }
+
+/** Drop every copy of a song the singer deleted, whichever page wrote it, or the next opening would bring the song back. */
+export function forgetUnsaved(store: UnsavedStore | null, songId: string): void {
+	try {
+		if (!store) return;
+		for (const key of unsavedKeys(store)) if (readUnsaved(store, key)?.record.id === songId) store.removeItem(key);
+	} catch {
+		// Storage is closed, so there is no copy to bring back either.
+	}
+}
+
+const unsavedKeys = (store: UnsavedStore): string[] =>
+	Array.from({ length: store.length }, (_, i) => store.key(i) ?? '').filter((key) => key.startsWith(UNSAVED_PREFIX));
+
+/** The same bytes. Without a hash (no `crypto.subtle`), only the very same attachment is. */
+const sameScore = (a: SongSource, b: SongSource): boolean =>
+	a.contentHash !== '' ? a.contentHash === b.contentHash : JSON.stringify(a) === JSON.stringify(b);
 
 function readUnsaved(store: UnsavedStore, key: string): Unsaved | null {
 	try {
@@ -75,8 +94,7 @@ export async function restoreUnsaved({ store, library, driver, newId, lockPage, 
 	let last: SongRecord | null = null;
 	try {
 		if (!store) return null;
-		const keys = Array.from({ length: store.length }, (_, i) => store.key(i) ?? '').filter((key) => key.startsWith(UNSAVED_PREFIX));
-		for (const key of keys) {
+		for (const key of unsavedKeys(store)) {
 			const release = lockPage ? await lockPage(key) : () => {};
 			if (!release) continue;
 			try {
@@ -102,18 +120,23 @@ export async function restoreUnsaved({ store, library, driver, newId, lockPage, 
 		const found = await driver.load(record.id);
 		const { record: stored, reason } = validateRecord(found.record, record.id, '');
 		let saved: SongRecord;
+		let cleared = false;
 		if (!songs.some((song) => song.id === record.id) && !found.reason) {
 			saved = { ...record, source: null };
 		} else {
 			if (mustNotWrite(found.reason ?? reason ?? null)) return 'refused';
-			if (sameSong(record, stored)) return null;
-			if (after.includes(stored.updatedAt)) saved = { ...record, source: stored.source };
+			const known = after.includes(stored.updatedAt);
+			// The page knew this version, score and all, and its song has none: the singer took the score away.
+			cleared = known && record.source === null && stored.source !== null;
+			if (sameSong(record, stored) && !cleared) return null;
+			if (cleared) saved = record;
+			else if (known && (!record.source || !stored.source || sameScore(record.source, stored.source))) saved = { ...record, source: stored.source };
 			else {
 				const name = record.name === '' ? '' : uniqueName(record.name, new Set(songs.map((song) => song.name)));
 				const { namedBy } = record;
 				saved = { ...record, id: newId(), source: null, name, ...(namedBy?.name === record.name ? { namedBy: { ...namedBy, name } } : {}) };
 			}
 		}
-		return (await library.save(saved)).ok ? { ...saved, updatedAt: library.lastSavedAt ?? saved.updatedAt } : 'refused';
+		return (await library.save(saved, cleared ? null : undefined)).ok ? { ...saved, updatedAt: library.lastSavedAt ?? saved.updatedAt } : 'refused';
 	}
 }
