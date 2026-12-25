@@ -240,6 +240,13 @@ function sheetFor(page: PdfPage) {
 	return { viewport, canvas, ctx };
 }
 
+/** The sheet as a picture. Its pixels, about 60 MB at 400 dpi, are given back at once, so that a page drawn twice never holds two sheets. */
+async function pictureOf(canvas: OffscreenCanvas, ctx: OffscreenCanvasRenderingContext2D): Promise<ArrayBuffer> {
+	const png = await greyscaleCanvasToPng(canvas, ctx);
+	canvas.width = canvas.height = 0;
+	return png;
+}
+
 /**
  * The same page drawn with the browser's own letters, for the reader of the words. The outlines land a fraction of a pixel from them,
  * and each reader does better on one: in «Не пой, красавица» homr lost three sharps and half a bar on the browser's letters, and the
@@ -256,7 +263,7 @@ function browserLetters(file: File) {
 				try {
 					const { viewport, canvas, ctx } = sheetFor(page);
 					await page.render({ canvas: canvas as unknown as HTMLCanvasElement, canvasContext: ctx as unknown as CanvasRenderingContext2D, viewport }).promise;
-					return await greyscaleCanvasToPng(canvas, ctx);
+					return await pictureOf(canvas, ctx);
 				} finally {
 					page.cleanup();
 				}
@@ -355,7 +362,7 @@ export async function rasterizePdf(
 				}
 				const undrawn = undrawnFont(page.commonObjs);
 				if (undrawn) throw new PdfSignsUndrawnError(`page ${n}: ${undrawn}`);
-				pages.push(await greyscaleCanvasToPng(canvas, ctx));
+				pages.push(await pictureOf(canvas, ctx));
 				if (forWords) {
 					const { words, lettered } = await textOnPage(pdfjs, page, viewport);
 					forWords(n, words, lettered ? await second.draw(n) : null);
