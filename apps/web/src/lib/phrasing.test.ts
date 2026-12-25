@@ -50,7 +50,7 @@ describe('deBefore', () => {
 describe('every line is filled by the function that knows its blanks', () => {
 	const sources = import.meta.glob(['../**/*.svelte', '../**/*.ts', '!../**/*.test.ts'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 	const uses = Object.entries(sources).flatMap(([file, source]) =>
-		[...source.matchAll(/\b(fillSlots|fillMarks|fill)\(\s*t\w*\(\s*'([\w.-]+)'/gi)].map(([, how, key]) => ({ file, how, key })),
+		[...source.matchAll(/\b(fillSlots|fillMarks|fill)\(\s*(?:t\w*|this\.#say)\(\s*'([\w.-]+)'/gi)].map(([, how, key]) => ({ file, how, key })),
 	).filter(({ key }) => !t(key, 'en').startsWith('[MISSING')); // INSIGHTS' comments keep a table of their own
 	const KNOWS: Record<string, RegExp> = { fillSlots: /%s/g, fillMarks: /%[a-z]/g, fill: /\{\w+\}/g };
 
