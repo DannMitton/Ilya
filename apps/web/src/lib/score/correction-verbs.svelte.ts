@@ -30,6 +30,7 @@ import { addGrace, isGraceId, toggleGrace, toggleSlash } from './grace-verbs';
 import {
 	amendsNote,
 	clearCorrection,
+	LENGTH_CELLS,
 	currentDuration,
 	currentPitch,
 	DIGIT_BASE,
@@ -114,16 +115,6 @@ export interface CorrectionVerbsDeps {
 		write(id: string, sig: { beats: number; beatType: number }, through: Through, rebar?: boolean): CorrectionMap | null;
 	};
 }
-
-/** The seven duration words the surface ships, by base (the 32nd and 64th since N.183). */
-const DURATION_KEY: Partial<Record<NoteBase, string>> = {
-	'64th': 'correct.len64th', '32nd': 'correct.len32nd',
-	'16th': 'correct.len16th',
-	eighth: 'correct.len8th',
-	quarter: 'correct.lenQuarter',
-	half: 'correct.lenHalf',
-	whole: 'correct.lenWhole',
-};
 
 export class CorrectionVerbs {
 	/* THE ARMED DURATION, which is what a gap has instead of a selection.
@@ -293,7 +284,7 @@ export class CorrectionVerbs {
 	}
 
 	durationWord = (base: NoteBase): string => {
-		const key = DURATION_KEY[base];
+		const key = LENGTH_CELLS.find((cell) => cell.base === base)?.key;
 		return key ? this.#d.word(key) : base;
 	};
 
