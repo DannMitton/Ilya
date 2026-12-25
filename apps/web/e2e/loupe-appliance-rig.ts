@@ -15,13 +15,10 @@ import { expect, type Page } from '@playwright/test';
 export const FIXTURE = 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml';
 export const PAGE_W = 3598;
 export const PAGE_H = 4910;
-/** The print the Loupe draws from that page: `INK_LONG_SIDE` (`page-image.ts`) keeps a picture at 2,400 pixels on its long side, so its own pixels are these. */
-export const PRINT_H = 2400;
-export const PRINT_W = Math.round((PAGE_W * PRINT_H) / PAGE_H);
 export const SPACE = 0.00586;
 
-/** Fraction of the page's width each named bar spans. Bar 5 keeps the 697 px it had before pictures were kept at 2,400 px, so one bar is still too wide for a tablet's aperture and is fitted below 1. Every other bar takes `FILLER[bar % FILLER.length]`. */
-export const SPAN_OF: Record<number, number> = { 5: 697 / PRINT_W, 9: 0.0278, 3: 0.12118 };
+/** Fraction of the page's width each named bar spans. Every other bar takes `FILLER[bar % FILLER.length]`. */
+export const SPAN_OF: Record<number, number> = { 5: 0.19372, 9: 0.0278, 3: 0.12118 };
 export const FILLER = [0.15, 0.09, 0.05, 0.17, 0.11, 0.07, 0.13];
 export const WIDEST_BAR = 5;
 export const NARROWEST_BAR = 9;
