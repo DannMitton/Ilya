@@ -30,6 +30,7 @@ import { DEFAULT_INK_HEIGHT, unframeBox, type FrameTransform } from './underlay-
 import { rowLanguage, wordKnown } from './underlay-language';
 import { countedRow, fallbackRow, MIN_WORDS } from './underlay-fallback';
 import { cyrillicRows } from './underlay-script';
+import { isSetApart } from './verse-labels';
 import type { StaffBoxLike } from './metre-windows';
 import { isContinuation, seatTokens, type NotePlace, type Seat, type Token } from './underlay-seat';
 import { assertVowelPerNote, wholeTokenOf } from './assert-vowel-per-note';
@@ -202,6 +203,8 @@ export interface SystemWords {
 	line?: number;
 	/** True where a row of `MIN_WORDS` words or more was left out because it is not in Cyrillic (`underlay-script.ts`). */
 	otherLine?: boolean;
+	/** True where a short bracketed line stands apart under the row that was read, as at the end of a written-out verse (`verse-labels.ts`). */
+	mark?: boolean;
 	/** The band as fractions of the page and the staff space as a fraction of its height (`kept-bands.ts`); absent where the system had none. */
 	band?: BandFractions;
 	/** Each bar's extent across the page (the page's own bar numbers), for the strip cut to the bar (`kept-bands.ts`). */
@@ -220,6 +223,8 @@ export interface UnderlayPage {
 	 * (lane 1, `carried-words.ts`). Absent where there are none, so the record of a page with none is as it was.
 	 */
 	carried?: LeftOutWord[];
+	/** A hyphen stands after the page's last syllable: its word goes on over the page turn (`page-turn-words.ts`). */
+	goesOn?: true;
 	/** The layout's `naturals`, for `applyUnderlay` to write. */
 	naturals?: number[];
 	stats: UnderlayStats;
@@ -506,6 +511,9 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		// Nothing to read and nothing to say: no ink in the band, and every sung note a tie's continuation (item 6 (c)).
 		const silent = noInk && system.notes.length > 0 && system.notes.every((n) => n.tiedInto === true);
 		if (system.hasBand) stats.inkBands.push({ system: s + 1, written: seated, inkShare: system.inkShare ?? null, textLines: system.textLines ?? null, rows: system.rows.length });
+		const noteXs = system.notes.map((n) => n.x);
+		const middle = (Math.min(...noteXs) + Math.max(...noteXs)) / 2;
+		const marked = line !== null && system.rows.some((row, r) => r > line! && isSetApart(row, reads[row.id] ?? [], middle));
 		systems.push({
 			written: seated,
 			bars: bars.length ? [Math.min(...bars), Math.max(...bars)] : null,
@@ -513,17 +521,18 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			...(silent ? { silent: true } : {}),
 			...(line === null ? {} : { line }),
 			...(read.some((p, r) => !cyrillic[r] && p.words.filter((w) => wordKnown(w, seams.isWord) !== null).length >= MIN_WORDS) ? { otherLine: true } : {}),
+			...(marked ? { mark: true } : {}),
 			...(frac ? { band: frac } : {}),
 			...(frac && system.band ? { barXs: barExtents(system.notes, system.staffSpace, system.band, layout.width) } : {}),
 			...(footOf !== null ? { foot: footOf } : {}),
 		});
 	});
-	const { words: sewn, leftOut } = sewWordsAndLeftOut(joinGaps(seats, verse, apart).seats);
+	const { words: sewn, leftOut, goesOn } = sewWordsAndLeftOut(joinGaps(seats, verse, apart).seats);
 	const words = smallInsideWords(sewn, seams.isWord);
 	// Step 6's check on the page's sewn words, as written, now over EVERY sung note of the seated systems (N.135 step 5):
 	// a note with no syllable that is not a continuation is `no-syllable`. Counted, never repaired.
 	const textOf = new Map<number, string>();
 	for (const w of words) for (const y of w.syllables) if (!textOf.has(y.note)) textOf.set(y.note, y.text);
 	stats.counted.breaches = vowelsPerNote(sung.map((n) => ({ id: n.id, text: textOf.get(n.id) ?? null, continuation: n.continuation })));
-	return { systems, words, ...(leftOut.length > 0 ? { carried: leftOut } : {}), ...(layout.naturals ? { naturals: layout.naturals } : {}), stats };
+	return { systems, words, ...(goesOn ? { goesOn } : {}), ...(leftOut.length > 0 ? { carried: leftOut } : {}), ...(layout.naturals ? { naturals: layout.naturals } : {}), stats };
 }

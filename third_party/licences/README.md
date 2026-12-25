@@ -10,6 +10,7 @@ release licence sweep):
 
 | File | Component | Copied from |
 |---|---|---|
+| `core-js-LICENSE.txt` | core-js 3.49.0, inside pdf.js's legacy build | npm package core-js 3.49.0, `LICENSE` |
 | `denigma-LICENSE.txt` | denigma, the Finale converter (`static/denigma_wasm_mnx.*`) | github.com/rpatters1/denigma, `main/LICENSE` |
 | `musxdom-LICENSE.txt` | musxdom, linked into denigma | github.com/openmusx/musxdom, `main/LICENSE` |
 | `mnxdom-LICENSE.txt` | mnxdom, linked into denigma | github.com/rpatters1/mnxdom, `main/LICENSE` |

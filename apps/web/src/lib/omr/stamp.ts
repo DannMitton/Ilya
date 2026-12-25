@@ -16,7 +16,7 @@
 import type { KeptSystem } from './kept-bands';
 
 /** The `version` of the installed `homr-web` package. */
-export const HOMR_WEB_VERSION = '0.2.0-ilya.12';
+export const HOMR_WEB_VERSION = '0.2.0-ilya.13';
 
 /** The model `createRecognizer` is asked for (`homr-reader.ts`). */
 export const OMR_MODEL = '465';
@@ -57,7 +57,8 @@ export const OMR_MODEL = '465';
  * the staff (`underlay-photo.ts`), syllables are joined where the hyphen was misread (`underlay-gap-join.ts`), and a printed natural homr missed
  * is written (`natural-signs.ts`), so a reading kept as `underlay@8`, most of all a photograph's, is read again once. `underlay@9` is lane 196
  * too: a row in another script than Cyrillic is never seated (`underlay-script.ts`).
- * `underlay@10` is lane 188 again: words printed with no space are put apart, and «и» read as «н» is put right (`underlay-close-set.ts`).
+ * `underlay@10` is lane 188 again: words printed with no space are put apart, and «и» read as «н» is put right (`underlay-close-set.ts`). The same version
+ * folds verses written out as their own systems into one music (`written-verses.ts`).
  */
 export const UNDERLAY_READER = 'underlay@10';
 
@@ -66,8 +67,11 @@ export const UNDERLAY_READER = 'underlay@10';
  * turned upright from its staff lines (`reader/page-orientation.ts`), and its long side is capped at 2,400 pixels. The band strip is cut
  * from the page as it is drawn NOW, so a reading kept from the unturned page would point at the wrong place on it: a reading kept
  * before `ink@1` is read again once. Lane 175's reader bump (`0.2.0-ilya.8`) spends the same re-read where both ship together.
+ * `ink@2` is a typeset PDF's page, drawn with every sign of its fonts in every browser (`reader/page-pdf.ts`, `reader/pdf-fonts-drawn.ts`): a
+ * browser without `Math.sumPrecise` had left them out, so a reading kept as `ink@1` is read again once. It is also
+ * the page's words, taken from the PDF's own text (`reader/printed-words.ts`).
  */
-export const PAGE_INK = 'ink@1';
+export const PAGE_INK = 'ink@2';
 
 /**
  * How a bar that does not add up is settled before the reading is kept (`join-pages.ts`). `bars@1` is lane 195: a metre change the piano's
