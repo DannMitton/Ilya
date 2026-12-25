@@ -25,7 +25,7 @@
 import { describe, it, expect } from 'vitest';
 import { synthFry, SYNTH_SR, type FryCase } from './fry-synth';
 import { runCapture } from './analyze';
-import { ltasFormants, type ExtractTrace } from './extract';
+import type { ExtractTrace } from './extraction';
 import { wavBytes, captureFileEnabled } from './capture-file';
 
 /** Bandwidths for five resonances: narrow at the bottom, as in a closed-glottis fry pulse. */
@@ -54,8 +54,9 @@ describe('the instrument shows the defect it was built for', () => {
 	// read it correctly and the tests below would prove nothing.
 	it('the cepstral route alone reads a 290 Hz [i] more than 5% low', () => {
 		const y = synthFry({ formants: CASES[1].formants, bandwidths: BW, rate: 50, jitter: 0.02, seed: 7 });
-		const f1 = ltasFormants(y, SYNTH_SR, 'i').f1!;
-		expect(f1).toBeLessThan(290 * 0.95);
+		const trace: Partial<ExtractTrace> = {};
+		f1Of(y, 'i', trace);
+		expect(trace.envelopeF1!).toBeLessThan(290 * 0.95);
 	});
 });
 

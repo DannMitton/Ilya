@@ -2,7 +2,7 @@
  * Closed-phase first resonance for vocal fry
  * (`docs/sessions/brief-code-i-extractor_r1_2026-09-30.md`, step 3).
  *
- * Why this exists. The cepstral route in `extract.ts` reads the peak of the averaged
+ * Why this exists. The cepstral envelope (`envelope.ts`) shows the peak of the averaged
  * spectrum, and that spectrum is the source times the tract. A fry pulse's open phase
  * (a few ms) puts a broad dip in the source spectrum at a few hundred Hz, which is where a
  * bass [i] or [u] has its first resonance. The dip pulls the peak off the resonance, by

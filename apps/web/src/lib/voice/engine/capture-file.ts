@@ -25,7 +25,7 @@
  * `capture-file.test.ts` checks that.
  */
 import type { CaptureOutcome, Picker } from './analyze';
-import type { ExtractTrace } from './extract';
+import type { ExtractTrace } from './extraction';
 
 export function captureFileEnabled(): boolean {
 	if (!__ILYA_RECORDER__ || typeof location === 'undefined') return false;

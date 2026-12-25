@@ -25,7 +25,8 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCapture, type CaptureOutcome } from '$lib/voice/engine/analyze';
-import { ltasEnvExport, type ExtractTrace } from '$lib/voice/engine/extract';
+import { spectralEnvelope } from '$lib/voice/engine/envelope';
+import type { ExtractTrace } from '$lib/voice/engine/extraction';
 import { findPeaks } from '$lib/voice/engine/dsp';
 import { extractPath, L9 } from '$lib/voice/engine/path-extract';
 import type { Vowel } from '$lib/voice/engine/types';
@@ -77,7 +78,7 @@ export interface Candidates {
 }
 
 export function candidatesFor(yw: Float64Array, sr: number, cp: ClosedPhaseResult | null): Candidates {
-	const { env, freqs } = ltasEnvExport(yw, sr);
+	const { env, freqs } = spectralEnvelope(yw, sr);
 	const all = findPeaks(env, 0.5).filter((p) => freqs[p.idx] >= 150 && freqs[p.idx] <= 3500);
 	const envelopePeaks = all.map((p) => ({ f: round(freqs[p.idx], 1), promDb: round(p.prom, 2), levelDb: round(env[p.idx], 2) }));
 	const inBand = envelopePeaks.filter((p) => p.f <= 3000);

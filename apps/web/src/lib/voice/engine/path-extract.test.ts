@@ -13,7 +13,7 @@ import { closedPhaseF1 } from './closed-phase';
 import { measurePicker } from '../chart/measure-switch';
 import { readingTake } from '../takes';
 import { crossCheck, extractPath, ladder, L15, L9, scoreCeilings, PATH_DEFAULTS, type CeilingTracks } from './path-extract';
-import type { ExtractTrace } from './extract';
+import type { ExtractTrace } from './extraction';
 import type { Vowel } from './types';
 
 // Spies that call through: they record a call without changing what the picker returns.

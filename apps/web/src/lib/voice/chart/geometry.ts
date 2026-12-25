@@ -26,16 +26,13 @@ export interface ChartPoint {
 /** F5 and D7 in A440 equal temperament: where second resonances lie (Bozeman, *Practical Vocal Acoustics*, 2nd ed. (2025), p. 35). */
 export const BOZEMAN_FR2_HZ = { low: 698.46, high: 2349.32 } as const;
 
-/**
- * The first picker's search ranges, `extract.ts` (`F1R` 150 to 1200 Hz, `F2R` 500 to 3000 Hz), which are not exported:
- * the chart's usual limits. `geometry.test.ts` reads that line and fails if these two drift from it.
- */
+/** The chart's usual limits: where the first picker looks for each resonance (`F1R`, `engine/envelope.ts`; `F2R`, `engine/extract.ts`). `geometry.test.ts` holds the two pairs equal. */
 export const EXTRACTOR_FR1_HZ = { low: 150, high: 1200 } as const;
 export const EXTRACTOR_FR2_HZ = { low: 500, high: 3000 } as const;
 /**
  * How far a reading may push the chart past those limits. The path picker, the default, can read an fR2 above
  * 3,000 Hz, as a high [i] may be: it keeps one while an envelope peak at 3,500 Hz or less stands within 30 percent of it
- * (`path-extract.ts` `PEAK_RANGE`, `T2`), so 5,000 Hz is its top. The others are JUDGEMENTS with the same room.
+ * (`PEAK_CEILING`, `envelope.ts`; `T2`, `path-extract.ts`), so 5,000 Hz is its top. The others are JUDGEMENTS with the same room.
  */
 export const READING_FR1_HZ = { low: 100, high: 1700 } as const;
 export const READING_FR2_HZ = { low: 350, high: 5000 } as const;

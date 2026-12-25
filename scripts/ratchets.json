@@ -88,7 +88,7 @@
         "apps/web/src/lib/voice/engine/clock.ts",
         "apps/web/src/lib/voice/engine/detector.ts",
         "apps/web/src/lib/voice/engine/errors.ts",
-        "apps/web/src/lib/voice/engine/extract.ts",
+        "apps/web/src/lib/voice/engine/extraction.ts",
         "apps/web/src/lib/voice/engine/live-debug.ts",
         "apps/web/src/lib/voice/engine/mic-graph.ts",
         "apps/web/src/lib/voice/engine/readiness.ts",

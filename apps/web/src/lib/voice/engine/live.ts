@@ -98,7 +98,7 @@ import {
 import { runCapture, type CaptureOutcome, type Picker } from './analyze';
 import { captureFileEnabled, holdCapture } from './capture-file';
 import { GATE_WINDOW_MS, MIC_FAILURES, SWEEP_MS } from './clock';
-import type { ExtractTrace } from './extract';
+import type { ExtractTrace } from './extraction';
 import { dbg, fmt } from './live-debug';
 import { MicGraph } from './mic-graph';
 import { TakeBuffer } from './take-buffer';

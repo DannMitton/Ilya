@@ -101,7 +101,7 @@ describe('privacy: nothing leaves the browser', () => {
 			expect(code, word).not.toMatch(new RegExp(`\\b${word}\\b`));
 		}
 		expect(code).not.toMatch(/https?:\/\//);
-		expect(code).not.toMatch(/\bimport\s+[^;]*from\s+['"](?!\.\/(analyze|extract)['"])/);
+		expect(code).not.toMatch(/\bimport\s+[^;]*from\s+['"](?!\.\/(analyze|extraction)['"])/);
 	});
 });
 
@@ -208,9 +208,9 @@ describe('the recorder panel follows the session (lane 66, Step 2)', () => {
 		expect(body.slice(exists, exists + 80)).toMatch(/refreshPanel\(\); return;/);
 	});
 
-	it('the sidecar still falls back to shipped for a record with no picker; the file still imports only analyze and extract', () => {
+	it('the sidecar still falls back to shipped for a record with no picker; the file still imports only analyze and extraction', () => {
 		expect(read('capture-file.ts')).toMatch(/picker: rec\.picker \?\? 'shipped'/);
 		const imports = [...read('capture-file.ts').matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]).sort();
-		expect(imports).toEqual(['./analyze', './extract']);
+		expect(imports).toEqual(['./analyze', './extraction']);
 	});
 });

@@ -12,7 +12,7 @@ import { test } from 'vitest';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { runCapture, type CaptureOutcome } from '$lib/voice/engine/analyze';
-import type { ExtractTrace } from '$lib/voice/engine/extract';
+import type { ExtractTrace } from '$lib/voice/engine/extraction';
 import { pathTracks, pathFromTracks, extractPath, choosePath, L9, L15 } from '$lib/voice/engine/path-extract';
 import { SYNTH_SR } from '$lib/voice/engine/fry-synth';
 import { takes, setByName, TYPES } from './fidelity-set';

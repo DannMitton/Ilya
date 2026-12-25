@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { F1R } from '../engine/envelope';
+import { F2R } from '../engine/extract';
 import { computeZones } from './zones';
 import {
 	BOZEMAN_FR2_HZ, EXTRACTOR_FR1_HZ, EXTRACTOR_FR2_HZ, READING_FR1_HZ, READING_FR2_HZ, ZOOM_MAX, ZOOM_MIN,
@@ -10,12 +10,9 @@ import {
 const L = Math.log;
 
 describe('the extractor ranges are the extractor’s', () => {
-	it('reads extract.ts line 9 and fails if the two numbers drift', () => {
-		const src = readFileSync(join(__dirname, '../engine/extract.ts'), 'utf8');
-		const m = src.match(/const F1R: \[number, number\] = \[(\d+), (\d+)\], F2R: \[number, number\] = \[(\d+), (\d+)\]/);
-		expect(m, 'extract.ts no longer declares F1R and F2R in this shape').not.toBeNull();
-		expect([+m![1], +m![2]]).toEqual([EXTRACTOR_FR1_HZ.low, EXTRACTOR_FR1_HZ.high]);
-		expect([+m![3], +m![4]]).toEqual([EXTRACTOR_FR2_HZ.low, EXTRACTOR_FR2_HZ.high]);
+	it('fails if the two pairs of numbers drift', () => {
+		expect(F1R).toEqual([EXTRACTOR_FR1_HZ.low, EXTRACTOR_FR1_HZ.high]);
+		expect(F2R).toEqual([EXTRACTOR_FR2_HZ.low, EXTRACTOR_FR2_HZ.high]);
 	});
 	it('Bozeman’s F5 and D7 are the equal-tempered frequencies', () => {
 		expect(BOZEMAN_FR2_HZ.low).toBeCloseTo(440 * Math.pow(2, (77 - 69) / 12), 1); // F5 is MIDI 77

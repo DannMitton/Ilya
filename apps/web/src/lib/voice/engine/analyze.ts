@@ -2,8 +2,10 @@ import type { CalibratedFormant, Vowel, VoiceType } from './types';
 import type { CaptureError } from './errors';
 import { detect } from './detector';
 import { guard, type GuardResult } from './guard';
-import { extractFormants, type ExtractTrace, type ExtractResult } from './extract';
-import { extractOpen, COMB_MAX, PROM_DB } from './open-extract';
+import { extractFormants } from './extract';
+import type { ExtractResult, ExtractTrace } from './extraction';
+import { extractOpen, COMB_MAX } from './open-extract';
+import { PROM_DB } from './envelope';
 import { extractPath } from './path-extract';
 
 /**
