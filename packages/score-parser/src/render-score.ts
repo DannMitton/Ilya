@@ -103,8 +103,8 @@ function repeatSpans(markers: ReturnType<typeof markersFromMeasures>): Array<{ s
 	const spans: Array<{ start: number; end: number }> = [];
 	let start = 0;
 	markers.forEach((m, i) => {
-		if (m.startRepeat) start = i;
-		if (m.endRepeat) {
+		if (m.repeatStart) start = i;
+		if (m.repeatEnd) {
 			spans.push({ start, end: i });
 			start = 0;
 		}
@@ -116,20 +116,20 @@ function repeatSpans(markers: ReturnType<typeof markersFromMeasures>): Array<{ s
 function planFromRepeats(parsed: ParsedScore, sung: number[], byBar: Map<number, Set<number>>): { plan?: Plan; flags: UnfoldFlag[] } {
 	const markers = markersFromMeasures(parsed.measures);
 	const hasEndings = markers.some((m) => m.endingPasses && m.endingPasses.length > 0);
-	const hasForward = markers.some((m) => m.startRepeat);
+	const hasForward = markers.some((m) => m.repeatStart);
 	const spans = repeatSpans(markers);
 	const wordsIn = (from: number, to: number, verse: number): boolean => {
 		for (let b = from; b <= to; b++) if (byBar.get(b)?.has(verse)) return true;
 		return false;
 	};
 	if (!hasEndings) {
-		// The pass count comes from the verses: a backward repeat plays `times` (default 2) at least.
+		// The pass count comes from the verses: a backward repeat plays `repeatTimes` (default 2) at least.
 		for (const sp of spans) {
 			const count = sung.filter((v) => wordsIn(sp.start, sp.end, v)).length;
-			markers[sp.end].times = Math.max(markers[sp.end].times ?? 2, count);
+			markers[sp.end].repeatTimes = Math.max(markers[sp.end].repeatTimes ?? 2, count);
 		}
 	} else if (!hasForward) {
-		markers[0].startRepeat = true; // a repeat from the top with endings: bar 0 takes the forward repeat (unfold.ts:215)
+		markers[0].repeatStart = true; // a repeat from the top with endings: bar 0 takes the forward repeat (unfold.ts:215)
 	}
 	const result = unfold(markers);
 	if (!result.ok) return { flags: [result.flag] };

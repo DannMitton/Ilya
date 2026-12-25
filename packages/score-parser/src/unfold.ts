@@ -40,14 +40,16 @@
  * admits. See the handover for the ruling hook.
  */
 
+import type { Measure } from './types';
+
 /** A measure's structural markers relevant to performance order (source-agnostic). */
 export interface MeasureRepeatMarkers {
 	/** Forward repeat barline: the start of a repeated span. */
-	startRepeat?: boolean;
+	repeatStart?: boolean;
 	/** Backward repeat barline: the end of a repeated span. */
-	endRepeat?: boolean;
+	repeatEnd?: boolean;
 	/** Total plays for a backward repeat with no voltas. Default 2. Ignored when voltas govern. */
-	times?: number;
+	repeatTimes?: number;
 	/**
 	 * Passes on which this measure sounds, when it is inside an ending (volta), e.g.
 	 * [1] or [1, 2]. Absent means the measure plays on every pass.
@@ -68,7 +70,7 @@ export interface MeasureRepeatMarkers {
 	/** Fine: on the return, the piece ends here. From `<sound fine="yes">`. */
 	fine?: boolean;
 	/** `<repeat after-jump="yes">`: re-take this repeat on the jump pass. Not supported; flags. */
-	afterJump?: boolean;
+	repeatAfterJump?: boolean;
 	/** A navigation `<sound>` carried `time-only`, overriding default jump timing. Not supported; flags. */
 	timeOnly?: boolean;
 	/**
@@ -76,7 +78,7 @@ export interface MeasureRepeatMarkers {
 	 * with no `<sound>` navigation to make it playable. The parser sets this; the
 	 * unfolder flags it rather than guessing (the memo's most likely failure mode).
 	 */
-	jumpMarkWithoutSound?: boolean;
+	markWithoutSound?: boolean;
 }
 
 /** One sung measure in performance order. */
@@ -122,9 +124,9 @@ function hasAnyJumpMarker(m: MeasureRepeatMarkers): boolean {
 		m.coda !== undefined ||
 		m.segno !== undefined ||
 		m.fine === true ||
-		m.afterJump === true ||
+		m.repeatAfterJump === true ||
 		m.timeOnly === true ||
-		m.jumpMarkWithoutSound === true
+		m.markWithoutSound === true
 	);
 }
 
@@ -164,8 +166,8 @@ export function unfoldRepeatsAndVoltas(measures: MeasureRepeatMarkers[]): Unfold
 	let maxEndingPass = 0;
 	for (let i = 0; i < n; i++) {
 		const m = measures[i];
-		if (m.startRepeat) startRepeatCount++;
-		if (m.endRepeat) hasEndRepeat = true;
+		if (m.repeatStart) startRepeatCount++;
+		if (m.repeatEnd) hasEndRepeat = true;
 		if (m.endingPasses && m.endingPasses.length > 0) {
 			hasEndings = true;
 			for (const p of m.endingPasses) if (p > maxEndingPass) maxEndingPass = p;
@@ -219,7 +221,7 @@ export function unfoldRepeatsAndVoltas(measures: MeasureRepeatMarkers[]): Unfold
 		}
 
 		// Opening an explicit repeat span. Re-entry via jump-back keeps the same span.
-		if (m.startRepeat) {
+		if (m.repeatStart) {
 			if (inExplicitSpan && spanStart !== i) {
 				return flag('unsupported', 'nested-repeat', 'Nested repeats are not yet unfolded.', i);
 			}
@@ -232,8 +234,8 @@ export function unfoldRepeatsAndVoltas(measures: MeasureRepeatMarkers[]): Unfold
 
 		order.push({ source: i, pass });
 
-		if (m.endRepeat) {
-			const numPasses = hasEndings ? maxEndingPass : m.times ?? 2;
+		if (m.repeatEnd) {
+			const numPasses = hasEndings ? maxEndingPass : m.repeatTimes ?? 2;
 			if (pass < numPasses) {
 				pass++;
 				i = spanStart;
@@ -290,7 +292,7 @@ function validateJumpScope(
 		const m = measures[i];
 
 		// A printed jump mark with no playback data: honest ambiguity, not a guess.
-		if (m.jumpMarkWithoutSound) {
+		if (m.markWithoutSound) {
 			return {
 				flag: {
 					kind: 'ambiguous',
@@ -301,7 +303,7 @@ function validateJumpScope(
 				},
 			};
 		}
-		if (m.afterJump) {
+		if (m.repeatAfterJump) {
 			return {
 				flag: {
 					kind: 'unsupported',
@@ -325,7 +327,7 @@ function validateJumpScope(
 		// genuinely underspecified (the memo's flagged unresolved case).
 		if (
 			(m.daCapo || m.dalSegno !== undefined || m.toCoda !== undefined || m.fine) &&
-			(m.startRepeat || m.endRepeat)
+			(m.repeatStart || m.repeatEnd)
 		) {
 			return {
 				flag: {
@@ -562,7 +564,7 @@ export function unfoldWithJumps(measures: MeasureRepeatMarkers[]): UnfoldResult 
 		}
 
 		// Opening a repeat span (first traversal only; suppressed on the return).
-		if (!returning && m.startRepeat) {
+		if (!returning && m.repeatStart) {
 			if (inSpan && spanStart !== i) {
 				return flag('unsupported', 'nested-repeat', 'Nested repeats are not yet unfolded.', i);
 			}
@@ -582,8 +584,8 @@ export function unfoldWithJumps(measures: MeasureRepeatMarkers[]): UnfoldResult 
 
 		// Backward repeat (first traversal only; suppressed on the return). The play
 		// count is the occurrence count of this end-repeat measure.
-		if (!returning && m.endRepeat) {
-			const times = m.times ?? 2;
+		if (!returning && m.repeatEnd) {
+			const times = m.repeatTimes ?? 2;
 			const plays = occ.get(i) ?? 1;
 			if (plays < times) {
 				i = spanStart;
@@ -611,50 +613,27 @@ export function unfoldWithJumps(measures: MeasureRepeatMarkers[]): UnfoldResult 
 	return { ok: true, order };
 }
 
-/**
- * The measure fields the unfolder needs. `ParsedScore`'s `Measure` satisfies this
- * structurally, so the adapter below decouples the unfolder from the full score type
- * and stays sandbox-testable in isolation.
- */
-export interface MeasureLike {
-	repeatStart?: boolean;
-	repeatEnd?: boolean;
-	repeatTimes?: number;
-	repeatAfterJump?: boolean;
-	ending?: { passes: number[] };
-	/** Jump-family navigation, populated by the parser from MusicXML `<sound>`. */
-	jump?: {
-		segno?: string;
-		coda?: string;
-		daCapo?: boolean;
-		dalSegno?: string;
-		toCoda?: string;
-		fine?: boolean;
-		timeOnly?: boolean;
-		markWithoutSound?: boolean;
-	};
-}
+/** The fields of a measure the unfolder needs. */
+export type MeasureLike = Pick<Measure, 'repeatStart' | 'repeatEnd' | 'repeatTimes' | 'repeatAfterJump' | 'ending' | 'jump'>;
 
-/** Bridge a parsed measure list to the unfolder's markers (naming differs by layer). */
+/** Lay a parsed measure's markers flat for the unfolder, under the names the measure gives them. */
 export function markersFromMeasures(measures: MeasureLike[]): MeasureRepeatMarkers[] {
 	return measures.map((m) => {
-		const marker: MeasureRepeatMarkers = {};
-		if (m.repeatStart) marker.startRepeat = true;
-		if (m.repeatEnd) marker.endRepeat = true;
-		if (m.repeatTimes !== undefined) marker.times = m.repeatTimes;
-		if (m.repeatAfterJump) marker.afterJump = true;
-		if (m.ending) marker.endingPasses = m.ending.passes;
-		const j = m.jump;
-		if (j) {
-			if (j.segno !== undefined) marker.segno = j.segno;
-			if (j.coda !== undefined) marker.coda = j.coda;
-			if (j.daCapo) marker.daCapo = true;
-			if (j.dalSegno !== undefined) marker.dalSegno = j.dalSegno;
-			if (j.toCoda !== undefined) marker.toCoda = j.toCoda;
-			if (j.fine) marker.fine = true;
-			if (j.timeOnly) marker.timeOnly = true;
-			if (j.markWithoutSound) marker.jumpMarkWithoutSound = true;
-		}
-		return marker;
+		const { segno, coda, daCapo, dalSegno, toCoda, fine, timeOnly, markWithoutSound } = m.jump ?? {};
+		return {
+			...(m.repeatStart ? { repeatStart: true } : {}),
+			...(m.repeatEnd ? { repeatEnd: true } : {}),
+			...(m.repeatTimes !== undefined ? { repeatTimes: m.repeatTimes } : {}),
+			...(m.repeatAfterJump ? { repeatAfterJump: true } : {}),
+			...(m.ending ? { endingPasses: m.ending.passes } : {}),
+			...(segno !== undefined ? { segno } : {}),
+			...(coda !== undefined ? { coda } : {}),
+			...(daCapo ? { daCapo } : {}),
+			...(dalSegno !== undefined ? { dalSegno } : {}),
+			...(toCoda !== undefined ? { toCoda } : {}),
+			...(fine ? { fine } : {}),
+			...(timeOnly ? { timeOnly } : {}),
+			...(markWithoutSound ? { markWithoutSound } : {}),
+		};
 	});
 }
