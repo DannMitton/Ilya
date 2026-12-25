@@ -47,6 +47,7 @@ import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-word
 import { dashJoins, type DashEntry, type DashRun } from './underlay-dash-join';
 import { joinGaps, verseWord } from './underlay-gap-join';
 import { dropDoubles } from './underlay-doubles';
+import { smallInsideWords } from './underlay-capitals';
 import { joinSplinters } from './underlay-splinters';
 import { boxesApart, splitAfterShortI } from './underlay-run-together';
 
@@ -517,7 +518,8 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			...(footOf !== null ? { foot: footOf } : {}),
 		});
 	});
-	const { words, leftOut } = sewWordsAndLeftOut(joinGaps(seats, verse, apart).seats);
+	const { words: sewn, leftOut } = sewWordsAndLeftOut(joinGaps(seats, verse, apart).seats);
+	const words = smallInsideWords(sewn, seams.isWord);
 	// Step 6's check on the page's sewn words, as written, now over EVERY sung note of the seated systems (N.135 step 5):
 	// a note with no syllable that is not a continuation is `no-syllable`. Counted, never repaired.
 	const textOf = new Map<number, string>();
