@@ -3,6 +3,7 @@
  * while online and served from the stored copy offline or after the wait; everything else stays
  * stale-while-revalidate. A stub proves the worker's logic, not Chrome's or Vercel's behaviour.
  */
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -128,10 +129,11 @@ function storage() {
 			return asked;
 		},
 		cut: () => void (hosted = async () => { throw new TypeError('Failed to fetch'); }),
-		fetch: (r: Request | string) => hosted(r),
+		fetch: (r: Request | string, _how?: RequestInit) => hosted(r),
 		caches: {
 			open,
 			keys: async () => [...all.keys()],
+			has: async (k: string) => all.has(k),
 			delete: async (k: string) => all.delete(k),
 			match: async (r: Request | string) => { for (const held of all.values()) if (held.has(path(r))) return held.get(path(r))!.clone(); },
 		},
@@ -154,7 +156,7 @@ function worker(disk: Disk, version: string) {
 	return { tell, held: () => disk.all.get(`ilya-${version}-static`) ?? new Map<string, Response>() };
 }
 const PAGE = { '/': 'page', '/favicon.png': 'f', '/icons/icon-192.png': 'i', '/icons/icon-512.png': 'j' };
-const build = (n: string, files: Record<string, string>, scan: Record<string, string> = {}): Record<string, string> => ({
+const build = (n: string, files: Record<string, string>, scan: Record<string, string> = {}, light: string[] = []): Record<string, string> => ({
 	...PAGE,
 	[`/_app/immutable/entry/${n}.js`]: n,
 	...files,
@@ -163,9 +165,13 @@ const build = (n: string, files: Record<string, string>, scan: Record<string, st
 		shell: [`/_app/immutable/entry/${n}.js`],
 		files: { [`/_app/immutable/entry/${n}.js`]: n, ...files },
 		scan,
+		light,
 	}),
 });
-const KEEP = { data: { type: 'keep-offline-files' } };
+const KEEP = { data: { type: 'keep-offline-files', all: true } };
+const KEEP_LIGHT = { data: { type: 'keep-offline-files', all: false } };
+const PAUSE = { data: { type: 'pause-offline-files' } };
+const sha = (body: string) => createHash('sha256').update(body).digest('hex').slice(0, 12);
 
 describe('everything Ilya promises offline is kept', () => {
 	beforeEach(() => vi.useRealTimers());
@@ -242,6 +248,67 @@ describe('everything Ilya promises offline is kept', () => {
 		await next.tell('install');
 		await next.tell('message', KEEP);
 		expect(await next.held().get(ORT)!.clone().text()).toBe('o2');
+	});
+
+	it('keeps the score reader once homr has read a score, even on a page no worker controls yet', async () => {
+		const disk = storage();
+		const ORT = '/omr/ort/ort.wasm';
+		disk.serve(build('a', {}, { [ORT]: 'o1' }));
+		const w = worker(disk, 'a');
+		await w.tell('install');
+		await disk.caches.open('homr-web-models');
+		await w.tell('message', KEEP);
+		expect(w.held().has(ORT)).toBe(true);
+	});
+
+	it('where data is dear, downloads only what a page of music needs, and keeps what the browser holds', async () => {
+		const disk = storage();
+		const files = { '/fonts/music.otf': 'm1', '/heif/libheif.wasm': sha('heif'), '/fonts/text.woff2': sha('text'), '/guide/old.webp': sha('this build') };
+		const asked = disk.serve({ ...build('a', files, {}, ['/fonts/music.otf']) });
+		const browser: Record<string, string> = { '/fonts/text.woff2': 'text', '/guide/old.webp': 'an older build' };
+		const online = disk.fetch;
+		disk.fetch = async (r, how) => {
+			if (how?.cache !== 'only-if-cached') return online(r);
+			const body = browser[String(r)];
+			if (body === undefined) throw new TypeError('Failed to fetch');
+			return basic(body);
+		};
+		const w = worker(disk, 'a');
+		await w.tell('install');
+		await w.tell('message', KEEP_LIGHT);
+		expect(w.held().has('/fonts/music.otf')).toBe(true);
+		expect(w.held().has('/fonts/text.woff2'), 'already in the browser').toBe(true);
+		expect(w.held().has('/guide/old.webp'), 'another build’s file').toBe(false);
+		expect(asked).not.toContain('/heif/libheif.wasm');
+		expect(asked).not.toContain('/fonts/text.woff2');
+		await w.tell('message', KEEP); // on wifi again
+		expect(w.held().has('/heif/libheif.wasm')).toBe(true);
+	});
+
+	it('stops when the page is reading a score, and finishes when asked again', async () => {
+		const disk = storage();
+		disk.serve(build('a', { '/one.wasm': '1', '/two.wasm': '2', '/three.wasm': '3', '/four.wasm': '4' }));
+		const online = disk.fetch;
+		const cut: string[] = [];
+		let begun = 0;
+		let hang = true;
+		disk.fetch = (r, how) => {
+			if (!hang || !String(r).endsWith('.wasm')) return online(r);
+			begun++;
+			return new Promise((_, no) => how!.signal!.addEventListener('abort', () => (cut.push(String(r)), no(new DOMException('stopped', 'AbortError')))));
+		};
+		const w = worker(disk, 'a');
+		await w.tell('install');
+		const round = w.tell('message', KEEP);
+		await vi.waitFor(() => expect(begun).toBe(2));
+		await w.tell('message', PAUSE);
+		await round;
+		expect(cut).toHaveLength(2);
+		expect(begun, 'nothing more was begun').toBe(2);
+		expect([...w.held().keys()].filter((k) => k.endsWith('.wasm'))).toEqual([]);
+		hang = false;
+		await w.tell('message', KEEP);
+		expect([...w.held().keys()].filter((k) => k.endsWith('.wasm'))).toHaveLength(4);
 	});
 
 	it('leaves homr’s models to homr-web, which keeps them itself', () => {

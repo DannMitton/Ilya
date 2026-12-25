@@ -63,6 +63,7 @@
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { isOffline, partMissing } from '$lib/offline';
+	import { whileReading } from '$lib/keep-offline';
 	import IlyaName from '$lib/components/IlyaName.svelte';
 	import type { LoaderState } from '$lib/loader';
 	import { WorkerScoreReader } from '$lib/reader/score-reader';
@@ -233,7 +234,7 @@
 		const drop = nextDrop();
 		const kind = await readableKind(file);
 		// No file may end in silence: a part that did not arrive used to leave the wait on screen for good.
-		const found = await (kind === null ? takeScore(file) : takePage(file, kind)).catch((err) => refuse(err, 'upload.err.parseFailed'));
+		const found = await whileReading(() => (kind === null ? takeScore(file) : takePage(file, kind))).catch((err) => refuse(err, 'upload.err.parseFailed'));
 		if (!gone) return void (found && deliver(found, drop));
 		if (kind === null) return arriveLate(home, { kind: 'score', file }, drop); // its converter went with the component: the file is converted when the song opens
 		if (found) return arriveLate(home, found, drop);
@@ -601,7 +602,7 @@
 				},
 				fail: () => (ui = { kind: 'error', message: T('upload.err.parseFailed') }),
 				keep: (reading) => onreading?.(reading),
-			});
+			}, (...scan) => whileReading(() => readScan(...scan)));
 		} else {
 			// A stored score file (MusicXML, .mxl, .musx, .mscz) is re-ingested here;
 			// a stored scan went to homr above.

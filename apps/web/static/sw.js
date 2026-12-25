@@ -34,15 +34,20 @@ const APP_SHELL = [
 //   all or nothing, so a stored page always has the scripts it names.
 // - `files`: every other file, with a hash of its bytes: the converters, the PDF
 //   and HEIC readers, the poem reader, the fonts, and the GUIDE's pictures. Kept
-//   in the background once the page asks (`app.html`), so they never compete with
-//   the first paint. Row 113 did this for the HEIC decoder alone.
+//   in the background once the page asks (`src/lib/keep-offline.ts`), and never
+//   while a score is being read. Row 113 did this for the HEIC decoder alone.
+// - `light`: the few of those kept even where data is dear (a cellular connection,
+//   or a browser that saves data), so a page of music can still be drawn. There,
+//   whatever else this browser has downloaded already is kept too, at no cost.
 // - `scan`: what the score reader needs beside its models (homr-web keeps those).
-//   Kept from the first read on, never fetched ahead of it.
+//   Kept once a score has been read (homr-web then holds its models), never ahead of it.
 // The dictionary is in none of them: the app keeps it in IndexedDB.
 const LIST = '/offline-files.json';
 /** What this cache holds, url to hash. A file whose hash moved is fetched again. */
 const KEPT = '/offline-kept.json';
-const AT_ONCE = 4;
+const AT_ONCE = 2; // few, and `priority: 'low'`: the singer's own requests come first
+/** Where homr-web keeps its models. It exists once a score has been read. */
+const READER_MODELS = 'homr-web-models';
 
 const readJson = (cache, url) =>
   cache.match(url).then((hit) => (hit ? hit.json() : null)).catch(() => null);
@@ -69,8 +74,12 @@ async function installShell() {
  * Bring this cache up to the list. A file another of Ilya's caches holds with the
  * same hash is copied, so an update downloads only what changed. A file that fails
  * is left for the next time; nothing here ever rejects a page.
+ *
+ * `network`: may anything be fetched at all. `all`: may everything be; where not,
+ * only `light` and what the browser holds already. `signal`: stop, the page needs
+ * the connection.
  */
-async function keepFiles(network) {
+async function keepFiles({ network, all, signal }) {
   const cache = await caches.open(CACHE_STATIC);
   if (network) {
     await fetchList().then((response) => cache.put(LIST, response)).catch(() => {});
@@ -90,7 +99,9 @@ async function keepFiles(network) {
     return false;
   };
   const wanted = Object.entries(list.files);
-  for (const entry of Object.entries(list.scan)) if (await held(entry[0])) wanted.push(entry);
+  const scanned = await caches.has(READER_MODELS);
+  for (const entry of Object.entries(list.scan)) if (scanned || (await held(entry[0]))) wanted.push(entry);
+  const light = new Set([...list.shell, ...list.light]);
 
   const keep = async ([url, hash]) => {
     // A file under /_app/immutable/ is named by its content: held is right.
@@ -102,36 +113,58 @@ async function keepFiles(network) {
     }
     if (!response) {
       if (!network) return;
-      response = await fetch(url, named ? {} : { cache: 'no-cache' });
-      if (!isTheFile(url, response)) return;
+      if (all || light.has(url)) response = await fetch(url, { cache: named ? 'default' : 'no-cache', priority: 'low', signal });
+      else response = await alreadyHere(url, hash);
+      if (!response || !isTheFile(url, response)) return;
     }
     await cache.put(url, response);
     kept[url] = hash;
     await cache.put(KEPT, new Response(JSON.stringify(kept)));
   };
   const work = async () => {
-    for (let entry = wanted.shift(); entry; entry = wanted.shift()) await keep(entry).catch(() => {});
+    for (let entry = wanted.shift(); entry && !signal?.aborted; entry = wanted.shift()) await keep(entry).catch(() => {});
   };
   await Promise.all(Array.from({ length: AT_ONCE }, work));
 }
 
-let keeping = null;
-const keepOnce = () => (keeping ??= keepFiles(self.navigator?.onLine !== false).catch(() => {}).finally(() => (keeping = null)));
+/** The file as the browser's own cache holds it, if it holds this build's. Nothing is downloaded. */
+async function alreadyHere(url, hash) {
+  const response = await fetch(url, { cache: 'only-if-cached', mode: 'same-origin' }).catch(() => null);
+  if (!response || !response.ok) return null;
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer()));
+  return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('').startsWith(hash) ? response : null;
+}
+
+/** One round at a time. A round that is asked for while the same one runs is that one. */
+let round = null;
+let rounds = Promise.resolve();
+const pause = () => round?.stop.abort();
+function keep(all) {
+  if (round && round.all === all && !round.stop.signal.aborted) return rounds;
+  pause();
+  const mine = (round = { all, stop: new AbortController() });
+  rounds = rounds
+    .then(() => keepFiles({ network: self.navigator?.onLine !== false, all, signal: mine.stop.signal }))
+    .catch(() => {})
+    .finally(() => { if (round === mine) round = null; });
+  return rounds;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(installShell());
 });
 
-// The page asks after every load and whenever the connection returns, so a
-// download that was cut short is finished later.
+// The page asks after every load, after every reading, and whenever the connection
+// changes, so a download that was cut short is finished later.
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'keep-offline-files') event.waitUntil(keepOnce());
+  if (event.data?.type === 'keep-offline-files') event.waitUntil(keep(event.data.all === true));
+  if (event.data?.type === 'pause-offline-files') pause();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     // Take what the older caches hold before they go: the singer may be offline now.
-    keepFiles(false)
+    keepFiles({ network: false })
       .catch(() => {})
       .then(() => caches.keys())
       .then((keys) =>

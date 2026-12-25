@@ -103,6 +103,53 @@ test('a part that never arrived says so, in French, and the page stays', async (
 	expect(loads, 'a page that loads again drops the singer’s file').toBe(0);
 });
 
+test('on a cellular connection, Ilya keeps words and music, and leaves the rest for wifi', async ({ context }) => {
+	test.setTimeout(240_000);
+	ilya = await serveBuiltIlya();
+	await context.addInitScript(() => {
+		const link = Object.assign(new EventTarget(), { type: 'cellular', effectiveType: '4g', saveData: false });
+		Object.defineProperty(navigator, 'connection', { get: () => link });
+	});
+	const page = await context.newPage();
+	await page.addInitScript(() => localStorage.setItem('ilya:welcomeSeen', '1'));
+	await open(page);
+	const kept = (url: string) => page.evaluate(async (u) => !!(await caches.match(u)), url);
+	const light = () =>
+		page.evaluate(async () => {
+			const list = await caches.match('/offline-files.json');
+			const { light } = (await list?.json()) ?? { light: [''] };
+			return Promise.all((light as string[]).map((u) => caches.match(u))).then((all) => all.every(Boolean));
+		});
+	await expect.poll(light, { timeout: 60_000 }).toBe(true);
+	await page.waitForTimeout(1500);
+	for (const url of ['/heif/libheif.wasm', '/denigma_wasm_mnx.wasm', '/omr/models/underlay/rus.traineddata.gz']) expect(await kept(url), url).toBe(false);
+
+	await context.setOffline(true);
+	await ilya.stop();
+	await open(page);
+	await intake(page).setInputFiles('../../packages/score-parser/src/fixtures/row126-song1-bars-9-10.musicxml');
+	await expect(answer(page)).toContainText('Format: MusicXML', { timeout: 60_000 });
+	// Bravura is loaded first and Finale Maestro after it: without either, the page falls back to drawn shapes.
+	await expect.poll(() => page.evaluate(() => [...document.fonts].filter((f) => /Bravura|Maestro/.test(f.family)).map((f) => f.status))).toEqual(['loaded', 'loaded']);
+});
+
+test('the rest arrives once the singer is on wifi', async ({ context }) => {
+	test.setTimeout(240_000);
+	ilya = await serveBuiltIlya();
+	await context.addInitScript(() => {
+		const link = Object.assign(new EventTarget(), { type: 'cellular' });
+		Object.defineProperty(navigator, 'connection', { get: () => link });
+	});
+	const page = await context.newPage();
+	await open(page);
+	await expect.poll(() => missing(page).then((m) => m.length > 0 && m[0] !== '/offline-files.json'), { timeout: 60_000 }).toBe(true);
+	await page.evaluate(() => {
+		const link = (navigator as unknown as { connection: EventTarget }).connection;
+		Object.assign(link, { type: 'wifi' }).dispatchEvent(new Event('change'));
+	});
+	await expect.poll(() => missing(page), { timeout: 120_000 }).toEqual([]);
+});
+
 test('Refresh empties the stored files, and the next load keeps them again', async ({ context }) => {
 	test.setTimeout(240_000);
 	ilya = await serveBuiltIlya();

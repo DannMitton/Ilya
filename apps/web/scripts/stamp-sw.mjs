@@ -61,6 +61,20 @@ const SCAN = [
 	/^\/omr\/models\/metre\//,
 	/^\/omr\/models\/underlay\/rus_prereform/
 ];
+/** Kept even where data is dear: what a page of words, IPA, and music is drawn with, or Ilya shows blanks offline. */
+const LIGHT = [
+	/^\/fonts\/google-families\.css$/,
+	/^\/fonts\/ipa-vowel-sans\/.*\.woff2$/,
+	/^\/fonts\/finale-maestro\/FinaleMaestro\.otf$/, // DEFAULT_NOTATION_FONT_ID
+	/^\/fonts\/finale-maestro\/FinaleMaestro\.json$/,
+	/^\/fonts\/bravura\/Bravura\.woff2$/, // loaded beside every other music font, and the note in the tempo
+	/^\/fonts\/bravura\/bravura_metadata\.json$/
+];
+/** And the two text families' upright Latin, IPA (latin-ext), and Cyrillic, as `google-families.css` names their files. */
+const textFonts = (css) =>
+	[...css.matchAll(/\/\* (latin|latin-ext|cyrillic) \*\/\s*@font-face \{([^}]*)\}/g)]
+		.filter(([, , face]) => /Source (Sans 3|Serif 4)/.test(face) && /font-style: normal/.test(face))
+		.map(([, , face]) => face.match(/url\((\/fonts\/[^)]+)\)/)[1]);
 const SHELL = /^\/_app\/(?!immutable\/workers\/).*\.(js|css)$/;
 
 const all = readdirSync(BUILD, { withFileTypes: true, recursive: true })
@@ -82,13 +96,17 @@ for (const [name, rule] of [['ort', SCAN[0]], ['metre', SCAN[1]], ['underlay', S
 	if (!scan.some(({ url }) => rule.test(url))) fail(`the build holds no ${name} file for the score reader`);
 }
 
+const text = new Set(textFonts(readFileSync(new URL('fonts/google-families.css', BUILD), 'utf8')));
+if (text.size !== 6) fail(`google-families.css names ${text.size} text fonts to keep, not 6`);
+const light = files.filter(({ url }) => text.has(url) || LIGHT.some((rule) => rule.test(url)));
+if (light.length !== text.size + LIGHT.length) fail('the build is missing a font that Ilya keeps where data is dear');
 const hashes = (group) => Object.fromEntries(group.map(({ url, hash }) => [url, hash]));
 // `files` names the shell too, so a page of a newer build can bring an older worker's cache up to it.
 writeFileSync(
 	new URL('offline-files.json', BUILD),
-	JSON.stringify({ version, shell: shell.map(({ url }) => url), files: hashes([...shell, ...files]), scan: hashes(scan) })
+	JSON.stringify({ version, shell: shell.map(({ url }) => url), light: light.map(({ url }) => url), files: hashes([...shell, ...files]), scan: hashes(scan) })
 );
 writeFileSync(swPath, sw.replaceAll('__BUILD_VERSION__', version));
 const mb = (group) => `${group.length} files, ${(group.reduce((n, f) => n + f.size, 0) / 1e6).toFixed(1)} MB`;
-console.log(`stamp-sw: kept offline: shell ${mb(shell)}; background ${mb(files)}; after a first scan ${mb(scan)}`);
+console.log(`stamp-sw: kept offline: shell ${mb(shell)}; background ${mb(files)} (${mb(light)} where data is dear); after a first scan ${mb(scan)}`);
 console.log(`stamp-sw: CACHE_VERSION is now ilya-${version}`);
