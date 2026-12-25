@@ -75,6 +75,8 @@ const RATIFIED: Array<[string, string, string]> = [
 	['sheet.chartAlt', 'Chart of your vowel space. Each vowel is a coloured zone, a filled dot where you recorded it, or a hollow dot for a research-based placeholder or a synthetic value.', 'Graphique de votre espace vocalique. Chaque voyelle est une zone colorée, un point plein là où vous l’avez captée, ou un point évidé pour une valeur fondée sur la recherche ou une valeur de synthèse.'],
 	['capture.credit.plate', 'Drawing: Dann Mitton, after Bolla (1981), plate {n}.', 'Dessin\u00a0: Dann Mitton, d’après Bolla (1981), planche {n}.'],
 	['capture.credit.noPlate', 'Drawing: Dann Mitton. Bolla has no plate for this vowel.', 'Dessin\u00a0: Dann Mitton. Bolla ne donne pas de planche pour cette voyelle.'],
+	// Dann 2026-12-25, 04:23 and 04:26 UTC.
+	['sheet.legend.closest', 'This distribution of vowel regions describes the closest match to your sampled resonances.', 'Cette répartition des régions vocaliques décrit la correspondance la plus proche de vos résonances échantillonnées.'],
 ];
 
 /**
@@ -97,15 +99,12 @@ const DRAFT: Array<[string, string, string]> = [
 	['capture.hint.toGo', '{count} core vowels to go, in any order.', 'Il reste {count} voyelles de base, dans l’ordre de votre choix.'],
 ];
 
-/** The voice type guess's key (2026-12-25): its wording is not ruled, so it is listed and not pinned. */
-const UNRULED = ['sheet.legend.closest'];
-
 /** Lane 162's new capture. and sheet. keys, pinned in `lane162-strings.test.ts`. */
 const LANE162 = ['capture.unclear', 'capture.outsideAdult', 'capture.stuck.core', 'capture.stuck.skip', 'capture.stuck.synthetic', 'capture.stuck.kept', 'capture.stuck.last', 'capture.stuck.tryAgain', 'capture.stuck.anotherDay', 'capture.skipped.one', 'capture.skipped.many', 'capture.leave.body', 'capture.leave.carryOn', 'capture.leave.leave', 'capture.count.core', 'capture.hint.toGoOne', 'capture.button.notYet', 'sheet.legend.synthetic'];
 
 describe('the ratified calibration and sheet strings', () => {
 	it('pins every ratified row, in both languages', () => {
-		expect(RATIFIED).toHaveLength(61);
+		expect(RATIFIED).toHaveLength(62);
 		for (const [key, en, fr] of RATIFIED) {
 			expect(t(key, 'en'), `${key} en`).toBe(en);
 			expect(t(key, 'fr'), `${key} fr`).toBe(fr);
@@ -114,7 +113,7 @@ describe('the ratified calibration and sheet strings', () => {
 
 	it('is every key under capture. and sheet., with the DRAFT block, and no other', () => {
 		const live = stringKeys().filter((k) => k.startsWith('capture.') || k.startsWith('sheet.')).sort();
-		const pinned = [...RATIFIED, ...DRAFT].map((r) => r[0]).concat(LANE162, UNRULED).filter((k) => k.startsWith('capture.') || k.startsWith('sheet.'));
+		const pinned = [...RATIFIED, ...DRAFT].map((r) => r[0]).concat(LANE162).filter((k) => k.startsWith('capture.') || k.startsWith('sheet.'));
 		expect(live).toEqual(pinned.sort());
 	});
 
