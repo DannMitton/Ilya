@@ -24,7 +24,7 @@ const layer = (s: ParsedScore, map: CorrectionMap) => new BarLayer({ score: () =
 describe('with no key mark', () => {
 	it('returns the same objects', async () => {
 		const s = await fixture();
-		const r = applyKeyLayer(s, s.vocalLine, {});
+		const r = applyKeyLayer(s, s.vocalLine, {}, undefined, s);
 		expect(r.score).toBe(s);
 		expect(r.line).toBe(s.vocalLine);
 		expect(layer(s, {}).score).toBe(s);
@@ -189,12 +189,6 @@ describe('a mark on a bar opener that leaves the line is carried, as the time si
 	it('deleting a note that carries no mark changes no key', async () => {
 		const s = await fixture();
 		expect(fifths(layer(s, { [opener(s, 4)]: { deleted: true } }).score!)).toEqual(fifths(s));
-	});
-	it('without the read score, a mark on an entry that left the line is not placed (the old answer, kept as the fallback)', async () => {
-		const s = await fixture();
-		const map: CorrectionMap = { [opener(s, 4)]: { deleted: true, keySignature: mark } };
-		const pre = layer(s, {}).line.filter((e) => e.id !== opener(s, 4));
-		expect(fifths(applyKeyLayer(s, pre, map).score)).toEqual(fifths(s));
 	});
 
 	// The defect: deleting the opener lost the change. Before the repair this read the reading's own keys.

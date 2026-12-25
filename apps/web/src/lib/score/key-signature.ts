@@ -20,7 +20,7 @@ import type { GraceNote, ParsedScore, Pitch, VocalLineEvent } from '@ilya/score-
 import { keySignatureAlter } from '@ilya/score-parser';
 import { withField, type CorrectionMap, type NoteCorrection } from './correction';
 import { rebar } from './rebar';
-import { leftTheLine, standingEntries } from './standing';
+import { standingEntries } from './standing';
 
 export type KeyMark = NonNullable<NoteCorrection['keySignature']>;
 export type KeyThrough = 'next' | 'end';
@@ -48,24 +48,16 @@ interface Placed {
  * The singer's key marks, each with the bar it governs.
  *
  * A MARK ON A DELETED NOTE, OR ON A NOTE MADE A GRACE NOTE, IS CARRIED to the next entry standing, as the time signature layer carries its own
- * (`rebar.ts`, `effectiveMarks`): the singer deleted a note, not the bar. Both leave the line the mark was keyed to. `read` is what the walk needs
- * to know where such an entry stood; without it a mark on an entry that has left the line is not placed, as before. A standing entry's own
+ * (`rebar.ts`, `effectiveMarks`): the singer deleted a note, not the bar. Both leave the line the mark was keyed to. `read`, the
+ * score as read, says where such an entry stood. A standing entry's own
  * mark is placed after the carried ones, so it wins the bar. `id` is always the record the mark is written on, so clearing it clears the right one.
  */
-function marksIn(line: readonly VocalLineEvent[], map: CorrectionMap, read?: ParsedScore): Placed[] {
+function marksIn(line: readonly VocalLineEvent[], map: CorrectionMap, read: ParsedScore): Placed[] {
+	if (!hasKeyMarks(map)) return [];
 	const out: Placed[] = [];
-	const carries = !!read && Object.values(map).some((c) => c.keySignature !== undefined && leftTheLine(c));
-	if (!carries) {
-		for (const [id, c] of Object.entries(map)) {
-			if (c.keySignature === undefined || c.deleted) continue;
-			const ev = line.find((e) => e.id === id);
-			if (ev) out.push({ bar: ev.measureIndex, id, mark: c.keySignature });
-		}
-		return out.sort((a, b) => a.bar - b.bar);
-	}
 	const inLine = new Map(line.map((e) => [e.id, e] as const));
 	let pending: string[] = [];
-	for (const { id, left } of standingEntries(read!.vocalLine, map, read!.graceNotes)) {
+	for (const { id, left } of standingEntries(read.vocalLine, map, read.graceNotes)) {
 		pending.push(...left);
 		const here = inLine.get(id);
 		if (!here) continue;
@@ -95,11 +87,10 @@ export function applyKeyLayer(
 	score: ParsedScore,
 	line: VocalLineEvent[],
 	map: CorrectionMap,
-	graces?: GraceNote[],
+	graces: GraceNote[] | undefined,
 	/** The score as read, so a mark on a deleted or grace-made entry can be carried to the next one standing. */
-	read?: ParsedScore,
+	read: ParsedScore,
 ): { score: ParsedScore; line: VocalLineEvent[]; graces: GraceNote[] | undefined } {
-	if (!hasKeyMarks(map)) return { score, line, graces };
 	const placed = marksIn(line, map, read);
 	if (placed.length === 0) return { score, line, graces };
 	const n = score.measures.length;
