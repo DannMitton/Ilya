@@ -68,8 +68,8 @@ export async function walkRefusedSave(page: Page, lang: Lang, type: (words: stri
 }
 
 const SAID = {
-	en: { tab: 'another Ilya tab', notes: 'have no note in this score', clear: 'Clear', export: 'don’t have a copy yet' },
-	fr: { tab: 'un autre onglet', notes: 'n’ont plus de note', clear: 'Retirer', export: 'pas encore de copie' }
+	en: { tab: 'in your other Ilya tab', notes: 'This score has no note for', clear: 'Clear', export: 'couldn’t make your export file' },
+	fr: { tab: 'dans votre autre onglet', notes: 'Cette partition n’a aucune note pour', clear: 'Retirer', export: 'n’a pas pu créer votre fichier d’exportation' }
 };
 const field = (page: Page) => page.locator('textarea.text-input');
 const FIXTURES = 'src/lib/score/ingestion/fixtures';
