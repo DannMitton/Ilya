@@ -360,14 +360,14 @@ export function applyCorrections(
 	const asEvent = (g: GraceNote, host: VocalLineEvent): VocalLineEvent => {
 		const c = map[g.id]!;
 		const base = c.base ?? g.base;
-		return withForm(withMarks({
+		return withSingersMarks({
 			id: g.id,
 			type: 'note',
 			measureIndex: host.measureIndex,
 			rhythmicPosition: { fraction: host.rhythmicPosition.fraction },
 			duration: { base, dots: c.dots ?? 0, fraction: durationFraction(base, c.dots ?? 0) },
 			pitch: c.pitch ?? g.pitch
-		}, c.noteMarks), c.accidentalForm);
+		}, c);
 	};
 	/* An entry the singer made in the gap after a READ grace note hangs on that grace note's id, which is in no line: it
 	   stands where the grace note stands, before its principal (after it, for an after-grace), seated in the principal's bar. */
@@ -601,8 +601,11 @@ function amend(ev: VocalLineEvent, c: NoteCorrection): VocalLineEvent {
 	   an absence rather than as a no-op. */
 	if (c.tied === 'start') out.tied = { type: 'start' };
 	else if (c.tied === 'none') delete out.tied;
-	return withForm(withMarks(out, c.noteMarks), c.accidentalForm);
+	return withSingersMarks(out, c);
 }
+
+/** An event with the marks and the accidental's form that the singer gave it. */
+const withSingersMarks = (ev: VocalLineEvent, c: NoteCorrection): VocalLineEvent => withForm(withMarks(ev, c.noteMarks), c.accidentalForm);
 
 /** A hand-entered record, built into an event the renderer can draw. */
 function synthesize(
@@ -630,7 +633,7 @@ function synthesize(
 		anchor && measureIndex === anchorMeasure
 			? addFrac(anchor.rhythmicPosition.fraction, anchor.duration.fraction)
 			: { numerator: 0, denominator: 1 };
-	return withForm(withMarks({
+	return withSingersMarks({
 		id,
 		type,
 		measureIndex,
@@ -638,7 +641,7 @@ function synthesize(
 		duration: { base, dots, ...(c.tuplet ? { tuplet: c.tuplet } : {}), fraction },
 		...(type === 'note' && c.pitch ? { pitch: c.pitch } : {}),
 		...(c.tied === 'start' ? { tied: { type: 'start' as const } } : {})
-	}, c.noteMarks), c.accidentalForm);
+	}, c);
 }
 
 /**
