@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryDriver, type StorageDriver } from './driver';
 import { Library } from './library';
+import { deleteSong } from './songs';
 import { dropUnsaved, keepUnsaved, restoreUnsaved, UNSAVED_PREFIX, type UnsavedStore } from './unsaved';
 import { emptySongRecord, type SongRecord } from './types';
 
@@ -39,7 +40,7 @@ describe('what the last page could not save', () => {
 	it('updates its song, keeps the score the library has, and is dropped', async () => {
 		const source = { fileName: 'a.mxl', byteLength: 3, importedAt: NOW, contentHash: 'c', fingerprint: 'f', page: null } as SongRecord['source'];
 		await driver.save(song('На заре', { source }));
-		keepUnsaved(store, KEY, { record: song('На заре ты'), after: [OLD] });
+		keepUnsaved(store, KEY, { record: song('На заре ты', { source }), after: [OLD] });
 		const announce = vi.fn();
 		expect(await restore({ announce })).toBe('a');
 		expect(announce).toHaveBeenCalledWith('a', NOW);
@@ -64,6 +65,37 @@ describe('what the last page could not save', () => {
 		expect(await restore()).toBe('copy');
 		expect((await poems()).sort()).toEqual([['a', 'Белеет парус'], ['copy', 'На заре ты']]);
 		expect((await driver.load('copy')).record.name).toBe('Песня (2)');
+	});
+	it('never puts the words of a new score on the music of the old one: both are kept', async () => {
+		const score = (contentHash: string, importedAt = OLD) => ({ fileName: 'a.mxl', byteLength: 3, importedAt, contentHash, fingerprint: 'f', page: null });
+		for (const [was, now] of [[score('A'), score('B')], [score(''), score('', NOW)]]) {
+			store = fakeStore();
+			driver = createMemoryDriver();
+			await driver.save(song('На заре', { source: was }));
+			keepUnsaved(store, KEY, { record: song('Белеет парус', { source: now }), after: [OLD] });
+			expect(await restore()).toBe('copy');
+			expect((await driver.load('a')).record).toMatchObject({ poem: 'На заре', source: was });
+			expect((await driver.load('copy')).record).toMatchObject({ poem: 'Белеет парус', source: null });
+		}
+	});
+	it('takes the score away where the singer had just cleared it', async () => {
+		const source = { fileName: 'a.mxl', byteLength: 3, importedAt: OLD, contentHash: 'A', fingerprint: 'f', page: null };
+		await driver.save(song('На заре', { source }), { songId: 'a', fileName: 'a.mxl', bytes: new ArrayBuffer(3), byteLength: 3, contentHash: 'A', importedAt: OLD });
+		keepUnsaved(store, KEY, { record: song('На заре'), after: [OLD] });
+		await restore();
+		expect((await driver.load('a')).record.source).toBeNull();
+		expect(await driver.loadSource('a')).toBeNull();
+	});
+	it('does not bring back a song the singer deleted, whichever page wrote the copy', async () => {
+		vi.stubGlobal('localStorage', store);
+		await driver.save(song('На заре'));
+		keepUnsaved(store, KEY, { record: song('На заре ты'), after: [OLD] });
+		keepUnsaved(store, `${KEY}-2`, { record: song('На заре ты её'), after: [OLD] });
+		keepUnsaved(store, `${KEY}-3`, { record: { ...song('Белеет'), id: 'b' }, after: [OLD] });
+		expect(await deleteSong(driver.plural, 'a')).toEqual({ ok: true });
+		vi.unstubAllGlobals();
+		await restore();
+		expect(await poems()).toEqual([['b', 'Белеет']]);
 	});
 	it('stays for later where its page is still there, or the browser refuses to store it', async () => {
 		await driver.save(song('На заре'));

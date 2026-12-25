@@ -18,7 +18,8 @@ import { announced } from './channel';
 import type { Library } from './library';
 import type { FailureReason, NamedBy, Outcome, SongRecord } from './types';
 import { emptySongRecord, mustNotWrite } from './types';
-import type { PluralStore, SongSummary } from './driver';
+import { globalStore, type PluralStore, type SongSummary } from './driver';
+import { forgetUnsaved } from './unsaved';
 import { GLUED_MARK } from '../text/break-glue';
 
 /* ── Naming (design §2.3 layer 3) ───────────────────────────────── */
@@ -307,7 +308,9 @@ export async function renameSong(library: Library, id: string, name: string): Pr
 export async function deleteSong(store: PluralStore | undefined, id: string): Promise<Outcome> {
 	if (!store) return { ok: false, reason: 'no-storage' };
 	try {
-		return await store.remove(id);
+		const outcome = await store.remove(id);
+		if (outcome.ok) forgetUnsaved(globalStore(), id);
+		return outcome;
 	} catch {
 		return { ok: false, reason: 'write-failed' };
 	}
