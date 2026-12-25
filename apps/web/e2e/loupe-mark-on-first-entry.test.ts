@@ -11,22 +11,14 @@
  *     pnpm --filter @ilya/web exec playwright test --project=chromium loupe-mark-on-first-entry
  */
 import { test, expect, type Page } from '@playwright/test';
+import { openMelody, raiseCorrections } from './helpers';
 
 const FIXTURE = 'src/lib/score/ingestion/fixtures/tchaikovsky-op38-3-voice.musicxml';
 type Span = { left: number; right: number; top: number; bottom: number };
 
 async function raise(page: Page, id: string) {
-	await page.goto('/');
-	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
-	await page.getByRole('tab', { name: 'MELODY' }).click();
-	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached' });
-	// The page redraws the score once its poem is seated; let that settle first.
-	await page.waitForTimeout(6_000);
-	const hit = page.locator(`.score-page [data-hit="${id}"]`);
-	await hit.scrollIntoViewIfNeeded();
-	await hit.click({ force: true });
-	await page.locator('.loupe .loupe-body').waitFor();
-	await page.locator('#loupe-mode-corrections').click();
+	await openMelody(page, FIXTURE, { settle: 6_000 });
+	await raiseCorrections(page, id, { force: true });
 	await page.locator('[data-mark-cell="fermata"]').first().waitFor();
 	await page.waitForTimeout(800);
 }

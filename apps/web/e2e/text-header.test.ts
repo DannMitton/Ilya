@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { waitForDictionary } from './helpers';
+import { openIlya } from './helpers';
 
 /*
  * THE HEADER NAMES THE TEXT THE PAGE PRINTS (poem library build 1, step 7, part 2; Dann 2026-11-03 20:17 to 20:19: "they
@@ -14,9 +14,7 @@ const LONG = Array.from({ length: 30 }, (_, i) => `слово первое вт�
 const OTHER = Array.from({ length: 30 }, (_, i) => `иное стихотворение строка ${i}`).join('\n');
 
 async function open(page: Page, language: 'en' | 'fr'): Promise<void> {
-	await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
-	await page.goto('/');
-	await waitForDictionary(page);
+	await openIlya(page, { language });
 }
 const field = (page: Page) => page.locator('textarea.text-input');
 async function put(page: Page, view: 'lyrics' | 'poem', text: string): Promise<void> {

@@ -7,7 +7,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
-import { waitForDictionary } from './helpers';
+import { addScore, openIlya, voiceStore, waitForDictionary } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -15,12 +15,8 @@ const NOW = '2026-11-01T10:00:00.000Z';
 const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/tchaikovsky-op38-3-voice.musicxml');
 
 async function openWithBass(page: Page) {
-	const store = { version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: NOW, updatedAt: NOW, formants: {}, voiceType: 'bass' }] };
-	await page.addInitScript((s) => { localStorage.setItem('ilya:language', 'en'); localStorage.setItem('shane.profiles.v2', s); }, JSON.stringify(store));
-	await page.goto('/?capture=stub');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
-	await page.locator('input[type="file"].hidden-input').setInputFiles(FIXTURE);
-	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
+	await openIlya(page, { store: voiceStore({ calibratedAt: undefined, voiceType: 'bass' }), url: '/?capture=stub' });
+	await addScore(page, FIXTURE);
 }
 
 test('a bass with no range: INSIGHTS reads the treble part an octave lower, says so, and claims nothing about the range', async ({ page }) => {

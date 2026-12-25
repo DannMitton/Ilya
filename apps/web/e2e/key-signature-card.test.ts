@@ -5,20 +5,13 @@
  *     PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm --filter @ilya/web exec playwright test --project=chromium key-signature-card
  */
 import { test, expect, type Page } from '@playwright/test';
+import { openMelody, raiseCorrections } from './helpers';
 
 const FIXTURE = '../../packages/score-parser/src/fixtures/key-changes.musicxml';
 
 async function raise(page: Page, id: string) {
-	await page.goto('/');
-	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
-	await page.getByRole('tab', { name: 'MELODY' }).click();
-	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached', timeout: 30_000 });
-	await page.waitForTimeout(3_000);
-	const hit = page.locator(`.score-page [data-hit="${id}"]`).first();
-	await hit.scrollIntoViewIfNeeded();
-	await hit.click();
-	await page.locator('.loupe .loupe-body').waitFor();
-	await page.locator('#loupe-mode-corrections').click();
+	await openMelody(page, FIXTURE);
+	await raiseCorrections(page, id);
 	await page.locator('.loupe [data-ks-open]').waitFor({ state: 'attached' });
 }
 const changes = (page: Page) => page.locator('.score-page [data-key-change]').evaluateAll((els) => els.map((e) => e.getAttribute('data-key-change')));

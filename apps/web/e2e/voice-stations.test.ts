@@ -4,16 +4,13 @@
  * reload; the intro counts five. The stub session (`?capture=stub`), no microphone. The phone's one-at-a-time rule is in `e2e-phone/`.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { expandStation } from './helpers';
+import { expandStation, openIlya, voiceStore } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
 const NOW = '2026-11-01T10:00:00.000Z';
 async function open(page: Page, voice: Record<string, unknown> = {}, language = 'en') {
-	const store = { version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: NOW, updatedAt: NOW, calibratedAt: NOW, formants: {}, ...voice }] };
-	await page.addInitScript(([s, l]) => { localStorage.setItem('ilya:language', l); localStorage.setItem('shane.profiles.v2', s); }, [JSON.stringify(store), language] as const);
-	await page.goto('/?capture=stub');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await openIlya(page, { language, store: voiceStore({ createdAt: NOW, updatedAt: NOW, calibratedAt: NOW, ...voice }), url: '/?capture=stub' });
 	await expandStation(page, language === 'fr' ? 'Voix' : 'Voice');
 }
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('shane.profiles.v2')!).voices[0]);
