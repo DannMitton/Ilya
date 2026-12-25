@@ -18,7 +18,6 @@ import { createIndexedDbDriver, openLibraryDatabase, SONGS_STORE, type StorageDr
 import { readBinder } from './binder';
 import { exportBinder, importBinder } from './exchange';
 import { Library, type SaveScheduler } from './library';
-import { songNotice } from './notices';
 import { createSong, libraryRows, listSongs, listSongsOrNull, renameSong } from './songs';
 import { emptySongRecord, type SongRecord } from './types';
 
@@ -151,7 +150,7 @@ describe('a song whose read fails', () => {
 	it('speaks from its own row, and not from the foot of the drawer', async () => {
 		refuseReading('a', 'b');
 		const { reason } = await library.load('a');
-		expect(songNotice(reason)).toBeNull();
+		expect(reason).toBe('read-failed');
 		const open = { id: 'a', name: '', createdAt: NOW, updatedAt: NOW, fingerprint: null, readFailure: 'read-failed' as const };
 
 		// With no list at all, and with a list that read the song a moment later.

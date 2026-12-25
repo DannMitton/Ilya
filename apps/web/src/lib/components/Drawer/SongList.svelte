@@ -39,6 +39,8 @@
 		 * no logic.
 		 */
 		unreadable: string;
+		/** The same, under a song that is not the open one: Export this song exports the open one. */
+		notes: readonly string[];
 		newerIlya: string;
 		language: Language;
 		onopen: (id: string) => void;
@@ -54,6 +56,7 @@
 		closed,
 		error,
 		unreadable,
+		notes,
 		newerIlya,
 		language,
 		onopen,
@@ -161,16 +164,16 @@
 				{/if}
 			</li>
 			{#if song.readFailure}
-				<!-- N.67 step 6, design §4. THE RECORD IS NEVER OVERWRITTEN AND NEVER
-				     DELETED, so the row stays and says what is wrong with it. The
-				     whole sentence rather than a mark, because its last clause is the
+				<!-- N.67 step 6, design §4. ILYA NEVER SAVES OVER THE RECORD AND NEVER
+				     DELETES IT (an import of a good copy takes its place), so the row stays and says what is wrong with it. The
+				     whole sentence rather than a mark, because its last sentence is the
 				     salvage path and a badge cannot carry that. Rename and Delete are
 				     still drawn: a rename is a write this song refuses, and deleting
 				     it is the singer's own choice to make. -->
 				<li class="song-note-row">
-					<p class="song-note">{song.readFailure === 'newer-schema' ? newerIlya : song.readFailure === 'read-failed' ? t('song.readFailed', language) : unreadable}</p>
+					<p class="song-note"><IlyaName text={song.readFailure === 'newer-schema' ? newerIlya : song.readFailure === 'read-failed' ? t('song.readFailed', language) : unreadable} /></p>
 					{#if song.readFailure === 'read-failed' && song.id === activeId}
-						<p class="song-note">{t('song.readFailed.open', language)}</p>
+						<p class="song-note"><IlyaName text={t('song.readFailed.open', language)} /></p>
 					{/if}
 				</li>
 			{/if}
@@ -178,8 +181,10 @@
 	</ul>
 
 	{#if closed}
-		<p class="song-note">{t('storage.libraryClosed', language)}</p>
+		<p class="song-note"><IlyaName text={t('storage.libraryClosed', language)} /></p>
 	{/if}
+
+	{#each notes as note}<p class="song-note"><IlyaName text={note} /></p>{/each}
 
 	{#if error}
 		<!-- N.27: no act on the library is silent. Unstyled beyond its

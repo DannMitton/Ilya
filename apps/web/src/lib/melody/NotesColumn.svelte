@@ -16,6 +16,7 @@
 	 * transform does not reach them, where it would reach a bounding rect.
 	 */
 	import type { NotesMeasure, NotesSheet } from './notes-pages';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import OctaveLine from '$lib/components/OctaveLine.svelte';
 	import type { Language } from '$lib/i18n';
 
@@ -85,8 +86,8 @@
 		     governs everything else on the sheet: if no voice has been
 		     measured, nothing below it could have been forecast. -->
 		<aside class="withheld" aria-label={withheld.heading}>
-			<p class="withheld-heading">{withheld.heading}</p>
-			<p class="withheld-lede">{withheld.lede}</p>
+			<p class="withheld-heading"><IlyaName text={withheld.heading} /></p>
+			<p class="withheld-lede"><IlyaName text={withheld.lede} /></p>
 		</aside>
 	{/if}
 	{#if octave && share.octave}

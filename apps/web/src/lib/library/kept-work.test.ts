@@ -155,7 +155,7 @@ describe('D3: the pointer to the open song is evidence only once that song is st
 		vi.stubGlobal('indexedDB', new IDBFactory()); // a new device: `openLibrary` keeps its connection, so a delete would wait for it
 	});
 	const alarms = (pointer: Awaited<ReturnType<typeof openLibrary>>['pointer']) =>
-		bootNotices({ loadFailure: null, persisted: true, pointer }, null).map((n) => n.key);
+		bootNotices({ loadFailure: null, persisted: true, pointer }, null).overPage.map((n) => n.key);
 
 	it('restoring a backup on a new device raises no alarm at the next visit', async () => {
 		const first = await openLibrary();
