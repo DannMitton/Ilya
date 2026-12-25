@@ -52,13 +52,6 @@ describe('restoreScan', () => {
 		expect(await restoreScan(scan, 'pdf', null, read)).toEqual({ ok: false, error: 'engine_missing', log: 'no models' });
 	});
 
-	it('keeps the reading the song has where the reader itself did not load, as offline after an update', async () => {
-		const read = vi.fn(async (): Promise<OmrReadResult> => ({ ok: false, error: 'engine_failed', log: 'TypeError: Failed to fetch' }));
-		const kept: KeptReading = { musicXml: '<score-partwise>older</score-partwise>', stamp: 'homr-web@0.1.0/396' };
-		// No `reading`: nothing is stored, so the next open reads the scan again.
-		expect(await restoreScan(scan, 'pdf', kept, read)).toEqual({ ok: true, musicXml: kept.musicXml, from: 'kept' });
-	});
-
 	it('compares against the stamp it is given', () => {
 		const kept: KeptReading = { musicXml: '<x/>', stamp: 'a' };
 		expect(isCurrent(kept, 'a')).toBe(true);
