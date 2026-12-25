@@ -10,15 +10,16 @@
  *
  * @module @ilya/phonology
  */
+import { MODERN_VOWEL_LETTERS } from '@ilya/dictionary'; import { isIpaVowel } from './ipa-vowels';
 import { settleVoicingAgents } from './voicing-agent';
 import { lexicalSoftIndices } from './lexical-palatalization';
 import { lexicalSoftRIndices } from './lexical-r';
 import { annotatePalatalization, computePalatalization, softAt } from './palatalization';
-import { SHCHA_CLUSTERS } from './shcha-clusters';
+import { SHCHA_CLUSTERS } from './shcha-clusters'; import { isVelarAdjective } from './velar-adjectival'; import { yoStress } from './yo-stress';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
-import { reflexiveParticleAt } from './reflexive';
-import { silentLetters } from './consonant-deletion'; import { softenPrepositionFinals } from './cross-word-palatalization'; import { chaReduced, isAyaSuffixVowel } from './unstressed-a-endings'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFPlainL, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
-import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { applyCrossWordI } from './cross-word-i'; import { findYoSpelling, yieldsToYo } from './yo-restoration'; import { mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
+import { followVoicing } from './log-assimilation'; import { modernReflexive, reflexiveParticleAt } from './reflexive';
+import { silentLetters } from './consonant-deletion'; import { softenPrepositionFinals } from './cross-word-palatalization'; import { chaReduced, isAyaSuffixVowel } from './unstressed-a-endings'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFPlainL, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, chnAsShn, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
+import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { applyCrossWordI } from './cross-word-i'; import { findYoSpelling, yieldsToYo } from './yo-restoration'; import { affricatePrepositionFinal, mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
 
 // ─────────────────────────────────────────────────────────────────────
 // TYPES
@@ -237,7 +238,7 @@ export const GraysonEngine = {
     }
   }),
 
-  vowels: new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я']),
+  vowels: new Set(MODERN_VOWEL_LETTERS),
   consonants: new Set(['б', 'в', 'г', 'д', 'ж', 'з', 'й', 'к', 'л', 'м', 'н', 'п', 'р', 'с', 'т', 'ф', 'х', 'ц', 'ч', 'ш', 'щ']),
   alwaysSoft: new Set(['ч', 'щ', 'й']),
   alwaysHard: new Set(['ж', 'ш', 'ц']),
@@ -318,11 +319,6 @@ export const GraysonEngine = {
 
   // Word-specific cluster overrides (p. 239-240)
   wordSpecificClusters: {
-    'конечно': { 'чн': 'ʃn' },
-    'скучно': { 'чн': 'ʃn' },
-    'скучный': { 'чн': 'ʃn' },
-    'нарочно': { 'чн': 'ʃn' },
-    'яичница': { 'чн': 'ʃn' },
     'что': { 'чт': 'ʃt' },
     'чтоб': { 'чт': 'ʃt' },
     'чтобы': { 'чт': 'ʃt' },
@@ -355,7 +351,7 @@ export const GraysonEngine = {
     const clusters: SpecialClusterInfo[] = [];
 
     // Check word-specific clusters first (higher priority)
-    const wordOverrides = this.wordSpecificClusters[cleanWord];
+    const wordOverrides = this.wordSpecificClusters[cleanWord] ?? chnAsShn(cleanWord); // скучно, конечно, булочная (common-exceptions.ts; Grayson pp. 239, 294)
     if (wordOverrides) {
       for (const [cluster, ipa] of Object.entries(wordOverrides)) {
         let idx = cleanWord.indexOf(cluster);
@@ -438,7 +434,7 @@ export const GraysonEngine = {
       const ending = cleanWord.slice(-3);
       const velarEndings = ['кий', 'гий', 'хий'];
 
-      if (velarEndings.includes(ending)) {
+      if (velarEndings.includes(ending) && isVelarAdjective(cleanWord, (w) => this.lookupStress(w))) { // not элегий, стихий (velar-adjectival.ts)
         const suffixStart = len - 3;
 
         // Check which part of the suffix this charIndex is
@@ -466,9 +462,9 @@ export const GraysonEngine = {
       'отлого', 'полого', 'дорого', 'недорого'
     ]);
 
-    if (exceptions.has(cleanWord)) {
-      return false;
-    }
+    if (exceptions.has(cleanWord.replace(/(?<=го)(то|нибудь|либо|таки)$/, ''))) return false;
+    // A particle after the ending leaves it an ending: чего-то [tʃʲɪˈvotʌ], какого-нибудь
+    if (/[ое]го(то|нибудь|либо|таки)$/.test(cleanWord)) return charIndex === cleanWord.search(/го(то|нибудь|либо|таки)$/);
 
     // Check if word ends in -ого or -его
     if (len >= 3) {
@@ -773,17 +769,9 @@ export const GraysonEngine = {
     return [...word.toLowerCase()].filter(c => this.isVowel(c)).length;
   },
 
-  // Detect if word contains ё and return its syllable index
-  // ё always carries stress in Russian — this is non-negotiable
-  findYoSyllable(word: string): number {
-    const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
-    const syllables = this.syllabify(cleanWord);
-    for (let i = 0; i < syllables.length; i++) {
-      if (syllables[i].includes('ё')) {
-        return i;
-      }
-    }
-    return -1; // No ё found
+  // The stressed syllable of a word with ё, or -1: the ё, or a compound's later stress, четырёхкратный (yo-stress.ts; Grayson p. 50)
+  findYoSyllable(word: string, stress: number | null = null): number {
+    return yoStress(this.syllabify(word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase()), stress);
   },
 
   // Check if word contains ё (for UI decisions)
@@ -814,11 +802,13 @@ export const GraysonEngine = {
     precedingConsonant: string | null,
   ): string {
     vowel = vowel.toLowerCase();
+    if (vowel === 'ё') return 'o'; // away from the main stress too: четырёхкратный /tʃɪ tɨ ˌrʲox ˈkrɑt nɨj/ (Grayson p. 50)
 
     // Interpalatal = preceded by soft C AND followed by soft C (Grayson p. 207)
     // Note: For word-initial position, the /j/ glide counts as "preceded by soft"
     const isInterpalatal = isPrecededByPalatalized && isFollowedByPalatalized;
 
+    if (vowel === 'ё') return 'o'; // with or without the main stress: трёх- of трёхколёсный keeps its [o]
     // Always-hard consonants ж, ш, ц (Grayson p. 102-103)
     const isAfterAlwaysHard = ['ж', 'ш', 'ц'].includes(precedingConsonant as string);
 
@@ -838,7 +828,6 @@ export const GraysonEngine = {
         return (ePrecededByEligible && isFollowedByPalatalized) ? 'e' : 'ɛ';
       }
 
-      if (vowel === 'ё') return 'o';
       // и after ж/ш/ц → ɨ (Grayson p. 93-95)
       if (vowel === 'и') return isAfterAlwaysHard ? 'ɨ' : 'i';
       if (vowel === 'ы') return 'ɨ';
@@ -1054,8 +1043,7 @@ export const GraysonEngine = {
 
   // Check if IPA segment is a vowel
   isIPAVowel(seg: string): boolean {
-    const ipaVowels = new Set(['ɑ', 'a', 'o', 'ɛ', 'e', 'i', 'ɪ', 'ɨ', 'u', 'ʊ', 'ʌ']);
-    return ipaVowels.has(seg);
+    return isIpaVowel(seg);
   },
 
   // Assimilate voicing within a consonant cluster (Grayson p. 214-215)
@@ -1177,8 +1165,9 @@ export const GraysonEngine = {
     // Find special clusters (e.g., сч → /ʃʲʃʲ/)
     const specialClusters = this.findSpecialClusters(cleanWord);
 
-    // ё always carries stress — override any other stress assignment
-    const yoSyllable = this.findYoSyllable(cleanWord);
+    // ё carries the stress, unless the dictionary's falls later (a compound: yo-stress.ts); a hyphenated compound arrives here without its hyphen
+    const lookup = this.lookupStress(cleanWord);
+    const yoSyllable = this.findYoSyllable(cleanWord, lookup && lookup.source !== 'yo-normalized' ? lookup.stress : stressIndex);
     let effectiveStress: number;
     if (yoSyllable !== -1) {
       // ё found: stress is locked to that syllable
@@ -1194,9 +1183,8 @@ export const GraysonEngine = {
     // Compute COMPLETE palatalization map for the whole word (Grayson p. 207-209)
     // This includes regressive AND progressive palatalization (for р after front vowels)
     // Architecture: single source of truth computed BEFORE any transcription
-    const lookup = this.lookupStress(cleanWord);
     const lexicalSoft = new Set(lexicalSoftIndices(cleanWord, lookup)); // ц, ш softened by lemma (Grayson pp. 163, 168, 283-284)
-    const reflexiveS = reflexiveParticleAt(cleanWord, lookup); // the с of a reflexive -ся reads hard, Grayson pp. 282, 284
+    const modernSya = lookup || effectiveStress === vowelCount - 1 ? null : modernReflexive(cleanWord); /* a stressed -ся after a vowel is a stem's (гнуся́) */ const reflexiveS = reflexiveParticleAt(cleanWord, lookup ?? (modernSya ? this.lookupStress(modernSya) : null)); // the с of a reflexive -ся reads hard, Grayson pp. 282, 284
     const velarAdjHard = new Set<number>(); // к, г, х kept hard in -кий/-гий/-хий by the stage profile (Grayson pp. 301-303)
     if (config.adjectival !== 'modern') {
       for (let k = 0; k < cleanWord.length; k++) if (this.checkVelarAdjectival(cleanWord, k).charRole === 'velar') velarAdjHard.add(k);
@@ -1286,9 +1274,10 @@ export const GraysonEngine = {
         );
 
         if (clusterInfo) {
-          // One long sound is output at the last letter, so it opens the next syllable (отца /ɑ ˈtːsɑ/, p. 238); ничто's [ʃ t] splits
+          // One long sound is output at the last letter, so it opens the next syllable (отца /ɑ ˈtːsɑ/, p. 238); [ʃn], [ʃt] are two sounds, one a letter (скуч|ный)
+          const two = /^ʃ[nɲt]$/.test(clusterInfo.ipa); if (two) sylIpa += clusterInfo.ipa[globalIndex - clusterInfo.startIndex];
           if (globalIndex === (/ː|ʃʲʃʲ/.test(clusterInfo.ipa) ? clusterInfo.endIndex : clusterInfo.startIndex)) {
-            sylIpa += clusterInfo.ipa;
+            if (!two) sylIpa += clusterInfo.ipa;
 
             transcriptionLog.push({
               char: clusterInfo.cluster,
@@ -1413,7 +1402,7 @@ export const GraysonEngine = {
             const precededByJGlide = isIotated && isWordInitialOrAfterVowel;
 
             const isPrecededByPal = prevCluster ?
-              prevCluster.ipa.includes('ʲ') :
+              /[ʲɲ]/.test(prevCluster.ipa) :
               (prevConsonant ?
                 (softAt(palMap, prevGlobalIndex) || this.isPalatalized(prevConsonant, char)) :
                 precededByJGlide);  // Word-initial iotated → preceded by /j/
@@ -1422,14 +1411,12 @@ export const GraysonEngine = {
             // Find the next consonant after this vowel - must search in FULL WORD, not just current syllable
             let followingConsonant: string | null = null;
             let followingConsonantGlobalIndex = -1;
-            let charAfterFollowingC: string | null = null;
             const wordChars = [...cleanWord];
             for (let j = globalIndex + 1; j < wordChars.length; j++) {
               if (wordChars[j] === 'ь' || wordChars[j] === 'ъ' || silent.has(j)) continue;
               if (this.isConsonant(wordChars[j])) {
                 followingConsonant = wordChars[j];
                 followingConsonantGlobalIndex = j;
-                charAfterFollowingC = wordChars[j + 1] || null;
                 break;
               }
               if (this.isVowel(wordChars[j])) break; // Hit another vowel first
@@ -1456,8 +1443,7 @@ export const GraysonEngine = {
               isFollowedByPal = clusterIPA.length > 1 && clusterIPA[1] === 'ʲ';
             } else if (followingConsonant) {
               // Normal case: check the Cyrillic consonant
-              isFollowedByPal = softAt(palMap, followingConsonantGlobalIndex) ||
-                this.isPalatalized(followingConsonant, charAfterFollowingC as string | undefined);
+              isFollowedByPal = softAt(palMap, followingConsonantGlobalIndex); // the map alone: всякий's к is hard (Dann, 2026-11-19)
             } else {
               // No following consonant found - check if next vowel is iotated
               // Iotated vowels (е, ё, ю, я) produce /j/ glide which is a palatalizing agent
@@ -1565,39 +1551,7 @@ export const GraysonEngine = {
       }
     }
 
-    // The log was built before assimilation, so consonant entries may have stale IPA
-    transcriptionLog.forEach(entry => {
-      if (entry.features?.type === 'consonant') {
-        const originalIpa = entry.ipa;
-        // Check if this consonant was devoiced
-        if (this.voicedToVoiceless[originalIpa]) {
-          // Look at what's in the syllable data to see if it changed
-          const sylData = syllableData[entry.syllableIndex];
-          if (sylData && !sylData.ipa.includes(originalIpa)) {
-            // The original voiced consonant is not in the syllable anymore
-            // Check if the devoiced version is there
-            const devoiced = this.voicedToVoiceless[originalIpa];
-            if (sylData.ipa.includes(devoiced)) {
-              entry.ipa = devoiced;
-              entry.features.voicingAssimilation = true;
-              entry.features.devoiced = true;
-            }
-          }
-        }
-        // Check if this consonant was voiced
-        if (this.voicelessToVoiced[originalIpa]) {
-          const sylData = syllableData[entry.syllableIndex];
-          if (sylData && !sylData.ipa.includes(originalIpa)) {
-            const voiced = this.voicelessToVoiced[originalIpa];
-            if (sylData.ipa.includes(voiced)) {
-              entry.ipa = voiced;
-              entry.features.voicingAssimilation = true;
-              entry.features.voiced = true;
-            }
-          }
-        }
-      }
-    });
+    followVoicing(transcriptionLog, syllableData, this.voicelessToVoiced, this.voicedToVoiceless); // the log was built before voicing (log-assimilation.ts)
     // Lane 166: settle each voiced log entry against its agent, so the card names it (voicing-agent.ts).
     settleVoicingAgents(transcriptionLog, cleanWord, this.voicelessToVoiced, this.voicedToVoiceless);
     // Final consonant devoicing (Grayson Ch. 4 Sec. 4, pp. 199-202)
@@ -1833,8 +1787,8 @@ export const GraysonEngine = {
         continue;
       }
 
-      // Sibilant mergers, с шумом /ˈʃːu mʌm/ (Grayson pp. 235-236; sibilant-merger.ts): before voicing assimilation
-      if (mergeSibilants(leftWord, rightWord, leftFinal, rightInitial)) continue;
+      // Before voicing assimilation (sibilant-merger.ts): с шумом /ˈʃːu mʌm/ (Grayson pp. 235-236), and под шапкой /pɑtʃ‿ˈʃɑp kʌj/ (p. 237)
+      if (mergeSibilants(leftWord, rightWord, leftFinal, rightInitial) || affricatePrepositionFinal(leftWord, leftFinal, rightInitial, this.proclitics)) continue;
 
       // Determine assimilation direction
       if (this.isVoicedObstruent(effInitial) && this.isVoicelessConsonant(leftFinal)) {

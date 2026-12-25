@@ -11,7 +11,7 @@
  *
  * ONE CONVENTION, DESK DEFAULT: the engine marks the stress of every one-word name of one syllable («а» gives [ˈɑ]); the
  * table prints such a name bare, as Grayson's letter-name list does, so the comparison removes that one leading ˈ and
- * nothing else. «у» is exempt: the engine reads a lone «у» as a clitic and gives no IPA (it is merged into its neighbour).
+ * nothing else. A lone «у» prints its own sound since N.204's row n-D9 (`clitic-merge.ts`), so no letter is exempt.
  * It relates to `pipeline.ts` (`processText`) and to `LearnContent.svelte`, the only two files it reads.
  */
 import { readFileSync } from 'node:fs';
@@ -24,7 +24,7 @@ import { processText } from '$lib/pipeline';
 const DATA_DIR = join(__dirname, '../../static/data');
 beforeAll(() => {
 	const dictionary: Record<string, any> = {};
-	for (const file of ['dictionary.39ef7113-a.json', 'dictionary.39ef7113-b.json']) {
+	for (const file of ['dictionary.83709634-a.json', 'dictionary.83709634-b.json']) {
 		for (const line of readFileSync(join(DATA_DIR, file), 'utf8').split(/\r?\n/)) {
 			if (!line.trim()) continue;
 			try {
@@ -68,14 +68,11 @@ describe('LEARN glyph table: the IPA of each letter name is the engine’s', () 
 		expect(english.map((r) => r.printed)).toEqual(french.map((r) => r.printed));
 	});
 	for (const [label, set] of [['French', french], ['English', english]] as const) {
-		it.each(set.filter((r) => r.name !== 'у').map((r) => [r.line, r.letter, r.name, r.printed] as const))(
+		it.each(set.map((r) => [r.line, r.letter, r.name, r.printed] as const))(
 			`${label}, line %i, %s «%s»: [%s] is the engine’s`,
 			(_line, _letter, name, printed) => {
 				expect(printed).toBe(asPrinted(engine(name)));
 			},
 		);
 	}
-	it('exempts only «у», whose lone engine reading is empty (a clitic)', () => {
-		expect(engine('у')).toBe('');
-	});
 });

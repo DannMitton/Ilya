@@ -258,7 +258,20 @@ export interface SongRecord {
 	 * stay session-only (Dann, 2026-11-09 20:32).
 	 */
 	wordMarks?: { lyrics?: MarkRow[]; poem?: MarkRow[] };
+	/**
+	 * WHO GAVE `name`, 2026-12-25: the singer, or Ilya, and then what Ilya built it from. A name Ilya gave goes on following those
+	 * words as they are typed (`followName`), after a reload too; a name the singer chose is never touched. It holds the name it speaks
+	 * of, so a name changed by an older Ilya, which carries this field unread, no longer matches it. Absent, or not matching, means
+	 * nobody knows, and the name stays. OPTIONAL AND ADDITIVE. `RECORD_SCHEMA` stays 1.
+	 */
+	namedBy?: NamedBy;
 	source: SongSource | null;
+}
+
+/** Who gave a song its name (`SongRecord.namedBy`). */
+export interface NamedBy {
+	name: string;
+	by: 'singer' | 'piece' | 'file' | 'poem';
 }
 
 /** Where a library poem on a song came from (`SongRecord.poemSource`). */
@@ -283,8 +296,24 @@ export type FailureReason =
 	| 'no-storage'
 	| 'quota-exceeded'
 	| 'write-failed'
+	| 'read-failed'
 	| 'malformed'
 	| 'newer-schema';
+
+/**
+ * Why a stored song may NOT BE WRITTEN TO, or false where a write is allowed.
+ *
+ * One rule for every place that could save: the document's autosave, a rename, and
+ * the boot's auto-name. In all three states the record in memory is a stand-in for
+ * something the vault still holds, so writing it would destroy the singer's song.
+ * `read-failed` is the browser refusing the read (2026-12-23, Dann's Chrome); the
+ * other two were read and could not be used whole (N.67 step 6, design §4).
+ */
+export function mustNotWrite(
+	reason: FailureReason | null | undefined,
+): reason is 'read-failed' | 'malformed' | 'newer-schema' {
+	return reason === 'read-failed' || reason === 'malformed' || reason === 'newer-schema';
+}
 
 /**
  * The record's own format version, which is what `schema` counts.

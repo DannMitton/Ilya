@@ -89,9 +89,11 @@ export function tokenMapReport(lines: readonly LineData[], lyrics: string): Toke
 			if (f === '') continue;
 			const at = lettered[next];
 			if (at === undefined) return fail(lineIndex + 1, wordIndex, fold(word.cleanWord), read, undefined);
-			const target = core(tokens[at].folded);
 			const so_far = read + f;
-			if (!target.startsWith(so_far)) return fail(lineIndex + 1, wordIndex, fold(word.cleanWord), read, at);
+			// The transcription writes an old genitive in its modern spelling («шумного» for «шумнаго», QUEUE row 25): the token's own
+			// modern forms are the same word. Without them no old print with -аго or -яго was ever joined (song trial, 2026-12-24).
+			const target = [tokens[at].folded, ...tokens[at].alts].map(core).find((form) => form.startsWith(so_far));
+			if (target === undefined) return fail(lineIndex + 1, wordIndex, fold(word.cleanWord), read, at);
 			out.set(`${lineIndex}:${wordIndex}`, at);
 			if (so_far === target) {
 				next++;

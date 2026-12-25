@@ -13,6 +13,7 @@
  *
  * WHEN IT FAILS: «С землей / моей» reads землёй [lʲoj] at the line end. `rhyme-yo.pipeline.test.ts` pins it.
  */
+import { isModernVowelLetter } from '@ilya/dictionary';
 import { RHYME_LINK_LINES } from './rhyme-reading';
 
 export interface RhymeYoWord {
@@ -24,12 +25,11 @@ export interface RhymeYoWord {
 	originalInput: string | null;
 }
 
-const VOWELS = /[аеёиоуыэюя]/;
 /** The letters from the stressed vowel to the end, or null when the stress is not on a vowel. */
 function tail(word: string, stress: number): string | null {
 	let n = -1;
 	const letters = [...word.toLowerCase()];
-	for (let i = 0; i < letters.length; i++) if (VOWELS.test(letters[i]) && ++n === stress) return letters.slice(i).join('');
+	for (let i = 0; i < letters.length; i++) if (isModernVowelLetter(letters[i]) && ++n === stress) return letters.slice(i).join('');
 	return null;
 }
 const known = (w: RhymeYoWord) => w.stress >= 0 && w.stressSource !== 'inferred' && (!w.isHomograph || w.stressSource.startsWith('user-'));
@@ -43,7 +43,7 @@ export function keepRhymingE<W extends RhymeYoWord>(lines: W[][], endsStanza: re
 		return { at: i, stanza: s, word: line[line.length - 1] };
 	});
 	for (const c of ends) {
-		if (!c.word || c.word.stressSource !== 'yo-restored') continue;
+		if (!c.word || c.word.stressSource !== 'yo-restored' || /^всё$/i.test(c.word.cleanWord)) continue; // всё is read from its grammar (`vse-yo.ts`), and все is another word
 		const eTail = tail(c.word.cleanWord.replace(/ё/g, 'е'), c.word.stress);
 		if (!eTail || !eTail.startsWith('е')) continue;
 		const partner = ends.find((p) => p !== c && p.word && p.stanza === c.stanza && Math.abs(p.at - c.at) <= RHYME_LINK_LINES

@@ -1,7 +1,8 @@
 <script lang="ts">
-	import type { DictionaryEntry } from '@ilya/dictionary';
+	import { isModernVowelLetter, type DictionaryEntry } from '@ilya/dictionary';
 	import type { WordStackData } from '$lib/types';
 	import { t, type Language } from '$lib/i18n';
+	import Ru from '$lib/components/Ru.svelte';
 	import GlossSigil from '$lib/components/Paper/GlossSigil.svelte';
 	import type { GlossEdit } from '$lib/text/gloss-edit';
 	import { cardReading } from '$lib/text/card-meanings';
@@ -49,7 +50,7 @@
 	/** The headword with its stress marked. ё is inherently stressed and never marked (Source Serif 4 draws ё + U+0301 badly). */
 	function stressedLemma(entry: DictionaryEntry): string {
 		const lemma = entry.l || '';
-		const at = [...lemma.matchAll(/[аеёиоуыэюя]/gi)][entry.s ?? -2]?.index;
+		const at = Array.from(lemma, (c, i) => (isModernVowelLetter(c) ? i : -1)).filter((i) => i >= 0)[entry.s ?? -2];
 		if (at === undefined || /ё/i.test(lemma[at])) return lemma;
 		return lemma.slice(0, at + 1) + '\u0301' + lemma.slice(at + 1);
 	}
@@ -61,7 +62,7 @@
 	{#each readings as { entry, resolved, parts }, ei}
 		<div class="dict-entry" class:chosen={ei === chosen && entries.length > 1}>
 			{#snippet head()}
-				<span class="dict-lemma" id="{uid}-{ei}">{stressedLemma(entry)}</span>
+				<span class="dict-lemma" lang="ru" id="{uid}-{ei}">{stressedLemma(entry)}</span>
 				<span class="dict-pos">{formatPos(entry.p || '')}</span>
 			{/snippet}
 			{#if selectable(entry)}
@@ -70,9 +71,10 @@
 					class="dict-entry-option"
 					class:stress-matched={ei === chosen}
 					aria-current={ei === chosen ? 'true' : undefined}
-					aria-label={t('inspector.dictChoose', language) + ' ' + stressedLemma(entry)}
 					onclick={() => ei !== chosen && onchoose?.(ei)}
 				>
+					<!-- Words rather than an `aria-label`, so the headword keeps its Russian voice (lane 192). -->
+					<span class="sr-only">{t('inspector.dictChoose', language)}</span>
 					{@render head()}
 				</button>
 			{:else}
@@ -82,17 +84,17 @@
 				<span class="dict-entry-missing">{t('inspector.dictEntryMissing', language)}</span>
 			{:else}
 				<div class="dict-senses" role="group" aria-labelledby="{uid}-{ei}">
-					{#if resolved.fallback}<span class="gloss-lang-chip" aria-label={t(resolved.source === 'en' ? 'inspector.glossFallbackEN' : 'inspector.glossFallbackFR', language)}>{resolved.source === 'en' ? 'EN' : 'FR'}</span>{/if}
+					{#if resolved.fallback}<span class="gloss-lang-chip" role="img" aria-label={t(resolved.source === 'en' ? 'inspector.glossFallbackEN' : 'inspector.glossFallbackFR', language)}>{resolved.source === 'en' ? 'EN' : 'FR'}</span>{/if}
 					{#if resolved.machine}<span class="dict-machine-sigil"><GlossSigil kind="machine" size={11} /></span>{/if}
 					{#each parts as part}
 						{#if part.print !== undefined && choice}
 							{@const print = part.print}
 							<button type="button" class="dict-meaning" aria-pressed={ei === chosen && shown === print} onclick={() => onchoose?.(ei, print)}>
-								{part.text}
-								{#if cutShort(part.text, print)}<span class="dict-meaning-prints">{t('inspector.meaningPrints', language)} {print}</span>{/if}
+								<Ru text={part.text} />
+								{#if cutShort(part.text, print)}<span class="dict-meaning-prints">{t('inspector.meaningPrints', language)} <Ru text={print} /></span>{/if}
 							</button>
 						{:else}
-							<span class:dict-note={choice && !resolved.fallback}>{part.text}</span>
+							<span class:dict-note={choice && !resolved.fallback}><Ru text={part.text} /></span>
 						{/if}
 					{/each}
 				</div>

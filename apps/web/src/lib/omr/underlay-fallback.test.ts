@@ -4,7 +4,7 @@
  * holds the words the syllables make.
  */
 import { describe, expect, it } from 'vitest';
-import { fallbackRow, MIN_WORDS, sewByDictionary } from './underlay-fallback';
+import { countedRow, fallbackRow, MIN_WORDS, sewByDictionary } from './underlay-fallback';
 
 const known = new Set(['тейской', 'мелочи', 'незаглушимый', 'шопот', 'мир', 'ты']);
 const isWord = (w: string) => known.has(w);
@@ -51,5 +51,19 @@ describe('sewByDictionary, the tie', () => {
 	it('keeps «пес» and «ня» apart by default, and joins them into «песня» with fewer pieces on a tie', () => {
 		expect(sewByDictionary(['пес', 'ня'], words)).toEqual(['пес', 'ня']);
 		expect(sewByDictionary(['пес', 'ня'], words, undefined, 'fewer')).toEqual(['песня']);
+	});
+});
+
+describe('countedRow: the notes as the witness for a short row read poorly (lane 188)', () => {
+	const known = (w: string) => ['полей', 'дов'].includes(w);
+	const words = ['доВ,', 'и', 'раз', 'ньых', 'по', 'лей,', 'дре'];
+
+	it('takes the row whose syllables are the notes in number, or nearly, and which holds a word', () => {
+		expect(countedRow([['І', 'т', 'З'], words], [1, 8], 10, known)).toBe(1);
+	});
+
+	it('takes none where the number is wrong, or no word of four letters is known', () => {
+		expect(countedRow([words], [8], 12, known)).toBeNull();
+		expect(countedRow([['ах', 'ох', 'дов', 'ньых']], [4], 4, known)).toBeNull();
 	});
 });

@@ -1,30 +1,30 @@
 {
   "version": "2026-12-24",
-  "hash": "39ef7113",
+  "hash": "83709634",
   "files": [
-    "dictionary.39ef7113-a.json",
-    "dictionary.39ef7113-b.json"
+    "dictionary.83709634-a.json",
+    "dictionary.83709634-b.json"
   ],
   "glossFiles": [
-    "dictionary.39ef7113-gloss-a.json",
-    "dictionary.39ef7113-gloss-b.json"
+    "dictionary.83709634-gloss-a.json",
+    "dictionary.83709634-gloss-b.json"
   ],
   "poemFiles": [
-    "dictionary.poems.83fa37e8.json"
+    "dictionary.poems.eb81f8fc.json"
   ],
-  "poemHash": "83fa37e8",
+  "poemHash": "eb81f8fc",
   "compact": {
     "format": 1,
     "entries": 943106,
     "core": {
-      "file": "dictionary.core.7b611927.bin",
-      "bytes": 20118648,
-      "gzBytes": 3320865
+      "file": "dictionary.core.25a6b3e7.bin",
+      "bytes": 20118080,
+      "gzBytes": 3320779
     },
     "gloss": {
-      "file": "dictionary.gloss.4f725a30.bin",
-      "bytes": 15694532,
-      "gzBytes": 2566061
+      "file": "dictionary.gloss.48f56030.bin",
+      "bytes": 15694828,
+      "gzBytes": 2566120
     }
   }
 }

@@ -12,7 +12,6 @@ import {
 	createLegacyDriver,
 	globalStore,
 	openLibraryDatabase,
-	readLegacySync,
 	readMigrationFlag,
 	writeMigrationFlag,
 	type KeyValueStore,
@@ -20,12 +19,14 @@ import {
 } from './driver';
 import { Library } from './library';
 import { migrateFromLocalStorage } from './migration';
+import { forgetMoved, openFallbackSong } from './moved-song';
+import { holdLock, LOCK_WAIT_MS, songLock } from './locks';
 import { readStorageEstimate, type StorageReading } from './quota';
 import { LEGACY_SONG_ID } from './document.svelte';
-import { listSongs, nameFor } from './songs';
-import type { SongSummary } from './driver';
+import { followName, isOneLetterName, listSongs, withWholeName } from './songs';
+import type { SongSummary, StorageDriver } from './driver';
 import type { PointerState } from './notices';
-import type { FailureReason, LoadResult, SongRecord } from './types';
+import { mustNotWrite, type FailureReason, type LoadResult, type SongRecord } from './types';
 
 /**
  * A pointer, not data. Losing it loses nothing but which song opens first,
@@ -51,6 +52,8 @@ export interface OpenedLibrary {
 	storage: StorageReading;
 	/** Set when the vault could not be opened and the app fell back. */
 	vaultError: string | null;
+	/** Lane 185: this tab keeps one song, without its score. False where nothing is kept at all, which `storage.none` says. */
+	libraryClosed: boolean;
 	/**
 	 * N.67 step 6, the three facts `storage.partialLoss` is decided from. They
 	 * are read here because this is the only place that has all three at once:
@@ -93,6 +96,37 @@ export function writeActiveSongId(store: KeyValueStore | null, id: string): void
 	}
 }
 
+/**
+ * The driver of a boot that found no pointer: the pointer is written when the new song is first stored.
+ *
+ * Written at boot, it named a song that might never exist, and "stored and not found" is what
+ * `storage.partialLoss` is decided from. So a singer who opened Ilya on a new device, restored a backup, and
+ * came back was told that songs were missing (N.204 unit m, D3).
+ */
+function pointAtFirstSave(driver: StorageDriver, songId: string, store: KeyValueStore | null): StorageDriver {
+	let pointed = false;
+	return {
+		...driver,
+		async save(record, source) {
+			const outcome = await driver.save(record, source);
+			if (outcome.ok && !pointed && record.id === songId) {
+				pointed = true;
+				writeActiveSongId(store, songId);
+			}
+			return outcome;
+		},
+	};
+}
+
+/** This tab's own storage, or null where it is blocked. */
+function tabStore(): KeyValueStore | null {
+	try {
+		return sessionStorage;
+	} catch {
+		return null;
+	}
+}
+
 async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 	let timer: ReturnType<typeof setTimeout>;
 	const timeout = new Promise<never>((_, reject) => {
@@ -114,14 +148,14 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 		db = await withTimeout(openLibraryDatabase(), OPEN_TIMEOUT_MS);
 	} catch (err) {
 		// Private browsing, a blocked upgrade from another tab, or no IndexedDB
-		// at all. The app keeps running on the six legacy keys, exactly as it did
-		// before step 1, and says so rather than pretending it saved.
+		// at all. The app keeps running on the legacy keys, which hold one whole song
+		// without its score, and `storage.libraryClosed` says so.
 		vaultError = err instanceof Error ? err.message : String(err);
 	}
 
 	if (!db) {
-		const driver = createLegacyDriver(store);
-		const loaded = readLegacySync(LEGACY_SONG_ID, store);
+		const { loaded, lineage } = await openFallbackSong(store, tabStore(), LEGACY_SONG_ID, newId);
+		const driver = createLegacyDriver(store, lineage);
 		return {
 			library: new Library(driver),
 			songId: LEGACY_SONG_ID,
@@ -129,6 +163,7 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 			source: null,
 			storage: await readStorageEstimate(),
 			vaultError,
+			libraryClosed: loaded.reason !== 'no-storage',
 			// The legacy driver holds exactly one song under a constant id, so
 			// there is no pointer to be stale and nothing for it to have lost.
 			pointer: { stored: true, found: true, songCount: 1 },
@@ -136,34 +171,26 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 	}
 
 	const driver = createIndexedDbDriver(db);
-	const library = new Library(driver);
-
-	let alreadyMigrated = false;
-	try {
-		alreadyMigrated = await readMigrationFlag(db);
-	} catch {
-		// Unreadable flag: treat as not migrated. The migration itself is
-		// idempotent in effect, because it only runs where legacy work exists,
-		// and it removes those keys when it succeeds.
-	}
 
 	const migration = await migrateFromLocalStorage({
 		store,
 		driver,
-		alreadyMigrated,
 		newId,
 		now: () => new Date().toISOString(),
+		...(navigator.locks ? { lockSong: (id: string) => holdLock(songLock(id), 'exclusive', LOCK_WAIT_MS) } : {}),
 	});
+	if (migration.kind === 'nothing-to-move') await forgetMoved(store);
 
 	if (migration.kind === 'migrated') {
 		writeActiveSongId(store, migration.record.id);
 	}
 	if (migration.kind === 'migrated' || migration.kind === 'nothing-to-move') {
 		try {
-			await writeMigrationFlag(db);
+			// Kept for an older Ilya, which reads it (a rollback). This one moves
+			// whatever is there on every boot, so it never decides by it.
+			if (!(await readMigrationFlag(db))) await writeMigrationFlag(db);
 		} catch {
-			// An unset flag costs one more attempted migration next boot, which
-			// will find nothing to move and stop. It cannot cost a song.
+			// It cannot cost a song.
 		}
 	}
 
@@ -174,14 +201,14 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 	const pointerWasStored = songId !== null;
 	if (!songId) {
 		songId = migration.kind === 'migrated' ? migration.record.id : newId();
-		writeActiveSongId(store, songId);
 	}
+	const library = new Library(pointerWasStored ? driver : pointAtFirstSave(driver, songId, store));
 
 	// N.67 step 6. Read ONCE, here, and used twice: to decide whether the
 	// pointer names a song the vault actually holds, and to count the library
 	// for the same decision. The records are kilobytes and the sources store is
 	// not touched, which is what design §2.1 separated them for.
-	const stored = await listSongs(library.plural);
+	const stored = await mendOneLetterNames(library, driver, await listSongs(library.plural), store);
 
 	const loaded = await library.load(songId);
 	await backfillName(library, loaded.record, loaded.reason ?? null, stored);
@@ -194,12 +221,50 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 		source,
 		storage: await readStorageEstimate(),
 		vaultError: null,
+		libraryClosed: false,
 		pointer: {
 			stored: pointerWasStored,
 			found: stored.some((song) => song.id === songId),
 			songCount: stored.length,
 		},
 	};
+}
+
+/** Set once `mendOneLetterNames` has been through the library. */
+export const NAMES_MENDED_KEY = 'ilya:oneLetterNamesMended';
+
+/**
+ * Songs that their first typed letter named get their whole name, ONCE in a browser's life.
+ *
+ * Until 2026-12-25 the name was written at the first key press and then left alone, so a poem typed by hand was listed as «Н».
+ * Those records do not say who gave a name, so this touches only a single letter that begins the song's own title, file name, or
+ * poem (`withWholeName`), and never runs again: a singer who then wants a one-letter name keeps it. The date of the last save is kept,
+ * so the list does not change its order. A song that cannot be read is left as it is.
+ */
+export async function mendOneLetterNames(
+	library: Library,
+	driver: Pick<StorageDriver, 'save'>,
+	songs: SongSummary[],
+	store: KeyValueStore | null,
+): Promise<SongSummary[]> {
+	let done = true;
+	const out = [...songs];
+	try {
+		if (!store || store.getItem(NAMES_MENDED_KEY)) return songs;
+		for (const [i, song] of songs.entries()) {
+			if (!isOneLetterName(song.name)) continue;
+			const { record, reason } = await library.load(song.id);
+			if (mustNotWrite(reason ?? null)) continue;
+			const whole = withWholeName(record, out);
+			if (whole === record) continue;
+			if ((await driver.save(whole)).ok) out[i] = { ...song, name: whole.name };
+			else done = false;
+		}
+		if (done) store.setItem(NAMES_MENDED_KEY, '1');
+	} catch {
+		// It costs a name and never a song. The next opening tries again.
+	}
+	return out;
 }
 
 /**
@@ -230,12 +295,13 @@ async function backfillName(
 	// on any record whose name is empty, and the rebuilt stand-in for a damaged
 	// record always has an empty name. Left as it was, the salvage path would
 	// have been destroyed at boot, before the singer touched anything.
-	if (reason === 'malformed' || reason === 'newer-schema') return;
+	if (mustNotWrite(reason)) return;
 	if (record.name !== '') return;
-	const named = nameFor(record, others);
-	if (named === '') return;
+	const named = followName(record, others);
+	if (!named) return;
 	// Mutated before the document is built FROM this record, so the page shows
 	// the name in the same paint as the song rather than one save later.
-	record.name = named;
+	record.name = named.name;
+	record.namedBy = named;
 	await library.save(record);
 }

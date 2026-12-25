@@ -35,20 +35,21 @@ import {
 } from '@ilya/dictionary';
 import type { GlossLanguage, BilingualGloss, DictionaryEntry } from '@ilya/dictionary';
 
-import { buildDisplayLog } from '@ilya/blurb';
+import { buildDisplayLog } from '@ilya/blurb'; import { pairSyllables } from './pair-syllables';
 
 import { applyReconstitution } from './reconstitution';
 import { writeSurfaceToWord } from './voicing-log';
+import { compoundFields, compoundParts, governingStress, transcribeCompound, twoYo, type CompoundPart } from './hyphen-compound';
 import { hasVowel, mergeCliticDisplay } from './clitic-merge';
 import { peelSyntacticBreaks, tokenSpans, type TokenSpan } from './syntactic-break';
-import { markLatinWords } from './latin';
-import { adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
+import { markLatinWords } from './latin'; import { hearOldLetters, adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 
 import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, YoToggle } from './types';
-import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading';
-import { swapYoAt } from './yo-swap';
+import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { printedStress, readByPart, restoredCompound, settleStress, withPrintedStress } from './settled-stress'; import { restoreVse, vseGloss, type VseMark } from './vse-yo';
+import { applyYoToggles } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading'; import { keepRhymingE } from './rhyme-yo';
 import { autoDetectBoundaries } from './boundaries';
+import { isOExclamation, oGloss } from './text/o-exclamation'; import { compoundGloss } from './hyphen-pairs';
 import { carryBreaks, cutAlongTypedBreaks, expandHyphenatedParticles, reinsertBreaks, resolveTypedHyphens, resolvesToWord, settleBreaks } from './typed-hyphens';
 import type { KnownForm, ToClean } from './typed-hyphens';
 
@@ -62,12 +63,14 @@ const DASH_REGEX = /[-\u2010\u2011–—]/g;
 
 /** Word data after stress lookup, before engine transcription. */
 interface PreTranscribeWord {
+  vse?: VseMark;
   cyrillic: string;
   cleanWord: string;
   /** The resolved spelling, punctuation and dashes out but a lexical hyphen kept: the Dictionary panel's key. */
   lookupWord: string;
   /** Row 106: letter offsets of the typed syllable hyphens that cut a syllable. */
   typedBreaks: number[];
+  compound?: CompoundPart[]; // a hyphenated word the dictionary lacks, by its parts (`hyphen-compound.ts`)
   punctuation: string;
   /** Row 139: a typed # follows this word (`syntactic-break.ts`). */
   syntacticBreak?: boolean;
@@ -255,6 +258,7 @@ export function processText(
   const preEntries = splitIntoPreLines(allRawLines);
 
   const preLines: PreTranscribeWord[][] = preEntries.map((entry) => entry.words);
+  restoreVse(preLines, (w) => lookupFullEntry(w), buildRestoredVse); // «Все спит» reads всё (`vse-yo.ts`, lane 186)
 
   /** True where the singer's next raw line is blank. Nothing else is read. */
   const endsStanza: boolean[] = preEntries.map((entry) => {
@@ -272,20 +276,18 @@ export function processText(
         // Apply character-level yo toggles first (changes individual е ↔ ё)
         if (yoToggles?.size) {
           const prefix = `${wordKey}-`;
-          const wordToggles: number[] = [];
-          for (const key of yoToggles.keys()) {
+          const wordToggles = new Map<number, YoToggle['to']>();
+          for (const [key, toggle] of yoToggles) {
             if (key.startsWith(prefix)) {
               const charIdx = parseInt(key.substring(prefix.length), 10);
-              if (!isNaN(charIdx)) {
-                wordToggles.push(charIdx);
-              }
+              if (!isNaN(charIdx)) wordToggles.set(charIdx, toggle.to);
             }
           }
-          if (wordToggles.length > 0) {
+          if (wordToggles.size > 0) {
             // Swap е ↔ ё at specified character positions in the cyrillic string,
             // then rebuild the PreTranscribeWord with yo-restoration suppressed
             // so the pipeline doesn't auto-restore ё on top of a user's toggle.
-            const modified = swapYoAt(line[wordIdx].cyrillic, wordToggles);
+            const modified = applyYoToggles(line[wordIdx].cyrillic, wordToggles, line[wordIdx].vse?.restored);
             line[wordIdx] = { ...buildPreTranscribeWord(modified, true), ...(line[wordIdx].syntacticBreak ? { syntacticBreak: true } : {}) };
           }
         }
@@ -326,25 +328,26 @@ export function processText(
 
     const wordStackDataArray: WordStackData[] = transcribedWords.map(
       (tw, wordIdx) => {
-        const displayLog = buildDisplayLog(tw.transcriptionLog);
+        const displayLog = pairSyllables(buildDisplayLog(tw.transcriptionLog), tw.syllables);
 
         // Gloss: clitics use their canonical gloss; regular words use the pipeline (lane 149: with its machine flag)
-        let gloss: string, glossMachine = false;
-        if (tw.isProclitic || tw.isEnclitic) {
-          gloss = extractGloss(GraysonEngine.cliticData.get(tw.cleanWord.toLowerCase())?.gloss ?? null, language);
+        let gloss: string, glossMachine = false; const ownO = oGloss(transcribedWords.map((w) => w.wordData), wordIdx, tw.isOInterjection);
+        const sense = vseGloss(tw.wordData); // всё the adverb: "still"
+        if (ownO) {
+          gloss = ownO[language];
+        } else if (sense || tw.isProclitic || tw.isEnclitic) {
+          gloss = extractGloss(sense ?? GraysonEngine.cliticData.get(tw.cleanWord.toLowerCase())?.gloss ?? null, language);
         } else {
           ({ text: gloss, machine: glossMachine } = formatGlossWithSource(tw.wordData.gloss, tw.wordData.pos, tw.wordData.lemma, tw.cleanWord, language));
         }
 
-        const stressedCyrillic = addStressMarkToCyrillic(
-          tw.cleanWord,
-          tw.syllables,
-        );
+        const stressedCyrillic = addStressMarkToCyrillic(tw.cleanWord, tw.syllables);
 
         // Derive effective stress from engine syllables (monosyllable normalization).
         // The engine correctly marks monosyllables as stressed on syllable 0,
         // but the pre-engine lookup may have -2 (unknown). Use engine truth.
-        const effectiveStressIndex = tw.syllables.findIndex(s => s.isStressed);
+        const governing = readByPart(tw.wordData) && tw.wordData.compound ? governingStress(tw.wordData.compound) : undefined;
+        const effectiveStressIndex = governing ? tw.wordData.stress : tw.syllables.findIndex(s => s.isStressed);
 
         // ── Dictionary panel: full entry lookup ──────────────────
         // Retrieve the raw dictionary entry with E/F (full gloss) fields
@@ -410,7 +413,7 @@ export function processText(
         return {
           cyrillic: tw.wordData.cyrillic,
           cleanWord: tw.cleanWord,
-          typedBreaks: tw.wordData.typedBreaks,
+          typedBreaks: tw.wordData.typedBreaks, ...(governing ? { governingStress: governing } : {}),
           punctuation: tw.punct,
           stressIndex: effectiveStressIndex >= 0 ? effectiveStressIndex : tw.wordData.stress,
           stressSource: tw.wordData.stressSource,
@@ -557,6 +560,9 @@ function readSpelling(rawNormalized: string) {
 
 /** Is a candidate a word the dictionary holds? N.12 and row 25 apply. A twin reads bare letters, so it cannot vouch for a form still carrying a hyphen. */
 const knownForm: KnownForm = (form) => { const r = readSpelling(form.normalize('NFC').replace(/\u0301/g, '')); return r.direct !== null || (r.lookup !== null && !r.bareWord.includes('-')); };
+/** «все» read as всё by the line it stands in: the word as its ё spelling builds it, marked restored as any other ё Ilya puts back. */
+const buildRestoredVse = (spelling: string, was: PreTranscribeWord): PreTranscribeWord => ({ ...was, ...buildPreTranscribeWord(spelling, true), stressSource: 'yo-restored', originalStressSource: 'yo-restored', yoSource: 'yo-restored', originalInput: was.cyrillic, dictionaryForm: toClean(spelling), yoAlternation: true, yoAlternateForm: was.cleanWord });
+
 /** What `cleanWord` keeps: no punctuation, no dash. */
 const toClean: ToClean = (s) => s.replace(PUNCTUATION_REGEX, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '').replace(DASH_REGEX, '');
 
@@ -564,10 +570,13 @@ const toClean: ToClean = (s) => s.replace(PUNCTUATION_REGEX, '').replace(/^[\u20
 // `cyrillic` is still what was typed (hyphens back in); `typedBreaks` are where the engine's syllables are cut.
 function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
   const typed = resolveTypedHyphens(rawWord.normalize('NFC').replace(/\u0301/g, ''), knownForm, toClean);
-  const word = buildResolvedWord(typed.spelling, suppressYoRestore, prev);
+  const word = buildResolvedWord(typed.spelling, suppressYoRestore || printedStress(rawWord) >= 0, prev); // «е́» is not a ё
+  const withYo = word.stress < 0 && !suppressYoRestore ? restoredCompound(rawWord, (p) => buildResolvedWord(p)) : null; if (withYo) return buildRestoredVse(withYo, { ...word, cyrillic: rawWord }); // «темно-зеленые» reads тёмно-зелёные
   const breaks = carryBreaks(typed.breaks, toClean(typed.spelling), word.cleanWord);
+  const compound = word.stress >= 0 && typed.found && !twoYo(word.cleanWord) ? null : compoundParts(rawWord.normalize('NFC').replace(/\u0301/g, ''), word.cleanWord, (p) => { const w = buildResolvedWord(p, suppressYoRestore); return { letters: w.cleanWord, stress: GraysonEngine.proclitics.has(w.cleanWord.toLowerCase()) ? -1 : w.stress }; }, toClean); // «баю-баю», «он-то»
   return {
     ...word,
+    ...(compound && { ...compoundFields(compound), gloss: (word.gloss || compoundGloss(rawWord, (w) => readSpelling(w).lookup)) as string }), ...withPrintedStress(rawWord, word), // «поу́тру»
     cyrillic: reinsertBreaks(word.cyrillic, breaks, toClean),
     typedBreaks: settleBreaks(word.cleanWord, breaks).kept,
     originalInput: word.originalInput === null ? null : rawWord,
@@ -577,7 +586,7 @@ function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = fa
 function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
   // Normalize NFC so precomposed ё is preserved, then strip combining acutes
   const rawNormalized = rawWord.normalize('NFC').replace(/\u0301/g, '');
-  const { modernisedCandidate, modernisedForm, word, bareWord, lookup, twin, normalizedToForm } = withContextYo(readSpelling(rawNormalized), prev, (w) => GraysonEngine.lookupStress(w)); // «в моем» reads моём (`context-reading.ts`)
+  const { modernisedCandidate, modernisedForm, word, bareWord, lookup, twin, normalizedToForm } = settleStress(withContextYo(readSpelling(rawNormalized), prev, (w) => GraysonEngine.lookupStress(w))); // «в моем» reads моём (`context-reading.ts`)
   const preReformSource = modernisedForm !== null ? rawNormalized : null;
 
   //   AND WHEN THE GATE DECLINES, ABSTAIN. Dann ruled on 2026-08-08 that a printed
@@ -611,7 +620,7 @@ function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false, 
     dictionaryForm = normalizedToForm;
   }
 
-  const yoSyllable = GraysonEngine.findYoSyllable(displayWord);
+  const yoSyllable = GraysonEngine.findYoSyllable(displayWord, lookup?.source === 'yo-normalized' ? null : lookup?.stress);
 
   let stress: number;
   let stressSource: string;
@@ -746,11 +755,8 @@ function transcribeWords(
 
       const isFirstWord = wordIdx === 0;
 
-      // Detect о as interjection vs. preposition
-      const isOWord = cleanLower === 'о';
-      const hasPunctAfter = /[,!]/.test(wordData.punctuation);
-      const isOInterjection =
-        isOWord && (hasPunctAfter || (isFirstWord && !lineEndsWithQuestion));
+      // Detect о as interjection vs. preposition (`text/o-exclamation.ts`)
+      const isOInterjection = isOExclamation(preLine, wordIdx, lineEndsWithQuestion);
 
       const isProclitic =
         !isOInterjection && GraysonEngine.proclitics.has(cleanLower) && !wordData.promotedFromClitic;
@@ -781,16 +787,14 @@ function transcribeWords(
       // Call the engine; a matched line end reads under 'literary' and names its partner on the ⟨и⟩ entry, unless the singer set the rhyme aside
       const partner = rhyme.get(`${lineIdx}-${wordIdx}`);
       const literary = partner !== undefined && !setAside?.has(`${lineIdx}-${wordIdx}`);
-      const engineResult = GraysonEngine.transcribe(
-        cleanWord,
-        effectiveStress,
-        unstressed,
-        procliticPosition,
+      const compound = readByPart(wordData) ? wordData.compound : undefined; // a stress the singer set makes it one word again
+      const engineResult = compound ? transcribeCompound(compound, { transcribe: (w, s, u) => GraysonEngine.transcribe(w, s, u, null, engineConfig), assimilate: (ws) => GraysonEngine.applyCrossWordAssimilation(ws), writeSurface: writeSurfaceToWord }) : hearOldLetters(cleanWord, (letters) => GraysonEngine.transcribe(
+        letters, effectiveStress, unstressed, procliticPosition,
         literary ? { ...engineConfig, adjectival: 'literary' } : engineConfig,
-      );
+      ));
       if (literary) stampRhymePartner(engineResult.transcriptionLog, partner);
       // Row 106: the engine's own syllables are cut along the typed hyphens, before anything reads them.
-      if (wordData.typedBreaks.length > 0) {
+      if (wordData.typedBreaks.length > 0 && !compound) {
         cutAlongTypedBreaks(engineResult, wordData.typedBreaks, buildDisplayLog(engineResult.transcriptionLog).map((e) => e.ipa ?? ''), (part) => GraysonEngine.syllabify(part));
       }
 

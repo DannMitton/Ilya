@@ -400,9 +400,9 @@ describe('Task 7b: Consonants and Clusters', () => {
     });
 
     it('merges \u043D\u0438\u0447\u0442 in nichto', () => {
-      // ничто -> ɲiʃtˈo
+      // ничто -> ɲiʃˈto: the т opens the stressed syllable, as in Grayson's /ɲɪ ˈʃto/ (p. 240)
       const result = transcribeWord('\u043D\u0438\u0447\u0442\u043E');
-      expect(result.ipa).toBe('\u0272i\u0283t\u02C8o');
+      expect(result.ipa).toBe('\u0272i\u0283\u02C8to');
     });
 
   });
@@ -550,6 +550,17 @@ describe('Task 7b: Consonants and Clusters', () => {
       // OWED.md:150 applied Dann's ruling to моюся; the -юся rule gives it with no supplement entry.
       setStressDictionary({});
       expect(transcribeWord('моюся').ipa).toBe('mojusɑ');
+    });
+
+    it('улыбалася reads hard by its modern spelling улыбалась, and a name in the same shape stays soft (song trial, 2026-12-24)', () => {
+      setStressDictionary({ улыбалась: { s: 2, p: 'verb', l: 'улыбаться' }, дусь: { s: 0, p: 'noun', l: 'дуся' } });
+      expect(transcribeWord('улыбалася').ipa.endsWith('sɑ')).toBe(true);
+      expect(transcribeWord('дуся').ipa.endsWith('sʲɑ')).toBe(true);
+    });
+
+    it('гнуся́ (from гнусить) keeps its soft stem, though гнусь is a verb form the dictionary knows', () => {
+      setStressDictionary({ гнусь: { s: 0, p: 'verb', l: 'гнуться' } });
+      expect(GraysonEngine.transcribe('гнуся', 1).ipa.replace(/[ ]/g, '')).toBe('ɡnuˈsʲɑ');
     });
 
     it('Дуся with no dictionary entry stays soft (an unknown vowel + ся is not treated as reflexive)', () => {

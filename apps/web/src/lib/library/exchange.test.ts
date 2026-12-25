@@ -190,11 +190,11 @@ describe('exportBinder', () => {
 			}),
 		);
 
-		expect(result).toEqual({ ok: false });
+		expect(result).toEqual({ ok: false, unread: 0 });
 	});
 
 	it('refuses to write a binder of nothing', async () => {
-		expect(await exportBinder(deps({ ids: [] }))).toEqual({ ok: false });
+		expect(await exportBinder(deps({ ids: [] }))).toEqual({ ok: false, unread: 0 });
 	});
 });
 
@@ -242,6 +242,27 @@ describe('importBinder', () => {
 		expect(outcome).toEqual({ added: 1, replaced: 0, skipped: 0, replacedOpen: false, failed: false });
 		expect(v.songs.get('fresh')!.name).toBe('A new one');
 		expect(v.sources.get('fresh')!.songId).toBe('fresh');
+	});
+
+	it('gives a one-letter name from an old backup its whole name, and leaves one the singer chose', async () => {
+		const v = vault([record('mine', { name: 'Выхожу один я на' })]);
+		const poem = 'Выхожу один я на дорогу';
+		const damaged = { ...binderSong(record('d', { name: 'В', poem })), raw: { name: 'В' } };
+		await importBinder({
+			songs: [
+				binderSong(record('a', { name: 'В', poem })),
+				binderSong(record('b', { name: 'В', poem, namedBy: { name: 'В', by: 'singer' } })),
+				binderSong(record('c', { name: 'Моя песня', poem })),
+				damaged,
+			],
+			existing: v.existing(),
+			save: v.save,
+			ask: never,
+			newId: ids(),
+			openId: 'open',
+		});
+		expect(['a', 'b', 'c', 'd'].map((id) => v.songs.get(id)!.name)).toEqual(['Выхожу один я на (2)', 'В', 'Моя песня', 'В']);
+		expect(v.songs.get('a')!.namedBy).toEqual({ name: 'Выхожу один я на (2)', by: 'poem' });
 	});
 
 	it('ASKS when the id is already in the library, and shows both songs', async () => {

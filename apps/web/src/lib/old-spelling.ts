@@ -23,7 +23,7 @@
  * «сам»); of 225 in -ыя, 4 («данныя» → «данные», lemma «данные»). The lemma
  * check rejects all seven and keeps every one that agrees.
  */
-import { GraysonEngine, type StressLookupResult } from '@ilya/phonology';
+import { GraysonEngine, type StressLookupResult, type TranscriptionResult } from '@ilya/phonology';
 import { hasAbolishedLetter, lookupOnlyTwin, modernisePreReform, oldEndingCandidates } from '@ilya/dictionary';
 
 /** The probe `pipeline.ts` already uses: guillemets and a trailing dash go, as `bareWord` strips them. */
@@ -92,4 +92,24 @@ export function lookupOnlyTwinFor(
 	const printed = GraysonEngine.lookupStress(stripForLookup(raw)) ?? current;
 	if (!closedTable && !lemmaAgrees(printed, twin)) return null;
 	return { lookup: twin, letters: hasAbolishedLetter(raw) ? (modernisePreReform(raw) ?? null) : null };
+}
+
+/**
+ * THE SOUND OF A WORD ILYA COULD NOT RESOLVE (song trial, 2026-12-24). Where the dictionary declines the modern
+ * spelling, the page keeps the printed one and no stress (Dann, 2026-08-08). The engine knows none of the
+ * abolished letters and dropped them, so «зацѣлуетъ» was printed [zɑts ɫu jɛt], a syllable short. Each letter
+ * has one modern counterpart with the same sound, so the engine now hears that, and the printed letters are put
+ * back on the syllables.
+ */
+export function hearOldLetters(printed: string, transcribe: (word: string) => TranscriptionResult): TranscriptionResult {
+	if (!hasAbolishedLetter(printed)) return transcribe(printed);
+	const result = transcribe(modernisePreReform(printed) ?? printed);
+	const last = result.syllables.length - 1;
+	let at = 0;
+	const syllables = result.syllables.map((s, i) => {
+		const from = at;
+		at += s.cyrillic.length;
+		return { ...s, cyrillic: printed.slice(from, i === last ? undefined : at) };
+	});
+	return { ...result, syllables };
 }

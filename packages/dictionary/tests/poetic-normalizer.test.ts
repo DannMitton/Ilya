@@ -9,6 +9,13 @@ import { describe, it, expect } from 'vitest';
 import { normalizePoetic, restoreCasing } from '../src/poetic-normalizer';
 
 describe('normalizePoetic', () => {
+  it.each([
+    ['улыбалася', 'улыбалась'], ['томлюся', 'томлюсь'], ['вернися', 'вернись'], ['любовию', 'любовью'], ['счастие', 'счастье'],
+    ['счастием', 'счастьем'], ['мечтаньях', 'мечтаниях'], ['сношеньями', 'сношениями'], ['нежней', 'нежнее'],
+  ])('proposes the modern spelling of the older poets\' %s (song trial, 2026-12-24)', (old, modern) => {
+    expect(normalizePoetic(old)).toContain(modern);
+  });
+
   // ── Positive cases from OCR test (March 1, 2026) ──────────────
 
   it('normalises -ью → -ию (страданью → страданию)', () => {

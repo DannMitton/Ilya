@@ -17,7 +17,7 @@
 import { PAIRINGS_KEY, type PairingMap } from '$lib/score/pairings';
 import { parseFromScore, serializeFromScore, type MetadataField } from '$lib/metadata-provenance';
 import type { KeptReading } from '$lib/omr/stamp';
-import { getAllByIndex, getAllFrom, getFrom, openDatabase, writeAcross, type StoreSpec } from './idb';
+import { getAllByIndex, getAllFrom, getFrom, getIndexKeys, getKeysFrom, openDatabase, rebuildEmptyDatabase, writeAcross, type StoreSpec } from './idb';
 // N.67 step 6. The list must say which rows cannot be read, and there is ONE
 // validator in this codebase. A type-only import runs the other way, so this
 // adds no runtime cycle.
@@ -110,7 +110,7 @@ export interface SongSummary {
 	 * wrong with it. Optional so that every summary built before this step
 	 * still type-checks as one.
 	 */
-	readFailure?: 'malformed' | 'newer-schema' | null;
+	readFailure?: 'read-failed' | 'malformed' | 'newer-schema' | null;
 }
 
 export function summarize(record: SongRecord): SongSummary {
@@ -178,6 +178,65 @@ export const LEGACY_KEYS = {
 	openSyllabification: 'ilya:openSyllabification',
 	pairings: PAIRINGS_KEY,
 } as const;
+
+/**
+ * Everything about the song that the six keys have no place for (lane 185): POEM, the
+ * glosses on it, word marks, the chosen key, the tempo, and whatever `SongRecord` gains
+ * next. One JSON object, so a new field needs no work here. Written only while there is
+ * such work, so a song without any leaves exactly the six keys. An older Ilya never
+ * reads this key and never deletes it.
+ */
+export const SONG_REST_KEY = 'ilya:songRest';
+
+/** The keys that hold the song's own work. `openSyllabification` is a device default too, so it is not one. */
+export const SONG_KEYS = [
+	LEGACY_KEYS.poem, LEGACY_KEYS.metadata, LEGACY_KEYS.fromScore, LEGACY_KEYS.glosses, LEGACY_KEYS.pairings, SONG_REST_KEY,
+] as const;
+
+/** Which refused tab's song the keys hold (lane 204, `moved-song.ts`), with a seal over what they said when it was signed. */
+export const LINEAGE_KEY = 'ilya:songLineage';
+
+/** FNV-1a over the keys' stored strings. An older Ilya writes the keys and not the signature, and then the seal is broken. */
+function sealOf(store: KeyValueStore): number {
+	let hash = 0x811c9dc5;
+	for (const char of JSON.stringify(SONG_KEYS.map((key) => store.getItem(key)))) {
+		hash = Math.imul(hash ^ (char.codePointAt(0) as number), 0x01000193);
+	}
+	return hash >>> 0;
+}
+
+/** The lineage that signed what the keys hold now, or null where none did. */
+export function readLineage(store: KeyValueStore): string | null {
+	try {
+		const signed = JSON.parse(store.getItem(LINEAGE_KEY) ?? 'null') as { lineage?: unknown; seal?: unknown } | null;
+		return typeof signed?.lineage === 'string' && signed.seal === sealOf(store) ? signed.lineage : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * The part of a record that goes under `SONG_REST_KEY`.
+ *
+ * Left out: the six fields with keys of their own, `source` (the score's bytes have no
+ * room here, and a record must not claim a score it cannot produce), and the id and the
+ * dates, which are given to the song when it moves into the library.
+ */
+export function songRest(record: SongRecord): Partial<SongRecord> {
+	const {
+		poem: _poem, metadata: _metadata, fromScore: _fromScore, glosses: _glosses,
+		openSyllabification: _open, pairings: _pairings, source: _source,
+		id: _id, createdAt: _created, updatedAt: _updated,
+		...rest
+	} = record;
+	return rest;
+}
+
+/** Whether that part holds any of the singer's work, beyond what an empty song has. */
+function hasRest(rest: Partial<SongRecord>): boolean {
+	const { schema: _schema, name, corrections, ...optional } = rest;
+	return !!name || Object.keys(corrections ?? {}).length > 0 || Object.keys(optional).length > 0;
+}
 
 /**
  * The detection `savePairings` once performed (`pairings.ts`, removed in lane 123). A quota
@@ -293,11 +352,34 @@ function readLegacy(store: KeyValueStore, id: string, now: string): LoadResult {
 		}
 	}
 
+	const rawRest = store.getItem(SONG_REST_KEY);
+	if (rawRest !== null) {
+		try {
+			const parsed: unknown = JSON.parse(rawRest);
+			if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+				// The six keys win: an older Ilya may have written them since. The whole
+				// goes through the one validator, as a record out of the vault does.
+				const whole = validateRecord({ ...record, ...parsed, ...sixFields(record), id, source: null }, id, now);
+				return { ...whole, ...(reason ?? whole.reason ? { reason: reason ?? whole.reason } : {}) };
+			}
+			malformed();
+		} catch {
+			malformed();
+		}
+	}
+
 	return reason ? { record, reason } : { record };
 }
 
+/** The six fields that have a key each. */
+function sixFields(record: SongRecord): Partial<SongRecord> {
+	const { poem, metadata, fromScore, glosses, openSyllabification, pairings } = record;
+	return { poem, metadata, fromScore, glosses, openSyllabification, pairings };
+}
+
 /**
- * Write the six keys.
+ * Write the six keys, then `SONG_REST_KEY`. The rest goes last, so that where the browser
+ * runs out of room the words and the placements are already down.
  *
  * Every write goes through one try, so a quota failure part way through is
  * reported once with its own reason rather than five times or not at all.
@@ -306,7 +388,7 @@ function readLegacy(store: KeyValueStore, id: string, now: string): LoadResult {
  * write, the spot-reconstitution write, the transcribe result write, and the
  * width measurement.
  */
-function writeLegacy(store: KeyValueStore, record: SongRecord): Outcome {
+function writeLegacy(store: KeyValueStore, record: SongRecord, lineage?: string): Outcome {
 	try {
 		store.setItem(LEGACY_KEYS.poem, record.poem);
 		store.setItem(LEGACY_KEYS.metadata, JSON.stringify(record.metadata));
@@ -314,6 +396,10 @@ function writeLegacy(store: KeyValueStore, record: SongRecord): Outcome {
 		store.setItem(LEGACY_KEYS.glosses, JSON.stringify(record.glosses));
 		store.setItem(LEGACY_KEYS.openSyllabification, JSON.stringify(record.openSyllabification));
 		store.setItem(LEGACY_KEYS.pairings, JSON.stringify(record.pairings));
+		const rest = songRest(record);
+		if (hasRest(rest)) store.setItem(SONG_REST_KEY, JSON.stringify(rest));
+		else store.removeItem(SONG_REST_KEY);
+		if (lineage) store.setItem(LINEAGE_KEY, JSON.stringify({ lineage, seal: sealOf(store) }));
 		return { ok: true };
 	} catch (err) {
 		return { ok: false, reason: reasonFor(err) };
@@ -344,7 +430,7 @@ export function readLegacySync(
  * carried on the record but nothing keys on it until step 1, because these six
  * keys have no room for a second song and are not being given one.
  */
-export function createLegacyDriver(store: KeyValueStore | null = globalStore()): StorageDriver {
+export function createLegacyDriver(store: KeyValueStore | null = globalStore(), lineage?: string): StorageDriver {
 	return {
 		kind: 'legacy',
 		async load(id) {
@@ -355,9 +441,10 @@ export function createLegacyDriver(store: KeyValueStore | null = globalStore()):
 		},
 		async save(record) {
 			if (!store) return { ok: false, reason: 'no-storage' };
-			// The source is dropped, not half-kept: six string keys have no room
-			// for a score, and this driver only runs where IndexedDB refused.
-			return writeLegacy(store, { ...record, source: null });
+			// The source is dropped, not half-kept: localStorage has no room for a
+			// score, and this driver only runs where IndexedDB refused. `storage.libraryClosed`,
+			// in REPERTOIRE, tells the singer to add it again.
+			return writeLegacy(store, { ...record, source: null }, lineage);
 		},
 		async loadSource() {
 			return null;
@@ -437,8 +524,12 @@ export const LIBRARY_STORES: StoreSpec[] = [
  * singer's work, and "clear the cache" must never be able to mean "delete a
  * song" (design §2.1).
  */
-export function openLibraryDatabase(): Promise<IDBDatabase> {
-	return openDatabase(LIBRARY_DB, LIBRARY_DB_VERSION, LIBRARY_STORES);
+export async function openLibraryDatabase(): Promise<IDBDatabase> {
+	const db = await openDatabase(LIBRARY_DB, LIBRARY_DB_VERSION, LIBRARY_STORES);
+	if (db.objectStoreNames.length > 0) return db;
+	// Never a singer's library: a database with no stores has nowhere to keep a song.
+	db.close();
+	return rebuildEmptyDatabase(LIBRARY_DB, LIBRARY_DB_VERSION, LIBRARY_STORES);
 }
 
 /**
@@ -449,6 +540,31 @@ export function openLibraryDatabase(): Promise<IDBDatabase> {
 function idbReason(err: unknown): FailureReason {
 	if (err instanceof DOMException && err.name === 'QuotaExceededError') return 'quota-exceeded';
 	return 'write-failed';
+}
+
+/**
+ * The list, one song at a time, for when reading them all together is refused.
+ *
+ * One song the browser cannot read must not hide the others, or the singer has no
+ * way to open them. The unread song keeps its row under the one thing known about
+ * it without reading it: the date it was last saved, from the `by-updated` index.
+ * Throws where even the keys cannot be read, as the whole read would have.
+ */
+async function listOneByOne(db: IDBDatabase): Promise<SongSummary[]> {
+	const now = new Date().toISOString();
+	const ids = await getKeysFrom(db, SONGS_STORE);
+	const savedAt = await getIndexKeys(db, SONGS_STORE, 'by-updated');
+	return Promise.all(
+		ids.map(async (key) => {
+			const id = String(key);
+			try {
+				return summarizeStored(await getFrom<unknown>(db, SONGS_STORE, key), id, now);
+			} catch {
+				const date = String(savedAt.get(key) ?? now);
+				return { id, name: '', createdAt: date, updatedAt: date, fingerprint: null, readFailure: 'read-failed' as const };
+			}
+		}),
+	);
 }
 
 export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
@@ -465,7 +581,7 @@ export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
 				// hands back what it found.
 				return { record: stored as SongRecord };
 			} catch {
-				return { record: emptySongRecord(id, new Date().toISOString()), reason: 'write-failed' };
+				return { record: emptySongRecord(id, new Date().toISOString()), reason: 'read-failed' };
 			}
 		},
 		async save(record, source) {
@@ -493,7 +609,13 @@ export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
 			async list() {
 				// Reads the RECORDS, which are kilobytes. The sources store is not
 				// touched, so listing a hundred songs never reads a hundred scores.
-				const stored = await getAllFrom<SongRecord>(db, SONGS_STORE);
+				let stored: SongRecord[];
+				try {
+					stored = await getAllFrom<SongRecord>(db, SONGS_STORE);
+				} catch {
+					// One record the browser cannot read refuses the whole read.
+					return listOneByOne(db);
+				}
 				// N.67 step 6: validated on the way past, so the drawer can mark the
 				// rows it cannot read. The store's own keyPath is `id`, so every
 				// value here has one whatever else is wrong with it.

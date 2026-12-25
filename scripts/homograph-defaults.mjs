@@ -136,17 +136,24 @@ export const DEFAULTS = {
   пустите: { s: 1, l: 'пустить', e: 'to let', f: 'laisser', demotedF: 'laisser' },
   научите: { s: 2, l: 'научить', e: 'to teach', f: 'enseigner', demotedF: 'enseigner' },
   научитесь: { s: 2, l: 'научиться', e: 'to learn', f: 'apprendre', demotedF: 'apprendre' },
-  // Lane 187: виде́ние, an apparition, in every library line; ви́дение is eyesight. The verse spellings (виденье, виденья)
-  // read these entries. Evidence: docs/sessions/table-lane-187-videnie_r1_2026-12-24.md.
-  видение: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
-  видения: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
-  видений: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
-  видению: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
-  видением: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
-  видении: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
-  видениям: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
-  видениями: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
-  видениях: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
+  // SONG TRIAL (2026-12-24), under the same ruling. Verse metre over the 327 poems: души́, of the soul, in 16 of 16
+  // places with a settled metre (of all 31 places, 5 in three poems mean the plural ду́ши); виде́ние, an apparition, in 7 of 7
+  // («Как мимолётное виденье»); провиде́ние, Providence. The spellings in -ье follow, since they are looked up under -ие.
+  души: { s: 1, l: 'душа', e: 'soul', f: 'âme', demotedF: 'âmes' },
+  видение: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видения: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видений: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видению: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видением: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видении: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видениям: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видениями: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видениях: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  провидение: { s: 2, l: 'провидение', e: 'Providence', f: 'Providence', demotedF: 'prévoyance' },
+  провидения: { s: 2, l: 'провидение', e: 'Providence', f: 'Providence', demotedF: 'prévoyance' },
+  провидению: { s: 2, l: 'провидение', e: 'Providence', f: 'Providence', demotedF: 'prévoyance' },
+  провидением: { s: 2, l: 'провидение', e: 'Providence', f: 'Providence', demotedF: 'prévoyance' },
+  провидении: { s: 2, l: 'провидение', e: 'Providence', f: 'Providence', demotedF: 'prévoyance' },
 };
 
 /**

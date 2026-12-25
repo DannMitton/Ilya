@@ -5,6 +5,16 @@
  * curated glosses, and Cyrillic display helpers.
  */
 
+// Which letters are vowels: the one list
+export {
+  VOWEL_LETTERS,
+  MODERN_VOWEL_LETTERS,
+  VOWEL_LETTER,
+  countVowelLetters,
+  isModernVowelLetter,
+  countModernVowelLetters,
+} from './vowel-letters';
+
 // Gloss pipeline
 export {
   extractGloss,
@@ -26,6 +36,12 @@ export {
   normalizePoetic,
   restoreCasing,
 } from './poetic-normalizer';
+
+// Old and poetic forms that take their stress from the listed form they stand for
+export { wordTwin, markedTwin } from './word-twins';
+
+// The exact-word list: stresses nothing general finds, each with its source
+export { exactWord, correctedWord, CORRECTED_WORDS, EXACT_WORDS } from './exact-words';
 
 // Pre-1918 orthography normalisation (N.12)
 // `modernisePreReform` is the intake entry point and returns one form or null.

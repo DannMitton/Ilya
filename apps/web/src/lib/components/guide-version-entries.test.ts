@@ -39,8 +39,10 @@ describe('the two version entries', () => {
 		it(`${e.id}: the contents label is the heading, word for word, in both languages`, () => {
 			expect(t(e.key, 'en')).toBe(e.en);
 			expect(t(e.key, 'fr')).toBe(e.fr);
-			expect(halves.en).toContain(`<h4 id="${e.id}">${e.en}</h4>`);
-			expect(halves.fr).toContain(`<h4 id="${e.id}">${e.fr}</h4>`);
+			// Lane 201: the heading sets the name in italics, as the contents list does when it draws the label.
+			const heading = (label: string) => `<h4 id="${e.id}">${label.replace('Ilya', '<em>Ilya</em>')}</h4>`;
+			expect(halves.en).toContain(heading(e.en));
+			expect(halves.fr).toContain(heading(e.fr));
 		});
 	}
 });

@@ -236,6 +236,6 @@ describe('a database that has gone away', () => {
 		// And the read side degrades to an empty record with a reason, never a
 		// rejected promise, because the page awaits this at boot.
 		const loaded = await driver.load('s1');
-		expect(loaded.reason).toBe('write-failed');
+		expect(loaded.reason).toBe('read-failed');
 	});
 });

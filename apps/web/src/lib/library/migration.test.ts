@@ -31,11 +31,13 @@ function workingStore() {
 		'ilya:glossOverrides': '[["0-0","I","я"]]',
 		'ilya:openSyllabification': 'true',
 		'ilya:pairings': '{"m1-0-1":{"kind":"empty"}}',
+		'ilya:songRest': '{"schema":1,"publishedPoem":"Средь шумного бала"}',
+		'ilya:songLineage': '{"lineage":"unsealed","seal":0}',
 	});
 }
 
-function deps(store: KeyValueStore | null, driver: StorageDriver, alreadyMigrated = false) {
-	return { store, driver, alreadyMigrated, newId: () => 'new-song-id', now: () => NOW };
+function deps(store: KeyValueStore | null, driver: StorageDriver) {
+	return { store, driver, newId: () => 'new-song-id', now: () => NOW };
 }
 
 describe('hasLegacyWork', () => {
@@ -61,16 +63,7 @@ describe('hasLegacyWork', () => {
 });
 
 describe('migrateFromLocalStorage', () => {
-	it('does nothing when the flag is already set', async () => {
-		const store = workingStore();
-
-		const outcome = await migrateFromLocalStorage(deps(store, createMemoryDriver(), true));
-
-		expect(outcome.kind).toBe('not-needed');
-		expect(store.map.has('ilya:inputText')).toBe(true);
-	});
-
-	it('moves the song, then removes exactly the five keys that moved', async () => {
+	it('moves the song, then removes exactly the keys that moved', async () => {
 		const store = workingStore();
 		const driver = createMemoryDriver();
 

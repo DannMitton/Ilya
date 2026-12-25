@@ -36,8 +36,9 @@
 import type { LineData } from '$lib/types';
 import type { PairingMap } from '$lib/score/pairings';
 import type { BarRange } from '$lib/omr/unread-bars';
-import { tokenize } from './poem-compare';
-import { applyProposals, crossCheck, planJoin, type JoinInput, type JoinResult, type JoinRun, type SlotLike } from './poem-join';
+import { layOutLikePoem, tokenize } from './poem-compare';
+import { lyricsInPoemLines } from './relining';
+import { applyProposals, crossCheck, joinPieces, mendStretches, planJoin, type JoinInput, type JoinResult, type JoinRun, type SlotLike } from './poem-join';
 import { buildRuns, byFromScan, describeFailure, joinIsWord, slotsFor, tokenMapReport, tokensIn, type RunEvent } from './poem-join-wire';
 
 /** The quiet pause, as Lyrics typing has it. */
@@ -82,6 +83,17 @@ interface Applied {
 /** The words of a text, folded and in order, as one string: what stays the same through a change of line breaks. */
 export const wordKey = (text: string): string => tokenize(text).map((t) => t.folded).filter((f) => f !== '').join('|');
 
+/**
+ * The Lyrics after the repairs, in the poem's lines again. The lines were laid out when the poem arrived, from the words as the scan read
+ * them (`relining.ts`), and a word the poem did not have then stood on a line of its own: «его» / «зе леные» / «ук. лоны». Repaired, it is
+ * the poem's word and belongs on the poem's line. Lines she broke herself stay hers, and only the white space changes, so no token moves.
+ */
+export function inPoemLines(before: string, after: string, poem: string): string {
+	if (before.trim().includes('\n') && layOutLikePoem(before, poem) !== before) return after;
+	const line = after.replace(/\s*\n\s*/gu, ' ');
+	return lyricsInPoemLines(line, poem, '', line) ?? after;
+}
+
 export class PoemJoin {
 	#deps: JoinDeps | null = null;
 	#timer: ReturnType<typeof setTimeout> | null = null;
@@ -89,6 +101,8 @@ export class PoemJoin {
 	#applied = $state<Applied | null>(null);
 	#suppressed = new Set<string>();
 	#last = '';
+	/** The song, poem, and Lyrics a run could not join because the transcription was not there yet: `retry` runs it again. */
+	#owed = '';
 	/** The last plan, for the Loupe's "Fill from the poem": the runs the count rule refused, with the poem words that stand between their anchors. Null once the Lyrics have moved on. */
 	#plan = $state.raw<{ songId: string; lyrics: string; input: JoinInput; result: JoinResult } | null>(null);
 	/** The last run's counts, for the console and the tests. */
@@ -108,6 +122,15 @@ export class PoemJoin {
 		}, JOIN_PAUSE_MS);
 	}
 
+	/**
+	 * Lyrics have just been transcribed. A join that came too early, before the dictionary or the transcription, runs now;
+	 * nothing else does, so an edit to Lyrics still starts no join of its own.
+	 */
+	retry(): void {
+		const doc = this.#deps?.doc();
+		if (doc && this.#owed === `${doc.id}|${doc.publishedPoem}|${doc.inputText}`) this.schedule();
+	}
+
 	run(): void {
 		const deps = this.#deps;
 		if (!deps) return;
@@ -115,34 +138,64 @@ export class PoemJoin {
 		const poem = doc.publishedPoem;
 		if (doc.readOnly || poem.trim() === '') return;
 		const state = deps.state();
-		if (!state || !state.ready) return;
 		const lyrics = doc.inputText;
 		const sig = `${doc.id}|${poem}|${lyrics}`;
-		if (sig === this.#last || this.#suppressed.has(`${doc.id}|${poem}`)) return;
-		this.#last = sig;
+		if (!state || sig === this.#last || this.#suppressed.has(`${doc.id}|${poem}`)) return;
+		this.#owed = sig;
+		if (!state.ready) return;
 		const { map, failure } = tokenMapReport(state.lines, lyrics);
 		if (!map) {
 			this.#say(failure ? describeFailure(failure) : 'the transcription of Lyrics does not line up with its words, so nothing is joined');
 			return;
 		}
+		this.#owed = '';
+		this.#last = sig;
 		const tokens = tokenize(lyrics);
 		const runs = buildRuns(state.events, state.pairings, map, state.unreadBars, tokens.length);
 		const mine = this.#applied && this.#applied.songId === doc.id && this.#applied.key === wordKey(lyrics) ? new Set(this.#applied.marks.map((m) => m.token)) : new Set<number>();
-		const input: JoinInput = {
-			lyrics,
+		const by = byFromScan(lyrics, state.scanText, mine);
+		const slotsOf = deps.slotsOf ?? slotsFor;
+		// The words the scan read in pieces come first: every tier after them compares word with word.
+		const isWord = deps.isWord ?? joinIsWord;
+		const pieces = joinPieces({ lyrics, poem, by, slotsOf });
+		const place = (index: readonly number[], text: string) => (token: number): number => index[token] ?? (token < 0 ? token : token - index.length + tokenize(text).length);
+		const fromPieces = place(pieces.newIndex, pieces.text);
+		const whole = new Map(pieces.joined.map((j) => [j.token, j]));
+		const printed = new Map(pieces.newIndex.map((to, from) => [to, from]));
+		const mended = mendStretches({
+			lyrics: pieces.text,
 			poem,
-			by: byFromScan(lyrics, state.scanText, mine),
-			slotsOf: deps.slotsOf ?? slotsFor,
-			isWord: deps.isWord ?? joinIsWord,
-			runs: runs.runs,
+			by: (i) => (whole.has(i) ? 'poem' : by(printed.get(i) ?? i)),
+			slotsOf,
+			isWord,
+			runs: runs.runs.map((r) => ({ ...r, afterWord: fromPieces(r.afterWord), beforeWord: fromPieces(r.beforeWord) })),
+		});
+		// Both passes as one: the joined words of the first moved to where the second left them.
+		const pieced = {
+			text: mended.text,
+			joined: [...pieces.joined.map((j) => ({ ...j, token: mended.newIndex[j.token] })), ...mended.joined].sort((a, b) => a.token - b.token),
+			newIndex: pieces.newIndex.map((i) => mended.newIndex[i]),
+		};
+		const oldIndex = new Map(pieced.newIndex.map((to, from) => [to, from]));
+		const rejoined = new Set(pieced.joined.map((j) => j.token));
+		const moved = place(pieced.newIndex, pieced.text);
+		const input: JoinInput = {
+			lyrics: pieced.text,
+			poem,
+			by: (i) => (rejoined.has(i) ? 'poem' : by(oldIndex.get(i) ?? i)),
+			slotsOf,
+			isWord,
+			runs: runs.runs.map((r) => ({ ...r, afterWord: moved(r.afterWord), beforeWord: moved(r.beforeWord) })),
 		};
 		const plan = planJoin(input);
+		// Each joined word is one more repair: it is written, marked, counted, and reverted as they are.
+		plan.proposals.push(...pieced.joined.map((j) => ({ kind: 'repair' as const, lyricsToken: j.token, poemToken: j.poemToken, from: j.was, to: j.to })));
 		const applied = applyProposals(input, plan);
 		const check = crossCheck(input, plan);
 		this.#plan = { songId: doc.id, lyrics, input, result: plan };
 		const count = (kind: string): number => plan.proposals.filter((p) => p.kind === kind).length;
 		const offers = plan.proposals.filter((p) => p.kind === 'offer');
-		const say = `${count('repair')} repaired, ${count('fill')} filled, ${count('keep-composer')} kept as the composer's, ${offers.length} offered (${[...new Set(offers.map((o) => (o.kind === 'offer' ? o.why : '')))].join(', ') || 'none'}), ${runs.runs.length} run(s) of notes with no word, ${runs.unmapped} syllable(s) not placed, ${plan.dropped.repair + plan.dropped.fill} dropped by the one-vowel check, ${check.fault} fault(s) on the second pass`;
+		const say = `${count('repair')} repaired (${pieced.joined.length} from pieces), ${count('fill')} filled, ${count('keep-composer')} kept as the composer's, ${offers.length} offered (${[...new Set(offers.map((o) => (o.kind === 'offer' ? o.why : '')))].join(', ') || 'none'}), ${runs.runs.length} run(s) of notes with no word, ${runs.unmapped} syllable(s) not placed, ${plan.dropped.repair + plan.dropped.fill} dropped by the one-vowel check, ${check.fault} fault(s) on the second pass`;
 		this.#say(say);
 		if (applied.text === lyrics || applied.written.length === 0) return;
 		const syllables = plan.proposals.reduce((n, p) => n + (p.kind === 'fill' ? p.slots : p.kind === 'repair' ? (deps.slotsOf ?? slotsFor)([p.to]).length : 0), 0);
@@ -154,11 +207,19 @@ export class PoemJoin {
 			const t = after.findIndex((x) => x.start <= w.start && x.end >= w.end);
 			if (t >= 0) wasOf.set(t, w.was);
 		}
-		this.#applied = { songId: doc.id, before: lyrics, key: wordKey(applied.text), marks: marked.map((token) => ({ token, was: wasOf.get(token) ?? '' })), syllables, words: marked.length };
-		this.#last = `${doc.id}|${poem}|${applied.text}`;
-		deps.setLyrics(applied.text);
+		const text = inPoemLines(lyrics, applied.text, poem);
+		this.#applied = { songId: doc.id, before: lyrics, key: wordKey(text), marks: marked.map((token) => ({ token, was: wasOf.get(token) ?? '' })), syllables, words: marked.length };
+		this.#last = `${doc.id}|${poem}|${text}`;
+		const before = this.#placed();
+		deps.setLyrics(text);
+		const filled = plan.proposals.reduce((n, p) => n + (p.kind === 'fill' ? p.slots : 0), 0);
 		const fills = plan.proposals.flatMap((p) => (p.kind === 'fill' ? [runs.runs.find((r) => r.id === p.run)?.bars] : []));
-		this.#checkSeated(applied.text, marked, syllables, `bar${fills.length === 1 ? '' : 's'} ${fills.map((b) => (b ? (b[0] === b[1] ? `${b[0]}` : `${b[0]} to ${b[1]}`) : '?')).join(', ') || 'repairs only'}`);
+		this.#checkSeated(text, marked, syllables, `bar${fills.length === 1 ? '' : 's'} ${fills.map((b) => (b ? (b[0] === b[1] ? `${b[0]}` : `${b[0]} to ${b[1]}`) : '?')).join(', ') || 'repairs only'}`, before + filled);
+	}
+
+	/** How many syllables have a note now. */
+	#placed(): number {
+		return Object.values(this.#deps?.state()?.pairings ?? {}).filter((p) => p.kind === 'syllable').length;
 	}
 
 	/**
@@ -185,13 +246,15 @@ export class PoemJoin {
 	 * is reverted, as Revert does, and one console line names the bar(s); WHEN IT CANNOT COUNT it keeps the join and says so.
 	 * Returns false only where it reverted.
 	 */
-	#checkSeated(lyrics: string, written: readonly number[], expected: number, where: string): boolean {
+	#checkSeated(lyrics: string, written: readonly number[], expected: number, where: string, kept = Infinity): boolean {
 		const seated = this.#seated(lyrics, written);
 		if (seated === null) {
 			this.#say(`not checked (${where}): the transcription had not caught up with the Lyrics, so the seats were not counted`);
 			return true;
 		}
 		if (seated >= expected) return true;
+		// A piece the scan itself had left without a note is still without one: the song has every seat it had, and the fills'.
+		if (this.#placed() >= kept) return true;
 		this.revert();
 		this.#say(`reverted (${where}): ${expected} syllable(s) written, ${seated} seated, a note was left blank`);
 		return false;
@@ -231,7 +294,7 @@ export class PoemJoin {
 		const plan = this.#plan;
 		if (!plan || plan.songId !== songId || plan.lyrics !== lyrics) return null;
 		for (const p of plan.result.proposals) {
-			if (p.kind !== 'offer' || !p.run || p.poemFrom === undefined || p.poemTo === undefined || p.why === 'no-poem') continue;
+			if (p.kind !== 'offer' || !p.run || p.poemFrom === undefined || p.poemTo === undefined || p.why === 'no-poem' || p.why === 'vowel') continue;
 			const run = plan.input.runs?.find((r) => r.id === p.run);
 			if (run && bar >= run.bars[0] && bar <= run.bars[1] && !Number.isNaN(run.afterWord) && !Number.isNaN(run.beforeWord)) return { run, poemFrom: p.poemFrom, poemTo: p.poemTo };
 		}
@@ -248,7 +311,7 @@ export class PoemJoin {
 	 * "Fill from the poem" on a bar (amendment 9): ONE tap inserts the poem's words between the run's two paired neighbours into
 	 * Lyrics at that place, marked. The existing reseat seats them on the open notes in order (`score/reseat.ts`); words past the
 	 * last open note stay in Lyrics unseated, as stage 3 item 5 does, and the bar stays in the banner until she places them. It
-	 * applies even where the count rule refused the run: she asked. The receipt and Revert cover it with the rest of the join.
+	 * applies even where the count rule refused the run: she asked. A run the one-vowel check refused is never offered (`CONTRACT.md` 0.1). The receipt and Revert cover it with the rest of the join.
 	 */
 	fillBar(bar: number): boolean {
 		const deps = this.#deps;

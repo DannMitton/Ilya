@@ -17,7 +17,7 @@ const DATA_DIR = join(__dirname, '../../static/data');
 
 beforeAll(() => {
 	const dictionary: Record<string, any> = {};
-	for (const file of ['dictionary.39ef7113-a.json', 'dictionary.39ef7113-b.json'])
+	for (const file of ['dictionary.83709634-a.json', 'dictionary.83709634-b.json'])
 		for (const line of readFileSync(join(DATA_DIR, file), 'utf8').split(/\r?\n/)) {
 			if (!line.trim()) continue;
 			try {
@@ -87,7 +87,7 @@ describe('the rhyme reading through processText', () => {
 	it('the ё toggle switches the restored ё back to е, which does not match', () => {
 		const toggles = new Map<string, YoToggle>([['1-0-3', { source: 'user-override' } as YoToggle]]);
 		const toggled = processText('глубокой\nдалекий', { yoToggles: toggles });
-		expect(ipa(toggled, 1, 0)).toBe('dɑ ˈlʲe kɨj');
+		expect(ipa(toggled, 1, 0)).toBe('dɑ ˈlʲɛ kɨj'); // [ɛ]: the к of the Stage -кий is hard (Dann, 2026-11-19)
 	});
 
 	it('the user\'s stress override on the partner is honoured', () => {

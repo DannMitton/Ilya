@@ -19,6 +19,8 @@ import type { ExtenderArm } from './underlay-extender';
 import { chooseLook, scoreLook, type LookRead } from './underlay-choose';
 import { LOOKS, type Look } from './underlay-looks';
 import { seatPage, type LookReport, type PageLayout, type ReadUnderlay, type RowLayout, type Seams, type SystemWords, type UnderlayPage, type UnderlayStats, type WordBox } from './underlay-page';
+import { rowsFromPrint } from './printed-rows';
+import type { PrintedWord } from '../reader/printed-words';
 import { dashLines } from './underlay-dash-join';
 
 export interface UnderlayParts<Row> {
@@ -31,6 +33,8 @@ export interface UnderlayParts<Row> {
 	looks?(image: Blob, musicXml: string, staves: readonly StaffBoxLike[], wants: { system: number; looks: Look[] }[]): Promise<{ system: number; look: Look; rows: Row[]; layoutRows: RowLayout[] }[]>;
 	/** The reader: the word boxes of one framed row. */
 	recognize(row: Row): Promise<WordBox[]>;
+	/** The words the PDF holds as text for this page (`reader/printed-words.ts`); absent or empty, the reader's words stand. */
+	printed?(image: Blob): readonly PrintedWord[];
 	/** The dictionary and the engine, once they are ready; rejects where they are not. */
 	seams(): Promise<Seams>;
 	now?: () => number;
@@ -109,6 +113,11 @@ function vowelBoxesLine(stats: UnderlayStats): string {
 	return `; vowel boxes: ${placed} placed by the vowel's ink, fallbacks to the letter share: ${fallbackNoMatch} token(s) whose letter boxes did not match, ${fallbackNoVowel} piece(s) with no vowel`;
 }
 
+/** «; vowels put right: быющемся>бьющемся (system 3)»: each letter the dictionary and the count of notes agreed on (`misread-vowels.ts`); nothing where none was. */
+function vowelsPutRight(stats: UnderlayStats): string {
+	return stats.letterRepairs.length ? `; vowels put right: ${stats.letterRepairs.map((r) => `${r.from}>${r.to} (system ${r.system})`).join(', ')}` : '';
+}
+
 export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay {
 	const now = parts.now ?? (() => performance.now());
 	return async (image, musicXml, staves) => {
@@ -119,11 +128,14 @@ export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay
 			prepared = { rows: made.rows.length, ms: Math.round(made.ms) };
 			stage = 'the reader';
 			const t1 = now();
-			const reads: WordBox[][] = [];
-			for (const row of made.rows) reads.push(await parts.recognize(row));
+			const printed = parts.printed?.(image) ?? [];
+			const read: WordBox[][] = [];
+			for (const row of made.rows) read.push(await parts.recognize(row));
+			const layoutRows = made.layout.systems.flatMap((s) => s.rows).sort((a, b) => a.id - b.id);
 			const t2 = now();
 			stage = 'the dictionary';
 			const seams = await parts.seams();
+			const reads = rowsFromPrint(layoutRows, read, printed, seams.isWord);
 			stage = 'the seating';
 			const options = { extenderArm: parts.arm?.() ?? 'off' } as const;
 			let seated = seatPage(made.layout, reads, seams, options);
@@ -145,7 +157,7 @@ export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay
 						const t4 = now();
 						const read: WordBox[][] = [];
 						for (const row of g.rows) read.push(await parts.recognize(row));
-						candidates.push({ look: g.look, layoutRows: g.layoutRows, reads: read, ms: Math.round(now() - t4) });
+						candidates.push({ look: g.look, layoutRows: g.layoutRows, reads: rowsFromPrint(g.layoutRows, read, printed, seams.isWord), ms: Math.round(now() - t4) });
 					}
 					const best = chooseLook(candidates, seams);
 					for (const [i, c] of candidates.entries()) {
@@ -171,7 +183,7 @@ export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay
 			}
 			const ms = { prepare: Math.round(made.ms), read: Math.round(t2 - t1), seat: Math.round(now() - t2) - lookMs, ...(looks ? { look: lookMs } : {}) };
 			const page: UnderlayPage = { ...seated, ms, ...(looks ? { looks } : {}) };
-			console.info(`[omr] underlay: page read in ${((ms.prepare + ms.read + ms.seat) / 1000).toFixed(1)} s (worker ${ms.prepare} ms, reader ${ms.read} ms, seating ${ms.seat} ms): ${seated.stats.rows} rows in ${seated.stats.systems} systems, ${seated.stats.seated} syllables seated, ${seated.stats.unseated} unseated${seated.stats.fallback ? `; the dictionary-sewing fallback seated ${seated.stats.fallback} system(s)` : ''}${counted(seated.stats)}${extenderLine(seated.stats, parts.arm?.() ?? 'off')}${skippedLine(seated.stats)}${vowelBoxesLine(seated.stats)}${looksLine(looks, lookMs)}${tookNone(seated.systems)}`);
+			console.info(`[omr] underlay: page read in ${((ms.prepare + ms.read + ms.seat) / 1000).toFixed(1)} s (worker ${ms.prepare} ms, reader ${ms.read} ms, seating ${ms.seat} ms): ${seated.stats.rows} rows in ${seated.stats.systems} systems, ${seated.stats.seated} syllables seated, ${seated.stats.unseated} unseated${seated.stats.fallback ? `; the dictionary-sewing fallback seated ${seated.stats.fallback} system(s)` : ''}${counted(seated.stats)}${extenderLine(seated.stats, parts.arm?.() ?? 'off')}${skippedLine(seated.stats)}${vowelBoxesLine(seated.stats)}${vowelsPutRight(seated.stats)}${looksLine(looks, lookMs)}${tookNone(seated.systems)}`);
 			// Every long dash of the seated rows, judged, and those the dictionary alone refused (lane 105): read by the desk, never by a rule.
 			for (const line of dashLines(seated.stats.longDashes?.entries ?? [], seated.stats.longDashes?.runs ?? [])) console.info(line);
 			return page;

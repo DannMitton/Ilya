@@ -16,7 +16,7 @@
 import type { KeptSystem } from './kept-bands';
 
 /** The `version` of the installed `homr-web` package. */
-export const HOMR_WEB_VERSION = '0.2.0-ilya.12';
+export const HOMR_WEB_VERSION = '0.2.0-ilya.13';
 
 /** The model `createRecognizer` is asked for (`homr-reader.ts`). */
 export const OMR_MODEL = '465';
@@ -52,19 +52,32 @@ export const OMR_MODEL = '465';
  * current under `underlay@5`) is read again once. RULED by Dann 2026-11-11 23:37. `underlay@7` is lane 105: a long dash between two
  * syllables joins the word where the print and the dictionary both witness it (`underlay-dash-join.ts`), a tie going to the joined word
  * (DESK RULING 2026-12-04; `underlay@7` had not shipped, so it was kept); a reading kept as `underlay@6` is read again once.
+ * `underlay@8` is N.204, row K-B1: no syllable is glued to its neighbour, and a misread letter is put right where that is certain
+ * (`misread-vowels.ts`); a reading kept as `underlay@7` is read again once. `underlay@9` is lane 188: a photograph's page is levelled, its bands follow
+ * the staff (`underlay-photo.ts`), syllables are joined where the hyphen was misread (`underlay-gap-join.ts`), and a printed natural homr missed
+ * is written (`natural-signs.ts`), so a reading kept as `underlay@8`, most of all a photograph's, is read again once.
  */
-export const UNDERLAY_READER = 'underlay@7';
+export const UNDERLAY_READER = 'underlay@9';
 
 /**
  * The page a photograph becomes before it is read (`toGreyscalePng`, `reader/page-image.ts`). `ink@1` is lane 176: a photograph is
  * turned upright from its staff lines (`reader/page-orientation.ts`), and its long side is capped at 2,400 pixels. The band strip is cut
  * from the page as it is drawn NOW, so a reading kept from the unturned page would point at the wrong place on it: a reading kept
  * before `ink@1` is read again once. Lane 175's reader bump (`0.2.0-ilya.8`) spends the same re-read where both ship together.
+ * `ink@2` is a typeset PDF's page, drawn with every sign of its fonts in every browser (`reader/page-pdf.ts`, `reader/pdf-fonts-drawn.ts`): a
+ * browser without `Math.sumPrecise` had left them out, so a reading kept as `ink@1` is read again once. It is also
+ * the page's words, taken from the PDF's own text (`reader/printed-words.ts`).
  */
-export const PAGE_INK = 'ink@1';
+export const PAGE_INK = 'ink@2';
 
-/** What a kept reading is stamped with: the homr reader, the underlay reader, and the page ink together (`homr-web@V/model+underlay@N+ink@N`). */
-export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}`;
+/**
+ * How a bar that does not add up is settled before the reading is kept (`join-pages.ts`). `bars@1` is lane 195: a metre change the piano's
+ * staves show, a duplet by the mark over it, a sign read as a note, and a missed dot. A reading kept before it is read again once.
+ */
+export const BAR_READER = 'bars@1';
+
+/** What a kept reading is stamped with: the homr reader, the underlay reader, the page ink, and the bar reader together (`homr-web@V/model+underlay@N+ink@N+bars@N`). */
+export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`;
 
 /** A scan's reading, kept with the song: homr's joined MusicXML and the reader that made it. */
 export interface KeptReading {

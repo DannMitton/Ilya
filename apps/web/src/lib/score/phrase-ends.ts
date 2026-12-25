@@ -25,9 +25,8 @@
  * Reads `parsed.vocalLine` directly; the score package is unchanged.
  */
 import type { ParsedScore, VocalLineEvent } from '@ilya/score-parser';
+import { VOWEL_LETTER } from '@ilya/dictionary';
 import type { PairingMap } from './pairings';
-
-const HAS_VOWEL = /[аеёиоуыэюяѣіѵ]/i;
 
 function endsPhrase(ev: VocalLineEvent): boolean {
 	if (ev.type === 'rest') return true;
@@ -69,7 +68,7 @@ export function musicPhraseEnds(
 		const mine = span.get(a.key);
 		if (!mine) return;
 		let next = i + 1;
-		while (next < flat.length && !HAS_VOWEL.test(flat[next].word)) next++;
+		while (next < flat.length && !VOWEL_LETTER.test(flat[next].word)) next++;
 		const theirs = next < flat.length ? span.get(flat[next].key) : undefined;
 		if (!theirs || theirs.first <= mine.last) return;
 		out.set(a.key, events.slice(mine.last, theirs.first).some(endsPhrase));
