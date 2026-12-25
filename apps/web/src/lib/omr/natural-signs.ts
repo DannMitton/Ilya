@@ -20,6 +20,7 @@
  *
  * Pure. The page is `levelPage`'s, so ink is told from paper by one grey.
  */
+import { firstPartSpan, firstPartText } from './first-part';
 import { linesAt, type Grey, type Staff } from './metre-windows';
 
 /** The sign's measures, in staff spaces, but for the shares. */
@@ -64,13 +65,10 @@ export interface PitchedNote {
 
 /** The pitched notes of the first part, each with the clef in force on its first staff. */
 export function pitchedNotes(musicXml: string): PitchedNote[] {
-	const start = musicXml.search(/<part(?=[\s>])/);
-	if (start < 0) return [];
-	const end = musicXml.indexOf('</part>', start);
 	const out: PitchedNote[] = [];
 	let bottom = CLEF_STEP.G - 2;
 	let ordinal = -1;
-	for (const m of musicXml.slice(start, end < 0 ? undefined : end).matchAll(/<clef(?=[\s>])[^>]*>[\s\S]*?<\/clef>|<note(?=[\s>])[^>]*>[\s\S]*?<\/note>/g)) {
+	for (const m of firstPartText(musicXml).matchAll(/<clef(?=[\s>])[^>]*>[\s\S]*?<\/clef>|<note(?=[\s>])[^>]*>[\s\S]*?<\/note>/g)) {
 		if (m[0].startsWith('<clef')) {
 			const sign = /<sign>(\w)<\/sign>/.exec(m[0])?.[1] ?? 'G';
 			const line = Number(/<line>(\d)<\/line>/.exec(m[0])?.[1] ?? (sign === 'F' ? 4 : sign === 'C' ? 3 : 2));
@@ -162,15 +160,13 @@ const TIED_ON = /<tie\s[^>]*type="stop"/;
  * they are tied into. A note with no `<alter>` is left as it is. Nothing else changes.
  */
 export function writeNaturals(musicXml: string, ordinals: readonly number[]): string {
-	const start = musicXml.search(/<part(?=[\s>])/);
-	if (ordinals.length === 0 || start < 0) return musicXml;
-	const end = musicXml.indexOf('</part>', start);
-	const stop = end < 0 ? musicXml.length : end;
+	const span = firstPartSpan(musicXml);
+	if (ordinals.length === 0 || !span) return musicXml;
 	const wanted = new Set(ordinals);
 	const nameOf = (note: string) => `${/<step>(.)<\/step>/.exec(note)?.[1]}${/<octave>(-?\d+)<\/octave>/.exec(note)?.[1]}`;
 	let ordinal = -1;
 	let carried: string | null = null;
-	const part = musicXml.slice(start, stop).replace(NOTE, (note) => {
+	const part = musicXml.slice(span.from, span.to).replace(NOTE, (note) => {
 		ordinal++;
 		const tied = carried !== null && TIED_ON.test(note) && nameOf(note) === carried;
 		if (!wanted.has(ordinal) && !tied) {
@@ -180,5 +176,5 @@ export function writeNaturals(musicXml: string, ordinals: readonly number[]): st
 		carried = nameOf(note);
 		return note.replace(ALTER, '');
 	});
-	return musicXml.slice(0, start) + part + musicXml.slice(stop);
+	return musicXml.slice(0, span.from) + part + musicXml.slice(span.to);
 }

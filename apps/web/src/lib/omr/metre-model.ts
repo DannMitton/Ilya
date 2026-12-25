@@ -13,6 +13,7 @@
  * The network runs on WebAssembly in the page's own thread: it is small,
  * and WebGPU is homr's while a scan is read.
  */
+import { firstPartText } from './first-part';
 import { decide, readWindow, type Classify, type MetreSettings, type ShapeReference, type Verdict, CLASSES, CROP, FEAT } from './metre-reader';
 import { bandOf, inkLevels, isCourtesyPlace, placesOf, staffIn, windowsOf, type Grey, type MetreWindow, type Staff, type StaffBoxLike } from './metre-windows';
 import { placeOf } from './join-pages';
@@ -89,10 +90,10 @@ export function loadMetreNet(fetcher: typeof fetch = fetch): Promise<MetreNet> {
 
 /**
  * The voice's staves on a page: the boxes nearest the notes and rests of the
- * first part, the part Ilya sings from (`join-pages.ts`, `firstPart`).
+ * first part, the part Ilya sings from (`first-part.ts`).
  */
 export function voiceBoxes(musicXml: string, staves: readonly StaffBoxLike[], height: number): number[] {
-	const part = /<part\b[^>]*>([\s\S]*?)<\/part>/.exec(musicXml)?.[1] ?? '';
+	const part = firstPartText(musicXml);
 	const held = new Set<number>();
 	for (const note of part.match(/<note\b[\s\S]*?<\/note>/g) ?? []) {
 		const at = placeOf(note);
