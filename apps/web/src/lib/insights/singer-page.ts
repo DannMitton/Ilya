@@ -8,7 +8,6 @@
  * and draws what these functions return, so every gate here has a test.
  */
 import {
-	barNumberOf,
 	aggregatePhonation,
 	fractionToNumber,
 	pitchToMidi,
@@ -24,6 +23,7 @@ import type { InsightsModel } from './insights';
 import type { NoteFacts } from './comments';
 import { VOWELS } from '$lib/voice/engine/types';
 import type { VowelForEvent } from '@ilya/score-parser';
+import { barNamer, type BarName } from './bar-name';
 
 // ── The thresholds, each in one place ────────────────────────────────
 
@@ -107,7 +107,7 @@ export interface NamedNote {
 export function longestAboveSecondo(
 	facts: readonly NoteFacts[] | null,
 	score: ParsedScore,
-	barTag: (bar: string, index: number) => string = (bar) => bar,
+	barName: BarName = barNamer(score),
 ): (NamedNote & { seconds: number }) | null {
 	if (!facts) return null;
 	let best: NoteFacts | null = null;
@@ -121,7 +121,7 @@ export function longestAboveSecondo(
 	if (!ev?.pitch) return null;
 	return {
 		eventId: ev.id,
-		measure: barTag(barNumberOf(score, best.note.measureIndex), best.note.measureIndex),
+		measure: barName(best.note.measureIndex),
 		pitch: ev.pitch,
 		vowel: best.note.vowel ?? '',
 		seconds: best.chainSeconds,
@@ -133,7 +133,7 @@ export function firstOutsideRange(
 	score: ParsedScore,
 	profile: VoiceProfileSnapshot,
 	vowelOf?: VowelForEvent,
-	barTag: (bar: string, index: number) => string = (bar) => bar,
+	barName: BarName = barNamer(score),
 ): (NamedNote & { direction: 'above' | 'below' }) | null {
 	if (!profile.range) return null;
 	const low = pitchToMidi(profile.range.lowest);
@@ -153,7 +153,7 @@ export function firstOutsideRange(
 			if (m >= low && m <= high) continue;
 			return {
 				eventId: ev.id,
-				measure: barTag(barNumberOf(score, ev.measureIndex), ev.measureIndex),
+				measure: barName(ev.measureIndex),
 				pitch,
 				vowel: vowelOf?.(ev) ?? '',
 				direction: m > high ? 'above' : 'below',

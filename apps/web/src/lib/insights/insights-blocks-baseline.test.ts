@@ -68,6 +68,7 @@ import { formatSeconds, formatSecondsFine, secondsPerQuaver } from './seconds';
 import { printsNoFindingsLine, verdictLine } from './verdict';
 import type { PhonationSection } from './phonation-section';
 import { cycleDoseSplit } from './singing-measures';
+import { barNamer } from './bar-name';
 import { firstOutsideRange, longestAboveSecondo, vowelTurns } from './singer-page';
 import { suggestKeys } from './key-suggest';
 import { keyWords } from './key-lines';
@@ -131,12 +132,13 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	const analysisScore = sung.analysisScore;
 	const vowelResolver = sung.vowelResolver;
 	const verses = verseBars(sung.render, language);
+	const barName = barNamer(analysisScore, verses.tag);
 	const analyzed = resolveAdvice(analyzeScore(analysisScore, adapted.snapshot, vowelResolver));
 	const placeholders = placeholderVowels(analyzed);
 	const watchList = sungWatchList(sung, analyzed, adapted.snapshot);
 	const measured = adapted.completeness.formants;
 	const model = measured
-		? buildInsights({ analysisScore, profile: adapted.snapshot, watchList, barTag: verses.tag, vowelForEvent: vowelResolver, analyzed, readingScore: sung.score })
+		? buildInsights({ analysisScore, profile: adapted.snapshot, watchList, barName, vowelForEvent: vowelResolver, analyzed, readingScore: sung.score })
 		: null;
 
 	const typed = adapted.completeness.range || adapted.completeness.tessitura || adapted.completeness.passaggio;
@@ -161,7 +163,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 		voiceType,
 		score: analysisScore,
 		language,
-		barOf: (k) => verses.tag(analysisScore.measures[k]?.number || String(k + 1), k),
+		barOf: barName,
 		placeholders,
 		generic: adapted.generic,
 		keep: (c) => !c.treble && speaks(c),
@@ -178,7 +180,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 		pitchOf: (id) => pitchById.get(id),
 	});
 	const P = (p: NonNullable<ParsedScore['vocalLine'][number]['pitch']>) => pitchName(p, language);
-	const commentBar = (r: RenderedComment) => verses.tag(analysisScore.measures[r.comment.measureIndex]?.number || String(r.comment.measureIndex + 1), r.comment.measureIndex);
+	const commentBar = (r: RenderedComment) => barName(r.comment.measureIndex);
 	const commentPitch = (r: RenderedComment) => {
 		const p = analysisScore.vocalLine.find((e) => e.id === r.comment.eventId)?.pitch;
 		return p ? P(p) : '';
@@ -195,7 +197,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	const verdict = verdictLine(model, false);
 	const noneFlagged = model.findings.length === 0 && printsNoFindingsLine(model.verdict);
 	const facts = noteFacts(commentNotes, adapted.snapshot);
-	const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType, facts, vowelForEvent: vowelResolver, intake: undefined, verses });
+	const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType, facts, vowelForEvent: vowelResolver, intake: undefined, verses, barName });
 	// No key ruler in this chain, so no stop: the pane's callback then answers `{}`.
 	const keys = found && keyWords(found, () => ({}), language, undefined);
 	const pricing = secondsPerQuaver(analysisScore);
@@ -210,8 +212,8 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 			profile: adapted.snapshot,
 			verdict,
 			noneFlagged,
-			held: longestAboveSecondo(facts, analysisScore, verses.tag),
-			outside: firstOutsideRange(analysisScore, adapted.snapshot, vowelResolver, verses.tag),
+			held: longestAboveSecondo(facts, analysisScore, barName),
+			outside: firstOutsideRange(analysisScore, adapted.snapshot, vowelResolver, barName),
 			keys,
 			comments: shown,
 			more,

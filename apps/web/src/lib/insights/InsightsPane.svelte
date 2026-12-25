@@ -26,6 +26,7 @@
 	 * moments here are the marks the score page draws.
 	 */
 	import { flushSync, tick, untrack } from 'svelte';
+	import { barNamer } from './bar-name';
 	import { fill, fillMarks } from '$lib/phrasing';
 	import TitleHeader from '$lib/components/Paper/TitleHeader.svelte';
 	import RunningHeader from '$lib/components/Paper/RunningHeader.svelte';
@@ -42,7 +43,7 @@
 	import { type Vowel, type CalibratedFormant, type VoiceCharacteristics } from '$lib/voice/engine/types';
 	import type { IngestedScore } from '$lib/score/ingestion/ingest';
 	import {
-		barNumberOf, analyzeScore,
+		analyzeScore,
 		noteConditions,
 		keyAfterTransposition,
 		pitchToMidi,
@@ -173,6 +174,7 @@
 	const analysisScore = $derived(sung?.analysisScore ?? null);
 	const vowelResolver = $derived(sung?.vowelResolver ?? null);
 	const verses = $derived(verseBars(sung?.render, language)); // a later pass's bar names its verse, « %m · couplet %v »
+	const barName = $derived(barNamer(analysisScore, verses.tag));
 	const analyzed = $derived(sung ? resolveAdvice(analyzeScore(sung.analysisScore, adapted.snapshot, sung.vowelResolver)) : null);
 	// QUEUE row 69: the vowels the page rests on that the singer never sampled.
 	const placeholders = $derived(placeholderVowels(analyzed));
@@ -189,7 +191,7 @@
 					analysisScore,
 					profile: adapted.snapshot,
 					watchList,
-					barTag: verses.tag,
+					barName,
 					...(vowelResolver ? { vowelForEvent: vowelResolver, analyzed, ...(sung ? { readingScore: sung.score } : {}) } : {}),
 				})
 			: null,
@@ -211,7 +213,7 @@
 	/* Lane 120: the comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
 	const commentRun = $derived(
 		commentNotes && analysisScore
-			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, score: analysisScore, language, barOf: (k) => verses.tag(barNumberOf(analysisScore, k), k), placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
+			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, score: analysisScore, language, barOf: barName, placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
 			: null,
 	);
 	const commentSelection = $derived(commentRun?.selection ?? null);
@@ -241,7 +243,7 @@
 
 	/** The printed bar a comment sits in. */
 	function commentBar(r: RenderedComment): string {
-		return verses.tag(barNumberOf(analysisScore, r.comment.measureIndex), r.comment.measureIndex);
+		return barName(r.comment.measureIndex);
 	}
 
 	// ── The identity head (composed in `identity.ts`, voice type slice A) ──
@@ -290,7 +292,7 @@
 	   octave reading, so every move is from the key INSIGHTS reads; the lines name the key it lands in by the ruler's own naming. */
 	const keys = $derived.by((): KeyWords | null => {
 		if (!model || !analysisScore) return null;
-		const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType: voiceType?.voiceType, facts, vowelForEvent: vowelResolver ?? undefined, intake, verses });
+		const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType: voiceType?.voiceType, facts, vowelForEvent: vowelResolver ?? undefined, intake, verses, barName });
 		const source = analysisScore.keySignatures[0]?.signature;
 		return found && keyWords(found, (semitones) => {
 			// A source with no mode moves by interval (walk 5): the signature moves alike in either mode, so read it as major for the fifths alone.
@@ -313,8 +315,8 @@
 				verdict,
 				noneFlagged,
 				transposed: !!keyRuler?.header(language),
-				held: longestAboveSecondo(facts, analysisScore, verses.tag),
-				outside: firstOutsideRange(analysisScore, adapted.snapshot, vowelResolver ?? undefined, verses.tag),
+				held: longestAboveSecondo(facts, analysisScore, barName),
+				outside: firstOutsideRange(analysisScore, adapted.snapshot, vowelResolver ?? undefined, barName),
 				keys,
 				comments: renderedComments.shown,
 				more: renderedComments.more, folded: renderedComments.folded,

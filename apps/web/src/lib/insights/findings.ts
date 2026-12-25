@@ -3,6 +3,7 @@
  * how much singing each one covers.
  */
 import { soundingFromNotation, fractionToNumber, type ParsedScore, type Pitch, type VocalLineEvent } from '@ilya/score-parser';
+import { barNamer, type BarName } from './bar-name';
 import type { WatchEntry, WatchKind, WatchList, WatchTransposition } from '$lib/analysis/watchlist';
 import type { SecondsFigure } from './seconds';
 
@@ -51,7 +52,7 @@ function hazardKey(e: WatchEntry): string {
  * own severity order. Hazards sort by their summed mass, and a tie keeps the
  * order of their first appearance in the watch list.
  */
-export function groupFindings(watchList: WatchList | null, analysisScore: ParsedScore, barTag?: (bar: string, measureIndex: number) => string): Finding[] {
+export function groupFindings(watchList: WatchList | null, analysisScore: ParsedScore, barName: BarName = barNamer(analysisScore)): Finding[] {
 	if (!watchList || watchList.entries.length === 0) return [];
 
 	const massById = new Map<string, number>();
@@ -87,7 +88,7 @@ export function groupFindings(watchList: WatchList | null, analysisScore: Parsed
 			kind: anchor.kinds[0],
 			...(anchor.rangeDirection ? { rangeDirection: anchor.rangeDirection } : {}),
 			...(anchor.timbreDirection ? { timbreDirection: anchor.timbreDirection } : {}),
-			measure: barTag ? barTag(anchor.bar, ev.measureIndex) : anchor.bar,
+			measure: barName(ev.measureIndex),
 			pitch: ev.pitch,
 			vowel: anchor.vowel,
 			...(anchor.word ? { word: anchor.word } : {}),

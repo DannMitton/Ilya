@@ -9,6 +9,7 @@
  * 4. THE BUDGET (DESK, answer 5b): the whoop note is outside it, as the GUIDE promises every ring a description
  *    (`GuideContent.svelte:407`); each other event note that prints on its own takes one of the comments' slots.
  */
+import type { BarName } from './bar-name';
 import { pitchToMidi as pitchMidi, type IntakeAnswers, type NoteCondition, type ParsedScore, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import type { Language } from '$lib/i18n';
 import { COMMENT_DEFAULTS, isTreble, noteComments, noteFacts, selectComments, type CommentsSelection, type NoteComment } from './comments';
@@ -26,7 +27,7 @@ export interface CommentsWithEventsInput {
 	score: ParsedScore;
 	language: Language;
 	/** The printed bar of a measure index. */
-	barOf: (measureIndex: number) => string;
+	barOf: BarName;
 	placeholders?: readonly string[];
 	generic?: boolean;
 	/** Which comments the page keeps (today: not treble, and spoken). */

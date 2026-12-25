@@ -31,6 +31,7 @@ import { barsNearPassaggio, groupFindings } from './findings';
 import { phonationSection } from './phonation-section';
 import { firstOutsideRange } from './singer-page';
 import { measureKey } from './key-suggest';
+import { barNamer } from './bar-name';
 import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
 
 const FIX = fileURLToPath(new URL('../../../../../packages/score-parser/src/fixtures/', import.meta.url));
@@ -145,22 +146,22 @@ describe('done-when 4: a later pass names its verse; place 1 and the counts do n
 	});
 	it('a finding on a later-pass event carries the tag; on a place-1 event, none', async () => {
 		const s = sungReading(await load('strophic-repeat.musicxml'), { openSyllabification: false });
-		const tag = verseBars(s.render, 'en').tag;
+		const barName = barNamer(s.analysisScore, verseBars(s.render, 'en').tag);
 		const entry = (eventId: string): WatchList => ({ entries: [{ eventId, tier: 1, kinds: ['range'], rangeDirection: 'above', bar: '6', vowel: 'o', density: 1 }] });
-		expect(groupFindings(entry('m5-1-4~v2'), s.analysisScore, tag)[0].measure).toBe('6 · verse 2');
-		expect(groupFindings(entry('m5-1-4'), s.analysisScore, tag)[0].measure).toBe('6');
+		expect(groupFindings(entry('m5-1-4~v2'), s.analysisScore, barName)[0].measure).toBe('6 · verse 2');
+		expect(groupFindings(entry('m5-1-4'), s.analysisScore, barName)[0].measure).toBe('6');
 	});
 	it('the first note outside the range, read in a later pass, names its verse', async () => {
 		const s = sungReading(await load('strophic-repeat.musicxml'), { openSyllabification: false });
-		const tag = verseBars(s.render, 'fr').tag;
+		const barName = barNamer(s.analysisScore, verseBars(s.render, 'fr').tag);
 		const laterOnly: ParsedScore = { ...s.analysisScore, vocalLine: s.analysisScore.vocalLine.filter((e) => e.id.includes('~v3')) };
-		expect(firstOutsideRange(laterOnly, VOICE, undefined, tag)?.measure).toBe('4 · couplet 3');
-		expect(firstOutsideRange(s.analysisScore, VOICE, undefined, tag)?.measure).toBe('4');
+		expect(firstOutsideRange(laterOnly, VOICE, undefined, barName)?.measure).toBe('4 · couplet 3');
+		expect(firstOutsideRange(s.analysisScore, VOICE, undefined, barName)?.measure).toBe('4');
 	});
 	it('a key passage stays inside one verse and names it once, on its last bar', async () => {
 		const s = sungReading(await load('strophic-repeat.musicxml'), { openSyllabification: false });
 		const verses = verseBars(s.render, 'en');
-		const k = measureKey({ score: s.analysisScore, profile: VOICE, facts: null, verses }, 0)!;
+		const k = measureKey({ score: s.analysisScore, profile: VOICE, facts: null, verses, barName: barNamer(s.analysisScore, verses.tag) }, 0)!;
 		const passages = k.above?.passages ?? [];
 		expect(passages.some((p) => p.to.endsWith(' · verse 2'))).toBe(true);
 		expect(passages.some((p) => p.to.endsWith(' · verse 3'))).toBe(true);

@@ -25,6 +25,7 @@
  */
 
 import { barNumberOf, aggregatePhonation, pachecoTessitura, pitchToMidi, type AnalyzedScore, type KeyChoice, type ParsedScore, type Pitch, type TessituraBasis, type VocalLineEvent, type VoiceProfileSnapshot, type VowelForEvent } from '@ilya/score-parser';
+import type { BarName } from './bar-name';
 import { bandStableUnderDoubt } from './tessitura-robust';
 import type { WatchList, WatchTransposition } from '$lib/analysis/watchlist';
 import { gateBand, gatedWatchList } from '$lib/analysis/gates';
@@ -121,8 +122,8 @@ export interface InsightsInputs {
 	analyzed?: AnalyzedScore | null;
 	/** The notated score, which arbitrates each bar's sounding length (`noteConditions`). */
 	readingScore?: ParsedScore;
-	/** A9: names a finding's bar by its verse in a later pass (`sung-reading.ts`, `verseBars`). Absent, the bar as printed. */
-	barTag?: (bar: string, measureIndex: number) => string;
+	/** How a finding names its bar. Absent, as printed. */
+	barName?: BarName;
 }
 
 function containment(measured: { low: number; high: number }, reference: { low: number; high: number }): Containment {
@@ -203,7 +204,7 @@ function tessituraRow(
 }
 
 /** Build page one's model from seams that already exist. Pure and deterministic. */
-export function buildInsights({ analysisScore, profile, watchList, vowelForEvent, analyzed, readingScore, barTag }: InsightsInputs): InsightsModel {
+export function buildInsights({ analysisScore, profile, watchList, vowelForEvent, analyzed, readingScore, barName }: InsightsInputs): InsightsModel {
 	const line = pitched(analysisScore);
 	const range = rangeRow(line, profile, (analysisScore.graceNotes ?? []).map((g) => g.pitch));
 	const tessitura = tessituraRow(analysisScore, line, profile);
@@ -211,7 +212,7 @@ export function buildInsights({ analysisScore, profile, watchList, vowelForEvent
 		watchList && analyzed && vowelForEvent
 			? gatedWatchList(watchList, gateBand({ watchList, analysisScore, ...(readingScore ? { readingScore } : {}), analyzed, profile, vowelForEvent }))
 			: watchList;
-	const grouped = groupFindings(gated, analysisScore, barTag);
+	const grouped = groupFindings(gated, analysisScore, barName);
 	const phonation = phonationSection(analysisScore, profile, grouped, vowelForEvent);
 
 	/* Option 2, "only as a complement to option 1's claims" (Dann, 2026-09-22):

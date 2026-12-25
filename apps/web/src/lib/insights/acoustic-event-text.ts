@@ -12,6 +12,7 @@ import { fill, joinList, vowelList } from '$lib/phrasing';
 import type { IntakeAnswers } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
+import type { BarName } from './bar-name';
 import { shortCitations, type Run } from './comment-sources';
 import { EVENT_CITATIONS, type EventLine } from './acoustic-event-sources';
 import { ACOUSTIC_CLOSE_VOWELS, EVENT_TOPIC, type AcousticEvents, type EventItem, type Place } from './acoustic-events';
@@ -57,7 +58,7 @@ export interface EventPageInputs {
 	language: Language;
 	intake?: IntakeAnswers;
 	/** The printed bar of a measure index, as the comments name it (verse tags included). */
-	barOf: (measureIndex: number) => string;
+	barOf: BarName;
 	/** The notes that carry a note comment, before the budget: item 9 joins them. */
 	commentIds: ReadonlySet<string>;
 	/** Vowels whose fR1 is a placeholder on this page. */
