@@ -54,6 +54,17 @@ describe('the refused tab saves again after its song moved in', () => {
 		expect((await vault.load('song-1')).record).toMatchObject({ name: 'Белеет', createdAt: '2026-12-01T00:00:00.000Z' });
 	});
 
+	it('keeps a name the singer chose in the library while the fallback only goes on typing', async () => {
+		const grown = (name: string) => ({ name, namedBy: { name, by: 'poem' as const } });
+		await refusedSaves(say('Белеет', grown('Белеет')));
+		await boot();
+		await edit('song-1', { name: 'Парус', namedBy: { name: 'Парус', by: 'singer' } });
+		await refusedSaves(say('Белеет парус', grown('Белеет парус')));
+		await boot();
+
+		expect((await vault.load('song-1')).record).toMatchObject({ publishedPoem: 'Белеет парус', name: 'Парус', namedBy: { by: 'singer' } });
+	});
+
 	it('does so every time, and takes a field the singer removed', async () => {
 		await refusedSaves(say('Белеет парус одинокой', { tempo: { bpm: 60, beatUnit: 'quarter', beatUnitDots: 0 } }));
 		await boot();

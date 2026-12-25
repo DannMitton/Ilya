@@ -5036,11 +5036,19 @@ Built from the file's own French: sentences one and three are his ratified Frenc
 
 **The occasion, and the desk looked at the page itself** (`CONTRACT.md` section 0.3): page 4 of `~/Downloads/IMSLP952372-PMLP60466-Nightingale.pdf`, Jurgenson's 1901 Alyabyev «Соловей», read by eye 2026-11-25. Ilya's strophic machinery is built on repeats and voltas; this print has neither.
 
-### Every numbered verse can be corrected. Built 2026-12-24, lane 196, not yet checked by the desk
+### BUILT 2026-12-24, lane 196 (`cloud-lane-208b`). Not yet checked by the desk
 
+`apps/web/src/lib/omr/verse-labels.ts` reads the labels and knows the bracketed line; `written-verses.ts` folds the verses. Steps 1 to 4 and 6 are built as written. Step 5 is QUEUE row 227: the Russian line is transcribed, and drawing the other line is not built.
+
+- **How it goes.** Once the pages are joined, the systems whose music comes again are found, the margin left of each is read, and the bars from label to label are the verses. Where each later verse carries the first one's opening music, the song becomes that music with a numbered lyric line for each verse and a repeat. MELODY's own strophic code then prints, labels, and tags the verses.
+- **Measured on page 4 of the Nightingale, whole page, in the app:** seven of seven labels read; seven verses of 16 bars, refrain bars 17 to 33 after each. The bracketed line is found under five of the six later verses (row reads of the same page, taken outside the app).
+- **The whole six-page PDF** folds the same way. The voice and piano score in front of the verses, and a page of handwriting after them, stay once each. A page of another print has one labelled verse with a varied rhythm, and stays as printed.
+- **DESK DEFAULTS, his to strike:** the mark counts where half of the later verses or more end with one; the music is the same where nine pitches in ten and eight lengths in ten agree and every bar has as many notes; a verse whose rhythm the composer varied is left as printed.
+- **Left as printed, with a line in the console:** labels out of order, music that differs, a repeat printed inside a verse, or a bar where the first verse has words and no later verse has. The last would show verse 1's words under a later verse.
 - **Every verse can be corrected (lane B, 2026-12-24).** LYRICS holds every verse's words, one line a verse, in the order they are sung (Dann 2026-10-20, "decompress strophes/verses into a single linear string"). A tap on a later verse opens the Loupe on that verse, with its words, and a change lands on that verse alone. The refrain's words are held once and show on every pass. The code is `lib/score/word-line.ts` and `verse-place.svelte.ts`. DESK DEFAULTS, his to strike: a song saved with verse 1 only stays as it was until its score is dropped again; a corrected word takes the notes of the word it replaces (`reseat.ts`). Built and tested on a made-up song of three verses.
-
-Folding verses that are written out as their own systems is not in this branch. It waits on `cloud-lane-196` for Dann.
+- **What it costs.** The strip of the scan shown for a bar is verse 1's, and the banner of unread bars does not say which verse lacks them.
+- **The «7» over the closing bar of verse 1 is a rest of seven bars.** homr reads it as one bar.
+- **How it was shaped, and why it stays.** The folding was built on the page this section names, and the poem finder (QUEUE row 112) on pages of the desk's private measuring sets. Dann was asked on 2026-12-25 whether songs from those sets were to count as spent and be made up for, and answered, 02:49 UTC: "NO, it's fine. Don't worry about it." The coordinator reads that as leave to keep the rules. No opened song prints its verses this way, so a second real print is NOT ESTABLISHED. Which songs shaped which rule is in the project files, `audit/sealed-songs-read_r1_2026-12-24.md`, and not here, because it names them.
 
 ### What the page prints
 

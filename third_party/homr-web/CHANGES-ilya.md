@@ -1,7 +1,7 @@
 # Changes by the Ilya project
 
 This copy of homr-web 0.2.0 (commit `cb333a5`) was changed by the Ilya
-project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, and 2026-12-21 and is published as `0.2.0-ilya.12`. It is not a release
+project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, 2026-12-21, and 2026-12-24 and is published as `0.2.0-ilya.13`. It is not a release
 by homr-web's author. It stays under the GNU Affero General Public License
 version 3, as homr and homr-web are; LICENSE and NOTICE are unchanged.
 
@@ -78,6 +78,8 @@ All homr paths are at commit `560ca5c` unless said otherwise.
 | `README.md`, `package.json` (0.2.0-ilya.10) | version `0.2.0-ilya.10` | none |
 | `src/pipeline/staff-image.ts` (0.2.0-ilya.12) | `staffRegion`: where the neighbours leave the region no height, those whose lines overlap the staff are ignored, and the others and the staff's own four-unit margin bound it | none: a departure from homr main, `homr/staff_parsing.py` `_calculate_region` |
 | `README.md`, `package.json` (0.2.0-ilya.12) | version `0.2.0-ilya.12` | none |
+| `src/models/store.ts` (0.2.0-ilya.13) | `anySignal`, in place of `AbortSignal.any` where a browser lacks it | none (browser support) |
+| `README.md`, `package.json` (0.2.0-ilya.13) | version `0.2.0-ilya.13` | none |
 
 ## Not ported
 
@@ -349,3 +351,11 @@ other neighbours and the staff's own margin of four units, as homr bounds
 any staff; if it still has no height, the staff's own margins alone are
 used. A region with any height is returned as homr computes it, so every
 page that read before reads the same.
+
+## 0.2.0-ilya.13, 2026-12-24
+
+`AbortSignal.any` came with Chrome 116, Firefox 124, and Safari 17.4. In a
+browser without it, `ModelStore` threw before its first download, so every page
+came back `engine_failed`. `anySignal` (`src/models/store.ts`) uses the
+browser's own where there is one, and joins the signals itself where there is
+none. Nothing else changed, and what is read from a page is the same.
