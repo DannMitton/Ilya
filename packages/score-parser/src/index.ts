@@ -82,7 +82,6 @@ export {
   type KeyStop,
   spellPitch,
   type SpellingContext,
-  intervalName,
   keyAfterTransposition,
   type TranspositionCandidate,
   type TranspositionSuggestion,

@@ -446,8 +446,6 @@ function countCrossings(parsed: ParsedScore, profile: VoiceProfileSnapshot, vowe
 export interface TranspositionCandidate {
   /** Signed shift in semitones (never 0). */
   semitones: number;
-  /** Human interval, e.g. "down a whole tone". */
-  intervalName: string;
   /** Out-of-range notes remaining at this transposition. */
   outOfRange: number;
   /** Forecast crossings at this transposition. */
@@ -455,16 +453,9 @@ export interface TranspositionCandidate {
   /** True when this transposition removes every range violation. */
   resolvesRange: boolean;
   /**
-   * The named target key ("E flat major"), when the printed score declared a
-   * mode; undefined when the source carried no mode, in which case the caller
-   * falls back to the interval name (Dann, 2026-07-20). Spelled on the circle
-   * of fifths and respelled to stay within seven accidentals.
-   */
-  targetKey?: string;
-  /**
-   * The same target key as numbers (fifths and mode), so the app can name it in
-   * either language (N.82): the package passes numbers out and the app
-   * composes the words. Present exactly when `targetKey` is.
+   * The key signature at this shift, as numbers, when the printed score declared a mode; absent when the source carried none, in which
+   * case the caller falls back to the interval (Dann, 2026-07-20). The caller spells the key (accidentals, spelling words, or solfège)
+   * and composes the words, in the singer's language.
    */
   targetKeySignature?: { fifths: number; mode: 'major' | 'minor' };
 }
@@ -490,56 +481,12 @@ interface SuggestTranspositionOptions {
   maxSuggestions?: number;
 }
 
-const INTERVAL_NAMES = [
-  'a unison', 'a semitone', 'a whole tone', 'a minor third', 'a major third',
-  'a perfect fourth', 'a tritone', 'a perfect fifth', 'a minor sixth',
-  'a major sixth', 'a minor seventh', 'a major seventh', 'an octave',
-];
-
-/** "down a minor third" / "up a perfect fourth"; falls back to a semitone count past an octave. */
-export function intervalName(semitones: number): string {
-  const dir = semitones < 0 ? 'down' : 'up';
-  const n = Math.abs(semitones);
-  const name = n < INTERVAL_NAMES.length ? INTERVAL_NAMES[n] : `${n} semitones`;
-  return `${dir} ${name}`;
-}
-
-// ── Key naming (for the watch-list range line's "transpose to X or Y") ──
-
-/** Major-key tonic name by key-signature fifths; index = fifths + 7 (−7…+7). Words, not glyphs. */
-const MAJOR_TONIC_BY_FIFTHS = [
-  'C flat', 'G flat', 'D flat', 'A flat', 'E flat', 'B flat', 'F',
-  'C', 'G', 'D', 'A', 'E', 'B', 'F sharp', 'C sharp',
-];
-
-/** Minor-key tonic name by key-signature fifths; index = fifths + 7 (−7…+7). */
-const MINOR_TONIC_BY_FIFTHS = [
-  'A flat', 'E flat', 'B flat', 'F', 'C', 'G', 'D',
-  'A', 'E', 'B', 'F sharp', 'C sharp', 'G sharp', 'D sharp', 'A sharp',
-];
-
-/**
- * The named key a score lands in after transposing by `semitones`, spelled on
- * the circle of fifths from the printed key signature and respelled to stay
- * within seven accidentals (so "A flat major", never "G sharp major"). Returns
- * null when the source carries no mode: three flats is both E flat major and C
- * minor, so naming a key there would be a guess, and the caller falls back to
- * the interval instead (Dann's ruling, 2026-07-20). Pure.
- */
-export function keyNameAfterTransposition(
-  source: KeySignature | undefined,
-  semitones: number,
-): string | null {
-  const key = keyAfterTransposition(source, semitones);
-  if (key === null) return null;
-  const tonic = (key.mode === 'minor' ? MINOR_TONIC_BY_FIFTHS : MAJOR_TONIC_BY_FIFTHS)[key.fifths + 7];
-  return tonic === undefined ? null : `${tonic} ${key.mode}`;
-}
-
 /**
  * The key signature a score lands in after transposing by `semitones`, as
- * numbers: fifths within ±7 and the source's mode. Null when the source carries
- * no mode, for the reason `keyNameAfterTransposition` gives. Pure.
+ * numbers: fifths within ±7 and the source's mode, spelled on the circle from the
+ * printed signature (so A flat major, never G sharp major). Null when the source
+ * carries no mode: three flats is both E flat major and C minor, so naming a key
+ * there would be a guess (Dann's ruling, 2026-07-20). Pure.
  */
 export function keyAfterTransposition(
   source: KeySignature | undefined,
@@ -584,15 +531,13 @@ export function suggestTranspositions(
     const shifted = transposeScore(parsed, s);
     const outOfRange = countOutOfRange(shifted, profile);
     if (outOfRange >= currentOutOfRange) continue; // must strictly improve the range fit
-    const targetKey = keyNameAfterTransposition(sourceKey, s);
     const targetKeySignature = keyAfterTransposition(sourceKey, s);
     candidates.push({
       semitones: s,
-      intervalName: intervalName(s),
       outOfRange,
       crossings: countCrossings(shifted, profile, vowel),
       resolvesRange: outOfRange === 0,
-      ...(targetKey !== null && targetKeySignature !== null ? { targetKey, targetKeySignature } : {}),
+      ...(targetKeySignature ? { targetKeySignature } : {}),
     });
   }
 

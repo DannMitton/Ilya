@@ -2609,8 +2609,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'key.page.header': { en: 'Transposed {interval} from {key}, at the singer\u2019s choice.', fr: 'Transposition {interval} \u00e0 partir de {key}, au choix de l\u2019interpr\u00e8te.' },
 	// The readout's interval, a standalone phrase (brief §6): in French the
 	// capitalized interval without « d’ », then « plus bas » or « plus haut »,
-	// ruled form "Une tierce mineure plus bas". English from `intervalName`,
-	// capitalized. NOT the `watch.interval.*` form, which needs a verb before it.
+	// ruled form "Une tierce mineure plus bas". English is capitalized too. NOT the `watch.interval.*` form, which needs a verb before it.
 	'key.ruler.down': { en: 'Down {a}', fr: '{a} plus bas' },
 	'key.ruler.up': { en: 'Up {a}', fr: '{a} plus haut' },
 	'key.ruler.interval.1': { en: 'a semitone', fr: 'Un demi-ton' },

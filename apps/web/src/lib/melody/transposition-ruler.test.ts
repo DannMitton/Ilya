@@ -37,11 +37,9 @@ const C_FLAT_MAJOR = { semitones: -3, fifths: -7 };
 
 const candidate = (semitones: number, fifths: number): TranspositionCandidate => ({
 	semitones,
-	intervalName: '',
 	outOfRange: 0,
 	crossings: 0,
 	resolvesRange: true,
-	targetKey: '',
 	targetKeySignature: { fifths, mode: 'major' },
 });
 
