@@ -1,28 +1,13 @@
 /**
- * Format dispatch: the ingestion API the ScoreUploader calls and live
- * wiring builds on (handover v34 §E.1; Round 9 §2 Items 1, 2, and 4).
+ * One entry point, `ingestScoreFile`: a file goes in, and a parsed score comes out with its provenance, or a typed error. Nothing here draws or speaks;
+ * `ingest-error-copy.ts` has the words.
  *
- * One entry point, `ingestScoreFile`, takes the uploaded File and returns
- * either a parsed score with its PROVENANCE (which fidelity tier the UI
- * shows, Round 9 Item 1) or a typed error the UI can map to specific,
- * persistent, inline copy. Nothing here renders or speaks; copy lives with
- * the component and the i18n table.
+ * - MNX and MusicXML: decoded and parsed.
+ * - `.mxl`: unzipped, its root file found by `META-INF/container.xml` or else the first member that could be one, then as MusicXML.
+ * - `.musx`: converted to MNX by denigma. It earns a banner the singer can dismiss.
+ * - `.mscz`: converted to MusicXML by webmscore, which is MuseScore's own engine, so it earns a label and no banner.
  *
- * Routing per format:
- * - MNX: decode, `JSON.parse`, `MnxScoreParser`. Direct tier, no banner.
- * - MusicXML: decode, `MusicXmlScoreParser`. Direct tier, no banner.
- * - `.mxl`: unzip, resolve the rootfile via `META-INF/container.xml`
- *   (falling back to the first plausible member), then the MusicXML path.
- *   Still the direct tier: decompression is not conversion.
- * - `.musx`: the existing denigma seam (`ScoreReader`, a warm WASM
- *   Worker), then the MNX path. Converted tier: dismissible banner.
- * - `.mscz`: the injected webmscore converter, then the MusicXML path.
- *   Silent acceptance with a "via MuseScore" format label (Round 9 Item 1:
- *   MuseScore's own engine is native to MuseScore, so no banner).
- *
- * Dependencies are injected so the routing logic tests as a pure seam:
- * the real parsers are the defaults; the Worker-backed converters have no
- * sandbox-runnable default and always arrive from the caller.
+ * The converters are handed in, so that the routing can be tested without them.
  */
 
 import { fill, fillSlots } from '$lib/phrasing';
@@ -77,28 +62,15 @@ export const fidelityBanner = (p: IngestProvenance): 'denigma' | null => {
 };
 
 /**
- * QUEUE row 95. Which courtesy message a wordless arrival earns.
- *
- * A file with no lyric elements really has no words in it, and says so. A scan
- * or photograph is different: its print may carry words that Ilya's reader
- * does not read, so its wordlessness is Ilya's limit, not a fact about the
- * song. The two are told apart by the score's own `source.origin`: the
- * singer's homr route hands its reading back as a `.musicxml` file, which
- * ingests as `via: 'direct'`, but homr stamps `<software>homr</software>` and
- * the parser reads that as `'homr-musicxml-from-image'` (row 121). A pure
- * function because `+page.svelte` is inert under vitest.
+ * The message for a score that arrives with no words. A file with no lyrics has none, and is told so. A scan's print may carry words that Ilya's reader
+ * did not read, so its message says that instead. The two are told apart by `source.origin`, which the parser takes from homr's own stamp.
  */
 export type NoLyricsNoticeKey = 'upload.banner.noLyrics' | 'upload.banner.noLyricsScan';
 
 export const noLyricsNoticeKey = (origin: SourceOrigin): NoLyricsNoticeKey =>
 	origin === READ_SCAN_ORIGIN ? 'upload.banner.noLyricsScan' : 'upload.banner.noLyrics';
 
-/**
- * N.135 stage 2b, brief r5 step 2. The drawer's message for a scan, which is
- * one of four: the two above, and the two ratified for a song whose words were
- * read on some systems and not others (`ratified-banner-words-partly-read_2026-10-28.md`),
- * one naming several bars and one naming a single bar.
- */
+/** Every message a scan may earn: no words, pages not read, or words read on some systems and not others, with a singular and a plural of each. */
 export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.pageUnread' | 'upload.banner.pagesUnread' | 'upload.banner.wordsPartlyRead' | 'upload.banner.wordsPartlyReadOne' | 'upload.banner.reader' | 'upload.banner.otherLines';
 
 /**
@@ -208,8 +180,8 @@ const notesWithWords = (text: string): number => (text.match(/<note\b[\s\S]*?<\/
 const isPrintRead = (text: string): boolean => /<software>\s*homr\s*<\/software>/.test(text);
 
 /**
- * A kept scan's reading, arranged on arrival as Ilya arranged a print before N.204: the later syllables of a glued note dealt along.
- * Only `saved-scan-seat.ts` asks, to learn whether a saved song's words stand where that arrangement put them. Null where it does not parse.
+ * A kept scan's reading, arranged as Ilya once arranged a print: where one note held several syllables, the later ones were dealt along the notes after
+ * it. Only `saved-scan-seat.ts` asks, to learn whether a saved song's words still stand there. Null where it does not parse.
  */
 export async function ingestReadingAsBefore(musicXml: string): Promise<ParseResult | null> {
 	const outcome = await parseMusicXmlText(musicXml, 'kept.musicxml', new MusicXmlScoreParser(), { format: 'musicxml', via: 'direct' }, earlierCut);
@@ -396,19 +368,10 @@ function toOutcome(
 }
 
 /**
- * N.171, "Switch it on" (Dann, 2026-09-24): the `#` phonation-break mark is
- * folded out of the syllable slot it took, here, at the one seam every
- * arrival passes through, so Text, MELODY, the seat, and every resolver read
- * the same repaired underlay.
+ * Fold the `#` of a phonation break out of the syllable slot it took. Every arrival passes here, so every surface reads the same repaired words.
  *
- * Dann's rule, 2026-07-30 (`diction-marks.ts`): the mark joins the
- * syllable before it and is never discarded, so the boundary survives as a
- * fact. The fold records what it did on `score.dictionMarks`, which is how
- * `buildUnderlayResolvers` abstains on the vacated tail rather than carrying a
- * vowel onto a note the verse never reached.
- *
- * A score with no mark in any verse comes back BY REFERENCE, so this is
- * exactly the old arrival wherever there is nothing to repair.
+ * The mark joins the syllable before it and is never discarded (Dann 2026-07-30). The fold is recorded on `score.dictionMarks`, so that
+ * `buildUnderlayResolvers` carries no vowel onto a note that the verse never reached. A score with no mark comes back by reference.
  */
 function withDictionMarksFolded(result: ParseResult): ParseResult {
 	// No vocal line, nothing to fold (and `foldDictionMarks` rightly throws).
@@ -425,13 +388,11 @@ function withElidedClitics(result: ParseResult): ParseResult {
 }
 
 /**
- * N.135 step 4, writer 3 (`CONTRACT.md` §0.1, one vowel per note, no exceptions): a
- * file's own syllable with no vowel letter on a note joins its host, or is not
- * drawn (`vowelless-fold.ts`). Runs after the `#` fold, at the same seam, so every
- * surface reads one repaired underlay. A score with nothing to repair comes back
- * by reference. The count of syllables left undrawn goes to the console.
- * THIS IS THE LAST CHECK BEFORE A SCORE IS SHOWN, for every arrival, a kept scan's reading
- * among them: no note leaves here with two vowels. `print`: `isPrintRead`.
+ * One vowel for each note, with no exceptions: a syllable of the file's own that has no vowel joins its host, or is not drawn (`vowelless-fold.ts`). A score
+ * with nothing to repair comes back by reference, and the console counts the syllables left undrawn.
+ *
+ * This is the last check before a score is shown, for every arrival, a kept scan's reading among them: no note leaves here with two vowels. `print`:
+ * see `isPrintRead`.
  */
 function withVowelPerNote(result: ParseResult, print = false, cut?: (word: string) => string[]): ParseResult {
 	if (!Array.isArray(result.score?.vocalLine)) return result;
@@ -446,9 +407,9 @@ function withVowelPerNote(result: ParseResult, print = false, cut?: (word: strin
 }
 
 /**
- * THE ONE SENTENCE for Corrections when a verse's slur gate fails (Dann's ruling). RATIFIED by Dann 2026-11-24 21:43, English
- * and French together, at `upload.banner.slurEvidenceUnchecked`. `{n}` is the verse's syllables and `{m}` EVERY sung note in the verse, pinned ones included: the notes that can begin a syllable in the bars this verse shows (a note tied into the one before is not counted, and for a later verse only the bars where that verse has words of its own). The carrier is a
- * `ParseWarning` whose `verse` and `counts` let Corrections fill the French; the message is the English. Nothing here puts it on a page.
+ * The warning for Corrections when a verse's syllables and notes do not come out even. `{n}` is the verse's syllables. `{m}` is every sung note that can begin a
+ * syllable in the bars this verse shows: a note tied into the one before is not counted, and a later verse counts only the bars where it has words
+ * of its own. The warning's `verse` and `counts` let Corrections fill the French; `message` is the English.
  */
 export const slurUnchecked = (v: { verse: number; syllables: number; notes: number }): Extract<ParseWarning, { code: 'slur-evidence-unchecked' }> => ({
 	code: 'slur-evidence-unchecked',
@@ -520,17 +481,12 @@ function withBlankNotes(score: ParseResult['score'], blank: ReadonlyArray<{ even
 }
 
 /**
- * WHAT IS LEFT OVER IS RECORDED, NEVER COVERED. Ilya invents no syllable and no
- * melisma, so a place the count cannot account for is handed on, with its bars and its reason, in an `underlay-count` warning
- * (`ParseWarning` carries `bars` and `eventIds`; the `Breach` shape cannot). No string a singer reads is added here: the telling
- * belongs to slice 6R of `plan-corrections-build_r2_2026-11-05.md`.
+ * What is left over is recorded and never covered. Ilya invents no syllable and no melisma, so a place the count cannot account for is handed on with its
+ * bars and its reason, in an `underlay-count` warning.
  *
- * RECORDED, NOT MERELY COUNTED: a note with no syllable reads as a melisma to every reader (`types.ts`, `VocalLineEvent.syllable`),
- * and the resolver would sustain the last vowel across it. The `#` fold's vacated tail is the one thing that does not, because
- * the resolver abstains on it (`diction-marks.ts`, `vowelResolverAbstentions`). So the leftover is recorded the SAME way, in
- * `score.dictionMarks.vacatedTailEventIds`: the notes the deal left with no syllable, and the sung notes with no text and no
- * evidence of a held note. Text with no note (a syllable the cascade pushed off the end, a fragment with no host) is in the
- * message with its bar and is never seated somewhere to be rid of it.
+ * A note with no syllable reads as a melisma everywhere, and the resolver would sustain the last vowel across it. So these notes are also recorded in
+ * `score.dictionMarks.vacatedTailEventIds`, on which the resolver abstains: the notes the deal left with no syllable, and the sung notes with no text and no
+ * sign of a held note. Text with no note is named in the message with its bar, and is never seated somewhere to be rid of it.
  */
 function withUnderlayRecord(result: ParseResult, count: UnderlayCount): ParseResult {
 	const bar = barNumbers(result.score);

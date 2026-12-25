@@ -348,10 +348,7 @@ export async function rasterizePdf(
 				// catch. Gated on the byte-scan too, so an ordinary blank page
 				// (a real title page, a rest) is not misreported as this.
 				if (hasJbig2 && canvasIsBlank(ctx, canvas.width, canvas.height)) {
-					// Message here is dev-facing only. What the user sees is the
-					// approved bilingual string in i18n.ts, reached by `code`
-					// through `rasterizeFirstPage`'s catch in `ScoreUploader` --
-					// the same path `PdfUnreadableError` already takes.
+					// The singer sees `upload.err.pdfJbig2` instead (`page-upload.ts`).
 					throw new PdfJbig2UndecodedError(
 						`page ${n} rendered blank and this PDF contains a /JBIG2Decode stream`
 					);

@@ -1,48 +1,21 @@
 /**
- * clitic-seat.ts
+ * A vowelless clitic that the score seats alone under a sung note.
  *
- * N.111: a vowelless clitic seated alone under a sung pitch.
+ * "No vowelless word in Russian can carry a pitch duration on its own. All vowelless clitics concatenate to their parent syllables" (Dann 2026-09-03).
+ * In bar 8 of Musorgsky's *Without Sun* no. 1 the print seats «в бью» on one quarter; the engraved MusicXML seats «в» alone, because Finale needs
+ * a note for each syllable, and every syllable after it is then a note late.
  *
- * THE RULE, Dann 2026-09-03: "No vowelless word in Russian can carry a pitch
- * duration on its own. All vowelless clitics concatenate to their parent
- * syllables." Bar 8 of Musorgsky's *Without Sun* no. 1 is the case that
- * numbered the item: the printed score seats «в бью» together on one quarter,
- * and the engraved MusicXML seats «в» alone on it, because Finale needs a note
- * per syllable. Every syllable from there to the end of the piece is then one
- * note late, and until this file existed a singer had no way to say so.
+ * The score's own words go back through the transcription pipeline, which already joins a vowelless clitic to its host, and the pipeline's slots are
+ * what is seated. So there is no second rule here for what a vowelless clitic is: `isVowellessClitic` and the engine's own tables say.
  *
- * THE METHOD IS DANN'S, and it is why nothing here is a new phonological
- * predicate: the score's own words go back through the transcription pipeline
- * before placement, and the pipeline's slots are what get seated. The pipeline
- * already fuses a vowelless clitic into its host (`pipeline.ts`, mirrored by `buildSlotQueue` in `pairings.ts`), so the
- * seat is not a new rule; it is the existing rule reaching the path a score
- * that ARRIVES WITH WORDS takes. `isVowellessClitic` and the engine's clitic
- * tables are the only sources of "vowelless clitic" consulted here.
+ * Ilya seats it when the score arrives, and says nothing, because it cannot be otherwise (Dann 2026-09-04).
  *
- * ILYA SEATS AUTOMATICALLY, AT INGEST. RULED BY DANN 2026-09-04 on his walk of
- * `7875892`, amending brief r2 §5.3 and the increment 2 build: *"I swear to
- * you: no vowelless word in Russian can carry its own duration. You are
- * complicating things for the user with a situation that is impossible in
- * music notation."* There is no proposal and no button. A lone vowelless
- * clitic cannot exist on the page, so nothing asks whether it may be repaired.
- * E.24 §6's limit survives in the only form that still means anything: the
- * Corrections station STATES what Ilya did, in one sentence, with Undo, and
- * asks nothing.
+ * It repairs this one difference and no other. Where the file and the pipeline disagree for another reason (several syllables set on one note, a
+ * hyphenation Ilya does not share), nothing is seated, as in `vowel-resolver.ts`. `withVowelPerNote` (`ingest.ts`) is what holds an arriving score to
+ * one vowel for each note.
  *
- * THE LIMIT STANDS, and it is the other half of the same ruling. This acts on
- * ONE divergence class. Everything else the comparison finds (a count that
- * differs for another reason, a composer setting several syllables on one
- * duration, an engraver's hyphenation Ilya does not share) is withheld exactly
- * as `vowel-resolver.ts` withholds it today (E.24 §7), and nothing is seated
- * there. Dann's words, 2026-09-04: *"I like your distinction, especially when
- * we expand Ilya to process Italian text where multiple syllables on a single
- * duration are common."* In Russian one note carries one
- * vowel (`CONTRACT.md` 0.1), and `withVowelPerNote` (`ingest.ts`) is where an
- * arriving score is held to it.
- *
- * IT WRITES NO `empty` AND NO `melisma` PAIRING (E.46). A note the run cannot
- * reach stays UNDECIDED, and `blanked` names it so the renderer can draw
- * nothing there rather than the file's stale cell.
+ * It never marks a note empty or as a melisma. A note that the run cannot reach stays undecided, and `blanked` names it so that the renderer draws
+ * nothing there.
  */
 
 import { NBSP } from '$lib/text/break-glue';
@@ -150,7 +123,7 @@ export function findCliticFolds(parsed: ParsedScore, verseNumber = 1): CliticFol
 	const cells = words.flatMap((w) => w.cells);
 
 	const folds: CliticFold[] = [];
-	// VERSE BY VERSE (strophic lane B): a run closes up onto the notes of its own verse, never onto the next one's.
+	// Verse by verse: a run closes up onto the notes of its own verse, never onto the next one's.
 	for (const verse of rowsByVerse(rows)) {
 		const last = verse[verse.length - 1];
 		const end = last.firstCell + last.word.cells.length;
@@ -163,17 +136,10 @@ export function findCliticFolds(parsed: ParsedScore, verseNumber = 1): CliticFol
 }
 
 /**
- * Pair each score word with its pipeline word or words and its span of the
- * queue, or null where the walk lost sync.
+ * Pair each score word with its pipeline word or words and its span of the queue, or null where the walk lost its place.
  *
- * THE JOIN RULE IS THE RESOLVER'S OWN (`wordsSpelling`): one pipeline word, or
- * two where the two together clean to what the file printed. That tolerance is what lets this run at all
- * on a CORRECTLY engraved score, where the engraver has already put «в бью» in
- * a single cell and the pipeline still reads two words there.
- *
- * EXPORTED FOR N.134, its second reader. `score-seat.ts` seats a filled poem
- * word by word from these same rows, so the fold and the seat cannot disagree
- * about which slots belong to which score word.
+ * It joins words as the resolver does (`wordsSpelling`): one pipeline word, or two that together spell what the file printed. So a score that already
+ * prints «в бью» in one cell keeps its place, where the pipeline reads two words. `score-seat.ts` seats a filled poem from these same rows.
  */
 export function pairWithPipeline(
 	words: readonly ScoreWord[],
@@ -230,11 +196,8 @@ export function pairWithPipeline(
 const FIND = 3;
 
 /**
- * `pairWithPipeline`, and where the whole song will not align, each written-out verse by
- * itself (strophic lane B). One word the pipeline divides otherwise than the print
- * stops the walk; in a song of seven verses it must cost its own verse its seats
- * and no other. A verse that does not align has no rows: its notes stay undecided.
- * A song of one verse has the one answer it always had.
+ * `pairWithPipeline`, and where the whole song will not align, each written-out verse by itself. One word that the pipeline divides otherwise than
+ * the print stops the walk, and it must cost only its own verse its seats. A verse that does not align has no rows: its notes stay undecided.
  */
 export function pairVersesWithPipeline(
 	words: readonly ScoreWord[],
@@ -283,25 +246,14 @@ function rowsByVerse(rows: readonly Aligned[]): Aligned[][] {
 }
 
 /**
- * The fold at word `k`, or null.
+ * The fold at word `k`, or null. All five must hold:
  *
- * FIVE CONDITIONS, and every one of them is a reason a candidate is refused
- * rather than repaired:
- *
- * 1. The file gave this word exactly one cell, and that cell's Cyrillic carries
- *    no vowel. A vowel-bearing proclitic on its own note (на, за) fails here,
- *    which is the negative control this item is pinned against.
- * 2. The pipeline marks the word `isVowellessClitic`, which `pipeline.ts`
- *    sets only inside the proclitic and enclitic branches, off the
- *    engine's own tables. No predicate is hand-rolled.
- * 3. The direction is the table's, not a guess: `isProclitic` sends the clitic
- *    forward onto the next word's first slot, `isEnclitic` back onto the
- *    previous word's last slot.
- * 4. The queue actually fused it there. Where it did not, the two sides do not
- *    agree about this word and nothing is proposed.
- * 5. The file and the queue agreed up to this word (offset zero before it, one
- *    after). A region already diverged for another reason is the withheld
- *    class, and re-seating inside it would be a guess.
+ * 1. The file gave this word one cell, and that cell's Cyrillic has no vowel. A proclitic with a vowel on its own note (на, за) fails here.
+ * 2. The pipeline marks the word `isVowellessClitic`, from the engine's own tables.
+ * 3. The direction is the table's: `isProclitic` sends the clitic onto the next word's first slot, `isEnclitic` onto the previous word's last.
+ * 4. The queue joined it there.
+ * 5. The file and the queue agreed up to this word: the offset is zero before it and one after. A place already out of step for another reason is
+ *    not this fault, and seating inside it would be a guess.
  */
 function foldAt(
 	rows: readonly Aligned[],
@@ -394,29 +346,18 @@ function foldAt(
 const TRAILING_PUNCTUATION = /[^\p{L}\p{M}]+$/u;
 
 /**
- * The seated text, carrying the file's own punctuation where the word is the
- * same word.
+ * The seated text, with the file's own punctuation where the word is the same: «я,» stays «я,» (Dann 2026-09-04). The queue's Cyrillic has had its
+ * punctuation taken off.
  *
- * RULED BY DANN 2026-09-04: *"Carry the punctuation of the file's cell onto
- * the re-seated cell where the text is the same word (я, stays я,)."* The
- * queue's Cyrillic comes from `cleanWord`, which has had punctuation stripped
- * (`pairings.ts`, `cyrOfSyllable`), so without this every cell the seat
- * rewrites loses its comma while the cells before the fold keep theirs.
- *
- * THE GUARD IS THE WHOLE RULE. The mark travels only where the two texts are
- * the same word once punctuation is off both. Where the engraver's division
- * and Ilya's differ (`про`/`гляд` against `прог`/`ляд`) they are not the same
- * word, nothing is carried, and the queue's text stands alone.
- *
- * EXPORTED FOR N.134. A seat copied from the file's own mapping writes over the
- * file's own cell, which is the case this ruling names.
+ * The mark travels only where the two texts are the same word without it. Where the engraver's division and Ilya's differ («про»/«гляд» against
+ * «прог»/«ляд»), nothing is carried.
  */
 export function carryPunctuation(slotText: string, fileText: string | undefined): string {
 	if (!fileText) return slotText;
 	const mark = TRAILING_PUNCTUATION.exec(fileText)?.[0];
 	if (!mark) return slotText;
 	if (fileText.slice(0, fileText.length - mark.length) !== slotText) return slotText;
-	// N.194: a syntactic break the score folded in (`diction-marks.ts`) is never in the Russian; its punctuation still is.
+	// A syntactic break that the score folded in (`diction-marks.ts`) is never in the Russian; its punctuation still is.
 	return slotText + mark.replace(GLUED_MARK, '');
 }
 
@@ -450,50 +391,20 @@ export function isCliticSeated(map: PairingMap, fold: CliticFold): boolean {
 	const p = map[fold.cliticEventId];
 	const seat = fold.seat[0]?.cyrillic;
 	if (p?.kind !== 'syllable' || seat === undefined) return false;
-	/* N.118. TRAILING PUNCTUATION IS NOT PART OF THE TEST. Since N.118 the queue
-	   carries it, so a fold whose host ends its word (`в ночь,`) now builds its
-	   seat with the comma, and a seat stored before N.118 does not have it. A
-	   strict comparison would read that stored seat as unseated, and
-	   `seatCliticFolds` would write the whole run again over every note in it,
-	   the singer's corrections included. The refresh brings the stored text
-	   forward on the page; this only has to recognize the seat. */
-	/* N.160 step 3. CASE AND ё ARE NOT PART OF THE TEST EITHER, for the same
-	   reason. The fold builds its seat from the ENGRAVED words, and a singer's
-	   poem capitalizes a line's first word: «В бьющемся» against the score's
-	   «в бью». Every re-seat and every heal copies the POEM's slot onto this
-	   note, so a strict comparison read that seat as unseated, and the next
-	   load rewrote the fold's whole run in the score's own coordinates, where
-	   no poem address holds. Measured 2026-09-21 on the Sunless fixture: 60
-	   notes rewritten on a plain reload. */
+	/* Trailing punctuation is not part of the test. A seat stored by an older version has none, and read as unseated, it would have the whole run
+	   written again over the singer's own corrections. */
+	/* Neither are case and ё. The fold is built from the ENGRAVED words, and a re-seat copies the POEM's: «В бьющемся» against the score's «в бью». Read
+	   as unseated, that rewrote 60 notes of one song on a plain reload. */
 	const form = (text: string) =>
 		text.replace(TRAILING_PUNCTUATION, '').toLowerCase().replace(/\u0451/g, '\u0435');
 	return form(p.cyrillic) === form(seat);
 }
 
-/* `revertCliticSeat` IS GONE, N.108-5. It took one fold's seat back off the
-   map, cell by cell, leaving any note the singer had since decided for
-   themselves alone. Its one caller was the Undo beside the seat's sentence in
-   Corrections, and RULED BY DANN 2026-09-04 on his walk of `c574cf8` that
-   sentence and its Undo leave Corrections and the loupe dock entirely: *"I'm
-   not crazy about the idea of that courtesy warning we give about Ilya having
-   concatenated a clitic... I think it's unnecessary."* Ilya seats and says
-   nothing, so there is no surface left to take the seat back from and nothing
-   else in the tree called it. Removed rather than kept dead, on his
-   instruction. Its rule, if it is ever wanted again: remove only what carries
-   both the seat's own text AND the seat's own origin triple. */
-
 /**
  * Seat every fold in one score that the map does not already carry.
  *
- * THE AUTOMATIC SEAT, and the one call `+page.svelte` makes at ingest. RULED
- * BY DANN 2026-09-04: Ilya seats a vowelless clitic with its host at ingest of
- * a lyric-bearing score, with no proposal and no button.
- *
- * IDEMPOTENT, which is what makes it safe to run on a re-upload and on a
- * restore. `mergeOnUpload` hands back the singer's existing map untouched when
- * one exists, and every fold in it is already seated, so this returns that map
- * unchanged. It is not gated on how the score arrived, because a song saved
- * before this shipped carries a map that does not have the seat in it.
+ * `+page.svelte` calls it whenever a score arrives. It can run again on the same score, or on a song saved before Ilya did this: a fold that is
+ * already seated is left alone.
  */
 export function seatCliticFolds(
 	parsed: ParsedScore,
@@ -508,20 +419,12 @@ export function seatCliticFolds(
 }
 
 /**
- * The score's own words, read through the transcription pipeline: the
- * reconstruction, the pipeline's lines, and the consumable slot queue.
+ * The score's own words, read through the transcription pipeline: the words, the pipeline's lines, and the queue of slots.
  *
- * N.111 INCREMENT 3 NEEDS THIS BY ITSELF, and that is why it is exported
- * rather than staying inside `findCliticFolds`. On a lyric-bearing score the
- * singer has usually transcribed nothing, so `buildSlotQueue(lines)` over their
- * own text is empty and every surface N.55b built (the Underlay station, the
- * cursor, the placement click, the placed count) draws nothing and does
- * nothing. This is the queue those surfaces fall back to, and it is the SAME
- * queue the seat's pairings carry their origins into, so the two cannot
- * disagree about what a slot is.
+ * On a score that arrives with words the singer has usually transcribed nothing, so the queue made from their own text is empty. The syllables, the
+ * cursor, and the count of placed syllables then use this one, which is the queue the seat's pairings name.
  *
- * Null where there is nothing honest to return: no lyrics, a pipeline failure,
- * or more than one line out of a single joined string.
+ * Null where there is nothing honest to return: no lyrics, a pipeline failure, or more than one line from one joined string.
  */
 export function readScoreText(
 	parsed: ParsedScore,

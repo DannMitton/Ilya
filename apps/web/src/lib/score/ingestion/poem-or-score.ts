@@ -1,24 +1,9 @@
 /**
- * poem-or-score — the whole N.146 decision, as one branch table.
+ * Whether a page is a score, a poem, or neither, from what each reading of it found. `page-upload.ts` decides which readings are tried, and in what
+ * order; this says what their answers add up to.
  *
- * `OPEN.md` N.146: "Ilya tries the likelier reading first and falls back
- * silently: staves found, read the score; the score read yields no sung
- * line, read the page as a poem; no staves, take the text layer, and with
- * none, read the page as a picture." This function is that sentence.
- *
- * EVERY FIELD HERE IS AN OUTCOME ALREADY REACHED, NEVER A TRIGGER TO REACH
- * ONE. `take()` in `ScoreUploader.svelte` owns the order attempts run in and
- * stops running them once it has an answer (there is no reason to run OCR
- * once a text layer already answered, or to read a page as a score the
- * light check never flagged); this only says what a given set of outcomes
- * adds up to, which is what makes it cheap to test exhaustively without a
- * PDF, a picture, or a page reader anywhere nearby.
- *
- * N.146 step 2: an OCR reading must also pass `ocr-guard.ts`'s
- * `passesRussianGuard` before it can become a poem -- Dann's ruling that
- * Ilya refuses a reading that is mostly not Russian words. The text-layer
- * path is not guarded: a PDF's own text is what its author typed, not a
- * machine's guess at it.
+ * A page read by its letters must also pass `passesRussianGuard`: Ilya refuses a reading that is mostly not Russian words (Dann 2026-09-17). A PDF's own text
+ * is not judged, because its author typed it.
  */
 
 import { passesRussianGuard } from './ocr-guard';
@@ -63,16 +48,11 @@ export function decidePoemOrScore(
 }
 
 /**
- * WHICH READING `take()` TRIES FIRST. A picture goes to the reader
- * whatever the light staff check would say, as an image-only PDF already does
- * (QUEUE row 45, `first-staved-page.ts`). The check (`staff-detect.ts`) asks
- * for one staff line darkening 40 percent of the full width in a single pixel
- * row, and a photograph's margins and tilt break that: it refused 29 of the
- * project's 47 test photos, most of which the reader reads. A picture has no
- * text layer, so it cannot be a typed poem; a photographed poem is answered
- * `not_music` by the reader, and the poem route then runs as before.
+ * Which reading a page gets first. A picture goes to the score reader, whatever the light staff check says: that check wants a staff line dark across
+ * 40 per cent of the width in one row of pixels, and refused 29 of 47 test photographs, most of which the reader reads. A photographed poem comes back
+ * as `not_music` and is then read as a poem.
  *
- * A PDF keeps its own route (`routePdf`, rows 44 and 45).
+ * A PDF goes where `routePdf` sends it.
  */
 export function firstReading(kind: 'image' | 'pdf', pdfRoute: PdfRoute | null): 'reader' | 'poem' {
 	if (kind === 'image') return 'reader';

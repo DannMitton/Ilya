@@ -1,20 +1,9 @@
 /**
- * first-staved-page.ts: a PDF that opens with a cover still reaches the reader
- * (QUEUE row 44, `brief-code-cover-page-is-not-a-poem_r1_2026-10-08.md`).
+ * Where a PDF goes: to the score reader or to the poem route. Scans often open with a cover, which has no staves, so the search goes page by page from the
+ * first to the first with staves, and looks at `COVER_SEARCH_PAGES` at most. Staves on any of them send the whole PDF to the reader, which drops
+ * the pages with no music.
  *
- * `ScoreUploader.take` used to rasterize page 1 only and ask whether it had
- * staves. A cover or title page has none, so an IMSLP scan went down the poem
- * route and the reader never ran. It now looks past the cover: page by page
- * from the first, to the first page with staves, at most `COVER_SEARCH_PAGES`.
- * Staves anywhere in that window send the whole PDF to the reader, which reads
- * every page and drops the ones with no music. None: the poem route, with
- * PAGE 1's ink, as before.
- *
- * One page at a time, one open of the PDF: `rasterizePdf`'s `stop` callback
- * ends the render at the first staved page, so a scan whose music begins on
- * page 2 renders two pages, not four, and a poem PDF renders at most four.
- * (Row 45 adds the text-layer decision below.) A page after the first that cannot be rendered ends the search quietly
- * instead of failing the drop: the poem route would have run without it.
+ * The render stops at the first page with staves. A later page that cannot be drawn ends the search and does not fail the drop.
  */
 
 /** How many pages the search looks at, from the first. DESK DEFAULT. */
@@ -67,18 +56,10 @@ export async function searchForStaves(
 }
 
 /**
- * QUEUE row 45: AN IMAGE-ONLY PDF GOES TO THE READER WHATEVER THE STAFF CHECK
- * SAYS. The check at the door is a light one (five rows each over 40 percent
- * ink) and refuses worn, skewed scans the reader reads (Grechaninov's *Uznik*:
- * widest rows 0.16, 0.41, 0.22). IMSLP's scans are image-only PDFs, so a PDF with
- * no usable text layer cannot be a typed poem, and the reader is asked; it
- * answers `not_music` for a scanned poem and the poem route then runs as today.
+ * A PDF with no text of its own goes to the reader, whatever the staff check says. That check is a light one, and refuses worn and skewed scans that
+ * the reader reads. Such a PDF cannot be a typed poem, and a scanned poem comes back from the reader as `not_music`.
  *
- * "Usable text layer": at least `MIN_TEXT_LETTERS` letters in what
- * `extractPdfText` returns. CHOSEN at 20: the poem PDFs measured carry hundreds
- * of letters (a typed four-line stanza has well over 100), an image-only scan
- * carries none, and 20 stays clear of the stray letters an image scan can hold
- * in a watermark. DESK DEFAULT, reversible.
+ * "Text of its own" is at least `MIN_TEXT_LETTERS` letters. 20 is a choice: a typed stanza has well over 100, and a scan's watermark may have a few.
  */
 export const MIN_TEXT_LETTERS = 20;
 
