@@ -52,7 +52,8 @@ import { earlierCut, foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount } from './underlay-count';
 import { decodeBars, encodeBars, mergeRanges, readUnreadBars, readUnreadPages, type BarRange } from '$lib/omr/unread-bars';
 import { isCarriable, readCarriedField, readNotelessField } from '$lib/omr/carried-words';
-import { cleanForAlignment, type CarriedWord, type NotelessSyllable, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
+import { cleanForAlignment } from '$lib/score/vowel-resolver';
+import { withNotelessSyllables, withUnseatedWords, type CarriedWord } from '$lib/score/unseated-words';
 
 // ── Provenance (drives the fidelity surface, Round 9 Item 1) ─────
 
@@ -167,18 +168,17 @@ function withUnreadPages(result: ParseResult, text: string): ParseResult {
 
 /**
  * The parse with the words the reader left out, if the MusicXML says so (`omr/carried-words.ts`): they ride ON the score as
- * `unseatedWords`, a property the package type does not declare, and `collectScoreWords` reads them for verse 1. The second reader
+ * `unseatedWords` (`score/unseated-words.ts`), and `collectScoreWords` reads them for verse 1. The second reader
  * at this seam, beside `withUnreadBars`. A file with no field comes back BY REFERENCE.
  */
-function withUnseatedWords(result: ParseResult, text: string): ParseResult {
+function withLeftOutWords(result: ParseResult, text: string): ParseResult {
 	const field = readCarriedField(text);
 	// A word that is not Cyrillic letters with at most trailing punctuation stays in the field and out of the score's words (`isCarriable`).
 	const brought = field.filter((c) => isCarriable(c.text));
 	if (brought.length < field.length) console.warn(`${field.length - brought.length} left-out word${field.length - brought.length === 1 ? '' : 's'} kept in the file's field and not brought into the text (not Cyrillic letters)`);
 	const carried: CarriedWord[] = brought.map((c) => ({ at: c.at, word: { raw: c.text, clean: cleanForAlignment(c.text), slots: [], cells: [] } }));
 	if (carried.length === 0) return result;
-	const score: ScoreWithUnseatedWords = { ...result.score, unseatedWords: carried };
-	return { ...result, score };
+	return { ...result, score: withUnseatedWords(result.score, carried) };
 }
 
 /**
@@ -196,11 +196,6 @@ function withNoteless(result: ParseResult, text: string): ParseResult {
 	}
 	return { ...result, score: withNotelessSyllables(result.score, field.map((s) => ({ eventId: sung[s.at].id, before: s.before, text: s.text }))) };
 }
-
-const withNotelessSyllables = (score: ParseResult['score'], more: readonly NotelessSyllable[]): ScoreWithUnseatedWords => ({
-	...score,
-	notelessSyllables: [...((score as ScoreWithUnseatedWords).notelessSyllables ?? []), ...more],
-});
 
 /** Ilya's scan reader wrote this file: homr names itself in every page, and the join keeps it. Its syllables stand where the print puts them. */
 const isPrintRead = (text: string): boolean => /<software>\s*homr\s*<\/software>/.test(text);
@@ -372,7 +367,7 @@ async function parseMusicXmlText(
 	cut?: (word: string) => string[]
 ): Promise<IngestOutcome> {
 	return toOutcome(
-		withNoteless(withUnseatedWords(withUnreadPages(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text), text),
+		withNoteless(withLeftOutWords(withUnreadPages(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text), text),
 		fileName,
 		provenance,
 		cut === undefined && isPrintRead(text),

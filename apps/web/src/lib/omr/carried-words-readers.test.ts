@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest';
 import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
 import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText, buildUnderlayResolvers, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText, buildUnderlayResolvers } from '$lib/score/vowel-resolver';
+import type { ScoreWithUnseatedWords } from '$lib/score/unseated-words';
 import { readScoreText } from '$lib/score/clitic-seat';
 import { oneLine } from '$lib/score/row108.support';
 
