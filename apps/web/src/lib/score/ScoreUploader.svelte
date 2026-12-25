@@ -62,6 +62,8 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
+	import { isOffline, partMissing } from '$lib/offline';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import type { LoaderState } from '$lib/loader';
 	import { WorkerScoreReader } from '$lib/reader/score-reader';
 	import { WebmscoreMsczConverter } from '$lib/reader/mscz-converter';
@@ -200,6 +202,17 @@
 	 * through to the score route and earns that route's own named refusal.
 	 */
 	export async function take(file: File): Promise<void> {
+		// No file may end in silence: a part that did not arrive used to leave the wait on screen for good.
+		await route(file).catch((err) => refuse(err, 'upload.err.parseFailed'));
+	}
+	/** Say what went wrong: a part of Ilya that is not on this device (`offline.ts`), or else `key`. */
+	function refuse(err: unknown, key: string): void {
+		console.error('[ScoreUploader] the file could not be taken:', err);
+		readingWait.cancel();
+		ui = { kind: 'error', message: T(partMissing(err) ? 'offline.part' : key) };
+	}
+	const readerMissing = (): void => void (ui = { kind: 'error', message: T(isOffline() ? 'offline.reader' : 'upload.err.readerLoadFailed') });
+	async function route(file: File): Promise<void> {
 		const kind = await readableKind(file);
 		if (kind === null) {
 			await handleFile(file);
@@ -224,9 +237,13 @@
 					if (ui.kind === 'arrived') ui = { ...ui, scanKind: kind };
 					announceArrival({ file, reading });
 				},
-				poem: () => (kind === 'pdf' ? readPdfAsPoem(file, ink, stavesFound, stavesFound ? false : null) : readAsPoemByOcr(inkPng(file, ink), null, false, null)),
+				poem: async (down) => {
+					await (kind === 'pdf' ? readPdfAsPoem(file, ink, stavesFound, stavesFound ? false : null) : readAsPoemByOcr(inkPng(file, ink), null, false, null));
+					// No poem either, and the score reader never ran: the picture is not at fault.
+					if (down && ui.kind === 'error') readerMissing();
+				},
 				fail: () => (ui = { kind: 'error', message: T('upload.err.parseFailed') }),
-				readerDown: () => (ui = { kind: 'error', message: T('upload.err.readerLoadFailed') }), // lane 180: no "poem" of a music page
+				readerDown: readerMissing, // lane 180: no "poem" of a music page
 			});
 			return;
 		}
@@ -282,6 +299,7 @@
 				return { ink: await toGreyscalePng(file) };
 			} catch (err) {
 				console.error('[ScoreUploader] the picture could not be rasterized:', err);
+				if (partMissing(err)) return { errorMessage: T('offline.part') };
 				return { errorMessage: await undecodablePictureMessage(file) };
 			}
 		}
@@ -291,6 +309,7 @@
 			if (!found) throw new PdfUnreadableError('this PDF has no pages');
 			return found;
 		} catch (err) {
+			if (partMissing(err)) return { errorMessage: T('offline.part') };
 			if (err instanceof PdfJbig2UndecodedError) return { errorMessage: T('upload.err.pdfJbig2') };
 			if (err instanceof PdfUnreadableError) return { errorMessage: T('upload.err.pdfUnreadable') };
 			console.error('[ScoreUploader] the PDF could not be rasterized:', err);
@@ -322,9 +341,7 @@
 			const { extractPdfText } = await import('$lib/reader/page-pdf');
 			text = await extractPdfText(file);
 		} catch (err) {
-			console.error('[ScoreUploader] the PDF text could not be read:', err);
-			ui = { kind: 'error', message: T('upload.err.pdfUnreadable') };
-			return;
+			return refuse(err, 'upload.err.pdfUnreadable');
 		}
 		if (text.trim() !== '') {
 			onpoem(text);
@@ -375,12 +392,8 @@
 			ocrText = text;
 		} catch (err) {
 			console.error('[ScoreUploader] the picture could not be recognised:', err);
-			ui = {
-				kind: 'error',
-				message: language === 'en'
-					? 'OCR processing failed.'
-					: 'Échec du traitement OCR.',
-			};
+			const failed = language === 'en' ? 'OCR processing failed.' : 'Échec du traitement OCR.';
+			ui = { kind: 'error', message: isOffline() ? T('offline.part') : failed };
 			return;
 		}
 		// N.146 step 2b. The guard must not judge `ocrText` against a
@@ -565,9 +578,7 @@
 						const base = T('upload.err.xmlNotMusicxml');
 						return {
 							soon: false,
-							message: f.rootElement
-								? `${base} ${T('upload.err.xmlRootIs').replace('%s', f.rootElement)}`
-								: base,
+							message: f.rootElement ? `${base} ${T('upload.err.xmlRootIs').replace('%s', f.rootElement)}` : base,
 						};
 					}
 					case 'zip-unrecognised':
@@ -577,10 +588,7 @@
 				}
 			}
 			case 'CONTAINER_UNREADABLE':
-				return {
-					soon: false,
-					message: T(err.container === 'mxl' ? 'upload.err.mxlUnreadable' : 'upload.err.msczUnreadable'),
-				};
+				return { soon: false, message: T(err.container === 'mxl' ? 'upload.err.mxlUnreadable' : 'upload.err.msczUnreadable') };
 			case 'MXL_NO_ROOTFILE':
 				return { soon: false, message: T('upload.err.mxlNoRootfile') };
 			case 'INVALID_MNX_JSON':
@@ -592,20 +600,11 @@
 			case 'PAGE_READER_UNAVAILABLE':
 				return { soon: false, message: T('upload.err.readerLoadFailed') };
 			case 'CONVERSION_FAILED':
-				return {
-					soon: false,
-					message: T(isMscz ? 'upload.err.msczConversionFailed' : 'upload.err.conversionFailed'),
-				};
+				return { soon: false, message: T(isMscz ? 'upload.err.msczConversionFailed' : 'upload.err.conversionFailed') };
 			case 'WASM_LOAD_FAILED':
-				return {
-					soon: false,
-					message: T(isMscz ? 'upload.err.msczWasmLoadFailed' : 'upload.err.wasmLoadFailed'),
-				};
+				return { soon: false, message: T(isOffline() ? 'offline.part' : isMscz ? 'upload.err.msczWasmLoadFailed' : 'upload.err.wasmLoadFailed') };
 			case 'SCORE_TOO_LARGE_FOR_DEVICE':
-				return {
-					soon: false,
-					message: `${T('upload.err.tooLarge')}${err.suggestedAction ? ` ${err.suggestedAction}` : ''}`,
-				};
+				return { soon: false, message: `${T('upload.err.tooLarge')}${err.suggestedAction ? ` ${err.suggestedAction}` : ''}` };
 			default:
 				return { soon: false, message: T('upload.err.unrecognised') };
 		}
@@ -664,7 +663,7 @@
 		</div>
 	{:else if ui.kind === 'error'}
 		<div class="error">
-			<p class="error-text">{ui.message}</p>
+			<p class="error-text"><IlyaName text={ui.message} /></p>
 			<button type="button" class="btn-secondary" onclick={reset}>{T('upload.tryAnother')}</button>
 		</div>
 	{/if}

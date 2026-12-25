@@ -11,8 +11,8 @@
  * every float model (`docs/memory/ENVIRONMENT.md`, "A FLOAT MODEL LOADS WHEN
  * corePath NAMES THE SIMD CORE FILE"). The call follows the desk's harness
  * (`measure-row82-retrain_2026-10-15/harness/chrome-load-d.mjs`): `gzip: false`
- * (the model is not gzipped), `cacheMethod: 'none'` (the browser's HTTP cache
- * keeps it; `/omr/` is not the service worker's), `workerBlobURL: false`.
+ * (the model is not gzipped), `cacheMethod: 'none'` (the service worker
+ * keeps it from the first scan on, `static/sw.js`), `workerBlobURL: false`.
  *
  * `createWorker` runs in THE PAGE'S THREAD, and makes its own Worker. It is not
  * nested inside `underlay.worker.ts`: the brief asks that it not be unless
@@ -26,7 +26,7 @@
 import type { WordBox } from './underlay-page';
 import { describeError } from './underlay-reader';
 
-/** Where the model and the core are served: under `/omr/`, which the service worker does not touch. */
+/** Where the model and the core are served: under `/omr/`, which the service worker answers from the network first. */
 export const UNDERLAY_BASE = '/omr/models/underlay';
 export const UNDERLAY_LANG = 'rus_prereform_r2_29000';
 export const UNDERLAY_CORE = 'tesseract-core-simd-lstm.wasm.js';

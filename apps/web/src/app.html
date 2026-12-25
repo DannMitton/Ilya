@@ -11,6 +11,8 @@
     var KEY = 'ilya-chunk-reload';
     var STALE = /dynamically imported module|Importing a module script failed/i;
     function reloadOnce() {
+      // Offline, a reload fetches nothing newer and drops the file the singer just chose.
+      if (navigator.onLine === false) return;
       try {
         if (sessionStorage.getItem(KEY)) return;
         sessionStorage.setItem(KEY, '1');
@@ -61,7 +63,19 @@
           .then((rs) => rs.forEach((r) => r.unregister()))
           .catch(() => {});
       } else {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        // Once Ilya is on screen, the worker keeps the rest of its files for use
+        // offline (sw.js). A waiting worker is asked first: it is the next one to serve.
+        const keep = () => navigator.serviceWorker.ready
+          .then((r) => (r.waiting || r.active).postMessage({ type: 'keep-offline-files' }))
+          .catch(() => {});
+        navigator.serviceWorker.register('/sw.js')
+          .then((r) => r.addEventListener('updatefound', () => {
+            const next = r.installing;
+            next.addEventListener('statechange', () => { if (next.state === 'installed') keep(); });
+          }))
+          .catch(() => {});
+        setTimeout(keep, 3000);
+        window.addEventListener('online', keep);
       }
     });
   }

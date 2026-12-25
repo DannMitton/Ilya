@@ -101,6 +101,7 @@
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { ReadingViewChoice } from '$lib/reading-view.svelte';
 import TextSourceLine from '$lib/components/TextSourceLine.svelte';
+	import ReadingDocument from '$lib/components/Reading/ReadingDocument.svelte';
 	import ReadingPaper from '$lib/components/Paper/ReadingPaper.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
 	import {
@@ -4379,17 +4380,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		{:else}
 			<ReadingPaper {language}>
 				{#snippet content()}
-					{#if destination === 'learn'}
-						{#await import('$lib/components/Reading/LearnContent.svelte') then mod}
-							{@const LearnContent = mod.default}
-							<LearnContent {language} onready={handleReadingContentReady} />
-						{/await}
-					{:else}
-						{#await import('$lib/components/Reading/GuideContent.svelte') then mod}
-							{@const GuideContent = mod.default}
-							<GuideContent {language} onready={handleReadingContentReady} />
-						{/await}
-					{/if}
+					<ReadingDocument which={destination === 'learn' ? 'learn' : 'guide'} {language} onready={handleReadingContentReady} />
 				{/snippet}
 			</ReadingPaper>
 		{/if}

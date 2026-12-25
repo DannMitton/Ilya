@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,489 keys.
+   This file holds 1,491 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -57,6 +57,7 @@
    notation.      16  lib/score/CorrectionSurface.svelte, lib/score/ParensCell.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.         8  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
+   offline.        2  lib/score/ScoreUploader.svelte, lib/components/Reading/ReadingDocument.svelte
    pacifier.      16  lib/voice/capture-ritual.svelte.ts
    paper.          5  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
@@ -1122,6 +1123,10 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Update notice ─────────────────────────────────────────
 	'update.notice':               { en: 'A new version of Ilya is ready.', fr: 'Une nouvelle version d\u2019Ilya est pr\u00eate.' },
+	// NOT RULED: drafts of the offline lane, 2026-12-24, both languages (offline.ts). `part` is a part the worker has not kept yet;
+	// `reader` is the score reader before its first read, whose models are too large to keep unasked.
+	'offline.part':   { en: 'This part of Ilya is not on this device yet. Check your connection and try again. After that, it works offline.', fr: 'Cette partie d’Ilya n’est pas encore sur cet appareil. Vérifiez votre connexion et réessayez. Ensuite, elle fonctionnera hors ligne.' },
+	'offline.reader': { en: 'The first time Ilya reads a score from a photo or a PDF on this device, it needs a connection. Connect to the internet and try again. After that, it reads scores offline too.', fr: 'La première fois qu’Ilya lit une partition à partir d’une photo ou d’un PDF sur cet appareil, il lui faut une connexion. Connectez-vous à Internet et réessayez. Ensuite, la lecture des partitions fonctionne aussi hors ligne.' },
 	'update.offline':              { en: 'The new version could not be loaded. Check your connection, then press Refresh again.', fr: 'La nouvelle version n\u2019a pas pu \u00eatre charg\u00e9e. V\u00e9rifiez votre connexion, puis appuyez de nouveau sur Actualiser.' },
 	'update.action':               { en: 'Refresh',                      fr: 'Actualiser' },
 	'update.dismiss':              { en: 'Dismiss',                      fr: 'Ignorer' },

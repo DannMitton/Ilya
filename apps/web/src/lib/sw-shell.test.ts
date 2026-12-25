@@ -99,10 +99,160 @@ describe('everything else is unchanged', () => {
 	});
 });
 
+/** Cache Storage in memory: several named caches, each a map from path to reply. */
+function storage() {
+	const all = new Map<string, Map<string, Response>>();
+	const path = (r: Request | string) => new URL(typeof r === 'string' ? r : r.url, 'https://ilya.test').pathname;
+	const open = async (name: string) => {
+		const held = all.get(name) ?? all.set(name, new Map()).get(name)!;
+		return {
+			match: async (r: Request | string) => held.get(path(r))?.clone(),
+			put: async (r: Request | string, res: Response) => void held.set(path(r), res),
+			add: async (r: string) => void held.set(path(r), await hosted(r)),
+			addAll: async (rs: string[]) => {
+				const got = await Promise.all(rs.map((r) => hosted(r)));
+				if (got.some((g) => !g.ok)) throw new TypeError('a file is missing');
+				rs.forEach((r, i) => held.set(path(r), got[i]));
+			},
+		};
+	};
+	let hosted: (r: Request | string) => Promise<Response> = async () => new Response('', { status: 404 });
+	return {
+		all,
+		serve: (files: Record<string, string>, asked: string[] = []) => {
+			hosted = async (r) => {
+				asked.push(path(r));
+				const body = files[path(r)];
+				return body === undefined ? new Response('', { status: 404 }) : basic(body);
+			};
+			return asked;
+		},
+		cut: () => void (hosted = async () => { throw new TypeError('Failed to fetch'); }),
+		fetch: (r: Request | string) => hosted(r),
+		caches: {
+			open,
+			keys: async () => [...all.keys()],
+			delete: async (k: string) => all.delete(k),
+			match: async (r: Request | string) => { for (const held of all.values()) if (held.has(path(r))) return held.get(path(r))!.clone(); },
+		},
+	};
+}
+type Disk = ReturnType<typeof storage>;
+/** The worker of one build. `tell` sends it an event and waits for what it waits for. */
+function worker(disk: Disk, version: string) {
+	const handlers: Record<string, (e: unknown) => void> = {};
+	const scope = { addEventListener: (type: string, h: (e: unknown) => void) => void (handlers[type] = h) };
+	new Function('self', 'caches', 'fetch', SW.replaceAll('__BUILD_VERSION__', version))(scope, disk.caches, disk.fetch);
+	const tell = async (type: string, more: object = {}) => {
+		const waits: Promise<unknown>[] = [];
+		let answer: Promise<Response> | undefined;
+		handlers[type]({ ...more, waitUntil: (p: Promise<unknown>) => waits.push(p), respondWith: (p: Promise<Response>) => (answer = p) });
+		const response = await answer;
+		await Promise.all(waits);
+		return response;
+	};
+	return { tell, held: () => disk.all.get(`ilya-${version}-static`) ?? new Map<string, Response>() };
+}
+const PAGE = { '/': 'page', '/favicon.png': 'f', '/icons/icon-192.png': 'i', '/icons/icon-512.png': 'j' };
+const build = (n: string, files: Record<string, string>, scan: Record<string, string> = {}): Record<string, string> => ({
+	...PAGE,
+	[`/_app/immutable/entry/${n}.js`]: n,
+	...files,
+	...scan,
+	'/offline-files.json': JSON.stringify({
+		shell: [`/_app/immutable/entry/${n}.js`],
+		files: { [`/_app/immutable/entry/${n}.js`]: n, ...files },
+		scan,
+	}),
+});
+const KEEP = { data: { type: 'keep-offline-files' } };
+
+describe('everything Ilya promises offline is kept', () => {
+	beforeEach(() => vi.useRealTimers());
+
+	it('keeps the page with every script it names, or does not install', async () => {
+		const disk = storage();
+		disk.serve(build('a', {}));
+		const w = worker(disk, 'a');
+		await w.tell('install');
+		expect([...w.held().keys()]).toEqual(expect.arrayContaining(['/', '/_app/immutable/entry/a.js', '/offline-files.json']));
+		const { '/_app/immutable/entry/a.js': _, ...broken } = build('a', {});
+		const bad = storage();
+		bad.serve(broken);
+		await expect(worker(bad, 'a').tell('install')).rejects.toThrow();
+	});
+
+	it('keeps every other file once the page asks, and finishes a download that was cut short', async () => {
+		const disk = storage();
+		const { '/heif/libheif.wasm': _, ...cut } = build('a', { '/heif/libheif.wasm': 'h1', '/denigma_wasm_mnx.js': 'd1' });
+		disk.serve(cut);
+		const w = worker(disk, 'a');
+		await w.tell('install');
+		await w.tell('message', KEEP);
+		expect(w.held().has('/denigma_wasm_mnx.js')).toBe(true);
+		expect(w.held().has('/heif/libheif.wasm')).toBe(false);
+		const asked = disk.serve(build('a', { '/heif/libheif.wasm': 'h1', '/denigma_wasm_mnx.js': 'd1' }));
+		await w.tell('message', KEEP);
+		expect(w.held().has('/heif/libheif.wasm')).toBe(true);
+		expect(asked, 'what is kept is not fetched again').not.toContain('/denigma_wasm_mnx.js');
+	});
+
+	it('never keeps the app page under the name of a missing file', async () => {
+		const disk = storage();
+		disk.serve(build('a', { '/heif/libheif.wasm': 'h1' }));
+		const w = worker(disk, 'a');
+		await w.tell('install');
+		const real = disk.fetch;
+		disk.fetch = async (r) => (String(r).includes('heif') ? new Response('<html>', { headers: { 'content-type': 'text/html' } }) : real(r));
+		const again = worker(disk, 'a');
+		await again.tell('message', KEEP);
+		expect(again.held().has('/heif/libheif.wasm')).toBe(false);
+	});
+
+	it('an update that takes over offline keeps what has not changed, and downloads only what has', async () => {
+		const disk = storage();
+		disk.serve(build('a', { '/heif/libheif.wasm': 'h1', '/denigma_wasm_mnx.js': 'd1' }));
+		const old = worker(disk, 'a');
+		await old.tell('install');
+		await old.tell('message', KEEP);
+		const asked = disk.serve(build('b', { '/heif/libheif.wasm': 'h1', '/denigma_wasm_mnx.js': 'd2' }));
+		const next = worker(disk, 'b');
+		await next.tell('install');
+		disk.cut();
+		await next.tell('activate');
+		expect(disk.all.has('ilya-a-static')).toBe(false);
+		expect(next.held().has('/heif/libheif.wasm'), 'copied from the older cache').toBe(true);
+		expect(next.held().has('/denigma_wasm_mnx.js'), 'the old build’s file is not passed off as the new one').toBe(false);
+		expect(asked).not.toContain('/heif/libheif.wasm');
+	});
+
+	it('leaves the score reader alone until a first scan, then keeps it for every scan and every update', async () => {
+		const disk = storage();
+		const ORT = '/omr/ort/ort.wasm';
+		disk.serve(build('a', {}, { [ORT]: 'o1' }));
+		const w = worker(disk, 'a');
+		await w.tell('install');
+		await w.tell('message', KEEP);
+		expect(w.held().has(ORT)).toBe(false);
+		await w.tell('fetch', { request: page(ORT, 'cors') }); // the first scan
+		disk.cut();
+		expect(await (await w.tell('fetch', { request: page(ORT, 'cors') }))!.text()).toBe('o1');
+		disk.serve(build('b', {}, { [ORT]: 'o2' }));
+		const next = worker(disk, 'b');
+		await next.tell('install');
+		await next.tell('message', KEEP);
+		expect(await next.held().get(ORT)!.clone().text()).toBe('o2');
+	});
+
+	it('leaves homr’s models to homr-web, which keeps them itself', () => {
+		const { ask } = boot(async () => basic('model'));
+		expect(ask(page(`/omr/models/${'a'.repeat(64)}/encoder.onnx`, 'cors')).answer).toBeUndefined();
+	});
+});
+
 describe('what the build stamps is still there', () => {
-	it('carries both placeholders scripts/stamp-sw.mjs requires, and neither skipWaiting nor clients.claim as code', () => {
+	it('carries the placeholder scripts/stamp-sw.mjs requires, and neither skipWaiting nor clients.claim as code', () => {
 		expect(SW).toContain('__BUILD_VERSION__');
-		expect(SW).toContain('/*__HEIF_CHUNKS__*/');
 		const code = SW.replace(/\/\/.*$/gm, '');
 		expect(code).not.toMatch(/skipWaiting|clients\.claim/);
 	});

@@ -27,43 +27,120 @@ const APP_SHELL = [
   '/icons/icon-512.png'
 ];
 
-// Row 113 (Dann 2026-10-27 14:58, singers with no data plan or wifi). The HEIC
-// decoder is loaded lazily, so a singer who has never opened a HEIC would
-// otherwise have none of its files offline. They are fetched once, in the
-// background, a few seconds after the app shell is cached, so they never
-// compete with the first paint. NOT in APP_SHELL: a failure here must not fail
-// the install. Never under /omr/ (the fetch handler refuses that prefix).
-// The two chunk URLs are hashed, so scripts/stamp-sw.mjs writes them in at
-// build time and fails if it cannot find them.
-const DECODER_FILES = [
-  '/heif/libheif.wasm',
-  '/heif/LICENSE-libheif.txt',
-  /*__HEIF_CHUNKS__*/
-];
-const DECODER_DELAY_MS = 3000;
+// EVERYTHING ILYA PROMISES OFFLINE IS KEPT, not only what a singer has opened.
+// `scripts/stamp-sw.mjs` writes `/offline-files.json` from the finished build, so
+// no part can be added to Ilya and left off the list:
+// - `shell`: the app's own scripts and styles. Kept while the worker installs,
+//   all or nothing, so a stored page always has the scripts it names.
+// - `files`: every other file, with a hash of its bytes: the converters, the PDF
+//   and HEIC readers, the poem reader, the fonts, and the GUIDE's pictures. Kept
+//   in the background once the page asks (`app.html`), so they never compete with
+//   the first paint. Row 113 did this for the HEIC decoder alone.
+// - `scan`: what the score reader needs beside its models (homr-web keeps those).
+//   Kept from the first read on, never fetched ahead of it.
+// The dictionary is in none of them: the app keeps it in IndexedDB.
+const LIST = '/offline-files.json';
+/** What this cache holds, url to hash. A file whose hash moved is fetched again. */
+const KEPT = '/offline-kept.json';
+const AT_ONCE = 4;
 
-function cacheDecoderLater(cache) {
-  return new Promise((resolve) => setTimeout(resolve, DECODER_DELAY_MS))
-    .then(() => Promise.all(DECODER_FILES.map((url) => cache.add(url).catch(() => {}))));
+const readJson = (cache, url) =>
+  cache.match(url).then((hit) => (hit ? hit.json() : null)).catch(() => null);
+
+/** A missing file can be answered with the app's page: that is not the file. */
+const isTheFile = (url, response) =>
+  response.ok && (url.endsWith('.html') || !(response.headers.get('content-type') || '').includes('text/html'));
+
+async function fetchList() {
+  const response = await fetch(LIST, { cache: 'no-cache' });
+  if (!isTheFile(LIST, response)) throw new Error('no list of offline files');
+  return response;
 }
 
+async function installShell() {
+  const cache = await caches.open(CACHE_STATIC);
+  const response = await fetchList();
+  const { shell } = await response.clone().json();
+  await cache.addAll([...APP_SHELL, ...shell]);
+  await cache.put(LIST, response);
+}
+
+/**
+ * Bring this cache up to the list. A file another of Ilya's caches holds with the
+ * same hash is copied, so an update downloads only what changed. A file that fails
+ * is left for the next time; nothing here ever rejects a page.
+ */
+async function keepFiles(network) {
+  const cache = await caches.open(CACHE_STATIC);
+  if (network) {
+    await fetchList().then((response) => cache.put(LIST, response)).catch(() => {});
+    if (!(await cache.match('/'))) await cache.add('/').catch(() => {});
+  }
+  const list = await readJson(cache, LIST);
+  if (!list) return;
+  const kept = (await readJson(cache, KEPT)) || {};
+  const others = [];
+  for (const key of await caches.keys()) {
+    if (!key.startsWith('ilya-') || key === CACHE_STATIC) continue;
+    const other = await caches.open(key);
+    others.push({ cache: other, kept: (await readJson(other, KEPT)) || {} });
+  }
+  const held = async (url) => {
+    for (const c of [cache, ...others.map((o) => o.cache)]) if (await c.match(url)) return true;
+    return false;
+  };
+  const wanted = Object.entries(list.files);
+  for (const entry of Object.entries(list.scan)) if (await held(entry[0])) wanted.push(entry);
+
+  const keep = async ([url, hash]) => {
+    // A file under /_app/immutable/ is named by its content: held is right.
+    const named = url.startsWith('/_app/immutable/');
+    if ((named || kept[url] === hash) && (await cache.match(url))) return;
+    let response;
+    for (const other of others) {
+      if (!response && (named || other.kept[url] === hash)) response = await other.cache.match(url);
+    }
+    if (!response) {
+      if (!network) return;
+      response = await fetch(url, named ? {} : { cache: 'no-cache' });
+      if (!isTheFile(url, response)) return;
+    }
+    await cache.put(url, response);
+    kept[url] = hash;
+    await cache.put(KEPT, new Response(JSON.stringify(kept)));
+  };
+  const work = async () => {
+    for (let entry = wanted.shift(); entry; entry = wanted.shift()) await keep(entry).catch(() => {});
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, work));
+}
+
+let keeping = null;
+const keepOnce = () => (keeping ??= keepFiles(self.navigator?.onLine !== false).catch(() => {}).finally(() => (keeping = null)));
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_STATIC).then((cache) =>
-      cache.addAll(APP_SHELL).then(() => cacheDecoderLater(cache))
-    )
-  );
+  event.waitUntil(installShell());
+});
+
+// The page asks after every load and whenever the connection returns, so a
+// download that was cut short is finished later.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'keep-offline-files') event.waitUntil(keepOnce());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key.startsWith('ilya-') && key !== CACHE_STATIC)
-          .map((key) => caches.delete(key))
+    // Take what the older caches hold before they go: the singer may be offline now.
+    keepFiles(false)
+      .catch(() => {})
+      .then(() => caches.keys())
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith('ilya-') && key !== CACHE_STATIC)
+            .map((key) => caches.delete(key))
+        )
       )
-    )
   );
 });
 
@@ -90,6 +167,24 @@ function networkFirstPage(request, event) {
     .catch(() => cached().then((hit) => hit || network));
 }
 
+async function networkFirstFile(request, event) {
+  const cache = await caches.open(CACHE_STATIC);
+  const stored = await cache.match(request);
+  try {
+    const response = await fetch(request);
+    if (response.status === 200 && response.type === 'basic' && isTheFile(request.url, response)) {
+      const etag = response.headers.get('etag');
+      if (!stored || !etag || stored.headers.get('etag') !== etag) {
+        event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
+      }
+    }
+    return response;
+  } catch (err) {
+    if (stored) return stored;
+    throw err;
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -101,10 +196,16 @@ self.addEventListener('fetch', (event) => {
   // Lane 146b: nor the compact binaries (`.bin`, `.bin.gz`), kept once in IndexedDB as one ArrayBuffer each.
   if (url.pathname.includes('dictionary.') && (url.pathname.endsWith('.bin') || url.pathname.endsWith('.bin.gz'))) return;
 
-  // Never intercept the score reader's files (homr's models, about 213 MB, and
-  // onnxruntime's WebAssembly): the browser's own HTTP cache keeps them, and
-  // copying them into this cache would store them twice.
-  if (url.pathname.startsWith('/omr/')) return;
+  // homr's models, about 213 MB, are kept by homr-web in a cache of its own.
+  if (/^\/omr\/models\/[0-9a-f]{64}\//.test(url.pathname)) return;
+
+  // The rest of the score reader. The host marks these files `max-age=0`, so the
+  // browser's HTTP cache will not serve them offline. Network first, because their
+  // names do not carry their content and the parts must match each other.
+  if (url.pathname.startsWith('/omr/')) {
+    event.respondWith(networkFirstFile(request, event));
+    return;
+  }
 
   // Network-first for version probe (powers the update notice)
   if (url.pathname.endsWith('/_app/version.json')) {
@@ -134,11 +235,12 @@ self.addEventListener('fetch', (event) => {
       cache.match(request).then((cached) => {
         const networkFetch = fetch(request).then((response) => {
           if (response && response.status === 200 && response.type === 'basic') {
-            cache.put(request, response.clone());
+            cache.put(request, response.clone()).catch(() => {});
           }
           return response;
         });
-        return cached || networkFetch;
+        // After a deploy the next worker holds the new files while this one still serves.
+        return cached || networkFetch.catch((err) => caches.match(request).then((hit) => hit || Promise.reject(err)));
       })
     )
   );

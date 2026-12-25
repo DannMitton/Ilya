@@ -21,7 +21,7 @@ function hooks() {
 			calls.push('ingest');
 			ingested.push(f);
 		},
-		poem: async () => void calls.push('poem'),
+		poem: async (down) => void calls.push(down ? 'poem, reader down' : 'poem'),
 		fail: () => void calls.push('fail'),
 		readerDown: () => void calls.push('readerDown'),
 	};
@@ -115,7 +115,7 @@ describe('readScanAsScore', () => {
 		for (const error of ['not_music', 'engine_missing', 'start_failed', 'engine_failed', 'bad_input']) {
 			const { h, calls } = hooks();
 			await readScanAsScore(photo, 'image', h, async () => ({ ok: false, error, log: 'TypeError: Failed to fetch' }) as OmrReadResult);
-			expect(calls).toEqual(['busy upload.status.preparingReader', 'poem']);
+			expect(calls).toEqual(['busy upload.status.preparingReader', error === 'not_music' || error === 'bad_input' ? 'poem' : 'poem, reader down']);
 		}
 	});
 

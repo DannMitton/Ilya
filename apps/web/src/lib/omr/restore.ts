@@ -13,6 +13,7 @@
  */
 import type { KeptReading } from './stamp';
 import { maybeMeasureStrips } from './band-strip';
+import { readerDown } from './reader-down';
 import { scanStamp } from './underlay-switch';
 import type { OmrProgress, OmrReadResult } from './homr-reader';
 import { logRead, readingFile, readScan } from './scan';
@@ -50,9 +51,14 @@ export async function restoreScan(
 	onProgress?: (p: OmrProgress) => void,
 	stamp: string = scanStamp(),
 ): Promise<Restored> {
+	const old = kept?.musicXml;
 	if (isCurrent(kept, stamp)) return { ok: true, musicXml: kept.musicXml, from: 'kept' };
 	const result = await read(file, kind, onProgress);
-	if (!result.ok) return { ok: false, error: result.error, log: result.log };
+	// Offline after an update, the reader itself may be missing: the song keeps the reading it has, and the next open reads it again.
+	if (!result.ok) {
+		if (old && readerDown(result)) return { ok: true, musicXml: old, from: 'kept' };
+		return { ok: false, error: result.error, log: result.log };
+	}
 	return {
 		ok: true,
 		musicXml: result.musicXml,
