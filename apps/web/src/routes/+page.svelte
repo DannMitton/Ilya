@@ -83,7 +83,7 @@
 		libraryRows,
 		listSongs,
 		listSongsOrNull,
-		followName, type GivenName,
+		chosenName, followName,
 		recognize,
 		renameSong,
 		toRows,
@@ -3243,7 +3243,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	function handleRenameSong(id: string, name: string): void {
-		libraryError = null; givenName = null; // the name is hers now, even in the same words
+		libraryError = null;
 		// THE OPEN SONG IS RENAMED THROUGH ITS DOCUMENT. The document holds the
 		// live record and would write its own name back over a rename that went
 		// round it, so the rename would appear to work and then undo itself.
@@ -3255,7 +3255,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				libraryError = t('songs.err.write', language);
 				return;
 			}
-			doc.name = name;
+			Object.assign(doc, chosenName(name));
 			return;
 		}
 		void renameSong(library, id, name).then(async (outcome) => {
@@ -3455,14 +3455,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * after. A name Ilya gave follows the words as they are typed; a name the
 	 * singer chose is theirs. `followName` holds the rule.
 	 */
-	let givenName: GivenName | null = null;
 	function nameIfUnnamed(): void {
 		// N.67 step 6. Naming is a WRITE, and a record that could not be read is
 		// never written to. Without this the page invents a name for a damaged
 		// song on the singer's first keystroke and nothing can ever store it.
 		if (doc.readOnly) return;
-		givenName = followName({ ...doc.toRecord(), source: doc.source }, songs, givenName); // walk 5: the live source; toRecord's is the last save's, null on a new song
-		if (givenName) doc.name = givenName.name;
+		const named = followName({ ...doc.toRecord(), source: doc.source }, songs); // walk 5: the live source; toRecord's is the last save's, null on a new song
+		if (named) Object.assign(doc, { name: named.name, namedBy: named });
 	}
 
 	// ── §A.6 metadata provenance ──

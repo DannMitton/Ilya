@@ -44,6 +44,42 @@ test('a name the singer chose stays while she goes on typing', async ({ page }) 
 	expect(listed).not.toContain('ты её');
 });
 
+/** The page closes and comes back, as a reload does, once the song so far is stored. */
+async function comeBack(page: Page): Promise<void> {
+	await page.waitForTimeout(1500);
+	await page.reload();
+	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expandStation(page, 'Input');
+	await field(page).click();
+	await page.keyboard.press('ControlOrMeta+End');
+}
+
+test('a page closed in the middle of the first words goes on with the name', async ({ page }) => {
+	await start(page);
+	await field(page).click();
+	await page.keyboard.type('На зар', { delay: 60 });
+	await comeBack(page);
+	await page.keyboard.type('е ты её не буди', { delay: 60 });
+	await expect.poll(async () => (await names(page)).join('|')).toContain('На заре ты её');
+});
+
+test('a name the singer chose is still hers after a reload, in the very words Ilya used', async ({ page }) => {
+	await start(page);
+	await field(page).click();
+	await page.keyboard.type('На заре', { delay: 60 });
+	await names(page);
+	await page.locator('.song-row.is-open .song-btn').first().click();
+	await page.keyboard.press('ControlOrMeta+a');
+	await page.keyboard.type('На заре');
+	await page.keyboard.press('Enter');
+	await comeBack(page);
+	await page.keyboard.type(' ты её не буди', { delay: 60 });
+	await page.waitForTimeout(500);
+	const listed = (await names(page)).join('|');
+	expect(listed).toContain('На заре');
+	expect(listed).not.toContain('ты её');
+});
+
 test('songs already named by one letter have their whole name after the next opening', async ({ page }) => {
 	await start(page);
 	await field(page).click();
