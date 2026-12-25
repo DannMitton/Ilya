@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
-	import { fillSlots } from '$lib/phrasing';
+	import { fillMarks, fillSlots } from '$lib/phrasing';
 	import { updated } from '$app/state';
 	import { startUpdateChecks, refreshToNewVersion } from '$lib/update-check';
 	import type { NotationPreferences } from '@ilya/phonology';
@@ -1142,8 +1142,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const beat = !b
 			? undefined
 			: b.pulse === undefined
-				? fillSlots(t('loupe.beat', language), [b.beat])
-				: fillSlots(t('loupe.beatPulse', language), [b.beat, b.pulse]);
+				? fillMarks(t('loupe.beat', language), { b: b.beat })
+				: fillMarks(t('loupe.beatPulse', language), { b: b.beat, p: b.pulse });
 		const parts = valueParts({ isRest: selectedIsRest, label: selectedLabel, base: selectedBase, dots: selectedDots, language, word: durationWord, beat });
 		return parts.join(' \u00b7 ');
 	});
