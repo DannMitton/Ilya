@@ -1,0 +1,70 @@
+/**
+ * A prefix that Grayson (2012) prints whole keeps its last consonant on the page (prefix-seat.ts). Each expected form of his is
+ * cited; the rest are the words the rule must leave alone. The strings are the page's: `processText`, then the division switch.
+ * WHEN IT FAILS: a word is cut inside its prefix, or a word with no seam has moved.
+ */
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadRealDictionary } from './french-gloss-repertoire.measure';
+import { buildSlotQueue, drawPairings, firstPass } from './score/pairings';
+import { processText } from './pipeline';
+import { prefixSeams } from './prefix-seat';
+import { applyOpenSyllabificationToLines, pageDivision } from './syllable-utils';
+import type { SyllableOverride } from './types';
+
+beforeAll(() => loadRealDictionary());
+
+const shown = (word: string, open = false, overrides?: Map<string, SyllableOverride>) =>
+	applyOpenSyllabificationToLines(processText(word), overrides, open)[0].words[0].ipaDisplay;
+const cyrillic = (word: string, open = false) => {
+	const w = processText(word)[0].words[0];
+	return (pageDivision(w, open) ?? w.syllables).map((s) => s.cyrillic).join('|');
+};
+
+describe('the syllable ends at the sign ⟨ъ⟩ (Grayson pp. 116-119, 194, 201)', () => {
+	it.each([
+		['объять', 'ɑb ˈjatʲ', 'ɑb ˈjatʲ'], // p. 194
+		['подъём', 'pɑd ˈjom', 'pɑd ˈjom'], // p. 194
+		['объект', 'ɑb ˈjɛkt', 'ɑb ˈjɛkt'], // p. 117
+		['объём', 'ɑb ˈjom', 'ɑb ˈjom'], // p. 118
+		['отъезд', 'ɑt ˈjɛst', 'ɑt ˈjɛst'], // p. 201
+		['объедать', 'ɑb jɪ ˈdɑtʲ', 'ɑb jɪ ˈdɑtʲ'], // p. 194
+		['подъезжая', 'pʌd jɪ ˈʒːɑ jɪ', 'pʌd jɪ ˈʒːɑ jɪ'],
+	])('%s', (word, page, open) => {
+		expect(shown(word)).toBe(page);
+		expect(shown(word, true)).toBe(open);
+	});
+	it.each([
+		['объемлющий', 'объ|ем|лю|щий', 'объ|е|млю|щий'],
+		['сверхъестественный', 'сверхъ|ес|тест|ве|нный', 'сверхъ|е|сте|стве|нный'],
+		['неотъемлемый', 'не|отъ|ем|ле|мый', 'не|отъ|е|мле|мый'],
+	])('%s: only the seam at the sign is set, the other cuts are the mode’s own', (word, page, open) => {
+		expect(cyrillic(word)).toBe(page);
+		expect(cyrillic(word, true)).toBe(open);
+	});
+	it('a prefix with no vowel of its own stays with its root', () => {
+		for (const w of ['несъеденный', 'киносъёмка', 'межсъездовский', 'невзъерошенный', 'съесть', 'въезд']) expect(prefixSeams(w)).toEqual([]);
+		expect(prefixSeams('трансъевропейский')).toEqual([6]);
+	});
+});
+
+describe('what the seat leaves alone', () => {
+	it.each(['весна', 'обедать', 'семья', 'письмо', 'ванна', 'обвить', 'любовь'])('%s has no seam', (word) => {
+		expect(prefixSeams(word)).toEqual([]);
+	});
+	it('a division the singer dragged wins', () => {
+		expect(shown('объять', false, new Map([['0-0', { boundaries: [0] }]]))).toBe('ɑ ˈbjatʲ');
+	});
+	it('a break the singer typed wins', () => {
+		const w = { ...processText('объять')[0].words[0], typedBreaks: [1] };
+		expect(pageDivision(w, false)).toBeUndefined();
+	});
+	it('MELODY’s notes carry the same syllables as the page', () => {
+		const lines = processText('объять');
+		const queue = buildSlotQueue(lines);
+		const map = firstPass(queue.map((_, i) => `e${i}`), queue);
+		for (const openSyllabification of [false, true]) {
+			const drawn = drawPairings(map, lines, { openSyllabification, reconstitution: false });
+			expect(['e0', 'e1'].map((id) => drawn[id].ipa)).toEqual(['ɑb', 'ˈjatʲ']);
+		}
+	});
+});

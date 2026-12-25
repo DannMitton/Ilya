@@ -43,8 +43,6 @@ describe('⟨-ский⟩: LEARN says beside Grayson\u2019s forms what TEXT prin
 describe('every bracketed example is the form TEXT shows', () => {
 	/** LEARN follows Grayson, and TEXT does not yet: engine faults, listed in `rulings/row-52/learn-and-text_r1_2026-12-25.md`. */
 	const OWED: Record<string, string> = {
-		объедать: 'ɑb jɪ ˈdɑtʲ', // p. 194: the prefix stays whole before ⟨ъ⟩
-		подъезд: 'pɑd ˈjɛst', // as подъём, p. 194, and отъезд, p. 201
 		отстоять: 'ɑt stɑ ˈjatʲ', // p. 238: the [t] of the prefix and the [s] of the root stay apart
 		отцветать: 'ɑ tʲːsʲvʲɪ ˈtɑtʲ', // p. 238: the long consonant opens the later syllable
 	};
