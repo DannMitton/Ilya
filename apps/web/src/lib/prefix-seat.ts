@@ -10,6 +10,8 @@
  *    (с, в, вз) stays with its root, as his съесть does: несъеденный, киносъёмка, межсъездовский, невзъерошенный.
  *  - ⟨т⟩ or ⟨д⟩ of a prefix before ⟨ц⟩ and another consonant: the two letters are one long consonant, and it opens the later
  *    syllable whole. отцветать /ɑ tʲ‿ːsʲvʲɪ ˈtɑtʲ/ (p. 238), as отца /ɑ ˈtːsɑ/ on the same page, which `geminateOnset` seats.
+ *  - ⟨т⟩ or ⟨д⟩ of a prefix before ⟨с⟩: "/t–s/", two sounds and not the one of ⟨ц⟩, so the syllable ends between them.
+ *    отстоять /ɑt stɑ ˈjatʲ/, подсказка /pɑt ˈskɑ skɑ/, отсюда /ɑtʲ ˈsʲu dɑ/, подсевать /pɑtʲ sʲɪ ˈvɑtʲ/ (p. 238).
  *
  * A DISPLAY SEAT, like `geminateOnset`: the engine's syllables, sounds, and softness are untouched, and so are the score's own
  * hyphens. TEXT, the word card, and MELODY's notes share it through `pageDivision` (syllable-utils.ts). A break the singer typed
@@ -21,6 +23,8 @@ import { isModernVowelLetter } from '@ilya/dictionary';
 import { prefixBoundary, renderGeminates, type SyllableData } from '@ilya/phonology';
 import type { Letter } from './geminate-letters';
 
+/** The first parts, beyond the prefixes `prefixBoundary` reads through, that the dictionary sets before пред-. */
+const FIRST_PART = /^(?:со|зам|спец)(?=пред)/;
 const CONSONANT = /[бвгджзклмнпрстфхцчшщ]/;
 
 /** Where Grayson starts a syllable at a prefix: the index of that syllable's first letter. */
@@ -33,10 +37,12 @@ export function prefixSeams(word: string): number[] {
 		if (/(?:^|[^н])с$|в$|вз$/.test(before) && !/(?:транс|дис)$/.test(before)) continue;
 		seams.push(at + 1);
 	}
-	const prefix = prefixBoundary(w);
-	if (prefix?.kind === 'stop' && /[тд]/.test(w[prefix.end])) {
-		const root = prefix.end + 1;
-		if (w[root] === 'ц' && CONSONANT.test(w[root + 1] ?? '')) seams.push(prefix.end);
+	const outer = w.match(FIRST_PART)?.[0].length ?? 0; // спец|представитель, со|председатель
+	const prefix = prefixBoundary(w.slice(outer));
+	if (prefix?.kind === 'stop' && /[тд]/.test(prefix.prefix.at(-1)!)) {
+		const root = outer + prefix.end + 1;
+		if (w[root] === 'с') seams.push(root);
+		if (w[root] === 'ц' && CONSONANT.test(w[root + 1] ?? '')) seams.push(root - 1);
 	}
 	return seams;
 }

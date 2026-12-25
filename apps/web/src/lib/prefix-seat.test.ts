@@ -61,6 +61,26 @@ describe('the long consonant of отцвет- opens the later syllable (Grayson 
 	});
 });
 
+describe('[t] and [s] stay two sounds at a prefix (Grayson p. 238, “/t–s/”)', () => {
+	it.each([
+		['отстоять', 'ɑt stɑ ˈjatʲ', 'ɑt stɑ ˈjatʲ'], // p. 238
+		['подсказка', 'pɑt ˈskɑs kɑ', 'pɑt ˈskɑ skɑ'], // p. 238, as open syllables give it
+		['отсюда', 'ɑtʲ ˈsʲu dɑ', 'ɑtʲ ˈsʲu dɑ'], // p. 238
+		['подсевать', 'pʌtʲ sʲɪ ˈvɑtʲ', 'pʌtʲ sʲɪ ˈvɑtʲ'], // p. 238
+		['предсмертный', 'prʲitʲ ˈsʲmʲɛrt nɨj', 'prʲitʲ ˈsʲmʲɛ rtnɨj'],
+		['неотступный', 'ɲɪ ɑt ˈstup nɨj', 'ɲɪ ɑt ˈstu pnɨj'],
+	])('%s', (word, page, open) => {
+		expect(shown(word)).toBe(page);
+		expect(shown(word, true)).toBe(open);
+	});
+	it.each([['спецпредставитель', 8], ['сопредседатель', 6], ['зампредседателя', 7]] as const)('%s: пред- behind a first part', (word, seam) => {
+		expect(prefixSeams(word)).toEqual([seam]);
+	});
+	it.each(['людской', 'богатство', 'детский', 'боится', 'ботсвана', 'охотск', 'господство'])('%s has [t] and [s], and no prefix', (word) => {
+		expect(prefixSeams(word)).toEqual([]);
+	});
+});
+
 describe('what the seat leaves alone', () => {
 	it.each(['весна', 'обедать', 'семья', 'письмо', 'ванна', 'обвить', 'любовь'])('%s has no seam', (word) => {
 		expect(prefixSeams(word)).toEqual([]);
