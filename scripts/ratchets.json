@@ -5,7 +5,7 @@
     "apps/web/src/lib/i18n.ts": "The bilingual string table. It is data, and it grows with every ruled string."
   },
   "ceilings": {
-    "apps/web/src/routes/+page.svelte": 4722,
+    "apps/web/src/routes/+page.svelte": 4366,
     "apps/web/src/lib/components/Reading/LearnContent.svelte": 4123,
     "apps/web/src/lib/components/Reading/GuideContent.svelte": 1638,
     "apps/web/src/lib/score/Loupe.svelte": 343,

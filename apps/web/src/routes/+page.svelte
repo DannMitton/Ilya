@@ -53,49 +53,16 @@
 	import { LEGACY_SONG_ID, emptySongRecord } from '$lib/library/types';
 	import { Library } from '$lib/library/library';
 	import { createMemoryDriver, globalStore } from '$lib/library/driver';
-	import { readStorageEstimate, type StorageReading } from '$lib/library/quota';
-	// N.67 step 6, the sweep. WHICH SENTENCE, AND WHETHER, is decided in plain
-	// TypeScript where a gate can reach it. What is left in this file is looking
-	// the key up and drawing the paragraph.
-	import { bootNotices, drawerNotices, fillNotice, splitNotices, type NoticeLine } from '$lib/library/notices';
+	import { bootNotices, fillNotice } from '$lib/library/notices';
+	import { StorageNotices } from '$lib/library/storage-notices.svelte';
+	import { SongShelf } from '$lib/library/song-shelf.svelte';
+	import { saveThroughLink, SongExchange } from '$lib/library/song-exchange.svelte';
 	import { hashBytes, fingerprintVocalLine } from '$lib/library/fingerprint';
 	import { weighArrival } from '$lib/library/weigh-arrival';
-	import { readBinder } from '$lib/library/binder';
 	import { syncPageTitle } from '$lib/page-name';
-	// N.67 step 5, the remainder. Which songs go into a binder, and what happens
-	// to each song that comes out of one, are decisions in plain TypeScript for
-	// the same reason the door's are: runes are inert under vitest, so a rule
-	// written in this file is a rule no gate can reach.
-	import {
-		binderFailureKey,
-		collisionName,
-		exportBinder,
-		importBinder,
-		importNoticeKey,
-		type Collision,
-		type CollisionAnswer,
-	} from '$lib/library/exchange';
-	import { newId, writeActiveSongId } from '$lib/library'; import { announced } from '$lib/library/channel';
-	// Ilya 2027: Export everything carries the voices, glossary, and IPA preferences too; the rules are in `backup.ts`.
 	import { ACTIVE_TAB_KEY, LANGUAGE_KEY, NOTATION_PREFS_KEY, recall, remember, STRESS_DIACRITICS_KEY } from '$lib/device-store';
-	import { collectSettings, restoreSettings, voiceNoticeKey, type VoiceCollision } from '$lib/library/backup';
-	import { newVoiceId } from '$lib/voice/profileStore'; import { deviceStorage } from '$lib/text/glossary';
-	// N.67 step 4b, the library door. Every decision it makes is in this plain
-	// TypeScript module, where vitest can reach it; what is left below is wiring.
-	import {
-		createSong,
-		deleteSong,
-		libraryRows,
-		listSongs,
-		listSongsOrNull,
-		chosenName, followName,
-		recognize,
-		renameSong,
-		toRows,
-	} from '$lib/library/songs';
-	import type { SongSummary } from '$lib/library/driver';
+	import { followName, recognize, toRows } from '$lib/library/songs';
 	import type { SourceBytes } from '$lib/library/driver';
-	import { ILYA_VERSION, ILYA_BUILD } from '$lib/version';
 	import type { OpenedLibrary } from '$lib/library';
 	import RepertoirePanel from '$lib/components/Drawer/RepertoirePanel.svelte';
 	import IntakePanel from '$lib/components/Drawer/IntakePanel.svelte';
@@ -2134,7 +2101,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		quietTimer = setTimeout(() => { quietTimer = null; settledPoem = null; joinText('paste'); }, QUIET_MS);
 	}
 	function handlePoemPage(text: string, where: 'poem' | 'both' = 'poem'): void {
-		if (switching) return void arriveLate(doc.id, { kind: 'poem', text }, nextDrop(), true);
+		if (shelf.switching) return void arriveLate(doc.id, { kind: 'poem', text }, nextDrop(), true);
 		const say = (key: string) => tOrEnglish(key, language);
 		routePoemPage(text, {
 			held: poemOffer.heldForGuard(doc.publishedPoem),
@@ -2286,7 +2253,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	): Promise<void> {
 		const home = doc;
 		// The singer opened another song in this very moment: it waits for its own (`late-arrival.ts`).
-		const leftHome = (): boolean => origin === 'upload' && (switching || doc !== home) && (void arriveLate(home.id, { kind: 'score', file: scan?.file ?? file, reading: scan?.reading, poem: scan?.poem }, nextDrop(), true), true);
+		const leftHome = (): boolean => origin === 'upload' && (shelf.switching || doc !== home) && (void arriveLate(home.id, { kind: 'score', file: scan?.file ?? file, reading: scan?.reading, poem: scan?.poem }, nextDrop(), true), true);
 		if (leftHome()) return;
 		arrivalScan = scan ?? null;
 		/* N.108-5. CONTINUE TO ANALYSIS ALSO TRANSCRIBES, and this is the one
@@ -2330,7 +2297,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						toRows([match], t('songs.untitled', language))[0].label,
 					),
 					[
-						{ label: t('recognize.open', language), run: () => void switchSong(match.id) },
+						{ label: t('recognize.open', language), run: () => void shelf.open(match.id) },
 						{ label: t('recognize.here', language), run: () => applyArrival(ingested, file, origin, false) },
 					],
 				);
@@ -2348,7 +2315,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						destructive: true,
 						run: () => applyArrival(ingested, file, 'upload', true),
 					},
-					{ label: t('binder.exportFirst', language), run: () => void handleExport(), keepOpen: true },
+					{ label: t('binder.exportFirst', language), run: () => void exchange.export([doc.id]), keepOpen: true },
 					{ label: t('replace.keep', language) },
 				],
 			);
@@ -2546,216 +2513,59 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (poem) handlePoemPage(poem, fillText === '' ? 'poem' : 'both');
 	}
 
-	/* ── N.67 step 5: the binder ────────────────────────────────────── */
+	/* ── Songs: the list, export and import, and what storage has to say ── */
 
 	let importInputEl = $state<HTMLInputElement | undefined>(undefined);
-	let binderError = $state<string | null>(null);
-	/** What an import added. Cleared by the next export or import, never stale. */
-	let binderNotice = $state<string | null>(null);
+	const storage = new StorageNotices(() => doc, opened?.storage);
+	const storageLines = $derived(storage.lines);
+	$effect(() => storage.readWhenFull());
 
-	/* ── N.67 step 6, the sweep: what storage tells the singer ───────── */
+	const shelf: SongShelf = new SongShelf(library, !!opened?.libraryClosed, questions, {
+		doc: () => doc,
+		language: () => language,
+		waitingNames: withWaitingNames,
+		leaving: () => undoHistory.clear(),
+		show(next, source) {
+			resetSessionState();
+			ingestedScore = null;
+			lines = [];
+			// Forgotten with its lines, or the next song's identical first line would read as transcribed already.
+			transcribedText = null;
+			cancelQuietTimer();
+			orphanedCount = 0;
+			noLyricsFile = null;
+			scanBanners.reset();
+			restoreSource = restoreFrom(source);
+			doc = next;
+		},
+		shown: () => joinText('boot'),
+		foldList: () => sections.fold(BAND_IDS.repertoire),
+		revealList: () => sections.reveal(BAND_IDS.repertoire),
+		revealInput: () => sections.reveal(BAND_IDS.input),
+		export: (id) => void exchange.export([id]),
+		forget: forgetArrivals,
+	});
+	const songRows = $derived(shelf.rows);
+	const songLibrary = $derived(shelf.list);
 
-	// The last reading of `navigator.storage.estimate()`. Taken at boot and read
-	// again the moment a write refuses for quota, because the boot figure is the
-	// one thing a full origin is guaranteed to have moved past.
-	let storageReading = $state<StorageReading>(opened?.storage ?? { persisted: null });
-	// Decided ONCE, at mount, because deciding it again would show the
-	// once-per-device eviction notice a second time: `bootNotices` writes the
-	// flag as it decides, which is what makes "once" survive a reload.
-	let bootLines = $state<NoticeLine[]>([]);
-	const storageLines = $derived(
-		splitNotices(drawerNotices({
-			boot: bootLines,
-			saveFailure: doc.saveFailure,
-			loadFailure: doc.loadFailure,
-			reading: storageReading,
-			profileSaveFailure: profileSave.failure,
-		})),
-	);
-	$effect(() => {
-		// A REAL FIGURE OR NONE: the numbers worth showing are from the moment a write refused.
-		if (doc.saveFailure !== 'quota-exceeded' && profileSave.failure !== 'quota-exceeded') return;
-		void readStorageEstimate().then((reading) => {
-			storageReading = reading;
-		});
+	const exchange = new SongExchange(library, questions, {
+		doc: () => doc,
+		language: () => language,
+		save: saveThroughLink,
+		settingsArrived(kept) {
+			if (kept.glossaryAdded > 0) glossary.reload();
+			if (kept.voicesChanged) voiceEpoch += 1; // the voice panel reads its store once, so it is built again on the new one
+			if (kept.ipaApplied) restoreIpaPrefs();
+		},
+		reload: () => location.reload(),
+		added: () => shelf.refresh(),
 	});
 
-	/** A date a singer would write, in their own language. */
-	function todayInWords(): string {
-		return new Date().toLocaleDateString(language === 'fr' ? 'fr-CA' : 'en-CA', {
-			day: 'numeric',
-			month: 'long',
-			year: 'numeric',
-		});
-	}
-
-	/**
-	 * Write the binder to the singer's own device.
-	 *
-	 * A Blob and an anchor, which lands in Downloads or the Files app. **NOT
-	 * `navigator.share`**, which would be the sharing affordance design §8
-	 * rules out: the binder is addressed to nobody, and the moment it is handed
-	 * to another person that act is the person's, not the tool's.
-	 *
-	 * WHICH SONGS is the only difference between the two export controls, which
-	 * is design §5's "a binder of one song and a binder of the whole library are
-	 * the same object at different sizes". Everything else, the gathering, the
-	 * naming, and the open song coming from the document rather than the vault,
-	 * is `exchange.ts`, where a gate can reach it.
-	 */
-	async function writeBinder(ids: string[], withSettings = false): Promise<void> {
-		binderError = null;
-		binderNotice = null;
-		const result = await exportBinder({
-			ids,
-			openId: doc.id,
-			// Taken live: the document holds edits the vault has not seen, and a
-			// rename debounces like everything else.
-			openRecord: { ...doc.toRecord(), name: doc.name },
-			openReadOnly: doc.readOnly,
-			// THE WHOLE LOAD RESULT. A record that failed validation comes back with
-			// its raw stored value beside it, and that is what the binder carries:
-			// design §4's salvage path, which is the only way anything ever comes
-			// back out of a record Ilya has promised never to write to again.
-			load: (id) => library.load(id),
-			loadSource: (id) => library.loadSource(id),
-			appVersion: ILYA_VERSION,
-			build: ILYA_BUILD,
-			exportedAt: new Date().toISOString(),
-			today: todayInWords(),
-			untitled: t('songs.untitled', language),
-			settings: withSettings ? collectSettings(deviceStorage()) : undefined,
-		});
-		if (!result.ok) {
-			binderError = t(result.unread > 0 ? 'song.readFailed' : 'binder.err.damaged', language);
-			return;
-		}
-		if (result.unread > 0) binderNotice = fillSlots(t(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany', language), [result.unread]);
-		const url = URL.createObjectURL(new Blob([result.bytes as BlobPart], { type: 'application/zip' }));
-		const anchor = document.createElement('a');
-		anchor.href = url;
-		anchor.download = result.fileName;
-		anchor.click();
-		URL.revokeObjectURL(url);
-	}
-
-	const handleExport = (songId: string = doc.id): Promise<void> => writeBinder([songId]);
-	/** Every song the list holds, in the order it draws them. */
-	const handleExportAll = (): Promise<void> => writeBinder(songRows.map((row) => row.id), true);
-
-	/**
-	 * Two copies of one song, or of one voice, in an imported file: take the file's, keep both, or keep this device's. They are asked
-	 * about one at a time, and each question names its song or voice. Closing without an answer keeps this device's. A voice has its
-	 * own words, because French agrees with « voix ».
-	 */
-	const askCollision = (c: Collision): Promise<CollisionAnswer> =>
-		askWhichCopy('collide', collisionName(c, t('songs.untitled', language)), c.mine.updatedAt, c.incoming.record.updatedAt);
-	const askVoiceCollision = (c: VoiceCollision): Promise<CollisionAnswer> =>
-		askWhichCopy('collide.voice', c.mine.name, c.mine.updatedAt, c.incoming.updatedAt);
-
-	function askWhichCopy(prefix: string, name: string, mineAt: string, theirsAt: string): Promise<CollisionAnswer> {
-		return questions.choose<CollisionAnswer>(
-			fillSlots(t(`${prefix}.title`, language), [name]),
-			// Year first, which no reader takes for another day.
-			fillSlots(t(`${prefix}.body`, language), [mineAt.slice(0, 10), theirsAt.slice(0, 10)]),
-			[
-				{ label: t(`${prefix}.take`, language), value: 'take', destructive: true },
-				{ label: t('collide.both', language), value: 'both' },
-				{ label: t(`${prefix}.mine`, language), value: 'mine' },
-			],
-			'mine',
-		);
-	}
-
-	/**
-	 * Read a binder in.
-	 *
-	 * **AN IMPORT ADDS SONGS TO THE LIBRARY. IT NEVER TOUCHES THE SONG YOU ARE
-	 * IN** (Dann's ruling, 2026-08-18). The open-song warning that used to stand
-	 * here is RETIRED: it existed because there was only ever one song to
-	 * destroy, and songs have been plural since `cb7a15a`. The one question left
-	 * is the id collision, and a singer who re-imports a binder of the song they
-	 * are working in still meets it, because that is an id collision and that is
-	 * the one moment the question is worth asking.
-	 */
-	async function handleImportFile(file: File): Promise<void> {
-		binderError = null;
-		binderNotice = null;
-		const bytes = new Uint8Array(await file.arrayBuffer());
-		const read = await readBinder(bytes, new Date().toISOString());
-		if (!read.ok) {
-			binderError = t(binderFailureKey(read.reason), language);
-			return;
-		}
-		const outcome = await importBinder({
-			songs: read.songs,
-			// The ids the vault ACTUALLY holds. `library.load` cannot answer this:
-			// an absent id yields an empty record rather than an error, so a check
-			// written on it would report "no collision" for every song in the file.
-			existing: await listSongsOrNull(library.plural),
-			save: (record, source) => announced(record.id, library.save(record, source)),
-			// N.67 step 6. A song that could not be read in the origin it left is
-			// written back EXACTLY AS THE FILE CARRIES IT, with no stamp and no
-			// rebuild, or the round trip would repair what design §4 promised to
-			// leave untouched.
-			salvage: (raw, id, source) => announced(id, library.salvage(raw, id, source)),
-			ask: askCollision,
-			newId,
-			openId: doc.id,
-		});
-		// Ilya 2027: then the voices, glossary, and IPA preferences, by `backup.ts`'s rules (it adds and never quietly overwrites).
-		const kept = await restoreSettings({ settings: read.settings, storage: deviceStorage(), ask: askVoiceCollision, newId: newVoiceId });
-		if (outcome.failed || kept.failed) binderError = t('songs.err.write', language);
-		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [fillSlots(t(n.key, language), [n.count])] : []));
-		binderNotice = said.length > 0 ? said.join(' ') : binderError ? null : t('binder.importedPlain', language);
-		if (kept.glossaryAdded > 0) glossary.reload();
-		if (kept.voicesChanged) voiceEpoch += 1; // the voice panel reads its store once, so it is remounted on the new one
-		if (kept.ipaApplied) restoreIpaPrefs();
-		// THE ONLY CASE THAT RELOADS. The live document was replaced underneath,
-		// and the document's own guarantee is that it is constructed FROM a
-		// record already read, so a reload is the honest way to get that for a
-		// record which has just arrived.
-		if (outcome.replacedOpen) {
-			location.reload();
-			return;
-		}
-		// Every other answer leaves the singer exactly where they were, because
-		// an import ADDS. The list is refreshed and the pointer does not move.
-		await refreshSongs();
-	}
-
-	/* ── N.67 step 4b: the library door ─────────────────────────────── */
-
-	// The library, as the drawer draws it. Read from the vault, refreshed after
-	// every act that changes what is in it. The OPEN song's live name is laid
-	// over its row below, because a rename debounces like every other write and
-	// the singer must see it land immediately.
-	let songs = $state<SongSummary[]>([]);
-	let libraryError = $state<string | null>(null);
-	let switching = false;
-
-	async function refreshSongs(): Promise<void> {
-		songs = await listSongs(library.plural);
-	}
-
-	const songRows = $derived(
-		libraryRows(
-			withWaitingNames(songs), doc.summary, t('songs.untitled', language),
-			// N.67 step 6: a song that cannot be written to keeps its STORED name in the list, never the live one, which for a damaged
-			// record is a name the page invented and can never save.
-			doc.readOnly,
-		),
+	/** REPERTOIRE's closed line. A blank song that is not stored is not counted until it has words or a score (`repertoireCount`). */
+	const repertoireStateText = $derived(
+		repertoireStateLine(repertoireCount(songRows.length, shelf.holdsOpenSong, lyricsHas || poemHas || doc.source != null), language),
 	);
-
-	/* N.201 step 4: THE TWO NEW CLOSED LINES. REPERTOIRE: the rows the list draws
-	   (`songRows`, the one count the closed line reads; the others are `songs`,
-	   the library pointer's `songCount`, `RootPanel`'s `songs.length > 1` and
-	   `SongList`'s `canDelete`). ANALYSIS: the chosen word and its IPA as the
-	   stack shows it, else the count of VERIFY words on the page, which reads
-	   `effectiveLines`, the lines `Paper` draws, so it follows the shown witness
-	   and is the same on MELODY. */
-	/* Lane 158: the blank, never-stored open song is not counted until it has words (`repertoireCount`). */
-	const repertoireStateText = $derived(repertoireStateLine(repertoireCount(songRows.length, songs.some((song) => song.id === doc.id), lyricsHas || poemHas || doc.source != null), language));
+	/** ANALYSIS's closed line: the chosen word and its IPA as the page shows it, else how many words on the page ask to be verified. */
 	const analysisStateText = $derived(
 		analysisStateLine(
 			selectedWord,
@@ -2764,171 +2574,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			language,
 		)
 	);
-
-	/**
-	 * Open another song. CLOSE() THEN OPEN(), never a prop change and never a
-	 * reload.
-	 *
-	 * Measured 2026-08-18 on this Mac in Chromium, before the branch was chosen,
-	 * from the score's bytes reaching the ingest path to a stave in the DOM:
-	 * about 49 ms for a .musicxml and about 343 ms for a real 143 KB .musx, plus
-	 * a vault read under a millisecond. A `location.reload()` measured 97 ms and
-	 * 448 ms for the same two files and additionally throws away the tab, the
-	 * drawer, the scroll position, and the loaded dictionary. So the reload
-	 * branch costs more and buys nothing.
-	 *
-	 * `close()` flushes the outgoing song's debounce tail and tears its autosave
-	 * down BEFORE the next document exists, so two documents never share an
-	 * effect and a switch cannot cross-write one song's work into another's.
-	 */
-	async function switchSong(id: string, leaving: 'saved' | 'deleted' = 'saved'): Promise<void> {
-		if (id === doc.id || switching) return;
-		switching = true;
-		try {
-			// The next song is read while this one is still open: what the singer typed meanwhile used to go to a closed document.
-			const next = await SongDocument.open(library, id), bytes = await library.loadSource(id);
-			await doc.flush(); // A song whose last write was refused stays open: its work is nowhere but on this page (N.204 unit m, D6).
-			if (doc.saveFailure && leaving === 'saved') { await next.close(); libraryError = t('songs.err.write', language); sections.reveal(BAND_IDS.repertoire); return; }
-			libraryError = null; undoHistory.clear(); await doc.close();
-			writeActiveSongId(localStorage, id);
-			// Everything belonging to the OUTGOING song, dropped before the new
-			// document lands, so nothing of one song is ever drawn against the
-			// other's music.
-			resetSessionState();
-			ingestedScore = null;
-			lines = [];
-			/* N.108-5. The outgoing song's transcription is forgotten with its
-			   lines, or the incoming song's identical first line would read as
-			   already transcribed. A pending pause goes too: it belongs to a
-			   field the singer has left. */
-			transcribedText = null;
-			cancelQuietTimer();
-			orphanedCount = 0;
-			noLyricsFile = null; scanBanners.reset();
-			restoreSource = restoreFrom(bytes);
-			doc = next;
-			revealUnread();
-			await refreshSongs();
-			/* A SWITCH IS NOT A BOOT. The singer just chose this song, so Ilya
-			   shows it to them rather than making them press Transcribe to see
-			   what they left. It also has to run: `slotQueue` comes from
-			   `lines`, so without it the placements would come back looking
-			   like drift.
-
-			   N.108-5 ROUTES IT THROUGH THE ONE JOIN. This block used to call
-			   `runPipeline` and `keepSurvivingGlosses` itself behind its own
-			   copy of the "is the dictionary ready" test, which was a second
-			   opinion about the same rule and which did nothing at all where
-			   the dictionary was still loading. `joinText` answers `wait`
-			   there, and the loader effect spends it. */
-			joinText('boot');
-		} finally {
-			switching = false;
-		}
-	}
-
-	/** A song that could not be read is an empty page, and its row is what says so: open the band the row is in. */
-	const revealUnread = (): void => { if (opened?.libraryClosed || doc.loadFailure === 'read-failed') sections.reveal(BAND_IDS.repertoire); };
-
-	async function handleNewSong(): Promise<void> {
-		// WRITTEN BEFORE IT IS OPENED, so a reload between the two finds a song
-		// that is really there.
-		const created = await createSong({ library, newId, now: () => new Date().toISOString() });
-		if (!created.ok) {
-			libraryError = t('songs.err.write', language);
-			return;
-		}
-		libraryError = null;
-		/* N.201: New song folds REPERTOIRE and opens INPUT, only after the
-		   write succeeded (the error line is inside REPERTOIRE's body). */
-		sections.fold(BAND_IDS.repertoire);
-		sections.reveal(BAND_IDS.input);
-		await refreshSongs();
-		await switchSong(created.record.id);
-	}
-
-	function handleRenameSong(id: string, name: string): void {
-		libraryError = null;
-		// THE OPEN SONG IS RENAMED THROUGH ITS DOCUMENT. The document holds the
-		// live record and would write its own name back over a rename that went
-		// round it, so the rename would appear to work and then undo itself.
-		if (id === doc.id) {
-			// N.67 step 6: except when this song refuses to be written to at all.
-			// Reported rather than swallowed, which is N.27's rule, and the sentence
-			// already exists.
-			if (doc.readOnly) {
-				libraryError = t('songs.err.write', language);
-				return;
-			}
-			Object.assign(doc, chosenName(name));
-			return;
-		}
-		void renameSong(library, id, name).then(async (outcome) => {
-			if (!outcome.ok) libraryError = t('songs.err.write', language);
-			await refreshSongs();
-		});
-	}
-
-	function handleDeleteSong(id: string): void {
-		const row = songRows.find((candidate) => candidate.id === id);
-		if (!row) return;
-		void questions.ask(
-			t('songs.deleteTitle', language),
-			fillSlots(t('songs.deleteBody', language), [row.label]),
-			[
-				{ label: t('songs.deleteConfirm', language), destructive: true, run: () => void commitDelete(id) },
-				{ label: t('binder.exportFirst', language), run: () => void handleExport(id), keepOpen: true },
-				{ label: t('replace.keep', language) },
-			],
-		);
-	}
-
-	/**
-	 * Remove a song and its bytes together, or neither (design §2.1).
-	 *
-	 * SWITCH FIRST when the target is the song you are in. Its document is still
-	 * autosaving, and a delete underneath a live document would be undone by that
-	 * document's next write. `switchSong` closes it and flushes its tail, so what
-	 * is deleted is a settled record and the survivor is already open.
-	 */
-	async function commitDelete(id: string): Promise<void> {
-		if (id === doc.id) {
-			const survivor = songRows.find((row) => row.id !== id);
-			if (!survivor) {
-				libraryError = t('songs.err.write', language);
-				return;
-			}
-			await switchSong(survivor.id, 'deleted');
-		}
-		const outcome = await deleteSong(library.plural, id);
-		libraryError = outcome.ok ? null : t('songs.err.write', language);
-		if (outcome.ok) await forgetArrivals(id);
-		await refreshSongs();
-	}
-
-	const songLibrary = $derived({
-		songs: songRows,
-		activeId: doc.id,
-		// Six localStorage keys have no room for a second song and are not being
-		// given one, so on the legacy driver New song and Delete do not render.
-		plural: library.plural !== undefined, closed: !!opened?.libraryClosed,
-		error: libraryError,
-		// N.67 step 6. The two sentences a row may have to say about itself,
-		// looked up here because the list holds no dictionary: `SongList.svelte`
-		// draws, and every string it draws is handed to it.
-		unreadable: t('song.unreadable', language),
-		newerIlya: t('song.newerIlya', language),
-		/* N.201: a pick folds REPERTOIRE, the song already open included, so
-		   the fold sits here and not in `switchSong` (which returns early for
-		   that song and is also Delete's and `recognize.open`'s). */
-		onopen: (id: string) => {
-			sections.fold(BAND_IDS.repertoire);
-			void switchSong(id);
-		},
-		onnew: () => void handleNewSong(),
-		onrename: handleRenameSong,
-		ondelete: handleDeleteSong,
-	});
 
 	/* ── N.67 step 2: the source survives ──────────────────────────── */
 
@@ -3056,7 +2701,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// never written to. Without this the page invents a name for a damaged
 		// song on the singer's first keystroke and nothing can ever store it.
 		if (doc.readOnly) return;
-		const named = followName({ ...doc.toRecord(), source: doc.source }, songs); // walk 5: the live source; toRecord's is the last save's, null on a new song
+		const named = followName({ ...doc.toRecord(), source: doc.source }, shelf.songs); // walk 5: the live source; toRecord's is the last save's, null on a new song
 		if (named) Object.assign(doc, { name: named.name, namedBy: named });
 	}
 
@@ -3206,7 +2851,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// N.67 step 6. Step 1's storage console line is GONE, not moved: it said
 		// it was there because "the storage COPY is step 6's work", and this is
 		// step 6. What it logged is now drawn, in both languages.
-		bootLines = bootNotices(
+		storage.boot = bootNotices(
 			{
 				loadFailure: doc.loadFailure,
 				persisted: opened?.storage.persisted ?? null,
@@ -3218,7 +2863,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// N.67 step 4b. The library, read once at boot and refreshed after every
 		// act that changes it. Not awaited into the boot path: a slow list must
 		// not hold up the song the singer is already looking at.
-		void refreshSongs();
+		void shelf.refresh();
 		// Restore persisted state.
 		//
 		// N.67 step 0: the six per-song keys are NOT read here any more. The
@@ -3288,14 +2933,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			sections.restore(localStorage.getItem(OPEN_STATIONS_KEY), isMobile);
 			/* N.201 ARRIVAL: a desk opens REPERTOIRE at two or more songs, so the
 			   singer sees the files once; fewer, and the stored set stands (a
-			   first run opens INPUT alone). A phone never does. `songs` is
-			   empty here (`refreshSongs` is not awaited), so the count is the
-			   pointer's, read at open. */
+			   first run opens INPUT alone). A phone never does. The list is
+			   still empty here, so the count is the pointer's, read at open. */
 			if (repertoireOpensOnArrival(isMobile, opened?.pointer.songCount ?? 0)) sections.open([BAND_IDS.repertoire]);
 		} catch {
 			// localStorage unavailable
 		}
-		revealUnread();
+		shelf.revealUnread();
 		/* N.108-5 (Dann 2026-09-07): at boot, text in the field is transcribed once the dictionary is ready. `loadDictionary` is not awaited, so this
 		   usually returns `wait` and the effect on `loaderState` spends it; a dictionary already in IndexedDB can be ready inside this tick. */
 		joinText('boot');
@@ -3380,7 +3024,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const input = e.currentTarget;
 		const file = input.files?.[0];
 		input.value = '';
-		if (file) void handleImportFile(file);
+		if (file) void exchange.import(file);
 	}}
 />
 
@@ -3495,9 +3139,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			{#snippet repertoireGroup()}
 				<RepertoirePanel
 					{language}
-					onexport={() => void handleExport()}
+					onexport={() => void exchange.export([doc.id])}
 					onimport={() => importInputEl?.click()}
-					onexportall={() => void handleExportAll()} notices={[binderError, binderNotice].filter((n) => n !== null)}
+					onexportall={() => void exchange.export(songRows.map((row) => row.id), true)} notices={exchange.notices}
 					holdsMore={voiceName !== undefined || glossary.size > 0}
 					{songLibrary}
 					{sections}
