@@ -304,23 +304,27 @@ export class CorrectionVerbs {
 		return this.#d.readLine().find((e) => e.id === id);
 	}
 
-	handleStep = (direction: 1 | -1): void => {
+	/** Move the taken note's pitch to what `to` answers, as one Undo step. No answer, or the same pitch, changes nothing. */
+	#movePitch(to: (pitch: Pitch, ev: VocalLineEvent) => Pitch | null | undefined): void {
 		const ev = this.selectedEvent;
 		const p = ev && currentPitch(ev, this.#d.corrections());
-		const next = p && stepPitch(p, direction);
-		if (!p || !next || !stepAllowed(p, next)) return;
+		const next = p && to(p, ev);
+		if (!next || next === p) return;
 		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
 		this.#correct({ pitch: next });
-	};
+	}
 
-	handleOctave = (direction: 1 | -1): void => {
-		const ev = this.selectedEvent;
-		const p = ev && currentPitch(ev, this.#d.corrections());
-		const next = p && octavePitch(p, direction);
-		if (!p || !next || !stepAllowed(p, next)) return;
-		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
-		this.#correct({ pitch: next });
-	};
+	/** The same, where the note must also stay within reach (`stepAllowed`). */
+	#stepTo(to: (pitch: Pitch, ev: VocalLineEvent) => Pitch | null | undefined): void {
+		this.#movePitch((p, ev) => {
+			const next = to(p, ev);
+			return next && stepAllowed(p, next) ? next : null;
+		});
+	}
+
+	handleStep = (direction: 1 | -1): void => this.#stepTo((p) => stepPitch(p, direction));
+
+	handleOctave = (direction: 1 | -1): void => this.#stepTo((p) => octavePitch(p, direction));
 
 	/* N.92 slice 2. The context the spelling policy reads: the key in force in
 	   this note's own measure, and the note before it in the line.
@@ -342,32 +346,14 @@ export class CorrectionVerbs {
 		return { ...(key ? { key } : {}), ...(previous ? { previous } : {}) };
 	}
 
-	handleSemitone = (direction: 1 | -1): void => {
-		const ev = this.selectedEvent;
-		const p = ev && currentPitch(ev, this.#d.corrections());
-		const next = p && ev && semitonePitch(p, direction, this.#spellingContextFor(ev));
-		if (!p || !next || !stepAllowed(p, next)) return;
-		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
-		this.#correct({ pitch: next });
-	};
+	handleSemitone = (direction: 1 | -1): void => this.#stepTo((p, ev) => semitonePitch(p, direction, this.#spellingContextFor(ev)));
 
 	/* The accidental verbs. Cumulative, capped at doubles, and the policy is
 	   NOT consulted: a spelling the singer chose by hand is the answer, and
-	   nothing re-spells it afterwards. */
-	handleAccidental = (kind: 'flat' | 'natural' | 'sharp'): void => {
-		const ev = this.selectedEvent;
-		const p = ev && currentPitch(ev, this.#d.corrections());
-		if (!p) return;
-		const next =
-			kind === 'flat' ? flatPitch(p) : kind === 'sharp' ? sharpPitch(p) : naturalPitch(p);
-		// A capped click returns the same pitch, so the map is left alone and no
-		// correction is recorded for a decision that changed nothing. The stack
-		// stays out of it for the same reason: a pill offering to reverse a
-		// change that never happened would be a lie.
-		if (next === p) return;
-		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
-		this.#correct({ pitch: next });
-	};
+	   nothing re-spells it afterwards. A capped press returns the same pitch, so it
+	   records nothing and offers no Undo for a change that never happened. */
+	handleAccidental = (kind: 'flat' | 'natural' | 'sharp'): void =>
+		this.#movePitch(kind === 'flat' ? flatPitch : kind === 'sharp' ? sharpPitch : naturalPitch);
 
 	/** A7 (N.190 part 2): the bracket cell. Brackets the drawn sign, takes the brackets off, or adds a bracketed sign; never the pitch. */
 	handleParens = (): void => {
