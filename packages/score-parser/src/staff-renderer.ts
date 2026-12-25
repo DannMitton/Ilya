@@ -363,8 +363,6 @@ export function headNameOf(base: NoteBase): RequiredGlyphName {
       : 'noteheadBlack';
 }
 
-
-
 const ACCIDENTAL_GLYPH: Record<number, string> = { 1: '♯', [-1]: '♭', 0: '♮', 2: '𝄪', [-2]: '𝄫' };
 
 /** SMuFL glyph names by alteration. */
@@ -1161,8 +1159,6 @@ function turningUnitAt(
   const tx = left + accW + (accW > 0 ? ACC_GAP_PX : 0) + M.turningHeadW / 2;
   return { left, tx, right: tx + M.turningHeadW / 2 };
 }
-
-
 
 /** One column's ink, as offsets from the notehead centre. */
 export interface ColumnInk {
