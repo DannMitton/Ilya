@@ -1,25 +1,14 @@
 /**
- * document.svelte.ts — the song document.
+ * document.svelte.ts: the song that is open. The page reads and writes the song's
+ * state through this object, and this object alone talks to storage.
  *
- * N.67 step 0, Fable's recommended socket
- * (`docs/sessions/e52-fable-save-socket_r1_2026-08-16.md` §1, option C). The
- * page hands ownership of the per-song state to this object, reads and writes
- * it through the object, and the object alone talks to storage.
+ * IT IS THIN ON PURPOSE: runes are inert under vitest (`ENVIRONMENT.md`), so
+ * every decision is in `library.ts`. What is left here is the fields, the order of
+ * opening, and the teardown.
  *
- * THIS FILE IS DELIBERATELY THIN, AND HERE IS THE REASON. Runes are inert
- * under this repository's vitest suite: it runs in the `node` environment, so
- * a `.svelte.ts` module compiles in server mode, where `$state` is a plain
- * assignment and `$effect` compiles to nothing (measured 2026-08-16, which
- * corrects the socket addendum's §5). Everything with a decision in it lives
- * in `library.ts`, which is plain TypeScript and fully gate-checked. What is
- * left here is field-holding, the factory's ordering, and the teardown.
- *
- * THE RACE IS GONE, NOT GUARDED. `+page.svelte` held a flag, with an
- * honest comment, to stop the save effect firing on the unrestored `{}`
- * default one render ahead of `onMount`. There is no flag here because there
- * is no interval to guard: `open()` awaits the load and constructs from the
- * result, and the autosave effect is created after that, inside the instance.
- * An effect cannot observe unrestored state that never existed.
+ * NO FLAG GUARDS THE FIRST SAVE, because there is nothing to guard: `open()`
+ * awaits the load, constructs from the result, and only then makes the autosave
+ * effect. An effect cannot see an unrestored state that never existed.
  */
 import type { SongMetadata } from '$lib/types';
 import type { MetadataField } from '$lib/metadata-provenance';
@@ -65,8 +54,7 @@ export type SaveState =
 	| { status: 'failed'; reason: FailureReason };
 
 export class SongDocument {
-	/* The per-song state. These names are `+page.svelte`'s own names, so that
-	   step 0's rename is `x` to `doc.x` and nothing else. */
+	/* The per-song state. The names are the page's (`types.ts` says how they map). */
 	inputText = $state('');
 	metadata = $state<SongMetadata>(emptyMetadata());
 	fromScoreFields = $state<ReadonlySet<MetadataField>>(new Set<MetadataField>());
@@ -83,7 +71,7 @@ export class SongDocument {
 	corrections = $state<CorrectionMap>({});
 
 	/**
-	 * N.160 step 3, the text the seats describe: the poem as it was the last
+	 * N.160, the text the seats describe: the poem as it was the last
 	 * time the seats were re-seated. Saved through the same path as `pairings`,
 	 * and stored only while it differs from the poem (`recordFromFields`).
 	 */
@@ -173,7 +161,7 @@ export class SongDocument {
 	/** Why the load did not come back whole. Replaces `pairingsLoadFailed`. */
 	readonly loadFailure: FailureReason | null;
 	/**
-	 * THIS SONG IS NEVER WRITTEN TO. N.67 step 6, design §4.
+	 * THIS SONG IS NEVER WRITTEN TO. design §4.
 	 *
 	 * A record that failed validation, one saved by a newer Ilya, or one the
 	 * browser refused to read (`mustNotWrite`) is never overwritten and never deleted. The page still renders it, the singer can
@@ -202,7 +190,7 @@ export class SongDocument {
 	readonly id: string;
 	readonly createdAt: string;
 	/**
-	 * The display name. LIVE, not readonly, because N.67 step 4b lets the singer
+	 * The display name. LIVE, not readonly, because N.67 lets the singer
 	 * rename the open song, and a rename must reach the next write. Held here
 	 * rather than in `SongFields` because it is not one of the page's seven
 	 * per-song pieces: the page never edits it, the drawer's song list does.
@@ -277,7 +265,7 @@ export class SongDocument {
 				// A record arriving from another tab is not a change this tab
 				// made, and writing it back would bounce it between tabs.
 				if (this.#applying) return;
-				// N.67 step 6. The one place the read-only rule is enforced: nothing
+				// The one place the read-only rule is enforced: nothing
 				// is scheduled, so nothing is debounced, so `pagehide` has nothing
 				// to flush either.
 				if (this.readOnly) return;
@@ -310,10 +298,8 @@ export class SongDocument {
 	}
 
 	/**
-	 * The same thing for a driver that is already synchronous. Step 0 uses this
-	 * with `readLegacySync`, so the page holds a loaded document from its first
-	 * line and never a `null` one. Both factories take a record that has already
-	 * been read, which is the property that matters.
+	 * The same for a song that has already been read: the page hands in what
+	 * `openLibrary` loaded, so it never holds a `null` document.
 	 */
 	static fromLoaded(
 		library: Library,
@@ -567,7 +553,7 @@ export class SongDocument {
 	/**
 	 * Flush, then tear the autosave down. Song switching is `close()` then
 	 * `open()`, so two documents never share an effect and a switch cannot
-	 * cross-write. N.67 step 4b calls it: the page's `switchSong` awaits this
+	 * cross-write. N.67 calls it: the page's `switchSong` awaits this
 	 * before it constructs the next document, so the outgoing song's tail is
 	 * written before the incoming song's first effect can run.
 	 */

@@ -1,7 +1,7 @@
 /**
  * shown-ipa.ts: WHAT THE WORD STACK SHOWS AS A WORD'S IPA, in plain TypeScript.
  *
- * N.201 step 4. The closed ANALYSIS band names the chosen word and its IPA "as
+ * N.201. The closed ANALYSIS band names the chosen word and its IPA "as
  * the word stack shows them" (brief r2, Step 4.1). Two components computed
  * that string inline: `WordStack.svelte` (`displayIpa`) and `VerseLine.svelte`
  * (`adjacentCliticReconFlags`, which tells a host word that a neighbouring

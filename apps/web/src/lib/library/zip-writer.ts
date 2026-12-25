@@ -1,13 +1,8 @@
 /**
- * zip-writer.ts — a byte-honest ZIP writer, promoted to app code.
+ * zip-writer.ts — the ZIP writer behind the binder (design §5).
  *
- * N.67 step 5. Design §5: the binder is a ZIP, and the tree already owned a
- * real writer, built for the ingestion test suites. Real CRC-32, real local headers, real central directory, real EOCD.
- * **So this adds no dependency**, which matters here more than elsewhere: the
- * lockfile cannot be regenerated from the coding sandbox and CI installs
- * frozen, which is the same reason the READER was hand-built
- * (`zip-reader.ts`). Writer and reader are exact mirrors, so Ilya can
- * always read what Ilya writes.
+ * Hand-built, as the reader is (`zip-reader.ts`), so neither adds a dependency.
+ * The two mirror each other, so Ilya can always read what Ilya writes.
  *
  * Tests build their archives here too, and the ones that need a corrupt archive spoil an honest one's
  * bytes afterwards (`reader/zip-reader.test.ts`), so nothing in this file can write a false one.

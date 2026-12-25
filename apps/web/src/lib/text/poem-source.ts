@@ -1,6 +1,6 @@
 /**
  * poem-source.ts: what fills Poem from a library match, and what happens to the
- * song's `poemSource` as the singer answers (poem library, build 1, step 4;
+ * song's `poemSource` as the singer answers (poem library, build 1;
  * brief `docs/sessions/brief-code-poem-library-build1_r3_2026-11-03.md`).
  *
  * PURE: text and plain objects in, text and plain objects out. The controller
@@ -44,9 +44,9 @@ export function stanzas(text: string): { start: number; end: number }[] {
 
 /**
  * A dating block closing a poem in the library's text («1830», «Февраль 1837», «8 декабря 1840» over «Москва»): at most two lines,
- * four words in all, holding a four-digit year (step 8, part 3 widened it from one line, after the data restored the line break). `library.json` keeps it, as the source prints it, but nobody sings it: it
+ * four words in all, holding a four-digit year. `library.json` keeps it, as the source prints it, but nobody sings it: it
  * does not count as a stanza the song left out, and it is NEVER FILLED INTO POEM (Dann 2026-11-03 19:50: "keep the date
- * in the library's record but leave it out of POEM"; step 7, part 3). DESK DEFAULT (mine): the test for what a dating
+ * in the library's record but leave it out of POEM"). DESK DEFAULT (mine): the test for what a dating
  * line is, reversible. All three in the library stand in a block of their own; a dateline glued to its stanza would pass
  * through, and none exists in the file today.
  */
@@ -93,7 +93,7 @@ export function stanzaCut(textModern: string, start: number, end: number): Stanz
 
 /**
  * A poem this many times longer than the Lyrics is a poem of which she sings a part, whatever the alignment covers: a poor scan of
- * the fish's song must not fill all of «Мцыри» into POEM (DESK DEFAULT, step 8, part 2).
+ * the fish's song must not fill all of «Мцыри» into POEM (DESK DEFAULT).
  */
 export const LONG_POEM_RATIO = 10;
 /** A passage is cut only where the one alignment covers at least this much of the Lyrics (DESK DEFAULT). */
@@ -123,7 +123,7 @@ export function lineAt(text: string, offset: number): string {
 	return text.slice(from, to === -1 ? text.length : to).trim();
 }
 
-/** A passage's wording runs from its first line until the words so far reach this many (D4, step 7, part 4). */
+/** A passage's wording runs from its first line until the words so far reach this many (D4). */
 const PASSAGE_WORDS = 4;
 
 /**
@@ -144,7 +144,7 @@ export function passageLine(text: string, start: number): string {
 			if (taken.length > 0) break;
 			continue;
 		}
-		// Lower a later line's first letter, except after a sentence end (. ! ? …), where it is a new sentence (desk default, step 7 part 6).
+		// Lower a later line's first letter, except after a sentence end (. ! ? …), where it is a new sentence (desk default).
 		const afterSentence = taken.length > 0 && /[.!?…][\s»"“”’']*$/.test(taken[taken.length - 1]);
 		taken.push(taken.length === 0 || afterSentence ? line : line.replace(/\p{L}/u, (c) => c.toLowerCase()));
 		words += line.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
@@ -172,7 +172,7 @@ export interface ResolvedSource {
  * the same `work`, else any entry of it; where it has no entry of the work, null (the caller falls back to `poemLine`).
  * The stored offsets are trusted only for the file they were cut from (`poemHash`).
  *
- * A LIBRETTO IS NEVER SUBSTITUTED (row 182, step 2). The work-level fallback was written for a pre-reform and a modern text of
+ * A LIBRETTO IS NEVER SUBSTITUTED (row 182). The work-level fallback was written for a pre-reform and a modern text of
  * one poem. For an opera the work holds many arias, so where the stored aria's id is gone (a corrected first line changes the id)
  * the card would name another aria of the opera. Where the work's entries are libretti, the fallback answers null.
  */
@@ -206,7 +206,7 @@ export function cardLine(line: string): string {
 
 /**
  * Whether the card prints the first-line line under the title. Where a whole poem is titled by its first line («Средь шумного бала,
- * случайно»), the same words twice read as a stutter, so the line is left out; a passage always says where it begins (step 8, part 5).
+ * случайно»), the same words twice read as a stutter, so the line is left out; a passage always says where it begins.
  */
 export function showsLine(title: string, firstLine: string, passage: boolean): boolean {
 	// Walk 5: a title that is its first line cut short with an ellipsis («Не пой, красавица, при мне…») is the same words too.

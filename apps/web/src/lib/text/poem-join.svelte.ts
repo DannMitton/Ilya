@@ -14,7 +14,7 @@
  *
  * WHAT. The repairs and fills it applies are one Lyrics edit, sent by the path a typed edit takes (`setLyrics`), so the seats
  * follow by the diff (`score/reseat.ts`). POEM is never written. A run it cannot fill is an offer: nothing is drawn and nothing is
- * changed (Dann 2026-11-04 14:00); the Loupe is its door (step 6).
+ * changed (Dann 2026-11-04 14:00); the Loupe is its door.
  *
  * UNDO. In memory for the session, like `poemOffer`'s Revert (and for the same reason): the Lyrics before the join. The marks
  * (the dotted underline), the receipt line, and Revert stand only while the Lyrics still have the words the join left, whatever

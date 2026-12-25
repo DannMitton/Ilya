@@ -15,6 +15,11 @@ import type { Pitch, TimeSignature } from './types';
 import { CYR_FONT_SIZE } from './underlay-metrics';
 import { withAttribute } from './with-attribute';
 
+/**
+ * Key-signature octaves per clef, written. treble-8vb uses the treble table an
+ * octave lower: `yFor` places SOUNDING pitches there (middle line B3), so the
+ * glyphs land on the print's lines only if the octave drops by one (row 127).
+ */
 const KS_OCTAVES: Record<'bass' | 'treble', { sharps: Record<Pitch['step'], number>; flats: Record<Pitch['step'], number> }> = {
   bass: {
     sharps: { F: 3, C: 3, G: 3, D: 3, A: 2, E: 3, B: 2 },

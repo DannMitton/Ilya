@@ -1,6 +1,6 @@
 /**
  * poem-offer.svelte.ts: Ilya fills Poem from its own library on a confident match
- * (poem library, build 1, step 4; brief
+ * (poem library, build 1; brief
  * `docs/sessions/brief-code-poem-library-build1_r3_2026-11-03.md`).
  *
  * THE SINGER'S WALK GOVERNS; THIS SERVES IT. She drops a scan, or pastes her
@@ -132,7 +132,7 @@ export class PoemOffer {
 	}
 
 	/**
-	 * Row 182, step 5: an aria's text also fills the song's EMPTY Title, Composer, and Poet (`poem-metadata.ts`). What she typed stays.
+	 * Row 182: an aria's text also fills the song's EMPTY Title, Composer, and Poet (`poem-metadata.ts`). What she typed stays.
 	 * It is a write through the page's own metadata path (`handleMetadataChange`), as her edit is. A poem fills nothing here.
 	 */
 	#fillMetadata(deps: OfferDeps, songId: string, entry: Parameters<typeof entryFields>[0]): void {
@@ -156,7 +156,7 @@ export class PoemOffer {
 	 * poem hers: `edited` and `answered`. Emptying it, or pasting a poem that is not this one, ends the source.
 	 */
 	onPoemEdit(previous: string, next: string, how: 'boot' | 'paste' | 'typing'): void {
-		if (how !== 'boot') poemJoin.schedule(); // row 181 step 5: the join of Poem to a scan's Lyrics, after the pause (it checks everything again)
+		if (how !== 'boot') poemJoin.schedule(); // row 181: the join of Poem to a scan's Lyrics, after the pause (it checks everything again)
 		const doc = this.#deps?.doc();
 		if (!doc?.poemSource) return;
 		if (next.trim() === '' || (how === 'paste' && replacesLibraryPoem(previous, next, foldLetters))) this.#end(doc);

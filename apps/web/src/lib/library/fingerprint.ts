@@ -1,7 +1,7 @@
 /**
  * fingerprint.ts — recognition, never identity.
  *
- * N.67 step 2. Design §2.3 layer 2 and §2.4. Two hashes, both SHA-256 through
+ * Design §2.3 layer 2 and §2.4. Two hashes, both SHA-256 through
  * Web Crypto, which is a platform API and weighs nothing.
  *
  * - `contentHash` NAMES immutable stored bytes. It can never go stale, because

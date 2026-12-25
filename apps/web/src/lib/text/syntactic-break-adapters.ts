@@ -1,5 +1,5 @@
 /**
- * N.194 step 1: the two doors into `unitEnd` (`syntactic-break-unit.ts`), one for each place that asks
+ * N.194: the two doors into `unitEnd` (`syntactic-break-unit.ts`), one for each place that asks
  * where a unit ends. They share the unit logic and differ only in where the clitic flags come from.
  *
  * - `unitWordsFromPre` is for the pipeline's boundary pass. That pass runs at `processText` step 2,

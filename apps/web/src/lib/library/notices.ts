@@ -1,10 +1,7 @@
 /**
  * notices.ts — what storage tells the singer, and when.
  *
- * N.67 step 6, design §4. **Plain TypeScript**: no runes, no Svelte, no browser
- * API, so every rule below is gate-checked in node. Runes are inert under this
- * suite (`docs/memory/ENVIRONMENT.md`), which is why a decision written in
- * `+page.svelte` is a decision no gate can reach.
+ * Design §4. Plain TypeScript, so a test can reach every rule (see `library.ts`).
  *
  * KEYS AND NOT COPY. The dictionary stays out of this module, the way
  * `songs.ts` keeps it out by taking `untitled` as an argument and the way
@@ -205,14 +202,8 @@ export function drawerNotices(input: {
 	if (input.profileSaveFailure === 'quota-exceeded') {
 		lines.push(...saveNotice('quota-exceeded', input.reading));
 	}
-	// **NO SENTENCE IS SAID TWICE, AND THIS ONE IS NOT TIDINESS.** A browser with
-	// no storage at all reports `no-storage` at boot AND on the first write, so
-	// `storage.none` arrived twice and the drawer drew the same paragraph either
-	// side of itself. Found on the walk, 2026-08-18, where it did worse than read
-	// badly: the template keyed its `{#each}` on the notice key, two identical
-	// keys threw `each_key_duplicate`, and the whole notice region died in
-	// exactly the state it exists to describe. The template no longer keys on
-	// anything, and this is the rule that means it never has to.
+	// NO SENTENCE IS SAID TWICE. A browser with no storage at all reports `no-storage`
+	// at boot AND on the first write, so `storage.none` would arrive twice.
 	const seen = new Set<string>();
 	return lines.filter((line) => (seen.has(line.key) ? false : (seen.add(line.key), true)));
 }

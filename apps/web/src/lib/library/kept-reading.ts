@@ -31,7 +31,7 @@ export interface KeptSystem {
 	why: SystemWhy;
 	/** The band; absent where the system had none (`why` is `'no band'`). */
 	band?: BandFractions;
-	/** Where each bar of the system stands across the page, as fractions of its width (row 181 step 6: the strip is cut to the bar). Absent in a reading kept before step 6. */
+	/** Where each bar of the system stands across the page, as fractions of its width (row 181: the strip is cut to the bar). Absent in a reading kept before step 6. */
 	barXs?: BarExtent[];
 	/**
 	 * Where the system's lowest lyric row ends, as a fraction of the page's height (lane A step 2). ADDITIVE and optional: a reading
@@ -53,7 +53,7 @@ export interface KeptReading {
 	musicXml: string;
 	stamp: string;
 	/**
-	 * Row 181 step 3, ADDITIVE: where each voice system's lyric band stood on the scan's pages, as fractions (`kept-bands.ts`).
+	 * Row 181, ADDITIVE: where each voice system's lyric band stood on the scan's pages, as fractions (`kept-bands.ts`).
 	 * A reading without it reads as before. The band's picture is not kept; it is cut from the stored scan when it is asked for.
 	 */
 	bands?: KeptSystem[];

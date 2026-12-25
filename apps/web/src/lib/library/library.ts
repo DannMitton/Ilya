@@ -1,22 +1,13 @@
 /**
- * library.ts — the facade.
+ * library.ts: loading, checking, and saving a song. Everything that can lose a
+ * singer's work is decided here.
  *
- * N.67 step 0. Plain TypeScript: no runes, no Svelte import, no browser API.
- * Everything that can lose a singer's work lives here, which is the whole
- * reason the seam is cut at this line. Vitest runs in node, so all of it is
- * gate-checked; `document.svelte.ts` above it is kept thin enough that what
- * it holds alone is the factory's ordering and the teardown.
+ * Plain TypeScript, and so is everything in this folder with a decision in it:
+ * runes are inert under vitest (`docs/memory/ENVIRONMENT.md`), so a rule in a
+ * `.svelte.ts` file is a rule no test can reach.
  *
- * (Measured 2026-08-16: runes are INERT under this suite. Vitest runs in the
- * `node` environment, so a `.svelte.ts` module is compiled in server mode,
- * where `$state` is a plain assignment and `$effect` compiles to nothing. The
- * addendum's §5 expected `flushSync` to drive effects in a test; it does not,
- * here. Hence: no logic above this file.)
- *
- * NOTHING HERE THROWS TO A CALLER AND NOTHING HERE SWALLOWS. Every path
- * returns an outcome carrying a reason, which is `savePairings`' contract
- * (in `pairings.ts`) generalized to the song, and is what keeps N.27's
- * prohibition satisfied by construction rather than by discipline.
+ * NOTHING HERE THROWS TO A CALLER AND NOTHING HERE SWALLOWS. Every path returns
+ * an outcome that carries a reason (N.27).
  */
 import type { SongMetadata } from '$lib/types';
 import type { MetadataField } from '$lib/metadata-provenance';
@@ -59,7 +50,7 @@ export interface SongFields {
 	/** N.92, hand corrections to a page read. Keyed by event id, like pairings. */
 	corrections: CorrectionMap;
 	/**
-	 * N.160 step 3: the text the seats describe. Never absent on the page: a
+	 * N.160: the text the seats describe. Never absent on the page: a
 	 * record without one describes its own poem (`SongRecord.seatedText`).
 	 */
 	seatedText: string;
@@ -123,11 +114,7 @@ export function fieldsFromRecord(record: SongRecord): SongFields {
 	};
 }
 
-/**
- * The rows are built the way `persistGlosses` builds them in `+page.svelte`,
- * including the missing-anchor fallback to the empty string, so what step 0
- * writes is what today writes.
- */
+/** The record to store, from what the page holds. A gloss with no anchor is stored with an empty one. */
 export function recordFromFields(base: SongRecord, fields: SongFields): SongRecord {
 	// An optional field is dropped from `base` first and put back only while it says something (`optional-fields.ts`).
 	const rest = { ...base };
@@ -152,8 +139,8 @@ export function recordFromFields(base: SongRecord, fields: SongFields): SongReco
  * Force an unknown value into a usable record, field by field.
  *
  * A record that fails here is NOT overwritten and NOT deleted; this returns
- * something the page can run on and reports `malformed`, and step 6 builds the
- * salvage path the design's §4 describes. Per-field rather than all-or-nothing
+ * something the page can run on and reports `malformed`, with the value as it was found (`raw`), which an export
+ * can still carry (design §4). Per-field rather than all-or-nothing
  * because losing a song's poem to a bad pairing map would be the tool doing the
  * damage it exists to prevent.
  */
@@ -206,27 +193,15 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 
 	if (isStringRecord(value.pairings)) record.pairings = value.pairings as PairingMap;
 	else if (value.pairings !== undefined) malformed();
-	// N.92, additive. A record written before this field simply has none, and
-	// `emptySongRecord` has already put `{}` there, so an older song loads
-	// whole rather than being called malformed for lacking a field it could
-	// not have carried.
+	// A record older than this field has none, and that is not malformed.
 	if (isStringRecord(value.corrections)) record.corrections = value.corrections as CorrectionMap;
 	else if (value.corrections !== undefined) malformed();
 	if (!readOptionalFields(value, record)) malformed();
 
-	// THE SOURCE WAS NEVER CARRIED THROUGH, and had not been since N.67 step 1.
-	// This function rebuilds the record field by field from `emptySongRecord`,
-	// whose `source` is null, and `source` was simply not among the fields it
-	// copied. So every load returned a record with no source provenance at all.
-	//
-	// Two things depended on it and neither could work across a reload:
-	//   - N.67 step 4a's chimera warning reads `doc.source?.fingerprint`, which
-	//     was therefore always undefined on a fresh load, so `arrivalDecision`
-	//     fell through to `attach` and the FIRST upload after any reload could
-	//     never warn. It works within one session because the fingerprint is
-	//     set in memory by the upload that just happened, which is why the walk
-	//     did not catch it.
-	//   - N.59 step 7's stored clef and key, which is how this was found.
+	// THE SOURCE IS CARRIED THROUGH BY HAND, because this rebuilds the record from
+	// `emptySongRecord`, whose `source` is null. Without it the warning on a second
+	// score (`arrivalDecision`) has no fingerprint to compare after a reload, and a
+	// scanned page loses its clef and key.
 	//
 	// The bytes were never at risk: they live in their own store and are read
 	// by `openLibrary`, not by this function.
@@ -263,7 +238,7 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 }
 
 /**
- * N.59 step 7. A stored page's provenance, or null. Anything malformed is
+ * N.59. A stored page's provenance, or null. Anything malformed is
  * dropped to null rather than half-kept: a half-read clef would be read back as
  * a confident answer the singer never gave, and re-asking is the honest
  * failure. The picture itself is unaffected either way.
@@ -310,7 +285,7 @@ export class Library {
 	/**
 	 * The plural half of the driver, or undefined where there is none.
 	 *
-	 * N.67 step 4b. The facade holds the driver privately, so this is how the
+	 * The facade holds the driver privately, so this is how the
 	 * door reaches list, remove, and find without any caller learning which
 	 * driver it is running on. Undefined means "this browser has one song", and
 	 * the door renders accordingly rather than offering a control that cannot work.
@@ -331,7 +306,7 @@ export class Library {
 		// The driver's own reason wins: "no storage" is a truer account of what
 		// happened than "malformed", which is what an empty record looks like.
 		const reason = found.reason ?? validated.reason;
-		// N.67 step 6. The stored value is carried ONLY where validation failed,
+		// The stored value is carried ONLY where validation failed,
 		// which is the one case anything downstream needs it: the export writes
 		// it into a binder rather than the rebuilt record, so salvage carries
 		// what the singer actually has and not what this code could make of it.
@@ -347,23 +322,10 @@ export class Library {
 	 * a value replaces them and `null` deletes them, in the same transaction as
 	 * the record.
 	 *
-	 * ── THE REPORTING SEAM, AND WHAT N.27 DID WITH IT ──────────────────────
-	 *
-	 * This method and `load` above are the seam: every write in the library
-	 * returns an `Outcome` carrying a `FailureReason`, the page renders that
-	 * reason through `notices.ts`, and nothing between the two is allowed to
-	 * catch and say nothing. That is what satisfies N.27's prohibition, "do not
-	 * add a second silent save site while N.27 is open" (CONTRACT §6), by
-	 * construction rather than by discipline.
-	 *
-	 * **BUILT 2026-10-15 (N.27):** `profileStore.saveStore`, the last
-	 * catch-and-drop of its kind in the tree, now returns an `Outcome` with a
-	 * `FailureReason` and publishes it to `voice/profile-save.svelte.ts`, which
-	 * `drawerNotices` reads. The quota sentence is `storage.quotaFull`.
-	 *
-	 * **THE PROFILE STAYS WHERE IT WAS.** It is not a song, it does not live in
-	 * this vault (design §2.2 leaves `shane.profiles.v2` where it is), and
-	 * moving it would be its own step with its own walk.
+	 * This method and `load` are the reporting seam: every write in the library
+	 * returns an `Outcome` with its reason, and the page says it (`notices.ts`).
+	 * The voice profile is not a song and is not kept here (design §2.2);
+	 * `profileStore.saveStore` returns the same `Outcome`.
 	 */
 	async save(record: SongRecord, source?: SourceBytes | null): Promise<Outcome> {
 		const stamped = { ...record, updatedAt: this.#now() };
@@ -397,7 +359,7 @@ export class Library {
 	/**
 	 * Write a record back EXACTLY AS IT CAME, with no stamp and no rebuild.
 	 *
-	 * N.67 step 6, and the ONE write in this class that does not go through
+	 * The ONE write in this class that does not go through
 	 * `save`. It exists for a single caller: an import carrying a song that
 	 * failed validation in the origin it was exported from. Stamping `updatedAt`
 	 * on a damaged record would edit the very thing being preserved, and
@@ -523,7 +485,7 @@ export function createSaveScheduler(
 	};
 }
 
-/* ── The chimera warning (N.67 step 4a, Dann's ruling 2026-08-16) ── */
+/* ── The chimera warning (N.67, Dann's ruling 2026-08-16) ── */
 
 /**
  * Should an arriving score replace this song, or attach to it?

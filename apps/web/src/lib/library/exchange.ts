@@ -1,21 +1,16 @@
 /**
  * exchange.ts — what passes between the vault and a binder file.
  *
- * N.67 step 5, the remainder. Design §5. `binder.ts` knows the FORMAT: what a
+ * Design §5. `binder.ts` knows the FORMAT: what a
  * `.ilya` file is, byte for byte. This file knows the ACTS: which songs go into
  * one, and what happens to each song that comes out of one. They are separate
  * because the format must stay readable by a version of Ilya that has never
  * heard of these rules.
  *
- * **Plain TypeScript, and it lives here rather than in `+page.svelte` for two
- * reasons.** Runes are inert under vitest (`docs/memory/ENVIRONMENT.md`), so a
- * decision written in a component is a decision no gate can reach; and
- * `+page.svelte` is a standing debt that the next thing to touch it was told to
- * shrink. The page keeps the dialog, the anchor, and the file input. Every rule
- * below is here.
+ * Plain TypeScript, so a test can reach every rule (see `library.ts`); the page
+ * keeps the dialog, the anchor, and the file input.
  *
- * **NOTHING HERE THROWS AND NOTHING HERE SWALLOWS.** `library.ts`'s contract and
- * N.27's prohibition, kept by construction: every failure comes back as a field
+ * NOTHING HERE THROWS AND NOTHING HERE SWALLOWS (N.27): every failure comes back as a field
  * on the result, and every caller has something to say about it.
  */
 import { autoName, binderFileName, buildBinder, type BinderFailure, type BinderSettings, type BinderSong } from './binder';
@@ -46,7 +41,7 @@ export interface ExportDeps {
 	/**
 	 * THE WHOLE LOAD RESULT, not the record alone.
 	 *
-	 * N.67 step 6, design §4's salvage path. A record that failed validation
+	 * Design §4's salvage path. A record that failed validation
 	 * comes back as a rebuilt stand-in with the damage already removed, and
 	 * exporting THAT would hand the singer a binder full of a repair they never
 	 * asked for. `LoadResult.raw` carries what the vault actually holds, and
@@ -102,14 +97,9 @@ export async function exportBinder(deps: ExportDeps): Promise<ExportResult> {
 			// EVERY SONG IS READ FROM THE VAULT, INCLUDING THE OPEN ONE, and the
 			// open one then usually gives way to the document.
 			//
-			// **REFUTED ON THE WALK, 2026-08-18, AND THIS IS THE REPAIR.** The first
-			// build read the open song from the document alone, on the reasoning
-			// that the document holds edits the vault has not seen. It does, but a
-			// document whose load FAILED holds the rebuilt stand-in with the damage
-			// already gone, plus edits that are never going to be saved. Exporting
-			// that carried a repair the singer never asked for into the one copy
-			// that outlives the browser, and the walk caught it by opening the
-			// damaged song before pressing Export all.
+			// Not the document alone: one whose load FAILED holds a rebuilt stand-in, with
+			// the damage already gone and edits that will never be saved, and exporting that
+			// would put a repair nobody asked for into the one copy that outlives the browser.
 			//
 			// So the vault's answer decides: `raw` present means this song could not
 			// be read, and what it holds wins over anything the page is showing.
@@ -196,7 +186,7 @@ export interface ImportDeps {
 	/**
 	 * Write a song that could not be read, EXACTLY AS THE FILE CARRIES IT.
 	 *
-	 * N.67 step 6. Without this an unreadable song would come back through
+	 * Without this an unreadable song would come back through
 	 * `save` as the rebuilt stand-in, and the round trip would quietly repair
 	 * what design §4 promised to leave untouched. Optional so that a caller with
 	 * no salvage path still type-checks; where it is absent the rebuilt record
@@ -316,7 +306,7 @@ export async function importBinder(deps: ImportDeps): Promise<ImportOutcome> {
 			// The SOURCE IS PASSED THROUGH, null and all. `null` deletes the stored
 			// bytes and `undefined` leaves them; handing `undefined` here would
 			// leave the old score attached to the new record, which is the chimera
-			// N.67 step 4a exists to prevent.
+			// N.67 exists to prevent.
 			if (await write(incoming.record, incoming.source, incoming.raw)) {
 				outcome.replaced++;
 				if (incoming.record.id === deps.openId) outcome.replacedOpen = true;
@@ -352,7 +342,7 @@ export function keepBoth(
 	const { namedBy } = incoming.record;
 	const record: SongRecord = { ...incoming.record, id, name, ...(namedBy?.name === base ? { namedBy: { ...namedBy, name } } : {}) };
 	const source = incoming.source ? { ...incoming.source, songId: id } : null;
-	// N.67 step 6. THE COPY OF AN UNREADABLE SONG IS STILL UNREADABLE, and its
+	// THE COPY OF AN UNREADABLE SONG IS STILL UNREADABLE, and its
 	// raw value is re-identified for exactly the reason the source bytes are:
 	// the id lives in more than one place, and a copy carrying the original's id
 	// is not a copy. Nothing else in the raw value is touched, so the damage
@@ -367,17 +357,12 @@ export function keepBoth(
 /* ── What the singer is told ────────────────────────────────────── */
 
 /**
- * The name to put in the collision dialog's title.
+ * The name in the collision dialog's title, so that a singer asked twice knows
+ * which song each answer touches (approved by Dann, 2026-08-18).
  *
- * N.67 step 6, walk finding W1, approved by Dann 2026-08-18. The dialog never
- * named the song it was asking about, so two collisions in a row read as one
- * stubborn dialog and, with equal dates, the singer could not tell which song
- * each answer touched.
- *
- * THE SONG ALREADY IN THE LIBRARY, not the one in the file. They share an id,
- * which is why they collided; they may not share a name, and the singer is
- * being asked what to do with THEIRS. An unnamed song gets the same placeholder
- * the list draws for it, so the dialog and the row behind it say the same thing.
+ * THE SONG ALREADY IN THE LIBRARY, not the one in the file: they share an id and
+ * may not share a name, and the question is about the singer's own. An unnamed
+ * song gets the placeholder the list draws for it.
  */
 export function collisionName(collision: Collision, untitled: string): string {
 	const mine = collision.mine.name;
@@ -386,14 +371,10 @@ export function collisionName(collision: Collision, untitled: string): string {
 }
 
 /**
- * FIVE CONDITIONS, THREE SENTENCES.
- *
- * To a singer, "not an archive" and "an archive that is not Ilya's" are one
- * situation, and "no songs" and "damaged" are another. All three sentences end
- * the same way, so that none of them invites the reader to infer their file was
- * harmed by one of the others. Keys and not copy: the dictionary stays out of
- * this module, the way `songs.ts` keeps it out by taking `untitled` as an
- * argument.
+ * FIVE CONDITIONS, THREE SENTENCES. To a singer, "not an archive" and "an archive
+ * that is not Ilya's" are one situation, and "no songs" and "damaged" are another.
+ * All three end the same way, so that none suggests the file was harmed. A key and
+ * not the words: the dictionary stays out of this module.
  */
 export function binderFailureKey(reason: BinderFailure): string {
 	if (reason === 'newer-schema') return 'binder.err.newer';

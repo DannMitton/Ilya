@@ -1,5 +1,5 @@
 /**
- * N.194 r5, step 4: the Loupe's break button. What the pill reads, and what a press does.
+ * N.194 r5: the Loupe's break button. What the pill reads, and what a press does.
  *
  * Everything the press needs arrives as an argument, so the page receives wiring lines only (`+page.svelte`
  * builds `BreakInput` from its own state and hands the hooks in). The state is ONE source of truth, the

@@ -1,5 +1,5 @@
 /**
- * QUEUE row 163 step 3 (Dann 2026-10-30 14:23 and 14:27: "humans are going to be messy in their input and I believe
+ * QUEUE row 163 (Dann 2026-10-30 14:23 and 14:27: "humans are going to be messy in their input and I believe
  * this will keep Ilya organized"). When the singer leaves the Lyrics field, every typed # is tidied to «<unit> #», at
  * the end of the unit the break belongs to, written as `BREAK_MARK`. This DEPARTS from Dann's 2026-10-21 02:18 and
  * 02:19 rulings (a typed # stays where typed); the reason is that Lyrics then shows the # where it acts.

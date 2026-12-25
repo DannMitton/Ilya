@@ -57,7 +57,7 @@ const isWholeFrom = (n: unknown, least: number): n is number => Number.isInteger
 const isFilledText = (v: unknown): v is string => typeof v === 'string' && v !== '';
 
 const RULES: { [K in OptionalField]: FieldRule<NonNullable<SongRecord[K]>> } = {
-	/** N.160 step 3. Absence reads as "the seats describe the poem", so it is stored only while it differs from the poem. */
+	/** N.160. Absence reads as "the seats describe the poem", so it is stored only while it differs from the poem. */
 	seatedText: {
 		read: textOnly,
 		write: (f) => (f.seatedText !== f.inputText ? f.seatedText : undefined),

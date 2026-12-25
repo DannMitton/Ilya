@@ -7,7 +7,7 @@
  * the gloss rows' pattern (`library.ts`, `GlossRow`). Three jobs live here:
  *
  *   - `validRow` and `validateWordMarks`: what a stored row must look like. A row that fails is dropped alone,
- *     never the song (the brief, step 1).
+ *     never the song (the brief).
  *   - `rowsFromMaps`: the maps to rows, each with the clean form of the word it sits on (the anchor, ё folded), taken
  *     from the text the keys describe. Where the text has moved on since (a typed pause not yet transcribed), the
  *     rows go through the same re-keying the live maps will get (`rekeyByWord`, `rekeyByWordChar`), leaving the live

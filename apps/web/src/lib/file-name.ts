@@ -7,9 +7,7 @@ import { GLUED_MARK } from './text/break-glue';
  * Windows refuses `\\ / : * ? " < > |`, macOS refuses `:` in the Finder, and
  * every platform dislikes a leading dot or a trailing space. Cyrillic, accents,
  * and spaces are all KEPT: they are the singer's own words, and every modern
- * filesystem takes them. Length is capped well under the 255-byte limit that
- * most enforce, counting BYTES rather than characters because Cyrillic is two
- * apiece.
+ * filesystem takes them.
  */
 export function sanitizeFileName(name: string): string {
 	return name
@@ -22,14 +20,14 @@ export function sanitizeFileName(name: string): string {
 		.trim();
 }
 
-/** The byte cap: 180, well under the 255 most filesystems enforce. Trims from the END. */
+/** The byte cap: 180, well under the 255 most filesystems enforce. Counted in BYTES, because a Cyrillic letter is two. Trims from the END. */
 export function capFileNameBytes(safe: string): string {
 	const encoder = new TextEncoder();
 	while (encoder.encode(safe).length > 180) safe = safe.slice(0, -1).trim();
 	return safe;
 }
 
-/** Both together: what a name becomes before it is a file name, empty allowed. Row 137 shares this with the page name. */
+/** Both together: what a name becomes before it is a file name, empty allowed. A page's printed name goes through it too. */
 export function safeFileName(name: string): string {
 	return capFileNameBytes(sanitizeFileName(name));
 }

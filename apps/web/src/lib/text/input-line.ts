@@ -1,5 +1,5 @@
 /**
- * Row 163 step 7: which line stands under Input's view pair.
+ * Row 163: which line stands under Input's view pair.
  *
  * `intake.view.landedLyrics` ("Add the whole published poem here") points at the Poem field, so it shows only while
  * Poem is the view, Poem is empty, and Lyrics holds the score's words (Dann 2026-10-30 14:46: save the singer from

@@ -1,7 +1,7 @@
 /**
  * idb.ts — the promise wrapper.
  *
- * N.67 step 1. Design §6 declined `idb` (1.5 KB min+gzip) and `dexie` (31 KB)
+ * Design §6 declined `idb` (1.5 KB min+gzip) and `dexie` (31 KB)
  * because the surface needed here is small, because the lockfile is a hand
  * operation of Dann's, and because vendoring is the house style. This is that
  * surface: open, get, put, delete, getAll, one multi-store transaction, and

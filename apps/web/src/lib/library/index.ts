@@ -1,7 +1,7 @@
 /**
  * index.ts — opening the library, once, at boot.
  *
- * N.67 step 1. This is the only place that decides which driver the app runs
+ * This is the only place that decides which driver the app runs
  * on, runs the migration, and resolves which song opens. It NEVER throws and
  * NEVER hangs: the page awaits it before rendering, so a rejected promise here
  * would be a blank screen and a hung one would be a blank screen that never
@@ -56,7 +56,7 @@ export interface OpenedLibrary {
 	/** This tab keeps one song, without its score. False where nothing is kept at all, which `storage.none` says. */
 	libraryClosed: boolean;
 	/**
-	 * N.67 step 6, the three facts `storage.partialLoss` is decided from. They
+	 * N.67, the three facts `storage.partialLoss` is decided from. They
 	 * are read here because this is the only place that has all three at once:
 	 * the pointer as it was found, what the vault answered for it, and how many
 	 * songs the vault actually holds. `notices.ts` does the deciding.
@@ -66,7 +66,7 @@ export interface OpenedLibrary {
 
 /**
  * A song's permanent, opaque identity (design §2.3 layer 1). Exported since
- * N.67 step 4b, because New song mints one in the page.
+ * N.67, because New song mints one in the page.
  */
 export function newId(): string {
 	if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
@@ -86,7 +86,7 @@ function readActiveSongId(store: KeyValueStore | null): string | null {
 }
 
 /**
- * Move the pointer. Exported since N.67 step 4b: switching songs is exactly
+ * Move the pointer. Exported since N.67: switching songs is exactly
  * this write plus `close()` then `open()`.
  */
 export function writeActiveSongId(store: KeyValueStore | null, id: string): void {
@@ -205,7 +205,7 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 	}
 	const library = new Library(pointerWasStored ? driver : pointAtFirstSave(driver, songId, store));
 
-	// N.67 step 6. Read ONCE, here, and used twice: to decide whether the
+	// Read ONCE, here, and used twice: to decide whether the
 	// pointer names a song the vault actually holds, and to count the library
 	// for the same decision. The records are kilobytes and the sources store is
 	// not touched, which is what design §2.1 separated them for.
@@ -271,15 +271,13 @@ export async function mendOneLetterNames(
 /**
  * Give a song a name the first time one can be built from its own material.
  *
- * N.67 step 4b. `SongRecord.name` has existed since step 0 and NOTHING HAS EVER
- * WRITTEN IT, so every record in every browser carries the empty string. This
- * is where that is repaired, for the migrated song and for any song whose
- * material arrived before the door did.
+ * For a song that was just moved into the library, and for one saved before
+ * songs had names.
  *
  * A song with nothing in it is left EMPTY rather than named "Untitled": the
  * list draws a placeholder for those, and storing one would still say Untitled
  * after the singer typed a title. Storing nothing is also the rule
- * (CONTRACT §6, do not store anything derived); a name becomes the singer's own
+ * (CONTRACT §8, do not store anything derived); a name becomes the singer's own
  * the moment it is written, which is why it is written once and then left alone.
  *
  * A failure here costs a name and never a song, so it is not reported: the
@@ -291,11 +289,11 @@ async function backfillName(
 	reason: FailureReason | null,
 	others: readonly SongSummary[],
 ): Promise<void> {
-	// N.67 step 6, design §4. A RECORD THAT FAILED VALIDATION IS NEVER WRITTEN
+	// Design §4. A RECORD THAT FAILED VALIDATION IS NEVER WRITTEN
 	// TO, and this was the first thing that would have written to one: it fires
 	// on any record whose name is empty, and the rebuilt stand-in for a damaged
-	// record always has an empty name. Left as it was, the salvage path would
-	// have been destroyed at boot, before the singer touched anything.
+	// record always has an empty name. Without this the salvage path would be
+	// destroyed at boot, before the singer touched anything.
 	if (mustNotWrite(reason)) return;
 	if (record.name !== '') return;
 	const named = followName(record, others);

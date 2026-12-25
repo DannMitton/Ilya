@@ -1,7 +1,7 @@
 /**
  * migration.ts — the one-way door, walked once.
  *
- * N.67 step 1, design §3. Moves the six per-song localStorage keys into the
+ * Design §3. Moves the six per-song localStorage keys into the
  * vault, then removes the five that moved.
  *
  * WRITE, THEN READ BACK, THEN REMOVE. `profileStore.ts` is the tree's
@@ -12,8 +12,8 @@
  *
  * A FAILED MIGRATION IS A NO-OP, NOT A LOSS. Any failure at any step removes
  * nothing, leaves the flag unset so the next boot tries again, and reports a
- * reason for the notice. The app then runs exactly as it does today, off the
- * keys that are still there.
+ * reason for the notice. The library then opens on a new song, and the old song
+ * waits in its keys for the next boot.
  *
  * IT RUNS WHENEVER THERE IS WORK TO MOVE, not once per browser. The same keys
  * are where Ilya keeps a song while the library cannot open, on a browser whose library
@@ -105,7 +105,7 @@ async function moveIn(deps: MigrationDeps, store: KeyValueStore, moved?: MovedSo
 	const found = MIGRATED_KEYS.map((key) => store.getItem(key));
 
 	// 1. Read the keys through the same reader the legacy driver uses, so
-	//    the migration cannot disagree with step 0 about what a key means.
+	//    the two cannot disagree about what a key means.
 	const lineage = readLineage(store);
 	const read = readLegacySync(moved?.id ?? '', store);
 	// Saved by a newer Ilya: nothing here can read it, so it stays where it is.

@@ -28,7 +28,7 @@ export function printVowelSheet(input: PrintSheetInput): void {
 	document.body.appendChild(root);
 	const app = mount(VowelSpaceSheet, { target: root, props: { ...input, forPrint: true } });
 	document.body.classList.add(PRINTING_BODY_CLASS);
-	// Row 137: a page about her voice proposes the sheet's own name, not a song's. Counted, so a second press cannot read the song's name as the static one.
+	// A page about her voice proposes the sheet's own name, not a song's. Counted, so a second press cannot read the song's name as the static one.
 	holdStaticTitle(sheetName(input.language));
 	let cleaned = false;
 	const cleanUp = () => {

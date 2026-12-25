@@ -1,9 +1,7 @@
 /**
  * binder.ts — the `.ilya` archive, written and read.
  *
- * N.67 step 5. Design §5. **Plain TypeScript**: no runes, no
- * Svelte, no browser API beyond the platform's own compression, so every
- * decision in here is gate-checked in node.
+ * Design §5. Plain TypeScript, so a test can reach every decision (see `library.ts`).
  *
  * WHY THE BINDER EXISTS, AND WHAT IT IS NOT. Design §8: the browser genuinely
  * destroys data. Safari evicts, a wipe wipes, a phone is lost. The binder is
@@ -77,26 +75,24 @@ function presentParts(settings: BinderSettings | undefined): SettingsPart[] {
 	return settings ? SETTINGS_PARTS.filter((part) => settings[part] !== undefined) : [];
 }
 
-/* ── Naming (design §2.3 layer 3, landing here at last) ─────────── */
+/* ── Naming (design §2.3 layer 3) ───────────────────────────────── */
 
 /**
  * The song's display name, built from what the singer supplied.
  *
  * *Composer, title* first, because that is how a singer names a piece to
- * another singer. Then the poem's opening words, because a song with no score
- * header still has words. Then the date, because something must be said.
+ * another singer; then the score's file name; then the poem's opening words
+ * (`proposeName`, `songs.ts`). Then the date, because something must be said.
  *
- * Nothing keys on this. It is for human eyes, and the singer may edit it once
- * step 4b gives them somewhere to do so.
+ * Nothing keys on this. It is for human eyes, and the singer may change it.
  */
 export function autoName(record: SongRecord, today: string, untitled = 'Untitled'): string {
-	// N.67 step 4b moved the material half to `songs.ts`, so the library door
-	// and the binder cannot drift apart on what a song is called. What is left
-	// here is the date fallback, which only the binder needs: the door shows an
-	// unnamed song a placeholder it never stores.
+	// `songs.ts` names it, as REPERTOIRE does. The date is the binder's alone: the
+	// list shows an unnamed song a placeholder it never stores.
 	return proposeName(record) || `${untitled}, ${today}`;
 }
 
+/** The backup file's name: the song's, made safe for a file system, or the untitled word and the date. */
 export function binderFileName(name: string, today: string, untitled = 'Untitled'): string {
 	let safe = sanitizeFileName(name);
 	if (!safe) safe = `${untitled}, ${today}`;
@@ -135,7 +131,7 @@ export interface BinderSong {
 	 * The stored value EXACTLY AS IT WAS FOUND, present only for a song that
 	 * failed validation.
 	 *
-	 * N.67 step 6, design §4's salvage path. `record` above is the rebuilt
+	 * Design §4's salvage path. `record` above is the rebuilt
 	 * stand-in the app can run on, and it is not what the singer has. Where this
 	 * is set it is what the writer puts in the file and what the reader hands
 	 * back, so a damaged song survives a round trip damaged rather than being
@@ -156,10 +152,9 @@ export interface BuildBinderInput {
 /**
  * Write a binder of one song, or of a hundred.
  *
- * N.67 step 5 made this plural. Members are emitted GROUPED BY SONG, manifest
+ * Members are emitted GROUPED BY SONG, manifest
  * first and then each song's record followed by its own source, which mirrors
- * the `songs/<id>/` layout the reader walks and keeps a one-song binder byte
- * for byte the shape it always was.
+ * the `songs/<id>/` layout the reader walks.
  */
 export async function buildBinder(input: BuildBinderInput): Promise<Uint8Array> {
 	const { songs, appVersion, build, exportedAt, settings } = input;
@@ -309,9 +304,9 @@ export async function readBinder(bytes: Uint8Array, now: string): Promise<Binder
 				return { ok: false, reason: 'malformed' };
 			}
 		}
-		// N.67 step 6. A SONG THAT FAILED VALIDATION IS CARRIED IN, NOT REFUSED.
+		// A SONG THAT FAILED VALIDATION IS CARRIED IN, NOT REFUSED.
 		// Before this, one damaged record refused the entire binder, so the export
-		// design §4 calls the salvage path had nowhere to be imported back to: the
+		// Design §4 calls the salvage path had nowhere to be imported back to: the
 		// singer could write the file and never read it. Nothing is smuggled by
 		// carrying it, because it arrives marked unreadable and read-only, which
 		// is exactly what it was in the origin it left.

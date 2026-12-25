@@ -1,7 +1,7 @@
 /**
  * verify-words.ts: WHICH WORDS THE PAGE LABELS "verify", in plain TypeScript.
  *
- * N.201 step 4 and amendment A7. The closed ANALYSIS band says how many words
+ * N.201 and amendment A7. The closed ANALYSIS band says how many words
  * carry the VERIFY label. That is a new number with one existing predicate:
  * `WordStack.svelte` drew the label for `stressSource === 'inferred'`, not a
  * clitic, not a Latin word. The predicate moved here, so the stack's label

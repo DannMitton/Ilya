@@ -1,5 +1,5 @@
 /**
- * N.194 r5, step 3: from a unit to a place in the Lyrics text, and the two edits the Loupe's break button makes.
+ * N.194 r5: from a unit to a place in the Lyrics text, and the two edits the Loupe's break button makes.
  *
  * The coordinates are the page's own: `lineIndex` and `wordIndex` are the transcribed ones (`SlotOrigin`,
  * `wordGrid`), NOT raw line and token indices, so every offset comes from the pipeline's own tokenizer
@@ -72,7 +72,7 @@ export function removeBreak(text: string, lineIndex: number, firstWord: number, 
 	let cursor = first.start;
 	for (const token of tokens) {
 		const gap = at.raw.slice(cursor, token.start);
-		// A leading # on the unit's first token is the PREVIOUS unit's (step 2), so it stays.
+		// A leading # on the unit's first token is the PREVIOUS unit's, so it stays.
 		const keep = token.start === first.start ? (/^#+/.exec(token.text)?.[0] ?? '') : '';
 		const stripped = keep + token.text.slice(keep.length).replace(GLUED_MARK, '');
 		// a token that is only marks goes with the whitespace run before it

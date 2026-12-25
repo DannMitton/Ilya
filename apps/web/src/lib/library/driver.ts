@@ -1,24 +1,18 @@
 /**
- * driver.ts — where the bytes go.
+ * driver.ts: where a song's bytes go. Three drivers behind one interface: the
+ * library in IndexedDB; the one song kept in localStorage where IndexedDB will
+ * not open; and memory, for the tests, and for the page where opening the library
+ * failed altogether.
  *
- * N.67 step 0. Two drivers ship here: the LEGACY driver, which reads and
- * writes today's six localStorage keys byte for byte, and the MEMORY driver,
- * for tests. Step 1 adds the IndexedDB driver underneath the same interface
- * and deletes nothing above it.
- *
- * THE STORE IS INJECTED. `savePairings` / `loadPairings` (both in
- * `pairings.ts`, removed in lane 123) reached for the global `localStorage` directly, which is correct for
- * them and untestable in this suite: vitest runs in node, where there is no
- * `localStorage`. So the driver takes its store as an argument, defaulting to
- * the global one, and the tests hand it a plain object. The pairings KEY is
- * imported rather than retyped (`PAIRINGS_KEY`), so the one string that must
- * not drift cannot.
+ * THE STORE IS INJECTED, because vitest runs in node, where there is no
+ * `localStorage`: it defaults to the global one, and a test hands in a plain
+ * object.
  */
 import { PAIRINGS_KEY, type PairingMap } from '$lib/score/pairings';
 import { parseFromScore, serializeFromScore, type MetadataField } from '$lib/metadata-provenance';
 import type { KeptReading } from './kept-reading';
 import { getAllByIndex, getAllFrom, getFrom, getIndexKeys, getKeysFrom, openDatabase, rebuildEmptyDatabase, writeAcross, type StoreSpec } from './idb';
-// N.67 step 6. The list must say which rows cannot be read, and there is ONE
+// The list must say which rows cannot be read, and there is ONE
 // validator in this codebase. A type-only import runs the other way, so this
 // adds no runtime cycle.
 import { validateRecord } from './library';
@@ -52,7 +46,7 @@ export interface SourceBytes {
 	 * reading of it, with the reader that made it (`$lib/omr/stamp`). OPTIONAL
 	 * AND ADDITIVE, as the record's own later fields are: a source stored before
 	 * has none and is read once by homr on its next restore, which then keeps the
-	 * reading. A derived reading is stored on purpose, against CONTRACT §6's "do
+	 * reading. A derived reading is stored on purpose, against CONTRACT §8's "do
 	 * not store anything derived", because Dann ruled it on 2026-10-01 23:18
 	 * ("read once and keep both the scan and the reading"); the stamp is what
 	 * keeps it from going stale.
@@ -75,7 +69,7 @@ export interface StorageDriver {
 	/**
 	 * The plural half, ABSENT on the legacy driver.
 	 *
-	 * N.67 step 4b. Six string keys have no room for a second song and are not
+	 * Six string keys have no room for a second song and are not
 	 * being given one, so "this driver can hold two songs" is a fact about the
 	 * driver and belongs in its type rather than in a branch at every call
 	 * site. Where this is undefined, the door shows the one song it has and
@@ -99,7 +93,7 @@ export interface SongSummary {
 	/**
 	 * Why this row cannot be read, or null when it reads whole.
 	 *
-	 * N.67 step 6, design §4. A record that fails validation is NEVER
+	 * Design §4. A record that fails validation is NEVER
 	 * OVERWRITTEN AND NEVER DELETED, so it stays in the list and says what is
 	 * wrong with it. Optional so that every summary built before this step
 	 * still type-checks as one.
@@ -122,7 +116,7 @@ export function summarize(record: SongRecord): SongSummary {
  * Summarize a value straight out of the store, whatever shape it turned out
  * to be.
  *
- * N.67 step 6. `summarize` above takes a record the caller already trusts;
+ * `summarize` above takes a record the caller already trusts;
  * this takes what the vault actually holds, which is the only honest input for
  * a list that has to draw an unreadable row. The DISPLAY FIELDS ARE READ FROM
  * THE STORED VALUE where they are strings, not from the rebuilt record, because
@@ -367,10 +361,6 @@ function sixFields(record: SongRecord): Partial<SongRecord> {
  *
  * Every write goes through one try, so a quota failure part way through is
  * reported once with its own reason rather than five times or not at all.
- * That is the whole difference from today, where five of these six sites
- * catch and say nothing: in `+page.svelte`, `handleClear`, the notation-prefs
- * write, the spot-reconstitution write, the transcribe result write, and the
- * width measurement.
  */
 function writeLegacy(store: KeyValueStore, record: SongRecord, lineage?: string): Outcome {
 	try {
@@ -391,14 +381,8 @@ function writeLegacy(store: KeyValueStore, record: SongRecord, lineage?: string)
 }
 
 /**
- * The legacy read, synchronously.
- *
- * localStorage is synchronous, and `+page.ts` sets `ssr = false`, so the page
- * never renders on a server and there is no hydration to mismatch. That lets
- * step 0 build the document at component init with its data already in it: no
- * null window, no `{#if doc}` around the template, and the unrestored-state
- * race is impossible without a guard flag. Step 1's IndexedDB driver is
- * genuinely async and uses `load()` below; this door closes then.
+ * The six keys and the rest, read at once: localStorage is synchronous. `index.ts`
+ * reads the fallback song through it, and `migration.ts` the song to be moved.
  */
 export function readLegacySync(
 	id: string,
@@ -409,11 +393,7 @@ export function readLegacySync(
 	return readLegacy(store, id, now);
 }
 
-/**
- * Today's storage, behind the new seam. Single-song by construction: the id is
- * carried on the record but nothing keys on it until step 1, because these six
- * keys have no room for a second song and are not being given one.
- */
+/** The one song kept in localStorage. Its id is carried on the record and nothing keys on it. */
 export function createLegacyDriver(store: KeyValueStore | null = globalStore(), lineage?: string): StorageDriver {
 	return {
 		kind: 'legacy',
@@ -436,7 +416,7 @@ export function createLegacyDriver(store: KeyValueStore | null = globalStore(), 
 	};
 }
 
-/** For tests, and for the "no storage at all" path once step 6 builds it. */
+/** For the tests, and for the page where opening the library failed altogether. */
 export function createMemoryDriver(seed: SongRecord[] = []): StorageDriver {
 	const songs = new Map(seed.map((r) => [r.id, structuredClone(r)]));
 	const sources = new Map<string, SourceBytes>();
@@ -590,7 +570,7 @@ export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
 					// One record the browser cannot read refuses the whole read.
 					return listOneByOne(db);
 				}
-				// N.67 step 6: validated on the way past, so the drawer can mark the
+				// N.67: validated on the way past, so the drawer can mark the
 				// rows it cannot read. The store's own keyPath is `id`, so every
 				// value here has one whatever else is wrong with it.
 				const now = new Date().toISOString();

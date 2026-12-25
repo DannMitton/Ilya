@@ -22,7 +22,7 @@
  * POEM word in p..q, is a REPEAT and takes that word as its aligned word. A jump back in the poem is not used
  * to seat anything: the LCS never makes one, and `phraseEnd` (row 108) is NOT BUILT here (reported).
  *
- * THE TIERS, per aligned pair of words that differ (amendment 5 for tier 1):
+ * THE TIERS, per aligned pair of words that differ:
  *  1. REPAIR, applied, marked: the scan's word fails the dictionary and the poem's passes, and both have the same number
  *     of slots. The character-set test of 2026-10-20 is not a gate (Dann 2026-11-04 10:12 item 1: "garbled or not").
  *  2. KEEP THE COMPOSER'S WORD, marked, nothing applied: both are real words and not close; or the scan's is real and the
@@ -34,8 +34,7 @@
  *
  * THE RUNS. A run of notes with no word (a maximal run of non-continuation sung notes with no syllable, or an unread system)
  * standing between two words that are aligned to poem words p and q takes the poem's words p+1 .. q-1, only where their slot
- * count is one of the run's counts (a blank run has one; an unread system has two, ties alone and ties with the slur,
- * amendment 8). Else, or where q = p+1 (a composer's repeat with no words read), it is an OFFER and its bar stays in the
+ * count is one of the run's counts (a run has two: ties alone, and ties with the slur). Else, or where q = p+1 (a composer's repeat with no words read), it is an OFFER and its bar stays in the
  * banner; the Loupe's "Fill from the poem" is the door (Dann 2026-11-04 14:00). The song's start and end are anchors.
  *
  * EVERY PROPOSAL PASSES THE ONE-VOWEL CHECK before it is returned (`CONTRACT.md` §0.1): a proposal whose slots break it is
@@ -116,7 +115,7 @@ export const GAP_COST = 0.5;
 const CONFUSIONS = ['ин', 'пн', 'оа', 'ес', 'шщ', 'ий', 'ьъ', 'тг', 'лд', 'бв', 'чу', 'цщ', 'еэ', 'ыи', 'зв'];
 const CONFUSED = new Set(CONFUSIONS.flatMap((p) => [`${p[0]}${p[1]}`, `${p[1]}${p[0]}`]));
 
-/** Letters outside the modern Russian alphabet (ё included) and the old letters ѣ і ѵ ѳ: the character-set test of 2026-10-20, kept for a hand-edited word. */
+/** The modern Russian alphabet alone: a word with any other letter in it is provably wrong. Asked only of a word edited by hand. */
 const ALLOWED = /^[а-яё]+$/u;
 
 export function distance(a: string, b: string): number {
@@ -583,7 +582,7 @@ export function applyProposals(input: Pick<JoinInput, 'lyrics' | 'poem'>, result
  * The cross-check (Dann 2026-11-04 10:36, item 7): the word-level tiers run again on the text the plan made. A repaired word
  * now matches the poem's; a second pass that finds anything to REPAIR is a fault. Counted and returned, never looped further.
  * The runs are not re-checked here: the notes they stand on are not in this module; the page runs the join again on the real
- * post-application state (step 5) and reports the same fault count.
+ * post-application state and reports the same fault count.
  */
 export function crossCheck(input: JoinInput, result: JoinResult): { text: string; fault: number } {
 	const applied = applyProposals(input, result);

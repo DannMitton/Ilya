@@ -1,5 +1,5 @@
 /**
- * poem-match.ts: which poem a song's Lyrics sets (poem library, build 1, step 3;
+ * poem-match.ts: which poem a song's Lyrics sets (poem library, build 1;
  * brief `docs/sessions/brief-code-poem-library-build1_r3_2026-11-03.md`).
  *
  * PURE. No DOM, no IndexedDB, no clock: the same Lyrics and the same library give
@@ -268,7 +268,7 @@ export interface PoemMatch {
 	/**
 	 * How much of the Lyrics the one alignment covers: its span in the Lyrics over the Lyrics' letters. A song that sets the
 	 * whole poem with a garbled opening or a reordered stanza has a low coverage; a song that sets a passage has a high one.
-	 * Computed here and nowhere else (step 8, part 2); `cutFor` (`poem-source.ts`) reads it.
+	 * Computed here and nowhere else; `cutFor` (`poem-source.ts`) reads it.
 	 */
 	coverage: number;
 	/** The matched stretch: first and last matched letter in `entry.letters`, inclusive. */

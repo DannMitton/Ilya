@@ -35,7 +35,7 @@ export type SystemSeam = (svg: string, fromMeasure: number, toMeasure: number) =
 
 const LOOKUP_ATTRIBUTES = /\sdata-(hit|event-id|of-event|ipa-of)="([^"]*)"/g;
 
-/** The D6 rename over one system's markup. MELODY that names no later-pass event is returned as it is. */
+/** The D6 rename over one system's markup. Markup that names no later-pass event is returned as it is. */
 function renameLaterPassAttributes(svg: string, live?: ReadonlySet<string>): string {
 	if (!svg.includes('~v')) return svg;
 	return svg.replace(/<[A-Za-z][^<>]*>/g, (tag) => {

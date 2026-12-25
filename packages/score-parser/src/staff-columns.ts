@@ -92,11 +92,6 @@ export const TACET_REST = {
   numeralScale: 1,
 } as const;
 
-/**
- * Key-signature octaves per clef, written. treble-8vb uses the treble table an
- * octave lower: `yFor` places SOUNDING pitches there (middle line B3), so the
- * glyphs land on the print's lines only if the octave drops by one (row 127).
- */
 /** N.192: one key-change glyph's step in px: its width plus the head's 1 px (9 where no font is loaded, as the head has it). */
 export function keyStepFor(options: StaffRenderOptions): (kind: KeyChangeGlyph['kind']) => number {
   const lineGap = options.lineGap ?? DEFAULTS.lineGap;

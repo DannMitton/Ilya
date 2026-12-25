@@ -28,9 +28,8 @@ export interface GlossEdit {
 
 /**
  * One stored gloss: the word key, the gloss, and the word the gloss was
- * written for. Exactly today's serialized row, the object literal
- * `persistGlosses` passes to `doc.save` in `+page.svelte`, which is what keeps
- * step 0 byte-compatible.
+ * written for. Songs are stored in this shape, so it changes only by
+ * addition.
  *
  * ROW 179: a fourth element names the language the singer typed it in. It is
  * ABSENT on every row written before then, and any value that is not `'en'` or
@@ -48,7 +47,7 @@ export interface ResolvedGloss {
 }
 
 /**
- * The personal glossary, as `glossFor` reads it (the store is row 179 step 2).
+ * The personal glossary, as `glossFor` reads it (the store is row 179).
  * `lemma` is the word's lemma, or `''` where the lookup found none, and
  * `form` is the anchor form of the word (`glossAnchorForm`).
  */
@@ -191,7 +190,7 @@ export function glossToWrite(typed: string, dictionaryGloss: string, glossaryTex
 }
 
 /**
- * WHICH LINE STANDS UNDER THE INSPECTOR'S FIELD (row 179, step 3). The offer is a
+ * WHICH LINE STANDS UNDER THE INSPECTOR'S FIELD (row 179). The offer is a
  * STATE OF THE FIELD, not an event (brief, Fable r2 amendment 1): it stands
  * whenever she has typed an edit of her own in this language, the dictionary's
  * gloss in this language is empty or a machine translation, the glossary has no entry for the word, and

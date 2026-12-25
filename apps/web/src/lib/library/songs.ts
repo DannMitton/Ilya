@@ -1,18 +1,9 @@
 /**
- * songs.ts — the library door's six operations.
+ * songs.ts: what REPERTOIRE does with songs: list, create, rename, delete,
+ * switch, and recognize one that is already there (design §2.1, §2.3, §2.6).
  *
- * N.67 step 4b. Design §2.1, §2.3, and §2.6. **Plain TypeScript**: no runes, no
- * Svelte, no browser API, so every decision here is gate-checked in node. Runes
- * are inert under this suite (`docs/memory/ENVIRONMENT.md`, "Runes under
- * vitest"), which is why nothing that decides anything may live above this line.
- *
- * The vault has been plural since step 1: `LIBRARY_STORES` keys `songs` by `id`
- * and carries a `by-fingerprint` index (`driver.ts`). Nothing above it was.
- * These are the six operations that were absent: list, create, rename, delete,
- * switch, and recognize.
- *
- * NOTHING HERE THROWS TO A CALLER AND NOTHING HERE SWALLOWS, which is
- * `library.ts`'s contract and N.27's prohibition kept by construction.
+ * Plain TypeScript, so a test can reach every decision (see `library.ts`).
+ * Nothing here throws to a caller, and nothing here swallows a failure (N.27).
  */
 import { fileBaseName, nameTail } from '$lib/file-name';
 import { announced } from './channel';
@@ -54,7 +45,7 @@ const fromPiece = ({ metadata }: SongRecord): string => [metadata.composer.trim(
 /**
  * What the list shows for a song that has never been named.
  *
- * DERIVED AT DISPLAY TIME AND NEVER STORED, which is CONTRACT §6's rule about
+ * DERIVED AT DISPLAY TIME AND NEVER STORED, which is CONTRACT §8's rule about
  * derived data applied to the one place it would have been easy to break: a
  * stored "Untitled" would still say Untitled after the singer typed a title.
  * The date is the song's own creation date, in ISO, which reads the same in
@@ -138,7 +129,7 @@ export function libraryRows(
 	untitled: string,
 	openIsReadOnly = false,
 ): SongRow[] {
-	// N.67 step 6, found on the walk 2026-08-18. THE LIVE NAME IS NOT LAID OVER A
+	// Found on the walk 2026-08-18. THE LIVE NAME IS NOT LAID OVER A
 	// SONG THAT CANNOT BE WRITTEN TO. A record that failed validation opens as a
 	// rebuilt stand-in with an EMPTY name, the page then auto-names it from
 	// whatever is on screen, and the row drew that invented name beside a
@@ -264,7 +255,7 @@ export async function createSong(deps: {
 export async function renameSong(library: Library, id: string, name: string): Promise<Outcome> {
 	const loaded = await library.load(id);
 	if (loaded.reason === 'no-storage') return { ok: false, reason: 'no-storage' };
-	// N.67 step 6, design §4. A RENAME IS A WRITE, AND A RECORD THAT FAILED
+	// Design §4. A RENAME IS A WRITE, AND A RECORD THAT FAILED
 	// VALIDATION IS NEVER WRITTEN TO. Without this the rename would save the
 	// REBUILT record over the damaged one, which is precisely the silent
 	// laundering the salvage path exists to prevent: the song would come back
