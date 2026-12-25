@@ -103,7 +103,7 @@ export function measureWindow(
 }
 
 /** A tappable entry, with its centre in viewport coordinates. */
-export interface TapTarget {
+interface TapTarget {
 	id: string;
 	cx: number;
 	cy: number;
@@ -218,7 +218,7 @@ export interface DragOffset {
  * header is the part that must stay on screen, because it is the handle and
  * Close is in it.
  */
-export interface DragHome {
+interface DragHome {
 	left: number;
 	top: number;
 	width: number;
@@ -449,14 +449,14 @@ export const LOUPE_METER_RUN_IN_SP = 1;
 export const METER_LEAD_SP = 1;
 
 /** One time-signature digit's SMuFL box, in stave-spaces. */
-export interface MeterDigit {
+interface MeterDigit {
 	char: string;
 	bBoxSW: readonly [number, number];
 	bBoxNE: readonly [number, number];
 }
 
 /** The meter panel, in page units, with x measured from the panel's own left edge. */
-export interface MeterLayout {
+interface MeterLayout {
 	/** The panel's width: the air the head lacks, the wider digit group, and the run-in the body lacks. */
 	span: number;
 	/** Each digit's `<text>` origin: its x, and its baseline. */
@@ -869,8 +869,6 @@ export interface PageInk {
 	above: number;
 	/** How far the lowest ink falls below it. */
 	below: number;
-	/** The narrowest measure's width, head included; `Infinity` if unknown. */
-	minTotalSpan: number;
 }
 
 /** The loupe's vertical crop, in the system's own coordinates. */
@@ -907,27 +905,6 @@ export function inkCrop(
 	if (!page || !Number.isFinite(page.above) || !Number.isFinite(page.below)) return fallback;
 	const pad = lineGap * padSpaces;
 	return { top: staffTop - page.above - pad, height: page.above + page.below + pad * 2 };
-}
-
-/**
- * The scale the loupe's WINDOW is sized at, which is not the scale the held
- * measure is drawn at.
- *
- * A measure too wide for the capped loupe is shown whole at less than full
- * magnification (`Loupe.svelte`, "THE HEAD SHARES THE FIT"), so its drawing is
- * shorter. A window held at full magnification keeps the difference as empty
- * loupe: MEASURED in landscape, where the cap bites hardest, a 254.4 px window
- * around a 212.4 px drawing. The window cannot follow the held measure without
- * breathing, so it follows the widest drawing the page can produce, which is
- * the narrowest measure's.
- *
- * UNDERSTATED ON PURPOSE. It is bounded above by the full-magnification height
- * the window always had, so an estimate that runs small costs a little air and
- * one that runs large would clip. This one runs small.
- */
-export function windowScale(page: PageInk | null, fullScale: number, width: number): number {
-	if (!page || !(page.minTotalSpan > 0) || !Number.isFinite(page.minTotalSpan)) return fullScale;
-	return Math.min(fullScale, width / page.minTotalSpan);
 }
 
 /**

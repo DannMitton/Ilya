@@ -4,7 +4,7 @@
  * at several page widths, including the last system that is left short.
  */
 import { describe, expect, it } from 'vitest';
-import { analyzeScore, chooseClef, paginateScore, renderSystemSlice, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, chooseClef, paginateScore, renderSystemSlice, type ParsedScore, type StaffDrawing } from '@ilya/score-parser';
 import { demoProfileUnmeasured } from '@ilya/score-parser/src/demo-fixture';
 import { ENGRAVING_DEFAULTS as E } from './engraving';
 import {
@@ -13,9 +13,9 @@ import {
 	deriveMinGap,
 	pairSeparations,
 	renderLoupeMeasure,
-	renderLoupeSystem,
 	systemMarkup,
 } from './loupe-render';
+import type { SystemRange } from './loupe';
 import type { LoupeRenderBundle } from './loupe-render-bundle';
 import { fixtureScore } from './ingestion/parse-score.support';
 
@@ -31,6 +31,22 @@ async function bundle(): Promise<LoupeRenderBundle> {
 		fontFamily: undefined,
 		channels: {},
 	};
+}
+
+/**
+ * One system at the width the page drew it. The natural width comes first and is stretched only where the page's is wider: a last system, or one wider than
+ * the line, stands at its natural width, and asking for that width again would stretch it by a hair.
+ */
+function renderLoupeSystem(bundle: LoupeRenderBundle, range: SystemRange, targetWidth: number): StaffDrawing | null {
+	const measures = bundle.readingScore.measures.length;
+	if (range.toMeasure >= measures) return null;
+	const draw = (stretchTo?: number) =>
+		renderSystemSlice(bundle.readingScore, bundle.analyzed, bundleRenderOptions(bundle), range.fromMeasure, range.toMeasure, {
+			finalBarline: range.toMeasure === measures - 1,
+			...(stretchTo !== undefined ? { targetWidth: stretchTo } : {}),
+		});
+	const natural = draw();
+	return natural.width >= targetWidth ? natural : draw(targetWidth);
 }
 
 describe('N.153 stage 3a: the loupe renders the page\'s system', () => {

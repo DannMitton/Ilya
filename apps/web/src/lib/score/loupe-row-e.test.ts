@@ -68,7 +68,7 @@ describe('row E: the caret floor binds only under a coarse pointer', () => {
 });
 
 describe('the cache keys answer to the pointer as well as the size', () => {
-	const key = (isPhone: boolean, coarse: boolean) => spacingKey(3, isPhone, coarse, 10, 1.234, 4, '<svg/>');
+	const key = (isPhone: boolean, coarse: boolean) => spacingKey({ measure: 3, isPhone, coarse, unitPx: 10, factor: 1.234, stops: 4, pageSvg: '<svg/>' });
 	it('6. changes when the coarse state changes and the measure does not, and when isPhone changes and the pointer does not', () => {
 		expect(key(false, true)).not.toBe(key(false, false));
 		expect(key(true, true)).not.toBe(key(false, true));
@@ -105,25 +105,27 @@ describe('the warning tells the truth under each pointer', () => {
 	});
 });
 
-describe('the wiring in Loupe.svelte, read as source (a unit test cannot see what the component passes in)', () => {
-	const src = readFileSync(fileURLToPath(new URL('./Loupe.svelte', import.meta.url)), 'utf8');
-	it('8. the song\'s fit call passes the live coarse state', () => {
-		expect(src).toContain('songKey(drawnFrom.readingScore, window.innerWidth - dockInset, isPhone, coarsePointer)');
+describe('the wiring, read as source (a unit test cannot see what a component passes in)', () => {
+	const source = (name: string) => readFileSync(fileURLToPath(new URL(`./${name}`, import.meta.url)), 'utf8');
+	it('8. the song and its drawing receive the live pointer, and its watcher stops with the component', () => {
+		const loupe = source('Loupe.svelte');
+		expect(loupe).toContain('songKey(bundle.readingScore, window.innerWidth - dockInset, isPhone, coarsePointer)');
+		expect(loupe).toContain('const page: LoupePage = { container, bundle, font: notationFont, unitPx, isPhone, coarsePointer, dockInset };');
+		expect(loupe).toContain('const unwatchPointer = watchCoarsePointer((coarse) => (coarsePointer = coarse));');
+		expect(loupe).toMatch(/return \(\) => \{\n\t\t\talive = false;\n\t\t\tunwatchPointer\(\);/);
 	});
-	it('the spacing key, the pair assembly and the warning receive it too', () => {
-		expect(src).toContain('spacingKey(h.measure, isPhone, coarsePointer,');
-		expect(src).toContain('assemblePairs(a, coarsePointer)');
-		expect(src).toContain('coarsePointer);\n');
-		expect(src).toMatch(/warnShort\(h\.measure, derived, attempt\([^)]*\), coarsePointer\)/);
+	it('9. the spacing key, the pairs, and the warning receive it too', () => {
+		const engraver = source('loupe-engraver.ts');
+		expect(engraver).toContain('const { bundle, coarsePointer: coarse, isPhone, unitPx } = page;');
+		expect(engraver).toContain('spacingKey({ measure: hold.measure, isPhone, coarse,');
+		expect(engraver).toContain('assemblePairs(pairs, coarse)');
+		expect(engraver).toContain('warnShort(hold.measure, derived, at(derived.minGap), coarse)');
 	});
-	it('9. the watcher is read in script and its teardown runs in the destroy closure', () => {
-		expect(src).toContain('const unwatchPointer = watchCoarsePointer((c) => (coarsePointer = c));');
-		expect(src).toMatch(/onMount\(\(\) => \(\) => \{\n\t\tunwatchPointer\(\);/);
-	});
-	it('the engraving no longer follows the zoom, and the foot pair needs a phone and a scan', () => {
-		expect(src).toContain('const sizeFactor = songSizes.get(fitKey);');
-		expect(src).toContain('{#if isPhone && loupePrint.hasScan()}');
-		expect(src).toContain('!loupeZoom.canOut || !loupePrint.reach.out');
-		expect(src).toContain('!loupeZoom.canIn || !loupePrint.reach.in');
+	it('the music does not follow the zoom, and the zoom needs a phone and a scan', () => {
+		expect(source('Loupe.svelte')).toContain('engraver.draw(page, hold, songSizes.get(song),');
+		const bar = source('LoupeModeBar.svelte');
+		expect(bar).toContain('{#if isPhone && loupePrint.hasScan()}');
+		expect(bar).toContain('!loupeZoom.canOut || !loupePrint.reach.out');
+		expect(bar).toContain('!loupeZoom.canIn || !loupePrint.reach.in');
 	});
 });

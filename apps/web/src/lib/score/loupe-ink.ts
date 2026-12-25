@@ -88,7 +88,7 @@ const isRestText = (el: Element): boolean => el.tagName === 'text' && !el.closes
 
 /** What `musicInk` reads: `xs` is every counted mark's left, as it always was; `musicXs` leaves out the markings
     (`data-marking`), and `marks` holds each marking's span. Lane 110, `headEnd` below. */
-export interface MusicInk {
+interface MusicInk {
 	nodes: Element[];
 	gate: number;
 	xs: number[];
@@ -252,14 +252,12 @@ export function pageMetrics(container: Element): PageInk | null {
 
 	let above = -Infinity;
 	let below = -Infinity;
-	let minTotalSpan = Infinity;
 	for (const sys of systems) {
 		const hit = sys.querySelector('[data-hit]');
 		if (!hit) continue;
 		const staff = staffOfHit(hit);
 		if (!staff) continue;
-		const { staffTop, gap } = staff;
-		const sysWidth = Number(sys.getAttribute('width'));
+		const { staffTop } = staff;
 		for (const el of sys.querySelectorAll('*')) {
 			if (el.tagName === 'g') continue;
 			/* WHAT THE LOUPE DOES NOT DRAW CANNOT SET ITS FRAME. The hit
@@ -291,37 +289,9 @@ export function pageMetrics(container: Element): PageInk | null {
 			above = Math.max(above, staffTop - top);
 			below = Math.max(below, bottom - staffTop);
 		}
-
-		/* The system's measures, off its barlines. The same vertical test
-		   the held measure's own boundary search uses: a barline is the
-		   vertical that spans the staff exactly. */
-		const bars = staffVerticals(sys, staff).map((v) => v.x);
-		const heads = [...sys.querySelectorAll('[data-hit], [data-verse-hit]')].map((el) => Number(el.getAttribute('x')));
-		const head = heads.length > 0 ? Math.max(0, Math.min(...heads)) : 0;
-		const edges = [head, ...bars.sort((a, b) => a - b), sysWidth];
-		/* N.138 INCREMENT 2 SHORTENS THE HEAD, so this has to stay a LOWER
-		   bound on what the frame draws or a narrow measure would draw taller
-		   than the window cut for it. The frame draws the header up to its last
-		   glyph, then a meter, then any carried band, then the body from the
-		   head's bound or the barline, then the tail: at least the header plus
-		   the body. The first measure's body opens where `clipToHead` opens it,
-		   at the later of its hit rectangle and the head's bound. */
-		const headerRight = headerRightOf(sys);
-		const ink = musicInk(sys);
-		const bound = headEnd(ink, preGateBand(ink.nodes, ink.gate, sysWidth)).head;
-		const headTerm = Number.isFinite(headerRight) ? Math.min(headerRight, head) : head;
-		for (let i = 0; i < edges.length - 1; i++) {
-			/* The window's left edge sits half a gap inside the barline it
-			   opens on, as the crop does; the first measure of a system
-			   opens on the head and moves nothing. */
-			const left = i === 0 ? Math.max(edges[0], bound) : edges[i] + gap * 0.5;
-			const span = edges[i + 1] - left;
-			if (span < gap) continue;
-			minTotalSpan = Math.min(minTotalSpan, headTerm + span);
-		}
 	}
 	if (!Number.isFinite(above) || !Number.isFinite(below)) return null;
-	const metrics = { above, below, minTotalSpan };
+	const metrics = { above, below };
 	surveys.set(container, { signature, metrics });
 	return metrics;
 }

@@ -37,7 +37,6 @@ import {
 	parseSystemRange,
 	systemIndexOf,
 	tapBand,
-	windowScale,
 	SWIPE_DISMISS_PX,
 	type Crop,
 	type PageInk,
@@ -184,7 +183,7 @@ describe('the crop, cut to the page’s ink', () => {
 	/* The numbers are this document's, measured 2026-08-27: the page's ink
 	   reaches 13.88 units above the staff and 68.61 below it, on a 5.5-unit
 	   line gap, against the 103-unit box the crop used to take. */
-	const page: PageInk = { above: 13.88, below: 68.61, minTotalSpan: 200 };
+	const page: PageInk = { above: 13.88, below: 68.61 };
 	const fallback: Crop = { top: 68, height: 103 };
 
 	it('cuts to the ink band with half a space of air on each side', () => {
@@ -209,25 +208,7 @@ describe('the crop, cut to the page’s ink', () => {
 
 	it('falls back to the system’s declared box when the page cannot be measured', () => {
 		expect(inkCrop(null, 88, 5.5, 0.5, fallback)).toEqual(fallback);
-		expect(inkCrop({ above: Infinity, below: 1, minTotalSpan: 1 }, 88, 5.5, 0.5, fallback)).toEqual(fallback);
-	});
-});
-
-describe('the window’s scale', () => {
-	const page: PageInk = { above: 13.88, below: 68.61, minTotalSpan: 200 };
-
-	it('drops to what the narrowest measure can actually be drawn at', () => {
-		// 200 units into a 380 px loupe is 1.9, below the 2.4 asked for.
-		expect(windowScale(page, 2.4, 380)).toBeCloseTo(1.9, 5);
-	});
-
-	it('never exceeds the magnification asked for, so it cannot grow the window', () => {
-		expect(windowScale(page, 2.4, 4000)).toBe(2.4);
-	});
-
-	it('keeps full magnification when the page’s measures are unknown', () => {
-		expect(windowScale(null, 2.4, 380)).toBe(2.4);
-		expect(windowScale({ above: 1, below: 1, minTotalSpan: Infinity }, 2.4, 380)).toBe(2.4);
+		expect(inkCrop({ above: Infinity, below: 1 }, 88, 5.5, 0.5, fallback)).toEqual(fallback);
 	});
 });
 
@@ -779,7 +760,7 @@ describe('the loupe\'s own squircle', () => {
 	});
 
 	it('widens the band above by only what the half-space pad lacks', () => {
-		const page = { above: 13.88, below: 68.61, minTotalSpan: 200 };
+		const page = { above: 13.88, below: 68.61 };
 		// A reach of 10 against a pad of 2.75 needs 7.25 more above.
 		expect(ringRoom(page, 5.5, 0.5, 10)!.above).toBeCloseTo(13.88 + 7.25, 10);
 		expect(ringRoom(page, 5.5, 0.5, 10)!.below).toBe(68.61);

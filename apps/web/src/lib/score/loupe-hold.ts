@@ -259,7 +259,7 @@ export function cleanEdges(
    needed 914 px or less of engraving under the old fit, and the room measured was 966 px. NOT ESTABLISHED beyond that song, that viewport,
    and that drawer state, and the share moves once this changes the room the song's fit uses. The phone is not changed by this lane: it
    keeps the content-fitted width of clause 12. */
-export const APPLIANCE_WIDTH = 920;
+const APPLIANCE_WIDTH = 920;
 
 /* ── THE APPLIANCE LANE SUPERSEDES CLAUSE 12 ON THE DESKTOP ───────────
    `brief-code-loupe-appliance_r4_2026-11-30.md`, step 1: on the desktop the card is `APPLIANCE_WIDTH`, or the room where that is smaller,
@@ -306,22 +306,4 @@ export function cardWidth(isPhone: boolean, maxWidth: number, contentWidth: numb
 /* The room the song's fit fits to: on the desktop the card's own width, since the card no longer grows to meet the notation. */
 export function fitRoom(isPhone: boolean, maxWidth: number): number {
 	return isPhone ? maxWidth : Math.min(maxWidth, APPLIANCE_WIDTH);
-}
-
-/* STEP 3 OF THE APPLIANCE LANE (`brief-code-loupe-appliance_r4_2026-11-30.md`), DESKTOP: the window's height is held with the song's fit as its key.
-   It is the band at the base magnification times the song's fit, and its key carries the fit in place of `factor`, so it is re-taken when
-   the fit settles and never when she steps. THE ENGRAVING'S ZOOM RETIRED (Dann 2026-12-01 18:54), so `factor` IS the fit now and the two
-   branches key on one quantity; they still differ in the height they hold (`drawn` against `atFit`). */
-export function heldWindow(a: {
-	isPhone: boolean;
-	measure: number;
-	maxWidth: number;
-	unitPx: number;
-	factor: number;
-	fit: number;
-	drawn: number;
-	atFit: number;
-}): { key: string; height: number } {
-	const base = `${a.measure}|${a.maxWidth.toFixed(1)}|${a.unitPx.toFixed(3)}`;
-	return a.isPhone ? { key: `${base}|${a.factor.toFixed(3)}`, height: a.drawn } : { key: `${base}|fit${a.fit.toFixed(3)}`, height: a.atFit };
 }

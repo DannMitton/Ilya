@@ -3,7 +3,7 @@
  * is written out by hand from the ruling `loupe-hold.ts` cites.
  */
 import { describe, expect, it } from 'vitest';
-import { cardWidth, cleanEdges, fitRoom, followScroll, GrowOnlyWidth, HeldHeight, heldWindow } from './loupe-hold';
+import { cardWidth, cleanEdges, fitRoom, followScroll, GrowOnlyWidth, HeldHeight } from './loupe-hold';
 
 describe('GrowOnlyWidth', () => {
 	it('the first frame on a measure is its own width, not eased', () => {
@@ -145,35 +145,5 @@ describe('fitRoom', () => {
 			expect(fitRoom(true, maxWidth)).toBe(maxWidth);
 			expect(fitRoom(false, maxWidth)).toBe(Math.min(maxWidth, 920));
 		}
-	});
-});
-
-describe('heldWindow', () => {
-	const at = { measure: 8, maxWidth: 299.25, unitPx: 1.234567, factor: 1.25, fit: 0.8, drawn: 102.17, atFit: 81.73 };
-
-	it('on the phone keys on the measure, the room, the unit and the ZOOM FACTOR, and holds what was drawn', () => {
-		const got = heldWindow({ isPhone: true, ...at });
-		expect(got.key).toBe(`${at.measure}|${at.maxWidth.toFixed(1)}|${at.unitPx.toFixed(3)}|${at.factor.toFixed(3)}`);
-		expect(got.key).toBe('8|299.3|1.235|1.250');
-		expect(got.height).toBe(at.drawn);
-	});
-
-	it('on the desktop keys on the song\'s fit, ending |fit and its three decimals, and holds the height at the fit', () => {
-		const got = heldWindow({ isPhone: false, ...at });
-		expect(got.key).toBe(`${at.measure}|${at.maxWidth.toFixed(1)}|${at.unitPx.toFixed(3)}|fit${at.fit.toFixed(3)}`);
-		expect(got.key).toBe('8|299.3|1.235|fit0.800');
-		expect(got.height).toBe(at.atFit);
-	});
-
-	it('on the desktop the key moves with the fit and not with the zoom', () => {
-		const a = heldWindow({ isPhone: false, ...at });
-		expect(heldWindow({ isPhone: false, ...at, factor: 1.5625, drawn: 130 }).key).toBe(a.key);
-		expect(heldWindow({ isPhone: false, ...at, fit: 0.64 }).key).not.toBe(a.key);
-	});
-
-	it('on the phone the key moves with the zoom, which is the base behaviour kept', () => {
-		const a = heldWindow({ isPhone: true, ...at });
-		expect(heldWindow({ isPhone: true, ...at, factor: 1.5625 }).key).not.toBe(a.key);
-		expect(heldWindow({ isPhone: true, ...at, fit: 0.64 }).key).toBe(a.key);
 	});
 });

@@ -106,7 +106,7 @@ export interface DerivedSpacing {
  * One render's reading: the smallest separation, the scale, and, where the
  * caller can name them, every adjacent pair's separation by a stable key.
  */
-export interface SpacingReading {
+interface SpacingReading {
 	worst: number;
 	scale: number;
 	pairs?: Readonly<Record<string, number>>;
@@ -119,7 +119,7 @@ function neighbours(marks: readonly { after: string | null; x: number }[], scale
 }
 
 /** Each neighbouring pair of carets under the floor, named by the gaps' own ids, for the console. Moved from `Loupe.svelte` (calm-loupe slice 7). */
-export function offendingPairs(marks: readonly { after: string | null; x: number }[], scale: number): string[] {
+function offendingPairs(marks: readonly { after: string | null; x: number }[], scale: number): string[] {
 	return neighbours(marks, scale)
 		.filter((n) => n.px < TAP_FLOOR_PX - TAP_FLOOR_EPS_PX)
 		.map((n) => `${n.left} to ${n.right} ${n.px.toFixed(1)} px`);
@@ -225,22 +225,21 @@ export function deriveMinGap(
 	return { minGap: hi, worst: hiWorst, iterations, converged: skip.size === 0, stuck: [...skip] };
 }
 
-/**
- * The spacing search's cache key: one measure, drawn at one size, on one branch.
- * The key is the drawing, not the bundle: `pageSvg` is the measure's render at
- * the page's own spacing (null where it cannot be drawn). Moved from
- * `Loupe.svelte` (A4, step 1); every name it closed over is now an argument.
- */
-export function spacingKey(
-	measure: number,
-	isPhone: boolean,
-	coarse: boolean,
-	unitPx: number,
-	factor: number,
-	positionCount: number,
-	pageSvg: string | null,
-): string {
-	return `${measure}|${isPhone ? 'p' : 'd'}|${coarse ? 'c' : 'f'}|${unitPx.toFixed(3)}|${factor.toFixed(3)}|${positionCount}|${pageSvg ? fingerprint(pageSvg) : ''}`;
+/** What decides a measure's spacing: its drawing on the page, the size and pointer it is drawn for, and how many places the cursor can stand in it. */
+interface SpacingSubject {
+	measure: number;
+	isPhone: boolean;
+	coarse: boolean;
+	unitPx: number;
+	factor: number;
+	stops: number;
+	/** The measure rendered at the page's own spacing; null where it cannot be drawn. */
+	pageSvg: string | null;
+}
+
+/** The spacing search's cache key. It names the drawing and not the bundle, which is new each time the page redraws, a step of the cursor included. */
+export function spacingKey({ measure, isPhone, coarse, unitPx, factor, stops, pageSvg }: SpacingSubject): string {
+	return `${measure}|${isPhone ? 'p' : 'd'}|${coarse ? 'c' : 'f'}|${unitPx.toFixed(3)}|${factor.toFixed(3)}|${stops}|${pageSvg ? fingerprint(pageSvg) : ''}`;
 }
 
 /** What one placement attempt offers the search: the carets of each selection, each caret's ring room, and the scale. */
@@ -289,39 +288,4 @@ export function warnShort(measure: number, derived: DerivedSpacing, at: PairSour
 	console.warn(
 		`[loupe] m.${measure} kept minGap ${derived.minGap.toFixed(2)} short of the ${TAP_FLOOR_PX} px floor: ${pairs.join('; ')}${derived.stuck.length ? ` (set aside: ${derived.stuck.join(', ')})` : ''}`,
 	);
-}
-
-/**
- * Stage 3a's entry point, no longer called by `Loupe.svelte` since stage 3b and
- * kept because `loupe-render.test.ts` proves with it that a slice renders as the
- * page drew it. It is the one place this module passes `targetWidth`; the
- * loupe's own render never does. Stage 4 decides whether it goes.
- *
- * Render one system at the width the page drew it, `targetWidth`.
- *
- * THE SYSTEM IS RENDERED AT ITS NATURAL WIDTH FIRST, and asked to stretch only
- * when the page's is wider. The page's width is not always a target. A
- * justified system was drawn AT its target, but the last system of the piece,
- * and any system wider than the line, was drawn at its natural width, and that
- * width read back off the page is a number the renderer's own stretch would
- * take for a target a hair past natural: it would stretch a system the page
- * left alone, by under a hundredth of a pixel, and the two would stop being the
- * same drawing. MEASURED on the fixture at page widths 637 and 1042 px
- * (unit test) and on the last system in the browser, 2026-09-20.
- */
-export function renderLoupeSystem(
-	bundle: LoupeRenderBundle,
-	range: SystemRange,
-	targetWidth: number,
-): StaffDrawing | null {
-	const measures = bundle.readingScore.measures.length;
-	if (range.toMeasure >= measures) return null;
-	const options = bundleRenderOptions(bundle);
-	const draw = (stretchTo?: number) =>
-		renderSystemSlice(bundle.readingScore, bundle.analyzed, options, range.fromMeasure, range.toMeasure, {
-			finalBarline: range.toMeasure === measures - 1,
-			...(stretchTo !== undefined ? { targetWidth: stretchTo } : {}),
-		});
-	const natural = draw();
-	return natural.width >= targetWidth ? natural : draw(targetWidth);
 }
