@@ -251,7 +251,7 @@
 	// division of labour), a fresh one at Welcome. With no voices at all,
 	// the switcher renders the first-launch naming and the phases wait.
 	// svelte-ignore state_referenced_locally
-	const initialFormants = store.voices.find((v) => v.id === store.activeId)?.formants ?? {};
+	const initialFormants = activeVoice?.formants ?? {};
 	let profile = $state<Partial<Record<Vowel, CalibratedFormant>>>({ ...initialFormants });
 	let phase = $state<Phase>(hasAnyReadings(initialFormants) ? 'summary' : 'welcome');
 
@@ -374,7 +374,7 @@
 	function duplicateActiveVoice(name: string) {
 		// A duplicate serves Dann's cases 2 and 3: a style variant you re-take
 		// a few vowels on, or a progress snapshot you leave alone.
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (v) addVoice(duplicateVoice($state.snapshot(v) as StoredVoice, freeVoiceName(name, store.voices), $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>));
 	}
 
