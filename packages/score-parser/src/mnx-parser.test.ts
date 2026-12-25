@@ -16,7 +16,7 @@
  *    runs only when the MNX_T08_PATH environment variable names the
  *    file (generate it by running the repo's denigma WASM over
  *    `~/Downloads/samples/Kabalevsky_-_Shakespeare_-_T08_….musx`), and
- *    skips silently everywhere else, including CI.
+ *    its title says so where it is skipped, CI included.
  *
  * Sandbox note (handover v30 §13): the working sandbox cannot run
  * vitest; these tests also execute there via the node
@@ -503,7 +503,7 @@ if (t08Path.length > 0) {
 	}
 }
 
-(t08Data ? describe : describe.skip)('MnxScoreParser: Kabalevsky T08 integration', () => {
+(t08Data ? describe : describe.skip)('MnxScoreParser: Kabalevsky T08 integration (needs MNX_T08_PATH, a file that is not committed)', () => {
 	async function parseT08(): Promise<ParseResult> {
 		return parser.parse({
 			format: 'mnx',
