@@ -101,14 +101,8 @@ export interface Place {
 /** What the re-deal did and left over in one Cyrillic verse. */
 export interface VerseRedeal {
 	verse: number;
-	/** Notes that held text in this verse before the deal. */
-	held: number;
 	/** Syllables after fusing and dividing. */
 	syllables: number;
-	/** Fragments joined to a host. */
-	folded: number;
-	/** Tokens divided into their syllables. */
-	divided: number;
 	/** Notes at the end of the run left with no syllable: the leftover, to be recorded so the resolver abstains. */
 	vacated: Place[];
 	/** Syllables pushed past the last note that held text: they leave the notes. */
@@ -253,7 +247,6 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
 	/** Entries of fragments fused backward: the note each sat on, which a tie, an extender, or a slur under the gate may claim. */
 	const back: number[] = [];
 	let folded = 0;
-	let divided = 0;
 	let pending: { text: string; joiner: string; type: Type; from: number } | null = null;
 	const place = (k: number, why?: Place['why']): Place => ({ eventId: eventIds[entries[k].eventIndex], verse, text: entries[k].text, ...(why ? { why } : {}) });
 
@@ -277,7 +270,6 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
 					noteless.push(...pieces.slice(1).map((p) => ({ eventId: eventIds[e.eventIndex], text: p.text })));
 				} else {
 					these = pieces.map((p) => ({ ...p, from: k }));
-					divided++;
 				}
 			}
 			if (pending) {
@@ -306,7 +298,7 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[], pr
 		folded++;
 	});
 	if (pending) orphans.push(place((pending as { from: number }).from));
-	return { units, pins, back, orphans, undivided, pinned, folded, divided, noteless };
+	return { units, pins, back, orphans, undivided, pinned, folded, noteless };
 }
 
 /**
@@ -351,7 +343,6 @@ export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: Readonly
 		const released = new Set(dealt.back.filter(claimed));
 		// The notes the units are dealt onto: those that held text, less the notes left on their own and the claimed fragments' notes.
 		const seats = entries.map((_, k) => k).filter((k) => !pins.has(k) && !released.has(k));
-		const held = entries.length;
 		if (cut !== earlierCut && evidence.gate !== 'failed') {
 			const indexOf = new Map(eventIds.map((id, i) => [id, i] as const));
 			const texted = new Set(entries.map((e) => e.eventIndex));
@@ -384,7 +375,7 @@ export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: Readonly
 		}
 		const lastSeat = seats.length > 0 ? seats[seats.length - 1] : entries.length - 1;
 		for (let i = seats.length; i < units.length; i++) overflow.push({ eventId: eventIds[entries[lastSeat].eventIndex], verse, text: units[i].text });
-		results.push({ verse, held, syllables: units.length, folded: dealt.folded, divided: dealt.divided, vacated, overflow, orphans: dealt.orphans, undivided: dealt.undivided, pinned: dealt.pinned, evidence });
+		results.push({ verse, syllables: units.length, vacated, overflow, orphans: dealt.orphans, undivided: dealt.undivided, pinned: dealt.pinned, evidence });
 		folded += dealt.folded;
 		undrawn += dealt.orphans.length + overflow.length;
 	}

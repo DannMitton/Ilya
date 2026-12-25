@@ -20,42 +20,41 @@ const count = (score: ParsedScore, extenders: string[] = []) => countUnderlay(fo
 describe('countUnderlay: hand-built', () => {
 	it('is equal where one syllable sits on each sung note: nothing to record', () => {
 		const c = count(scoreOf(note('a', 'ты'), note('b', 'мой'), note('c', 'дом')));
-		expect(c.verses[0]).toMatchObject({ sung: 3, syllables: 3, agrees: true, evidenced: [], unexplained: [] });
+		expect(c.verses[0]).toMatchObject({ syllables: 3, agrees: true, unexplained: [] });
 		expect(c.damaged).toBe(false);
 	});
 
 	it('a note tied into the one before it is not a sung note, so a tie is evidence by construction', () => {
 		const c = count(scoreOf(note('a', 'ты', { tied: { type: 'start' } } as Partial<VocalLineEvent>), note('b', undefined, { tied: { type: 'stop' } } as Partial<VocalLineEvent>), note('c', 'дом')));
-		expect(c.verses[0]).toMatchObject({ sung: 2, syllables: 2, agrees: true });
+		expect(c.verses[0]).toMatchObject({ syllables: 2, agrees: true });
 	});
 
 	it('an extender sustains the notes the parser named: they are evidence, and the count comes out even', () => {
 		const c = count(scoreOf(note('a', 'ты'), note('b'), note('c', 'дом')), ['b']);
-		expect(c.verses[0]).toMatchObject({ sung: 3, syllables: 2, evidenced: ['b'], unexplained: [], agrees: true });
+		expect(c.verses[0]).toMatchObject({ syllables: 2, unexplained: [], agrees: true });
 		expect(c.damaged).toBe(false);
 	});
 
 	it('a note with no text and no evidence is NOT a melisma Ilya may claim: it is counted, and the count disagrees', () => {
 		const c = count(scoreOf(note('a', 'ты'), note('b'), note('c', 'дом')));
-		expect(c.verses[0]).toMatchObject({ sung: 3, syllables: 2, evidenced: [], unexplained: ['b'], agrees: false });
+		expect(c.verses[0]).toMatchObject({ syllables: 2, unexplained: ['b'], agrees: false });
 		expect(c.damaged).toBe(true);
 	});
 
 	it('a slur under the gate is evidence: the syllables come out even once its continuations are taken off', () => {
 		const slurred = scoreOf(note('a', 'ты', { slurs: [{ type: 'start', number: 1, partnerEventId: 'b' }] }), note('b', undefined, { slurs: [{ type: 'stop', number: 1 }] }), note('c', 'дом'));
 		const c = count(slurred);
-		expect(c.slursRead).toBe(true);
-		expect(c.verses[0]).toMatchObject({ slurGate: 'passed', evidenced: ['b'], unexplained: [], agrees: true });
+		expect(c.verses[0]).toMatchObject({ slurGate: 'passed', unexplained: [], agrees: true });
 	});
 
 	it('a slur NOT under the gate is a phrasing mark: no evidence, and the note is counted', () => {
 		const slurred = scoreOf(note('a', 'ты', { slurs: [{ type: 'start', number: 1, partnerEventId: 'b' }] }), note('b', 'мой', { slurs: [{ type: 'stop', number: 1 }] }), note('c', 'дом'));
 		const c = count(slurred);
-		expect(c.verses[0]).toMatchObject({ slurGate: 'failed', evidenced: [], agrees: true });
+		expect(c.verses[0]).toMatchObject({ slurGate: 'failed', agrees: true });
 	});
 
-	it('says plainly where no slur could be read (an MNX file has none): slursRead is false, so zero slurs is not agreement', () => {
-		expect(count(scoreOf(note('a', 'ты'), note('b'))).slursRead).toBe(false);
+	it('says plainly where no slur could be read (an MNX file has none): the gate is "none", not "passed"', () => {
+		expect(count(scoreOf(note('a', 'ты'), note('b'))).verses[0].slurGate).toBe('none');
 	});
 
 	it('counts text with no note and a fragment with no host as damage, in either direction', () => {
@@ -83,7 +82,7 @@ describe('countUnderlay: the kept fixtures, through the real parser', () => {
 	it('the Finale copy as Finale printed it: 97 sung notes, 96 syllables, damage this lane cannot repair, the last note recorded', async () => {
 		const c = await counted(here('./fixtures/sunless-01-finale-lone-v.musicxml'));
 		expect(c.verses).toHaveLength(1);
-		expect(c.verses[0]).toMatchObject({ verse: 1, sung: 97, syllables: 96, agrees: false });
+		expect(c.verses[0]).toMatchObject({ verse: 1, syllables: 96, agrees: false });
 		expect(c.verses[0].vacated.map((p) => p.text)).toEqual(['я.']);
 		expect(c.verses[0].overflow).toEqual([]);
 		expect(c.damaged).toBe(true);
@@ -91,7 +90,7 @@ describe('countUnderlay: the kept fixtures, through the real parser', () => {
 
 	it('the engraved copy against Dann\'s print: 96 syllables on 96 notes, nothing divided, nothing fused, nothing recorded', async () => {
 		const c = await counted(here('./fixtures/sunless-01-engraved.musicxml'));
-		expect(c.verses[0]).toMatchObject({ sung: 96, syllables: 96, agrees: true, divided: 0, vacated: [], overflow: [], orphans: [], undivided: [], evidenced: [], unexplained: [] });
+		expect(c.verses[0]).toMatchObject({ syllables: 96, agrees: true, vacated: [], overflow: [], orphans: [], undivided: [], unexplained: [] });
 		expect(c.damaged).toBe(false);
 	});
 

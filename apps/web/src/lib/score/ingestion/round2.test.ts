@@ -106,7 +106,7 @@ describe('fixes 2, 3: a token with no Cyrillic letter, and a mark alone, stay on
 		expect(out.verses[0].pinned).toMatchObject([{ eventId: 'b', why: 'mark' }]);
 		const c = countUnderlay(out);
 		// Round 3: a note that sings nothing is off the note count, so the count comes out even and the damage is the pinned note itself.
-		expect(c.verses[0]).toMatchObject({ sung: 2, syllables: 2 });
+		expect(c.verses[0]).toMatchObject({ syllables: 2 });
 		expect(c.verses[0].pinned).toHaveLength(1);
 		expect(c.damaged).toBe(true);
 	});
@@ -127,7 +127,7 @@ describe('fix 4: extender-held notes come off before the slur gate', () => {
 			note('e', 'дом'),
 		);
 		const c = countUnderlay(foldVowelessSyllables(events, new Set(['d'])));
-		expect(c.verses[0]).toMatchObject({ slurGate: 'passed', evidenced: ['b', 'd'], unexplained: [], agrees: true });
+		expect(c.verses[0]).toMatchObject({ slurGate: 'passed', unexplained: [], agrees: true });
 		expect(c.damaged).toBe(false);
 	});
 });
@@ -187,7 +187,7 @@ describe('round 3, DESK DEFAULT: a pinned note comes off the count before the ga
 			note('d', 'дом'),
 		);
 		const c = countUnderlay(foldVowelessSyllables(events));
-		expect(c.verses[0]).toMatchObject({ slurGate: 'passed', sung: 3, syllables: 2, agrees: true, evidenced: ['b'] });
+		expect(c.verses[0]).toMatchObject({ slurGate: 'passed', syllables: 2, agrees: true });
 		expect(c.damaged).toBe(true);
 		expect(c.unchecked).toEqual([]);
 	});

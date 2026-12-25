@@ -95,7 +95,7 @@ describe('foldVowelessSyllables: dividing the tokens of two vowels or more', () 
 		const out = foldVowelessSyllables(scoreOf(note('a', syl('тени')), note('b', syl('я')), note('c', syl('дом')), note('d', syl('ту'))));
 		expect(texts(out.score)).toEqual(['те', 'ни', 'я', 'дом']);
 		expect(types(out.score)).toEqual(['start', 'end', 'whole', 'whole']);
-		expect(out.verses[0]).toMatchObject({ divided: 1, syllables: 5 });
+		expect(out.verses[0]).toMatchObject({ syllables: 5 });
 		expect(out.verses[0].overflow.map((p) => p.text)).toEqual(['ту']);
 		expect(out.undrawn).toBe(1);
 	});
