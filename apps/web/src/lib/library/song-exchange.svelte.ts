@@ -86,6 +86,7 @@ export class SongExchange {
 			openId: doc.id,
 			openRecord: { ...doc.toRecord(), name: doc.name },
 			openReadOnly: doc.readOnly,
+			openSource: doc.unsavedSource,
 			load: (id) => this.#library.load(id),
 			loadSource: (id) => this.#library.loadSource(id),
 			appVersion: ILYA_VERSION,
@@ -96,7 +97,7 @@ export class SongExchange {
 			settings: withSettings ? collectSettings(deviceStorage()) : undefined,
 		});
 		if (!result.ok) {
-			this.error = this.#say(result.unread > 0 ? 'song.readFailed' : 'binder.err.damaged');
+			this.error = this.#say(result.unread === 1 ? 'song.readFailed' : 'binder.err.notMade');
 			return;
 		}
 		if (result.unread > 0) this.notice = fillSlots(this.#say(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany'), [result.unread]);
@@ -107,7 +108,7 @@ export class SongExchange {
 		this.#clear();
 		const read = await readBinder(new Uint8Array(await file.arrayBuffer()), new Date().toISOString());
 		if (!read.ok) {
-			this.error = this.#say(binderFailureKey(read.reason));
+			this.error = this.#say(binderFailureKey(read.reason, file.name));
 			return;
 		}
 		const outcome = await importBinder({
@@ -117,6 +118,7 @@ export class SongExchange {
 			save: (record, source) => announced(record.id, this.#library.save(record, source)),
 			// A song that could not be read where it came from is written back as the file carries it, unrepaired.
 			salvage: (raw, id, source) => announced(id, this.#library.salvage(raw, id, source)),
+			setAside: async (id) => (await this.#library.plural?.setAside(id)) ?? { ok: false },
 			ask: (c) => this.#askSong(c),
 			newId,
 			openId: this.#page.doc().id,
@@ -124,7 +126,7 @@ export class SongExchange {
 		const kept = await restoreSettings({ settings: read.settings, storage: deviceStorage(), ask: (c) => this.#askVoice(c), newId: newVoiceId });
 		if (outcome.failed || kept.failed) this.error = this.#say('songs.err.write');
 		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [fillSlots(this.#say(n.key), [n.count])] : []));
-		this.notice = said.length > 0 ? said.join(' ') : this.error ? null : this.#say('binder.importedPlain');
+		this.notice = said.length > 0 ? said.join(' ') : this.error || outcome.replaced > 0 ? null : this.#say('binder.importedPlain');
 		this.#page.settingsArrived(kept);
 		if (outcome.replacedOpen) this.#page.reload();
 		else await this.#page.added();

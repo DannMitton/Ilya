@@ -50,5 +50,6 @@ export type { BoundarySource, RightBoundary } from './cross-word-voicing';
 
 // Palatalization map with reasons, prefix boundary, lexical exceptions (row 175)
 export { softnessOfReason } from './palatalization';
+export { prefixBoundary } from './prefix-boundary';
 export { renderGeminates, splitLong, isLongPair } from './geminate-notation';
 export type { GeminateNotation } from './geminate-notation';

@@ -113,9 +113,9 @@ export async function findPoemInBrowser(
 	staves: readonly (readonly StaffBoxLike[] | null | undefined)[],
 	knownWord: FinderDeps['knownWord'],
 ): Promise<string> {
-	const { linesOf, photoWorkerArgs, recognizeRow } = await import('../words/underlay-recognize');
+	const { linesOf, recognizeRow, startPhotoReader } = await import('../words/underlay-recognize');
 	const start = async () => {
-		const worker = await (await import('tesseract.js')).createWorker(...photoWorkerArgs(location.origin, 'modern'));
+		const worker = await startPhotoReader('modern');
 		await worker.setParameters({ tessedit_pageseg_mode: '6' as never });
 		return worker;
 	};

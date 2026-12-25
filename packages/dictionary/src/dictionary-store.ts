@@ -24,3 +24,6 @@ export const entryOf = (word: string): Entry => dictionary[word];
 
 /** The supplement's entry for a lower-case spelling. */
 export const supplementOf = (word: string): Entry => supplement[word];
+
+/** The dictionary in use, by identity: for a caller that keeps a result and must know when the dictionary changed. */
+export const dictionaryInUse = (): StressDictionary => dictionary;

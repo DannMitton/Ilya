@@ -14,7 +14,7 @@
  */
 
 /** The `version` of the installed `homr-web` package. */
-export const HOMR_WEB_VERSION = '0.2.0-ilya.13';
+export const HOMR_WEB_VERSION = '0.2.0-ilya.17';
 
 /** The model `createRecognizer` is asked for (`homr-reader.ts`). */
 export const OMR_MODEL = '465';
@@ -32,7 +32,7 @@ export const OMR_MODEL = '465';
  * (`underlay@6`, RULED by Dann 2026-11-11 23:37: the reader's files had not been served). What each version changed is in the commits
  * that moved this line.
  */
-export const UNDERLAY_READER = 'underlay@11';
+export const UNDERLAY_READER = 'underlay@13';
 
 /**
  * The page a photograph becomes before it is read (`toGreyscalePng`, `reader/page-image.ts`). `ink@1`: a photograph is
@@ -42,8 +42,9 @@ export const UNDERLAY_READER = 'underlay@11';
  * `ink@2` is a typeset PDF's page, drawn with every sign of its fonts in every browser (`reader/page-pdf.ts`, `reader/pdf-fonts-drawn.ts`): a
  * browser without `Math.sumPrecise` had left them out, so a reading kept as `ink@1` is read again once. It is also
  * the page's words, taken from the PDF's own text (`reader/printed-words.ts`).
+ * `ink@3` is a PDF page that is one photograph or scan, turned upright as a photograph is; a page that stands upright is drawn as before.
  */
-export const PAGE_INK = 'ink@2';
+export const PAGE_INK = 'ink@3';
 
 /**
  * How a bar that does not add up is settled before the reading is kept (`join-pages.ts`). `bars@1`: a metre change the piano's

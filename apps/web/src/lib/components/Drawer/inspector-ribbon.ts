@@ -6,9 +6,9 @@
 import type { DisplayLogEntry } from '@ilya/blurb';
 import { isModernVowelLetter } from '@ilya/dictionary';
 import { applyNotationPreferences, type NotationPreferences } from '@ilya/phonology';
-import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
+import { letterIpas, ribbonCells } from '$lib/geminate-letters';
 import type { Language } from '$lib/i18n';
-import { applySyllableOverride, buildCharToSyllableMap, computeBoundaries, openSyllabify, rebuildIpaFromSyllables } from '$lib/syllable-utils';
+import { applySyllableOverride, buildCharToSyllableMap, computeBoundaries, pageDivision, rebuildIpaFromSyllables } from '$lib/syllable-utils';
 import type { SyllableOverride, WordStackData } from '$lib/types';
 
 /** How the word card reads the word: every setting that changes what the ribbon shows. */
@@ -66,7 +66,7 @@ function reconstitutedIpas(word: WordStackData): Map<number, string> {
 	return own;
 }
 
-/** The syllables in force: the singer's own division, else the open one where that setting is on, else the engine's with a long consonant kept whole. */
+/** The syllables in force: the singer's own division, else the page's (`pageDivision`). */
 export function effectiveSyllablesOf(word: WordStackData, reading: RibbonReading): WordStackData['syllables'] {
 	if (!word.syllables || word.syllables.length <= 1) return word.syllables;
 	return resliced(word, reading) ?? word.syllables;
@@ -74,7 +74,7 @@ export function effectiveSyllablesOf(word: WordStackData, reading: RibbonReading
 
 function resliced(word: WordStackData, { syllableOverride, openSyllabification }: RibbonReading) {
 	if (syllableOverride) return applySyllableOverride(word.syllables, letterIpas(word), syllableOverride);
-	return openSyllabification ? openSyllabify(word.syllables, word.typedBreaks) : geminateOnset(word.syllables, lettersOf(word), word.typedBreaks);
+	return pageDivision(word, openSyllabification);
 }
 
 /** The word's own IPA at the head of the card, before any clitic is joined to it. */

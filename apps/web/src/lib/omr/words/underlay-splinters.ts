@@ -27,6 +27,8 @@ export const NEAR_SOFT = 1.6;
 
 /** A period in front is the hyphen before the syllable, misread: «мо .р я» is «мо-ря». It stays, for `joinGaps` to judge. */
 const LETTERS_ONLY = /^\.?[\p{L}\p{M}]+$/u;
+/** The hyphen may be there too, read with the letters: «-кр а» is «-кра». Letters that end in «н» after a hyphen are `SYLLABLE_IN_N`'s. */
+const HYPHEN_THEN_LETTERS = /^[-–—‐‑][\p{L}\p{M}]*(?!н)[\p{L}\p{M}]$/u;
 const LETTERS_AND_CLOSING = /^[\p{L}\p{M}]+[\p{P}]*$/u;
 /** A hard sign closes its word, so nothing is joined after it: «зачѣмъ г» is never «зачѣмъг». */
 const ENDS_LETTER = /[\p{L}\p{M}](?<!ъ)$/iu;
@@ -46,7 +48,7 @@ const HYPHEN_AT_END = /[-–—‐‑]$/u;
 
 function splinter(text: string): boolean {
 	const letters = text.replace(/[^\p{L}\p{M}]/gu, '');
-	return (LETTERS_AND_CLOSING.test(text) || LETTERS_ONLY.test(text)) && !VOWEL.test(letters) && !OWN_WORDS.test(letters);
+	return (LETTERS_AND_CLOSING.test(text) || LETTERS_ONLY.test(text) || HYPHEN_THEN_LETTERS.test(text)) && !VOWEL.test(letters) && !OWN_WORDS.test(letters);
 }
 
 function join(a: Token, b: Token): Token {
@@ -64,7 +66,7 @@ export function joinSplinters(tokens: readonly Token[], inkHeight: number): Toke
 		const after = row[i + 1];
 		if (before && HYPHEN_AT_END.test(before.text.trim()) && SYLLABLE_IN_N.test(text)) continue;
 		const left = before && ENDS_LETTER.test(before.text.trim()) && OPENS_LETTER.test(text) ? row[i].x0 - before.x1 : Infinity;
-		const right = !soft && after && LETTERS_ONLY.test(text) && OPENS_LETTER.test(after.text.trim()) ? after.x0 - row[i].x1 : Infinity;
+		const right = !soft && after && (LETTERS_ONLY.test(text) || HYPHEN_THEN_LETTERS.test(text)) && OPENS_LETTER.test(after.text.trim()) ? after.x0 - row[i].x1 : Infinity;
 		if (left > NEAR * inkHeight && after && LONE_N.test(text) && NO_ONSET.test(after.text.trim())) {
 			const read = text === 'Н' ? 'И' : 'и';
 			row[i] = { ...row[i], text: read, ...(row[i].syms ? { syms: row[i].syms!.map((y) => ({ ...y, c: read })) } : {}) };

@@ -115,8 +115,8 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 			'Votre partition a fourni les paroles du champ PAROLES. Ajoutez ici le poème publié en entier pour voir où la mise en musique s\u2019en écarte.',
 		],
 		'intake.view.landedPoem': [
-			'This page read as a poem and is in POEM. The sung words in LYRICS may differ from it.',
-			'Cette page a été lue comme un poème; elle est dans le champ POÈME. Les paroles chantées, dans le champ PAROLES, peuvent en différer.',
+			'Ilya extracted the poem in your file, and put it in POEM.',
+			'Ilya a extrait le poème de votre fichier et l’a placé dans POÈME.',
 		],
 		'input.watermarkLyrics': ['lyrics', 'paroles'],
 		'intake.placeholderLyrics': [
@@ -125,8 +125,8 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 		],
 		'intake.poemReplace.title': ['Replace the poem?', 'Remplacer le poème?'],
 		'intake.poemReplace.body': [
-			'This page was read as a poem, and POEM already holds one. Ilya cannot undo its replacement.',
-			'Cette page a été lue comme un poème, et le champ POÈME en contient déjà un. Ilya ne peut pas annuler le remplacement de celui-ci.',
+			'Ilya found a poem in your file, but you already have one in POEM. If you replace it, Ilya can’t bring the old one back. To save a copy first, please choose Keep the poem, copy it, then add your file again.',
+			'Ilya a trouvé un poème dans votre fichier, mais vous en avez déjà un dans POÈME. Si vous le remplacez, Ilya ne pourra pas rétablir l’ancien. Pour en garder d’abord une copie, veuillez choisir Conserver le poème, le copier, puis ajouter de nouveau votre fichier.',
 		],
 		'intake.poemReplace.replace': ['Replace the poem', 'Remplacer le poème'],
 		'intake.poemReplace.keep': ['Keep the poem', 'Conserver le poème'],
@@ -373,13 +373,13 @@ describe('row 97: the forecast heading', () => {
 
 /* The three ratified passages (docs/sessions/ratified-guide-abc_2026-10-14.md,
    ratified by Dann 2026-10-14 21:40), pinned by their opening and closing words
-   as the Guide writes them: U+2019 apostrophes, U+00A0 before French colons. */
+   as the Guide writes them: U+2019 apostrophes, U+00A0 before French colons. A's opening is the 2026-12-25 one (wording open to change). */
 describe('row 97: the three ratified Guide passages are seated', () => {
 	const pins: Array<[string, 'en' | 'fr', string]> = [
-		['A', 'en', 'From a handful of fry samples on a consumer mic, <em>Ilya</em> measures your resonances, and INSIGHTS forecasts how a piece of repertoire is likely to meet your voice'],
+		['A', 'en', 'INSIGHTS forecasts what a song is likely to ask of your voice'],
 		['A', 'en', 'equipping you with specific challenges to bring to your teacher.</p>'],
-		['A', 'fr', 'À partir d’une poignée d’échantillons en friture vocale sur un micro grand public, <em>Ilya</em> mesure vos résonances, et les APERÇUS prévoient comment'],
-		['A', 'fr', 'le rapport de la pièce à votre <em>zona di passaggio</em>'],
+		['A', 'fr', 'Les APERÇUS prévoient ce qu’un chant demandera sans doute à votre voix'],
+		['A', 'fr', 'comment le chant se situe par rapport à votre <em>zona di passaggio</em>'],
 		['A', 'fr', 'des défis précis à aborder avec votre professeure ou professeur.</p>'],
 		['B', 'en', 'MELODY draws its notation conventions from Mitton (2020, Appendices B and C).'],
 		['B', 'en', 'The text underlay offers the same IPA values imported from TEXT that correspond with the Cyrillic lyrics.</p>'],
@@ -394,9 +394,9 @@ describe('row 97: the three ratified Guide passages are seated', () => {
 		expect(branches[lang]).toContain(text);
 	});
 	it('the French colons in A and B take U+00A0 before them', () => {
-		expect(branches.fr).toContain('susceptible de solliciter votre voix\u00A0: où le timbre');
+		expect(branches.fr).toContain('demandera sans doute à votre voix\u00A0: où le timbre');
 		expect(branches.fr).toContain('est sémantique\u00A0: hampe vers le bas');
-		expect(branches.fr).toContain('chaque voyelle chantée\u00A0: pleines lorsque');
+		expect(branches.fr).toContain('pour certaines voix\u00A0: <em>Ilya</em> les calcule');
 	});
 	it('the struck attribution is gone from C', () => {
 		for (const lang of ['en', 'fr'] as const) {
@@ -476,18 +476,28 @@ describe('row 167: the borrowing strings (Dann 2026-11-19)', () => {
 });
 
 describe('row 167: the Guide passage is seated whole, EN (09:42) and FR (09:52)', () => {
-	const EN = 'Until you record your own vowels, MELODY and INSIGHTS show what is typical for the voice type you chose. To see how the song fits your own voice, record your seven core vowels in VOICE. For contralto, countertenor, and bass-baritone there are no published resonance values. Nineteen sources were read in full, and none gives them. Ilya will not invent them. It borrows instead from the nearest voice it can defend, and says so on the page every time: mezzo-soprano for a contralto, bass for a bass-baritone, and the mezzo and tenor values for a countertenor, because resonance follows the length of the tract rather than the range sung. These are working concessions, not findings. Every borrowed value is marked as a stand-in, and each will give way to measured values when peer-reviewed ones are published.';
-	const FR = 'Tant que vous n’avez pas capté vos propres voyelles, le CHANT et les APERÇUS montrent ce qui est typique du type de voix que vous avez choisi. Pour voir comment le chant convient à votre propre voix, captez vos sept voyelles de base dans VOIX. Pour le contralto, le contre-ténor et le baryton-basse, il n’existe aucune valeur de résonance publiée. Dix-neuf sources ont été lues intégralement, et aucune n’en donne. Ilya n’en inventera pas. Il emprunte plutôt à la voix la plus proche qu’il puisse défendre, et le dit sur la page chaque fois : mezzo-soprano pour un contralto, basse pour un baryton-basse, et les valeurs mezzo et ténor pour un contre-ténor, car la résonance suit la longueur du conduit vocal plutôt que l’étendue chantée. Ce sont des concessions de travail, et non des constats. Chaque valeur empruntée est signalée comme valeur par défaut, et toutes céderont la place à des valeurs mesurées lorsque des valeurs évaluées par les pairs seront publiées.';
+	const EN = [
+		'Until you record your own vowels, MELODY and INSIGHTS show what is typical for the voice type you chose. To see how the song fits your own voice, record your seven core vowels in VOICE.',
+		'Vocal tract length shapes your resonance profile more than your range does. If you are a contralto, a countertenor, or a bass-baritone, we currently have no peer-reviewed sources for your voice type, so Ilya borrows the profile of the voice closest to yours in vocal tract length: mezzo-soprano for a contralto, bass for a bass-baritone, and mezzo and tenor together for a countertenor.',
+	];
+	const FR = [
+		'Tant que vous n’avez pas capté vos propres voyelles, le CHANT et les APERÇUS montrent ce qui est typique du type de voix que vous avez choisi. Pour voir comment le chant convient à votre propre voix, captez vos sept voyelles de base dans VOIX.',
+		'La longueur du conduit vocal façonne votre profil de résonance plus que ne le fait votre étendue. Si vous êtes contralto, contre-ténor ou baryton-basse, nous ne disposons actuellement d’aucune source évaluée par les pairs pour votre type de voix. Ilya emprunte donc le profil de la voix la plus proche de la vôtre par la longueur du conduit vocal\u00a0: mezzo-soprano pour un contralto, basse pour un baryton-basse, mezzo et ténor ensemble pour un contre-ténor.',
+	];
 	const passage = (lang: 'en' | 'fr') => {
-		const m = branches[lang].match(/<p id="guide-markup-stand-ins">([\s\S]*?)<\/p>/);
-		return m ? m[1].replace(/<\/?em>/g, '') : '';
+		const m = branches[lang].match(/<p id="guide-markup-stand-ins">([\s\S]*?)<\/p>\s*<p>([\s\S]*?)<\/p>/);
+		return m ? [m[1], m[2]].map((p) => p.replace(/<\/?em>/g, '')) : [];
 	};
-	it('English: the passage, with the opening Dann ruled 2026-12-25, which took out the sentence about no voice type and the one about replacing a vowel at a time', () => {
-		expect(passage('en')).toBe(EN);
+	it('English: both paragraphs, each ruled by Dann 2026-12-25 (03:38, and 04:26 UTC for the voice types Ilya has no values for)', () => {
+		expect(passage('en')).toEqual(EN);
 	});
 	it('French: the same, with U+2019 apostrophes and U+00A0 before the colon', () => {
-		expect(passage('fr')).toBe(FR);
-		expect(passage('fr')).toContain('chaque fois\u00a0: mezzo-soprano');
+		expect(passage('fr')).toEqual(FR);
+	});
+	it('the noteheads of "Reading MELODY", solid and hollow, as Dann ruled them 2026-12-25 (04:33 UTC)', () => {
+		const plain = (lang: 'en' | 'fr') => branches[lang].replace(/<\/?em>/g, '');
+		expect(plain('en')).toContain('A stemless lavender notehead marks the pitch where the vowel set beneath it turns. A solid notehead means you recorded a vowel sample, while a hollow one shows a placeholder. To fill in the hollow noteheads, record your seven core vowels in VOICE, and Ilya will update MELODY automatically. The other three vowels can be tricky for some singers, so Ilya calculates them from their neighbours. Nevertheless, Ilya happily accepts confident samples of all ten vowels.');
+		expect(plain('fr')).toContain('Une tête de note lavande sans hampe marque la hauteur où bascule la voyelle placée sous elle. Une tête pleine signifie que vous avez capté un échantillon de la voyelle, tandis qu’une tête creuse montre une valeur par défaut. Pour remplir les têtes creuses, captez vos sept voyelles de base dans VOIX, et Ilya mettra le CHANT à jour automatiquement. Les trois autres voyelles peuvent être délicates pour certaines voix\u00a0: Ilya les calcule donc à partir de leurs voisines. Il accepte néanmoins volontiers des échantillons assurés des dix voyelles.');
 	});
 	it('carries its anchor in both languages, and the id is the one the link will point at', () => {
 		expect(branches.en).toContain('id="guide-markup-stand-ins"');

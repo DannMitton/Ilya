@@ -37,11 +37,15 @@
  * LANE 169 (Grayson rulings, 2026-12-18) moved 24 hashes, the Tchaikovsky and Sunless scores only: vowel time shares and their
  * seconds ("4 s to 4 s" to "3 s to 4 s"), because post-stress я, -ся, and ча now read [ɪ] or [ɑ]. No other string moved.
  * Checked by `LANE120_DUMP` on base 3c484a08 and the tree.
+ * 2026-12-25: exactly the 426 `none` hashes moved, because a page with no voice no longer prints NOTES: its one line repeated the opening.
  * LANE 180 (2026-12-21) moved 28 hashes, 22 (b) and 6 (c): the bass's "These notes also sit near the top of your range" (and
  * its French) drops where no range is typed, and the pre-1918 «въ моемъ» in the Tchaikovsky scores now reads моём, so their vowel time
  * shares and seconds move. No other string moved. Checked by `LANE120_DUMP` on the tree and on the tree with those two files at 8fdba4b6.
  * LANE 181 (homograph defaults, 2026-12-22) moved 16 hashes, 8 (b) and 8 (c), the four Tchaikovsky op. 38 no. 3 scores only: моря now
  * reads мо́ря, so vowel time shares and seconds move. Checked by `LANE120_DUMP` on base 9fb9ddce and the tree.
+ *
+ * RETAKEN 2026-12-25: a time whose two ends read the same prints one figure ("3 s", not "3 s to 3 s"), so the vowel rows'
+ * text moves there and nowhere else. Checked by `LANE120_DUMP` on base a49f4846 and the tree.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
@@ -70,7 +74,7 @@ import { firstOutsideRange, longestAboveSecondo, vowelTurns } from './singer-pag
 import { suggestKeys } from './key-suggest';
 import { keyWords } from './key-lines';
 import { phonationHeadline } from './phonation-headline';
-import { noScoreBlocks, notesBlock, singerBlocks, type PlacedBlock } from './singer-blocks';
+import { noScoreBlocks, singerBlocks, type PlacedBlock } from './singer-blocks';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 import { isGenericMethodKey, methodLineKey, placeholderLabel, restsOnSamples } from './identity';
 import { loadShardDictionary } from '../shipped-dictionary.support';
@@ -144,14 +148,13 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	const typed = adapted.completeness.range || adapted.completeness.tessitura || adapted.completeness.passaggio;
 	const methodKey = methodLineKey({ generic: adapted.generic, typed, noScore: false, samples: restsOnSamples(adapted) });
 	const methodLine =
-		methodKey === null ? '' : (!model ? T('insights.method.silent') : fill(T(methodKey), { date: '' })) + (model && language === 'fr' ? ` ${T('insights.r2.pitchKey')}` : '');
+		methodKey === null || !model ? '' : fill(T(methodKey), { date: '' }) + (model && language === 'fr' ? ` ${T('insights.r2.pitchKey')}` : '');
 	void isGenericMethodKey;
 	void noScoreBlocks;
 
 	if (!model) {
 		return [
 			{ group: 'totals', block: { kind: 'silence', lines: [T('insights.silence.begins')] } },
-			{ group: 'free', block: notesBlock(methodLine, null, language) },
 		];
 	}
 

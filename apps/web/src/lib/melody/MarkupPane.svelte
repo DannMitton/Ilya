@@ -65,7 +65,7 @@
 		chooseClef,
 		type UnderlayChannels,
 	} from '@ilya/score-parser';
-	import { paginateMelody } from './melody-pages';
+	import { keptPages } from './melody-keep';
 	import TranspositionRuler from './TranspositionRuler.svelte';
 	import { rulerOpening } from './transposition-ruler';
 	import type { TranspositionRulerState } from './transposition-ruler-state.svelte';
@@ -665,13 +665,7 @@
 	const showWithheld = $derived(!adapted.completeness.formants);
 	const withheld = $derived({
 		heading: T('profile.withheld.heading'),
-		lede: T('profile.withheld.lede'),
-		items: [
-			T('profile.withheld.item1'),
-			T('profile.withheld.item2'),
-			T('profile.withheld.item3')
-		],
-		close: T('profile.withheld.close')
+		lede: T('profile.withheld.lede')
 	});
 
 	// The broad-analysis legend text (§B.5): composed from localized parts by
@@ -681,7 +675,7 @@
 
 	const paginated = $derived(
 		readingScore && analyzed
-			? paginateMelody({
+			? keptPages({
 					score: readingScore,
 					analyzed,
 					clef: reading.clef,

@@ -34,7 +34,7 @@ describe('LEARN stress map', () => {
 		expect(list('ipa')[3].startsWith('ˈ')).toBe(true);
 	});
 	it('quotes the same IPA in both captions', () => {
-		const quoted = [...source.matchAll(/<code>\/([^/<]*)\/<\/code>/g)].map((m) => m[1]);
+		const quoted = [...source.matchAll(/<code>\[([^\]<]*)\]<\/code>/g)].map((m) => m[1]);
 		expect(quoted).toEqual([engine(), engine()]);
 	});
 	it('names the places with the word card’s keys', () => {

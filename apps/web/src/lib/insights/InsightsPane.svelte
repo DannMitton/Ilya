@@ -263,7 +263,7 @@
 	);
 	/* A French page names its octave index once, here: « (A4 = 440 Hz) » (QUEUE row 68; DESK DEFAULT). */
 	const methodKey = $derived(methodLineKey({ generic: adapted.generic, typed: hasTypedCharacteristics, noScore: !analysisScore, samples: restsOnSamples(adapted) }));
-	const methodLine = $derived(methodKey === null ? '' : (!model && analysisScore ? T('insights.method.silent') : fill(T(methodKey), { date: calibratedOn ?? '' })) + (model && language === 'fr' ? ` ${T('insights.r2.pitchKey')}` : '')); // '' only for the blank page with no voice: no NOTES (lane 78)
+	const methodLine = $derived(methodKey === null || (!model && analysisScore) ? '' : fill(T(methodKey), { date: calibratedOn ?? '' }) + (model && language === 'fr' ? ` ${T('insights.r2.pitchKey')}` : '')); // '' for a page with no voice: no NOTES (lane 78)
 	const methodGeneric = $derived((!!model || !analysisScore) && isGenericMethodKey(methodKey)); // L4 follows the three generic Method lines
 
 	// ── Words for the model ────────────────────────────────────────────
@@ -299,7 +299,7 @@
 	});
 	const blocks = $derived.by((): PlacedBlock[] => {
 		if (!analysisScore) return noScoreBlocks(methodLine, language);
-		if (!model) return [{ group: 'totals', block: { kind: 'silence', lines: [T('insights.silence.begins')], action: links?.voice ? { label: T('insights.silence.openVoice'), run: links.voice } : undefined } }, { group: 'free', block: notesBlock(methodLine, null, language) }];
+		if (!model) return [{ group: 'totals', block: { kind: 'silence', lines: [T('insights.silence.begins')], action: links?.voice ? { label: T('insights.silence.openVoice'), run: links.voice } : undefined } }];
 		const pricing = secondsPerQuaver(analysisScore);
 		const typed = adapted.snapshot.tessitura;
 		const untrusted = model.phonation.untrustedMeasures;

@@ -2487,7 +2487,7 @@ Repository: git+https://github.com/websockets/ws.git
 ==============================================================================
 pdfjs-dist 6.2.108
 Licence: Apache-2.0
-In Ilya: Opens a PDF score (pdf.js, Mozilla). Its WebAssembly decoders are served with their own licence files in /pdfjs-wasm/.
+In Ilya: Opens a PDF score (pdf.js, Mozilla). Its WebAssembly decoders are served with their own licence files in /pdfjs-wasm/, and Adobe’s character tables with theirs in /pdfjs-cmaps/.
 ==============================================================================
 
 
@@ -3586,7 +3586,7 @@ SOFTWARE.
 
 
 ==============================================================================
-homr-web 0.2.0-ilya.13
+homr-web 0.2.0-ilya.17
 Licence: AGPL-3.0-only
 In Ilya: Reads a scanned score (Ilya’s changed copy, source in third_party/homr-web/).
 ==============================================================================

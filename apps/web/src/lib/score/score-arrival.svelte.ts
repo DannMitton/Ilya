@@ -112,7 +112,7 @@ export class ScoreArrival {
 		const attach = (replaceSong = false): Promise<void> => this.#attach(score, file, origin, scan, replaceSong, leftHome);
 		if (origin === 'restore') return attach();
 
-		const { incoming, orphaned, total, decision } = await weighArrival(score.result.score.vocalLine, this.#wordsOf(score).vocalLine, home);
+		const { incoming, decision } = await weighArrival(score.result.score.vocalLine, this.#wordsOf(score).vocalLine, home);
 		if (leftHome()) return;
 		const language = this.#page.language();
 		// A song with no score yet: the library may know this music already. Nothing changes until the singer answers.
@@ -128,7 +128,7 @@ export class ScoreArrival {
 			}
 		}
 		if (decision === 'ask') {
-			void this.#questions.ask(t('replace.title', language), fillSlots(t('replace.body', language), [orphaned, total]), [
+			void this.#questions.ask(t('replace.title', language), t('replace.body', language), [
 				{ label: t('replace.replace', language), destructive: true, run: () => void attach(true) },
 				{ label: t('binder.exportFirst', language), run: () => this.#page.exportSong(), keepOpen: true },
 				{ label: t('replace.keep', language) },
@@ -185,6 +185,7 @@ export class ScoreArrival {
 		if (reseated) doc.pairings = reseated.map;
 		if (join) doc.pairings = seatCliticFolds(words, doc.pairings);
 		this.#seats.orphaned = reseated?.orphaned ?? merged.orphaned.length;
+		this.#seats.newlyLost = upload || Boolean(score.before);
 		if (upload) this.#page.arrived();
 		if (filled !== '' && !merged.proposed && Object.keys(merged.map).length === 0) this.#seats.seatWhenTranscribed(score, filled);
 		if (again) {

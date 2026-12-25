@@ -27,6 +27,7 @@ import {
 	type Slot,
 } from './pairings';
 import { clearPlacements, placeFromHere, unplacedSlots, type ClearScope, type PlacementNote } from './placement-scope';
+import { rawSlotOf, slotsAsPrinted } from './printed-breaks';
 import type { SeatKeeper } from './seat-keeper.svelte';
 import { syllableTargetIds } from './sung-notes';
 import type { UndoHistory } from './undo-history.svelte';
@@ -68,8 +69,10 @@ export class Placements {
 		const words = this.#page.readWords();
 		return own.length > 0 || !words ? own : (readScoreText(words, 1)?.queue ?? []);
 	});
+	/** The same syllables as they are drawn, each word divided where the score divides it. Whatever is stored is taken from `slots`. */
+	readonly #drawn: Slot[] = $derived.by(() => slotsAsPrinted(this.slots, this.#page.readWords(), this.#page.lines()));
 	/** The singer's placements, with the letters of a word that was divided anew. */
-	readonly shown: PairingMap = $derived.by(() => refreshPairings(this.#page.doc().pairings, this.slots));
+	readonly shown: PairingMap = $derived.by(() => refreshPairings(this.#page.doc().pairings, this.#drawn));
 	readonly placedCount: number = $derived.by(() => this.slots.length - unplacedSlots(this.slots, this.shown).length);
 	/** The notes that may begin a syllable. A tied note only prolongs one (Dann 2026-09-15). */
 	readonly targets: string[] = $derived.by(() => syllableTargetIds(this.#page.words()));
@@ -96,7 +99,7 @@ export class Placements {
 	});
 
 	/** The syllables and placements of the verse the Loupe shows. */
-	readonly verseSlots = $derived.by(() => slotsOfPlace(this.slots, this.shown, this.place));
+	readonly verseSlots = $derived.by(() => slotsOfPlace(this.#drawn, this.shown, this.place));
 	readonly versePairings = $derived.by(() => pairingsOfPlace(this.shown, this.place, new Set(this.targets)));
 
 	get cannotShift(): boolean {
@@ -173,7 +176,7 @@ export class Placements {
 	/** A tapped syllable goes to the taken note, and the next open note is taken (Dann 2026-09-17). */
 	put = (slot: Slot): void => {
 		if (!this.note) return;
-		const placed = placeSyllable(this.#page.doc().pairings, this.targets, this.note, slot);
+		const placed = placeSyllable(this.#page.doc().pairings, this.targets, this.note, rawSlotOf(this.slots, slot));
 		if (!placed) return;
 		const next = nextOpenSyllableTarget(placed, this.targets, this.note);
 		this.#write('loupe.undo.placed', placed);

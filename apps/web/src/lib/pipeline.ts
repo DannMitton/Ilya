@@ -1,8 +1,6 @@
 /**
  * The step from a poem's text to its words with their IPA: `processText` reads the lines (`pre-word.ts`), applies the singer's own marks,
  * finds which words lean on which, transcribes, passes voicing across the words, and hands each word to the page (`word-stack-data.ts`).
- *
- * It replicates the prototype's InputManager.transcribe() and transcribeAllLines().
  */
 import {
   DEFAULT_ENGINE_CONFIG, GraysonEngine, isUnstressedConjunction, resolveCliticChain,
@@ -15,6 +13,7 @@ import { hasVowel, mergeCliticDisplay } from './clitic-merge';
 import { applyContextReadings } from './context-reading';
 import { transcribeCompound } from './hyphen-compound';
 import { markLatinWords } from './latin';
+import { restoreLineYo } from './line-readings';
 import { joinAfterNe } from './ne-join';
 import { hearOldLetters } from './old-spelling';
 import { restoreFromLine } from './plural-yo';
@@ -142,8 +141,9 @@ export function processText(
   const preEntries = splitIntoPreLines(allRawLines);
 
   const preLines: PreTranscribeWord[][] = preEntries.map((entry) => entry.words);
-  restoreVse(preLines, (w) => lookupFullEntry(w), buildRestoredVse); // «Все спит» reads всё (`vse-yo.ts`, lane 186)
+  restoreVse(preLines, (w) => lookupFullEntry(w), buildRestoredVse); // «Все спит» reads всё (`vse-yo.ts`)
   restoreFromLine(preLines, (s, was) => buildRestoredVse(was.cyrillic.replace(was.cleanWord, applyCasePattern(was.cleanWord, s)), was)); // «слезы лью» reads слёзы (`plural-yo.ts`)
+  restoreLineYo(preLines, buildRestoredVse); // «ангелов полет» reads полёт (`line-readings.ts`)
 
   /** True where the singer's next raw line is blank. Nothing else is read. */
   const endsStanza: boolean[] = preEntries.map((entry) => {
@@ -199,7 +199,7 @@ function applySingerEdits(preLines: PreTranscribeWord[][], stresses: ProcessText
     const key = wordKey(lineIdx, wordIdx);
     const swap = swaps.get(key);
     // Built again with no restoration, so Ilya doesn't put a ё back over the singer's choice.
-    if (swap) line[wordIdx] = { ...buildPreTranscribeWord(applyYoToggles(was.cyrillic, swap, was.vse?.restored), true), ...(was.syntacticBreak ? { syntacticBreak: true } : {}) };
+    if (swap) line[wordIdx] = { ...buildPreTranscribeWord(applyYoToggles(was.cyrillic, swap, was.vse?.restored || was.lineYo), true), ...(was.syntacticBreak ? { syntacticBreak: true } : {}) };
     const stress = stresses?.get(key);
     if (!stress) return;
     line[wordIdx].stress = stress.stressIndex;

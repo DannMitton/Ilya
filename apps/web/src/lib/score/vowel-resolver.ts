@@ -127,7 +127,7 @@ const STRESS_MARKS = /[ˈˌ]/g;
  * where intake modernised an old one (`preReformSource`), the singer's where ё
  * was restored (`originalInput`), else the word as transcribed.
  */
-function printedSpelling(w: WordStackData): string {
+export function printedSpelling(w: WordStackData): string {
 	return w.preReformSource ?? w.originalInput ?? w.cleanWord;
 }
 

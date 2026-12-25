@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
 	import { innerWidth } from 'svelte/reactivity/window';
+	import { afterNavigate } from '$app/navigation';
 	import { updated } from '$app/state';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { isReadScan, type ParsedScore } from '@ilya/score-parser';
@@ -44,13 +45,15 @@
 	import { recordDoorKey } from '$lib/components/Drawer/voice-pane';
 	import VoicePane from '$lib/components/Drawer/VoicePane.svelte';
 	import HeaderBar from '$lib/components/HeaderBar.svelte';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 	import Paper from '$lib/components/Paper/Paper.svelte';
 	import ReadingPaper from '$lib/components/Paper/ReadingPaper.svelte';
 	import QuestionDialog from '$lib/components/QuestionDialog.svelte';
+	import ReadingDocument from '$lib/components/Reading/ReadingDocument.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
 	import ReadingWait from '$lib/components/ReadingWait.svelte';
-	import SaveNotices from '$lib/components/SaveNotices.svelte';
+	import SaveNotice from '$lib/components/SaveNotice.svelte';
 	import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import WelcomeSheet from '$lib/components/Welcome/WelcomeSheet.svelte';
 	import WordlessHint from '$lib/components/WordlessHint.svelte';
@@ -64,9 +67,8 @@
 	import InsightsPane from '$lib/insights/InsightsPane.svelte';
 	import type { OpenedLibrary } from '$lib/library';
 	import { SongDocument } from '$lib/library/document.svelte';
-	import { createMemoryDriver, globalStore, type SourceBytes } from '$lib/library/driver';
+	import { createMemoryDriver, type SourceBytes } from '$lib/library/driver';
 	import { Library } from '$lib/library/library';
-	import { bootNotices, fillNotice } from '$lib/library/notices';
 	import { saveThroughLink, SongExchange } from '$lib/library/song-exchange.svelte';
 	import { SongShelf } from '$lib/library/song-shelf.svelte';
 	import { followName, recognize, toRows } from '$lib/library/songs';
@@ -800,9 +802,18 @@
 	/* ── The songs: the list, export and import, and what storage has to say ── */
 
 	let importInputEl = $state<HTMLInputElement | undefined>(undefined);
-	const storage = new StorageNotices(() => doc, opened?.storage);
-	const storageLines = $derived(storage.lines);
+	const storage = new StorageNotices(
+		{
+			doc: () => doc,
+			language: () => language,
+			seats: () => seats,
+			export: () => exchange.export([doc.id]).then(() => exchange.error),
+		},
+		opened,
+	);
 	$effect(() => storage.readWhenFull());
+	$effect(() => storage.forgetWhenSaved());
+	$effect(() => storage.markSeen(sections.has(BAND_IDS.repertoire) && (!phoneLayout || drawerRaised)));
 
 	const shelf: SongShelf = new SongShelf(library, !!opened?.libraryClosed, questions, {
 		doc: () => doc,
@@ -822,6 +833,12 @@
 		revealInput: () => sections.reveal(BAND_IDS.input),
 		export: (id) => void exchange.export([id]),
 		forget: forgetArrivals,
+		notes: () => storage.inLibrary,
+		stillRefused: () => storage.stillRefused,
+	});
+	// A visit starts with a phone's drawer down, which would hide the row that says a song cannot be read. Raising it writes history, so it waits for the router.
+	afterNavigate(({ type }) => {
+		if (type === 'enter' && phoneLayout && shelf.unread) drawerRaised = true;
 	});
 	const songRows = $derived(shelf.rows);
 
@@ -971,14 +988,7 @@
 	onMount(() => startUpdateChecks({ check: updated.check, win: window, doc: document }));
 
 	onMount(() => {
-		storage.boot = bootNotices(
-			{
-				loadFailure: doc.loadFailure,
-				persisted: opened?.storage.persisted ?? null,
-				pointer: opened?.pointer ?? { stored: false, found: true, songCount: 0 },
-			},
-			globalStore(),
-		);
+		storage.arrive();
 		void shelf.refresh();
 
 		function measureWindow() {
@@ -1021,7 +1031,6 @@
 		};
 	});
 </script>
-
 
 <svelte:window
 	on:keydown={handleCorrectionKey}
@@ -1261,8 +1270,7 @@
 				</div>
 				<div class="group-notices">
 					{#if ingestedScore && orphanCount > 0}<p>{fillSlots(t('notation.orphans', language), [orphanCount])}</p>{/if}
-					{#if seats.orphaned > 0}<p>{fillSlots(t('station.orphaned', language), [seats.orphaned])}</p>{/if}
-					{#each storageLines.quiet as line}<p>{fillNotice(t(line.key, language), line.args)}</p>{/each}
+					{#if storage.lostSyllables}<p><IlyaName text={storage.lostSyllables} /></p>{/if}
 				</div>
 			{/if}
 		{/snippet}
@@ -1277,7 +1285,6 @@
 	>
 		<ReadingWait {activeTab} {language} />
 		<DeskHead {activeTab} {language} ontabchange={handleTabChange} />
-		<SaveNotices {language} lines={doc.remoteChange ? [...storageLines.urgent, { key: 'storage.otherTab' }] : storageLines.urgent} />
 		{#if destination === 'studio' && studioDocument === 'text'}
 			{#snippet transcriptionPaper()}
 				{#if shown.differ}<TextSourceLine {language} witness={shown.which} />{/if}
@@ -1410,17 +1417,7 @@
 		{:else}
 			<ReadingPaper {language}>
 				{#snippet content()}
-					{#if destination === 'learn'}
-						{#await import('$lib/components/Reading/LearnContent.svelte') then mod}
-							{@const LearnContent = mod.default}
-							<LearnContent {language} onready={handleReadingContentReady} />
-						{/await}
-					{:else}
-						{#await import('$lib/components/Reading/GuideContent.svelte') then mod}
-							{@const GuideContent = mod.default}
-							<GuideContent {language} onready={handleReadingContentReady} />
-						{/await}
-					{/if}
+					<ReadingDocument which={destination === 'learn' ? 'learn' : 'guide'} {language} onready={handleReadingContentReady} />
 				{/snippet}
 			</ReadingPaper>
 		{/if}
@@ -1515,9 +1512,11 @@
 		corrections={loupeCorrections}
 	/>
 {/if}
-{#if updated.current && !updateDismissed && !doors.calibrating}
+<SaveNotice notices={storage.overPage} {language} onexport={storage.offersExport ? storage.export : undefined} onclose={storage.close} />
+<!-- Not while a save is refused: Refresh loads the page again, and the work is stored nowhere. -->
+{#if updated.current && !updateDismissed && !doors.calibrating && !storage.refused}
 	<div class="update-toast screen-only" role="status">
-		<span class="update-toast-text">{t(updateOffline ? 'update.offline' : 'update.notice', language)}</span>
+		<span class="update-toast-text"><IlyaName text={t(updateOffline ? 'update.offline' : 'update.notice', language)} /></span>
 		<!-- A plain reload can bring back the stored old version, so the store is emptied first, once the site answers. -->
 		<button class="update-toast-action" onclick={async () => (updateOffline = (await refreshToNewVersion()) === 'offline')}>
 			{t('update.action', language)}

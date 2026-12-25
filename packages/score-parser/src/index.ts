@@ -66,7 +66,7 @@ export { INK, IPA_INK, STAVE_INK } from './ink';
 export { estimateCyrillicWidthPx } from './underlay-widths';
 export { PLACEHOLDER_DASH } from './placeholder-mark';
 export { stemLegendDrawing, turningHeadLegendDrawing } from './stem-legend';
-export { chooseClef, chooseClefForSpan, clefFromSource, type RenderClef } from './clef-select';
+export { chooseClef, chooseClefForSpan, clefFromSource, clefInForce, clefKey, mainClef, notesByClef, type RenderClef } from './clef-select';
 export { resolveVocalReadingOctave, shiftVocalOctave } from './vocal-octave';
 export { scoreInPerformanceOrder } from './performance-order';
 export { noteConditions, type NoteCondition } from './conditions';

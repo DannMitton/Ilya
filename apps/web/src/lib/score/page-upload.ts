@@ -6,6 +6,7 @@
  *
  * `ScoreUploader.svelte` owns the screen, and lends it as `PageUploadHooks`.
  */
+import { isOffline, partMissing, pdfReaderMissing } from '$lib/offline';
 import { inkPng, toGreyscalePng } from '$lib/reader/page-image';
 import { readPhoto, readScan, readScanAsScore } from '$lib/omr/scan';
 import type { KeptReading } from '$lib/library/kept-reading';
@@ -44,6 +45,7 @@ export async function takePage(file: File, kind: PageKind, hooks: PageUploadHook
 	const stavesFound = route?.to === 'reader' && route.stavesFound;
 	const wait = waitFor(hooks.songId);
 	let found: LateArrival | null = null;
+	const readerMissing = () => hooks.refuse(T(isOffline() ? 'offline.reader' : 'upload.err.readerLoadFailed'));
 	await readScanAsScore(
 		file,
 		kind,
@@ -53,13 +55,15 @@ export async function takePage(file: File, kind: PageKind, hooks: PageUploadHook
 				if (await hooks.seat(xml, kind)) found = { kind: 'score', file, reading, scanKind: kind, poem };
 			},
 			knownWord: hooks.knownWord,
-			poem: async () => {
+			poem: async (down) => {
 				found = await (kind === 'pdf'
 					? readPdfAsPoem(file, ink, stavesFound, stavesFound ? false : null, hooks)
 					: readPictureAsPoem(inkPng(file, ink), null, false, null, hooks));
+				// No poem either, and the score reader never ran: the picture is not at fault.
+				if (down && !found) readerMissing();
 			},
-			fail: (key) => hooks.refuse(T(key)),
-			readerDown: () => hooks.refuse(T('upload.err.readerLoadFailed')),
+			fail: async (key) => hooks.refuse(T(kind === 'pdf' && (await pdfReaderMissing()) ? 'offline.part' : key)),
+			readerDown: readerMissing,
 		},
 		readScan,
 		wait,
@@ -74,7 +78,7 @@ async function inkOf(file: File, kind: PageKind, T: PageUploadHooks['T']): Promi
 			return { ink: await toGreyscalePng(file) };
 		} catch (err) {
 			console.error('[ScoreUploader] the picture could not be rasterized:', err);
-			return { refusal: await undecodablePictureMessage(file, T) };
+			return { refusal: partMissing(err) ? T('offline.part') : await undecodablePictureMessage(file, T) };
 		}
 	}
 	const { PdfUnreadableError, PdfJbig2UndecodedError, PdfSignsUndrawnError } = await import('$lib/reader/page-pdf');
@@ -83,6 +87,7 @@ async function inkOf(file: File, kind: PageKind, T: PageUploadHooks['T']): Promi
 		if (!found) throw new PdfUnreadableError('this PDF has no pages');
 		return found;
 	} catch (err) {
+		if (partMissing(err) || (await pdfReaderMissing())) return { refusal: T('offline.part') };
 		if (err instanceof PdfJbig2UndecodedError) return { refusal: T('upload.err.pdfJbig2') };
 		if (err instanceof PdfSignsUndrawnError) return { refusal: T('upload.err.pdfSigns') };
 		if (!(err instanceof PdfUnreadableError)) console.error('[ScoreUploader] the PDF could not be rasterized:', err);
@@ -99,7 +104,7 @@ async function readPdfAsPoem(file: File, ink: ArrayBuffer, stavesFound: boolean,
 		text = await extractPdfText(file);
 	} catch (err) {
 		console.error('[ScoreUploader] the PDF text could not be read:', err);
-		hooks.refuse(hooks.T('upload.err.pdfUnreadable'));
+		hooks.refuse(hooks.T(partMissing(err) || (await pdfReaderMissing()) ? 'offline.part' : 'upload.err.pdfUnreadable'));
 		return null;
 	}
 	if (text.trim() !== '') return { kind: 'poem', text };
@@ -117,12 +122,12 @@ async function readPictureAsPoem(file: File, textLayer: string | null, stavesFou
 		ocrText = await readPoemPicture((model) => readPhoto(file, model), hooks.knownWord);
 	} catch (err) {
 		console.error('[ScoreUploader] the picture could not be recognised:', err);
-		hooks.refuse(hooks.T('intake.picture.failed'));
+		hooks.refuse(hooks.T(isOffline() ? 'offline.part' : 'upload.err.wordsUnread'));
 		return null;
 	}
 	// With no letters there is nothing to judge, so it does not wait for the dictionary.
 	const result = decidePoemOrScore({ stavesFound, sungLineFound, textLayer, ocrText }, ocrText.trim() === '' ? () => true : await hooks.knownWord());
 	if (result.kind === 'poem') return { kind: 'poem', text: result.text };
-	hooks.refuse(hooks.T('upload.err.pictureUnclear'));
+	hooks.refuse(hooks.T(textLayer === null && !stavesFound ? 'upload.err.wordsUnclear' : 'upload.err.pictureUnclear'));
 	return null;
 }

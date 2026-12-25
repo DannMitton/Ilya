@@ -18,7 +18,7 @@ export {
 export { withoutAcute, stripMarks, stripDashes, isMark, endsInMark, TRAILING_MARKS } from './word-marks';
 
 // The dictionary and the supplement, held once
-export { setDictionary, setSingerSupplement, entryOf, supplementOf } from './dictionary-store';
+export { setDictionary, setSingerSupplement, entryOf, supplementOf, dictionaryInUse } from './dictionary-store';
 
 // Gloss pipeline
 export {

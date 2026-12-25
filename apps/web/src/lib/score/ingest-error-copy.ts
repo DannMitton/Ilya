@@ -1,4 +1,5 @@
 import { fillSlots } from '$lib/phrasing';
+import { isOffline } from '$lib/offline';
 import { isHeifImage } from '$lib/reader/heif-brand';
 import { detectScoreFormat, SNIFF_LENGTH, type ScoreFormat } from './ingestion/format-detection';
 import type { IngestError } from './ingestion/ingest';
@@ -42,7 +43,7 @@ export function ingestErrorMessage(err: IngestError, isMscz: boolean, T: (key: s
 		case 'CONVERSION_FAILED':
 			return T(isMscz ? 'upload.err.msczConversionFailed' : 'upload.err.conversionFailed');
 		case 'WASM_LOAD_FAILED':
-			return T(isMscz ? 'upload.err.msczWasmLoadFailed' : 'upload.err.wasmLoadFailed');
+			return T(isOffline() ? 'offline.part' : isMscz ? 'upload.err.msczWasmLoadFailed' : 'upload.err.wasmLoadFailed');
 		default:
 			return T('upload.err.unrecognised');
 	}

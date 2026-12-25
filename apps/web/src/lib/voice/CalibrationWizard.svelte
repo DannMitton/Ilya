@@ -1,7 +1,6 @@
 <script lang="ts">
 	/**
-	 * The capture screens of VOICE: Welcome, the test fry, one vowel at a time, and the summary sheet. It also holds the saved voices, and publishes
-	 * them to the pane at rest (`seam.ts`).
+	 * The capture screens of VOICE: Welcome, the test fry, one vowel at a time, and the summary sheet. The saved voices are here too (`seam.ts`).
 	 *
 	 * What it decides is which screen shows and what is saved. The take is `VowelCapture.svelte`'s, the test fry's numbers are `engine/readiness.ts`'s, and
 	 * storage is `profileStore.ts`'s. The one session is made here, so the microphone opens once for the fry and the vowels together.
@@ -322,7 +321,8 @@
 					<TakeLine parts={fryParts} current={fry.step} within={fry.line.within} holding={fry.step === 'quiet' && fry.line.waiting} label={T('calib.readiness.captureAria')} {reducedMotion} beats={fryBeats} />
 				{:else if fry.step === 'no-mic'}
 					<!-- No microphone: it states what happened, assigns no fault, and names the next action. The gate makes no claim about the room or the fry, and does not block. -->
-					<p class="wizard-lede">{T('calib.readiness.noMic')}</p>
+					<p class="wizard-lede"><Italics text={ilyaItalic(T('calib.readiness.noMic'))} /></p>
+					<button type="button" class="wizard-secondary" onclick={fry.start}>{T('calib.roster.tryAgain')}</button>
 					<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
 				{:else if fry.step === 'refused'}
 					<!-- No fry heard (sheet lines 13 and 14). Try again is quiet and first, Continue filled and last: the gate never blocks, and a strict verdict must not trap a singer in a loop (DESK DEFAULT). -->

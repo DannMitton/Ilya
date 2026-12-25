@@ -140,7 +140,7 @@ function printedGloss(line: readonly TranscribedWord[], at: number, language: Gl
   }
   const ownO = oGloss(line.map((w) => w.wordData), at, tw.isOInterjection);
   if (ownO) return { text: ownO[language], machine: false };
-  const sense = vseGloss(tw.wordData);
+  const sense = vseGloss(tw.wordData) ?? tw.wordData.lineGloss;
   if (sense || isClitic) return { text: extractGloss(sense ?? CLITIC_GLOSSES.get(tw.cleanWord.toLowerCase()) ?? null, language), machine: false };
   return formatGlossWithSource(tw.wordData.gloss, tw.wordData.lemma, tw.cleanWord, language);
 }

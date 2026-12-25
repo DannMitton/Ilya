@@ -72,7 +72,7 @@ describe('a picture', () => {
 	});
 
 	it('is read as a poem where the reader finds no music', async () => {
-		page.reader = (hooks) => hooks.poem();
+		page.reader = (hooks) => hooks.poem(false);
 		page.letters = async () => POEM;
 		const { hooks, said } = screen();
 		expect(await takePage(picture, 'image', hooks)).toEqual({ kind: 'poem', text: POEM });
@@ -80,12 +80,12 @@ describe('a picture', () => {
 	});
 
 	it('is refused where its letters are mostly not Russian words, and where it has none', async () => {
-		page.reader = (hooks) => hooks.poem();
+		page.reader = (hooks) => hooks.poem(false);
 		for (const letters of [POEM, '']) {
 			page.letters = async () => letters;
 			const { hooks, refused } = screen({ knows: false });
 			expect(await takePage(picture, 'image', hooks)).toBeNull();
-			expect(refused).toEqual(['upload.err.pictureUnclear']);
+			expect(refused).toEqual(['upload.err.wordsUnclear']);
 		}
 	});
 
@@ -105,11 +105,11 @@ describe('a picture', () => {
 	});
 
 	it('says so when the letters could not be read at all', async () => {
-		page.reader = (hooks) => hooks.poem();
+		page.reader = (hooks) => hooks.poem(false);
 		page.letters = async () => Promise.reject(new Error('no'));
 		const { hooks, refused } = screen();
 		expect(await takePage(picture, 'image', hooks)).toBeNull();
-		expect(refused).toEqual(['intake.picture.failed']);
+		expect(refused).toEqual(['upload.err.wordsUnread']);
 	});
 });
 
@@ -123,7 +123,7 @@ describe('a PDF', () => {
 	});
 
 	it('of a scanned poem has no text, so its letters are read', async () => {
-		page.reader = (hooks) => hooks.poem();
+		page.reader = (hooks) => hooks.poem(false);
 		page.letters = async () => POEM;
 		const { hooks, said } = screen();
 		expect(await takePage(pdf, 'pdf', hooks)).toEqual({ kind: 'poem', text: POEM });

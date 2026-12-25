@@ -14,6 +14,7 @@
 import { wordKey } from './text-diff';
 import { joinEnclitic, joinProclitic } from './clitic-merge';
 import { geminateOnset, letterIpas, lettersOf } from './geminate-letters';
+import { seatPrefixes } from './prefix-seat';
 import type { SyllableData } from '@ilya/phonology';
 import type { LineData, WordStackData, SyllableOverride } from './types';
 import { isModernVowelLetter, VOWEL_LETTER as VOWEL } from '@ilya/dictionary';
@@ -312,13 +313,21 @@ export function reslicedSyllables(
 		if (keepsEveryVowel(word.syllables, recut)) return recut;
 		// Ignored: fall through to the global rule, as a word with no override would.
 	}
-	if (globalOpenSyllabification) {
-		// Global open syllabification for non-overridden words
-		return openSyllabify(word.syllables, word.typedBreaks);
-	}
-	// Else a long consonant stays whole in the later syllable, on the page and on MELODY's notes alike (Dann,
-	// 2026-12-16: one document seen from two sides); `undefined` where nothing moves keeps the engine's division
-	return geminateOnset(word.syllables, lettersOf(word), word.typedBreaks);
+	// `undefined` where nothing moves keeps the engine's division
+	return pageDivision(word, globalOpenSyllabification);
+}
+
+/**
+ * The page's division of a word the singer has not dragged, on the page, in the word card, and on MELODY's notes alike (Dann,
+ * 2026-12-16: one document seen from two sides). "Open syllables" sends consonants on; the default keeps a long consonant whole
+ * in the later syllable. In both, a prefix that Grayson prints whole keeps its consonant (prefix-seat.ts).
+ * `undefined` where the engine's division stands.
+ */
+export function pageDivision(word: WordStackData, open: boolean): SyllableData[] | undefined {
+	if (!word.syllables || word.syllables.length <= 1) return undefined;
+	const letters = lettersOf(word);
+	const cut = open ? openSyllabify(word.syllables, word.typedBreaks) : geminateOnset(word.syllables, letters, word.typedBreaks);
+	return seatPrefixes(cut ?? word.syllables, letters, word.typedBreaks) ?? cut;
 }
 
 function applyOpenSyllabificationToLineWords(

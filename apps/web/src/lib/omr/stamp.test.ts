@@ -46,9 +46,14 @@ describe('READER_STAMP', () => {
 	});
 
 	/* The notes are seated in printed order. A scan kept under `underlay@10` can hold «ничего» inside «сказал» (Sunless 2, bar 3). */
-	it('is the eleventh underlay reader, the notes in printed order, and a scan kept under the tenth is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@11');
+	it('makes a scan kept under the tenth underlay reader stale: its notes were not in printed order', () => {
 		expect(READER_STAMP).not.toContain('underlay@10');
+	});
+
+	/* The words read by both lines of work together: words cut in pieces joined, and the letters of a piece with no vowel kept on their word. */
+	it('is the thirteenth underlay reader, and a scan kept under the eleventh or the twelfth is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@13');
+		expect(READER_STAMP).not.toMatch(/underlay@1[12]/);
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {
@@ -59,7 +64,7 @@ describe('READER_STAMP', () => {
 	/* A photograph is turned upright, and capped at 2,400 pixels, before it is read, so its band strip is cut from a different page. A reading
 	   kept from the unturned page is read again once. If the stamp were left, a kept sideways reading would be reused and its bands misplaced. */
 	it('carries the page ink, turned upright, and a reading kept before it is stale', () => {
-		expect(PAGE_INK).toBe('ink@2');
+		expect(PAGE_INK).toBe('ink@3');
 		expect(READER_STAMP).toContain(`+${PAGE_INK}`);
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}`);
 	});

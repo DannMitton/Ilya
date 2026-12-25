@@ -17,17 +17,31 @@ import type { Token } from './underlay-seat';
 const LETTER = /\p{L}/u;
 const CLOSED_BY_SHORT_I = /^(.*\p{L}[ыиі]й)([аеёиоуыэюяіѣ]\p{L}.*)$/iu;
 
-/** The row's tokens, in x order, with no word's box wholly inside the one before it. */
+/**
+ * The token with its box ended at `x`. Only the last letter's box may be cut: where another reaches as far, the letters are not where the
+ * boxes say, and the token stays as it was.
+ */
+function endedAt(t: Token, x: number): Token {
+	const syms = t.syms?.map((y) => (y.x1 > x ? { ...y, x1: x } : y));
+	if (x <= t.x0 || syms?.some((y) => y.x0 >= y.x1)) return t;
+	return { ...t, x1: x, ...(syms ? { syms } : {}) };
+}
+
+/**
+ * The row's tokens, in x order, with no box reaching over the hyphen or the mark after it, and no word's box wholly inside the one before it.
+ *
+ * The reader draws a word's last letter as wide as the space it found to the word's right, so the box can end past the hyphen that follows.
+ * The row is read by the middles of its boxes, and the hyphen then stood BEFORE its syllable: «о, вый - ди» came back as «о-вый ди». The
+ * syllable's own middle stood too far right as well, over the next note («лю-бовь», Sokolov op. 27 no. 1).
+ */
 export function boxesApart(tokens: readonly Token[]): Token[] {
 	const row = [...tokens].sort((a, b) => a.x0 - b.x0);
 	return row.map((t, i) => {
 		if (!LETTER.test(t.text)) return t;
+		const mark = row[i + 1];
+		const own = mark && !LETTER.test(mark.text) && mark.x0 < t.x1 ? endedAt(t, mark.x0) : t;
 		const next = row.slice(i + 1).find((n) => LETTER.test(n.text));
-		if (!next || next.x0 <= t.x0 || next.x1 > t.x1) return t;
-		// Only the last letter's box may be cut: where another reaches as far, the letters are not where the boxes say.
-		const syms = t.syms?.map((y) => (y.x1 > next.x0 ? { ...y, x1: next.x0 } : y));
-		if (syms?.some((y) => y.x0 >= y.x1)) return t;
-		return { ...t, x1: next.x0, ...(syms ? { syms } : {}) };
+		return !next || next.x0 <= own.x0 || next.x1 > own.x1 ? own : endedAt(own, next.x0);
 	});
 }
 

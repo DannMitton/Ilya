@@ -15,13 +15,12 @@
 import { describe, it, expect } from 'vitest';
 import {
 	bootNotices,
-	drawerNotices,
 	EVICTION_NOTICE_KEY,
 	fillNotice,
+	markEvictionNoticeShown,
+	refusedSaveNotices,
 	saveNotice,
-	songNotice,
 	type PointerState,
-	splitNotices,
 } from './notices';
 import type { KeyValueStore } from './driver';
 
@@ -45,61 +44,47 @@ function keys(lines: { key: string }[]): string[] {
 	return lines.map((line) => line.key);
 }
 
+const boot = (over: Partial<Parameters<typeof bootNotices>[0]>, store: KeyValueStore | null = fakeStore()) =>
+	bootNotices({ loadFailure: null, persisted: true, pointer: HEALTHY, ...over }, store);
+
 describe('the eviction notice, once per device', () => {
-	it('appears when the origin is not persistent, and writes the flag as it decides', () => {
+	it('appears in the library when the origin is not persistent, and stays due until it has been in sight', () => {
 		const store = fakeStore();
+		expect(keys(boot({ persisted: false }, store).library)).toEqual(['storage.evictionRisk']);
+		expect(store.data[EVICTION_NOTICE_KEY]).toBeUndefined();
+		expect(keys(boot({ persisted: false }, store).library)).toEqual(['storage.evictionRisk']);
 
-		const lines = bootNotices({ loadFailure: null, persisted: false, pointer: HEALTHY }, store);
-
-		expect(keys(lines)).toEqual(['storage.evictionRisk']);
-		// Written at the moment it is DECIDED, not after it is drawn, so a singer
-		// who reloads before reading it still sees it exactly once.
-		expect(store.data[EVICTION_NOTICE_KEY]).toBe('1');
+		markEvictionNoticeShown(store);
+		expect(boot({ persisted: false }, store).library).toEqual([]);
 	});
 
-	it('never appears a second time', () => {
-		const store = fakeStore();
-		bootNotices({ loadFailure: null, persisted: false, pointer: HEALTHY }, store);
-
-		const second = bootNotices({ loadFailure: null, persisted: false, pointer: HEALTHY }, store);
-
-		expect(second).toEqual([]);
+	it('stays quiet where the origin IS persistent, where the browser will not say, and where there is no song to lose', () => {
+		expect(boot({ persisted: true }).library).toEqual([]);
+		expect(boot({ persisted: null }).library).toEqual([]);
+		expect(boot({ persisted: false, pointer: { stored: false, found: true, songCount: 0 } }).library).toEqual([]);
 	});
 
-	it('stays quiet where the origin IS persistent, and where the browser will not say', () => {
-		expect(bootNotices({ loadFailure: null, persisted: true, pointer: HEALTHY }, fakeStore())).toEqual([]);
-		expect(bootNotices({ loadFailure: null, persisted: null, pointer: HEALTHY }, fakeStore())).toEqual([]);
+	it('waits for another visit under a song Ilya can’t read', () => {
+		expect(boot({ persisted: false, loadFailure: 'read-failed' }).library).toEqual([]);
 	});
 
 	it('repeats rather than vanishes when there is nowhere to keep the flag', () => {
-		// A null store is a browser that would not answer. The honest consequence
-		// of not being able to remember is a repeated sentence, never a withheld
-		// warning about work that can be deleted.
-		const first = bootNotices({ loadFailure: null, persisted: false, pointer: HEALTHY }, null);
-		const second = bootNotices({ loadFailure: null, persisted: false, pointer: HEALTHY }, null);
-
-		expect(keys(first)).toEqual(['storage.evictionRisk']);
-		expect(keys(second)).toEqual(['storage.evictionRisk']);
+		markEvictionNoticeShown(null);
+		expect(keys(boot({ persisted: false }, null).library)).toEqual(['storage.evictionRisk']);
 	});
 });
 
 describe('no storage at all', () => {
-	it('says so, and says nothing else', () => {
-		const lines = bootNotices(
-			{ loadFailure: 'no-storage', persisted: false, pointer: { stored: true, found: false, songCount: 2 } },
-			fakeStore(),
-		);
-
-		// One absence, one sentence. A browser that can save nothing has nothing
-		// to evict and no library to have lost a song from.
-		expect(keys(lines)).toEqual(['storage.none']);
+	it('waits for the first refused save, when there is work to lose, and says it once', () => {
+		expect(boot({ loadFailure: 'no-storage', persisted: false, pointer: { stored: true, found: false, songCount: 2 } })).toEqual({ overPage: [], library: [] });
+		expect(keys(refusedSaveNotices({ saveFailure: 'no-storage', profileSaveFailure: null, reading: { persisted: null } }))).toEqual(['storage.none']);
 	});
 
 	it('does not fire merely because the vault refused', () => {
 		// The app falls back to localStorage when IndexedDB will not open, and
 		// localStorage keeps a song perfectly well. Saying "nothing can be saved"
 		// there would be a lie.
-		expect(bootNotices({ loadFailure: 'malformed', persisted: true, pointer: HEALTHY }, fakeStore())).toEqual([]);
+		expect(boot({ loadFailure: 'malformed' })).toEqual({ overPage: [], library: [] });
 	});
 });
 
@@ -108,7 +93,7 @@ describe('the partial-loss oddity', () => {
 		const lines = bootNotices(
 			{ loadFailure: null, persisted: true, pointer: { stored: true, found: false, songCount: 2 } },
 			fakeStore(),
-		);
+		).overPage;
 
 		expect(keys(lines)).toEqual(['storage.partialLoss']);
 	});
@@ -117,7 +102,7 @@ describe('the partial-loss oddity', () => {
 		const lines = bootNotices(
 			{ loadFailure: null, persisted: true, pointer: { stored: false, found: false, songCount: 2 } },
 			fakeStore(),
-		);
+		).overPage;
 
 		expect(lines).toEqual([]);
 	});
@@ -130,7 +115,7 @@ describe('the partial-loss oddity', () => {
 		const lines = bootNotices(
 			{ loadFailure: null, persisted: true, pointer: { stored: true, found: false, songCount: 0 } },
 			fakeStore(),
-		);
+		).overPage;
 
 		expect(lines).toEqual([]);
 	});
@@ -165,63 +150,7 @@ describe('what a failed save says', () => {
 	});
 });
 
-describe('what a failed load says', () => {
-	it('names the record that could not be read, and the one from a newer Ilya', () => {
-		expect(songNotice('malformed')).toEqual({ key: 'song.unreadable' });
-		expect(songNotice('newer-schema')).toEqual({ key: 'song.newerIlya' });
-	});
-
-	it('leaves no-storage to the boot notice, so one absence gets one sentence', () => {
-		expect(songNotice('no-storage')).toBeNull();
-	});
-
-	it('says nothing on a load that came back whole', () => {
-		expect(songNotice(null)).toBeNull();
-	});
-});
-
-describe('the drawer, in order', () => {
-	it('lets a failed save speak over a failed load', () => {
-		// Both at once would read as two losses rather than one.
-		const lines = drawerNotices({
-			boot: [],
-			saveFailure: 'write-failed',
-			loadFailure: 'malformed',
-			reading: { persisted: null },
-		});
-
-		expect(keys(lines)).toEqual(['storage.saveFailed.generic']);
-	});
-
-	it('never says the same sentence twice', () => {
-		// **FOUND ON THE WALK, 2026-08-18.** A browser with no storage at all
-		// reports `no-storage` at boot AND on the first write, so `storage.none`
-		// arrived twice. The template keyed its `{#each}` on the notice key, two
-		// identical keys threw `each_key_duplicate`, and the notice region died in
-		// exactly the state it exists to describe.
-		const lines = drawerNotices({
-			boot: [{ key: 'storage.none' }],
-			saveFailure: 'no-storage',
-			loadFailure: 'no-storage',
-			reading: { persisted: null },
-		});
-
-		expect(keys(lines)).toEqual(['storage.none']);
-	});
-
-	it('puts the browser-wide sentences before the song-level one', () => {
-		const lines = drawerNotices({
-			boot: [{ key: 'storage.evictionRisk' }],
-			saveFailure: null,
-			loadFailure: 'malformed',
-			reading: { persisted: null },
-		});
-
-		expect(keys(lines)).toEqual(['storage.evictionRisk', 'song.unreadable']);
-	});
-});
-
-describe('the voice profile, in the drawer (N.27)', () => {
+describe('a refused save, the song’s or the voice profile’s (N.27)', () => {
 	const REAL: { persisted: boolean | null; usage?: number; quota?: number } = {
 		persisted: null,
 		usage: 5_000_000,
@@ -229,10 +158,8 @@ describe('the voice profile, in the drawer (N.27)', () => {
 	};
 
 	it('says the quota sentence once, with the figures, when only the voice hit the quota', () => {
-		const lines = drawerNotices({
-			boot: [],
+		const lines = refusedSaveNotices({
 			saveFailure: null,
-			loadFailure: null,
 			reading: REAL,
 			profileSaveFailure: 'quota-exceeded',
 		});
@@ -241,10 +168,8 @@ describe('the voice profile, in the drawer (N.27)', () => {
 	});
 
 	it('says the quota sentence once when the song and the voice both hit it', () => {
-		const lines = drawerNotices({
-			boot: [],
+		const lines = refusedSaveNotices({
 			saveFailure: 'quota-exceeded',
-			loadFailure: null,
 			reading: REAL,
 			profileSaveFailure: 'quota-exceeded',
 		});
@@ -254,11 +179,9 @@ describe('the voice profile, in the drawer (N.27)', () => {
 
 	it('leaves the lines unchanged for write-failed and no-storage, which have no ratified sentence for the voice', () => {
 		for (const reason of ['write-failed', 'no-storage'] as const) {
-			const without = drawerNotices({ boot: [], saveFailure: null, loadFailure: null, reading: REAL });
-			const withVoice = drawerNotices({
-				boot: [],
+			const without = refusedSaveNotices({ saveFailure: null, profileSaveFailure: null, reading: REAL });
+			const withVoice = refusedSaveNotices({
 				saveFailure: null,
-				loadFailure: null,
 				reading: REAL,
 				profileSaveFailure: reason,
 			});
@@ -277,14 +200,5 @@ describe('filling the slots', () => {
 		expect(fillNotice('Nothing can be saved in this browsing mode.')).toBe(
 			'Nothing can be saved in this browsing mode.',
 		);
-	});
-});
-
-describe('what must be seen now', () => {
-	it('keeps every line a singer could lose work over out of the drawer, and leaves only the daily one there', () => {
-		const lines = [{ key: 'storage.none' }, { key: 'storage.evictionRisk' }, { key: 'storage.quotaFull' }, { key: 'storage.saveFailed.generic' }];
-		const { urgent, quiet } = splitNotices(lines);
-		expect(urgent.map((l) => l.key)).toEqual(['storage.none', 'storage.quotaFull', 'storage.saveFailed.generic']);
-		expect(quiet.map((l) => l.key)).toEqual(['storage.evictionRisk']);
 	});
 });

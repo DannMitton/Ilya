@@ -47,6 +47,7 @@ function summary(over: Partial<SongSummary> & { id: string }): SongSummary {
 /** A plural store whose every method throws, for the "never crashes" rule. */
 const hostile: PluralStore = {
 	list: () => Promise.reject(new Error('gone')),
+	setAside: () => Promise.reject(new Error('gone')),
 	remove: () => Promise.reject(new Error('gone')),
 	findByFingerprint: () => Promise.reject(new Error('gone')),
 };

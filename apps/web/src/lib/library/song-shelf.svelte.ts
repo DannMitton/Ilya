@@ -35,6 +35,10 @@ export interface ShelfPage {
 	export(id: string): void;
 	/** Drops what was remembered of the files that arrived in a song that is now deleted. */
 	forget(id: string): Promise<void>;
+	/** What this browser may do to the library, said under the list. */
+	notes(): readonly string[];
+	/** A save that is still refused, once its notice over the page was closed. */
+	stillRefused(): string | null;
 }
 
 export class SongShelf {
@@ -76,9 +80,14 @@ export class SongShelf {
 		return this.songs.some((song) => song.id === this.#page.doc().id);
 	}
 
-	/** A song that could not be read is an empty page, and its row is what says so. */
+	/** Whether the library or the open song could not be read. The page is empty then, and the list is what says so. */
+	get unread(): boolean {
+		const { loadFailure } = this.#page.doc();
+		return this.#closed || (!!loadFailure && loadFailure !== 'no-storage');
+	}
+
 	revealUnread(): void {
-		if (this.#closed || this.#page.doc().loadFailure === 'read-failed') this.#page.revealList();
+		if (this.unread) this.#page.revealList();
 	}
 
 	/**
@@ -183,7 +192,8 @@ export class SongShelf {
 			activeId: this.#page.doc().id,
 			plural: this.#library.plural !== undefined,
 			closed: this.#closed,
-			error: this.error,
+			notes: this.#page.notes(),
+			error: this.error ?? this.#page.stillRefused(),
 			unreadable: this.#say('song.unreadable'),
 			newerIlya: this.#say('song.newerIlya'),
 			onopen: (id: string) => this.pick(id),

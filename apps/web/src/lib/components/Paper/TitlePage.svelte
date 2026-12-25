@@ -8,6 +8,7 @@
 	import { COMPOSERS, POETS, formatNameForPaper } from '$lib/composers-poets';
 	import TitleHeader from './TitleHeader.svelte';
 	import RunningHeader from './RunningHeader.svelte';
+	import { nameTail } from '$lib/file-name';
 	import type { EmptyTextNotice } from '$lib/one-action';
 	import BlankState from './BlankState.svelte';
 	import VerseSheet, { type VerseSheetProps } from './VerseSheet.svelte';
@@ -28,6 +29,8 @@
 
 	const language = $derived(sheet.language);
 	const hasContent = $derived(sheet.lines.length > 0);
+	/** A poem with no title is known by its first words, as the browser's tab and REPERTOIRE already name it. */
+	const standIn = $derived(nameTail('', '', sheet.lines[0]?.words.map((w) => w.cyrillic).join(' ') ?? ''));
 
 	/**
 	 * Transform names for paper display: "Given Surname (dates)", in the
@@ -46,6 +49,7 @@
 		<RunningHeader headerText="" {tabName} tabOnly />
 		<TitleHeader
 			title={metadata.title}
+			{standIn}
 			composer={composerDisplay}
 			poet={poetDisplay}
 			translator={translatorDisplay}

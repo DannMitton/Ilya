@@ -31,6 +31,8 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 			error: string | null;
 			/** What a row says when its record cannot be read. */
 			unreadable: string;
+			/** What this browser may do to the library. */
+			notes: readonly string[];
 			/** What a row says when a newer Ilya wrote it. */
 			newerIlya: string;
 			onopen: (id: string) => void;

@@ -15,18 +15,23 @@ import { dashJoins } from './underlay-dash-join';
 import type { ExtenderArm, ExtenderCounts } from './underlay-extender';
 import { joinVowellessPieces } from './underlay-fragments';
 import { DEFAULT_INK_HEIGHT } from './underlay-frame';
+import { joinSpacedLetters, mendPieces, mendVowelless } from './underlay-piece-mends';
 import { isContinuation, seatTokens, type NotePlace, type Seat, type Token } from './underlay-seat';
 import type { Tally } from './underlay-tally';
 import { rowWordSpans } from './underlay-tokens';
 import { cutUnits, type VowelBoxCounts } from './underlay-units';
+import { hyphensAsStops } from './word-ends';
 
 /** What a row is seated with. */
 export interface RowAt {
 	/** 1-based, as the console names them. */
 	system: number;
 	row: number;
-	/** The framed row's padding, for the band a long dash is looked for in. */
+	/** The framed row's padding, for the band a long dash is looked for in, and how many of its pixels one of the page's makes. */
 	pad: number;
+	scale: number;
+	/** The system's staff space, in page pixels. */
+	staffSpace: number;
 	/** The page prints the old spelling. */
 	oldPage: boolean;
 	/** The system's notes that take a syllable or could, and the same with the printed extender lines marked. */
@@ -46,22 +51,33 @@ export interface SeatedPlaces {
 	placed: Seat[];
 	/** The seats that a dropped piece with letters stands before in its row. */
 	apart: Seat[];
+	/** The long hyphens that joined nothing in the row, as at its end. */
+	longHyphens: Seat[];
 	/** Every note of the system as it was read, for the page's check. */
 	reading: NoteReading;
 }
 
+/** How far left of a system's first note, in staff spaces, a letter is no longer sung there. On 52 scanned pages the scraps stood 6.8 or more to the left, and real letters 2.2 at most. */
+const BEFORE_THE_NOTES = 4;
+
+/** The widest dash, in ink heights of the row, that may be a hyphen; a wider one is a line that sustains a vowel. JUDGEMENT: nine in ten of the lone dashes on 52 scanned pages are no wider. */
+const LONG_HYPHEN = 1.5;
+
 const hasLetter = (unit: Token): boolean => /\p{L}/u.test(unit.text);
 
 /**
- * The row's tokens with its letters put right. Words printed with no space, and «и» read as «н», come first: a syllable without its vowel
- * would be dropped. Then a misread letter that makes one vowel too many or too few, where the dictionary and the count of notes agree
+ * The row's tokens with its letters put right. Letters set apart are joined, a syllable read with no vowel gets it back, and one misread letter
+ * is mended in a word in pieces (`underlay-piece-mends.ts`). Words printed with no space, and «и» read as «н», come next: a syllable without
+ * its vowel would be dropped. Then a misread letter that makes one vowel too many or too few, where the dictionary and the count of notes agree
  * (`misread-vowels.ts`). Every way the slurs and the extender lines can be read is offered: a melisma a gate takes later is not a vowel short.
  */
 function mendLetters(tokens: readonly Token[], at: RowAt, seams: RowSeams, tally: Tally): Token[] {
 	const counts = [at.notes, at.ext.notes].flatMap((list) => [list, withoutSlurs(list)]).map((list) => freeNoteXs(list).length);
-	const apart = mendCloseSet(stopInsideWord(tokens, seams.isWord), seams.isWord, at.oldPage);
+	const whole = mendVowelless(joinSpacedLetters(tokens, seams.isWord), seams.isWord);
+	const pieces = mendPieces(hyphensAsStops(stopInsideWord(whole, seams.isWord)), seams.isWord, !at.oldPage);
+	const apart = mendCloseSet(pieces.tokens, seams.isWord, at.oldPage);
 	const letters = repairMisreadVowels(apart.tokens, counts, seams.isWord);
-	tally.letters(at.system, apart.mended, letters);
+	tally.letters(at.system, [...pieces.mended, ...apart.mended], letters);
 	return letters.tokens;
 }
 
@@ -120,13 +136,18 @@ export function seatRow(tokens: readonly Token[], boxes: VowelBoxCounts, at: Row
 		seatFree: reading.free,
 		dashes,
 	});
+	// A scrap of the clef or the brace, left of all the notes, is no letter of the word that comes over from the system before («кра-», «я»).
+	const firstSung = Math.min(...at.notes.map((n) => n.x)) - BEFORE_THE_NOTES * at.staffSpace;
 	const apart = refused
 		.map((r) => all[r.index])
 		.filter(hasLetter)
 		.map((u) => (u.x0 + u.x1) / 2)
+		.filter((x) => x > firstSung)
 		.map((x) => placed.filter((p) => p.kind === 'syllable' && p.x > x).sort((a, b) => a.x - b.x)[0])
 		.filter((p): p is Seat => p !== undefined);
-	return { placed, apart, reading };
+	const longest = (LONG_HYPHEN * DEFAULT_INK_HEIGHT) / at.scale;
+	const longHyphens = placed.filter((p) => p.kind === 'mark' && toSeat[p.token].longDash && toSeat[p.token].x1 - toSeat[p.token].x0 <= longest);
+	return { placed, apart, longHyphens, reading };
 }
 
 /** The page's check asks of each note whether it goes on from the one before, as its system read it. */

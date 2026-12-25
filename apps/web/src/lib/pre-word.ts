@@ -18,6 +18,12 @@ import type { VseMark } from './vse-yo';
 /** Word data after stress lookup, before engine transcription. */
 export interface PreTranscribeWord {
   vse?: VseMark;
+  /** Its ё was put back from the line it stands in (`line-readings.ts`). */
+  lineYo?: boolean;
+  /** The meaning its line gives (`line-readings.ts`), ahead of the spelling's own. */
+  lineGloss?: { en: string; fr: string };
+  /** The print carries its own accent, which outranks a reading from the line. */
+  printedAccent?: boolean;
   cyrillic: string;
   cleanWord: string;
   /** The resolved spelling, punctuation and dashes out but a lexical hyphen kept: the Dictionary panel's key. */

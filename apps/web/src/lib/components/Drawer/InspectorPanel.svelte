@@ -2,7 +2,7 @@
 	import type { UserStressSource } from '$lib/stress-source';
 	import type { WordStackData, YoToggle, SyllableOverride } from '$lib/types';
 	import type { NotationPreferences } from '@ilya/phonology';
-	import { t, tv, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
+	import { t, tv, type Language } from '$lib/i18n'; import Italics from '$lib/components/Italics.svelte'; import { isVerifyWord } from '$lib/text/verify-words'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
 	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import YoSigil from './YoSigil.svelte'; import { markRussian } from '$lib/russian-spans.js'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { stressCircleGlyph } from '$lib/text/provenance-icon';
@@ -215,7 +215,6 @@
 			el?.focus();
 		});
 	}
-
 
 	// ── Rubric label HTML with hard line breaks ─────────────────
 	function getRubricHtml(positionKey: string, lang: Language): string {
@@ -785,7 +784,8 @@
 				{/if}
 			</div>
 
-			{#if isClitic}<p class="clitic-note">{t(word.isProclitic ? 'inspector.cliticNote.proclitic' : 'inspector.cliticNote.enclitic', language)}</p>{/if}<!-- Lane 178, ruled 2026-12-21 -->
+			{#if isClitic}<p class="clitic-note">{t(word.isProclitic ? 'inspector.cliticNote.proclitic' : 'inspector.cliticNote.enclitic', language)}</p>{/if}
+			{#if isVerifyWord(word)}<p class="clitic-note"><Italics text={t('inspector.verifyNote', language)} /></p>{/if}
 			<!-- Drag ghost overlay -->
 			{#if dragGhostVisible && dragRibbonIndex >= 0}
 				{@const dragEntry = ribbonEntries.find(re => re.index === dragRibbonIndex)}

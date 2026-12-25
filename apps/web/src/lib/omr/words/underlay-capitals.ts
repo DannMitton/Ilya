@@ -54,6 +54,22 @@ export function smallInsideWords(words: readonly Word[], isWord: (word: string) 
 }
 
 /**
+ * The page's words, each with no full stop or colon left inside it: a hyphen can be read twice, as the stop on its syllable and as itself
+ * («лу.-го-ва-я»). Only where the dictionary holds the word.
+ */
+export function noStopsInside(words: readonly Word[], isWord: (word: string) => boolean): Word[] {
+	return words.map((word) => {
+		const last = word.syllables.length - 1;
+		if (last < 1 || word.noteless) return word;
+		const syllables = word.syllables.map((y, i) => {
+			const text = (i > 0 ? y.text.replace(/^[.:;]+(?=\p{L})/u, '') : y.text).replace(i < last ? /(?<=\p{L})[.:]+$/u : /$^/u, '');
+			return text === y.text ? y : { ...y, text };
+		});
+		return syllables.some((y, i) => y !== word.syllables[i]) && wordKnown(syllables.map((y) => y.text).join(''), isWord) === true ? { ...word, syllables } : word;
+	});
+}
+
+/**
  * A hyphen read as a period before a syllable read with a capital: «мгно.Ве - нье» is «мгно-ве-нье» (2026-12-25). A period and a
  * capital end a word (`word-ends.ts`), so the two halves would be two words. They are one only where neither half is a word and the
  * dictionary holds the whole. The capital is left for `smallInsideWords`.

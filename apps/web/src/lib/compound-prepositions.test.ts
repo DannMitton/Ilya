@@ -19,7 +19,7 @@ describe('из-за and из-под take no stress', () => {
 	it.each([
 		['из-за туч', 'iz zɑ ˈtutʃʲ'],
 		['Из-за гор', 'iz zɑ ˈɡor'],
-		['из-под снега', 'is pʌtʲ sʲɲɪ ˈɡɑ'], // д softens before soft с, as под сенью /pɑtʲ ˈsʲe ɲu/ (p. 238)
+		['из-под снега', 'is pɑtʲ ˈsʲɲɛ ɡɑ'], // из-под takes the genitive, сне́га (lane 217; it read the plural снега́ until then); д softens before soft с, as под сенью /pɑtʲ ˈsʲe ɲu/ (p. 238)
 	])('%s reads as one phrase, stressed only on its noun', (text, ipa) => {
 		const [prep, noun] = processText(text)[0].words;
 		expect(prep.isProclitic).toBe(true);

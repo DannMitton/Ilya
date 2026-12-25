@@ -48,6 +48,8 @@ beforeEach(async () => {
 		revealInput: () => void log.push('input'),
 		export: (id) => void log.push(`export ${id}`),
 		forget: async (id) => void log.push(`forget ${id}`),
+		notes: () => [],
+		stillRefused: () => null,
 	};
 	shelf = new SongShelf(library, false, questions, page);
 	exchange = new SongExchange(library, questions, {

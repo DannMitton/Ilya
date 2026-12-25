@@ -9,10 +9,13 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
+	import { whileReading } from '$lib/keep-offline';
+	import { partMissing } from '$lib/offline';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import type { LoaderState } from '$lib/loader';
 	import { WorkerScoreReader } from '$lib/reader/score-reader';
 	import { WebmscoreMsczConverter } from '$lib/reader/mscz-converter';
-	import { readingFile, readingWait } from '$lib/omr/scan';
+	import { readScan, readingFile, readingWait } from '$lib/omr/scan';
 	import { restoreStoredScan } from '$lib/omr/restore';
 	import type { KeptReading } from '$lib/library/kept-reading';
 	import WaitBar from '$lib/components/WaitBar.svelte';
@@ -114,11 +117,20 @@
 		drops++;
 		const drop = nextDrop();
 		const kind = await pageKind(file);
-		const found = kind === null ? await takeScore(file) : await takePage(file, kind, pageHooks);
+		// No file may end in silence: a part that did not arrive would leave the wait on the screen for good.
+		const found = await whileReading(() => (kind === null ? takeScore(file) : takePage(file, kind, pageHooks))).catch(refuse);
 		if (!gone) return void (found && deliver(found, drop));
 		if (kind === null && (found?.kind ?? 'score') === 'score') return arriveLate(home, { kind: 'score', file }, drop); // its converter went with the component: the file is converted when the song opens
 		if (found) return arriveLate(home, found, drop);
 		if (ui.kind === 'error') await arriveLate(home, { kind: 'refused', message: ui.message }, drop);
+	}
+
+	/** Say what went wrong: a part of Ilya that is not on this device (`offline.ts`), or else that the file could not be read. */
+	function refuse(err: unknown): null {
+		console.error('[ScoreUploader] the file could not be taken:', err);
+		readingWait.cancel();
+		ui = { kind: 'error', message: T(partMissing(err) ? 'offline.part' : 'upload.err.parseFailed') };
+		return null;
 	}
 
 	/** What was found goes on the page. */
@@ -214,23 +226,14 @@
 		let outcome: IngestOutcome;
 		try {
 			outcome = await ingestScoreFile(file, {
-				scoreReader: {
-					convert: (f: File) => getReader().convert(f),
-					dispose: () => reader?.dispose(),
-				},
+				scoreReader: { convert: (f: File) => getReader().convert(f), dispose: () => reader?.dispose() },
 				msczConvert: (bytes, name) => getConverter().convert(bytes, name),
 			});
 		} catch (err) {
-			console.error('[ScoreUploader] unexpected ingest failure:', err);
-			ui = { kind: 'error', message: T('upload.err.parseFailed') };
-			return;
+			return void refuse(err);
 		}
 
-		if (outcome.ok) {
-			ui = { kind: 'arrived', ingested: outcome.ingested, file };
-			return;
-		}
-		ui = { kind: 'error', message: ingestErrorMessage(outcome.error, isMscz, T) };
+		ui = outcome.ok ? { kind: 'arrived', ingested: outcome.ingested, file } : { kind: 'error', message: ingestErrorMessage(outcome.error, isMscz, T) };
 	}
 
 	/** Give an uploaded score to the page, with no press in between (Dann 2026-09-16). A restored one goes up from `onMount`, with its own origin. */
@@ -273,7 +276,7 @@
 				},
 				fail: (key) => (ui = { kind: 'error', message: T(key) }),
 				keep: (reading) => onreading?.(reading),
-			});
+			}, (...scan) => whileReading(() => readScan(...scan)));
 		} else {
 			await handleFile(file);
 		}
@@ -289,10 +292,7 @@
 
 	/* ── Presentation mappings ──────────────────────────────────────── */
 
-	const bannerTier = $derived(
-		ui.kind === 'arrived' && !bannerDismissed ? fidelityBanner(ui.ingested.provenance) : null
-	);
-	const showBanner = $derived(bannerTier !== null);
+	const showBanner = $derived(ui.kind === 'arrived' && !bannerDismissed && fidelityBanner(ui.ingested.provenance) !== null);
 </script>
 
 <div class="uploader">
@@ -319,7 +319,7 @@
 		</div>
 	{:else if ui.kind === 'error'}
 		<div class="error">
-			<p class="error-text">{ui.message}</p>
+			<p class="error-text"><IlyaName text={ui.message} /></p>
 			<button type="button" class="btn-secondary" onclick={reset}>{T('upload.tryAnother')}</button>
 		</div>
 	{/if}

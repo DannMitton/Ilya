@@ -6,6 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { chooseClef, clefInForce, notesByClef } from './clef-select';
 import { pitchToMidi } from './pitch';
 import { resolveVocalReadingOctave, shiftVocalOctave } from './vocal-octave';
 import type { Clef, ParsedScore, Pitch, VocalLineEvent } from './types';
@@ -194,5 +195,30 @@ describe('shiftVocalOctave', () => {
   it('returns the input unchanged for a zero shift', () => {
     const parsed = scoreOf([note('n1', P('G', 4))], { sign: 'G', line: 2 });
     expect(shiftVocalOctave(parsed, 0)).toBe(parsed);
+  });
+});
+
+describe('a line that changes clef', () => {
+  const F: Clef = { sign: 'F', line: 4 };
+  const G: Clef = { sign: 'G', line: 2 };
+  const at = (e: VocalLineEvent, measureIndex: number) => ({ ...e, measureIndex });
+  const mixed: ParsedScore = {
+    ...scoreOf([at(note('a', P('G', 4)), 0), at(note('b', P('A', 2)), 1), at(note('c', P('C', 3)), 2), at(note('d', P('E', 5)), 3)]),
+    clefs: [{ measureIndex: 0, clef: G }, { measureIndex: 1, clef: F }, { measureIndex: 3, clef: G }],
+    graceNotes: [{ id: 'd~g1', principalId: 'd', pitch: P('F', 5), base: 'eighth' }],
+  };
+
+  it('gathers the notes under the clef in force, the most notes first', () => {
+    expect([0, 1, 2, 3, 4].map((i) => clefInForce(mixed)(i)?.sign)).toEqual(['G', 'F', 'F', 'G', 'G']);
+    expect(notesByClef(mixed).map((g) => [g.clef.sign, g.notes.map((n) => n.id)])).toEqual([['G', ['a', 'd']], ['F', ['b', 'c']]]);
+  });
+  it('is drawn in the clef that holds the most notes', () => {
+    expect(chooseClef(mixed)).toBe('treble');
+    expect(chooseClef({ ...mixed, vocalLine: mixed.vocalLine.slice(1) })).toBe('bass');
+  });
+  it('moves each bar, and its grace notes, by its own octaves', () => {
+    const read = shiftVocalOctave(mixed, (bar) => (clefInForce(mixed)(bar)?.sign === 'G' ? -1 : 0));
+    expect(read.vocalLine.map((e) => e.pitch?.octave)).toEqual([3, 2, 3, 4]);
+    expect(read.graceNotes?.[0].pitch.octave).toBe(4);
   });
 });

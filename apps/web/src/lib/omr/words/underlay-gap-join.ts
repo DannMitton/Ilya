@@ -9,10 +9,13 @@
  * seat moves, and no letter is altered.
  *
  * WHAT IT CHECKS. The page's words, as the hyphens already join them, are the pieces. A gap between two pieces is CLOSED, and never joins, where the piece before it
- * ends in punctuation other than one period, where the piece after it opens with a capital or with punctuation, or where a clitic, a line that sustains a syllable, or a token far from every note stands
+ * ends in punctuation other than one period, where the piece after it opens with punctuation or with a capital after a period, or where a clitic, a line that sustains a syllable, or a token far from every note stands
  * there. Between closed gaps the pieces are sewn by the dictionary: the sewing with the most letters in known words wins, and a join of two pieces or more must itself be
  * a known word. On equal letters the gap's own witness decides: a gap that holds a period joins (a sentence does not go on in lower case after its period, so the mark is a
  * hyphen misread), and an empty gap does not (each piece is a word, and nothing printed says otherwise: «дай те» stays as it is).
+ *
+ * A CAPITAL with no mark before it closes nothing by itself: «З» and «з», «М» and «м» differ in size alone (`underlay-capitals.ts`), so «сле ЗЫ» is «слезы».
+ * A line of the poem that opens on a capital keeps it, because there the pieces are words already, and an empty gap joins only what is not.
  *
  * A word of one letter («и», «в», «ж») counts as known, so «и скал» is not made «искал». What each mark says is settled in `word-ends.ts`.
  *
@@ -25,7 +28,7 @@ import { lettersOf, parts } from './underlay-dash-join';
 import { wordKnown } from './underlay-language';
 import type { Seat } from './underlay-seat';
 import { VOWEL } from './underlay-units';
-import { between } from './word-ends';
+import { between, endsWord } from './word-ends';
 
 /** The most pieces joined into one word. JUDGEMENT: `DASH_MAX_JOIN`'s own number. */
 export const GAP_MAX_JOIN = 8;
@@ -38,8 +41,14 @@ const HYPHEN_AT_END = /[-–—‐‑]$/u;
 /** Any mark at the end: «...», a quotation mark, a bracket. */
 const OTHER_PUNCT = /\p{P}$/u;
 const ENDS_ONE_PERIOD = /[\p{L}\p{M}]\.$/u;
-/** Lower case, or a period stuck to its front: «.бо» is a hyphen misread, and «бо». */
-const OPENS_LOWER = /^\.?\p{Ll}/u;
+/**
+ * The words of two letters that a poem holds. The dictionary holds many more («го», «мо», «лу», «ду»: names, rare forms, and the names of letters), and
+ * in print those are syllables: «мо имъ» is «моимъ», and «вый ди» «выйди».
+ */
+const TWO_LETTER_WORDS = new Set('ад ах бы во вы да до ея ее её ей ею ел ем ёж же за из ил им их ин ко ли ль мы на не ни но ну об ой он от ох ою по со та те то ту ты уж ум ус эй эх юг яд ям'.split(' '));
+/** A letter, or a period stuck to its front: «.бо» is a hyphen misread, and «бо». */
+const OPENS_LETTER = /^\.?\p{L}/u;
+const OPENS_CAPITAL = /^\.?\p{Lu}/u;
 const OPENS_PERIOD = /^\.(?=\p{L})/u;
 
 type Gap = 'closed' | 'empty' | 'period';
@@ -55,11 +64,13 @@ interface Piece {
 	far: boolean;
 	/** A lone period stands between this piece and the next. */
 	period: boolean;
+	/** A long hyphen that joined nothing in its own row stands there (`longHyphens`). */
+	hyphen: boolean;
 	/** Another mark of punctuation stands there. */
 	stop: boolean;
 }
 
-function piecesOf(seats: readonly Seat[], apart: ReadonlySet<Seat>): Piece[] {
+function piecesOf(seats: readonly Seat[], apart: ReadonlySet<Seat>, longHyphens: ReadonlySet<Seat>): Piece[] {
 	const pieces: Piece[] = [];
 	let glue = false;
 	seats.forEach((seat, i) => {
@@ -69,19 +80,21 @@ function piecesOf(seats: readonly Seat[], apart: ReadonlySet<Seat>): Piece[] {
 		else if (seat.kind === 'extender') {
 			if (open) open.stop = true;
 		} else if (seat.kind === 'mark') {
+			if (open && longHyphens.has(seat)) open.hyphen = true;
 			if (!open || text === '') return;
 			if (text === '.') open.period = true;
 			else if (/\p{P}/u.test(text)) open.stop = true;
 		} else if (seat.kind === 'syllable') {
 			if (open && apart.has(seat)) open.stop = true;
-			if (open && (glue || HYPHEN_AT_START.test(text))) {
+			if (open && (glue || HYPHEN_AT_START.test(text)) && !endsWord(open.last, text)) {
 				open.letters += lettersOf(text);
 				open.last = text;
 				open.end = i;
 				open.far ||= seat.far === true;
 				open.period = false;
+				open.hyphen = false;
 				open.stop = false;
-			} else pieces.push({ letters: lettersOf(text), first: text, last: text, start: i, end: i, far: seat.far === true, period: false, stop: false });
+			} else pieces.push({ letters: lettersOf(text), first: text, last: text, start: i, end: i, far: seat.far === true, period: false, hyphen: false, stop: false });
 			glue = HYPHEN_AT_END.test(text);
 		}
 	});
@@ -89,20 +102,28 @@ function piecesOf(seats: readonly Seat[], apart: ReadonlySet<Seat>): Piece[] {
 }
 
 function gapAfter(a: Piece, b: Piece): Gap {
-	if (a.stop || a.far || b.far || !OPENS_LOWER.test(b.first) || parts(a.last).back || parts(b.first).front) return 'closed';
+	if (a.stop || a.far || b.far || !OPENS_LETTER.test(b.first) || parts(a.last).back || parts(b.first).front) return 'closed';
 	const mark = between(a.last, b.first);
 	if (mark === 'end' || (OTHER_PUNCT.test(a.last) && !ENDS_ONE_PERIOD.test(a.last))) return 'closed';
-	if (mark === 'nothing' && !a.period && !OPENS_PERIOD.test(b.first)) return 'empty';
+	const period = mark === 'stop' || a.period || OPENS_PERIOD.test(b.first);
+	if (OPENS_CAPITAL.test(b.first)) return period ? 'closed' : 'empty';
+	if (a.hyphen) return 'period';
+	if (!period) return 'empty';
 	return SYLLABLE_ENDS.test(a.letters) && VOWEL.test(b.letters[0] ?? '') ? 'empty' : 'period';
 }
 
 /**
  * The dictionary's test, asked also for the form it lists where verse writes another: «молчанье» for «молчание», «затмилася» for
  * «затмилась». The dictionary holds the prose form of such a word and seldom the verse form.
+ *
+ * And for the old spelling of a prefix before а, о, у, or э: «безъотвѣтная» is «безответная» there. This says only that the pieces are ONE
+ * word. The hard sign stays in it as it was printed: the text's own reader never touches a hard sign inside a word (Dann, 2026-07-16).
  */
 export function verseWord(isWord: (word: string) => boolean): (word: string) => boolean {
 	return (word) => {
 		if (isWord(word)) return true;
+		const prefix = /^(без|из|под|над|об|от|пред|раз)ъ([аоуэ].*)$/u.exec(word);
+		if (prefix && isWord(prefix[1] + prefix[2])) return true;
 		const noun = /^(.*[нтлдсз])ь([еяю]|ем|ям|ями|ях)$/u.exec(word);
 		if (noun && noun[1].length >= 3 && isWord(`${noun[1]}и${noun[2]}`)) return true;
 		const verb = /^(.*[аеиоуыюя]с)я$/u.exec(word);
@@ -114,16 +135,18 @@ export function verseWord(isWord: (word: string) => boolean): (word: string) => 
 function knownLetters(word: string, isWord: (word: string) => boolean): number {
 	const n = [...word].length;
 	if (n === 1) return ONE_LETTER_WORDS.has(word.toLowerCase()) ? 1 : 0;
+	if (n === 2 && !TWO_LETTER_WORDS.has(word.toLowerCase())) return 0;
 	return wordKnown(word, isWord) === true ? n : 0;
 }
 
 /**
  * The seats with a joint put in wherever the dictionary joins two pieces, and how many were put in. A period that the join
  * shows to be a hyphen is taken off the syllable that carried it. `apart` holds the seats that letters the page dropped
- * stand before (`assertVowelPerNote`): a word joined over them would leave them out, so none is.
+ * stand before (`assertVowelPerNote`): a word joined over them would leave them out, so none is. `longHyphens` holds the marks that were long
+ * hyphens and joined nothing in their row, as at a system's end («ту -» and «да»): such a gap has a hyphen for its witness, as a misread one has.
  */
-export function joinGaps(seats: readonly Seat[], isWord: (word: string) => boolean, apart: ReadonlySet<Seat> = new Set()): { seats: Seat[]; joined: number } {
-	const pieces = piecesOf(seats, apart);
+export function joinGaps(seats: readonly Seat[], isWord: (word: string) => boolean, apart: ReadonlySet<Seat> = new Set(), longHyphens: ReadonlySet<Seat> = new Set()): { seats: Seat[]; joined: number } {
+	const pieces = piecesOf(seats, apart, longHyphens);
 	const n = pieces.length;
 	const gaps: Gap[] = pieces.slice(1).map((b, i) => gapAfter(pieces[i], b));
 	// best[i]: the best (known letters, the gaps' own witness) for pieces i to the end, and how many pieces its first word takes.

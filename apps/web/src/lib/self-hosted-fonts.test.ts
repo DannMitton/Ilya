@@ -41,8 +41,8 @@ describe('the page asks no outside host for a font', () => {
 
 describe('the photo reader is given Ilya’s own paths', () => {
 	it('calls createWorker with the helper’s arguments, and the helper keeps tesseract’s default for cacheMethod', () => {
-		expect(read('src/lib/omr/words/underlay-recognize.ts')).toContain('createWorker(...photoWorkerArgs(location.origin, model))');
-		expect(read('src/lib/omr/poem/poem-finder.ts')).toContain("createWorker(...photoWorkerArgs(location.origin, 'modern'))");
+		expect(read('src/lib/omr/words/underlay-recognize.ts')).toMatch(/= photoWorkerArgs\(location\.origin, model\);\n[\s\S]*createWorker\(lang, engine, \{ \.\.\.options, errorHandler: reject \}\)/);
+		expect(read('src/lib/omr/poem/poem-finder.ts')).toContain("startPhotoReader('modern')");
 		expect(read('src/lib/score/ScoreUploader.svelte')).not.toContain('createWorker(');
 		const helper = read('src/lib/omr/words/underlay-recognize.ts');
 		const body = /export function photoWorkerArgs[\s\S]*?\n}/.exec(helper)![0];

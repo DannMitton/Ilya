@@ -25,8 +25,8 @@ const STAGE_EN = '⟨и⟩ is [ɨ] and the velar before it stays hard: the stage
 const STAGE_FR = '⟨и⟩ se prononce [ɨ] et la vélaire qui le précède reste dure : c’est la prononciation scénique de la terminaison inaccentuée ⟨-ий⟩, que Grayson juge plus appropriée à la diction lyrique. Avanesov consigne cette prononciation et la prononciation molle comme toutes deux littéraires, la dure suivant l’ancienne norme moscovite. Lorsque le poème fait rimer cette terminaison avec un ⟨-ой⟩ inaccentué, Ilya la prononce plutôt [ʌj], afin que la rime soit respectée (Grayson, p. 302).';
 const R1_EN = '⟨и⟩ is [ʌ] here, and the velar before it stays hard, so that the ending rhymes with «глубокой». In older Russian verse an unstressed ⟨-ий⟩ after a velar rhymes with an unstressed ⟨-ой⟩, and Grayson gives the rhyme precedence.';
 const R1_FR = '⟨и⟩ se prononce ici [ʌ], et la vélaire qui le précède reste dure, afin que la terminaison rime avec «глубокой». Dans la poésie russe ancienne, un ⟨-ий⟩ inaccentué après une vélaire rime avec un ⟨-ой⟩ inaccentué, et Grayson donne la priorité à la rime.';
-const IDENTITY_EN = 'usually sounds like /i/';
-const IDENTITY_FR = 'se prononce généralement /i/';
+const IDENTITY_EN = 'usually sounds like [i]';
+const IDENTITY_FR = 'se prononce généralement [i]';
 
 describe('the stage note on ⟨и⟩ of -кий (process velar-adjectival)', () => {
 	it('is the key the engine\'s exception yields', () => {

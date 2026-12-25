@@ -65,8 +65,8 @@ describe('a stored reading, met by the reader that always reads the words', () =
 		expect(r.ok && r.reading?.stamp).toBe(READER_STAMP);
 	});
 
-	it.each(['underlay@0', 'underlay@1', 'underlay@2', 'underlay@3', 'underlay@4', 'underlay@5', 'underlay@6', 'underlay@7', 'underlay@8', 'underlay@9', 'underlay@10'])('is read again when it was kept under %s', async (old) => {
-		expect(UNDERLAY_READER).toBe('underlay@11');
+	it.each(['underlay@0', 'underlay@1', 'underlay@2', 'underlay@3', 'underlay@4', 'underlay@5', 'underlay@6', 'underlay@7', 'underlay@8', 'underlay@9', 'underlay@10', 'underlay@11', 'underlay@12'])('is read again when it was kept under %s', async (old) => {
+		expect(UNDERLAY_READER).toBe('underlay@13');
 		const before = kept(`${HOMR_ONLY}+${old}`);
 		expect(isCurrent(before)).toBe(false);
 		const r = await restoreScan(new File([], 'a.pdf'), 'pdf', before, read);

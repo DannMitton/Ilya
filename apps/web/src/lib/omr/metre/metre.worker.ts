@@ -45,6 +45,7 @@ scope.onmessage = async (e) => {
 				why: 'why' in r.verdict ? r.verdict.why : null,
 				courtesy: r.courtesy,
 				start: r.window.kind === 'start',
+				...(r.prints ? { prints: r.prints } : {}),
 			};
 		});
 		scope.postMessage({ id, ok: true, seen, unfound, small, ms: performance.now() - t0 });

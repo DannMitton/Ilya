@@ -22,6 +22,8 @@ interface Word {
 	cleanWord: string;
 	punctuation: string;
 	stressSource: string;
+	/** The print carries its own accent, which says which form it is: «слезы́». */
+	printedAccent?: boolean;
 }
 
 const NUMERAL = /^(?:две|три|четыре|обе)$/;
@@ -53,7 +55,7 @@ export function restoreFromLine<W extends Word>(lines: W[][], rebuild: (spelling
 		line.forEach((word, i) => {
 			const key = letters(word)!;
 			const reads = Object.hasOwn(READINGS, key) ? READINGS[key] : undefined;
-			if (!reads || word.stressSource !== 'dictionary' || (line.length === 1 && key !== 'поешь')) return;
+			if (!reads || word.printedAccent || word.stressSource !== 'dictionary' || (line.length === 1 && key !== 'поешь')) return;
 			// Punctuation ends the phrase, so a word past it says nothing.
 			const before: string[] = [];
 			for (let k = i - 1; k >= 0 && before.length < 2 && !line[k].punctuation; k--) before.push(letters(line[k])!);

@@ -404,6 +404,8 @@ export function joinPieces(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 'sl
 
 /** The furthest a misread stretch may stand from the poem's words: edits over the longer side's letters. JUDGEMENT, set on the trial's readings. */
 export const STRETCH = 0.4;
+/** How far a stretch a run of bare notes cuts may stand from the poem's words: one letter misread in twelve. JUDGEMENT, as `STRETCH`. */
+const NEARLY = 0.08;
 /** The longest stretch tried, in words, on either side, and the fewest letters one must hold: a short one agrees by chance. */
 const STRETCH_WORDS = 7;
 const STRETCH_LETTERS = 6;
@@ -422,11 +424,12 @@ const VOWEL = /[аеиоуыэюя]/gu;
  *     reading is missing from the poem's letters, since that may be the composer's own change (tier 2);
  *  4. most vowels stand in the same place in both, so a note's vowel is not moved to its neighbour;
  *  5. every piece came from the print, and no piece of the same words is left standing beside it;
- *  6. no run of notes with no word cuts it, unless its letters are the poem's own, every one.
- * Exact joins have already been made (`joinPieces`), and equal numbers of words are left to the tiers.
+ *  6. (or) the poem has one word there, the reading is that word with one vowel too many, and it has just that word's number of notes;
+ *  7. no run of notes with no word cuts it, unless its letters are the poem's own, as many and nearly every one (`NEARLY`).
+ * Exact joins have already been made (`joinPieces`), and equal numbers of words are left to the tiers unless their letters are the same.
  * WHEN IT FAILS: a composer's change is written over by the poet's words. It is marked as a repair, and Restore undoes it.
  */
-export function mendStretches(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 'slotsOf' | 'isWord' | 'runs'>): JoinedText {
+export function mendStretches(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 'slotsOf' | 'isWord' | 'runs'> & { notesOf?: (token: number) => number }): JoinedText {
 	const cmp = comparePoem(input.lyrics, input.poem);
 	const identity: JoinedText = { text: input.lyrics, joined: [], newIndex: tokenize(input.lyrics).map((_, i) => i) };
 	if (!cmp) return identity;
@@ -450,17 +453,26 @@ export function mendStretches(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 
 				if (read.some((i) => (input.by?.(i) ?? 'print') !== 'print') || read.every((i) => input.isWord(cmp.lyrics[i].folded))) continue;
 				for (let c = 0; c < p.length; c++) {
 					for (let d = c; d < p.length && d < c + STRETCH_WORDS; d++) {
-						if (d - c === b - a) continue;
 						const meant = p.slice(c, d + 1);
 						const line = letters(meant.map((j) => cmp.poem[j].folded).join(''));
+						// As many words on either side are the tiers', word by word, unless only the space stands elsewhere: «э тагрусть» for «эта грусть».
+						if (d - c === b - a && word !== line) continue;
 						if (Math.abs(line.length - word.length) > STRETCH * Math.max(line.length, word.length)) continue;
-						// The very same letters keep every syllable on its note, blank notes between them or not: «о недру гую» for «оне другую».
-						if (cut && word !== line) continue;
+						// The very same letters keep every syllable on its note, blank notes between them or not: «о недру гую» for «оне другую». So do
+						// letters of which one or two in a long stretch were misread, each in its place: «кро виго ритѣ гонь» for «крови горит огонь».
 						const far = normalized(word, line);
+						const nearly = far <= NEARLY && word.length === line.length;
+						if (cut && !nearly) continue;
 						// Closest first; between two as close, the longer stretch, which leaves less unread beside it.
 						if (far > STRETCH || (found && (far > found.far || (far === found.far && b - a <= found.to - found.from)))) continue;
-						if (read.some((i) => cmp.lyrics[i].folded.length >= 4 && input.isWord(cmp.lyrics[i].folded) && !line.includes(cmp.lyrics[i].folded))) continue;
+						// A real word the poem lacks may be the composer's; one that is only the poem's letters cut elsewhere («рите» in «горит о») is not.
+						if (!nearly && read.some((i) => cmp.lyrics[i].folded.length >= 4 && input.isWord(cmp.lyrics[i].folded) && !line.includes(cmp.lyrics[i].folded))) continue;
 						if (!meant.every((j) => input.isWord(cmp.poem[j].folded))) continue;
+						// One printed word in pieces, with a vowel read in that the print has not and that found no note: «крѣип ко» for «крепко».
+						if (c === d && b > a && word.length === line.length + 1 && input.notesOf && input.slotsOf([poemOf(p[c])]).length === read.reduce((n, i) => n + input.notesOf!(i), 0) && [...word].some((v, k) => /[аеиоуыэюя]/u.test(v) && word.slice(0, k) + word.slice(k + 1) === line)) {
+							found = { from: l[a], to: l[b], first: p[c], last: p[d], far };
+							continue;
+						}
 						// Note by note: the vowels must stand where the poem has them, or the words are the right ones a note out of place.
 						const [heard, sung] = [word.match(VOWEL) ?? [], line.match(VOWEL) ?? []];
 						if (heard.length !== sung.length || heard.filter((v, k) => v === sung[k]).length < VOWELS_KEPT * sung.length) continue;

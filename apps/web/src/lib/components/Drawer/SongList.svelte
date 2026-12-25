@@ -6,6 +6,7 @@
 	 * Where the browser gives Ilya no library, there is room for one song, so New song and Delete are not drawn and the list says why (`closed`).
 	 * Delete is also withheld from the last song, because there would be none to open.
 	 */
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import { tick } from 'svelte';
 	import { fillSlots } from '$lib/phrasing';
 	import Ru from '$lib/components/Ru.svelte';
@@ -23,6 +24,8 @@
 		error: string | null;
 		/** What a row says when its record could not be read, and when a newer Ilya wrote it. */
 		unreadable: string;
+		/** The same, under a song that is not the open one: Export this song exports the open one. */
+		notes: readonly string[];
 		newerIlya: string;
 		language: Language;
 		onopen: (id: string) => void;
@@ -38,6 +41,7 @@
 		closed,
 		error,
 		unreadable,
+		notes,
 		newerIlya,
 		language,
 		onopen,
@@ -133,12 +137,12 @@
 				{/if}
 			</li>
 			{#if song.readFailure}
-				<!-- A record that cannot be read is never overwritten and never deleted by Ilya, so the row stays and says what is wrong, in a whole
+				<!-- Ilya never saves over a record it cannot read and never deletes it (an import of a good copy takes its place), so the row stays and says what is wrong, in a whole
 				     sentence, because its last clause is how to save the song. Deleting it stays the singer's own choice. -->
 				<li class="song-note-row">
-					<p class="song-note">{song.readFailure === 'newer-schema' ? newerIlya : song.readFailure === 'read-failed' ? t('song.readFailed', language) : unreadable}</p>
+					<p class="song-note"><IlyaName text={song.readFailure === 'newer-schema' ? newerIlya : song.readFailure === 'read-failed' ? t('song.readFailed', language) : unreadable} /></p>
 					{#if song.readFailure === 'read-failed' && song.id === activeId}
-						<p class="song-note">{t('song.readFailed.open', language)}</p>
+						<p class="song-note"><IlyaName text={t('song.readFailed.open', language)} /></p>
 					{/if}
 				</li>
 			{/if}
@@ -146,12 +150,14 @@
 	</ul>
 
 	{#if closed}
-		<p class="song-note">{t('storage.libraryClosed', language)}</p>
+		<p class="song-note"><IlyaName text={t('storage.libraryClosed', language)} /></p>
 	{/if}
+
+	{#each notes as note}<p class="song-note"><IlyaName text={note} /></p>{/each}
 
 	{#if error}
 		<!-- No act on the library is silent. -->
-		<p class="song-error">{error}</p>
+		<p class="song-error"><IlyaName text={error} /></p>
 	{/if}
 
 	{#if plural}

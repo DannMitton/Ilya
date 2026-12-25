@@ -149,7 +149,7 @@
 </script>
 
 {#snippet choices(kind: 'chip' | 'menu')}
-	<p class="sentence">{t(clefUi.sentenceKey, language)}</p>
+	<p class="sentence">{clefUi.sentenceKeys.map((k) => t(k, language)).join(' ')}</p>
 	<div class="choices" role={kind === 'menu' ? 'menu' : 'group'} aria-label={t('upload.ask.clef', language)} tabindex="-1" onkeydown={arrows}>
 		{#each clefUi.menu.options as c (c)}
 			<button

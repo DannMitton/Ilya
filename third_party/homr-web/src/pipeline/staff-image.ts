@@ -259,6 +259,12 @@ function ensureSameNumberOfStaffsMain(
  * between two rows. So a row may lie inside one detected system, or be made
  * of whole detected systems (homr main's own case, a page where no brace was
  * found and every staff stands alone), and nothing else.
+ *
+ * 0.2.0-ilya.15: nor may the staffs trimmed from the top or the bottom of the
+ * page be part of a system whose other staffs are kept. A chorus of three over
+ * the piano, then a tenor over the piano twice (*Sadko*, the Song of the Indian
+ * Guest), repeats with a period of two once two chorus staffs are trimmed, and
+ * the third was read as the voice.
  */
 export function regroupingCutsASystem(
   multiStaffs: readonly MultiStaff[],
@@ -275,6 +281,11 @@ export function regroupingCutsASystem(
     }
   });
   const end = systemOf.length - core.backTrim;
+  const cuts = (at: number): boolean =>
+    at > 0 && at < systemOf.length && systemOf[at - 1] === systemOf[at];
+  if (cuts(core.frontTrim) || cuts(end)) {
+    return true;
+  }
   for (let start = core.frontTrim; start < end; start += core.period) {
     const stop = Math.min(start + core.period, end);
     const touched = new Set(systemOf.slice(start, stop));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { smallInside, smallInsideWords, stopInsideWord } from './underlay-capitals';
+import { noStopsInside, smallInside, smallInsideWords, stopInsideWord } from './underlay-capitals';
 
 const known = new Set(['долетает', 'каждой', 'душою', 'ночь', 'без', 'отъ', 'романс']);
 const isWord = (w: string) => known.has(w);
@@ -51,5 +51,19 @@ describe('stopInsideWord', () => {
 		expect(texts(stopInsideWord(row('мгно.', 'Ве-', 'нье;'), holds('мгновенье', 'мгно')))[0]).toBe('мгно.');
 		expect(texts(stopInsideWord(row('мгно.', 'Ве-', 'нье;'), holds('мгновенье', 'венье')))[0]).toBe('мгно.');
 		expect(texts(stopInsideWord(row('мгно.', 'Ве-', 'нье;'), holds('другое')))[0]).toBe('мгно.');
+	});
+});
+
+describe('noStopsInside', () => {
+	const word = (...texts: string[]) => ({ syllables: texts.map((text, note) => ({ note, text, syllabic: 'single' as const, sustained: false })) });
+	const read = (...texts: string[]) => noStopsInside([word(...texts)], (w) => ['луговая', 'звезды'].includes(w))[0].syllables.map((s) => s.text);
+
+	it('takes off a hyphen read as a stop inside a word the dictionary holds, and keeps the mark that ends it', () => {
+		expect(read('лу.', 'го', 'ва', 'я...')).toEqual(['лу', 'го', 'ва', 'я...']);
+		expect(read('звез', ':ды,')).toEqual(['звез', 'ды,']);
+	});
+
+	it('leaves a word the dictionary does not hold as it was read', () => {
+		expect(read('Се.', 'виль')).toEqual(['Се.', 'виль']);
 	});
 });

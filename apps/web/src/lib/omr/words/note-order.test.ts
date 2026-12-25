@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { inPrintedOrder } from './note-order';
+import type { NotePlace } from './underlay-seat';
 
 describe('the notes of a staff, in printed order', () => {
 	const at = (...xs: number[]) => inPrintedOrder(xs.map((x, id) => ({ id, x }) as never)).map((n) => n.x);
@@ -20,5 +21,21 @@ describe('the notes of a staff, in printed order', () => {
 		const xs = at(100, 200, 50, 300, 400);
 		expect([xs[0], xs[1], xs[3], xs[4]]).toEqual([100, 200, 300, 400]);
 		expect(xs[2]).toBe(250);
+	});
+
+	it('exchanges the places of two neighbours that came back the wrong way round', () => {
+		expect(at(1053, 1194, 1139, 1282)).toEqual([1053, 1139, 1194, 1282]);
+		expect(at(802, 848, 845, 921)).toEqual([802, 845, 848, 921]);
+		expect(at(2600, 3024, 2977)).toEqual([2600, 2977, 3024]);
+	});
+
+	it('puts a note far from its place halfway between its neighbours, and leaves a lone stray at the staff’s edge', () => {
+		expect(at(1245, 1762, 2092, 2248, 1751, 2822)).toEqual([1245, 1762, 2092, 2248, 2535, 2822]);
+		expect(at(100, 200, 300, 50)).toEqual([100, 200, 300, 50]);
+	});
+
+	it('leaves a second voice, which starts the bar again by right', () => {
+		const notes: NotePlace[] = [{ id: 0, x: 100, bar: 1 }, { id: 1, x: 200, bar: 1 }, { id: 2, x: 100, bar: 1, wouldSkip: 'voice2' }, { id: 4, x: 300, bar: 2 }];
+		expect(inPrintedOrder(notes)).toEqual(notes);
 	});
 });

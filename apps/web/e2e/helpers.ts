@@ -56,7 +56,8 @@ export async function expandStation(page: Page, label: string): Promise<void> {
 	// reads VOICE), and `exact: true` is case-sensitive, so match the whole name
 	// without regard to case.
 	// Lane 78: the blank pages carry INPUT and VOICE links (`[data-link]`), which share these names; the band's toggle is the other.
-	const button = page.getByRole('button', { name: new RegExp(`^${label}$`, 'i') }).and(page.locator(':not([data-link])'));
+	// IPA's toggle also says how many of its switches the song has changed.
+	const button = page.getByRole('button', { name: new RegExp(`^${label}(?: \\d+ of \\d+ changed)?$`, 'i') }).and(page.locator(':not([data-link])'));
 	const expanded = await button.getAttribute('aria-expanded');
 	if (expanded !== 'true') {
 		await button.click();
@@ -135,3 +136,22 @@ export async function showAsWritten(page: Page): Promise<void> {
 
 /** What the Loupe says is open: its bar, and the note or rest. */
 export const loupeTag = async (page: Page): Promise<string> => ((await page.locator('.loupe .loupe-tag').textContent()) ?? '').replace(/\s+/g, ' ').trim();
+
+/** Waits until the open song is stored with syllables under its notes: the words were transcribed, seated, and drawn before that. */
+export async function waitForSeats(page: Page): Promise<void> {
+	const seats = () =>
+		page.evaluate(async () => {
+			if (!(await indexedDB.databases()).some((d) => d.name === 'ilya-library')) return 0;
+			const db = await new Promise<IDBDatabase>((res) => {
+				const q = indexedDB.open('ilya-library');
+				q.onsuccess = () => res(q.result);
+			});
+			const songs = await new Promise<{ pairings?: Record<string, { kind: string }> }[]>((res) => {
+				const q = db.transaction('songs').objectStore('songs').getAll();
+				q.onsuccess = () => res(q.result);
+			});
+			db.close();
+			return songs.flatMap((s) => Object.values(s.pairings ?? {})).filter((p) => p.kind === 'syllable').length;
+		});
+	await expect.poll(seats, { timeout: 90_000 }).toBeGreaterThan(0);
+}

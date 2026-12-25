@@ -66,7 +66,8 @@ describe('one footer for all three tabs', () => {
 		expect(page.match(/<footer class="page-footer/g)).toHaveLength(1);
 		expect(page).toContain('--footer-accent: var(--rose);');
 		expect(insights).not.toContain('{#snippet apparatus()}');
-		expect(insights).toContain('notesBlock(methodLine');
+		expect(insights).toContain('noScoreBlocks(methodLine');
+		expect(insights).toContain('method: methodLine');
 		expect(insights).not.toContain('class="insights-foot"');
 	});
 

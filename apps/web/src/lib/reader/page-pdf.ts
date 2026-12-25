@@ -32,7 +32,8 @@
 
 import { messageOf } from '../error-message';
 import { pdfLines, type PdfTextItem } from './pdf-lines';
-import { greyscaleCanvasToPng } from './page-image';
+import { encodePng, greyscaleCanvasToPng, uprightSheet } from './page-image';
+import { showsMusic } from './page-orientation';
 import { undrawnFont } from './pdf-fonts-drawn';
 import { printedWords, type PrintedWord, type TextItemLike } from './printed-words';
 
@@ -159,6 +160,7 @@ interface OpenPdf {
  * unless `browserDraws` asks for the browser's own letters (`browserLetters`).
  * `fontExtraProperties`: the outlines stay in reach after the page is drawn, so `undrawnFont` can see that none is missing.
  * `stopAtErrors`, for a page that is drawn: one that pdf.js would leave half drawn, with a line in the console, is an error instead.
+ * `cMapUrl`: the character tables a PDF may name and not carry (`scripts/copy-pdfjs-wasm.mjs`); without them such a PDF is refused.
  * `useSystemFonts` is pdf.js's own default for a browser, which `disableFontFace` would turn off.
  */
 async function openPdf(bytes: Uint8Array, stopAtErrors: boolean, browserDraws = false): Promise<OpenPdf> {
@@ -172,7 +174,7 @@ async function openPdf(bytes: Uint8Array, stopAtErrors: boolean, browserDraws = 
 	const port = new Worker(new URL('./pdf-worker.ts', import.meta.url), { type: 'module' });
 	const lost = new Promise<never>((_, reject) => (port.onerror = (e) => reject(new Error(`the PDF worker did not load: ${e.message ?? ''}`))));
 	const worker = new pdfjs.PDFWorker({ port } as unknown as ConstructorParameters<Pdfjs['PDFWorker']>[0]); // its own types say `null`
-	const task = pdfjs.getDocument({ data: bytes, worker, wasmUrl: '/pdfjs-wasm/', disableFontFace: !browserDraws, fontExtraProperties: true, stopAtErrors, useSystemFonts: true });
+	const task = pdfjs.getDocument({ data: bytes, worker, wasmUrl: '/pdfjs-wasm/', cMapUrl: '/pdfjs-cmaps/', disableFontFace: !browserDraws, fontExtraProperties: true, stopAtErrors, useSystemFonts: true });
 	const end = () => {
 		worker.destroy();
 		port.terminate();
@@ -201,24 +203,42 @@ async function textItems(page: PdfPage): Promise<Awaited<ReturnType<PdfPage['get
 }
 
 /**
- * What a page holds beside its picture. `words`: its words as the PDF's own text, in the picture's pixels; none where the page holds a
- * picture or invisible text, or cannot say. `lettered`: letters of a font were drawn on it, which a scan with a hidden text layer has not.
+ * What was drawn on a page. `pictured`: a picture. `lettered`: letters of a font that can be seen, which a scan with a hidden text layer
+ * has not. `hidden`: such a layer. All false where the page cannot say.
  */
-async function textOnPage(pdfjs: Pdfjs, page: PdfPage, viewport: ReturnType<PdfPage['getViewport']>): Promise<{ words: PrintedWord[]; lettered: boolean }> {
-	let lettered = false;
+interface DrawnOnPage {
+	pictured: boolean;
+	lettered: boolean;
+	hidden: boolean;
+}
+
+async function drawnOnPage(pdfjs: Pdfjs, page: PdfPage): Promise<DrawnOnPage> {
 	try {
 		const { OPS } = pdfjs;
 		const ops = await page.getOperatorList();
 		const pictures = new Set<number>([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject, OPS.paintImageXObjectRepeat, OPS.paintImageMaskXObjectGroup, OPS.paintImageMaskXObjectRepeat, OPS.paintInlineImageXObjectGroup]);
 		const INVISIBLE = 3;
-		if (ops.fnArray.some((fn, i) => fn === OPS.setTextRenderingMode && ops.argsArray[i]?.[0] === INVISIBLE)) return { words: [], lettered };
-		lettered = ops.fnArray.some((fn) => fn === OPS.showText || fn === OPS.showSpacedText);
-		if (ops.fnArray.some((fn) => pictures.has(fn))) return { words: [], lettered };
+		const hidden = ops.fnArray.some((fn, i) => fn === OPS.setTextRenderingMode && ops.argsArray[i]?.[0] === INVISIBLE);
+		return {
+			pictured: ops.fnArray.some((fn) => pictures.has(fn)),
+			lettered: !hidden && ops.fnArray.some((fn) => fn === OPS.showText || fn === OPS.showSpacedText),
+			hidden,
+		};
+	} catch (err) {
+		console.info(`[omr] what the PDF's page holds was not read: ${messageOf(err)}`);
+		return { pictured: false, lettered: false, hidden: false };
+	}
+}
+
+/** The page's words as the PDF's own text, in the picture's pixels; none where the page holds a picture or invisible text, or cannot say. */
+async function textOnPage(page: PdfPage, viewport: ReturnType<PdfPage['getViewport']>, drawn: DrawnOnPage): Promise<PrintedWord[]> {
+	if (drawn.pictured || drawn.hidden) return [];
+	try {
 		const items = await textItems(page);
-		return { words: printedWords(items.filter((i) => 'str' in i) as TextItemLike[], (x, y) => viewport.convertToViewportPoint(x, y) as number[]), lettered };
+		return printedWords(items.filter((i) => 'str' in i) as TextItemLike[], (x, y) => viewport.convertToViewportPoint(x, y) as number[]);
 	} catch (err) {
 		console.info(`[omr] the PDF's own text was not read: ${messageOf(err)}`);
-		return { words: [], lettered };
+		return [];
 	}
 }
 
@@ -238,6 +258,10 @@ function sheetFor(page: PdfPage) {
 	ctx.fillStyle = '#FFFFFF';
 	ctx.fillRect(0, 0, canvas.width, canvas.height);
 	return { viewport, canvas, ctx };
+}
+
+function pixelsOf(sheet: OffscreenCanvas): ImageData {
+	return sheet.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, sheet.width, sheet.height);
 }
 
 /** The sheet's pixels, about 60 MB at 400 dpi, given back at once, so that a page drawn twice never holds two sheets. */
@@ -355,12 +379,17 @@ export async function rasterizePdf(
 				}
 				const undrawn = undrawnFont(page.commonObjs);
 				if (undrawn) throw new PdfSignsUndrawnError(`page ${n}: ${undrawn}`);
-				pages.push(await greyscaleCanvasToPng(canvas, ctx));
-				const stopHere = stop && (await stop(pages[pages.length - 1], n, () => ctx.getImageData(0, 0, canvas.width, canvas.height)));
-				giveBack(canvas);
+				const drawn = await drawnOnPage(pdfjs, page);
+				// A PDF made on a phone from photographs holds them as the camera had them, and the reader finds no music on a page that lies on
+				// its side. So a page that is a picture and nothing else, and shows music, is set upright, as a photograph dropped alone is.
+				const pictureOnly = drawn.pictured && !drawn.lettered;
+				const sheet = pictureOnly ? uprightSheet(canvas, ctx, showsMusic) : canvas;
+				pages.push(await (pictureOnly ? encodePng(sheet) : greyscaleCanvasToPng(canvas, ctx)));
+				const stopHere = stop && (await stop(pages[pages.length - 1], n, () => pixelsOf(sheet)));
+				giveBack(sheet);
 				if (forWords) {
-					const { words, lettered } = await textOnPage(pdfjs, page, viewport);
-					forWords(n, words, lettered ? await second.draw(n) : null);
+					const words = await textOnPage(page, viewport, drawn);
+					forWords(n, words, drawn.lettered ? await second.draw(n) : null);
 				}
 				if (stopHere) return pages;
 			} finally {

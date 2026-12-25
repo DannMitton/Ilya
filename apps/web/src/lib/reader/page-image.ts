@@ -183,17 +183,33 @@ export async function greyscaleCanvasToPng(
  * The turn is part of the ink, so every caller of `toGreyscalePng` (the read,
  * the band strip cut from the stored scan, the poem route) sees the same turned
  * page, and the page is only ever turned from its own pixels: the same photo
- * turns the same way every time. PDFs are not turned: a PDF page carries its
- * own rotation, which pdf.js applies.
+ * turns the same way every time. A PDF page that is a picture and nothing else
+ * is turned too (`page-pdf.ts`), after pdf.js has applied the page's own
+ * rotation. `isMusic`: a page of which it is false is left as it came.
  */
 async function uprightGreyscalePng(
 	canvas: OffscreenCanvas,
-	ctx: OffscreenCanvasRenderingContext2D
+	ctx: OffscreenCanvasRenderingContext2D,
+	isMusic: (page: PageOrientation) => boolean = () => true
 ): Promise<ArrayBuffer> {
-	const image = flattenToGrey(canvas, ctx);
-	const turn = detectPageOrientation(image.data, canvas.width, canvas.height);
-	if (turn.quarterTurns === 0) return encodePng(canvas);
-	return encodePng(turned(canvas, turn.quarterTurns));
+	return encodePng(uprightSheet(canvas, ctx, isMusic));
+}
+
+/** The canvas flattened to grey and set upright: the same canvas where the page already stands, a new one where it was turned, and then the old one is given back. */
+export function uprightSheet(canvas: OffscreenCanvas, ctx: OffscreenCanvasRenderingContext2D, isMusic: (page: PageOrientation) => boolean): OffscreenCanvas {
+	const turn = orientationOf(canvas, flattenToGrey(canvas, ctx));
+	return turn.quarterTurns === 0 || !isMusic(turn) ? canvas : turned(canvas, turn.quarterTurns);
+}
+
+/**
+ * Which way up the page is, judged at the size a photograph has. A PDF page is drawn larger, and its staff lines, averaged down from there,
+ * were too faint to count on a page that bends (IMG_6465 in a PDF: no staff found of the 9 found in the photograph).
+ */
+function orientationOf(canvas: OffscreenCanvas, image: ImageData): PageOrientation {
+	if (Math.max(canvas.width, canvas.height) <= INK_LONG_SIDE) return detectPageOrientation(image.data, canvas.width, canvas.height);
+	const small = pageCanvas(canvas, canvas.width, canvas.height);
+	const { width, height } = small.canvas;
+	return detectPageOrientation(small.ctx.getImageData(0, 0, width, height).data, width, height);
 }
 
 /**
@@ -227,7 +243,7 @@ function flattenToGrey(canvas: OffscreenCanvas, ctx: OffscreenCanvasRenderingCon
 	return image;
 }
 
-async function encodePng(canvas: OffscreenCanvas): Promise<ArrayBuffer> {
+export async function encodePng(canvas: OffscreenCanvas): Promise<ArrayBuffer> {
 	const blob = await canvas.convertToBlob({ type: 'image/png' });
 	return blob.arrayBuffer();
 }

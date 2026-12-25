@@ -44,6 +44,8 @@ export const cameWithoutLyrics = (score: IngestedScore): boolean => score.result
 export class SeatKeeper {
 	/** How many placements the last score had no note for. They are kept, and the singer is told. */
 	orphaned = $state(0);
+	/** The score that has just arrived lost them, and the singer has not closed that notice. */
+	newlyLost = $state(false);
 	/**
 	 * A score whose words filled Lyrics before the dictionary had loaded. Its syllables wait for that transcription, and are set only if the
 	 * same score is still open and Lyrics still holds its words.

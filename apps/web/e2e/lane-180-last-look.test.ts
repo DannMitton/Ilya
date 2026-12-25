@@ -64,7 +64,7 @@ test('a page of staves whose reader cannot load says so, and never lands in POEM
 	await page.goto('/');
 	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
 	await page.locator('input[type="file"].hidden-input').setInputFiles(path.resolve(process.cwd(), 'src/lib/reader/fixtures/staff-page.png'));
-	await expect(page.getByText('The score reader could not be loaded. Check your connection and try again.')).toBeVisible({ timeout: 180_000 });
+	await expect(page.getByText('Ilya can’t load its score reader. Please check your connection, then add the file again.')).toBeVisible({ timeout: 180_000 });
 	await expect(page.locator('textarea.text-input')).toHaveValue('');
 });
 

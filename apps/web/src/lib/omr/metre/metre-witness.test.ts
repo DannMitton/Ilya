@@ -44,6 +44,16 @@ describe('barOfWindow', () => {
 		expect(barOfWindow(bars, { ...seen(0, '4/4'), start: true })).toBe(0);
 		expect(barOfWindow(bars, { ...seen(0, '4/4'), start: false })).toBe(1);
 	});
+
+	it('gives a sign the bar it opens, though homr set that bar’s first note just before the bar line', () => {
+		const at = (...xs: number[]) => `<measure>${xs.map((x) => note(x)).join('')}</measure>`;
+		const sign: MetreSeen = { ...seen(0, '4/4'), x0: 200 };
+		expect(barOfWindow([at(120, 150), at(182, 240, 270), at(320, 350)], sign)).toBe(1);
+		// Too far before it, two notes before it, or a bar of that one note: the sign belongs to the next bar.
+		expect(barOfWindow([at(170, 240, 270), at(320, 350)], sign)).toBe(1);
+		expect(barOfWindow([at(182, 190, 270), at(320, 350)], sign)).toBe(1);
+		expect(barOfWindow([at(182), at(320, 350)], sign)).toBe(1);
+	});
 });
 
 describe('joinPages with what the reader saw', () => {

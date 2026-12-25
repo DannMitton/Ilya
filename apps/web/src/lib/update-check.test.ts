@@ -153,11 +153,11 @@ describe('the worker side of the probe, read from static/sw.js', () => {
 	});
 });
 
-describe('the offline-Refresh string, ratified by Dann 2026-10-21 13:56 and 13:57', () => {
+describe('the offline-Refresh string (built 2026-12-25, wording open to change)', () => {
 	it('reads as written in English', () => {
-		expect(t('update.offline', 'en')).toBe('The new version could not be loaded. Check your connection, then press Refresh again.');
+		expect(t('update.offline', 'en')).toBe('Ilya can’t load its new version. Please check your connection, then choose Refresh again.');
 	});
 	it('reads as written in French, with the typographic apostrophe', () => {
-		expect(t('update.offline', 'fr')).toBe('La nouvelle version n’a pas pu être chargée. Vérifiez votre connexion, puis appuyez de nouveau sur Actualiser.');
+		expect(t('update.offline', 'fr')).toBe('Ilya ne peut pas charger sa nouvelle version. Veuillez vérifier votre connexion, puis choisir Actualiser de nouveau.');
 	});
 });
