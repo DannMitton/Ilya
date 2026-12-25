@@ -26,7 +26,7 @@
 	 * moments here are the marks the score page draws.
 	 */
 	import { flushSync, tick, untrack } from 'svelte';
-	import { fillMarks } from '$lib/phrasing';
+	import { fill, fillMarks } from '$lib/phrasing';
 	import TitleHeader from '$lib/components/Paper/TitleHeader.svelte';
 	import RunningHeader from '$lib/components/Paper/RunningHeader.svelte';
 	import PageFooter from '$lib/components/Paper/PageFooter.svelte';
@@ -153,8 +153,6 @@
 	}: Props = $props();
 
 	const T = (key: string) => t(key, language);
-	const fill = (s: string, vars: Record<string, string | number>) =>
-		Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
 
 	const dims = $derived(PAGE_SIZES[pageSize]);
 
