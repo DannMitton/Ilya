@@ -103,8 +103,8 @@ function prefixBoundaryAtStart(w: string): PrefixBoundary | null {
     }
   }
   const stop = STOP_PREFIXES.find((p) => w.startsWith(p));
-  const vzs = VZS_PREFIXES.find((p) => w.startsWith(p));
-  if (stop && (!vzs || stop.length >= vzs.length)) return { kind: 'stop', prefix: stop, end: stop.length - 1 };
+  if (stop) return { kind: 'stop', prefix: stop, end: stop.length - 1 };
+  const vzs = VZS_PREFIXES.find((p) => w.startsWith(p)); // no word begins with one of each list
   if (vzs) return { kind: 'vzs', prefix: vzs, end: vzs.length - 1 };
   return null;
 }
