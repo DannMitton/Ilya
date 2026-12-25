@@ -20,6 +20,13 @@ describe('a word printed over a page turn', () => {
 		expect(turnsThePage(null, page('вой'))).toBe(false);
 	});
 
+	it('ends with the page where the word is whole and the two together are none: the line over the edge was an extender', () => {
+		const isWord = (w: string) => ['жизнь', 'мою', 'пере', 'перелётный'].includes(w);
+		expect(turnsThePage(page('жизнь-'), page('мо-', 'ю'), isWord)).toBe(false);
+		expect(turnsThePage(page('пе-', 'ре-'), page('лёт-', 'ный'), isWord)).toBe(true);
+		expect(turnsThePage(page('ро-', 'ко-'), page('вой'), isWord)).toBe(true);
+	});
+
 	it('is one word in the song: its first page opens it, and its last closes it', () => {
 		expect(syllabics(overTheTurn(page('лый', 'ро-', 'ко-').words, false, true))).toEqual([['лый:single'], ['ро:begin', 'ко:middle']]);
 		expect(syllabics(overTheTurn(page('вой', 'те-', 'бя').words, true, false))).toEqual([['вой:end'], ['те:begin', 'бя:end']]);

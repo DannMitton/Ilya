@@ -89,7 +89,7 @@ const whyOf = (why: string | null): SystemWhy => (why === null ? null : why === 
  * @param scanPages the 0-based page of the stored scan each of `xmls` came from (a cover left out of the song makes them differ
  * from the pages' own order); absent, the pages' own order.
  */
-export function applyUnderlay(read: readonly string[], pages: readonly (UnderlayPage | null)[], scanPages?: readonly number[]): SongUnderlay {
+export function applyUnderlay(read: readonly string[], pages: readonly (UnderlayPage | null)[], scanPages?: readonly number[], isWord?: (word: string) => boolean): SongUnderlay {
 	// The printed naturals homr missed on a photograph are written first, whether or not the page's words are.
 	const xmls = read.map((xml, i) => writeNaturals(xml, pages[i]?.naturals ?? []));
 	const unseated = pages.reduce((n, p) => n + (p?.stats.unseated ?? 0), 0);
@@ -137,7 +137,7 @@ export function applyUnderlay(read: readonly string[], pages: readonly (Underlay
 	let lyrics = 0;
 	let weighted = 0;
 	// Page `i`'s last word goes on as page `i + 1`'s first: one word of the song, counted once.
-	const turns = pages.map((page, i) => !alone[i] && !alone[i + 1] && turnsThePage(page, pages[i + 1]));
+	const turns = pages.map((page, i) => !alone[i] && !alone[i + 1] && turnsThePage(page, pages[i + 1], isWord));
 	pages.forEach((page, i) => {
 		if (!page || alone[i]) return;
 		if (turns[i - 1]) {
