@@ -35,7 +35,7 @@ node scripts/alpha-gate/alpha-gate.mjs status
 ```
 
 - The script runs the tests itself. A typed claim cannot replace a run.
-- Stop any running copy of the app first. If something already answers on port 5173, the run is refused, because the tests would check that copy instead.
+- Stop any running copy of the app first. If something already answers on port 5173, the run is refused at once, before any build, because the tests would check that copy instead.
 - `run browser` makes a production build first, because one test serves it. The build downloads the score reader's models.
 - Tests that were skipped are named in the record and at every push.
 - The record must be in `~/.ilya-alpha-gate`. Setting `ALPHA_GATE_STORE` puts it elsewhere for a trial, and a push does not read it there. `status` says so.

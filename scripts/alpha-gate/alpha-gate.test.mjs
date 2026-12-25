@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -196,9 +196,15 @@ test('a run is refused while another server answers on the app port', async () =
 		const error = await new Promise((done) => server.once('error', done).listen(5173, host, () => done(null)));
 		if (error?.code === 'EAFNOSUPPORT' || error?.code === 'EADDRNOTAVAIL') continue; // This computer has no IPv6.
 		assert.equal(error, null);
-		refused(gate('run', 'browser'), /Something already answers on localhost:5173/);
-		refused(gate('run', 'phone'), /Something already answers/);
-		await new Promise((closed) => server.close(closed));
+		try {
+			refused(gate('run', 'browser'), /Something already answers on localhost:5173/);
+			refused(gate('run', 'phone'), /Something already answers/);
+			refused(gate('run', 'data'), /Something already answers/);
+			assert.equal(existsSync(join(env.HOME, 'pnpm.log')), false, 'the port is checked before anything is built or run');
+			assert.equal(existsSync(join(env.HOME, '.ilya-alpha-gate')), false, 'a refused run leaves no record folder');
+		} finally {
+			await new Promise((closed) => server.close(closed));
+		}
 	}
 	gate('run', 'browser');
 	assert.match(gate('status').text, /browser: 2 tests, 0 failing/);
@@ -207,6 +213,10 @@ test('a run is refused while another server answers on the app port', async () =
 test('the browser suite builds this code first, and a failed build is refused', () => {
 	env.FAIL_UNIT = 'build';
 	refused(gate('run', 'browser'), /production build failed/);
+	delete env.FAIL_UNIT;
+	env.BREAK_RUN = '1';
+	refused(gate('run', 'browser'), /left no report/);
+	assert.equal(existsSync(join(env.HOME, '.ilya-alpha-gate')), false, 'a run that records nothing leaves no folder');
 });
 
 test('a skipped test is named, and skipping does not clear a failure', () => {

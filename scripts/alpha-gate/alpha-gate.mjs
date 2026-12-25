@@ -160,8 +160,13 @@ function buildApp() {
 	if (spawnSync('pnpm', ['--filter', '@ilya/web', 'build'], { stdio: 'inherit' }).status !== 0) refuse('The production build failed, so nothing is recorded.');
 }
 
-async function runBrowser(name, onlyFiles) {
+async function needFreePort() {
 	if (await portInUse(APP_PORT)) refuse(`Something already answers on localhost:${APP_PORT}, and the tests would check that instead of this code. Stop it, then run again.`);
+}
+
+async function runBrowser(name, onlyFiles) {
+	// Asked again here, because the build and the unit gates before this take minutes.
+	await needFreePort();
 	const output = join(tmpdir(), `alpha-gate-${process.pid}.json`);
 	const args = ['--filter', '@ilya/web', 'exec', 'playwright', 'test', `--project=${BROWSER_SUITES[name]}`, '--reporter=list,json', '--retries=0', ...onlyFiles];
 	console.log(`\n── ${name}: pnpm ${args.join(' ')}`);
@@ -236,6 +241,7 @@ async function runData(print) {
 async function commandRun([name, ...files]) {
 	if (!['units', 'data'].includes(name) && !(name in BROWSER_SUITES)) refuse('Use: run units | run browser [test files] | run phone [test files] | run data');
 	const print = cleanFingerprint();
+	if (name !== 'units') await needFreePort();
 	let results;
 	if (name === 'units') {
 		results = { units: { gates: runUnits() } };
