@@ -10,28 +10,19 @@
  *      never audio.
  */
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sourceFiles } from '../source-files.support';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const LIB = join(HERE, '..');
-
-function sources(dir: string): string[] {
-	const out: string[] = [];
-	for (const name of readdirSync(dir)) {
-		const p = join(dir, name);
-		if (statSync(p).isDirectory()) out.push(...sources(p));
-		else if ((name.endsWith('.ts') || name.endsWith('.svelte')) && !name.endsWith('.test.ts')) out.push(p);
-	}
-	return out;
-}
 
 /** What can send a byte off the device from a page, or load code that could. */
 export const NETWORK = ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'RTCPeerConnection', 'FormData', 'importScripts', 'serviceWorker', 'new Worker', 'import('];
 
 describe('the sound stays on this device', () => {
-	const files = [...sources(join(LIB, 'voice')), ...sources(join(LIB, 'components', 'Drawer'))];
+	const files = [...sourceFiles(join(LIB, 'voice')), ...sourceFiles(join(LIB, 'components', 'Drawer'))];
 
 	it('reads the two folders (a sanity check on the walk)', () => {
 		const names = files.map((f) => relative(LIB, f));

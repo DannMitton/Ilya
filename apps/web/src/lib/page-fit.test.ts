@@ -24,6 +24,7 @@ import {
 	type PieceMetrics,
 } from './page-fit';
 import type { LineData, WordStackData } from './types';
+import { withoutComments } from './source-files.support';
 
 const word = (lineIndex: number, wordIndex: number, extra: Partial<WordStackData> = {}): WordStackData =>
 	({ cyrillic: 'слово', cleanWord: 'слово', lineIndex, wordIndex, isProclitic: false, ...extra }) as unknown as WordStackData;
@@ -349,7 +350,7 @@ describe('the pages take the fit from the measurement, not from constants (a gua
 
 	it('Paper reserves the footer from one measurement over the whole document, with no floor: the plain footer measured stands in until it reports (lane 80)', () => {
 		expect(paper).toContain('footerMeasured || FOOTER_FALLBACK');
-		expect(paper.replace(/\/\*[\s\S]*?\*\//g, '')).not.toContain('FOOTER_MAX_HEIGHT');
+		expect(withoutComments(paper)).not.toContain('FOOTER_MAX_HEIGHT');
 		expect(paper).toContain('buildProvenanceLegend(lines, language, spotReconstitution, false, glossOverrides)');
 		expect(paper).toContain('richterCredit={wholeCredit}');
 		expect(paper).toContain('MAX_MEASURE_CYCLES');

@@ -3,12 +3,11 @@
  * go stale: ten of them had. The files named here still hold some, because other work was open in them when this was written; the list
  * only shrinks.
  */
-import { readFileSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { filesUnder, SRC } from './source-files.support';
 
-const SRC = fileURLToPath(new URL('..', import.meta.url));
 const css = readFileSync(join(SRC, 'app.css'), 'utf8');
 const root = css.slice(css.indexOf(':root'), css.indexOf('\n}', css.indexOf(':root')));
 const names = new Set([...root.matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
@@ -34,12 +33,12 @@ const OWED = [
 	'routes/+page.svelte',
 ];
 
-const files = (readdirSync(SRC, { recursive: true }) as string[]).filter((f) => /\.(svelte|css)$/.test(f));
+const files = filesUnder(SRC).filter((f) => /\.(svelte|css)$/.test(f));
 
 describe('colour names', () => {
 	it('carry no second value beside a name app.css defines', () => {
 		expect(names.size).toBeGreaterThan(20);
-		const copies = files.filter((f) => [...readFileSync(join(SRC, f), 'utf8').matchAll(/var\((--[\w-]+),\s*#[0-9a-fA-F]{3,8}\)/g)].some((m) => names.has(m[1])));
-		expect(copies.map((f) => f.split('\\').join('/')).filter((f) => !OWED.includes(f))).toEqual([]);
+		const copies = files.filter((f) => [...readFileSync(f, 'utf8').matchAll(/var\((--[\w-]+),\s*#[0-9a-fA-F]{3,8}\)/g)].some((m) => names.has(m[1])));
+		expect(copies.map((f) => relative(SRC, f)).filter((f) => !OWED.includes(f))).toEqual([]);
 	});
 });

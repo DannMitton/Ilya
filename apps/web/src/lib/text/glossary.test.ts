@@ -11,6 +11,7 @@ import { glossFor, glossToWrite, resolvedGlosses, type GlossEdit } from './gloss
 import { resetWord } from '$lib/word-reset';
 import { fieldsFromRecord, recordFromFields } from '$lib/library/library';
 import { emptySongRecord } from '$lib/library/types';
+import { withoutComments } from '../source-files.support';
 
 /** A `Storage` stand-in, with a way to refuse. */
 function fakeStorage(refuse?: DOMException | Error) {
@@ -161,7 +162,7 @@ describe('the glossary is the device\'s and no song\'s', () => {
 	it('is written to localStorage only: the two modules name no network call', () => {
 		const NETWORK = /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|navigator\.share)\b\s*\(|new\s+(XMLHttpRequest|WebSocket|EventSource)\b|\bimportScripts\b|indexedDB|sessionStorage|document\.cookie/;
 		for (const file of ['glossary.ts', 'glossary.svelte.ts']) {
-			const code = readFileSync(join(__dirname, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+			const code = withoutComments(readFileSync(join(__dirname, file), 'utf8'));
 			expect(code).not.toMatch(NETWORK);
 		}
 	});

@@ -5,8 +5,7 @@
  * The ruling: Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1273`.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 import { VOWELS } from '$lib/voice/engine/types';
 import { resolveVowelValues } from '$lib/voice/engine/resolve-values';
@@ -18,6 +17,7 @@ import { usableReadingCount } from '$lib/voice/profileStore';
 import { isSung } from '$lib/voice/engine/sung';
 import { buildVoiceProfileSnapshot } from './analyze-score-adapter';
 import { SETS, TYPES, f, pick } from './adapter-grid';
+import { sourceFiles, withoutComments } from '../source-files.support';
 
 type Profile = Partial<Record<Vowel, CalibratedFormant>>;
 const clone = (p: Profile): Profile => JSON.parse(JSON.stringify(p));
@@ -110,12 +110,8 @@ describe('one test of "sung"', () => {
 		expect(finishEarlyState(p, 'bass').remaining).toContain('i');
 	});
 	it('no source file but the predicate tests the verdict to decide use: `isUsable` is gone, and so is the `implausible` list', () => {
-		const files: string[] = [];
-		const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) { if (n !== 'node_modules') walk(p); } else if (/\.(ts|svelte)$/.test(n) && !/\.test\.ts$/.test(n)) files.push(p); } };
-		walk(join(__dirname, '..'));
-		walk(join(__dirname, '../../routes'));
-		for (const p of files) {
-			const src = readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+		for (const p of sourceFiles()) {
+			const src = withoutComments(readFileSync(p, 'utf8'));
 			expect(src, p).not.toMatch(/\bisUsable\b/);
 			expect(src, p).not.toMatch(/reason:\s*'implausible'/);
 		}
