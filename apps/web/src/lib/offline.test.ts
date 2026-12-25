@@ -21,8 +21,9 @@ describe('partMissing', () => {
 describe('pdfReaderMissing', () => {
 	const WORKER = '/_app/immutable/workers/pdf-worker-a1.js';
 	const DECODER = '/pdfjs-wasm/jbig2.wasm';
+	const TABLE = '/pdfjs-cmaps/UniGB-UCS2-H.bcmap';
 	const browser = (onLine: boolean, kept: string[] | null) => {
-		const list = { files: { [WORKER]: '1', [DECODER]: '2', '/heif/libheif.wasm': '3' } };
+		const list = { files: { [WORKER]: '1', [DECODER]: '2', [TABLE]: '4', '/heif/libheif.wasm': '3' } };
 		vi.stubGlobal('navigator', { onLine });
 		vi.stubGlobal('caches', {
 			match: async (url: string) => (kept && (url === '/offline-files.json' || kept.includes(url)) ? new Response(JSON.stringify(list)) : undefined),
@@ -31,10 +32,11 @@ describe('pdfReaderMissing', () => {
 	afterEach(() => vi.unstubAllGlobals());
 
 	it.each([
-		['the worker is not kept', false, [DECODER], true],
-		['a picture decoder is not kept', false, [WORKER], true],
+		['the worker is not kept', false, [DECODER, TABLE], true],
+		['a picture decoder is not kept', false, [WORKER, TABLE], true],
+		['a character table is not kept', false, [WORKER, DECODER], true],
 		['nothing is kept', false, null, true],
-		['all of it is kept, though another part is not', false, [WORKER, DECODER], false],
+		['all of it is kept, though another part is not', false, [WORKER, DECODER, TABLE], false],
 		['there is a connection', true, null, false],
 	] as const)('%s', async (_, onLine, kept, missing) => {
 		browser(onLine, kept && [...kept]);

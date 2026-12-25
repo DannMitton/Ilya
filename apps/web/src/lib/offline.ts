@@ -17,8 +17,8 @@ export function partMissing(err: unknown): boolean {
 /** The browser says there is no connection. False proves nothing: a connected device can still reach no host. */
 export const isOffline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
 
-/** pdf.js's worker, and the picture decoders it fetches (`page-pdf.ts`). */
-const PDF_READER = /^\/pdfjs-wasm\/.*\.(wasm|js)$|\/workers\/pdf-worker-/;
+/** pdf.js's worker, and the picture decoders and character tables it fetches (`page-pdf.ts`). */
+const PDF_READER = /^\/pdfjs-wasm\/.*\.(wasm|js)$|^\/pdfjs-cmaps\/|\/workers\/pdf-worker-/;
 
 /**
  * True where a PDF failed because Ilya's PDF reader is not all here, offline before the worker has kept it. The failure cannot say so: a
