@@ -126,7 +126,7 @@ export interface RunsOut {
  * The maximal runs of sung notes that need a word and have none, between the notes that carry one. A note needs a word where
  * it is not a continuation (a tie into it, or a melisma decision, which is how a scan's extender and a passed slur gate reach
  * the typed path) and no decision of the singer's is on it. A decided-empty note, and a syllable the map cannot place, end a run
- * with an unanchored side (`NaN`), so the join offers and fills nothing there.
+ * with an unanchored side (`null`), so the join offers and fills nothing there.
  *
  * The run's counts: the notes that need a word, and the same less those under a printed slur (amendment 8; the slur gate passes
  * only when the counts agree, so the join tests both). A run in a bar the banner lists is an unread system.
@@ -135,9 +135,9 @@ export function buildRuns(events: readonly RunEvent[], pairings: PairingMap, tok
 	const slurred = slurContinuationIds(events as Parameters<typeof slurContinuationIds>[0]);
 	const runs: JoinRun[] = [];
 	let unmapped = 0;
-	let after: number = -1;
+	let after: number | null = -1;
 	let current: RunEvent[] = [];
-	const close = (before: number): void => {
+	const close = (before: number | null): void => {
 		if (current.length === 0) return;
 		const bars = current.map((e) => e.measureIndex + 1);
 		const first: [number, number] = [Math.min(...bars), Math.max(...bars)];
@@ -164,12 +164,12 @@ export function buildRuns(events: readonly RunEvent[], pairings: PairingMap, tok
 		if (p.kind === 'syllable') {
 			const token = tokenOf.get(`${p.origin.lineIndex}:${p.origin.wordIndex}`);
 			if (token === undefined) unmapped++;
-			close(token ?? Number.NaN);
-			after = token ?? Number.NaN;
+			close(token ?? null);
+			after = token ?? null;
 		} else {
 			// A decided-empty note is the singer's: a run cannot cross it, and neither side is a word.
-			close(Number.NaN);
-			after = Number.NaN;
+			close(null);
+			after = null;
 		}
 	}
 	close(tokenCount);

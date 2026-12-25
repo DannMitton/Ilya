@@ -159,6 +159,8 @@ export class PoemJoin {
 		const isWord = deps.isWord ?? joinIsWord;
 		const pieces = joinPieces({ lyrics, poem, by, slotsOf });
 		const place = (index: readonly number[], text: string) => (token: number): number => index[token] ?? (token < 0 ? token : token - index.length + tokenize(text).length);
+		const runsMoved = (to: (token: number) => number): JoinRun[] =>
+			runs.runs.map((r) => ({ ...r, afterWord: r.afterWord === null ? null : to(r.afterWord), beforeWord: r.beforeWord === null ? null : to(r.beforeWord) }));
 		const fromPieces = place(pieces.newIndex, pieces.text);
 		const whole = new Map(pieces.joined.map((j) => [j.token, j]));
 		const printed = new Map(pieces.newIndex.map((to, from) => [to, from]));
@@ -168,7 +170,7 @@ export class PoemJoin {
 			by: (i) => (whole.has(i) ? 'poem' : by(printed.get(i) ?? i)),
 			slotsOf,
 			isWord,
-			runs: runs.runs.map((r) => ({ ...r, afterWord: fromPieces(r.afterWord), beforeWord: fromPieces(r.beforeWord) })),
+			runs: runsMoved(fromPieces),
 		});
 		// Both passes as one: the joined words of the first moved to where the second left them.
 		const pieced = {
@@ -185,7 +187,7 @@ export class PoemJoin {
 			by: (i) => (rejoined.has(i) ? 'poem' : by(oldIndex.get(i) ?? i)),
 			slotsOf,
 			isWord,
-			runs: runs.runs.map((r) => ({ ...r, afterWord: moved(r.afterWord), beforeWord: moved(r.beforeWord) })),
+			runs: runsMoved(moved),
 		};
 		const plan = planJoin(input);
 		// Each joined word is one more repair: it is written, marked, counted, and reverted as they are.
@@ -290,13 +292,13 @@ export class PoemJoin {
 	 * both words, with the poem words between them (`poemFrom .. poemTo`). Null where there is none, or the Lyrics have changed
 	 * since the plan (the join runs again after the pause and makes a new one).
 	 */
-	fillable(songId: string, lyrics: string, bar: number): { run: JoinRun; poemFrom: number; poemTo: number } | null {
+	fillable(songId: string, lyrics: string, bar: number): { run: JoinRun; afterWord: number; poemFrom: number; poemTo: number } | null {
 		const plan = this.#plan;
 		if (!plan || plan.songId !== songId || plan.lyrics !== lyrics) return null;
 		for (const p of plan.result.proposals) {
 			if (p.kind !== 'offer' || !p.run || p.poemFrom === undefined || p.poemTo === undefined || p.why === 'no-poem' || p.why === 'vowel') continue;
 			const run = plan.input.runs?.find((r) => r.id === p.run);
-			if (run && bar >= run.bars[0] && bar <= run.bars[1] && !Number.isNaN(run.afterWord) && !Number.isNaN(run.beforeWord)) return { run, poemFrom: p.poemFrom, poemTo: p.poemTo };
+			if (run && bar >= run.bars[0] && bar <= run.bars[1] && run.afterWord !== null && run.beforeWord !== null) return { run, afterWord: run.afterWord, poemFrom: p.poemFrom, poemTo: p.poemTo };
 		}
 		return null;
 	}
@@ -320,13 +322,13 @@ export class PoemJoin {
 		const can = this.fillable(doc.id, doc.inputText, bar);
 		const plan = this.#plan;
 		if (!can || !plan || doc.readOnly) return false;
-		const result: JoinResult = { ...plan.result, proposals: [{ kind: 'fill', run: can.run.id, afterWord: can.run.afterWord, poemFrom: can.poemFrom, poemTo: can.poemTo, slots: 0 }] };
+		const result: JoinResult = { ...plan.result, proposals: [{ kind: 'fill', run: can.run.id, afterWord: can.afterWord, poemFrom: can.poemFrom, poemTo: can.poemTo, slots: 0 }] };
 		const applied = applyProposals(plan.input, result);
 		if (applied.text === doc.inputText || applied.written.length === 0) return false;
 		const slots = (deps.slotsOf ?? slotsFor)(Array.from({ length: can.poemTo - can.poemFrom + 1 }, (_, k) => plan.result.comparison!.poem[can.poemFrom + k]).filter((t) => t.folded !== '').map((t) => plan.input.poem.slice(t.start, t.end))).length;
 		const marked = tokensIn(applied.text, applied.written);
 		const earlier = this.#current(doc.id, doc.inputText);
-		const shifted = (earlier?.marks ?? []).map((m) => ({ ...m, token: m.token > can.run.afterWord ? m.token + marked.length : m.token }));
+		const shifted = (earlier?.marks ?? []).map((m) => ({ ...m, token: m.token > can.afterWord ? m.token + marked.length : m.token }));
 		this.#applied = {
 			songId: doc.id,
 			before: earlier?.before ?? doc.inputText,

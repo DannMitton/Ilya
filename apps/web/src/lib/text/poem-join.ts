@@ -61,10 +61,10 @@ export interface SlotLike {
 export interface JoinRun {
 	id: string;
 	kind: 'blank' | 'unread';
-	/** The LYRICS word (token index, as `comparePoem` numbers them) the run follows; -1 at the song's start. */
-	afterWord: number;
-	/** The LYRICS word the run precedes; the number of LYRICS tokens at the song's end. */
-	beforeWord: number;
+	/** The LYRICS word (token index, as `comparePoem` numbers them) the run follows; -1 at the song's start; null where no word anchors that side. */
+	afterWord: number | null;
+	/** The LYRICS word the run precedes; the number of LYRICS tokens at the song's end; null where no word anchors that side. */
+	beforeWord: number | null;
 	/** The counts of notes that need a word: a blank run has one; an unread system two (ties alone, ties with the slur). */
 	needs: number[];
 	bars: readonly [number, number];
@@ -272,16 +272,17 @@ export function planJoin(input: JoinInput): JoinResult {
 
 	// The runs: a stretch of notes with no word, between two aligned words.
 	for (const run of input.runs ?? []) {
-		const a = run.afterWord < 0 ? { poem: -1 } : result.aligned.get(run.afterWord);
-		const b = run.beforeWord >= cmp.lyrics.length ? { poem: cmp.poem.length } : result.aligned.get(run.beforeWord);
+		const { afterWord, beforeWord } = run;
+		const a = afterWord === null ? undefined : afterWord < 0 ? { poem: -1 } : result.aligned.get(afterWord);
+		const b = beforeWord === null ? undefined : beforeWord >= cmp.lyrics.length ? { poem: cmp.poem.length } : result.aligned.get(beforeWord);
 		const offer = (why: OfferWhy, extra: { poemFrom?: number; poemTo?: number } = {}): void => {
 			result.proposals.push({ kind: 'offer', lyricsToken: null, poemToken: null, run: run.id, why, ...extra });
 		};
-		if (run.afterWord >= 0 && run.afterWord === run.beforeWord) {
+		if (afterWord !== null && afterWord >= 0 && afterWord === beforeWord) {
 			offer('inside-word');
 			continue;
 		}
-		if (!a || !b) {
+		if (afterWord === null || !a || !b) {
 			offer('unanchored');
 			continue;
 		}
@@ -303,7 +304,7 @@ export function planJoin(input: JoinInput): JoinResult {
 		else if (!ok || count === 0) {
 			result.dropped.fill++;
 			offer('vowel', { poemFrom: from, poemTo: to });
-		} else result.proposals.push({ kind: 'fill', run: run.id, afterWord: run.afterWord, poemFrom: from, poemTo: to, slots: count });
+		} else result.proposals.push({ kind: 'fill', run: run.id, afterWord, poemFrom: from, poemTo: to, slots: count });
 	}
 	return result;
 }
@@ -427,7 +428,7 @@ export function mendStretches(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 
 	const bounds: [number, number][] = [[-1, -1], ...cmp.pairs, [cmp.lyrics.length, cmp.poem.length]];
 	/** A run of notes with no word that ends inside the stretch, or on its one word: the notes would no longer be where they were. */
 	const cutsRun = (from: number, to: number): boolean =>
-		(input.runs ?? []).some((r) => (r.afterWord >= from && r.beforeWord <= to) || (from === to && (r.afterWord === from || r.beforeWord === from)));
+		(input.runs ?? []).some((r) => (r.afterWord !== null && r.beforeWord !== null && r.afterWord >= from && r.beforeWord <= to) || (from === to && (r.afterWord === from || r.beforeWord === from)));
 
 	type Mend = { from: number; to: number; first: number; last: number; far: number };
 	const best = (l: number[], p: number[]): Mend | null => {

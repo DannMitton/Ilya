@@ -67,14 +67,14 @@ describe('buildRuns', () => {
 	it('ends a run at a note the singer decided empty, with no word to anchor on that side', () => {
 		const pairings: PairingMap = { a: syl(0, 0), c: { kind: 'empty' }, e: syl(0, 2) };
 		const { runs } = buildRuns(evs('a', 'b', 'c', 'd', 'e'), pairings, map, [], 3);
-		expect(runs.map((r) => [Number.isNaN(r.afterWord) ? 'nan' : r.afterWord, Number.isNaN(r.beforeWord) ? 'nan' : r.beforeWord])).toEqual([[0, 'nan'], ['nan', 2]]);
+		expect(runs.map((r) => [r.afterWord, r.beforeWord])).toEqual([[0, null], [null, 2]]);
 	});
 
 	it('counts a syllable the map cannot place, and anchors its neighbours nowhere', () => {
 		const { runs, unmapped } = buildRuns(evs('a', 'b'), { a: syl(5, 5) }, map, [], 3);
 		expect(unmapped).toBe(1);
 		expect(runs).toHaveLength(1);
-		expect(Number.isNaN(runs[0].afterWord)).toBe(true);
+		expect(runs[0].afterWord).toBeNull();
 	});
 
 	it('gives a run two counts where a slur crosses it (amendment 8), and one where none does', () => {
