@@ -13,11 +13,11 @@ import { buildSlotQueue, syllableTargetIds } from '$lib/score/pairings';
 import { reseatByDiff } from '$lib/score/reseat';
 import { seatScoreWords } from '$lib/score/score-seat';
 import { seatedTextDiff } from '$lib/score/seated-text';
-import { loadRealData } from '$lib/syntactic-break.support';
 import { lyricsOnLeave, tidyBreaks } from './break-tidy';
 import { BREAK_MARK } from './break-text';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
-beforeAll(loadRealData, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const NB = ' ';
 

@@ -3,23 +3,14 @@
  * and join the word they govern, as из and под do when printed apart (Grayson p. 334). Entries: `cliticData` in
  * packages/phonology/src/engine.ts, keyed as `cleanWord` spells them, without the hyphen.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '@ilya/dictionary';
+import { setGlossDictionary } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
+import { loadShippedDictionary } from './shipped-dictionary.support';
 
-const DATA = join(__dirname, '../../static/data');
 
-beforeAll(() => {
-	const manifest = JSON.parse(readFileSync(join(DATA, 'dictionary-manifest.json'), 'utf8'));
-	const buf = readFileSync(join(DATA, manifest.compact.core.file));
-	const dict = compactDictionaryRecord(CompactDictionary.open(new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)));
-	setStressDictionary(dict);
-	setGlossDictionary(dict);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-});
+beforeAll(() => void loadShippedDictionary());
 afterAll(() => {
 	setStressDictionary({});
 	setGlossDictionary({});

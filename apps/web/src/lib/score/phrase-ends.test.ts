@@ -20,11 +20,12 @@ import { buildSlotQueue, firstPass } from './pairings';
 import { seatCliticFolds } from './clitic-seat';
 import { seatScoreWords } from './score-seat';
 import { musicPhraseEnds, phraseEndsKey, shouldRerunForPhraseEnds } from './phrase-ends';
-import { buildScore, inLines, loadFixture, loadRealDictionary, oneLine, rekeyToLines, SUNLESS, SUNLESS_LONE_V, TCHAIKOVSKY, type NoteSpec } from './row108.support';
+import { buildScore, inLines, loadFixture, oneLine, rekeyToLines, SUNLESS, SUNLESS_LONE_V, TCHAIKOVSKY, type NoteSpec } from './row108.support';
 import today from './phrase-ends.today.json';
 import type { WordStackData } from '$lib/types';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
-beforeAll(loadRealDictionary, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const words = (text: string, phraseEnds?: ReadonlyMap<string, boolean>): WordStackData[] =>
 	processText(text, { phraseEnds }).flatMap((l) => l.words);

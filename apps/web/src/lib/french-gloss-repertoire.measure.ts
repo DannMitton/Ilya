@@ -7,41 +7,10 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
-import { installHomographEntries } from '$lib/loader';
 import { resolveCardGloss } from '$lib/gloss-resolve';
 
 export const DATA_DIR = join(__dirname, '../../static/data');
-
-/** Loads the dictionary the manifest names, as the loader assembles it, and injects it. */
-export function loadRealDictionary(): Record<string, any> {
-	const manifest = JSON.parse(readFileSync(join(DATA_DIR, 'dictionary-manifest.json'), 'utf8'));
-	const dictionary: Record<string, any> = {};
-	for (const file of manifest.files)
-		for (const line of readFileSync(join(DATA_DIR, file), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			const [word, entry] = JSON.parse(line);
-			if (entry.e !== undefined || entry.f !== undefined) entry.g = { en: entry.e || '', fr: entry.f || '', ...(entry.t ? { t: 1 } : {}) };
-			dictionary[word] = entry;
-		}
-	for (const file of manifest.glossFiles)
-		for (const line of readFileSync(join(DATA_DIR, file), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			const [word, gloss] = JSON.parse(line);
-			const entry = dictionary[word];
-			if (!entry) continue;
-			if (gloss.E !== undefined) entry.E = gloss.E;
-			if (gloss.F !== undefined) entry.F = gloss.F;
-			if (gloss.T !== undefined) entry.T = gloss.T;
-		}
-	installHomographEntries(dictionary, JSON.parse(readFileSync(join(DATA_DIR, 'homographs.json'), 'utf8')));
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA_DIR, 'singer-supplement.json'), 'utf8')));
-	return dictionary;
-}
 
 export interface RepertoireGap {
 	word: string;

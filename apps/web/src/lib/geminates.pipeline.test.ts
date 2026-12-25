@@ -7,14 +7,14 @@
  * 2. The toggle is global (Dann, 2026-12-03 and 2026-12-16): doubled by default, a length mark when on, for EVERY long consonant.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
 import { applyOpenSyllabificationToLines, applySyllableOverride, reslicedSyllables } from '$lib/syllable-utils';
 import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/components/Paper/shown-ipa';
 import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 import type { SyllableOverride } from '$lib/types';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => loadWholeDictionary());
 
 const prefs = (geminate: boolean) => ({ reducedVowel: false, shcha: geminate, palatalNasal: false, geminate, reconstitution: false }) as any;
 /** The words the page shows for `text`, joined by a space; a vowelless clitic shows as its arrow. `drag` is a dragged division. */

@@ -5,33 +5,11 @@
  * injected, not the inference-mode fallback most of this app's other
  * tests run under.
  *
- * WHY A REAL DICTIONARY, LOADED HERE. Every other `apps/web` test calling
- * `processText` runs with no dictionary injected (grep
- * `setStressDictionary(` under `apps/web/src` outside this file and
- * `loader.ts`/`ocr-guard.ts` turns up nothing), which `reading-aid.test.ts`'s
- * own header says explicitly: those tests "hold whether or not the
- * dictionary is loaded". A stress/IPA approval with no dictionary would be
- * pinning the engine's bare-inference fallback, not the tool singers
- * actually use. The audit brief also asks for the loaded dictionary's
- * entry count IN the approved output "so a partial dictionary cannot pass
- * silently", which only means something if the real dictionary is loaded.
- *
- * WHY THIS FILE DOES NOT CALL `$lib/loader.ts`'s `loadDictionary`.
- * `loadDictionary` is browser-only: it calls `fetch()` against
- * `/data/...`, IndexedDB, and `requestIdleCallback`, none of which exist
- * under vitest's node environment (no server is running to serve
- * `/data/` either). No existing test in this repository calls it (same
- * grep as above). The dictionary FILES it would have fetched are
- * committed as static assets at `apps/web/static/data/` (real, ~47 MB
- * NDJSON shards, per `dictionary-manifest.json`), so this file reads them
- * directly off disk with `node:fs` and performs the same key mapping
- * `loadDictionary`'s private `mapSingleEntry` does (loader.ts:301-311:
- * compress `e`/`f` into a `g: {en, fr}` bilingual gloss), reproduced
- * inline below because `mapSingleEntry` is not exported. The lazy gloss
- * tier (full E/F glosses) and the homograph tier are NOT loaded: neither
- * feeds `GraysonEngine.lookupStress`'s stress result or `processText`'s
- * IPA, only the full-gloss and homograph-alternate display, which this
- * corpus does not exercise or assert on.
+ * WHY A REAL DICTIONARY. With none, this would pin the engine's bare
+ * inference, not the tool singers use. The dictionary's entry count is in
+ * the approved output, so a partial dictionary cannot pass silently. It
+ * comes from the committed shards (`shipped-dictionary.support.ts`),
+ * without the long glosses or the homographs: neither feeds the IPA.
  *
  * Timing: reading and parsing both dictionary shards (943,106 entries)
  * took 3.6s in a plain `node -e` measurement outside vitest (see the
@@ -63,41 +41,19 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement, softnessOfReason } from '@ilya/phonology';
+import { setStressDictionary, softnessOfReason } from '@ilya/phonology';
 import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
 const DATA_DIR = join(__dirname, '../../../static/data');
-const DICTIONARY_FILES = ['dictionary.83709634-a.json', 'dictionary.83709634-b.json'];
 
 let entryCount = 0;
 let plainDictionary: Record<string, any> = {};
 
 beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const file of DICTIONARY_FILES) {
-		const text = readFileSync(join(DATA_DIR, file), 'utf8');
-		for (const line of text.split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [word, entry] = JSON.parse(line);
-				// Mirrors loader.ts:301-311 (`mapSingleEntry`), not exported there.
-				if (entry.e !== undefined || entry.f !== undefined) {
-					entry.g = { en: entry.e || '', fr: entry.f || '' };
-				}
-				dictionary[word] = entry;
-			} catch {
-				// Skip malformed lines silently, exactly as loader.ts:mergeNDJSON does.
-			}
-		}
-	}
-	entryCount = Object.keys(dictionary).length;
-	plainDictionary = dictionary;
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-
-	const supplement = JSON.parse(readFileSync(join(DATA_DIR, 'singer-supplement.json'), 'utf8'));
-	setSingerSupplement(supplement);
+	plainDictionary = loadShardDictionary();
+	entryCount = Object.keys(plainDictionary).length;
 }, 30_000);
 
 // ── The corpus ────────────────────────────────────────────────────

@@ -8,10 +8,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
 import { parseXml } from './score/ingestion/mini-dom';
 import { buildUnderlayResolvers, vowelOfSyllable } from './score/vowel-resolver';
-import { loadRealDictionary } from './score/row108.support';
 import { processText } from '$lib/pipeline';
+import { loadShardDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => loadShardDictionary());
 
 type Syl = [text: string, syllabic: 'single' | 'begin' | 'middle' | 'end'];
 

@@ -5,11 +5,11 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getLemmaGloss, lemmaReading } from '@ilya/dictionary';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { resolveCardGloss } from './gloss-resolve';
 import { processText } from './pipeline';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => void loadRealDictionary(), 120000);
+beforeAll(() => void loadWholeDictionary(), 120000);
 
 /** The one word's stress and gloss after the singer sets its stress. */
 const chosen = (word: string, stressIndex: number, language: 'en' | 'fr') => {

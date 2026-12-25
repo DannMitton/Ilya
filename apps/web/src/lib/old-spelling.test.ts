@@ -15,35 +15,17 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { MusicXmlScoreParser, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
 import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import { buildUnderlayResolvers, collectScoreWords } from '$lib/score/vowel-resolver';
 import type { WordStackData } from '$lib/types';
+import { loadShardDictionary } from './shipped-dictionary.support';
 
-const DATA = join(__dirname, '../../static/data');
 const FIXTURES = join(__dirname, 'score/ingestion/fixtures');
 
-beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.83709634-a.json', 'dictionary.83709634-b.json'])
-		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [w, e] = JSON.parse(line);
-				if (e.e !== undefined || e.f !== undefined) e.g = { en: e.e || '', fr: e.f || '' };
-				dictionary[w] = e;
-			} catch {
-				/* a malformed line is skipped, as the loader skips it */
-			}
-		}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-}, 60_000);
+beforeAll(() => void loadShardDictionary(), 60_000);
 
 const word = (text: string): WordStackData => processText(text)[0].words[0];
 

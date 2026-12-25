@@ -10,34 +10,16 @@
  * already keeps its voicing). Grayson prints [mʲeʐ nas] and [bʲez ˈanɪ];
  * Ilya's proclitic reduces the vowel, so those pins assert the consonant.
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { composeBlurb, setBlurbData } from '@ilya/blurb';
-import { setGlossDictionary } from '@ilya/dictionary';
+import { composeBlurb } from '@ilya/blurb';
 import { processText } from '$lib/pipeline';
+import { loadBlurbData, loadShardDictionary } from './shipped-dictionary.support';
 
-const DATA_DIR = join(__dirname, '../../static/data');
 
 beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const file of ['dictionary.83709634-a.json', 'dictionary.83709634-b.json']) {
-		for (const line of readFileSync(join(DATA_DIR, file), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [word, entry] = JSON.parse(line);
-				if (entry.e !== undefined || entry.f !== undefined) entry.g = { en: entry.e || '', fr: entry.f || '' };
-				dictionary[word] = entry;
-			} catch {
-				// A malformed line is skipped, as loader.ts does.
-			}
-		}
-	}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA_DIR, 'singer-supplement.json'), 'utf8')));
-	setBlurbData(JSON.parse(readFileSync(join(DATA_DIR, 'blurb-composer.json'), 'utf8')));
+	loadShardDictionary();
+	loadBlurbData();
 }, 30_000);
 
 /** The line's words as the singer reads them. A clitic merged into its host shows as an arrow. */

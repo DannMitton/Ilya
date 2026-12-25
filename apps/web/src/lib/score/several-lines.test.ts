@@ -10,9 +10,10 @@ import { seatCliticFolds } from './clitic-seat';
 import { seatWaitingScore } from './waiting-seat';
 import { reseatOnReplace } from './replace-seat';
 import { rekeySeatsToLines, seatScoreWords } from './score-seat';
-import { inLines, loadFixture, loadRealDictionary, oneLine, SUNLESS, SUNLESS_LONE_V, TCHAIKOVSKY } from './row108.support';
+import { inLines, loadFixture, oneLine, SUNLESS, SUNLESS_LONE_V, TCHAIKOVSKY } from './row108.support';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
-beforeAll(loadRealDictionary, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const syllables = (m: PairingMap) => Object.values(m).filter((p) => p.kind === 'syllable');
 const switches = { openSyllabification: false, reconstitution: false };

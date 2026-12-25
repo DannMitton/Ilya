@@ -12,11 +12,11 @@ import { collectScoreWords } from '$lib/score/vowel-resolver';
 import { carryPunctuation } from '$lib/score/clitic-seat';
 import { proposeName } from '$lib/library/songs';
 import { wordGrid } from '$lib/pipeline';
-import { loadRealData } from '$lib/syntactic-break.support';
 import { comparePoem, layOutLikePoem, lyricsSegments, poemSegments } from './poem-compare';
 import { sameWords } from './same-words';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
-beforeAll(loadRealData, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const note = (step: string, text?: string, syllabic = 'single') =>
 	`<note><pitch><step>${step}</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type>${

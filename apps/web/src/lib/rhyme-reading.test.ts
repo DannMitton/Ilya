@@ -6,10 +6,10 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { GraysonEngine } from '@ilya/phonology';
-import { loadRealDictionary } from './score/row108.support';
 import { rhymeReading, rhymeTail, stampRhymePartner, type RhymeLine, type RhymeProbe, type RhymeWord } from './rhyme-reading';
+import { loadShardDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => loadShardDictionary());
 
 const VOWELS = /[аеёиоуыэюя]/g;
 

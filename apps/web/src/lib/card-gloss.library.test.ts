@@ -6,13 +6,14 @@ import { beforeAll, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isGrammatical } from '@ilya/dictionary';
-import { DATA_DIR, loadRealDictionary } from './french-gloss-repertoire.measure';
+import { DATA_DIR } from './french-gloss-repertoire.measure';
 import { namesALetter, pageGlossFor, resolveCardGloss } from './gloss-resolve';
 import { processText } from './pipeline';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
 let poems: { textModern?: string }[] = [];
 beforeAll(() => {
-	loadRealDictionary();
+	loadWholeDictionary();
 	const manifest = JSON.parse(readFileSync(join(DATA_DIR, 'dictionary-manifest.json'), 'utf8'));
 	poems = JSON.parse(readFileSync(join(DATA_DIR, manifest.poemFiles[0]), 'utf8')).entries;
 }, 120_000);

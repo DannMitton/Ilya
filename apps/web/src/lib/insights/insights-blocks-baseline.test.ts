@@ -53,7 +53,6 @@ import { fileURLToPath } from 'node:url';
 import { MusicXmlScoreParser, analyzeScore, noteConditions, pitchToMidi, type ParsedScore } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { parseXml } from '$lib/score/ingestion/mini-dom';
-import { loadRealDictionary } from '$lib/score/row108.support';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
 import { placeholderVowels } from '$lib/analysis/placeholder-line';
@@ -76,6 +75,7 @@ import { phonationHeadline } from './phonation-headline';
 import { noScoreBlocks, notesBlock, singerBlocks, type PlacedBlock } from './singer-blocks';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 import { isGenericMethodKey, methodLineKey, placeholderLabel, restsOnSamples } from './identity';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 const BASELINE = fileURLToPath(new URL('./insights-blocks-baseline.json', import.meta.url));
@@ -254,7 +254,7 @@ async function hashOf(rel: string, voice: VoiceKey, language: Language): Promise
 const keyOf = (rel: string, voice: VoiceKey, language: Language) => `${rel} | ${voice} | ${language}`;
 
 describe('lane 120: the INSIGHTS blocks are byte-identical to the base commit', () => {
-	beforeAll(() => loadRealDictionary());
+	beforeAll(() => loadShardDictionary());
 	const files = oneVerseScores();
 	const baseline: Record<string, string> = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {};
 

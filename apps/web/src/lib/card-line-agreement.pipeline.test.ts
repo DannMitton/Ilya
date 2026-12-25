@@ -12,31 +12,17 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
-import { lookupBlurb, setBlurbData } from '@ilya/blurb';
+import { lookupBlurb } from '@ilya/blurb';
 import { processText } from '$lib/pipeline';
 import type { WordStackData } from '$lib/types';
+import { loadBlurbData, loadShardDictionary } from './shipped-dictionary.support';
 
 const DATA_DIR = join(__dirname, '../../static/data');
 const json = (file: string) => JSON.parse(readFileSync(join(DATA_DIR, file), 'utf8'));
 
 beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const file of json('dictionary-manifest.json').files)
-		for (const line of readFileSync(join(DATA_DIR, file), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [word, entry] = JSON.parse(line);
-				dictionary[word] = entry;
-			} catch {
-				/* skipped, as loader.ts skips it */
-			}
-		}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(json('singer-supplement.json'));
-	setBlurbData(json('blurb-composer.json'));
+	loadShardDictionary();
+	loadBlurbData();
 });
 
 const card = (w: WordStackData) => w.displayLog.map((e) => e.ipa ?? '').join('');

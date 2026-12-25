@@ -16,12 +16,13 @@ import type { ScoreReader } from '$lib/reader/score-reader';
 import { comparePoem, layOutLikePoem, lyricsSegments, poemSegments } from '$lib/text/poem-compare';
 import { sameWords } from '$lib/text/same-words';
 import { proposeName } from '$lib/library/songs';
-import { loadRealData, wordsOf } from '$lib/syntactic-break.support';
+import { wordsOf } from '$lib/syntactic-break.support';
 import { buildSlotQueue, drawPairings, firstPass, type DrawSwitches } from './pairings';
 import { buildUnderlayResolvers } from './vowel-resolver';
 import { rekeySeatsToLines, seatScoreWords } from './score-seat';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
-beforeAll(loadRealData, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const OFF: DrawSwitches = { openSyllabification: false, reconstitution: false };
 const ON: DrawSwitches = { openSyllabification: true, reconstitution: true };

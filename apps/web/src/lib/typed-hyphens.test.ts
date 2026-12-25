@@ -9,8 +9,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
 import { processText, wordGrid } from '$lib/pipeline';
 import { parseXml } from '$lib/score/ingestion/mini-dom';
@@ -21,27 +19,11 @@ import { buildSlotQueue, drawPairings, refreshPairings, type PairingMap } from '
 import { comparePoem } from '$lib/text/poem-compare';
 import { openSyllabify } from '$lib/syllable-utils';
 import type { LineData, WordStackData, YoToggle } from '$lib/types';
+import { loadShardDictionary } from './shipped-dictionary.support';
 
-const DATA = join(__dirname, '../../static/data');
 const FIXTURES = join(__dirname, 'score/ingestion/fixtures');
 
-beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.83709634-a.json', 'dictionary.83709634-b.json'])
-		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [w, e] = JSON.parse(line);
-				if (e.e !== undefined || e.f !== undefined) e.g = { en: e.e || '', fr: e.f || '' };
-				dictionary[w] = e;
-			} catch {
-				/* a malformed line is skipped, as the loader skips it */
-			}
-		}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-}, 60_000);
+beforeAll(() => void loadShardDictionary(), 60_000);
 
 const words = (text: string): WordStackData[] => processText(text).flatMap((l) => l.words);
 const word = (text: string): WordStackData => words(text)[0];

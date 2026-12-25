@@ -1,10 +1,11 @@
 /** N.204 unit h, 4.4 and 4.8: the gloss prints whole, and a kept old spelling still carries its acute. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
-import { loadRealData, wordsOf } from '$lib/syntactic-break.support';
+import { wordsOf } from '$lib/syntactic-break.support';
 import WordStack from './WordStack.svelte';
+import { loadShardDictionary } from '../../shipped-dictionary.support';
 
-beforeAll(loadRealData, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const html = (text: string, props: Record<string, unknown> = {}) =>
 	render(WordStack, { props: { word: wordsOf(text)[0], notationPrefs: { reconstitution: false } as never, ...props } }).body.replace(/<!--.*?-->/gs, '');

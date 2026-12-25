@@ -6,11 +6,12 @@
 import { it } from 'vitest';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadRealDictionary, DATA_DIR } from './french-gloss-repertoire.measure';
+import { DATA_DIR } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
 it.runIf(!!process.env.DUMP_OUT)('dump every repertoire word, EN and FR page gloss', () => {
-	const dict = loadRealDictionary();
+	const dict = loadWholeDictionary();
 	const manifest = JSON.parse(readFileSync(join(DATA_DIR, 'dictionary-manifest.json'), 'utf8'));
 	const poems = JSON.parse(readFileSync(join(DATA_DIR, manifest.poemFiles[0]), 'utf8')).entries as any[];
 	const rows: string[] = [];

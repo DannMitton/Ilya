@@ -13,13 +13,14 @@ import { rekeySeatsToLines, seatScoreWords } from '$lib/score/score-seat';
 import { reseatByDiff } from '$lib/score/reseat';
 import { seatedTextDiff } from '$lib/score/seated-text';
 import { musicPhraseEnds } from '$lib/score/phrase-ends';
-import { inLines, loadFixture, loadRealDictionary, oneLine, SUNLESS, TCHAIKOVSKY } from '$lib/score/row108.support';
+import { inLines, loadFixture, oneLine, SUNLESS, TCHAIKOVSKY } from '$lib/score/row108.support';
 import today from '$lib/score/phrase-ends.today.json';
 import { comparePoem, layOutLikePoem, tokenize } from './poem-compare';
 import { lyricsInPoemLines } from './relining';
 import { sameWords } from './same-words';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
-beforeAll(loadRealDictionary, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const lineLengths = (t: string) => t.split('\n').map((l) => l.split(' ').length);
 const syllables = (m: PairingMap) => Object.entries(m).filter(([, p]) => p.kind === 'syllable');

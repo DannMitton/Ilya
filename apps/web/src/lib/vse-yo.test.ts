@@ -2,25 +2,16 @@
  * Lane 186, with the REAL compact dictionary the app loads: «все» reads всё where the line allows no plural, and stays
  * все where a plural stands. Every line here is from the poem library. Rule: `vse-yo.ts`.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '@ilya/dictionary';
+import { setGlossDictionary } from '@ilya/dictionary';
 import { processText, wordGrid } from '$lib/pipeline';
 import { applyYoToggles } from '$lib/yo-swap';
 import type { YoToggle } from '$lib/types';
+import { loadShippedDictionary } from './shipped-dictionary.support';
 
-const DATA = join(__dirname, '../../static/data');
 
-beforeAll(() => {
-	const manifest = JSON.parse(readFileSync(join(DATA, 'dictionary-manifest.json'), 'utf8'));
-	const buf = readFileSync(join(DATA, manifest.compact.core.file));
-	const dict = compactDictionaryRecord(CompactDictionary.open(new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)));
-	setStressDictionary(dict);
-	setGlossDictionary(dict);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-});
+beforeAll(() => void loadShippedDictionary());
 afterAll(() => {
 	setStressDictionary({});
 	setGlossDictionary({});

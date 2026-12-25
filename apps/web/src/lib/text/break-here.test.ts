@@ -22,9 +22,9 @@ import type { SongDocument } from '$lib/library/document.svelte';
 import { t } from '$lib/i18n';
 import { processText } from '$lib/pipeline';
 import type { LineData } from '$lib/types';
-import { loadRealData } from '$lib/syntactic-break.support';
 import { sameWords } from './same-words';
 import { breakControl, breakState, noteOfOrigin, planBreak, type BreakInput } from './break-here';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
 let song1 = '';
 let sunless04: ParsedScore;
@@ -47,7 +47,7 @@ const inertReader: ScoreReader = { convert: async () => { throw new Error('not r
 const deps: IngestDeps = { scoreReader: inertReader, musicxmlParser };
 
 beforeAll(async () => {
-	loadRealData();
+	loadShardDictionary();
 	const xml = readFileSync(fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
 	const { score } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'sunless-01-engraved.musicxml' });
 	song1 = scoreWordsText(collectScoreWords(score, 1));
