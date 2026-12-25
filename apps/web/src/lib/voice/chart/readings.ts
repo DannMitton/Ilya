@@ -5,6 +5,7 @@
  * `hzToPitch`, `pitchToHz`, and `centsBetween` (`packages/score-parser/src/overlay-engine.ts`), so no second tuning
  * table exists.
  */
+import type { Language } from '$lib/i18n';
 import { centsBetween, hzToPitch, pitchToHz } from '@ilya/score-parser';
 import type { CalibratedFormant, Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
@@ -40,7 +41,7 @@ export function signedCents(cents: number): string {
 }
 
 /** A frequency as the table prints it, in the reader's page convention (`pitchName`). */
-export function noteReading(hz: number, language: 'en' | 'fr' = 'en'): NoteReading {
+export function noteReading(hz: number, language: Language = 'en'): NoteReading {
 	const pitch = hzToPitch(hz);
 	// `Math.round(x) + 0` turns a rounded -0 into 0, so "−0" never prints.
 	const cents = Math.round(centsBetween(pitchToHz(pitch), hz)) + 0;
@@ -68,7 +69,7 @@ export interface ListRow {
 export function readingListRows(
 	profile: Partial<Record<Vowel, CalibratedFormant>>,
 	placeholders: readonly PlaceholderDot[],
-	language: 'en' | 'fr' = 'en'
+	language: Language = 'en'
 ): ListRow[] {
 	const rows: ListRow[] = [];
 	for (const vowel of VOWELS) {
@@ -103,7 +104,7 @@ export interface SummaryRow extends ListRow {
 export function summaryRows(
 	profile: Partial<Record<Vowel, CalibratedFormant>>,
 	placeholders: readonly PlaceholderDot[],
-	language: 'en' | 'fr' = 'en'
+	language: Language = 'en'
 ): SummaryRow[] {
 	return readingListRows(profile, placeholders, language).map((row) => {
 		const f = row.kind === 'sung' ? profile[row.vowel] : undefined;

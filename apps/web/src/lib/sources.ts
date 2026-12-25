@@ -13,6 +13,7 @@
  * A work the app cites without enough to reference it (no title) is not here:
  * it is on `OWED`, so the registry test can tell a known gap from a new one.
  */
+import type { Language } from '$lib/i18n';
 
 /** The Guide's three groups (ratified 2026-09-27 01:02). */
 export type SourceGroup = 'diction' | 'voice' | 'texts';
@@ -581,7 +582,7 @@ export function worksIn(group: SourceGroup): string[] {
  * A work's short author line in the reader's language: "Joliveau, Smith, and Wolfe" reads « Joliveau, Smith et Wolfe »
  * in French (walk 5, 2026-12-09: the English "and" printed inside French citations).
  */
-export function authorIn(author: string, language: 'en' | 'fr'): string {
+export function authorIn(author: string, language: Language): string {
 	return language === 'fr' ? author.replace(/,? and /g, ' et ') : author;
 }
 
@@ -617,7 +618,7 @@ export const OWED: Record<string, string> = {
  * print nothing. French follows the OQLF's « Notices bibliographiques par
  * types de documents » (`frenchReference`); English keeps its own style.
  */
-export function fullReference(workKey: string, language: 'en' | 'fr' = 'en'): Run[] {
+export function fullReference(workKey: string, language: Language = 'en'): Run[] {
 	if (language === 'fr') return frenchReference(workKey);
 	const w = WORKS[workKey];
 	const author = { text: `${w.authorFull.replace(/\.$/, '')}. ` };

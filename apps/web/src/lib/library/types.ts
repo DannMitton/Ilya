@@ -14,6 +14,7 @@
  * a `doc.` and changes in no other way. The facade converts between the two,
  * in one place, and its conversion is where the tests are.
  */
+import type { Language } from '$lib/i18n';
 import type { SongMetadata, SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';
 import type { MetadataField } from '$lib/metadata-provenance';
 import type { PairingMap } from '$lib/score/pairings';
@@ -51,7 +52,7 @@ export type OctaveReading = 'as-written' | 'bass' | 'ottava';
  * `'fr'` reads as absent, never as malformed; an absent one reads as English
  * (`text/gloss-edit.ts`). An older Ilya reads the row unchanged.
  */
-export type GlossRow = [key: string, gloss: string, anchorWord: string, language?: 'en' | 'fr'];
+export type GlossRow = [key: string, gloss: string, anchorWord: string, language?: Language];
 
 /**
  * ROW 184 (WORD MARKS), THE INSPECTOR'S WORD MARKS ON THE SONG, RULED BY DANN 2026-11-09 20:44. One mark on one word:

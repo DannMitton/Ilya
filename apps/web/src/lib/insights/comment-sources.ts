@@ -16,6 +16,7 @@
  * those print none. Titles and quotations stay in English in both languages.
  */
 
+import type { Language } from '$lib/i18n';
 import { joinList } from '$lib/phrasing';
 import { WORKS, authorIn, fullReference, type Run } from '$lib/sources';
 
@@ -165,7 +166,7 @@ export const ROWS: Record<string, CitedRow> = {
 	'L120-HEN11-1030': { id: 'L120-HEN11-1030', work: 'henrich2011', pages: [1030, 1031], heading: null, quote: 'Consequently the lower value of R1 for “who’d” meant that R1:f0 tuning commenced at a lower pitch for this vowel and extended over a greater range.' },
 };
 
-export function pagesText(row: CitedRow, language: 'en' | 'fr'): string {
+export function pagesText(row: CitedRow, language: Language): string {
 	if (!row.pages) return row.locator ?? '';
 	const [a, b] = row.pages;
 	if (a === b) return `p.\u00A0${a}`;
@@ -176,7 +177,7 @@ export function pagesText(row: CitedRow, language: 'en' | 'fr'): string {
  * The pages of several rows of one work, as one citation prints them: "p. 94",
  * "pp. 97 and 115", "pp. 18 to 19"; French « p. 97 et 115 », « p. 18-19 ».
  */
-export function pagesOf(rows: readonly CitedRow[], language: 'en' | 'fr'): string {
+export function pagesOf(rows: readonly CitedRow[], language: Language): string {
 	if (rows.length === 1) return pagesText(rows[0], language);
 	const span = ([a, b]: [number, number]) => (a === b ? `${a}` : language === 'fr' ? `${a}-${b}` : `${a} to ${b}`);
 	const paged = rows.filter((r): r is CitedRow & { pages: [number, number] } => r.pages !== null);
@@ -206,7 +207,7 @@ export function pagesOf(rows: readonly CitedRow[], language: 'en' | 'fr'): strin
  * Several rows of one work share one citation, their pages joined (r7:
  * "(Bozeman, *Kinesthetic Voice Pedagogy 2*, 2021, pp. 97 and 115)").
  */
-export function shortCitation(rowIds: string | readonly string[], language: 'en' | 'fr', dropAuthor = false, minimal = false): Run[] {
+export function shortCitation(rowIds: string | readonly string[], language: Language, dropAuthor = false, minimal = false): Run[] {
 	const rows = (typeof rowIds === 'string' ? [rowIds] : rowIds).map((id) => ROWS[id]);
 	const w = WORKS[rows[0].work];
 	// Chicago author-date (Dann 2026-12-08, INSIGHTS citations short in text, full in Further reading): "(Miller 1986, p. 158)";
@@ -224,7 +225,7 @@ export function shortCitation(rowIds: string | readonly string[], language: 'en'
  * "(Miller, *The Structure of Singing*, 1986, p. 74; Howell, *Hearing Singing*, 2025, p. 206)". Rows of one work
  * share its entry. Works in the order first met. Empty where no row is given (lane 120: an owed citation prints nothing).
  */
-export function shortCitations(rowIds: readonly string[], language: 'en' | 'fr'): Run[] {
+export function shortCitations(rowIds: readonly string[], language: Language): Run[] {
 	const byWork = new Map<string, string[]>();
 	for (const id of rowIds) {
 		const row = ROWS[id];
@@ -246,7 +247,7 @@ export function shortCitations(rowIds: readonly string[], language: 'en' | 'fr')
  * the quotation if read, comma-separated. The quotation sets in “ ” in English
  * and in « » with no-break spaces in French, as it did (OQLF, `CONTRACT.md` §7).
  */
-export function passageText(rowId: string, language: 'en' | 'fr'): string {
+export function passageText(rowId: string, language: Language): string {
 	const row = ROWS[rowId];
 	const parts = [pagesText(row, language)];
 	if (row.heading) parts.push(row.heading);

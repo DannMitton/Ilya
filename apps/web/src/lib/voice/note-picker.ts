@@ -257,7 +257,7 @@ export function pitchLabel(p: Pitch): string {
  * fixed-do solfège with the French index of 04:12 (QUEUE row 68). The
  * language stays a parameter so a caller says which page it writes for.
  */
-export function pitchName(p: Pitch, _language: 'en' | 'fr'): string {
+export function pitchName(p: Pitch, _language: Language): string {
 	return pitchLabel(p);
 }
 

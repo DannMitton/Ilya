@@ -7,6 +7,7 @@
  * voice. Which key to suggest is `key-suggest.ts` (N.182, row 71). `InsightsPane.svelte` only words
  * and draws what these functions return, so every gate here has a test.
  */
+import type { Language } from '$lib/i18n';
 import {
 	aggregatePhonation,
 	fractionToNumber,
@@ -247,7 +248,7 @@ const WORDS_FR = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sep
  * « Dans onze mesures » spell it; digits above (DESK DEFAULT). French takes
  * the feminine « une » because the counted noun, « mesure », is feminine.
  */
-export function countWord(n: number, language: 'en' | 'fr'): string {
+export function countWord(n: number, language: Language): string {
 	const words = language === 'fr' ? WORDS_FR : WORDS_EN;
 	return Number.isInteger(n) && n >= 0 && n < words.length ? words[n] : String(n);
 }

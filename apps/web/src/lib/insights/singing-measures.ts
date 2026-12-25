@@ -9,6 +9,7 @@
  * the quaver, and with the phonation-time section's tempo.
  */
 
+import type { Language } from '$lib/i18n';
 import { hzOf, type Pitch } from '@ilya/score-parser';
 import type { FigureRow } from './tessituragram';
 import type { SecondsFigure } from './seconds';
@@ -172,7 +173,7 @@ export function doseValue(d: CycleDose): number {
  * A count to two significant figures (DESK DEFAULT), grouped as the language
  * groups thousands: "14,000"; « 14 000 » with a no-break space (U+00A0).
  */
-export function formatCycles(n: number, language: 'en' | 'fr'): string {
+export function formatCycles(n: number, language: Language): string {
 	const rounded = Number(n.toPrecision(2));
 	const s = new Intl.NumberFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { maximumFractionDigits: 0 }).format(rounded);
 	return language === 'fr' ? s.replace(/[\s\u202F]/g, '\u00A0') : s;

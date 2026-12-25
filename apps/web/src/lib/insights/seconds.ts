@@ -2,6 +2,7 @@
  * What a span of quavers costs in seconds at the song's tempo, and how the page
  * prints seconds, shares, and the tempo itself.
  */
+import type { Language } from '$lib/i18n';
 import { secondsFor, type ParsedScore, type TempoResolution } from '@ilya/score-parser';
 
 /**
@@ -33,7 +34,7 @@ export function secondsPerQuaver(score: ParsedScore): { tempo: TempoResolution; 
  * ("0.4 s", « 0,4 s »), where `formatSeconds` would round it to nothing.
  * DESK DEFAULT (r2 §3).
  */
-export function formatSecondsFine(seconds: number, language: 'en' | 'fr'): string {
+export function formatSecondsFine(seconds: number, language: Language): string {
 	if (Math.round(seconds * 10) / 10 >= 1) return formatSeconds(seconds);
 	const n = new Intl.NumberFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
 		minimumFractionDigits: 1,

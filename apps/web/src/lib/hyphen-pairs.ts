@@ -6,6 +6,7 @@
  * WHEN IT FAILS: the page prints a meaning in one language and a blank in the other, which
  * `french-gloss-repertoire.test.ts` catches.
  */
+import type { Language } from '$lib/i18n';
 import { formatGlossWithSource } from '@ilya/dictionary';
 import { LEADING, PARTICLES } from './hyphen-compound';
 
@@ -25,11 +26,11 @@ export function compoundGloss(token: string, lookup: (word: string) => PartReadi
 	if (parts.length > 1 && PARTICLES.has(parts[parts.length - 1])) parts = parts.slice(0, -1);
 	if (parts.length > 1 && LEADING.has(parts[0])) parts = parts.slice(1);
 	// Each part as the page prints that word alone: the French often lives on the part's lemma, which the joined word does not carry.
-	const of = (part: string, lang: 'en' | 'fr'): string => {
+	const of = (part: string, lang: Language): string => {
 		const r = lookup(part);
 		return r ? formatGlossWithSource(r.gloss as string, r.pos, r.lemma, part, lang).text : '';
 	};
-	const meaning = (lang: 'en' | 'fr'): string => {
+	const meaning = (lang: Language): string => {
 		const all = parts.map((p) => of(p, lang));
 		if (all.length === 1 || all.some((g) => !g)) return all.length === 1 ? all[0] : '';
 		const firsts = [...new Set(all.map((g) => g.split(/[,;]/)[0].trim()))];

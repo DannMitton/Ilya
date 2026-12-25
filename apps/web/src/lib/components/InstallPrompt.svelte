@@ -41,7 +41,7 @@
     phone_reason: string;
   }
 
-  const strings: Record<'en' | 'fr', Strings> = {
+  const strings: Record<Language, Strings> = {
     en: {
       heading: 'Make <em>Ilya</em> yours',
       body: 'Install <em>Ilya</em> on this device for your own persistent workspace. It works offline too.',

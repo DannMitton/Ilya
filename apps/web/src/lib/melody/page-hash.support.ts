@@ -1,4 +1,5 @@
 /** MELODY's pages of a tracked score as one hash, for the two tests that pin them. Test support: nothing in the app imports this. */
+import type { Language } from '$lib/i18n';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,7 +33,7 @@ export async function parseTracked(rel: string): Promise<ParsedScore> {
 }
 
 /** The pages as MELODY draws them: through the function the page calls (`paginateMelody`), with no later verse built. */
-export async function pageHash(rel: string, language: 'en' | 'fr' = 'en'): Promise<string> {
+export async function pageHash(rel: string, language: Language = 'en'): Promise<string> {
 	const parsed = await parseTracked(rel);
 	const analyzed = analyzeScore(parsed, { fR1: {} }, () => undefined, { generatedAt: '2026-10-11T00:00:00.000Z' });
 	const { pages } = paginateMelody({ score: parsed, analyzed, ...PAGE, laterPageHeight: PAGE.pageHeight, engraving: ENGRAVING_DEFAULTS, channels: {}, verses: { profile: { fR1: {} }, notationPrefs: { reducedVowel: false, geminate: false, shcha: false, palatalNasal: false, reconstitution: false }, openSyllabification: false }, language });
