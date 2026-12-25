@@ -247,7 +247,7 @@ export interface VocalPart {
 // ── Measures ──────────────────────────────────────────────────────
 
 export interface Measure {
-  /** 0-based sequential index. The canonical reference used by events. */
+  /** 0-based, and always this measure's own place in `measures`, in a whole score and in a slice (`sliceScore` counts again from 0). Events name their bar by it. */
   index: number;
   /**
    * Display number from the source. Usually `String(index + 1)` but may

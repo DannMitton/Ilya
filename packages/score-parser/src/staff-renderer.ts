@@ -1247,13 +1247,13 @@ export function columnInk(
   let turningDisplaced = false;
   if (a) {
     const tp = a.turningPitch;
-    const accW = turningAccidentalW(M, tp, accState.fifths, turningState);
+    const turningAccW = turningAccidentalW(M, tp, accState.fifths, turningState);
     if (staveSteps(tp, pitch) > 1) {
       // Aligned: the accidental hangs left of the sung head's own position.
-      if (accW > 0) left = Math.max(left, M.turningHeadW / 2 + ACC_GAP_PX + accW);
+      if (turningAccW > 0) left = Math.max(left, M.turningHeadW / 2 + ACC_GAP_PX + turningAccW);
     } else {
       turningDisplaced = true;
-      right = turningUnitAt(M, right, accW).right;
+      right = turningUnitAt(M, right, turningAccW).right;
     }
   }
 
@@ -2012,7 +2012,7 @@ export function renderAnalyzedStaff(
     `<text data-bar-number="${escAttr(text)}" x="${round2(x)}" y="${round2(baseline)}" text-anchor="middle" font-size="${BAR_NUMBER.fontSize}" font-style="${BAR_NUMBER.fontStyle}" fill="${BAR_NUMBER.fill}">${escText(shown)}</text>`;
   const barNumberBaseline = (above: number): number => above - sp(BAR_NUMBER.clearanceSp);
   if (o.measureOffset > 0) {
-    const text = (parsed.measures.find((m) => m.index === 0)?.number ?? '').trim();
+    const text = (parsed.measures[0]?.number ?? '').trim();
     if (text) {
       let clefInkTop = staffTop;
       let clefCentre = clefX + clefW / 2;
@@ -2253,11 +2253,11 @@ export function renderAnalyzedStaff(
       const barLeft = left + inset;
       const barRight = right - inset;
       if (smufl) {
-        const L = smufl.glyph('restHBarLeft');
-        const R = smufl.glyph('restHBarRight');
-        const M = smufl.glyph('restHBarMiddle');
-        const wL = sp(L.bBoxNE[0] - L.bBoxSW[0]);
-        const wR = sp(R.bBoxNE[0] - R.bBoxSW[0]);
+        const leftCap = smufl.glyph('restHBarLeft');
+        const rightCap = smufl.glyph('restHBarRight');
+        const body = smufl.glyph('restHBarMiddle');
+        const wL = sp(leftCap.bBoxNE[0] - leftCap.bBoxSW[0]);
+        const wR = sp(rightCap.bBoxNE[0] - rightCap.bBoxSW[0]);
         if (barRight - barLeft >= wL + wR) {
           // The composable H-bar. The two terminals are the face's own
           // glyphs; the body between them is the face's own `restHBarMiddle`
@@ -2272,29 +2272,29 @@ export function renderAnalyzedStaff(
           // desk's own thickness disagrees with the terminals by whatever the
           // face's stub is not.
           const lap = sp(0.2); // overlap into each terminal, so no seam opens
-          const bodyLeft = barLeft + sp(L.bBoxNE[0]) - lap;
+          const bodyLeft = barLeft + sp(leftCap.bBoxNE[0]) - lap;
           const bodyRight = barRight - wR + lap;
-          parts.push(glyphAt('restHBarLeft', barLeft - sp(L.bBoxSW[0]), o.staffMidY, STAVE_INK, true));
+          parts.push(glyphAt('restHBarLeft', barLeft - sp(leftCap.bBoxSW[0]), o.staffMidY, STAVE_INK, true));
           if (bodyRight > bodyLeft) {
-            const mInk = sp(M.bBoxNE[0] - M.bBoxSW[0]);
+            const mInk = sp(body.bBoxNE[0] - body.bBoxSW[0]);
             const scaleX = (bodyRight - bodyLeft) / mInk;
             parts.push(
               `<g transform="translate(${round2(bodyLeft)} 0) scale(${round2(scaleX)} 1)">` +
-              `<text x="${round2(-sp(M.bBoxSW[0]))}" y="${round2(o.staffMidY)}" font-size="${glyphSize}px" font-family="${escAttr(o.fontFamily)}" fill="${STAVE_INK}">${M.char}</text>` +
+              `<text x="${round2(-sp(body.bBoxSW[0]))}" y="${round2(o.staffMidY)}" font-size="${glyphSize}px" font-family="${escAttr(o.fontFamily)}" fill="${STAVE_INK}">${body.char}</text>` +
               `</g>`,
             );
           }
-          parts.push(glyphAt('restHBarRight', barRight - sp(R.bBoxNE[0]), o.staffMidY, STAVE_INK, true));
+          parts.push(glyphAt('restHBarRight', barRight - sp(rightCap.bBoxNE[0]), o.staffMidY, STAVE_INK, true));
         } else {
           // Too narrow to compose. The complete fixed-width H-bar, centred,
           // which overhangs rather than distorting the face's proportion.
           parts.push(glyphAt('restHBar', centre, o.staffMidY, STAVE_INK));
         }
       } else {
-        const half = round2(sp(0.36));
+        const barHalf = round2(sp(0.36));
         const capHalf = round2(sp(1.028));
         const capT = round2(sp(0.25));
-        parts.push(`<rect x="${round2(barLeft)}" y="${round2(o.staffMidY - half)}" width="${round2(barRight - barLeft)}" height="${round2(half * 2)}" fill="${STAVE_INK}"/>`);
+        parts.push(`<rect x="${round2(barLeft)}" y="${round2(o.staffMidY - barHalf)}" width="${round2(barRight - barLeft)}" height="${round2(barHalf * 2)}" fill="${STAVE_INK}"/>`);
         for (const cx of [barLeft, barRight - capT]) {
           parts.push(`<rect x="${round2(cx)}" y="${round2(o.staffMidY - capHalf)}" width="${capT}" height="${round2(capHalf * 2)}" fill="${STAVE_INK}"/>`);
         }
@@ -2348,7 +2348,7 @@ export function renderAnalyzedStaff(
     // text is centred whole, and the brackets are symmetric, so the numeral
     // stays over the barline.
     if (nextX !== undefined && run.count >= BAR_NUMBER.courtesyAfterBars) {
-      const text = (parsed.measures.find((m) => m.index === run.toMeasure + 1)?.number ?? '').trim();
+      const text = (parsed.measures[run.toMeasure + 1]?.number ?? '').trim();
       if (text) {
         const baseline = barNumberBaseline(staffTop);
         parts.push(barNumber(right, baseline, text, `[${text}]`));
