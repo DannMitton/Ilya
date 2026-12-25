@@ -58,7 +58,7 @@ export function nearestMidi(hz: number): number {
 }
 
 /** Chromatic spelling for a pitch that no page spells: naturals and sharps. */
-const SHARP_SPELLING: ReadonlyArray<{ step: Step; alter: number }> = STEPS.flatMap((step): Array<{ step: Step; alter: number }> =>
+export const SHARP_SPELLING: ReadonlyArray<{ step: Step; alter: number }> = STEPS.flatMap((step): Array<{ step: Step; alter: number }> =>
 	step === 'E' || step === 'B' ? [{ step, alter: 0 }] : [{ step, alter: 0 }, { step, alter: 1 }],
 );
 

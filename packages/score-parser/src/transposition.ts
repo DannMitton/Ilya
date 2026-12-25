@@ -28,7 +28,7 @@
  */
 
 import { analyzeScore, type VowelResolver } from './overlay-engine';
-import { diatonicOf, pitchToMidi, STEP_INDEX, STEP_SEMITONE, STEPS } from './pitch';
+import { diatonicOf, midiToPitch, pitchToMidi, SHARP_SPELLING, STEP_INDEX, STEP_SEMITONE, STEPS } from './pitch';
 import type { KeySignature, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
 import { accidentalDrawn, carryIntoMeasure, keyInForce, newAccidentalCarry, withoutPrint } from './accidental-carry';
@@ -38,19 +38,7 @@ const DEFAULT_MAX_SEMITONES = 6;
 /** Default number of suggestions ("X or Y" ⇒ 2). JUDGEMENT. */
 const DEFAULT_MAX_SUGGESTIONS = 2;
 
-/**
- * Naturals-and-sharps spelling by pitch class; height-correct. This is the
- * SHARP SIDE of the spelling policy below, and it is also what
- * `transposePitch` uses on its own: a caller that wants height without a
- * spelling opinion opts out of the policy by calling that.
- */
-const SPELLING: Array<{ step: Pitch['step']; alter: number }> = [
-  { step: 'C', alter: 0 }, { step: 'C', alter: 1 }, { step: 'D', alter: 0 }, { step: 'D', alter: 1 },
-  { step: 'E', alter: 0 }, { step: 'F', alter: 0 }, { step: 'F', alter: 1 }, { step: 'G', alter: 0 },
-  { step: 'G', alter: 1 }, { step: 'A', alter: 0 }, { step: 'A', alter: 1 }, { step: 'B', alter: 0 },
-];
-
-/** Naturals-and-flats spelling by pitch class; the FLAT SIDE of the policy. */
+/** Naturals-and-flats spelling by pitch class; the FLAT SIDE of the policy. `SHARP_SPELLING` is the sharp side. */
 const FLAT_SPELLING: Array<{ step: Pitch['step']; alter: number }> = [
   { step: 'C', alter: 0 }, { step: 'D', alter: -1 }, { step: 'D', alter: 0 }, { step: 'E', alter: -1 },
   { step: 'E', alter: 0 }, { step: 'F', alter: 0 }, { step: 'G', alter: -1 }, { step: 'G', alter: 0 },
@@ -63,9 +51,7 @@ const FLAT_SPELLING: Array<{ step: Pitch['step']; alter: number }> = [
  * beat's concern, not this cost search's.
  */
 export function transposePitch(p: Pitch, semitones: number): Pitch {
-  const midi = pitchToMidi(p) + semitones;
-  const spelling = SPELLING[((midi % 12) + 12) % 12];
-  return { step: spelling.step, alter: spelling.alter, octave: Math.floor(midi / 12) - 1 };
+  return midiToPitch(pitchToMidi(p) + semitones);
 }
 
 // ── The spelling policy (N.92 slice 2, ruled by Dann 2026-08-24) ──────
@@ -190,13 +176,13 @@ export function spellPitch(midi: number, context: SpellingContext = {}): Pitch {
   if (context.key) {
     const diatonic = diatonicSpellings(context.key.fifths).get(pc);
     if (diatonic) return atOctave(diatonic, midi);
-    return atOctave(context.key.fifths < 0 ? FLAT_SPELLING[pc] : SPELLING[pc], midi);
+    return atOctave(context.key.fifths < 0 ? FLAT_SPELLING[pc] : SHARP_SPELLING[pc], midi);
   }
 
-  const sharp = atOctave(SPELLING[pc], midi);
+  const sharp = atOctave(SHARP_SPELLING[pc], midi);
   // The seven white keys are spelled the same on both sides, so there is
   // nothing to choose and tier 3 never runs for them.
-  if (SPELLING[pc].step === FLAT_SPELLING[pc].step) return sharp;
+  if (SHARP_SPELLING[pc].step === FLAT_SPELLING[pc].step) return sharp;
 
   const flat = atOctave(FLAT_SPELLING[pc], midi);
   const previous = context.previous;
