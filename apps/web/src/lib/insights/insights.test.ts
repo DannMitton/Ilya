@@ -32,6 +32,7 @@ import { verdictOf, verdictLine, printsNoFindingsLine } from './verdict';
 import { buildWatchList, type WatchEntry } from '$lib/analysis/watchlist';
 import { gateBand, gatedLines } from '$lib/analysis/gates';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
+import { scoreWith } from '../score/empty-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 
@@ -65,15 +66,7 @@ function measure(index: number): Measure {
 }
 
 function score(events: VocalLineEvent[], measures: number): ParsedScore {
-	return {
-		source: { format: 'mnx', origin: 'mnx-direct' },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
-		measures: Array.from({ length: measures }, (_, i) => measure(i)),
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
-		vocalLine: events,
-	} as unknown as ParsedScore;
+	return scoreWith({ measures: Array.from({ length: measures }, (_, i) => measure(i)), vocalLine: events });
 }
 
 /* Bar 1: A2 A2 D3 D3. Bar 2: D3 D3 F3 F3. Bar 3: E♭4 (half) D3 (half).

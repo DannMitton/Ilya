@@ -16,6 +16,7 @@ import { modificationTarget } from './modification-engine';
 import { analyzeScore, type VowelResolver } from './overlay-engine';
 import type { Fraction, Measure, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
+import { scoreWith } from './empty-score.test-support';
 
 // Mitton 2020 measured matrix (fR1/fR2 in Hz), bare-IPA keyed.
 const MITTON: VoiceProfileSnapshot = {
@@ -96,15 +97,12 @@ function scoreOf(events: VocalLineEvent[]): ParsedScore {
     keySignature: { fifths: 0 },
     expectedDuration: { numerator: 1, denominator: 1 },
   };
-  return {
-    source: { format: 'mnx', origin: 'mnx-direct' },
-    vocalPart: { partId: 'P1', partName: 'Voice' },
+  return scoreWith({
     measures: [measure],
     keySignatures: [{ measureIndex: 0, signature: { fifths: 0 } }],
     timeSignatures: [{ measureIndex: 0, signature: { beats: 4, beatType: 4 } }],
-    tempoMarkings: [],
     vocalLine: events,
-  };
+  });
 }
 
 describe('modificationTarget — reads the analysis snapshot (fR2 round-trip)', () => {

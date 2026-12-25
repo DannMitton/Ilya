@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { chooseClef, chooseClefForSpan, clefFromSource } from './clef-select';
 import type { Clef, ParsedScore, Pitch, VocalLineEvent } from './types';
+import { scoreWith } from './empty-score.test-support';
 
 function note(id: string, step: Pitch['step'], octave: number, measureIndex = 0): VocalLineEvent {
 	return {
@@ -19,16 +20,7 @@ function note(id: string, step: Pitch['step'], octave: number, measureIndex = 0)
 }
 
 function score(vocalLine: VocalLineEvent[], clefs?: Array<{ measureIndex: number; clef: Clef }>): ParsedScore {
-	return {
-		source: { format: 'musicxml', origin: 'musicxml-direct' },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
-		measures: [],
-		keySignatures: [],
-		...(clefs ? { clefs } : {}),
-		timeSignatures: [],
-		tempoMarkings: [],
-		vocalLine,
-	};
+	return scoreWith({ ...(clefs ? { clefs } : {}), vocalLine });
 }
 
 describe('clefFromSource', () => {

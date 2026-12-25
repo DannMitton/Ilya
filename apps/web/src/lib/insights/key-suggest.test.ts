@@ -25,6 +25,7 @@ import {
 	type KeySearchInput,
 } from './key-suggest';
 import type { NoteFacts } from './comments';
+import { scoreWith } from '../score/empty-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 const QUARTER = { base: 'quarter' as const, dots: 0, fraction: { numerator: 1, denominator: 4 } };
@@ -34,15 +35,10 @@ function note(id: string, measureIndex: number, pos: number, pitch: Pitch): Voca
 }
 function score(events: VocalLineEvent[]): ParsedScore {
 	const bars = Math.max(...events.map((e) => e.measureIndex)) + 1;
-	return {
-		source: { format: 'mnx', origin: 'mnx-direct' },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
+	return scoreWith({
 		measures: Array.from({ length: bars }, (_, i) => ({ index: i, number: String(i + 1), timeSignature: { beats: 4, beatType: 4 }, expectedDuration: { numerator: 1, denominator: 1 } })) as Measure[],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
 		vocalLine: events,
-	} as unknown as ParsedScore;
+	});
 }
 /** Quarters, four to a bar, in the order given. */
 const quarters = (pitches: Pitch[]) => pitches.map((p, i) => note(`n${i}`, Math.floor(i / 4), i % 4, p));

@@ -7,9 +7,10 @@ import { describe, expect, it } from 'vitest';
 import { finishEarlyState, finishEarlyText, numberWord, vowelList, type FinishEarly } from './finish-early';
 import { TOUR_SEVEN } from './tour';
 import { VOWELS, type CalibratedFormant, type Vowel } from '../engine/types';
+import { capturedReading } from '../captured-reading.support';
 
 const R = (f1: number, f2: number | undefined, extra: Partial<CalibratedFormant> = {}): CalibratedFormant =>
-	({ f1, f2, confidence: 'high', f2Quality: 'clear', reading: 'captured', source: 'measured-user', plausibility: 'plausible', ...extra }) as CalibratedFormant;
+	capturedReading(f1, f2, { plausibility: 'plausible', ...extra });
 const VALUES: Record<Vowel, [number, number]> = {
 	i: [300, 2200], e: [450, 2000], ɪ: [400, 1900], ɨ: [350, 1400], ɛ: [550, 1800], a: [700, 1400], ɑ: [650, 1100], ʌ: [600, 1200], o: [450, 900], u: [350, 800]
 };

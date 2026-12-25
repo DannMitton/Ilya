@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { pitchToMidi } from './pitch';
 import { resolveVocalReadingOctave, shiftVocalOctave } from './vocal-octave';
 import type { Clef, ParsedScore, Pitch, VocalLineEvent } from './types';
+import { scoreWith } from './empty-score.test-support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 
@@ -24,16 +25,7 @@ function note(id: string, pitch: Pitch): VocalLineEvent {
 }
 
 function scoreOf(events: VocalLineEvent[], clef?: Clef): ParsedScore {
-  return {
-    source: { format: 'mnx', origin: 'mnx-direct' },
-    vocalPart: { partId: 'P1', partName: 'Voice' },
-    measures: [],
-    keySignatures: [],
-    timeSignatures: [],
-    tempoMarkings: [],
-    vocalLine: events,
-    ...(clef ? { clefs: [{ measureIndex: 0, clef }] } : {}),
-  };
+  return scoreWith({ vocalLine: events, ...(clef ? { clefs: [{ measureIndex: 0, clef }] } : {}) });
 }
 
 const BASS_RANGE = { lowest: P('B', 1, -1), highest: P('F', 4, 1) }; // Bb1 – F#4

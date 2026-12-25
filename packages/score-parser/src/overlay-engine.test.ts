@@ -26,6 +26,7 @@ import type {
   VocalLineEvent,
 } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
+import { scoreWith } from './empty-score.test-support';
 
 // ── Fixture builders ───────────────────────────────────────────────
 
@@ -51,15 +52,12 @@ function buildScore(events: VocalLineEvent[]): ParsedScore {
     keySignature: { fifths: -1 },
     expectedDuration: { numerator: 1, denominator: 1 },
   };
-  return {
-    source: { format: 'mnx', origin: 'mnx-direct' },
-    vocalPart: { partId: 'P1', partName: 'Voice' },
+  return scoreWith({
     measures: [measure],
     keySignatures: [{ measureIndex: 0, signature: { fifths: -1 } }],
     timeSignatures: [{ measureIndex: 0, signature: { beats: 4, beatType: 4 } }],
-    tempoMarkings: [],
     vocalLine: events,
-  };
+  });
 }
 
 // A low-male-voice-ish profile with round fR1 numbers for hand-checkable math.

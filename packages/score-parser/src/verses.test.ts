@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ParsedScore, SyllableInfo, VerseSyllable, VocalLineEvent } from './types';
 import { fixtureScore } from './mini-xml.test-support';
 import { sungVerseNumbers, verseGapBars, verseView } from './verses';
+import { scoreWith } from './empty-score.test-support';
 
 // ── Synthetic-score helpers (shape mirrors the parser fixtures) ─────
 
@@ -47,15 +48,7 @@ function rest(id: string): VocalLineEvent {
 }
 
 function scoreOf(events: VocalLineEvent[]): ParsedScore {
-	return {
-		source: { format: 'mnx', origin: 'mnx-direct' },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
-		measures: [],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
-		vocalLine: events
-	};
+	return scoreWith({ vocalLine: events });
 }
 
 describe('sungVerseNumbers', () => {

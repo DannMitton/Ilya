@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { CalibratedFormant, Vowel } from '../engine/types';
 import { openRetake, openTour } from './opening';
+import { capturedReading } from '../captured-reading.support';
 
-const f = { f1: 300, f2: 1700, confidence: 'high', reading: 'captured', source: 'measured-user' } as CalibratedFormant;
+const f = capturedReading(300, 1700);
 const has = (...vs: Vowel[]) => Object.fromEntries(vs.map((v) => [v, f])) as Partial<Record<Vowel, CalibratedFormant>>;
 
 describe('where the screen opens', () => {

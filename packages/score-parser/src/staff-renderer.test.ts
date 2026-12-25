@@ -58,6 +58,7 @@ import {
   type StaffRenderOptions,
 } from './staff-renderer';
 import { meterDeclaredAt, tacetRuns } from './tacet-run';
+import { scoreWith } from './empty-score.test-support';
 
 // ── N.11: a hyphen's ink stays inside the gap ────────────────────────
 //
@@ -1878,9 +1879,7 @@ const scoreOf = (slots: Slot[], measureCount = Math.max(...slots.map((s) => s[0]
       pitch: { step, octave, alter },
     };
   });
-  return {
-    source: { format: 'mnx', origin: 'mnx-direct' },
-    vocalPart: { partId: 'P1', partName: 'Voice' },
+  return scoreWith({
     measures: Array.from({ length: measureCount }, (_, index) => ({
       index,
       number: String(index + 1),
@@ -1890,9 +1889,8 @@ const scoreOf = (slots: Slot[], measureCount = Math.max(...slots.map((s) => s[0]
     })),
     keySignatures: [{ measureIndex: 0, signature: { fifths: 0 } }],
     timeSignatures: [{ measureIndex: 0, signature: { beats: 4, beatType: 4 } }],
-    tempoMarkings: [],
     vocalLine,
-  };
+  });
 };
 
 const bareProfile: VoiceProfileSnapshot = {

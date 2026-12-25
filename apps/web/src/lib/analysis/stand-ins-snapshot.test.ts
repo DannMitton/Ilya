@@ -5,18 +5,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
-import { MITTON_FR2, template } from '$lib/voice/engine/stand-ins';
+import { template } from '$lib/voice/engine/stand-ins';
 import { buildVoiceProfileSnapshot } from './analyze-score-adapter';
 import { pick } from './adapter-grid';
+import { capturedReading } from '../voice/captured-reading.support';
 
 describe('a sung value off the shape', () => {
-	const f = (f1: number, f2: number, extra: Partial<CalibratedFormant> = {}): CalibratedFormant =>
-		({ f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', source: 'measured-user', ...extra }) as CalibratedFormant;
 
 	it('uses a 1063 Hz [i], which the guard fails, as it uses a kept one (lane 66, Step 5): sung, and counts like any other', () => {
 		const sung = pick(['e', 'ɛ', 'a', 'ɑ', 'o', 'u']); // seven core vowels with the [i]: personal (lane 162)
-		const bad = buildVoiceProfileSnapshot({ i: f(1063, 2250), ...sung } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
-		const kept = buildVoiceProfileSnapshot({ i: f(1063, 2250, { plausibilityOverride: true, plausibility: 'implausible' }), ...sung } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
+		const bad = buildVoiceProfileSnapshot({ i: capturedReading(1063, 2250), ...sung } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
+		const kept = buildVoiceProfileSnapshot({ i: capturedReading(1063, 2250, { plausibilityOverride: true, plausibility: 'implausible' }), ...sung } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
 		expect(bad.snapshot.fR1Source?.i).toBe('sung');
 		expect(bad.snapshot.fR1.i).toBe(1063);
 		expect(bad).toEqual(kept);
@@ -24,8 +23,8 @@ describe('a sung value off the shape', () => {
 
 	it('leaves a kept 1063 Hz [i] in place, and the median keeps it from moving the synthetic vowels much (lane 162): no outlier is taken out', () => {
 		const sung = pick(['e', 'ɛ', 'a', 'ɑ', 'o', 'u']);
-		const withOdd = buildVoiceProfileSnapshot({ ...sung, i: f(1063, 2250, { plausibilityOverride: true, plausibility: 'implausible' }) } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
-		const withOwn = buildVoiceProfileSnapshot({ ...sung, i: f(296, 1705) } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
+		const withOdd = buildVoiceProfileSnapshot({ ...sung, i: capturedReading(1063, 2250, { plausibilityOverride: true, plausibility: 'implausible' }) } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
+		const withOwn = buildVoiceProfileSnapshot({ ...sung, i: capturedReading(296, 1705) } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
 		expect(withOdd.snapshot.fR1.i).toBe(1063);
 		expect(withOdd.snapshot.fR1Source?.i).toBe('sung');
 		expect(withOdd.snapshot.fR1Source?.['ɨ']).toBe('derived');
@@ -49,8 +48,6 @@ describe('a sung value off the shape', () => {
 describe('a declared voice type with nothing sung (row 166)', () => {
 	const TEN = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u', 'ɨ', 'ɪ', 'ʌ'];
 	const BUCKET = { soprano: 'soprano', 'mezzo-soprano': 'tenor-mezzo', contralto: 'tenor-mezzo', countertenor: 'tenor-mezzo', tenor: 'tenor-mezzo', baritone: 'baritone', 'bass-baritone': 'bass', bass: 'bass' } as const;
-	const f = (f1: number, f2: number): CalibratedFormant =>
-		({ f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
 
 	for (const id of ['soprano', 'mezzo-soprano', 'contralto', 'countertenor', 'tenor', 'baritone', 'bass-baritone', 'bass'] as const) {
 		it(`${id}: the template's six Bozeman values, ten vowels, all 'surrogate', generic true`, () => {
@@ -82,7 +79,7 @@ describe('a declared voice type with nothing sung (row 166)', () => {
 
 	it('one to six core vowels sampled: nothing sampled is used, the type stands whole, generic true (lane 162)', () => {
 		const none = buildVoiceProfileSnapshot({}, undefined, undefined, undefined, 'baritone');
-		for (const sung of [pick(['u']), pick(['i', 'e', 'ɛ', 'ɑ']), pick(['u'], { 'ɨ': f(404, 1100) }), pick(['i', 'e', 'ɛ', 'a', 'ɑ', 'o'])]) {
+		for (const sung of [pick(['u']), pick(['i', 'e', 'ɛ', 'ɑ']), pick(['u'], { 'ɨ': capturedReading(404, 1100) }), pick(['i', 'e', 'ɛ', 'a', 'ɑ', 'o'])]) {
 			const a = buildVoiceProfileSnapshot(sung, undefined, undefined, undefined, 'baritone');
 			expect(a.generic, Object.keys(sung).join()).toBe(true);
 			expect(a.snapshot).toEqual(none.snapshot);
@@ -113,8 +110,8 @@ describe('a declared voice type with nothing sung (row 166)', () => {
 
 	it('a voice whose only reading the guard fails counts it: sung, not generic, the same as the same voice with it kept (lane 66, Step 5)', () => {
 		const five = pick(['e', 'ɛ', 'a', 'ɑ', 'o', 'u']);
-		const a = buildVoiceProfileSnapshot({ ...five, i: f(1063, 2250) } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
-		const kept = buildVoiceProfileSnapshot({ ...five, i: { ...f(1063, 2250), plausibilityOverride: true as const, plausibility: 'implausible' as const } } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
+		const a = buildVoiceProfileSnapshot({ ...five, i: capturedReading(1063, 2250) } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
+		const kept = buildVoiceProfileSnapshot({ ...five, i: { ...capturedReading(1063, 2250), plausibilityOverride: true as const, plausibility: 'implausible' as const } } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
 		expect(a.generic).toBe(false);
 		expect(a.snapshot.fR1Source?.i).toBe('sung');
 		expect(a.snapshot.fR1.i).toBe(1063);

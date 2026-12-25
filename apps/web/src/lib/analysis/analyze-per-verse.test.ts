@@ -19,6 +19,7 @@ import type {
 	VoiceProfileSnapshot
 } from '@ilya/score-parser';
 import { analyzePerVerse } from './analyze-per-verse';
+import { scoreWith } from '../score/empty-score.support';
 
 const P = (step: Pitch['step'], octave: number): Pitch => ({ step, octave, alter: 0 });
 type SylType = SyllableInfo['type'];
@@ -50,15 +51,7 @@ function note(
 }
 
 function scoreOf(events: VocalLineEvent[]): ParsedScore {
-	return {
-		source: { format: 'mnx', origin: 'mnx-direct' },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
-		measures: [],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
-		vocalLine: events
-	};
+	return scoreWith({ vocalLine: events });
 }
 
 // A snapshot with an fR1 for all ten sung vowels, so whichever vowel a verse

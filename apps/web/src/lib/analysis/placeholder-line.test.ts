@@ -12,6 +12,7 @@ import type { AnalyzedScore } from '@ilya/score-parser';
 import { placeholderCommentSentence, placeholderLine, placeholderVowels } from './placeholder-line';
 import { vowelList } from '$lib/phrasing';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
+import { capturedReading } from '../voice/captured-reading.support';
 
 const analysed = (events: Array<[string, boolean]>): AnalyzedScore =>
 	({
@@ -75,7 +76,7 @@ describe('the line (C6, C7, RATIFIED 2026-12-16)', () => {
 });
 
 describe('seven core vowels gate the line (lane 162)', () => {
-	const fm = (f1: number): CalibratedFormant => ({ f1, f2: 1500, f2Quality: 'clear', confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
+	const fm = (f1: number): CalibratedFormant => capturedReading(f1, 1500);
 	const of = (vs: Vowel[]) => Object.fromEntries(vs.map((v) => [v, fm(400)])) as Partial<Record<Vowel, CalibratedFormant>>;
 	const six: Vowel[] = ['i', 'e', 'ɛ', 'ɑ', 'o', 'u'];
 

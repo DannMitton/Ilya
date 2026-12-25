@@ -11,6 +11,7 @@ import { LAST_SYSTEM_JUSTIFY_FILL, MAX_SYSTEM_GAP_FACTOR, paginateScore, sliceSc
 import { BAR_NUMBER } from './staff-renderer';
 import type { AnalyzedScore, VoiceProfileSnapshot } from './analysis-types';
 import type { ParsedScore, Pitch, VocalLineEvent } from './types';
+import { scoreWith } from './empty-score.test-support';
 
 function demo() {
   const parsed = demoScore();
@@ -399,9 +400,7 @@ describe('page layout: the ink term reaches pagination (N.103)', () => {
         });
       }
     }
-    return {
-      source: { format: 'mnx', origin: 'mnx-direct' },
-      vocalPart: { partId: 'P1', partName: 'Voice' },
+    return scoreWith({
       measures: Array.from({ length: bars }, (_, index) => ({
         index,
         number: String(index + 1),
@@ -411,9 +410,8 @@ describe('page layout: the ink term reaches pagination (N.103)', () => {
       })),
       keySignatures: [{ measureIndex: 0, signature: { fifths: 0 } }],
       timeSignatures: [{ measureIndex: 0, signature: { beats: 2, beatType: 4 } }],
-      tempoMarkings: [],
       vocalLine,
-    };
+    });
   };
 
   /**

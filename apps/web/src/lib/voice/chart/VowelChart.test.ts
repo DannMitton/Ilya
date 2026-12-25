@@ -8,12 +8,11 @@ import { VOWELS } from '../engine/types';
 import VowelChart from './VowelChart.svelte';
 import { buildChartModel } from './model';
 import { zoomTarget } from './geometry';
+import { capturedReading } from '../captured-reading.support';
 
-const f = (f1: number, f2?: number): CalibratedFormant =>
-	({ f1, ...(f2 === undefined ? {} : { f2 }), confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
 const BASS: Record<Vowel, CalibratedFormant> = {
-	i: f(296, 1705), e: f(381, 1532), ɪ: f(393, 1600), ɨ: f(404, 1100), ɛ: f(577, 1311),
-	a: f(711, 1113), ɑ: f(617, 1013), ʌ: f(616, 1167), o: f(489, 826), u: f(346, 804)
+	i: capturedReading(296, 1705), e: capturedReading(381, 1532), ɪ: capturedReading(393, 1600), ɨ: capturedReading(404, 1100), ɛ: capturedReading(577, 1311),
+	a: capturedReading(711, 1113), ɑ: capturedReading(617, 1013), ʌ: capturedReading(616, 1167), o: capturedReading(489, 826), u: capturedReading(346, 804)
 };
 const pick = (...vs: Vowel[]) => Object.fromEntries(vs.map((v) => [v, BASS[v]])) as Partial<Record<Vowel, CalibratedFormant>>;
 const html = (profile: Partial<Record<Vowel, CalibratedFormant>>, extra: Record<string, unknown> = {}) => {
@@ -60,7 +59,7 @@ describe('the chart', () => {
 	});
 
 	it('draws a bar for a reading with no fR2, at its fR1 across its zone, and no dot', () => {
-		const h = html({ e: f(381) });
+		const h = html({ e: capturedReading(381) });
 		expect(count(h, /class="bar[ "]/g)).toBe(1);
 		expect(count(h, /data-sung=/g)).toBe(0);
 		expect(h).toContain('>e</text>');

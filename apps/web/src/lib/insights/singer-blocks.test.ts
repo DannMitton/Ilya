@@ -12,6 +12,7 @@ import { joinList } from '$lib/phrasing';
 import { singerBlocks, type BlockInputs, type Block } from './singer-blocks';
 import type { KeyWords } from './key-lines';
 import type { RenderedComment } from './comment-text';
+import { scoreWith } from '../score/empty-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 const QUARTER = { base: 'quarter' as const, dots: 0, fraction: { numerator: 1, denominator: 4 } };
@@ -25,15 +26,10 @@ function score(pitches: Pitch[]): ParsedScore {
 		duration: QUARTER,
 		pitch: p,
 	}));
-	return {
-		source: { format: 'mnx', origin: 'mnx-direct' },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
+	return scoreWith({
 		measures: Array.from({ length: Math.ceil(pitches.length / 4) }, (_, i) => ({ index: i, number: String(i + 1), timeSignature: { beats: 4, beatType: 4 }, expectedDuration: { numerator: 1, denominator: 1 } })) as Measure[],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
 		vocalLine,
-	} as unknown as ParsedScore;
+	});
 }
 
 const profile: VoiceProfileSnapshot = {

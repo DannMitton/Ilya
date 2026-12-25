@@ -11,8 +11,8 @@ import { CHART_W, CHART_H } from './model';
 import { barAcross, chartPoint, chartScale, NO_ZONE_BAR_UNITS, TAP_RADIUS_PX, vowelForTap, zoneEllipse } from './tap';
 import { focusFromDwell, tapEffect } from './screen-logic';
 import type { CalibratedFormant, Vowel } from '../engine/types';
+import { capturedReading } from '../captured-reading.support';
 
-const READING = (f1: number, f2: number): CalibratedFormant => ({ f1, f2, confidence: 'high', f2Quality: 'clear', reading: 'captured', source: 'measured-user', plausibility: 'plausible' }) as CalibratedFormant;
 const model = buildChartModel({}, 'bass');
 const at = (v: Vowel) => {
 	const p = model.placeholders.find((d) => d.vowel === v)!;
@@ -75,14 +75,14 @@ describe('a tap on the chart', () => {
 
 	it('uses a sung dot where a vowel has one, not its placeholder', () => {
 		const ph = model.placeholders.find((d) => d.vowel === 'i')!;
-		const m = buildChartModel({ i: READING(ph.f1 * 1.02, ph.f2 * 0.97) }, 'bass'); // a reading a little off its placeholder, inside the zone
+		const m = buildChartModel({ i: capturedReading(ph.f1 * 1.02, ph.f2 * 0.97) }, 'bass'); // a reading a little off its placeholder, inside the zone
 		const d = m.sung.find((s) => s.vowel === 'i')!;
 		const p = project(m.full, CHART_W, CHART_H, d.f1, d.f2!);
 		expect(tap(p.x, p.y, m)).toBe('i');
 	});
 
 	it('answers a sung dot even where it lies outside its own zone (a constructed reading)', () => {
-		const m = buildChartModel({ u: READING(700, 1250) }, 'bass'); // [u]'s reading placed among the open vowels, far outside [u]'s zone
+		const m = buildChartModel({ u: capturedReading(700, 1250) }, 'bass'); // [u]'s reading placed among the open vowels, far outside [u]'s zone
 		const d = m.sung.find((s) => s.vowel === 'u')!;
 		const z = m.zones.find((q) => q.vowel === 'u')!;
 		const e = zoneEllipse(z, m.full, CHART_W, CHART_H);
@@ -93,7 +93,7 @@ describe('a tap on the chart', () => {
 
 	it('a reading with no fR2 is a bar, and its target is the bar’s midpoint: the zone’s centre at its fR1', () => {
 		const ph = model.placeholders.find((d) => d.vowel === 'e')!;
-		const m = buildChartModel({ e: { ...READING(ph.f1, ph.f2), f2: undefined } as unknown as CalibratedFormant }, 'bass');
+		const m = buildChartModel({ e: { ...capturedReading(ph.f1, ph.f2), f2: undefined } as unknown as CalibratedFormant }, 'bass');
 		const d = m.sung.find((s) => s.vowel === 'e')!;
 		expect(d.f2, 'the model carries no fR2 for it').toBeUndefined();
 		const e = zoneEllipse(m.zones.find((q) => q.vowel === 'e')!, m.full, CHART_W, CHART_H);
@@ -150,7 +150,7 @@ describe('a tap during the dwell at the end of a re-take pass (follow-up fix 4)'
 
 describe('lane 106, item 1a: a vowel with no zone', () => {
 	it('a sung dot with no zone is still a target', () => {
-		const m = buildChartModel({ i: READING(296, 1705), u: READING(346, 804) }, undefined);
+		const m = buildChartModel({ i: capturedReading(296, 1705), u: capturedReading(346, 804) }, undefined);
 		expect(m.zones).toEqual([]);
 		const p = project(m.full, CHART_W, CHART_H, 296, 1705);
 		expect(tap(p.x, p.y, m)).toBe('i');
@@ -159,7 +159,7 @@ describe('lane 106, item 1a: a vowel with no zone', () => {
 	});
 
 	it('a reading with no fR2 and no zone is a short bar at the frame’s centre, and a tap there focuses it', () => {
-		const m = buildChartModel({ e: { ...READING(381, 1532), f2: undefined } as unknown as CalibratedFormant }, undefined);
+		const m = buildChartModel({ e: { ...capturedReading(381, 1532), f2: undefined } as unknown as CalibratedFormant }, undefined);
 		expect(m.zones).toEqual([]);
 		const y = project(m.full, CHART_W, CHART_H, 381, 1).y;
 		expect(y).toBeGreaterThan(0);

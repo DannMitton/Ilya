@@ -3,14 +3,12 @@
  * it: the normalised distance over 1; exactly 1 is inside; a dot with no fR2 is a bar, judged on fR1 alone.
  */
 import { describe, expect, it } from 'vitest';
-import type { CalibratedFormant, Vowel } from '../engine/types';
+import type { Vowel } from '../engine/types';
 import { EDGE_TOLERANCE, computeZones, outsideOwnZone, sungDots, zoneDistanceSquared, type SungDot, type Zone } from './zones';
 import { zoneEllipse } from './tap';
 import { fullView, project } from './geometry';
 import { MEMO } from './memo-readings.fixture';
-
-const r = (f1: number, f2: number, extra: Partial<CalibratedFormant> = {}): CalibratedFormant =>
-	({ f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', source: 'measured-user', ...extra }) as CalibratedFormant;
+import { capturedReading } from '../captured-reading.support';
 
 const zoneOf = (zs: Zone[], v: Vowel) => zs.find((z) => z.vowel === v)!;
 
@@ -80,7 +78,7 @@ describe('outsideOwnZone: the shape the chart draws', () => {
 	});
 
 	it('a reading with fR2 above zero and `f2Quality: \'absent\'` is the dot it is drawn as: its fR2 counts', () => {
-		const [dot] = sungDots({ e: r(Math.exp(mid), 1532 * 2 ** (3 / 12), { f2Quality: 'absent' }) });
+		const [dot] = sungDots({ e: capturedReading(Math.exp(mid), 1532 * 2 ** (3 / 12), { f2Quality: 'absent' }) });
 		expect(dot.f2).toBeCloseTo(1532 * 2 ** (3 / 12), 6);
 		expect(outsideOwnZone(dot, zone)).toBe(true);
 	});

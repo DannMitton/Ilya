@@ -8,12 +8,11 @@ import type { CalibratedFormant, Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
 import VowelSpaceSheet from './VowelSpaceSheet.svelte';
 import { t } from '$lib/i18n';
+import { capturedReading } from '../captured-reading.support';
 
-const f = (f1: number, f2?: number): CalibratedFormant =>
-	({ f1, ...(f2 === undefined ? {} : { f2 }), f2Quality: f2 === undefined ? 'absent' : 'clear', confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
 const BASS: Record<Vowel, CalibratedFormant> = {
-	i: f(296, 1705), e: f(381, 1532), ɪ: f(393, 1600), ɨ: f(404, 1100), ɛ: f(577, 1311),
-	a: f(711, 1113), ɑ: f(617, 1013), ʌ: f(616, 1167), o: f(489, 826), u: f(346, 804)
+	i: capturedReading(296, 1705), e: capturedReading(381, 1532), ɪ: capturedReading(393, 1600), ɨ: capturedReading(404, 1100), ɛ: capturedReading(577, 1311),
+	a: capturedReading(711, 1113), ɑ: capturedReading(617, 1013), ʌ: capturedReading(616, 1167), o: capturedReading(489, 826), u: capturedReading(346, 804)
 };
 const pick = (...vs: Vowel[]) => Object.fromEntries(vs.map((v) => [v, BASS[v]])) as Partial<Record<Vowel, CalibratedFormant>>;
 const html = (props: Record<string, unknown>) => render(VowelSpaceSheet, { props: { profile: {}, voiceType: 'bass', language: 'en', ...props } as never }).body;
@@ -53,7 +52,7 @@ describe('the sheet', () => {
 	});
 
 	it('prints each reading as Hz, note, and signed cents, in Grayson’s order, and a missing fR2 as the tree’s Try again', () => {
-		const h = html({ profile: { ...pick('u', 'i'), e: f(381) } });
+		const h = html({ profile: { ...pick('u', 'i'), e: capturedReading(381) } });
 		expect(h).toContain('296 Hz');
 		expect(h).toContain('D4 +14');
 		expect(h).toContain('Try again');

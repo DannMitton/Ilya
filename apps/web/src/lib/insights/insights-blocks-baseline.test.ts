@@ -76,6 +76,7 @@ import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 import { isGenericMethodKey, methodLineKey, placeholderLabel, restsOnSamples } from './identity';
 import { loadShardDictionary } from '../shipped-dictionary.support';
 import { scoreFromText } from '../score/ingestion/parse-score.support';
+import { capturedReading } from '../voice/captured-reading.support';
 
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 const BASELINE = fileURLToPath(new URL('./insights-blocks-baseline.json', import.meta.url));
@@ -96,7 +97,7 @@ const STROPHIC_FIXTURES: readonly string[] = [
 
 const FORMANTS: Record<string, [number, number]> = { i: [280, 2250], e: [400, 2100], 'ɪ': [330, 1900], 'ɨ': [350, 1500], 'ɛ': [520, 1800], a: [700, 1300], 'ɑ': [650, 1000], 'ʌ': [600, 1200], o: [450, 900], u: [320, 800] };
 const SUNG_TEN = Object.fromEntries(
-	Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, { f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', plausibility: 'plausible', source: 'measured-user' }]),
+	Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, capturedReading(f1, f2, { plausibility: 'plausible' })]),
 ) as unknown as Partial<Record<Vowel, CalibratedFormant>>;
 
 interface Voice {

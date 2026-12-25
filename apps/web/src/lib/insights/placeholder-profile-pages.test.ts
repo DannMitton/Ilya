@@ -17,6 +17,7 @@ import { singerBlocks } from './singer-blocks';
 import { vowelTurns } from './singer-page';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 import { fixtureScore } from '../score/ingestion/parse-score.support';
+import { capturedReading } from '../voice/captured-reading.support';
 
 const parse = async (): Promise<ParsedScore> =>
 	await fixtureScore('sunless-01-engraved.musicxml');
@@ -66,7 +67,7 @@ describe('row 166: a generic soprano with no typed passaggio', () => {
 describe('step 5: the vowels block\'s ring on song 1', () => {
 	const FORMANTS: Record<string, [number, number]> = { i: [280, 2250], e: [400, 2100], 'ɪ': [330, 1900], 'ɨ': [350, 1500], 'ɛ': [520, 1800], a: [700, 1300], 'ɑ': [650, 1000], 'ʌ': [600, 1200], o: [450, 900], u: [320, 800] };
 	const sungTen = Object.fromEntries(
-		Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, { f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', plausibility: 'plausible', source: 'measured-user' }]),
+		Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, capturedReading(f1, f2, { plausibility: 'plausible' })]),
 	) as unknown as Partial<Record<Vowel, CalibratedFormant>>;
 
 	async function vowelsBlock(sampled: Partial<Record<Vowel, CalibratedFormant>>, type: string) {

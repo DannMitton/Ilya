@@ -24,6 +24,7 @@ import type { VowelResolver } from './overlay-engine';
 import { pitchToMidi } from './pitch';
 import type { Fraction, Measure, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
+import { scoreWith } from './empty-score.test-support';
 
 const QUARTER: Fraction = { numerator: 1, denominator: 4 };
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
@@ -50,15 +51,12 @@ function buildScore(events: VocalLineEvent[]): ParsedScore {
     keySignature: { fifths: 0 },
     expectedDuration: { numerator: 1, denominator: 1 },
   };
-  return {
-    source: { format: 'mnx', origin: 'mnx-direct' },
-    vocalPart: { partId: 'P1', partName: 'Voice' },
+  return scoreWith({
     measures: [measure],
     keySignatures: [{ measureIndex: 0, signature: { fifths: 0 } }],
     timeSignatures: [{ measureIndex: 0, signature: { beats: 4, beatType: 4 } }],
-    tempoMarkings: [],
     vocalLine: events,
-  };
+  });
 }
 
 const bySyllable: VowelResolver = (e) => e.syllable?.text;
