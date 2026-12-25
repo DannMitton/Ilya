@@ -20,16 +20,18 @@
  */
 import type { ParsedScore } from '@ilya/score-parser';
 import { hasVerse, type SlurGate } from './melisma-evidence';
-import type { Place, VerseRedeal, VowellessFold } from './vowelless-fold';
+import type { VerseRedeal, VowellessFold } from './vowelless-fold';
 
 export type { SlurGate };
 
-export interface VerseCount {
-	verse: number;
+/** What the deal could not seat, by its name in `VerseRedeal`. Any of it is damage. */
+const LEFTOVERS = ['vacated', 'overflow', 'orphans', 'undivided', 'pinned'] as const;
+type Leftover = (typeof LEFTOVERS)[number];
+
+/** One verse's count, with the deal's own leftover carried through (`VerseRedeal`), so one record holds the verse. */
+export interface VerseCount extends Pick<VerseRedeal, 'verse' | 'syllables' | Leftover | 'divided'> {
 	/** Sung notes that may begin a syllable: notes, not rests, and not a note tied into the one before it. */
 	sung: number;
-	/** Syllables after the deal. */
-	syllables: number;
 	/** Sung notes with no text in this verse that the print holds, by extender or by a slur under the gate. */
 	evidenced: string[];
 	/** Sung notes with no text in this verse and no evidence: they read as a melisma to every reader and the print did not say so. */
@@ -40,14 +42,6 @@ export interface VerseCount {
 	agrees: boolean;
 	/** `none`: the file carries no slur to read (an MNX file, or a MusicXML file with none). */
 	slurGate: SlurGate;
-	/** The deal's own leftover, carried through so one record holds the verse. */
-	vacated: Place[];
-	overflow: Place[];
-	orphans: Place[];
-	undivided: Place[];
-	/** Marks alone and tokens with no Cyrillic letter, left on their own notes: counted, never read as syllables. */
-	pinned: Place[];
-	divided: number;
 }
 
 export interface UnderlayCount {
@@ -65,29 +59,23 @@ export function countUnderlay(fold: VowellessFold): UnderlayCount {
 	const events = fold.score.vocalLine;
 	const byId = new Map(events.map((e) => [e.id, e] as const));
 	const slursRead = events.some((ev) => (ev.slurs?.length ?? 0) > 0);
-	const verses: VerseCount[] = fold.verses.map((r: VerseRedeal) => {
+	const verses: VerseCount[] = fold.verses.map((r) => {
+		const { verse, syllables, divided, vacated, overflow, orphans, undivided, pinned } = r;
 		// The scope, the gate, and the held notes are the deal's own (`melisma-evidence.ts`): the verse is counted over the notes it owns.
 		const { scope, held, gate } = r.evidence;
-		const textless = scope.filter((id) => !hasVerse(byId.get(id)!, r.verse));
+		const textless = scope.filter((id) => !hasVerse(byId.get(id)!, verse));
 		const evidenced = textless.filter((id) => held.has(id));
 		const unexplained = textless.filter((id) => !held.has(id));
 		return {
-			verse: r.verse,
+			verse, syllables, divided, vacated, overflow, orphans, undivided, pinned,
 			sung: scope.length,
 			notes: r.evidence.notes,
-			syllables: r.syllables,
 			evidenced,
 			unexplained,
-			agrees: r.syllables === scope.length - evidenced.length,
+			agrees: syllables === scope.length - evidenced.length,
 			slurGate: gate,
-			vacated: r.vacated,
-			overflow: r.overflow,
-			orphans: r.orphans,
-			undivided: r.undivided,
-			pinned: r.pinned,
-			divided: r.divided,
 		};
 	});
-	const damaged = verses.some((v) => !v.agrees || v.vacated.length > 0 || v.overflow.length > 0 || v.orphans.length > 0 || v.undivided.length > 0 || v.pinned.length > 0);
+	const damaged = verses.some((v) => !v.agrees || LEFTOVERS.some((k) => v[k].length > 0));
 	return { verses, slursRead, damaged, unchecked: verses.filter((v) => v.slurGate === 'failed').map((v) => v.verse) };
 }
