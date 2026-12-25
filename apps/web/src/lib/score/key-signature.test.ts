@@ -262,7 +262,7 @@ describe("a pitch the singer pinned against a key change survives a press that d
 	it('row 2: a dot on a note pinned at B flat keeps the pin, and draws B flat', async () => {
 		const s = await parserFixtureScore('key-changes.musicxml');
 		const h = session(s, { [opener(s, 4)]: { keySignature: mark }, [ID]: { pitch: FLAT } });
-		h.verbs.handleDot();
+		h.verbs.handleDotCell();
 		expect(h.map[ID]).toEqual({ pitch: FLAT, dots: 1 });
 		expect(h.drawn()).toMatchObject(FLAT);
 	});

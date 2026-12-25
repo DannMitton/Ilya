@@ -458,11 +458,12 @@ describe('CorrectionVerbs, a press that changes nothing leaves no correction (de
 		expect(h.corrections).toEqual({});
 	});
 
-	it('dot on then off leaves nothing', () => {
+	it('a dot, a double dot, then none leaves nothing', () => {
 		const h = harness({ cursor: { kind: 'entry', id: 'b' } });
-		h.verbs.handleDot();
+		h.verbs.handleDotCell();
 		expect(h.corrections.b).toEqual({ dots: 1 });
-		h.verbs.handleDot();
+		h.verbs.handleDotCell();
+		h.verbs.handleDotCell();
 		expect(h.corrections).toEqual({});
 	});
 

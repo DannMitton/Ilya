@@ -365,15 +365,7 @@ export class CorrectionVerbs {
 		this.#correct({ base });
 	};
 
-	handleDot = (): void => {
-		const ev = this.selectedEvent;
-		if (!ev || this.selectedIsGrace) return;
-		const on = currentDuration(ev, this.#d.corrections()).dots > 0;
-		this.#d.pushUndo({ kind: 'text', key: on ? 'loupe.undo.dotOff' : 'loupe.undo.dotOn' });
-		this.#correct({ dots: on ? 0 : 1 });
-	};
-
-	/** A6: one singer's mark on or off, in `handleDot`'s shape: read what is drawn, name the Undo, write and settle the mark. */
+	/** One singer's mark on or off: read what is drawn, name the Undo, write and settle the mark. */
 	handleMark = (mark: SingerMark): void => {
 		const ev = this.selectedEvent;
 		if (!ev || this.#d.inGap() || !markAllowed(mark, { inGap: false, grace: this.selectedIsGrace, rest: this.selectedIsRest })) return;
