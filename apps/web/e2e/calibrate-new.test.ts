@@ -43,7 +43,8 @@ const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getI
 const selected = (page: Page) => page.locator('.vowel-btn.selected .btn-glyph').innerText();
 const cue = (page: Page) => page.locator('.cue');
 const count = (page: Page) => page.locator('.count');
-const btn = (page: Page, name: RegExp) => page.getByRole('button', { name });
+/** A vowel's button on the ring. The main button names the vowel too ("cardinal-u in progress", lane 215), so the ring is said. */
+const btn = (page: Page, name: RegExp) => page.locator('.vowel-btn').and(page.getByRole('button', { name }));
 /** Waits for the take in progress to end and the landing to finish: the main button is enabled again. */
 const settled = async (page: Page) => expect(page.locator('.main')).toBeEnabled({ timeout: 40_000 });
 /** A tap on a vowel focuses it and never records (N.203 lane 59 Step 2); Start records the focused one. */
