@@ -24,6 +24,9 @@ import { italicRuns, withoutItalics } from './italics';
 
 const TERMS = /passagg(?:io|i)\b|\bzona\b|\bprimo\b|\bsecondo\b|\blegato\b|\bcrescendo\b|\bdecrescendo\b|\bdiminuendo\b|\bpiano\b|\bforte\b/i;
 
+/** « Piano » the instrument, a French word, and not *piano* the dynamic. */
+const INSTRUMENTS = new Set(['play.sound.piano']);
+
 /** What is left of a French value once its italic runs, its placeholders, and its markup are removed. */
 const roman = (s: string) =>
 	s
@@ -48,7 +51,7 @@ describe('the French in i18n.ts', () => {
 	const keys = stringKeys();
 
 	it('sets every Italian musical term in italics', () => {
-		const roman_ = keys.filter((k) => TERMS.test(roman(t(k, 'fr')))).map((k) => `${k}: ${t(k, 'fr')}`);
+		const roman_ = keys.filter((k) => TERMS.test(roman(t(k, 'fr'))) && !INSTRUMENTS.has(k)).map((k) => `${k}: ${t(k, 'fr')}`);
 		expect(roman_).toEqual([]);
 	});
 

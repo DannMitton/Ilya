@@ -99,7 +99,7 @@
 	import { createNoteKeys, noteNames, seatNotes } from './note-keys';
 	import { gateBand, gatedLines } from '$lib/analysis/gates';
 	import NotesColumn from './NotesColumn.svelte';
-	import ScoreControls from '$lib/score/ScoreControls.svelte'; import KeySignatureTap from './KeySignatureTap.svelte';
+	import ScoreControls from '$lib/score/ScoreControls.svelte'; import PlaybackBar from '$lib/playback/PlaybackBar.svelte'; import KeySignatureTap from './KeySignatureTap.svelte';
 	import { planNotes, type NotesMeasure } from './notes-pages';
 
 	interface Props {
@@ -1047,7 +1047,7 @@
 </div>
 {/if}
 	{/snippet}
-</PageFit>
+</PageFit>{#if paginated?.pages.length}<PlaybackBar {language} score={paginated.render.score} song={ingested?.fileName ?? ''} pages={scorePages} />{/if}
 
 <style>
 	/* N.92, the selection state. Display only, and it appears ONLY on the

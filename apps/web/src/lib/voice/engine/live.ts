@@ -82,6 +82,7 @@
  *     change; noted here, not built.
  */
 
+import { quietPlayback } from '$lib/playback/quiet';
 import type { Vowel, VoiceType } from './types';
 import type { CaptureError } from './errors';
 import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
@@ -346,6 +347,7 @@ export class LiveCaptureSession implements CaptureSession {
 	 * the caller must do nothing further.
 	 */
 	private async acquire(gen: number): Promise<boolean> {
+		quietPlayback(); // a song still playing would be recorded with the vowel
 		if (this.stream && this.ctx) {
 			// A visit keeps the graph between runs. Reuse it while it is whole, its track is live, and its context is open; otherwise (a call, a headset
 			// pulled, an interruption, a run cancelled before the graph was built) let it go and acquire again.

@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,492 keys.
+   This file holds 1,507 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -61,6 +61,7 @@
    paper.          5  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
    portrait.       2  lib/components/ReadingAid.svelte, routes/+page.svelte
+   play.          15  playback of the page (N.152): lib/playback/PlaybackBar.svelte
    profile.       31  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts, lib/melody/subtitle.ts
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
@@ -2065,6 +2066,22 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.phonation.estimatedMetre': { en: 'Ilya estimates {beat} = {low} to {high} from this score\'s {metre} time signature, so you phonate for about {t1} to {t2}.', fr: 'Ilya estime le tempo \u00e0 {beat} = {low} \u00e0 {high} d\u2019apr\u00e8s le chiffrage de mesure {metre} de cette partition; votre phonation occupe donc environ {t1} \u00e0 {t2}.' },
 	'insights.phonation.estimatedWalking': { en: 'Ilya estimates {beat} = {low} to {high}, a walking pace, so you phonate for about {t1} to {t2}.', fr: 'Ilya estime le tempo \u00e0 {beat} = {low} \u00e0 {high}, l\u2019allure de la marche; votre phonation occupe donc environ {t1} \u00e0 {t2}.' },
 	'insights.phonation.headlineYours': { en: 'You phonate for about {phonation} of this {length} piece, at {tempo}, your tempo.', fr: 'Votre phonation occupe environ {phonation} des {length} de la pi\u00e8ce, \u00e0 {tempo}, votre tempo.' },
+	// N.152, playback of the page (`lib/playback/`). DRAFTS, EN and FR, 2026-12-25: for Dann to rule.
+	'play.play': { en: 'Play', fr: 'Écouter' },
+	'play.pause': { en: 'Pause', fr: 'Pause' },
+	'play.rewind': { en: 'Rewind', fr: 'Reculer' },
+	'play.forward': { en: 'Fast forward', fr: 'Avancer' },
+	'play.measure': { en: 'Go to measure', fr: 'Aller à la mesure' },
+	'play.measureShort': { en: 'm.', fr: 'mes.' },
+	'play.entersIn': { en: 'The voice enters in measure {n}.', fr: 'La voix entre à la mesure {n}.' },
+	'play.sound': { en: 'Sound', fr: 'Sonorité' },
+	'play.sound.piano': { en: 'Piano', fr: 'Piano' },
+	'play.sound.flute': { en: 'Flute', fr: 'Flûte' },
+	'play.sound.saxophone': { en: 'Saxophone', fr: 'Saxophone' },
+	'play.sound.choir': { en: 'Choir', fr: 'Chœur' },
+	'play.sound.synthesizer': { en: 'Synthesizer', fr: 'Synthétiseur' },
+	'play.region': { en: 'Playback', fr: 'Lecture de la mélodie' },
+	'play.close': { en: 'Close playback', fr: 'Fermer la lecture' },
 	'tempo.change': { en: 'Change the tempo', fr: 'Modifier le tempo' },
 	'tempo.hint': { en: 'Your tempo. Every figure follows.', fr: 'Votre tempo. Tous les r\u00e9sultats en tiennent compte.' },
 	'tempo.usePrinted': { en: 'Use the printed tempo', fr: 'Utiliser le tempo imprim\u00e9' },
