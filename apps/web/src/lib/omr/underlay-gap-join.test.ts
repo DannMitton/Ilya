@@ -8,7 +8,7 @@ const seats = (...texts: string[]): Seat[] => {
 	let note = 0;
 	return texts.map((text, token) => {
 		const kind = kindOf(text);
-		return { token, kind, text, x: token * 50, note: kind === 'syllable' ? note++ : null, offset: null, by: null, unseated: false, runTogether: false, shared: false };
+		return { token, kind, text, x: token * 50, note: kind === 'syllable' ? note++ : null, offset: null, unseated: false, runTogether: false };
 	});
 };
 const known = new Set(['заря', 'за', 'дай', 'дайте', 'те', 'бокалы', 'бока', 'песня', 'пес', 'ня', 'искал', 'скал', 'не', 'он', 'судьбою', 'бою', 'молчание']);

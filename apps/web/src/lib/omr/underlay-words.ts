@@ -99,7 +99,7 @@ function oneToANote(seats: Seat[]): Seat[] {
 			taken.add(s.note);
 			return s;
 		}
-		return { ...s, note: null, offset: null, unseated: true, shared: false };
+		return { ...s, note: null, offset: null, unseated: true };
 	});
 }
 

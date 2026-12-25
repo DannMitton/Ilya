@@ -4,52 +4,37 @@
  * A reader returns the tokens of one text row, each with the box it stands in
  * on the page. The notes of the voice staff above that row carry the x of their
  * head (homr's `<!-- imgpos: x, y -->`, `join-pages.ts` `placeOf`). `seatTokens`
- * says which token sits under which note, by one of the three rules of the
- * stage 1 harness (`docs/sessions/report-code-n135-underlay-harness_r1_2026-10-15.md`,
- * 4.4, `score44.py`):
+ * says which token sits under which note. It is the third of the three rules the
+ * stage 1 harness measured
+ * (`docs/sessions/report-code-n135-underlay-harness_r1_2026-10-15.md`, 4.4,
+ * `score44.py`), the one Ilya took, and N.204 (k-S7) removed the other two.
  *
- * - `nearest`: the note whose x is nearest the token's centre.
- * - `order`: each bar's tokens, taken in x order, are paired with the bar's
- *   sung notes in x order, where their number equals the number of those notes
- *   (a note tied into, or under an extender, gets no syllable). A bar where the
- *   numbers differ is seated by `nearest`. The same idea as row 93's re-key,
- *   pass 1 at `score/old-reader-seats.ts` (counts agree, pair in order),
- *   applied to boxes instead of old seats.
- * - `monotone`: one least-cost alignment over the row, each token to one note,
- *   order kept, the cost the x distance, a note allowed no token (a melisma or
- *   a tie). A token is without a note in two cases only. (1) It is FAR: its
- *   centre is more than `FAR_FACTOR` times the median gap between consecutive
- *   free notes from the nearest free note, so it is text the voice does not sing
- *   (a cue over the piano's staff while the voice rests); it is left out before
- *   the alignment, so it takes no note and moves none. (2) Tokens outnumber the
- *   notes: every note takes one token, the in-order choice of least total
- *   distance, and the surplus tokens come back `unseated`, with their index.
- *   Either way the token is not dropped and not folded onto a neighbouring note.
+ * One least-cost alignment over the row, each token to one note, order kept, the
+ * cost the x distance, a note allowed no token (a melisma or a tie). A token is
+ * without a note in two cases only. (1) It is FAR: its centre is more than
+ * `FAR_FACTOR` times the median gap between consecutive free notes from the
+ * nearest free note, so it is text the voice does not sing (a cue over the
+ * piano's staff while the voice rests); it is left out before the alignment, so
+ * it takes no note and moves none. (2) Tokens outnumber the notes: every note
+ * takes one token, the in-order choice of least total distance, and the surplus
+ * tokens come back `unseated`, with their index. Either way the token is not
+ * dropped and not folded onto a neighbouring note.
  *
- * A NOTE TAKES AT MOST ONE TOKEN in the words (N.135 step 5, `CONTRACT.md` §0.1).
- * `monotone` never seats two tokens on a note. `nearest` and `order` can, and flag
- * both `shared`; `sewWords` (`oneToANote`) then keeps the first in x order on the
- * note and treats each other as an unseated token, carrying its letters into the
- * open word as it does for any unseated piece. It no longer joins them into one
- * syllable of two vowels.
+ * A NOTE TAKES AT MOST ONE TOKEN (N.135 step 5, `CONTRACT.md` §0.1).
  *
- * EVERY rule seats on the notes that sing a syllable only: a note tied into, or
- * under an extender, takes no token (the measured configurations seat on the
- * free notes: `step1c.py`, `cands='free'`). A syllable under a tie's second note
- * is the walk's "one note early". Where no note sings, every syllable token is
- * `unseated` with `by: null`. The stage 1 harness's `score44.py` seated rules 1
- * and 3 on every note; `xcheck_seat_gen.py` checks both readings.
+ * Only the notes that sing a syllable are seated on: a note tied into, or under
+ * an extender, takes no token (`step1c.py`, `cands='free'`). A syllable under a
+ * tie's second note is the walk's "one note early". Where no note sings, every
+ * syllable token is `unseated`.
  *
  * Call it once per row, with the notes of that row's system. A token with no
  * letter is not seated: a lone hyphen, an extender, and a stray mark are
  * returned in their place so that `sewWords` can read them. A token that holds
  * two syllables run together («су-е» read as one) is seated on one note whole
- * and says so; no rule can split a box, and this module does not guess where.
+ * and says so; nothing here can split a box, and this module does not guess where.
  *
  * Pure. No DOM, no dictionary, no IPA.
  */
-
-export type SeatRule = 'nearest' | 'order' | 'monotone';
 
 /**
  * A syllable token is not a lyric of the voice when its nearest free note is
@@ -98,7 +83,7 @@ export interface NotePlace {
 	id: number;
 	/** The x of the note's head on the page, in the pixels of the token boxes. */
 	x: number;
-	/** The bar the note is in; the `order` rule pairs within a bar. */
+	/** The bar the note is in. */
 	bar: number;
 	/** The note is tied into: it sings no new syllable. */
 	tiedInto?: boolean;
@@ -146,19 +131,12 @@ export interface Seat {
 	note: number | null;
 	/** The token's centre less the note's x, in pixels; null where `note` is. */
 	offset: number | null;
-	/**
-	 * The rule that placed the token, which is `nearest` where `order` fell back to it; `monotone` for a token
-	 * `monotone` left over (`unseated`); null for a token that is not a syllable, or where there is no note to seat on.
-	 */
-	by: SeatRule | null;
-	/** A syllable token that no note took: `note` is null. Only `monotone` leaves a token over while there are notes: a surplus token, or a token far from every free note (`FAR_FACTOR`). */
+	/** A syllable token that no note took: `note` is null. While there are free notes, a surplus token, or a token far from every one (`FAR_FACTOR`). */
 	unseated: boolean;
 	/** The token holds a non-letter between letters: two syllables run together, seated whole on one note. */
 	runTogether: boolean;
-	/** Another token is seated on the same note. */
-	shared: boolean;
 	/**
-	 * Set only where `monotone` left the token out as FAR from every free note (`FAR_FACTOR`), before the alignment; absent otherwise,
+	 * Set only where the token was left out as FAR from every free note (`FAR_FACTOR`), before the alignment; absent otherwise,
 	 * and absent on a surplus token or a system with no free note. The kept reading carries it (`carried-words.ts`), so the desk can
 	 * tell the two apart without a second read of the print.
 	 */
@@ -186,7 +164,7 @@ export function nearestOf(cx: number, xs: number[]): number {
 }
 
 /**
- * Rule `monotone`: token k to note j, in order, at least total distance, or -1
+ * The alignment: token k to note j, in order, at least total distance, or -1
  * for a token left over. With no more tokens than notes every token is seated
  * and a note may go without; with more tokens than notes every note is taken
  * and the surplus tokens are left over.
@@ -227,63 +205,32 @@ function monotone(cx: number[], xs: number[]): number[] {
 	return out;
 }
 
-export function seatTokens(tokens: Token[], notes: NotePlace[], rule: SeatRule): Seat[] {
+export function seatTokens(tokens: Token[], notes: NotePlace[]): Seat[] {
 	const centre = tokens.map((t) => (t.x0 + t.x1) / 2);
 	// Tokens in x order; the caller's index is kept in `token`.
 	const order = tokens.map((_, i) => i).sort((a, b) => centre[a] - centre[b]);
 	const kinds = tokens.map((t) => kindOf(t.text));
 	const sy = order.filter((i) => kinds[i] === 'syllable');
 	const staff = [...notes].sort((a, b) => a.x - b.x);
-	// The notes that sing a syllable: not a continuation (`isContinuation`: tied into, under an extender, or in a slur's melisma). Every rule seats on these only; `staff`
-	// (all notes, x sorted) is kept for the bar lookup of `order`.
+	// The notes that sing a syllable: not a continuation (`isContinuation`: tied into, under an extender, or in a slur's melisma). Only these are seated on.
 	const free = staff.map((_, j) => j).filter((j) => !isContinuation(staff[j]));
 	const xs = free.map((j) => staff[j].x);
-	const allXs = staff.map((n) => n.x);
 
-	// For each syllable token (by position in `sy`): the note position in `staff`, and the rule that placed it.
+	// For each syllable token (by position in `sy`): the note position in `staff`, or -1.
 	const at = new Array<number>(sy.length).fill(-1);
-	const by = new Array<SeatRule>(sy.length).fill('nearest');
-	// The syllable tokens (by position in `sy`) `monotone` left out as FAR, before the alignment.
+	// The syllable tokens (by position in `sy`) left out as FAR, before the alignment: not the voice's lyric, so each takes no note and moves none.
 	const farK = new Set<number>();
 	if (free.length > 0) {
 		const cx = sy.map((i) => centre[i]);
-		cx.forEach((c, k) => (at[k] = free[nearestOf(c, xs)]));
-
-		if (rule === 'monotone') {
-			// A token far from every free note is not the voice's lyric: left out before the alignment, so it takes no note and moves none.
-			const reach = FAR_FACTOR * medianGap(xs);
-			const near = cx.flatMap((c, k) => (reach > 0 && Math.abs(c - xs[nearestOf(c, xs)]) > reach ? [] : [k]));
-			const kept = new Set(near);
-			cx.forEach((_, k) => {
-				if (!kept.has(k)) farK.add(k);
-			});
-			by.fill('monotone');
-			at.fill(-1);
-			monotone(near.map((k) => cx[k]), xs).forEach((j, n) => {
-				at[near[n]] = j < 0 ? -1 : free[j];
-			});
-		} else if (rule === 'order') {
-			const barOf = new Map<number, number[]>();
-			cx.forEach((c, k) => {
-				const bar = staff[nearestOf(c, allXs)].bar;
-				const list = barOf.get(bar);
-				if (list) list.push(k);
-				else barOf.set(bar, [k]);
-			});
-			// `sy` is in x order, so each bar's tokens are too.
-			for (const [bar, ks] of barOf) {
-				const sung = free.filter((j) => staff[j].bar === bar);
-				if (sung.length !== ks.length) continue;
-				ks.forEach((k, r) => {
-					at[k] = sung[r];
-					by[k] = 'order';
-				});
-			}
-		}
+		const reach = FAR_FACTOR * medianGap(xs);
+		cx.forEach((c, k) => {
+			if (reach > 0 && Math.abs(c - xs[nearestOf(c, xs)]) > reach) farK.add(k);
+		});
+		const near = cx.map((_, k) => k).filter((k) => !farK.has(k));
+		monotone(near.map((k) => cx[k]), xs).forEach((j, n) => {
+			at[near[n]] = j < 0 ? -1 : free[j];
+		});
 	}
-
-	const heldBy = new Map<number, number>();
-	for (const j of at) if (j >= 0) heldBy.set(j, (heldBy.get(j) ?? 0) + 1);
 
 	const seatOf = new Map<number, { j: number; k: number }>();
 	sy.forEach((i, k) => seatOf.set(i, { j: at[k], k }));
@@ -292,18 +239,15 @@ export function seatTokens(tokens: Token[], notes: NotePlace[], rule: SeatRule):
 		const placed = seatOf.get(i);
 		if (!placed || placed.j < 0) {
 			const syllable = kinds[i] === 'syllable';
-			// A token the rule left over was still placed by the rule: `monotone`, with no note.
-			return { ...base, note: null, offset: null, by: placed && free.length > 0 ? by[placed.k] : null, unseated: syllable, runTogether: syllable && RUN_TOGETHER.test(tokens[i].text), shared: false, ...(placed && farK.has(placed.k) ? { far: true as const } : {}) };
+			return { ...base, note: null, offset: null, unseated: syllable, runTogether: syllable && RUN_TOGETHER.test(tokens[i].text), ...(placed && farK.has(placed.k) ? { far: true as const } : {}) };
 		}
 		const note = staff[placed.j];
 		return {
 			...base,
 			note: note.id,
 			offset: centre[i] - note.x,
-			by: by[placed.k],
 			unseated: false,
 			runTogether: RUN_TOGETHER.test(tokens[i].text),
-			shared: (heldBy.get(placed.j) ?? 0) > 1,
 		};
 	});
 }

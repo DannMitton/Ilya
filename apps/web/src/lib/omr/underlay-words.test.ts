@@ -25,10 +25,8 @@ function seat(text: string, note: number | null = null, offset = 0): Seat {
 		x: 0,
 		note: kind === 'syllable' ? note : null,
 		offset: kind === 'syllable' && note !== null ? offset : null,
-		by: kind === 'syllable' && note !== null ? 'monotone' : null,
 		unseated: kind === 'syllable' && note === null,
 		runTogether: false,
-		shared: false,
 	};
 }
 
@@ -142,13 +140,6 @@ describe('sewWords', () => {
 	});
 
 	// Was: one syllable «суе» on the note. Now: the note keeps the first token in x order; the second is unseated and, with no hyphen to carry it, left out.
-	it('gives two tokens on one note, under nearest, to the first in x order and leaves the second unseated', () => {
-		const notes = [{ id: 1, x: 100, bar: 1 }, { id: 2, x: 200, bar: 1 }];
-		const seats = seatTokens([tok('е', 205), tok('су', 190)], notes, 'nearest');
-		expect(seats.filter((s) => s.note === 2)).toHaveLength(2);
-		expect(shape(sewWords(seats))).toEqual([[['су', 'single', 2]]]);
-	});
-
 	it('reads a lone hyphen between two tokens on one note, and does not let it glue the next word', () => {
 		const words = sewWords([seat('су', 3), seat('-'), seat('е', 3), seat('ты', 4)]);
 		expect(shape(words)).toEqual([[['су', 'single', 3]], [['ты', 'single', 4]]]);
@@ -170,7 +161,7 @@ describe('sewWords', () => {
 	it('keeps a token the rule left over at its place inside the word: «ны-» stands before «е», with no note', () => {
 		const notes = [1, 2, 3].map((id) => ({ id, x: id * 100, bar: 1 }));
 		const tokens = [tok('пе-', 100), tok('чаль-', 200), tok('ны-', 250), tok('е', 300)];
-		const seats = seatTokens(tokens, notes, 'monotone');
+		const seats = seatTokens(tokens, notes);
 		expect(seats.filter((s) => s.unseated).map((s) => s.text)).toEqual(['ны-']);
 		const words = sewWords(seats);
 		expect(shape(words)).toEqual([[['пе', 'begin', 1], ['чаль', 'middle', 2], ['е', 'end', 3]]]);
@@ -412,7 +403,7 @@ describe('from homr\'s reading of Tchaikovsky op. 38 no. 3 to the words the pars
 		const places: NotePlace[] = pitched.slice(0, 10).map((n) => ({ id: n.ordinal, x: n.x as number, bar: n.bar }));
 		const texts = ['Средь', 'шум-', 'но-', 'го', 'ба-', 'ла,', 'и', 'гѣ', 'зву-', 'читъ!'];
 		const tokens: Token[] = texts.map((text, k) => ({ text, x0: places[k].x - 11, x1: places[k].x + 29 }));
-		const { score: parsed } = await parse(writeLyrics(fixture, sewWords(seatTokens(tokens, places, 'monotone'))));
+		const { score: parsed } = await parse(writeLyrics(fixture, sewWords(seatTokens(tokens, places))));
 		expect(collectScoreWords(parsed, 1).map((w) => w.raw)).toEqual(seated);
 	});
 });

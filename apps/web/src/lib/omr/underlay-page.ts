@@ -9,7 +9,7 @@
  * the engine are there and not in a Worker (`Seams`): each row's boxes taken
  * back to the page (`unframeBox`), split into tokens (`splitTokens`), judged
  * Russian or not (`rowLanguage`), cut into syllables (`cutUnits`, the hybrid
- * C2), seated on the system's notes (`seatTokens`, `monotone`), and sewn into
+ * C2), seated on the system's notes (`seatTokens`), and sewn into
  * words (`sewWords`).
  *
  * THE THRESHOLD, per system (brief r5 step 2, which replaces the page and song
@@ -316,7 +316,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		// THE NOTES THIS SYSTEM SEATS AND MARKS are those that take a syllable: a grace note and a chord tone are left out (row 181
 		// B0g; Dann 2026-11-05 00:19, `OPEN.md`, "A GRACE NOTE TAKES NO SYLLABLE BY DEFAULT"; chord tones DESK DEFAULT in the same
 		// section). WHAT IT CHECKS: nothing; it only chooses the list. WHY: a grace note printed before a long note stands nearest the
-		// syllable meant for the long note, and `monotone` takes the nearest, so the syllable went one note early. WHAT FOLLOWS when it
+		// syllable meant for the long note, and `seatTokens` takes the nearest, so the syllable went one note early. WHAT FOLLOWS when it
 		// is wrong (a grace note that does sing): it gets no syllable, and the page's check shows no breach, because it also leaves `sung`
 		// below. A skipped note is outside the one-vowel-per-note count by that ruling, so `CONTRACT.md` §0.1's "none" clause is not
 		// breached when it leaves `sung` and the breach check. RELATION: skipped notes stay in `system.notes` (the system's
@@ -458,7 +458,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			const joining = new Set([...dashes.joins].map((i) => keptAt.get(i)));
 			const toSeat = extTaken ? units.map((u) => (u.longDash ? { ...u, text: '_' } : u)) : units.map((u, i) => (joining.has(i) ? { ...u, text: '-' } : u));
 			// And an extender seat in a system that did not take the marks is dropped, so `sustained` is never written for a line not taken.
-			const placed = seatTokens(toSeat, seatNotes, 'monotone').filter((p) => extTaken || p.kind !== 'extender');
+			const placed = seatTokens(toSeat, seatNotes).filter((p) => extTaken || p.kind !== 'extender');
 			stats.seated += placed.filter((p) => p.kind === 'syllable' && p.note !== null).length;
 			stats.unseated += placed.filter((p) => p.unseated).length;
 			stats.counted.manyVowels.merged.push(...manyVowelsMerged(units, placed, seatFree));

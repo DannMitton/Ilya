@@ -16,7 +16,7 @@ function page(...texts: string[]): string[] {
 	const seats = out.flatMap((text, i): Seat[] => {
 		if (refused.has(i)) return [];
 		const kind = kindOf(text);
-		return [{ token: i, kind, text, x: i, note: kind === 'syllable' ? note++ : null, offset: 0, by: null, unseated: false, runTogether: false, shared: false }];
+		return [{ token: i, kind, text, x: i, note: kind === 'syllable' ? note++ : null, offset: 0, unseated: false, runTogether: false }];
 	});
 	return sewWords(seats).map((w) => w.syllables.map((s) => s.text).join('|'));
 }

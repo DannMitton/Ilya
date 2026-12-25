@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { freeNoteXs, manyVowelsInUnits, manyVowelsMerged } from './underlay-counts';
 import type { Seat } from './underlay-seat';
 
-const seat = (token: number, text: string, note: number | null, x: number): Seat => ({ token, kind: 'syllable', text, x, note, offset: null, by: 'monotone', unseated: false, runTogether: false, shared: false });
+const seat = (token: number, text: string, note: number | null, x: number): Seat => ({ token, kind: 'syllable', text, x, note, offset: null, unseated: false, runTogether: false });
 
 describe('freeNoteXs', () => {
 	it('is the x of each note that sings a syllable, sorted', () => {

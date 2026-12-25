@@ -118,10 +118,8 @@ function asSeats(tokens: readonly Token[], order: readonly number[]): Seat[] {
 			x: (t.x0 + t.x1) / 2,
 			note: kind === 'syllable' ? i : null,
 			offset: null,
-			by: null,
 			unseated: false,
 			runTogether: false,
-			shared: false,
 		};
 	});
 }
