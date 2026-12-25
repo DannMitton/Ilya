@@ -29,3 +29,14 @@ export function isVelarAdjective(word: string, lookup: (w: string) => VelarLooku
   };
   return !entries.every(noun);
 }
+
+/**
+ * Which part of the adjective's ending -кий, -гий, or -хий the letter at `index` is, or null. In the Stage reading the velar stays
+ * hard and ⟨и⟩ is [ɨ] (Grayson 2012, pp. 301-303). русский keeps the modern, soft ending (p. 233).
+ */
+export function velarEndingRole(word: string, index: number, lookup: (w: string) => VelarLookup | null): 'velar' | 'i' | null {
+  const start = word.length - 3;
+  if (index !== start && index !== start + 1) return null;
+  if (word === 'русский' || !/[кгх]ий$/.test(word) || !isVelarAdjective(word, lookup)) return null;
+  return index === start ? 'velar' : 'i';
+}

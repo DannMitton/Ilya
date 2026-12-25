@@ -37,7 +37,7 @@
  * deletion cluster but the same kind of reading (a letter written, not read), so it lives here too: the second ⟨с⟩ is not read.
  *
  * WHAT THIS MODULE DOES NOT DECIDE. It names the silent letters only. Softness, voicing, and length come from the engine's own
- * rules applied to the letters that ARE read (`engine.ts` runs palatalization on the word without its silent letters), which is
+ * rules applied to the letters that ARE read (`transcribe.ts` runs palatalization on the word without its silent letters), which is
  * what Grayson's "the clusters are just what they are" asks for: поздний reads as if spelled позний, so its з softens before
  * the soft н (/zʲɲ/), and уздцы reads as if spelled узцы, so its з devoices before ц (/s/).
  *

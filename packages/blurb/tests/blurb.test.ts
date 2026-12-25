@@ -20,26 +20,11 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import {
-  setBlurbData,
-  getBlurbData,
-  substituteVars,
-  formatCitations,
-  deriveRule,
-  deriveRuleStandard,
-  composeBlurb,
-  lookupBlurb,
-  lookupClusterCharBlurb,
-  mergeJGlidePairs,
-  buildDisplayLog,
-  CLUSTER_BREAKDOWNS,
-  isMergedCluster,
-} from '../src/index';
-import type {
-  BlurbData,
-  TranscriptionLogEntry,
-  DisplayLogEntry,
-} from '../src/index';
+import { setBlurbData, substituteVars, deriveRule, composeBlurb, lookupBlurb, buildDisplayLog } from '../src/index';
+import { getBlurbData, formatCitations, deriveRuleStandard, lookupClusterCharBlurb, mergeJGlidePairs } from '../src/composer';
+import { CLUSTER_BREAKDOWNS, isMergedCluster } from '../src/cluster-breakdowns';
+import type { BlurbData, DisplayLogEntry } from '../src/index';
+import type { TranscriptionLogEntry } from '../src/types';
 
 // ===================================================================
 // Test IPI data (expanded from smoke tests to cover more paths)

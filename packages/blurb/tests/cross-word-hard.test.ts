@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { composeBlurb, deriveRule, setBlurbData } from '../src/index';
-import type { TranscriptionLogEntry } from '../src/index';
+import type { TranscriptionLogEntry } from '../src/types';
 
 const data = JSON.parse(readFileSync(fileURLToPath(new URL('../../../data/blurb-composer.json', import.meta.url)), 'utf8'));
 beforeAll(() => setBlurbData(data));

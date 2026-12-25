@@ -9,8 +9,7 @@
  * devoices (p. 252: сад наш, сад Анны, сад ваш are sung with a final [t]).
  *
  * These helpers hold what `applyCrossWordAssimilation` needs for that rule.
- * They live here and not in `engine.ts`, which is at its line ceiling
- * (`scripts/ratchets.json`). This file imports nothing from the engine.
+ * This file imports nothing from the engine.
  */
 import type { RightBoundary } from './cross-word-voicing';
 

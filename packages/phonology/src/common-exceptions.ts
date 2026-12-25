@@ -25,7 +25,7 @@
  */
 
 import type { SilentLetter } from './consonant-deletion';
-import type { TranscriptionLogEntry } from './engine';
+import type { TranscriptionLogEntry } from './log-entry';
 
 const lower = (word: string) => word.toLowerCase().replace(/ё/g, 'е');
 
@@ -122,7 +122,7 @@ export const CHTO_DERIVATIVES: Readonly<Record<string, Record<string, string>>> 
  */
 const CHN_AS_SHN = /^(конечно|нарочно)$|скучн|^булочн(?!и[кц])|^яичниц/;
 
-/** The word's ⟨чн⟩ override, for `engine.ts` `findSpecialClusters`; undefined where ⟨чн⟩ is read by the rules. */
+/** The word's ⟨чн⟩ override, for `findSpecialClusters` (special-clusters.ts); undefined where ⟨чн⟩ is read by the rules. */
 export function chnAsShn(word: string): Record<string, string> | undefined {
   if (!CHN_AS_SHN.test(lower(word))) return undefined;
   return { 'чн': /чн[еёиюя]/.test(word.toLowerCase()) ? 'ʃɲ' : 'ʃn' }; // яичница, скучнее: a soft ⟨н⟩

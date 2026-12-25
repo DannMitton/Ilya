@@ -3,7 +3,8 @@
  * Row 175 step 1.
  */
 import { describe, expect, it } from 'vitest';
-import { LOOK_ALIKE_ROOTS, STOP_PREFIXES, VZS_PREFIXES, prefixBoundary, transcribeWord } from '../src/index';
+import { transcribeWord } from '../src/index';
+import { LOOK_ALIKE_ROOTS, STOP_PREFIXES, VZS_PREFIXES, prefixBoundary } from '../src/prefix-boundary';
 
 describe('the lists', () => {
   it('stop prefixes are the ten the brief names', () => {

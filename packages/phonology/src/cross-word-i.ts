@@ -16,7 +16,7 @@
  *  - pp. 254-255: an implied phrase break stops it: «меж нас и видел» is /mʲɪʒ nɑs i ˈvʲi dʲɪɫ/, because the
  *    break "negates the assimilative effect that changes the reading".
  *
- * WHERE IT CROSSES: the same boundaries as the voicing rule (`engine.ts` `applyCrossWordAssimilation`): a `soft`
+ * WHERE IT CROSSES: the same boundaries as the voicing rule (`applyCrossWordAssimilation`, cross-word-voicing.ts): a `soft`
  * or `clitic` boundary is crossed, a `hard` one is not. Punctuation, a line end the music also ends, and the
  * singer's own break (the Loupe's "Break after this word", or a typed #) are `hard` (`apps/web/src/lib/boundaries.ts`).
  * An implied break with no punctuation (pp. 254-255) is the singer's to place; Ilya does not guess at syntax.
@@ -26,7 +26,7 @@
  *
  * The conjunction и is unstressed (p. 103 /ˌbrɑt ɨ .../, p. 254 /... nɑs i ˈvʲi .../), unless the singer stresses it.
  *
- * This file imports one type and no code; `engine.ts` is at its line ceiling (`scripts/ratchets.json`).
+ * This file imports one type and no code.
  */
 import type { RightBoundary } from './cross-word-voicing';
 

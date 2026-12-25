@@ -13,7 +13,8 @@
  * WHEN IT FAILS: a card shows a voiced consonant where the line shows its voiceless partner, or the reverse. The whole library is
  * checked in apps/web `card-line-agreement.pipeline.test.ts`.
  */
-import type { SyllableData, TranscriptionLogEntry } from './engine';
+import type { SyllableData } from './engine-types';
+import type { TranscriptionLogEntry } from './log-entry';
 
 type Pairs = Readonly<Record<string, string>>;
 

@@ -5,7 +5,7 @@
  *   с жаром /ˈʒːɑ rʌm/, из жизни /i ˈʒːɨzʲ ɲi/                      (с, з + ж: /ʒː/, voiced)
  *
  * The left word loses its final; the right word's first consonant becomes the long one. The same mergers inside a word are
- * engine.ts's specialClusters (бесшумно, сжигать).
+ * `SPECIAL_CLUSTERS`, special-clusters.ts (бесшумно, сжигать).
  *
  * The right word records the change as `mergedInitial` ({ from, to }), because the merger changes the word's FIRST syllable
  * and the pipeline's surface writer (apps/web voicing-log.ts) otherwise carries only a changed LAST syllable into the syllables

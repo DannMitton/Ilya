@@ -11,7 +11,7 @@
     "packages/score-parser/src/staff-renderer.ts": 2985,
     "apps/web/src/lib/score/Loupe.svelte": 2954,
     "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 2118,
-    "packages/phonology/src/engine.ts": 1299,
+    "packages/phonology/src/engine.ts": 70,
     "apps/web/src/lib/voice/CalibrationWizard.svelte": 1033,
     "apps/web/src/lib/components/Drawer/Drawer.svelte": 1923,
     "apps/web/src/lib/melody/MarkupPane.svelte": 1190,
