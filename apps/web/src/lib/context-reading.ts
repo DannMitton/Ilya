@@ -19,6 +19,7 @@
 
 import { correctedWord } from '@ilya/dictionary';
 import SECOND_LOCATIVE_DATA from './second-locative.json';
+import { distance } from './text/poem-join';
 
 /** form -> [the stressed syllable, the lemma] (`second-locative.json`). */
 const SECOND_LOCATIVE = SECOND_LOCATIVE_DATA as unknown as Record<string, [number, string]>;
@@ -170,14 +171,22 @@ function afterLocativePreposition(line: ContextReadingWord[], i: number): boolea
  * list knows only the first, so на́до printed unstressed with the preposition's meaning, or as a bare arrow where nothing followed.
  * The preposition is read only where one of these words follows with no punctuation between. The dictionary's French for the entry
  * is the preposition's, so the French is written here.
+ *
+ * A SCAN CAN MISREAD «мной». «надо мнорй» is «надо мной» with a letter too many (Musorgsky, Sunless 5, bar 17), so a next word that
+ * is no word at all and stands one letter away from мной or мною is read as that pronoun here. Its own letters stay as they were read.
  */
 const AFTER_NADO_PREPOSITION = new Set(['мной', 'мною', 'всем', 'всеми', 'всей', 'всею', 'всём', 'лбом', 'льдом', 'ртом', 'рвом', 'мхом', 'льном', 'рожью']);
 const NADO_FR = 'il faut';
 
-function readNado(line: ContextReadingWord[], i: number): void {
+function followsNadoPreposition(next: string, lookup: HomographLookup): boolean {
+	if (AFTER_NADO_PREPOSITION.has(next)) return true;
+	return ['мной', 'мною'].some((pronoun) => distance(next, pronoun) === 1) && !lookup(next);
+}
+
+function readNado(line: ContextReadingWord[], i: number, lookup: HomographLookup): void {
 	const word = line[i];
 	const next = line[i + 1]?.cleanWord.toLowerCase();
-	if (word.promotedFromClitic || word.stress < 0 || (next !== undefined && !word.punctuation && AFTER_NADO_PREPOSITION.has(next))) return;
+	if (word.promotedFromClitic || word.stress < 0 || (next !== undefined && !word.punctuation && followsNadoPreposition(next, lookup))) return;
 	word.promotedFromClitic = true;
 	const en = typeof word.gloss === 'string' ? word.gloss : (word.gloss as { en?: string } | null)?.en;
 	word.gloss = { en: en ?? '', fr: NADO_FR };
@@ -186,7 +195,7 @@ function readNado(line: ContextReadingWord[], i: number): void {
 /** Applies the rules to one line, in place. */
 export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup, lineBefore?: ContextReadingWord[]): void {
 	line.forEach((word, i) => {
-		if (word.cleanWord.toLowerCase() === 'надо') return readNado(line, i);
+		if (word.cleanWord.toLowerCase() === 'надо') return readNado(line, i, lookup);
 		const locative = NOT_LOCATIVE.has(word.cleanWord.toLowerCase()) ? undefined : SECOND_LOCATIVE[word.cleanWord.toLowerCase()];
 		if (locative && word.stressSource === 'dictionary' && afterLocativePreposition(line, i)) {
 			word.stress = locative[0];

@@ -26,6 +26,13 @@ describe('«надо»', () => {
 		}
 	});
 
+	it('is the preposition where a scan misread мной by one letter, and only where that makes no word', () => {
+		expect(ipa('надо мнорй')[0]).toBe('→');
+		expect(ipa('надо мнои')[0]).toBe('→');
+		expect(ipa('надо иной')[0]).toBe('ˈnɑ dʌ');
+		expect(ipa('надо зной')[0]).toBe('ˈnɑ dʌ');
+	});
+
 	it('is the word again where punctuation parts it from мной', () => {
 		expect(ipa('надо, мной')[0]).toBe('ˈnɑ dʌ');
 	});
