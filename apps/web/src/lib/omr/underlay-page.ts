@@ -383,8 +383,11 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			const checked = assertVowelPerNote(units, wholeTokenOf(cutRow.origin, origin));
 			const unchecked = units;
 			// The letters of a piece the print hyphenates into a known word stay on that word (`underlay-fragments.ts`); it still takes no note.
-			const pieces = joinVowellessPieces(unchecked, new Set(checked.refused.map((x) => x.index)), seams.isWord);
-			units = pieces.joined > 0 ? unchecked.flatMap((u, i) => (checked.kept.includes(u) ? [pieces.texts[i] === u.text ? u : { ...u, text: pieces.texts[i] }] : [])) : checked.kept;
+			const refusedAt = new Set(checked.refused.map((x) => x.index));
+			const pieces = joinVowellessPieces(unchecked, refusedAt, seams.isWord);
+			// Where each unit kept stood before the check, by its place after it: `units[k]` is `unchecked[keptFrom[k]]`.
+			const keptFrom = unchecked.map((_, i) => i).filter((i) => !refusedAt.has(i));
+			units = keptFrom.map((i) => (pieces.texts[i] === unchecked[i].text ? unchecked[i] : { ...unchecked[i], text: pieces.texts[i] }));
 			// THE SLUR GATE, per system (row 177; Dann 2026-10-20 03:37, `OPEN.md` "A PRINTED SLUR IS A MELISMA ILYA OBSERVES, NOT ONE IT
 			// CREATES"): a slur printed over the voice's notes is evidence of a melisma, and the seating observes it when doing so makes
 			// the free notes and the syllable units come out EVEN; where the counts disagree the system seats one syllable per note,
@@ -444,17 +447,13 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			// it joins two syllables of one word (`dashJoins`, lane 105). `seatTokens` aligns syllable tokens only, so the seats do not
 			// move; only the page's words do. THE ROW'S WORDS STILL END AT EVERY LONG DASH, deliberately: `rowWordSpans` and its readers
 			// (`rowLanguage`, `wordKnown`, `fallbackRow`, `foldClitics`, and `chooseLook` in `underlay-choose.ts`) are not changed, and
-			// that disagreement with the page's words is what keeps the seats still. `checked.refused[].index` indexes the units before
+			// that disagreement with the page's words is what keeps the seats still. `dashes.joins` indexes the units before
 			// the check, so the joins are mapped onto the kept units here.
-			const dashes = dashJoins(unchecked, new Set(checked.refused.map((x) => x.index)), verse, { system: s + 1, row: r + 1, band: { inkHeight: DEFAULT_INK_HEIGHT, pad: row.transform.pad } });
+			const dashes = dashJoins(unchecked, refusedAt, verse, { system: s + 1, row: r + 1, band: { inkHeight: DEFAULT_INK_HEIGHT, pad: row.transform.pad } });
 			if (extTaken) for (const e of dashes.entries) Object.assign(e, { join: false, tie: false, refused: 'extender' });
 			stats.longDashes!.entries.push(...dashes.entries);
 			if (!extTaken) stats.longDashes!.runs.push(...dashes.refusedRuns);
-			const keptAt = new Map<number, number>();
-			for (const [i, u] of unchecked.entries()) {
-				const k = checked.kept.indexOf(u);
-				if (k >= 0) keptAt.set(i, k);
-			}
+			const keptAt = new Map(keptFrom.map((i, k) => [i, k]));
 			const joining = new Set([...dashes.joins].map((i) => keptAt.get(i)));
 			const toSeat = extTaken ? units.map((u) => (u.longDash ? { ...u, text: '_' } : u)) : units.map((u, i) => (joining.has(i) ? { ...u, text: '-' } : u));
 			// And an extender seat in a system that did not take the marks is dropped, so `sustained` is never written for a line not taken.
