@@ -8,13 +8,14 @@
 import { sameWords } from '$lib/text/same-words';
 import type { SongDocument } from '$lib/library/document.svelte';
 import type { LineData } from '$lib/types';
-import { seatCliticFolds } from './clitic-seat';
+import { readScoreText, seatCliticFolds } from './clitic-seat';
 import { shouldSeatFirstTranscription } from './first-seat';
 import { applyHeal, healLog, planHeal } from './heal';
 import type { IngestedScore } from './ingestion/ingest';
 import { buildSlotQueue, refreshPairings, type PairingMap, type Slot } from './pairings';
 import { reseatByDiff } from './reseat';
 import { rekeySeatsToLines, seatScoreWords } from './score-seat';
+import { scoreWordsText } from './score-words';
 import { seatedTextDiff } from './seated-text';
 import { mergeOnUploadObserving } from './slur-seat';
 import { seatWaitingScore } from './waiting-seat';
@@ -135,6 +136,21 @@ export class SeatKeeper {
 		const doc = this.#page.doc();
 		const words = this.#wordsOf(score);
 		doc.pairings = rekeySeatsToLines(seatCliticFolds(words, seatScoreWords(words, doc.pairings, this.#page.lines()).map), this.#page.lines()).map;
+	}
+
+	/**
+	 * Lyrics that stayed when a cleaner copy of the song replaced its score. The two can differ by a misread word or a broken one, so the score's own
+	 * words are set first, and Lyrics then follows from them as an edit of them would.
+	 */
+	seatKeptWords(score: IngestedScore): void {
+		const doc = this.#page.doc();
+		if (this.holdsScoreWords) return this.seatScoreWords(score);
+		const words = this.#wordsOf(score);
+		const own = this.#page.lines().length > 0 ? readScoreText(words) : null;
+		if (!own) return;
+		doc.pairings = seatCliticFolds(words, seatScoreWords(words, doc.pairings, own.lines).map);
+		doc.seatedText = scoreWordsText(own.words);
+		if (this.#reseat(seatedTextDiff(doc.seatedText, doc.inputText))) doc.seatedText = doc.inputText;
 	}
 
 	/** The same for the notes that are still open, as a new map, or null where no word reaches one. */

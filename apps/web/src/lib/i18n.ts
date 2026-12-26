@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,521 keys.
+   This file holds 1,526 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -74,7 +74,7 @@
    profile.       27  lib/melody/MelodyPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts, lib/melody/subtitle.ts
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
-   replace.        4  routes/+page.svelte
+   replace.        9  lib/score/score-arrival.svelte.ts
    report.        31  the Report link and panel: lib/report.ts, lib/components/ReportLink.svelte, lib/components/ReportPanel.svelte
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
@@ -1850,6 +1850,12 @@ const strings: Record<string, Record<Language, string>> = {
 	// ratified elsewhere in this file.
 	'replace.title': { en: 'This is not the same music.', fr: 'Ce n’est pas la même musique.' },
 	'replace.body': { en: 'If you replace this song, you will lose its title, its score, and every syllable you placed. To keep a copy, please choose Keep this song, export it, then add your score again.', fr: 'Si vous remplacez ce chant, vous perdrez son titre, sa partition et toutes les syllabes que vous avez placées. Pour en garder une copie, veuillez choisir Conserver ce chant, l’exporter, puis ajouter de nouveau votre partition.' },
+	// Where the old words are not the new score's (`score-arrival.svelte.ts`), and where that score has none. RULED by Dann 2026-12-26, 07:01 to 07:02 UTC.
+	'replace.bodyWords': { en: 'If you replace this song, you will lose its title, its poem, its lyrics, its score, and every syllable you placed. To keep a copy, please choose Keep this song, export it, then add your score again.', fr: 'Si vous remplacez ce chant, vous perdrez son titre, son poème, ses paroles, sa partition et toutes les syllabes que vous avez placées. Pour en garder une copie, veuillez choisir Conserver ce chant, l’exporter, puis ajouter de nouveau votre partition.' },
+	'replace.words.title': { en: 'Keep your words?', fr: 'Conserver votre texte?' },
+	'replace.words.body': { en: 'Ilya found no words in your new score, so it can’t tell whether your poem and lyrics belong there. If the new score is another copy of the song you were working on, please keep them. If the new score is a different song, please clear them.', fr: 'Ilya n’a trouvé aucune parole dans votre nouvelle partition et ne peut donc pas savoir si votre poème et vos paroles y correspondent. Si la nouvelle partition est une autre copie du chant sur lequel vous travailliez, veuillez les conserver. S’il s’agit d’un autre chant, veuillez les effacer.' },
+	'replace.words.keep': { en: 'Keep the words', fr: 'Conserver le texte' },
+	'replace.words.clear': { en: 'Clear the words', fr: 'Effacer le texte' },
 	// One placement without a note, and the only placement there is.
 	'replace.keep': { en: 'Keep this song', fr: 'Conserver ce chant' },
 	'replace.replace': { en: 'Replace this song', fr: 'Remplacer ce chant' },

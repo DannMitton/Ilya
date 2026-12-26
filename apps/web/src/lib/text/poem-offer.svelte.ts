@@ -175,6 +175,21 @@ export class PoemOffer {
 		this.onClear();
 	}
 
+	/** Another song takes this one's place: the poem's source goes, and so does each field that still holds what the library's entry gives. */
+	leaveSong(): void {
+		const deps = this.#deps;
+		const doc = deps?.doc();
+		if (!deps || !doc) return;
+		const entry = this.current()?.resolved.entry;
+		const put = entry ? entryFields(entry) : this.#put.get(doc.id);
+		if (put && deps.metadata) {
+			const { metadata, emptied } = emptyWhatWasPut(deps.metadata.get(), put);
+			if (Object.keys(emptied).length > 0) deps.metadata.set(metadata);
+		}
+		this.#end(doc);
+		this.#removed = null;
+	}
+
 	/** What the replace guard is told Poem holds: nothing, over an unedited library poem. */
 	heldForGuard(held: string): string {
 		return heldForGuard(this.#deps?.doc().poemSource ?? null, held);

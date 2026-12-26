@@ -81,7 +81,7 @@ export function foldLetters(text: string): string {
 	return out;
 }
 
-const codes = (letters: string): Uint16Array => {
+export const letterCodes = (letters: string): Uint16Array => {
 	const out = new Uint16Array(letters.length);
 	for (let i = 0; i < letters.length; i += 1) out[i] = letters.charCodeAt(i);
 	return out;
@@ -191,7 +191,7 @@ const trigramsOf = (letters: string): Set<number> => {
 function prepare(entry: PoemEntry): Prepared {
 	let p = prepared.get(entry);
 	if (!p) {
-		p = { codes: codes(entry.letters), offsets: decodeOffsets(entry.at), trigrams: trigramsOf(entry.letters) };
+		p = { codes: letterCodes(entry.letters), offsets: decodeOffsets(entry.at), trigrams: trigramsOf(entry.letters) };
 		prepared.set(entry, p);
 	}
 	return p;
@@ -237,7 +237,7 @@ export function shortlist(queryLetters: string, library: PoemLibrary): Map<strin
  */
 export function rankWorks(queryLetters: string, library: PoemLibrary): WorkScore[] {
 	if (queryLetters.length === 0) return [];
-	const q = codes(queryLetters);
+	const q = letterCodes(queryLetters);
 	const ranked: WorkScore[] = [];
 	for (const [work, entries] of shortlist(queryLetters, library)) {
 		const scored = entries.map((entry) => {

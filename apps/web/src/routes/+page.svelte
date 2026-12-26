@@ -234,6 +234,11 @@
 		transcribeNow: () => transcriber.flush(),
 		setLyrics: (text) => entry.setLyrics(text),
 		layInPoemLines: () => entry.layInPoemLines('paste'),
+		forgetUndo: () => undoHistory.clear(),
+		clearWords() {
+			entry.clearWords();
+			handleMetadataChange({ ...doc.metadata, title: '' });
+		},
 		wordsArrived(text) {
 			inputViews.land('lyrics', doc.publishedPoem.trim() === '');
 			void poemOffer.offer(text);

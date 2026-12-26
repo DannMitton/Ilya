@@ -476,6 +476,22 @@ export class SongDocument {
 		return outcome.ok;
 	}
 
+	/** Both texts go, with everything that is written on their words: marks, meanings, and where the poem came from. */
+	clearWords(): void {
+		this.inputText = '';
+		this.seatedText = '';
+		this.glossOverrides = new Map();
+		this.glossAnchors = new Map();
+		this.lyricsMarks.clear();
+		this.lyricsMarksGrid = [];
+		this.#heldLyricsRows = [];
+		this.publishedPoem = '';
+		this.publishedGlosses = new Map();
+		this.publishedGlossAnchors = new Map();
+		this.poemMarks.clear();
+		this.poemSource = null;
+	}
+
 	/** Replace every field from a record, without echoing the change back out. */
 	#apply(record: SongRecord): void {
 		this.#applying = true;
