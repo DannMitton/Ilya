@@ -120,6 +120,27 @@ describe('the singer’s own text and seats', () => {
 		expect(cut(slotsAsPrinted(buildSlotQueue(lines), score, lines), 'проглядная')).toBe('прог|ляд|на|я');
 	});
 
+	it('a consonant dragged in the word card outranks the score and a typed hyphen, in that word only (Dann 2026-12-26)', async () => {
+		const score = await load(SUNLESS);
+		for (const text of ['тень проглядная, счастье', 'тень прог-лядная, счастье']) {
+			const lines = processText(text);
+			const queue = buildSlotQueue(lines);
+			const drags = (boundaries: number[]) => new Map([['0-1', { boundaries }]]);
+			const dragged = slotsAsPrinted(queue, score, lines, drags([4, 6, 8]));
+			expect(cut(dragged, 'проглядная')).toBe('прогл|яд|на|я,');
+			expect(cut(dragged, 'счастье')).toBe('сча|стье');
+			// The IPA under the same notes is cut at the same letters.
+			const seats = Object.fromEntries(queue.map((s, i) => [`n${i}`, { kind: 'syllable' as const, ...s }])) as PairingMap;
+			const drawn = drawPairings(refreshPairings(seats, dragged), lines, { openSyllabification: false, reconstitution: false, syllableOverrides: drags([4, 6, 8]) });
+			expect([1, 2, 3, 4].map((i) => drawn[`n${i}`].cyrillic)).toEqual(['прогл', 'яд', 'на', 'я,']);
+			expect(drawn.n1.ipa).toMatch(/ɡ.?lʲ?$/);
+			// The card's reset takes the drag away, and a division that would split a vowel off is ignored, as the IPA ignores it.
+			const plain = slotsAsPrinted(queue, score, lines);
+			expect(slotsAsPrinted(queue, score, lines, new Map())).toEqual(plain);
+			expect(slotsAsPrinted(queue, score, lines, drags([0, 6, 8]))).toEqual(plain);
+		}
+	});
+
 	it('the IPA follows the syllable setting, not the print (Dann 2026-08-06)', async () => {
 		const score = await load(SUNLESS);
 		const lines = scoreLines(score);

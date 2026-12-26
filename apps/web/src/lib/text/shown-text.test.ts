@@ -43,6 +43,18 @@ describe('what TEXT shows', () => {
 		expect([at.page.doc.inputText, at.transcriber.lines]).toEqual(['', []]);
 	});
 
+	it('lends the score’s words in the lines the placed syllables were set for, and only where the words are the same', async () => {
+		const at = songPage();
+		at.arrival.score = (await fixture('sunless-01-engraved.musicxml')).score;
+		const oneLine = at.shown().lent;
+		const inLines = oneLine.replace(/;\s*/g, ';\n');
+		expect(inLines).not.toBe(oneLine);
+		at.page.doc.seatedText = inLines;
+		expect(at.shown().lent).toBe(inLines);
+		at.page.doc.seatedText = 'другие слова';
+		expect(at.shown().lent).toBe(oneLine);
+	});
+
 	it('is nothing before the dictionary is there, and nothing for a text in other letters', () => {
 		const at = songPage();
 		at.entry.editPoem('My voice');

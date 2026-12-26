@@ -6,6 +6,8 @@ export interface SongText {
 	readonly id: string;
 	/** Lyrics, the sung text. */
 	inputText: string;
+	/** The text that the placed syllables were set for. It outlives an emptied Lyrics. */
+	readonly seatedText: string;
 	/** Poem, the poet's text. */
 	publishedPoem: string;
 	/** The meanings the singer gave Lyrics' words, by the word's place, and the word each was written for. */
