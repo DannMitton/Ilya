@@ -40,8 +40,9 @@ const ACUTE = '\u0301';
 const VOWEL = 'аеиоуыэюяіѣѵАЕИОУЫЭЮЯІѢѴ';
 const AFTER_VOWEL = new RegExp(`(?<=[${VOWEL}])(?:[\u00B4\u0060\u2032\u02B9\u02CA\u02CB]|['\u2019](?=[а-яѣі]))`, 'gu');
 const BEFORE_SYLLABLE = new RegExp(`\u02C8([^${VOWEL}\\s]*[${VOWEL}])`, 'gu');
-/** One capital vowel past the first letter, in a word of small letters that has another vowel: «замОк». */
-const RAISED = /^([\p{P}]*\p{Script=Cyrillic}[а-яёѣі]*)([АЕИОУЫЭЮЯІѢ])([а-яёѣі]*[\p{P}]*)$/u;
+/** One capital vowel past the first letter, in a word of small letters that has another vowel: «замОк», «ЗамОк». Two capitals that open a word are no
+ *  mark: a scan reads the large first letters of a verse so, «ЛЮбовь» and «ДУши». */
+const RAISED = /^([\p{P}]*(?!\p{Lu}{2})\p{Script=Cyrillic}[а-яёѣі]*)([АЕИОУЫЭЮЯІѢ])([а-яёѣі]*[\p{P}]*)$/u;
 
 function mendMarks(word: string): string {
 	let out = word
