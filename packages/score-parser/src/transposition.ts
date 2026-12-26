@@ -332,6 +332,9 @@ export function engraveInKey(parsed: ParsedScore, choice: KeyChoice): ParsedScor
     return first + Math.sign(unfolded - foldFifths(unfolded));
   };
 
+  // A grace note belongs to the bar of the note it ornaments.
+  const barOf = new Map(parsed.vocalLine.map((e) => [e.id, e.measureIndex]));
+
   return {
     ...parsed,
     measures,
@@ -343,7 +346,7 @@ export function engraveInKey(parsed: ParsedScore, choice: KeyChoice): ParsedScor
     }),
     // N.187: a grace note is a sung pitch and moves with the rest.
     ...(parsed.graceNotes
-      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, print: undefined, pitch: fewerAccidentals(carrySpelling(g.pitch, lettersIn(g.measureIndex), pitchToMidi(g.pitch) + choice.semitones)) })) }
+      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, print: undefined, pitch: fewerAccidentals(carrySpelling(g.pitch, lettersIn(barOf.get(g.principalId) ?? 0), pitchToMidi(g.pitch) + choice.semitones)) })) }
       : {}),
   };
 }

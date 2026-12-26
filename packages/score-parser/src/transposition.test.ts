@@ -483,12 +483,14 @@ describe('engraveInKey', () => {
         keySignatures: [...whole.keySignatures, { measureIndex: 1, signature: { fifths: later } }],
         measures: [whole.measures[0], { ...whole.measures[1], keySignature: { fifths: later } }],
         vocalLine: whole.vocalLine.map((e) => ({ ...e, measureIndex: 1 })),
+        graceNotes: scale.map((pitch, i) => ({ id: `n${i}~g1`, principalId: `n${i}`, pitch, base: 'eighth' as const })),
       };
       for (const stop of transpositionRulerStops({ fifths: first })) {
         const out = engraveInKey(src, stop);
         const signature = out.keySignatures[1].signature.fifths;
         expect(out.measures[1].keySignature.fifths).toBe(signature);
         for (const [i, e] of out.vocalLine.entries()) {
+          expect(out.graceNotes![i].pitch).toEqual(e.pitch);
           expect(pitchToMidi(e.pitch!) - pitchToMidi(src.vocalLine[i].pitch!)).toBe(stop.semitones);
           expect(e.pitch!.alter, `${first} to ${later}, ${JSON.stringify(stop)}`).toBe(keySignatureAlter(e.pitch!.step, signature));
         }
