@@ -70,7 +70,7 @@ test('the picture is the page as the singer saw it, without the Report panel', a
 	const before = await page.screenshot();
 	await report(page).click();
 	const withPanel = await page.screenshot();
-	await expect(page.locator('[data-report-picture-offer]')).toContainText('Choose Allow');
+	await expect(page.locator('[data-report-picture-offer]')).toContainText('please choose Allow');
 	await page.getByRole('button', { name: 'Take a screenshot' }).click();
 	await expect(thumb(page)).toBeFocused();
 	const same = await difference(page, before);
@@ -97,7 +97,7 @@ test('Open in email copies the picture first, then opens the same addressed emai
 	await page.getByLabel('Your message').fill('Hello');
 	// Two fast presses, as a double click makes: still one email.
 	await page.locator('a[data-report-send]').dblclick({ delay: 0 });
-	await expect(page.locator('[data-report-status]')).toHaveText('Screenshot copied. Paste it into your email.');
+	await expect(page.locator('[data-report-status]')).toHaveText('Your screenshot is on your clipboard. Please paste it into your email.');
 	const sent = await mails(page);
 	expect(sent).toHaveLength(1);
 	expect(sent[0].startsWith('mailto:ilya.feedback@proton.me?subject=')).toBe(true);
@@ -122,7 +122,7 @@ test('Copy report with a picture says how to send the picture too', async ({ pag
 	await takeOne(page);
 	await page.getByRole('button', { name: 'Copy report' }).click();
 	await expect(page.locator('[data-report-status]')).toHaveText(
-		'Report copied. Paste it into a new email to ilya.feedback@proton.me. To send the screenshot too, choose Save as a file, then attach the file to your email.',
+		'Report copied. Paste it into a new email to ilya.feedback@proton.me. To send the screenshot too, please choose Save as a file, then attach the file to your email.',
 	);
 });
 

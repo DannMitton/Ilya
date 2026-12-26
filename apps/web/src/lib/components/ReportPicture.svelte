@@ -146,7 +146,7 @@
 			<img src={url} alt="" />
 		</button>
 		<div class="beside">
-			<p>{T(fits ? 'report.picture.taken' : 'report.picture.attach')}</p>
+			<p>{@html T(fits ? 'report.picture.taken' : 'report.picture.attach')}</p>
 			<div class="picture-actions">
 				<button type="button" class="text-btn" onclick={remove} data-report-picture-remove>{T('report.picture.remove')}</button>
 				<a class="text-btn" href={url} download={fileName} data-report-picture-save>{T('report.picture.save')}</a>
