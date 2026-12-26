@@ -11,7 +11,10 @@
 	import { poemOffer } from '$lib/text/poem-offer.svelte';
 	import { poemJoin } from '$lib/text/poem-join.svelte';
 	import { siteName } from '$lib/text/poem-site';
+	import { broughtText } from '$lib/text/brought-text.svelte';
+	import BroughtTextCard from './BroughtTextCard.svelte';
 	import PoemLibraryCard from './PoemLibraryCard.svelte';
+	import PoemQuestionCard from './PoemQuestionCard.svelte';
 	import { oneLineEnd } from '$lib/text/line-ends';
 	import { lyricsOnLeave } from '$lib/text/break-tidy';
 	import { pointer } from './IntakeCamera.svelte';
@@ -218,6 +221,9 @@
 		'historyRedo',
 	]);
 
+	/** What the singer brings from elsewhere. An undo is not: it gives back what was there. */
+	const BROUGHT = new Set(['insertFromPaste', 'insertFromPasteAsQuotation', 'insertFromDrop']);
+
 	function arrivalOf(e: Event): TextArrival {
 		const kind = (e as InputEvent).inputType;
 		return typeof kind === 'string' && WHOLE.has(kind) ? 'paste' : 'typing';
@@ -225,16 +231,23 @@
 
 	function onInput(e: Event): void {
 		const el = e.target as HTMLTextAreaElement;
-		const value = oneLineEnd(el.value);
+		const came = oneLineEnd(el.value);
+		// A pasted text keeps its Russian, and a lone link stays out of the field: the card above says so. Typed text is hers.
+		const brought = BROUGHT.has((e as InputEvent).inputType);
+		const value = brought ? broughtText.arrive(songId, view, text, came) : came;
 		if (value !== el.value) {
-			const at = el.selectionStart; // the same length, so the caret stands where it stood
+			const at = value.length === el.value.length ? el.selectionStart : value.length; // the same length: the caret stands where it stood
 			el.value = value;
 			el.setSelectionRange(at, at);
 		}
 		inputViews.edited();
+		if (brought && broughtText.speaks) return void (value !== text && send(value, 'paste')); // CONTROLS stays up on a phone: the card is in it
 		noteInput(e, text, value); // A real paste closes CONTROLS on a phone
-		if (view === 'poem') onpoemedit(value, arrivalOf(e));
-		else oninput(value, arrivalOf(e));
+		send(value, arrivalOf(e));
+	}
+	function send(value: string, how: TextArrival): void {
+		if (view === 'poem') onpoemedit(value, how);
+		else oninput(value, how);
 	}
 
 	/**
@@ -286,7 +299,9 @@
 	{/if}
 </div>
 
+<BroughtTextCard {language} {songId} {view} field={text} onput={(value) => send(value, 'paste')} onanswered={afterAnswer} />
 <PoemLibraryCard {language} {songId} onanswered={afterAnswer} />
+<PoemQuestionCard {language} onanswered={afterAnswer} />
 
 <div class="field" id="intake-view-panel" role="tabpanel" aria-labelledby="intake-tab-{view}">
 	<div class="layer face" class:beside-camera={pointer.coarse} style:--bar="{bar}px" bind:this={layerEl} aria-hidden="true">{#if highlights}{layerText}{:else}{#each segments as seg, i (i)}{#if seg.kind === 'plain'}{seg.text}{:else}<span class:differs={seg.kind === 'differs'} class:omitted={seg.kind === 'omitted'}>{seg.text}</span>{/if}{/each}{#if padLast}&#8203;{/if}{/if}</div>

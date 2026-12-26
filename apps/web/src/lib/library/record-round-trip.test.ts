@@ -33,7 +33,6 @@ const FULL: Required<SongRecord> = {
 	publishedPoem: 'Я любил тебя',
 	publishedGlosses: [['0-1', 'loved', 'любил', 'en']],
 	poemSource: { id: 'p', work: 'w', poemHash: 'h', start: 0, end: 4, answered: true, edited: false },
-	barAnswers: { bars: { '2': { kind: 'changed', fingerprint: '4/4|nhalf.0' } }, putAway: true },
 	wordMarks: { lyrics: [['1-0', 'spot', true, 'москва']], poem: [['0-2', 'spot', false, 'тебя']] },
 	namedBy: { name: 'Every field', by: 'singer' },
 	source: { fileName: 'a.mxl', byteLength: 3, importedAt: NOW, contentHash: 'c', fingerprint: 'f', page: null },

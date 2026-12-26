@@ -5,6 +5,7 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyNotationPreferences, type NotationPreferences } from '@ilya/phonology';
+import { lettersOf } from './geminate-letters';
 import { buildSlotQueue, drawPairings, firstPass } from './score/pairings';
 import { processText } from './pipeline';
 import { prefixSeams } from './prefix-seat';
@@ -102,14 +103,49 @@ describe('a prefix before two or more consonants ends its syllable (Grayson pp. 
 	it.each(['обрадовать', 'облегчать', 'изменять', 'разум', 'возить', 'история'])('%s: one consonant, or none, sets no seam', (word) => {
 		expect(prefixSeams(word)).toEqual([]);
 	});
-	it.each(['воззрение', 'беззлобие', 'рассмешить', 'бесстрашие', 'рассвет', 'расчленить', 'подтвердить', 'оттрепать'])('%s: a long consonant is left as it was', (word) => {
-		expect(prefixSeams(word)).toEqual([]);
-	});
 	it.each(['искренний', 'искра', 'искрились', 'вострый', 'навострю', 'бестселлер', 'общность', 'сообщник', 'ростка', 'подростка', 'ростбиф', 'возрастной', 'расистка', 'подвиг'])('%s only looks prefixed', (word) => {
 		expect(prefixSeams(word)).toEqual([]);
 	});
 	it.each([['искривить', 2], ['искромсать', 2], ['востребовать', 3], ['распря', 3], ['подвластный', 3]] as const)('%s is prefixed', (word, seam) => {
 		expect(prefixSeams(word)).toEqual([seam]);
+	});
+});
+
+describe('a long consonant at a prefix (Grayson pp. 227, 233, 236, 238; Dann, 2026-12-26)', () => {
+	const marked = (word: string, open: boolean) => applyNotationPreferences(shown(word, open), { geminate: true } as NotationPreferences, true);
+	it.each([
+		['воззрение', 'vɑ ˈzʲːrʲe ɲi jɪ'], // p. 227
+		['рассмешить', 'rʌ sʲːmʲɪ ˈʃɨtʲ'], // p. 233
+		['рассчитывать', 'rɑ ˈʃʲʃʲi tɨ vʌtʲ'], // p. 236: nothing sounds after it
+		['отцветать', 'ɑ tʲːsʲvʲɪ ˈtɑtʲ'], // p. 238
+		['рассвет', 'rɑ ˈsʲːvʲɛt'],
+		['восстать', 'vɑ ˈsːtɑtʲ'],
+	])('%s: with one consonant after it, or none, it opens the later syllable', (word, page) => {
+		for (const open of [false, true]) expect(marked(word, open)).toBe(page);
+	});
+	it.each([
+		['беззлобие', 'бе|ззло|би|е'], // p. 227
+		['расчленить', 'ра|счле|нить'],
+		['подтвердить', 'по|дтвер|дить'],
+	])('%s: the letters follow', (word, letters) => {
+		expect(cyrillic(word)).toBe(letters);
+	});
+	it.each([
+		['бесстрашие', 'bʲɪsː ˈtrɑ ʃɨ jɪ', 'бесс|тра|ши|е'], // p. 233
+		['расспросить', 'rʌsː prɑ ˈsʲitʲ', 'расс|про|сить'],
+		['расстрелять', 'rʌsʲː tʲrʲi ˈlʲatʲ', 'расс|тре|лять'],
+	])('%s: with two after it, it closes the earlier syllable', (word, page, letters) => {
+		for (const open of [false, true]) {
+			expect(marked(word, open)).toBe(page);
+			expect(cyrillic(word, open)).toBe(letters);
+		}
+	});
+	it('a division the singer dragged or typed wins', () => {
+		expect(shown('рассвет', false, new Map([['0-0', { boundaries: [3] }]]))).toBe('rɑsʲsʲ ˈvʲɛt');
+		expect(pageDivision({ ...processText('рассвет')[0].words[0], typedBreaks: [4] }, false)).toBeUndefined();
+	});
+	it('a long consonant with no prefix before it sets no seam', () => {
+		for (const w of ['искусство', 'русский', 'программный']) expect(prefixSeams(w, lettersOf(processText(w)[0].words[0])!)).toEqual([]);
 	});
 });
 

@@ -697,40 +697,47 @@ describe('arrivalDecision', () => {
 
 	it('attaches the first score a song has ever had', () => {
 		// Nothing to be different from, and nothing to lose.
-		expect(arrivalDecision({ storedFingerprint: null, incomingFingerprint: fp('a'), orphanCount: 0 })).toBe('attach');
-		expect(arrivalDecision({ storedFingerprint: undefined, incomingFingerprint: fp('a'), orphanCount: 9 })).toBe('attach');
+		expect(arrivalDecision({ storedFingerprint: null, incomingFingerprint: fp('a'), orphanCount: 0, otherWords: false })).toBe('attach');
+		expect(arrivalDecision({ storedFingerprint: undefined, incomingFingerprint: fp('a'), orphanCount: 9, otherWords: false })).toBe('attach');
 	});
 
 	it('attaches a re-export of the same music without a word', () => {
 		// Different bytes, same notes at the same positions, same fingerprint
 		// (design §2.4). The commonest legitimate re-upload of all.
-		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('a'), orphanCount: 0 })).toBe('attach');
+		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('a'), orphanCount: 0, otherWords: false })).toBe('attach');
 	});
 
 	it('attaches a CORRECTED NOTE without a word, which is §2.4 kept', () => {
 		// A corrected pitch breaks the fingerprint but keeps every event's
 		// measure and position, so nothing is orphaned. §2.4 promises this case
 		// is fine, and the orphan condition is what keeps that promise.
-		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('b'), orphanCount: 0 })).toBe('attach');
+		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('b'), orphanCount: 0, otherWords: false })).toBe('attach');
 	});
 
 	it('attaches a TRANSPOSED edition without a word', () => {
 		// Every pitch changes, every position survives, so no orphans. This is
 		// why the rule does not test pitches: in vocal repertoire a transposition
 		// is a common re-upload and the placements must survive it untouched.
-		expect(arrivalDecision({ storedFingerprint: fp('transposed'), incomingFingerprint: fp('orig'), orphanCount: 0 })).toBe('attach');
+		expect(arrivalDecision({ storedFingerprint: fp('transposed'), incomingFingerprint: fp('orig'), orphanCount: 0, otherWords: false })).toBe('attach');
 	});
 
 	it('ASKS when the music differs and a placement would be orphaned', () => {
 		// A different piece. This is the chimera the warning exists to end.
-		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('b'), orphanCount: 1 })).toBe('ask');
-		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('b'), orphanCount: 40 })).toBe('ask');
+		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('b'), orphanCount: 1, otherWords: false })).toBe('ask');
+		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('b'), orphanCount: 40, otherWords: false })).toBe('ask');
+	});
+
+	it('ASKS when the music differs and its words are another song’s, though nothing is orphaned', () => {
+		const words = { incomingFingerprint: fp('b'), orphanCount: 0, otherWords: true };
+		expect(arrivalDecision({ storedFingerprint: fp('a'), ...words })).toBe('ask');
+		expect(arrivalDecision({ storedFingerprint: fp('b'), ...words })).toBe('attach');
+		expect(arrivalDecision({ storedFingerprint: null, ...words })).toBe('attach');
 	});
 
 	it('never asks on a matching fingerprint, whatever the orphan count', () => {
 		// Same music cannot be a different piece, so orphans there are drift,
 		// which the drawer already reports without a dialog.
-		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('a'), orphanCount: 12 })).toBe('attach');
+		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('a'), orphanCount: 12, otherWords: false })).toBe('attach');
 	});
 });
 

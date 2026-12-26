@@ -10,7 +10,7 @@
  * Set CLEF_SHOTS=1 to write the pictures to docs/sessions/batch-a-shots/ (from the repository root).
  */
 import { test, expect, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { waitForDictionary } from './helpers';
 
 const SHOTS = process.env.CLEF_SHOTS ? '../../docs/sessions/batch-a-shots' : null;
@@ -119,4 +119,45 @@ test.describe('the clef choice on the Paper (row 144)', () => {
 		await expect(page.locator('[data-clef-menu="menu"] [data-clef-choice="as-written"]')).toHaveText(AS_WRITTEN.fr);
 		await shot(page, 'row144-menu-fr-1440');
 	});
+});
+
+/** Sunless no. 1 with its voice part turned to treble clef from bar 10, and those notes an octave higher, as the clef would print them. */
+function bassThenTreble(): string {
+	const [before, voice, after] = readFileSync('src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml', 'utf8').split(/(<part id="P1">[\s\S]*?<\/part>)/);
+	const at = voice.indexOf('<measure number="10">');
+	const later = voice.slice(at)
+		.replace('<measure number="10">', '<measure number="10"><attributes><clef><sign>G</sign><line>2</line></clef></attributes>')
+		.replace(/<octave>(\d)<\/octave>/g, (_, o) => `<octave>${Number(o) + 1}</octave>`);
+	return before + voice.slice(0, at) + later + after;
+}
+
+test('a soprano who chooses a clef that moves the notes reads why, in MELODY and INSIGHTS, and As written takes the note away', async ({ page }) => {
+	test.setTimeout(120_000);
+	const store = JSON.parse(STORE);
+	store.voices[0].voiceType = 'soprano';
+	delete store.voices[0].characteristics;
+	await page.addInitScript((s) => localStorage.setItem('shane.profiles.v2', s), JSON.stringify(store));
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/');
+	await waitForDictionary(page);
+	await page.locator('input.hidden-input').setInputFiles({ name: 'bass-then-treble.musicxml', mimeType: 'application/xml', buffer: Buffer.from(bassThenTreble()) });
+	await page.waitForSelector('[data-word-index="0-0"]', { timeout: 30_000 });
+	await page.getByRole('tab', { name: 'MELODY' }).click();
+	const chip = page.locator('[data-clef-chip]');
+	const note = page.locator('[data-octave-line]:visible').first();
+	await expect(chip).toBeVisible({ timeout: 30_000 });
+	await expect(note).toHaveCount(0);
+
+	await chip.locator('[data-clef-choice="ottava"]').click();
+	await expect(note).toContainText('The treble-clef notes have moved an octave lower to match the clef you chose. To restore their printed values, please choose As written.');
+	await page.locator('[data-clef-hit]').first().click();
+	await page.locator('[data-clef-menu="menu"] [data-clef-choice="bass"]').click();
+	await expect(note).toContainText('The treble-clef notes have moved an octave lower to match the bass clef you chose.');
+	await shot(page, 'soprano-chose-bass-en');
+	await page.getByRole('tab', { name: 'INSIGHTS' }).click();
+	await expect(note).toContainText('to match the bass clef you chose.');
+
+	await page.getByRole('tab', { name: 'MELODY' }).click();
+	await note.getByRole('button', { name: 'As written' }).click();
+	await expect(note).toHaveCount(0);
 });
