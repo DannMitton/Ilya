@@ -114,3 +114,11 @@ describe('GUIDE, Licences: the Software paragraph names every reader and the lic
 		expect(raw.split('href="/licences/third-party.txt"').length - 1).toBe(2);
 	});
 });
+
+/* RATIFIED by Dann 2026-12-26 08:14 UTC, EN and FR. The licence asks for no credit; Ilya gives it here and nowhere else. */
+describe('GUIDE, Licences: the piano that plays the melody', () => {
+	it('is credited between the fonts and the software', () => {
+		expect(text('en')).toMatch(/The Noto Project Authors\.\s*Piano\. Steinway B grand piano, from the Versilian Community Sample Library \(CC0 1\.0\)\.\s*Software\./);
+		expect(text('fr')).toMatch(/The Noto Project Authors\.\s*Piano\. Piano à queue Steinway B, tiré de la Versilian Community Sample Library \(CC0 1\.0\)\.\s*Logiciels\./);
+	});
+});
