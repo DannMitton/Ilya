@@ -456,15 +456,15 @@ export const WORKS: Record<string, Work> = {
 		fullTitle: 'Training Tenor Voices',
 		year: 1993,
 		edition: null,
-		place: null,
-		publisher: null,
+		place: 'New York',
+		publisher: 'Schirmer Books',
 		printing: null,
 		isbn: null,
 		degree: null,
 		container: null,
 		url: null,
 		group: 'voice',
-		// Read from: Dann's photographs ~/Downloads/IMG_6118 to IMG_6152 (printed folios read); no PDF; title and copyright pages not photographed, so subtitle, place, publisher, and ISBN NOT READ
+		// Read from: Dann's photographs ~/Downloads/IMG_6118 to IMG_6152 (printed folios read); no PDF; title and copyright pages not photographed, so place and publisher are from a library catalogue record (Holy Cross, b1314267), 2026-12-26, which gives no ISBN
 	},
 	miller2008: {
 		key: 'miller2008',
@@ -548,15 +548,15 @@ export const WORKS: Record<string, Work> = {
 		fullTitle: 'Training Soprano Voices',
 		year: 2000,
 		edition: null,
-		place: null,
-		publisher: null,
+		place: 'New York',
+		publisher: 'Oxford University Press',
 		printing: null,
-		isbn: null,
+		isbn: '978-0-19-513018-8',
 		degree: null,
 		container: null,
 		url: null,
 		group: 'voice',
-		// Read from: the book, in photographs of its pages
+		// Read from: the book, in photographs of its pages; its title page was not photographed, so place, publisher, and ISBN are from two library catalogue records that agree (University of Southern Indiana, 367216; Berklee, bk28736), 2026-12-26
 	},
 	nix2002: {
 		key: 'nix2002',
@@ -581,36 +581,36 @@ export const WORKS: Record<string, Work> = {
 		author: 'Garcia',
 		authorFull: 'Garcia, Manuel',
 		shortTitle: 'New Treatise on the Art of Singing',
-		fullTitle: 'New Treatise on the Art of Singing',
+		fullTitle: 'Garcia’s New Treatise on the Art of Singing: A Compendious Method of Instruction, with Examples and Exercises for the Cultivation of the Voice',
 		year: 1880,
-		edition: null,
-		place: null,
-		publisher: null,
+		edition: 'rev. ed.',
+		place: 'Boston',
+		publisher: 'Oliver Ditson Company',
 		printing: null,
 		isbn: null,
 		degree: null,
 		container: null,
 		url: null,
 		group: 'voice',
-		// Read from: a scan of the book, selected pages
+		// Read from: the title page and selected pages of the scan the page numbers come from (University of Michigan, archive.org agq3849.0001.001.umich.edu). The title page prints no year, so 1880 IS NOT ESTABLISHED: it is the name of our copy's file. Penn's Online Books Page says about 1870; IMSLP's history of the firm gives this form of the publisher's name from 1888. Dann's to rule, since the year stands in ruled words (`insights.event.voicedOnset`)
 	},
 	garcia1901: {
 		key: 'garcia1901',
 		author: 'Garcia',
 		authorFull: 'Garcia, Manuel',
 		shortTitle: 'École de Garcia',
-		fullTitle: 'École de Garcia',
+		fullTitle: 'École de Garcia, traité complet de l’art du chant en deux parties',
 		year: 1901,
-		edition: null,
-		place: null,
-		publisher: null,
+		edition: '11th ed.',
+		place: 'Paris',
+		publisher: 'Heugel et Cie',
 		printing: null,
 		isbn: null,
 		degree: null,
 		container: null,
 		url: null,
 		group: 'voice',
-		// Read from: a scan of the book, selected pages; in French
+		// Read from: the title page and selected pages of the scan the page numbers come from; in French
 	},
 	konoshenko2020: {
 		key: 'konoshenko2020',
@@ -653,18 +653,18 @@ export const WORKS: Record<string, Work> = {
 		author: 'Faure',
 		authorFull: 'Faure, Jean-Baptiste',
 		shortTitle: 'La voix et le chant',
-		fullTitle: 'La voix et le chant',
+		fullTitle: 'La voix et le chant, traité pratique',
 		year: 1886,
 		edition: null,
-		place: null,
-		publisher: null,
+		place: 'Paris',
+		publisher: 'Henri Heugel',
 		printing: null,
 		isbn: null,
 		degree: null,
 		container: null,
 		url: null,
 		group: 'voice',
-		// Read from: a scan of the book, selected pages; in French
+		// Read from: the title page and selected pages of a scan; in French. The title page prints no year: the portrait facing it is signed 1886, and IMSLP gives 1886
 	},
 	maxfield2017: {
 		key: 'maxfield2017',
@@ -792,6 +792,7 @@ function frenchAuthor(full: string): string {
 
 /** "2nd ed." to « 2e éd. », as the OQLF's « 3e éd. ». */
 function frenchEdition(edition: string): string {
+	if (edition === 'rev. ed.') return 'éd. rév.';
 	const m = /^(\d+)(?:st|nd|rd|th) ed\.?$/.exec(edition);
 	if (!m) return edition;
 	return `${m[1]}${m[1] === '1' ? 're' : 'e'} éd.`;

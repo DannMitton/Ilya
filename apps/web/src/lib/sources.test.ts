@@ -157,6 +157,11 @@ describe('a full reference in French', () => {
 		expect(fr('bozeman2013')).toBe('BOZEMAN, Kenneth. Practical Vocal Acoustics: Pedagogic Applications for Teachers and Singers, 1re éd., Hillsdale (NY), Pendragon Press, 2013.');
 	});
 
+	it('prints a numbered and a revised edition in French', () => {
+		expect(fr('garcia1901')).toBe('GARCIA, Manuel. École de Garcia, traité complet de l’art du chant en deux parties, 11e éd., Paris, Heugel et Cie, 1901.');
+		expect(fr('garcia1880')).toContain(', éd. rév., Boston, Oliver Ditson Company, ');
+	});
+
 	it('prints a thesis with « Thèse » and its degree', () => {
 		expect(fr('grayson2012')).toBe(
 			'GRAYSON, Craig M. Russian Lyric Diction: A Practical Guide with Introduction and Annotations and a Bibliography with Annotations on Selected Sources, Thèse (D.M.A.), University of Washington, 2012.'
