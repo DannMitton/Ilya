@@ -12,7 +12,8 @@
  * and Usito carries as French headwords (the two authorities differ, so the
  * desk brings the case to Dann, per the ruling's third bullet); words in
  * French form (tessiture, mélisme, colorature, friture); and the voice names
- * soprano and mezzo-soprano.
+ * soprano and mezzo-soprano. So is *piano* the instrument, a French noun and no
+ * dynamic: the credit in Licences (ruled 2026-12-26) opens « Piano. Piano à queue ».
  *
  * The terms below come from the ruling, not from the strings under test.
  */
@@ -22,6 +23,9 @@ import { readFileSync } from 'node:fs';
 import { stringKeys, t } from './i18n';
 import { italicRuns, withoutItalics } from './italics';
 
+/** The instrument, as the credit names it. */
+const INSTRUMENT = /(?:Piano\.\s+)?Piano à queue/g;
+
 const TERMS = /passagg(?:io|i)\b|\bzona\b|\bprimo\b|\bsecondo\b|\blegato\b|\bcrescendo\b|\bdecrescendo\b|\bdiminuendo\b|\bpiano\b|\bforte\b/i;
 
 /** What is left of a French value once its italic runs, its placeholders, and its markup are removed. */
@@ -30,7 +34,8 @@ const roman = (s: string) =>
 		.replace(/\*[^*]+\*/g, ' ')
 		.replace(/<em>.*?<\/em>/gs, ' ')
 		.replace(/\{[^}]*\}/g, ' ')
-		.replace(/<[^>]*>/g, ' ');
+		.replace(/<[^>]*>/g, ' ')
+		.replace(INSTRUMENT, ' ');
 
 describe('italicRuns', () => {
 	it('sets *…* in italics and leaves the rest as text', () => {
