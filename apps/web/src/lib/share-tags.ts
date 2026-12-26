@@ -18,7 +18,7 @@ export const SHARE = {
 		locale: 'en_CA',
 		title: 'Ilya: sung Russian made easier',
 		description:
-			'Prepare a Russian song: paste the poem or add your score for its IPA transcription, each word’s meaning, and the lyric diction rules, with page references. Free.',
+			'Free, meticulously cited for your verification. Paste a Russian poem or add your score for its IPA transcription, each word’s meaning, and the lyric diction rules.',
 		picture: `${SITE}/share/ilya-en.png`,
 		pictureAlt: 'Ilya. Sung Russian made easier. Part of a vowel chart, with the vowels [ʌ], [a], and [ɑ].',
 	},
