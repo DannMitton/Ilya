@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { choosePage } from './phone-view';
 
-for (const [language, words, tapped, printed, back] of [['en', 'месяц', 'moon', 'moon', 'month'], ['fr', 'месяц', 'lune', 'lune', 'mois']] as const) {
+for (const [language, words, tapped, back] of [['en', 'месяц', 'moon', 'month, moon'], ['fr', 'месяц', 'lune', 'mois, lune']] as const) {
 	test(`${language}: tap ${tapped}, then ${back}`, async ({ page }) => {
 		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
 		await page.goto('/');
@@ -20,15 +20,15 @@ for (const [language, words, tapped, printed, back] of [['en', 'месяц', 'mo
 		await page.locator('.paper-container [data-word-index="0-0"]').tap();
 		await page.locator('.dict-button').tap();
 		const chips = page.locator('.dict-meaning');
-		await expect(chips).toHaveCount(2, { timeout: 30_000 });
+		await expect(chips).toHaveCount(3, { timeout: 30_000 });
 		for (const box of await chips.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {
 			expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
 			expect(box.right).toBeLessThanOrEqual(390);
 		}
-		await chips.filter({ hasText: tapped }).tap();
-		await expect(gloss).toHaveText(printed);
+		await chips.last().tap(); // the first chip is both meanings together
+		await expect(gloss).toHaveText(tapped);
 		if (process.env.CARD_SHOTS) await page.screenshot({ path: `${process.env.CARD_SHOTS}/phone-${language}.png` });
-		await chips.filter({ hasText: back }).tap();
+		await chips.first().tap();
 		await expect(gloss).toHaveText(back);
 	});
 }
