@@ -370,8 +370,8 @@ export function unapplyTuplet(map: CorrectionMap, { ids, def, before }: TupletWr
 /**
  * What a measure holds against what its time signature asks for, or null when the two agree.
  *
- * An overfull measure is not blocked and not re-timed, and the page stays silent about it. The Loupe's tag carries the arithmetic, and only when
- * there is a disagreement (Dann 2026-08-26). A short measure counts too, a pickup or one that a deletion left short.
+ * An overfull measure is not blocked and not re-timed, and the page stays silent about it. A short measure counts too, a pickup or one that a
+ * deletion left short. No screen shows it: the tests of every step that moves or retimes a note judge its bars by it.
  */
 export function measureFill(
 	line: readonly VocalLineEvent[],

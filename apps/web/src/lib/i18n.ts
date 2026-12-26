@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,521 keys.
+   This file holds 1,522 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -43,7 +43,7 @@
    console.        2  lib/components/Drawer/AnalysisStation.svelte
    correct.       51  lib/score/CorrectionSurface.svelte, lib/score/correction.ts, lib/score/correction-verbs.svelte.ts, lib/score/MarkCells.svelte
    cosmetic.      15  lib/components/Drawer/NotationFields.svelte
-   dict.           4  lib/components/Paper/TitlePage.svelte, lib/components/Drawer/AnalysisStation.svelte, lib/one-action.ts
+   dict.           5  lib/components/Paper/TitlePage.svelte, lib/components/Drawer/AnalysisStation.svelte, lib/one-action.ts
    display.        5  no literal consumer found
    drawer.         4  lib/components/Drawer/DrawerPull.svelte, lib/score/CorrectionSurface.svelte
    engraving.      5  no literal consumer found
@@ -133,6 +133,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// ── Dictionary status ────────────────────────────────────
 	'dict.loading':                { en: 'Loading dictionary\u2026',     fr: 'Chargement du dictionnaire\u2026' },
 	// Lane 147, RATIFIED by Dann 2026-12-14 05:53 UTC.
+	// RULED by Dann 2026-12-26. The loader's own message is English, and for the console.
+	'dict.failed': { en: 'Ilya can’t transcribe your poem until the dictionary downloads. Please check your internet connection, then reload this page.', fr: 'Ilya ne peut pas transcrire votre poème avant d’avoir téléchargé le dictionnaire. Veuillez vérifier votre connexion à Internet, puis recharger cette page.' },
 	'dict.bytes':                  { en: '{done} of {total}\u00a0MB', fr: '{done}\u00a0Mo sur {total}\u00a0Mo' },
 	'dict.words':                  { en: 'words',                        fr: 'mots' },
 	'dict.inflections':            { en: 'inflections',                  fr: 'flexions' },
@@ -1430,7 +1432,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.capture.pauseButton': { en: 'Pause', fr: 'Pause' },
 	// UNUSED SINCE N.203 lane 59 Step 6: the foot of the capture screen says "Use what I’ve recorded" or "Let Ilya work out ..." (`capture.finish.*`). Kept.
 	'calib.capture.returnToSummary': { en: 'Return to summary', fr: 'Retour au sommaire' },
-	'calib.capture.toast': { en: 'The room sounds a little lively. Your sample is still good, but a quieter space would help.', fr: 'La pièce sonne un peu réverbérante. Votre échantillon reste bon, mais un endroit plus silencieux aiderait.' },
+	// RULED by Dann 2026-12-26. It stands until the singer closes it.
+	'calib.capture.toast': { en: 'Ilya hears background noise in your room. For a clearer reading of your vowels, please find a quieter space, or move closer to the microphone.', fr: 'Ilya entend du bruit de fond dans la pièce. Pour une lecture plus claire de vos voyelles, veuillez choisir un endroit plus silencieux ou vous rapprocher du microphone.' },
 	'calib.capture.toastDismissAria': { en: 'Dismiss', fr: 'Fermer' },
 
 	// ── Vowel names ── Mitton (2020) §4.6's speakable nicknames, keyed by IPA glyph. [o] and [u] named by Dann 2026-08-12:

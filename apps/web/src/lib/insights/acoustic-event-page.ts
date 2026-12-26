@@ -39,7 +39,7 @@ export function commentsWithEvents(o: CommentsWithEventsInput): { selection: Com
 	const fired = noteComments({
 		facts,
 		intake: o.intake,
-		treble: isTreble(o.profile),
+		treble: isTreble(o.profile, o.voiceType),
 		...(o.profile.range ? { ceilingMidi: pitchMidi(o.profile.range.highest) } : {}),
 	});
 	const acoustic = acousticEvents({ facts, profile: o.profile, voiceType: o.voiceType, time: o.time });

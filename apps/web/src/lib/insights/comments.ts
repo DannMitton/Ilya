@@ -18,6 +18,7 @@ import {
 	type NoteCondition,
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
+import type { Tier1Id } from '$lib/voice/voiceTypes';
 
 // ── The numbers ──────────────────────────────────────────────────────
 
@@ -57,8 +58,8 @@ export const COMMENT_DEFAULTS = {
 	/**
 	 * A voice whose secondo sits at or above B4 is read as treble. DESK DEFAULT,
 	 * an INFERENCE from Miller 1986: every male secondo on p. 117 is at or under
-	 * A4, every female one on pp. 134 to 135 at or above D5. It reads the typed secondo and not the declared voice type, so a
-	 * singer who typed no secondo gets no comment (audit l-D4, open).
+	 * A4, every female one on pp. 134 to 135 at or above D5. With no typed secondo, the voice type
+	 * decides (`isTreble`; Dann 2026-12-26).
 	 */
 	trebleSecondoMidi: 71,
 	/** Rarity, r1 §4 step 4: a DESK PROPOSAL, not ruled, so OFF. */
@@ -101,10 +102,26 @@ export function registerFor(intake: IntakeAnswers | undefined): Register {
 	return n <= 2 ? 'plain' : n === 3 ? 'working' : 'technical';
 }
 
-/** Treble by the typed secondo; `undefined` when no secondo was typed. */
-export function isTreble(profile: VoiceProfileSnapshot, defaults: CommentDefaults = COMMENT_DEFAULTS): boolean | undefined {
+/** The voice types that are treble. "Not sure" has no row, so it stays undecided. */
+export const TREBLE_BY_TYPE: Record<Exclude<Tier1Id, 'not-sure'>, boolean> = {
+	soprano: true,
+	'mezzo-soprano': true,
+	contralto: true,
+	countertenor: true,
+	tenor: false,
+	baritone: false,
+	'bass-baritone': false,
+	bass: false,
+};
+
+/**
+ * Whether the voice is treble: by the typed secondo, or, with none, by the chosen voice type (Dann 2026-12-26, audit l-D4).
+ * `undefined` for a singer who typed no secondo and is "Not sure".
+ */
+export function isTreble(profile: VoiceProfileSnapshot, voiceType?: string, defaults: CommentDefaults = COMMENT_DEFAULTS): boolean | undefined {
 	const s = profile.passaggio?.secondo;
-	return s ? pitchToMidi(s) >= defaults.trebleSecondoMidi : undefined;
+	if (s) return pitchToMidi(s) >= defaults.trebleSecondoMidi;
+	return (TREBLE_BY_TYPE as Partial<Record<string, boolean>>)[voiceType ?? ''];
 }
 
 // ── The derivations, lifted from the frequency run ───────────────────
