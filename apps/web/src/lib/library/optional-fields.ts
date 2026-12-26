@@ -10,7 +10,6 @@
  * `fieldsFromRecord` (`library.ts`), and its state in `document.svelte.ts`; `record-round-trip.test.ts` fails until it has them all
  * (N.204, entry 10).
  */
-import { BAR_ANSWER_KINDS, barAnswersEmpty, emptyBarAnswers, type BarAnswer, type BarAnswers } from '$lib/score/bar-answers';
 import { rowsFromEdits, type GlossRow } from '$lib/text/gloss-edit';
 import type { SongFields } from './library';
 import type { NamedBy, SongRecord, TempoChoice } from './types';
@@ -23,18 +22,6 @@ export function isStringRecord(value: unknown): value is Record<string, unknown>
 /** A gloss row worth keeping: its key, its text, and the word it was made on, which is never blank. */
 export function isGlossRow(row: unknown): row is GlossRow {
 	return Array.isArray(row) && typeof row[0] === 'string' && typeof row[1] === 'string' && typeof row[2] === 'string' && row[2] !== '';
-}
-
-/**
- * A copy, so the page's state and the stored record never share an answer object. It also writes each key as the bar's canonical
- * number, `String(Number(key))`, so "007" and "7" are one bar (integration step 7g). WHAT IT CHECKS: nothing; WHY: a key that is
- * the same bar written two ways would keep two answers for one bar; WHEN TWO KEYS NAME ONE BAR the later one in object order replaces
- * the earlier, as "the last answer replaces" says. It relates to `barAnswers` below, which normalizes the same way on load.
- */
-export function copyBarAnswers(answers: BarAnswers): BarAnswers {
-	const bars: Record<string, BarAnswer> = {};
-	for (const [key, a] of Object.entries(answers.bars)) bars[String(Number(key))] = { kind: a.kind, fingerprint: a.fingerprint };
-	return { bars, ...(answers.putAway === true ? { putAway: true as const } : {}) };
 }
 
 /** The beat units `resolveTempo` knows (`feltBeatInWholes`), which a stored tempo may name. */
@@ -119,28 +106,6 @@ const RULES: { [K in OptionalField]: FieldRule<NonNullable<SongRecord[K]>> } = {
 			return { id, work, poemHash, start, end, answered, edited };
 		},
 		write: (f) => (f.poemSource ? { ...f.poemSource } : undefined),
-	},
-	/**
-	 * Corrections slice 3. Absence: nothing answered. A field that is not an object is malformed, which costs the song its saves.
-	 * Inside it, an answer that is not well formed (an unknown kind, a missing or empty fingerprint, a bar key that is not a whole
-	 * number) is dropped and the rest kept, which costs one bar asked again. A `bars` that is not an object, or a `putAway` that is
-	 * not `true`, is dropped the same way.
-	 */
-	barAnswers: {
-		read: (stored) => {
-			if (!isStringRecord(stored)) return MALFORMED;
-			const answers = emptyBarAnswers();
-			for (const [key, answer] of Object.entries(isStringRecord(stored.bars) ? stored.bars : {})) {
-				if (!/^\d+$/.test(key) || !isStringRecord(answer)) continue;
-				const { kind, fingerprint } = answer;
-				if (typeof kind !== 'string' || !(BAR_ANSWER_KINDS as readonly string[]).includes(kind) || !isFilledText(fingerprint)) continue;
-				// Integration step 7g: "007" and "7" are one bar, and the later entry replaces the earlier.
-				answers.bars[String(Number(key))] = { kind: kind as BarAnswer['kind'], fingerprint };
-			}
-			if (stored.putAway === true) answers.putAway = true;
-			return barAnswersEmpty(answers) ? undefined : answers;
-		},
-		write: (f) => (barAnswersEmpty(f.barAnswers) ? undefined : copyBarAnswers(f.barAnswers)),
 	},
 	/** Who gave the name. Absence: nobody knows. Not well formed, it is dropped alone, never the song. Stored only while it speaks of the name the song has. */
 	namedBy: {

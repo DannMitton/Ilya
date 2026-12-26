@@ -38,6 +38,7 @@ const TEST_DICTIONARY = {
   силок: { stress: 1, gloss: 'snare, trap', pos: 'noun', lemma: '' },
   // Grammatical lemma (should NOT be returned by getLemmaGloss)
   бежать: { stress: 1, gloss: 'inflection of лететь', pos: 'verb', lemma: 'лететь' },
+  мчаться: { stress: 0, gloss: 'inflection of нестись', pos: 'verb', lemma: 'нестись' },
   // Homograph (array entry)
   замок: [
     { stress: 0, gloss: 'castle', pos: 'noun', lemma: '' },
@@ -676,9 +677,9 @@ describe('formatGlossForDisplay', () => {
     });
 
     it('returns empty when lemma fallback finds no semantic gloss', () => {
-      // бежать's gloss is itself grammatical — no semantic gloss available
+      // мчаться's gloss is itself grammatical, and it has no library gloss (бежать has one, lane 187)
       expect(
-        formatGlossForDisplay('inflection of бежать', 'бежать', null, 'en')
+        formatGlossForDisplay('inflection of мчаться', 'мчаться', null, 'en')
       ).toBe('');
     });
 
@@ -807,6 +808,17 @@ describe('CURATED_GLOSSES', () => {
 
     it('тебе = you / à toi (regression 1.7)', () => {
       expect(CURATED_GLOSSES.get('тебе')).toEqual({ en: 'you', fr: 'à toi' });
+    });
+
+    // Lane 187: the data names я as the lemma of the reflexive pronoun, so these printed "I" / « je ».
+    it.each([
+      ['себя', 'oneself', 'soi'],
+      ['себе', 'to oneself', 'à soi'],
+      ['собой', 'oneself', 'soi'],
+      ['собою', 'oneself', 'soi'],
+    ])('%s is the reflexive pronoun, never "I"', (word, en, fr) => {
+      expect(formatGlossForDisplay({ en: 'I', fr: 'pronom personnel…' }, 'я', word, 'en')).toBe(en);
+      expect(formatGlossForDisplay({ en: 'I', fr: 'pronom personnel…' }, 'я', word, 'fr')).toBe(fr);
     });
 
     it('душа = soul / âme (regression 2.2 — not "shower")', () => {

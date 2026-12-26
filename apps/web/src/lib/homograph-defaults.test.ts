@@ -24,6 +24,9 @@ describe('the default reading', () => {
 		['земное минет горе', 'минет', 0, 'to pass, to elapse', 'passer'],
 		['Порой в ущелии шакал', 'порой', 1, 'at times', 'parfois'],
 		['Как моря играющий вал', 'моря', 0, 'sea', 'mer'],
+		['Как мимолётное виденье', 'виденье', 1, 'apparition, vision', 'apparition, vision'],
+		['Свои минутные виденья', 'виденья', 1, 'apparition, vision', 'apparition, vision'],
+		['И рой живых видений', 'видений', 1, 'apparition, vision', 'apparition, vision'],
 		['И садились на сучках', 'сучках', 1, 'small branch', 'branche, rameau'],
 	])('%s', (line, word, s, en, fr) => {
 		const at = (language: 'en' | 'fr') => processText(line, { language })[0].words.find((w) => w.cleanWord.toLowerCase() === word)!;

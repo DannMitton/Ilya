@@ -107,6 +107,7 @@ interface DictionaryManifest {
 
 export interface LoaderState {
 	isLoading: boolean;
+	/** Why the dictionary did not load, in English, for the console. The singer reads `dict.failed`. */
 	error: string | null;
 	entryCount: number;
 	durationMs: number;

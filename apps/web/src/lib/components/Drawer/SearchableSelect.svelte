@@ -345,8 +345,9 @@
 		background: transparent;
 	}
 
-	.select-search:focus {
-		outline: none;
+	/* Inside the list's own box, which would clip a ring drawn outside it. */
+	.select-search:focus-visible {
+		outline-offset: -2px;
 	}
 
 	.select-search::placeholder {

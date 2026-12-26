@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,530 keys.
+   This file holds 1,547 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -43,7 +43,7 @@
    console.        2  lib/components/Drawer/AnalysisStation.svelte
    correct.       51  lib/score/CorrectionSurface.svelte, lib/score/correction.ts, lib/score/correction-verbs.svelte.ts, lib/score/MarkCells.svelte
    cosmetic.      15  lib/components/Drawer/NotationFields.svelte
-   dict.           4  lib/components/Paper/TitlePage.svelte, lib/components/Drawer/AnalysisStation.svelte, lib/one-action.ts
+   dict.           5  lib/components/Paper/TitlePage.svelte, lib/components/Drawer/AnalysisStation.svelte, lib/one-action.ts
    display.        5  no literal consumer found
    drawer.         4  lib/components/Drawer/DrawerPull.svelte, lib/score/CorrectionSurface.svelte
    engraving.      5  no literal consumer found
@@ -56,7 +56,7 @@
    insights.     237  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     65  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/TakeoverFrame.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    install.        9  lib/components/InstallPrompt.svelte
-   intake.        59  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   intake.        70  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MelodyPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
@@ -74,7 +74,7 @@
    profile.       27  lib/melody/MelodyPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts, lib/melody/subtitle.ts
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
-   replace.        4  routes/+page.svelte
+   replace.        9  lib/score/score-arrival.svelte.ts
    report.        31  the Report link and panel: lib/report.ts, lib/components/ReportLink.svelte, lib/components/ReportPanel.svelte
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
@@ -132,6 +132,8 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Dictionary status ────────────────────────────────────
 	'dict.loading':                { en: 'Loading dictionary\u2026',     fr: 'Chargement du dictionnaire\u2026' },
+	// RULED by Dann 2026-12-26. The loader's own message is English, and for the console.
+	'dict.failed': { en: 'Ilya can’t transcribe your poem until the dictionary downloads. Please check your internet connection, then reload this page.', fr: 'Ilya ne peut pas transcrire votre poème avant d’avoir téléchargé le dictionnaire. Veuillez vérifier votre connexion à Internet, puis recharger cette page.' },
 	// Lane 147, RATIFIED by Dann 2026-12-14 05:53 UTC.
 	'dict.bytes':                  { en: '{done} of {total}\u00a0MB', fr: '{done}\u00a0Mo sur {total}\u00a0Mo' },
 	'dict.words':                  { en: 'words',                        fr: 'mots' },
@@ -967,6 +969,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.poemLibrary.notThis':           { en: 'Not this poem', fr: 'Pas ce poème' },
 	'intake.poemLibrary.keep':              { en: 'Keep this poem', fr: 'Conserver ce poème' },
 	'intake.poemLibrary.removed':           { en: 'Poem removed.', fr: 'Poème retiré.' },
+	// The question about a poem whose words are not the score's. RULED by Dann 2026-12-26 07:04 UTC. Its buttons are `songs.new` and `intake.poemLibrary.keep`.
+	'intake.poemQuestion.body': { en: 'Few words in this poem match the words in your score. If the poem belongs to a different song, please choose New song. If it belongs here, please choose Keep this poem.', fr: 'Peu de mots de ce poème correspondent aux paroles de votre partition. Si le poème appartient à un autre chant, veuillez choisir Nouveau chant. S’il appartient à celui-ci, veuillez choisir Conserver ce poème.' },
 	'intake.poemLibrary.undo':              { en: 'Undo', fr: 'Annuler' },
 	// D3 (ratified 20:01): THE SITE'S NAME PER LANGUAGE. The library's `source.site` is the data's English string, and the
 	// stored record keeps it; what is printed is looked up here by it (`text/poem-site.ts`), with the data's own string as the
@@ -995,6 +999,17 @@ const strings: Record<string, Record<Language, string>> = {
 	// reads it. Change one and change the other.
 	'intake.caption':     { en: 'A score or a photograph can go here too, or you can choose a file.', fr: 'Une partition ou une photographie peut aussi aller ici, ou vous pouvez choisir un fichier.' },
 	'intake.captionLink': { en: 'choose a file', fr: 'choisir un fichier' },
+	// A text brought to INPUT (`components/Drawer/BroughtTextCard.svelte`). Ruled by Dann, EN and FR (2026-12-25 and 26); the link line's English is Dann's own.
+	'intake.brought.link': { en: 'While Ilya can’t read a website’s contents natively, you can copy a page’s contents and paste them here. Ilya filters out everything except the Russian.', fr: 'Puisqu’Ilya ne peut pas lire directement le contenu d’un site Web, vous pouvez le copier à partir de la page et le coller ici. Ilya n’en garde que le russe.' },
+	'intake.brought.open': { en: 'Open {site}', fr: 'Ouvrir {site}' },
+	'intake.brought.russian': { en: 'Ilya only keeps Russian text. To restore the rest, you can choose Put everything back.', fr: 'Ilya ne garde que le texte russe. Pour rétablir le reste, vous pouvez choisir Tout remettre.' },
+	'intake.brought.russianPoems': { en: 'Ilya keeps all Russian text, including titles and names. To keep only the poem, you can choose it here.', fr: 'Ilya garde tout le texte russe, y compris les titres et les noms. Pour ne garder que le poème, vous pouvez le choisir ici.' },
+	'intake.brought.keepRussian': { en: 'Keep all the Russian', fr: 'Conserver tout le russe' },
+	'intake.brought.keepAll': { en: 'Put everything back', fr: 'Tout remettre' },
+	'intake.brought.done': { en: 'Done', fr: 'Terminé' },
+	'intake.brought.named': { en: 'Ilya added these to PIECE:', fr: 'Ilya a ajouté ceci à PIÈCE :' },
+	'intake.brought.composers': { en: 'Your text names more than one composer. Please choose the one for this song.', fr: 'Votre texte nomme plusieurs personnes pour la musique. Veuillez choisir celle de ce chant.' },
+	'intake.brought.poets': { en: 'Your text names more than one poet. Please choose the one for this song.', fr: 'Votre texte nomme plusieurs personnes pour le poème. Veuillez choisir celle de ce chant.' },
 	// The camera glyph in the field's top-right corner, its accessible name and
 	// tooltip (row 2e). RATIFIED BY DANN 2026-09-30 20:34 ("yes"), as the desk
 	// drafted it from the tree's own term, "photograph".
@@ -1054,7 +1069,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'paper.blank': { en: 'TEXT transcribes the words you give it, syllable by syllable, into IPA.', fr: 'Le TEXTE transcrit en API, syllabe par syllabe, les mots que vous lui donnez.' },
 	// The ask, split from the blurb at the sentence boundary (2026-11-21), so TEXT draws two paragraphs as MELODY and INSIGHTS do. INPUT is the link.
 	'paper.blank.ask': { en: 'Add your score\u2019s words as LYRICS, or its source poem as POEM, in INPUT to begin.', fr: 'Ajoutez le texte chanté de votre partition comme PAROLES, ou son poème source comme POÈME, dans ENTRÉE pour commencer.' },
-	/* The paper size, in PIECE (`PaperSizeRow.svelte`; ruled 2026-11-21 22:26). DRAFT, EN and FR, for Dann to rule. */
+	/* The paper size, in PIECE (`PaperSizeRow.svelte`; ruled 2026-11-21 22:26). The words RULED by Dann 2026-12-26 06:57 UTC, EN and FR. */
 	'paper.size': { en: 'Paper size', fr: 'Format du papier' },
 	'paper.letter': { en: 'Letter', fr: 'Lettre' },
 	'paper.a4': { en: 'A4', fr: 'A4' },
@@ -1430,7 +1445,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.capture.pauseButton': { en: 'Pause', fr: 'Pause' },
 	// UNUSED SINCE N.203 lane 59 Step 6: the foot of the capture screen says "Use what I’ve recorded" or "Let Ilya work out ..." (`capture.finish.*`). Kept.
 	'calib.capture.returnToSummary': { en: 'Return to summary', fr: 'Retour au sommaire' },
-	'calib.capture.toast': { en: 'The room sounds a little lively. Your sample is still good, but a quieter space would help.', fr: 'La pièce sonne un peu réverbérante. Votre échantillon reste bon, mais un endroit plus silencieux aiderait.' },
+	// RULED by Dann 2026-12-26. It stands until the singer closes it.
+	'calib.capture.toast': { en: 'Ilya hears background noise in your room. For a clearer reading of your vowels, please find a quieter space, or move closer to the microphone.', fr: 'Ilya entend du bruit de fond dans la pièce. Pour une lecture plus claire de vos voyelles, veuillez choisir un endroit plus silencieux ou vous rapprocher du microphone.' },
 	'calib.capture.toastDismissAria': { en: 'Dismiss', fr: 'Fermer' },
 
 	// ── Vowel names ── Mitton (2020) §4.6's speakable nicknames, keyed by IPA glyph. [o] and [u] named by Dann 2026-08-12:
@@ -1601,11 +1617,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'octave.trebleFitsHigher': { en: 'The notes printed in treble clef fit your range better an octave higher, so Ilya writes them there.', fr: 'Les notes imprimées en clé de sol conviennent mieux à votre étendue une octave plus haut\u00a0: Ilya les écrit donc à cette hauteur.' },
 	'octave.bassFitsLower': { en: 'The notes printed in bass clef fit your range better an octave lower, so Ilya writes them there.', fr: 'Les notes imprimées en clé de fa conviennent mieux à votre étendue une octave plus bas\u00a0: Ilya les écrit donc à cette hauteur.' },
 	'octave.bassFitsHigher': { en: 'The notes printed in bass clef fit your range better an octave higher, so Ilya writes them there.', fr: 'Les notes imprimées en clé de fa conviennent mieux à votre étendue une octave plus haut\u00a0: Ilya les écrit donc à cette hauteur.' },
-	'octave.chosenBass': { en: 'The bass clef you chose moves the treble-clef notes an octave lower.', fr: 'La clé de fa que vous avez choisie place les notes de la clé de sol une octave plus bas.' },
+	'octave.chosenBass': { en: 'The treble-clef notes have moved an octave lower to match the bass clef you chose.', fr: 'Les notes de la clé de sol sont descendues d\u2019une octave pour correspondre à la clé de fa que vous avez choisie.' },
 	'octave.restore': { en: 'To restore their printed values, please choose As written.', fr: 'Pour rétablir leur hauteur imprimée, veuillez choisir «\u00a0Telle qu\u2019écrite\u00a0».' },
-	// Two rare forms that A and C are not true for: a treble clef without the 8, and the 8-below clef chosen. DRAFT, not yet ruled by Dann.
+	// Two rare forms that A and C are not true for: a treble clef without the 8, and the 8-below clef chosen. RULED by Dann 2026-12-26, EN and FR: `atPitch`
+	// 06:48 UTC, `chosenOttava` 06:49 UTC, and with it `chosenBass`, its twin, in the same words.
 	'octave.atPitch': { en: 'Ilya writes them at pitch.', fr: 'Ilya les écrit à leur hauteur réelle.' },
-	'octave.chosenOttava': { en: 'The clef you chose moves the treble-clef notes an octave lower.', fr: 'La clé que vous avez choisie place les notes de la clé de sol une octave plus bas.' },
+	'octave.chosenOttava': { en: 'The treble-clef notes have moved an octave lower to match the clef you chose.', fr: 'Les notes de la clé de sol sont descendues d\u2019une octave pour correspondre à la clé que vous avez choisie.' },
 	'octave.toForVoiceType': { en: 'Where your voice sings it', fr: 'Là où votre voix les chante' },
 	// The same note on paper (coordinator, 2026-12-21 22:34 UTC): its last sentence names a button paper lacks, so print leaves it out. Screen wording untouched.
 	'octave.readLowerVoiceTypePrint': { en: 'These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice.', fr: 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix.' },
@@ -1658,8 +1675,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'upload.banner.wordsPartlyReadOne': { en: 'Ilya’s reading of printed words is still imperfect; it could not read the words in bar {bar}. Choose the bar to see your score’s print there and fill the missing words. Check every word against your score.', fr: 'Ilya lit encore imparfaitement les paroles imprimées et n’a pas pu lire celles de la mesure {bar}. Choisissez la mesure pour voir l’imprimé de votre partition et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.' },
 	// Cloud-lane-88, round 3. The record a verse carries when its slur gate failed: ONE sentence, the words RATIFIED by Dann 2026-11-24 21:43 in both languages.
 	// {n} is the verse's syllables and {m} its sung notes, the two counts a singer can make on her own page. Not a derived figure.
-	// Row 227, lane 196 (2026-12-24): DRAFT, English and French, NOT RULED. Dann asked for the line to be named (2026-11-25 02:16) and gave no words.
-	'upload.banner.otherLines': { en: 'Your score prints its words in more than one language. Ilya transcribed the Russian line and left the others out.', fr: 'Votre partition donne les paroles en plus d’une langue. Ilya a transcrit la ligne en russe et a laissé les autres de côté.' },
+	// Row 227, lane 196 (2026-12-24). RULED by Dann 2026-12-26 06:47 UTC, EN and FR. "Non-Cyrillic" holds: a second line in Cyrillic, Ukrainian say, doesn't raise it
+	// (`omr/other-lines.ts`, `omr/underlay-script.ts`).
+	'upload.banner.otherLines': { en: 'Your score prints its words in more than one language. Ilya transcribed the Russian line and ignored the other, non-Cyrillic text.', fr: 'Votre partition donne les paroles en plusieurs langues. Ilya a transcrit la ligne en russe et a ignoré le reste du texte, qui n’est pas en cyrillique.' },
 	'upload.banner.slurEvidenceUnchecked': { en: 'This verse has {n} syllables for {m} sung notes, and its slurs do not account for the difference. Ilya has left the words where your score prints them rather than choose which notes carry a melisma. Check the melismas here.', fr: 'Ce couplet compte {n} syllabes pour {m} notes chantées, et ses liaisons de phrasé n’expliquent pas l’écart. Ilya laisse donc les paroles telles qu’imprimées dans votre partition, plutôt que de choisir quelles notes portent un mélisme. Vérifiez les mélismes ici.' },
 	// N.65 ship B. `station.syllables` IS DELETED. Dann ruled the SYLLABLES
 	// header away on 2026-08-21 and its text became the first element under
@@ -1850,6 +1868,12 @@ const strings: Record<string, Record<Language, string>> = {
 	// ratified elsewhere in this file.
 	'replace.title': { en: 'This is not the same music.', fr: 'Ce n’est pas la même musique.' },
 	'replace.body': { en: 'If you replace this song, you will lose its title, its score, and every syllable you placed. To keep a copy, please choose Keep this song, export it, then add your score again.', fr: 'Si vous remplacez ce chant, vous perdrez son titre, sa partition et toutes les syllabes que vous avez placées. Pour en garder une copie, veuillez choisir Conserver ce chant, l’exporter, puis ajouter de nouveau votre partition.' },
+	// Where the old words are not the new score's (`score-arrival.svelte.ts`), and where that score has none. RULED by Dann 2026-12-26, 07:01 to 07:02 UTC.
+	'replace.bodyWords': { en: 'If you replace this song, you will lose its title, its poem, its lyrics, its score, and every syllable you placed. To keep a copy, please choose Keep this song, export it, then add your score again.', fr: 'Si vous remplacez ce chant, vous perdrez son titre, son poème, ses paroles, sa partition et toutes les syllabes que vous avez placées. Pour en garder une copie, veuillez choisir Conserver ce chant, l’exporter, puis ajouter de nouveau votre partition.' },
+	'replace.words.title': { en: 'Keep your words?', fr: 'Conserver votre texte?' },
+	'replace.words.body': { en: 'Ilya found no words in your new score, so it can’t tell whether your poem and lyrics belong there. If the new score is another copy of the song you were working on, please keep them. If the new score is a different song, please clear them.', fr: 'Ilya n’a trouvé aucune parole dans votre nouvelle partition et ne peut donc pas savoir si votre poème et vos paroles y correspondent. Si la nouvelle partition est une autre copie du chant sur lequel vous travailliez, veuillez les conserver. S’il s’agit d’un autre chant, veuillez les effacer.' },
+	'replace.words.keep': { en: 'Keep the words', fr: 'Conserver le texte' },
+	'replace.words.clear': { en: 'Clear the words', fr: 'Effacer le texte' },
 	// One placement without a note, and the only placement there is.
 	'replace.keep': { en: 'Keep this song', fr: 'Conserver ce chant' },
 	'replace.replace': { en: 'Replace this song', fr: 'Remplacer ce chant' },

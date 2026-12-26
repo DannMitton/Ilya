@@ -27,11 +27,11 @@ describe('the meanings of a card', () => {
 	});
 	it('a long meaning prints within 20 characters', () => {
 		const long = parts('how; as, however, however much', 'how')[1];
-		expect(long).toEqual({ text: 'as, however, however much', print: 'as, however, however' });
+		expect(long).toEqual({ text: 'as, however, however much', print: 'as, however' });
 	});
 	it('a later meaning that prints the same words is text', () => {
-		expect(parts('to be; to know: to be familiar with a person or a place; to know: to be in possession of a fact', 'to be').map((p) => p.print)).toEqual(['to be', 'to know: to be', 'to know: to be in']);
-		expect(parts('merveilleux, tout à fait splendide; merveilleux, tout à fait excellent', 'beau', 'fr').map((p) => p.print)).toEqual(['beau', 'merveilleux, tout à', undefined]);
+		expect(parts('to be; to know: to be familiar with a person or a place; to know: to be in possession of a fact', 'to be').map((p) => p.print)).toEqual(['to be', 'to know', undefined]);
+		expect(parts('merveilleux, tout à fait splendide; merveilleux, tout à fait excellent', 'beau', 'fr').map((p) => p.print)).toEqual(['beau', 'merveilleux', undefined]);
 	});
 	it('the meaning the page opens on is always there, first where the card lacks it', () => {
 		expect(parts('to be; there be', 'was').map((p) => [p.print, p.opening])).toEqual([['was', true], ['to be', undefined], ['there be', undefined]]);

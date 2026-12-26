@@ -6,6 +6,8 @@ export interface SongText {
 	readonly id: string;
 	/** Lyrics, the sung text. */
 	inputText: string;
+	/** The text that the placed syllables were set for. It outlives an emptied Lyrics. */
+	readonly seatedText: string;
 	/** Poem, the poet's text. */
 	publishedPoem: string;
 	/** The meanings the singer gave Lyrics' words, by the word's place, and the word each was written for. */
@@ -20,4 +22,6 @@ export interface SongText {
 	lyricsMarksGrid: string[][];
 	/** The score's placements. Text asks only whether there are any. */
 	readonly pairings: Readonly<Record<string, unknown>>;
+	/** Both texts go, with everything that is written on their words. */
+	clearWords(): void;
 }

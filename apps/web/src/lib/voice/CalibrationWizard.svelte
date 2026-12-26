@@ -6,6 +6,7 @@
 	 * storage is `profileStore.ts`'s. The one session is made here, so the microphone opens once for the fry and the vowels together.
 	 */
 	import { onMount, untrack } from 'svelte';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import Italics from '$lib/components/Italics.svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { ilyaItalic } from '$lib/italics';
@@ -134,7 +135,6 @@
 	function resetFlow(to: WizardPhase) {
 		if (phase === 'readiness') captureSession.cancel(); // a test fry holds the microphone
 		fry.reset();
-		hideToast();
 		confirmingReset = false;
 		phase = to;
 	}
@@ -189,15 +189,9 @@
 	// never a verdict. It clears readings only; the voice keeps its name.
 	let confirmingReset = $state(false);
 
-	// The room-SNR toast (spec v1 §3): once per session, no modal, self-dismissing.
+	// The room notice (spec v1 §3): once per session, no modal, and it stands until the singer closes it (Dann 2026-12-26).
 	let toastVisible = $state(false);
 	let toastShown = false;
-
-	let toastTimer: ReturnType<typeof setTimeout> | undefined;
-	function hideToast() {
-		clearTimeout(toastTimer);
-		toastVisible = false;
-	}
 
 	/** Welcome's Begin: to the screen before the test fry. Nothing listens. */
 	function beginReadiness() {
@@ -212,7 +206,6 @@
 		if (!fry.roomLively || toastShown) return;
 		toastShown = true;
 		toastVisible = true;
-		toastTimer = setTimeout(hideToast, 5000);
 	}
 
 	/** The capture screen's reading: into the profile, and announced by the vowel's spoken name, never its bare symbol (§4.6). */
@@ -275,7 +268,6 @@
 		});
 	});
 
-	$effect(() => () => clearTimeout(toastTimer));
 </script>
 
 <section class="calibration-wizard" aria-label={T('calib.section.ariaLabel')}>
@@ -345,12 +337,12 @@
 				{#if toastVisible}
 					<div class="wizard-toast" role="status">
 						<p>
-							{T('calib.capture.toast')}
+							<IlyaName text={T('calib.capture.toast')} />
 						</p>
 						<button
 							type="button"
 							class="wizard-toast-dismiss"
-							onclick={hideToast}
+							onclick={() => (toastVisible = false)}
 							aria-label={T('calib.capture.toastDismissAria')}>×</button
 						>
 					</div>

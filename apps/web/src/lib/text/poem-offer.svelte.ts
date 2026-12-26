@@ -95,6 +95,11 @@ export class PoemOffer {
 		void deps.library.then((library) => (this.library = library));
 	}
 
+	/** PIECE's fields, as the page lends them: a brought text fills the empty ones too (`brought-text.svelte.ts`). */
+	get piece(): OfferDeps['metadata'] {
+		return this.#deps?.metadata;
+	}
+
 	/**
 	 * Lyrics have arrived whole (a file, a scan, a paste into an empty Lyrics). Matches them against the library
 	 * and, if the match is confident, fills Poem. Returns when it has finished or decided not to; the page does not wait.
@@ -173,6 +178,21 @@ export class PoemOffer {
 	/** A poem page is about to replace the Poem: the library poem is no longer there. */
 	onReplace(): void {
 		this.onClear();
+	}
+
+	/** Another song takes this one's place: the poem's source goes, and so does each field that still holds what the library's entry gives. */
+	leaveSong(): void {
+		const deps = this.#deps;
+		const doc = deps?.doc();
+		if (!deps || !doc) return;
+		const entry = this.current()?.resolved.entry;
+		const put = entry ? entryFields(entry) : this.#put.get(doc.id);
+		if (put && deps.metadata) {
+			const { metadata, emptied } = emptyWhatWasPut(deps.metadata.get(), put);
+			if (Object.keys(emptied).length > 0) deps.metadata.set(metadata);
+		}
+		this.#end(doc);
+		this.#removed = null;
 	}
 
 	/** What the replace guard is told Poem holds: nothing, over an unedited library poem. */

@@ -124,5 +124,6 @@ export function withPrintedStress<W extends { cleanWord: string; stress: number;
 	const entry = all(word.cleanWord).find((e) => (e.s ?? e.stress) === stress)
 		?? (corrected && corrected.headword !== word.lemma ? all(corrected.headword)[0] : undefined);
 	const meaning = entry ? { gloss: entry.g ?? entry.gloss, pos: entry.p ?? entry.pos ?? '', lemma: entry.l ?? entry.lemma ?? '' } : {};
-	return { ...meaning, ...printedAccent, stress, stressSource: 'dictionary', originalStress: stress, originalStressSource: 'dictionary' } as unknown as Partial<W>;
+	const printedReading = printed >= 0 && !!entry; // The form's own gloss speaks for its likelier reading, not for this one.
+	return { ...meaning, ...printedAccent, printedReading, stress, stressSource: 'dictionary', originalStress: stress, originalStressSource: 'dictionary' } as unknown as Partial<W>;
 }

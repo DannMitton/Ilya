@@ -23,6 +23,8 @@ import type { BilingualGloss, GlossLanguage, DictionaryEntry } from './types';
 import { entryOf } from './dictionary-store';
 import { CURATED_GLOSSES } from './curated-glosses';
 import { CURATED_FORM_GLOSSES } from './curated-form-glosses';
+import { LIBRARY_GLOSSES } from './library-glosses';
+import { describesName, nameInLatinLetters } from './name-glosses';
 import { normalizePoetic } from './poetic-normalizer';
 
 /**
@@ -371,7 +373,9 @@ export function truncateGloss(
   // First, strip ALL parenthetical content for word stack display
   let cleaned = gloss.replace(/\s*\([^)]*\)/g, ''); // Remove all parentheticals
   cleaned = cleaned.replace(/\s*\([^)]*$/, ''); // Remove unclosed parentheticals
-  cleaned = cleaned.trim();
+  // What the source left where a label or a note was taken out: "to come , to arrive", "bitter )" (lane 187).
+  cleaned = cleaned.replace(/\s+(?=[,)])/g, '').replace(/^([^(]*)\)$/, '$1').trim();
+  const whole = cleaned;
 
   // Word limit (no ellipsis)
   const words = cleaned.split(/\s+/);
@@ -411,7 +415,34 @@ export function truncateGloss(
   // Remove trailing punctuation for cleaner appearance
   cleaned = cleaned.replace(/[,;:]+$/, '');
 
-  return cleaned;
+  return dropRepeatedSense(isCutShort(whole, cleaned) ? dropCutSense(cleaned) : cleaned);
+}
+
+/** Words that no sense ends on when the text was cut after them: "news, piece of", "to weary, to make", « soif, besoin de ». */
+const CUT_AFTER = new Set(
+  ('to a an the of in on at for from with by into as or and not that be is being become have get give make cause take put one one’s one\'s someone same more very full usually ' +
+    'de du des d’un d’une le la les un une et ou à au aux en dans par pour sur avec sans sous qui que dont où ne se ce son sa ses être avoir faire rendre mettre plus très pas a est').split(' '),
+);
+
+/** The printed text stops inside a sense: more of the same sense followed, or the 20-character dictionary cut fell there ("…"). */
+function isCutShort(whole: string, printed: string): boolean {
+  if (!whole.startsWith(printed)) return false;
+  return /^\s*[^\s,;:]/.test(whole.slice(printed.length));
+}
+
+/** Lane 187: "to rush, to rush around" cut to "to rush, to rush" prints "to rush". */
+function dropRepeatedSense(printed: string): string {
+  const senses = printed.split(', ');
+  const last = senses.pop()!;
+  return senses.includes(last) ? senses.join(', ') : printed;
+}
+
+/** Lane 187: leaves out a last sense that was cut after a word it cannot end on, where a whole sense stands before it. */
+function dropCutSense(printed: string): string {
+  const at = Math.max(printed.lastIndexOf(','), printed.lastIndexOf(':'));
+  if (at < 1) return printed;
+  const last = printed.slice(at + 1).trim().split(/\s+/).pop()!.toLowerCase();
+  return CUT_AFTER.has(last) ? printed.slice(0, at).trim() : printed;
 }
 
 // ---------------------------------------------------------------------------
@@ -490,6 +521,24 @@ export function formatGlossWithSource(
   language: GlossLanguage = 'en',
   formCurated = true
 ): DisplayedGloss {
+  const shown = glossOfWord(gloss, lemma, word, language, formCurated);
+  // Lane 187: a name prints as itself, never as "a male given name".
+  const english = gloss && typeof gloss === 'object' ? gloss.en : gloss;
+  return lemma && (describesName(shown.text) || (!shown.text && describesName(english))) && isName(word, lemma) ? { text: nameInLatinLetters(lemma, language), machine: false } : shown;
+}
+
+/** Does the dictionary list this word, or its headword, as a name? «столик», "a diminutive of", is not one. */
+function isName(...words: (string | null | undefined)[]): boolean {
+  return words.some((w) => w && [entryOf(w.toLowerCase()) ?? []].flat().some((e) => (e.p ?? e.pos) === 'name'));
+}
+
+function glossOfWord(
+  gloss: string | BilingualGloss | null | undefined,
+  lemma: string | null | undefined,
+  word: string | null | undefined,
+  language: GlossLanguage = 'en',
+  formCurated = true
+): DisplayedGloss {
   const plain = (text: string): DisplayedGloss => ({ text, machine: false });
   // Curated glosses are hand-written and always clean — return as-is
   if (word && CURATED_GLOSSES.has(word.toLowerCase())) {
@@ -504,6 +553,10 @@ export function formatGlossWithSource(
   if (lemma && CURATED_GLOSSES.has(lemma.toLowerCase())) {
     return plain(extractGloss(CURATED_GLOSSES.get(lemma.toLowerCase())!, language));
   }
+
+  // Lane 187: the headword's reviewed opening meaning, for every form without a meaning of its own.
+  const opening = openingGloss(gloss, lemma, word);
+  if (opening) return { text: extractGloss(opening, language), machine: isMachine(opening, language) };
 
   // Keep raw English gloss for lemma extraction (grammatical patterns
   // and Cyrillic lemma references are always in English from kaikki.org)
@@ -547,6 +600,22 @@ export function formatGlossWithSource(
 
   // Clean, semantic gloss — truncate to 5 words max for PDF display
   return { text: truncateGloss(cleanedGloss, 5), machine: isMachine(gloss, language) };
+}
+
+/**
+ * Lane 187: the LIBRARY_GLOSSES entry that speaks for this form, or undefined. It speaks for the headword itself, and
+ * for a form whose own English is its headword's or only a grammar label. A form with a meaning of its own keeps it:
+ * тучка, "cloudlet", beside туча; стать, "build", beside стать, "to become"; ласок, "weasel", beside ласка.
+ */
+function openingGloss(gloss: string | BilingualGloss | null | undefined, lemma: string | null | undefined, word: string | null | undefined): BilingualGloss | undefined {
+  const key = (lemma || word || '').toLowerCase();
+  const opening = LIBRARY_GLOSSES.get(key);
+  if (!opening) return undefined;
+  const own = extractGloss(gloss, 'en');
+  if (opening.all || !own || isGrammatical(extractCleanGloss(own))) return opening;
+  const entry = entryOf(key);
+  const head = Array.isArray(entry) ? entry.find((e) => (e.l ?? '').toLowerCase() === key) : entry;
+  return head && extractGloss(head.gloss ?? head.g, 'en') === own ? opening : undefined;
 }
 
 /**

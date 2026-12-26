@@ -136,6 +136,7 @@
 	import { joinDeps } from '$lib/text/poem-join-lend';
 	import { poemJoin } from '$lib/text/poem-join.svelte';
 	import { poemOffer } from '$lib/text/poem-offer.svelte';
+	import { poemQuestion } from '$lib/text/poem-question.svelte';
 	import { shownIpaAt } from '$lib/text/shown-ipa';
 	import { ShownText } from '$lib/text/shown-text.svelte';
 	import { spotInversions } from '$lib/text/spot-choice';
@@ -234,11 +235,16 @@
 		transcribeNow: () => transcriber.flush(),
 		setLyrics: (text) => entry.setLyrics(text),
 		layInPoemLines: () => entry.layInPoemLines('paste'),
+		forgetUndo: () => undoHistory.clear(),
+		clearWords() {
+			entry.clearWords();
+			handleMetadataChange({ ...doc.metadata, title: '' });
+		},
 		wordsArrived(text) {
 			inputViews.land('lyrics', doc.publishedPoem.trim() === '');
 			void poemOffer.offer(text);
 		},
-		poemArrived: (text, where) => entry.poemPage(text, where),
+		poemArrived: (text, where) => entry.poemPage(text, where, 'score'),
 		fillHeader: (score) =>
 			commitMetadata(onScoreIngested({ metadata: doc.metadata, fromScore: doc.fromScoreFields }, score.result.score.workMetadata)),
 		scanArrived: ({ file, reading }) => {
@@ -361,7 +367,7 @@
 	const placements: Placements = new Placements(
 		{
 			doc: () => doc,
-			lines: () => transcriber.lines,
+			lines: () => transcriber.lines, lentLines: () => shown.lentLines,
 			readWords: () => wordScore,
 			words: () => correctedWords,
 			selected: () => selectedEventId,
@@ -616,7 +622,7 @@
 	$effect(() => {
 		if (arrivals.pastes === seenPastes) return;
 		seenPastes = arrivals.pastes;
-		untrack(stepAside);
+		untrack(() => poemQuestion.open || stepAside()); // the question stands in CONTROLS
 	});
 	$effect(() => {
 		if (effectiveLines.length > 0) untrack(succeeded);
@@ -650,7 +656,7 @@
 	const shownGlosses = $derived(resolvedGlosses(effectiveLines, shown.glosses, language, glossary));
 	/** What each placed syllable draws in MELODY and INSIGHTS. `drawPairings` divides the words itself, so it takes them as they were transcribed. */
 	const drawnUnderlay = $derived(
-		drawPairings(placements.shown, transcriber.lines, {
+		drawPairings(placements.shown, placements.lines, {
 			openSyllabification: doc.openSyllabification,
 			reconstitution: notationPrefs.reconstitution,
 			spotReconstitution: lyricsSpotInverts,
@@ -749,6 +755,15 @@
 		setLyrics: entry.setLyrics,
 		laid: { get: () => entry.lastLaid, set: (v) => (entry.lastLaid = v) },
 		metadata: { get: () => doc.metadata, set: (m) => handleMetadataChange(m) },
+	});
+	poemQuestion.attach({
+		doc: () => doc,
+		scoreText: () => scoreText,
+		keepsMore: () => library.plural !== undefined,
+		put: entry.editPoem,
+		setLyrics: entry.setLyrics,
+		laid: { get: () => entry.lastLaid, set: (v) => (entry.lastLaid = v) },
+		startSong: () => shelf.create(),
 	});
 	poemJoin.attach(
 		joinDeps({
@@ -1151,7 +1166,7 @@
 				inputText={shown.lyrics}
 				songId={doc.id}
 				poemText={doc.publishedPoem}
-				onpoemedit={entry.editPoem}
+				onpoemedit={entry.typePoem}
 				onclearpoem={entry.clearPoem}
 				poemDerived={shown.lent !== ''}
 				{loaderState}

@@ -13,7 +13,7 @@
  */
 import { centsBetween, CROSSING_TOLERANCE_CENTS, fractionToNumber, hzOf, pitchToMidi, transposePitch, type IntakeTopic, type PhonationTotals, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import type { Tier1Id } from '$lib/voice/voiceTypes';
-import { CLOSE_VOWELS, COMMENT_DEFAULTS, OPEN_VOWELS, isTreble, type CommentKind, type NoteComment, type NoteFacts } from './comments';
+import { CLOSE_VOWELS, COMMENT_DEFAULTS, OPEN_VOWELS, TREBLE_BY_TYPE, isTreble, type CommentKind, type NoteComment, type NoteFacts } from './comments';
 
 // ── The numbers ──────────────────────────────────────────────────────
 
@@ -88,25 +88,25 @@ export interface Landmarks {
 /**
  * VOICE TYPE DECIDES THE LANDMARKS FOR THE NEW ITEMS (brief r3, Step 1 table, DESK DEFAULT, Dann's to overrule).
  * Item 5 for a mezzo is WIDER THAN THE RULED VOICE (DESK DEFAULT). A contralto has a line of her own in place of the
- * mezzo's zone (Dann, 2026-12-26; `voice-lines.ts`). Countertenor and bass-baritone have no row in the memo. Comments 1 to 3 keep `isTreble` in this lane.
+ * mezzo's zone (Dann, 2026-12-26; `voice-lines.ts`). Countertenor and bass-baritone have no row in the memo. The cue is `TREBLE_BY_TYPE`'s, whatever secondo is typed; comments 1 to 3 ask `isTreble`, where a typed secondo comes first.
  */
-const BY_TYPE: Record<Exclude<Tier1Id, 'not-sure'>, Landmarks & { cue: Exclude<WhoopCue, 'none'> }> = {
-	soprano: { cue: 'treble', bassFact: false, handoff: true, mezzo: false, colour: false, tenorClose: false },
-	'mezzo-soprano': { cue: 'treble', bassFact: false, handoff: true, mezzo: true, colour: false, tenorClose: false },
-	contralto: { cue: 'treble', bassFact: false, handoff: false, mezzo: false, colour: false, tenorClose: false },
-	countertenor: { cue: 'treble', bassFact: false, handoff: false, mezzo: false, colour: false, tenorClose: false },
-	tenor: { cue: 'men', bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: true },
-	baritone: { cue: 'men', bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: false },
-	'bass-baritone': { cue: 'men', bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: false },
-	bass: { cue: 'men', bassFact: true, handoff: false, mezzo: false, colour: true, tenorClose: false },
+const BY_TYPE: Record<Exclude<Tier1Id, 'not-sure'>, Omit<Landmarks, 'cue'>> = {
+	soprano: { bassFact: false, handoff: true, mezzo: false, colour: false, tenorClose: false },
+	'mezzo-soprano': { bassFact: false, handoff: true, mezzo: true, colour: false, tenorClose: false },
+	contralto: { bassFact: false, handoff: false, mezzo: false, colour: false, tenorClose: false },
+	countertenor: { bassFact: false, handoff: false, mezzo: false, colour: false, tenorClose: false },
+	tenor: { bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: true },
+	baritone: { bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: false },
+	'bass-baritone': { bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: false },
+	bass: { bassFact: true, handoff: false, mezzo: false, colour: true, tenorClose: false },
 };
 
 /** "Not sure", or none: the cue from `isTreble`; with no typed secondo, no question (the note prints place, fact, and pencil). Item 4 only. */
 export function landmarksFor(voiceType: string | undefined, profile: VoiceProfileSnapshot): Landmarks {
-	const own = voiceType && voiceType in BY_TYPE ? BY_TYPE[voiceType as keyof typeof BY_TYPE] : undefined;
+	const type = voiceType && voiceType in BY_TYPE ? (voiceType as keyof typeof BY_TYPE) : undefined;
 	// "near the top of your range" speaks only where the singer typed a range. With none, the page has
 	// just said it doesn't know the range yet, and the voice type alone made the second line contradict it.
-	if (own) return own.bassFact && !profile.range ? { ...own, bassFact: false } : own;
+	if (type) return { ...BY_TYPE[type], cue: TREBLE_BY_TYPE[type] ? 'treble' : 'men', bassFact: BY_TYPE[type].bassFact && !!profile.range };
 	const treble = isTreble(profile);
 	return { cue: treble === undefined ? 'none' : treble ? 'treble' : 'men', bassFact: false, handoff: false, mezzo: false, colour: false, tenorClose: false };
 }
