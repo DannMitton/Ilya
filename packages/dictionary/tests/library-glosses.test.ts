@@ -144,3 +144,21 @@ describe('an everyday word with another meaning in the poems', () => {
     expect([page(e, word, 'en').text, page(e, word, 'fr').text]).toEqual([en, fr]);
   });
 });
+
+describe('meanings mended with French that is ruled, or that does not change (26 December 2026)', () => {
+  it.each([
+    ['горючих', 'горючее', 'bitter, burning', 'amer, brûlant', false],
+    ['свиданья', 'свиданье', 'meeting, tryst', 'rendez-vous', true],
+    ['звучат', 'звучать', 'to sound, to ring', 'sonner', false],
+    ['чтоб', null, 'so that, that', 'afin que, pour que', false],
+    ['роду', 'род', 'kin, clan', 'famille, clan', false],
+  ])('%s', (word, lemma, en, fr, machine) => {
+    const own = { en: 'the dictionary’s own', fr: 'celui du dictionnaire' };
+    expect(formatGlossWithSource(own, lemma, word, 'en').text).toBe(en);
+    expect(formatGlossWithSource(own, lemma, word, 'fr')).toEqual({ text: fr, machine });
+  });
+
+  it('роды, childbirth, keeps its own meaning', () => {
+    expect(formatGlossWithSource({ en: 'childbirth', fr: 'naissance' }, 'род', 'роды', 'fr').text).toBe('naissance');
+  });
+});
