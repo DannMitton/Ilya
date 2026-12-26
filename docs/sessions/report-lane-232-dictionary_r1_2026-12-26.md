@@ -35,6 +35,7 @@ The one loss: on a quick phone the dictionary is ready about 0.1 s later, becaus
 - In Chromium: the stored core and glosses are byte for byte the originals, with a good packed file and with a damaged one.
 - Offline after one visit, a score is transcribed and drawn in MELODY and INSIGHTS.
 - Whole browser and phone suites at `b83fb16f`: 720 of 727 passed, 1 skipped, 6 failed. The same 6 fail on batch 5 `78c0c313` without this work (the word card for месяц and other long meanings). Batch 5 has since mended them: with `59d953f2` merged in, the five test files run again pass, 38 of 38. In one earlier run, with a type check running beside it, two of those tests failed; neither failed again in 10 further runs. The whole suites were not run again after the merge.
+- **With the finished batch 5 `ea210f12` merged in (`b0556f50`):** 728 of 729 browser and phone tests pass, 1 is skipped, none fail. Web 9,229 tests, the four packages, the 304 root tests, and the score tests pass; type check has 0 errors; ratchets OK; the offline check passes. Rebuilding the compact dictionary changed no file.
 
 ## Not checked
 
