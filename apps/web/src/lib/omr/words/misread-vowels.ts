@@ -327,6 +327,20 @@ export function repairMisreadVowels(tokens: readonly Token[], free: number | rea
 			now = withLetter(now, repair);
 			repairs.push(repair);
 		});
+		// And of a word that wide hyphens cut: «ус ― та ― лыи» is «усталый» (Balakirev, Song of the Goldfish).
+		const runs = runsOf(now);
+		runs.forEach((own, i) => {
+			if (spans.some((s) => s.tokens.length === own.length && s.tokens[0] === own[0]) || (i === 0 && startsMid) || (i === runs.length - 1 && endsMid)) return;
+			const at = lettersAt(now, own);
+			if (at.length === 0 || (i > 0 && at[0].shown !== at[0].c)) return;
+			const word = at.map((l) => l.c).join('');
+			const found = misreadEnding(word, isWord);
+			if (!found) return;
+			const l = at[found.index];
+			const repair: LetterRepair = { from: word, to: found.to, token: l.token, char: l.char, letter: found.letter };
+			now = withLetter(now, repair);
+			repairs.push(repair);
+		});
 	}
 	const excessAtFirst = excessNow();
 	if (excessAtFirst !== 0) {

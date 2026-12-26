@@ -130,6 +130,12 @@ describe('repairMisreadVowels: certain, or nothing', () => {
 		expect(tokens.map((x) => x.text)).toEqual(['мама', 'бе', '', 'рег']);
 	});
 
+	it('mends the ending of a word that wide hyphens cut, whatever the count of notes: «ус ― та ― лыи» is «усталый»', () => {
+		const dash = (x: number) => ({ ...t('', x), longDash: true });
+		const { tokens } = repairMisreadVowels([t('духъ', 0), t('ус', 20), dash(30), t('та', 40), dash(50), t('лыи', 60), t('твой', 80)], 6, (w) => ['духъ', 'усталый', 'твой'].includes(w));
+		expect(tokens.map((x) => x.text)).toEqual(['духъ', 'ус', '', 'та', '', 'лый', 'твой']);
+	});
+
 	it('leaves a long dash to the page, on either side of it', () => {
 		const dash = { ...t('', 20), longDash: true };
 		expect(repairMisreadVowels([t('встре', 0), dash, t('чал', 40)], 2, isWord).sewn).toEqual([]);
