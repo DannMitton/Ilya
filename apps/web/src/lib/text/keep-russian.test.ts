@@ -48,9 +48,17 @@ describe('keepRussian', () => {
 	});
 	it('keeps the Cyrillic of a whole page, and offers its poem alone', () => {
 		const { text, left, poems } = keepRussian(page(PINE));
-		expect(text).toBe(`На севере диком\nРусский\n\n${PINE}\n\n"Сосна"\n\n"Сосна"\n"На севере диком"`);
+		expect(text).toBe(`На севере диком\n\n${PINE}\n\n"Сосна"\n\n"Сосна"\n"На севере диком"`);
 		expect(left).toBeGreaterThan(10);
 		expect(poems).toEqual([PINE]);
+	});
+	it('starts the poem under the lines of a page as Chromium copies it, with no blank line between them', () => {
+		const copied = `MENU\nReprint Basket (\n0\n)\n\nСосна\nLanguage: Russian (Русский) \nOur translations:  ENG FRE\n${PINE}\nAbout the headline (FAQ)\n\nAlso set in Russian (Русский), a translation by Anonymous/Unidentified Artist\n Go to the text.`;
+		expect(keepRussian(copied)).toMatchObject({ text: `Сосна\n${PINE}`, poems: [PINE] });
+	});
+	it("keeps the poet's Latin beside a footnote's number, and takes the number out", () => {
+		const knight = (a: string, b: string) => `Полон верой и любовью,\nВерен набожной мечте,\nAve, Mater Dei${a} кровью\nНаписал он на щите.\n\nМежду тем как паладины\nМчались, именуя дам,\n\nLumen coelum, sancta Rosa!${b}\nВосклицал всех громче он.`;
+		expect(keepRussian(`Language: Russian (Русский)\n${knight('[1]', '[2]')}\nLine count: 9`).text).toBe(knight('', ''));
 	});
 	it('offers each poem of a page with several', () => {
 		expect(keepRussian(page(`${PINE}\n\nThe Sail\n\n${SAIL}`)).poems).toEqual([PINE, SAIL]);
@@ -83,7 +91,7 @@ describe('keepRussian', () => {
 		expect(said('«Вечер = Vecher (Evening)», no. 28')).toBe('«Вечер»');
 		expect(said('Средь шумного бала (Amid the din of the ball)')).toBe('Средь шумного бала');
 		expect(said('Сосна / The Pine')).toBe('Сосна');
-		expect(said('Language: Russian (Русский)')).toBe('Русский');
+		expect(said('Language: Russian (Русский)')).toBe('');
 	});
 	it('keeps the old spelling, stress marks, and spaces of a line', () => {
 		const old = '  Бѣлѣетъ па́русъ одинокій\n  Въ туманѣ моря голубомъ!';
@@ -126,6 +134,15 @@ describe('namesOnPage', () => {
 			poets: ['Mikhail Lermontov (1814–1841)'],
 			composers: ['Nikolai Rimsky-Korsakov (1844–1908)', 'Ivan Ivanovich Neizvestny (1870–1921)'],
 		});
+	});
+	it('reads names without dates or with brackets, and an author who set his own words', () => {
+		const signed = (author: string, ...composers: string[]) => namesOnPage(`Text Authorship:\n\n by ${author}, no title\nMusical settings: art songs\n\n${composers.map((c) => ` by ${c}, "Песня" [sung text not yet checked]`).join('\n')}\nResearcher for this text: Somebody`);
+		expect(signed('Modest Petrovich Musorgsky (1839 - 1881)', 'Ivan Neizvestny ', '(Edward) Pavel Neizvestny (1870 - 1921)', 'Anonymous/Unidentified Artist ')).toEqual({
+			title: '',
+			poets: ['Modest Mussorgsky (1839–1881)'],
+			composers: ['Ivan Neizvestny', '(Edward) Pavel Neizvestny (1870–1921)'],
+		});
+		expect(signed('Volkslieder (Folksongs) ').poets).toEqual([]);
 	});
 	it('knows the listed people on any other text, in either alphabet', () => {
 		expect(namesOnPage('М. И. Глинка\nСлова А. С. Пушкина'.replace('Пушкина', 'Пушкин'))).toEqual({ title: '', composers: ['Mikhail Glinka (1804–1857)'], poets: ['Alexander Pushkin (1799–1837)'] });

@@ -6,7 +6,7 @@
  * Pushkin's «Жил на свете рыцарь бедный», "benedicite" in Robert's aria. No list decides it. It stays by where it stands: inside a Russian
  * line, closed in by the lines of a stanza, or, where it is Latin itself, beside a Russian line.
  *
- * WHAT IS KEPT CAN HOLD MORE THAN THE POEM: a title, a cycle's name, «Русский». `poems` are the runs of verse alone, for the singer to choose.
+ * WHAT IS KEPT CAN HOLD MORE THAN THE POEM: a title, a cycle's name. `poems` are the runs of verse alone, for the singer to choose.
  * Nothing here is final: `brought-text.svelte.ts` holds the whole text, and the card gives it back.
  */
 import { seminarianIpa } from '$lib/latin';
@@ -28,7 +28,7 @@ const cyrillicIn = (text: string): number => lettersOf(text, /\p{Script=Cyrillic
 const latinIn = (text: string): number => lettersOf(text, /\p{Script=Latin}/gu);
 
 /** Said by a site or a catalogue, and by no poet. */
-const FURNITURE = /©|https?:|www\.|\S@\S|\.(com|net|org|ru)\b|\b(copyright|cookies?|privacy|facebook|instagram|twitter|telegram|youtube|home|menu|search|share|print|donate|login|comments?|contents?)\b/i;
+const FURNITURE = /©|https?:|www\.|\S@\S|\.(com|net|org|ru)\b|\b(copyright|cookies?|privacy|facebook|instagram|twitter|telegram|youtube|home|menu|search|share|print|donate|login|comments?|contents?|translations?|transliterations?)\b|^\W*language:|\bgo to the text\b/i;
 /** A line in Russian that stands about a poem and is not in it. */
 const RUSSIAN_FURNITURE =
 	/^\W*(главная( страница)?|заглавная страница|меню|поиск( по сайту)?|о (сайте|проекте|нас)|контакты|войти|регистрация|поделиться|версия для печати|распечатать|комментарии|(добавить|оставить) комментарий|читать далее|случайная страница|перейти к содержанию|(автор|перевод|источник|рубрика|категория|метки|композитор|музыка|слова)\s*:.*|все права защищены.*|материал из викитеки.*)[^\p{L}]*$/iu;
@@ -43,6 +43,9 @@ function isLatinTongue(line: string): boolean {
 	if (words.length === 0 || words.some((w) => NOT_LATIN.has(w)) || /\d/.test(line)) return false;
 	return words.filter((w) => LATIN_KNOWN.has(w) || seminarianIpa(w) !== null || (w.length > 3 && LATIN_WORD.test(w))).length * 3 >= words.length * 2;
 }
+
+/** A site's own marks in a line: a footnote's number at a word's end («Rosa![2]»), and the language's name after its English one. */
+const withoutMarks = (line: string): string => line.replace(/(?<=\S)\[\d{1,2}\]/g, '').replace(/(?<=\bRussian )\(Русский\)/g, '');
 
 /** A table's row holds a line and its translation, with a tab or a wide space between them: the cells in Latin letters go. */
 function withoutTranslation(line: string): string {
@@ -96,7 +99,7 @@ interface Line {
 	kind: Kind;
 	/** What stays of it, or null. */
 	text: string | null;
-	/** It lost Latin letters. */
+	/** It lost Latin letters, or a site's mark. */
 	lost: boolean;
 	/** It stands outside any poem. */
 	outside: boolean;
@@ -120,7 +123,7 @@ export function keepRussian(brought: string): KeptRussian {
 	const source = mendLookAlikes(brought).split('\n');
 	if (!source.some((l) => CYRILLIC.test(l)) || !source.some((l) => LATIN.test(l))) return { text: source.join('\n'), left: 0, poems: [] };
 
-	const cells = source.map(withoutTranslation);
+	const cells = source.map((l) => withoutTranslation(withoutMarks(l)));
 	const kinds = cells.map(kindOf);
 	const near = (from: number, step: number, past: Kind[]): Kind => {
 		let i = from + step;
@@ -149,7 +152,7 @@ export function keepRussian(brought: string): KeptRussian {
 		const kind = kinds[i];
 		const lost = cell !== source[i];
 		if (kind === 'blank') return { kind, text: '', lost: false, outside: false };
-		if (kind === 'latin') return isPoets(i) ? { kind, text: cell, lost, outside: false } : { kind, text: null, lost: true, outside: !(closedIn(i) || isPairedStanza(i)) };
+		if (kind === 'latin') return isPoets(i) ? { kind, text: cell, lost, outside: false } : { kind, text: null, lost: true, outside: FURNITURE.test(cell) || !(closedIn(i) || isPairedStanza(i)) };
 		if (kind === 'mark') {
 			// Stars, dots, and numbers go with the lines about them.
 			const mine = near(i, -1, ['blank', 'mark']) !== 'latin' && near(i, 1, ['blank', 'mark']) !== 'latin';

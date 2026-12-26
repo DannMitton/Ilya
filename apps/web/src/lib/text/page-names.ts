@@ -76,13 +76,14 @@ function personsIn(line: string, list: Known[]): PersonEntry[] {
 		.map((k) => k.entry);
 }
 
-/** "by Name (1889 - 1966)": the listed person, or the name and dates as the page has them. */
+/** "by Name (1889 - 1966)": the listed person, or the name and dates as the page has them. A name can hold brackets, "(Edward) Benjamin
+ * Britten", and can stand without dates, "by Vitold Yuzefovich Malishevsky ,". */
 function signedIn(line: string, list: Known[]): string[] {
-	const signed = /^\W*by\s+([^(),"“”]+?)\s*\(((?:b\.\s*)?\d{4}(?:\s*[-–]\s*(?:\d{4})?)?)\)/i.exec(line);
-	if (!signed) return [];
+	const signed = /^\W*?by\s+((?:[^(),"“”[]|\([^()\d]*\))+?)\s*(?:\(([^()]*\d{4}[^()]*)\)|[,[]|$)/i.exec(line);
+	if (!signed || /\b(anonymous|unidentified)\b/i.test(signed[1])) return [];
 	const listed = personsIn(signed[1], list);
 	if (listed.length > 0) return listed.map(formatForPaper);
-	return [`${signed[1].trim()} (${signed[2].replace(/\s*[-–]\s*/, '–')})`];
+	return [signed[2] ? `${signed[1].trim()} (${signed[2].replace(/\s*[-–]\s*/, '–')})` : signed[1].trim()];
 }
 
 const SETTINGS = /^\W*musical settings\b/i;
@@ -100,8 +101,9 @@ export function namesOnPage(text: string): PageNames {
 		return {
 			title: /\p{Script=Cyrillic}/u.test(title) && title.length <= 80 ? title : '',
 			composers: one(lines.slice(settings, end < 0 ? undefined : end).flatMap((l) => signedIn(l, KNOWN.composer))),
-			// The page's first signature is the text's author. Those under it can be a translator's, or an earlier poet's.
-			poets: lines.slice(0, settings).map((l) => signedIn(l, KNOWN.poet)).find((n) => n.length > 0) ?? [],
+			// The page's first signature is the text's author, who can be its composer («Светик Савишна»). Those under it can be a translator's, or
+			// an earlier poet's. An author without dates can be "Volkslieder" or "Bible", and is left for the singer to name.
+			poets: signedIn(lines.slice(0, settings).find((l) => /^\W*by\s/i.test(l)) ?? '', [...KNOWN.poet, ...KNOWN.composer]).filter((n) => /\d/.test(n)),
 		};
 	}
 	const named = (list: Known[], skip?: RegExp) => one(lines.filter((l) => l.length <= 160 && !skip?.test(l)).flatMap((l) => personsIn(l, list)).map(formatForPaper));

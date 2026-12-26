@@ -39,7 +39,8 @@
 		if (brought.holding !== 'russian') return '';
 		return t(brought.poems.length > 0 ? 'intake.brought.russianPoems' : 'intake.brought.russian', language);
 	});
-	const filled = $derived(people ? Object.entries(people.put).map(([which, value]) => nameOf(which, value)) : []);
+	// Once each: Mussorgsky is both composer and poet of «Светик Савишна».
+	const filled = $derived(people ? [...new Set(Object.entries(people.put).map(([which, value]) => nameOf(which, value)))] : []);
 
 	function hold(holding: Holding): void {
 		onput(broughtText.hold(holding));

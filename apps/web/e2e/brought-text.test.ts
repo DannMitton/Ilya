@@ -30,7 +30,7 @@ test('a whole page keeps its Russian, its poem alone at one press, and comes bac
 	await open(page);
 	const whole = webPage(`${PINE}\n\n${PALM}`, [RIMSKY]);
 	await paste(page, whole);
-	await expect(field(page)).toHaveValue(`На севере тихом\nРусский\n\n${PINE}\n\n${PALM}\n\n"Сосна"`);
+	await expect(field(page)).toHaveValue(`На севере тихом\n\n${PINE}\n\n${PALM}\n\n"Сосна"`);
 	await expect(card(page)).toContainText('Ilya keeps all Russian text, including titles and names.');
 	await expect(page.getByTestId('brought-text-names')).toContainText('Nikolai Rimsky-Korsakov (1844–1908)');
 	await card(page).getByRole('button', { name: /На севере тихом стоит/ }).click();
@@ -40,7 +40,7 @@ test('a whole page keeps its Russian, its poem alone at one press, and comes bac
 	await card(page).getByRole('button', { name: 'Put everything back' }).click();
 	await expect(field(page)).toHaveValue(whole);
 	await card(page).getByRole('button', { name: 'Keep all the Russian' }).click();
-	await expect(field(page)).toHaveValue(/^На севере тихом\nРусский/);
+	await expect(field(page)).toHaveValue(/^На севере тихом\n\nНа севере/);
 	// An edit is the singer's own, and ends the card.
 	await field(page).press('End');
 	await field(page).pressSequentially('!');
@@ -58,6 +58,14 @@ test('a page with two poems and two composers lets the singer choose', async ({ 
 	await composers.getByRole('button', { name: /Rimsky/ }).click();
 	await expect(composers).toHaveCount(0);
 	await expect(page.getByTestId('brought-text-names')).toContainText('Rimsky-Korsakov');
+});
+
+test('a composer who wrote the words is named once, and the card stands', async ({ page }) => {
+	await open(page);
+	const own = 'Modest Petrovich Musorgsky (1839 - 1881)';
+	await paste(page, webPage(PINE, [own]).replaceAll("Mikhail Yur'yevich Lermontov (1814 - 1841)", own));
+	await expect(page.getByTestId('brought-text-names').getByRole('listitem')).toHaveText(['На севере тихом', 'Modest Mussorgsky (1839–1881)']);
+	await expect(card(page).locator('.poem')).toHaveCount(1);
 });
 
 test('a link alone stays out of the field, and the card says what to do', async ({ page }) => {
