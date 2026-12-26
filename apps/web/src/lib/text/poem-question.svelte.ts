@@ -9,13 +9,18 @@
  * stood there, one that matches the singer's own Lyrics, and any poem where the score has no words or too few to tell (`compareSongs`). Nor does
  * Ilya ask where a second song could not be kept.
  *
+ * The page a poem was copied from can name its people, and PIECE takes them (`brought-text.svelte.ts`). They go with the poem. That module's own card
+ * waits behind the question, which is about where the poem belongs at all.
+ *
  * While the question waits, the poem joins nothing in Lyrics (`poem-join-lend.ts`). It waits for the song it was asked in, and for this session.
  */
 import { arrivals } from '$lib/arrival-close.svelte';
 import type { TextArrival } from '$lib/one-action';
+import { broughtText } from './brought-text.svelte';
 import { inputViews } from './input-views.svelte';
 import { poemJoin } from './poem-join.svelte';
 import { foldLetters } from './poem-match';
+import type { FieldValues } from './poem-metadata';
 import type { PoemSource } from './poem-source';
 import { compareSongs } from './same-song';
 import type { SongText } from './song-text';
@@ -65,6 +70,8 @@ interface Waiting {
 	poem: string;
 	before: HeldPoem & Around;
 	after: Around;
+	/** What PIECE took from the page the poem was copied from. */
+	named: FieldValues;
 }
 
 export class PoemQuestion {
@@ -108,7 +115,8 @@ export class PoemQuestion {
 		const next = this.#around(page);
 		// Lyrics or a name that the singer changed while the question waited are theirs, and are not put back.
 		const after = open ? { ...next, lyrics: now.lyrics === open.after.lyrics ? next.lyrics : open.after.lyrics, name: now.name === open.after.name ? next.name : open.after.name } : next;
-		this.#wait(doc.id, { poem: doc.publishedPoem, before, after });
+		const brought = broughtText.brought(doc.id, 'poem', doc.publishedPoem) ? broughtText.people(doc.id) : null;
+		this.#wait(doc.id, { poem: doc.publishedPoem, before, after, named: { ...open?.named, ...brought?.put } });
 	}
 
 	#isForeign(previous: string): boolean {
@@ -145,6 +153,7 @@ export class PoemQuestion {
 		const poem = this.#take(first);
 		this.#wait(first.id, null);
 		this.#give(first, waiting.before);
+		broughtText.takeBack(waiting.named);
 		const { before, after } = waiting;
 		// What the singer has changed since stays as they left it.
 		if (first.inputText === after.lyrics && after.lyrics !== before.lyrics) {
@@ -156,6 +165,7 @@ export class PoemQuestion {
 		await page.startSong();
 
 		const doc = page.doc();
+		broughtText.moveTo(first.id, doc.id);
 		page.put(poem.text);
 		this.#give(doc, poem);
 		// No new song could be stored: the poem is back where it was, and so is the question. REPERTOIRE says why.
@@ -164,9 +174,9 @@ export class PoemQuestion {
 		this.#answered();
 	}
 
-	/** CONTROLS stayed open on a phone for the question. Now the page shows what came of it, as after any paste. */
+	/** CONTROLS stayed open on a phone for the question. Now the page shows what came of it, as after any paste, unless the next card has something to say. */
 	#answered(): void {
-		arrivals.pastes += 1;
+		if (!broughtText.speaks) arrivals.pastes += 1;
 	}
 
 	#around(page: QuestionPage): Around {

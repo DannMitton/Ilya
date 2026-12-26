@@ -112,6 +112,7 @@ export class TextEntry {
 	/** The words of a song that another one replaces: Lyrics, Poem, and all that was written on them. */
 	clearWords(): void {
 		poemOffer.leaveSong();
+		broughtText.leaveSong(this.#page.doc().id);
 		this.#page.doc().clearWords();
 		this.#transcriber.forget();
 		this.#chosen.word = null;

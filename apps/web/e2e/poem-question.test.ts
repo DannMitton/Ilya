@@ -1,6 +1,6 @@
 /** A poem whose words are not the score's (Dann 2026-12-26, row 57, "Ask"). The poems are Lermontov's, public domain. The phone's part is `e2e-phone/poem-question.test.ts`. */
 import { expect, test, type Page } from '@playwright/test';
-import { waitForDictionary } from './helpers';
+import { expandStation, waitForDictionary } from './helpers';
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
@@ -55,6 +55,31 @@ test('New song: the poem has a song of its own, and the first song is as it was,
 	expect(await lyrics(page)).toBe(words);
 	await page.locator('#intake-tab-poem').click();
 	await expect(field(page)).toHaveValue(/^Комнатка тесная/);
+});
+
+test('a poem copied with the rest of its page: the names go with it, and the rest is spoken of after the answer', async ({ page }) => {
+	await song(page);
+	await page.locator('#intake-tab-poem').click();
+	const own = await field(page).inputValue();
+	await expandStation(page, 'Piece');
+	const piece = () => page.locator('#station-metadata').evaluate((el) => el.textContent + [...el.querySelectorAll('input')].map((input) => input.value).join());
+	const before = await piece();
+	expect(before).not.toContain('Lermontov');
+	await paste(page, `Home | Poems\nМихаил Лермонтов\n\n${PINE}\n\nWe use cookies.`);
+	const rest = page.getByTestId('brought-text-card');
+	await expect(question(page)).toBeVisible();
+	await expect(rest).toBeHidden();
+	await expect.poll(piece).toContain('Lermontov');
+	await answer(page, 'New song').click();
+	await expect(rest).toBeVisible();
+	await expect.poll(piece).toContain('Lermontov');
+	await expect(field(page)).toHaveValue(/На севере диком/);
+	await expandStation(page, 'Repertoire');
+	await page.locator('.song-row').filter({ hasText: /Without Sun|Within Four Walls/ }).first().click();
+	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
+	await expect.poll(piece).toBe(before);
+	await page.locator('#intake-tab-poem').click();
+	await expect(field(page)).toHaveValue(own);
 });
 
 test('Keep this poem: it stays, and pasting it again asks nothing', async ({ page }) => {
