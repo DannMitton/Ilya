@@ -12,6 +12,7 @@ import { compoundFields, compoundParts, twoYo, type CompoundPart } from './hyphe
 import { compoundGloss } from './hyphen-pairs';
 import { adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 import { colourHead, printedStress, restoredCompound, settleStress, withPrintedStress } from './settled-stress';
+import { mendWord } from './text/look-alikes';
 import { carryBreaks, reinsertBreaks, resolveTypedHyphens, settleBreaks, type KnownForm, type ToClean } from './typed-hyphens';
 import type { VseMark } from './vse-yo';
 
@@ -171,7 +172,8 @@ export const toClean: ToClean = (s) => stripDashes(stripMarks(s));
 
 // Row 106: the token is RESOLVED FIRST (`typed-hyphens.ts`), so every lookup below reads a word it can find.
 // `cyrillic` is still what was typed (hyphens back in); `typedBreaks` are where the engine's syllables are cut.
-export function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
+export function buildPreTranscribeWord(token: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
+  const rawWord = mendWord(token); // «зáмок» with a Latin á, «за´мок», «замОк»
   const spelled = withoutAcute(rawWord);
   const typed = resolveTypedHyphens(spelled, knownForm, toClean);
   const word = buildResolvedWord(typed.spelling, suppressYoRestore || printedStress(rawWord) >= 0, prev); // «е́» is not a ё

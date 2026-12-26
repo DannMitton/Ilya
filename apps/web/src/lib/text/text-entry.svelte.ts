@@ -6,6 +6,7 @@ import { tOrEnglish, type Language } from '$lib/i18n';
 import type { TextArrival } from '$lib/one-action';
 import type { Questions } from '$lib/questions.svelte';
 import { arriveLate, nextDrop } from '$lib/score/late-arrival';
+import { broughtText } from './brought-text.svelte';
 import type { ChosenWord } from './chosen-word.svelte';
 import { inputViews } from './input-views.svelte';
 import { poemOffer } from './poem-offer.svelte';
@@ -120,7 +121,7 @@ export class TextEntry {
 				held: poemOffer.heldForGuard(doc.publishedPoem),
 				put: (poem) => {
 					poemOffer.onReplace();
-					this.editPoem(poem);
+					this.editPoem(broughtText.arrive(doc.id, 'poem', '', poem));
 				},
 				land: (view) => inputViews.land(view),
 				ask: (replace) =>
