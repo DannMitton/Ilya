@@ -20,12 +20,12 @@ for (const [language, words, tapped, back] of [['en', 'месяц', 'moon', 'mon
 		await page.locator('.paper-container [data-word-index="0-0"]').tap();
 		await page.locator('.dict-button').tap();
 		const chips = page.locator('.dict-meaning');
-		await expect(chips).toHaveCount(2, { timeout: 30_000 });
+		await expect(chips).toHaveCount(3, { timeout: 30_000 });
 		for (const box of await chips.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {
 			expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
 			expect(box.right).toBeLessThanOrEqual(390);
 		}
-		await chips.nth(1).tap(); // the first chip stands for both meanings, and names them
+		await chips.last().tap(); // the first chip is both meanings together
 		await expect(gloss).toHaveText(tapped);
 		if (process.env.CARD_SHOTS) await page.screenshot({ path: `${process.env.CARD_SHOTS}/phone-${language}.png` });
 		await chips.first().tap();
