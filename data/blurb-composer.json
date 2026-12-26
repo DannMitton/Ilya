@@ -507,11 +507,11 @@
     },
     "pretonic:о": {
       "en": {
-        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (akanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ reduces to [{ipa}] (akanye).",
         "citation": "p. 97"
       },
       "fr": {
-        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (akanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit à [{ipa}] (akanié).",
         "citation": "p. 97"
       },
       "standalone": true

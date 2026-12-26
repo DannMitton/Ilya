@@ -21,10 +21,11 @@ describe('a note explains a sound once', () => {
 	});
 
 	// "[ɑ] is more open and centralized than the full stressed [ɑ]" cut by Dann, 2026-12-26 20:07 UTC, as it was for ⟨а⟩ on 2026-12-18.
+	// No "always" either (Dann, 20:08 UTC): Grayson p. 97 names exceptions for ⟨о⟩.
 	it('the ⟨о⟩ just before the stress says which vowel to sing, and stops', () => {
 		const note = composeBlurb({ char: 'о', ipa: 'ɑ', features: { type: 'vowel', position: 'pretonic' } } as unknown as TranscriptionLogEntry)!;
-		expect(note.blurb.en).toBe('In the syllable just before the stress, ⟨о⟩ always reduces to [ɑ] (akanye).');
-		expect(note.blurb.fr).toBe('Dans la syllabe immédiatement avant l’accent, ⟨о⟩ se réduit toujours à [ɑ] (akanié).');
+		expect(note.blurb.en).toBe('In the syllable just before the stress, ⟨о⟩ reduces to [ɑ] (akanye).');
+		expect(note.blurb.fr).toBe('Dans la syllabe immédiatement avant l’accent, ⟨о⟩ se réduit à [ɑ] (akanié).');
 	});
 
 	it('no template sets a sound beside itself', () => {
