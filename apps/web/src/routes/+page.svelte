@@ -383,7 +383,7 @@
 		() => correctedScore?.result.score,
 		() => onMelody,
 		() => {
-			if (!onMelody) handleTabChange('markup');
+			if (!onMelody) goToTab('markup');
 		},
 		() => isPhone,
 		() => {
@@ -931,19 +931,24 @@
 
 	$effect(() => syncPageTitle(doc, activeTab, language));
 
+	/** Where a tap is taking the singer, until the screen has changed a frame later: a second tap, or Back, starts from there. */
+	let headedFor: TabId | null = null;
+	function showTab(tab: TabId) {
+		({ destination, studioDocument } = surfaceFor(tab));
+		if (headedFor === tab) headedFor = null;
+		remember(ACTIVE_TAB_KEY, tab);
+	}
 	/** The screen blends into the next one. What must follow the change goes in `then` (`blend.ts`). */
 	function goToTab(tab: TabId, then: () => void = () => {}, fromHistory = false) {
-		if (tab === activeTab) return then();
+		const from = headedFor ?? activeTab;
+		if (tab === from) return headedFor ? blend(then) : then();
+		if (!fromHistory) writeTab({ destination: surfaceFor(from).destination, tab: from }, surfaceFor(tab).destination); // at once, so Back stays in Ilya
+		headedFor = tab;
 		const change = () => {
-			handleTabChange(tab, fromHistory);
+			showTab(tab);
 			then();
 		};
 		blend(change, tab === 'learn' || tab === 'guide' ? () => fetchDocument(tab) : undefined);
-	}
-	function handleTabChange(tab: TabId, fromHistory = false) {
-		if (!fromHistory) writeTab({ destination, tab: activeTab }, surfaceFor(tab).destination);
-		({ destination, studioDocument } = surfaceFor(tab));
-		remember(ACTIVE_TAB_KEY, tab);
 	}
 
 	/** The heading in view, which the table of contents marks. */
@@ -1022,13 +1027,13 @@
 
 		window.addEventListener('resize', measureWindow);
 		const detachHistory = attachAppHistory({
-			destination: () => destination,
+			destination: () => (headedFor ? surfaceFor(headedFor).destination : destination),
 			drawerRaised: () => drawerRaised,
 			lowerDrawer: () => {
 				drawerEntry = false;
 				drawerRaised = false;
 			},
-			showTab: (tab, moved) => (moved ? handleTabChange(tab, true) : goToTab(tab, undefined, true)),
+			showTab: (tab, moved) => (moved ? showTab(tab) : goToTab(tab, undefined, true)),
 		});
 		handleHashNavigation();
 		return () => {
