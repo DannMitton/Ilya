@@ -5,11 +5,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import { processText } from '$lib/pipeline';
-import { loadRealData } from '$lib/syntactic-break.support';
 import { buildSlotQueue } from './pairings';
 import LoupeSyllables from './LoupeSyllables.svelte';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
-beforeAll(loadRealData, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const html = (text: string, isPhone: boolean) =>
 	render(LoupeSyllables, { props: { slots: buildSlotQueue(processText(text)), pairings: {}, selectedEventId: null, isPhone, onplace: () => {}, id: 'syl' } })

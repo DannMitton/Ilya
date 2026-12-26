@@ -23,31 +23,35 @@
 	 */
 	import { t, type Language } from '$lib/i18n';
 	import { beatGlyph, beatName } from './beat-glyph';
-	import { tempoSource } from './singer-tempo';
+	import { tempoFigure, tempoSource } from './singer-tempo';
 	import { tempoUi } from './tempo-ui.svelte';
 	import { loadNotationFont } from '$lib/score/notation-fonts';
 
 	let { language }: { language: Language } = $props();
 
 	/* The beat note is set in Finale Maestro (`.mus`). The face is registered only by `loadNotationFont`, which MELODY, the Loupe, and VOICE
-	   call; the receipt registers it once it has a tempo to show. Without this, a browser that has not opened one of them draws two empty boxes (desk's Safari check on N.325, lane 171). */
+	   call; the receipt registers it once it has a tempo to show. Without this, a browser that has not opened one of them draws two empty boxes (desk's Safari check on N.325). */
 	$effect(() => {
 		if (tempoUi.current) loadNotationFont().catch(() => {});
 	});
 
 	const r = $derived(tempoUi.current);
 	const source = $derived(r ? tempoSource(r) : null);
-	const figure = $derived(
-		r ? (r.provenance === 'estimated' && r.range ? `${r.range[0]}–${r.range[1]}` : String(Math.round(r.bpm))) : '',
-	);
-	const label = $derived(r ? `${beatName(r.beatUnit, r.beatUnitDots, language)} = ${figure}` : '');
+	const figure = $derived(r ? tempoFigure(r) : '');
+	/* A printed WORD is what the score prints, so the row leads with it, and its band follows in brackets as Ilya's reading of it. */
+	const word = $derived(r?.provenance === 'inferred' ? (r.printedText ?? r.term ?? '') : '');
+	const label = $derived.by(() => {
+		if (!r) return '';
+		const mark = `${beatName(r.beatUnit, r.beatUnitDots, language)} = ${figure}`;
+		return word ? `${word} (${mark})` : mark;
+	});
 </script>
 
 {#if r && source}
 	<div class="intake-receipt receipt-tempo">
 		<span class="tag">{t('intake.tempo.label', language)}</span>
-		<span class="line" aria-label={label}>
-			<span class="mus" aria-hidden="true">{beatGlyph(r.beatUnit, r.beatUnitDots)}</span><span aria-hidden="true">{` = ${figure}`}</span>
+		<span class="line" class:worded={!!word} aria-label={label}>
+			{#if word}<span aria-hidden="true">{`${word} (`}</span>{/if}<span class="mus" aria-hidden="true">{beatGlyph(r.beatUnit, r.beatUnitDots)}</span><span aria-hidden="true">{` = ${figure}${word ? ')' : ''}`}</span>
 			<span class="source">
 				{#if source === 'estimated'}<span class="sigil" title={t('legend.tempo-estimated', language)} data-sigil="estimated">{'≈'}</span>
 				{:else if source === 'yours'}<svg class="sigil torso" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-sigil="torso"><title>{t('legend.user-override', language)}</title><path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" /></svg>{/if}
@@ -61,42 +65,46 @@
 <style>
 	.intake-receipt {
 		display: flex;
+		flex-wrap: wrap; /* as the KEY row: the tempo is never cut short */
 		align-items: center;
-		gap: 10px;
+		column-gap: 0.5rem;
 		min-height: 44px;
-		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
+		border-bottom: 1px solid rgba(var(--ink-primary-rgb), 0.08);
 	}
 
 	.intake-receipt .tag {
 		font-family: var(--font-mono);
-		font-size: 10px;
+		font-size: var(--text-1);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-tertiary);
 		flex: none;
 		min-width: 62px;
+		padding: 8px 0;
 	}
 
 	.intake-receipt .line {
-		flex: 1;
-		min-width: 0;
+		flex: 1 0 auto;
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
-		overflow: hidden;
-		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
+	/* A printed phrase can be long ("Andante con moto"), so its row wraps and hides nothing. */
+	.intake-receipt .line.worded {
+		white-space: normal;
+	}
+
 	.mus {
-		font-family: 'Finale Maestro', serif;
-		font-size: 1.2em;
+		font-family: var(--font-notation);
+		font-size: 1.2em; /* type: a music glyph sits by the text it is in */
 		vertical-align: -0.1em;
 	}
 
 	.source {
-		margin-left: 0.4rem;
-		font-size: 12px;
+		margin-left: 0.25rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
 	}
@@ -116,13 +124,14 @@
 	.receipt-btn {
 		flex: none;
 		min-height: 44px;
+		margin-left: auto;
 		padding: 0 8px;
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 500;
-		color: var(--ink-tertiary); /* lane 172: 4.25 to 1 at 12 px before */
+		color: var(--ink-tertiary); /* 4.25 to 1 at 12 px before */
 		cursor: pointer;
 	}
 

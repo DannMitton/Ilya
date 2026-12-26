@@ -34,9 +34,9 @@ const byLatin = (latin: string): PersonEntry => {
 };
 
 describe('the French column', () => {
-	it('carries a French form on 51 of the 64 entries (row 182 added two composers, both with a French form)', () => {
+	it('carries a French form on 52 of the 64 entries (row 182 added two composers, both with a French form)', () => {
 		expect(ALL).toHaveLength(64);
-		expect(ALL.filter((e) => e.french !== undefined)).toHaveLength(51);
+		expect(ALL.filter((e) => e.french !== undefined)).toHaveLength(52);
 	});
 
 	it('spells every French form as "Surname, Given", like the English', () => {
@@ -54,11 +54,10 @@ describe('the French column', () => {
 		}
 	});
 
-	it('omits the field on the thirteen entries that have no French form', () => {
+	it('omits the field on the twelve entries that have no French form', () => {
 		const without = ALL.filter((e) => e.french === undefined).map((e) => e.latin);
 		expect(without.sort()).toEqual([
 			'Akhmatova, Anna',
-			'Bulakhov, Pyotr',
 			'Cui, César',
 			'Galina, Glafira',
 			'Goethe, Johann Wolfgang',
@@ -251,5 +250,12 @@ describe('row 182: the two composers the arias add, and every aria’s composer 
 		const unmatched = new Set<string>();
 		for (const e of lib.entries) if (e.kind === 'libretto' && !keys.has(e.provenance.composer)) unmatched.add(e.provenance.composer);
 		expect([...unmatched]).toEqual([]);
+	});
+});
+
+describe('the order a singer scrolls (N.204 unit n, D11)', () => {
+	it.each([['composers', COMPOSERS], ['poets', POETS]] as const)('lists the %s by surname', (_name, list) => {
+		const names = list.map((p) => p.latin);
+		expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')));
 	});
 });

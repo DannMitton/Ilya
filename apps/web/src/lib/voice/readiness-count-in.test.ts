@@ -1,5 +1,5 @@
 /**
- * Lane 170 (Dann 2026-12-19 19:03 UTC): the test fry's count-in. The numbers are quoted here, not imported, so a silent change fails a test:
+ * (Dann 2026-12-19 19:03 UTC): the test fry's count-in. The numbers are quoted here, not imported, so a silent change fails a test:
  * Breathe 3.0 s, three clicks at 0, 1, and 2 s, none at or after 3.0 s (the engine's measured window opens there), three dots that light with them.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';

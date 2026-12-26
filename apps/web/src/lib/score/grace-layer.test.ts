@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GraceNote, Pitch, VocalLineEvent } from '@ilya/score-parser';
 import { applyCorrections, orphanIds, withCorrection, type CorrectionMap } from './correction';
-import { correctedGraceNotes, selectionOrder } from './grace-layer';
+import { correctedGraceNotes, lineWithGraceStops } from './grace-layer';
 
 const P = (step: Pitch['step'], octave = 4, alter = 0): Pitch => ({ step, octave, alter });
 const Q = { numerator: 1, denominator: 4 };
@@ -105,14 +105,28 @@ describe('a grace note added by hand', () => {
 	});
 });
 
-describe('the selection order', () => {
+describe('the line the cursor walks', () => {
 	it('walks each grace note before its principal and an after-grace after it', () => {
 		const r = apply({});
-		expect(selectionOrder(r.graces, r.line, {})).toEqual(['a', 'b~g1', 'b', 'c', 'd', 'd~a1']);
+		expect(ids(lineWithGraceStops(r.line, r.graces))).toEqual(['a', 'b~g1', 'b', 'c', 'd', 'd~a1']);
 	});
 	it('leaves a deleted note and a deleted grace note out', () => {
 		const m: CorrectionMap = { c: { deleted: true } };
 		const r = apply(m);
-		expect(selectionOrder(r.graces, r.line, m)).toEqual(['a', 'b~g1', 'b', 'd', 'd~a1']);
+		expect(ids(lineWithGraceStops(r.line, r.graces))).toEqual(['a', 'b~g1', 'b', 'd', 'd~a1']);
+	});
+});
+
+describe('a grace note the singer added, when the note it followed is deleted', () => {
+	const added = (after: string): CorrectionMap[string] => ({ entered: { after }, grace: { slash: true }, base: 'eighth', pitch: P('A') });
+	it('after a note they entered, stays in its place and does not go to the head of the song', () => {
+		const m: CorrectionMap = { 'hand:1': { entered: { after: 'c' }, base: 'quarter', pitch: P('G'), deleted: true }, 'hand:2': added('hand:1') };
+		expect(apply(m).graces!.find((g) => g.id === 'hand:2')).toMatchObject({ principalId: 'd' });
+	});
+	it('after a read grace note, stays before the note that one led into', () => {
+		const onD: GraceNote[] = [{ id: 'd~g1', principalId: 'd', pitch: P('C'), base: 'eighth' }];
+		const m: CorrectionMap = { 'd~g1': { deleted: true }, 'hand:2': added('d~g1') };
+		expect(apply(m, onD).graces).toMatchObject([{ id: 'hand:2', principalId: 'd' }]);
+		expect(apply({ ...m, d: { deleted: true } }, onD).graces).toMatchObject([{ id: 'hand:2', principalId: 'c', after: true }]);
 	});
 });

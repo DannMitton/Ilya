@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * THE BLANK STATE OF TEXT, MELODY, AND INSIGHTS: one squircle, drawn by one component (lane 78).
+	 * THE BLANK STATE OF TEXT, MELODY, AND INSIGHTS: one squircle, drawn by one component.
 	 *
 	 * RULED BY DANN 2026-11-19, 08:45 to 09:25 (`docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`, section 1): each blank page carries
 	 * ONE SQUIRCLE, CENTRED VERTICALLY in the space between the title rule and the footer rule (his 08:49); ordinary formatting inside it, RANGED LEFT
@@ -9,7 +9,7 @@
 	 * TEXT, MELODY, and INSIGHTS is dissimilar." One component draws all three so they cannot drift apart again.
 	 *
 	 * THE SQUIRCLE is `InsightsPane`'s (12 px radius, 1 px accent, padding 16 px 26 px, a 12 px gap), with the accent a prop per page: sage, lavender,
-	 * rose. THE WINDOW is one frame (`blankFrame`, lane 79): its top edge is the squircle's top edge, a fixed `BLANK_ANCHOR` below the page's own title rule, so the first
+	 * rose. THE WINDOW is one frame (`blankFrame`): its top edge is the squircle's top edge, a fixed `BLANK_ANCHOR` below the page's own title rule, so the first
 	 * line sits at the same height in both languages and on all three pages; the box grows downward, and the three pages share a left edge and a width.
 	 *
 	 * NOTES sits under the squircle, unboxed (DESK DEFAULT, the companion's own wording). MELODY gives it as `notes` (paragraphs of runs; this component draws
@@ -21,7 +21,8 @@
 	import type { Snippet } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { BlankFrame } from '$lib/page-config';
-	import { linkParts, type BlankPart, type SectionName } from './blank-state';
+	import Italics from '$lib/components/Italics.svelte';
+	import { linkParts, type BlankPart, type SectionName } from '$lib/blank-state';
 
 	interface Props {
 		language: Language;
@@ -46,7 +47,7 @@
 	const available = $derived((['input', 'voice'] as const).filter((k) => !!links[k]));
 </script>
 
-{#snippet runs(parts: readonly BlankPart[])}{#each parts as p, j (j)}{#if p.kind === 'link'}<button type="button" class="link" data-link={p.to} onclick={() => links[p.to]?.()}>{p.text}</button>{:else if p.kind === 'ipa'}<span class="ipa" aria-hidden="true">{p.text}</span>{:else}{p.text}{/if}{/each}{/snippet}
+{#snippet runs(parts: readonly BlankPart[])}{#each parts as p, j (j)}{#if p.kind === 'link'}<button type="button" class="link" data-link={p.to} onclick={() => links[p.to]?.()}>{p.text}</button>{:else if p.kind === 'ipa'}<span class="ipa" aria-hidden="true">{p.text}</span>{:else}<Italics text={p.text} />{/if}{/each}{/snippet}
 
 <div
 	class="blank-window"
@@ -60,7 +61,7 @@
 	{#if notes.length > 0 || (children && underneath)}
 		<div class="notes" data-blank-notes>
 			{#if notes.length > 0}
-				<p class="notes-head">{t('insights.r2.notes', language)}</p>
+				<p class="notes-head sheet-label">{t('insights.r2.notes', language)}</p>
 				{#each notes as paragraph, i (i)}
 					<p class="notes-line">{@render runs(paragraph)}</p>
 				{/each}
@@ -89,7 +90,7 @@
 		text-align: left;
 		font-family: var(--font-serif);
 		font-style: normal;
-		font-size: 14px;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-primary);
 	}
@@ -107,14 +108,9 @@
 		gap: 4px;
 	}
 
-	/* `SingerBlock`'s `.section-head`, in the page's accent. */
 	.notes-head {
-		font-family: var(--font-sans);
-		font-size: 14px;
-		font-weight: 600;
-		letter-spacing: 1.5px;
+		font-size: var(--text-3);
 		line-height: 1.5;
-		font-variant-caps: all-small-caps;
 		color: var(--ink);
 		margin-bottom: 2px !important;
 	}
@@ -122,14 +118,14 @@
 	/* `SingerBlock`'s `.source-line`. */
 	.notes-line {
 		font-family: var(--font-serif);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
 
 	/* The IPA glyphs keep the calibration surfaces' IPA face, with the wizard's 0.3em breath between glyph and informal name. */
 	.ipa {
-		font-family: 'IPA Vowel Sans', sans-serif;
+		font-family: var(--font-ipa);
 		margin-right: 0.3em;
 	}
 

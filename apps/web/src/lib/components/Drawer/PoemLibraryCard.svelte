@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { fill } from '$lib/phrasing';
+	import Ru from '$lib/components/Ru.svelte';
 	import { t, type Language } from '$lib/i18n';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import { poemOffer } from '$lib/text/poem-offer.svelte';
 	import { cardLine, showsLine } from '$lib/text/poem-source';
 	import { siteName } from '$lib/text/poem-site';
@@ -51,8 +54,8 @@
 			title: `${open}${entry.title}${close}`,
 			// Row 182: an aria's role and opera stand beside its title, in the interface language (`operaLine`); a poem has none.
 			opera: entry.kind === 'libretto' && entry.opera ? operaLine(entry.opera, language) : null,
-			line: !showsLine(entry.title, card.resolved.firstLine, card.resolved.passage) ? null : card.resolved.passage ? t('intake.poemLibrary.passage', language).replace('{line}', () => quoted) : `${open}${quoted}${close}`,
-			poet: entry.translator ? t('intake.poemLibrary.by', language).replace('{author}', () => entry.author).replace('{translator}', () => entry.translator!) : entry.author,
+			line: !showsLine(entry.title, card.resolved.firstLine, card.resolved.passage) ? null : card.resolved.passage ? fill(t('intake.poemLibrary.passage', language), { line: quoted }) : `${open}${quoted}${close}`,
+			poet: entry.translator ? fill(t('intake.poemLibrary.by', language), { author: entry.author, translator: entry.translator! }) : entry.author,
 			// The ratified sentence, split around its `{site}`, so the site's name can be the link to the page (step 8, part 1, DESK DEFAULT):
 			// she can trust the text or check it (Dann 2026-11-04 09:40). The sentence around it is unchanged.
 			source: (() => {
@@ -82,15 +85,15 @@
 	}
 </script>
 
-<div class="visually-hidden" aria-live="polite" aria-atomic="true">{announcement}</div>
+<div class="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
 
 {#if card && naming}
 	<div class="card" role="group" aria-labelledby="poem-library-card-heading" data-testid="poem-library-card">
-		<p class="heading" id="poem-library-card-heading">{t('intake.poemLibrary.cardHeading', language)}</p>
-		<p class="name">{naming.title}</p>
-		{#if naming.opera}<p class="line" data-testid="poem-library-opera">{naming.opera}</p>{/if}
-		{#if naming.line}<p class="line">{naming.line}</p>{/if}
-		<p class="poet">{naming.poet}</p>
+		<p class="heading" id="poem-library-card-heading"><IlyaName text={t('intake.poemLibrary.cardHeading', language)} /></p>
+		<p class="name"><Ru text={naming.title} /></p>
+		{#if naming.opera}<p class="line" data-testid="poem-library-opera"><Ru text={naming.opera} /></p>{/if}
+		{#if naming.line}<p class="line"><Ru text={naming.line} /></p>{/if}
+		<p class="poet"><Ru text={naming.poet} /></p>
 		<p class="small">{naming.source.before}<a class="site-link" href={naming.source.url} target="_blank" rel="noopener noreferrer">{naming.source.site}</a>{naming.source.after}</p>
 		<p class="small">{t('intake.poemLibrary.cardColours', language)}</p>
 		<div class="actions">
@@ -110,9 +113,9 @@
 	   border, and the three voices of the drawer: instruction in sans, the poem's words in serif. */
 	.card {
 		margin-bottom: 8px;
-		padding: 0.6rem 0.7rem;
+		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--sage-head);
-		border-radius: 4px;
+		border-radius: 12px;
 		background: var(--sage-wash);
 	}
 
@@ -122,28 +125,28 @@
 
 	.heading {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		margin-bottom: 4px;
 	}
 
 	.name {
 		font-family: var(--font-serif);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		line-height: 1.35;
 		color: var(--ink-primary);
 	}
 
 	.line {
 		font-family: var(--font-serif);
-		font-size: 0.9rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-primary);
 	}
 
 	.poet {
 		font-family: var(--font-serif);
-		font-size: 0.9rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 		margin-bottom: 4px;
@@ -151,7 +154,7 @@
 
 	.small {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-tertiary);
 	}
@@ -172,10 +175,10 @@
 		min-height: 32px;
 		padding: 0 12px;
 		border: 1px solid var(--sage);
-		border-radius: 4px;
+		border-radius: 999px;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--ink-primary);
 		cursor: pointer;
@@ -190,7 +193,7 @@
 		color: var(--sage-ink);
 	}
 
-	/* The 44px floor (`PRODUCT.md:595`) on a coarse pointer, as the pair above it keeps it. */
+	/* The 44px floor (`PRODUCT.md`) on a coarse pointer, as the pair above it keeps it. */
 	@media (pointer: coarse) {
 		.btn {
 			min-height: 44px;
@@ -203,7 +206,7 @@
 		gap: 4px;
 		margin: 0 0 8px;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 
@@ -213,7 +216,7 @@
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--sage-ink);
 		text-decoration: underline;
@@ -224,18 +227,5 @@
 		.undo {
 			min-height: 44px;
 		}
-	}
-
-	/* The same recipe as the drawer's other visually hidden text (`IntakePanel.svelte`). */
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		padding: 0;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border: 0;
 	}
 </style>

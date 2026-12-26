@@ -9,7 +9,7 @@ import path from 'path';
 
 const POEM = 'Средь шумного бала, случайно,\nВ тревоге мирской суеты';
 const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
-const W = { en: { text: 'TEXT', notice: 'or turn your phone sideways', page: 'Page layout', door: 'Open VOICE', reason: 'on this phone' }, fr: { text: 'TEXTE', notice: 'ou tournez votre téléphone à l’horizontale', page: 'Mise en page', door: 'Ouvrir VOIX', reason: 'sur ce téléphone' } };
+const W = { en: { text: 'Text', notice: 'or turn your phone sideways', page: 'Page layout', door: 'Open VOICE', reason: 'on this phone' }, fr: { text: 'Texte', notice: 'ou tournez votre téléphone à l’horizontale', page: 'Mise en page', door: 'Ouvrir VOIX', reason: 'sur ce téléphone' } };
 
 async function open(page: Page, lang: 'en' | 'fr', declined = true) {
 	await page.addInitScript(([l, d]) => { localStorage.setItem('ilya:language', l); if (d) localStorage.setItem('ilya:installDeclinedAt', new Date().toISOString()); }, [lang, declined] as const);

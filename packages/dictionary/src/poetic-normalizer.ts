@@ -30,7 +30,20 @@ const POETIC_RULES: ReadonlyArray<{ poetic: string; standard: string }> = [
   { poetic: 'ьем', standard: 'ием' },   // instrumental: нетерпеньем → нетерпением
   { poetic: 'ьём', standard: 'иём' },   // instrumental (ё variant)
   { poetic: 'ьи', standard: 'ии' },     // plural
+  { poetic: 'ьям', standard: 'иям' },   // dative plural: виденьям → видениям
+  { poetic: 'ьями', standard: 'иями' }, // instrumental plural: сношеньями → сношениями
+  { poetic: 'ьях', standard: 'иях' },   // prepositional plural: мечтаньях → мечтаниях
+  // The song trial, 2026-12-24: the older and fuller endings the library's poems use most. The dictionary keeps
+  // only the modern one, so these words printed with no stress and no meaning. Each keeps its stressed syllable.
+  { poetic: 'ию', standard: 'ью' },     // любовию → любовью, счастию → счастью
+  { poetic: 'ие', standard: 'ье' },     // счастие → счастье
+  { poetic: 'ия', standard: 'ья' },     // счастия → счастья, божия → божья
+  { poetic: 'ием', standard: 'ьем' },   // счастием → счастьем
+  { poetic: 'ей', standard: 'ее' },     // comparative: нежней → нежнее
 ];
+
+/** The reflexive -ся after a vowel, where modern Russian has -сь: улыбалася, томлюся, вернися. Participles keep -ся and are in the dictionary. */
+const FULL_REFLEXIVE = /(?<=[аеёиоуыэюя])ся$/;
 
 /**
  * Attempt to normalise a poetic contracted form to its standard
@@ -55,34 +68,7 @@ export function normalizePoetic(token: string): string[] {
     }
   }
 
+  if (FULL_REFLEXIVE.test(token)) candidates.push(token.replace(FULL_REFLEXIVE, 'сь'));
+
   return candidates;
-}
-
-/**
- * Restore the casing pattern from a source word onto a target word.
- *
- * Russian poetic texts capitalise line-initial words. When normalisation
- * produces "восстание" from "Восстанье", the display should show
- * "Восстание" to match the source casing.
- *
- * Russian has no mid-word case changes in standard orthography,
- * so this handles line-initial capitalisation only.
- *
- * @param source - Original word with casing to preserve
- * @param target - Normalised lowercase word to apply casing to
- * @returns Target word with source's casing pattern applied
- */
-export function restoreCasing(source: string, target: string): string {
-  if (!source || !target) return target;
-
-  const sourceChars = Array.from(source);
-  const targetChars = Array.from(target);
-
-  // Check if first character is uppercase
-  if (sourceChars.length > 0 && sourceChars[0] === sourceChars[0].toUpperCase() &&
-      sourceChars[0] !== sourceChars[0].toLowerCase()) {
-    targetChars[0] = targetChars[0].toUpperCase();
-  }
-
-  return targetChars.join('');
 }

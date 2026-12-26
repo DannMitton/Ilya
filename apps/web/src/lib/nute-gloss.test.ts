@@ -8,30 +8,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { GraysonEngine, setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
+import { CLITIC_GLOSSES } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import type { WordStackData } from '$lib/types';
+import { loadShardDictionary } from './shipped-dictionary.support';
 
 const DATA = join(__dirname, '../../static/data');
 
-beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.d9b74b4e-a.json', 'dictionary.d9b74b4e-b.json'])
-		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [w, e] = JSON.parse(line);
-				if (e.e !== undefined || e.f !== undefined) e.g = { en: e.e || '', fr: e.f || '' };
-				dictionary[w] = e;
-			} catch {
-				/* a malformed line is skipped, as the loader skips it */
-			}
-		}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-}, 60_000);
+beforeAll(() => void loadShardDictionary(), 60_000);
 
 const words = (language: 'en' | 'fr'): WordStackData[] =>
 	processText('Ну-те ж все разом', { language }).flatMap((l) => l.words);
@@ -40,7 +24,7 @@ const glossOf = (language: 'en' | 'fr', cyrillic: string) =>
 
 describe('«Ну-те ж все разом»: the gloss under «Ну-те»', () => {
 	// The word stack prints `gloss` through `truncateGloss`, which strips every parenthetical
-	// (`packages/dictionary/src/gloss.ts:336-338`), so the singer reads the ratified gloss
+	// (`packages/dictionary/src/gloss.ts`), so the singer reads the ratified gloss
 	// without "(urging)". The ratified strings themselves are pinned in the next test.
 	it('reads "come now" in English, not "chickpea, garbanzo"', () => {
 		expect(glossOf('en', 'ну-те')).toBe('come now');
@@ -59,8 +43,8 @@ describe('«Ну-те ж все разом»: the gloss under «Ну-те»', ()
 		});
 	});
 
-	it('«ж» keeps its own gloss, read from the engine\u2019s clitic table', () => {
-		const clitic = GraysonEngine.cliticData.get('ж')!.gloss as { en: string; fr: string };
+	it('«ж» keeps its own gloss, read from the table of clitic meanings', () => {
+		const clitic = CLITIC_GLOSSES.get('ж')!;
 		expect(clitic).toEqual({ en: '(emphasis)', fr: '(emphase)' });
 		expect(glossOf('en', 'ж')).toBe(clitic.en);
 		expect(glossOf('fr', 'ж')).toBe(clitic.fr);

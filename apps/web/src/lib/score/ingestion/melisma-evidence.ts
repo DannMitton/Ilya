@@ -1,21 +1,21 @@
 /**
  * What the print says holds a note, in one place, for the deal (`vowelless-fold.ts`) and the count (`underlay-count.ts`)
- * to read the same way (cloud-lane-88, round 2).
+ * to read the same way.
  *
- * THE SCOPE OF A VERSE (blocker 1). A verse is counted over the sung notes it OWNS: the base verse (the first sung verse, as
+ * THE SCOPE OF A VERSE. A verse is counted over the sung notes it OWNS: the base verse (the first sung verse, as
  * `verseView` takes it) over the bars it shows, which is every bar except one that carries words only on a later verse's line
- * (`scopeOf`, round 3 fix A); a later verse only over the bars where it has words of its own, because
+ * (`scopeOf`); a later verse only over the bars where it has words of its own, because
  * `verseView` shows the base verse's words in every other bar and the later verse is silent there. Counting a later verse over
  * the whole file would call every note the base verse owns "textless" and write an abstention that deletes real vowels.
  *
  * THE EVIDENCE is the existing rule, not a new one: a tie (a note tied into the one before is never a sung note,
  * `syllableTargetIds`), an extender (the parser's `extender-notes`), or a slur under the count gate (`score/slur-seat.ts`,
- * `observedTargets`). Fix 4: the extender-held notes are taken off the sung notes BEFORE the gate is taken, so a song that
+ * `observedTargets`). The extender-held notes are taken off the sung notes BEFORE the gate is taken, so a song that
  * mixes an extension line with a slur does not fail the gate for the extension line's sake. The gate's formula is unchanged.
  *
  * Pure, and a leaf of the pipeline: it imports only `../sung-notes` and the score-parser package.
  */
-import { sungVerseNumbers, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
+import { sungVerseNumbers, verseEntryOf, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
 import { slurContinuationIds, syllableTargetIds } from '../sung-notes';
 
 export type SlurGate = 'none' | 'passed' | 'failed';
@@ -35,14 +35,11 @@ export interface Evidence {
 
 /** Whether a note carries words of this verse. */
 export function hasVerse(ev: VocalLineEvent, verse: number): boolean {
-	const syl = ev.syllable;
-	if (!syl) return false;
-	if (syl.versesInfo && syl.versesInfo.length > 0) return syl.versesInfo.some((v) => v.verseNumber === verse);
-	return syl.verseNumber === verse;
+	return verseEntryOf(ev.syllable, verse) !== undefined;
 }
 
 /**
- * The sung notes the verse owns, which is the notes of the bars the verse SHOWS (round 3, fix A). A later verse shows the bars
+ * The sung notes the verse owns, which is the notes of the bars the verse SHOWS. A later verse shows the bars
  * where it has words of its own. The base verse shows every bar except one that carries words only on a later verse's line
  * (a second ending lettered as verse 2): `verseView` shows the base verse's words in a bar only where no later verse has words
  * and the base has none, or where the base has its own. Counting the base verse over a bar it does not show would call every note
@@ -72,7 +69,7 @@ export function scopeOf(score: ParsedScore, verse: number): string[] {
 /**
  * The evidence over a verse's scope, given the syllables the verse comes to. `pinned` are the notes the deal left on their own
  * (a mark alone, a token with no Cyrillic letter): a note that sings nothing was never a candidate, so it comes off the scope
- * before the gate is taken, as the extender-held notes do (round 3, DESK DEFAULT). They stay counted as damage elsewhere.
+ * before the gate is taken, as the extender-held notes do (DESK DEFAULT). They stay counted as damage elsewhere.
  */
 export function evidenceFor(events: readonly VocalLineEvent[], scope: readonly string[], syllables: number, extenderIds: ReadonlySet<string>, pinned: ReadonlySet<string> = new Set()): Evidence {
 	const candidates = scope.filter((id) => !pinned.has(id));

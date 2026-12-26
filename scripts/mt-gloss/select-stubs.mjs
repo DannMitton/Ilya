@@ -8,7 +8,7 @@
  *      (белена "génitif singulier de Белен"), so the page prints nothing. Their
  *      lane-B candidate replaces the stub (a declared overwrite, reported):
  *      work/stub-overwrite.ndjson.
- * Usage: node scripts/mt-gloss/select-stubs.mjs <bundle of packages/dictionary/src/gloss.ts>
+ * Usage: node scripts/mt-gloss/select-stubs.mjs <bundle of packages/dictionary/src/index.ts>
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,8 +19,8 @@ const W = path.join(ROOT, 'scripts/mt-gloss/work');
 const { core, gloss } = loadPayload(path.join(ROOT, 'data'));
 const dict = {};
 for (const [w, x] of core) { const e = { ...x }; e.g = { en: e.e || '', fr: e.f || '', ...(e.t ? { t: 1 } : {}) }; dict[w] = e; }
-G.setGlossDictionary(dict);
-const blank = (w) => { const e = dict[w]; return !!G.formatGlossForDisplay(e.g, e.p, e.l, w, 'en') && !G.formatGlossForDisplay(e.g, e.p, e.l, w, 'fr'); };
+G.setDictionary(dict);
+const blank = (w) => { const e = dict[w]; return !!G.formatGlossForDisplay(e.g, e.l, w, 'en') && !G.formatGlossForDisplay(e.g, e.l, w, 'fr'); };
 const rd = (f) => fs.readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
 const p1 = [], p1skip = [];
 for (const r of rd(path.join(W, 'pointers.ndjson'))) {

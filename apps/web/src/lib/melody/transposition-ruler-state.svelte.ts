@@ -2,12 +2,12 @@
  * transposition-ruler-state.svelte.ts — the Transposition ruler's wiring, N.94 slices 1 and 2.
  *
  * ONE OBJECT, SHARED BY THE PLACES THAT TOUCH THE KEY: the page shell
- * builds it, the Piece band line opens it (`PieceKeyLine.svelte`), the
- * Markup pane draws the page in its key and floats the ruler
- * (`MarkupPane.svelte`, `TranspositionRuler.svelte`), or docks it on a phone
+ * builds it, the KEY receipt in INPUT and a tap on the printed key signature open it (`KeyReceipt.svelte`, `KeySignatureTap.svelte`), the
+ * MELODY pane draws the page in its key and floats the ruler
+ * (`MelodyPane.svelte`, `TranspositionRuler.svelte`), or docks it on a phone
  * (`TranspositionDock.svelte`), and Insights reads the song in the chosen key
  * and opens the ruler on a key it recommends (`InsightsPane.svelte`, slice 2). It lives here rather
- * than as props and handlers in `+page.svelte` and `MarkupPane.svelte`
+ * than as props and handlers in `+page.svelte` and `MelodyPane.svelte`
  * because both files sit at their size ceilings (`ARCHITECTURE.md` invariant
  * 12; the brief's addendum of 2026-09-28 21:40).
  *
@@ -42,16 +42,19 @@ import {
 
 /**
  * Built during the page shell's initialisation, because the two effects need
- * a component: leaving Markup closes the ruler, and so does a switch of song
+ * a component: leaving MELODY closes the ruler, and so does a switch of song
  * (`song` returns a new document then; nothing else reassigns it).
  */
 export function transpositionRulerState(
 	song: () => { transposition?: KeyChoice | null },
 	score: () => ParsedScore | undefined,
 	inMarkup: () => boolean,
+	/** Shows MELODY. Safe to call when it is already in front. */
 	toMarkup: () => void,
 	/** True on a phone, where the ruler docks at the bottom edge (plate 4). */
 	phone: () => boolean,
+	/** On a phone, lowers CONTROLS and puts the Loupe away, so the ruler it opened is in sight (QUEUE 223). */
+	uncover: () => void = () => {},
 ) {
 	let open = $state(false);
 	/** A key "Try this key" asked for, which the next opening commits. */
@@ -85,10 +88,11 @@ export function transpositionRulerState(
 		untrack(close);
 	});
 
-	/** Bring Markup forward and float the ruler over it. */
+	/** Bring MELODY forward, clear of a phone's drawer, and float the ruler over it. */
 	function show(): void {
-		if (!inMarkup()) toMarkup();
+		toMarkup();
 		open = true;
+		uncover();
 	}
 
 	/** Writes the stop to the song and to the selection, together. */
@@ -158,12 +162,12 @@ export function transpositionRulerState(
 			const fifths = tr?.keys?.[0]?.fifths;
 			return printed && fifths !== undefined ? stopForSuggestion(printed, choice, tr!.semitones[0], fifths) : null;
 		},
-		/** "Try this key" (Insights): Markup comes forward and `stop` is committed, with Undo (DESK DEFAULT). */
+		/** "Try this key" (Insights): MELODY comes forward and `stop` is committed, with Undo (DESK DEFAULT). */
 		tryKey(stop: KeyChoice): void {
 			requested = stop;
 			show();
 		},
-		/** The Piece band's "As printed" (null): writes the choice and closes. */
+		/** The KEY receipt's "As printed" (null): writes the choice and closes. */
 		use(next: KeyChoice | null): void {
 			song().transposition = next;
 			close();
@@ -195,6 +199,11 @@ export function transpositionRulerState(
 		/** The score the page draws, from the printed reading (`drawInKey`). */
 		draw(reading: ParsedScore): ParsedScore {
 			return drawInKey(reading, printed, drawn);
+		},
+		/** The score as the page draws it in another key, or null where the page keeps the printed one. */
+		inOtherKey(reading: ParsedScore): ParsedScore | null {
+			const score = drawInKey(reading, printed, drawn);
+			return score === reading ? null : score; // `drawInKey` gives back the very score it was given where nothing moves
 		},
 		/** The key `stop` lands in, named ("C minor", « do mineur »), or undefined as printed (QUEUE row 66). */
 		keyNameFor(stop: KeyChoice, language: Language): string | undefined {

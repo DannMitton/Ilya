@@ -15,8 +15,8 @@ import type { VocalLineEvent } from '@ilya/score-parser';
 import type { LineData } from '$lib/types';
 import { isKnownWord, processText } from '$lib/pipeline';
 import { buildSlotQueue, type PairingMap } from '$lib/score/pairings';
-import { slurContinuationIds } from '$lib/score/slur-seat';
-import type { BarRange } from '$lib/omr/unread-bars';
+import { slurContinuationIds } from '$lib/score/sung-notes';
+import type { BarRange } from '$lib/score/bar-ranges';
 import { comparePoem, fold, tokenize, type Token } from './poem-compare';
 import type { By, JoinRun, SlotLike } from './poem-join';
 
@@ -65,7 +65,7 @@ export interface TokenMapReport {
  *
  * The lines are the transcription of the LYRICS text. Walking their words in order against the LYRICS tokens that carry letters,
  * a token may be MORE THAN ONE transcribed word: the pipeline splits a token ending in a hyphenated particle («велит-ли»,
- * «ска-же»: `expandHyphenatedParticles`, `typed-hyphens.ts:146-161`, called at `pipeline.ts:181-183`), and both words are that
+ * «ска-же»: `expandHyphenatedParticles`, `typed-hyphens.ts`, called at `pipeline.ts`), and both words are that
  * token. The words read toward a token, joined, must equal the token's letters. Both sides are compared as letters and digits
  * only (`core`), because `fold` leaves a dash or a bracket inside a word that `cleanWord` strips (a token «сред—ь» against the
  * word «Средь»). If a word cannot be part of the token being matched, or the counts run out unequal, there is no map and the
@@ -89,9 +89,11 @@ export function tokenMapReport(lines: readonly LineData[], lyrics: string): Toke
 			if (f === '') continue;
 			const at = lettered[next];
 			if (at === undefined) return fail(lineIndex + 1, wordIndex, fold(word.cleanWord), read, undefined);
-			const target = core(tokens[at].folded);
 			const so_far = read + f;
-			if (!target.startsWith(so_far)) return fail(lineIndex + 1, wordIndex, fold(word.cleanWord), read, at);
+			// The transcription writes an old genitive in its modern spelling («шумного» for «шумнаго», QUEUE row 25): the token's own
+			// modern forms are the same word. Without them no old print with -аго or -яго was ever joined (song trial, 2026-12-24).
+			const target = [tokens[at].folded, ...tokens[at].alts].map(core).find((form) => form.startsWith(so_far));
+			if (target === undefined) return fail(lineIndex + 1, wordIndex, fold(word.cleanWord), read, at);
 			out.set(`${lineIndex}:${wordIndex}`, at);
 			if (so_far === target) {
 				next++;
@@ -124,7 +126,7 @@ export interface RunsOut {
  * The maximal runs of sung notes that need a word and have none, between the notes that carry one. A note needs a word where
  * it is not a continuation (a tie into it, or a melisma decision, which is how a scan's extender and a passed slur gate reach
  * the typed path) and no decision of the singer's is on it. A decided-empty note, and a syllable the map cannot place, end a run
- * with an unanchored side (`NaN`), so the join offers and fills nothing there.
+ * with an unanchored side (`null`), so the join offers and fills nothing there.
  *
  * The run's counts: the notes that need a word, and the same less those under a printed slur (amendment 8; the slur gate passes
  * only when the counts agree, so the join tests both). A run in a bar the banner lists is an unread system.
@@ -133,9 +135,9 @@ export function buildRuns(events: readonly RunEvent[], pairings: PairingMap, tok
 	const slurred = slurContinuationIds(events as Parameters<typeof slurContinuationIds>[0]);
 	const runs: JoinRun[] = [];
 	let unmapped = 0;
-	let after: number = -1;
+	let after: number | null = -1;
 	let current: RunEvent[] = [];
-	const close = (before: number): void => {
+	const close = (before: number | null): void => {
 		if (current.length === 0) return;
 		const bars = current.map((e) => e.measureIndex + 1);
 		const first: [number, number] = [Math.min(...bars), Math.max(...bars)];
@@ -162,12 +164,12 @@ export function buildRuns(events: readonly RunEvent[], pairings: PairingMap, tok
 		if (p.kind === 'syllable') {
 			const token = tokenOf.get(`${p.origin.lineIndex}:${p.origin.wordIndex}`);
 			if (token === undefined) unmapped++;
-			close(token ?? Number.NaN);
-			after = token ?? Number.NaN;
+			close(token ?? null);
+			after = token ?? null;
 		} else {
 			// A decided-empty note is the singer's: a run cannot cross it, and neither side is a word.
-			close(Number.NaN);
-			after = Number.NaN;
+			close(null);
+			after = null;
 		}
 	}
 	close(tokenCount);
@@ -186,6 +188,6 @@ export function byFromScan(lyrics: string, scanText: string, written: ReadonlySe
 
 /** The indices of the LYRICS tokens that lie inside any of the ranges. */
 export function tokensIn(text: string, ranges: readonly { start: number; end: number }[]): number[] {
-	const tokens: Token[] = tokenize(text);
+	const tokens = tokenize(text);
 	return tokens.flatMap((t, i) => (t.folded !== '' && ranges.some((r) => t.start < r.end && t.end > r.start) ? [i] : []));
 }

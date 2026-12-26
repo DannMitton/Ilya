@@ -5,6 +5,7 @@
  *     PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm --filter @ilya/web exec playwright test --project=phone text-witness
  */
 import { test, expect, type Page } from '@playwright/test';
+import { waitForSeats } from '../e2e/helpers';
 import { raiseControls } from './phone-view'; // lane 148: fixes 1 and 2
 
 const note = (step: string, type: string, duration: number) =>
@@ -136,10 +137,9 @@ test('a score with words dropped on a new song shows Lyrics with no tap, and a t
 	test.setTimeout(120_000);
 	await open(page);
 	await expect(page.locator('#intake-tab-poem')).toHaveAttribute('aria-selected', 'true');
-	const seated = page.waitForEvent('console', { predicate: (m) => m.text().startsWith('[Ilya] N.160 seats:'), timeout: 90_000 });
 	await page.locator('input.hidden-input').setInputFiles('src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
 	await raiseControls(page);
-	await seated;
+	await waitForSeats(page);
 	await expect(page.locator('#intake-tab-lyrics')).toHaveAttribute('aria-selected', 'true');
 	await expect(page.locator('textarea.text-input')).not.toHaveValue('');
 });
@@ -148,10 +148,9 @@ test('a Poem the singer tapped stays when a score with words arrives', async ({ 
 	test.setTimeout(120_000);
 	await open(page);
 	await page.locator('#intake-tab-poem').tap();
-	const seated = page.waitForEvent('console', { predicate: (m) => m.text().startsWith('[Ilya] N.160 seats:'), timeout: 90_000 });
 	await page.locator('input.hidden-input').setInputFiles('src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
 	await raiseControls(page);
-	await seated;
+	await waitForSeats(page);
 	await page.waitForTimeout(1500);
 	await expect(page.locator('#intake-tab-poem')).toHaveAttribute('aria-selected', 'true');
 });
@@ -165,10 +164,9 @@ test.describe('INPUT\'s pill decides what Text shows (rows 110 and 172)', () => 
 			return t && !t.disabled;
 		}, undefined, { timeout: 60_000 });
 		await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
-		const seated = page.waitForEvent('console', { predicate: (m) => m.text().startsWith('[Ilya] N.160 seats:'), timeout: 90_000 });
 		await page.locator('input.hidden-input').setInputFiles(FIXTURE);
 		await raiseControls(page);
-		await seated;
+		await waitForSeats(page);
 		await page.waitForTimeout(2500);
 		await page.locator('#intake-tab-lyrics').tap();
 		const lyricsWords = (await page.locator('textarea.text-input').inputValue()).trim().split(/\s+/);

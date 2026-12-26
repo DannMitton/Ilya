@@ -1,54 +1,27 @@
 /**
- * loupe-tween.svelte.ts — the tween between the loupe's two modes.
+ * The tween between the Loupe's two modes: about 220 ms into Corrections and 150 ms out. The mode pills are locked while it runs; Escape, the
+ * swipe, and the chevron stay live. `prefers-reduced-motion` is honoured.
  *
- * Loupe remainder brief, item 1, 2026-10-02
- * (`docs/sessions/brief-code-loupe-remainder_r1_2026-09-30.md`).
+ * The carets fade, to tell the singer that they are controls among the notes (Dann 2026-09-20). They are always in the strip, and a class on
+ * the body (`.carets-on`) fades them. The stylesheet states the same two durations.
  *
- * ── THE RULING ──────────────────────────────────────────────────────────
- * `docs/memory/OPEN.md`, THE LOUPE'S TWO MODES, ruling 3, ruled by Dann on
- * the walk of 2026-09-19 into 2026-09-20, refining clause 14 (2026-09-18):
- * *"having those carets fade in should intuitively tell the user that they
- * are controls interleaved with the notes on the page."* The tween runs
- * Syllables to Corrections, both directions. The brief restates its terms:
- * the carets fade in to 0.32; the perimeter moves on the same curve, about
- * 220 ms in and 150 ms out; the mode toggle is locked while it runs; Escape,
- * the swipe, and the chevron stay live; `prefers-reduced-motion` is honoured.
+ * The card's outline moves when the panel under the bar changes height. `animatePanel` animates it from the height before the change to the height
+ * after, with the Web Animations API, because a CSS transition cannot start from `auto`.
  *
- * ── WHAT MOVES, AND WHAT DOES NOT ───────────────────────────────────────
- * THE CARETS FADE. They are always drawn into the strip, and a class on the
- * body panel (`Loupe.svelte`, `.carets-on`) fades them between 0 and 1 over
- * the 0.32 their own group already carries. The CSS rule for the two
- * durations is in that file's stylesheet, and the numbers here are the ones
- * it states.
- *
- * THE PERIMETER MOVES. The card's outline changes when the panel region under
- * the bar changes height: a mode swap swaps its content, and the chevron
- * opens or shuts it. `animatePanel` runs that change as a height animation on
- * the same curve, from the height before the DOM changed to the height after.
- * The Web Animations API is used because the panel's height is `auto`, which
- * a CSS transition cannot start from.
- *
- * THE NOTES AND RESTS DO NOT MOVE, because the tree gives both modes one
- * spacing: `Loupe.svelte` places the carets in both modes and derives the
- * measure's spacing from them, so the card's width and every note's x are the
- * same in either (calm-loupe slice 3, 2026-09-28). The ruling's "notes and
- * rests move" has nothing to act on today. If Corrections is meant to open
- * the notes wider than Syllables does (ruling 4: *"Corrections necessarily
- * carries more generous spacing"*), that is a change to the spacing and
- * would be built here as a second tween; it is reported, not assumed.
+ * The notes and rests do not move: the spacing is found with the carets in place in both modes.
  */
 
-/** The tween in, toward Corrections, in milliseconds. OPEN.md, the loupe's two modes, ruling 3, as the brief restates it. */
+/** The tween in, toward Corrections, in milliseconds. */
 export const TWEEN_IN_MS = 220;
 /** The tween out, toward Syllables, in milliseconds. */
 export const TWEEN_OUT_MS = 150;
-/** The one curve, for the carets and the perimeter alike. CODE DEFAULT: `ease-out`, the curve `loupe-rise` already uses. */
-export const TWEEN_EASING = 'ease-out';
+/** The one curve, for the carets and the card alike: the curve `loupe-rise` uses. */
+const TWEEN_EASING = 'ease-out';
 
-export type TweenDirection = 'in' | 'out';
+type TweenDirection = 'in' | 'out';
 
 /** What the loupe shows: whether the carets are drawn, and whether the panel is open. */
-export interface TweenState {
+interface TweenState {
 	carets: boolean;
 	panel: boolean;
 }

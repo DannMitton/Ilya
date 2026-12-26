@@ -6,15 +6,11 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { FIXTURE, attachSyntheticScan } from './loupe-aperture-rig';
+import { openMelody, showAsWritten } from './helpers';
 
 async function raise(page: Page, withExtents = true, firstBar = 1) {
-	await page.goto('/');
-	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
-	await page.getByRole('tab', { name: 'MELODY' }).click();
-	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached' });
-	await page.waitForTimeout(6_000);
-	const asWritten = page.getByRole('button', { name: 'As written' });
-	if (await asWritten.count()) await asWritten.first().click();
+	await openMelody(page, FIXTURE, { settle: 6_000 });
+	await showAsWritten(page);
 	const hit = page.locator('.score-page [data-hit]').first();
 	await hit.scrollIntoViewIfNeeded();
 	await hit.click();

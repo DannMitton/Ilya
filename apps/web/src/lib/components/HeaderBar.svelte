@@ -1,4 +1,5 @@
 <script lang="ts">
+	/** The bar over every tab: Ilya's name and the language toggle, in the tab's own colour. */
 	import { t, type Language } from '$lib/i18n';
 	import type { TabId } from '$lib/destinations';
 	import { languageSwitch } from '$lib/language-switch';
@@ -7,19 +8,16 @@
 		language: Language;
 		activeTab: TabId;
 		onlanguagechange: (lang: Language) => void;
+		/** The raised CONTROLS covers this bar below the desk layout, so a keyboard passes it by. */
+		covered?: boolean;
 		/** Whether CONTROLS stands beside the page. Undefined in the phone's layout, whose pull is at the foot. */
 		controlsShown?: boolean;
 		ontogglecontrols?: () => void;
-		/* `undoLabel`, `redoLabel`, `onundo`, `onredo` AND `drawerWidth` ARE
-		   GONE, N.115 increment 3. RULED BY DANN 2026-09-10 late: "I hate where
-		   they are placed." Undo and Redo left this bar for the right end of the
-		   SCORE MARKUP band header (`Drawer.svelte`, `bandHead`), and the bar
-		   keeps the sigil and the language toggle. `drawerWidth` existed only to
-		   stand the pair flush with the drawer's edge (N.114b), so it went with
-		   them. */
+		/* No Undo or Redo here: Dann ruled them out of this bar on 2026-09-10 ("I hate
+	   where they are placed"). They stand in the Loupe's header. */
 	}
 
-	let { language, activeTab, onlanguagechange, controlsShown, ontogglecontrols }: Props = $props();
+	let { language, activeTab, onlanguagechange, covered = false, controlsShown, ontogglecontrols }: Props = $props();
 
 	/* ONE control, and it names the language the singer is NOT in. Ruled by
 	   Dann 2026-08-20. The pattern is Canada.ca's, which he adopted for
@@ -60,6 +58,7 @@
 	class:tab-guide={activeTab === 'guide'}
 	class:tab-markup={activeTab === 'markup'}
 	class:tab-insights={activeTab === 'insights'}
+	inert={covered}
 >
 	<h1 class="sr-only">{t('app.title', language)}</h1>
 	<div class="sigil" role="img" aria-label="Ilya">
@@ -77,9 +76,6 @@
 		</button>
 	{/if}
 
-	<!-- TWO CHILDREN AGAIN, N.115 increment 3: the sigil at the left and the
-	     language pill at the right, packed by the header's own
-	     `space-between`, which is what the bar drew before N.114a. -->
 	<button type="button" class="lang-pill" lang={other} onclick={switchLanguage}>{label}</button>
 </header>
 
@@ -145,25 +141,19 @@
 	}
 
 	.sigil-bracket {
-		font-family: var(--font-mono, 'SF Mono', 'Fira Code', 'Cascadia Code', monospace);
-		font-size: 22px;
-		color: white;
+		font-family: var(--font-bracket);
+		font-size: var(--text-5);
+		color: var(--ink-on-jewel);
 		font-weight: 400;
 	}
 
 	.sigil-name {
 		font-family: var(--font-serif);
-		font-size: 22px;
+		font-size: var(--text-5);
 		font-style: italic;
-		color: white;
+		color: var(--ink-on-jewel);
 		font-weight: 400;
 	}
-
-	/* `.head-right`, `.head-pill` AND THE 1400 px ANCHOR THAT STOOD THE PAIR
-	   OVER THE DRAWER'S EDGE ARE GONE with the pair, N.115 increment 3. The
-	   pill ends, the band-inset padding and the dimmed-when-empty rule they
-	   carried were the pair's alone; the pair on the band is drawn only
-	   while its stack holds something. */
 
 	/* ── The language pill ───────────────────────────────── */
 	/* ONE control. It is a <button> because it changes application state
@@ -179,20 +169,21 @@
 
 	.lang-pill {
 		font-family: var(--font-sans);
-		font-size: 13px;
+		font-size: var(--text-2);
 		font-weight: 500;
-		color: white;
+		color: var(--ink-on-jewel);
 		border: none;
 		cursor: pointer;
 		transition: background-color 300ms ease;
 		user-select: none;
 		line-height: 1;
 		padding: 4px 12px;
-		border-radius: 9999px;
+		border-radius: 999px;
 		white-space: nowrap;
 		/* The pill is the family's jewel step, white on it (row 165). Guide alone
 		   keeps its hairline. The five values live in app.css. */
 		background: var(--tab-jewel);
+		position: relative;
 	}
 
 	.controls-toggle {
@@ -206,7 +197,7 @@
 		border: none;
 		border-radius: 4px;
 		background: none;
-		color: white;
+		color: var(--ink-on-jewel);
 		cursor: pointer;
 	}
 	.controls-toggle .chevron.shown {
@@ -220,7 +211,7 @@
 		border-radius: 4px;
 		background: var(--tab-jewel);
 		font-family: var(--font-sans);
-		font-size: 13px;
+		font-size: var(--text-2);
 		font-weight: 500;
 		line-height: 1;
 		letter-spacing: 0.06em;
@@ -239,7 +230,7 @@
 		}
 	}
 	.controls-toggle:focus-visible {
-		outline: 2px solid white;
+		outline: 2px solid var(--ink-on-jewel);
 		outline-offset: -2px; /* inside: the band is 48 px and the button 44 */
 	}
 
@@ -247,16 +238,7 @@
 		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
 	}
 
-	/* Hover is NOT ruled by the brief and this is the smallest thing that
-	   invents nothing. The pair's hover drew an underline in the band's own
-	   hue; that colour cannot survive here, because on Guide the chip IS
-	   the band and the underline would vanish. So the underline stays and
-	   takes the text's own white, which is one declaration for all four and
-	   already measured against every chip. */
-	/* Lane 148 fix 6: a 44 px tall hit area, invisible, inside the header's own height. */
-	.lang-pill {
-		position: relative;
-	}
+	/* A 44 px tall hit area, invisible, inside the header's own height. */
 	.lang-pill::after {
 		content: '';
 		position: absolute;
@@ -266,6 +248,7 @@
 		right: min(0px, calc(50% - 22px));
 	}
 
+	/* The underline takes the text's own white: in the band's hue it would vanish on GUIDE, where the pill is the band. */
 	.lang-pill:hover {
 		text-decoration: underline;
 		text-decoration-thickness: 2px;
@@ -273,19 +256,7 @@
 	}
 
 	.lang-pill:focus-visible {
-		outline: 2px solid white;
+		outline: 2px solid var(--ink-on-jewel);
 		outline-offset: 2px;
-	}
-
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border-width: 0;
 	}
 </style>

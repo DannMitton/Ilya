@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fillSlots } from '$lib/phrasing';
 	import type { ResolvedGloss } from '$lib/text/gloss-edit';
 	/**
 	 * The reading aid (N.73 portrait C, ruled by Dann 2026-08-18, rulings 4
@@ -19,7 +20,9 @@
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
 	import { groupIntoVerses } from '$lib/reading-aid';
+	import { buildProvenanceLegend } from '$lib/provenance';
 	import VerseLine from './Paper/VerseLine.svelte';
+	import LegendItems from './Paper/LegendItems.svelte';
 
 	interface Props {
 		lines: LineData[];
@@ -30,9 +33,9 @@
 		glossOverrides?: Map<string, ResolvedGloss>;
 		/** Return to the page. */
 		onreturn: () => void;
-		/** A phone held upright (lane 148 fix 2): the notice under the label names the phone, so it shows there only. */
+		/** A phone held upright: the notice under the label names the phone, so it shows there only. */
 		phone?: boolean;
-		/** Lane 164 (Dann 2026-12-17, "wire the tap before the beta"): a tap on a word opens its card, as on the page. */
+		/** (Dann 2026-12-17, "wire the tap before the beta"): a tap on a word opens its card, as on the page. */
 		onwordclick?: (word: WordStackData) => void;
 		/** The tapped word's `"lineIndex-wordIndex"`, so the aid marks the same word the card names. */
 		selectedKey?: string | null;
@@ -60,10 +63,13 @@
 	 * with no blank lines still closes with an end mark.
 	 */
 	const verses = $derived(groupIntoVerses(lines));
+
+	/** The key to the small marks, built as the page's footer builds it: the marks show here, so their key does too. */
+	const legendItems = $derived(buildProvenanceLegend(lines, language, spotReconstitution, false, glossOverrides));
 </script>
 
 <section class="reading-aid" lang={language === 'fr' ? 'fr' : 'en'}>
-	<!-- Lane 158 (Dann 2026-12-15): on a phone held upright the band carries the second way to the page, turning sideways, as a small
+	<!-- On a phone held upright the band carries the second way to the page, turning sideways, as a small
 	     line under its name. The name stays THE PAGE alone (aria-label); the line is the button's description. -->
 	<button class="aid-return" type="button" onclick={onreturn} aria-label={t('portrait.thePage', language)} aria-describedby={phone ? 'aid-sideways' : undefined}>
 		<span class="aid-return-name"><span class="aid-return-chevron" aria-hidden="true">&lsaquo;</span>{t('portrait.thePage', language)}</span>
@@ -71,6 +77,7 @@
 	</button>
 
 	<p class="aid-label">{t('aid.label', language)}</p>
+	{#if legendItems.length > 0}<div class="aid-legend"><LegendItems items={legendItems} /></div>{/if}
 
 	<div class="aid-scroll">
 		{#each verses as verse, verseIndex}
@@ -90,7 +97,7 @@
 			{/each}
 
 			<p class="aid-end">
-				{t('aid.endOfVerse', language).replace('%s', String(verseIndex + 1))}
+				{fillSlots(t('aid.endOfVerse', language), [verseIndex + 1])}
 			</p>
 
 			{#if verseIndex < verses.length - 1}
@@ -106,7 +113,7 @@
 	   apart without reading a word. */
 	.reading-aid {
 		width: 100%;
-		background: var(--paper-light, #F5F1E8);
+		background: var(--paper-light);
 		display: flex;
 		flex-direction: column;
 	}
@@ -118,15 +125,13 @@
 		width: 100%;
 		border: none;
 		border-radius: 0;
-		/* Sage, TEXT's own hue (lane 158; Dann 2026-12-15 found the black band too heavy): the jewel tier, the language pill's
+		/* Sage, TEXT's own hue (Dann 2026-12-15 found the black band too heavy): the jewel tier, the language pill's
 		   fill, with cream at 5.29:1. */
-		background: var(--sage-jewel, #45693C);
-		color: var(--paper-cream, #F0EBE0);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.85rem;
+		background: var(--sage-jewel);
+		color: var(--paper-cream);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
 		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
 		/* 0.9rem either side of a 0.85rem line clears the 44px floor. */
 		padding: 0.9rem 0;
 		cursor: pointer;
@@ -147,28 +152,36 @@
 	   note under the band's name and not as a second name. */
 	.aid-sideways {
 		margin-top: 0.2rem;
-		font-size: 0.75rem;
+		font-size: var(--text-1);
 		font-weight: 400;
 		letter-spacing: 0.01em;
 		text-transform: none;
 	}
 
 	.aid-return:focus-visible {
-		outline: 2px solid var(--paper-cream, #F0EBE0);
+		outline: 2px solid var(--paper-cream);
 		outline-offset: -4px;
 	}
 
 	/* ── The label that says what this is ──────────────────── */
 
 	.aid-label {
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
-		letter-spacing: 0.22em;
-		text-transform: uppercase;
-		color: var(--ink-tertiary, #6A655F);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
+		color: var(--ink-tertiary);
 		text-align: center;
 		margin: 0;
 		padding: 0.75rem 1rem 0.25rem;
+	}
+
+	/* A step up from the page's: that is for print, and this is read on a phone. */
+	.aid-legend {
+		--legend-font-size: var(--text-2);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.25rem 1rem;
+		padding: 0.25rem 1.25rem 0;
 	}
 
 	/* ── The stacks ────────────────────────────────────────── */
@@ -187,16 +200,14 @@
 
 	.aid-rule {
 		border: 0;
-		border-top: 1px solid var(--color-border, #d6d3d1);
+		border-top: 1px solid var(--color-border);
 		margin: 0 0 1.25rem;
 	}
 
 	.aid-end {
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--ink-tertiary, #6A655F);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
+		color: var(--ink-tertiary);
 		text-align: center;
 		margin: 0;
 		padding: 0.5rem 0 1rem;

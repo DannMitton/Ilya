@@ -1,10 +1,8 @@
 /**
- * Lane A step 8, BLOCKED, so `fixme`. The intended assertion: the Loupe opens on a bar of rests. `openAt` used to return silently where a bar had no sung note, so the arrow from bar 8
- * to bar 7 of «Средь шумного бала» did nothing. This runs the page's OWN `openAt` (through `loupePrint.goto`, imported from the dev server:
- * one module, one instance) on a synthetic score whose bars 1 and 2 are whole rests, and reads what the Loupe holds. It establishes that
- * MEASURED 2026-11-30 on this score: `openAt` found the rest's id and called `show`, `setCursor` held the measure, and NO `.loupe` rendered, because
- * the Loupe's frame needs non-rest ids (`held-measure.ts:26`, `Loupe.svelte:508-511`, `:2279`). The control, `goto(3)` on a sung bar, opened it.
- * It says nothing about the real edition.
+ * The Loupe opens on a bar of rests (Lane A step 8; N.204 unit t F02 and unit e delta 1). `openAt` used to return silently where a bar had
+ * no sung note, so the arrow from bar 8 to bar 7 of «Средь шумного бала» did nothing. This runs the page's OWN `openAt` (through
+ * `loupePrint.goto`, imported from the dev server: one module, one instance) on a synthetic score whose bars 1 and 2 are whole rests, and
+ * reads what the Loupe holds. It says nothing about the real edition.
  *
  *     pnpm --filter @ilya/web exec playwright test --project=chromium loupe-rest-bars
  */
@@ -19,7 +17,7 @@ const XML = `<?xml version="1.0" encoding="UTF-8"?>
 test.describe('the Loupe on a bar of rests', () => {
 	test.setTimeout(120_000);
 
-	test.fixme('the page\'s own openAt reaches a bar with no sung note, and the Loupe holds that measure', async ({ page }) => {
+	test('the page\'s own openAt reaches a bar with no sung note, and the Loupe holds that measure', async ({ page }) => {
 		await page.goto('/');
 		await page.locator('input.hidden-input').setInputFiles({ name: 'rests-first.musicxml', mimeType: 'application/xml', buffer: Buffer.from(XML) });
 		await page.getByRole('tab', { name: 'MELODY' }).click();
@@ -33,6 +31,7 @@ test.describe('the Loupe on a bar of rests', () => {
 		});
 		await page.locator('.loupe .loupe-header').waitFor();
 		await expect(page.locator('.loupe-tag')).toContainText('2');
+		await expect(page.locator('.loupe svg [data-clef]').first()).toBeVisible();
 		await page.evaluate(async () => {
 			const path = '/src/lib/score/loupe-print.svelte.ts';
 			const { loupePrint } = await import(/* @vite-ignore */ path);

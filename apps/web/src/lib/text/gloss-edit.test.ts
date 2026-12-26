@@ -4,11 +4,10 @@
  * (`docs/sessions/brief-code-gloss-language-and-reuse_r3_2026-11-03.md`).
  */
 import { describe, it, expect } from 'vitest';
-import { editsFromRows, glossFor, resolvedGlosses, rowsFromEdits, withGlossEdit, type GlossEdit, type GlossaryLookup, sameWordKeys, withGlossEditEverywhere } from './gloss-edit';
+import { editsFromRows, glossFor, resolvedGlosses, rowsFromEdits, withGlossEdit, type GlossEdit, type GlossaryLookup, sameWordKeys, withGlossEditEverywhere, type GlossRow } from './gloss-edit';
 import { resetWord } from '$lib/word-reset';
 import { fieldsFromRecord, recordFromFields, validateRecord } from '$lib/library/library';
-import { emptySongRecord, type GlossRow } from '$lib/library/types';
-
+import { emptySongRecord } from '$lib/library/types';
 const NOW = '2026-11-10T00:00:00.000Z';
 const word = { cleanWord: 'вас', gloss: '', lemma: 'вы', lineIndex: 0, wordIndex: 0 };
 const noGlossary: GlossaryLookup = { get: () => undefined };

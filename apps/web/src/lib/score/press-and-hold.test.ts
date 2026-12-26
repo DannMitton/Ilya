@@ -1,8 +1,6 @@
 /**
- * The press-and-hold repeat, moved out of `+page.svelte` by the audit's
- * phase 4, slice 2 (2026-09-27). These pin the behaviour the page had at
- * `eab54f9`: no repeat before 400 ms, one every 110 ms after, and a stop on
- * any of the three ending events, on `stopHold`, or on a fresh press.
+ * The press-and-hold repeat: none before 400 ms, one every 110 ms after, and a stop on any of the three ending events, on
+ * `stopHold`, or on a fresh press.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPressAndHold, HOLD_DELAY, HOLD_EVERY } from './press-and-hold';

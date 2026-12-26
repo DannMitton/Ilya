@@ -19,15 +19,17 @@
  *   before the next word's first seated note. It includes the word's melisma
  *   continuation notes, which are their own events. A silence with no rest
  *   event does not count.
+ * - Where the next word stands on another verse's note (`word-line.ts`), a verse has ended, and a phrase with it.
  * - If the next word's first note does not come after this word's last, there
  *   is no key.
  *
  * Reads `parsed.vocalLine` directly; the score package is unchanged.
  */
+import { wordKey } from '$lib/text-diff';
 import type { ParsedScore, VocalLineEvent } from '@ilya/score-parser';
+import { VOWEL_LETTER } from '@ilya/dictionary';
 import type { PairingMap } from './pairings';
-
-const HAS_VOWEL = /[аеёиоуыэюяѣіѵ]/i;
+import { placeOf } from './word-line';
 
 function endsPhrase(ev: VocalLineEvent): boolean {
 	if (ev.type === 'rest') return true;
@@ -56,7 +58,7 @@ export function musicPhraseEnds(
 		if (at === undefined) continue;
 		const { lineIndex, wordIndex, word } = p.origin;
 		if (word === undefined || grid[lineIndex]?.[wordIndex] !== word) continue;
-		const key = `${lineIndex}-${wordIndex}`;
+		const key = wordKey(lineIndex, wordIndex);
 		const s = span.get(key);
 		if (s) {
 			s.first = Math.min(s.first, at);
@@ -64,15 +66,15 @@ export function musicPhraseEnds(
 		} else span.set(key, { first: at, last: at });
 	}
 
-	const flat = grid.flatMap((line, l) => line.map((word, w) => ({ key: `${l}-${w}`, word })));
+	const flat = grid.flatMap((line, l) => line.map((word, w) => ({ key: wordKey(l, w), word })));
 	flat.forEach((a, i) => {
 		const mine = span.get(a.key);
 		if (!mine) return;
 		let next = i + 1;
-		while (next < flat.length && !HAS_VOWEL.test(flat[next].word)) next++;
+		while (next < flat.length && !VOWEL_LETTER.test(flat[next].word)) next++;
 		const theirs = next < flat.length ? span.get(flat[next].key) : undefined;
 		if (!theirs || theirs.first <= mine.last) return;
-		out.set(a.key, events.slice(mine.last, theirs.first).some(endsPhrase));
+		out.set(a.key, placeOf(events[mine.last].id) !== placeOf(events[theirs.first].id) || events.slice(mine.last, theirs.first).some(endsPhrase));
 	});
 	return out;
 }

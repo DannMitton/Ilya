@@ -72,9 +72,12 @@ for (const raised of [false, true]) {
 		await offer(page).click();
 		const describe = band(page, /^describe your voice$/i);
 		await expect(describe).toHaveAttribute('aria-expanded', 'true');
-		const box = await page.locator('[data-describe="range"]').boundingBox();
-		expect(box!.y, 'the Range pickers are inside the window').toBeGreaterThanOrEqual(0);
-		expect(box!.y).toBeLessThan(844);
+		// Asked until the Drawer has finished rising. Less than a pixel: a scroll lands on whole pixels, and the pickers' own place is a fraction.
+		const top = async () => (await page.locator('[data-describe="range"]').boundingBox())!.y;
+		await expect.poll(top, { message: 'the Range pickers are inside the window' }).toBeLessThan(844);
+		await page.waitForTimeout(500);
+		expect(await top()).toBeGreaterThan(-1);
+		expect(await top()).toBeLessThan(844);
 	});
 }
 

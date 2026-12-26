@@ -1,15 +1,16 @@
 /**
- * Lane 181 (Dann, 2026-12-22): a lookalike word opens on its literary or poetic reading, and the most common words
+ * A lookalike word opens on its literary or poetic reading, and the most common words
  * keep their everyday one. The lines are the poem library's; scripts/homograph-defaults.mjs holds the table.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
+import { resolveCardGloss } from './gloss-resolve';
 import { processText } from './pipeline';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
 let dictionary: Record<string, any>;
-beforeAll(() => void (dictionary = loadRealDictionary()), 120000);
+beforeAll(() => void (dictionary = loadWholeDictionary()), 120000);
 
 describe('the default reading', () => {
 	it.each([
@@ -35,6 +36,15 @@ describe('the default reading', () => {
 		for (const [word, d] of Object.entries(DEFAULTS as Record<string, { s: number; l: string }>)) {
 			const first = dictionary[word][0];
 			expect([word, first.s, first.l]).toEqual([word, d.s, d.l]);
+		}
+	});
+
+	it('lane 183: вина́, guilt, has its French, and so do вину́ and вине́, whose headword it is', () => {
+		const guilt = dictionary['вина'].find((e: any) => e.s === 1 && e.l === 'вина');
+		expect([guilt.f, guilt.F]).toEqual(['culpabilité, faute', 'culpabilité, faute']);
+		for (const form of ['вину', 'вине']) {
+			const entry = dictionary[form].find((e: any) => e.s === 1 && e.l === 'вина');
+			expect(resolveCardGloss(entry, form, 'fr')?.text).toBe('culpabilité, faute');
 		}
 	});
 });

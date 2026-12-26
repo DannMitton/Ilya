@@ -1,14 +1,10 @@
 /**
- * The tapered arc a tie and a syllabic slur draw. MOVED OUT OF `staff-renderer.ts`
- * by the loupe remainder brief, item 2, 2026-10-02, to make room under that file's
- * ratchet ceiling without raising it. A move, not a change.
+ * The tapered arc a tie and a syllabic slur draw.
  */
 
+import { round2 } from './round2';
 import { slurControls, SLUR_RISE_PER_H } from './slur-curve';
 
-function round2px(v: number): number {
-  return Math.round(v * 100) / 100;
-}
 
 /**
  * One tapered arc, outlined and filled: the shape both ties and slurs draw.
@@ -22,11 +18,10 @@ function round2px(v: number): number {
  * at its centre and at each terminal. A quadratic reaches only half way to its
  * control point, so the gap between two control points draws half as much ink,
  * and a renderer that feeds the font's number straight into a control point
- * draws a tie half the weight the font asked for. That was the defect N.125
- * measured on 2026-09-16.
+ * draws a tie half the weight the font asked for.
  *
  * THE CONSTRUCTION. The outer edge runs the nominal arc, terminal to terminal
- * with control `y + depth`, exactly where the single curve always ran. The
+ * with control `y + depth`. The
  * inner edge returns `endThick` away at the terminals and `midThick` away at
  * the centre, which gives the shape blunt ends of the font's own height rather
  * than points. Writing the thickness as `2 * midThick - endThick` at the inner
@@ -36,11 +31,10 @@ function round2px(v: number): number {
  *
  * ENDS THAT ARE POINTS STAY POINTS. With `endThick` at 0 the two edges meet at
  * the terminals and the joining segment has no length, so the path is the
- * two-quadratic lens that primitive mode has always emitted, character for
- * character.
+ * two-quadratic lens that primitive mode draws.
  *
  * @param x1 @param x2  The terminals' x, left and right.
- * @param y             The terminals' y; both ends sit level, as they always have.
+ * @param y             The terminals' y; both ends sit level.
  * @param depth         Signed arc height at the control point: negative bows up.
  * @param midThick      Drawn ink at the centre.
  * @param endThick      Drawn ink at each terminal.
@@ -54,16 +48,16 @@ export function arcOutline(
   endThick: number,
 ): string {
   const sgn = Math.sign(depth) || 1;
-  const mid = round2px((x1 + x2) / 2);
+  const mid = round2((x1 + x2) / 2);
   const inner = y + depth - sgn * (2 * midThick - endThick);
-  const back = round2px(y - sgn * endThick);
-  const out = `M${round2px(x1)} ${round2px(y)} Q ${mid} ${round2px(y + depth)} ${round2px(x2)} ${round2px(y)}`;
-  const ret = `Q ${mid} ${round2px(inner)} ${round2px(x1)} ${back} Z`;
-  return endThick === 0 ? `${out} ${ret}` : `${out} L ${round2px(x2)} ${back} ${ret}`;
+  const back = round2(y - sgn * endThick);
+  const out = `M${round2(x1)} ${round2(y)} Q ${mid} ${round2(y + depth)} ${round2(x2)} ${round2(y)}`;
+  const ret = `Q ${mid} ${round2(inner)} ${round2(x1)} ${back} Z`;
+  return endThick === 0 ? `${out} ${ret}` : `${out} L ${round2(x2)} ${back} ${ret}`;
 }
 
 /**
- * The tapered arc of a SLUR, printed or derived (A8, brief r3 step 1): the cubic
+ * The tapered arc of a SLUR, printed or derived: the cubic
  * of `slur-curve.ts`, with its two ends at their own heights.
  *
  * The outer edge runs terminal to terminal through the two control points
@@ -71,8 +65,7 @@ export function arcOutline(
  * and its two controls stand `endThick + (midThick - endThick) / 0.75` inside the
  * outer two, so the ink is `endThick + 3u(1 - u)(k - endThick)`: exactly
  * `endThick` at each end and exactly `midThick` at the middle, the thickest point.
- * (The quadratic's `2 * midThick - endThick` would thin a cubic's stroke, the
- * N.125 defect again.) Both edges share their control x, so the two edges stand
+ * (The quadratic's `2 * midThick - endThick` would thin a cubic's stroke.) Both edges share their control x, so the two edges stand
  * over the same x at `u` and `1 - u`.
  *
  * ENDS THAT ARE POINTS STAY POINTS: with `endThick` at 0 the joining segment is
@@ -93,9 +86,9 @@ export function slurArcOutline(
   const sgn = Math.sign(h) || 1;
   const [ax, ay, bx, by] = slurControls({ x1, y1, x2, y2, h, skew });
   const k = endThick + (midThick - endThick) / SLUR_RISE_PER_H;
-  const back1 = round2px(y1 - sgn * endThick);
-  const back2 = round2px(y2 - sgn * endThick);
-  const r = round2px;
+  const back1 = round2(y1 - sgn * endThick);
+  const back2 = round2(y2 - sgn * endThick);
+  const r = round2;
   const out = `M${r(x1)} ${r(y1)} C ${r(ax)} ${r(ay)} ${r(bx)} ${r(by)} ${r(x2)} ${r(y2)}`;
   const ret = `C ${r(bx)} ${r(by - sgn * k)} ${r(ax)} ${r(ay - sgn * k)} ${r(x1)} ${back1} Z`;
   return endThick === 0 ? `${out} ${ret}` : `${out} L ${r(x2)} ${back2} ${ret}`;

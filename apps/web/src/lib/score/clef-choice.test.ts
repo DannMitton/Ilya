@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ParsedScore, Pitch } from '@ilya/score-parser';
-import { clefChoiceOf, clefOptions, readingClef, readingOf, type ClefChoice } from './clef-choice';
+import { clefChoiceOf, clefOptions, octavePartKeys, octaveSentenceKey, readingClef, readingOf, type ClefChoice } from './clef-choice';
 import { ClefUi } from './clef-ui.svelte';
 
 // QUEUE row 127. A minimal score: only the clef list, the vocal line, and the source are read.
@@ -107,7 +107,7 @@ describe('row 144: one state, every door', () => {
 	const make = (octaveReading: 'as-written' | 'bass' | 'ottava' | null, clefChipShown = false) => {
 		const record = { octaveReading, clefChipShown };
 		const ui = new ClefUi();
-		ui.bind(() => record, () => song(TREBLE), () => BASS_RANGE);
+		ui.attach(() => record, () => song(TREBLE), () => BASS_RANGE);
 		return { record, ui };
 	};
 	it('the octave line’s tap: null to as written, as written back to null, any other choice to as written', () => {
@@ -132,7 +132,7 @@ describe('row 144: one state, every door', () => {
 	it('shows on a song with a voice line, and on none without one', () => {
 		expect(make(null).ui.shown).toBe(true);
 		const flat = new ClefUi();
-		flat.bind(() => ({ octaveReading: null, clefChipShown: false }), () => song(TREBLE, []), () => undefined);
+		flat.attach(() => ({ octaveReading: null, clefChipShown: false }), () => song(TREBLE, []), () => undefined);
 		expect(flat.shown).toBe(false);
 	});
 	it('the chip is raised once per song: the first drawing stores that it was shown, a later one does not raise it', () => {
@@ -155,8 +155,8 @@ describe('row 144: one state, every door', () => {
 		expect(ui.menuOpen).toBe(false);
 	});
 	it('the sentence follows the reading: lower, higher, or as written', () => {
-		expect(make(null).ui.sentenceKey).toBe('octave.readLower');
-		expect(make('as-written').ui.sentenceKey).toBe('octave.asWrittenState');
+		expect(make(null).ui.sentenceKeys).toEqual(['octave.readLower']);
+		expect(make('as-written').ui.sentenceKeys).toEqual(['octave.asWrittenState']);
 	});
 });
 
@@ -179,9 +179,104 @@ describe('lane 180: a man\'s voice type with no range reads a plain treble line 
 	});
 	it('the octave line and the menu name the voice type', () => {
 		const ui = new ClefUi();
-		ui.bind(() => ({ octaveReading: null, clefChipShown: false }), () => song(TREBLE), () => undefined, () => 'bass');
-		expect(ui.sentenceKey).toBe('octave.readLowerVoiceType');
+		ui.attach(() => ({ octaveReading: null, clefChipShown: false }), () => song(TREBLE), () => undefined, () => 'bass');
+		expect(ui.sentenceKeys).toEqual(['octave.readLowerVoiceType']);
 		expect(ui.labelKey('range')).toBe('octave.toForVoiceType');
 		expect(ui.labelKey('as-written')).toBe('octave.toAsWritten');
+	});
+});
+
+describe('« Read for your range » needs a range (lane 201, fault 12)', () => {
+	it('is not offered to a singer who gave neither a range nor a voice type that asks for the octave', () => {
+		for (const stored of ['bass', 'ottava', 'as-written'] as const) {
+			for (const type of [undefined, 'soprano', 'not-sure']) {
+				const { options, current } = clefOptions(song(TREBLE), undefined, stored, type);
+				expect(options, `${stored}, ${type}`).not.toContain('range');
+				expect(options).toContain(current);
+			}
+		}
+	});
+	it('is offered once there is a range, or a voice type that reads the line lower', () => {
+		expect(clefOptions(song(TREBLE), HIGH_RANGE, 'bass').options).toContain('range');
+		expect(clefOptions(song(TREBLE), undefined, 'bass', 'baritone').options).toContain('range');
+	});
+});
+
+describe('lane 195: a song that changes clef is answered clef by clef', () => {
+	/** The Varangian Guest and the chorus after it, in shape: a bass-clef aria (bars 0 to 2), then treble (bars 3 and 4). */
+	const mixed = (bass: Pitch[] = [P('A', 2), P('E', 3), P('E', 4)], treble: Pitch[] = [P('A', 4), P('E', 5)]) =>
+		({
+			source: { format: 'musicxml', origin: 'musicxml-direct' },
+			clefs: [{ measureIndex: 0, clef: BASS }, { measureIndex: bass.length, clef: TREBLE }],
+			vocalLine: [...bass, ...treble].map((pitch, i) => ({ id: `n${i}`, type: 'note' as const, measureIndex: i, pitch })),
+		}) as unknown as ParsedScore;
+	const octaves = (r: ReturnType<typeof readingClef>, bars = 5) => Array.from({ length: bars }, (_, i) => r.byBar?.(i) ?? r.shift);
+
+	it('a bass reads the aria as printed and the treble bars an octave lower, in bass clef', () => {
+		const r = readingClef(mixed(), BASS_RANGE, null);
+		expect(octaves(r)).toEqual([0, 0, 0, -1, -1]);
+		expect(r).toMatchObject({ shift: -1, suggestedShift: -1, clef: 'bass', basis: 'range', part: { clef: 'treble', shift: -1, why: 'range', drawn: 'bass' } });
+		expect(octavePartKeys(r.part!, false)).toEqual(['octave.trebleFitsLower', 'octave.restore']);
+	});
+	it('a bass with no range typed gets the same from the voice type', () => {
+		const r = readingClef(mixed(), undefined, null, 'bass');
+		expect(octaves(r)).toEqual([0, 0, 0, -1, -1]);
+		expect(r).toMatchObject({ basis: 'voiceType', part: { clef: 'treble', shift: -1, why: 'tradition', drawn: 'bass' }, clef: 'bass' });
+		expect(octavePartKeys(r.part!, false)).toEqual(['octave.tradition', 'octave.atPitchBass']);
+		expect(octavePartKeys(r.part!, true)).toEqual(['octave.tradition', 'octave.atPitchBassPrint']);
+		// A typed range changes nothing for a voice type that reads treble lower.
+		expect(readingClef(mixed(), BASS_RANGE, null, 'bass').part?.why).toBe('tradition');
+	});
+	it('a song mostly in treble stays in treble, with the small 8', () => {
+		const r = readingClef(mixed([P('A', 2)], [P('A', 4), P('E', 5), P('C', 5)]), undefined, null, 'baritone');
+		expect(r).toMatchObject({ clef: 'treble-8vb', part: { why: 'tradition', drawn: 'treble-8vb' } });
+		expect(octavePartKeys(r.part!, true)).toEqual(['octave.tradition', 'octave.atPitchOttava']);
+	});
+	it('a high voice who chooses bass clef is told that the choice did it, not tradition or the range', () => {
+		const r = readingClef(mixed(), undefined, 'bass', 'soprano');
+		expect(r.part).toMatchObject({ clef: 'treble', shift: -1, why: 'choice' });
+		expect(octavePartKeys(r.part!, false)).toEqual(['octave.chosenBass', 'octave.restore']);
+		expect(octavePartKeys(readingClef(mixed(), undefined, 'ottava', 'soprano').part!, true)).toEqual(['octave.chosenOttava']);
+		// As written is among the choices beside the note, and puts every note back.
+		expect(clefOptions(mixed(), undefined, 'bass', 'soprano').options).toContain('as-written');
+		expect(octaves(readingClef(mixed(), undefined, 'as-written', 'soprano'))).toEqual([0, 0, 0, 0, 0]);
+	});
+	it('the two rare cases by range: a low treble passage goes higher, and a high bass-clef passage lower', () => {
+		const up = readingClef(mixed([P('A', 4)], [P('A', 3), P('B', 3)]), { lowest: P('C', 4), highest: P('C', 6) }, null);
+		expect(octavePartKeys(up.part!, false)).toEqual(['octave.trebleFitsHigher', 'octave.restore']);
+		const down = readingClef(mixed([P('G', 4), P('A', 4)], [P('C', 4)]), { lowest: P('E', 2), highest: P('E', 4) }, null);
+		expect(octavePartKeys(down.part!, false)).toEqual(['octave.bassFitsLower', 'octave.restore']);
+	});
+	it('a high voice takes the bass-clef bars an octave higher and leaves the treble bars', () => {
+		const r = readingClef(mixed([P('C', 3), P('E', 3), P('A', 3)]), HIGH_RANGE, null);
+		expect(octaves(r)).toEqual([1, 1, 1, 0, 0]);
+		expect(octavePartKeys(r.part!, false)).toEqual(['octave.bassFitsHigher', 'octave.restore']);
+	});
+	it('as written keeps every bar where the page has it, in the clef of the most notes', () => {
+		const r = readingClef(mixed(), BASS_RANGE, 'as-written');
+		expect(octaves(r)).toEqual([0, 0, 0, 0, 0]);
+		expect(r).toMatchObject({ shift: 0, suggestedShift: -1, clef: 'bass' });
+		expect(octaveSentenceKey(r)).toBe('octave.asWrittenState');
+	});
+	it('a choice of clef moves the treble bars alone', () => {
+		for (const [choice, clef] of [['bass', 'bass'], ['ottava', 'treble-8vb']] as const) {
+			const r = readingClef(mixed(), undefined, choice);
+			expect(octaves(r)).toEqual([0, 0, 0, -1, -1]);
+			expect(r.clef).toBe(clef);
+		}
+	});
+	it('with no range and no voice type, nothing moves', () => {
+		expect(readingClef(mixed(), undefined, null)).toEqual({ shift: 0, suggestedShift: 0, clef: null, shown: true, basis: 'range' });
+	});
+	it('a clef over rests alone changes nothing', () => {
+		const s = song(TREBLE);
+		const withRests = { ...s, clefs: [...(s.clefs ?? []), { measureIndex: 9, clef: BASS }] };
+		expect(readingClef(withRests, BASS_RANGE, null)).toEqual(readingClef(s, BASS_RANGE, null));
+	});
+	it('offers the clef choices, with the one in force named', () => {
+		const { options, current } = clefOptions(mixed(), BASS_RANGE, null);
+		expect(options).toContain(current);
+		expect(current).toBe('bass');
+		expect(options).toContain('as-written');
 	});
 });

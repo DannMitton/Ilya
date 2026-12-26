@@ -106,7 +106,7 @@ export function restoreSurface(stored: string | null): Surface {
 		case 'insights':
 			return INCLUDE_MARKUP_INSIGHTS ? surfaceFor('insights') : DEFAULT_SURFACE;
 		// The migration for values written before N.174 D.1 (2026-09-27), when
-		// the Text id was `transcription` and the Markup id was `shane`. The next
+		// the Text id was `transcription` and the MELODY id was `shane`. The next
 		// write stores the new id.
 		case 'transcription':
 			return surfaceFor('text');

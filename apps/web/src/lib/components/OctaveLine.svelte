@@ -1,45 +1,37 @@
 <script lang="ts">
 	/**
-	 * THE QUIET LINE for the voice line read an octave up or down for the
-	 * singer's range (QUEUE row 47; Dann, 2026-10-08, 01:11 to 01:20). A small
-	 * circled 8, the state sentence, a middle dot, and a tap, in Insights and
-	 * in Markup. ONE COMPONENT FOR BOTH TABS, so the two cannot say it in two
-	 * ways (the row 47 review, amendment 4).
+	 * The quiet line that says the voice line is read an octave up or down for the singer's range (Dann 2026-10-08): a small circled 8, a sentence,
+	 * a middle dot, and a tap. INSIGHTS and MELODY both draw this one, so the two cannot say it in two ways.
 	 *
-	 * `shift` is the direction the singer's range asks for (−1 lower, +1
-	 * higher), and it is what decides whether the line is drawn at all: the
-	 * caller draws it only where a shift WOULD apply. `applied` is whether it
-	 * is applied now. Applied, the line says how the song is read and offers
-	 * "As written"; as written, it says so and offers "Read for your range".
+	 * `shift` is the way the singer's range asks for (−1 lower, +1 higher); the caller draws the line only where a shift would apply. `applied` is
+	 * whether it is applied now: then the line says how the song is read and offers "As written", and otherwise it offers "Read for your range".
 	 *
-	 * The five strings are Dann's, ratified 2026-10-08 01:20 (`octave.*` in
-	 * `i18n.ts`). The circle is drawn as Transcribe's legend draws its circles
-	 * (`Paper/LegendItems.svelte`, `.legend-circle`): a 16 px ring in the
-	 * current ink. The tap is a real button and it is screen only: a printed
-	 * copy drops it and its dot (the print rule below), as the page's other
-	 * controls are dropped (`CONTRACT.md` §6).
+	 * The tap is for the screen. A printed copy drops it and its dot.
 	 *
-	 * `interactive` is false for the copy a pane draws only to measure, which
-	 * must not take focus.
+	 * `interactive` is false for the copy a pane draws only to measure, which must not take focus.
 	 */
 	import { t, type Language } from '$lib/i18n';
+	import { octavePartKeys, octaveSentenceKey, type OctavePart } from '$lib/score/clef-choice';
 
 	interface Props {
 		language: Language;
 		shift: -1 | 1;
 		applied: boolean;
-		/** Lane 180: 'voiceType' where no range is typed and a man's voice type asked for the octave. */
+		/** 'voiceType' where no range is typed and a man's voice type asked for the octave. */
 		basis?: 'range' | 'voiceType';
+		/** Lane 195: the song changes clef, and only this clef's bars take the octave. */
+		part?: OctavePart;
 		ontoggle?: () => void;
 		interactive?: boolean;
 	}
 
-	let { language, shift, applied, basis = 'range', ontoggle = undefined, interactive = true }: Props = $props();
+	let { language, shift, applied, basis = 'range', part = undefined, ontoggle = undefined, interactive = true }: Props = $props();
 
 	const byType = $derived(basis === 'voiceType');
-	const state = $derived(t(applied ? (shift < 0 ? (byType ? 'octave.readLowerVoiceType' : 'octave.readLower') : 'octave.readHigher') : 'octave.asWrittenState', language));
-	// Lane 180: paper has no As written button, so the voice-type note prints without its last sentence.
-	const printState = $derived(applied && shift < 0 && byType ? t('octave.readLowerVoiceTypePrint', language) : state);
+	const say = (keys: string[]) => keys.map((k) => t(k, language)).join(' ');
+	const state = $derived(applied && part ? say(octavePartKeys(part, false)) : say([octaveSentenceKey({ shift: applied ? shift : 0, basis })]));
+	// Paper has no As written button, so a note that names it prints without those words (lanes 180 and 195).
+	const printState = $derived(applied && part ? say(octavePartKeys(part, true)) : applied && shift < 0 && byType ? t('octave.readLowerVoiceTypePrint', language) : state);
 	const tap = $derived(t(applied ? 'octave.toAsWritten' : byType ? 'octave.toForVoiceType' : 'octave.toForRange', language));
 </script>
 
@@ -57,12 +49,12 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.35rem 0.45rem;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		gap: 0.25rem 0.5rem;
+		font-family: var(--font-serif);
 		font-style: italic;
-		font-size: 0.92rem;
+		font-size: var(--text-3);
 		line-height: 1.5;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.octave-circle {
@@ -77,14 +69,14 @@
 		border-radius: 50%;
 		font-family: var(--font-sans);
 		font-style: normal;
-		font-size: 10px;
+		font-size: 10px; /* type: a figure drawn inside a ring, sized by the ring */
 		line-height: 1;
 	}
 
 	.octave-tap {
 		appearance: none;
 		margin: 0;
-		padding: 0.1rem 0.15rem;
+		padding: 0.125rem 0.125rem;
 		border: 0;
 		background: none;
 		font: inherit;
@@ -95,9 +87,9 @@
 	}
 
 	.octave-tap:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
-		border-radius: 3px;
+		border-radius: 6px;
 	}
 
 	.octave-paper {

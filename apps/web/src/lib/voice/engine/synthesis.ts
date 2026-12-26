@@ -17,6 +17,7 @@
  * [ɨ] uses the same method and carries a wider mark on the chart (desk default under the 04:35 ruling): voices differ, so read it as a likely
  * neighbourhood. Computed per snapshot, never stored (`CONTRACT.md` §6).
  */
+import { median } from './dsp';
 import type { Vowel } from './types';
 
 /** Mitton (2020), Table 5.3: fR1 and fR2 in Hz for the ten vowels. */
@@ -38,12 +39,6 @@ export const SYNTHETIC_VOWELS: readonly Vowel[] = ['ɨ', 'ɪ', 'ʌ'];
 
 /** The vowel drawn with a wider mark: its synthetic value is the least certain. */
 export const WIDE_MARK_VOWEL: Vowel = 'ɨ';
-
-const median = (xs: number[]): number => {
-	const s = [...xs].sort((a, b) => a - b);
-	const m = s.length >> 1;
-	return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
 
 /**
  * The speaker term: median of log(hers / reference) over every recorded value handed in (fR1 and fR2 by vowel). NaN when nothing is handed in.

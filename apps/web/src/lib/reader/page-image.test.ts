@@ -52,6 +52,7 @@ beforeEach(() => {
 			getContext() {
 				return {
 					drawImage() {},
+					fillRect() {},
 					getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
 					putImageData
 				};
@@ -117,7 +118,7 @@ describe('toGreyscalePng', () => {
 		expect(decoder.calls).toBe(0);
 	});
 
-	/* Lane 176, the desk's ask: a 12 megapixel photograph is drawn at no more than 2,400 pixels on its long side, so the page never holds it
+	/* A 12 megapixel photograph is drawn at no more than 2,400 pixels on its long side, so the page never holds it
 	   whole on a canvas. A picture already smaller is drawn as it is. */
 	it('caps a photograph at 2,400 pixels on its long side, and leaves a smaller one as it is', async () => {
 		expect(INK_LONG_SIDE).toBe(2400);

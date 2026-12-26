@@ -9,22 +9,26 @@
  * organized", 2026-10-11 03:53): the opening frame; the conclusion, unboxed;
  * squircle 1, the moments; squircle 2, the totals; squircle 3, the sources.
  */
+import { fill, joinList } from '$lib/phrasing';
 import { pitchToMidi, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
 import { fillVoiceType } from '$lib/voice/voiceTypes';
 import { placeholderCommentSentence, placeholderTurnsSentence } from '$lib/analysis/placeholder-line';
-import type { Run } from './comment-sources';
+import type { OctavePart } from '$lib/score/clef-choice';
+import type { Run } from '../italics';
 import type { RenderedComment } from './comment-text';
 import { readingList } from './further-reading';
 import { readingTopics, type EventPage } from './acoustic-event-text';
-import type { InsightsModel, TessituragramModel, VerdictLine } from './insights';
+import type { InsightsModel } from './insights';
+import type { TessituragramModel } from './tessituragram';
+import type { VerdictLine } from './verdict';
 import { formatCycles, doseValue, type CycleDose, type CycleDoseSplit } from './singing-measures';
 import type { KeyLine, KeyWords } from './key-lines';
 import {
 	articleFor,
 	countWord,
-	isUnlikely,
+	isUnlikely, onlyTooLow,
 	percent,
 	shareAboveSecondo,
 	shareAtOrAbovePrimo,
@@ -60,11 +64,11 @@ export type Block =
 	  }
 	/** N.182: "Show keys that reach higher", screen only, directly after the conclusion; the pane holds whether it is open. */
 	| { kind: 'keyreveal'; label: string; lines: KeyLine[] }
-	/* `extra` (lane 120): item 9's sentence, where its leap arrives on this comment's note. */
+	/* `extra`: item 9's sentence, where its leap arrives on this comment's note. */
 	/* `dashed` (QUEUE row 130): the finding rests on a placeholder fR1 and is ruled dashed (row 69); its `placeholder` sentence prints only where it names a vowel no earlier finding's sentence named. */
 	| { kind: 'comment'; heading?: string; tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; dashed?: true; extra?: Run[] }
 	| { kind: 'more'; label: string; comments: Array<{ tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; dashed?: true; extra?: Run[] }> }
-	/** Lane 120: an acoustic-event note (`acoustic-event-text.ts`), its paragraphs in order. */
+	/** An acoustic-event note (`acoustic-event-text.ts`), its paragraphs in order. */
 	| { kind: 'event'; heading?: string; paragraphs: Run[][]; placeholder?: string; dashed?: true; close?: Run[] }
 	| { kind: 'note'; heading?: string; text: string }
 	| { kind: 'cycles'; heading?: string; sentence: string; bar: { under: number; within: number; above: number } | null; legend: string[] }
@@ -73,7 +77,7 @@ export type Block =
 	/* `link` (row 48): the "Change the tempo" label that follows the phonation sentence, set as a tap that opens the tempo control. */
 	| { kind: 'prose'; heading?: string; text: string; small?: boolean; link?: string }
 	/** Row 47: the quiet octave line, directly under the phonation sentence. `shift` is the direction the range asks for; `applied` is whether it is. */
-	| { kind: 'octave'; heading?: string; shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType' }
+	| { kind: 'octave'; heading?: string; shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType'; part?: OctavePart }
 	/** One block per work cited (Further reading, 2026-11-03): its full reference once, then one line per topic it is cited for. */
 	| { kind: 'endnote'; heading?: string; teacher?: string; /** The topic the whole list serves, printed once after the teacher line (`readingList`). */ sharedTopic?: string; reference: Run[]; topics: Run[][] }
 	/** QUEUE row 79: the page's notes, once, at the end: the numbered footnote (HTML from i18n), then the method line. */
@@ -111,7 +115,7 @@ export interface BlockInputs {
 	pitchOf: (r: RenderedComment) => string;
 	phonationHeadline: string | null;
 	/** Row 47: set only where the singer's range would shift the voice line, else absent or null. */
-	octave?: { shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType' } | null;
+	octave?: { shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType'; part?: OctavePart } | null;
 	/** Row 48: the label of the tap that opens the tempo control, drawn after the phonation sentence. Absent draws none. */
 	tempoLink?: string | null;
 	untrustedLine: string | null;
@@ -126,19 +130,9 @@ export interface BlockInputs {
 	voiceTypeLabel?: string;
 	/** QUEUE row 79: the method line, and the tessitura footnote where the page prints its marker. */
 	method?: string;
-	/** Lane 120: the acoustic-event notes, item 9's joins, and item 6's share line. Absent prints none. */
+	/** The acoustic-event notes, item 9's joins, and item 6's share line. Absent prints none. */
 	events?: EventPage | null;
 	footnote?: string | null;
-}
-
-const fill = (s: string, vars: Record<string, string | number>) =>
-	Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
-
-/** "11, 18, and 64"; « 11, 18 et 64 ». */
-export function joinList(items: readonly string[], language: Language): string {
-	if (items.length <= 1) return items.join('');
-	if (items.length === 2) return items.join(language === 'fr' ? ' et ' : ' and ');
-	return `${items.slice(0, -1).join(', ')}${language === 'fr' ? ' et ' : ', and '}${items[items.length - 1]}`;
 }
 
 function doseText(d: CycleDose, language: Language): string {
@@ -149,7 +143,9 @@ function doseText(d: CycleDose, language: Language): string {
 
 function secondsText(s: { kind: 'point'; seconds: number } | { kind: 'range'; low: number; high: number } | null, language: Language, fine: (n: number) => string): string {
 	if (!s) return '';
-	return s.kind === 'point' ? fine(s.seconds) : fill(t('insights.fit.span', language), { low: fine(s.low), high: fine(s.high) });
+	if (s.kind === 'point') return fine(s.seconds);
+	const [low, high] = [fine(s.low), fine(s.high)];
+	return low === high ? low : fill(t('insights.fit.span', language), { low, high }); // "3 s", never "3 s to 3 s" (beta check, 2026-12-17, item 5)
 }
 
 /** The blocks, in reading order, each with its squircle. */
@@ -163,8 +159,8 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	out.push({ group: 'free', block: { kind: 'frame', text: T('insights.r2.frame') } });
 
 	// ── The conclusion ────────────────────────────────────────────────
-	const share = shareAtOrAbovePrimo(model);
-	const above = shareAboveSecondo(model);
+	const share = shareAtOrAbovePrimo(model.phonation.zones);
+	const above = shareAboveSecondo(model.phonation.zones);
 	const primo = profile.passaggio?.primo;
 	const secondo = profile.passaggio?.secondo;
 	const unlikely = isUnlikely(model);
@@ -177,7 +173,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	const noneFlagged = i.noneFlagged && i.comments.length === 0 && i.more.length === 0 && (i.events?.notes.length ?? 0) === 0 && i.hiddenBySettings + (i.events?.hidden ?? 0) === 0;
 
 	if (unlikely) {
-		const shareOk = share !== null && share > 0 && !!primo;
+		const shareOk = share !== null && share > 0 && !!primo && !onlyTooLow(model);
 		const heldOk = !!i.held && !!secondo;
 		const parts: string[] = [];
 		const heldVars = i.held
@@ -276,14 +272,14 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 			// Under a second paragraph of other approaches the line is plural (Dann 2026-11-04 09:34); the condition is the one that draws the paragraph.
 			// A later entry (row 130) keeps only the suggestions its full entry did not print, with no second paragraph: plural by their count.
 			...(suggestsApproach(c) ? { teacher: T((c.pointBack ? c.visible.length > 1 : c.hidden.length > 0) ? 'insights.r2.teacherA.many' : 'insights.r2.teacherA') } : {}),
-			// Lane 162 (C9 retired): in a voice-type view the lede says it once (C1), so a finding carries the dash and no sentence.
+			// In a voice-type view the lede says it once (C1), so a finding carries the dash and no sentence.
 			...(onPlaceholder(c) ? (i.generic ? { dashed: true as const } : { placeholder: placeholderCommentSentence(c.comment.vowel, language), dashed: true as const }) : {}),
 			...(i.events?.joins.has(c.comment.eventId) ? { extra: i.events.joins.get(c.comment.eventId)! } : {}),
 		};
 		if ('placeholder' in m && m.placeholder) phVowels.set(m, [c.comment.vowel]);
 		return m;
 	};
-	// Lane 120: the acoustic-event notes sit among the comments in performance order, each at its first place.
+	// The acoustic-event notes sit among the comments in performance order, each at its first place.
 	const ordered: Array<{ order: number; block: Block }> = [
 		...i.comments.map((c) => {
 			const m = moment(c);
@@ -301,7 +297,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	const moreMoments = i.more.map(moment);
 	// QUEUE row 130, A PLACEHOLDER SENTENCE ONCE: walking the page in order (the moments, then "more"), a finding's
 	// sentence prints only where it names a vowel no earlier sentence named; every such finding keeps its dashed rule.
-	// The page top's `placeholder.line.*` already explains the placeholders and the dashes (Fable's review, amendment 8).
+	// The page top's `placeholder.line.*` already explains the placeholders and the dashes.
 	const named = new Set<string>();
 	for (const b of [...moments, ...moreMoments] as object[]) {
 		const vowels = phVowels.get(b);
@@ -365,14 +361,13 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		}
 		if (i.turns) {
 			const rows = i.turns.rows.map((row) => {
-				const s = secondsText(row.seconds, language, formatFine);
+				const amount = secondsText(row.seconds, language, formatFine);
 				const p = secondsText(row.past, language, formatFine);
 				const pct = (x: number) => fill(T('insights.phonation.share'), { n: percent(x) });
-				const amount = row.seconds ? s : pct(row.share);
 				const pastAmount = row.past ? p : pct(row.pastShare);
 				// An unsung vowel prints a whole zero, as the vowel chart did; one with nothing past its turn prints its time alone.
 				let text: string;
-				if (!row.sung) text = row.seconds ? '0\u00a0s' : pct(0);
+				if (!row.sung) text = '0\u00a0s';
 				else if (!row.turn) text = fill(T('insights.r2.vowels.noTurn'), { s: amount });
 				else if (row.pastShare <= 0) text = amount;
 				else if (row.pastShare >= row.share - 1e-12) text = fill(T('insights.r2.vowels.allPast'), { s: amount });
@@ -386,16 +381,16 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 					...(row.turn && placeholders.has(row.vowel) ? { placeholder: true as const } : {}),
 				};
 			});
-			// Lane 162: in a voice-type view the lede says once that the page uses research-based values (C1), so the dashed bars carry no sentence; only a
+			// In a voice-type view the lede says once that the page uses research-based values (C1), so the dashed bars carry no sentence; only a
 			// personal profile's synthetic values are named here (C8).
 			const dashed = i.generic ? null : placeholderTurnsSentence(rows.filter((r) => r.placeholder).map((r) => r.vowel), language);
 			totals.push({
 				kind: 'vowels',
-				caption: T(model.phonation.timing === 'none' ? 'insights.phonation.byVowelShare' : 'insights.phonation.byVowel'),
+				caption: T('insights.phonation.byVowel'),
 				sub: i.generic && i.voiceTypeLabel ? fillVoiceType(T('insights.r2.vowels.against.generic'), i.voiceTypeLabel, language) : T('insights.r2.vowels.against'),
 				turns: i.turns,
 				ring: i.turns.pastShare !== null ? fill(T('insights.r2.vowels.ring'), { n: percent(i.turns.pastShare) }) : null,
-				// Step 5 (Fable's as-built review): the ring's share sums every row, so it is dashed where any row with a turn rests on a placeholder.
+				// Step 5: the ring's share sums every row, so it is dashed where any row with a turn rests on a placeholder.
 				...(rows.some((r) => r.placeholder) ? { ringPlaceholder: true as const } : {}),
 				rows,
 				...(dashed ? { placeholder: dashed } : {}),
@@ -405,7 +400,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		/* ROW 47. THE QUIET OCTAVE LINE sits directly after the phonation
 		   sentence, as Dann's drawing has it. Row 48 rewrites that sentence and
 		   adds a link inside it; this block follows it whatever it says. */
-		if (i.octave) totals.push({ kind: 'octave', shift: i.octave.shift, applied: i.octave.applied, ...(i.octave.basis === 'voiceType' ? { basis: 'voiceType' as const } : {}) });
+		if (i.octave) totals.push({ kind: 'octave', shift: i.octave.shift, applied: i.octave.applied, ...(i.octave.basis === 'voiceType' ? { basis: 'voiceType' as const } : {}), ...(i.octave.part ? { part: i.octave.part } : {}) });
 		totals.push({ kind: 'prose', text: T('insights.r2.sourcesLine'), small: true });
 	}
 	withHeading(totals[0], T('insights.r2.totals'));
@@ -438,7 +433,7 @@ export function notesBlock(method: string, footnote: string | null, language: La
 
 /**
  * The page with no score: its NOTES block, or nothing. The blank state's squircle (the page's blurb and its ask) is `BlankState`'s, drawn by
- * `InsightsPane` (lane 78; `ratified-blank-state-blurbs_2026-11-19.md`), so this returns only what sits under it. An empty `method` is the voice
+ * `InsightsPane` (`ratified-blank-state-blurbs_2026-11-19.md`), so this returns only what sits under it. An empty `method` is the voice
  * that has nothing at all: both asks, and NOTES none (the companion's table, section 2 and its correction 1).
  */
 export function noScoreBlocks(method: string, language: Language): PlacedBlock[] {

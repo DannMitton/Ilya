@@ -1,49 +1,27 @@
 /**
- * QUEUE row 25, N.12 increment 2: the old spelling's endings, and the old
- * spelling under the notes. Each test is named for the brief's section 6 item
- * it holds (`docs/sessions/brief-code-old-spelling-endings-and-the-notes_r1_2026-10-02.md`).
+ * The old spelling's endings, and the old spelling under the notes. Each test is named for the brief's section 6 item it
+ * holds (`docs/sessions/brief-code-old-spelling-endings-and-the-notes_r1_2026-10-02.md`).
  *
- * The real dictionary is loaded, as `approval/ipa-corpus.approval.test.ts`
- * loads it, because every rule here is a proposal the dictionary disposes of.
- * The pinned outputs for the words that must not move were recorded on the
- * tree before this row (`cloud-lane` at `18b3b760`, the row 50 commit).
+ * The real dictionary is loaded, because every rule here is a proposal the dictionary disposes of. The words that must not
+ * move have their outputs pinned.
  *
- * The score is Tchaikovsky's op. 38 no. 3 with A. K. Tolstoy's words as
- * Jurgenson printed them in 1878 (public domain), the file of the brief's
- * section 1, kept as a fixture.
+ * The score is Tchaikovsky's op. 38 no. 3 with A. K. Tolstoy's words as Jurgenson printed them in 1878 (public domain).
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
-import { MusicXmlScoreParser, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
-import { buildUnderlayResolvers, collectScoreWords } from '$lib/score/vowel-resolver';
+import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
+import { collectScoreWords } from '$lib/score/score-words';
 import type { WordStackData } from '$lib/types';
+import { loadShardDictionary } from './shipped-dictionary.support';
+import { musicxmlParser } from './score/ingestion/parse-score.support';
 
-const DATA = join(__dirname, '../../static/data');
 const FIXTURES = join(__dirname, 'score/ingestion/fixtures');
 
-beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.d9b74b4e-a.json', 'dictionary.d9b74b4e-b.json'])
-		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [w, e] = JSON.parse(line);
-				if (e.e !== undefined || e.f !== undefined) e.g = { en: e.e || '', fr: e.f || '' };
-				dictionary[w] = e;
-			} catch {
-				/* a malformed line is skipped, as the loader skips it */
-			}
-		}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-}, 60_000);
+beforeAll(() => void loadShardDictionary(), 60_000);
 
 const word = (text: string): WordStackData => processText(text)[0].words[0];
 
@@ -110,13 +88,9 @@ describe('the lookup-only twins', () => {
 });
 
 describe('the old spelling under the notes', () => {
-	const parser: ScoreParser = {
-		canParse: () => true,
-		parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-	};
 	const deps: IngestDeps = {
 		scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} } as never,
-		musicxmlParser: parser,
+		musicxmlParser,
 	};
 	const load = async (file: string): Promise<ParsedScore> => {
 		const out = await ingestScoreFile(new File([readFileSync(join(FIXTURES, file), 'utf8')], file), deps);
@@ -142,5 +116,16 @@ describe('the old spelling under the notes', () => {
 		const r = buildUnderlayResolvers(parsed, 1, {});
 		expect(parsed.vocalLine.filter((e) => r.cyrillic?.(e) !== undefined)).toEqual([]);
 		expect(parsed.vocalLine.filter((e) => r.withheld(e))).toEqual([]);
+	});
+});
+
+describe('a word no dictionary holds, in the old spelling', () => {
+	it.each([
+		['зацѣлуетъ', 'zɑ tsɛ ɫu jɛt'],
+		['сѣрень', 'sʲe rʲeɲ'],
+	])('%s keeps every syllable, and the letters as printed', (word, ipa) => {
+		const w = processText(word)[0].words[0];
+		expect(w.ipaDisplay).toBe(ipa);
+		expect(w.syllables.map((s) => s.cyrillic).join('')).toBe(word);
 	});
 });

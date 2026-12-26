@@ -417,11 +417,13 @@ test.describe('the new capture screen on the stub', () => {
 		await expect(page.locator('.hint')).toHaveText('Tap a vowel to focus on it. Tap Start to record it.');
 	});
 
-	test('a lively room raises the room notice on the capture screen, and it can be dismissed (B2)', async ({ page }) => {
+	test('a lively room raises the room notice on the capture screen, and it stays until the singer closes it (B2)', async ({ page }) => {
 		await open(page, { room: 'marginal-snr' });
 		await toCapture(page);
 		const toast = page.locator('.wizard-toast');
-		await expect(toast).toContainText('The room sounds a little lively.');
+		await expect(toast).toContainText('Ilya hears background noise in your room.');
+		await page.waitForTimeout(5_500); // it left by itself after five seconds, until 2026-12-26
+		await expect(toast).toBeVisible();
 		await page.getByRole('button', { name: /^dismiss$/i }).click();
 		await expect(toast).toHaveCount(0);
 		await expect(page.locator('.capture')).toBeVisible();

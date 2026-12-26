@@ -2,20 +2,15 @@
  * N.192 step 6b: a stored transposition when the opening key is corrected. Lives in `melody/` because the ruler is there and `score/` may not import it.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { BarLayer } from '$lib/score/bar-layer';
 import { appliedChoice } from './transposition-ruler';
+import { parserFixtureScore } from '../score/ingestion/parse-score.support';
 
-async function fixture(): Promise<ParsedScore> {
-	const xml = readFileSync(new URL('../../../../../packages/score-parser/src/fixtures/key-changes.musicxml', import.meta.url), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'key-changes.musicxml' })).score;
-}
 const opener = (s: ParsedScore, bar: number): string => s.vocalLine.find((e) => e.measureIndex === bar)!.id;
 describe('a stored transposition when the opening key is corrected', () => {
 	it('is dropped (the page opens as printed) unless it is still a stop of the corrected key, so the signature and the pitches never disagree', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		// chosen against D major (2 sharps): up a tone to E major (4 sharps).
 		const stored = { semitones: 2, fifths: 4 };
 		expect(appliedChoice(stored, { fifths: 2, mode: 'major' })).toEqual(stored);

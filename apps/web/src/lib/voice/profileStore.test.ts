@@ -13,7 +13,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { hasAnyReadings, saveStore, usableReadingCount, type ProfileStore } from './profileStore';
+import { duplicateVoice, freeVoiceName, hasAnyReadings, readProfileStore, saveStore, touchVoice, usableReadingCount, voiceAfterDelete, type ProfileStore, type StoredVoice } from './profileStore';
 import { profileSave } from './profile-save.svelte';
 
 const STORE: ProfileStore = { version: 2, activeId: null, voices: [] };
@@ -92,7 +92,21 @@ describe('saveStore', () => {
 	});
 });
 
-/* Closing polish lane, step 1 (39-6) counted a reading the guard refused as not usable. Lane 66, Step 5 reverses it (Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1273`): every sung reading counts. */
+/* Closing polish lane, step 1 (39-6) counted a reading the guard refused as not usable. Lane 66, Step 5 reverses it (Dann 2026-11-13, `docs/memory/PRODUCT.md`): every sung reading counts. */
+describe('readProfileStore (N.204 unit j, F23)', () => {
+	const voice = (id: string, formants: unknown) => ({ id, name: id, createdAt: '2026-01-01', updatedAt: '2026-01-01', formants });
+	it('leaves out a damaged reading and keeps the voice, its other readings, and all it says', () => {
+		const good = { f1: 700, f2: 1200, confidence: 'high', reading: 'captured' };
+		const kept = readProfileStore({ version: 2, activeId: 'b', voices: [voice('a', { a: good, i: null, u: { f1: null }, e: 'x', o: { f1: -1 } }), { ...voice('b', {}), voiceType: 'tenor' }] });
+		expect(kept!.voices).toEqual([voice('a', { a: good }), { ...voice('b', {}), voiceType: 'tenor' }]);
+		expect(kept!.activeId).toBe('b');
+	});
+	it('drops what is no voice, takes the first where the active one is gone, and refuses another shape', () => {
+		expect(readProfileStore({ version: 2, activeId: 'x', voices: [null, { id: 'n' }, voice('a', {})] })).toEqual({ version: 2, activeId: 'a', voices: [voice('a', {})] });
+		for (const bad of [null, 'x', {}, { version: 1, voices: [] }, { version: 2 }]) expect(readProfileStore(bad)).toBeNull();
+	});
+});
+
 describe('usableReadingCount', () => {
 	const ok = { f1: 600, confidence: 'high', reading: 'captured', source: 'measured-user' } as const;
 	const refused = { f1: 90, confidence: 'high', reading: 'provisional', source: 'measured-user', plausibility: 'implausible' } as const;
@@ -116,5 +130,52 @@ describe('usableReadingCount', () => {
 		const f = { a: { ...ok, reading: 'estimated' as const } };
 		expect(hasAnyReadings(f)).toBe(true);
 		expect(usableReadingCount(f)).toBe(0);
+	});
+});
+
+describe('duplicateVoice (N.204 unit j, D1)', () => {
+	const from = {
+		id: 'v1', name: 'Anna', createdAt: '2026-01-01', updatedAt: '2026-06-01', calibratedAt: '2026-03-01',
+		formants: { a: { f1: 700 } }, voiceType: 'soprano', voiceTypeSpecific: 'other', voiceTypeOther: 'spinto',
+		characteristics: { source: 'manual', rangeLow: { step: 'C', octave: 4 } }, intake: { sex: 'female' },
+		readiness: { measured: true }, takes: [{ vowel: 'a' }],
+	} as unknown as StoredVoice;
+
+	it('keeps everything the singer said about her voice, under a new id and name', () => {
+		const copy = duplicateVoice(from, 'Anna, June', from.formants);
+		const { id, name, createdAt, updatedAt, takes: _takes, ...kept } = { ...from };
+		expect(copy).toMatchObject({ ...kept, name: 'Anna, June' });
+		expect(copy.id).not.toBe(id);
+		expect([copy.name, copy.createdAt, copy.updatedAt]).not.toEqual([name, createdAt, updatedAt]);
+		expect(copy.takes).toBeUndefined();
+	});
+
+	it('shares nothing with the voice it was made from', () => {
+		const copy = duplicateVoice(from, 'x', { ...from.formants });
+		copy.characteristics!.rangeLow!.octave = 2;
+		expect(from.characteristics!.rangeLow!.octave).toBe(4);
+	});
+
+	it('dates the readings by when they were sung, for a voice saved before that date had its own field', () => {
+		const { calibratedAt: _c, ...older } = from;
+		expect(duplicateVoice(older as StoredVoice, 'x', from.formants).calibratedAt).toBe('2026-06-01');
+	});
+});
+
+describe('voices in the list (N.204 unit j, D5, D6, D8)', () => {
+	const voices = [{ id: 'a', name: 'Anna' }, { id: 'b', name: 'Anna 2' }, { id: 'c', name: 'Bass' }];
+	it('gives a name another voice has the next free number, and leaves a voice its own name', () => {
+		expect(freeVoiceName('anna ', voices)).toBe('anna 3');
+		expect(freeVoiceName('Tenor', voices)).toBe('Tenor');
+		expect(freeVoiceName('Anna', voices, 'a')).toBe('Anna');
+	});
+	it('stands on the neighbour of a deleted voice', () => {
+		expect(voiceAfterDelete(['a', 'c'], 1)).toBe('c');
+		expect(voiceAfterDelete(['a', 'b'], 2)).toBe('b');
+	});
+	it('gives no calibration date to a voice with no readings', () => {
+		const v = { id: 'a', name: 'A', createdAt: '2026-01-01', updatedAt: '2026-01-01', formants: {} } as StoredVoice;
+		touchVoice(v);
+		expect(v.calibratedAt).toBeUndefined();
 	});
 });

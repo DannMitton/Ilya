@@ -22,7 +22,7 @@
 	}
 	let { language, noticeKey, arg, onpoem, onbar, ondismiss }: Props = $props();
 
-	const partly = $derived(noticeKey === 'upload.banner.wordsPartlyRead' || noticeKey === 'upload.banner.wordsPartlyReadOne');
+	const partly = $derived(noticeKey === 'upload.banner.pageUnread' || noticeKey === 'upload.banner.pagesUnread' || noticeKey === 'upload.banner.wordsPartlyRead' || noticeKey === 'upload.banner.wordsPartlyReadOne');
 
 	/* Desk review (2026-12-21): centred on the window, the card ran under CONTROLS at 1440 px. It is centred on the column it
 	   sits over: MELODY's first page sheet, or failing that the documents' column (right of CONTROLS on a wide screen; the whole
@@ -73,20 +73,27 @@
 		box-sizing: border-box;
 		width: min(34rem, calc(100vw - 2rem));
 		padding: 0.75rem 2.25rem 0.75rem 1rem;
-		background: var(--paper, #fffdf8);
-		color: var(--ink-primary, #2a2622);
-		border: 1px solid var(--lavender, #b9b0d4);
-		border-left: 4px solid var(--lavender-ink, #4d4378);
-		border-radius: 8px;
+		background: #fffdf8;
+		color: var(--ink-primary);
+		border: 1px solid var(--lavender);
+		border-left: 4px solid var(--lavender-ink);
+		border-radius: 12px;
 		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-		font-size: 0.95rem;
+		font-size: var(--text-2); /* the chrome's body size; at 16 the card ran four lines on a phone and climbed under the Loupe */
 		line-height: 1.45;
 	}
 	/* Below 1024 px CONTROLS lowers to a 44 px pull at the screen's foot (Drawer.svelte); the hint sits just above it. */
 	@media (max-width: 1023px) {
 		.wordless-hint {
-			bottom: calc(44px + 0.75rem + env(safe-area-inset-bottom, 0px));
+			bottom: calc(var(--pull-height) + 0.75rem + env(safe-area-inset-bottom, 0px));
 		}
+	}
+	/* This card is the box here: the notice's own squircle (`ScanBanner`) comes off. */
+	.wordless-hint :global(.scan-banner) {
+		margin: 0;
+		padding: 0;
+		border: none;
+		background: none;
 	}
 	.wordless-hint :global(.scan-banner > p) {
 		padding-right: 0;
@@ -101,11 +108,11 @@
 	.wordless-open {
 		font: inherit;
 		font-weight: 600;
-		color: #fff;
-		background: var(--lavender-ink, #4d4378);
+		color: var(--ink-on-jewel);
+		background: var(--lavender-ink);
 		border: none;
-		border-radius: 6px;
-		padding: 0.4rem 0.85rem;
+		border-radius: 999px;
+		padding: 0.5rem 0.75rem;
 		min-height: 2.25rem;
 		cursor: pointer;
 	}
@@ -119,12 +126,12 @@
 		align-items: center;
 		justify-content: center;
 		font: inherit;
-		font-size: 1.1rem;
+		font-size: var(--text-4);
 		line-height: 1;
-		color: var(--ink-tertiary, #777);
+		color: var(--ink-tertiary);
 		background: transparent;
 		border: none;
-		border-radius: 3px;
+		border-radius: 6px;
 		padding: 0;
 		cursor: pointer;
 	}

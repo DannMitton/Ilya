@@ -1,5 +1,5 @@
 /**
- * @ilya/dictionary – Curated FORM glosses (lane 155, step 2)
+ * @ilya/dictionary – Curated FORM glosses
  *
  * Hand-reviewed bilingual page glosses for exact word forms whose dictionary
  * gloss names the wrong word or the wrong part of speech: a spelling shared by
@@ -23,6 +23,9 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['алой', { en: 'crimson, scarlet', fr: 'vermeil, écarlate' }],  // FR: aloe; poems mean scarlet
   ['аль', { en: 'or, perhaps', fr: 'ou bien' }],  // EN: name diminutive; poems mean or
   ['бай', { en: 'hushaby', fr: 'dodo' }],  // Lullaby word, not verb; FR truncated
+  ['баю', { en: 'hushaby', fr: 'dodo' }],  // Lullaby word, not баять "to speak"; as бай
+  ['баюбай', { en: 'hushaby', fr: 'dodo' }],  // баю-бай, as бай (English Wiktionary, бай-бай and its synonyms)
+  ['баюбаю', { en: 'hushaby', fr: 'dodo' }],  // баю-баю, as бай
   ['барки', { en: 'barge', fr: 'barque' }],  // EN kind of; FR sorte de, awkward
   ['бегущая', { en: 'running', fr: 'courant' }],  // EN truncated: to run, to be
   ['бегущих', { en: 'running', fr: 'courant' }],  // EN truncated; participle means running

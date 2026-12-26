@@ -7,14 +7,15 @@
  * nn for his nː (Ilya's default geminate display), and no syllable spaces.
  *
  * The dictionary here is a fixture: each entry copies the real line from
- * data/dictionary.d9b74b4e-{a,b}.json (stress `s`, lemma `l`). The singer
+ * data/dictionary.83709634-{a,b}.json (stress `s`, lemma `l`). The singer
  * supplement is the real file, which carries пшют and the p. 284 examples
  * the dictionary lacks.
  */
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { GraysonEngine, setSingerSupplement, setStressDictionary, transcribeWord } from '../src/index';
+import { GraysonEngine, transcribeWord } from '../src/index';
 import {
   lexicalSoftIndices,
   SH_LEMMAS,
@@ -48,7 +49,7 @@ const FIXTURE: Record<string, { s: number; l: string }> = {
 };
 
 beforeAll(() => {
-  setStressDictionary(FIXTURE);
+  setDictionary(FIXTURE);
   setSingerSupplement(JSON.parse(readFileSync(join(__dirname, '../../../data/singer-supplement.json'), 'utf8')));
 });
 

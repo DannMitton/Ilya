@@ -164,14 +164,14 @@ const readoutOf = (page: Page) => ruler(page).locator('.readout');
 const spellings = (page: Page) => ruler(page).locator('.spell span');
 const faded = (page: Page) => ruler(page).locator('.spell:not(.live)');
 const undo = (page: Page) => ruler(page).locator('.undo');
-/** The Piece band's key line; it is in the page whether or not the drawer shows it. */
-const band = (page: Page) => page.locator('.piece-key span').first();
+/** The KEY receipt's line in INPUT; it is in the page whether or not the drawer shows it. */
+const band = (page: Page) => page.locator('.receipt-key .line');
 /** What the MELODY paper shows, without the ruler that floats over it. */
 const paper = (page: Page) => page.locator('.markup-paper-container .score-page').evaluateAll((pages) => pages.map((p) => p.innerHTML).join(''));
 /** The autosave is debounced; a reload before it lands would read the song before the tap. */
 const SAVED = 2_000;
 
-/** MELODY with the fixture on it, printed in `fifths` sharps (negative for flats), and the Piece band open. */
+/** MELODY with the fixture on it, printed in `fifths` sharps (negative for flats), and the KEY row open. */
 async function openMelody(page: Page, { fifths = 2, lang = 'en' }: { fifths?: number; lang?: 'en' | 'fr' } = {}) {
 	await page.addInitScript((l) => {
 		// Once only, so a reload keeps the language and the song.
@@ -188,15 +188,14 @@ async function openMelody(page: Page, { fifths = 2, lang = 'en' }: { fifths?: nu
 	const clef = page.getByRole('button', { name: lang === 'fr' ? 'Telle qu’écrite' : 'As written', exact: true });
 	await clef.last().click({ timeout: 4_000 }).catch(() => {});
 	await page.waitForTimeout(500);
-	await openPiece(page, lang);
+	await openKeyRow(page);
 }
-async function openPiece(page: Page, lang: 'en' | 'fr' = 'en') {
-	const line = page.locator('.piece-key');
-	if (!(await line.isVisible())) await page.getByRole('button', { name: lang === 'fr' ? /^pièce/i : /^piece/i }).first().click();
-	await expect(line).toBeVisible();
+/** The KEY row stands in INPUT, which never closes; on a phone the drawer must be raised first. */
+async function openKeyRow(page: Page) {
+	await expect(page.locator('.receipt-key')).toBeVisible();
 }
 async function openRuler(page: Page) {
-	await page.locator('.piece-key-pill').click();
+	await page.locator('.receipt-key .receipt-btn').click();
 	await expect(ruler(page)).toBeVisible({ timeout: 15_000 });
 	await expect(node(page, 0)).toBeVisible();
 }
@@ -206,7 +205,7 @@ async function reloaded(page: Page, lang: 'en' | 'fr' = 'en') {
 	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
 	await page.locator('#tab-markup').click();
 	await expect(page.locator('.markup-paper-container .score-page').first()).toBeVisible({ timeout: 20_000 });
-	await openPiece(page, lang);
+	await openKeyRow(page);
 }
 async function centreOf(page: Page, semitones: number) {
 	const box = (await node(page, semitones).boundingBox())!;
@@ -275,9 +274,9 @@ test.describe('the Transposition ruler (desktop)', () => {
 		await expect(ruler(page)).toBeVisible();
 		await tapPaper(page);
 		await expect(ruler(page)).toHaveCount(0);
-		await expect(band(page)).toHaveText('Key: C major, transposed');
+		await expect(band(page)).toHaveText('C major transposed');
 		await reloaded(page);
-		await expect(band(page)).toHaveText('Key: C major, transposed');
+		await expect(band(page)).toHaveText('C major transposed');
 		await page.locator('#tab-insights').click();
 		await expect(page.locator('.insights-container').getByText('Transposed down a whole tone from D major', { exact: false }).first()).toBeVisible({ timeout: 20_000 });
 	});
@@ -287,10 +286,10 @@ test.describe('the Transposition ruler (desktop)', () => {
 		await openRuler(page);
 		const before = await paper(page);
 		await node(page, -2).click();
-		await expect(band(page)).toHaveText('Key: C major, transposed');
+		await expect(band(page)).toHaveText('C major transposed');
 		expect(await paper(page)).not.toBe(before);
 		await undo(page).click();
-		await expect(band(page)).toHaveText('Key: D major, as printed');
+		await expect(band(page)).toHaveText('D major printed');
 		await expect(node(page, 0)).toBeChecked();
 		await expect(undo(page)).toHaveCount(0);
 		expect(await paper(page)).toBe(before);
@@ -298,15 +297,15 @@ test.describe('the Transposition ruler (desktop)', () => {
 		await node(page, -2).click();
 		await node(page, 2).click();
 		await undo(page).click();
-		await expect(band(page)).toHaveText('Key: C major, transposed');
+		await expect(band(page)).toHaveText('C major transposed');
 		await expect(node(page, -2)).toBeChecked();
 		await node(page, 2).click();
 		await undo(page).click();
 		await page.keyboard.press('Escape');
 		await expect(ruler(page)).toHaveCount(0);
 		await reloaded(page);
-		await expect(band(page)).toHaveText('Key: C major, transposed');
-		await openPieceAsPrintedThenTry(page);
+		await expect(band(page)).toHaveText('C major transposed');
+		await asPrintedThenTry(page);
 		await expect(undo(page)).toHaveCount(0);
 	});
 
@@ -315,14 +314,14 @@ test.describe('the Transposition ruler (desktop)', () => {
 		await openRuler(page);
 		await node(page, -5).click();
 		await node(page, 0).click();
-		await expect(band(page)).toHaveText('Key: D major, as printed');
+		await expect(band(page)).toHaveText('D major printed');
 		await node(page, -5).click();
 		await page.keyboard.press('Escape');
 		await page.locator('#tab-insights').click();
 		await page.locator('#tab-markup').click();
 		await expect(ruler(page)).toHaveCount(0);
-		await openPiece(page);
-		await expect(band(page)).toHaveText('Key: A major, transposed');
+		await openKeyRow(page);
+		await expect(band(page)).toHaveText('A major transposed');
 	});
 
 	test('the faded spelling swaps the paper, the readout, and the band, and back; the choice survives a reload', async ({ page }) => {
@@ -336,8 +335,8 @@ test.describe('the Transposition ruler (desktop)', () => {
 		await faded(page).click();
 		await expect(band(page)).not.toHaveText(first);
 		const second = (await band(page).innerText()).trim();
-		expect([first, second].sort()).toEqual(['Key: C sharp major, transposed', 'Key: D flat major, transposed']);
-		await expect(readoutOf(page)).toContainText(second.replace('Key: ', '').replace(', transposed', ''));
+		expect([first, second].sort()).toEqual(['C sharp major transposed', 'D flat major transposed']);
+		await expect(readoutOf(page)).toContainText(second.replace(' transposed', ''));
 		expect(await paper(page)).not.toBe(firstPaper);
 		await faded(page).click();
 		await expect(band(page)).toHaveText(first);
@@ -348,27 +347,27 @@ test.describe('the Transposition ruler (desktop)', () => {
 
 	test('five sharps: node zero carries both spellings, swaps both ways, and the twin survives a reload', async ({ page }) => {
 		await openMelody(page, { fifths: 5 });
-		await expect(band(page)).toHaveText('Key: B major, as printed');
+		await expect(band(page)).toHaveText('B major printed');
 		await openRuler(page);
 		await expect(node(page, 0)).toBeChecked();
 		expect(await spellings(page).allInnerTexts()).toEqual(['C♭', 'B']);
 		await faded(page).click();
-		await expect(band(page)).toHaveText('Key: C flat major, transposed');
+		await expect(band(page)).toHaveText('C flat major transposed');
 		await page.keyboard.press('Escape');
 		await reloaded(page);
-		await expect(band(page)).toHaveText('Key: C flat major, transposed');
+		await expect(band(page)).toHaveText('C flat major transposed');
 		// Transposed, the band offers only "As printed"; the ruler on a stored key is the INSIGHTS test below.
-		await page.locator('.piece-key-pill').click();
-		await expect(band(page)).toHaveText('Key: B major, as printed');
+		await page.locator('.receipt-key .receipt-btn').click();
+		await expect(band(page)).toHaveText('B major printed');
 		await openRuler(page);
 		await faded(page).click();
-		await expect(band(page)).toHaveText('Key: C flat major, transposed');
+		await expect(band(page)).toHaveText('C flat major transposed');
 		await faded(page).click();
-		await expect(band(page)).toHaveText('Key: B major, as printed');
+		await expect(band(page)).toHaveText('B major printed');
 		// From elsewhere, node zero is the print.
 		await node(page, -2).click();
 		await node(page, 0).click();
-		await expect(band(page)).toHaveText('Key: B major, as printed');
+		await expect(band(page)).toHaveText('B major printed');
 	});
 
 	test('French: the pair prints in words and sits inside the card at -1 and at both ends', async ({ page }) => {
@@ -415,9 +414,9 @@ test.describe('the Transposition ruler (desktop)', () => {
 		await expect(readoutOf(page)).toContainText('Down a whole tone · C major');
 		await page.waitForTimeout(500);
 		expect(await redraws()).toBe(0);
-		await expect(band(page)).toHaveText('Key: D major, as printed');
+		await expect(band(page)).toHaveText('D major printed');
 		await page.mouse.up();
-		await expect(band(page)).toHaveText('Key: C major, transposed');
+		await expect(band(page)).toHaveText('C major transposed');
 		await page.waitForTimeout(1_500);
 		expect(await redraws()).toBe(1);
 		await expect(ruler(page)).toBeVisible();
@@ -453,18 +452,18 @@ test.describe('the Transposition ruler (desktop)', () => {
 		// The next real tap outside still closes it.
 		await tapPaper(page);
 		await expect(ruler(page)).toHaveCount(0);
-		await expect(band(page)).toHaveText('Key: F major, transposed');
+		await expect(band(page)).toHaveText('F major transposed');
 	});
 
 	test('keyboard only: arrows walk thirteen nodes and commit, Tab reaches the faded spelling, Escape closes', async ({ page }) => {
 		await openMelody(page);
-		await page.locator('.piece-key-pill').focus();
+		await page.locator('.receipt-key .receipt-btn').focus();
 		await page.keyboard.press('Enter');
 		await expect(node(page, 0)).toBeFocused({ timeout: 15_000 });
 		await page.keyboard.press('ArrowLeft');
 		await page.keyboard.press('ArrowLeft');
 		await expect(node(page, -2)).toBeFocused();
-		await expect(band(page)).toHaveText('Key: C major, transposed');
+		await expect(band(page)).toHaveText('C major transposed');
 		const walked: number[] = [];
 		for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowLeft');
 		await expect(node(page, -6)).toBeFocused();
@@ -532,9 +531,9 @@ test.describe('the Transposition ruler (desktop)', () => {
 });
 
 /** From a transposed band: "As printed", then "Try another key". */
-async function openPieceAsPrintedThenTry(page: Page) {
-	await page.locator('.piece-key-pill').click();
-	await expect(band(page)).toHaveText('Key: D major, as printed');
+async function asPrintedThenTry(page: Page) {
+	await page.locator('.receipt-key .receipt-btn').click();
+	await expect(band(page)).toHaveText('D major printed');
 	await openRuler(page);
 }
 
@@ -542,16 +541,16 @@ test.describe('from a key line to the analysis in that key (desktop)', () => {
 	test.use({ viewport: { width: 1440, height: 1300 } });
 	test.setTimeout(120_000);
 
-	/* The only route that opens the ruler on a song already transposed: the Piece band offers "As printed" alone then. The ruler
+	/* The only route that opens the ruler on a song already transposed: the KEY row offers "As printed" alone then. The ruler
 	   opens on the stored key before it commits the asked one, so Undo shows the opening: the stored twin, live. */
 	test('the ruler opens on a stored twin with that spelling live', async ({ page }) => {
 		await openInsights(page, 'BASS_B2', 'desktop', 5);
 		await page.locator('#tab-markup').click();
 		await page.getByRole('button', { name: 'As written', exact: true }).last().click({ timeout: 4_000 }).catch(() => {});
-		await openPiece(page);
+		await openKeyRow(page);
 		await openRuler(page);
 		await faded(page).click();
-		await expect(band(page)).toHaveText('Key: C flat major, transposed');
+		await expect(band(page)).toHaveText('C flat major transposed');
 		await page.keyboard.press('Escape');
 		await page.locator('#tab-insights').click();
 		await page.locator('.insights-container .block-conclusion .try-key').first().click();
@@ -559,7 +558,7 @@ test.describe('from a key line to the analysis in that key (desktop)', () => {
 		await undo(page).click();
 		await expect(node(page, 0)).toBeChecked();
 		await expect(ruler(page).locator('.spell.live')).toHaveText('C♭');
-		await expect(band(page)).toHaveText('Key: C flat major, transposed');
+		await expect(band(page)).toHaveText('C flat major transposed');
 	});
 
 	test('"Try this key" commits it with Undo showing; Undo leaves INSIGHTS as it was, and leaving MELODY keeps the key', async ({ page }) => {
@@ -567,14 +566,14 @@ test.describe('from a key line to the analysis in that key (desktop)', () => {
 		const sheet = page.locator('.insights-container .paper-page').first();
 		const chip = page.locator('.insights-container .block-conclusion .try-key').first();
 		const before = await sheet.innerText();
-		await openPiece(page);
+		await openKeyRow(page);
 		// The chip: MELODY comes forward with the ruler open, the key already the song's.
 		await chip.click();
 		await expect(undo(page)).toBeVisible({ timeout: 15_000 });
-		await expect(page.locator('.piece-key span').first()).toContainText('transposed');
+		await expect(page.locator('.receipt-key .line')).toContainText('transposed');
 		await expect(ruler(page).getByRole('radio', { checked: true })).not.toHaveAttribute('data-semitones', '0');
 		await undo(page).click();
-		await expect(page.locator('.piece-key span').first()).toContainText('as printed');
+		await expect(page.locator('.receipt-key .line')).toContainText('printed');
 		await page.locator('#tab-insights').click();
 		await expect(page.locator('.insights-container .block-conclusion').first()).toBeVisible();
 		await page.waitForTimeout(1_500);
@@ -699,8 +698,8 @@ test.describe('the Transposition ruler, docked (390 px, touch)', () => {
 		expect(await window7(page)).toEqual(span(-4));
 	});
 
-	/* THE FRENCH DOCK ON A PRINT WITH NO SHARPS OR FLATS, where both ends are pairs. The route is the Piece band in the drawer:
-	   drawer pull, PIÈCE, "Essayer une autre tonalité". (`openDock` goes through INSIGHTS, in English.) */
+	/* THE FRENCH DOCK ON A PRINT WITH NO SHARPS OR FLATS, where both ends are pairs. The route is the KEY row in the drawer:
+	   drawer pull, the ARMURE or TONALITÉ row, "Essayer une autre tonalité". (`openDock` goes through INSIGHTS, in English.) */
 	async function openFrenchDock(page: Page) {
 		await page.addInitScript(() => localStorage.setItem('ilya:language', 'fr'));
 		await page.goto('/');
@@ -711,8 +710,8 @@ test.describe('the Transposition ruler, docked (390 px, touch)', () => {
 		await page.waitForTimeout(1_000);
 		await page.locator('.drawer-pull').tap();
 		await page.waitForTimeout(700);
-		await openPiece(page, 'fr');
-		await page.locator('.piece-key-pill').tap();
+		await openKeyRow(page);
+		await page.locator('.receipt-key .receipt-btn').tap();
 		await expect(node(page, 0)).toBeChecked({ timeout: 15_000 });
 	}
 	/** Arrows from the selected node to `end`, then the slide's 0.2 s, which the spelling pair does not wait for. */

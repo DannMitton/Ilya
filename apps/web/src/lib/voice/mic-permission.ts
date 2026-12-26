@@ -1,5 +1,5 @@
 /**
- * THE MICROPHONE'S PERMISSION, AS THE PAGE CAN READ IT (lane 117, brief `brief-code-microphone-step_r2_2026-12-08.md` step 3).
+ * THE MICROPHONE'S PERMISSION, AS THE PAGE CAN READ IT.
  *
  * One answer, five states:
  *   - `pending`: not yet answered. The start state, and the only state on the server. The line that announces the browser's prompt shows
@@ -10,10 +10,10 @@
  * The query knows nothing of an operating system's own dialogue (macOS asks the first time a browser uses the microphone), so the line
  * cannot promise one prompt; it says what the page knows.
  *
- * THE STUB: under `?capture=stub` (development server only, `chart/stub-switch.ts`) the answer is `granted`, so the browser tests that use the
+ * THE STUB: under `?capture=stub` (development server only, `capture-session.ts`) the answer is `granted`, so the browser tests that use the
  * stub see the screens as a granted singer does, and need no edit.
  */
-import { captureStubOn } from './chart/stub-switch';
+import { captureStubOn } from './capture-session';
 
 export type MicPermission = 'pending' | 'granted' | 'prompt' | 'denied' | 'unknown';
 
@@ -40,13 +40,6 @@ async function queryStatus(env: MicPermissionEnv): Promise<PermissionStatus | nu
 	} catch {
 		return null;
 	}
-}
-
-/** Reads the permission once. Never `pending`: that is the caller's state until this settles. */
-export async function readMicPermission(env: MicPermissionEnv = browserEnv()): Promise<Exclude<MicPermission, 'pending'>> {
-	if (env.stub ?? captureStubOn()) return 'granted';
-	const status = await queryStatus(env);
-	return status ? (status.state as 'granted' | 'prompt' | 'denied') : 'unknown';
 }
 
 /**

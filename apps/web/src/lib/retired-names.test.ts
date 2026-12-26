@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { stringKeys, t } from './i18n';
-import { CONCEPTS, type RetiredWord, type Surface } from './names';
+import { CONCEPTS, type RetiredWord, type WordSurface } from './names';
 
 /**
  * THE RETIRED NAMES LEAVE EVERYTHING A SINGER READS, AND THE CONTRIBUTORS' LEGEND.
@@ -28,7 +28,7 @@ import { CONCEPTS, type RetiredWord, type Surface } from './names';
  * constant, adds the `guide` surface, and reads every pattern.
  *
  * The ratified Guide passages this file once pinned now live in
- * `insights/ratified-lines.test.ts`, with the Guide pins already there.
+ * `approval/ratified-lines.test.ts`, with the Guide pins already there.
  *
  * METHOD for a Svelte component: read it as source (as `french-italics.test.ts`
  * and `i18n.test.ts` do; rendering is not how this tree tests prose), strip
@@ -79,14 +79,14 @@ interface Pattern {
 	source: string;
 	language: Lang;
 	kind: RetiredWord['kind'];
-	surfaces?: readonly Surface[];
+	surfaces?: readonly WordSurface[];
 }
 
 const PATTERNS: Pattern[] = CONCEPTS.flatMap((c) =>
 	c.retired.map((r) => ({ conceptId: c.id, re: new RegExp(r.pattern, 'u'), source: r.pattern, language: r.language, kind: r.kind, surfaces: r.surfaces })),
 );
 
-const readsOn = (p: Pattern, surface: Surface) => !p.surfaces || p.surfaces.includes(surface);
+const readsOn = (p: Pattern, surface: WordSurface) => !p.surfaces || p.surfaces.includes(surface);
 
 /** The patterns among `patterns` that match `text`, as `conceptId: pattern`. */
 function retiredIn(text: string, patterns: readonly Pattern[]): string[] {

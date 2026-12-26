@@ -41,10 +41,23 @@ export interface PageOrientation {
 	quarterTurns: 0 | 1 | 2 | 3;
 	/** The staff lines that voted on the direction; 0 where the page was left as it came. */
 	staffLines: number;
+	/** How many staves those lines make: five in a row, evenly spaced (`stavesOf`). An ornamental frame or a title makes none. */
+	staves: number;
 }
 
+/** A page of music has at least this many whole staves on it, or this many staff lines where a bent page hides which five belong together. */
+const MUSIC_STAVES = 3;
+const MUSIC_LINES = 35;
+
+/**
+ * True where the page is music for certain. A cover or a page of verse is not, though its rules and its ornaments can pass for staff lines.
+ * Measured 2026-12-25 on 25 open photographs put into PDFs and on pages of open scans, each turned the four ways: every page of music that
+ * would be turned passes, and a cover with an ornamental frame showed 2 staves and 25 lines at most where it would be turned.
+ */
+export const showsMusic = (page: PageOrientation): boolean => page.staves >= MUSIC_STAVES || page.staffLines >= MUSIC_LINES;
+
 /** The identity: a page left as it came. */
-export const AS_IT_CAME: PageOrientation = { quarterTurns: 0, staffLines: 0 };
+export const AS_IT_CAME: PageOrientation = { quarterTurns: 0, staffLines: 0, staves: 0 };
 
 /** The long side of the working copy, in pixels. The thresholds below are in its pixels. */
 const WORKING_SIDE = 1000;
@@ -107,7 +120,7 @@ export function detectPageOrientation(rgba: Uint8ClampedArray, width: number, he
 		: { ink, width: grey.width, height: grey.height };
 	const tilt = sideways ? upright.degrees : level.degrees;
 	const thin = sideways ? transpose(down, grey.width, grey.height) : across;
-	const { lead, lines, clefsAtLead } = startLead(frame.ink, thin, frame.width, frame.height, tilt);
+	const { lead, lines, clefsAtLead, staves } = startLead(frame.ink, thin, frame.width, frame.height, tilt);
 	if (lines < MIN_STAFF_LINES) return AS_IT_CAME;
 
 	let quarterTurns: PageOrientation['quarterTurns'];
@@ -120,7 +133,7 @@ export function detectPageOrientation(rgba: Uint8ClampedArray, width: number, he
 		// Turned over only on the evidence of clefs at the far end, so a page with no clear start stays as it came.
 		quarterTurns = lead < -FLIP_MARGIN && clefsAtLead >= CLEF_SHARE ? 2 : 0;
 	}
-	return { quarterTurns, staffLines: lines };
+	return { quarterTurns, staffLines: lines, staves };
 }
 
 /** The page averaged down to about `WORKING_SIDE` on its long side, by whole blocks. */
@@ -232,7 +245,7 @@ function startLead(
 	width: number,
 	height: number,
 	tilt: number
-): { lead: number; lines: number; clefsAtLead: number } {
+): { lead: number; lines: number; clefsAtLead: number; staves: number } {
 	const t = Math.tan((tilt * Math.PI) / 180);
 	const xs: number[] = [];
 	const rs: number[] = [];
@@ -246,7 +259,7 @@ function startLead(
 			if (r < low) low = r;
 		}
 	}
-	if (xs.length === 0) return { lead: 0, lines: 0, clefsAtLead: 0 };
+	if (xs.length === 0) return { lead: 0, lines: 0, clefsAtLead: 0, staves: 0 };
 	let high = 0;
 	for (let i = 0; i < rs.length; i++) {
 		rs[i] -= low;
@@ -276,7 +289,7 @@ function startLead(
 	const gapAllowed = Math.max(3, Math.floor(width / 40));
 	let start = 0;
 	let end = 0;
-	let lines = 0;
+	const rows: number[] = [];
 	let clefAtStart = 0;
 	let clefAtEnd = 0;
 	const present = new Uint8Array(width);
@@ -296,7 +309,7 @@ function startLead(
 			if (last - from > best.length) best = { length: last - from, from, to: last };
 		}
 		if (best.length < width * LINE_SPAN) continue;
-		lines++;
+		rows.push(p);
 		const w = Math.max(4, Math.floor(END_SHARE * best.length));
 		const a = inkNear(ink, thin, width, height, p + low, t, best.from + 1, best.from + w);
 		const b = inkNear(ink, thin, width, height, p + low, t, best.to - w, best.to - 1);
@@ -309,7 +322,26 @@ function startLead(
 	const total = start + end;
 	const lead = total === 0 ? 0 : (start - end) / total;
 	const clefs = lead < 0 ? clefAtEnd : clefAtStart;
-	return { lead, lines, clefsAtLead: lines === 0 ? 0 : clefs / lines };
+	const lines = rows.length;
+	return { lead, lines, clefsAtLead: lines === 0 ? 0 : clefs / lines, staves: stavesOf(rows) };
+}
+
+/** Staff lines stand this many working pixels apart at least and at most, and a staff's four spaces differ by no more than `UNEVEN`. */
+const LEAST_SPACE = 3;
+const MOST_SPACE = 16;
+const UNEVEN = 2;
+
+/** The staves among the voting lines, given by their rows from the top down: five in a row with four even spaces between them. */
+export function stavesOf(rows: readonly number[]): number {
+	let staves = 0;
+	for (let i = 0; i + 4 < rows.length; ) {
+		const spaces = [1, 2, 3, 4].map((k) => rows[i + k] - rows[i + k - 1]);
+		const [least, most] = [Math.min(...spaces), Math.max(...spaces)];
+		const staff = least >= LEAST_SPACE && most <= MOST_SPACE && most - least <= UNEVEN;
+		if (staff) staves++;
+		i += staff ? 5 : 1;
+	}
+	return staves;
 }
 
 /** The ink that is not staff line within `LINE_BAND` rows of the line, over columns [from, to). */

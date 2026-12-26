@@ -5,12 +5,13 @@
  * outside the roots shows [x], it widened to every ⟨гк⟩. The stress entries are a fixture (the real dictionary's values for these
  * words); the endings are the engine's, whose stage profile keeps the к of -кий hard («мягкий» is [xk], not Grayson's [xʲkʲ]).
  */
+import { setDictionary } from '@ilya/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, transcribeWord } from '../src/index';
+import { transcribeWord } from '../src/index';
 import { lexicalGchIndex, lexicalGkIndex } from '../src/lexical-gk';
 
 beforeAll(() => {
-  setStressDictionary({
+  setDictionary({
     'мягкий': { s: 0, l: 'мягкий' },
     'мягкая': { s: 0, l: 'мягкий' },
     'мягко': { s: 0, l: 'мягко' },

@@ -1,0 +1,7 @@
+type G = { tap188?: (row: Blob, words: unknown[]) => Promise<void>; cache188?: Record<string, unknown[]> };
+const g = globalThis as unknown as G;
+const key = async (b: Blob) => { const h = new Uint8Array(await crypto.subtle.digest('SHA-1', await b.arrayBuffer())); return [...h].map((x) => x.toString(16).padStart(2, '0')).join(''); };
+export const setTap = (t: G['tap188']) => { g.tap188 = t; };
+export const setCache = (c: Record<string, unknown[]>) => { g.cache188 = c; };
+export const getCache = () => g.cache188 ?? {};
+export const tapped = <T extends unknown[]>(f: (row: Blob) => Promise<T>) => async (row: Blob) => { const c = (g.cache188 ??= {}); const k = await key(row); const w = ((c[k] as T) ?? (c[k] = await f(row))) as T; await g.tap188?.(row, w); return structuredClone(w); };

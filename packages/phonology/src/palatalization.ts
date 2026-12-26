@@ -3,8 +3,10 @@
  * pp. 193, 206 to 211, 249 to 250; Derwing and Priestly 1980, pp. 76 to 87).
  *
  * Row 175 step 1 (brief r2, 2026-11-02). One function decides, for every
- * consonant of a word, whether it is soft and WHY. The log, the comments, and
- * the IPA all read this map; nothing re-derives softness from the IPA string.
+ * consonant of a word, whether it is soft and WHY. The IPA and the notes on
+ * each letter read this map. The vowel beside a consonant asks two things more
+ * (`transcribe.ts`, `isSoftBefore` and `isSoftAfter`): a cluster's own IPA,
+ * because the map is by letter, and the letter that writes the vowel.
  *
  * The rules Ilya implements, and nothing else:
  *
@@ -51,6 +53,8 @@
  * `adjectival-stage-hard`.
  */
 
+import type { PlacedLogEntry } from './log-entry';
+import { MODERN_VOWEL_LETTERS } from '@ilya/dictionary';
 import { prefixBoundary, type PrefixBoundary } from './prefix-boundary';
 
 export type PalReason =
@@ -135,18 +139,21 @@ export interface PalInput {
   velarAdjectivalHard?: ReadonlySet<number>;
 }
 
-const VOWELS = new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я']);
+const VOWELS: ReadonlySet<string> = new Set(MODERN_VOWEL_LETTERS);
 const CONSONANTS = new Set(['б', 'в', 'г', 'д', 'ж', 'з', 'й', 'к', 'л', 'м', 'н', 'п', 'р', 'с', 'т', 'ф', 'х', 'ц', 'ч', 'ш', 'щ']);
-const ALWAYS_SOFT = new Set(['ч', 'щ', 'й']);
-const ALWAYS_HARD = new Set(['ж', 'ш', 'ц']);
-const INDICATORS = new Set(['е', 'ё', 'и', 'ю', 'я']);
-const IOTATED = new Set(['е', 'ё', 'ю', 'я']);
+export const ALWAYS_SOFT: ReadonlySet<string> = new Set(['ч', 'щ', 'й']);
+/** Never soft (Grayson p. 206); е and и after them are sung [ɨ] where unstressed (pp. 102-103). */
+export const ALWAYS_HARD: ReadonlySet<string> = new Set(['ж', 'ш', 'ц']);
+/** The letters that soften the consonant before them (Grayson p. 206). */
+export const INDICATORS: ReadonlySet<string> = new Set(['е', 'ё', 'и', 'ю', 'я']);
+/** The letters that say [j] with their vowel at a word's start and after a vowel, ь, or ъ. */
+export const IOTATED: ReadonlySet<string> = new Set(['е', 'ё', 'ю', 'я']);
 const VELARS = new Set(['к', 'г', 'х']);
 /** Labials of Grayson p. 209 rule 5, plus м (D&P 1980, pp. 76, 78; Grayson pp. 211, 250). */
 const LABIALS = new Set(['б', 'п', 'в', 'ф', 'м']);
 /**
  * Triggers of the н rule (the engine's dental set since before row 175): NOT ESTABLISHED that Grayson counts ц
- * so. ч and щ were added in row 175 step 4 (desk default): D&P 1980, p. 81 кончать; Grayson p. 209 silent. It is
+ * so (`docs/open-questions.md`). ч and щ were added in row 175 step 4 (desk default): D&P 1980, p. 81 кончать; Grayson p. 209 silent. It is
  * the authority row 175 already uses for ч as a dental trigger.
  */
 const N_TRIGGERS = new Set(['т', 'д', 'с', 'з', 'н', 'ц', 'ч', 'щ']);
@@ -259,17 +266,14 @@ export function computePalatalization(input: PalInput): PalMap {
       if (cls.has(nx)) reason = 'regressive-homorganic';
       else if (LABIALS.has(c) && LABIAL_FULL_CLUSTER.has(nx)) reason = 'regressive-full-cluster';
       else { soft = false; reason = VELARS.has(c) ? 'blocked-velar' : 'blocked-labial'; }
-    } else if (c === 'т' || c === 'д' || c === 'с' || c === 'з') {
+    } else { // т, д, с, з: every other consonant was decided in pass 1 or by a branch before this one
       reason = DP_DIFFERS.has(nx) ? 'regressive-dental-dp-differs' : 'regressive-dental';
-    } else {
-      soft = false;
-      reason = 'no-soft-follower';
     }
     // The prefix boundary (p. 249): not crossed, unless the same consonant stands on both sides.
     // A dental before a soft dental crosses it too: отсюда /ɑtʲ ˈsʲu dɑ/, подсевать (p. 238), отзимовать (p. 221); Dann 2026-12-18.
     if (soft && boundary && boundary.end === i && boundary.kind !== 'vzs' && c !== nx && !('тдсз'.includes(c) && 'тдсз'.includes(nx) && !'чщ'.includes(chars[i + 2] ?? ''))) {
       if (boundary.kind === 'look-alike') {
-        put(i, true, 'look-alike-root', { look: boundary.look, root: boundary.root });
+        put(i, true, 'look-alike-root', { look: boundary.prefix, root: boundary.root });
       } else {
         put(i, false, 'boundary-prefix');
       }
@@ -285,14 +289,6 @@ export function softAt(map: PalMap, i: number): boolean {
   return map.get(i)?.soft ?? false;
 }
 
-/** The fields of a transcription-log consonant entry that `annotatePalatalization` fills. */
-interface LogEntryLike {
-  char: string;
-  ipa: string;
-  position?: number;
-  features: Record<string, any>;
-}
-
 /**
  * Fill `trigger`, `baseIpa`, and (for look-alike roots) `word`, `look`, `root`
  * on the consonant entries of a word's log, so that the comment can name the
@@ -301,13 +297,13 @@ interface LogEntryLike {
  * regressive reason or a limit that held.
  */
 export function annotatePalatalization(
-  log: LogEntryLike[],
+  log: PlacedLogEntry[],
   word: string,
   map: PalMap,
   baseOf: (ch: string) => string,
 ): void {
   const chars = [...word];
-  const byPos = new Map<number, LogEntryLike>();
+  const byPos = new Map<number, PlacedLogEntry>();
   for (const e of log) if (e.features?.type === 'consonant' && e.position !== undefined) byPos.set(e.position, e);
   for (const e of byPos.values()) {
     const pos = e.position as number;
@@ -321,7 +317,7 @@ export function annotatePalatalization(
     ) {
       const next = byPos.get(pos + 1);
       if (next) e.features.trigger = next.ipa;
-      // Lane 166: the next consonant merged into a cluster entry (ться: [tːs]) has no sound of its own to name, so the card names its letters.
+      // The next consonant merged into a cluster entry (ться: [tːs]) has no sound of its own to name, so the card names its letters.
       else if (chars[pos + 1]) e.features.triggerLetter = chars[pos + 1] + (chars[pos + 2] === 'ь' ? 'ь' : '');
     }
     if (pal.reason === 'look-alike-root') {

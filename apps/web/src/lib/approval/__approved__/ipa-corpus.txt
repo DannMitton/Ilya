@@ -24,11 +24,11 @@ Dictionary entries loaded: 943106
 Передо мной явилась ты,
   → pʲi rʲɪ dɑ ˈmnoj ji ˈvʲi ɫɑsʲ ˈtɨ
 Как мимолетное виденье,
-  ˈkɑk mʲi mɑ ˈlʲot nʌ jɪ ˈvʲi dʲi ɲjɪ
+  ˈkɑk mʲi mɑ ˈlʲot nʌ jɪ vʲi ˈdʲe ɲjɪ
 Как гений чистой красоты.
   ˈkɑɡ ˈɡʲe ɲij ˈtʃʲis tʌj krʌ sɑ ˈtɨ
 В томленьях грусти безнадежной,
-  → ftom lʲe ɲjɑɣ ˈɡrusʲ tʲi bʲɪz nɑ ˈdʲoʒ nʌj
+  → ftɑm ˈlʲe ɲjɪɣ ˈɡrusʲ tʲi bʲɪz nɑ ˈdʲoʒ nʌj
 В тревогах шумной суеты,
   → fʲtʲrʲɪ ˈvo ɡɑx ˈʃum nʌj su jɪ ˈtɨ
 Звучал мне долго голос нежный
@@ -48,11 +48,11 @@ Dictionary entries loaded: 943106
 Играют волны, ветер свищет,
   iɡ ˈrɑ jut ˈvoɫ nɨ ˈvʲe tʲɪr ˈsʲvʲi ʃʲʃʲɪt
 И мачта гнется и скрыпит...
-  i ˈmɑtʃʲ tɑ ˈɡɲo tːsʌ i skrɨ pʲit
+  i ˈmɑtʃʲ tɑ ˈɡɲo tːsʌ i skrɨ ˈpʲit
 Увы, он счастия не ищет
-  u ˈvɨ ˈon ʃʲʃʲɑsʲ tʲi jɑ → ɲɪ ˈi ʃʲʃʲɪt
+  u ˈvɨ ˈon ˈʃʲʃʲɑsʲ tʲi jɪ → ɲɪ ˈi ʃʲʃʲɪt
 И не от счастия бежит!
-  i → → ɲɪ ɑt ʃʲʃʲɑsʲ tʲi jɑ bʲɪ ˈʒɨt
+  i → → ɲɪ ɑt ˈʃʲʃʲɑsʲ tʲi jɪ bʲɪ ˈʒɨt
 Под ним струя светлей лазури,
   → pɑd ˈɲim stru ˈjɑ sʲvʲitʲ ˈlʲej ɫɑ ˈzu rʲi
 Над ним луч солнца золотой...
@@ -88,7 +88,7 @@ Dictionary entries loaded: 943106
 Трели соловья,
   ˈtʲrʲe lʲi sʌ ɫɑ ˈvʲjɑ
 Серебро и колыханье
-  sʲi rʲɪb ˈro i ko ɫɨ xɑ ɲjɛ
+  sʲi rʲɪb ˈro i kʌ ɫɨ ˈxɑ ɲjɪ
 Сонного ручья,
   ˈson nʌ vʌ ru ˈtʃʲjɑ
 

@@ -39,7 +39,7 @@ export function groupIntoVerses(lines: LineData[]): LineData[][] {
 }
 
 /**
- * Which view TEXT opens in on the non-desk layout (lane 148 fix 2; Dann 2026-12-14). A phone held upright opens in the
+ * Which view TEXT opens in on the non-desk layout (Dann 2026-12-14). A phone held upright opens in the
  * reading view once there is text; with no text it stays on the page, whose empty state says what to do (the reading
  * view is not drawn then). Every other layout opens on the page, as before.
  */
@@ -47,7 +47,7 @@ export function readingViewDefault(phonePortrait: boolean, hasText: boolean): 'p
 	return phonePortrait && hasText ? 'aid' : 'page';
 }
 
-/** The singer's own choice of view on a phone held upright, kept across visits (lane 158; Dann 2026-12-15). */
+/** The singer's own choice of view on a phone held upright, kept across visits (Dann 2026-12-15). */
 export const READING_VIEW_KEY = 'ilya:readingView';
 
 /** A stored choice, or null for anything else (nothing stored, an old or damaged value). */
@@ -56,7 +56,7 @@ export function storedReadingView(stored: string | null): 'page' | 'aid' | null 
 }
 
 /**
- * Which view TEXT shows on the non-desk layout (lane 158). With no text, the page. On a phone held upright, the singer's
+ * Which view TEXT shows on the non-desk layout. With no text, the page. On a phone held upright, the singer's
  * remembered choice, else the reading view. Anywhere else (a phone turned sideways, a tablet), the choice made since the
  * device last turned, else the page: turning a phone sideways shows the formatted page, as the reading view's notice says,
  * and turning it back upright returns to the remembered choice.

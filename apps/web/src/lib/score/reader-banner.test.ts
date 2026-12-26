@@ -12,18 +12,13 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
-import { MusicXmlScoreParser, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
-import { ingestScoreFile, readerNoticeKey, scanNotice, type IngestDeps } from '$lib/score/ingestion/ingest';
+import { ingestScoreFile, otherLinesKey, readerNoticeKey, scanNotice, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte';
 import { t } from '$lib/i18n';
+import { musicxmlParser } from './ingestion/parse-score.support';
 
 const xml = readFileSync(fileURLToPath(new URL('./ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const inert: ScoreReader = { convert: async () => { throw new Error('not reached'); }, dispose: () => {} };
 const deps: IngestDeps = { scoreReader: inert, musicxmlParser };
 const originOf = async (text: string) => {
@@ -44,19 +39,33 @@ describe('the reader banner is earned by a scan and by nothing else', () => {
 	});
 });
 
+describe('a score that prints German over the Russian (row 227)', () => {
+	const plainXml = xml.replace(/<lyric name="verse" number="2">[\s\S]*?<\/lyric>/g, ''); // without the fixture's own line of IPA
+	const both = plainXml.replace(/<lyric\b[\s\S]*?<\/lyric>/g, (l) => l.replace(/<text>[^<]*/g, '<text>schmetterling') + l.replace('number="1"', 'number="2"'));
+	const arrive = async (text: string) => {
+		const out = await ingestScoreFile(new File([text], 'a.musicxml'), deps);
+		if (!out.ok) throw new Error(JSON.stringify(out.error));
+		return out.ingested.result;
+	};
+	it('arrives with the words of the Russian line alone, and says so', async () => {
+		expect(both).toContain('schmetterling');
+		const [mixed, plain] = [await arrive(both), await arrive(plainXml)];
+		expect(mixed.score.vocalLine.map((e) => e.syllable?.text)).toEqual(plain.score.vocalLine.map((e) => e.syllable?.text));
+		expect(otherLinesKey(mixed.warnings)).toBe('upload.banner.otherLines');
+		expect(otherLinesKey(plain.warnings)).toBeNull();
+	});
+});
+
 describe('the page draws it first', () => {
 	const page = readFileSync(fileURLToPath(new URL('../../routes/+page.svelte', import.meta.url)), 'utf8');
-	it('before the wordless and partly-read banner, in the same slot', () => {
-		const reader = page.indexOf('readerNoticeKey(ingestedScore?.result.score.source.origin)');
-		const other = page.indexOf('{#if noLyricsFile}');
-		expect(reader).toBeGreaterThan(0);
-		expect(other).toBeGreaterThan(reader);
-		expect(page.slice(reader, other)).toContain('upload.banner.reader');
-		expect(page.slice(reader, other)).not.toContain('\n');
+	it('before the banner of the other lines, and that before the one of missing words', () => {
+		const at = ['readerNoticeKey(origin)', 'otherLinesKey(ingestedScore', '{#if arrival.notice}'].map((text) => page.indexOf(text));
+		expect(at[0]).toBeGreaterThan(0);
+		expect(at).toEqual([...at].sort((a, b) => a - b));
 	});
 	it('with the other scan banner still earned alongside it (no words read)', () => {
 		const warn = [{ code: 'no-lyrics-found', message: 'm' }] as never;
-		expect(scanNotice(warn, { format: 'musicxml', via: 'direct' }, 'homr-musicxml-from-image', 'a.png')?.key).toBe('upload.banner.noLyricsScan');
+		expect(scanNotice(warn, 'homr-musicxml-from-image', 'a.png')?.key).toBe('upload.banner.noLyricsScan');
 		expect(readerNoticeKey('homr-musicxml-from-image')).not.toBeNull();
 	});
 });

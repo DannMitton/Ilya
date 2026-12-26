@@ -1,5 +1,5 @@
 /**
- * WHEN A PAGE'S PLACE ON SCREEN CAN CHANGE WITHOUT A SCROLL OR A RESIZE (lane 154).
+ * WHEN A PAGE'S PLACE ON SCREEN CAN CHANGE WITHOUT A SCROLL OR A RESIZE.
  *
  * The clef and time signature hit areas (`ClefControls.svelte`, `TimeSignatureControls.svelte`) are `position: fixed` buttons placed from the
  * drawn symbol's bounding rect. A rect read while the page is still moving goes stale when the motion ends. MEASURED on a 390 px phone: the

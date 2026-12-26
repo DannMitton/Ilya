@@ -18,20 +18,11 @@
  * so that clitic-merged strings are never positionally walked.
  */
 
-const IPA_VOWELS = new Set([
-  'ɑ', 'a', 'o', 'ɛ', 'e', 'ɪ', 'i', 'ɨ', 'u', 'ʌ', 'ə',
-]);
+import { IPA_VOWELS } from '@ilya/phonology';
+import type { TranscriptionLogEntry } from '@ilya/phonology';
 
-interface LogEntry {
-  char: string;
-  ipa: string;
-  features: {
-    type: string;
-    position?: string;
-    interpalatal?: boolean;
-    [key: string]: any;
-  };
-}
+/** What reconstitution reads of a log entry. */
+type LogEntry = Pick<TranscriptionLogEntry, 'char' | 'ipa' | 'features'>;
 
 /**
  * Apply vowel reconstitution to a per-word IPA string using the

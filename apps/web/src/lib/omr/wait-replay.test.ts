@@ -1,5 +1,5 @@
 /**
- * Lane 147: the recorded read replayed through `advanceWait` (`fixtures/recorded-read-2026-12-14.json`: a 2-page scanned PDF, fresh browser
+ * The recorded read replayed through `advanceWait` (`fixtures/recorded-read-2026-12-14.json`: a 2-page scanned PDF, fresh browser
  * profile, local build of Shane f0301215, headless Chromium, desktop CPU, WebAssembly; copied from the project's
  * progress-bar/recorded-events_2026-12-14.json).
  *

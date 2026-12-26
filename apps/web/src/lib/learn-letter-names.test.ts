@@ -9,45 +9,22 @@
  * output, so either the table was edited by hand or the engine changed; change the table to the engine's output (never
  * hand-write IPA), or, if the engine is wrong, fix the engine and let this test show the table follow.
  *
- * ONE CONVENTION, DESK DEFAULT: the engine marks the stress of every one-word name of one syllable («а» gives [ˈɑ]); the
- * table prints such a name bare, as Grayson's letter-name list does, so the comparison removes that one leading ˈ and
- * nothing else. «у» is exempt: the engine reads a lone «у» as a clitic and gives no IPA (it is merged into its neighbour).
+ * A name of one syllable wears its stress mark, as TEXT prints it: «бэ» [ˈbɛ] (Dann, 2026-12-25 05:13 UTC). «и» and «у» stay bare,
+ * because TEXT reads them as the words и and у, which carry no stress. No letter is exempt.
  * It relates to `pipeline.ts` (`processText`) and to `LearnContent.svelte`, the only two files it reads.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
+import { loadShardDictionary } from './shipped-dictionary.support';
 
-const DATA_DIR = join(__dirname, '../../static/data');
-beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const file of ['dictionary.d9b74b4e-a.json', 'dictionary.d9b74b4e-b.json']) {
-		for (const line of readFileSync(join(DATA_DIR, file), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [word, entry] = JSON.parse(line);
-				if (entry.e !== undefined || entry.f !== undefined) entry.g = { en: entry.e || '', fr: entry.f || '' };
-				dictionary[word] = entry;
-			} catch {
-				// A malformed line is skipped, as loader.ts does.
-			}
-		}
-	}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA_DIR, 'singer-supplement.json'), 'utf8')));
-}, 30_000);
+beforeAll(() => void loadShardDictionary(), 30_000);
 
 const engine = (name: string): string => {
 	const [t] = processText(name);
 	return (t?.words ?? []).map((w) => w.ipaDisplay).filter((d) => d !== '→' && d !== '←').join(' ');
 };
-const NUCLEUS = /[ɑaeɛiɪɨouʌ]/g;
-/** The table's form of the engine's output: a one-word name of one syllable loses its leading stress mark. */
-const asPrinted = (ipa: string): string => (!ipa.includes(' ') && (ipa.match(NUCLEUS) ?? []).length === 1 ? ipa.replace(/^ˈ/, '') : ipa);
 
 const source = readFileSync(join(__dirname, 'components/Reading/LearnContent.svelte'), 'utf8').split('\n');
 const ROW = /<tr><td>(\d+|—)<\/td><td><strong>([^<]*)<\/strong><\/td><td>([^<]*?) <code>\[([^\]]*)\]<\/code><\/td>/;
@@ -68,14 +45,11 @@ describe('LEARN glyph table: the IPA of each letter name is the engine’s', () 
 		expect(english.map((r) => r.printed)).toEqual(french.map((r) => r.printed));
 	});
 	for (const [label, set] of [['French', french], ['English', english]] as const) {
-		it.each(set.filter((r) => r.name !== 'у').map((r) => [r.line, r.letter, r.name, r.printed] as const))(
+		it.each(set.map((r) => [r.line, r.letter, r.name, r.printed] as const))(
 			`${label}, line %i, %s «%s»: [%s] is the engine’s`,
 			(_line, _letter, name, printed) => {
-				expect(printed).toBe(asPrinted(engine(name)));
+				expect(printed).toBe(engine(name));
 			},
 		);
 	}
-	it('exempts only «у», whose lone engine reading is empty (a clitic)', () => {
-		expect(engine('у')).toBe('');
-	});
 });

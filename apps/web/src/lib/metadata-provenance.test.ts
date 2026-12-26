@@ -20,7 +20,7 @@
  * The header-less case is not an invention either. The Sunless harness
  * `.mxl` was unzipped on 2026-08-04 and its `score.musicxml` carries no
  * `<work>`, no `<movement-title>`, and no `<creator>`, so
- * `readWorkMetadata` (`musicxml-parser.ts:1006`) returns `undefined` and
+ * `readWorkMetadata` (`musicxml-parser.ts`) returns `undefined` and
  * `ParsedScore.workMetadata` is absent. `undefined` is therefore the
  * faithful input, not a stand-in for one.
  */

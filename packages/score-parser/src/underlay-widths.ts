@@ -33,16 +33,11 @@
  *     the same way the app loads it (app.html requests
  *     `family=Source+Serif+4:ital,opsz,wght@0,8..60,400;...`, a
  *     variable font with an `opsz` (optical size) axis spanning 8-60
- *     that the browser resolves from the rendered font-size). The
- *     *first* pass of this measurement used the static default
- *     instance (opsz defaults to 20 in that file) and was WRONG: optical
- *     size changes advance widths, small opsz is wider than the
- *     default instance, and measuring the default instance therefore
- *     systematically UNDERESTIMATED Cyrillic width at the 12.5px this
- *     text actually renders at - exactly the failure mode the max-based
- *     fallback below exists to avoid. This table is now measured
- *     correctly, from the variable font pinned to `opsz=12.5,
- *     wght=400` via fonttools `varLib.instancer`:
+ *     that the browser resolves from the rendered font-size). It is
+ *     measured from the variable font pinned to `opsz=12.5,
+ *     wght=400`, never from the static default instance (opsz 20): small
+ *     opsz is wider, so the default would UNDERESTIMATE Cyrillic width at
+ *     the 12.5px this text renders at. Measured with fonttools `varLib.instancer`:
  *       CSS: https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900&display=swap
  *         (requested with a modern-Chrome User-Agent string, which is
  *         required for Google Fonts to serve the variable woff2
@@ -58,9 +53,13 @@
  *     Both instanced to opsz=12.5/wght=400 (`fvar` axes found: wght
  *     200-900 default 400, opsz 8-60 default 20). unitsPerEm = 1000
  *     post-instancing. Table covers the Russian alphabet (А-Я, а-я, Ё,
- *     ё), space, comma, full stop, hyphen-minus, and the combining
- *     acute accent (U+0301, advance 0 - it renders as a mark over the
- *     preceding letter and contributes no pen advance).
+ *     ё), the four pre-1918 letters, the Latin alphabet, the digits, the
+ *     punctuation a sung line carries, and the combining acute accent
+ *     (U+0301, advance 0 - it renders as a mark over the preceding letter
+ *     and contributes no pen advance). Everything past the Russian
+ *     alphabet, space, comma, full stop, and hyphen-minus was measured on
+ *     2026-12-24 from the same instance of the app's own copies in
+ *     apps/web/static/fonts/source-serif-4.
  *
  *     CAVEAT: because this table is pinned to opsz=12.5, it is
  *     specific to that rendered size. If this same table is ever
@@ -690,11 +689,89 @@ const LATO_IPA_WIDTHS: Readonly<Record<number, number>> = {
 /** Per-1000-em advance widths for Source Serif 4 Cyrillic (measured at 12.5px). */
 const CYRILLIC_WIDTHS: Readonly<Record<number, number>> = {
   0x0020: 237, // SPACE SPACE
+  0x0021: 288, // ! EXCLAMATION MARK
+  0x0022: 387, // " QUOTATION MARK
+  0x0027: 181, // ' APOSTROPHE
+  0x0028: 367, // ( LEFT PARENTHESIS
+  0x0029: 367, // ) RIGHT PARENTHESIS
+  0x002A: 463, // * ASTERISK
   0x002C: 303, // , COMMA
   0x002D: 322, // - HYPHEN-MINUS
   0x002E: 303, // . FULL STOP
+  0x002F: 343, // / SOLIDUS
+  0x0030: 536, // 0 DIGIT ZERO
+  0x0031: 536, // 1 DIGIT ONE
+  0x0032: 536, // 2 DIGIT TWO
+  0x0033: 536, // 3 DIGIT THREE
+  0x0034: 536, // 4 DIGIT FOUR
+  0x0035: 536, // 5 DIGIT FIVE
+  0x0036: 536, // 6 DIGIT SIX
+  0x0037: 536, // 7 DIGIT SEVEN
+  0x0038: 536, // 8 DIGIT EIGHT
+  0x0039: 536, // 9 DIGIT NINE
+  0x003A: 303, // : COLON
+  0x003B: 303, // ; SEMICOLON
+  0x003F: 414, // ? QUESTION MARK
+  0x0041: 724, // A LATIN CAPITAL LETTER A
+  0x0042: 658, // B LATIN CAPITAL LETTER B
+  0x0043: 669, // C LATIN CAPITAL LETTER C
+  0x0044: 746, // D LATIN CAPITAL LETTER D
+  0x0045: 646, // E LATIN CAPITAL LETTER E
+  0x0046: 620, // F LATIN CAPITAL LETTER F
+  0x0047: 733, // G LATIN CAPITAL LETTER G
+  0x0048: 821, // H LATIN CAPITAL LETTER H
+  0x0049: 377, // I LATIN CAPITAL LETTER I
+  0x004A: 383, // J LATIN CAPITAL LETTER J
+  0x004B: 720, // K LATIN CAPITAL LETTER K
+  0x004C: 624, // L LATIN CAPITAL LETTER L
+  0x004D: 943, // M LATIN CAPITAL LETTER M
+  0x004E: 776, // N LATIN CAPITAL LETTER N
+  0x004F: 745, // O LATIN CAPITAL LETTER O
+  0x0050: 628, // P LATIN CAPITAL LETTER P
+  0x0051: 745, // Q LATIN CAPITAL LETTER Q
+  0x0052: 699, // R LATIN CAPITAL LETTER R
+  0x0053: 552, // S LATIN CAPITAL LETTER S
+  0x0054: 639, // T LATIN CAPITAL LETTER T
+  0x0055: 765, // U LATIN CAPITAL LETTER U
+  0x0056: 718, // V LATIN CAPITAL LETTER V
+  0x0057: 1016, // W LATIN CAPITAL LETTER W
+  0x0058: 678, // X LATIN CAPITAL LETTER X
+  0x0059: 675, // Y LATIN CAPITAL LETTER Y
+  0x005A: 594, // Z LATIN CAPITAL LETTER Z
+  0x005B: 339, // [ LEFT SQUARE BRACKET
+  0x005D: 339, // ] RIGHT SQUARE BRACKET
+  0x0061: 548, // a LATIN SMALL LETTER A
+  0x0062: 629, // b LATIN SMALL LETTER B
+  0x0063: 528, // c LATIN SMALL LETTER C
+  0x0064: 625, // d LATIN SMALL LETTER D
+  0x0065: 539, // e LATIN SMALL LETTER E
+  0x0066: 372, // f LATIN SMALL LETTER F
+  0x0067: 567, // g LATIN SMALL LETTER G
+  0x0068: 650, // h LATIN SMALL LETTER H
+  0x0069: 337, // i LATIN SMALL LETTER I
+  0x006A: 309, // j LATIN SMALL LETTER J
+  0x006B: 605, // k LATIN SMALL LETTER K
+  0x006C: 337, // l LATIN SMALL LETTER L
+  0x006D: 968, // m LATIN SMALL LETTER M
+  0x006E: 652, // n LATIN SMALL LETTER N
+  0x006F: 586, // o LATIN SMALL LETTER O
+  0x0070: 631, // p LATIN SMALL LETTER P
+  0x0071: 611, // q LATIN SMALL LETTER Q
+  0x0072: 464, // r LATIN SMALL LETTER R
+  0x0073: 473, // s LATIN SMALL LETTER S
+  0x0074: 367, // t LATIN SMALL LETTER T
+  0x0075: 639, // u LATIN SMALL LETTER U
+  0x0076: 597, // v LATIN SMALL LETTER V
+  0x0077: 854, // w LATIN SMALL LETTER W
+  0x0078: 580, // x LATIN SMALL LETTER X
+  0x0079: 605, // y LATIN SMALL LETTER Y
+  0x007A: 499, // z LATIN SMALL LETTER Z
+  0x00A0: 237, // '\xa0' NO-BREAK SPACE
+  0x00AB: 553, // « LEFT-POINTING DOUBLE ANGLE QUOTATION MARK
+  0x00BB: 553, // » RIGHT-POINTING DOUBLE ANGLE QUOTATION MARK
   0x0301: 0, // ́ COMBINING ACUTE ACCENT
   0x0401: 646, // Ё CYRILLIC CAPITAL LETTER IO
+  0x0406: 377, // І CYRILLIC CAPITAL LETTER BYELORUSSIAN-UKRAINIAN I
   0x0410: 724, // А CYRILLIC CAPITAL LETTER A
   0x0411: 634, // Б CYRILLIC CAPITAL LETTER BE
   0x0412: 658, // В CYRILLIC CAPITAL LETTER VE
@@ -760,6 +837,22 @@ const CYRILLIC_WIDTHS: Readonly<Record<number, number>> = {
   0x044E: 853, // ю CYRILLIC SMALL LETTER YU
   0x044F: 585, // я CYRILLIC SMALL LETTER YA
   0x0451: 539, // ё CYRILLIC SMALL LETTER IO
+  0x0456: 337, // і CYRILLIC SMALL LETTER BYELORUSSIAN-UKRAINIAN I
+  0x0462: 728, // Ѣ CYRILLIC CAPITAL LETTER YAT
+  0x0463: 647, // ѣ CYRILLIC SMALL LETTER YAT
+  0x0472: 745, // Ѳ CYRILLIC CAPITAL LETTER FITA
+  0x0473: 586, // ѳ CYRILLIC SMALL LETTER FITA
+  0x0474: 721, // Ѵ CYRILLIC CAPITAL LETTER IZHITSA
+  0x0475: 610, // ѵ CYRILLIC SMALL LETTER IZHITSA
+  0x2013: 515, // – EN DASH
+  0x2014: 815, // — EM DASH
+  0x2018: 228, // ‘ LEFT SINGLE QUOTATION MARK
+  0x2019: 228, // ’ RIGHT SINGLE QUOTATION MARK
+  0x201C: 446, // “ LEFT DOUBLE QUOTATION MARK
+  0x201D: 446, // ” RIGHT DOUBLE QUOTATION MARK
+  0x201E: 446, // „ DOUBLE LOW-9 QUOTATION MARK
+  0x2026: 828, // … HORIZONTAL ELLIPSIS
+  0x2116: 1046, // № NUMERO SIGN
 };
 
 /**

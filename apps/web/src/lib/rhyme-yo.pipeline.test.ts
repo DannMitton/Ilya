@@ -2,10 +2,10 @@
  * Lane 169, ruling 6 (Dann, 2026-12-18): a restored ё yields to a rhyme on е (Grayson 2012, p. 252: с землей /s‿zʲimʲ ˈlʲej/).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => loadWholeDictionary());
 const last = (text: string, opts: Parameters<typeof processText>[1] = {}) => {
 	const lines = processText(text, opts);
 	return lines.map((l) => l.words[l.words.length - 1]);

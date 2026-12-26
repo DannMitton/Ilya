@@ -8,17 +8,12 @@
  * stand where (a) puts it: the print is the same, only the sounding pitch differs.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { demoProfile, demoResolver, demoScore } from './demo-fixture';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont } from './smufl-metadata';
+import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff } from './staff-renderer';
 import { shiftVocalOctave } from './vocal-octave';
 import type { ParsedScore, Pitch } from './types';
-
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const maestro = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), prepareSmuflFont(readJson('bravura/bravura_metadata.json')));
 
 /** C4 to A5, a diatonic ladder, cycled over the pitched events. */
 const LADDER: Pitch[] = [

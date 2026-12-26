@@ -1,4 +1,4 @@
-/** Lane 161: с, з + ш, ж across words (Grayson 2012, pp. 235-236), engine level. The pipeline pins are apps/web geminates.pipeline.test.ts. */
+/** С, з + ш, ж across words (Grayson 2012, pp. 235-236), engine level. The pipeline pins are apps/web geminates.pipeline.test.ts. */
 import { describe, expect, it } from 'vitest';
 import { GraysonEngine } from '../src/index';
 
@@ -25,5 +25,23 @@ describe('sibilant mergers across a word boundary', () => {
     expect(words[0].ipaSurface).toBe('no');
     expect(words[1].ipaSurface).toBe('ˈʒʒot');
     expect(words[1].mergedInitial).toBeUndefined();
+  });
+});
+
+describe("a preposition's т, д before ш, ж (Grayson 2012, p. 237)", () => {
+  const pair = (a: any, b: any) => { const words = [a, b]; GraysonEngine.applyCrossWordAssimilation(words); return words.map((x) => x.ipaSurface); };
+  it.each([
+    ['под', 'pɑd', 'шапкой', 'ˈʃɑpkʌj', 'pɑtʃ'],
+    ['под', 'pʌd', 'жакет', 'ʒɑˈkʲɛt', 'pʌdʒ'],
+    ['от', 'ɑt', 'желаний', 'ʒɨˈɫɑɲij', 'ɑdʒ'],
+    ['от', 'ɑt', 'шума', 'ˈʃumɑ', 'ɑtʃ'],
+  ])('%s [%s] before %s becomes the affricate, and the next word keeps its consonant', (l, li, r, ri, want) => {
+    expect(pair(w(l, li, 'clitic'), w(r, ri))).toEqual([want, ri]);
+  });
+  it('two full words keep two sounds: уносит жениха (p. 254)', () => {
+    expect(pair(w('уносит', 'uˈnosʲit'), w('жениха', 'ʒɨɲiˈxɑ'))[0]).toBe('uˈnosʲid');
+  });
+  it('a hard boundary keeps the preposition as it was', () => {
+    expect(pair({ ...w('под', 'pɑd'), rightBoundary: 'hard' }, w('шапкой', 'ˈʃɑpkʌj'))[1]).toBe('ˈʃɑpkʌj');
   });
 });

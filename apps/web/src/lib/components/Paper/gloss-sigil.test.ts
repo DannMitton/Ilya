@@ -1,7 +1,6 @@
 /**
- * Lane 149: the gloss-end sigils (the circled T and the torso) and their legend entries.
- * Ruled by Dann 2026-12-14: option A (05:59 UTC), the torso's label "Manual entry" / « Saisie manuelle » (06:00),
- * the T's legend wording (06:01), and the glossary outranking a machine gloss (06:07).
+ * The sigils at a gloss's end, the circled T and the torso, with their legend entries, and the glossary's rank over a machine gloss (Dann
+ * 2026-12-14).
  */
 import { describe, expect, it } from 'vitest';
 import { glossSigilFor, SIGIL_T_INK, SIGIL_RING, SIGIL_TORSO_TRANSFORM } from './gloss-sigil';
@@ -19,6 +18,13 @@ describe('which sigil a gloss carries', () => {
 	});
 	it('a song edit shows the torso, not the T', () => {
 		expect(glossSigilFor(machineWord, 'fr', { text: 'éphémère', source: 'song' })).toBe('own');
+	});
+	it('a meaning chosen in the card is the dictionary’s: no torso, and T where it is machine French (lane 183)', () => {
+		const card = (over: object) => ({ cleanWord: 'месяц', stressIndex: 0, gloss: 'mois', allDictEntries: [{ s: 0, l: 'месяц', p: 'noun', E: 'month; moon', F: 'mois; Lune', ...over }] as never });
+		expect(glossSigilFor({ ...card({}), gloss: 'month' }, 'en', { text: 'moon', source: 'song' })).toBeNull();
+		expect(glossSigilFor(card({}), 'fr', { text: 'lune', source: 'song' })).toBeNull();
+		expect(glossSigilFor(card({ T: 1 }), 'fr', { text: 'lune', source: 'song' })).toBe('machine');
+		expect(glossSigilFor(card({}), 'fr', { text: 'astre', source: 'song' })).toBe('own');
 	});
 	it('a glossary gloss shows the torso', () => {
 		expect(glossSigilFor(machineWord, 'fr', { text: 'éphémère', source: 'glossary' })).toBe('own');

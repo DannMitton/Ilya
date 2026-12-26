@@ -1,25 +1,30 @@
 /**
- * INSIGHTS FOR THE SINGER, Design round 2 (QUEUE row 66; accepted by Dann
- * 2026-10-11 03:50; brief `docs/sessions/brief-code-insights-for-the-singer_r1_2026-10-11.md`).
+ * INSIGHTS FOR THE SINGER, Design round 2 (QUEUE row 66; accepted by Dann 2026-10-11 03:50).
  *
  * The pure half of the page: when Ilya calls a key unlikely and why, how the
  * cycle dose splits by the typed tessitura, and where each vowel turns in this
  * voice. Which key to suggest is `key-suggest.ts` (N.182, row 71). `InsightsPane.svelte` only words
  * and draws what these functions return, so every gate here has a test.
  */
+import type { Language } from '$lib/i18n';
 import {
-	aggregatePhonation,
 	fractionToNumber,
 	pitchToMidi,
 	spellPitch,
+	hzOf,
+	nearestMidi,
 	type ParsedScore,
+	type PhonationTotals,
 	type Pitch,
 	type VoiceProfileSnapshot,
+	type VowelForEvent,
 } from '@ilya/score-parser';
-import { secondsPerQuaver, type InsightsModel, type SecondsFigure } from './insights';
+import { secondsPerQuaver, type SecondsFigure } from './seconds';
+import type { InsightsModel } from './insights';
+import type { PassaggioZones } from './phonation-section';
 import type { NoteFacts } from './comments';
 import { VOWELS } from '$lib/voice/engine/types';
-import type { VowelForEvent } from '@ilya/score-parser';
+import { barNamer, type BarName } from './bar-name';
 
 // ── The thresholds, each in one place ────────────────────────────────
 
@@ -29,7 +34,7 @@ import type { VowelForEvent } from '@ilya/score-parser';
  * A whole tone. DESK DEFAULT in the brief (§1 item 2), tethered to the verdict
  * that exists.
  */
-export const UNLIKELY_TESSITURA_MARGIN = 2;
+const UNLIKELY_TESSITURA_MARGIN = 2;
 
 /**
  * A key matters against the key read only when it moves a share of sung time
@@ -44,14 +49,13 @@ export const KEY_SEARCH_WINDOW = 6;
 // ── Shares ───────────────────────────────────────────────────────────
 
 /** Share of phonation at or above the primo (the zones' "between" and "above"), or null without both passaggi. */
-export function shareAtOrAbovePrimo(model: Pick<InsightsModel, 'phonation'>): number | null {
-	const z = model.phonation.zones;
+export function shareAtOrAbovePrimo(z: PassaggioZones | null): number | null {
 	return z ? z.between + z.above : null;
 }
 
 /** Share of phonation above the secondo, or null without both passaggi. */
-export function shareAboveSecondo(model: Pick<InsightsModel, 'phonation'>): number | null {
-	return model.phonation.zones?.above ?? null;
+export function shareAboveSecondo(z: PassaggioZones | null): number | null {
+	return z?.above ?? null;
 }
 
 /** A share as a whole percent. */
@@ -76,16 +80,22 @@ export function isUnlikely(model: Pick<InsightsModel, 'verdict' | 'tessitura'>):
 	return over > UNLIKELY_TESSITURA_MARGIN || under > UNLIKELY_TESSITURA_MARGIN;
 }
 
+/**
+ * THE KEY MISSES THIS VOICE ONLY AT THE BOTTOM (song trial, 2026-12-24). Then the share of the singing above the
+ * primo passaggio is no reason against it: a soprano sings mostly above hers. Sunless no. 2 as printed gave a
+ * soprano "65 percent of the singing lies above your primo passaggio" where the trouble was an A3 below her range.
+ */
+export function onlyTooLow(model: Pick<InsightsModel, 'range' | 'tessitura'>): boolean {
+	const flags = [model.range.flag, model.tessitura.flag];
+	return flags.includes('below') && !flags.includes('above') && !flags.includes('wider');
+}
+
 /** One note the page names: its printed bar, its pitch as spelled, its vowel. */
 export interface NamedNote {
 	eventId: string;
 	measure: string;
 	pitch: Pitch;
 	vowel: string;
-}
-
-function measureNumber(score: ParsedScore, index: number): string {
-	return score.measures[index]?.number || String(index + 1);
 }
 
 /**
@@ -97,7 +107,7 @@ function measureNumber(score: ParsedScore, index: number): string {
 export function longestAboveSecondo(
 	facts: readonly NoteFacts[] | null,
 	score: ParsedScore,
-	barTag: (bar: string, index: number) => string = (bar) => bar,
+	barName: BarName = barNamer(score),
 ): (NamedNote & { seconds: number }) | null {
 	if (!facts) return null;
 	let best: NoteFacts | null = null;
@@ -111,7 +121,7 @@ export function longestAboveSecondo(
 	if (!ev?.pitch) return null;
 	return {
 		eventId: ev.id,
-		measure: barTag(measureNumber(score, best.note.measureIndex), best.note.measureIndex),
+		measure: barName(best.note.measureIndex),
 		pitch: ev.pitch,
 		vowel: best.note.vowel ?? '',
 		seconds: best.chainSeconds,
@@ -122,8 +132,8 @@ export function longestAboveSecondo(
 export function firstOutsideRange(
 	score: ParsedScore,
 	profile: VoiceProfileSnapshot,
-	vowelOf?: (eventId: string) => string | undefined,
-	barTag: (bar: string, index: number) => string = (bar) => bar,
+	vowelOf?: VowelForEvent,
+	barName: BarName = barNamer(score),
 ): (NamedNote & { direction: 'above' | 'below' }) | null {
 	if (!profile.range) return null;
 	const low = pitchToMidi(profile.range.lowest);
@@ -143,9 +153,9 @@ export function firstOutsideRange(
 			if (m >= low && m <= high) continue;
 			return {
 				eventId: ev.id,
-				measure: barTag(measureNumber(score, ev.measureIndex), ev.measureIndex),
+				measure: barName(ev.measureIndex),
 				pitch,
-				vowel: vowelOf?.(ev.id) ?? '',
+				vowel: vowelOf?.(ev) ?? '',
 				direction: m > high ? 'above' : 'below',
 			};
 		}
@@ -158,7 +168,7 @@ export function firstOutsideRange(
 export interface VowelTurn {
 	vowel: string;
 	/** Seconds sung on this vowel, and those past its turn; null without a tempo. */
-	seconds: SecondsFigure | null;
+	seconds: SecondsFigure;
 	past: SecondsFigure | null;
 	/** Shares of all vowel time, for drawing without a tempo too. */
 	share: number;
@@ -184,14 +194,13 @@ export interface VowelTurns {
  * (2020) Figure 4.2, every vowel printed and an unsung one at zero (Dann
  * 2026-09-24 09:53); a vowel outside `VOWELS` follows, most time first.
  */
-export function vowelTurns(score: ParsedScore, profile: VoiceProfileSnapshot, vowelForEvent: VowelForEvent): VowelTurns | null {
-	const totals = aggregatePhonation(score, { vowelForEvent });
+export function vowelTurns(score: ParsedScore, profile: VoiceProfileSnapshot, totals: PhonationTotals): VowelTurns | null {
 	if (!totals.byPitchByVowel) return null;
 	const pricing = secondsPerQuaver(score);
 	const time = new Map<string, number>();
 	const past = new Map<string, number>();
 	for (const [midi, byVowel] of totals.byPitchByVowel) {
-		const hz = 440 * 2 ** ((midi - 69) / 12);
+		const hz = hzOf(midi);
 		for (const [vowel, q] of byVowel) {
 			const n = fractionToNumber(q);
 			time.set(vowel, (time.get(vowel) ?? 0) + n);
@@ -209,15 +218,15 @@ export function vowelTurns(score: ParsedScore, profile: VoiceProfileSnapshot, vo
 		const q = time.get(vowel) ?? 0;
 		const p = past.get(vowel) ?? 0;
 		const fR1 = profile.fR1[vowel];
-		const turn = typeof fR1 === 'number' && fR1 > 0 ? spellPitch(Math.round(69 + 12 * Math.log2(fR1 / 2 / 440))) : null;
+		const turn = typeof fR1 === 'number' && fR1 > 0 ? spellPitch(nearestMidi(fR1 / 2)) : null;
 		if (turn) {
 			anyTurn = true;
 			pastAll += p;
 		}
 		return {
 			vowel,
-			seconds: pricing ? pricing.price(q) : null,
-			past: pricing && turn ? pricing.price(p) : null,
+			seconds: pricing.price(q),
+			past: turn ? pricing.price(p) : null,
 			share: q / total,
 			pastShare: p / total,
 			turn,
@@ -237,7 +246,7 @@ const WORDS_FR = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sep
  * « Dans onze mesures » spell it; digits above (DESK DEFAULT). French takes
  * the feminine « une » because the counted noun, « mesure », is feminine.
  */
-export function countWord(n: number, language: 'en' | 'fr'): string {
+export function countWord(n: number, language: Language): string {
 	const words = language === 'fr' ? WORDS_FR : WORDS_EN;
 	return Number.isInteger(n) && n >= 0 && n < words.length ? words[n] : String(n);
 }

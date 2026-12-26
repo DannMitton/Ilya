@@ -1,7 +1,7 @@
 /**
  * A restored ё yields to a rhyme on е (Grayson 2012, p. 252; ruled by Dann 2026-12-18, item 6). Poets kept a stressed е where
  * speech has ё when the rhyme asks for it: Grayson sings с землей /s‿zʲimʲ ˈlʲej/, not землёй. Ilya restores ё over a dotless
- * е-entry (lane 160), so before it does, it reads the rhyme.
+ * е-entry, so before it does, it reads the rhyme.
  *
  * THE RULE.
  *  1. A candidate is a line-final word whose ё Ilya restored (stressSource 'yo-restored'); the singer's own ё is never touched.
@@ -13,6 +13,7 @@
  *
  * WHEN IT FAILS: «С землей / моей» reads землёй [lʲoj] at the line end. `rhyme-yo.pipeline.test.ts` pins it.
  */
+import { isModernVowelLetter } from '@ilya/dictionary';
 import { RHYME_LINK_LINES } from './rhyme-reading';
 
 export interface RhymeYoWord {
@@ -24,12 +25,11 @@ export interface RhymeYoWord {
 	originalInput: string | null;
 }
 
-const VOWELS = /[аеёиоуыэюя]/;
 /** The letters from the stressed vowel to the end, or null when the stress is not on a vowel. */
 function tail(word: string, stress: number): string | null {
 	let n = -1;
 	const letters = [...word.toLowerCase()];
-	for (let i = 0; i < letters.length; i++) if (VOWELS.test(letters[i]) && ++n === stress) return letters.slice(i).join('');
+	for (let i = 0; i < letters.length; i++) if (isModernVowelLetter(letters[i]) && ++n === stress) return letters.slice(i).join('');
 	return null;
 }
 const known = (w: RhymeYoWord) => w.stress >= 0 && w.stressSource !== 'inferred' && (!w.isHomograph || w.stressSource.startsWith('user-'));
@@ -43,7 +43,7 @@ export function keepRhymingE<W extends RhymeYoWord>(lines: W[][], endsStanza: re
 		return { at: i, stanza: s, word: line[line.length - 1] };
 	});
 	for (const c of ends) {
-		if (!c.word || c.word.stressSource !== 'yo-restored') continue;
+		if (!c.word || c.word.stressSource !== 'yo-restored' || /^всё$/i.test(c.word.cleanWord)) continue; // всё is read from its grammar (`vse-yo.ts`), and все is another word
 		const eTail = tail(c.word.cleanWord.replace(/ё/g, 'е'), c.word.stress);
 		if (!eTail || !eTail.startsWith('е')) continue;
 		const partner = ends.find((p) => p !== c && p.word && p.stanza === c.stanza && Math.abs(p.at - c.at) <= RHYME_LINK_LINES

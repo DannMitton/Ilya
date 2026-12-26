@@ -6,25 +6,24 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont } from './smufl-metadata';
-import { columnInk, inkMetrics, newAccidentalCarry, renderAnalyzedStaff } from './staff-renderer';
+import { maestro } from './notation-fonts.test-support';
+import { inkMetrics } from './ink-metrics';
+import { columnInk } from './column-ink';
+import { newAccidentalCarry } from './accidental-carry';
+import { renderAnalyzedStaff } from './staff-renderer';
 import { doubleAccidentalsDrawn, engraveInKey, transposeScore } from './transposition';
 import { renderSystemSlice } from './page-layout';
 import type { ParsedScore, ParseWarning } from './types';
 
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const maestro = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), prepareSmuflFont(readJson('bravura/bravura_metadata.json')));
 const OPTS = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMidY: 60, clef: 'treble' as const };
 
 async function parseText(xml: string): Promise<{ score: ParsedScore; warnings: ParseWarning[] }> {
-	const r = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+	const r = await parseScoreText(xml);
 	return { score: r.score, warnings: r.warnings };
 }
-const FIXTURE = readFileSync(new URL('./fixtures/a7-printed-accidentals.musicxml', import.meta.url), 'utf8');
+const FIXTURE = fixtureText('a7-printed-accidentals.musicxml');
 const SUN3_2 = readFileSync(new URL('../../../apps/web/src/lib/omr/fixtures/sun3-2.musicxml', import.meta.url), 'utf8');
 const analyse = (s: ParsedScore) => analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-12-07T00:00:00.000Z' });
 const draw = (s: ParsedScore): string => renderAnalyzedStaff(s, analyse(s), OPTS);
@@ -53,10 +52,21 @@ describe('the parser keeps what the voice part prints (step 2)', () => {
 		expect(print['m0-1-2']).toEqual({ alter: -2, parens: false });
 		expect(print['m1-0-1']).toEqual({ alter: 0, parens: false }); // cautionary="yes" changes nothing drawn
 		expect(print['m1-1-4']).toEqual({ alter: 0, parens: true });
-		expect(print['m1-1-2']).toBe('none'); // natural-sharp
+		expect(print['m1-1-2']).toEqual({ alter: 1, parens: false }); // natural-sharp: the older cancelling form of a sharp
 		expect(print['m1-3-4']).toBe('none'); // no <accidental>: no sign, not an explicit natural
 		expect(print['m2-3-4']).toBe('none'); // print-object="no"
-		expect(warnings.filter((w) => w.message.includes("'natural-sharp'"))).toHaveLength(1);
+		expect(warnings.filter((w) => w.message.startsWith('Accidental'))).toEqual([]);
+	});
+
+	it.each([['sharp-sharp', 2], ['double-flat', -2], ['natural-flat', -1]])('reads %s as the sign it stands for', async (value, alter) => {
+		const { score } = await parseText(FIXTURE.replace('>natural-sharp<', `>${value}<`));
+		expect(score.vocalLine.find((e) => e.id === 'm1-1-2')!.accidentalDisplay?.print).toEqual({ alter, parens: false });
+	});
+
+	it('reads a sign it cannot draw as none, with a warning', async () => {
+		const { score, warnings } = await parseText(FIXTURE.replace('>natural-sharp<', '>quarter-sharp<'));
+		expect(score.vocalLine.find((e) => e.id === 'm1-1-2')!.accidentalDisplay?.print).toBe('none');
+		expect(warnings.filter((w) => w.message.includes("'quarter-sharp'"))).toHaveLength(1);
 	});
 
 	it('marks no note where the part prints no sign at all (a scan, the Tchaikovsky fixture)', async () => {
@@ -78,7 +88,7 @@ describe('MELODY draws what the part prints (step 3, done-when 2)', () => {
 			'm0-3-4': ['accidentalDoubleFlat'], // a redundant double flat, as printed
 			'm1-0-1': ['accidentalNatural'], // cautionary printed bare: bare, no parenthesis of either kind
 			'm1-1-4': ['accidentalNaturalParens'], // a parenthesized sign, one glyph
-			'm1-1-2': ['accidentalSharp'], // natural-sharp read as no sign: the rule's required sharp
+			'm1-1-2': ['accidentalSharp'], // natural-sharp: a sharp
 			'm2-1-8': ['accidentalNatural'], // `<accidental>natural</accidental>` on an unaltered D; the D beside it draws nothing
 			'm2-1-4': ['accidentalSharp'],
 			'm2-1-2': ['accidentalSharp'],
@@ -158,14 +168,14 @@ const SUN3_2_SEQUENCE =
 	'm0-1-4:# m0-5-8:n m0-3-4:b m1-0-1:b m1-1-4:b m1-1-2:b m2-0-1:b m2-11-16:(n) m4-0-1:b m4-3-4:b m4-5-4:n m5-0-1:b m6-0-1:b m6-3-4:b m6-5-4:n m7-0-1:b m8-0-1:b m9-0-1:b m10-1-2:b m11-3-4:b';
 
 /*
- * A7 r2 item 6: the Loupe draws one bar at a time through `renderSystemSlice(m, m)` (`apps/web/src/lib/score/loupe-render.ts`), with the
+ * A7 r2 item 6: the Loupe draws one bar at a time through `renderSystemSlice(m, m).svg` (`apps/web/src/lib/score/loupe-render.ts`), with the
  * closing state of the bar before it handed in. Sunless no. 1 (`sunless-01-engraved.musicxml`) prints its signs, so bars 3 and 6, the two
  * where the rule drew a courtesy on the base (step 1's table), draw none in the Loupe either. The same bars with the print stripped draw
  * the rule's courtesy, so the test sees the difference.
  */
 const SUNLESS = readFileSync(new URL('../../../apps/web/src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url), 'utf8');
 describe("Sunless bars 3 and 6 through the Loupe's slice (A7 r2)", () => {
-	const slice = (s: ParsedScore, m: number) => drawnBy(renderSystemSlice(s, analyse(s), OPTS, m, m, { finalBarline: false, courtesy: false }));
+	const slice = (s: ParsedScore, m: number) => drawnBy(renderSystemSlice(s, analyse(s), OPTS, m, m, { finalBarline: false, courtesy: false }).svg);
 	it('draws no courtesy on either bar; with the print stripped, the rule draws one on each', async () => {
 		const { score } = await parseText(SUNLESS);
 		const { score: bare } = await parseText(SUNLESS.replace(/<accidental[^>]*>[^<]*<\/accidental>/g, ''));

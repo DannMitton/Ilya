@@ -7,18 +7,7 @@
  * is a constraint rather than a feature, so it is asserted rather than assumed.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import {
-	MusicXmlScoreParser,
-	renderAnalyzedStaff,
-	type AnalyzedScore,
-	type Fraction,
-	type NoteBase,
-	type Pitch,
-	type VocalLineEvent
-} from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { renderAnalyzedStaff, type AnalyzedScore, type Fraction, type NoteBase, type Pitch, type VocalLineEvent } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
 import {
 	applyCorrections,
@@ -29,7 +18,6 @@ import {
 	DIGIT_BASE,
 	durationFraction,
 	LENGTH_CELLS,
-	firstNoteId,
 	flatPitch,
 	migrateCorrectionIds,
 	naturalPitch,
@@ -44,6 +32,7 @@ import {
 	withCorrection,
 	type CorrectionMap
 } from './correction';
+import { fixtureScore } from './ingestion/parse-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 
@@ -346,12 +335,6 @@ describe('N.92 moving along the line', () => {
 	it('returns null for an id the line does not carry', () => {
 		expect(neighbourId(line, {}, 'nope', 1)).toBeNull();
 	});
-
-	it('finds the first selectable note, skipping rests and deletions', () => {
-		expect(firstNoteId(line, {})).toBe('a');
-		expect(firstNoteId(line, { a: { deleted: true } })).toBe('b');
-		expect(firstNoteId([note('r', undefined)], {})).toBeNull();
-	});
 });
 
 /**
@@ -377,6 +360,11 @@ describe('N.97 the correction id migration', () => {
 		expect(migrateCorrectionIds(once)).toEqual(once);
 		// And a third, because idempotence is the property, not the second run.
 		expect(migrateCorrectionIds(migrateCorrectionIds(once))).toEqual(once);
+	});
+
+	it('leaves a file’s own four-part note id alone, so a correction to that note survives a reload', () => {
+		const map: CorrectionMap = { 'P1-m3-v1-n2': { dots: 1 }, 'note-1-2-3': { deleted: true }, 'r3-a-4-9': { dots: 1 } };
+		expect(migrateCorrectionIds(map)).toBe(map);
 	});
 
 	it('leaves a collision-suffixed new id alone, three segments and all', () => {
@@ -535,15 +523,7 @@ describe('N.128 a corrected duration moves the notes after it in its measure', (
 	   measure 2 are the same figure on the same beat, so the page must mark
 	   them the same way: two beams, one each. */
 	it('marks « на–я » and « ла–я » in system 1 of Sunless no. 1 the same way', async () => {
-		const xml = readFileSync(
-			fileURLToPath(new URL('./ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)),
-			'utf8'
-		);
-		const { score } = await new MusicXmlScoreParser().parse({
-			format: 'musicxml',
-			data: parseXml(xml) as unknown as Document,
-			sourcePath: 'sunless-01-engraved.musicxml'
-		});
+				const score = await fixtureScore('sunless-01-engraved.musicxml');
 		// Found by syllable and measure, never by id: an id names the onset the
 		// file gave, not the one the page draws.
 		const inMeasure = (mi: number, text: string) => {
@@ -594,6 +574,22 @@ describe('the barline and time signature marks (QUEUE row 138)', () => {
 	});
 });
 
+describe('two notes the singer entered in one gap', () => {
+	const line = [note('a', P('C', 4)), note('b', P('D', 4))];
+	const first = { entered: { after: 'a' }, base: 'quarter' as NoteBase, pitch: P('E', 4) };
+	const second = { entered: { after: 'hand:1' }, base: 'quarter' as NoteBase, pitch: P('F', 4) };
+	const ids = (m: CorrectionMap) => applyCorrections(line, m).map((e) => e.id);
+
+	it('with the first deleted, the second still stands', () => {
+		const m: CorrectionMap = { 'hand:1': first, 'hand:2': second };
+		expect(ids(m)).toEqual(['a', 'hand:1', 'hand:2', 'b']);
+		expect(ids(withCorrection(m, 'hand:1', { deleted: true }))).toEqual(['a', 'hand:2', 'b']);
+	});
+	it('with the note they hang on deleted too, the second stands where they were', () => {
+		expect(ids({ a: { deleted: true }, 'hand:1': { ...first, deleted: true }, 'hand:2': second })).toEqual(['hand:2', 'b']);
+	});
+});
+
 describe('an entry made after a read grace note, when its principal is gone', () => {
 	/* a, b, c in one measure; `b~g1` is a read grace note leaning on b, and
 	   `hand:1` is a note the singer entered after it. */
@@ -610,9 +606,17 @@ describe('an entry made after a read grace note, when its principal is gone', ()
 		const m: CorrectionMap = { b: { deleted: true }, 'hand:2': { entered: { after: 'b' }, base: 'quarter', pitch: P('G', 4) } };
 		expect(ids(applyCorrections(line, m, graces))).toEqual(['a', 'hand:2', 'c']);
 	});
-	it('with the grace note itself deleted, its entry is not drawn on either side of the repair', () => {
+	it('with the grace note itself deleted, its entry still stands, whether or not the principal does (row 231)', () => {
+		expect(ids(applyCorrections(line, { 'b~g1': { deleted: true }, 'hand:1': entry }, graces))).toEqual(['a', 'hand:1', 'b', 'c']);
 		const m: CorrectionMap = { b: { deleted: true }, 'b~g1': { deleted: true }, 'hand:1': entry };
-		expect(ids(applyCorrections(line, m, graces))).toEqual(['a', 'c']);
+		expect(ids(applyCorrections(line, m, graces))).toEqual(['a', 'hand:1', 'c']);
+	});
+	it('with the grace note made a full note, its entry stands after it', () => {
+		expect(ids(applyCorrections(line, { 'b~g1': { grace: 'none' }, 'hand:1': entry }, graces))).toEqual(['a', 'b~g1', 'hand:1', 'b', 'c']);
+	});
+	it('a grace note made full whose principal, the last note, is deleted closes the line', () => {
+		const onLast = [{ ...graces[0], id: 'c~g1', principalId: 'c' }];
+		expect(ids(applyCorrections(line, { c: { deleted: true }, 'c~g1': { grace: 'none' } }, onLast))).toEqual(['a', 'b', 'c~g1']);
 	});
 
 	// The defect: before the repair this read ['a', 'c'], with no orphan.

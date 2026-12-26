@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser, type Fraction, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type Fraction, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
 import { applyCorrections, withCorrection, type CorrectionMap } from './correction';
 import { canTie, isEnteredId, measureFill } from './entry';
 import { rebar } from './rebar';
-import { syllableTargetIds } from './pairings';
+import { syllableTargetIds } from './sung-notes';
 import { notatable, rebarNotes } from './rebar-notes';
 import { setSignature } from './time-signature';
+import { scoreFromText } from './ingestion/parse-score.support';
 
 async function load(name: string, edit: (xml: string) => string = (x) => x): Promise<ParsedScore> {
 	const xml = edit(readFileSync(new URL(`../omr/fixtures/${name}.musicxml`, import.meta.url), 'utf8'));
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: `${name}.musicxml` })).score;
+	return scoreFromText(xml, `${name}.musicxml`);
 }
 const inBar = (line: VocalLineEvent[], bar: number) => line.filter((e) => e.measureIndex === bar);
 const pre = (s: ParsedScore, m: CorrectionMap) => applyCorrections(s.vocalLine, m);

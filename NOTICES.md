@@ -37,6 +37,8 @@ The Russian dictionary with stress markings is derived from
 [Kaikki.org](https://kaikki.org/) extractions of
 [English Wiktionary](https://en.wiktionary.org/) and
 [French Wiktionnaire](https://fr.wiktionary.org/).
+The stresses of about 400 further words (`packages/dictionary/src/exact-words.ts`) are read from its
+extraction of [Russian Wiktionary](https://ru.wiktionary.org/), and each entry names its page.
 Per kaikki.org, this data is made available under the same licences as
 Wiktionary: the [Creative Commons Attribution-ShareAlike 4.0 International
 License](https://creativecommons.org/licenses/by-sa/4.0/) and the
@@ -96,7 +98,8 @@ text in one file, `/licences/third-party.txt`, written by
 - **pdf.js** (`pdfjs-dist` 6.2.108), Mozilla, <https://github.com/mozilla/pdf.js>.
   Apache License 2.0. Opens a PDF score. Its WebAssembly decoders (OpenJPEG, JBIG2,
   qcms, QuickJS) are copied unchanged to `/pdfjs-wasm/` with their own licence files
-  (`scripts/copy-pdfjs-wasm.mjs`).
+  (`scripts/copy-pdfjs-wasm.mjs`). So are Adobe's character tables (the CMap resources,
+  BSD 3-Clause), to `/pdfjs-cmaps/`, for a PDF that names one and does not carry it.
 - **webmscore** 1.2.1, the LibreScore project's WebAssembly build of MuseScore,
   <https://github.com/LibreScore/webmscore>. GNU General Public License version 3
   (the npm package's licence field says only "GPL"; the project's `LICENSE.GPL` names
@@ -162,7 +165,7 @@ is not part of this repository.
   text is served beside it as `LICENSE-tesseract.js-core.txt`.
 - **@tesseract.js-data/rus** 1.0.0, <https://github.com/naptha/tessdata>, the
   Russian language data tesseract.js reads (`4.0.0_best_int/rus.traineddata.gz`),
-  used by the photograph reader. The package's `license` field says MIT and it
+  used by the photograph reader for a poem in the modern spelling. The package's `license` field says MIT and it
   ships no licence file; the data comes from naptha/tessdata, which is released
   under the Apache License 2.0, whose text Ilya serves in `/licences/third-party.txt`.
   Ilya serves the file unchanged from its own site.
@@ -170,7 +173,7 @@ is not part of this repository.
 ### Ilya's own models
 
 - **The underlay model** (`omr-underlay/rus_prereform_r2_29000.traineddata`), which
-  reads the words under the notes, was fine-tuned by the Ilya project from
+  reads the words under the notes and photographed poems, was fine-tuned by the Ilya project from
   `Cyrillic.traineddata` in Tesseract's tessdata_best,
   <https://github.com/tesseract-ocr/tessdata_best>, Apache License 2.0, and changed to
   read pre-reform Russian. The changed model is released with Ilya.

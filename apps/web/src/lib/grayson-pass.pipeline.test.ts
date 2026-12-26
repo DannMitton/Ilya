@@ -1,5 +1,5 @@
 /**
- * Lane 169: the Grayson verification pass's engine fixes, checked through the app (processText, the real dictionary, shownIpa)
+ * The Grayson verification pass's engine fixes, checked through the app (processText, the real dictionary, shownIpa)
  * against Craig Grayson's printed examples, Russian Lyric Diction (2012). Pages are the printed book pages. Grayson's own forms
  * are quoted in slashes; the expected strings are what Ilya prints (syllable division and the doubled-letter display are the
  * app's, so they can differ from his spacing and his ː).
@@ -10,11 +10,11 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { composeBlurb, lookupBlurb, setBlurbData } from '@ilya/blurb';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
-import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/components/Paper/shown-ipa';
+import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/text/shown-ipa';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => loadWholeDictionary());
 
 const prefs = { reducedVowel: false, shcha: false, palatalNasal: false, geminate: false, reconstitution: false } as any;
 function shown(text: string): string {
@@ -240,4 +240,58 @@ describe('отче joins the отец root list; отчёт and отчего sta
 	const ipa = (w: string) => processText(w)[0].words[0].result.ipa.replace('ˈ', '');
 	it('отче', () => expect(ipa('отче')).toBe('otʲtʃʲɪ'));
 	it.each([['отчёт', 'ɑttʃʲot'], ['отчего', 'ɑttʃʲɪvo']])('%s', (w, want) => expect(ipa(w)).toBe(want));
+});
+
+/** The second, independent check of the engine against the examples Grayson prints (2026-12-24). */
+describe('second check: чн as [ʃn] in every form of the word (p. 239, "the скучно rule"; булочную p. 294)', () => run([
+	['скучный', 'ˈskuʃ nɨj', '/ˈsku ʃnɨj/', 'p. 239'],
+	['скучно', 'ˈskuʃ nʌ', '/ˈsku ʃnʌ/', 'p. 239'],
+	['конечно', 'kɑ ˈɲɛʃ nʌ', '/kɑ ˈɲɛ ʃnʌ/', 'p. 239'],
+	['скучная', 'ˈskuʃ nɑ jɑ', 'the same adjective, declined', 'p. 239'],
+	['скучны', 'skuʃ ˈnɨ', 'the same adjective, short form', 'p. 239'],
+	['конечный', 'kɑ ˈɲetʃʲ nɨj', '/kɑ ˈɲɛtʃʲ nɨj/ (BUT)', 'p. 239'],
+	['бесконечно', 'bʲɪs kɑ ˈɲetʃʲ nʌ', 'from конечный', 'p. 239'],
+	['булочную', 'ˈbu ɫʌʃ nu ju', '/ˈbu ɫʌ ʃnu ju/', 'p. 294'],
+	['ничто', 'ɲiʃ ˈto', '/ɲɪ ˈʃto/', 'p. 240'],
+]));
+
+describe("second check: a preposition's т, д before ш, ж (p. 237); other words keep two sounds (pp. 221, 254)", () => run([
+	['под шапкой', '→ pɑtʃ ˈʃɑp kʌj', '/pɑtʃ‿ˈʃɑp kʌj/', 'p. 237'],
+	['под жакет', '→ pʌdʒ ʒɑ ˈkʲɛt', '/pʌdʒ‿ʒɑ ˈkɛt/', 'p. 237'],
+	['тот же', 'ˈtod ʒɨ ←', '/ˈtod‿ ʒɨ/', 'p. 221'],
+	['уносит жениха', 'u ˈno sʲid ʒɨ ɲi ˈxɑ', '/u ˈno sʲid ʒɨ ɲi ˈxɑ/', 'p. 254'],
+]));
+
+describe('second check: words he prints with a stress, which had none here', () => run([
+	['Чарльстон', 'tʃʲɑrlʲs ˈton', '/tʃɑrʲlʲ ˈston/, а not reduced', 'p. 113'],
+	['дуэлист', 'du ɪ ˈlʲist', '/du ɪ ˈlʲist/', 'p. 112'],
+	['отъюлить', 'ɑ tju ˈlʲitʲ', '/ɑt ju ˈlʲitʲ/', 'p. 119'],
+	['подтыкать', 'pʌt tɨ ˈkɑtʲ', '/pɑ tːɨ ˈkɑtʲ/', 'p. 217'],
+	['отгадка', 'ɑd ˈɡɑt kɑ', '/ɑd ˈgɑt kɑ/', 'p. 221'],
+	['отзимовать', 'ɑdʲ zʲi mɑ ˈvɑtʲ', '/ɑdʲ zʲi mɑ ˈvɑtʲ/', 'p. 221'],
+	['пиццикато', 'pʲit tsɨ ˈkɑ to', '/pʲi tːsɨ ˈkɑ to/', 'p. 235'],
+	['громоздче', 'ɡrɑ ˈmo ʃʲʃʲɪ', '/grɑ ˈmo ʃʲʃʲɪ/', 'p. 236'],
+	['разгрызть', 'rɑzɡ ˈrɨsʲtʲ', '/rɑz ˈgrɨsʲtʲ/', 'p. 338'],
+	['шиньон', 'ʃɨ ˈɲon', '/ʃɨ ˈɲon/', 'p. 353'],
+	['Чюмина', 'ˈtʃʲu mʲi nʌ', '/ˈtʃʲu mʲi nʌ/', 'p. 92'],
+	['забвенный', 'zɑbʲ ˈvʲɛn nɨj', 'not in Grayson: a wrong stress found on the way', 'supplement'],
+]));
+
+describe('second check: what the hard с of -ся, a compound, and a noun in -ия read', () => run([
+	['испёкшиеся булки', 'isʲ ˈpʲok ʃɨ jɪ sʌ ˈbuɫ kʲi', '/i ˈsʲpʲok ʃɨ jɪ sʌ ˈbuɫ kʲi/', 'p. 341'],
+	['четырёхкратный', 'tʃʲɪ tɨ rʲoxk ˈrɑt nɨj', '/tʃɪ tɨ ˌrʲox ˈkrɑt nɨj/', 'p. 50'],
+	['трёхколёсный', 'tʲrʲox kɑ ˈlʲos nɨj', 'the same rule', 'p. 50'],
+	['элегий', 'ɪ ˈlʲe ɡʲij', 'not the adjective ending', 'pp. 301-303'],
+	['стихий', 'sʲtʲi ˈxʲij', 'not the adjective ending, and stressed', 'pp. 301-303'],
+	['всякий', 'ˈfʲsʲɑ kɨj', 'Dann, 2026-11-19: the hard к does not front the vowel', 'pp. 104, 301-303'],
+	['яичница', 'jɪ ˈiʃ ɲi tsʌ', 'the ⟨н⟩ is soft before ⟨и⟩', 'p. 239'],
+]));
+
+describe('second check: the letter cards', () => {
+	beforeAll(() => setBlurbData(JSON.parse(readFileSync(new URL('../../../../data/blurb-composer.json', import.meta.url), 'utf8'))));
+	const card = (text: string, char: string) => (processText(text)[0].words[0].displayLog as any[]).find((e) => e.char === char).blurbData;
+	it.each([['под шапкой', 'д', '⟨дш⟩'], ['под жакет', 'д', '⟨дж⟩'], ['от желаний', 'т', '⟨тж⟩'], ['от шума', 'т', '⟨тш⟩'], ['булочную', 'ч', '⟨чн⟩']])('%s: the %s card names %s', (text, char, cluster) => {
+		expect(card(text, char).blurb.en).toContain(cluster);
+	});
+	it('Чарльстон cites p. 113', () => expect(String(card('Чарльстон', 'а').citation)).toContain('113'));
 });

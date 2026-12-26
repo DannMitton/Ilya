@@ -2,12 +2,14 @@
  * The cover-page search (QUEUE row 44). The fake rasterizer renders pages in
  * order up to the limit and shows each to `stop`, as `rasterizePdf` does; a
  * page's "ink" is a one-byte buffer holding its number, and `has` reads its
- * staves from a table, so every expectation is read off the input.
+ * staves from a table by its pixels' value, so every expectation is read off the input.
  */
 import { describe, expect, it } from 'vitest';
 import { COVER_SEARCH_PAGES, MIN_TEXT_LETTERS, decidePdfRoute, lettersIn, searchForStaves, type Rasterize } from './first-staved-page';
 
 const ink = (n: number): ArrayBuffer => new Uint8Array([n]).buffer;
+/** A page's pixels: one, whose value is the page's number. */
+const page = (n: number) => ({ data: new Uint8ClampedArray([n]), width: 1, height: 1 }) as ImageData;
 const numberOf = (b: ArrayBuffer) => new Uint8Array(b)[0];
 
 function pdf(pageCount: number, failOn?: number) {
@@ -18,13 +20,13 @@ function pdf(pageCount: number, failOn?: number) {
 			if (n === failOn) throw new Error(`page ${n} will not render`);
 			rendered.push(n);
 			out.push(ink(n));
-			if (await stop(ink(n), n)) break;
+			if (await stop(ink(n), n, () => page(n))) break;
 		}
 		return out;
 	};
 	return { rasterize, rendered };
 }
-const stavesOn = (...pages: number[]) => async (b: ArrayBuffer) => pages.includes(numberOf(b));
+const stavesOn = (...pages: number[]) => (look: () => ImageData) => pages.includes(look().data[0]);
 
 describe('looking past a cover for the first page with staves', () => {
 	it('sends a PDF to the reader when page 1 has no staves and page 2 has', async () => {

@@ -104,7 +104,7 @@ describe('the empty picker draws the declared voice type\u2019s clef and starts 
 	});
 });
 
-/** Lane 113 (brief A1 r2 item 3, DESK DEFAULT): on the bass clef the octave follows the field; the treble clef is unchanged. */
+/** On the bass clef the octave follows the field; the treble clef is unchanged. */
 describe('the empty picker\u2019s octave follows its field on the bass clef (lane 113)', () => {
 	const FIELDS = ['rangeHigh', 'rangeLow', 'tessituraHigh', 'tessituraLow', 'passaggioSecondary', 'passaggioPrimary'] as const;
 	const BASS_OCTAVE: Record<(typeof FIELDS)[number], number> = {
@@ -131,7 +131,7 @@ describe('the empty picker\u2019s octave follows its field on the bass clef (lan
 	});
 });
 
-/** Lane 113 (brief A1 r2 item 2): the preview's box holds the stave, the clef, and the note, plus one space each side. */
+/** The preview's box holds the stave, the clef, and the note, plus one space each side. */
 describe('the preview box sizes to what it draws (lane 113)', () => {
 	// FinaleMaestro.json glyphBBoxes, in staff spaces (bBoxNE[1], bBoxSW[1]).
 	const G_CLEF = { ne: 4.68, sw: -2.76 };

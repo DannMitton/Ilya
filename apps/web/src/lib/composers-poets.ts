@@ -29,7 +29,7 @@ export const COMPOSERS: PersonEntry[] = [
 	{ latin: 'Arensky, Anton', cyrillic: 'Аренский, Антон', dates: '1861–1906', french: 'Arenski, Anton' },
 	{ latin: 'Balakirev, Mily', cyrillic: 'Балакирев, Милий', dates: '1837–1910', french: 'Balakirev, Mili' },
 	{ latin: 'Borodin, Alexander', cyrillic: 'Бородин, Александр', dates: '1833–1887', french: 'Borodine, Alexandre' },
-	{ latin: 'Bulakhov, Pyotr', cyrillic: 'Булахов, Пётр', dates: '1822–1885' },
+	{ latin: 'Bulakhov, Pyotr', cyrillic: 'Булахов, Пётр', dates: '1822–1885', french: 'Boulakhov, Piotr' },
 	{ latin: 'Cui, César', cyrillic: 'Кюи, Цезарь', dates: '1835–1918' },
 	{ latin: 'Dargomyzhsky, Alexander', cyrillic: 'Даргомыжский, Александр', dates: '1813–1869', french: 'Dargomyjski, Alexandre' },
 	{ latin: 'Glazunov, Alexander', cyrillic: 'Глазунов, Александр', dates: '1865–1936', french: 'Glazounov, Alexandre' },
@@ -85,8 +85,8 @@ export const POETS: PersonEntry[] = [
 	{ latin: 'Polonsky, Yakov', cyrillic: 'Полонский, Яков', dates: '1819–1898', french: 'Polonski, Iakov' },
 	{ latin: 'Pushkin, Alexander', cyrillic: 'Пушкин, Александр', dates: '1799–1837', french: 'Pouchkine, Alexandre' },
 	{ latin: 'Rathaus, Daniil', cyrillic: 'Ратгауз, Даниил', dates: '1868–1937' },
-	{ latin: 'Shevchenko, Taras', cyrillic: 'Шевченко, Тарас', dates: '1814–1861', french: 'Chevtchenko, Taras' },
 	{ latin: 'Shakespeare, William', cyrillic: 'Шекспир, Уильям', dates: '1564–1616' },
+	{ latin: 'Shevchenko, Taras', cyrillic: 'Шевченко, Тарас', dates: '1814–1861', french: 'Chevtchenko, Taras' },
 	{ latin: 'Sologub, Fyodor', cyrillic: 'Сологуб, Фёдор', dates: '1863–1927', french: 'Sologoub, Fiodor' },
 	{ latin: 'Tolstoy, Alexei K.', cyrillic: 'Толстой, Алексей К.', dates: '1817–1875', french: 'Tolstoï, Alexis K.' },
 	{ latin: 'Tsvetaeva, Marina', cyrillic: 'Цветаева, Марина', dates: '1892–1941', french: 'Tsvetaïeva, Marina' },
@@ -184,3 +184,18 @@ export function formatNameForPaper(raw: string, list: PersonEntry[], language?: 
 	return trimmed;
 }
 
+/**
+ * The surname in a display name, in the case the name was written in (row 137): a page's file name reads `Mussorgsky - Sunless 1 - MELODY`.
+ *
+ * - Strips parenthesized content (dates, birth/death years)
+ * - If name contains a comma, text before the comma is the surname
+ * - Otherwise, the last word is the surname
+ */
+export function extractSurnameCased(name: string): string {
+	const stripped = name.replace(/\s*\([^)]*\)/g, '').trim();
+	const [surname, ...rest] = stripped.split(',');
+	return rest.length > 0 ? surname.trim() : (stripped.split(/\s+/).pop() ?? '');
+}
+
+/** The surname in uppercase, as the running header prints it (`one-head-one-foot.test.ts`). */
+export const extractSurname = (name: string): string => extractSurnameCased(name).toUpperCase();

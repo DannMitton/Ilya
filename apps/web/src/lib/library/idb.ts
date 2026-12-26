@@ -1,7 +1,7 @@
 /**
  * idb.ts — the promise wrapper.
  *
- * N.67 step 1. Design §6 declined `idb` (1.5 KB min+gzip) and `dexie` (31 KB)
+ * Design §6 declined `idb` (1.5 KB min+gzip) and `dexie` (31 KB)
  * because the surface needed here is small, because the lockfile is a hand
  * operation of Dann's, and because vendoring is the house style. This is that
  * surface: open, get, put, delete, getAll, one multi-store transaction, and
@@ -16,7 +16,7 @@
  */
 
 /** A request, as a promise. Rejects with the request's own error. */
-export function requestAsPromise<T>(request: IDBRequest<T>): Promise<T> {
+function requestAsPromise<T>(request: IDBRequest<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
 		request.onsuccess = () => resolve(request.result);
 		request.onerror = () => reject(request.error ?? new Error('idb request failed'));
@@ -31,7 +31,7 @@ export function requestAsPromise<T>(request: IDBRequest<T>): Promise<T> {
  * Design §4 rests on this: a song save is atomic across `songs` and `sources`,
  * so a reload mid-write leaves the previous record whole.
  */
-export function transactionAsPromise(tx: IDBTransaction): Promise<void> {
+function transactionAsPromise(tx: IDBTransaction): Promise<void> {
 	return new Promise((resolve, reject) => {
 		tx.oncomplete = () => resolve();
 		tx.onerror = () => reject(tx.error ?? new Error('idb transaction failed'));
@@ -91,7 +91,7 @@ export function openDatabase(
 /**
  * Replace a database that holds NO STORES AT ALL with a whole one, at the SAME version.
  *
- * WHERE ONE COMES FROM (lane 184, measured in Chromium): opening a name that does not
+ * WHERE ONE COMES FROM (measured in Chromium): opening a name that does not
  * exist, with no version, creates it at version 1 and empty. Ilya never does that; a
  * peek at storage by hand can. After it, `onupgradeneeded` never fires again at version
  * 1, so every read and every save throws `NotFoundError` for good.
@@ -183,6 +183,14 @@ export async function writeAcross(
 ): Promise<void> {
 	const tx = db.transaction(stores, 'readwrite');
 	const settled = transactionAsPromise(tx);
-	work((name) => tx.objectStore(name));
+	try {
+		work((name) => tx.objectStore(name));
+	} catch (err) {
+		// A request refused on the spot (a value that cannot be cloned) does not stop the
+		// transaction, so the writes asked for before it would commit without it.
+		settled.catch(() => {});
+		tx.abort();
+		throw err;
+	}
 	await settled;
 }

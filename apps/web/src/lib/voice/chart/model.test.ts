@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { CalibratedFormant, Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
 import { buildChartModel } from './model';
+import { capturedReading } from '../captured-reading.support';
 
-const f = (f1: number, f2: number): CalibratedFormant => ({ f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
-const ALL = Object.fromEntries(VOWELS.map((v, k) => [v, f(300 + 40 * k, 2000 - 100 * k)])) as Record<Vowel, CalibratedFormant>;
+const ALL = Object.fromEntries(VOWELS.map((v, k) => [v, capturedReading(300 + 40 * k, 2000 - 100 * k)])) as Record<Vowel, CalibratedFormant>;
 
 describe('the chart model', () => {
 	it('has ten zones always, placeholders for the unsung, dots for the sung, and no all-ten until it is so', () => {

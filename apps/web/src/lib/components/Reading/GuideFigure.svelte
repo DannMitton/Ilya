@@ -1,6 +1,6 @@
 <script lang="ts">
 	/*
-	 * One GUIDE picture (lane 164, beta). Shot from the build by the harness in
+	 * One GUIDE picture (beta). Shot from the build by the harness in
 	 * docs/sessions/guide-pictures-beta/ and served from static/guide/pictures/. A picture with a phone
 	 * shot serves it below 768 px (the app's phone breakpoint); every picture is lazy, so a GUIDE screen
 	 * opens no slower, and a tap opens the full-size picture.
@@ -34,7 +34,7 @@
 
 <style>
 	.guide-figure {
-		margin: 0.85rem 0 0.25rem 0;
+		margin: 0.75rem 0 0.25rem 0;
 	}
 	@media (min-width: 768px) {
 		.guide-figure.phone-only {
@@ -44,7 +44,7 @@
 	.guide-figure a {
 		display: inline-block;
 		max-width: 100%;
-		border-radius: 10px;
+		border-radius: 12px;
 		line-height: 0;
 	}
 	.guide-figure img {
@@ -53,12 +53,12 @@
 		height: auto;
 		max-height: 70vh;
 		width: auto;
-		border: 1px solid var(--cobalt-head, #B9CBEB);
-		border-radius: 10px;
+		border: 1px solid var(--cobalt-head);
+		border-radius: 12px;
 		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 	}
 	.guide-figure a:focus-visible {
-		outline: 3px solid var(--cobalt-jewel, #2953A6);
+		outline: 3px solid var(--cobalt-jewel);
 		outline-offset: 3px;
 	}
 </style>

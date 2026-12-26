@@ -1,5 +1,5 @@
 /**
- * Shared data interfaces for the Ilya rebuild.
+ * Shared data interfaces: a line, its words, and what `processText` is asked for.
  *
  * These types define the data structures that flow from pipeline.ts
  * into Svelte components. Components receive prepared data via props;
@@ -12,6 +12,8 @@ import type {
   EngineConfig,
 } from '@ilya/phonology';
 import type { DisplayLogEntry } from '@ilya/blurb';
+import type { BoundarySource, RightBoundary } from '@ilya/phonology';
+import type { UserStressSource } from './stress-source';
 import type { GlossLanguage, DictionaryEntry } from '@ilya/dictionary';
 
 // ── User overrides ───────────────────────────────────────────────
@@ -19,14 +21,16 @@ import type { GlossLanguage, DictionaryEntry } from '@ilya/dictionary';
 /** User stress override for a specific word (keyed by "lineIndex-wordIndex"). */
 export interface UserStressOverride {
   stressIndex: number;
-  stressSource: 'user-dictionary' | 'user-composer' | 'user-override';
+  stressSource: UserStressSource;
   /** True when a clitic has been silently promoted to independent word status. */
   promotedFromClitic?: boolean;
 }
 
 /** Character-level ё toggle (keyed by "lineIndex-wordIndex-charIndex"). */
 export interface YoToggle {
-  source: 'user-dictionary' | 'user-composer' | 'user-override';
+  source: UserStressSource;
+  /** The letter the singer chose. Absent on marks saved before lane 186, which only say "switched". */
+  to?: 'е' | 'ё';
 }
 
 /** Per-word syllable boundary override (keyed by "lineIndex-wordIndex"). */
@@ -53,13 +57,18 @@ export interface WordStackData {
    * open-syllables switch leaves these boundaries alone.
    */
   typedBreaks?: number[];
+  /**
+   * Only on a hyphenated word read by its parts («Баю-баю», `hyphen-compound.ts`): for each syllable, the stressed syllable of its own
+   * part (-1 where the part has none). `stressIndex` is then the last part's stress, the main one.
+   */
+  governingStress?: number[];
   /** Trailing punctuation stripped from the word. */
   punctuation: string;
   /** Row 139: the singer typed a # after this word (`syntactic-break.ts`). Absent where none did. Never in `punctuation` or `cyrillic`. */
   syntacticBreak?: boolean;
   /** Stress index (0-based syllable). -1 = clitic, -2 = unknown. */
   stressIndex: number;
-  /** Where stress came from: dictionary, supplement, yo-rule, yo-restored, inferred. */
+  /** Where stress came from: one of `STRESS_SOURCES` (`stress-source.ts`). */
   stressSource: string;
   /** Cyrillic with combining acute on stressed vowel. */
   stressedCyrillic: string;
@@ -96,14 +105,14 @@ export interface WordStackData {
   /** IPA with reconstitution applied, before clitic merging (for Inspector analysis). */
   ipaOwnReconstituted: string;
 
-  /** Display log entries from @ilya/blurb (for Inspector ribbon). */
+  /** Display log entries from @ilya/blurb (the Inspector shows it). */
   displayLog: DisplayLogEntry[];
-  /** Per-syllable transcription data from the engine (for Ribbon groupings). */
+  /** Per-syllable transcription data from the engine (the Inspector divides the word by it). */
   syllables: SyllableData[];
   /** Formatted gloss string for display. */
   gloss: string;
   /**
-   * Lane 149: the printed French gloss is a machine translation of the English
+   * The printed French gloss is a machine translation of the English
    * Wiktionary gloss (`formatGlossWithSource`). The page prints the circled T
    * after it, in French only. Absent or false otherwise.
    */
@@ -117,13 +126,11 @@ export interface WordStackData {
   isVowellessClitic: boolean;
   /** True if word contains ё. */
   hasYo: boolean;
-  /** True if word is о used as interjection (not preposition). */
-  isOInterjection: boolean;
 
-  /** Right boundary type: hard, soft, clitic. */
-  rightBoundary: string | null;
-  /** How boundary was determined: auto, punctuation, user. */
-  boundarySource: string | null;
+  /** What stands after the word. */
+  rightBoundary: RightBoundary;
+  /** Who set it. */
+  boundarySource: BoundarySource;
 
   /** Part of speech from dictionary lookup. */
   pos: string;
@@ -135,7 +142,7 @@ export interface WordStackData {
   originalInput: string | null;
   /** Dictionary form after ё restoration (null if no restoration). */
   dictionaryForm: string | null;
-  /** The engraver's spelling where intake modernised an old one (N.12; QUEUE row 25), so Markup can pair the score's word with it. */
+  /** The engraver's spelling where intake modernised an old one (N.12; QUEUE row 25), so MELODY can pair the score's word with it. */
   preReformSource?: string | null;
   /** Source of ё: yo-restored or null. */
   yoSource: string | null;

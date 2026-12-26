@@ -1,7 +1,4 @@
-/**
- * GUIDE, How Ilya Works: the "How Ilya works" schematic (2026-12-09, Dann: "make this part of Ilya").
- * The SVG is inlined, so its <style> must stay scoped to .hiw and its ids must carry the hiw- prefix.
- */
+/** The GUIDE's "How Ilya works" drawing. It is inlined, so its <style> stays scoped to .hiw and its ids carry the hiw- prefix. */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';

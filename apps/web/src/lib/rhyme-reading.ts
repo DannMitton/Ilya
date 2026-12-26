@@ -32,6 +32,9 @@
  * A word that is not a trigger or a partner (a stressed -кой, «русский», a
  * non-velar ending) never joins a group, so it can neither match nor link.
  */
+import { countModernVowelLetters } from '@ilya/dictionary';
+
+import { wordKey } from './text-diff';
 
 /** What this reads of a pipeline word. */
 export interface RhymeWord {
@@ -56,7 +59,6 @@ export const RHYME_LINK_LINES = 3;
 
 const TRIGGER = /[кгх]ий$/;
 const PARTNER = /[кгх]ой$/;
-const CYRILLIC_VOWELS = /[аеёиоуыэюя]/g;
 const PARTNER_POS = new Set(['adj', 'noun']);
 /** The engine's vowel letters (Grayson's restricted inventory): the tail starts at the first one after the stress mark. */
 const IPA_VOWEL = /[aɑeɛiɪɨouʌ]/;
@@ -69,7 +71,7 @@ function stressUsable(w: RhymeWord): boolean {
 
 /** Is the ending (the last vowel of the word) unstressed? `stress` counts syllables from 0. */
 function endingUnstressed(w: RhymeWord): boolean {
-	const syllables = (w.cleanWord.toLowerCase().match(CYRILLIC_VOWELS) ?? []).length;
+	const syllables = countModernVowelLetters(w.cleanWord);
 	return w.stress < syllables - 1;
 }
 
@@ -136,7 +138,7 @@ function link(members: Member[], matches: Map<string, string>): void {
 			const d = Math.abs(p.line - m.line);
 			if (best === null || d < Math.abs(best.line - m.line) || (d === Math.abs(best.line - m.line) && p.line < best.line)) best = p;
 		});
-		if (best !== null) matches.set(`${m.line}-${m.word}`, (best as Member).text);
+		if (best !== null) matches.set(wordKey(m.line, m.word), (best as Member).text);
 	});
 }
 

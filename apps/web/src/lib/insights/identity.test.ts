@@ -62,7 +62,7 @@ describe('row 166: the identity head of a placeholder voice', () => {
 	it('a voice with all seven core vowels is calibrated, and a voice with fewer or nothing is not (lane 162)', () => {
 		const sung = buildVoiceProfileSnapshot(pick(['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u']), undefined, undefined, undefined, 'baritone'); // seven core vowels: the singer's own profile (lane 162)
 		expect(restsOnSamples(sung)).toBe(true);
-		// Lane 162: below seven core vowels nothing recorded is used, so six, or one, rest on the voice type's values.
+		// Below seven core vowels nothing recorded is used, so six, or one, rest on the voice type's values.
 		expect(restsOnSamples(buildVoiceProfileSnapshot(pick(['i', 'e', 'ɛ', 'ɑ', 'o', 'u']), undefined, undefined, undefined, 'baritone'))).toBe(false);
 		expect(restsOnSamples(buildVoiceProfileSnapshot(pick(['u']), undefined, undefined, undefined, 'contralto'))).toBe(false);
 		expect(restsOnSamples(un('contralto'))).toBe(false);
@@ -84,7 +84,7 @@ describe('row 166: the identity head of a placeholder voice', () => {
 	it('the method line of a page with no score reads what the voice rests on: samples, generic values, or neither (N.203 Step 8)', () => {
 		expect(methodLineKey({ generic: false, typed: false, noScore: true, samples: true })).toBe('insights.method.noScore.samples');
 		expect(methodLineKey({ generic: true, typed: true, noScore: true, samples: false })).toBe('insights.method.noScore.generic');
-		// Neither: `null`, so the page draws no NOTES (lane 78; the companion's table, `ratified-blank-state-blurbs_2026-11-19.md` section 2 and its correction 1, supersedes Dann's line of 2026-11-16 01:28).
+		// Neither: `null`, so the page draws no NOTES (the companion's table, `ratified-blank-state-blurbs_2026-11-19.md` section 2 and its correction 1, supersedes Dann's line of 2026-11-16 01:28).
 		expect(methodLineKey({ generic: false, typed: false, noScore: true, samples: false })).toBeNull();
 		// With a score nothing changes: `noScore` and `samples` are not read.
 		expect(methodLineKey({ generic: true, typed: false, samples: true })).toBe('insights.method.generic.untyped');
@@ -116,7 +116,7 @@ describe('row 166: the identity head of a placeholder voice', () => {
 		expect(genericLede(false, { voiceType: 'baritone' }, 'en')).toBeNull();
 	});
 
-	// Lane 162 (Dann 2026-12-16 05:36 UTC): contralto and mezzo are one overlap for now, and no app line singles out a type, so the lede names the type she chose.
+	// (Dann 2026-12-16 05:36 UTC): contralto and mezzo are one overlap for now, and no app line singles out a type, so the lede names the type she chose.
 	it('the lede for a contralto, a countertenor, and a bass-baritone names the type she chose', () => {
 		const rows: Array<[string, string, string]> = [
 			['contralto', 'contralto', 'contralto'],

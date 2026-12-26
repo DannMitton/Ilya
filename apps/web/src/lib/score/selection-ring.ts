@@ -1,31 +1,17 @@
 /**
- * selection-ring.ts — the squircle that marks the taken note, as numbers both
- * surfaces read.
+ * The box that marks the taken note, as numbers that MELODY's page and the Loupe both read. The page builds the ring in its
+ * SVG; the Loupe renders its own held measure and draws its own ring at the same stroke and reach. `ringBox` turns a taken
+ * note's rendered ink into the ring's box.
  *
- * `MarkupPane.svelte` builds the ring on the page. Since N.141 step 2 the
- * loupe draws its own copy of that ring rather than showing a crop of the
- * page's, so the loupe needs the same stroke and the same reach to size its
- * crop. One source, so the two cannot drift.
- *
- * SINCE N.153 STAGE 1 THIS MODULE ALSO READS THE DOM. `ringBox` turns a taken
- * note's rendered ink into the ring's box, and it used to be inline in
- * `MarkupPane.svelte`'s effect. It moved here whole, so that the loupe,
- * which will render its own held measure and so has no page ring to read, can
- * ask for the same box the page draws. The arithmetic was moved, not changed:
- * the box for every selectable event of Sunless 01 was measured before and
- * after, and is identical.
- *
- * THE PROPORTIONS were ruled by Dann 2026-08-28 from the walk on `776c267`,
- * chosen by eye against full pages: §24 of the slice 4 memo. `RING_ASPECT`, the
- * height floor of that ruling, was ruled out on 2026-09-15 for N.141, and the
- * height now follows the system's IPA baseline (`docs/memory/OPEN.md` §N.141).
+ * The proportions are Dann's (2026-08-28), chosen by eye against full pages. The height follows the system's IPA baseline
+ * (Dann 2026-09-15).
  */
 
 import { CYR_FONT_SIZE, IPA_FONT_FAMILY, IPA_FONT_SIZE, IPA_TO_CYR_BASELINE } from '@ilya/score-parser';
 
-/* The ring's numbers live in `@ilya/score-parser` since QUEUE row 78c (`ring-geometry.ts`), because the renderer
-   now leaves room for the red crossing ring and must read the same padding and stroke. Re-exported here under
-   their old names, so every reader of this module is unchanged. */
+/* The ring's numbers live in `@ilya/score-parser` (`ring-geometry.ts`), because the renderer leaves room for the red
+   crossing ring and must read the same padding and stroke. */
+import { drawnBox, glyphInk, inkCanvas, ownMarks, staffOfHit } from './event-ink';
 import { RING_MIN_W, RING_PAD_X, RING_PAD_Y, RING_STROKE } from '@ilya/score-parser';
 export { RING_MIN_W, RING_PAD_X, RING_PAD_Y, RING_RADIUS, RING_REACH, RING_STROKE } from '@ilya/score-parser';
 
@@ -37,109 +23,26 @@ export interface RingBox {
 	height: number;
 }
 
-/* THE RING IS DRAWN, AND IT USED TO BE AN OUTLINE. Dann's walk on `95f37aa`
-   found it rendering as an open U, truncated across its top edge.
+/* The ring is a drawn `<rect>`, not a CSS `outline`. An outline boxes an element's layout box, and the layout box of an SVG
+   `<text>` is the font's line box: a notehead measures 88 user units tall where its ink is about ten, so the outline would
+   run past the system's viewBox and lose its top edge.
 
-   THE CAUSE, MEASURED: a CSS `outline` boxes an element's LAYOUT box, and
-   the layout box of an SVG `<text>` is the font's line box, not the glyph's
-   ink. A notehead measured 88 user units tall where its ink is about ten,
-   and the group's box was that text's box exactly — the tap rectangle,
-   which looks like the likelier culprit, contributed nothing. That box
-   began 27 units ABOVE the system's viewBox, which the renderer crops to
-   the ink (`staff-renderer.ts`, and §14 of the slice 4 memo), so the SVG
-   viewport clipped the top edge away and left three sides standing. It was
-   never a shape drawn open, nor a clip-path: it was a box measured wrong.
-   This is the fourth time `getBBox`-style layout boxes on `<text>` have
-   caught this project, after the glyph cells, the insertion bar and §14's
-   ink band.
+   Its height comes from the staff, not from the note: a tall box that spans the stave (Dann 2026-08-28). The vertical extent
+   is the union of the stave, recovered from the tap rectangle as `tapBand` recovers it, the stem, and the notehead's ink, so
+   a note above the top line stays inside its own mark. The notehead's ink decides where the box sits across the page and how
+   wide it is. The renderer crops each system to its ink less one space, and the staff is ink, so the box stays inside the
+   viewBox.
 
-   SO IT IS A DRAWN `<rect>` rather than an outline, because no layout box
-   can express a glyph's ink.
-
-   AND ITS HEIGHT COMES FROM THE STAFF, NOT FROM THE NOTE. Dann's walk on
-   `44f2a1e`: the repair above closed the ring by SHRINKING it, and the
-   proportion he wanted was the tall one it had before — a squircle
-   elongated to span the stave. Only the clipping was ever the defect. So
-   the vertical extent is the staff's own geometry, recovered from the tap
-   rectangle the way `tapBand` recovers it (eleven spaces tall, the staff
-   its middle four), and the notehead's measured ink decides only where the
-   squircle sits across the page and how wide it is.
-
-   IT STAYS INSIDE THE VIEWBOX BY CONSTRUCTION now, which is the part worth
-   keeping. The renderer crops each system to its own ink less one space,
-   and the staff IS ink, so a box on the staff can never begin above that
-   crop — where the notehead's 88-unit font box always did.
-
-   ONE EXTENSION BEYOND THE WORDING, and the reason. The ruling says the
-   staff's geometry extended for the stem; taken literally, a notehead
-   sitting ABOVE the top line would fall outside its own marker, and this
-   document has such notes. The vertical extent is therefore the union of
-   the stave, the stem, and the notehead's ink — which is the stave in the
-   ordinary case and never less than it.
-
-   IT IS STILL DISPLAY ONLY. `pointer-events: none`, so it cannot take a
-   tap from the note beneath it; appended by this pane rather than emitted
-   by the renderer, so `staff-renderer.ts` stays untouched and the mark is
-   out of every exported artifact by construction; and it carries
-   `data-note-selected`, which is what the loupe already strips from its
-   clone, so the ring leaves the loupe with no change there at all. */
-/* ── THE SQUIRCLE'S PROPORTIONS ──────────────────────────────────────
-   Ruled by Dann 2026-08-28, from the walk on `776c267`, and chosen BY EYE
-   against full pages rather than by arithmetic: the mark must be subtle
-   and still catch the eye despite its muted sage. What each is, and what
-   was looked at to settle it, is in §24 of the slice 4 memo.
-
-   MEASURED FIRST, on this document at one unit to the pixel: a stave space
-   is 5.5, a bare note's ink is 7 wide by 22 tall, note-to-note ink gaps run
-   9.19 to 39.01 with a median of 20.99, and an accidental's ink is 3.63 to
-   5.24 wide. */
-/* The numbers live in `selection-ring.ts` since N.141 step 2, because the
-   loupe now draws its own copy of this ring and has to read the same
-   stroke and reach. `RING_ASPECT = 2.5`, the height floor of 2026-08-28,
-   was ruled out by Dann 2026-09-15: height follows the system's IPA
-   baseline now, not the box's width. */
-
-/** A glyph's INK, not its font box. The distinction is the whole bug. */
-function glyphInk(el: SVGTextElement): { top: number; bottom: number; left: number; right: number } | null {
-	const ctx = (inkCanvas ??= document.createElement('canvas').getContext('2d'));
-	if (!ctx) return null;
-	const cs = getComputedStyle(el);
-	ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-	const m = ctx.measureText(el.textContent ?? '');
-	if (!(m.actualBoundingBoxAscent > 0 || m.actualBoundingBoxDescent > 0)) return null;
-	const x = Number(el.getAttribute('x'));
-	const y = Number(el.getAttribute('y'));
-	if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-	/* THE ANCHOR PLACES THE ADVANCE, NOT THE INK. `text-anchor="middle"`
-	   centres the string's advance width on x, and the ink sits inside that
-	   advance by the string's own side bearings. This used to centre the INK
-	   on x, which is only right for a string whose ink is symmetric in its
-	   advance. An IPA syllable is not: its stress mark hangs left of the
-	   first letter and its superscripts trail right. Found on N.141's IPA
-	   increment, 2026-09-15, where m. 15's « ˈpʲe » crossed the ring's left
-	   edge. Canvas measures from the start of the advance, so the start is
-	   placed first and the ink read from it. */
-	const anchor = el.getAttribute('text-anchor');
-	const start = anchor === 'middle' ? x - m.width / 2 : anchor === 'end' ? x - m.width : x;
-	return {
-		top: y - m.actualBoundingBoxAscent,
-		bottom: y + m.actualBoundingBoxDescent,
-		left: start - m.actualBoundingBoxLeft,
-		right: start + m.actualBoundingBoxRight,
-	};
-}
-let inkCanvas: CanvasRenderingContext2D | null = null;
+   It is for display only: `pointer-events: none`, added by the pane and not by the renderer, so it is in no exported file. */
+/* ── The box's proportions ── Chosen by eye against full pages (Dann 2026-08-28): the mark must be subtle and still catch the
+   eye despite its muted colour. Measured at one unit to the pixel: a stave space is 5.5, a bare note's ink is 7 wide by 22
+   tall, note-to-note ink gaps run 9.19 to 39.01 with a median of 20.99, and an accidental's ink is 3.63 to 5.24 wide. */
 
 /** One element's box: a glyph's ink, or any other element's geometry. */
 function markBox(el: Element): { top: number; bottom: number; left: number; right: number } | null {
-	if (el.tagName === 'text') return glyphInk(el as SVGTextElement);
-	try {
-		const b = (el as SVGGraphicsElement).getBBox();
-		if (b && (b.width || b.height)) return { top: b.y, bottom: b.y + b.height, left: b.x, right: b.x + b.width };
-	} catch {
-		/* not rendered */
-	}
-	return null;
+	if (el.tagName === 'text') return glyphInk(el);
+	const b = drawnBox(el);
+	return b && { top: b.y, bottom: b.y + b.height, left: b.x, right: b.x + b.width };
 }
 
 /**
@@ -160,16 +63,13 @@ function eventInk(
 	let bottom = -Infinity;
 	let left = Infinity;
 	let right = -Infinity;
-	const parts = [
-		...[...group.children].filter((c) => !c.hasAttribute('data-hit') && !c.hasAttribute('data-analysis')),
-		...(id ? [...scope.querySelectorAll(`[data-of-event="${CSS.escape(id)}"]`)] : []),
-	];
-	for (const el of parts) {
+	for (const el of ownMarks(scope, group, id)) {
+		if (el.parentElement === group && el.hasAttribute('data-analysis')) continue;
 		const box = markBox(el);
 		if (!box) continue;
 		top = Math.min(top, box.top);
 		bottom = Math.max(bottom, box.bottom);
-		if (el.tagName === 'text' || el.hasAttribute('data-of-event')) {
+		if (el.tagName === 'text' || el.hasAttribute('data-of-event') || el.hasAttribute('data-verse-of-event')) {
 			left = Math.min(left, box.left);
 			right = Math.max(right, box.right);
 		}
@@ -211,7 +111,7 @@ function ipaBaselineOf(sys: Element): number | null {
  * carries about half a unit of rounding. Zero where the canvas cannot say.
  */
 function ipaFaceDescent(): number {
-	const ctx = (inkCanvas ??= document.createElement('canvas').getContext('2d'));
+	const ctx = inkCanvas();
 	if (!ctx) return 0;
 	ctx.font = `${IPA_FONT_SIZE}px ${IPA_FONT_FAMILY}`;
 	const d = ctx.measureText('a').fontBoundingBoxDescent;
@@ -231,10 +131,10 @@ function ipaFaceDescent(): number {
  * taken rest drew no ring on either surface.
  */
 export function entryGroup(hit: Element): Element | null {
-	const note = hit.closest('[data-event-id]');
+	const note = hit.closest('[data-event-id], [data-verse-event-id]'); // a later verse's copy carries the second (`render-seam.ts`)
 	if (note) return note;
 	const own = hit.parentElement;
-	return own && own.tagName === 'g' && own !== hit.closest('[data-system]') ? own : null;
+	return own && own.tagName === 'g' && own !== hit.closest('[data-system], [data-verse-system]') ? own : null;
 }
 
 /**
@@ -247,18 +147,13 @@ export function entryGroup(hit: Element): Element | null {
  * passes only the elements it already has.
  */
 export function ringBox(hit: Element, group: Element, id: string): RingBox | null {
-	/* THE STAVE, off the tap rectangle. The renderer builds each one from
-	   `staffTop - 3.5 * lineGap` to `staffBottom + 3.5 * lineGap` around a
-	   staff of four gaps, so the rectangle is eleven gaps tall and one gap
-	   is an eleventh of it — the same recovery `loupe.ts` makes. */
-	const hitY = Number(hit.getAttribute('y'));
-	const hitH = Number(hit.getAttribute('height'));
-	if (!(hitH > 0) || !Number.isFinite(hitY)) return null;
-	const gap = hitH / 11;
-	const staffTop = hitY + 3.5 * gap;
+	/* THE STAVE, off the tap rectangle. */
+	const staff = staffOfHit(hit);
+	if (!staff) return null;
+	const { staffTop, gap } = staff;
 	const staffBottom = staffTop + 4 * gap;
 
-	const sysEl = group.closest('[data-system]');
+	const sysEl = group.closest('[data-system], [data-verse-system]');
 	if (!sysEl) return null;
 
 	/* ── THE SQUIRCLE'S GRAMMAR, N.141 STEP 1 ───────────────────────────
@@ -274,29 +169,18 @@ export function ringBox(hit: Element, group: Element, id: string): RingBox | nul
 	const own = eventInk(sysEl, group, id);
 	if (!own || !Number.isFinite(own.left) || !Number.isFinite(own.right)) return null;
 
-	/* THE WIDTH HOLDS THE NOTE AND ITS IPA SYLLABLE. Found by Dann on the walk
-	   of `debdf02`, 2026-09-15, three times on Without Sun song 1: « ɲɪ » on
-	   m. 4's right edge, « ʃʲːɪm » through m. 8's, and the stress mark of
-	   « ˈpʲe » across m. 15's LEFT edge. His words: *"We need to ask Ilya to
-	   consider the IPA when it builds squircles, not just the musical
-	   notation."* His grammar of 2026-09-14 captures the note AND its vowel,
-	   and the height was built to it while the width was not.
+	/* The width holds the note and its IPA syllable (Dann 2026-09-15): *"We need to ask Ilya to consider the IPA when it builds
+	   squircles, not just the musical notation."* The box spans both extents, each with the same clearance: the notation's ink,
+	   and the syllable's rendered ink, stress mark and superscripts included, found by the renderer's `data-ipa-of` handle. A
+	   withheld syllable's sign stands in the same slot and is held the same way. A note with no syllable keeps the notation's
+	   width alone.
 
-	   So the box spans both extents, each with the same clearance: the
-	   notation's ink, and the syllable's RENDERED ink, stress mark and
-	   superscripts included, found by the renderer's `data-ipa-of` handle.
-	   A withheld syllable's sigla stands in the same slot and is held the
-	   same way (DESK DEFAULT). A note with no syllable, a melisma's
-	   continuation or an unplaced note, keeps the notation's width alone.
-
-	   THE CYRILLIC IS NOT READ HERE. It is outside the box, ruled twice.
-
-	   ON THE PAGE a wider box may reach its neighbours, accepted by Dann
-	   2026-09-14. A minimum keeps a bare notehead from being shrink-wrapped. */
+	   The Cyrillic is not read here: it is outside the box (Dann 2026-09-14). A wider box may reach its neighbours on the page,
+	   and a minimum keeps a bare notehead from being shrink-wrapped. */
 	let left = own.left;
 	let right = own.right;
 	for (const el of sysEl.querySelectorAll(
-		`[data-ipa-of="${CSS.escape(id)}"], [data-withheld="${CSS.escape(id)}"]`,
+		`[data-ipa-of="${CSS.escape(id)}"], [data-verse-ipa-of="${CSS.escape(id)}"], [data-withheld="${CSS.escape(id)}"]`,
 	)) {
 		const box = markBox(el);
 		if (!box) continue;

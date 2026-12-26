@@ -7,7 +7,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { detectScoreFormat, isHeifImage, SNIFF_LENGTH } from './format-detection';
+import { isHeifImage } from '../../reader/heif-brand';
+import { detectScoreFormat, SNIFF_LENGTH } from './format-detection';
 
 const utf8 = (s: string) => new TextEncoder().encode(s);
 

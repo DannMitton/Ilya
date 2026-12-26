@@ -1,24 +1,16 @@
 /**
- * How long a declined install prompt stays declined (N.105, numbered by Dann
- * 2026-09-01, `docs/memory/INBOX.md:56`).
+ * How long a declined install prompt stays declined (Dann, 2026-09-01). It is
+ * stored for good and not for the tab: Dann was asked ten times in one hour
+ * when "Not now" lasted one page view.
  *
- * WHAT THIS REPLACES. `InstallPrompt.svelte` used to guard its only write
- * behind `if (isIos)`, and that write went to `sessionStorage`, which dies
- * with the tab. So "Not now" lasted one page view on iOS and none at all
- * anywhere else, and every load of the stable URL asked again. Dann was asked
- * ten times in one hour on the 2026-09-01 walk of `510a280`.
- *
- * PLAIN TYPESCRIPT RATHER THAN A RUNE, for the reason the reading aid's
- * arithmetic is: runes are inert under vitest, so a rule written inside a
- * component is a rule no gate can reach. `apps/web` has no DOM environment
- * under vitest, so nothing here touches `localStorage`; the component reads
- * and writes, and this file only rules on what it read.
+ * Plain TypeScript, so that a test can reach the rule. Nothing here touches
+ * `localStorage`; the component reads and writes, and this file only rules on
+ * what it read.
  */
 
 /**
  * The stored key. `ilya:` prefixed, following the tree's own convention for
- * a saved preference (`+page.svelte:1751` activeTab, `:1766` notationPrefs,
- * `:2600` language).
+ * a saved preference.
  */
 export const DECLINE_KEY = 'ilya:installDeclinedAt';
 

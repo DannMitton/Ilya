@@ -3,35 +3,15 @@
  * `rhyme-reading.test.ts`; this file holds what only the pipeline can show: the reading on the page, the partner on the
  * ⟨и⟩ entry, and Reconstitution.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import type { LineData, YoToggle } from '$lib/types';
 import { witnessLines } from './text/witness-lines';
 import { WordMarks } from './text/word-marks.svelte';
+import { loadShardDictionary } from './shipped-dictionary.support';
 
-const DATA_DIR = join(__dirname, '../../static/data');
 
-beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const file of ['dictionary.d9b74b4e-a.json', 'dictionary.d9b74b4e-b.json'])
-		for (const line of readFileSync(join(DATA_DIR, file), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [word, entry] = JSON.parse(line);
-				if (entry.e !== undefined || entry.f !== undefined) entry.g = { en: entry.e || '', fr: entry.f || '' };
-				dictionary[word] = entry;
-			} catch {
-				/* skipped, as loader.ts skips it */
-			}
-		}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA_DIR, 'singer-supplement.json'), 'utf8')));
-});
+beforeAll(() => void loadShardDictionary());
 
 const ipa = (lines: LineData[], line: number, word: number) => lines[line].words[word].ipaContent;
 const reconstituted = (lines: LineData[], line: number, word: number) => lines[line].words[word].ipaOwnReconstituted;
@@ -87,7 +67,7 @@ describe('the rhyme reading through processText', () => {
 	it('the ё toggle switches the restored ё back to е, which does not match', () => {
 		const toggles = new Map<string, YoToggle>([['1-0-3', { source: 'user-override' } as YoToggle]]);
 		const toggled = processText('глубокой\nдалекий', { yoToggles: toggles });
-		expect(ipa(toggled, 1, 0)).toBe('dɑ ˈlʲe kɨj');
+		expect(ipa(toggled, 1, 0)).toBe('dɑ ˈlʲɛ kɨj'); // [ɛ]: the к of the Stage -кий is hard (Dann, 2026-11-19)
 	});
 
 	it('the user\'s stress override on the partner is honoured', () => {

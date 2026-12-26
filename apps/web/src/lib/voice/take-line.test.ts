@@ -1,15 +1,15 @@
 /**
- * N.203 lane 59 Step 3: the take line's arithmetic, and the component rendered on the server for what a singer would read (four named parts, one
+ * The take line's arithmetic, and the component rendered on the server for what a singer would read (four named parts, one
  * progressbar for the whole take, the current part as its value text, a distinct hold, every label whole in both languages).
  */
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import TakeLine from './TakeLine.svelte';
 import { overallPercent, partFills, TAKE_PART_IDS, TAKE_WEIGHTS, type TakePart } from './take-line';
-import { tv } from '$lib/i18n';
+import { tv, type Language } from '$lib/i18n';
 
-const parts = (language: 'en' | 'fr'): TakePart[] => TAKE_PART_IDS.map((id) => ({ id, label: tv(`capture.part.${id}`, language), weight: TAKE_WEIGHTS[id] }));
-const html = (props: Partial<{ current: string | null; within: number; holding: boolean; reducedMotion: boolean; language: 'en' | 'fr' }> = {}) =>
+const parts = (language: Language): TakePart[] => TAKE_PART_IDS.map((id) => ({ id, label: tv(`capture.part.${id}`, language), weight: TAKE_WEIGHTS[id] }));
+const html = (props: Partial<{ current: string | null; within: number; holding: boolean; reducedMotion: boolean; language: Language }> = {}) =>
 	render(TakeLine, {
 		props: { parts: parts(props.language ?? 'en'), current: props.current ?? null, within: props.within ?? 0, holding: props.holding, reducedMotion: props.reducedMotion, label: 'Progress of this take' }
 	}).body;

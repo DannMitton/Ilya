@@ -1,5 +1,5 @@
 /**
- * Lane 179: homr-web 0.2.0-ilya.12 keeps a page where one staff's crop had no
+ * Homr-web 0.2.0-ilya.12 keeps a page where one staff's crop had no
  * height. On IMG_6475 (an upright photographed score), staff 6 of 10 had a
  * neighbour whose detected lines overlap its own; homr's `_calculate_region`
  * bounded the crop by that neighbour, its bottom landed 486 px above its top,

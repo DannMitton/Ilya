@@ -5,7 +5,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
-import { expandStation } from './helpers';
+import { expandStation, openIlya, voiceStore } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -15,10 +15,7 @@ const FOUR = { i: R(296, 1705), e: R(381, 1532), u: R(346, 804), a: R(600, 1250)
 const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
 
 async function open(page: Page, voice: Record<string, unknown> = {}) {
-	const store = { version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: NOW, updatedAt: NOW, calibratedAt: NOW, formants: FOUR, voiceType: 'bass', ...voice }] };
-	await page.addInitScript(([s]) => { localStorage.setItem('ilya:language', 'en'); localStorage.setItem('shane.profiles.v2', s); }, [JSON.stringify(store)] as const);
-	await page.goto('/?capture=stub');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await openIlya(page, { store: voiceStore({ calibratedAt: NOW, formants: FOUR, voiceType: 'bass', ...voice }), url: '/?capture=stub' });
 }
 async function toInsights(page: Page) {
 	await page.locator('input[type="file"].hidden-input').setInputFiles(FIXTURE);

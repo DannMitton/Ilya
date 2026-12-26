@@ -1,24 +1,25 @@
 /**
- * word-marks.svelte.ts: ONE WITNESS'S WORD MARKS. ROWS 109 AND 110 (N.186),
- * review r2 amendment 1, on the `input-views.svelte.ts` class pattern.
+ * One text's word marks: the stress marks and ё toggles (inputs to `processText`), and the syllable boundaries and spot
+ * reconstitutions (applied when the word is drawn), keyed `"lineIndex-wordIndex"`, the ё toggles with `-charIndex`.
  *
- * A song has two texts Text can transcribe, Lyrics and Poem, and each keeps its
- * own marks: the stress marks and ё toggles (inputs to `processText`), the
- * syllable boundaries and spot reconstitutions (display-time). They were four
- * `$state` maps and their handlers in `+page.svelte`, all keyed
- * `"lineIndex-wordIndex"` (the ё toggles with `-charIndex`), which are the
- * words of ONE text. Held here, the page owns two instances (`lyricsMarks`,
- * `poemMarks`) and every tool works on the shown witness's, so a poem word's
- * key never lands in Lyrics' maps. THE SONG DOCUMENT OWNS THE TWO INSTANCES
- * (`doc.lyricsMarks`, `doc.poemMarks`) and saves them as rows with the song
- * (`SongRecord.wordMarks`), so they survive a switch, a reload, and a binder
- * (row 184 (word marks), ruled by Dann 2026-11-09 20:44, reversing the session-only form
- * of review r2, amendment 5). The poem join's scan-repair marks are not here
- * and stay session-only. The bodies are the page's own, moved unchanged.
+ * TEXT can transcribe Lyrics or Poem, so the song document owns two instances (`doc.lyricsMarks`, `doc.poemMarks`), every
+ * tool works on the shown text's, and both are saved with the song (`SongRecord.wordMarks`; Dann 2026-11-09). The poem join's
+ * scan-repair marks are not here, and last for the session only.
  */
+import type { UserStressSource } from '$lib/stress-source';
 import type { SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';
 import { rekeyByWord, rekeyByWordChar, type TextDiff } from '$lib/text-diff';
-import type { MarkMaps } from '$lib/library/word-mark-rows';
+
+/** The four maps one witness holds, as plain Maps. */
+export interface MarkMaps {
+	stress: ReadonlyMap<string, UserStressOverride>;
+	yo: ReadonlyMap<string, YoToggle>;
+	syllables: ReadonlyMap<string, SyllableOverride>;
+	/** The singer's choice for the word: true reconstituted, false reduced. */
+	spot: ReadonlyMap<string, boolean>;
+	/** The words whose -кий rhyme reading the singer set aside (value `true`; the word then reads stage). */
+	rhyme: ReadonlyMap<string, boolean>;
+}
 
 export class WordMarks {
 	/** Keyed by `"lineIndex-wordIndex"`. Saved with the song. */
@@ -38,6 +39,12 @@ export class WordMarks {
 	 * like the other marks. It is an input to `processText` (`rhymeSetAside`), saved with the song as `rhyme` rows. Never forces a rhyme.
 	 */
 	rhyme = $state<Map<string, boolean>>(new Map());
+
+	/** One word's ё marks, by the place of the letter in the word. */
+	yoOf(wordKey: string): Map<number, YoToggle> {
+		const prefix = `${wordKey}-`;
+		return new Map([...this.yo].flatMap(([key, mark]) => (key.startsWith(prefix) ? [[Number(key.slice(prefix.length)), mark]] : [])));
+	}
 
 	/** Replace all five from a loaded song, and the same five back out as plain maps for the save. */
 	load(maps: MarkMaps): void {
@@ -89,13 +96,13 @@ export class WordMarks {
 		this.rhyme = next;
 	}
 
-	assignStress(key: string, word: { isProclitic?: boolean; isEnclitic?: boolean }, syllableIndex: number, source: string): void {
+	assignStress(key: string, word: { isProclitic?: boolean; isEnclitic?: boolean }, syllableIndex: number, source: UserStressSource): void {
 		const existing = this.stress.get(key);
 		const isClitic = word.isProclitic || word.isEnclitic || existing?.promotedFromClitic;
 		const next = new Map(this.stress);
 		next.set(key, {
 			stressIndex: syllableIndex,
-			stressSource: source as UserStressOverride['stressSource'],
+			stressSource: source,
 			...(isClitic ? { promotedFromClitic: true } : {}),
 		});
 		this.stress = next;
@@ -108,10 +115,10 @@ export class WordMarks {
 	}
 
 	/** A null source reverts the toggle. */
-	toggleYo(key: string, source: string | null): void {
+	toggleYo(key: string, source: UserStressSource | null, to?: YoToggle['to']): void {
 		const next = new Map(this.yo);
 		if (source === null) next.delete(key);
-		else next.set(key, { source: source as YoToggle['source'] });
+		else next.set(key, { source, ...(to ? { to } : {}) });
 		this.yo = next;
 	}
 

@@ -4,8 +4,9 @@
  * WHEN IT FAILS: a single pair prints two consonants, or one of his doubled examples (ввоз, аббат, мокко, мулла, сумма,
  * диффамация, оббить) loses its double.
  */
+import { setDictionary } from '@ilya/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, transcribeWord } from '../src/index';
+import { transcribeWord } from '../src/index';
 import { singleGeminates } from '../src/geminates';
 
 const words: Record<string, number> = {
@@ -13,7 +14,7 @@ const words: Record<string, number> = {
   'мокко': 0, 'баллон': 1, 'миллион': 2, 'мулла': 1, 'грамматика': 1, 'грамм': 0, 'комментарий': 2, 'сумма': 0,
   'оппозиция': 2, 'аппетит': 2, 'групп': 0, 'группа': 0, 'диффузия': 1, 'эффект': 1, 'диффамация': 2,
 };
-beforeAll(() => setStressDictionary(Object.fromEntries(Object.entries(words).map(([w, s]) => [w, { s, l: w }]))));
+beforeAll(() => setDictionary(Object.fromEntries(Object.entries(words).map(([w, s]) => [w, { s, l: w }]))));
 
 const ipa = (w: string) => transcribeWord(w).ipa.replace(/[ˈ ]/g, '');
 

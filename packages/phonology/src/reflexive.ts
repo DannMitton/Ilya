@@ -1,8 +1,8 @@
 /**
  * The reflexive particle -ся: which words carry it, so the engine reads its с
- * hard and its я as [ʌ] (QUEUE row 91).
+ * hard and its я as [ʌ].
  *
- * Grayson (2012), as the desk read the pages (OWED.md, 2026-10-12):
+ * Grayson (2012):
  *   p. 282: "when singing Russian, the ending -ся is read as /sʌ/, based upon
  *            Old Muscovite tradition".
  *   p. 284: "whenever the combination -ся is specifically a reflexive particle,
@@ -13,7 +13,7 @@
  * Grayson's rule is morphological ("specifically a reflexive particle") and
  * the engine has no morphology. This predicate stands in for it, and every
  * clause below was counted against the 77,034 single-word -ся keys of the
- * dictionary on 2026-10-15 (Fable review of the row 91 brief, amendment 1).
+ * dictionary on 2026-10-15.
  * In order:
  *
  * 1. A word ending in -ться, -тся, or -чься is reflexive. -ться and -тся:
@@ -34,12 +34,17 @@
  *    consonant + ся or ь + ся (past -лся, -кся, -бся; 1st plural -мся;
  *    participle -хся; imperative -йся; 2nd singular -шься), except вся.
  * 4. A word the dictionary does not know and that ends in -юся is reflexive
- *    (DESK INFERENCE, Fable review amendment 2b): 8,623 of the 8,624 -юся
+ *    (an inference, `docs/open-questions.md`): 8,623 of the 8,624 -юся
  *    words in the dictionary are, the one exception is the name Люся, and
  *    clause 2 already keeps it soft. This is the archaic first person
  *    (моюся, боюся, молюся, томлюся). It applies p. 284 to a shape the
  *    dictionary does not list; it is not Grayson's own sentence.
- * 5. Any other unknown word ending in vowel + ся (Дуся, Маруся, клянуся) is
+ * 4a. An unknown word in vowel + ся whose modern spelling in -сь the dictionary
+ *    knows (улыбалася, покатилися, клянуся, for улыбалась, покатились,
+ *    клянусь) is read by that spelling's entry, under clause 2
+ *    (`modernReflexive`; song trial, 2026-12-24). This is the fuller ending of
+ *    the older poets, about 90 words in the poem library.
+ * 5. Any other unknown word ending in vowel + ся (Дуся, Маруся) is
  *    NOT reflexive. Nothing in the word tells it from a diminutive name, so
  *    it stays soft. A supplement entry is the road for a word this leaves
  *    wrong.
@@ -53,6 +58,8 @@
  * not one sentence of Grayson's.
  */
 
+import { isModernVowelLetter } from '@ilya/dictionary';
+
 /** The shape of `GraysonEngine.lookupStress()`'s result that this module reads. */
 export interface ReflexiveLookup {
   lemma?: string;
@@ -61,7 +68,6 @@ export interface ReflexiveLookup {
   allEntries?: Array<{ lemma?: string; l?: string; pos?: string; p?: string }>;
 }
 
-const VOWELS = 'аеёиоуыэюя';
 
 /** Each entry's lemma and part of speech: every entry for a homograph, one otherwise. */
 function entriesOf(lookup: ReflexiveLookup): Array<{ lemma: string; pos: string }> {
@@ -69,6 +75,11 @@ function entriesOf(lookup: ReflexiveLookup): Array<{ lemma: string; pos: string 
     ? lookup.allEntries.map((e) => ({ lemma: e.lemma ?? e.l ?? '', pos: e.pos ?? e.p ?? '' }))
     : [{ lemma: lookup.lemma ?? '', pos: lookup.pos ?? '' }];
   return raw.filter((e) => e.lemma);
+}
+
+/** The modern -сь spelling of a word in vowel + ся (улыбалася: улыбалась), or null for any other word. */
+export function modernReflexive(word: string): string | null {
+  return /[аеёиоуыэюя]ся$/i.test(word) ? `${word.slice(0, -1)}ь` : null;
 }
 
 /**
@@ -88,7 +99,7 @@ export function reflexiveParticleAt(word: string, lookup: ReflexiveLookup | null
       if (e.pos === 'name') return false;
       const lemma = e.lemma.toLowerCase();
       // A verb (-ться, -тись, -чься) or a participle or adjectival noun (вьющийся, учащийся); not a noun that merely ends
-      // in -ся (бабуся, клюся: lane 169, Fable review), whose я is the ordinary unstressed я.
+      // in -ся (бабуся, клюся), whose я is the ordinary unstressed я.
       return /(ть|ти|чь)(ся|сь)$/.test(lemma) || /(ий|ый|ой)ся$/.test(lemma) || (lemma.endsWith('сь') && e.pos === 'verb');
     });
     return reflexive ? at : -1;
@@ -97,5 +108,5 @@ export function reflexiveParticleAt(word: string, lookup: ReflexiveLookup | null
   if (w === 'вся') return -1;
   if (w.endsWith('юся')) return at;
   const before = w[at - 1];
-  return before !== undefined && !VOWELS.includes(before) ? at : -1;
+  return before !== undefined && !isModernVowelLetter(before) ? at : -1;
 }

@@ -2663,8 +2663,9 @@ window first. The routes to Provisional are the stationarity guard
 plus the wizard's plausibility demotion; the fry detector re-prompts
 instead. **The SNR proxy is a level meter in disguise**, one dB per dB of
 voice level, and Dann's takes sit 18 to 26 dB above its floor, so it is not
-what fails him. **`DEBUG = true` at `live.ts:175` in the deployed build**:
-filter the console on `voice-live` (`shane-live` before N.174) and the `outcome:` line carries the
+what fails him. **The log is off unless the address holds `?voicelog=1`** (`engine/voice-log.ts`, since
+2026-12-25; before that it was on for everyone). Add it, reload, record, then filter the console on
+`voice-live` (`shane-live` before N.174): the `outcome:` line carries the
 formant, the guard verdict, and since `230cad3` the guard's four numbers
 with the name of the failing test. Ask for that line before theorizing.
 

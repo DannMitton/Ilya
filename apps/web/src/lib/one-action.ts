@@ -28,6 +28,7 @@
  * sequence Dann ruled on 2026-09-06, and doing it here would be building N.112
  * early under another name.
  */
+import { isDictionaryReady, type DictionaryLoad } from '$lib/dictionary-ready';
 
 /**
  * How long the field must be quiet before typing is transcribed.
@@ -120,26 +121,14 @@ export function transcribeVerdict(
 }
 
 /**
- * Which queue a REBUILD of the placements must read. N.112, walk finding 2.
+ * Which queue a rebuild of the placements reads. Dann 2026-09-07: *"make the rebuild use the poem whenever text is
+ * present."* A score's own words can be a slot short of the poem's, and a rebuild from them would leave the last note bare.
  *
- * RULED BY DANN 2026-09-07, on his walk of `b191867`: *"make the rebuild use
- * the poem whenever text is present."* After Start placement over the last note
- * of the piece came back bare, because the rebuild had run from the score's own
- * words, and this alias's engraving lost its final `я` off the end (N.111,
- * 2026-09-04), so that queue is one slot shorter than the poem's.
+ * So the test is whether text is present, not whether it has been transcribed. With no text, the score's own words serve, so
+ * the hand works on a score that carries words.
  *
- * THE FALLBACK ITSELF IS NOT THE DEFECT and stays. N.111 added it so the hand
- * works on a lyric-bearing score the singer has typed no poem for, and
- * `slotQueue`'s own comment already says the singer's text wins wherever they
- * have typed any (N.10, E.31 Path C). What was wrong is the TEST: `slotQueue`
- * asks whether the poem has been TRANSCRIBED, and this asks whether text is
- * PRESENT, which is the question Dann's ruling names.
- *
- * `none` IS NOT `score`. Text is present and the transcription has not run,
- * which at boot means the dictionary has not landed. Rebuilding from the
- * score's words there is exactly the defect; rebuilding from an empty queue
- * would erase every placement. Doing nothing leaves them standing and the
- * singer presses again.
+ * `none` is not `score`: text is present and the transcription has not run, because the dictionary has not landed.
+ * Rebuilding from an empty queue would erase every placement, so nothing is done, and the singer presses again.
  */
 export function rebuildSource(poem: string, poemSlots: number): 'poem' | 'score' | 'none' {
 	if (poem.trim().length === 0) return 'score';
@@ -147,25 +136,37 @@ export function rebuildSource(poem: string, poemSlots: number): 'poem' | 'score'
 }
 
 /** What the Text page says when it has no lines to draw. */
-export type EmptyTextNotice = 'enter' | 'loading' | 'quiet';
+export type EmptyTextNotice = 'enter' | 'notCyrillic' | 'loading' | 'quiet';
 
 /**
- * THE TEXT PAGE TELLS THE TRUTH WHILE IT WAITS. QUEUE row 2j, 2026-09-30; the words are Dann's of 2026-11-19 (lane 78).
+ * Whether there is text and not one Cyrillic letter in it: a transliteration ("Ya pomnyu"), a translation, a score whose words are
+ * romanized. The pipeline gives each such word a stack with no IPA, so the page came out blank with no reason given. One
+ * Cyrillic letter is enough to transcribe: a poem may carry a Latin title or a foreign word.
+ */
+export function notCyrillic(text: string): boolean {
+	return text.trim() !== '' && !/\p{Script=Cyrillic}/u.test(text);
+}
+
+/**
+ * THE TEXT PAGE TELLS THE TRUTH WHILE IT WAITS. QUEUE row 2j, 2026-09-30; the words are Dann's of 2026-11-19.
  *
  * The blank state's two paragraphs (`paper.blank`, the blurb, and `paper.blank.ask`) were drawn whenever there were no lines, so a restored poem waiting on the dictionary was told
  * to be entered: false, and against Dann's ruling of 2026-09-24 09:57 ("Text in the system must yield a transcription if that text populates
  * Markup"). They are now said only when the box is empty (`enter`). A poem waiting on the dictionary gets the loader's own
- * `dict.loading`, alone in the same squircle and with no ask (`loading`; brief of lane 78, step 4, DESK DEFAULT). Any other wait (a 600 ms typing
+ * `dict.loading`, alone in the same squircle and with no ask (`loading`; brief of lane 78, DESK DEFAULT). Any other wait (a 600 ms typing
  * pause, or a failed load, which the drawer already reports) draws nothing (`quiet`): nothing on the page is better than a false instruction.
  * `BlankState` draws all three pages' blank state (`components/Paper/BlankState.svelte`), and TEXT's is not split by device any longer.
+ *
+ * Text with no Cyrillic letter is told so at once, dictionary or not (`notCyrillic`).
  *
  * `shownPoem` is what the box shows, so a derived poem counts as a poem.
  */
 export function emptyTextNotice(
 	shownPoem: string,
-	loader: { isLoading: boolean; error: string | null; entryCount: number },
+	loader: DictionaryLoad & { error: string | null },
 ): EmptyTextNotice {
 	if (shownPoem.trim() === '') return 'enter';
-	if (loader.error === null && (loader.isLoading || loader.entryCount === 0)) return 'loading';
+	if (notCyrillic(shownPoem)) return 'notCyrillic';
+	if (loader.error === null && !isDictionaryReady(loader)) return 'loading';
 	return 'quiet';
 }

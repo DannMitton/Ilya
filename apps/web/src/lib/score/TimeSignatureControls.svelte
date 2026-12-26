@@ -7,25 +7,27 @@
 	 * ones that now add up lose their flag, the others keep it (`rebar.ts`). "Rebar the notes" (T2, off by default) instead moves the notes across
 	 * barlines to fill bars of the new signature, tying any note that crosses one (`rebar-notes.ts`).
 	 *
-	 * A MENU-SIZED CARD ON A FINE POINTER, A SHEET FROM THE FOOT OF THE SCREEN ON A COARSE ONE, every target at least 44 px, on the
-	 * `ClefControls.svelte` pattern: a `position: fixed` overlay moved to `<body>` so its z-index means what it says. It stands over the Loupe
-	 * (9100), because it is opened from the Loupe's CORRECTIONS pane. NOTHING PRINTS (`CONTRACT.md` §8).
+	 * The card is the key signature's too (`SignatureCard.svelte`). The tap areas over the drawn signatures are here, on the
+	 * `ClefControls.svelte` pattern. NOTHING PRINTS (`CONTRACT.md` §8).
 	 *
 	 * EVERY STRING IS RATIFIED (`rulings-2026-11-09-evening.md`, 22:08 and 22:09). The card's one button reads `correct.tsChange`, the ratified
 	 * sentence, and its way out `upload.ask.cancel`; no string was coined for it. DESK DEFAULT, to strike.
 	 */
 	import { t, type Language } from '$lib/i18n';
-	import { tsUi } from './time-signature-ui.svelte';
+	import { sourceIdOf } from '@ilya/score-parser';
+	import { timeSignatureUi } from './time-signature-ui.svelte';
 	import { COMMON_SIGNATURES } from './time-signature';
-	import { watchLayout } from './layout-watch';
+	import { TAP_FLOOR_PX, watchCoarsePointer } from '$lib/input-modality';
+	import { portal } from '$lib/portal';
+	import { followPage } from './follow-page.svelte';
+	import SignatureCard from './SignatureCard.svelte';
 
 	let { language, pages }: { language: Language; pages: readonly string[] | null } = $props();
 
 	/** A time signature drawn on the score: where it is on screen, and an entry of the bar it opens. */
 	interface Anchor { left: number; top: number; width: number; height: number; id: string }
 	let anchors = $state<Anchor[]>([]);
-	let frame = 0;
-	const MIN_HIT = 44;
+	let coarse = $state(false);
 
 	/**
 	 * Reads every drawn time signature's place on screen (`data-meter`, `staff-renderer.ts`). The bar it opens is the bar of the first
@@ -43,10 +45,10 @@
 				const b = h.getBoundingClientRect();
 				const dx = b.left - r.right;
 				if (dx < -2 || b.bottom < r.top - 40 || b.top > r.bottom + 40) continue;
-				if (!best || dx < best.dx) best = { id: (h.getAttribute('data-hit') ?? h.getAttribute('data-verse-hit') ?? '').replace(/~v\d+/, ''), dx, left: b.left }; // a later-pass copy names its source bar
+				if (!best || dx < best.dx) best = { id: sourceIdOf(h.getAttribute('data-hit') ?? h.getAttribute('data-verse-hit') ?? ''), dx, left: b.left }; // a later-pass copy names its source bar
 			}
 			if (!best?.id) continue;
-			const min = coarse ? MIN_HIT : 24;
+			const min = coarse ? TAP_FLOOR_PX : 24;
 			const height = Math.max(r.height + 8, min);
 			const left = r.left + r.width / 2 - Math.max(r.width + 8, min) / 2;
 			/* IT STOPS SHORT OF THE NEXT NOTE: a hit stands over the page, and one that reached the first note's own area would take its tap
@@ -57,116 +59,64 @@
 		}
 		anchors = out;
 	}
-	function schedule(): void {
-		if (frame) return;
-		frame = requestAnimationFrame(() => {
-			frame = 0;
-			measure();
-		});
-	}
-
-	$effect(() => {
-		const unwatch = watchLayout(schedule); // a scroll, a resize, or the end of a slide or a fade (lane 154)
-		return () => {
-			unwatch();
-			if (frame) cancelAnimationFrame(frame);
-		};
-	});
-	// The pages were redrawn (a signature changed, a barline was added): read the signatures again.
-	$effect(() => {
-		void pages;
+	const schedule = followPage(measure, () => {
+		void pages; // a signature changed, a barline was added
 		void language;
-		void tsUi.open;
-		const id = setTimeout(measure, 0);
-		return () => clearTimeout(id);
+		void timeSignatureUi.open;
 	});
+	$effect(() => watchCoarsePointer((c) => { coarse = c; schedule(); })); // the tap areas are sized by the pointer
 	const visible = (a: Anchor) => a.top + a.height > 0 && a.top < (typeof window === 'undefined' ? 0 : window.innerHeight);
 
-	let coarse = $state(false);
-	let cardEl: HTMLElement | undefined = $state();
-
-	$effect(() => {
-		const query = window.matchMedia('(pointer: coarse)');
-		const sync = () => (coarse = query.matches);
-		sync();
-		query.addEventListener('change', sync);
-		return () => query.removeEventListener('change', sync);
-	});
-
-	$effect(() => {
-		if (!tsUi.open) return;
-		const onKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') {
-				e.stopPropagation();
-				tsUi.close();
-			}
-		};
-		window.addEventListener('keydown', onKey, true);
-		queueMicrotask(() => cardEl?.querySelector<HTMLElement>('input[data-ts-beats]')?.focus());
-		return () => window.removeEventListener('keydown', onKey, true);
-	});
-
-	/** The card is moved to `<body>`, out of every stacking context the page's layout makes. */
-	function portal(node: HTMLElement) {
-		document.body.appendChild(node);
-		return { destroy: () => node.remove() };
-	}
-
-	const on = (b: number, u: number) => Number(tsUi.beats) === b && Number(tsUi.beatType) === u;
+	const on = (b: number, u: number) => Number(timeSignatureUi.beats) === b && Number(timeSignatureUi.beatType) === u;
 	const T = (key: string) => t(key, language);
 </script>
 
-{#if anchors.length > 0 && !tsUi.open}
+{#if anchors.length > 0 && !timeSignatureUi.open}
 	<div class="ts-overlay" data-ts-hits use:portal>
 		{#each anchors as a, i (i)}
 			{#if visible(a)}
-				<button type="button" class="ts-hit" data-ts-hit={a.id} aria-haspopup="dialog" aria-label={T('correct.tsChange')} style="left:{a.left}px;top:{a.top}px;width:{a.width}px;height:{a.height}px" onclick={(e) => tsUi.show(e.currentTarget, a.id)}></button>
+				<button type="button" class="ts-hit" data-ts-hit={a.id} aria-haspopup="dialog" aria-label={T('correct.tsChange')} style="left:{a.left}px;top:{a.top}px;width:{a.width}px;height:{a.height}px" onclick={(e) => timeSignatureUi.show(e.currentTarget, a.id)}></button>
 			{/if}
 		{/each}
 	</div>
 {/if}
 
-{#if tsUi.open}
-	<div class="ts-overlay" data-ts-overlay use:portal>
-		<div class="scrim" aria-hidden="true" onpointerdown={() => tsUi.close()}></div>
-		<div bind:this={cardEl} class={coarse ? 'sheet' : 'card'} data-ts-card={coarse ? 'sheet' : 'card'} role="dialog" aria-modal="true" aria-label={T('loupe.timeSignature')}>
-			<h2 class="title">{T('loupe.timeSignature')}</h2>
-
+{#if timeSignatureUi.open}
+	<SignatureCard
+		kind="ts"
+		title={T('loupe.timeSignature')}
+		action={T('correct.tsChange')}
+		cancel={T('upload.ask.cancel')}
+		scope={{ next: T('correct.tsToNext'), end: T('correct.tsToEnd') }}
+		bind:through={timeSignatureUi.through}
+		option={{ hook: 'rebar', label: T('correct.tsRebar'), help: T('correct.tsRebarHelp') }}
+		bind:optionOn={timeSignatureUi.rebar}
+		valid={timeSignatureUi.valid}
+		first="input[data-ts-beats]"
+		onapply={() => timeSignatureUi.apply()}
+		onclose={() => timeSignatureUi.close()}
+	>
+		{#snippet common()}
 			<div class="common" role="group" aria-label={T('loupe.timeSignature')}>
 				{#each COMMON_SIGNATURES as s (`${s.beats}/${s.beatType}`)}
-					<button type="button" class="chip" class:on={on(s.beats, s.beatType)} aria-pressed={on(s.beats, s.beatType)} data-ts-common="{s.beats}/{s.beatType}" onclick={() => tsUi.choose(s.beats, s.beatType)}>{s.beats}/{s.beatType}</button>
+					<button type="button" class="chip" class:on={on(s.beats, s.beatType)} aria-pressed={on(s.beats, s.beatType)} data-ts-common="{s.beats}/{s.beatType}" onclick={() => timeSignatureUi.choose(s.beats, s.beatType)}>{s.beats}/{s.beatType}</button>
 				{/each}
 			</div>
-
-			<div class="fields">
-				<label class="field">
-					<span>{T('correct.tsBeats')}</span>
-					<input type="number" inputmode="numeric" min="1" max="99" step="1" data-ts-beats bind:value={tsUi.beats} />
-				</label>
-				<label class="field">
-					<span>{T('correct.tsBeatType')}</span>
-					<input type="number" inputmode="numeric" list="ts-beat-types" min="1" max="64" step="1" data-ts-beat-type bind:value={tsUi.beatType} />
-					<datalist id="ts-beat-types">
-						{#each tsUi.beatTypes as n (n)}<option value={n}></option>{/each}
-					</datalist>
-				</label>
-			</div>
-
-			<fieldset class="scope">
-				<legend class="visually-hidden">{T('correct.tsChange')}</legend>
-				<label class="radio"><input type="radio" name="ts-through" value="next" data-ts-through="next" bind:group={tsUi.through} /><span>{T('correct.tsToNext')}</span></label>
-				<label class="radio"><input type="radio" name="ts-through" value="end" data-ts-through="end" bind:group={tsUi.through} /><span>{T('correct.tsToEnd')}</span></label>
-			</fieldset>
-
-			<label class="radio check"><input type="checkbox" data-ts-rebar bind:checked={tsUi.rebar} aria-describedby="ts-rebar-help" /><span>{T('correct.tsRebar')}</span></label>
-			<p class="help" id="ts-rebar-help">{T('correct.tsRebarHelp')}</p>
-
-			<div class="actions">
-				<button type="button" class="apply" data-ts-apply disabled={!tsUi.valid} onclick={() => tsUi.apply()}>{T('correct.tsChange')}</button>
-				<button type="button" class="cancel" data-ts-cancel onclick={() => tsUi.close()}>{T('upload.ask.cancel')}</button>
-			</div>
-		</div>
-	</div>
+		{/snippet}
+		{#snippet fields()}
+			<label class="field">
+				<span>{T('correct.tsBeats')}</span>
+				<input type="number" inputmode="numeric" min="1" max="99" step="1" data-ts-beats bind:value={timeSignatureUi.beats} />
+			</label>
+			<label class="field">
+				<span>{T('correct.tsBeatType')}</span>
+				<input type="number" inputmode="numeric" list="ts-beat-types" min="1" max="64" step="1" data-ts-beat-type bind:value={timeSignatureUi.beatType} />
+				<datalist id="ts-beat-types">
+					{#each timeSignatureUi.beatTypes as n (n)}<option value={n}></option>{/each}
+				</datalist>
+			</label>
+		{/snippet}
+	</SignatureCard>
 {/if}
 
 <style>
@@ -183,174 +133,43 @@
 		border: 0;
 		background: transparent;
 		cursor: pointer;
-		border-radius: 8px;
+		border-radius: 6px;
 	}
 
 	.ts-hit:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
-	}
-
-	.scrim {
-		position: fixed;
-		inset: 0;
-		z-index: 9290;
-		background: rgba(26, 22, 18, 0.18);
-	}
-
-	.card,
-	.sheet {
-		position: fixed;
-		z-index: 9300;
-		box-sizing: border-box;
-		background: var(--paper-cream, #f6f1e6);
-		color: var(--ink-primary, #1a1612);
-		border: 1px solid var(--lavender);
-		box-shadow: 0 6px 24px rgba(26, 22, 18, 0.18);
-		font-family: var(--font-sans);
-	}
-
-	.card {
-		left: 50%;
-		top: 50%;
-		transform: translate(-50%, -50%);
-		width: min(380px, calc(100vw - 16px));
-		padding: 0.8rem 0.9rem 0.9rem;
-		border-radius: 12px;
-	}
-
-	/* On a phone the card opens from the foot of the screen, clear of the home bar. */
-	.sheet {
-		left: 0;
-		right: 0;
-		bottom: 0;
-		max-height: 88vh;
-		overflow-y: auto;
-		padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
-		border-radius: 16px 16px 0 0;
-	}
-
-	.title {
-		margin: 0 0 0.6rem;
-		font-size: 0.95rem;
-		font-weight: 600;
 	}
 
 	.common {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
-		margin-bottom: 0.7rem;
+		gap: 0.25rem;
+		margin-bottom: 0.75rem;
 	}
 
-	.chip,
-	.apply,
-	.cancel {
+	.chip {
 		appearance: none;
 		min-height: 44px;
 		min-width: 44px;
-		padding: 0 0.7rem;
+		padding: 0 0.75rem;
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
-		border-radius: 10px;
+		border-radius: 6px;
 		background: transparent;
 		color: inherit;
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		cursor: pointer;
 	}
 
-	.chip.on,
-	.apply:not(:disabled) {
+	.chip.on {
 		background: var(--lavender-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
-	.apply:disabled {
-		opacity: 0.45;
-		cursor: default;
-	}
-
-	.fields {
-		display: flex;
-		gap: 0.6rem;
-		margin-bottom: 0.7rem;
-	}
-
-	.field {
-		flex: 1 1 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-		font-size: 0.75rem;
-		color: var(--ink-secondary, #4a4540);
-	}
-
-	.field input {
-		min-height: 44px;
-		box-sizing: border-box;
-		padding: 0 0.5rem;
-		border: 1px solid var(--lavender);
-		border-radius: 8px;
-		background: #fff;
-		color: var(--ink-primary, #1a1612);
-		font: inherit;
-		font-size: 1rem;
-	}
-
-	.scope {
-		margin: 0 0 0.8rem;
-		padding: 0;
-		border: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-	}
-
-	.radio {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		min-height: 44px;
-		font-size: 0.85rem;
-	}
-
-	.radio input {
-		width: 20px;
-		height: 20px;
-	}
-
-	.check {
-		margin-bottom: 0;
-	}
-
-	.help {
-		margin: 0 0 0.8rem 1.75rem;
-		font-size: 0.75rem;
-		line-height: 1.35;
-		color: var(--ink-secondary, #4a4540);
-	}
-
-	.actions {
-		display: flex;
-		gap: 0.5rem;
-		justify-content: flex-end;
-	}
-
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
-	.chip:focus-visible,
-	.apply:focus-visible,
-	.cancel:focus-visible,
-	.field input:focus-visible {
-		outline: 2px solid var(--lavender);
+	.chip:focus-visible {
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
 

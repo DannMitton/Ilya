@@ -9,7 +9,7 @@
  *
  * - THE GENITIVE ENDINGS change for everything, the page, the transcription,
  *   and the lookup, as the abolished letters do: «шумнаго» is «шумного», so
- *   Ilya's own rule for г in -ого (`engine.ts:669`) gives it [v]. Dann,
+ *   Ilya's own rule for г in -ого (`genitive-ending.ts`) gives it [v]. Dann,
  *   2026-10-02 19:40, on bar 9 of the Tchaikovsky song: "why Ilya isn't
  *   transcribing the suffix as [vo] instead of [go]".
  * - -ыя, -ія, онѣ, однѣ and its forms, ея and нея change for THE LOOKUP ONLY
@@ -23,7 +23,7 @@
  * «сам»); of 225 in -ыя, 4 («данныя» → «данные», lemma «данные»). The lemma
  * check rejects all seven and keeps every one that agrees.
  */
-import { GraysonEngine, type StressLookupResult } from '@ilya/phonology';
+import { GraysonEngine, type StressLookupResult, type TranscriptionResult } from '@ilya/phonology';
 import { hasAbolishedLetter, lookupOnlyTwin, modernisePreReform, oldEndingCandidates } from '@ilya/dictionary';
 
 /** The probe `pipeline.ts` already uses: guillemets and a trailing dash go, as `bareWord` strips them. */
@@ -46,7 +46,7 @@ const ADJECTIVAL_POS = new Set(['adj', 'det', 'pron', 'num', 'participle']);
  * pronoun, or a participle, the only words these endings belong to (DESK
  * DEFAULT).
  */
-export function lemmaAgrees(printed: StressLookupResult | null, twin: StressLookupResult): boolean {
+function lemmaAgrees(printed: StressLookupResult | null, twin: StressLookupResult): boolean {
 	if (printed) {
 		const theirs = lemmasOf(twin);
 		return lemmasOf(printed).some((l) => theirs.includes(l));
@@ -76,7 +76,7 @@ export function adoptOldEnding(probe: string, raw: string): string | null {
  * A lookup-only twin for a printed word, with the letters the transcription
  * should read: for a word still carrying an abolished letter («большія»), the
  * letter-mapped form («большия»), because the engine deletes a letter it does
- * not know (`engine.ts:232-233`) and the reform made each pair a homophone;
+ * not know (`letters.ts`) and the reform made each pair a homophone;
  * otherwise null, and the transcription reads the word as it already does.
  */
 export function lookupOnlyTwinFor(
@@ -92,4 +92,48 @@ export function lookupOnlyTwinFor(
 	const printed = GraysonEngine.lookupStress(stripForLookup(raw)) ?? current;
 	if (!closedTable && !lemmaAgrees(printed, twin)) return null;
 	return { lookup: twin, letters: hasAbolishedLetter(raw) ? (modernisePreReform(raw) ?? null) : null };
+}
+
+/**
+ * THE SOUND OF A WORD ILYA COULD NOT RESOLVE (song trial, 2026-12-24). Where the dictionary declines the modern
+ * spelling, the page keeps the printed one and no stress (Dann, 2026-08-08). The engine knows none of the
+ * abolished letters and dropped them, so «зацѣлуетъ» was printed [zɑts ɫu jɛt], a syllable short. Each letter
+ * has one modern counterpart with the same sound, so the engine now hears that, and the printed letters are put
+ * back on the syllables.
+ */
+export function hearOldLetters(printed: string, transcribe: (word: string) => TranscriptionResult): TranscriptionResult {
+	if (!hasAbolishedLetter(printed)) return transcribe(printed);
+	const result = transcribe(modernisePreReform(printed) ?? printed);
+	const last = result.syllables.length - 1;
+	let at = 0;
+	const syllables = result.syllables.map((s, i) => {
+		const from = at;
+		at += s.cyrillic.length;
+		return { ...s, cyrillic: printed.slice(from, i === last ? undefined : at) };
+	});
+	return { ...result, syllables };
+}
+
+/**
+ * The score's syllables respelled letter by letter in `modern`, a word's modern
+ * spelling, lowercased and letters only. The old spelling maps one letter to one
+ * letter (ѣ → е, і → и, -аго → -ого) except a hard sign that ends a word or a
+ * part of one, which the modern word drops; punctuation, case, and the score's
+ * own division are kept. Null if the letters do not line up, and the score's
+ * text then stands.
+ */
+export function modernSyllables(texts: readonly string[], modern: string): string[] | null {
+	const m = [...modern];
+	let p = 0;
+	const out = texts.map((text) =>
+		[...text.normalize('NFC')]
+			.map((c) => {
+				if (!/[\p{L}\p{M}]/u.test(c)) return c;
+				if ((c === 'ъ' || c === 'Ъ') && m[p] !== 'ъ') return '';
+				const next = m[p++] ?? '';
+				return c !== c.toLowerCase() ? next.toUpperCase() : next;
+			})
+			.join(''),
+	);
+	return p === m.length ? out : null;
 }

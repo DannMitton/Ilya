@@ -1,7 +1,6 @@
 /**
- * key-signature-ui.svelte.ts: the key signature card's state (N.192, step 6b), the sibling of `time-signature-ui.svelte.ts`: the Loupe's cell and the
- * card sit below the page, and `+page.svelte`, `Loupe.svelte`, and `CorrectionSurface.svelte` are at their line ceilings, so the page attaches once.
- * The fields are held until applied, so a change is one Undo step ("key changed", or "key change removed"). Under vitest the runes are inert.
+ * The key signature card's state, the sibling of `time-signature-ui.svelte.ts`. The Loupe's cell and the card sit below the
+ * page in different components, so the page attaches once. The fields are held until applied, so a change is one Undo step.
  */
 import type { HeldKey, KeySpec } from './key-signature';
 

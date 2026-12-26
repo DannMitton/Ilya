@@ -1,17 +1,25 @@
-import type { CalibratedFormant, Vowel, VoiceType } from './types';
+/**
+ * From a recorded take to a reading, or to the reason there is none:
+ * `runCapture()` checks the buffer, finds its steady stretch (`guard.ts`), asks
+ * whether it is fry (`detector.ts`), has a picker read it, and grades the result.
+ */
+import type { CalibratedFormant, Vowel } from './types';
 import type { CaptureError } from './errors';
-import { detect } from './detector';
+import { detect, type DetectorResult } from './detector';
+import { round3 } from './dsp';
 import { guard, type GuardResult } from './guard';
-import { extractFormants, type ExtractTrace, type ExtractResult } from './extract';
-import { extractOpen, COMB_MAX, PROM_DB } from './open-extract';
+import { extractFormants } from './extract';
+import type { ExtractResult, ExtractTrace } from './extraction';
+import { extractOpen, COMB_MAX } from './open-extract';
+import { PROM_DB } from './envelope';
 import { extractPath } from './path-extract';
 
 /**
  * Which picker reads the resonances (N.200). `path` is the default since lane 64 (switch-on brief r2, Step 5): it reads each take from the take
  * alone, by a ladder of ceilings (`path-extract.ts`), so no vowel, no voice type, and no other singer's values reach into the measurement
- * (Dann 2026-11-13, `docs/memory/PRODUCT.md:1264-1273`). `shipped` is the picker the app used until then: it looks for the asked vowel's expected peaks
+ * (Dann 2026-11-13, `docs/memory/PRODUCT.md`, "ILYA ENCOUNTERS THE VOICE AS IT IS"). `shipped` is the picker the app used until then: it looks for the asked vowel's expected peaks
  * (`extract.ts`, `MITTON`), and `?measure=shipped` selects it. `open` takes no vowel (`open-extract.ts`), and `?measure=open` selects it
- * (`chart/measure-switch.ts`). Every reading carries the picker that took it, `picker: 'shipped' | 'open' | 'path'`.
+ * (`measure-switch.ts`). Every reading carries the picker that took it, `picker: 'shipped' | 'open' | 'path'`.
  */
 export type Picker = 'shipped' | 'open' | 'path';
 
@@ -20,23 +28,18 @@ function extractWith(picker: Picker, y: Float64Array, sr: number, vowel: Vowel, 
 }
 
 /**
- * Row 2d, 2026-09-30. What makes a take Provisional is now evidence that its reading
- * is poor, and nothing else. Dann's 19:36 walk read well on all nine vowels, and the
- * guard still stamped seven of them Provisional: `rate_cv` on nearly every take (real
- * fry's pulse rate wanders, and the detector already judges the rhythm), and `fr1_cv`
- * on [i], [ɑ], and [o] from `coarseFormants`, the per-frame estimator the closed-phase
- * reading replaced because it cannot read a closed vowel. On his files the guard's
- * coarse fR1 track scatters from 120 to 311 Hz on an [i] the reading puts at 273.
+ * What makes a take Provisional is evidence that its READING is poor, and nothing
+ * else: fR1 is read from each half of the stretch, and the halves must agree. A
+ * vowel that moved, or a reading that one half cannot reproduce, splits them.
  *
- * So the question is asked of the reading itself: read fR1 from each half of the
- * stretch the extractor saw, with the same extractor, and require the halves to agree.
- * A vowel that moved, or a reading one half of the take cannot reproduce, splits the
- * halves. The guard still chooses the stretch (`segmentS`) and still decides `high`
- * (`fullWindow`); its verdict no longer makes a take Provisional on its own.
+ * The guard chooses the stretch (`segmentS`) and decides `high` (`fullWindow`),
+ * but its verdict alone makes no take Provisional. It once did, and stamped seven
+ * of Dann's nine good vowels (2026-09-30): real fry's rate wanders, and the
+ * guard's coarse per-frame fR1 cannot read a closed vowel.
  *
- * JUDGEMENT: 8%, the same number the guard held its coarse fR1 track to
- * (`T_FR1_CV`, `guard.ts:4`), now applied to the reading. Dann's nine takes split
- * by 0.5% to 3.9%; a take whose vowel changes at mid-take splits by far more.
+ * JUDGEMENT: 8%, the number the guard holds its coarse track to (`T_FR1_CV`,
+ * `guard.ts`). Dann's nine takes split by 0.5% to 3.9%; a take whose vowel
+ * changes half way splits by far more.
  */
 const T_HALVES_F1 = 0.08;
 
@@ -44,7 +47,7 @@ const T_HALVES_F1 = 0.08;
  * fR1 and fR2 read from each half of the analysed stretch, with the picker the reading used, and whether the halves agree.
  * `spread2` and `steady2` (N.200 Step 3, item 9) are the same for fR2; `steady2` is null when either half gave no fR2.
  */
-export interface Steadiness {
+interface Steadiness {
 	halvesF1: [number | null, number | null];
 	/** |a - b| over their mean, three places; null when either half gave no fR1. */
 	spread: number | null;
@@ -57,34 +60,27 @@ export interface Steadiness {
 /** JUDGEMENT, illustrative: fR2 is read from a weaker peak than fR1, so its halves are held to a wider bar. */
 const T_HALVES_F2 = 0.12;
 
-export function f1Steadiness(y: Float64Array, sr: number, vowel: Vowel, picker: Picker = 'path'): Steadiness {
-	const mid = y.length >> 1;
-	const ra = extractWith(picker, y.subarray(0, mid), sr, vowel), rb = extractWith(picker, y.subarray(mid), sr, vowel);
-	const a = ra.f1, b = rb.f1;
-	const spread = a && b ? Math.abs(a - b) / ((a + b) / 2) : null;
-	const a2 = ra.f2, b2 = rb.f2;
-	const spread2 = a2 && b2 ? Math.abs(a2 - b2) / ((a2 + b2) / 2) : null;
+/** The two halves' readings compared. The path picker gives them from the one fit's frame tracks (`PathEvidence.halves`); the other two read each half again. */
+function steadiness(halvesF1: Steadiness['halvesF1'], halvesF2: Steadiness['halvesF2']): Steadiness {
+	const apart = ([a, b]: [number | null, number | null]) => (a && b ? Math.abs(a - b) / ((a + b) / 2) : null);
+	const spread = apart(halvesF1), spread2 = apart(halvesF2);
 	return {
-		halvesF1: [a, b], spread: spread === null ? null : Math.round(spread * 1000) / 1000, steady: spread !== null && spread < T_HALVES_F1,
-		halvesF2: [a2, b2], spread2: spread2 === null ? null : Math.round(spread2 * 1000) / 1000, steady2: spread2 === null ? null : spread2 < T_HALVES_F2
+		halvesF1, spread: spread === null ? null : round3(spread), steady: spread !== null && spread < T_HALVES_F1,
+		halvesF2, spread2: spread2 === null ? null : round3(spread2), steady2: spread2 === null ? null : spread2 < T_HALVES_F2
 	};
 }
 
-// SILENCE_RMS recalibrated 2026-07-01 on Dann's ACCEPT, from live iMac console
-// evidence: a genuine fry capture at 30 cm with processing off measured RMS 0.008,
-// under the old 0.01 floor, so a gate-passing capture would still have bounced as
-// "no audio input." Spec amendment pending.
-//
-// 2026-09-30, the same defect again, on [i]: Dann's [a] read and his [i], sung
-// into the same microphone, came back "No sound came through". A closed vowel's
-// fry radiates less than an open one's, so [i] is the take most likely to sit
-// under a fixed level floor, and the live gate had already accepted it. A level
-// floor cannot tell a quiet voice from an empty room; the detector can, and it
-// is level-free: eight regular pulses, a decay under 0.4, flatness under 0.3,
-// and 12 dB of in-band SNR (`detector.ts`). So this check now catches only a
-// dead input, a buffer at about -100 dBFS (RMS 1e-5), such as a muted
-// interface delivering zeros, and everything else goes to `detect()`, which
-// re-prompts an empty room as not-fry. The desk's call on Dann's "fix this".
+function steadinessOf(ex: ExtractResult, y: Float64Array, sr: number, vowel: Vowel, picker: Picker): Steadiness {
+	if (picker === 'path') return steadiness(ex.path?.halves.f1 ?? [null, null], ex.path?.halves.f2 ?? [null, null]);
+	const mid = y.length >> 1;
+	const a = extractWith(picker, y.subarray(0, mid), sr, vowel), b = extractWith(picker, y.subarray(mid), sr, vowel);
+	return steadiness([a.f1, b.f1], [a.f2, b.f2]);
+}
+
+// This catches only a dead input: about -100 dBFS, such as a muted interface that
+// delivers zeros. A level cannot tell a quiet voice from an empty room (a genuine
+// fry at 30 cm read RMS 0.008, and a closed vowel's reads less), so everything
+// louder goes to `detect()`, which judges the pulses and not the level.
 const SILENCE_RMS = 1e-5, MIN_BUFFER_S = 0.5;
 
 function f2Quality(f2: number | null, f1: number | null, prom: number, guardPassed: boolean): CalibratedFormant['f2Quality'] {
@@ -107,21 +103,6 @@ function openF2Quality(ex: ExtractResult, st: Steadiness): CalibratedFormant['f2
 	return 'marginal';
 }
 
-/**
- * The path picker's steadiness, from the halves of the one fit's frame tracks (`PathEvidence.halves`): the picker runs once, not twice.
- * Held to the same bars as the split-half check of the other pickers.
- */
-function pathSteadiness(ex: ExtractResult): Steadiness {
-	const h = ex.path?.halves ?? { f1: [null, null], f2: [null, null] } as const;
-	const [a, b] = h.f1, [a2, b2] = h.f2;
-	const spread = a && b ? Math.abs(a - b) / ((a + b) / 2) : null;
-	const spread2 = a2 && b2 ? Math.abs(a2 - b2) / ((a2 + b2) / 2) : null;
-	return {
-		halvesF1: [a, b], spread: spread === null ? null : Math.round(spread * 1000) / 1000, steady: spread !== null && spread < T_HALVES_F1,
-		halvesF2: [a2, b2], spread2: spread2 === null ? null : Math.round(spread2 * 1000) / 1000, steady2: spread2 === null ? null : spread2 < T_HALVES_F2
-	};
-}
-
 /** fR2's quality under the path picker: `absent` when fR2 is null (not found, or not kept by the cross-check); `clear` in case (a) when the halves agree; otherwise `marginal`. */
 function pathF2Quality(ex: ExtractResult, st: Steadiness): CalibratedFormant['f2Quality'] {
 	if (ex.f2 === null) return 'absent';
@@ -129,34 +110,16 @@ function pathF2Quality(ex: ExtractResult, st: Steadiness): CalibratedFormant['f2
 }
 
 /**
- * §9 batch core: samples + vowel -> CalibratedFormant. Pure; the [ɨ] pass is separate.
- *
- * N.80: `outerGuard` carries the verdict the caller already computed on the WHOLE
- * capture, when `y` is only the best steady stretch of it. It exists for one field,
- * `fullWindow`. Re-running the guard on a 1.5 s slice would report `fullWindow: true`
- * for that slice and promote a sub-window take to `high`, which is a claim about
- * steadiness the singer never made. Absent the parameter the guard runs on `y` as
- * it always has. The picker defaults to `path` (lane 64, Step 5); a caller that needs the earlier picker passes `'shipped'`.
+ * The reading of a stretch the detector accepted, and the grade it earns. `det` is the detector's verdict on `y`. `g` is the guard's verdict
+ * on the WHOLE capture, of which `y` may be only the steady part: asked again of the part alone, the guard would call it whole, and a take
+ * steady for part of its length would be graded as if it had been steady throughout.
  */
-export function analyze(y: Float64Array, sr: number, vowel: Vowel, _voiceType?: VoiceType, outerGuard?: GuardResult, trace?: Partial<ExtractTrace>, picker: Picker = 'path'): CalibratedFormant {
-	return grade(y, sr, vowel, outerGuard, trace, picker).formant;
-}
-
-function grade(y: Float64Array, sr: number, vowel: Vowel, outerGuard?: GuardResult, trace?: Partial<ExtractTrace>, picker: Picker = 'path'): { formant: CalibratedFormant; steadiness: Steadiness } {
-	const det = detect(y, sr);
-	const g = outerGuard ?? guard(y, sr);
+export function grade(y: Float64Array, sr: number, vowel: Vowel, det: DetectorResult, g: GuardResult, trace?: Partial<ExtractTrace>, picker: Picker = 'path'): { formant: CalibratedFormant; steadiness: Steadiness } {
 	const ex = extractWith(picker, y, sr, vowel, trace);
-	const st = picker === 'path' ? pathSteadiness(ex) : f1Steadiness(y, sr, vowel, picker);
-	// Confidence tiers recalibrated 2026-07-01 on Dann's ACCEPT: the old flat
-	// (snrDb < 20 -> low) rule stamped every real-room capture Provisional even
-	// when the gate passed it. Graded on the same evidence as the c8 recalibration:
-	// low under 12 dB, medium 12-18 dB, high above 18 dB. Spec amendment pending.
-	// Item 1.4b: an unmeasurable SNR is neither low nor high. It cannot drag the
-	// reading down to Provisional, because nothing was heard that was poor; and
-	// it cannot clear the 18 dB bar for 'high', because nothing was heard that
-	// was good. It lands in the honest middle, and the fact that the floor went
-	// unmeasured travels on `noiseFloor` instead of being smuggled into a
-	// quality grade.
+	const st = steadinessOf(ex, y, sr, vowel, picker);
+	// Low under 12 dB, high above 18, on the same evidence as the detector's c8.
+	// An SNR that could not be measured is neither: nothing poor was heard, and
+	// nothing good. `noiseFloor` says that it went unmeasured.
 	const snrLow = det.snrDb !== null && det.snrDb < 12;
 	const snrHigh = det.snrDb !== null && det.snrDb > 18;
 	// The open picker's status comes from the measurement's own evidence, never from an expected value (N.200 Step 3): besides the
@@ -184,35 +147,28 @@ function grade(y: Float64Array, sr: number, vowel: Vowel, outerGuard?: GuardResu
 
 export type CaptureOutcome =
 	// `guard` is the stationarity verdict on the whole capture. It rides on the
-	// outcome so `live.ts` can print it: which of the two routes to Provisional
-	// fired was undiagnosable from the console before N.80.
-	// `steadiness` is the split-half fR1 check that decides Provisional (row 2d).
+	// outcome so that `live.ts` can print it. `steadiness` is the split-half
+	// check that decides Provisional.
 	| { outcome: 'reading'; formant: CalibratedFormant; guard: GuardResult; steadiness: Steadiness }
 	| { outcome: 'reprompt'; reason: 'not-fry'; failed: string[]; guard: GuardResult }
 	| { outcome: 'error'; error: CaptureError; guard?: GuardResult };
 
-/** The capture pipeline: structural checks, the live gate, then the §9 core. */
-/** `trace`, when passed, is filled with what the extractor saw and chose (the dev-only capture file). */
-export function runCapture(y: Float64Array, sr: number, vowel: Vowel, _voiceType?: VoiceType, trace?: Partial<ExtractTrace>, picker: Picker = 'path'): CaptureOutcome {
+/** The capture pipeline: the buffer's own checks, the detector, then `grade()`. `trace`, when passed, is filled with what the extractor saw and chose (the dev-only capture file). */
+export function runCapture(y: Float64Array, sr: number, vowel: Vowel, trace?: Partial<ExtractTrace>, picker: Picker = 'path'): CaptureOutcome {
 	const durMs = (y.length / sr) * 1000;
 	if (durMs < MIN_BUFFER_S * 1000)
 		return { outcome: 'error', error: { code: 'SAMPLE_TOO_SHORT', message: 'buffer too short', actualMs: durMs, minimumMs: MIN_BUFFER_S * 1000 } };
 	let sum = 0; for (let i = 0; i < y.length; i++) sum += y[i] * y[i];
 	if (Math.sqrt(sum / y.length) < SILENCE_RMS)
 		return { outcome: 'error', error: { code: 'NO_AUDIO_INPUT', message: 'no audio input' } };
-	// N.80. The live gate asks for one regular second; this pipeline used to ask
-	// for a regular 3.5 s. A rounded [u] fry that holds for 1.5 s failed the
-	// whole-buffer c5_cv and never reached the extractor. The guard already finds
-	// the longest passing stretch of at least MIN_STABLE_S; nothing used it. Now
-	// the detector and the extractor are shown that stretch instead of the whole
-	// buffer. When the whole buffer passes, `segmentS` is the whole buffer and
-	// this is the pipeline exactly as it was. When nothing passes, `segmentS` is
-	// null and this is also the pipeline exactly as it was.
+	// A fry that holds for only part of the take is read from that part: the
+	// guard's longest passing stretch of at least `MIN_STABLE_S`. With none, the
+	// whole buffer is judged.
 	const g = guard(y, sr);
 	const yw = g.segmentS ? y.subarray(Math.round(g.segmentS[0] * sr), Math.round(g.segmentS[1] * sr)) : y;
 	const det = detect(yw, sr);
 	if (!det.accept) return { outcome: 'reprompt', reason: 'not-fry', failed: det.failed, guard: g };
-	const { formant: cf, steadiness } = grade(yw, sr, vowel, g, trace, picker);
+	const { formant: cf, steadiness } = grade(yw, sr, vowel, det, g, trace, picker);
 	if (!cf.f1) return { outcome: 'error', error: { code: 'EXTRACTION_FAILED', message: 'no formants recovered' }, guard: g };
 	return { outcome: 'reading', formant: cf, guard: g, steadiness };
 }

@@ -1,7 +1,5 @@
 /**
- * The Markup and Insights gate opens on PUBLIC_INCLUDE_MARKUP_INSIGHTS alone.
- * The name before N.174, PUBLIC_INCLUDE_SHANE, also opened it from slice D.1
- * until D.3 retired it (2026-09-27). `wall.ts` reads `import.meta.env` once at
+ * The MELODY and INSIGHTS gate opens on PUBLIC_INCLUDE_MARKUP_INSIGHTS alone. `wall.ts` reads `import.meta.env` once at
  * import, so each case stubs the env and imports a fresh copy of the module.
  */
 import { afterEach, describe, it, expect, vi } from 'vitest';

@@ -1,23 +1,18 @@
 /**
- * A note entered mid-bar after a rebar or a join lands where the singer put it (lane 47, Fable's amendment 1). A song bar that spans a reading
+ * A note entered mid-bar after a rebar or a join lands where the singer put it (Fable's amendment 1). A song bar that spans a reading
  * barline (every bar "Rebar the notes" fills across one, and every bar joined by Remove barline) must not rewrite the gap's bar as the reading
  * bar the song bar BEGINS in: that filed the note under the wrong bar and drew it before its anchor, in one probe at onset −3/4.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
 import { applyCorrections, type CorrectionMap } from './correction';
 import { CorrectionVerbs } from './correction-verbs.svelte';
 import { barlineVerb } from './barline-marks';
 import type { Cursor } from './entry';
 import { rebar } from './rebar';
 import { rebarNotes } from './rebar-notes';
+import { scanFixtureScore } from './ingestion/parse-score.support';
 
-async function load(name: string): Promise<ParsedScore> {
-	const xml = readFileSync(new URL(`../omr/fixtures/${name}.musicxml`, import.meta.url), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: `${name}.musicxml` })).score;
-}
 const inBar = (line: VocalLineEvent[], bar: number) => line.filter((e) => e.measureIndex === bar);
 const num = (e: VocalLineEvent) => e.rhythmicPosition.fraction.numerator / e.rhythmicPosition.fraction.denominator;
 
@@ -42,7 +37,7 @@ function enterAfter(s: ParsedScore, map: CorrectionMap, after: string, songBar: 
 
 describe('an entry after a rebar or a join (lane 47, amendment 1)', () => {
 	it('a quarter entered mid-bar after a 3/4 rebar lands at onset 1/2 after its anchor, not at −3/4', async () => {
-		const s = await load('time-signature-barlines-wrong');
+		const s = await scanFixtureScore('time-signature-barlines-wrong.musicxml');
 		const map = rebarNotes(s, s.vocalLine, {}, s.vocalLine[0].id, { beats: 3, beatType: 4 }, 'end')!;
 		const r = rebar(s, applyCorrections(s.vocalLine, map), map);
 		// song bar 1 begins in reading bar 0 (the tied remainder) and holds m1-0-1, which is read bar 1's: the bar spans a reading barline
@@ -58,7 +53,7 @@ describe('an entry after a rebar or a join (lane 47, amendment 1)', () => {
 	});
 
 	it('the same after a Remove-barline join: the note lands directly after its anchor in the joined bar', async () => {
-		const s = await load('barline-clean-4-4');
+		const s = await scanFixtureScore('barline-clean-4-4.musicxml');
 		const v = barlineVerb(s, s.vocalLine, {}, inBar(s.vocalLine, 0)[3].id)!;
 		expect(v.kind).toBe('remove');
 		const joined = rebar(s, applyCorrections(s.vocalLine, v.map), v.map);
@@ -73,7 +68,7 @@ describe('an entry after a rebar or a join (lane 47, amendment 1)', () => {
 	});
 
 	it('at the head caret of a bar the singer made, the bar is still converted to the reading\'s (B5 is unchanged)', async () => {
-		const s = await load('time-signature-barlines-wrong');
+		const s = await scanFixtureScore('time-signature-barlines-wrong.musicxml');
 		const map = rebarNotes(s, s.vocalLine, {}, s.vocalLine[0].id, { beats: 3, beatType: 4 }, 'end')!;
 		const r = rebar(s, applyCorrections(s.vocalLine, map), map);
 		// the head gap of song bar 2: anchored to the last entry of song bar 1, which is in song bar 1, so the bar is converted

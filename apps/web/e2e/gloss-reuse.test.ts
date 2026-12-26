@@ -10,18 +10,7 @@
  * and no French: the test needs that gap, not this word.)
  */
 import { test, expect, type Page } from '@playwright/test';
-import { transcribe, waitForDictionary } from './helpers';
-
-async function open(page: Page, language: 'en' | 'fr') {
-	await page.addInitScript((l) => {
-		if (!sessionStorage.getItem('gloss-reuse-init')) {
-			sessionStorage.setItem('gloss-reuse-init', '1');
-			localStorage.setItem('ilya:language', l);
-		}
-	}, language);
-	await page.goto('/');
-	await waitForDictionary(page);
-}
+import { openIlya, transcribe, waitForDictionary } from './helpers';
 
 async function openField(page: Page, word = '0-0') {
 	await page.locator(`[data-word-index="${word}"]`).click();
@@ -36,7 +25,7 @@ const OFFER = 'Utiliser pour ce mot dans vos autres chants';
 
 test.describe('an edited gloss keeps its language and is reused', () => {
 	test('French: the offer stands under the field, is kept, and the other form shows the French', async ({ page }) => {
-		await open(page, 'fr');
+		await openIlya(page, { language: 'fr' });
 		await transcribe(page, 'катерка катерку');
 		const first = page.locator('[data-word-index="0-0"]');
 		const second = page.locator('[data-word-index="0-1"]');
@@ -69,7 +58,7 @@ test.describe('an edited gloss keeps its language and is reused', () => {
 	});
 
 	test('"Pas maintenant" hides the offer for this word, and an unanswered offer returns on reopening', async ({ page }) => {
-		await open(page, 'fr');
+		await openIlya(page, { language: 'fr' });
 		await transcribe(page, 'катерка');
 		const field = await openField(page);
 		await field.fill('vedette');
@@ -83,7 +72,7 @@ test.describe('an edited gloss keeps its language and is reused', () => {
 	});
 
 	test('the edit stays in its language, and Reset clears it (walk items 6 and 8)', async ({ page }) => {
-		await open(page, 'fr');
+		await openIlya(page, { language: 'fr' });
 		await transcribe(page, 'катерка');
 		const word = page.locator('[data-word-index="0-0"]');
 		const field = await openField(page);

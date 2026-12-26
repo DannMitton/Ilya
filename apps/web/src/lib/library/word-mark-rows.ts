@@ -7,7 +7,7 @@
  * the gloss rows' pattern (`library.ts`, `GlossRow`). Three jobs live here:
  *
  *   - `validRow` and `validateWordMarks`: what a stored row must look like. A row that fails is dropped alone,
- *     never the song (the brief, step 1).
+ *     never the song (the brief).
  *   - `rowsFromMaps`: the maps to rows, each with the clean form of the word it sits on (the anchor, ё folded), taken
  *     from the text the keys describe. Where the text has moved on since (a typed pause not yet transcribed), the
  *     rows go through the same re-keying the live maps will get (`rekeyByWord`, `rekeyByWordChar`), leaving the live
@@ -20,25 +20,15 @@
  */
 import type { SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';
 import { glossAnchorForm } from '$lib/text/gloss-survival';
+import { USER_STRESS_SOURCES } from '$lib/stress-source';
 import { boundariesKeepOneVowel } from '$lib/syllable-utils';
 import { diffWordGrid, rekeyByWord, rekeyByWordChar } from '$lib/text-diff';
+import type { MarkMaps } from '$lib/text/word-marks.svelte';
 import type { MarkKind, MarkRow, MarkValue } from './types';
-
-/** The four maps one witness holds, as plain Maps. */
-export interface MarkMaps {
-	stress: ReadonlyMap<string, UserStressOverride>;
-	yo: ReadonlyMap<string, YoToggle>;
-	syllables: ReadonlyMap<string, SyllableOverride>;
-	/** The singer's choice for the word: true reconstituted, false reduced. */
-	spot: ReadonlyMap<string, boolean>;
-	/** The words whose -кий rhyme reading the singer set aside (value `true`; the word then reads stage). */
-	rhyme: ReadonlyMap<string, boolean>;
-}
 
 export type WordMarkRows = { lyrics?: MarkRow[]; poem?: MarkRow[] };
 
 export const MARK_KINDS: readonly MarkKind[] = ['stress', 'yo', 'syllables', 'spot', 'rhyme'];
-const SOURCES: readonly string[] = ['user-dictionary', 'user-composer', 'user-override'];
 const WORD_KEY = /^\d+-\d+$/;
 const CHAR_KEY = /^\d+-\d+-\d+$/;
 
@@ -47,6 +37,7 @@ export function markMapsEmpty(maps: MarkMaps): boolean {
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const isUserSource = (v: unknown): boolean => (USER_STRESS_SOURCES as readonly unknown[]).includes(v);
 const isIndex = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
 
 /** Does this value fit this kind? The three checks are the types' own (`$lib/types`: `UserStressOverride`, `YoToggle`, `SyllableOverride`). */
@@ -56,12 +47,11 @@ function validValue(kind: MarkKind, value: unknown): value is MarkValue {
 			return (
 				isObject(value) &&
 				isIndex(value.stressIndex) &&
-				typeof value.stressSource === 'string' &&
-				SOURCES.includes(value.stressSource) &&
+				isUserSource(value.stressSource) &&
 				(value.promotedFromClitic === undefined || typeof value.promotedFromClitic === 'boolean')
 			);
 		case 'yo':
-			return isObject(value) && typeof value.source === 'string' && SOURCES.includes(value.source);
+			return isObject(value) && isUserSource(value.source) && (value.to === undefined || value.to === 'е' || value.to === 'ё');
 		case 'syllables':
 			return isObject(value) && Array.isArray(value.boundaries) && value.boundaries.every(isIndex);
 		case 'spot':

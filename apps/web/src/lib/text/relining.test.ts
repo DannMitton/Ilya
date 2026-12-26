@@ -6,20 +6,21 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText, wordGrid } from '$lib/pipeline';
-import { collectScoreWords } from '$lib/score/vowel-resolver';
+import { collectScoreWords } from '$lib/score/score-words';
 import { buildSlotQueue, drawPairings, drawnSeatCount, type PairingMap } from '$lib/score/pairings';
 import { seatCliticFolds } from '$lib/score/clitic-seat';
 import { rekeySeatsToLines, seatScoreWords } from '$lib/score/score-seat';
 import { reseatByDiff } from '$lib/score/reseat';
 import { seatedTextDiff } from '$lib/score/seated-text';
 import { musicPhraseEnds } from '$lib/score/phrase-ends';
-import { inLines, loadFixture, loadRealDictionary, oneLine, SUNLESS, TCHAIKOVSKY } from '$lib/score/row108.support';
+import { inLines, loadFixture, oneLine, SUNLESS, TCHAIKOVSKY } from '$lib/score/row108.support';
 import today from '$lib/score/phrase-ends.today.json';
 import { comparePoem, layOutLikePoem, tokenize } from './poem-compare';
 import { lyricsInPoemLines } from './relining';
 import { sameWords } from './same-words';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
-beforeAll(loadRealDictionary, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const lineLengths = (t: string) => t.split('\n').map((l) => l.split(' ').length);
 const syllables = (m: PairingMap) => Object.entries(m).filter(([, p]) => p.kind === 'syllable');

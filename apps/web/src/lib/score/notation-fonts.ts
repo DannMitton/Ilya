@@ -5,7 +5,7 @@
  * final alike (Dann's rulings, 2026-07-12 and 2026-07-13); Bravura and
  * Leland remain as customization options. Extracted from the
  * font lab dev route (`routes/notation-font-lab/`, then `fit-font-lab`) at
- * font wiring, so the lab and the live Markup page load fonts through one path.
+ * font wiring, so the lab and the live MELODY page load fonts through one path.
  *
  * Kimi guardrail 1 (2026-07-12): every non-Bravura font is prepared
  * with Bravura as the metrics fallback, so a glyph gap in a candidate
@@ -20,9 +20,9 @@
 
 import { prepareSmuflFont, type PreparedSmuflFont } from '@ilya/score-parser';
 
-export type NotationFontId = 'bravura' | 'leland' | 'finale-maestro';
+type NotationFontId = 'bravura' | 'leland' | 'finale-maestro';
 
-export interface NotationFontSpec {
+interface NotationFontSpec {
 	id: NotationFontId;
 	label: string;
 	/** Static font-file path under /fonts (SIL OFL; licences ship with the files). */
@@ -39,7 +39,10 @@ export const NOTATION_FONTS: readonly NotationFontSpec[] = [
 	{ id: 'finale-maestro', label: 'Finale Maestro', file: '/fonts/finale-maestro/FinaleMaestro.otf', meta: '/fonts/finale-maestro/FinaleMaestro.json', family: 'Finale Maestro' },
 ];
 
-export const DEFAULT_NOTATION_FONT_ID: NotationFontId = 'finale-maestro';
+const DEFAULT_NOTATION_FONT_ID: NotationFontId = 'finale-maestro';
+
+/** The default face's family name, for a drawing or a canvas that sets a note in it. app.css's `--font-notation` is the same face. */
+export const NOTATION_FACE = NOTATION_FONTS.find((f) => f.id === DEFAULT_NOTATION_FONT_ID)!.family;
 
 export interface LoadedNotationFont {
 	prepared: PreparedSmuflFont;
@@ -51,9 +54,8 @@ const cache = new Map<NotationFontId, Promise<LoadedNotationFont>>();
 
 async function loadRaw(spec: NotationFontSpec, fallback?: PreparedSmuflFont): Promise<LoadedNotationFont> {
 	const face = new FontFace(spec.family, `url(${spec.file})`);
-	await face.load();
+	const [meta] = await Promise.all([fetch(spec.meta).then((r) => r.json()), face.load()]);
 	document.fonts.add(face);
-	const meta = await (await fetch(spec.meta)).json();
 	return { prepared: prepareSmuflFont(meta, fallback), family: spec.family };
 }
 

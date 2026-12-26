@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { t } from '$lib/i18n';
 import type { ParsedScore, Pitch, TranspositionCandidate, VocalLineEvent, VoiceProfileSnapshot } from '@ilya/score-parser';
 import {
-	bandLine,
 	cleanerTwin,
 	commitStop,
 	countLines,
@@ -29,6 +29,7 @@ import {
 	wordedTonic,
 	type NamedKey,
 } from './transposition-ruler';
+import { scoreWith } from '../score/empty-score.support';
 
 const D_MAJOR: NamedKey = { fifths: 2, mode: 'major' };
 const B_MAJOR = { semitones: -3, fifths: 5 };
@@ -36,11 +37,9 @@ const C_FLAT_MAJOR = { semitones: -3, fifths: -7 };
 
 const candidate = (semitones: number, fifths: number): TranspositionCandidate => ({
 	semitones,
-	intervalName: '',
 	outOfRange: 0,
 	crossings: 0,
 	resolvesRange: true,
-	targetKey: '',
 	targetKeySignature: { fifths, mode: 'major' },
 });
 
@@ -60,10 +59,10 @@ describe('the Transposition ruler, named', () => {
 		expect(readout({ semitones: 0, fifths: 2 }, D_MAJOR, B_MAJOR, 'en')).toBe('D major');
 	});
 
-	it('says the key on the Piece band, as printed and transposed', () => {
-		expect(bandLine(null, D_MAJOR, 'en')).toEqual({ before: 'Key: ', key: 'D major', after: ', as printed', transposed: false });
-		expect(bandLine(B_MAJOR, D_MAJOR, 'fr')).toEqual({ before: 'Tonalité : ', key: 'si majeur', after: ', après transposition', transposed: true });
-		expect(bandLine({ semitones: 0, fifths: 2 }, D_MAJOR, 'en').transposed).toBe(false);
+	it('says the KEY receipt in the words Dann ruled, feminine in French, with « armure » where no mode is stated', () => {
+		const words = (lang: 'en' | 'fr') => ['label', 'labelSignature', 'printed', 'transposed'].map((k) => t(`intake.key.${k}`, lang));
+		expect(words('en')).toEqual(['KEY', 'KEY', 'printed', 'transposed']);
+		expect(words('fr')).toEqual(['TONALITÉ', 'ARMURE', 'imprimée', 'transposée']);
 	});
 
 	it('prints the header of drawing r4, plate 3, in both languages, and nothing as printed', () => {
@@ -97,7 +96,7 @@ describe('the Transposition ruler, named', () => {
 		expect(stopLabel(down3, sig!, 'en')).toBe('4\u266f');
 		expect(stopLabel(homeStop(sig!), sig!, 'en')).toBe('1\u266f');
 		expect(wordedTonic(down3, sig!, 'fr')).toBe('4 di\u00e8ses');
-		expect(bandLine(down3, sig!, 'en')).toEqual({ before: 'Key signature: ', key: '4 sharps', after: ', transposed', transposed: true });
+		expect(keyWords(stopKey(down3, sig!), 'en')).toBe('4 sharps');
 		expect(pageHeader(down3, sig!, 'en')).toBe('Transposed down a minor third, at the singer\u2019s choice.');
 	});
 
@@ -121,15 +120,11 @@ describe('the twins (slice 2, Dann 2026-09-28 21:41)', () => {
 			duration: QUARTER,
 			pitch,
 		}));
-		return {
-			source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-			vocalPart: { partId: 'P1', partName: 'Voice' },
+		return scoreWith({
 			measures: [{ index: 0, number: '1', timeSignature: { beats: 4, beatType: 4 }, expectedDuration: { numerator: 1, denominator: 1 }, keySignature: key }],
 			keySignatures: [{ measureIndex: 0, signature: key }],
-			timeSignatures: [],
-			tempoMarkings: [],
 			vocalLine,
-		} as unknown as ParsedScore;
+		});
 	}
 	/* Sunless 1, bar 2: A3 and the flat sixth, B flat 3, in D major. */
 	const sunless = keyed([P('A', 3), P('B', 3, -1)], D_MAJOR);

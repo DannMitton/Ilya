@@ -1,28 +1,21 @@
 <!--
-	ReadingWait: the wait for the reader, drawn on the Paper
-	(`brief-code-wait-on-the-paper_r1_2026-10-07.md`, QUEUE row 41). Since lane 147
-	its bar is the shared progress line (`WaitBar.svelte`), not a staff.
+	The wait for the reader, on the paper of TEXT, MELODY, and INSIGHTS: a card that floats above the sheet, centred on the part of the desk that shows.
 
-	A squircle that floats above the sheet on Text, Markup, and Insights,
-	centred on the visible part of the desk's scroll region. It is a layer like
-	the Loupe, and like the Loupe it never prints (CONTRACT.md section 6) and
-	never changes the Paper's layout: it is `position: fixed`, placed from the
-	desk's own rectangle.
+	It is a layer, as the Loupe is: it never prints and never moves the page. It is `position: fixed`, placed from the desk's own rectangle.
 
-	It is mounted by `DeskHead`, which every destination already draws inside
-	the desk, because `+page.svelte` and `ScoreUploader.svelte` sit at their
-	line ceilings (`scripts/ratchets.json`).
+	`+page.svelte` mounts it once inside the desk and before the head, because the head measures what slides beneath it from its own next sibling. It
+	stands one step above the head and below every dialog.
 
-	The words are translated here, at render, from numbers held in
-	`readingWait` (N.167), so a language switch mid-wait changes the line.
+	The words are translated here from numbers held in `readingWait`, so a change of language during a wait changes the line.
 -->
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { TabId } from '$lib/destinations';
-	import { waitColours, waitLine, waitTone } from '$lib/omr/wait';
+	import { waitColours, waitTone } from './wait-colours';
+	import { waitLine } from '$lib/omr/wait';
 	import WaitBar from './WaitBar.svelte';
-	import { readingWait } from '$lib/score/reading-wait.svelte';
+	import { readingWait } from '$lib/omr/reading-wait.svelte';
 
 	interface Props {
 		activeTab: TabId;
@@ -31,7 +24,7 @@
 	let { activeTab, language }: Props = $props();
 
 	const colours = $derived(waitColours(activeTab));
-	const shown = $derived(readingWait.visible && colours !== null);
+	const shown = $derived(readingWait.visible && !readingWait.behind && colours !== null);
 	const line = $derived(waitLine(readingWait.state, language));
 	/** On Text a tap tucks the squircle to the bottom of the sheet; elsewhere a tap does nothing. */
 	const tappable = $derived(activeTab === 'text');
@@ -108,7 +101,7 @@
 		data-tab={activeTab}
 	>
 		<span class="wait-line">{line}</span>
-		<!-- Lane 147: the shared progress line replaces the staff (Dann 2026-12-14). Decorative here; the drawer's copy is the exposed progressbar. -->
+		<!-- Decorative here; the drawer's copy is the exposed progressbar. -->
 		<WaitBar {language} tone={waitTone(activeTab)} decorative centred />
 		<span class="wait-once">{t('wait.once', language)}</span>
 	</svelte:element>
@@ -128,22 +121,22 @@
 	}
 	.reading-wait {
 		position: fixed;
-		z-index: 9000;
+		z-index: 4;
 		box-sizing: border-box;
 		width: 26rem;
 		min-height: 44px;
 		margin: 0;
-		padding: 0.9rem 1.5rem 1rem;
+		padding: 1rem 1.5rem 1rem;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		text-align: center;
 		font: inherit;
 		color: var(--wait-ink);
 		background: var(--wait-fill);
 		border: 0;
-		border-radius: var(--float-radius, 10px);
+		border-radius: var(--float-radius);
 		box-shadow: var(--float-shadow);
 		transition:
 			top 240ms ease,
@@ -157,11 +150,11 @@
 		opacity: 0;
 	}
 	.wait-line {
-		font-size: 1.05rem;
+		font-size: var(--text-3);
 		line-height: 1.3;
 	}
 	.wait-once {
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		line-height: 1.3;
 		opacity: 0.85;

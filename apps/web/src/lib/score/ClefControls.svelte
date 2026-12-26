@@ -28,7 +28,9 @@
 	import { t, type Language } from '$lib/i18n';
 	import { clefUi } from './clef-ui.svelte';
 	import type { ClefChoice } from './clef-choice';
-	import { watchLayout } from './layout-watch';
+	import { TAP_FLOOR_PX, watchCoarsePointer } from '$lib/input-modality';
+	import { portal } from '$lib/portal';
+	import { followPage } from './follow-page.svelte';
 
 	let { language, pages }: { language: Language; pages: readonly string[] | null } = $props();
 
@@ -43,28 +45,26 @@
 
 	let anchors = $state<Anchor[]>([]);
 	let coarse = $state(false);
-	let frame = 0;
 	let menuAnchor = $state(0);
 	let menuEl: HTMLElement | undefined = $state();
 	let opener: HTMLElement | null = null;
 
 	const viewportH = () => (typeof window === 'undefined' ? 0 : window.innerHeight);
-	const MIN_HIT = 44;
 
 	/** Reads every drawn clef's place on screen. The clef's group is `data-clef` (`staff-renderer.ts`). */
 	function measure(): void {
 		const els = [...document.querySelectorAll<SVGGElement>('.markup-paper-container .score-page [data-clef]')];
-		const min = coarse ? MIN_HIT : 24;
+		const min = coarse ? TAP_FLOOR_PX : 24;
 		anchors = els.map((el) => {
 			const r = el.getBoundingClientRect();
 			const width = Math.max(r.width + 8, min);
 			const height = Math.max(r.height + 8, min);
 			const left = r.left + r.width / 2 - width / 2;
 			/* ITS TAP AREA STOPS SHORT OF THE FIRST NOTE'S OWN HIT AREA (N.187): at phone width the 44 px floor reaches over the first note, or
-			   the grace note before it, of the system, and took its tap. The button keeps its ruled place and its 44 px box; only the part of it
+			   the grace note before it, of the system, and took its tap; it reached past the middle of the time signature too (lane 195). The button keeps its ruled place and its 44 px box; only the part of it
 			   that lies over that hit area is clipped away (`clip-path` limits where a tap lands), never to less than 16 px (the time signature hit's own floor). */
 			let first = Infinity;
-			for (const h of el.ownerSVGElement?.querySelectorAll<SVGElement>('[data-hit], [data-verse-hit]') ?? []) {
+			for (const h of el.ownerSVGElement?.querySelectorAll<SVGElement>('[data-hit], [data-verse-hit], [data-meter]') ?? []) {
 				const b = h.getBoundingClientRect();
 				if (b.left > r.left + 4 && b.bottom > r.top && b.top < r.bottom) first = Math.min(first, b.left);
 			}
@@ -75,43 +75,21 @@
 		   away mid-scroll would move the page under the singer. A choice or Escape still puts it away. */
 	}
 
-	function schedule(): void {
-		if (frame) return;
-		frame = requestAnimationFrame(() => {
-			frame = 0;
-			measure();
-		});
-	}
-
-	$effect(() => {
-		const query = window.matchMedia('(pointer: coarse)');
-		const sync = () => {
-			coarse = query.matches;
-			schedule();
-		};
-		sync();
-		query.addEventListener('change', sync);
-		const unwatch = watchLayout(schedule); // a scroll, a resize, or the end of a slide or a fade (lane 154)
-		return () => {
-			query.removeEventListener('change', sync);
-			unwatch();
-			if (frame) cancelAnimationFrame(frame);
-		};
-	});
+	// The pages were redrawn, or the voice line arrived: read the clefs again, then raise the chip once.
+	const schedule = followPage(
+		measure,
+		() => {
+			void pages;
+			void language;
+		},
+		() => {
+			if (anchors.length > 0) clefUi.raiseChip();
+		},
+	);
+	$effect(() => watchCoarsePointer((c) => { coarse = c; schedule(); })); // the tap areas are sized by the pointer
 
 	// The chip sits in the page flow (lane 148 fix 9), so its coming and going moves the pages: read the clefs again after it.
 	$effect(() => { void clefUi.chipOpen; schedule(); });
-
-	// The pages were redrawn, or the voice line arrived: read the clefs again, then raise the chip once.
-	$effect(() => {
-		void pages;
-		void language;
-		const id = setTimeout(() => {
-			measure();
-			if (anchors.length > 0) clefUi.raiseChip();
-		}, 0);
-		return () => clearTimeout(id);
-	});
 
 	$effect(() => {
 		if (!clefUi.chipOpen && !clefUi.menuOpen) return;
@@ -160,12 +138,6 @@
 		e.preventDefault();
 	}
 
-	/** The overlay is moved to `<body>`, out of every stacking context the page's layout makes, so its z-index means what it says. */
-	function portal(node: HTMLElement) {
-		document.body.appendChild(node);
-		return { destroy: () => node.remove() };
-	}
-
 	const label = (c: ClefChoice) => t(clefUi.labelKey(c), language);
 	const buttonName = $derived(`${t('upload.ask.clef', language)}: ${label(clefUi.menu.current)}`);
 	const visible = (a: Anchor) => a.top + a.height > 0 && a.top < viewportH();
@@ -177,7 +149,7 @@
 </script>
 
 {#snippet choices(kind: 'chip' | 'menu')}
-	<p class="sentence">{t(clefUi.sentenceKey, language)}</p>
+	<p class="sentence">{clefUi.sentenceKeys.map((k) => t(k, language)).join(' ')}</p>
 	<div class="choices" role={kind === 'menu' ? 'menu' : 'group'} aria-label={t('upload.ask.clef', language)} tabindex="-1" onkeydown={arrows}>
 		{#each clefUi.menu.options as c (c)}
 			<button
@@ -194,7 +166,7 @@
 	</div>
 {/snippet}
 
-<!-- THE CHIP IN THE PAGE FLOW (lane 148 fix 9, Dann 2026-12-14): under the tabs, above page 1, not floating over them. `MarkupPane` mounts
+<!-- THE CHIP IN THE PAGE FLOW (lane 148 fix 9, Dann 2026-12-14): under the tabs, above page 1, not floating over them. `MelodyPane` mounts
      these controls before its pages; the hit areas, the menu, and the sheet stay in the overlay. -->
 {#if clefUi.shown && anchors.length > 0 && clefUi.chipOpen}
 	<div class="chip" data-clef-chip data-clef-surface role="group" aria-label={t('upload.ask.clef', language)}>
@@ -251,12 +223,12 @@
 		background: transparent;
 		cursor: pointer;
 		pointer-events: auto;
-		border-radius: 8px;
+		border-radius: 6px;
 		z-index: 45;
 	}
 
 	.clef-hit:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
 
@@ -266,10 +238,10 @@
 		z-index: 80;
 		box-sizing: border-box;
 		pointer-events: auto;
-		background: var(--paper-cream, #f6f1e6);
-		color: var(--ink-primary, #1a1612);
+		background: var(--paper-cream);
+		color: var(--ink-primary);
 		border: 1px solid var(--lavender);
-		box-shadow: 0 6px 24px rgba(26, 22, 18, 0.18);
+		box-shadow: var(--menu-shadow);
 		font-family: var(--font-sans);
 	}
 
@@ -279,18 +251,18 @@
 		align-self: center;
 		width: min(300px, calc(100vw - 16px));
 		margin: 0 auto 16px;
-		padding: 0.6rem 0.7rem 0.7rem;
-		border-radius: 12px;
-		background: var(--paper-cream, #f6f1e6);
-		color: var(--ink-primary, #1a1612);
+		padding: 0.5rem 0.75rem 0.75rem;
+		border-radius: var(--float-radius);
+		background: var(--paper-cream);
+		color: var(--ink-primary);
 		border: 1px solid var(--lavender);
 		font-family: var(--font-sans);
 	}
 
 	.menu {
 		width: min(300px, calc(100vw - 16px));
-		padding: 0.6rem 0.7rem 0.7rem;
-		border-radius: 12px;
+		padding: 0.5rem 0.75rem 0.75rem;
+		border-radius: var(--float-radius);
 	}
 
 	/* On a phone the choices open from the foot of the screen, clear of the home bar. */
@@ -298,21 +270,21 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
-		border-radius: 16px 16px 0 0;
+		padding: 1rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+		border-radius: var(--float-radius) var(--float-radius) 0 0;
 	}
 
 	.sentence {
 		margin: 0 0 0.5rem;
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-style: italic;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.choices {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
+		gap: 0.25rem;
 	}
 
 	.sheet .choices,
@@ -324,25 +296,25 @@
 	.choice {
 		appearance: none;
 		min-height: 44px;
-		padding: 0 0.8rem;
+		padding: 0 0.75rem;
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
-		border-radius: 10px;
+		border-radius: 6px;
 		background: transparent;
 		color: inherit;
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		text-align: left;
 		cursor: pointer;
 	}
 
 	.choice.on {
 		background: var(--lavender-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	.choice:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
 

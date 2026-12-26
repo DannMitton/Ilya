@@ -13,7 +13,7 @@
  *   take the following notes, cascading. Dividing asks for a note.
  *
  * This is safe because sung Russian has no true polyvowel diphthong, only vowel plus glide, and the glide is a consonant
- * («й» is not a vowel letter: `vowel-resolver.ts`, `CYRILLIC_VOWEL`).
+ * («й» is not a vowel letter: `VOWEL_LETTER` of `@ilya/dictionary`).
  *
  * THE REPAIR IS A RE-DEAL, per Cyrillic verse, on the `ParsedScore`. The notes that held text keep their places; the tokens
  * are fused and divided; the syllables are dealt back in order onto those notes; what is left at either end is COUNTED, never
@@ -33,18 +33,26 @@
  * hyphen on the page. A fused unit's type is computed from the two ends it joins (it begins a word if its first part does,
  * ends one if its last part does); a divided token's pieces begin and end the word only at the token's own ends.
  *
- * THE DIVISION IS A NAMED CALL: `GraysonEngine.syllabify`. It counts ten vowel letters where this test counts thirteen, so on
- * «тѣни» it finds one nucleus where the test finds two. Its pieces must rejoin to the token character for character, in the
+ * THE DIVISION IS A NAMED CALL: `divideSyllables` (`@ilya/phonology`), the one divider the scan reader and TEXT use. It counts the same
+ * thirteen vowel letters this test counts, so «тѣни» is divided. Its pieces must rejoin to the token character for character, in the
  * token's own case and with the token's punctuation put back on its ends, and must number exactly the vowels counted, one
  * vowel to a piece. Where they do not, NOTHING IS DIVIDED: the token keeps its one note and the place is counted
  * (`undivided`). No hand-rolled phonological predicate (`CONTRACT.md` §8).
+ *
+ * A SCORE ILYA READ FROM A PRINT IS NEVER DEALT ALONG (`print`; N.204, row K-B1). In a typed file two vowels on a note are a typing
+ * slip, the later syllables have no place of their own yet, and the cascade above is Dann's rule for them. In a scan every syllable
+ * already stands under the note the print gives it, so a cascade can only move right ones: one glued syllable moved 59 of the 95 in
+ * «В четырёх стенах». There the first syllable keeps the note, and the others stay with their word as syllables no note took (`noteless`).
+ *
+ * AN EMPTY NOTE STOPS THE CASCADE (N204-f-D-delta1). A divided syllable takes the first note to its right that has no text and that
+ * nothing holds (no tie, extender, or slur), and the syllables after that note stay where the file put them. Passing over it moved the
+ * whole rest of the verse and pushed its last syllable off the page. Where the verse's slurs do not add up, no note is known to be empty.
  *
  * DESK DEFAULTS, each marked, none Dann's yet:
  * - a token that holds an elision (U+203F) is the print's own mark for two syllables on one note; it is one unit and is not
  *   divided;
  * - a token with no Cyrillic letter (a mark alone: the `#` fold's, or a bare punctuation sign; or a Latin letter in a Cyrillic
- *   verse) is neither a syllable nor a fragment: it stays on its own note, is not dealt, and is counted (`pinned`, round 2 fixes 2
- *   and 3);
+ *   verse) is neither a syllable nor a fragment: it stays on its own note, is not dealt, and is counted (`pinned`);
  * - a token of two vowels or more that is not one run of letters (a space, a hyphen, or a no-break space inside it) is not
  *   divided and is counted (`undivided`, why `shape`: the named call is never asked); where the call is asked and its pieces do
  *   not serve, why is `engine`.
@@ -62,24 +70,22 @@
  *
  * Pure and non-destructive: the input is never mutated, and a score with nothing to repair comes back BY REFERENCE.
  */
-import { GraysonEngine } from '@ilya/phonology';
-import { modernisePreReform } from '@ilya/dictionary';
-import type { ParsedScore, SyllableInfo, VocalLineEvent } from '@ilya/score-parser';
-import { VOWEL as CYRILLIC_VOWEL } from '$lib/omr/underlay-units';
+import { NBSP } from '$lib/text/break-glue';
+import { divideSyllables, GraysonEngine } from '@ilya/phonology';
+import { countVowelLetters, modernisePreReform } from '@ilya/dictionary';
+import { verseEntryOf, type ParsedScore, type SyllableInfo, type VocalLineEvent } from '@ilya/score-parser';
 import { evidenceFor, scopeOf, type Evidence } from './melisma-evidence';
 
-const NBSP = ' ';
 const ELISION = '‿';
 const LETTERS = /\p{L}/gu;
 const CYRILLIC = /[Ѐ-ӿ]/u;
-const VOWELS = new RegExp(CYRILLIC_VOWEL.source, 'giu');
 const LETTER_RUN = /^[\p{L}\p{M}]+$/u;
-const EDGES = /^([^\p{L}\p{M}]*)([\p{L}\p{M}\s \-‐‑]*[\p{L}\p{M}])([^\p{L}\p{M}]*)$/u;
+const EDGES = /^([^\p{L}\p{M}]*)([\p{L}\p{M}\s\u00A0\-\u2010\u2011]*[\p{L}\p{M}])([^\p{L}\p{M}]*)$/u;
 
 type Type = SyllableInfo['type'];
 
 /** The vowel letters in a text, counted on NFC. */
-export const vowelCount = (text: string): number => (text.normalize('NFC').match(VOWELS) ?? []).length;
+export const vowelCount = countVowelLetters;
 
 const hasLetter = (text: string): boolean => /\p{L}/u.test(text);
 
@@ -94,14 +100,8 @@ export interface Place {
 /** What the re-deal did and left over in one Cyrillic verse. */
 export interface VerseRedeal {
 	verse: number;
-	/** Notes that held text in this verse before the deal. */
-	held: number;
 	/** Syllables after fusing and dividing. */
 	syllables: number;
-	/** Fragments joined to a host. */
-	folded: number;
-	/** Tokens divided into their syllables. */
-	divided: number;
 	/** Notes at the end of the run left with no syllable: the leftover, to be recorded so the resolver abstains. */
 	vacated: Place[];
 	/** Syllables pushed past the last note that held text: they leave the notes. */
@@ -118,6 +118,8 @@ export interface VerseRedeal {
 
 export interface VowellessFold {
 	score: ParsedScore;
+	/** Only for a print: the syllables divided off a note, which no note took. Each stands after the syllable on `eventId`. */
+	noteless: { eventId: string; text: string }[];
 	/** Fragments joined to a host, over the score. */
 	folded: number;
 	/** Text with no note to go to (`orphans` and `overflow`), over the score. */
@@ -125,6 +127,16 @@ export interface VowellessFold {
 	/** One entry for each Cyrillic verse the deal ran on. */
 	verses: VerseRedeal[];
 }
+
+type Cut = (word: string) => string[];
+
+/** The divider this file asked before N.204, which knows ten vowels: kept for `ingestReadingAsBefore` alone, which must arrange a saved scan as it was. */
+export const earlierCut: Cut = (word) => {
+	const pieces = GraysonEngine.syllabify(word.toLowerCase());
+	if (pieces.join('').length !== word.length) return [];
+	let at = 0;
+	return pieces.map((piece) => word.slice(at, (at += piece.length)));
+};
 
 interface Entry {
 	eventIndex: number;
@@ -137,15 +149,6 @@ interface Unit {
 	type: Type;
 	/** The entry this unit's text began on, for the record where it goes nowhere. */
 	from: number;
-}
-
-/** One verse's entry on a syllable, or undefined where the syllable has none for it. */
-function entryOf(syl: SyllableInfo, verse: number): { text: string; type: Type } | undefined {
-	if (syl.versesInfo && syl.versesInfo.length > 0) {
-		const found = syl.versesInfo.find((v) => v.verseNumber === verse);
-		return found ? { text: found.text, type: found.type } : undefined;
-	}
-	return syl.verseNumber === verse ? { text: syl.text, type: syl.type } : undefined;
 }
 
 /** The syllable with the changed verses applied (`null` removes a verse's entry); null where it is left with no verse. */
@@ -179,6 +182,17 @@ function rewrite(syl: SyllableInfo, changes: Map<number, { text: string; type: T
 	return next.text === syl.text ? { ...syl, type: next.type } : { ...syl, text: next.text, type: next.type, segments: undefined, parseFlag: undefined };
 }
 
+/** The event's syllable with a place for each verse that is to sing on it: a note that was empty in a verse is given one. */
+function seated(ev: VocalLineEvent, changes: Map<number, { text: string; type: Type } | null>): SyllableInfo {
+	const fresh = [...changes].flatMap(([verseNumber, next]) => (next && !verseEntryOf(ev.syllable, verseNumber) ? [{ verseNumber, ...next }] : []));
+	const [first] = fresh;
+	const base: SyllableInfo = ev.syllable ?? { id: `${ev.id}:divided`, text: first.text, type: first.type, verseNumber: first.verseNumber, wordContext: first.text };
+	if (fresh.length === 0 || (!ev.syllable && fresh.length === 1)) return base;
+	const had = !ev.syllable ? [] : base.versesInfo?.length ? base.versesInfo : [{ verseNumber: base.verseNumber, text: base.text, type: base.type }];
+	const versesInfo = [...had, ...fresh].sort((a, b) => a.verseNumber - b.verseNumber);
+	return { ...base, versesInfo, verses: versesInfo.map((v) => v.text) };
+}
+
 /** A unit begins a word if its first part does, and ends one if its last part does. */
 const typeOf = (begins: boolean, ends: boolean): Type => (begins && ends ? 'whole' : begins ? 'start' : ends ? 'end' : 'middle');
 const beginsWord = (t: Type): boolean => t === 'start' || t === 'whole';
@@ -199,16 +213,14 @@ function directionOf(text: string, type: Type): { forward: boolean; joiner: stri
  * (the named call is never asked), `engine` where the named call is asked and its pieces do not serve. The pieces are cut from
  * the token itself, so the case and the punctuation on its ends survive, and they must rejoin to it character for character.
  */
-function divide(text: string, type: Type, vowels: number): Unit[] | 'shape' | 'engine' {
+function divide(text: string, type: Type, vowels: number, cut: Cut): Unit[] | 'shape' | 'engine' {
 	const nfc = text.normalize('NFC');
 	const edges = nfc.match(EDGES);
 	if (!edges) return 'shape';
 	const [, lead, body, trail] = edges;
 	if (!LETTER_RUN.test(body)) return 'shape';
-	const lower = body.toLowerCase();
-	if (lower.length !== body.length) return 'shape';
-	const pieces = GraysonEngine.syllabify(lower);
-	if (pieces.join('') !== lower || pieces.length !== vowels) return 'engine';
+	const pieces = cut(body);
+	if (pieces.join('') !== body || pieces.length !== vowels) return 'engine';
 	if (pieces.some((piece) => vowelCount(piece) !== 1)) return 'engine';
 	const out: Unit[] = [];
 	let at = 0;
@@ -223,7 +235,8 @@ function divide(text: string, type: Type, vowels: number): Unit[] | 'shape' | 'e
 }
 
 /** The re-deal of one verse. `entries` are the notes that held text in it, in event order. */
-function redeal(verse: number, entries: Entry[], eventIds: readonly string[]) {
+function redeal(verse: number, entries: Entry[], eventIds: readonly string[], print: boolean, cut: Cut) {
+	const noteless: { eventId: string; text: string }[] = [];
 	const units: Unit[] = [];
 	const orphans: Place[] = [];
 	const undivided: Place[] = [];
@@ -233,7 +246,6 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[]) {
 	/** Entries of fragments fused backward: the note each sat on, which a tie, an extender, or a slur under the gate may claim. */
 	const back: number[] = [];
 	let folded = 0;
-	let divided = 0;
 	let pending: { text: string; joiner: string; type: Type; from: number } | null = null;
 	const place = (k: number, why?: Place['why']): Place => ({ eventId: eventIds[entries[k].eventIndex], verse, text: entries[k].text, ...(why ? { why } : {}) });
 
@@ -250,11 +262,13 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[]) {
 		if (v > 0) {
 			let these: Unit[] = [{ text: e.text, type: e.type, from: k }];
 			if (v >= 2 && !nfc.includes(ELISION)) {
-				const pieces = divide(e.text, e.type, v);
+				const pieces = divide(e.text, e.type, v, cut);
 				if (typeof pieces === 'string') undivided.push(place(k, pieces));
-				else {
+				else if (print) {
+					these = [{ text: pieces[0].text, type: e.type, from: k }];
+					noteless.push(...pieces.slice(1).map((p) => ({ eventId: eventIds[e.eventIndex], text: p.text })));
+				} else {
 					these = pieces.map((p) => ({ ...p, from: k }));
-					divided++;
 				}
 			}
 			if (pending) {
@@ -282,19 +296,20 @@ function redeal(verse: number, entries: Entry[], eventIds: readonly string[]) {
 		back.push(k);
 		folded++;
 	});
+	// The cast: the compiler doesn't see that the callback above sets `pending`.
 	if (pending) orphans.push(place((pending as { from: number }).from));
-	return { units, pins, back, orphans, undivided, pinned, folded, divided };
+	return { units, pins, back, orphans, undivided, pinned, folded, noteless };
 }
 
 /**
  * Re-deal every Cyrillic verse of the score: fuse the fragments, divide the polyvowel tokens, deal the syllables back, count the rest.
  *
- * `extenderIds` are the notes a printed extender sustains (`extender-notes`). AMENDMENT 10's EXCEPTION (round 2, blocker 2): a
+ * `extenderIds` are the notes a printed extender sustains (`extender-notes`). THE EXCEPTION: a
  * backward fusion closes the tail up onto the fragment's own note UNLESS a tie, an extender, or a slur under the gate claims that
  * note. A claimed note is a continuation of the host the print holds, so it is skipped by the deal: the fragment's text goes onto
  * the host, the note is left with no syllable (the print's own melisma), and every later syllable stays where the print put it.
  */
-export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: ReadonlySet<string> = new Set()): VowellessFold {
+export function foldVowellessSyllables(parsed: ParsedScore, extenderIds: ReadonlySet<string> = new Set(), print = false, cut: Cut = divideSyllables): VowellessFold {
 	const verses = new Set<number>();
 	for (const ev of parsed.vocalLine) {
 		const syl = ev.syllable;
@@ -308,15 +323,17 @@ export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: Readonly
 	const changes = new Map<number, Map<number, { text: string; type: Type } | null>>();
 	let folded = 0;
 	let undrawn = 0;
+	const noteless: VowellessFold['noteless'] = [];
 	for (const verse of [...verses].sort((a, b) => a - b)) {
 		const entries: Entry[] = [];
 		parsed.vocalLine.forEach((ev, eventIndex) => {
-			const entry = ev.syllable ? entryOf(ev.syllable, verse) : undefined;
+			const entry = ev.syllable ? verseEntryOf(ev.syllable, verse) : undefined;
 			if (entry) entries.push({ eventIndex, text: entry.text, type: entry.type });
 		});
 		// Only a Cyrillic verse: an IPA verse is Latin letters, none of them a Cyrillic vowel, and is not under this rule's reading.
 		if (!entries.some((o) => CYRILLIC.test(o.text))) continue;
-		const dealt = redeal(verse, entries, eventIds);
+		const dealt = redeal(verse, entries, eventIds, print, cut);
+		noteless.push(...dealt.noteless);
 		const { units, pins } = dealt;
 		const evidence = evidenceFor(parsed.vocalLine, scopeOf(parsed, verse), units.length, extenderIds, new Set([...pins].map((k) => eventIds[entries[k].eventIndex])));
 		const claimed = (k: number): boolean => {
@@ -326,6 +343,19 @@ export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: Readonly
 		const released = new Set(dealt.back.filter(claimed));
 		// The notes the units are dealt onto: those that held text, less the notes left on their own and the claimed fragments' notes.
 		const seats = entries.map((_, k) => k).filter((k) => !pins.has(k) && !released.has(k));
+		if (cut !== earlierCut && evidence.gate !== 'failed') {
+			const indexOf = new Map(eventIds.map((id, i) => [id, i] as const));
+			const texted = new Set(entries.map((e) => e.eventIndex));
+			const empty = evidence.scope.filter((id) => !evidence.held.has(id)).map((id) => indexOf.get(id) ?? -1).filter((i) => i >= 0 && !texted.has(i));
+			const second = units.filter((u, i) => i > 0 && units[i - 1].from === u.from);
+			for (const u of second) {
+				if (seats.length >= units.length) break;
+				const at = empty.findIndex((i) => i > entries[u.from].eventIndex);
+				if (at < 0) break;
+				seats.push(entries.push({ eventIndex: empty.splice(at, 1)[0], text: '', type: 'whole' }) - 1);
+			}
+			seats.sort((a, b) => entries[a].eventIndex - entries[b].eventIndex);
+		}
 		const vacated: Place[] = [];
 		const overflow: Place[] = [];
 		const next = new Map<number, { text: string; type: Type } | null>();
@@ -345,20 +375,20 @@ export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: Readonly
 		}
 		const lastSeat = seats.length > 0 ? seats[seats.length - 1] : entries.length - 1;
 		for (let i = seats.length; i < units.length; i++) overflow.push({ eventId: eventIds[entries[lastSeat].eventIndex], verse, text: units[i].text });
-		results.push({ verse, held: entries.length, syllables: units.length, folded: dealt.folded, divided: dealt.divided, vacated, overflow, orphans: dealt.orphans, undivided: dealt.undivided, pinned: dealt.pinned, evidence });
+		results.push({ verse, syllables: units.length, vacated, overflow, orphans: dealt.orphans, undivided: dealt.undivided, pinned: dealt.pinned, evidence });
 		folded += dealt.folded;
 		undrawn += dealt.orphans.length + overflow.length;
 	}
-	if (changes.size === 0) return { score: parsed, folded, undrawn, verses: results };
+	if (changes.size === 0) return { score: parsed, noteless, folded, undrawn, verses: results };
 	const vocalLine: VocalLineEvent[] = parsed.vocalLine.map((ev, eventIndex) => {
 		const perEvent = changes.get(eventIndex);
-		if (!perEvent || !ev.syllable) return ev;
-		const next = rewrite(ev.syllable, perEvent);
+		if (!perEvent) return ev;
+		const next = rewrite(seated(ev, perEvent), perEvent);
 		if (next === null) {
 			const { syllable: _dropped, ...rest } = ev;
 			return rest as VocalLineEvent;
 		}
 		return { ...ev, syllable: next };
 	});
-	return { score: { ...parsed, vocalLine }, folded, undrawn, verses: results };
+	return { score: { ...parsed, vocalLine }, noteless, folded, undrawn, verses: results };
 }

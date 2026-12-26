@@ -11,10 +11,9 @@
  * Never under `/omr/`: the service worker declines to cache that prefix
  * (static/sw.js), and this file should be cached after its first use.
  *
- * THE COPIES ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED, for
- * copy-pdfjs-wasm.mjs's reason: `apps/web/static/heif/` is gitignored, and
- * `libheif-js` is pinned exactly, so the lockfile is the source of truth for
- * these bytes. The licence travels with the binary it covers.
+ * THE COPIES ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED: a committed
+ * copy could drift from the version the lockfile pins. `apps/web/static/heif/` is
+ * gitignored. The licence travels with the binary it covers.
  *
  * IT FAILS LOUDLY. A build without the binary would send every HEIC photograph
  * to the "cannot open" message with nothing in the build to say why.

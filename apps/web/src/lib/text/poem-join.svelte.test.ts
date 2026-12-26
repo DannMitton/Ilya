@@ -7,7 +7,8 @@ import type { LineData } from '$lib/types';
 import type { Pairing, PairingMap, Slot } from '$lib/score/pairings';
 import { reseatByDiff } from '$lib/score/reseat';
 import { diffWordGrid } from '$lib/text-diff';
-import { PoemJoin, JOIN_PAUSE_MS, wordKey, type JoinState } from './poem-join.svelte';
+import { inPoemLines, PoemJoin, JOIN_PAUSE_MS, wordsOnly, type JoinState } from './poem-join.svelte';
+import { layOutLikePoem } from './poem-compare';
 import type { RunEvent } from './poem-join-wire';
 import type { SlotLike } from './poem-join';
 
@@ -17,7 +18,7 @@ const syl = (lineIndex: number, wordIndex: number, slotIndex = 0, word = 'x'): P
 const lineOf = (text: string): LineData[] => [{ lineNumber: 1, words: text.split(/\s+/).map((cleanWord) => ({ cleanWord, lineIndex: 0 })) }] as unknown as LineData[];
 const POEM = 'Средь шумного бала, в тревоге';
 
-/* STEP 7a. The page's `setLyrics` is `handleInput(text, 'paste')`, which transcribes at once and re-seats by the diff
+/* STEP 7a. The page's `setLyrics` is `TextEntry.setLyrics`, which transcribes at once and re-seats by the diff
    (`reseatByDiff`). The rig does the same, with the real `reseatByDiff` on a queue of one slot per vowel, so the join's
    check of the seats counts what the page would have seated and not what the test hand-wrote. */
 const wordsOf = (text: string): string[][] => text.split('\n').map((l) => l.split(/\s+/).filter(Boolean).map((w) => w.replace(/[^\p{L}]/gu, '').toLowerCase()));
@@ -161,9 +162,9 @@ describe('PoemJoin', () => {
 		expect(r.join.lastLine).toContain('0 fault(s) on the second pass');
 	});
 
-	it('wordKey is the same through a change of line breaks and different through a change of words', () => {
-		expect(wordKey('Средь шумного\nбала')).toBe(wordKey('Средь  шумного бала'));
-		expect(wordKey('Средь шумного бала')).not.toBe(wordKey('Средь шумного бал'));
+	it('wordsOnly is the same through a change of line breaks and different through a change of words', () => {
+		expect(wordsOnly('Средь шумного\nбала')).toBe(wordsOnly('Средь  шумного бала'));
+		expect(wordsOnly('Средь шумного бала')).not.toBe(wordsOnly('Средь шумного бал'));
 	});
 });
 
@@ -270,6 +271,19 @@ describe('the join counts the seats after the reseat (step 7a)', () => {
 		expect(infos().some((l) => l.includes('reverted'))).toBe(false);
 	});
 
+	it('keeps a joined word whose piece the scan had already left without a note', () => {
+		const r = new Rig();
+		r.song.inputText = 'раз че тыре два';
+		r.song.publishedPoem = 'раз четыре два';
+		r.scanText = 'раз че тыре два';
+		r.ids = ['n0', 'n1', 'n2', 'n3'];
+		// «тыре» holds one note for its two syllables: the second had none on the scan.
+		r.pairings = seatOn('раз че тыре два', { n0: 0, n1: 1, n2: 2, n3: 4 });
+		r.join.run();
+		expect(r.song.inputText).toBe('раз четыре два');
+		expect(infos().some((l) => l.includes('reverted'))).toBe(false);
+	});
+
 	it('says it did not check, and keeps the join, where the transcription has not caught up with the new Lyrics', () => {
 		const r = new Straddle(false);
 		r.staleLines = lineOf('раз два');
@@ -277,5 +291,88 @@ describe('the join counts the seats after the reseat (step 7a)', () => {
 		expect(r.sets).toEqual(['раз три пять два']);
 		expect(infos().some((l) => /not checked \(bar 1\)/.test(l))).toBe(true);
 		expect(infos().some((l) => l.includes('reverted'))).toBe(false);
+	});
+});
+
+describe('a word the scan read in pieces (song trial, 2026-12-24)', () => {
+	it('is put together, marked once, keeps its notes, and Revert takes it back', () => {
+		const rig = new Rig();
+		const scan = 'Средь шум ного ба ла в тревоге';
+		rig.song.inputText = rig.scanText = scan;
+		rig.pairings = seatOn(scan, { a: 0, b: 1, c: 2, d: 3, e: 4, f: 5 });
+		rig.join.run();
+		expect(rig.song.inputText).toBe('Средь шумного бала в тревоге');
+		expect(rig.join.marks('s1', rig.song.inputText).map((m) => m.was)).toEqual(['шум ного', 'ба ла']);
+		expect(rig.join.receipt('s1', rig.song.inputText)).toEqual({ syllables: 5, words: 2 });
+		expect(rig.ids.map((id) => (rig.pairings[id] as { origin: { wordIndex: number } }).origin.wordIndex)).toEqual([0, 1, 1, 1, 2, 2]);
+		rig.join.revert();
+		expect(rig.song.inputText).toBe(scan);
+	});
+	it('lets the tiers repair the word beside it, now that the words line up', () => {
+		const rig = new Rig();
+		const scan = 'Средь шум ного бапа в тревоге';
+		rig.song.inputText = rig.scanText = scan;
+		rig.pairings = seatOn(scan, { a: 0, b: 1, c: 2, d: 3, e: 4, f: 5 });
+		rig.join.run();
+		expect(rig.song.inputText).toBe('Средь шумного бала в тревоге');
+	});
+});
+
+describe('a join that came before the transcription, and a fill the one-vowel check refused', () => {
+	it.each([
+		['the dictionary had not loaded', (r: Rig) => void (r.ready = false), (r: Rig) => void (r.ready = true)],
+		['the transcription was still of older Lyrics', (r: Rig) => void (r.staleLines = lineOf('раз два')), (r: Rig) => void (r.staleLines = null)],
+	])('runs once the Lyrics are transcribed, where %s', (_why, early, then) => {
+		const r = new Rig();
+		early(r);
+		r.join.run();
+		expect(r.sets).toEqual([]);
+		then(r);
+		r.join.retry();
+		vi.advanceTimersByTime(JOIN_PAUSE_MS);
+		expect(r.sets).toHaveLength(1);
+		r.join.retry();
+		vi.advanceTimersByTime(JOIN_PAUSE_MS);
+		expect(r.sets).toHaveLength(1);
+	});
+
+	it('is not started by a transcription of Lyrics she has changed since', () => {
+		const r = new Rig();
+		r.ready = false;
+		r.join.run();
+		r.ready = true;
+		r.song.inputText = 'Средь шумного бапа в тревоге моей';
+		r.join.retry();
+		vi.advanceTimersByTime(JOIN_PAUSE_MS);
+		expect(r.sets).toEqual([]);
+	});
+
+	it('does not offer words that would put two vowels on one note', () => {
+		const r = new Rig();
+		r.song.inputText = 'раз два';
+		r.song.publishedPoem = 'раз три пять два';
+		r.scanText = 'раз два';
+		r.ids = ['n0', 'n1', 'n2', 'n3'];
+		r.pairings = seatOn('раз два', { n0: 0, n3: 1 });
+		const twoVowels = (words: readonly string[]): SlotLike[] => slotsOf(words).map((s) => (words[s.word] === 'три' ? { ...s, cyrillic: 'иа' } : s));
+		const join = new PoemJoin();
+		join.attach({ doc: () => r.song, setLyrics: (t) => void r.sets.push(t), state: () => r.stateFor(), isWord: (w) => REAL.has(w), slotsOf: twoVowels });
+		join.run();
+		expect(join.canFill(1)).toBe(false);
+		expect(join.fillBar(1)).toBe(false);
+		expect(r.sets).toEqual([]);
+	});
+});
+
+describe('the lines after a repair (song trial, 2026-12-24, «Островок»)', () => {
+	const poem = 'Из моря смотрит островок,\nЕго зелёные уклоны\nУкрасил трав густых венок';
+	const read = 'Из моря смотрит островок,\nего\nзе леные ук. лоны\nукрасил трав густых венок';
+	const mended = 'Из моря смотрит островок,\nего\nзелёные уклоны\nукрасил трав густых венок';
+	it('are the poem’s lines again, once its words are', () => {
+		expect(inPoemLines(layOutLikePoem(read, poem) ?? read, mended, poem)).toBe('Из моря смотрит островок,\nего зелёные уклоны\nукрасил трав густых венок');
+		expect(inPoemLines('Из моря смотрит островок, его зе леные', 'Из моря смотрит островок, его зелёные', poem)).toBe('Из моря смотрит островок,\nего зелёные');
+	});
+	it('stay hers where she broke them herself', () => {
+		expect(inPoemLines('Из моря\nсмотрит островок, его зе леные', 'Из моря\nсмотрит островок, его зелёные', poem)).toBe('Из моря\nсмотрит островок, его зелёные');
 	});
 });

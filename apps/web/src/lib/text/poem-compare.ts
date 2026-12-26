@@ -32,9 +32,18 @@
  * Lyrics, a composer's omission an unmatched poem word, an altered word is
  * unmatched on both sides, and a reordered passage shows as both, which is
  * the truth of it.
+ *
+ * A WORD IN PIECES IS NOT AN OMISSION (Dann 2026-11-25 17:32, QUEUE row 211).
+ * Where an unmatched poem word equals Lyrics words that stand side by side,
+ * joined («не» «проглядная» for «непроглядная»), the song sets the word and the
+ * Lyrics hold it broken. It is listed in `inPieces`, never counted `omitted`
+ * and never greyed. Its pieces stay coloured in Lyrics, where the word is to
+ * be repaired.
  */
+import { glossAnchorForm } from './gloss-survival';
 import { modernisePreReform, oldEndingCandidates } from '@ilya/dictionary';
 import { WORD_TOKEN } from './break-glue';
+import { rememberLast } from './remember-last';
 
 /* A word, or a line break. The word pattern is `break-glue.ts`'s, so Ilya's own «я\u00A0#» stays one token (N.194, Dann 2026-10-25 23:52). */
 const WORD_OR_NEWLINE = new RegExp(`${WORD_TOKEN.source}|\n`, 'g');
@@ -54,16 +63,18 @@ export interface Token {
 }
 
 export interface Comparison {
-	lyrics: Token[];
-	poem: Token[];
+	lyrics: readonly Token[];
+	poem: readonly Token[];
 	/** Per Lyrics token: true when it matches a poem word. Punctuation-only tokens read true (never coloured). */
 	lyricsMatched: boolean[];
-	/** Per Poem token: true when the song sets it. Punctuation-only tokens read true (never greyed). */
+	/** Per Poem token: true when a Lyrics word matches it. Punctuation-only tokens read true. `poemSung` adds the words in pieces. */
 	poemMatched: boolean[];
 	/** Lyrics words that differ from the poem: a repeat, a change, or an addition. */
 	differing: number;
-	/** Poem words the song does not set. */
+	/** Poem words the song does not set. A word the Lyrics hold in pieces is not one of them. */
 	omitted: number;
+	/** Each unmatched poem word that the Lyrics hold in pieces: its Poem token index, and its pieces' Lyrics token indices. */
+	inPieces: { poem: number; lyrics: number[] }[];
 	/** The matched words as [Lyrics token index, Poem token index], in order. */
 	pairs: [number, number][];
 }
@@ -87,9 +98,10 @@ const MAX_CELLS = 4_000_000;
 const EDGE = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
 
 export function fold(word: string): string {
-	const stripped = word.replace(EDGE, '').replace(/[-‐‑]/g, '').toLowerCase().replace(/ё/g, 'е');
+	const stripped = glossAnchorForm(word.replace(EDGE, '').replace(/[-‐‑]/g, ''));
 	if (stripped === '') return '';
-	return modernisePreReform(stripped)?.toLowerCase().replace(/ё/g, 'е') ?? stripped;
+	const modern = modernisePreReform(stripped);
+	return modern == null ? stripped : glossAnchorForm(modern);
 }
 
 /** The old genitive endings' modern spellings, folded. */
@@ -100,7 +112,8 @@ function altsOf(word: string): string[] {
 
 const same = (a: Token, b: Token): boolean => a.folded === b.folded || a.alts.includes(b.folded) || b.alts.includes(a.folded);
 
-export function tokenize(text: string): Token[] {
+/** A text's words, folded. LYRICS and POEM are each read several times on one keystroke, so the last four texts are remembered. */
+export const tokenize = rememberLast((text): readonly Token[] => {
 	const out: Token[] = [];
 	let line = 0;
 	let at = 0;
@@ -113,7 +126,7 @@ export function tokenize(text: string): Token[] {
 		out.push({ start: at, end: at + m[0].length, folded: fold(m[0]), line, alts: altsOf(m[0]) });
 	}
 	return out;
-}
+}, 4);
 
 /**
  * Pairs [lyricsIndex, poemIndex] of the longest common subsequence of the folded
@@ -123,7 +136,7 @@ export function tokenize(text: string): Token[] {
  * Only a common prefix is trimmed, for that reason; trimming a common suffix
  * would hand the match to the LAST copy.
  */
-function align(a: Token[], b: Token[]): [number, number][] | null {
+function alignTokens(a: readonly Token[], b: readonly Token[]): [number, number][] | null {
 	let lo = 0;
 	while (lo < a.length && lo < b.length && same(a[lo], b[lo])) lo += 1;
 	const n = a.length - lo;
@@ -154,6 +167,48 @@ function align(a: Token[], b: Token[]): [number, number][] | null {
 }
 
 /**
+ * The unmatched poem words that the sung text holds in pieces, in order, as [poemIndex, first and last lyricsIndex].
+ * The pieces are looked for between the matches either side. A match may have taken one of the pieces («не» «проглядная»
+ * «не» for «непроглядная не»: the poem's «не» takes the first copy). Where another copy of that word is free on the far side, the
+ * match moves to it, in `pairs`, and the piece is given back.
+ */
+function wordsInPieces(a: readonly Token[], b: readonly Token[], pairs: [number, number][]): [number, number, number][] {
+	const out: [number, number, number][] = [];
+	const taken = new Set(pairs.map(([i]) => i));
+	const poemTaken = new Set(pairs.map(([, j]) => j));
+	const freeCopy = (word: Token, from: number, to: number): number => {
+		for (let i = from; i < to; i += 1) if (!taken.has(i) && same(a[i], word)) return i;
+		return -1;
+	};
+	for (let j = 0; j < b.length; j += 1) {
+		if (poemTaken.has(j)) continue;
+		const after = pairs.findIndex(([, p]) => p > j);
+		const n = after < 0 ? pairs.length : after;
+		const before = pairs[n - 1];
+		const next = pairs[n];
+		const lo = Math.max(before ? before[0] : 0, out.length ? out[out.length - 1][2] + 1 : 0);
+		const hi = next ? next[0] : a.length - 1;
+		const forms = [b[j].folded, ...b[j].alts];
+		search: for (let i = lo; i < hi; i += 1) {
+			let joined = a[i].folded;
+			for (let k = i + 1; k <= hi && forms.some((f) => f.startsWith(joined)); k += 1) {
+				joined += a[k].folded;
+				if (!forms.includes(joined)) continue;
+				const movedBefore = before && i === before[0] ? freeCopy(b[before[1]], n > 1 ? pairs[n - 2][0] + 1 : 0, i) : null;
+				const movedNext = next && k === next[0] ? freeCopy(b[next[1]], k + 1, pairs[n + 1]?.[0] ?? a.length) : null;
+				if (movedBefore === -1 || movedNext === -1) continue;
+				if (movedBefore !== null) before[0] = movedBefore;
+				if (movedNext !== null) next[0] = movedNext;
+				for (const at of [movedBefore, movedNext]) if (at !== null) taken.add(at);
+				out.push([j, i, k]);
+				break search;
+			}
+		}
+	}
+	return out;
+}
+
+/**
  * Compare the sung text with the poem. Null when there is nothing to compare
  * against (the Poem is empty: "stays blank until the real poem is pasted",
  * Dann 00:38, so nothing is coloured or greyed), when the Lyrics are empty, or
@@ -165,8 +220,9 @@ export function comparePoem(lyricsText: string, poemText: string): Comparison | 
 	const lw = lyrics.filter((x) => x.folded !== '');
 	const pw = poem.filter((x) => x.folded !== '');
 	if (lw.length === 0 || pw.length === 0) return null;
-	const pairs = align(lw, pw);
+	const pairs = alignTokens(lw, pw);
 	if (!pairs) return null;
+	const pieces = wordsInPieces(lw, pw, pairs);
 	const lyricsMatched = lyrics.map((x) => x.folded === '');
 	const poemMatched = poem.map((x) => x.folded === '');
 	const lAt = new Map(lyrics.map((x, i) => [x, i]));
@@ -185,13 +241,14 @@ export function comparePoem(lyricsText: string, poemText: string): Comparison | 
 		lyricsMatched,
 		poemMatched,
 		differing: lyricsMatched.filter((v) => !v).length,
-		omitted: poemMatched.filter((v) => !v).length,
+		omitted: poemMatched.filter((v) => !v).length - pieces.length,
+		inPieces: pieces.map(([j, i, k]) => ({ poem: pAt.get(pw[j])!, lyrics: lw.slice(i, k + 1).map((x) => lAt.get(x)!) })),
 		pairs: whole,
 	};
 }
 
 /** The text cut into plain and marked pieces. Joined, the pieces are the text exactly. */
-function cut(text: string, tokens: Token[], matched: boolean[], mark: 'differs' | 'omitted'): Segment[] {
+function cut(text: string, tokens: readonly Token[], matched: boolean[], mark: 'differs' | 'omitted'): Segment[] {
 	const out: Segment[] = [];
 	let at = 0;
 	tokens.forEach((tok, i) => {
@@ -209,9 +266,15 @@ export function lyricsSegments(text: string, cmp: Comparison | null): Segment[] 
 	return cmp ? cut(text, cmp.lyrics, cmp.lyricsMatched, 'differs') : [{ text, kind: 'plain' }];
 }
 
+/** Per Poem token: true when the song sets it, whole or in pieces. */
+export function poemSung(cmp: Comparison): boolean[] {
+	const broken = new Set(cmp.inPieces.map((p) => p.poem));
+	return cmp.poemMatched.map((v, i) => v || broken.has(i));
+}
+
 /** The Poem with each word the song does not set marked `omitted`. */
 export function poemSegments(text: string, cmp: Comparison | null): Segment[] {
-	return cmp ? cut(text, cmp.poem, cmp.poemMatched, 'omitted') : [{ text, kind: 'plain' }];
+	return cmp ? cut(text, cmp.poem, poemSung(cmp), 'omitted') : [{ text, kind: 'plain' }];
 }
 
 /**

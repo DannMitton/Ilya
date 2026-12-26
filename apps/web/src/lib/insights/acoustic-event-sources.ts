@@ -1,6 +1,5 @@
 /**
- * The citations of the acoustic-event lines (lane 120; brief r3, "The cue register", the "Cue support" and
- * "Acoustic basis" columns). Every question cites a teacher-researcher (Dann, 2026-12-08 15:37 Toronto); every
+ * The citations of the acoustic-event lines (brief r3, "The cue register", the "Cue support" and "Acoustic basis" columns). Every question cites a teacher-researcher (Dann, 2026-12-08 15:37 Toronto); every
  * fact cites its acoustic basis. A citation prints with its line, in the short form (`shortCitations`); Further
  * reading carries the full reference and the passage once per work.
  *
@@ -35,12 +34,11 @@ export type EventLine =
  * - `tenorClose.fact`: D. G. Miller 2008, p. 70, in place of Howie and Delattre 1962 (Dann's ruling, 2026-12-09).
  * - `tenorClose.question`: R. Miller 1993, pp. 42 and 45 to 47; p. 48 dropped (Dann's ruling, 2026-12-09).
  * - `leap.question`: Bozeman 2010, p. 295, alone; Bozeman 2017, p. 5, dropped (Dann's ruling, 2026-12-09).
- * - `whoop.men.fact`: Bozeman 2022, p. 184, and Bozeman 2010, p. 295 (the "hootier" resonance; desk, 2026-12-09).
- * - `whoop.men.question`: Bozeman 2017, p. 4, and Bozeman 2010, pp. 292 and 293. R. Miller 1993's pp. 122 and 123 read "no"; p. 39 is not in the file.
+ * - `whoop.men.fact`: Bozeman 2010, p. 295 (the "hootier" resonance; desk, 2026-12-09). The desk's file reads Bozeman 2022, p. 184, for it too; no row holds that page.
+ * - `whoop.men.question`: Bozeman 2017, p. 4. R. Miller 1993's pp. 122 and 123 read "no"; p. 39 is not in the file.
  * - `whoop.close`: Bozeman 2017, p. 5 (the file's "yes" row for this claim; p. 4 reads "partly"), and Henrich et al. 2011, pp. 1030 to 1031, the [u] line only.
  * - `whoop.treble.fact`: Garnier et al. 2010, pp. 3771 and 3777; p. 3778 is a "should", not an observation, and is cited nowhere.
  * - `handoff.*`: D. G. Miller 2008, pp. 70 and 71 (the fact; the desk read both from the library PDF, 2026-12-09) and p. 70 (the question).
- *   The rows that once read "ch. 9" and p. 71 alone were removed in lane 123, because no line cited them.
  * - `mezzo.question`: Bozeman 2022, p. 185, and D. G. Miller 2008, pp. 90 and 92 (the file's rows for ch. 11). Miller places the
  *   mezzo's registration change between C4 and D♭4, below Bozeman's E♭4 to G4.
  * - `colour.*` (desk, 2026-12-09): the fact cites Bozeman 2010, p. 292 (the second harmonic meets the first formant) and p. 293

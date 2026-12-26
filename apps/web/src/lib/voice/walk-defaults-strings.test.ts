@@ -1,5 +1,5 @@
 /**
- * Lane 113 (brief A1 r2, items 5 to 9): the walk's text batch, pinned as literals in English and French, so a later edit to any of these
+ * The walk's text batch, pinned as literals in English and French, so a later edit to any of these
  * strings is a visible choice. Every French string here is RULED by Dann 2026-12-08. The English is a DESK DEFAULT except `voiceIntake.appear.count`
  * and `voiceIntake.topics.stem`, whose English Dann also ruled that day.
  */

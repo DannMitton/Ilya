@@ -81,9 +81,9 @@ export interface TranscriptionFeatures {
   silent?: boolean;
   deletionCluster?: boolean;
   voicingAssimilation?: boolean;
-  /** The voiced obstruent that voices this consonant (lane 166). */
+  /** The voiced obstruent that voices this consonant. */
   voicingTrigger?: string;
-  /** Lane 166: the agent's letter(s) when its sound merged into a cluster entry (ться). */
+  /** The agent's letter(s) when its sound merged into a cluster entry (ться). */
   voicingTriggerLetter?: string;
   triggerLetter?: string;
   /** On ⟨ъ⟩: the prefix's final в, с, or з, softened across the sign (Grayson p. 193); lane 166. */
@@ -92,7 +92,7 @@ export interface TranscriptionFeatures {
   voiced?: boolean;
   finalDevoicing?: boolean;
   genitiveEnding?: boolean;
-  /** Step 10: ⟨г⟩ before ⟨к⟩ in мягк-, лёгк-, легк- is [x] (`lexical-gk.ts` in the phonology package; Grayson 2012 p. 17). */
+  /** ⟨г⟩ before ⟨к⟩ in мягк-, лёгк-, легк- is [x] (`lexical-gk.ts` in the phonology package; Grayson 2012 p. 240). */
   lexicalGk?: boolean;
   /** ⟨г⟩ before ⟨ч⟩ in легч-, мягч- is a hard [x] (`lexical-gk.ts` in the phonology package; Grayson 2012 p. 241). */
   lexicalGch?: boolean;
@@ -102,12 +102,9 @@ export interface TranscriptionFeatures {
   alwaysHard?: boolean;
   alwaysSoft?: boolean;
   clusterAssimilation?: boolean;
-  sibilantMerger?: boolean;
-  mergesInto?: string;
-  voices?: boolean;
-  devoices?: boolean;
-  receivesLength?: boolean;
   geminateSimplified?: boolean;
+  /** The two letters a preposition's final and the next word's first consonant make (под шапкой: дш; Grayson p. 237). */
+  crossWordCluster?: string;
   jGlideMerged?: boolean;
   [key: string]: unknown;
 }

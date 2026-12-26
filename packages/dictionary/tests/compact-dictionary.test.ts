@@ -1,5 +1,5 @@
 /**
- * @ilya/dictionary – Compact dictionary proof (lane 146a, 2026-12-14)
+ * @ilya/dictionary – Compact dictionary proof (2026-12-14)
  *
  * The compact binaries must give, for every one of the dictionary's keys,
  * exactly what the JSON loader gives: same fields, same values, same key
@@ -66,7 +66,7 @@ function installHomographEntries(dictionary: Record<string, any>, payload: Recor
 		for (const entry of entries) mapSingleEntry(entry);
 		if (existing.E !== undefined && entries[0].E === undefined) entries[0].E = existing.E;
 		if (existing.F !== undefined && entries[0].F === undefined) entries[0].F = existing.F;
-		// Planned by the French gloss fill (lane 149): the gloss tier's flag travels like E and F.
+		// Planned by the French gloss fill: the gloss tier's flag travels like E and F.
 		if (existing.T !== undefined && entries[0].T === undefined) entries[0].T = existing.T;
 		dictionary[word] = entries;
 		installed++;
@@ -85,7 +85,7 @@ function mergeGlossTier(lines: string[], dictionary: Record<string, any>): void 
 				if (target) {
 					if (gloss.E !== undefined) target.E = gloss.E;
 					if (gloss.F !== undefined) target.F = gloss.F;
-					// Planned by the French gloss fill (lane 149): the machine-translation flag on F.
+					// Planned by the French gloss fill: the machine-translation flag on F.
 					if (gloss.T !== undefined) target.T = gloss.T;
 				}
 			}

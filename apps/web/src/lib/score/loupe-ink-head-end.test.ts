@@ -53,6 +53,13 @@ describe('headEnd, decided per marking', () => {
 		expect(carryBand(HEADER, head, head, band)).toEqual({ left: 50.2, right: 109.7 });
 	});
 
+	it('a first note on a ledger line, no marking: the head gives way to the line, so the body draws it whole and no carry opens', () => {
+		const ledger = { left: 49.5, right: 61.5 };
+		const { head, band } = headEnd(ink([52.25, 59.3]), [ledger]);
+		expect(head).toBe(49.5);
+		expect(carryBand(HEADER, head, head, band)).toBeNull();
+	});
+
 	it('no marking: the head is headBound of the ink, unchanged', () => {
 		const xs = [121.02, 123.49, 128.16];
 		const band = [{ left: 52.84, right: 58.67 }];

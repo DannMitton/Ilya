@@ -1,23 +1,18 @@
 /**
- * songs.ts — the library door's six operations.
+ * songs.ts: what REPERTOIRE does with songs: list, create, rename, delete,
+ * switch, and recognize one that is already there (design §2.1, §2.3, §2.6).
  *
- * N.67 step 4b. Design §2.1, §2.3, and §2.6. **Plain TypeScript**: no runes, no
- * Svelte, no browser API, so every decision here is gate-checked in node. Runes
- * are inert under this suite (`docs/memory/ENVIRONMENT.md`, "Runes under
- * vitest"), which is why nothing that decides anything may live above this line.
- *
- * The vault has been plural since step 1: `LIBRARY_STORES` keys `songs` by `id`
- * and carries a `by-fingerprint` index (`driver.ts`). Nothing above it was.
- * These are the six operations that were absent: list, create, rename, delete,
- * switch, and recognize.
- *
- * NOTHING HERE THROWS TO A CALLER AND NOTHING HERE SWALLOWS, which is
- * `library.ts`'s contract and N.27's prohibition kept by construction.
+ * Plain TypeScript, so a test can reach every decision (see `library.ts`).
+ * Nothing here throws to a caller, and nothing here swallows a failure (N.27).
  */
+import { fileBaseName, nameTail } from '$lib/file-name';
+import { announced } from './channel';
 import type { Library } from './library';
-import type { FailureReason, Outcome, SongRecord } from './types';
+import type { NamedBy, SongRecord } from './types';
+import type { FailureReason, Outcome } from '../storage-outcome';
 import { emptySongRecord, mustNotWrite } from './types';
-import type { PluralStore, SongSummary } from './driver';
+import { globalStore, type PluralStore, type SongSummary } from './driver';
+import { forgetUnsaved } from './unsaved';
 import { GLUED_MARK } from '../text/break-glue';
 
 /* ── Naming (design §2.3 layer 3) ───────────────────────────────── */
@@ -42,45 +37,16 @@ import { GLUED_MARK } from '../text/break-glue';
  * Nothing keys on this. It is for human eyes, and the singer may edit it.
  */
 export function proposeName(record: SongRecord): string {
-	const composer = record.metadata.composer.trim();
-	const title = record.metadata.title.trim();
-	if (composer && title) return `${composer}, ${title}`;
-	if (title) return title;
-	if (composer) return composer;
-	return nameTail(record.source?.fileName ?? '', record.publishedPoem ?? '', record.poem);
+	return fromPiece(record) || nameTail(record.source?.fileName ?? '', record.publishedPoem ?? '', record.poem);
 }
 
-/**
- * The tail of `proposeName`'s chain, as its own function so a page's name (row 137, `page-name.ts`) draws on the same
- * rule and not a copy: the source file's base name, then the poem's first four words, or the empty string.
- */
-export function nameTail(fileName: string, publishedPoem: string, poem: string): string {
-	const fromFile = fileBaseName(fileName);
-	if (fromFile) return fromFile;
-	// N.135 stage 3, DESK DEFAULT: the poet's text names an unnamed song before the sung words do.
-	// Row 139: Poem is not ruled for a typed #, so a title ignores it as it ignores punctuation.
-	return (publishedPoem.trim() ? publishedPoem : poem).replace(GLUED_MARK, '').trim().split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
-}
-
-/**
- * A file name with its last extension removed and whitespace trimmed, or the
- * empty string when nothing usable remains.
- *
- * Only the LAST extension is stripped, so `Op. 45 no. 2.musicxml` loses only
- * `.musicxml`. No allowlist of extensions: a score arrives as one of the
- * formats Ilya reads today, and a future format needs no change here.
- */
-function fileBaseName(fileName: string): string {
-	const trimmed = fileName.trim();
-	const dot = trimmed.lastIndexOf('.');
-	const base = dot > 0 ? trimmed.slice(0, dot) : trimmed;
-	return base.trim();
-}
+/** Composer and title, whichever of them the singer has given. */
+const fromPiece = ({ metadata }: SongRecord): string => [metadata.composer.trim(), metadata.title.trim()].filter(Boolean).join(', ');
 
 /**
  * What the list shows for a song that has never been named.
  *
- * DERIVED AT DISPLAY TIME AND NEVER STORED, which is CONTRACT §6's rule about
+ * DERIVED AT DISPLAY TIME AND NEVER STORED, which is CONTRACT §8's rule about
  * derived data applied to the one place it would have been easy to break: a
  * stored "Untitled" would still say Untitled after the singer typed a title.
  * The date is the song's own creation date, in ISO, which reads the same in
@@ -164,7 +130,7 @@ export function libraryRows(
 	untitled: string,
 	openIsReadOnly = false,
 ): SongRow[] {
-	// N.67 step 6, found on the walk 2026-08-18. THE LIVE NAME IS NOT LAID OVER A
+	// Found on the walk 2026-08-18. THE LIVE NAME IS NOT LAID OVER A
 	// SONG THAT CANNOT BE WRITTEN TO. A record that failed validation opens as a
 	// rebuilt stand-in with an EMPTY name, the page then auto-names it from
 	// whatever is on screen, and the row drew that invented name beside a
@@ -181,20 +147,63 @@ export function libraryRows(
 	return toRows(live, untitled);
 }
 
+/** `base`, numbered where another song has it. A song never collides with itself. */
+const untaken = (base: string, id: string, others: readonly SongSummary[]): string =>
+	uniqueName(base, new Set(others.filter((song) => song.id !== id).map((song) => song.name)));
+
+type Source = Exclude<NamedBy['by'], 'singer'>;
+const SOURCES: readonly Source[] = ['piece', 'file', 'poem'];
+
+const proposals: Record<Source, (record: SongRecord) => string> = {
+	piece: fromPiece,
+	file: (record) => fileBaseName(record.source?.fileName ?? ''),
+	poem: (record) => nameTail('', record.publishedPoem ?? '', record.poem),
+};
+
+/** Whether Ilya gave the song the name it has. */
+export const isIlyasName = ({ name, namedBy }: Pick<SongRecord, 'name' | 'namedBy'>): boolean =>
+	namedBy !== undefined && namedBy.name === name && namedBy.by !== 'singer';
+
+/** The two fields of a name the singer chose. */
+export const chosenName = (name: string): Required<Pick<SongRecord, 'name' | 'namedBy'>> => ({ name, namedBy: { name, by: 'singer' } });
+
 /**
- * The name a song takes the FIRST time it has anything to be named after, or
- * the empty string while it still has nothing.
+ * The new name for a song after the singer's material changed, or null where it keeps the one it has.
  *
- * Design §2.3 layer 3, both halves in one place: what the name is built from,
- * and the numeral appended when another song already has it.
+ * A song with no name takes its first. After that A NAME ILYA GAVE FOLLOWS WHAT IT WAS BUILT FROM, because a poem or a title typed by
+ * hand arrives one letter at a time: written once and left alone, the name of «На заре ты её не буди» was «Н». It follows its own
+ * source only, so a title typed later does not take the poem's name away, and a poem that is cleared leaves the name standing. The
+ * record says who gave the name, so a page closed in the middle of the first words goes on from there.
+ *
+ * A NAME THE SINGER CHOSE IS NEVER TOUCHED, nor one that nobody can say who gave.
  */
-export function nameFor(record: SongRecord, others: readonly SongSummary[]): string {
-	const proposed = proposeName(record);
-	if (proposed === '') return '';
-	return uniqueName(
-		proposed,
-		new Set(others.filter((song) => song.id !== record.id).map((song) => song.name)),
-	);
+export function followName(record: SongRecord, others: readonly SongSummary[]): NamedBy | null {
+	if (record.name !== '' && !isIlyasName(record)) return null;
+	const by = record.name === '' ? SOURCES.find((source) => proposals[source](record) !== '') : (record.namedBy?.by as Source);
+	const base = by ? proposals[by](record) : '';
+	const name = untaken(base, record.id, others);
+	return by && base !== '' && name !== record.name ? { by, name } : null;
+}
+
+/** A name that is one letter, with or without the numeral `uniqueName` appends. */
+const ONE_LETTER = /^\p{L}(?: \(\d+\))?$/u;
+
+export const isOneLetterName = (name: string): boolean => ONE_LETTER.test(name);
+
+/**
+ * A song that its first typed letter named, with its whole name; any other song as it came. For songs kept or exported before
+ * `followName`: the one repair `openLibrary` makes, and a binder's songs as they come in. Only a letter that begins the song's own
+ * title, file name, or poem is touched, and never one that somebody is known to have given.
+ */
+export function withWholeName(record: SongRecord, others: readonly SongSummary[]): SongRecord {
+	if (!isOneLetterName(record.name) || record.namedBy?.name === record.name) return record;
+	const [letter] = record.name;
+	const title = record.metadata.title.trim();
+	const grown = (words: string): boolean => words !== letter && words.startsWith(letter);
+	const by = SOURCES.find((source) => grown(proposals[source](record)) || (source === 'piece' && grown(title)));
+	if (!by) return record;
+	const name = untaken(proposals[by](record), record.id, others);
+	return { ...record, name, namedBy: { name, by } };
 }
 
 /* ── The six operations ─────────────────────────────────────────── */
@@ -247,7 +256,7 @@ export async function createSong(deps: {
 export async function renameSong(library: Library, id: string, name: string): Promise<Outcome> {
 	const loaded = await library.load(id);
 	if (loaded.reason === 'no-storage') return { ok: false, reason: 'no-storage' };
-	// N.67 step 6, design §4. A RENAME IS A WRITE, AND A RECORD THAT FAILED
+	// Design §4. A RENAME IS A WRITE, AND A RECORD THAT FAILED
 	// VALIDATION IS NEVER WRITTEN TO. Without this the rename would save the
 	// REBUILT record over the damaged one, which is precisely the silent
 	// laundering the salvage path exists to prevent: the song would come back
@@ -255,14 +264,16 @@ export async function renameSong(library: Library, id: string, name: string): Pr
 	if (mustNotWrite(loaded.reason)) {
 		return { ok: false, reason: loaded.reason };
 	}
-	return library.save({ ...loaded.record, id, name });
+	return announced(id, library.save({ ...loaded.record, id, ...chosenName(name) }));
 }
 
 /** Remove a song and its bytes together, or neither (design §2.1). */
 export async function deleteSong(store: PluralStore | undefined, id: string): Promise<Outcome> {
 	if (!store) return { ok: false, reason: 'no-storage' };
 	try {
-		return await store.remove(id);
+		const outcome = await store.remove(id);
+		if (outcome.ok) forgetUnsaved(globalStore(), id);
+		return outcome;
 	} catch {
 		return { ok: false, reason: 'write-failed' };
 	}

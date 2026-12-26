@@ -1,10 +1,12 @@
 import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { buildId } from './build-id.js';
+import { russianSpans } from './src/lib/russian-spans.js';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
-	preprocess: vitePreprocess(),
+	// The GUIDE and LEARN mark their Russian words `lang="ru"` as they are built (`src/lib/russian-spans.js`).
+	preprocess: [russianSpans(/\/Reading\/(Guide|Learn)\w*\.svelte$/), vitePreprocess()],
 	kit: {
 		adapter: adapter({
 			pages: 'build',

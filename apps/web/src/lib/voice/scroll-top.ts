@@ -1,5 +1,5 @@
 /**
- * The capture screen opens at the top (N.203 lane 59 follow-up, fixes 5; the browser run found a takeover that kept the summary's scroll). Every scrollable
+ * The capture screen opens at the top (the browser run found a takeover that kept the summary's scroll). Every scrollable
  * ancestor is reset, not the first one found: a sheet inside a page can both be scrolled. An element is scrollable when its overflow-y is `auto` or `scroll`
  * (`overflowOf` reads it, so a test can pass plain objects).
  */

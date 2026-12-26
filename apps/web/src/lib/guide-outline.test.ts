@@ -1,12 +1,13 @@
 /**
- * Lane 132 (2026-12-10): the GUIDE's table of contents is drawn from one outline (`guide-outline.ts`). These tests
+ * The GUIDE's table of contents is drawn from one outline (`guide-outline.ts`). These tests
  * hold the outline and the page together, so neither can drift: the same ids in the same order in both language
  * branches of GuideContent.svelte, each written label equal to its heading's words, every in-page link landing on an
  * id that exists, and every retired anchor landing on one of the outline's sections.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { GUIDE_OUTLINE, GUIDE_TOC, GUIDE_COLLAPSIBLE, guideLabel, guideNodes, guideParents } from './guide-outline';
+import { GUIDE_OUTLINE, GUIDE_TOC } from './guide-outline';
+import { foldingIds, outlineLabel, outlineNodes, outlineParents } from './reading-outline';
 import { RENAMED_GUIDE_ANCHORS, currentGuideAnchor } from './guide-anchors';
 
 const source = readFileSync(new URL('./components/Reading/GuideContent.svelte', import.meta.url), 'utf8');
@@ -24,7 +25,7 @@ function headingText(side: string, id: string): string | null {
 	return m ? plain(m[2]) : null;
 }
 
-const nodes = guideNodes();
+const nodes = outlineNodes(GUIDE_OUTLINE);
 // guide-sources is drawn by GuideSources.svelte, after both branches; it is checked there.
 const inPage = nodes.filter((n) => n.id !== 'guide-sources');
 
@@ -50,7 +51,7 @@ describe('the GUIDE outline and the GUIDE page', () => {
 		for (const n of inPage.filter((x) => !x.key)) {
 			const h = headingText(branches[lang], n.id)!.replace(/\.$/, '');
 			const label = (lang === 'en' ? n.en : n.fr)!;
-			// Lane 136: the opening's QUICKSTARTS label is typed in capitals (no text-transform, so it pastes as it
+			// The opening's QUICKSTARTS label is typed in capitals (no text-transform, so it pastes as it
 			// reads); it is still the label's own words.
 			expect(h === label ? h : h === label.toLocaleUpperCase(lang) ? label : h, n.id).toBe(label);
 		}
@@ -59,7 +60,7 @@ describe('the GUIDE outline and the GUIDE page', () => {
 	it('every label is plain text, and every node has a label in both languages', () => {
 		for (const n of nodes) {
 			for (const lang of ['en', 'fr'] as const) {
-				const label = guideLabel(n, lang);
+				const label = outlineLabel(n, lang);
 				expect(label.length, `${n.id} ${lang}`).toBeGreaterThan(0);
 				expect(label, n.id).not.toMatch(/[<>*]/);
 				if (lang === 'fr') expect(label, `${n.id}: French apostrophes are U+2019`).not.toContain("'");
@@ -90,12 +91,14 @@ describe('the GUIDE outline and the GUIDE page', () => {
 	});
 
 	it('derives each parent and the foldable set from the tree', () => {
+		const guideParents = outlineParents(GUIDE_OUTLINE);
+		const folding = foldingIds(GUIDE_OUTLINE);
 		expect(guideParents('guide-do-break')).toEqual(['guide-howdo', 'guide-do-underlay']);
 		expect(guideParents('guide-grayson-intro')).toEqual(['guide-contributors', 'guide-grayson']);
 		expect(guideParents('guide-how')).toEqual([]);
-		expect(GUIDE_COLLAPSIBLE.has('guide-howdo')).toBe(true);
-		expect(GUIDE_COLLAPSIBLE.has('guide-privacy')).toBe(false);
-		// Lane 136: Start here's map is the first entry of Find your way around, and the opening leaves the menu.
+		expect(folding.has('guide-howdo')).toBe(true);
+		expect(folding.has('guide-privacy')).toBe(false);
+		// Start here's map is the first entry of Find your way around, and the opening leaves the menu.
 		expect(guideParents('guide-start-map')).toEqual(['guide-howdo', 'guide-do-around']);
 		expect(GUIDE_TOC.map((n) => n.id)).not.toContain('guide-start');
 		expect(GUIDE_OUTLINE.map((n) => n.id)).toEqual([

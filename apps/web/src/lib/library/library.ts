@@ -1,47 +1,37 @@
 /**
- * library.ts — the facade.
+ * library.ts: loading, checking, and saving a song. Everything that can lose a
+ * singer's work is decided here.
  *
- * N.67 step 0. Plain TypeScript: no runes, no Svelte import, no browser API.
- * Everything that can lose a singer's work lives here, which is the whole
- * reason the seam is cut at this line. Vitest runs in node, so all of it is
- * gate-checked; `document.svelte.ts` above it is kept thin enough that what
- * it holds alone is the factory's ordering and the teardown.
+ * Plain TypeScript, and so is everything in this folder with a decision in it:
+ * runes are inert under vitest (`docs/memory/ENVIRONMENT.md`), so a rule in a
+ * `.svelte.ts` file is a rule no test can reach.
  *
- * (Measured 2026-08-16: runes are INERT under this suite. Vitest runs in the
- * `node` environment, so a `.svelte.ts` module is compiled in server mode,
- * where `$state` is a plain assignment and `$effect` compiles to nothing. The
- * addendum's §5 expected `flushSync` to drive effects in a test; it does not,
- * here. Hence: no logic above this file.)
- *
- * NOTHING HERE THROWS TO A CALLER AND NOTHING HERE SWALLOWS. Every path
- * returns an outcome carrying a reason, which is `savePairings`' contract
- * (in `pairings.ts`) generalized to the song, and is what keeps N.27's
- * prohibition satisfied by construction rather than by discipline.
+ * NOTHING HERE THROWS TO A CALLER AND NOTHING HERE SWALLOWS. Every path returns
+ * an outcome that carries a reason (N.27).
  */
 import type { SongMetadata } from '$lib/types';
 import type { MetadataField } from '$lib/metadata-provenance';
 import type { PairingMap } from '$lib/score/pairings';
 import { migrateCorrectionIds, type CorrectionMap } from '$lib/score/correction';
-import { BAR_ANSWER_KINDS, barAnswersEmpty, emptyBarAnswers, type BarAnswer, type BarAnswers } from '$lib/score/bar-answers';
 import type { KeyChoice } from '@ilya/score-parser';
 import { editsFromRows, rowsFromEdits, type GlossEdit } from '$lib/text/gloss-edit';
 import type { PluralStore, SourceBytes, StorageDriver } from './driver';
 import { requestPersistence as defaultRequestPersistence } from './quota';
-import { validateWordMarks, type WordMarkRows } from './word-mark-rows';
+import type { WordMarkRows } from './word-mark-rows';
+import { isGlossRow, isStringRecord, OPTIONAL_FIELDS, optionalFieldsOf, readOptionalFields } from './optional-fields';
 import {
 	emptyMetadata,
 	emptySongRecord,
 	RECORD_SCHEMA,
-	type FailureReason,
-	type GlossRow,
 	type LoadResult,
 	type OctaveReading,
 	type TempoChoice,
-	type Outcome,
 	type PageProvenance,
-	type PoemSource,
+	type NamedBy,
 	type SongRecord,
 } from './types';
+import type { FailureReason, Outcome } from '../storage-outcome';
+import type { PoemSource } from '../text/poem-source';
 
 /**
  * The per-song state as the PAGE holds it, not as the record stores it. The
@@ -59,7 +49,7 @@ export interface SongFields {
 	/** N.92, hand corrections to a page read. Keyed by event id, like pairings. */
 	corrections: CorrectionMap;
 	/**
-	 * N.160 step 3: the text the seats describe. Never absent on the page: a
+	 * N.160: the text the seats describe. Never absent on the page: a
 	 * record without one describes its own poem (`SongRecord.seatedText`).
 	 */
 	seatedText: string;
@@ -78,8 +68,8 @@ export interface SongFields {
 	publishedGlossAnchors: ReadonlyMap<string, string>;
 	/** Poem library, build 1: where the poem came from, or null where it is the singer's own (`SongRecord.poemSource`). */
 	poemSource: PoemSource | null;
-	/** Corrections slice 3: what the singer answered about the bars to confirm. Never absent on the page; empty means none (`SongRecord.barAnswers`). */
-	barAnswers: BarAnswers;
+	/** Who gave the song its name, or null where nobody knows (`SongRecord.namedBy`). */
+	namedBy: NamedBy | null;
 	/** Row 184 (word marks): the Inspector's word marks of both witnesses, as stored rows (`SongRecord.wordMarks`). Empty means none. */
 	wordMarks: WordMarkRows;
 }
@@ -112,7 +102,7 @@ export function fieldsFromRecord(record: SongRecord): SongFields {
 		publishedGlosses,
 		publishedGlossAnchors,
 		poemSource: record.poemSource ? { ...record.poemSource } : null,
-		barAnswers: record.barAnswers ? copyBarAnswers(record.barAnswers) : emptyBarAnswers(),
+		namedBy: record.namedBy ? { ...record.namedBy } : null,
 		wordMarks: {
 			...(record.wordMarks?.lyrics ? { lyrics: record.wordMarks.lyrics } : {}),
 			...(record.wordMarks?.poem ? { poem: record.wordMarks.poem } : {}),
@@ -120,30 +110,11 @@ export function fieldsFromRecord(record: SongRecord): SongFields {
 	};
 }
 
-/**
- * A copy, so the page's state and the stored record never share an answer object. It also writes each key as the bar's canonical
- * number, `String(Number(key))`, so "007" and "7" are one bar (integration step 7g). WHAT IT CHECKS: nothing; WHY: a key that is
- * the same bar written two ways would keep two answers for one bar; WHEN TWO KEYS NAME ONE BAR the later one in object order replaces
- * the earlier, as "the last answer replaces" says. It relates to `validateRecord`, which normalises the same way on load.
- */
-function copyBarAnswers(answers: BarAnswers): BarAnswers {
-	const bars: Record<string, BarAnswer> = {};
-	for (const [key, a] of Object.entries(answers.bars)) bars[String(Number(key))] = { kind: a.kind, fingerprint: a.fingerprint };
-	return { bars, ...(answers.putAway === true ? { putAway: true as const } : {}) };
-}
-
-/**
- * The rows are built the way `persistGlosses` builds them in `+page.svelte`,
- * including the missing-anchor fallback to the empty string, so what step 0
- * writes is what today writes.
- */
+/** The record to store, from what the page holds. A gloss with no anchor is stored with an empty one. */
 export function recordFromFields(base: SongRecord, fields: SongFields): SongRecord {
-	// N.160 step 3. Stored only while it differs from the poem, so it is
-	// dropped from `base` first and put back only then.
-	// N.94, the same shape: stored only while the singer has chosen a key.
-	// Row 47, the same shape: stored only while the singer has chosen as written. Row 144's chip flag likewise, only while true.
-	// N.135 stage 3, the same shape: stored only while the poem is not empty.
-	const { seatedText: _stored, transposition: _key, octaveReading: _octave, clefChipShown: _chip, tempo: _tempo, publishedPoem: _published, publishedGlosses: _poemGlosses, poemSource: _poemSource, barAnswers: _barAnswers, wordMarks: _wordMarks, ...rest } = base;
+	// An optional field is dropped from `base` first and put back only while it says something (`optional-fields.ts`).
+	const rest = { ...base };
+	for (const field of OPTIONAL_FIELDS) delete rest[field];
 	const glosses = rowsFromEdits(fields.glossOverrides, fields.glossAnchors);
 	return {
 		...rest,
@@ -154,57 +125,18 @@ export function recordFromFields(base: SongRecord, fields: SongFields): SongReco
 		openSyllabification: fields.openSyllabification,
 		pairings: fields.pairings,
 		corrections: fields.corrections,
-		...(fields.seatedText !== fields.inputText ? { seatedText: fields.seatedText } : {}),
-		...(fields.transposition ? { transposition: { ...fields.transposition } } : {}),
-		...(fields.octaveReading ? { octaveReading: fields.octaveReading } : {}),
-		...(fields.clefChipShown ? { clefChipShown: true } : {}),
-		...(fields.tempo ? { tempo: { ...fields.tempo } } : {}),
-		...(fields.publishedPoem !== '' ? { publishedPoem: fields.publishedPoem } : {}),
-		...(fields.publishedGlosses.size > 0
-			? { publishedGlosses: rowsFromEdits(fields.publishedGlosses, fields.publishedGlossAnchors) }
-			: {}),
-		// Poem library, build 1, the same shape: stored only while the poem is, or was, a library poem.
-		...(fields.poemSource ? { poemSource: { ...fields.poemSource } } : {}),
-		// Corrections slice 3, the same shape: stored only while there is an answer, or the line is put away.
-		...(barAnswersEmpty(fields.barAnswers) ? {} : { barAnswers: copyBarAnswers(fields.barAnswers) }),
-		// Row 184 (word marks), the same shape: stored only while a witness has a row. `base`'s copy was dropped above, so a song whose marks
-		// were all removed does not keep the old rows (Fable's amendment 7).
-		...(fields.wordMarks.lyrics?.length || fields.wordMarks.poem?.length
-			? {
-					wordMarks: {
-						...(fields.wordMarks.lyrics?.length ? { lyrics: fields.wordMarks.lyrics } : {}),
-						...(fields.wordMarks.poem?.length ? { poem: fields.wordMarks.poem } : {}),
-					},
-				}
-			: {}),
+		...optionalFieldsOf(fields, base.name),
 	};
 }
 
-/**
- * The optional song fields `validateRecord` checks one by one. A key named here
- * is never carried through raw; any other unnamed key is (the rollback patch).
- * A new optional field must be added here as well as to `validateRecord`.
- */
-const VALIDATED_OPTIONAL_FIELDS = [
-	'seatedText', 'transposition', 'octaveReading', 'clefChipShown', 'tempo', 'publishedPoem',
-	'publishedGlosses', 'poemSource', 'barAnswers', 'wordMarks',
-] as const;
-
 /* ── Validation ─────────────────────────────────────────────────── */
-
-/** The beat units `resolveTempo` knows (`feltBeatInWholes`), which a stored tempo may name. */
-const TEMPO_UNITS: readonly string[] = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd'];
-
-function isStringRecord(value: unknown): value is Record<string, unknown> {
-	return !!value && typeof value === 'object' && !Array.isArray(value);
-}
 
 /**
  * Force an unknown value into a usable record, field by field.
  *
  * A record that fails here is NOT overwritten and NOT deleted; this returns
- * something the page can run on and reports `malformed`, and step 6 builds the
- * salvage path the design's §4 describes. Per-field rather than all-or-nothing
+ * something the page can run on and reports `malformed`, with the value as it was found (`raw`), which an export
+ * can still carry (design §4). Per-field rather than all-or-nothing
  * because losing a song's poem to a bad pairing map would be the tool doing the
  * damage it exists to prevent.
  */
@@ -249,14 +181,7 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 	} else if (value.fromScore !== undefined) malformed();
 
 	if (Array.isArray(value.glosses)) {
-		record.glosses = value.glosses.filter(
-			(row): row is GlossRow =>
-				Array.isArray(row) &&
-				typeof row[0] === 'string' &&
-				typeof row[1] === 'string' &&
-				typeof row[2] === 'string' &&
-				row[2] !== '',
-		);
+		record.glosses = value.glosses.filter(isGlossRow);
 	} else if (value.glosses !== undefined) malformed();
 
 	if (typeof value.openSyllabification === 'boolean') record.openSyllabification = value.openSyllabification;
@@ -264,109 +189,15 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 
 	if (isStringRecord(value.pairings)) record.pairings = value.pairings as PairingMap;
 	else if (value.pairings !== undefined) malformed();
-	// N.92, additive. A record written before this field simply has none, and
-	// `emptySongRecord` has already put `{}` there, so an older song loads
-	// whole rather than being called malformed for lacking a field it could
-	// not have carried.
+	// A record older than this field has none, and that is not malformed.
 	if (isStringRecord(value.corrections)) record.corrections = value.corrections as CorrectionMap;
 	else if (value.corrections !== undefined) malformed();
-	// N.160 step 3, additive, and its default is ABSENCE, which reads as "the
-	// seats describe the poem" (`SongRecord.seatedText`).
-	if (typeof value.seatedText === 'string') record.seatedText = value.seatedText;
-	else if (value.seatedText !== undefined) malformed();
-	// N.94, additive, and its default is ABSENCE, which reads as printed. Two
-	// whole numbers in range or nothing: a key the ruler could not have offered
-	// is not carried, so a damaged record opens as printed.
-	if (isStringRecord(value.transposition)) {
-		const { semitones, fifths } = value.transposition as Record<string, unknown>;
-		if (
-			Number.isInteger(semitones) && Math.abs(semitones as number) <= 6 &&
-			Number.isInteger(fifths) && Math.abs(fifths as number) <= 7
-		) {
-			record.transposition = { semitones: semitones as number, fifths: fifths as number };
-		} else malformed();
-	} else if (value.transposition !== undefined) malformed();
-	// Row 47, additive, and its default is ABSENCE, which reads "for your range".
-	// The one allowed value or nothing: anything else is not carried.
-	if (value.octaveReading === 'as-written' || value.octaveReading === 'bass' || value.octaveReading === 'ottava') record.octaveReading = value.octaveReading;
-	else if (value.octaveReading !== undefined) malformed();
-	// Row 144, additive: the chip was shown. `true` or nothing.
-	if (value.clefChipShown === true) record.clefChipShown = true;
-	else if (value.clefChipShown !== undefined && value.clefChipShown !== false) malformed();
-	// Row 48, additive, default ABSENCE (the score decides). A positive finite bpm, a beat unit
-	// the seam knows, and dots 0 to 2, or nothing: a tempo the control could not have offered is not carried.
-	if (isStringRecord(value.tempo)) {
-		const { bpm, beatUnit, beatUnitDots } = value.tempo as Record<string, unknown>;
-		if (
-			typeof bpm === 'number' && Number.isFinite(bpm) && bpm > 0 &&
-			typeof beatUnit === 'string' && TEMPO_UNITS.includes(beatUnit) &&
-			Number.isInteger(beatUnitDots) && (beatUnitDots as number) >= 0 && (beatUnitDots as number) <= 2
-		) {
-			record.tempo = { bpm, beatUnit: beatUnit as TempoChoice['beatUnit'], beatUnitDots: beatUnitDots as number };
-		} else malformed();
-	} else if (value.tempo !== undefined) malformed();
-	// N.135 stage 3, additive, default ABSENCE (no poem given). A string or nothing.
-	if (typeof value.publishedPoem === 'string') record.publishedPoem = value.publishedPoem;
-	else if (value.publishedPoem !== undefined) malformed();
-	// Row 109, additive, default ABSENCE: the glosses' own row shape and filter.
-	if (Array.isArray(value.publishedGlosses)) {
-		record.publishedGlosses = value.publishedGlosses.filter(
-			(row): row is GlossRow =>
-				Array.isArray(row) && typeof row[0] === 'string' && typeof row[1] === 'string' && typeof row[2] === 'string' && row[2] !== '',
-		);
-		if (record.publishedGlosses.length === 0) delete record.publishedGlosses;
-	} else if (value.publishedGlosses !== undefined) malformed();
-	// Poem library, build 1, additive, default ABSENCE (the poem is the singer's own). The one shape it has,
-	// or nothing: a source the card could not have written is not carried, and the poem stays.
-	if (isStringRecord(value.poemSource)) {
-		const p = value.poemSource as Record<string, unknown>;
-		if (
-			typeof p.id === 'string' && p.id !== '' && typeof p.work === 'string' && p.work !== '' && typeof p.poemHash === 'string' && p.poemHash !== '' &&
-			Number.isInteger(p.start) && (p.start as number) >= 0 && Number.isInteger(p.end) && (p.end as number) > (p.start as number) &&
-			typeof p.answered === 'boolean' && typeof p.edited === 'boolean'
-		) {
-			record.poemSource = { id: p.id, work: p.work, poemHash: p.poemHash, start: p.start as number, end: p.end as number, answered: p.answered, edited: p.edited };
-		} else malformed();
-	} else if (value.poemSource !== undefined) malformed();
-	// Corrections slice 3, additive, default ABSENCE (nothing answered). `publishedGlosses`' two-level rule
-	// (amendment 1 of the brief): the field that is not an object is `malformed()`, which costs the song its
-	// saves. Inside it, an answer that is not well formed (unknown kind, missing or empty or non-string
-	// fingerprint, a bar key that is not a whole number) is dropped and the rest kept, which costs one bar
-	// asked again. A `bars` that is not an object, or a `putAway` that is not `true`, is dropped the same way.
-	if (isStringRecord(value.barAnswers)) {
-		const stored = value.barAnswers as Record<string, unknown>;
-		const answers = emptyBarAnswers();
-		if (isStringRecord(stored.bars)) {
-			for (const [key, a] of Object.entries(stored.bars)) {
-				if (!/^\d+$/.test(key) || !isStringRecord(a)) continue;
-				const { kind, fingerprint } = a as Record<string, unknown>;
-				if (typeof kind === 'string' && (BAR_ANSWER_KINDS as readonly string[]).includes(kind) && typeof fingerprint === 'string' && fingerprint !== '') {
-					// Integration step 7g: "007" and "7" are one bar, so the key is written as `String(Number(key))` and the later entry replaces the earlier.
-					answers.bars[String(Number(key))] = { kind: kind as BarAnswer['kind'], fingerprint };
-				}
-			}
-		}
-		if (stored.putAway === true) answers.putAway = true;
-		if (!barAnswersEmpty(answers)) record.barAnswers = answers;
-	} else if (value.barAnswers !== undefined) malformed();
-	// Row 184 (word marks), additive, default ABSENCE (no marks). Row by row: a row that is not well formed for its kind is dropped alone
-	// (`word-mark-rows.ts`), never the song, so this field never calls `malformed()`.
-	const wordMarks = validateWordMarks(value.wordMarks);
-	if (wordMarks) record.wordMarks = wordMarks;
+	if (!readOptionalFields(value, record)) malformed();
 
-	// THE SOURCE WAS NEVER CARRIED THROUGH, and had not been since N.67 step 1.
-	// This function rebuilds the record field by field from `emptySongRecord`,
-	// whose `source` is null, and `source` was simply not among the fields it
-	// copied. So every load returned a record with no source provenance at all.
-	//
-	// Two things depended on it and neither could work across a reload:
-	//   - N.67 step 4a's chimera warning reads `doc.source?.fingerprint`, which
-	//     was therefore always undefined on a fresh load, so `arrivalDecision`
-	//     fell through to `attach` and the FIRST upload after any reload could
-	//     never warn. It works within one session because the fingerprint is
-	//     set in memory by the upload that just happened, which is why the walk
-	//     did not catch it.
-	//   - N.59 step 7's stored clef and key, which is how this was found.
+	// THE SOURCE IS CARRIED THROUGH BY HAND, because this rebuilds the record from
+	// `emptySongRecord`, whose `source` is null. Without it the warning on a second
+	// score (`arrivalDecision`) has no fingerprint to compare after a reload, and a
+	// scanned page loses its clef and key.
 	//
 	// The bytes were never at risk: they live in their own store and are read
 	// by `openLibrary`, not by this function.
@@ -394,7 +225,7 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 	// next save writes it back untouched and the newer Ilya finds it again.
 	// On this branch the fields above that `emptySongRecord` leaves absent are
 	// named too, so their validated copies are never replaced by the raw value.
-	const known = new Set([...Object.keys(fallback), ...VALIDATED_OPTIONAL_FIELDS]);
+	const known = new Set([...Object.keys(fallback), ...OPTIONAL_FIELDS]);
 	for (const key of Object.keys(value)) {
 		if (!known.has(key)) (record as unknown as Record<string, unknown>)[key] = value[key];
 	}
@@ -403,7 +234,7 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 }
 
 /**
- * N.59 step 7. A stored page's provenance, or null. Anything malformed is
+ * N.59. A stored page's provenance, or null. Anything malformed is
  * dropped to null rather than half-kept: a half-read clef would be read back as
  * a confident answer the singer never gave, and re-asking is the honest
  * failure. The picture itself is unaffected either way.
@@ -436,6 +267,8 @@ export class Library {
 	readonly #requestPersistence: () => Promise<unknown>;
 	#persistenceAsked = false;
 	#lastSavedAt: string | null = null;
+	/** The stamp of the last save begun, landed or not: a page that goes may never hear (`unsaved.ts`). */
+	lastTriedAt: string | null = null;
 
 	constructor(
 		driver: StorageDriver,
@@ -450,7 +283,7 @@ export class Library {
 	/**
 	 * The plural half of the driver, or undefined where there is none.
 	 *
-	 * N.67 step 4b. The facade holds the driver privately, so this is how the
+	 * The facade holds the driver privately, so this is how the
 	 * door reaches list, remove, and find without any caller learning which
 	 * driver it is running on. Undefined means "this browser has one song", and
 	 * the door renders accordingly rather than offering a control that cannot work.
@@ -471,7 +304,7 @@ export class Library {
 		// The driver's own reason wins: "no storage" is a truer account of what
 		// happened than "malformed", which is what an empty record looks like.
 		const reason = found.reason ?? validated.reason;
-		// N.67 step 6. The stored value is carried ONLY where validation failed,
+		// The stored value is carried ONLY where validation failed,
 		// which is the one case anything downstream needs it: the export writes
 		// it into a binder rather than the rebuilt record, so salvage carries
 		// what the singer actually has and not what this code could make of it.
@@ -487,26 +320,14 @@ export class Library {
 	 * a value replaces them and `null` deletes them, in the same transaction as
 	 * the record.
 	 *
-	 * ── THE REPORTING SEAM, AND WHAT N.27 DID WITH IT ──────────────────────
-	 *
-	 * This method and `load` above are the seam: every write in the library
-	 * returns an `Outcome` carrying a `FailureReason`, the page renders that
-	 * reason through `notices.ts`, and nothing between the two is allowed to
-	 * catch and say nothing. That is what satisfies N.27's prohibition, "do not
-	 * add a second silent save site while N.27 is open" (CONTRACT §6), by
-	 * construction rather than by discipline.
-	 *
-	 * **BUILT 2026-10-15 (N.27):** `profileStore.saveStore`, the last
-	 * catch-and-drop of its kind in the tree, now returns an `Outcome` with a
-	 * `FailureReason` and publishes it to `voice/profile-save.svelte.ts`, which
-	 * `drawerNotices` reads. The quota sentence is `storage.quotaFull`.
-	 *
-	 * **THE PROFILE STAYS WHERE IT WAS.** It is not a song, it does not live in
-	 * this vault (design §2.2 leaves `shane.profiles.v2` where it is), and
-	 * moving it would be its own step with its own walk.
+	 * This method and `load` are the reporting seam: every write in the library
+	 * returns an `Outcome` with its reason, and the page says it (`notices.ts`).
+	 * The voice profile is not a song and is not kept here (design §2.2);
+	 * `profileStore.saveStore` returns the same `Outcome`.
 	 */
 	async save(record: SongRecord, source?: SourceBytes | null): Promise<Outcome> {
 		const stamped = { ...record, updatedAt: this.#now() };
+		this.lastTriedAt = stamped.updatedAt;
 		let outcome: Outcome;
 		try {
 			outcome = await this.#driver.save(stamped, source);
@@ -537,7 +358,7 @@ export class Library {
 	/**
 	 * Write a record back EXACTLY AS IT CAME, with no stamp and no rebuild.
 	 *
-	 * N.67 step 6, and the ONE write in this class that does not go through
+	 * The ONE write in this class that does not go through
 	 * `save`. It exists for a single caller: an import carrying a song that
 	 * failed validation in the origin it was exported from. Stamping `updatedAt`
 	 * on a damaged record would edit the very thing being preserved, and
@@ -577,22 +398,26 @@ export class Library {
  * rather than asserted. The rule: a burst of changes writes ONCE, and a change
  * arriving during a write is never dropped, it schedules the next one.
  */
-export const SAVE_DEBOUNCE_MS = 800;
-export const SAVE_MAX_WAIT_MS = 5000;
+const SAVE_DEBOUNCE_MS = 800;
+const SAVE_MAX_WAIT_MS = 5000;
 
 export interface SaveScheduler {
 	/** Something changed. */
 	schedule(): void;
-	/** Write now if anything is pending, and wait for it. */
+	/**
+	 * Write now if anything is unwritten, and wait until nothing is: an edit made during a
+	 * write is waited for too, and a write that was refused is tried once more.
+	 */
 	flush(): Promise<void>;
-	/** Is there unwritten work? The two-tab rule turns on this answer. */
+	/** Is there unwritten work, a refused write's included? The two-tab rule turns on this answer. */
 	isPending(): boolean;
 	/** Drop pending timers without writing. */
 	dispose(): void;
 }
 
 export function createSaveScheduler(
-	run: () => Promise<void>,
+	/** Writes. An answer of `false` means the write was refused, so the work is still unwritten. */
+	run: () => Promise<unknown>,
 	options: {
 		delayMs?: number;
 		maxWaitMs?: number;
@@ -608,7 +433,8 @@ export function createSaveScheduler(
 	let trailing: ReturnType<typeof setTimeout> | null = null;
 	let ceiling: ReturnType<typeof setTimeout> | null = null;
 	let dirty = false;
-	let running: Promise<void> | null = null;
+	let refused = false;
+	let running: Promise<unknown> | null = null;
 
 	function clearTimers(): void {
 		if (trailing !== null) clearTimer(trailing);
@@ -628,7 +454,7 @@ export function createSaveScheduler(
 		dirty = false;
 		running = run();
 		try {
-			await running;
+			refused = (await running) === false;
 		} finally {
 			running = null;
 		}
@@ -645,46 +471,34 @@ export function createSaveScheduler(
 			ceiling ??= setTimer(() => void fire(), maxWaitMs);
 		},
 		async flush(): Promise<void> {
-			await fire();
+			if (refused) dirty = true;
+			while (dirty || running) await (running ?? fire());
 		},
 		isPending(): boolean {
-			return dirty || running !== null;
+			return dirty || refused || running !== null;
 		},
 		dispose(): void {
 			clearTimers();
-			dirty = false;
+			dirty = refused = false;
 		},
 	};
 }
 
-/* ── The chimera warning (N.67 step 4a, Dann's ruling 2026-08-16) ── */
+/* ── The chimera warning (N.67, Dann's ruling 2026-08-16) ── */
 
 /**
  * Should an arriving score replace this song, or attach to it?
  *
- * BEFORE THIS EXISTED, a second score overwrote the song's title and its stored
- * file in place while the first song's placements survived onto music they were
- * never made for. Measured at `5c9c7f3`: two of five silently landed on notes
- * of the new piece, because event ids are positional. The record became a
- * chimera, and nothing said so.
+ * Event ids are positional, so a placement can survive onto music it was never made for, and the song would become a mixture
+ * of two pieces with nothing to say so.
  *
- * TWO CONDITIONS, BOTH REQUIRED.
+ * Two conditions, both required. The fingerprint must differ, so it is not the same file. And at least one stored placement
+ * must be orphaned, which separates a different piece from a corrected note: correcting a pitch keeps every event's measure
+ * and position, so nothing is orphaned.
  *
- * The fingerprint must differ, which means it is not the same music (§2.4).
- * And at least one stored placement must be orphaned, which is what separates a
- * different piece from a corrected note: correcting a pitch keeps every event's
- * measure and position, so its id survives and nothing is orphaned. That is
- * design §2.4's own promise, that "a singer correcting one wrong note ... is
- * fine", kept exactly.
- *
- * WHY NOT ALSO TEST PITCHES. A transposed edition changes every pitch while
- * keeping every position, and in vocal repertoire that is a common and entirely
- * legitimate re-upload where the placements must survive. A proportion-of-
- * pitches-changed rule fires on it at nearly 100%, indistinguishable from a
- * different piece. The hole this leaves, a different piece whose rhythm matches
- * the old one note for note across a whole score, is an artefact of small test
- * fixtures rather than of real music, and it is named in `STATE.md` rather than
- * closed by a musical rule invented inside a warning dialog.
+ * Pitches are not tested. A transposed edition changes every pitch and keeps every position, and there the placements must
+ * survive: a rule on the share of pitches changed would call it a different piece. The gap this leaves is a different piece
+ * whose rhythm matches the old one note for note across a whole score, which real music does not give.
  */
 export function arrivalDecision(input: {
 	storedFingerprint: string | null | undefined;

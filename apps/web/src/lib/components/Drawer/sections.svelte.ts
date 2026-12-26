@@ -5,13 +5,8 @@
  * a retraction chevron applied to every header. Every header begins a section
  * that is retractable and expandable."
  *
- * EXTRACTED, NOT WRITTEN FRESH. `Drawer.svelte` already held this exact shape
- * inline as `expandedSections`, a `Set<string>`, with a `toggleSection(id)`
- * that rebuilt the set rather than mutating it, and it drove Learn and Guide's
- * table of contents. The brief's instruction was "extract it so the drawer has
- * one mechanism, do not write a second," so this file is that code moved out,
- * with the reassign-rather-than-mutate discipline kept: Svelte does not proxy
- * a `Set`, so a fresh set assigned to the field is what makes a reader run.
+ * Every change assigns a fresh `Set` and never mutates the old one: Svelte does
+ * not proxy a `Set`, so the assignment is what makes a reader run.
  *
  * TWO INSTANCES OF ONE MECHANISM, NOT TWO MECHANISMS. The table of contents
  * keeps its own instance, which persists nothing and holds heading ids. The
@@ -29,6 +24,8 @@
  * decision in it belongs in plain TypeScript, which is why `readStoredOpenSet`
  * below is a free function and this class holds fields and writes.
  */
+
+import { remember } from '$lib/device-store';
 
 /**
  * The one new key of ship B, `ilya:` namespaced like every other key this app
@@ -53,8 +50,8 @@ export const OPEN_STATIONS_KEY = 'ilya:openStations';
 export const FIRST_RUN_STATIONS: readonly string[] = ['input'];
 
 /**
- * THE VOICE PANE'S THREE ROWS JOIN NOTATION HERE (N.203 lane 61, Step 1; plan r4 D1, DESK DEFAULT; the voice type row joined in lane 66, Step 3):
- * "Voice type" (its state the type chosen, or "Choose a voice type"; lane 113), "Describe your voice", and "What INSIGHTS shares, and how" open in place, closed on arrival and
+ * THE VOICE PANE'S THREE ROWS JOIN NOTATION HERE (DESK DEFAULT; the voice type row joined in lane 66):
+ * "Voice type" (its state the type chosen, or "Choose a voice type"), "Describe your voice", and "What INSIGHTS shares, and how" open in place, closed on arrival and
  * never stored open, as NOTATION is. The row's state lives in the page's set, so it stays open across a remount of the pane within one page load.
  *
  * NOTATION DOES NOT JOIN THE PERSISTED SET, AND THIS IS DELIBERATE (§B.4).
@@ -74,10 +71,10 @@ export const UNPERSISTED_STATIONS: readonly string[] = ['notation', 'voiceType',
 export const STATION_IDS = {
 	binder: 'binder',
 	notation: 'notation',
-	/* N.203 lane 66: the VOICE pane's voice type row, a station of this tier so the pane's three rows open one at a time on a phone.
+	/* The VOICE pane's voice type row, a station of this tier so the pane's three rows open one at a time on a phone.
 	   Not `voice`: that id is struck (`migrateOpenStations`). `UNPERSISTED_STATIONS` keeps it from storage. */
 	voiceType: 'voiceType',
-	/* N.203 lane 61: the VOICE pane's two stations, wire values (`UNPERSISTED_STATIONS` keeps them from storage). */
+	/* The VOICE pane's two stations, wire values (`UNPERSISTED_STATIONS` keeps them from storage). */
 	describeVoice: 'describeVoice',
 	insightsShares: 'insightsShares',
 	/* `repertoire` AND `analysis` LEFT FOR `BAND_IDS`, N.201 step 1. Their
@@ -238,31 +235,14 @@ function sameOrder(a: readonly string[], b: readonly string[]): boolean {
 }
 
 /**
- * THE STORED SHAPE CARRIES ITS OWN VERSION. N.108 increment 1a.
+ * The stored shape carries its own version.
  *
- * Ruled by Dann 2026-09-02 on his walk of `2c1cecf`: the migration "lands
- * every singer on the opening state once: drop the old set, write the empty
- * array, so nothing is open except the intake." His own drawer had come back
- * with Repertoire and Analysis open and pushed the Score markup group off the
- * bottom, which is the defect this closes.
+ * When the drawer's map changes, every singer lands on the opening state once (Dann 2026-09-02). "Once" needs a mark: a bare
+ * array of ids cannot say whether an earlier Ilya wrote it or the singer's hand did, so the version is stored beside the set.
+ * A bare array is version 0.
  *
- * WHY A VERSION AND NOT JUST AN EMPTY ARRAY, and this is the whole reason the
- * shape changed. "Once" needs a mark. After increment 1 a returning singer's
- * key already holds NEW ids, `["repertoire","analysis"]`, and a bare array
- * cannot say whether that was written by increment 1 or by the singer's own
- * hand five seconds ago. Reset every boot and no station could ever stay open;
- * reset only sets holding OLD ids and Dann's own drawer is not reset, which is
- * the one case he reported. So the SHAPE is the mark: a bare array is what
- * every build before 1a wrote, and an object is what 1a writes.
- *
- * IT IS STILL ONE KEY AND ONE SAVE SITE. N.27 is open and no second silent
- * save may enter; `#write` below is the same single writer it has always been,
- * and the only thing that changed is the bytes it puts there.
- *
- * AN UNRECOGNISED OR CORRUPT VALUE FALLS BACK AND DOES NOT THROW (§B.4), the
- * pattern N.73 S3 ship two established for `ilya:activeTab` in
- * `restoreSurface`. A corrupt value reads as version 0, so it is reset with
- * everything else rather than being trusted.
+ * An unrecognized or corrupt value falls back and does not throw: it reads as version 0, so it is reset with everything else.
+ * One key and one writer (`#write`).
  */
 export const OPEN_STATIONS_VERSION = 4;
 
@@ -284,14 +264,8 @@ export function carryVersion3(stored: readonly string[]): string[] {
 	);
 }
 
-/* VERSION 3 IS N.115, and it is the same device for the same reason. The MAP
-   changed: the four bands became doors and took ids, `metadata` stopped being
-   a door at all, and a version 2 set names none of the bands. Read one forward
-   unchanged and a returning singer meets four shut bands with nothing under
-   them, which is the state Dann's walk of `2c1cecf` called the defect. So
-   every set below 3 lands on `FIRST_RUN_STATIONS` once, exactly as every set
-   below 2 landed on the empty array once, and the mark is the version rather
-   than the shape this time because the shape already carries one. */
+/* A set below version 3 names none of the bands, so a returning singer would meet four shut bands with nothing under them.
+   Every such set lands on `FIRST_RUN_STATIONS` once. */
 
 /** What a stored value turned out to be. */
 export interface StoredOpenSet {
@@ -354,20 +328,13 @@ export class SectionSet {
 	readonly #unpersisted: ReadonlySet<string>;
 
 	/**
-	 * ONE OPEN STATION AT A TIME. N.108 increment 1, ruled 2026-09-02: on a
-	 * phone "one at a time; opening a second closes the first."
+	 * One open station at a time, on a phone (Dann 2026-09-02): "one at a time; opening a second closes the first."
 	 *
-	 * A FIELD RATHER THAN A CONSTRUCTOR OPTION, because the answer changes
-	 * under the singer: a desk rotated, a window narrowed, and `+page.svelte`'s
-	 * `checkMobile` is the one owner of the 767 px rule. It sets this on the
-	 * same line it sets `isMobile`. The table of contents' instance never
-	 * touches it and stays at `false`, which is what it has always done.
+	 * A field and not a constructor option, because the answer changes under the singer when a desk is rotated or a window
+	 * narrowed: the page sets it with `phoneLayout`. The table of contents never sets it.
 	 *
-	 * NARROWING DOES NOT CLOSE ANYTHING. A desktop singer with three stations
-	 * open who drags the window under 768 keeps all three until the next
-	 * toggle, which then leaves one. Closing two of them on a resize would be
-	 * the drawer rearranging itself under the hand, which is the thing the
-	 * whole item forbids.
+	 * Narrowing closes nothing. A singer with three stations open who drags the window under 768 keeps all three until the
+	 * next toggle, which leaves one: closing two on a resize would rearrange the drawer under the hand.
 	 */
 	exclusive = $state(false);
 
@@ -398,7 +365,8 @@ export class SectionSet {
 	 * existing 767 px rule, read from `exclusive` rather than measured here so
 	 * this file keeps no second opinion about what a phone is.
 	 *
-	 * THE INTAKE IS NOT COUNTED, because it has no id and is never closed.
+	 * THE INTAKE IS NOT COUNTED, because it has no id of its own: INPUT's
+	 * band opens and closes it.
 	 * Design's revision 2 §4 recorded that reading as its own; the build brief
 	 * ruled it by giving the intake no station row.
 	 */
@@ -512,13 +480,6 @@ export class SectionSet {
 	#write(): void {
 		if (this.#storageKey === null) return;
 		const ids = [...this.#open].filter((id) => !this.#unpersisted.has(id));
-		try {
-			localStorage.setItem(
-				this.#storageKey,
-				JSON.stringify({ v: OPEN_STATIONS_VERSION, open: ids })
-			);
-		} catch {
-			// localStorage unavailable. The open set still works for this visit.
-		}
+		remember(this.#storageKey, JSON.stringify({ v: OPEN_STATIONS_VERSION, open: ids }));
 	}
 }

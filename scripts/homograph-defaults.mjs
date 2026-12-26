@@ -136,6 +136,24 @@ export const DEFAULTS = {
   пустите: { s: 1, l: 'пустить', e: 'to let', f: 'laisser', demotedF: 'laisser' },
   научите: { s: 2, l: 'научить', e: 'to teach', f: 'enseigner', demotedF: 'enseigner' },
   научитесь: { s: 2, l: 'научиться', e: 'to learn', f: 'apprendre', demotedF: 'apprendre' },
+  // SONG TRIAL (2026-12-24), under the same ruling. Verse metre over the 327 poems: души́, of the soul, in 16 of 16
+  // places with a settled metre (of all 31 places, 5 in three poems mean the plural ду́ши); виде́ние, an apparition, in 7 of 7
+  // («Как мимолётное виденье»); провиде́ние, Providence. The spellings in -ье follow, since they are looked up under -ие.
+  души: { s: 1, l: 'душа', e: 'soul', f: 'âme', demotedF: 'âmes' },
+  видение: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видения: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видений: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видению: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видением: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видении: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видениям: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видениями: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  видениях: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vue' },
+  провидение: { s: 2, l: 'провидение', e: 'Providence', f: 'Providence', demotedF: 'prévoyance' },
+  провидения: { s: 2, l: 'провидение', e: 'Providence', f: 'Providence', demotedF: 'prévoyance' },
+  провидению: { s: 2, l: 'провидение', e: 'Providence', f: 'Providence', demotedF: 'prévoyance' },
+  провидением: { s: 2, l: 'провидение', e: 'Providence', f: 'Providence', demotedF: 'prévoyance' },
+  провидении: { s: 2, l: 'провидение', e: 'Providence', f: 'Providence', demotedF: 'prévoyance' },
 };
 
 /**
@@ -148,6 +166,14 @@ export const LEMMA_GLOSSES = {
   сучок: { from: 'bitch', e: 'small branch' },
   бор: { from: 'boron', e: 'pine forest', E: 'pine forest; boron' },
   драгой: { from: 'dear', e: 'dear', f: 'cher, précieux' },
+};
+
+/**
+ * Lane 183: French for a reading behind the default. Lane 181 took « culpabilité, faute » off ви́но's row and left
+ * вина́ (guilt) without any, so choosing it printed a blank. вину́ and вине́ find it through their headword.
+ */
+export const SIBLING_FRENCH = {
+  вина: { s: 1, l: 'вина', f: 'culpabilité, faute' },
 };
 
 /** The words added in lane 181: their full French is the reviewed short, never the spelling's row. */
@@ -223,12 +249,26 @@ function main() {
     for (const entries of Object.values(homographs)) if (Array.isArray(entries)) entries.forEach(correct);
   }
 
+  let siblings = 0;
+  for (const [w, d] of Object.entries(SIBLING_FRENCH)) {
+    const entry = homographs[w]?.find((e, i) => i > 0 && e.s === d.s && e.l === d.l) ?? fail(`${w}: no reading with s=${d.s}, l=${d.l} behind the default.`);
+    if (entry.f === d.f && entry.F === d.f) continue;
+    Object.assign(entry, { f: d.f, F: d.f });
+    siblings++;
+  }
+
   const coreLines = order.map((w) => JSON.stringify([w, cores.get(w)]));
   const glossLines = [];
   for (const w of order) if (glosses.has(w)) glossLines.push(JSON.stringify([w, glosses.get(w)]));
   const hash = crypto.createHash('md5').update(coreLines.join('\n')).update('\n').update(glossLines.join('\n')).digest('hex').slice(0, 8);
   console.log(`new content hash: ${hash} (was ${oldManifest.hash}); ${changed} defaults changed`);
-  if (dry || hash === oldManifest.hash) return;
+  if (dry) return;
+  // A sibling's gloss lives in homographs.json alone, so the shards keep their hash.
+  if (hash === oldManifest.hash) {
+    if (siblings) fs.writeFileSync(homographsPath, JSON.stringify(homographs), 'utf8');
+    console.log(`${siblings} sibling glosses written; shards unchanged`);
+    return;
+  }
 
   const half = Math.ceil(coreLines.length / 2);
   const glossHalf = Math.ceil(glossLines.length / 2);

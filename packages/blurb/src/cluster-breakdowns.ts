@@ -127,20 +127,20 @@ export const CLUSTER_BREAKDOWNS: Record<string, ClusterBreakdown> = {
 
   // Sibilant mergers (Grayson pp. 235-236)
   'сш': [
-    { char: 'с', ipa: '', features: { type: 'consonant', palReason: 'cluster', silent: true, sibilantMerger: true, mergesInto: 'ш' } },
-    { char: 'ш', ipa: 'ʃː', features: { type: 'consonant', palReason: 'cluster', soft: false, alwaysHard: true, receivesLength: true } },
+    { char: 'с', ipa: '', features: { type: 'consonant', palReason: 'cluster', silent: true } },
+    { char: 'ш', ipa: 'ʃː', features: { type: 'consonant', palReason: 'cluster', soft: false, alwaysHard: true } },
   ],
   'зш': [
-    { char: 'з', ipa: '', features: { type: 'consonant', palReason: 'cluster', silent: true, sibilantMerger: true, mergesInto: 'ш', devoices: true } },
-    { char: 'ш', ipa: 'ʃː', features: { type: 'consonant', palReason: 'cluster', soft: false, alwaysHard: true, receivesLength: true } },
+    { char: 'з', ipa: '', features: { type: 'consonant', palReason: 'cluster', silent: true } },
+    { char: 'ш', ipa: 'ʃː', features: { type: 'consonant', palReason: 'cluster', soft: false, alwaysHard: true } },
   ],
   'сж': [
-    { char: 'с', ipa: '', features: { type: 'consonant', palReason: 'cluster', silent: true, sibilantMerger: true, mergesInto: 'ж', voices: true } },
-    { char: 'ж', ipa: 'ʒː', features: { type: 'consonant', palReason: 'cluster', soft: false, alwaysHard: true, receivesLength: true } },
+    { char: 'с', ipa: '', features: { type: 'consonant', palReason: 'cluster', silent: true } },
+    { char: 'ж', ipa: 'ʒː', features: { type: 'consonant', palReason: 'cluster', soft: false, alwaysHard: true } },
   ],
   'зж': [
-    { char: 'з', ipa: '', features: { type: 'consonant', palReason: 'cluster', silent: true, sibilantMerger: true, mergesInto: 'ж' } },
-    { char: 'ж', ipa: 'ʒː', features: { type: 'consonant', palReason: 'cluster', soft: false, alwaysHard: true, receivesLength: true } },
+    { char: 'з', ipa: '', features: { type: 'consonant', palReason: 'cluster', silent: true } },
+    { char: 'ж', ipa: 'ʒː', features: { type: 'consonant', palReason: 'cluster', soft: false, alwaysHard: true } },
   ],
 
   // Word-specific чн → шн (Grayson p. 239)

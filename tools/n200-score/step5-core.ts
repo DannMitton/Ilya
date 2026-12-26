@@ -15,7 +15,7 @@ import { TYPES } from './fidelity-set';
 import type { MRow } from './measure-core';
 import { DEFAULT_KEY } from './variants';
 import { checkPlausibility } from '$lib/voice/engine/plausibility';
-import { applyIghDivergence, type IghReading } from '$lib/voice/engine/divergence';
+import { applyIghDivergence, type IghReading } from './divergence';
 import type { Vowel } from '$lib/voice/engine/types';
 
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : 'n/a');
