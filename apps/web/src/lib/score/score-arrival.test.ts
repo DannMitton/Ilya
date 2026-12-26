@@ -120,6 +120,44 @@ describe('the questions before a score is attached', () => {
 		expect(arrival.score).toBe(sunless.score);
 	});
 
+	/* None of these songs has a syllable that would lose its note, so only the words can say that the music is another song's (found in the song trial, 2026-12-26). */
+	it.each([
+		['nothing placed', () => sunless, () => other, () => {}],
+		['Lyrics empty, and a poem', () => sunless, () => other, (at: ReturnType<typeof songPage>) => {
+			at.entry.setLyrics('');
+			at.entry.editPoem(wordLineText(wordLine(sunless.score.result.score)));
+		}],
+		['words typed beside a score that had none', () => wordless, () => other, (at: ReturnType<typeof songPage>) => at.entry.setLyrics(wordLineText(wordLine(sunless.score.result.score)))],
+	])('asks before a score with other words joins a song whose syllables lose nothing: %s', async (_, held, next, words) => {
+		const { page, questions, arrival, replaced } = await unplaced(held(), next(), words);
+		expect(questions.current?.body).toContain('its poem, its lyrics,');
+		expect(arrival.score).toBe(held().score);
+		press(questions, 0);
+		await replaced();
+		expect(letters(page.doc.inputText)).toBe(letters(wordLineText(wordLine(next().score.result.score))));
+		expect(page.doc.publishedPoem).toBe('');
+	});
+
+	it.each([
+		['another copy of the song', () => shifted, () => {}],
+		['a copy without words', () => shiftedWordless, () => {}],
+		['a song set to words of the singer’s own', () => shifted, (at: ReturnType<typeof songPage>) => at.entry.setLyrics(wordLineText(wordLine(other.score.result.score)))],
+	])('asks nothing where the words do not say it is another song: %s', async (_, next, words) => {
+		const { questions, arrival, replaced } = await unplaced(sunless, next(), words);
+		await replaced();
+		expect(questions.current).toBeNull();
+		expect(arrival.score).toBe(next().score);
+	});
+
+	it('asks nothing about the first score of a song that holds only a poem', async () => {
+		const { page, questions, entry, arrival } = songPage();
+		entry.editPoem(wordLineText(wordLine(other.score.result.score)));
+		await arrival.receive(sunless.score, sunless.file, 'upload');
+		expect(questions.current).toBeNull();
+		expect(arrival.score).toBe(sunless.score);
+		expect(page.doc.publishedPoem).not.toBe('');
+	});
+
 	it('leaves a song that was opened meanwhile alone', async () => {
 		const { page, arrival } = songPage();
 		page.switching = true;
@@ -128,6 +166,17 @@ describe('the questions before a score is attached', () => {
 		expect(page.log).toEqual([]);
 	});
 });
+
+/** A song with a score and words, none of them placed, and another score dropped on it. */
+async function unplaced(held: { score: IngestedScore; file: File }, next: { score: IngestedScore; file: File }, words: (at: ReturnType<typeof songPage>) => void) {
+	const at = songPage();
+	await at.arrival.receive(held.score, held.file, 'upload');
+	words(at);
+	at.page.doc.pairings = {};
+	at.page.log.length = 0;
+	await at.arrival.receive(next.score, next.file, 'upload');
+	return { ...at, replaced: () => vi.waitFor(() => expect(at.page.log).toContain('arrived')) };
+}
 
 /** A song holding Sunless 1, and another score dropped on it: the question is open. */
 async function replacing(next: { score: IngestedScore; file: File }, before: (at: ReturnType<typeof songPage>) => void = () => {}) {

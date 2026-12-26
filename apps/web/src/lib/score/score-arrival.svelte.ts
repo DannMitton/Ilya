@@ -127,7 +127,7 @@ export class ScoreArrival {
 		const attach = (replacing: Replacing = 'no'): Promise<void> => this.#attach(score, file, origin, scan, replacing, leftHome);
 		if (origin === 'restore') return attach();
 
-		const { incoming, decision } = await weighArrival(score.result.score.vocalLine, this.#wordsOf(score).vocalLine, home);
+		const { incoming, decision } = await weighArrival(score.result.score.vocalLine, this.#wordsOf(score).vocalLine, home, home.source !== null && this.#otherWords(score));
 		if (leftHome()) return;
 		const language = this.#page.language();
 		// A song with no score yet: the library may know this music already. Nothing changes until the singer answers.
@@ -144,6 +144,17 @@ export class ScoreArrival {
 		}
 		if (decision === 'ask') return this.#askToReplace(score, attach);
 		return attach();
+	}
+
+	/**
+	 * Whether the words say that the score is another song's. Lyrics, Poem, and the old score each speak for this song, so one that matches is
+	 * enough: a singer can set other words to the same music.
+	 */
+	#otherWords(score: IngestedScore): boolean {
+		const { inputText, publishedPoem } = this.#page.doc();
+		const incoming = wordLineText(wordLine(score.result.score));
+		const verdicts = [inputText, publishedPoem, this.score ? wordLineText(wordLine(this.score.result.score)) : ''].map((text) => compareSongs(text, incoming));
+		return verdicts.includes('different') && !verdicts.includes('same');
 	}
 
 	#askToReplace(score: IngestedScore, attach: (replacing: Replacing) => Promise<void>): void {

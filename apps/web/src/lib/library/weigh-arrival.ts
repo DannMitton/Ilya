@@ -13,8 +13,8 @@ export interface ArrivalWeight {
 	decision: ReturnType<typeof arrivalDecision>;
 }
 
-/** `words` is the line the song's words are seated on (`score/word-line.ts`); the fingerprint is always the printed line's. */
-export async function weighArrival(printed: readonly VocalLineEvent[], words: readonly VocalLineEvent[], song: { readonly pairings: PairingMap; readonly source: { fingerprint: string } | null }): Promise<ArrivalWeight> {
+/** `otherWords`: the score's words are not this song's. `words` is the line the song's words are seated on (`score/word-line.ts`); the fingerprint is always the printed line's. */
+export async function weighArrival(printed: readonly VocalLineEvent[], words: readonly VocalLineEvent[], song: { readonly pairings: PairingMap; readonly source: { fingerprint: string } | null }, otherWords: boolean): Promise<ArrivalWeight> {
 	const present = new Set(words.filter((ev) => ev.type !== 'rest').map((ev) => ev.id));
 	/** Stored pairings on a note that the arriving score does not hold. */
 	const orphanCount = Object.keys(song.pairings).filter((id) => !present.has(id)).length;
@@ -25,6 +25,6 @@ export async function weighArrival(printed: readonly VocalLineEvent[], words: re
 	} catch {
 		// As above: '' says so, and the score attaches.
 	}
-	const decision = incoming ? arrivalDecision({ storedFingerprint: song.source?.fingerprint, incomingFingerprint: incoming, orphanCount }) : 'attach';
+	const decision = incoming ? arrivalDecision({ storedFingerprint: song.source?.fingerprint, incomingFingerprint: incoming, orphanCount, otherWords }) : 'attach';
 	return { incoming, decision };
 }

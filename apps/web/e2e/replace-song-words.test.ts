@@ -48,6 +48,43 @@ test('another song: the warning names the poem and lyrics, and both give way to 
 	await expect(field(page)).toHaveValue(/^Средь шумнаго/);
 });
 
+/** The song trial of 2026-12-26 found this one: with nothing placed, no syllable could lose its note, and the other score came in with no question. */
+test('another song, where no syllable was ever placed: the same warning', async ({ page }) => {
+	await page.goto('/');
+	await waitForDictionary(page);
+	await drop(page, 'sunless.musicxml', SUNLESS);
+	await expect(page.getByTestId('poem-library-card')).toBeVisible({ timeout: 30_000 });
+	await page.waitForTimeout(2500);
+	await page.goto('/favicon.png'); // the stored song is changed while no Ilya is open to save over it
+	const emptied = await page.evaluate(async () => {
+		const done = <T>(request: IDBRequest<T>) => new Promise<T>((yes, no) => ((request.onsuccess = () => yes(request.result)), (request.onerror = () => no(request.error))));
+		let placed = 0;
+		for (const { name } of await indexedDB.databases()) {
+			const db = await done(indexedDB.open(name!));
+			for (const store of db.objectStoreNames) {
+				const at = db.transaction(store, 'readwrite').objectStore(store);
+				for (const record of await done(at.getAll())) {
+					if (!record?.pairings || at.keyPath === null) continue;
+					placed += Object.keys(record.pairings).length;
+					await done(at.put({ ...record, pairings: {} }));
+				}
+			}
+			db.close();
+		}
+		return placed;
+	});
+	expect(emptied).toBeGreaterThan(0);
+	await page.goto('/');
+	await waitForDictionary(page);
+	await expect(page.locator('.receipt-score')).toContainText('sunless.musicxml', { timeout: 20_000 });
+	await drop(page, 'other.musicxml', OTHER);
+	await expect(page.getByRole('dialog')).toContainText('its poem, its lyrics, its score', { timeout: 30_000 });
+	await expect(page.locator('.receipt-score')).toContainText('sunless.musicxml');
+	await button(page, 'Replace this song').click();
+	await view(page, 'lyrics');
+	await expect(field(page)).toHaveValue(/^Средь шумнаго/, { timeout: 20_000 });
+});
+
 test('a cleaner copy of the same song: the shorter warning, and the words stay', async ({ page }) => {
 	const words = await replaceWith(page, 'copy.musicxml', COPY);
 	await expect(page.getByRole('dialog')).not.toContainText('its poem');
