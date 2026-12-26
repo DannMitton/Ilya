@@ -10,6 +10,7 @@
  */
 import type { Look } from './underlay-looks';
 import { rowLanguage, wordKnown } from './underlay-language';
+import type { FrameTransform } from './underlay-frame';
 import { pageTokens, type RowLayout, type Seams, type WordBox } from './underlay-page';
 import { cyrillicRows } from './underlay-script';
 import { rowWordSpans } from './underlay-tokens';
@@ -49,4 +50,22 @@ export function chooseLook(scores: readonly LookScore[]): number | null {
 		}
 	});
 	return best;
+}
+
+/** A pale row framed at its second level (`rowLevels`): `id` is the row's own, and `row` the crop, or its image. */
+export interface PaleRow<Row> {
+	id: number;
+	row: Row;
+	transform: FrameTransform;
+}
+
+/** The letters of a row that stand in words the dictionary holds. */
+function knownLetters(row: RowLayout, read: readonly WordBox[], seams: Seams): number {
+	const known = rowWordSpans(pageTokens(row, read)).filter((w) => wordKnown(w.text, seams.isWord) === true);
+	return known.reduce((n, w) => n + (w.text.match(/\p{L}/gu)?.length ?? 0), 0);
+}
+
+/** A pale row read at both its levels: the reading with more letters in dictionary words, and the first where they are equal. */
+export function betterReading(first: { row: RowLayout; read: WordBox[] }, second: { row: RowLayout; read: WordBox[] }, seams: Seams): { row: RowLayout; read: WordBox[] } {
+	return knownLetters(second.row, second.read, seams) > knownLetters(first.row, first.read, seams) ? second : first;
 }
