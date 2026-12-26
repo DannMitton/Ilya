@@ -416,3 +416,51 @@ cloud-lane-217 `d8fda682` is merged here. It settles the four stresses named und
   « forme, image », нога "leg, foot" « jambe, pied ».
 - Every French row on the draft page, with five changed from what stands above: поцелуй « un baiser », нега
   « volupté, délice », полёт « vol, envol », внять « entendre, écouter », and бабьё « bonnes femmes ».
+
+### For batch 6: French that Dann ruled, or that does not change, 26 December 2026
+
+A first part of `cloud-lane-187` `3a40f6af`, on batch 5 `ea210f12`. It holds only rows whose French Dann ruled for this word («горючий», "bitter, burning"), or whose French the page already prints, its circled T included. No stress and no IPA changes. The rest waits for Dann's French.
+
+Left out though their French stays: rows whose new English says more than the French does (навеять, навевать, егерь, снежок, гласить, пора), and замолкнуть and поседеть, whose forms do not all print the same French.
+
+| French | Word | Before | Now | Places | Line |
+|---|---|---|---|---|---|
+| Ruled | горючее | fuel, gasoline / carburant | bitter, burning / amer, brûlant | 4 | Одна и грустна на утёсе горючем |
+| Ruled | горючий | combustible / combustible | bitter, burning / amer, brûlant | 2 | В неё горючею росой |
+| Unchanged | Елена | Yelena / Hélène | Helena / Hélène | 1 | Тот лозунг Святая Елена |
+| Unchanged | глядь | lo and behold! / et voilà | lo and behold / et voilà | 1 | Глядь так и есть В темноте мужика |
+| Unchanged | голубчик | my dear, my / mon cher | my dear / mon cher | 2 | Он спешит голубчик мой |
+| Unchanged | долой | down / loin, dehors | away, off / loin, dehors | 2 | Не стряхнуть вас разом с плеч долой |
+| Unchanged | дружина | bodyguard, retinue / armée d’un prince | troops, retinue / armée d’un prince | 3 | На дружины князя |
+| Unchanged | закрыть | to cover, to hide / fermer | to close / fermer | 2 | Закрывши глаза без движенья |
+| Unchanged | замолчать | to become / fall / se taire | to fall silent / se taire | 1 | Да замолчи же молю |
+| Unchanged | запевать | to set/give the / entonner | to start singing / entonner | 1 | Запевай |
+| Unchanged | звучать | to sound right / sonner | to sound, to ring / sonner | 15 | А голос так дивно звучал |
+| Unchanged | зеленеть | to become, turn / verdir | to turn green / verdir | 1 | Надо мной чтоб вечно зеленея |
+| Unchanged | искушать | to experience / tenter | to tempt / tenter | 1 | Не искушай меня без нужды |
+| Unchanged | кузнечик | bush-cricket / sauterelle | grasshopper / sauterelle | 1 | Крики кузнечиков резвых |
+| Unchanged | молодец | brave man, clever / jeune homme, gars | fine fellow / jeune homme, gars | 1 | Двух молодцев |
+| Unchanged | молодец | fine fellow, fine / jeune homme, gars | fine fellow / jeune homme, gars | 11 | Наши молодцы домой |
+| Unchanged | обставить | to surround / arranger | to arrange / arranger | 1 | Всё обставил чудно |
+| Unchanged | отражать | to repel, to ward / réfléchir | to reflect / réfléchir | 1 | Образ её отражая |
+| Unchanged | плясать | to dance, to esp. / danser | to dance / danser | 4 | Песни петь плясать кончим мы |
+| Unchanged | повсюду | everywhere, far / partout | everywhere / partout | 8 | Ты найдёшь меня повсюду |
+| Unchanged | поссорить | to embroil / brouiller | to set at odds / brouiller | 1 | Жизнь вас поссорила я помирила |
+| Unchanged | править | to govern, to rule / gouverner, diriger | to rule, to steer / gouverner, diriger | 1 | Иль к безумью правишь бег |
+| Unchanged | прерывать | to abort, to cut / interrompre | to interrupt / interrompre | 1 | Мой стон молил не прерывать |
+| Unchanged | проклятый | damned, cursed / maudit | accursed, damned / maudit | 2 | Проклятый мир Презренный мир |
+| Unchanged | проклятый | to curse, to damn / maudit | accursed, damned / maudit | 2 | С убийцей вместе проклята |
+| Unchanged | проклятье | damnation / malédiction | curse / malédiction | 2 | Умолкнут стоны и проклятья |
+| Unchanged | пьяница | drunkard, drunk / ivrogne | drunkard / ivrogne | 1 | Горького пьяницу в мраке ночном |
+| Unchanged | решётка | lattice / grille | bars, grating / grille | 1 | Сижу за решёткой в темнице сырой |
+| Unchanged | род | generation, birth / famille, clan | kin, clan / famille, clan | 3 | Немало их я выкрал на роду |
+| Unchanged | русский | Russian, related / russe | Russian / russe | 3 | Мы стойкостью русской |
+| Unchanged | свидание | appointment / rendez-vous | meeting, tryst / rendez-vous | 1 | Сладкий свидания час |
+| Unchanged | свиданье | appointment / rendez-vous | meeting, tryst / rendez-vous | 23 | Свиданья верного с тобой |
+| Unchanged | синеть | to turn/become blue / bleuir | to turn blue / bleuir | 1 | Туда где синеют морские края |
+| Unchanged | слабеть | to weaken, to grow / faiblir | to weaken / faiblir | 3 | Память о солнце в сердце слабеет |
+| Unchanged | сойтись | to meet, to come / se réunir | to gather, to meet / se réunir | 1 | Другие праздновать сошлись |
+| Unchanged | тревожный | alarming, disturbing / inquiet, troublé | anxious, troubled / inquiet, troublé | 5 | Средины тревожная сила |
+| Unchanged | удалой | bold, prow / audacieux | bold, daring / audacieux | 1 | Станемка в кружки да удалой |
+| Unchanged | чтоб | that...should / afin que, pour que | so that, that / afin que, pour que | 37 | Чтоб я в обители отвык |
+| Unchanged | чтобы | that...should / afin que, pour que | so that, that / afin que, pour que | 6 | чтобы замуж меня взял |
