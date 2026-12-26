@@ -1,8 +1,7 @@
 <script lang="ts">
 	/**
 	 * Voice type slice A (Dann, 2026-09-30): the singer declares a voice type,
-	 * the first group of Voice characteristics, before Range, because the
-	 * courtesy check (slice B) compares the fields after it against it. The brief is
+	 * in the VOICE pane's "Voice type" row. The brief is
 	 * `docs/sessions/brief-code-voice-type-slice-a_r1_2026-09-30.md`; the ids
 	 * and their order are in `voiceTypes.ts`.
 	 *
@@ -20,6 +19,7 @@
 	 * Every choice is optional and saves on change, as the Range fields do. The
 	 * component holds no state of its own: the wizard owns the stored voice.
 	 */
+	import './intake.css';
 	import { t, type Language } from '$lib/i18n';
 	import { savedFlag, settle } from '$lib/components/Field/settle-field';
 	import SavedNote from '$lib/components/Field/SavedNote.svelte';
@@ -48,7 +48,7 @@
 	const tier1 = $derived(isTier1(value.voiceType) ? value.voiceType : undefined);
 	const specifics = $derived(tier1 ? TIER2[tier1] : []);
 	const notSure = $derived(tier1 === 'not-sure');
-	/* The concession at the moment of choice (lane 74, item 4): for contralto, countertenor, and bass-baritone only, shown while that type is selected. */
+	/* The concession at the moment of choice: for contralto, countertenor, and bass-baritone only, shown while that type is selected. */
 
 	function setSpecific(voiceTypeSpecific: string | undefined) {
 		onchange({ ...choice(), voiceTypeSpecific });
@@ -62,11 +62,12 @@
 </script>
 
 <div class="voice-type">
-	<fieldset class="vt-question">
-		<legend class="vt-legend">{T('voiceType.heading')}</legend>
-		<p class="vt-hint">{T('voiceType.hint')}</p>
+	<fieldset class="intake-question">
+		<!-- The station's own header already says it: spoken, not drawn twice. -->
+		<legend class="sr-only">{T('voiceType.heading')}</legend>
+		<p class="intake-hint">{T('voiceType.hint')}</p>
 		{#each TIER1 as id (id)}
-			<label class="vt-option">
+			<label class="intake-option">
 				<input
 					type="radio"
 					name="voice-type"
@@ -81,17 +82,17 @@
 		<div class="vt-note" aria-live="polite">
 		</div>
 		{#if tier1}
-			<button type="button" class="vt-clear" onclick={() => onchange(withTier1(choice(), undefined))}>
+			<button type="button" class="intake-clear" onclick={() => onchange(withTier1(choice(), undefined))}>
 				{T('voiceIntake.clear')}
 			</button>
 		{/if}
 	</fieldset>
 
 	{#if tier1}
-		<fieldset class="vt-question" aria-label={notSure ? T('voiceType.other') : undefined}>
-			{#if !notSure}<legend class="vt-legend">{T('voiceType.more')}</legend>{/if}
+		<fieldset class="intake-question" aria-label={notSure ? T('voiceType.other') : undefined}>
+			{#if !notSure}<legend class="intake-legend">{T('voiceType.more')}</legend>{/if}
 			{#each specifics as id (id)}
-				<label class="vt-option">
+				<label class="intake-option">
 					<input
 						type="radio"
 						name="voice-type-specific"
@@ -102,7 +103,7 @@
 					<span>{T(`voiceType.specific.${id}`)}</span>
 				</label>
 			{/each}
-			<label class="vt-option">
+			<label class="intake-option">
 				<input
 					type="radio"
 					name="voice-type-specific"
@@ -121,7 +122,7 @@
 				use:settle={{ onsettle: otherFlag.show }}
 			/><SavedNote shown={otherSaved} {language} />
 			{#if value.voiceTypeSpecific !== undefined}
-				<button type="button" class="vt-clear" onclick={() => setSpecific(undefined)}>
+				<button type="button" class="intake-clear" onclick={() => setSpecific(undefined)}>
 					{T('voiceIntake.clear')}
 				</button>
 			{/if}
@@ -130,92 +131,35 @@
 </div>
 
 <style>
-	/* `IntakeScale.svelte`'s recipes (its `.intake-option` is `.vt-option` here),
-	   so the group reads as part of the VOICE pane's stations beside it
-	   (`DescribeVoice.svelte`, `InsightsShares.svelte`). */
 	.voice-type {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
+		gap: 1rem;
 		text-align: left;
 	}
 
-	.vt-question {
-		margin: 0;
-		padding: 0;
-		border: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-	}
-
-	/* The group heading, the same recipe as `DescribeVoice.svelte`'s `.dv-heading`. */
-	.vt-legend {
-		padding: 0 0 0.35rem;
-		font-family: var(--font-sans);
-		font-size: 0.65rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		color: var(--ink-tertiary);
-		font-weight: 600;
-	}
-
-	.vt-hint {
-		margin: 0 0 0.25rem;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
-		color: var(--ink-tertiary);
-		line-height: 1.4;
+	.intake-hint {
+		margin-bottom: 0.25rem;
 	}
 
 	/* The live region stays in the page so the announcement pattern holds, but while it is empty it must not cost a flex gap. */
 	.vt-note:empty {
-		margin-top: -0.3rem;
+		margin-top: -0.25rem;
 	}
-	.vt-option {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.5rem;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
-		line-height: 1.35;
-		color: var(--ink-secondary);
-		cursor: pointer;
-	}
-
-	.vt-option input {
-		margin: 0.15rem 0 0;
-		flex-shrink: 0;
-	}
-
 	/* The voice-name field's recipe (`ProfileSwitcher.svelte`, `.ps-input`). */
 	.vt-text {
-		margin: 0 0 0 1.4rem;
+		margin: 0 0 0 1.5rem;
 		max-width: 16rem;
 		font-family: inherit;
-		font-size: 0.8125rem;
-		padding: 0.375rem 0.625rem;
+		font-size: var(--text-2);
+		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--stone-300);
-		border-radius: 0.5rem;
+		border-radius: 6px;
 		color: var(--ink-primary);
-		background: #ffffff;
+		background: var(--control-surface);
 	}
 	.vt-text:focus {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--rose-jewel);
 		outline-offset: 1px;
-	}
-
-	.vt-clear {
-		align-self: flex-start;
-		margin: 0.1rem 0 0 1.4rem;
-		padding: 0;
-		border: 0;
-		background: none;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.75rem;
-		color: var(--ink-tertiary);
-		text-decoration: underline;
-		text-underline-offset: 2px;
-		cursor: pointer;
 	}
 </style>

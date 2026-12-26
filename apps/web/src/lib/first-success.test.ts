@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { t } from './i18n';
 import { readFileSync } from 'node:fs';
 import { FIRST_SUCCESS_KEY, pastFirstSuccess, plainLabel, recordFirstSuccess } from './first-success';
 
@@ -26,9 +27,9 @@ describe('the first success (lane 148 fix 3)', () => {
 		expect(src).toContain('delay = 6000;');
 		expect(src).toContain('delay = 8000;');
 		expect(src).not.toMatch(/setTimeout\(\(\) => \{ visible = true; \}, \d+\)/);
-		expect(src).toContain('{#if phone}<p class="install-body">{t.phone_reason}</p>{/if}');
-		expect(src).toContain("phone_reason: 'It helps keep your songs and your voice profile on this phone.'");
-		expect(src).toContain("phone_reason: 'Cela aide à garder vos chants et votre profil vocal sur ce téléphone.'");
-		expect(src).toContain('aria-label={plainLabel(isIos ? t.ios_heading : t.heading)}');
+		expect(src).toContain(`{#if phone}<p class="install-body">{T('install.phoneReason')}</p>{/if}`);
+		expect(t('install.phoneReason', 'en')).toBe('It helps keep your songs and your voice profile on this phone.');
+		expect(t('install.phoneReason', 'fr')).toBe('Cela aide à garder vos chants et votre profil vocal sur ce téléphone.');
+		expect(src).toContain(`aria-label={plainLabel(T(isIos ? 'install.iosHeading' : 'install.heading'))}`);
 	});
 });

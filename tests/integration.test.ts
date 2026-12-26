@@ -22,16 +22,14 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import {
   transcribeWord,
   applyNotationPreferences,
-  setStressDictionary,
-  setSingerSupplement,
 } from '@ilya/phonology';
 import type { NotationPreferences, TranscriptionResult } from '@ilya/phonology';
 
 // @ilya/dictionary
 import {
   formatGlossForDisplay,
-  setGlossDictionary,
   CURATED_GLOSSES,
+  setDictionary, setSingerSupplement,
 } from '@ilya/dictionary';
 
 // @ilya/blurb
@@ -153,16 +151,14 @@ const TEST_BLURB_DATA: BlurbData = {
 
 describe('Integration Smoke Test', () => {
   beforeAll(() => {
-    setStressDictionary(TEST_DICTIONARY);
+    setDictionary(TEST_DICTIONARY);
     setSingerSupplement(TEST_SUPPLEMENT);
-    setGlossDictionary(TEST_DICTIONARY);
     setBlurbData(TEST_BLURB_DATA);
   });
 
   afterAll(() => {
-    setStressDictionary({});
+    setDictionary({});
     setSingerSupplement({});
-    setGlossDictionary({});
     setBlurbData({ identities: {}, processes: {} });
   });
 

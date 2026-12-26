@@ -14,7 +14,7 @@
 
 	let { language }: { language: Language } = $props();
 
-	const SG = '#45693C', LV = '#6C4D8C', RS = '#7C4E59';
+	const SG = 'var(--sage-jewel)', LV = 'var(--lavender-jewel)', RS = 'var(--rose-jewel)';
 	const LEGEND = {
 		en: {
 			text: 'Text',
@@ -64,8 +64,8 @@
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={RS} /></svg><span>{L.voice}</span></li>
 	</ul>
 	<ul>
-			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#ECF0EA" stroke="#7D9D76" stroke-width="2.2" /></svg><span>{@html L.outline}</span></li>
-			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#F1EDF5" stroke="#9F85BC" stroke-width="2.2" stroke-dasharray="4 3" /></svg><span>{@html L.dashed}</span></li>
+			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="var(--sage-wash)" stroke="var(--sage)" stroke-width="2.2" /></svg><span>{@html L.outline}</span></li>
+			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="var(--lavender-wash)" stroke="var(--lavender)" stroke-width="2.2" stroke-dasharray="4 3" /></svg><span>{@html L.dashed}</span></li>
 	</ul>
 </div>
 
@@ -98,16 +98,16 @@
 		align-items: start;
 		/* lines up with the drawing's beige panel, which sits 20/960 in from each side */
 		margin: 0 2.0833% 2rem;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 	}
 	.hiw-key ul {
 		list-style: none;
 		padding: 0;
-		margin: 0 0 0.9rem;
+		margin: 0 0 1rem;
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 0.45rem;
+		gap: 0.5rem;
 	}
 	@media (max-width: 40rem) {
 		.hiw-key {

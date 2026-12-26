@@ -1,9 +1,9 @@
 /** The word card groups its letters by syllable: the т of ничто stands with -то and the н of конечно with -но (`pair-syllables.ts`). */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => loadWholeDictionary());
 
 /** The card's letters, a bar between syllables. */
 function card(text: string): string {

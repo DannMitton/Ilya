@@ -11,10 +11,11 @@
  *  4. the flag of Canada sits between two strings: the board's Canada paragraph is `welcome.madeIn`, the flag, a hard break, and `welcome.licenceShort`, and the
  *     flag and the break are the component's markup, not a string;
  *  5. the caution is two keys where the board has one paragraph: `welcome.lead`, the board's hard break, and `welcome.caution`.
- *  6. the English credit's apostrophe in "Grayson’s" is U+2019 where the board has a straight one (lane 171, Dann's yes relayed 2026-12-20 04:40 UTC);
+ *  6. the English credit's apostrophe in "Grayson’s" is U+2019 where the board has a straight one (Dann's yes relayed 2026-12-20 04:40 UTC);
  *     the board stays the file its md5 names.
- * The sheet's foot is set ragged right since lane 171; the boards' `text-align: justify` is styling, read here only to find the paragraphs.
+ * The sheet's foot is set ragged right; the boards' `text-align: justify` is styling, read here only to find the paragraphs.
  * The pill's word is an autonym and is compared against `languageSwitch`, not against `t()`.
+ * Reads `GuideContent.svelte` as text too.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -135,7 +136,7 @@ describe('the key set', () => {
 
 describe('the 83-word paragraph moved to the Guide, whole, in both languages (brief section 4; Dann 2026-12-03 21:38)', () => {
 	const guide = readFileSync(new URL('./components/Reading/GuideContent.svelte', import.meta.url), 'utf8');
-	// The text as `welcome.body` held it, taken from `i18n.ts` at commit e014a259 before it was removed.
+	// The text of `welcome.body`, written out here.
 	const EN =
 		'<em>Ilya</em> bundles a live IPA transcription engine, an onboard Russian dictionary with English and French glosses, optical music recognition (OMR) that reads scores by machine, and an acoustic module that estimates your resonances using the microphone in your own device. Any of these steps can go wrong. So treat what <em>Ilya</em> shares as an early consultation within a much longer process of studying your song or aria, and <strong>confirm anything <em>Ilya</em> tells you with your teacher or coach before you rely on it.</strong>';
 	const FR =

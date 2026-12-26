@@ -1,21 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { F1R } from '../engine/envelope';
+import { F2R } from '../engine/extract';
 import { computeZones } from './zones';
 import {
-	BOZEMAN_FR2_HZ, EXTRACTOR_FR1_HZ, EXTRACTOR_FR2_HZ, ZOOM_MAX, ZOOM_MIN,
+	BOZEMAN_FR2_HZ, EXTRACTOR_FR1_HZ, EXTRACTOR_FR2_HZ, READING_FR1_HZ, READING_FR2_HZ, ZOOM_MAX, ZOOM_MIN,
 	ease, fullView, gridTicks, hull, mixView, project, zoomFactor, zoomTarget, type View
 } from './geometry';
 
 const L = Math.log;
 
 describe('the extractor ranges are the extractor’s', () => {
-	it('reads extract.ts line 9 and fails if the two numbers drift', () => {
-		const src = readFileSync(join(__dirname, '../engine/extract.ts'), 'utf8');
-		const m = src.match(/const F1R: \[number, number\] = \[(\d+), (\d+)\], F2R: \[number, number\] = \[(\d+), (\d+)\]/);
-		expect(m, 'extract.ts no longer declares F1R and F2R in this shape').not.toBeNull();
-		expect([+m![1], +m![2]]).toEqual([EXTRACTOR_FR1_HZ.low, EXTRACTOR_FR1_HZ.high]);
-		expect([+m![3], +m![4]]).toEqual([EXTRACTOR_FR2_HZ.low, EXTRACTOR_FR2_HZ.high]);
+	it('fails if the two pairs of numbers drift', () => {
+		expect(F1R).toEqual([EXTRACTOR_FR1_HZ.low, EXTRACTOR_FR1_HZ.high]);
+		expect(F2R).toEqual([EXTRACTOR_FR2_HZ.low, EXTRACTOR_FR2_HZ.high]);
 	});
 	it('Bozeman’s F5 and D7 are the equal-tempered frequencies', () => {
 		expect(BOZEMAN_FR2_HZ.low).toBeCloseTo(440 * Math.pow(2, (77 - 69) / 12), 1); // F5 is MIDI 77
@@ -48,16 +45,24 @@ describe('the full view', () => {
 		expect(L(180)).toBeGreaterThanOrEqual(v.v0);
 	});
 
-	it('never goes beyond the extractor’s search range, however far a point lies', () => {
-		const v = fullView([], [{ f1: 5000, f2: 9000 }, { f1: 20, f2: 100 }]);
-		expect(v.u0).toBeLessThanOrEqual(L(EXTRACTOR_FR2_HZ.high) + 1e-12);
-		expect(v.u1).toBeGreaterThanOrEqual(L(EXTRACTOR_FR2_HZ.low) - 1e-12);
-		expect(v.v0).toBeGreaterThanOrEqual(L(EXTRACTOR_FR1_HZ.low) - 1e-12);
-		expect(v.v1).toBeLessThanOrEqual(L(EXTRACTOR_FR1_HZ.high) + 1e-12);
+	it('lets out an edge for a reading past the usual limits, and never beyond what a picker can read', () => {
+		// N.204 unit i, D2: the path picker read a 3,100 Hz resonance as 3,096 Hz, and the [i] dot stood off the left edge.
+		const { zones, placeholders } = computeZones({}, 'soprano');
+		const i = { f1: 269, f2: 3096 };
+		const full = fullView(zones, [...placeholders, i]);
+		const zone = zones.find((z) => z.vowel === 'i') ?? zones[0];
+		for (const v of [full, zoomTarget(full, zone, [i])]) {
+			const at = project(v, 484, 400, i.f1, i.f2);
+			expect(at.x).toBeGreaterThan(6); // the dot's own radius
+			expect(at.x).toBeLessThan(484);
+		}
+		const far = fullView([], [{ f1: 5000, f2: 9000 }, { f1: 20, f2: 100 }]);
+		expect([far.u0, far.u1]).toEqual([L(READING_FR2_HZ.high), L(READING_FR2_HZ.low)]);
+		expect([far.v0, far.v1]).toEqual([L(READING_FR1_HZ.low), L(READING_FR1_HZ.high)]);
 	});
 
 	it('holds fR2 to Bozeman’s F5 to D7 where the data lie inside it, and lets data outside it through', () => {
-		// Lane 106: rewritten with one zone in view, since with none the view is the floor (the test below). The zone is the bass [ɑ]'s, well inside F5 to D7.
+		// Rewritten with one zone in view, since with none the view is the floor (the test below). The zone is the bass [ɑ]'s, well inside F5 to D7.
 		const zone = computeZones({}, 'bass').zones.filter((z) => z.vowel === 'ɑ');
 		const inside = fullView(zone, [{ f1: 300, f2: 800 }, { f1: 600, f2: 1500 }]);
 		expect(inside.u1).toBeGreaterThanOrEqual(L(BOZEMAN_FR2_HZ.low) - 1e-12);

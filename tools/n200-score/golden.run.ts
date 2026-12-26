@@ -28,7 +28,7 @@ export function goldenRows(pickers: Picker[] = ['shipped', 'open']) {
 	for (const t of takes(PRIMARY)) {
 		const row: Record<string, unknown> = { idx: t.cell.idx, k: t.k, type: t.cell.type, vowel: t.cell.vowel };
 		for (const p of pickers) {
-			const o = runCapture(t.y, 48000, t.cell.vowel, undefined, undefined, p);
+			const o = runCapture(t.y, 48000, t.cell.vowel, undefined, p);
 			row[p] = o.outcome === 'reading'
 				? { outcome: 'reading', f1: r1(o.formant.f1), f2: r1(o.formant.f2), confidence: o.formant.confidence, reading: o.formant.reading, f2Quality: o.formant.f2Quality, picker: o.formant.picker ?? null }
 				: { outcome: o.outcome, ...(o.outcome === 'error' ? { code: o.error.code } : { failed: o.failed }) };

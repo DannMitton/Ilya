@@ -1,27 +1,27 @@
 /**
- * Lane 66, Step 5: every sung reading counts, as a kept reading counts. The "Done when" sentence of the brief
+ * Every sung reading counts, as a kept reading counts. The "Done when" sentence of the brief
  * (`docs/sessions/brief-code-lane66-follow-ups_r3_2026-11-17.md`): for a reading judged outside and not kept, MELODY, INSIGHTS, the VOICE pane, and the chart give
  * exactly what they give for the same reading kept. The only things that tell the two apart are the summary's note and the "Beyond Ilya's reference values" mark.
- * The ruling: Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1273`.
+ * The ruling: Dann 2026-11-13, `docs/memory/PRODUCT.md`.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 import { VOWELS } from '$lib/voice/engine/types';
 import { resolveVowelValues } from '$lib/voice/engine/resolve-values';
 import { checkPlausibility, keepReading } from '$lib/voice/engine/plausibility';
 import { computeZones } from '$lib/voice/chart/zones';
-import { finishEarlyState } from '$lib/voice/chart/finish-early';
+import { finishEarlyState } from '$lib/voice/finish-early';
 import { summaryRows } from '$lib/voice/chart/readings';
 import { usableReadingCount } from '$lib/voice/profileStore';
 import { isSung } from '$lib/voice/engine/sung';
 import { buildVoiceProfileSnapshot } from './analyze-score-adapter';
 import { SETS, TYPES, f, pick } from './adapter-grid';
+import { sourceFiles, withoutComments } from '../source-files.support';
 
 type Profile = Partial<Record<Vowel, CalibratedFormant>>;
 const clone = (p: Profile): Profile => JSON.parse(JSON.stringify(p));
-/** The vowels a profile has beyond the union window (no type): the readings the guard would judge implausible. They count like any other (lane 66); only the guard's verdict, stored beside them, tells them apart. */
+/** The vowels a profile has beyond the union window (no type): the readings the guard would judge implausible. They count like any other; only the guard's verdict, stored beside them, tells them apart. */
 const outsideOf = (p: Profile): Vowel[] => VOWELS.filter((v) => !!p[v] && isSung(p[v]) && checkPlausibility(p[v]!.f1, v).plausibility === 'implausible' && !p[v]!.plausibilityOverride);
 /** The same profile with those readings kept, as the singer's Keep leaves them. */
 const keptTwin = (p: Profile, vowels: readonly Vowel[]): Profile => {
@@ -74,7 +74,7 @@ describe('every sung reading counts: the adapter golden\'s grid', () => {
 	});
 });
 
-// Lane 162 (Dann 2026-12-16 18:43 UTC) retired the summary's notes (`SummaryNotes.svelte`, `voice/outside.ts`): an unclear take is never stored, and a
+// (Dann 2026-12-16 18:43 UTC) retired the summary's notes (`SummaryNotes.svelte`, `voice/outside.ts`): an unclear take is never stored, and a
 // take outside any adult voice is set aside at the take. What stays true: a stored reading far beyond the reference values counts exactly as the same reading kept.
 describe('a stored reading beyond the reference values counts as the same reading kept (lane 66, Step 5)', () => {
 	const six = pick(['e', 'ɛ', 'a', 'ɑ', 'o', 'u']);
@@ -101,7 +101,7 @@ describe('one test of "sung"', () => {
 		expect(isSung(undefined)).toBe(false);
 	});
 	it('the count the pane and its doors read, the values INSIGHTS and MELODY read, and the chart all use it: a take that placed no first resonance is counted by none', () => {
-		// Lane 162: with [i] placing no first resonance only six core vowels are sung, so the profile is not yet hers and nothing recorded is used.
+		// With [i] placing no first resonance only six core vowels are sung, so the profile is not yet hers and nothing recorded is used.
 		const p: Profile = pick(['e', 'ɛ', 'a', 'ɑ', 'o', 'u'], { i: { ...f(0, 1700) } });
 		expect(usableReadingCount(p)).toBe(6);
 		expect(resolveVowelValues(p, 'bass', { placeholders: 'always' }).fR1Source.i).not.toBe('sung');
@@ -110,12 +110,8 @@ describe('one test of "sung"', () => {
 		expect(finishEarlyState(p, 'bass').remaining).toContain('i');
 	});
 	it('no source file but the predicate tests the verdict to decide use: `isUsable` is gone, and so is the `implausible` list', () => {
-		const files: string[] = [];
-		const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) { if (n !== 'node_modules') walk(p); } else if (/\.(ts|svelte)$/.test(n) && !/\.test\.ts$/.test(n)) files.push(p); } };
-		walk(join(__dirname, '..'));
-		walk(join(__dirname, '../../routes'));
-		for (const p of files) {
-			const src = readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+		for (const p of sourceFiles()) {
+			const src = withoutComments(readFileSync(p, 'utf8'));
 			expect(src, p).not.toMatch(/\bisUsable\b/);
 			expect(src, p).not.toMatch(/reason:\s*'implausible'/);
 		}

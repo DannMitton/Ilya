@@ -9,19 +9,18 @@ import type { CalibratedFormant, Vowel } from './engine/types';
 import { VOWELS } from './engine/types';
 import { StubCaptureSession } from './engine/stub';
 import VowelCapture from './VowelCapture.svelte';
+import { capturedReading } from './captured-reading.support';
 
-const f = (f1: number, f2?: number): CalibratedFormant =>
-	({ f1, ...(f2 === undefined ? {} : { f2 }), confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
 const BASS: Record<Vowel, CalibratedFormant> = {
-	i: f(296, 1705), e: f(381, 1532), ɪ: f(393, 1600), ɨ: f(404, 1100), ɛ: f(577, 1311),
-	a: f(711, 1113), ɑ: f(617, 1013), ʌ: f(616, 1167), o: f(489, 826), u: f(346, 804)
+	i: capturedReading(296, 1705), e: capturedReading(381, 1532), ɪ: capturedReading(393, 1600), ɨ: capturedReading(404, 1100), ɛ: capturedReading(577, 1311),
+	a: capturedReading(711, 1113), ɑ: capturedReading(617, 1013), ʌ: capturedReading(616, 1167), o: capturedReading(489, 826), u: capturedReading(346, 804)
 };
 const pick = (...vs: Vowel[]) => Object.fromEntries(vs.map((v) => [v, BASS[v]])) as Partial<Record<Vowel, CalibratedFormant>>;
 const html = (props: Record<string, unknown> = {}) =>
 	drawn(render(VowelCapture, {
 		props: {
 			session: new StubCaptureSession(), language: 'en', voiceType: 'bass', profile: {}, startVowel: 'i',
-			onCaptured: () => {}, onReturn: () => {}, onClearAll: () => {}, ...props
+			visit: { open: false, sync() {}, resume() {}, destroy() {} }, onCaptured: () => {}, onReturn: () => {}, onClearAll: () => {}, ...props
 		} as never
 	}).body).replace(/&#39;/g, "'");
 const text = (h: string) => h.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
@@ -43,7 +42,7 @@ describe('the screen at rest', () => {
 			'cardinal-i, recorded', 'close-e, recorded', 'smallcaps-i, not yet recorded', 'velar-i, not yet recorded', 'open-e, not yet recorded, selected',
 			'bright-a, not yet recorded', 'dark-a, not yet recorded', 'turned-v, not yet recorded', 'Russian-o, not yet recorded', 'cardinal-u, not yet recorded'
 		]);
-		// Lane 162 (A14): once personal, a hollow dot is a synthetic value.
+		// Once personal, a hollow dot is a synthetic value.
 		expect(buttons(html({ profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'), startVowel: 'i' })).filter((l) => l.includes('synthetic value'))).toEqual(['smallcaps-i, synthetic value', 'velar-i, synthetic value', 'turned-v, synthetic value']);
 		expect(VOWELS).toHaveLength(10);
 	});
@@ -85,7 +84,7 @@ describe('the screen at rest', () => {
 		expect(text(h)).toContain('296 Hz');
 		expect(text(h)).toContain('1705 Hz');
 		expect(h).toContain('aria-label="f R 1"');
-		expect(html({ profile: { e: f(381) }, startVowel: 'e' })).toContain('Try again');
+		expect(html({ profile: { e: capturedReading(381) }, startVowel: 'e' })).toContain('Try again');
 		// An unsung selection shows no numbers.
 		expect(text(html({ profile: pick('i'), startVowel: 'e' }))).not.toContain('381 Hz');
 	});
@@ -148,7 +147,7 @@ describe('the screen at rest', () => {
 
 	it('speaks the vowel by its name in the live region and shows the bracketed symbol to the eye', () => {
 		const h = html({ profile: pick('i') , startVowel: 'e' });
-		expect(h).toMatch(/class="visually-hidden[^"]*"[^>]*role="status"[^>]*>Ready for the close-e vowel\./);
+		expect(h).toMatch(/class="sr-only[^"]*"[^>]*role="status"[^>]*>Ready for the close-e vowel\./);
 		expect(h).toMatch(/class="cue[^"]*"[^>]*aria-hidden="true"[^>]*>Ready for \[e\]\./);
 	});
 
@@ -158,7 +157,7 @@ describe('the screen at rest', () => {
 
 	it('renders for every voice type and none, and in French, every string French and none missing', () => {
 		for (const voiceType of [undefined, 'soprano', 'contralto', 'countertenor', 'bass-baritone', 'not-sure']) expect(buttons(html({ voiceType }))).toHaveLength(10);
-		// Lane 106, item 1b: with no zone drawn, an unsung vowel's button names the vowel only, never "placeholder"; a declared type's still says it.
+		// With no zone drawn, an unsung vowel's button names the vowel only, never "placeholder"; a declared type's still says it.
 		for (const voiceType of [undefined, 'not-sure', 'castrato']) {
 			const labels = buttons(html({ voiceType, profile: pick('i') }));
 			expect(labels[0], String(voiceType)).toBe('cardinal-i, recorded, selected');
@@ -230,12 +229,12 @@ describe('the readings list (readings brief, Step 1)', () => {
 	});
 
 	it('says “Try again” for a sung reading with no usable fR2, and never for a placeholder; a stored 0 never prints “0 Hz”', () => {
-		const h = html({ profile: { e: f(381), u: f(346, 0) } });
+		const h = html({ profile: { e: capturedReading(381), u: capturedReading(346, 0) } });
 		const row = (v: string) => h.match(new RegExp(`<tr[^>]*data-row="${v}"[\\s\\S]*?</tr>`))![0];
 		expect(row('e')).toContain('Try again');
 		expect(row('u')).toContain('Try again');
 		expect(text(row('u'))).not.toContain('0 Hz Try');
-		// Lane 162: during intake an unrecorded vowel has no row; once personal, a synthetic row never says "Try again".
+		// During intake an unrecorded vowel has no row; once personal, a synthetic row never says "Try again".
 		expect(h).not.toContain('data-row="i"');
 		const seven = html({ profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u') });
 		expect(seven.match(/<tr[^>]*data-row="ɨ"[\s\S]*?<\/tr>/)![0]).not.toContain('Try again');
@@ -243,7 +242,7 @@ describe('the readings list (readings brief, Step 1)', () => {
 	});
 
 	it('does the same with no declared type, and in French', () => {
-		// Lane 106, item 1b: no type draws no placeholder, so the list holds the recorded vowels only.
+		// No type draws no placeholder, so the list holds the recorded vowels only.
 		const none = html({ voiceType: undefined, profile: pick('i') });
 		expect(rowsOf(none)).toEqual([['i', 'sung']]);
 		const fr = html({ language: 'fr', profile: pick('i') });
@@ -275,7 +274,7 @@ describe('lane 106: a voice with no zone (no type, "Not sure", an unknown id)', 
 	});
 
 	it('a sung reading with no fR2 and no zone draws as a short bar on the frame, never at fR2 = 1 Hz', () => {
-		const h = html({ voiceType: undefined, profile: { i: f(296) }, startVowel: 'i' });
+		const h = html({ voiceType: undefined, profile: { i: capturedReading(296) }, startVowel: 'i' });
 		const bar = h.match(/<line class="bar[^"]*" x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)"/);
 		expect(bar).not.toBeNull();
 		const [x1, x2] = [Number(bar![1]), Number(bar![3])];

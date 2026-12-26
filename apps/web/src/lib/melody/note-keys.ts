@@ -1,41 +1,34 @@
 /**
- * note-keys.ts: MELODY's notes from the keyboard (freeze scope review, must-fix 6, 2026-12-14; WCAG pass of
- * 2026-11-22, barriers 1 and 2, `docs/sessions/report-sonnet-wcag-pass_r1_2026-11-22.md`).
- *
- * The notes are `data-hit` rectangles inside an SVG the pane injects as a string, so they answered a mouse
- * click only, and a keyboard user could never open the Loupe. This module makes them one composite widget
- * with a roving tabindex, the pattern the app's tablists already use:
+ * MELODY's notes from the keyboard. The notes are `data-hit` rectangles inside an SVG the pane injects as a string. This
+ * module makes them one composite widget with a roving tabindex, the pattern the app's tablists use:
  *
  * - Tab reaches the score once, on the first note or the note last moved to, and leaves it on the next Tab.
  * - ArrowRight and ArrowLeft move between notes, Home and End to the first and last. Each note is a
- *   `role="button"` named by its bar and its pitch, in ratified words (`loupe.measureTagShort`,
- *   `spokenPitchLabel`, `loupe.rest`).
+ *   `role="button"` named by its bar and its pitch (`loupe.measureTagShort`, `spokenPitchLabel`, `loupe.rest`).
  * - Enter or Space takes the note and opens the Loupe, as a tap does, and focus moves into the Loupe.
  * - When the Loupe closes, Escape included, focus comes back to the note the Loupe last held.
- * - A screen reader's press (a click with no pointer, lane 178) counts as Enter.
+ * - A screen reader's press (a click with no pointer) counts as Enter.
  *
  * ArrowUp and ArrowDown are not claimed: with a note taken they change its pitch (`correction-keys.ts`),
  * and they must keep doing that wherever focus stands. ArrowLeft and ArrowRight on a focused note stop
  * here, so they move focus and not the Loupe's cursor.
- *
- * Strings and plain DOM, no state of its own beyond the note to return to, so `MarkupPane.svelte` and the page stay
- * under their line ceilings (`scripts/ratchets.json`).
  */
 
-import type { ParsedScore } from '@ilya/score-parser';
+import { barNumberOf, versePlaceOf, type ParsedScore } from '@ilya/score-parser';
+import { fillMarks } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
 import { spokenPitchLabel } from '$lib/voice/note-picker';
 import { sayIpa } from '$lib/spoken-ipa.js';
 
 /** The selector for a note's rectangle on a MELODY page. A later pass's copy (`data-verse-hit`) picks its source note, so it is left to the pointer. */
-export const NOTE_HIT = '.score-page [data-hit]';
+const NOTE_HIT = '.score-page :is([data-hit], [data-verse-hit])'; // a later verse's note is a note too (strophic lane B)
 
 export interface NoteKeysDeps {
 	/** Takes the note; `open` asks the page to raise the Loupe on it. */
 	pick: (id: string, open: boolean) => void;
 }
 
-const idOf = (el: Element) => el.getAttribute('data-hit') ?? '';
+const idOf = (el: Element) => el.getAttribute('data-hit') ?? el.getAttribute('data-verse-hit') ?? '';
 
 /**
  * Each note's accessible name, by id: its bar, in a later pass its verse, and its pitch, or Rest. `score` is
@@ -44,9 +37,9 @@ const idOf = (el: Element) => el.getAttribute('data-hit') ?? '';
 export function noteNames(score: ParsedScore | null, language: Language): Map<string, string> {
 	const names = new Map<string, string>();
 	for (const ev of score?.vocalLine ?? []) {
-		const bar = t('loupe.measureTagShort', language).replace('%m', score!.measures[ev.measureIndex]?.number ?? String(ev.measureIndex + 1));
-		const verse = /~v(\d+)/.exec(ev.id);
-		const where = verse ? t('markup.verseTag', language).replace('%m', bar).replace('%v', verse[1]) : bar;
+		const bar = fillMarks(t('loupe.measureTagShort', language), { m: barNumberOf(score, ev.measureIndex) });
+		const verse = versePlaceOf(ev.id);
+		const where = verse ? fillMarks(t('markup.verseTag', language), { m: bar, v: verse }) : bar;
 		names.set(ev.id, `${where}, ${ev.pitch ? spokenPitchLabel(ev.pitch, language) : t('loupe.rest', language)}`);
 	}
 	return names;
@@ -62,7 +55,7 @@ const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
  */
 export function seatNotes(svg: string, names: ReadonlyMap<string, string>, firstPage: boolean, language: Language): string {
 	let first = firstPage;
-	return sayUnderlay(hideGlyphs(svg), language).replace(/<rect data-hit="([^"]+)"/g, (whole, id: string) => {
+	return sayUnderlay(hideGlyphs(svg), language).replace(/<rect\b[^>]*?\sdata-(?:verse-)?hit="([^"]+)"/g, (whole, id: string) => {
 		const name = names.get(id.replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
 		if (!name) return whole;
 		const stop = first ? '0' : '-1';
@@ -77,7 +70,7 @@ const CYRILLIC = /[\u0400-\u04FF]/;
 const GLYPH = /[\uE000-\uF8FF]|&#x[Ee][0-9A-Fa-f]{3};|&#x[Ff][0-8][0-9A-Fa-f]{2};/;
 
 /**
- * Lane 172 (screen-reader pass): a `<text>` that draws only notation glyphs (clefs, noteheads, flags, rests,
+ * A `<text>` that draws only notation glyphs (clefs, noteheads, flags, rests,
  * accidentals) is hidden from assistive technology. A screen reader has nothing to say for a private-use
  * code point, so it read blanks or "unknown" between the named notes. Lyrics and bar numbers stay readable.
  */
@@ -85,13 +78,13 @@ export function hideGlyphs(svg: string): string {
 	return svg.replace(/<text(?![^>]*aria-hidden)([^>]*)>([^<]*)<\/text>/g, (whole, attrs: string, body: string) => {
 		const glyphsOnly = body.trim() !== '' && [...body.replace(/&#[^;]+;/g, (e) => (GLYPH.test(e) ? '' : e))].every((c) => GLYPH.test(c) || /\s/.test(c));
 		if (glyphsOnly) return `<text aria-hidden="true"${attrs}>${body}</text>`;
-		// Lane 192: a sung syllable is Russian, so a screen reader changes voice for it.
+		// A sung syllable is Russian, so a screen reader changes voice for it.
 		return CYRILLIC.test(body) && !/\slang=/.test(attrs) ? `<text lang="ru"${attrs}>${body}</text>` : whole;
 	});
 }
 
 /**
- * Lane 215: a syllable's IPA under its note is said in words. SVG text takes no generated content, so here the words are the
+ * A syllable's IPA under its note is said in words. SVG text takes no generated content, so here the words are the
  * text's own label, and `role="img"` lets the label stand in place of the symbols.
  */
 function sayUnderlay(svg: string, language: Language): string {
@@ -121,7 +114,7 @@ function focusLoupe(tries = 6): void {
 export function createNoteKeys(root: HTMLElement, d: NoteKeysDeps) {
 	let returnTo: string | null = null;
 	const onKey = (e: KeyboardEvent) => {
-		const el = (e.target as Element | null)?.closest?.('[data-hit]');
+		const el = (e.target as Element | null)?.closest?.('[data-hit], [data-verse-hit]');
 		if (!el || !root.contains(el) || e.metaKey || e.ctrlKey || e.altKey) return;
 		const hits = [...root.querySelectorAll(NOTE_HIT)].filter((h) => h.hasAttribute('role'));
 		const at = hits.indexOf(el);
@@ -153,13 +146,13 @@ export function createNoteKeys(root: HTMLElement, d: NoteKeysDeps) {
 		e.preventDefault();
 		e.stopPropagation();
 	};
-	/* Lane 178 (Dann's VoiceOver walk, 2026-12-21): VoiceOver presses a note with VO + Space, which arrives as a
+	/* VoiceOver presses a note with VO + Space, which arrives as a
 	   click and never as Enter, so the Loupe opened with no note to come back to and Escape left focus on the window.
 	   A click with no pointer behind it (`detail` 0: a screen reader's press, or a keyboard's) is the keyboard's way
 	   in too: it takes the note, opens the Loupe, and moves focus into it, as Enter does. A pointer's click changes nothing. */
 	const onClick = (e: MouseEvent) => {
 		if (e.detail !== 0) return;
-		const el = (e.target as Element | null)?.closest?.('[data-hit]');
+		const el = (e.target as Element | null)?.closest?.('[data-hit], [data-verse-hit]');
 		if (!el || !root.contains(el) || !el.hasAttribute('role')) return;
 		returnTo = idOf(el);
 		d.pick(returnTo, true);

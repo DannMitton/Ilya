@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { composeBlurb, deriveRule, setBlurbData } from '../src/index';
-import type { TranscriptionLogEntry } from '../src/index';
+import type { TranscriptionLogEntry } from '../src/types';
 
 beforeAll(() => setBlurbData(JSON.parse(readFileSync(fileURLToPath(new URL('../../../data/blurb-composer.json', import.meta.url)), 'utf8'))));
 
@@ -42,7 +42,7 @@ describe('lexical-gk', () => {
 });
 
 /**
- * Lane 144: the г of легч-, мягч- before ч (`lexicalGch`, Grayson 2012 p. 241, the легче rule). Its two sentences are the lane's draft,
+ * The г of легч-, мягч- before ч (`lexicalGch`, Grayson 2012 p. 241, the легче rule). Its two sentences are the lane's draft,
  * brought to Dann for ruling with the lane. WHEN IT FAILS: the Inspector's line for легче or мягче differs from the data file's, or the
  * rule falls back to devoicing.
  */

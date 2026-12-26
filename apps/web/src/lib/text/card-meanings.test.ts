@@ -1,5 +1,5 @@
+import { setDictionary } from '@ilya/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setGlossDictionary } from '@ilya/dictionary';
 import type { DictionaryEntry } from '@ilya/dictionary';
 import { cardReading, dictionaryGloss, type CardWord } from './card-meanings';
 
@@ -9,7 +9,7 @@ const parts = (E: string, gloss: string, lang: 'en' | 'fr' = 'en', over: object 
 	const e = entry({ [lang === 'fr' ? 'F' : 'E']: E, ...over });
 	return cardReading(word(e, gloss), e, lang).parts;
 };
-beforeAll(() => setGlossDictionary({} as never));
+beforeAll(() => setDictionary({} as never));
 
 describe('the meanings of a card', () => {
 	it('месяц: month opens, moon is offered once', () => {

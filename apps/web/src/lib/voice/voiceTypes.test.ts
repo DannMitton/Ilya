@@ -37,7 +37,7 @@ describe('voice type slice A: bucketFor routes every Tier 1 id', () => {
 		['baritone', 'baritone'],
 		['bass-baritone', 'bass'],
 		['bass', 'bass'],
-		['countertenor', 'tenor-mezzo'], // lane 106, item 3: the staff `standInBucket` names
+		['countertenor', 'tenor-mezzo'], // The staff `standInBucket` names
 		['not-sure', 'union']
 	])('%s routes to %s', (id, bucket) => {
 		expect(bucketFor(id)).toBe(bucket);
@@ -148,7 +148,7 @@ describe('voice type slice A: storage', () => {
 	});
 
 	it('keeps an older voice\'s calibration date when a voice type is declared', () => {
-		const v: StoredVoice = { id: 'v', name: 'Dann', createdAt: '', updatedAt: '2026-09-12T10:00:00.000Z', formants: {} };
+		const v: StoredVoice = { id: 'v', name: 'Dann', createdAt: '', updatedAt: '2026-09-12T10:00:00.000Z', formants: { a: { f1: 700 } } as StoredVoice['formants'] };
 		assignToVoice(v, { voiceType: 'bass' });
 		expect(v.calibratedAt).toBe('2026-09-12T10:00:00.000Z');
 		expect(v.updatedAt).not.toBe('2026-09-12T10:00:00.000Z');

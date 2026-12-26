@@ -12,7 +12,7 @@
 	 */
 	import type { KeyChoice } from '@ilya/score-parser';
 	import { t, type Language } from '$lib/i18n';
-	import type { Run } from '$lib/insights/comment-sources';
+	import type { Run } from '$lib/italics';
 	import type { RenderedComment } from '$lib/insights/comment-text';
 	import { richParts, textParts } from '$lib/insights/text-parts';
 	import type { Block } from '$lib/insights/singer-blocks';
@@ -69,13 +69,13 @@
 
 {#snippet prose(text: string)}{#each textParts(text) as part, j (j)}{#if part.ipa}<span class="ipa"><SpokenIpa text={part.text} {language} /></span>{:else if part.acc}<span class="acc">{part.text}</span>{:else}{part.text}{/if}{/each}{/snippet}
 
-<!-- Lane 151: a run with `jump` is "bar 11", a link to the observation it names (`observation-jump.ts`). A span with the link role, not an
+<!-- A run with `jump` is "bar 11", a link to the observation it names (`observation-jump.ts`). A span with the link role, not an
      <a href>: no URL can name the entry (the pane draws it more than once), and print must gain no link. It prints as plain text. -->
 {#snippet runs(list: Run[])}{#each list as r, j (j)}{#if r.jump}<span class="jump-link" role="link" tabindex="0" onclick={(e) => jumpToObservation(e.currentTarget, r.jump!)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToObservation(e.currentTarget, r.jump!); } }}>{@render prose(r.text)}</span>{:else if r.title}<em>{r.text}</em>{:else if r.sub}<sub>{r.text}</sub>{:else}{@render prose(r.text)}{/if}{/each}{/snippet}
 
 {#snippet keyLine(l: { text: string; stop?: KeyChoice })}<p class="forward">{@render rich(l.text)}{#if l.stop && ontry}{' '}<button type="button" class="try-key" onclick={() => ontry?.(l.stop!)}>{T('insights.tryKey')}</button>{/if}</p>{/snippet}
 
-{#snippet heading(text: string | undefined)}{#if text}<p class="section-head" role="heading" aria-level="2">{text}</p>{/if}{/snippet}
+{#snippet heading(text: string | undefined)}{#if text}<p class="section-head sheet-label" role="heading" aria-level="2">{text}</p>{/if}{/snippet}
 
 {#snippet comment(tag: string, c: RenderedComment, teacher: string | undefined, placeholder: string | undefined, extra: Run[] | undefined, dashed: boolean | undefined)}
 	<!-- QUEUE row 69: a comment resting on a placeholder fR1 is ruled dashed. Row 130: its sentence prints once per vowel on the page, so the rule reads its own flag. -->
@@ -86,7 +86,7 @@
 		{#if c.alsoAt}<p class="body also-at">{@render runs(c.alsoAt)}</p>{/if}
 		<!-- The other approaches: a plain second paragraph of the same observation, same type, no label (2026-11-03). -->
 		{#if c.hidden.length}<p class="body other-approaches">{@render runs(c.otherApproaches)}{#each c.hidden as s (s.id)}{' '}{@render runs(s.runs)}{/each}</p>{/if}
-		<!-- Lane 120, item 9: the leap's own fact and question, where it arrives on this note. -->
+		<!-- The leap's own fact and question, where it arrives on this note. -->
 		{#if extra}<p class="body event-extra">{@render runs(extra)}</p>{/if}
 		{#if placeholder}<p class="placeholder-note">{@render prose(placeholder)}</p>{/if}
 		{#if teacher}<p class="teacher">{teacher}</p>{/if}
@@ -124,7 +124,7 @@
 		{@render heading(block.heading)}
 		{@render comment(block.tag, block.comment, block.teacher, block.placeholder, block.extra, block.dashed)}
 	{:else if block.kind === 'event'}
-		<!-- Lane 120: an acoustic-event note, drawn as a comment's body is (the same type and rule), with no tag: it names its own bars. -->
+		<!-- An acoustic-event note, drawn as a comment's body is (the same type and rule), with no tag: it names its own bars. -->
 		{@render heading(block.heading)}
 		<div class="comment event" class:on-placeholder={!!block.dashed} data-placeholder={block.dashed ? 'true' : undefined}>
 			{#each block.paragraphs as para, j (j)}<p class="body">{@render runs(para)}{#if song !== undefined && j === block.paragraphs.length - 1}{' '}<ReportLink subject={{ kind: 'claim', song, place: '', claim: said(...block.paragraphs) }} {language} />{/if}</p>{/each}
@@ -205,7 +205,7 @@
 		{@render heading(block.heading)}
 		<p class:prose={!block.small} class:source-line={block.small}>{@render rich(block.text)}{#if block.link}{' '}<button type="button" class="tempo-link" tabindex={ontempo ? 0 : -1} onclick={() => ontempo?.()}>{block.link}</button>{/if}</p>
 	{:else if block.kind === 'octave'}
-		<OctaveLine {language} shift={block.shift} applied={block.applied} basis={block.basis} ontoggle={onoctave} interactive={!!onoctave} />
+		<OctaveLine {language} shift={block.shift} applied={block.applied} basis={block.basis} part={block.part} ontoggle={onoctave} interactive={!!onoctave} />
 	{:else if block.kind === 'endnote'}
 		{@render heading(block.heading)}
 		{#if block.teacher}<p class="teacher-c">{block.teacher}</p>{/if}
@@ -227,21 +227,16 @@
 		margin: 0;
 	}
 
-	/* `TitleHeader`'s metadata line in rose, as the page's section heads were. */
 	.section-head {
-		font-family: var(--font-sans);
-		font-size: 14px;
-		font-weight: 600;
-		letter-spacing: 1.5px;
+		font-size: var(--text-3);
 		line-height: 1.5;
-		font-variant-caps: all-small-caps;
 		color: var(--rose-ink);
 		margin-bottom: 2px !important;
 	}
 
 	.frame {
 		font-family: var(--font-serif);
-		font-size: 12.5px;
+		font-size: var(--text-2);
 		line-height: 1.5;
 		font-style: italic;
 		color: var(--ink-secondary);
@@ -251,14 +246,14 @@
 	.prose,
 	.body {
 		font-family: var(--font-serif);
-		font-size: 14px;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-primary);
 	}
 	.forward {
 		margin-top: 4px !important;
 		font-family: var(--font-sans);
-		font-size: 13px;
+		font-size: var(--text-2);
 		font-weight: 700;
 		letter-spacing: 0.02em;
 		color: var(--rose-ink);
@@ -267,7 +262,7 @@
 	.teacher {
 		margin-top: 4px !important;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.02em;
 		color: var(--rose-ink);
@@ -275,7 +270,7 @@
 
 	.teacher-c {
 		font-family: var(--font-serif);
-		font-size: 13px;
+		font-size: var(--text-2);
 		line-height: 1.45;
 		font-style: italic;
 		color: var(--ink-secondary);
@@ -286,7 +281,7 @@
 		display: grid;
 		grid-template-columns: 150px 1fr;
 		column-gap: 16px;
-		margin-top: 10px;
+		margin-top: 0.75rem;
 	}
 
 	/* On a narrow page each reason's label stands over its lines. */
@@ -300,35 +295,33 @@
 	}
 
 	.reason-label {
-		padding: 7px 0 6px;
+		padding: 0.5rem 0 0.5rem;
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		font-family: var(--font-sans);
-		font-size: 10.5px;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		line-height: 1.45;
+		font-size: var(--text-2);
+		font-weight: 600;
+		line-height: calc(var(--text-3) * 1.45); /* the lines beside it, so the two share a baseline */
 		color: var(--rose-ink);
 	}
 
 	.reason-lines {
-		padding: 6px 0;
+		padding: 0.5rem 0;
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
 		font-family: var(--font-serif);
-		font-size: 13.5px;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-primary);
 	}
 
 	.tag {
 		font-family: var(--font-sans);
-		font-size: 11px;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.comment {
@@ -340,31 +333,29 @@
 	.remainder,
 	.source-line {
 		font-family: var(--font-serif);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
 
 	.source-line sup {
-		font-size: 0.62em;
+		font-size: 0.62em; /* type: a superscript sits by its text */
 		line-height: 0;
 	}
 
 	.caption {
 		font-family: var(--font-sans);
-		font-size: 10px;
+		font-size: var(--text-2);
 		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.sub-caption {
 		font-family: var(--font-sans);
-		font-size: 10.5px;
+		font-size: var(--text-1);
 		font-weight: 500;
 		letter-spacing: 0.02em;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.ipa {
@@ -377,9 +368,9 @@
 
 	/* A metronome note in the notation face (row 48), the page's own Finale Maestro. */
 	.mus {
-		font-family: 'Finale Maestro', serif;
+		font-family: var(--font-notation);
 		font-style: normal;
-		font-size: 1.15em;
+		font-size: 1.15em; /* type: a music glyph sits by the text it is in */
 		line-height: 1;
 		vertical-align: -0.1em;
 	}
@@ -388,7 +379,7 @@
 	.tempo-link {
 		appearance: none;
 		margin: 0;
-		padding: 0.1rem 0.15rem;
+		padding: 0.125rem 0.125rem;
 		border: 0;
 		background: none;
 		font: inherit;
@@ -401,11 +392,11 @@
 	.tempo-link:focus-visible {
 		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
-		border-radius: 3px;
+		border-radius: 6px;
 	}
 
 	sub {
-		font-size: 0.7em;
+		font-size: 0.7em; /* type: a subscript sits by its symbol */
 	}
 
 	/* ── The cycle dose bar: under, within, above, low to high (Dann 03:42) ── */
@@ -414,7 +405,7 @@
 		gap: 1px;
 		height: 10px;
 		width: 100%;
-		margin-top: 6px;
+		margin-top: 0.5rem;
 	}
 
 	.under {
@@ -453,13 +444,13 @@
 	.comment.on-placeholder {
 		border-left: 1.5px dashed var(--rose-ink);
 		padding-left: 9px;
-		/* The marker hangs in the squircle's padding (measured: the 1.5px border draws as 1px, so 1 + 9 = 10 px) so the comment's text starts where every other block's does, at 123 (lane 81). */
+		/* The marker hangs in the squircle's padding (measured: the 1.5px border draws as 1px, so 1 + 9 = 10 px) so the comment's text starts where every other block's does, at 123. */
 		margin-left: -10px;
 	}
 
 	.placeholder-note {
 		font-family: var(--font-serif);
-		font-size: 13px;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--rose-ink);
 	}
@@ -467,19 +458,19 @@
 	.legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px 18px;
-		margin: 6px 0 0;
+		gap: 4px 1rem;
+		margin: 0.5rem 0 0;
 		padding: 0;
 		list-style: none;
 		font-family: var(--font-sans);
-		font-size: 11px;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 	}
 
 	.legend li {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 	.swatch {
@@ -493,7 +484,7 @@
 	.ring {
 		display: flex;
 		align-items: center;
-		gap: 18px;
+		gap: 1rem;
 		margin: 4px 0;
 	}
 
@@ -517,7 +508,7 @@
 
 	.ring text {
 		font-family: var(--font-sans);
-		font-size: 15px;
+		font-size: var(--text-3);
 		font-weight: 700;
 		fill: var(--ink-primary);
 	}
@@ -526,13 +517,13 @@
 		display: grid;
 		grid-template-columns: 30px 300px 1fr;
 		column-gap: 12px;
-		row-gap: 5px;
+		row-gap: 0.25rem;
 		align-items: center;
 		font-family: var(--font-sans);
 	}
 
 	.vowel {
-		font-size: 13px;
+		font-size: var(--text-2);
 		text-align: right;
 	}
 
@@ -542,7 +533,7 @@
 	}
 
 	.vowel-text {
-		font-size: 10.5px;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 	}
 
@@ -556,20 +547,20 @@
 	.shared-topic,
 	.reading-topic {
 		font-family: var(--font-serif);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
 
 	.reading-topic {
-		padding-left: 18px;
+		padding-left: 1rem;
 	}
 
 	.withheld {
 		margin: 4px 0 0;
-		padding-left: 18px;
+		padding-left: 1rem;
 		font-family: var(--font-serif);
-		font-size: 14px;
+		font-size: var(--text-3);
 	}
 
 	/* ── Controls: never printed ── */
@@ -582,12 +573,12 @@
 
 	.try-key {
 		margin-left: 8px;
-		padding: 1px 10px;
+		padding: 1px 0.75rem;
 		border: 1px solid var(--ink-primary);
 		border-radius: 999px;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--ink-primary);
 	}
@@ -601,7 +592,7 @@
 		font: inherit;
 		cursor: pointer;
 	}
-	/* Lane 151: "bar 11", the pointer's link. No padding or border, so the measured lines and the pages are the same. */
+	/* "bar 11", the pointer's link. No padding or border, so the measured lines and the pages are the same. */
 	.jump-link {
 		color: var(--rose-ink);
 		text-decoration: underline;
@@ -610,13 +601,13 @@
 	.jump-link:focus-visible {
 		outline: 2px solid var(--rose-ink);
 		outline-offset: 2px;
-		border-radius: 3px;
+		border-radius: 6px;
 	}
 	/* The entry it lands on: lit once it arrives, then gone (`FLASH_MS`); a static tint under reduced motion. Layout-neutral: a
 	   background only, no spread, which a cut entry's part would clip. Set from script, so the selector is global. */
 	:global(.insights-container .comment[data-jump-flash]) {
 		background: color-mix(in srgb, var(--rose) 24%, transparent);
-		border-radius: 4px;
+		border-radius: 6px;
 		animation: jump-fade 1.6s ease-in forwards;
 	}
 	:global(.insights-container .comment:focus) {
@@ -625,7 +616,7 @@
 	:global(.insights-container .comment:focus-visible) {
 		outline: 2px solid var(--rose-ink);
 		outline-offset: 3px;
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 	@keyframes jump-fade {
 		0%,
@@ -650,14 +641,14 @@
 		text-decoration: underline;
 	}
 
-	/* Lane 148 fix 4: the empty page's way to VOICE. It opens the VOICE band (`links.voice`), never the takeover, and does not print. */
+	/* The empty page's way to VOICE. It opens the VOICE band (`links.voice`), never the takeover, and does not print. */
 	.voice-door {
 		font: 600 0.85rem var(--font-sans);
 		color: var(--ink-primary);
 		background: var(--rose);
 		border: none;
 		border-radius: 999px;
-		padding: 0.45rem 1.1rem;
+		padding: 0.5rem 1rem;
 		cursor: pointer;
 		position: relative;
 	}
@@ -681,7 +672,7 @@
 	.more summary {
 		cursor: pointer;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		color: var(--rose-ink);
 	}
 
@@ -689,7 +680,7 @@
 	.reveal summary {
 		cursor: pointer;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 	}
 

@@ -15,8 +15,9 @@
  * calls `applyReconstitution`.
  */
 
+import { setDictionary } from '@ilya/dictionary';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, transcribeWord } from '@ilya/phonology';
+import { transcribeWord } from '@ilya/phonology';
 import { applyReconstitution } from './reconstitution';
 
 const STRESS: Record<string, { stress: number; pos?: string; lemma?: string }> = {
@@ -32,8 +33,8 @@ const STRESS: Record<string, { stress: number; pos?: string; lemma?: string }> =
   учился: { stress: 1, pos: 'verb', lemma: 'учиться' },
 };
 
-beforeAll(() => setStressDictionary(STRESS));
-afterAll(() => setStressDictionary({}));
+beforeAll(() => setDictionary(STRESS));
+afterAll(() => setDictionary({}));
 
 /** The engine's reduced IPA and the reconstituted IPA for one word. */
 function both(word: string): { reduced: string; reconstituted: string; log: any[] } {

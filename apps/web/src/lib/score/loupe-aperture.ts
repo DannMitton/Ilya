@@ -1,13 +1,9 @@
 /**
- * THE LOUPE'S APERTURE: where the stored scan page sits inside a fixed window, and how it moves (lane A step 3,
- * `brief-code-loupe-aperture-lane-a_r2_2026-11-29.md`; Dann 2026-11-29 20:27: "The aperture maintains its fixed dimensions as the user
- * navigates and zooms, but the aperture always serves the height of the systems own ink. the user being able to touch-drag (or
- * click-drag) will make up for any slight misalignments.").
- *
- * The whole page is drawn, and the window shows part of it, so a frame that opens imperfectly costs a drag and not the music.
- * Pure: numbers in, numbers out. Every length here is a CSS pixel unless it says it is a scan's.
+ * Where the scan page sits inside its fixed window, and how it moves. The whole page is drawn and the window shows part of it, so a bar found
+ * a little off costs a drag and no music. Lengths are CSS pixels unless they say they are the scan's.
  */
-import type { Placement } from '$lib/omr/kept-bands';
+import { TAP_FLOOR_PX } from '$lib/input-modality';
+import type { Placement } from './bar-placement';
 import { ZOOM_STEP } from '$lib/score/loupe-fit';
 
 /** Where the page's top-left corner stands in the window, in CSS pixels: `x` and `y` are zero or negative once the page is larger than the window. */
@@ -32,9 +28,8 @@ export function clampOffset(o: Offset, d: Drawn, windowW: number, windowH: numbe
 }
 
 /**
- * Where the aperture opens on a placement: the bar's span centred across the window, or, where the bar is wider than the window at this
- * scale, its START at the window's left edge so she drags for its tail (DESK DEFAULT, step 5 item 4); down, the placement's top at the
- * window's top. Held inside the page.
+ * Where the window opens on a placement: the bar centred across, or its start at the left edge where the bar is wider than the window; down, the
+ * placement's top at the window's top. Held inside the page.
  */
 export function openOffset(p: Pick<Placement, 'x0' | 'x1' | 'top'>, d: Drawn, windowW: number, windowH: number): Offset {
 	const span = (p.x1 - p.x0) * d.width * d.scale;
@@ -42,7 +37,7 @@ export function openOffset(p: Pick<Placement, 'x0' | 'x1' | 'top'>, d: Drawn, wi
 	return clampOffset({ x, y: -p.top * d.height * d.scale }, d, windowW, windowH);
 }
 
-/** The height of what the placement opens on, at a scale: the system's own ink, top line to foot (Dann 20:27 applied; DESK DEFAULT). */
+/** The height of what the placement opens on, at a scale: the system's own ink, top line to foot. */
 export function inkHeight(p: Pick<Placement, 'top' | 'foot'>, pageHeight: number, scale: number): number {
 	return Math.max(0, (p.foot - p.top) * pageHeight * scale);
 }
@@ -57,12 +52,9 @@ export function zoomAbout(o: Offset, from: number, to: number, windowW: number, 
 /** A drag shorter than this many pixels is a tap, not a drag (the strip's own pinch already refuses a tap, `LoupePrintStrip.svelte`). */
 export const DRAG_SLOP_PX = 4;
 
-/**
- * The window's least height, in CSS pixels: the coarse pointer's target (44 px, `LoupePrintStrip.svelte`), so the handle can always be found and
- * the window never closes to nothing. JUDGEMENT, not measured.
- */
-export const APERTURE_MIN_PX = 44;
-/** One arrow key on the handle moves the window this many CSS pixels. JUDGEMENT. */
+/** The window's least height, in CSS pixels: a touch target, so that the handle can always be found. */
+export const APERTURE_MIN_PX = TAP_FLOOR_PX;
+/** One arrow key on the handle moves the window this many CSS pixels. A judgement. */
 export const HANDLE_KEY_PX = 24;
 
 /** The window's height after the handle has moved `dy` from where it was taken at `start`, held between the least height and `max` (the page's own drawn height). */
@@ -71,10 +63,8 @@ export function resizedHeight(start: number, dy: number, max: number): number {
 }
 
 /**
- * THE STRIP'S ZOOM RANGE, the print's scale as CSS pixels per scan pixel (appliance lane, step 5, `brief-code-loupe-appliance_r4_2026-11-30.md`). It runs from
- * the scale at which the page's WHOLE WIDTH fits the aperture, up to the scan's own pixels (1). It is the page's range and not the bar's: a bar's own span is
- * what the print OPENS fitted to, and the singer may go further out than that to find her place on the page (Dann 2026-11-30 00:31, "for navigating that
- * aperture"). DESK DEFAULT, his to strike. Where the page is already narrower than the aperture the range is the single value 1.
+ * The print's least scale: the page's whole width fits the window, so the singer can go out past the bar and find her place on the page. Its
+ * most is 1, the scan's own pixels. A page already narrower than the window has the one scale, 1.
  */
 export function scaleFloor(pageWidth: number, apertureWidth: number): number {
 	return pageWidth > 0 && apertureWidth > 0 ? Math.min(1, apertureWidth / pageWidth) : 1;

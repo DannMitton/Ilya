@@ -1,3 +1,9 @@
+/**
+ * One verse of a score at a time. A score holds every verse on the same notes; `verseView` gives the score as one verse sings it, with
+ * that verse's words as the only words. What sings alone, and what to do in a bar where a verse has no words of its own, is decided here
+ * and nowhere else.
+ */
+
 import type { DictionMarksRecord, ParsedScore, SyllableInfo, VocalLineEvent } from './types';
 
 /**
@@ -20,9 +26,9 @@ import type { DictionMarksRecord, ParsedScore, SyllableInfo, VocalLineEvent } fr
  * differ only by the resolved vowel (§A.73, independent passes).
  */
 export function sungVerseNumbers(parsed: ParsedScore): number[] {
-	// Strophic lane A, D1: a lyric line whose syllables carry no Cyrillic letter
+	// A lyric line whose syllables carry no Cyrillic letter
 	// (the sunless fixtures carry the IPA as `<lyric number="2">`) is not a verse.
-	// When no line carries one, every line counts, as before.
+	// When no line carries one, every line counts.
 	const seen = new Map<number, boolean>();
 	const add = (verseNumber: number, text: string): void => {
 		seen.set(verseNumber, (seen.get(verseNumber) ?? false) || CYRILLIC.test(text));
@@ -43,8 +49,11 @@ export function sungVerseNumbers(parsed: ParsedScore): number[] {
 
 const CYRILLIC = /\p{Script=Cyrillic}/u;
 
-/** One verse's syllable on one note: its `versesInfo` entry for the verse, or the note's own syllable when that is the verse. */
-function entryOf(syl: SyllableInfo | undefined, verse: number): { text: string; type: SyllableInfo['type'] } | undefined {
+/**
+ * One verse's syllable on one note: its `versesInfo` entry for the verse, or the note's own syllable when that is the verse.
+ * The one place the rule is written (N.204, entry 14); the folds and the vowel resolver ask it too.
+ */
+export function verseEntryOf(syl: SyllableInfo | undefined, verse: number): { text: string; type: SyllableInfo['type'] } | undefined {
 	if (!syl) return undefined;
 	if (syl.versesInfo && syl.versesInfo.length > 0) {
 		const e = syl.versesInfo.find((v) => v.verseNumber === verse);
@@ -101,8 +110,8 @@ export function verseView(parsed: ParsedScore, verse: number): ParsedScore {
 		if (!ev.syllable) return ev;
 		const { syllable: syl, ...rest } = ev;
 		// The verse whose words this note shows: its own, else the base verse's in a one-line bar.
-		const shown = entryOf(syl, verse) ? verse : oneLine(ev.measureIndex) && entryOf(syl, base) ? base : undefined;
-		const entry = shown === undefined ? undefined : entryOf(syl, shown);
+		const shown = verseEntryOf(syl, verse) ? verse : oneLine(ev.measureIndex) && verseEntryOf(syl, base) ? base : undefined;
+		const entry = shown === undefined ? undefined : verseEntryOf(syl, shown);
 		if (shown === undefined || !entry) return rest as VocalLineEvent;
 		let out: SyllableInfo;
 		if (syl.verseNumber === shown) {
@@ -133,7 +142,7 @@ function marksOf(rec: DictionMarksRecord, parsed: ParsedScore, verse: number, ba
 /**
  * The bars (printed-order indices of `parsed.measures`) in which some sung verse
  * other than `verse` has words and `verse` has none, so `verseView(parsed, verse)`
- * leaves `verse` a continuation there. The step report lists them.
+ * leaves `verse` a continuation there.
  */
 export function verseGapBars(parsed: ParsedScore, verse: number): number[] {
 	const sung = sungVerseNumbers(parsed);

@@ -1,6 +1,6 @@
 /**
  * LONG CONSONANTS, LETTER BY LETTER: what the Inspector's consonant chips carry, and where the page divides a long consonant by
- * default (lane 161).
+ * default.
  *
  * Dann's rulings, 2026-12-16 (project chat, UTC):
  *  - 04:07 the page keeps both halves of a long consonant in the later syllable by default: ванна [ˈvɑ nnɑ], отдать [ɑ ˈddɑtʲ],
@@ -76,7 +76,7 @@ export function lettersOf(word: LoggedWord): Letter[] | null {
 }
 
 /** What a letter's chip shows: an unsplit pair writes its length mark once, on the second letter; everything else its own share. */
-export function chipIpa(letters: readonly Letter[], i: number, notation: GeminateNotation, sameSyllable: (a: number, b: number) => boolean): string {
+function chipIpa(letters: readonly Letter[], i: number, notation: GeminateNotation, sameSyllable: (a: number, b: number) => boolean): string {
 	const l = letters[i];
 	if (notation === 'mark' && l.pairWith !== undefined && sameSyllable(i, l.pairWith)) {
 		return l.pairWith > i ? '' : renderGeminates(letters[l.pairWith].ipa + l.ipa, 'mark');

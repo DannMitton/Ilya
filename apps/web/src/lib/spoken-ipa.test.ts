@@ -1,15 +1,16 @@
 /**
- * Lane 215 (rulings file, row 60): IPA said in words. The names, the shapes the engine and the notation switches print, and the marks on
+ * Rulings file, row 60: IPA said in words. The names, the shapes the engine and the notation switches print, and the marks on
  * LEARN and the GUIDE as they render: in both languages, no IPA is left with no words, and each mark speaks its page's language.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
-import { applyNotationPreferences, setSingerSupplement, setStressDictionary } from '@ilya/phonology';
+import { applyNotationPreferences } from '@ilya/phonology';
 import { t, type Language } from '$lib/i18n';
 import { markIpa, sayInText, sayIpa, spokenIpa, spokenRuns } from './spoken-ipa.js';
 import { processText } from './pipeline';
+import { loadShardDictionary } from './shipped-dictionary.support';
 import SpokenIpa from './components/SpokenIpa.svelte';
 import LearnContent from './components/Reading/LearnContent.svelte';
 import GuideContent from './components/Reading/GuideContent.svelte';
@@ -42,6 +43,12 @@ describe('sayIpa', () => {
 	it('gives back null for what is not IPA', () => {
 		for (const s of ['', '→', '[sic]', '[C]', '3', 'помню']) expect(sayIpa(s, 'en')).toBeNull();
 	});
+	it('calls consonants alone hard or soft, and vowels alone bright or dark (Dann 2026-12-26)', () => {
+		const names = (sounds: string) => [...sounds].flatMap((s) => [...both(s), ...both(`${s}ː`)]).join(' ');
+		expect(names('ieɪɨɛaɑʌouəɔ')).not.toMatch(/\b(hard|soft|dure?|mou|molle)\b/);
+		expect(names('bpvfdtɡkzsʒʃxɣlɫmnɲrjʎχʁh')).not.toMatch(/\b(dark|bright|sombre|clair)\b/);
+		expect(both('ɫ')).toEqual(['hard l', 'l dur']);
+	});
 	it('never calls a vowel soft', () => {
 		expect(sayIpa('ɑʲ', 'en')).toBeNull();
 	});
@@ -50,12 +57,7 @@ describe('sayIpa', () => {
 describe('the engine’s own transcriptions', () => {
 	const data = (f: string) => readFileSync(join(__dirname, '../../static/data', f), 'utf8');
 	const manifest = JSON.parse(data('dictionary-manifest.json'));
-	beforeAll(() => {
-		const dictionary: Record<string, any> = {};
-		for (const file of manifest.files) for (const line of data(file).split(/\r?\n/)) if (line.trim()) { const [w, e] = JSON.parse(line); dictionary[w] = e; }
-		setStressDictionary(dictionary);
-		setSingerSupplement(JSON.parse(data('singer-supplement.json')));
-	}, 60_000);
+	beforeAll(loadShardDictionary, 60_000);
 
 	it('all have words, over the poem library, in every notation', () => {
 		const unsaid = new Set<string>();
@@ -82,7 +84,7 @@ describe('IPA in prose', () => {
 	});
 	it('marks a <code>, a bracket, and a letter in bold; attributes, expressions, and scripts stay', () => {
 		expect(markIpa('<code class="x">[ɨ]</code> [i]', 'en')).toBe('<code class="x" data-said="velar-i"><span aria-hidden="true">[ɨ]</span></code> <span data-said="cardinal-i"><span aria-hidden="true">[i]</span></span>');
-		expect(markIpa('/pʲ<strong>a</strong>tʲ/', 'en')).toBe('<span data-said="soft p, bright-a, soft t"><span aria-hidden="true">/pʲ<strong>a</strong>tʲ/</span></span>');
+		expect(markIpa('[ˈpʲ<strong>a</strong>tʲ]', 'en')).toBe('<span data-said="soft p, stressed bright-a, soft t"><span aria-hidden="true">[ˈpʲ<strong>a</strong>tʲ]</span></span>');
 		for (const s of ['<img alt="[i]" />', "{x ? '[i]' : { a: '[u]' }}", '<script>const a = [i];</script>', '<!-- [i] -->']) expect(markIpa(s, 'en')).toBe(s);
 	});
 	it('marks LEARN’s tables: a drill, and an older sign beside today’s', () => {

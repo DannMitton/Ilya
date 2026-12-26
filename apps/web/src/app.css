@@ -2,6 +2,8 @@
    ILYA — Design Tokens
    Typography: Source Serif 4 (text) + Source Sans 3 (IPA, UI)
    Palette: Kimi Round 2 — Calm Authority
+   About ten tests read this file as text, for a token's value or a
+   rule's name: a colour or a class renamed here fails them.
    ═══════════════════════════════════════════════════════════ */
 
 /* ── Pacifier font: IPA Vowel Sans, a renamed subset of Lato ───
@@ -25,12 +27,32 @@
 	--font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
 	--font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-mono: 'Menlo', 'Consolas', monospace;
+	--font-ipa: 'IPA Vowel Sans', sans-serif; /* the score's IPA row, and the IPA a singer reads back */
+	--font-ipa-label: 'IPA Vowel Sans', 'Source Sans 3', sans-serif; /* one vowel among words: on the chart, on a capture card */
+	--font-notation: 'Finale Maestro', serif; /* a note or an accidental inside a line of words; `NOTATION_FACE` in notation-fonts.ts is the same face for a drawing */
+
+	/* ── The type scale (Dann, 2026-12-03 20:28 to 20:49; docs/sessions/design-system-ilya_r1_2026-12-03.md) ──
+	   Minor Third, ratio 1.2, base 16, six steps: whole pixels at a 16 px root, carried in rem so that a reader's own
+	   font size still works. Nothing is set below 11 px. A size that is none of these is forced by a measurement, and
+	   says so beside itself: `type-scale.test.ts` holds every stylesheet to it. */
+	--text-1: 0.6875rem;  /* 11: fine print, small labels */
+	--text-2: 0.8125rem;  /* 13: page captions and metadata; the chrome's body and labels */
+	--text-3: 1rem;       /* 16: the page's reading text; the chrome's primary controls */
+	--text-4: 1.1875rem;  /* 19: subheadings, station titles */
+	--text-5: 1.4375rem;  /* 23: section headings */
+	--text-6: 1.75rem;    /* 28: a document's title */
+	/* The display tier, "of 40 and 48 only" (Dann, 2026-12-04 18:35). */
+	--display-1: 2.5rem;  /* 40 */
+	--display-2: 3rem;    /* 48 */
 
 	/* ── Ink hierarchy ────────────────────────────────────── */
 	--ink-primary: #1a1612;       /* warm charcoal — headings, Cyrillic, body */
 	--ink-secondary: #4a4540;     /* warm grey — IPA, metadata, secondary text */
 	--ink-tertiary: #6A655F;      /* lighter warm grey — captions, placeholders */
 	--ink-stave: #3A352F;         /* the stave's furniture: staff lines, clefs, barlines, rests */
+	/* The same inks as channels, for a tint: `rgba(var(--ink-primary-rgb), 0.08)`. */
+	--ink-primary-rgb: 26, 22, 18;
+	--ink-secondary-rgb: 74, 69, 64;
 
 	/* ── The five families (ratified 2026-10-30 16:22, docs/sessions/palette-ratified_2026-10-30.css) ── */
 	/* Each family has six steps. band: the top bar and the chapter band.
@@ -71,8 +93,7 @@
 	--ochre-wash: #F7EDE0;
 	--ochre-jewel: #7C5511;
 	--ochre-ink: #704A00;
-	/* GUIDE and LEARN's tonal vocabulary (lane 136, Dann 2026-12-11: one hue per reference, told apart by lightness
-	   steps, numbers, and type). Cream type on the cobalt jewel block; the palest cobalt for a screen's header; eight
+	/* GUIDE and LEARN's tonal vocabulary (Dann 2026-12-11: one hue per reference, told apart by lightness steps, numbers, and type). Cream type on the cobalt jewel block; the palest cobalt for a screen's header; eight
 	   ochre steps that deepen with LEARN's eight sections. Ink reads at 9:1 or more on every one. LEARN moved from slate to
 	   ochre (Dann, 2026-12-13): slate sat 14 degrees from cobalt and lost the colour-is-place signal. */
 	--cream-on-jewel: #FDFBF6;
@@ -87,8 +108,28 @@
 	--ochre-step-8: #D5B283;
 
 	/* ── Stone palette (UI chrome) ────────────────────────── */
+	--stone-200: #e7e5e4;
 	--stone-300: #d6d3d1;
+	--stone-400: #a8a29e;
 	--stone-500: #78716c;
+	--stone-600: #57534e;
+
+	/* ── A notice that needs the singer ───────────────────── */
+	--alert: #d97706;
+	--alert-rgb: 217, 119, 6;
+
+	/* ── The glyph table (LEARN) ──────────────────────────── */
+	/* A plate with its own near-neutral greys, like a printed table's. */
+	--plate-ink: #3c3a36;
+	--plate-note: #8a8780;
+	--plate-faint: #a0a09b;
+	--plate-rule: #c8c8c3;
+
+	/* ── White, by its job (Dann, 2026-11-21 20:59: "Yes Ilya needs a white token") ──
+	   Two names, because a skin may need one of them not to be white. Print and artwork keep plain white: a printer's
+	   paper is white whatever the skin. `white-token.test.ts` holds every other stylesheet to these. */
+	--ink-on-jewel: #ffffff;      /* words and marks on a filled colour: buttons, pills, the header band */
+	--control-surface: #ffffff;   /* the ground of a control a singer types in, chooses from, or drags */
 
 	/* ── Surfaces ─────────────────────────────────────────── */
 	--paper-cream: #F0EBE0;       /* Paper — primary reading surface */
@@ -97,51 +138,14 @@
 	--desk-surface: #D8D4C8;      /* Desk — global background beneath Paper */
 	--app-bg: var(--desk-surface); /* main content area behind paper */
 
-	/* ── The drawer's outer gutter ─────────────────────────── */
-	/* N.114b, RULED BY DANN 2026-09-10 walking `ec4fbe9`: the Redo pill
-	   overhung the drawer's DRAWN edge, because it was anchored to the
-	   column's width and the card inside that column is inset by this much on
-	   each side. The value is not new: it is `.drawer-content`'s own
-	   horizontal padding, the 1rem `.root-panel` and the two drawer anchors
-	   each spent before N.108 and which Dann ruled in 2026-08-20 as the one
-	   inset every drawer rule shares.
-
-	   IT IS A TOKEN NOW SO TWO BOXES CANNOT DISAGREE. `Drawer.svelte` spends
-	   it as the padding that draws the gutter and `HeaderBar.svelte` spends it
-	   to find the card's right edge, and there is one value rather than a copy
-	   in each file. Move it and the pills move with the card. */
+	/* ── The drawer's measures ─────────────────────────────── */
+	/* The desk that shows on each side of the drawer's groups. `HeaderBar.svelte` spends it too, to set Undo and Redo against the groups' right edge. */
 	--drawer-gutter: 16px;
 
-	/* ── The band's own inset ──────────────────────────────── */
-	/* N.114b item 5, RULED BY DANN 2026-09-10 walking `7665afa`. This is
-	   `.group-band`'s horizontal padding: the line its label sits on, so
-	   METADATA's right edge is one of these in from the card's edge.
+	/* The line a band's label sits on. Undo and Redo spend it as their own padding, so their words end on that line (Dann 2026-09-10). */
+	--band-inset: 16px;
 
-	   IT IS A TOKEN SO THE PILLS CAN SPEND IT AS THEIR OWN PADDING. That is
-	   the whole of the ruling: an Undo or Redo pill whose box is tangent to the
-	   card and whose horizontal padding is this value ends its WORD on the same
-	   content line the band's label ends on. Two edges, one number, and neither
-	   is a literal copied into the other's file.
-
-	   FOUR OTHER 18px LITERALS IN `Drawer.svelte` ARE THE SAME RULED INSET and
-	   are deliberately left alone: the station margin, `.band-body`'s margin,
-	   the takeover header and its body. They are the same measure but they are
-	   not what this ruling keys, and rewriting them is a wider ship than the
-	   one that was asked for. */
-	--band-inset: 18px;
-
-	/* ── The drawer's one motion (N.108) ───────────────────── */
-	/* ONE DURATION AND ONE CURVE, ruled by the N.108 build brief §2 from the
-	   ratified GUI spec of 2026-08-18, "~180 ms ease-out". It is spent on
-	   OPACITY AND TRANSFORM ONLY; height is never animated, because animating
-	   a height is what makes a drawer rearrange under a singer's hand while
-	   they are reading it.
-
-	   IT IS DECLARED HERE AND SPENT IN ONE PLACE, `Drawer.svelte`'s station
-	   bodies. The tree's other transitions are older and each carries its own
-	   ruling (the pull's 400 ms slide, the tab switch's 175 ms, the chevron's
-	   150 ms); none of them is folded into this and none should be without a
-	   ruling that says so. */
+	/* The drawer's one motion, on opacity and transform only. A height is never animated: it would rearrange the drawer under a singer's hand. */
 	--motion: 180ms ease-out;
 
 	/* ── The portrait gutter (N.73 C2) ─────────────────────── */
@@ -167,6 +171,10 @@
 		0 1px 2px rgba(46, 42, 38, 0.2),
 		0 8px 16px rgba(46, 42, 38, 0.13),
 		0 20px 44px rgba(46, 42, 38, 0.07);
+	--pull-height: 44px;                                          /* the drawer's pull along a narrow screen's foot */
+	--menu-shadow: 0 6px 24px rgba(var(--ink-primary-rgb), 0.18); /* a card or a menu that opens over the page */
+	--sheet-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);               /* a sheet of paper on the desk, ruled for all three documents */
+	--ribbon-rgb: 250, 248, 243;                                  /* the transposition ribbon's ground, which fades at its ends */
 
 	/* ── Calibration ───────────────────────────────────────── */
 	/* The vowel wheel's tokens (--surround-voice, --arc-green, --signal-red) went with the wheel, N.199 Step 8. */
@@ -227,14 +235,14 @@ body {
 /* Sage green focus ring, 2px offset, replaces browser blue.
    Sage jewel, not sage (must-fix 6, 2026-12-14): sage #7D9D76 on the
    cream page is 2.85:1, short of WCAG 1.4.11's 3:1; sage jewel #45693C
-   is 5.9:1, the welcome sheet's ring since lane 137.              */
+   is 5.9:1, the welcome sheet's ring.              */
 
 :focus-visible {
 	outline: 2px solid var(--sage-jewel);
 	outline-offset: 2px;
 }
 
-/* Lane 172: words for a screen reader only, drawn nowhere (the clitic arrow's meaning on a word). */
+/* Words for a screen reader only, drawn nowhere (the clitic arrow's meaning on a word). */
 .sr-only {
 	position: absolute;
 	width: 1px;
@@ -247,7 +255,7 @@ body {
 	border: 0;
 }
 
-/* Lane 215: IPA said in words (`src/lib/spoken-ipa.js`). The symbols inside are aria-hidden; a screen reader reads this generated
+/* IPA said in words (`src/lib/spoken-ipa.js`). The symbols inside are aria-hidden; a screen reader reads this generated
    content in their place. Clipped, so nothing is drawn; generated, so copy, Find, and the page's text never hold it. Before the symbols,
    not after: after them it would part a closing bracket from the comma that kerns with it. */
 [data-said] {
@@ -263,6 +271,58 @@ body {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* ── Looks that several components share ──────────────────── */
+
+/* A label in the controls: a band's name, the pull, the Loupe's head, a table of contents. The element sets its own colour. */
+.caps-label {
+	font-family: var(--font-sans);
+	font-size: var(--text-1);
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+/* A label on the paper: a subtitle, a running head, the title of a box. The element sets its own colour, size, and leading. */
+.sheet-label {
+	font-family: var(--font-sans);
+	font-size: var(--text-2);
+	font-weight: 600;
+	letter-spacing: 1.5px;
+	font-variant-caps: all-small-caps;
+}
+
+/* The tag that says a title or a poem came from the score. */
+.from-score {
+	flex: none;
+	font-size: var(--text-2);
+	font-style: italic;
+	color: var(--ink-tertiary);
+	white-space: nowrap;
+}
+
+/* The drawer's quiet button: New song, Export, Import. Every button in the drawer has round ends (Dann 2026-09-03). */
+.quiet-pill {
+	padding: 0.5rem;
+	font-family: var(--font-sans);
+	font-size: var(--text-2);
+	font-weight: 500;
+	color: var(--stone-500);
+	background: transparent;
+	border: 1px solid var(--stone-600);
+	border-radius: 999px;
+	cursor: pointer;
+	transition: opacity 0.12s;
+}
+
+.quiet-pill:hover:not(:disabled) {
+	opacity: 0.85;
+}
+
+.quiet-pill:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
 }
 
 /* ── Print styles ─────────────────────────────────────────── */
@@ -282,7 +342,7 @@ body {
 /* causing Chrome to generate a trailing blank page.           */
 
 @media print {
-	/* The IPA's words are for a screen reader, never for paper (lane 215). */
+	/* The IPA's words are for a screen reader, never for paper. */
 	[data-said]::before {
 		content: none;
 	}
@@ -319,15 +379,16 @@ body {
 		padding: 0 !important;
 		margin: 0 !important;
 		gap: 0 !important;
+		background: white !important; /* where a browser keeps margins, the desk's sage showed beside the sheet */
 	}
 
 	/* THE THREE PAGE STACKS, ONE RULE. `.paper-container` (Text) was the only
-	   stack this reset named, but Markup's `.markup-paper-container`
-	   (MarkupPane.svelte) and Insights' `.insights-container` (InsightsPane.svelte)
+	   stack this reset named, but MELODY's `.markup-paper-container`
+	   (MelodyPane.svelte) and Insights' `.insights-container` (InsightsPane.svelte)
 	   are flex columns with `gap: 2rem` and `padding-bottom: 2rem` of their own,
 	   and neither screen rule had a print counterpart. Measured 2026-10-09:
 	   after the last 1056 px sheet those 32 px spilled onto one more page, so
-	   Markup (3 sheets) printed 4 and Insights (1 sheet) printed 2. */
+	   MELODY (3 sheets) printed 4 and Insights (1 sheet) printed 2. */
 	.paper-container,
 	.markup-paper-container,
 	.insights-container {
@@ -373,24 +434,45 @@ body {
 		   The container above still carries font-size/line-height 0; that is
 		   what collapses the whitespace nodes BETWEEN pages, and it is
 		   untouched here. */
-		font-size: 1rem;
+		font-size: var(--text-3);
 		line-height: 1.5;
 	}
 
-	/* THE LAST SHEET BREAKS NOWHERE. `:last-child` alone missed MELODY's last sheet: MarkupPane draws a zero-height wrapper after the sheets
-	   (`MarkupPane.svelte:1047`, the notes measurer), so the sheet was not its parent's last child, kept `break-after: page`, and Chromium printed a blank
-	   page after it (print-pages.test.ts; closing polish lane, step 12). `:last-of-type` is the last `article`, whatever follows it. */
+	/* The last sheet breaks nowhere. `:last-child` alone would miss MELODY's last sheet: `MelodyPane` draws a zero-height wrapper after the sheets
+	   (the notes measurer), so the sheet is not its parent's last child, and Chromium would print a blank page after it (`print-pages.test.ts`).
+	   `:last-of-type` is the last `article`, whatever follows it. */
 	.paper-page:last-child,
 	.paper-page:last-of-type {
 		page-break-after: auto;
 		break-after: auto;
 	}
 
+	/* ONE SHEET, ONE PAGE ON AN IPHONE OR IPAD (Dann, 2026-12-21 04:20 UTC: "To my mind a blank entry is one page with header
+	   and footer"). Printed from their iPhone, an empty TEXT took two pages, the footer split across them. The sheet is the
+	   whole letter page, 816 by 1056 px, and `@page` asks for no margins; a browser that keeps margins of its own fits the
+	   width and has too little height left. So on iOS the sheet is drawn at nine tenths, centred in no less than the same 816 px. That fits any
+	   printable area at least 1.17 times as tall as it is wide: letter with 0.25 in at the sides and 0.75 in above and below
+	   is 1.19. `-webkit-touch-callout` exists only in iOS browsers, so no desktop print changes.
+	   MEASURED in Chromium with those margins forced (print-ios.test.ts). NOT measured on an iPhone. */
+	@supports (-webkit-touch-callout: none) {
+		.paper-container,
+		.markup-paper-container,
+		.insights-container {
+			min-width: 816px;
+		}
+
+		.paper-page {
+			zoom: 0.9;
+			margin: 0 auto !important;
+			break-inside: avoid;
+		}
+	}
+
 	/* ── Hide screen chrome at print time ────────────────── */
 
 	.header-bar,
 	.drawer,
-	.drawer-lip,
+	.drawer-pull, /* the phone's CONTROLS bar: fixed, so it printed across the foot of every page */
 	.tab-bar,
 	.ribbon {
 		display: none !important;
@@ -421,9 +503,9 @@ body {
 		background: transparent !important;
 	}
 
+	/* The page's size is the singer's paper size, written by `routes/+layout.svelte` (`paper-size.svelte.ts`). */
 	@page {
 		margin: 0;
-		size: letter;
 	}
 }
 
@@ -472,7 +554,7 @@ body {
 	   that shrinks on the phone while the other grows is the same defect this
 	   block already fixed once for `.select-trigger`. */
 	.dz-placeholder {
-		font-size: max(1rem, 16px) !important;
+		font-size: max(1rem, 16px) !important; /* type: a phone zooms the page into any field under 16 px */
 	}
 
 	/* A `::placeholder` inherits its control's size, so the rule above
@@ -482,7 +564,7 @@ body {
 	   be the one field whose placeholder stayed small on the phone. */
 	input::placeholder,
 	textarea::placeholder {
-		font-size: max(1rem, 16px) !important;
+		font-size: max(1rem, 16px) !important; /* type: a phone zooms the page into any field under 16 px */
 	}
 }
 
@@ -509,7 +591,7 @@ body {
 	border: 1px solid currentColor;
 	border-radius: 999px;
 	font-family: var(--font-sans);
-	font-size: 0.92em;
+	font-size: 0.92em; /* type: a key sits by the text it is in */
 	font-weight: 600;
 	line-height: 1.5;
 	white-space: nowrap;

@@ -3,7 +3,7 @@
  * `melody/` because it draws through MELODY's pages and reads the watch list, which `score/` may not import.
  *
  * EVERY "DRAWN" AND "NOT DRAWN" ASSERTION COUNTS `data-marking="<kind>"` IN THE RENDERED SVG, through MELODY's own call
- * (`paginateMelody`, `MarkupPane.svelte`) on the score `BarLayer.score` builds from the map, never on `articulations`
+ * (`paginateMelody`, `MelodyPane.svelte`) on the score `BarLayer.score` builds from the map, never on `articulations`
  * alone. Each score below is built so that the note under test is the ONLY note that could carry the kind counted,
  * so the count over the page is that note's count.
  *
@@ -12,18 +12,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import {
-	analyzeScore,
-	demoProfile,
-	isReadScan,
-	MusicXmlScoreParser,
-	noteConditions,
-	prepareSmuflFont,
-	type ParsedScore,
-	type PreparedSmuflFont,
-	type VocalLineEvent,
-} from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { analyzeScore, isReadScan, noteConditions, prepareSmuflFont, type ParsedScore, type PreparedSmuflFont, type VocalLineEvent } from '@ilya/score-parser';
+import { demoProfile } from '@ilya/score-parser/src/demo-fixture';
 import { ENGRAVING_DEFAULTS } from '$lib/score/engraving';
 import { paginateMelody } from './melody-pages';
 import { buildWatchList } from '$lib/analysis/watchlist';
@@ -36,6 +26,7 @@ import { UndoHistory } from '$lib/score/undo-history.svelte';
 import type { CorrectionMap } from '$lib/score/correction';
 import type { Cursor } from '$lib/score/entry';
 import { SINGER_MARKS, type SingerMark } from '$lib/score/singer-marks';
+import { scoreFromText } from '../score/ingestion/parse-score.support';
 
 const fonts = new URL('../../../static/fonts/', import.meta.url);
 const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
@@ -69,7 +60,7 @@ const REST = '<note><rest/><duration>1</duration><type>quarter</type></note>';
 const GRACE = (step: string): string => `<note><grace/><pitch><step>${step}</step><octave>4</octave></pitch><type>eighth</type></note>`;
 
 async function parse(xml: string, origin?: string): Promise<ParsedScore> {
-	const { score } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+	const score = await scoreFromText(xml);
 	return origin ? { ...score, source: { ...score.source, origin } as ParsedScore['source'] } : score;
 }
 

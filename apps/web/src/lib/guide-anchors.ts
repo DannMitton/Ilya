@@ -10,7 +10,7 @@ const RENAMED: Readonly<Record<string, string>> = {
 	'guide-fit-forecast': 'guide-markup-forecast',
 	'guide-fit-characteristics': 'guide-markup-characteristics',
 	'guide-fit-notation': 'guide-markup-notation',
-	// Lane 132 (2026-12-10): the QuickStarts replace the Walkthrough, and the poem-and-lyrics paragraphs moved into
+	// The QuickStarts replace the Walkthrough, and the poem-and-lyrics paragraphs moved into
 	// How do I…. Each retired anchor lands on the part of the new GUIDE that now does its work.
 	'guide-walkthrough': 'guide-quickstarts',
 	'guide-walk-interface': 'guide-start-map',

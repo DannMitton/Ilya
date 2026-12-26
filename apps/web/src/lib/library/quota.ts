@@ -1,16 +1,9 @@
 /**
- * quota.ts — asking to be kept, and reading what is left.
+ * quota.ts: asking the browser to keep Ilya's storage, and reading how much is left.
  *
- * N.67 step 1. `navigator.storage.persist()` and `.estimate()` had NEVER been
- * called anywhere in this tree before this step (zero occurrences across `apps`
- * and `packages`, measured 2026-08-16), so the origin was best-effort and
- * evictable and the real quota on Dann's devices was unread. Both are now read.
- *
- * HONESTY ABOUT WHAT DETECTION CAN DO, design §4. A full eviction takes
- * localStorage, IndexedDB, and the Cache API together, so nothing survives to
- * detect it with and a wiped origin is indistinguishable from a first visit.
- * The defence is `persist()` plus the binder, not detection, and this file does
- * not pretend otherwise.
+ * A FULL CLEARING CANNOT BE DETECTED (design §4). It takes localStorage,
+ * IndexedDB, and the Cache API together, so a cleared browser looks the same as a
+ * first visit. The defence is `persist()` and the binder.
  */
 
 export interface StorageReading {
@@ -27,7 +20,7 @@ export interface StorageReading {
  *
  * Safari grants or refuses this without a prompt; Chrome may grant it silently
  * on an installed or engaged origin. A refusal is not an error and is not worth
- * a notice on its own: it is what the eviction notice in step 6 is for.
+ * a notice on its own: it is what the eviction notice is for.
  */
 export async function requestPersistence(): Promise<boolean | null> {
 	if (typeof navigator === 'undefined' || !navigator.storage?.persist) return null;

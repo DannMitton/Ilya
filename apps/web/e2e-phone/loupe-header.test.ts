@@ -35,7 +35,7 @@ test.describe('the Loupe header on a phone', () => {
 		await raise(page);
 		const move = page.locator('.loupe-header .loupe-move');
 		await expect(move).toHaveAttribute('aria-label', 'Move the Loupe to the bottom');
-		await expect(move).toHaveText('LOUPE');
+		await expect(move).toHaveText('Loupe');
 		await move.tap();
 		await expect(move).toHaveAttribute('aria-label', 'Move the Loupe to the top');
 		const bottom = await box(page, '.loupe');

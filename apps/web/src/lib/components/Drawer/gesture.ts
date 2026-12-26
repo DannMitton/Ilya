@@ -1,21 +1,9 @@
 /**
- * gesture.ts — THE SWIPE THAT RAISES AND LOWERS THE DRAWER.
+ * Whether a touch was a swipe that raises or lowers the drawer. On a phone "a vertical swipe in the motion's direction is a second way, and it
+ * must not fire while the loupe is up or a station body is scrolling" (Dann 2026-09-02).
  *
- * N.108 increment 1a, ruled by Dann 2026-09-02: on the phone "a vertical
- * swipe in the motion's direction is a second way, and it must not fire while
- * the loupe is up or a station body is scrolling."
- *
- * A SECOND WAY, NOT THE WAY. The pull is the control; this is the shortcut a
- * thumb already knows. So every threshold here errs toward NOT firing: a
- * gesture that is ambiguous belongs to whatever is under it, and the singer
- * still has a 44 px labelled bar.
- *
- * PLAIN TYPESCRIPT, NO DOM. The decision is here and the measuring is in
- * `Drawer.svelte`, which is the split `sections.svelte.ts` already keeps and
- * for the same reason: this repository's vitest runs in the `node`
- * environment, so anything with a decision in it has to be reachable without
- * a browser. `canScrollFurther` is the caller's reading of the DOM, handed in
- * as a fact.
+ * The pull is the control and this is the shortcut a thumb already knows, so every threshold errs toward doing nothing: a doubtful touch belongs
+ * to whatever is under it. `drawer-swipe.ts` measures the touch and reads the page; the decision is here, where a test can reach it.
  */
 
 /** What a touch did, measured from `touchstart` to `touchend`. */
@@ -64,7 +52,7 @@ export interface SwipeContext {
 	 * Whether the box the touch began in can still scroll in the direction
 	 * the thumb went. Dann's second exclusion, "a station body is scrolling":
 	 * a body scrolled halfway down belongs to the body until it reaches its
-	 * end. `Drawer.svelte` walks the ancestors and answers this.
+	 * end. `drawer-swipe.ts` walks the ancestors and answers this.
 	 */
 	canScrollFurther: boolean;
 }

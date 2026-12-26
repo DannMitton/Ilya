@@ -17,6 +17,7 @@
  *
  * WHEN IT FAILS: в мире prints [v], к киоску [k], or к сердцу [kʲ]. `apps/web/src/lib/grayson-pass.pipeline.test.ts` pins each.
  */
+import type { RightBoundary } from './cross-word-voicing';
 
 const FINAL_VZS = new Set(['в', 'с', 'з']);
 /** What softens a labial in lyric diction: a soft labial, a soft dental, or [ɲ] (pp. 209, 310, as ruled). */
@@ -28,7 +29,7 @@ export interface CrossWordSoftLeft {
   cleanWord?: string;
   isProclitic?: boolean;
   ipaSurface: string;
-  rightBoundary: string;
+  rightBoundary: RightBoundary;
 }
 
 const lettersOf = (w: string) => w.toLowerCase().replace(/[^а-яё]/g, '');
@@ -36,7 +37,7 @@ const base = (c: string) => (c === 'ɲ' ? 'n' : c.replace(/ʲ/g, ''));
 const isSoft = (c: string) => (c.endsWith('ʲ') || c === 'ɲ') && !c.startsWith('tʃ') && !c.startsWith('ʃ');
 
 /** The softened final for the left word, or null when neither exception applies. */
-export function crossWordSoftFinal(
+function crossWordSoftFinal(
   left: CrossWordSoftLeft,
   leftFinal: string | null,
   rightInitial: string | null,

@@ -1,5 +1,5 @@
 /**
- * N.194 r5, step 4: the Loupe's break button. What the pill reads, and what a press does.
+ * N.194 r5: the Loupe's break button. What the pill reads, and what a press does.
  *
  * Everything the press needs arrives as an argument, so the page receives wiring lines only (`+page.svelte`
  * builds `BreakInput` from its own state and hands the hooks in). The state is ONE source of truth, the
@@ -14,11 +14,10 @@
  *              typed it, this button wrote it, or a score brought it (Dann 2026-10-25 23:52 (a)).
  * - `'insert'` otherwise. A spaced dash is not a hard boundary, so the pill is on before one (Dann 23:53).
  *
- * A PRESS (amendment 1) pushes one undo entry BEFORE it writes, carrying the Lyrics text, then writes the next
+ * A PRESS pushes one undo entry BEFORE it writes, carrying the Lyrics text, then writes the next
  * text through the one path that transcribes, and only afterwards moves the selection to the note that carries
  * the unit's terminal syllable. Never `doc.inputText = ...`: nothing re-runs the pipeline on that assignment.
  */
-import type { BreakControl } from '$lib/score/placement-scope';
 import type { PairingMap, Slot, SlotOrigin } from '$lib/score/pairings';
 import type { UndoNote } from '$lib/score/undo-history.svelte';
 import type { LineData } from '$lib/types';
@@ -32,7 +31,7 @@ export interface BreakInput {
 	text: string;
 	/** The transcription of that text (`lines`), not the score's own queue. */
 	lines: readonly LineData[];
-	/** The slot queue the Loupe draws (`slotQueue`): the jump reads this, not a second walk of the words. */
+	/** The slots the Loupe draws: the jump reads this, not a second walk of the words. */
 	slots: readonly Slot[];
 	/** `doc.pairings`. */
 	pairings: PairingMap;
@@ -45,7 +44,7 @@ export interface BreakInput {
 export interface BreakHooks {
 	/** The Undo's `push`, with the Lyrics text asked for. */
 	push: (note: UndoNote, options: { inputText: true }) => void;
-	/** `handleInput(text, 'paste')`: the one write that transcribes. */
+	/** `TextEntry.setLyrics`: the one write that transcribes. */
 	write: (text: string) => void;
 	/** `doc.pairings` as it stands NOW, after the transcription has run. */
 	pairings: () => PairingMap;
@@ -94,6 +93,14 @@ export function noteOfOrigin(pairings: PairingMap, origin: SlotOrigin): string |
 		if (q.lineIndex === origin.lineIndex && q.wordIndex === origin.wordIndex && q.slotIndex === origin.slotIndex && q.word === origin.word) return id;
 	}
 	return null;
+}
+
+/** The Loupe's third pill: "Break after this word", "Remove break", or off. */
+export interface BreakControl {
+	onbreak: () => void;
+	state: 'insert' | 'remove' | 'off';
+	/** Off because the unit already ends in a break the engine took for itself: the pill's reason line shows (the 2026-10-26 addendum). */
+	implied: boolean;
 }
 
 /** What the pill reads, without the press. */

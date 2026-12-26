@@ -70,16 +70,22 @@ const LATIN_LETTERS = /\p{Script=Latin}/gu;
  * A Latin word (Dann 2026-11-09 23:32, closing polish lane step 5): a word with at least one letter, every letter of which is Latin
  * script. «à» and «cœur» are Latin; «et» is; a Russian word with a Latin look-alike inside it (a garble) is not. It is applied to the
  * `cleanWord` as the pipeline made it, which is not split again. The poem library's builder holds the same test
- * (`scripts/build-poem-library.mjs`, `isLatinWord`); `latin.test.ts` runs one word list through both.
+ * (`scripts/build-poem-library.mjs`, `isLatinWord`); `tests/build-poem-library.test.ts` runs one word list through both.
  */
 export function isLatinWord(word: string): boolean {
 	return ANY_LETTER.test(word) && !ANY_LETTER.test(word.replace(LATIN_LETTERS, ''));
 }
 
+/** The table's key for a word, its letters alone in small letters, or null for a word not in it. */
+function tableKey(word: string): string | null {
+	const key = word.toLowerCase().replace(/[^a-z]/g, '');
+	return Object.hasOwn(SEMINARIAN_LATIN_IPA, key) ? key : null;
+}
+
 /** Richter's IPA for a Latin word of «Семинарист», or null for any other word. */
 export function seminarianIpa(word: string): string | null {
-	const key = word.toLowerCase().replace(/[^a-z]/g, '');
-	return Object.hasOwn(SEMINARIAN_LATIN_IPA, key) ? SEMINARIAN_LATIN_IPA[key] : null;
+	const key = tableKey(word);
+	return key === null ? null : SEMINARIAN_LATIN_IPA[key];
 }
 
 /** The two table words that are also ordinary Latin («et», «atque»): they do not say the text is «Семинарист». */
@@ -95,8 +101,8 @@ function isSeminarianText(lines: readonly LineData[]): boolean {
 	for (const line of lines) {
 		for (const word of line.words) {
 			if (!isLatinWord(word.cleanWord)) continue;
-			const key = word.cleanWord.toLowerCase().replace(/[^a-z]/g, '');
-			if (Object.hasOwn(SEMINARIAN_LATIN_IPA, key) && !COMMON_LATIN.has(key)) nouns.add(key);
+			const key = tableKey(word.cleanWord);
+			if (key !== null && !COMMON_LATIN.has(key)) nouns.add(key);
 		}
 	}
 	return nouns.size >= 2;

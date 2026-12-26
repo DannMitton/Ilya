@@ -15,8 +15,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText, wordGrid } from '$lib/pipeline';
 import { diffWordGrid } from '$lib/text-diff';
 import {
@@ -31,8 +30,9 @@ import {
 	type PairingMap,
 } from './pairings';
 import { reseatByDiff } from './reseat';
-import { align, findCliticFolds, isCliticSeated, type CliticFold } from './clitic-seat';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { pairWithPipeline, findCliticFolds, isCliticSeated, type CliticFold } from './clitic-seat';
+import { collectScoreWords, scoreWordsText } from './score-words';
+import { scoreFromText } from './ingestion/parse-score.support';
 
 const NBSP = ' ';
 
@@ -44,12 +44,7 @@ async function sunless(file = 'sunless-01-engraved.musicxml'): Promise<ParsedSco
 		fileURLToPath(new URL(`./ingestion/fixtures/${file}`, import.meta.url)),
 		'utf8',
 	);
-	const res = await new MusicXmlScoreParser().parse({
-		format: 'musicxml',
-		data: parseXml(xml) as unknown as Document,
-		sourcePath: 'sunless-01-engraved.musicxml',
-	});
-	return res.score;
+	return scoreFromText(xml, 'sunless-01-engraved.musicxml');
 }
 
 describe('N.118 the slot carries its word’s trailing punctuation', () => {
@@ -68,7 +63,7 @@ describe('N.118 the slot carries its word’s trailing punctuation', () => {
 		const words = collectScoreWords(score, 1);
 		const lines = processText(scoreWordsText(words), { language: 'en' });
 		const queue = buildSlotQueue(lines);
-		const rows = align(words, lines[0].words, queue);
+		const rows = pairWithPipeline(words, lines[0].words, queue);
 		expect(rows).not.toBeNull();
 		const differ: string[] = [];
 		let punctuated = 0;

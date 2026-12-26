@@ -4,6 +4,7 @@ import { VOWELS } from '../engine/types';
 import { buildChartModel, CHART_H, CHART_W } from './model';
 import { project } from './geometry';
 import { placeLabels, type LabelAnchor } from './labels';
+import { capturedReading } from '../captured-reading.support';
 
 describe('placing a label', () => {
 	it('takes the old upper-right place when it is clear', () => {
@@ -42,12 +43,11 @@ describe('placing a label', () => {
 });
 
 /** The real chart: every anchor the chart draws, for a voice and some sung vowels. */
-const f = (f1: number, f2: number): CalibratedFormant => ({ f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
 const BASS: Record<Vowel, CalibratedFormant> = {
-	i: f(296, 1705), e: f(381, 1532), ɪ: f(393, 1600), ɨ: f(404, 1100), ɛ: f(577, 1311), a: f(711, 1113), ɑ: f(617, 1013), ʌ: f(616, 1167), o: f(489, 826), u: f(346, 804)
+	i: capturedReading(296, 1705), e: capturedReading(381, 1532), ɪ: capturedReading(393, 1600), ɨ: capturedReading(404, 1100), ɛ: capturedReading(577, 1311), a: capturedReading(711, 1113), ɑ: capturedReading(617, 1013), ʌ: capturedReading(616, 1167), o: capturedReading(489, 826), u: capturedReading(346, 804)
 };
 const SOPRANO: Record<Vowel, CalibratedFormant> = Object.fromEntries(
-	VOWELS.map((v) => [v, f(BASS[v].f1 * 1.6, BASS[v].f2! * 1.25)])
+	VOWELS.map((v) => [v, capturedReading(BASS[v].f1 * 1.6, BASS[v].f2! * 1.25)])
 ) as Record<Vowel, CalibratedFormant>;
 const pick = (all: Record<Vowel, CalibratedFormant>, vs: readonly Vowel[]) => Object.fromEntries(vs.map((v) => [v, all[v]])) as Partial<Record<Vowel, CalibratedFormant>>;
 

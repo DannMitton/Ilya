@@ -6,11 +6,12 @@
  * Also pinned here: тц, дц as /tːs/ (p. 238), the t+sʲ junction of отсюда without a stray ʲ (p. 238), and word-initial а, о as [ɑ]
  * however far from the stress (p. 97), which these p. 237-238 examples show (отстоять /ɑt stɑ ˈjatʲ/).
  */
+import { setDictionary } from '@ilya/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, transcribeWord } from '../src/index';
+import { transcribeWord } from '../src/index';
 
 beforeAll(() => {
-  setStressDictionary({
+  setDictionary({
     'ветшать': { s: 1, l: 'ветшать' },
     'младший': { s: 0, l: 'младший' },
     'лучший': { s: 0, l: 'лучший' },

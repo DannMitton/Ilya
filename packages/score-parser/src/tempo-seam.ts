@@ -2,27 +2,22 @@
  * The tempo seam: one place that answers "what tempo is in force", with its
  * provenance attached.
  *
- * Specified on 2026-07-17 in `claude/fit-tempo-tier-default-design_2026-07-17.md`
- * §6, which called for "the single `activeTempoAt` seam" with a fixed precedence.
- * MEASURED 2026-07-30: the seam was never built. `activeTempoAt` exists as two
- * private copies (`sustain.ts:61`, `apps/web/src/lib/analysis/watchlist.ts`, `activeTempoAt`),
- * neither exported, and `resolveTempoTerm` was built, tested, exported, and
- * called by nothing. This module is that seam.
+ * One other place reads a tempo: `sustain.ts` asks which printed metronome mark
+ * is active at a note, because a long note is long at the tempo where it stands,
+ * and this module gives one tempo for the whole song.
  *
- * ── Precedence, from the 2026-07-17 design, unchanged ─────────────────
+ * ── Precedence ─────────────────────────────────────────────────────────
  *
  *   1. The singer's override wins over everything. A printed mark may be
  *      editorial, and the singer is in the room and the editor is not.
  *   2. An ENCODED metronome mark wins over a word.
  *   3. A verbal term resolves to Quantz's tier, labelled `inferred`, carrying
  *      the tier's honest band rather than a bare number.
- *   4. THE METRE ESTIMATE (row 48, 2026-10-15; the rung that was "abstain, never
- *      a default bpm" until then). See "Rung 4" below.
+ *   4. THE METRE ESTIMATE. See "Rung 4" below.
  *
  * ── Rung 4: the metre estimate, and on whose authority ────────────────
  *
- * Until 2026-10-08 this rung abstained: "Nothing at all. Never a default bpm"
- * (the 2026-07-17 design). Dann replaced it that day, 01:28 to 01:40: *"Failing
+ * Dann, 2026-10-08: *"Failing
  * all three, it returns something, and this something can be edited easily by
  * the user."* An estimate is therefore labelled (`provenance: 'estimated'`),
  * carries a BAND and not a number, and is never passed off as the composer's.
@@ -78,12 +73,13 @@
  */
 
 import type { Fraction, NoteBase, ParsedScore, TempoMarking, TimeSignature } from './types';
-import { fractionToNumber, normalizeFraction } from './phonation';
+import { addFrac, fracCompare, fractionToNumber, mulFrac, normalizeFraction } from './fraction';
+import { NOTE_VALUES, withDots } from './note-values';
 import { resolveTempoTerm, TEMPO_TIER_BANDS, type TempoTier } from './tempo-terms';
 import { lookupTempoLexicon, type TempoLanguage } from './tempo-lexicon';
 
 /** Where a tempo came from. Ordered by firmness, firmest first. */
-export type TempoProvenance =
+type TempoProvenance =
 	/** The singer set it. Tops everything, including a printed mark. */
 	| 'user'
 	/** A metronome mark or `<sound tempo>` in the score. Firmer, not firm. */
@@ -96,14 +92,12 @@ export type TempoProvenance =
 /**
  * A tempo directive that is not a steady term.
  *
- * TWO SHAPES, and conflating them was a defect. A **ramp** varies the rate over
+ * TWO SHAPES. A **ramp** varies the rate over
  * a span (rit., rall., accel., stringendo). A **step** sets a new constant rate
  * (meno mosso, più mosso, Tempo II, doppio movimento) and is no harder to model
- * than any other steady tempo. An earlier version of this module filed
- * "Meno mosso" under the slower RAMP family and then reported it as unmodellable,
- * which was wrong twice over.
+ * than any other steady tempo.
  */
-export interface GradualCue {
+interface GradualCue {
 	measureIndex: number;
 	/** The text as printed. */
 	text: string;
@@ -114,7 +108,7 @@ export interface GradualCue {
 }
 
 export interface TempoResolution {
-	/** Quarter-note beats per minute. */
+	/** Beats per minute, counting `beatUnit` with its dots. */
 	bpm: number;
 	provenance: TempoProvenance;
 	/**
@@ -130,7 +124,7 @@ export interface TempoResolution {
 	/** The text as printed on the page, when there was any. */
 	printedText?: string;
 	/** The beat the bpm counts, taken from the metre in force, not assumed. */
-	beatUnit: string;
+	beatUnit: NoteBase;
 	beatUnitDots: number;
 	/** Display glyph for that beat, so a UI never has to re-derive it. */
 	beatGlyph?: string;
@@ -203,7 +197,7 @@ export function rampSeconds(beats: number, t0: number, t1: number): number {
 }
 
 /** The beat a metre is actually counted in. */
-export interface FeltBeat {
+interface FeltBeat {
 	unit: NoteBase;
 	dots: number;
 	/** For display: "♩", "♩.", "𝅗𝅥". */
@@ -222,16 +216,6 @@ export interface FeltBeat {
 	ambiguous?: boolean;
 }
 
-const BEAT_IN_WHOLES: Record<string, Fraction> = {
-	breve: { numerator: 2, denominator: 1 },
-	whole: { numerator: 1, denominator: 1 },
-	half: { numerator: 1, denominator: 2 },
-	quarter: { numerator: 1, denominator: 4 },
-	eighth: { numerator: 1, denominator: 8 },
-	'16th': { numerator: 1, denominator: 16 },
-	'32nd': { numerator: 1, denominator: 32 },
-};
-
 /**
  * Duration of a felt beat in whole-note units, EXACT, dots included.
  *
@@ -241,11 +225,9 @@ const BEAT_IN_WHOLES: Record<string, Fraction> = {
  * becomes exactly 48 rather than 48 within rounding.
  */
 export function feltBeatInWholes(b: { unit: NoteBase; dots: number }): Fraction {
-	const base = BEAT_IN_WHOLES[b.unit];
+	const base = NOTE_VALUES[b.unit];
 	if (!base) throw new RangeError(`Unknown beat unit ${JSON.stringify(b.unit)}`);
-	return b.dots
-		? normalizeFraction({ numerator: base.numerator * 3, denominator: base.denominator * 2 })
-		: base;
+	return withDots(base, b.dots);
 }
 
 /**
@@ -261,8 +243,8 @@ export function feltBeatInWholes(b: { unit: NoteBase; dots: number }): Fraction 
  *   3/8, 5/8, 7/8           → the eighth (too few to group in threes)
  *   everything else         → the denominator's own value
  *
- * MEASURED 2026-07-31: *Sunless 1* is in 12/8, and the seam was reporting ♩=72
- * for it where a singer needs ♩.=48. Same speed, unusable unit.
+ * MEASURED 2026-07-31: *Sunless 1* is in 12/8: ♩=72 where a singer
+ * needs ♩.=48. Same speed, unusable unit.
  */
 export function feltBeat(ts: TimeSignature | undefined, tier?: TempoTier): FeltBeat {
 	const beats = ts?.beats ?? 4;
@@ -270,8 +252,8 @@ export function feltBeat(ts: TimeSignature | undefined, tier?: TempoTier): FeltB
 	const DOTTED_Q = { unit: 'quarter' as NoteBase, dots: 1, glyph: '\u2669.' };
 	const EIGHTH = { unit: 'eighth' as NoteBase, dots: 0, glyph: '\u266A' };
 
-	if (beatType === 2) return { unit: 'half', dots: 0, glyph: '\u{1D15D}' };
-	if (beatType === 1) return { unit: 'whole', dots: 0, glyph: '\u{1D15D}\u{1D15D}' };
+	if (beatType === 2) return { unit: 'half', dots: 0, glyph: GLYPH_OF.half };
+	if (beatType === 1) return { unit: 'whole', dots: 0, glyph: GLYPH_OF.whole };
 	if (beatType === 8) {
 		// 6/8, 9/8, 12/8: the eighths group in threes, unambiguously.
 		if (beats % 3 === 0 && beats > 3) return { ...DOTTED_Q };
@@ -290,7 +272,7 @@ export function feltBeat(ts: TimeSignature | undefined, tier?: TempoTier): FeltB
 }
 
 /** The metre in force at a measure, walking back to the last one stated. */
-export function timeSignatureAt(parsed: ParsedScore, measureIndex: number): TimeSignature | undefined {
+function timeSignatureAt(parsed: ParsedScore, measureIndex: number): TimeSignature | undefined {
 	const ms = Array.isArray(parsed.measures) ? parsed.measures : [];
 	let found: TimeSignature | undefined;
 	for (const m of ms) {
@@ -340,17 +322,7 @@ const MODIFIERS: Array<{ re: RegExp; delta: Fraction; label: string }> = [
 	{ re: uw('poco|un\\s+poco|etwas|un\\s+peu|немного'), delta: { numerator: -1, denominator: 10 }, label: 'poco' },
 ];
 
-const addFr = (a: Fraction, b: Fraction): Fraction =>
-	normalizeFraction({
-		numerator: a.numerator * b.denominator + b.numerator * a.denominator,
-		denominator: a.denominator * b.denominator,
-	});
-const mulFr = (a: Fraction, b: Fraction): Fraction =>
-	normalizeFraction({ numerator: a.numerator * b.numerator, denominator: a.denominator * b.denominator });
-/** Sign of a - b, exact. */
-const cmpFr = (a: Fraction, b: Fraction): number => a.numerator * b.denominator - b.numerator * a.denominator;
-
-export interface ModifierEffect {
+interface ModifierEffect {
 	/** Which modifiers were recognised, for display and for attestation. */
 	found: string[];
 	/** Net movement across the band, as a decimal. Display only. */
@@ -367,21 +339,10 @@ export function readModifiers(text: string): ModifierEffect {
 	for (const m of MODIFIERS) {
 		if (m.re.test(text)) {
 			found.push(m.label);
-			delta = addFr(delta, m.delta);
+			delta = addFrac(delta, m.delta);
 		}
 	}
 	return { found, delta: fractionToNumber(delta), deltaExact: delta };
-}
-
-/**
- * Where a term sits in its band once its modifiers are applied, as a fraction
- * from 0 (band floor) to 1 (band ceiling).
- */
-export function bandPosition(repBpm: number, band: [number, number], delta: number): number {
-	const [lo, hi] = band;
-	if (hi <= lo) return 0;
-	const natural = (repBpm - lo) / (hi - lo);
-	return Math.max(0, Math.min(1, natural + delta));
 }
 
 /** The estimate's felt-beat band, beats a minute: a walking pace. DESK DEFAULT, JUDGEMENT (see "Rung 4"). */
@@ -397,7 +358,7 @@ const NEXT_SMALLER: Partial<Record<NoteBase, NoteBase>> = {
 	eighth: '16th',
 	'16th': '32nd',
 };
-const GLYPH_OF: Record<string, string> = { whole: '\u{1D15D}', half: '\u{1D15E}', quarter: '\u2669', eighth: '\u266A', '16th': '\u{1D161}', '32nd': '\u{1D162}' };
+const GLYPH_OF: Partial<Record<NoteBase, string>> & Record<'whole' | 'half' | 'quarter' | 'eighth', string> = { whole: '\u{1D15D}', half: '\u{1D15E}', quarter: '\u2669', eighth: '\u266A', '16th': '\u{1D161}', '32nd': '\u{1D162}' };
 
 /**
  * The beat the ESTIMATE counts, and the second reading beside it.
@@ -460,7 +421,7 @@ export interface ResolveTempoOptions {
 	 */
 	overrideBpm?: number;
 	/** Beat unit for the override. Defaults to a quarter, as bpm conventionally is. */
-	overrideBeatUnit?: string;
+	overrideBeatUnit?: NoteBase;
 	overrideBeatUnitDots?: number;
 }
 
@@ -470,14 +431,31 @@ function firstEncoded(markings: TempoMarking[] | undefined): TempoMarking | unde
 }
 
 /**
+ * The steady tempo a direction's words name, or null: a gradual cue (« rit. ») and an expression word (« dolce ») name none.
+ *
+ * The LEXICON is consulted first, then the native resolver. Order matters and it is not the obvious one.
+ * `resolveTempoTerm` carries a bounded fuzzy match (`editsAllowed`) and a few of its own foreign aliases, so it will
+ * happily resolve "Sehr langsam" via "langsam" alone and return *lento*, losing the "sehr" that makes it *adagio*. The
+ * lexicon matches longest-form-first, so it sees the whole marking. An Italian term carries no lexicon entry and falls
+ * through to the native resolver untouched.
+ */
+function steadyTerm(text: string): { r: NonNullable<ReturnType<typeof resolveTempoTerm>>; language?: TempoLanguage } | null {
+	if (classifyGradualCue(text)) return null;
+	const hit = lookupTempoLexicon(text);
+	const named = hit ? resolveTempoTerm(hit.head) : null;
+	if (hit && named) return { r: named, language: hit.language };
+	const r = resolveTempoTerm(text);
+	return r && { r };
+}
+
+/**
  * The tempo in force for the piece, with provenance.
  *
  * Never returns `undefined` since row 48 (2026-10-15): where the score states
  * no tempo and the singer set none, rung 4 estimates one from the metre and
- * says so (`provenance: 'estimated'`, a band). The return type keeps
- * `undefined` for callers written before then.
+ * says so (`provenance: 'estimated'`, a band).
  */
-export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions = {}): TempoResolution | undefined {
+export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions = {}): TempoResolution {
 	if (!parsed || typeof parsed !== 'object') {
 		throw new TypeError('resolveTempo needs a ParsedScore');
 	}
@@ -509,6 +487,8 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 	const ovUnit = options.overrideBeatUnit ?? carried?.beatUnit;
 	const ovDots = options.overrideBeatUnitDots ?? carried?.beatUnitDots;
 	if (typeof ov === 'number' && Number.isFinite(ov) && ov > 0) {
+		// What the score itself says, if it says a tempo: its mark's own words, else the first word that names one. Never « dolce ».
+		const printed = firstEncoded(markings)?.text || words.find((w) => steadyTerm(w.text))?.text;
 		return {
 			bpm: ov,
 			provenance: 'user',
@@ -517,7 +497,7 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 			beatGlyph: ovUnit ? `${GLYPH_OF[ovUnit] ?? ovUnit}${'.'.repeat(ovDots ?? 0)}` : feltBeat(timeSignatureAt(parsed, 0)).glyph,
 			steadyMarkingCount,
 			gradualCues,
-			...(words[0]?.text ? { printedText: words[0].text } : {}),
+			...(printed ? { printedText: printed } : {}),
 		};
 	}
 
@@ -540,25 +520,9 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 	// Walk in document order and take the first STEADY term. A gradual cue is
 	// skipped rather than fed to the resolver, which would be a category error.
 	for (const w of words) {
-		if (classifyGradualCue(w.text)) continue;
-		// The LEXICON is consulted first, then the native resolver.
-		//
-		// Order matters and it is not the obvious one. `resolveTempoTerm` carries
-		// a bounded fuzzy match (Levenshtein <= 2) and a few of its own foreign
-		// aliases, so it will happily resolve "Sehr langsam" via "langsam" alone
-		// and return *lento* — losing the "sehr" that makes it *adagio*. The
-		// lexicon matches longest-form-first, so it sees the whole marking. An
-		// Italian term carries no lexicon entry and falls through to the native
-		// resolver untouched.
-		let language: TempoLanguage | undefined;
-		let r: ReturnType<typeof resolveTempoTerm> = null;
-		const hit = lookupTempoLexicon(w.text);
-		if (hit) {
-			r = resolveTempoTerm(hit.head);
-			if (r) language = hit.language;
-		}
-		if (!r) r = resolveTempoTerm(w.text);
-		if (!r) continue;
+		const found = steadyTerm(w.text);
+		if (!found) continue;
+		const { r, language } = found;
 		// Quantz/music21 tier values are QUARTER-anchored by construction, so the
 		// number must be converted into the metre's felt beat rather than relabelled.
 		// The speed is unchanged; only the unit the singer dials in changes.
@@ -588,10 +552,10 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 			positioned = whole(r.bpm);
 		} else {
 			const natural: Fraction = normalizeFraction({ numerator: r.bpm - band[0], denominator: width });
-			const p = addFr(natural, mods.deltaExact);
-			if (cmpFr(p, { numerator: 0, denominator: 1 }) <= 0) positioned = whole(band[0]);
-			else if (cmpFr(p, { numerator: 1, denominator: 1 }) >= 0) positioned = whole(band[1]);
-			else positioned = addFr(whole(r.bpm), mulFr(mods.deltaExact, whole(width)));
+			const p = addFrac(natural, mods.deltaExact);
+			if (fracCompare(p, { numerator: 0, denominator: 1 }) <= 0) positioned = whole(band[0]);
+			else if (fracCompare(p, { numerator: 1, denominator: 1 }) >= 0) positioned = whole(band[1]);
+			else positioned = addFrac(whole(r.bpm), mulFrac(mods.deltaExact, whole(width)));
 		}
 		const exact = scale(positioned);
 		return {
@@ -639,8 +603,7 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 }
 
 /**
- * The honest caveat set for a resolved tempo, as machine-readable reasons a
- * consumer can render. Never empty: even a user-set bpm on a piece with no
+ * The honest caveat set for a resolved tempo, as English sentences. Never empty: even a user-set bpm on a piece with no
  * gradual cues carries the nominal-performance caveat.
  */
 export function tempoCaveats(r: TempoResolution): string[] {

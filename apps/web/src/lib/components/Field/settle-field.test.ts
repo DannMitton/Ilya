@@ -2,6 +2,7 @@
  * settle-field.test.ts: Enter, or leaving the field, settles a one-line field
  * (QUEUE row 62). The unit suite has no DOM, so the field is a stand-in built
  * on Node's own `EventTarget`: a value, `blur()`, and the two events.
+ * `SavedNote.svelte` is read as text, for its live region.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';

@@ -30,7 +30,7 @@ describe('hideGlyphs (lane 172, screen-reader pass)', () => {
 		const out = hideGlyphs(page);
 		expect(out).toContain('<text aria-hidden="true" x="1">\uE050</text>');
 		expect(out).toContain('<text aria-hidden="true" x="2">&#xE0A4; </text>');
-		expect(out).toContain('<text lang="ru" x="3">Ком</text>'); // lane 192: a syllable is Russian
+		expect(out).toContain('<text lang="ru" x="3">Ком</text>'); // A syllable is Russian
 		expect(out).toContain('<text x="4">4</text>');
 		expect(out).toContain('<text x="5"></text>');
 		expect(hideGlyphs(out)).toBe(out);

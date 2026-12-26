@@ -24,6 +24,7 @@ import {
 	type PieceMetrics,
 } from './page-fit';
 import type { LineData, WordStackData } from './types';
+import { withoutComments } from './source-files.support';
 
 const word = (lineIndex: number, wordIndex: number, extra: Partial<WordStackData> = {}): WordStackData =>
 	({ cyrillic: 'слово', cleanWord: 'слово', lineIndex, wordIndex, isProclitic: false, ...extra }) as unknown as WordStackData;
@@ -335,10 +336,11 @@ describe('the pages take the fit from the measurement, not from constants (a gua
 	const paper = read('./components/Paper/Paper.svelte');
 	const title = read('./components/Paper/TitlePage.svelte');
 	const next = read('./components/Paper/SubsequentPage.svelte');
+	const sheet = read('./components/Paper/VerseSheet.svelte');
 	const config = read('./page-config.ts');
 
 	it('the page components hold no footer constant, row constant, or fixed gap', () => {
-		for (const [name, src] of [['TitlePage', title], ['SubsequentPage', next]] as const) {
+		for (const [name, src] of [['TitlePage', title], ['SubsequentPage', next], ['VerseSheet', sheet]] as const) {
 			expect(src, name).not.toContain('FOOTER_MAX_HEIGHT');
 			expect(src, name).not.toContain('subsequentRowGap');
 			expect(src, name).not.toContain('rowConfig');
@@ -348,13 +350,13 @@ describe('the pages take the fit from the measurement, not from constants (a gua
 
 	it('Paper reserves the footer from one measurement over the whole document, with no floor: the plain footer measured stands in until it reports (lane 80)', () => {
 		expect(paper).toContain('footerMeasured || FOOTER_FALLBACK');
-		expect(paper.replace(/\/\*[\s\S]*?\*\//g, '')).not.toContain('FOOTER_MAX_HEIGHT');
+		expect(withoutComments(paper)).not.toContain('FOOTER_MAX_HEIGHT');
 		expect(paper).toContain('buildProvenanceLegend(lines, language, spotReconstitution, false, glossOverrides)');
 		expect(paper).toContain('richterCredit={wholeCredit}');
 		expect(paper).toContain('MAX_MEASURE_CYCLES');
 		// the real footers are not what is measured: no page passes onheightchange to its footer
-		expect(title).not.toMatch(/<PageFooter[^>]*onheightchange/);
-		expect(next).not.toMatch(/<PageFooter[^>]*onheightchange/);
+		expect(sheet).toContain('<PageFooter');
+		for (const src of [title, next, sheet]) expect(src).not.toMatch(/<PageFooter[^>]*onheightchange/);
 	});
 
 	it('the estimate and its budget are gone from page-config, and the probe is never display: none', () => {
@@ -373,14 +375,13 @@ describe('the pages take the fit from the measurement, not from constants (a gua
 		const verse = read('./components/Paper/VerseLine.svelte');
 		expect(probe).toMatch(/<VerseLine[^>]*\bprobe\b[^>]*\/>/);
 		expect(verse).toContain('{probe}');
-		expect(stack).toContain('data-word-index={probe ? undefined : `${word.lineIndex}-${word.wordIndex}`}');
+		expect(stack).toContain('data-word-index={probe ? undefined : wordKey(word.lineIndex, word.wordIndex)}');
 		expect(probe).toContain('aria-hidden="true" inert');
 	});
 
-	it('every page takes its window from `contentTop` and `contentBottom`, and its gap from the fit', () => {
-		for (const src of [title, next]) {
-			expect(src).toContain('--row-gap: {rowGap}px');
-			expect(src).toContain('top: {contentTop}px; bottom: {contentBottom}px');
-		}
+	it('the sheet every page is drawn on takes its window from `contentTop` and `contentBottom`, and its gap from the fit', () => {
+		expect(sheet).toContain('--row-gap: {rowGap}px');
+		expect(sheet).toContain('top: {contentTop}px; bottom: {contentBottom}px');
+		for (const src of [title, next]) expect(src).toContain('<VerseSheet {...sheet}');
 	});
 });

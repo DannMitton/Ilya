@@ -1,5 +1,5 @@
 /**
- * Lane 176: a photographed page is turned upright from its staff lines.
+ * A photographed page is turned upright from its staff lines.
  *
  * The real measurement is against the desk's 44 HEIC photographs (2026-10-27), reported in the lane
  * and in `page-orientation.ts`: 44 of 44 set the right way up. This suite has no photograph of its
@@ -8,7 +8,7 @@
  * bare staves with no clef; a page of text; and a blank page.
  */
 import { describe, expect, it } from 'vitest';
-import { AS_IT_CAME, detectPageOrientation } from './page-orientation';
+import { AS_IT_CAME, detectPageOrientation, showsMusic, stavesOf } from './page-orientation';
 
 const W = 1200;
 const H = 1600;
@@ -106,6 +106,7 @@ describe('detectPageOrientation', () => {
 		const turn = read(asPage(upright, 0));
 		expect(turn.quarterTurns).toBe(0);
 		expect(turn.staffLines).toBeGreaterThanOrEqual(40);
+		expect(turn.staves).toBeGreaterThanOrEqual(8);
 	});
 
 	it.each([
@@ -147,5 +148,31 @@ describe('detectPageOrientation', () => {
 	it('answers the same page the same way every time', () => {
 		const page = asPage(upright, 3);
 		expect(read(page)).toEqual(read(page));
+	});
+});
+
+describe('showsMusic', () => {
+	const page = (staffLines: number, staves: number) => ({ quarterTurns: 2 as const, staffLines, staves });
+
+	it('takes three staves, or the many lines of a bent page, for music', () => {
+		expect(showsMusic(page(26, 3))).toBe(true);
+		expect(showsMusic(page(41, 1))).toBe(true);
+	});
+
+	it('takes the frame of a cover for none', () => {
+		expect(showsMusic(page(25, 2))).toBe(false);
+		expect(showsMusic(AS_IT_CAME)).toBe(false);
+	});
+});
+
+describe('stavesOf', () => {
+	it('counts five even lines as a staff, and the lines of a frame as none', () => {
+		expect(stavesOf([10, 16, 22, 29, 35, 80, 86, 92, 98, 104])).toBe(2);
+		expect(stavesOf([10, 16, 22, 28, 50, 56, 90, 130, 134, 160])).toBe(0);
+		expect(stavesOf([10, 40, 70, 100, 130])).toBe(0);
+	});
+
+	it('finds a staff after a stray line', () => {
+		expect(stavesOf([2, 10, 16, 22, 28, 34])).toBe(1);
 	});
 });

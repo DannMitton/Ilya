@@ -1,5 +1,5 @@
 /**
- * @ilya/dictionary – Compact dictionary (lane 146a, 2026-12-14)
+ * @ilya/dictionary – Compact dictionary (2026-12-14)
  *
  * A binary form of the stress dictionary that opens without parsing.
  * The four NDJSON files in data/ and data/homographs.json stay the source of
@@ -9,8 +9,8 @@
  * CompactDictionary.
  *
  * The rule: every lookup returns an entry equal, field for field and in key
- * order, to what the JSON loader builds (apps/web/src/lib/loader.ts at Shane
- * 9f40266f: mergeNDJSON + mapSingleEntry, installHomographEntries, then
+ * order, to what the JSON files say (the reference reader in
+ * tests: mergeNDJSON + mapSingleEntry, installHomographEntries, then
  * mergeGlossTier). tests/compact-dictionary.test.ts proves it for every key.
  *
  * The one intended difference: a plain object answers `constructor` and
@@ -53,8 +53,7 @@
  * Gloss sections: GLOSS_E, GLOSS_F (string index + 1 per entry, 0 = absent),
  * GLOSS_T (u8 flag `T`, 0 = absent), and one string table.
  *
- * The machine-translation flags of the French gloss fill lanes (lane 149,
- * brief r4 §1) are carried without a format change: `t` (1..255), an optional
+ * The machine-translation flags of the French gloss fill need no format change: `t` (1..255), an optional
  * field after `l` on a core entry, whose `f` is machine-translated; and `T`
  * (1..255), an optional field on a gloss line, whose `F` is. The reader puts
  * `t` before `g`, and `T` after `E` and `F`, as the loader's assignments do.
@@ -127,7 +126,7 @@ function assertLittleEndian(): void {
 }
 
 /** Explicit UTF-8 byte order: the order keys are stored and searched in. */
-export function compareUtf8(a: Uint8Array, b: Uint8Array): number {
+function compareUtf8(a: Uint8Array, b: Uint8Array): number {
 	const n = Math.min(a.length, b.length);
 	for (let i = 0; i < n; i++) {
 		const d = a[i] - b[i];
@@ -152,7 +151,7 @@ function fnv1a(bytes: Uint8Array): number {
  */
 function applyShortGloss(entry: Record<string, unknown>): void {
 	if (entry.e !== undefined || entry.f !== undefined) {
-		// Lane 150: the page's circled T reads `g.t` (gloss.ts isMachine), so the flag
+		// The page's circled T reads `g.t` (gloss.ts isMachine), so the flag
 		// rides on g too, exactly as loader.ts mapSingleEntry() puts it there.
 		entry.g = { en: entry.e || '', fr: entry.f || '', ...(entry.t === 1 ? { t: 1 } : {}) };
 	}
@@ -424,7 +423,7 @@ export function compileCompactDictionary(src: CompactSources): CompactBuild {
 			if (el === null || typeof el !== 'object' || Array.isArray(el)) fail(`a homograph entry for "${word}" is not an object`);
 		}
 		// Element 0 receives the gloss tier. If it already carries a different
-		// value, today's app gives different results depending on which tier
+		// value, the result would depend on which tier
 		// lands first; refuse rather than pick one.
 		const first = entries[0] as Record<string, unknown>;
 		for (const [k, tier] of [['E', glossE], ['F', glossF], [GLOSS_FLAG, glossT]] as const) {
@@ -488,7 +487,7 @@ export function compileCompactDictionary(src: CompactSources): CompactBuild {
 // ===========================================================================
 
 /** Brand shared across copies of this package (detection never uses `get`). */
-export const COMPACT_DICTIONARY_BRAND: unique symbol = Symbol.for('ilya.compactDictionary.v1');
+const COMPACT_DICTIONARY_BRAND: unique symbol = Symbol.for('ilya.compactDictionary.v1');
 
 type Column = Uint8Array | Uint16Array | Uint32Array;
 // The format stores each flag as a u8 (1..255); lane 149's types narrow it to 1.
@@ -572,7 +571,7 @@ interface GlossTier {
 
 /**
  * Read-only lookups over a compiled core file, with the gloss file attached
- * later. `get` returns today's entry shape and memoizes: the same word always
+ * later. `get` returns the JSON entry's shape and memoizes: the same word always
  * returns the same object, and attaching the gloss adds `E`/`F` to every
  * entry already handed out, as the JSON loader's in-place merge does.
  */
@@ -621,8 +620,7 @@ export class CompactDictionary {
 
 	/**
 	 * Attach the full-gloss file. Every entry already handed out gains its
-	 * `E`/`F` in place (element 0 of a homograph array), as mergeGlossTier
-	 * does today. A second attach is a no-op.
+	 * `E`/`F` in place (element 0 of a homograph array). A second attach is a no-op.
 	 */
 	attachGloss(input: ArrayBuffer | Uint8Array): void {
 		if (this.gloss) return;
@@ -779,9 +777,8 @@ export function isCompactDictionary(value: unknown): value is CompactDictionary 
 }
 
 /**
- * Lane 146b. The reader as the plain record that `setStressDictionary` and
- * `setGlossDictionary` hold, so the six lookup lines (`engine.ts` three,
- * `gloss.ts` three) read it unchanged: `record[word]` is `reader.get(word)`.
+ * Lane 146b. The reader as the plain record that `setDictionary` holds
+ * (`dictionary-store.ts`), so every lookup reads it unchanged: `record[word]` is `reader.get(word)`.
  * Only string keys answer; `constructor` and `__proto__` answer `undefined`
  * (the null prototype), the one intended difference named above. Nothing
  * enumerates the dictionary, so the record lists no keys: take the size from

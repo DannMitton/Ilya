@@ -1,6 +1,6 @@
 /**
- * The progress line's arithmetic (lane 147), kept out of the component so a test reads it without mounting anything. It began as VOICE's take
- * line (N.203 lane 59 Step 3, `voice/take-line.ts`): a list of named parts with weights; the wait is in one of them, a fraction of the way
+ * The progress line's arithmetic, kept out of the component so a test reads it without mounting anything. It began as VOICE's take
+ * line (`voice/take-line.ts`): a list of named parts with weights; the wait is in one of them, a fraction of the way
  * through it. Score reads, the model download, and the dictionary's first load use it too (Dann 2026-12-14 05:46 UTC, "Named parts").
  */
 export interface LinePart {

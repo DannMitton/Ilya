@@ -1,6 +1,7 @@
 /**
  * The path picker (N.200 plan step P2, `docs/sessions/brief-code-n200-path-picker_r3_2026-11-16.md`, section 3.2). Read by default since lane 64 Step 5:
- * with no `measure` in the address (`chart/measure-switch.ts`). It reads each take from the take alone: no vowel, no voice type, and no table of anyone's values reach it.
+ * with no `measure` in the address (`measure-switch.ts`). It reads each take from the take alone: no vowel, no voice type, and no table of anyone's values reach it.
+ * `path-extract.test.ts` reads this file's code and fails on those words.
  *
  * THE METHOD, from the published descriptions (Dann, 2026-11-16 16:46: build from them, never from Praat's code):
  *  - Burg LPC at each ceiling of a ladder (`burg.ts`), the first three poles of each frame forming three formant tracks.
@@ -34,10 +35,10 @@
  *  - sqrtWeight: `fitTrack` weights each row by 1/sqrt(b) instead of 1/b.
  */
 import { burgFrames, type BurgFrame } from './burg';
-import { findPeaks } from './dsp';
-import { closedPhaseResonances, MIN_BW, MAX_BW, type ClosedPhaseResult, type Resonance } from './closed-phase';
-import { ltasEnvExport, parabolic, type ExtractResult, type ExtractTrace } from './extract';
-import { PROM_DB, F1R, RESOLUTION_HZ } from './open-extract';
+import { findPeaks, median, type Resonance } from './dsp';
+import { closedPhaseResonances, MIN_BW, MAX_BW, type ClosedPhaseResult } from './closed-phase';
+import { F1R, PEAK_CEILING, PROM_DB, RESOLUTION_HZ, parabolic, spectralEnvelope } from './envelope';
+import type { ExtractResult, ExtractTrace, PathCase, PathEvidence, PathReason } from './extraction';
 
 /** Weenink (2023)'s ladder: middle × exp(j × step), j from -jMax to +jMax. */
 export function ladder(middle: number, step: number, jMax: number): number[] {
@@ -58,41 +59,13 @@ export const L9 = ladder(5500, 0.05, 4);
  */
 export const PATH_DEFAULTS = { r125: true, dp: true, p3: true, sqrtWeight: false } as const;
 
-export const T_WEIGHT = 1.25;
-export const TERMS = 3;
-export const B_FLOOR_HZ = 20;
-export const MIN_TRACK_SHARE = 0.5;
-export const TRACKS = 3;
+const T_WEIGHT = 1.25;
+const TERMS = 3;
+const B_FLOOR_HZ = 20;
+const MIN_TRACK_SHARE = 0.5;
+const TRACKS = 3;
 /** The cross-check's tolerances, relative to the path's value: T1 for fR1 (the tree's own 0.30, `extract.ts`), T2 for fR2 (a DESK DEFAULT taken from T1). */
-export const T1 = 0.30, T2 = 0.30;
-/** The envelope peaks the cross-check reads are kept from this range, in Hz (as `open-extract.ts` keeps them). */
-const PEAK_RANGE: [number, number] = [150, 3500];
-
-export type PathCase = 'a' | 'b' | 'c' | 'd';
-export type PathReason = 'no-fr1' | 'out-of-range' | 'no-peak';
-
-export interface PathEvidence {
-	/** The fR1 cross-check's case: a, closed phase reads and agrees; b, reads and disagrees; c, abstains and the envelope agrees; d, see `reason`. */
-	case: PathCase;
-	reason?: PathReason;
-	/** Whether the path's fR2 was kept (an envelope peak within T2 of it), or the check was off and it was present. */
-	fR2Kept: boolean;
-	f2Check: boolean;
-	/** What the path found, before the cross-check. `ExtractResult.f2` is null when fR2 was not kept. */
-	pathF1: number | null;
-	pathF2: number | null;
-	pathF3: number | null;
-	/** The chosen ceiling in Hz, and the ladder with W for each ceiling (null where it was set aside). */
-	ceiling: number | null;
-	ceilings: number[];
-	w: (number | null)[];
-	setAside: number;
-	frames: number;
-	/** Which track gave the fR2 that was kept: 2 (the usual), or 3 when `p3` promoted it; null when fR2 was not kept. */
-	fR2Track: 2 | 3 | null;
-	/** The winning path's fR1 and fR2 in the first and second half of its frames. */
-	halves: { f1: [number | null, number | null]; f2: [number | null, number | null] };
-}
+const T1 = 0.30, T2 = 0.30;
 
 export interface PathOptions {
 	ladder?: number[];
@@ -181,17 +154,13 @@ export function scoreCeilings(all: CeilingTracks[], opts: PathOptions = {}): (nu
 	});
 }
 
-const med = (v: number[]): number | null => {
-	if (!v.length) return null;
-	const s = [...v].sort((a, b) => a - b), h = s.length >> 1;
-	return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
-};
+const med = (v: number[]): number | null => (v.length ? median(v) : null);
 
 /** `track` and `f2` appear only when `p3` promoted track 3: `f2` is then the value to report in place of the path's second track. */
-export interface CrossCheck { case: PathCase; reason?: PathReason; fR2Kept: boolean; f2Prom: number; track?: 3; f2?: number }
+interface CrossCheck { case: PathCase; reason?: PathReason; fR2Kept: boolean; f2Prom: number; track?: 3; f2?: number }
 /** The fR2 options of the cross-check (`PathOptions`), and the path's third track for `p3`. */
-export interface Fr2Options { r125?: boolean; dp?: boolean; p3?: boolean; pathF3?: number | null }
-export interface PeakLite { f: number; prom: number }
+interface Fr2Options { r125?: boolean; dp?: boolean; p3?: boolean; pathF3?: number | null }
+interface PeakLite { f: number; prom: number }
 
 /**
  * The cross-check with no prior. `closed` is the closed phase's qualifying poles (150 to 1200 Hz, `MIN_BW <= bw < MAX_BW`), or null when it
@@ -240,7 +209,7 @@ export function crossCheck(pathF1: number | null, pathF2: number | null, closed:
 	return { case: kase, ...(reason ? { reason } : {}), fR2Kept: kept, f2Prom, ...(promoted ? { track: 3 as const, f2: promoted.f2 } : {}) };
 }
 
-export interface Chosen {
+interface Chosen {
 	/** Index of the winning ceiling, or -1 when every ceiling is set aside. */
 	best: number;
 	w: (number | null)[];
@@ -264,10 +233,10 @@ export function choosePath(all: CeilingTracks[], opts: PathOptions = {}): Chosen
 }
 
 /** What the cross-check reads from the take, apart from the path: the envelope's peaks and the closed phase's qualifying poles. Computed once per take. */
-export interface CheckInputs { peaks: PeakLite[]; closedPhase: ClosedPhaseResult | null; poles: Resonance[] }
+interface CheckInputs { peaks: PeakLite[]; closedPhase: ClosedPhaseResult | null; poles: Resonance[] }
 export function checkInputs(y: Float64Array, sr: number): CheckInputs {
-	const { env, freqs } = ltasEnvExport(y, sr);
-	const peaks = findPeaks(env, PROM_DB).filter((p) => freqs[p.idx] >= PEAK_RANGE[0] && freqs[p.idx] <= PEAK_RANGE[1]).map((p) => ({ f: parabolic(env, freqs, p.idx), prom: p.prom }));
+	const { env, freqs } = spectralEnvelope(y, sr);
+	const peaks = findPeaks(env, PROM_DB).filter((p) => freqs[p.idx] >= F1R[0] && freqs[p.idx] <= PEAK_CEILING).map((p) => ({ f: parabolic(env, freqs, p.idx), prom: p.prom }));
 	const closedPhase: ClosedPhaseResult | null = closedPhaseResonances(y, sr);
 	const poles = closedPhase ? closedPhase.resonances.filter((r) => r.f >= F1R[0] && r.f <= F1R[1] && r.bw >= MIN_BW && r.bw < MAX_BW) : [];
 	return { peaks, closedPhase, poles };

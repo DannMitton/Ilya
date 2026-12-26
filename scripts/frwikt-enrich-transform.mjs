@@ -1,5 +1,6 @@
 /**
- * FR gloss enrichment transform (French Wiktionnaire candidate merge)
+ * FR gloss enrichment transform (French Wiktionnaire candidate merge): the third
+ * stage (`scripts/README.md`), run once, 2026-06-12.
  *
  * Reads the current two-tier dictionary payload plus a candidate file of
  * French full glosses (frwikt-F-candidates.ndjson, prepared 2026-06-12
@@ -41,6 +42,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import crypto from 'node:crypto';
+import { withShards } from './dictionary-manifest.mjs';
 
 // ── Pure merge rule ─────────────────────────────────────────────────
 
@@ -215,12 +217,11 @@ async function main() {
     );
   }
 
-  const manifest = {
-    version: new Date().toISOString().slice(0, 10),
+  const manifest = withShards(oldManifest, {
     hash,
     files: [`dictionary.${hash}-a.json`, `dictionary.${hash}-b.json`],
     glossFiles: [`dictionary.${hash}-gloss-a.json`, `dictionary.${hash}-gloss-b.json`]
-  };
+  });
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf-8');
   console.log('written  dictionary-manifest.json');
 

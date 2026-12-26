@@ -1,7 +1,7 @@
 /**
  * A restored ё yields to a rhyme on е (Grayson 2012, p. 252; ruled by Dann 2026-12-18, item 6). Poets kept a stressed е where
  * speech has ё when the rhyme asks for it: Grayson sings с землей /s‿zʲimʲ ˈlʲej/, not землёй. Ilya restores ё over a dotless
- * е-entry (lane 160), so before it does, it reads the rhyme.
+ * е-entry, so before it does, it reads the rhyme.
  *
  * THE RULE.
  *  1. A candidate is a line-final word whose ё Ilya restored (stressSource 'yo-restored'); the singer's own ё is never touched.

@@ -9,8 +9,10 @@
  * the quaver, and with the phonation-time section's tempo.
  */
 
-import type { Pitch } from '@ilya/score-parser';
-import type { FigureRow, SecondsFigure } from './insights';
+import type { Language } from '$lib/i18n';
+import { hzOf, type Pitch } from '@ilya/score-parser';
+import type { FigureRow } from './tessituragram';
+import type { SecondsFigure } from './seconds';
 
 /** The half-mass band: the lowest and highest sounding pitch of the run, MIDI. */
 export interface HalfMassBand {
@@ -110,17 +112,16 @@ export type CycleDose = { kind: 'point'; cycles: number } | { kind: 'range'; low
  * pitch at A4 = 440 Hz, equal temperament.
  *
  * `price` is the phonation-time section's own (`secondsPerQuaver`), so the
- * dose follows the tempo the page prints: a point, a range when the tempo is
- * inferred, and null when there is no tempo (DESK DEFAULT: a count without
- * time is not a count).
+ * dose follows the tempo the page prints: a point, or a range when the tempo is
+ * inferred or estimated.
  */
-export function cycleDose(rows: readonly FigureRow[], price: ((quavers: number) => SecondsFigure) | null): CycleDose | null {
-	if (!price || rows.length === 0) return null;
+export function cycleDose(rows: readonly FigureRow[], price: (quavers: number) => SecondsFigure): CycleDose | null {
+	if (rows.length === 0) return null;
 	let low = 0;
 	let high = 0;
 	let point = true;
 	for (const r of rows) {
-		const hz = 440 * 2 ** ((r.midi - 69) / 12);
+		const hz = hzOf(r.midi);
 		const s = price(r.quavers);
 		if (s.kind === 'point') {
 			low += hz * s.seconds;
@@ -145,11 +146,11 @@ export interface CycleDoseSplit {
  * THE CYCLE DOSE SPLIT BY THE TYPED TESSITURA (QUEUE row 66; Dann's look of
  * 2026-10-11 03:42: the bar runs low to high, under, within, then above your
  * tessitura). A row ON either edge of the tessitura is within it. Null without
- * a tempo or a typed tessitura: a split against nothing is no split.
+ * a typed tessitura: a split against nothing is no split.
  */
 export function cycleDoseSplit(
 	rows: readonly FigureRow[],
-	price: ((quavers: number) => SecondsFigure) | null,
+	price: (quavers: number) => SecondsFigure,
 	tessitura: { low: number; high: number } | null,
 ): CycleDoseSplit | null {
 	const whole = cycleDose(rows, price);
@@ -172,8 +173,8 @@ export function doseValue(d: CycleDose): number {
  * A count to two significant figures (DESK DEFAULT), grouped as the language
  * groups thousands: "14,000"; « 14 000 » with a no-break space (U+00A0).
  */
-export function formatCycles(n: number, language: 'en' | 'fr'): string {
+export function formatCycles(n: number, language: Language): string {
 	const rounded = Number(n.toPrecision(2));
 	const s = new Intl.NumberFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { maximumFractionDigits: 0 }).format(rounded);
-	return language === 'fr' ? s.replace(/[\s ]/g, ' ') : s;
+	return language === 'fr' ? s.replace(/[\s\u202F]/g, '\u00A0') : s;
 }

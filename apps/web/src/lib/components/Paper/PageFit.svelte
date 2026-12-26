@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
 	 * The fitted page (N.73 portrait C, ruled by Dann 2026-08-18; extended to
-	 * the marked score by C2, ruled 2026-08-19).
+	 * MELODY by C2, ruled 2026-08-19).
 	 *
 	 * ONE implementation, two documents. Portrait's arrival view is the real
 	 * page scaled down, never a second drawing of the same content, so the
@@ -10,7 +10,7 @@
 	 * page. If it drew a lookalike, WYSIWYG would be gone.
 	 *
 	 * C2 moved this out of `Paper.svelte`, where it served the transcription
-	 * alone, so `MarkupPane` gets the same fit by the same mechanism
+	 * alone, so `MelodyPane` gets the same fit by the same mechanism
 	 * rather than by a copy that can drift. Both Studio documents miniaturize
 	 * identically because they miniaturize through this file.
 	 *

@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { estimateCyrillicWidthPx, estimateIpaWidthPx } from "./underlay-widths";
-import { CYR_FONT_FAMILY, CYR_FONT_SIZE } from "./staff-renderer";
+import { CYR_FONT_FAMILY, CYR_FONT_SIZE } from "./underlay-metrics";
 import { renderDemo } from "./demo-fixture";
 
 describe("estimateIpaWidthPx", () => {

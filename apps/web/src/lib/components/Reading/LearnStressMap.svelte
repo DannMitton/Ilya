@@ -1,6 +1,6 @@
 <script lang="ts">
 	/*
-	 * LEARN Section 4: the five places a syllable can hold relative to the stress (lane 168, 2026-12-18).
+	 * LEARN Section 4: the five places a syllable can hold relative to the stress (2026-12-18).
 	 * After Grayson 2012, p. 66 ("Quick View Chart"), which aligns an English and a Russian word of six syllables
 	 * stressed on the fourth. The place names come from the same i18n keys as the word card's syllable headers
 	 * (`ribbon.*`), so LEARN and the card can never disagree. The Russian IPA is the engine's own reading of
@@ -51,14 +51,14 @@
 			<tr class="row-ru">
 				<th scope="row">{fr ? 'Russe' : 'Russian'}</th>
 				{#each russian as s, i}
-					<td class="tone-{tones[i]}"><span class="syl" lang="ru">{#if i === 3}<strong>{s}</strong>{:else}{s}{/if}</span><code class="syl-ipa" data-said={sayIpa(ipa[i], language)}><span aria-hidden="true">{ipa[i]}</span></code>{#if i === 3}<span class="visually-hidden"> ({stressedWord})</span>{/if}</td>
+					<td class="tone-{tones[i]}"><span class="syl" lang="ru">{#if i === 3}<strong>{s}</strong>{:else}{s}{/if}</span><code class="syl-ipa" data-said={sayIpa(ipa[i], language)}><span aria-hidden="true">{ipa[i]}</span></code>{#if i === 3}<span class="sr-only"> ({stressedWord})</span>{/if}</td>
 				{/each}
 			</tr>
 			{#if !fr}
 				<tr class="row-other">
 					<th scope="row">English</th>
 					{#each english as s, i}
-						<td class="tone-{tones[i]}" lang="en">{#if i === 3}<strong>{s}</strong><span class="visually-hidden"> (stressed)</span>{:else}{s}{/if}</td>
+						<td class="tone-{tones[i]}" lang="en">{#if i === 3}<strong>{s}</strong><span class="sr-only"> (stressed)</span>{:else}{s}{/if}</td>
 					{/each}
 				</tr>
 			{/if}
@@ -80,13 +80,13 @@
 				<tr class="row-other">
 					<th scope="row">Français</th>
 					{#each french as s, i}
-						<td class="tone-{i === 5 ? 'stress' : 'far'}">{#if i === 5}<strong>{s}</strong><span class="visually-hidden"> (tonique)</span>{:else}{s}{/if}</td>
+						<td class="tone-{i === 5 ? 'stress' : 'far'}">{#if i === 5}<strong>{s}</strong><span class="sr-only"> (tonique)</span>{:else}{s}{/if}</td>
 					{/each}
 				</tr>
 			</tbody>
 		</table>
-		<figcaption id="stress-map-caption"><span lang="ru">неодинаковый</span> <code>/ɲɪ ʌ dʲi ˈnɑ kʌ vɨj/</code> (inégal) porte l’accent sur la quatrième de ses six syllabes&#160;: deux syllabes le suivent. En français, l’accent tombe sur la dernière syllabe prononcée, comme dans <em>théâtralisation</em>&#160;: aucune syllabe ne le suit. D’après Grayson 2012, p. 66.</figcaption>
+		<figcaption id="stress-map-caption"><span lang="ru">неодинаковый</span> <code>[ɲɪ ʌ dʲi ˈnɑ kʌ vɨj]</code> (inégal) porte l’accent sur la quatrième de ses six syllabes&#160;: deux syllabes le suivent. En français, l’accent tombe sur la dernière syllabe prononcée, comme dans <em>théâtralisation</em>&#160;: aucune syllabe ne le suit. D’après Grayson 2012, p. 66.</figcaption>
 	{:else}
-		<figcaption id="stress-map-caption"><span lang="ru">неодинаковый</span> <code>/ɲɪ ʌ dʲi ˈnɑ kʌ vɨj/</code> (unequal) and <em>theatricality</em> both carry the stress on the fourth of six syllables. After Grayson 2012, p. 66.</figcaption>
+		<figcaption id="stress-map-caption"><span lang="ru">неодинаковый</span> <code>[ɲɪ ʌ dʲi ˈnɑ kʌ vɨj]</code> (unequal) and <em>theatricality</em> both carry the stress on the fourth of six syllables. After Grayson 2012, p. 66.</figcaption>
 	{/if}
 </figure>

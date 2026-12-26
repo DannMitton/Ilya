@@ -17,7 +17,7 @@ import {
 	type WebMscoreScoreLike,
 } from './mscz-converter';
 import { ZipReadError } from './zip-reader';
-import { buildZip, utf8 } from './zip-fixture';
+import { buildZip, utf8 } from '../library/zip-writer';
 
 /** A minimal, genuinely readable ZIP so the container pre-check passes. */
 const validContainer = (): Promise<Uint8Array> =>

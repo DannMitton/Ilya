@@ -4,33 +4,13 @@
  * Russian dictionaries (not checked against a page of Grayson). Read off processText with the real data loaded.
  * WHEN IT FAILS: кое-что prints ˈko.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
+import { loadShardDictionary } from './shipped-dictionary.support';
 
 
-const DATA = join(__dirname, '../../static/data');
 
-beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.83709634-a.json', 'dictionary.83709634-b.json'])
-		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [w, e] = JSON.parse(line);
-				if (e.e !== undefined || e.f !== undefined) e.g = { en: e.e || '', fr: e.f || '' };
-				dictionary[w] = e;
-			} catch {
-				/* a malformed line is skipped, as the loader skips it */
-			}
-		}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-}, 60_000);
+beforeAll(() => void loadShardDictionary(), 60_000);
 
 // stressedCyrillic drops the typed hyphen (the pipeline strips it before lookup)
 const stressed = (text: string) => processText(text)[0].words[0].stressedCyrillic;

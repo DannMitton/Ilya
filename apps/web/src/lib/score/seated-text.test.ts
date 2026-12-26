@@ -1,18 +1,10 @@
 /**
- * N.160 step 3: the stored seated text, and the heal that writes.
+ * The stored seated text, and the heal that writes: the record's round trip through `recordFromFields`, `validateRecord`, and
+ * `fieldsFromRecord`, then the re-seat `SeatKeeper.follow` runs (`seatedTextDiff` into `reseatByDiff`).
  *
- * THE THREE FREEZING PATHS of `memo-n160b-the-approach_r1_2026-09-21.md` s0,
- * each as the page composes them: the record's round trip through
- * `recordFromFields`, `validateRecord`, and `fieldsFromRecord`, then the
- * re-seat `transcribeText` runs (`seatedTextDiff` into `reseatByDiff`). The
- * page's own wiring is `+page.svelte`, which vitest cannot compile; the
- * browser walk covers it.
- *
- * The seats are placed from the fixture's engraved text on one line, as a
- * score that arrives with words seats them. The poem then becomes the same
- * words typed over four lines, with «непроглядная» and «безответная» whole.
- * Every address above line 0 dies in that change, so a re-seat that does not
- * run leaves most seats frozen, which `planHeal` counts.
+ * The seats are placed from the fixture's engraved text on one line, as a score that arrives with words seats them. The poem
+ * then becomes the same words typed over four lines, with «непроглядная» and «безответная» whole. Every address above line 0
+ * dies in that change, so a re-seat that does not run leaves most seats frozen, which `planHeal` counts.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -26,11 +18,8 @@ import { reseatByDiff } from './reseat';
 import { seatedTextDiff } from './seated-text';
 import { applyHeal, healLog, planHeal } from './heal';
 import { wordGrid } from '$lib/pipeline';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
 import { findCliticFolds, isCliticSeated, seatCliticFolds } from './clitic-seat';
+import { fixtureScore } from './ingestion/parse-score.support';
 
 const NOW = '2026-09-21T00:00:00.000Z';
 
@@ -62,7 +51,7 @@ function reload(record: SongRecord): SongRecord {
 	return validateRecord(JSON.parse(JSON.stringify(record)), record.id, NOW).record;
 }
 
-/** `transcribeText`'s re-seat, from the seated text to the poem. */
+/** The re-seat, from the seated text to the poem. */
 function transcribeSeats(map: PairingMap, notes: string[], seatedText: string, poem: string) {
 	const lines = transcribe(poem);
 	const { diff, before } = seatedTextDiff(seatedText, poem);
@@ -211,17 +200,7 @@ describe('N.160 step 3, the heal that writes', () => {
 
 describe('N.160 step 3, the clitic seat recognizes a healed note', () => {
 	it('«В бью» from a capitalized poem is the fold\'s «в бью», so a reload rewrites nothing', async () => {
-		const xml = readFileSync(
-			fileURLToPath(new URL('./ingestion/fixtures/sunless-01-finale-lone-v.musicxml', import.meta.url)),
-			'utf8',
-		);
-		const parsed = (
-			await new MusicXmlScoreParser().parse({
-				format: 'musicxml',
-				data: parseXml(xml) as unknown as Document,
-				sourcePath: 'sunless-01-engraved.musicxml',
-			})
-		).score;
+				const parsed = await fixtureScore('sunless-01-finale-lone-v.musicxml');
 		const [fold] = findCliticFolds(parsed, 1);
 		expect(fold.seat[0].cyrillic).toBe('в\u00a0бью');
 		const seated = seatCliticFolds(parsed, {});

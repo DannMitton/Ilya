@@ -1,10 +1,11 @@
-/** Lane 191: a compound's ё before its main stress (`src/yo-stress.ts`; Grayson 2012, p. 50, четырёхкратный /tʃɪ tɨ ˌrʲox ˈkrɑt nɨj/). */
+/** A compound's ё before its main stress (`src/yo-stress.ts`; Grayson 2012, p. 50, четырёхкратный /tʃɪ tɨ ˌrʲox ˈkrɑt nɨj/). */
+import { setDictionary } from '@ilya/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, transcribeWord } from '../src/index';
+import { transcribeWord } from '../src/index';
 import { yoStress } from '../src/yo-stress';
 
 beforeAll(() => {
-  setStressDictionary({
+  setDictionary({
     'четырёхкратный': { s: 3, l: 'четырёхкратный' },
     'трёхколёсный': { s: 2, l: 'трёхколёсный' },
     'трёхэтажный': { s: 2, l: 'трёхэтажный' },

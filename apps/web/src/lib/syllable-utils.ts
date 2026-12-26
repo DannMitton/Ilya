@@ -11,7 +11,10 @@
  * not a phonological rule. No phonotactic validation is applied.
  */
 
+import { wordKey } from './text-diff';
+import { joinEnclitic, joinProclitic } from './clitic-merge';
 import { geminateOnset, letterIpas, lettersOf } from './geminate-letters';
+import { seatPrefixes } from './prefix-seat';
 import type { SyllableData } from '@ilya/phonology';
 import type { LineData, WordStackData, SyllableOverride } from './types';
 import { isModernVowelLetter, VOWEL_LETTER as VOWEL } from '@ilya/dictionary';
@@ -191,7 +194,7 @@ export function rebuildIpaFromSyllables(syllables: SyllableData[]): string {
 		.join(' ');
 }
 
-// ── Syllable index remapping (for Ribbon re-grouping) ───────────
+// ── Syllable index remapping (when the singer moves a boundary) ──────────
 
 /**
  * Build a character-index to syllable-index map from syllable data.
@@ -246,18 +249,6 @@ export function applyOpenSyllabificationToLines(
 }
 
 /**
- * A word's syllables as the singer's division switches cut them, or
- * `undefined` where they leave the engine's division alone.
- *
- * N.159: THE ONE RULE FOR WHICH WORD IS RE-CUT AND HOW. Transcription's
- * display transform below and the score's drawing step (`drawPairings`,
- * `score/pairings.ts`) both call it, so the two pages cannot disagree about
- * a word's division. A per-word override outranks the global switch; a
- * clitic and a word of one syllable are never re-cut.
- *
- * Does not mutate the word.
- */
-/**
  * ONE VOWEL PER NOTE (`CONTRACT.md` §0.1), on a stored division. A recut is used only where it moves no vowel: the same
  * number of syllables as the engine's, and in each place the same count of vowel letters (`VOWEL`, «й» a consonant).
  * A boundary list can come from storage or a binder, not only from the Inspector's drag, so it is not trusted.
@@ -287,6 +278,18 @@ export function boundariesKeepOneVowel(word: string, boundaries: readonly number
 	return true;
 }
 
+/**
+ * A word's syllables as the singer's division switches cut them, or
+ * `undefined` where they leave the engine's division alone.
+ *
+ * N.159: THE ONE RULE FOR WHICH WORD IS RE-CUT AND HOW. Transcription's
+ * display transform below and the score's drawing step (`drawPairings`,
+ * `score/pairings.ts`) both call it, so the two pages cannot disagree about
+ * a word's division. A per-word override outranks the global switch; a
+ * clitic and a word of one syllable are never re-cut.
+ *
+ * Does not mutate the word.
+ */
 export function reslicedSyllables(
 	word: WordStackData,
 	syllableOverrides?: ReadonlyMap<string, SyllableOverride>,
@@ -299,7 +302,7 @@ export function reslicedSyllables(
 	if (!word.syllables || word.syllables.length <= 1) return undefined;
 
 	// Check for per-word override
-	const overrideKey = `${word.lineIndex}-${word.wordIndex}`;
+	const overrideKey = wordKey(word.lineIndex, word.wordIndex);
 	const override = syllableOverrides?.get(overrideKey);
 
 	if (override) {
@@ -310,13 +313,21 @@ export function reslicedSyllables(
 		if (keepsEveryVowel(word.syllables, recut)) return recut;
 		// Ignored: fall through to the global rule, as a word with no override would.
 	}
-	if (globalOpenSyllabification) {
-		// Global open syllabification for non-overridden words
-		return openSyllabify(word.syllables, word.typedBreaks);
-	}
-	// Lane 161: else a long consonant stays whole in the later syllable, on the page and on MELODY's notes alike (Dann,
-	// 2026-12-16: one document seen from two sides); `undefined` where nothing moves keeps the engine's division
-	return geminateOnset(word.syllables, lettersOf(word), word.typedBreaks);
+	// `undefined` where nothing moves keeps the engine's division
+	return pageDivision(word, globalOpenSyllabification);
+}
+
+/**
+ * The page's division of a word the singer has not dragged, on the page, in the word card, and on MELODY's notes alike (Dann,
+ * 2026-12-16: one document seen from two sides). "Open syllables" sends consonants on; the default keeps a long consonant whole
+ * in the later syllable. In both, a prefix that Grayson prints whole keeps its consonant (prefix-seat.ts).
+ * `undefined` where the engine's division stands.
+ */
+export function pageDivision(word: WordStackData, open: boolean): SyllableData[] | undefined {
+	if (!word.syllables || word.syllables.length <= 1) return undefined;
+	const letters = lettersOf(word);
+	const cut = open ? openSyllabify(word.syllables, word.typedBreaks) : geminateOnset(word.syllables, letters, word.typedBreaks);
+	return seatPrefixes(cut ?? word.syllables, letters, word.typedBreaks) ?? cut;
 }
 
 function applyOpenSyllabificationToLineWords(
@@ -364,23 +375,8 @@ function applyOpenSyllabificationToLineWords(
 				const cliticIpa = p.ipaContent ?? '';
 				const cliticRecon = p.ipaOwnReconstituted ?? cliticIpa;
 				if (!cliticIpa) continue;
-				if (p.isVowellessClitic) {
-					// Vowelless proclitic: tuck into host's stressed syllable
-					if (ipa.startsWith('ˈ')) {
-						ipa = 'ˈ' + cliticIpa + ipa.slice(1);
-					} else {
-						ipa = cliticIpa + ipa;
-					}
-					if (ipaRecon.startsWith('ˈ')) {
-						ipaRecon = 'ˈ' + cliticRecon + ipaRecon.slice(1);
-					} else {
-						ipaRecon = cliticRecon + ipaRecon;
-					}
-				} else {
-					// Vowel-bearing proclitic: separate with space
-					ipa = cliticIpa + ' ' + ipa;
-					ipaRecon = cliticRecon + ' ' + ipaRecon;
-				}
+				ipa = joinProclitic(ipa, cliticIpa, p.isVowellessClitic === true);
+				ipaRecon = joinProclitic(ipaRecon, cliticRecon, p.isVowellessClitic === true);
 			}
 
 			// Scan rightward for enclitics.
@@ -390,13 +386,8 @@ function applyOpenSyllabificationToLineWords(
 				const cliticIpa = e.ipaContent ?? '';
 				const cliticRecon = e.ipaOwnReconstituted ?? cliticIpa;
 				if (!cliticIpa) continue;
-				if (e.isVowellessClitic) {
-					ipa = ipa + cliticIpa;
-					ipaRecon = ipaRecon + cliticRecon;
-				} else {
-					ipa = ipa + ' ' + cliticIpa;
-					ipaRecon = ipaRecon + ' ' + cliticRecon;
-				}
+				ipa = joinEnclitic(ipa, cliticIpa, e.isVowellessClitic === true);
+				ipaRecon = joinEnclitic(ipaRecon, cliticRecon, e.isVowellessClitic === true);
 			}
 
 			return {

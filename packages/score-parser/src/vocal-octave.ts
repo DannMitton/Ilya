@@ -16,17 +16,16 @@
  * treble line (a soprano's) fits as written and is never shifted; a bass line
  * notated in treble fits an octave down and is; a bass-clef line a mezzo
  * would sing fits an octave up and is. An explicitly octave-displaced source
- * clef is authoritative and honoured directly, which also repairs the
- * standing gap that `analyzeScore` never applied a clef's `octaveChange`.
+ * clef is authoritative and honoured directly: `analyzeScore` does not apply a clef's `octaveChange`.
  *
- * ROW 47, 2026-10-15, THE READING GOES BOTH WAYS. Dann, 2026-10-08, on a
+ * THE READING GOES BOTH WAYS. Dann, 2026-10-08, on a
  * mezzo who sang Mussorgsky's *Sunless* an octave up with great success
  * (01:11): "I think we should let it benefit high voices browsing low
  * anthologies." Ruled 01:17 to 01:20: either direction, from any clef, by one
  * octave at most; the reading that fits the typed range STRICTLY better than
  * as written, and a line that fits as written is never moved. So the
  * candidates are −1, 0, and +1 (written, an octave down, an octave up), and
- * the explicit octave-clef branch below is unchanged.
+ * an explicit octave clef still decides first.
  *
  * Pure and non-destructive: `shiftVocalOctave` returns a COPY; the ground
  * truth `ParsedScore` is never mutated.
@@ -35,12 +34,14 @@
  * (a build-time default, Dann rules). The thresholds below are JUDGEMENT.
  */
 
-import { pitchToMidi } from './overlay-engine';
+import { mainClef } from './clef-select';
+import { pitchToMidi } from './pitch';
 import type { ParsedScore, Pitch } from './types';
 
 /**
  * The octave shift (−1, 0, or +1) at which the vocal line should be READ for
- * this singer:
+ * this singer. ONE answer for the notes it is given: a song that changes clef
+ * is asked clef by clef (`notesByClef`; `score/clef-choice.ts` in the app):
  *   - an absent clef yields 0 (the render's own heuristic routes it);
  *   - an explicit octave-displaced treble clef (`octaveChange <= -1`) yields
  *     0 for MusicXML and for MNX that denigma converted from `.musx`, because
@@ -57,7 +58,7 @@ export function resolveVocalReadingOctave(
   parsed: ParsedScore,
   range?: { lowest: Pitch; highest: Pitch },
 ): number {
-  const clef = parsed.clefs?.[0]?.clef;
+  const clef = mainClef(parsed);
   if (!clef) return 0;
 
   const marked = clef.sign === 'G' ? (clef.octaveChange ?? 0) : 0;
@@ -113,24 +114,27 @@ export function resolveVocalReadingOctave(
 
 /**
  * A non-destructive copy of `parsed` with the vocal line read `octaves` lower
- * (or higher). The source clef list is cleared so the render's tessitura
- * heuristic re-picks a clef suiting the shifted pitches (a shifted-down bass
- * line lands in bass clef, where it sounds). `octaves === 0` returns the input
- * unchanged. The per-measure `clef` snapshots are left as-is; the v1 renderer
- * resolves one clef from `clefs`, so clearing that list is sufficient (revisit
- * if per-system clef rendering lands).
+ * (or higher), or, given a function, each bar by its own octaves: a song that
+ * changes clef may be read lower under one clef and as written under the
+ * other. The source clef list is cleared so the render's tessitura heuristic
+ * re-picks a clef suiting the shifted pitches (a shifted-down bass line lands
+ * in bass clef, where it sounds). `octaves === 0` returns the input unchanged. The
+ * per-measure `clef` snapshots are left as they are: the renderer resolves its
+ * clef from `clefs`.
  */
-export function shiftVocalOctave(parsed: ParsedScore, octaves: number): ParsedScore {
+export function shiftVocalOctave(parsed: ParsedScore, octaves: number | ((measureIndex: number) => number)): ParsedScore {
   if (octaves === 0) return parsed;
+  const at = typeof octaves === 'number' ? () => octaves : octaves;
+  const barOf = new Map(parsed.vocalLine.map((e) => [e.id, e.measureIndex]));
   return {
     ...parsed,
     clefs: [],
     vocalLine: parsed.vocalLine.map((e) =>
-      e.pitch ? { ...e, pitch: { ...e.pitch, octave: e.pitch.octave + octaves } } : e,
+      e.pitch ? { ...e, pitch: { ...e.pitch, octave: e.pitch.octave + at(e.measureIndex) } } : e,
     ),
     // A grace note is a sung pitch (N.187) and is read with the line: left behind, Varlamov's C5 became a bass's top note.
     ...(parsed.graceNotes
-      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, pitch: { ...g.pitch, octave: g.pitch.octave + octaves } })) }
+      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, pitch: { ...g.pitch, octave: g.pitch.octave + at(barOf.get(g.principalId) ?? 0) } })) }
       : {}),
   };
 }

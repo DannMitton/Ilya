@@ -1,0 +1,246 @@
+/**
+ * The singer's own moves: an empty note, Shift Lyrics, a turn of the syllables, and one syllable placed by hand (N.204, entry 33).
+ */
+import { type Slot, type Pairing, type PairingMap, pairingFromSlot } from './slot-queue';
+
+/**
+ * Mark every blanked event with the empty string, in place, without disturbing an event that already has something to say.
+ *
+ * One rule for both underlay channels. `staff-renderer.ts` reads `options.ipaPreview?.[ev.id] ?? a?.vowel`: an absent key
+ * falls through to the analysis's sustained vowel, and the note would draw a stray `ɑ` over a bare Cyrillic cell. `??` keeps
+ * `''`, so an empty string is blank.
+ */
+export function applyBlank(
+	out: Record<string, string>,
+	blank: ReadonlySet<string> | undefined,
+): void {
+	if (!blank) return;
+	for (const id of blank) if (out[id] === undefined) out[id] = '';
+}
+
+/* -- Shift Lyrics (N.55b design, section 8) ------------------------ */
+
+/** What a shift displaced off the end of its range. Never silently dropped. */
+export interface ShiftResult {
+	map: PairingMap;
+	displaced: Pairing[];
+}
+
+export type ShiftDirection = 'forward' | 'back';
+
+/**
+ * Clamp `fromIndex`/`toIndex` into a valid, ordered range over `eventIds`.
+ *
+ * Returns null for a range with nothing to act on: an empty `eventIds`, or
+ * `toIndex < fromIndex` once both are clamped into bounds. Every exported
+ * function below treats null as a no-op that still returns a fresh copy of
+ * the map, matching `refreshPairings`' habit of always handing back a new
+ * object rather than the one it was given.
+ *
+ * `fromIndex > toIndex` is refused rather than swapped. Swapping would guess
+ * which of the two the caller meant as the anchor, and nobody has ruled that
+ * guess (brief section 3, "shape decisions made by this brief"). A no-op is
+ * the sane default until Dann rules it.
+ */
+function clampRange(
+	eventIds: readonly string[],
+	fromIndex: number,
+	toIndex: number,
+): { from: number; to: number } | null {
+	if (eventIds.length === 0) return null;
+	const last = eventIds.length - 1;
+	const from = Math.max(0, Math.min(Math.trunc(fromIndex), last));
+	const to = Math.max(0, Math.min(Math.trunc(toIndex), last));
+	if (to < from) return null;
+	return { from, to };
+}
+
+/** The pairings of `eventIds[from..to]`, a gap as `undefined`. */
+const pairingsIn = (map: PairingMap, eventIds: readonly string[], from: number, to: number): (Pairing | undefined)[] =>
+	eventIds.slice(from, to + 1).map((id) => map[id]);
+
+/** A copy of `map` with `pairings` written from `eventIds[from]` on, a gap removing what stood there. */
+function withPairings(map: PairingMap, eventIds: readonly string[], from: number, pairings: readonly (Pairing | undefined)[]): PairingMap {
+	const next: PairingMap = { ...map };
+	pairings.forEach((pairing, j) => {
+		if (pairing === undefined) delete next[eventIds[from + j]];
+		else next[eventIds[from + j]] = pairing;
+	});
+	return next;
+}
+
+/**
+ * Shift the pairings across `eventIds[from..to]` by one position and report
+ * whatever fell off the end that direction pushes toward.
+ *
+ * A DUPLICATE EVENT ID within the range is resolved by iteration order: the
+ * write at the higher local index wins, because the map is keyed by event
+ * id and cannot hold two values under one key. Nobody has ruled this either;
+ * it is pinned by a test rather than left to chance.
+ */
+function shiftRange(
+	map: PairingMap,
+	eventIds: readonly string[],
+	from: number,
+	to: number,
+	direction: ShiftDirection,
+): ShiftResult {
+	const moved = pairingsIn(map, eventIds, from, to);
+	const displaced = direction === 'forward' ? moved.pop() : moved.shift();
+	if (direction === 'forward') moved.unshift(undefined);
+	else moved.push(undefined);
+	return { map: withPairings(map, eventIds, from, moved), displaced: displaced !== undefined ? [displaced] : [] };
+}
+
+/**
+ * Shift every pairing from `fromIndex` to the last event in `eventIds`.
+ *
+ * The range always runs to the end of `eventIds`, gaps included: an
+ * undecided event partway through does not stop this one, unlike
+ * `shiftToNextOpenNote`. A pairing shifted onto a gap fills it, and the
+ * value pushed past the last index comes back in `displaced`.
+ */
+export function shiftToEndOfLyric(
+	map: PairingMap,
+	eventIds: readonly string[],
+	fromIndex: number,
+	direction: ShiftDirection,
+): ShiftResult {
+	const range = clampRange(eventIds, fromIndex, eventIds.length - 1);
+	if (!range) return { map: { ...map }, displaced: [] };
+	return shiftRange(map, eventIds, range.from, range.to, direction);
+}
+
+/**
+ * Shift from `fromIndex` INTO the nearest undecided event in the direction of
+ * travel, which absorbs the shift so nothing is displaced.
+ *
+ * An undecided event is one with no entry in the map at all; `melisma` and
+ * `empty` are decisions and do not stop the shift.
+ *
+ * THE OPEN NOTE IS INCLUDED IN THE RANGE, and that is the whole scope. The
+ * design says of this scope that "section 3's state is what makes this scope
+ * mean anything," and the work the undecided state does here is to CATCH the
+ * shifted pairing. An earlier revision of this function stopped one short of
+ * the gap, which pushed a pairing into `displaced` while an empty note sat
+ * beside it. That threw away a decision the singer had made, which R6 exists
+ * to prevent. Opus wrote that error into the brief, 2026-08-14.
+ *
+ * Direction decides which way we look, because the gap can only absorb a
+ * shift that travels toward it:
+ *
+ * - `forward` searches UP from `fromIndex + 1`. With no gap above, the range
+ *   runs to the last event and this behaves exactly like `shiftToEndOfLyric`.
+ * - `back` searches DOWN from `fromIndex - 1`. With no gap below, the range
+ *   runs to index 0 and the pairing there falls off the front.
+ */
+export function shiftToNextOpenNote(
+	map: PairingMap,
+	eventIds: readonly string[],
+	fromIndex: number,
+	direction: ShiftDirection,
+): ShiftResult {
+	const anchor = clampRange(eventIds, fromIndex, fromIndex);
+	if (!anchor) return { map: { ...map }, displaced: [] };
+	const at = anchor.from;
+	if (direction === 'forward') {
+		let end = eventIds.length - 1;
+		for (let i = at + 1; i < eventIds.length; i++) {
+			if (map[eventIds[i]] === undefined) {
+				end = i;
+				break;
+			}
+		}
+		return shiftRange(map, eventIds, at, end, 'forward');
+	}
+	let start = 0;
+	for (let i = at - 1; i >= 0; i--) {
+		if (map[eventIds[i]] === undefined) {
+			start = i;
+			break;
+		}
+	}
+	return shiftRange(map, eventIds, start, at, 'back');
+}
+
+/**
+ * Cycle the pairings within `[fromIndex, toIndex]` inclusive. Nothing falls
+ * off either end, so `displaced` is always empty: a value that would leave
+ * the high end wraps to the low end, and vice versa, depending on
+ * `direction`.
+ */
+export function rotateSyllables(
+	map: PairingMap,
+	eventIds: readonly string[],
+	fromIndex: number,
+	toIndex: number,
+	direction: ShiftDirection,
+): ShiftResult {
+	const range = clampRange(eventIds, fromIndex, toIndex);
+	if (!range) return { map: { ...map }, displaced: [] };
+	const { from, to } = range;
+	const moved = pairingsIn(map, eventIds, from, to);
+	if (direction === 'forward') moved.unshift(moved.pop());
+	else moved.push(moved.shift());
+	return { map: withPairings(map, eventIds, from, moved), displaced: [] };
+}
+
+/**
+ * N.147. Place ONE slot on ONE note: the loupe's syllable-tap gesture, pulled
+ * out of `+page.svelte` so it is testable without mounting the page.
+ *
+ * REFUSES SILENTLY on a note not in `eventIds`, for one reason
+ * (a rest or a tie's continuation can never take
+ * a syllable of its own; N.142). Returns `null` rather than a copy of `map`
+ * so the caller can tell "nothing happened" from "happened, no-op" without a
+ * reference check, and skip its own undo push and cursor advance.
+ *
+ * A REPLACEMENT, NOT AN INSERTION: tapping a second syllable onto an already
+ * seated note overwrites it, exactly as the old cursor-driven placement did.
+ * Nothing here decides whether that is wise; the loupe's own selection model
+ * is what keeps a singer from doing it by accident now that a plain note tap
+ * no longer arms anything.
+ */
+export function placeSyllable(
+	map: PairingMap,
+	eventIds: readonly string[],
+	eventId: string,
+	slot: Slot,
+): PairingMap | null {
+	if (!eventIds.includes(eventId)) return null;
+	return {
+		...map,
+		[eventId]: pairingFromSlot(slot),
+	};
+}
+
+/**
+ * N.147. The note the selection should move to right after a placement: the
+ * next entry in `eventIds`, past `fromId`, that carries no decision at all.
+ *
+ * UNDECIDED ONLY, the same test `shiftToNextOpenNote` already applies
+ * (`map[id] === undefined`): a note marked `melisma` or `empty` is a decision
+ * and does not want a syllable, so it is not "next" for this purpose even
+ * though it is not `kind: 'syllable'`.
+ *
+ * STOPS AT THE END RATHER THAN WRAPPING, because a wrap would silently start overwriting
+ * seated notes from the top. Returns `null` there, and the caller leaves the
+ * selection where the placement left it.
+ *
+ * `fromId` NOT FOUND IN `eventIds` searches from the start, which only
+ * matters if the placed note itself was somehow outside `eventIds`; the
+ * placement guard above makes that unreachable in practice, but the search
+ * still has to answer something.
+ */
+export function nextOpenSyllableTarget(
+	map: PairingMap,
+	eventIds: readonly string[],
+	fromId: string,
+): string | null {
+	const at = eventIds.indexOf(fromId);
+	const start = at === -1 ? 0 : at + 1;
+	for (let i = start; i < eventIds.length; i++) {
+		if (map[eventIds[i]] === undefined) return eventIds[i];
+	}
+	return null;
+}

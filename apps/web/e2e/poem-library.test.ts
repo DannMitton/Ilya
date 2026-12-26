@@ -96,7 +96,7 @@ test.describe('walk 1 to 3: she pastes a song, sees a card, and keeps the poem',
 		await expect(card(page)).toHaveAttribute('role', 'group');
 		const heading = await card(page).getAttribute('aria-labelledby');
 		await expect(page.locator(`#${heading}`)).toHaveText('Ilya found this poem for your song:');
-		await expect(page.locator('.visually-hidden[aria-live="polite"]').filter({ hasText: 'Ilya found this poem' })).toHaveCount(1);
+		await expect(page.locator('.sr-only[aria-live="polite"]').filter({ hasText: 'Ilya found this poem' })).toHaveCount(1);
 
 		// Before the field in tab order.
 		await page.locator('#intake-tab-lyrics').focus();

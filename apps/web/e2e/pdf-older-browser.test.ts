@@ -9,7 +9,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const PDF = readFileSync(fileURLToPath(new URL('./fixtures/typeset-staves.pdf', import.meta.url))).toString('base64');
+const fixture = (name: string) => readFileSync(fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url))).toString('base64');
+const PDF = fixture('typeset-staves.pdf');
+/** The same page, whose letters are written through a character table that the PDF names and does not carry (UniJIS-UTF16-H). */
+const NAMED_TABLE = fixture('typeset-staves-named-table.pdf');
 
 const WITHOUT_NEW_FUNCTIONS = `
 	delete Math.sumPrecise;
@@ -46,7 +49,7 @@ async function open(page: Page, before: string): Promise<void> {
 const workersStarted = (page: Page) => page.evaluate(() => (globalThis as unknown as { workersStarted: string[] }).workersStarted);
 
 /** Opens the PDF as Ilya does, and counts the dark pixels in boxes of the page, given in its own units: [left, top, right, bottom]. */
-const draw = (page: Page, boxes: number[][]) =>
+const draw = (page: Page, boxes: number[][], pdf = PDF) =>
 	page.evaluate(
 		async ({ pdf, boxes }) => {
 			const { rasterizePdf, extractPdfText } = await import(/* @vite-ignore */ '/src/lib/reader/page-pdf.ts' as string);
@@ -70,7 +73,7 @@ const draw = (page: Page, boxes: number[][]) =>
 			});
 			return { code: null, ink, text: (await extractPdfText(file())) as string };
 		},
-		{ pdf: PDF, boxes }
+		{ pdf, boxes }
 	);
 
 const BASS_CLEF = [62, 56, 92, 96];
@@ -122,4 +125,14 @@ test('the words get a picture of their own, in the browser\u2019s letters, the s
 	expect(got.words).toHaveLength(1);
 	expect(got.words[0].size).toEqual(got.notes.size);
 	expect(Math.abs(got.words[0].dark - got.notes.dark) / got.notes.dark).toBeLessThan(0.02);
+});
+
+test('a PDF that names a character table it does not carry is drawn, and its words are read', async ({ page }) => {
+	await open(page, WITHOUT_NEW_FUNCTIONS);
+	const boxes = [BASS_CLEF, TREBLE_CLEF, NOTEHEAD, LINES_ONLY];
+	const own = await draw(page, boxes);
+	const named = await draw(page, boxes, NAMED_TABLE);
+	expect(named.code).toBeNull();
+	expect(named.ink).toEqual(own.ink);
+	expect(named.text).toContain('Г');
 });

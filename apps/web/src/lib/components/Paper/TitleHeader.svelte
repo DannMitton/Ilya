@@ -1,4 +1,8 @@
 <script lang="ts">
+	/**
+	 * The head of page 1 in TEXT, MELODY, and INSIGHTS: the sigil, the title, and who wrote what. Its height is measured and handed up,
+	 * because a long title takes room from the lines below it.
+	 */
 	import { tick, type Snippet } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { MARGINS } from '$lib/page-config';
@@ -9,6 +13,8 @@
 
 	interface Props {
 		title: string;
+		/** What stands on screen for a title not given: the poem's first words. Absent, the prompt for one stands. Never printed. */
+		standIn?: string;
 		composer: string;
 		poet: string;
 		translator: string;
@@ -16,23 +22,23 @@
 		language: Language;
 		onheightchange?: (height: number) => void;
 		/**
-		 * Colour of the sigil, "[Ilya]" (brackets and name). Transcription
-		 * keeps the default sage; Markup and Insights pass lavender or rose
+		 * Colour of the sigil, "[Ilya]" (brackets and name). TEXT
+		 * keeps the default sage; MELODY and Insights pass lavender or rose
 		 * so the whole sigil harmonizes with their palette (Dann's rulings,
 		 * 2026-07-12 and 2026-07-13). The sigil carries the name alone
 		 * (N.202).
 		 */
 		markAccent?: string;
 		/**
-		 * Colour of the header rule beneath the metadata. Transcription keeps
-		 * the default sage; Markup and Insights pass lavender so the header
+		 * Colour of the header rule beneath the metadata. TEXT keeps
+		 * the default sage; MELODY and Insights pass lavender so the header
 		 * harmonizes with the footer hairline (Dann's ruling, 2026-07-16).
 		 */
 		ruleAccent?: string;
 		/**
 		 * Colour of the metadata lines, the document's label ink. Every
 		 * document's label ink is its own family at OKLCH L 0.420 (ruling 4
-		 * of 4, 2026-09-13): Text keeps the default sage, Markup passes
+		 * of 4, 2026-09-13): Text keeps the default sage, MELODY passes
 		 * lavender, Insights passes rose. It was `--ink-secondary` for every
 		 * document until colour stage 4, 2026-09-14.
 		 */
@@ -41,12 +47,12 @@
 		 * N.94: one line under the metadata saying the page is in a key the
 		 * singer chose, and from which key (drawing r4, plate 3; ruling 13 of
 		 * 2026-08-07). Absent on every page as printed, so no other page moves.
-		 * Several lines stand one under another: Markup's placeholder line
+		 * Several lines stand one under another: MELODY's placeholder line
 		 * (QUEUE row 69) joins the key's. A bracketed vowel draws in the IPA face.
 		 */
 		note?: string | Array<string | null | undefined>;
 		/**
-		 * The Markup legend (the stems key and, when present, the withheld-syllable
+		 * The MELODY legend (the stems key and, when present, the withheld-syllable
 		 * sigla), drawn on the subtitle's line, right-aligned, at the subtitle's
 		 * size and in small caps (walk finding 2026-10-09, `OPEN.md` "N.176,
 		 * AMENDED 2026-10-09 01:27"). Absent on every other page, so no other
@@ -66,7 +72,7 @@
 		aside?: Snippet;
 	}
 
-	let { title, composer, poet, translator, opus, language, onheightchange, markAccent = 'var(--sage-ink)', ruleAccent = 'var(--sage)', labelInk = 'var(--sage-ink)', note = undefined, legendItems = [], notationFont = null, aside }: Props = $props();
+	let { title, standIn = '', composer, poet, translator, opus, language, onheightchange, markAccent = 'var(--sage-ink)', ruleAccent = 'var(--sage)', labelInk = 'var(--sage-ink)', note = undefined, legendItems = [], notationFont = null, aside }: Props = $props();
 
 	/**
 	 * Line 1: COMPOSER (DATES)    OPUS
@@ -163,8 +169,8 @@
 		{#if title.trim()}
 			{title.trim()}
 		{:else}
-			<span class="placeholder-text">
-				{t('meta.title', language)}
+			<span class="placeholder-text" lang={standIn ? 'ru' : undefined}>
+				{standIn || t('meta.title', language)}
 			</span>
 		{/if}
 	</div>
@@ -173,12 +179,12 @@
 		{#if composerLine || attributionLine}
 			{#if composerLine && legendItems.length > 0}
 				<div class="subtitle-row" class:below class:wraps bind:clientWidth={rowWidth}>
-					<div class="metadata-line">{composerLine}</div>
+					<div class="metadata-line sheet-label">{composerLine}</div>
 					<div class="header-legend" class:stacked class:below class:wraps>
 						<LegendItems items={legendItems} {notationFont} />
 					</div>
-					<div class="subtitle-probe wrap-probe" aria-hidden="true" bind:this={wrapProbe} style:width="{rowWidth}px">{composerLine}</div>
-					<span class="subtitle-probe" aria-hidden="true" bind:clientWidth={subtitleWidth}>{composerLine}</span>
+					<div class="subtitle-probe wrap-probe sheet-label" aria-hidden="true" bind:this={wrapProbe} style:width="{rowWidth}px">{composerLine}</div>
+					<span class="subtitle-probe sheet-label" aria-hidden="true" bind:clientWidth={subtitleWidth}>{composerLine}</span>
 					<div class="header-legend legend-probe" aria-hidden="true" bind:clientWidth={legendWidth}>
 						<LegendItems items={legendItems} {notationFont} />
 					</div>
@@ -187,13 +193,13 @@
 					</div>
 				</div>
 			{:else if composerLine}
-				<div class="metadata-line">{composerLine}</div>
+				<div class="metadata-line sheet-label">{composerLine}</div>
 			{/if}
 			{#if attributionLine}
-				<div class="metadata-line">{attributionLine}</div>
+				<div class="metadata-line sheet-label">{attributionLine}</div>
 			{/if}
 		{:else}
-			<div class="metadata-line">
+			<div class="metadata-line sheet-label">
 				<span class="placeholder-text">
 					{t('meta.placeholderLine', language)}
 				</span>
@@ -233,10 +239,11 @@
 		margin-bottom: 8px;
 		margin-left: -6px;
 		color: var(--sage-ink);
-		font-size: 24px;
+		font-size: var(--text-5);
 		line-height: 1;
 	}
 
+	/* The logo's own face, drawn nowhere else, so it has no token. */
 	.logo-bracket {
 		font-family: 'Courier New', Courier, monospace;
 	}
@@ -250,7 +257,7 @@
 
 	.song-title {
 		font-family: var(--font-serif);
-		font-size: 28px;
+		font-size: var(--text-6);
 		font-weight: 400;
 		color: var(--ink-primary);
 		line-height: 1.2;
@@ -264,20 +271,15 @@
 	}
 
 	.metadata-line {
-		font-family: var(--font-sans);
-		font-size: 14px;
-		font-weight: 600;
-		/* colour: inherited from `.metadata-block`, which carries `labelInk` */
-		letter-spacing: 1.5px;
+		/* The colour comes from `.metadata-block`, which carries `labelInk`. */
 		line-height: 1.6;
-		font-variant-caps: all-small-caps;
-		/* STEP 7 (row 166): a ratified subtitle is never cut. Where it does not fit it wraps onto a second line, with no ellipsis, in every form. */
+		/* A ratified subtitle is never cut. Where it does not fit it wraps onto a second line, with no ellipsis, in every form. */
 		white-space: normal;
 		overflow-wrap: break-word;
 		max-width: 100%;
 	}
 
-	/* ── The Markup legend on the subtitle's line (walk finding 2026-10-09) ──
+	/* ── The MELODY legend on the subtitle's line (walk finding 2026-10-09) ──
 	   The subtitle keeps its own box and wraps where it must (step 7); the legend takes what it
 	   needs at the right, at the subtitle's 14px and in small caps. Stacked, the
 	   items are short lines at the right, and a long entry (the withheld-syllable
@@ -296,7 +298,7 @@
 	}
 
 	.header-legend {
-		--legend-font-size: 14px;
+		--legend-font-size: var(--text-2);
 		flex: none;
 		display: flex;
 		flex-direction: row;
@@ -361,11 +363,6 @@
 		visibility: hidden;
 		white-space: nowrap;
 		pointer-events: none;
-		font-family: var(--font-sans);
-		font-size: 14px;
-		font-weight: 600;
-		letter-spacing: 1.5px;
-		font-variant-caps: all-small-caps;
 	}
 
 	.legend-probe {
@@ -384,13 +381,14 @@
 	/* ── N.94: the chosen key, in the document's label ink ─── */
 
 	.header-note .ipa {
-		font-family: var(--font-sans);
+		/* The staff's own vowel face, as the blank page sets the same vowel (`BlankState.svelte`). */
+		font-family: 'IPA Vowel Sans', var(--font-sans);
 	}
 
 	.header-note {
 		margin: 0 0 8px;
 		font-family: var(--font-serif);
-		font-size: 13px;
+		font-size: var(--text-2);
 		line-height: 1.4;
 	}
 

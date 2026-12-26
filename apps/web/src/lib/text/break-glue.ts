@@ -8,6 +8,9 @@
  * Write the no-break space as the escape `\u00A0` in source and in tests, never as a literal character.
  */
 
+/** The no-break space that glues a vowelless word to its neighbour, and a `#` to its word. The one place it is written (N.204, entry 4). */
+export const NBSP = '\u00A0';
+
 /** A whitespace run, except a `\u00A0` that stands immediately before a `#`. For `String.split`. */
 export const WORD_SPLIT = /(?:(?!\u00A0#)\s)+/;
 

@@ -1,5 +1,5 @@
 /**
- * Lane 169: the Grayson verification pass's engine fixes, checked through the app (processText, the real dictionary, shownIpa)
+ * The Grayson verification pass's engine fixes, checked through the app (processText, the real dictionary, shownIpa)
  * against Craig Grayson's printed examples, Russian Lyric Diction (2012). Pages are the printed book pages. Grayson's own forms
  * are quoted in slashes; the expected strings are what Ilya prints (syllable division and the doubled-letter display are the
  * app's, so they can differ from his spacing and his ː).
@@ -10,11 +10,11 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { composeBlurb, lookupBlurb, setBlurbData } from '@ilya/blurb';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
-import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/components/Paper/shown-ipa';
+import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/text/shown-ipa';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => loadWholeDictionary());
 
 const prefs = { reducedVowel: false, shcha: false, palatalNasal: false, geminate: false, reconstitution: false } as any;
 function shown(text: string): string {
@@ -242,7 +242,7 @@ describe('отче joins the отец root list; отчёт and отчего sta
 	it.each([['отчёт', 'ɑttʃʲot'], ['отчего', 'ɑttʃʲɪvo']])('%s', (w, want) => expect(ipa(w)).toBe(want));
 });
 
-/** Lane 191: the second, independent check of the engine against the examples Grayson prints (2026-12-24). */
+/** The second, independent check of the engine against the examples Grayson prints (2026-12-24). */
 describe('second check: чн as [ʃn] in every form of the word (p. 239, "the скучно rule"; булочную p. 294)', () => run([
 	['скучный', 'ˈskuʃ nɨj', '/ˈsku ʃnɨj/', 'p. 239'],
 	['скучно', 'ˈskuʃ nʌ', '/ˈsku ʃnʌ/', 'p. 239'],

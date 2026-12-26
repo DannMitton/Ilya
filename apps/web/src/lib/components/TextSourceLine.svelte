@@ -32,11 +32,11 @@
 		width: 100%;
 		max-width: var(--sheet-width, 816px);
 		margin: 0;
-		padding: 0 0 0.6rem;
+		padding: 0 0 0.5rem;
 		text-align: right;
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		letter-spacing: 0.04em;
-		color: var(--ink-secondary, #5a5249);
+		color: var(--ink-secondary);
 	}
 
 	@media print {

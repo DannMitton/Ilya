@@ -1,11 +1,11 @@
 /**
  * Phonation-time aggregation.
  *
- * The layer the voice analysis needed and did not have: summed SOUNDING time per
+ * Summed SOUNDING time per
  * pitch, per vowel, and per pitch-and-vowel, in Pacheco's quaver-equivalents,
  * with an optional conversion to seconds where the score states a tempo.
  *
- * Three consumers land on this one layer (E.19 handover §6): the Chapter 6
+ * Three consumers land on this one layer: the Chapter 6
  * pitch-sums histogram, both tessitura methods (Pacheco's half-maximum band
  * and any duration-weighted percentile), and the vocal-fold oscillation count.
  *
@@ -36,113 +36,45 @@
  *
  * Quaver-equivalents, per Pacheco 2013 and per the `methodology_unit` of
  * Mitton's own 2019 dataset. Quavers compare repertoire across tempi where
- * seconds cannot. Seconds are offered alongside, never instead, and only where
- * the score states a tempo: `secondsFor` returns `undefined` rather than
- * assuming a bpm.
+ * seconds cannot. Seconds are offered alongside, never instead, and at the
+ * tempo that `tempo-seam.ts` finds; where the score states none, that is an
+ * estimate, and `secondsFor` gives a range.
  *
  * All arithmetic is exact rational. The dataset carries half-quaver values and
  * the Pacheco threshold rule has a knife-edge that turned on a single
- * half-quaver bar (E.19 §7.1), so float drift is not an acceptable cost.
+ * half-quaver bar, so float drift is not an acceptable cost.
  *
  * Pure and non-destructive: the input `ParsedScore` is never mutated.
  */
 
-import type { Duration, Fraction, ParsedScore, Pitch, VocalLineEvent } from './types';
+import type { Duration, Fraction, ParsedScore, VocalLineEvent } from './types';
+import { addFrac, fracCompare, fractionToNumber, mulFrac, normalizeFraction, ZERO } from './fraction';
+import { NOTE_VALUES, withDots } from './note-values';
+import { hzOf, midiOf } from './pitch';
 import { resolveTempo, type ResolveTempoOptions, type TempoResolution } from './tempo-seam';
 
-// ── exact rational arithmetic ───────────────────────────────────────
-
-function gcd(a: number, b: number): number {
-	a = Math.abs(a);
-	b = Math.abs(b);
-	while (b) {
-		const t = a % b;
-		a = b;
-		b = t;
-	}
-	return a || 1;
-}
-
-/** Normalise a fraction to lowest terms with a positive denominator. */
-export function normalizeFraction(f: Fraction): Fraction {
-	let { numerator: n, denominator: d } = f;
-	if (!Number.isInteger(n) || !Number.isInteger(d)) {
-		throw new TypeError(`Fraction must be integral, got ${n}/${d}`);
-	}
-	if (d === 0) throw new RangeError('Fraction denominator is zero');
-	if (d < 0) {
-		n = -n;
-		d = -d;
-	}
-	const g = gcd(n, d);
-	return { numerator: n / g, denominator: d / g };
-}
-
-function addF(a: Fraction, b: Fraction): Fraction {
-	return normalizeFraction({
-		numerator: a.numerator * b.denominator + b.numerator * a.denominator,
-		denominator: a.denominator * b.denominator,
-	});
-}
-
-function mulF(a: Fraction, b: Fraction): Fraction {
-	return normalizeFraction({ numerator: a.numerator * b.numerator, denominator: a.denominator * b.denominator });
-}
-
-function cmpF(a: Fraction, b: Fraction): number {
-	return a.numerator * b.denominator - b.numerator * a.denominator;
-}
-
-/** Decimal value of a fraction. For display and comparison only, never for accumulation. */
-export function fractionToNumber(f: Fraction): number {
-	return f.numerator / f.denominator;
-}
-
-const ZERO: Fraction = { numerator: 0, denominator: 1 };
 const QUAVERS_PER_WHOLE: Fraction = { numerator: 8, denominator: 1 };
 
 // ── sounding length, and its two readings ───────────────────────────
-
-const BASE_IN_WHOLES: Record<string, Fraction> = {
-	maxima: { numerator: 8, denominator: 1 },
-	long: { numerator: 4, denominator: 1 },
-	breve: { numerator: 2, denominator: 1 },
-	whole: { numerator: 1, denominator: 1 },
-	half: { numerator: 1, denominator: 2 },
-	quarter: { numerator: 1, denominator: 4 },
-	eighth: { numerator: 1, denominator: 8 },
-	'16th': { numerator: 1, denominator: 16 },
-	'32nd': { numerator: 1, denominator: 32 },
-	'64th': { numerator: 1, denominator: 64 },
-	'128th': { numerator: 1, denominator: 128 },
-	'256th': { numerator: 1, denominator: 256 },
-	'512th': { numerator: 1, denominator: 512 },
-	'1024th': { numerator: 1, denominator: 1024 },
-};
 
 /**
  * Reading B: sounding length in whole-note units derived from the declared
  * source of truth, `base` × dot factor × (`normalNotes` / `actualNotes`).
  */
 export function soundingFromNotation(duration: Duration): Fraction {
-	const base = BASE_IN_WHOLES[duration.base];
+	const base = NOTE_VALUES[duration.base];
 	if (!base) throw new RangeError(`Unknown note base ${JSON.stringify(duration.base)}`);
 	const dots = duration.dots ?? 0;
 	if (!Number.isInteger(dots) || dots < 0 || dots > 3) {
 		throw new RangeError(`Dots must be an integer 0 to 3, got ${String(duration.dots)}`);
 	}
-	let total = base;
-	let increment = base;
-	for (let i = 0; i < dots; i++) {
-		increment = mulF(increment, { numerator: 1, denominator: 2 });
-		total = addF(total, increment);
-	}
+	let total = withDots(base, dots);
 	if (duration.tuplet) {
 		const { actualNotes, normalNotes } = duration.tuplet;
 		if (!Number.isInteger(actualNotes) || !Number.isInteger(normalNotes) || actualNotes <= 0 || normalNotes <= 0) {
 			throw new RangeError(`Unusable tuplet ${JSON.stringify(duration.tuplet)}`);
 		}
-		total = mulF(total, { numerator: normalNotes, denominator: actualNotes });
+		total = mulFrac(total, { numerator: normalNotes, denominator: actualNotes });
 	}
 	return total;
 }
@@ -157,7 +89,7 @@ export function soundingFromFraction(duration: Duration): Fraction {
 }
 
 /** Which reading a measure's events were summed under, and why. */
-export type BarVerdict =
+type BarVerdict =
 	/** Both readings agree. Nothing to arbitrate. */
 	| 'agreed'
 	/** The readings differ and the notation reading closes the bar against its metre. */
@@ -175,7 +107,7 @@ export type BarVerdict =
 	 */
 	| 'pickup-not-arbitrable';
 
-export interface BarReading {
+interface BarReading {
 	measureIndex: number;
 	verdict: BarVerdict;
 	/** The metre in force, when known. */
@@ -196,7 +128,7 @@ export interface BarReading {
  */
 export type VowelForEvent = (event: VocalLineEvent) => string | undefined;
 
-export interface PhonationOptions {
+interface PhonationOptions {
 	/**
 	 * Supplies the operative vowel per event. Omit it and the per-vowel and
 	 * per-pitch-per-vowel totals are absent (not empty): no vowel was ever
@@ -205,7 +137,7 @@ export interface PhonationOptions {
 	vowelForEvent?: VowelForEvent;
 }
 
-export interface PhonationCoverage {
+interface PhonationCoverage {
 	/** Note events carrying a pitch, the population every pitch total is drawn from. */
 	pitchedNotes: number;
 	/** Rest events, excluded by definition: this is phonation time, not elapsed time. */
@@ -218,7 +150,7 @@ export interface PhonationCoverage {
 	notesWithoutVowel?: number;
 }
 
-export interface PhonationTrust {
+interface PhonationTrust {
 	/** Bars where the two readings of sounding length disagreed. */
 	arbitratedBars: number;
 	/** Bars where neither reading closes against the metre. */
@@ -258,18 +190,9 @@ export interface PhonationTotals {
 	trust: PhonationTrust;
 }
 
-/** MIDI number for a `Pitch`. Local, so this module has no import cycle with the engine. */
-export function midiOf(pitch: Pitch): number {
-	const semis: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-	const s = semis[pitch.step];
-	if (s === undefined) throw new RangeError(`Unknown pitch step ${JSON.stringify(pitch.step)}`);
-	if (!Number.isInteger(pitch.octave)) throw new TypeError(`Pitch octave must be an integer`);
-	return (pitch.octave + 1) * 12 + s + (pitch.alter ?? 0);
-}
-
 /**
  * The metre each measure must close to, from the score's own `expectedDuration`
- * (which `types.ts:227` states is derived from `timeSignature`, never from the
+ * (which `Measure` in `types.ts` states is derived from `timeSignature`, never from the
  * notes). That independence is the whole point: the oracle must not come from
  * the events it judges. A pickup bar is excluded, since it is shorter than its
  * metre by definition and a rule may not fail on facts outside its subject.
@@ -313,10 +236,14 @@ export function aggregatePhonation(parsed: ParsedScore, options: PhonationOption
 	// 1. Read every bar under both readings and let the metre arbitrate.
 	const notationBar = new Map<number, Fraction>();
 	const fractionBar = new Map<number, Fraction>();
+	// Each note once: in performance order a repeated bar comes round again with the same notes, and a bar's own sum is one pass.
+	const summed = new Set<string>();
 	for (const ev of parsed.vocalLine) {
+		if (summed.has(ev.id)) continue;
+		summed.add(ev.id);
 		const m = ev.measureIndex;
-		notationBar.set(m, addF(notationBar.get(m) ?? ZERO, soundingFromNotation(ev.duration)));
-		fractionBar.set(m, addF(fractionBar.get(m) ?? ZERO, soundingFromFraction(ev.duration)));
+		notationBar.set(m, addFrac(notationBar.get(m) ?? ZERO, soundingFromNotation(ev.duration)));
+		fractionBar.set(m, addFrac(fractionBar.get(m) ?? ZERO, soundingFromFraction(ev.duration)));
 	}
 
 	const bars: BarReading[] = [];
@@ -326,7 +253,7 @@ export function aggregatePhonation(parsed: ParsedScore, options: PhonationOption
 		const fractionSum = fractionBar.get(m) as Fraction;
 		const expected = metre.get(m);
 		let verdict: BarVerdict;
-		if (cmpF(notationSum, fractionSum) === 0) {
+		if (fracCompare(notationSum, fractionSum) === 0) {
 			verdict = 'agreed';
 			chosen.set(m, 'notation');
 		} else if (pickups.has(m)) {
@@ -335,10 +262,10 @@ export function aggregatePhonation(parsed: ParsedScore, options: PhonationOption
 		} else if (!expected) {
 			verdict = 'no-metre';
 			chosen.set(m, 'notation');
-		} else if (cmpF(notationSum, expected) === 0) {
+		} else if (fracCompare(notationSum, expected) === 0) {
 			verdict = 'metre-chose-notation';
 			chosen.set(m, 'notation');
-		} else if (cmpF(fractionSum, expected) === 0) {
+		} else if (fracCompare(fractionSum, expected) === 0) {
 			verdict = 'metre-chose-fraction';
 			chosen.set(m, 'fraction');
 		} else {
@@ -367,7 +294,7 @@ export function aggregatePhonation(parsed: ParsedScore, options: PhonationOption
 	let elapsed = ZERO;
 	for (const ev of parsed.vocalLine) {
 		const reading = chosen.get(ev.measureIndex) === 'fraction' ? soundingFromFraction : soundingFromNotation;
-		elapsed = addF(elapsed, mulF(reading(ev.duration), QUAVERS_PER_WHOLE));
+		elapsed = addFrac(elapsed, mulFrac(reading(ev.duration), QUAVERS_PER_WHOLE));
 		if (ev.type === 'rest') {
 			coverage.rests += 1;
 			continue;
@@ -378,12 +305,12 @@ export function aggregatePhonation(parsed: ParsedScore, options: PhonationOption
 		}
 		coverage.pitchedNotes += 1;
 
-		const quavers = mulF(reading(ev.duration), QUAVERS_PER_WHOLE);
+		const quavers = mulFrac(reading(ev.duration), QUAVERS_PER_WHOLE);
 		const midi = midiOf(ev.pitch);
 
-		byPitch.set(midi, addF(byPitch.get(midi) ?? ZERO, quavers));
-		total = addF(total, quavers);
-		if (untrusted.has(ev.measureIndex)) untrustedQuavers = addF(untrustedQuavers, quavers);
+		byPitch.set(midi, addFrac(byPitch.get(midi) ?? ZERO, quavers));
+		total = addFrac(total, quavers);
+		if (untrusted.has(ev.measureIndex)) untrustedQuavers = addFrac(untrustedQuavers, quavers);
 
 		if (vowelForEvent && byVowel && byPitchByVowel) {
 			const vowel = vowelForEvent(ev);
@@ -391,9 +318,9 @@ export function aggregatePhonation(parsed: ParsedScore, options: PhonationOption
 				coverage.notesWithoutVowel = (coverage.notesWithoutVowel ?? 0) + 1;
 			} else {
 				coverage.notesWithVowel = (coverage.notesWithVowel ?? 0) + 1;
-				byVowel.set(vowel, addF(byVowel.get(vowel) ?? ZERO, quavers));
+				byVowel.set(vowel, addFrac(byVowel.get(vowel) ?? ZERO, quavers));
 				const inner = byPitchByVowel.get(midi) ?? new Map<string, Fraction>();
-				inner.set(vowel, addF(inner.get(vowel) ?? ZERO, quavers));
+				inner.set(vowel, addFrac(inner.get(vowel) ?? ZERO, quavers));
 				byPitchByVowel.set(midi, inner);
 			}
 		}
@@ -440,12 +367,11 @@ export interface SecondsResult {
  *
  * `seconds = wholeNoteUnits ÷ beatUnitInWholes × 60 ÷ bpm`.
  *
- * Returns `undefined` when the score states no tempo. It does NOT assume a
- * bpm: a fabricated tempo would make every seconds figure and every
- * oscillation count downstream of it a guess wearing a number's confidence.
+ * Where the score states no tempo, the seam's metre estimate prices it (row 48),
+ * labelled and as a band, so the answer is a range and never a bare number.
  *
  * Four caveats belong beside any seconds figure a UI shows, and none of them
- * is this function's to hide (E.19 handover §6): it is nominal, not a measured
+ * is this function's to hide: it is nominal, not a measured
  * performance; it takes the score's first stated tempo and ignores rubato and
  * any later change; equal temperament at A4 = 440 is an assumption worth about
  * five percent against baroque pitch when the figure feeds an oscillation
@@ -456,24 +382,22 @@ export function secondsFor(
 	quavers: Fraction,
 	parsed: ParsedScore,
 	options: ResolveTempoOptions = {},
-): SecondsResult | undefined {
+): SecondsResult {
 	// Reads THE SEAM, not `parsed.tempoMarkings` directly. Reading the markings
 	// bypasses the designed precedence and would never see a tier default or a
-	// singer's override, which is exactly the defect this call site had.
+	// singer's override.
 	const tempo = resolveTempo(parsed, options);
-	if (!tempo) return undefined;
 
 	// "dotted-quarter = 60" is a different beat from "quarter = 60" by half
 	// again, and 6/8 songs state it that way. Ignoring `beatUnitDots` would
 	// make every seconds figure in compound metre wrong by 1.5x.
-	const beatBase = BASE_IN_WHOLES[tempo.beatUnit] ?? BASE_IN_WHOLES.quarter;
 	const beatUnitInWholes = soundingFromNotation({
 		base: tempo.beatUnit,
-		dots: tempo.beatUnitDots ?? 0,
-		fraction: beatBase,
-	} as Duration);
+		dots: tempo.beatUnitDots,
+		fraction: NOTE_VALUES[tempo.beatUnit],
+	});
 
-	const wholes = mulF(quavers, { numerator: 1, denominator: 8 });
+	const wholes = mulFrac(quavers, { numerator: 1, denominator: 8 });
 	const beats = fractionToNumber(wholes) / fractionToNumber(beatUnitInWholes);
 	// Prefer the EXACT bpm where the seam supplied one: the decimal `bpm` is a
 	// display value and computing from it reintroduces the drift the exact
@@ -498,32 +422,6 @@ export function secondsFor(
 	};
 }
 
-/**
- * Nominal vocal-fold oscillations over a span of phonation, at equal
- * temperament with A4 = 440.
- *
- * `oscillations = f₀ × seconds`. Returns `undefined` wherever `secondsFor`
- * does. Nominal, never measured: it counts the oscillations a perfectly
- * in-tune, perfectly metronomic performance of the notated page would
- * produce, which is a property of the score, not of a singer.
- */
-export function nominalOscillations(
-	midi: number,
-	quavers: Fraction,
-	parsed: ParsedScore,
-	options: ResolveTempoOptions = {},
-): number | undefined {
-	const s = secondsFor(quavers, parsed, options);
-	if (!s) return undefined;
-	return hzOf(midi) * s.seconds;
-}
-
-/** Equal-tempered frequency, A4 = 440 by the definition of the standard. */
-export function hzOf(midi: number): number {
-	if (!Number.isFinite(midi)) throw new TypeError(`hzOf needs a finite MIDI number, got ${String(midi)}`);
-	return 440 * Math.pow(2, (midi - 69) / 12);
-}
-
 export interface FoldCycleResult {
 	/** Nominal vocal-fold cycles over the whole sung line. */
 	cycles: number;
@@ -540,7 +438,7 @@ export interface FoldCycleResult {
  * Total nominal vocal-fold cycles for a whole aggregation.
  *
  * Sums pitch by pitch, because frequency differs per pitch and the total is not
- * `f(total duration)`. Returns `undefined` wherever the tempo is unresolvable.
+ * `f(total duration)`.
  *
  * Nominal throughout: it counts the cycles a perfectly in-tune, perfectly
  * metronomic performance of the notated page would produce. It is a property of
@@ -551,16 +449,13 @@ export function totalFoldCycles(
 	totals: PhonationTotals,
 	parsed: ParsedScore,
 	options: ResolveTempoOptions = {},
-): FoldCycleResult | undefined {
+): FoldCycleResult {
 	const whole = secondsFor(totals.total, parsed, options);
-	if (!whole) return undefined;
 
 	const cyclesAtTempo = (): number => {
 		let sum = 0;
 		for (const [midi, q] of totals.byPitch) {
-			const s = secondsFor(q, parsed, options);
-			if (!s) continue;
-			sum += hzOf(midi) * s.seconds;
+			sum += hzOf(midi) * secondsFor(q, parsed, options).seconds;
 		}
 		return sum;
 	};

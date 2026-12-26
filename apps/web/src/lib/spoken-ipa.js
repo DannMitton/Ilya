@@ -1,5 +1,5 @@
 /**
- * IPA SAID IN WORDS (lane 215, 2026-12-25; rulings file, row 60; WCAG 1.1.1 and 1.3.1).
+ * IPA SAID IN WORDS (rulings file, row 60; WCAG 1.1.1 and 1.3.1).
  *
  * No screen-reader voice was found that reads IPA (Dann's VoiceOver walk, 2026-12-21, finding g): it skips the symbols, or says
  * [ɪ], [ɨ], and [i] alike. So every transcription Ilya draws also carries its sounds in words: помню [ˈpomʲ ɲu] is
@@ -16,7 +16,9 @@
  * its copy and paste, LEARN's Find, and print never hold it. `role="img"` with a label would say "image" after every symbol.
  *
  * THE NAMES. The ten vowels' names are Dann's (`vowel.name.*` in `i18n.ts`, ratified 2026-08-12) and a test holds this table to
- * them. EVERY OTHER NAME IS A DRAFT, not ruled. Only a consonant is ever soft: a vowel is not (Dann, 2026-12-18).
+ * them. The consonants' are RATIFIED (2026-12-26 07:18 UTC): "consonants are hard and soft (unpalatalized and palatalized) while
+ * vowels are bright or dark (forward or backed)". So no consonant is ever dark or bright, and no vowel hard or soft; a test holds
+ * every name to it. The few names marked DRAFT below, most of them for LEARN alone, were not shown to Dann.
  *
  * Plain JavaScript, because `svelte.config.js` imports it before TypeScript is there (as `russian-spans.js`).
  */
@@ -40,7 +42,7 @@ const VOWELS = {
 	ɔ: ['open-o', 'o ouvert'],
 };
 
-/** The consonants, all DRAFT. The letter names itself where the symbol is the letter. @type {Record<string, [string, string]>} */
+/** The consonants. The letter names itself where the symbol is the letter. @type {Record<string, [string, string]>} */
 const CONSONANTS = {
 	...Object.fromEntries([...'pbtdkfvszmnlrh'].map((c) => [c, [c, c]])),
 	ɡ: ['g', 'g'],
@@ -58,25 +60,26 @@ const CONSONANTS = {
 	ɫ: ['hard l', 'l dur'],
 	// A soft n, whichever of its two signs CONTROLS shows: [ɲ] or [nʲ].
 	ɲ: ['n', 'n'],
-	// LEARN's comparisons with other languages.
+	// DRAFT: LEARN's comparisons with other languages.
 	ʎ: ['palatal l', 'l palatal'],
 	χ: ['uvular kh', 'kh uvulaire'],
 	ʁ: ['uvular r', 'r uvulaire'],
 };
 
-/** Words said beside a sound, DRAFT: [English, French]. English sets them before the name, French after it. */
+/** Words said beside a sound: [English, French]. English sets them before the name, French after it. */
 const SOFT = ['soft', 'mou'];
 const LONG = ['long', 'long'];
 const STRESSED = ['stressed', 'accentué'];
+/** DRAFT, for LEARN alone. */
 const DEVOICED = ['devoiced', 'dévoisé'];
 const GLIDING = ['gliding', 'glissant'];
 const LABIALIZED = ['labialized', 'labialisé'];
-/** A `#` the singer typed: `loupe.undo.breakPlaced` says "break" and « frontière ». */
+/** DRAFT. A `#` the singer typed: `loupe.undo.breakPlaced` says "break" and « frontière ». */
 const BREAK = ['break', 'frontière'];
-/** A sign named on its own, as LEARN does: the [ʲ] of a soft consonant. */
+/** DRAFT. A sign named on its own, as LEARN does: the [ʲ] of a soft consonant. */
 const SIGNS = /** @type {Record<string, [string, string]>} */ ({ ʲ: ['superscript j', 'yod en exposant'] });
 
-/** LEARN's table of older signs, each a letter with a palatal hook. */
+/** DRAFT. LEARN's table of older signs, each a letter with a palatal hook. */
 const HOOKED = /** @type {Record<string, string>} */ ({ ᶈ: 'p', ᶀ: 'b', ᶆ: 'm', ᶂ: 'f', ᶌ: 'v', ƫ: 't', ᶁ: 'd', ᶉ: 'r', ᶊ: 's', ᶎ: 'z', ᶋ: 'ʃ', ᶅ: 'l', ᶇ: 'n', ᶄ: 'k', ᶃ: 'ɡ', ᶍ: 'x' });
 
 /** The two-letter consonants, longest first, so [tʃ] is never read as [t] and [ʃ]. */
@@ -235,9 +238,9 @@ const wrap = (words, ipa) => `<span data-said="${words}"><span aria-hidden="true
 
 /**
  * What is not plain text: whole elements left alone, comments, tags, `{…}`, and the three shapes that hold a transcription with markup
- * about it or in it: `<code>[ɨ]</code>`, a table cell (`sayCell`), and LEARN's /pʲ<strong>a</strong>tʲ/, whose one letter is in bold.
+ * about it or in it: `<code>[ɨ]</code>`, a table cell (`sayCell`), and LEARN's [ˈpʲ<strong>a</strong>tʲ], whose one letter is in bold.
  */
-const SKIP = /<!--[\s\S]*?-->|<(script|style|svg|textarea|title|option|select)\b[\s\S]*?<\/\1>|<code\b([^>]*)>([^<{]*)<\/code>|\/([^/\s<>{}]*<strong>[^/\s<>{}]+<\/strong>[^/\s<>{}]*)\/|(?<=<td>)([^<{]*[ːʲ][^<{]*)(?=<\/td>)|<[a-zA-Z/](?:[^>"'{]|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\})*>|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/g;
+const SKIP = /<!--[\s\S]*?-->|<(script|style|svg|textarea|title|option|select)\b[\s\S]*?<\/\1>|<code\b([^>]*)>([^<{]*)<\/code>|\[([^[\]\n<>{}]*<strong>[^[\]\n<>{}]+<\/strong>[^[\]\n<>{}]*)\]|(?<=<td>)([^<{]*[ːʲ][^<{]*)(?=<\/td>)|<[a-zA-Z/](?:[^>"'{]|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\})*>|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/g;
 
 /**
  * Mark the IPA in the text of `html` (HTML, or Svelte markup). A `<code>` whose whole text is IPA carries the words itself.

@@ -18,7 +18,7 @@
  * carries a fingerprint of the bar's events at the moment of the answer, and an
  * answer is honoured only while the bar's fingerprint is still that one.
  *
- * WHAT THE FINGERPRINT READS (amendment 4 of the brief). The CORRECTED line's
+ * WHAT THE FINGERPRINT READS. The CORRECTED line's
  * events in the bar (`applyCorrections`), in order: type (note or rest), base,
  * dots, the tuplet ratio if any, and the metre in force (`Measure.timeSignature`).
  * It EXCLUDES event ids (re-keyed on load by `migrateCorrectionIds`), onsets
@@ -26,7 +26,7 @@
  * pitch nudge does not change the arithmetic the answer was about. Dann may
  * overrule. A tie is left out too: it does not change a bar's sum.
  *
- * STALE ANSWERS ARE KEPT, NOT PRUNED (amendment 6). An answer whose bar has
+ * STALE ANSWERS ARE KEPT, NOT PRUNED. An answer whose bar has
  * changed stays in the record and is simply not honoured, so a replaced score
  * that changes back finds its answers again, and slice 6 may count them.
  */
@@ -48,7 +48,7 @@ export interface BarAnswer {
 /**
  * The field as the song record and the page hold it.
  *
- * `putAway` is the song-level "Not now" for the line. NOT WIRED (amendment 3):
+ * `putAway` is the song-level "Not now" for the line. NOT WIRED:
  * the shape keeps it so a record does not need a second field later, but plan
  * r2 decides where Not now lives before slice 6R, and nothing writes it yet.
  */
@@ -114,7 +114,7 @@ export function withBarAnswer(answers: BarAnswers, score: AnswerScore, measureIn
 
 /**
  * Every answer in the field, by bar index, ascending. Takes the field and not
- * the record, since page state lives on `doc` (amendment 7).
+ * the record, since page state lives on `doc`.
  *
  * WHAT IT CHECKS: that each key is a whole number and each entry has a known
  * kind and a non-empty fingerprint. WHY: `validateRecord` drops such entries at
@@ -145,7 +145,7 @@ export function answeredBars(answers: BarAnswers | undefined): AnsweredBar[] {
  * to. WHAT FOLLOWS WHEN IT FAILS: when the bar's events have changed (she
  * undid an offer, edited a note, replaced the score), or the bar has no
  * fingerprint, the answer is NOT honoured and the bar stays in the list, asked
- * again. The stale answer is kept in the record (amendment 6).
+ * again. The stale answer is kept in the record.
  *
  * `score` is the corrected score `bars` was computed from. This ignores
  * `putAway`: see `barsToAsk`.
@@ -166,7 +166,7 @@ export function stillToConfirm(bars: readonly BarToConfirm[], answers: BarAnswer
  * WHAT IT CHECKS: `putAway` on the field. WHY: "Not now" hides the line, not the
  * singer's answers, so `answeredBars` and `stillToConfirm` still see every
  * answer. WHAT FOLLOWS WHEN IT FAILS: a field without `putAway` falls through
- * to `stillToConfirm`. NOT WIRED (amendment 3): nothing writes `putAway` yet.
+ * to `stillToConfirm`. NOT WIRED: nothing writes `putAway` yet.
  */
 export function barsToAsk(bars: readonly BarToConfirm[], answers: BarAnswers | undefined, score: AnswerScore): BarToConfirm[] {
 	if (answers?.putAway === true) return [];

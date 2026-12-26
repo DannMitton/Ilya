@@ -1,5 +1,5 @@
 /**
- * @ilya/dictionary – Curated FORM glosses (lane 155, step 2)
+ * @ilya/dictionary – Curated FORM glosses
  *
  * Hand-reviewed bilingual page glosses for exact word forms whose dictionary
  * gloss names the wrong word or the wrong part of speech: a spelling shared by
