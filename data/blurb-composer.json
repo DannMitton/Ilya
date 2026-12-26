@@ -2923,11 +2923,11 @@
     },
     "genitive:г": {
       "en": {
-        "template": "[{ipa}] sounds like [v]; this is a Russian spelling convention, not a phonological rule.",
+        "template": "This is a Russian spelling convention, not a phonological rule.",
         "citation": "p. 324"
       },
       "fr": {
-        "template": "[{ipa}] se prononce [v]; c’est une convention orthographique russe, et non une règle phonologique.",
+        "template": "C’est une convention orthographique russe, et non une règle phonologique.",
         "citation": "p. 324"
       }
     },
