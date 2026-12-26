@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,521 keys.
+   This file holds 1,526 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -37,6 +37,7 @@
    binder.        16  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RepertoirePanel.svelte
    calib.        115  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
    capture.       67  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
+   chorus.         5  lib/components/Drawer/ChorusNote.svelte, routes/+page.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
    collide.        9  routes/+page.svelte
    comment.       40  the note comments: lib/insights/singer-blocks.ts, lib/insights/comment-text.ts, lib/analysis/watchlist.ts
@@ -1656,6 +1657,13 @@ const strings: Record<string, Record<Language, string>> = {
 	// scanNotice, only for a scan the reader read with the hidden switch on.
 	'upload.banner.wordsPartlyRead': { en: 'Ilya’s reading of printed words is still imperfect; it could not read the words in bars {bars}. Choose a bar to see your score’s print there and fill the missing words. Check every word against your score.', fr: 'Ilya lit encore imparfaitement les paroles imprimées et n’a pas pu lire celles des mesures {bars}. Choisissez une mesure pour voir l’imprimé de votre partition et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.' },
 	'upload.banner.wordsPartlyReadOne': { en: 'Ilya’s reading of printed words is still imperfect; it could not read the words in bar {bar}. Choose the bar to see your score’s print there and fill the missing words. Check every word against your score.', fr: 'Ilya lit encore imparfaitement les paroles imprimées et n’a pas pu lire celles de la mesure {bar}. Choisissez la mesure pour voir l’imprimé de votre partition et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.' },
+	// DRAFT, EN AND FR, NOT RULED: a chorus takes over from the soloist, and Ilya ends the singer's part there (Dann 2026-12-26 07:07 UTC, "leave the
+	// chorus out"). {bar} is the song's first bar of the chorus.
+	'chorus.leftOut': { en: 'At bar {bar}, a chorus takes over in your score, so Ilya ends your part there. If you sing on, bring the music back.', fr: 'À la mesure {bar}, un chœur prend le relais dans votre partition\u00a0: Ilya y termine donc votre partie. Si vous chantez la suite, rétablissez-la.' },
+	'chorus.bringBack': { en: 'Bring it back', fr: 'Rétablir la suite' },
+	'chorus.kept': { en: 'From bar {bar}, your part follows the top line of your score.', fr: 'À partir de la mesure {bar}, votre partie suit la ligne supérieure de votre partition.' },
+	'chorus.leaveOut': { en: 'Leave the chorus out', fr: 'Retirer le chœur' },
+	'chorus.label': { en: 'The chorus', fr: 'Le chœur' },
 	// Cloud-lane-88, round 3. The record a verse carries when its slur gate failed: ONE sentence, the words RATIFIED by Dann 2026-11-24 21:43 in both languages.
 	// {n} is the verse's syllables and {m} its sung notes, the two counts a singer can make on her own page. Not a derived figure.
 	// Row 227, lane 196 (2026-12-24): DRAFT, English and French, NOT RULED. Dann asked for the line to be named (2026-11-25 02:16) and gave no words.

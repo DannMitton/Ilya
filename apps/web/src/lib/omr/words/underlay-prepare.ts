@@ -29,8 +29,9 @@ import type { GreyPage } from '../grey-page';
 import { firstPartText } from '../first-part';
 import { placeOf } from '../join-pages';
 import { inkLevels, staffIn, type StaffBoxLike } from '../staff-geometry';
-import { systemsOf, type PlacedStaff } from './underlay-band';
+import { downThePage, systemsOf, type PlacedStaff } from './underlay-band';
 import { topLineBelow } from './underlay-below';
+import { systemEdge } from '../choir-bracket';
 import { frameRow, type FramedCrop } from './underlay-frame';
 import type { PageLayout, RowLayout, SystemLayout } from './underlay-page';
 import { bandInk, cutRows, PAD, PHOTO_PAD } from './underlay-rows';
@@ -243,6 +244,8 @@ function naturalsOf(page: GreyPage, musicXml: string, notes: readonly VoiceNote[
 export function prepareUnderlay(given: GreyPage, musicXml: string, staves: readonly StaffBoxLike[]): Prepared {
 	const page = levelPage(given, staves);
 	const { notes, placed, unfound, systems: found } = systemsOfPage(page, musicXml, staves);
+	const order = downThePage(placed);
+	const levels = inkLevels(page);
 	const systems: SystemLayout[] = [];
 	const rows: FramedCrop[] = [];
 	for (const system of found) {
@@ -260,7 +263,8 @@ export function prepareUnderlay(given: GreyPage, musicXml: string, staves: reado
 				rows.push(framed.crop);
 			}
 		}
-		systems.push({ staffSpace: space, notes: mine, hasBand: system.band !== null, rows: layoutRows, ...(ink ? { inkShare: ink.share, textLines: ink.lines } : {}), ...(system.band ? { band: { x0: system.band.x0, x1: system.band.x1, y0: system.band.y0, y1: system.band.y1 } } : {}) });
+		const edge = systemEdge(page, placed[system.staff], placed[order[order.indexOf(system.staff) + 1]] ?? null, levels);
+		systems.push({ staffSpace: space, notes: mine, hasBand: system.band !== null, rows: layoutRows, ...(edge ? { edge } : {}), ...(ink ? { inkShare: ink.share, textLines: ink.lines } : {}), ...(system.band ? { band: { x0: system.band.x0, x1: system.band.x1, y0: system.band.y0, y1: system.band.y1 } } : {}) });
 	}
 	const naturals = page === given ? [] : naturalsOf(page, musicXml, notes, placed, found);
 	return { layout: { width: page.width, height: page.height, systems, unfound, ...(naturals.length > 0 ? { naturals } : {}) }, rows };

@@ -31,6 +31,7 @@ import { countedRow, fallbackRow, MIN_WORDS } from './underlay-fallback';
 import { cyrillicRows } from './underlay-script';
 import { isSetApart } from './verse-labels';
 import type { StaffBoxLike } from '../staff-geometry';
+import type { SystemEdge } from '../choir-bracket';
 import type { NotePlace, Seat, Token } from './underlay-seat';
 import type { CliticCall } from './underlay-clitics';
 import { withoutSlurs } from './note-reading';
@@ -89,6 +90,8 @@ export interface SystemLayout {
 	 */
 	inkShare?: number;
 	textLines?: number;
+	/** What stands at the system's left end, which tells a choir's staves from a soloist's (`choir-bracket.ts`). Absent where the voice has no staff of its own. */
+	edge?: SystemEdge;
 	/** The band in page pixels, `y1` exclusive; absent where the system has none (`hasBand` false). Kept as fractions of the page (`kept-bands.ts`). */
 	band?: { x0: number; x1: number; y0: number; y1: number };
 }
@@ -147,6 +150,8 @@ export interface SystemWords {
 	otherLine?: boolean;
 	/** True where a short bracketed line stands apart under the row that was read, as at the end of a written-out verse (`verse-labels.ts`). */
 	mark?: boolean;
+	/** The layout's `edge`, for the song's own judgement of where a chorus takes over. */
+	edge?: SystemEdge;
 	/** The band as fractions of the page and the staff space as a fraction of its height (`kept-bands.ts`); absent where the system had none. */
 	band?: BandFractions;
 	/** Each bar's extent across the page (the page's own bar numbers), for the strip cut to the bar (`kept-bands.ts`). */
@@ -288,6 +293,7 @@ function systemWords(layout: PageLayout, system: SystemLayout, reads: readonly (
 		...(line === null ? {} : { line }),
 		...(other ? { otherLine: true } : {}),
 		...(mark ? { mark: true } : {}),
+		...(system.edge ? { edge: system.edge } : {}),
 		...(band ? { band } : {}),
 		...(band && system.band ? { barXs: barExtents(system.notes, system.staffSpace, system.band, layout.width) } : {}),
 		...(foot !== null ? { foot } : {}),

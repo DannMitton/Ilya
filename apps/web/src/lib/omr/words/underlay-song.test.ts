@@ -72,6 +72,14 @@ describe('applyUnderlay', () => {
 		expect(out.unreadBars).toEqual([[11, 13]]);
 	});
 
+	it('names the system where a chorus takes over from the soloist, by its page of the scan', () => {
+		const solo = { stroke: 0.2 };
+		const choir = { stroke: 0.5, pair: true as const };
+		const pages = [page(['а'], [{ ...ok(), edge: solo }]), page(['б'], [{ ...ok(), edge: solo }, { ...ok([3, 4]), edge: choir }])];
+		expect(applyUnderlay([xml(2, '1'), xml(4, '2')], pages, [1, 2]).chorus).toEqual({ page: 3, system: 2 });
+		expect(applyUnderlay([xml(2, '1')], [pages[0]]).chorus).toBeUndefined();
+	});
+
 	it('names the bars of a system with no band, and says so', () => {
 		const out = applyUnderlay([xml(4)], [page(['а'], [ok([1, 2]), bare([3, 4], 'no band')])]);
 		expect(out.unread).toEqual([{ page: 1, system: 2, bars: [3, 4], why: 'no band' }]);

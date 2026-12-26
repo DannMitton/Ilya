@@ -14,6 +14,7 @@
  *
  * AN UPLOAD NEVER DESTROYS PLACEMENTS. Only the singer does: by clearing them, or by answering that the new score replaces the whole song.
  */
+import type { ParseResult } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import type { SongDocument } from '$lib/library/document.svelte';
 import type { SongSummary } from '$lib/library/driver';
@@ -27,7 +28,7 @@ import { lyricsTakesPoem } from '$lib/text/witness-lines';
 import type { LineData } from '$lib/types';
 import { seatCliticFolds } from './clitic-seat';
 import { shouldFoldOnArrival } from './first-seat';
-import { scanNotice, type IngestedScore, type ScanNoticeKey } from './ingestion/ingest';
+import { scanNotice, shownResult, type IngestedScore, type ScanNoticeKey } from './ingestion/ingest';
 import { arriveLate, nextDrop } from './late-arrival';
 import { loadNotationFont } from './notation-fonts';
 import { rekeyOnArrival } from './old-reader-seats';
@@ -35,6 +36,7 @@ import { buildSlotQueue } from './pairings';
 import { reseatOnReplace } from './replace-seat';
 import { seatAgain } from './saved-scan-seat';
 import { collectScoreWords, scoreWordsText } from './score-words';
+import { chorusNotes, wordsWithChorus } from './chorus-choice';
 import { cameWithoutLyrics, type SeatKeeper } from './seat-keeper.svelte';
 import { mergeOnUploadObserving, withExtenderMelismas } from './slur-seat';
 import { withLaterExtenders, wordLine, wordLineText, wordScoreFor } from './word-line';
@@ -82,6 +84,8 @@ export class ScoreArrival {
 	score = $state.raw<IngestedScore | null>(null);
 	/** What the score's banner says, and of what: a file name, or the bars that were not read. */
 	notice = $state.raw<{ key: ScanNoticeKey; arg: string } | null>(null);
+	/** The score as it arrived, with its file: what the singer's choice about the chorus is made again from. */
+	#read: { score: IngestedScore; file: File } | null = null;
 	#seats: SeatKeeper;
 	#questions: Questions;
 	#page: ArrivalPage;
@@ -95,6 +99,7 @@ export class ScoreArrival {
 	/** The score leaves the page. Its placements stay with the song. */
 	clear(): void {
 		this.score = null;
+		this.#read = null;
 		this.notice = null;
 		this.#page.resetNotices();
 		this.#seats.orphaned = 0;
@@ -112,7 +117,7 @@ export class ScoreArrival {
 		};
 		if (leftHome()) return;
 		this.#page.transcribeNow();
-		const attach = (replaceSong = false): Promise<void> => this.#attach(score, file, origin, scan, replaceSong, leftHome);
+		const attach = async (replaceSong = false): Promise<void> => void (await this.#attach(score, file, origin, scan, replaceSong, leftHome));
 		if (origin === 'restore') return attach();
 
 		const { incoming, decision } = await weighArrival(score.result.score.vocalLine, this.#wordsOf(score).vocalLine, home);
@@ -141,26 +146,73 @@ export class ScoreArrival {
 		return attach();
 	}
 
+	/**
+	 * The singer brings back the chorus that follows the soloist's part, or leaves it out again. The score is not read again: its words
+	 * and its notes join the song, or leave it, and everything the singer did in their own part stays.
+	 */
+	async chooseChorus(keep: boolean): Promise<void> {
+		const doc = this.#page.doc();
+		const read = this.#read;
+		const was = this.score?.result;
+		if (!read?.score.chorus || !was || doc.keepChorus === keep) return;
+		this.#page.transcribeNow();
+		doc.keepChorus = keep;
+		const again = await this.#attach(read.score, read.file, 'restore', undefined, false, () => this.#page.doc() !== doc, was);
+		if (this.#page.doc() !== doc || !this.score) return;
+		// The notes left out were the singer's choice, and no notice is due.
+		this.#seats.orphaned = 0;
+		if (again) return;
+		const words = wordsWithChorus(doc.inputText, read.score, keep);
+		if (words !== null) {
+			this.#page.setLyrics(words);
+			this.#page.transcribeNow();
+		}
+		if (!keep) return;
+		const seated = this.#seats.openNotesFromScore();
+		const chorus = chorusNotes(read.score);
+		const fresh = Object.entries(seated ?? {}).filter(([id]) => chorus.has(id) && !doc.pairings[id]);
+		if (fresh.length > 0) doc.pairings = { ...doc.pairings, ...Object.fromEntries(fresh) };
+	}
+
+	/** A syllable, a rest, or a mark of the singer's stands on a note of the chorus. */
+	#worksOnChorus(read: IngestedScore): boolean {
+		const { pairings } = this.#page.doc();
+		return [...chorusNotes(read)].some((id) => id in pairings);
+	}
+
 	#wordsOf(score: IngestedScore) {
 		const doc = this.#page.doc();
 		return wordScoreFor(score.result.score, doc.inputText, doc.pairings);
 	}
 
-	async #attach(score: IngestedScore, file: File, origin: ArrivalOrigin, scan: ArrivingScan | undefined, replaceSong: boolean, leftHome: () => boolean): Promise<void> {
+	/** `was`: the score the song showed until the singer chose otherwise about its chorus. Answers whether the words were set anew (`seatAgain`). */
+	async #attach(read: IngestedScore, file: File, origin: ArrivalOrigin, scan: ArrivingScan | undefined, replaceSong: boolean, leftHome: () => boolean, was?: ParseResult): Promise<boolean> {
 		const doc = this.#page.doc();
 		const upload = origin === 'upload';
 		if (replaceSong) {
 			doc.pairings = {};
+			doc.keepChorus = false;
 			this.#seats.describesCurrentText();
 		}
 		if (upload) {
 			try {
-				await this.#store(doc, score, file, scan);
+				await this.#store(doc, read, file, scan);
 			} catch (err) {
 				console.error('[Ilya] score kept, but its source could not be attached:', err);
 			}
-			if (leftHome()) return;
+			if (leftHome()) return false;
 		}
+		const saved = { text: doc.inputText, poem: doc.publishedPoem, pairings: doc.pairings, marked: doc.lyricsMarked };
+		const seatedAgain = () => seatAgain(saved, was ?? (read.before && shownResult(read.before, doc.keepChorus)), shownResult(read, doc.keepChorus));
+		// A scan that was read again, and whose words nobody has touched, is set as a new one, though it is a restore (`saved-scan-seat.ts`).
+		let again = seatedAgain();
+		// A song saved while Ilya still read the chorus as the singer's part keeps the notes the singer worked on there.
+		if (!again && !was && read.chorus && read.before && !read.before.chorus && this.#worksOnChorus(read)) {
+			doc.keepChorus = true;
+			again = seatedAgain();
+		}
+		const score: IngestedScore = doc.keepChorus && read.chorus ? { ...read, result: read.chorus.whole } : read;
+		this.#read = { score: read, file };
 		const { result } = score;
 		const noLyrics = cameWithoutLyrics(score);
 		this.score = score;
@@ -168,8 +220,6 @@ export class ScoreArrival {
 		this.#page.resetNotices();
 		this.#page.fillHeader(score);
 
-		// A scan that was read again, and whose words nobody has touched, is set as a new one, though it is a restore (`saved-scan-seat.ts`).
-		const again = seatAgain({ text: doc.inputText, poem: doc.publishedPoem, pairings: doc.pairings, marked: doc.lyricsMarked }, score.before, result);
 		if (again) doc.pairings = {};
 		const filled = again ? again.words : upload && !noLyrics ? this.#wordsForLyrics(score) : '';
 		if (filled !== '') {
@@ -196,6 +246,7 @@ export class ScoreArrival {
 			this.#page.setLyrics(again.corrected(doc.inputText));
 		}
 		if (scan?.poem) this.#page.poemArrived(scan.poem, filled === '' ? 'poem' : 'both');
+		return again !== null;
 	}
 
 	/**

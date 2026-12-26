@@ -29,6 +29,7 @@ const FULL: Required<SongRecord> = {
 	transposition: { semitones: -2, fifths: 3 },
 	octaveReading: 'as-written',
 	clefChipShown: true,
+	keepChorus: true,
 	tempo: { bpm: 72, beatUnit: 'quarter', beatUnitDots: 1 },
 	publishedPoem: 'Я любил тебя',
 	publishedGlosses: [['0-1', 'loved', 'любил', 'en']],

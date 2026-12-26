@@ -39,6 +39,7 @@ function everyField(): Required<SongRecord> {
 		transposition: { semitones: -2, fifths: 3 },
 		octaveReading: 'bass',
 		clefChipShown: true,
+		keepChorus: true,
 		tempo: { bpm: 72, beatUnit: 'quarter', beatUnitDots: 0 },
 		publishedPoem: 'Средь шумного бала',
 		publishedGlosses: [['0-0', 'amid', 'средь', 'en']],

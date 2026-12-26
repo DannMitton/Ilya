@@ -37,6 +37,7 @@ import { earlierCut, foldVowellessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount, type VerseCount } from './underlay-count';
 import { cyrillicLinesOnly, hasOtherLines } from '$lib/omr/words/other-lines';
 import { decodeBars, encodeBars, mergeRanges, readUnreadBars, readUnreadPages } from '$lib/omr/unread-bars';
+import { readChorusFrom, withoutChorus } from '$lib/omr/chorus-field';
 import { barsText, type BarRange } from '$lib/score/bar-ranges';
 import { isCarriable, readCarriedField, readNotelessField } from '$lib/omr/words/carried-words';
 import { cleanForAlignment } from '$lib/score/score-words';
@@ -183,19 +184,27 @@ const isPrintRead = (text: string): boolean => /<software>\s*homr\s*<\/software>
  * A kept scan's reading, arranged as Ilya once arranged a print: where one note held several syllables, the later ones were dealt along the notes after
  * it. Only `saved-scan-seat.ts` asks, to learn whether a saved song's words still stand there. Null where it does not parse.
  */
-export async function ingestReadingAsBefore(musicXml: string): Promise<ParseResult | null> {
+export async function ingestReadingAsBefore(musicXml: string): Promise<ReadScore | null> {
 	const outcome = await parseMusicXmlText(musicXml, 'kept.musicxml', new MusicXmlScoreParser(), { format: 'musicxml', via: 'direct' }, earlierCut);
-	return outcome.ok ? outcome.ingested.result : null;
+	return outcome.ok ? outcome.ingested : null;
 }
 
 export interface IngestedScore {
 	/** On a restore that read a scan again: the reading the song was seated from, arranged as it was then (`ingestReadingAsBefore`). */
-	before?: ParseResult | null;
+	before?: ReadScore | null;
 	fileName: string;
 	provenance: IngestProvenance;
-	/** May carry non-fatal warnings; fatal parses become `IngestError`s. */
+	/** May carry non-fatal warnings; fatal parses become `IngestError`s. Where a chorus takes over from the soloist, it ends there. */
 	result: ParseResult;
+	/** The chorus left out of `result` (Dann 2026-12-26 07:07 UTC): the song's first bar of it, and the score with it. */
+	chorus?: { from: number; whole: ParseResult };
 }
+
+/** A reading's score, with and without the chorus that follows the soloist. */
+export type ReadScore = Pick<IngestedScore, 'result' | 'chorus'>;
+
+/** The score a song shows: the soloist's part, or all of it where the singer kept the chorus. */
+export const shownResult = (score: ReadScore, keepChorus: boolean): ParseResult => (keepChorus && score.chorus ? score.chorus.whole : score.result);
 
 // ── Errors ───────────────────────────────────────────────────────
 
@@ -346,13 +355,18 @@ async function parseMusicXmlText(
 	cut?: (word: string) => string[]
 ): Promise<IngestOutcome> {
 	const text = cyrillicLinesOnly(file);
-	return toOutcome(
-		withNoteless(withLeftOutWords(withUnreadPages(withOtherLines(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text), text), text),
+	const read = async (xml: string): Promise<IngestOutcome> => toOutcome(
+		withNoteless(withLeftOutWords(withUnreadPages(withOtherLines(withUnreadBars(await parser.parse({ format: 'musicxml', data: xml, sourcePath: fileName }), xml), xml), xml), xml), xml),
 		fileName,
 		provenance,
-		cut === undefined && isPrintRead(text),
+		cut === undefined && isPrintRead(xml),
 		cut
 	);
+	const whole = await read(text);
+	const from = readChorusFrom(text);
+	if (from === null || !whole.ok) return whole;
+	const solo = await read(withoutChorus(text, from));
+	return solo.ok ? { ok: true, ingested: { ...solo.ingested, chorus: { from, whole: whole.ingested.result } } } : whole;
 }
 
 function toOutcome(

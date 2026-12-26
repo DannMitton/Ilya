@@ -60,6 +60,8 @@ export interface SongFields {
 	octaveReading: OctaveReading | null;
 	/** Row 144: whether the clef chip has been shown for this song (`SongRecord.clefChipShown`). */
 	clefChipShown: boolean;
+	/** Whether the singer brought back the chorus after the soloist's part (`SongRecord.keepChorus`). */
+	keepChorus: boolean;
 	/** Row 48: the singer's tempo, or null where the score decides (`SongRecord.tempo`). */
 	tempo: TempoChoice | null;
 	/** N.135 stage 3: the poet's published text, or '' where none was given (`SongRecord.publishedPoem`). */
@@ -100,6 +102,7 @@ export function fieldsFromRecord(record: SongRecord): SongFields {
 		transposition: record.transposition ?? null,
 		octaveReading: record.octaveReading ?? null,
 		clefChipShown: record.clefChipShown === true,
+		keepChorus: record.keepChorus === true,
 		tempo: record.tempo ?? null,
 		publishedPoem: record.publishedPoem ?? '',
 		publishedGlosses,

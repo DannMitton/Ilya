@@ -82,6 +82,11 @@ const RULES: { [K in OptionalField]: FieldRule<NonNullable<SongRecord[K]>> } = {
 		read: (stored) => (stored === true ? true : stored === false ? undefined : MALFORMED),
 		write: (f) => (f.clefChipShown ? true : undefined),
 	},
+	/** The chorus after the soloist's part was brought back. `true` or nothing. */
+	keepChorus: {
+		read: (stored) => (stored === true ? true : stored === false ? undefined : MALFORMED),
+		write: (f) => (f.keepChorus ? true : undefined),
+	},
 	/** Row 48. Absence: the score decides. A tempo the control could not have offered is not carried. */
 	tempo: {
 		read: (stored) => {

@@ -96,6 +96,9 @@ export class SongDocument {
 	/** Row 144: the clef chip has been shown for this song (`SongRecord.clefChipShown`). */
 	clefChipShown = $state(false);
 
+	/** The chorus that follows the soloist's part is shown too (`SongRecord.keepChorus`). */
+	keepChorus = $state(false);
+
 	/**
 	 * Row 48, the singer's tempo for this song, or null where the score decides.
 	 * Saved through the same path as `transposition`: the choice, never the
@@ -344,6 +347,7 @@ export class SongDocument {
 			transposition: this.transposition,
 			octaveReading: this.octaveReading,
 			clefChipShown: this.clefChipShown,
+			keepChorus: this.keepChorus,
 			tempo: this.tempo,
 			publishedPoem: this.publishedPoem,
 			publishedGlosses: this.publishedGlosses,
@@ -495,6 +499,7 @@ export class SongDocument {
 		this.transposition = fields.transposition;
 		this.octaveReading = fields.octaveReading;
 		this.clefChipShown = fields.clefChipShown;
+		this.keepChorus = fields.keepChorus;
 		this.tempo = fields.tempo;
 		this.publishedPoem = fields.publishedPoem;
 		this.publishedGlosses = fields.publishedGlosses as Map<string, GlossEdit>;

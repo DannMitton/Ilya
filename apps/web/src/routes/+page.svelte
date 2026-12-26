@@ -32,6 +32,7 @@
 	import MetadataFields from '$lib/components/Drawer/MetadataFields.svelte';
 	import NotationFields from '$lib/components/Drawer/NotationFields.svelte';
 	import RepertoirePanel from '$lib/components/Drawer/RepertoirePanel.svelte';
+	import ChorusNote from '$lib/components/Drawer/ChorusNote.svelte';
 	import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte';
 	import {
 		BAND_IDS,
@@ -56,7 +57,7 @@
 	import SaveNotice from '$lib/components/SaveNotice.svelte';
 	import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import WelcomeSheet from '$lib/components/Welcome/WelcomeSheet.svelte';
-	import WordlessHint from '$lib/components/WordlessHint.svelte';
+	import MelodyHints from '$lib/components/MelodyHints.svelte';
 	import { type Destination, restoreSurface, type StudioDocument, surfaceFor, type TabId, tabIdFor } from '$lib/destinations';
 	import { ACTIVE_TAB_KEY, LANGUAGE_KEY, NOTATION_PREFS_KEY, recall, remember, STRESS_DIACRITICS_KEY } from '$lib/device-store';
 	import { isDictionaryReady } from '$lib/dictionary-ready';
@@ -508,14 +509,6 @@
 		const { id, measureIndex } = verbs.selectedEvent;
 		const beat = beatOfEntry(correctedLine, measureIndex, id, layer.measureAt(measureIndex)?.timeSignature);
 		return headerLine(takenValue, beat, { language, word: verbs.durationWord });
-	});
-
-	/** The score's banner over MELODY, where words are missing: from the scan, or from both text fields. It names the next step. */
-	const wordlessHint = $derived.by(() => {
-		const { notice } = arrival;
-		if (!notice || scanBanners.isDismissed(notice.key, notice.arg)) return null;
-		const partlyRead = notice.key.startsWith('upload.banner.wordsPartlyRead') || notice.key.startsWith('upload.banner.page');
-		return partlyRead || (doc.inputText.trim() === '' && !shown.hasPoem) ? notice : null;
 	});
 
 	/** A note taken on the page: by a tap, or with the keyboard, where Enter opens the Loupe. */
@@ -1195,6 +1188,7 @@
 						{#if readerNoticeKey(origin)}{@render scanBanner('upload.banner.reader', '')}{/if}
 						{#if otherLinesKey(ingestedScore?.result.warnings)}{@render scanBanner('upload.banner.otherLines', '')}{/if}
 						{#if arrival.notice}{@render scanBanner(arrival.notice.key, arrival.notice.arg)}{/if}
+						{#if ingestedScore?.chorus}<ChorusNote {language} bar={ingestedScore.chorus.from} kept={doc.keepChorus} onchoose={(keep) => void arrival.chooseChorus(keep)} />{/if}
 					{/if}
 				{/snippet}
 			</IntakePanel>
@@ -1370,20 +1364,16 @@
 				ontempo={tempoUi.openControl}
 			/>
 		{:else if destination === 'studio'}
-			{#if wordlessHint}
-				{@const { key, arg } = wordlessHint}
-				<WordlessHint
-					{language}
-					noticeKey={key}
-					{arg}
-					onpoem={() => {
-						inputViews.show('poem');
-						doors.input();
-					}}
-					onbar={(bar) => loupePrint.goto(bar)}
-					ondismiss={() => scanBanners.dismiss(key, arg)}
-				/>
-			{/if}
+			<MelodyHints
+				{language}
+				{arrival}
+				wordless={doc.inputText.trim() === '' && !shown.hasPoem}
+				keepChorus={doc.keepChorus}
+				onpoem={() => {
+					inputViews.show('poem');
+					doors.input();
+				}}
+			/>
 			<MelodyPane
 				{phoneLayout}
 				pageSize={paperSize.current}

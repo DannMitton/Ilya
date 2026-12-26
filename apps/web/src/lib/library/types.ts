@@ -165,6 +165,8 @@ export interface SongRecord {
 	 * choice lives in the clef itself. Absent reads false.
 	 */
 	clefChipShown?: boolean;
+	/** The singer brought back the chorus that follows the soloist's part (`score/ingestion/ingest.ts`, `IngestedScore.chorus`). Absent: it is left out. */
+	keepChorus?: boolean;
 	/**
 	 * ROW 48, 2026-10-15. THE SINGER'S TEMPO for this song, set in the tempo
 	 * control (`TempoChoice`). Absence means the singer set none and the score

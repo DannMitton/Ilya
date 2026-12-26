@@ -251,6 +251,7 @@ two lines name the same decision.
 | what kind of score file has arrived, and who reads it | `apps/web/src/lib/score/ingestion/ingest.ts` |
 | whether a picture is a poem or a score | `apps/web/src/lib/score/ingestion/poem-or-score.ts` |
 | how a scan is read | `apps/web/src/lib/omr/scan.ts` |
+| where a chorus takes over from the soloist in a scan | `apps/web/src/lib/omr/choir-bracket.ts` |
 | which printed syllable stands under which note of a scan | `apps/web/src/lib/omr/words/underlay-seat.ts` |
 | when a misread letter is put right | `apps/web/src/lib/omr/words/misread-vowels.ts` |
 | that every sung note has exactly one vowel, on arrival | `apps/web/src/lib/score/ingestion/vowelless-fold.ts` |
