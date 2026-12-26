@@ -11,6 +11,7 @@
 	import Ru from '$lib/components/Ru.svelte';
 	import type { InputView } from '$lib/text/input-views.svelte';
 	import { broughtText, type Holding } from '$lib/text/brought-text.svelte';
+	import { poemQuestion } from '$lib/text/poem-question.svelte';
 	import { countText } from './bandState';
 
 	interface Props {
@@ -25,7 +26,8 @@
 	}
 	let { language, songId, view, field, onput, onanswered }: Props = $props();
 
-	const brought = $derived(broughtText.brought(songId, view, field));
+	/* One question at a time: whether the poem belongs to this song comes first. */
+	const brought = $derived(poemQuestion.open ? null : broughtText.brought(songId, view, field));
 	const link = $derived(broughtText.link(songId, view, field));
 	const people = $derived(brought ? broughtText.people(songId) : null);
 

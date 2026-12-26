@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,532 keys.
+   This file holds 1,538 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -56,7 +56,7 @@
    insights.     228  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     65  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/TakeoverFrame.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    install.        9  lib/components/InstallPrompt.svelte
-   intake.        69  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   intake.        70  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MelodyPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
@@ -74,7 +74,7 @@
    profile.       27  lib/melody/MelodyPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts, lib/melody/subtitle.ts
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
-   replace.        4  routes/+page.svelte
+   replace.        9  lib/score/score-arrival.svelte.ts
    report.        31  the Report link and panel: lib/report.ts, lib/components/ReportLink.svelte, lib/components/ReportPanel.svelte
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
@@ -969,6 +969,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.poemLibrary.notThis':           { en: 'Not this poem', fr: 'Pas ce poème' },
 	'intake.poemLibrary.keep':              { en: 'Keep this poem', fr: 'Conserver ce poème' },
 	'intake.poemLibrary.removed':           { en: 'Poem removed.', fr: 'Poème retiré.' },
+	// The question about a poem whose words are not the score's. RULED by Dann 2026-12-26 07:04 UTC. Its buttons are `songs.new` and `intake.poemLibrary.keep`.
+	'intake.poemQuestion.body': { en: 'Few words in this poem match the words in your score. If the poem belongs to a different song, please choose New song. If it belongs here, please choose Keep this poem.', fr: 'Peu de mots de ce poème correspondent aux paroles de votre partition. Si le poème appartient à un autre chant, veuillez choisir Nouveau chant. S’il appartient à celui-ci, veuillez choisir Conserver ce poème.' },
 	'intake.poemLibrary.undo':              { en: 'Undo', fr: 'Annuler' },
 	// D3 (ratified 20:01): THE SITE'S NAME PER LANGUAGE. The library's `source.site` is the data's English string, and the
 	// stored record keeps it; what is printed is looked up here by it (`text/poem-site.ts`), with the data's own string as the
@@ -1866,6 +1868,12 @@ const strings: Record<string, Record<Language, string>> = {
 	// ratified elsewhere in this file.
 	'replace.title': { en: 'This is not the same music.', fr: 'Ce n’est pas la même musique.' },
 	'replace.body': { en: 'If you replace this song, you will lose its title, its score, and every syllable you placed. To keep a copy, please choose Keep this song, export it, then add your score again.', fr: 'Si vous remplacez ce chant, vous perdrez son titre, sa partition et toutes les syllabes que vous avez placées. Pour en garder une copie, veuillez choisir Conserver ce chant, l’exporter, puis ajouter de nouveau votre partition.' },
+	// Where the old words are not the new score's (`score-arrival.svelte.ts`), and where that score has none. RULED by Dann 2026-12-26, 07:01 to 07:02 UTC.
+	'replace.bodyWords': { en: 'If you replace this song, you will lose its title, its poem, its lyrics, its score, and every syllable you placed. To keep a copy, please choose Keep this song, export it, then add your score again.', fr: 'Si vous remplacez ce chant, vous perdrez son titre, son poème, ses paroles, sa partition et toutes les syllabes que vous avez placées. Pour en garder une copie, veuillez choisir Conserver ce chant, l’exporter, puis ajouter de nouveau votre partition.' },
+	'replace.words.title': { en: 'Keep your words?', fr: 'Conserver votre texte?' },
+	'replace.words.body': { en: 'Ilya found no words in your new score, so it can’t tell whether your poem and lyrics belong there. If the new score is another copy of the song you were working on, please keep them. If the new score is a different song, please clear them.', fr: 'Ilya n’a trouvé aucune parole dans votre nouvelle partition et ne peut donc pas savoir si votre poème et vos paroles y correspondent. Si la nouvelle partition est une autre copie du chant sur lequel vous travailliez, veuillez les conserver. S’il s’agit d’un autre chant, veuillez les effacer.' },
+	'replace.words.keep': { en: 'Keep the words', fr: 'Conserver le texte' },
+	'replace.words.clear': { en: 'Clear the words', fr: 'Effacer le texte' },
 	// One placement without a note, and the only placement there is.
 	'replace.keep': { en: 'Keep this song', fr: 'Conserver ce chant' },
 	'replace.replace': { en: 'Replace this song', fr: 'Remplacer ce chant' },

@@ -492,22 +492,23 @@ export function createSaveScheduler(
  * Event ids are positional, so a placement can survive onto music it was never made for, and the song would become a mixture
  * of two pieces with nothing to say so.
  *
- * Two conditions, both required. The fingerprint must differ, so it is not the same file. And at least one stored placement
- * must be orphaned, which separates a different piece from a corrected note: correcting a pitch keeps every event's measure
- * and position, so nothing is orphaned.
+ * The fingerprint must differ, so it is not the same file. Then either of two signs says that it is a different piece. A stored
+ * placement is orphaned: correcting a pitch keeps every event's measure and position, so a corrected note orphans nothing. Or the
+ * score's words are another song's (`otherWords`), which is the only sign where the singer has placed nothing.
  *
  * Pitches are not tested. A transposed edition changes every pitch and keeps every position, and there the placements must
  * survive: a rule on the share of pitches changed would call it a different piece. The gap this leaves is a different piece
- * whose rhythm matches the old one note for note across a whole score, which real music does not give.
+ * that orphans nothing and has no words to compare.
  */
 export function arrivalDecision(input: {
 	storedFingerprint: string | null | undefined;
 	incomingFingerprint: string;
 	orphanCount: number;
+	otherWords: boolean;
 }): 'attach' | 'ask' {
 	// No stored fingerprint means this song has never had a score, so there is
 	// nothing to be different from and nothing to lose.
 	if (!input.storedFingerprint) return 'attach';
 	if (input.storedFingerprint === input.incomingFingerprint) return 'attach';
-	return input.orphanCount >= 1 ? 'ask' : 'attach';
+	return input.orphanCount >= 1 || input.otherWords ? 'ask' : 'attach';
 }

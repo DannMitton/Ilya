@@ -111,6 +111,10 @@ describe('mendLookAlikes', () => {
 		for (const w of ['за̀мок', 'за´мок', 'за`мок', "за'мок", 'за’мок', 'за′мок', 'зáмок', 'зàмок', 'зАмок', 'ˈзамок', 'за́мок']) expect(mendLookAlikes(w), w).toBe('за́мок');
 		expect(mendLookAlikes('«ЗамОк», мукá, пѐсня, во̀доснабже́ние')).toBe('«Замо́к», мука́, пе́сня, водоснабже́ние');
 	});
+	it('takes two capitals that open a word for a large first letter, as a scan reads them, and never for a stress', () => {
+		for (const w of ['ЛЮбовь', 'КОту', 'ДУши', '«ЛЮбовь,']) expect(mendLookAlikes(w), w).toBe(w);
+		expect(mendLookAlikes('ЗамОк')).toBe('Замо\u0301к');
+	});
 	it('takes no apostrophe or capital for a stress that is none', () => {
 		for (const text of ["об'явил", "'моя песня'", 'ЗАМОК', 'Окно', 'О’Нил', 'вО сне', "д'Артаньян"]) expect(mendLookAlikes(text), text).toBe(text);
 	});

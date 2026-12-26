@@ -97,6 +97,11 @@ export function songPage(id = 'song') {
 			entry.setLyrics(text);
 		},
 		layInPoemLines: () => entry.layInPoemLines('paste'),
+		forgetUndo: () => undo.clear(),
+		clearWords: () => {
+			page.log.push('words cleared');
+			entry.clearWords();
+		},
 		wordsArrived: () => void page.log.push('words arrived'),
 		poemArrived: (text, where) => void page.log.push(`poem to ${where}: ${text}`),
 		fillHeader: () => void page.log.push(`header, stored: ${page.doc.source !== null}`),

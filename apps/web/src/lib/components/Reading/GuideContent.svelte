@@ -348,7 +348,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-replace-music" class="run-in">Remplacer la musique d’un chant.</h4>
-							<p>Lorsque vous importez une autre partition dans un chant et que certains de vos placements de syllabes n’y trouveraient aucune note, <em>Ilya</em> vous consulte avant de changer quoi que ce soit. Le remplacement emporte le chant entier : son titre, son fichier de partition et tous ses placements. <em>Ilya</em> ne peut pas l’annuler. Choisissez Exporter ce chant d’abord pour en garder une copie, afin de pouvoir retrouver votre travail; la question reste ouverte. Choisissez ensuite Remplacer ce chant pour repartir de la nouvelle partition, ou Conserver ce chant pour le laisser tel quel.</p>
+							<p>Lorsque vous importez une autre partition dans un chant et que certains de vos placements de syllabes n’y trouveraient aucune note, <em>Ilya</em> vous consulte avant de changer quoi que ce soit. Le remplacement emporte le chant entier : son titre, son fichier de partition et tous ses placements. Son POÈME et ses PAROLES disparaissent aussi, à moins qu’ils ne correspondent aux paroles de la nouvelle partition. <em>Ilya</em> ne peut pas l’annuler. Choisissez Exporter ce chant d’abord pour en garder une copie, afin de pouvoir retrouver votre travail; la question reste ouverte. Choisissez ensuite Remplacer ce chant pour repartir de la nouvelle partition, ou Conserver ce chant pour le laisser tel quel.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-read-a-banner" class="run-in">Lire une bannière.</h4>
@@ -1110,7 +1110,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-replace-music" class="run-in">Replace a song’s music.</h4>
-							<p>When you bring a different score into a song, and some of your syllable placements would have no note in it, <em>Ilya</em> asks before it changes anything. Replacing takes the whole song: its title, its score file, and every placement. <em>Ilya</em> cannot undo that. Choose Export this song first to keep a copy, so that you can return to your work; the question stays open. Then choose Replace this song to start again from the new score, or Keep this song to leave it as it is.</p>
+							<p>When you bring a different score into a song, and some of your syllable placements would have no note in it, <em>Ilya</em> asks before it changes anything. Replacing takes the whole song: its title, its score file, and every placement. Its POEM and LYRICS go too, unless they match the new score’s words. <em>Ilya</em> cannot undo that. Choose Export this song first to keep a copy, so that you can return to your work; the question stays open. Then choose Replace this song to start again from the new score, or Keep this song to leave it as it is.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-read-a-banner" class="run-in">Read a banner.</h4>
