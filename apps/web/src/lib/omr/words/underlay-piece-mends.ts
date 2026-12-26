@@ -10,7 +10,8 @@
  *
  * WHAT IT CHECKS. The word as read is not in the dictionary, and with that one letter changed it is, in ONE way only. The word may lie in up to
  * `MOST_PARTS` pieces with nothing between them but hyphens or full stops (a hyphen misread, `word-ends.ts`); the longest word wins, and where
- * two words of that length are possible nothing is changed. Only the letter is mended here: whoever joins the pieces does so after, by its own rules.
+ * two words of that length are possible nothing is changed. A word read whole over the same pieces wins as well: «трост-ни - ку» is «тростнику», and
+ * its «трост-ни» is no «трости». Only the letter is mended here: whoever joins the pieces does so after, by its own rules.
  *
  * WHEN IT IS WRONG: a misread word becomes another word. It was no word before.
  *
@@ -19,6 +20,7 @@
 import type { Token } from './underlay-seat';
 import { rowWordSpans } from './underlay-tokens';
 import { wordKnown } from './underlay-language';
+import { runsOf } from './underlay-close-set';
 import { between } from './word-ends';
 import { VOWEL } from './underlay-units';
 
@@ -99,12 +101,16 @@ export function mendPieces(tokens: readonly Token[], isWord: (word: string) => b
 		/** The longest word so far; empty until there is one. */
 		let best: Mend[] = [];
 		let rivals = 0;
+		/** The letters of the longest word that these pieces make as they were read. */
+		let asRead = 0;
 		for (let first = own; first >= 0 && own - first < MOST_PARTS && (first === own || joined(first)); first--) {
 			for (let last = own; last < spans.length && last - first < MOST_PARTS && (last === own || joined(last - 1)); last++) {
 				const letters = at.slice(first, last + 1).flat();
 				const from = letters.map((l) => l.c).join('');
 				const offset = at.slice(first, own).flat().length;
-				if (wordKnown(from, isWord) === true || (known && !PRONOUN.test(from))) continue; // «ба» of «те-ба» is a word by chance
+				const right = wordKnown(from, isWord) === true;
+				if (right) asRead = Math.max(asRead, letters.length);
+				if (right || (known && !PRONOUN.test(from))) continue; // «ба» of «те-ба» is a word by chance
 				for (const change of changesOf(letters.map((l) => l.c), today && few, letters[0].token !== letters[letters.length - 1].token)) {
 					// The letter is in this piece, which is no word: the pieces beside it may be words by chance («фиал»).
 					if (change.at < offset || change.at >= offset + at[own].length) continue;
@@ -119,7 +125,7 @@ export function mendPieces(tokens: readonly Token[], isWord: (word: string) => b
 			}
 		}
 		const [found] = best;
-		if (!found || rivals > 0) return;
+		if (!found || rivals > 0 || asRead >= found.letters.length) return;
 		const l = found.letters[found.change.at];
 		now[l.token] = changed(now[l.token], l.char, found.change.letter);
 		mended.push({ from: found.from, to: found.to });
@@ -138,12 +144,14 @@ const N_AFTER_CONSONANT = /^[^ьъ]*?([бвгджзклмнпрстфхцчшщ]
  * the dictionary holds the word with that letter and not with «е» («ро-кѳ-вой»); and «н» after a consonant is a worn «и» («Нн-се-та» is
  * «Ни-се-та»). A piece with no vowel is not sung (`assert-vowel-per-note.ts`), so without this its note stayed empty and its word lost a
  * syllable. A word the dictionary lacks is mended too, because the song's names are not in it. A piece with neither twin («бъ», «г», «рь»)
- * stays as it was read.
+ * stays as it was read, and so does one with «ѳ» twice, since a syllable has one vowel: «Ѳѳ©у» is a smudged «бу», and its «Ѳѳ» made of «лю-бу-ют-ся»
+ * two words (Sunless 6).
  */
 export function mendVowelless(tokens: readonly Token[], isWord: (word: string) => boolean): Token[] {
 	const changed = new Map<number, number>();
 	const now = tokens.map((token, i) => {
 		if (!LETTER.test(token.text) || VOWEL.test(token.text)) return token;
+		if ((token.text.match(/ѳ/giu)?.length ?? 0) > 1) return token;
 		const found = FITA.exec(token.text) ?? N_AFTER_CONSONANT.exec(token.text);
 		if (!found) return token;
 		const at = Array.from(token.text.slice(0, found.index + found[0].length)).length - 1;
@@ -152,12 +160,20 @@ export function mendVowelless(tokens: readonly Token[], isWord: (word: string) =
 		return withLetter(token, at, fita ? 'е' : 'и');
 	});
 	if (changed.size === 0) return now;
-	for (const span of rowWordSpans(now)) {
-		const mine = span.tokens.filter((t) => changed.has(t));
-		if (mine.length !== 1 || wordKnown(span.text, isWord) === true) continue;
+	const spans = rowWordSpans(now).map((span) => span.tokens);
+	// A word goes on past a wide hyphen, which comes as a long dash: «ѳ — гонь» is «огонь» (Glazunov op. 27 no. 2). A line that sustains a vowel comes as
+	// one too, so the piece is asked for alone, and then with the piece after it.
+	const goesOn = runsOf(now);
+	spans.forEach((own, i) => {
+		const mine = own.filter((t) => changed.has(t));
+		if (mine.length !== 1) return;
+		const next = spans[i + 1];
+		const words = next && goesOn.some((run) => run.includes(own[0]) && run.includes(next[0])) ? [own, [...own, ...next]] : [own];
+		const read = (word: number[], put?: Token): boolean => wordKnown(word.map((t) => (put && t === mine[0] ? put : now[t]).text).join(''), isWord) === true;
+		if (words.some((word) => read(word))) return;
 		const withO = withLetter(now[mine[0]], changed.get(mine[0])!, 'о');
-		if (wordKnown(span.tokens.map((t) => (t === mine[0] ? withO : now[t]).text).join(''), isWord) === true) now[mine[0]] = withO;
-	}
+		if (words.some((word) => read(word, withO))) now[mine[0]] = withO;
+	});
 	return now;
 }
 
@@ -171,6 +187,24 @@ function withLetter(token: Token, at: number, letter: string): Token {
 	return { ...token, text: chars.join(''), ...(syms ? { syms } : {}) };
 }
 
+const YAT_AND_HARD_SIGN = /ѣъ(?=\P{L}*$)/iu;
+
+/**
+ * «ѣъ» at a word's end, which no Russian word has: the reader wrote one letter as both. Where the word is one without its «ъ» («гдѣъ»), or has no other
+ * vowel, the letter was «ѣ». Else it was «ъ»: «ритѣъ» is «ритъ», the end of «горитъ» (Glazunov op. 27 no. 2). The row's first word may have begun in
+ * the row before, so it is not asked for as a word: «Ритѣ» is a name.
+ */
+export function mendYatAndHardSign(tokens: readonly Token[], isWord: (word: string) => boolean): Token[] {
+	const first = tokens.findIndex((t) => LETTER.test(t.text));
+	return tokens.map((token, i) => {
+		const found = YAT_AND_HARD_SIGN.exec(token.text);
+		if (!found) return token;
+		const at = Array.from(token.text.slice(0, found.index)).length;
+		const isYat = !VOWEL.test(token.text.slice(0, found.index)) || (i !== first && wordKnown(token.text.slice(0, found.index + 1), isWord) === true);
+		return changed(token, isYat ? at + 1 : at, '');
+	});
+}
+
 /** The consonants that are also words, and so are not taken for a scrap of the syllable beside them (`underlay-splinters.ts`). */
 const LONE_CONSONANT = /^[вскжб]$/iu;
 const HYPHEN_AT_END = /[-–—‐‑]$/u;
@@ -178,7 +212,8 @@ const HYPHEN_AT_END = /[-–—‐‑]$/u;
 /**
  * A word printed with its letters spaced out for stress: «К а - жет - с я» is «Ка-жет-ся» (Glière op. 12 no. 6). «К» and «с» are words too, so
  * they stood apart, before a word that was none. One is joined to the letters after it where those open with a vowel, and either a hyphen stands
- * before it, since no word begins inside another, or the word after it is none, and is one with it.
+ * before it, since no word begins inside another, or the word after it is none, and is one with it. A long dash comes as a token with no text,
+ * and may be the hyphen of the word after it: «в о — дин» is «в о-дин», and not «во» (seen on a scan).
  */
 export function joinSpacedLetters(tokens: readonly Token[], isWord: (word: string) => boolean): Token[] {
 	const row = [...tokens].sort((a, b) => a.x0 - b.x0);
@@ -190,7 +225,11 @@ export function joinSpacedLetters(tokens: readonly Token[], isWord: (word: strin
 	for (let i = 1; i < row.length; i++) if (opens(i) && HYPHEN_AT_END.test(row[i - 1].text.trim())) join(i);
 	for (let i = 0; i < row.length; i++) {
 		if (!opens(i)) continue;
-		const next = rowWordSpans(row).find((span) => span.tokens[0] === i + 1);
+		const spans = rowWordSpans(row);
+		const next = spans.find((span) => span.tokens[0] === i + 1);
+		const dash = next ? next.tokens[next.tokens.length - 1] + 1 : -1;
+		const past = row[dash]?.text.trim() === '' ? spans.find((span) => span.tokens[0] === dash + 1) : undefined;
+		if (next && past && wordKnown(next.text + past.text, isWord) === true) continue;
 		if (next && wordKnown(next.text, isWord) !== true && wordKnown(row[i].text + next.text, isWord) === true) join(i);
 	}
 	return row;

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { joinSpacedLetters, mendPieces, mendVowelless } from './underlay-piece-mends';
+import { joinSpacedLetters, mendPieces, mendVowelless, mendYatAndHardSign } from './underlay-piece-mends';
 import type { Token } from './underlay-seat';
 
-const words = new Set('зеленые его егозе уклоны фиалки фиал тебя себя огонь книги дни ба те бой покой покои'.split(' '));
+const words = new Set('зеленые его егозе уклоны фиалки фиал тебя себя огонь книги дни ба те бой покой покои тростнику трости'.split(' '));
 const isWord = (w: string) => words.has(w);
 const row = (...texts: string[]): Token[] => texts.map((text, i) => ({ text, x0: i * 100, x1: i * 100 + 40, syms: Array.from(text).map((c, k) => ({ c, x0: i * 100 + k * 8, x1: i * 100 + k * 8 + 7 })) }));
 const mend = (texts: string[], today = true) => mendPieces(row(...texts), isWord, today).tokens.map((t) => t.text);
@@ -39,8 +39,15 @@ describe('mendPieces: one letter, in a word that came back in pieces', () => {
 	});
 });
 
+describe('mendPieces: a word read whole', () => {
+	it('is left alone where a part of it is one letter from another: «трост-ни - ку» is «тростнику»', () => {
+		expect(mend(['трост-', 'ни', '', 'ку.'])).toEqual(['трост-', 'ни', '', 'ку.']);
+		expect(mend(['трост-', 'ни', '', 'дни'])).toEqual(['трост-', 'и', '', 'дни']);
+	});
+});
+
 describe('mendVowelless: a syllable that came back with no vowel', () => {
-	const mended = (...texts: string[]) => mendVowelless(row(...texts), (w) => w === 'роковой');
+	const mended = (...texts: string[]) => mendVowelless(row(...texts), (w) => ['роковой', 'огонь'].includes(w));
 
 	it('reads «ѳ» as «е», and «н» after a consonant as «и», in the letters\u2019 boxes too', () => {
 		expect(mended('лѳй', 'ѳшь', 'лн,', 'Нн', 'внль').map((t) => t.text)).toEqual(['лей', 'ешь', 'ли,', 'Ни', 'виль']);
@@ -52,13 +59,29 @@ describe('mendVowelless: a syllable that came back with no vowel', () => {
 		expect(mended(...texts).map((t) => t.text)).toEqual(texts);
 	});
 
+	it('leaves a smudge read as «ѳ» twice, since a syllable has one vowel (Sunless 6)', () => {
+		expect(mended('лю', '-', 'Ѳѳ', 'у', '-', 'ют').map((t) => t.text)).toEqual(['лю', '-', 'Ѳѳ', 'у', '-', 'ют']);
+	});
+
 	it('reads «ѳ» as «о» where only that makes the word', () => {
 		expect(mended('ро', '-', 'кѳ', '-', 'вой').map((t) => t.text)).toEqual(['ро', '-', 'ко', '-', 'вой']);
+	});
+
+	it('asks for the word past a wide hyphen: «ѳ — гонь» is «огонь» (Glazunov op. 27 no. 2)', () => {
+		const wide = row('ритъ', '', 'ѳ', '', 'гонь').map((t) => (t.text === '' ? { ...t, longDash: true } : t));
+		expect(mendVowelless(wide, (w) => w === 'огонь').map((t) => t.text)).toEqual(['ритъ', '', 'о', '', 'гонь']);
+	});
+});
+
+describe('mendYatAndHardSign: one letter written as «ѣ» and «ъ»', () => {
+	it('is «ъ» after another vowel, and «ѣ» where that makes the word or the only vowel', () => {
+		const read = (...texts: string[]) => mendYatAndHardSign(row(...texts), (w) => ['тебѣ', 'ритѣ'].includes(w)).map((t) => t.text);
+		expect(read('ритѣъ', 'тебѣъ,', 'гдѣъ', 'теръ')).toEqual(['ритъ', 'тебѣ,', 'гдѣ', 'теръ']);
 	});
 });
 
 describe('joinSpacedLetters: a word printed with its letters spaced out', () => {
-	const joined = (...texts: string[]) => joinSpacedLetters(row(...texts), (w) => ['кажется', 'небу', 'ней', 'я'].includes(w)).map((t) => t.text);
+	const joined = (...texts: string[]) => joinSpacedLetters(row(...texts), (w) => ['кажется', 'небу', 'ней', 'я', 'во', 'один'].includes(w)).map((t) => t.text);
 
 	it('reads «К а - жет - с я» as «Ка-жет-ся»', () => {
 		expect(joined('К', 'а', '-', 'жет', '-', 'с', 'я')).toEqual(['Ка', '-', 'жет', '-', 'ся']);
@@ -66,6 +89,11 @@ describe('joinSpacedLetters: a word printed with its letters spaced out', () => 
 
 	it('leaves a small word that stands before a word', () => {
 		expect(joined('к', 'не', '-', 'бу', 'с', 'ней', 'с', 'я')).toEqual(['к', 'не', '-', 'бу', 'с', 'ней', 'с', 'я']);
+	});
+
+	it('leaves «в» before a word that goes on past a long dash: «в о — дин» is «в о-дин»', () => {
+		expect(joined('в', 'о', '', 'дин')).toEqual(['в', 'о', '', 'дин']);
+		expect(joined('в', 'о', '', 'тот')).toEqual(['во', '', 'тот']);
 	});
 
 	it('leaves a consonant before a syllable that opens with one: «в ши-том» stays two words', () => {
