@@ -9,3 +9,11 @@ Harness that shot the 23 GUIDE pictures (EN and FR, desk and phone where the lay
 - `sheet.py`, `render.cjs`: contact sheets for review.
 
 Paths inside the scripts point at the cloud container where they ran (`/home/user/shoot`). Contact sheets, alt text, and Fable reviews: project files `guide/pictures/beta/`.
+
+## Retake for batch 5 (2026-12-26)
+
+- Order: `scan.cjs` first (reads the Sunless no. 1 scan once into a kept browser profile), then `shoot.cjs`, `tocrop.cjs`, and `convert.py`. `wire.py` is needed only when alt text changes.
+- The sample voice is Dann's own bass profile, from project files.
+- The key ruler is shot with INPUT open, because KEY moved there.
+- The dictionary now knows «призывный», so the stanza has one word to verify, and the legend shows one mark.
+- Ilya seats every syllable of the scan by itself, so the old mend at bar 8 is gone.
