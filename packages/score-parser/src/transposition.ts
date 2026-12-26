@@ -307,7 +307,9 @@ export function transpositionRulerStops(printed: KeySignature): KeyStop[] {
  *
  * `choice.fifths` is the FIRST signature's new value; a later key change moves
  * by the same displacement and folds to its enharmonic twin if it would pass
- * seven accidentals. The caller keeps `choice` consistent with the printed key
+ * seven accidentals, and the notes under it are spelled in that twin too: B
+ * major up a major third in a song that began in D is E flat, signature and
+ * notes, not three flats over D sharp and F double sharp. The caller keeps `choice` consistent with the printed key
  * (a stop from `transpositionRulerStops`); this does not re-check it.
  *
  * Non-destructive, and the shape of every event is unchanged: only values
@@ -323,7 +325,12 @@ export function engraveInKey(parsed: ParsedScore, choice: KeyChoice): ParsedScor
   const measures = parsed.measures.map((m) => ({ ...m, keySignature: moved(m.keySignature) }));
 
   const source = parsed.keySignatures[0]?.signature ?? parsed.measures[0]?.keySignature ?? { fifths: printed };
-  const letters = letterShift(source, choice);
+  const first = letterShift(source, choice);
+  /** The letters a note of this bar moves by: one more or one less where its bar's signature folds, so both name the twin key. */
+  const lettersIn = (bar: number): number => {
+    const unfolded = (parsed.measures[bar]?.keySignature.fifths ?? printed) + delta;
+    return first + Math.sign(unfolded - foldFifths(unfolded));
+  };
 
   return {
     ...parsed,
@@ -332,11 +339,11 @@ export function engraveInKey(parsed: ParsedScore, choice: KeyChoice): ParsedScor
     vocalLine: parsed.vocalLine.map((e: VocalLineEvent) => {
       if (!e.pitch) return e;
       const midi = pitchToMidi(e.pitch) + choice.semitones;
-      return { ...withoutPrint(e), pitch: fewerAccidentals(carrySpelling(e.pitch, letters, midi)) }; // A7: the print's mark is dropped
+      return { ...withoutPrint(e), pitch: fewerAccidentals(carrySpelling(e.pitch, lettersIn(e.measureIndex), midi)) }; // A7: the print's mark is dropped
     }),
     // N.187: a grace note is a sung pitch and moves with the rest.
     ...(parsed.graceNotes
-      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, print: undefined, pitch: fewerAccidentals(carrySpelling(g.pitch, letters, pitchToMidi(g.pitch) + choice.semitones)) })) }
+      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, print: undefined, pitch: fewerAccidentals(carrySpelling(g.pitch, lettersIn(g.measureIndex), pitchToMidi(g.pitch) + choice.semitones)) })) }
       : {}),
   };
 }
