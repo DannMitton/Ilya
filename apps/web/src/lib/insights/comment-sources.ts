@@ -164,6 +164,20 @@ export const ROWS: Record<string, CitedRow> = {
 	'A-05-01': { id: 'A-05-01', work: 'garnier2010', pages: [3771, 3771], heading: null, quote: 'Adjustment of R1 near to f 0 (R1 : f 0 tuning) was observed below C6 to D6 (~1000–1200 Hz) for both expert and non-expert singers.' },
 	'A-05-13': { id: 'A-05-13', work: 'garnier2010', pages: [3777, 3777], heading: null, quote: 'Some singers (NE3, AD2, PR4) showed a nearly continuous increase of lip opening area over the whole pitch range in which they tuned R1 to f 0' },
 	'L120-HEN11-1030': { id: 'L120-HEN11-1030', work: 'henrich2011', pages: [1030, 1031], heading: null, quote: 'Consequently the lower value of R1 for “who’d” meant that R1:f0 tuning commenced at a lower pitch for this vowel and extended over a greater range.' },
+	// The teachers' and researchers' lines. Each quotation was read against an image of its page, or the publisher's PDF, on 2026-12-24 and 2026-12-26.
+	'MIL00-116-lyric': { id: 'MIL00-116-lyric', work: 'miller2000', pages: [116, 116], heading: null, quote: 'Sopranos with instruments of lyric proportions often find that if they do not increase breath energy around C♯5, vocal timbre will become weak or unstable.' },
+	'MIL00-116': { id: 'MIL00-116', work: 'miller2000', pages: [116, 116], heading: null, quote: 'Sopranos of more substantial vocal proportions often experience this mid-range registration event around C5.' },
+	'MIL00-145': { id: 'MIL00-145', work: 'miller2000', pages: [145, 145], heading: null, quote: 'For the dramatic soprano and the mezzo-soprano these events can be located a semitone or a whole tone above the E♭4 pivotal point; they may be initiated even higher in the scale (by another semitone or two) for the true contralto.' },
+	'MIL93-055': { id: 'MIL93-055', work: 'miller1993', pages: [55, 55], heading: null, quote: 'Not infrequently, E4 exhibits better timbre in descending from G4 than in ascending to G4.' },
+	'NIX02-218': { id: 'NIX02-218', work: 'nix2002', pages: [218, 218], heading: null, quote: 'Assigning a student a piece that has a great deal of full-voiced singing immediately below a major bridge can invite a singer, particularly a less experienced one, to carry a heavy production higher than is optimal.' },
+	'NIX02-219': { id: 'NIX02-219', work: 'nix2002', pages: [219, 219], heading: null, quote: 'Voiced consonants can be quite problematic on high pitches.' },
+	'GAR80-047': { id: 'GAR80-047', work: 'garcia1880', pages: [47, 47], heading: null, quote: 'Some consonants, m, n, d, b, &c., by the slight noise produced in their articulation, greatly assist the utterance of high notes.' },
+	'GAR01-055': { id: 'GAR01-055', work: 'garcia1901', pages: [55, 55], heading: null, quote: 'Dans quelques cas on peut se faciliter encore l’attaque de la note élevée si l’on met à profit le léger bruit interne que produit la préparation de certaines consonnes, celle de l’m, de l’n, du d, du b, etc., par exemple.' },
+	'KON20-073': { id: 'KON20-073', work: 'konoshenko2020', pages: [73, 73], heading: null, quote: 'The level of individual variation among the singers and the word tokens proved to be very high in the data' },
+	'KON20-078-e': { id: 'KON20-078-e', work: 'konoshenko2020', pages: [78, 78], heading: null, quote: 'The reduced vowel, most commonly realised as [e] in my sample, was more likely to appear before non-high stressed vowels /a e o/' },
+	'KON20-078': { id: 'KON20-078', work: 'konoshenko2020', pages: [78, 78], heading: null, quote: 'Reduction was more common in cases in which the note of the pretonic vowel was higher than the note of the stressed vowel' },
+	'LAU21-024': { id: 'LAU21-024', work: 'lauricella2021', pages: [24, 24], heading: null, quote: 'navigating ascension through the secondo passaggio poses perhaps a greater challenge for the mezzo-soprano than that of the soprano, since the mezzo-soprano is moving away from her “comfort zone” rather than toward it.' },
+	'FAU86-025': { id: 'FAU86-025', work: 'faure1886', pages: [25, 25], heading: null, quote: 'C’est là une grave erreur, car ils ont compté sans la tessiture' },
 };
 
 export function pagesText(row: CitedRow, language: Language): string {

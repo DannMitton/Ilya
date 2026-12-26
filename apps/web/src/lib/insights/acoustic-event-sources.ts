@@ -25,7 +25,16 @@ export type EventLine =
 	| 'tenorClose.fact'
 	| 'tenorClose.question'
 	| 'leap.fact'
-	| 'leap.question';
+	| 'leap.question'
+	| 'sopranoMiddle'
+	| 'voicedOnset.en'
+	| 'voicedOnset.fr'
+	| 'pretonicYa'
+	| 'mezzoClimb'
+	| 'tenorE4'
+	| 'belowSecondo'
+	| 'contraltoChange'
+	| 'highLine';
 
 /**
  * The rows each line cites, by row id in `ROWS`, from the desk's file `docs/sessions/citations-lane-120_r1_2026-12-09.md`.
@@ -62,6 +71,17 @@ export const EVENT_CITATIONS: Record<EventLine, readonly string[]> = {
 	'tenorClose.question': ['L120-MIL93-042', 'L120-MIL93-045', 'L120-MIL93-046', 'L120-MIL93-047'],
 	'leap.fact': ['L120-BOZ10-295-leap'],
 	'leap.question': ['L120-BOZ10-295-leap'],
+	// The teachers' and researchers' lines (Dann, 2026-12-26). Their sentences name author, year, and page in the ruled words (`i18n.ts`), so these
+	// rows feed Further reading, and a test holds the two together. Garcia is cited from the edition in the reader's language (RULED).
+	sopranoMiddle: ['MIL00-116-lyric', 'MIL00-116'],
+	'voicedOnset.en': ['NIX02-219', 'GAR80-047'],
+	'voicedOnset.fr': ['NIX02-219', 'GAR01-055'],
+	pretonicYa: ['KON20-073', 'KON20-078-e', 'KON20-078'],
+	mezzoClimb: ['LAU21-024'],
+	tenorE4: ['MIL93-055'],
+	belowSecondo: ['NIX02-218'],
+	contraltoChange: ['MIL00-145'],
+	highLine: ['FAU86-025'],
 };
 
 /** Slots still waiting for a row, with what they wait for. Empty since the desk's citation file (2026-12-09). */

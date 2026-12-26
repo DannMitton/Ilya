@@ -14,14 +14,16 @@ import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
 import type { BarName } from './bar-name';
 import { shortCitations } from './comment-sources';
-import type { Run } from '../italics';
+import { italicRuns, type Run } from '../italics';
 import { EVENT_CITATIONS, type EventLine } from './acoustic-event-sources';
 import { ACOUSTIC_CLOSE_VOWELS, EVENT_TOPIC, type AcousticEvents, type EventItem, type Place } from './acoustic-events';
 import { MEZZO_ZONE_PITCHES } from './acoustic-events';
+import { VOICE_LINE_TOPIC, type VoiceLine, type VoiceLineItem } from './voice-lines';
+import { countWord, percentText } from './singer-page';
 
 /** One printed note: its item, where it sits in performance order, and its paragraphs. */
 export interface EventNote {
-	item: EventItem;
+	item: EventItem | VoiceLineItem;
 	order: number;
 	paragraphs: Run[][];
 	/** QUEUE row 69: the note rests on a placeholder fR1 and says so in its own sentence. */
@@ -56,6 +58,8 @@ export interface EventPage {
 
 export interface EventPageInputs {
 	events: AcousticEvents;
+	/** The lines from what teachers and researchers observe (`voice-lines.ts`). Absent prints none. */
+	lines?: readonly VoiceLine[];
 	language: Language;
 	intake?: IntakeAnswers;
 	/** The printed bar of a measure index, as the comments name it (verse tags included). */
@@ -122,8 +126,8 @@ function onceCited(sentences: ReadonlyArray<{ runs: Run[]; question?: boolean; b
 	});
 }
 
-function topicOn(item: EventItem, intake: IntakeAnswers | undefined): boolean {
-	const topic = EVENT_TOPIC[item];
+function topicOn(item: EventItem | VoiceLineItem, intake: IntakeAnswers | undefined): boolean {
+	const topic = { ...EVENT_TOPIC, ...VOICE_LINE_TOPIC }[item];
 	return topic === null || intake?.topics?.[topic] !== false;
 }
 
@@ -194,8 +198,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 	const share: Sentence[] = [];
 	if (m) {
 		const P = (p: Parameters<typeof pitchName>[0]) => pitchName(p, language);
-		const pct = language === 'fr' ? `${Math.round(m.share * 100)}\u00a0%` : `${Math.round(m.share * 100)}%`;
-		share.push(line('insights.event.mezzo.share', 'mezzo.fact', null, { share: pct, low: P(m.zone.lowPitch), high: P(m.zone.highPitch) }));
+		share.push(line('insights.event.mezzo.share', 'mezzo.fact', null, { share: percentText(m.share, language), low: P(m.zone.lowPitch), high: P(m.zone.highPitch) }));
 		share.push(line('insights.event.mezzo.question', 'mezzo.question', null, {}, true));
 		if (m.zone.moved) {
 			// `*…*` marks a term of art in italics (the French *primo passaggio*); event runs carry it as a title run, which
@@ -245,6 +248,19 @@ export function eventPage(i: EventPageInputs): EventPage {
 		]);
 	}
 
+	// The lines from what teachers and researchers observe. Each is one ruled paragraph that ends on its question and
+	// names its source in the sentence, so it takes no citation from here; its rows reach Further reading.
+	for (const l of i.lines ?? []) {
+		if (!topicOn(l.item, i.intake)) {
+			hidden++;
+			continue;
+		}
+		const n = voiceLineNote(l, i);
+		notes.push(n.note);
+		questions++;
+		placesPrinted += n.places;
+	}
+
 	notes.sort((a, b) => a.order - b.order);
 	if (notes.length > 0) {
 		const close: Run[][] = [];
@@ -261,6 +277,37 @@ export function eventPage(i: EventPageInputs): EventPage {
 	}
 	const budgetSlots = notes.filter((n) => n.item !== 'whoop').length;
 	return { notes, joins, hidden, budgetSlots, ...(ringed ? { ringed } : {}) };
+}
+
+/** One of `voice-lines.ts`'s lines as a note: the ruled text with its blanks filled, and how many notes of the score it names. */
+function voiceLineNote(l: VoiceLine, i: EventPageInputs): { note: EventNote; places: number } {
+	const { language } = i;
+	const bar = (h: { f: { note: { measureIndex: number } } }) => i.barOf(h.f.note.measureIndex);
+	const P = (p: Parameters<typeof pitchName>[0]) => pitchName(p, language);
+	const make = (key: string, vars: Record<string, string>, rows: readonly string[], order = -1, bars: string[] = []) => ({
+		note: { item: l.item, order, paragraphs: [italicRuns(fill(t(key, language), vars))], rows: [...rows], bars: { labels: bars, many: bars.length > 1 } },
+		places: l.item === 'tenorE4' ? 2 : bars.length,
+	});
+	switch (l.item) {
+		case 'sopranoMiddle':
+		case 'contraltoChange':
+			return make(`insights.event.${l.item}`, { share: percentText(l.share, language), low: P(l.low), high: P(l.high) }, EVENT_CITATIONS[l.item]);
+		case 'belowSecondo':
+			return make('insights.event.belowSecondo', { share: percentText(l.share, language) }, EVENT_CITATIONS.belowSecondo);
+		case 'mezzoClimb': {
+			const word = countWord(l.phrases, language);
+			return make('insights.event.mezzoClimb', { count: word.charAt(0).toUpperCase() + word.slice(1) }, EVENT_CITATIONS.mezzoClimb);
+		}
+		case 'tenorE4': {
+			const [up, down] = [bar(l.up), bar(l.down)];
+			const same = up === down;
+			return make(`insights.event.tenorE4${same ? '.sameBar' : ''}`, { up, down }, EVENT_CITATIONS.tenorE4, l.up.f.note.order, same ? [up] : [up, down]);
+		}
+		case 'voicedOnset':
+			return make('insights.event.voicedOnset', { bar: bar(l.head), consonant: l.consonant }, EVENT_CITATIONS[`voicedOnset.${language}`], l.head.f.note.order, [bar(l.head)]);
+		case 'pretonicYa':
+			return make('insights.event.pretonicYa', { bar: bar(l.head), word: l.word, vowel: l.vowel }, EVENT_CITATIONS.pretonicYa, l.head.f.note.order, [bar(l.head)]);
+	}
 }
 
 /** Each note as a Further reading topic, "Bars 15, 31, and 39:" (DESK DRAFT label). */

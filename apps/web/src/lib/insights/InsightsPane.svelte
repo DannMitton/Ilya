@@ -209,7 +209,7 @@
 	/* The comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
 	const commentRun = $derived(
 		commentNotes && model
-			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, time: model.time, language, barOf: barName, placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
+			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, time: model.time, language, barOf: barName, placeholders, syllableOf: sung?.syllableOf, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
 			: null,
 	);
 	const commentSelection = $derived(commentRun?.selection ?? null);

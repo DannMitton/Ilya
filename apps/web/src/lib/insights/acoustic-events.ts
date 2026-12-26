@@ -69,6 +69,7 @@ export const ON_TURN_CENTS = CROSSING_TOLERANCE_CENTS;
 
 // ── Voice types ──────────────────────────────────────────────────────
 
+/** The events this module finds. `voice-lines.ts` adds the lines that read no resonance. */
 export type EventItem = 'whoop' | 'handoff' | 'mezzoPlace' | 'colour' | 'tenorClose' | 'leap';
 export type WhoopCue = 'treble' | 'men' | 'none';
 
@@ -86,13 +87,13 @@ export interface Landmarks {
 
 /**
  * VOICE TYPE DECIDES THE LANDMARKS FOR THE NEW ITEMS (brief r3, Step 1 table, DESK DEFAULT, Dann's to overrule).
- * Item 5 for a mezzo and item 6 for a contralto are WIDER THAN THE RULED VOICE (DESK DEFAULT). Countertenor and
- * bass-baritone have no row in the memo. Comments 1 to 3 keep `isTreble` in this lane.
+ * Item 5 for a mezzo is WIDER THAN THE RULED VOICE (DESK DEFAULT). A contralto has a line of her own in place of the
+ * mezzo's zone (Dann, 2026-12-26; `voice-lines.ts`). Countertenor and bass-baritone have no row in the memo. Comments 1 to 3 keep `isTreble` in this lane.
  */
 const BY_TYPE: Record<Exclude<Tier1Id, 'not-sure'>, Landmarks & { cue: Exclude<WhoopCue, 'none'> }> = {
 	soprano: { cue: 'treble', bassFact: false, handoff: true, mezzo: false, colour: false, tenorClose: false },
 	'mezzo-soprano': { cue: 'treble', bassFact: false, handoff: true, mezzo: true, colour: false, tenorClose: false },
-	contralto: { cue: 'treble', bassFact: false, handoff: false, mezzo: true, colour: false, tenorClose: false },
+	contralto: { cue: 'treble', bassFact: false, handoff: false, mezzo: false, colour: false, tenorClose: false },
 	countertenor: { cue: 'treble', bassFact: false, handoff: false, mezzo: false, colour: false, tenorClose: false },
 	tenor: { cue: 'men', bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: true },
 	baritone: { cue: 'men', bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: false },
@@ -197,7 +198,7 @@ export function mezzoZone(profile: VoiceProfileSnapshot): MezzoZone {
 }
 
 /** The share of sung time in [low, high], from the phonation totals by sounding pitch (as `PassaggioZones` measures shares). */
-function zoneShare(totals: PhonationTotals, zone: { low: number; high: number }): number {
+export function zoneShare(totals: PhonationTotals, zone: { low: number; high: number }): number {
 	const total = fractionToNumber(totals.total);
 	if (total <= 0) return 0;
 	let inside = 0;
@@ -236,7 +237,7 @@ export interface AcousticEvents {
 	landmarks: Landmarks;
 	/** Every place, in performance order, each note in at most one (no place carries two cues). */
 	places: Place[];
-	/** Item 6's share line, or null where it does not print (not a mezzo or contralto, or under the threshold). */
+	/** Item 6's share line, or null where it does not print (not a mezzo, or under the threshold). */
 	mezzoShare: { share: number; zone: MezzoZone } | null;
 	/** Comment kinds a place replaces on its notes (DESK, answer 5c): comment 3 under the whoop note, comment 2 under item 7. */
 	replaces: Map<string, CommentKind[]>;

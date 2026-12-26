@@ -21,6 +21,8 @@ import type { RenderedComment } from './comment-text';
 import { readingList } from './further-reading';
 import { readingTopics, type EventPage } from './acoustic-event-text';
 import type { InsightsModel } from './insights';
+import { EVENT_CITATIONS } from './acoustic-event-sources';
+import { highLineShare } from './voice-lines';
 import type { TessituragramModel } from './tessituragram';
 import type { VerdictLine } from './verdict';
 import { formatCycles, doseValue, type CycleDose, type CycleDoseSplit } from './singing-measures';
@@ -30,6 +32,7 @@ import {
 	countWord,
 	isUnlikely, onlyTooLow,
 	percent,
+	percentText,
 	shareAboveSecondo,
 	shareAtOrAbovePrimo,
 	suggestsApproach,
@@ -164,6 +167,15 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	const primo = profile.passaggio?.primo;
 	const secondo = profile.passaggio?.secondo;
 	const unlikely = isUnlikely(model);
+	// RULED 2026-12-26: where every note fits the range and the song lies high, this line stands in place of the verdict on
+	// the working zone. `outside-tessitura` is given only where the range fits (`verdictOf`).
+	const high = model.verdict === 'outside-tessitura' ? highLineShare(model.time, profile.tessitura) : null;
+	let highPrinted = false;
+	const verdictText = (key: string): string => {
+		if (high === null) return T(key);
+		highPrinted = true;
+		return fill(T('insights.verdict.highLine'), { share: percentText(high, language) });
+	};
 
 	let paragraph: string | null = null;
 	let forward: Extract<Block, { kind: 'conclusion' }>['forward'] = null;
@@ -197,10 +209,10 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		const inKey = i.transposed ? '.inKey' : '';
 		if (reasons >= 2) parts.push(T(`insights.r2.unlikely.together${inKey}`));
 		else if (reasons === 1) parts.push(T(`insights.r2.unlikely.alone${inKey}`));
-		else if (i.verdict?.kind === 'verdict') parts.push(T(i.verdict.key));
+		else if (i.verdict?.kind === 'verdict') parts.push(verdictText(i.verdict.key));
 		paragraph = parts.join(' ');
 	} else if (i.verdict?.kind === 'verdict') {
-		paragraph = T(i.verdict.key) + (noneFlagged ? ` ${T('insights.findings.none')}` : '');
+		paragraph = verdictText(i.verdict.key) + (noneFlagged ? ` ${T('insights.findings.none')}` : '');
 	} else if (noneFlagged && i.verdict?.kind !== 'offer') {
 		paragraph = T('insights.findings.none');
 	}
@@ -410,7 +422,10 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	if (i.method) out.push({ group: 'free', block: notesBlock(i.method, i.footnote ?? null, language) });
 
 	// ── Squircle 3, Further reading: one endnote per work, in `worksCited` order ──
-	const list = readingList(i.comments, { language, pitchOf: i.pitchOf, barOf: i.barOf }, i.events ? readingTopics(i.events, language) : []);
+	const list = readingList(i.comments, { language, pitchOf: i.pitchOf, barOf: i.barOf }, [
+		...(highPrinted ? [{ key: 'highLine', label: T('insights.event.readingTopic.song'), rows: EVENT_CITATIONS.highLine }] : []),
+		...(i.events ? readingTopics(i.events, language) : []),
+	]);
 	const notes: Block[] = list.works.map((w) => ({ kind: 'endnote', ...w }));
 	if (notes.length > 0) {
 		const first = notes[0] as Extract<Block, { kind: 'endnote' }>;

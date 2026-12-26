@@ -13,7 +13,9 @@ import type { BarName } from './bar-name';
 import { pitchToMidi as pitchMidi, type IntakeAnswers, type NoteCondition, type PhonationTotals, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import type { Language } from '$lib/i18n';
 import { COMMENT_DEFAULTS, isTreble, noteComments, noteFacts, selectComments, type CommentsSelection, type NoteComment } from './comments';
-import { acousticEvents, withoutReplaced } from './acoustic-events';
+import { acousticEvents, headsOf, withoutReplaced } from './acoustic-events';
+import { voiceLines } from './voice-lines';
+import type { SyllableOf } from '$lib/analysis/sung-syllables';
 import { eventPage, type EventPage } from './acoustic-event-text';
 import { demandKey } from './explain-once';
 
@@ -29,6 +31,8 @@ export interface CommentsWithEventsInput {
 	/** The printed bar of a measure index. */
 	barOf: BarName;
 	placeholders?: readonly string[];
+	/** The words as sung (`sung-reading.ts`), for the lines that read them. */
+	syllableOf?: SyllableOf;
 	generic?: boolean;
 	/** Which comments the page keeps (today: not treble, and spoken). */
 	keep: (c: NoteComment) => boolean;
@@ -46,6 +50,7 @@ export function commentsWithEvents(o: CommentsWithEventsInput): { selection: Com
 	const pool = withoutReplaced(fired, acoustic.replaces).filter(o.keep);
 	const events = eventPage({
 		events: acoustic,
+		lines: voiceLines({ heads: headsOf(facts), profile: o.profile, voiceType: o.voiceType, time: o.time, syllableOf: o.syllableOf }),
 		language: o.language,
 		intake: o.intake,
 		barOf: o.barOf,

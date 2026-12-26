@@ -157,7 +157,9 @@ describe('item 6: the mezzo zone', () => {
 	const at = (midi: number, vowel = close, held = true): N => ({ midi, vowel, held, band: 'close' });
 	it('names a sustained close vowel in the zone', () => {
 		expect(items(run([at(MEZZO_ZONE.low)], 'mezzo-soprano'))).toEqual(['mezzoPlace']);
-		expect(items(run([at(MEZZO_ZONE.high)], 'contralto'))).toEqual(['mezzoPlace']);
+		expect(items(run([at(MEZZO_ZONE.high)], 'mezzo-soprano'))).toEqual(['mezzoPlace']);
+		// A contralto has her own line (`voice-lines.test.ts`); the mezzo's zone is not hers.
+		expect(items(run([at(MEZZO_ZONE.high)], 'contralto'))).toEqual([]);
 	});
 	it('is silent outside the zone, on an open vowel, or unsustained', () => {
 		expect(items(run([at(MEZZO_ZONE.high + 1)], 'mezzo-soprano'))).toEqual([]);
