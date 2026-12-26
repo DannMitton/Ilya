@@ -56,6 +56,22 @@ describe('makeUnderlayReader', () => {
 		expect(String(log.mock.calls[0][0])).toContain('page read in 1.7 s (worker 1500 ms, reader 100 ms, seating 100 ms): 1 rows in 1 systems, 2 syllables seated, 0 unseated');
 	});
 
+	it('reads a pale row at both its levels, and keeps the reading with more letters in known words, or the first where they are equal', async () => {
+		vi.spyOn(console, 'info').mockImplementation(() => {});
+		const words = async (first: string, second: string) => {
+			const p = parts({
+				prepare: async () => ({ layout, rows: ['first'], pale: [{ id: 0, row: 'second', transform: { ...layout.systems[0].rows[0].transform, pad: 0 } }], ms: 1 }),
+				recognize: async (row) => (p.asked.push(row), row === 'first' ? [word(first, 90, 110), word('ты', 290, 310)] : [word(second, 74, 94), word('ты', 274, 294)]),
+			});
+			const page = await makeUnderlayReader(p)(image, '<xml/>', []);
+			expect(p.asked).toEqual(['first', 'second']);
+			return page!.words.map((w) => w.syllables.map((s) => [s.text, s.note]));
+		};
+		expect(await words('мнр', 'мир')).toEqual([[['мир', 0]], [['ты', 1]]]);
+		expect(await words('мир', 'мнр')).toEqual([[['мир', 0]], [['ты', 1]]]);
+		expect(await words('мар', 'мор')).toEqual([[['мар', 0]], [['ты', 1]]]);
+	});
+
 	it('says in the line which systems of the page took no words, and why', async () => {
 		const log = vi.spyOn(console, 'info').mockImplementation(() => {});
 		await makeUnderlayReader(parts({ recognize: async () => [word('qq', 90, 110)] }))(image, '<xml/>', []);

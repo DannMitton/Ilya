@@ -6,6 +6,7 @@
  * fetched where the browser has no Worker.
  */
 import type { StaffBoxLike } from '../staff-geometry';
+import type { PaleRow } from './underlay-choose';
 import type { PageLayout, ReadUnderlay } from './underlay-page';
 import { makeUnderlayReader, type UnderlayParts } from './underlay-reader';
 import { recognizeRow } from './underlay-recognize';
@@ -17,10 +18,10 @@ import { workerClient } from '../worker-client';
 
 const ask = workerClient<UnderlayRequest, UnderlayResponse>('the underlay', () => new Worker(new URL('./underlay.worker.ts', import.meta.url), { type: 'module' }));
 
-async function prepareInWorker(image: Blob, musicXml: string, staves: readonly StaffBoxLike[]): Promise<{ layout: PageLayout; rows: Blob[]; ms: number }> {
+async function prepareInWorker(image: Blob, musicXml: string, staves: readonly StaffBoxLike[]): Promise<{ layout: PageLayout; rows: Blob[]; pale: PaleRow<Blob>[]; ms: number }> {
 	const r = await ask({ image: wordPictureOf(image), musicXml, staves: staves.map((s) => ({ ...s })) });
 	if (!('layout' in r)) throw new Error("the underlay's Worker answered the page with looks");
-	return { layout: r.layout, rows: r.rows, ms: r.ms };
+	return { layout: r.layout, rows: r.rows, pale: r.pale, ms: r.ms };
 }
 
 /** The second looks (row 181): the Worker decodes the page again and cuts each wanted system as each look says. */
