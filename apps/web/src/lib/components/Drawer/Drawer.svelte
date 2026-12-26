@@ -440,7 +440,7 @@
 
 	/* ── THE PHONE'S LAYOUT ───────────────────────────────────
 	   `layout.ts` owns the width: under 1400 px a whole sheet cannot stand beside the drawer (Dann 2026-09-02). The drawer covers the screen down to
-	   the pull and rises from the bottom. */
+	   the pull. It rises a short way as it fades in (Blend, Dann 2026-12-26). */
 	@media (max-width: 1399px) {
 		.drawer {
 			position: fixed !important;
@@ -454,17 +454,16 @@
 			overflow: visible;
 			/* Here it covers the app's header as well as the desk, so it paints the desk itself, with the value `+page.svelte` declares. */
 			background: var(--desk-fill, var(--desk-surface));
-			transition: transform var(--motion) !important;
+			transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), opacity var(--motion), visibility 0s !important;
 		}
 
-		/* Under the bar that brings it back, and out of reach of a touch, so all of the paper can be reached. */
+		/* Out of sight, once the fade is over, and out of reach of a touch at once, so all of the paper can be reached. */
 		.drawer.lowered {
-			transform: translateY(calc(100% + var(--pull-height)));
+			transform: translateY(28px);
+			opacity: 0;
+			visibility: hidden;
+			transition-delay: 0s, 0s, 180ms !important;
 			pointer-events: none;
-		}
-
-		.drawer:not(.lowered) {
-			transform: translateY(0);
 		}
 
 		.drawer-clip {

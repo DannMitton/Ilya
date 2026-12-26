@@ -7,7 +7,7 @@
 	import GuideFigure from './GuideFigure.svelte';
 	import ReportLink from '$lib/components/ReportLink.svelte'; import type { ReportSubject } from '$lib/report';
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
-	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
+	import { screenHidden, onReadingPopstate, screensBehind } from '$lib/reading-screens.svelte';
 	import { currentGuideAnchor } from '$lib/guide-anchors';
 	import GuideScreenLinks from './GuideScreenLinks.svelte'; import ReadingFind from './ReadingFind.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte';
 
@@ -64,7 +64,7 @@
 						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" /><p class="home-pointer">Ouvrez <strong>LES COMMANDES</strong>, au bas de l’écran, pour la table des matières complète : Référence, Votre vie privée, Licences et plus encore.</p>
 						</section>
 
-						<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
+						{#if screensBehind('guide')}<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 7 ÉTAPES</p>
@@ -797,7 +797,7 @@
 						<GuideSources {language} />
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
-						</section>
+						</section>{/if}
 
 						<div class="guide-spacer"></div>
 
@@ -824,7 +824,7 @@
 						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" /><p class="home-pointer">Open <strong>CONTROLS</strong> at the bottom of the screen for the full contents: Reference, Your privacy, Licences, and more.</p>
 						</section>
 
-						<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
+						{#if screensBehind('guide')}<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">QUICKSTART · 7 STEPS</p>
@@ -1552,7 +1552,7 @@
 						<GuideSources {language} />
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
-						</section>
+						</section>{/if}
 
 						<div class="guide-spacer"></div>
 

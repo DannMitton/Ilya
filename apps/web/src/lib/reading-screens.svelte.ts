@@ -4,7 +4,7 @@
  * top-level part of the GUIDE and to every LEARN section
  * (`/mnt/project-files/guide/style/brief-guide-learn-style-build_r2_2026-12-11.md`).
  *
- * Every section stays in the DOM. GuideContent.svelte and LearnContent.svelte wrap each screen in
+ * Every section is in the DOM a moment after the opening shows (`screensBehind`). GuideContent.svelte and LearnContent.svelte wrap each screen in
  * `<section data-screen="…">` and hide all but the current one with `hidden`, so the outline tests still read every
  * id in order, server-side rendering still draws the whole text, print still shows everything, and the scroll-spy in
  * `+page.svelte` follows the current screen for free (a hidden heading never intersects).
@@ -31,6 +31,32 @@ const readingScreens = $state<Record<ReadingDoc, string>>({ ...OPENING });
  * on the part just left. The GUIDE's opening is marked as QuickStarts, the entry that lands on it.
  */
 export const readingArrival = $state<{ id: string | null }>({ id: null });
+
+/**
+ * THE OPENING FIRST, THEN THE REST. LEARN is about 4,900 elements, and its opening is 70 of them. MEASURED 2026-12-26, on a computer slowed
+ * four times: drawing all of LEARN took 94 ms of the wait after the tap. So the opening is drawn alone, and the screens behind it follow once
+ * it is in view. They are drawn at once where the reader is returning to another screen, where an anchor is asked for
+ * (`scrollToAnchor`), and on the server.
+ */
+const behind = $state<Record<ReadingDoc, boolean>>({ guide: false, learn: false });
+/** After the blend from the last screen (`blend.ts`, 220 ms) is over. */
+const REST_AFTER = 400;
+
+export const screensBehind = (doc: ReadingDoc): boolean => behind[doc] || typeof window === 'undefined' || readingScreens[doc] !== OPENING[doc];
+
+/** Draw them now, for the document that holds this anchor. */
+export function drawScreensBehind(id: string): void {
+	behind[docOf(id)] = true;
+}
+
+/** A document has been opened: the screens behind its opening follow shortly. Returns what to do when it closes. */
+function openingFirst(doc: ReadingDoc): () => void {
+	const rest = setTimeout(() => (behind[doc] = true), REST_AFTER);
+	return () => {
+		clearTimeout(rest);
+		behind[doc] = false;
+	};
+}
 
 const docOf = (screen: string): ReadingDoc => (screen.startsWith('learn') ? 'learn' : 'guide');
 
@@ -94,14 +120,15 @@ export interface AppHistoryDeps {
 	destination: () => Destination;
 	drawerRaised: () => boolean;
 	lowerDrawer: () => void;
-	showTab: (tab: TabId) => void;
+	/** `moved`: the browser has already shown its own movement, as a phone does under a swipe back. */
+	showTab: (tab: TabId, moved: boolean) => void;
 }
 let app: AppHistoryDeps | null = null;
 /** The popstate our own `history.back()` causes when a close consumes the drawer's entry: it is ours, so it is ignored. */
 let ownBack = false;
 let listening = false;
 
-function onPopstate() {
+function onPopstate(e: PopStateEvent) {
 	if (ownBack) {
 		ownBack = false;
 		return;
@@ -113,7 +140,7 @@ function onPopstate() {
 	}
 	const act = onPop(readState(history.state), { destination: app.destination(), drawerRaised: app.drawerRaised() });
 	if (act.lowerDrawer) app.lowerDrawer();
-	if (act.showTab) app.showTab(act.showTab);
+	if (act.showTab) app.showTab(act.showTab, e.hasUAVisualTransition === true);
 	const doc = app.destination();
 	if (act.followHash && doc !== 'studio') readers[doc]?.(hash || OPENING[doc]);
 }
@@ -123,10 +150,13 @@ function listen() {
 	window.addEventListener('popstate', onPopstate);
 }
 
+/** GUIDE and LEARN call this when they are drawn, and what it returns when they close. */
 export function onReadingPopstate(doc: ReadingDoc, go: (id: string) => void): () => void {
 	readers[doc] = go;
 	listen();
+	const closed = openingFirst(doc);
 	return () => {
+		closed();
 		if (readers[doc] === go) delete readers[doc];
 	};
 }

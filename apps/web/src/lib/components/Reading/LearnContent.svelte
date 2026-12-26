@@ -4,7 +4,7 @@
 	import type { Language } from '$lib/i18n';
 	import CursiveGlyph from './CursiveGlyph.svelte'; import ReadingFind from './ReadingFind.svelte'; import LearnStressMap from './LearnStressMap.svelte';
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
-	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
+	import { screenHidden, onReadingPopstate, screensBehind } from '$lib/reading-screens.svelte';
 
 	interface Props {
 		language: Language;
@@ -53,7 +53,7 @@
 						</ol>
 						</section>
 
-						<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
+						{#if screensBehind('learn')}<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
 						<div class="chapter-band band-learn">
 							<h2 id="learn-about">À propos de ce module</h2>
@@ -2056,7 +2056,7 @@
 						<p><strong>Barres obliques ou crochets droits.</strong> La transcription du linguiste est descriptive&#160;: elle consigne exactement ce qu’une personne a dit, entre crochets droits [&#160;]. Celle du coach de diction lyrique est prescriptive&#160;: elle indique à l’interprète ce qu’il faut viser, et devrait sans doute figurer entre barres obliques /&#160;/ (Mitton 2020, p.&#160;4). Les transcriptions d’<em>Ilya</em> sont prescriptives. Toutefois, l’usage des crochets droits pour les transcriptions API destinées au chant est si tenace dans les ouvrages de diction lyrique qu’on y voit aujourd’hui une convention, et <em>Ilya</em> la suit. Dans LEÇONS, les barres obliques signalent une citation directe de la transcription de Grayson.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
-						</section>
+						</section>{/if}
 
 						<div class="learn-colophon">
 						<hr />
@@ -2086,7 +2086,7 @@
 						</ol>
 						</section>
 
-						<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
+						{#if screensBehind('learn')}<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						<div class="chapter-band band-learn">
 							<h2 id="learn-about">About This Module</h2>
@@ -4074,7 +4074,7 @@
 						<p><strong><em>Solidi</em> (slashes) versus square brackets.</strong> A linguist’s transcription is descriptive: it records exactly what a speaker said, captured in square brackets [&#160;]. A lyric diction coach’s is prescriptive: it tells a singer what to aim for, and should probably be captured in slashes used as brackets /&#160;/, also called <em>solidi</em> (Mitton 2020, p.&#160;4). <em>Ilya</em>’s transcriptions are prescriptive. However, the use of square brackets for singers’ IPA transcriptions is so persistent in lyric diction print literature that it is now seen as a convention of this literature, and <em>Ilya</em> follows it. In LEARN, slashes mark a direct quotation of Grayson’s own transcription.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
-						</section>
+						</section>{/if}
 
 						<div class="learn-colophon">
 						<hr />

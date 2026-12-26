@@ -22,6 +22,7 @@
  * the transposed score (CONTRACT §6). The words and the numbers are
  * `transposition-ruler.ts`; this holds only state.
  */
+import { blend } from '$lib/blend';
 import { untrack } from 'svelte';
 import type { KeyChoice, ParsedScore } from '@ilya/score-parser';
 import type { Language } from '$lib/i18n';
@@ -90,9 +91,13 @@ export function transpositionRulerState(
 
 	/** Bring MELODY forward, clear of a phone's drawer, and float the ruler over it. */
 	function show(): void {
-		toMarkup();
-		open = true;
-		uncover();
+		const float = () => {
+			toMarkup();
+			open = true;
+			uncover();
+		};
+		if (inMarkup()) float();
+		else blend(float);
 	}
 
 	/** Writes the stop to the song and to the selection, together. */

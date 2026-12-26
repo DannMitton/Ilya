@@ -18,6 +18,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import ViewPair from './ViewPair.svelte';
 	import type { TabId } from '$lib/destinations';
+	import { fetchDocument } from './Reading/reading-documents';
 	import { INCLUDE_MARKUP_INSIGHTS } from '$lib/wall';
 
 	interface Props {
@@ -66,7 +67,7 @@
 	   no divider: one document, named where the three would have been. The three names fit a 390 px phone's 342 px head with
 	   54 px to spare in English and 14 px in French. */
 	const pairIds: TabId[] = INCLUDE_MARKUP_INSIGHTS ? ['text', 'markup', 'insights'] : ['text'];
-	const linkIds: TabId[] = ['learn', 'guide'];
+	const linkIds = ['learn', 'guide'] as const;
 
 	function label(id: TabId): string {
 		switch (id) {
@@ -99,7 +100,14 @@
 	<ViewPair items={pairIds.map((id) => ({ id, label: label(id) }))} active={activeTab} idPrefix="tab" name={T('a11y.tabs')} onchoose={(id) => ontabchange(id as TabId)} desk />
 	<div class="links">
 		{#each linkIds as id (id)}
-			<button class="link" id="tab-{id}" aria-current={activeTab === id ? 'page' : undefined} onclick={() => ontabchange(id)}>
+			<!-- A press fetches the document, so that it is on its way before the finger lifts. -->
+			<button
+				class="link"
+				id="tab-{id}"
+				aria-current={activeTab === id ? 'page' : undefined}
+				onpointerdown={() => void fetchDocument(id).catch(() => {})}
+				onclick={() => ontabchange(id)}
+			>
 				{label(id)}
 			</button>
 		{/each}
