@@ -55,7 +55,12 @@ test.describe('CONTROLS', () => {
 		await expandStation(page, 'IPA');
 		const rows = page.locator('.toggle-switch[role="switch"]');
 		await rows.first().waitFor();
-		const rights = await page.locator('.cosmetic-label-right').evaluateAll((els) => els.map((e) => e.textContent!.trim()));
+		const rights = await page.locator('.cosmetic-label-right').evaluateAll((els) => els.map((e) => {
+			const label = e.cloneNode(true) as HTMLElement;
+			for (const ipa of label.querySelectorAll('[data-said]')) ipa.replaceWith(ipa.getAttribute('data-said')!); // the IPA, as a screen reader says it
+			return label.textContent!.trim();
+		}));
+		expect(rights).toContain('Display schwa instead');
 		const said = await rows.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
 		expect(said).toEqual(rights);
 	});
