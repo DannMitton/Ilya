@@ -36,7 +36,7 @@ export type LineReading = readonly [phrase: string, settledBy: Evidence, meaning
 /**
  * Meanings a row can name where the dictionary has none for the reading, or has another word's: five names (кура is its hen, лета its "of
  * summer", маша its "waving", один its "one", грязной its "dirty"), and six words whose sense in these lines the dictionary lacks or
- * opens elsewhere. The French is a draft until Dann rules it.
+ * opens elsewhere. The French is RULED by Dann 2026-12-26, the names at 06:50 UTC and the words at 06:52.
  */
 export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: string; pos: string }> = {
 	Кура: { en: 'Kura (river)', fr: 'Koura (fleuve)', pos: 'name' },
@@ -45,7 +45,7 @@ export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: str
 	Один: { en: 'Odin', fr: 'Odin', pos: 'name' },
 	Грязной: { en: 'Gryaznoy', fr: 'Griaznoï', pos: 'name' },
 	года: { en: 'years', fr: 'années', lemma: 'год', pos: 'noun' },
-	довольно: { en: 'enough, stop', fr: 'assez', lemma: 'полно', pos: 'intj' },
+	довольно: { en: 'enough, stop', fr: 'assez, ça suffit', lemma: 'полно', pos: 'intj' },
 	туман: { en: 'vapours, mist', fr: 'vapeurs, brume', lemma: 'пар', pos: 'noun' },
 	навес: { en: 'canopy', fr: 'voûte, dais', lemma: 'полог', pos: 'noun' },
 	лапы: { en: 'hind legs', fr: 'pattes de derrière', lemma: 'дыбы', pos: 'noun' },
