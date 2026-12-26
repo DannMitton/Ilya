@@ -26,10 +26,11 @@ export function buttonStates(sung: ReadonlySet<Vowel>, placed?: ReadonlySet<Vowe
 }
 
 /** The button's accessible name: the vowel's spoken name, then its state (an open vowel has no state word: nothing stands for it), then "selected" when it is. */
-export function buttonLabel(v: Vowel, state: ButtonState, selected: boolean, language: Language, personal = true): string {
+export function buttonLabel(v: Vowel, state: ButtonState, selected: boolean, language: Language, personal = true, uncertain = false): string {
 	const parts = [spokenName(v, language)];
 	// A hollow dot is a synthetic value in a personal profile, and before seven a vowel not yet recorded.
 	if (state !== 'open') parts.push(tv(state === 'sung' ? 'capture.button.sung' : personal ? 'capture.button.placed' : 'capture.button.notYet', language));
+	if (uncertain) parts.push(tv('capture.button.uncertain', language));
 	if (selected) parts.push(tv('capture.button.selected', language));
 	return parts.join(', ');
 }
@@ -42,6 +43,8 @@ interface HintInput {
 	/** The vowel in the selection. */
 	selected: Vowel;
 	sung: ReadonlySet<Vowel>;
+	/** The vowel in the selection is marked as uncertain, and no third fry is waiting on the singer: its hint says what the mark means. */
+	uncertain?: boolean;
 	voiceType?: string;
 	/** The vowels the chart draws a zone for. Absent: all ten. */
 	zoned?: ReadonlySet<Vowel>;
@@ -66,12 +69,12 @@ export function hintsFor(h: HintInput): Hint[] {
 	if (h.sung.size === 0) return [{ key: 'capture.hint.first', vars: {} }];
 	const out: Hint[] = [];
 	if (h.zoned && !h.zoned.has(h.selected)) {
-		if (h.sung.has(h.selected)) out.push({ key: 'capture.hint.retake', vars: v });
+		if (h.sung.has(h.selected)) out.push(h.uncertain ? { key: 'sheet.legend.uncertain', vars: {} } : { key: 'capture.hint.retake', vars: v });
 		out.push({ key: 'capture.hint.noZones', vars: {} });
 		return out;
 	}
 	// An unrecorded vowel has no value on the chart during the intake (A13 retired); the hint counts the core vowels left (A12).
-	if (h.sung.has(h.selected)) out.push({ key: 'capture.hint.retake', vars: v });
+	if (h.sung.has(h.selected)) out.push(h.uncertain ? { key: 'sheet.legend.uncertain', vars: {} } : { key: 'capture.hint.retake', vars: v });
 	const coreLeft = CORE_VOWELS.filter((c) => !h.sung.has(c)).length;
 	if (coreLeft > 0) out.push({ key: coreLeft === 1 ? 'capture.hint.toGoOne' : 'capture.hint.toGo', vars: { count: coreLeft } });
 	return out;
@@ -132,6 +135,12 @@ export function cueText(cue: RitualCue, language: Language): { eye: string; ear:
 	const ear = cue.vowel ? raw.split('{v}').join(spoken(cue.vowel, language)) : raw;
 	return { eye, ear };
 }
+
+/** Why Ilya is back at a vowel (Dann 2026-12-26 07:25 UTC): for the eye and for the ear, like the cue. */
+export const askAgain = (v: Vowel, language: Language): { eye: string; ear: string } => ({
+	eye: tv('capture.thirdFry', language, { v: bracket(v) }),
+	ear: tv('capture.thirdFry', language, { v: spoken(v, language) })
+});
 
 /** The cue when no take is running and nothing needs saying about the last one: Ilya's invitation for the selection. */
 export function idleCue(selected: Vowel, sung: ReadonlySet<Vowel>): RitualCue {

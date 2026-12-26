@@ -15,7 +15,12 @@ export const BREATHE_MS = 2000;
 export const SING_MS = 4000;
 /** The moment between the sung vowel and the fry: the singer is silent, the ticks go on (was 3 s; the pause line is shorter now, "Stop. Maintain that shape, silently."). */
 export const SHAPE_MS = 2000;
-/** One tick a second through Breathe, Sing, and Shape. */
+/**
+ * The breath between the take's two frys. It is twice Breathe, because the singer reads `capture.cue.rest` in it as well: thirteen words in English and in French, about
+ * 3.5 s of silent reading. JUDGEMENT; no singer has timed it yet. Where it proves short, lengthen it: the sentence is Dann's and stays whole.
+ */
+export const REST_MS = 4000;
+/** One tick a second through Breathe, Sing, Shape, and the breath between the frys. */
 export const TICK_MS = 1000;
 
 /**
@@ -23,7 +28,7 @@ export const TICK_MS = 1000;
  * capture begins at the fry, and 660 Hz lies inside the band where the engine looks for fR1, so a tick there could be read as the singer's voice.
  * Fry's four are its 1 s wait for steady fry and its 3 s sweep (`capture-ritual.svelte.ts`; a test holds the two together).
  */
-export const TAKE_SECONDS = { breathe: BREATHE_MS / TICK_MS, sing: SING_MS / TICK_MS, shape: SHAPE_MS / TICK_MS, fry: 4 } as const;
+export const TAKE_SECONDS = { breathe: BREATHE_MS / TICK_MS, sing: SING_MS / TICK_MS, shape: SHAPE_MS / TICK_MS, fry: 4, breathe2: REST_MS / TICK_MS, fry2: 4 } as const;
 
 export type CountInStep = 'breathe' | 'sing' | 'tick' | 'shape' | 'fry';
 
@@ -49,6 +54,13 @@ export function runCountIn(onStep: (step: CountInStep) => void, after: (ms: numb
 		if (at === 0) onStep(step);
 		else after(at, () => onStep(step));
 	}
+}
+
+/** The breath between the two frys of a take: a tick each second, the first at once, then `fry` when the singer begins again. */
+export function runRest(onStep: (step: 'tick' | 'fry') => void, after: (ms: number, fn: () => void) => void): void {
+	onStep('tick');
+	for (let ms = TICK_MS; ms < REST_MS; ms += TICK_MS) after(ms, () => onStep('tick'));
+	after(REST_MS, () => onStep('fry'));
 }
 
 /**

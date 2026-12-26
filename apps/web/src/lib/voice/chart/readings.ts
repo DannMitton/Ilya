@@ -84,6 +84,8 @@ interface RowMarks {
 	provisional: boolean;
 	/** The room's noise floor could not be measured for this reading. */
 	noiseFloorUnmeasured: boolean;
+	/** The vowel's frys stood apart (`engine/combine.ts`). */
+	uncertain: boolean;
 }
 
 interface SummaryRow extends ListRow {
@@ -105,7 +107,8 @@ export function summaryRows(
 			...row,
 			marks: {
 				provisional: f?.reading === 'provisional',
-				noiseFloorUnmeasured: f?.noiseFloor === 'unmeasured'
+				noiseFloorUnmeasured: f?.noiseFloor === 'unmeasured',
+				uncertain: f?.uncertain === true
 			}
 		};
 	});

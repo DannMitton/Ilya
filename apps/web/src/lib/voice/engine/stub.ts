@@ -34,8 +34,8 @@ const STUB_FORMANTS: Record<Vowel, { f1: number; f2: number }> = {
 	u: { f1: 350, f2: 800 }
 };
 
-/** Force a specific outcome regardless of vowel, for testing the UI paths. */
-export type StubOutcome = 'captured' | 'provisional-low' | 'provisional-divergent' | 'error-no-audio';
+/** Force a specific outcome regardless of vowel, for testing the UI paths. `f1Times`: a clear fry whose fR1 is that many times the table's, for two that stand apart. */
+export type StubOutcome = 'captured' | 'provisional-low' | 'provisional-divergent' | 'error-no-audio' | { f1Times: number };
 
 /** Force a specific readiness outcome, for exercising the wizard's three paths. */
 export type StubReadinessOutcome = 'clear' | 'marginal-fry' | 'marginal-snr' | 'no-microphone' | 'no-fry';
@@ -50,6 +50,7 @@ function stubFormant(vowel: Vowel, outcome: Exclude<StubOutcome, 'error-no-audio
 		reading: 'captured',
 		source: 'measured-user'
 	};
+	if (typeof outcome === 'object') return { ...base, f1: f1 * outcome.f1Times };
 	if (outcome === 'provisional-low') {
 		return { ...base, confidence: 'low', reading: 'provisional' };
 	}

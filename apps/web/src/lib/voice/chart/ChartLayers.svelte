@@ -68,7 +68,7 @@
 	const dots = $derived(
 		sung.map((s) => {
 			const p = project(view, width, height, s.f1, s.f2 ?? 1);
-			return { vowel: s.vowel, hasF2: s.f2 !== undefined, x: r1(p.x), y: r1(p.y) };
+			return { vowel: s.vowel, hasF2: s.f2 !== undefined, uncertain: s.uncertain, x: r1(p.x), y: r1(p.y) };
 		})
 	);
 	const ghosts = $derived(
@@ -86,7 +86,7 @@
 		for (const d of dots) {
 			const e = ellipses.find((q) => q.vowel === d.vowel);
 			// A reading with no fR2: its symbol sits on its bar's midpoint, across its zone or, with no zone, at the frame's centre (`barAcross`).
-			anchors.push(d.hasF2 ? { id: d.vowel, x: d.x, y: d.y, r: 6 } : { id: d.vowel, x: r1(barAcross(e, width).mid), y: d.y, r: 0 });
+			anchors.push(d.hasF2 ? { id: d.vowel, x: d.x, y: d.y, r: d.uncertain ? 10 : 6 } : { id: d.vowel, x: r1(barAcross(e, width).mid), y: d.y, r: 0 });
 		}
 		for (const g of ghosts) anchors.push({ id: g.vowel, x: g.x, y: g.y, r: g.r });
 		for (const z of zoneSymbols) anchors.push({ id: z.vowel, x: z.cx, y: z.cy, r: 0 });
@@ -140,6 +140,7 @@
 	<g class="dots">
 		{#each dots as d (d.vowel)}
 			{#if d.hasF2}
+				{#if d.uncertain}<circle class="ring" cx={d.x} cy={d.y} r="10" data-uncertain={d.vowel} />{/if}
 				<circle class="dot" cx={d.x} cy={d.y} r="6" data-sung={d.vowel} />
 			{/if}
 			<text class="sym dot-sym" x={labelAt.get(d.vowel)?.x ?? d.x} y={labelAt.get(d.vowel)?.y ?? d.y} font-size={symbolSize} text-anchor="middle" dominant-baseline="central">{d.vowel}</text>
@@ -197,6 +198,12 @@
 	.dot {
 		fill: var(--rose-jewel);
 		stroke: var(--paper-light);
+		stroke-width: 1.5;
+	}
+	/* A ring, not a paler dot, so the mark does not rest on colour. */
+	.ring {
+		fill: none;
+		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 	}
 	.sym {

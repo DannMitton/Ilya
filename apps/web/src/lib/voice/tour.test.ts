@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CalibratedFormant, Vowel } from './engine/types';
 import { capturedReading } from './captured-reading.support';
-import { TOUR_HARDEST, TOUR_ORDER, TOUR_SEVEN, firstVowel, nextVowel } from './tour';
+import { TOUR_HARDEST, TOUR_ORDER, TOUR_SEVEN, firstVowel, nextVowel, vowelAfter } from './tour';
 
 describe('Ilya’s linear order', () => {
 	it('is the seven, then the three hardest, and matches the wizard’s lists', () => {
@@ -60,5 +60,25 @@ describe('where the capture screen opens', () => {
 		expect(firstVowel(has('i', 'e'))).toBe('ɛ');
 		expect(firstVowel(has('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'))).toBe('ɨ');
 		expect(firstVowel(has(...TOUR_ORDER))).toBe('i');
+	});
+});
+
+describe('after a vowel, with what was put off', () => {
+	const SIX: Vowel[] = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o'];
+	const SEVEN: Vowel[] = [...SIX, 'u'];
+	const ALL: Vowel[] = [...SEVEN, 'ɨ', 'ɪ', 'ʌ'];
+	const base = { skipped: [] as Vowel[], apart: [] as Vowel[], ending: false };
+	it('keeps the frys that stood apart for the end of the session, after the three hardest', () => {
+		expect(vowelAfter({ ...base, done: ['i', 'e'], last: 'e', apart: ['i'] })).toEqual({ vowel: 'ɛ', why: 'next' });
+		expect(vowelAfter({ ...base, done: SEVEN, last: 'u', apart: ['i'] })).toEqual({ vowel: 'ɨ', why: 'next' });
+		expect(vowelAfter({ ...base, done: ALL, last: 'ʌ', apart: ['i', 'ʌ'] })).toEqual({ vowel: 'i', why: 'apart' });
+		expect(vowelAfter({ ...base, done: ALL, last: 'i' })).toEqual({ vowel: null, why: 'apart' });
+	});
+	it('goes to them at once when the singer ends the session at seven', () => {
+		expect(vowelAfter({ ...base, done: SEVEN, last: 'u', apart: ['a'], ending: true })).toEqual({ vowel: 'a', why: 'apart' });
+		expect(vowelAfter({ ...base, done: SEVEN, last: 'a', ending: true }).vowel).toBeNull();
+	});
+	it('brings back a core vowel skipped as unclear first', () => {
+		expect(vowelAfter({ ...base, done: SIX, last: 'o', skipped: ['u'], apart: ['i'] })).toEqual({ vowel: 'u', why: 'skipped' });
 	});
 });

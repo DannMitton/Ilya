@@ -5,12 +5,13 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import TakeLine from './TakeLine.svelte';
-import { overallPercent, partFills, takeDots, TAKE_PART_IDS, TAKE_WEIGHTS, type TakePart } from './take-line';
+import { overallPercent, partFills, takeDots, takePartIds, takePartKey, TAKE_WEIGHTS, type FryCount, type TakePart } from './take-line';
 import { TAKE_SECONDS, TICK_MS } from './count-in';
 import { GATE_WINDOW_MS, SWEEP_MS } from './engine/clock';
 import { tv, type Language } from '$lib/i18n';
 
-const parts = (language: Language): TakePart[] => TAKE_PART_IDS.map((id) => ({ id, label: tv(`capture.part.${id}`, language), weight: TAKE_WEIGHTS[id] }));
+/** The circle-back's line, of one fry, unless a test asks for the take's own. */
+const parts = (language: Language, frys: FryCount = 1): TakePart[] => takePartIds(frys).map((id) => ({ id, label: tv(takePartKey(id), language), weight: TAKE_WEIGHTS[id] }));
 const html = (props: Partial<{ current: string | null; within: number; holding: boolean; reducedMotion: boolean; language: Language }> = {}) =>
 	render(TakeLine, {
 		props: { parts: parts(props.language ?? 'en'), current: props.current ?? null, within: props.within ?? 0, holding: props.holding, reducedMotion: props.reducedMotion, label: 'Progress of this take' }
@@ -18,7 +19,12 @@ const html = (props: Partial<{ current: string | null; within: number; holding: 
 
 describe('the take line arithmetic', () => {
 	const P = parts('en');
-	it('has four parts in the proportion 2, 4, 2, 4', () => {
+	it('has six parts for a take of two frys, a breath between them, named as the first ones are', () => {
+		expect(parts('en', 2).map((p) => [p.label, p.weight])).toEqual([['Breathe', 2], ['Sing', 4], ['Shape', 2], ['Fry', 4], ['Breathe', 4], ['Fry', 4]]);
+		expect(parts('fr', 2).map((p) => p.label)).toEqual(['Respiration', 'Chant', 'Forme', 'Friture', 'Respiration', 'Friture']);
+		expect(overallPercent(parts('en', 2), 'fry', 1)).toBe(60); // 12 of 20
+	});
+	it('has four parts in the proportion 2, 4, 2, 4 for a take of one', () => {
 		expect(P.map((p) => [p.id, p.weight])).toEqual([['breathe', 2], ['sing', 4], ['shape', 2], ['fry', 4]]);
 	});
 	it('fills the parts before the current one, a fraction of it, and none after', () => {
@@ -67,10 +73,10 @@ describe('the take line, as rendered', () => {
 	});
 });
 
-describe('the dots (Dann 2026-12-02 20:32 and 20:35): one a second through all four parts', () => {
-	const lit = (part: 'breathe' | 'sing' | 'shape' | 'fry', within: number, holding = false) => Object.values(takeDots({ part, within, holding })).map((d) => d.lit);
-	it('has 2, 4, 2, and 4, one for each second, in the proportion of the line', () => {
-		expect(Object.values(takeDots(null))).toEqual([{ count: 2, lit: 0 }, { count: 4, lit: 0 }, { count: 2, lit: 0 }, { count: 4, lit: 0 }]);
+describe('the dots (Dann 2026-12-02 20:32 and 20:35): one a second through every part', () => {
+	const lit = (part: 'breathe' | 'sing' | 'shape' | 'fry', within: number, holding = false) => Object.values(takeDots({ part, within, holding })).map((d) => d.lit).slice(0, 4);
+	it('has one for each second, in the proportion of the line', () => {
+		expect(Object.values(takeDots(null))).toEqual([2, 4, 2, 4, 4, 4].map((count) => ({ count, lit: 0 })));
 		expect(TAKE_SECONDS).toEqual(TAKE_WEIGHTS);
 		expect(TAKE_SECONDS.fry * TICK_MS).toBe(GATE_WINDOW_MS + SWEEP_MS);
 	});
@@ -83,6 +89,10 @@ describe('the dots (Dann 2026-12-02 20:32 and 20:35): one a second through all f
 		expect(lit('shape', 1)).toEqual([2, 4, 2, 0]);
 		expect(lit('fry', 0)).toEqual([2, 4, 2, 1]);
 		expect(lit('fry', 1)).toEqual([2, 4, 2, 4]);
+	});
+	it('runs through the breath and the second fry the same way', () => {
+		expect(Object.values(takeDots({ part: 'breathe2', within: 0.5, holding: false })).map((d) => d.lit)).toEqual([2, 4, 2, 4, 3, 0]);
+		expect(Object.values(takeDots({ part: 'fry2', within: 0.25, holding: true })).map((d) => d.lit)).toEqual([2, 4, 2, 4, 4, 1]);
 	});
 	it('waits on the first dot of Fry for steady fry, and lights the second when the sweep starts', () => {
 		expect(lit('fry', 0.25, true)).toEqual([2, 4, 2, 1]);

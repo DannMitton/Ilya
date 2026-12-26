@@ -125,6 +125,7 @@
 								<!-- The sung-[o] note glyph (Kimi 2026-07-11): [o] only, quiet and tertiary by ruling; it is the whole affordance. -->
 								<button type="button" class="row-info" aria-label={t('calib.roster.oNoteAria', language)} onclick={onLearnNote}>ⓘ</button>
 							{/if}
+							{#if r.marks.uncertain}<span class="row-mark-word">{tv('capture.button.uncertain', language)}</span>{/if}
 							{#if r.marks.noiseFloorUnmeasured}<span class="row-mark-word" title={t('calib.roster.noiseFloorTitle', language)}>{t('calib.roster.noiseFloorLabel', language)}</span>{/if}
 						</th>
 						<td><span class="num">{r.fR1.hzText} {hz}</span> <span class="note">{r.fR1.text}</span></td>
@@ -146,6 +147,12 @@
 			<svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="12" cy="8" r="6" class="swatch-dot" /></svg>
 			<span>{tv('sheet.legend.sung', language)}</span>
 		</li>
+		{#if model.sung.some((s) => s.uncertain)}
+			<li>
+				<svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="12" cy="8" r="7" class="swatch-ring" /><circle cx="12" cy="8" r="4" class="swatch-dot" /></svg>
+				<span>{tv('sheet.legend.uncertain', language)}</span>
+			</li>
+		{/if}
 		{#if hasPlaceholders}
 			<li>
 				<svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="12" cy="8" r="5.5" class="swatch-ghost" /></svg>
@@ -288,6 +295,11 @@
 	}
 	.swatch-dot {
 		fill: var(--rose-jewel);
+	}
+	.swatch-ring {
+		fill: none;
+		stroke: var(--rose-jewel);
+		stroke-width: 1.5;
 	}
 	.swatch-ghost {
 		fill: var(--paper-light);

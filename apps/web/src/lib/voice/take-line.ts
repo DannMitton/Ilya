@@ -8,10 +8,18 @@ import type { LineDots } from '$lib/components/progress-line';
 
 export { partFills, overallPercent, type LinePart as TakePart } from '$lib/components/progress-line';
 
-/** The vowel take's parts and weights (Dann 2026-11-15 18:54: Breathe = Shape, shorter; Sing = Fry, longer; DESK DEFAULT 2, 4, 2, 4 s). */
-export const TAKE_WEIGHTS = { breathe: 2, sing: 4, shape: 2, fry: 4 } as const;
+/**
+ * The vowel take's parts and weights, in seconds (Dann 2026-11-15 18:54: Breathe = Shape, shorter; Sing = Fry, longer). A take holds two frys with a breath between them (Dann
+ * 2026-12-26 07:24 UTC); the circle-back's take holds one, and its line ends at the first.
+ */
+export const TAKE_WEIGHTS = { breathe: 2, sing: 4, shape: 2, fry: 4, breathe2: 4, fry2: 4 } as const;
 export type TakePartId = keyof typeof TAKE_WEIGHTS;
-export const TAKE_PART_IDS: readonly TakePartId[] = ['breathe', 'sing', 'shape', 'fry'];
+const TAKE_PART_IDS: readonly TakePartId[] = ['breathe', 'sing', 'shape', 'fry', 'breathe2', 'fry2'];
+/** How many frys a take holds: two, or one when the screen comes back to a vowel whose two stood apart. */
+export type FryCount = 1 | 2;
+export const takePartIds = (frys: FryCount): readonly TakePartId[] => (frys === 1 ? TAKE_PART_IDS.slice(0, 4) : TAKE_PART_IDS);
+/** A part's name: the second breath and the second fry are named as the first are. */
+export const takePartKey = (id: TakePartId): string => `capture.part.${id === 'breathe2' ? 'breathe' : id === 'fry2' ? 'fry' : id}`;
 
 /**
  * The take's dots (Dann 2026-12-02 20:32, "each dot getting a click"; 20:35, the dots run through all four phases): one for each second of each

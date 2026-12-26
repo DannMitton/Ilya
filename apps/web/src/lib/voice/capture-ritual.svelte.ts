@@ -1,30 +1,31 @@
 /**
- * THE CAPTURE RITUAL, WRITTEN FRESH (N.199 Step 3), RESHAPED BY N.203 lane 59 Step 3. One vowel's take, from the Start tap to the reading, in
- * four named parts: Breathe (2 s), Sing (4 s), Shape (2 s), each with a tick a second, then Fry (no tick; the session's wait for steady fry, up to 10 s,
- * then the 3.0 s sweep), then the reading and a dwell on the new dot. It is written against `CaptureSession` (`engine/session.ts`) and `count-in.ts`.
+ * THE CAPTURE RITUAL. One vowel's take, from the Start tap to the reading: Breathe (2 s), Sing (4 s), Shape (2 s), Fry (the session's wait for steady fry, up to 10 s,
+ * then the 3.0 s sweep), a breath (4 s), and Fry again; then a dwell on the new dot. The circle-back's take ends at its first Fry. It is written
+ * against `CaptureSession` (`engine/session.ts`) and `count-in.ts`.
  *
  * WHAT IT HOLDS: the phase, the vowel, the take line's part and how far through it (`take`), the sweep's progress, and the cue. It holds no formant
  * map and emits no profile; the screen draws from the wizard's `profile`. It never calls `t`: the cue is a key and a vowel, and the screen words it.
  *
  * WHAT IS RULED HERE:
- *   - TIMING is `count-in.ts`'s: 2 s, 4 s, 2 s, then the fry. The line holds at the first quarter of Fry while the session waits for steady fry
+ *   - TIMING is `count-in.ts`'s. The line holds at the first quarter of Fry while the session waits for steady fry
  *     (the quarter fills over 1.0 s, the gate's window) and the cue stays; the sweep fills the other three quarters. Under reduced motion the line
  *     still advances, in coarser steps.
- *   - WHAT IS STORED (lane 162): a clear take inside an adult voice's resonances, which replaces any earlier one. Anything else is not stored.
+ *   - TWO FRYS A TAKE (Dann 2026-12-26 07:24 UTC). The singer sings the vowel once and frys it twice. Each fry is a session run of its own.
+ *   - WHAT IS STORED: a take whose every fry is clear and inside an adult voice's resonances, which replaces any earlier one. Anything else is not stored.
  *   - CANCEL: Stop, Escape, and the visit's close call `cancel()`, which works in every phase up to the moment the reading is DELIVERED
  *     (`onCaptured` or `onRolledBack`). After that the take cannot be cancelled, so "Nothing is saved from it" stays true through the dwell.
  *   - A TAP ON A VOWEL is the screen's: it focuses and never records, so `begin()` is called only by Start, and during a take it returns false.
  *   - THE DWELL (DESK DEFAULT 2026-11-16, Dann's to strike): after a capture the screen rests 1.4 s on the new dot (`DWELL_MS`, held under reduced
  *     motion too: only the glide goes), or less if the singer taps a vowel (`endDwell()`).
  *   - EACH TAKE HAS AN ID. A callback from an earlier take, a late `CANCELLED` above all, is dropped.
- *   - THE TICKS (Dann 2026-12-02 20:35): one a second through Breathe, Sing, and Shape, eight in all, and none in the fry, from the ritual's own context, made inside the Start tap.
+ *   - THE TICKS (Dann 2026-12-02 20:35): one a second in every part but the fry, from the ritual's own context, made inside the Start tap.
  *
  * ONE CHOICE BEYOND THE BRIEF, from N.199: a cancelled take is reported through `onFailed` with the `CaptureError` code `CANCELLED`, once, whether
  * the singer cancelled or the session did, so the take record can note cancels without a fourth event. A real failure is any other code.
  */
 import { GATE_WINDOW_MS, SWEEP_MS } from './engine/clock';
-import { runCountIn, BREATHE_MS, SING_MS, SHAPE_MS, type CountInStep } from './count-in';
-import type { TakePartId } from './take-line';
+import { runCountIn, runRest, BREATHE_MS, REST_MS, SING_MS, SHAPE_MS, type CountInStep } from './count-in';
+import type { FryCount, TakePartId } from './take-line';
 import type { CaptureSession } from './engine/session';
 import type { CaptureError } from './engine/errors';
 import type { CalibratedFormant, Vowel } from './engine/types';
@@ -55,7 +56,7 @@ const PROGRESS_STEP_MS = 50;
 const PROGRESS_STEP_REDUCED_MS = 250;
 
 /** `asking` (lane 117): the take's first Start of a visit, at a permission that is not `granted`, waits here on the browser's prompt before the count-in. */
-export type RitualPhase = 'idle' | 'asking' | 'breathe' | 'sing' | 'shape' | 'listening' | 'sweep' | 'landing';
+export type RitualPhase = 'idle' | 'asking' | 'breathe' | 'sing' | 'shape' | 'listening' | 'sweep' | 'rest' | 'landing';
 
 /** What the take line shows: the part the take is in, how far through it (0 to 1), and whether it is holding for steady fry. */
 export interface TakeProgress {
@@ -86,9 +87,10 @@ export interface CaptureRitualDeps {
 	 * visit has not asked yet.
 	 */
 	primeFirst?: () => boolean;
-	onCaptured?: (vowel: Vowel, formant: CalibratedFormant) => void;
-	/** Lane 162: a take that is not stored (unclear, or outside any adult voice). The reading goes to the take record only. */
-	onRolledBack?: (vowel: Vowel, rejected: CalibratedFormant) => void;
+	/** The take's clear frys, in order. What reading they make is the screen's (`engine/combine.ts`). */
+	onCaptured?: (vowel: Vowel, frys: readonly CalibratedFormant[]) => void;
+	/** Lane 162: a take that is not stored (unclear, or outside any adult voice). Its frys, the refused one last, go to the take record only. */
+	onRolledBack?: (vowel: Vowel, frys: readonly CalibratedFormant[]) => void;
 	/** A take that ended without a reading: a real failure, or `{ code: 'CANCELLED' }`. */
 	onFailed?: (vowel: Vowel, error: CaptureError) => void;
 }
@@ -104,8 +106,10 @@ export interface CaptureRitual {
 	readonly cue: RitualCue;
 	/** Whether a take is in progress and can still be cancelled (every phase before the reading is delivered). */
 	readonly cancellable: boolean;
-	/** Starts a take. False, and nothing happens, when a take is already in progress. */
-	begin(vowel: Vowel): boolean;
+	/** How many frys the take in progress holds. */
+	readonly frys: FryCount;
+	/** Starts a take of two frys, or of one for the circle-back. False, and nothing happens, when a take is already in progress. */
+	begin(vowel: Vowel, frys?: FryCount): boolean;
 	/** Ends the take in progress. False, and nothing happens, when there is none or its reading is already delivered. */
 	cancel(): boolean;
 	/** Ends the landing (the dwell on the new dot) at once. False, and nothing happens, in any other phase. The reading is already delivered and kept. */
@@ -144,6 +148,10 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 	let fryStartedAt = 0;
 	let sweepStartedAt = 0;
 	let destroyed = false;
+	/** How many frys this take holds, and the clear ones so far. */
+	let wanted = $state<FryCount>(2);
+	let frys: CalibratedFormant[] = [];
+	const fryPart = (): TakePartId => (frys.length === 0 ? 'fry' : 'fry2');
 
 	const after = (ms: number, fn: () => void) => {
 		timers.push(setTimeout(fn, ms));
@@ -177,10 +185,12 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 			setTake({ part: phase, within: Math.min(1, Math.max(0, (now - partStartedAt) / PART_MS[phase])), holding: false });
 		} else if (phase === 'listening') {
 			const within = Math.min(WAIT_QUARTER, ((now - fryStartedAt) / WAIT_FILL_MS) * WAIT_QUARTER);
-			setTake({ part: 'fry', within, holding: within >= WAIT_QUARTER });
+			setTake({ part: fryPart(), within, holding: within >= WAIT_QUARTER });
 		} else if (phase === 'sweep') {
 			progress = Math.min(1, (now - sweepStartedAt) / SWEEP_MS);
-			setTake({ part: 'fry', within: WAIT_QUARTER + (1 - WAIT_QUARTER) * progress, holding: false });
+			setTake({ part: fryPart(), within: WAIT_QUARTER + (1 - WAIT_QUARTER) * progress, holding: false });
+		} else if (phase === 'rest') {
+			setTake({ part: 'breathe2', within: Math.min(1, Math.max(0, (now - partStartedAt) / REST_MS)), holding: false });
 		}
 	}
 	function startTicker(id: number) {
@@ -199,11 +209,13 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		pending = null;
 	}
 
-	function begin(v: Vowel): boolean {
+	function begin(v: Vowel, count: FryCount = 2): boolean {
 		if (destroyed || phase !== 'idle') return false;
 		const id = ++takeId;
 		ticks.prepare();
 		vowel = v;
+		wanted = count;
+		frys = [];
 		progress = 0;
 		sessionStarted = false;
 		clockDone = false;
@@ -251,23 +263,29 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 	}
 
 	function startListening(id: number, v: Vowel) {
+		const n = frys.length;
+		/** This fry is still the one running: a callback from an earlier take or an earlier fry is dropped, a late `CANCELLED` above all. */
+		const current = () => id === takeId && n === frys.length && (phase === 'listening' || phase === 'sweep');
 		phase = 'listening';
+		clockDone = false;
+		pending = null;
+		progress = 0;
 		fryStartedAt = Date.now();
-		take = { part: 'fry', within: 0, holding: false };
+		take = { part: fryPart(), within: 0, holding: false };
 		say('pacifier.beginPhonating', v);
 		sessionStarted = true;
 		deps.session.start(v, {
 			onStableFry: () => {
-				if (id === takeId) startSweep(id);
+				if (current()) startSweep(id);
 			},
 			onComplete: (formant) => {
-				if (id !== takeId || phase === 'idle' || phase === 'landing') return;
+				if (!current()) return;
 				pending = formant;
 				if (phase === 'listening') startSweep(id); // a session that never said its fry was stable still finishes the take
 				maybeDeliver(id, v);
 			},
 			onError: (error) => {
-				if (id !== takeId || phase === 'idle' || phase === 'landing') return; // a late CANCELLED from an earlier take is dropped here
+				if (!current()) return;
 				fail(v, error);
 			}
 		});
@@ -279,13 +297,13 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		say('pacifier.nowSustain', vowel);
 		sweepStartedAt = Date.now();
 		progress = 0;
-		take = { part: 'fry', within: WAIT_QUARTER, holding: false };
+		take = { part: fryPart(), within: WAIT_QUARTER, holding: false };
 		// The line is a fixed 3.0 s clock that never stalls, independent of the engine's delivery time; delivery waits on both.
 		after(SWEEP_MS, () => {
 			if (id !== takeId || phase !== 'sweep') return;
 			clockDone = true;
 			progress = 1;
-			take = { part: 'fry', within: 1, holding: false };
+			take = { part: fryPart(), within: 1, holding: false };
 			stopTicker();
 			maybeDeliver(id, vowel!);
 		});
@@ -293,25 +311,43 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 
 	function maybeDeliver(id: number, v: Vowel) {
 		if (id !== takeId || !clockDone || pending === null) return;
-		const formant = pending;
+		const fry = pending;
 		pending = null;
-		sessionStarted = false; // the session has completed; there is nothing of it left to cancel
+		sessionStarted = false; // the session has completed this fry; there is nothing of it left to cancel
+		const part = fryPart();
+		frys = [...frys, fry];
+		// A take is stored only when every fry in it is clear and inside the resonances of an adult voice (Dann 2026-12-16 05:05 UTC). At the first that is not, the take
+		// ends and nothing is stored: "Try once more". The second fry is not asked for, since it could not save the take.
+		const unstorable = fry.reading === 'provisional' ? 'capture.unclear' : outsideAdultVoice(v, fry.f1) ? 'capture.outsideAdult' : null;
+		if (!unstorable && frys.length < wanted) return rest(id, v);
 		phase = 'landing';
 		progress = 1;
-		take = { part: 'fry', within: 1, holding: false };
-		// LANE 162 (Dann 2026-12-16 05:05 UTC): a take is stored only when it is clear and inside the resonances of an adult voice. An unclear take
-		// ('provisional': no stable window, a rejected detection, or a low signal) is not stored: "Try once more" (A2). A take outside every adult
-		// voice's bands is flagged and set aside (A3). A clear take replaces the earlier one: keep means keep.
-		const unstorable = formant.reading === 'provisional' ? 'capture.unclear' : outsideAdultVoice(v, formant.f1) ? 'capture.outsideAdult' : null;
+		take = { part, within: 1, holding: false };
 		if (unstorable) {
 			say(unstorable, v);
-			deps.onRolledBack?.(v, formant);
+			deps.onRolledBack?.(v, frys);
 		} else {
 			say('pacifier.captured', v);
-			deps.onCaptured?.(v, formant);
+			deps.onCaptured?.(v, frys);
 		}
 		// The dwell holds under reduced motion too: only the glide goes (the screen's).
 		after(DWELL_MS, () => id === takeId && toIdle());
+	}
+
+	/** The breath between the two frys. */
+	function rest(id: number, v: Vowel) {
+		phase = 'rest';
+		progress = 0;
+		partStartedAt = Date.now();
+		take = { part: 'breathe2', within: 0, holding: false };
+		say('capture.cue.rest', v);
+		startTicker(id);
+		runRest((step) => {
+			if (id !== takeId) return;
+			if (step === 'fry') return startListening(id, v);
+			ticks.tick();
+			update(id);
+		}, after);
 	}
 
 	function fail(v: Vowel, error: CaptureError) {
@@ -361,6 +397,9 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		},
 		get take() {
 			return take;
+		},
+		get frys() {
+			return wanted;
 		},
 		get cue() {
 			return cue;

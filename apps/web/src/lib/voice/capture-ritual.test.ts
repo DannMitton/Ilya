@@ -58,12 +58,14 @@ function rig(opts: { ticks?: boolean; primeFirst?: () => boolean } = {}): Rig {
 		reducedMotion: () => reduced.on,
 		ticks: opts.ticks ?? false,
 		primeFirst: opts.primeFirst,
-		onCaptured: (v, f) => captured.push([v, f]),
-		onRolledBack: (v, f) => rolledBack.push([v, f]),
+		onCaptured: (v, f) => captured.push([v, f[f.length - 1]]),
+		onRolledBack: (v, f) => rolledBack.push([v, f[f.length - 1]]),
 		onFailed: (v, e) => failed.push([v, e])
 	});
-	return { ritual, session, captured, rolledBack, failed, reduced };
+	return { ritual: oneFry(ritual), session, captured, rolledBack, failed, reduced };
 }
+/** One fry a take, for every transition that both frys share. The pair has its own tests, at the end of this file. */
+const oneFry = (ritual: CaptureRitual): CaptureRitual => new Proxy(ritual, { get: (r, k: keyof CaptureRitual) => (k === 'begin' ? (v: Vowel, n: 1 | 2 = 1) => r.begin(v, n) : r[k]) });
 /** Runs a take to the sweep: begin, count in, fry, stable fry. */
 function toSweep(r: Rig, v: Vowel = 'i') {
 	r.ritual.begin(v);
@@ -716,5 +718,87 @@ describe('the microphone step: the first Start of a visit at `prompt`', () => {
 		r.session.primes[0].onReady();
 		expect(r.ritual.phase).toBe('idle');
 		expect(r.failed).toHaveLength(0);
+	});
+});
+
+describe('the pair of frys (Dann 2026-12-26 07:24 UTC)', () => {
+	const REST = 4000;
+	/** Runs the fry that is waiting to its end. */
+	const fry = (r: Rig, f = formant()) => {
+		r.session.last.onStableFry();
+		r.session.last.onComplete(f);
+		vi.advanceTimersByTime(SWEEP);
+	};
+	const toFirstEnd = (r: Rig, f = formant()) => {
+		r.ritual.begin('i', 2);
+		vi.advanceTimersByTime(FRY_AT);
+		fry(r, f);
+	};
+	it('asks for a breath of 4 s in the same shape, then for the fry again, and delivers both frys in order', () => {
+		const all: CalibratedFormant[][] = [];
+		const session = new FakeSession();
+		const ritual = createCaptureRitual({ session, reducedMotion: () => false, ticks: false, onCaptured: (_v, f) => all.push([...f]) });
+		const r = { ...rig(), ritual, session };
+		toFirstEnd(r, formant('captured', 300));
+		expect([ritual.phase, ritual.cue, ritual.take]).toEqual(['rest', { key: 'capture.cue.rest', vowel: 'i' }, { part: 'breathe2', within: 0, holding: false }]);
+		vi.advanceTimersByTime(REST / 2);
+		expect(ritual.take!.within).toBeCloseTo(0.5, 1);
+		vi.advanceTimersByTime(REST / 2 - 1);
+		expect(session.starts).toHaveLength(1);
+		vi.advanceTimersByTime(1);
+		expect(session.starts).toHaveLength(2);
+		expect([ritual.phase, ritual.cue.key, ritual.take]).toEqual(['listening', 'pacifier.beginPhonating', { part: 'fry2', within: 0, holding: false }]);
+		expect(all).toHaveLength(0);
+		fry(r, formant('captured', 310));
+		expect(all.map((f) => f.map((x) => x.f1))).toEqual([[300, 310]]);
+		expect([ritual.phase, ritual.cue.key]).toEqual(['landing', 'pacifier.captured']);
+	});
+	it('ends at the first fry that is not clear, and stores nothing: the second could not save it', () => {
+		const r = rig();
+		toFirstEnd(r, formant('provisional'));
+		expect([r.ritual.phase, r.ritual.cue.key, r.captured.length, r.rolledBack.length]).toEqual(['landing', 'capture.unclear', 0, 1]);
+		vi.advanceTimersByTime(30_000);
+		expect(r.session.starts).toHaveLength(1);
+	});
+	it('stores nothing when the second fry is not clear', () => {
+		const r = rig();
+		toFirstEnd(r);
+		vi.advanceTimersByTime(REST);
+		fry(r, formant('provisional'));
+		expect([r.ritual.cue.key, r.captured.length, r.rolledBack.length]).toEqual(['capture.unclear', 0, 1]);
+	});
+	it('drops a late word from the first fry once the second is running', () => {
+		const r = rig();
+		toFirstEnd(r);
+		const first = r.session.last;
+		vi.advanceTimersByTime(REST);
+		first.onError({ code: 'CANCELLED', message: 'late' });
+		first.onComplete(formant('provisional'));
+		expect([r.ritual.phase, r.failed.length]).toEqual(['listening', 0]);
+	});
+	it('can be stopped in the breath: nothing is stored, and the second fry never starts', () => {
+		const r = rig();
+		toFirstEnd(r);
+		vi.advanceTimersByTime(1000);
+		expect(r.ritual.cancel()).toBe(true);
+		vi.advanceTimersByTime(30_000);
+		expect([r.session.starts.length, r.session.cancels, r.captured.length, r.failed.length]).toEqual([1, 0, 0, 1]);
+	});
+	it('ticks through the breath, and never in either fry', () => {
+		const at: number[] = [];
+		let now = 0;
+		vi.stubGlobal('AudioContext', class {
+			state = 'running';
+			currentTime = 0;
+			destination = {};
+			close() { return Promise.resolve(); }
+			createOscillator() { return { type: '', frequency: { value: 0 }, connect: () => ({ connect() {} }), start() { at.push(now); }, stop() {} }; }
+			createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }; }
+		});
+		const r = rig({ ticks: true });
+		toFirstEnd(r);
+		at.length = 0;
+		for (now = 1000; now <= 8000; now += 1000) vi.advanceTimersByTime(1000);
+		expect(at).toEqual([1000, 2000, 3000]); // the first sounded as the breath began
 	});
 });

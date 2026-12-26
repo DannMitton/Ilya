@@ -85,6 +85,8 @@ export interface SungDot {
 	vowel: Vowel;
 	f1: number;
 	f2?: number;
+	/** Its frys stood apart (`engine/combine.ts`): the chart draws a ring round it. */
+	uncertain?: true;
 }
 
 export interface ZoneSet {
@@ -164,7 +166,7 @@ export function sungDots(profile: Partial<Record<Vowel, CalibratedFormant>>): Su
 		const f = profile[vowel];
 		if (!isSung(f)) continue;
 		const f2 = usableF2(f);
-		out.push({ vowel, f1: f.f1, ...(f2 !== undefined ? { f2 } : {}) });
+		out.push({ vowel, f1: f.f1, ...(f2 !== undefined ? { f2 } : {}), ...(f.uncertain ? { uncertain: true as const } : {}) });
 	}
 	return out;
 }

@@ -306,7 +306,6 @@ export const WORKS: Record<string, Work> = {
 		degree: null,
 		container: null,
 		url: null,
-		record: 'The desk, 2026-09-30, from photos of the title and copyright pages (`docs/memory/`, "Boldrey, Richard"). Cited by the range note (`voice/range-check.ts`), p. 11',
 	},
 	titze2017: {
 		key: 'titze2017',

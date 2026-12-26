@@ -162,17 +162,17 @@ describe('restoreSettings', () => {
 		expect(collectSettings(fresh)).toEqual(settings);
 	});
 
-	it('carries a one-sample profile and a three-sample one through a binder unchanged, takes included', async () => {
+	it('carries a one-fry profile and an uncertain two-fry one through a binder unchanged, takes included', async () => {
 		const one = voice('v1');
-		const three = voice('v2', {
-			formants: { i: { f1: 300, f2: 2200, source: 'measured-user', samples: 3 } as never },
-			takes: [1, 2, 3].map((sample) => ({ vowel: 'i', sample })) as never,
+		const pair = voice('v2', {
+			formants: { i: { f1: 300, f2: 2200, source: 'measured-user', samples: 2, uncertain: true } as never },
+			takes: [1, 2, 3].map((fry) => ({ vowel: 'i', fry })) as never,
 		});
-		const settings = collectSettings(fakeStorage({ [PROFILES_KEY]: voicesJson([one, three], 'v2') }))!;
+		const settings = collectSettings(fakeStorage({ [PROFILES_KEY]: voicesJson([one, pair], 'v2') }))!;
 		const read = await readBinder(await buildBinder({ songs: [], appVersion: '2027a', exportedAt: NOW, settings }), NOW);
 		const fresh = fakeStorage();
 		await restoreSettings({ settings: read.ok ? read.settings : undefined, storage: fresh, ask: never, newId: () => 'new' });
-		expect(JSON.parse(fresh.data.get(PROFILES_KEY)!).voices).toEqual([one, three]);
+		expect(JSON.parse(fresh.data.get(PROFILES_KEY)!).voices).toEqual([one, pair]);
 	});
 
 	it('importing the same backup again changes nothing and asks nothing', async () => {

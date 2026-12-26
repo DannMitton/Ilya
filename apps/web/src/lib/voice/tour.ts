@@ -31,5 +31,18 @@ export function nextVowel(sung: Iterable<Vowel>, last: Vowel | null): Vowel | nu
 	return null;
 }
 
+/**
+ * Which vowel comes after `last`, with what the singer put off in view. The core vowels come first, then the core vowels skipped as unclear, then the three hardest; and
+ * the vowels whose two frys stood apart only once the rest is done (Dann 2026-12-26 07:27 UTC: "Ilya asks for a third at the end of your sample session").
+ * `ending`: the singer has asked to finish without the three hardest, so what is left is what stood apart.
+ */
+export function vowelAfter(s: { done: Iterable<Vowel>; last: Vowel | null; skipped: readonly Vowel[]; apart: readonly Vowel[]; ending: boolean }): { vowel: Vowel | null; why: 'next' | 'skipped' | 'apart' } {
+	const next = nextVowel([...s.done, ...s.skipped], s.last);
+	if (next !== null && TOUR_SEVEN.includes(next)) return { vowel: next, why: 'next' };
+	if (s.skipped.length > 0) return { vowel: s.skipped[0], why: 'skipped' };
+	if (next !== null && !s.ending) return { vowel: next, why: 'next' };
+	return { vowel: s.apart[0] ?? null, why: 'apart' };
+}
+
 /** Where the capture screen opens: the first vowel the order has not got, or [i] with all ten recorded. */
 export const firstVowel = (profile: Partial<Record<Vowel, CalibratedFormant>>): Vowel => nextVowel(TOUR_ORDER.filter((v) => isSung(profile[v])), null) ?? 'i';
