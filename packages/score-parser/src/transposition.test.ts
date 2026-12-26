@@ -17,7 +17,7 @@ import {
   transpositionRulerStops,
   type TranspositionCandidate,
 } from './transposition';
-import { advanceAccidentalState } from './accidental-carry';
+import { advanceAccidentalState, keySignatureAlter } from './accidental-carry';
 import type { VowelResolver } from './overlay-engine';
 import { pitchToMidi } from './pitch';
 import type { Fraction, Measure, ParsedScore, Pitch, VocalLineEvent } from './types';
@@ -472,6 +472,30 @@ describe('engraveInKey', () => {
       const { pitch: _b, ...was } = s.vocalLine[i];
       expect(rest).toEqual(was);
     });
+  });
+
+  it('a section whose signature folds has its notes spelled in the same key', () => {
+    for (const [first, later] of [[0, -3], [0, 3], [2, 5], [-3, 4], [-6, 6]]) {
+      const scale = (['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const).map((step) => P(step, 4, keySignatureAlter(step, later)));
+      const whole = keyedScore(scale, first);
+      const src: ParsedScore = {
+        ...whole,
+        keySignatures: [...whole.keySignatures, { measureIndex: 1, signature: { fifths: later } }],
+        measures: [whole.measures[0], { ...whole.measures[1], keySignature: { fifths: later } }],
+        vocalLine: whole.vocalLine.map((e) => ({ ...e, measureIndex: 1 })),
+        graceNotes: scale.map((pitch, i) => ({ id: `n${i}~g1`, principalId: `n${i}`, pitch, base: 'eighth' as const })),
+      };
+      for (const stop of transpositionRulerStops({ fifths: first })) {
+        const out = engraveInKey(src, stop);
+        const signature = out.keySignatures[1].signature.fifths;
+        expect(out.measures[1].keySignature.fifths).toBe(signature);
+        for (const [i, e] of out.vocalLine.entries()) {
+          expect(out.graceNotes![i].pitch).toEqual(e.pitch);
+          expect(pitchToMidi(e.pitch!) - pitchToMidi(src.vocalLine[i].pitch!)).toBe(stop.semitones);
+          expect(e.pitch!.alter, `${first} to ${later}, ${JSON.stringify(stop)}`).toBe(keySignatureAlter(e.pitch!.step, signature));
+        }
+      }
+    }
   });
 
   it('a later key change moves by the same fifths and folds past seven accidentals', () => {

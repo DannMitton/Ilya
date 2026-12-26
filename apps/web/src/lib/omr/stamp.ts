@@ -48,9 +48,10 @@ export const PAGE_INK = 'ink@3';
 
 /**
  * How a bar that does not add up is settled before the reading is kept (`join-pages.ts`). `bars@1`: a metre change the piano's
- * staves show, a duplet by the mark over it, a sign read as a note, and a missed dot. A reading kept before it is read again once.
+ * staves show, a duplet by the mark over it, a sign read as a note, and a missed dot. `bars@2`: the key counts
+ * from bar 1 where the song opens with the piano alone (`opening-key.ts`). A reading kept before it is read again once.
  */
-export const BAR_READER = 'bars@1';
+export const BAR_READER = 'bars@2';
 
 /** What a kept reading is stamped with: the homr reader, the underlay reader, the page ink, and the bar reader together (`homr-web@V/model+underlay@N+ink@N+bars@N`). */
 export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`;

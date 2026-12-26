@@ -5,7 +5,7 @@
  */
 import { paperTone } from '../grey-page';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_INK_HEIGHT, DEFAULT_PAD_RATIO, closingKernel, skewAngle, frameRow, inkExtent, unframeBox, unframePoint } from './underlay-frame';
+import { DEFAULT_INK_HEIGHT, DEFAULT_PAD_RATIO, closingKernel, skewAngle, framePaleRow, frameRow, rowLevels, inkExtent, unframeBox, unframePoint } from './underlay-frame';
 import type { GreyBand } from './underlay-rows';
 
 function blank(width: number, height: number, paper = 255): GreyBand {
@@ -76,6 +76,15 @@ describe('frameRow, deskew', () => {
 		const black = slanted(tilt);
 		const pale = { ...black, data: (black.data as Uint8Array).map((g) => (g === 0 ? 160 : g)) };
 		expect(frameRow(pale, 30).transform).toEqual(frameRow(black, 30).transform);
+	});
+
+	it('takes a pale row at two levels, halfway to its ink first, and a black one at one', () => {
+		const black = slanted(tilt);
+		const pale = { ...black, data: (black.data as Uint8Array).map((g) => (g === 0 ? 160 : g)) };
+		expect(rowLevels(Uint8Array.from(black.data), 255)).toEqual([128]);
+		expect(rowLevels(Uint8Array.from(pale.data), 255)).toEqual([208, 195]);
+		expect(framePaleRow(black, 30)).toBeNull();
+		expect(framePaleRow(pale, 30)!.transform).toEqual(frameRow(black, 30).transform);
 	});
 
 	it('levels a line of glyphs tilted by 1.5 degrees, and reports the angle (positive counter-clockwise)', () => {

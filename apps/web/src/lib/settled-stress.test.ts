@@ -102,7 +102,7 @@ describe("the print's own accent", () => {
 	it('picks the reading of a homograph, and its meaning', () => {
 		const [castle, lock] = [read('за\u0301мок')[0], read('замо\u0301к')[0]];
 		expect([castle.stressIndex, lock.stressIndex]).toEqual([0, 1]);
-		expect(castle.gloss).not.toBe(lock.gloss);
+		expect([castle.gloss, lock.gloss]).toEqual(['castle', 'lock']);
 	});
 
 	it('says an е is not a ё', () => {

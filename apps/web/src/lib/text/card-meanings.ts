@@ -76,6 +76,8 @@ const cut = (a: string, b: string) => {
 	const [short, long] = a.length < b.length ? [a, b] : [b, a];
 	return !!short && long.toLowerCase().startsWith(short.toLowerCase()) && /^[^\p{L}]/u.test(long.slice(short.length));
 };
+/** The page's gloss holds a meaning this one lacks: "month, moon" beside "month". Each then has its own row, so the singer can print "month" alone. */
+const addsMeaning = (page: string, part: CardPart) => page.toLowerCase().startsWith(`${part.print!.toLowerCase()},`) && !part.text.toLowerCase().startsWith(page.toLowerCase());
 
 /**
  * One reading of the word: its full gloss, and its parts in order. The meaning the page opens on is always among them,
@@ -101,7 +103,7 @@ export function cardReading(word: CardWord, entry: DictionaryEntry, lang: GlossL
 		}
 	}
 	if (page.text) {
-		const opening = parts.find((p) => p.print !== undefined && same(p.print, page.text)) ?? parts.find((p) => p.print !== undefined && cut(p.print, page.text));
+		const opening = parts.find((p) => p.print !== undefined && same(p.print, page.text)) ?? parts.find((p) => p.print !== undefined && cut(p.print, page.text) && !addsMeaning(page.text, p));
 		const machine = page.machine ? { machine: true } : {};
 		if (opening) Object.assign(opening, { print: page.text, opening: true }, machine);
 		else parts.unshift({ text: page.text, print: page.text, opening: true, ...machine });

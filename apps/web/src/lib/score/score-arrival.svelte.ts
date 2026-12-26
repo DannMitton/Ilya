@@ -13,6 +13,10 @@
  * 7. a poem printed in the scan goes to Poem, once the words under the notes have theirs.
  *
  * AN UPLOAD NEVER DESTROYS PLACEMENTS. Only the singer does: by clearing them, or by answering that the new score replaces the whole song.
+ *
+ * WHAT A REPLACED SONG'S WORDS DO (Dann 2026-12-26). Where the old words match the new score's (`compareSongs`), it is the same song, perhaps a
+ * cleaner scan, and Lyrics and Poem stay. Where they do not, both go and the new score's words come in. Where the score has no words to compare,
+ * the singer is asked.
  */
 import type { ParseResult } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
@@ -23,6 +27,7 @@ import type { KeptReading } from '$lib/library/kept-reading';
 import { weighArrival } from '$lib/library/weigh-arrival';
 import { fillSlots } from '$lib/phrasing';
 import type { Questions } from '$lib/questions.svelte';
+import { compareSongs } from '$lib/text/same-song';
 import { sameWords } from '$lib/text/same-words';
 import { lyricsTakesPoem } from '$lib/text/witness-lines';
 import type { LineData } from '$lib/types';
@@ -51,6 +56,9 @@ export interface ArrivingScan {
 /** `restore`: the song's own score coming back from the library. It is no new arrival and is never questioned. */
 export type ArrivalOrigin = 'upload' | 'restore';
 
+/** Whether the new score replaces the song, and then what its old words do. */
+type Replacing = 'no' | 'keepWords' | 'clearWords';
+
 export interface ArrivalPage {
 	doc(): SongDocument;
 	language(): Language;
@@ -59,6 +67,10 @@ export interface ArrivalPage {
 	transcribeNow(): void;
 	setLyrics(text: string): void;
 	layInPoemLines(): void;
+	/** The song is replaced, so no Undo may bring its placements back over other music. */
+	forgetUndo(): void;
+	/** Lyrics, Poem, and the title go: another song takes their place. */
+	clearWords(): void;
 	/** Words came with a file: INPUT shows Lyrics, and the poem library may know their poem. */
 	wordsArrived(text: string): void;
 	/** A poem was printed in the scan. */
@@ -117,10 +129,10 @@ export class ScoreArrival {
 		};
 		if (leftHome()) return;
 		this.#page.transcribeNow();
-		const attach = async (replaceSong = false): Promise<void> => void (await this.#attach(score, file, origin, scan, replaceSong, leftHome));
+		const attach = async (replacing: Replacing = 'no'): Promise<void> => void (await this.#attach(score, file, origin, scan, replacing, leftHome));
 		if (origin === 'restore') return attach();
 
-		const { incoming, decision } = await weighArrival(score.result.score.vocalLine, this.#wordsOf(score).vocalLine, home);
+		const { incoming, decision } = await weighArrival(score.result.score.vocalLine, this.#wordsOf(score).vocalLine, home, home.source !== null && this.#otherWords(score));
 		if (leftHome()) return;
 		const language = this.#page.language();
 		// A song with no score yet: the library may know this music already. Nothing changes until the singer answers.
@@ -135,14 +147,7 @@ export class ScoreArrival {
 				return;
 			}
 		}
-		if (decision === 'ask') {
-			void this.#questions.ask(t('replace.title', language), t('replace.body', language), [
-				{ label: t('replace.replace', language), destructive: true, run: () => void attach(true) },
-				{ label: t('binder.exportFirst', language), run: () => this.#page.exportSong(), keepOpen: true },
-				{ label: t('replace.keep', language) },
-			]);
-			return;
-		}
+		if (decision === 'ask') return this.#askToReplace(score, attach);
 		return attach();
 	}
 
@@ -157,7 +162,7 @@ export class ScoreArrival {
 		if (!read?.score.chorus || !was || doc.keepChorus === keep) return;
 		this.#page.transcribeNow();
 		doc.keepChorus = keep;
-		const again = await this.#attach(read.score, read.file, 'restore', undefined, false, () => this.#page.doc() !== doc, was);
+		const again = await this.#attach(read.score, read.file, 'restore', undefined, 'no', () => this.#page.doc() !== doc, was);
 		if (this.#page.doc() !== doc || !this.score) return;
 		// The notes left out were the singer's choice, and no notice is due.
 		this.#seats.orphaned = 0;
@@ -180,18 +185,66 @@ export class ScoreArrival {
 		return [...chorusNotes(read)].some((id) => id in pairings);
 	}
 
+	/**
+	 * Whether the words say that the score is another song's. Lyrics, Poem, and the old score each speak for this song, so one that matches is
+	 * enough: a singer can set other words to the same music.
+	 */
+	#otherWords(score: IngestedScore): boolean {
+		const { inputText, publishedPoem } = this.#page.doc();
+		const incoming = wordLineText(wordLine(score.result.score));
+		const verdicts = [inputText, publishedPoem, this.score ? wordLineText(wordLine(this.score.result.score)) : ''].map((text) => compareSongs(text, incoming));
+		return verdicts.includes('different') && !verdicts.includes('same');
+	}
+
+	#askToReplace(score: IngestedScore, attach: (replacing: Replacing) => Promise<void>): void {
+		const language = this.#page.language();
+		const { inputText, publishedPoem } = this.#page.doc();
+		const hasWords = inputText.trim() !== '' || publishedPoem.trim() !== '';
+		const incoming = wordLineText(wordLine(score.result.score));
+		const wordless = incoming.trim() === '';
+		// Where Lyrics is empty, the song's words are the ones its old score lent.
+		const sung = inputText.trim() === '' && this.score ? wordLineText(wordLine(this.score.result.score)) : inputText;
+		const words: Replacing = [sung, publishedPoem].some((text) => compareSongs(text, incoming) === 'same') ? 'keepWords' : 'clearWords';
+		const replace = async (): Promise<void> => attach(!wordless ? words : hasWords ? await this.#askAboutWords() : 'keepWords');
+		void this.#questions.ask(t('replace.title', language), t(hasWords && !wordless && words === 'clearWords' ? 'replace.bodyWords' : 'replace.body', language), [
+			{ label: t('replace.replace', language), destructive: true, run: () => void replace() },
+			{ label: t('binder.exportFirst', language), run: () => this.#page.exportSong(), keepOpen: true },
+			{ label: t('replace.keep', language) },
+		]);
+	}
+
+	/** The new score has no words, so only the singer knows whether the old ones are its own. */
+	#askAboutWords(): Promise<Replacing> {
+		const language = this.#page.language();
+		return this.#questions.choose<Replacing>(
+			t('replace.words.title', language),
+			t('replace.words.body', language),
+			[
+				{ label: t('replace.words.clear', language), value: 'clearWords', destructive: true },
+				{ label: t('replace.words.keep', language), value: 'keepWords' },
+			],
+			'keepWords',
+		);
+	}
+
 	#wordsOf(score: IngestedScore) {
 		const doc = this.#page.doc();
 		return wordScoreFor(score.result.score, doc.inputText, doc.pairings);
 	}
 
 	/** `was`: the score the song showed until the singer chose otherwise about its chorus. Answers whether the words were set anew (`seatAgain`). */
-	async #attach(read: IngestedScore, file: File, origin: ArrivalOrigin, scan: ArrivingScan | undefined, replaceSong: boolean, leftHome: () => boolean, was?: ParseResult): Promise<boolean> {
+	async #attach(read: IngestedScore, file: File, origin: ArrivalOrigin, scan: ArrivingScan | undefined, replacing: Replacing, leftHome: () => boolean, was?: ParseResult): Promise<boolean> {
 		const doc = this.#page.doc();
 		const upload = origin === 'upload';
-		if (replaceSong) {
+		if (replacing !== 'no') {
 			doc.pairings = {};
-			doc.keepChorus = false;
+			// They are kept by a note's place in the old score, and would change whichever note of the new one stands there.
+			doc.corrections = {};
+			this.#page.forgetUndo();
+			if (replacing === 'clearWords') {
+				this.#page.clearWords();
+				doc.keepChorus = false;
+			}
 			this.#seats.describesCurrentText();
 		}
 		if (upload) {
@@ -240,6 +293,8 @@ export class ScoreArrival {
 		this.#seats.orphaned = reseated?.orphaned ?? merged.orphaned.length;
 		this.#seats.newlyLost = upload || Boolean(score.before);
 		if (upload) this.#page.arrived();
+		// Words that stayed are set where the new score prints them.
+		if (replacing === 'keepWords' && filled === '' && !noLyrics) this.#seats.seatKeptWords(score);
 		if (filled !== '' && !merged.proposed && Object.keys(merged.map).length === 0) this.#seats.seatWhenTranscribed(score, filled);
 		if (again) {
 			this.#page.layInPoemLines();

@@ -26,6 +26,7 @@
 	/* ── Typography ────────────────────────────────────────── */
 	--font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
 	--font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-bracket: 'Courier New', Courier, monospace; /* the brackets of [Ilya], in the header band and at the head of a page */
 	--font-mono: 'Menlo', 'Consolas', monospace;
 	--font-ipa: 'IPA Vowel Sans', sans-serif; /* the score's IPA row, and the IPA a singer reads back */
 	--font-ipa-label: 'IPA Vowel Sans', 'Source Sans 3', sans-serif; /* one vowel among words: on the chart, on a capture card */
@@ -232,14 +233,27 @@ body {
 }
 
 /* ── Focus ring (global) ─────────────────────────────────── */
-/* Sage green focus ring, 2px offset, replaces browser blue.
+/* Each section's own hue in its deep tone; sage where a section names none. 2px offset, replaces browser blue.
    Sage jewel, not sage (must-fix 6, 2026-12-14): sage #7D9D76 on the
    cream page is 2.85:1, short of WCAG 1.4.11's 3:1; sage jewel #45693C
    is 5.9:1, the welcome sheet's ring.              */
 
 :focus-visible {
-	outline: 2px solid var(--sage-jewel);
+	outline: 2px solid var(--focus-ring, var(--sage-jewel));
 	outline-offset: 2px;
+}
+
+#band-repertoire,
+#band-piece,
+.markup-paper-container,
+.loupe {
+	--focus-ring: var(--lavender-ink);
+}
+
+#band-scoreMarkup,
+.calibration-wizard,
+.insights-container {
+	--focus-ring: var(--rose-jewel);
 }
 
 /* Words for a screen reader only, drawn nowhere (the clitic arrow's meaning on a word). */

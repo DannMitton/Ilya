@@ -119,7 +119,7 @@
 	}
 
 	.sigil-bracket {
-		font-family: var(--font-mono);
+		font-family: var(--font-bracket);
 		font-size: var(--text-5);
 		color: var(--ink-on-jewel);
 		font-weight: 400;

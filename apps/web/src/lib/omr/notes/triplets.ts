@@ -198,7 +198,7 @@ const TRIPLET_RATIO: Ratio = { n: 3, m: 2 };
 const onMultipleOf = (time: Frac, span: Frac): boolean => (time.n * span.d) % (time.d * span.n) === 0;
 
 /** True where the metre is compound: its beats a multiple of three, six or more (6/8, 9/8, 12/8, 6/4). */
-export const compound = (metre: Metre): boolean => metre.beats % 3 === 0 && metre.beats >= 6;
+const compound = (metre: Metre): boolean => metre.beats % 3 === 0 && metre.beats >= 6;
 
 /**
  * The space m that n notes of a tuplet fill, where the page prints n alone.
