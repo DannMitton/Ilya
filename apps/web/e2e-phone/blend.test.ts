@@ -21,7 +21,7 @@ async function open(page: Page) {
 		};
 	});
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 }
 const moves = (page: Page) => page.evaluate(() => (window as unknown as { moves: number }).moves);
 

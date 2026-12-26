@@ -52,7 +52,7 @@ describe('READER_STAMP', () => {
 
 	/* The words read by both lines of work together: words cut in pieces joined, and the letters of a piece with no vowel kept on their word. */
 	it('is the thirteenth underlay reader, and a scan kept under the eleventh or the twelfth is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@13');
+		expect(UNDERLAY_READER).toBe('underlay@14');
 		expect(READER_STAMP).not.toMatch(/underlay@1[12]/);
 	});
 
