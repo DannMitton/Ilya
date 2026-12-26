@@ -242,9 +242,8 @@
 		line-height: 1;
 	}
 
-	/* The logo's own face, drawn nowhere else, so it has no token. */
 	.logo-bracket {
-		font-family: 'Courier New', Courier, monospace;
+		font-family: var(--font-bracket);
 	}
 
 	.logo-name {

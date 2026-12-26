@@ -55,7 +55,7 @@ export interface ClefReading {
 	basis: 'range' | 'voiceType';
 	/** Only where the song's clefs are read at different octaves: each bar's own. `shift` is then the one that is not 0. */
 	byBar?: (measureIndex: number) => number;
-	/** Only where the clefs differ in what they ask for or how they are read: the clef whose bars the octave is for. */
+	/** Where the clefs differ in what they ask for or how they are read, or where only the singer's choice of clef moves the notes: whose bars the octave is for. */
 	part?: OctavePart;
 }
 
@@ -142,14 +142,16 @@ function readingUnderOneClef(parsed: ParsedScore | null | undefined, range: Rang
 	// A clef the score draws in none of the three (a C clef) has only "as written" and the range's own rule.
 	if (reading === null || source === null) return reading === 'as-written' ? { shift: 0, suggestedShift, clef: null, shown, basis } : todays();
 	if (reading === 'as-written') return { shift: 0, suggestedShift, clef: source, shown, basis };
-	if (reading === 'ottava') return { shift: source === 'treble' ? -1 : 0, suggestedShift, clef: 'treble-8vb', shown, basis };
-	return { shift: source === 'treble' ? -1 : 0, suggestedShift, clef: 'bass', shown, basis };
+	const clef: RenderClef = reading === 'ottava' ? 'treble-8vb' : 'bass';
+	if (source !== 'treble') return { shift: 0, suggestedShift, clef, shown, basis };
+	// Nothing about the voice asks for the octave, so the note must say that the choice did it, never "for your range".
+	return { shift: -1, suggestedShift, clef, shown, basis, ...(suggestedShift === 0 ? { part: { clef: 'treble' as const, shift: -1 as const, why: 'choice' as const, drawn: clef } } : {}) };
 }
 
 export interface SingersReading extends ClefReading {
 	/** The score at the octave it is read at; `parsed` itself where nothing shifts it. */
 	printedReading: ParsedScore | null;
-	/** Row 47's quiet line, shown wherever a shift WOULD apply (Dann, 2026-10-08): which way, whether it is applied, and what asked for it. */
+	/** Row 47's quiet line, shown wherever a shift WOULD apply (Dann, 2026-10-08), or a chosen clef moves the notes: which way, whether it is applied, and what asked for it. */
 	octaveLine: { shift: -1 | 1; applied: boolean; basis: ClefReading['basis']; part?: OctavePart } | null;
 }
 
@@ -157,10 +159,11 @@ export interface SingersReading extends ClefReading {
 export function singersReading(parsed: ParsedScore | null, range: Range, reading: OctaveReading | null, voiceType?: string): SingersReading {
 	const clef = readingClef(parsed, range, reading, voiceType);
 	const { shift, suggestedShift, basis, byBar, part } = clef;
+	const way = suggestedShift || shift;
 	return {
 		...clef,
 		printedReading: parsed && shift !== 0 ? shiftVocalOctave(parsed, byBar ?? shift) : parsed,
-		octaveLine: suggestedShift === 0 ? null : { shift: suggestedShift < 0 ? -1 : 1, applied: shift !== 0, basis, ...(part ? { part } : {}) },
+		octaveLine: way === 0 ? null : { shift: way < 0 ? -1 : 1, applied: shift !== 0, basis, ...(part ? { part } : {}) },
 	};
 }
 

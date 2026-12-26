@@ -12,6 +12,7 @@
 import { decodeGreyPage } from '../grey-page';
 import { prepareLooks, prepareUnderlay } from './underlay-prepare';
 import type { Look } from './underlay-looks';
+import type { PaleRow } from './underlay-choose';
 import type { PageLayout, RowLayout } from './underlay-page';
 import type { StaffBoxLike } from '../staff-geometry';
 import { describeError } from './underlay-reader';
@@ -34,7 +35,7 @@ export interface LookRows {
 }
 
 export type UnderlayResponse =
-	| { id: number; ok: true; layout: PageLayout; rows: Blob[]; ms: number }
+	| { id: number; ok: true; layout: PageLayout; rows: Blob[]; pale: PaleRow<Blob>[]; ms: number }
 	| { id: number; ok: true; looks: LookRows[]; ms: number }
 	| { id: number; ok: false; error: string };
 
@@ -67,9 +68,10 @@ scope.onmessage = async (e) => {
 			scope.postMessage({ id, ok: true, looks, ms: performance.now() - t0 });
 			return;
 		}
-		const { layout, rows } = prepareUnderlay(grey, musicXml, staves);
+		const { layout, rows, pale } = prepareUnderlay(grey, musicXml, staves);
 		const blobs = await Promise.all(rows.map((r) => png(r.data, r.width, r.height)));
-		scope.postMessage({ id, ok: true, layout, rows: blobs, ms: performance.now() - t0 });
+		const again = await Promise.all(pale.map(async (p) => ({ ...p, row: await png(p.row.data, p.row.width, p.row.height) })));
+		scope.postMessage({ id, ok: true, layout, rows: blobs, pale: again, ms: performance.now() - t0 });
 	} catch (err) {
 		scope.postMessage({ id, ok: false, error: describeError(err) });
 	}

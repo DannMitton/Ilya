@@ -323,7 +323,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-print" class="run-in">Imprimer.</h4>
-							<p>Choisissez Imprimer sous la page, et la fenêtre d’impression de votre appareil s’ouvre, pour que vous puissiez imprimer sur papier ou enregistrer un PDF. Imprimer figure sous la page de TEXTE, de CHANT et d’APERÇUS. Pour garder un PDF sur votre téléphone, touchez IMPRIMER. Sur iPhone, touchez le bouton de partage dans les options d’impression, puis Enregistrer dans Fichiers. Sur Android, choisissez Enregistrer au format PDF comme imprimante.</p>
+							<p>Choisissez Imprimer sous la page, et la fenêtre d’impression de votre appareil s’ouvre, pour que vous puissiez imprimer sur papier ou enregistrer un PDF. Imprimer figure sous la page de TEXTE, de CHANT et d’APERÇUS. Pour garder un PDF sur votre téléphone, touchez IMPRIMER. Sur iPhone, touchez le bouton de partage dans les options d’impression, puis Enregistrer dans Fichiers. Sur Android, choisissez Enregistrer au format PDF comme imprimante. <em>Ilya</em> nomme chaque PDF d’après le chant et la page : les copies de tous vos élèves portent donc le même nom. Au moment d’enregistrer un PDF, veuillez y ajouter l’identifiant de l’élève.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
@@ -348,7 +348,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-replace-music" class="run-in">Remplacer la musique d’un chant.</h4>
-							<p>Lorsque vous importez une autre partition dans un chant et que certains de vos placements de syllabes n’y trouveraient aucune note, <em>Ilya</em> vous consulte avant de changer quoi que ce soit. Le remplacement emporte le chant entier : son titre, son fichier de partition et tous ses placements. <em>Ilya</em> ne peut pas l’annuler. Choisissez Exporter ce chant d’abord pour en garder une copie, afin de pouvoir retrouver votre travail; la question reste ouverte. Choisissez ensuite Remplacer ce chant pour repartir de la nouvelle partition, ou Conserver ce chant pour le laisser tel quel.</p>
+							<p>Lorsque vous importez une autre partition dans un chant et que certains de vos placements de syllabes n’y trouveraient aucune note, <em>Ilya</em> vous consulte avant de changer quoi que ce soit. Le remplacement emporte le chant entier : son titre, son fichier de partition et tous ses placements. Son POÈME et ses PAROLES disparaissent aussi, à moins qu’ils ne correspondent aux paroles de la nouvelle partition. <em>Ilya</em> ne peut pas l’annuler. Choisissez Exporter ce chant d’abord pour en garder une copie, afin de pouvoir retrouver votre travail; la question reste ouverte. Choisissez ensuite Remplacer ce chant pour repartir de la nouvelle partition, ou Conserver ce chant pour le laisser tel quel.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-read-a-banner" class="run-in">Lire une bannière.</h4>
@@ -1085,7 +1085,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-print" class="run-in">Print.</h4>
-							<p>Choose Print under the page, and your device’s print dialogue opens, so that you can print on paper or save a PDF. Print appears under the page on TEXT, MELODY, and INSIGHTS. To keep a PDF on your phone, tap PRINT. On iPhone, tap the share button in the print options, then Save to Files. On Android, choose Save as PDF as the printer.</p>
+							<p>Choose Print under the page, and your device’s print dialogue opens, so that you can print on paper or save a PDF. Print appears under the page on TEXT, MELODY, and INSIGHTS. To keep a PDF on your phone, tap PRINT. On iPhone, tap the share button in the print options, then Save to Files. On Android, choose Save as PDF as the printer. <em>Ilya</em> names each PDF after the song and the page, so every student’s copy of a song has the same name. When you save a PDF, please add the student’s identifier.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
@@ -1110,7 +1110,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-replace-music" class="run-in">Replace a song’s music.</h4>
-							<p>When you bring a different score into a song, and some of your syllable placements would have no note in it, <em>Ilya</em> asks before it changes anything. Replacing takes the whole song: its title, its score file, and every placement. <em>Ilya</em> cannot undo that. Choose Export this song first to keep a copy, so that you can return to your work; the question stays open. Then choose Replace this song to start again from the new score, or Keep this song to leave it as it is.</p>
+							<p>When you bring a different score into a song, and some of your syllable placements would have no note in it, <em>Ilya</em> asks before it changes anything. Replacing takes the whole song: its title, its score file, and every placement. Its POEM and LYRICS go too, unless they match the new score’s words. <em>Ilya</em> cannot undo that. Choose Export this song first to keep a copy, so that you can return to your work; the question stays open. Then choose Replace this song to start again from the new score, or Keep this song to leave it as it is.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-read-a-banner" class="run-in">Read a banner.</h4>

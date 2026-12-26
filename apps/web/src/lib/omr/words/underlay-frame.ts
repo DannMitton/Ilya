@@ -70,7 +70,8 @@
  *
  * Pure: typed arrays in, typed arrays out. No DOM, no canvas.
  */
-import { paperTone } from '../grey-page';
+import { paperTone, toneAt } from '../grey-page';
+import { INK_PERCENTILE } from './underlay-looks';
 import { INK_BELOW_PAPER, MIN_ROW, type GreyBand } from './underlay-rows';
 
 export interface FrameOptions {
@@ -81,6 +82,8 @@ export interface FrameOptions {
 	 * The padding in px is `Math.round(padRatio * inkHeight)`.
 	 */
 	padRatio?: number;
+	/** The grey the ink is darker than; absent, the crop's first level (`rowLevels`). */
+	ink?: number;
 }
 
 /** How a framed crop relates to the crop it came from. */
@@ -120,17 +123,20 @@ export const DEFAULT_PAD_RATIO = 0.5;
 /** Ink is darker than this grey. */
 export const INK_BELOW = 128;
 /**
- * The grey this crop's ink is darker than. On a pale print few or no pixels are under `INK_BELOW`, so the row was read crooked and at
- * its own size (N.204 k-D7): a crop where `INK_BELOW` finds under a tenth of what `cutRows` calls ink takes the rows' level.
+ * The grey this crop's ink is darker than: one level for a crop in black ink, and two for a pale one, to be read at both. On a pale print few or no
+ * pixels are under `INK_BELOW`, so the row was read crooked and at its own size (N.204 k-D7). A crop is pale where `INK_BELOW` finds under a tenth of
+ * what `cutRows` calls ink. Its first level stands halfway between its paper and its ink, as `INK_BELOW` does between white and black; its second is the
+ * rows' own, which also takes the soft edges of the letters. Neither reads every pale row best (Grechaninov op. 20 no. 4: the first read «взгля-домъ»
+ * and «сво-имъ», the second «тем-ни-цѣ»), so the dictionary chooses (`betterReading`, `underlay-choose.ts`).
  */
-export function inkLevel(data: Uint8Array, paper: number): number {
+export function rowLevels(data: Uint8Array, paper: number): readonly number[] {
 	let dark = 0;
 	let pale = 0;
 	for (const g of data) {
 		if (g < INK_BELOW) dark++;
 		if (g < paper - INK_BELOW_PAPER) pale++;
 	}
-	return dark * 10 < pale ? paper - INK_BELOW_PAPER : INK_BELOW;
+	return dark * 10 < pale ? [Math.round((paper + toneAt(data, INK_PERCENTILE)) / 2), paper - INK_BELOW_PAPER] : [INK_BELOW];
 }
 
 /** The sweep runs from minus to plus this many degrees. */
@@ -382,7 +388,7 @@ export function frameRow(crop: GreyBand, staffSpace: number, options: FrameOptio
 	const grey = Uint8Array.from(crop.data as ArrayLike<number>);
 	const paper = paperTone(grey);
 
-	const ink = inkLevel(grey, paper);
+	const ink = options.ink ?? rowLevels(grey, paper)[0];
 	const angle = skewAngle(grey, width, height, ink);
 	const level = rotateGrey(grey, width, height, angle, paper);
 	const closed = closeInk(level, width, height, closingKernel(staffSpace));
@@ -402,6 +408,13 @@ export function frameRow(crop: GreyBand, staffSpace: number, options: FrameOptio
 		crop: { width: scaled.width + 2 * pad, height: scaled.height + 2 * pad, data: framed, paper },
 		transform: { scale, pad, angle, width, height },
 	};
+}
+
+/** A pale crop framed at its second level (`rowLevels`), or null for a crop in black ink. */
+export function framePaleRow(crop: GreyBand, staffSpace: number): FramedRow | null {
+	const grey = Uint8Array.from(crop.data as ArrayLike<number>);
+	const [, ink] = rowLevels(grey, paperTone(grey));
+	return ink === undefined ? null : frameRow(crop, staffSpace, { ink });
 }
 
 /**

@@ -71,7 +71,7 @@ describe('READER_STAMP', () => {
 
 	/* Bars that did not add up are settled from the page, so a reading kept before it still holds the bars as homr misread them. */
 	it('carries the bar reader, and a reading kept before it is stale', () => {
-		expect(BAR_READER).toBe('bars@1');
+		expect(BAR_READER).toBe('bars@2');
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}`);
 	});
 });
