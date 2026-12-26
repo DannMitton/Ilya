@@ -39,9 +39,9 @@ describe('a song that opens with the piano alone', () => {
 		expect(keys(await joined(voice, [{ states: G + key(4), notes: sung('C') }, { notes: sung('C') }, { notes: sung('C') }]))).toEqual([[1, 1]]);
 	});
 
-	it('keeps a change of key the piano shows before the voice enters', async () => {
+	it('takes no change of key from the prelude, where a misread signature looks the same', async () => {
 		const piano = [{ states: G + key(2), notes: sung('D') }, { states: key(1), notes: sung('G') }, { notes: sung('G') }];
-		expect(keys(await joined([...OPENING, { states: G + key(1), notes: sung('G') }], piano))).toEqual([[1, 2], [2, 1]]);
+		expect(keys(await joined([...OPENING, { states: G + key(1), notes: sung('G') }], piano))).toEqual([[1, 1]]);
 	});
 
 	it('leaves a voice whose staff is printed from bar 1 as it is', async () => {

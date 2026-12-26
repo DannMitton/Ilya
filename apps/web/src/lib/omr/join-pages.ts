@@ -576,12 +576,7 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 		last = build(stated, ends);
 		metres?.log?.push(`bar ${found.bar + 1}: ${found.lab} stated: ${found.why}`);
 	}
-	// The part after the voice's is the piano's, where homr read as many bars in it.
-	const piano = pages.flatMap((p, i) => {
-		const its = partsOf(p)[1];
-		return parts[i].measures.map((_, n) => (its?.length === parts[i].measures.length ? its[n] : null));
-	});
-	const measures = nestSlurs(keyFromBarOne(last.measures, piano));
+	const measures = nestSlurs(keyFromBarOne(last.measures));
 	dropBarsAfterTheEnd(measures, parts.flatMap((part) => part.measures));
 	const scorePart = parts[0].scorePart;
 	const id = attr(scorePart, 'id') ?? 'P1';
