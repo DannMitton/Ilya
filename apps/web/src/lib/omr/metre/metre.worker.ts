@@ -2,7 +2,7 @@
  * The time-signature reader's Worker (QUEUE row 57): one page in, every window
  * of its voice staves read, off the page's thread.
  *
- * The network runs on WebAssembly here, about a third of a second a window
+ * The network runs on WebAssembly here, a third of a second or more for a window read in full, and a ninth of that where nothing stands
  * (run 2 of round 6: 8.6 to 33.8 seconds a song in the page's thread, which
  * the desk ruled must not block the page). The page image is decoded here
  * too. Each request is answered with the windows the join needs
