@@ -136,6 +136,26 @@ describe('repairMisreadVowels: certain, or nothing', () => {
 		expect(tokens.map((x) => x.text)).toEqual(['духъ', 'ус', '', 'та', '', 'лый', 'твой']);
 	});
 
+	describe('a capital «М» read as «И» (Tchaikovsky op. 38 no. 1): «Ино - го кро - ви» is «Много крови»', () => {
+		const words = (w: string) => ['иного', 'много', 'крови', 'мной', 'иной', 'мнѣ', 'мне', 'жаль'].includes(w);
+		const row = [t('Ино', 0), t('-', 10), t('го', 20), t('кро', 40), t('-', 50), t('ви,', 60)];
+		const texts = (tokens: typeof row, notes: number) => repairMisreadVowels(tokens, notes, words).tokens.map((x) => x.text);
+
+		it('is mended where the row has one vowel too many', () => expect(texts(row, 4)[0]).toBe('Мно'));
+		it('stays where the notes agree with it', () => expect(texts(row, 5)[0]).toBe('Ино'));
+		it('stays in a word that the print cut after its first vowel, or did not cut', () => {
+			expect(texts([t('И', 0), t('-', 5), t('но', 10), t('-', 15), t('го', 20), t('кро', 40), t('-', 50), t('ви,', 60)], 4)[0]).toBe('И');
+			expect(texts([t('Иной', 0), t('жаль', 20)], 2)[0]).toBe('Иной');
+		});
+		it('is mended in a word that is none as it was read', () => expect(texts([t('Инѣ', 0), t('жаль', 20)], 2)[0]).toBe('Мнѣ'));
+	});
+
+	it('never ends a word with the «и» that stands alone past a sustained vowel: «бы ― ло ― и» is no «былой»', () => {
+		const dash = (x: number) => ({ ...t('', x), longDash: true });
+		const { tokens } = repairMisreadVowels([t('что', 0), t('бы', 20), dash(30), t('ло', 40), dash(50), dash(55), t('"и', 60), t('про', 80)], 6, (w) => ['что', 'было', 'былой', 'про'].includes(w));
+		expect(tokens.map((x) => x.text)).toEqual(['что', 'бы', '', 'ло', '', '', '"и', 'про']);
+	});
+
 	it('leaves a long dash to the page, on either side of it', () => {
 		const dash = { ...t('', 20), longDash: true };
 		expect(repairMisreadVowels([t('встре', 0), dash, t('чал', 40)], 2, isWord).sewn).toEqual([]);

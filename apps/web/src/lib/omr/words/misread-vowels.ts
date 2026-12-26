@@ -293,6 +293,23 @@ function readings(tokens: readonly Token[], at: readonly At[], word: string, opt
 }
 
 /**
+ * A capital «М» read as «И» before «н»: «Ино - го» is «Много» (Tchaikovsky op. 38 no. 1). «Иного» is a word, so two things must agree. The row
+ * has one vowel too many, and the word as read is none, or is cut by a hyphen after a piece of two vowels: under notes the print writes «И-но-го».
+ */
+function capitalM(tokens: readonly Token[], excess: number, isWord: (word: string) => boolean): LetterRepair | null {
+	if (excess !== 1) return null;
+	for (const span of rowWordSpans(tokens)) {
+		const at = lettersAt(tokens, span.tokens);
+		if (at[0]?.shown !== 'И' || at[1]?.shown !== 'н' || !VOWEL_LETTER.test(at[2]?.c ?? '')) continue;
+		const from = at.map((l) => l.c).join('');
+		const cutLate = span.tokens.length > 1 && countVowelLetters(tokens[at[0].token].text) === 2;
+		const to = `м${from.slice(1)}`;
+		if ((cutLate || wordKnown(from, isWord) === false) && wordKnown(to, isWord) === true) return { from, to, token: at[0].token, char: at[0].char, letter: 'м' };
+	}
+	return null;
+}
+
+/**
  * The row's tokens with its misread vowels put right, and what was changed. `free` is the number of notes of the system that can begin a
  * syllable, one number for each way its slurs and extender lines can be read. The letters come back as they were where the row's vowels
  * agree with any of them. `sewn` is the words `sewHalves` made of two halves.
@@ -327,7 +344,8 @@ export function repairMisreadVowels(tokens: readonly Token[], free: number | rea
 			now = withLetter(now, repair);
 			repairs.push(repair);
 		});
-		// And of a word that wide hyphens cut: «ус ― та ― лыи» is «усталый» (Balakirev, Song of the Goldfish).
+		// And of a word that wide hyphens cut: «ус ― та ― лыи» is «усталый» (Balakirev, Song of the Goldfish). A letter that stands alone is a word of
+		// its own, past a line that sustains a vowel: «бы ― ло ― и» is «было и», and never «былой» (Arensky op. 44 no. 3).
 		const runs = runsOf(now);
 		runs.forEach((own, i) => {
 			if (spans.some((s) => s.tokens.length === own.length && s.tokens[0] === own[0]) || (i === 0 && startsMid) || (i === runs.length - 1 && endsMid)) return;
@@ -337,10 +355,16 @@ export function repairMisreadVowels(tokens: readonly Token[], free: number | rea
 			const found = misreadEnding(word, isWord);
 			if (!found) return;
 			const l = at[found.index];
+			if (lettersOf(now[l.token].text).length === 1) return;
 			const repair: LetterRepair = { from: word, to: found.to, token: l.token, char: l.char, letter: found.letter };
 			now = withLetter(now, repair);
 			repairs.push(repair);
 		});
+	}
+	const opening = capitalM(now, excessNow(), isWord);
+	if (opening) {
+		now = withLetter(now, opening);
+		repairs.push(opening);
 	}
 	const excessAtFirst = excessNow();
 	if (excessAtFirst !== 0) {

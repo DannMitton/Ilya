@@ -29,6 +29,14 @@ describe('joinGaps', () => {
 		expect(sewWords(joinGaps(seats('на', 'лу', '?', 'гу,'), held).seats).map((w) => w.syllables.map((s) => s.text).join(''))).toEqual(['на', 'лу', 'гу,']);
 	});
 
+	it('takes a question mark for the hyphen only after letters that are no word: «Э? то» is «Это»', () => {
+		const held = (w: string) => ['это', 'то', 'чего', 'я', 'чегоя', 'за', 'заря'].includes(w.toLowerCase());
+		const read = (...texts: string[]) => sewWords(joinGaps(seats(...texts), held).seats).map((w) => w.syllables.map((s) => s.text).join(''));
+		expect(read('Э?', 'то')).toEqual(['Это']);
+		expect(read('за?', 'ря')).toEqual(['за?', 'ря']);
+		expect(read('Э?', 'То')).toEqual(['Э?', 'То']);
+	});
+
 	it('takes a period between two of them for the hyphen, alone, at an end, or at a start', () => {
 		expect(words('дай', '.', 'те')).toEqual(['дайте']);
 		expect(words('пес.', 'ня')).toEqual(['песня']);
