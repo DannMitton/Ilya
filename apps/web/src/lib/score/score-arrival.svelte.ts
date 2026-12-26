@@ -187,6 +187,8 @@ export class ScoreArrival {
 		const upload = origin === 'upload';
 		if (replacing !== 'no') {
 			doc.pairings = {};
+			// They are kept by a note's place in the old score, and would change whichever note of the new one stands there.
+			doc.corrections = {};
 			this.#page.forgetUndo();
 			if (replacing === 'clearWords') this.#page.clearWords();
 			this.#seats.describesCurrentText();

@@ -201,6 +201,19 @@ describe('the old words, when a new score replaces the song', () => {
 		expect([page.doc.inputText, ...seated()]).toEqual(before);
 		expect(arrival.score).toBe(sunless.score);
 	});
+
+	it.each([
+		['another song', () => other],
+		['another copy of the song', () => shifted],
+	])('takes the old score’s corrections with it: %s', async (_, next) => {
+		const ids = new Set(next().score.result.score.vocalLine.map((ev) => ev.id));
+		const shared = sunless.score.result.score.vocalLine.find((ev) => ev.type === 'note' && ids.has(ev.id))!.id;
+		const { page, questions, replaced } = await replacing(next(), ({ page }) => (page.doc.corrections = { [shared]: { deleted: true } }));
+		expect(page.doc.corrections).toHaveProperty(shared);
+		press(questions, 0);
+		await replaced();
+		expect(page.doc.corrections).toEqual({});
+	});
 });
 
 describe('the syllables follow the words', () => {
