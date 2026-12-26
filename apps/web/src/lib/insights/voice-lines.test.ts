@@ -293,6 +293,9 @@ describe('the words', () => {
 		expect(p.notes.map((n) => n.item)).toEqual(['voicedOnset']);
 		expect(p.hidden).toBe(1);
 	});
+	it("take no slot of the comments' budget, so no comment gives way to them", () => {
+		expect(page([{ item: 'mezzoClimb', phrases: 2 }], 'en').budgetSlots).toBe(0);
+	});
 	it('no line invites a singer to lengthen a consonant (Dann, 2026-12-26)', () => {
 		for (const [key] of RULED) {
 			expect(t(key, 'en')).not.toMatch(/length|longer|double|hold/i);

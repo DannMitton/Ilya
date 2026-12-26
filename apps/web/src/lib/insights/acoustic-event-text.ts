@@ -45,7 +45,11 @@ export interface EventPage {
 	joins: Map<string, Run[]>;
 	/** Notes a Q6 topic hid. */
 	hidden: number;
-	/** The notes of items 5 to 9 that print on their own: each takes a slot of the comments' budget (DESK, answer 5b). */
+	/**
+	 * The notes of items 5 to 9 that print on their own: each takes a slot of the comments' budget (DESK, answer 5b).
+	 * The lines of `voice-lines.ts` take none (DESK): they add to the page, and no comment a singer reads today moves
+	 * under "more" to make room for them.
+	 */
 	budgetSlots: number;
 	/**
 	 * The notes the whoop and colour notes name, when they print (both say the pitch meets the vowel's first resonance):
@@ -275,7 +279,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 		const ids = new Set(ringedPlaces.flatMap((p) => p.heads.map((h) => h.f.note.eventId)));
 		ringed = { ids, ...(ids.size === 1 ? { one: { vowel: ringedPlaces[0].vowels[0], bar: barsOf(ringedPlaces, i).labels[0] } } : {}) };
 	}
-	const budgetSlots = notes.filter((n) => n.item !== 'whoop').length;
+	const budgetSlots = notes.filter((n) => n.item !== 'whoop' && !(n.item in VOICE_LINE_TOPIC)).length;
 	return { notes, joins, hidden, budgetSlots, ...(ringed ? { ringed } : {}) };
 }
 
