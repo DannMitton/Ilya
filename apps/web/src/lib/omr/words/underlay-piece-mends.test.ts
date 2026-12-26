@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joinSpacedLetters, mendPieces, mendVowelless } from './underlay-piece-mends';
+import { joinSpacedLetters, mendPieces, mendVowelless, mendYatAndHardSign } from './underlay-piece-mends';
 import type { Token } from './underlay-seat';
 
 const words = new Set('зеленые его егозе уклоны фиалки фиал тебя себя огонь книги дни ба те бой покой покои тростнику трости'.split(' '));
@@ -47,7 +47,7 @@ describe('mendPieces: a word read whole', () => {
 });
 
 describe('mendVowelless: a syllable that came back with no vowel', () => {
-	const mended = (...texts: string[]) => mendVowelless(row(...texts), (w) => w === 'роковой');
+	const mended = (...texts: string[]) => mendVowelless(row(...texts), (w) => ['роковой', 'огонь'].includes(w));
 
 	it('reads «ѳ» as «е», and «н» after a consonant as «и», in the letters\u2019 boxes too', () => {
 		expect(mended('лѳй', 'ѳшь', 'лн,', 'Нн', 'внль').map((t) => t.text)).toEqual(['лей', 'ешь', 'ли,', 'Ни', 'виль']);
@@ -65,6 +65,18 @@ describe('mendVowelless: a syllable that came back with no vowel', () => {
 
 	it('reads «ѳ» as «о» where only that makes the word', () => {
 		expect(mended('ро', '-', 'кѳ', '-', 'вой').map((t) => t.text)).toEqual(['ро', '-', 'ко', '-', 'вой']);
+	});
+
+	it('asks for the word past a wide hyphen: «ѳ — гонь» is «огонь» (Glazunov op. 27 no. 2)', () => {
+		const wide = row('ритъ', '', 'ѳ', '', 'гонь').map((t) => (t.text === '' ? { ...t, longDash: true } : t));
+		expect(mendVowelless(wide, (w) => w === 'огонь').map((t) => t.text)).toEqual(['ритъ', '', 'о', '', 'гонь']);
+	});
+});
+
+describe('mendYatAndHardSign: one letter written as «ѣ» and «ъ»', () => {
+	it('is «ъ» after another vowel, and «ѣ» where that makes the word or the only vowel', () => {
+		const read = (...texts: string[]) => mendYatAndHardSign(row(...texts), (w) => ['тебѣ', 'ритѣ'].includes(w)).map((t) => t.text);
+		expect(read('ритѣъ', 'тебѣъ,', 'гдѣъ', 'теръ')).toEqual(['ритъ', 'тебѣ,', 'гдѣ', 'теръ']);
 	});
 });
 

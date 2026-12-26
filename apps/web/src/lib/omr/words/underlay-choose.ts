@@ -59,13 +59,26 @@ export interface PaleRow<Row> {
 	transform: FrameTransform;
 }
 
-/** The letters of a row that stand in words the dictionary holds. */
-function knownLetters(row: RowLayout, read: readonly WordBox[], seams: Seams): number {
-	const known = rowWordSpans(pageTokens(row, read)).filter((w) => wordKnown(w.text, seams.isWord) === true);
-	return known.reduce((n, w) => n + (w.text.match(/\p{L}/gu)?.length ?? 0), 0);
+/**
+ * How well a row was read, in the order the measures are asked: its letters in dictionary words; those in words of the same row as whole as they can be
+ * (each word's letters squared, so «туда» is more than «ту» and «да»); and, below zero, its letters in words the dictionary lacks («Яя»).
+ */
+function readingScore(row: RowLayout, read: readonly WordBox[], seams: Seams): readonly [number, number, number] {
+	const score: [number, number, number] = [0, 0, 0];
+	for (const word of rowWordSpans(pageTokens(row, read))) {
+		const letters = word.text.match(/\p{L}/gu)?.length ?? 0;
+		const known = wordKnown(word.text, seams.isWord);
+		if (known === true) {
+			score[0] += letters;
+			score[1] += letters * letters;
+		} else if (known === false) score[2] -= letters;
+	}
+	return score;
 }
 
-/** A pale row read at both its levels: the reading with more letters in dictionary words, and the first where they are equal. */
+/** A pale row read at both its levels: the reading with the better `readingScore`, and the first where they are equal. */
 export function betterReading(first: { row: RowLayout; read: WordBox[] }, second: { row: RowLayout; read: WordBox[] }, seams: Seams): { row: RowLayout; read: WordBox[] } {
-	return knownLetters(second.row, second.read, seams) > knownLetters(first.row, first.read, seams) ? second : first;
+	const [a, b] = [first, second].map((r) => readingScore(r.row, r.read, seams));
+	const at = a.findIndex((n, i) => n !== b[i]);
+	return at >= 0 && b[at] > a[at] ? second : first;
 }

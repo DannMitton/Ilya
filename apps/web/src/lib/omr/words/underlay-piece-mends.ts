@@ -20,6 +20,7 @@
 import type { Token } from './underlay-seat';
 import { rowWordSpans } from './underlay-tokens';
 import { wordKnown } from './underlay-language';
+import { runsOf } from './underlay-close-set';
 import { between } from './word-ends';
 import { VOWEL } from './underlay-units';
 
@@ -159,12 +160,20 @@ export function mendVowelless(tokens: readonly Token[], isWord: (word: string) =
 		return withLetter(token, at, fita ? 'е' : 'и');
 	});
 	if (changed.size === 0) return now;
-	for (const span of rowWordSpans(now)) {
-		const mine = span.tokens.filter((t) => changed.has(t));
-		if (mine.length !== 1 || wordKnown(span.text, isWord) === true) continue;
+	const spans = rowWordSpans(now).map((span) => span.tokens);
+	// A word goes on past a wide hyphen, which comes as a long dash: «ѳ — гонь» is «огонь» (Glazunov op. 27 no. 2). A line that sustains a vowel comes as
+	// one too, so the piece is asked for alone, and then with the piece after it.
+	const goesOn = runsOf(now);
+	spans.forEach((own, i) => {
+		const mine = own.filter((t) => changed.has(t));
+		if (mine.length !== 1) return;
+		const next = spans[i + 1];
+		const words = next && goesOn.some((run) => run.includes(own[0]) && run.includes(next[0])) ? [own, [...own, ...next]] : [own];
+		const read = (word: number[], put?: Token): boolean => wordKnown(word.map((t) => (put && t === mine[0] ? put : now[t]).text).join(''), isWord) === true;
+		if (words.some((word) => read(word))) return;
 		const withO = withLetter(now[mine[0]], changed.get(mine[0])!, 'о');
-		if (wordKnown(span.tokens.map((t) => (t === mine[0] ? withO : now[t]).text).join(''), isWord) === true) now[mine[0]] = withO;
-	}
+		if (words.some((word) => read(word, withO))) now[mine[0]] = withO;
+	});
 	return now;
 }
 
@@ -176,6 +185,24 @@ function withLetter(token: Token, at: number, letter: string): Token {
 	let seen = 0;
 	const syms = token.syms?.map((y) => (LETTER.test(y.c) && ++seen === nth ? { ...y, c: chars[at] } : y));
 	return { ...token, text: chars.join(''), ...(syms ? { syms } : {}) };
+}
+
+const YAT_AND_HARD_SIGN = /ѣъ(?=\P{L}*$)/iu;
+
+/**
+ * «ѣъ» at a word's end, which no Russian word has: the reader wrote one letter as both. Where the word is one without its «ъ» («гдѣъ»), or has no other
+ * vowel, the letter was «ѣ». Else it was «ъ»: «ритѣъ» is «ритъ», the end of «горитъ» (Glazunov op. 27 no. 2). The row's first word may have begun in
+ * the row before, so it is not asked for as a word: «Ритѣ» is a name.
+ */
+export function mendYatAndHardSign(tokens: readonly Token[], isWord: (word: string) => boolean): Token[] {
+	const first = tokens.findIndex((t) => LETTER.test(t.text));
+	return tokens.map((token, i) => {
+		const found = YAT_AND_HARD_SIGN.exec(token.text);
+		if (!found) return token;
+		const at = Array.from(token.text.slice(0, found.index)).length;
+		const isYat = !VOWEL.test(token.text.slice(0, found.index)) || (i !== first && wordKnown(token.text.slice(0, found.index + 1), isWord) === true);
+		return changed(token, isYat ? at + 1 : at, '');
+	});
 }
 
 /** The consonants that are also words, and so are not taken for a scrap of the syllable beside them (`underlay-splinters.ts`). */

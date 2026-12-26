@@ -70,6 +70,8 @@ describe('makeUnderlayReader', () => {
 		expect(await words('мнр', 'мир')).toEqual([[['мир', 0]], [['ты', 1]]]);
 		expect(await words('мир', 'мнр')).toEqual([[['мир', 0]], [['ты', 1]]]);
 		expect(await words('мар', 'мор')).toEqual([[['мар', 0]], [['ты', 1]]]);
+		// Of two that know as many letters, the one with fewer letters in no word: «Яя!» is worse than «я» (Grechaninov op. 20 no. 4).
+		expect(await words('Яя', 'я')).toEqual([[['я', 0]], [['ты', 1]]]);
 	});
 
 	it('says in the line which systems of the page took no words, and why', async () => {
