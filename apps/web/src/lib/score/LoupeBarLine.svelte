@@ -1,8 +1,6 @@
 <script lang="ts">
-	/* THE BAR LINE'S CONTENT (lane A step 4). On a scan it is also the way back: a tap puts the print back where the aperture opens for this
-	   bar (`loupeAperture.recentreNow`), the answer to "she has dragged away". Elsewhere it is the plain text it always was. It sits inside
-	   `Loupe.svelte`'s own `<p class="loupe-tag">`, which keeps the line's type; the button takes it from there. Moved out of `Loupe.svelte`
-	   for the size ratchet (`scripts/ratchets.json`). */
+	/* The bar's line. On a scan it is also a button that puts the print back on this bar after she has dragged it away
+	   (`loupeAperture.recentreNow`). It sits inside the Loupe's `<p class="loupe-tag">`, whose type the button takes. */
 	import { loupeAperture } from '$lib/score/loupe-aperture.svelte';
 
 	interface Props {

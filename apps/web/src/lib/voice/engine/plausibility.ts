@@ -28,6 +28,7 @@
 
 import type { CalibratedFormant, Vowel } from './types';
 import { expectedF1 } from './derivations';
+import { isSung } from './sung';
 
 export type Plausibility = NonNullable<CalibratedFormant['plausibility']>;
 
@@ -136,8 +137,7 @@ const CEILING_RATIO = Math.pow(2, CEILING_MARGIN_SEMITONES / 12);
  * its placeholders, so its guard, its areas, and its placeholders come from
  * one staff, which the sheet names through `{borrowed}`. Before lane 106 it
  * routed to union here and to tenor-mezzo there. Safe for stored profiles:
- * the verdict is written at capture and read by nothing
- * (`resolve-values.ts`), and `outside.ts` reads `confidence` only. */
+ * the verdict is written at capture, and nothing reads a stored one. */
 export function bucketFor(voiceType?: string): VoiceTypeBucket {
 	const t = (voiceType ?? '').trim().toLowerCase();
 	if (t === 'soprano') return 'soprano';
@@ -148,7 +148,7 @@ export function bucketFor(voiceType?: string): VoiceTypeBucket {
 	return 'union';
 }
 
-export interface PlausibilityResult {
+interface PlausibilityResult {
 	plausibility: Plausibility;
 	/** Guarded window (margin applied), Hz; absent when `unchecked`. */
 	windowLow?: number;
@@ -185,13 +185,13 @@ export function applyMargins(coreLo: number, coreHi: number): { low: number; hig
 export function anchorF1sFor(profile: Partial<Record<Vowel, CalibratedFormant>>): Partial<Record<Vowel, number>> {
 	const anchorF1s: Partial<Record<Vowel, number>> = {};
 	for (const [g, f] of Object.entries(profile) as [Vowel, CalibratedFormant][]) {
-		if (f && f.reading !== 'estimated') anchorF1s[g] = f.f1;
+		if (isSung(f)) anchorF1s[g] = f.f1;
 	}
 	return anchorF1s;
 }
 
 /** The guard's window for a vowel: margin applied, Hz, unrounded, and where it came from. */
-export interface GuardWindow {
+interface GuardWindow {
 	low: number;
 	high: number;
 	anchorSource: 'bozeman' | 'anchors-derived';
@@ -279,7 +279,7 @@ export function checkPlausibility(
  * in semitones, and a session id for retrieving audio for manual audit.
  * Emission happens at the wizard boundary, which knows `rePromptShown`.
  */
-export interface PlausibilityEvent {
+interface PlausibilityEvent {
 	vowel: Vowel;
 	declaredVoiceType: string | null;
 	extractedFR1: number;
@@ -319,13 +319,11 @@ export function buildPlausibilityEvent(
 /**
  * The singer's "Keep my reading". The verdict stays; the flag records the
  * decision; the reading returns to what its confidence alone earns
- * (`analyze.ts`: low is Provisional, anything else Captured). Since lane 64 the
- * guard changes no status, so for a reading held as it was captured this
- * returns the status it already had; a reading stored before lane 64 that the
- * old guard demoted returns to what its confidence earns. Keep changes no
- * number: every sung reading counts (`sung.ts`). It records the singer's word
- * for the reading, which quiets the summary's note on an unstable reading
- * (`outside.ts`, lane 67). The field's name stays; it now means "kept".
+ * (`analyze.ts`: low is Provisional, anything else Captured), which matters for a
+ * reading stored before lane 64, when the guard could demote one. No number
+ * changes: every sung reading counts (`sung.ts`). No screen offers it now, since
+ * an unclear take is never stored (lane 162); the tests use it to make the kept
+ * readings that stored voices hold.
  */
 export function keepReading(f: CalibratedFormant): CalibratedFormant {
 	return { ...f, plausibilityOverride: true, reading: f.confidence === 'low' ? 'provisional' : 'captured' };

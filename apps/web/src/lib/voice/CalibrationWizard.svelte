@@ -1,114 +1,35 @@
 <script lang="ts">
 	/**
-	 * The guided-director calibration wizard, user-facing name "Your
-	 * Resonances" (the drawer's Voice surface).
+	 * The capture screens of VOICE: Welcome, the test fry, one vowel at a time, and the summary sheet. The saved voices are here too (`seam.ts`).
 	 *
-	 * Source of record: shane-calibration-wizard-spec_v1_2026-06-30.md,
-	 * reconciled between Claude and Kimi over two review rounds, recorded in
-	 * handover v27. This wraps the capture ritual (spec
-	 * v11 §3, §4, §6, §7, §8, §11) in four phases — Welcome, Readiness,
-	 * Capture, Profile summary — plus the skippable Voice
-	 * characteristics phase behind the summary (E.5 slice 3, Kimi's Q5
-	 * ruling, v39 §A.31). N.199 Step 8 (Dann 2026-11-14 21:03): the capture
-	 * phase is `VowelCapture.svelte` for every singer, one vowel at a time.
-	 * The wheel this paragraph once described is deleted. This wizard hands
-	 * the capture screen its opening (`opening`) and the guarded reading
-	 * (`commitReading`), and decides nothing about the take itself.
-	 *
-	 * Locked port order (spec v1 §2): (1) this wizard, built and clickable
-	 * end to end against StubCaptureSession, with the readiness phase as UI
-	 * and permission scaffolding only, its measurements mocked because the
-	 * stub cannot supply live audio; (2) the live CaptureSession, gated on
-	 * Dann's separate go; (3) polish (toast-threshold tuning, copy). Step
-	 * 2's capture side landed 2026-07-02: the capture screen runs
-	 * against LiveCaptureSession (engine/live.ts), so vowel captures are
-	 * real audio. Step 2's READINESS side landed 2026-08-04 (item 1.4a):
-	 * the quiet second and the throwaway fry are measured through the same
-	 * session, the two mocked `after()` timers that stood in for them are
-	 * gone, and the `readinessOutcome` test hook is retired with them. The
-	 * numbers themselves live in engine/readiness.ts, where vitest can
-	 * reach them; this component renders what that returns and decides
-	 * nothing numeric.
-	 *
-	 * Persistence (development plan Phase 2b) landed 2026-07-11 on Kimi's
-	 * gate, and widened the same session to multiple named voices
-	 * (Claude-Kimi-Dann consensus; see profileStore.ts and
-	 * ProfileSwitcher.svelte for the full consensus record). The switcher
-	 * heads the drawer; the active voice's readings hydrate this wizard,
-	 * saving on every change; first launch asks for a name before the
-	 * Welcome phase; Start over clears the active voice's readings only.
-	 *
-	 * Replaces the earlier placeholder shell (Ilya2006B fold-in).
+	 * What it decides is which screen shows and what is saved. The take is `VowelCapture.svelte`'s, the test fry's numbers are `engine/readiness.ts`'s, and
+	 * storage is `profileStore.ts`'s. The one session is made here, so the microphone opens once for the fry and the vowels together.
 	 */
 	import { onMount, untrack } from 'svelte';
-	import { spokenName } from '$lib/voice/vowel-names';
-	// N.199: the capture screen and the sheet on the summary, for every singer.
-	import { captureSessionFor } from '$lib/voice/chart/stub-switch';
-	import SummarySheet from '$lib/voice/chart/SummarySheet.svelte';
-	import { printVowelSheet } from '$lib/voice/chart/print-sheet';
-	import VowelCapture from '$lib/voice/VowelCapture.svelte';
-	import MicBefore from '$lib/voice/MicBefore.svelte';
-	import { addTake, type TakeRecord } from '$lib/voice/takes';
-	import { openTour, type Opening } from '$lib/voice/chart/opening';
-	import { landingFor, requestRefused, type CharacteristicField, type VoiceRequest, type VoiceSeam } from '$lib/voice/seam';
-	import TakeLine from '$lib/voice/TakeLine.svelte';
-	import type { TakePart } from '$lib/voice/take-line';
-	import { createVisit } from '$lib/voice/visit';
-	import { fryView } from '$lib/voice/readiness-view';
-	import { createReadinessLine } from '$lib/voice/readiness-line.svelte';
-	import { READINESS_CLICKS } from '$lib/voice/count-in';
+	import IlyaName from '$lib/components/IlyaName.svelte';
+	import Italics from '$lib/components/Italics.svelte';
 	import { t, type Language } from '$lib/i18n';
-	import VoiceTypeFirst from '$lib/voice/VoiceTypeFirst.svelte'; import Italics from '$lib/components/Italics.svelte'; import { ilyaItalic } from '$lib/italics';
-	import type { CaptureSession } from '$lib/voice/engine/session';
-	import type { ReadinessResult } from '$lib/voice/engine/readiness';
-	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
-		import { applyIghDivergence } from '$lib/voice/engine/divergence';
-	import { anchorF1sFor, checkPlausibility, buildPlausibilityEvent } from '$lib/voice/engine/plausibility';
-	import { isPersonal } from '$lib/voice/engine/sung';
-	import {
-		loadStore,
-		saveStore,
-		duplicateVoice, newVoiceId,
-		// N.73 S3: lifted out of this file so the drawer's voice anchor and
-		// this wizard cannot disagree about whether a voice is calibrated.
-		hasAnyReadings,
-		assignToVoice, touchVoice,
-		type VoiceTypeChoice,
-		type ProfileStore,
-		type StoredVoice,
-		type ReadinessRecord
-	} from '$lib/voice/profileStore';
-	import type {
-		Vowel,
-		CalibratedFormant,
-		VoiceCharacteristics
-	} from '$lib/voice/engine/types';
-
-	// ── Locked upstream (spec v1 §1, §2) ──────────────────────────────────────
-	// The seven default vowels, in the spec's fixed counterclockwise order.
-	// The other three are offered afterward from the summary and are not
-	// required to finish (spec v1 §2 Phase 2, "the remaining two default vowels
-	// and the optional three extend a bespoke profile but are not required").
-	//
-	// RENAMED 2026-08-04 on Dann's ruling, and the word mattered enough to move
-	// an identifier: **none of the ten vowels is optional.** All ten are
-	// necessary for sung Russian. Five are the floor the four derivations
-	// consume (`FLOOR_ANCHORS`, formerly in the deleted wheel); seven are what the tour asks;
-	// these three are simply the hardest for a new singer to produce on demand,
-	// so Ilya derives them as an assistance until the singer chooses to sing
-	// them. **`OPTIONAL_VOWELS` encoded a claim about importance that is false,
-	// and a singer reading the surface it fed would have inherited it.**
-	const DEFAULT_VOWELS: Vowel[] = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'];
-	const CHALLENGING_VOWELS: Vowel[] = ['ɨ', 'ɪ', 'ʌ'];
-	const ALL_VOWELS: Vowel[] = [...DEFAULT_VOWELS, ...CHALLENGING_VOWELS];
-	// The default-name base ("Voice 1", "Voice 2", …), Kimi's ruling:
-	// domain-appropriate, scales to variants and guests without special
-	// pleading. N.22: DEFAULT_NAME_BASE moved below the props destructure
-	// (declared there, see near `const T =`) so it can read
-	// calib.defaultVoiceName through T(), which needs `language`.
-
-	// The characteristics screen left the takeover (N.203 lane 61, Step 2): "Describe your voice" and "What INSIGHTS shares, and how" are stations in the pane.
-	type Phase = 'welcome' | 'readiness' | 'capture' | 'summary';
+	import { ilyaItalic } from '$lib/italics';
+	import { captureSessionFor } from './capture-session';
+	import { printVowelSheet } from './chart/print-sheet';
+	import VowelSpaceSheet from './chart/VowelSpaceSheet.svelte';
+	import { READINESS_CLICKS } from './count-in';
+	import type { CaptureSession } from './engine/session';
+	import { isPersonal } from './engine/sung';
+	import type { CalibratedFormant, Vowel } from './engine/types';
+	import MicBefore from './MicBefore.svelte';
+	import { hasAnyReadings } from './profileStore';
+	import type { ActiveVoice } from './active-voice';
+	import { landingFor, requestRefused, type VoiceRequest, type VoiceSeam, type WizardPhase } from './seam';
+	import TakeLine from './TakeLine.svelte';
+	import type { TakePart } from './take-line';
+	import { createTestFry } from './test-fry.svelte';
+	import { firstVowel } from './tour';
+	import { createVisit } from './visit';
+	import { createVoices } from './voices.svelte';
+	import VoiceTypeFirst from './VoiceTypeFirst.svelte';
+	import { spokenName } from './vowel-names';
+	import VowelCapture from './VowelCapture.svelte';
 
 	interface CalibrationWizardProps {
 		/**
@@ -116,54 +37,17 @@
 		 * this one). Defaults to the live session, so
 		 * the page shell needs no change; a harness can pass a
 		 * StubCaptureSession to drive the readiness and capture paths without a
-		 * microphone. This replaces the retired `readinessOutcome` hook, which
-		 * forced a mocked outcome the gate no longer produces.
+		 * microphone.
 		 */
 		session?: CaptureSession;
 		/**
-		 * Fires when the singer taps Finish on the summary, or Done on the characteristics
-		 * screen. The page passes it to close the takeover (N.203 lane 60). It writes
-		 * nothing: every reading is saved when it is captured (`commitReading`), and
-		 * `persist()` would move `calibratedAt`, the date INSIGHTS prints.
+		 * Fires when the singer taps Finish on the summary. The page passes it to close the takeover. It writes
+		 * nothing: every reading is saved when it is captured (`voices.commit`), and
+		 * saving again would move `calibratedAt`, the date INSIGHTS prints.
 		 */
 		onComplete?: (formants: Partial<Record<Vowel, CalibratedFormant>>) => void;
-		/**
-		 * Fires with the active voice's working profile and name whenever
-		 * either changes, including the paths a per-capture callback
-		 * cannot see: hydration on mount, voice switching,
-		 * creation, duplication, deletion, rename, and Start over. This is
-		 * the main pane's subscription — the Voice Profile envelope
-		 * (MarkupPane.svelte, handover v30 §C.1) mirrors the
-		 * workshop's readings through the page shell, so the gallery always
-		 * shows the voice the drawer is working on, and its TitleHeader
-		 * carries the voice's name (Dann's page-furniture ruling in review).
-		 * The name is undefined only before first-launch naming.
-		 */
-		onActiveProfileChange?: (
-			formants: Partial<Record<Vowel, CalibratedFormant>>,
-			voiceName: string | undefined,
-			characteristics: VoiceCharacteristics | undefined,
-			/**
-			 * The voice's `updatedAt`, ISO 8601. N.127 increment 1 prints it on
-			 * Insights' identity line, which closes N.19: written five times,
-			 * rendered nowhere (`memo-release-audit-b_r1_2026-08-24.md`).
-			 * Additive, so the other readers of this callback are unchanged.
-			 */
-			updatedAt?: string,
-			/** N.172: the voice's Insights intake answers. Additive, like `updatedAt`. */
-			intake?: IntakeAnswers,
-			/** Voice type slice A: the declared type, which Insights prints. Additive. */
-			voiceType?: VoiceTypeChoice
-		) => void;
-		/**
-		 * Q3 wizard collapse (Kimi's §A.28 ruling, 2026-07-13): counts
-		 * successful score renders on the Markup page — loaded, parsed,
-		 * AND rendered; a load failure never increments (the error belongs
-		 * `scoreRenders` AND `collapsed` ARE GONE, N.114b item 8. They were
-		 * this component's whole collapse mechanism and it has no collapse
-		 * any more; the takeover surface is the wizard's own, so a render on
-		 * the page behind it has nothing to ask of the ritual.
-		 */
+		/** Publishes the active voice whenever anything about it changes: a reading, another voice, a new name, Start over. */
+		onVoiceChange?: (voice: ActiveVoice) => void;
 		/**
 		 * Opens the Learn module's sung-[o] note (anchor learn-u3-note-o).
 		 * The sung-[o] précis ruling (Kimi 2026-07-11; copy Dann's, approved
@@ -172,7 +56,7 @@
 		 * no per-vowel framework (Dann gates each vowel individually, and
 		 * only [o] is ruled), and it is hidden mid-wizard: the glyph renders
 		 * on the summary surface only, never inside a capture ritual. The
-		 * return path is the Markup page itself; the wizard rehydrates to the
+		 * return path is the MELODY page itself; the wizard rehydrates to the
 		 * summary because the voice has readings.
 		 */
 		onOpenLearnNote?: () => void;
@@ -182,15 +66,15 @@
 		 * N.164: a parent's request to show a phase. Each new `n` lands the
 		 * wizard on `phase`, wherever it was, because the wizard stays mounted
 		 * while the takeover is stowed and a value read once at mount would
-		 * work only the first time. Absent, nothing changes. N.203 lane 60: the pane's doors send `record` or `summary`; lane 61: a link
+		 * work only the first time. Absent, nothing changes. The pane's doors send `record` or `summary`; a link
 		 * pressed over the takeover sends `leave` (`seam.ts`). A request carries `fromRest`.
 		 */
 		openRequest?: VoiceRequest | null;
-		/** N.203 lane 60: the voices, the active id, and the commands, published whole for the pane at rest (`seam.ts`). */
+		/** The voices, the active id, and the commands, published whole for the pane at rest (`seam.ts`). */
 		onSeamChange?: (seam: VoiceSeam) => void;
-		/** N.203 lane 61: a `leave` request that was not refused. The page leaves the takeover and opens what the link named. Not `onComplete`: Finish calls that too. */
+		/** A `leave` request that was not refused. The page leaves the takeover and opens what the link named. Not `onComplete`: Finish calls that too. */
 		onLeave?: () => void;
-		/** N.203 lane 59: whether the takeover is showing. The wizard stays mounted while it is stowed (Back), so the microphone's visit follows this. */
+		/** Whether the takeover is showing. The wizard stays mounted while it is stowed (Back), so the microphone's visit follows this. */
 		takeoverVisible?: boolean;
 	}
 
@@ -200,7 +84,7 @@
 		// browser API; getUserMedia is requested only inside start() and startReadiness().
 		session: captureSession = captureSessionFor(),
 		onComplete,
-		onActiveProfileChange,
+		onVoiceChange,
 		onOpenLearnNote,
 		language,
 		openRequest = null,
@@ -210,103 +94,24 @@
 	}: CalibrationWizardProps = $props();
 
 	// N.22: dictionary lookup, following ScoreUploader.svelte and
-	// MarkupPane.svelte's convention.
+	// MelodyPane.svelte's convention.
 	const T = (key: string) => t(key, language);
-	// Reactive, for names not yet created: a voice added while the page is in
-	// French should be offered as "Voix 3".
-	const DEFAULT_NAME_BASE = $derived(T('calib.defaultVoiceName'));
-	// NOT reactive, deliberately. `loadStore` runs once at construction and the
-	// name it falls back to is PERSISTED. A derived here would rename a voice
-	// the singer has already saved whenever they switch language, which is
-	// rewriting their own data underneath them.
-	// svelte-ignore state_referenced_locally
-	const INITIAL_NAME_BASE = t('calib.defaultVoiceName', language);
 
-	// ── The voice store (Phase 2b v2, multiple named voices, 2026-07-11) ─────
-	// One read at construction; a v1 single profile migrates transparently
-	// to become the first named voice. All mutations flow through the
-	// functions below and save the whole store, failure-silent.
-	let store = $state<ProfileStore>(loadStore(`${INITIAL_NAME_BASE} 1`));
-	let activeVoice = $derived(store.voices.find((v) => v.id === store.activeId));
-	let opening = $state<Opening>({ start: 'i' }); // where the new capture screen opens, and any list it walks
-	let voiceType = $derived(activeVoice?.voiceType); // Voice type slice A: the guard routes from the stored Tier 1 id.
-	// The smallest unused sequential default, so deletions never cause
-	// name collisions ("Voice 2" existing skips to "Voice 3").
-	let nextDefaultName = $derived.by(() => {
-		const names = new Set(store.voices.map((v) => v.name));
-		let n = store.voices.length + 1;
-		while (names.has(`${DEFAULT_NAME_BASE} ${n}`)) n += 1;
-		return `${DEFAULT_NAME_BASE} ${n}`;
+	/** The saved voices and the working readings (`voices.svelte.ts`). Another voice opens at the sheet if it has readings, else at Welcome. */
+	const voices = createVoices({
+		firstName: untrack(() => `${T('calib.defaultVoiceName')} 1`),
+		nameBase: () => T('calib.defaultVoiceName'),
+		onSwitch: (hasReadings) => resetFlow(hasReadings ? 'summary' : 'welcome')
 	});
+	const activeVoice = $derived(voices.active);
+	const voiceType = $derived(activeVoice?.voiceType);
+	const profile = $derived(voices.profile);
 
-	/**
-	 * The profile-level [ɨ] divergence pass, wired 2026-07-11 (it existed in
-	 * divergence.ts since the batch core landed but was called by nothing, so
-	 * a directly sampled [ɨ] skipped the check entirely — the standing
-	 * correctness gap). Engine spec §7, relocation Option A: a sampled [ɨ] is
-	 * checked against the expectation built from the singer's own [i] and
-	 * [u]. Since lane 64 the pass describes the divergence and never changes
-	 * the reading's status, which stays what its own evidence left it, a
-	 * missing or divergent [i] or [u] included (Dann 2026-11-13,
-	 * `docs/memory/PRODUCT.md:1269-1270`). Runs on every profile
-	 * mutation; a no-op unless a direct [ɨ] sample exists. The pass mutates,
-	 * so it runs on a clone, and the internal isDivergent flag is stripped:
-	 * the §9 boundary keeps that flag internal.
-	 *
-	 * The capture screen reads the profile this pass returns, so an [ɨ] is
-	 * drawn as the profile holds it.
-	 */
-	function withIghPass(
-		map: Partial<Record<Vowel, CalibratedFormant>>
-	): Partial<Record<Vowel, CalibratedFormant>> {
-		const igh = map['ɨ'];
-		if (!igh) return map;
-		const clone = { ...map, ɨ: { ...igh } };
-		applyIghDivergence(clone);
-		delete (clone['ɨ'] as { isDivergent?: boolean | null }).isDivergent;
-		return clone;
-	}
-
-	// ── The plausibility guard, wizard boundary (amendment LOCKED 2026-07-11) ─
-	// One session id per wizard mount, so the console evidence (ruled schema)
-	// can group a sitting's extractions for manual audit.
-	const guardSessionId =
-		typeof crypto !== 'undefined' && 'randomUUID' in crypto
-			? crypto.randomUUID()
-			: `s-${Date.now().toString(36)}`;
-	/**
-	 * Runs the vowel-aware fR1 window check on a just-captured reading and returns a clone carrying the verdict
-	 * as a description. It never changes the reading's status, which comes from its own evidence: the neighbourhood
-	 * "never demotes" (Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1270`). Before lane 64 an `implausible` Captured
-	 * reading became Provisional here; `plausibility` now stays beside it as information, and `confidence` is untouched
-	 * (orthogonal facts, Kimi's ruling). The guard sits at this boundary because the profile (the anchors) lives here,
-	 * as with withIghPass. The structured console event is emitted for EVERY extraction (ruled): the distance-to-edge
-	 * distribution of honest readings is the evidence base for any future margin tightening.
-	 */
-	function withPlausibility(vowel: Vowel, formant: CalibratedFormant): CalibratedFormant {
-		if (formant.source !== 'measured-user') return formant;
-		const res = checkPlausibility(formant.f1, vowel, voiceType, anchorF1sFor(profile));
-		const out: CalibratedFormant = { ...formant, plausibility: res.plausibility };
-		// No re-prompt is ever shown now (2026-09-30, `outside.ts`); the field stays in the ruled schema.
-		const rePromptShown = false;
-		console.info(
-			'[voice] plausibility',
-			JSON.stringify(buildPlausibilityEvent(vowel, formant.f1, res, rePromptShown, guardSessionId, voiceType))
-		);
-		return out;
-	}
-
-	// Hydration: the active voice's readings become the working profile; a
-	// voice with readings reopens at the summary (the workshop, per Kimi's
-	// division of labour), a fresh one at Welcome. With no voices at all,
-	// the switcher renders the first-launch naming and the phases wait.
-	// svelte-ignore state_referenced_locally
-	const initialFormants = store.voices.find((v) => v.id === store.activeId)?.formants ?? {};
-	let profile = $state<Partial<Record<Vowel, CalibratedFormant>>>({ ...initialFormants });
-	let phase = $state<Phase>(hasAnyReadings(initialFormants) ? 'summary' : 'welcome');
+	let startVowel = $state<Vowel>('i'); // where the capture screen opens
+	let phase = $state<WizardPhase>(hasAnyReadings(untrack(() => voices.profile)) ? 'summary' : 'welcome');
 
 	/* N.164: answer each new `openRequest` once. Refused only for a door asked for over the capture screen (`requestRefused`); a
-	   refused request is dropped. A `record` request meets a fresh capture screen: `captureKey` remounts it on the vowel `openTour` names. */
+	   refused request is dropped. A `record` request meets a fresh capture screen: `captureKey` remounts it on the vowel `firstVowel` names. */
 	let answeredRequest = 0;
 	let captureKey = $state(0);
 	$effect(() => {
@@ -317,158 +122,30 @@
 			if (requestRefused(phase, req)) return;
 			if (req.phase === 'leave') { onLeave?.(); return; }
 			const to = landingFor(req.phase, hasAnyReadings(profile));
-			if (to === 'capture') { opening = openTour(profile); captureKey += 1; }
+			if (to === 'capture') { startVowel = firstVowel(profile); captureKey += 1; }
 			resetFlow(to);
 		});
 	});
 
 	// The voice type is asked before the first vowel only if the voice had none on arrival (Dann, 2026-09-30 12:44).
 	let askTypeFirst = $state(false);
-	$effect(() => { if (phase === 'welcome' && store.activeId) askTypeFirst = !untrack(() => voiceType); });
+	$effect(() => { if (phase === 'welcome' && voices.store.activeId) askTypeFirst = !untrack(() => voiceType); });
 
-	// ── Q3 WIZARD COLLAPSE, GONE (N.114b item 8) ─────────────────────────────
-	// Two effects, `seenScoreRenders`, `pendingCollapse` and the compact label
-	// pair lived here. They collapsed the wizard to a one-line header on each
-	// fresh score render, deferring mid-capture so the ritual was never torn
-	// down (Kimi §A.28; Dann's deferral ruling, 2026-07-13). The takeover
-	// surface made the ceding pointless and Dann ruled the row away
-	// 2026-09-10. `calib.compact.vowelsSampled` is marked UNUSED in `i18n.ts`
-	// rather than deleted, the way this tree's retired strings are.
-
-	function persistStore() {
-		saveStore($state.snapshot(store) as ProfileStore);
-	}
-
-	// The six note pickers moved to `DescribeVoice.svelte` (N.203 lane 61, Step 1), which loads the notation font itself and writes through the seam.
-	const CHARACTERISTIC_FIELDS: CharacteristicField[] = [
-		'rangeLow',
-		'rangeHigh',
-		'tessituraLow',
-		'tessituraHigh',
-		'passaggioPrimary',
-		'passaggioSecondary'
-	];
-
-	/**
-	 * Write one characteristic into the active voice, saving on every
-	 * change like the formant path. Source is 'manual' — typed entry. The
-	 * template seam (Kimi's Q5): a fach-preset pre-fill is this same write
-	 * with source 'declared-template', BLOCKED on §A.34's citation-grade
-	 * values; no visible affordance renders until they arrive (a greyed
-	 * control would advertise what cannot be delivered). Clearing the last
-	 * field removes the object entirely, so a fully cleared phase reads as
-	 * skipped and analyzeScore's per-dimension defaults apply cleanly.
-	 */
-	function setCharacteristic(field: CharacteristicField, p: Pitch | undefined) {
-		const v = store.voices.find((x) => x.id === store.activeId);
-		if (!v) return;
-		const next: VoiceCharacteristics = {
-			...(v.characteristics ?? { source: 'manual' }),
-			source: 'manual'
-		};
-		if (p) next[field] = p;
-		else delete next[field];
-		v.characteristics = CHARACTERISTIC_FIELDS.some((f) => !!next[f]) ? next : undefined;
-		touchVoice(v);
-		persistStore();
-	}
-
-	/** N.172 and voice type slice A: the singer's own answers save on every change, like the characteristics. */
-	function setOwn(patch: Parameters<typeof assignToVoice>[1]) {
-		const v = store.voices.find((x) => x.id === store.activeId);
-		if (v) { assignToVoice(v, patch); persistStore(); }
-	}
-
-	/** Write the working profile into the active voice and save (failure-silent). */
-	function persist() {
-		const v = store.voices.find((x) => x.id === store.activeId);
-		if (!v) return;
-		// LANE 162 (Dann 2026-12-16 05:16 UTC): an unfinished intake is not saved. Below seven core vowels the working profile stays in this visit
-		// only, unless the voice already holds a complete profile (a re-take then replaces one reading of it) or the singer is clearing it.
-		const working = $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>;
-		if (!isPersonal(working) && isPersonal(v.formants ?? {}) === false && Object.keys(working).length > 0) return;
-		v.formants = $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>;
-		v.updatedAt = v.calibratedAt = new Date().toISOString();
-		persistStore();
-	}
-
-	// ── Voice management (consensus, 2026-07-11) ─────────────────────────────
-	/** Interrupt everything transient and land on the given phase. */
-	function resetFlow(to: Phase) {
-		// A readiness run holds the microphone, so leaving the phase must
-		// release it. A capture in flight is the capture screen's: it ends the
-		// take when it unmounts (`ritual.destroy()`).
-		if (phase === 'readiness') captureSession.cancel();
-		readinessResult = undefined;
-		readinessStep = 'before';
-		clearReadinessTimers(0);
-		clearAllTimers();
+	/** Interrupt everything transient and show a phase. A take in progress is the capture screen's: it ends when that screen unmounts. */
+	function resetFlow(to: WizardPhase) {
+		if (phase === 'readiness') captureSession.cancel(); // a test fry holds the microphone
+		fry.reset();
 		confirmingReset = false;
-		toastVisible = false;
 		phase = to;
 	}
 
-	function createVoice(name: string) {
-		const now = new Date().toISOString();
-		addVoice({ id: newVoiceId(), name, createdAt: now, updatedAt: now, formants: {} });
-	}
-
-	function addVoice(v: StoredVoice) {
-		store.voices.push(v);
-		store.activeId = v.id;
-		profile = { ...v.formants };
-		resetFlow(hasAnyReadings(profile) ? 'summary' : 'welcome');
-		persistStore();
-	}
-
-	function duplicateActiveVoice(name: string) {
-		// A duplicate serves Dann's cases 2 and 3: a style variant you re-take
-		// a few vowels on, or a progress snapshot you leave alone.
-		const v = store.voices.find((x) => x.id === store.activeId);
-		if (v) addVoice(duplicateVoice($state.snapshot(v) as StoredVoice, name, $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>));
-	}
-
-	function selectVoice(id: string) {
-		if (id === store.activeId) return;
-		const v = store.voices.find((x) => x.id === id);
-		if (!v) return;
-		store.activeId = id;
-		profile = { ...v.formants };
-		resetFlow(hasAnyReadings(profile) ? 'summary' : 'welcome');
-		persistStore();
-	}
-
-	function renameActiveVoice(name: string) {
-		if (activeVoice) { activeVoice.name = name; persistStore(); }
-	}
-
-	function deleteActiveVoice() {
-		// Only reachable when more than one voice exists (the switcher hides
-		// Delete when solo; Start over covers the solo case).
-		if (store.voices.length <= 1) return;
-		const idx = store.voices.findIndex((v) => v.id === store.activeId);
-		if (idx === -1) return;
-		store.voices.splice(idx, 1);
-		const next = store.voices[0];
-		store.activeId = next.id;
-		profile = { ...next.formants };
-		resetFlow(hasAnyReadings(profile) ? 'summary' : 'welcome');
-		persistStore();
-	}
-
-	// ── Phase 1, the test fry (N.203 lane 60 Step 4; Dann 2026-11-16 00:31 to 00:35) ─────────────────────────────────────────────────────
-	// Before: what is coming, and Start. Nothing listens until Start. The run is `TakeLine` with three parts, Quiet, Breathe, Fry (weights 1, 2, 3),
-	// driven from `readiness-line.svelte.ts`'s clock: the line owns none. Quiet has no fixed length: it lasts until the engine's `onQuiet` (on a first run that
-	// includes the permission prompt): since lane 170 it fills toward 90 % and then `holds`. Breathe (`READINESS_PREP_MS`, 3.0 s, three clicks and three dots) and Fry (`READINESS_CAPTURE_MS`) are `readiness-line.svelte.ts`'s clock, which `engine/readiness.ts`
-	// and the engine read too. The verdict is `readiness-view.ts`: accepted only when the fry was heard AND the detector accepted it; a refusal offers
-	// Try again and Continue, and the gate never blocks. 'unmeasured' is now only "no microphone".
-	let readinessStep = $state<'before' | 'quiet' | 'breathe' | 'fry' | 'done' | 'unmeasured' | 'refused'>('before');
-	/** The accepted run's result (the room toast and the marginal line read it). Never set for a refusal, so a rustle's room is not a finding. */
-	let readinessResult = $state<ReadinessResult | undefined>(undefined);
-	let fryMarginal = $state(false);
-	/** The line's clock (lane 170, `readiness-line.svelte.ts`): 0 to 1 within the current part, the dots on Breathe, the clicks. Never a measurement. */
-	const fryLine = createReadinessLine();
-	$effect(() => () => fryLine.destroy());
+	// ── The test fry (`test-fry.svelte.ts`), drawn as one `TakeLine` in three parts: Quiet, Breathe, Fry ──────────
+	const fry = createTestFry({
+		session: untrack(() => captureSession),
+		atStart: () => visit.resume(),
+		record: (r) => voices.recordReadiness(r)
+	});
+	$effect(() => () => fry.destroy());
 	let reducedMotion = $state(false);
 	onMount(() => {
 		const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -477,44 +154,33 @@
 		mq.addEventListener('change', change);
 		return () => mq.removeEventListener('change', change);
 	});
-	const fryRunning = $derived(readinessStep === 'quiet' || readinessStep === 'breathe' || readinessStep === 'fry');
 	const fryParts = $derived<TakePart[]>([
 		{ id: 'quiet', label: T('calib.readiness.partQuiet'), weight: 1 },
 		{ id: 'breathe', label: T('capture.part.breathe'), weight: 2 },
 		{ id: 'fry', label: T('capture.part.fry'), weight: 3 }
 	]);
-	const fryCue = $derived(readinessStep === 'quiet' ? T('calib.readiness.quiet') : readinessStep === 'breathe' ? T('calib.readiness.countIn') : T('calib.readiness.captureLede'));
-	const fryBeats = $derived(readinessStep === 'breathe' ? { part: 'breathe', count: READINESS_CLICKS, lit: fryLine.beatsLit } : undefined);
-	let snrMarginal = $derived(readinessResult?.room.lively ?? false);
-
-	const clearReadinessTimers = (at?: number) => fryLine.stop(at);
-	/** Back to the "before" screen with nothing kept: the takeover left, the page hidden, or the voice changed during a run. */
-	function fryToBefore() {
-		if (!fryRunning) return;
-		captureSession.cancel();
-		clearReadinessTimers(0);
-		readinessStep = 'before';
-	}
-	$effect(() => { if (!takeoverVisible) untrack(fryToBefore); });
+	const fryCue = $derived(fry.step === 'quiet' ? T('calib.readiness.quiet') : fry.step === 'breathe' ? T('calib.readiness.countIn') : T('calib.readiness.captureLede'));
+	const fryBeats = $derived(fry.step === 'breathe' ? { part: 'breathe', count: READINESS_CLICKS, lit: fry.line.beatsLit } : undefined);
+	$effect(() => { if (!takeoverVisible) untrack(fry.leave); });
 	onMount(() => {
-		const hide = () => { if (document.visibilityState === 'hidden') fryToBefore(); };
+		const hide = () => { if (document.visibilityState === 'hidden') fry.leave(); };
 		document.addEventListener('visibilitychange', hide);
 		return () => document.removeEventListener('visibilitychange', hide);
 	});
 
-	// ONE visit spans the test fry and the capture screen (the brief's Step 4 item 4; lane 59's `visit.ts`), so Chrome on iOS announces the microphone once on a first
+	// ONE visit spans the test fry and the capture screen (`visit.ts`), so Chrome on iOS announces the microphone once on a first
 	// journey. There is no second helper: the capture screen is handed this one (`visit` and `onVisitHooks`), and a `captureKey` remount does not close it.
 	let visitHooks: { endTake(): void; closeTicks(): void } | null = null;
 	const visit = createVisit({
 		session: untrack(() => captureSession),
 		endTake: () => { if (phase === 'readiness') captureSession.cancel(); visitHooks?.endTake(); },
 		closeTicks: () => visitHooks?.closeTicks(),
-		wanted: () => takeoverVisible && ((phase === 'readiness' && readinessStep !== 'before') || phase === 'capture')
+		wanted: () => takeoverVisible && ((phase === 'readiness' && fry.step !== 'before') || phase === 'capture')
 	});
 	$effect(() => visit.sync());
 	$effect(() => () => visit.destroy());
 
-	// The resonance roster is GONE (N.203 lane 60, Step 5): the summary's one table is the sheet's (`chart/VowelSpaceSheet.svelte`), with the roster's marks in it. The
+	// The summary's one table is the sheet's (`chart/VowelSpaceSheet.svelte`), with the roster's marks in it. The
 	// symbol convention (an italic f with an upright roman subscript R1 or R2, Titze et al. 2015, Table I; Dann 2026-07-10 and 2026-11-13) is `FrSym.svelte`'s.
 	let logAnnounce = $state('');
 
@@ -523,202 +189,86 @@
 	// never a verdict. It clears readings only; the voice keeps its name.
 	let confirmingReset = $state(false);
 
-	// The room-SNR toast (spec v1 §3): once per session, no modal, self-dismissing.
+	// The room notice (spec v1 §3): once per session, no modal, and it stands until the singer closes it (Dann 2026-12-26).
 	let toastVisible = $state(false);
 	let toastShown = false;
 
-	let timers: ReturnType<typeof setTimeout>[] = [];
-	function after(ms: number, fn: () => void): ReturnType<typeof setTimeout> {
-		// A fired timer prunes itself from the list (Kimi's review polish),
-		// so repeated phase entries never accumulate stale ids.
-		const t = setTimeout(() => {
-			timers = timers.filter((x) => x !== t);
-			fn();
-		}, ms);
-		timers.push(t);
-		return t;
-	}
-	function clearAllTimers() {
-		for (const t of timers) clearTimeout(t);
-		timers = [];
-	}
-
-	/**
-	 * Write the readiness gate's finding into the active voice (item 1.4a,
-	 * "recorded in the profile's provenance"). Failure-silent, like persist():
-	 * a voice that cannot be found simply keeps no record, and an absent record
-	 * means "we do not know what the room was like", never "the room was fine".
-	 */
-	function recordReadiness(record: ReadinessRecord) {
-		const v = store.voices.find((x) => x.id === store.activeId);
-		if (!v) return;
-		v.readiness = record;
-		touchVoice(v);
-		persistStore();
-	}
-
-	// N.199 Step 5: a take's record, written as `recordReadiness` writes (not `persist()`, which moves the calibration date).
-	function recordTake(rec: TakeRecord) {
-		const v = store.voices.find((x) => x.id === store.activeId);
-		if (v) { addTake(v, rec); persistStore(); }
-	}
-
-	// ── Phase 0 → 1 ────────────────────────────────────────────────────────
-	/** Welcome's Begin: to the "before" screen. Nothing listens. */
+	/** Welcome's Begin: to the screen before the test fry. Nothing listens. */
 	function beginReadiness() {
+		fry.reset();
 		phase = 'readiness';
-		readinessStep = 'before';
-		readinessResult = undefined;
-		clearReadinessTimers(0);
-	}
-	function finishFry(run: Parameters<typeof fryView>[0]) {
-		const v = fryView(run, new Date().toISOString());
-		if (!v) return; // the singer leaving: nothing to say and nothing to record
-		clearReadinessTimers(v.kind === 'accepted' ? 1 : undefined);
-		recordReadiness(v.record);
-		if (v.kind === 'no-mic') readinessStep = 'unmeasured';
-		else if (v.kind === 'refused') readinessStep = 'refused';
-		else { readinessResult = run.result; fryMarginal = v.marginal; readinessStep = 'done'; }
-	}
-	/** Start, and Try again: the tap is the gesture (`visit.resume()` opens the visit, or resumes a suspended context, inside it). SNR needs a quiet reference and a fry is not quiet, so Quiet comes first (wizard spec v1 §2 Phase 1). */
-	function startFry() {
-		readinessResult = undefined;
-		fryMarginal = false;
-		readinessStep = 'quiet';
-		fryLine.quiet(); // inside the tap: the clicks' context, and Quiet's fill while Ilya listens to the room
-		visit.resume();
-		captureSession.startReadiness({
-			onQuiet: () => {
-				readinessStep = 'breathe'; // three clicks and three dots, then the fry on the fourth beat (lane 170)
-				fryLine.countIn(() => { readinessStep = 'fry'; });
-			},
-			onComplete: (result) => finishFry({ result }),
-			onError: (error) => finishFry({ error })
-		});
 	}
 
-	// ── Phase 1 → 2 ────────────────────────────────────────────────────────
+	/** On to the vowels, with the room notice if the test fry found the room lively. */
 	function beginCapture() {
-		opening = openTour(profile);
+		startVowel = firstVowel(profile);
 		phase = 'capture';
-		if (snrMarginal) maybeShowToast();
-	}
-
-	function maybeShowToast() {
-		if (toastShown) return;
+		if (!fry.roomLively || toastShown) return;
 		toastShown = true;
 		toastVisible = true;
-		after(5000, () => {
-			toastVisible = false;
-		});
-	}
-	function dismissToast() {
-		toastVisible = false;
 	}
 
-	// ── A reading, from the capture screen ──────────────────────────────────
-	// A reading into the profile (guard, [ɨ] pass, save, announcement): the capture screen's `onCaptured`.
-	function commitReading(vowel: Vowel, formant: CalibratedFormant): CalibratedFormant {
-		const checked = withPlausibility(vowel, formant);
-		profile = withIghPass({ ...profile, [vowel]: checked });
-		persist();
-		// The announcement uses the post-pass reading, as the profile holds it
-		// (the pass never changes a status, so it is the reading's own).
-		const effective = profile[vowel] ?? checked;
-		// The polite data delivery (Kimi, 2026-07-10): the number's first
-		// availability to non-visual users. Speakable name, never the raw glyph
-		// (§4.6 discipline).
-		logAnnounce = `${T('calib.log.addedPrefix')} ${spokenName(vowel, language)}, ${Math.round(effective.f1)} ${T('calib.log.hertz')}, ${readingLabel(effective.reading)}.`;
-		return effective;
+	/** The capture screen's reading: into the profile, and announced by the vowel's spoken name, never its bare symbol (§4.6). */
+	function commitReading(vowel: Vowel, formant: CalibratedFormant) {
+		const kept = voices.commit(vowel, formant);
+		const status = kept.reading === 'captured' ? T('calib.roster.reading.captured') : '';
+		logAnnounce = `${T('calib.log.addedPrefix')} ${spokenName(vowel, language)}, ${Math.round(kept.f1)} ${T('calib.log.hertz')}, ${status}.`;
 	}
 
 	/** The summary's way back to the ten vowels (sheet line 25): the next vowel Ilya's order has not got, or, with nothing recorded, Welcome. */
 	function backToTen() {
 		confirmingReset = false; // a Start over left half-answered must not wait for the singer's return
 		const to = landingFor('record', hasAnyReadings(profile)); // the seam's rule, once
-		if (to === 'capture') opening = openTour(profile);
+		if (to === 'capture') startVowel = firstVowel(profile);
 		phase = to;
 	}
 
-	/** Lane 162: leave the intake before the seventh core vowel. Nothing from this sitting is kept: the working profile returns to what is saved. */
+	/** Leave the intake before the seventh core vowel. Nothing from this sitting is kept. */
 	function leaveIntake() {
-		const v = store.voices.find((x) => x.id === store.activeId);
-		profile = (v?.formants ? structuredClone($state.snapshot(v.formants)) : {}) as Partial<Record<Vowel, CalibratedFormant>>;
+		voices.revert();
 		finish();
 	}
 
-	/** Finish, and Done on the characteristics screen (N.203 lane 60 Step 3), close the takeover and write nothing: `persist()` would move `calibratedAt`, the date INSIGHTS prints. */
+	/** Finish closes the takeover and writes nothing: every reading was saved when it was captured, and saving again would move the date INSIGHTS prints. */
 	function finish() {
 		onComplete?.(profile);
 	}
 
-	// ── Start over: clears the active voice's readings, keeps its name ──────
+	/** Start over: this voice's readings go, its name stays. */
 	function confirmReset() {
-		const v = store.voices.find((x) => x.id === store.activeId);
-		if (v) delete v.takes; // Start over clears the take record with the readings
-		profile = {};
-		persist();
+		voices.clearReadings();
 		resetFlow('welcome');
 	}
 
-	function readingLabel(reading: CalibratedFormant['reading'] | undefined): string {
-		switch (reading) {
-			case 'captured':
-				return T('calib.roster.reading.captured');
-			default:
-				return '';
-		}
-	}
-
-	// The envelope's mirror (see onActiveProfileChange above): $state.snapshot
-	// reads the profile deeply, and activeVoice?.name is read here too, so
-	// this effect re-runs on every path that can change a reading or the
-	// title — per-vowel writes, whole-object reassignment on voice switch,
-	// rename, and the Start over clear — and the main pane never goes stale.
+	// Every field is read here, so the effect runs again on every change to the voice, and `updatedAt` so it runs on every write.
 	$effect(() => {
-		onActiveProfileChange?.(
-			$state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>,
-			activeVoice?.name,
-			// Reading activeVoice?.characteristics here tracks it, so the effect
-			// re-runs when the Voice characteristics phase writes (E.5 slice 4)
-			// and the main pane re-analyses. Snapshotted like the formants.
-			$state.snapshot(activeVoice?.characteristics) as VoiceCharacteristics | undefined,
-			// `updatedAt` is read so every write re-publishes; the value sent is the
-			// readings' own date, `calibratedAt`, which Insights prints (desk, 2026-09-30).
-			activeVoice?.updatedAt && (activeVoice.calibratedAt ?? activeVoice.updatedAt),
-			$state.snapshot(activeVoice?.intake) as IntakeAnswers | undefined,
-			{ voiceType, voiceTypeSpecific: activeVoice?.voiceTypeSpecific, voiceTypeOther: activeVoice?.voiceTypeOther }
-		);
+		onVoiceChange?.({
+			formants: $state.snapshot(profile) as ActiveVoice['formants'],
+			name: activeVoice?.name,
+			characteristics: $state.snapshot(activeVoice?.characteristics) as ActiveVoice['characteristics'],
+			updatedAt: activeVoice?.updatedAt && (activeVoice.calibratedAt ?? (hasAnyReadings(activeVoice.formants) ? activeVoice.updatedAt : undefined)),
+			intake: $state.snapshot(activeVoice?.intake) as ActiveVoice['intake'],
+			type: { voiceType, voiceTypeSpecific: activeVoice?.voiceTypeSpecific, voiceTypeOther: activeVoice?.voiceTypeOther },
+		});
 	});
 
 	// The seam (`seam.ts`): one object, republished whenever the list, the active voice, or the next default name changes.
 	$effect(() => {
 		onSeamChange?.({
-			voices: store.voices.map((v) => ({ id: v.id, name: v.name, createdAt: v.createdAt })),
-			activeId: store.activeId,
-			nextDefaultName,
-			select: selectVoice,
-			create: (n) => createVoice(n),
-			duplicate: duplicateActiveVoice,
-			rename: renameActiveVoice,
-			remove: deleteActiveVoice,
-			setOwn,
-			setCharacteristic
+			voices: voices.store.voices.map((v) => ({ id: v.id, name: v.name, createdAt: v.createdAt })),
+			activeId: voices.store.activeId,
+			nextDefaultName: voices.nextDefaultName,
+			select: voices.select,
+			create: voices.create,
+			duplicate: voices.duplicate,
+			rename: voices.rename,
+			remove: voices.remove,
+			setOwn: voices.setOwn,
+			setCharacteristic: voices.setCharacteristic
 		});
 	});
 
-	$effect(() => () => clearAllTimers());
 </script>
-
-<!--
-	Vowel label: the IPA glyph followed by its informal name (Dann, 2026-07-01,
-	e.g. "[i] cardinal-i"). The glyph is aria-hidden, matching the discipline
-	behind the aria-label speakable-name fix shipped last night: a raw IPA
-	glyph read aloud by a screen reader still collapses [ɪ]/[ɨ] onto "ee," so
-	only the informal name is announced. Sighted users see both.
--->
-{#snippet vowelTag(g: Vowel)}<span class="ipa-tag" aria-hidden="true">[{g}]</span
-	>{spokenName(g, language)}{/snippet}
 
 <section class="calibration-wizard" aria-label={T('calib.section.ariaLabel')}>
 	<!-- The dedicated polite live region for roster announcements (Kimi
@@ -727,24 +277,10 @@
 	     semantics can double-announce or announce structural noise.
 	     Rendered unconditionally so the region exists before its first
 	     update, which some screen readers require to announce reliably. -->
-	<div class="visually-hidden" role="status">{logAnnounce}</div>
+	<div class="sr-only" role="status">{logAnnounce}</div>
 
-	<!-- THE Q3 COLLAPSE HEADER IS GONE, N.114b item 8, RULED BY DANN 2026-09-10
-	     walking `8278429`. Kimi §A.28 built it to cede the score drawer (then Fit's) to the
-	     score once a score had rendered; N.73 S3 gave calibration a TAKEOVER
-	     surface of its own, so there has been nothing to cede since, and the row
-	     folded the whole ritual away and left an empty drawer.
-
-	     THE WHOLE COLLAPSE WENT WITH IT, not just the row: the `collapsed`
-	     binding, the `scoreRenders` prop that drove it, the two effects that
-	     collapsed on a fresh render and deferred that mid-capture, the compact
-	     label pair, and three rules. This component is mounted in ONE place,
-	     `+page.svelte`'s `voiceTakeover` snippet, so there is no second surface
-	     where the fold still had a job and nothing needed scoping.
-
-	     DESK DEFAULT, ruled reversible: the body is always shown. -->
 	<div class="wizard-body" id="calibration-wizard-body">
-	<!-- N.203 lane 60: the switcher is in the VOICE pane at rest (`VoicePane.svelte`, by the seam). Here the voice's name is a plain label at the head of each screen; the summary's sheet carries it on its own line, so the label is not drawn there. -->
+	<!-- The switcher is in the VOICE pane at rest (`VoicePane.svelte`, by the seam). Here the voice's name is a plain label at the head of each screen; the summary's sheet carries it on its own line, so the label is not drawn there. -->
 	{#if activeVoice && phase !== 'summary'}<p class="wizard-voice-name">{activeVoice.name}</p>{/if}
 
 	{#if activeVoice}
@@ -758,38 +294,36 @@
 				</p>
 				<details class="wizard-expander">
 					<summary>{T('calib.welcome.fryQuestion')}</summary>
-					<!-- Placeholder: the newcomer fry-description copy is deferred
-					     (wizard spec v1 §5; pacifier spec v11 §17). Ground in Titze
-					     1988 and Roubeau et al. 2009 when drafted. -->
 					<p>
 						<Italics text={ilyaItalic(T('calib.welcome.fryAnswer'))} />
 					</p>
 				</details>
-				{#if askTypeFirst}<VoiceTypeFirst value={voiceType} {language} onchange={(id) => setOwn({ voiceType: id })} />{/if}
+				{#if askTypeFirst}<VoiceTypeFirst value={voiceType} {language} onchange={(id) => voices.setOwn({ voiceType: id })} />{/if}
 				<button type="button" class="wizard-primary" onclick={beginReadiness}>{T('calib.welcome.beginButton')}</button>
 			</div>
 		{:else if phase === 'readiness'}
 			<div class="wizard-phase" aria-live="polite">
 				<h2 id="wizard-title">{T('calib.readiness.title')}</h2>
-				{#if readinessStep === 'before'}
+				{#if fry.step === 'before'}
 					<!-- What is coming, before anything runs (sheet lines 9 and 10, RATIFIED by Dann 2026-11-16). Nothing listens until Start. -->
 					<p class="wizard-lede">{T('calib.readiness.intro')}</p> <MicBefore session={captureSession} {language} place="readiness" />
-					<button type="button" class="wizard-primary" onclick={startFry}>{T('calib.readiness.start')}</button>
-				{:else if fryRunning}
+					<button type="button" class="wizard-primary" onclick={fry.start}>{T('calib.readiness.start')}</button>
+				{:else if fry.running}
 					<p class="wizard-lede">{fryCue}</p>
-					<TakeLine parts={fryParts} current={readinessStep} within={fryLine.within} holding={readinessStep === 'quiet' && fryLine.waiting} label={T('calib.readiness.captureAria')} {reducedMotion} beats={fryBeats} />
-				{:else if readinessStep === 'unmeasured'}
+					<TakeLine parts={fryParts} current={fry.step} within={fry.line.within} holding={fry.step === 'quiet' && fry.line.waiting} label={T('calib.readiness.captureAria')} {reducedMotion} beats={fryBeats} />
+				{:else if fry.step === 'no-mic'}
 					<!-- No microphone: it states what happened, assigns no fault, and names the next action. The gate makes no claim about the room or the fry, and does not block. -->
-					<p class="wizard-lede">{T('calib.readiness.noMic')}</p>
+					<p class="wizard-lede"><Italics text={ilyaItalic(T('calib.readiness.noMic'))} /></p>
+					<button type="button" class="wizard-secondary" onclick={fry.start}>{T('calib.roster.tryAgain')}</button>
 					<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
-				{:else if readinessStep === 'refused'}
+				{:else if fry.step === 'refused'}
 					<!-- No fry heard (sheet lines 13 and 14). Try again is quiet and first, Continue filled and last: the gate never blocks, and a strict verdict must not trap a singer in a loop (DESK DEFAULT). -->
 					<p class="wizard-lede">{T('calib.readiness.noFry')}</p>
-					<button type="button" class="wizard-secondary" onclick={startFry}>{T('calib.roster.tryAgain')}</button>
+					<button type="button" class="wizard-secondary" onclick={fry.start}>{T('calib.roster.tryAgain')}</button>
 					<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
 				{:else}
 					<p class="wizard-lede">{T('calib.readiness.complete')}</p>
-					{#if fryMarginal}
+					{#if fry.marginal}
 						<p class="wizard-guidance">
 							{T('calib.readiness.marginal')}
 						</p>
@@ -799,27 +333,27 @@
 			</div>
 		{:else if phase === 'capture'}
 			<div class="wizard-phase">
-				<!-- The room notice (N.199 Step 8, B2): raised by `beginCapture` when the room read lively, above the screen so it is seen. -->
+				<!-- The room notice: raised by `beginCapture` when the room read lively, above the screen so it is seen. -->
 				{#if toastVisible}
 					<div class="wizard-toast" role="status">
 						<p>
-							{T('calib.capture.toast')}
+							<IlyaName text={T('calib.capture.toast')} />
 						</p>
 						<button
 							type="button"
 							class="wizard-toast-dismiss"
-							onclick={dismissToast}
+							onclick={() => (toastVisible = false)}
 							aria-label={T('calib.capture.toastDismissAria')}>×</button
 						>
 					</div>
 				{/if}
-				{#key captureKey}<VowelCapture session={captureSession} {language} {voiceType} {profile} startVowel={opening.start} pass={opening.pass}
-					onCaptured={commitReading} onTake={recordTake} onReturn={() => (phase = 'summary')} onClearAll={confirmReset} onLeave={leaveIntake} savedComplete={isPersonal(activeVoice?.formants ?? {})} {takeoverVisible} {visit} onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />{/key}
+				{#key captureKey}<VowelCapture session={captureSession} {language} {voiceType} {profile} {startVowel}
+					onCaptured={commitReading} onTake={voices.recordTake} onReturn={() => (phase = 'summary')} onClearAll={confirmReset} onLeave={leaveIntake} savedComplete={isPersonal(activeVoice?.formants ?? {})} {visit} onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />{/key}
 			</div>
 			{:else if phase === 'summary'}
-				<!-- YOUR VOWEL SPACE (N.203 lane 60, Step 5; plan r4 section 4.5). The sheet is the whole summary: the notes (`SummaryNotes.svelte`: the far-off [ɨ]'s, the unstable readings', and lane 107's on readings outside their ovals), then the chart, the one table with the roster's marks in it, the legend, and the sources. Finish is filled and leads, with Print this sheet after it (the wizard's own button, N.204 item 7); the way back to the ten vowels and Start over are quiet (Dann 2026-09-10, "Filled Finish ... in that order"). Finish writes nothing: every reading was saved when it was captured, so a singer who only looked must not re-date them. -->
+				<!-- YOUR VOWEL SPACE. The sheet is the whole summary: the chart, its one table, the legend, and the sources. Finish is filled and leads, with Print this sheet after it; the way back to the ten vowels and Start over are quiet (Dann 2026-09-10, "Filled Finish ... in that order"). -->
 				<div class="wizard-phase">
-					<SummarySheet {profile} {voiceType} {language} voiceName={activeVoice?.name} {onOpenLearnNote} />
+					<VowelSpaceSheet {profile} {voiceType} {language} voiceName={activeVoice?.name} onLearnNote={onOpenLearnNote} />
 					<button type="button" class="wizard-primary" onclick={finish}>{T('calib.summary.finishButton')}</button>
 					<button type="button" class="wizard-secondary" onclick={() => printVowelSheet({ profile, voiceType, language, voiceName: activeVoice?.name })}>{T('sheet.print')}</button>
 					<button type="button" class="wizard-secondary" onclick={backToTen}>{T('calib.summary.backToTen')}</button>
@@ -846,10 +380,6 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 1rem;
-		/* Outer padding (20px top, 40px bottom, 1rem sides) came from the old
-		   `.shane-panel` column in +page.svelte (gone since N.108), which made the
-		   score drawer read as one surface with the Transcription drawer (Dann's
-		   consistency ruling, 2026-07-12; unified 2026-07-13). */
 		padding: 0;
 	}
 
@@ -862,13 +392,12 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.875rem;
+		gap: 1rem;
 		width: 100%;
+		border-top: 2px solid var(--rose);
+		padding-top: 1rem;
 	}
 
-	/* The collapse body wrapper reproduces the section's own column layout
-	   (flex, centred, 1rem gap), so wrapping the switcher and phases for
-	   the Q3 accordion moves nothing visually. */
 	.wizard-body {
 		display: flex;
 		flex-direction: column;
@@ -877,47 +406,17 @@
 		width: 100%;
 	}
 
-	/* `.wizard-compact-toggle`, ITS HOVER AND `.wizard-compact-chevron` ARE
-	   GONE, N.114b item 8, with the accordion row they drew. Deleted rather
-	   than left, because `svelte-check` counts an unused selector as a warning
-	   and gate 3's baseline is 7. */
-
-	.ipa-tag {
-		font-family: 'IPA Vowel Sans', sans-serif;
-		opacity: 0.7;
-		margin-right: 0.3em;
-	}
-
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-		border: 0;
-	}
-
 	/* Drawer kinship (Dann, 2026-07-12): the wizard adopts Ilya's drawer
 	   vocabulary — the phase heading renders in the section-label recipe
 	   (sans smallcaps, 0.12em tracking, the tab's accent colour: sage on
-	   Ilya, deeper rose here since lane 127), and a 2px accent rule fences the
+	   Ilya, deeper rose here), and a 2px accent rule fences the
 	   working area from the voice switcher, echoing the transcription
 	   panel's fenced console. Headings stay h2 semantically. */
-	.wizard-phase {
-		border-top: 2px solid var(--rose);
-		padding-top: 0.875rem;
-	}
-
 	.wizard-phase h2 {
 		margin: 0;
 		width: 100%;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
+		font-size: var(--text-2);
 		color: var(--rose-ink);
 		font-weight: 600;
 		text-align: left;
@@ -927,8 +426,8 @@
 	.wizard-guidance {
 		margin: 0;
 		max-width: 30rem;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.9375rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-3);
 		line-height: 1.5;
 		text-align: center;
 		color: var(--ink-secondary);
@@ -941,8 +440,8 @@
 	.wizard-expander {
 		width: 100%;
 		max-width: 26rem;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.875rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 	.wizard-expander summary {
@@ -958,19 +457,16 @@
 
 	.wizard-primary,
 	.wizard-secondary {
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.9375rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-3);
 		font-weight: 600;
 		border-radius: 999px;
-		padding: 0.625rem 1.5rem;
+		padding: 0.75rem 1.5rem;
 		cursor: pointer;
 		border: 1px solid transparent;
 	}
-	/* ROSE since lane 127 (LAVENDER before), N.73 S3, third repair from Dann's walk of ship one: the ritual's
-	   own actions take the voice family's colour and match the Calibrate button
-	   that opened them. MID ROSE, DARK TEXT since lane 128 (Dann 2026-12-10 01:44 UTC, over deep rose
-	   with white): `--rose` with `--ink-primary` is 5.63:1. The hover keeps `opacity: 0.85`,
-	   which is also `RootPanel`'s `.action-btn:hover`. */
+	/* The ritual's own actions are mid rose with dark text (Dann 2026-12-10, over deep rose
+	   with white): `--rose` with `--ink-primary` is 5.63:1. */
 	.wizard-primary {
 		background: var(--rose);
 		color: var(--ink-primary);
@@ -987,7 +483,7 @@
 	.wizard-voice-name {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--rose-ink);
 	}
@@ -1001,8 +497,8 @@
 	   ruling puts a third action in this column, so the shortfall is now three
 	   targets rather than two. Coarse pointer only, twinned on
 	   `StationHeader`'s `.station-disclosure` and `IntakePanel`'s row, so a
-	   desk's geometry does not move. It reaches Finish and Add voice
-	   characteristics as well, by half a pixel each. */
+	   desk's geometry does not move. It reaches Finish as well, by half a
+	   pixel. */
 	@media (pointer: coarse) {
 		.wizard-primary,
 		.wizard-secondary {
@@ -1010,25 +506,21 @@
 		}
 	}
 
-	/* The count-in beat and the capture bar (item 1.4a interaction, E.26).
-	   Deliberately plain: this is the wizard's own furniture, not the result
-	   surface, and it borrows the same tokens as everything else here. */
-
 	.wizard-inline-banner {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.75rem 1rem;
-		border-radius: 0.75rem;
+		border-radius: 12px;
 		background: var(--drawer-bg);
 		border: 1px solid var(--stone-300);
 		width: 100%;
 	}
 	.wizard-inline-banner p {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.875rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		text-align: center;
 	}
@@ -1037,35 +529,35 @@
 		gap: 0.5rem;
 	}
 	.wizard-hold-actions button {
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		font-weight: 600;
-		padding: 0.375rem 0.875rem;
+		padding: 0.5rem 1rem;
 		border-radius: 999px;
 		border: 1px solid var(--stone-300);
-		background: #ffffff;
+		background: var(--control-surface);
 		color: var(--ink-secondary);
 		cursor: pointer;
 	}
 	.wizard-hold-actions button:hover {
-		border-color: var(--sage);
-		color: var(--sage-ink);
+		border-color: var(--rose);
+		color: var(--rose-ink);
 	}
 
 	.wizard-toast {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		padding: 0.625rem 0.875rem;
-		border-radius: 0.75rem;
+		padding: 0.75rem 1rem;
+		border-radius: 12px;
 		background: var(--drawer-bg);
 		border: 1px solid var(--prep-amber);
 		max-width: 26rem;
 	}
 	.wizard-toast p {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1.4;
 	}
@@ -1073,9 +565,9 @@
 		background: none;
 		border: none;
 		color: var(--ink-tertiary);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		line-height: 1;
 		cursor: pointer;
-		padding: 0.125rem 0.375rem;
+		padding: 0.125rem 0.5rem;
 	}
 </style>

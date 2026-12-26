@@ -18,6 +18,8 @@
  */
 
 export type InputView = 'poem' | 'lyrics';
+/** Where a dropped file went: one of the views, or both, where one page held a poem and a score (row 112). */
+export type Landing = InputView | 'both';
 
 /**
  * The view a song opens on the first time. ROW 109, REVISING ROW 104 (Dann
@@ -36,7 +38,7 @@ class InputViews {
 	/** The view showing now. */
 	view = $state<InputView>('lyrics');
 	/** Where the last dropped file went, until the next edit or view change; null otherwise. */
-	landed = $state<InputView | null>(null);
+	landed = $state<Landing | null>(null);
 	/**
 	 * ROW 110: WHICH WITNESS TEXT TRANSCRIBES, per song, for the session, never
 	 * stored (review r2, amendment 10; `OPEN.md` N.186: "the choice is remembered
@@ -86,7 +88,7 @@ class InputViews {
 	 * take focus over the blank Poem field"), unless the singer chose a view by
 	 * tapping for this song (`#memory` holds only a tapped choice).
 	 */
-	land(where: InputView, poemBlank = false): void {
+	land(where: Landing, poemBlank = false): void {
 		this.landed = where;
 		if (where === 'lyrics' && poemBlank && this.view === 'poem' && !this.#memory.has(this.#song)) this.view = 'lyrics';
 	}

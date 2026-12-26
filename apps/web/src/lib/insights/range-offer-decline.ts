@@ -16,40 +16,15 @@
  * offer behaves as though nothing was stored.
  */
 
+import { recall, remember, type KeyStore } from '$lib/device-store';
+
 /** `ilya:` prefixed, following the tree's convention for a saved preference. */
 export const RANGE_OFFER_DECLINE_KEY = 'ilya:rangeOfferDeclined';
 
-/** The part of `Storage` this file uses. */
-export interface KeyStore {
-	getItem(key: string): string | null;
-	setItem(key: string, value: string): void;
-}
-
-/** The browser's `localStorage`, or null where reaching it throws. */
-export function browserStore(): KeyStore | null {
-	try {
-		return typeof localStorage === 'undefined' ? null : localStorage;
-	} catch {
-		return null;
-	}
-}
-
 /** Has this device declined the range offer? */
-export function rangeOfferDeclined(store: KeyStore | null): boolean {
-	if (!store) return false;
-	try {
-		return store.getItem(RANGE_OFFER_DECLINE_KEY) !== null;
-	} catch {
-		return false;
-	}
-}
+export const rangeOfferDeclined = (store?: KeyStore | null): boolean => recall(RANGE_OFFER_DECLINE_KEY, store) !== null;
 
 /** Record the decline. The value is the moment, for a reader; only presence counts. */
-export function recordRangeOfferDecline(store: KeyStore | null, now: Date = new Date()): void {
-	if (!store) return;
-	try {
-		store.setItem(RANGE_OFFER_DECLINE_KEY, now.toISOString());
-	} catch {
-		// localStorage unavailable (private browsing)
-	}
+export function recordRangeOfferDecline(store?: KeyStore | null, now: Date = new Date()): void {
+	remember(RANGE_OFFER_DECLINE_KEY, now.toISOString(), store);
 }

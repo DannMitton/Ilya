@@ -1,8 +1,6 @@
 /**
- * The tuplet row, moved out of `+page.svelte` by the audit's phase 4, slice 4
- * (2026-10-15). These pin the behaviour the page had at `14e2ff8`: the row
- * opens and closes with a fresh base, a definition applies live, and however
- * many nudges follow the stack is pushed ONCE (`+page.svelte:1134-1138`).
+ * The tuplet row: it opens and closes with a fresh base, a definition applies live, and however many nudges follow the stack
+ * is pushed once.
  *
  * Expected values are written out by hand from the four-entry line below.
  */
@@ -227,6 +225,40 @@ describe('TupletRow', () => {
 		h.row.openRow();
 		h.row.apply(DEFAULT_TUPLET);
 		h.edit('c', { ...h.corrections.c, pitch: { step: 'A', octave: 3, alter: 0 } });
+		h.row.apply({ ...DEFAULT_TUPLET, actualNotes: 2 });
+		expect(h.corrections.c).toEqual({ pitch: { step: 'A', octave: 3, alter: 0 } });
+	});
+
+	it('taking the old run back keeps a dot or a length she set on a member since (row 207)', () => {
+		for (const hers of [{ dots: 1 }, { base: 'half' as const }]) {
+			const h = harness({ line: LINE2, selected: 'a' });
+			h.row.openRow();
+			h.row.apply(DEFAULT_TUPLET);
+			h.edit('c', { ...h.corrections.c, ...hers });
+			h.row.apply({ ...DEFAULT_TUPLET, actualNotes: 2 });
+			expect(h.corrections.c).toEqual(hers);
+		}
+	});
+
+	it('a tuplet made on another entry between does not strand a member when the first is made smaller (row 207)', () => {
+		const h = harness({ line: LINE2, selected: 'a' });
+		h.row.openRow();
+		h.row.apply(DEFAULT_TUPLET);
+		h.select('d');
+		h.row.apply(DEFAULT_TUPLET);
+		h.select('a');
+		h.row.apply({ ...DEFAULT_TUPLET, actualNotes: 2 });
+		expect(h.corrections.b).toMatchObject({ tuplet: { actualNotes: 2 } });
+		expect(h.corrections.c).toBeUndefined();
+		expect(h.corrections.f).toMatchObject({ tuplet: { actualNotes: 3 } });
+	});
+
+	it('nothing she has undone comes back', () => {
+		const h = harness({ line: LINE2, selected: 'a' });
+		h.edit('c', { base: 'half' });
+		h.row.openRow();
+		h.row.apply(DEFAULT_TUPLET);
+		h.edit('c', { pitch: { step: 'A', octave: 3, alter: 0 } });
 		h.row.apply({ ...DEFAULT_TUPLET, actualNotes: 2 });
 		expect(h.corrections.c).toEqual({ pitch: { step: 'A', octave: 3, alter: 0 } });
 	});

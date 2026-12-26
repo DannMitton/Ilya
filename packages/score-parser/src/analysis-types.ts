@@ -57,7 +57,7 @@ export interface VoiceProfileSnapshot {
 
   /**
    * Where each vowel's fR1 came from, keyed as `fR1` is (QUEUE row 12). Dann,
-   * 2026-09-16 (`docs/memory/INBOX.md:179`): Ilya operates on a complete set
+   * 2026-09-16 (`docs/memory/INBOX.md`): Ilya operates on a complete set
    * of Grayson's ten sung vowels; any gap is filled from Bozeman's values,
    * FLAGGED, and placed on a continuum, so the profile is a hybrid of sung,
    * derived, and surrogate values. This is the flag's channel. `'sung'`: the
@@ -147,7 +147,7 @@ export interface AnalyzedScore {
   /** ISO 8601 timestamp of generation. */
   generatedAt: string;
 
-  /** Deep copy of the profile at generation time. */
+  /** The profile as it stood when this was made. */
   calibrationSnapshot: VoiceProfileSnapshot;
 
   /** Per-event analysis, keyed by `VocalLineEvent.id`. Rests and vowel-less notes are omitted. */
@@ -158,23 +158,11 @@ export interface AnalyzedScore {
 }
 
 export interface AnalyzedGlobal {
-  /** The song's demands: its lowest and highest sung pitch. */
-  range: { lowest: Pitch; highest: Pitch };
-
-  /** Where the melody mostly sits (a percentile band of the sung pitches). */
-  tessitura: { low: Pitch; high: Pitch };
-
   /**
    * The singer's forecast passaggio band, carried from the profile for
    * overlay display. Absent when the profile carried no passaggio.
    */
   passaggio?: { primo: Pitch; secondo: Pitch };
-
-  /** Fifths of the initial key signature (from ParsedScore). */
-  keyFifths: number;
-
-  /** Initial time signature, `beats/beatType` (e.g. `'3/4'`). */
-  timeSignature: string;
 }
 
 /**
@@ -192,13 +180,13 @@ export interface AnalyzedEvent {
   /** The pitch of turning between open and close for this note's vowel: an octave below fR1. Grey stemless notehead. */
   turningPitch: Pitch;
 
-  /** A forecast fR1/fo crossing (the sung fundamental sits within a semitone of fR1). Red squircle. */
+  /** A forecast fR1/fo crossing (the sung fundamental sits within 50 cents of fR1). Red squircle. */
   crossing: boolean;
 
   /**
    * Content-free ladder fact: the sung fundamental fo sits ABOVE the vowel's
    * first resonance fR1 (fo > fR1), the whoop side of the crossing. Distinct
-   * from `crossing` (fo within a semitone of fR1) and from `timbre` (which
+   * from `crossing` (fo within 50 cents of fR1) and from `timbre` (which
    * turns an octave lower, at 2·fo = fR1). Names no vowel and prescribes
    * nothing; the advice resolver reads it to separate the whoop regime (open
    * and let fR1 track fo) from the turned-over-but-below-crossing regime, so
@@ -213,7 +201,7 @@ export interface AnalyzedEvent {
    * QUEUE row 17), so its timbre, turning pitch, and crossing rest on a value
    * the singer never sang. Set only when true. The renderer draws the marks
    * that rest on it dashed (QUEUE row 69; Dann 2026-10-11, `OPEN.md` "STAND-INS
-   * ARE LABELLED"). Lane 162: a synthetic vowel (`'derived'`, [ɨ ɪ ʌ] once the
+   * ARE LABELLED"). A synthetic vowel (`'derived'`, [ɨ ɪ ʌ] once the
    * seven core vowels are recorded) is drawn dashed too.
    */
   placeholder?: true;
@@ -287,7 +275,7 @@ export interface AnalyzedEvent {
   userCorrections?: UserCorrection[];
 }
 
-export interface UserCorrection {
+interface UserCorrection {
   field: 'timbre' | 'turningPitch' | 'crossing' | 'phonationBreak' | 'vowel' | 'syllableAssignment';
   originalValue: unknown;
   correctedValue: unknown;

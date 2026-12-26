@@ -29,7 +29,7 @@
  *   it.
  *
  * KNOWN LIMITS. The list sees the word start, and one outer prefix before a
- * stop prefix (не-пред-, при-об-, lane 169); another boundary inside the word is not seen, and the
+ * stop prefix (не-пред-, при-об-); another boundary inside the word is not seen, and the
  * suffix boundary of p. 249 is not built (Dann, row 175). A word that begins
  * with a prefix's letters but is not prefixed is wrong unless it is on the
  * look-alike list. Row 175 step 1's report counts the forms the list returns
@@ -49,7 +49,7 @@ export const VZS_PREFIXES: readonly string[] = [
 /** A root that a stop prefix's letters seem to begin, and does not. */
 export interface LookAlikeRoot {
   /** The prefix the word seems to begin with. */
-  readonly look: string;
+  readonly prefix: string;
   /** The root the consonant belongs to, as printed in the comment. */
   readonly root: string;
   /** Word-start stems that identify the root's family. */
@@ -63,20 +63,20 @@ export interface LookAlikeRoot {
  * the rest are prefix + root, so a bare отч- would return them to soft. The
  * four stems below are the отч- words of the dictionary whose root is the
  * root of отец: отчий, отчим, отчизна, отчество. NOT ESTABLISHED: whether Dann
- * meant exactly these; the row 175 step 1 report lists what each stem matches.
+ * meant exactly these (`docs/open-questions.md`).
  */
 export const LOOK_ALIKE_ROOTS: readonly LookAlikeRoot[] = [
-  { look: 'под', root: 'двиг', stems: ['подвиг'] },
-  { look: 'под', root: 'движ', stems: ['подвиж'] },
-  { look: 'под', root: 'двин', stems: ['подвин'] },
-  { look: 'под', root: 'двиз', stems: ['подвиз'] },
-  { look: 'от', root: 'отч', stems: ['отчий', 'отчим', 'отчизн', 'отчеств', '=отче'] }, // '=': the whole word (отче, vocative of отец; not отчего)
+  { prefix: 'под', root: 'двиг', stems: ['подвиг'] },
+  { prefix: 'под', root: 'движ', stems: ['подвиж'] },
+  { prefix: 'под', root: 'двин', stems: ['подвин'] },
+  { prefix: 'под', root: 'двиз', stems: ['подвиз'] },
+  { prefix: 'от', root: 'отч', stems: ['отчий', 'отчим', 'отчизн', 'отчеств', '=отче'] }, // '=': the whole word (отче, vocative of отец; not отчего)
 ];
 
 export type PrefixBoundary =
   | { kind: 'stop'; prefix: string; end: number }
   | { kind: 'vzs'; prefix: string; end: number }
-  | { kind: 'look-alike'; prefix: string; look: string; root: string; end: number };
+  | { kind: 'look-alike'; prefix: string; root: string; end: number };
 
 /**
  * The prefix boundary a word starts with, or null. `end` is the index of the
@@ -86,7 +86,7 @@ export function prefixBoundary(word: string): PrefixBoundary | null {
   const w = word.toLowerCase();
   const own = prefixBoundaryAtStart(w);
   if (own) return own;
-  // A stop prefix behind one outer prefix (lane 169, Fable review): при-об-нимать, не-пред-взятый keep the boundary that
+  // A stop prefix behind one outer prefix: при-об-нимать, не-пред-взятый keep the boundary that
   // обнимать and предвзятый keep (p. 249). One level only; a compound root (дерево-об-делочный) is not seen.
   const outer = OUTER_PREFIXES.find((p) => w.startsWith(p) && w.length > p.length + 2);
   const inner = outer ? prefixBoundaryAtStart(w.slice(outer.length)) : null;
@@ -99,12 +99,12 @@ const OUTER_PREFIXES: readonly string[] = ['недо', 'пере', 'при', 'н
 function prefixBoundaryAtStart(w: string): PrefixBoundary | null {
   for (const la of LOOK_ALIKE_ROOTS) {
     if (la.stems.some((s) => (s.startsWith('=') ? w === s.slice(1) : w.startsWith(s)))) {
-      return { kind: 'look-alike', prefix: la.look, look: la.look, root: la.root, end: la.look.length - 1 };
+      return { kind: 'look-alike', prefix: la.prefix, root: la.root, end: la.prefix.length - 1 };
     }
   }
   const stop = STOP_PREFIXES.find((p) => w.startsWith(p));
-  const vzs = VZS_PREFIXES.find((p) => w.startsWith(p));
-  if (stop && (!vzs || stop.length >= vzs.length)) return { kind: 'stop', prefix: stop, end: stop.length - 1 };
+  if (stop) return { kind: 'stop', prefix: stop, end: stop.length - 1 };
+  const vzs = VZS_PREFIXES.find((p) => w.startsWith(p)); // no word begins with one of each list
   if (vzs) return { kind: 'vzs', prefix: vzs, end: vzs.length - 1 };
   return null;
 }

@@ -1,5 +1,5 @@
 /**
- * Lane 175: homr-web 0.2.0-ilya.8 leaves out a rest that lasts 0 (a grace rest
+ * Homr-web 0.2.0-ilya.8 leaves out a rest that lasts 0 (a grace rest
  * the transformer misread) instead of asserting, so one such symbol no longer
  * loses the whole page. homr main's writer threw
  * "AssertionError: a rest group lasts 0" here (CHANGES-ilya.md, 0.2.0-ilya.8).

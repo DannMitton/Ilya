@@ -1,9 +1,4 @@
-/**
- * The named Undo and Redo, moved out of `+page.svelte` by the audit's
- * phase 4, slice 1 (2026-09-27). These pin the behaviour the page had at
- * `f5d0dd4`: a snapshot stack, one redo stack, a push that drops the future,
- * and the whole cursor restored with the maps.
- */
+/** The named Undo and Redo: a snapshot stack, one redo stack, a push that drops the future, and the whole cursor restored with the maps. */
 import { describe, expect, it } from 'vitest';
 import { stackLabel, UndoHistory, type UndoState } from './undo-history.svelte';
 import type { CorrectionMap } from './correction';

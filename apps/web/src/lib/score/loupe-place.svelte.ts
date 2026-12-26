@@ -1,22 +1,12 @@
 /**
- * Row 164, where the card stands: the desk's drag and the phone's top and
- * bottom. A desk drag moves the card by pressing its header and moving the
- * pointer; a phone's tap on the header flips it between the top of the screen
- * and the bottom (`loupe-edge.ts` says how). The place holds while the loupe
- * is open and goes when it closes, because `Loupe` is destroyed on close
- * (`+page.svelte`, the `{#if loupeAvailable && loupeOpen && cursor}` around
- * it) and this object with it.
+ * Where the card stands. On the desktop the singer drags it by its header; on a phone a tap on the header moves it between the top and the
+ * bottom of the screen (`loupe-edge.ts`). The place goes when the Loupe closes, and this object with it.
  *
- * The drag's offset is added to where the loupe seats the card (`frame.left`
- * and `anchorTop` in `Loupe.svelte`), never written over them, so the seat
- * can still follow a measure's width. It is held by `clampDrag` (`loupe.ts`)
- * on every move and again on every read of `shift`, which is what pulls the
- * card back when the window shrinks or the drawer opens. The header (the
- * handle) reports the window's size, its own height, and whether it drags.
+ * The drag is an offset added to the card's own seat, so the seat can still follow a measure's width. `clampDrag` holds it on every move and on
+ * every read of `shift`, which pulls the card back when the window shrinks or the drawer opens. The header reports the window's size, its own
+ * height, and whether it drags.
  *
- * Pointer capture on the header carries the drag outside it. A press that
- * starts on one of the header's buttons never begins a drag, and nothing here
- * answers a key: the buttons stay the keyboard's way in.
+ * Pointer capture carries the drag outside the header. A press on one of its buttons never begins a drag, and nothing here answers a key.
  */
 import { clampDrag, type DragOffset } from '$lib/score/loupe';
 import { cardTop, isTap, nextEdge, panelRoom, type LoupeEdge } from '$lib/score/loupe-edge';

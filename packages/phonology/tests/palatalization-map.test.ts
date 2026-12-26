@@ -3,8 +3,9 @@
  * D&P 1980, pp. 76-87). One row per reason id the map can give.
  */
 import { describe, expect, it } from 'vitest';
-import { SOFT_REASONS, HARD_REASONS, computePalatalization, softnessOfReason, transcribeWord } from '../src/index';
-import type { PalReason } from '../src/index';
+import { softnessOfReason, transcribeWord } from '../src/index';
+import { SOFT_REASONS, HARD_REASONS, computePalatalization } from '../src/palatalization';
+import type { PalReason } from '../src/palatalization';
 
 /** reason of the consonant at `index`, for a word with the given syllables and stressed syllable. */
 function pal(word: string, index: number, syllables?: string[], stress = -1, extra: Record<string, ReadonlySet<number>> = {}) {
@@ -61,7 +62,7 @@ describe('reasons', () => {
 describe('the rules, one word each', () => {
   it('Soft р and л do not stop the chain: doubled л and р are soft (D&P p. 80)', () => {
     expect(transcribeWord('эллин').ipa).toContain('lʲlʲ');
-    // Lane 157: Grayson reads ⟨рр⟩ inside a word as one consonant (p. 228), so иррегулярно has one soft р.
+    // Grayson reads ⟨рр⟩ inside a word as one consonant (p. 228), so иррегулярно has one soft р.
     expect(transcribeWord('иррегулярно').ipa).toContain('irʲɛ');
     expect(transcribeWord('иррегулярно').ipa).not.toContain('rʲrʲ');
   });

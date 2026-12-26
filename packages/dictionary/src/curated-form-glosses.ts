@@ -1,5 +1,5 @@
 /**
- * @ilya/dictionary – Curated FORM glosses (lane 155, step 2)
+ * @ilya/dictionary – Curated FORM glosses
  *
  * Hand-reviewed bilingual page glosses for exact word forms whose dictionary
  * gloss names the wrong word or the wrong part of speech: a spelling shared by
@@ -121,7 +121,6 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['небес', { en: 'heavens', fr: 'cieux' }],  // FR: partitive de; plain noun
   ['нещадно', { en: 'mercilessly', fr: 'impitoyablement' }],  // Adjective given for adverb
   ['ничьим', { en: 'nobody’s', fr: 'de personne' }],  // EN stray bracket; FR: draw
-  ['ног', { en: 'feet', fr: 'pieds' }],  // FR: partitive de; plain noun
   ['носились', { en: 'to whirl, to dash', fr: 'tournoyer' }],  // Truncated; poems mean whirled around ballroom
   ['носятся', { en: 'to rush about', fr: 'se ruer' }],  // EN repeated word
   ['облит', { en: 'bathed', fr: 'baigné' }],  // Participle: bathed in dawn, not to pour
@@ -266,7 +265,7 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['охлаждающий', { en: 'cooling', fr: 'rafraîchissant' }],  // EN: to cool, to cool
   ['охлаждающая', { en: 'cooling', fr: 'rafraîchissant' }],  // As охлаждающий
   ['пожаловать', { en: 'to come, to grant', fr: 'venir, octroyer' }],  // EN: to grant; «Добро пожаловать»
-  ['полет', { en: 'flight', fr: 'vol' }],  // EN: to weed; полёт printed without its ё, in Pushkin's Prophet
+  ['полет', { en: 'flight', fr: 'vol, envol' }],  // EN: to weed; полёт printed without its ё, in Pushkin's Prophet
   ['вороты', { en: 'gate', fr: 'portail' }],  // EN: collar; the old plural of ворота, in Pushkin's To My Nanny
   ['зайдёт', { en: 'to set, to go in', fr: 'se coucher, entrer' }],  // EN: to go; the sun in the poem
   ['садка', { en: 'Sadko', fr: 'Sadko' }],  // EN: fish pond; the genitive of Садко
@@ -279,4 +278,5 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['садко', { en: 'Sadko', fr: 'Sadko' }],  // Not in the dictionary
   ['лель', { en: 'Lel', fr: 'Lel' }],  // Not in the dictionary; the shepherd of The Snow Maiden, and the god of love
   ['леля', { en: 'Lel', fr: 'Lel' }],  // As лель
+  ['ног', { en: 'leg, foot', fr: 'jambe, pied' }],  // EN: feet; FR: partitive de; as нога
 ]);

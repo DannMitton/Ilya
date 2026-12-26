@@ -5,9 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
-import { layoutColumns, TACET_REST } from './staff-renderer';
+import { scoreFromText } from './mini-xml.test-support';
+import { layoutColumns, TACET_REST } from './staff-columns';
 
 const ROOT = new URL('../../../', import.meta.url);
 const FILES = [
@@ -24,7 +23,7 @@ const FILES = [
 describe('a tacet run that follows another pays the width the first owes', () => {
 	it.each(FILES)('%s', async (f) => {
 		const xml = readFileSync(new URL(f, ROOT), 'utf8');
-		const score = (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
+		const score = await scoreFromText(xml);
 		const lineGap = 12;
 		const { columns } = layoutColumns(score, { lineGap });
 		const pairs = columns.flatMap((c, i) => (c.tacet && columns[i + 1]?.tacet ? [i + 1] : []));

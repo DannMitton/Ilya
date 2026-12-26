@@ -7,10 +7,10 @@
  * NOT ESTABLISHED by this file.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { COMPOSERS, formatEntryForDisplay, personNameForDisplay } from './composers-poets';
-import { extractSurname, extractSurnameCased } from './page-config';
-import { nameTail } from './library/songs';
-import { pageName, type NamedPage, type PageNameInput } from './page-name';
+import { COMPOSERS, formatEntryForDisplay, personNameForDisplay, extractSurname, extractSurnameCased } from './composers-poets';
+import { nameTail } from './file-name';
+import type { StudioDocument } from './destinations';
+import { pageName, type PageNameInput } from './page-name';
 import type { Language } from './i18n';
 
 const BASE: PageNameInput = {
@@ -24,7 +24,7 @@ const BASE: PageNameInput = {
 	language: 'en',
 };
 const name = (over: Partial<PageNameInput>) => pageName({ ...BASE, ...over });
-const PAGES: NamedPage[] = ['text', 'markup', 'insights'];
+const PAGES: StudioDocument[] = ['text', 'markup', 'insights'];
 const LANGS: Language[] = ['en', 'fr'];
 
 describe('three documents by two languages (done-when 1, 2, 9)', () => {

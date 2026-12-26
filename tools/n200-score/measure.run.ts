@@ -12,7 +12,7 @@ import { test } from 'vitest';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { runCapture, type CaptureOutcome } from '$lib/voice/engine/analyze';
-import type { ExtractTrace } from '$lib/voice/engine/extract';
+import type { ExtractTrace } from '$lib/voice/engine/extraction';
 import { pathTracks, pathFromTracks, extractPath, choosePath, L9, L15 } from '$lib/voice/engine/path-extract';
 import { SYNTH_SR } from '$lib/voice/engine/fry-synth';
 import { takes, setByName, TYPES } from './fidelity-set';
@@ -33,9 +33,9 @@ test.skipIf(!SET || !OUT)('measure the path picker on the synthetic set', () => 
 	for (const t of takes(opts)) {
 		if (want && t.cell.type !== want) continue;
 		const y = t.y, sr = SYNTH_SR, vowel = t.cell.vowel;
-		const shipped = runCapture(y, sr, vowel, undefined, undefined, 'shipped');
+		const shipped = runCapture(y, sr, vowel, undefined, 'shipped');
 		const trace: Partial<ExtractTrace> = {};
-		const po = runCapture(y, sr, vowel, undefined, trace, 'path');
+		const po = runCapture(y, sr, vowel, trace, 'path');
 		const ev = trace.chosen?.path ?? null;
 		const idx = ev && ev.ceiling !== null ? ev.ceilings.indexOf(ev.ceiling) : null;
 		// The guard's stretch, as `runCapture` chose it, for the variants.

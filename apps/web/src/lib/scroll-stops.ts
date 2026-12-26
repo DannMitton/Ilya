@@ -1,7 +1,6 @@
 /**
  * A table wider than the phone scrolls sideways inside the page (`ReadingPaper.svelte`). Chromium and Firefox let a
- * keyboard reach such a table by themselves; Safari does not, so its last columns were out of reach (lane 192, WCAG
- * 2.1.1). This gives each table a Tab stop while it overflows, and takes it back when it fits.
+ * keyboard reach such a table by themselves; Safari does not, so its last columns were out of reach (WCAG 2.1.1). This gives each table a Tab stop while it overflows, and takes it back when it fits.
  */
 export function scrollStops(root: HTMLElement): { destroy: () => void } | undefined {
 	if (typeof ResizeObserver === 'undefined') return;

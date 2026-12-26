@@ -1,32 +1,21 @@
 /**
- * document.svelte.ts — the song document.
+ * document.svelte.ts: the song that is open. The page reads and writes the song's
+ * state through this object, and this object alone talks to storage.
  *
- * N.67 step 0, Fable's recommended socket
- * (`docs/sessions/e52-fable-save-socket_r1_2026-08-16.md` §1, option C). The
- * page hands ownership of the per-song state to this object, reads and writes
- * it through the object, and the object alone talks to storage.
+ * IT IS THIN ON PURPOSE: runes are inert under vitest (`ENVIRONMENT.md`), so
+ * every decision is in `library.ts`. What is left here is the fields, the order of
+ * opening, and the teardown.
  *
- * THIS FILE IS DELIBERATELY THIN, AND HERE IS THE REASON. Runes are inert
- * under this repository's vitest suite: it runs in the `node` environment, so
- * a `.svelte.ts` module compiles in server mode, where `$state` is a plain
- * assignment and `$effect` compiles to nothing (measured 2026-08-16, which
- * corrects the socket addendum's §5). Everything with a decision in it lives
- * in `library.ts`, which is plain TypeScript and fully gate-checked. What is
- * left here is field-holding, the factory's ordering, and the teardown.
- *
- * THE RACE IS GONE, NOT GUARDED. `+page.svelte:94-99` held a flag, with an
- * honest comment, to stop the save effect firing on the unrestored `{}`
- * default one render ahead of `onMount`. There is no flag here because there
- * is no interval to guard: `open()` awaits the load and constructs from the
- * result, and the autosave effect is created after that, inside the instance.
- * An effect cannot observe unrestored state that never existed.
+ * NO FLAG GUARDS THE FIRST SAVE, because there is nothing to guard: `open()`
+ * awaits the load, constructs from the result, and only then makes the autosave
+ * effect. An effect cannot see an unrestored state that never existed.
  */
 import type { SongMetadata } from '$lib/types';
 import type { MetadataField } from '$lib/metadata-provenance';
 import type { PairingMap } from '$lib/score/pairings';
 import type { CorrectionMap } from '$lib/score/correction';
-import { emptyBarAnswers, type BarAnswers } from '$lib/score/bar-answers';
 import type { KeyChoice } from '@ilya/score-parser';
+import { rememberLast } from '$lib/text/remember-last';
 import { WordMarks } from '$lib/text/word-marks.svelte';
 import { wordGrid } from '$lib/pipeline';
 import { mapsFromRows, markMapsEmpty, rowsFromMaps, type WordMarkRows } from './word-mark-rows';
@@ -40,38 +29,33 @@ import {
 	type SongFields,
 } from './library';
 import { createLibraryChannel, type LibraryAnnouncement, type LibraryChannel } from './channel';
-import type { SongSummary, SourceBytes } from './driver';
+import { globalStore, type SongSummary, type SourceBytes } from './driver';
+import { dropUnsaved, keepUnsaved, UNSAVED_PREFIX, type UnsavedStore } from './unsaved';
 import { holdLock, songLock } from './locks';
-import type { KeptReading } from '$lib/omr/stamp';
+import type { KeptReading } from './kept-reading';
 import {
 	emptyMetadata,
 	mustNotWrite,
-	type FailureReason,
 	type LoadResult,
 	type MarkRow,
 	type NamedBy,
 	type OctaveReading,
 	type TempoChoice,
-	type PoemSource,
 	type SongRecord,
 	type SongSource,
+	LEGACY_SONG_ID,
 } from './types';
+import type { FailureReason } from '../storage-outcome';
+import type { PoemSource } from '../text/poem-source';
 
 export type SaveState =
 	| { status: 'saved' }
-	| { status: 'saving' }
+	/** `reason`: the save before this one was refused, so what it says stays on the page while this one tries. */
+	| { status: 'saving'; reason: FailureReason | null }
 	| { status: 'failed'; reason: FailureReason };
 
-/**
- * Step 0 is single-song. The id is a constant rather than a `randomUUID`
- * because nothing persists it yet: the six legacy keys have no room for a
- * second song. Step 1's migration mints the real, permanent id (design §3).
- */
-export const LEGACY_SONG_ID = 'legacy-single-song';
-
 export class SongDocument {
-	/* The per-song state. These names are `+page.svelte`'s own names, so that
-	   step 0's rename is `x` to `doc.x` and nothing else. */
+	/* The per-song state. The names are the page's (`types.ts` says how they map). */
 	inputText = $state('');
 	metadata = $state<SongMetadata>(emptyMetadata());
 	fromScoreFields = $state<ReadonlySet<MetadataField>>(new Set<MetadataField>());
@@ -88,7 +72,7 @@ export class SongDocument {
 	corrections = $state<CorrectionMap>({});
 
 	/**
-	 * N.160 step 3, the text the seats describe: the poem as it was the last
+	 * N.160, the text the seats describe: the poem as it was the last
 	 * time the seats were re-seated. Saved through the same path as `pairings`,
 	 * and stored only while it differs from the poem (`recordFromFields`).
 	 */
@@ -139,14 +123,6 @@ export class SongDocument {
 	 */
 	poemSource = $state<PoemSource | null>(null);
 
-	/**
-	 * Corrections slice 3: what the singer answered about the bars to confirm
-	 * (`SongRecord.barAnswers`). Saved through the same path as `poemSource`;
-	 * nothing writes it yet, slice 6 will. Left out of `#snapshot` and `#apply`
-	 * it would be rebuilt away on the first autosave.
-	 */
-	barAnswers = $state<BarAnswers>(emptyBarAnswers());
-
 	/** Who gave the song `name` (`SongRecord.namedBy`). Whoever writes the one writes the other. */
 	namedBy = $state<NamedBy | null>(null);
 
@@ -166,20 +142,19 @@ export class SongDocument {
 	 * reload inside the quiet pause still writes the mark on its own word (`rowsFromMaps`, Fable's amendment 4).
 	 */
 	lyricsMarksGrid: string[][] = [];
-	/** Lyrics rows loaded while Lyrics were empty: held, neither applied nor dropped, until the score's words are known (amendment 5). */
+	/** Lyrics rows loaded while Lyrics were empty: held, neither applied nor dropped, until the score's words are known. */
 	#heldLyricsRows: MarkRow[] = [];
 	/** The singer's own gloss or word mark stands on a word of the Lyrics. */
 	get lyricsMarked(): boolean {
 		return this.glossOverrides.size > 0 || this.#heldLyricsRows.length > 0 || Object.values(this.lyricsMarks.maps()).some((m) => m.size > 0);
 	}
-	#gridMemo: [text: string, grid: string[][]][] = [];
 
 	/** What the drawer's storage notice renders. Replaces `pairingsSaveError`. */
 	saveState = $state<SaveState>({ status: 'saved' });
 	/** Why the load did not come back whole. Replaces `pairingsLoadFailed`. */
 	readonly loadFailure: FailureReason | null;
 	/**
-	 * THIS SONG IS NEVER WRITTEN TO. N.67 step 6, design §4.
+	 * THIS SONG IS NEVER WRITTEN TO. design §4.
 	 *
 	 * A record that failed validation, one saved by a newer Ilya, or one the
 	 * browser refused to read (`mustNotWrite`) is never overwritten and never deleted. The page still renders it, the singer can
@@ -208,7 +183,7 @@ export class SongDocument {
 	readonly id: string;
 	readonly createdAt: string;
 	/**
-	 * The display name. LIVE, not readonly, because N.67 step 4b lets the singer
+	 * The display name. LIVE, not readonly, because N.67 lets the singer
 	 * rename the open song, and a rename must reach the next write. Held here
 	 * rather than in `SongFields` because it is not one of the page's seven
 	 * per-song pieces: the page never edits it, the drawer's song list does.
@@ -219,8 +194,10 @@ export class SongDocument {
 	#base: SongRecord;
 	readonly #scheduler: SaveScheduler;
 	readonly #channel: LibraryChannel;
-	/** Lane 204: while this tab has the song open, a boot in another tab leaves it alone (`migration.ts`). */
+	/** While this tab has the song open, a boot in another tab leaves it alone (`migration.ts`). */
 	readonly #openHere: Promise<(() => void) | null>;
+	/** And while this page lives, its copy of the unsaved words is its own to save (`unsaved.ts`). */
+	readonly #pageHere: Promise<(() => void) | null>;
 	#teardown: () => void;
 	#primed = false;
 	/**
@@ -228,6 +205,16 @@ export class SongDocument {
 	 * source untouched, which is every autosave; a value replaces it.
 	 */
 	#pendingSource: SourceBytes | null | undefined = undefined;
+	/** The score no save has written yet (`null`: cleared), for an export, which must carry what the page shows. */
+	get unsavedSource(): SourceBytes | null | undefined {
+		return this.#pendingSource;
+	}
+	/** Where the song is put as the page goes (`unsaved.ts`). Null on a driver that writes at once and needs none. */
+	readonly #unsavedStore: UnsavedStore | null;
+	readonly #unsavedKey = `${UNSAVED_PREFIX}${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+	/** Which copy is there now, or 0. A save that began after it was made holds everything in it. */
+	#unsavedCopy = 0;
+	#copies = 0;
 	/** True while a remote record is being applied, so the apply does not echo. */
 	#applying = false;
 
@@ -238,6 +225,7 @@ export class SongDocument {
 		makeScheduler: (run: () => Promise<boolean>) => SaveScheduler,
 	) {
 		this.#library = library;
+		this.#unsavedStore = library.plural ? globalStore() : null;
 		this.#base = loaded;
 		this.id = loaded.id;
 		this.createdAt = loaded.createdAt;
@@ -249,6 +237,7 @@ export class SongDocument {
 		this.#apply(loaded);
 
 		this.#openHere = holdLock(songLock(this.id), 'shared');
+		this.#pageHere = holdLock(this.#unsavedKey, 'exclusive');
 		this.#scheduler = makeScheduler(() => this.#write());
 		this.#channel = createLibraryChannel((message) => void this.#onRemoteWrite(message));
 
@@ -283,14 +272,17 @@ export class SongDocument {
 				// A record arriving from another tab is not a change this tab
 				// made, and writing it back would bounce it between tabs.
 				if (this.#applying) return;
-				// N.67 step 6. The one place the read-only rule is enforced: nothing
+				// The one place the read-only rule is enforced: nothing
 				// is scheduled, so nothing is debounced, so `pagehide` has nothing
 				// to flush either.
 				if (this.readOnly) return;
 				this.#scheduler.schedule();
 			});
 		});
-		const onHide = () => void this.#scheduler.flush();
+		const onHide = () => {
+			this.#keepUnsaved();
+			void this.#scheduler.flush();
+		};
 		if (typeof document !== 'undefined') {
 			// Backgrounding on iOS is the realistic way a phone leaves: flush the
 			// debounce tail there, not only on a clean unload.
@@ -316,10 +308,8 @@ export class SongDocument {
 	}
 
 	/**
-	 * The same thing for a driver that is already synchronous. Step 0 uses this
-	 * with `readLegacySync`, so the page holds a loaded document from its first
-	 * line and never a `null` one. Both factories take a record that has already
-	 * been read, which is the property that matters.
+	 * The same for a song that has already been read: the page hands in what
+	 * `openLibrary` loaded, so it never holds a `null` document.
 	 */
 	static fromLoaded(
 		library: Library,
@@ -350,20 +340,13 @@ export class SongDocument {
 			publishedGlosses: this.publishedGlosses,
 			publishedGlossAnchors: this.publishedGlossAnchors,
 			poemSource: this.poemSource,
-			barAnswers: this.barAnswers,
 			namedBy: this.namedBy,
 			wordMarks: this.#markRows(),
 		};
 	}
 
-	/** `wordGrid` of a text, remembered for the last two texts asked about, since the save effect asks on every keystroke. */
-	#gridOf(text: string): string[][] {
-		const hit = this.#gridMemo.find(([t]) => t === text);
-		if (hit) return hit[1];
-		const grid = wordGrid(text);
-		this.#gridMemo = [[text, grid] as [string, string[][]], ...this.#gridMemo].slice(0, 2);
-		return grid;
-	}
+	/** `wordGrid` of a text: the save effect asks on every keystroke. */
+	readonly #gridOf = rememberLast(wordGrid, 2);
 
 	/**
 	 * The marks as rows, read through `$state` so the effect tracks every map. Lyrics' keys describe `lyricsMarksGrid`
@@ -411,7 +394,7 @@ export class SongDocument {
 	}
 
 	/**
-	 * Where Lyrics come from the score (`derivedPoem`, the page's), the words exist only once the stored scan is read, after
+	 * Where Lyrics come from the score (`ShownText.lent`), the words exist only once the stored scan is read, after
 	 * open. The page calls this with them: the marks keyed to those words follow their grid, and any rows held at load are
 	 * checked against it and applied. Where the singer has typed Lyrics meanwhile, the held rows are checked against those.
 	 * Cheap when there is nothing held and Lyrics hold text.
@@ -439,12 +422,20 @@ export class SongDocument {
 		this.#say(dropped, this.#base);
 	}
 
+	/** A page that is going does not see its IndexedDB write land, so what is not saved yet is also written where a write is immediate. */
+	#keepUnsaved(): void {
+		if (this.readOnly || !this.#unsavedStore || !this.#scheduler.isPending()) return;
+		this.#unsavedCopy = ++this.#copies;
+		const after = [this.#base.updatedAt, this.#library.lastTriedAt].filter((stamp) => stamp !== null);
+		keepUnsaved(this.#unsavedStore, this.#unsavedKey, { record: $state.snapshot(this.toRecord()) as SongRecord, after });
+	}
+
 	/** Answers whether the work is stored, which is what the scheduler asks (`createSaveScheduler`). */
 	async #write(): Promise<boolean> {
 		// Belt beside braces. Nothing schedules a read-only document, and a direct
 		// `flush()` must not get round that either.
 		if (this.readOnly) return true;
-		this.saveState = { status: 'saving' };
+		this.saveState = { status: 'saving', reason: this.saveFailure };
 		// $state.snapshot IS REQUIRED, NOT TIDINESS. `$state` deeply proxies
 		// plain objects and arrays, IndexedDB writes through the structured
 		// clone algorithm, and structured clone THROWS on a Proxy. Step 0 never
@@ -455,6 +446,7 @@ export class SongDocument {
 			recordFromFields({ ...this.#base, name: this.name, source: this.source }, this.#snapshot()),
 		) as SongRecord;
 		const source = this.#pendingSource;
+		const copy = this.#unsavedCopy;
 		const outcome = await this.#library.save(record, source);
 		if (outcome.ok) {
 			// Cleared only on success, so a failed write keeps the bytes queued
@@ -462,6 +454,10 @@ export class SongDocument {
 			if (this.#pendingSource === source) this.#pendingSource = undefined;
 			this.#base = { ...record, updatedAt: this.#library.lastSavedAt ?? record.updatedAt };
 			this.saveState = { status: 'saved' };
+			if (copy !== 0 && copy === this.#unsavedCopy) {
+				dropUnsaved(this.#unsavedStore, this.#unsavedKey);
+				this.#unsavedCopy = 0;
+			}
 			// Announced AFTER the write committed, never before.
 			this.#channel.announce({ songId: this.id, updatedAt: this.#base.updatedAt });
 		} else {
@@ -494,7 +490,6 @@ export class SongDocument {
 		this.publishedGlosses = fields.publishedGlosses as Map<string, GlossEdit>;
 		this.publishedGlossAnchors = fields.publishedGlossAnchors as Map<string, string>;
 		this.poemSource = fields.poemSource;
-		this.barAnswers = fields.barAnswers;
 		this.namedBy = fields.namedBy;
 		this.#loadMarks(record);
 		// Cleared on the next microtask, after the effect this apply triggered
@@ -577,24 +572,21 @@ export class SongDocument {
 	}
 
 	/**
-	 * Flush, then tear the autosave down. Song switching is `close()` then
-	 * `open()`, so two documents never share an effect and a switch cannot
-	 * cross-write. N.67 step 4b calls it: the page's `switchSong` awaits this
-	 * before it constructs the next document, so the outgoing song's tail is
-	 * written before the incoming song's first effect can run.
+	 * Flush, then take the autosave down. Changing song is `close()` then `open()`, so two documents never share an effect:
+	 * `SongShelf.open` awaits this before it builds the next document, so the outgoing song's tail is written first.
 	 */
 	async close(): Promise<void> {
 		await this.#scheduler.flush();
 		this.#scheduler.dispose();
 		this.#channel.close();
-		void this.#openHere.then((letGo) => letGo?.());
+		for (const lock of [this.#openHere, this.#pageHere]) void lock.then((letGo) => letGo?.());
 		this.#teardown();
 		this.#teardown = () => {};
 	}
 
 	/** For the page's notice, so the template holds no reason strings. */
 	get saveFailure(): FailureReason | null {
-		return this.saveState.status === 'failed' ? this.saveState.reason : null;
+		return this.saveState.status === 'saved' ? null : this.saveState.reason;
 	}
 
 	/** This song as a row of the drawer's list, live (`libraryRows`). */

@@ -34,6 +34,7 @@ apps/web/static/reader/
 # pinned pdfjs-dist in the lockfile; these are never edited and never
 # committed. Added N.96, 2026-08-24.
 apps/web/static/pdfjs-wasm/
+apps/web/static/pdfjs-cmaps/
 apps/web/static/heif/
 
 # Generated: homr's model files and onnxruntime-web's WebAssembly files for the

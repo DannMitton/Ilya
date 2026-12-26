@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { synthFry, SYNTH_SR } from './fry-synth';
 import { runCapture } from './analyze';
-import { measurePicker } from '../chart/measure-switch';
+import { measurePicker } from '../measure-switch';
 import { readingTake } from '../takes';
 import type { Vowel } from './types';
 
@@ -45,7 +45,7 @@ describe('the open picker is agnostic', () => {
 	it('gives the same reading whichever vowel is asked', () => {
 		const y = synthFry({ formants: [270, 700, 2300, 3000, 3700], bandwidths: BW, rate: 50, jitter: 0.03, seed: 5 });
 		const asked: Vowel[] = ['i', 'e', 'ɪ', 'ɨ', 'ɛ', 'a', 'ɑ', 'ʌ', 'o', 'u'];
-		const outs = asked.map((v) => JSON.stringify(runCapture(y, SYNTH_SR, v, undefined, undefined, 'open')));
+		const outs = asked.map((v) => JSON.stringify(runCapture(y, SYNTH_SR, v, undefined, 'open')));
 		expect(new Set(outs).size).toBe(1);
 		expect(outs[0]).toContain('"picker":"open"');
 	}, SLOW_CASE_MS);
@@ -54,13 +54,13 @@ describe('the open picker is agnostic', () => {
 describe('a reading taken under the open picker says so', () => {
 	it('carries picker: open on the reading, and the take record keeps it', () => {
 		const y = synthFry({ formants: [650, 1050, 2500, 3300, 3900], bandwidths: BW, rate: 50, jitter: 0.03, seed: 9 });
-		const o = runCapture(y, SYNTH_SR, 'ɑ', undefined, undefined, 'open');
+		const o = runCapture(y, SYNTH_SR, 'ɑ', undefined, 'open');
 		expect(o.outcome).toBe('reading');
 		if (o.outcome !== 'reading') return;
 		expect(o.formant.picker).toBe('open');
 		const rec = readingTake({ vowel: 'ɑ', visible: 'zone', now: new Date('2026-11-15T00:00:00Z') }, o.formant);
 		expect(rec.raw?.picker).toBe('open');
-		const shipped = runCapture(y, SYNTH_SR, 'ɑ', undefined, undefined, 'shipped');
+		const shipped = runCapture(y, SYNTH_SR, 'ɑ', undefined, 'shipped');
 		if (shipped.outcome !== 'reading') throw new Error('no reading');
 		expect(shipped.formant.picker).toBe('shipped');
 		expect(readingTake({ vowel: 'ɑ', visible: 'zone' }, shipped.formant).raw?.picker).toBe('shipped');
@@ -73,7 +73,7 @@ describe('a first resonance whose envelope peak the source pulls low (found in t
 	// tolerance) for a peak within 8 dB of the strongest, which the source's own peak near 200 Hz is not.
 	it.each([1, 2, 3, 4])('reads fR1 300 and fR2 800 on take %i', (seed) => {
 		const y = synthFry({ formants: [300, 800, 2500, 3500], bandwidths: [80, 100, 200, 250], rate: 70, jitter: 0.03, openMs: 5, roomRms: 0.0003, durationS: 3.5, seed: 100 + seed });
-		const o = runCapture(y, SYNTH_SR, 'i', undefined, undefined, 'open');
+		const o = runCapture(y, SYNTH_SR, 'i', undefined, 'open');
 		expect(o.outcome).toBe('reading');
 		if (o.outcome !== 'reading') return;
 		expect(Math.abs(o.formant.f1 - 300) / 300).toBeLessThan(0.10);
@@ -86,7 +86,7 @@ describe('the wider match does not let the source peak claim fR1 (treble [ɑ], f
 		let good = 0;
 		for (const rate of [35, 50, 70]) for (const levelDb of [0, -15, -30]) {
 			const y = synthFry({ formants: [900, 1400, 2800, 3600, 4200], bandwidths: BW, rate, levelDb, jitter: 0.1, breath: 1, seed: 3000 + rate + levelDb });
-			const o = runCapture(y, SYNTH_SR, 'ɑ', undefined, undefined, 'open');
+			const o = runCapture(y, SYNTH_SR, 'ɑ', undefined, 'open');
 			if (o.outcome === 'reading' && Math.abs(o.formant.f1 - 900) / 900 <= 0.10) good++;
 		}
 		expect(good).toBeGreaterThanOrEqual(8);

@@ -1,6 +1,5 @@
 /**
- * INSIGHTS NAMES THE ACOUSTIC EVENT THAT MATTERS FOR EACH VOICE TYPE (lane 120; brief
- * `docs/sessions/brief-code-insights-acoustic-events_r3_2026-12-08.md`, the desk's answers to Step 0 of 2026-12-08).
+ * INSIGHTS NAMES THE ACOUSTIC EVENT THAT MATTERS FOR EACH VOICE TYPE (the desk's answers to Step 0 of 2026-12-08).
  *
  * Where each event happens: items 4 to 9 of the brief, as pure functions over the facts the note comments
  * already read (`noteFacts`, `comments.ts`). The words are `acoustic-event-text.ts`; the citations are
@@ -12,8 +11,9 @@
  *
  * Tags: SOURCED (a ruling or a page), DESK (the desk's call, Dann's to change), JUDGEMENT (unsourced taste).
  */
-import { aggregatePhonation, CROSSING_TOLERANCE_CENTS, fractionToNumber, pitchToMidi, transposePitch, type IntakeTopic, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
-import { CLOSE_VOWELS, COMMENT_DEFAULTS, OPEN_VOWELS, isTreble, type CommentKind, type NoteComment, type NoteFacts } from './comments';
+import { centsBetween, CROSSING_TOLERANCE_CENTS, fractionToNumber, hzOf, pitchToMidi, transposePitch, type IntakeTopic, type PhonationTotals, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import type { Tier1Id } from '$lib/voice/voiceTypes';
+import { CLOSE_VOWELS, COMMENT_DEFAULTS, OPEN_VOWELS, TREBLE_BY_TYPE, isTreble, type CommentKind, type NoteComment, type NoteFacts } from './comments';
 
 // ── The numbers ──────────────────────────────────────────────────────
 
@@ -57,7 +57,7 @@ export const MEZZO_ZONE_SHARE_THRESHOLD = 0.25;
 
 /**
  * Item 7, "a long climb": consecutive rising notes in one phrase spanning at least this many semitones, a fifth,
- * ending on the turn. JUDGEMENT (lane 120, Step 0; adopted by the desk, answer 5).
+ * ending on the turn. JUDGEMENT (adopted by the desk, answer 5).
  */
 export const LONG_CLIMB_SEMITONES = 7;
 
@@ -87,25 +87,25 @@ export interface Landmarks {
 /**
  * VOICE TYPE DECIDES THE LANDMARKS FOR THE NEW ITEMS (brief r3, Step 1 table, DESK DEFAULT, Dann's to overrule).
  * Item 5 for a mezzo and item 6 for a contralto are WIDER THAN THE RULED VOICE (DESK DEFAULT). Countertenor and
- * bass-baritone have no row in the memo. Comments 1 to 3 keep `isTreble` in this lane.
+ * bass-baritone have no row in the memo. The cue is `TREBLE_BY_TYPE`'s, whatever secondo is typed; comments 1 to 3 ask `isTreble`, where a typed secondo comes first.
  */
-const BY_TYPE: Record<string, Omit<Landmarks, 'cue'> & { cue: Exclude<WhoopCue, 'none'> }> = {
-	soprano: { cue: 'treble', bassFact: false, handoff: true, mezzo: false, colour: false, tenorClose: false },
-	'mezzo-soprano': { cue: 'treble', bassFact: false, handoff: true, mezzo: true, colour: false, tenorClose: false },
-	contralto: { cue: 'treble', bassFact: false, handoff: false, mezzo: true, colour: false, tenorClose: false },
-	countertenor: { cue: 'treble', bassFact: false, handoff: false, mezzo: false, colour: false, tenorClose: false },
-	tenor: { cue: 'men', bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: true },
-	baritone: { cue: 'men', bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: false },
-	'bass-baritone': { cue: 'men', bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: false },
-	bass: { cue: 'men', bassFact: true, handoff: false, mezzo: false, colour: true, tenorClose: false },
+const BY_TYPE: Record<Exclude<Tier1Id, 'not-sure'>, Omit<Landmarks, 'cue'>> = {
+	soprano: { bassFact: false, handoff: true, mezzo: false, colour: false, tenorClose: false },
+	'mezzo-soprano': { bassFact: false, handoff: true, mezzo: true, colour: false, tenorClose: false },
+	contralto: { bassFact: false, handoff: false, mezzo: true, colour: false, tenorClose: false },
+	countertenor: { bassFact: false, handoff: false, mezzo: false, colour: false, tenorClose: false },
+	tenor: { bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: true },
+	baritone: { bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: false },
+	'bass-baritone': { bassFact: false, handoff: false, mezzo: false, colour: true, tenorClose: false },
+	bass: { bassFact: true, handoff: false, mezzo: false, colour: true, tenorClose: false },
 };
 
 /** "Not sure", or none: the cue from `isTreble`; with no typed secondo, no question (the note prints place, fact, and pencil). Item 4 only. */
 export function landmarksFor(voiceType: string | undefined, profile: VoiceProfileSnapshot): Landmarks {
-	const own = voiceType ? BY_TYPE[voiceType] : undefined;
-	// Lane 180: "near the top of your range" speaks only where the singer typed a range. With none, the page has
+	const type = voiceType && voiceType in BY_TYPE ? (voiceType as keyof typeof BY_TYPE) : undefined;
+	// "near the top of your range" speaks only where the singer typed a range. With none, the page has
 	// just said it doesn't know the range yet, and the voice type alone made the second line contradict it.
-	if (own) return own.bassFact && !profile.range ? { ...own, bassFact: false } : own;
+	if (type) return { ...BY_TYPE[type], cue: TREBLE_BY_TYPE[type] ? 'treble' : 'men', bassFact: BY_TYPE[type].bassFact && !!profile.range };
 	const treble = isTreble(profile);
 	return { cue: treble === undefined ? 'none' : treble ? 'treble' : 'men', bassFact: false, handoff: false, mezzo: false, colour: false, tenorClose: false };
 }
@@ -136,31 +136,30 @@ export function headsOf(facts: readonly NoteFacts[]): Head[] {
 	return facts.filter((f) => f.chainHead).map((f, k) => ({ f, quavers: quavers.get(f.headIndex) ?? 0, k }));
 }
 
-/** Sustained: `held` where the score states a tempo; a dotted quarter or longer where it states none (answer 3). */
+/** Sustained: `held` where the score states a tempo; a dotted quarter or longer where the tempo is Ilya's reading (answer 3). */
 export function isSustained(h: Head): boolean {
 	if (h.f.note.held) return true;
-	const noMark = h.f.note.heldBasis === 'inferred-tempo' || h.f.note.heldBasis === 'fermata-only';
-	return noMark && h.quavers >= SUSTAINED_QUAVERS_NO_TEMPO - 1e-9;
+	return h.f.note.heldBasis === 'inferred-tempo' && h.quavers >= SUSTAINED_QUAVERS_NO_TEMPO - 1e-9;
 }
 
 /** Item 4: the ring's own test, read from the overlay (`fR1Band === 'crossing'` is `AnalyzedEvent.crossing`). */
-export const isRinged = (h: Head): boolean => h.f.note.fR1Band === 'crossing';
+const isRinged = (h: Head): boolean => h.f.note.fR1Band === 'crossing';
 
 /** Item 7's "on the turn": 2fo within `ON_TURN_CENTS` of fR1. */
-export function onTheTurn(h: Head): boolean {
+function onTheTurn(h: Head): boolean {
 	if (h.f.fR1Hz === undefined) return false;
-	return Math.abs(1200 * Math.log2((2 * h.f.foHz) / h.f.fR1Hz)) <= ON_TURN_CENTS + 1e-9;
+	return Math.abs(centsBetween(h.f.fR1Hz, 2 * h.f.foHz)) <= ON_TURN_CENTS + 1e-9;
 }
 
 /** Item 7's long climb: consecutive rising heads in one phrase, spanning at least `LONG_CLIMB_SEMITONES`, ending here. */
-export function topOfLongClimb(heads: readonly Head[], h: Head): boolean {
+function topOfLongClimb(heads: readonly Head[], h: Head): boolean {
 	let j = h.k;
 	while (j > 0 && heads[j - 1].f.note.phrase.index === h.f.note.phrase.index && heads[j - 1].f.note.midi < heads[j].f.note.midi) j--;
 	return h.f.note.midi - heads[j].f.note.midi >= LONG_CLIMB_SEMITONES;
 }
 
-/** Item 8 as the change (Step 0 item 2): a close vowel that passes above its fR1 where the note before it in the phrase was not above its own. */
-export function entersAboveOnCloseVowel(heads: readonly Head[], h: Head): boolean {
+/** Item 8 as the change: a close vowel that passes above its fR1 where the note before it in the phrase was not above its own. */
+function entersAboveOnCloseVowel(heads: readonly Head[], h: Head): boolean {
 	const v = h.f.note.vowel;
 	if (v === undefined || !CLOSE_VOWELS.has(v) || h.f.note.fR1Band !== 'above') return false;
 	const prev = heads[h.k - 1];
@@ -168,10 +167,10 @@ export function entersAboveOnCloseVowel(heads: readonly Head[], h: Head): boolea
 }
 
 /** Item 9: an ascending leap of `leapSemitones` or more whose start lies under the arriving vowel's turning pitch or fR1, and whose arrival reaches it. */
-export function leapCrossesBoundary(h: Head): boolean {
+function leapCrossesBoundary(h: Head): boolean {
 	const a = h.f.note.approach;
 	if (!a || a.band !== 'leap-up' || a.semitones < COMMENT_DEFAULTS.leapSemitones || h.f.fR1Hz === undefined) return false;
-	const fromHz = 440 * 2 ** ((h.f.note.midi - a.semitones - 69) / 12);
+	const fromHz = hzOf(h.f.note.midi - a.semitones);
 	return [h.f.fR1Hz / 2, h.f.fR1Hz].some((b) => fromHz < b && h.f.foHz >= b);
 }
 
@@ -198,8 +197,7 @@ export function mezzoZone(profile: VoiceProfileSnapshot): MezzoZone {
 }
 
 /** The share of sung time in [low, high], from the phonation totals by sounding pitch (as `PassaggioZones` measures shares). */
-export function zoneShare(score: ParsedScore, zone: { low: number; high: number }): number {
-	const totals = aggregatePhonation(score);
+function zoneShare(totals: PhonationTotals, zone: { low: number; high: number }): number {
 	const total = fractionToNumber(totals.total);
 	if (total <= 0) return 0;
 	let inside = 0;
@@ -248,14 +246,14 @@ export interface EventsInput {
 	facts: readonly NoteFacts[];
 	profile: VoiceProfileSnapshot;
 	voiceType: string | undefined;
-	/** The performance-order score the facts were read from, for item 6's share. */
-	score: ParsedScore;
+	/** The sung time of the score the facts were read from, for item 6's share. */
+	time: PhonationTotals;
 }
 
 /**
  * Every place for this voice. One cue per note, by precedence (DESK): item 6's named place over the whoop note
  * (ruled: "a place that prints this does not also print item 4"); the whoop note over items 5, 7, 8, and 9 (the GUIDE
- * promises every ring a description, `GuideContent.svelte:407`); then items 5, 7, 8, and 9 in that order.
+ * promises every ring a description, `GuideContent.svelte`); then items 5, 7, 8, and 9 in that order.
  */
 export function acousticEvents(input: EventsInput): AcousticEvents {
 	const landmarks = landmarksFor(input.voiceType, input.profile);
@@ -282,7 +280,7 @@ export function acousticEvents(input: EventsInput): AcousticEvents {
 
 	let mezzoShare: AcousticEvents['mezzoShare'] = null;
 	if (landmarks.mezzo) {
-		const share = zoneShare(input.score, zone);
+		const share = zoneShare(input.time, zone);
 		if (share >= MEZZO_ZONE_SHARE_THRESHOLD - 1e-12) mezzoShare = { share, zone };
 	}
 

@@ -1,35 +1,22 @@
 /**
- * correction-verbs.svelte.ts — the Correction Station's verbs, and the
- * readings of the taken entry they act on.
+ * The Corrections panel's verbs, and the readings of the taken entry they act on.
  *
- * MOVED OUT OF `+page.svelte` by the audit's phase 4, slice 5, 2026-10-15
- * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`,
- * `code-audit-correction-station-map_r1_2026-09-27.md` §4). A move, not a
- * change: every verb, every reading, and every undo sentence are the ones
- * the page held at `14e2ff8` (`+page.svelte:787-854` and `:890-1120`).
+ * The class owns one piece of state, the armed duration (`armedBase`, `armedDots`), so the DURATION row stays lit. The rest
+ * belongs to the song document, the cursor, or the score, and the page hands in closures over it.
  *
- * THE SEAM IS A CLASS, as `UndoHistory` and `CorrectionCursor` are. The only
- * state it owns is the armed duration (`armedBase`, `armedDots`), which is
- * `$state` so the DURATION row stays lit as it was. Everything else belongs
- * to the song document, the cursor, or the score, so the page hands in
- * closures over it and the class never learns where it lives. Under vitest
- * the runes are inert (`document.svelte.ts` records why), so the class is
- * tested as a plain class with a fake `doc`.
+ * The readings are getters, not `$derived` fields: a getter gives the same answer under vitest, where the runes are inert,
+ * as in the browser, where reading `$state` through it is tracked.
  *
- * THE READINGS ARE GETTERS, NOT `$derived` FIELDS, for the reason the cursor
- * gives: a getter reads the same answer under vitest and in the browser,
- * where reading `$state` through it is tracked. The page wraps each one the
- * page itself reads in its own `$derived`, so what depends on them re-runs
- * exactly when it did before the move.
- *
- * `pitchLabel` and the language switch come in as closures (`label`, `word`)
- * because `score/` may not import `voice/` or the page's language state.
+ * `pitchLabel` and the language come in as closures (`label`, `word`), because `score/` may not import `voice/` or the
+ * page's language.
  */
 import type { GraceNote, NoteBase, ParsedScore, Pitch, SpellingContext, VocalLineEvent } from '@ilya/score-parser';
+import { sameCorrections } from './correction-record';
 import { addGrace, isGraceId, toggleGrace, toggleSlash } from './grace-verbs';
 import {
 	amendsNote,
 	clearCorrection,
+	LENGTH_CELLS,
 	currentDuration,
 	currentPitch,
 	DIGIT_BASE,
@@ -42,7 +29,7 @@ import {
 	stepAllowed,
 	stepPitch,
 	settleAgainstRead,
-	type SettleField,
+	SETTLE_FIELDS,
 	withCorrection,
 	type CorrectionMap,
 } from './correction';
@@ -67,12 +54,13 @@ import type { HeldBar, Through } from './time-signature';
 import type { HeldKey, KeySpec } from './key-signature';
 import { markAllowed, markDrawn, SINGER_MARKS, writeMark, type SingerMark } from './singer-marks';
 import type { MarkCellsModel } from './MarkCells.svelte';
+import type { ParensCellModel } from './ParensCell.svelte';
 import { drawnAt, pressParens } from './accidental-brackets';
 
 /** The clef in force, as `arrivalPitch` and `middleLine` read it. */
 type Clef = { sign: 'G' | 'F' | 'C'; octaveChange?: number };
 
-export interface CorrectionVerbsDeps {
+interface CorrectionVerbsDeps {
 	corrections: () => CorrectionMap;
 	setCorrections: (next: CorrectionMap) => void;
 	/** The line as the page draws it, corrections applied. */
@@ -92,7 +80,7 @@ export interface CorrectionVerbsDeps {
 	selectEntry: (id: string | null) => void;
 	/** The key in force in one measure, from the parsers' per-measure snapshot. */
 	keyOf: (measureIndex: number) => SpellingContext['key'];
-	/** A7 r2: the score MELODY draws for `line` in another key (`engraveInKey`), or null as printed. The bracket cell reads that drawing (DESK DEFAULT). */
+	/** The score MELODY draws for `line` in another key, or null where it keeps the printed one. The bracket cell reads that drawing. */
 	inKey?: (line: VocalLineEvent[]) => ParsedScore | null;
 	clef: () => Clef | undefined;
 	label: (p: Pitch) => string;
@@ -114,16 +102,6 @@ export interface CorrectionVerbsDeps {
 		write(id: string, sig: { beats: number; beatType: number }, through: Through, rebar?: boolean): CorrectionMap | null;
 	};
 }
-
-/** The seven duration words the surface ships, by base (the 32nd and 64th since N.183). */
-const DURATION_KEY: Partial<Record<NoteBase, string>> = {
-	'64th': 'correct.len64th', '32nd': 'correct.len32nd',
-	'16th': 'correct.len16th',
-	eighth: 'correct.len8th',
-	quarter: 'correct.lenQuarter',
-	half: 'correct.lenHalf',
-	whole: 'correct.lenWhole',
-};
 
 export class CorrectionVerbs {
 	/* THE ARMED DURATION, which is what a gap has instead of a selection.
@@ -178,9 +156,13 @@ export class CorrectionVerbs {
 		return {
 			marks: SINGER_MARKS.map((mark) => ({ mark, on: !at.inGap && !!ev && markDrawn(ev, mark, scan), enabled: !!ev && markAllowed(mark, at) })),
 			onmark: this.handleMark,
-			// A7: the bracket cell rides in this model, so the page passes nothing new. Engaged where the note draws a bracketed sign.
-			parens: { on: this.#parensAllowed && this.#drawnHere()?.now === 'parens', enabled: this.#parensAllowed, onpress: this.handleParens },
 		};
+	}
+
+	/** A7: the bracket cell. Engaged where the note draws a bracketed sign. */
+	get parensCell(): ParensCellModel {
+		const enabled = this.#parensAllowed;
+		return { on: enabled && this.#drawnHere()?.now === 'parens', enabled, onpress: this.handleParens };
 	}
 
 	/** A7: the bracket cell acts on a full note: not in a gap, on a rest, or on a grace note (`markAllowed`'s tests). */
@@ -189,9 +171,8 @@ export class CorrectionVerbs {
 	}
 
 	/**
-	 * A7: what the taken note's accidental draws now, and with no bracket record (`accidental-brackets.ts`). A7 r2 (DESK DEFAULT): where MELODY
-	 * is drawn in another key, the walk is over THAT line, its print dropped and its keys moved (`inKey`), so the cell's lit state and one press
-	 * match what the singer sees. The record is kept by id, so it rides through `engraveInKey` (`withoutPrint` keeps the form).
+	 * What the taken note's accidental draws now, and what it would draw with no bracket record (`accidental-brackets.ts`). Where MELODY is drawn
+	 * in another key, that drawing is read (`inKey`), so the cell's lit state and one press match what the singer sees.
 	 */
 	#drawnHere(): ReturnType<typeof drawnAt> {
 		const id = this.#d.selectedEventId();
@@ -293,7 +274,7 @@ export class CorrectionVerbs {
 	}
 
 	durationWord = (base: NoteBase): string => {
-		const key = DURATION_KEY[base];
+		const key = LENGTH_CELLS.find((cell) => cell.base === base)?.key;
 		return key ? this.#d.word(key) : base;
 	};
 
@@ -303,7 +284,7 @@ export class CorrectionVerbs {
 	#correct(change: Parameters<typeof withCorrection>[2]): void {
 		const id = this.#d.selectedEventId();
 		if (!id) return;
-		const written = Object.keys(change).filter((k): k is SettleField => ['pitch', 'base', 'dots', 'type', 'tied'].includes(k));
+		const written = SETTLE_FIELDS.filter((k) => k in change);
 		this.#d.setCorrections(settleAgainstRead(withCorrection(this.#d.corrections(), id, change), id, this.#readOf(id), written));
 	}
 
@@ -312,23 +293,27 @@ export class CorrectionVerbs {
 		return this.#d.readLine().find((e) => e.id === id);
 	}
 
-	handleStep = (direction: 1 | -1): void => {
+	/** Move the taken note's pitch to what `to` answers, as one Undo step. No answer, or the same pitch, changes nothing. */
+	#movePitch(to: (pitch: Pitch, ev: VocalLineEvent) => Pitch | null | undefined): void {
 		const ev = this.selectedEvent;
 		const p = ev && currentPitch(ev, this.#d.corrections());
-		const next = p && stepPitch(p, direction);
-		if (!p || !next || !stepAllowed(p, next)) return;
+		const next = p && to(p, ev);
+		if (!next || next === p) return;
 		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
 		this.#correct({ pitch: next });
-	};
+	}
 
-	handleOctave = (direction: 1 | -1): void => {
-		const ev = this.selectedEvent;
-		const p = ev && currentPitch(ev, this.#d.corrections());
-		const next = p && octavePitch(p, direction);
-		if (!p || !next || !stepAllowed(p, next)) return;
-		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
-		this.#correct({ pitch: next });
-	};
+	/** The same, where the note must also stay within reach (`stepAllowed`). */
+	#stepTo(to: (pitch: Pitch, ev: VocalLineEvent) => Pitch | null | undefined): void {
+		this.#movePitch((p, ev) => {
+			const next = to(p, ev);
+			return next && stepAllowed(p, next) ? next : null;
+		});
+	}
+
+	handleStep = (direction: 1 | -1): void => this.#stepTo((p) => stepPitch(p, direction));
+
+	handleOctave = (direction: 1 | -1): void => this.#stepTo((p) => octavePitch(p, direction));
 
 	/* N.92 slice 2. The context the spelling policy reads: the key in force in
 	   this note's own measure, and the note before it in the line.
@@ -350,32 +335,14 @@ export class CorrectionVerbs {
 		return { ...(key ? { key } : {}), ...(previous ? { previous } : {}) };
 	}
 
-	handleSemitone = (direction: 1 | -1): void => {
-		const ev = this.selectedEvent;
-		const p = ev && currentPitch(ev, this.#d.corrections());
-		const next = p && ev && semitonePitch(p, direction, this.#spellingContextFor(ev));
-		if (!p || !next || !stepAllowed(p, next)) return;
-		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
-		this.#correct({ pitch: next });
-	};
+	handleSemitone = (direction: 1 | -1): void => this.#stepTo((p, ev) => semitonePitch(p, direction, this.#spellingContextFor(ev)));
 
 	/* The accidental verbs. Cumulative, capped at doubles, and the policy is
 	   NOT consulted: a spelling the singer chose by hand is the answer, and
-	   nothing re-spells it afterwards. */
-	handleAccidental = (kind: 'flat' | 'natural' | 'sharp'): void => {
-		const ev = this.selectedEvent;
-		const p = ev && currentPitch(ev, this.#d.corrections());
-		if (!p) return;
-		const next =
-			kind === 'flat' ? flatPitch(p) : kind === 'sharp' ? sharpPitch(p) : naturalPitch(p);
-		// A capped click returns the same pitch, so the map is left alone and no
-		// correction is recorded for a decision that changed nothing. The stack
-		// stays out of it for the same reason: a pill offering to reverse a
-		// change that never happened would be a lie.
-		if (next === p) return;
-		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
-		this.#correct({ pitch: next });
-	};
+	   nothing re-spells it afterwards. A capped press returns the same pitch, so it
+	   records nothing and offers no Undo for a change that never happened. */
+	handleAccidental = (kind: 'flat' | 'natural' | 'sharp'): void =>
+		this.#movePitch(kind === 'flat' ? flatPitch : kind === 'sharp' ? sharpPitch : naturalPitch);
 
 	/** A7 (N.190 part 2): the bracket cell. Brackets the drawn sign, takes the brackets off, or adds a bracketed sign; never the pitch. */
 	handleParens = (): void => {
@@ -398,15 +365,7 @@ export class CorrectionVerbs {
 		this.#correct({ base });
 	};
 
-	handleDot = (): void => {
-		const ev = this.selectedEvent;
-		if (!ev || this.selectedIsGrace) return;
-		const on = currentDuration(ev, this.#d.corrections()).dots > 0;
-		this.#d.pushUndo({ kind: 'text', key: on ? 'loupe.undo.dotOff' : 'loupe.undo.dotOn' });
-		this.#correct({ dots: on ? 0 : 1 });
-	};
-
-	/** A6: one singer's mark on or off, in `handleDot`'s shape: read what is drawn, name the Undo, write and settle the mark. */
+	/** One singer's mark on or off: read what is drawn, name the Undo, write and settle the mark. */
 	handleMark = (mark: SingerMark): void => {
 		const ev = this.selectedEvent;
 		if (!ev || this.#d.inGap() || !markAllowed(mark, { inGap: false, grace: this.selectedIsGrace, rest: this.selectedIsRest })) return;
@@ -446,6 +405,22 @@ export class CorrectionVerbs {
 	   pure and tested, so what this file holds is the wiring and the undo
 	   sentence and nothing else. */
 
+	/** Enter at the bar: the measure the entry names is in READING bars, and at the head of a bar the singer made it takes over the bar's marks (`entry-marks.ts`, B5). */
+	#enter(c: Cursor, spec: { base: NoteBase; dots: number; pitch?: Pitch }): { map: CorrectionMap; id: string } {
+		const bars = this.#d.bars?.();
+		let reading: Cursor = c;
+		if (c.kind === 'gap' && c.measureIndex !== undefined && bars) {
+			/* A song bar can span a reading barline, so `toReading` (the reading bar the song bar BEGINS in) is wrong for a note entered after an anchor
+			   that sits in the song bar's later part. Where the anchor stands in the held song bar, write no measure: absent means the anchor's bar
+			   (`correction.ts`, `entered.measureIndex`). Convert only at the head caret. */
+			const anchor = c.after === null ? undefined : this.#d.line().find((e) => e.id === c.after);
+			if (anchor && anchor.measureIndex === c.measureIndex) reading = { kind: 'gap', after: c.after };
+			else reading = { ...c, measureIndex: bars.toReading(c.measureIndex) };
+		}
+		const out = enterEntry(this.#d.corrections(), reading, spec);
+		return c.kind === 'gap' ? { ...out, map: adoptBarMarks(out.map, this.#d.line(), c, out.id) } : out;
+	}
+
 	/**
 	 * A duration cell. In a gap it ENTERS an entry; on one it re-times it.
 	 *
@@ -460,22 +435,6 @@ export class CorrectionVerbs {
 	 * enters a rest. The brief is the later instruction and it is the one
 	 * built; the divergence is named in the memo rather than buried.
 	 */
-	/** Enter at the bar: the measure the entry names is in READING bars, and at the head of a bar the singer made it takes over the bar's marks (`entry-marks.ts`, B5). */
-	#enter(c: Cursor, spec: { base: NoteBase; dots: number; pitch?: Pitch }): { map: CorrectionMap; id: string } {
-		const bars = this.#d.bars?.();
-		let reading: Cursor = c;
-		if (c.kind === 'gap' && c.measureIndex !== undefined && bars) {
-			/* A song bar can span a reading barline, so `toReading` (the reading bar the song bar BEGINS in) is wrong for a note entered after an anchor
-			   that sits in the song bar's later part. Where the anchor stands in the held song bar, write no measure: absent means the anchor's bar
-			   (`correction.ts`, `entered.measureIndex`). Convert only at the head caret (lane 47, Fable's amendment 1). */
-			const anchor = c.after === null ? undefined : this.#d.line().find((e) => e.id === c.after);
-			if (anchor && anchor.measureIndex === c.measureIndex) reading = { kind: 'gap', after: c.after };
-			else reading = { ...c, measureIndex: bars.toReading(c.measureIndex) };
-		}
-		const out = enterEntry(this.#d.corrections(), reading, spec);
-		return c.kind === 'gap' ? { ...out, map: adoptBarMarks(out.map, this.#d.line(), c, out.id) } : out;
-	}
-
 	handleDurationCell = (base: NoteBase): void => {
 		this.armedBase = base;
 		const c = this.#d.cursor();
@@ -601,7 +560,7 @@ export class CorrectionVerbs {
 	handleKeySignature = (spec: KeySpec | 'remove', entryId?: string): void => {
 		const id = entryId ?? this.#d.selectedEventId();
 		const next = id ? this.#d.keySignature?.write(id, spec) : null;
-		if (!next || JSON.stringify(next) === JSON.stringify(this.#d.corrections())) return;
+		if (!next || sameCorrections(next, this.#d.corrections())) return;
 		this.#d.pushUndo({ kind: 'text', key: spec === 'remove' ? 'loupe.undo.keyRemoved' : 'loupe.undo.keyChanged' });
 		this.#d.setCorrections(next);
 	};
@@ -610,7 +569,7 @@ export class CorrectionVerbs {
 	handleTimeSignature = (sig: { beats: number; beatType: number }, through: Through, entryId?: string, rebar = false): void => {
 		const id = entryId ?? this.#d.selectedEventId();
 		const next = id ? this.#d.timeSignature?.write(id, sig, through, rebar) : null;
-		if (!next || JSON.stringify(next) === JSON.stringify(this.#d.corrections())) return;
+		if (!next || sameCorrections(next, this.#d.corrections())) return;
 		this.#d.pushUndo({ kind: 'text', key: 'loupe.undo.timeSignature' });
 		this.#d.setCorrections(next);
 	};

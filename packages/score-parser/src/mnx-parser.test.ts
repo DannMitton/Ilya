@@ -16,7 +16,7 @@
  *    runs only when the MNX_T08_PATH environment variable names the
  *    file (generate it by running the repo's denigma WASM over
  *    `~/Downloads/samples/Kabalevsky_-_Shakespeare_-_T08_….musx`), and
- *    skips silently everywhere else, including CI.
+ *    its title says so where it is skipped, CI included.
  *
  * Sandbox note (handover v30 §13): the working sandbox cannot run
  * vitest; these tests also execute there via the node
@@ -25,6 +25,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { ev, mainFixture } from './mnx-fixture.test-support';
 import { MnxScoreParser } from './mnx-parser';
 import { markersFromMeasures, unfold } from './unfold';
 import type { MnxScoreInput, ParseResult } from './types';
@@ -40,158 +41,6 @@ function mnxInput(data: unknown, sourcePath?: string): MnxScoreInput {
 	return { format: 'mnx', data: data as object, ...(sourcePath ? { sourcePath } : {}) };
 }
 
-/** One note or rest event in the compact fixture-builder vocabulary. */
-function ev(
-	base: string,
-	opts: {
-		dots?: number;
-		rest?: boolean;
-		step?: string;
-		octave?: number;
-		alter?: number;
-		noteId?: string;
-		tieTo?: string;
-		lyrics?: Record<string, { text: string; type: string }>;
-		markings?: Record<string, unknown>;
-	} = {},
-): Record<string, unknown> {
-	const duration: Record<string, unknown> = { base };
-	if (opts.dots) duration.dots = opts.dots;
-	if (opts.rest) return { duration, rest: {} };
-	const note: Record<string, unknown> = {
-		...(opts.noteId ? { id: opts.noteId } : {}),
-		pitch: { step: opts.step ?? 'C', octave: opts.octave ?? 4, ...(opts.alter !== undefined ? { alter: opts.alter } : {}) },
-		...(opts.tieTo ? { ties: [{ target: opts.tieTo, targetType: 'nextNote' }] } : {}),
-	};
-	return {
-		duration,
-		notes: [note],
-		...(opts.lyrics ? { lyrics: { lines: opts.lyrics } } : {}),
-		...(opts.markings ? { markings: opts.markings } : {}),
-	};
-}
-
-/**
- * The main synthetic fixture: three measures of 3/4, one flat, quarter=60.
- * Measure 0 is a one-quarter anacrusis. Measure 1 carries the word
- * "погрузись" as start/middle/end syllables with a melisma note inside the
- * word and a tie into measure 2. Measure 2 resolves the tie and closes
- * with an eighth-note triplet (note, rest, note). Two lyric lines: v1
- * Cyrillic, v2 IPA — listed v2-first on events to prove that verse
- * ordering follows global.lyrics.lineOrder, not object-key order.
- */
-function mainFixture(): Record<string, unknown> {
-	return {
-		mnx: { version: 17 },
-		global: {
-			lyrics: {
-				lineMetadata: { v1: { label: 'Verse 1' }, v2: { label: 'Verse 2' } },
-				lineOrder: ['v1', 'v2'],
-			},
-			measures: [
-				{
-					id: 'm1',
-					key: { fifths: -1 },
-					time: { count: 3, unit: 4 },
-					tempos: [{ bpm: 60, value: { base: 'quarter' } }],
-				},
-				{ id: 'm2' },
-				{ id: 'm3' },
-			],
-		},
-		parts: [
-			{
-				id: 'P1',
-				measures: [
-					{
-						sequences: [
-							{
-								content: [
-									ev('quarter', {
-										step: 'E',
-										octave: 3,
-										alter: -1,
-										lyrics: {
-											v2: { text: 'tɨ', type: 'whole' },
-											v1: { text: 'Ты', type: 'whole' },
-										},
-									}),
-								],
-							},
-						],
-					},
-					{
-						sequences: [
-							{
-								content: [
-									ev('eighth', {
-										dots: 1,
-										step: 'D',
-										octave: 3,
-										lyrics: {
-											v2: { text: 'pʌ', type: 'start' },
-											v1: { text: 'по', type: 'start' },
-										},
-									}),
-									ev('16th', {
-										step: 'E',
-										octave: 3,
-										lyrics: {
-											v2: { text: 'ɡru', type: 'middle' },
-											v1: { text: 'гру', type: 'middle' },
-										},
-									}),
-									// Melisma: the word's vowel carries across this
-									// note, so it has no lyric of its own.
-									ev('eighth', { step: 'F', octave: 3 }),
-									ev('eighth', {
-										step: 'G',
-										octave: 3,
-										noteId: 'n-tie-start',
-										tieTo: 'n-tie-stop',
-										markings: { breath: { symbol: 'comma' } },
-										lyrics: {
-											v2: { text: 'zisʲ', type: 'end' },
-											v1: { text: 'зись', type: 'end' },
-										},
-									}),
-									ev('quarter', { rest: true }),
-								],
-							},
-						],
-					},
-					{
-						sequences: [
-							{
-								content: [
-									ev('half', { step: 'G', octave: 3, noteId: 'n-tie-stop' }),
-									{
-										type: 'tuplet',
-										inner: { duration: { base: 'eighth' }, multiple: 3 },
-										outer: { duration: { base: 'eighth' }, multiple: 2 },
-										content: [
-											ev('eighth', { step: 'A', octave: 3 }),
-											ev('eighth', { rest: true }),
-											ev('eighth', { step: 'B', octave: 3, alter: -1 }),
-										],
-									},
-								],
-							},
-						],
-					},
-				],
-			},
-			{
-				id: 'P2',
-				measures: [
-					{ sequences: [{ content: [ev('quarter', { rest: true })] }] },
-					{ sequences: [{ content: [] }] },
-					{ sequences: [{ content: [] }] },
-				],
-			},
-		],
-	};
-}
 
 async function parseMain(sourcePath?: string): Promise<ParseResult> {
 	return parser.parse(mnxInput(mainFixture(), sourcePath));
@@ -263,6 +112,14 @@ describe('MnxScoreParser: the main fixture', () => {
 		expect(score.measures.map((m) => m.number)).toEqual(['1', '2', '3']);
 		expect(score.timeSignatures).toHaveLength(1);
 		expect(score.keySignatures).toHaveLength(1);
+	});
+
+	it('puts a tempo inside its bar where the file states a place', async () => {
+		const doc = structuredClone(mainFixture()) as { global: { measures: { tempos?: { location?: unknown }[] }[] } };
+		const tempo = doc.global.measures.flatMap((m) => m.tempos ?? [])[0];
+		tempo.location = { fraction: [2, 4] };
+		const { score } = await parser.parse(mnxInput(doc));
+		expect(score.tempoMarkings[0].rhythmicPosition.fraction).toEqual({ numerator: 1, denominator: 2 });
 	});
 
 	it('maps the tempo marking', async () => {
@@ -419,16 +276,11 @@ describe('MnxScoreParser: the main fixture', () => {
 		expect(tieStart.articulations).toEqual(['breath-mark']);
 	});
 
-	it('detects Russian from Cyrillic verse-1 text', async () => {
-		const { score } = await parseMain();
-		expect(score.source.languageHint).toBe('rus');
-	});
-
-	it('derives origin and fidelity from the source path', async () => {
+	it('derives the origin from the source path', async () => {
 		const direct = await parseMain('song.mnx');
-		expect(direct.score.source).toMatchObject({ origin: 'mnx-direct', fidelity: 'native' });
+		expect(direct.score.source).toMatchObject({ origin: 'mnx-direct' });
 		const viaDenigma = await parseMain('Song_from_Finale.musx');
-		expect(viaDenigma.score.source).toMatchObject({ origin: 'denigma-mnx-from-musx', fidelity: 'high' });
+		expect(viaDenigma.score.source).toMatchObject({ origin: 'denigma-mnx-from-musx' });
 	});
 });
 
@@ -659,7 +511,7 @@ if (t08Path.length > 0) {
 	}
 }
 
-(t08Data ? describe : describe.skip)('MnxScoreParser: Kabalevsky T08 integration', () => {
+(t08Data ? describe : describe.skip)('MnxScoreParser: Kabalevsky T08 integration (needs MNX_T08_PATH, a file that is not committed)', () => {
 	async function parseT08(): Promise<ParseResult> {
 		return parser.parse({
 			format: 'mnx',
@@ -681,7 +533,6 @@ if (t08Path.length > 0) {
 		expect(withLyrics).toHaveLength(140);
 		expect(withLyrics.every((e) => e.syllable!.verseNumber === 1)).toBe(true);
 		expect(withLyrics[0].syllable!.verseLabel).toBe('Verse 1');
-		expect(score.source.languageHint).toBe('rus');
 	});
 
 	it('reads the opening signatures and tempo', async () => {
@@ -702,7 +553,6 @@ if (t08Path.length > 0) {
 	it('marks the denigma provenance from the .musx source path', async () => {
 		const { score } = await parseT08();
 		expect(score.source.origin).toBe('denigma-mnx-from-musx');
-		expect(score.source.fidelity).toBe('high');
 	});
 });
 
@@ -952,5 +802,26 @@ describe('MnxScoreParser: control-flow capture', () => {
 			expect(m.ending).toBeUndefined();
 			expect(m.jump).toBeUndefined();
 		}
+	});
+});
+
+describe('MNX faults from the code audit (N.204 unit b)', () => {
+	const song = (time: unknown, bars: Array<Record<string, unknown>>): unknown => ({
+		mnx: { version: 17 },
+		global: { lyrics: { lineOrder: ['v1'] }, measures: bars.map((_, i) => (i === 0 ? { time } : {})) },
+		parts: [{ id: 'P1', measures: bars.map((e) => ({ sequences: [{ content: [e] }] })) }],
+	});
+	const sung = { v1: { text: 'да', type: 'whole' } };
+	it('points the middle note of a tie chain on to the next, as MusicXML does (D7)', async () => {
+		const { score } = await parser.parse(mnxInput(song({ count: 4, unit: 4 }, [
+			ev('whole', { noteId: 'a', tieTo: 'b', lyrics: sung }), ev('whole', { noteId: 'b', tieTo: 'c' }), ev('whole', { noteId: 'c' }),
+		])));
+		expect(score.vocalLine.map((e) => e.tied)).toEqual([
+			{ type: 'start', partnerEventId: 'm1-0-1' }, { type: 'continue', partnerEventId: 'm2-0-1' }, { type: 'stop', partnerEventId: 'm1-0-1' },
+		]);
+	});
+	it('takes no time signature of no beats (D13)', async () => {
+		const { score } = await parser.parse(mnxInput(song({ count: 0, unit: 4 }, [ev('whole', { lyrics: sung })])));
+		expect(score.measures[0].timeSignature).toEqual({ beats: 4, beatType: 4 });
 	});
 });

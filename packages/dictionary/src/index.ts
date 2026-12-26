@@ -7,13 +7,18 @@
 
 // Which letters are vowels: the one list
 export {
-  VOWEL_LETTERS,
   MODERN_VOWEL_LETTERS,
   VOWEL_LETTER,
   countVowelLetters,
   isModernVowelLetter,
   countModernVowelLetters,
 } from './vowel-letters';
+
+// The marks around a word: the one list
+export { withoutAcute, stripMarks, stripDashes, isMark, endsInMark, TRAILING_MARKS } from './word-marks';
+
+// The dictionary and the supplement, held once
+export { setDictionary, setSingerSupplement, entryOf, supplementOf, dictionaryInUse } from './dictionary-store';
 
 // Gloss pipeline
 export {
@@ -26,16 +31,15 @@ export {
   truncateGloss,
   formatGlossForDisplay,
   formatGlossWithSource,
-  isLetterNameGloss,
-  setGlossDictionary,
   lookupFullEntry,
 } from './gloss';
 
+// The short meanings of the little words that lean on a neighbour
+export { CLITIC_GLOSSES } from './clitic-glosses';
+
 // Poetic form normalisation
-export {
-  normalizePoetic,
-  restoreCasing,
-} from './poetic-normalizer';
+export { normalizePoetic } from './poetic-normalizer';
+export { applyCasePattern, restoreCasing } from './casing';
 
 // Old and poetic forms that take their stress from the listed form they stand for
 export { wordTwin, markedTwin } from './word-twins';
@@ -43,7 +47,7 @@ export { wordTwin, markedTwin } from './word-twins';
 // The exact-word list: stresses nothing general finds, each with its source
 export { exactWord, correctedWord, CORRECTED_WORDS, EXACT_WORDS } from './exact-words';
 
-// Pre-1918 orthography normalisation (N.12)
+// Spelling from before the reform of 1917-1918
 // `modernisePreReform` is the intake entry point and returns one form or null.
 export {
   hasAbolishedLetter,
@@ -52,35 +56,27 @@ export {
   lookupOnlyTwin,
 } from './pre-reform-normalizer';
 
-// Compact dictionary reader (lane 146a). The compiler, compileCompactDictionary,
+// Compact dictionary reader. The compiler, compileCompactDictionary,
 // is for scripts/build-compact-dictionary.mjs and tests: import it from
 // '@ilya/dictionary/src/compact' there, not from here.
 export {
   CompactDictionary,
-  isCompactDictionary,
   compactDictionaryRecord,
-  COMPACT_FORMAT_VERSION,
 } from './compact';
 
 // Curated glosses
 export { CURATED_GLOSSES } from './curated-glosses';
-export { CURATED_FORM_GLOSSES } from './curated-form-glosses';
-export { LIBRARY_GLOSSES } from './library-glosses';
-export { describesName, nameInLatinLetters } from './name-glosses';
 
 // Cyrillic display helpers
 export {
   addStressMarkToCyrillic,
+  withAcute,
 } from './cyrillic';
 
-// Types
-export type { DisplayedGloss } from './gloss';
 export type {
   BilingualGloss,
   GlossLanguage,
   DictionaryEntry,
   StressDictionary,
-  SingerSupplement,
 } from './types';
 
-export type { SyllableInfo } from './cyrillic';

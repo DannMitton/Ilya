@@ -8,6 +8,7 @@
  * control in each test is Transcription's own word, read from the same
  * `lines`, so the comparison does not depend on which stresses the
  * dictionary would have supplied.
+ * Reads `+page.svelte` as text, for the lines the page hands to `drawPairings`.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -139,13 +140,10 @@ describe('N.159 the drawing step', () => {
 			words: l.words.map((w) => ({ ...w, ipaDisplay: 'X', ipaReconstituted: 'X' })),
 		}));
 		expect(drawPairings(map, garbled, open)).toEqual(drawn);
-		// And the page hands it the raw `lines`.
-		const page = readFileSync(
-			fileURLToPath(new URL('../../routes/+page.svelte', import.meta.url)),
-			'utf8',
-		);
-		expect(page).toMatch(/drawPairings\(shownPairings, lines, \{/);
-		expect(page).not.toMatch(/drawPairings\([^)]*effectiveLines/);
+		// And the page hands it the lines as they were transcribed: `Placements.lines`, Lyrics' or the ones the score lends, both raw.
+		const page = readFileSync(fileURLToPath(new URL('../../routes/+page.svelte', import.meta.url)), 'utf8');
+		expect(page).toContain('drawPairings(placements.shown, placements.lines, {');
+		expect(page).toMatch(/lines: \(\) => transcriber\.lines, lentLines: \(\) => shown\.lentLines,/);
 	});
 
 	it('a hand-assigned stress redraws the note with no write to the map', () => {

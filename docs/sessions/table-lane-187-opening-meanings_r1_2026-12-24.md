@@ -408,3 +408,11 @@ spelling (Nadya, Nadia). The names below are written out, because the song or th
 | Москва, Дунай, Днепр, Дон | Moscow, Danube, Dnieper, Don / Moscou, Danube, Dniepr, Don | printed « Moskova, rivière », "Danube is a river" |
 
 cloud-lane-217 `d8fda682` is merged here. It settles the four stresses named under the third batch.
+
+### Ruled by Dann, 26 December 2026
+
+- An everyday word that means something else in the poems prints both, the everyday meaning first: месяц "month, moon"
+  « mois, lune », доля "part, fate" « part, destin », чистый "clean, pure" « propre, pur », образ "shape, image"
+  « forme, image », нога "leg, foot" « jambe, pied ».
+- Every French row on the draft page, with five changed from what stands above: поцелуй « un baiser », нега
+  « volupté, délice », полёт « vol, envol », внять « entendre, écouter », and бабьё « bonnes femmes ».

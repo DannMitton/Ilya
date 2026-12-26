@@ -1,5 +1,5 @@
 /**
- * N.203 lane 59 Step 3: the first eight seconds of a take. The intervals are quoted here, not imported, so a silent change to `count-in.ts` fails a
+ * The first eight seconds of a take. The intervals are quoted here, not imported, so a silent change to `count-in.ts` fails a
  * test: Breathe 2 s, Sing 4 s with a tick at the start of each of its seconds, Shape 2 s, then the fry (Dann 2026-11-15 18:54: DESK DEFAULT 2, 4, 2, 4 s).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';

@@ -24,8 +24,8 @@
  * paths that place one by arithmetic or by a new time signature (A2, T2).
  */
 import type { ParsedScore, VocalLineEvent } from '@ilya/score-parser';
-import type { CorrectionMap } from './correction';
-import { rebar } from './rebar';
+import { withField, type CorrectionMap } from './correction';
+import { rebar, sameTuplet } from './rebar';
 
 export interface BarlineVerb {
 	kind: 'add' | 'remove';
@@ -39,29 +39,12 @@ export interface BarlineVerb {
 function insideTuplet(line: readonly VocalLineEvent[], i: number): boolean {
 	const a = line[i];
 	const b = line[i + 1];
-	const ta = a?.duration.tuplet;
-	const tb = b?.duration.tuplet;
-	if (!ta || !tb) return false;
-	if (ta.actualNotes !== tb.actualNotes || ta.normalNotes !== tb.normalNotes || ta.normalType !== tb.normalType) return false;
+	const group = a?.duration.tuplet;
+	if (!group || !b || !sameTuplet(a, b)) return false;
 	// How many of the same group's members end at `a`, counting back to a change of tuplet or of bar.
 	let run = 1;
-	for (let k = i - 1; k >= 0; k--) {
-		const t = line[k].duration.tuplet;
-		if (!t || t.actualNotes !== ta.actualNotes || t.normalNotes !== ta.normalNotes || t.normalType !== ta.normalType) break;
-		run++;
-	}
-	return run % ta.actualNotes !== 0;
-}
-
-/** The record with its `barline` set, or removed where `value` is undefined; a record left saying nothing is dropped. */
-export function withBarline(map: CorrectionMap, id: string, value: 'before' | 'none' | undefined): CorrectionMap {
-	const { barline: _was, ...rest } = map[id] ?? {};
-	const next = value === undefined ? rest : { ...rest, barline: value };
-	if (!Object.values(next).some((v) => v !== undefined)) {
-		const { [id]: _gone, ...others } = map;
-		return others;
-	}
-	return { ...map, [id]: next };
+	for (let k = i - 1; k >= 0 && sameTuplet(line[k], a); k--) run++;
+	return run % group.actualNotes !== 0;
 }
 
 /**
@@ -87,11 +70,11 @@ export function barlineVerb(read: ParsedScore, line: VocalLineEvent[], map: Corr
 	};
 	if (joined) {
 		if (insideTuplet(now, i)) return null;
-		const tries = marked === 'none' ? [withBarline(map, next.id, undefined), withBarline(map, next.id, 'before')] : [withBarline(map, next.id, 'before')];
+		const tries = marked === 'none' ? [withField(map, next.id, 'barline', undefined), withField(map, next.id, 'barline', 'before')] : [withField(map, next.id, 'barline', 'before')];
 		const m = tries.find(lands);
 		return m ? { kind: 'add', nextId: next.id, map: m } : null;
 	}
-	const tries = marked === 'before' ? [withBarline(map, next.id, undefined), withBarline(map, next.id, 'none')] : [withBarline(map, next.id, 'none')];
+	const tries = marked === 'before' ? [withField(map, next.id, 'barline', undefined), withField(map, next.id, 'barline', 'none')] : [withField(map, next.id, 'barline', 'none')];
 	const m = tries.find(lands);
 	return m ? { kind: 'remove', nextId: next.id, map: m } : null;
 }

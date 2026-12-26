@@ -8,8 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '@ilya/dictionary';
+import { CompactDictionary, compactDictionaryRecord, setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import type { YoToggle } from '$lib/types';
 
@@ -21,13 +20,11 @@ beforeAll(() => {
 	const buf = readFileSync(join(DATA, manifest.compact.core.file));
 	reader = CompactDictionary.open(new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength));
 	const dict = compactDictionaryRecord(reader);
-	setStressDictionary(dict);
-	setGlossDictionary(dict);
+	setDictionary(dict);
 	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
 });
 afterAll(() => {
-	setStressDictionary({});
-	setGlossDictionary({});
+	setDictionary({});
 	setSingerSupplement({});
 });
 

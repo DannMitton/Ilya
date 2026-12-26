@@ -1,10 +1,11 @@
 /**
- * Lane 159: `applyCrossWordI` on its own (Grayson 2012, pp. 38, 102-103, 131). The boundary is the voicing rule's: `hard`
+ * `applyCrossWordI` on its own (Grayson 2012, pp. 38, 102-103, 131). The boundary is the voicing rule's: `hard`
  * is not crossed. WHEN IT FAILS: a soft final, a vowel, or a hard boundary gives [ɨ], or a hard final does not.
  */
 import { describe, expect, it } from 'vitest';
-import { applyCrossWordI, endsInHardConsonant, isUnstressedConjunction, GraysonEngine } from '../src/index';
-import type { CrossWordIWord } from '../src/index';
+import { isUnstressedConjunction, GraysonEngine } from '../src/index';
+import { applyCrossWordI, endsInHardConsonant } from '../src/cross-word-i';
+import type { CrossWordIWord } from '../src/cross-word-i';
 
 const word = (ipa: string, rightBoundary: CrossWordIWord['rightBoundary'] = 'soft'): CrossWordIWord => ({
 	ipaSurface: ipa,

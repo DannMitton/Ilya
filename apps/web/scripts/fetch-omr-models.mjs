@@ -20,7 +20,8 @@
  * port's manifest (`third_party/homr-web/src/models/manifest.ts`).
  *
  * Each file is a release asset on Dann's mirror of homr's file, a zip holding the one `.onnx` file.
- * A file already present with the right SHA-256 is not downloaded again.
+ * A file already present is not downloaded again. It took its name only after its SHA-256 matched, so at `dev` its size is enough, and
+ * homr-web checks the SHA-256 again before use. With `OMR_MODELS_STRICT=1` the SHA-256 is checked here too, which takes about 8 seconds.
  *
  * THE MODELS ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED: the folder is
  * git-ignored, and the service worker does not precache it.
@@ -46,7 +47,7 @@
  * (for a release build that must carry the models).
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
@@ -56,13 +57,8 @@ const DEST = process.env.OMR_MODELS_DEST
 	? pathToFileURL(resolve(process.env.OMR_MODELS_DEST) + '/')
 	: new URL('../static/omr/models/', import.meta.url);
 
-const MODELS = [
-	['60f495496cb41473c0521d0811d8f44b9d5cff892d287974a8aebb3eaee2fa83', 'segnet_308-3296ccd40960f90ca6ab9c035cca945675d30a0f_fp16.onnx', 28667207],
-	['50823c061533328f5e64df016d3ed16eb9071a9f5c5ee8621646cf9ac9c8a992', 'encoder_pytorch_model_465-597144cab54c8f6d0f6c9619df5c5312694eadd6_fp16.onnx', 26466256],
-	['6ed36640db4ef5d223098b6d5efe4eda97c66b24a2c72faab8a018c749003a8d', 'segnet_308-3296ccd40960f90ca6ab9c035cca945675d30a0f.onnx', 57311361],
-	['92bd18338dc8da3c9b00185008ab14719ff9f912efe785ca42d7b623e06e0c6b', 'encoder_pytorch_model_465-597144cab54c8f6d0f6c9619df5c5312694eadd6.onnx', 52861122],
-	['18801c1e3657bdea1b031db90b10d66e15accfc1d607780f09a9e059133e886a', 'decoder_pytorch_model_465-597144cab54c8f6d0f6c9619df5c5312694eadd6.onnx', 47309835],
-];
+/** The five files. Beside this script, so that CI keys its cache on the list alone: an edit here does not cost a 212.6 MB download. */
+const MODELS = JSON.parse(readFileSync(new URL('./omr-models.json', import.meta.url), 'utf8'));
 
 const STRICT = process.env.OMR_MODELS_STRICT === '1';
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -176,7 +172,7 @@ async function checkRemote(base, sha, file, size) {
 
 if (process.argv.includes('--prune-build')) {
 	if (REMOTE) {
-		for (const [sha] of MODELS) rmSync(new URL(`../build/omr/models/${sha}/`, import.meta.url), { recursive: true, force: true });
+		for (const { sha256: sha } of MODELS) rmSync(new URL(`../build/omr/models/${sha}/`, import.meta.url), { recursive: true, force: true });
 		console.log('fetch-omr-models: the build carries no model files.');
 	}
 	process.exit(0);
@@ -188,7 +184,7 @@ if (REMOTE) {
 		process.exit(0);
 	}
 	let wrong = 0;
-	for (const [sha, file, size] of MODELS) {
+	for (const { sha256: sha, file, bytes: size } of MODELS) {
 		let why;
 		try {
 			why = await checkRemote(REMOTE, sha, file, size);
@@ -209,13 +205,10 @@ if (REMOTE) {
 }
 
 let failed = 0;
-for (const [sha, file, size] of MODELS) {
+for (const { sha256: sha, file, bytes: size } of MODELS) {
 	const dir = new URL(`${sha}/`, DEST);
 	const dest = new URL(file, dir);
-	if (existsSync(dest)) {
-		const have = readFileSync(dest);
-		if (have.length === size && sha256(have) === sha) continue;
-	}
+	if (existsSync(dest) && statSync(dest).size === size && (!STRICT || sha256(readFileSync(dest)) === sha)) continue;
 	process.stdout.write(`fetch-omr-models: downloading ${file} (${(size / 1e6).toFixed(1)} MB)\n`);
 	try {
 		const bytes = await fetchOne(sha, file);

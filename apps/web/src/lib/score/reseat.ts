@@ -1,52 +1,26 @@
 /**
- * N.112 increment 2, AMENDED BY N.113a. THE SEATS FOLLOW THE DIFF.
+ * The seats follow the diff (Dann 2026-09-07): *"I expected the mnogo to disappear without affecting the other text
+ * underlays."*
  *
- * **RULED BY DANN 2026-09-07, on his walk of `e1bcb67`, and it REVERSES the
- * desk default this file shipped with:** *"I expected the mnogo to disappear
- * without affecting the other text underlays."*
+ * - Deleting a word vacates its notes and moves nothing else.
+ * - An inserted word takes open notes only, and never pushes the tail.
+ * - A replaced word takes the notes the old one vacated, which is the two rules above meeting at one spot.
  *
- * - **Deleting a word vacates its notes and moves NOTHING else.**
- * - **An inserted word takes OPEN notes only, and never pushes the tail.**
- * - **A replaced word takes the notes the old one vacated**, which is the two
- *   rules above meeting at one spot rather than a third rule.
+ * Finale slides every later syllable to close the gap. Ilya does not: its singer edits a poem against an engraved line they
+ * have already placed, and a deletion that slid ninety seats would undo an afternoon's work.
  *
- * WHAT THAT REPLACES, and why the first answer was wrong. The build read
- * Finale's Lyrics window as authority for a slide: *"delete it, and all the
- * syllables in the score slide to the left to close up the gap."* That is
- * Finale's behaviour and it was never put to Dann, so it was a DESK DEFAULT
- * wearing a citation (CONTRACT tether 19). Ilya's singer is editing a poem
- * against an engraved line they have already placed; a deletion that slides
- * ninety seats is a deletion that undoes an afternoon's work. The note the
- * word left is the only note that changes.
+ * What it does not do:
  *
- * WHAT IT DOES NOT DO, and each of these is a ruled constraint rather than an
- * omission:
- *
- * - **It never writes `melisma` or `empty`** (E.46). An undecided note that
- *   this pass does not fill stays undecided, and a note it empties becomes
- *   undecided rather than decided-empty.
- * - **It moves seats among notes; it never decides what a note may hold.**
- *   Dann, 2026-09-04, on the Italian case: the composer's setting stays
- *   authoritative wherever the divergence is not a clitic fold.
- * - **It does not invent seats for a word that merely re-divided.** A word
- *   whose cleaned text is unchanged but whose syllable count grew is the case
- *   `SlotOrigin.word` was added to discriminate (Dann, 2026-08-13). Its extra
- *   slots are left for the singer's hand, exactly as before.
- * - **It does not touch `melisma` or `empty` pairings**, which are decisions
- *   about the music rather than about the text, and no text edit can speak to
- *   them.
- * - **It displaces nothing.** Since N.113a there is no shift in this file at
- *   all, so no seat can be pushed off the end of the line by a text edit. The
- *   `displaced` count `ReseatResult` used to carry is gone rather than left
- *   reading zero for ever.
+ * - It never writes `melisma` or `empty`. An undecided note that this pass does not fill stays undecided, and a note it
+ *   empties becomes undecided. It touches no `melisma` or `empty` pairing: those are decisions about the music.
+ * - It moves seats among notes and never decides what a note may hold: the composer's setting stays authoritative wherever
+ *   the divergence is not a clitic fold (Dann 2026-09-04).
+ * - It invents no seat for a word that only re-divided. A word whose cleaned text is unchanged but whose syllable count grew
+ *   leaves its extra slots for the singer's hand.
+ * - It displaces nothing: no seat is pushed off the end of the line by a text edit.
  */
-import { type PairingMap, type Slot, type SlotOrigin } from './pairings';
+import { pairingFromSlot, slotKey, type PairingMap, type Slot, type SlotOrigin } from './pairings';
 import { wordKey, type TextDiff } from '$lib/text-diff';
-
-/** `"lineIndex-wordIndex-slotIndex"`, the queue's own identity for one slot. */
-function slotKey(o: SlotOrigin): string {
-	return `${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`;
-}
 
 /**
  * The word as `wordGrid` has it. A seat records the word as TRANSCRIBED, where ё has been restored («всё», «дрём»), and the grid of the
@@ -79,34 +53,17 @@ export interface ReseatResult {
 }
 
 /**
- * Where each slot of the CURRENT queue sits, by event index.
+ * Where each slot of the current queue sits, by event index.
  *
- * **IT VERIFIES THE WORD, NOT ONLY THE POSITION, and that is the fix for the
- * defect Dann walked on `b191867`.** A seat is entered here only when the slot
- * its origin names still exists in the queue AND records the same word. A
- * position alone is not an identity: `readScoreText` joins a score's whole
- * underlay into ONE line (`clitic-seat.ts:449`), so a seat made from the
- * score's own words carries `lineIndex 0` and a running `wordIndex`, and those
- * coordinates collide head-on with the poem's first line.
+ * It verifies the word, not only the position. A seat is entered here only when the slot its origin names still exists in the
+ * queue and records the same word (`origin.word`; Dann 2026-08-13). `readScoreText` joins a score's whole underlay into one
+ * line, so a seat made from the score's own words carries `lineIndex 0` and a running `wordIndex`, which collide with the
+ * poem's first line: by position alone, an inserted word would be anchored near the head of the piece.
  *
- * WHAT THE COLLISION COST. On the alias's real state the anchor for an inserted
- * word resolved to a note near the head of the piece, because a handful of
- * score-coordinate seats answered the lookup by position while every real poem
- * seat did not. `бесконечная` was seated on system 1's notes 1 to 5 over
- * `нат ка тес на я`, and system 2 kept the word it replaced.
+ * Pairings on event ids this score does not have are absent here, because this walks `eventIds` and not the map: a placement
+ * kept from another score can never anchor an insert.
  *
- * `origin.word` IS THE DISCRIMINATOR, ruled by Dann 2026-08-13 and carried in
- * `SlotOrigin`'s own doc comment for exactly this purpose. This is its second
- * reader.
- *
- * PAIRINGS ON EVENT IDS THIS SCORE DOES NOT HAVE ARE ABSENT HERE by
- * construction, because this walks `eventIds` rather than the map. A placement
- * kept from another score ("4 placements have no note in this score, kept")
- * can never anchor an insert.
- *
- * RECOMPUTED RATHER THAN MAINTAINED, and deliberately: `eventIds` is the notes
- * of one song, so this is cheap and the alternative is a bookkeeping bug
- * waiting to happen.
+ * Worked out each time, not maintained: `eventIds` is the notes of one song, so it is cheap.
  */
 function seatIndex(
 	map: PairingMap,
@@ -149,16 +106,20 @@ function seatIndex(
  * exactly those notes open and take them, in order, however many or few of them
  * there are.
  *
- * NOTHING IS MUTATED. A new map is returned, matching `reconcilePairings`'
+ * NOTHING IS MUTATED. A new map is returned, matching `refreshPairings`'
  * habit and `clitic-seat.ts`'s.
  */
 export function reseatByDiff(
 	map: PairingMap,
-	eventIds: readonly string[],
+	line: readonly string[],
 	queue: readonly Slot[],
 	diff: TextDiff,
 	before: readonly (readonly string[])[],
 ): ReseatResult {
+	/* ONE PLACE PER ID (song trial, 2026-12-25, Borodin's «Спящая княжна»). A scan can read one printed note twice, and both have the id of
+	   their moment in the bar, so one seat fills both. Walked as two places, the second looked taken by the first's syllable, the rest of
+	   the word found no note, and the poem's repairs were all taken back. */
+	const eventIds = [...new Set(line)];
 	if (diff.unchanged) {
 		return { map: { ...map }, removed: 0, refreshed: 0, seated: 0, unseated: 0, kept: 0 };
 	}
@@ -172,6 +133,8 @@ export function reseatByDiff(
 
 	/* ── 1 and 2: every existing seat is kept-and-refreshed, or lost. ── */
 	const next: PairingMap = {};
+	/** The notes a removed word stood on: a word typed in its place takes these, and not a held note before them. */
+	const vacated = new Set<number>();
 	let removed = 0;
 	let refreshed = 0;
 	let kept = 0;
@@ -183,22 +146,11 @@ export function reseatByDiff(
 			next[id] = p;
 			continue;
 		}
-		/* A SEAT THIS DIFF CANNOT SPEAK FOR IS LEFT EXACTLY AS IT IS. The diff
-		   describes one poem turning into another, and it can only be applied to
-		   a seat that describes the FIRST of those. Three seats fail that test
-		   and all three are real:
-
-		   - one made from the score's OWN words, whose coordinates are
-		     `readScoreText`'s single joined line rather than the poem's;
-		   - one carried in from another score by `mergeOnUpload`;
-		   - one stored before `origin.word` existed, which cannot be verified at
-		     all.
-
-		   Before this test they were re-keyed by POSITION, which silently
-		   reinterpreted a score coordinate as a poem coordinate. That is the
-		   defect Dann walked on `b191867`. Leaving them alone is R6: the page
-		   prints what the singer decided, and no text edit can speak to a seat
-		   the text never made. */
+		/* A seat this diff cannot speak for is left as it is. The diff describes one poem turning into another, and it can only
+		   be applied to a seat that describes the first of those. Three seats fail that test: one made from the score's own
+		   words, whose coordinates are `readScoreText`'s single joined line; one carried in from another score by
+		   `mergeOnUpload`; and one stored before `origin.word` existed, which cannot be verified. The page prints what the
+		   singer decided, and no text edit can speak to a seat the text never made. */
 		if (!ownedByPoem(p.origin)) {
 			next[id] = p;
 			kept++;
@@ -219,15 +171,10 @@ export function reseatByDiff(
 			   vacates its own notes and moves nothing else, so there is nothing
 			   left to close and nothing left to order. */
 			removed++;
+			vacated.add(i);
 			continue;
 		}
-		next[id] = {
-			kind: 'syllable',
-			cyrillic: slot.cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		};
+		next[id] = pairingFromSlot(slot);
 		refreshed++;
 	}
 
@@ -240,33 +187,37 @@ export function reseatByDiff(
 	}
 
 	/* ── 3: the new words take the open places. ─────────────────────── */
-	/* THE ANCHOR IS THE LAST SEAT OF THE PREVIOUS MATCHED WORD, found by that
-	   word's RE-KEYED origin and verified by its recorded word. It is never
-	   "the first pairing that happens to match by position", which is what it
-	   was on `b191867` and what put an inserted word at the head of the piece.
+	/* The anchor is the last seat of the previous matched word, found by that word's re-keyed origin and verified by its
+	   recorded word. `anchorFound` is separate from `anchor`: "no anchor yet" and "the note before the first note" are two
+	   different facts, and -1 cannot be both.
 
-	   `anchorFound` IS SEPARATE FROM `anchor`, because -1 has to mean two
-	   different things and cannot. Before any seat has been seen there is no
-	   anchor at all; the note before the first note is a different fact.
+	   Ahead of every seat, the target is the first open note below the first poem seat. Replacing the poem's first word is
+	   the common way to meet it: the removal vacates the head of the run, and the new word takes those notes back, in order,
+	   without the rest of the poem moving. Where the head is fully occupied the slot goes to the hand.
 
-	   AHEAD OF EVERY SEAT, THE TARGET IS THE FIRST OPEN NOTE BELOW THE FIRST
-	   POEM SEAT. That is the head-of-poem case, and replacing the poem's first
-	   word is the common way to meet it: the removal vacates the head of the
-	   run and the new word takes those notes back, in order, without the rest
-	   of the poem moving. Where the head is fully occupied there is no open
-	   note to take and the slot goes to the hand.
-
-	   WITH NO POEM SEAT AT ALL, NOTHING IS SEATED. DESK DEFAULT, 2026-09-07.
-	   Every seat on the line belongs to the score's own words or to another
-	   song, so there is no run to insert into and no place this pass can point
-	   at that is not a guess. The queue and the hand are how an unseated slot
-	   finds a note, and they are undisturbed. */
+	   With no poem seat at all, nothing is seated: every seat on the line belongs to the score's own words or to another
+	   song, so any place this pass could point at would be a guess. */
+	/* A WORD TYPED OVER ANOTHER TAKES THAT WORD'S NOTES (2026-12-24). The next
+	   open note is a held note where the word before it is sung over several, and
+	   a word typed over a misread one landed there, two notes early,
+	   leaving the old word drawn beside it. So the notes removed words
+	   vacated win, where no seat stands between and there are enough of them for
+	   the new syllables that stand together. Where there are not, the words are more
+	   than a replacement and take the next notes in order, as before. */
+	const isNew = (s: Slot): boolean => diff.added.has(wordKey(s.origin.lineIndex, s.origin.wordIndex));
+	const vacatedAfter = (i: number, q: number): number | undefined => {
+		const open: number[] = [];
+		for (let k = i + 1; k < eventIds.length && next[eventIds[k]]?.kind !== 'syllable'; k++) if (vacated.has(k) && next[eventIds[k]] === undefined) open.push(k);
+		let waiting = 0;
+		while (q + waiting < queue.length && isNew(queue[q + waiting])) waiting++;
+		return waiting <= open.length ? open[0] : undefined;
+	};
 	let seated = 0;
 	let unseated = 0;
 	let at = seatIndex(next, eventIds, bySlot);
 	let anchor = -1;
 	let anchorFound = false;
-	for (const slot of queue) {
+	for (const [q, slot] of queue.entries()) {
 		const here = at.get(slotKey(slot.origin));
 		if (here !== undefined) {
 			anchor = here;
@@ -282,7 +233,7 @@ export function reseatByDiff(
 		}
 		let target: number;
 		if (anchorFound) {
-			target = anchor + 1;
+			target = vacatedAfter(anchor, q) ?? anchor + 1;
 		} else {
 			/* The first POEM seat, never the first pairing: a kept seat is not
 			   in `at` and so cannot be the head of the run. */
@@ -292,8 +243,8 @@ export function reseatByDiff(
 				unseated++;
 				continue;
 			}
-			let open = -1;
-			for (let i = 0; i < first; i++) {
+			let open = vacatedAfter(-1, q) ?? -1;
+			for (let i = 0; i < first && open === -1; i++) {
 				if (next[eventIds[i]] === undefined) {
 					open = i;
 					break;
@@ -319,13 +270,7 @@ export function reseatByDiff(
 			unseated++;
 			continue;
 		}
-		next[eventIds[target]] = {
-			kind: 'syllable',
-			cyrillic: slot.cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		};
+		next[eventIds[target]] = pairingFromSlot(slot);
 		seated++;
 		/* A SLOT THIS PASS JUST SEATED IS AN ANCHOR LIKE ANY OTHER, and saying
 		   so is what keeps a multi-syllable insert in order. Without it every

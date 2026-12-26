@@ -9,8 +9,8 @@
  * A key is a headword, and its gloss reaches every form that has no meaning of its own (`openingGloss`, gloss.ts).
  * Forms that need their own words are in CURATED_FORM_GLOSSES, which comes first.
  *
- * An everyday word whose printed meaning is right in everyday Russian stays out of this list, even where every library
- * line means something else («месяц», month or moon). Dann has that question; the table lists those words.
+ * An everyday word that means something else in every library line prints both meanings, the everyday one first («месяц»,
+ * "month, moon"; Dann, 2026-12-26).
  *
  * `t: 1` marks French that is a machine translation in the dictionary, so it keeps its circled T.
  */
@@ -45,7 +45,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['ласка', { en: 'caress, endearment', fr: 'caresse' }],
   ['коса', { en: 'braid, plait', fr: 'tresse' }],
   ['торжество', { en: 'triumph', fr: 'triomphe' }],
-  ['нега', { en: 'bliss, languor', fr: 'volupté, langueur' }],
+  ['нега', { en: 'bliss, languor', fr: 'volupté, délice' }],
   ['тосковать', { en: 'to pine, to grieve', fr: 'languir', t: 1 }],
   ['забвение', { en: 'oblivion', fr: 'oubli' }],
   ['глухой', { en: 'deaf, remote', fr: 'sourd, reculé', t: 1 }],
@@ -63,7 +63,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['тоска', { en: 'melancholy, longing', fr: 'mélancolie, langueur' }],
   ['тихий', { en: 'quiet, still', fr: 'calme, doux' }],
   ['ненавистный', { en: 'hated, odious', fr: 'odieux, haïssable' }],
-  ['поцелуй', { en: 'kiss', fr: 'baiser' }],
+  ['поцелуй', { en: 'kiss', fr: 'un baiser' }],
   ['ведь', { en: 'after all', fr: 'après tout' }],
   ['внимать', { en: 'to listen, to heed', fr: 'écouter' }],
   ['вид', { en: 'look, appearance', fr: 'aspect, air' }],
@@ -247,7 +247,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['погаснуть', { en: 'to go out, to fade', fr: 's’éteindre' }],
   ['сесть', { en: 'to sit down', fr: 's’asseoir' }],
   ['замуж', { en: 'in marriage', fr: 'en mariage' }],
-  ['внять', { en: 'to hear, to heed', fr: 'entendre, percevoir' }],
+  ['внять', { en: 'to hear, to heed', fr: 'entendre, écouter' }],
   ['член', { en: 'limb', fr: 'membre' }],
   ['кутать', { en: 'to wrap up', fr: 'emmitoufler' }],
   ['воспевать', { en: 'to sing, to glorify', fr: 'chanter, glorifier' }],
@@ -286,4 +286,11 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['фёдор', { en: 'Fyodor', fr: 'Fiodor', all: 1 }],
   ['фёкла', { en: 'Fyokla', fr: 'Fiokla', all: 1 }],
   ['труба', { en: 'pipe, trumpet', fr: 'tuyau, trompette' }],
+  // The library's meaning beside the everyday one, everyday first (Dann, 26 December 2026: "Print both, everyday first").
+  ['месяц', { en: 'month, moon', fr: 'mois, lune', all: 1 }],
+  ['доля', { en: 'part, fate', fr: 'part, destin', all: 1 }],
+  ['чистый', { en: 'clean, pure', fr: 'propre, pur', all: 1 }],
+  ['образ', { en: 'shape, image', fr: 'forme, image', all: 1 }],
+  ['нога', { en: 'leg, foot', fr: 'jambe, pied', all: 1 }],
+  ['полёт', { en: 'flight', fr: 'vol, envol', all: 1 }],
 ]);

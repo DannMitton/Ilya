@@ -2,101 +2,101 @@
   "identities": {
     "а": {
       "en": {
-        "template": "In stressed syllables, the letter ⟨{char}⟩ usually sounds like /ɑ/.",
+        "template": "In stressed syllables, the letter ⟨{char}⟩ usually sounds like [ɑ].",
         "citation": "p. 81"
       },
       "fr": {
-        "template": "Dans une syllabe accentuée, la lettre ⟨{char}⟩ se prononce généralement /ɑ/.",
+        "template": "Dans une syllabe accentuée, la lettre ⟨{char}⟩ se prononce généralement [ɑ].",
         "citation": "p. 81"
       }
     },
     "я": {
       "en": {
-        "template": "In stressed syllables, the letter ⟨{char}⟩ usually sounds like /ɑ/.",
+        "template": "In stressed syllables, the letter ⟨{char}⟩ usually sounds like [ɑ].",
         "citation": "p. 81"
       },
       "fr": {
-        "template": "Dans une syllabe accentuée, la lettre ⟨{char}⟩ se prononce généralement /ɑ/.",
+        "template": "Dans une syllabe accentuée, la lettre ⟨{char}⟩ se prononce généralement [ɑ].",
         "citation": "p. 81"
       }
     },
     "о": {
       "en": {
-        "template": "In stressed syllables, the letter ⟨{char}⟩ usually sounds like /o/.",
+        "template": "In stressed syllables, the letter ⟨{char}⟩ usually sounds like [o].",
         "citation": "pp. 84–85"
       },
       "fr": {
-        "template": "Dans une syllabe accentuée, la lettre ⟨{char}⟩ se prononce généralement /o/.",
+        "template": "Dans une syllabe accentuée, la lettre ⟨{char}⟩ se prononce généralement [o].",
         "citation": "pp. 84–85"
       }
     },
     "ё": {
       "en": {
-        "template": "The letter ⟨{char}⟩ always sounds like /o/; ⟨{char}⟩ inherently carries the stress, so it is never unstressed.",
+        "template": "The letter ⟨{char}⟩ always sounds like [o]; ⟨{char}⟩ inherently carries the stress, so it is never unstressed.",
         "citation": "p. 85"
       },
       "fr": {
-        "template": "La lettre ⟨{char}⟩ se prononce toujours /o/; ⟨{char}⟩ porte intrinsèquement l’accent et n’est donc jamais inaccentué.",
+        "template": "La lettre ⟨{char}⟩ se prononce toujours [o]; ⟨{char}⟩ porte intrinsèquement l’accent et n’est donc jamais inaccentué.",
         "citation": "p. 85"
       }
     },
     "у": {
       "en": {
-        "template": "The letter ⟨{char}⟩ always sounds like /u/, regardless of stress.",
+        "template": "The letter ⟨{char}⟩ always sounds like [u], regardless of stress.",
         "citation": "pp. 91, 100"
       },
       "fr": {
-        "template": "La lettre ⟨{char}⟩ se prononce toujours /u/, qu’elle soit accentuée ou non.",
+        "template": "La lettre ⟨{char}⟩ se prononce toujours [u], qu’elle soit accentuée ou non.",
         "citation": "pp. 91, 100"
       }
     },
     "ю": {
       "en": {
-        "template": "The letter ⟨{char}⟩ always sounds like /u/, regardless of stress.",
+        "template": "The letter ⟨{char}⟩ always sounds like [u], regardless of stress.",
         "citation": "pp. 91, 100"
       },
       "fr": {
-        "template": "La lettre ⟨{char}⟩ se prononce toujours /u/, qu’elle soit accentuée ou non.",
+        "template": "La lettre ⟨{char}⟩ se prononce toujours [u], qu’elle soit accentuée ou non.",
         "citation": "pp. 91, 100"
       }
     },
     "ы": {
       "en": {
-        "template": "The letter ⟨{char}⟩ always sounds like /ɨ/, regardless of stress.",
+        "template": "The letter ⟨{char}⟩ always sounds like [ɨ], regardless of stress.",
         "citation": "pp. 93–94, 102"
       },
       "fr": {
-        "template": "La lettre ⟨{char}⟩ se prononce toujours /ɨ/, qu’elle soit accentuée ou non.",
+        "template": "La lettre ⟨{char}⟩ se prononce toujours [ɨ], qu’elle soit accentuée ou non.",
         "citation": "pp. 93–94, 102"
       }
     },
     "э": {
       "en": {
-        "template": "In stressed syllables, the letter ⟨{char}⟩ usually sounds like /ɛ/.",
+        "template": "In stressed syllables, the letter ⟨{char}⟩ usually sounds like [ɛ].",
         "citation": "p. 87"
       },
       "fr": {
-        "template": "Dans une syllabe accentuée, la lettre ⟨{char}⟩ se prononce généralement /ɛ/.",
+        "template": "Dans une syllabe accentuée, la lettre ⟨{char}⟩ se prononce généralement [ɛ].",
         "citation": "p. 87"
       }
     },
     "е": {
       "en": {
-        "template": "In stressed syllables, the letter ⟨{char}⟩ usually sounds like /ɛ/.",
+        "template": "In stressed syllables, the letter ⟨{char}⟩ usually sounds like [ɛ].",
         "citation": "p. 87"
       },
       "fr": {
-        "template": "Dans une syllabe accentuée, la lettre ⟨{char}⟩ se prononce généralement /ɛ/.",
+        "template": "Dans une syllabe accentuée, la lettre ⟨{char}⟩ se prononce généralement [ɛ].",
         "citation": "p. 87"
       }
     },
     "и": {
       "en": {
-        "template": "The letter ⟨{char}⟩ usually sounds like /i/; in sung Russian, neither stress nor position reduces it.",
+        "template": "The letter ⟨{char}⟩ usually sounds like [i]; in sung Russian, neither stress nor position reduces it.",
         "citation": "pp. 89, 101"
       },
       "fr": {
-        "template": "La lettre ⟨{char}⟩ se prononce généralement /i/; en russe chanté, ni l’accent ni la position ne la réduisent.",
+        "template": "La lettre ⟨{char}⟩ se prononce généralement [i]; en russe chanté, ni l’accent ni la position ne la réduisent.",
         "citation": "pp. 89, 101"
       }
     },
@@ -124,216 +124,216 @@
     },
     "б": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /b/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [b].",
         "citation": "p. 144"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /b/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [b].",
         "citation": "p. 144"
       }
     },
     "в": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /v/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [v].",
         "citation": "p. 152"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /v/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [v].",
         "citation": "p. 152"
       }
     },
     "г": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /ɡ/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [ɡ].",
         "citation": "p. 145"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /ɡ/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [ɡ].",
         "citation": "p. 145"
       }
     },
     "д": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /d/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [d].",
         "citation": "p. 146"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /d/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [d].",
         "citation": "p. 146"
       }
     },
     "ж": {
       "en": {
-        "template": "The letter ⟨{char}⟩ sounds like /ʒ/; one of the three \"hard\" consonants in Russian, ⟨{char}⟩ resists palatalization, and only softens in the rarest loanwords or archaic traditional pronunciation.",
+        "template": "The letter ⟨{char}⟩ sounds like [ʒ]; one of the three \"hard\" consonants in Russian, ⟨{char}⟩ resists palatalization, and only softens in the rarest loanwords or archaic traditional pronunciation.",
         "citation": "pp. 165, 174"
       },
       "fr": {
-        "template": "La lettre ⟨{char}⟩ se prononce /ʒ/. Consonne dure, l’une des trois du russe, elle résiste à la palatalisation et ne devient molle que dans de très rares emprunts ou dans une prononciation traditionnelle archaïque.",
+        "template": "La lettre ⟨{char}⟩ se prononce [ʒ]. Consonne dure, l’une des trois du russe, elle résiste à la palatalisation et ne devient molle que dans de très rares emprunts ou dans une prononciation traditionnelle archaïque.",
         "citation": "pp. 165, 174"
       },
       "selfSufficient": true
     },
     "з": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /z/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [z].",
         "citation": "p. 143"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /z/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [z].",
         "citation": "p. 143"
       }
     },
     "й": {
       "en": {
-        "template": "The letter ⟨{char}⟩ sounds like /j/; although English speakers call this a semi-vowel, Russian phonologists classify it as a palatalized consonant.",
+        "template": "The letter ⟨{char}⟩ sounds like [j]; although English speakers call this a semi-vowel, Russian phonologists classify it as a palatalized consonant.",
         "citation": "p. 96"
       },
       "fr": {
-        "template": "La lettre ⟨{char}⟩ se prononce /j/; alors que l’anglais et le français y voient une semi-voyelle, les phonologues russes en font une consonne palatalisée.",
+        "template": "La lettre ⟨{char}⟩ se prononce [j]; alors que l’anglais et le français y voient une semi-voyelle, les phonologues russes en font une consonne palatalisée.",
         "citation": "p. 96"
       },
       "selfSufficient": true
     },
     "к": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /k/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [k].",
         "citation": "p. 140"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /k/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [k].",
         "citation": "p. 140"
       }
     },
     "л": {
       "en": {
-        "template": "In sung Russian, ⟨{char}⟩ is never transcribed alone as simply /l/, but always as either its \"hard\" allophone [ɫ], or its soft allophone [lʲ].",
+        "template": "In sung Russian, ⟨{char}⟩ is never transcribed alone as simply [l], but always as either its \"hard\" allophone [ɫ], or its soft allophone [lʲ].",
         "citation": "p. 150"
       },
       "fr": {
-        "template": "En russe chanté, ⟨{char}⟩ ne se transcrit jamais par un simple /l/, mais toujours soit par son allophone « dur » [ɫ], soit par son allophone mou [lʲ].",
+        "template": "En russe chanté, ⟨{char}⟩ ne se transcrit jamais par un simple [l], mais toujours soit par son allophone « dur » [ɫ], soit par son allophone mou [lʲ].",
         "citation": "p. 150"
       }
     },
     "м": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /m/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [m].",
         "citation": "p. 141"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /m/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [m].",
         "citation": "p. 141"
       }
     },
     "н": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /n/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [n].",
         "citation": "p. 154"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /n/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [n].",
         "citation": "p. 154"
       }
     },
     "п": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /p/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [p].",
         "citation": "p. 147"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /p/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [p].",
         "citation": "p. 147"
       }
     },
     "р": {
       "en": {
-        "template": "In sung Russian, the letter ⟨{char}⟩ is a lightly trilled /r/.",
+        "template": "In sung Russian, the letter ⟨{char}⟩ is a lightly trilled [r].",
         "citation": "pp. 156–158"
       },
       "fr": {
-        "template": "En russe chanté, la lettre ⟨{char}⟩ est un /r/ légèrement roulé.",
+        "template": "En russe chanté, la lettre ⟨{char}⟩ est un [r] légèrement roulé.",
         "citation": "pp. 156–158"
       }
     },
     "с": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /s/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [s].",
         "citation": "p. 159"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /s/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [s].",
         "citation": "p. 159"
       }
     },
     "т": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /t/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [t].",
         "citation": "p. 142"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /t/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [t].",
         "citation": "p. 142"
       }
     },
     "ф": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /f/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [f].",
         "citation": "p. 148"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /f/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [f].",
         "citation": "p. 148"
       }
     },
     "х": {
       "en": {
-        "template": "The default sound for the letter ⟨{char}⟩ is /x/.",
+        "template": "The default sound for the letter ⟨{char}⟩ is [x].",
         "citation": "p. 149"
       },
       "fr": {
-        "template": "Le son par défaut de la lettre ⟨{char}⟩ est /x/.",
+        "template": "Le son par défaut de la lettre ⟨{char}⟩ est [x].",
         "citation": "p. 149"
       }
     },
     "ц": {
       "en": {
-        "template": "The letter ⟨{char}⟩ sounds like /ts/; one of the three \"hard\" consonants in Russian, ⟨{char}⟩ resists palatalization. It softens only in the word цвет and its derivatives, in some proper names, and in the suffixes -ция and -ционный where they answer to English -tion or -ence (but not in лекция, \"lecture\").",
+        "template": "The letter ⟨{char}⟩ sounds like [ts]; one of the three \"hard\" consonants in Russian, ⟨{char}⟩ resists palatalization. It softens only in the word цвет and its derivatives, in some proper names, and in the suffixes -ция and -ционный where they answer to English -tion or -ence (but not in лекция, \"lecture\").",
         "citation": "pp. 166, 168, 283–284"
       },
       "fr": {
-        "template": "La lettre ⟨{char}⟩ se prononce /ts/. Consonne dure, l’une des trois du russe, elle résiste à la palatalisation. Elle ne devient molle que dans le mot цвет et ses dérivés, dans certains noms propres, et dans les suffixes -ция et -ционный lorsqu’ils correspondent au français -tion ou -ence (mais pas dans лекция, « cours »).",
+        "template": "La lettre ⟨{char}⟩ se prononce [ts]. Consonne dure, l’une des trois du russe, elle résiste à la palatalisation. Elle ne devient molle que dans le mot цвет et ses dérivés, dans certains noms propres, et dans les suffixes -ция et -ционный lorsqu’ils correspondent au français -tion ou -ence (mais pas dans лекция, « cours »).",
         "citation": "pp. 166, 168, 283–284"
       },
       "selfSufficient": true
     },
     "ч": {
       "en": {
-        "template": "The letter ⟨{char}⟩ sounds like /tʃʲ/; one of the three \"soft\" consonants in Russian, ⟨{char}⟩ is inherently palatalized.",
+        "template": "The letter ⟨{char}⟩ sounds like [tʃʲ]; one of the three \"soft\" consonants in Russian, ⟨{char}⟩ is inherently palatalized.",
         "citation": "p. 171"
       },
       "fr": {
-        "template": "La lettre ⟨{char}⟩ se prononce /tʃʲ/. Consonne toujours molle, l’une des trois du russe, elle est intrinsèquement palatalisée.",
+        "template": "La lettre ⟨{char}⟩ se prononce [tʃʲ]. Consonne toujours molle, l’une des trois du russe, elle est intrinsèquement palatalisée.",
         "citation": "p. 171"
       },
       "selfSufficient": true
     },
     "ш": {
       "en": {
-        "template": "The letter ⟨{char}⟩ sounds like /ʃ/; one of the three \"hard\" consonants in Russian, ⟨{char}⟩ resists palatalization, and softens only in the obsolete word пшют (\"fop\") and its forms.",
+        "template": "The letter ⟨{char}⟩ sounds like [ʃ]; one of the three \"hard\" consonants in Russian, ⟨{char}⟩ resists palatalization, and softens only in the obsolete word пшют (\"fop\") and its forms.",
         "citation": "pp. 162–163"
       },
       "fr": {
-        "template": "La lettre ⟨{char}⟩ se prononce /ʃ/. Consonne dure, l’une des trois du russe, elle résiste à la palatalisation et ne devient molle que dans le mot vieilli пшют (« dandy ») et ses formes.",
+        "template": "La lettre ⟨{char}⟩ se prononce [ʃ]. Consonne dure, l’une des trois du russe, elle résiste à la palatalisation et ne devient molle que dans le mot vieilli пшют (« dandy ») et ses formes.",
         "citation": "pp. 162–163"
       },
       "selfSufficient": true
     },
     "щ": {
       "en": {
-        "template": "The letter ⟨{char}⟩ sounds like /ʃʲʃʲ/; one of the three \"soft\" consonants in Russian, ⟨{char}⟩ is inherently palatalized.",
+        "template": "The letter ⟨{char}⟩ sounds like [ʃʲʃʲ]; one of the three \"soft\" consonants in Russian, ⟨{char}⟩ is inherently palatalized.",
         "citation": "p. 171"
       },
       "fr": {
-        "template": "La lettre ⟨{char}⟩ se prononce /ʃʲʃʲ/. Consonne toujours molle, l’une des trois du russe, elle est intrinsèquement palatalisée.",
+        "template": "La lettre ⟨{char}⟩ se prononce [ʃʲʃʲ]. Consonne toujours molle, l’une des trois du russe, elle est intrinsèquement palatalisée.",
         "citation": "p. 171"
       },
       "selfSufficient": true
@@ -1492,7 +1492,7 @@
     },
     "peterburgian:щ": {
       "en": {
-        "template": "In the Peterburgian style, ⟨{char}⟩ is pronounced as the affricate sequence [{ipa}].",
+        "template": "In the Peterburgian style, ⟨{char}⟩ is pronounced as the sequence [{ipa}], which ends in an affricate.",
         "citation": "p. 172"
       },
       "fr": {
@@ -1502,7 +1502,7 @@
     },
     "j-glide:я": {
       "en": {
-        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1513,7 +1513,7 @@
     },
     "j-glide:е": {
       "en": {
-        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1524,7 +1524,7 @@
     },
     "j-glide:ё": {
       "en": {
-        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1535,7 +1535,7 @@
     },
     "j-glide:ю": {
       "en": {
-        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1546,7 +1546,7 @@
     },
     "j-after-vowel:я": {
       "en": {
-        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1557,7 +1557,7 @@
     },
     "j-after-vowel:е": {
       "en": {
-        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1568,7 +1568,7 @@
     },
     "j-after-vowel:ё": {
       "en": {
-        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1579,7 +1579,7 @@
     },
     "j-after-vowel:ю": {
       "en": {
-        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1590,7 +1590,7 @@
     },
     "j-after-sign:я": {
       "en": {
-        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119, 193, 195"
       },
       "fr": {
@@ -1601,7 +1601,7 @@
     },
     "j-after-sign:е": {
       "en": {
-        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119, 193, 195"
       },
       "fr": {
@@ -1612,7 +1612,7 @@
     },
     "j-after-sign:ё": {
       "en": {
-        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119, 193, 195"
       },
       "fr": {
@@ -1623,7 +1623,7 @@
     },
     "j-after-sign:ю": {
       "en": {
-        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a [j]-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119, 193, 195"
       },
       "fr": {
@@ -2473,11 +2473,11 @@
   "implications": {
     "pretonic:о": {
       "en": {
-        "template": "[{ipa}] is more open and centralized than the full stressed /ɑ/.",
+        "template": "[{ipa}] is more open and centralized than the full stressed [ɑ].",
         "citation": "pp. 108–109"
       },
       "fr": {
-        "template": "[{ipa}] est plus ouvert et plus centralisé que le /ɑ/ pleinement accentué.",
+        "template": "[{ipa}] est plus ouvert et plus centralisé que le [ɑ] pleinement accentué.",
         "citation": "pp. 108–109"
       }
     },
@@ -2573,21 +2573,21 @@
     },
     "stressed-interpalatal:е": {
       "en": {
-        "template": "[{ipa}] is a brighter, more forward variant of /ɛ/; think of the French ⟨é⟩ in «été».",
+        "template": "[{ipa}] is a brighter, more forward variant of [ɛ]; think of the French ⟨é⟩ in «été».",
         "citation": "p. 106"
       },
       "fr": {
-        "template": "[{ipa}] est une variante plus claire et plus antérieure de /ɛ/; pensez au /e/ français de « été ».",
+        "template": "[{ipa}] est une variante plus claire et plus antérieure de [ɛ]; pensez au [e] français de « été ».",
         "citation": "p. 106"
       }
     },
     "stressed-interpalatal:э": {
       "en": {
-        "template": "[{ipa}] is a brighter, more forward variant of /ɛ/; think of the French ⟨é⟩ in «été».",
+        "template": "[{ipa}] is a brighter, more forward variant of [ɛ]; think of the French ⟨é⟩ in «été».",
         "citation": "p. 106"
       },
       "fr": {
-        "template": "[{ipa}] est une variante plus claire et plus antérieure de /ɛ/; pensez au /e/ français de « été ».",
+        "template": "[{ipa}] est une variante plus claire et plus antérieure de [ɛ]; pensez au [e] français de « été ».",
         "citation": "p. 106"
       }
     },
@@ -2603,21 +2603,21 @@
     },
     "after-hard:и": {
       "en": {
-        "template": "[{ipa}] is the central vowel ы; retract the tongue slightly from the /i/ position.",
+        "template": "[{ipa}] is the central vowel ы; retract the tongue slightly from the [i] position.",
         "citation": "pp. 93–94"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle centrale ы; rétractez légèrement la langue depuis la position de /i/.",
+        "template": "[{ipa}] est la voyelle centrale ы; rétractez légèrement la langue depuis la position de [i].",
         "citation": "pp. 93–94"
       }
     },
     "after-hard:е": {
       "en": {
-        "template": "[{ipa}] is the central vowel ы; retract the tongue slightly from the /i/ position.",
+        "template": "[{ipa}] is the central vowel ы; retract the tongue slightly from the [i] position.",
         "citation": "pp. 93–94"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle centrale ы; rétractez légèrement la langue depuis la position de /i/.",
+        "template": "[{ipa}] est la voyelle centrale ы; rétractez légèrement la langue depuis la position de [i].",
         "citation": "pp. 93–94"
       }
     },
@@ -2923,11 +2923,11 @@
     },
     "genitive:г": {
       "en": {
-        "template": "[{ipa}] sounds like /v/; this is a Russian spelling convention, not a phonological rule.",
+        "template": "[{ipa}] sounds like [v]; this is a Russian spelling convention, not a phonological rule.",
         "citation": "p. 324"
       },
       "fr": {
-        "template": "[{ipa}] se prononce /v/; c’est une convention orthographique russe, et non une règle phonologique.",
+        "template": "[{ipa}] se prononce [v]; c’est une convention orthographique russe, et non une règle phonologique.",
         "citation": "p. 324"
       }
     },

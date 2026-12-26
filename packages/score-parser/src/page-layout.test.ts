@@ -4,12 +4,14 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { analyzeScore, pitchToHz } from './overlay-engine';
+import { analyzeScore } from './overlay-engine';
+import { pitchToHz } from './pitch';
 import { demoProfile, demoResolver, demoScore } from './demo-fixture';
 import { LAST_SYSTEM_JUSTIFY_FILL, MAX_SYSTEM_GAP_FACTOR, paginateScore, sliceScore, sliceWidth } from './page-layout';
-import { BAR_NUMBER } from './staff-renderer';
+import { BAR_NUMBER } from './draw-head';
 import type { AnalyzedScore, VoiceProfileSnapshot } from './analysis-types';
 import type { ParsedScore, Pitch, VocalLineEvent } from './types';
+import { scoreWith } from './empty-score.test-support';
 
 function demo() {
   const parsed = demoScore();
@@ -398,9 +400,7 @@ describe('page layout: the ink term reaches pagination (N.103)', () => {
         });
       }
     }
-    return {
-      source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-      vocalPart: { partId: 'P1', partName: 'Voice' },
+    return scoreWith({
       measures: Array.from({ length: bars }, (_, index) => ({
         index,
         number: String(index + 1),
@@ -410,9 +410,8 @@ describe('page layout: the ink term reaches pagination (N.103)', () => {
       })),
       keySignatures: [{ measureIndex: 0, signature: { fifths: 0 } }],
       timeSignatures: [{ measureIndex: 0, signature: { beats: 2, beatType: 4 } }],
-      tempoMarkings: [],
       vocalLine,
-    };
+    });
   };
 
   /**

@@ -1,5 +1,5 @@
 /**
- * Lane 161: the geminate toggle writes EVERY long consonant one way (geminate-notation.ts). Inputs are the engine's own strings,
+ * The geminate toggle writes EVERY long consonant one way (geminate-notation.ts). Inputs are the engine's own strings,
  * measured through the app on Shane 9db640c7 (audit/geminate-toggle_r1_2026-12-16). Grayson's length-mark forms, read from the
  * page images 2026-12-16: отдать /ɑ ˈdːɑtʲ/ (p. 227), аббат /ɑ ˈbːɑt/ (p. 228), бесшумно /bʲɪ ˈʃːum nʌ/, сжигать /ʒːɨ ˈgɑtʲ/
  * (p. 236), младший /ˈmɫa tʃːɨj/, поджёг /pɑ ˈdʒːok/, вотчина /ˈvo tʲːʃʲi nʌ/ (p. 237), отца /ɑ ˈtːsɑ/, боится /bɑ ˈi tːsʌ/ (p. 238).

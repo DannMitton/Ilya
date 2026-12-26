@@ -261,6 +261,18 @@ export const FROM_A_MISCOUNT: readonly Corrected[] = [
 ];
 
 /**
+ * A spelling two words share, where the dictionary answers with the rarer (found 2026-12-25 in the 27 poems added that day). «на старом
+ * коне» is конь, a horse, never кон, a stake at cards. «С севера, с юга» is се́вера. «Где стройны тополы» and «где стройны тополя» both scan стро́йны. проклятый the adjective is прокля́тый, as Dann's rule of 2026-12-22 already has it
+ * for the headword («Прочь ты, проклятая!», a dactyl); these are its other forms.
+ */
+export const FROM_THE_LIKELIER_WORD: readonly Corrected[] = [
+	['конь', 'коне́'],
+	['север', 'се́вера'],
+	['стройный', 'стро́йны'],
+	['проклятый', 'прокля́тая прокля́тое прокля́тые прокля́того прокля́той прокля́тых прокля́тому прокля́тым прокля́тую прокля́тою прокля́тыми прокля́том'],
+];
+
+/**
  * Found by the metre scan of the library (lane 217, 2026-12-25), each one checked in its own line, and each with one right stress.
  * отвори́ть moves its stress in the future («Отворят ли с улыбкою мне дверь?»), and отвори́те, the imperative, stays. новей is "newer", not "of
  * virgin soils"; it rhymes with бровей in Yesenin's farewell. дана and даны are "given", not "of a Dane". Русь is end-stressed in every

@@ -21,17 +21,18 @@ function label(lyricsHas: boolean, poemHas: boolean, differ: boolean, choice: In
 
 const NB = ' ';
 const STATES: { name: string; args: [boolean, boolean, boolean, InputView]; en: string; fr: string }[] = [
-	{ name: 'Lyrics only', args: [true, false, false, 'lyrics'], en: 'TEXT: LYRICS', fr: `TEXTE${NB}: PAROLES` },
-	{ name: 'Poem only, INPUT on LYRICS (Text prints the poem)', args: [false, true, false, 'lyrics'], en: 'TEXT: POEM', fr: `TEXTE${NB}: POÈME` },
-	{ name: 'Poem only, INPUT on POEM', args: [false, true, false, 'poem'], en: 'TEXT: POEM', fr: `TEXTE${NB}: POÈME` },
-	{ name: 'both and the same (no pair offered; a kept library poem identical to her lyrics)', args: [true, true, false, 'poem'], en: 'TEXT: LYRICS', fr: `TEXTE${NB}: PAROLES` },
-	{ name: 'both, different, the pair on LYRICS', args: [true, true, true, 'lyrics'], en: 'TEXT: LYRICS', fr: `TEXTE${NB}: PAROLES` },
-	{ name: 'both, different, the pair on POEM', args: [true, true, true, 'poem'], en: 'TEXT: POEM', fr: `TEXTE${NB}: POÈME` },
-	{ name: 'a POEM view with an empty POEM (the page prints Lyrics)', args: [true, false, false, 'poem'], en: 'TEXT: LYRICS', fr: `TEXTE${NB}: PAROLES` },
-	{ name: 'nothing entered: the page prints no text, so the bare tab name', args: [false, false, false, 'lyrics'], en: 'TEXT', fr: 'TEXTE' },
-	{ name: 'nothing entered, the pair remembered on POEM', args: [false, false, false, 'poem'], en: 'TEXT', fr: 'TEXTE' },
+	{ name: 'Lyrics only', args: [true, false, false, 'lyrics'], en: 'Text: Lyrics', fr: `Texte${NB}: Paroles` },
+	{ name: 'Poem only, INPUT on LYRICS (Text prints the poem)', args: [false, true, false, 'lyrics'], en: 'Text: Poem', fr: `Texte${NB}: Poème` },
+	{ name: 'Poem only, INPUT on POEM', args: [false, true, false, 'poem'], en: 'Text: Poem', fr: `Texte${NB}: Poème` },
+	{ name: 'both and the same (no pair offered; a kept library poem identical to her lyrics)', args: [true, true, false, 'poem'], en: 'Text: Lyrics', fr: `Texte${NB}: Paroles` },
+	{ name: 'both, different, the pair on LYRICS', args: [true, true, true, 'lyrics'], en: 'Text: Lyrics', fr: `Texte${NB}: Paroles` },
+	{ name: 'both, different, the pair on POEM', args: [true, true, true, 'poem'], en: 'Text: Poem', fr: `Texte${NB}: Poème` },
+	{ name: 'a POEM view with an empty POEM (the page prints Lyrics)', args: [true, false, false, 'poem'], en: 'Text: Lyrics', fr: `Texte${NB}: Paroles` },
+	{ name: 'nothing entered: the page prints no text, so the bare tab name', args: [false, false, false, 'lyrics'], en: 'Text', fr: 'Texte' },
+	{ name: 'nothing entered, the pair remembered on POEM', args: [false, false, false, 'poem'], en: 'Text', fr: 'Texte' },
 ];
 
+/* The names are stored in mixed case; `RunningHeader.svelte` draws them in small capitals (design-system r1, L6). */
 describe('the running head names the text the page prints', () => {
 	for (const s of STATES) {
 		it(`${s.name}: ${s.en} / ${s.fr}`, () => {
@@ -41,17 +42,17 @@ describe('the running head names the text the page prints', () => {
 	}
 
 	it('the ratified strings, copied from the brief and not read back out of the table', () => {
-		expect(t('paper.headerPoem', 'en')).toBe('TEXT: POEM');
-		expect(t('paper.headerPoem', 'fr')).toBe(`TEXTE${NB}: POÈME`);
-		expect(t('paper.headerLyrics', 'en')).toBe('TEXT: LYRICS');
-		expect(t('paper.headerLyrics', 'fr')).toBe(`TEXTE${NB}: PAROLES`);
-		expect(t('tab.text', 'en')).toBe('TEXT');
-		expect(t('tab.text', 'fr')).toBe('TEXTE');
+		expect(t('paper.headerPoem', 'en')).toBe('Text: Poem');
+		expect(t('paper.headerPoem', 'fr')).toBe(`Texte${NB}: Poème`);
+		expect(t('paper.headerLyrics', 'en')).toBe('Text: Lyrics');
+		expect(t('paper.headerLyrics', 'fr')).toBe(`Texte${NB}: Paroles`);
+		expect(t('tab.text', 'en')).toBe('Text');
+		expect(t('tab.text', 'fr')).toBe('Texte');
 	});
 
 	it('the MELODY and INSIGHTS heads are unchanged', () => {
-		expect(t('tab.markedScore', 'en')).toBe('MELODY');
-		expect(t('tab.insights', 'en')).toBe('INSIGHTS');
+		expect(t('tab.markedScore', 'en')).toBe('Melody');
+		expect(t('tab.insights', 'en')).toBe('Insights');
 	});
 });
 
@@ -60,11 +61,10 @@ describe('the label is driven from `shown`, through one prop, and from nothing e
 	const paper = read('../components/Paper/Paper.svelte');
 	const title = read('../components/Paper/TitlePage.svelte');
 	const next = read('../components/Paper/SubsequentPage.svelte');
+	const sheet = read('../components/Paper/VerseSheet.svelte');
 
-	it('+page passes `shown`, the value textLines branches on, to Paper', () => {
-		expect(page).toContain('const shown = $derived(shownWitness(');
-		expect(page).toMatch(/const textLines = \$derived\(notCyrillic\(shownText\) \? \[\] : shown === 'poem'/);
-		expect(page).toMatch(/<Paper lines=\{effectiveLines\} witness=\{shown\}/);
+	it('the page passes `shown.which`, which `shown.lines` follows (`shown-text.test.ts`), to Paper', () => {
+		expect(page).toMatch(/<Paper\s+lines=\{effectiveLines\}\s+witness=\{shown\.which\}/);
 	});
 
 	it('Paper hands it to both Text pages, with whether the document has any line', () => {
@@ -72,9 +72,11 @@ describe('the label is driven from `shown`, through one prop, and from nothing e
 		expect(paper.match(/documentHasLines=\{lines\.length > 0\}/g)).toHaveLength(2);
 	});
 
-	it('both pages derive the name from it, and neither reads INPUT’s view or the remembered choice', () => {
-		for (const src of [title, next]) {
-			expect(src).toContain('const tabName = $derived(t(textTabKey(witness, documentHasLines), language));');
+	it('the sheet both pages share derives the name from it and hands it to each head, and none reads INPUT’s view or the remembered choice', () => {
+		expect(sheet).toContain('const tabName = $derived(t(textTabKey(witness, documentHasLines), language));');
+		expect(sheet).toContain('{@render head(tabName)}');
+		for (const src of [title, next]) expect(src).toContain('{#snippet head(tabName)}');
+		for (const src of [title, next, sheet]) {
 			expect(src).not.toContain('inputViews');
 			expect(src).not.toContain('witnessChoice');
 		}

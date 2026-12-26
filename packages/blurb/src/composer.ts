@@ -16,10 +16,6 @@
  * Data: The IPI data (identities, processes, implications) is loaded
  * from blurb-composer.json and injected via setBlurbData(). This keeps
  * the module independent of any loading mechanism.
- *
- * In the prototype, BlurbComposer and RuleRegistry were separate globals
- * with circular references. Here they are merged into one module with
- * clean function exports.
  */
 
 import type {
@@ -129,7 +125,7 @@ export function formatCitations(citations: string[]): string | null {
     });
   });
 
-  // Lane 166: a page or range inside another range is dropped ("pp. 84–85, 84–86" reads "pp. 84–86").
+  // A page or range inside another range is dropped ("pp. 84–85, 84–86" reads "pp. 84–86").
   const span = (p: string): [number, number] | null => { const m = /^(\d+)(?:[–-](\d+))?$/.exec(p); return m ? [+m[1], +(m[2] ?? m[1])] : null; };
   const kept = allPages.filter((p, i) => { const a = span(p); return !a || !allPages.some((q, j) => { const b = span(q); return j !== i && b !== null && b[0] <= a[0] && a[1] <= b[1] && (b[0] !== a[0] || b[1] !== a[1]); }); });
   allPages.splice(0, allPages.length, ...kept);
@@ -145,16 +141,10 @@ export function formatCitations(citations: string[]): string | null {
   return style.template.replace('{pages}', `${prefix} ${joined}${others.map((o) => `; ${o}`).join('')}`);
 }
 
-// ---------------------------------------------------------------------------
-// deriveRuleStandard — Standard rule derivation (vowel/consonant/sign)
-// ---------------------------------------------------------------------------
-
 /**
  * Derive rule name from transcription log features for standard
  * vowel, consonant, and sign types. Called by deriveRule() after
  * checking for assimilation and j-glide special cases.
- *
- * This was RuleRegistry.deriveRule() in the prototype.
  */
 export function deriveRuleStandard(
   features: TranscriptionFeatures,
@@ -170,7 +160,7 @@ export function deriveRuleStandard(
       // и made [ɨ] by ж, ш, or ц, are not the letter's default value.
       if (features.closedBySoft) return 'stressed-interpalatal';
       if (features.afterHard && char?.toLowerCase() === 'и') return 'after-hard';
-      // Lane 169: between soft sounds only а, я, и, е, э change or have a note of their own; ю, ё, у, о keep their default (любят, берёте).
+      // Between soft sounds only а, я, и, е, э change or have a note of their own; ю, ё, у, о keep their default (любят, берёте).
       return features.interpalatal && 'аяиеэ'.includes(char?.toLowerCase() ?? '') ? 'stressed-interpalatal' : 'stressed';
     }
 
@@ -190,7 +180,7 @@ export function deriveRuleStandard(
       return 'unstressed';
     }
     if (features.position === 'pretonic') {
-      // Lane 169: и, о, а before the stress do as they do anywhere there (лисица [i], йогический [ɑ]); е, я, э front to [i].
+      // И, о, а before the stress do as they do anywhere there (лисица [i], йогический [ɑ]); е, я, э front to [i].
       return features.interpalatal && 'еяэ'.includes(lowerChar ?? '') ? 'pretonic-interpalatal' : 'pretonic';
     }
     if (features.position === 'initial') return 'initial';
@@ -203,9 +193,6 @@ export function deriveRuleStandard(
 
   if (features.type === 'consonant') {
     const lowerChar = char?.toLowerCase();
-
-    // Final devoicing takes precedence (v5.5.1)
-    if (features.finalDevoicing) return 'final-devoicing';
 
     // A ц, ш, or р that a lemma softens (lexical-palatalization.ts, lexical-r.ts) is not "always hard"
     if (features.palReason === 'lexical-soft') return 'lexical-soft';
@@ -236,10 +223,6 @@ export function deriveRuleStandard(
   return 'unknown';
 }
 
-// ---------------------------------------------------------------------------
-// deriveRule — Full rule derivation (assimilation + j-glide + standard)
-// ---------------------------------------------------------------------------
-
 /**
  * Derive the composer rule key from a transcription log entry.
  * Maps engine features to process keys for blurb-composer.json lookup.
@@ -248,7 +231,7 @@ export function deriveRuleStandard(
  * delegates to deriveRuleStandard() for vowel/consonant/sign rules.
  *
  * @param entry - A transcription log entry from the phonology engine
- * @returns The rule key (e.g., "pretonic", "soft", "final-devoicing")
+ * @returns The rule key (e.g., "pretonic", "stressed", "final-devoicing")
  */
 export function deriveRule(entry: TranscriptionLogEntry): string {
   const { features, char } = entry;
@@ -260,7 +243,7 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
   // Чайковский's ⟨й⟩, not read after the /i/ that ⟨а⟩ reduces to (Grayson p. 32; engine.ts, jAfterI).
   if (features?.silent && features?.jAfterI) return 'silent-j-after-i';
   if (features?.mergedDz) return 'merged-dz'; // Лао Цзы: the silent з voices the ц it merges into (Grayson p. 223)
-  // Step 10: the г of мягк-, лёгк-, легк- is [x] by the root, not by devoicing or by softening (a plain [x] before a soft к too).
+  // The г of мягк-, лёгк-, легк- is [x] by the root, not by devoicing or by softening ([x] before a hard к, [xʲ] before a soft one).
   if (features?.lexicalGk) return 'lexical-gk';
   // The г of легч-, мягч- before ч is a hard [x] by the root (Grayson p. 241), not by devoicing.
   if (features?.lexicalGch) return 'lexical-gch';
@@ -275,7 +258,7 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
   // Row 157: a kept voicing (boundary #4) is its own rule; a word cannot carry it and `finalDevoicing`.
   if (features?.retainedVoicing) return 'retained-voicing';
   if (features?.finalDevoicing) return 'final-devoicing';
-  // Lane 159: a word-initial ⟨и⟩ read [ɨ] after a hard final across the word boundary (Grayson pp. 38, 102-103, 131).
+  // A word-initial ⟨и⟩ read [ɨ] after a hard final across the word boundary (Grayson pp. 38, 102-103, 131).
   if (features?.crossWordHard) return 'cross-word-hard';
   if (features?.genitiveEnding) return 'genitive';
   if (features?.bogException) return 'bog-exception';
@@ -332,40 +315,11 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
     return null;
   }
 
-  // Process lookup (required unless Identity is self-sufficient)
+  // Process lookup (required unless Identity is self-sufficient, when the identity is the whole note)
   // A process is keyed by rule and letter; the palatalization comments are one string per reason,
   // so a rule-wide key serves every letter.
-  const process = _data.processes[processKey] ?? _data.processes[rule];
-  if (!process) {
-    if (identity.selfSufficient || IDENTITY_ONLY_RULES.has(rule)) {
-      // Identity tells the whole story — return it alone
-      const vars = {
-        char: lowerChar,
-        ipa: ipa || '',
-        base_ipa: '',
-        trigger: '',
-        cluster: features?.clusterSource || '',
-      };
-      const blurb: BilingualBlurb = {};
-      const allCitations: string[] = [];
-      for (const lang of ['en', 'fr'] as const) {
-        const idEntry = identity[lang] || identity.en;
-        if (!idEntry) {
-          if (lang === 'en') return null;
-          continue;
-        }
-        blurb[lang] = substituteVars(idEntry.template, vars);
-        if (lang === 'en' && idEntry.citation) {
-          allCitations.push(idEntry.citation);
-        }
-      }
-      if (!blurb.fr) blurb.fr = blurb.en;
-      return {
-        blurb,
-        citation: formatCitations(allCitations),
-        notable: false,
-      };
-    }
+  const process = _data.processes[processKey] ?? _data.processes[rule] ?? null;
+  if (!process && !identity.selfSufficient && !IDENTITY_ONLY_RULES.has(rule)) {
     console.warn(`[BlurbComposer] Missing process: "${processKey}"`);
     return null;
   }
@@ -373,12 +327,12 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
   // Implication lookup (optional; absence is valid for some processes). The articulatory sentences keyed
   // soft:* and hard:л (pp. 204-205) are no longer reached: a palatalization comment is exactly its ratified
   // string (row 175 step 3), and the desk rules whether those sentences return or retire.
-  // Lane 166: "the most reduced vowel in Russian" describes [ʌ] alone (Grayson p. 108); a remote or post-stress [ɪ] or [i] gets no such sentence.
+  // "the most reduced vowel in Russian" describes [ʌ] alone (Grayson p. 108); a remote or post-stress [ɪ] or [i] gets no such sentence.
   const reducedOnly = (rule === 'remote' || rule === 'post-stress-immediate') && ipa !== 'ʌ';
-  // Lane 169: a consonant that changes voicing AND softens (сделать [zʲdʲ], сделка p. 220) does not keep "only the voicing changes".
+  // A consonant that changes voicing AND softens (сделать [zʲdʲ], сделка p. 220) does not keep "only the voicing changes".
   const voicingSoft = (rule === 'regressive-voicing' || rule === 'regressive-devoicing') && features?.soft === true;
   const softBy = features?.palReason === 'agent-soft-sign' ? 'voicing-soft-sign' : String(features?.palReason ?? '').startsWith('regressive') ? 'voicing-soft-regressive' : '';
-  const implication = reducedOnly ? null : voicingSoft ? (softBy ? _data.implications?.[softBy] ?? null : null) : _data.implications?.[processKey] || null;
+  const implication = !process || reducedOnly ? null : voicingSoft ? (softBy ? _data.implications?.[softBy] ?? null : null) : _data.implications?.[processKey] || null;
 
   // Template variables available for substitution
   const vars = {
@@ -393,58 +347,48 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
     root: features?.root || '',
   };
 
-  // Assemble for each language
+  // An agent whose sound merged into a cluster is named by its letters; a note never prints an empty [].
+  const agentLetter = rule === 'regressive-voicing' ? features?.voicingTriggerLetter : features?.triggerLetter;
+  const causeText = (template: string): string =>
+    substituteVars(!vars.trigger && agentLetter ? template.split('[{trigger}]').join(`⟨${agentLetter}⟩`) : template, vars);
+
+  // Assemble for each language. A French layer that is missing reads as English here; french-parity.test.ts is what refuses it.
   const blurb: BilingualBlurb = {};
   const allCitations: string[] = [];
 
   for (const lang of ['en', 'fr'] as const) {
     const idEntry = identity[lang] || identity.en;
-    const procEntry = process[lang] || process.en;
+    const procEntry = process && (process[lang] || process.en);
     const implEntry = implication
       ? implication[lang] || implication.en
       : null;
 
-    if (!idEntry || !procEntry) {
-      if (lang === 'en') return null;
-      if (lang === 'fr') {
-        console.warn(
-          `[BlurbComposer] French missing for "${processKey}"; falling back to English`
-        );
-      }
-      continue;
-    }
+    if (!idEntry || (process && !procEntry)) return null;
 
     // Assemble: Identity + Process + Implication (if present)
     // Standalone processes skip the Identity sentence
-    // Lane 166: an agent whose sound merged into a cluster is named by its letters; a note never prints an empty [].
-    const agentLetter = rule === 'regressive-voicing' ? features?.voicingTriggerLetter : features?.triggerLetter;
-    const procTemplate = !vars.trigger && agentLetter
-      ? procEntry.template.split('[{trigger}]').join(`⟨${agentLetter}⟩`)
-      : procEntry.template;
-    const procText = substituteVars(procTemplate, vars);
-    if (procText.includes('[]')) return null;
-    let text = process.standalone
-      ? procText
-      : substituteVars(idEntry.template, vars) + ' ' + procText;
+    const sentences: string[] = process?.standalone ? [] : [substituteVars(idEntry.template, vars)];
+    if (procEntry) {
+      const procText = causeText(procEntry.template);
+      if (procText.includes('[]')) return null;
+      sentences.push(procText);
+    }
     if (implEntry?.template) {
-      const implText = substituteVars(!vars.trigger && agentLetter ? implEntry.template.split('[{trigger}]').join(`⟨${agentLetter}⟩`) : implEntry.template, vars);
-      if (!implText.includes('[]')) text += ' ' + implText;
+      const implText = causeText(implEntry.template);
+      if (!implText.includes('[]')) sentences.push(implText);
     }
 
-    blurb[lang] = text;
+    blurb[lang] = sentences.join(' ');
 
     // Collect citations once (from English pass)
     if (lang === 'en') {
-      if (!process.standalone && idEntry.citation) {
+      if (!process?.standalone && idEntry.citation) {
         allCitations.push(idEntry.citation);
       }
-      if (procEntry.citation) allCitations.push(procEntry.citation);
+      if (procEntry?.citation) allCitations.push(procEntry.citation);
       if (implEntry?.citation) allCitations.push(implEntry.citation);
     }
   }
-
-  // French fallback to English
-  if (!blurb.fr) blurb.fr = blurb.en;
 
   return {
     blurb,
@@ -464,21 +408,17 @@ function clusterProcessNote(letters: string, ipa: string, kind = 'cluster'): Blu
   return { blurb: { en: note.en.template, fr: note.fr.template }, citation: note.en.citation ? formatCitations([note.en.citation]) : null, notable: true };
 }
 
-// ---------------------------------------------------------------------------
-// lookupBlurb — Blurb lookup with fallback
-// ---------------------------------------------------------------------------
-
 /**
  * Look up blurb data for a transcription log entry.
- * Falls back to a simple bilingual "char → ipa" if composition fails.
- * Always returns BilingualBlurb (never bare string) for consumer consistency.
+ * Falls back to a simple bilingual "char → ipa" if composition fails, so
+ * every letter on the word card has a line in both languages.
  */
 export function lookupBlurb(entry: TranscriptionLogEntry): BlurbResult {
   // русский's second ⟨с⟩, not read (Grayson p. 233): the engine logs it as its own silent entry, with the сс note.
   if (entry.features?.silent && entry.features?.geminateSimplified) {
     return lookupClusterCharBlurb({ char: entry.char, ipa: entry.ipa, features: entry.features }, entry.features.clusterSource ?? 'сс');
   }
-  // Lane 169: a cluster read as one sound (-ться [tːs], сч [ʃʲʃʲ], тш [tʃː], тц [tːs]; Grayson pp. 198, 235-238, 284)
+  // A cluster read as one sound (-ться [tːs], сч [ʃʲʃʲ], тш [tʃː], тц [tːs]; Grayson pp. 198, 235-238, 284)
   const clusterNote = entry.features?.type === 'cluster' ? clusterProcessNote(entry.char ?? '', entry.ipa ?? '') : null;
   if (clusterNote) return clusterNote;
   // под шапкой: the preposition's final and the next word's ш or ж make the cluster (Grayson p. 237); the same note as inside a word
@@ -525,49 +465,9 @@ export function lookupClusterCharBlurb(
     return { blurb: { en: `⟨${clusterSource}⟩`, fr: `⟨${clusterSource}⟩` }, citation: null, notable: false }; // no note loaded: never back to lookupBlurb, which routes here
   }
 
-  // Lane 169: the cluster's own bilingual note (сш, зш, сж, зж, and the rest), for each of its letters
+  // The cluster's own bilingual note (сш, зш, сж, зж, and the rest), for each of its letters
   const ownNote = clusterProcessNote(clusterSource, ipa ?? '');
   if (ownNote) return ownNote;
-
-  // Cluster assimilation (сч, зч → щ sound)
-  if (features.clusterAssimilation && clusterSource === 'сч') {
-    return {
-      blurb: `The cluster ⟨сч⟩ is pronounced like ⟨щ⟩: a long soft hushing sound /ʃʲʃʲ/. The ⟨с⟩ fully assimilates to match the following ⟨ч⟩.`,
-      citation: 'pp. 230–231',
-      notable: true,
-    };
-  }
-
-  if (features.clusterAssimilation && clusterSource === 'зч') {
-    return {
-      blurb: `The cluster ⟨зч⟩ is pronounced like ⟨щ⟩: a long soft hushing sound /ʃʲʃʲ/. The ⟨з⟩ fully assimilates to match the following ⟨ч⟩.`,
-      citation: 'pp. 230–231',
-      notable: true,
-    };
-  }
-
-  // Sibilant mergers (Grayson pp. 235-236)
-  if (features.sibilantMerger) {
-    const mergeTarget = features.mergesInto;
-    const voiceChange = features.voices
-      ? ' (voicing)'
-      : features.devoices
-        ? ' (devoicing)'
-        : '';
-    return {
-      blurb: `The ⟨${char}⟩ merges completely into the following ⟨${mergeTarget}⟩${voiceChange}, lengthening it to /ʒː/ or /ʃː/.`,
-      citation: 'pp. 235–236',
-      notable: true,
-    };
-  }
-
-  if (features.receivesLength) {
-    return {
-      blurb: `This ⟨${char}⟩ receives length from the preceding sibilant, producing a geminate /ʒː/ or /ʃː/.`,
-      citation: 'pp. 235–236',
-      notable: true,
-    };
-  }
 
   // чн as [ʃn] in a few words (p. 239) and чт as [ʃt] in что and its derivatives (p. 240): bilingual notes in blurb-composer.json
   if (features.clusterAssimilation && (clusterSource === 'чн' || clusterSource === 'чт')) {

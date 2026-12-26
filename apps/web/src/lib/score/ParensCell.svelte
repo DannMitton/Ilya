@@ -1,5 +1,5 @@
 <script module lang="ts">
-	/** What the bracket cell needs (`CorrectionVerbs.markCells.parens`, A7). */
+	/** What the bracket cell needs (`CorrectionVerbs.parensCell`, A7). */
 	export interface ParensCellModel {
 		/** The note in hand draws a bracketed sign. */
 		on: boolean;
@@ -7,13 +7,8 @@
 		enabled: boolean;
 		onpress: () => void;
 	}
-	/**
-	 * The cell's drawing: Finale Maestro's own `accidentalNaturalParens` (U+F5D6), or the two registry
-	 * parentheses alone (`accidentalParensLeft`, `accidentalParensRight`, U+E26A and U+E26B). The brief asks
-	 * the lane to show both; the desk chooses from the pictures. DESK CHOICE PENDING.
-	 */
-	export const PARENS_CELL_GLYPHS = { natural: '', bare: '' } as const;
-	export const PARENS_CELL_GLYPH: string = PARENS_CELL_GLYPHS.natural;
+	/** The cell's drawing: Finale Maestro's own `accidentalNaturalParens` (U+F5D6), a sign in its brackets, so the cell shows what it does. */
+	const PARENS_CELL_GLYPH = '\uF5D6';
 </script>
 
 <script lang="ts">
@@ -30,13 +25,16 @@
 	import { onMount } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { MEASURE_PX, measureGlyphInkInBrowser } from '$lib/score/loupe-ink';
+	import { NOTATION_FACE } from '$lib/score/notation-fonts';
 	import { centredViewBox, type InkBox } from '$lib/score/loupe';
 
 	interface Props {
 		cell?: ParensCellModel;
 		language: Language;
 	}
-	let { cell, language }: Props = $props();
+	let { cell: held, language }: Props = $props();
+	/** Read once for each change: the page's getter walks the whole line as MELODY draws it (`CorrectionVerbs.#drawnHere`). */
+	const cell = $derived(held);
 	const word = $derived(t('notation.tool.parens', language));
 	/** The surface's `ACCIDENTAL_H`. */
 	const H = 22;
@@ -60,7 +58,7 @@
 	<button type="button" class="cell-g" class:engaged={cell.on} data-parens-cell aria-pressed={cell.on} aria-label={word} title={word} disabled={!cell.enabled} onclick={() => cell.onpress()}>
 		{#if d}
 			<svg class="parens-glyph" viewBox={d.viewBox} width={d.width} height={H} aria-hidden="true" focusable="false">
-				<text x="0" y="0" font-family="Finale Maestro" font-size={MEASURE_PX} fill="currentColor">{PARENS_CELL_GLYPH}</text>
+				<text x="0" y="0" font-family={NOTATION_FACE} font-size={MEASURE_PX} fill="currentColor">{PARENS_CELL_GLYPH}</text>
 			</svg>
 		{:else}{word}{/if}
 	</button>

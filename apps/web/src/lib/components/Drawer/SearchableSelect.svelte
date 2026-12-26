@@ -5,6 +5,7 @@
 		personNameForDisplay,
 		type PersonEntry,
 	} from '$lib/composers-poets';
+	import { fill } from '$lib/phrasing';
 	import { t, type Language } from '$lib/i18n';
 
 	interface Props {
@@ -74,7 +75,7 @@
 				? ''
 				: filtered.length === 0
 					? t('select.noResults', language)
-					: t(filtered.length === 1 ? 'select.resultCount.one' : 'select.resultCount.many', language).replace('{n}', String(filtered.length))
+					: fill(t(filtered.length === 1 ? 'select.resultCount.one' : 'select.resultCount.many', language), { n: filtered.length })
 			: ''
 	);
 
@@ -260,12 +261,12 @@
 
 	.select-trigger {
 		width: 100%;
-		padding: 0.25rem 0.4rem;
-		background: white;
+		padding: 0.25rem 0.5rem;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
-		border-radius: 3px;
+		border-radius: 6px;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		cursor: pointer;
 		display: flex;
@@ -321,9 +322,9 @@
 		max-height: 220px;
 		display: flex;
 		flex-direction: column;
-		background: white;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
-		border-radius: 4px;
+		border-radius: 6px;
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 		z-index: 200;
 	}
@@ -339,13 +340,14 @@
 		border: none;
 		border-bottom: 1px solid var(--stone-300);
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		background: transparent;
 	}
 
-	.select-search:focus {
-		outline: none;
+	/* Inside the list's own box, which would clip a ring drawn outside it. */
+	.select-search:focus-visible {
+		outline-offset: -2px;
 	}
 
 	.select-search::placeholder {
@@ -379,38 +381,24 @@
 	}
 
 	.option-primary {
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		line-height: 1.3;
 	}
 
 	.option-secondary {
-		font-size: 0.68rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		line-height: 1.3;
 	}
 
 	.custom-option {
-		font-size: 0.78rem;
+		font-size: var(--text-2);
 		color: var(--sage-ink);
 		font-style: italic;
 		border-top: 1px solid var(--stone-300);
 		min-height: 2.75rem;
 		display: flex;
 		align-items: center;
-	}
-
-	/* ── Screen reader only ──────────────────────────────── */
-
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border-width: 0;
 	}
 </style>

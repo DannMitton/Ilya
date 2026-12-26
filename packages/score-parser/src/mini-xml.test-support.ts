@@ -3,14 +3,13 @@
  *
  * vitest runs in node, where there is no `DOMParser`, and the parser says so
  * itself rather than guessing: "String MusicXML needs a DOM parser; pass a
- * pre-parsed Document in this environment." This is the same mini-DOM the
- * score-parser's own musicxml-parser.test.ts carries, for the same reason, and
- * it implements only the small structural surface the parser reads. It stays
- * copied from that package rather than shared with it, because moving it would
- * touch a 539-test suite; it is shared HERE so the app carries one copy rather
- * than one per test file. Lifted verbatim out of
- * `recognized-to-musicxml.test.ts` by N.111, which needed the same reader.
+ * pre-parsed Document in this environment." This implements only the small
+ * structural surface the parser reads. It is the one copy: this package's
+ * tests import it here, and the app's tests by its path.
  */
+import { readFileSync } from 'node:fs';
+import { MusicXmlScoreParser } from './musicxml-parser';
+import type { ParsedScore, ParseResult } from './types';
 
 type MiniNode = { t: 'e'; el: MiniEl } | { t: 't'; s: string };
 
@@ -99,3 +98,10 @@ function parseXml(src: string): MiniEl {
 
 export { MiniEl, parseXml };
 export type { MiniNode };
+
+export const parseScoreText = (xml: string): Promise<ParseResult> => new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document });
+export const scoreFromText = async (xml: string): Promise<ParsedScore> => (await parseScoreText(xml)).score;
+
+/** A kept file of `src/fixtures`, by its name with the extension: its text, and its score. */
+export const fixtureText = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+export const fixtureScore = (name: string): Promise<ParsedScore> => scoreFromText(fixtureText(name));

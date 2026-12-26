@@ -18,11 +18,11 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyzeScore, MusicXmlScoreParser, paginateScore, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { analyzeScore, paginateScore, type ParsedScore } from '@ilya/score-parser';
 import { ENGRAVING_DEFAULTS } from '$lib/score/engraving';
+import { scoreFromFile } from '../score/ingestion/parse-score.support';
 
-const PANE = fileURLToPath(new URL('./MarkupPane.svelte', import.meta.url));
+const PANE = fileURLToPath(new URL('./MelodyPane.svelte', import.meta.url));
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 
 describe('the stylesheet sizes the page, never a system inside it', () => {
@@ -63,12 +63,11 @@ function trackedScores(): string[] {
 }
 
 async function parse(path: string): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(readFileSync(path, 'utf8')) as unknown as Document } as never);
-	return res.score;
+	return scoreFromFile(path);
 }
 
 // Markup's own geometry: the content column, a page 1 window of a typical
-// height, no inner margins (MarkupPane.svelte, `paginateScore`'s call).
+// height, no inner margins (MelodyPane.svelte, `paginateScore`'s call).
 const GEOMETRY = { pageWidth: 624, pageHeight: 727, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0, ...ENGRAVING_DEFAULTS };
 
 describe('every bar on exactly one page, every system inside its page', () => {

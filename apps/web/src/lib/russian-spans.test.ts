@@ -1,5 +1,5 @@
 /**
- * Lane 192: Russian words carry `lang="ru"` (WCAG 3.1.2). The cutter, the preprocessor's walk over Svelte markup, and
+ * Russian words carry `lang="ru"` (WCAG 3.1.2). The cutter, the preprocessor's walk over Svelte markup, and
  * its result on the GUIDE and LEARN as they render: no Cyrillic letter is left outside a Russian span in either language.
  */
 import { describe, expect, it } from 'vitest';

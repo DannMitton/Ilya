@@ -1,12 +1,6 @@
 /**
- * The cursor, moved out of `+page.svelte` by the audit's phase 4, slice 3
- * (2026-09-27). These pin the behaviour the page had at `9ebfdc0`: two
- * fields that are never both set, a cursor read off them, a `set` that
- * writes them together, and a `move` that walks entry, gap, entry and stops
- * at either end rather than wrapping.
- *
- * No expectation here takes its value from the mechanism under test: every
- * expected place is written out by hand from the three-entry line below.
+ * The cursor: two fields that are never both set, a cursor read off them, a `set` that writes them together, and a `move`
+ * that walks entry, gap, entry and stops at either end. Every expected place is written out by hand from the three-entry line.
  */
 import { describe, expect, it } from 'vitest';
 import type { VocalLineEvent } from '@ilya/score-parser';

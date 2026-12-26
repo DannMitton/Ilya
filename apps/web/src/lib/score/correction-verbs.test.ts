@@ -1,9 +1,6 @@
 /**
- * The verbs, moved out of `+page.svelte` by the audit's phase 4, slice 5
- * (2026-10-15). These pin the behaviour the page had at `14e2ff8`, driven
- * through the class with a fake `doc`: the pitch bounds, the capped
- * accidental, a duration cell in a gap and on an entry, the rest both ways,
- * and the four conditions of the per-note restore (`+page.svelte:1007-1012`).
+ * The verbs, driven through the class with a fake `doc`: the pitch bounds, the capped accidental, a duration cell in a gap and
+ * on an entry, the rest both ways, and the four conditions of the per-note restore.
  *
  * Expected values are written out by hand from the three-note line below.
  */
@@ -461,11 +458,12 @@ describe('CorrectionVerbs, a press that changes nothing leaves no correction (de
 		expect(h.corrections).toEqual({});
 	});
 
-	it('dot on then off leaves nothing', () => {
+	it('a dot, a double dot, then none leaves nothing', () => {
 		const h = harness({ cursor: { kind: 'entry', id: 'b' } });
-		h.verbs.handleDot();
+		h.verbs.handleDotCell();
 		expect(h.corrections.b).toEqual({ dots: 1 });
-		h.verbs.handleDot();
+		h.verbs.handleDotCell();
+		h.verbs.handleDotCell();
 		expect(h.corrections).toEqual({});
 	});
 

@@ -54,6 +54,16 @@ describe('resolveTempoTerm', () => {
 		expect(resolveTempoTerm('')).toBeNull();
 	});
 
+	it.each(['dim.', 'mf', 'f', 'ff', 'sf', 'sim.', 'div.', 'V.S.', 'ten.', 'legato', 'Fine', 'Voice', 'Canto', 'Mosso', 'dolce', 'cresc.', 'marcato', 'pesante', 'cantando'])(
+		'does not read "%s" as a tempo (N.204 unit b, D1)',
+		(word) => expect(resolveTempoTerm(word)).toBeNull(),
+	);
+
+	it.each([['Lenlo', 'lento'], ['Alegro', 'allegro'], ['Vivase', 'vivace'], ['Adaglo', 'adagio'], ['Moderatto', 'moderato'], ['Preslo', 'presto']])(
+		'still reads a misread "%s" as %s',
+		(word, term) => expect(resolveTempoTerm(word)?.term).toBe(term),
+	);
+
 	it('normalizes case, whitespace, and trailing punctuation', () => {
 		expect(resolveTempoTerm('  ADAGIO. ')?.term).toBe('adagio');
 	});

@@ -1,39 +1,17 @@
 /**
- * undo-history.svelte.ts — the named Undo and Redo of the Correction Station.
+ * The named Undo and Redo of the Corrections panel.
  *
- * MOVED OUT OF `+page.svelte` by the audit's phase 4, slice 1, 2026-09-27
- * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`).
- * A move, not a change: the stack, the snapshot, and the order of every
- * write are the ones the page held at `f5d0dd4` (`+page.svelte:915-1016`).
+ * The stacks are `$state`, because the page reads them for the pills' labels. The state an entry saves belongs to the song
+ * document and the cursor, so the page hands in `read` and `write`.
  *
- * THE SEAM IS A CLASS WITH `$state` FIELDS, the Svelte docs' shape for
- * shared reactive state. The page reads `undoStack` and `redoStack` inside
- * `$derived` (the pills' labels), so the stacks have to stay reactive, and
- * the class keeps them so without the page holding them. What the class does
- * NOT hold is the state it saves: that belongs to the song document and the
- * cursor, so the page hands in `read` and `write` and the class never learns
- * what a correction is. Under vitest the runes are inert (`document.svelte.ts`
- * explains why), which leaves this a plain class there and fully testable.
+ * The stacks live in memory only. Corrections are the one stored diff, so a reload arrives with the singer's corrections and
+ * an empty stack.
  *
- * IN MEMORY ONLY, AND THAT IS THE RULE RATHER THAN AN OMISSION. N.27
- * stands: corrections stay the one stored diff, and this ship adds NO SAVE
- * SITE. A reload therefore arrives with the corrections and with an empty
- * stack, which is the honest state: the singer's corrections survived and
- * the session's history did not.
+ * An entry is a snapshot, not an inverse. `withCorrection`, `clearCorrection`, and the two shift functions all return new
+ * maps, so the previous reference is a complete record of the state before the verb.
  *
- * A SNAPSHOT, NOT AN INVERSE. `withCorrection`, `clearCorrection`, and the
- * two shift functions all return NEW maps, so holding the previous
- * reference is a complete, cheap record of the state before the verb, and
- * there is no per-verb inverse to get wrong.
- *
- * THE PILL'S SENTENCE IS COMPOSED AT RENDER, not at push, so a singer who
- * changes language mid-session reads the pill in the language they are
- * now in.
- *
- * EVERY CORRECTION VERB PUSHES, wherever it was pressed. The dock and the
- * desktop drawer call the same handlers, so one stack cannot disagree with
- * another. Nothing renders the pill outside the dock, so the desk is
- * unchanged.
+ * The pill's sentence is composed when it is drawn, so a singer who changes language reads it in the new one. Every verb
+ * pushes, wherever it was pressed: one stack serves every surface.
  */
 import type { CorrectionMap } from './correction';
 import type { PairingMap } from './pairings';
@@ -51,14 +29,7 @@ export interface UndoState {
 	   the walk: undoing an entry made in a gap dismissed the loupe, because
 	   every entry is pushed from a gap and every gap pushes a null
 	   selection. */
-	/* N.147: THIS FIELD IS NOW WHAT UNDOES A PLACEMENT'S ADVANCE TOO. A
-	   placement moves the SELECTION to the next open note
-	   (`placeSyllableOnSelected`), where before N.147 it advanced a
-	   separate `pairingCursor` that this entry carried on its own. One
-	   field now does both jobs, because the selection was always the one a
-	   placement's undo had to restore for the OTHER reason above; retiring
-	   `pairingCursor` with the note-tap-places gesture cost this entry
-	   nothing. */
+	/* A placement moves the selection to the next open note, so undoing one restores the selection with the maps. */
 	selected: string | null;
 	gapAfter: string | null | undefined;
 	/** Cause 1c. The measure the bar stood in, in a gap; absent reads as the anchor's. */
@@ -136,12 +107,8 @@ export class UndoHistory {
 		this.redoStack = this.redoStack.slice(0, -1);
 	};
 
-	/* EMPTIES BOTH STACKS, and writes nothing back. Called by `switchSong`
-	   alone (`brief-code-undo-cleared-on-song-switch_r1_2026-09-27.md`): an
-	   entry holds one song's maps, and `write` assigns them to whichever
-	   document is open, so an undo carried across a switch wrote the outgoing
-	   song's corrections and pairings into the incoming one, which then
-	   autosaved. Reproduced 2026-09-27 before this was added. */
+	/* Empties both stacks and writes nothing back, when another song opens. An entry holds one song's maps, and `write`
+	   assigns them to whichever document is open, so an undo carried across would write one song's corrections into another. */
 	clear = (): void => {
 		this.undoStack = [];
 		this.redoStack = [];

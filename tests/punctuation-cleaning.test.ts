@@ -1,5 +1,6 @@
+import { setDictionary } from '@ilya/dictionary';
 import { describe, it, expect } from 'vitest';
-import { setGlossDictionary, lookupFullEntry } from '../packages/dictionary/src/gloss';
+import { lookupFullEntry } from '../packages/dictionary/src/gloss';
 
 /**
  * Regression: сновидений panel quirk (UX pass, 2026-06-12).
@@ -16,7 +17,7 @@ describe('Dictionary lookup — punctuation resilience', () => {
 		l: 'сновидение',
 		g: { en: 'dream, vision', fr: 'rêve, vision' }
 	};
-	setGlossDictionary({ сновидений: entry } as any);
+	setDictionary({ сновидений: entry } as any);
 
 	const cases: Array<[string, string]> = [
 		['plain', 'сновидений'],

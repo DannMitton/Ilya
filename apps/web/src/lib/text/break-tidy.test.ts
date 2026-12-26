@@ -3,21 +3,19 @@
  * for a # that stands after a word in its own line.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { processText, wordGrid } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
-import { buildSlotQueue, syllableTargetIds } from '$lib/score/pairings';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
+import { buildSlotQueue } from '$lib/score/pairings';
+import { syllableTargetIds } from '$lib/score/sung-notes';
 import { reseatByDiff } from '$lib/score/reseat';
 import { seatScoreWords } from '$lib/score/score-seat';
 import { seatedTextDiff } from '$lib/score/seated-text';
-import { loadRealData } from '$lib/syntactic-break.support';
 import { lyricsOnLeave, tidyBreaks } from './break-tidy';
 import { BREAK_MARK } from './break-text';
+import { loadShardDictionary } from '../shipped-dictionary.support';
+import { fixtureScore } from '../score/ingestion/parse-score.support';
 
-beforeAll(loadRealData, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const NB = ' ';
 
@@ -96,8 +94,7 @@ describe('lyricsOnLeave', () => {
 });
 
 describe('on Sunless 1 with a # typed in every form, the tidy moves no placement', () => {
-	const xml = readFileSync(fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
-	// One # after the 3rd, 9th, 20th, 30th, 40th, and 50th word, in each typed form. A form writes the gap that
+		// One # after the 3rd, 9th, 20th, 30th, 40th, and 50th word, in each typed form. A form writes the gap that
 	// follows the word (`gap`) and, for the last, what the # leads (`led`: the # touches the NEXT word).
 	const forms: [string, string, boolean][] = [
 		['a space', ' # ', false],
@@ -115,7 +112,7 @@ describe('on Sunless 1 with a # typed in every form, the tidy moves no placement
 		lines.map((l) => l.words.map((w) => [w.cleanWord, !!w.syntacticBreak, w.ipaContent, w.ipaDisplay, w.syllables.map((s) => [s.cyrillic, s.ipa])]));
 
 	it.each(forms)('%s: words, syllables, seats, and IPA are as they were', async (_name, gap, led) => {
-		const score = (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'x.musicxml' })).score;
+		const score = await fixtureScore('sunless-01-engraved.musicxml');
 		const base = scoreWordsText(collectScoreWords(score, 1));
 		const typed = type(base.split(' '), gap, led);
 		const tidy = tidyBreaks(typed);

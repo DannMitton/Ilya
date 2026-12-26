@@ -17,7 +17,7 @@ import {
 	type IngestOutcome,
 } from './ingest';
 import { ZipReadError } from '$lib/reader/zip-reader';
-import { buildZip, utf8 } from '$lib/reader/zip-fixture';
+import { buildZip, utf8 } from '$lib/library/zip-writer';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import type { ParseError, ParseResult, ScoreInput, ScoreParser } from '@ilya/score-parser';
 

@@ -1,7 +1,4 @@
-/**
- * word-reset.test.ts: the pure half of per-word reset, lifted from
- * `+page.svelte`'s `handleReset` (N.135 stage 3's ceiling payment).
- */
+/** The pure half of resetting one word. */
 import { describe, it, expect } from 'vitest';
 import { resetWord } from './word-reset';
 

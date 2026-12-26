@@ -12,33 +12,20 @@
  * - Curated gloss overrides for common words
  * - Truncation to word/character limits for display
  *
- * Design note: In the prototype, these functions read the global
- * `currentGlossLanguage`. In the extracted version, language is
- * an explicit parameter (default: 'en'). This makes the functions
- * pure and testable without global state.
+ * The language is a parameter (default: 'en'). The dictionary is not: the
+ * lookups read the one that `setDictionary` (`dictionary-store.ts`) was last
+ * given, so a test must load one first.
  */
 
+import { stripMarks, withoutAcute } from './word-marks';
 import { countModernVowelLetters } from './vowel-letters';
-import type { BilingualGloss, GlossLanguage, StressDictionary, DictionaryEntry } from './types';
+import type { BilingualGloss, GlossLanguage, DictionaryEntry } from './types';
+import { entryOf } from './dictionary-store';
 import { CURATED_GLOSSES } from './curated-glosses';
 import { CURATED_FORM_GLOSSES } from './curated-form-glosses';
 import { LIBRARY_GLOSSES } from './library-glosses';
 import { describesName, nameInLatinLetters } from './name-glosses';
 import { normalizePoetic } from './poetic-normalizer';
-
-// ---------------------------------------------------------------------------
-// Module-level dictionary reference (for lemma fallback lookups)
-// ---------------------------------------------------------------------------
-
-let _dictionary: StressDictionary = {};
-
-/**
- * Set the dictionary reference used by getLemmaGloss() for lemma fallback.
- * Call this after loading the dictionary, before using formatGlossForDisplay().
- */
-export function setGlossDictionary(dict: StressDictionary): void {
-  _dictionary = dict;
-}
 
 /**
  * Look up the raw dictionary entry for a word, preserving all fields
@@ -55,19 +42,16 @@ export function setGlossDictionary(dict: StressDictionary): void {
  * @returns Raw dictionary entry, array of entries (homographs), or null
  */
 export function lookupFullEntry(word: string): DictionaryEntry | DictionaryEntry[] | null {
-  const clean = word
-    .normalize('NFC')
-    .replace(/\u0301/g, '')
-    .replace(/[.,!?;:"""''–—«»…()\u201C\u201D\u201E]/g, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '')
+  const clean = stripMarks(withoutAcute(word))
     .replace(/[-–—]+$/, '')
     .toLowerCase();
-  const entry = _dictionary[clean];
+  const entry = entryOf(clean);
   if (entry) return entry;
 
   // Poetic normalization fallback: try soft-sign contraction rules
   const candidates = normalizePoetic(clean);
   for (const candidate of candidates) {
-    const normalized = _dictionary[candidate];
+    const normalized = entryOf(candidate);
     if (normalized) {
       // Return a shallow copy tagged with provenance (never mutate the dictionary)
       if (Array.isArray(normalized)) {
@@ -326,7 +310,7 @@ export function getLemmaGloss(
 ): string | BilingualGloss | null {
   if (!lemma) return null;
 
-  const entry = _dictionary[lemma.toLowerCase()];
+  const entry = entryOf(lemma.toLowerCase());
   if (!entry) return null;
 
   // Handle homographs: the reading the pointer's stress names, else the first entry
@@ -477,7 +461,6 @@ function dropCutSense(printed: string): string {
  * 6. Truncate to display limits
  *
  * @param gloss - Raw gloss from dictionary (string or BilingualGloss)
- * @param pos - Part of speech
  * @param lemma - Lemma (base form) from dictionary
  * @param word - The actual word form being displayed
  * @param language - Target display language ('en' or 'fr')
@@ -485,12 +468,11 @@ function dropCutSense(printed: string): string {
  */
 export function formatGlossForDisplay(
   gloss: string | BilingualGloss | null | undefined,
-  pos: string | null | undefined,
   lemma: string | null | undefined,
   word: string | null | undefined,
   language: GlossLanguage = 'en'
 ): string {
-  return formatGlossWithSource(gloss, pos, lemma, word, language).text;
+  return formatGlossWithSource(gloss, lemma, word, language).text;
 }
 
 /**
@@ -534,22 +516,24 @@ export interface DisplayedGloss {
  */
 export function formatGlossWithSource(
   gloss: string | BilingualGloss | null | undefined,
-  pos: string | null | undefined,
   lemma: string | null | undefined,
   word: string | null | undefined,
   language: GlossLanguage = 'en',
   formCurated = true
 ): DisplayedGloss {
-  const shown = glossOfWord(gloss, pos, lemma, word, language, formCurated);
+  const shown = glossOfWord(gloss, lemma, word, language, formCurated);
   // Lane 187: a name prints as itself, never as "a male given name".
-  if (pos !== 'name' || !lemma) return shown;
   const english = gloss && typeof gloss === 'object' ? gloss.en : gloss;
-  return describesName(shown.text) || (!shown.text && describesName(english)) ? { text: nameInLatinLetters(lemma, language), machine: false } : shown;
+  return lemma && (describesName(shown.text) || (!shown.text && describesName(english))) && isName(word, lemma) ? { text: nameInLatinLetters(lemma, language), machine: false } : shown;
+}
+
+/** Does the dictionary list this word, or its headword, as a name? «столик», "a diminutive of", is not one. */
+function isName(...words: (string | null | undefined)[]): boolean {
+  return words.some((w) => w && [entryOf(w.toLowerCase()) ?? []].flat().some((e) => (e.p ?? e.pos) === 'name'));
 }
 
 function glossOfWord(
   gloss: string | BilingualGloss | null | undefined,
-  pos: string | null | undefined,
   lemma: string | null | undefined,
   word: string | null | undefined,
   language: GlossLanguage = 'en',
@@ -610,22 +594,8 @@ function glossOfWord(
       extractLemmaFromGloss(rawEnglishGloss) ||
       extractLemmaFromGloss(resolvedGloss);
 
-    if (effectiveLemma) {
-      const semanticGloss = getLemmaGloss(effectiveLemma, rawEnglishGloss);
-      if (semanticGloss) {
-        const resolved = extractGloss(semanticGloss, language);
-        if (resolved) {
-          // Guard: the lemma's own gloss may also be grammatical (circular reference,
-          // e.g., сделать's French gloss is "Perfectif de делать")
-          const cleanedResolved = extractCleanGloss(resolved);
-          if (!isGrammatical(cleanedResolved)) {
-            return { text: truncateGloss(cleanedResolved, 5), machine: isMachine(semanticGloss, language) };
-          }
-        }
-      }
-    }
     // Grammatical description with no semantic fallback: blank for pencil users
-    return plain('');
+    return (effectiveLemma && meaningOfLemma(effectiveLemma, rawEnglishGloss, language)) || plain('');
   }
 
   // Clean, semantic gloss — truncate to 5 words max for PDF display
@@ -643,9 +613,22 @@ function openingGloss(gloss: string | BilingualGloss | null | undefined, lemma: 
   if (!opening) return undefined;
   const own = extractGloss(gloss, 'en');
   if (opening.all || !own || isGrammatical(extractCleanGloss(own))) return opening;
-  const entry = _dictionary[key];
+  const entry = entryOf(key);
   const head = Array.isArray(entry) ? entry.find((e) => (e.l ?? '').toLowerCase() === key) : entry;
   return head && extractGloss(head.gloss ?? head.g, 'en') === own ? opening : undefined;
+}
+
+/**
+ * The lemma's own meaning from the dictionary, cut to five words, or null. The lemma's gloss may itself be
+ * grammatical (сделать's French is "Perfectif de делать"), and that is no meaning.
+ */
+function meaningOfLemma(lemma: string, rawEnglishGloss: string, language: GlossLanguage): DisplayedGloss | null {
+  const gloss = getLemmaGloss(lemma, rawEnglishGloss);
+  const resolved = gloss && extractGloss(gloss, language);
+  if (!resolved) return null;
+  const cleaned = extractCleanGloss(resolved);
+  if (isGrammatical(cleaned)) return null;
+  return { text: truncateGloss(cleaned, 5), machine: isMachine(gloss, language) };
 }
 
 /** The French of this gloss object is machine-translated (its entry carries `t`). */
@@ -688,18 +671,8 @@ function attemptLemmaFallback(
       if (curated) return { text: curated, machine: false };
     }
 
-    // Look up lemma's semantic gloss in the dictionary
-    const semanticGloss = getLemmaGloss(effectiveLemma, rawEnglishGloss);
-    if (semanticGloss) {
-      const resolved = extractGloss(semanticGloss, language);
-      if (resolved) {
-        // Guard: the lemma's own gloss may also be grammatical (circular reference)
-        const cleanedResolved = extractCleanGloss(resolved);
-        if (!isGrammatical(cleanedResolved)) {
-          return { text: truncateGloss(cleanedResolved, 5), machine: isMachine(semanticGloss, language) };
-        }
-      }
-    }
+    const meaning = meaningOfLemma(effectiveLemma, rawEnglishGloss, language);
+    if (meaning) return meaning;
   }
 
   // No fallback available — blank for pencil users

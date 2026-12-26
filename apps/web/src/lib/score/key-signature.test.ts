@@ -3,19 +3,14 @@
  * A major bars 11 and 12; one lyric per note). Bar indices below are 0-based.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { engraveInKey, MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { engraveInKey, type ParsedScore } from '@ilya/score-parser';
 import { BarLayer } from './bar-layer';
-import { withCorrection, type CorrectionMap } from './correction';
+import { type CorrectionMap } from './correction';
 import { CorrectionVerbs } from './correction-verbs.svelte';
 import type { Cursor } from './entry';
 import { applyKeyLayer, heldKey, KEY_CHOICES, keyLabelKey, removeKey, setKey } from './key-signature';
+import { parserFixtureScore } from './ingestion/parse-score.support';
 
-async function fixture(): Promise<ParsedScore> {
-	const xml = readFileSync(new URL('../../../../../packages/score-parser/src/fixtures/key-changes.musicxml', import.meta.url), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'key-changes.musicxml' })).score;
-}
 const fifths = (s: ParsedScore): number[] => s.measures.map((m) => m.keySignature.fifths);
 const inBar = (s: ParsedScore, line: ParsedScore['vocalLine'], bar: number) => line.filter((e) => e.measureIndex === bar && s);
 const opener = (s: ParsedScore, bar: number): string => s.vocalLine.find((e) => e.measureIndex === bar)!.id;
@@ -23,8 +18,8 @@ const layer = (s: ParsedScore, map: CorrectionMap) => new BarLayer({ score: () =
 
 describe('with no key mark', () => {
 	it('returns the same objects', async () => {
-		const s = await fixture();
-		const r = applyKeyLayer(s, s.vocalLine, {});
+		const s = await parserFixtureScore('key-changes.musicxml');
+		const r = applyKeyLayer(s, s.vocalLine, {}, undefined, s);
 		expect(r.score).toBe(s);
 		expect(r.line).toBe(s.vocalLine);
 		expect(layer(s, {}).score).toBe(s);
@@ -35,13 +30,13 @@ describe("'follow': the notes take the new key", () => {
 	// The scan misread bar 5 on: the print is D major throughout, the reader applied F major to bars 5 to 8.
 	const mark = { fifths: 2, through: 'next' as const, notes: 'follow' as const };
 	it('sets every bar in scope to the new key and stops at the next change of the reading', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const l = layer(s, { [opener(s, 4)]: { keySignature: mark } });
 		expect(fifths(l.score!)).toEqual([2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3]);
 		expect(l.score!.keySignatures.map((k) => [k.measureIndex, k.signature.fifths])).toEqual([[0, 2], [10, 3]]);
 	});
 	it('re-spells exactly the notes on the old key\'s altered letters, and no other', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const l = layer(s, { [opener(s, 4)]: { keySignature: mark } });
 		const pitch = (id: string) => l.line.find((e) => e.id === id)!.pitch!;
 		// bar 5: F natural and B flat sat in F major. In D major they are F sharp and B natural. A and G stay.
@@ -57,7 +52,7 @@ describe("'follow': the notes take the new key", () => {
 		expect(pitch('m8-0-1')).toMatchObject({ step: 'F', alter: 1 });
 	});
 	it('leaves a pitch the singer set, and a hand entry, alone', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const map: CorrectionMap = {
 			[opener(s, 4)]: { keySignature: mark, pitch: { step: 'F', octave: 4, alter: 0 } },
 			'hand:1': { entered: { after: 'm4-1-4' }, pitch: { step: 'F', octave: 4, alter: 0 }, base: 'quarter' },
@@ -67,13 +62,13 @@ describe("'follow': the notes take the new key", () => {
 		expect(l.line.find((e) => e.id === 'hand:1')!.pitch).toMatchObject({ step: 'F', alter: 0 });
 	});
 	it('re-spells a grace note in scope as it does a note', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const withGrace: ParsedScore = { ...s, graceNotes: [{ id: 'm4-0-1~g1', principalId: 'm4-0-1', pitch: { step: 'B', octave: 4, alter: -1 }, base: 'eighth' }] };
 		const l = layer(withGrace, { [opener(s, 4)]: { keySignature: mark } });
 		expect(l.score!.graceNotes![0].pitch).toMatchObject({ step: 'B', alter: 0 });
 	});
 	it('with scope "end", every later bar is judged against its own old key', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const l = layer(s, { [opener(s, 4)]: { keySignature: { fifths: 2, through: 'end', notes: 'follow' } } });
 		expect(fifths(l.score!)).toEqual(Array(12).fill(2));
 		// bar 11 (A major in the reading) is now D major: its C sharp (3 sharps, third sharp G...) is C sharp in both; its G natural-free notes stay.
@@ -86,7 +81,7 @@ describe("'follow': the notes take the new key", () => {
 
 describe("'keep': the pitches stay", () => {
 	it('changes the key and no pitch', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const l = layer(s, { [opener(s, 4)]: { keySignature: { fifths: 2, through: 'next', notes: 'keep' } } });
 		expect(fifths(l.score!).slice(4, 8)).toEqual([2, 2, 2, 2]);
 		expect(l.line.map((e) => e.pitch)).toEqual(s.vocalLine.map((e) => e.pitch));
@@ -95,7 +90,7 @@ describe("'keep': the pitches stay", () => {
 
 describe('Remove this key change', () => {
 	it('takes the bar back to the key before it, with the notes following, and stops at the next change of the reading', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const map = removeKey(s, s.vocalLine, {}, opener(s, 4))!;
 		expect(map[opener(s, 4)].keySignature).toBe('remove');
 		const l = layer(s, map);
@@ -103,14 +98,14 @@ describe('Remove this key change', () => {
 		expect(l.line.find((e) => e.id === 'm4-0-1')!.pitch).toMatchObject({ step: 'F', alter: 1 });
 	});
 	it('is not offered on the first bar or on a bar that opens with no change', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		expect(removeKey(s, s.vocalLine, {}, opener(s, 0))).toBeNull();
 		expect(removeKey(s, s.vocalLine, {}, opener(s, 5))).toBeNull();
 		expect(heldKey(s, s.vocalLine, {}, opener(s, 4))).toMatchObject({ bar: 4, fifths: -1, reading: -1, before: 2, canRemove: true });
 		expect(heldKey(s, s.vocalLine, {}, opener(s, 0))!.canRemove).toBe(false);
 	});
 	it('removing the singer\'s own change takes her mark away, with nothing else written', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const set = setKey(s, s.vocalLine, {}, opener(s, 2), { fifths: 3, through: 'next', notes: 'keep' })!;
 		expect(heldKey(s, s.vocalLine, set, opener(s, 2))!.canRemove).toBe(true);
 		const removed = removeKey(s, s.vocalLine, set, opener(s, 2))!;
@@ -120,29 +115,29 @@ describe('Remove this key change', () => {
 
 describe('the two write-time rules', () => {
 	it('one mark stands in a bar: a new one replaces it', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		let map = setKey(s, s.vocalLine, {}, opener(s, 4), { fifths: 3, through: 'next', notes: 'keep' })!;
 		map = setKey(s, s.vocalLine, map, s.vocalLine.filter((e) => e.measureIndex === 4)[2].id, { fifths: 1, through: 'next', notes: 'keep' })!; // another entry of the same bar
 		expect(Object.entries(map).filter(([, c]) => c.keySignature !== undefined).map(([id, c]) => [id, c.keySignature])).toEqual([[opener(s, 4), { fifths: 1, through: 'next', notes: 'keep' }]]);
 	});
 	it('"to the end of the song" removes her own later marks', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		let map = setKey(s, s.vocalLine, {}, opener(s, 6), { fifths: 3, through: 'next', notes: 'keep' })!;
 		map = setKey(s, s.vocalLine, map, opener(s, 4), { fifths: 2, through: 'end', notes: 'keep' })!;
 		expect(Object.values(map).filter((c) => c.keySignature !== undefined)).toHaveLength(1);
 		expect(map[opener(s, 4)].keySignature).toMatchObject({ through: 'end' });
 	});
 	it('choosing the key the reading already has, to the next change, writes nothing and removes her mark', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const set = setKey(s, s.vocalLine, {}, opener(s, 4), { fifths: 2, through: 'next', notes: 'keep' })!;
 		expect(setKey(s, s.vocalLine, set, opener(s, 4), { fifths: -1, through: 'next', notes: 'keep' })).toEqual({});
 	});
 	it('refuses a key that is not one', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		expect(setKey(s, s.vocalLine, {}, opener(s, 4), { fifths: 9, through: 'next', notes: 'keep' })).toBeNull();
 	});
 	it('Undo is the earlier map: the corrected score returns to the reading', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const set = setKey(s, s.vocalLine, {}, opener(s, 4), { fifths: 2, through: 'next', notes: 'follow' })!;
 		expect(fifths(layer(s, set).score!)).not.toEqual(fifths(s));
 		expect(fifths(layer(s, {}).score!)).toEqual(fifths(s));
@@ -152,7 +147,7 @@ describe('the two write-time rules', () => {
 
 describe('transposition moves a corrected key as it moves a read one', () => {
 	it('the head, every bar, and the key list agree', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const l = layer(s, { [opener(s, 4)]: { keySignature: { fifths: 2, through: 'next', notes: 'follow' } } }).score!;
 		const up = engraveInKey(l, { semitones: 2, fifths: 4 }); // D major to E major
 		expect(up.measures.map((m) => m.keySignature.fifths)).toEqual([4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5]);
@@ -183,42 +178,36 @@ describe('a mark on a bar opener that leaves the line is carried, as the time si
 
 	// Characterization: these held before the repair and hold after it.
 	it('with the opener standing, the mark governs its own bar', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		expect(fifths(layer(s, { [opener(s, 4)]: { keySignature: mark } }).score!)).toEqual(SET);
 	});
 	it('deleting a note that carries no mark changes no key', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		expect(fifths(layer(s, { [opener(s, 4)]: { deleted: true } }).score!)).toEqual(fifths(s));
-	});
-	it('without the read score, a mark on an entry that left the line is not placed (the old answer, kept as the fallback)', async () => {
-		const s = await fixture();
-		const map: CorrectionMap = { [opener(s, 4)]: { deleted: true, keySignature: mark } };
-		const pre = layer(s, {}).line.filter((e) => e.id !== opener(s, 4));
-		expect(fifths(applyKeyLayer(s, pre, map).score)).toEqual(fifths(s));
 	});
 
 	// The defect: deleting the opener lost the change. Before the repair this read the reading's own keys.
 	it('a deleted opener passes its mark to the next note standing in the bar', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const l = layer(s, { [opener(s, 4)]: { deleted: true, keySignature: mark } });
 		expect(fifths(l.score!)).toEqual(SET);
 		// The notes follow the key as they do when the opener stands.
 		expect(l.line.find((e) => e.id === 'm4-1-4')!.pitch).toMatchObject({ step: 'B', alter: 0 });
 	});
 	it('a note made a grace note passes its mark on the same way', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const l = layer(s, { [opener(s, 4)]: { grace: { slash: true }, keySignature: mark } });
 		expect(fifths(l.score!)).toEqual(SET);
 	});
 	it('a standing note\'s own mark wins over one carried to it', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const second = s.vocalLine.filter((e) => e.measureIndex === 4)[1].id;
 		const own = { fifths: 3, through: 'next' as const, notes: 'keep' as const };
 		const l = layer(s, { [opener(s, 4)]: { deleted: true, keySignature: mark }, [second]: { keySignature: own } });
 		expect(fifths(l.score!).slice(4, 8)).toEqual([3, 3, 3, 3]);
 	});
 	it('the card finds the carried mark, and setting a key in that bar replaces it', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const map: CorrectionMap = { [opener(s, 4)]: { deleted: true, keySignature: mark } };
 		const line = layer(s, map).preLine;
 		const next = line.find((e) => e.measureIndex === 4)!.id;
@@ -259,26 +248,26 @@ describe("a pitch the singer pinned against a key change survives a press that d
 	}
 
 	it('the read is a B flat and the mark draws it natural (the setting for the three rows)', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		expect(s.vocalLine.find((e) => e.id === ID)!.pitch).toMatchObject(FLAT);
 		expect(session(s, { [opener(s, 4)]: { keySignature: mark } }).drawn()).toMatchObject({ step: 'B', alter: 0 });
 	});
 	it('row 1: flat on the respelled B natural keeps the pitch record, and draws B flat', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const h = session(s, { [opener(s, 4)]: { keySignature: mark } });
 		h.verbs.handleAccidental('flat');
 		expect(h.map[ID]).toEqual({ pitch: FLAT });
 		expect(h.drawn()).toMatchObject(FLAT);
 	});
 	it('row 2: a dot on a note pinned at B flat keeps the pin, and draws B flat', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const h = session(s, { [opener(s, 4)]: { keySignature: mark }, [ID]: { pitch: FLAT } });
-		h.verbs.handleDot();
+		h.verbs.handleDotCell();
 		expect(h.map[ID]).toEqual({ pitch: FLAT, dots: 1 });
 		expect(h.drawn()).toMatchObject(FLAT);
 	});
 	it('row 3: a rest and back on a note pinned at B flat keeps the pin, and draws B flat', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const h = session(s, { [opener(s, 4)]: { keySignature: mark }, [ID]: { pitch: FLAT } });
 		h.verbs.handleRest();
 		h.verbs.handleRest();
@@ -286,7 +275,7 @@ describe("a pitch the singer pinned against a key change survives a press that d
 		expect(h.drawn()).toMatchObject(FLAT);
 	});
 	it('the tie press does not touch the pin either', async () => {
-		const s = await fixture();
+		const s = await parserFixtureScore('key-changes.musicxml');
 		const h = session(s, { [opener(s, 4)]: { keySignature: mark }, [ID]: { pitch: FLAT } });
 		h.verbs.handleTie();
 		h.verbs.handleTie();

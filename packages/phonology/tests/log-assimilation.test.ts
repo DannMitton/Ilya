@@ -1,5 +1,5 @@
 /**
- * The log follows the word through voicing (`src/log-assimilation.ts`, lane 202): each letter's sound is the one the IPA carries at
+ * The log follows the word through voicing (`src/log-assimilation.ts`): each letter's sound is the one the IPA carries at
  * that letter's own place, also where the syllable holds the same sound twice.
  */
 import { describe, expect, it } from 'vitest';

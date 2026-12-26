@@ -15,7 +15,7 @@
  *   отца /ɑ ˈtːsɑ/, молодцы /mʌ ɫɑ ˈtːsɨ/. The exception Grayson names is the derivative of цвет, where ц is soft (p. 168):
  *   отцветать /ɑ tʲːsʲvʲɪ ˈtɑtʲ/. Every тц or дц before the root цвет reads /tʲːsʲ/ here (отцвёл): DESK INFERENCE from his one
  *   example. Before this module the engine printed two segments, [t] then [ts] (ɑt ˈtsɑ), and [ttʲsʲ] in отцветать.
- *   ТС, ДС (отсюда, подсказка) stay two sounds, /t-s/ (p. 238); the reflexive -тся, -ться are engine.ts's reflexiveSuffixes.
+ *   ТС, ДС (отсюда, подсказка) stay two sounds, /t-s/ (p. 238); the reflexive -тся, -ться are `REFLEXIVE_SUFFIXES` (special-clusters.ts).
  *   Its т softens before the soft с, /ɑtʲ ˈsʲu/, as p. 238 prints it (Dann, 2026-12-18; `palatalization.ts`).
  *
  * NOT HERE: ТЧ, ДЧ /tʲːʃʲ/ (p. 237). Inside a root the engine prints [tʲtʃʲ] (вотчина, отчизна), a soft stop before the soft
@@ -33,7 +33,7 @@
  * дж prints [dʒː]; отца prints [t ts]. `tests/long-clusters.test.ts` pins Grayson's examples.
  */
 import { silentLetters } from './consonant-deletion';
-import type { SpecialClusterInfo } from './engine';
+import type { SpecialClusterInfo } from './special-clusters';
 
 /** ⟨тш⟩, ⟨дш⟩, ⟨чш⟩ as /tʃː/, ⟨дж⟩, ⟨тж⟩ as [dʒː] (p. 237), and ⟨тц⟩, ⟨дц⟩ as /tːs/ (p. 238), spread into the engine's special clusters. */
 export const LONG_CLUSTERS: Readonly<Record<string, string>> = {

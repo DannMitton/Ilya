@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { buildZip, utf8 } from '$lib/reader/zip-fixture';
+import { buildZip, utf8 } from '$lib/library/zip-writer';
 import { readPoemFile } from './poem-file';
 
 /**

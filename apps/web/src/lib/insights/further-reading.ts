@@ -22,8 +22,10 @@
  * lifted would drop the label from a work that serves a topic of its own. RELATION: `furtherReading` is the form a
  * work takes with its labels, unchanged; `readingList` is the one the page reads.
  */
+import { fill } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
-import { ROWS, fullReference, passageText, worksCited, type Run } from './comment-sources';
+import { ROWS, fullReference, passageText, worksCited } from './comment-sources';
+import type { Run } from '../italics';
 import type { RenderedComment } from './comment-text';
 
 export interface ReadingInputs {
@@ -41,8 +43,6 @@ export interface ReadingWork {
 	topics: Run[][];
 }
 
-const fill = (s: string, vars: Record<string, string>) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, v), s);
-
 /** A work's rows in page order, each once; ties by row id so the order is stable. */
 function pageOrder(ids: Iterable<string>): string[] {
 	const first = (id: string) => ROWS[id].pages?.[0] ?? Infinity; // a row with a locator and no page sorts after the paged ones
@@ -51,7 +51,7 @@ function pageOrder(ids: Iterable<string>): string[] {
 }
 
 /**
- * A topic that is not a note comment: an acoustic-event note (lane 120), with its own label and rows. It follows
+ * A topic that is not a note comment: an acoustic-event note, with its own label and rows. It follows
  * the comments' topics under each work, in the order given.
  */
 export interface ExtraTopic {

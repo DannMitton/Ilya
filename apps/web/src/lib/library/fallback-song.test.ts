@@ -1,5 +1,5 @@
 /**
- * fallback-song.test.ts: the one-song fallback keeps the WHOLE song (lane 185).
+ * fallback-song.test.ts: the one-song fallback keeps the WHOLE song.
  *
  * The fallback is what Ilya runs on while `ilya-library` cannot open. It had six keys and
  * wrote six fields, so POEM and every field added since step 0 were dropped and the save
@@ -43,7 +43,6 @@ function everyField(): Required<SongRecord> {
 		publishedPoem: 'Средь шумного бала',
 		publishedGlosses: [['0-0', 'amid', 'средь', 'en']],
 		poemSource: { id: 'a', work: 'w', poemHash: 'h', start: 0, end: 2, answered: true, edited: false },
-		barAnswers: { bars: { '7': { kind: 'matches-print', fingerprint: 'f' } } },
 		wordMarks: { lyrics: [['0-2', 'rhyme', true, 'любил']] },
 		namedBy: { name: 'Сонет 90', by: 'piece' },
 		source: null,

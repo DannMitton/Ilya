@@ -1,5 +1,5 @@
 /**
- * The words a typeset PDF holds as text (lane 195).
+ * The words a typeset PDF holds as text.
  *
  * A PDF made by a notation program carries its lyrics as text objects, each syllable with its place on the page, so the words
  * need not be read back from the picture of them. Rachmaninov, «Не пой, красавица» (IMSLP99878): the picture gave «ру-зи-и»
@@ -8,7 +8,7 @@
  * WHAT IS TAKEN: the text of the fonts that print Cyrillic on the page, and the punctuation of the same font that stands
  * against it. WHAT IS NOT: a page with a picture on it or with invisible text, because a scan's hidden text layer is some
  * other program's reading and not the print. Whether the words are the row's own is asked where they are used
- * (`omr/printed-rows.ts`).
+ * (`omr/words/printed-rows.ts`).
  *
  * They travel beside the page's picture, keyed by its Blob, so every step between passes a page as it did.
  */

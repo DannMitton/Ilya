@@ -6,7 +6,7 @@
  * Two scores. The first is Dann's own engraving of Sunless no. 1, the app's
  * existing fixture, whose two marks sit in verse 2 (his IPA line) and never in
  * the sung Cyrillic verse. The second is the Sunless no. 4 shape quoted in
- * `packages/score-parser/src/diction-marks.ts:25-30`, notes 69 to 73, written
+ * `packages/score-parser/src/diction-marks.ts`, notes 69 to 73, written
  * as a small MusicXML file with the mark in the SUNG verse, which is the case
  * the fold exists to repair.
  */
@@ -14,12 +14,13 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
-import { buildUnderlayResolvers, collectScoreWords } from '$lib/score/vowel-resolver';
+import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
+import { collectScoreWords } from '$lib/score/score-words';
 import { scoreMetrics } from './score-metrics';
+import { musicxmlParser } from '$lib/score/ingestion/parse-score.support';
 
 /**
  * Sunless 1 AS FINALE PRINTED IT (`sunless-01-finale-lone-v.musicxml`): its verse 2 holds two `#` marks on notes of their
@@ -35,16 +36,6 @@ const sunless01Repaired = readFileSync(
 	fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)),
 	'utf8',
 );
-
-/** The real MusicXML parser, fed through the sandbox's DOM (it has no `DOMParser`). */
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) =>
-		new MusicXmlScoreParser().parse({
-			...input,
-			data: parseXml(input.data as string) as unknown as Document,
-		}),
-};
 
 const inertReader: ScoreReader = {
 	convert: async () => {

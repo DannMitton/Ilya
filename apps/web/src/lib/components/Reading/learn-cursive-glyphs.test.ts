@@ -1,7 +1,4 @@
-/**
- * LEARN's Glyph Table draws Dann's cursive letters (brief `docs/sessions/brief-code-learn-cursive-glyphs_r2_2026-11-10.md`, step 4).
- * Counts are read from the files, never typed.
- */
+/** LEARN's Glyph Table draws Dann's cursive letters. Counts are read from the files, never typed. */
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
@@ -75,7 +72,7 @@ describe.each(['en', 'fr'] as const)('the Glyph Table in %s', (language) => {
 	});
 
 	it('draws one <svg> per file', () => {
-		// Lane 138: the Find field on the opening draws its magnifying glass, which is not a glyph.
+		// The Find field on the opening draws its magnifying glass, which is not a glyph.
 		expect(h.match(/<svg\b(?![^>]*find-glass)/g)).toHaveLength(files.length);
 	});
 

@@ -1,16 +1,8 @@
 /**
- * word-reset.ts: PER-WORD RESET, the pure half. Lifted out of `+page.svelte`'s
- * `handleReset` on the pattern row 5 used (`report-code-row5_r1_2026-10-15.md`),
- * to pay for the lines N.135 stage 3 added there: `+page.svelte` is held to
- * its ceiling in `scripts/ratchets.json`, and a function that only builds new
- * maps from old ones needs no page to be tested.
- *
- * Clears every override the singer has put on ONE word: a stress mark, the
- * ё toggles (keyed `line-word-char`, so by prefix), a syllable boundary, a spot
- * reconstitution, a set-aside rhyme, and a gloss with its anchor. A map the word was not in comes
- * back `null`, so the page assigns only what changed, as it did when this was
- * inline. `pipeline` says whether the transcription must run again: a stress
- * mark, a ё toggle, or a set-aside rhyme changes the sounds, and the others do not.
+ * Reset one word, the pure half: it clears every choice the singer has made on the word. That is a stress mark, the ё toggles
+ * (keyed `line-word-char`, so by prefix), a syllable boundary, a spot reconstitution, a set-aside rhyme, and a gloss with its
+ * anchor. A map the word was not in comes back `null`, so the caller assigns only what changed. `pipeline` says whether the
+ * transcription must run again: a stress mark, a ё toggle, or a set-aside rhyme changes the sounds, and the others do not.
  */
 
 /** The five maps keyed by `"lineIndex-wordIndex"` (the ё toggles by `"…-charIndex"` after it). */

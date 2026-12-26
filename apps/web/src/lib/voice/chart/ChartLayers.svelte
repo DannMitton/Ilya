@@ -15,7 +15,7 @@
 	import type { PlaceholderDot, SungDot, Zone } from './zones';
 	import { zoneColour } from './colours';
 	import { placeLabels, type LabelAnchor } from './labels';
-	import { barAcross } from './tap';
+	import { barAcross, zoneEllipse } from './tap';
 
 	let {
 		view,
@@ -49,19 +49,14 @@
 	} = $props();
 
 	const r1 = (n: number) => Math.round(n * 10) / 10;
-	const SEMITONE = Math.log(2) / 12;
 	const PERSONAL: readonly Vowel[] = ['ɪ', 'ɨ', 'a', 'ʌ'];
 
 	const ellipses = $derived(
 		zones.map((z) => {
-			const c = project(view, width, height, Math.sqrt(z.f1Low * z.f1High), z.f2Centre);
-			const spanU = view.u0 - view.u1;
-			const spanV = view.v1 - view.v0;
-			const rx = (width * z.f2HalfSpanSemitones * SEMITONE) / spanU;
-			const ry = (height * (Math.log(z.f1High) - Math.log(z.f1Low))) / 2 / spanV;
+			const { cx, cy, rx, ry } = zoneEllipse(z, view, width, height);
 			// Board D's opacities: 0.24 for a Bozeman zone, 0.30 for a personal one on the guard's window, 0.15 on a placeholder; 0.5 when active.
 			const op = z.vowel === active ? 0.5 : PERSONAL.includes(z.vowel) ? (z.basis === 'guard' ? 0.3 : 0.15) : 0.24;
-			return { vowel: z.vowel, cx: r1(c.x), cy: r1(c.y), rx: r1(rx), ry: r1(ry), fill: zoneColour(z.vowel), op };
+			return { vowel: z.vowel, cx: r1(cx), cy: r1(cy), rx: r1(rx), ry: r1(ry), fill: zoneColour(z.vowel), op };
 		})
 	);
 	// The lines stay as dense as `gridTicks` makes them; a number that would run into another, an axis word, or the frame is not drawn (Step 2).
@@ -72,9 +67,8 @@
 	const rowNumbers = $derived(rows.filter((r) => grid.f1Numbers.includes(r.f)));
 	const dots = $derived(
 		sung.map((s) => {
-			const hasF2 = typeof s.f2 === 'number' && s.f2 > 0;
-			const p = project(view, width, height, s.f1, hasF2 ? s.f2! : 1);
-			return { vowel: s.vowel, hasF2, x: r1(p.x), y: r1(p.y) };
+			const p = project(view, width, height, s.f1, s.f2 ?? 1);
+			return { vowel: s.vowel, hasF2: s.f2 !== undefined, x: r1(p.x), y: r1(p.y) };
 		})
 	);
 	const ghosts = $derived(
@@ -83,7 +77,7 @@
 			return { vowel: p.vowel, x: r1(q.x), y: r1(q.y), r: p.wide ? 9 : 5.5 };
 		})
 	);
-	// Lane 162: during intake the chart fills item by item with her own dots and draws no hollow dot (Dann 2026-12-16 18:24 UTC). A zone with
+	// During intake the chart fills item by item with her own dots and draws no hollow dot (Dann 2026-12-16 18:24 UTC). A zone with
 	// neither still carries its symbol, at its centre, so no zone is told apart by colour alone.
 	const zoneSymbols = $derived(ellipses.filter((e) => !dots.some((d) => d.vowel === e.vowel) && !ghosts.some((g) => g.vowel === e.vowel)));
 	// Where each symbol goes: four places round its dot, the first clear of every dot and every symbol already set (`labels.ts`).
@@ -91,7 +85,7 @@
 		const anchors: LabelAnchor[] = [];
 		for (const d of dots) {
 			const e = ellipses.find((q) => q.vowel === d.vowel);
-			// A reading with no fR2: its symbol sits on its bar's midpoint, across its zone or, with no zone, at the frame's centre (lane 106, `barAcross`).
+			// A reading with no fR2: its symbol sits on its bar's midpoint, across its zone or, with no zone, at the frame's centre (`barAcross`).
 			anchors.push(d.hasF2 ? { id: d.vowel, x: d.x, y: d.y, r: 6 } : { id: d.vowel, x: r1(barAcross(e, width).mid), y: d.y, r: 0 });
 		}
 		for (const g of ghosts) anchors.push({ id: g.vowel, x: g.x, y: g.y, r: g.r });
@@ -101,7 +95,7 @@
 	const outline = $derived(
 		hull(dots.filter((d) => d.hasF2).map((d) => [d.x, d.y] as [number, number])).map((p) => `${r1(p[0])},${r1(p[1])}`).join(' ')
 	);
-	// The bar for a reading with no fR2, at its fR1: across its own zone, or, where the vowel has no zone, a short bar across the frame's centre (lane 106, item 1a).
+	// The bar for a reading with no fR2, at its fR1: across its own zone, or, where the vowel has no zone, a short bar across the frame's centre.
 	const bars = $derived(
 		dots
 			.filter((d) => !d.hasF2)
@@ -172,7 +166,7 @@
 
 <style>
 	.grid line {
-		stroke: var(--stone-300, #d6d3d1);
+		stroke: var(--stone-300);
 		stroke-width: 1;
 	}
 	.hull {
@@ -190,23 +184,23 @@
 		stroke-linecap: round;
 	}
 	.ghost {
-		fill: var(--paper-light, #f5f1e8);
+		fill: var(--paper-light);
 		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 		stroke-dasharray: 2.5 2;
 	}
-	/* Lane 162: [ɨ]'s synthetic value, a likely neighbourhood. */
+	/* [ɨ]'s synthetic value, a likely neighbourhood. */
 	.ghost.wide {
 		stroke-width: 1;
 		stroke-dasharray: 1.5 2.5;
 	}
 	.dot {
 		fill: var(--rose-jewel);
-		stroke: var(--paper-light, #f5f1e8);
+		stroke: var(--paper-light);
 		stroke-width: 1.5;
 	}
 	.sym {
-		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
+		font-family: var(--font-ipa-label);
 		line-height: 1;
 	}
 	.ghost-sym {
@@ -219,18 +213,18 @@
 		fill: var(--ink-tertiary);
 		font-family: var(--font-sans);
 		paint-order: stroke;
-		stroke: color-mix(in srgb, var(--paper-light, #f5f1e8) 85%, transparent);
+		stroke: color-mix(in srgb, var(--paper-light) 85%, transparent);
 		stroke-width: 3px;
 	}
 	/* The subscript R1 or R2 is one tspan, so the R and the numeral share one size (Titze et al. 2015, Table I; Dann 2026-11-13 15:44). */
 	.axis-words .sub {
-		font-size: 0.78em;
+		font-size: 0.78em; /* type: a subscript sits by its symbol */
 	}
 	.numbers text {
 		fill: var(--ink-tertiary);
 		font-family: var(--font-sans);
 		paint-order: stroke;
-		stroke: color-mix(in srgb, var(--paper-light, #f5f1e8) 75%, transparent);
+		stroke: color-mix(in srgb, var(--paper-light) 75%, transparent);
 		stroke-width: 3px;
 	}
 </style>

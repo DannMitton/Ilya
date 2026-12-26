@@ -10,18 +10,18 @@ import { describe, it, expect } from 'vitest';
 import {
 	autoName,
 	binderFileName,
-	sanitizeFileName,
 	buildBinder,
 	readBinder,
 	BINDER_FORMAT,
 	MANIFEST_NAME,
 } from './binder';
+import { sanitizeFileName } from '../file-name';
 import { listZipEntries, readZipEntry } from '$lib/reader/zip-reader';
 import { buildZip, utf8 } from './zip-writer';
 import { emptySongRecord, type MarkRow, type SongRecord } from './types';
 import { createMemoryDriver, summarize, type SourceBytes } from './driver';
 import { importBinder } from './exchange';
-import { Library, fieldsFromRecord } from './library';
+import { Library, fieldsFromRecord, recordFromFields, validateRecord } from './library';
 
 const NOW = '2026-08-16T00:00:00.000Z';
 const TODAY = '16 August 2026';
@@ -94,6 +94,7 @@ describe('binderFileName', () => {
 
 	it('falls back rather than producing a bare extension', () => {
 		expect(binderFileName('///', TODAY)).toBe('Untitled, 16 August 2026.ilya');
+		expect(binderFileName('///', TODAY, 'Sans titre')).toBe('Sans titre, 16 August 2026.ilya');
 	});
 
 	it('caps the length in BYTES, because Cyrillic costs two apiece', () => {
@@ -127,6 +128,18 @@ describe('the binder, round trip', () => {
 		expect(read.songs[0].record.glosses).toEqual([['0-0', 'I', 'я']]);
 		expect(read.songs[0].record.pairings).toEqual({ 'm1-0-1': { kind: 'empty' } });
 		expect(read.songs[0].name).toBe('Kabalevsky, Сонет 90');
+	});
+
+	it('reads a song that holds answers about its bars, which Ilya no longer asks for, and hands them back as they came', async () => {
+		for (const barAnswers of [{ bars: { '7': { kind: 'changed', fingerprint: '4/4|nhalf.0' } }, putAway: true }, { bars: 'many' }, 'broken', null]) {
+			const built = await buildBinder({ songs: [{ record: { ...song(), barAnswers } as SongRecord, source: bytes('<score/>'), name: 'Old' }], appVersion: '2026a', exportedAt: NOW });
+			const read = await readBinder(built, NOW);
+			if (!read.ok) throw new Error('not read');
+			expect(read.songs[0].record).toMatchObject({ poem: 'Я тебя любил', barAnswers });
+			const { record, reason } = validateRecord(JSON.parse(JSON.stringify(read.songs[0].record)), 'song-1', NOW);
+			expect(reason).toBeUndefined();
+			expect(recordFromFields(record, fieldsFromRecord(record))).toMatchObject({ poem: 'Я тебя любил', barAnswers });
+		}
 	});
 
 	it('carries the score file back BYTE FOR BYTE', async () => {

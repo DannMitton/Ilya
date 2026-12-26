@@ -1,4 +1,8 @@
 <script lang="ts">
+	/**
+	 * The foot of every sheet in TEXT, MELODY, and INSIGHTS: the legend for each mark the page prints, the credit, and the page number.
+	 * It tells its page how tall it came out, so no line of the page runs under it.
+	 */
 	import type { LegendItem } from '$lib/provenance';
 	import type { PreparedSmuflFont } from '@ilya/score-parser';
 	import LegendItems from './LegendItems.svelte';
@@ -13,9 +17,9 @@
 		totalPages: number;
 		language: Language;
 		legendItems?: LegendItem[];
-		/** The broad-analysis legend sentence (§B.5); absent on non-Markup pages. */
+		/** The broad-analysis legend sentence; absent on every other pages. */
 		broadNote?: string;
-		/** Footer hairline accent: sage (Transcription) default, lavender for Markup. */
+		/** Footer hairline accent: sage (TEXT) default, lavender for MELODY. */
 		hairlineAccent?: string;
 		/**
 		 * Reports this footer's measured height, so the page that owns it can
@@ -24,7 +28,7 @@
 		 * The same seam `TitleHeader` already offers, for the same reason. A
 		 * footer's height is not a constant: the provenance legend wraps with
 		 * its entry count and its language, and the broad-analysis sentence is
-		 * present on a Markup page and absent everywhere else. Only a page that
+		 * present on a MELODY page and absent everywhere else. Only a page that
 		 * measures its own footer can reserve one.
 		 */
 		onheightchange?: (height: number) => void;
@@ -99,8 +103,7 @@
 	{/if}
 
 	<!-- The Richter credit is the band's last line, above the hairline, in the broad note's type, so the credit row beneath the hairline is the same height on every page
-	     and the divider sits the same distance from the sheet's bottom edge (lane 80; Dann 2026-11-21 22:12, "Footers should be identical, and only the legends that
-	     appear above the footer's horizontal divider should change"). Its wording is `footer.richter`, unchanged. -->
+	     and the divider sits the same distance from the sheet's bottom edge (Dann 2026-11-21 22:12, "Footers should be identical, and only the legends that appear above the footer's horizontal divider should change"). Its wording is `footer.richter`, unchanged. -->
 	{#if richterLine}<p class="broad-legend richter-credit">{@html richterLine}</p>{/if}
 
 	<div class="footer-hairline"></div>
@@ -146,11 +149,11 @@
 
 	/* A page's own notes above the line: the broad note's type (sans, 9.5 px,
 	   stone, sentence case), so Insights' footnote and method line read as the
-	   notes above Text's and Markup's line do. */
+	   notes above Text's and MELODY's line do. */
 	.apparatus {
 		margin-bottom: 8px;
 		font-family: var(--font-sans);
-		font-size: 9.5px;
+		font-size: var(--text-1);
 		line-height: 1.45;
 		color: var(--ink-tertiary);
 	}
@@ -179,7 +182,8 @@
 	.attribution-text {
 		display: block;
 		font-family: var(--font-sans);
-		font-size: 9.5pt;
+		font-size: var(--text-2);
+		line-height: calc(19 / 13); /* 19 px: three lines keep the divider at 114 from the sheet's foot, on every document */
 		color: var(--ink-secondary);
 		font-variant-caps: all-small-caps;
 		letter-spacing: 1px;
@@ -197,7 +201,7 @@
 	}
 	/* The letter's ascender rises to the small capitals' height, measured on screen and in print (0.78 em of Source Sans 3). */
 	.attribution-text :global(.version-letter) {
-		font-size: 0.78em;
+		font-size: 0.78em; /* type: measured, its ascender meets the small capitals */
 	}
 
 	/* Italic styling for book title */
@@ -229,37 +233,23 @@
 
 	.page-number {
 		font-family: var(--font-sans);
-		font-size: 9.5pt;
+		font-size: var(--text-2);
+		line-height: calc(19 / 13);
 		font-variant-caps: all-small-caps;
 		letter-spacing: 1px;
 		color: var(--ink-secondary);
 		font-weight: 400;
 	}
-	/* The broad-analysis legend (§B.5): shares the sigla legend's type
+	/* The broad-analysis legend: shares the sigla legend's type
 	   language (sans, ~9.5px, stone) but upright roman sentence case for
-	   readability (Gould rule 12), left-aligned to the content margin. */
+	   readability, left-aligned to the content margin. */
 	.broad-legend,
 	.richter-credit {
 		margin: 0 0 8px 0;
 		font-family: var(--font-sans);
-		font-size: 9.5px;
+		font-size: var(--text-1);
 		line-height: 1.4;
 		color: var(--ink-tertiary);
 	}
 
-	/* N.73 portrait C, ruled by Dann 2026-08-18, retires the N.45 footer
-	   concession that stood here. Two comment blocks and one media query are
-	   gone: below the breakpoint the footer went static and flowed after the
-	   content, the pagination cell was hidden because pages were not visible,
-	   and the attribution consolidated onto the last page alone.
-
-	   Portrait C makes all three wrong. The page is a real page again, whole
-	   and shadowed, and Dann's own test is that what is on the small page is
-	   what prints. A footer that flows, a page number that is missing, or a
-	   colophon that appears once in a two-page document is a page that does
-	   not print as drawn.
-
-	   The N.45 residual it recorded goes with it: the attribution repeating
-	   at every page boundary is not a residual any more, it is what a printed
-	   document does. */
 </style>

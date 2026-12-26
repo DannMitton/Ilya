@@ -1,9 +1,9 @@
-/** Lane 155: «по горе» reads горе́ (hill), with its stress, IPA, and gloss; elsewhere го́ре (grief) stands. */
+/** «по горе» reads горе́ (hill), with its stress, IPA, and gloss; elsewhere го́ре (grief) stands. */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => { loadRealDictionary(); }, 120_000);
+beforeAll(() => { loadWholeDictionary(); }, 120_000);
 
 const word = (text: string, lang: 'en' | 'fr' = 'en', opts: Record<string, unknown> = {}) =>
 	processText(text, { language: lang, ...opts })[0].words.find((w) => w.cleanWord.toLowerCase() === 'горе')!;
@@ -33,7 +33,7 @@ describe('context reading: горе', () => {
 	});
 });
 
-/** Lane 157: the second locative, stressed on its ending after в, во, на (English Wiktionary's declension tables, via kaikki.org). */
+/** The second locative, stressed on its ending after в, во, на (English Wiktionary's declension tables, via kaikki.org). */
 describe('context reading: the second locative', () => {
 	const at = (text: string, target: string) => processText(text)[0].words.find((w) => w.cleanWord.toLowerCase() === target)!;
 

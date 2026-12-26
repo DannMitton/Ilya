@@ -145,18 +145,18 @@
 <rect data-hit="n21" x="1218.32" y="30" width="50" height="132" fill="transparent" pointer-events="all" cursor="pointer"/>
 <text x="1241.24" y="96" font-size="48px" font-family="Bravura" fill="#3a352f"></text>
 </g>
-<path d="M1156.4 118 Q 1168.32 128.8 1180.24 118 L 1180.24 116.8 Q 1168.32 124.72 1156.4 116.8 Z" fill="#1a1612" data-tie="n19"/>
+<path d="M1157.58 122.73 Q 1168.32 133.53 1179.06 122.73 L 1179.06 121.53 Q 1168.32 129.45 1157.58 121.53 Z" fill="#1a1612" data-tie="n19"/>
 <path d="M1108.32 52.91 C 1132.32 34.24 1164.32 34.24 1188.32 52.91 L 1188.32 54.11 C 1164.32 37.36 1132.32 37.36 1108.32 54.11 Z" fill="#1a1612" data-slur="n18"/>
-<text x="110.56" y="205" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">Ты</text>
-<text data-ipa-of="n1" x="110.56" y="185" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">tɨ</text>
+<text x="110.56" y="205" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">Вы</text>
+<text data-ipa-of="n1" x="110.56" y="185" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">vɨ</text>
 <text x="200.56" y="205" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">по</text>
 <text data-ipa-of="n2" x="200.56" y="185" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">po</text>
 <text x="240.56" y="205" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">гру</text>
 <text data-ipa-of="n3" x="240.56" y="185" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">gru</text>
 <text x="375.04" y="205" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">зи</text>
 <text data-ipa-of="n5" x="375.04" y="185" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">zi</text>
-<text x="435.04" y="205" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">сь</text>
-<text data-ipa-of="n6" x="435.04" y="185" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">sʲ</text>
+<text x="435.04" y="205" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">ли</text>
+<text data-ipa-of="n6" x="435.04" y="185" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">lʲi</text>
 <text x="577.94" y="205" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">но</text>
 <text data-ipa-of="n7" x="577.94" y="185" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">no</text>
 <text x="617.94" y="205" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">чу</text>
@@ -181,7 +181,7 @@
 <text data-ipa-of="n20" x="1188.32" y="185" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif">o</text>
 <line x1="216.6" y1="201" x2="221.6" y2="201" stroke="#1a1612" stroke-width="1" data-hyphen="n2"/>
 <line x1="307.1" y1="201" x2="312.1" y2="201" stroke="#1a1612" stroke-width="1" data-hyphen="n3"/>
-<line x1="402.79" y1="201" x2="407.79" y2="201" stroke="#1a1612" stroke-width="1" data-hyphen="n5"/>
+<line x1="402.09" y1="201" x2="407.09" y2="201" stroke="#1a1612" stroke-width="1" data-hyphen="n5"/>
 <line x1="1119.9" y1="205" x2="1194.32" y2="205" stroke="#1a1612" stroke-width="1.56" data-extender="n18"/>
 <line x1="194.2" y1="156" x2="234.2" y2="150" stroke="#1a1612" stroke-width="6" data-beam-level="1"/>
 <line x1="571.58" y1="168" x2="611.58" y2="162" stroke="#1a1612" stroke-width="6" data-beam-level="1"/>

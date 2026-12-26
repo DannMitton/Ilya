@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * The Find field (lane 138): one field that searches the GUIDE and LEARN together. It sits at the top of the
+	 * The Find field: one field that searches the GUIDE and LEARN together. It sits at the top of the
 	 * drawer's table of contents, and on phones at the top of each document's opening (the slot lane 136 left). Every
 	 * copy shares `findState`, so the query and its results survive a trip to a result and Back.
 	 * Wording RATIFIED by Dann, 2026-12-14 01:02 UTC.
@@ -149,7 +149,7 @@
 		--find-jewel: var(--cobalt-jewel);
 		--find-ink: var(--cobalt-ink);
 		--find-mark: var(--cobalt-pale);
-		margin: 0 0 14px;
+		margin: 0 0 1rem;
 		font-family: var(--font-ui);
 	}
 	.reading-find.find-learn {
@@ -163,8 +163,8 @@
 		gap: 8px;
 		background: var(--paper-light);
 		border: 1.5px solid var(--ink-tertiary);
-		border-radius: 12px;
-		padding: 0 6px 0 12px;
+		border-radius: 6px;
+		padding: 0 0.5rem 0 12px;
 		color: var(--ink-secondary);
 	}
 	.reading-find.reading-find .find-field:focus-within {
@@ -180,8 +180,8 @@
 		border: 0;
 		background: transparent;
 		font: inherit;
-		font-size: 16px; /* 16 px keeps iOS from zooming on focus */
-		padding: 10px 0;
+		font-size: var(--text-3); /* 16 px keeps iOS from zooming on focus */
+		padding: 0.75rem 0;
 		color: var(--ink-primary);
 		outline: none;
 	}
@@ -196,7 +196,7 @@
 		width: 32px;
 		height: 32px;
 		border: 0;
-		border-radius: 8px;
+		border-radius: 6px;
 		background: transparent;
 		color: inherit;
 		cursor: pointer;
@@ -213,7 +213,7 @@
 	.reading-find.reading-find .find-none {
 		font-family: var(--font-ui);
 		margin: 8px 2px 0;
-		font-size: 13px;
+		font-size: var(--text-2);
 		line-height: 1.45;
 		color: var(--ink-secondary);
 	}
@@ -230,9 +230,10 @@
 		padding: 0;
 		line-height: 1.3;
 		margin: 12px 2px 4px;
-		font-size: 11px;
+		font-size: var(--text-1);
 		font-weight: 700;
 		letter-spacing: 0.08em;
+		text-transform: uppercase;
 		color: var(--find-ink);
 	}
 	.reading-find.reading-find ul {
@@ -249,8 +250,8 @@
 	}
 	.reading-find.reading-find a {
 		display: block;
-		padding: 8px 6px;
-		border-radius: 8px;
+		padding: 8px 0.5rem;
+		border-radius: 6px;
 		color: var(--ink-primary);
 		text-decoration: none;
 		transition: none;
@@ -265,21 +266,21 @@
 	.reading-find.reading-find .find-where {
 		display: block;
 		font-family: var(--font-ui);
-		font-size: 13px;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--find-ink);
 	}
 	.reading-find.reading-find .find-line {
 		display: block;
 		font-family: var(--font-serif);
-		font-size: 14px;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		margin-top: 2px;
 	}
 	.reading-find.reading-find mark {
 		background: var(--find-mark);
 		color: inherit;
-		border-radius: 3px;
+		border-radius: 0;
 		box-shadow: 0 1px 0 var(--find-jewel);
 	}
 

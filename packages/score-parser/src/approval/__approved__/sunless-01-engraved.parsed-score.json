@@ -382,11 +382,8 @@
   ],
   "metricModulations": [],
   "source": {
-    "fidelity": "native",
     "format": "musicxml",
-    "languageHint": "rus",
-    "origin": "musicxml-direct",
-    "sourceWarnings": []
+    "origin": "musicxml-direct"
   },
   "tempoMarkings": [],
   "tempoWords": [

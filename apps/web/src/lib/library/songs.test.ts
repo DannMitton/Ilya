@@ -47,6 +47,7 @@ function summary(over: Partial<SongSummary> & { id: string }): SongSummary {
 /** A plural store whose every method throws, for the "never crashes" rule. */
 const hostile: PluralStore = {
 	list: () => Promise.reject(new Error('gone')),
+	setAside: () => Promise.reject(new Error('gone')),
 	remove: () => Promise.reject(new Error('gone')),
 	findByFingerprint: () => Promise.reject(new Error('gone')),
 };
@@ -347,9 +348,8 @@ describe('recognize, design §2.3 layer 2', () => {
 	});
 
 	it('MATCHES NOTHING ON AN EMPTY FINGERPRINT', async () => {
-		// `attachUploadedSource` stores the empty string where `crypto.subtle`
-		// was absent, and the empty string is a perfectly valid key. Without this
-		// every unhashable song would recognize every other one.
+		// A song stored where `crypto.subtle` was absent has the empty string, which is a valid key. Without this guard every such
+		// song would recognize every other one.
 		const driver = createMemoryDriver([withFingerprint('a', ''), withFingerprint('b', '')]);
 		expect(await recognize(driver.plural, '', 'b')).toEqual([]);
 	});

@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { composeBlurb, deriveRule, setBlurbData } from '../src/index';
-import type { TranscriptionLogEntry } from '../src/index';
+import type { TranscriptionLogEntry } from '../src/types';
 
 beforeAll(() => setBlurbData(JSON.parse(readFileSync(fileURLToPath(new URL('../../../data/blurb-composer.json', import.meta.url)), 'utf8'))));
 
@@ -38,12 +38,12 @@ describe('the чн and чт notes, pp. 239 and 240', () => {
 		['чн', 'p. 239', 'конечно'],
 		['чт', 'p. 240', 'что-то'],
 	])('⟨%s⟩ has its note in English and French, citing %s, with words bare and [tʃʲ] soft', async (cluster, page, word) => {
-		const { lookupClusterCharBlurb } = await import('../src/index');
+		const { lookupClusterCharBlurb } = await import('../src/composer');
 		const b = lookupClusterCharBlurb({ char: 'ч', ipa: 'ʃ', features: { type: 'consonant', clusterAssimilation: true } } as never, cluster);
 		const blurb = b.blurb as { en: string; fr: string };
 		expect(blurb.en).toContain(word);
 		expect(blurb.fr).toContain(word);
-		expect(b.citation).toBe(`(Grayson 2012, ${page})`); // lane 169: formatted like every other note
+		expect(b.citation).toBe(`(Grayson 2012, ${page})`); // Formatted like every other note
 		for (const text of [blurb.en, blurb.fr]) {
 			expect(text).not.toMatch(/⟨[а-яё-]{3,}⟩/);
 			expect(text).not.toMatch(/tʃ[nt]/);

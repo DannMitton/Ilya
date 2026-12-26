@@ -1,5 +1,6 @@
 /**
- * N.199 Step 1: the adapter's output, byte for byte, across a grid of voices.
+ * N.199 Step 1: the adapter's output, value for value, across a grid of voices. A number may differ from the golden's by one part in a
+ * billion, because two versions of the JavaScript engine can round a logarithm's last digit apart; every name, word, and shape is exact.
  *
  * The golden file `__golden__/adapter-snapshots.json` was written from the adapter AS IT STOOD BEFORE its value
  * resolution moved into `voice/engine/resolve-values.ts`. The move is correct only while this test passes unchanged:
@@ -27,11 +28,25 @@ function grid() {
 	return out;
 }
 
+/** Where two parsed JSON values differ, as paths. Numbers may be a billionth apart; anything else must be the same. */
+function differences(actual: unknown, golden: unknown, at = ''): string[] {
+	if (typeof actual === 'number' && typeof golden === 'number') return Math.abs(actual - golden) <= 1e-9 * Math.max(1, Math.abs(golden)) ? [] : [`${at}: ${actual}, was ${golden}`];
+	if (actual === null || golden === null || typeof actual !== 'object' || typeof golden !== 'object') return actual === golden ? [] : [`${at}: ${JSON.stringify(actual)}, was ${JSON.stringify(golden)}`];
+	const a = Object.entries(actual), g = new Map(Object.entries(golden));
+	if (Array.isArray(actual) !== Array.isArray(golden) || a.map(([k]) => k).join() !== [...g.keys()].join()) return [`${at}: keys ${a.map(([k]) => k)}, were ${[...g.keys()]}`];
+	return a.flatMap(([k, v]) => differences(v, g.get(k), `${at}/${k}`));
+}
+
 describe('the adapter output on the grid is unchanged', () => {
-	it('matches the golden file byte for byte', () => {
+	it('matches the golden file', () => {
 		const actual = JSON.stringify(grid(), null, 1) + '\n';
 		if (process.env.UPDATE_ADAPTER_GOLDEN === '1') writeFileSync(GOLDEN, actual);
-		expect(actual).toBe(readFileSync(GOLDEN, 'utf8'));
+		expect(differences(JSON.parse(actual), JSON.parse(readFileSync(GOLDEN, 'utf8')))).toEqual([]);
+	});
+	it('the comparison has teeth: a value off by a ten-thousandth of a hertz, a word, and a missing key are each named', () => {
+		expect(differences({ a: 500.0001, b: 'sung', c: 1 }, { a: 500, b: 'derived', c: 1 })).toHaveLength(2);
+		expect(differences({ a: 500 }, { a: 500, b: 1 })).toHaveLength(1);
+		expect(differences({ a: 500.0000000001 }, { a: 500 })).toEqual([]);
 	});
 	it('the grid is the size it says', () => {
 		expect(Object.keys(grid()).length).toBe(TYPES.length * Object.keys(SETS).length);
@@ -39,7 +54,7 @@ describe('the adapter output on the grid is unchanged', () => {
 });
 
 /**
- * Lane 162 (Dann 2026-12-16; it replaces lane 68's rule that every sample counts from the first): below all seven core vowels nothing recorded is used,
+ * (Dann 2026-12-16; it replaces lane 68's rule that every sample counts from the first): below all seven core vowels nothing recorded is used,
  * so a set under seven equals its 'none' twin under every type, the voice type's research-based values whole. With all seven, every sampled vowel is used
  * as sampled, flagged sung, and every vowel not sampled is synthesized from her speaker scale, flagged derived.
  */

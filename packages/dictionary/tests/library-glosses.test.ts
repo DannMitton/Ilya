@@ -3,10 +3,14 @@
  * its own. Evidence for each word: docs/sessions/table-lane-187-opening-meanings_r1_2026-12-24.md.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { formatGlossWithSource, setGlossDictionary, truncateGloss, CURATED_FORM_GLOSSES, CURATED_GLOSSES, LIBRARY_GLOSSES, nameInLatinLetters } from '../src';
+import { formatGlossWithSource, setDictionary, CURATED_GLOSSES } from '../src';
+import { truncateGloss } from '../src/gloss';
+import { CURATED_FORM_GLOSSES } from '../src/curated-form-glosses';
+import { LIBRARY_GLOSSES } from '../src/library-glosses';
+import { nameInLatinLetters } from '../src/name-glosses';
 
 const entry = (en: string, fr: string, p: string, l: string) => ({ s: 0, p, l, g: { en, fr } }) as any;
-const page = (e: any, word: string, lang: 'en' | 'fr', curated = true) => formatGlossWithSource(e.g, e.p, e.l, word, lang, curated);
+const page = (e: any, word: string, lang: 'en' | 'fr', curated = true) => formatGlossWithSource(e.g, e.l, word, lang, curated);
 
 const caress = entry('caress, endearment', 'belette', 'noun', 'ласка');
 const cloud = entry('rain cloud; dark,…', 'nuage de pluie,…', 'noun', 'туча');
@@ -14,7 +18,7 @@ const deaf = entry('deaf', 'sourd', 'adj', 'глухой');
 const stand = entry('to stand', 'se mettre à,…', 'verb', 'стать');
 
 describe('LIBRARY_GLOSSES', () => {
-  beforeAll(() => setGlossDictionary({ ласка: caress, туча: cloud, стать: stand, глухой: deaf } as any));
+  beforeAll(() => setDictionary({ ласка: caress, туча: cloud, стать: stand, глухой: deaf } as any));
 
   it('speaks for the headword and its forms, in both languages', () => {
     expect(page(caress, 'ласка', 'fr').text).toBe('caresse');
@@ -26,7 +30,7 @@ describe('LIBRARY_GLOSSES', () => {
 
   it('speaks for a form whose own gloss is only a grammar label, or missing', () => {
     expect(page(entry('comparative degree of ти́хий', '', 'adj', 'тихий'), 'тише', 'en').text).toBe('quiet, still');
-    expect(formatGlossWithSource('', 'noun', 'туча', 'тучею', 'fr').text).toBe('nuage, nuée');
+    expect(formatGlossWithSource('', 'туча', 'тучею', 'fr').text).toBe('nuage, nuée');
   });
 
   it('leaves a form its own meaning: another word, or a derived one', () => {
@@ -44,10 +48,6 @@ describe('LIBRARY_GLOSSES', () => {
   it('keeps the circled T on French that is a machine translation', () => {
     expect(page(deaf, 'глухом', 'fr')).toEqual({ text: 'sourd, reculé', machine: true });
     expect(page(caress, 'ласки', 'fr').machine).toBe(false);
-  });
-
-  it('leaves the everyday words that wait on a ruling as they were', () => {
-    for (const w of ['месяц', 'образ', 'доля', 'чистый', 'нога']) expect(LIBRARY_GLOSSES.has(w), w).toBe(false);
   });
 
   it('keeps every gloss within the page column, and no key in two lists', () => {
@@ -89,7 +89,7 @@ describe('a gloss cut to the page column stops at a whole sense', () => {
 
 describe('meanings that lost their bracketed object', () => {
   const embrace = entry('to come , to…', 'entourer, envelopper', 'verb', 'объять');
-  beforeAll(() => setGlossDictionary({ объять: embrace } as any));
+  beforeAll(() => setDictionary({ объять: embrace } as any));
 
   it('«объять» and its forms open on the embrace, in both languages', () => {
     for (const word of ['объять', 'обойми', 'объятый', 'обоймёт']) {
@@ -119,6 +119,7 @@ describe('names', () => {
   it('a name prints as itself, in the reader’s letters', () => {
     const natasha = entry('a diminutive of…', 'Natacha', 'name', 'Наташа');
     const zarema = entry('a female given…', 'prénom féminin', 'name', 'Зарема');
+    setDictionary({ наташа: natasha, зарема: zarema } as any);
     expect([page(natasha, 'Наташа', 'en').text, page(natasha, 'Наташа', 'fr').text]).toEqual(['Natasha', 'Natacha']);
     expect([page(zarema, 'Зарема', 'en').text, page(zarema, 'Зарема', 'fr').text]).toEqual(['Zarema', 'Zarema']);
   });
@@ -130,5 +131,16 @@ describe('names', () => {
     ['Наталья', 'Natalya', 'Natalia'], ['Ксения', 'Xenia', 'Xenia'], ['Фёдор', 'Fyodor', 'Fiodor'], ['Соловьёв', 'Solovyov', 'Soloviov'],
   ])('%s', (name, en, fr) => {
     expect([nameInLatinLetters(name, 'en'), nameInLatinLetters(name, 'fr')]).toEqual([en, fr]);
+  });
+});
+
+describe('an everyday word with another meaning in the poems', () => {
+  it.each([
+    ['месяц', 'month', 'mois', 'month, moon', 'mois, lune'], ['доля', 'part, portion, share', 'part', 'part, fate', 'part, destin'],
+    ['чистый', 'clean, tidy', 'propre, pur', 'clean, pure', 'propre, pur'], ['образ', 'shape, form', 'figure, forme', 'shape, image', 'forme, image'],
+    ['нога', 'leg', 'jambe', 'leg, foot', 'jambe, pied'],
+  ])('«%s» prints both, the everyday one first', (word, enBefore, frBefore, en, fr) => {
+    const e = entry(enBefore, frBefore, 'noun', word);
+    expect([page(e, word, 'en').text, page(e, word, 'fr').text]).toEqual([en, fr]);
   });
 });

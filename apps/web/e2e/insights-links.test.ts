@@ -4,20 +4,16 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
-import { expandStation } from './helpers';
+import { expandStation, openIlya, voiceStore } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-const NOW = '2026-11-01T10:00:00.000Z';
 const R = (f1: number, f2: number) => ({ f1, f2, confidence: 'high', f2Quality: 'clear', reading: 'captured', source: 'measured-user', plausibility: 'plausible' });
 const FOUR = { i: R(296, 1705), e: R(381, 1532), u: R(346, 804), a: R(600, 1250) };
 const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
 
 async function open(page: Page, voice: Record<string, unknown> | null = {}, language = 'en') {
-	const store = voice && { version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: NOW, updatedAt: NOW, calibratedAt: NOW, formants: FOUR, voiceType: 'bass', ...voice }] };
-	await page.addInitScript(([s, l]) => { localStorage.setItem('ilya:language', l); if (s) localStorage.setItem('shane.profiles.v2', s); }, [store ? JSON.stringify(store) : null, language] as const);
-	await page.goto('/?capture=stub');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await openIlya(page, { language, store: voice && voiceStore({ formants: FOUR, voiceType: 'bass', ...voice }), url: '/?capture=stub' });
 }
 async function toInsights(page: Page) {
 	await page.locator('input[type="file"].hidden-input').setInputFiles(FIXTURE);
@@ -92,7 +88,7 @@ const noScore = async (page: Page) => {
 const inputLink = (page: Page, language = 'en') => page.locator('.insights-container').getByRole('button', { name: language === 'fr' ? 'ENTRÉE' : 'INPUT', exact: true });
 
 test.describe('L4: a link to record vowels, beside L1, where the findings rest on placeholder values', () => {
-	/* `adapted.generic` is `!anySung && hasPlaceholderProfile(voiceType)` (`resolve-values.ts:210`): a placeholder Method line means nothing usable is
+	/* `adapted.generic` is `!anySung && hasPlaceholderProfile(voiceType)` (`resolve-values.ts`): a placeholder Method line means nothing usable is
 	   recorded, so in practice the door's words are "Record your vowels". With any vowel recorded the Method line rests on the samples and no link is drawn. */
 	test('with nothing recorded and a voice type it says "Record your vowels" beside L1, and opens Welcome, also when pressed again', async ({ page }) => {
 		test.setTimeout(90_000);

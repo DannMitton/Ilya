@@ -20,11 +20,12 @@
  * Choosing the signature the reading already has, "to the next change", is the
  * way back: it writes nothing, and removes the singer's mark if there was one.
  * Setting the signature back by hand does not move barlines she placed or
- * removed (amendment 4); a barline is hers to take away.
+ * removed; a barline is hers to take away.
  */
 import type { ParsedScore, TimeSignature, VocalLineEvent } from '@ilya/score-parser';
-import { applyCorrections, madeGrace, type CorrectionMap, type NoteCorrection } from './correction';
+import { withField, type CorrectionMap, type NoteCorrection } from './correction';
 import { rebar } from './rebar';
+import { standingEntries } from './standing';
 
 export type Through = NonNullable<NoteCorrection['timeSignature']>['through'];
 
@@ -45,7 +46,7 @@ export const COMMON_SIGNATURES: ReadonlyArray<{ beats: number; beatType: number 
 	{ beats: 12, beatType: 8 },
 ];
 
-/** Beat durations a time signature may have: powers of two, as `TimeSignature.beatType` requires (`types.ts:347`). */
+/** Beat durations a time signature may have: powers of two, as `TimeSignature.beatType` requires (`types.ts`). */
 export const BEAT_TYPES: readonly number[] = [1, 2, 4, 8, 16, 32, 64];
 
 /** Whether the pair is a time signature a bar can be counted in. Any pair that is, may be typed. */
@@ -70,25 +71,8 @@ export interface HeldBar {
 /** The ids of every record carrying a time signature mark, and the entry standing in for each (a deleted entry's mark passes to the next one standing). */
 function ownersOf(read: ParsedScore, map: CorrectionMap): Map<string, string> {
 	const out = new Map<string, string>();
-	const kept: CorrectionMap = {};
-	for (const [id, c] of Object.entries(map)) {
-		if (c.deleted || madeGrace(c)) {
-			// N.187: a note made a grace note leaves the line as a deleted one does, so its marks pass on the same way.
-			const { deleted: _d, grace: _g, ...rest } = c;
-			kept[id] = rest;
-		} else kept[id] = c;
-	}
-	const full = applyCorrections(read.vocalLine, kept, read.graceNotes);
-	let pending: string[] = [];
-	for (const ev of full) {
-		const c = map[ev.id];
-		if (c?.deleted || madeGrace(c)) {
-			if (c.timeSignature) pending.push(ev.id);
-			continue;
-		}
-		if (c?.timeSignature) pending.push(ev.id);
-		for (const p of pending) out.set(p, ev.id);
-		pending = [];
+	for (const { id, left } of standingEntries(read.vocalLine, map, read.graceNotes)) {
+		for (const src of [...left, id]) if (map[src]?.timeSignature) out.set(src, id);
 	}
 	return out;
 }
@@ -112,15 +96,6 @@ export function heldBar(read: ParsedScore, line: VocalLineEvent[], map: Correcti
 	return { bar, openerId: opener.id, signature: measure.timeSignature, reading: reading.timeSignature, ...(mine ? { mine } : {}) };
 }
 
-function withoutTimeSignature(map: CorrectionMap, id: string): CorrectionMap {
-	const { timeSignature: _t, ...rest } = map[id] ?? {};
-	if (!Object.values(rest).some((v) => v !== undefined)) {
-		const { [id]: _gone, ...others } = map;
-		return others;
-	}
-	return { ...map, [id]: rest };
-}
-
 /**
  * The corrections after the singer sets the held bar's signature, or null where the pair is not a time signature, or the entry is
  * not in the line.
@@ -139,11 +114,11 @@ export function setSignature(
 	const r = rebar(read, line, map);
 	const barOf = (entryId: string) => r.line.find((e) => e.id === entryId)?.measureIndex;
 	let next = map;
-	// One mark stands in a bar, and "to the end" removes her own later ones (amendment 10).
+	// One mark stands in a bar, and "to the end" removes her own later ones.
 	for (const [src, owner] of ownersOf(read, map)) {
 		const b = barOf(owner);
 		if (b === undefined) continue;
-		if (b === held.bar || (through === 'end' && b > held.bar)) next = withoutTimeSignature(next, src);
+		if (b === held.bar || (through === 'end' && b > held.bar)) next = withField(next, src, 'timeSignature', undefined);
 	}
 	const sameAsReading = sig.beats === held.reading.beats && sig.beatType === held.reading.beatType;
 	if (sameAsReading && through === 'next') return next;

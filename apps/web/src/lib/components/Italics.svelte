@@ -1,8 +1,3 @@
-<script lang="ts" module>
-	/** Re-exported so a pane that also needs the runs imports once (`InsightsPane` is at its size ceiling). */
-	export { italicRuns } from '$lib/italics';
-</script>
-
 <script lang="ts">
 	import { italicRuns } from '$lib/italics';
 

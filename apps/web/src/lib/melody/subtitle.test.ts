@@ -29,7 +29,7 @@ describe('row 166: MELODY\'s subtitle', () => {
 		expect(fillVoiceType(template, 'octaviste', 'fr')).toBe('une voix type d\u2019octaviste');
 		expect(fillVoiceType(template, 'heldentenor', 'fr')).toBe('une voix type de heldentenor');
 		expect(fillVoiceType(template, 'élève', 'fr')).toContain('type d\u2019élève');
-		// Lane 162: the subtitle names « le type de voix {voiceType} », with no « de » to elide.
+		// The subtitle names « le type de voix {voiceType} », with no « de » to elide.
 		expect(fillVoiceType(t('profile.subtitlePlaceholder', 'fr'), 'alto', 'fr')).toContain('le type de voix alto.');
 		// English never elides.
 		expect(fillVoiceType('a generic {voiceType}', 'octavist', 'en')).toBe('a generic octavist');

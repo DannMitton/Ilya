@@ -1,27 +1,9 @@
 /**
- * entry.ts — the entry grammar, as pure data.
- *
- * N.92 mobile slice 3. Slice 1 gave the diff ALTER and DELETE of what the
- * reader read; this adds the three things Speedy does that a diff of existing
- * notes cannot express: entering an entry where none was read, converting
- * between note and rest, and defining a tuplet over a run.
- *
- * WHY IT IS A SEPARATE FILE. `correction.ts` is the diff's own module and its
- * surface is shipped and walked. Everything here READS and WRITES that map
- * through its own exports, and the only thing this slice adds to `correction.ts`
- * itself is four optional fields and the branch in `applyCorrections` that
- * honours them. A grammar in its own file is one a later slice can read
- * without reading the storage rules first.
- *
- * PURE, and out of the component on purpose, the `note-picker.ts` discipline:
- * every rule below is testable under vitest's node environment with no DOM.
- *
- * `VocalLineEvent` IS NOT TOUCHED. Nothing here adds a field to it. Rests,
- * ties, and tuplets are all shapes it already carries, which is why the diff
- * can express them without the parser or the renderer learning anything new.
+ * What a singer can enter that a correction to a read note cannot express: a new entry, a note made a rest or a rest made a note, and a tuplet
+ * over several notes. It reads and writes the corrections through `correction.ts`. Pure data, with no DOM.
  */
 
-import type { NoteBase, Pitch, TupletInfo, VocalLineEvent } from '@ilya/score-parser';
+import { gcd, type NoteBase, type Pitch, type TupletInfo, type VocalLineEvent } from '@ilya/score-parser';
 import { settleAgainstRead, type CorrectionMap, type NoteCorrection } from './correction';
 
 /**
@@ -48,14 +30,7 @@ export function sameCursor(a: Cursor | null, b: Cursor | null): boolean {
 	return a.kind === 'entry' ? a.id === (b as typeof a).id : a.after === (b as { after: string | null }).after;
 }
 
-/**
- * Every place the bar can stand, in order: the head gap, then each entry with
- * the gap that follows it.
- *
- * RESTS ARE PLACES. Slice 2's `neighbourId` skipped them, because nothing
- * could be done to a rest; this slice converts one back to a note, so the bar
- * has to be able to stand on it.
- */
+/** Every place the cursor can stand, in order: the head gap, then each entry, rests included, with the gap that follows it. */
 export function positions(line: readonly VocalLineEvent[]): Cursor[] {
 	const out: Cursor[] = [{ kind: 'gap', after: null }];
 	for (const ev of line) {
@@ -66,20 +41,10 @@ export function positions(line: readonly VocalLineEvent[]): Cursor[] {
 }
 
 /**
- * The places within one measure: its head gap, then each of its own entries
- * with the gap that follows it, ending on the gap after its last entry.
+ * The places within one measure: its head gap, then each entry with the gap after it.
  *
- * A SLICE OF `positions(line)`, NOT A SECOND WAY TO NAME A GAP (N.92, the
- * carets, `brief-n92-carets_r1_2026-09-17.md` §3). A measure's entries sit
- * together in `line`, so its own run of places is a contiguous slice of the
- * whole line's places: index `2k+1` is the entry at `line[k]`, and the gaps
- * on either side of it are `2k` and `2k+2`. The boundary gaps this returns
- * are the same objects a NEIGHBOURING measure's own call would return for its
- * own head or tail: one physical barline, read from whichever measure holds
- * the loupe.
- *
- * EMPTY FOR A MEASURE WITH NO ENTRY, which a tacet run can be: there is
- * nothing here for the bar to stand on, and nothing to slice.
+ * It is a slice of `positions(line)`: the entry at `line[k]` has index `2k+1`, and the gaps on either side are `2k` and `2k+2`. So the gap at a
+ * barline is the same object whichever of its two measures holds the Loupe. Empty for a measure with no entry.
  */
 export function positionsInMeasure(
 	line: readonly VocalLineEvent[],
@@ -129,22 +94,11 @@ export function previousEntry(
 }
 
 /**
- * The pitch a freshly entered note arrives at.
+ * The pitch a new note arrives at: the previous note's, which the PITCH label already names before the note exists (Dann 2026-08-25). Rests are
+ * passed over, since they show the singer no pitch.
  *
- * Dann's ruling of 2026-08-25, adopted from the desk: the note arrives at the
- * previous entry's pitch and the pitch verbs finish it, which turns the rule
- * into recognition instead of recall because the PITCH label says so before
- * the note exists. Where the part has no previous entry the note arrives on
- * the staff's MIDDLE LINE, which is geometry rather than a musical guess.
- *
- * The middle line is the clef's, not a constant: B4 on a treble staff, D3 on a
- * bass staff, B3 where the treble carries an octave-down 8. A part with no
- * previous pitch and no clef takes the treble reading, which is what
- * `chooseClef` defaults to.
- *
- * A REST IS NOT A PITCH. Walking back past rests to the last real note is the
- * behaviour that matches the label: the label names an entry the singer can
- * see, and a rest has nothing to show them.
+ * With no note before it, the staff's middle line: B4 in treble, D3 in bass, B3 in a treble with an 8 below. No clef reads as treble, as in
+ * `chooseClef`.
  */
 export function arrivalPitch(
 	line: readonly VocalLineEvent[],
@@ -245,13 +199,8 @@ export function currentType(ev: VocalLineEvent, map: CorrectionMap): 'note' | 'r
 }
 
 /**
- * Convert a note to a rest, or a rest back to a note at the ruled arrival
- * pitch. One verb, both directions, because the singer's question is the same
- * question in both: is there a sound here.
- *
- * A CONVERTED NOTE KEEPS ITS PITCH in the record. The rest draws no pitch, but
- * converting back should return the note that was there rather than the note
- * the arrival rule would guess, and the record is where that memory lives.
+ * Make a note a rest, or a rest a note at the arrival pitch. A note made a rest keeps its pitch in the record, so that making it a note again
+ * brings back the same one.
  */
 export function toggleRest(
 	map: CorrectionMap,
@@ -265,12 +214,8 @@ export function toggleRest(
 	if (!ev) return map;
 	const now = currentType(ev, map);
 	if (now === 'note') {
-		/* THE PITCH IS WRITTEN DOWN ON THE WAY OUT, not left to be found on the
-		   way back. `applyCorrections` drops the pitch from a converted rest, so
-		   the drawn event no longer carries one, and a record that had never
-		   held a pitch of its own would have nothing to return to: MEASURED on
-		   the walk, a read G4 converted to a rest and back came back as D4,
-		   which was the arrival guess and not the note that was there. */
+		/* The pitch is written down on the way out. `applyCorrections` drops it from the drawn event, so a record that never held one would
+		   have nothing to return to, and a G4 came back as the arrival pitch, D4. */
 		return settleAgainstRead({ ...map, [id]: { ...map[id], type: 'rest', pitch: map[id]?.pitch ?? ev.pitch } }, id, read, ['type', 'pitch']);
 	}
 	const remembered = map[id]?.pitch ?? ev.pitch ?? fallback;
@@ -284,15 +229,7 @@ export function currentTie(ev: VocalLineEvent, map: CorrectionMap): boolean {
 	return ev.tied?.type === 'start' || ev.tied?.type === 'continue';
 }
 
-/**
- * Whether a tie may start here.
- *
- * Gould's own conditions, and the brief's: a tie joins two soundings of ONE
- * pitch, so the entry after this one has to exist, has to be a note, and has
- * to be the same pitch. Anything else is a slur, which is a different mark
- * with a different meaning, and drawing one under the name of the other would
- * be an engraving error the singer would have to un-learn.
- */
+/** Whether a tie may start here: the next entry must be a note of the same pitch. Between two pitches the same curve is a slur, which means something else (Gould). */
 export function canTie(line: readonly VocalLineEvent[], map: CorrectionMap, id: string): boolean {
 	const i = line.findIndex((e) => e.id === id);
 	if (i < 0 || i + 1 >= line.length) return false;
@@ -358,11 +295,7 @@ export function tupletRun(
 	const i = line.findIndex((e) => e.id === id);
 	if (i < 0 || i + count > line.length) return [];
 	const run = line.slice(i, i + count);
-	/* IT DOES NOT CROSS A BARLINE, and that is engraving rather than caution. A
-	   tuplet is a division of a beat inside one measure, and the renderer keys
-	   its own grouping on the measure (`staff-renderer.ts:841`), so a run that
-	   crossed one would be drawn as TWO brackets under one definition.
-	   MEASURED on the walk: a five-count run across a barline drew two. */
+	/* A tuplet does not cross a barline: it divides a beat inside one measure, and the renderer would draw one definition as two brackets. */
 	const measure = run[0].measureIndex;
 	return run.every((e) => e.measureIndex === measure) ? run : [];
 }
@@ -399,51 +332,46 @@ export function applyTuplet(
 	return next;
 }
 
+/** One run the tuplet row wrote: its entries, what was written, and the map as it stood before. */
+export interface TupletWrite {
+	ids: readonly string[];
+	def: TupletDefinition;
+	before: CorrectionMap;
+}
+
 /**
- * Take the tuplet row's own write off the entries of its last run, back to what
- * `to` held for them: `base`, `dots`, and `tuplet` only, so a pitch or a tie the
- * singer set on a member since stays. A record left saying nothing is removed.
- * Used when the row retakes its base for the SAME entry, so a smaller count does
- * not leave the old run's last member holding the old count.
+ * Take the tuplet row's own write off the entries of a run, so a smaller count does not leave the old run's last member on the old count.
+ *
+ * Each of `base`, `dots`, and `tuplet` goes back to what `before` held, and only where it still says what the row wrote: a length or a dot
+ * the singer set on a member since is theirs and stays, as a pitch does (row 207), and nothing is put back that they have undone. A record
+ * left saying nothing is removed.
  */
-export function unapplyTuplet(map: CorrectionMap, ids: readonly string[], to: CorrectionMap): CorrectionMap {
+export function unapplyTuplet(map: CorrectionMap, { ids, def, before }: TupletWrite): CorrectionMap {
 	const next = { ...map };
 	for (const id of ids) {
 		const c = next[id];
-		if (!c || c.entered) continue;
-		const was = to[id];
-		const { base: _b, dots: _d, tuplet: _t, ...rest } = c;
+		const { tuplet: t } = c ?? {};
+		if (!t || t.actualNotes !== def.actualNotes || t.normalNotes !== def.normalNotes || t.normalType !== def.normalType) continue;
+		const was = before[id];
+		const { base, dots, tuplet: _t, ...rest } = c;
 		const back: NoteCorrection = {
 			...rest,
-			...(was?.base !== undefined ? { base: was.base } : {}),
-			...(was?.dots !== undefined ? { dots: was.dots } : {}),
-			...(was?.tuplet !== undefined ? { tuplet: was.tuplet } : {}),
+			base: base === def.actualType ? was?.base : base,
+			dots: dots === 0 ? was?.dots : dots,
+			tuplet: was?.tuplet,
 		};
-		if (Object.values(back).some((v) => v !== undefined)) next[id] = back;
+		for (const k of ['base', 'dots', 'tuplet'] as const) if (back[k] === undefined) delete back[k];
+		if (Object.keys(back).length > 0) next[id] = back;
 		else delete next[id];
 	}
 	return next;
 }
 
 /**
- * What a measure holds against what its time signature asks for, or null when
- * the two agree.
+ * What a measure holds against what its time signature asks for, or null when the two agree.
  *
- * Dann's ruling of 2026-08-26: an overfull bar is not blocked, is not re-timed,
- * and the page stays silent about it. The measure tag carries the arithmetic
- * instead, and ONLY when there is a disagreement to carry. A well-timed measure
- * says nothing, so the tag does not become a running commentary on arithmetic
- * that is fine.
- *
- * BOTH NUMBERS ARE IN ONE UNIT, and the unit is whatever makes them both whole.
- * Four quarters and an eighth in 4/4 is nine eighths where eight belong, so it
- * reads `9 of 8` rather than `4.5 of 4`: the ratio is the same fact and only
- * one of the two ways of saying it can be read at a glance. Reduced afterwards,
- * so five quarters in 4/4 reads `5 of 4` rather than `10 of 8`.
- *
- * A SHORT MEASURE COUNTS TOO. The rule is disagreement, not overfullness: a
- * pickup or a measure a deletion left short is as much worth saying, and the
- * arithmetic says which way it went without needing a second sentence.
+ * An overfull measure is not blocked and not re-timed, and the page stays silent about it. A short measure counts too, a pickup or one that a
+ * deletion left short. No screen shows it: the tests of every step that moves or retimes a note judge its bars by it.
  */
 export function measureFill(
 	line: readonly VocalLineEvent[],
@@ -461,32 +389,14 @@ export function measureFill(
 		if (!f || !(f.denominator > 0)) return null;
 		num = num * f.denominator + f.numerator * den;
 		den = den * f.denominator;
-		const g = gcd(Math.abs(num), den);
+		const g = gcd(num, den);
 		num /= g;
 		den /= g;
 	}
 
-	/* THE UNIT IS THE SIGNATURE'S OWN DENOMINATOR, ALWAYS, and it does not move.
-	   Dann's ruling of 2026-08-27, from the deploy walk: he watched one measure
-	   read `29 of 8`, then `15 of 4` after a note entry, then `31 of 8` after a
-	   rest. All three were arithmetically true and the unit had wandered
-	   between them, which makes three readings of one bar that cannot be
-	   compared with each other.
-
-	   THE CAUSE was here: the unit used to be `lcm(den, beatType)`, where `den`
-	   is the denominator of what the measure HOLDS. So the unit was derived
-	   from the content and re-derived on every change to it, and adding one
-	   eighth to a bar of quarters silently halved the beat the tag counted in.
-
-	   Pinned to `beatType`, the second number is always the signature's own
-	   numerator, so a bar in 4 by 4 reads `N of 4` from the first correction to
-	   the last and two readings can be held against each other.
-
-	   THE COST, and it is the right one to pay: `actual` may now be fractional,
-	   because a bar of eighths in 4 by 4 is not a whole number of quarters.
-	   Four quarters and an eighth reads `4.5 of 4` where it used to read
-	   `9 of 8`. The old form had two integers and a moving unit; this one has a
-	   fixed unit and sometimes a half. A singer can compare the second. */
+	/* The unit is always the signature's own denominator, so the second number is its numerator and two readings of one bar can be compared (Dann
+	   2026-08-27). A unit taken from what the bar holds changed with every correction: `29 of 8`, then `15 of 4`. The cost is a fraction: four quarters
+	   and an eighth read `4.5 of 4`. */
 	const expected = signature.beats;
 	const scaled = (num * signature.beatType) / den;
 	// Small integers throughout, so this is exact; the rounding is against
@@ -497,15 +407,9 @@ export function measureFill(
 	return { actual, expected };
 }
 
-function gcd(a: number, b: number): number {
-	return b === 0 ? a || 1 : gcd(b, a % b);
-}
-
-/* ── The beat, N.113b item 2 ────────────────────────────────────────
-   The loupe's second line names the taken note's beat within its measure, and
-   this is the arithmetic behind it. It lives beside `measureFill` because that
-   is the other function that judges a measure against its own signature, and
-   the two must not drift apart on what a beat is. */
+/* ── The beat ───────────────────────────────────────────────────────
+   The Loupe names the beat of the taken note. It is worked out beside `measureFill`, which judges a measure against the same signature, so that the
+   two agree on what a beat is. */
 
 /** Where a position inside a measure falls, counted in the metre's own beats. */
 export interface BeatPosition {
@@ -516,19 +420,11 @@ export interface BeatPosition {
 }
 
 /**
- * COMPOUND METRE, RULED BY DANN 2026-09-08 on his walk of `00149c3`, and it is
- * not optional: **6/8 is two beats of a dotted quarter, not six.**
+ * Compound metre: 6/8 is two beats of a dotted quarter (Dann 2026-09-08). When the numerator is a multiple of 3 and the denominator is 8 or 16, the
+ * beat is three of the denominator's units, so 3/8 holds one beat. Every other signature counts its denominator's unit.
  *
- * When the numerator is a multiple of 3 and the denominator is 8 or 16, the
- * beat is the dotted unit, which lasts THREE of the denominator's own units,
- * and the measure holds numerator ÷ 3 of them. So 6/8 and 9/8 and 12/8 and
- * 6/16 are compound, and 3/8 is compound too and holds exactly one beat.
- * Every other signature counts the denominator's unit as the beat.
- *
- * 6/4 and 9/4 are NOT compound here. The denominators the rule names are 8 and
- * 16, which is Dann's ruling as he made it, and a 6/4 that a composer means as
- * two dotted halves cannot be told from one meant as six quarters without
- * reading the beaming. Ilya does not guess it.
+ * 6/4 and 9/4 are not compound here. A 6/4 meant as two dotted halves cannot be told from one meant as six quarters without reading the beaming,
+ * and Ilya does not guess.
  */
 export function isCompound(signature: { beats: number; beatType: number }): boolean {
 	return (
@@ -539,29 +435,14 @@ export function isCompound(signature: { beats: number; beatType: number }): bool
 }
 
 /**
- * The beat a position falls on, from its distance past the barline in whole
- * notes.
+ * The beat a position falls on, from its distance past the barline in whole notes. Every value is a ratio of small integers, so nothing is
+ * compared as a float.
  *
- * Exact throughout: every value here is a ratio of small integers and nothing
- * is compared as a float, so a dotted quarter in 6/8 lands on beat 2 rather
- * than on 1.9999999999999998.
+ * Between beats it is the beat and the pulse within it: three pulses in a compound metre, two in a simple one. Where no whole pulse names the
+ * place, it returns `null`, and the Loupe then says nothing about the beat.
  *
- * A POSITION THAT IS NOT ON A BEAT reads as the beat plus its pulse within it.
- * The pulse is the beat's own division and nothing finer: THREE in a compound
- * metre, which is Dann's 6/8 case, and TWO in a simple one. Where no whole
- * pulse names the offset, this returns `null` rather than a beat the note is
- * not on, and the second line then says the pitch and the duration and stays
- * silent about the beat.
- *
- * THE DIVISION DOES NOT HALVE ITSELF TO FIT, and refusing to is the point. A
- * pulse ordinal means nothing without the division it counts against, so a rule
- * that divided by two for an eighth and by four for a sixteenth would print
- * `pulse 2` for the and of beat 1 and `pulse 2` for the e of beat 1, on the
- * same page, with nothing on the line to tell them apart. Silence on the beat
- * clause is honest and a colliding ordinal is not.
- *
- * WHAT IT COSTS, stated rather than hidden: a sixteenth-note onset in a simple
- * metre, and any tuplet onset in any metre, draws no beat clause at all.
+ * The division never gets finer to fit. If it did, `pulse 2` would mean the second eighth on one note and the second sixteenth on another, with
+ * nothing to tell them apart. So a sixteenth off the beat in a simple metre, and most tuplet notes, name no beat.
  */
 export function beatAt(
 	onset: { numerator: number; denominator: number },
@@ -595,23 +476,9 @@ export function beatAt(
 }
 
 /**
- * The beat one entry of a measure stands on, in the line as the singer has
- * corrected it.
- *
- * THE ONSET IS SUMMED HERE RATHER THAN READ OFF THE EVENT, and that is a
- * departure from what `VocalLineEvent.rhythmicPosition` offers. The parser sets
- * that field from its own cursor, and until N.128 `applyCorrections` carried it
- * through unchanged, so lengthening the first note of a bar left every later
- * note in the bar claiming the beat it stood on before the correction.
- * `reflowOnsets` in `correction.ts` now moves those onsets; the sum stays here
- * because it is the loupe's own instrument and needs no stored field at all. The loupe is the surface the singer makes that
- * correction ON, so it is the last place that may print a stale beat. Summing
- * `duration.fraction` across the measure is the same arithmetic `measureFill`
- * runs three lines up, and it tracks corrections, entered notes and deletions
- * because it reads the corrected line.
- *
- * The two agree on an uncorrected score: the parser's cursor also starts at
- * zero at every barline (`musicxml-parser.ts:418`), including a pickup's.
+ * The beat one entry stands on, in the line as the singer has corrected it: the durations before it in the measure, added up. `measureFill` adds
+ * them the same way, so a lengthened, entered, or deleted note moves the beats after it. On an uncorrected score it agrees with the parser's
+ * `rhythmicPosition`, which also starts at zero at every barline, a pickup's included.
  */
 export function beatOfEntry(
 	line: readonly VocalLineEvent[],
@@ -629,7 +496,7 @@ export function beatOfEntry(
 		if (!f || !(f.denominator > 0)) return null;
 		num = num * f.denominator + f.numerator * den;
 		den = den * f.denominator;
-		const g = gcd(Math.abs(num), den);
+		const g = gcd(num, den);
 		num /= g;
 		den /= g;
 	}

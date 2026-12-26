@@ -8,12 +8,11 @@ import type { CalibratedFormant, Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
 import VowelSpaceSheet from './VowelSpaceSheet.svelte';
 import { t } from '$lib/i18n';
+import { capturedReading } from '../captured-reading.support';
 
-const f = (f1: number, f2?: number): CalibratedFormant =>
-	({ f1, ...(f2 === undefined ? {} : { f2 }), f2Quality: f2 === undefined ? 'absent' : 'clear', confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
 const BASS: Record<Vowel, CalibratedFormant> = {
-	i: f(296, 1705), e: f(381, 1532), ɪ: f(393, 1600), ɨ: f(404, 1100), ɛ: f(577, 1311),
-	a: f(711, 1113), ɑ: f(617, 1013), ʌ: f(616, 1167), o: f(489, 826), u: f(346, 804)
+	i: capturedReading(296, 1705), e: capturedReading(381, 1532), ɪ: capturedReading(393, 1600), ɨ: capturedReading(404, 1100), ɛ: capturedReading(577, 1311),
+	a: capturedReading(711, 1113), ɑ: capturedReading(617, 1013), ʌ: capturedReading(616, 1167), o: capturedReading(489, 826), u: capturedReading(346, 804)
 };
 const pick = (...vs: Vowel[]) => Object.fromEntries(vs.map((v) => [v, BASS[v]])) as Partial<Record<Vowel, CalibratedFormant>>;
 const html = (props: Record<string, unknown>) => render(VowelSpaceSheet, { props: { profile: {}, voiceType: 'bass', language: 'en', ...props } as never }).body;
@@ -26,7 +25,7 @@ describe('the sheet', () => {
 		expect(count(h, /data-zone=/g)).toBe(10);
 		expect(count(h, /data-placeholder=/g)).toBe(10);
 		expect(count(h, /data-sung=/g)).toBe(0);
-		// N.203 lane 60 Step 5: the table has ten rows even with nothing recorded, each a placeholder with a hollow mark.
+		// The table has ten rows even with nothing recorded, each a placeholder with a hollow mark.
 		expect(count(h, /data-row=/g)).toBe(10);
 		expect(count(h, /<tr data-row="[^"]+" class="[^"]*\bplaced"/g)).toBe(10);
 	});
@@ -53,7 +52,7 @@ describe('the sheet', () => {
 	});
 
 	it('prints each reading as Hz, note, and signed cents, in Grayson’s order, and a missing fR2 as the tree’s Try again', () => {
-		const h = html({ profile: { ...pick('u', 'i'), e: f(381) } });
+		const h = html({ profile: { ...pick('u', 'i'), e: capturedReading(381) } });
 		expect(h).toContain('296 Hz');
 		expect(h).toContain('D4 +14');
 		expect(h).toContain('Try again');
@@ -65,12 +64,12 @@ describe('the sheet', () => {
 	it('carries the legend’s four entries, the provenance line, and the symbol for fR1 and fR2', () => {
 		const h = html({ profile: {} }).replace(/&#39;|&#x27;/g, "'");
 		for (const k of ['sheet.legend.sung', 'sheet.legend.placeholder', 'sheet.legend.hull'] as const) expect(h).toContain(t(k, 'en'));
-		// Lane 162 (B10): once personal the hollow dot is a synthetic value; during intake there is none, so no entry for it.
+		// Once personal the hollow dot is a synthetic value; during intake there is none, so no entry for it.
 		const seven = html({ profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u') }).replace(/&#39;|&#x27;/g, "'");
 		expect(seven).toContain(t('sheet.legend.synthetic', 'en'));
 		expect(seven).not.toContain(t('sheet.legend.placeholder', 'en'));
 		expect(html({ profile: pick('i') }).replace(/&#39;|&#x27;/g, "'")).not.toContain(t('sheet.legend.placeholder', 'en'));
-		// Lane 106: the ruled provenance (2026-12-04 19:39) names Vennard, Bozeman's bands, Mitton (2020), and the staff; it no longer cites p. 35.
+		// The ruled provenance (2026-12-04 19:39) names Vennard, Bozeman's bands, Mitton (2020), and the staff; it no longer cites p. 35.
 		expect(h).toContain('Vennard');
 		expect(h).toContain('Bozeman');
 		expect(h).toContain('scaled by Ilya to the bass staff');
@@ -85,7 +84,7 @@ describe('the sheet', () => {
 		expect(text).not.toMatch(/\bgoals?\b|\btargets?\b|\bwrong\b|\bimplausible\b|\bfault/);
 	});
 
-	it('holds no control at all, on the screen copy or on paper (the print button is the wizard\u2019s own, CONTRACT.md:222)', () => {
+	it('holds no control at all, on the screen copy or on paper (the print button is the wizard\u2019s own, CONTRACT.md)', () => {
 		expect(html({})).not.toContain('<button');
 		expect(html({ forPrint: true, onLearnNote: () => {} })).not.toContain('<button');
 		expect(html({ forPrint: true })).toContain('for-print');
@@ -118,9 +117,9 @@ describe('the summary’s one table (N.203 lane 60, Step 5)', () => {
 		const none = html({ profile: pick('i', 'o') }).replace(/&#39;|&#x27;/g, "'");
 		expect(none).not.toContain(t('calib.roster.noiseFloorLabel', 'en'));
 		const h = html({ profile: { i: marked('i', { reading: 'provisional' }), e: marked('e', { plausibilityOverride: true }), o: marked('o', { noiseFloor: 'unmeasured' }) } }).replace(/&#39;|&#x27;/g, "'");
-		// Lane 162: an unclear take is never stored, so the "Provisional" mark is retired; an old stored one prints none.
+		// An unclear take is never stored, so the "Provisional" mark is retired; an old stored one prints none.
 		expect(count(h, /Provisional/g)).toBe(0);
-		// Lane 67: the "Beyond Ilya's reference values" mark is retired; a kept reading carries no mark of its own.
+		// The "Beyond Ilya's reference values" mark is retired; a kept reading carries no mark of its own.
 		expect(h).not.toContain(t('calib.roster.kept', 'en'));
 		expect(h).toContain(t('calib.roster.noiseFloorLabel', 'en'));
 	});

@@ -17,14 +17,26 @@
  * English). Nothing migrates; the row is written tagged on the song's next
  * ordinary save.
  */
+import { wordKey } from '../text-diff';
 import type { Language } from '$lib/i18n';
-import type { GlossRow } from '$lib/library/types';
 
 /** What the singer has typed on one word of one song, by language. `''` is her "no gloss here". */
 export interface GlossEdit {
 	en?: string;
 	fr?: string;
 }
+
+/**
+ * One stored gloss: the word key, the gloss, and the word the gloss was
+ * written for. Songs are stored in this shape, so it changes only by
+ * addition.
+ *
+ * ROW 179: a fourth element names the language the singer typed it in. It is
+ * ABSENT on every row written before then, and any value that is not `'en'` or
+ * `'fr'` reads as absent, never as malformed; an absent one reads as English
+ * (`editsFromRows`). An older Ilya reads the row unchanged.
+ */
+export type GlossRow = [key: string, gloss: string, anchorWord: string, language?: Language];
 
 /** Where the gloss a word shows came from. */
 export type GlossSource = 'song' | 'glossary' | 'dictionary' | 'none';
@@ -35,7 +47,7 @@ export interface ResolvedGloss {
 }
 
 /**
- * The personal glossary, as `glossFor` reads it (the store is row 179 step 2).
+ * The personal glossary, as `glossFor` reads it (the store is row 179).
  * `lemma` is the word's lemma, or `''` where the lookup found none, and
  * `form` is the anchor form of the word (`glossAnchorForm`).
  */
@@ -48,7 +60,7 @@ export interface GlossWord {
 	cleanWord: string;
 	gloss?: string;
 	lemma?: string;
-	/** Lane 149: the dictionary's gloss is a machine translation (`WordStackData.glossMachine`). */
+	/** The dictionary's gloss is a machine translation (`WordStackData.glossMachine`). */
 	glossMachine?: boolean;
 }
 
@@ -87,7 +99,7 @@ export function rowsFromEdits(edits: ReadonlyMap<string, GlossEdit>, anchors: Re
 export function sameWordKeys(lines: ReadonlyArray<{ words?: ReadonlyArray<{ cleanWord: string; lineIndex: number; wordIndex: number }> }>, cleanWord: string): string[] {
 	const want = cleanWord.toLowerCase();
 	const keys: string[] = [];
-	for (const line of lines) for (const w of line.words ?? []) if (w.cleanWord.toLowerCase() === want) keys.push(`${w.lineIndex}-${w.wordIndex}`);
+	for (const line of lines) for (const w of line.words ?? []) if (w.cleanWord.toLowerCase() === want) keys.push(wordKey(w.lineIndex, w.wordIndex));
 	return keys;
 }
 
@@ -154,7 +166,7 @@ export function resolvedGlosses(
 	if (!glossary) return out;
 	for (const line of lines) {
 		for (const word of line.words ?? []) {
-			const key = `${word.lineIndex}-${word.wordIndex}`;
+			const key = wordKey(word.lineIndex, word.wordIndex);
 			if (out.has(key)) continue;
 			const resolved = glossFor(word, language, edits.get(key), glossary);
 			if (resolved.source === 'glossary') out.set(key, resolved);
@@ -178,10 +190,10 @@ export function glossToWrite(typed: string, dictionaryGloss: string, glossaryTex
 }
 
 /**
- * WHICH LINE STANDS UNDER THE INSPECTOR'S FIELD (row 179, step 3). The offer is a
+ * WHICH LINE STANDS UNDER THE INSPECTOR'S FIELD (row 179). The offer is a
  * STATE OF THE FIELD, not an event (brief, Fable r2 amendment 1): it stands
  * whenever she has typed an edit of her own in this language, the dictionary's
- * gloss in this language is empty or a machine translation (lane 149), the glossary has no entry for the word, and
+ * gloss in this language is empty or a machine translation, the glossary has no entry for the word, and
  * she has not said "Not now" for this word in this song. The line "From your
  * other songs" stands where the field shows the glossary's fill.
  */
@@ -189,7 +201,7 @@ export function glossLine(input: {
 	source: GlossSource | undefined;
 	songEdit: string | undefined;
 	dictionaryGloss: string;
-	/** Lane 149: the dictionary's gloss is a machine translation, so a correction typed over it is offered for keeping too. */
+	/** The dictionary's gloss is a machine translation, so a correction typed over it is offered for keeping too. */
 	dictionaryMachine?: boolean;
 	glossaryText: string | undefined;
 	dismissed: boolean;
@@ -199,10 +211,7 @@ export function glossLine(input: {
 	return null;
 }
 
-/**
- * Walk 5: `withGlossEdit` at every key `sameWordKeys` finds for the word, and at `key` itself, so one correction reaches each
- * place the song sings the word (the inspector's gloss field, `handleGlossOverride` in `+page.svelte`).
- */
+/** `withGlossEdit` at every key `sameWordKeys` finds for the word, and at `key` itself, so one correction reaches each place the song sings the word (`WordEdits.setGloss`). */
 export function withGlossEditEverywhere(
 	edits: ReadonlyMap<string, GlossEdit>,
 	anchors: ReadonlyMap<string, string>,

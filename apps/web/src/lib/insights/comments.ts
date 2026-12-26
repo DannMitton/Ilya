@@ -1,23 +1,16 @@
 /**
- * N.168, first slice: the note comments Insights prints, computed.
+ * The note comments INSIGHTS prints, computed. Wording lives in `comment-text.ts`, sources in `comment-sources.ts`.
  *
- * Brief: `docs/sessions/brief-code-n168-first-slice_r2_2026-09-25.md`. The
- * firing tests are r1's (`draft-three-comments_r1_2026-09-25.md` §1.1, §2.1,
- * §3.1, in `~/Documents/Voice Pedagogy Library/Insights Research/_synthesis/`),
- * with the desk defaults of 13:28 for comment 3. Wording lives in
- * `comment-text.ts`; sources in `comment-sources.ts`. Pure functions, no DOM.
+ * The frequency run (`tools/n168-frequency-run/frequency-run.run.ts`) calls `noteFacts` too (the turning pitch, the
+ * semitones to each passaggio, the highest of the phrase), so its figures and this module cannot drift apart.
  *
- * THE ORACLE AND THE APP CALL THE SAME CODE. `noteFacts` is lifted out of
- * `tools/n168-frequency-run/frequency-run.run.ts` (the turning pitch, the
- * semitones to each passaggio, the highest of the phrase), and the run now
- * calls it, so its per-note CSVs and this module cannot drift apart.
- *
- * Every threshold r1 names a "build default" is in `COMMENT_DEFAULTS`, so a
- * number can move without anyone reading code. Tags: SOURCED (a ruling or a
- * row), DESK DEFAULT (reversible, Dann's to wave off), NOT ESTABLISHED.
+ * Every threshold no source gives is in `COMMENT_DEFAULTS`. The tags there: SOURCED (a ruling or a citation), DESK DEFAULT
+ * (reversible, Dann's to change), NOT ESTABLISHED.
  */
 
 import {
+	centsBetween,
+	hzOf,
 	pitchToMidi,
 	type IntakeAnswers,
 	type IntakePoint,
@@ -25,6 +18,7 @@ import {
 	type NoteCondition,
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
+import type { Tier1Id } from '$lib/voice/voiceTypes';
 
 // ── The numbers ──────────────────────────────────────────────────────
 
@@ -53,8 +47,7 @@ export const COMMENT_DEFAULTS = {
 	/**
 	 * The leap clause: an ascending leap of at least this many semitones, a
 	 * minor sixth. Ruled by Dann 2026-09-23 00:27: "a 'large' or 'wide' leap is
-	 * a minor sixth or greater" (`method-leaps_r1_2026-09-22.md:254`). It was a
-	 * fifth, r1 §1.1 clause 3's build default. `GATE_DEFAULTS.leapSemitones`
+	 * a minor sixth or greater" (`method-leaps_r1_2026-09-22.md`). `GATE_DEFAULTS.leapSemitones`
 	 * carries the same value; change both together.
 	 */
 	leapSemitones: 8,
@@ -65,7 +58,8 @@ export const COMMENT_DEFAULTS = {
 	/**
 	 * A voice whose secondo sits at or above B4 is read as treble. DESK DEFAULT,
 	 * an INFERENCE from Miller 1986: every male secondo on p. 117 is at or under
-	 * A4, every female one on pp. 134 to 135 at or above D5. Ilya asks no voice type.
+	 * A4, every female one on pp. 134 to 135 at or above D5. With no typed secondo, the voice type
+	 * decides (`isTreble`; Dann 2026-12-26).
 	 */
 	trebleSecondoMidi: 71,
 	/** Rarity, r1 §4 step 4: a DESK PROPOSAL, not ruled, so OFF. */
@@ -86,7 +80,7 @@ export const CLOSE_VOWELS: ReadonlySet<string> = new Set(['i', 'ɪ', 'ɨ', 'e', 
  * (RMR-057) has no ratified form, so [o] and [u] carry no comment-1 resonance
  * clause in this slice; [u] is served by comment 3. DESK DEFAULT.
  */
-export const FRONT_CLOSE_VOWELS: ReadonlySet<string> = new Set(['i', 'ɪ', 'ɨ', 'e']);
+const FRONT_CLOSE_VOWELS: ReadonlySet<string> = new Set(['i', 'ɪ', 'ɨ', 'e']);
 
 /** A skip counts as point 3 and "not sure" as point 2. Dann, 2026-09-24 23:22 and 23:37. */
 export function effectivePoint(p: IntakePoint | undefined): 1 | 2 | 3 | 4 | 5 {
@@ -108,10 +102,26 @@ export function registerFor(intake: IntakeAnswers | undefined): Register {
 	return n <= 2 ? 'plain' : n === 3 ? 'working' : 'technical';
 }
 
-/** Treble by the typed secondo; `undefined` when no secondo was typed. */
-export function isTreble(profile: VoiceProfileSnapshot, defaults: CommentDefaults = COMMENT_DEFAULTS): boolean | undefined {
+/** The voice types that are treble. "Not sure" has no row, so it stays undecided. */
+export const TREBLE_BY_TYPE: Record<Exclude<Tier1Id, 'not-sure'>, boolean> = {
+	soprano: true,
+	'mezzo-soprano': true,
+	contralto: true,
+	countertenor: true,
+	tenor: false,
+	baritone: false,
+	'bass-baritone': false,
+	bass: false,
+};
+
+/**
+ * Whether the voice is treble: by the typed secondo, or, with none, by the chosen voice type (Dann 2026-12-26, audit l-D4).
+ * `undefined` for a singer who typed no secondo and is "Not sure".
+ */
+export function isTreble(profile: VoiceProfileSnapshot, voiceType?: string, defaults: CommentDefaults = COMMENT_DEFAULTS): boolean | undefined {
 	const s = profile.passaggio?.secondo;
-	return s ? pitchToMidi(s) >= defaults.trebleSecondoMidi : undefined;
+	if (s) return pitchToMidi(s) >= defaults.trebleSecondoMidi;
+	return (TREBLE_BY_TYPE as Partial<Record<string, boolean>>)[voiceType ?? ''];
 }
 
 // ── The derivations, lifted from the frequency run ───────────────────
@@ -124,7 +134,7 @@ export interface NoteFacts {
 	foHz: number;
 	/** The singer's fR1 for this note's vowel. Absent: not assessed. */
 	fR1Hz?: number;
-	/** The turning pitch, fR1 ÷ 2 (`frequency-run.run.ts:597`, as it was). */
+	/** The turning pitch, fR1 ÷ 2 (`frequency-run.run.ts`, as it was). */
 	turningHz?: number;
 	/** Signed semitones from the turning pitch to the note; positive above it. */
 	semitonesFromTurning?: number;
@@ -143,8 +153,6 @@ export interface NoteFacts {
 	headIndex: number;
 }
 
-const hzOfMidi = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
-
 /** One `NoteFacts` per note, in the order given (performance order in the app and the run). */
 export function noteFacts(notes: readonly NoteCondition[], profile: VoiceProfileSnapshot): NoteFacts[] {
 	const phraseTop = new Map<number, number>();
@@ -156,18 +164,18 @@ export function noteFacts(notes: readonly NoteCondition[], profile: VoiceProfile
 	notes.forEach((n, i) => heads.push(n.approach?.band === 'tie' && i > 0 ? heads[i - 1] : i));
 	const chainSeconds = new Map<number, number>();
 	notes.forEach((n, i) => {
-		if (n.seconds !== undefined) chainSeconds.set(heads[i], (chainSeconds.get(heads[i]) ?? 0) + n.seconds);
+		chainSeconds.set(heads[i], (chainSeconds.get(heads[i]) ?? 0) + n.seconds);
 	});
 
 	return notes.map((n, i) => {
-		const foHz = hzOfMidi(n.midi);
+		const foHz = hzOf(n.midi);
 		const fR1 = n.vowel !== undefined ? profile.fR1[n.vowel] : undefined;
 		const fR1Hz = typeof fR1 === 'number' && fR1 > 0 ? fR1 : undefined;
 		const turningHz = fR1Hz !== undefined ? fR1Hz / 2 : undefined;
 		return {
 			note: n,
 			foHz,
-			...(fR1Hz !== undefined ? { fR1Hz, centsFromFR1: 1200 * Math.log2(foHz / fR1Hz) } : {}),
+			...(fR1Hz !== undefined ? { fR1Hz, centsFromFR1: centsBetween(fR1Hz, foHz) } : {}),
 			...(turningHz !== undefined ? { turningHz, semitonesFromTurning: 12 * Math.log2(foHz / turningHz) } : {}),
 			...(primo !== undefined && secondo !== undefined
 				? {
@@ -196,7 +204,7 @@ export type Challenge = 'sustain' | 'leap' | 'resonance' | 'turn' | 'closedU';
 export const STAKES_ORDER: readonly Challenge[] = ['sustain', 'leap', 'turn', 'resonance', 'closedU'];
 
 /** Which Q6 topic hides each comment. Comment 3 answers to none (DESK DEFAULT, 13:28). */
-export const TOPIC_OF: Record<CommentKind, IntakeTopic | null> = {
+const TOPIC_OF: Record<CommentKind, IntakeTopic | null> = {
 	sustained: 'sustained',
 	turning: 'passaggi',
 	closedU: null,
@@ -285,7 +293,7 @@ export interface NoteComment {
 	resonance?: { side: 'above' | 'under'; fR1Hz: number; cents: number };
 	/** Comment 2's turn, non-treble. */
 	turn?: { turningHz: number; semitones: number; justPast: boolean };
-	/** Signed semitones from the typed secondo; absent without typed passaggi. Comment 3's frame names it (r7). */
+	/** Signed semitones from the typed secondo; absent without typed passaggi. Comment 3's frame names it. */
 	toSecondo?: number;
 	/** Comment 1's "notice this": the phrase comes down through the zona. Computed, not yet worded. */
 	descent: boolean;

@@ -4,12 +4,10 @@
  * word with two meanings ("month" and "moon").
  */
 import { test, expect, type Page } from '@playwright/test';
-import { transcribe, waitForDictionary } from './helpers';
+import { openIlya, transcribe, waitForDictionary } from './helpers';
 
 async function open(page: Page, language: 'en' | 'fr', text: string) {
-	await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
-	await page.goto('/');
-	await waitForDictionary(page);
+	await openIlya(page, { language });
 	await transcribe(page, text);
 	await page.locator('[data-word-index="0-0"]').click();
 	const station = page.getByRole('button', { name: /^(Analysis|Analyse)$/i });

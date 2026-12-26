@@ -1,22 +1,11 @@
 /**
- * N.112 increment 2, AMENDED BY N.113a. The seats follow the diff.
+ * The seats follow the diff (Dann 2026-09-07): a deletion vacates its notes and moves nothing else, an insert takes open notes
+ * only and never pushes the tail, and a replacement takes the notes the old word vacated. *"I expected the mnogo to disappear
+ * without affecting the other text underlays."*
  *
- * **RULED BY DANN 2026-09-07 on his walk of `e1bcb67`**, reversing the desk
- * default this file was written to: a deletion vacates its notes and moves
- * NOTHING else, an insert takes OPEN notes only and never pushes the tail, and
- * a replacement takes the notes the old word vacated. His words: *"I expected
- * the mnogo to disappear without affecting the other text underlays."*
- *
- * Six expectations below were written for the slide and are rewritten here
- * rather than deleted, so the ruling reads against what it replaced.
- *
- * THE SHAPE OF THESE TESTS. A poem's words, a queue built from them by hand,
- * and a line of note ids. The queue is hand-built for the same reason
- * `pairings.test.ts` hand-builds its own: the rule under test is the re-seat,
- * and routing it through `processText` would test the syllabifier instead.
- *
- * The words are the alias's own, `Ком-нат-ка тес-на-я ти-ха-я ми-ла-я`, so a
- * failure reads against the file Dann walks.
+ * The shape of these tests: a poem's words, a queue built from them by hand, and a line of note ids. The queue is hand-built
+ * because the rule under test is the re-seat, and routing it through `processText` would test the syllabifier instead. The
+ * words are `Ком-нат-ка тес-на-я ти-ха-я ми-ла-я`.
  */
 import { describe, expect, it } from 'vitest';
 import { reseatByDiff } from './reseat';
@@ -301,20 +290,10 @@ describe('reseatByDiff', () => {
 		expect(line(original, IDS).slice(0, 2)).toEqual(['раз', 'два']);
 	});
 
-	/* ── The walk defect on `b191867`, Dann 2026-09-07 (memo §9) ──────
-	   On the alias's real state, replacing a word in line 2 seated the new word
-	   on system 1's notes 1 to 5 and left the word it replaced standing. The
-	   anchor for the insert had resolved near the head of the piece.
-
-	   THE CAUSE. `readScoreText` joins a score's whole underlay into ONE line
-	   (`clitic-seat.ts:449`), so a seat made from the score's own words carries
-	   `lineIndex 0` with a running `wordIndex`. Those coordinates collide with
-	   the poem's first line, and the re-seat consulted the diff BY POSITION
-	   alone, so a score coordinate was read as a poem coordinate: it anchored
-	   the insert, and it was itself rewritten with the poem's word.
-
-	   `origin.word` is the discriminator Dann ruled on 2026-08-13 and it was
-	   never consulted. These four pin that it is now. */
+	/* `readScoreText` joins a score's whole underlay into one line (`clitic-seat.ts`), so a seat made from the score's own words
+	   carries `lineIndex 0` with a running `wordIndex`. Those coordinates collide with the poem's first line, and a lookup by
+	   position alone would anchor an insert near the head of the piece and write the poem's word over the seat. `origin.word`
+	   tells them apart (Dann 2026-08-13), and these four pin it. */
 	const SCORE_ORIGIN = (i: number) => ({ lineIndex: 0, wordIndex: i, slotIndex: 0, word: `w${i}` });
 
 	it('leaves a seat made from the score\'s own words exactly where it stands', () => {
@@ -442,6 +421,17 @@ describe('reseatByDiff', () => {
 		expect(r.seated).toBe(0);
 	});
 
+	it('seats a replaced word whole where the scan read one of its notes twice, so two notes have one id', () => {
+		// Borodin's «Спящая княжна», bar 23: «про мчался» on и, про, про (read twice), мчал, ся.
+		const ids = ['n0', 'n1', 'n1', 'n2', 'n3'];
+		const was = [['и', 'про', 'мчался']];
+		const queue = [slot('и', 0, 0, 0, 'и'), slot('про', 0, 1, 0, 'про'), slot('мчал', 0, 2, 0, 'мчался'), slot('ся', 0, 2, 1, 'мчался')];
+		const now = [['и', 'промчался']];
+		const next = [slot('и', 0, 0, 0, 'и'), slot('пром', 0, 1, 0, 'промчался'), slot('чал', 0, 1, 1, 'промчался'), slot('ся', 0, 1, 2, 'промчался')];
+		const r = reseatByDiff(seatAll(queue, ['n0', 'n1', 'n2', 'n3']), ids, next, diffWordGrid(was, now), was);
+		expect(line(r.map, ['n0', 'n1', 'n2', 'n3'])).toEqual(['и', 'пром', 'чал', 'ся']);
+		expect(r.unseated).toBe(0);
+	});
 	it('gives a replacement only the notes the word it replaced vacated', () => {
 		// Three syllables become five. Two of the five find no open note,
 		// because the word after them is standing on those notes.
@@ -500,5 +490,29 @@ describe('a word whose ё the transcription restored («Островок», song
 		expect(line(r.map, IDS.slice(0, 4))).toEqual(['всё', 'дрем', 'лет', null]);
 		expect(r.kept).toBe(0);
 		expect(r.unseated).toBe(0);
+	});
+});
+
+describe('a replacement of as many syllables, with open notes among the ones it replaces (song trial 2026-12-24)', () => {
+	/** `slots` on the notes named, the other notes undecided. */
+	const on = (slots: readonly Slot[], ids: readonly string[]): PairingMap => seatAll(slots, ids);
+
+	it('takes the very notes the old words were on: «оне другую» for «о недру гую», the run after «не» left open', () => {
+		const before = [['мне', 'о', 'недру', 'гую', 'жизнь']];
+		const after = [['мне', 'оне', 'другую', 'жизнь']];
+		const read = [slot('мне', 0, 0, 0, 'мне'), slot('о', 0, 1, 0, 'о'), slot('нед', 0, 2, 0, 'недру'), slot('ру', 0, 2, 1, 'недру'), slot('гу', 0, 3, 0, 'гую'), slot('ю', 0, 3, 1, 'гую'), slot('жизнь', 0, 4, 0, 'жизнь')];
+		const queue = [slot('мне', 0, 0, 0, 'мне'), slot('о', 0, 1, 0, 'оне'), slot('не', 0, 1, 1, 'оне'), slot('дру', 0, 2, 0, 'другую'), slot('гу', 0, 2, 1, 'другую'), slot('ю', 0, 2, 2, 'другую'), slot('жизнь', 0, 3, 0, 'жизнь')];
+		const ids = ['a', 'b', 'c', 'run1', 'run2', 'd', 'e', 'f', 'g'];
+		const r = reseatByDiff(on(read, ['a', 'b', 'c', 'd', 'e', 'f', 'g']), ids, queue, diffWordGrid(before, after), before);
+		expect(line(r.map, ids)).toEqual(['мне', 'о', 'не', null, null, 'дру', 'гу', 'ю', 'жизнь']);
+		expect([r.seated, r.unseated]).toEqual([5, 0]);
+	});
+
+	it('takes the old word\'s notes where a run stands before it', () => {
+		const read = [slot('ком', 0, 0, 0, 'комнатка'), slot('нат', 0, 0, 1, 'комнатка'), slot('ка', 0, 0, 2, 'комнатка'), slot('тес', 0, 1, 0, 'теснал'), slot('нал', 0, 1, 1, 'теснал')];
+		const queue = [...read.slice(0, 3), slot('тес', 0, 1, 0, 'тесно'), slot('но', 0, 1, 1, 'тесно')];
+		const ids = ['a', 'b', 'c', 'run', 'd', 'e'];
+		const r = reseatByDiff(on(read, ['a', 'b', 'c', 'd', 'e']), ids, queue, diffWordGrid([['комнатка', 'теснал']], [['комнатка', 'тесно']]), [['комнатка', 'теснал']]);
+		expect(line(r.map, ids)).toEqual(['ком', 'нат', 'ка', null, 'тес', 'но']);
 	});
 });

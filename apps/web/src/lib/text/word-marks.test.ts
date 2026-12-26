@@ -38,9 +38,9 @@ describe('WordMarks, the set-aside rhyme', () => {
 describe('WordMarks', () => {
 	it('assigns, promotes a clitic, and reverts a stress mark', () => {
 		const m = new WordMarks();
-		m.assignStress('0-1', { isProclitic: true }, 1, 'user');
-		expect(m.stress.get('0-1')).toEqual({ stressIndex: 1, stressSource: 'user', promotedFromClitic: true });
-		m.assignStress('0-1', {}, 0, 'user');
+		m.assignStress('0-1', { isProclitic: true }, 1, 'user-dictionary');
+		expect(m.stress.get('0-1')).toEqual({ stressIndex: 1, stressSource: 'user-dictionary', promotedFromClitic: true });
+		m.assignStress('0-1', {}, 0, 'user-dictionary');
 		expect(m.stress.get('0-1')?.promotedFromClitic).toBe(true);
 		m.revertStress('0-1');
 		expect(m.stress.size).toBe(0);
@@ -48,7 +48,7 @@ describe('WordMarks', () => {
 
 	it('toggles ё, spot, and a syllable boundary', () => {
 		const m = new WordMarks();
-		m.toggleYo('0-0-2', 'user');
+		m.toggleYo('0-0-2', 'user-dictionary');
 		expect(m.yo.has('0-0-2')).toBe(true);
 		m.toggleYo('0-0-2', null);
 		expect(m.yo.size).toBe(0);
@@ -71,14 +71,14 @@ describe('WordMarks', () => {
 	it('keeps two witnesses\' marks apart', () => {
 		const lyrics = new WordMarks();
 		const poem = new WordMarks();
-		poem.assignStress('0-0', {}, 1, 'user');
+		poem.assignStress('0-0', {}, 1, 'user-dictionary');
 		expect(lyrics.stress.size).toBe(0);
 	});
 
 	it('carries every map across a diff, the ё toggles by word', () => {
 		const m = new WordMarks();
-		m.assignStress('0-1', {}, 0, 'user');
-		m.toggleYo('0-1-3', 'user');
+		m.assignStress('0-1', {}, 0, 'user-dictionary');
+		m.toggleYo('0-1-3', 'user-dictionary');
 		m.toggleSpot('0-1', false);
 		m.carry(diffWordGrid([['а', 'б']], [['в'], ['а', 'б']]));
 		expect([...m.stress.keys()]).toEqual(['1-1']);

@@ -15,7 +15,7 @@
 
 <style>
 	.saved-note {
-		font-size: 0.8em;
+		font-size: var(--text-2);
 		color: inherit;
 		opacity: 0.75;
 		margin-left: 0.5em;

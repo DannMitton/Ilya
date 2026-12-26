@@ -5,10 +5,10 @@
  * one branch only).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { crc32, zipBytes, takeBase, holdCapture, heldCount, heldZip, clearHeld, setSungVowel, sungVowel, captureFileEnabled, panelFace, panelPickerLine, panelLastTakeLine, panelAddressLine, lastHeldPicker, PANEL_TAB_WIDTH_PX, PANEL_TAB_BOTTOM_PX } from './capture-file';
-import { measurePicker } from '../chart/measure-switch';
+import { measurePicker } from '../measure-switch';
 import { SYNTH_SR, synthFry } from './fry-synth';
 
 const here = (f: string) => join(__dirname, f);
@@ -101,13 +101,13 @@ describe('privacy: nothing leaves the browser', () => {
 			expect(code, word).not.toMatch(new RegExp(`\\b${word}\\b`));
 		}
 		expect(code).not.toMatch(/https?:\/\//);
-		expect(code).not.toMatch(/\bimport\s+[^;]*from\s+['"](?!\.\/(analyze|extract)['"])/);
+		expect(code).not.toMatch(/\bimport\s+[^;]*from\s+['"](?!\.\/(analyze|extraction)['"])/);
 	});
 });
 
 describe('the recorder is out of every build that does not set the flag', () => {
 	it('each use in live.ts and stub-switch.ts sits behind `__ILYA_RECORDER__ &&` on its own line', () => {
-		for (const f of ['live.ts', '../chart/stub-switch.ts']) {
+		for (const f of ['live.ts', '../capture-session.ts']) {
 			const lines = read(f).split('\n');
 			lines.forEach((l, i) => {
 				if (/^\s*(\/\/|\*|\/\*)/.test(l) || /^import\b/.test(l)) return;
@@ -118,19 +118,7 @@ describe('the recorder is out of every build that does not set the flag', () => 
 		}
 	});
 
-	it('no other file in the app imports the recorder', () => {
-		const importers: string[] = [];
-		const walk = (dir: string) => {
-			for (const e of readdirSync(dir, { withFileTypes: true })) {
-				const p = join(dir, e.name);
-				if (e.isDirectory()) { if (e.name !== 'node_modules') walk(p); continue; }
-				if (!/\.(ts|svelte)$/.test(e.name) || /\.test\.ts$/.test(e.name)) continue;
-				if (/from\s+['"][^'"]*capture-file['"]/.test(readFileSync(p, 'utf8'))) importers.push(p.replace(/^.*\/src\//, 'src/'));
-			}
-		};
-		walk(join(__dirname, '../../..'));
-		expect(importers.sort()).toEqual(['src/lib/voice/chart/stub-switch.ts', 'src/lib/voice/engine/live.ts']);
-	});
+	// That no other file imports the recorder is a rule in `scripts/ratchets.json` (`importRules`).
 
 	it('vercel.json sets PUBLIC_RECORDER only inside a branch test, and no other build setting does', () => {
 		const v = JSON.parse(readFileSync(join(__dirname, '../../../../../../vercel.json'), 'utf8')) as { buildCommand: string };
@@ -172,7 +160,7 @@ describe('the recorder panel on a phone (lane 65, Step 3)', () => {
 		expect(code).not.toMatch(/right:12px;bottom:12px/);
 		expect(code).toMatch(/mountRecorderPanel\(picker: Picker = 'path'\)/);
 		expect(code).toMatch(/let panelPicker: Picker = 'path'/);
-		const line = read('../chart/stub-switch.ts').split('\n').find((l) => /mountRecorderPanel\(/.test(l) && !/^\s*(\/\/|\*|import)/.test(l))!;
+		const line = read('../capture-session.ts').split('\n').find((l) => /mountRecorderPanel\(/.test(l) && !/^\s*(\/\/|\*|import)/.test(l))!;
 		expect(line).toMatch(/__ILYA_RECORDER__\s*&&\s*captureFileEnabled\(\)\)\s*mountRecorderPanel\(measurePicker\(search\)\)/);
 	});
 });
@@ -220,9 +208,9 @@ describe('the recorder panel follows the session (lane 66, Step 2)', () => {
 		expect(body.slice(exists, exists + 80)).toMatch(/refreshPanel\(\); return;/);
 	});
 
-	it('the sidecar still falls back to shipped for a record with no picker; the file still imports only analyze and extract', () => {
+	it('the sidecar still falls back to shipped for a record with no picker; the file still imports only analyze and extraction', () => {
 		expect(read('capture-file.ts')).toMatch(/picker: rec\.picker \?\? 'shipped'/);
 		const imports = [...read('capture-file.ts').matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]).sort();
-		expect(imports).toEqual(['./analyze', './extract']);
+		expect(imports).toEqual(['./analyze', './extraction']);
 	});
 });

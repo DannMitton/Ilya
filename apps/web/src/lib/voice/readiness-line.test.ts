@@ -1,5 +1,5 @@
 /**
- * Lane 171: the count-in's first dot stays lit from its first frame. A frame's timestamp is when the frame began, which can come before the
+ * The count-in's first dot stays lit from its first frame. A frame's timestamp is when the frame began, which can come before the
  * moment the ramp started; unclamped, that elapsed time read negative and the first dot went out for one frame (desk, N.325 live check).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

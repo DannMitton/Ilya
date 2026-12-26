@@ -17,7 +17,7 @@
  * restored, as any other is, so the ⟨ё⟩ on the letter row switches it back.
  *
  * WHAT DOES NOT GO IN. A word with one right stress belongs in `exact-words-corrected.ts`; a rule about neighbours that needs no list
- * belongs in `context-reading.ts`. An ordinary inversion at the start of a line (Или, Между) is not a fault, and neither is a stress the
+ * belongs in `context-reading.ts`, or, where it only puts back a ё (слезы, звезды, щеки), in `plural-yo.ts`, which runs first. An ordinary inversion at the start of a line (Или, Между) is not a fault, and neither is a stress the
  * preposition takes from its noun (по́ морю).
  *
  * FOUND by scanning all 327 poems of the library: a word whose stress falls on a weak place of a line whose metre is otherwise
@@ -36,7 +36,7 @@ export type LineReading = readonly [phrase: string, settledBy: Evidence, meaning
 /**
  * Meanings a row can name where the dictionary has none for the reading, or has another word's: seven names (марта is its "of March", буян its brawler, кура its hen, лета its "of
  * summer", маша its "waving", один its "one", грязной its "dirty"), and seven words whose sense in these lines the dictionary lacks or
- * opens elsewhere. The French is a draft until Dann rules it.
+ * opens elsewhere. The French is RULED by Dann 2026-12-26.
  */
 export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: string; pos: string }> = {
 	Кура: { en: 'Kura (river)', fr: 'Koura (fleuve)', pos: 'name' },
@@ -47,7 +47,7 @@ export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: str
 	Один: { en: 'Odin', fr: 'Odin', pos: 'name' },
 	Грязной: { en: 'Gryaznoy', fr: 'Griaznoï', pos: 'name' },
 	года: { en: 'years', fr: 'années', lemma: 'год', pos: 'noun' },
-	довольно: { en: 'enough, stop', fr: 'assez', lemma: 'полно', pos: 'intj' },
+	довольно: { en: 'enough, stop', fr: 'assez, ça suffit', lemma: 'полно', pos: 'intj' },
 	туман: { en: 'vapours, mist', fr: 'vapeurs, brume', lemma: 'пар', pos: 'noun' },
 	навес: { en: 'canopy', fr: 'voûte, dais', lemma: 'полог', pos: 'noun' },
 	лапы: { en: 'hind legs', fr: 'pattes de derrière', lemma: 'дыбы', pos: 'noun' },
@@ -336,24 +336,6 @@ function* matches(line: readonly { cleanWord: string }[]): Generator<{ row: Row;
 	}
 }
 
-/**
- * «СЛЕЗ» AND «СЛЕЗЫ» WITHOUT THEIR DOTS. The dictionary opens them on слез ("climbed down") and слезы́ ("of a tear"), and a poem
- * means слёз and слёзы, "tears". слез is the verb only before с, со, or из (слез с коня). слезы is the genitive singular where the line
- * has a не, ни, нет, or без («Слезы не знал я никогда»), or a genitive preposition, an adjective in -ой or -ей, or a noun right before
- * it (от слезы, одной слезы, капля слезы), or one in -ей or -ой after it. Doubt keeps the print's слезы́, and a row can answer.
- */
-const GENITIVE_BEFORE = /^(из|от|до|для|с|со|у|кроме|вместо|вокруг|после)$|..(ой|ей|ою|ею)$/;
-function readTears(line: readonly LineWord[], i: number): string | null {
-	const word = fold(line[i].cleanWord);
-	if (word === 'слез') return /^(с|со|из)$/.test(fold(line[i + 1]?.cleanWord ?? '')) ? null : 'слёз';
-	if (word !== 'слезы' || line.length === 1) return null;
-	const before = fold(line[i - 1]?.cleanWord ?? '').replace(/^(мно|тобо|собо)[йю]$/, '');
-	const after = fold(line[i + 1]?.cleanWord ?? '');
-	if (line.some((w) => /^(не|ни|нет|без)$/.test(fold(w.cleanWord)))) return null;
-	if (GENITIVE_BEFORE.test(before) || line[i - 1]?.pos === 'noun' && !line[i - 1].punctuation || /..(ой|ей)$/.test(after)) return null;
-	return 'слёзы';
-}
-
 interface LineWord {
 	cyrillic: string;
 	cleanWord: string;
@@ -379,7 +361,6 @@ function dotted(cyrillic: string, yo: string): string {
 export function restoreLineYo<W extends LineWord>(lines: W[][], rebuild: (spelling: string, was: W) => W): void {
 	for (const line of lines) {
 		const wanted = new Map<number, string>();
-		line.forEach((_, i) => { const yo = readTears(line, i); if (yo) wanted.set(i, yo); });
 		for (const { target, i } of matches(line)) if (target.yo) wanted.set(i, target.yo);
 		for (const [i, yo] of wanted) {
 			const was = line[i];

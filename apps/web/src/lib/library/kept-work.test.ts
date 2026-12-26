@@ -1,6 +1,5 @@
 /**
- * kept-work.test.ts: the audit's faults that could lose a singer's work or raise a false alarm about it
- * (N.204 unit m, D3, D6, D7, D8, and D10; repaired in lane 199). Each test fails on fd5287b8.
+ * Faults that could lose a singer's work, or raise a false alarm about it.
  *
  * Runes are inert under this suite, so an edit is modelled as `remote-write.test.ts` models it: the field is set
  * and `schedule()` is called, which is what the autosave effect does.
@@ -15,7 +14,8 @@ import { ACTIVE_SONG_KEY, openLibrary } from './index';
 import { createSaveScheduler, Library, type SaveScheduler } from './library';
 import { bootNotices } from './notices';
 import { renameSong } from './songs';
-import { emptySongRecord, type Outcome, type SongRecord } from './types';
+import { emptySongRecord, type SongRecord } from './types';
+import type { Outcome } from '../storage-outcome';
 
 const NOW = '2026-12-24T00:00:00.000Z';
 const song = (id: string, poem = 'Я тебя любил'): SongRecord => ({ ...emptySongRecord(id, NOW), poem });
@@ -155,7 +155,7 @@ describe('D3: the pointer to the open song is evidence only once that song is st
 		vi.stubGlobal('indexedDB', new IDBFactory()); // a new device: `openLibrary` keeps its connection, so a delete would wait for it
 	});
 	const alarms = (pointer: Awaited<ReturnType<typeof openLibrary>>['pointer']) =>
-		bootNotices({ loadFailure: null, persisted: true, pointer }, null).map((n) => n.key);
+		bootNotices({ loadFailure: null, persisted: true, pointer }, null).overPage.map((n) => n.key);
 
 	it('restoring a backup on a new device raises no alarm at the next visit', async () => {
 		const first = await openLibrary();

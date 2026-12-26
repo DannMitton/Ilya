@@ -4,7 +4,8 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { isCurrent, restoreScan, restoreStoredScan, type RestoreHooks } from './restore';
-import { READER_STAMP, type KeptReading } from './stamp';
+import { READER_STAMP } from './stamp';
+import type { KeptReading } from '$lib/library/kept-reading';
 import type { OmrReadResult } from './homr-reader';
 
 const scan = new File([new Uint8Array([1, 2, 3])], 'tchaikovsky.pdf', { type: 'application/pdf' });

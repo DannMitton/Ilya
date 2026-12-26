@@ -1,8 +1,5 @@
 <script lang="ts">
-	/**
-	 * THE SCORE'S OVERLAYS, one mount (QUEUE row 138, T1). `MarkupPane.svelte` is at its line ceiling and mounted `ClefControls` alone; this
-	 * wrapper holds that and the time signature card, so adding the card cost the pane no line.
-	 */
+	/** The score's overlays, one mount: the clef's controls and the time signature card. */
 	import type { Language } from '$lib/i18n';
 	import ClefControls from './ClefControls.svelte';
 	import TimeSignatureControls from './TimeSignatureControls.svelte';
