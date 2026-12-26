@@ -90,6 +90,9 @@ search, page layout, and `staff-renderer.ts`, which engraves a staff as SVG.
   (pp. 168, 238, 244, 292, 338, 341, 342). Над, пред, об, из, низ, and через
   are Claude's inference from those examples (2026-12-25): Grayson prints no
   such word with them.
+  A long consonant at the end of a prefix opens the later syllable when one more
+  consonant follows, and closes the earlier one when two follow (Dann,
+  2026-12-26; Grayson, pp. 227, 233, 238). The second half rests on one word.
 - `src/lib/i18n.ts` holds the interface's words, in both languages. The LEARN
   and GUIDE texts are written in each language in `components/Reading/`, and
   the word explanations come from `data/blurb-composer.json`. That file is at
