@@ -64,7 +64,6 @@
 	import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success';
 	import { currentGuideAnchor } from '$lib/guide-anchors';
 	import { type Language, t } from '$lib/i18n';
-	import InsightsPane from '$lib/insights/InsightsPane.svelte';
 	import type { OpenedLibrary } from '$lib/library';
 	import { SongDocument } from '$lib/library/document.svelte';
 	import { createMemoryDriver, type SourceBytes } from '$lib/library/driver';
@@ -75,7 +74,6 @@
 	import { StorageNotices } from '$lib/library/storage-notices.svelte';
 	import { emptySongRecord, LEGACY_SONG_ID } from '$lib/library/types';
 	import { loadDictionary, type LoaderState, poemLibrary } from '$lib/loader';
-	import MelodyPane from '$lib/melody/MelodyPane.svelte';
 	import { transpositionRulerState } from '$lib/melody/transposition-ruler-state.svelte';
 	import { clearScoreFilled, dropTagsForEdits, type MetadataState, onScoreIngested, revertToScoreHeader } from '$lib/metadata-provenance';
 	import { storedWithReading } from '$lib/omr/restore';
@@ -94,7 +92,6 @@
 	import { CorrectionCursor } from '$lib/score/correction-cursor.svelte';
 	import { createCorrectionKeys } from '$lib/score/correction-keys';
 	import { CorrectionVerbs } from '$lib/score/correction-verbs.svelte';
-	import CorrectionSurface from '$lib/score/CorrectionSurface.svelte';
 	import { beatOfEntry, measureFill } from '$lib/score/entry';
 	import { lineWithGraceStops } from '$lib/score/grace-layer';
 	import { heldMeasureReads } from '$lib/score/held-measure';
@@ -107,7 +104,6 @@
 	import { gapFollows, gapLine, headerLine, takenLine } from '$lib/score/loupe-readout';
 	import { bundleForVerse, type LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 	import { LoupeSwipe } from '$lib/score/loupe-swipe.svelte';
-	import Loupe from '$lib/score/Loupe.svelte';
 	import { clickLeavesLoupe, entryTapped } from '$lib/score/page-tap';
 	import { drawPairings } from '$lib/score/pairings';
 	import { musicPhraseEnds, phraseEndsKey, shouldRerunForPhraseEnds } from '$lib/score/phrase-ends';
@@ -125,6 +121,7 @@
 	import { withWaitingNames } from '$lib/score/waiting-names.svelte';
 	import { wordLineText, wordScoreFor } from '$lib/score/word-line';
 	import { readingArrival, scrollToAnchor } from '$lib/scroll-to-anchor';
+	import { studioLater } from '$lib/studio-later.svelte';
 	import { applyOpenSyllabificationToLines } from '$lib/syllable-utils';
 	import { tempoUi } from '$lib/tempo/tempo-ui.svelte';
 	import TempoControl from '$lib/tempo/TempoControl.svelte';
@@ -147,13 +144,12 @@
 	import type { SongMetadata, WordStackData } from '$lib/types';
 	import { refreshToNewVersion, startUpdateChecks } from '$lib/update-check';
 	import { type ActiveVoice, NO_VOICE } from '$lib/voice/active-voice';
-	import CalibrationWizard from '$lib/voice/CalibrationWizard.svelte';
 	import { isSung, stableCore } from '$lib/voice/engine/sung';
 	import { SYNTHETIC_VOWELS } from '$lib/voice/engine/synthesis';
 	import { VOWELS } from '$lib/voice/engine/types';
 	import { finishEarlyState } from '$lib/voice/finish-early';
 	import { pitchLabel } from '$lib/voice/note-picker';
-	import { hasAnyReadings, usableReadingCount } from '$lib/voice/profileStore';
+	import { hasAnyReadings, PROFILES_KEY, usableReadingCount } from '$lib/voice/profileStore';
 	import { INCLUDE_MARKUP_INSIGHTS } from '$lib/wall';
 
 	let { data }: { data: { opened: OpenedLibrary | null } } = $props();
@@ -297,6 +293,7 @@
 	let studioDocument = $state<StudioDocument>('text');
 	/** The two as one id: what the tabs name and the device stores. MELODY's id is 'markup', which stored tabs hold. */
 	const activeTab = $derived(tabIdFor({ destination, studioDocument }));
+	const onStudioPart = $derived(destination === 'studio' && studioDocument !== 'text');
 	const onMelody = $derived(destination === 'studio' && studioDocument === 'markup');
 
 	/**
@@ -998,6 +995,14 @@
 
 	/* ── The start ── */
 
+	/* MELODY, INSIGHTS, the Loupe, and VOICE's recording screens come after the first page. A singer's first visit fetches them once the dictionary is in.
+	   A returning singer, whose voice they hold, gets them at once, and so does anyone who opens one. */
+	const studioParts = $derived(studioLater.parts);
+	const returning = opened !== null && opened.pointer.songCount > 0;
+	$effect(() => {
+		if (returning || recall(PROFILES_KEY) || onStudioPart || doors.calibrating || !loaderState.isLoading) untrack(() => studioLater.load());
+	});
+
 	let updateDismissed = $state(false);
 	let updateOffline = $state(false);
 	onMount(() => startUpdateChecks({ check: updated.check, win: window, doc: document }));
@@ -1131,7 +1136,7 @@
 			{#if INCLUDE_MARKUP_INSIGHTS}
 				<div class="takeover-panel">
 					{#key voiceEpoch}
-						<CalibrationWizard
+						{#if studioParts}<studioParts.CalibrationWizard
 							{language}
 							takeoverVisible={doors.calibrating}
 							openRequest={doors.request}
@@ -1144,7 +1149,7 @@
 								handleTabChange('learn');
 								handleHeadingNavigate('learn-u3-note-o');
 							}}
-						/>
+						/>{:else if doors.calibrating}{@render partMissing()}{/if}
 					{/key}
 				</div>
 			{/if}
@@ -1351,8 +1356,8 @@
 			{:else}
 				{@render transcriptionPaper()}
 			{/if}
-		{:else if destination === 'studio' && studioDocument === 'insights'}
-			<InsightsPane
+		{:else if studioParts && destination === 'studio' && studioDocument === 'insights'}
+			<studioParts.InsightsPane
 				{phoneLayout}
 				pageSize={paperSize.current}
 				formants={voice.formants}
@@ -1384,7 +1389,7 @@
 				tempoChoice={doc.tempo}
 				ontempo={tempoUi.openControl}
 			/>
-		{:else if destination === 'studio'}
+		{:else if studioParts && destination === 'studio'}
 			{#if wordlessHint}
 				{@const { key, arg } = wordlessHint}
 				<WordlessHint
@@ -1399,7 +1404,7 @@
 					ondismiss={() => scanBanners.dismiss(key, arg)}
 				/>
 			{/if}
-			<MelodyPane
+			<studioParts.MelodyPane
 				{phoneLayout}
 				pageSize={paperSize.current}
 				transcribedLines={transcriber.lines}
@@ -1428,6 +1433,8 @@
 				tempoChoice={doc.tempo}
 				links={{ input: doors.input, voice: doors.voiceBand }}
 			/>
+		{:else if destination === 'studio'}
+			{@render partMissing()}
 		{:else}
 			<ReadingPaper {language}>
 				{#snippet content()}
@@ -1445,8 +1452,11 @@
 		{/if}
 	</main>
 </div>
+{#snippet partMissing()}
+	{#if studioLater.failed}<p role="status"><IlyaName text={t('offline.part', language)} /></p>{/if}
+{/snippet}
 {#snippet loupeCorrections()}
-	<CorrectionSurface
+	{#if studioParts}<studioParts.CorrectionSurface
 		open={loupeOpen}
 		{language}
 		readout={readoutLine}
@@ -1489,10 +1499,10 @@
 		onclosetuplet={tuplet.close}
 		ontupletdef={tuplet.apply}
 		{onhold}
-	/>
+	/>{/if}
 {/snippet}
-{#if loupeAvailable && loupeOpen && cursor}
-	<Loupe
+{#if studioParts && loupeAvailable && loupeOpen && cursor}
+	<studioParts.Loupe
 		open={loupeOpen}
 		measureLabel={heldMeasureLabel}
 		noteLine={loupeNoteLine}
