@@ -81,6 +81,7 @@ export const SHIPPED = [
 	vendored('Tesseract Russian language data (@tesseract.js-data/rus 1.0.0, from naptha/tessdata)', 'Apache-2.0', 'tessdata-naptha-LICENSE.txt', 'Reads a photographed poem (/omr/models/underlay/rus.traineddata.gz, unchanged). The npm package’s licence field says MIT and it carries no licence file; the data comes from naptha/tessdata, whose licence follows.'),
 	vendored('Tesseract tessdata_best, Cyrillic', 'Apache-2.0', 'tessdata_best-LICENSE.txt', 'Ilya’s own model for the words under the notes (/omr/models/underlay/rus_prereform_r2_29000.traineddata) was fine-tuned from Tesseract’s Cyrillic.traineddata, changed by Ilya to read pre-reform Russian.'),
 	npm('libheif-js', null, 'Opens a HEIC photograph (/heif/libheif.wasm, its licence served beside it).'),
+	vendored('Versilian Community Sample Library, Steinway B grand piano', 'CC0-1.0', 'vcsl-LICENSE.txt', 'The piano that plays the melody (/sounds/piano/), by Versilian Studios LLC, changed by Ilya as /sounds/piano/SOURCE.txt says.'),
 ];
 
 function entryText(e) {

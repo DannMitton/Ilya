@@ -1,18 +1,19 @@
 /**
  * The sounds of playback (N.152): the piano that plays the voice line, and the click.
  *
- * BOTH ARE SYNTHESIZED in the browser, from oscillators, noise, and filters.
- * Nothing is downloaded, so playback works offline and starts at once, and no
- * sample library's licence enters the project. The cost is realism: this piano is
- * "the least bad" (Dann, 2026-12-26). Every number here is JUDGEMENT; `LEVEL` was
- * set from measured loudness (`tools/playback-sounds`).
+ * THE PIANO IS A RECORDED ONE (`piano.ts`). The click, and the piano that stands in
+ * when the recordings cannot be had (a first visit on a failing connection), are
+ * SYNTHESIZED from oscillators, noise, and filters. Every number here is JUDGEMENT;
+ * `LEVEL` was set from measured loudness (`tools/playback-sounds`).
  *
  * ONE SOUND FOR NOW. Dann took out the flute, saxophone, choir, and synthesizer,
  * and the menu that chose among them, on 2026-12-26 "until we can access a free
  * library of better samples". To bring a sound back: add its name to `SOUND_IDS`
- * and its maker to `VOICES`; the player already takes the name of the sound. The
+ * and its maker to `VOICES`, or its recordings beside the piano's; the player already takes the name of the sound. The
  * four, the menu, and its strings are in the commit 9caf7e4c.
  */
+
+import { strikePiano, type Piano } from './piano';
 
 export const SOUND_IDS = ['piano'] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
@@ -97,9 +98,10 @@ const VOICES: Record<SoundId, Voice> = {
 	},
 };
 
-/** Sound one note into `out`. Everything it makes stops by itself. */
-export function strike(ctx: BaseAudioContext, out: AudioNode, sound: SoundId, s: Strike): void {
+/** Sound one note into `out`, on the recorded `piano` where there is one. Everything it makes stops by itself. */
+export function strike(ctx: BaseAudioContext, out: AudioNode, sound: SoundId, s: Strike, piano: Piano | null = null): void {
 	if (!(s.seconds > 0)) return;
+	if (piano) return strikePiano(ctx, out, piano, s);
 	VOICES[sound](ctx, out, s, hzOfMidi(s.midi), LEVEL[sound]);
 }
 

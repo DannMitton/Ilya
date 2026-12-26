@@ -42,9 +42,14 @@ const DECODER_FILES = [
 ];
 const DECODER_DELAY_MS = 3000;
 
+// The recorded piano of playback (src/lib/playback/piano.ts), about 1 MB, fetched
+// in the background with the decoder and for the same reason: a singer who has
+// never pressed Play still hears it offline. MIDI notes 38 to 86, every fourth.
+const PIANO_FILES = Array.from({ length: 13 }, (_, i) => `/sounds/piano/${38 + 4 * i}.mp3`);
+
 function cacheDecoderLater(cache) {
   return new Promise((resolve) => setTimeout(resolve, DECODER_DELAY_MS))
-    .then(() => Promise.all(DECODER_FILES.map((url) => cache.add(url).catch(() => {}))));
+    .then(() => Promise.all([...DECODER_FILES, ...PIANO_FILES].map((url) => cache.add(url).catch(() => {}))));
 }
 
 self.addEventListener('install', (event) => {

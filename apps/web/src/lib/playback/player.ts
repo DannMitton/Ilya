@@ -15,9 +15,13 @@
  * whether the switch is on or off. It comes before the run's place: the song stands
  * still until it is over.
  *
+ * PLAY WAITS FOR THE RECORDED PIANO (`piano.ts`), but only `PIANO_WAIT_S`: after that this
+ * run sounds the computed one. A run never changes instrument under way.
+ *
  * THE CONTEXT IS MADE INSIDE THE TAP on Play: iOS lets no other context sound.
  */
 import type { Playback, PlaybackClick } from '@ilya/score-parser';
+import { loadPiano, type Piano } from './piano';
 import { DEFAULT_SOUND, click, strike, type SoundId } from './sounds';
 
 /** How far ahead notes are scheduled, and how often. */
@@ -31,6 +35,8 @@ const LEAST_S = 0.08;
 const REPEAT_GAP_S = 0.04;
 /** How long a run of quick moves (a held button) stays silent after the last. */
 const SETTLE_MS = 140;
+/** How long the first Play waits for the recorded piano. On a device that has it already, it takes a moment. */
+const PIANO_WAIT_S = 4;
 
 const EMPTY: Playback = { notes: [], cues: [], bars: [], clicks: [], seconds: 0 };
 
@@ -64,6 +70,7 @@ export class Player {
 	#song: Playback = EMPTY;
 	#sound: SoundId;
 	#clicking = false;
+	#piano: Piano | null = null;
 	/** The gain every click of this run goes through. */
 	#clicks: GainNode | null = null;
 	#nextClick = 0;
@@ -127,6 +134,10 @@ export class Player {
 			await this.#ctx.resume();
 		} catch {
 			// Refused: caught by the state below.
+		}
+		if (this.#playing && !this.#piano && this.#ctx?.state === 'running') {
+			const late = new Promise<null>((done) => setTimeout(done, PIANO_WAIT_S * 1000, null));
+			this.#piano = await Promise.race([loadPiano(this.#ctx), late]);
 		}
 		if (!this.#playing || this.#began !== null) return; // paused, or begun by a second tap, while the context woke
 		if (this.#ctx?.state !== 'running') this.pause();
@@ -229,7 +240,7 @@ export class Player {
 			const start = Math.max(n.start, this.#from);
 			let lasts = n.start + n.seconds - start;
 			if (after && after.midi === n.midi && after.start - (start + lasts) < REPEAT_GAP_S) lasts -= Math.min(REPEAT_GAP_S, lasts / 4);
-			strike(ctx, this.#bus, this.#sound, { midi: n.midi, at: Math.max(ctx.currentTime, this.#began + start - this.#from), seconds: lasts, gain: n.gain });
+			strike(ctx, this.#bus, this.#sound, { midi: n.midi, at: Math.max(ctx.currentTime, this.#began + start - this.#from), seconds: lasts, gain: n.gain }, this.#piano);
 		}
 		for (; this.#nextClick < clicks.length && clicks[this.#nextClick].start < now + AHEAD_S; this.#nextClick++) {
 			const c = clicks[this.#nextClick];

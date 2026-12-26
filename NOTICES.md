@@ -179,6 +179,14 @@ is not part of this repository.
 - **The time-signature network** (`omr-metre/`) was trained by the Ilya project and is
   released with Ilya.
 
+### The piano that plays the melody
+
+- **Versilian Community Sample Library** (VCSL), Versilian Studios LLC,
+  <https://github.com/sgossner/VCSL>, commit `7f9e4b5`: thirteen notes of its Steinway B
+  grand piano. Creative Commons CC0 1.0 Universal, so no credit is required.
+  The files are in `apps/web/static/sounds/piano/`, where `SOURCE.txt` names each
+  source file and what Ilya changed, and the library's licence is beside it.
+
 ### Fonts
 
 Each font is released under the SIL Open Font License, Version 1.1, and its licence text

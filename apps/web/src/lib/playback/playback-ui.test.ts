@@ -6,13 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Playback } from '@ilya/score-parser';
 import { onQuiet, quietPlayback } from './quiet';
 
-const struck = vi.hoisted(() => [] as { midi: number; at: number; seconds: number }[]);
+const struck = vi.hoisted(() => [] as { midi: number; at: number; seconds: number; piano: unknown }[]);
+const recorded = vi.hoisted(() => ({ load: async (): Promise<unknown> => 'the piano' }));
 const clicked = vi.hoisted(() => [] as { at: number; first: boolean; out: unknown }[]);
 vi.mock('./sounds', async (original) => ({
 	...(await original<typeof import('./sounds')>()),
-	strike: (_ctx: unknown, _out: unknown, _sound: string, s: { midi: number; at: number; seconds: number }) => void struck.push(s),
+	strike: (_ctx: unknown, _out: unknown, _sound: string, s: { midi: number; at: number; seconds: number }, piano: unknown) => void struck.push({ ...s, piano }),
 	click: (_ctx: unknown, out: unknown, at: number, first: boolean) => void clicked.push({ at, first, out }),
 }));
+vi.mock('./piano', () => ({ loadPiano: () => recorded.load() }));
 
 import { PlaybackUi, countInto, entryAfter, lastStarted, samePlace } from './playback-ui.svelte';
 
@@ -273,5 +275,46 @@ describe('quieting playback for the microphone', () => {
 		release();
 		quietPlayback();
 		expect(pause).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('the recorded piano', () => {
+	afterEach(() => void (recorded.load = async () => 'the piano'));
+	const played = () => {
+		const ui = newUi();
+		ui.take(songOf(4), 'a');
+		ui.start();
+		return ui;
+	};
+	it('plays every note once it is there', async () => {
+		played();
+		await vi.advanceTimersByTimeAsync(0);
+		await pass(3);
+		expect(struck.length).toBeGreaterThan(1);
+		expect(struck.every((s) => s.piano === 'the piano')).toBe(true);
+	});
+	it('is waited for four seconds, and then the computed one plays the whole run', async () => {
+		let arrive!: (piano: unknown) => void;
+		recorded.load = () => new Promise((done) => (arrive = done));
+		const ui = played();
+		await vi.advanceTimersByTimeAsync(3900);
+		expect(ui.playing).toBe(true);
+		expect(struck).toHaveLength(0);
+		await vi.advanceTimersByTimeAsync(200);
+		arrive('the piano');
+		await pass(3);
+		expect(struck.length).toBeGreaterThan(1);
+		expect(struck.every((s) => s.piano === null)).toBe(true);
+	});
+	it('sounds nothing where Pause comes before it does', async () => {
+		let arrive!: (piano: unknown) => void;
+		recorded.load = () => new Promise((done) => (arrive = done));
+		const ui = played();
+		await vi.advanceTimersByTimeAsync(100);
+		ui.pause();
+		arrive('the piano');
+		await vi.advanceTimersByTimeAsync(5000);
+		expect(struck).toHaveLength(0);
+		expect(ui.playing).toBe(false);
 	});
 });

@@ -1,0 +1,18 @@
+The piano that plays the melody in Ilya
+
+Instrument: a Steinway B grand piano.
+Recordings: the Versilian Community Sample Library (VCSL), Versilian Studios LLC.
+Source: https://github.com/sgossner/VCSL
+  commit 7f9e4b50cf48d03092cbcb8091c77bc67cd81409, the folder
+  "Chordophones/Zithers/Grand Piano, Steinway B/Sus",
+  files JHPiano_Sus_Close_<note>_vl3_rr1.wav
+Licence: Creative Commons CC0 1.0 Universal (public domain dedication).
+  The library's own licence file is beside this one, as LICENSE.txt.
+Copied: 2026-12-26.
+
+Each file is named by its MIDI note: 38 is D2, 62 is D4, 86 is D6.
+
+Ilya changed the recordings: thirteen notes were chosen, each was mixed from
+stereo to mono, the silence before the hammer was cut, the first ten seconds
+were kept and faded out, the loudness of the notes was made even, and they were
+saved as MP3. The script is tools/playback-sounds/build-piano.mjs.

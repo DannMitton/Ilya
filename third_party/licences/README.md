@@ -32,3 +32,9 @@ Added the same day, for two npm packages that carry no licence file:
 |---|---|---|
 | `onnxruntime-LICENSE.txt` | onnxruntime-web and onnxruntime-common 1.30.0 | github.com/microsoft/onnxruntime, tag `v1.30.0`, `LICENSE` |
 | `onnxruntime-ThirdPartyNotices.txt` | the code onnxruntime builds on, as Microsoft lists it | github.com/microsoft/onnxruntime, tag `v1.30.0`, `ThirdPartyNotices.txt` |
+
+Added 2026-12-26, for the recorded piano of playback:
+
+| File | Component | Copied from |
+|---|---|---|
+| `vcsl-LICENSE.txt` | Versilian Community Sample Library (`static/sounds/piano/`) | github.com/sgossner/VCSL, commit `7f9e4b50`, `LICENSE` |
