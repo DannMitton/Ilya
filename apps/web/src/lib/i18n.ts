@@ -2974,7 +2974,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'report.panel.tooLong': { en: 'This message is too long to open in email. Choose Copy report instead.', fr: 'Ce message est trop long pour s’ouvrir dans un courriel. Choisissez plutôt Copier le signalement.' },
 	'report.panel.privacy': { en: '<em>Ilya</em> itself sends nothing. Your email leaves only when you press Send in your own mail. If your mail does not open, choose Copy report.', fr: '<em>Ilya</em> n’envoie rien lui-même. Votre courriel part seulement lorsque vous appuyez sur Envoyer dans votre propre messagerie. Si votre messagerie ne s’ouvre pas, choisissez Copier le signalement.' },
 	// LANE 212, THE REPORT'S SCREENSHOT (`components/ReportPicture.svelte`). RULED by Dann, English and French,
-	// 2026-12-26 07:15 to 07:16 UTC, except `report.picture.alt`, which he has not seen.
+	// 2026-12-26 07:15 to 07:16 UTC, and `report.picture.alt` at 07:43 UTC.
 	// "Allow" and « Autoriser » are the words on Chrome's own button, seen in Chrome 159 in each language, 2026-12-25.
 	'report.picture.offer': { en: 'A screenshot shows exactly what you see. When your browser asks to let this site see this tab, please choose Allow. You can check the picture here before you send anything.', fr: 'Une capture d’écran montre exactement ce que vous voyez. Lorsque votre navigateur demande d’autoriser ce site à voir cet onglet, veuillez choisir Autoriser. Vous pourrez vérifier l’image ici avant d’envoyer quoi que ce soit.' },
 	'report.picture.take': { en: 'Take a screenshot', fr: 'Prendre une capture d’écran' },
