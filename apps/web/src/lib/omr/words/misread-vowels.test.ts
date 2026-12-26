@@ -136,6 +136,12 @@ describe('repairMisreadVowels: certain, or nothing', () => {
 		expect(tokens.map((x) => x.text)).toEqual(['духъ', 'ус', '', 'та', '', 'лый', 'твой']);
 	});
 
+	it('never ends a word with the «и» that stands alone past a sustained vowel: «бы ― ло ― и» is no «былой»', () => {
+		const dash = (x: number) => ({ ...t('', x), longDash: true });
+		const { tokens } = repairMisreadVowels([t('что', 0), t('бы', 20), dash(30), t('ло', 40), dash(50), dash(55), t('"и', 60), t('про', 80)], 6, (w) => ['что', 'было', 'былой', 'про'].includes(w));
+		expect(tokens.map((x) => x.text)).toEqual(['что', 'бы', '', 'ло', '', '', '"и', 'про']);
+	});
+
 	it('leaves a long dash to the page, on either side of it', () => {
 		const dash = { ...t('', 20), longDash: true };
 		expect(repairMisreadVowels([t('встре', 0), dash, t('чал', 40)], 2, isWord).sewn).toEqual([]);

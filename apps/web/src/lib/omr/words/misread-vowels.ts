@@ -327,7 +327,8 @@ export function repairMisreadVowels(tokens: readonly Token[], free: number | rea
 			now = withLetter(now, repair);
 			repairs.push(repair);
 		});
-		// And of a word that wide hyphens cut: «ус ― та ― лыи» is «усталый» (Balakirev, Song of the Goldfish).
+		// And of a word that wide hyphens cut: «ус ― та ― лыи» is «усталый» (Balakirev, Song of the Goldfish). A letter that stands alone is a word of
+		// its own, past a line that sustains a vowel: «бы ― ло ― и» is «было и», and never «былой» (Arensky op. 44 no. 3).
 		const runs = runsOf(now);
 		runs.forEach((own, i) => {
 			if (spans.some((s) => s.tokens.length === own.length && s.tokens[0] === own[0]) || (i === 0 && startsMid) || (i === runs.length - 1 && endsMid)) return;
@@ -337,6 +338,7 @@ export function repairMisreadVowels(tokens: readonly Token[], free: number | rea
 			const found = misreadEnding(word, isWord);
 			if (!found) return;
 			const l = at[found.index];
+			if (lettersOf(now[l.token].text).length === 1) return;
 			const repair: LetterRepair = { from: word, to: found.to, token: l.token, char: l.char, letter: found.letter };
 			now = withLetter(now, repair);
 			repairs.push(repair);
