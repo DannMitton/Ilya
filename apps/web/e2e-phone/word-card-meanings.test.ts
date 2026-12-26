@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { choosePage } from './phone-view';
 
-for (const [language, words, tapped, printed, back] of [['en', 'месяц', 'moon', 'moon', 'month'], ['fr', 'месяц', 'lune', 'lune', 'mois']] as const) {
+for (const [language, words, tapped, back] of [['en', 'месяц', 'moon', 'month, moon'], ['fr', 'месяц', 'lune', 'mois, lune']] as const) {
 	test(`${language}: tap ${tapped}, then ${back}`, async ({ page }) => {
 		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
 		await page.goto('/');
@@ -25,10 +25,10 @@ for (const [language, words, tapped, printed, back] of [['en', 'месяц', 'mo
 			expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
 			expect(box.right).toBeLessThanOrEqual(390);
 		}
-		await chips.filter({ hasText: tapped }).tap();
-		await expect(gloss).toHaveText(printed);
+		await chips.nth(1).tap(); // the first chip stands for both meanings, and names them
+		await expect(gloss).toHaveText(tapped);
 		if (process.env.CARD_SHOTS) await page.screenshot({ path: `${process.env.CARD_SHOTS}/phone-${language}.png` });
-		await chips.filter({ hasText: back }).tap();
+		await chips.first().tap();
 		await expect(gloss).toHaveText(back);
 	});
 }
