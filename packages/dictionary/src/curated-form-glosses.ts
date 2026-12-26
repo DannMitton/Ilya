@@ -27,6 +27,8 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['баюбай', { en: 'hushaby', fr: 'dodo' }],  // баю-бай, as бай (English Wiktionary, бай-бай and its synonyms)
   ['баюбаю', { en: 'hushaby', fr: 'dodo' }],  // баю-баю, as бай
   ['барки', { en: 'barge', fr: 'barque' }],  // EN kind of; FR sorte de, awkward
+  ['безумно', { en: 'madly', fr: 'follement' }],  // the adverb, not "mad"
+  ['безумномятежной', { en: 'mad, rebellious', fr: 'fou, rebelle' }],  // безумно-мятежной
   ['бегущая', { en: 'running', fr: 'courant' }],  // EN truncated: to run, to be
   ['бегущих', { en: 'running', fr: 'courant' }],  // EN truncated; participle means running
   ['бейся', { en: 'to fight', fr: 'se battre' }],  // FR: to hit; poem means fight

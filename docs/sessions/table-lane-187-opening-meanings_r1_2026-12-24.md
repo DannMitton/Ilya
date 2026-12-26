@@ -655,3 +655,33 @@ The French was then looked up in WikDict and the French Wiktionnaire: 132 pairs 
 | гонец | courier / coursier, messager | messenger / messager | 1 | Мы молодой весны гонцы |
 | опустошённый | to devastate / vider | laid waste / dévasté | 1 | И сад был весь опустошён |
 | колючий | thorny, spiny / mordant | thorny, prickly / épineux | 1 | Венок колючий для него |
+
+### «как», «чтоб», and the second senses that did harm, 26 December 2026
+
+A blind reading of 60 of the places above, old and new shuffled, found 52 better, 1 the same, and 7 worse. These rows mend the worse ones as groups: 152 places change. No stress and no IPA changes.
+
+- **«как»** occurs in 360 places. Claude read every one of them in its line. In a question, an exclamation, or a clause that says how, it now prints "how" (109 places). Elsewhere it keeps "like, how". The rule and its exceptions are in `apps/web/src/lib/joining-words.ts`.
+- **«чтоб», «чтобы»** print "that" after a verb of wanting, asking, or believing, and "in order to" before an act with nobody named to do it.
+- **A second sense that no line uses is gone** (закрыть, кашка, заключить, отражать, становиться, бросить). The lines that do mean it have it as their own.
+
+A second blind reading, of 60 other places, found 58 better, 1 the same, and 1 worse («Я так мила», now "lovely"). The reader was Fable (another Claude model). No Russian speaker has read these. The «безумно», "lovely", and "in order to" rows were made after that reading, from its notes, and have not been read blind.
+
+| Word | Before | Now | Places | Line |
+|---|---|---|---|---|
+| как | like, how / comme, comment | how / comme, comment | 93 | Как удручён своим венцом |
+| чтоб | so that, that / afin que, pour que | that / que | 3 | Чтоб я в обители отвык |
+| виться | to curl, to circle / onduler, tournoyer | to wind, to circle / onduler, tournoyer | 7 | Вились красуясь меж дерёв |
+| чтоб | so that, that / afin que, pour que | in order to / afin de, pour | 9 | Чтоб жить хоть мысленно опять |
+| как | like, how / comme, comment | how / comment | 16 | Не знаю как начать |
+| бросить | to throw, to abandon / jeter, abandonner | to abandon, give up / abandonner, laisser | 6 | Люди бросили людям отдали |
+| бросить | to throw, to abandon / jeter, abandonner | to throw / jeter, lancer | 2 | Причудливо она играет бросит |
+| безумный | mad, insane / fou, insensé | madly / follement | 3 | Безумно я люблю Татьяну |
+| милый | dear, sweet / cher, doux | lovely / charmant | 2 | И говорю ей как вы милы |
+| виться | to curl, to circle / onduler, tournoyer | to wind, to trail / onduler | 1 | Светлой и длинной вилися за ней вереницей |
+| закрыть | to close, to cover / fermer | to close / fermer | 2 | Закрывши глаза без движенья |
+| становиться | to become, to stand / devenir, être debout | to become / devenir | 2 | Всё бледней становилась она |
+| чтобы | so that, that / afin que, pour que | that / que | 2 | Прося чтобы Бог тебя вечно |
+| становиться | to become, to stand / devenir, être debout | to stand / être debout | 1 | Становится он перед нею |
+| кашка | clover, porridge / trèfle, bouillie | clover / trèfle | 1 | За лугами красной кашки |
+| заключить | to enclose, to end / enfermer, conclure | to enclose / enfermer | 1 | И всю природу заключить |
+| отражать | to reflect, to repel / réfléchir, repousser | to reflect / réfléchir | 1 | Образ её отражая |
