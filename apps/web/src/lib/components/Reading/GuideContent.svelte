@@ -323,7 +323,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-print" class="run-in">Imprimer.</h4>
-							<p>Choisissez Imprimer sous la page, et la fenêtre d’impression de votre appareil s’ouvre, pour que vous puissiez imprimer sur papier ou enregistrer un PDF. Imprimer figure sous la page de TEXTE, de CHANT et d’APERÇUS. Pour garder un PDF sur votre téléphone, touchez IMPRIMER. Sur iPhone, touchez le bouton de partage dans les options d’impression, puis Enregistrer dans Fichiers. Sur Android, choisissez Enregistrer au format PDF comme imprimante.</p>
+							<p>Choisissez Imprimer sous la page, et la fenêtre d’impression de votre appareil s’ouvre, pour que vous puissiez imprimer sur papier ou enregistrer un PDF. Imprimer figure sous la page de TEXTE, de CHANT et d’APERÇUS. Pour garder un PDF sur votre téléphone, touchez IMPRIMER. Sur iPhone, touchez le bouton de partage dans les options d’impression, puis Enregistrer dans Fichiers. Sur Android, choisissez Enregistrer au format PDF comme imprimante. <em>Ilya</em> nomme chaque PDF d’après le chant et la page : les copies de tous vos élèves portent donc le même nom. Au moment d’enregistrer un PDF, veuillez y ajouter l’identifiant de l’élève.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
@@ -1085,7 +1085,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-print" class="run-in">Print.</h4>
-							<p>Choose Print under the page, and your device’s print dialogue opens, so that you can print on paper or save a PDF. Print appears under the page on TEXT, MELODY, and INSIGHTS. To keep a PDF on your phone, tap PRINT. On iPhone, tap the share button in the print options, then Save to Files. On Android, choose Save as PDF as the printer.</p>
+							<p>Choose Print under the page, and your device’s print dialogue opens, so that you can print on paper or save a PDF. Print appears under the page on TEXT, MELODY, and INSIGHTS. To keep a PDF on your phone, tap PRINT. On iPhone, tap the share button in the print options, then Save to Files. On Android, choose Save as PDF as the printer. <em>Ilya</em> names each PDF after the song and the page, so every student’s copy of a song has the same name. When you save a PDF, please add the student’s identifier.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>

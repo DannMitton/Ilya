@@ -1054,7 +1054,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'paper.blank': { en: 'TEXT transcribes the words you give it, syllable by syllable, into IPA.', fr: 'Le TEXTE transcrit en API, syllabe par syllabe, les mots que vous lui donnez.' },
 	// The ask, split from the blurb at the sentence boundary (2026-11-21), so TEXT draws two paragraphs as MELODY and INSIGHTS do. INPUT is the link.
 	'paper.blank.ask': { en: 'Add your score\u2019s words as LYRICS, or its source poem as POEM, in INPUT to begin.', fr: 'Ajoutez le texte chanté de votre partition comme PAROLES, ou son poème source comme POÈME, dans ENTRÉE pour commencer.' },
-	/* The paper size, in PIECE (`PaperSizeRow.svelte`; ruled 2026-11-21 22:26). DRAFT, EN and FR, for Dann to rule. */
+	/* The paper size, in PIECE (`PaperSizeRow.svelte`; ruled 2026-11-21 22:26). The words RULED by Dann 2026-12-26 06:57 UTC, EN and FR. */
 	'paper.size': { en: 'Paper size', fr: 'Format du papier' },
 	'paper.letter': { en: 'Letter', fr: 'Lettre' },
 	'paper.a4': { en: 'A4', fr: 'A4' },
