@@ -2,7 +2,7 @@
 	import './learn-content.css';
 	import { onMount } from 'svelte';
 	import type { Language } from '$lib/i18n';
-	import CursiveGlyph from './CursiveGlyph.svelte'; import ReadingFind from './ReadingFind.svelte'; import LearnStressMap from './LearnStressMap.svelte';
+	import CursiveGlyph from './CursiveGlyph.svelte'; import ReadingFind from './ReadingFind.svelte'; import UkraineSentence from './UkraineSentence.svelte'; import LearnStressMap from './LearnStressMap.svelte';
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
 	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
 
@@ -40,7 +40,7 @@
 							<h2 id="learn-title" class="sr-only">La diction lyrique russe pour chanteuses et chanteurs</h2>
 							<div class="band-deck">Les règles de Grayson pour la diction lyrique russe, enseignées pour que vous puissiez aborder par vous-même le répertoire vocal russe.</div>
 						</div>
-
+						<UkraineSentence {language} />
 						<ol class="learn-cards">
 							<li><a class="learn-card step-1" href="#learn-unit-1"><span class="card-num">1<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les lettres</span> <span class="card-deck">Trente-trois lettres. À la fin de cette section, vous aurez fait connaissance avec chacune d’elles.</span></span></a></li>
 							<li><a class="learn-card step-2" href="#learn-unit-2"><span class="card-num">2<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">L’accent tonique</span> <span class="card-deck">Ici, c’est l’accent qui gouverne chaque son.</span></span></a></li>
@@ -2073,7 +2073,7 @@
 							<h2 id="learn-title" class="sr-only">Russian Lyric Diction for Singers</h2>
 							<div class="band-deck">Grayson’s rules for Russian lyric diction, taught so you can access Russian vocal literature on your own.</div>
 						</div>
-
+						<UkraineSentence {language} />
 						<ol class="learn-cards">
 							<li><a class="learn-card step-1" href="#learn-unit-1"><span class="card-num">1<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">The Letters</span> <span class="card-deck">Thirty-three letters. By the end of this section you will have met every one.</span></span></a></li>
 							<li><a class="learn-card step-2" href="#learn-unit-2"><span class="card-num">2<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Stress</span> <span class="card-deck">Every sound in this module depends on where the stress falls.</span></span></a></li>

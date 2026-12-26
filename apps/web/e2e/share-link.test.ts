@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { serveBuiltIlya } from './built-ilya';
 
 /* A shared link: what a reader that runs no scripts is served, and what a singer who follows the French one meets. */
 
@@ -32,4 +33,20 @@ test('a language the singer chose earlier stands', async ({ page }) => {
 	await expect(page).toHaveURL('/', arrived);
 	await expect(page.getByRole('tab', { name: 'Text', exact: true })).toBeVisible();
 	expect(await language(page)).toBe('en');
+});
+
+test('with no connection, the French address still opens Ilya for a singer who has been here', async ({ context }) => {
+	const ilya = await serveBuiltIlya();
+	try {
+		const page = await context.newPage();
+		await page.goto(ilya.url);
+		await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+		await context.setOffline(true);
+		await ilya.stop();
+		await page.goto(new URL('/fr', ilya.url).href);
+		await expect(page).toHaveURL(new URL('/', ilya.url).href, arrived);
+		await expect(page.getByRole('tab', { name: 'TEXTE' })).toBeVisible(arrived);
+	} finally {
+		await ilya.stop();
+	}
 });
