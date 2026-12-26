@@ -10,6 +10,8 @@
 	import { updated } from '$app/state';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { isReadScan, type ParsedScore } from '@ilya/score-parser';
+	import { blend } from '$lib/blend';
+	import { fetchDocument } from '$lib/components/Reading/reading-documents';
 	import { arrivals, closesDrawer } from '$lib/arrival-close.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
 	import AnalysisStation from '$lib/components/Drawer/AnalysisStation.svelte';
@@ -85,7 +87,7 @@
 	import { fillSlots } from '$lib/phrasing';
 	import { wordGrid } from '$lib/pipeline';
 	import { Questions } from '$lib/questions.svelte';
-	import { attachAppHistory, consumeDrawerEntry, pushDrawerEntry, writeHeading, writeTab } from '$lib/reading-screens.svelte';
+	import { attachAppHistory, consumeDrawerEntry, pushDrawerEntry, screensBehind, writeHeading, writeTab } from '$lib/reading-screens.svelte';
 	import { ReadingViewChoice } from '$lib/reading-view.svelte';
 	import { BarLayer } from '$lib/score/bar-layer';
 	import { barlineUi } from '$lib/score/barline-ui';
@@ -387,7 +389,7 @@
 		() => correctedScore?.result.score,
 		() => onMelody,
 		() => {
-			if (!onMelody) handleTabChange('markup');
+			if (!onMelody) goToTab('markup');
 		},
 		() => isPhone,
 		() => {
@@ -785,12 +787,12 @@
 			line: () => layer.preLine,
 			readingLabel: (l) => layer.readingLabelOfLabel(l),
 			markupOn: INCLUDE_MARKUP_INSIGHTS,
-			show(id) {
-				handleTabChange('markup');
-				if (isPhone) drawerRaised = false;
-				setCursor({ kind: 'entry', id });
-				loupeOpen = true;
-			},
+			show: (id) =>
+				goToTab('markup', () => {
+					if (isPhone) drawerRaised = false;
+					setCursor({ kind: 'entry', id });
+					loupeOpen = true;
+				}),
 		}),
 	);
 
@@ -944,15 +946,24 @@
 
 	$effect(() => syncPageTitle(doc, activeTab, language));
 
-	const TAB_ORDER: TabId[] = ['text', 'markup', 'insights', 'learn', 'guide'];
-	/** A tab enters from the side it stands on. The class goes once the slide is over. */
-	let tabTransitionClass = $state('');
-	function handleTabChange(tab: TabId, fromHistory = false) {
-		if (!fromHistory) writeTab({ destination, tab: activeTab }, surfaceFor(tab).destination);
-		tabTransitionClass = TAB_ORDER.indexOf(tab) > TAB_ORDER.indexOf(activeTab) ? 'tab-enter-from-right' : 'tab-enter-from-left';
+	/** Where a tap is taking the singer, until the screen has changed a frame later: a second tap, or Back, starts from there. */
+	let headedFor: TabId | null = null;
+	function showTab(tab: TabId) {
 		({ destination, studioDocument } = surfaceFor(tab));
+		if (headedFor === tab) headedFor = null;
 		remember(ACTIVE_TAB_KEY, tab);
-		setTimeout(() => (tabTransitionClass = ''), 200);
+	}
+	/** The screen blends into the next one. What must follow the change goes in `then` (`blend.ts`). */
+	function goToTab(tab: TabId, then: () => void = () => {}, fromHistory = false) {
+		const from = headedFor ?? activeTab;
+		if (tab === from) return headedFor ? blend(then) : then();
+		if (!fromHistory) writeTab({ destination: surfaceFor(from).destination, tab: from }, surfaceFor(tab).destination); // at once, so Back stays in Ilya
+		headedFor = tab;
+		const change = () => {
+			showTab(tab);
+			then();
+		};
+		blend(change, tab === 'learn' || tab === 'guide' ? () => fetchDocument(tab) : undefined);
 	}
 
 	/** The heading in view, which the table of contents marks. */
@@ -983,6 +994,7 @@
 	$effect(() => {
 		void readingContentEpoch;
 		if (destination === 'studio' || !mainContentEl) return;
+		void screensBehind(destination); // the headings behind the opening arrive a moment later
 		const headings = mainContentEl.querySelectorAll('[id^="learn-"], [id^="guide-"]');
 		if (headings.length === 0) return;
 		const observer = new IntersectionObserver(
@@ -1030,13 +1042,13 @@
 
 		window.addEventListener('resize', measureWindow);
 		const detachHistory = attachAppHistory({
-			destination: () => destination,
+			destination: () => (headedFor ? surfaceFor(headedFor).destination : destination),
 			drawerRaised: () => drawerRaised,
 			lowerDrawer: () => {
 				drawerEntry = false;
 				drawerRaised = false;
 			},
-			showTab: (tab) => handleTabChange(tab, true),
+			showTab: (tab, moved) => (moved ? showTab(tab) : goToTab(tab, undefined, true)),
 		});
 		handleHashNavigation();
 		return () => {
@@ -1112,7 +1124,7 @@
 		revealRequest={doors.scrollRequest}
 		revealTarget={doors.scrollTarget}
 		gesturesBlocked={loupeOpen}
-		ontabchange={handleTabChange}
+		ontabchange={goToTab}
 		onheadingnavigate={handleHeadingNavigate}
 	>
 		{#snippet metadataBody()}
@@ -1139,11 +1151,12 @@
 							onSeamChange={(s) => (doors.seam = s)}
 							onLeave={doors.left}
 							onVoiceChange={(v) => (voice = v)}
-							onOpenLearnNote={() => {
-								doors.exit(); // first, since LEARN has another drawer
-								handleTabChange('learn');
-								handleHeadingNavigate('learn-u3-note-o');
-							}}
+							onOpenLearnNote={() =>
+								blend(() => {
+									doors.exit(); // first, since LEARN has another drawer
+									goToTab('learn');
+									handleHeadingNavigate('learn-u3-note-o');
+								})}
 						/>
 					{/key}
 				</div>
@@ -1290,7 +1303,7 @@
 		{/snippet}
 	</Drawer>
 	<main
-		class="main-content tab-{activeTab} {tabTransitionClass}"
+		class="main-content tab-{activeTab}"
 		class:reading-mode={destination !== 'studio'}
 		class:loupe-up={loupeOpen}
 		bind:this={mainContentEl}
@@ -1298,7 +1311,7 @@
 		inert={phoneLayout && drawerRaised}
 	>
 		<ReadingWait {activeTab} {language} />
-		<DeskHead {activeTab} {language} ontabchange={handleTabChange} />
+		<DeskHead {activeTab} {language} ontabchange={goToTab} />
 		{#if destination === 'studio' && studioDocument === 'text'}
 			{#snippet transcriptionPaper()}
 				{#if shown.differ}<TextSourceLine {language} witness={shown.which} />{/if}
@@ -1674,36 +1687,6 @@
 		justify-content: flex-start;
 	}
 
-	@keyframes tabSlideFromRight {
-		from {
-			opacity: 0;
-			transform: translateX(12px);
-		}
-		to {
-			opacity: 1;
-			transform: translateX(0);
-		}
-	}
-
-	@keyframes tabSlideFromLeft {
-		from {
-			opacity: 0;
-			transform: translateX(-12px);
-		}
-		to {
-			opacity: 1;
-			transform: translateX(0);
-		}
-	}
-
-	.main-content.tab-enter-from-right {
-		animation: tabSlideFromRight 175ms cubic-bezier(0.25, 0, 0.15, 1) both;
-	}
-
-	.main-content.tab-enter-from-left {
-		animation: tabSlideFromLeft 175ms cubic-bezier(0.25, 0, 0.15, 1) both;
-	}
-
 	/* While the Loupe is up the page fades a little and takes no taps. Nothing moves. */
 	.main-content :global(.paper-fit) {
 		transition: opacity 180ms ease-out;
@@ -1768,10 +1751,6 @@
 		}
 		.main-content {
 			transition: none !important;
-		}
-		.main-content.tab-enter-from-right,
-		.main-content.tab-enter-from-left {
-			animation: none !important;
 		}
 	}
 	.portrait-stage {

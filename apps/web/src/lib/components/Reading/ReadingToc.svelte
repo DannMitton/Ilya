@@ -25,6 +25,7 @@
 	import type { ReadingDoc } from '$lib/reading-screens.svelte';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import IlyaName from '$lib/components/IlyaName.svelte';
+	import { blend } from '$lib/blend';
 	import ReadingFind from './ReadingFind.svelte';
 
 	interface Props {
@@ -97,7 +98,7 @@
 	</li>
 {/snippet}
 
-<ReadingFind {language} {doc} navigate={(d, id) => { if (d !== doc) ondocchange(d); goTo(id); }} />
+<ReadingFind {language} {doc} navigate={(d, id) => (d === doc ? goTo(id) : blend(() => { ondocchange(d); goTo(id); }))} />
 <nav class="toc" class:guide={doc === 'guide'} aria-label={t(doc === 'guide' ? 'toc.guide.aria' : 'toc.learn.aria', language)}>
 	<h2 class="toc-heading caps-label">{t(doc === 'guide' ? 'tab.guide' : 'tab.learn', language)}</h2>
 	<ul class="toc-list">
