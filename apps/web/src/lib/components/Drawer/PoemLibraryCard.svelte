@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { fill } from '$lib/phrasing';
+	import InputCard from './InputCard.svelte';
 	import Ru from '$lib/components/Ru.svelte';
 	import { t, type Language } from '$lib/i18n';
 	import IlyaName from '$lib/components/IlyaName.svelte';
@@ -88,7 +89,14 @@
 <div class="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
 
 {#if card && naming}
-	<div class="card" role="group" aria-labelledby="poem-library-card-heading" data-testid="poem-library-card">
+	<InputCard
+		labelledby="poem-library-card-heading"
+		testid="poem-library-card"
+		answers={[
+			{ label: t('intake.poemLibrary.notThis', language), run: () => void notThis() },
+			{ label: t('intake.poemLibrary.keep', language), run: keep },
+		]}
+	>
 		<p class="heading" id="poem-library-card-heading"><IlyaName text={t('intake.poemLibrary.cardHeading', language)} /></p>
 		<p class="name"><Ru text={naming.title} /></p>
 		{#if naming.opera}<p class="line" data-testid="poem-library-opera"><Ru text={naming.opera} /></p>{/if}
@@ -96,11 +104,7 @@
 		<p class="poet"><Ru text={naming.poet} /></p>
 		<p class="small">{naming.source.before}<a class="site-link" href={naming.source.url} target="_blank" rel="noopener noreferrer">{naming.source.site}</a>{naming.source.after}</p>
 		<p class="small">{t('intake.poemLibrary.cardColours', language)}</p>
-		<div class="actions">
-			<button type="button" class="btn" onclick={() => void notThis()}>{t('intake.poemLibrary.notThis', language)}</button>
-			<button type="button" class="btn keep" onclick={keep}>{t('intake.poemLibrary.keep', language)}</button>
-		</div>
-	</div>
+	</InputCard>
 {:else if removed}
 	<p class="removed" data-testid="poem-library-removed">
 		<span>{t('intake.poemLibrary.removed', language)}</span>
@@ -109,17 +113,8 @@
 {/if}
 
 <style>
-	/* The card is a quiet sage panel above the field: the field's own hue (sage names the text intake), a hairline
-	   border, and the three voices of the drawer: instruction in sans, the poem's words in serif. */
-	.card {
-		margin-bottom: 8px;
-		padding: 0.5rem 0.75rem;
-		border: 1px solid var(--sage-head);
-		border-radius: 12px;
-		background: var(--sage-wash);
-	}
-
-	.card p {
+	/* The three voices of the drawer: instruction in sans, the poem's words in serif. */
+	p {
 		margin: 0;
 	}
 
@@ -162,42 +157,6 @@
 	.site-link {
 		color: inherit;
 		text-decoration: underline;
-	}
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin-top: 8px;
-	}
-
-	.btn {
-		min-height: 32px;
-		padding: 0 12px;
-		border: 1px solid var(--sage);
-		border-radius: 999px;
-		background: transparent;
-		font-family: var(--font-sans);
-		font-size: var(--text-2);
-		font-weight: 500;
-		color: var(--ink-primary);
-		cursor: pointer;
-	}
-
-	.btn:hover {
-		background: var(--sage-desk);
-	}
-
-	.btn.keep {
-		border-color: var(--sage-jewel);
-		color: var(--sage-ink);
-	}
-
-	/* The 44px floor (`PRODUCT.md`) on a coarse pointer, as the pair above it keeps it. */
-	@media (pointer: coarse) {
-		.btn {
-			min-height: 44px;
-		}
 	}
 
 	.removed {

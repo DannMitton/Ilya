@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,526 keys.
+   This file holds 1,527 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -56,7 +56,7 @@
    insights.     228  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     65  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/TakeoverFrame.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    install.        9  lib/components/InstallPrompt.svelte
-   intake.        59  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   intake.        60  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MelodyPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
@@ -967,6 +967,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.poemLibrary.notThis':           { en: 'Not this poem', fr: 'Pas ce poème' },
 	'intake.poemLibrary.keep':              { en: 'Keep this poem', fr: 'Conserver ce poème' },
 	'intake.poemLibrary.removed':           { en: 'Poem removed.', fr: 'Poème retiré.' },
+	// The question about a poem whose words are not the score's. RULED by Dann 2026-12-26 07:04 UTC. Its buttons are `songs.new` and `intake.poemLibrary.keep`.
+	'intake.poemQuestion.body': { en: 'Few words in this poem match the words in your score. If the poem belongs to a different song, please choose New song. If it belongs here, please choose Keep this poem.', fr: 'Peu de mots de ce poème correspondent aux paroles de votre partition. Si le poème appartient à un autre chant, veuillez choisir Nouveau chant. S’il appartient à celui-ci, veuillez choisir Conserver ce poème.' },
 	'intake.poemLibrary.undo':              { en: 'Undo', fr: 'Annuler' },
 	// D3 (ratified 20:01): THE SITE'S NAME PER LANGUAGE. The library's `source.site` is the data's English string, and the
 	// stored record keeps it; what is printed is looked up here by it (`text/poem-site.ts`), with the data's own string as the

@@ -136,6 +136,7 @@
 	import { joinDeps } from '$lib/text/poem-join-lend';
 	import { poemJoin } from '$lib/text/poem-join.svelte';
 	import { poemOffer } from '$lib/text/poem-offer.svelte';
+	import { poemQuestion } from '$lib/text/poem-question.svelte';
 	import { shownIpaAt } from '$lib/text/shown-ipa';
 	import { ShownText } from '$lib/text/shown-text.svelte';
 	import { spotInversions } from '$lib/text/spot-choice';
@@ -243,7 +244,7 @@
 			inputViews.land('lyrics', doc.publishedPoem.trim() === '');
 			void poemOffer.offer(text);
 		},
-		poemArrived: (text, where) => entry.poemPage(text, where),
+		poemArrived: (text, where) => entry.poemPage(text, where, 'score'),
 		fillHeader: (score) =>
 			commitMetadata(onScoreIngested({ metadata: doc.metadata, fromScore: doc.fromScoreFields }, score.result.score.workMetadata)),
 		scanArrived: ({ file, reading }) => {
@@ -621,7 +622,7 @@
 	$effect(() => {
 		if (arrivals.pastes === seenPastes) return;
 		seenPastes = arrivals.pastes;
-		untrack(stepAside);
+		untrack(() => poemQuestion.open || stepAside()); // the question stands in CONTROLS
 	});
 	$effect(() => {
 		if (effectiveLines.length > 0) untrack(succeeded);
@@ -754,6 +755,15 @@
 		setLyrics: entry.setLyrics,
 		laid: { get: () => entry.lastLaid, set: (v) => (entry.lastLaid = v) },
 		metadata: { get: () => doc.metadata, set: (m) => handleMetadataChange(m) },
+	});
+	poemQuestion.attach({
+		doc: () => doc,
+		scoreText: () => scoreText,
+		keepsMore: () => library.plural !== undefined,
+		put: entry.editPoem,
+		setLyrics: entry.setLyrics,
+		laid: { get: () => entry.lastLaid, set: (v) => (entry.lastLaid = v) },
+		startSong: () => shelf.create(),
 	});
 	poemJoin.attach(
 		joinDeps({
@@ -1156,7 +1166,7 @@
 				inputText={shown.lyrics}
 				songId={doc.id}
 				poemText={doc.publishedPoem}
-				onpoemedit={entry.editPoem}
+				onpoemedit={entry.typePoem}
 				onclearpoem={entry.clearPoem}
 				poemDerived={shown.lent !== ''}
 				{loaderState}

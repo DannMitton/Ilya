@@ -10,6 +10,7 @@ import type { ChosenWord } from './chosen-word.svelte';
 import { inputViews } from './input-views.svelte';
 import { poemOffer } from './poem-offer.svelte';
 import { routePoemPage } from './poem-page';
+import { poemQuestion } from './poem-question.svelte';
 import { lyricsInPoemLines } from './relining';
 import type { SongText } from './song-text';
 import type { Transcriber } from './transcriber.svelte';
@@ -104,6 +105,9 @@ export class TextEntry {
 		this.#transcriber.settle(how, shown);
 	};
 
+	/** Poem, changed by the singer in the field. A poem of another song is asked about. */
+	typePoem = (text: string, how: TextArrival): void => poemQuestion.watch(how, () => this.editPoem(text, how));
+
 	/** The words of a song that another one replaces: Lyrics, Poem, and all that was written on them. */
 	clearWords(): void {
 		poemOffer.leaveSong();
@@ -118,8 +122,11 @@ export class TextEntry {
 		poemOffer.onClear();
 	};
 
-	/** A page read as a poem goes to Poem, whichever field shows, and asks first where Poem holds text. */
-	poemPage = (text: string, where: 'poem' | 'both' = 'poem'): void => {
+	/**
+	 * A page read as a poem goes to Poem, whichever field shows, and asks first where Poem holds text. `from`: the singer added the page, or it
+	 * was printed with the score, whose own it then is.
+	 */
+	poemPage = (text: string, where: 'poem' | 'both' = 'poem', from: 'singer' | 'score' = 'singer'): void => {
 		const doc = this.#page.doc();
 		if (this.#page.switching()) return void arriveLate(doc.id, { kind: 'poem', text }, nextDrop(), true);
 		const say = (key: string) => tOrEnglish(key, this.#page.language());
@@ -128,8 +135,12 @@ export class TextEntry {
 			{
 				held: poemOffer.heldForGuard(doc.publishedPoem),
 				put: (poem) => {
-					poemOffer.onReplace();
-					this.editPoem(poem);
+					const put = () => {
+						poemOffer.onReplace();
+						this.editPoem(poem);
+					};
+					if (from === 'singer') poemQuestion.watch('paste', put);
+					else put();
 				},
 				land: (view) => inputViews.land(view),
 				ask: (replace) =>
