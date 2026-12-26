@@ -15,7 +15,7 @@ import { dashJoins } from './underlay-dash-join';
 import type { ExtenderArm, ExtenderCounts } from './underlay-extender';
 import { joinVowellessPieces } from './underlay-fragments';
 import { DEFAULT_INK_HEIGHT } from './underlay-frame';
-import { joinSpacedLetters, mendPieces, mendVowelless } from './underlay-piece-mends';
+import { joinSpacedLetters, mendPieces, mendVowelless, mendYatAndHardSign } from './underlay-piece-mends';
 import { isContinuation, seatTokens, type NotePlace, type Seat, type Token } from './underlay-seat';
 import type { Tally } from './underlay-tally';
 import { rowWordSpans } from './underlay-tokens';
@@ -80,7 +80,7 @@ const hasLetter = (unit: Token): boolean => /\p{L}/u.test(unit.text);
 function mendLetters(tokens: readonly Token[], at: RowAt, seams: RowSeams, tally: Tally): Token[] {
 	const counts = [at.notes, at.ext.notes].flatMap((list) => [list, withoutSlurs(list)]).map((list) => freeNoteXs(list).length);
 	const sung = tokens.filter((t) => !(LONE_OLD_LETTER.test(t.text.trim()) && (t.x0 + t.x1) / 2 < firstSung(at)));
-	const whole = mendVowelless(joinSpacedLetters(sung, seams.isWord), seams.isWord);
+	const whole = mendVowelless(joinSpacedLetters(mendYatAndHardSign(sung, seams.isWord), seams.isWord), seams.isWord);
 	const pieces = mendPieces(hyphensAsStops(stopInsideWord(whole, seams.isWord)), seams.isWord, !at.oldPage);
 	const apart = mendCloseSet(pieces.tokens, seams.isWord, at.oldPage);
 	const letters = repairMisreadVowels(apart.tokens, counts, seams.isWord);
@@ -108,12 +108,23 @@ function syllablesOf(tokens: readonly Token[], at: RowAt, seams: RowSeams) {
 	return { cut, fold, folded, all, refused, refusedAt, keptFrom, units };
 }
 
+/**
+ * The reading, or the one by ties alone where the slurs leave a syllable with no note and the ties leave none. A slur seen in the wrong place can make
+ * the counts even by chance, with the free notes at one end of the system and the words at the other (Glazunov op. 27 no. 2, system 2).
+ */
+function readingThatSeats(reading: NoteReading, units: Token[], at: RowAt, count: number): NoteReading {
+	const lost = (notes: NotePlace[]): number => seatTokens(units, notes).filter((p) => p.unseated).length;
+	const ties = withoutSlurs(at.notes);
+	if (!reading.slurs || lost(reading.notes) === 0 || lost(ties) > 0) return reading;
+	return { ...readNotes(ties, { ...at.ext, notes: withoutSlurs(at.ext.notes) }, count, at.arm), slurFree: reading.slurFree };
+}
+
 /** Seat one row. `boxes` counts the letter boxes the row's tokens were split with, for the tally. */
 export function seatRow(tokens: readonly Token[], boxes: VowelBoxCounts, at: RowAt, seams: RowSeams, verse: (word: string) => boolean, tally: Tally): SeatedPlaces {
 	const syl = syllablesOf(mendLetters(tokens, at, seams, tally), at, seams);
 	const { units, all, refused, refusedAt, keptFrom } = syl;
 	const count = units.filter(hasLetter).length;
-	const reading = readNotes(at.notes, at.ext, count, at.arm);
+	const reading = readingThatSeats(readNotes(at.notes, at.ext, count, at.arm), units, at, count);
 	const folded = reading.slurs || reading.extenders ? syl.fold(reading.free) : syl.folded;
 	// A LONG DASH IS THE PRINT'S LINE only in a system that took the marks, where it becomes `_`. Elsewhere it is the empty mark
 	// `splitTokens` made, and it is handed to `seatTokens` as a joint, `-`, where the print and the dictionary both witness that
