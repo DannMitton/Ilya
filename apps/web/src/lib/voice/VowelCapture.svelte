@@ -120,6 +120,8 @@
 	let apart = $state<{ vowel: Vowel; frys: readonly [CalibratedFormant, CalibratedFormant] }[]>([]);
 	/** The vowels put off with "Come back to it later" in the circle-back. They stay marked as uncertain, and a tap on one asks again. */
 	let putOff = $state<Vowel[]>([]);
+	/** The session is at its end and the circle-back has begun. Before that, a tap on a vowel that stood apart re-takes it whole, as any re-take. */
+	let settling = $state(false);
 	/** The singer has asked to finish without the vowels left; the circle-back stands between them and the summary. */
 	let ending = $state(false);
 	/** The leave banner before the seventh core vowel (A5). */
@@ -167,7 +169,8 @@
 	const hooks = { endTake: () => ritual.cancel(), closeTicks: () => ritual.closeTicks() };
 	untrack(() => onVisitHooks?.(hooks));
 
-	const pairOf = (v: Vowel) => apart.find((x) => x.vowel === v)?.frys;
+	/** The two frys a third would settle, once the circle-back has begun. */
+	const pairOf = (v: Vowel) => (settling ? apart.find((x) => x.vowel === v)?.frys : undefined);
 	/** The vowels the circle-back still asks about. */
 	const toSettle = $derived(apart.map((x) => x.vowel).filter((v) => !putOff.includes(v)));
 	/** The last vowel to settle has landed, and the singer had asked to finish: on to the summary once the dot has been seen. */
@@ -178,10 +181,17 @@
 		notice = staysAfterTake(ritual.cue.key) ? ritual.cue : null;
 	}
 
+	/** The vowel after `last`, and what the move means: a skipped vowel is back, or the circle-back has begun. */
+	function comesAfter(last: Vowel, done: Iterable<Vowel>): Vowel | null {
+		const { vowel, why } = vowelAfter({ done, last, skipped, apart: toSettle, ending });
+		if (why === 'skipped') skippedReturned = true;
+		settling = why === 'apart';
+		return vowel;
+	}
+
 	/** After a take that ended with a reading: carry on from the vowel just sung, and wait. Nothing starts by itself. */
 	function advanceFrom(v: Vowel) {
-		const { vowel: next, why } = vowelAfter({ done: [...sungSet, v], last: v, skipped, apart: toSettle, ending });
-		if (why === 'skipped') skippedReturned = true;
+		const next = comesAfter(v, [...sungSet, v]);
 		if (next === null && ending && notice === null) leaveAfter = true;
 		if (next !== null) pendingSelected = next; // with all ten sung, the screen rests where it is
 	}
@@ -246,7 +256,7 @@
 	// During intake the chart draws no hollow dot, yet every vowel she has not recorded still reads "not yet recorded" where the
 	// chart has zones; once personal, a vowel with a hollow dot reads "synthetic value".
 	const states = $derived(buttonStates(sungSet, !personalNow && model.zones.length > 0 ? undefined : new Set(model.placeholders.map((p) => p.vowel))));
-	const hint = $derived(hintText(hintsFor({ active, confirmingClear, selected, sung: sungSet, uncertain: profile[selected]?.uncertain && !pairOf(selected), voiceType, zoned: new Set(model.zones.map((z) => z.vowel)) }), language));
+	const hint = $derived(hintText(hintsFor({ active, confirmingClear, selected, sung: sungSet, uncertain: profile[selected]?.uncertain, voiceType, zoned: new Set(model.zones.map((z) => z.vowel)) }), language));
 	const main = $derived(mainButton(running, sungSet, selected, language));
 	const showExplain = $derived(!tookAny && sungSet.size === 0);
 	/** The vowel the chart and the readout are about: the take's, while one is running or landing; else the selection. */
@@ -258,7 +268,7 @@
 	const fryCount = $derived<FryCount>(ritual.phase !== 'idle' ? ritual.frys : pairOf(selected) ? 1 : 2);
 	const takeParts = $derived(takePartIds(fryCount).map((id) => ({ id, label: tv(takePartKey(id), language), weight: TAKE_WEIGHTS[id] })));
 	/** The circle-back's ask, about the vowel in the selection. */
-	const asking = $derived(ritual.phase === 'idle' && !stuck && !leaving && toSettle.includes(selected) ? askAgain(selected, language) : null);
+	const asking = $derived(ritual.phase === 'idle' && !stuck && !leaving && settling && toSettle.includes(selected) ? askAgain(selected, language) : null);
 	/** While Ilya asks for a third fry, "[a] is captured." would contradict it: only a notice about the last take stands beside the ask. */
 	const cue = $derived(asking && !notice ? { eye: '', ear: '' } : cueText(cueShown(ritual, notice, selected, sungSet), language));
 
@@ -295,6 +305,8 @@
 		}
 		selected = v;
 		putOff = putOff.filter((x) => x !== v); // a tap on a vowel put off comes back to it
+		if (!toSettle.includes(v)) ending = false; // the singer is recording again, so nothing sends them to the summary
+		if (!isSung(profile[v])) settling = false;
 	}
 	function pressMain() {
 		if (main.disabled) return;
@@ -330,7 +342,7 @@
 	function skipStuck() {
 		const v = stuck;
 		if (v === null) return;
-		skipped = [...skipped.filter((x) => x !== v), v];
+		if (!isSung(profile[v])) skipped = [...skipped.filter((x) => x !== v), v]; // a vowel already recorded keeps its reading, and need not come back
 		misses = { ...misses, [v]: 0 };
 		stuck = null;
 		notice = null;
@@ -341,8 +353,7 @@
 	function putOffThird() {
 		putOff = [...putOff, selected];
 		notice = null;
-		const { vowel: next, why } = vowelAfter({ done: sungSet, last: selected, skipped, apart: toSettle, ending });
-		if (why === 'skipped') skippedReturned = true;
+		const next = comesAfter(selected, sungSet);
 		if (next !== null) selected = next;
 		else if (ending) onReturn();
 	}
@@ -350,6 +361,7 @@
 	function finishEarly() {
 		if (ending || toSettle.length === 0) return onReturn();
 		ending = true;
+		settling = true;
 		notice = null;
 		confirmingClear = false;
 		selected = toSettle[0];
@@ -425,7 +437,7 @@
 		{reducedMotion}
 		dots={takeDots(ritual.take)}
 	/>
-	<p class="cue" aria-hidden="true">{cue.eye}</p>
+	{#if !asking}<p class="cue" aria-hidden="true">{cue.eye}</p>{/if}
 	{#if stuckKind}
 		<div class="stuck" role="group">
 			<p>{stuckKind === 'core' ? tv('capture.stuck.core', language) : tv(`capture.stuck.${stuckKind}`, language, { v: bracket(stuck!) })}</p>
@@ -557,6 +569,22 @@
 	.stuck p {
 		flex-basis: 100%;
 		margin: 0;
+	}
+	.stuck button {
+		min-height: 44px;
+		border-radius: 999px;
+		padding: 0 1rem;
+		border: 1.5px solid var(--rose-jewel);
+		background: transparent;
+		color: var(--rose-ink);
+		font: inherit;
+		font-size: var(--text-3);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.stuck button:focus-visible {
+		outline: 2px solid var(--ink-primary);
+		outline-offset: 2px;
 	}
 	.stuck-note {
 		margin: 0;

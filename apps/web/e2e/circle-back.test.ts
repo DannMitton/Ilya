@@ -28,8 +28,10 @@ async function retake(page: Page, formants: Record<string, unknown>, next: unkno
 async function openCapture(page: Page) {
 	await page.goto('/?capture=stub');
 	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
-	await page.getByRole('button', { name: /^voice$/i }).click();
-	await page.getByRole('button', { name: /^(carry on recording|record a vowel again)$/i }).click();
+	const door = page.getByRole('button', { name: /^(carry on recording|record a vowel again)$/i });
+	await page.waitForTimeout(1000); // a later visit opens VOICE by itself, and a click would shut it
+	if (!(await door.isVisible())) await page.getByRole('button', { name: /^voice$/i }).click();
+	await door.click();
 	await expect(page.locator('.capture')).toBeVisible();
 }
 const settled = (page: Page) => expect(page.locator('.main')).toBeEnabled({ timeout: 40_000 });
@@ -63,7 +65,7 @@ test.describe('the circle-back', () => {
 		await settled(page);
 		expect(await reading(page)).toMatchObject({ f1: 330, uncertain: true });
 		await expect(ring(page)).toBeVisible();
-		await expect(page.locator('.cue')).toHaveText('Your three samples of [i] all differ, so Ilya averages the two closest and marks this vowel as uncertain on the chart.');
+		await expect(page.locator('.cue')).toHaveText('Your three samples of [i] still don’t match, so Ilya averages the two closest and marks [i] as uncertain. Re-take it anytime.');
 		await expect(later(page)).toHaveCount(0);
 		await expect(page.locator('.take-line .part')).toHaveCount(6); // a new take is a fresh pair
 	});
@@ -95,5 +97,28 @@ test.describe('the circle-back', () => {
 		await expect(page.locator('.vowel-sheet [data-uncertain="i"]').first()).toBeVisible();
 		await expect(page.locator('.vowel-sheet tr[data-row="i"]')).toContainText('uncertain');
 		await expect(page.locator('.legend')).toContainText('A ring marks an uncertain vowel');
+	});
+
+	test('finishing at seven, a third that settles the vowel leads on to the summary', async ({ page }) => {
+		await retake(page, SEVEN, [...APART, { f1Times: 1.02 }]);
+		await page.locator('.vowel-btn').first().click(); // before the end of the session, a tap asks nothing and a re-take is a fresh pair
+		await expect(page.locator('.stuck')).toHaveCount(0);
+		await expect(page.locator('.take-line .part')).toHaveCount(6);
+		await page.getByRole('button', { name: 'Let Ilya synthesize the other three' }).click();
+		await expect(page.locator('.sr-only[role="status"]').filter({ hasText: 'don’t match' })).toHaveCount(1); // spoken too
+		await page.locator('.main').click();
+		await expect(page.getByRole('heading', { name: 'Your vowel space' })).toBeVisible({ timeout: 40_000 });
+		expect(await reading(page)).toMatchObject({ f1: 303 });
+	});
+
+	test('a singer who changes their mind and records on is not sent to the summary', async ({ page }) => {
+		await retake(page, SEVEN, [...APART, { f1Times: 1.5 }, 'captured', 'captured']);
+		await page.getByRole('button', { name: 'Let Ilya synthesize the other three' }).click();
+		await page.locator('.main').click();
+		await settled(page); // still apart: the notice stands, and nothing moves on
+		await page.locator('.vowel-btn', { hasText: 'ɨ' }).click();
+		await page.locator('.main').click();
+		await expect(page.locator('.vowel-btn.selected .btn-glyph')).toHaveText('ɪ', { timeout: 40_000 });
+		await expect(page.locator('.capture')).toBeVisible();
 	});
 });

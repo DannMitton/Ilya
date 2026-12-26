@@ -1,7 +1,7 @@
 /**
  * N.199 Step 6: the new capture screen, in a browser, on `StubCaptureSession` (`?capture=stub`, development server only). Since N.199 Step 8 the screen is the capture phase for every singer: no switch is in the address.
  * A full tour (ten captures), a manual pick, a cancel in each phase, a rolled-back re-take and an error, the finish-early control after one
- * vowel, Start over's two taps, hidden mode, and a soprano's view. Real time: the count-in is 8 s (Breathe, Sing, Shape), then two frys of 3.5 to 4 s with 4 s between, about 20 s a take,
+ * vowel, Start over's two taps, hidden mode, and a soprano's view. Real time: the count-in is 8 s (Breathe, Sing, Shape), then two frys of 3.5 to 4 s with 5 s between, about 21 s a take,
  * so these tests are long by design. The stub gives clean readings, so what is asserted is the screen's behaviour and what it keeps,
  * not the extractor's.
  */

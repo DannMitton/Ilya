@@ -1,6 +1,6 @@
 /**
  * THE CAPTURE RITUAL. One vowel's take, from the Start tap to the reading: Breathe (2 s), Sing (4 s), Shape (2 s), Fry (the session's wait for steady fry, up to 10 s,
- * then the 3.0 s sweep), a breath (4 s), and Fry again; then a dwell on the new dot. The circle-back's take ends at its first Fry. It is written
+ * then the 3.0 s sweep), a breath (5 s), and Fry again; then a dwell on the new dot. The circle-back's take ends at its first Fry. It is written
  * against `CaptureSession` (`engine/session.ts`) and `count-in.ts`.
  *
  * WHAT IT HOLDS: the phase, the vowel, the take line's part and how far through it (`take`), the sweep's progress, and the cue. It holds no formant

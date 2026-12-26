@@ -20,9 +20,9 @@ const html = (props: Partial<{ current: string | null; within: number; holding: 
 describe('the take line arithmetic', () => {
 	const P = parts('en');
 	it('has six parts for a take of two frys, a breath between them, named as the first ones are', () => {
-		expect(parts('en', 2).map((p) => [p.label, p.weight])).toEqual([['Breathe', 2], ['Sing', 4], ['Shape', 2], ['Fry', 4], ['Breathe', 4], ['Fry', 4]]);
+		expect(parts('en', 2).map((p) => [p.label, p.weight])).toEqual([['Breathe', 2], ['Sing', 4], ['Shape', 2], ['Fry', 4], ['Breathe', 5], ['Fry', 4]]);
 		expect(parts('fr', 2).map((p) => p.label)).toEqual(['Respiration', 'Chant', 'Forme', 'Friture', 'Respiration', 'Friture']);
-		expect(overallPercent(parts('en', 2), 'fry', 1)).toBe(60); // 12 of 20
+		expect(overallPercent(parts('en', 2), 'fry', 1)).toBe(57); // 12 of 21
 	});
 	it('has four parts in the proportion 2, 4, 2, 4 for a take of one', () => {
 		expect(P.map((p) => [p.id, p.weight])).toEqual([['breathe', 2], ['sing', 4], ['shape', 2], ['fry', 4]]);
@@ -76,7 +76,7 @@ describe('the take line, as rendered', () => {
 describe('the dots (Dann 2026-12-02 20:32 and 20:35): one a second through every part', () => {
 	const lit = (part: 'breathe' | 'sing' | 'shape' | 'fry', within: number, holding = false) => Object.values(takeDots({ part, within, holding })).map((d) => d.lit).slice(0, 4);
 	it('has one for each second, in the proportion of the line', () => {
-		expect(Object.values(takeDots(null))).toEqual([2, 4, 2, 4, 4, 4].map((count) => ({ count, lit: 0 })));
+		expect(Object.values(takeDots(null))).toEqual([2, 4, 2, 4, 5, 4].map((count) => ({ count, lit: 0 })));
 		expect(TAKE_SECONDS).toEqual(TAKE_WEIGHTS);
 		expect(TAKE_SECONDS.fry * TICK_MS).toBe(GATE_WINDOW_MS + SWEEP_MS);
 	});
@@ -92,7 +92,7 @@ describe('the dots (Dann 2026-12-02 20:32 and 20:35): one a second through every
 	});
 	it('runs through the breath and the second fry the same way', () => {
 		expect(Object.values(takeDots({ part: 'breathe2', within: 0.5, holding: false })).map((d) => d.lit)).toEqual([2, 4, 2, 4, 3, 0]);
-		expect(Object.values(takeDots({ part: 'fry2', within: 0.25, holding: true })).map((d) => d.lit)).toEqual([2, 4, 2, 4, 4, 1]);
+		expect(Object.values(takeDots({ part: 'fry2', within: 0.25, holding: true })).map((d) => d.lit)).toEqual([2, 4, 2, 4, 5, 1]);
 	});
 	it('waits on the first dot of Fry for steady fry, and lights the second when the sweep starts', () => {
 		expect(lit('fry', 0.25, true)).toEqual([2, 4, 2, 1]);

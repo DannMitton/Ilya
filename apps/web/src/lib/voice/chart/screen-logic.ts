@@ -43,7 +43,7 @@ interface HintInput {
 	/** The vowel in the selection. */
 	selected: Vowel;
 	sung: ReadonlySet<Vowel>;
-	/** The vowel in the selection is marked as uncertain, and no third fry is waiting on the singer: its hint says what the mark means. */
+	/** The vowel in the selection is marked as uncertain: its hint says what the mark means. */
 	uncertain?: boolean;
 	voiceType?: string;
 	/** The vowels the chart draws a zone for. Absent: all ten. */
@@ -65,7 +65,7 @@ export function hintsFor(h: HintInput): Hint[] {
 	if (h.confirmingClear) return [{ key: 'capture.hint.confirmClear', vars: {} }];
 	if (h.active) return [{ key: 'capture.hint.active', vars: {} }]; // the sheet's sentence has no {v} (Step 7)
 	const all = h.sung.size === VOWELS.length;
-	if (all) return [{ key: 'capture.hint.finished', vars: {} }];
+	if (all) return [{ key: h.uncertain ? 'sheet.legend.uncertain' : 'capture.hint.finished', vars: {} }];
 	if (h.sung.size === 0) return [{ key: 'capture.hint.first', vars: {} }];
 	const out: Hint[] = [];
 	if (h.zoned && !h.zoned.has(h.selected)) {

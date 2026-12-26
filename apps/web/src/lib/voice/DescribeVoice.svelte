@@ -154,18 +154,18 @@
 		align-items: flex-start;
 		gap: 0.6rem;
 		padding: 0.75rem 0.875rem;
-		border-radius: 0.75rem;
+		border-radius: 12px;
 		background: var(--rose-wash);
 	}
 	.dv-range-says p {
 		margin: 0;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		line-height: 1.45;
 		color: var(--ink-primary);
 	}
 	.dv-range-says button {
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		font-weight: 600;
 		min-height: 2.25rem;
 		padding: 0.35rem 0.875rem;

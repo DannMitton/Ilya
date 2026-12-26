@@ -16,10 +16,10 @@ export const SING_MS = 4000;
 /** The moment between the sung vowel and the fry: the singer is silent, the ticks go on (was 3 s; the pause line is shorter now, "Stop. Maintain that shape, silently."). */
 export const SHAPE_MS = 2000;
 /**
- * The breath between the take's two frys. It is twice Breathe, because the singer reads `capture.cue.rest` in it as well: thirteen words in English and in French, about
- * 3.5 s of silent reading. JUDGEMENT; no singer has timed it yet. Where it proves short, lengthen it: the sentence is Dann's and stays whole.
+ * The breath between the take's two frys. It is longer than Breathe, because the singer also takes in `capture.cue.rest`: thirteen words in English and fourteen in French,
+ * about 3.5 s to read and 4 to 5 s for a screen reader to say, which must be over before the fry is measured. JUDGEMENT; no singer has timed it yet. Where it proves short, lengthen it: the sentence is Dann's and stays whole.
  */
-export const REST_MS = 4000;
+export const REST_MS = 5000;
 /** One tick a second through Breathe, Sing, Shape, and the breath between the frys. */
 export const TICK_MS = 1000;
 

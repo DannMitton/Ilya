@@ -722,7 +722,7 @@ describe('the microphone step: the first Start of a visit at `prompt`', () => {
 });
 
 describe('the pair of frys (Dann 2026-12-26 07:24 UTC)', () => {
-	const REST = 4000;
+	const REST = 5000;
 	/** Runs the fry that is waiting to its end. */
 	const fry = (r: Rig, f = formant()) => {
 		r.session.last.onStableFry();
@@ -734,7 +734,7 @@ describe('the pair of frys (Dann 2026-12-26 07:24 UTC)', () => {
 		vi.advanceTimersByTime(FRY_AT);
 		fry(r, f);
 	};
-	it('asks for a breath of 4 s in the same shape, then for the fry again, and delivers both frys in order', () => {
+	it('asks for a breath of 5 s in the same shape, then for the fry again, and delivers both frys in order', () => {
 		const all: CalibratedFormant[][] = [];
 		const session = new FakeSession();
 		const ritual = createCaptureRitual({ session, reducedMotion: () => false, ticks: false, onCaptured: (_v, f) => all.push([...f]) });
@@ -784,6 +784,18 @@ describe('the pair of frys (Dann 2026-12-26 07:24 UTC)', () => {
 		vi.advanceTimersByTime(30_000);
 		expect([r.session.starts.length, r.session.cancels, r.captured.length, r.failed.length]).toEqual([1, 0, 0, 1]);
 	});
+	it('can be stopped in the second fry, at the session too, and an error there stores nothing', () => {
+		for (const end of ['cancel', 'error'] as const) {
+			const r = rig();
+			toFirstEnd(r);
+			vi.advanceTimersByTime(REST);
+			r.session.last.onStableFry();
+			if (end === 'cancel') r.ritual.cancel();
+			else r.session.last.onError({ code: 'NO_AUDIO_INPUT', message: 'm' });
+			vi.advanceTimersByTime(30_000);
+			expect([r.session.cancels, r.captured.length, r.failed.map(([, e]) => e.code)]).toEqual(end === 'cancel' ? [1, 0, ['CANCELLED']] : [0, 0, ['NO_AUDIO_INPUT']]);
+		}
+	});
 	it('ticks through the breath, and never in either fry', () => {
 		const at: number[] = [];
 		let now = 0;
@@ -799,6 +811,6 @@ describe('the pair of frys (Dann 2026-12-26 07:24 UTC)', () => {
 		toFirstEnd(r);
 		at.length = 0;
 		for (now = 1000; now <= 8000; now += 1000) vi.advanceTimersByTime(1000);
-		expect(at).toEqual([1000, 2000, 3000]); // the first sounded as the breath began
+		expect(at).toEqual([1000, 2000, 3000, 4000]); // the first sounded as the breath began
 	});
 });

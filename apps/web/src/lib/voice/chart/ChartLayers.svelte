@@ -142,6 +142,9 @@
 			{#if d.hasF2}
 				{#if d.uncertain}<circle class="ring" cx={d.x} cy={d.y} r="10" data-uncertain={d.vowel} />{/if}
 				<circle class="dot" cx={d.x} cy={d.y} r="6" data-sung={d.vowel} />
+			{:else if d.uncertain}
+				<!-- No fR2, so no dot: the ring goes round the symbol on its bar. -->
+				<circle class="ring" cx={labelAt.get(d.vowel)?.x ?? d.x} cy={labelAt.get(d.vowel)?.y ?? d.y} r={symbolSize * 0.7} data-uncertain={d.vowel} />
 			{/if}
 			<text class="sym dot-sym" x={labelAt.get(d.vowel)?.x ?? d.x} y={labelAt.get(d.vowel)?.y ?? d.y} font-size={symbolSize} text-anchor="middle" dominant-baseline="central">{d.vowel}</text>
 		{/each}
