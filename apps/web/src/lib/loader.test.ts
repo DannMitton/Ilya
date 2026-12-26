@@ -31,7 +31,7 @@ import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { GraysonEngine } from '@ilya/phonology';
 import { lookupFullEntry } from '@ilya/dictionary';
 import { installHomographEntries, loadDictionary, type LoaderState } from './loader';
-import { binaryResponse, compactFixture, type CompactFixture } from './compact-fixture.test-support';
+import { binaryResponse, compactFixture, type CompactFixture, packedFixture } from './compact-fixture.test-support';
 
 /** As the shards ship it: the locative of гора, one entry, mapped on parse. */
 function shippedGore() {
@@ -471,5 +471,83 @@ describe('loadDictionary with the compact dictionary (lane 146b)', () => {
 		expect(gore[0].E).toBe('grief; the mountain word');
 		expect(gore[1].E).toBeUndefined();
 		expect(lookupFullEntry('гора')).toBe(gora);
+	});
+});
+
+describe('the packed dictionary, which is fetched first', () => {
+	const f = packedFixture(['гора', 'мир'], { гора: { E: 'a mountain', F: 'une montagne' } });
+	const { core, gloss } = f.compact;
+	const manifest = { version: 't', hash: 'p1', files: [], glossFiles: [], compact: f.compact };
+	let calls: string[];
+	let idle: (() => void)[];
+	let progress: LoaderState[];
+
+	/** `packed` answers for the packed files; the rest is served as the build has it. */
+	async function start(packed?: (bytes: Uint8Array) => Response | Promise<Response>): Promise<LoaderState> {
+		calls = [];
+		progress = [];
+		vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+			const path = new URL(String(input), 'http://x').pathname;
+			if (path.endsWith('dictionary-manifest.json')) return new Response(JSON.stringify(manifest));
+			if (path.endsWith('.json')) return new Response('{}');
+			const name = path.slice('/data/'.length);
+			calls.push(name);
+			const bytes = f.files.get(name)!;
+			return packed && name.includes('.packed.') ? packed(bytes) : binaryResponse(bytes);
+		});
+		await loadDictionary({ onStateChange: (state) => progress.push(state) });
+		return progress[progress.length - 1];
+	}
+	const opened = (state: LoaderState) => {
+		expect(state).toMatchObject({ error: null, isLoading: false, entryCount: 2 });
+		expect(GraysonEngine.lookupStress('мир')?.source).toBe('dictionary');
+	};
+
+	beforeEach(() => {
+		globalThis.indexedDB = new IDBFactory();
+		idle = [];
+		vi.stubGlobal('requestIdleCallback', (run: () => void) => idle.push(run));
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		vi.restoreAllMocks();
+		vi.unstubAllGlobals();
+	});
+
+	it('is the one file fetched, and its size is the one that the progress counts', async () => {
+		opened(await start());
+		expect(calls).toEqual([core.packed.file]);
+		expect(progress.every((state) => state.totalBytes === null || state.totalBytes === core.packed.bytes)).toBe(true);
+	});
+
+	it('brings the full glosses too', async () => {
+		await start();
+		const gora = lookupFullEntry('гора') as Record<string, unknown>;
+		idle.forEach((run) => run());
+		await vi.waitFor(() => expect(gora.E).toBe('a mountain'));
+		expect(calls).toEqual([core.packed.file, gloss.packed.file]);
+	});
+
+	it.each<[string, (bytes: Uint8Array) => Response]>([
+		['is not served', () => new Response('', { status: 404 })],
+		['is the app’s page instead', () => new Response('<!doctype html>')],
+		['is cut short', (bytes) => new Response(bytes.slice(0, -20))],
+		['unpacks to another dictionary', () => new Response(packedFixture(['дом']).files.get(packedFixture(['дом']).compact.core.packed.file)!.slice())],
+	])('gives way to the .gz where it %s', async (_, packed) => {
+		opened(await start(packed));
+		expect(calls).toEqual([core.packed.file, `${core.file}.gz`]);
+	});
+
+	it('is not tried where the browser cannot inflate', async () => {
+		vi.stubGlobal('DecompressionStream', undefined);
+		opened(await start());
+		expect(calls).toEqual([core.file]);
+	});
+
+	it('a lost connection ends the load with an error, as before, and nothing is stored', async () => {
+		const state = await start(() => Promise.reject(new TypeError('Failed to fetch')));
+		expect(state).toMatchObject({ isLoading: false, entryCount: 0, error: 'Failed to fetch' });
+		expect(calls).toEqual([core.packed.file]);
 	});
 });

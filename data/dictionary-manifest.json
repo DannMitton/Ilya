@@ -19,12 +19,20 @@
     "core": {
       "file": "dictionary.core.25a6b3e7.bin",
       "bytes": 20118080,
-      "gzBytes": 3320779
+      "gzBytes": 3320779,
+      "packed": {
+        "file": "dictionary.core.25a6b3e7.packed.bin.gz",
+        "bytes": 1660009
+      }
     },
     "gloss": {
       "file": "dictionary.gloss.48f56030.bin",
       "bytes": 15694828,
-      "gzBytes": 2566120
+      "gzBytes": 2566120,
+      "packed": {
+        "file": "dictionary.gloss.48f56030.packed.bin.gz",
+        "bytes": 1938239
+      }
     }
   }
 }
