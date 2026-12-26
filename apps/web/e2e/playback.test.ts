@@ -34,15 +34,15 @@ test('Play sounds the voice from its entry, marks the note, and Pause keeps the 
 	expect(await mark(page).getAttribute('x')).toBe(paused);
 });
 
-test('Rewind, Fast forward, and the measure field move the song and the page', async ({ page }) => {
+test('The arrows and the measure field move the song and the page', async ({ page }) => {
 	await raise(page);
 	await button(page, 'Play').click();
 	await button(page, 'Pause').click();
-	await button(page, 'Rewind').click();
+	await button(page, 'Back one measure').click();
 	await expect(measure(page)).toHaveValue('1');
 	await expect(page.getByText('The voice enters in measure 2.')).toBeVisible();
-	await button(page, 'Fast forward').click();
-	await button(page, 'Fast forward').click();
+	await button(page, 'Forward one measure').click();
+	await button(page, 'Forward one measure').click();
 	await expect(measure(page)).toHaveValue('3');
 	await measure(page).fill('18');
 	await measure(page).press('Enter');
@@ -57,7 +57,7 @@ test('Rewind, Fast forward, and the measure field move the song and the page', a
 	await expect(mark(page)).toHaveCount(0);
 	await expect(page.locator('.score-page [data-system]').first()).toBeInViewport({ ratio: 0.5 });
 	// Scrolled away by hand, Play returns to the music.
-	await button(page, 'Fast forward').click();
+	await button(page, 'Forward one measure').click();
 	await page.mouse.move(900, 400);
 	await page.mouse.wheel(0, 3_000);
 	await expect(mark(page)).not.toBeInViewport();
@@ -79,7 +79,7 @@ test('a song that plays on does not write over a measure being typed', async ({ 
 test('the click track and the count-in have their own switches, kept for the next visit', async ({ page }) => {
 	await raise(page);
 	await button(page, 'Play').click();
-	for (const name of ['Click', 'Count-in']) {
+	for (const name of ['Click track', 'Count-in']) {
 		await expect(button(page, name)).toHaveAttribute('aria-pressed', 'false');
 		await button(page, name).click();
 		await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true');
@@ -87,7 +87,7 @@ test('the click track and the count-in have their own switches, kept for the nex
 	await expect(button(page, 'Pause')).toBeVisible();
 	await raise(page);
 	await button(page, 'Play').click();
-	await expect(button(page, 'Click')).toHaveAttribute('aria-pressed', 'true');
+	await expect(button(page, 'Click track')).toHaveAttribute('aria-pressed', 'true');
 	await expect(button(page, 'Count-in')).toHaveAttribute('aria-pressed', 'true');
 	// The mark waits on the first note while the bar is counted, then moves.
 	const first = await mark(page).getAttribute('x');
@@ -131,7 +131,7 @@ test('a strophic song sounds verse after verse, and the mark follows into the la
 	const seen = new Set<string | null>();
 	for (let i = 0; i < 20; i++) {
 		seen.add(await onVerse());
-		await button(page, 'Fast forward').click();
+		await button(page, 'Forward one measure').click();
 	}
 	expect([...seen].filter(Boolean)).toEqual(['v2', 'v3']);
 });

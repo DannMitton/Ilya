@@ -5,8 +5,8 @@
  *
  * WHERE THE SONG OPENS: at the bar in which the voice enters, not at bar 1. Only the
  * voice line sounds, so a song that opens with the piano would open in silence, and
- * a singer who has just pressed Play would think it broken. Bar 1 is one press of
- * Rewind away, and the bar then says where the voice enters.
+ * a singer who has just pressed Play would think it broken. Bar 1 is a few presses
+ * of the back arrow away, and the bar then says where the voice enters.
  */
 import type { Playback, PlaybackBar } from '@ilya/score-parser';
 import { Player, type CountIn } from './player';
@@ -14,7 +14,8 @@ import { Player, type CountIn } from './player';
 /** The singer's two switches, kept on this device. */
 const CLICK_KEY = 'ilya:playbackClick';
 const COUNT_KEY = 'ilya:playbackCountIn';
-/** This far into a bar, Rewind returns to its start; sooner, it goes to the bar before. */
+
+/** This far into a bar that is sounding, the back arrow returns to its start; sooner, it goes to the bar before. */
 const BAR_START_GRACE_S = 1;
 
 const EMPTY: Playback = { notes: [], cues: [], bars: [], clicks: [], seconds: 0 };
@@ -166,12 +167,10 @@ export class PlaybackUi {
 		this.#look();
 	};
 
-	rewind = (): void => {
+	back = (): void => {
 		const at = this.#player.position;
-		const i = Math.max(0, lastStarted(this.#song.bars, at));
-		const here = this.#song.bars[i];
-		if (!here) return;
-		this.#to(at - here.start > BAR_START_GRACE_S && this.playing ? i : i - 1);
+		const i = lastStarted(this.#song.bars, at);
+		this.#to(this.playing && at - (this.#song.bars[i]?.start ?? 0) > BAR_START_GRACE_S ? i : i - 1);
 	};
 
 	forward = (): void => {

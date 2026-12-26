@@ -129,17 +129,17 @@ describe('the player', () => {
 		expect(struck[before].seconds).toBeLessThan(1.2);
 	});
 
-	it('rewinds to the start of the bar, then to the bar before, and says where the voice enters', async () => {
+	it('goes back to the start of the bar, then to the bar before, and says where the voice enters', async () => {
 		const ui = await playing();
 		await pass(3.5);
 		expect(ui.here?.number).toBe('3');
-		ui.rewind();
+		ui.back();
 		expect(ui.here?.number).toBe('3');
-		ui.rewind();
+		ui.back();
 		expect([ui.here?.number, ui.entersIn]).toEqual(['2', null]);
-		ui.rewind();
+		ui.back();
 		expect([ui.here?.number, ui.entersIn]).toEqual(['1', '2']);
-		ui.rewind();
+		ui.back();
 		expect(ui.here?.number).toBe('1');
 	});
 

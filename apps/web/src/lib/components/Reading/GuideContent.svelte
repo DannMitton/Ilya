@@ -451,6 +451,10 @@
 
 
 						<div class="guide-entry">
+							<h4 id="guide-do-hear" class="run-in">Écouter la mélodie.</h4>
+							<p>Dans le CHANT, choisissez Écouter. <em>Ilya</em> joue la partie vocale à partir de l’entrée de la voix. Pour entendre la pulsation avec la mélodie, activez Métronome. Pour entendre d’abord une mesure de pulsations, activez Décompte. Pour travailler un passage, tapez son numéro de mesure.</p>
+						</div>
+						<div class="guide-entry">
 							<h4 id="guide-do-read-insights" class="run-in">Lire APERÇUS.</h4>
 							<p>→ <a href="#guide-qs-insights"><em>Lire APERÇUS</em></a>.</p>
 						</div>
@@ -1216,6 +1220,10 @@
 						<GuideScreenLinks parent="guide-do-suits" {language} variant="index" />
 
 
+						<div class="guide-entry">
+							<h4 id="guide-do-hear" class="run-in">Hear the melody.</h4>
+							<p>In MELODY, choose Play. <em>Ilya</em> plays the voice line, starting where the voice enters. To hear the beat along with the melody, turn on Click track. To hear one measure of beats first, turn on Count-in. To practise a passage, type its measure number.</p>
+						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-read-insights" class="run-in">Read INSIGHTS.</h4>
 							<p>→ <a href="#guide-qs-insights"><em>Read INSIGHTS</em></a>.</p>

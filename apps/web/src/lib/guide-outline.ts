@@ -88,6 +88,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 			{ id: 'guide-do-recording', en: 'Know what happens to your recording', fr: 'Savoir ce que devient votre captation' },
 		] },
 		{ id: 'guide-do-suits', en: 'Decide whether a song suits a voice', fr: 'Juger si un chant convient à une voix', children: [
+			{ id: 'guide-do-hear', en: 'Hear the melody', fr: 'Écouter la mélodie' },
 			{ id: 'guide-do-read-insights', en: 'Read INSIGHTS', fr: 'Lire APERÇUS' },
 			{ id: 'guide-do-consideration', en: 'Read the For your consideration list', fr: 'Lire la liste À considérer' },
 			{ id: 'guide-do-try-another-key', en: 'Transpose a song into another key', fr: 'Transposer un chant dans une autre tonalité' },

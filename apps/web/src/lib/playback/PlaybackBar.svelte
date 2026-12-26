@@ -3,9 +3,9 @@
 	 * PLAYBACK OF THE PAGE (N.152, asked for by Dann 2026-09-17, back on the list 2026-12-25): a singer choosing a song hears its
 	 * voice line on a phone or at a desk, without going to a piano.
 	 *
-	 * At rest it is one button, Play. Pressed, it opens into the player: rewind, play or pause, fast forward, the measure, the click track, the count-in.
+	 * At rest it is one button, Play. Pressed, it opens into the player: back one measure, play or pause, forward one measure, the measure, the click track, the count-in.
 	 * It stands on the desk under the last sheet and stays at the foot of the window as the page scrolls (`position: sticky`), so it
-	 * moves no sheet, and it never prints. Rewind and fast forward go a bar at a press and keep going while pressed.
+	 * moves no sheet, and it never prints. The arrows go one measure at a press and keep going while pressed.
 	 *
 	 * What sounds, in what order, and at what tempo: `playbackOf` in `@ilya/score-parser`. The state: `playback-ui.svelte.ts`.
 	 */
@@ -83,7 +83,7 @@
 		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -- Escape folds the group away from any control in it -->
 		<div class="player" role="group" aria-label={T('play.region')} {onkeydown}>
 			<div class="row">
-				<button type="button" class="key" aria-label={T('play.rewind')} title={T('play.rewind')} onclick={ui.rewind} onpointerdown={onhold(ui.rewind)}>
+				<button type="button" class="key" aria-label={T('play.back')} title={T('play.back')} onclick={ui.back} onpointerdown={onhold(ui.back)}>
 					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14L3 12zM21 5v14l-9-7z" /></svg>
 				</button>
 				<button type="button" class="key main" aria-label={T(ui.playing ? 'play.pause' : 'play.play')} title={T(ui.playing ? 'play.pause' : 'play.play')} onclick={ui.toggle} bind:this={toggleEl}>
@@ -301,7 +301,8 @@
 		}
 		.switch {
 			order: 2;
-			padding: 0 0.45rem;
+			padding: 0 0.35rem;
+			font-size: 0.875rem;
 		}
 	}
 
