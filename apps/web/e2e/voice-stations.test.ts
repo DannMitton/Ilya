@@ -109,7 +109,7 @@ test.describe('the two VOICE stations', () => {
 		await expect(header(page, DESCRIBE)).toHaveAttribute('aria-expanded', 'true');
 		await expect(header(page, SHARES)).toHaveAttribute('aria-expanded', 'true');
 		await page.reload();
-		await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+		await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 		await expandStation(page, 'Voice');
 		await expect(header(page, DESCRIBE)).toHaveAttribute('aria-expanded', 'false');
 		await expect(header(page, SHARES)).toHaveAttribute('aria-expanded', 'false');

@@ -13,7 +13,7 @@ async function open(page: Page) {
 	const store = { version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: NOW, updatedAt: NOW, calibratedAt: NOW, formants: { i: R(296, 1705), e: R(381, 1532), u: R(346, 804), a: R(600, 1250) }, voiceType: 'bass' }] };
 	await page.addInitScript(([s]) => { localStorage.setItem('ilya:language', 'en'); localStorage.setItem('shane.profiles.v2', s); }, [JSON.stringify(store)] as const);
 	await page.goto('/?capture=stub');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.locator('input[type="file"].hidden-input').setInputFiles(FIXTURE);
 	await expect(page.locator('.receipt-score')).toBeAttached({ timeout: 30_000 });
 	await page.locator('#tab-insights').click();
@@ -52,7 +52,7 @@ async function openNoScore(page: Page, formants: Record<string, unknown>) {
 	const store = { version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: NOW, updatedAt: NOW, calibratedAt: NOW, formants, voiceType: 'bass' }] };
 	await page.addInitScript(([s]) => { localStorage.setItem('ilya:language', 'en'); localStorage.setItem('shane.profiles.v2', s); }, [JSON.stringify(store)] as const);
 	await page.goto('/?capture=stub');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.locator('#tab-insights').click();
 }
 /** The copy of a control on screen (the pane draws each block twice, once off screen). */

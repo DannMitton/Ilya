@@ -13,7 +13,7 @@ async function open(page: Page) {
 	await page.goto('/?capture=stub');
 	await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
 	await page.locator('.drawer-pull').click();
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.getByRole('button', { name: /^voice$/i }).and(page.locator(':not([data-link])')).click(); // lane 78: not the blank page's VOICE link
 }
 const band = (page: Page, name: RegExp) => page.getByRole('button', { name });
@@ -51,7 +51,7 @@ async function openWithScore(page: Page, formants: Record<string, unknown> = { i
 	await page.addInitScript(([s]) => { localStorage.setItem('ilya:language', 'en'); localStorage.setItem('shane.profiles.v2', s); }, [JSON.stringify(store)] as const);
 	await page.goto('/?capture=stub');
 	await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.locator('input[type="file"].hidden-input').setInputFiles(FIXTURE);
 	await expect(page.locator('.receipt-score')).toBeAttached({ timeout: 30_000 });
 	await page.locator('#tab-insights').click();

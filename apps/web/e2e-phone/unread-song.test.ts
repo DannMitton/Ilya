@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 test('a song Ilya can’t read raises CONTROLS, with the way back in sight', async ({ page }) => {
 	await page.goto('/');
 	const field = page.locator('textarea.text-input');
-	await expect(field).toBeEnabled({ timeout: 45_000 });
+	await expect(field).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.locator('.drawer-pull').tap();
 	await field.fill('Я тебя любил');
 	await expect.poll(() => page.evaluate(() => localStorage.getItem('ilya:activeSongId'))).not.toBeNull();

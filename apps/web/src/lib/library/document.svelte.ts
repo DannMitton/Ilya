@@ -149,6 +149,14 @@ export class SongDocument {
 		return this.glossOverrides.size > 0 || this.#heldLyricsRows.length > 0 || Object.values(this.lyricsMarks.maps()).some((m) => m.size > 0);
 	}
 
+	/**
+	 * Work stands on the words of Lyrics: a score, whose syllables follow them, or the singer's own marks. Transcribing carries that work
+	 * along when a word changes, and transcribing needs the dictionary, so INPUT's field waits for the dictionary only where this is true.
+	 */
+	get lyricsCarryWork(): boolean {
+		return this.source !== null || this.lyricsMarked || Object.keys(this.pairings).length > 0;
+	}
+
 	/** What the drawer's storage notice renders. Replaces `pairingsSaveError`. */
 	saveState = $state<SaveState>({ status: 'saved' });
 	/** Why the load did not come back whole. Replaces `pairingsLoadFailed`. */

@@ -63,6 +63,8 @@ export {
   CompactDictionary,
   compactDictionaryRecord,
 } from './compact';
+// The same files, packed for the first download
+export { unpackCore, unpackGloss } from './compact-pack';
 
 // Curated glosses
 export { CURATED_GLOSSES } from './curated-glosses';

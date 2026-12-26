@@ -19,7 +19,7 @@ const pastAutosave = (page: Page) => page.waitForTimeout(1500);
 
 async function arrive(page: Page): Promise<void> {
 	await page.goto('/');
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 }
 
 const songs = (page: Page) =>
@@ -69,13 +69,13 @@ test('with another tab holding an empty library open, a poem survives a reload a
 	await pastAutosave(page);
 
 	await page.reload(); // the library is still held, so this is the fallback again
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await view(page, 'POEM');
 	await expect(field(page)).toHaveValue(POEM);
 
 	await holder.close();
 	await page.reload();
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await view(page, 'POEM');
 	await expect(field(page)).toHaveValue(POEM);
 	expect((await songs(page)).map((s) => s.publishedPoem)).toEqual([POEM]);
@@ -101,7 +101,7 @@ test('on a browser that already has songs, work done while the library is shut j
 
 	await allowLibrary(shut);
 	await shut.reload();
-	await expect(field(shut)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(shut)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await view(shut, 'LYRICS');
 	await expect(field(shut)).toHaveValue(LYRICS);
 	await view(shut, 'POEM');
@@ -112,7 +112,7 @@ test('on a browser that already has songs, work done while the library is shut j
 	await expect(shut.getByText('Ilya could not open your song library.')).toHaveCount(0);
 
 	await shut.reload(); // and it moves once, not on every arrival
-	await expect(field(shut)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(shut)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	expect(await songs(shut)).toHaveLength(2);
 });
 
@@ -131,14 +131,14 @@ test('one poem stays one song while the refused tab keeps saving, and that tab r
 	await pastAutosave(page);
 
 	await refused.reload(); // the song has moved out from under it
-	await expect(field(refused)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(refused)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await view(refused, 'POEM');
 	await expect(field(refused)).toHaveValue('Белеет парус');
 
 	await field(refused).fill('Белеет парус одинокой');
 	await pastAutosave(refused);
 	await page.reload();
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await view(page, 'POEM');
 	await expect(field(page)).toHaveValue('Белеет парус одинокой');
 	expect((await songs(page)).map((s) => s.publishedPoem)).toEqual(['Белеет парус одинокой']);
@@ -149,12 +149,12 @@ test('one poem stays one song while the refused tab keeps saving, and that tab r
 	await field(refused).fill('Белеет парус одинокой, играют волны');
 	await pastAutosave(refused);
 	await page.reload();
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await pastAutosave(page);
 	await field(refused).fill('Белеет парус одинокой, играют волны, ветер свищет');
 	await pastAutosave(refused);
 	await page.reload();
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	expect((await songs(page)).map((s) => s.publishedPoem).sort()).toEqual(
 		['Белеет парус одинокой в тумане', 'Белеет парус одинокой, играют волны, ветер свищет'].sort(),
 	);
@@ -180,6 +180,6 @@ test('a song open in another normal tab is not changed under it: the refused tab
 	await pastAutosave(page);
 	await second.close();
 	await page.reload();
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	expect((await songs(page)).map((s) => s.publishedPoem).sort()).toEqual(['Белеет парус в тумане', 'Белеет парус одинокой'].sort());
 });

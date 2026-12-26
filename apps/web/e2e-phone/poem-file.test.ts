@@ -8,7 +8,7 @@ import { raiseControls } from './phone-view';
 
 test('a chosen text file lands in POEM and is transcribed', async ({ page }) => {
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 60_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 60_000 });
 	const picker = page.locator('input.hidden-input[type="file"]');
 	await expect(picker).not.toHaveAttribute('accept', /./);
 	const poem = 'На севере тихом стоит одиноко\nНа голой вершине берёза';
@@ -20,7 +20,7 @@ test('a chosen text file lands in POEM and is transcribed', async ({ page }) => 
 
 test('a chosen Word document lands in POEM', async ({ page }) => {
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 60_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 60_000 });
 	await page.locator('input.hidden-input[type="file"]').setInputFiles({ name: 'poem.docx', mimeType: '', buffer: readFileSync('src/lib/score/ingestion/fixtures/poem/poem.docx') });
 	await expect(page.locator('[data-word-index="0-0"]').first()).toBeAttached({ timeout: 30_000 });
 	await raiseControls(page);

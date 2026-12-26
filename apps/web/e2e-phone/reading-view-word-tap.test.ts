@@ -14,7 +14,7 @@ test('a word tapped in the reading view opens its card, and the reading view sta
 	await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
 	await page.locator('.drawer-pull').tap();
 	const ta = page.locator('textarea.text-input');
-	await expect(ta).toBeEnabled({ timeout: 45_000 });
+	await expect(ta).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await ta.fill(POEM);
 	await page.locator('.paper-container [data-word-index="1-1"]').waitFor({ state: 'attached' });
 	await page.locator('.drawer-pull').tap();

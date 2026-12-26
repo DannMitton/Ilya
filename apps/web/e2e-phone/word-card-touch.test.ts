@@ -33,7 +33,7 @@ test('the stress circles, the ё sign, the choices, and the reset are 44 px to a
 	await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
 	await page.locator('.drawer-pull').click();
 	const poem = page.locator('textarea.text-input');
-	await expect(poem).toBeEnabled({ timeout: 45_000 });
+	await expect(poem).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await poem.fill('тайна летела');
 	await page.locator('.paper-container [data-word-index="0-1"]').waitFor({ state: 'attached' });
 	await page.locator('.drawer-pull').click();

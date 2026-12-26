@@ -11,7 +11,7 @@ for (const [language, chosen] of [['en', 'New song'], ['fr', 'Conserver ce poèm
 		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
 		await page.goto('/');
 		const field = page.locator('textarea.text-input');
-		await expect(field).toBeEnabled({ timeout: 60_000 });
+		await expect(field).toHaveAttribute('data-dictionary', 'settled', { timeout: 60_000 });
 		await page.locator('input[type="file"].hidden-input').setInputFiles('src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
 		await declineLibraryPoem(page);
 		await page.locator('#intake-tab-poem').tap();

@@ -23,7 +23,7 @@ async function open(page: Page, language: 'en' | 'fr', voice: VoiceState) {
 	const store = { version: 2, activeId: voices.length ? 'v' : null, voices };
 	await page.addInitScript(([lang, s]) => { localStorage.setItem('ilya:language', lang); localStorage.setItem('shane.profiles.v2', s); }, [language, JSON.stringify(store)] as const);
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 }
 
 /** The squircle on screen, against its own sheet, in sheet px. */

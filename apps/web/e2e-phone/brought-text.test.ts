@@ -9,7 +9,7 @@ for (const language of ['en', 'fr'] as const) {
 		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
 		await page.goto('/');
 		const field = page.locator('textarea.text-input');
-		await expect(field).toBeEnabled({ timeout: 60_000 });
+		await expect(field).toHaveAttribute('data-dictionary', 'settled', { timeout: 60_000 });
 		
 		await raiseControls(page);
 		const poem = 'На севере тихом стоит одиноко\nНа голой вершине берёза,\nИ дремлет, качаясь, и снегом сыпучим\nОдета, как ризой, она.';
