@@ -1,7 +1,7 @@
 /**
  * Lanes 181 and 183: the singer chooses a reading, or one meaning, in the word card, and the page follows it.
  * вина́ is two words on one stress ("wine", genitive, and "guilt"); муки is two words on two stresses; месяц is one
- * word with two meanings ("month" and "moon").
+ * word with two meanings ("month" and "moon"), and its opening one prints both ("month, moon"; Dann's ruling, lane 187).
  */
 import { test, expect, type Page } from '@playwright/test';
 import { openIlya, transcribe, waitForDictionary } from './helpers';
@@ -83,13 +83,13 @@ test('French: вина́, guilt, prints « culpabilité, faute »; a reading wit
 	await noTorso(page);
 });
 
-for (const [language, opening, other, printed] of [['en', 'month', 'moon', 'moon'], ['fr', 'mois', 'lune', 'lune']] as const) {
+for (const [language, opening, other, opens, printed] of [['en', /^month/, /^moon/, 'month, moon', 'moon'], ['fr', /^mois/, /^lune/, 'mois, lune', 'lune']] as const) {
 	test(`${language}: месяц prints the meaning tapped, on this word alone; it survives a reload, and the opening meaning undoes it`, async ({ page }) => {
 		await open(page, language, 'месяц месяц');
 		await expect(meaning(page, opening)).toHaveAttribute('aria-pressed', 'true');
 		await meaning(page, other).click();
 		await expect(gloss(page)).toHaveText(printed);
-		await expect(gloss(page, 1)).toHaveText(opening);
+		await expect(gloss(page, 1)).toHaveText(opens);
 		await expect(page.locator('.dict-gloss-input')).toHaveValue(printed);
 		await expect(meaning(page, other)).toHaveAttribute('aria-pressed', 'true');
 		await expect(page.locator('.dict-meaning[aria-pressed="true"]')).toHaveCount(1);
@@ -101,7 +101,7 @@ for (const [language, opening, other, printed] of [['en', 'month', 'moon', 'moon
 		await word(page).click();
 		await openList(page);
 		await meaning(page, opening).click();
-		await expect(gloss(page)).toHaveText(opening);
+		await expect(gloss(page)).toHaveText(opens);
 		await expect(page.getByRole('button', { name: /^(Reset|Réinitialiser)/ })).toHaveCount(0);
 	});
 }
@@ -123,9 +123,9 @@ test('a meaning of another stress brings the stress, and a new stress clears the
 
 test('a long meaning says what the page prints, and words the singer types keep the person', async ({ page }) => {
 	await open(page, 'en', 'как');
-	await expect(meaning(page, /^as, however/)).toContainText('Under the word: as, however, however');
+	await expect(meaning(page, /^as, however/)).toContainText('Under the word: as, however');
 	await meaning(page, /^as, however/).click();
-	await expect(gloss(page)).toHaveText('as, however, however');
+	await expect(gloss(page)).toHaveText('as, however');
 	await page.locator('.dict-gloss-input').fill('the way');
 	await expect(gloss(page)).toHaveText('the way');
 	await expect(word(page).locator('[data-sigil="own"]')).toHaveCount(1);
@@ -136,13 +136,13 @@ test('by keyboard: Tab reaches each meaning, and Enter and Space choose it', asy
 	await open(page, 'en', 'месяц');
 	await page.locator('.dict-gloss-input').focus();
 	await page.keyboard.press('Tab');
-	await expect(meaning(page, 'month')).toBeFocused();
+	await expect(meaning(page, /^month/)).toBeFocused();
 	await page.keyboard.press('Tab');
-	await expect(meaning(page, 'moon')).toBeFocused();
+	await expect(meaning(page, /^moon/)).toBeFocused();
 	await page.keyboard.press('Enter');
 	await expect(gloss(page)).toHaveText('moon');
-	await expect(meaning(page, 'moon')).toBeFocused();
+	await expect(meaning(page, /^moon/)).toBeFocused();
 	await page.keyboard.press('Shift+Tab');
 	await page.keyboard.press('Space');
-	await expect(gloss(page)).toHaveText('month');
+	await expect(gloss(page)).toHaveText('month, moon');
 });
