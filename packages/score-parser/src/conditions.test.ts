@@ -12,6 +12,7 @@ import { noteConditions } from './conditions';
 import { analyzeScore, type VowelResolver } from './overlay-engine';
 import type { Articulation, Measure, NoteBase, ParsedScore, Pitch, TempoMarking, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
+import { scoreWith } from './empty-score.test-support';
 
 const P = (step: Pitch['step'], octave: number): Pitch => ({ step, octave, alter: 0 });
 const WHOLES: Partial<Record<NoteBase, number>> = { whole: 1, half: 2, quarter: 4 };
@@ -48,15 +49,13 @@ function scoreOf(events: VocalLineEvent[], bars: number, tempo: TempoMarking[] =
     keySignature: { fifths: 0 },
     expectedDuration: { numerator: 1, denominator: 1 },
   }));
-  return {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-    vocalPart: { partId: 'P1', partName: 'Voice' },
+  return scoreWith({
     measures,
     keySignatures: [{ measureIndex: 0, signature: { fifths: 0 } }],
     timeSignatures: [{ measureIndex: 0, signature: { beats: 4, beatType: 4 } }],
     tempoMarkings: tempo,
     vocalLine: events,
-  };
+  });
 }
 
 const q60: TempoMarking = {

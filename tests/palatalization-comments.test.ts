@@ -10,10 +10,11 @@
  * Each comment is also composed from a real engine log entry, so that the placeholders {trigger}, {base_ipa},
  * {word}, {look}, and {root} are shown to be filled by the engine, not just present in the data.
  */
+import { setDictionary } from '@ilya/dictionary';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, beforeAll } from 'vitest';
-import { GraysonEngine, setStressDictionary } from '@ilya/phonology';
+import { GraysonEngine } from '@ilya/phonology';
 import { composeBlurb, deriveRule, setBlurbData, substituteVars } from '@ilya/blurb';
 
 const DATA = JSON.parse(readFileSync(fileURLToPath(new URL('../data/blurb-composer.json', import.meta.url)), 'utf8'));
@@ -226,7 +227,7 @@ describe('the engine composes each comment, with its placeholders filled', () =>
 
 describe('reasons with no causal sentence get their identity alone, and never the old text', () => {
   it('lexical-soft: the ц of цвет gets the ц identity (it names цвет), not "always hard"', () => {
-    setStressDictionary({ 'цвет': { s: 0, l: 'цвет' } } as never); // the lemma is what softens the ц (lexical-palatalization.ts)
+    setDictionary({ 'цвет': { s: 0, l: 'цвет' } } as never); // the lemma is what softens the ц (lexical-palatalization.ts)
     const e = GraysonEngine.transcribe('цвет', 0).transcriptionLog.find((x) => x.char === 'ц')!;
     expect(e.features.palReason).toBe('lexical-soft');
     const out = composeBlurb({ ...e, features: { ...e.features } } as never)!;

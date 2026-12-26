@@ -43,6 +43,7 @@
 	 * has room to centre (`slideWindow`).
 	 */
 	import { untrack } from 'svelte';
+	import { fill } from '$lib/phrasing';
 	import type { KeyChoice } from '@ilya/score-parser';
 	import { t, type Language } from '$lib/i18n';
 	import {
@@ -103,7 +104,7 @@
 			...(isHome(stop, printed) ? [t('key.band.backToPrinted', language)] : []),
 		].join('. ');
 	const respell = (stop: KeyChoice) =>
-		t('key.ruler.respell', language).replace('{tonic}', stopLabel(stop, printed, language));
+		fill(t('key.ruler.respell', language), { tonic: stopLabel(stop, printed, language) });
 
 	/** The readout, with "Ilya's recommendation" set apart as the drawing sets it. */
 	const line = $derived.by(() => {
@@ -320,7 +321,7 @@
 					</button>
 				{/if}
 				{#if docked}
-					<!-- A tap on the page closes the ruler too, and nothing on the phone says so (lane 201). -->
+					<!-- A tap on the page closes the ruler too, and nothing on the phone says so. -->
 					<button type="button" class="ruler-close" onclick={() => keyRuler.close()}>{t('loupe.close', language)}</button>
 				{/if}
 			</div>
@@ -361,9 +362,9 @@
 		left: 0;
 		right: 0;
 		overflow: hidden;
-		background: rgba(250, 248, 243, 0.97);
+		background: rgba(var(--ribbon-rgb), 0.97);
 		border: 1.4px solid var(--ink-primary);
-		border-radius: 12px;
+		border-radius: var(--float-radius);
 		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 		padding: 10px 18.75px;
 		font-family: var(--font-sans);
@@ -373,13 +374,13 @@
 	.readout {
 		margin: 0 0 6px;
 		text-align: center;
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-weight: 600;
 	}
 
 	.docked .readout {
 		margin: 4px 0 2px;
-		font-size: 12.5px;
+		font-size: var(--text-2);
 	}
 
 	.readout-rest {
@@ -389,7 +390,7 @@
 
 	.readout-count {
 		display: block;
-		font-size: 12px;
+		font-size: var(--text-2);
 		font-weight: 400;
 		color: var(--ink-tertiary);
 	}
@@ -431,7 +432,7 @@
 		position: absolute;
 		top: 30px;
 		height: 6px;
-		border-radius: 3px;
+		border-radius: 999px;
 	}
 
 	.rail {
@@ -457,7 +458,7 @@
 		width: 100%;
 		padding: 0;
 		border: none;
-		border-radius: 8px;
+		border-radius: 6px;
 		background: transparent;
 		font: inherit;
 		color: var(--ink-tertiary);
@@ -480,7 +481,7 @@
 	.spell:focus-visible span {
 		outline: 2px solid var(--lavender-ink);
 		outline-offset: 1px;
-		border-radius: 3px;
+		border-radius: 6px;
 		opacity: 1;
 	}
 
@@ -499,13 +500,13 @@
 		bottom: 46px;
 		left: 0;
 		border: 2px solid var(--lavender-ink);
-		border-radius: 8px;
+		border-radius: 6px;
 		pointer-events: none;
 	}
 
 	.num {
 		height: 18px;
-		font-size: 12px;
+		font-size: var(--text-2);
 		line-height: 18px;
 		text-align: center;
 	}
@@ -537,7 +538,7 @@
 	}
 
 	.dot.travelled {
-		background: #fff;
+		background: var(--ink-on-jewel);
 	}
 
 	.dot.ring {
@@ -549,7 +550,7 @@
 	}
 
 	.dot.ring.travelled {
-		border-color: #fff;
+		border-color: var(--ink-on-jewel);
 	}
 
 	.thumb {
@@ -557,14 +558,14 @@
 		width: 24px;
 		height: 24px;
 		box-sizing: border-box;
-		border: 2px solid #fff;
+		border: 2px solid var(--control-surface);
 		border-radius: 50%;
 		background: var(--lavender-jewel);
 	}
 
 	.interval {
 		height: 18px;
-		font-size: 10px;
+		font-size: var(--text-1);
 		line-height: 14px;
 		text-align: center;
 		white-space: nowrap;
@@ -613,10 +614,11 @@
 		height: 46px;
 		padding: 2px 5px 0;
 		border: none;
-		border-radius: 8px;
+		border-radius: 6px;
 		background: transparent;
 		font: inherit;
-		font-size: 9.5px;
+		font-size: var(--text-1);
+		letter-spacing: -0.02em; /* « sol bémol » at the ruler's end stays inside the card */
 		line-height: 14px;
 		white-space: nowrap;
 		color: var(--ink-tertiary);
@@ -651,7 +653,7 @@
 		top: 2px;
 		left: 0;
 		transform: translateX(-50%);
-		font-size: 9.5px;
+		font-size: var(--text-1);
 		line-height: 14px;
 		color: var(--ink-tertiary);
 		pointer-events: none;
@@ -668,12 +670,12 @@
 
 	.fade.l {
 		left: 0;
-		background: linear-gradient(to right, rgba(250, 248, 243, 1), rgba(250, 248, 243, 0));
+		background: linear-gradient(to right, rgba(var(--ribbon-rgb), 1), rgba(var(--ribbon-rgb), 0));
 	}
 
 	.fade.r {
 		right: 0;
-		background: linear-gradient(to left, rgba(250, 248, 243, 1), rgba(250, 248, 243, 0));
+		background: linear-gradient(to left, rgba(var(--ribbon-rgb), 1), rgba(var(--ribbon-rgb), 0));
 	}
 
 	/* Bottom right, as `mockup-ribbon-no-buttons_r2` draws it, on its own row so
@@ -697,10 +699,10 @@
 		min-height: 28px;
 		padding: 0 6px;
 		border: none;
-		border-radius: 6px;
+		border-radius: 999px;
 		background: transparent;
 		font: inherit;
-		font-size: 12px;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		cursor: pointer;
 	}

@@ -20,42 +20,17 @@
 // Composer functions
 export {
   setBlurbData,
-  getBlurbData,
   substituteVars,
-  formatCitations,
   deriveRule,
-  deriveRuleStandard,
   composeBlurb,
   lookupBlurb,
-  lookupClusterCharBlurb,
-  mergeJGlidePairs,
   buildDisplayLog,
 } from './composer';
 
-// Cluster breakdowns data
-export {
-  CLUSTER_BREAKDOWNS,
-  isMergedCluster,
-} from './cluster-breakdowns';
 
 // Types
 export type {
   BlurbData,
-  BlurbResult,
-  BilingualBlurb,
-  TranscriptionFeatures,
-  TranscriptionLogEntry,
   DisplayLogEntry,
-  IdentityEntry,
-  ProcessEntry,
-  ImplicationEntry,
-  CitationStyle,
-  IpiLangEntry,
 } from './types';
 
-export type {
-  ClusterBreakdown,
-  ClusterCharEntry,
-  MergedClusterBreakdown,
-  MergedClusterMember,
-} from './cluster-breakdowns';

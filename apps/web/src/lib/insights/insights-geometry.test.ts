@@ -1,5 +1,5 @@
 /**
- * Lane 80 (QUEUE row 202): a closed screen-only disclosure is charged to the page it lands on. The e2e fixtures carry no case where a closed summary lands within
+ * A closed screen-only disclosure is charged to the page it lands on. The e2e fixtures carry no case where a closed summary lands within
  * 16 px of the window's bottom, so the arithmetic is pinned here, on synthetic heights.
  */
 import { describe, expect, it } from 'vitest';

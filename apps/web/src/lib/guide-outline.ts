@@ -1,31 +1,22 @@
 /**
- * THE GUIDE'S OUTLINE (lane 132, 2026-12-10): the one place the GUIDE's table of contents is written. Drawer.svelte
- * draws the list from this tree, and the parents, the chevrons, and the open-on-arrival set all derive from it, so a
- * section added to GuideContent.svelte is added here once, in its place. `guide-outline.test.ts` holds the two
- * together: in each language branch of GuideContent.svelte the outline's ids appear in this order, and a label
- * written here equals its heading's words (a run-in title without its closing period).
+ * The GUIDE's outline: the one place the GUIDE's table of contents is written. `ReadingToc.svelte` draws the list from this tree, and the
+ * parents, the chevrons, and the open-on-arrival set derive from it (`reading-outline.ts`), so a section added to GuideContent.svelte is added
+ * here once, in its place. `guide-outline.test.ts` holds the two together: in each language the outline's ids appear in the page in this order,
+ * and a label written here equals its heading's words (a run-in title without its closing period).
  *
- * A node either names the i18n key of a label that predates this file (labels deliberately shorter than their
- * headings, kept verbatim) or carries its own `en` and `fr` labels, which are always the heading's own words, in
- * plain text. Labels carry no markup. The headings and their words are Dann's, ratified in the GUIDE drafts
- * (`/mnt/project-files/guide/draft-guide-french_r1_2026-12-09.md`); the chapter titles marked in the lane's report
- * await his ruling.
+ * A node either names the i18n key of a label deliberately shorter than its heading, or carries its own `en` and `fr`, which are always the
+ * heading's own words, in plain text. The headings and their words are Dann's.
  */
-import { t, type Language } from './i18n';
+import type { OutlineNode } from './reading-outline';
 
-export interface GuideNode {
-	id: string;
-	/** An existing i18n label key; or, instead, `en` and `fr`. */
-	key?: string;
-	en?: string;
-	fr?: string;
+export interface GuideNode extends OutlineNode {
 	children?: GuideNode[];
-	/** false: a section the table of contents leaves out (lane 136: the opening, which QuickStarts reaches). */
+	/** false: a section the table of contents leaves out. */
 	toc?: false;
 }
 
 export const GUIDE_OUTLINE: readonly GuideNode[] = [
-	// Lane 136: the opening. Its heading is visually hidden and the table of contents leaves it out, because
+	// The opening. Its heading is visually hidden and the table of contents leaves it out, because
 	// QuickStarts lands on the same screen (Dann, 2026-12-11: the QuickStarts are the front door).
 	{ id: 'guide-start', en: 'Start here', fr: 'Commencer ici', toc: false },
 	{ id: 'guide-quickstarts', en: 'QuickStarts', fr: 'Démarrages rapides', children: [
@@ -37,7 +28,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 	] },
 	{ id: 'guide-howdo', en: 'How do I…', fr: 'Comment…', children: [
 		{ id: 'guide-do-around', en: 'Find your way around', fr: 'S’y retrouver', children: [
-			// Lane 136: Start here's map moved here, first, keeping its id (guide-anchors.ts lands two old anchors on it).
+			// Start here's map moved here, first, keeping its id (guide-anchors.ts lands two old anchors on it).
 			{ id: 'guide-start-map', en: 'Where things live', fr: 'Où trouver quoi' },
 			{ id: 'guide-do-switch-language', en: 'Switch language', fr: 'Changer de langue' },
 			{ id: 'guide-do-controls', en: 'Open and close CONTROLS', fr: 'Ouvrir et fermer LES COMMANDES' },
@@ -148,34 +139,3 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 
 /** The top-level sections the table of contents lists. */
 export const GUIDE_TOC: readonly GuideNode[] = GUIDE_OUTLINE.filter((n) => n.toc !== false);
-
-/** The label the table of contents shows for a node. */
-export function guideLabel(node: GuideNode, language: Language): string {
-	if (node.key) return t(node.key, language);
-	return (language === 'fr' ? node.fr : node.en) ?? '';
-}
-
-/** Every node, depth first, in page order. */
-export function guideNodes(nodes: readonly GuideNode[] = GUIDE_OUTLINE): GuideNode[] {
-	return nodes.flatMap((n) => [n, ...guideNodes(n.children ?? [])]);
-}
-
-const PARENTS: ReadonlyMap<string, string[]> = (() => {
-	const map = new Map<string, string[]>();
-	const walk = (nodes: readonly GuideNode[], above: string[]) => {
-		for (const n of nodes) {
-			map.set(n.id, above);
-			if (n.children) walk(n.children, [...above, n.id]);
-		}
-	};
-	walk(GUIDE_OUTLINE, []);
-	return map;
-})();
-
-/** The ids of the sections that hold an id, outermost first; [] for a top-level section or an id not in the GUIDE. */
-export function guideParents(id: string): string[] {
-	return PARENTS.get(id) ?? [];
-}
-
-/** The ids whose sections fold open and shut in the table of contents. */
-export const GUIDE_COLLAPSIBLE: ReadonlySet<string> = new Set(guideNodes().filter((n) => n.children?.length).map((n) => n.id));

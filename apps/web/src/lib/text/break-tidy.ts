@@ -1,5 +1,5 @@
 /**
- * QUEUE row 163 step 3 (Dann 2026-10-30 14:23 and 14:27: "humans are going to be messy in their input and I believe
+ * QUEUE row 163 (Dann 2026-10-30 14:23 and 14:27: "humans are going to be messy in their input and I believe
  * this will keep Ilya organized"). When the singer leaves the Lyrics field, every typed # is tidied to «<unit> #», at
  * the end of the unit the break belongs to, written as `BREAK_MARK`. This DEPARTS from Dann's 2026-10-21 02:18 and
  * 02:19 rulings (a typed # stays where typed); the reason is that Lyrics then shows the # where it acts.
@@ -22,12 +22,11 @@ import { GraysonEngine } from '@ilya/phonology';
 import { moveBreaksToUnitEnds } from '../boundaries';
 import { splitIntoPreLines } from '../pipeline';
 import { tokenSpans } from '../syntactic-break';
+import { GLUED_MARK } from './break-glue';
 import { BREAK_MARK } from './break-text';
 
-/** Every # with the no-break spaces standing immediately before it. */
-const MARKS = / *#/g;
 /** A line that opens with a #: the break of the line before. */
-const LINE_INITIAL = /^ ?#/;
+const LINE_INITIAL = /^\u00A0?#/;
 
 /** The text with every typed # moved to the end of its unit as `BREAK_MARK`. Idempotent. */
 export function tidyBreaks(text: string): string {
@@ -54,7 +53,7 @@ export function tidyBreaks(text: string): string {
 		let cursor = 0;
 		let leading = true; // nothing kept yet: a dropped first token takes the whitespace after it too
 		for (const token of tokenSpans(line)) {
-			const bare = token.text.replace(MARKS, '');
+			const bare = token.text.replace(GLUED_MARK, '');
 			if (bare !== '') tidy += (leading && cursor > 0 ? '' : line.slice(cursor, token.start)) + bare;
 			if (breaks?.has(token.start)) tidy += BREAK_MARK;
 			if (bare !== '') leading = false;
@@ -70,7 +69,7 @@ export function tidyBreaks(text: string): string {
 
 /**
  * What leaving the Lyrics field changes, if anything: the tidied text, or null where nothing changes or where the field is
- * showing the score's derived words (a change there would claim them, `claimDerivedPoem` in `+page.svelte`, and the score's
+ * showing the score's derived words (a change there would claim them, `claimScoreWords` in `text-entry.svelte.ts`, and the score's
  * own text is never touched).
  */
 export function lyricsOnLeave(value: string, shownIsDerived: boolean): string | null {

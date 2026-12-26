@@ -23,7 +23,7 @@
  * that states 6/8 as 4/8), the true bar may lie outside these readings, and the
  * page keeps naming the doubtful bars elsewhere (`untrustedMeasures`). Pure.
  */
-import { aggregatePhonation, pachecoTessitura, type Fraction, type ParsedScore, type TessituraResult } from '@ilya/score-parser';
+import { aggregatePhonation, pachecoTessitura, type Fraction, type ParsedScore, type PhonationTotals, type TessituraResult } from '@ilya/score-parser';
 
 const add = (a: Fraction, b: Fraction): Fraction => ({
 	numerator: a.numerator * b.denominator + b.numerator * a.denominator,
@@ -37,8 +37,7 @@ const ratio = (num: Fraction, den: Fraction): Fraction | null =>
  * The band at the bars' written time, if and only if it is the same band under
  * every reading above; otherwise undefined.
  */
-export function bandStableUnderDoubt(score: ParsedScore, doubtful: ReadonlySet<number>): TessituraResult | undefined {
-	const totals = aggregatePhonation(score);
+export function bandStableUnderDoubt(score: ParsedScore, totals: PhonationTotals, doubtful: ReadonlySet<number>): TessituraResult | undefined {
 	const trusted = aggregatePhonation({ ...score, vocalLine: score.vocalLine.filter((ev) => !doubtful.has(ev.measureIndex)) }).byPitch;
 	const bars = totals.trust.bars.filter((b) => doubtful.has(b.measureIndex));
 	const own = new Map(bars.map((b) => [b.measureIndex, aggregatePhonation({ ...score, vocalLine: score.vocalLine.filter((ev) => ev.measureIndex === b.measureIndex) }).byPitch]));

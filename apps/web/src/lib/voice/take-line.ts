@@ -1,6 +1,6 @@
 /**
- * The take line's parts (N.203 lane 59 Step 3). The arithmetic moved to the shared progress line (`components/progress-line.ts`, lane 147);
- * this keeps VOICE's own parts and weights and the old names. Lane 60's test fry reuses it with three parts (Quiet, Breathe, Fry).
+ * The take line's parts. The arithmetic moved to the shared progress line (`components/progress-line.ts`);
+ * this keeps VOICE's own parts and weights and the old names. The test fry reuses it with three parts (Quiet, Breathe, Fry).
  */
 export { partFills, overallPercent, type LinePart as TakePart } from '$lib/components/progress-line';
 

@@ -15,12 +15,12 @@ import type { RitualCue, RitualPhase } from '../capture-ritual.svelte';
 export const bracket = (v: Vowel): string => `[${v}]`;
 
 /**
- * A vowel's button: sung (a stored reading), placed (a placeholder stands for it), or open (neither: no placeholder is drawn for it, lane 106, item 1b),
+ * A vowel's button: sung (a stored reading), placed (a placeholder stands for it), or open (neither: no placeholder is drawn for it),
  * each with `selected` on top.
  */
-export type ButtonState = 'sung' | 'placed' | 'open';
+type ButtonState = 'sung' | 'placed' | 'open';
 
-/** `placed`: the vowels the chart draws a placeholder for (`ZoneSet.placeholders`). Absent: every vowel not sung has one, as before lane 106. */
+/** `placed`: the vowels the chart draws a placeholder for (`ZoneSet.placeholders`). Absent: every vowel not sung has one. */
 export function buttonStates(sung: ReadonlySet<Vowel>, placed?: ReadonlySet<Vowel>): Record<Vowel, ButtonState> {
 	return Object.fromEntries(VOWELS.map((v) => [v, sung.has(v) ? 'sung' : !placed || placed.has(v) ? 'placed' : 'open'])) as Record<Vowel, ButtonState>;
 }
@@ -28,13 +28,13 @@ export function buttonStates(sung: ReadonlySet<Vowel>, placed?: ReadonlySet<Vowe
 /** The button's accessible name: the vowel's spoken name, then its state (an open vowel has no state word: nothing stands for it), then "selected" when it is. */
 export function buttonLabel(v: Vowel, state: ButtonState, selected: boolean, language: Language, personal = true): string {
 	const parts = [spokenName(v, language)];
-	// Lane 162 (A14): a hollow dot is a synthetic value in a personal profile, and before seven a vowel not yet recorded.
+	// A hollow dot is a synthetic value in a personal profile, and before seven a vowel not yet recorded.
 	if (state !== 'open') parts.push(tv(state === 'sung' ? 'capture.button.sung' : personal ? 'capture.button.placed' : 'capture.button.notYet', language));
 	if (selected) parts.push(tv('capture.button.selected', language));
 	return parts.join(', ');
 }
 
-export interface HintInput {
+interface HintInput {
 	/** The ritual is mid-take (any phase but idle and landing). */
 	active: boolean;
 	/** The singer has tapped Start over once. */
@@ -43,19 +43,18 @@ export interface HintInput {
 	selected: Vowel;
 	sung: ReadonlySet<Vowel>;
 	voiceType?: string;
-	/** The vowels the chart draws a zone for (lane 106). Absent: all ten, as before lane 106. */
+	/** The vowels the chart draws a zone for. Absent: all ten. */
 	zoned?: ReadonlySet<Vowel>;
 }
 
-export interface Hint {
+interface Hint {
 	key: string;
 	vars: Record<string, string | number>;
 }
 
 /**
  * The hint line: one sentence about the moment, and, when idle with some vowels sung and some not, a second about what is left.
- * One at a time while a take runs or a clear is being confirmed. Where the vowel in the selection has no zone (lane 106, item 1b: no area and no
- * placeholder on the union bands), `capture.hint.noZones` stands in place of the placeholder sentence and `capture.hint.toGo`, which speak of
+ * One at a time while a take runs or a clear is being confirmed. Where the vowel in the selection has no zone (item 1b: no area and no placeholder on the union bands), `capture.hint.noZones` stands in place of the placeholder sentence and `capture.hint.toGo`, which speak of
  * placeholders the chart does not draw.
  */
 export function hintsFor(h: HintInput): Hint[] {
@@ -71,7 +70,7 @@ export function hintsFor(h: HintInput): Hint[] {
 		out.push({ key: 'capture.hint.noZones', vars: {} });
 		return out;
 	}
-	// Lane 162: an unrecorded vowel has no value on the chart during the intake (A13 retired); the hint counts the core vowels left (A12).
+	// An unrecorded vowel has no value on the chart during the intake (A13 retired); the hint counts the core vowels left (A12).
 	if (h.sung.has(h.selected)) out.push({ key: 'capture.hint.retake', vars: v });
 	const coreLeft = CORE_VOWELS.filter((c) => !h.sung.has(c)).length;
 	if (coreLeft > 0) out.push({ key: coreLeft === 1 ? 'capture.hint.toGoOne' : 'capture.hint.toGo', vars: { count: coreLeft } });
@@ -91,7 +90,7 @@ export function sheetProvenance(voiceType: string | undefined, language: Languag
 	return staff === undefined ? tv('sheet.provenance.undeclared', language) : fillVoiceType(tv('sheet.provenance', language), staff, language, 'borrowed');
 }
 
-export type MainButton = { kind: 'start' | 'retake' | 'inProgress'; label: string; disabled: boolean };
+type MainButton = { kind: 'start' | 'retake' | 'inProgress'; label: string; disabled: boolean };
 
 /** The main button: Start for the focused vowel, Re-take once it is recorded (all ten included: the way on is "See your vowel space"), or "in progress" (disabled). */
 export function mainButton(active: boolean, sung: ReadonlySet<Vowel>, selected: Vowel, language: Language): MainButton {
@@ -113,19 +112,10 @@ export function tapEffect(phase: RitualPhase): 'focus' | 'endDwellAndFocus' | 'i
 
 /**
  * What a tap clear of every dot does (N.204 item 6): at rest it widens the view to all ten; in the landing and during a take it does nothing, so a stray tap
- * neither ends the dwell (which would send the screen to the summary at once, the hazard `focusFromDwell`'s comment names) nor moves the queue. DESK DEFAULT.
+ * neither ends the dwell nor moves the queue. DESK DEFAULT.
  */
 export function clearTapEffect(phase: RitualPhase): 'widen' | 'ignore' {
 	return phase === 'idle' ? 'widen' : 'ignore';
-}
-
-/**
- * What a tap on a vowel during the dwell leaves behind (follow-up fix 4): the focus is the tapped vowel, and both things the dwell had queued are cleared, the
- * vowel Ilya's rule would have moved to, and the return to the summary that ends a re-take pass. Cleared together, so the screen does not leave under a
- * singer who has just chosen a vowel.
- */
-export function focusFromDwell(tapped: Vowel): { selected: Vowel; pendingSelected: null; returnWhenIdle: false } {
-	return { selected: tapped, pendingSelected: null, returnWhenIdle: false };
 }
 
 /** What the secondary button reads: Stop while a take runs, "Clear all" once Start over is tapped, "Start over" otherwise. */
@@ -147,6 +137,11 @@ export function cueText(cue: RitualCue, language: Language): { eye: string; ear:
 export function idleCue(selected: Vowel, sung: ReadonlySet<Vowel>): RitualCue {
 	if (sung.size === VOWELS.length) return { key: 'capture.cue.allTen', vowel: null };
 	return { key: sung.has(selected) ? 'capture.cue.isCaptured' : 'capture.cue.ready', vowel: selected };
+}
+
+/** Whose words the cue says: the take's while one runs (not while the browser asks for the microphone), else the last take's notice, else Ilya's invitation. */
+export function cueShown(ritual: { phase: RitualPhase; cue: RitualCue }, notice: RitualCue | null, selected: Vowel, sung: ReadonlySet<Vowel>): RitualCue {
+	return ritual.phase === 'idle' || ritual.phase === 'asking' ? (notice ?? idleCue(selected, sung)) : ritual.cue;
 }
 
 /** Cues that stay on the screen after a take ends because the singer needs to read them: everything but a plain capture. */

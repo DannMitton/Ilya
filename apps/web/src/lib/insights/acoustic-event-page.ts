@@ -1,5 +1,5 @@
 /**
- * The note comments and the acoustic-event notes, chosen together (lane 120), so `InsightsPane.svelte` makes one
+ * The note comments and the acoustic-event notes, chosen together, so `InsightsPane.svelte` makes one
  * call. The order of the steps is the rule:
  *
  * 1. the comments fire as before (`noteComments`), and the events find their places (`acousticEvents`);
@@ -7,9 +7,10 @@
  *    place drops comment 2 (`withoutReplaced`);
  * 3. the event notes are worded and consolidated (`eventPage`); item 9 joins a comment at its arrival note;
  * 4. THE BUDGET (DESK, answer 5b): the whoop note is outside it, as the GUIDE promises every ring a description
- *    (`GuideContent.svelte:407`); each other event note that prints on its own takes one of the comments' slots.
+ *    (`GuideContent.svelte`); each other event note that prints on its own takes one of the comments' slots.
  */
-import { pitchToMidi as pitchMidi, type IntakeAnswers, type NoteCondition, type ParsedScore, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import type { BarName } from './bar-name';
+import { pitchToMidi as pitchMidi, type IntakeAnswers, type NoteCondition, type PhonationTotals, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import type { Language } from '$lib/i18n';
 import { COMMENT_DEFAULTS, isTreble, noteComments, noteFacts, selectComments, type CommentsSelection, type NoteComment } from './comments';
 import { acousticEvents, withoutReplaced } from './acoustic-events';
@@ -22,11 +23,11 @@ export interface CommentsWithEventsInput {
 	intake?: IntakeAnswers;
 	/** The declared Tier 1 id, or undefined. */
 	voiceType?: string;
-	/** The performance-order score the notes were read from. */
-	score: ParsedScore;
+	/** The sung time of the score the notes were read from. */
+	time: PhonationTotals;
 	language: Language;
 	/** The printed bar of a measure index. */
-	barOf: (measureIndex: number) => string;
+	barOf: BarName;
 	placeholders?: readonly string[];
 	generic?: boolean;
 	/** Which comments the page keeps (today: not treble, and spoken). */
@@ -41,7 +42,7 @@ export function commentsWithEvents(o: CommentsWithEventsInput): { selection: Com
 		treble: isTreble(o.profile),
 		...(o.profile.range ? { ceilingMidi: pitchMidi(o.profile.range.highest) } : {}),
 	});
-	const acoustic = acousticEvents({ facts, profile: o.profile, voiceType: o.voiceType, score: o.score });
+	const acoustic = acousticEvents({ facts, profile: o.profile, voiceType: o.voiceType, time: o.time });
 	const pool = withoutReplaced(fired, acoustic.replaces).filter(o.keep);
 	const events = eventPage({
 		events: acoustic,

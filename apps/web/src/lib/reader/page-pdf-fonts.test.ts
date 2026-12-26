@@ -1,4 +1,4 @@
-/** The PDF's own outlines draw its letters: the notes' picture never asks a browser's font engine, and a page left half drawn is an error (lane 195). */
+/** The PDF's own outlines draw its letters: the notes' picture never asks a browser's font engine, and a page left half drawn is an error. */
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
 const getDocument = vi.fn((_: unknown) => ({ promise: Promise.resolve({ numPages: 0 }), destroy: async () => {} }));

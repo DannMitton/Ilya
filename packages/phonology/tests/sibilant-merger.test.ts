@@ -1,4 +1,4 @@
-/** Lane 161: с, з + ш, ж across words (Grayson 2012, pp. 235-236), engine level. The pipeline pins are apps/web geminates.pipeline.test.ts. */
+/** С, з + ш, ж across words (Grayson 2012, pp. 235-236), engine level. The pipeline pins are apps/web geminates.pipeline.test.ts. */
 import { describe, expect, it } from 'vitest';
 import { GraysonEngine } from '../src/index';
 

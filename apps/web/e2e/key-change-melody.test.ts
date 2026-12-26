@@ -5,16 +5,10 @@
  *     PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm --filter @ilya/web exec playwright test --project=chromium key-change-melody
  */
 import { test, expect, type Page } from '@playwright/test';
+import { openMelody } from './helpers';
 
 const FIXTURE = '../../packages/score-parser/src/fixtures/key-changes.musicxml';
 
-async function raise(page: Page) {
-	await page.goto('/');
-	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
-	await page.getByRole('tab', { name: 'MELODY' }).click();
-	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached', timeout: 30_000 });
-	await page.waitForTimeout(3_000);
-}
 async function hold(page: Page, id: string) {
 	const hit = page.locator(`.score-page [data-hit="${id}"]`).first();
 	await hit.scrollIntoViewIfNeeded();
@@ -27,7 +21,7 @@ test.describe('key changes in MELODY', () => {
 	test.setTimeout(120_000);
 
 	test('the page draws each change once, and the Loupe head shows the key in force in the held bar', async ({ page }) => {
-		await raise(page);
+		await openMelody(page, FIXTURE);
 		const changes = page.locator('.score-page [data-key-change]');
 		expect(await changes.evaluateAll((els) => els.map((e) => e.getAttribute('data-key-change')))).toEqual(['2>-1', '-1>2', '2>3']);
 		// no mid-system group is stamped as a head: the page has three heads (3 systems) of 2, 1 and 2 sharps or flats.

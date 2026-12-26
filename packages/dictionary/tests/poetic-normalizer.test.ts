@@ -6,7 +6,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { normalizePoetic, restoreCasing } from '../src/poetic-normalizer';
+import { restoreCasing } from '../src/casing';
+import { normalizePoetic } from '../src/poetic-normalizer';
 
 describe('normalizePoetic', () => {
   it.each([

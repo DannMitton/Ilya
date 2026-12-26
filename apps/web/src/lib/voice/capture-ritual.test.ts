@@ -16,10 +16,10 @@ const formant = (reading: CalibratedFormant['reading'] = 'captured', f1 = 296): 
 	({ f1, f2: 1705, confidence: reading === 'provisional' ? 'low' : 'high', f2Quality: 'clear', reading, source: 'measured-user' }) as CalibratedFormant;
 
 class FakeSession implements CaptureSession {
-	starts: Array<{ vowel: Vowel; voiceType: string | undefined; handlers: CaptureHandlers }> = [];
+	starts: Array<{ vowel: Vowel; handlers: CaptureHandlers }> = [];
 	cancels = 0;
-	start(vowel: Vowel, voiceType: string | undefined, handlers: CaptureHandlers) {
-		this.starts.push({ vowel, voiceType, handlers });
+	start(vowel: Vowel, handlers: CaptureHandlers) {
+		this.starts.push({ vowel, handlers });
 	}
 	startReadiness(_h: ReadinessHandlers) {}
 	openVisit() {}
@@ -44,20 +44,16 @@ interface Rig {
 	captured: Array<[Vowel, CalibratedFormant]>;
 	rolledBack: Array<[Vowel, CalibratedFormant]>;
 	failed: Array<[Vowel, CaptureError]>;
-	previous: Partial<Record<Vowel, CalibratedFormant>>;
 	reduced: { on: boolean };
 }
-function rig(opts: { ticks?: boolean; voiceType?: string; primeFirst?: () => boolean } = {}): Rig {
+function rig(opts: { ticks?: boolean; primeFirst?: () => boolean } = {}): Rig {
 	const session = new FakeSession();
 	const captured: Rig['captured'] = [];
 	const rolledBack: Rig['rolledBack'] = [];
 	const failed: Rig['failed'] = [];
-	const previous: Rig['previous'] = {};
 	const reduced = { on: false };
 	const ritual = createCaptureRitual({
 		session,
-		voiceType: () => opts.voiceType ?? 'bass',
-		previous: (v) => previous[v],
 		reducedMotion: () => reduced.on,
 		ticks: opts.ticks ?? false,
 		primeFirst: opts.primeFirst,
@@ -65,7 +61,7 @@ function rig(opts: { ticks?: boolean; voiceType?: string; primeFirst?: () => boo
 		onRolledBack: (v, f) => rolledBack.push([v, f]),
 		onFailed: (v, e) => failed.push([v, e])
 	});
-	return { ritual, session, captured, rolledBack, failed, previous, reduced };
+	return { ritual, session, captured, rolledBack, failed, reduced };
 }
 /** Runs a take to the sweep: begin, count in, fry, stable fry. */
 function toSweep(r: Rig, v: Vowel = 'i') {
@@ -143,6 +139,17 @@ describe('the count-in and the fry', () => {
 		expect(r.ritual.take!.within).toBe(1);
 	});
 
+	it('finishes a take whose session completes without saying the fry was stable (N.204 unit j, D7)', () => {
+		const r = rig();
+		r.ritual.begin('i');
+		vi.advanceTimersByTime(FRY_AT);
+		r.session.last.onComplete(formant());
+		vi.advanceTimersByTime(3000);
+		expect(r.captured).toHaveLength(1);
+		vi.advanceTimersByTime(5000);
+		expect(r.ritual.phase).toBe('idle');
+	});
+
 	it('does not rewrite the take line while it holds: the same object stands through the whole wait for steady fry (follow-up fix 8)', () => {
 		const r = rig();
 		r.ritual.begin('i');
@@ -155,13 +162,6 @@ describe('the count-in and the fry', () => {
 
 	it('is idle with no take line when nothing runs', () => {
 		expect(rig().ritual.take).toBeNull();
-	});
-
-	it('reads the voice type when the session starts, not before', () => {
-		const r = rig({ voiceType: 'soprano' });
-		r.ritual.begin('i');
-		vi.advanceTimersByTime(FRY_AT);
-		expect(r.session.starts[0].voiceType).toBe('soprano');
 	});
 
 	it('ignores a tap on any vowel, the same or another, while a take is in progress', () => {
@@ -250,10 +250,9 @@ describe('the sweep and the reading', () => {
 	});
 });
 
-describe('the re-take rule, against the guarded reading', () => {
-	it('keeps a Captured reading when the re-take is unclear, and reports the rejected one (lane 162: "Try once more")', () => {
+describe('which takes are stored', () => {
+	it('reports an unclear take and stores nothing (lane 162: "Try once more")', () => {
 		const r = rig();
-		r.previous.i = formant('captured', 296);
 		toSweep(r);
 		vi.advanceTimersByTime(SWEEP);
 		const worse = formant('provisional', 310);
@@ -261,20 +260,6 @@ describe('the re-take rule, against the guarded reading', () => {
 		expect(r.rolledBack).toEqual([['i', worse]]);
 		expect(r.captured).toHaveLength(0);
 		expect(r.ritual.cue).toEqual({ key: 'capture.unclear', vowel: 'i' });
-	});
-
-	it('never stores an unclear take, whatever was there before (lane 162, Dann 2026-12-16 05:05 UTC)', () => {
-		for (const previous of [undefined, formant('provisional'), formant('estimated')]) {
-			const r = rig();
-			if (previous) r.previous.i = previous;
-			toSweep(r);
-			vi.advanceTimersByTime(SWEEP);
-			const take = formant('provisional');
-			r.session.last.onComplete(take);
-			expect(r.captured).toHaveLength(0);
-			expect(r.rolledBack).toEqual([['i', take]]);
-			expect(r.ritual.cue).toEqual({ key: 'capture.unclear', vowel: 'i' });
-		}
 	});
 
 	it('never stores a take outside any adult voice, and says so (lane 162)', () => {
@@ -288,9 +273,8 @@ describe('the re-take rule, against the guarded reading', () => {
 		expect(r.ritual.cue).toEqual({ key: 'capture.outsideAdult', vowel: 'i' });
 	});
 
-	it('a Captured re-take over a Captured reading is simply captured', () => {
+	it('stores a clear take', () => {
 		const r = rig();
-		r.previous.i = formant('captured', 296);
 		toSweep(r);
 		vi.advanceTimersByTime(SWEEP);
 		r.session.last.onComplete(formant('captured', 300));

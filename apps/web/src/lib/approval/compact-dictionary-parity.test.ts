@@ -28,8 +28,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { GraysonEngine, setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { CompactDictionary, compactDictionaryRecord, getLemmaGloss, lookupFullEntry, setGlossDictionary } from '@ilya/dictionary';
+import { GraysonEngine } from '@ilya/phonology';
+import { CompactDictionary, compactDictionaryRecord, getLemmaGloss, lookupFullEntry, setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { installHomographEntries } from '$lib/loader';
 
 const DATA_DIR = join(__dirname, '../../../static/data');
@@ -47,7 +47,7 @@ beforeAll(() => {
 	for (const file of manifest.files as string[]) {
 		for (const line of readLines(file)) {
 			const [word, entry] = JSON.parse(line);
-			// Lane 150: as loader.ts mapSingleEntry, the machine flag rides on g (the page's circled T reads g.t).
+			// As loader.ts mapSingleEntry, the machine flag rides on g (the page's circled T reads g.t).
 			if (entry.e !== undefined || entry.f !== undefined) entry.g = { en: entry.e || '', fr: entry.f || '', ...(entry.t === 1 ? { t: 1 } : {}) };
 			plain[word] = entry;
 		}
@@ -71,8 +71,7 @@ beforeAll(() => {
 }, 120_000);
 
 afterAll(() => {
-	setStressDictionary({});
-	setGlossDictionary({});
+	setDictionary({});
 	plain = {};
 });
 
@@ -83,11 +82,9 @@ function compare(words: Iterable<string>): { checked: number; mismatches: string
 	let checked = 0;
 	for (const word of words) {
 		checked++;
-		setStressDictionary(plain);
-		setGlossDictionary(plain);
+		setDictionary(plain);
 		const before = answers(word);
-		setStressDictionary(record);
-		setGlossDictionary(record);
+		setDictionary(record);
 		const after = answers(word);
 		if (before !== after && mismatches.length < 20) mismatches.push(`${word}\n  plain:  ${before}\n  reader: ${after}`);
 	}

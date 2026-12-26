@@ -6,6 +6,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
+import { addScore, openIlya } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -20,11 +21,8 @@ const VOICE = {
 const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/tchaikovsky-op38-3-voice.musicxml');
 
 async function open(page: Page, language: 'en' | 'fr') {
-	await page.addInitScript(([s, l]) => { localStorage.setItem('ilya:language', l); localStorage.setItem('shane.profiles.v2', s); localStorage.setItem('ilya:welcomeSeen', '1'); }, [JSON.stringify(VOICE), language] as const);
-	await page.goto('/?capture=stub');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
-	await page.locator('input[type="file"].hidden-input').setInputFiles(FIXTURE);
-	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
+	await openIlya(page, { language, store: JSON.stringify(VOICE), url: '/?capture=stub' });
+	await addScore(page, FIXTURE);
 	await page.locator('#tab-insights').click();
 	await expect(page.locator('.insights-container .jump-link').first()).toBeVisible({ timeout: 30_000 });
 }

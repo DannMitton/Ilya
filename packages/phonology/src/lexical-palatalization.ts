@@ -38,7 +38,7 @@
  *   цвет: every lemma whose forms spell цве or цвё, all of them the цвет
  *     root, surnames and botanical names included.
  *
- * NOT RULED, left as they were before the p. 284 re-sort, for Dann:
+ * NOT RULED, left as they were before the p. 284 re-sort (`docs/open-questions.md`):
  *   Unsure the twin shares the root, or the twin is rare:
  *     аукционный (auctionary (archaic))
  *     кассационный (cassational? (rare))

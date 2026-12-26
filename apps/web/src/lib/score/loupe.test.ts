@@ -37,7 +37,6 @@ import {
 	parseSystemRange,
 	systemIndexOf,
 	tapBand,
-	windowScale,
 	SWIPE_DISMISS_PX,
 	type Crop,
 	type PageInk,
@@ -184,7 +183,7 @@ describe('the crop, cut to the page’s ink', () => {
 	/* The numbers are this document's, measured 2026-08-27: the page's ink
 	   reaches 13.88 units above the staff and 68.61 below it, on a 5.5-unit
 	   line gap, against the 103-unit box the crop used to take. */
-	const page: PageInk = { above: 13.88, below: 68.61, minTotalSpan: 200 };
+	const page: PageInk = { above: 13.88, below: 68.61 };
 	const fallback: Crop = { top: 68, height: 103 };
 
 	it('cuts to the ink band with half a space of air on each side', () => {
@@ -209,25 +208,7 @@ describe('the crop, cut to the page’s ink', () => {
 
 	it('falls back to the system’s declared box when the page cannot be measured', () => {
 		expect(inkCrop(null, 88, 5.5, 0.5, fallback)).toEqual(fallback);
-		expect(inkCrop({ above: Infinity, below: 1, minTotalSpan: 1 }, 88, 5.5, 0.5, fallback)).toEqual(fallback);
-	});
-});
-
-describe('the window’s scale', () => {
-	const page: PageInk = { above: 13.88, below: 68.61, minTotalSpan: 200 };
-
-	it('drops to what the narrowest measure can actually be drawn at', () => {
-		// 200 units into a 380 px loupe is 1.9, below the 2.4 asked for.
-		expect(windowScale(page, 2.4, 380)).toBeCloseTo(1.9, 5);
-	});
-
-	it('never exceeds the magnification asked for, so it cannot grow the window', () => {
-		expect(windowScale(page, 2.4, 4000)).toBe(2.4);
-	});
-
-	it('keeps full magnification when the page’s measures are unknown', () => {
-		expect(windowScale(null, 2.4, 380)).toBe(2.4);
-		expect(windowScale({ above: 1, below: 1, minTotalSpan: Infinity }, 2.4, 380)).toBe(2.4);
+		expect(inkCrop({ above: Infinity, below: 1 }, 88, 5.5, 0.5, fallback)).toEqual(fallback);
 	});
 });
 
@@ -380,18 +361,11 @@ describe('nearestTarget, bounded', () => {
 });
 
 
-// ── N.104 reopened: the head carries the whole clef and key ──────────
+// ── The head carries the whole clef and key ──
 //
-// Dann walked `e347311` and raised the loupe on the second and third drawn
-// bars of the engraved Without Sun song 1. Both heads showed clef, key, a
-// whole rest, and then the held measure's notes, on a rest that is in neither
-// measure. Measuring that found a second fault of the same rule: the head was
-// bounded at a hit rectangle, which begins at the midpoint BEFORE its note at
-// x = 56, and the key signature's second sharp is drawn at 56.01, so six of
-// the seven systems showed one sharp where the page has two.
-//
-// Dann ruled the one rule in, 2026-08-29: the head ends at the leftmost ink
-// the music draws. `MUSIC_INK` is the discriminator; this is its arithmetic.
+// The head ends at the leftmost ink the music draws (Dann 2026-08-29), and `MUSIC_INK` tells music from clef and key; this is
+// its arithmetic. A head bounded at a hit rectangle would cut the key signature: the rectangle begins at the midpoint before
+// its note, x = 56, and the second sharp is drawn at 56.01.
 describe('the head’s bound', () => {
 	it('stops at the leftmost ink where the music opens with a note', () => {
 		// System 3 of that document: the notehead is drawn at 72.5, and the hit
@@ -414,7 +388,7 @@ describe('the head’s bound', () => {
 
 	it('takes an accidental drawn left of its own notehead', () => {
 		// `data-of-event` exists because an accidental is painted before the
-		// group it belongs to (`staff-renderer.ts:1559`). Missing it would let
+		// group it belongs to (`staff-renderer.ts`). Missing it would let
 		// the head swallow one.
 		expect(headBound([260.2, 254.08])).toBe(254.08);
 	});
@@ -443,23 +417,12 @@ describe('the head’s bound', () => {
 	});
 });
 
-// ── THE WINDOW BEGINS WHERE THE HEAD ENDS ────────────────────────────────
+// ── The window begins where the head ends ──
 //
-// Dann walked `510a280` on 2026-09-01 and found the loupe drawing THREE
-// sharps in a two-sharp key signature, on m. 4 and m. 7 of the engraved
-// Without Sun song 1. Five gates passed and none of them could have seen it.
-//
-// The cause is a coupling nobody had written down. Until 2026-08-29 the head
-// was bounded on `Math.min(...allHits)`, which is the same quantity
-// `measureWindow` opens on, so the head's right edge and the window's left
-// edge were ONE number by construction and an overlap was impossible. Moving
-// the head onto the music's ink broke that, and on a measure that opens a
-// system the window still opens at the leftmost hit rectangle, x = 56, while
-// the head now runs to 63.53 or beyond. Both crops held the second sharp's
-// ink at 56.01 to 61.25 and both drew it.
-//
-// These pin the coupling, so the two cannot silently diverge again. The
-// numbers are MEASURED off the rendered page on 2026-09-01, before and after.
+// The head ends on the music's ink, and on a measure that opens a system the window would open at the leftmost hit rectangle,
+// x = 56, while the head runs to 63.53 or beyond: both crops would hold the second sharp's ink, at 56.01 to 61.25, and the
+// Loupe would draw three sharps in a two-sharp key. These pin the two edges to each other. The numbers were measured off the
+// rendered page (2026-09-01).
 describe('the window clipped to the head', () => {
 	it('opens the window where the head stops, on a measure that opens a system', () => {
 		// m. 4, system 2. The head runs to 63.53 and the window opened at 56,
@@ -779,7 +742,7 @@ describe('the loupe\'s own squircle', () => {
 	});
 
 	it('widens the band above by only what the half-space pad lacks', () => {
-		const page = { above: 13.88, below: 68.61, minTotalSpan: 200 };
+		const page = { above: 13.88, below: 68.61 };
 		// A reach of 10 against a pad of 2.75 needs 7.25 more above.
 		expect(ringRoom(page, 5.5, 0.5, 10)!.above).toBeCloseTo(13.88 + 7.25, 10);
 		expect(ringRoom(page, 5.5, 0.5, 10)!.below).toBe(68.61);

@@ -12,12 +12,11 @@
  *     clusterReflexive, cliticsIsolated)
  *   - regression-cases.md (Sections 1.6, 1.9, 1.10, 3.1, 3.2, 4.2, 4.4, 4.6)
  */
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   GraysonEngine,
   transcribeWord,
-  setStressDictionary,
-  setSingerSupplement,
 } from '../src/index';
 
 // ─────────────────────────────────────────────────────────────────────
@@ -107,12 +106,12 @@ const TEST_SUPPLEMENT: Record<string, any> = {
 describe('Task 7b: Consonants and Clusters', () => {
 
   beforeEach(() => {
-    setStressDictionary(TEST_DICTIONARY);
+    setDictionary(TEST_DICTIONARY);
     setSingerSupplement(TEST_SUPPLEMENT);
   });
 
   afterEach(() => {
-    setStressDictionary({});
+    setDictionary({});
     setSingerSupplement({});
   });
 
@@ -338,7 +337,7 @@ describe('Task 7b: Consonants and Clusters', () => {
     });
 
     it('drops \u0434 in prazdnik (\u0437\u0434\u043D -> zn)', () => {
-      // праздник -> ˈprɑzʲɲik. CHANGED PIN (lane 156): was ˈprɑznik, from the old word list's fixed 'zn'. Read as if spelled празник,
+      // праздник -> ˈprɑzʲɲik. CHANGED PIN: was ˈprɑznik, from the old word list's fixed 'zn'. Read as if spelled празник,
       // the н is soft before и and the з softens before it, as Grayson prints поздний /ˈpo zʲɲij/ (p. 243).
       const result = transcribeWord('\u043F\u0440\u0430\u0437\u0434\u043D\u0438\u043A');
       expect(result.ipa).toBe('\u02C8pr\u0251z\u02B2\u0272ik');
@@ -470,38 +469,38 @@ describe('Task 7b: Consonants and Clusters', () => {
     const lastTwo = (word: string) => transcribeWord(word).transcriptionLog.slice(-2);
 
     it('учился → uˈtʃʲiɫsɑ ([ɑ] after л, Grayson p. 109; ruled 2026-12-18)', () => {
-      setStressDictionary(ROW91_DICTIONARY);
+      setDictionary(ROW91_DICTIONARY);
       expect(transcribeWord('учился').ipa).toBe('uˈtʃʲiɫsɑ');
     });
 
     it('смеялся → sʲmʲiˈjɑɫsɑ (the с before мʲ stays soft)', () => {
-      setStressDictionary(ROW91_DICTIONARY);
+      setDictionary(ROW91_DICTIONARY);
       expect(transcribeWord('смеялся').ipa).toBe('sʲmʲiˈjɑɫsɑ');
     });
 
     it('улыбнулся → uɫɨbˈnuɫsɑ', () => {
-      setStressDictionary(ROW91_DICTIONARY);
+      setDictionary(ROW91_DICTIONARY);
       expect(transcribeWord('улыбнулся').ipa).toBe('uɫɨbˈnuɫsɑ');
     });
 
     it('беречься (a -чься infinitive whose lemma is the bare verb) reads hard', () => {
-      setStressDictionary(ROW91_DICTIONARY);
+      setDictionary(ROW91_DICTIONARY);
       expect(transcribeWord('беречься').ipa).toBe('bʲiˈrʲetʃʲsɑ');
     });
 
     it('нёсся: the hard с does not carry softness back to the с before it', () => {
-      setStressDictionary(ROW91_DICTIONARY);
+      setDictionary(ROW91_DICTIONARY);
       expect(transcribeWord('нёсся').ipa).toBe('ˈɲossɑ'); // was ˈɲosʲsʲɑ; [ɑ] outside -ться/-тся (p. 109)
     });
 
     it('a reflexive under the stress reads [ɑ], not [ʌ] (DESK INFERENCE from p. 284 "/sɑ/ or /sʌ/")', () => {
       // No stress dictionary: the engine stresses the last syllable of an unknown word.
-      setStressDictionary({});
+      setDictionary({});
       expect(transcribeWord('учился').ipa).toBe('utʃʲiɫsɑ');
     });
 
     it('logs the я of учился as its own vowel entry, exception reflexive', () => {
-      setStressDictionary(ROW91_DICTIONARY);
+      setDictionary(ROW91_DICTIONARY);
       const [s, ya] = lastTwo('учился');
       expect(s).toMatchObject({ char: 'с', ipa: 's', features: { type: 'consonant', soft: false, reflexive: true } });
       expect(ya.char).toBe('я');
@@ -534,37 +533,37 @@ describe('Task 7b: Consonants and Clusters', () => {
         ['неся', 'ɲiˈsʲɑ', 'ɲesʲɑ'],
         ['вася', 'ˈvɑsʲɪ', 'vɑsʲɑ'], // post-stress я [ɪ], Grayson p. 266 (гуся /ˈgu sʲɪ/, p. 285)
       ])('%s', (word, withEntry, withoutEntry) => {
-        setStressDictionary(ROW91_DICTIONARY);
+        setDictionary(ROW91_DICTIONARY);
         expect(transcribeWord(word).ipa).toBe(withEntry);
-        setStressDictionary({});
+        setDictionary({});
         expect(transcribeWord(word).ipa).toBe(withoutEntry);
       });
 
       it('беречься without an entry reads hard too (clause 1 does not need the dictionary)', () => {
-        setStressDictionary({});
+        setDictionary({});
         expect(transcribeWord('беречься').ipa).toBe('bʲerʲetʃʲsɑ');
       });
     });
 
     it('моюся with no dictionary entry reads hard by the -юся rule (Fable review amendment 2b)', () => {
       // OWED.md:150 applied Dann's ruling to моюся; the -юся rule gives it with no supplement entry.
-      setStressDictionary({});
+      setDictionary({});
       expect(transcribeWord('моюся').ipa).toBe('mojusɑ');
     });
 
     it('улыбалася reads hard by its modern spelling улыбалась, and a name in the same shape stays soft (song trial, 2026-12-24)', () => {
-      setStressDictionary({ улыбалась: { s: 2, p: 'verb', l: 'улыбаться' }, дусь: { s: 0, p: 'noun', l: 'дуся' } });
+      setDictionary({ улыбалась: { s: 2, p: 'verb', l: 'улыбаться' }, дусь: { s: 0, p: 'noun', l: 'дуся' } });
       expect(transcribeWord('улыбалася').ipa.endsWith('sɑ')).toBe(true);
       expect(transcribeWord('дуся').ipa.endsWith('sʲɑ')).toBe(true);
     });
 
     it('гнуся́ (from гнусить) keeps its soft stem, though гнусь is a verb form the dictionary knows', () => {
-      setStressDictionary({ гнусь: { s: 0, p: 'verb', l: 'гнуться' } });
+      setDictionary({ гнусь: { s: 0, p: 'verb', l: 'гнуться' } });
       expect(GraysonEngine.transcribe('гнуся', 1).ipa.replace(/[ ]/g, '')).toBe('ɡnuˈsʲɑ');
     });
 
     it('Дуся with no dictionary entry stays soft (an unknown vowel + ся is not treated as reflexive)', () => {
-      setStressDictionary({});
+      setDictionary({});
       expect(transcribeWord('дуся').ipa).toBe('dusʲɑ');
     });
   });
@@ -576,7 +575,7 @@ describe('Task 7b: Consonants and Clusters', () => {
   describe('cluster resolution: geminate simplification', () => {
 
     it('simplifies \u0441\u0441 to s in russkij', () => {
-      // русский -> ˈrusʲkʲij. CHANGED PIN (lane 156): was ˈruskʲij. Grayson p. 233 (and p. 288): /ˈru sʲkʲij/, one soft /s/.
+      // русский -> ˈrusʲkʲij. CHANGED PIN: was ˈruskʲij. Grayson p. 233 (and p. 288): /ˈru sʲkʲij/, one soft /s/.
       const result = transcribeWord('\u0440\u0443\u0441\u0441\u043A\u0438\u0439');
       expect(result.ipa).toBe('\u02C8rus\u02B2k\u02B2ij');
     });

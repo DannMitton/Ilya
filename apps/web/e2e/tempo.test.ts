@@ -73,7 +73,7 @@ test.describe('Tchaikovsky op. 38 no. 3, no printed tempo', () => {
 		await load(page, TCHAIKOVSKY);
 		const receipt = page.locator('.receipt-tempo');
 		await expect(receipt).toBeVisible();
-		await expect(receipt).toContainText('TEMPO');
+		await expect(receipt).toContainText('Tempo');
 		await expect(receipt).toContainText('60–72');
 		await expect(receipt).toContainText('estimated');
 		await expect(receipt.locator('[data-sigil="estimated"]')).toHaveText('≈');
@@ -104,13 +104,21 @@ test.describe('Tchaikovsky op. 38 no. 3, no printed tempo', () => {
 		await expect(control.getByRole('button', { name: "Use Ilya's estimate" })).toHaveCount(0);
 		await shot(page, 'tchaikovsky-insights-en-desk-control-open');
 
-		// One tap on the eighth keeps the speed: 66 dotted quarters a minute is 198 eighths.
+		// One tap on the eighth keeps the speed: 60 to 72 dotted quarters a minute is 180 to 216 eighths.
 		await chips.nth(1).click();
 		await expect(chips.nth(1)).toHaveAttribute('aria-pressed', 'true');
-		await expect(control.locator('.bpm')).toHaveValue('198');
+		// The tap chose a beat, not a speed: the band is counted in eighths, and the page goes on calling it an estimate.
+		await expect(control.locator('.bpm')).toHaveValue('');
+		await expect(control.locator('.bpm')).toHaveAttribute('placeholder', '180–216');
+		await expect(receipt).toContainText('estimated');
+		await expect(receipt).not.toContainText('your tempo');
+		await expect(control.getByRole('button', { name: "Use Ilya's estimate" })).toHaveCount(0);
+		// A step from there is the singer's own number, in the beat they chose.
+		await control.getByRole('button', { name: '+' }).click();
+		await expect(control.locator('.bpm')).toHaveValue('199');
 		await expect(receipt).toContainText('your tempo');
 		await expect(receipt.locator('[data-sigil="torso"]')).toBeVisible();
-		// Back to the dotted quarter: the number keeps the speed again.
+		// Back to the dotted quarter: the singer's number keeps its speed.
 		await chips.nth(0).click();
 		await expect(control.locator('.bpm')).toHaveValue('66');
 

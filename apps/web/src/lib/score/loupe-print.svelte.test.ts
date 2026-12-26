@@ -4,7 +4,9 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '$lib/i18n';
-import { barExtents, CLEARANCE_SPACES, placeBar, stripRect, systemOfBar, type KeptSystem } from '$lib/omr/kept-bands';
+import { barExtents } from '$lib/omr/words/kept-bands';
+import { CLEARANCE_SPACES, placeBar, stripRect, systemOfBar } from './bar-placement';
+import type { KeptSystem } from '$lib/library/kept-reading';
 import { LoupePrint, barsOfMeasures, firstNoteOfBar, apertureScale, LETTER_OF_SPACE, MIN_LETTER_PX, type PrintDeps } from './loupe-print.svelte';
 
 const sys = (over: Partial<KeptSystem> = {}): KeptSystem => ({
@@ -37,6 +39,33 @@ function rig(over: Partial<PrintDeps> = {}) {
 	p.attach(deps);
 	return { p, opened, measures, renders, setSong: (s: string) => (id = s) };
 }
+
+describe('the pages kept for the open song', () => {
+	const addressed = () => {
+		let n = 0;
+		const released: string[] = [];
+		return { released, over: { url: () => `blob:${++n}`, release: (url: string) => void released.push(url) } };
+	};
+
+	it('shows the new print when another scan takes the place of the song\'s own, and lets the old page go', async () => {
+		const { released, over } = addressed();
+		const { p } = rig(over);
+		expect((await p.strip(10))?.url).toBe('blob:1');
+		expect((await p.strip(11))?.url).toBe('blob:1');
+		p.dropped('song-1', new File(['y'], 'b.png'), [sys()]);
+		expect((await p.strip(10))?.url).toBe('blob:2');
+		expect(released).toEqual(['blob:1']);
+	});
+
+	it('lets the pages go when another song opens', async () => {
+		const { released, over } = addressed();
+		const { p, setSong } = rig(over);
+		await p.strip(10);
+		setSong('song-2');
+		expect((await p.strip(10))?.url).toBe('blob:2');
+		expect(released).toEqual(['blob:1']);
+	});
+});
 
 describe('the list the Loupe steps through', () => {
 	it('places a bar in the banner\'s list, which is what the tag reports', () => {
@@ -239,11 +268,9 @@ describe('firstNoteOfBar', () => {
 		expect(firstNoteOfBar(measures, [], 2)).toBeNull();
 	});
 
-	/* LANE A STEP 8, BLOCKED: this records the current fact, not the wish. A bar of rests has no sung note, and the Loupe cannot draw it
-	   (`firstNoteOfBar`'s comment). When the Loupe can, this test changes with it. */
-	it('is null for a bar of rests, because the Loupe cannot yet draw one', () => {
-		expect(firstNoteOfBar(measures, line, 1)).toBeNull();
-		expect(firstNoteOfBar(measures, line, 4)).toBeNull();
+	it('is the first rest of a bar of rests, so Next and Previous can pass through it', () => {
+		expect(firstNoteOfBar(measures, line, 1)).toBe('r0');
+		expect(firstNoteOfBar(measures, line, 4)).toBe('r3a');
 	});
 });
 

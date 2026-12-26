@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 /** A module of its own each time stands for the page opened again; the database stays. */
 const opened = async () => {
 	vi.resetModules();
-	return { ...(await import('./late-arrival')), readingWait: (await import('./reading-wait.svelte')).readingWait };
+	return { ...(await import('./late-arrival')), readingWait: (await import('$lib/omr/reading-wait.svelte')).readingWait };
 };
 const scan = (name = 'song.pdf') => new File(['the scan'], name);
 const reading = { musicXml: '<score/>', stamp: 's' };
@@ -31,9 +31,9 @@ describe('what was dropped into a song lands in that song', () => {
 
 	it('waits through a closed page: the scan, its reading, and its kind', async () => {
 		const before = await opened();
-		await before.arriveLate(songId, { kind: 'score', file: scan(), reading, scanKind: 'pdf' }, before.nextDrop());
+		await before.arriveLate(songId, { kind: 'score', file: scan(), reading, scanKind: 'pdf', poem: 'Я помню чудное мгновенье' }, before.nextDrop());
 		const [found] = await (await opened()).takeLate(songId);
-		expect(found).toMatchObject({ kind: 'score', reading, scanKind: 'pdf' });
+		expect(found).toMatchObject({ kind: 'score', reading, scanKind: 'pdf', poem: 'Я помню чудное мгновенье' });
 		expect(found.kind === 'score' && [found.file.name, await found.file.text()]).toEqual(['song.pdf', 'the scan']);
 		expect(await (await opened()).takeLate(songId)).toEqual([]);
 	});

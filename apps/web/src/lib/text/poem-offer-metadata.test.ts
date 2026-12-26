@@ -4,20 +4,15 @@
  * The real library and the real fixtures, as `poem-offer.test.ts` has them. The page lends the controller `metadata`, a getter and a setter
  * on the song's SongMetadata (in the page, `handleMetadataChange`); here a plain object stands in.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PoemSource } from '$lib/library/types';
+import type { PoemSource } from '$lib/text/poem-source';
 import type { SongMetadata } from '$lib/types';
-import type { LoadedPoemLibrary, PoemEntry } from './poem-library';
+import type { PoemEntry } from './poem-library';
 import { emptyWhatWasPut, entryFields, fillEmpty, operaLine, poetKeyOf, putBack } from './poem-metadata';
 import { PoemOffer, type OfferDoc } from './poem-offer.svelte';
+import { fixture, library } from './poem-fixtures.support';
 
-const ROOT = join(__dirname, '../../../../..');
-const manifest = JSON.parse(readFileSync(join(ROOT, 'data/dictionary-manifest.json'), 'utf8'));
-const library: LoadedPoemLibrary = { ...JSON.parse(readFileSync(join(ROOT, 'data', manifest.poemFiles[0]), 'utf8')), hash: manifest.poemHash };
 const entry = (id: string): PoemEntry => library.entries.find((e) => e.id === id)!;
-const fixture = (name: string): string => readFileSync(join(ROOT, 'tools/poems/fixtures', `${name}.lyrics.txt`), 'utf8');
 
 const PIMEN = entry('a478c50e41'); // Mussorgsky, Boris Godunov; the librettist is Pushkin, who is in POETS
 const TATYANA = entry('b43e7a4fc6'); // Tchaikovsky, Eugene Onegin; two librettists, so no Poet

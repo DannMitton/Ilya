@@ -1,7 +1,6 @@
 <script lang="ts">
 	/**
-	 * "DESCRIBE YOUR VOICE" (N.203 lane 61, Step 1): the first half of what was `InsightsIntake.svelte` joined to the characteristics screen of
-	 * the takeover (`CalibrationWizard.svelte`, retired at Step 2). Dann 2026-11-15 20:03: "in Voice there is a whol intakle apparatus for
+	 * "DESCRIBE YOUR VOICE": a station of the VOICE pane. Dann 2026-11-15 20:03: "in Voice there is a whol intakle apparatus for
 	 * self-reposted voice qualities. We need that in our plan." No microphone, no recorded vowel, nothing to submit: every answer saves as it
 	 * changes.
 	 *
@@ -14,7 +13,9 @@
 	 * seam's `setCharacteristic` and `setOwn({ intake })`. It loads the notation font itself: the six pickers share one memoized load, and a
 	 * failure falls back to the pickers' primitive shapes, never blocking.
 	 */
+	import './intake.css';
 	import { onMount } from 'svelte';
+	import { fill } from '$lib/phrasing';
 	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
 	import { t, type Language } from '$lib/i18n';
 	import Italics from '$lib/components/Italics.svelte';
@@ -40,7 +41,7 @@
 	const T = (key: string) => t(key, language);
 	const inverted = $derived(invertedPairs(characteristics));
 	/* The intro's number counts the questions shown here (Dann's edit, 14:30), so it stays true when a question is added. */
-	const intro = $derived(T('voiceIntake.intro').replace('{count}', T(`voiceIntake.count.${BEFORE_TOPICS.length}`)));
+	const intro = $derived(fill(T('voiceIntake.intro'), { count: T(`voiceIntake.count.${BEFORE_TOPICS.length}`) }));
 
 	let notationFont = $state<LoadedNotationFont | null>(null);
 	onMount(() => {
@@ -71,7 +72,7 @@
 {/snippet}
 
 <div class="dv">
-	<p class="dv-lede">{T('calib.characteristics.lede')}</p>
+	<p class="intake-lede">{T('calib.characteristics.lede')}</p>
 	<div class="dv-group" data-describe="range">
 		<h4 class="dv-heading">{T('calib.characteristics.rangeHeading')}</h4>
 		{@render picker('rangeHigh', 'calib.characteristics.rangeHighLabel')}
@@ -82,7 +83,7 @@
 	</div>
 	<div class="dv-group">
 		<h4 class="dv-heading">{T('calib.characteristics.tessituraHeading')}</h4>
-		<p class="dv-hint">{T('calib.characteristics.tessituraHint')}</p>
+		<p class="intake-hint">{T('calib.characteristics.tessituraHint')}</p>
 		{@render picker('tessituraHigh', 'calib.characteristics.tessituraHighLabel')}
 		{@render picker('tessituraLow', 'calib.characteristics.tessituraLowLabel')}
 		{#if inverted.tessitura}
@@ -91,12 +92,12 @@
 	</div>
 	<div class="dv-group">
 		<h4 class="dv-heading"><Italics text={T('calib.characteristics.passaggioHeading')} /></h4>
-		<p class="dv-hint"><Italics text={T('calib.characteristics.passaggioHint')} /></p>
+		<p class="intake-hint"><Italics text={T('calib.characteristics.passaggioHint')} /></p>
 		{@render picker('passaggioSecondary', 'calib.characteristics.passaggioSecondaryLabel')}
 		{@render picker('passaggioPrimary', 'calib.characteristics.passaggioPrimaryLabel')}
 	</div>
 	<div class="dv-group dv-questions">
-		<p class="dv-hint">{intro}</p>
+		<p class="intake-hint">{intro}</p>
 		{#each BEFORE_TOPICS as q (q)}
 			<IntakeScale {q} value={intake?.[q]} {language} onpoint={(p) => onintake(withPoint(intake, q, p))} />
 		{/each}
@@ -107,49 +108,33 @@
 	.dv {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: 0.5rem;
 		text-align: left;
-	}
-	.dv-lede {
-		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
-		color: var(--ink-secondary);
-		line-height: 1.4;
 	}
 	/* Groups fence with a quiet rule; the group heading takes a smaller cut of the phase-heading recipe so the hierarchy reads at a glance. */
 	.dv-group {
 		width: 100%;
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
-		padding-top: 0.625rem;
+		gap: 0.5rem;
+		padding-top: 0.75rem;
 		border-top: 1px solid var(--stone-300);
 	}
 	.dv-questions {
-		gap: 0.875rem;
+		gap: 1rem;
 	}
 	.dv-heading {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.65rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		color: var(--ink-tertiary);
+		font-size: var(--text-2);
+		color: var(--ink-primary);
 		font-weight: 600;
 		text-align: left;
 	}
-	.dv-hint {
-		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
-		color: var(--ink-tertiary);
-		line-height: 1.4;
-	}
 	.dv-note {
 		margin: 0;
-		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-2);
 		color: var(--prep-amber);
 		line-height: 1.4;
 	}

@@ -4,18 +4,17 @@
  * print gave it, and the text and the IPA have the whole word.
  */
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ScoreParser } from '@ilya/score-parser';
 import { countVowelLetters } from '@ilya/dictionary';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
-import { buildUnderlayResolvers, collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
-import { decodeNoteless, encodeNoteless, markNoteless, readNotelessField, type NotelessAt } from './carried-words';
+import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
+import { decodeNoteless, encodeNoteless, markNoteless, readNotelessField, type NotelessAt } from './words/carried-words';
 import { joinPages } from './join-pages';
-import { applyUnderlay } from './underlay-song';
-import type { UnderlayPage } from './underlay-page';
-import type { Word } from './underlay-words';
+import { applyUnderlay } from './words/underlay-song';
+import type { UnderlayPage } from './words/underlay-page';
+import type { Word } from './words/underlay-words';
+import { musicxmlParser } from '../score/ingestion/parse-score.support';
 
-const musicxmlParser: ScoreParser = { canParse: () => true, parse: (i) => new MusicXmlScoreParser().parse({ ...i, data: parseXml(i.data as string) as unknown as Document }) };
 const deps = { scoreReader: { convert: async () => '', dispose: () => {} }, musicxmlParser } as unknown as IngestDeps;
 const note = (lyric = '') => `<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type>${lyric}</note>`;
 const page = (notes: string[]) => `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0"><identification><encoding><software>homr</software></encoding></identification><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>${notes.length}</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${notes.join('')}</measure></part></score-partwise>`;

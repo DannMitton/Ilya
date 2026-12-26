@@ -1,8 +1,8 @@
 /**
- * crossing-ring.ts — Markup's red crossing squircle, in the selection ring's
+ * crossing-ring.ts — MELODY's red crossing squircle, in the selection ring's
  * shape (QUEUE row 34).
  *
- * Dann, 2026-10-05 06:55, on a picture of Markup: "The squircle is supposed to
+ * Dann, 2026-10-05 06:55, on a picture of MELODY: "The squircle is supposed to
  * highlight a formant/harmonic interaction. Right now it highlights an
  * isolated notehead. Please adopt the Loupe's squircle treatment for Markup."
  * The crossing is about a note's VOWEL at that pitch, so the ring holds the

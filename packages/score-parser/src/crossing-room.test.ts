@@ -8,7 +8,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { analyzeScore } from './overlay-engine';
-import { columnAdvance, columnInk, newAccidentalCarry, renderAnalyzedStaff, type ColumnInk, type StaffRenderOptions } from './staff-renderer';
+import { columnAdvance } from './staff-columns';
+import { columnInk, type ColumnInk } from './column-ink';
+import { newAccidentalCarry } from './accidental-carry';
+import { renderAnalyzedStaff } from './staff-renderer';
+import type { StaffRenderOptions } from './staff-options';
 import { demoProfile, demoResolver, demoScore } from './demo-fixture';
 import { CROSSING_RING_HEADROOM, CROSSING_RING_REACH } from './ring-geometry';
 import type { AnalyzedScore } from './analysis-types';

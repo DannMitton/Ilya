@@ -13,11 +13,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { demoScore } from '@ilya/score-parser';
+import { demoScore } from '@ilya/score-parser/src/demo-fixture';
 import type { ParsedScore, Pitch, VocalLineEvent } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
 import { buildVowelResolver, buildUnderlayResolvers } from './vowel-resolver';
 import type { LineData, UserStressOverride, WordStackData } from '$lib/types';
+import { scoreWith } from './empty-score.support';
 
 const TEN_VOWELS = new Set(['i', 'e', 'ɪ', 'ɨ', 'ɛ', 'a', 'ɑ', 'ʌ', 'o', 'u']);
 
@@ -97,15 +98,7 @@ function mvNote(
 }
 
 function scoreOf(events: VocalLineEvent[]): ParsedScore {
-	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
-		measures: [],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
-		vocalLine: events
-	};
+	return scoreWith({ vocalLine: events });
 }
 
 /** Independent extraction: the single vowel of word `w`, syllable `k`,
@@ -132,7 +125,7 @@ function expectedSyllableIpa(text: string, wordIdx: number, sylIdx: number): str
 	if (!syl) return undefined;
 	// The display contract includes the primary-stress mark, which the engine
 	// carries as a FLAG on the syllable rather than a character in its `.ipa`
-	// (`engine.ts:52-56`). Derived from that flag here, so this stays an
+	// (`engine.ts`). Derived from that flag here, so this stays an
 	// independent extraction: the IPA content still comes from a fresh pipeline
 	// run and never from a string written by hand.
 	return syl.isStressed ? 'ˈ' + syl.ipa : syl.ipa;
@@ -309,7 +302,7 @@ describe('buildUnderlayResolvers: a host behind a vowelless proclitic', () => {
 
 	it('tucks the proclitic’s IPA into the first syllable, behind any stress mark', () => {
 		// Both halves come from a fresh pipeline run, never from the resolver:
-		// `ipaContent` is the field `pipeline.ts:752-758` itself reads when it
+		// `ipaContent` is the field `pipeline.ts` itself reads when it
 		// merges a vowelless proclitic, and the host syllable comes from the
 		// same independent extraction the tests above use.
 		const words = processText('в последний')[0]?.words ?? [];
@@ -437,7 +430,7 @@ describe('buildUnderlayResolvers: the singer’s overrides reach the score page'
 	it('the override changes the engine’s own output, or nothing below means anything', () => {
 		// The precondition, stated as a test rather than assumed. If the
 		// pipeline ever stopped honouring an override before transcription
-		// (`pipeline.ts:270-277`, applied ahead of Step 3 at `:288`), every
+		// (`pipeline.ts`, applied before the engine reads the word), every
 		// assertion in this block would pass vacuously.
 		const plainFlags = plainLines[0].words[0].result.syllables.map((sy) => sy.isStressed);
 		const overFlags = overriddenLines[0].words[0].result.syllables.map((sy) => sy.isStressed);

@@ -1,14 +1,20 @@
 /**
  * The tuplet bracket as a record, and its markup (row 126).
  *
- * MOVED OUT OF `staff-renderer.ts`, which is at its ratchet ceiling: the tuplet
- * pass keeps its geometry and pushes a `BracketRec`; the markup is built here,
- * after the printed-slur plan, because a slur wholly inside a bracket's run
+ * `layTupletBrackets` finds each bracket and its place before the notes are drawn;
+ * `bracketMarkup` draws it after the printed-slur plan, because a slur wholly inside a bracket's run
  * raises the bracket (`planPrintedSlurs`), so `yBr` is not final until then.
  *
  * The markup is character for character what the pass built in place, so every
  * approved SVG that carries a `data-tuplet` group comes out identical.
  */
+import { stemUpFor, type Beams } from './draw-beams';
+import { INK } from './ink';
+import { NOTE_VALUES, hasStem } from './note-values';
+import { round2 } from './round2';
+import { accidentalClearance } from './smufl-metadata';
+import type { Placed, StaffFrame } from './staff-frame';
+
 export interface BracketRec {
   /** The placed indices of the run's first and last event (a rest inside the run belongs to it). */
   from: number;
@@ -31,10 +37,15 @@ const NUMERAL_PX = 11;
 const NUMERAL_HALF_GAP = 7;
 /** How far the numeral's baseline sits below the line. */
 const NUMERAL_BASELINE_DROP = 3.5;
+/** The two hooks at the bracket's ends, in px. */
+const HOOK = 5;
+/** How far the line reaches past the run's first and last note, and how far it stands over the ink below it, in px. */
+const OVERHANG = 8;
+const CLEARANCE = 8;
 
 /**
- * The box the numeral occupies, in px: x from `midX - 7` to `midX + 7` (the gap
- * the line leaves), the top 0.75 of its font size above its baseline, the bottom
+ * The box the numeral occupies, in px: as wide as the gap
+ * the line leaves, the top 0.75 of its font size above its baseline, the bottom
  * at the line. Defined once so the slur planner and the tests agree on it.
  */
 export function numeralBox(b: Pick<BracketRec, 'midX' | 'yBr'>): { left: number; right: number; top: number; bottom: number } {
@@ -51,11 +62,11 @@ export function numeralBox(b: Pick<BracketRec, 'midX' | 'yBr'>): { left: number;
  * when they are down. Its span is then the numeral's own box, so a slur has only
  * the numeral to clear. Any other run keeps the bracket, centred between its ends.
  */
-export function bracketSpan(
+function bracketSpan(
   run: ReadonlyArray<{ x: number; ev: { id: string } }>,
   beamStemById: ReadonlyMap<string, { sx: number; up: boolean; group?: object }>,
 ): { xa: number; xb: number; midX: number; bare: boolean } {
-  const ends = { xa: run[0].x - 8, xb: run[run.length - 1].x + 8 };
+  const ends = { xa: run[0].x - OVERHANG, xb: run[run.length - 1].x + OVERHANG };
   const stems = run.map((p) => beamStemById.get(p.ev.id));
   const mid = stems[run.length >> 1];
   if (run.length % 2 === 1 && mid && stems.every((st) => st && st.group === mid.group && st.up === mid.up)) {
@@ -85,10 +96,11 @@ export function bracketOver(
   const to = from + run.length - 1;
   const inner = drawn.filter((b) => b.from >= from && b.to <= to);
   const span = bracketSpan(run, inner.length > 0 ? new Map() : beamStemById);
-  return { from, to, ...span, yBr: Math.min(top - 8, ...inner.map((b) => b.yBr - OVER_INNER)), n, thickness };
+  return { from, to, ...span, yBr: Math.min(top - CLEARANCE, ...inner.map((b) => b.yBr - OVER_INNER)), n, thickness };
 }
 
-const WHOLES: Record<string, number> = { breve: 2, whole: 1, half: 1 / 2, quarter: 1 / 4, eighth: 1 / 8, '16th': 1 / 16, '32nd': 1 / 32, '64th': 1 / 64, '128th': 1 / 128 };
+/** Each note value in whole notes, as a number. */
+const WHOLES: Record<string, number> = Object.fromEntries(Object.entries(NOTE_VALUES).map(([base, f]) => [base, f.numerator / f.denominator]));
 
 /** A triplet inside a triplet: nine in the space of four, and the number printed is 3. */
 export const isInnerTriplet = (t: { actualNotes: number; normalNotes: number; printed?: number } | undefined): boolean =>
@@ -102,8 +114,8 @@ interface TupletNote {
  * The line's tuplet groups, in order, each the notes and rests under one number.
  *
  * A group is full when its written lengths come to `actualNotes` of one value, so a half and a quarter under a 3 are a group
- * as three quarters are (Mussorgsky, *Sunless* 3, bar 20; lane 195: a count of notes gave such a group no number, or drew it
- * over the wrong notes). That value is the one the file names (`normalType` where it is not the note's own). Where the file
+ * as three quarters are (Mussorgsky, *Sunless* 3, bar 20):
+ * a count of notes would give such a group no number, or draw it over the wrong notes. That value is the one the file names (`normalType` where it is not the note's own). Where the file
  * names none, a bar's run of tuplets is divided by the shortest value that divides all of it (bar 23: a quarter, two eighths,
  * and a quarter are one group beside three quarters), and failing that by the shortest that fits group by group. A run that
  * does not divide keeps what is left as a group of its own.
@@ -183,15 +195,54 @@ function divided<T extends TupletNote>(run: T[], written: (p: T) => number): T[]
 
 export function bracketMarkup(b: BracketRec): string {
   const { xa, xb, midX, yBr, thickness: tupletT } = b;
-  const numeral = `<text x="${midX}" y="${yBr + 3.5}" text-anchor="middle" font-size="11" font-style="italic" fill="#1a1612">${b.n}</text>`;
+  const numeral = `<text x="${midX}" y="${yBr + NUMERAL_BASELINE_DROP}" text-anchor="middle" font-size="${NUMERAL_PX}" font-style="italic" fill="${INK}">${b.n}</text>`;
   if (b.bare) return `<g data-tuplet="${b.n}">${numeral}</g>`;
   return (
     `<g data-tuplet="${b.n}">` +
-    `<line x1="${xa}" y1="${yBr + 5}" x2="${xa}" y2="${yBr}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
-    `<line x1="${xa}" y1="${yBr}" x2="${midX - 7}" y2="${yBr}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
-    `<line x1="${midX + 7}" y1="${yBr}" x2="${xb}" y2="${yBr}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
-    `<line x1="${xb}" y1="${yBr}" x2="${xb}" y2="${yBr + 5}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
+    `<line x1="${xa}" y1="${yBr + HOOK}" x2="${xa}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${xa}" y1="${yBr}" x2="${midX - NUMERAL_HALF_GAP}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${midX + NUMERAL_HALF_GAP}" y1="${yBr}" x2="${xb}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${xb}" y1="${yBr}" x2="${xb}" y2="${yBr + HOOK}" stroke="${INK}" stroke-width="${tupletT}"/>` +
     numeral +
     `</g>`
   );
+}
+
+/**
+ * The brackets of a system's tuplets: one over each run of identical tuplet info, grouped by the time under each number
+ * (`tupletGroups`), rests inside a tuplet belong to its bracket. Standard black ink: the
+ * appendix sample's blue is engraving cosmetics (Dann, 2026-07-12).
+ */
+export function layTupletBrackets(frame: StaffFrame, placed: readonly Placed[], beams: Beams): BracketRec[] {
+  const { analyzed, smufl, ed, sp, yFor, stemLen, staffTop, ink } = frame;
+  const brackets: BracketRec[] = [];
+  const tupletT = smufl ? round2(sp(ed!.tupletBracketThickness)) : 1;
+  for (const run of tupletGroups(placed)) {
+    if (run.length >= 2) {
+      const t = run[0].ev.duration.tuplet!;
+      // The bracket clears ALL ink above the run (Dann's collision fix,
+      // 2026-07-12): noteheads, the turning layer AND its accidentals,
+      // and up-stem tips (beamed or flagged), not noteheads alone.
+      const accClear = accidentalClearance(smufl, sp);
+      let minY = staffTop;
+      for (const p of run) {
+        const ev = p.ev;
+        if (!ev.pitch) continue;
+        const y = yFor(ev.pitch);
+        minY = Math.min(minY, y - 6);
+        const a = analyzed.events[ev.id];
+        if (a) minY = Math.min(minY, yFor(a.turningPitch) - accClear);
+        // Any up-stem rises above the notehead and the bracket must clear
+        // it, measured or not. An unmeasured page stems up too, by position.
+        if (hasStem(ev.duration.base) && stemUpFor(frame, beams, ev, y)) {
+          const beamed = beams.stems.get(ev.id);
+          minY = Math.min(minY, beamed ? beamed.tipY : y - stemLen);
+        }
+      }
+      const bracket = bracketOver(run, placed.indexOf(run[0]), minY, t.printed ?? t.actualNotes, tupletT, beams.stems, brackets);
+      ink.highest = Math.min(ink.highest, bracket.yBr);
+      brackets.push(bracket);
+    }
+  }
+  return brackets;
 }

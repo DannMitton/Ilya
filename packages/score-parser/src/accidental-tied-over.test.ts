@@ -1,5 +1,5 @@
 /**
- * Lane 180 (Dann, 2026-12-21): a note tied over a barline draws no sign inside a system, and keeps the rule's
+ * A note tied over a barline draws no sign inside a system, and keeps the rule's
  * sign where it opens one. Gould rule 119 (p. 81) recommends the restatement; Dann ruled it off.
  */
 import { describe, expect, it } from 'vitest';

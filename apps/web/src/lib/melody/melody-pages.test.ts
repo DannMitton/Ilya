@@ -4,19 +4,14 @@
  * that need a browser (`pageMetrics`, the Loupe) are `e2e/strophic-melody.test.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { analyzeScore, demoProfile, MusicXmlScoreParser, paginateScore, verseView, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { analyzeScore, paginateScore, verseView, type ParsedScore } from '@ilya/score-parser';
+import { demoProfile } from '@ilya/score-parser/src/demo-fixture';
 import { ENGRAVING_DEFAULTS } from '$lib/score/engraving';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { paginateMelody, type MelodyPages } from './melody-pages';
+import { parserFixtureScore } from '../score/ingestion/parse-score.support';
 
 const prefs = { reducedVowel: false, geminate: false, shcha: false, palatalNasal: false, reconstitution: false };
-
-async function load(name: string): Promise<ParsedScore> {
-	const xml = readFileSync(new URL(`../../../../../packages/score-parser/src/fixtures/${name}`, import.meta.url), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
-}
 
 /** MELODY's call for a score: verse 1's live channels as the page derives them (no pairings), then `paginateMelody`. */
 function melody(score: ParsedScore, language: 'en' | 'fr' = 'en'): MelodyPages {
@@ -46,7 +41,7 @@ const cyrillicTexts = (svg: string): string[] => [...svg.matchAll(/<text [^>]*>(
 
 describe('MELODY on strophic-repeat.musicxml', () => {
 	it('prints the three verses\' own syllables in the order they are sung', async () => {
-		const s = await load('strophic-repeat.musicxml');
+		const s = await parserFixtureScore('strophic-repeat.musicxml');
 		const m = melody(s);
 		expect(m.render.path).toBe('repeats');
 		expect(m.render.score.measures).toHaveLength(23);
@@ -61,7 +56,7 @@ describe('MELODY on strophic-repeat.musicxml', () => {
 	});
 
 	it('gives each verse\'s later pass its own vowel, not verse 1\'s', async () => {
-		const s = await load('strophic-repeat.musicxml');
+		const s = await parserFixtureScore('strophic-repeat.musicxml');
 		const m = melody(s);
 		// the first note of the second passage bar (source index 4): verse 1 «ре», verse 2 «Лес», verse 3 «Дол»
 		const first = (k: number) => verseView(s, k).vocalLine.filter((e) => e.measureIndex === 4)[0];
@@ -78,7 +73,7 @@ describe('MELODY on strophic-repeat.musicxml', () => {
 	});
 
 	it('draws no live hit rectangle, event group, or mark for a later-pass event, and renames them all', async () => {
-		const m = melody(await load('strophic-repeat.musicxml'));
+		const m = melody(await parserFixtureScore('strophic-repeat.musicxml'));
 		const svg = markup(m);
 		for (const name of ['data-hit', 'data-event-id', 'data-of-event', 'data-ipa-of']) {
 			expect(attrValues(svg, name).filter((v) => v.includes('~v')), name).toEqual([]);
@@ -93,7 +88,7 @@ describe('MELODY on strophic-repeat.musicxml', () => {
 	});
 
 	it('puts later-pass-only systems under data-verse-system, and a mixed system\'s data-system in source indices', async () => {
-		const m = melody(await load('strophic-repeat.musicxml'));
+		const m = melody(await parserFixtureScore('strophic-repeat.musicxml'));
 		const bars = m.render.bars;
 		// Written out, not computed with the seam's own formula. Printed bars 0 to 2 are the introduction (sources 0 to 2), 3 to 8 pass 1
 		// (sources 3 to 8), 9 to 14 pass 2, 15 to 20 pass 3, 21 and 22 the ending (sources 9 and 10). The systems at this width:
@@ -112,7 +107,7 @@ describe('MELODY on strophic-repeat.musicxml', () => {
 	});
 
 	it('covers every notated bar once with a data-system range: the Loupe finds each held bar in one system', async () => {
-		const m = melody(await load('strophic-repeat.musicxml'));
+		const m = melody(await parserFixtureScore('strophic-repeat.musicxml'));
 		const seen: number[] = [];
 		for (const a of attrValues(markup(m), 'data-system')) {
 			const [from, to] = a.split('-').map(Number);
@@ -122,7 +117,7 @@ describe('MELODY on strophic-repeat.musicxml', () => {
 	});
 
 	it('draws the final barline only on the song\'s last system', async () => {
-		const m = melody(await load('strophic-repeat.musicxml'));
+		const m = melody(await parserFixtureScore('strophic-repeat.musicxml'));
 		const strokesAtRight = m.systems.map((s) => {
 			const w = s.width;
 			return [...s.svg.matchAll(/<line x1="([\d.]+)"[^>]*y1="[\d.]+" x2="[\d.]+" y2="[\d.]+" stroke="#3a352f"/g)].filter((x) => Number(x[1]) > w - 12).length;
@@ -132,7 +127,7 @@ describe('MELODY on strophic-repeat.musicxml', () => {
 	});
 
 	it('re-renders the last system at its natural width without a live hit for a later-pass event', async () => {
-		const m = melody(await load('strophic-repeat.musicxml'));
+		const m = melody(await parserFixtureScore('strophic-repeat.musicxml'));
 		const last = m.systems.at(-1)!;
 		expect(attrValues(last.svg, 'data-hit').filter((v) => v.includes('~v'))).toEqual([]);
 		const lastBars = m.render.bars.slice(last.fromMeasure, last.toMeasure + 1);
@@ -143,7 +138,7 @@ describe('MELODY on strophic-repeat.musicxml', () => {
 
 describe('one-verse scores are untouched by the module', () => {
 	it('returns the notated score by reference and the same pages as paginateScore would', async () => {
-		const s = await load('repeat-one-verse.musicxml');
+		const s = await parserFixtureScore('repeat-one-verse.musicxml');
 		const m = melody(s);
 		expect(m.render.path).toBe('notated');
 		expect(m.render.score).toBe(s);
@@ -157,7 +152,7 @@ describe('Step 4b: the label, the tag, and the multibar rest', () => {
 	const numbers = (svg: string) => [...svg.matchAll(/<text data-bar-number="([^"]*)" x="([-\d.]+)"[^>]*text-anchor="(\w+)"[^>]*>([^<]*)<\/text>/g)].map((x) => ({ bar: x[1], x: Number(x[2]), anchor: x[3], shown: x[4] }));
 
 	it('stands the label above the first bar of passes 2 and 3 only, in both languages', async () => {
-		const s = await load('strophic-repeat.musicxml');
+		const s = await parserFixtureScore('strophic-repeat.musicxml');
 		for (const [lang, word] of [['en', 'Verse'], ['fr', 'Couplet']] as const) {
 			const m = melody(s, lang);
 			const found = m.systems.flatMap((sys) => labels(sys.svg));
@@ -175,7 +170,7 @@ describe('Step 4b: the label, the tag, and the multibar rest', () => {
 	});
 
 	it('grows the system to hold the label, so it cannot part from its bar at a page foot', async () => {
-		const s = await load('strophic-repeat.musicxml');
+		const s = await parserFixtureScore('strophic-repeat.musicxml');
 		const m = melody(s);
 		const withLabel = m.systems.filter((sys) => labels(sys.svg).length > 0);
 		expect(withLabel).toHaveLength(2);
@@ -190,7 +185,7 @@ describe('Step 4b: the label, the tag, and the multibar rest', () => {
 	});
 
 	it('tags the bar number only at a later-pass system start that does not open on the label', async () => {
-		const s = await load('strophic-repeat.musicxml');
+		const s = await parserFixtureScore('strophic-repeat.musicxml');
 		const m = melody(s);
 		const bars = m.render.bars;
 		let tagged = 0;
@@ -217,7 +212,7 @@ describe('Step 4b: the label, the tag, and the multibar rest', () => {
 	});
 
 	it('keeps a long tag off the left edge by anchoring it at x = 0', async () => {
-		const m = melody(await load('strophic-repeat.musicxml'), 'fr');
+		const m = melody(await parserFixtureScore('strophic-repeat.musicxml'), 'fr');
 		const tags = m.systems.flatMap((sys) => numbers(sys.svg)).filter((x) => x.shown !== x.bar);
 		expect(tags.length).toBeGreaterThan(0);
 		for (const t of tags) {
@@ -226,7 +221,7 @@ describe('Step 4b: the label, the tag, and the multibar rest', () => {
 	});
 
 	it('a multibar rest stops at a pass boundary', async () => {
-		const s = await load('strophic-tacet-boundary.musicxml');
+		const s = await parserFixtureScore('strophic-tacet-boundary.musicxml');
 		const m = melody(s);
 		expect(m.render.boundaries.has(4)).toBe(true);
 		const counts = (svg: string) => [...svg.matchAll(/data-tacet-count="(\d+)"/g)].map((x) => Number(x[1]));
@@ -239,7 +234,7 @@ describe('Step 4b: the label, the tag, and the multibar rest', () => {
 
 describe('follow-up 2, fix 3: a live later-pass bar of verse 1\'s own one-line words draws from verse 1\'s channels', () => {
 	it('a spelling and an IPA given for the bare id show under the second ending, and no other bar changes', async () => {
-		const s = await load('strophic-volta.musicxml');
+		const s = await parserFixtureScore('strophic-volta.musicxml');
 		const id = s.vocalLine.filter((e) => e.measureIndex === 4)[0].id;
 		const plain = melody(s);
 		const base = { ...Object.fromEntries(s.vocalLine.map((e) => [e.id, 'x'])) };

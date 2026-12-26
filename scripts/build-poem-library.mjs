@@ -6,7 +6,7 @@
  * the file the app fetches in the background and keeps in IndexedDB (step 2).
  * `data/` is served whole, so nothing under `tools/` is served. The file name
  * begins `dictionary.` and ends `.json`, so the service worker leaves it alone
- * (`apps/web/static/sw.js:100`) and the browser never stores it twice.
+ * (`apps/web/static/sw.js`) and the browser never stores it twice.
  *
  * WHAT AN ENTRY CARRIES. `id`, `work`, `title`, `incipit`, `author`,
  * `translator`, `source: { site, url }`, `spelling`, `verified`, `textModern`, and the
@@ -35,7 +35,7 @@
  *
  * DETERMINISTIC. The same library gives the same bytes and the same name: no
  * date, no random number. The hash is the first 8 hex digits of the MD5 of the
- * file's text, as the dictionary's own (`scripts/build-dictionary.ts:1192`).
+ * file's text, as the dictionary's own (`scripts/build-dictionary.ts`).
  * A poem file from an earlier build is removed, so `data/` holds exactly one.
  *
  * USAGE (from the repository root)
@@ -120,8 +120,8 @@ export const TEXT_FAULTS = [
 /**
  * ONE DEFINITION OF A LATIN WORD, for the builder and the app (Dann 2026-11-09 23:32; closing polish lane, step 5): a word with at least one
  * letter, every letter of which is `\p{Script=Latin}`. The builder applies it to each run of `[\p{L}\p{M}]`, so a hyphen or an apostrophe
- * divides words; the app (`apps/web/src/lib/latin.ts`, `isLatinWord`) applies the same test to the whole `cleanWord` it is given. A plain
- * `.mjs` cannot import the app's TypeScript, so the two are copies, held equal by `src/lib/latin.test.ts`.
+ * divides words; the app (`apps/web/src/lib/latin.ts`, `isLatinWord`) applies the same test to the whole `cleanWord` it is given. The two
+ * are copies, so that this script needs nothing of the app, and `tests/build-poem-library.test.ts` holds them equal.
  */
 export const isLatinWord = (word) => /\p{L}/u.test(word) && !/\p{L}/u.test(word.replace(/\p{Script=Latin}/gu, ''));
 export const WORDS = /[\p{L}\p{M}]+/gu;
@@ -285,7 +285,7 @@ export const OPERA_FIELDS = [
  *
  * `work` PER OPERA IS DELIBERATE. `rankWorks` scores a work by its best entry and the margin compares the top two works, so two
  * arias of one opera never compete against each other and a Lyrics of one aria is not refused for resembling its neighbour. The
- * cost: "Not this poem" declines by (songId, work) (`poem-offer.svelte.ts:111`), so declining one aria declines that opera for
+ * cost: "Not this poem" declines by (songId, work) (`poem-offer.svelte.ts`), so declining one aria declines that opera for
  * that song.
  */
 export const workOfOpera = (operaRu) => crypto.createHash('md5').update(operaRu.normalize('NFC')).digest('hex').slice(0, 8);

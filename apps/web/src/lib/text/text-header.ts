@@ -1,5 +1,5 @@
 /**
- * text-header.ts: the tab name on Text's pages names the text the page prints (poem library build 1, step 7, part 2;
+ * text-header.ts: the tab name on Text's pages names the text the page prints (poem library build 1;
  * brief `docs/sessions/brief-code-poem-library-build1-step7_r4_2026-11-03.md`; Dann 2026-11-03 20:17 to 20:19: "they
  * must correspond"; strings ratified 20:21).
  *

@@ -9,9 +9,9 @@
  *
  * Provenance:
  * - Facade-owns-Worker (Decision 1, Option A) and component-owned lifecycle
- *   (Decision 2): the score uploader constructs one ScoreReader on mount
- *   and calls dispose() on unmount. The Worker is warm: it is spawned in the
- *   constructor so the module is loading before the first file is dropped.
+ *   (Decision 2): the score uploader constructs one ScoreReader for the first
+ *   Finale file and calls dispose() on unmount. The Worker is spawned in the
+ *   constructor, so the module loads while the file is read.
  * - Protocol (Decision 3): replies are correlated by a monotonic id through a
  *   Map; a ready handshake gates the first conversion; MNX returns as copied
  *   text, since strings are not transferable; teardown mid-conversion is
@@ -19,8 +19,8 @@
  * - Abort recovery (artifact audit, 2026-06-17, and Kimi's review): a malformed
  *   score aborts the WASM instance unrecoverably, surfacing as a CONVERSION_FAILED
  *   message from the Worker. On that message the facade rejects the conversion and
- *   swaps in a fresh warm Worker. SCORE_TOO_LARGE_FOR_DEVICE is dormant in v1:
- *   a too-large score aborts identically and is reported as CONVERSION_FAILED.
+ *   swaps in a fresh warm Worker. A too-large score aborts identically and is
+ *   reported as CONVERSION_FAILED.
  * - Overlap is gated at the UI and, as a backstop, by a plain synchronous guard
  *   here: a second convert() while one is in flight throws.
  */
@@ -120,6 +120,13 @@ export class WorkerScoreReader implements ScoreReader {
 		this.worker.onerror = () => this.handleWorkerError();
 	}
 
+	/** Let a Worker that could not load go: the next `convert` starts another, so one lost connection does not end Finale files for the visit. */
+	private retire(): void {
+		this.worker?.terminate();
+		this.worker = null;
+		this.ready = null;
+	}
+
 	/** Terminate the current Worker and spawn a fresh warm one. No-op once disposed. */
 	private restart(): void {
 		if (this.disposed) return;
@@ -134,7 +141,9 @@ export class WorkerScoreReader implements ScoreReader {
 				this.readyResolve?.();
 				return;
 			case 'load-error':
+				// Nothing is left to convert with: this conversion fails, and the next one starts a new Worker.
 				this.readyReject?.(message.error);
+				this.retire();
 				return;
 			case 'result': {
 				const entry = this.pending.get(message.id);
@@ -168,6 +177,8 @@ export class WorkerScoreReader implements ScoreReader {
 			entry.reject({ code: 'CONVERSION_FAILED', message: FAILURE_MESSAGE });
 		}
 		this.pending.clear();
-		this.restart();
+		// A Worker that never loaded is not started again until the singer asks: with no network it would fail in a loop.
+		if (this.currentWorkerReady) this.restart();
+		else this.retire();
 	}
 }

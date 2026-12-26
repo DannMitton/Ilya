@@ -44,7 +44,7 @@ async function geometry(page: Page) {
 			begin: box(begin),
 			scroller: box(body),
 			onTop: !!top && (top === begin || begin.contains(top)),
-			choices: [...document.querySelectorAll('.vt-first .vt-option')].map(box)
+			choices: [...document.querySelectorAll('.vt-first .intake-option')].map(box)
 		};
 	});
 }

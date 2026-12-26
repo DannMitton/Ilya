@@ -11,6 +11,8 @@
     var KEY = 'ilya-chunk-reload';
     var STALE = /dynamically imported module|Importing a module script failed/i;
     function reloadOnce() {
+      // Offline, a reload fetches nothing newer and drops the file the singer just chose.
+      if (navigator.onLine === false) return;
       try {
         if (sessionStorage.getItem(KEY)) return;
         sessionStorage.setItem(KEY, '1');
@@ -35,7 +37,7 @@
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="icon" href="%sveltekit.assets%/favicon.png" />
+<link rel="icon" type="image/png" sizes="48x48" href="%sveltekit.assets%/favicon.png" />
 <link rel="apple-touch-icon" href="%sveltekit.assets%/icons/apple-touch-icon.png" />
 <link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
 <meta name="theme-color" content="#7D9D76" />
@@ -53,17 +55,11 @@
   // (stale-while-revalidate cached an old route manifest and 404'd new
   // routes, 2026-07-12). Any worker registered by an earlier dev session
   // is actively unregistered so its caches stop intercepting.
-  if ('serviceWorker' in navigator) {
-    const isDevHost = ['localhost', '127.0.0.1'].includes(location.hostname);
-    window.addEventListener('load', () => {
-      if (isDevHost) {
-        navigator.serviceWorker.getRegistrations()
-          .then((rs) => rs.forEach((r) => r.unregister()))
-          .catch(() => {});
-      } else {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      }
-    });
+  // Everywhere else `src/lib/keep-offline.ts` registers it, once Ilya has what it needs.
+  if ('serviceWorker' in navigator && ['localhost', '127.0.0.1'].includes(location.hostname)) {
+    navigator.serviceWorker.getRegistrations()
+      .then((rs) => rs.forEach((r) => r.unregister()))
+      .catch(() => {});
   }
 </script>
 </body>

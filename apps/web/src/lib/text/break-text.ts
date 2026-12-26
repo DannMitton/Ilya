@@ -1,5 +1,5 @@
 /**
- * N.194 r5, step 3: from a unit to a place in the Lyrics text, and the two edits the Loupe's break button makes.
+ * N.194 r5: from a unit to a place in the Lyrics text, and the two edits the Loupe's break button makes.
  *
  * The coordinates are the page's own: `lineIndex` and `wordIndex` are the transcribed ones (`SlotOrigin`,
  * `wordGrid`), NOT raw line and token indices, so every offset comes from the pipeline's own tokenizer
@@ -15,10 +15,11 @@
  */
 import { splitIntoPreLines } from '../pipeline';
 import { tokenSpans, type TokenSpan } from '../syntactic-break';
+import { GLUED_MARK, NBSP } from './break-glue';
 import { unitEnd, type UnitWord } from './syntactic-break-unit';
 
 /** What Ilya writes after a unit's last word: a no-break space, then the mark. */
-export const BREAK_MARK = '\u00A0#';
+export const BREAK_MARK = `${NBSP}#`;
 
 /** The first word of the unit whose last word is `end`: the smallest index that resolves to it. */
 export function unitStart(words: readonly UnitWord[], end: number): number {
@@ -71,9 +72,9 @@ export function removeBreak(text: string, lineIndex: number, firstWord: number, 
 	let cursor = first.start;
 	for (const token of tokens) {
 		const gap = at.raw.slice(cursor, token.start);
-		// A leading # on the unit's first token is the PREVIOUS unit's (step 2), so it stays.
+		// A leading # on the unit's first token is the PREVIOUS unit's, so it stays.
 		const keep = token.start === first.start ? (/^#+/.exec(token.text)?.[0] ?? '') : '';
-		const stripped = keep + token.text.slice(keep.length).replace(/\u00A0*#/g, '');
+		const stripped = keep + token.text.slice(keep.length).replace(GLUED_MARK, '');
 		// a token that is only marks goes with the whitespace run before it
 		out += wordSpans.has(token.start) || stripped !== '' ? gap + stripped : gap.replace(/\s+$/, '');
 		cursor = token.end;

@@ -51,8 +51,7 @@ export function revealScrollTop(input: {
 /**
  * Whether a reveal cancels the takeover's queued scroll restore: only when a
  * restore is queued AND the reveal's target was found. A link whose target is
- * missing moves nothing, so it must not cancel the restore. (Lane 63, Step 2;
- * no path reaches a missing target today.)
+ * missing moves nothing, so it must not cancel the restore. (no path reaches a missing target today.)
  */
 export function revealYieldsRestore(restoreQueued: boolean, targetFound: boolean): boolean {
 	return restoreQueued && targetFound;

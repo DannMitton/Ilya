@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openIlya, voiceStore } from './helpers';
 
 /*
  * N.203 lane 59 Step 8 (slice 5): INSIGHTS with no score. The ratified sentence (sheet line 27), and a true method line for each of the three voices the page can
@@ -9,15 +10,8 @@ test.use({ viewport: { width: 1440, height: 1000 } });
 
 const READING = (f1: number, f2: number) => ({ f1, f2, confidence: 'high', f2Quality: 'clear', reading: 'captured', source: 'measured-user', plausibility: 'plausible' });
 
-async function openInsightsWithNoScore(page: Page, opts: { language: 'en' | 'fr'; voiceType?: string; formants?: Record<string, unknown> }) {
-	const now = new Date().toISOString();
-	const store = { version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: now, updatedAt: now, calibratedAt: now, formants: opts.formants ?? {}, ...(opts.voiceType ? { voiceType: opts.voiceType } : {}) }] };
-	await page.addInitScript(([lang, s]) => {
-		localStorage.setItem('ilya:language', lang);
-		localStorage.setItem('shane.profiles.v2', s);
-	}, [opts.language, JSON.stringify(store)] as const);
-	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+async function openInsightsWithNoScore(page: Page, { language, ...voice }: { language: 'en' | 'fr'; voiceType?: string; formants?: Record<string, unknown> }) {
+	await openIlya(page, { language, store: voiceStore(voice) });
 	await page.locator('#tab-insights').click();
 	await expect(page.locator('.insights-container')).toBeVisible({ timeout: 20_000 });
 }

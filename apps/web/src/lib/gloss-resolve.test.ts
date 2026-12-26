@@ -1,9 +1,9 @@
 /**
- * Lane 180: a reading's own short gloss in the interface language comes before the other language's full gloss.
+ * A reading's own short gloss in the interface language comes before the other language's full gloss.
  * The homograph за́мок / замо́к is the case the last look found: the English card showed "FR serrure" on за́мок.
  */
+import { setDictionary } from '@ilya/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { namesALetter, pageGlossFor, resolveCardGloss, resolveFullGloss } from '$lib/gloss-resolve';
 
 describe('resolveFullGloss', () => {
@@ -34,11 +34,11 @@ describe('resolveFullGloss', () => {
 	});
 });
 
-/** Lane 183: 1b, the French card follows the headword; 1c, the card never describes a letter where the page prints a meaning. */
+/** 1b, the French card follows the headword; 1c, the card never describes a letter where the page prints a meaning. */
 describe('resolveCardGloss, lane 183', () => {
 	const ya = { s: 0, l: 'Я', p: 'character', E: 'alternative letter-case form of я', F: 'ia (ou ja) : trente-troisième, dernière lettre et treizième voyelle de l’alphabet (majuscule)' };
 	beforeAll(() =>
-		setGlossDictionary({
+		setDictionary({
 			я: ya,
 			окно: { s: 1, l: 'окно', E: 'window', F: 'fenêtre' },
 			восток: { s: 1, l: 'восток', E: 'east', F: 'est, orient' },

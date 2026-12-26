@@ -1,22 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type VocalLineEvent } from '@ilya/score-parser';
 import { applyCorrections, withCorrection, type CorrectionMap } from './correction';
 import { enterEntry } from './entry';
 import { adoptBarMarks } from './entry-marks';
 import { measureFill } from './entry';
 import { rebar } from './rebar';
+import { scanFixtureScore } from './ingestion/parse-score.support';
 
-async function load(name: string): Promise<ParsedScore> {
-	const xml = readFileSync(new URL(`../omr/fixtures/${name}.musicxml`, import.meta.url), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: `${name}.musicxml` })).score;
-}
 const inBar = (line: VocalLineEvent[], bar: number) => line.filter((e) => e.measureIndex === bar);
 
 describe('a note entered at the head caret of a bar the singer made (QUEUE row 138, B5)', () => {
 	it('takes over the barline that opens the bar, and the old first entry drops it', async () => {
-		const s = await load('barline-fused');
+		const s = await scanFixtureScore('barline-fused.musicxml');
 		const fused = inBar(s.vocalLine, 3);
 		const cut: CorrectionMap = withCorrection({}, fused[4].id, { barline: 'before' });
 		const r0 = rebar(s, applyCorrections(s.vocalLine, cut), cut);
@@ -38,7 +33,7 @@ describe('a note entered at the head caret of a bar the singer made (QUEUE row 1
 	});
 
 	it('moves her time signature with it', async () => {
-		const s = await load('barline-fused');
+		const s = await scanFixtureScore('barline-fused.musicxml');
 		const fused = inBar(s.vocalLine, 3);
 		const ts = { beats: 3, beatType: 4, through: 'next' as const };
 		const cut: CorrectionMap = { [fused[4].id]: { barline: 'before', timeSignature: ts } };
@@ -51,7 +46,7 @@ describe('a note entered at the head caret of a bar the singer made (QUEUE row 1
 	});
 
 	it('does nothing where the gap is not the head of a bar, where no measure is named, or where the first entry carries no mark', async () => {
-		const s = await load('barline-fused');
+		const s = await scanFixtureScore('barline-fused.musicxml');
 		const fused = inBar(s.vocalLine, 3);
 		const cut: CorrectionMap = { [fused[4].id]: { barline: 'before' } };
 		const r0 = rebar(s, applyCorrections(s.vocalLine, cut), cut);
@@ -63,7 +58,7 @@ describe('a note entered at the head caret of a bar the singer made (QUEUE row 1
 	});
 
 	it('a bar the reading made keeps working as it did: the entry names the reading bar and no mark moves', async () => {
-		const s = await load('barline-clean-4-4');
+		const s = await scanFixtureScore('barline-clean-4-4.musicxml');
 		const line = applyCorrections(s.vocalLine, {});
 		const prev = inBar(line, 3);
 		const gap = { kind: 'gap' as const, after: prev[prev.length - 1].id, measureIndex: 4 };

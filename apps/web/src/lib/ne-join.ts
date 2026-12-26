@@ -3,7 +3,7 @@
  * (N.181): «не проглядная» drew «про» as [pro], unreduced, because the
  * dictionary holds «непроглядная» and not «проглядная», so the apart word had
  * unknown stress and unknown stress keeps every vowel cardinal
- * (`packages/phonology/src/engine.ts:1148`). Where a word right after «не» is
+ * (`reduction` in the phonology package). Where a word right after «не» is
  * NOT found on its own, it is looked up joined to «не», and the joined entry's
  * stress is read back onto the apart word: the joined word has one more
  * syllable at the front, so the stressed syllable's index is one less.
@@ -15,8 +15,7 @@
  * (index 0) says nothing about the apart word, and changes nothing.
  *
  * Runs after the singer's overrides, so it never undoes one. The dictionary is
- * reached through `lookup`, because `pipeline.ts` is the one file in the app
- * that imports the engine.
+ * reached through `lookup`, so that a test needs none.
  */
 
 /** What this reads and writes of a pipeline word. */

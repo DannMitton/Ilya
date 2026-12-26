@@ -15,7 +15,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { unknownWordShare, passesRussianGuard, dictionaryGuardMode, isKnownWordForGuard } from './ocr-guard';
+import { unknownWordShare, passesRussianGuard, isOldSpelling, dictionaryGuardMode, isKnownWordForGuard } from './ocr-guard';
 import walkLookup from './__fixtures__/walk-lookup.json';
 
 const scanOcr = readFileSync(new URL('./__fixtures__/walk-scan-ocr.txt', import.meta.url), 'utf8');
@@ -132,5 +132,21 @@ describe('N.146 step 2b isKnownWordForGuard', () => {
 		// nor a load in progress can make the guard itself refuse a reading.
 		expect(passesRussianGuard(photoOcr, isKnownWordForGuard('skip', NEVER_KNOWN))).toBe(true);
 		expect(passesRussianGuard(photoOcr, isKnownWordForGuard('wait', NEVER_KNOWN))).toBe(true);
+	});
+});
+
+describe('the spelling before 1918', () => {
+	const WORDS = new Set(['какъ', 'мимолетное', 'видѣнье', 'геній', 'чистой', 'красоты']);
+	const known = (t: string) => WORDS.has(t);
+	it('counts a word with an abolished letter as one word, so a correctly read old poem passes the guard', () => {
+		expect(unknownWordShare('Какъ мимолетное видѣнье, Какъ геній чистой красоты', known)).toBe(0);
+	});
+	it('is seen by its letters and final ъ, among the words the dictionary knows', () => {
+		expect(isOldSpelling('Какъ мимолетное видѣнье', known)).toBe(true);
+		expect(isOldSpelling('мимолетное чистой красоты', known)).toBe(false);
+	});
+	it('is not decided by a German column read as Cyrillic letters', () => {
+		expect(isOldSpelling('Ріе Еіпхѣ Хутрће мимолетное чистой красоты', known)).toBe(false);
+		expect(isOldSpelling('Ріе Еіпхѣ', known)).toBe(false);
 	});
 });

@@ -1,21 +1,20 @@
 /**
- * Brief r5 step 4, point 5, the whole path: a lyric «в» + U+00A0 + «ти» written
- * by `writeLyrics` reaches Lyrics, and is seated on its note as the slot «в ти»
- * (`seatScoreWords`), and the arrival fold (`clitic-seat.ts`) leaves it as it is.
- * The page runs these in this order on arrival (`+page.svelte`, `applyArrival`:
- * the clitic seat, then the score's seat, as `score-seat.test.ts` `arrive`).
+ * The whole path of a lyric «в» + U+00A0 + «ти»: written by `writeLyrics`, it reaches Lyrics, is seated on its note as the
+ * slot «в ти» (`seatScoreWords`), and the arrival fold (`clitic-seat.ts`) leaves it as it is. An arrival runs these in this
+ * order: the clitic seat, then the score's seat, as `score-seat.test.ts` `arrive`.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { voiceNotes } from '$lib/omr/underlay-prepare';
-import { writeLyrics, type Word } from '$lib/omr/underlay-words';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
-import { buildSlotQueue, syllableTargetIds } from './pairings';
+import { voiceNotes } from '$lib/omr/words/underlay-prepare';
+import { writeLyrics, type Word } from '$lib/omr/words/underlay-words';
+import { collectScoreWords, scoreWordsText } from './score-words';
+import { buildSlotQueue } from './pairings';
+import { syllableTargetIds } from './sung-notes';
 import { findCliticFolds, seatCliticFolds } from './clitic-seat';
 import { seatScoreWords } from './score-seat';
+import { scoreFromText } from './ingestion/parse-score.support';
 
 const NBSP = ' ';
 const page = readFileSync(new URL('../omr/fixtures/tch-1.musicxml', import.meta.url), 'utf8');
@@ -29,7 +28,7 @@ const WORDS: Word[] = [
 
 async function score(): Promise<ParsedScore> {
 	const xml = writeLyrics(page, WORDS);
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'x.musicxml' })).score;
+	return scoreFromText(xml, 'x.musicxml');
 }
 
 describe('a folded clitic through the whole path', () => {

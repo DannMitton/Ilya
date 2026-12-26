@@ -1,5 +1,5 @@
 /**
- * QUEUE row 163 step 2: THE # DRAWN APART.
+ * THE # DRAWN APART.
  *
  * A typed # is a silence between two words, not part of the syllable it follows (Dann, 2026-10-30
  * 14:07: it "serves the function of a syntactic break" but "does not become part of its host syllable
@@ -8,8 +8,10 @@
  * full word space of the IPA font after the host, as an element of its own (Dann, 2026-10-30 14:17:
  * "Full gaps all around").
  *
- * `staff-renderer.ts` sits at its ratchet ceiling, so the arithmetic and the element live here.
+ * `underlay-metrics.ts` measures with it, and `draw-underlay.ts` draws with it.
  */
+import { round2 } from './round2';
+import { IPA_INK } from './ink';
 import { estimateIpaWidthPx } from './underlay-widths';
 
 const BREAK_CHAR = '#';
@@ -43,7 +45,7 @@ export function underlayHalves(
 /**
  * The # as its own `<text>`, standing one word space past the right edge of the host's IPA. It carries
  * NO `data-ipa-of`: the selection squircle and the Loupe's hold rows find a syllable by that handle, and
- * the # is not part of its host (DESK DEFAULT, review amendment 8; Dann's 14:07 reason). Its own handle is
+ * the # is not part of its host (DESK DEFAULT; Dann's 14:07 reason). Its own handle is
  * `data-ipa-break-of`.
  */
 export function breakText(
@@ -54,6 +56,6 @@ export function breakText(
   family: string,
 ): string {
   const hostW = estimateIpaWidthPx(u.ipa, fontPx);
-  const x = Math.round((u.x + (u.align === 'start' ? hostW : hostW / 2) + estimateIpaWidthPx(' ', fontPx)) * 100) / 100;
-  return `<text data-ipa-break-of="${escapedId}" x="${x}" y="${y}" text-anchor="start" font-size="${fontPx}" fill="#6a655f" font-family="${family}">${BREAK_CHAR}</text>`;
+  const x = round2(u.x + (u.align === 'start' ? hostW : hostW / 2) + estimateIpaWidthPx(' ', fontPx));
+  return `<text data-ipa-break-of="${escapedId}" x="${x}" y="${y}" text-anchor="start" font-size="${fontPx}" fill="${IPA_INK}" font-family="${family}">${BREAK_CHAR}</text>`;
 }

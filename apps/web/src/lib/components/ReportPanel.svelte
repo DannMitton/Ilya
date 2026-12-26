@@ -8,7 +8,7 @@
 
 <script lang="ts">
 	/**
-	 * THE REPORT PANEL (lane 167, 2026-12-18). Report on a word's card, after an INSIGHTS observation, and in the
+	 * THE REPORT PANEL (2026-12-18). Report on a word's card, after an INSIGHTS observation, and in the
 	 * GUIDE's privacy statement opens this panel inside Ilya instead of handing a `mailto:` straight to the browser.
 	 * Dann's test (2026-12-17): Chrome passed the link to a mail service that demanded an account, and the old body's
 	 * instruction line was real text that his typing ran into. Here the box has a TRUE placeholder that disappears
@@ -38,6 +38,7 @@
 	 * Focus lands in the writing box on a wide screen; on a phone (under 700 px) it lands on the heading, so the
 	 * on-screen keyboard does not rise over the buttons before the singer chooses to type.
 	 */
+	import { portal } from '$lib/portal';
 	import { tick, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import {
@@ -91,11 +92,6 @@
 	$effect(() => {
 		drafts.set(draftKey, words);
 	});
-
-	function portal(node: HTMLElement) {
-		document.body.appendChild(node);
-		return { destroy: () => node.remove() };
-	}
 
 	/** Nothing behind the panel takes a key or a tap while it stands. */
 	$effect(() => {
@@ -326,7 +322,7 @@
 		align-items: center;
 		justify-content: center;
 		padding: 24px;
-		background: rgba(26, 22, 18, 0.38);
+		background: rgba(var(--ink-primary-rgb), 0.38);
 	}
 
 	.report-panel {
@@ -336,19 +332,19 @@
 		overflow-y: auto;
 		background: var(--drawer-bg);
 		color: var(--ink-primary);
-		border-radius: 10px;
-		box-shadow: 0 12px 40px rgba(26, 22, 18, 0.28);
-		padding: 22px 24px 20px;
+		border-radius: var(--float-radius);
+		box-shadow: 0 12px 40px rgba(var(--ink-primary-rgb), 0.28);
+		padding: 1.5rem 24px 20px;
 		font-family: var(--font-sans);
-		font-size: 15px;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		text-align: left;
 	}
 
 	.report-title {
-		margin: 0 0 14px;
+		margin: 0 0 1rem;
 		font-family: var(--font-serif);
-		font-size: 1.3rem;
+		font-size: var(--text-4);
 		font-weight: 600;
 		line-height: 1.25;
 	}
@@ -360,7 +356,7 @@
 	.report-title:focus-visible {
 		outline: 2px solid var(--ink-secondary);
 		outline-offset: 3px;
-		border-radius: 3px;
+		border-radius: 6px;
 	}
 
 	.report-label {
@@ -375,10 +371,10 @@
 		width: 100%;
 		min-height: 6.5em;
 		resize: vertical;
-		padding: 8px 10px;
+		padding: 8px 0.75rem;
 		border: 1.5px solid var(--stone-500);
 		border-radius: 6px;
-		background: #fff;
+		background: var(--control-surface);
 		color: var(--ink-primary);
 		/* 16 px keeps iOS Safari from zooming the page when the box takes focus. */
 		font: 16px/1.45 var(--font-sans);
@@ -400,7 +396,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-		margin-top: 14px;
+		margin-top: 1rem;
 	}
 
 	.report-btn {
@@ -440,13 +436,13 @@
 
 	.report-hint {
 		margin: 8px 0 0;
-		font-size: 14px;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
 	.report-status {
-		margin: 10px 0 0;
-		font-size: 14px;
+		margin: 0.75rem 0 0;
+		font-size: var(--text-2);
 		font-weight: 600;
 		min-height: 1em;
 	}
@@ -457,12 +453,12 @@
 
 	.report-fallback {
 		margin-top: 8px;
-		font-size: 14px;
+		font-size: var(--text-2);
 	}
 
 	.report-privacy {
-		margin: 14px 0 0;
-		font-size: 13px;
+		margin: 1rem 0 0;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
@@ -476,8 +472,8 @@
 		.report-panel {
 			width: 100%;
 			max-height: 92dvh;
-			border-radius: 14px 14px 0 0;
-			padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+			border-radius: var(--float-radius) var(--float-radius) 0 0;
+			padding: 1rem 16px calc(16px + env(safe-area-inset-bottom));
 		}
 
 		.report-btn.quiet {

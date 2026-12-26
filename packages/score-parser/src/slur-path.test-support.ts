@@ -1,5 +1,5 @@
 /**
- * Reading a slur back out of the SVG, for the tests (A8, brief r3 done-when 8).
+ * Reading a slur back out of the SVG, for the tests (row A8).
  *
  * A slur is drawn by `slurArcOutline` (`arc-outline.ts`): the outer edge
  * `M x1 y1 C ax ay bx by x2 y2`, then the inner edge back. The tests read the
@@ -34,9 +34,6 @@ export function slurPaths(svg: string, attr: 'data-slur-printed' | 'data-slur' =
 
 /** The outer edge's y at x. */
 export const slurYAt = (a: SlurArc, x: number): number => slurCurve(a).yAt(x);
-
-/** The outer edge's outermost y (the lowest y for a slur above). */
-export const slurApexOf = (a: SlurArc): number => slurCurve(a).apex;
 
 /** Points along the outer edge between two x, inclusive. */
 export const slurSamples = (a: SlurArc, from = a.x1, to = a.x2, n = 50): Array<{ x: number; y: number }> =>

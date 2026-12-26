@@ -1,5 +1,5 @@
 /**
- * Restoring ⟨ё⟩ where a text prints ⟨е⟩ (lane 160).
+ * Restoring ⟨ё⟩ where a text prints ⟨е⟩.
  *
  * Russian texts usually print ⟨е⟩ for ⟨ё⟩. When the printed word is not in
  * the dictionary, `lookupStress` tries each ⟨е⟩ as ⟨ё⟩ and takes the first
@@ -23,8 +23,7 @@
  * own in Wiktionary, so the е reading stays and the singer switches with the
  * ⟨ё⟩ on the letter row.
  *
- * Kept here, not in `engine.ts`, which is at its line ceiling
- * (`scripts/ratchets.json`). This file imports nothing from the engine.
+ * This file imports nothing from the engine.
  */
 
 import { YO_ALTERNATIVE_SPELLINGS } from './yo-alternative-spellings';

@@ -1,41 +1,26 @@
 /**
- * The name a saved or printed page takes (QUEUE row 137), and the browser tab's title that carries it.
- *
- * A browser proposes `document.title` as the file name of a page she saves or prints. Before this row nothing set it,
- * so MELODY, TEXT, and INSIGHTS all proposed `Ilya — Russian Lyric Diction`. The name is built here, in a pure
- * function, because `routes/+page.svelte` sits at its ratchet ceiling (`scripts/ratchets.json`).
+ * The name a saved or printed page takes, and the browser tab's title that carries it: a browser proposes `document.title`
+ * as the file name of a page it saves or prints.
  *
  * `<song part> - <page name>`, for example `Mussorgsky - Sunless 1 - MELODY`, and in French
- * `Moussorgski - Sunless 1 - CHANT`. Ruled by Dann 2026-11-26 23:07 (the default, in mixed case, surname only, spaced
- * hyphen) and 2026-12-03 00:36 (the composer is spelt in the page's language; no French user is to see an English
- * file name). The song's own title is the score's words and is never translated. No student name is part of it
- * (struck 2026-12-03 00:40). The page name is the tab's own word, so no French is coined here.
+ * `Moussorgski - Sunless 1 - CHANT`. Ruled by Dann 2026-11-26 (mixed case, surname only, spaced hyphen) and 2026-12-03 (the
+ * composer is spelt in the page's language, so no French user sees an English file name; no student's name). The song's own
+ * title is the score's words and is never translated. The page name is the tab's own word.
  *
- * On LEARN and GUIDE the title stays the static one (`app.html`), DESK DEFAULT.
+ * On LEARN and GUIDE the title stays the static one (`app.html`).
  */
-import { COMPOSERS, formatNameForPaper } from './composers-poets';
+import { COMPOSERS, formatNameForPaper, extractSurnameCased } from './composers-poets';
+import { TAB_NAME_KEY, type StudioDocument } from './destinations';
 import { t, type Language } from './i18n';
-import { nameTail } from './library/songs';
+import { nameTail, safeFileName } from './file-name';
+import { inCapitals } from './names';
 
 /**
- * Lane 178 (Dann's VoiceOver walk, 2026-12-21): WITH NOTHING AT ALL, THE APP'S NAME STANDS IN. The chain used to end at
+ * WITH NOTHING AT ALL, THE APP'S NAME STANDS IN. The chain used to end at
  * the list's placeholder, so a screen reader opened the empty app on "Untitled, 2026-12-21 - TEXT", a song that does
  * not exist. The page name still follows, so the three documents keep three names. The app's name is never translated.
  */
 const APP_NAME = 'Ilya';
-import { safeFileName } from './library/binder';
-import { extractSurnameCased } from './page-config';
-
-/** The three documents a name is built for, which are the tab ids Studio shows. */
-export type NamedPage = 'text' | 'markup' | 'insights';
-
-/** The tab's own word for each document (`i18n.ts`, ratified in both languages), so the French needs no new string. */
-const PAGE_KEY: Record<NamedPage, string> = {
-	text: 'tab.text',
-	markup: 'tab.markedScore',
-	insights: 'tab.insights',
-};
-
 /** What a name is built from: plain strings, so a test needs no document. */
 export interface PageNameInput {
 	composer: string;
@@ -44,9 +29,9 @@ export interface PageNameInput {
 	fileName: string;
 	publishedPoem: string;
 	poem: string;
-	/** The song's creation time, ISO. No longer read by the chain (lane 178); kept so callers need no change. */
+	/** The song's creation time, ISO. No longer read by the chain; kept so callers need no change. */
 	createdAt: string;
-	page: NamedPage;
+	page: StudioDocument;
 	language: Language;
 }
 
@@ -71,17 +56,17 @@ export function pageName(input: PageNameInput): string {
 				surname ||
 				safeFileName(nameTail(input.fileName, input.publishedPoem, input.poem)) ||
 				APP_NAME;
-	return `${safeFileName(song).replace(TRAILING_JOIN, '')} - ${t(PAGE_KEY[input.page], language)}`;
+	return `${safeFileName(song).replace(TRAILING_JOIN, '')} - ${inCapitals(t(TAB_NAME_KEY[input.page], language), language)}`;
 }
 
 /* ── The tab's title ───────────────────────────────────────────── */
 
+/** The title the page was served with, captured once before anything here writes it. `document` is guarded as
+ * `print-sheet.ts` guards it, since `routes/+layout.ts` sets `prerender = true`. */
 let staticTitle: string | null = null;
 let studioName: string | null = null;
 let holds = 0;
 
-/** The title the page was served with, captured once before anything here writes it. `document` is guarded as
- * `print-sheet.ts` guards it, since `routes/+layout.ts` sets `prerender = true`. */
 /** The held sheet's name, or null where the static title stands. */
 let heldName: string | null = null;
 

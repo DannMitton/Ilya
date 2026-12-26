@@ -6,10 +6,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Measure, ParsedScore, Pitch, VocalLineEvent, VoiceProfileSnapshot } from '@ilya/score-parser';
 import { stringKeys, t } from '$lib/i18n';
-import { buildInsights, verdictLine } from './insights';
-import { joinList, singerBlocks, type BlockInputs, type Block } from './singer-blocks';
+import { buildInsights } from './insights';
+import { verdictLine } from './verdict';
+import { joinList } from '$lib/phrasing';
+import { singerBlocks, type BlockInputs, type Block } from './singer-blocks';
 import type { KeyWords } from './key-lines';
 import type { RenderedComment } from './comment-text';
+import { scoreWith } from '../score/empty-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 const QUARTER = { base: 'quarter' as const, dots: 0, fraction: { numerator: 1, denominator: 4 } };
@@ -23,15 +26,10 @@ function score(pitches: Pitch[]): ParsedScore {
 		duration: QUARTER,
 		pitch: p,
 	}));
-	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
+	return scoreWith({
 		measures: Array.from({ length: Math.ceil(pitches.length / 4) }, (_, i) => ({ index: i, number: String(i + 1), timeSignature: { beats: 4, beatType: 4 }, expectedDuration: { numerator: 1, denominator: 1 } })) as Measure[],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
 		vocalLine,
-	} as unknown as ParsedScore;
+	});
 }
 
 const profile: VoiceProfileSnapshot = {
@@ -255,12 +253,20 @@ describe('placeholders (QUEUE row 69)', () => {
 			.find((b): b is Extract<Block, { kind: 'vowels' }> => b.kind === 'vowels')!;
 		expect(v.rows.map((r) => !!r.placeholder)).toEqual([false, true]);
 		expect(v.placeholder).toBe('The turn of [u] rests on a synthetic value, so its bar is drawn dashed.');
-		// Lane 162: a voice-type view keeps the dashed bar and names nothing (the lede says it once).
+		// A voice-type view keeps the dashed bar and names nothing (the lede says it once).
 		const g = singerBlocks(inputs(sc, { turns, placeholders: ['u'], generic: true }), String)
 			.map((b) => b.block)
 			.find((b): b is Extract<Block, { kind: 'vowels' }> => b.kind === 'vowels')!;
 		expect(g.rows.map((r) => !!r.placeholder)).toEqual([false, true]);
 		expect(g.placeholder ?? null).toBeNull();
+	});
+
+	it('a time whose two ends read the same prints one figure, in each language (beta check, 2026-12-17, item 5)', () => {
+		const row = { vowel: 'a', sung: true, share: 0.6, pastShare: 0.1, turn: P('E', 4), seconds: { kind: 'range', low: 2.9, high: 3.1 }, past: { kind: 'range', low: 1, high: 2 } };
+		const text = (language: 'en' | 'fr') =>
+			(singerBlocks(inputs(sc, { language, turns: { maxShare: 0.6, pastShare: 0.2, rows: [row] } as unknown as BlockInputs['turns'] }), (n) => `${Math.round(n)} s`).map((b) => b.block).find((b) => b.kind === 'vowels') as Extract<Block, { kind: 'vowels' }>).rows[0].text;
+		expect(text('en')).toBe(t('insights.r2.vowels.somePast', 'en').replace('{s}', '3 s').replace('{p}', '1 s to 2 s'));
+		expect(text('fr')).toBe(t('insights.r2.vowels.somePast', 'fr').replace('{s}', '3 s').replace('{p}', '1 s à 2 s'));
 	});
 
 	/* Closing polish lane, step 2 (Amendment 5): the chart's caption on a placeholder page names the generic voice type; with no label it keeps the old line. */

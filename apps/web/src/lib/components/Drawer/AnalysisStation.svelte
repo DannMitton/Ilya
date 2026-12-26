@@ -1,10 +1,9 @@
 <script lang="ts">
 	/**
-	 * ANALYSIS's body, the transcription's own console. N.201: ANALYSIS is its
-	 * own band after INPUT (`Drawer.svelte`), so this draws no header, and the
-	 * "171ms" timing that sat at its head is gone. NOTATION is the band's
-	 * first row (`NotationFields`), drawn by `+page.svelte`'s `analysisGroup`.
-	 * The dictionary loading bar stays here.
+	 * ANALYSIS's body, the transcription's own console. ANALYSIS is its own band
+	 * after INPUT (`Drawer.svelte`), so this draws no header. NOTATION is the
+	 * band's last row (`NotationFields`; Dann, 2026-12-02), drawn by `+page.svelte`'s
+	 * `analysisGroup`. The dictionary loading bar is drawn here and nowhere else.
 	 */
 	import type { Snippet } from 'svelte';
 	import type { LoaderState } from '$lib/loader';
@@ -28,7 +27,7 @@
 		consoleContent,
 	}: Props = $props();
 
-	/* Lane 147: the dictionary's first load is the shared progress line, one part, in sage. It never falls: today's loader runs 0 to 1 once per
+	/* The dictionary's first load is the shared progress line, one part, in sage. It never falls: today's loader runs 0 to 1 once per
 	   file, so a phase that restarts holds the line where it was. Pulse only while the size is unknown (progress -1). Lane 146b adds
 	   `receivedBytes` and `totalBytes`; until it merges they are read behind a check, and the bytes line stays away. */
 	let held = $state(0);
@@ -44,10 +43,7 @@
 	);
 </script>
 
-<!-- N.201: THE BAND HEAD REPLACES THE STATION HEADER, and "171ms" LEAVES
-     (brief r2 step 4.3; the machine's term, CONTRACT section 3 tether 22). ANALYSIS is
-     a band after INPUT; this is its body, drawn under NOTATION. The
-     dictionary loading bar stays here. -->
+<!-- ANALYSIS's contents, above NOTATION. The dictionary's loading bar stands here. -->
 <div class="station console-section">
 	<div class="station-body" id="station-analysis">
 		{#if showInspector && consoleContent}
@@ -80,19 +76,9 @@
 </div>
 
 <style>
-	/* Twinned on `RootPanel`'s and `SongList`'s: the body is its own flex
-	   column and the header is not in it, so the header's own gap is the whole
-	   gap to the first entry. Dann's ruling 2 of 2026-08-20. */
-	.station-body {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-
 	/* Analysis takes the frame's station recipe and adds only
 	   `overflow: visible`, which the Inspector needs. Its border and padding
-	   used to be declared in `RootPanel`; they are `Drawer.svelte`'s
-	   `.group :global(.station)` now. */
+	   are `Drawer.svelte`'s `.group :global(.station)`. */
 	.console-section {
 		overflow: visible;
 	}
@@ -108,13 +94,12 @@
 
 	.placeholder-hint {
 		font-family: var(--font-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
 	}
 
-	/* ── Dictionary progress (lane 147: the shared progress line) ── */
-	/* `RootPanel` keeps no copy: the progress line is drawn here and nowhere else. */
+	/* ── Dictionary progress ── */
 
 	.dict-progress {
 		display: flex;
@@ -125,7 +110,7 @@
 	}
 
 	.dict-progress-text {
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		font-family: var(--font-sans);
 	}

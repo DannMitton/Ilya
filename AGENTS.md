@@ -16,6 +16,8 @@ Developed under the codename Shane; shown on screen as Fit until 2026-09. N.174 
 
 Naming on screen and in code: `docs/house-style/interface-text.md` and `docs/house-style/code-conventions.md`.
 
+Rules that are written once, to call and not to copy: `docs/shared-modules.md`. Read it before you write a helper.
+
 A pnpm workspace monorepo, Node 20+, TypeScript, SvelteKit with Svelte 5 runes, tested with vitest.
 
 - `apps/web` (`@ilya/web`): the application. Three destinations (Studio, LEARN, GUIDE); Studio holds three documents (TEXT, MELODY, INSIGHTS), named in `apps/web/src/lib/destinations.ts`. Their code is in six modules under `apps/web/src/lib/`: `reader/`, `score/`, `voice/`, `analysis/`, `melody/` (MELODY), and `insights/`.
@@ -76,7 +78,7 @@ Check the version marker on line 1 of any reference document before citing it. A
 
 - **Finale Maestro** is the default music font for all renderings.
 - **Acceptance criterion:** a document legible to a singer, marked up as a traditional score, **never page-count minimization.** Correct information a human cannot read accurately is worthless. This criterion outranks density, elegance, and convenience.
-- **Letter portrait** is the default page. A4 is available at the print-dialogue level.
+- **The paper size is the singer's**, Letter or A4 portrait: one choice in PIECE for all three documents, opening on her browser's locale (Dann 2026-11-21 22:26; `apps/web/src/lib/paper-size.svelte.ts`).
 - **Measure the live render. Never infer visual values from source CSS.**
 
 ## Scholarly integrity

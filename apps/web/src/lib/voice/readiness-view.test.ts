@@ -1,5 +1,5 @@
 /**
- * The test fry's verdict (N.203 lane 60, Step 4), on fixtures at the level of `assessReadiness`: one-second windows at 48 kHz, every one deterministic
+ * The test fry's verdict, on fixtures at the level of `assessReadiness`: one-second windows at 48 kHz, every one deterministic
  * (a fixed-seed generator, never Math.random). Silence, white-noise bursts, bursts low-passed at 300 Hz, clicks at 40 Hz low-passed at 800 Hz (the
  * hardest case: refused by flatness alone), and the repository's own `synthFry`. EVERY FIXTURE IS SYNTHETIC: whether a recorded rustle of clothes is refused
  * is NOT ESTABLISHED by this file (Dann rustles on purpose on his iPhone, the brief's section 7).

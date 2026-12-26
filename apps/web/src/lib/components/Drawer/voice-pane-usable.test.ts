@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { scoreStateLine } from './bandState';
 import { usableReadingCount } from '../../voice/profileStore';
 
-/* Rewritten from `voice-anchor-usable.test.ts` (N.203 lane 60, Step 2), which pinned the Drawer's anchor and went with it. Lane 66, Step 5: every sung reading counts, so a voice whose only readings are `implausible`, with no override, is counted as it is with them kept; only a stored estimate, or a take with no first resonance, is left out (`voice-pane.test.ts`). */
+/* Rewritten from `voice-anchor-usable.test.ts`, which pinned the Drawer's anchor and went with it. Every sung reading counts, so a voice whose only readings are `implausible`, with no override, is counted as it is with them kept; only a stored estimate, or a take with no first resonance, is left out (`voice-pane.test.ts`). */
 const refused = { f1: 90, confidence: 'high', reading: 'provisional', source: 'measured-user', plausibility: 'implausible' } as const;
 const kept = { ...refused, plausibilityOverride: true } as const;
 
@@ -19,11 +19,11 @@ describe('the closed Voice band and the pane follow the usable readings', () => 
 
 	/* The page is the one reader of the count: the band's line and the pane's sentence. Neither may count raw keys again; the wider test the wizard's opening phase uses is `hasAnyReadings`, named. */
 	it('is wired in the page from one function', () => {
-		const page = readFileSync('src/routes/+page.svelte', 'utf8');
-		expect(page).toMatch(/usable=\{usableReadingCount\(voiceFormants\)\}/);
-		expect(page).toMatch(/usableReadingCount\(voiceFormants\),\s+VOWELS\.length/);
-		expect(page).toMatch(/hasStoredReading=\{hasAnyReadings\(voiceFormants\)\}/);
-		expect(page).not.toMatch(/Object\.keys\(voiceFormants\)\.length/);
+		const page = readFileSync(new URL('../../../routes/+page.svelte', import.meta.url), 'utf8');
+		expect(page).toMatch(/usable=\{usableReadingCount\(voice\.formants\)\}/);
+		expect(page).toMatch(/usableReadingCount\(voice\.formants\),\s+VOWELS\.length/);
+		expect(page).toMatch(/hasStoredReading=\{hasAnyReadings\(voice\.formants\)\}/);
+		expect(page).not.toMatch(/Object\.keys\(voice\.formants\)\.length/);
 		expect(page).not.toMatch(/VoiceAnchor/);
 		expect(page).not.toMatch(/const voiceCalibrated/);
 	});

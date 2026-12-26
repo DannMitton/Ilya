@@ -130,7 +130,7 @@ function run(): Run {
 }
 const ctxNow = () => FakeCtx.all[FakeCtx.all.length - 1];
 const startAndSettle = async (s: LiveCaptureSession, r: Run) => {
-	s.start('i', 'bass', r.handlers);
+	s.start('i', r.handlers);
 	await vi.advanceTimersByTimeAsync(10);
 };
 /** One whole take: audio until the gate accepts, then the sweep, then the end. */

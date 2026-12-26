@@ -22,6 +22,7 @@ import type { ScanNoticeKey } from '$lib/score/ingestion/ingest';
 const BARS = encodeBars([[3, 4]]);
 const BANNERS: ReadonlyArray<readonly [ScanNoticeKey, string]> = [
 	['upload.banner.reader', ''],
+	['upload.banner.otherLines', ''],
 	['upload.banner.noLyricsScan', 'a.pdf'],
 	['upload.banner.noLyrics', 'a.xml'],
 	['upload.banner.wordsPartlyRead', BARS],
@@ -76,14 +77,14 @@ describe('a dismissal is for that banner and that score', () => {
 
 describe('the page wires it', () => {
 	const page = readFileSync(fileURLToPath(new URL('../../../routes/+page.svelte', import.meta.url)), 'utf8');
-	it('passes ondismiss to both mounts and hides a dismissed banner', () => {
-		expect(page).toContain("scanBanners.dismiss('upload.banner.reader', '')");
-		expect(page).toContain('scanBanners.dismiss(noLyricsKey, noLyricsFile!)');
-		expect(page).toContain("!scanBanners.isDismissed('upload.banner.reader', '')");
-		expect(page).toContain('!scanBanners.isDismissed(noLyricsKey, noLyricsFile)');
+	it('draws the three banners of INPUT one way, hides a dismissed one, and hides it over MELODY too', () => {
+		expect(page.match(/@render scanBanner\(/g)).toHaveLength(3);
+		expect(page).toContain('{#if !scanBanners.isDismissed(key, arg)}');
+		expect(page.match(/scanBanners\.dismiss\(key, arg\)/g)).toHaveLength(2);
+		expect(page).toContain('scanBanners.isDismissed(notice.key, notice.arg)) return null;');
 	});
-	it('resets on an arrival (an upload or a re-read), a clear, and a song switch', () => {
-		expect(page.match(/scanBanners\.reset\(\)/g)).toHaveLength(3);
-		expect(page).toMatch(/noLyricsKey = notice\?\.key \?\? 'upload\.banner\.noLyrics'; scanBanners\.reset\(\);/);
+	/* Which arrivals reset them is `score-arrival.test.ts`'s. */
+	it('resets them where the arrival asks', () => {
+		expect(page).toContain('resetNotices: () => scanBanners.reset()');
 	});
 });

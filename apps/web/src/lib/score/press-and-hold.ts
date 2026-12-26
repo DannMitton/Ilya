@@ -1,32 +1,13 @@
 /**
- * press-and-hold.ts — the Correction Station's press-and-hold repeat.
+ * The Corrections panel's press-and-hold repeat. Holding a stepper arrow or a pitch verb repeats it, and nothing else takes a
+ * hold: on the page and in the Loupe the platform uses a long press for text selection and context menus. Each caller holds
+ * its own timers.
  *
- * MOVED OUT OF `+page.svelte` by the audit's phase 4, slice 2, 2026-09-27
- * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`,
- * `code-audit-correction-station-map_r1_2026-09-27.md` §4). A move, not a
- * change: the two delays, the three ending events, the disabled guard, and
- * the order of every call are the ones the page held at `eab54f9`
- * (`+page.svelte:1196-1240`).
+ * The first fire is the click's. The hold repeats only after 400 ms, so a tap is never a tap plus a repeat; 110 ms between
+ * repeats is about nine a second, which walks a line at reading speed.
  *
- * A PLAIN MODULE, NOT A `.svelte.ts` ONE. The timers are not state anything
- * renders, so nothing here needs a rune, and the page keeps no `$state` for
- * it. A factory rather than module-level `let`s, so each page (and each test)
- * holds its own timers.
- *
- * ── PRESS AND HOLD REPEATS (N.92 slice 3) ───────────────────────────────
- * From the ruled gesture table: holding a stepper arrow or a pitch verb
- * repeats it while held, and NOTHING ELSE takes a hold. The table reserves
- * press-and-hold on the page and on the loupe deliberately, because the
- * platform trains it for text selection and for context menus.
- *
- * THE FIRST FIRE IS THE CLICK'S, not the hold's. The hold starts repeating
- * only after 400 ms, so an ordinary tap is a tap and never a tap plus a
- * repeat. 110 ms between repeats is about nine a second, which walks a
- * line at reading speed without outrunning the eye.
- *
- * IT ENDS ON ANYTHING. `pointerup`, `pointercancel`, and `pointerleave`
- * all stop it, because a repeat that outlives the finger is the worst
- * failure this can have: it would run to the end of the part.
+ * `pointerup`, `pointercancel`, and `pointerleave` all end it: a repeat that outlived the finger would run to the end of the
+ * part.
  */
 
 export const HOLD_DELAY = 400;

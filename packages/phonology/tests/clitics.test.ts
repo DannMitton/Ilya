@@ -8,6 +8,8 @@
  * @module @ilya/phonology
  */
 
+import { CLITIC_GLOSSES } from '@ilya/dictionary';
+import { CLITIC_DATA } from '../src/clitic-data';
 import { describe, it, expect } from 'vitest';
 import { resolveCliticChain } from '../src/clitics';
 import type { ChainWord } from '../src/clitics';
@@ -135,5 +137,11 @@ describe('resolveCliticChain', () => {
       expect(result.hostIndex).toBe(6);
       expect(result.position).toEqual({ type: 'pretonic' });
     });
+  });
+});
+
+describe('the two tables of clitics', () => {
+  it('list the same words: every sound here has its short meaning in the dictionary, and the reverse', () => {
+    expect([...CLITIC_DATA.keys()]).toEqual([...CLITIC_GLOSSES.keys()]);
   });
 });

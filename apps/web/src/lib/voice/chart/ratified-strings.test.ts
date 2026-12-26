@@ -1,6 +1,6 @@
 /**
  * ratified-strings.test.ts: the calibration screen's, the sheet's, and the wizard's voice type line's strings, ratified by Dann 2026-11-13 (`OPEN.md` section N.199: 01:05, 10:30 to
- * 10:50, 11:35, 11:52, 12:01; `sheet.legend.zones` superseded at 15:41), pinned character for character in both languages, as `insights/ratified-lines.test.ts` pins its own. The French has U+2019
+ * 10:50, 11:35, 11:52, 12:01; `sheet.legend.zones` superseded at 15:41), pinned character for character in both languages, as `approval/ratified-lines.test.ts` pins its own. The French has U+2019
  * apostrophes and U+00A0 before « : ». These are literals, not read from `i18n.ts`, so a change to a ratified line fails here and is a decision, not
  * an accident; ratification is approval at that moment, never fossilization (`CONTRACT.md` section 1, 11a), and the desk changes the text and its pin
  * together. The English changed after brief r5 in `OPEN.md` only: `capture.hide` and `capture.hidden` say "the readout"; `sheet.legend.hull` says
@@ -34,7 +34,7 @@ const RATIFIED: Array<[string, string, string]> = [
 	['capture.start', 'Start {v}', 'Commencer {v}'],
 	['capture.retake', 'Re-take {v}', 'Reprendre {v}'],
 	['capture.inProgress', '{v} in progress', '{v} en cours'],
-	['capture.done', 'Done', 'Terminé'], // UNUSED since N.203 lane 59 Step 2, kept
+	['capture.done', 'Done', 'Terminé'], // UNUSED, kept
 	['capture.seeSpace', 'See your vowel space', 'Voir votre espace vocalique'],
 	['capture.part.breathe', 'Breathe', 'Respiration'],
 	['capture.part.sing', 'Sing', 'Chant'],
@@ -78,7 +78,7 @@ const RATIFIED: Array<[string, string, string]> = [
 ];
 
 /**
- * THE DRAFT BLOCK (lane 106; brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6). No draft sits in `RATIFIED`. Every key the brief names
+ * THE DRAFT BLOCK. No draft sits in `RATIFIED`. Every key the brief names
  * that this file pinned as ratified moved here, with the new keys and the cue lines the brief changes. The English of the first seven is RULED by Dann
  * 2026-12-04 (19:23 to 19:39, the brief quotes each); their French is the desk's DRAFT, NOT RULED, until his French sitting, used here verbatim. The
  * last three keep the text they had: `sheet.provenance.undeclared` and `capture.hint.placed.untyped` are retired where no zone is drawn and still read
@@ -130,7 +130,7 @@ describe('the ratified calibration and sheet strings', () => {
 		expect(t('pacifier.pause', 'en')).toBe('Stop. Maintain that shape, silently.');
 		expect(t('pacifier.pause', 'fr')).toBe('Arrêtez. Gardez cette forme, en silence.');
 		// N.203 sheet line 16 and the words supplement's item 8, RATIFIED 2026-11-16. The keys are `pacifier.`, so they are pinned here, not in the list.
-		// `pacifier.singFirst` moved to the DRAFT block (lane 106).
+		// `pacifier.singFirst` moved to the DRAFT block.
 		expect(t('pacifier.nowSustain', 'en')).toBe('Now sustain. Ilya is measuring.');
 		expect(t('pacifier.nowSustain', 'fr')).toBe('Soutenez maintenant. Ilya mesure.');
 	});
@@ -199,7 +199,7 @@ describe('the DRAFT block (lane 106): both languages ruled', () => {
 
 
 /**
- * THE MICROPHONE LINE (lane 117; brief `brief-code-microphone-step_r2_2026-12-08.md` step 2). The English is RULED by Dann (2026-12-08 21:24 Toronto, in his
+ * THE MICROPHONE LINE. The English is RULED by Dann (2026-12-08 21:24 Toronto, in his
  * words); the French, the desk's draft, is RULED by Dann (2026-12-08 21:28 Toronto). Pinned in a block of its own, as the zone note is.
  */
 const MIC_BEFORE: [string, string, string] = [

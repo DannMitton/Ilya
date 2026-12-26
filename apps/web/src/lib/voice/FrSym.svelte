@@ -27,7 +27,7 @@
 	}
 	.fr-sym sub {
 		font-style: normal;
-		font-size: 0.78em;
+		font-size: 0.78em; /* type: a subscript sits by its symbol */
 		line-height: 1;
 	}
 </style>

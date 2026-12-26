@@ -5,7 +5,7 @@
  * `analyzeScore` reads one minimal shape, `VoiceProfileSnapshot`
  * (analysis-types.ts): per-vowel fR1, plus an OPTIONAL singer range,
  * tessitura, and passaggio. The app stores those across two places: measured
- * resonances in `VoiceProfile.calibratedFormants` (engine/types.ts) and the
+ * resonances in `StoredVoice.formants` (`voice/profileStore.ts`) and the
  * typed edges in `VoiceCharacteristics`, every field of which is optional
  * because the wizard's Voice characteristics phase is skippable (§A.31).
  * This adapter is the one seam that reconciles the two.
@@ -32,7 +32,6 @@
  */
 
 import type { IntakeAnswers, VoiceProfileSnapshot } from '@ilya/score-parser';
-import { t, type Language } from '$lib/i18n';
 import type { CalibratedFormant, VoiceCharacteristics, Vowel } from '$lib/voice/engine/types';
 import { resolveVowelValues } from '$lib/voice/engine/resolve-values';
 import type { StandInReport } from '$lib/voice/engine/stand-ins';
@@ -106,8 +105,7 @@ export function completenessOf(s: VoiceProfileSnapshot): AnalysisCompleteness {
  *
  * @param sampled the active voice's direct-sample formants (captured or
  *   provisional); a reading with no usable f1 contributes no fR1, and one the
- *   plausibility guard judged implausible counts as a kept one does (lane 66,
- *   Step 5; it replaces §B.4's exclusion). A derivable vowel absent
+ *   plausibility guard judged implausible counts as a kept one does (it replaces §B.4's exclusion). A derivable vowel absent
  *   from this map is derived from its anchors here, per snapshot and never
  *   stored (N.109).
  * @param characteristics the typed range/tessitura/passaggio, or undefined
@@ -172,27 +170,4 @@ export function buildVoiceProfileSnapshot(
 		completeness: completenessOf(snapshot),
 		generic,
 	};
-}
-
-/**
- * The broad-analysis legend text (§B.5): the print-native disclosure shown
- * in the Markup page footer when acoustic marks render but a characteristics
- * dimension was left blank. Composed from localized parts so EN and FR share
- * one structure; the two-item join is language-specific (EN "and", FR "ni",
- * the idiomatic "sans X ni Y"). Returns '' when nothing is broad, so an empty
- * result reads as "no legend".
- *
- * QUEUE row 166: `placeholders` is `AdaptedProfile.generic`. The note's closing
- * sentence says the forecast reflects the singer's measured resonances, which a
- * placeholder voice has none of, so that voice gets the note without it
- * (`analysis.broad.body.generic`, RATIFIED by Dann 2026-11-10).
- */
-export function composeBroadNote(c: AnalysisCompleteness, language: Language, placeholders = false): string {
-	const items: string[] = [];
-	if (!c.range || !c.tessitura) items.push(t('analysis.broad.itemRange', language));
-	if (!c.passaggio) items.push(t('analysis.broad.itemPassaggio', language));
-	if (items.length === 0) return '';
-	const list =
-		items.length === 2 ? `${items[0]} ${t('analysis.broad.join', language)} ${items[1]}` : items[0];
-	return t(placeholders ? 'analysis.broad.body.generic' : 'analysis.broad.body', language).replace('{items}', list);
 }

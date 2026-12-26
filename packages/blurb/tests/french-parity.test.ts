@@ -22,6 +22,21 @@ function pairs(o: unknown, path = ''): [string, Pair][] {
 	return Object.entries(rec).flatMap(([k, v]) => pairs(v, `${path}/${k}`));
 }
 
+/**
+ * Pairs whose two languages have a different number of sentences on purpose, each read side by side. An entry that matches no difference
+ * fails, so the list cannot go stale. Before adding one, check that neither language says less.
+ */
+const SPLIT = 'the French makes two sentences where the English has a semicolon; both say the same things (read 2026-12-24)';
+const SENTENCES_DIFFER: Record<string, string> = {
+	'/identities/ж': SPLIT, '/identities/ц': SPLIT, '/identities/ч': SPLIT, '/identities/ш': SPLIT, '/identities/щ': SPLIT,
+};
+
+/** How many sentences a template has. What stands inside brackets or guillemets, and the points of "p." and "e.g.", end none. */
+function sentences(template: string): number {
+	const plain = template.replace(/⟨[^⟩]*⟩|\[[^\]]*\]|\{\w+\}|«[^»]*»/g, 'X').replace(/\b(p|pp|cf|ex|e\.g|i\.e|etc|vs)\./g, 'X');
+	return plain.split(/[.!?…]+(?=\s|$)/).filter((x) => x.trim()).length;
+}
+
 const PLACEHOLDER = /\{\w+\}/g;
 const all = pairs(data).filter(([path]) => path !== '/citation_style');
 
@@ -32,12 +47,12 @@ describe('the word explanations in French', () => {
 		// (soft:* and hard:л) = 181. Row 157 adds 12: retained-voicing for б, в, г, д, ж, з, a process and an implication each.
 		// Step 10 adds 1: lexical-gk:г, a process (the г of мягк-, лёгк-, легк- is [x]).
 		// Rhyme lane 49, step 4 adds 2: velar-adjectival:и and velar-adjectival-rhyme:и, a process each.
-		// Lane 157 adds 8: the notes for Grayson's common exceptions (p. 288: ангел's н, ага's г, сейчас's с, е, and й, танцевать's е)
+		// The notes for Grayson's common exceptions (p. 288: ангел's н, ага's г, сейчас's с, е, and й, танцевать's е)
 		// and the чн and чт notes moved out of composer.ts (pp. 239, 240), a process each. Lane 157 part 3 adds 9: a doubled letter read as
 		// one consonant (geminate-single: русский's сс moved out of composer.ts, p. 233; рр, вв, бб, кк, лл, мм, пп, фф, pp. 228-231).
 		// Part 5 adds 3: Appendix F's loanwords (p. 344): loanword-hard, loanword (the vowel), geminate-single:loanword.
-		// Lane 159 adds 2: cross-word-hard:и, a process and an implication (Grayson pp. 38, 102-103, 131, 254-255).
-		// Lane 166 adds 1: word-final, a process (the word boundary stops softening, Grayson p. 206, boundary 5).
+		// Cross-word-hard:и, a process and an implication (Grayson pp. 38, 102-103, 131, 254-255).
+		// Word-final, a process (the word boundary stops softening, Grayson p. 206, boundary 5).
 		// Lane 166 adds 1 (hard-set-vowel, a process) and removes 2 (the pretonic:а and post-stress-immediate:а implications).
 		// Then 5 more: hard-sign and hard-sign-prefix (the ⟨ъ⟩ cell), and stressed-interpalatal for а, я, and и.
 		// Lane 169 adds 9 processes and removes 1 (Grayson rulings, 2026-12-18): regressive-full-cluster, blocked-labial, and blocked-velar
@@ -63,6 +78,12 @@ describe('the word explanations in French', () => {
 			return en.size !== fr.size || [...en].some((x) => !fr.has(x)) || p.fr?.citation !== p.en.citation;
 		});
 		expect(wrong.map(([path]) => path)).toEqual([]);
+	});
+
+	// Dann, 2026-11-25 18:04 (QUEUE row 216): one language had quietly said less than the other, and placeholders and citations matched.
+	it('says as much in one language as in the other, by its count of sentences', () => {
+		const differ = all.filter(([, p]) => sentences(p.en.template) !== sentences(p.fr?.template ?? '')).map(([path]) => path);
+		expect(differ.sort()).toEqual(Object.keys(SENTENCES_DIFFER).sort());
 	});
 
 	it('uses no em dash, per the house style', () => {

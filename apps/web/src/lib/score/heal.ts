@@ -1,60 +1,32 @@
 /**
- * N.160 step 2, THE DRY RUN OF THE HEAL. It works out, for every seat on the
- * score, how the heal would find the seat's word in the poem the singer has
- * now, and it WRITES NOTHING.
+ * The heal: find again, in the poem the singer has now, the word that each seat on the score was made from. `planHeal` works it out and writes
+ * nothing; `applyHeal`, at the foot of the file, writes it.
  *
- * WHY IT EXISTS. A seat remembers its word by address, `(line, word)`, and an
- * address dies when the poem is re-laid out while no diff is watching (a
- * Clear and a paste, a reload inside the typing pause, an edit during the
- * dictionary load: `memo-n160b-the-approach_r1_2026-09-21.md` s0). Such a
- * seat keeps the text it was placed with, and the Notation switches never
- * reach it. Step 3 heals those seats in place, once. This step computes the
- * same answer read-only and logs it, so the only copy of the fault is never
- * written to blind (`memo-n160b` s2, step 2).
+ * A seat remembers its word by its address, `(line, word)`. The address goes wrong when the poem is laid out again with nothing watching: a Clear and a
+ * paste, or a reload in the middle of typing. Such a seat keeps its old text, and the Notation switches never reach it.
  *
- * THE RULES ARE N.160's, and none is new here
- * (`memo-n160-the-work-and-its-views_r1_2026-09-21.md` s4.1):
+ * The rules, in order:
  *
- * 1. THE ADDRESS FIRST. A seat whose `(line, word, slot)` still holds a slot
- *    of the same word is fixed as it stands. This is `drawPairings`' own test,
- *    so the count equals N.159's "drawn live".
- * 2. THE ANCHOR. The word's letters (`SlotOrigin.word`) plus the syllable's
- *    ordinal (`slotIndex`). Letters are compared with case and ё folded, as
- *    the gloss guard folds them (`+page.svelte`, `glossAnchorForm`).
- * 3. ORDER IS THE TIEBREAK. The seated words, in the order the notes sing
- *    them, are aligned against the poem's words by a longest common
- *    subsequence, `diffWordGrid`'s algorithm (`text-diff.ts`). Each run of
- *    unfixed seats is aligned only against the words strictly between the
- *    fixed seats on either side of it, so a fixed seat bounds the search.
- *    That is what sends the second «тень» of the music to the second «тень»
- *    of the poem.
- * 4. THE JOINED-RUN RULE. One old word may match a run of two or more
- *    adjacent words of the poem whose letters join to the same thing:
- *    «непроглядная» against «не» + «проглядная». Its syllables map across by
- *    ordinal over the run's slots, because they are the same letters.
- * 5. THE GUARD, DESK DEFAULT of N.160 s4.1. A match is accepted only when it
- *    sits in a run of two or more matched words, or between two seats that
- *    are already fixed. Otherwise it is REJECTED, and the seat keeps what it
- *    shows now.
+ * 1. The address. A seat whose `(line, word, slot)` still holds a slot of the same word is fixed as it stands, by `drawPairings`' own test.
+ * 2. The anchor. Otherwise the word's letters (`SlotOrigin.word`), with case and ё folded, and the syllable's place in the word (`slotIndex`).
+ * 3. Order. The seated words, in the order the notes sing them, are aligned with the poem's words by a longest common subsequence. Each run of seats
+ *    that are not fixed is aligned only against the words between the fixed seats around it. So the second «тень» of the music finds the second
+ *    «тень» of the poem.
+ * 4. Joined words. One old word may match two or more neighbours that together spell it: «непроглядная» against «не» + «проглядная».
+ * 5. The guard. A match is accepted only in a run of two or more matched words, or between two fixed seats. Otherwise it is rejected.
  *
- * HOW THIS FILE READS THE GUARD, DESK DEFAULT 2026-09-21, reversible:
- * - A "run" is consecutive seated words, in note order, whose matches are
- *   consecutive words of the poem. A fixed seat counts as a matched word, so
- *   a match right beside a fixed seat is in a run of two.
- * - "Between two fixed seats" means the match is the ONLY unfixed seated
- *   word between two fixed ones, and it lands between their words. A wider
- *   reading would accept any match in a bounded window, which is no guard.
- * - Adjacency counts words that own a note (a Cyrillic vowel). A vowelless
- *   clitic owns none, so it never breaks a run.
+ * How the guard is read:
+ * - A run is seated words that follow one another in the music and whose matches follow one another in the poem. A fixed seat counts as matched.
+ * - "Between two fixed seats" means that the match is the only seat not fixed between them, and that it lands between their words.
+ * - Only words with a vowel count as neighbours. A vowelless clitic owns no note, so it never breaks a run.
  *
- * THE SAFETY RULE governs every outcome (`OPEN.md` s N.160): a seat the heal
- * cannot find keeps what it shows now, and it is counted. Nothing here can
- * erase anything, because nothing here writes: the map and the lines are read
- * and never mutated.
+ * A seat that the heal cannot find keeps what it shows now, and is counted. Nothing is ever erased.
  */
 
+import { wordKey } from '$lib/text-diff';
+import { glossAnchorForm } from '$lib/text/gloss-survival';
 import type { LineData } from '$lib/types';
-import { buildSlotQueue, type PairingMap, type Slot } from './pairings';
+import { buildSlotQueue, pairingFromSlot, slotKey, type PairingMap, type Slot } from './pairings';
 
 /** The five outcomes. Every seated note lands in exactly one. */
 export type HealKind = 'address' | 'anchor' | 'joined' | 'rejected' | 'unfound';
@@ -104,11 +76,6 @@ export interface HealPlan {
 	cases: HealCase[];
 }
 
-/** Case and ё folded, as `glossAnchorForm` folds them. */
-export function foldLetters(word: string): string {
-	return word.toLowerCase().replace(/ё/g, 'е');
-}
-
 /** A word of the current poem that owns at least one note. */
 interface OwnerWord {
 	line: number;
@@ -155,8 +122,8 @@ export function planHeal(
 	const ownerAt = new Map<string, number>();
 	for (const s of queue) {
 		const o = s.origin;
-		bySlot.set(`${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`, s);
-		const key = `${o.lineIndex}-${o.wordIndex}`;
+		bySlot.set(slotKey(o), s);
+		const key = wordKey(o.lineIndex, o.wordIndex);
 		let at = ownerAt.get(key);
 		if (at === undefined) {
 			at = owners.length;
@@ -164,7 +131,7 @@ export function planHeal(
 			owners.push({
 				line: o.lineIndex,
 				word: o.wordIndex,
-				letters: foldLetters(o.word),
+				letters: glossAnchorForm(o.word),
 				slots: [],
 			});
 		}
@@ -187,7 +154,7 @@ export function planHeal(
 			from: { line: o.lineIndex, word: o.wordIndex, slot: o.slotIndex },
 			kind: 'unfound',
 		};
-		const slot = bySlot.get(`${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`);
+		const slot = bySlot.get(slotKey(o));
 		if (slot !== undefined && o.word !== undefined && slot.origin.word === o.word) {
 			c.kind = 'address';
 			c.to = { ...c.from };
@@ -211,7 +178,7 @@ export function planHeal(
 			continue;
 		}
 		const fixedAt =
-			c.kind === 'address' ? (ownerAt.get(`${c.from.line}-${c.from.word}`) ?? null) : null;
+			c.kind === 'address' ? (ownerAt.get(wordKey(c.from.line, c.from.word)) ?? null) : null;
 		const last = seatedWords[seatedWords.length - 1];
 		const head = last?.cases[0];
 		if (
@@ -228,7 +195,7 @@ export function planHeal(
 		}
 		seatedWords.push({
 			cases: [c],
-			letters: foldLetters(c.word ?? ''),
+			letters: glossAnchorForm(c.word ?? ''),
 			fixedAt,
 			match: null,
 		});
@@ -250,7 +217,7 @@ export function planHeal(
 		if (after - before > 1 && run.length > 0) {
 			const window = owners.slice(before + 1, after);
 			if (run.length * window.length <= ALIGN_CELLS) {
-				for (const [w, m] of align(run, window)) {
+				for (const [w, m] of matchInOrder(run, window)) {
 					w.match = { start: before + 1 + m.start, end: before + 1 + m.end, via: m.via };
 				}
 			}
@@ -341,7 +308,7 @@ function soleBetweenFixed(words: readonly SeatedWord[], i: number): boolean {
  *
  * A whole-word match is preferred over a join where both score the same.
  */
-function align(
+function matchInOrder(
 	olds: readonly SeatedWord[],
 	cur: readonly OwnerWord[],
 ): Map<SeatedWord, { start: number; end: number; via: 'anchor' | 'joined' }> {
@@ -403,14 +370,14 @@ function align(
 /* ── The log ─────────────────────────────────────────────────────── */
 
 /** The console prefix the desk searches for. */
-export const DRY_RUN_PREFIX = '[Ilya] N.160 dry run';
+const DRY_RUN_PREFIX = '[Ilya] N.160 dry run';
 
 function address(a: HealAddress): string {
 	return `${a.line}-${a.word}.${a.slot}`;
 }
 
 /** One seat, as the log prints it. */
-export function describeCase(c: HealCase): string {
+function describeCase(c: HealCase): string {
 	const note = c.note === null ? 'no note' : `note ${c.note}`;
 	let s = `${note} ${c.eventId} «${c.syllable}» of «${c.word ?? '?'}» ${address(c.from)}`;
 	if (c.kind !== 'address' && c.to) s += ` -> ${address(c.to)}`;
@@ -438,7 +405,7 @@ export function dryRunLog(plan: HealPlan): string[] {
 	return lines;
 }
 
-/* ── N.160 step 3, the write ─────────────────────────────────────── */
+/* ── The write ─────────────────────────────────────────────────────── */
 
 /**
  * The heal's write: every `anchor` and `joined` seat takes the slot the plan
@@ -457,29 +424,23 @@ export function applyHeal(
 ): { map: PairingMap; wrote: HealCase[] } {
 	const bySlot = new Map<string, Slot>();
 	for (const s of buildSlotQueue(lines)) {
-		bySlot.set(`${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`, s);
+		bySlot.set(slotKey(s.origin), s);
 	}
 	const wrote: HealCase[] = [];
 	let next: PairingMap | null = null;
 	for (const c of plan.cases) {
 		if ((c.kind !== 'anchor' && c.kind !== 'joined') || !c.to) continue;
-		const slot = bySlot.get(`${c.to.line}-${c.to.word}-${c.to.slot}`);
+		const slot = bySlot.get(slotKey({ lineIndex: c.to.line, wordIndex: c.to.word, slotIndex: c.to.slot }));
 		if (slot === undefined || map[c.eventId]?.kind !== 'syllable') continue;
 		next ??= { ...map };
-		next[c.eventId] = {
-			kind: 'syllable',
-			cyrillic: slot.cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		};
+		next[c.eventId] = pairingFromSlot(slot);
 		wrote.push(c);
 	}
 	return { map: next ?? map, wrote };
 }
 
 /** The console prefix of the heal's own record of what it wrote. */
-export const HEAL_PREFIX = '[Ilya] N.160 heal';
+const HEAL_PREFIX = '[Ilya] N.160 heal';
 
 /**
  * What the heal wrote, per song, in the dry run's format. Printed only when

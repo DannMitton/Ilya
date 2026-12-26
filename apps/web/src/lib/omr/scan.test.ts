@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { failKey, readScanAsScore, SIGNS_UNDRAWN, type ScanHooks } from './scan';
 import type { OmrReadResult } from './homr-reader';
 
-// Lane 180: the light staff check, stubbed. `staves.found` is what it says of the picture.
+// The light staff check, stubbed. `staves.found` is what it says of the picture.
 const staves = vi.hoisted(() => ({ found: false }));
 vi.mock('$lib/reader/page-image', () => ({ toGreyscalePng: async () => new ArrayBuffer(8) }));
 vi.mock('$lib/reader/staff-detect', () => ({ hasStaves: async () => staves.found }));
@@ -21,7 +21,7 @@ function hooks() {
 			calls.push('ingest');
 			ingested.push(f);
 		},
-		poem: async () => void calls.push('poem'),
+		poem: async (down) => void calls.push(down ? 'poem, reader down' : 'poem'),
 		fail: () => void calls.push('fail'),
 		readerDown: () => void calls.push('readerDown'),
 	};
@@ -125,7 +125,7 @@ describe('readScanAsScore', () => {
 		for (const error of ['not_music', 'engine_missing', 'start_failed', 'engine_failed', 'bad_input']) {
 			const { h, calls } = hooks();
 			await readScanAsScore(photo, 'image', h, async () => ({ ok: false, error, log: 'TypeError: Failed to fetch' }) as OmrReadResult);
-			expect(calls).toEqual(['busy upload.status.preparingReader', 'poem']);
+			expect(calls).toEqual(['busy upload.status.preparingReader', error === 'not_music' || error === 'bad_input' ? 'poem' : 'poem, reader down']);
 		}
 	});
 
@@ -184,5 +184,29 @@ describe('the wait drawn on the Paper', () => {
 			await readScanAsScore(scan, 'pdf', h, async () => ({ ok: false, error, log: '' }) as OmrReadResult, wait);
 			expect(log).toEqual(['begin', 'cancel']);
 		}
+	});
+});
+
+describe('the poem printed in a score (row 112)', () => {
+	const images = [new Blob(['1'])];
+	const read = async () => ({ ok: true as const, musicXml: '<score-partwise/>', pagesRead: 1, pages: 1, backend: 'wasm', durationMs: 1, pageStaves: [null], images });
+	const known = async () => () => true;
+
+	it('is looked for on the pages that were read, and handed over with the song', async () => {
+		vi.spyOn(console, 'info').mockImplementation(() => {});
+		const { h } = hooks();
+		const ingest = vi.fn(async () => {});
+		const find = vi.fn(async () => 'Мой гений');
+		await readScanAsScore(scan, 'pdf', { ...h, ingest, knownWord: known }, read, undefined, find);
+		expect(find).toHaveBeenCalledWith(images, [null], known);
+		expect(ingest).toHaveBeenCalledWith(expect.anything(), expect.anything(), 'Мой гений');
+	});
+
+	it('is not looked for where a stored scan is read again', async () => {
+		vi.spyOn(console, 'info').mockImplementation(() => {});
+		const { h } = hooks();
+		const find = vi.fn(async () => 'Мой гений');
+		await readScanAsScore(scan, 'pdf', h, read, undefined, find);
+		expect(find).not.toHaveBeenCalled();
 	});
 });

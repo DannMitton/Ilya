@@ -1,19 +1,19 @@
 /**
- * LANE 78: THE BLANK STATES OF TEXT, MELODY, AND INSIGHTS (brief `docs/sessions/brief-code-lane78-blank-states_r3_2026-11-21.md`, step 6).
+ * The blank states of TEXT, MELODY, and INSIGHTS. The browser tests draw the pages (`e2e/core-loop.test.ts`, `e2e/singer-paths.test.ts`,
+ * `e2e/insights-no-score.test.ts`, `e2e/insights-links.test.ts`); this file holds the strings (`docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`),
+ * the one component every page draws, and the rules that live in source.
  *
- * The words are `docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`, with its correction block of 2026-11-20. The pages themselves are drawn in the
- * browser (`e2e/core-loop.test.ts`, `e2e/singer-paths.test.ts`, `e2e/insights-no-score.test.ts`, `e2e/insights-links.test.ts`); what this file pins is what a
- * vitest can reach: the strings, the one component every page draws, what no longer exists, and the rules that live in source.
- *
- * LANE 79 (QUEUE row 201): the window the three squircles sit in is ONE frame, `blankFrame` in `page-config.ts`, computed once in each pane and
- * handed to the component whole. SECOND ADDENDUM (Dann 22:55): the squircle's top edge is `BLANK_ANCHOR` below the title rule, not its centre between the rules. The pins
- * below fail if any one of the three goes back to computing its own window, or to centring.
+ * All three squircles sit in one frame, `blankFrame` in `page-config.ts`, computed once in each pane and handed to the component whole. The top edge is
+ * `BLANK_ANCHOR` below the title rule. A page that computes its own window, or centres, fails here.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { stringKeys, t } from '$lib/i18n';
-import { BLANK_ANCHOR, HEADER_GAP, MARGINS, blankFrame, pageFrame } from '$lib/page-config';
+import { type BlankFrame, BLANK_ANCHOR, HEADER_GAP, MARGINS, blankFrame, pageFrame } from '$lib/page-config';
+import type { EmptyTextNotice } from '$lib/one-action';
+import { firstTextPage } from './draw-page.support';
+import { sourceFiles, withoutComments } from '../../source-files.support';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const SRC = 'src';
@@ -66,15 +66,7 @@ describe('what the lane retires is gone, and nothing reads it', () => {
 		expect(keys.has('profile.emptyStateAria')).toBe(true); // the article's label stays
 	});
 	it('is read by no source file in the app, in code or in a comment that cites the key', () => {
-		const files: string[] = [];
-		const walk = (d: string) => {
-			for (const n of readdirSync(d)) {
-				const p = join(d, n);
-				if (statSync(p).isDirectory()) walk(p);
-				else if (/\.(ts|svelte)$/.test(n) && !/\.test\.ts$/.test(n) && n !== 'i18n.ts') files.push(p);
-			}
-		};
-		walk(SRC);
+		const files = sourceFiles().filter((f) => !f.endsWith('/i18n.ts'));
 		const hits = files.flatMap((f) => RETIRED.filter((k) => new RegExp(`['"\`]${k.replace(/\./g, '\\.')}['"\`]`).test(read(f))).map((k) => `${f}: ${k}`));
 		expect(hits).toEqual([]);
 	});
@@ -97,7 +89,7 @@ describe('no directional word in any string the three blank pages draw', () => {
 });
 
 describe('one component, drawn once by each of the three pages', () => {
-	const pages = { TEXT: 'src/lib/components/Paper/TitlePage.svelte', MELODY: 'src/lib/melody/MarkupPane.svelte', INSIGHTS: 'src/lib/insights/InsightsPane.svelte' };
+	const pages = { TEXT: 'src/lib/components/Paper/TitlePage.svelte', MELODY: 'src/lib/melody/MelodyPane.svelte', INSIGHTS: 'src/lib/insights/InsightsPane.svelte' };
 	for (const [name, file] of Object.entries(pages)) {
 		it(`${name} draws one BlankState`, () => {
 			expect(read(file).match(/<BlankState\b/g)).toHaveLength(1);
@@ -115,11 +107,11 @@ describe('one component, drawn once by each of the three pages', () => {
 		expect(b).toMatch(/\.blank-window\s*\{[^}]*flex-direction: column/);
 	});
 	it('MELODY\u2019s first-page window is the shared frame\u2019s: its own 18 is gone (lane 80) and the blank state does not read the score\u2019s window edges', () => {
-		const m = read('src/lib/melody/MarkupPane.svelte');
+		const m = read('src/lib/melody/MelodyPane.svelte');
 		expect(m).not.toContain('TITLE_HEADER_GAP');
 		expect(m).toContain('const firstFrame = $derived(pageFrame(headerHeight, footerReserve));');
 		expect(m).toContain('const page1WindowHeight = $derived(dims.height - contentTop - contentBottom);');
-		expect(tagOf(m)).not.toMatch(/contentTop|contentBottom/); // lane 79: the blank state reads neither of the score's window edges
+		expect(tagOf(m)).not.toMatch(/contentTop|contentBottom/); // The blank state reads neither of the score's window edges
 	});
 	it('the squircle\u2019s window is one frame: each page passes it whole and computes no window of its own (lane 79)', () => {
 		for (const [name, file] of Object.entries(pages)) {
@@ -142,10 +134,9 @@ describe('one component, drawn once by each of the three pages', () => {
 		expect(paper).toContain('const contentBottom = $derived(frameOf(0).bottom);');
 	});
 	it('none of the retired window constants appears in any page component (lane 80, gate 4 pins by name)', () => {
-		const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '');
-		const files = ['Paper', 'TitlePage', 'SubsequentPage', 'TitleHeader', 'RunningHeader', 'PageFooter', 'BlankState'].map((n) => `src/lib/components/Paper/${n}.svelte`).concat(['src/lib/melody/MarkupPane.svelte', 'src/lib/melody/NotesColumn.svelte', 'src/lib/insights/InsightsPane.svelte']);
+		const files = ['Paper', 'TitlePage', 'SubsequentPage', 'TitleHeader', 'RunningHeader', 'PageFooter', 'BlankState'].map((n) => `src/lib/components/Paper/${n}.svelte`).concat(['src/lib/melody/MelodyPane.svelte', 'src/lib/melody/NotesColumn.svelte', 'src/lib/insights/InsightsPane.svelte']);
 		for (const file of files) {
-			const src = strip(read(file));
+			const src = withoutComments(read(file));
 			for (const gone of ['TITLE_HEADER_GAP', 'CLEAR', 'HEADER_HEIGHTS.', 'FOOTER_MAX_HEIGHT', 'left: 96px', 'right: 96px', 'top: 48px', 'bottom: 48px']) expect(src, `${file} ${gone}`).not.toContain(gone);
 			expect(src, `${file} GAP +`).not.toMatch(/(?<![A-Z_])GAP \+/); // the retired 8 px `GAP`, not `LEGEND_GAP`
 		}
@@ -172,26 +163,17 @@ describe('no blank state prints, and the withheld list still does', () => {
 		// And the pane still hands it to the score pages: lane 78 did not touch what a score-present page shows.
 		// Lane 148 fix 4 (Dann 2026-12-14) replaced INSIGHTS' withheld list with one positive line and a way to VOICE; MELODY keeps its list.
 		expect(read('src/lib/insights/InsightsPane.svelte')).toContain("lines: [T('insights.silence.begins')], action: links?.voice ? { label: T('insights.silence.openVoice'), run: links.voice } : undefined");
-		expect(read('src/lib/melody/MarkupPane.svelte')).toContain('withheld={showWithheld ? withheld : null}');
+		expect(read('src/lib/melody/MelodyPane.svelte')).toContain('withheld={showWithheld ? withheld : null}');
 	});
 });
 
 describe('the VOICE link reveals the band; it does not enter the takeover', () => {
 	const page = read('src/routes/+page.svelte');
-	it('openVoiceBand takes openInput\u2019s path (`openBand`: leaveThen, the phone step, the reveal, the scroll to the head), and is not openVoice', () => {
-		expect(page).toMatch(/const openInput = \(\) => openBand\(BAND_IDS\.input\), openVoiceBand = \(\) => openBand\(BAND_IDS\.scoreMarkup\);/);
-		const fn = page.slice(page.indexOf('function openBand(id: string) {'), page.indexOf('const openInput = () =>'));
-		expect(fn).toContain('leaveThen(() => {');
-		expect(fn).toContain('if (isMobile) drawerRaised = true;');
-		expect(fn).toContain('sections.reveal(id);');
-		expect(fn).toContain('revealTarget = `[data-band-head="${id}"]`;');
-		expect(fn).toContain('revealRequest += 1;');
-		expect(fn).not.toMatch(/enterCalibration|calibrationRequest = \{ phase: kind/);
-	});
+	/* That the link opens the band, and not the recording screen, is `drawer-doors.test.ts`'s. */
 	it('the three pages are handed the links, and the INSIGHTS and MELODY panes pass both on', () => {
-		expect(page).toContain('onopeninput={openInput}');
-		expect(page).toContain('links={{ input: openInput, voice: openVoiceBand }}');
-		expect(page).toContain('input: openInput, voice: openVoiceBand }}');
+		expect(page).toContain('onopeninput={doors.input}');
+		expect(page).toContain('links={{ input: doors.input, voice: doors.voiceBand }}');
+		expect(page).toContain('input: doors.input, voice: doors.voiceBand }}');
 	});
 	it('the id it reveals is the band head\u2019s data-band-head value', () => {
 		expect(read('src/lib/components/Drawer/sections.svelte.ts')).toContain("scoreMarkup: 'scoreMarkup',");
@@ -201,10 +183,16 @@ describe('the VOICE link reveals the band; it does not enter the takeover', () =
 
 describe('TEXT: loading is the dictionary\u2019s word alone, and quiet draws nothing', () => {
 	it('TitlePage draws the blank state for `enter` and `loading`, never for `quiet`, and links INPUT only for `enter`', () => {
-		const s = read('src/lib/components/Paper/TitlePage.svelte');
-		expect(s).toContain("{#if !hasContent && emptyNotice !== 'quiet' && frame}"); // lane 79: and only once the frame exists (both heights measured)
-		expect(s).toContain("paragraphs={emptyNotice === 'loading' ? [t('dict.loading', language)] : emptyNotice === 'notCyrillic' ? [t('paper.notCyrillic', language)] : [t('paper.blank', language), t('paper.blank.ask', language)]}");
-		expect(s).toContain("links={emptyNotice === 'enter' ? { input: onopeninput } : {}}");
+		const page = (emptyNotice: EmptyTextNotice, frame: BlankFrame | null = { top: 1, bottom: 2, left: 3, right: 4 }) => {
+			const drawn = firstTextPage('en', { emptyNotice, frame, onopeninput: () => {} });
+			return { words: drawn, link: /<button/.test(drawn), blank: drawn.includes('data-blank-state') };
+		};
+		expect(page('enter').blank && page('enter').link).toBe(true);
+		expect(page('loading').words).toContain(t('dict.loading', 'en'));
+		expect(page('loading').link).toBe(false);
+		expect(page('notCyrillic').words).toContain(t('paper.notCyrillic', 'en').replace(/\*(.*?)\*/g, '<em>$1</em>'));
+		expect(page('quiet').blank).toBe(false);
+		expect(page('enter', null).blank).toBe(false); // Only once the frame exists (both heights measured)
 	});
 });
 
@@ -230,7 +218,7 @@ describe('blankFrame, the window of a blank page (lane 79, and its second addend
 
 describe('the frame expressions, pinned whole (second addendum, amendment 4)', () => {
 	const paper = read('src/lib/components/Paper/Paper.svelte');
-	const melody = read('src/lib/melody/MarkupPane.svelte');
+	const melody = read('src/lib/melody/MelodyPane.svelte');
 	const insights = read('src/lib/insights/InsightsPane.svelte');
 	it('Paper.svelte passes the one exact expression, guard included', () => {
 		expect(paper).toContain('frame={titleHeader > 0 && footerMeasured > 0 ? blankFrame(titleHeader, footerMeasured) : null}');

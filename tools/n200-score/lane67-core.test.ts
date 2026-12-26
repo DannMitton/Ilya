@@ -1,5 +1,5 @@
 /**
- * Lane 67's measure (`lane67-core.ts`), on small profiles built by hand. Not a gate: this tool's tests live beside it (`vitest.config.ts`).
+ * Lane 67's measure (`lane67-core.ts`), on small profiles built by hand. This tool's tests live beside it (`vitest.config.ts`).
  */
 import { describe, it, expect } from 'vitest';
 import { template } from '$lib/voice/engine/stand-ins';
@@ -46,13 +46,13 @@ describe('the estimates', () => {
 		expect(e.f1).toBeCloseTo(t.f1.ɛ, 6);
 		expect(e.f2).toBeCloseTo(t.f2.ɛ, 6);
 	});
-	it('fit: the tree\'s own resolution. Since lane 67, Step 3, that is the tract scale, so it equals `shape` to the tree\'s rounding (0.1 Hz)', () => {
-		const p = sungFrom('bass', 1, 'u');
-		const a = estimate('fit', p, 'u', 'bass');
-		const b = estimate('shape', p, 'u', 'bass');
-		expect(Math.abs(a.f1 - b.f1)).toBeLessThanOrEqual(0.05 + 1e-9);
-		expect(Math.abs(a.f2 - b.f2)).toBeLessThanOrEqual(0.05 + 1e-9);
+	it('fit: the tree\'s own resolution. Since lane 162 a voice with a core vowel missing takes the declared type\'s values whole, so what was sung does not move it', () => {
+		const sung = estimate('fit', sungFrom('bass', 1.3, 'u'), 'u', 'bass');
+		const nothing = estimate('fit', {}, 'u', 'bass');
+		expect(Number.isFinite(sung.f1) && Number.isFinite(sung.f2)).toBe(true);
+		expect(sung).toEqual(nothing);
 	});
+
 });
 
 describe('the summary statistics', () => {

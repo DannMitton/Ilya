@@ -1,56 +1,22 @@
 /**
- * loupe-panel.svelte.ts — the loupe's two modes and its panel.
+ * The Loupe's two modes and its panel. The Loupe opens on Syllables with the panel shut, and nothing is remembered between openings (Dann
+ * 2026-09-20). The state lives with the page, because `Loupe.svelte` is created and destroyed each time.
  *
- * MOVED OUT OF `+page.svelte` by the calm-loupe brief, slice 1, 2026-09-28
- * (`docs/sessions/brief-code-calm-loupe_r1_2026-09-28.md`). The two fields
- * and the reset are the ones the page held at `9ebfdc0` (`+page.svelte:1356`
- * to `:1387`); `choose` and the two getters are this slice's.
+ * Syllables draws no carets. Corrections draws them and holds the correction cells. The carets and the pill's fill are one condition: that mode is
+ * chosen and its panel is open (`caretsShown`). Two more things follow it, so that nothing changes out of the singer's sight:
  *
- * ── THE STATE ───────────────────────────────────────────────────────────
- * N.147, RULED BY DANN 2026-09-17: the panel's disclosure state lives "for
- * the session only, with no `localStorage` write" and "starts closed". It
- * lives on the page and not in `Loupe.svelte`, because `<Loupe>` is created
- * and destroyed on every raise and dismiss, so a field local to it would
- * reset every time the loupe closed.
- *
- * N.149. THE LOUPE'S TWO MODES. Syllables draws no carets; Corrections draws
- * them and holds the correction cells. RULED 2026-09-20: the loupe OPENS ON
- * SYLLABLES, and nothing remembers the last mode used. The panel resets with
- * the mode (desk, 2026-09-20, N.149 r2 5b): the pill's fill marks an open
- * panel, so a re-raise opens with the panel shut and neither half coloured.
- *
- * ── ONE CONDITION ───────────────────────────────────────────────────────
- * N.149 r2 5c, RULED BY DANN 2026-09-20 11:54: the carets and the pill's fill
- * are one condition, `mode === m && open`. `caretsShown` is that condition,
- * and the calm-loupe brief hangs two more things on it:
- *
- * - THE CURSOR STOPS ONLY WHERE THE SINGER CAN SEE A STOP (desk default,
- *   2026-09-28). With no carets drawn, the arrows move note to note.
- * - THE MUSIC KEYS DO NOTHING IN SYLLABLES MODE (desk default, 2026-09-27):
- *   Up, Down, `+`, `-`, the digits, `.`, and Delete. Left, Right, Escape,
- *   Undo, and Redo work in both. A shut panel counts as Syllables here, as
- *   it does for the carets: the correction cells are not on screen, so a
- *   key that changes the music would change it out of sight. CODE DEFAULT,
- *   put to the desk in the slice report.
+ * - With no carets drawn, the arrows move from note to note and never stop on a gap.
+ * - The keys that change the music work only while the correction cells are on screen: Up, Down, `+`, `-`, the digits, `.`, and Delete. Left,
+ *   Right, Escape, Undo, and Redo always work.
  */
 import type { LoupeMode } from './loupe';
 
 export type { LoupeMode };
 
-/* ── ONE KEY, ONE OWNER (calm-loupe slice 6) ─────────────────────────────
-   FOUND BY THE DESK, 2026-09-28 (`memo-desk-calm-loupe-check_r1_2026-09-28.md`),
-   and it is what Dann saw at 01:23: *"Arrow right exits us out of Corrections
-   and seems to pull up Syllables."* A click on a mode pill left focus on the
-   pill, so ArrowRight reached two handlers: the tablist's roving-tab handler
-   (`handleModeKeydown`, `Loupe.svelte`) switched the tab, and the page's
-   correction keys (`handleCorrectionKey`, `+page.svelte`) moved the cursor.
-   MEASURED by the desk: one press flipped `aria-selected` to Syllables and
-   moved the cursor; the next flipped it back and moved it again.
-
-   DESK DEFAULT, under Dann's delegation of 2026-09-28 01:36, in two halves:
-   a pointer click hands focus back, so the arrows drive the cursor; and a
-   keyboard user who tabs onto the pills keeps the WAI-ARIA tabs pattern,
-   because the page's handler leaves alone any key aimed inside a tablist. */
+/* ── ONE KEY, ONE OWNER ─────────────────────────────────────────────────
+   The mode pills are tabs, whose own arrows switch them, and the page's arrows move the cursor. With focus left on a pill, one press did both.
+   So a pointer's click hands focus back, and the arrows drive the cursor. A keyboard user who tabs onto the pills keeps the arrows of a tab list,
+   because the page's handler leaves alone any key aimed inside one. */
 
 /** The page's correction keys stand down for a key aimed inside any of these. */
 export const KEYS_OWNED_ELSEWHERE = 'input, textarea, select, [contenteditable="true"], [role="tablist"]';
@@ -121,12 +87,8 @@ export class LoupePanel {
 	   they are, as `CorrectionCursor`'s are. */
 
 	/**
-	 * A press on a mode pill. Choosing a mode opens the panel, since a mode
-	 * whose panel is shut is a label with nothing behind it.
-	 *
-	 * A SECOND PRESS ON THE FILLED PILL CLOSES THE PANEL. Dann's proposal,
-	 * 2026-09-27 20:05, adopted by the calm-loupe brief. The mode stays, so
-	 * the chevron reopens the same panel.
+	 * A press on a mode pill. Choosing a mode opens its panel. A second press on the filled pill closes the panel and keeps the mode, so the
+	 * chevron opens the same one again (Dann 2026-09-27).
 	 */
 	choose = (m: LoupeMode): void => {
 		const shown = this.caretsShown;

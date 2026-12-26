@@ -7,12 +7,11 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { MusicXmlScoreParser } from '@ilya/score-parser';
 import type { Measure, NoteBase, ParsedScore, VocalLineEvent } from '@ilya/score-parser';
 import { durationFraction } from './correction';
 import { barsToConfirm } from './bars-to-confirm';
 import { offersForABar } from './offers-for-a-bar';
-import { parseXml } from './ingestion/mini-dom';
+import { parseScoreText } from './ingestion/parse-score.support';
 
 interface Spec {
 	base: NoteBase;
@@ -150,11 +149,7 @@ describe('what Ilya can offer for a bar to confirm', () => {
 		const note = (type: string, d: number, grace = false) =>
 			`<note>${grace ? '<grace/>' : ''}<pitch><step>G</step><octave>3</octave></pitch>${grace ? '' : `<duration>${d}</duration>`}<type>${type}</type></note>`;
 		const xml = `<?xml version="1.0"?><score-partwise version="3.1"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>8</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${note('quarter', 8)}${note('quarter', 8)}${note('quarter', 8)}${note('eighth', 0, true)}${note('32nd', 1)}</measure></part></score-partwise>`;
-		const result = await new MusicXmlScoreParser().parse({
-			format: 'musicxml',
-			data: parseXml(xml) as unknown as Document,
-			sourcePath: 'grace.musicxml',
-		});
+		const result = await parseScoreText(xml, 'grace.musicxml');
 		const score = result.score as ParsedScore;
 		expect(score.vocalLine).toHaveLength(4);
 		const o = offersForABar(score, { measureIndex: 0, number: '1', actual: 0, expected: 4 });

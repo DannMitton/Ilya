@@ -2,27 +2,16 @@
  * Lane 163, with the REAL compact dictionary the app loads: моем, нем, and чем read as моём, нём, and чём
  * straight after a preposition that takes the prepositional case. Rule: `withContextYo` in context-reading.ts.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import type { YoToggle } from '$lib/types';
+import { loadShippedDictionary } from './shipped-dictionary.support';
 
-const DATA = join(__dirname, '../../static/data');
 
-beforeAll(() => {
-	const manifest = JSON.parse(readFileSync(join(DATA, 'dictionary-manifest.json'), 'utf8'));
-	const buf = readFileSync(join(DATA, manifest.compact.core.file));
-	const dict = compactDictionaryRecord(CompactDictionary.open(new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)));
-	setStressDictionary(dict);
-	setGlossDictionary(dict);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-});
+beforeAll(() => void loadShippedDictionary());
 afterAll(() => {
-	setStressDictionary({});
-	setGlossDictionary({});
+	setDictionary({});
 	setSingerSupplement({});
 });
 
@@ -72,7 +61,7 @@ describe('ё read from the preposition before it', () => {
 		expect(w.stressSource).not.toBe('yo-restored');
 		expect(en(w.gloss)).toBe('to wash');
 	});
-	// Lane 180: the score of op. 38 no. 3 prints «въ моемъ сердцѣ». The hard sign on both words is pre-1918 spelling.
+	// The score of op. 38 no. 3 prints «въ моемъ сердцѣ». The hard sign on both words is pre-1918 spelling.
 	it.each([
 		['въ моемъ сердцѣ', 'моём', 'vmɑ ˈjom', /^my/],
 		['въ моем сердце', 'моём', 'vmɑ ˈjom', /^my/],

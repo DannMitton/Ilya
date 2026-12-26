@@ -4,9 +4,7 @@ import { noteReading, readingListRows, summaryRows, signedCents } from './readin
 import { computeZones } from './zones';
 import { VOWELS } from '../engine/types';
 import { TIER1 } from '../voiceTypes';
-
-const f = (f1: number, f2?: number, extra: Partial<CalibratedFormant> = {}): CalibratedFormant =>
-	({ f1, ...(f2 === undefined ? {} : { f2 }), confidence: 'high', reading: 'captured', source: 'measured-user', ...extra }) as CalibratedFormant;
+import { capturedReading } from '../captured-reading.support';
 
 describe('signed cents', () => {
 	it('prints a plus, a true minus, and ±0', () => {
@@ -47,19 +45,19 @@ describe('a frequency as note and cents', () => {
 describe('the capture screen’s readings list, as rows (readings brief, Step 1)', () => {
 	// Sung and plausible; sung but far outside its zone; sung with no fR2; sung with a stored fR2 of 0; an estimate (not sung).
 	const PROFILE: Partial<Record<Vowel, CalibratedFormant>> = {
-		i: f(296, 1705),
-		ɑ: f(1100, 2900),
-		e: f(381),
-		u: f(346, 0),
-		o: f(489, 826, { reading: 'estimated' })
+		i: capturedReading(296, 1705),
+		ɑ: capturedReading(1100, 2900),
+		e: capturedReading(381),
+		u: capturedReading(346, 0),
+		o: capturedReading(489, 826, { reading: 'estimated' })
 	};
 	const listFor = (profile: Partial<Record<Vowel, CalibratedFormant>>, type?: string) =>
 		readingListRows(profile, computeZones(profile, type).placeholders);
 
-	// Lane 106: "Not sure" and no type draw no placeholder (the union bands), so they list the sung vowels only (the test after this loop).
-	// Lane 162 (Dann 2026-12-16 18:24 UTC): during intake the list fills item by item with her own readings; once all seven core vowels are
+	// "Not sure" and no type draw no placeholder (the union bands), so they list the sung vowels only (the test after this loop).
+	// (Dann 2026-12-16 18:24 UTC): during intake the list fills item by item with her own readings; once all seven core vowels are
 	// recorded, a vowel not sung takes its synthetic value, the very number its hollow dot is drawn at; with nothing sung, the voice type's.
-	const SEVEN = { ...PROFILE, ɛ: f(577, 1311), a: f(711, 1113), o: f(489, 826) } as Partial<Record<Vowel, CalibratedFormant>>;
+	const SEVEN = { ...PROFILE, ɛ: capturedReading(577, 1311), a: capturedReading(711, 1113), o: capturedReading(489, 826) } as Partial<Record<Vowel, CalibratedFormant>>;
 	for (const type of TIER1.filter((t) => t !== 'not-sure')) {
 		it(`for ${type}: during intake her own rows only; with seven core vowels ten rows, a vowel not sung at its hollow dot's number; with nothing sung, ten placed rows`, () => {
 			expect(listFor(PROFILE, type).map((r) => r.vowel)).toEqual(['i', 'e', 'ɑ', 'u']);
@@ -123,10 +121,10 @@ describe('the capture screen’s readings list, as rows (readings brief, Step 1)
 
 describe('the summary’s ten rows, with the roster’s marks (N.203 lane 60, Step 5)', () => {
 	const profile: Partial<Record<Vowel, CalibratedFormant>> = {
-		i: f(296, 1705, { reading: 'provisional' }),
-		e: f(381, 1532, { plausibilityOverride: true }),
-		o: f(489, 826, { noiseFloor: 'unmeasured' }),
-		u: f(346, 804)
+		i: capturedReading(296, 1705, { reading: 'provisional' }),
+		e: capturedReading(381, 1532, { plausibilityOverride: true }),
+		o: capturedReading(489, 826, { noiseFloor: 'unmeasured' }),
+		u: capturedReading(346, 804)
 	};
 	const ph = computeZones(profile, 'bass').placeholders;
 	it('leaves readingListRows’ own output as the capture screen had it, and adds only marks', () => {

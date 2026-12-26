@@ -34,8 +34,8 @@ test('runCapture under the shipped and the path picker, at phone width, 1x and 4
 			cases.forEach((formants, i) => {
 				// The app trims 0.5 s from each end of a 3 s sweep: a 2 s buffer is what `runCapture` sees (`engine/live.ts`).
 				const y = fry.synthFry({ formants, bandwidths: BW, rate: 50, jitter: 0.03, seed: 20 + i, durationS: 2.0 });
-				let t = performance.now(); analyze.runCapture(y, sr, 'ɑ', undefined, undefined, 'shipped'); shipped.push(Math.round(performance.now() - t));
-				t = performance.now(); analyze.runCapture(y, sr, 'ɑ', undefined, undefined, 'path'); path.push(Math.round(performance.now() - t));
+				let t = performance.now(); analyze.runCapture(y, sr, 'ɑ', undefined, 'shipped'); shipped.push(Math.round(performance.now() - t));
+				t = performance.now(); analyze.runCapture(y, sr, 'ɑ', undefined, 'path'); path.push(Math.round(performance.now() - t));
 				pe.L15.forEach((c: number, k: number) => {
 					const t1 = performance.now(); const fr = burg.burgFrames(y, sr, c); perCeiling[k].push(Math.round(performance.now() - t1)); frames[k].push(fr.length);
 				});

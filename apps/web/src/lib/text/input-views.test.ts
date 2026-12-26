@@ -112,6 +112,15 @@ describe('routePoemPage (ruling default 9)', () => {
 		expect(land).toHaveBeenCalledWith('poem');
 	});
 
+	it('names both fields only once the poem is in, where the page held a score too', () => {
+		const { d, put, land, ask } = deps('the poem I pasted');
+		routePoemPage('the printed poem', d, 'both');
+		expect(land).not.toHaveBeenCalled();
+		ask.mock.calls[0][0]();
+		expect(put).toHaveBeenCalledWith('the printed poem');
+		expect(land).toHaveBeenCalledWith('both');
+	});
+
 	it('treats a blank Poem as empty', () => {
 		const { d, put, ask } = deps('  \n');
 		routePoemPage('a page', d);

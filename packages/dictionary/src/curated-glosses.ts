@@ -159,7 +159,7 @@ export const CURATED_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['час', { en: 'hour', fr: 'heure' }],
   ['год', { en: 'year', fr: 'an' }],
   ['век', { en: 'century, age', fr: 'siècle' }],
-  // Additional common vocab (v5.11.18)
+  // More common words
   ['странствие', { en: 'wandering', fr: 'errance' }],
   ['странствии', { en: 'wandering', fr: 'errance' }],
   ['странствия', { en: 'wandering', fr: 'errance' }],
@@ -177,7 +177,7 @@ export const CURATED_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['бою', { en: 'battle', fr: 'combat' }],
   ['волна', { en: 'wave', fr: 'vague' }],
   ['волнах', { en: 'waves', fr: 'vagues' }],
-  // v5.11.21: Additional Станцы vocab
+  // Words of «Станцы» (Pushkin)
   ['уединённый', { en: 'solitary', fr: 'solitaire' }],
   ['уединенный', { en: 'solitary', fr: 'solitaire' }],
   ['патриарх', { en: 'patriarch', fr: 'patriarche' }],
@@ -228,8 +228,6 @@ export const CURATED_GLOSSES: Map<string, BilingualGloss> = new Map([
   // Lane 149 (A4, phone critique 2026-12-14): the English Wiktionary lists the military sense
   // ("to report for duty") first, so явилась printed "to report" beside « apparaître ». By lemma.
   ['явиться', { en: 'to appear', fr: 'apparaître' }],
-  // Test words
   ['резчик', { en: 'carver, cutter', fr: 'graveur' }],
-  // v6.0.115: Silent cluster demo word
   ['солнце', { en: 'sun', fr: 'soleil' }],
 ]);

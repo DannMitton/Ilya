@@ -5,8 +5,8 @@
  * after the barline the source prints (a light double only where the MusicXML marks one, `bar-style` light-light; else a single, Gould p. 92, Dann 2026-11-12), with cancelling naturals first where the new key
  * gives up sharps or flats of the old one, and a courtesy signature closes the
  * system before a change that falls at a system break. This file holds the
- * arithmetic and the markup, so `staff-renderer.ts` (at its ratchet ceiling)
- * only calls it; its figures are shared by the layout (`layoutColumns`,
+ * arithmetic and the markup, and `draw-head.ts`
+ * places its glyphs; its figures are shared by the layout (`layoutColumns`,
  * `sliceWidth`) and by the drawing, which is what keeps the two in step.
  *
  * THE RULES (Gould p. 152 is not in the repository; what follows is the
@@ -27,7 +27,7 @@ import type { Pitch } from './types';
 import { FLAT_ORDER, SHARP_ORDER } from './accidental-carry';
 
 /** The distance between the two strokes of the light double barline, in stave-spaces. JUDGEMENT. */
-export const DOUBLE_BAR_GAP_SP = 0.5;
+const DOUBLE_BAR_GAP_SP = 0.5;
 /** Barline to the first glyph of a key change, in stave-spaces. The head's own figure for the meter. JUDGEMENT. */
 export const KEY_CHANGE_CLEAR_SP = 1;
 
@@ -91,7 +91,7 @@ export function keyChangeRoom(layout: KeyChangeLayout, lineGap: number, thin: nu
 /**
  * The signature's markup, glyphs left to right from `left`. One group stamped `data-key-change`, never
  * `data-key-signature`: the Loupe's head bound reads that handle, and a signature in the middle of a system
- * must not move it (Fable's amendment 11). `place` draws one glyph at (x, y) and returns its markup.
+ * must not move it. `place` draws one glyph at (x, y) and returns its markup.
  */
 export function keyChangeMarkup(
 	layout: KeyChangeLayout,

@@ -1,10 +1,10 @@
-import { hilbertEnvelope, butterLowpassFiltfilt, welchPSD, findPeaksHeight, mean, std, median } from './dsp';
-
-function envelope(y: Float64Array, sr: number): Float64Array {
-	// Hilbert magnitude, smoothed at 250 Hz (above the 20-80 Hz pulse band; the spec's
-	// 20 Hz figure sits below it and smears the pulses).
-	return butterLowpassFiltfilt(hilbertEnvelope(y), 250, sr);
-}
+/**
+ * The Pulse-Register Detector (engine spec §3): is this buffer vocal fry? Six
+ * conditions, c3 to c8, on the pulses' spacing, decay, and count, and on the
+ * spectrum. It answers yes or no, never how good the fry is.
+ */
+import { mean, median, std, welchPSD } from './dsp';
+import { pulseEnvelope, pulsePeaks } from './pulses';
 
 function spectralFlatness(y: Float64Array, sr: number, lo = 100, hi = 4000): number {
 	const { freqs, psd } = welchPSD(y, sr, 2048);
@@ -28,37 +28,24 @@ function snrDb(y: Float64Array, sr: number): number | null {
 		if (freqs[k] >= 100 && freqs[k] <= 4000) { sigSum += psd[k]; sigN++; }
 		if (freqs[k] >= 5000 && freqs[k] <= hiNoise) noise.push(psd[k]);
 	}
-	// ITEM 1.4b. This line read `if (!noise.length) return 60;`, and the 60 was
-	// not a harmless fallback. It was a SILENT PASS: 60 clears c8's 12 dB
-	// threshold unconditionally, and the noise band collapses to empty whenever
-	// `hiNoise` falls below 5000, which is whenever `sr < 10400`. So at any
-	// sample rate under 10.4 kHz the eight-condition gate was really a
-	// seven-condition gate, and nothing said so. `live.ts` requests 48 kHz and
-	// falls back to the device default, so that was reachable, not theoretical.
-	// Abstaining obliges every caller to handle the absence instead.
+	// No band to measure noise in (any sample rate under 10.4 kHz), so there is no
+	// answer. A stand-in number would pass c8 without a word.
 	if (!noise.length) return null;
-	// Same family, same treatment: no bins in the signal band would make
-	// `sigSum / sigN` a NaN, which propagates into a comparison as a silent
-	// false. There is no honest number here either.
+	// No bins in the signal band would make a NaN, which compares false.
 	if (!sigN) return null;
 	return 10 * Math.log10((sigSum / sigN + 1e-20) / (median(noise) + 1e-20));
 }
 
 export interface DetectorResult {
 	/**
-	 * Nothing that could be checked failed. Item 1.4b widened this from "every
-	 * condition passed": a condition that could not be evaluated does not
-	 * block, because refusing every capture forever on a device whose sample
-	 * rate collapses the noise band is not a product. The difference from the
-	 * 60 this replaced is DISCLOSURE, not permissiveness: what could not be
-	 * checked is named in `undecided` rather than silently assumed to pass.
-	 * Same shape as plausibility's `unchecked` (Kimi, 2026-07-11): a valid
-	 * outcome, not an error.
+	 * Nothing that could be checked failed. A condition that could not be
+	 * evaluated does not block: a device with a low sample rate would refuse every
+	 * take. It is named in `undecided` instead.
 	 */
 	accept: boolean; nPulses: number; rateHz: number | null;
 	/**
-	 * Standard deviation over the mean of the inter-pulse intervals. Diagnostic
-	 * only since row 2d part 2b (2026-09-30): no condition reads it.
+	 * Standard deviation over the mean of the inter-pulse intervals. For the log
+	 * and the scoring tools: no condition reads it.
 	 */
 	cv: number | null;
 	/** The median inter-pulse interval, in seconds. What `c3` judges. */
@@ -79,15 +66,14 @@ export interface DetectorResult {
 }
 
 export function detect(y: Float64Array, sr: number): DetectorResult {
-	const env = envelope(y, sr);
-	const thr = mean(env) + 1.5 * std(env);
-	const peaks = findPeaksHeight(env, thr, Math.floor(sr * 0.005));
+	const env = pulseEnvelope(y, sr), peaks = pulsePeaks(env, sr);
 	let meanIpi = NaN, medIpi = NaN, cv = NaN, disp = NaN, rate = NaN, decay = NaN;
 	if (peaks.length >= 2) {
 		const ipi: number[] = [];
 		for (let i = 1; i < peaks.length; i++) ipi.push((peaks[i] - peaks[i - 1]) / sr);
-		meanIpi = mean(ipi); cv = std(ipi) / meanIpi; rate = 1 / meanIpi;
-		medIpi = median(ipi); disp = median(ipi.map((x) => Math.abs(x - medIpi))) / medIpi;
+		meanIpi = mean(ipi); cv = std(ipi) / meanIpi;
+		// The rate is the median's, as c3 judges it: on the mean, a missed pulse or two read a normal fry as slow or out of range (N.204 unit i, D1).
+		medIpi = median(ipi); rate = 1 / medIpi; disp = median(ipi.map((x) => Math.abs(x - medIpi))) / medIpi;
 		const ratios: number[] = [];
 		for (let i = 0; i < peaks.length - 1; i++) {
 			let lo = Infinity;
@@ -97,33 +83,20 @@ export function detect(y: Float64Array, sr: number): DetectorResult {
 		decay = median(ratios);
 	}
 	const sf = spectralFlatness(y, sr), snr = snrDb(y, sr);
-	// Row 2d part 2b (2026-09-30, desk ruling): c3 and c5 read the median, and
-	// change together. On the mean, one or two long gaps where the picker missed
-	// weak pulses decided the verdict: five of Dann's fourteen first takes of
-	// 2026-09-30 were refused `c5_cv` on standard-deviation CVs of 1.03 to 1.38,
-	// one of them on a single 349 ms gap. On the median, those gaps no longer
-	// count. c3's band (12.5 to 50 ms) is unchanged; on the median interval it
-	// now refuses speech, which reads 6 to 9 ms, where on the mean speech's
-	// pauses had lifted it into the band. That is why c5 can be median-based
-	// at all: speech is as regular as fry by this measure (0.09 to 0.19).
+	// c3 and c5 read the median, and must change together. On the mean, one or two
+	// long gaps where the picker missed a weak pulse refused five of Dann's
+	// fourteen takes (2026-09-30). c3 on the median also refuses speech (6 to
+	// 9 ms), which c5 cannot: speech is as regular as fry by its measure.
 	const c3 = !isNaN(medIpi) && medIpi >= 0.0125 && medIpi <= 0.05;
 	const c4 = !isNaN(decay) && decay < 0.4;
-	// History: recalibrated 2026-07-01 on Dann's ACCEPT (standard-deviation CV,
-	// 0.40 -> 1.0), because genuine M0 fry read 0.28-1.16 tick to tick when the
-	// picker missed weak pulses at real-room levels. This is the median-based
-	// dispersion that comment named as the principled fix.
-	// JUDGEMENT (desk, 2026-09-30): limit 0.75. Dann's fourteen takes read 0.06
-	// to 0.57; 0.75 leaves headroom above his [o] without approaching what c3
-	// already refuses. The load-bearing modal discriminator is still c4 (decay).
+	// JUDGEMENT (2026-09-30): 0.75. Dann's fourteen takes read 0.06 to 0.57. What
+	// refuses a modal voice is c4, the decay.
 	const c5 = !isNaN(disp) && disp <= 0.75;
 	const c6 = peaks.length >= 8;
 	const c7 = sf <= 0.3;
-	// Recalibrated 2026-07-01 on Dann's ACCEPT, from live iMac console evidence:
-	// an excellent fry at 30 cm on an iMac in a normal room reads 12.4-16.5 dB by
-	// this ratio; the spec's 20 dB was set against idealized material. Spec
-	// amendment pending (engine spec §3, c8: 20 -> 12 dB). Confidence is graded on
-	// SNR in analyze.ts rather than gated here.
-	// `null` = undecidable, and it is deliberately not `false` (item 1.4b).
+	// 12 dB: an excellent fry at 30 cm from an iMac in a normal room reads 12.4 to
+	// 16.5 by this ratio (Dann accepted it 2026-07-01; the spec's 20 dB was set on
+	// ideal material). `null` means undecided, and is not `false`.
 	const c8 = snr === null ? null : snr >= 12;
 	const conds: Record<string, boolean | null> = { c3_ipi: c3, c4_decay: c4, c5_cv: c5, c6_count: c6, c7_flat: c7, c8_snr: c8 };
 	const entries = Object.entries(conds);

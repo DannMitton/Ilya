@@ -10,10 +10,10 @@ import { synthFry, SYNTH_SR } from './fry-synth';
 import { runCapture } from './analyze';
 import { extractFormants } from './extract';
 import { closedPhaseF1 } from './closed-phase';
-import { measurePicker } from '../chart/measure-switch';
+import { measurePicker } from '../measure-switch';
 import { readingTake } from '../takes';
 import { crossCheck, extractPath, ladder, L15, L9, scoreCeilings, PATH_DEFAULTS, type CeilingTracks } from './path-extract';
-import type { ExtractTrace } from './extract';
+import type { ExtractTrace } from './extraction';
 import type { Vowel } from './types';
 
 // Spies that call through: they record a call without changing what the picker returns.
@@ -213,7 +213,7 @@ describe('the path picker is agnostic', () => {
 	it('gives the same reading whichever vowel is asked', () => {
 		const y = synthFry({ formants: [270, 700, 2300, 3000, 3700], bandwidths: BW, rate: 50, jitter: 0.03, seed: 5 });
 		const asked: Vowel[] = ['i', 'e', 'ɪ', 'ɨ', 'ɛ', 'a', 'ɑ', 'ʌ', 'o', 'u'];
-		const outs = asked.map((v) => JSON.stringify(runCapture(y, SYNTH_SR, v, undefined, undefined, 'path')));
+		const outs = asked.map((v) => JSON.stringify(runCapture(y, SYNTH_SR, v, undefined, 'path')));
 		expect(new Set(outs).size).toBe(1);
 		expect(outs[0]).toContain('"picker":"path"');
 	}, SLOW_CASE_MS);
@@ -225,7 +225,7 @@ describe('lane 64 Step 5: no default path reaches MITTON', () => {
 	it('with no measure in the address, a capture never calls extractFormants or closedPhaseF1', () => {
 		const picker = measurePicker('');
 		expect(picker).toBe('path');
-		const o = runCapture(take(), SYNTH_SR, 'ɨ', undefined, undefined, picker);
+		const o = runCapture(take(), SYNTH_SR, 'ɨ', undefined, picker);
 		expect(o.outcome).not.toBe('error');
 		expect(extractFormants).not.toHaveBeenCalled();
 		expect(closedPhaseF1).not.toHaveBeenCalled();
@@ -238,7 +238,7 @@ describe('lane 64 Step 5: no default path reaches MITTON', () => {
 		expect(closedPhaseF1).not.toHaveBeenCalled();
 	}, SLOW_CASE_MS);
 	it('the shipped picker still reaches extractFormants, and a reading taken under it stores picker "shipped"', () => {
-		const o = runCapture(take(), SYNTH_SR, 'ɨ', undefined, undefined, 'shipped');
+		const o = runCapture(take(), SYNTH_SR, 'ɨ', undefined, 'shipped');
 		expect(extractFormants).toHaveBeenCalled();
 		if (o.outcome === 'reading') expect(o.formant.picker).toBe('shipped');
 		expect(o.outcome).toBe('reading');
@@ -263,7 +263,7 @@ describe('the route', () => {
 	it('a clean take is read from the take alone; the reading carries picker: path, its evidence rides on the trace, and the take record keeps the picker', () => {
 		const y = synthFry({ formants: [270, 700, 2300, 3000, 3700], bandwidths: BW, rate: 50, jitter: 0.03, seed: 5 });
 		const trace: Partial<ExtractTrace> = {};
-		const o = runCapture(y, SYNTH_SR, 'i', undefined, trace, 'path');
+		const o = runCapture(y, SYNTH_SR, 'i', trace, 'path');
 		expect(o.outcome).toBe('reading');
 		if (o.outcome !== 'reading') return;
 		expect(o.formant.picker).toBe('path');
@@ -282,7 +282,7 @@ describe('the route', () => {
 	it('an unsteady case (b or d) makes the reading Provisional, and a kept fR2 is the path\'s own value', () => {
 		const y = synthFry({ formants: [270, 700, 2300, 3000, 3700], bandwidths: BW, rate: 50, jitter: 0.03, seed: 5 });
 		const trace: Partial<ExtractTrace> = {};
-		const o = runCapture(y, SYNTH_SR, 'i', undefined, trace, 'path');
+		const o = runCapture(y, SYNTH_SR, 'i', trace, 'path');
 		if (o.outcome !== 'reading') throw new Error('no reading');
 		const ev = trace.chosen!.path!;
 		const unsteady = ev.case === 'b' || ev.case === 'd';
@@ -294,7 +294,7 @@ describe('the route', () => {
 
 	it('the shipped and open pickers are not changed by the new route', () => {
 		const y = synthFry({ formants: [650, 1050, 2500, 3300, 3900], bandwidths: BW, rate: 50, jitter: 0.03, seed: 9 });
-		const shipped = runCapture(y, SYNTH_SR, 'ɑ', undefined, undefined, 'shipped');
+		const shipped = runCapture(y, SYNTH_SR, 'ɑ', undefined, 'shipped');
 		if (shipped.outcome !== 'reading') throw new Error('no reading');
 		expect(shipped.formant.picker).toBe('shipped');
 	}, SLOW_CASE_MS);

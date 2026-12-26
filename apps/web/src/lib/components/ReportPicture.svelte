@@ -187,19 +187,19 @@
 <style>
 	p {
 		margin: 0;
-		font-size: 14px;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
 	.by-hand {
-		margin-top: 6px;
+		margin-top: 0.5rem;
 	}
 
 	.offer {
 		display: flex;
 		align-items: center;
-		gap: 14px;
-		margin-top: 10px;
+		gap: 1rem;
+		margin-top: 0.75rem;
 	}
 
 	.take {
@@ -217,8 +217,8 @@
 	.picture {
 		display: flex;
 		align-items: flex-start;
-		gap: 14px;
-		margin-top: 10px;
+		gap: 1rem;
+		margin-top: 0.75rem;
 	}
 
 	.thumb {
@@ -227,7 +227,7 @@
 		padding: 0;
 		border: 1.5px solid var(--stone-500);
 		border-radius: 6px;
-		background: #fff;
+		background: var(--control-surface);
 		overflow: hidden;
 		cursor: zoom-in;
 	}
@@ -244,7 +244,7 @@
 	.picture-actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 18px;
+		gap: 0 1rem;
 	}
 
 	.text-btn {
@@ -255,7 +255,7 @@
 		border: 0;
 		background: none;
 		color: var(--ink-primary);
-		font: 600 14px/1.2 var(--font-sans);
+		font: 600 var(--text-2)/1.2 var(--font-sans);
 		text-decoration: underline;
 		text-underline-offset: 3px;
 		cursor: pointer;
@@ -293,7 +293,7 @@
 
 	.large-bar {
 		flex: none;
-		padding: 10px 16px;
+		padding: 0.75rem 16px;
 		border-bottom: 1px solid var(--stone-300);
 	}
 

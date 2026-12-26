@@ -1,5 +1,5 @@
 /**
- * THE WORD CARD AND THE PRINTED LINE SAY THE SAME THING (lane 202). Every word of every library poem goes through `processText`;
+ * THE WORD CARD AND THE PRINTED LINE SAY THE SAME THING. Every word of every library poem goes through `processText`;
  * the letters on its card, read together, must be the sounds on its line, and no Cyrillic letter may stand inside the IPA.
  *
  * Before lane 202, 129 words of the library failed it: ⟨х⟩ read [x] on the card and [ɣ] on the line before a voiced consonant
@@ -9,34 +9,16 @@
  * WHEN IT FAILS: the message names the poem, the word, its card, and its line. Settle which is right from Grayson, then find the
  * step that changed one and not the other: `log-assimilation.ts` (inside a word) or `voicing-log.ts` (across words).
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
-import { lookupBlurb, setBlurbData } from '@ilya/blurb';
+import { lookupBlurb } from '@ilya/blurb';
 import { processText } from '$lib/pipeline';
 import type { WordStackData } from '$lib/types';
-
-const DATA_DIR = join(__dirname, '../../static/data');
-const json = (file: string) => JSON.parse(readFileSync(join(DATA_DIR, file), 'utf8'));
+import { loadBlurbData, loadShardDictionary, shippedPoems } from './shipped-dictionary.support';
 
 beforeAll(() => {
-	const dictionary: Record<string, any> = {};
-	for (const file of json('dictionary-manifest.json').files)
-		for (const line of readFileSync(join(DATA_DIR, file), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [word, entry] = JSON.parse(line);
-				dictionary[word] = entry;
-			} catch {
-				/* skipped, as loader.ts skips it */
-			}
-		}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(json('singer-supplement.json'));
-	setBlurbData(json('blurb-composer.json'));
+	loadShardDictionary();
+	loadBlurbData();
 });
 
 const card = (w: WordStackData) => w.displayLog.map((e) => e.ipa ?? '').join('');
@@ -48,7 +30,7 @@ describe('the word card agrees with the printed line', () => {
 	it('in every word of the poem library', () => {
 		const faults: string[] = [];
 		let count = 0;
-		for (const poem of json(json('dictionary-manifest.json').poemFiles[0]).entries)
+		for (const poem of shippedPoems())
 			for (const w of words(poem.textModern)) {
 				count++;
 				if (card(w) !== line(w) || /[\u0400-\u04FF]/.test(line(w))) faults.push(`${poem.id} ${w.cyrillic} | ${letters(w)} | ${w.ipaContent}`);

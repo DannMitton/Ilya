@@ -15,6 +15,7 @@
  * soprano and mezzo-soprano.
  *
  * The terms below come from the ruling, not from the strings under test.
+ * Reads `GuideContent.svelte` and `LearnContent.svelte` as text, for their French.
  */
 
 import { describe, it, expect } from 'vitest';

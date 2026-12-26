@@ -1,5 +1,5 @@
 /**
- * Lane 183 (1a): THE MEANINGS A WORD CARD OFFERS, AND WHAT EACH ONE PRINTS.
+ * THE MEANINGS A WORD CARD OFFERS, AND WHAT EACH ONE PRINTS.
  *
  * Brief: gloss-pass r2, 2026-12-22, section 4. The card's full gloss is a list of meanings ("month; moon"). Each one is
  * a choice: tapping it prints it under that word, cut to the page's 20 characters as the dictionary's own gloss is.

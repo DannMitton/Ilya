@@ -7,11 +7,11 @@
  * bars 1 to 6, 23 to 29, 66 to 68, and 104 to 109.
  */
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { paginateScore, renderSystemSlice, sliceWidth } from './page-layout';
-import { layoutColumns, tacetRuns } from './staff-renderer';
+import { layoutColumns } from './staff-columns';
+import { tacetRuns } from './tacet-run';
 import { chooseClef } from './clef-select';
 
 const EMPTY = new Set<number>([
@@ -35,7 +35,7 @@ function xml(): string {
 }
 
 async function build() {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml()) as unknown as Document } as never);
+	const res = await parseScoreText(xml());
 	const analyzed = analyzeScore(res.score, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
 	return { parsed: res.score, analyzed };
 }
@@ -77,7 +77,7 @@ describe('row 141: the packer’s width of a range is the render’s', () => {
 	it.each([[18, 27], [18, 25], [24, 30], [62, 66], [62, 67], [100, 106]])('the natural render of indices %i to %i is as wide as sliceWidth says', async (a, b) => {
 		const { parsed, analyzed } = await build();
 		const opts = { clef: chooseClef(parsed) };
-		const svg = renderSystemSlice(parsed, analyzed, opts, a, b, {});
+		const svg = renderSystemSlice(parsed, analyzed, opts, a, b, { finalBarline: false }).svg;
 		const width = Number(svg.match(/viewBox="0 [\d.-]+ ([\d.]+) [\d.]+"/)![1]);
 		expect(width).toBeCloseTo(sliceWidth(parsed, a, b, opts, analyzed), 1);
 	});
