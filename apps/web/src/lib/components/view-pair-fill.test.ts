@@ -1,7 +1,6 @@
 /**
- * QUEUE row 163 step 5 (Dann 2026-10-30 14:21; ruled 2026-11-01 12:34): Input's Poem | Lyrics pair marks its
- * active side with the sage desk tint, as the Loupe's pair does in lavender. Text's witness pair and the desk's
- * pair keep their look.
+ * INPUT's Poem | Lyrics pair marks its active side with the sage desk tint, as the Loupe's pair does in lavender (Dann 2026-10-30). The desk's
+ * pair keeps its look.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';

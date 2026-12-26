@@ -1,8 +1,8 @@
 <!--
-	THE TAKE LINE (N.203 lane 59 Step 3). One line for a whole take, in named parts, in proportion: Breathe, Sing, Shape, Fry for a vowel (2, 4, 2, 4).
-	It replaces the single bar and the spoken count (Dann 2026-11-15 18:54, 2026-11-16 00:42). Since lane 147 it is the shared progress line
-	(`components/ProgressLine.svelte`) in rose, with every label whole: same parts, weights, colours, and `holding` pulse as before. The ritual drives
-	it here; lane 60's test fry drives it from its own clock with three parts (Quiet, Breathe, Fry).
+	THE TAKE LINE. One line for a whole take, in named parts, in proportion: Breathe, Sing, Shape, Fry for a vowel (2, 4, 2, 4).
+	Ruled by Dann 2026-11-15 18:54 and 2026-11-16 00:42. It is the shared progress line
+	(`components/ProgressLine.svelte`) in rose, with every label whole. The ritual drives
+	it here; the test fry drives it from its own clock with three parts (Quiet, Breathe, Fry).
 -->
 <script lang="ts">
 	import ProgressLine from '$lib/components/ProgressLine.svelte';
@@ -27,7 +27,7 @@
 		/** The progressbar's accessible name. */
 		label: string;
 		reducedMotion?: boolean;
-		/** Lane 170: a counted part (the test fry's Breathe): dots above its track, lit with the clicks. */
+		/** A counted part (the test fry's Breathe): dots above its track, lit with the clicks. */
 		beats?: { part: string; count: number; lit: number };
 	} = $props();
 </script>

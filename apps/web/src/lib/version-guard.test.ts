@@ -10,26 +10,16 @@
  *
  * A hit that is a true citation with a letter would be allowed by name in ALLOWED, with its reason. None is today.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { stringKeys, t } from './i18n';
+import { filesUnder, SRC } from './source-files.support';
 
-const SRC = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const PATTERN = /(?<![A-Za-z0-9])20\d\d[a-z](?![A-Za-z0-9])/;
 
 /** `path relative to apps/web/src` mapped to the reason that file may hold a year and a letter. */
 const ALLOWED: Record<string, string> = {};
-
-function walk(dir: string, out: string[] = []): string[] {
-	for (const n of readdirSync(dir)) {
-		const p = join(dir, n);
-		if (statSync(p).isDirectory()) walk(p, out);
-		else out.push(p);
-	}
-	return out;
-}
 
 describe('the version guard: the pattern catches what it is for (positive controls)', () => {
 	it('catches the attribute form', () => {
@@ -68,7 +58,7 @@ describe('the version guard: nothing a singer reads types a version', () => {
 
 	it('no other non-test file under apps/web/src holds one, version.ts aside', () => {
 		const hits: string[] = [];
-		for (const f of walk(SRC)) {
+		for (const f of filesUnder(SRC)) {
 			if (!/\.(ts|js|svelte|css|html|json|svg|md)$/.test(f)) continue;
 			if (/\.(test|spec)\.[tj]s$/.test(f)) continue;
 			const rel = relative(SRC, f);

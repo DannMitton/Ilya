@@ -12,7 +12,7 @@
 	import { onMount } from 'svelte';
 	import { loadNotationFont, type LoadedNotationFont } from '$lib/score/notation-fonts';
 	import type { Language } from '$lib/i18n';
-	import type { TessituragramModel } from '$lib/insights/insights';
+	import type { TessituragramModel } from '$lib/insights/tessituragram';
 	import type { GlyphBox } from '$lib/insights/tessituragram-layout';
 	import { layoutCompassStave } from '$lib/insights/compass-stave';
 
@@ -65,7 +65,7 @@
 
 	const L = $derived(layoutCompassStave(compass, clef, language, measure, glyphBox));
 	const clefChar = $derived(prepared ? prepared.glyph(clef === 'bass' ? 'fClef' : 'gClef').char : '');
-	const STAVE = 'var(--ink-stave, #1a1612)';
+	const STAVE = 'var(--ink-stave)';
 	const ACC = { [-2]: 'accidentalDoubleFlat', [-1]: 'accidentalFlat', 1: 'accidentalSharp', 2: 'accidentalDoubleSharp' } as const;
 </script>
 

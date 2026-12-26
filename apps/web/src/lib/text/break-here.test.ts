@@ -1,19 +1,18 @@
 /**
- * N.194 r5, step 4: the Loupe's break button, on the pipeline's own output and the real undo wiring.
+ * The Loupe's break button, on the pipeline's own output and the real undo wiring.
  *
- * There is no page here. The harness is a plain document, the real `CorrectionCursor`, the real
- * `createUndoHistory`, and a `handleInput` that does what the page's does to the things these tests read
- * (sets the text, re-runs the pipeline, advances the seated text). It does NOT run `transcribeText`'s re-seat,
- * so "the seats follow" is proved by re-seating from scratch on the new lines and comparing keys and origins.
+ * There is no page here. The harness is a plain document, the real `CorrectionCursor`, the real `createUndoHistory`, and a
+ * `setLyrics` that sets the text, runs the pipeline again, and advances the seated text. It does not run the re-seat, so "the
+ * seats follow" is proved by re-seating from scratch on the new lines and comparing keys and origins.
+ * Reads `LoupePlacementRow.svelte` as text, for the pill's two strings.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
 import { buildSlotQueue, drawPairings, refreshPairings, type PairingMap, type Slot, type SlotOrigin } from '$lib/score/pairings';
 import { CorrectionCursor } from '$lib/score/correction-cursor.svelte';
 import { createUndoHistory } from '$lib/score/undo-wiring.svelte';
@@ -22,9 +21,10 @@ import type { SongDocument } from '$lib/library/document.svelte';
 import { t } from '$lib/i18n';
 import { processText } from '$lib/pipeline';
 import type { LineData } from '$lib/types';
-import { loadRealData } from '$lib/syntactic-break.support';
 import { sameWords } from './same-words';
 import { breakControl, breakState, noteOfOrigin, planBreak, type BreakInput } from './break-here';
+import { loadShardDictionary } from '../shipped-dictionary.support';
+import { fixtureScore, musicxmlParser } from '../score/ingestion/parse-score.support';
 
 let song1 = '';
 let sunless04: ParsedScore;
@@ -39,17 +39,12 @@ const sunless04Shape = `<?xml version="1.0" encoding="UTF-8"?>
 <part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>5</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
 ${note('C', 'я')}${note('D', '#')}${note('E', 'на')}${note('F', 'прав', 'begin')}${note('G', 'ду', 'end')}
 </measure></part></score-partwise>`;
-const musicxmlParser: ScoreParser = {
-	canParse: () => true,
-	parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-};
 const inertReader: ScoreReader = { convert: async () => { throw new Error('not reached'); }, dispose: () => {} };
 const deps: IngestDeps = { scoreReader: inertReader, musicxmlParser };
 
 beforeAll(async () => {
-	loadRealData();
-	const xml = readFileSync(fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
-	const { score } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'sunless-01-engraved.musicxml' });
+	loadShardDictionary();
+	const score = await fixtureScore('sunless-01-engraved.musicxml');
 	song1 = scoreWordsText(collectScoreWords(score, 1));
 	const out = await ingestScoreFile(new File([sunless04Shape], 'sunless-04-shape.musicxml'), deps);
 	if (!out.ok) throw new Error(`ingest failed: ${JSON.stringify(out.error)}`);
@@ -77,18 +72,18 @@ function page(text: string, opts: { phraseEnds?: ReadonlyMap<string, boolean> } 
 	let lines = process(text);
 	const doc = { inputText: text, seatedText: text, pairings: seatAll(buildSlotQueue(lines)), corrections: {} } as unknown as SongDocument;
 	const cursor = new CorrectionCursor(() => [], () => true);
-	const handleInput = (next: string) => {
+	const setLyrics = (next: string) => {
 		doc.inputText = next;
 		lines = process(next);
 		doc.seatedText = next;
 	};
-	const history = createUndoHistory(() => doc, cursor, handleInput);
+	const history = createUndoHistory(() => doc, cursor, setLyrics);
 	const read = (): BreakInput => ({
 		text: doc.inputText, lines, slots: buildSlotQueue(lines), pairings: doc.pairings,
 		selectedEventId: cursor.selectedEventId, targetIds: Object.keys(doc.pairings),
 	});
-	const control = () => breakControl(read(), { push: history.push, write: handleInput, pairings: () => doc.pairings, select: (id) => (cursor.selectedEventId = id) });
-	return { doc, cursor, history, read, control, get lines() { return lines; }, handleInput };
+	const control = () => breakControl(read(), { push: history.push, write: setLyrics, pairings: () => doc.pairings, select: (id) => (cursor.selectedEventId = id) });
+	return { doc, cursor, history, read, control, get lines() { return lines; }, setLyrics };
 }
 const select = (p: ReturnType<typeof page>, line: number, word: number, slot: number) => (p.cursor.selectedEventId = noteUnder(p.doc.pairings, line, word, slot));
 const ipaOfSlot = (lines: LineData[], line: number, word: number, slot: number) =>
@@ -206,7 +201,7 @@ describe('done-when 3: Remove, and the named Undo', () => {
 		const p = page(song1);
 		select(p, 0, 0, 1);
 		p.history.push({ kind: 'text', key: 'loupe.undo.cleared' }); // a placement verb: no text
-		p.handleInput(song1 + ' слово');
+		p.setLyrics(song1 + ' слово');
 		p.history.undo();
 		expect(p.doc.inputText).toBe(song1 + ' слово');
 	});
@@ -215,7 +210,7 @@ describe('done-when 3: Remove, and the named Undo', () => {
 		select(p, 0, 0, 1);
 		p.control().onbreak();
 		const marked = p.doc.inputText;
-		p.handleInput(marked + ' слово');
+		p.setLyrics(marked + ' слово');
 		p.history.undo();
 		expect(p.doc.inputText).toBe(song1);
 		p.history.redo();
@@ -260,7 +255,7 @@ describe('done-when 4: the pill is off, and says why only for an implied break',
 		expect(breakState({ ...p.read(), targetIds: [] })).toEqual({ state: 'off', implied: false });
 	});
 	it('the unit ends in a comma, from the note under «ляд» (Dann’s 01:38 example, «тень непроглядная,»): off, and the reason shows', () => {
-		// The brief's example is the hand-typed poem of `one-action.test.ts:134`. The fixture's own sung verse spells it «не проглядная,».
+		// The brief's example is the hand-typed poem of `one-action.test.ts`. The fixture's own sung verse spells it «не проглядная,».
 		const p = page('Комнатка тесная, тихая, милая;\nтень непроглядная, тень безответная;');
 		select(p, 1, 1, 2); // неп-рог-ляд-на-я: «ляд» is the third syllable
 		expect(p.read().slots.find((s) => same(s.origin, { lineIndex: 1, wordIndex: 1, slotIndex: 2, word: '' }))!.cyrillic).toBe('ляд');
@@ -337,7 +332,7 @@ describe('where the selection goes', () => {
 });
 
 describe('done-when 7: a score’s own # reads as placed (Dann 2026-10-25 23:52 (a))', () => {
-	// Song 1's two marks sit in VERSE 2, the engraver's IPA verse (`diction-fold-live.test.ts:7-8`), not the sung verse that fills
+	// Song 1's two marks sit in VERSE 2, the engraver's IPA verse (`diction-fold-live.test.ts`), not the sung verse that fills
 	// Lyrics. The sung-verse case is the Sunless no. 4 shape, whose fold writes «я\u00A0#» into verse 1.
 	it('Lyrics holding the score’s words: the pill reads "Remove break" on «я»; a press removes the # with its \\u00A0 and sameWords stays true', () => {
 		const scoreText = scoreWordsText(collectScoreWords(sunless04, 1));

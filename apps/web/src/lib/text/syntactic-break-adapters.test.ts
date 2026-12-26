@@ -5,11 +5,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { GraysonEngine } from '@ilya/phonology';
 import { processText } from '$lib/pipeline';
-import { loadRealData, wordsOf } from '$lib/syntactic-break.support';
+import { wordsOf } from '$lib/syntactic-break.support';
 import { unitEnd } from './syntactic-break-unit';
 import { unitWordsFromPre, unitWordsFromStacks } from './syntactic-break-adapters';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
-beforeAll(loadRealData, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 /** The unit end of every word of a one-line text, by each door. */
 function unitEnds(text: string) {

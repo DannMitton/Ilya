@@ -52,7 +52,7 @@ interface Rec { case: string; tag: string; level: number; picker: string; asked:
 const ok = (v: number | null | undefined, ref: number, bar: number) => (v === null || v === undefined ? false : Math.abs(v - ref) / ref <= bar);
 
 function run(c: C, picker: Picker, asked: Vowel, y: Float64Array) {
-	const o = runCapture(y, SYNTH_SR, asked, undefined, undefined, picker);
+	const o = runCapture(y, SYNTH_SR, asked, undefined, picker);
 	if (o.outcome !== 'reading') return { f1: null, f2: null, status: o.outcome, f2q: null, comb: undefined as number | undefined };
 	const ev = (o as { formant: { picker?: string } }).formant;
 	void ev;

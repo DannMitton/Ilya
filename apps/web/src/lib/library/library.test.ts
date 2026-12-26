@@ -18,7 +18,8 @@ import {
 	type SongFields,
 } from './library';
 import { createMemoryDriver, type StorageDriver } from './driver';
-import { emptySongRecord, RECORD_SCHEMA, type GlossRow, type SongRecord } from './types';
+import { emptySongRecord, RECORD_SCHEMA, type SongRecord } from './types';
+import type { GlossRow } from '../text/gloss-edit';
 
 const NOW = '2026-08-16T00:00:00.000Z';
 const LATER = '2026-08-16T01:00:00.000Z';
@@ -59,9 +60,7 @@ describe('record and page state', () => {
 	});
 
 	it('writes an empty anchor rather than dropping a gloss that has none', () => {
-		// `persistGlosses` uses `?? ''` (`+page.svelte`). A gloss with no
-		// anchor is still the singer's writing, so it is stored; the READ side
-		// is where an unanchored row is discarded, which is today's split too.
+		// A gloss with no anchor is still the singer's writing, so it is stored; the read side discards an unanchored row.
 		const fields: SongFields = {
 			...fieldsFromRecord(emptySongRecord('x', NOW)),
 			glossOverrides: new Map([['0-0', { en: 'if' }]]),

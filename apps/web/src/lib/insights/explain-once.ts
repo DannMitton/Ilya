@@ -10,17 +10,18 @@
  * (the note's own evidence), and replaces the consequence and the suggestions with one sentence pointing back to the
  * full entry by bar. It cites nothing of its own, so Further reading lists each passage once.
  *
- * Two refinements (Fable's review): a later note whose frame is word for word the full entry's prints no entry of
+ * Two refinements: a later note whose frame is word for word the full entry's prints no entry of
  * its own and lives only in the full entry's list of bars (`foldIdentical`); and a later note that carries a
  * suggestion its full entry did not print (a leap to another pitch) keeps that suggestion, after the pointer.
  *
  * WHY. The same [u] explained six times over, behind "4 more observations", read as canned (Dann 2026-10-14 03:10).
  * Pure, so the rules have tests.
  */
+import { fill, joinList } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
 import type { NoteComment } from './comments';
 import { SUGGESTIONS, renderComments, runsText, type RenderedComment } from './comment-text';
-import type { Run } from './comment-sources';
+import type { Run } from '../italics';
 
 /**
  * The demand a comment makes, or null when it makes none the page explains. The turn's consequence and its
@@ -53,19 +54,11 @@ export interface ExplainedComments {
 	folded: RenderedComment[];
 }
 
-const fill = (s: string, vars: Record<string, string>) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, v), s);
-
-function joinList(items: readonly string[], language: Language): string {
-	if (items.length <= 1) return items.join('');
-	if (items.length === 2) return items.join(language === 'fr' ? ' et ' : ' and ');
-	return `${items.slice(0, -1).join(', ')}${language === 'fr' ? ' et ' : ', and '}${items[items.length - 1]}`;
-}
-
 /** The word that names a bar, and the bar: "bar {bar}", « mesure {bar} ». */
 const BAR_REF = /\S+\s\{bar\}/;
 
 /**
- * Lane 151: the pointer sentence as three runs, its middle one the tappable "bar 11" / « mesure 11 », which jumps to
+ * The pointer sentence as three runs, its middle one the tappable "bar 11" / « mesure 11 », which jumps to
  * the full entry (`observation-jump.ts`). Split at `{bar}` before filling, so a verse tag (« 11 · couplet 2 ») stays
  * whole inside the link. Joined, the runs are the ruled sentence, byte for byte; print draws them as plain text.
  */
@@ -114,7 +107,7 @@ export function explainOnce(shown: readonly RenderedComment[], more: readonly Re
 		laterBars.set(full, bars);
 	}
 
-	// A bar named by two entries is not a unique address: the pointer then adds the pitch (Fable's amendment 5).
+	// A bar named by two entries is not a unique address: the pointer then adds the pitch.
 	const barCount = new Map<string, number>();
 	const folded: RenderedComment[] = [];
 	const decided = all.map((r) => {

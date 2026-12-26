@@ -1,5 +1,5 @@
 /**
- * A TAP ON THE CHART FOCUSES A VOWEL (N.203 lane 59 Step 5; Dann 2026-11-16 00:32: "the vowel space map was supposed to be touch-sensitive").
+ * A TAP ON THE CHART FOCUSES A VOWEL (Dann 2026-11-16 00:32: "the vowel space map was supposed to be touch-sensitive").
  * Pure geometry, no DOM. THE DOTS ARE THE TARGETS (N.204 item 6; Dann 2026-11-26 00:06): a tap focuses the vowel whose dot (sung, else placeholder) is nearest
  * the tap, if that dot lies within the tap radius; a tap clear of every dot answers null, and the screen reads that as "show all ten". The tap is read against
  * the view as it stands at that instant, so a tap mid-glide hits what is drawn.
@@ -9,10 +9,8 @@
  */
 import type { Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
-import { project, type View } from './geometry';
+import { project, SEMITONE, type View } from './geometry';
 import type { PlaceholderDot, SungDot, Zone } from './zones';
-
-const SEMITONE = Math.log(2) / 12;
 
 /**
  * The reach of a tap around a dot, in CSS pixels (N.204 item 6). DESK DEFAULT, Dann's to strike. It derives from the 44 px touch floor (the same floor as
@@ -21,7 +19,7 @@ const SEMITONE = Math.log(2) / 12;
  */
 export const TAP_RADIUS_PX = 30;
 
-export interface Ellipse {
+interface Ellipse {
 	cx: number;
 	cy: number;
 	rx: number;
@@ -40,7 +38,7 @@ export function zoneEllipse(zone: Zone, view: View, w: number, h: number): Ellip
 }
 
 /**
- * A sung reading with no fR2 has no place across the chart, so it is drawn as a bar at its fR1 (lane 106, item 1a). With a zone, the bar runs
+ * A sung reading with no fR2 has no place across the chart, so it is drawn as a bar at its fR1. With a zone, the bar runs
  * across the zone (`ChartLayers.svelte`); with no zone, it is a short bar of `NO_ZONE_BAR_UNITS` in the chart's own units, centred across the
  * frame, never at fR2 = 1 Hz. JUDGEMENT, the lane's: short enough to read as a mark, not an area, and centred because nothing places it.
  */
@@ -76,9 +74,8 @@ export function vowelForTap(
 		const p = placeholders.find((d) => d.vowel === vowel);
 		let dot: { x: number; y: number } | null = null;
 		if (s) {
-			const hasF2 = typeof s.f2 === 'number' && s.f2 > 0;
-			const q = project(view, w, h, s.f1, hasF2 ? s.f2! : 1);
-			dot = { x: hasF2 ? q.x : barAcross(z ? zoneEllipse(z, view, w, h) : null, w).mid, y: q.y };
+			const q = project(view, w, h, s.f1, s.f2 ?? 1);
+			dot = { x: s.f2 !== undefined ? q.x : barAcross(z ? zoneEllipse(z, view, w, h) : null, w).mid, y: q.y };
 		} else if (p) dot = project(view, w, h, p.f1, p.f2);
 		if (!dot) continue;
 		const d = Math.hypot(dot.x - x, dot.y - y);

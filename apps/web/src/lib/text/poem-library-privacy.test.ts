@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { withoutComments } from '../source-files.support';
 
 const LIB = join(__dirname, '..');
 const read = (path: string): string => readFileSync(join(LIB, path), 'utf8');
@@ -27,17 +28,13 @@ describe('the poem library feature makes no network request of its own', () => {
 	];
 	for (const file of FILES) {
 		it(`${file} does not call the network`, () => {
-			const code = read(file)
-				.replace(/\/\*[\s\S]*?\*\//g, '')
-				.replace(/^\s*\/\/.*$/gm, '');
+			const code = withoutComments(read(file));
 			expect(code).not.toMatch(NETWORK);
 		});
 	}
 
 	it('poem-library.ts reaches the network only through the `fetchFile` it is lent, for the named file', () => {
-		const code = read('text/poem-library.ts')
-			.replace(/\/\*[\s\S]*?\*\//g, '')
-			.replace(/^\s*\/\/.*$/gm, '');
+		const code = withoutComments(read('text/poem-library.ts'));
 		expect(code).not.toMatch(NETWORK);
 		const calls = [...code.matchAll(/io\.fetchFile\(([^)]*)\)/g)].map((m) => m[1]);
 		expect(calls).toEqual(['`/data/${file}`']); // a path from the manifest, and nothing of the song's

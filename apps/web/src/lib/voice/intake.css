@@ -1,0 +1,63 @@
+/*
+	THE QUESTIONS IN THE VOICE PANE: a legend, its hint, the options, and the way to clear an answer. Shared by the five components that ask one
+	(`DescribeVoice`, `InsightsShares`, `IntakeScale`, `VoiceTypeFirst`, `VoiceTypeIntake`), so the stations read alike. What only one of them needs is in its own file.
+*/
+.intake-question {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+.intake-legend {
+	padding: 0 0 0.25rem;
+	font-family: var(--font-ui);
+	font-size: var(--text-2);
+	font-weight: 600;
+	color: var(--ink-primary);
+}
+/* The question is the heading. */
+.intake-legend h4 {
+	margin: 0;
+	font: inherit;
+	line-height: 1.35;
+}
+.intake-lede,
+.intake-hint {
+	margin: 0;
+	font-family: var(--font-ui);
+	font-size: var(--text-2);
+	line-height: 1.4;
+	color: var(--ink-secondary);
+}
+.intake-hint {
+	color: var(--ink-tertiary);
+}
+.intake-option {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+	font-family: var(--font-ui);
+	font-size: var(--text-2);
+	line-height: 1.35;
+	color: var(--ink-secondary);
+	cursor: pointer;
+}
+.intake-option input {
+	margin: 0.125rem 0 0;
+	flex-shrink: 0;
+}
+.intake-clear {
+	align-self: flex-start;
+	margin: 0.125rem 0 0 1.5rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-family: var(--font-ui);
+	font-size: var(--text-2);
+	color: var(--ink-tertiary);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}

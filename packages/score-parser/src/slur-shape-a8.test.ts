@@ -6,28 +6,23 @@
  * over a bare triplet numeral near its right end (drop) or near its middle (truth). Stave: the shipping 5.5 px.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont } from './smufl-metadata';
+import { maestro } from './notation-fonts.test-support';
 import { renderAnalyzedStaff } from './staff-renderer';
 import { numeralBox } from './tuplet-bracket';
 import { slurPaths, slurSamples, type SlurPath } from './slur-path.test-support';
 import { SLUR_RISE_CAP_SP, SLUR_RISE_PER_H } from './slur-curve';
 import { SLUR_NUMERAL_CLEAR_SP } from './ties-and-slurs';
 
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const maestro = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), prepareSmuflFont(readJson('bravura/bravura_metadata.json')));
 const LG = 5.5;
 
 async function render(xml: string): Promise<string> {
-	const res = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+	const res = await parseScoreText(xml);
 	const analyzed = analyzeScore(res.score, { fR1: {} }, () => undefined, { generatedAt: '2026-12-08T00:00:00.000Z' });
 	return renderAnalyzedStaff(res.score, analyzed, { font: maestro, fontFamily: 'Finale Maestro', lineGap: LG, staffMidY: 60, pxPerWhole: 110, minGap: 14 }); // the app's spacing (`ENGRAVING_DEFAULTS`)
 }
-const fixture = (name: string): string => readFileSync(new URL(`./fixtures/${name}.musicxml`, import.meta.url), 'utf8');
+const fixture = (name: string): string => fixtureText(`${name}.musicxml`);
 const riseSp = (a: SlurPath): number => (Math.abs(a.h) * SLUR_RISE_PER_H) / LG;
 const spanSp = (a: SlurPath): number => (a.x2 - a.x1) / LG;
 const numerals = (svg: string) => [...svg.matchAll(/<g data-tuplet="\d+"><text x="([\d.-]+)" y="([\d.-]+)"/g)].map((m) => numeralBox({ midX: +m[1], yBr: +m[2] - 3.5 }));

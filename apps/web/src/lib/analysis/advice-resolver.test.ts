@@ -18,6 +18,7 @@ import {
 	type AnalyzedScore
 } from '@ilya/score-parser';
 import { resolveAdvice } from './advice-resolver';
+import { scoreWith } from '../score/empty-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 
@@ -33,15 +34,7 @@ function note(id: string, pitch: Pitch): VocalLineEvent {
 }
 
 function scoreOf(events: VocalLineEvent[]): ParsedScore {
-	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
-		measures: [],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
-		vocalLine: events
-	};
+	return scoreWith({ vocalLine: events });
 }
 
 const resolverOf =

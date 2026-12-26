@@ -1,7 +1,7 @@
 /**
  * fingerprint.ts — recognition, never identity.
  *
- * N.67 step 2. Design §2.3 layer 2 and §2.4. Two hashes, both SHA-256 through
+ * Design §2.3 layer 2 and §2.4. Two hashes, both SHA-256 through
  * Web Crypto, which is a platform API and weighs nothing.
  *
  * - `contentHash` NAMES immutable stored bytes. It can never go stale, because
@@ -31,7 +31,7 @@ export function hashBytes(bytes: BufferSource): Promise<string> {
  * order, RESTS INCLUDED.
  *
  * The event ids are the ones both parsers already construct positionally and
- * deterministically (`musicxml-parser.ts:701`, identically `mnx-parser.ts:899`),
+ * deterministically (`musicxml-parser.ts`, identically `mnx-parser.ts`),
  * which is why the same music re-exported through a different format
  * fingerprints identically while a genuinely changed note does not.
  *

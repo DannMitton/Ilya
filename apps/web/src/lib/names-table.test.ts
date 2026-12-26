@@ -15,12 +15,13 @@
  *    the English and French cells must equal `t(key, lang)`. Rows with no
  *    record (the LOUPE, the stations) are not checked here.
  *
+ * The tables print each name in capitals, as the singer sees it; `t()` stores it in mixed case (`inCapitals`).
  * Only what `t()` returns is compared for English and French, never a copy.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { t } from './i18n';
-import { CONCEPTS, type Concept } from './names';
+import { CONCEPTS, inCapitals, type Concept } from './names';
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const ARCHITECTURE = read('../../../../ARCHITECTURE.md');
@@ -43,11 +44,14 @@ function tableAfter(source: string, heading: string): string[][] {
 }
 
 const code = (items: readonly string[]) => items.map((i) => `\`${i}\``).join(', ');
+/** The records that name a control or a surface in ordinary words, which no style sheet capitalizes. */
+const IN_WORDS = new Set(['page', 'spotReduction', 'spotReconstitution']);
+const drawn = (c: Concept, lang: 'en' | 'fr') => (IN_WORDS.has(c.id) ? t(c.nameKey, lang) : inCapitals(t(c.nameKey, lang), lang));
 const expectedRow = (c: Concept) => [
 	c.id,
 	`\`${c.nameKey}\``,
-	t(c.nameKey, 'en'),
-	t(c.nameKey, 'fr'),
+	drawn(c, 'en'),
+	drawn(c, 'fr'),
 	code(c.identifiers.map((i) => i.today)),
 	c.folder ? `\`${c.folder.today}\`` : '',
 	code(c.retired.map((r) => r.pattern)),
@@ -94,7 +98,7 @@ describe('the table in docs/house-style/interface-text.md, section 2', () => {
 
 	it.each(['en', 'fr'] as const)('every checkable row says what t() says in %s', (lang) => {
 		const i = lang === 'en' ? 2 : 3;
-		const wrong = checkable.filter((x) => x.row[i] !== t(x.key, lang)).map((x) => `${x.key}: table "${x.row[i]}", t() "${t(x.key, lang)}"`);
+		const wrong = checkable.filter((x) => x.row[i] !== inCapitals(t(x.key, lang), lang)).map((x) => `${x.key}: table "${x.row[i]}", t() "${t(x.key, lang)}"`);
 		expect(wrong).toEqual([]);
 	});
 });

@@ -1,5 +1,5 @@
 /**
- * Labels and messages that a singer read as something else (lane 201). The words are DRAFT until Dann rules, so
+ * Labels and messages that a singer read as something else. The words are DRAFT until Dann rules, so
  * these check what each must say, not its exact wording.
  */
 import { describe, expect, it } from 'vitest';

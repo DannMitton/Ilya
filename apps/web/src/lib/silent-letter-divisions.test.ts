@@ -1,5 +1,5 @@
 /**
- * Lane 156: a word with a letter not read (Grayson 2012, pp. 233, 242-246; `consonant-deletion.ts` in @ilya/phonology) keeps its
+ * A word with a letter not read (Grayson 2012, pp. 233, 242-246; `consonant-deletion.ts` in @ilya/phonology) keeps its
  * sounds under each of the singer's divisions: the engine's (switch off), open syllables (switch on, the default, Grayson p. 207),
  * and every manual cut the Inspector allows. Open syllables give Grayson's own printing: поздно /ˈpo znʌ/, поздний /ˈpo zʲɲij/
  * (p. 243), русский /ˈru sʲkʲij/ (p. 233). A manual cut slices the display log one entry per letter; before lane 156 the

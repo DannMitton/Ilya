@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { noteInput } from '$lib/arrival-close.svelte';
+	import { fill } from '$lib/phrasing';
 	import type { Snippet } from 'svelte';
 	import { t, tIfPresent, type Language } from '$lib/i18n';
 	import type { TextArrival } from '$lib/one-action';
 	import { comparePoem, lyricsSegments, poemSegments } from '$lib/text/poem-compare';
 	import { inputViews, type InputView } from '$lib/text/input-views.svelte';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import { fillLibraryLine, introLine, libraryLineOf } from '$lib/text/input-line';
 	import { poemOffer } from '$lib/text/poem-offer.svelte';
 	import { poemJoin } from '$lib/text/poem-join.svelte';
@@ -22,8 +24,8 @@
 	 * "N.135 STAGE 3", defaults 1, 5, 6, 11), strings ratified 01:18.
 	 *
 	 * The pair above the field's top right corner is `DeskHead.svelte`'s pair,
-	 * member for member and rule for rule (the markup is `:113-128` there, the
-	 * styles `:179-226`), so the two look the same on the page; its two members
+	 * member for member and rule for rule (its markup and its
+	 * styles), so the two look the same on the page; its two members
 	 * are Poem and Lyrics. Under it one line always says which view this is.
 	 *
 	 * ONE TEXT SHOWS AT A TIME, in ONE textarea. Poem is the poet's published
@@ -91,7 +93,7 @@
 	   receipt with Revert. They stand while Lyrics still have the words the join left (`text/poem-join.svelte.ts`). */
 	const written = $derived(view === 'lyrics' ? poemJoin.marks(songId, lyricsText) : []);
 	const receipt = $derived(view === 'lyrics' ? poemJoin.receipt(songId, lyricsText) : null);
-	const receiptText = $derived(receipt ? (receipt.syllables === 1 ? t('lyrics.receipt.fromPoemOne', language) : t('lyrics.receipt.fromPoem', language).replace('{n}', String(receipt.syllables))) : '');
+	const receiptText = $derived(receipt ? (receipt.syllables === 1 ? t('lyrics.receipt.fromPoemOne', language) : fill(t('lyrics.receipt.fromPoem', language), { n: receipt.syllables })) : '');
 	let caret = $state<number | null>(null);
 	const noted = $derived(caret === null ? null : (written.find((m) => m.was !== '' && caret! >= m.start && caret! <= m.end) ?? null));
 	function onCaret(): void {
@@ -239,7 +241,7 @@
 		}
 		inputViews.edited();
 		if (brought && broughtText.speaks) return void (value !== text && send(value, 'paste')); // CONTROLS stays up on a phone: the card is in it
-		noteInput(e, text, value); // lane 148 fix 1: a real paste closes CONTROLS on a phone
+		noteInput(e, text, value); // A real paste closes CONTROLS on a phone
 		send(value, arrivalOf(e));
 	}
 	function send(value: string, how: TextArrival): void {
@@ -262,7 +264,7 @@
 		oninput(tidy, 'paste');
 	}
 
-	/* N.145, 2026-09-16: Cmd+Enter skips the quiet pause (`flushText`). */
+	/* Cmd+Enter skips the quiet pause. */
 	function onKeydown(e: KeyboardEvent): void {
 		if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
 			e.preventDefault();
@@ -284,7 +286,7 @@
 </div>
 
 <div class="views-lines" aria-live="polite">
-	<p class="views-line">{line}</p>
+	<p class="views-line"><IlyaName text={line} /></p>
 	{#if omitted > 0}
 		<p class="views-line">{t('intake.view.omittedLine', language)}</p>
 	{/if}
@@ -292,7 +294,7 @@
 		<p class="views-line receipt">{receiptText} <button type="button" class="revert" onclick={() => poemJoin.revert()}>{t('loupe.restore', language)}</button></p>
 	{/if}
 	{#if noted}
-		<p class="views-line">{t('lyrics.filled.note', language).replace('{scan}', noted.was)}</p>
+		<p class="views-line">{fill(t('lyrics.filled.note', language), { scan: noted.was })}</p>
 	{/if}
 </div>
 
@@ -322,15 +324,15 @@
 </div>
 
 <style>
-	/* ── The pair, DeskHead's own (`DeskHead.svelte:179-226`) ────────────── */
+	/* ── The pair, DeskHead's own (`DeskHead.svelte`) ────────────── */
 	.views-head {
 		display: flex;
 		justify-content: flex-end;
 		align-items: center;
-		/* The 44px floor (`PRODUCT.md:595`) is met by the members' hit areas
+		/* The 44px floor (`PRODUCT.md`) is met by the members' hit areas
 		   below, not by the drawn pair, so the row holds the room they need. */
 		min-height: 24px;
-		margin-bottom: 6px;
+		margin-bottom: 0.5rem;
 	}
 
 	@media (pointer: coarse) {
@@ -348,13 +350,13 @@
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
-		margin-bottom: 6px;
+		margin-bottom: 0.5rem;
 	}
 
 	.views-line {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 
@@ -381,11 +383,11 @@
 	.face {
 		width: 100%;
 		font-family: var(--font-serif);
-		font-size: 0.9rem;
+		font-size: var(--text-3);
 		line-height: 1.5;
-		padding: 0.5rem 0.6rem;
+		padding: 0.5rem 0.5rem;
 		border: 1px solid var(--sage);
-		border-radius: 4px;
+		border-radius: 6px;
 		box-sizing: border-box;
 		white-space: pre-wrap;
 		overflow-wrap: break-word;
@@ -400,7 +402,7 @@
 	   textarea's own. */
 	@media (pointer: coarse) {
 		.layer {
-			font-size: max(1rem, 16px);
+			font-size: max(1rem, 16px); /* type: a phone zooms the page into any field under 16 px */
 		}
 	}
 
@@ -533,7 +535,7 @@
 		   On a coarse pointer `app.css`'s N.23 block raises this to 16px with
 		   every other placeholder, so the two displays each show one size. */
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 	}
 
 	.text-input:disabled {

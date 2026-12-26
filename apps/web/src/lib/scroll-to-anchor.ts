@@ -1,9 +1,6 @@
 /**
- * Moved out of `routes/+page.svelte` (integration step 4, 2026-11-09), verbatim, to make room under that file's
- * line ceiling (`scripts/ratchets.json`); the function reads no page state, only the document and its fonts.
- * It checks nothing and returns nothing: given an anchor id it scrolls to it. If the id never appears it gives
- * up after 90 animation frames and leaves the scroll where it is. It relates to the Drawer's table of contents
- * (`handleHeadingNavigate`) and to the deep link in `routes/+page.svelte`, its two callers.
+ * Given an anchor id, it scrolls to it. If the id never appears it gives up after 90 animation frames and leaves the scroll
+ * where it is. The drawer's table of contents and the page's deep link call it.
  */
 
 import { calmScroll } from './calm-scroll';
@@ -24,7 +21,7 @@ export { readingArrival } from './reading-screens.svelte';
  */
 export function scrollToAnchor(id: string, smoothFirst = true) {
 	let attempts = 0;
-	// Lane 136: GUIDE and LEARN show one screen at a time. The screen that holds the anchor opens first, and it says
+	// GUIDE and LEARN show one screen at a time. The screen that holds the anchor opens first, and it says
 	// what to scroll to (the screen's top, or the row that leads back), so `target` replaces the bare id.
 	let target: HTMLElement | null = null;
 	const snap = (behavior: ScrollBehavior) => target?.scrollIntoView({ behavior, block: 'start' });
@@ -41,7 +38,7 @@ export function scrollToAnchor(id: string, smoothFirst = true) {
 		// target after the first scroll. Instant, so they only close
 		// the residual gap rather than re-animating.
 		[120, 300, 600].forEach((ms) => setTimeout(() => snap('auto'), ms));
-		if (typeof document !== 'undefined' && 'fonts' in document) {
+		if ('fonts' in document) {
 			document.fonts.ready.then(() => snap('auto')).catch(() => {});
 		}
 	};

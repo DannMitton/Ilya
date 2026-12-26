@@ -1,9 +1,9 @@
 /** Two words held by a hyphen: each keeps its own stress and meaning, and the pair stays one word on the page. */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from './pipeline';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => { loadRealDictionary(); }, 120_000);
+beforeAll(() => { loadWholeDictionary(); }, 120_000);
 
 const ipa = (text: string) => processText(text)[0].words.map((w) => w.ipaDisplay);
 

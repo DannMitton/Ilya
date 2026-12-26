@@ -15,6 +15,7 @@
  * are kept under `MAX_BODY`, and the panel offers "Open in email" only while the whole link fits `MAX_HREF` (encoded
  * length, so Cyrillic counts at its true six characters a letter). Copy has no such limit.
  */
+import { fill } from './phrasing';
 import { t, type Language } from './i18n';
 import { ILYA_BUILD, ILYA_VERSION } from './version';
 
@@ -54,7 +55,7 @@ export type ReportSubject =
 			claim: string;
 	  }
 	| {
-			/** A report from a page that is about no song: the GUIDE's privacy statement asks for one (lane 132). */
+			/** A report from a page that is about no song: the GUIDE's privacy statement asks for one. */
 			kind: 'general';
 			/** Where the singer was, as that page's heading names it ("Your privacy"). */
 			place: string;
@@ -66,7 +67,7 @@ const CRLF = '\r\n';
 export function plainText(html: string): string {
 	return html
 		.replace(/<[^>]*>/g, '')
-		.replace(/&nbsp;/g, ' ')
+		.replace(/&nbsp;/g, '\u00A0')
 		.replace(/&amp;/g, '&')
 		.replace(/&lt;/g, '<')
 		.replace(/&gt;/g, '>')
@@ -76,10 +77,6 @@ export function plainText(html: string): string {
 
 function cap(text: string, max: number): string {
 	return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
-}
-
-function fill(template: string, values: Record<string, string>): string {
-	return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? values[k] : m));
 }
 
 /** The email's subject line. */

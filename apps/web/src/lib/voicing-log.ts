@@ -4,7 +4,7 @@
  * `GraysonEngine.applyCrossWordAssimilation` works on `ipaSurface`. The syllables the page draws and the
  * transcription log the Inspector reads are separate, so a change to the surface has to be carried into both,
  * once, after the pass. `finishLine` (`pipeline.ts`, at its line ceiling) calls `writeSurfaceToWord` for each word;
- * the block that used to sit there inline is this function, moved verbatim and then extended:
+ * the block that used to sit there inline is this function:
  *
  *  - the surface's last syllable replaces the syllable's own, and the last consonant's log entry is marked as
  *    devoiced where the surface devoiced it (`GraysonEngine.voicedToVoiceless`, which has no ɣ, so a surface
@@ -17,14 +17,14 @@
  *    skips it and nothing else marks it.
  */
 import { GraysonEngine } from '@ilya/phonology';
-import type { SyllableData } from '@ilya/phonology';
+import type { SyllableData, TranscriptionLogEntry } from '@ilya/phonology';
 
 /** The fields of a transcribed word this reads and writes. */
 export interface SurfaceWord {
 	ipaSurface: string;
 	ipaUnderlying: string;
 	syllables: SyllableData[];
-	transcriptionLog: any[];
+	transcriptionLog: TranscriptionLogEntry[];
 	/** Set by the cross-word pass where a final consonant kept its voicing at boundary #4, not through в. */
 	retainedVoicing?: boolean;
 	/** Set by the cross-word pass where a preposition's final takes the next word's softness (Grayson pp. 249-250). */
@@ -56,7 +56,7 @@ function writeMergedInitial(tw: SurfaceWord): void {
 
 /**
  * с шумом, образ желанный: the final с/з has gone into the next word's long [ʃː] or [ʒː], so its card shows no sound of its own and
- * the note of the cluster the two letters make (сш, зш, сж, зж; Grayson 2012, p. 236), as ⟨с⟩ does inside бесшумно (lane 202).
+ * the note of the cluster the two letters make (сш, зш, сж, зж; Grayson 2012, p. 236), as ⟨с⟩ does inside бесшумно.
  */
 function writeMergedFinal(tw: SurfaceWord): void {
 	const entry = tw.mergedFinal && tw.transcriptionLog.findLast((e) => e.features?.type === 'consonant' && e.ipa);
@@ -120,7 +120,7 @@ export function writeSurfaceToWord(tw: SurfaceWord): void {
  * A final cluster devoiced through (въезд, съезд /st/, Grayson pp. 194, 201; `applyFinalDevoicing`): the voiced
  * obstruents before the final take the surface's voiceless form, marked as regressive devoicing. A vowel or a sonorant stops it.
  */
-function markClusterDevoicing(log: any[], from: number, lastSylIpa: string): void {
+function markClusterDevoicing(log: TranscriptionLogEntry[], from: number, lastSylIpa: string): void {
 	const devoicingMap = GraysonEngine.voicedToVoiceless;
 	for (let k = from - 1; k >= 0; k--) {
 		const e = log[k];
@@ -141,7 +141,7 @@ function markClusterDevoicing(log: any[], from: number, lastSylIpa: string): voi
 const VOICED_ACROSS_WORDS: Readonly<Record<string, string>> = { ...GraysonEngine.voicelessToVoiced, 'x': 'ɣ', 'xʲ': 'ɣʲ' };
 
 /** The final, and the voiceless consonants before it that the voicing passes through, take their voiced form and name the agent. */
-function markCrossWordVoicing(log: any[], from: number, agent: string): void {
+function markCrossWordVoicing(log: TranscriptionLogEntry[], from: number, agent: string): void {
 	const voiced = VOICED_ACROSS_WORDS;
 	for (let k = from; k >= 0; k--) {
 		const e = log[k];

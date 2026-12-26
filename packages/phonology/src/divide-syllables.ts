@@ -2,7 +2,7 @@
  * THE ONE DIVIDER OF A PRINTED WORD INTO SYLLABLES (N.204, consolidation entry 1; Dann 2026-12-24 17:35: "can we re-route that step to
  * the correct process to save building it twice?").
  *
- * TEXT divides words with `GraysonEngine.syllabify`. The scan reader and the arrival of a file asked the same function, but handed it
+ * TEXT divides words with `syllabify`. The scan reader and the arrival of a file asked the same function, but handed it
  * the print's own letters, and the engine reads the ten modern vowels: «мнѣ-что» came back as one piece, was called a word the engine
  * could not cut, and went under one note with two vowels. Here each abolished vowel letter is shown to the engine as the modern letter
  * it became, one letter for one letter, and the pieces are then cut from the print's own letters.
@@ -12,7 +12,7 @@
  * last consonant that stands before each later vowel, which is the engine's own rule without its exceptions.
  */
 import { countVowelLetters, VOWEL_LETTER } from '@ilya/dictionary';
-import { GraysonEngine } from './engine';
+import { syllabify } from './syllabify';
 
 const MODERN_FOR: Readonly<Record<string, string>> = { ѣ: 'е', і: 'и', ѵ: 'и' };
 
@@ -51,7 +51,7 @@ export function divideSyllables(word: string): string[] {
 	const vowels = countVowelLetters(nfc);
 	if (vowels < 2) return [nfc];
 	const modern = forEngine(nfc);
-	const pieces = modern === null ? [] : GraysonEngine.syllabify(modern);
+	const pieces = modern === null ? [] : syllabify(modern);
 	if (modern !== null && pieces.join('') === modern && pieces.length === vowels) {
 		let at = 0;
 		const own = pieces.map((p) => nfc.slice(at, (at += p.length)));

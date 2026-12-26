@@ -22,6 +22,7 @@
  * discarded, so nothing leaks that outlives the Worker.
  */
 
+import { messageOf } from '../error-message';
 import type { DenigmaError, ResourceError } from './errors';
 
 /** main thread to Worker. */
@@ -74,9 +75,8 @@ const POINTER_SIZE = 4;
 const SIZE_T = 'i32';
 
 /**
- * Diagnostic-only, and deliberately generic. The user never reads this: a failed
- * conversion resolves to the calibration reset sigla on the main thread. The
- * abort carries no denigma text, so we invent none.
+ * For the console, and generic on purpose: the singer reads the uploader's own
+ * sentence. The abort carries no denigma text, so we invent none.
  */
 const FAILURE_MESSAGE = 'The score reader could not read this file.';
 
@@ -176,8 +176,4 @@ function convert(M: DenigmaModule, bytes: Uint8Array): string {
 	M._denigma_free(outputSizePtr);
 	M._denigma_free(errorPtrPtr);
 	return mnx;
-}
-
-function messageOf(err: unknown): string {
-	return err instanceof Error ? err.message : String(err);
 }

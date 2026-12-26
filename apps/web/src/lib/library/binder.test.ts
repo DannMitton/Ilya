@@ -10,12 +10,12 @@ import { describe, it, expect } from 'vitest';
 import {
 	autoName,
 	binderFileName,
-	sanitizeFileName,
 	buildBinder,
 	readBinder,
 	BINDER_FORMAT,
 	MANIFEST_NAME,
 } from './binder';
+import { sanitizeFileName } from '../file-name';
 import { listZipEntries, readZipEntry } from '$lib/reader/zip-reader';
 import { buildZip, utf8 } from './zip-writer';
 import { emptySongRecord, type MarkRow, type SongRecord } from './types';
@@ -94,6 +94,7 @@ describe('binderFileName', () => {
 
 	it('falls back rather than producing a bare extension', () => {
 		expect(binderFileName('///', TODAY)).toBe('Untitled, 16 August 2026.ilya');
+		expect(binderFileName('///', TODAY, 'Sans titre')).toBe('Sans titre, 16 August 2026.ilya');
 	});
 
 	it('caps the length in BYTES, because Cyrillic costs two apiece', () => {

@@ -34,6 +34,8 @@
  */
 import { countModernVowelLetters } from '@ilya/dictionary';
 
+import { wordKey } from './text-diff';
+
 /** What this reads of a pipeline word. */
 export interface RhymeWord {
 	cleanWord: string;
@@ -136,7 +138,7 @@ function link(members: Member[], matches: Map<string, string>): void {
 			const d = Math.abs(p.line - m.line);
 			if (best === null || d < Math.abs(best.line - m.line) || (d === Math.abs(best.line - m.line) && p.line < best.line)) best = p;
 		});
-		if (best !== null) matches.set(`${m.line}-${m.word}`, (best as Member).text);
+		if (best !== null) matches.set(wordKey(m.line, m.word), (best as Member).text);
 	});
 }
 

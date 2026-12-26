@@ -4,6 +4,7 @@
 	 * poem library's card stands, and wears its look. Its words are ruled (`i18n.ts`). Once she chooses a poem, or everything, she
 	 * sees what the field has, so the card keeps its buttons and says nothing: the open tab, POEM or LYRICS, then names it.
 	 */
+	import { fill } from '$lib/phrasing';
 	import { t, type Language } from '$lib/i18n';
 	import { COMPOSERS, POETS, formatNameForPaper } from '$lib/composers-poets';
 	import IlyaName from '$lib/components/IlyaName.svelte';
@@ -50,14 +51,14 @@
 	}
 </script>
 
-<div class="visually-hidden" aria-live="polite" aria-atomic="true">{said}</div>
+<div class="sr-only" aria-live="polite" aria-atomic="true">{said}</div>
 
 {#if link || brought}
 	<div class="card" role="group" aria-labelledby={said ? 'brought-text-said' : `intake-tab-${view}`} data-testid="brought-text-card">
 		{#if said}<p id="brought-text-said"><IlyaName text={said} /></p>{/if}
 		<div class="actions">
 			{#if link}
-				<a class="btn" href={link.href} target="_blank" rel="noopener noreferrer">{t('intake.brought.open', language).replace('{site}', link.hostname)}</a>
+				<a class="btn" href={link.href} target="_blank" rel="noopener noreferrer">{fill(t('intake.brought.open', language), { site: link.hostname })}</a>
 			{:else if brought}
 				{#each brought.poems as { poem }, i (i)}
 					{#if brought.holding !== i}
@@ -89,9 +90,9 @@
 <style>
 	.card {
 		margin-bottom: 8px;
-		padding: 0.6rem 0.7rem;
+		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--sage-head);
-		border-radius: 4px;
+		border-radius: 12px;
 		background: var(--sage-wash);
 	}
 
@@ -105,7 +106,7 @@
 	li {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-primary);
 	}
@@ -127,10 +128,10 @@
 		min-height: 32px;
 		padding: 0 12px;
 		border: 1px solid var(--sage);
-		border-radius: 4px;
+		border-radius: 999px;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		text-align: left;
 		color: var(--ink-primary);
@@ -146,39 +147,29 @@
 		margin-left: auto;
 	}
 
+	/* A first line can take two lines of the button, which a pill has no room for. */
 	.poem {
+		border-radius: 12px;
 		width: 100%;
 		justify-content: space-between;
 		gap: 12px;
 		padding: 4px 12px;
 		font-family: var(--font-serif);
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		font-weight: 400;
 	}
 
 	.count {
 		flex: none;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 
-	/* The 44px floor (`PRODUCT.md:595`) on a coarse pointer. */
+	/* The 44px floor (`PRODUCT.md`) on a coarse pointer. */
 	@media (pointer: coarse) {
 		.btn {
 			min-height: 44px;
 		}
-	}
-
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		padding: 0;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border: 0;
 	}
 </style>

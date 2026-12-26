@@ -7,10 +7,10 @@
  *
  * A text with no Cyrillic at all goes in as it came. PAPER then says what to do (`paper.notCyrillic`, ratified).
  */
-import type { SongMetadata } from '$lib/types';
 import type { InputView } from './input-views.svelte';
 import { keepRussian, loneLink } from './keep-russian';
 import { namesOnPage } from './page-names';
+import { poemOffer } from './poem-offer.svelte';
 import { fillEmpty, type FieldValues, type FillField } from './poem-metadata';
 
 /** What the field holds: the Russian, everything, or one of the poems. */
@@ -34,11 +34,6 @@ export interface NamedPeople {
 	choose: { field: 'composer' | 'poet'; names: string[] }[];
 }
 
-export interface PieceDeps {
-	get: () => SongMetadata;
-	set: (metadata: SongMetadata) => void;
-}
-
 /** Line breaks can be laid again under the words (`relining.ts`): the words are what the card speaks of. */
 const words = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
@@ -46,12 +41,6 @@ export class BroughtText {
 	#held = $state.raw<Brought | null>(null);
 	#people = $state.raw<NamedPeople | null>(null);
 	#link = $state.raw<{ songId: string; view: InputView; url: URL; field: string } | null>(null);
-	#piece: PieceDeps | null = null;
-
-	/** The page lends PIECE's fields, read and written as the singer's own edit is. */
-	attach(piece: PieceDeps): void {
-		this.#piece = piece;
-	}
 
 	/** A text has arrived whole. `before` and `after` are the field without it and with it. Answers what the field should hold. */
 	arrive(songId: string, view: InputView, before: string, after: string): string {
@@ -78,14 +67,15 @@ export class BroughtText {
 
 	/** PIECE's empty fields take what the page says once. Where it names several, she chooses. */
 	#name(songId: string, came: string): void {
-		if (!this.#piece) return;
+		const { piece } = poemOffer;
+		if (!piece) return;
 		const { title, composers, poets } = namesOnPage(came);
 		const fields: FieldValues = {};
 		if (title) fields.title = title;
 		if (composers.length === 1) fields.composer = composers[0];
 		if (poets.length === 1) fields.poet = poets[0];
-		const { metadata, put } = fillEmpty(this.#piece.get(), fields);
-		if (Object.keys(put).length > 0) this.#piece.set(metadata);
+		const { metadata, put } = fillEmpty(piece.get(), fields);
+		if (Object.keys(put).length > 0) piece.set(metadata);
 		const choose = (
 			[
 				{ field: 'composer', names: composers },
@@ -125,9 +115,10 @@ export class BroughtText {
 
 	/** She chose a name for PIECE. Never over one that is there. */
 	chooseName(field: FillField, name: string): void {
-		if (!this.#piece || !this.#people) return;
-		const { metadata, put } = fillEmpty(this.#piece.get(), { [field]: name });
-		this.#piece.set(metadata);
+		const { piece } = poemOffer;
+		if (!piece || !this.#people) return;
+		const { metadata, put } = fillEmpty(piece.get(), { [field]: name });
+		piece.set(metadata);
 		this.#people = { ...this.#people, put: { ...this.#people.put, ...put }, choose: this.#people.choose.filter((c) => c.field !== field) };
 	}
 

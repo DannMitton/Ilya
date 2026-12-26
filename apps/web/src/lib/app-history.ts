@@ -1,5 +1,5 @@
 /**
- * BACK STAYS INSIDE ILYA (phone fixes, lane 148, fix 5; Dann 2026-12-14). The rules for what Ilya writes into the
+ * BACK STAYS INSIDE ILYA (phone fixes; Dann 2026-12-14). The rules for what Ilya writes into the
  * browser's history and what a Back or Forward means, as plain functions over `history.state`, so vitest reaches them.
  * The one popstate listener that acts on them is `reading-screens.svelte.ts`'s, extended rather than doubled.
  *

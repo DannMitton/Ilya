@@ -22,6 +22,7 @@
  * `lib/text/input-views.test.ts`.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { waitForSeats } from '../e2e/helpers';
 import { declineLibraryPoem } from './phone-view';
 
 const FIXTURE = 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml';
@@ -140,9 +141,8 @@ test.describe('Input, two views (N.135 stage 3)', () => {
 			return t && !t.disabled;
 		}, undefined, { timeout: 60_000 });
 		await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
-		const seated = page.waitForEvent('console', { predicate: (m) => m.text().startsWith('[Ilya] N.160 seats:'), timeout: 90_000 });
 		await page.locator('input.hidden-input').setInputFiles(FIXTURE);
-		await seated;
+		await waitForSeats(page);
 		await page.waitForTimeout(2500);
 		// Row 163 step 7 replaced the line this read (« Your score's sung words are in Lyrics ») with LYRICS' own line; the poem library
 		// then fills POEM from the drop, so « Not this poem » empties it first (lane 154).

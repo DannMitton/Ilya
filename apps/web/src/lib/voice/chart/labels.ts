@@ -14,9 +14,9 @@ export interface LabelAnchor {
 	r: number;
 }
 
-export type LabelSide = 'NE' | 'SE' | 'NW' | 'SW';
+type LabelSide = 'NE' | 'SE' | 'NW' | 'SW';
 
-export interface PlacedLabel {
+interface PlacedLabel {
 	id: string;
 	/** The centre of the symbol's box. */
 	x: number;
@@ -37,16 +37,16 @@ const DX = 0.8;
 const DY = 0.55;
 const GAP = 2;
 
-interface Box {
+interface SymbolBox {
 	x: number;
 	y: number;
 	w: number;
 	h: number;
 }
 
-const boxesOverlap = (a: Box, b: Box) => Math.abs(a.x - b.x) * 2 < a.w + b.w && Math.abs(a.y - b.y) * 2 < a.h + b.h;
+const boxesOverlap = (a: SymbolBox, b: SymbolBox) => Math.abs(a.x - b.x) * 2 < a.w + b.w && Math.abs(a.y - b.y) * 2 < a.h + b.h;
 /** A circle against a box: the nearest point of the box to the circle's centre is within the radius. */
-function circleHitsBox(cx: number, cy: number, r: number, b: Box): boolean {
+function circleHitsBox(cx: number, cy: number, r: number, b: SymbolBox): boolean {
 	const nx = Math.max(b.x - b.w / 2, Math.min(cx, b.x + b.w / 2));
 	const ny = Math.max(b.y - b.h / 2, Math.min(cy, b.y + b.h / 2));
 	return (cx - nx) ** 2 + (cy - ny) ** 2 < r * r;
@@ -56,11 +56,11 @@ export function placeLabels(anchors: readonly LabelAnchor[], size: number, bound
 	const w = 0.7 * size;
 	const h = size;
 	const placed: PlacedLabel[] = [];
-	const boxes: Box[] = [];
+	const boxes: SymbolBox[] = [];
 	for (const a of anchors) {
-		let best: { side: LabelSide; box: Box; hits: number } | null = null;
+		let best: { side: LabelSide; box: SymbolBox; hits: number } | null = null;
 		for (const [side, sx, sy] of SIDES) {
-			const box: Box = { x: a.x + sx * DX * size, y: a.y + sy * DY * size, w, h };
+			const box: SymbolBox = { x: a.x + sx * DX * size, y: a.y + sy * DY * size, w, h };
 			let hits = 0;
 			if (box.x - w / 2 < 0 || box.x + w / 2 > bounds.w || box.y - h / 2 < 0 || box.y + h / 2 > bounds.h) hits += 1;
 			for (const o of anchors) if (circleHitsBox(o.x, o.y, o.r + GAP, box)) hits += 1;

@@ -35,15 +35,14 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # The score reader's models, 212.6 MB, fetched from the omr-models-465
-      # release. The path also receives metre/ and underlay/ on a build, and the
-      # key hashes neither of their scripts, so after a revision of either, the
-      # old file can return beside the new one in CI's build output. Nothing
-      # deploys from CI's build.
+      # release. The key is the list of models. The path also receives metre/
+      # and underlay/ on a build, and their scripts empty both folders first,
+      # so an old file from the cache does not stay.
       - name: Cache the score reader's models
         uses: actions/cache@v4
         with:
           path: apps/web/static/omr/models
-          key: omr-models-${{ runner.os }}-${{ hashFiles('apps/web/scripts/fetch-omr-models.mjs') }}
+          key: omr-models-${{ runner.os }}-${{ hashFiles('apps/web/scripts/omr-models.json') }}
 
       # Type-check the whole web project with svelte-check, including modules that
       # nothing imports yet (the engine batch core). vite build tree-shakes those
@@ -135,15 +134,14 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # The score reader's models, 212.6 MB, fetched from the omr-models-465
-      # release. The path also receives metre/ and underlay/ on a build, and the
-      # key hashes neither of their scripts, so after a revision of either, the
-      # old file can return beside the new one in CI's build output. Nothing
-      # deploys from CI's build.
+      # release. The key is the list of models. The path also receives metre/
+      # and underlay/ on a build, and their scripts empty both folders first,
+      # so an old file from the cache does not stay.
       - name: Cache the score reader's models
         uses: actions/cache@v4
         with:
           path: apps/web/static/omr/models
-          key: omr-models-${{ runner.os }}-${{ hashFiles('apps/web/scripts/fetch-omr-models.mjs') }}
+          key: omr-models-${{ runner.os }}-${{ hashFiles('apps/web/scripts/omr-models.json') }}
 
       # Fetch the models here, strictly, so the download happens outside the web
       # server's 30 seconds (playwright.config.ts). `pnpm dev` then finds the

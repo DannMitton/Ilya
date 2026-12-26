@@ -65,7 +65,7 @@ describe('the Report link (lib/report.ts)', () => {
 		expect(reportHref(general, 'fr').startsWith(`mailto:${REPORT_ADDRESS}?subject=`)).toBe(true);
 	});
 
-	// Lane 167: the Report panel. No instruction line in the body; the singer's words first; Copy carries address and subject.
+	// The Report panel. No instruction line in the body; the singer's words first; Copy carries address and subject.
 	it('puts no instruction text in the body, only the details when the singer wrote nothing', () => {
 		for (const lang of ['en', 'fr'] as const) {
 			const body = reportBody(word, lang, 'abc1234');

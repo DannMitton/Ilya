@@ -1,7 +1,4 @@
-/**
- * Row 181 step 6: the swipe that dismisses the Loupe, moved out of the page, and the pointers it counts so that a pinch on the print
- * strip is never read as it (memo finding 2).
- */
+/** The swipe that dismisses the Loupe, and the pointers it counts so that a pinch on the print strip is never read as one. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LoupeSwipe } from './loupe-swipe.svelte';
 

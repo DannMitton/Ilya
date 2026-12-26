@@ -103,8 +103,7 @@ describe('installHomographEntries (N.14)', () => {
  *
  * These drive the exported `loadDictionary` with a mocked global `fetch` and
  * `fake-indexeddb` on `globalThis`; `openDB` and the other internals are not
- * exported and are not reached around. A fresh `IDBFactory` per test: the loader
- * never closes its connections, so deleting a database would block.
+ * exported and are not reached around. A fresh `IDBFactory` per test.
  */
 describe('loadDictionary without a connection (N.195)', () => {
 	const fixtures = new Map<string, CompactFixture>();
@@ -118,6 +117,7 @@ describe('loadDictionary without a connection (N.195)', () => {
 	interface Net {
 		manifest?: object | 'reject' | 'http500';
 		json?: 'ok' | 'reject' | 'http503';
+		blurb?: 'reject';
 		files?: 'ok' | 'reject';
 		gz?: 'ok' | 'http404';
 	}
@@ -135,7 +135,7 @@ describe('loadDictionary without a connection (N.195)', () => {
 				return json(net.manifest);
 			}
 			if (path.endsWith('singer-supplement.json') || path.endsWith('blurb-composer.json')) {
-				if (net.json === 'reject') throw new TypeError('Failed to fetch');
+				if (net.json === 'reject' || (net.blurb === 'reject' && path.endsWith('blurb-composer.json'))) throw new TypeError('Failed to fetch');
 				if (net.json === 'http503') return new Response('', { status: 503 });
 				return json({});
 			}
@@ -220,7 +220,7 @@ describe('loadDictionary without a connection (N.195)', () => {
 		expect((await get<ArrayBuffer>(coreKey('h1')))?.byteLength).toBe(fixture('h1').compact.core.bytes);
 	});
 
-	// Lane 146b: the one assertion that changes. Homographs are in the core binary, so they are ready when loading ends.
+	// The one assertion that changes. Homographs are in the core binary, so they are ready when loading ends.
 	it('homographsReady is true in the same state change that ends loading, and is announced once', async () => {
 		serve({ manifest: manifestFor('h2') });
 		const seen: LoaderState[] = [];
@@ -328,6 +328,13 @@ describe('loadDictionary without a connection (N.195)', () => {
 		expect(state.error).toBe('Failed to fetch');
 	});
 
+	it('(e) the dictionary stands when only the card notes do not load (N.204 unit n, D6)', async () => {
+		serve({ manifest: manifestFor('h1'), blurb: 'reject' });
+		const state = await start();
+		expect(state.error).toBeNull();
+		expect(state.entryCount).toBe(2);
+	});
+
 	it('(e) a response that is not ok throws, whatever is stored', async () => {
 		serve({ manifest: manifestFor('h1') });
 		await start();
@@ -341,7 +348,7 @@ describe('loadDictionary without a connection (N.195)', () => {
 	});
 });
 
-/** Lane 146b: what the compact loader fetches, reports, and injects. */
+/** What the compact loader fetches, reports, and injects. */
 describe('loadDictionary with the compact dictionary (lane 146b)', () => {
 	const f = compactFixture('c1', ['гора', 'горе', 'мир'], { гора: { E: 'a mountain', F: 'une montagne' }, горе: { E: 'grief; the mountain word' } }, {
 		горе: [

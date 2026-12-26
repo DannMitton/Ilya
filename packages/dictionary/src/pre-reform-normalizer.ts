@@ -1,5 +1,5 @@
 /**
- * @ilya/dictionary – Pre-1918 orthography normaliser (item N.12)
+ * @ilya/dictionary – Pre-1918 orthography normaliser
  *
  * The Russian orthographic reform of 1917-1918 abolished THREE letters by
  * decree, yat, fita, and decimal i, and dropped the hard sign at the end of
@@ -19,12 +19,8 @@
  * in the pre-reform fashion."
  *
  * WHY IT MATTERS, and it is not cosmetic. Ilya's dictionary holds modern forms
- * only. A pre-reform spelling therefore misses every lookup, and
- * `apps/web/src/lib/pipeline.ts` falls through to `stress = -2` with
- * `stressSource = 'inferred'`. Its own comment at that branch reads "no stress
- * mark displayed". So today a pre-reform word prints on Ilya's page with NO
- * STRESS MARK AT ALL, and the singer is given no reason why. That is the
- * defect this module closes.
+ * only. Without this module a pre-reform spelling would miss every lookup, and
+ * the word would print with NO STRESS MARK AT ALL and no reason why.
  *
  * DANN'S RULING, 2026-07-16, and it governs every line here:
  *   - build it;
@@ -33,9 +29,7 @@
  *     the quiet ё-sigla provenance", silent here means resolves without asking,
  *     carrying quiet provenance. It does not mean leaves no trace.
  *   - RUN PRE-DICTIONARY: the normaliser runs before the dictionary query. This
- *     is a statement about ORDER. It says nothing about what the page prints,
- *     and an earlier version of this header claimed otherwise. See the
- *     ATTRIBUTION note below.
+ *     is a statement about ORDER. It says nothing about what the page prints.
  *   - NEVER TOUCH ь. The letter the reform dropped word-finally is the hard
  *     sign ъ. The soft sign ь is a live letter of modern Russian and marks
  *     palatalisation; removing one for the other changes what a word means.
@@ -55,15 +49,15 @@
  * the page must check it against the dictionary first, as `pipeline.ts` does.
  *
  * Three of Ilya's own artefacts already said so, and only the code did not:
- *   - `GuideContent.svelte:291`, its published description: "It automatically
- *     updates and normalises spelling."
- *   - `LearnContent.svelte:2124-2127`, its Learn table, on each abolished
- *     letter: "Substitute its modern counterpart."
- *   - `reconciliation/taxonomy.ts:15` and `:20`, where `'orthographic-trivia'`
+ *   - GUIDE (`GuideContent.svelte`): "It automatically updates and normalises
+ *     spelling."
+ *   - LEARN (`LearnContent.svelte`), its table of obsolete letters, which gives
+ *     the modern counterpart of each.
+ *   - `reconciliation/taxonomy.ts`, where `'orthographic-trivia'`
  *     is `'auto-reconciled'`, "auto-reconciled toward Ilya, quiet provenance".
  *
  * And the measured reason it cannot be otherwise: `GraysonEngine.transcribe`
- * reads the printed spelling, and its grapheme inventory (`engine.ts:232-233`)
+ * reads the printed spelling, and its grapheme inventory (`letters.ts`)
  * holds no pre-reform letter and silently DELETES what it does not recognise.
  * Measured in E.33: дѣти as printed transcribes to `ˈttʲi`, because dropping ѣ
  * leaves д beside т and the д assimilates; as дети it is `ˈdʲetʲi`.
@@ -74,22 +68,16 @@
  * old spelling knows something the new one does not. Consuming it for the
  * homograph pick is NOT built yet and is named as owed.
  *
- * ATTRIBUTION, recorded because it cost a session. An earlier version of this
- * header read "NORMALISE FOR LOOKUP, NEVER FOR DISPLAY" in exactly those capitals
- * and cited A14. Dann never ruled it. It was a re-reading of his "run
- * pre-dictionary" above, written into this comment, then attributed to him in
- * `e32-session-record` §1.2, then restated as a standing prohibition in the E.33
- * opener in his own voice. He caught it by ear from the capitals. Traced in
- * `claude/e33-a-rule-dann-never-made_2026-08-08.md`. Before restating a ruling as
- * standing, read the document that recorded it, not the document that cited it.
+ * "Normalise for lookup, never for display" is NOT a ruling of Dann's, though
+ * an earlier version of this header said so
+ * (`claude/e33-a-rule-dann-never-made_2026-08-08.md`).
  *
  * SCOPE. The reform also rewrote grammatical ENDINGS: -аго → -ого and -яго →
  * -его (with -аго → -его after ж, ц, ч, ш, щ), plural -ыя/-ія → -ые/-ие,
  * онѣ → они, and ея → ее. Those are morphological rather than orthographic, so
- * the character map above cannot reach them: новаго has only modern letters.
- * They were RULED IN by Dann on 2026-08-08 ("let's aim for completeness") as
- * N.12 increment 2, and are BUILT since QUEUE row 25 (2026-10-11), at the end
- * of this file, as proposals the caller's dictionary disposes of
+ * the character map (`ABOLISHED_LETTERS`) cannot reach them: новаго has only modern letters.
+ * They were RULED IN by Dann on 2026-08-08 ("let's aim for completeness") and
+ * stand at the end of this file, as proposals the caller's dictionary disposes of
  * (`apps/web/src/lib/old-spelling.ts`):
  *
  * - `oldEndingCandidates`: -аго and -яго change for the page, the
@@ -99,10 +87,8 @@
  *   the transcription keep the word as the letter map leaves it. The
  *   irregular pronouns are a closed TABLE, because ѣ→е turns онѣ into оне.
  *
- * The note that stood here, that the endings waited on a ruling about the
- * rhyme conflict (Pushkin rhymes онѣ with женѣ, Tyutchev моя with нея), was
- * stale: the conflict was dissolved on 2026-08-08, the day it was raised. The
- * lookup-only rule keeps the printed letters in the IPA, so no rhyme moves.
+ * The lookup-only rule keeps the printed letters in the IPA, so no rhyme moves:
+ * Pushkin rhymes онѣ with женѣ, and Tyutchev моя with нея.
  *
  * COMPOSITION with the poetic normaliser, which is no longer a composition.
  * Because this module now runs at INTAKE, `pipeline.ts` has already modernised
@@ -133,8 +119,9 @@
  * The pairs are homophonous by the reform's own logic: it removed "pairs of
  * completely homophonous graphemes from the Russian alphabet", so each
  * substitution below changes spelling and never pronunciation. That is why
- * this module is safe to run silently, and why it can never alter the IPA
- * Ilya prints.
+ * this module is safe to run silently. It does change the IPA Ilya prints, for
+ * the better: the engine drops a letter it does not know, so дѣти as printed
+ * lost its vowel.
  *
  * Codepoints are named explicitly because three of these four are visually
  * confusable with letters that must NOT be touched.
@@ -160,9 +147,8 @@ const ABOLISHED_LETTERS: ReadonlyMap<string, string> = new Map([
  *
  * The lookahead asks whether a modern Cyrillic letter FOLLOWS, which covers the
  * end of the string, a hyphen, a comma, and a closing guillemet in one test. That
- * matters now that this module runs at intake, where the token still carries its
- * punctuation: an earlier version tested only for end-of-string or a hyphen, so
- * мараѳонъ, kept its hard sign and missed the dictionary.
+ * matters because this module runs at intake, where the token still carries its
+ * punctuation, as in «мараѳонъ,».
  *
  * ORDER IS LOAD-BEARING. This runs on the letter-MAPPED string, never on the raw
  * one, because a pre-reform letter is not a modern Cyrillic letter and would fail
@@ -183,33 +169,14 @@ const ABOLISHED_LETTERS: ReadonlyMap<string, string> = new Map([
  * when used internally."
  *
  * A RUN of word-final hard signs (спитъЪ) is an OCR misread of one heavy printed
- * hard sign, read as two glyphs (QUEUE row 81), so the whole run goes. No Russian
- * word known to the desk ends in two hard signs (not verified against a source),
- * and of row 81's 101 printed word-final hard signs none is doubled on the page.
+ * hard sign, read as two glyphs, so the whole run goes. No Russian
+ * word is known to end in two hard signs (not verified against a source),
+ * and of 101 printed word-final hard signs none is doubled on the page.
  * The capture class omits ъ and Ъ, and the lookahead class keeps them out of
  * "followed by a letter", so a doubled MEDIAL hard sign (съЪесть) is not collapsed.
  */
 const PART_FINAL_HARD_SIGN = /([а-щы-яА-ЩЫ-ЯёЁ])[ъЪ]+(?![а-яА-ЯёЁ])/g;
 
-/**
- * Attempt to normalise a pre-1918 spelling to its modern dictionary form.
- *
- * Returns an array of candidate modern forms, matching `normalizePoetic`'s
- * contract so the caller can run one loop over both. The array holds at most
- * one entry, because every rule here is deterministic: ѣ is always е, and a
- * word-final or part-final ъ always goes. It is EMPTY when the token carries no pre-reform
- * feature at all, which is the overwhelmingly common case and is how a modern
- * text pays nothing for this module's existence.
- *
- * A token consisting only of a hard sign is returned unchanged (as an empty
- * candidate list) rather than reduced to the empty string.
- *
- * @param token - Cyrillic word. Punctuation, guillemets, and a trailing hyphen
- *                may be present, because the intake caller has not stripped them
- *                yet; the hard-sign rule accounts for that. Any case is handled,
- *                so a line-initial capital is not silently skipped.
- * @returns At most one candidate modern form; empty if nothing pre-reform was found.
- */
 /**
  * Does this token still carry a letter the reform abolished?
  *
@@ -219,7 +186,7 @@ const PART_FINAL_HARD_SIGN = /([а-щы-яА-ЩЫ-ЯёЁ])[ъЪ]+(?![а-яА-Я�
  * declines a modernised form, and the printed form therefore keeps its pre-reform
  * spelling, Ilya must ABSTAIN on stress rather than trust the pre-reform
  * dictionary entry. большіе's own entry gives stress 0 where большие gives 1
- * (census, 2026-08-08), and `GraysonEngine`'s inventory (`engine.ts:232-233`)
+ * (census, 2026-08-08), and `GraysonEngine`'s inventory (`letters.ts`)
  * silently deletes the і, so the IPA is corrupt as well. A confident stress mark
  * over a corrupted transcription is worse than an honest VERIFY box.
  *
@@ -241,6 +208,13 @@ export function hasAbolishedLetter(token: string): boolean {
 	return false;
 }
 
+/**
+ * The modern spelling of a pre-1918 word, or null where nothing in it is pre-reform. There is one answer, because every rule here is
+ * deterministic: ѣ is always е, and a word-final or part-final ъ always goes. A token that is only a hard sign gives null.
+ *
+ * @param token - Cyrillic word, any case. Punctuation, guillemets, and a trailing hyphen may be present: the intake caller has not
+ *                stripped them yet, and the hard-sign rule allows for them.
+ */
 export function modernisePreReform(token: string): string | null {
 	if (!token) return null;
 
@@ -306,7 +280,7 @@ export function modernisePreReform(token: string): string | null {
 	return changed ? dropped.normalize('NFC') : null;
 }
 
-// ── N.12 increment 2, the old endings (QUEUE row 25) ──────────────────
+// ── The old endings ──────────────────
 
 const HUSHING_OR_TS = /[жцчшщЖЦЧШЩ]$/;
 
@@ -343,8 +317,7 @@ export function oldEndingCandidates(token: string): string[] {
 /**
  * Old spellings whose MODERN TWIN gives the stress and the gloss, while the
  * page and the transcription keep the word as the letter map leaves it (QUEUE
- * row 25, DESK DEFAULT: how these are sung is Dann's to say, and he has not
- * been asked). A closed table, as the header asks for the irregular pronouns:
+ * row 25, DESK DEFAULT; how they are sung is open, `docs/open-questions.md`). A closed table, as the header asks for the irregular pronouns:
  * ѣ → е turns онѣ into оне, which is not они.
  */
 const LOOKUP_ONLY_TABLE: ReadonlyMap<string, string> = new Map([
@@ -366,7 +339,7 @@ const LOOKUP_ONLY_TABLE: ReadonlyMap<string, string> = new Map([
  * @param token - Cyrillic word, any case, punctuation permitted.
  */
 export function lookupOnlyTwin(token: string): string | null {
-	const bare = token.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}]/gu, '').normalize('NFC');
+	const bare = token.toLowerCase().replace(/[^\p{L}\p{M}]/gu, '').normalize('NFC');
 	if (!bare) return null;
 	const table = LOOKUP_ONLY_TABLE.get(bare);
 	if (table) return table;

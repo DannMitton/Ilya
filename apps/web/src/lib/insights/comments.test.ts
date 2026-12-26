@@ -40,7 +40,7 @@ import { t } from '../i18n';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 
-/** Mitton's profile as the frequency run carries it (`frequency-run.run.ts:87`). */
+/** Mitton's profile as the frequency run carries it (`frequency-run.run.ts`). */
 const MITTON: VoiceProfileSnapshot = {
 	fR1: { i: 296, e: 381, ɪ: 393, ɨ: 404, u: 346, o: 489, ɛ: 577, ʌ: 616, ɑ: 617, a: 711 },
 	range: { lowest: P('A', 2), highest: P('E', 4) },
@@ -66,10 +66,11 @@ function song(rows: Row[]) {
 			held: held === 'held',
 			heldBasis: 'is-long-sustain',
 			...(band === 'first' ? {} : { approach: { semitones: semis, band, afterRest: false } }),
-			phrase: { index: phrase, position: 'middle', quavers: 0 },
+			phrase: { index: phrase, position: 'middle', quavers: 0, seconds: 0 },
 			quavers: 1,
 			seconds,
 			onsetPhonationQuavers: i,
+			onsetPhonationSeconds: 0,
 		};
 	});
 	return { notes, pitchOf: (id: string) => pitches.get(id) };
@@ -382,7 +383,7 @@ describe("the three rendered comments reproduce Dann's ratified r7 text", () => 
 		expect(en.r.hidden).toHaveLength(3);
 		expect(forced(at(t01, 'e11')!, T01, 'fr', false).text).toBe(FR_D4);
 	});
-	// Lane 142: in-text citations are short author-date (Dann 2026-12-08), so titles italicize only in Further reading.
+	// In-text citations are short author-date (Dann 2026-12-08), so titles italicize only in Further reading.
 	it('sets fR1 as Titze prints it, and the terms of art in italics', () => {
 		const { r } = forced(at(t01, 'e4')!, T01, 'en');
 		const i = r.frame.findIndex((x) => x.text === 'f' && x.title);

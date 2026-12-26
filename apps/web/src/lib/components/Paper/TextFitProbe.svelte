@@ -1,12 +1,9 @@
 <script lang="ts">
-	import type { ResolvedGloss } from '$lib/text/gloss-edit';
 	import { tick } from 'svelte';
 	import type { LineData, WordStackData } from '$lib/types';
-	import type { NotationPreferences } from '@ilya/phonology';
-	import type { Language } from '$lib/i18n';
 	import { contentWidth, ROW_HEIGHT } from '$lib/page-config';
 	import { pieceKey, type PieceMetrics } from '$lib/page-fit';
-	import VerseLine from './VerseLine.svelte';
+	import VerseLine, { type WordDrawing } from './VerseLine.svelte';
 	/*
 	 * TextFitProbe.svelte: THE ONE MEASUREMENT TEXT'S PAGES ARE CUT FROM (step 7, part 1; `page-fit.ts` says why).
 	 *
@@ -32,15 +29,12 @@
 	interface Props {
 		pieces: LineData[];
 		pageWidth: number;
-		notationPrefs: NotationPreferences;
-		language: Language;
-		showStressDiacritics?: boolean;
-		spotReconstitution?: Map<string, boolean>;
-		glossOverrides?: Map<string, ResolvedGloss>;
+		/** What a word's width depends on; the page's colours and taps do not come here. */
+		drawing: WordDrawing;
 		/** The result: a measurement per piece key, and the two constants where a one-row line was among the pieces. */
 		onmeasured: (result: { pieces: Map<string, PieceMetrics>; rowBox?: number; overhang?: number }) => void;
 	}
-	let { pieces, pageWidth, notationPrefs, language, showStressDiacritics = false, spotReconstitution, glossOverrides, onmeasured }: Props = $props();
+	let { pieces, pageWidth, drawing, onmeasured }: Props = $props();
 
 	let root = $state<HTMLDivElement | undefined>(undefined);
 
@@ -99,7 +93,7 @@
 <div class="text-fit-probe" aria-hidden="true" inert bind:this={root} style="width: {contentWidth(pageWidth)}px; --row-gap: 0px; --row-height: {ROW_HEIGHT}px;">
 	{#each pieces as piece (pieceKey(piece))}
 		<div class="probe-row" data-key={pieceKey(piece)}>
-			<VerseLine words={piece.words as WordStackData[]} {notationPrefs} {showStressDiacritics} {language} {spotReconstitution} {glossOverrides} probe />
+			<VerseLine words={piece.words as WordStackData[]} {...drawing} probe />
 		</div>
 	{/each}
 </div>

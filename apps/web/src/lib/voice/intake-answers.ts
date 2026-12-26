@@ -1,5 +1,5 @@
 /**
- * THE INTAKE'S ANSWERS, as data (N.203 lane 61, Step 1). `InsightsIntake.svelte` held one panel; it is two stations now, "Describe your
+ * THE INTAKE'S ANSWERS, as data. `InsightsIntake.svelte` held one panel; it is two stations now, "Describe your
  * voice" (the five questions on how the voice is doing) and "What INSIGHTS shares, and how" (the topics, the acoustics question, and how
  * comments appear). Both write the WHOLE `intake` object (`setOwn({ intake })`), so the function that decides what is stored lives here, once:
  * two copies of `tidy` could store two shapes.

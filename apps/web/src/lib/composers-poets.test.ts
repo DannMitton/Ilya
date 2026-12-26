@@ -252,3 +252,10 @@ describe('row 182: the two composers the arias add, and every aria’s composer 
 		expect([...unmatched]).toEqual([]);
 	});
 });
+
+describe('the order a singer scrolls (N.204 unit n, D11)', () => {
+	it.each([['composers', COMPOSERS], ['poets', POETS]] as const)('lists the %s by surname', (_name, list) => {
+		const names = list.map((p) => p.latin);
+		expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')));
+	});
+});

@@ -1,4 +1,11 @@
-import { autocorr, levinson, polyRoots, resampleTo, hann, welchPSD, hilbertEnvelope, butterLowpassFiltfilt, findPeaksHeight, mean, std } from './dsp';
+/**
+ * The stationarity guard: which stretch of a take is steady? It follows a coarse
+ * fR1 and fR2, the spectrum's shape, and the pulse rate from frame to frame, and
+ * names the longest stretch of at least `MIN_STABLE_S` in which all four hold.
+ * `analyze.ts` reads that stretch; the guard's own numbers are never a reading.
+ */
+import { mean, polesOf, resampleTo, round3, std, welchPSD, windowedPredictor } from './dsp';
+import { pulseEnvelope, pulsePeaks } from './pulses';
 
 const FRAME_MS = 100, HOP_FRAC = 0.5, MIN_STABLE_S = 1.5;
 const T_FR1_CV = 0.08, T_FR2_CV = 0.12, T_ENVCORR = 0.92, T_RATE_CV = 0.25;
@@ -10,21 +17,14 @@ function frameIndex(n: number, sr: number): [number, number][] {
 	return idx;
 }
 
+/** The coarse fit follows a frame's lowest two poles narrower than 1,600 Hz: enough to see movement, not a reading. */
+const COARSE_SR = 8000, COARSE_ORDER = 12, COARSE_MAX_BW = 1600;
+
 function coarseFormants(fr: Float64Array, sr: number): [number, number] {
-	const target = 8000, order = 12;
-	const yr = resampleTo(fr, sr, target), w = hann(yr.length), yw = new Float64Array(yr.length);
-	for (let i = 0; i < yr.length; i++) yw[i] = yr[i] * w[i];
-	const r = autocorr(yw, order); if (r[0] <= 0) return [NaN, NaN]; r[0] *= 1.0001;
-	const a = levinson(r, order);
-	const fs: number[] = [];
-	for (const rt of polyRoots(a)) {
-		if (rt.im <= 0) continue;
-		const f = (Math.atan2(rt.im, rt.re) * target) / (2 * Math.PI);
-		const bw = -0.5 * (target / (2 * Math.PI)) * Math.log(Math.hypot(rt.re, rt.im) + 1e-12);
-		if (f > 90 && f < 3900 && bw < 400) fs.push(f);
-	}
-	fs.sort((x, y) => x - y);
-	return [fs[0] ?? NaN, fs[1] ?? NaN];
+	const a = windowedPredictor(resampleTo(fr, sr, COARSE_SR), COARSE_ORDER);
+	if (!a) return [NaN, NaN];
+	const fs = polesOf(a, COARSE_SR).filter((p) => p.f > 90 && p.f < 3900 && p.bw < COARSE_MAX_BW);
+	return [fs[0]?.f ?? NaN, fs[1]?.f ?? NaN];
 }
 
 function envBands(fr: Float64Array, sr: number, nbands = 20): Float64Array {
@@ -42,8 +42,7 @@ function envBands(fr: Float64Array, sr: number, nbands = 20): Float64Array {
 }
 
 function pulseRate(fr: Float64Array, sr: number): number {
-	const env = butterLowpassFiltfilt(hilbertEnvelope(fr), 250, sr);
-	const pk = findPeaksHeight(env, mean(env) + 1.5 * std(env), Math.floor(sr * 0.005));
+	const pk = pulsePeaks(pulseEnvelope(fr, sr), sr);
 	if (pk.length < 2) return NaN;
 	let s = 0; for (let i = 1; i < pk.length; i++) s += pk[i] - pk[i - 1];
 	return sr / (s / (pk.length - 1));
@@ -69,8 +68,7 @@ function adjacentCorrelations(envs: Float64Array[]): number[] {
 
 interface WindowStats { cv1: number; cv2: number; mincor: number; cvr: number; }
 
-/** The four quantities the guard tests. Arithmetic unchanged from the single
- *  boolean this replaced; `windowPasses` is now the same test read off these. */
+/** The four quantities the guard tests, on one window. */
 function measure(fr1: number[], fr2: number[], cor: number[], rates: number[], lo: number, hi: number): WindowStats {
 	const cv1 = cv(fr1.slice(lo, hi)), cv2 = cv(fr2.slice(lo, hi)), cvr = cv(rates.slice(lo, hi));
 	let mincor = 1;
@@ -79,7 +77,7 @@ function measure(fr1: number[], fr2: number[], cor: number[], rates: number[], l
 }
 
 /** Names of the tests this window failed. Written as negations so a NaN, which
- *  compares false against everything, counts as a failure exactly as it did. */
+ *  compares false against everything, counts as a failure. */
 function failedIn(m: WindowStats, frames: number): string[] {
 	const out: string[] = [];
 	if (frames < 2) out.push('frames');
@@ -98,16 +96,15 @@ function windowPasses(fr1: number[], fr2: number[], cor: number[], rates: number
 /** Three places. `null` where the quantity could not be formed at all: `cv()`
  *  returns Infinity on fewer than two measurable frames, and an infinity on the
  *  console says nothing a reader can act on. The name still appears in `failed`. */
-function round3(x: number): number | null {
-	return Number.isFinite(x) ? Math.round(x * 1000) / 1000 : null;
+function shown(x: number): number | null {
+	return Number.isFinite(x) ? round3(x) : null;
 }
 
 /**
- * What the guard measured on one window. N.80 step 2: the guard used to answer
- * yes or no, and a [u] take that came back `Provisional` said nothing about which
- * of the four tests refused it or by how much.
+ * What the guard measured on one window, for the capture log: which of the four
+ * tests refused it, and by how much.
  */
-export interface GuardWindowDiag {
+interface GuardWindowDiag {
 	spanS: number;
 	cv1: number | null; cv2: number | null; mincor: number | null; cvr: number | null;
 	failed: string[];
@@ -124,7 +121,7 @@ export interface GuardWindowDiag {
  * and `segmentS` is null: `best` then says which window came closest and what
  * stopped it.
  */
-export interface GuardDiag { full: GuardWindowDiag; best: GuardWindowDiag | null; }
+interface GuardDiag { full: GuardWindowDiag; best: GuardWindowDiag | null; }
 
 export interface GuardResult { reading: 'Captured' | 'Provisional'; fullWindow: boolean; segmentS: [number, number] | null; spanS: number; diag: GuardDiag; }
 
@@ -136,9 +133,7 @@ export function guard(y: Float64Array, sr: number): GuardResult {
 		const [f1, f2] = coarseFormants(fr, sr);
 		fr1.push(f1); fr2.push(f2); envs.push(envBands(fr, sr)); rates.push(pulseRate(fr, sr));
 	}
-	// Under two frames there is no window to test and never was: `windowPasses`
-	// refused on `hi - lo < 2` and the sub-window loop could not run. Same verdict,
-	// stated up front so the diagnostic below can index `idx` safely.
+	// Under two frames there is no window to test.
 	if (nf < 2)
 		return {
 			reading: 'Provisional', fullWindow: false, segmentS: null, spanS: 0,
@@ -150,7 +145,7 @@ export function guard(y: Float64Array, sr: number): GuardResult {
 		const m = measure(fr1, fr2, cor, rates, lo, hi);
 		return {
 			spanS: spanS(lo, hi),
-			cv1: round3(m.cv1), cv2: round3(m.cv2), mincor: round3(m.mincor), cvr: round3(m.cvr),
+			cv1: shown(m.cv1), cv2: shown(m.cv2), mincor: shown(m.mincor), cvr: shown(m.cvr),
 			failed: failedIn(m, hi - lo)
 		};
 	};

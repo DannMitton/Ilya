@@ -1,5 +1,5 @@
 /**
- * ONE SCREEN AT A TIME (GUIDE and LEARN style refresh, lane 136, 2026-12-11). Dann ruled that tapping a QuickStart
+ * ONE SCREEN AT A TIME (GUIDE and LEARN style refresh, 2026-12-11). Dann ruled that tapping a QuickStart
  * opens a screen holding only that QuickStart, with a clear way back, and the brief extends the pattern to every
  * top-level part of the GUIDE and to every LEARN section
  * (`/mnt/project-files/guide/style/brief-guide-learn-style-build_r2_2026-12-11.md`).
@@ -23,7 +23,7 @@ export const OPENING = { guide: 'guide-start', learn: 'learn-title' } as const;
 export type ReadingDoc = keyof typeof OPENING;
 
 /** The screen each document shows now. Survives a trip to another tab, as the address's anchor does. */
-export const readingScreens = $state<Record<ReadingDoc, string>>({ ...OPENING });
+const readingScreens = $state<Record<ReadingDoc, string>>({ ...OPENING });
 
 /**
  * Where the reader last arrived, for the table of contents to mark (2026-12-13). The page's scroll-spy reads a band a
@@ -76,7 +76,7 @@ export function revealScreenOf(el: HTMLElement): { target: HTMLElement; switched
 	}
 	const heading = section.querySelector<HTMLElement>(`#${CSS.escape(next)}`) ?? el;
 	// A visually hidden heading (the openings') hands focus to the block that holds it, which shows a ring.
-	focusQuietly(heading.classList.contains('visually-hidden') ? (heading.closest<HTMLElement>('.chapter-band') ?? heading) : heading);
+	focusQuietly(heading.classList.contains('sr-only') ? (heading.closest<HTMLElement>('.chapter-band') ?? heading) : heading);
 	return { target: section, switched };
 }
 

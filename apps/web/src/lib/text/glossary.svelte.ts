@@ -4,17 +4,17 @@
  * `get` reads the page's `$state`, so a word's gloss, and the offer under the
  * Inspector's field, follow a change at once. A change is committed to memory
  * only after the device has kept it: where storage refuses, the entry is not
- * made, the `Outcome` says why, and the offer stays open (brief, step 3).
+ * made, the `Outcome` says why, and the offer stays open (brief).
  */
 import type { Language } from '$lib/i18n';
-import type { Outcome } from '$lib/library/types';
+import type { Outcome } from '$lib/storage-outcome';
 import type { GlossaryLookup } from './gloss-edit';
 import { deviceStorage, glossaryKey, readGlossary, writeGlossary } from './glossary';
 
 export class GlossaryStore implements GlossaryLookup {
 	private entries = $state<ReadonlyMap<string, string>>(new Map());
 	private readonly storage: Storage | undefined;
-	/** The offers she has said "Not now" to, keyed by song and word. Session state, never stored (brief, step 3). */
+	/** The offers she has said "Not now" to, keyed by song and word. Session state, never stored (brief). */
 	private dismissed = $state<ReadonlySet<string>>(new Set());
 
 	constructor(storage: Storage | undefined = deviceStorage()) {

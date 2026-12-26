@@ -7,11 +7,11 @@
  *
  * ALLOWED LIMITS (physical, voice-agnostic), and nothing else:
  *   - fR1 is below fR2, and fR2 lies above fR1 by at least the instrument's resolution (`RESOLUTION_HZ`);
- *   - the 150 Hz floor, and the 1200 Hz top of the fR1 range (`F1R`, as in `extract.ts`), the 3000 Hz fR2 ceiling (`F2_CEILING`);
+ *   - the 150 Hz floor, and the 1200 Hz top of the fR1 range (`F1R`, `envelope.ts`, as every picker has it), the 3000 Hz fR2 ceiling (`F2_CEILING`);
  *   - a pole's bandwidth between `MIN_BW` and `MAX_BW` (`closed-phase.ts`);
  *   - a cap on how many resonances a tract shows in the band: `COMB_MAX` (a 17 cm tract has about three resonances under 3 kHz; more
  *     than about six 3 dB envelope peaks under 3.5 kHz means the envelope is showing the source's harmonics, not the tract).
- * NOT ALLOWED: any per-vowel or per-type centre, band, or nearest-to pick.
+ * NOT ALLOWED: any per-vowel or per-type centre, band, or nearest-to pick. `open-extract.test.ts` reads this file's code and fails on the words.
  *
  * THE PICKER
  *   1. Candidates come from two estimators: the closed-phase fit's poles (bandwidth within the limits), and the cepstral envelope's peaks.
@@ -27,23 +27,19 @@
  *      strongest peak in the band, marked single-estimator. (The source puts a peak near 200 Hz, 8 to 15 dB under the strongest, on
  *      [e], [o], and [ɑ].)
  *
- * RESOLUTION_HZ is derived, not chosen: the envelope is the cepstrum liftered at `LIFTER_MS` (8 ms), which smooths away structure
+ * RESOLUTION_HZ (`envelope.ts`) is derived, not chosen: the envelope is the cepstrum liftered at `LIFTER_MS` (8 ms), which smooths away structure
  * finer than 1 / 0.008 s = 125 Hz. Two peaks closer than that are one peak to this instrument. The 80 Hz margin `extract.ts` uses
  * is under it.
  *
  * The thresholds are the brief's illustrative values, tuned once on `fry-synth.ts` (the report says how).
  */
 import { findPeaks } from './dsp';
-import { closedPhaseResonances, MIN_BW, MAX_BW, type ClosedPhaseResult } from './closed-phase';
-import { ltasEnvExport, parabolic, type ExtractResult } from './extract';
+import { closedPhaseResonances, MIN_BW, MAX_BW } from './closed-phase';
+import { F1R, F2_CEILING, PEAK_CEILING, PROM_DB, RESOLUTION_HZ, parabolic, spectralEnvelope } from './envelope';
+import type { ExtractResult, ExtractTrace, OpenEvidence } from './extraction';
 
-export const LIFTER_MS = 8;
-export const RESOLUTION_HZ = 1000 / LIFTER_MS;
-export const F1R: [number, number] = [150, 1200];
-export const F2_CEILING = 3000;
-export const PROM_DB = 3;
-export const PROM_MATCHED = 1.5;
-export const TOL_MATCH = 0.12;
+const PROM_MATCHED = 1.5;
+const TOL_MATCH = 0.12;
 /**
  * fR1's match has a second, wider arm: the source's open phase puts a dip near a bass [i] or [u] fR1 and pulls the envelope's peak off
  * the resonance (`closed-phase.ts` says why), by 14% in a case the browser run found. A pole with no peak within `TOL_MATCH` still
@@ -52,36 +48,18 @@ export const TOL_MATCH = 0.12;
  * rejects the source's own peak near 200 Hz (8 to 15 dB under the strongest): without it, a 30% match let a spurious low pole claim
  * fR1 on a treble [ɑ].
  */
-export const TOL_MATCH_F1 = 0.30;
-export const ENV_WITHIN_DB = 8;
+const TOL_MATCH_F1 = 0.30;
+const ENV_WITHIN_DB = 8;
 export const COMB_MAX = 6;
 /** A rival for "lowest" this close in strength (dB of prominence) to the chosen fR1 peak makes the reading ambiguous. */
-export const RUNNER_UP_DB = 3;
-
-export interface OpenEvidence {
-	/** Which estimators saw the chosen resonance: both, or the envelope alone. Null when there is no such resonance. */
-	fR1: 'both' | 'single' | null;
-	fR2: 'both' | 'single' | null;
-	/** 3 dB envelope peaks under 3500 Hz. More than `COMB_MAX` means the envelope shows the source. */
-	comb: number;
-	/** An envelope peak below the chosen fR1 peak, within `RUNNER_UP_DB` of its prominence. */
-	runnerUp: boolean;
-	/** The next envelope peak above fR2, and whether a valley deeper than `PROM_DB` and a gap of at least the resolution separate it (R3 resolved). Null when there is none. */
-	r3: { f: number; resolved: boolean } | null;
-	/** True when a peak above fR2 is not resolved from it: the cluster is merged, so fR2 is no better than marginal. */
-	f2Merged: boolean;
-	/** The closed phase abstained (too few clean stretches), so there were no poles. */
-	closedPhaseAbstained: boolean;
-	/** Poles in 150 to 3000 Hz with their bandwidths, and the matched peak for those that qualified. */
-	poles: { f: number; bw: number; peak: number | null }[];
-}
+const RUNNER_UP_DB = 3;
 
 interface Peak { f: number; prom: number; level: number; idx: number }
 
-export function extractOpen(y: Float64Array, sr: number, trace?: { closedPhase?: ClosedPhaseResult | null; envelopePeaks?: { f: number; promDb: number }[]; envelopeF1?: number | null; closedPhaseF1?: number | null; closedPhaseSetAside?: boolean; chosen?: ExtractResult }): ExtractResult {
-	const { env, freqs } = ltasEnvExport(y, sr);
+export function extractOpen(y: Float64Array, sr: number, trace?: Partial<ExtractTrace>): ExtractResult {
+	const { env, freqs } = spectralEnvelope(y, sr);
 	const peaks: Peak[] = findPeaks(env, PROM_MATCHED)
-		.filter((p) => freqs[p.idx] >= F1R[0] && freqs[p.idx] <= 3500)
+		.filter((p) => freqs[p.idx] >= F1R[0] && freqs[p.idx] <= PEAK_CEILING)
 		.map((p) => ({ f: parabolic(env, freqs, p.idx), prom: p.prom, level: env[p.idx], idx: p.idx }));
 	const cp = closedPhaseResonances(y, sr);
 	const poles = (cp?.resonances ?? []).filter((r) => r.f >= F1R[0] && r.f <= F2_CEILING && r.bw >= MIN_BW && r.bw < MAX_BW);
@@ -124,7 +102,7 @@ export function extractOpen(y: Float64Array, sr: number, trace?: { closedPhase?:
 	// R3, and whether it is resolved from fR2: a valley deeper than PROM_DB, and a gap of at least the resolution.
 	let r3: OpenEvidence['r3'] = null, f2Merged = false;
 	if (f2Peak) {
-		const next = peaks.find((p) => p.f > f2Peak!.f + 1 && p.prom >= PROM_DB && p.f <= 3500);
+		const next = peaks.find((p) => p.f > f2Peak!.f + 1 && p.prom >= PROM_DB && p.f <= PEAK_CEILING);
 		if (next) {
 			const lo = Math.min(f2Peak.idx, next.idx), hi = Math.max(f2Peak.idx, next.idx);
 			let valley = Infinity;

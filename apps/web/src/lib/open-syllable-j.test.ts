@@ -1,5 +1,5 @@
 /**
- * Lane 156: the open-syllable switch lets a syllable end in /j/. Grayson 2012, p. 207: "syllabify each word, so that each
+ * The open-syllable switch lets a syllable end in /j/. Grayson 2012, p. 207: "syllabify each word, so that each
  * syllable ends in a vowel or /j/". Before, the switch moved the ⟨й⟩ on with the consonants after it (здравствуйте
  * /ˈzdrɑ stvu jtʲɪ/, тайный /ˈtɑ jnɨj/); now the ⟨й⟩ and its /j/ stay. A ⟨й⟩ with only a vowel after it still becomes the
  * next syllable's onset. Measured on the 327 library poems: 293 word occurrences change (159 distinct words, 122 poems), every

@@ -91,7 +91,7 @@ test('a HEIC poem with no staves reaches tesseract as a PNG', async ({ page }) =
 	console.log(`tesseract was handed: ${inputs.join(' | ')}`);
 	expect(inputs[0].startsWith('89 50 4e 47')).toBe(true); // a PNG, not the HEIC's 'ftyp'
 	await expect(page.getByText(REFUSAL)).toHaveCount(0);
-	await expect(page.getByText('OCR processing failed.')).toHaveCount(0, { timeout: 5000 }).catch(() => {});
+	await expect(page.getByText('can’t read the words in this picture')).toHaveCount(0, { timeout: 5000 }).catch(() => {});
 	console.log(`console: ${consoleLines.filter((l) => /recognis|OCR|IMAGE_UNDECODABLE/i.test(l)).join(' | ') || 'no OCR or decode errors'}`);
 	await shot(page, 'poem-reading');
 	const poem = page.getByRole('textbox', { name: 'Poem' });
@@ -119,5 +119,5 @@ test('a HEIC poem lands as a poem when the reader cannot fetch its models', asyn
 	console.log(`model requests blocked: ${blocked.length}; reader line: ${consoleLines.find((l) => l.includes('[omr] homr did not read')) ?? 'none'}`);
 	expect(blocked.length).toBeGreaterThan(0);
 	expect(consoleLines.some((l) => l.includes('[omr] homr did not read'))).toBe(true);
-	await expect(page.getByText(/could not be read/)).toHaveCount(0);
+	await expect(page.getByText(/can’t read this score/)).toHaveCount(0);
 });

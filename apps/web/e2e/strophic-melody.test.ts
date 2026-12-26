@@ -8,16 +8,9 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { openMelody } from './helpers';
 
 const FIXTURE = path.resolve(process.cwd(), '../../packages/score-parser/src/fixtures/strophic-repeat.musicxml');
-
-async function raise(page: Page, file: string = FIXTURE) {
-	await page.goto('/');
-	await page.locator('input.hidden-input').setInputFiles(file);
-	await page.getByRole('tab', { name: 'MELODY' }).click();
-	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached', timeout: 30_000 });
-	await page.waitForTimeout(3_000);
-}
 
 /** Every system on the page, in order, with the handle it carries and the events it holds. */
 async function systemsOf(page: Page) {
@@ -44,7 +37,7 @@ test.describe('MELODY unfolds a strophic song', () => {
 	test.setTimeout(180_000);
 
 	test('each later pass starts mid-system, later passes are inert, and the page has no live hit for them', async ({ page }) => {
-		await raise(page);
+		await openMelody(page, FIXTURE);
 		const systems = await systemsOf(page);
 		// no live handle names a later-pass event, anywhere on the page
 		expect(await page.locator('.score-page [data-hit*="~v"], .score-page [data-event-id*="~v"], .score-page [data-of-event*="~v"], .score-page [data-ipa-of*="~v"]').count()).toBe(0);
@@ -87,9 +80,9 @@ test.describe('MELODY unfolds a strophic song', () => {
 				const container = document.querySelector('.score-page')!.parentElement!;
 				return pageMetrics(container);
 			});
-		await raise(page);
+		await openMelody(page, FIXTURE);
 		const three = await measure();
-		await raise(page, oneVerseCopy());
+		await openMelody(page, oneVerseCopy());
 		const one = await measure();
 		console.log('PAGEMETRICS three verses', JSON.stringify(three), 'one verse', JSON.stringify(one));
 		expect(three).not.toBeNull();
@@ -99,7 +92,7 @@ test.describe('MELODY unfolds a strophic song', () => {
 	});
 
 	test('the Loupe on a bar after the passage', async ({ page }) => {
-		await raise(page);
+		await openMelody(page, FIXTURE);
 		const systems = await systemsOf(page);
 		const hit = page.locator('.score-page [data-hit="m9-0-1"]').first(); // printed bar 10, the first of the ending
 		await hit.scrollIntoViewIfNeeded();
@@ -121,7 +114,7 @@ test.describe('the page\'s time-signature controls and taps in a strophic song (
 	const strip = (id: string | null) => (id ?? '').replace(/~v\d+$/, '');
 
 	test('fix 3: a time signature drawn at a later-pass bar binds its control to that bar\'s source bar', async ({ page }) => {
-		await raise(page, METER);
+		await openMelody(page, METER);
 		// for each drawn meter: the first note or rest to its right on its system, live or later-pass, named by its source id
 		const expected = await page.evaluate(() => {
 			const out: string[] = [];

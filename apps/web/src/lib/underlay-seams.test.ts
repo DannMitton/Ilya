@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { loadSeams, makeSeams, READY_MS } from './underlay-seams';
-import { cutUnits } from './omr/underlay-units';
+import { cutUnits } from './omr/words/underlay-units';
 import { GraysonEngine } from '@ilya/phonology';
 
 describe('makeSeams', () => {
@@ -119,8 +119,8 @@ describe('cliticCalls: the transcription\'s own call, row by row (brief r5 step 
 });
 
 import { modernisePreReform } from '@ilya/dictionary';
-import { foldClitics } from './omr/underlay-clitics';
-import { rowWordSpans } from './omr/underlay-tokens';
+import { foldClitics } from './omr/words/underlay-clitics';
+import { rowWordSpans } from './omr/words/underlay-tokens';
 
 describe('cliticCalls reads the modern spelling (brief r5 step 5)', () => {
 	const modern = (w: string) => modernisePreReform(w);

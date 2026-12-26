@@ -5,10 +5,11 @@
  * `hzToPitch`, `pitchToHz`, and `centsBetween` (`packages/score-parser/src/overlay-engine.ts`), so no second tuning
  * table exists.
  */
+import type { Language } from '$lib/i18n';
 import { centsBetween, hzToPitch, pitchToHz } from '@ilya/score-parser';
 import type { CalibratedFormant, Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
-import { isSung } from '../engine/sung';
+import { isSung, usableF2 } from '../engine/sung';
 import { pitchName } from '../note-picker';
 import type { PlaceholderDot } from './zones';
 
@@ -26,13 +27,6 @@ export interface NoteReading {
 	text: string;
 }
 
-export interface ReadingRow {
-	vowel: Vowel;
-	fR1: NoteReading;
-	/** Absent when the reading has no usable fR2. */
-	fR2?: NoteReading;
-}
-
 /** The signed cents as text. A true minus (U+2212) so it reads as a number, not a hyphen; ±0 for none. */
 export function signedCents(cents: number): string {
 	if (cents === 0) return '±0';
@@ -40,7 +34,7 @@ export function signedCents(cents: number): string {
 }
 
 /** A frequency as the table prints it, in the reader's page convention (`pitchName`). */
-export function noteReading(hz: number, language: 'en' | 'fr' = 'en'): NoteReading {
+export function noteReading(hz: number, language: Language = 'en'): NoteReading {
 	const pitch = hzToPitch(hz);
 	// `Math.round(x) + 0` turns a rounded -0 into 0, so "−0" never prints.
 	const cents = Math.round(centsBetween(pitchToHz(pitch), hz)) + 0;
@@ -50,7 +44,7 @@ export function noteReading(hz: number, language: 'en' | 'fr' = 'en'): NoteReadi
 }
 
 /** One line of the capture screen's readings list: a sung vowel's stored reading, or the placeholder the chart draws for one not yet sung. */
-export interface ListRow {
+interface ListRow {
 	vowel: Vowel;
 	/** `sung`: the stored reading; `placed`: the chart's placeholder (`ZoneSet.placeholders`), the same number as its hollow dot. */
 	kind: 'sung' | 'placed';
@@ -68,31 +62,31 @@ export interface ListRow {
 export function readingListRows(
 	profile: Partial<Record<Vowel, CalibratedFormant>>,
 	placeholders: readonly PlaceholderDot[],
-	language: 'en' | 'fr' = 'en'
+	language: Language = 'en'
 ): ListRow[] {
 	const rows: ListRow[] = [];
 	for (const vowel of VOWELS) {
 		const f = profile[vowel];
 		if (isSung(f)) {
-			rows.push({ vowel, kind: 'sung', fR1: noteReading(f.f1, language), ...(typeof f.f2 === 'number' && f.f2 > 0 ? { fR2: noteReading(f.f2, language) } : {}) });
+			const f2 = usableF2(f);
+			rows.push({ vowel, kind: 'sung', fR1: noteReading(f.f1, language), ...(f2 !== undefined ? { fR2: noteReading(f2, language) } : {}) });
 			continue;
 		}
 		const p = placeholders.find((q) => q.vowel === vowel);
-		if (!p || !(p.f1 > 0)) continue;
-		rows.push({ vowel, kind: 'placed', fR1: noteReading(p.f1, language), ...(typeof p.f2 === 'number' && p.f2 > 0 ? { fR2: noteReading(p.f2, language) } : {}) });
+		if (p) rows.push({ vowel, kind: 'placed', fR1: noteReading(p.f1, language), fR2: noteReading(p.f2, language) });
 	}
 	return rows;
 }
 
-/** The roster's marks, kept in the summary's one table (N.203 lane 60, Step 5; sheet line 26). Each is true only where it applies. */
-export interface RowMarks {
+/** The roster's marks, kept in the summary's one table (sheet line 26). Each is true only where it applies. */
+interface RowMarks {
 	/** The reading is Provisional: its own evidence left it so (a stored reading the old guard or the old [ɨ] pass demoted keeps that status until sung again). */
 	provisional: boolean;
 	/** The room's noise floor could not be measured for this reading. */
 	noiseFloorUnmeasured: boolean;
 }
 
-export interface SummaryRow extends ListRow {
+interface SummaryRow extends ListRow {
 	marks: RowMarks;
 }
 
@@ -103,7 +97,7 @@ export interface SummaryRow extends ListRow {
 export function summaryRows(
 	profile: Partial<Record<Vowel, CalibratedFormant>>,
 	placeholders: readonly PlaceholderDot[],
-	language: 'en' | 'fr' = 'en'
+	language: Language = 'en'
 ): SummaryRow[] {
 	return readingListRows(profile, placeholders, language).map((row) => {
 		const f = row.kind === 'sung' ? profile[row.vowel] : undefined;

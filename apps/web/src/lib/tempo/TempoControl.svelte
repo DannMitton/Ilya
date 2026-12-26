@@ -11,6 +11,7 @@
 	 * it often is. Sometimes it can feel like a sprightly 3/4"). A tap on the
 	 * other chip changes the unit and KEEPS THE SPEED (`convertBpm`): ♩. = 60
 	 * becomes ♪ = 180, and the singer then sets the number as they feel it.
+	 * On an estimate the tap keeps the estimate too: 60–72 becomes 180–216.
 	 *
 	 * One opener or two (Insights' "Change the tempo" and the Input band's
 	 * receipt) both set `tempoUi.open`; the choice is stored on the song by
@@ -26,13 +27,13 @@
 	import { centredViewBox, commonInkBox, type InkBox } from '$lib/score/loupe';
 	import { MEASURE_PX, measureGlyphInkInBrowser } from '$lib/score/loupe-ink';
 	import { beatGlyph, beatName } from './beat-glyph';
-	import { beatChips, BPM_MAX, BPM_MIN, clampBpm, convertBpm, resetLabelKey, type Beat } from './singer-tempo';
+	import { beatChips, BPM_MAX, BPM_MIN, clampBpm, convertBpm, resetLabelKey, tempoFigure, type Beat } from './singer-tempo';
 	import { tempoUi } from './tempo-ui.svelte';
-	import { loadNotationFont } from '$lib/score/notation-fonts';
+	import { loadNotationFont, NOTATION_FACE } from '$lib/score/notation-fonts';
 
 	let { language }: { language: Language } = $props();
 
-	/* Its beat glyphs are set in Finale Maestro: register the face when the control opens (lane 171). The control is always mounted, so
+	/* Its beat glyphs are set in Finale Maestro: register the face when the control opens. The control is always mounted, so
 	   loading on mount would fetch the face for every visit, song or not. */
 	$effect(() => {
 		if (tempoUi.open) loadNotationFont().catch(() => {});
@@ -40,21 +41,28 @@
 	const T = (key: string) => t(key, language);
 
 	const cur = $derived(tempoUi.current);
-	const beat = $derived<Beat | null>(cur ? { unit: cur.beatUnit as Beat['unit'], dots: cur.beatUnitDots } : null);
-	const chips = $derived(tempoUi.score && beat ? beatChips(tempoUi.score, beat) : []);
-	const estimated = $derived(cur?.provenance === 'estimated');
-	const band = $derived(estimated && cur?.range ? `${cur.range[0]}–${cur.range[1]}` : '');
-	const shown = $derived(estimated ? '' : cur ? String(Math.round(cur.bpm)) : '');
+	const inForce = $derived<Beat | null>(cur ? { unit: cur.beatUnit, dots: cur.beatUnitDots } : null);
+	/* The beat a chip chose while the tempo is still a band. A band names no one speed, so the tap changes what the numbers count and
+	   nothing else: the page goes on saying "estimated" until the singer types or steps a number (N204-l-D6). */
+	let heldBeat = $state<Beat | null>(null);
+	/* A printed word or no tempo at all gives a band, which stands as the field's placeholder: only a printed figure or the singer's own fills it. */
+	const figure = $derived(cur ? tempoFigure(cur) : '');
+	const banded = $derived(cur?.provenance === 'estimated' || figure.includes('–'));
+	const beat = $derived(banded && heldBeat ? heldBeat : inForce);
+	/* The chips stand in the order of the beat in force, so a tap marks a chip and never moves it. */
+	const chips = $derived(tempoUi.score && inForce ? beatChips(tempoUi.score, inForce) : []);
+	const band = $derived(!cur || !figure.includes('–') ? '' : inForce && beat && cur.range ? tempoFigure({ ...cur, range: [convertBpm(cur.range[0], inForce, beat), convertBpm(cur.range[1], inForce, beat)] }) : figure);
+	const shown = $derived(banded ? '' : figure);
 
+	/** Glyphs measured into the common box besides the chips shown. Empty: the box spans the chips. For Corrections' scale, set it to `[...LENGTH_CELLS.map((c) => c.glyph), DOT]` (from `$lib/score/correction` and `./beat-glyph`). */
+	const CHIP_BOX_EXTRA: readonly string[] = [];
 	/* THE CHIPS DRAW THEIR NOTE BY ITS MEASURED INK, as Corrections' duration
-	   cells do (`CorrectionSurface.svelte`, row 128; Dann 2026-10-19: the notes
+	   cells do (`CorrectionSurface.svelte`; Dann 2026-10-19: the notes
 	   sit too high in their buttons, and the buffer should be consistent). A
 	   SMuFL note's notehead sits on the baseline and its stem rises from it, so
 	   set as text it hangs off the chip's centre. The chips shown share one ink
 	   box (one scale, one margin) and each is drawn through a viewBox centred on
 	   its own ink. Until the face is measured, the chip shows its glyph as text. */
-	/** Glyphs measured into the common box besides the chips shown. Empty: the box spans the chips. For Corrections' scale, set it to `[...LENGTH_CELLS.map((c) => c.glyph), DOT]` (from `$lib/score/correction` and `./beat-glyph`). */
-	const CHIP_BOX_EXTRA: readonly string[] = [];
 	const CHIP_H = 26;
 	const chipGlyphs = $derived(chips.map((c) => beatGlyph(c.unit, c.dots)));
 	const boxGlyphs = $derived([...chipGlyphs, ...CHIP_BOX_EXTRA]);
@@ -87,14 +95,24 @@
 	}
 
 	/** The number the steppers start from: the singer's, else the figure in force (an estimate's midpoint). */
-	const start = $derived(tempoUi.choice?.bpm ?? Math.round(cur?.bpm ?? 66));
+	const start = $derived.by(() => {
+		const bpm = tempoUi.choice?.bpm ?? Math.round(cur?.bpm ?? 66);
+		return inForce && beat ? convertBpm(bpm, inForce, beat) : bpm;
+	});
+
+	/* Held only while the control is open on this song's band: closing it, another song, or a number of the singer's lets it go. */
+	$effect(() => {
+		void tempoUi.score;
+		if (!tempoUi.open || !banded) untrack(() => (heldBeat = null));
+	});
 
 	function set(bpm: number, to: Beat) {
 		tempoUi.choose({ bpm: clampBpm(bpm), beatUnit: to.unit, beatUnitDots: to.dots });
 	}
 	function pickChip(to: Beat) {
 		if (!beat) return;
-		set(convertBpm(start, beat, to), to);
+		if (banded) heldBeat = to;
+		else set(convertBpm(start, beat, to), to);
 	}
 	function nudge(by: number) {
 		if (beat) set(start + by, beat);
@@ -142,7 +160,7 @@
 					<button type="button" class="chip" class:on aria-pressed={on} aria-label={beatName(c.unit, c.dots, language)} onclick={() => pickChip(c)}>
 						{#if d}
 							<svg class="glyph" viewBox={d.viewBox} width={d.width} height={d.height} aria-hidden="true" focusable="false">
-								<text x="0" y="0" font-family="Finale Maestro" font-size={MEASURE_PX} fill="currentColor">{g}</text>
+								<text x="0" y="0" font-family={NOTATION_FACE} font-size={MEASURE_PX} fill="currentColor">{g}</text>
 							</svg>
 						{:else}
 							<span class="mus" aria-hidden="true">{g}</span>
@@ -157,7 +175,7 @@
 					bind:this={input}
 					class="bpm"
 					type="text"
-					inputmode="decimal"
+					inputmode="numeric"
 					autocomplete="off"
 					aria-labelledby="tempo-hint"
 					placeholder={band}
@@ -182,20 +200,20 @@
 		z-index: 60;
 		box-sizing: border-box;
 		width: min(340px, calc(100vw - 24px));
-		padding: 0.8rem 1rem 0.9rem;
+		padding: 0.75rem 1rem 1rem;
 		border: 1px solid var(--lavender);
-		border-radius: 12px;
-		background: var(--paper-cream, #f6f1e6);
-		box-shadow: 0 6px 24px rgba(26, 22, 18, 0.18);
-		color: var(--ink-primary, #1a1612);
+		border-radius: var(--float-radius);
+		background: var(--paper-cream);
+		box-shadow: var(--menu-shadow);
+		color: var(--ink-primary);
 		font-family: var(--font-sans);
 	}
 
 	.hint {
-		margin: 0 0 0.6rem;
-		font-size: 0.8rem;
+		margin: 0 0 0.5rem;
+		font-size: var(--text-2);
 		font-style: italic;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.row {
@@ -206,7 +224,7 @@
 
 	.chips {
 		display: flex;
-		gap: 0.35rem;
+		gap: 0.25rem;
 	}
 
 	.chip,
@@ -216,7 +234,7 @@
 		min-height: 44px;
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
-		border-radius: 10px;
+		border-radius: 6px;
 		background: transparent;
 		color: inherit;
 		cursor: pointer;
@@ -239,7 +257,7 @@
 
 	.chip.on {
 		background: var(--lavender-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	.chip:focus-visible,
@@ -256,16 +274,16 @@
 	}
 
 	.step {
-		font-size: 1.2rem;
+		font-size: var(--text-4);
 	}
 
 	.mus {
-		font-family: 'Finale Maestro', serif;
-		font-size: 1.5rem;
+		font-family: var(--font-notation);
+		font-size: var(--text-5);
 	}
 
 	.equals {
-		font-size: 1rem;
+		font-size: var(--text-3);
 	}
 
 	.stepper {
@@ -279,10 +297,10 @@
 		box-sizing: border-box;
 		width: 4.4rem;
 		min-height: 44px;
-		padding: 0 0.4rem;
+		padding: 0 0.5rem;
 		border: 1px solid var(--lavender);
-		border-radius: 10px;
-		background: #fff;
+		border-radius: 6px;
+		background: var(--control-surface);
 		color: inherit;
 		font: inherit;
 		font-variant-numeric: tabular-nums;
@@ -290,18 +308,18 @@
 	}
 
 	.bpm::placeholder {
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.use-estimate {
 		appearance: none;
-		margin: 0.6rem 0 0;
-		padding: 0.25rem 0.1rem;
+		margin: 0.5rem 0 0;
+		padding: 0.25rem 0.125rem;
 		min-height: 44px;
 		border: 0;
 		background: none;
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--lavender-ink);
 		text-decoration: underline;
 		text-underline-offset: 2px;

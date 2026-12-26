@@ -61,12 +61,13 @@
  * Pure and non-destructive: the input `ParsedScore` is never mutated.
  */
 
+import { verseEntryOf } from './verses';
 import type { ParsedScore, SyllableInfo, VocalLineEvent } from './types';
 
 /** The default mark. Configurable so a corpus using another glyph is not stranded. */
 export const PHONATION_BREAK_MARK = '#';
 
-export interface DictionBreak {
+interface DictionBreak {
 	/**
 	 * The event AFTER which phonation breaks: the note carrying the syllable the
 	 * mark was folded onto. Anchored to the preceding note rather than the
@@ -80,7 +81,7 @@ export interface DictionBreak {
 	verseNumber: number;
 }
 
-export interface DictionMarkFold {
+interface DictionMarkFold {
 	/**
 	 * A copy of the score with each verse's underlay repaired. When no mark was
 	 * found anywhere, this is the INPUT BY REFERENCE, so `result.score === parsed`
@@ -124,14 +125,6 @@ interface VerseEntry {
 	eventIndex: number;
 	text: string;
 	type: SyllableInfo['type'];
-}
-
-function verseEntryOf(syl: SyllableInfo, verseNumber: number): { text: string; type: SyllableInfo['type'] } | undefined {
-	if (syl.versesInfo && syl.versesInfo.length > 0) {
-		const found = syl.versesInfo.find((v) => v.verseNumber === verseNumber);
-		return found ? { text: found.text, type: found.type } : undefined;
-	}
-	return syl.verseNumber === verseNumber ? { text: syl.text, type: syl.type } : undefined;
 }
 
 /**
@@ -296,15 +289,5 @@ export function vowelResolverAbstentions(
 	// (`score.dictionMarks`), which is absent wherever nothing was folded.
 	if (!fold) return out;
 	for (const v of fold.vacatedTailEventIds) if (v.verseNumber === verseNumber) out.add(v.eventId);
-	return out;
-}
-
-/**
- * The set of event ids after which phonation breaks, ready for the analysed
- * event's `phonationBreak` flag. Nothing populated that flag before this.
- */
-export function phonationBreakEventIds(fold: DictionMarkFold): Set<string> {
-	const out = new Set<string>();
-	for (const b of fold.breaks) if (b.afterEventId !== undefined) out.add(b.afterEventId);
 	return out;
 }

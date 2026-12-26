@@ -5,11 +5,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Pitch } from '@ilya/score-parser';
-import type { FigureRow, SecondsFigure } from './insights';
+import type { FigureRow } from './tessituragram';
+import type { SecondsFigure } from './seconds';
 import { centreOfGravity, cycleDose, formatCycles, halfMassBand } from './singing-measures';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
-const row = (midi: number, quavers: number, spellings: Pitch[] = []): FigureRow => ({ midi, quavers, spellings, tags: [] });
+const row = (midi: number, quavers: number, spellings: Pitch[] = []): FigureRow => ({ midi, quavers, spellings });
 
 describe('the half-mass band', () => {
 	it('is the narrowest run holding at least half the time', () => {
@@ -77,10 +78,6 @@ describe('the cycle dose', () => {
 			expect(d.low).toBeCloseTo(880, 9);
 			expect(d.high).toBeCloseTo(1320, 9);
 		}
-	});
-
-	it('is absent without a tempo', () => {
-		expect(cycleDose([row(57, 10)], null)).toBeNull();
 	});
 });
 

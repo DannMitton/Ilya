@@ -1,20 +1,11 @@
 /**
- * zip-writer.ts — a byte-honest ZIP writer, promoted to app code.
+ * zip-writer.ts — the ZIP writer behind the binder (design §5).
  *
- * N.67 step 5. Design §5: the binder is a ZIP, and the tree already owned a
- * real writer, `reader/zip-fixture.ts`, built for the ingestion test
- * suites. Real CRC-32, real local headers, real central directory, real EOCD.
- * **So this adds no dependency**, which matters here more than elsewhere: the
- * lockfile cannot be regenerated from the coding sandbox and CI installs
- * frozen, which is the same reason the READER was hand-built
- * (`zip-reader.ts:6-11`). Writer and reader are exact mirrors, so Ilya can
- * always read what Ilya writes.
+ * Hand-built, as the reader is (`zip-reader.ts`), so neither adds a dependency.
+ * The two mirror each other, so Ilya can always read what Ilya writes.
  *
- * PROMOTED, NOT COPIED. The fixture builder keeps two options this file does
- * not have, `lieAboutSize` and `lieAboutMethod`, which exist to fabricate
- * corrupt archives for tests and have no business in app code. It now imports
- * the honest core from here and adds its lying back on top, so CRC-32 and the
- * central directory exist in exactly one place.
+ * Tests build their archives here too, and the ones that need a corrupt archive spoil an honest one's
+ * bytes afterwards (`reader/zip-reader.test.ts`), so nothing in this file can write a false one.
  */
 
 export const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s);
@@ -51,14 +42,8 @@ export interface ZipMember {
 	method?: 0 | 8;
 }
 
-/** Test-only escape hatches, used by `zip-fixture.ts` and by nothing else. */
-export interface ZipMemberOverrides {
-	lieAboutSize?: number;
-	lieAboutMethod?: number;
-}
-
 export async function buildZip(
-	members: (ZipMember & ZipMemberOverrides)[],
+	members: readonly ZipMember[],
 	comment = '',
 ): Promise<Uint8Array> {
 	const chunks: Uint8Array[] = [];
@@ -66,11 +51,10 @@ export async function buildZip(
 	let offset = 0;
 
 	for (const m of members) {
-		const method = m.lieAboutMethod ?? m.method ?? 0;
-		const stored = (m.method ?? 0) === 0 ? m.data : await deflateRaw(m.data);
+		const method = m.method ?? 0;
+		const stored = method === 0 ? m.data : await deflateRaw(m.data);
 		const nameBytes = utf8(m.name);
 		const crc = crc32(m.data);
-		const uncompressed = m.lieAboutSize ?? m.data.length;
 
 		const local = new Uint8Array(30 + nameBytes.length);
 		const lv = new DataView(local.buffer);
@@ -79,7 +63,7 @@ export async function buildZip(
 		lv.setUint16(8, method, true);
 		lv.setUint32(14, crc, true);
 		lv.setUint32(18, stored.length, true);
-		lv.setUint32(22, uncompressed, true);
+		lv.setUint32(22, m.data.length, true);
 		lv.setUint16(26, nameBytes.length, true);
 		local.set(nameBytes, 30);
 
@@ -91,7 +75,7 @@ export async function buildZip(
 		cv.setUint16(10, method, true);
 		cv.setUint32(16, crc, true);
 		cv.setUint32(20, stored.length, true);
-		cv.setUint32(24, uncompressed, true);
+		cv.setUint32(24, m.data.length, true);
 		cv.setUint16(28, nameBytes.length, true);
 		cv.setUint32(42, offset, true);
 		cen.set(nameBytes, 46);

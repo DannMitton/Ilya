@@ -1,22 +1,12 @@
 <script lang="ts">
-	/* ── THE LOUPE'S HEADER (row 164) ────────────────────────────────────
-	   A solid lavender band across the top of the card, drawn as the drawer's
-	   group band is drawn (`Drawer.svelte`, `.group-band` and `.group-score`):
-	   the family's head tint, the family's ink for the label, 0.7 rem, 600,
-	   0.12 em tracking, uppercase. LOUPE flush left; Undo, Redo, and Close flush
-	   right. It lives in its own file because `Loupe.svelte` has no ratchet
-	   room (`scripts/ratchets.json`).
+	/* The Loupe's header: a lavender band drawn as the drawer's group bands are, with LOUPE at the left, and Undo, Redo, and Close at the right.
+	   Undo and Redo are drawn only when there is something to undo or redo.
 
-	   THE LABEL IS STORED IN CAPITALS (`loupe.title`, `interface-text.md` §3):
-	   the value carries them, so a test and the printed page agree. A screen
-	   reader hears the ordinary word, because the buttons' `aria-label`s name
-	   the place in words. Undo and Redo are the bar's old pair, moved up, with
-	   the same words and the same sentences; an empty stack draws nothing.
-	   Close is the Loupe's one way out that a pointer can find on a desk. The
-	   page's `dismissLoupe` is the only close path: Escape, the Corrections
-	   panel's Done, the phone swipe, and this button all call it. */
+	   The label is stored in mixed case and drawn in capitals, so a screen reader hears a word.
+
+	   Close, Escape, the Corrections panel's Done, and the phone's swipe all call the page's `dismissLoupe`. */
 	import { t, type Language } from '$lib/i18n';
-	import { stackActions } from '$lib/components/Drawer/bandState';
+	import { stackActions } from './undo-actions';
 	import type { LoupePlace } from '$lib/score/loupe-place.svelte';
 
 	interface Props {
@@ -47,7 +37,7 @@
 <!-- A handle for the pointer only: the drag has no key, and the buttons stay the keyboard's way in (`loupe-place.svelte.ts`). -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-	class="loupe-header"
+	class="loupe-header caps-label"
 	class:phone={isPhone}
 	class:draggable={!isPhone}
 	class:grabbing={place.active}
@@ -87,14 +77,9 @@
 		height: 40px;
 		margin: 0 -10px 10px;
 		padding: 0 6px 0 12px;
-		border-radius: calc(var(--float-radius, 10px) - 1.4px) calc(var(--float-radius, 10px) - 1.4px) 0 0;
+		border-radius: calc(var(--float-radius) - 1.4px) calc(var(--float-radius) - 1.4px) 0 0; /* shape: inside the Loupe's 1.4 px edge */
 		background: var(--lavender-head);
 		color: var(--lavender-ink);
-		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.7rem;
-		font-weight: 600;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
 		white-space: nowrap;
 	}
 

@@ -17,12 +17,12 @@
  *     (1) it carries a markup-invisible fact (out-of-range, at a declared
  *     passaggio edge, or a long sustain on its turning pitch) — always;
  *     (2) it carries a markup-visible mark (crossing or timbre turn) that is
- *     BOTH rare in this score AND advice-bearing; (3) it is a hazard —
- *     DEFERRED (§B), not yet wired (definition and copy both pending Dann);
+ *     BOTH rare in this score AND advice-bearing; (3) it is a hazard: the
+ *     [o] cover, an exposed close vowel, or the male turnover;
  *     (4) it stacks (two or more flagged kinds). Otherwise it is left to the
  *     staff markup; silence stays the feature (§7.3).
- *   - §A.150: the closed copy — the whoop crossing line (the retired "lock or
- *     whistle" line was acoustically wrong and is gone), and the sustain line
+ *   - §A.150: the closed copy — the whoop crossing line (never "lock or
+ *     whistle", which is acoustically wrong), and the sustain line
  *     on the "pitch of turning".
  *   - §A.151: the range line offers a transposition computed by
  *     `suggestTranspositions`, named as a key when the score declares a mode
@@ -37,29 +37,14 @@
  *
  * Tags: SOURCED (from the running code, a type, or a ruling), INFERENCE
  * (derived from them), JUDGEMENT (my build-time default, Dann rules). Copy is
- * Dann's; the copy below is CLOSED (§A.150) except the hazard line, deferred
- * with its definition (§B).
+ * Dann's, in `i18n.ts` and `watch-copy.ts`.
  *
  * This module is PURE and framework-free, so it is unit-testable the way the
- * parsers are. `MarkupPane` consumes it for the printed band.
+ * parsers are. `MelodyPane` consumes it for the printed band.
  */
 
-import {
-	centsBetween,
-	pitchToHz,
-	pitchToMidi,
-	suggestTranspositions,
-	type AnalyzedScore,
-	type NoteBase,
-	type ParsedScore,
-	type TempoMarking,
-	type TranspositionSuggestion,
-	type VocalLineEvent,
-	type VoiceProfileSnapshot,
-	type VowelResolver
-} from '@ilya/score-parser';
-import { t, type Language } from '$lib/i18n';
-import { collectScoreWords } from '$lib/score/vowel-resolver';
+import { centsBetween, barNumberOf, isLongSustain, pitchToHz, pitchToMidi, soundedNotes, suggestTranspositions, type AnalyzedScore, type ParsedScore, type TranspositionSuggestion, type VocalLineEvent, type VoiceProfileSnapshot, type VowelResolver } from '@ilya/score-parser';
+import { collectScoreWords } from '$lib/score/score-words';
 import type { AdviceAction } from './advice-resolver';
 
 // ── Tunable constants (each tagged; all single-point-of-change) ──────
@@ -81,9 +66,6 @@ const PASSAGGIO_EDGE_WINDOW_CENTS = 100;
  * range, `RANGE_EPSILON_CENTS`.
  */
 const PASSAGGIO_FLOAT_GUARD_CENTS = 1;
-
-/** Sustain threshold in seconds. SOURCED §A.117 (≥ 2.5 s OR a fermata). */
-const SUSTAIN_SECONDS_THRESHOLD = 2.5;
 
 /**
  * Rarity ceiling for a markup-visible kind (crossing, timbre turn): a kind
@@ -210,80 +192,6 @@ export interface WatchTranspositionInput {
 	resolver: VowelResolver;
 }
 
-// ── Rhythm → seconds (for the sustain test) ─────────────────────────
-
-/** Whole-note value of each note base. SOURCED: MusicXML `<type>` semantics. */
-const BASE_WHOLE_NOTES: Record<NoteBase, number> = {
-	breve: 2,
-	whole: 1,
-	half: 1 / 2,
-	quarter: 1 / 4,
-	eighth: 1 / 8,
-	'16th': 1 / 16,
-	'32nd': 1 / 32,
-	'64th': 1 / 64,
-	'128th': 1 / 128
-};
-
-/** Dot multiplier: 1 dot = 1.5, 2 = 1.75, n = 2 − 2^−n. */
-function dotMultiplier(dots: number): number {
-	return 2 - Math.pow(2, -dots);
-}
-
-/** aPos ≤ bPos over (measureIndex, fraction), fraction by cross-multiply (types.ts:26). */
-function positionLE(
-	aMeasure: number,
-	aFrac: { numerator: number; denominator: number },
-	bMeasure: number,
-	bFrac: { numerator: number; denominator: number }
-): boolean {
-	if (aMeasure !== bMeasure) return aMeasure < bMeasure;
-	return aFrac.numerator * bFrac.denominator <= bFrac.numerator * aFrac.denominator;
-}
-
-/**
- * The tempo marking active AT this note: the latest marking whose position is
- * ≤ the note's own (measureIndex, rhythmicPosition). No helper for this exists
- * in the repo, so the generator owns it (audit §5). Null when no marking
- * precedes the note (then a duration-sustain cannot be asserted; only a
- * fermata flags, which is honest — no tempo was given).
- */
-function activeTempoAt(tempos: TempoMarking[], ev: VocalLineEvent): TempoMarking | null {
-	let best: TempoMarking | null = null;
-	for (const t of tempos) {
-		if (!positionLE(t.measureIndex, t.rhythmicPosition.fraction, ev.measureIndex, ev.rhythmicPosition.fraction))
-			continue;
-		if (
-			best === null ||
-			positionLE(
-				best.measureIndex,
-				best.rhythmicPosition.fraction,
-				t.measureIndex,
-				t.rhythmicPosition.fraction
-			)
-		)
-			best = t;
-	}
-	return best;
-}
-
-/** The note's sounding length in seconds, or null when no tempo is active. */
-function noteSeconds(ev: VocalLineEvent, tempos: TempoMarking[]): number | null {
-	const t = activeTempoAt(tempos, ev);
-	if (t === null) return null;
-	const beatWholeNotes = BASE_WHOLE_NOTES[t.beatUnit] * dotMultiplier(t.beatUnitDots);
-	const durWholeNotes = ev.duration.fraction.numerator / ev.duration.fraction.denominator;
-	const beats = durWholeNotes / beatWholeNotes;
-	return beats * (60 / t.bpm);
-}
-
-/** A long sustain: a fermata, or ≥ 2.5 s by the active tempo (§A.117). */
-function isLongSustain(ev: VocalLineEvent, tempos: TempoMarking[]): boolean {
-	if (ev.fermata !== undefined) return true;
-	const s = noteSeconds(ev, tempos);
-	return s !== null && s >= SUSTAIN_SECONDS_THRESHOLD;
-}
-
 // ── The adaptive dial (§A.149) ──────────────────────────────────────
 
 /** Per-kind note counts across the detected notes; feeds the rarity predicate. */
@@ -386,6 +294,7 @@ export function buildWatchList(
 	}
 
 	const passaggio = analyzed.global.passaggio;
+	const sounded = soundedNotes(parsed.vocalLine);
 
 	// Pass 1 — detect every note's candidate kinds (the pre-dial population).
 	const detected: WatchEntry[] = [];
@@ -424,7 +333,7 @@ export function buildWatchList(
 
 		// Tier 5 — a long sustain parked on its own turning pitch. JUDGEMENT:
 		// "on its turning pitch" = the same semitone (enharmonic-safe via MIDI).
-		if (isLongSustain(ev, parsed.tempoMarkings) && pitchToMidi(ev.pitch) === pitchToMidi(a.turningPitch))
+		if (isLongSustain(sounded.get(id) ?? ev, parsed) && pitchToMidi(ev.pitch) === pitchToMidi(a.turningPitch))
 			kinds.push('sustain');
 
 		// Clause 3 (§A.149; §A.185; §A.190) — the exposed-sustain hazards: the
@@ -509,10 +418,7 @@ export function buildWatchList(
 
 /** Bar number from the measure's own `.number`, never `measureIndex + 1` (audit §3, §A). */
 function barOf(parsed: ParsedScore, ev: VocalLineEvent): string {
-	const m = parsed.measures[ev.measureIndex];
-	// Last-ditch only if the measure is genuinely missing; real parsers always
-	// carry `.number` (which itself diverges from mi+1 on m<number> ids).
-	return m ? m.number : String(ev.measureIndex + 1);
+	return barNumberOf(parsed, ev.measureIndex);
 }
 
 // ── Transposition (§A.151; Dann's copy ruling, 2026-07-20) ──────
@@ -533,156 +439,4 @@ function watchTransposition(s: TranspositionSuggestion): WatchTransposition | nu
 	if (keys.every((k) => k !== undefined)) return { semitones, keys: keys as NonNullable<(typeof keys)[number]>[] };
 	if (semitones.some((n) => Math.abs(n) < 1 || Math.abs(n) > 6)) return null;
 	return { semitones };
-}
-
-// ── Copy, in both languages (N.82, ruled 2026-09-28 15:04 to 15:10) ──
-// Every word is in `i18n.ts` under `watch.*`; this section only chooses keys
-// and fills them. The English is CLOSED (§A.150), with the advice redrafted
-// as opener + action and IPA in square brackets (Dann, 2026-09-28).
-
-const fill = (s: string, vars: Record<string, string>) =>
-	Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, v), s);
-
-/** « de » before an infinitive, elided before a vowel or a mute h (as `comment-text.ts`). */
-function de(action: string): string {
-	return /^[aeiouhâàéèêîôû]/i.test(action) ? 'd’' : 'de ';
-}
-
-/**
- * The openers the advice rotates through: Insights' `comment.opener.2` to `.4`.
- * Openers 1 ("You might try") and 5 ("Try") left the rotation 2026-09-30 under
- * "No 'try' in what Insights says to the singer" (Dann, 2026-09-29 22:51; Dayme, pp. 21 to 22; `docs/memory/OPEN.md` §N.168);
- * the box speaks in the same sentences as Insights.
- */
-export const WATCH_OPENERS = [2, 3, 4] as const;
-export type WatchOpener = (typeof WATCH_OPENERS)[number];
-
-/** Letters on the circle of fifths from F; a tonic is `fifths + 1` steps along it (+3 for minor). */
-const FIFTHS_LETTERS = ['F', 'C', 'G', 'D', 'A', 'E', 'B'] as const;
-
-/**
- * A key's tonic as a letter and a shift: -1 flat, 0 natural, +1 sharp. Shared
- * with the Transposition ruler (N.94), which draws the same tonic as a glyph.
- */
-export function keyTonic(key: { fifths: number; mode: 'major' | 'minor' }): {
-	letter: (typeof FIFTHS_LETTERS)[number];
-	shift: number;
-} {
-	const step = key.fifths + 1 + (key.mode === 'minor' ? 3 : 0);
-	return { letter: FIFTHS_LETTERS[((step % 7) + 7) % 7], shift: Math.floor(step / 7) };
-}
-
-/** "E flat major", « mi bémol majeur ». */
-export function keyName(key: { fifths: number; mode: 'major' | 'minor' }, language: Language): string {
-	const { letter: step, shift } = keyTonic(key);
-	const letter = t(`watch.key.letter.${step}`, language);
-	const tonic =
-		shift === 0
-			? letter
-			: fill(t('watch.key.tonic', language), {
-					letter,
-					accidental: t(shift < 0 ? 'notePicker.acc.flat' : 'notePicker.acc.sharp', language)
-				});
-	return fill(t('watch.key.name', language), { tonic, mode: t(`watch.key.mode.${key.mode}`, language) });
-}
-
-/** "to E flat major or D flat major", or "down a major third or a perfect fourth". */
-function transpositionPhrase(tr: WatchTransposition, language: Language): string {
-	if (tr.keys) {
-		const [a, b] = tr.keys.map((k) => keyName(k, language));
-		return fill(t(b === undefined ? 'watch.keyPhrase.one' : 'watch.keyPhrase.two', language), { a, b: b ?? '' });
-	}
-	const dir = (n: number) => t(n < 0 ? 'watch.direction.down' : 'watch.direction.up', language);
-	const [a, b] = tr.semitones.map((n) => t(`watch.interval.${Math.abs(n)}`, language));
-	const [sa, sb] = tr.semitones;
-	if (b === undefined) return fill(t('watch.intervalPhrase.one', language), { direction: dir(sa), a });
-	// One shared direction is said once; mixed directions each name their own.
-	if (Math.sign(sa) === Math.sign(sb)) return fill(t('watch.intervalPhrase.shared', language), { direction: dir(sa), a, b });
-	return fill(t('watch.intervalPhrase.mixed', language), { dirA: dir(sa), a, dirB: dir(sb), b });
-}
-
-/** The advice sentence: an opener filled with the action, then a period. */
-function adviceSentence(entry: WatchEntry, opener: WatchOpener, language: Language): string {
-	if (!entry.advice) return '';
-	const action = fill(t(`watch.advice.${entry.advice.action}`, language), {
-		vowel: entry.vowel,
-		target: entry.advice.target ?? ''
-	});
-	return `${fill(t(`comment.opener.${opener}`, language), { action, de: de(action) })}.`;
-}
-
-/**
- * The word as the score prints it, less the punctuation the engraver set
- * against it: `collectScoreWords` keeps the raw cell, comma and all, so
- * « разлуки, » reads « разлуки ». The same strip as Insights' `wordOf`
- * (`InsightsPane.svelte`), so the two documents quote a word alike.
- */
-function bareWord(word: string | undefined): string {
-	return (word ?? '').replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, '');
-}
-
-/**
- * The rendered line for an entry, leading with the bar (§7.5). Uses the most
- * severe kind's template; the stacking count still lifts the entry in the sort.
- * A note that carries several kinds is named once by its hardest. `opener`
- * leads the advice, when the entry carries one; `watchBandLines` rotates it.
- */
-export function watchEntryLine(entry: WatchEntry, language: Language, opener: WatchOpener = 2): string {
-	const vars = { bar: entry.bar, vowel: `[${entry.vowel}]`, word: bareWord(entry.word) };
-	const line = (key: string, extra: Record<string, string> = {}) =>
-		fill(t(`watch.line.${key}`, language), { ...vars, ...extra });
-	const withAdvice = (text: string) => {
-		const advice = adviceSentence(entry, opener, language);
-		return advice ? `${text} ${advice}` : text;
-	};
-	switch (entry.kinds[0]) {
-		case 'range': {
-			// CLOSED §A.150: name the fact, then offer a transposition when the
-			// module found one, else the fact alone.
-			const side = entry.rangeDirection === 'below' ? 'rangeBelow' : 'rangeAbove';
-			return entry.transposition
-				? line(`${side}Transpose`, { phrase: transpositionPhrase(entry.transposition, language) })
-				: line(side);
-		}
-		case 'crossing': // CLOSED §A.150 (the whoop); advice APPENDS when present (§A.168, ruling B)
-			return withAdvice(line('crossing'));
-		case 'cover': // CLOSED (Dann, 2026-07-22): the [o] cover and the tracking hazard share a line
-		case 'tracking':
-			return withAdvice(line('tighten'));
-		case 'turnover': // CLOSED (Dann, 2026-07-22): the turned-side risk is spreading or pressing (§A.190)
-			return withAdvice(line('turnover'));
-		case 'passaggio': // APPROVED §7.5
-			return line(entry.word ? 'passaggioWord' : 'passaggio');
-		case 'timbre': { // APPROVED §7.5
-			const dir = entry.timbreDirection === 'close-to-open' ? 'timbreCloseToOpen' : 'timbreOpenToClose';
-			return line(entry.word ? `${dir}Word` : dir);
-		}
-		case 'sustain': // CLOSED §A.150 ("pitch of turning"; "sustain", never "held")
-			return line('sustain');
-	}
-}
-
-/**
- * Every line on the band, in order. The advice openers rotate so no two advice
- * sentences on the page share one, as Insights' page rule does
- * (`insights/comment-text.ts`, `rotate`); the band sits on one page, so the
- * rotation runs down the whole list. DESK DEFAULT: it starts at opener 1, and
- * a sixth advice line repeats the first, since the pool holds five.
- *
- * NO DUPLICATE LINE (Dann's look, 2026-09-28): two entries that would print
- * the same sentence for the same bar are one, the first (hardest) kept. The
- * line leads with its bar, so "same sentence, same bar" is "same text". It is
- * compared at opener 1, before the rotation, since otherwise two identical
- * findings would differ only by their opener and both print.
- */
-export function watchBandLines(entries: readonly WatchEntry[], language: Language): string[] {
-	const seen = new Set<string>();
-	const unique = entries.filter((e) => {
-		const key = watchEntryLine(e, language, 2);
-		if (seen.has(key)) return false;
-		seen.add(key);
-		return true;
-	});
-	let k = 0;
-	return unique.map((e) => watchEntryLine(e, language, e.advice ? WATCH_OPENERS[k++ % WATCH_OPENERS.length] : 2));
 }

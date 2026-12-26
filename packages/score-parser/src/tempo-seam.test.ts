@@ -11,8 +11,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { bandPosition, classifyCue, classifyGradualCue, feltBeat, rampSeconds, readModifiers, resolveTempo, tempoCaveats } from './tempo-seam';
-import { aggregatePhonation, hzOf, secondsFor, totalFoldCycles } from './phonation';
+import { classifyCue, classifyGradualCue, feltBeat, rampSeconds, readModifiers, resolveTempo, tempoCaveats } from './tempo-seam';
+import { aggregatePhonation, secondsFor, totalFoldCycles } from './phonation';
+import { hzOf } from './pitch';
 import { lexiconHeadTerms, lexiconSize } from './tempo-lexicon';
 import { resolveTempoTerm } from './tempo-terms';
 import type { Duration, Measure, ParsedScore, VocalLineEvent } from './types';
@@ -425,13 +426,6 @@ describe('modifiers move the start point inside the band, inventing no numbers',
 		expect(readModifiers('un peu').found).toContain('poco');
 		expect(readModifiers('не слишком скоро').found).toContain('non troppo');
 	});
-
-	it('bandPosition clamps and is monotonic in the delta', () => {
-		expect(bandPosition(132, [116, 208], 0)).toBeCloseTo((132 - 116) / 92, 9);
-		expect(bandPosition(132, [116, 208], -5)).toBe(0);
-		expect(bandPosition(132, [116, 208], 5)).toBe(1);
-		expect(bandPosition(132, [116, 208], 0.2)).toBeGreaterThan(bandPosition(132, [116, 208], 0.1));
-	});
 })
 
 describe('the five-language lexicon', () => {
@@ -536,3 +530,12 @@ describe('no quantisation anywhere on the tempo path', () => {
 		expect(readModifiers('comodo assai e poco').deltaExact).toEqual({ numerator: 0, denominator: 1 });
 	});
 })
+
+describe('under the singer\'s own tempo, the printed text is a tempo or nothing (N.204 unit b, D12)', () => {
+	const printed = (words: string[]): string | undefined =>
+		resolveTempo(scoreOf({ words: words.map((text) => ({ measureIndex: 0, text })) }), { overrideBpm: 90 })!.printedText;
+	it('passes over an expression word and a gradual cue', () => {
+		expect(printed(['dolce', 'rit.', 'Andante cantabile'])).toBe('Andante cantabile');
+		expect(printed(['dolce'])).toBeUndefined();
+	});
+});

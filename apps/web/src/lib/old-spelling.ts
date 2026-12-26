@@ -9,7 +9,7 @@
  *
  * - THE GENITIVE ENDINGS change for everything, the page, the transcription,
  *   and the lookup, as the abolished letters do: «шумнаго» is «шумного», so
- *   Ilya's own rule for г in -ого (`engine.ts:669`) gives it [v]. Dann,
+ *   Ilya's own rule for г in -ого (`genitive-ending.ts`) gives it [v]. Dann,
  *   2026-10-02 19:40, on bar 9 of the Tchaikovsky song: "why Ilya isn't
  *   transcribing the suffix as [vo] instead of [go]".
  * - -ыя, -ія, онѣ, однѣ and its forms, ея and нея change for THE LOOKUP ONLY
@@ -46,7 +46,7 @@ const ADJECTIVAL_POS = new Set(['adj', 'det', 'pron', 'num', 'participle']);
  * pronoun, or a participle, the only words these endings belong to (DESK
  * DEFAULT).
  */
-export function lemmaAgrees(printed: StressLookupResult | null, twin: StressLookupResult): boolean {
+function lemmaAgrees(printed: StressLookupResult | null, twin: StressLookupResult): boolean {
 	if (printed) {
 		const theirs = lemmasOf(twin);
 		return lemmasOf(printed).some((l) => theirs.includes(l));
@@ -76,7 +76,7 @@ export function adoptOldEnding(probe: string, raw: string): string | null {
  * A lookup-only twin for a printed word, with the letters the transcription
  * should read: for a word still carrying an abolished letter («большія»), the
  * letter-mapped form («большия»), because the engine deletes a letter it does
- * not know (`engine.ts:232-233`) and the reform made each pair a homophone;
+ * not know (`letters.ts`) and the reform made each pair a homophone;
  * otherwise null, and the transcription reads the word as it already does.
  */
 export function lookupOnlyTwinFor(
@@ -112,4 +112,28 @@ export function hearOldLetters(printed: string, transcribe: (word: string) => Tr
 		return { ...s, cyrillic: printed.slice(from, i === last ? undefined : at) };
 	});
 	return { ...result, syllables };
+}
+
+/**
+ * The score's syllables respelled letter by letter in `modern`, a word's modern
+ * spelling, lowercased and letters only. The old spelling maps one letter to one
+ * letter (ѣ → е, і → и, -аго → -ого) except a hard sign that ends a word or a
+ * part of one, which the modern word drops; punctuation, case, and the score's
+ * own division are kept. Null if the letters do not line up, and the score's
+ * text then stands.
+ */
+export function modernSyllables(texts: readonly string[], modern: string): string[] | null {
+	const m = [...modern];
+	let p = 0;
+	const out = texts.map((text) =>
+		[...text.normalize('NFC')]
+			.map((c) => {
+				if (!/[\p{L}\p{M}]/u.test(c)) return c;
+				if ((c === 'ъ' || c === 'Ъ') && m[p] !== 'ъ') return '';
+				const next = m[p++] ?? '';
+				return c !== c.toLowerCase() ? next.toUpperCase() : next;
+			})
+			.join(''),
+	);
+	return p === m.length ? out : null;
 }

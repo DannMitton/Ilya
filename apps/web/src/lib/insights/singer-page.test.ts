@@ -6,23 +6,15 @@
  * way `insights.test.ts` builds them.
  */
 import { describe, expect, it } from 'vitest';
-import { pitchToMidi, type Measure, type ParsedScore, type Pitch, type VocalLineEvent, type VoiceProfileSnapshot } from '@ilya/score-parser';
-import { buildInsights, type InsightsModel } from './insights';
+import { aggregatePhonation, pitchToMidi, type Measure, type ParsedScore, type Pitch, type VocalLineEvent, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import { type InsightsModel } from './insights';
 import { firstOutsideRange } from './singer-page';
 import { cycleDose, cycleDoseSplit } from './singing-measures';
-import {
-	BETTER_KEY_MIN_DROP,
-	articleFor,
-	countWord,
-	isUnlikely,
-	longestAboveSecondo,
-	shareAtOrAbovePrimo,
-	suggestsApproach,
-	vowelTurns,
-} from './singer-page';
+import { articleFor, countWord, isUnlikely, longestAboveSecondo, suggestsApproach, vowelTurns } from './singer-page';
 import type { NoteFacts } from './comments';
 import { VOWELS } from '$lib/voice/engine/types';
 import { pitchName } from '$lib/voice/note-picker';
+import { scoreWith } from '../score/empty-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 const QUARTER = { base: 'quarter' as const, dots: 0, fraction: { numerator: 1, denominator: 4 } };
@@ -34,20 +26,15 @@ function note(id: string, measureIndex: number, pos: number, pitch: Pitch, durat
 
 function score(events: VocalLineEvent[]): ParsedScore {
 	const bars = Math.max(...events.map((e) => e.measureIndex)) + 1;
-	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
+	return scoreWith({
 		measures: Array.from({ length: bars }, (_, i) => ({
 			index: i,
 			number: String(i + 1),
 			timeSignature: { beats: 4, beatType: 4 },
 			expectedDuration: { numerator: 1, denominator: 1 },
 		})) as Measure[],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: [],
 		vocalLine: events,
-	} as unknown as ParsedScore;
+	});
 }
 
 /** Quarters, four to a bar, in the order given. */
@@ -105,7 +92,7 @@ describe('the longest note held above the secondo', () => {
 });
 
 describe('the cycle dose, split by the typed tessitura', () => {
-	const row = (midi: number, quavers: number) => ({ midi, spellings: [], quavers, tags: [] });
+	const row = (midi: number, quavers: number) => ({ midi, spellings: [], quavers });
 	const price = (q: number) => ({ kind: 'point' as const, seconds: q * 0.25 });
 	const rows = [row(48, 8), row(50, 8), row(55, 8), row(60, 8), row(62, 8)];
 
@@ -119,9 +106,8 @@ describe('the cycle dose, split by the typed tessitura', () => {
 		expect(whole.kind === 'point' && Math.abs(whole.cycles - sum) < 1e-6).toBe(true);
 	});
 
-	it('prints zero for an empty part, and nothing without a tempo or a typed tessitura', () => {
+	it('prints zero for an empty part, and nothing without a typed tessitura', () => {
 		expect(cycleDoseSplit([row(55, 8)], price, { low: 50, high: 60 })!.under).toEqual({ kind: 'point', cycles: 0 });
-		expect(cycleDoseSplit(rows, null, { low: 50, high: 60 })).toBeNull();
 		expect(cycleDoseSplit(rows, price, null)).toBeNull();
 	});
 });
@@ -143,7 +129,8 @@ describe('time per vowel against where it turns', () => {
 	const vowelOf: Record<string, string> = { a: 'a', b: 'a', c: 'i', d: 'i', e: 'i', f: 'i', g: 'u', h: 'u', i: 'u', j: 'i' };
 	// Turns: [a] 650/2 = 325 Hz; [i] 300/2 = 150 Hz; [u] 350/2 = 175 Hz.
 	const profile: VoiceProfileSnapshot = { fR1: { a: 650, i: 300, u: 350 } };
-	const turns = vowelTurns(score(line), profile, (ev) => vowelOf[ev.id])!;
+	const turnsOf = (voice: VoiceProfileSnapshot) => vowelTurns(score(line), voice, aggregatePhonation(score(line), { vowelForEvent: (ev) => vowelOf[ev.id] }));
+	const turns = turnsOf(profile)!;
 
 	it('lists the vowels in the order of Mitton (2020) Figure 4.2, every one of them', () => {
 		expect(turns.rows.map((r) => r.vowel)).toEqual([...VOWELS]);
@@ -162,7 +149,7 @@ describe('time per vowel against where it turns', () => {
 	});
 
 	it('draws a vowel with no fR1 without a turn', () => {
-		const t2 = vowelTurns(score(line), { fR1: { a: 650, i: 300 } }, (ev) => vowelOf[ev.id])!;
+		const t2 = turnsOf({ fR1: { a: 650, i: 300 } })!;
 		expect(t2.rows.find((r) => r.vowel === 'u')!.turn).toBeNull();
 		expect(t2.rows.find((r) => r.vowel === 'u')!.pastShare).toBe(0);
 	});

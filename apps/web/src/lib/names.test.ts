@@ -31,7 +31,7 @@ describe('the names record', () => {
 	});
 });
 
-/* Lane 112 (brief r5, done-when 2): the genders of the two renamed names, and a plant for each new pattern. */
+/* The genders of the two renamed names, and a plant for each new pattern. */
 describe('lane 112: the drawer and IPA records', () => {
 	const drawer = CONCEPTS.find((c) => c.id === 'drawer')!;
 	const ipa = CONCEPTS.find((c) => c.id === 'ipa')!;

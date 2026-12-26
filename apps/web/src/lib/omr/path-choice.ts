@@ -19,7 +19,7 @@
  * every branch is a unit test.
  */
 
-import { describeError } from './underlay-reader';
+import { describeError } from './words/underlay-reader';
 
 /** The values of homr-web's `prefer` that this app uses. */
 export type PreferredBackend = 'webgpu' | 'wasm-threads';
@@ -35,7 +35,7 @@ export interface GpuLike {
 }
 
 /** What the browser answered when asked for an adapter. */
-export interface AdapterProbe {
+interface AdapterProbe {
 	/** `navigator.gpu` exists. */
 	hasGpu: boolean;
 	/** The adapter, or null when the browser granted none. */
@@ -83,12 +83,12 @@ export function choosePath(probe: AdapterProbe): PathChoice {
  * Safari, and every browser on an iPhone or iPad (all are WebKit there): the user agent names AppleWebKit and no Blink browser.
  * Chrome, Edge, Opera, and Samsung Internet name AppleWebKit too, beside their own token; on iOS, Chrome says CriOS, not Chrome.
  */
-export function isAppleWebKit(userAgent: string | undefined | null): boolean {
+function isAppleWebKit(userAgent: string | undefined | null): boolean {
 	if (!userAgent) return false;
 	return /AppleWebKit\//.test(userAgent) && !/(Chrome|Chromium|Edg|OPR|SamsungBrowser)\//.test(userAgent);
 }
 
-/** Why WebKit reads on WebAssembly (lane 177, 2026-12-21). */
+/** Why WebKit reads on WebAssembly (2026-12-21). */
 export const WEBKIT_REASON =
 	'Safari and iOS browsers read on WebAssembly: onnxruntime\'s WebGPU build has been reported to exhaust memory in Safari 26 (onnxruntime issue 26827), and a 12 MP photo reloaded the tab on an iPhone';
 

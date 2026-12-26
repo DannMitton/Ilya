@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * THE REPORT CONTROL (feedback channels, 2026-12-09; lane 167, 2026-12-18). A quiet "Report" control on a word's
+	 * THE REPORT CONTROL (feedback channels, 2026-12-09; 2026-12-18). A quiet "Report" control on a word's
 	 * card, after each INSIGHTS observation, and in the GUIDE's privacy statement. It used to be a `mailto:` link; it is
 	 * now a button that opens the Report panel (`ReportPanel.svelte`), where the singer writes in a box with a true
 	 * placeholder and then opens the message in their email or copies it. It never prints.
@@ -57,7 +57,7 @@
 		margin: 0;
 		cursor: pointer;
 		font-family: var(--font-sans);
-		font-size: 11px;
+		font-size: var(--text-1);
 		font-weight: 500;
 		letter-spacing: 0.02em;
 		color: var(--ink-secondary);
@@ -81,7 +81,7 @@
 	.report-link:focus-visible {
 		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
-		border-radius: 3px;
+		border-radius: 6px;
 	}
 
 	@media print {

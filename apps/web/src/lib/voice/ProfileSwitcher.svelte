@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * The voice switcher: the drawer header above the calibration wizard.
+	 * The voice switcher, at the head of the VOICE pane in CONTROLS.
 	 *
 	 * Consensus record (Claude-Kimi-Dann, 2026-07-11):
 	 * - The header is always interactive, from first launch, with one quiet
@@ -26,6 +26,7 @@
 	 *   reads its own strings from the dictionary.
 	 */
 	import { t, type Language } from '$lib/i18n';
+	import { fill } from '$lib/phrasing';
 
 	interface VoiceMeta {
 		id: string;
@@ -124,28 +125,12 @@
 	/**
 	 * Pre-select the prefilled name, and take focus only where focus is free.
 	 *
-	 * N.73 C3. This used to call `focus()` unconditionally, and on a phone
-	 * focusing a text input summons the software keyboard, so arriving at the
-	 * marked score raised it unasked. Walked by Dann on `fa4e0c9`.
+	 * On a phone, focusing a text field raises the keyboard, so the pane must not do it unasked. The primary pointer
+	 * decides, not the window's width: a laptop, or an iPad with a trackpad,
+	 * reports `(pointer: fine)` and has a hardware keyboard. `any-pointer` says a pointer is present, not that it is in use.
 	 *
-	 * MODALITY, not viewport width, decides, which is the pattern the drawer's
-	 * pull already follows. `(pointer: fine)` reports the PRIMARY pointer, so a
-	 * device that has both answers for the one it is driven with: a touchscreen
-	 * laptop and an iPad with a trackpad attached report fine and keep the
-	 * desktop's behaviour, which is right, because a device with a pointer has
-	 * a hardware keyboard and nothing pops up. A phone reports coarse and is
-	 * left alone. `any-pointer` would be the wrong query here: it answers "is
-	 * such a pointer present anywhere", not "is this how the singer is
-	 * working".
-	 *
-	 * The selection is NOT gated. It happens on focus, once, so the phone
-	 * still gets what the prefill is for: the singer taps the field, the
-	 * keyboard comes because they asked for it, and the default name is
-	 * already selected so typing replaces it. Once only, so a later tap to fix
-	 * a typo places a caret instead of fighting the singer for the word.
-	 *
-	 * `autofocus` is deliberately not used: `svelte-check` raises
-	 * `a11y_autofocus` and the web-check gate would move.
+	 * The selection is not gated: it happens on focus, once, so on a phone the
+	 * singer who taps the field still types over the default name.
 	 */
 	function selectAll(node: HTMLInputElement) {
 		let selected = false;
@@ -163,23 +148,10 @@
 			typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
 
 		if (pointerIsFine) {
-			/* The desktop path selects HERE rather than through the listener
-			   above, so it depends on nothing but these two calls: it is the
-			   pair of statements this function has always run, in the order it
-			   always ran them. The listener is the touch path's, where the
-			   focus is the singer's own tap on a live page.
-
-			   `preventScroll` is N.73 S2's, and it is the only line that step
-			   changed outside the drawer. This field used to sit near the top
-			   of the score drawer's own column (then Fit's). Under one Studio drawer it sits
-			   at the foot of a column roughly twice as tall, so focusing it
-			   scrolled the whole drawer to the bottom and a singer opening the
-			   drawer met the calibration wizard instead of the metadata block.
-			   MEASURED on 2026-08-20: with the merged panel rendered the
-			   drawer opened at scrollTop 1160 of 1161; with `preventScroll` it
-			   opens at 0. The focus and the selection are untouched, so
-			   typing still replaces the default name. JUDGEMENT, and one word
-			   to reverse. */
+			/* The desktop selects here; the listener above is the touch path's, where the
+			   focus is the singer's own tap. `preventScroll`, because this field sits at the
+			   foot of a tall column: focusing it scrolled CONTROLS to the bottom, and a singer
+			   opening it met this form instead of the top. */
 			node.focus({ preventScroll: true });
 			selectOnce();
 		}
@@ -192,14 +164,9 @@
 	}
 
 	function fmtDate(iso: string): string {
-		try {
-			return new Date(iso).toLocaleDateString(language === 'fr' ? 'fr-CA' : 'en-CA', {
-				month: 'short',
-				day: 'numeric'
-			});
-		} catch {
-			return '';
-		}
+		const at = new Date(iso);
+		if (Number.isNaN(at.getTime())) return ''; // a damaged date would print as "Invalid Date"
+		return at.toLocaleDateString(language === 'fr' ? 'fr-CA' : 'en-CA', { month: 'short', day: 'numeric' });
 	}
 </script>
 
@@ -284,7 +251,7 @@
 				{/if}
 				{#if confirmingDelete}
 					<div class="ps-confirm">
-						<p>{T('calib.switcher.deleteConfirm').replace('{name}', active?.name ?? '')}</p>
+						<p>{fill(T('calib.switcher.deleteConfirm'), { name: active?.name ?? '' })}</p>
 						<div class="ps-verbs">
 							<button type="button" onclick={confirmDelete}>{T('calib.switcher.deleteButton')}</button>
 							<button type="button" onclick={() => (confirmingDelete = false)}>{T('calib.switcher.keepButton')}</button>
@@ -331,12 +298,12 @@
 		width: 100%;
 		max-width: 26rem;
 		margin: 0 auto;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 	}
 	.ps-first {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
+		gap: 1rem;
 		align-items: center;
 		padding: 0.75rem 0 0.5rem;
 	}
@@ -344,7 +311,7 @@
 	   Larger, centred, primary ink; the input row below reads as the
 	   response to this invitation, not the main event. */
 	.ps-first-lede {
-		font-size: 1.0625rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		line-height: 1.45;
 		color: var(--ink-primary);
@@ -357,20 +324,21 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.375rem;
+		gap: 0.5rem;
 		width: 100%;
 		background: transparent;
 		border: none;
-		padding: 0.375rem 0.5rem;
+		padding: 0.5rem 0.5rem;
 		cursor: pointer;
 		color: var(--ink-secondary);
-		border-radius: 0.5rem;
+		border-radius: 6px;
+		font-family: var(--font-sans);
 	}
 	.ps-header:hover {
 		background: var(--drawer-bg);
 	}
 	.ps-name {
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		letter-spacing: 0.01em;
 	}
@@ -379,10 +347,10 @@
 		opacity: 0.6;
 	}
 	.ps-panel {
-		margin-top: 0.375rem;
-		padding: 0.625rem 0.75rem;
+		margin-top: 0.5rem;
+		padding: 0.75rem 0.75rem;
 		border: 1px solid var(--stone-300);
-		border-radius: 0.75rem;
+		border-radius: var(--float-radius);
 		background: var(--drawer-bg);
 		display: flex;
 		flex-direction: column;
@@ -404,16 +372,16 @@
 		width: 100%;
 		background: transparent;
 		border: none;
-		border-radius: 0.375rem;
-		padding: 0.375rem 0.5rem;
+		border-radius: 6px;
+		padding: 0.5rem 0.5rem;
 		cursor: pointer;
 		font-family: inherit;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		text-align: left;
 	}
 	.ps-voice:hover {
-		background: #ffffff;
+		background: var(--control-surface);
 	}
 	.ps-voice[aria-current='true'] {
 		color: var(--ink-primary);
@@ -428,47 +396,47 @@
 	   without forcing dates into names. */
 	.ps-date {
 		flex-shrink: 0;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		font-variant-numeric: tabular-nums;
 	}
 	.ps-verbs {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.375rem;
+		gap: 0.5rem;
 		justify-content: center;
 	}
 	.ps-verbs button {
 		font-family: inherit;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		padding: 0.25rem 0.75rem;
 		border-radius: 999px;
 		border: 1px solid var(--stone-300);
-		background: #ffffff;
+		background: var(--control-surface);
 		color: var(--ink-secondary);
 		cursor: pointer;
 	}
 	.ps-verbs button:hover {
-		border-color: var(--sage);
-		color: var(--sage-ink);
+		border-color: var(--rose);
+		color: var(--rose-ink);
 	}
 	.ps-confirm p {
 		margin: 0 0 0.25rem;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		text-align: center;
 		line-height: 1.4;
 	}
 	.ps-label {
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-secondary);
 		text-align: center;
 	}
 	.ps-name-row {
 		display: flex;
-		gap: 0.375rem;
+		gap: 0.5rem;
 		align-items: center;
 		justify-content: center;
 	}
@@ -476,28 +444,23 @@
 		flex: 1;
 		min-width: 0;
 		font-family: inherit;
-		font-size: 0.875rem;
-		padding: 0.375rem 0.625rem;
+		font-size: var(--text-2);
+		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--stone-300);
-		border-radius: 0.5rem;
+		border-radius: 6px;
 		color: var(--ink-primary);
-		background: #ffffff;
+		background: var(--control-surface);
 	}
 	.ps-input:focus {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--rose-jewel);
 		outline-offset: 1px;
 	}
-	/* ROSE since lane 127 (VOICE is rose, Dann 2026-12-10); LAVENDER before, N.73 S3, third repair. This is the `Start` button Dann named
-	   walking ship one, and `Save` beside it. Same reasoning and same token as
-	   `CalibrationWizard.svelte`'s `.wizard-primary`: the S0 slate's ruling 3
-	   keeps lavender to the voice anchor and the calibration surfaces, and
-	   this switcher is the first thing the takeover shows. The hover is the
-	   anchor's `opacity: 0.85` because no darker lavender token exists. */
+	/* Mid rose, as `CalibrationWizard.svelte`'s `.wizard-primary` is. */
 	.ps-primary {
 		font-family: inherit;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		font-weight: 600;
-		padding: 0.375rem 1rem;
+		padding: 0.5rem 1rem;
 		border-radius: 999px;
 		border: 1px solid transparent;
 		background: var(--rose);
@@ -510,12 +473,12 @@
 	}
 	.ps-quiet {
 		font-family: inherit;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		background: transparent;
 		border: none;
 		color: var(--ink-tertiary);
 		text-decoration: underline;
 		cursor: pointer;
-		padding: 0.25rem 0.375rem;
+		padding: 0.25rem 0.5rem;
 	}
 </style>

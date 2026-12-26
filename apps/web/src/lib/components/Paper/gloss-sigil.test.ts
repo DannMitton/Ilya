@@ -1,7 +1,6 @@
 /**
- * Lane 149: the gloss-end sigils (the circled T and the torso) and their legend entries.
- * Ruled by Dann 2026-12-14: option A (05:59 UTC), the torso's label "Manual entry" / « Saisie manuelle » (06:00),
- * the T's legend wording (06:01), and the glossary outranking a machine gloss (06:07).
+ * The sigils at a gloss's end, the circled T and the torso, with their legend entries, and the glossary's rank over a machine gloss (Dann
+ * 2026-12-14).
  */
 import { describe, expect, it } from 'vitest';
 import { glossSigilFor, SIGIL_T_INK, SIGIL_RING, SIGIL_TORSO_TRANSFORM } from './gloss-sigil';

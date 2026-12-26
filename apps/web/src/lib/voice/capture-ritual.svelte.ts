@@ -22,6 +22,7 @@
  * ONE CHOICE BEYOND THE BRIEF, from N.199: a cancelled take is reported through `onFailed` with the `CaptureError` code `CANCELLED`, once, whether
  * the singer cancelled or the session did, so the take record can note cancels without a fourth event. A real failure is any other code.
  */
+import { GATE_WINDOW_MS, SWEEP_MS } from './engine/clock';
 import { runCountIn, BREATHE_MS, SING_MS, SHAPE_MS, type CountInStep } from './count-in';
 import type { TakePartId } from './take-line';
 import type { CaptureSession } from './engine/session';
@@ -35,23 +36,23 @@ import { createSoftTicks } from './soft-tick';
  * (`checkPlausibility` with no type). The bands are as they stand (`plausibility.ts`). [a] and the hard vowels have no band of their own, so they are
  * never set aside here: the flag on a singer's own centre is deferred until counted (Dann 05:05 UTC).
  */
-export function outsideAdultVoice(vowel: Vowel, f1: number): boolean {
+function outsideAdultVoice(vowel: Vowel, f1: number): boolean {
 	const r = checkPlausibility(f1, vowel, undefined);
 	return r.anchorSource === 'bozeman' && r.plausibility === 'implausible';
 }
 
-/** The fixed sweep, which the line paces (`engine/live.ts` `SWEEP_S`, 3.0 s). */
-export const SWEEP_MS = 3000;
+/** The fixed sweep, which the line paces. */
+export { SWEEP_MS };
 /** How long the screen rests on the new dot before it is idle again and the focus moves on (DESK DEFAULT 2026-11-16, Dann's to strike). Held under reduced motion. */
-export const DWELL_MS = 1400;
+const DWELL_MS = 1400;
 /** How long the glide to the next vowel takes (about 800 ms; Dann 2026-11-15 19:16: "the chart's zoom toward the vowel ... for the switch to every vowel"). */
 export const GLIDE_MS = 800;
-/** The first quarter of Fry is the wait for steady fry; it fills over the gate's window (`engine/live.ts` `GATE_WINDOW_S`, 1.0 s). */
-export const WAIT_QUARTER = 0.25;
-export const WAIT_FILL_MS = 1000;
+/** The first quarter of Fry is the wait for steady fry; it fills over the gate's window (`engine/clock.ts`). */
+const WAIT_QUARTER = 0.25;
+const WAIT_FILL_MS = GATE_WINDOW_MS;
 /** The line's update step, and its coarser step under reduced motion (it still advances). */
-export const PROGRESS_STEP_MS = 50;
-export const PROGRESS_STEP_REDUCED_MS = 250;
+const PROGRESS_STEP_MS = 50;
+const PROGRESS_STEP_REDUCED_MS = 250;
 
 /** `asking` (lane 117): the take's first Start of a visit, at a permission that is not `granted`, waits here on the browser's prompt before the count-in. */
 export type RitualPhase = 'idle' | 'asking' | 'breathe' | 'sing' | 'shape' | 'listening' | 'sweep' | 'landing';
@@ -75,10 +76,6 @@ export interface RitualCue {
 
 export interface CaptureRitualDeps {
 	session: CaptureSession;
-	/** The declared voice type, read when the take starts. */
-	voiceType: () => string | undefined;
-	/** The wizard's GUARDED stored reading for a vowel. Unused since lane 162 (a clear take always replaces); kept for the screen's call. */
-	previous: (vowel: Vowel) => CalibratedFormant | undefined;
 	reducedMotion: () => boolean;
 	/** The audio tick on the seconds of Sing (default true). */
 	ticks?: boolean;
@@ -166,16 +163,13 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 
 	/** The tick (`soft-tick.ts`): its own audio context, made and resumed inside the Start tap; optional, and a failure never blocks the take. */
 	const ticks = createSoftTicks(() => deps.ticks !== false);
-	const prepareTicks = () => ticks.prepare();
-	const closeTicks = () => ticks.close();
-	const tick = () => ticks.tick();
 
-	/** The take line and the sweep's progress, from the clock. One timer runs from the tap to the delivery of the reading. */
 	/** Assigns the take line only when it changed: the hold at the first quarter of Fry, which can last 10 s, would otherwise rewrite an equal value 20 times a second. */
 	function setTake(next: TakeProgress) {
 		if (take && take.part === next.part && take.within === next.within && take.holding === next.holding) return;
 		take = next;
 	}
+	/** The take line and the sweep's progress, from the clock. One timer runs from the tap to the delivery of the reading. */
 	function update(id: number) {
 		if (id !== takeId) return;
 		const now = Date.now();
@@ -208,7 +202,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 	function begin(v: Vowel): boolean {
 		if (destroyed || phase !== 'idle') return false;
 		const id = ++takeId;
-		prepareTicks();
+		ticks.prepare();
 		vowel = v;
 		progress = 0;
 		sessionStarted = false;
@@ -246,7 +240,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		runCountIn((step: CountInStep) => {
 			if (id !== takeId) return;
 			if (step === 'fry') return startListening(id, v);
-			if (step === 'tick') return tick();
+			if (step === 'tick') return ticks.tick();
 			if (step === 'breathe') return enter('breathe', 'capture.cue.breathe');
 			if (step === 'sing') return enter('sing', 'pacifier.singFirst');
 			enter('shape', 'pacifier.pause');
@@ -259,13 +253,14 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		take = { part: 'fry', within: 0, holding: false };
 		say('pacifier.beginPhonating', v);
 		sessionStarted = true;
-		deps.session.start(v, deps.voiceType(), {
+		deps.session.start(v, {
 			onStableFry: () => {
 				if (id === takeId) startSweep(id);
 			},
 			onComplete: (formant) => {
 				if (id !== takeId || phase === 'idle' || phase === 'landing') return;
 				pending = formant;
+				if (phase === 'listening') startSweep(id); // a session that never said its fry was stable still finishes the take
 				maybeDeliver(id, v);
 			},
 			onError: (error) => {
@@ -348,7 +343,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		takeId++;
 		toIdle();
 		if (hadSession) deps.session.cancel();
-		closeTicks();
+		ticks.close();
 	}
 
 	return {
@@ -373,7 +368,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		begin,
 		cancel,
 		endDwell,
-		closeTicks,
+		closeTicks: () => ticks.close(),
 		destroy
 	};
 }

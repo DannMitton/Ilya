@@ -2,7 +2,7 @@
 // Validated under Node against the Python/scipy reference before use.
 
 /** In-place iterative radix-2 FFT. Length must be a power of two. */
-export function fft(re: Float64Array, im: Float64Array, inverse = false): void {
+function fft(re: Float64Array, im: Float64Array, inverse = false): void {
 	const n = re.length;
 	for (let i = 1, j = 0; i < n; i++) {
 		let bit = n >> 1;
@@ -33,10 +33,10 @@ export function fft(re: Float64Array, im: Float64Array, inverse = false): void {
 	if (inverse) { for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; } }
 }
 
-export function nextPow2(n: number): number { let p = 1; while (p < n) p <<= 1; return p; }
+function nextPow2(n: number): number { let p = 1; while (p < n) p <<= 1; return p; }
 
 /** Roots of a real polynomial by Durand-Kerner. coeffs highest-degree first. */
-export function polyRoots(coeffs: number[]): { re: number; im: number }[] {
+function polyRoots(coeffs: number[]): { re: number; im: number }[] {
 	// strip leading zeros, normalise to monic
 	let c = coeffs.slice();
 	while (c.length > 1 && Math.abs(c[0]) < 1e-14) c.shift();
@@ -112,7 +112,7 @@ export function cepstralEnvelopeDb(mag: Float64Array, sr: number, lifterMs: numb
 	return out;
 }
 
-export function autocorr(signal: Float64Array | number[], maxLag: number): Float64Array {
+function autocorr(signal: Float64Array | number[], maxLag: number): Float64Array {
 	const r = new Float64Array(maxLag + 1);
 	const n = signal.length;
 	for (let lag = 0; lag <= maxLag; lag++) {
@@ -124,7 +124,7 @@ export function autocorr(signal: Float64Array | number[], maxLag: number): Float
 }
 
 /** Levinson-Durbin: returns LPC coeffs a[0..order] with a[0] = 1. */
-export function levinson(r: Float64Array, order: number): number[] {
+function levinson(r: Float64Array, order: number): number[] {
 	const a = new Float64Array(order + 1); a[0] = 1;
 	let err = r[0];
 	if (err <= 0) return Array.from(a);
@@ -254,3 +254,38 @@ export function findPeaksHeight(y: Float64Array, height: number, minDist: number
 export function mean(a: ArrayLike<number>): number { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
 export function std(a: ArrayLike<number>): number { const m = mean(a); let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - m) ** 2; return Math.sqrt(s / a.length); }
 export function median(a: number[]): number { const s = [...a].sort((x, y) => x - y); const h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; }
+/** Three decimal places, for the measurements the engine reports beside a reading. */
+export const round3 = (x: number): number => Math.round(x * 1000) / 1000;
+
+/** `y` with each sample less `k` times the one before it, which lifts the high frequencies. */
+export function preemph(y: Float64Array, k: number): Float64Array {
+	const o = new Float64Array(y.length); o[0] = y[0];
+	for (let i = 1; i < y.length; i++) o[i] = y[i] - k * y[i - 1];
+	return o;
+}
+
+/** The linear predictor of `x` under a Hann window, by the autocorrelation method; null for a silent stretch. */
+export function windowedPredictor(x: Float64Array, order: number): number[] | null {
+	const w = hann(x.length), xw = new Float64Array(x.length);
+	for (let i = 0; i < x.length; i++) xw[i] = x[i] * w[i];
+	const r = autocorr(xw, order);
+	if (r[0] <= 0) return null;
+	r[0] *= 1.0001;
+	return levinson(r, order);
+}
+
+/** A resonance of the tract as a predictor shows it: its frequency, and its bandwidth in Hz (the 3 dB width, -ln|z| · sr / π). */
+export interface Resonance { f: number; bw: number }
+
+/**
+ * The poles of 1/A(z) in the upper half plane as resonances, ascending by frequency. Every estimator reads its roots here, so a bandwidth
+ * limit means the same width in each. A pole on or outside the unit circle has a bandwidth of zero or less.
+ */
+export function polesOf(a: number[], sr: number): Resonance[] {
+	const out: Resonance[] = [];
+	for (const r of polyRoots(a)) {
+		if (r.im <= 0) continue;
+		out.push({ f: (Math.atan2(r.im, r.re) * sr) / (2 * Math.PI), bw: (-Math.log(Math.hypot(r.re, r.im)) * sr) / Math.PI });
+	}
+	return out.sort((p, q) => p.f - q.f);
+}

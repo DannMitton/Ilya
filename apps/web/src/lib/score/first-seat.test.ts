@@ -8,9 +8,8 @@ describe('N.145 shouldSeatFirstTranscription', () => {
 	});
 
 	it('seats a poem transcribed for the first time over a score that carries its own words, the same way, because this rule only asks whether a syllable is already placed', () => {
-		// The wordless/worded distinction decides WHICH seat the caller runs
-		// (mergeOnUpload's firstPass, or N.144's seatFilledPoem), not WHETHER
-		// to run one; both start from the same empty map.
+		// Whether the score carries words decides which seat the caller runs, not whether to run one; both start from the same
+		// empty map.
 		expect(shouldSeatFirstTranscription({}, true)).toBe(true);
 	});
 
@@ -32,13 +31,8 @@ describe('N.145 shouldSeatFirstTranscription', () => {
 	});
 
 	it('still seats when the only decisions present are melisma or empty marks, because neither is a syllable this rule could destroy', () => {
-		// A singer may mark a melisma by hand before ever typing a poem
-		// (`toggleMelisma`'s own guard does not require a queue). This rule
-		// only refuses to touch a SYLLABLE; both downstream seats
-		// (`mergeOnUpload`'s `firstPass`, and N.144's `seatFilledPoem`) skip
-		// any note that already carries a decision of its own, so the
-		// melisma mark itself is never at risk from the seat this predicate
-		// allows.
+		// A singer may mark a melisma by hand before typing a poem. This rule refuses only to touch a syllable, and both seats
+		// that follow skip any note that already carries a decision, so the melisma is never at risk.
 		const pairings: PairingMap = { 'm1-0-0': { kind: 'melisma' }, 'm1-1-0': { kind: 'empty' } };
 		expect(shouldSeatFirstTranscription(pairings, true)).toBe(true);
 	});

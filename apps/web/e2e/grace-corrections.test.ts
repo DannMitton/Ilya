@@ -6,26 +6,18 @@
  *     PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm --filter @ilya/web exec playwright test --project=chromium grace-corrections
  */
 import { test, expect, type Page } from '@playwright/test';
+import { loupeTag, openMelody, raiseCorrections } from './helpers';
 
 const FIXTURE = '../../packages/score-parser/src/fixtures/grace-notes.musicxml';
 
 async function raise(page: Page, id: string, tap = false) {
-	await page.goto('/');
-	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
-	await page.getByRole('tab', { name: 'MELODY' }).click();
-	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached', timeout: 30_000 });
-	await page.waitForTimeout(3_000);
-	const hit = page.locator(`.score-page [data-hit="${id}"]`).first();
-	await hit.scrollIntoViewIfNeeded();
-	await (tap ? hit.tap() : hit.click());
-	await page.locator('.loupe .loupe-body').waitFor();
-	await page.locator('#loupe-mode-corrections').click();
+	await openMelody(page, FIXTURE);
+	await raiseCorrections(page, id, { tap });
 	await page.locator('.loupe [data-grace-cell]').waitFor({ state: 'attached' });
 }
 const graces = (page: Page) => page.locator('.score-page [data-grace]');
 const cell = (page: Page) => page.locator('.loupe [data-grace-cell]');
 const undo = (page: Page) => page.locator('.loupe-header').getByRole('button', { name: /^Undo/ });
-const readout = async (page: Page) => ((await page.locator('.loupe .loupe-tag').textContent()) ?? '').replace(/\s+/g, ' ').trim();
 
 test.describe('grace notes in Corrections', () => {
 	test.setTimeout(180_000);
@@ -58,7 +50,7 @@ test.describe('grace notes in Corrections', () => {
 		await page.keyboard.press(';');
 		await expect(graces(page)).toHaveCount(9);
 		await expect(page.locator('.score-page [data-event-id="m0-0-1~g1"]')).toHaveCount(1); // now a note with its own id
-		expect(await readout(page)).toMatch(/over|trop/);
+		expect(await loupeTag(page)).toMatch(/over|trop/);
 		await expect(undo(page)).toHaveAccessibleName(/grace note changed/);
 		await page.keyboard.press(';');
 		await expect(graces(page)).toHaveCount(10);

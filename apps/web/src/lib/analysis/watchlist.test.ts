@@ -22,12 +22,18 @@ import {
 	type VowelResolver
 } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
-import { buildWatchList, watchBandLines, watchEntryLine, type WatchEntry, type WatchOpener } from './watchlist';
+import { buildWatchList, type WatchEntry } from './watchlist';
+import { gatedLines } from './gates';
+import { watchEntryLine, type WatchOpener } from './watch-copy';
 import { resolveAdvice } from './advice-resolver';
+import { scoreWith } from '../score/empty-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 /** The English line, with the advice's opener (1 unless given). */
 const en = (e: WatchEntry, opener?: WatchOpener) => watchEntryLine(e, 'en', opener);
+/** The box's lines, one entry a line: what `gatedLines` prints where nothing is folded. */
+const bandLines = (entries: readonly WatchEntry[], language: 'en' | 'fr') =>
+	gatedLines(entries.map((entry) => ({ entry, bars: [entry.bar], stakes: 0, demands: [], weights: [] })), language);
 type SylType = SyllableInfo['type'];
 
 interface NoteOpts {
@@ -65,15 +71,7 @@ function scoreOf(
 	events: VocalLineEvent[],
 	extra: { measures?: Measure[]; tempoMarkings?: TempoMarking[] } = {}
 ): ParsedScore {
-	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-		vocalPart: { partId: 'P1', partName: 'Voice' },
-		measures: extra.measures ?? [],
-		keySignatures: [],
-		timeSignatures: [],
-		tempoMarkings: extra.tempoMarkings ?? [],
-		vocalLine: events
-	};
+	return scoreWith({ measures: extra.measures ?? [], tempoMarkings: extra.tempoMarkings ?? [], vocalLine: events });
 }
 
 /** Stub resolver: the operative vowel per event id (Ilya's seam in the app). */
@@ -631,7 +629,7 @@ describe('watch-band copy in French (N.82, ruled 2026-09-28)', () => {
 
 	it('rotates the three openers down the band, with no "try" (Dann, 2026-09-29 22:51)', () => {
 		const adv = (id: string): WatchEntry => ({ ...base, eventId: id, tier: 2, kinds: ['crossing'], bar: id, vowel: 'ɔ', advice: { action: 'openOCrossing' } });
-		const lines = watchBandLines(
+		const lines = bandLines(
 			[adv('1'), { ...base, eventId: 'x', tier: 5, kinds: ['sustain'], bar: '2', vowel: 'o' }, adv('3'), adv('4'), adv('5'), adv('6')],
 			'en'
 		);
@@ -653,7 +651,7 @@ describe("the band on Dann's look (2026-09-28)", () => {
 
 	it('prints one line where two entries would print the same sentence for the same bar', () => {
 		const adv = (id: string, bar: string): WatchEntry => ({ ...base, eventId: id, tier: 2, kinds: ['crossing'], bar, vowel: 'ɔ', advice: { action: 'openOCrossing' } });
-		const lines = watchBandLines([adv('a', '7'), adv('b', '7'), adv('c', '8')], 'en');
+		const lines = bandLines([adv('a', '7'), adv('b', '7'), adv('c', '8')], 'en');
 		expect(lines).toHaveLength(2);
 		expect(lines[0].startsWith('Bar 7')).toBe(true);
 		expect(lines[1].startsWith('Bar 8')).toBe(true);

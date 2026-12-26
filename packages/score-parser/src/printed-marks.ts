@@ -1,5 +1,5 @@
 /**
- * Which printed marks Markup draws, and the keys that let one system's render
+ * Which printed marks MELODY draws, and the keys that let one system's render
  * know about a slur whose other end is in another system (N.188).
  *
  * THE PRINCIPLE (Dann, 2026-10-19 15:26, `PRODUCT.md`, "what the reader already
@@ -9,20 +9,20 @@
  * drawn once its measured accuracy on Dann's proofed pages earns it, so a
  * detection error is not drawn as the composer's.
  */
-import type { Articulation, ParsedScore, SlurEnd, VocalLineEvent } from './types';
+import type { Articulation, ParsedScore, SlurEnd, SourceOrigin, VocalLineEvent } from './types';
 
 /**
- * N.204 lane 125, step 3: the one attribute escaper. An attribute value escapes `&`, `<`, `>`, `"`, and `'`, so a
+ * The one attribute escaper. An attribute value escapes `&`, `<`, `>`, `"`, and `'`, so a
  * crafted measure number or note id can never close its quotes. A text node keeps the three-character escape
- * (`escText`), so lyric text draws byte for byte as before.
+ * (`escText`), which leaves lyric text's quotation marks alone.
  */
 export const escText = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const escAttr = (s: string): string => escText(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** `ScoreSource.origin` of a score the page reader (homr) read from an image. */
-export const READ_SCAN_ORIGIN = 'homr-musicxml-from-image';
+export const READ_SCAN_ORIGIN = 'homr-musicxml-from-image' satisfies SourceOrigin;
 
-/** Every kind of printed mark Markup can draw. */
+/** Every kind of printed mark MELODY can draw. */
 export type MarkKind = 'slur' | 'fermata' | Articulation;
 
 /**
@@ -52,7 +52,7 @@ export function isReadScan(parsed: Pick<ParsedScore, 'source'>): boolean {
   return parsed.source.origin === READ_SCAN_ORIGIN;
 }
 
-/** Whether Markup draws this kind of mark on this score. */
+/** Whether MELODY draws this kind of mark on this score. */
 export function drawsKind(parsed: Pick<ParsedScore, 'source'>, kind: MarkKind): boolean {
   return drawsKindOn(isReadScan(parsed), kind);
 }
@@ -101,6 +101,33 @@ export function slurEndsAcross(parsed: ParsedScore, fromMeasure: number, toMeasu
     }
   }
   return out;
+}
+
+/** The notes on other systems that this slice's ties join: `from` is tied into its first note, `to` is tied from its last. */
+export interface TieAcross {
+  from?: VocalLineEvent;
+  to?: VocalLineEvent;
+}
+
+/**
+ * The ties that cross this slice's two edges (N.204 unit c, D1). Only the whole line can say: a slice ends where its
+ * measures do, so a tie over a line break has one note in each of two renders. A tie joins two neighbouring notes of
+ * one pitch; a scan can mark one between two pitches, and across a break that draws nothing.
+ */
+export function tiesAcross(parsed: ParsedScore, fromMeasure: number, toMeasure: number): TieAcross {
+  const line = parsed.vocalLine;
+  const joined = (i: number): boolean => {
+    const [a, b] = [line[i], line[i + 1]];
+    return (
+      (a?.tied?.type === 'start' || a?.tied?.type === 'continue') && b?.type === 'note' && !!a.pitch && !!b.pitch &&
+      a.pitch.step === b.pitch.step && a.pitch.octave === b.pitch.octave && a.pitch.alter === b.pitch.alter
+    );
+  };
+  const first = line.findIndex((e) => e.measureIndex >= fromMeasure && e.measureIndex <= toMeasure);
+  if (first < 0) return {};
+  let last = first;
+  while (line[last + 1] && line[last + 1].measureIndex <= toMeasure) last += 1;
+  return { ...(joined(first - 1) ? { from: line[first - 1] } : {}), ...(joined(last) ? { to: line[last + 1] } : {}) };
 }
 
 /**

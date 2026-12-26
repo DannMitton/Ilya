@@ -1,0 +1,177 @@
+/* LEARN's own parts. Global, because the lessons are written as HTML that a scoped rule does not reach. LearnContent.svelte imports it. */
+
+/* The table of the letters, printed and cursive. */
+.gt-table {
+	border-collapse: collapse;
+	width: max-content;
+	table-layout: fixed;
+}
+
+.gt-table thead {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+}
+
+.gt-table thead th {
+	background: #f5f7f3;
+	border-bottom: 2px solid var(--plate-ink);
+	border-right: 1px solid var(--plate-rule);
+	padding: 6px 2px;
+	font-family: var(--font-sans);
+	font-size: var(--text-1);
+	font-weight: 600;
+	text-align: center;
+	vertical-align: bottom;
+	line-height: 1.3;
+	color: var(--plate-ink);
+	min-width: 72px; /* ITALIQUE at 11 px; a phone scrolls the table */
+	max-width: 72px;
+	width: 72px;
+	white-space: normal;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+}
+
+.gt-table thead th:last-child { border-right: none; }
+
+.gt-num-h { min-width: 30px !important; width: 30px !important; }
+.gt-label-h { min-width: 56px !important; width: 56px !important; }
+
+.gt-col-sub {
+	font-weight: 400;
+	font-size: var(--text-1);
+	color: var(--plate-note);
+	white-space: normal;
+}
+
+.gt-cursive-h {
+	border-bottom-color: var(--sage) !important;
+	border-bottom-width: 3px !important;
+}
+
+.gt-table tbody tr { border-bottom: 1px solid var(--plate-rule); }
+.gt-table tbody tr:nth-child(even) td { background: #fcfdfc; }
+.gt-table tbody tr:last-child { border-bottom: none; }
+
+.gt-table td {
+	border-right: 1px solid var(--plate-rule);
+	text-align: center;
+	vertical-align: middle;
+	height: 48px;
+	min-width: 72px;
+	max-width: 72px;
+	width: 72px;
+	aspect-ratio: 1;
+	padding: 0;
+}
+
+.gt-table td:last-child { border-right: none; }
+
+.gt-num {
+	min-width: 30px !important;
+	width: 30px !important;
+	font-family: var(--font-sans);
+	font-size: var(--text-1);
+	color: #aaa8a0;
+}
+
+.gt-label {
+	min-width: 56px !important;
+	width: 56px !important;
+	font-family: var(--font-sans);
+	font-size: var(--text-2);
+	text-align: right !important;
+	padding-right: 8px !important;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.gt-cell {
+	font-size: var(--text-5);
+	line-height: 1;
+}
+
+.gt-serif { font-family: 'Noto Serif', 'DejaVu Serif', serif; font-style: normal; }
+.gt-sans { font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; font-style: normal; }
+.gt-serif-it { font-family: 'Noto Serif', 'DejaVu Serif', serif; font-style: italic; }
+.gt-sans-obl { font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; font-style: italic; }
+
+.gt-cursive {
+	background: #ebeee8 !important;
+	color: var(--sage-ink);
+	font-family: var(--font-sans);
+	font-style: normal;
+	font-size: var(--text-1) !important;
+	letter-spacing: 0.03em;
+}
+
+/* The drawn letters (CursiveGlyph.svelte) share one height, so the baseline runs along the row. The widest, capital Ж, is 47.2 px of the cell's 48. */
+.gt-cursive svg { display: block; height: 40px; width: auto; margin: 0 auto; }
+
+.gt-null {
+	font-size: var(--text-4) !important;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	line-height: 48px;
+	color: var(--ochre-ink);
+}
+
+.gt-hi {
+	background: var(--rose-desk) !important;
+	box-shadow: inset 0 0 0 1.5px var(--rose);
+}
+
+.gt-obsolete td { background: #f8f6f0 !important; }
+.gt-obsolete .gt-label,
+.gt-obsolete .gt-num { color: #96918a !important; }
+
+.gt-divider td {
+	background: #fff !important; /* white: the glyph table is a plate with its own near-whites */
+	border-bottom: 2px solid var(--plate-faint) !important;
+	padding: 0.5rem 8px !important;
+	font-family: var(--font-sans);
+	font-size: var(--text-1) !important;
+	color: var(--plate-faint);
+	letter-spacing: 0.04em;
+	height: auto !important;
+	text-align: left !important;
+}
+
+/* A note set apart from the lesson. Its label comes from `data-label`. */
+.learn-callout {
+	border-left: 4px solid var(--ochre);
+	border-top: none;
+	border-right: none;
+	border-bottom: none;
+	background: none;
+	padding: 0 0 0 1rem;
+	margin: 2rem 0;
+	border-radius: 0;
+	font-size: var(--text-3);
+	position: relative;
+}
+.learn-callout::before {
+	content: "NOTE";
+	display: block;
+	font-variant: small-caps;
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	color: var(--ochre-ink);
+	margin-bottom: 0.5rem;
+	margin-left: -4px;
+	font-family: var(--font-sans);
+	font-size: var(--text-2);
+}
+.learn-callout p:last-child {
+	margin-bottom: 0;
+}
+.learn-callout[data-label="departure"]::before {
+	content: "DEPARTURE";
+}
+.learn-callout[data-label="method"]::before {
+	content: "METHOD";
+}
+.learn-callout[data-label="context"]::before {
+	content: "CONTEXT";
+}

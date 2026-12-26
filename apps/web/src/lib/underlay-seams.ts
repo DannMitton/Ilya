@@ -2,7 +2,7 @@
  * The dictionary and the engine, for the underlay reader (N.135 stage 2b).
  *
  * `omr/` imports neither (stage 2a review, amendment 4): the dictionary's test
- * and the engine's cut come in as functions (`Seams` in `omr/underlay-page.ts`).
+ * and the engine's cut come in as functions (`Seams` in `omr/words/underlay-page.ts`).
  * This file is where the app supplies them. `isKnownWord` is the pipeline's own
  * first lookup (`pipeline.ts`); the modern form of a pre-reform word is tried
  * after the word as read, as the stage 1 harness did (decision 1 of 4.3), with
@@ -22,8 +22,8 @@
 import { divideSyllables } from '@ilya/phonology';
 import { modernisePreReform } from '@ilya/dictionary';
 import { isKnownWord, processText } from './pipeline';
-import type { CliticCall } from './omr/underlay-clitics';
-import type { Seams } from './omr/underlay-page';
+import type { CliticCall } from './omr/words/underlay-clitics';
+import type { Seams } from './omr/words/underlay-page';
 
 /** How long to wait for the dictionary, and how often to ask. */
 export const READY_MS = 20_000;

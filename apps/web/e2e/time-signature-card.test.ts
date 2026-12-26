@@ -8,25 +8,16 @@
  *     PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm --filter @ilya/web exec playwright test --project=chromium time-signature-card
  */
 import { test, expect, type Page } from '@playwright/test';
+import { loupeTag, openMelody, raiseCorrections } from './helpers';
 
 const WRONG = 'src/lib/omr/fixtures/time-signature-wrong.musicxml';
 
 async function raise(page: Page, id: string, lang: 'en' | 'fr' = 'en') {
-	await page.goto('/');
-	if (lang === 'fr') await page.locator('.lang-pill').click();
-	await page.locator('input.hidden-input').setInputFiles(WRONG);
-	await page.getByRole('tab', { name: lang === 'fr' ? 'CHANT' : 'MELODY' }).click();
-	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached', timeout: 30_000 });
-	await page.waitForTimeout(3_000);
-	const hit = page.locator(`.score-page [data-hit="${id}"]`).first();
-	await hit.scrollIntoViewIfNeeded();
-	await hit.click();
-	await page.locator('.loupe .loupe-body').waitFor();
-	await page.locator('#loupe-mode-corrections').click();
+	await openMelody(page, WRONG, { french: lang === 'fr' });
+	await raiseCorrections(page, id);
 	await page.locator('.loupe [data-ts-open]').waitFor({ state: 'attached' });
 }
 
-const tag = async (page: Page) => ((await page.locator('.loupe .loupe-tag').textContent()) ?? '').replace(/\s+/g, ' ').trim();
 const undo = (page: Page) => page.locator('.loupe-header').getByRole('button', { name: /^Undo/ });
 const redo = (page: Page) => page.locator('.loupe-header').getByRole('button', { name: /^Redo/ });
 const meter = (page: Page, m: string) => page.locator(`.score-page [data-meter="${m}"]`);
@@ -39,7 +30,7 @@ test.describe('the time signature card', () => {
 		const open = page.locator('.loupe [data-ts-open]');
 		await expect(open).toHaveText('Time signature');
 		await expect(open).toHaveAccessibleName('Change the time signature from this bar');
-		expect(await tag(page)).toMatch(/6 of 4/);
+		expect(await loupeTag(page)).toMatch(/6 of 4/);
 		await expect(meter(page, '4/8').first()).toBeAttached();
 
 		await open.click();
@@ -63,16 +54,16 @@ test.describe('the time signature card', () => {
 
 		await expect(meter(page, '3/4').first()).toBeAttached();
 		await expect(meter(page, '4/8')).toHaveCount(0);
-		expect(await tag(page)).not.toMatch(/of 4/);
+		expect(await loupeTag(page)).not.toMatch(/of 4/);
 		await expect(undo(page)).toHaveAccessibleName(/time signature changed/);
 
 		await undo(page).click();
 		await expect(meter(page, '4/8').first()).toBeAttached();
-		expect(await tag(page)).toMatch(/6 of 4/);
+		expect(await loupeTag(page)).toMatch(/6 of 4/);
 
 		await redo(page).click();
 		await expect(meter(page, '3/4').first()).toBeAttached();
-		expect(await tag(page)).not.toMatch(/of 4/);
+		expect(await loupeTag(page)).not.toMatch(/of 4/);
 	});
 
 	test('any signature can be typed; an impossible one cannot be applied; Escape and Cancel close the card and change nothing', async ({ page }) => {
@@ -87,7 +78,7 @@ test.describe('the time signature card', () => {
 		await page.keyboard.press('Escape');
 		await expect(card).toHaveCount(0);
 		await expect(page.locator('.loupe [data-ts-open]')).toBeFocused();
-		expect(await tag(page)).toMatch(/6 of 4/);
+		expect(await loupeTag(page)).toMatch(/6 of 4/);
 
 		await page.locator('.loupe [data-ts-open]').click();
 		await page.locator('[data-ts-cancel]').click();
@@ -108,7 +99,7 @@ test.describe('the time signature card', () => {
 		await page.locator('[data-ts-beat-type]').fill('8');
 		await page.locator('[data-ts-apply]').click();
 		await expect(meter(page, '4/8').first()).toBeAttached();
-		expect(await tag(page)).toMatch(/6 of 4/);
+		expect(await loupeTag(page)).toMatch(/6 of 4/);
 	});
 
 	test('in French the face, the sentence, the fields, and the scopes are the ratified words', async ({ page }) => {
@@ -173,20 +164,20 @@ test.describe('the time signature card', () => {
 		// 24 quarters in bars of three: eight bars. Walk to the last bar with the arrow keys (the read song has six).
 		await expect(meter(page, '3/4').first()).toBeAttached();
 		await expect(undo(page)).toHaveAccessibleName(/time signature changed/);
-		for (let i = 0; i < 80 && !/m\.\s?8\b/.test(await tag(page)); i++) {
+		for (let i = 0; i < 80 && !/m\.\s?8\b/.test(await loupeTag(page)); i++) {
 			await page.keyboard.press('ArrowRight');
 			await page.waitForTimeout(120);
 		}
-		expect(await tag(page)).toMatch(/m\.\s?8\b/);
-		expect(await tag(page)).not.toMatch(/of 3/);
+		expect(await loupeTag(page)).toMatch(/m\.\s?8\b/);
+		expect(await loupeTag(page)).not.toMatch(/of 3/);
 
 		await undo(page).click();
 		await expect(meter(page, '4/4').first()).toBeAttached();
-		expect(await tag(page)).not.toMatch(/m\.\s?8\b/);
+		expect(await loupeTag(page)).not.toMatch(/m\.\s?8\b/);
 
 		await redo(page).click();
 		await expect(meter(page, '3/4').first()).toBeAttached();
-		expect(await tag(page)).toMatch(/m\.\s?8\b/);
+		expect(await loupeTag(page)).toMatch(/m\.\s?8\b/);
 	});
 
 	test('Rebar the notes is off every time the card opens, and in French it reads as ratified', async ({ page }) => {

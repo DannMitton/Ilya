@@ -11,8 +11,9 @@
  * default) and SMuFL glyph mode against a synthetic font.
  */
 
+import { TURNING_COLOUR } from './ink';
+import { inkMetrics, TURNING_HEAD_SCALE } from './ink-metrics';
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import {
   demoProfile,
   demoResolver,
@@ -23,41 +24,24 @@ import {
   syntheticSmuflFont,
 } from './demo-fixture';
 import type { AnalyzedEvent, VoiceProfileSnapshot } from './analysis-types';
-import { analyzeScore, pitchToHz } from './overlay-engine';
+import { analyzeScore } from './overlay-engine';
+import { pitchToHz } from './pitch';
 import type { ParsedScore, Pitch, VocalLineEvent } from './types';
-import { prepareSmuflFont } from './smufl-metadata';
+import { bravura, maestro, preparedFont } from './notation-fonts.test-support';
+import type { PreparedSmuflFont } from './smufl-metadata';
 import { estimateCyrillicWidthPx } from './underlay-widths';
 import { paginateScore, sliceScore, sliceWidth } from './page-layout';
 import { slurInkOf } from './slur-path.test-support';
-import {
-  accidentalStateAtEndOf,
-  BARLINE_ROOM,
-  columnAdvance,
-  clampHyphenX,
-  HYPHEN_GAP_PX,
-  HYPHEN_PAD,
-  LINE_END_HYPHEN_OFFSET_PX,
-  CYR_FONT_SIZE,
-  HYPHEN_HALF,
-  layoutColumns,
-  meterDeclaredAt,
-  METER_BARLINE_CLEAR_SP,
-  METER_KEY_CLEAR_SP,
-  METER_RUN_IN_SP,
-  renderAnalyzedStaff,
-  tacetRuns,
-  TURNING_CLEARANCE_SP,
-  TURNING_COLOUR,
-  TURNING_HEAD_SCALE,
-  WITHHELD_SIGLA,
-  columnInk,
-  inkMetrics,
-  newAccidentalCarry,
-  INK_CLEAR_SP,
-  IPA_TO_CYR_BASELINE,
-  TURNING_TRAIL_SP,
-  type StaffRenderOptions,
-} from './staff-renderer';
+import { accidentalStateAtEndOf, newAccidentalCarry } from './accidental-carry';
+import { BARLINE_ROOM, columnAdvance, layoutColumns } from './staff-columns';
+import { clampHyphenX, HYPHEN_GAP_PX, HYPHEN_PAD, LINE_END_HYPHEN_OFFSET_PX, CYR_FONT_SIZE, HYPHEN_HALF, WITHHELD_SIGLA, IPA_TO_CYR_BASELINE } from './underlay-metrics';
+import { METER_BARLINE_CLEAR_SP, METER_KEY_CLEAR_SP } from './system-head';
+import { METER_RUN_IN_SP } from './staff-options';
+import { renderAnalyzedStaff } from './staff-renderer';
+import { TURNING_CLEARANCE_SP, columnInk, INK_CLEAR_SP, TURNING_TRAIL_SP } from './column-ink';
+import type { StaffRenderOptions } from './staff-options';
+import { meterDeclaredAt, tacetRuns } from './tacet-run';
+import { scoreWith } from './empty-score.test-support';
 
 // ── N.11: a hyphen's ink stays inside the gap ────────────────────────
 //
@@ -226,17 +210,17 @@ describe('staff renderer: melisma (build 1: detection and alignment)', () => {
   });
 
   it('draws raised hyphens between syllables of one word, including across the rest', () => {
-    // по-гру (one gap), гру-зи (across rest n4, wide gap), зи-сь: at
+    // по-гру (one gap), гру-зи (across rest n4, wide gap), зи-ли: at
     // least three hyphens, all raised above the Cyrillic baseline.
     const hyphens = (svg.match(/data-hyphen="/g) ?? []).length;
     expect(hyphens > 2).toBe(true);
     expect(svg.includes('data-hyphen="n2"')).toBe(true); // по → гру
     expect(svg.includes('data-hyphen="n3"')).toBe(true); // гру → зи (rest between)
-    expect(svg.includes('data-hyphen="n5"')).toBe(true); // зи → сь
+    expect(svg.includes('data-hyphen="n5"')).toBe(true); // зи → ли
   });
 
   it('never hyphenates after a whole-word syllable', () => {
-    expect(svg.includes('data-hyphen="n1"')).toBe(false); // Ты is a whole word
+    expect(svg.includes('data-hyphen="n1"')).toBe(false); // Вы is a whole word
   });
 
   it('draws a baseline extender for the word-final melisma, to the last notehead', () => {
@@ -308,7 +292,7 @@ describe('staff renderer: melisma (build 1: detection and alignment)', () => {
    * `1 - t` on the inner edge at one x.
    */
   const arcInk = (src: string, attr: 'tie' | 'slur', id: string) => {
-    // A8: the slur is a cubic since lane 114; its ink is read through the shared reader. The tie keeps its quadratic.
+    // A8: the slur is a cubic; its ink is read through the shared reader. The tie keeps its quadratic.
     if (attr === 'slur') {
       const d = src.match(new RegExp(`<path d="([^"]*)" fill="#1a1612" data-slur="${id}"`));
       return d ? slurInkOf(d[1]) : null;
@@ -455,7 +439,7 @@ describe('staff renderer: melisma (build 1: detection and alignment)', () => {
    statement of the rule these draw. */
 describe('staff renderer: melisma (N.113, the singer\'s mark)', () => {
   it('draws an extender from a word-final syllable to the last marked note', () => {
-    // n6 is `сь`, syllable type `end`, and carries no extender in the
+    // n6 is `ли`, syllable type `end`, and carries no extender in the
     // fixture (asserted above). Marking n7 makes it open a run.
     const svg = renderDemo({ melismaPreview: new Set(['n7']) });
     expect(svg.includes('data-extender="n6"')).toBe(true);
@@ -586,7 +570,7 @@ describe('staff renderer: the singer\'s word division (N.113b item 3)', () => {
   });
 
   it('takes the file\'s own division for any note the singer has not seated', () => {
-    // `n5` and `n6` are absent from the override, so «зи»/«сь» keep the
+    // `n5` and `n6` are absent from the override, so «зи»/«ли» keep the
     // file's `middle`/`end` and the hyphen between them still draws.
     const svg = renderDemo({ sylTypePreview: { n2: 'whole' } });
     expect(svg.includes('data-hyphen="n5"')).toBe(true);
@@ -612,7 +596,6 @@ describe('staff renderer: turning-layer accidentals and tuplets (increment 3)', 
   it('draws the turning layer in the lavender jewel at cue size, and the withheld sigla agrees with it (row 165)', () => {
     expect(TURNING_COLOUR).toBe('#6C4D8C');
     expect(TURNING_HEAD_SCALE).toBe(0.82);
-    // WITHHELD_SIGLA is declared above TURNING_COLOUR, so it writes the value out; this keeps the two one colour.
     expect(WITHHELD_SIGLA.colour).toBe(TURNING_COLOUR);
   });
 
@@ -697,7 +680,7 @@ const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, oc
  */
 const scene = (sung: Pitch, turning: Pitch, dots = 0): string => {
   const parsed: ParsedScore = {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
+    source: { format: 'mnx', origin: 'mnx-direct' },
     vocalPart: { partId: 'P1', partName: 'Voice' },
     measures: [{
       index: 0, number: '1',
@@ -767,7 +750,7 @@ describe('the turning unit keeps to the right of the sung unit (N.106)', () => {
 
   it('displaces the turning unit right at a SECOND ABOVE', () => {
     // A turning pitch ABOVE the sung note makes the timbre open, which forces
-    // the sung stem DOWN (analysis-types.ts:130), and a down-stem is on the
+    // the sung stem DOWN (analysis-types.ts), and a down-stem is on the
     // left of the head. So the sung unit's right ink edge here is the
     // notehead's, and the turning unit is 0.05 px nearer than in the two
     // cases above. The rule is one rule; the sung unit's edge is what moved.
@@ -958,8 +941,8 @@ describe('staff renderer: the four analytical criteria', () => {
     expect(svg.includes('data-analysis="crossing"')).toBe(false);
   });
   it('4. dual Cyrillic / IPA underlay', () => {
-    expect(svg.includes('>Ты<')).toBe(true);
-    expect(svg.includes('>tɨ<')).toBe(true);
+    expect(svg.includes('>Вы<')).toBe(true);
+    expect(svg.includes('>vɨ<')).toBe(true);
   });
   it('renders the phonation break as [#] on the IPA line, not above the staff', () => {
     expect(svg.includes('>[#]<')).toBe(true);
@@ -1134,7 +1117,7 @@ describe('staff renderer: SMuFL glyph mode (increment 4)', () => {
   it('keeps the analytical marks and event bindings intact in glyph mode', () => {
     expect(svg.includes('>[#]<')).toBe(true);
     expect(svg.includes('data-event-id="n13"')).toBe(true);
-    expect(svg.includes('>Ты<')).toBe(true);
+    expect(svg.includes('>Вы<')).toBe(true);
   });
 });
 
@@ -1271,7 +1254,7 @@ describe('staff renderer: how a system ends (N.6b-1)', () => {
 });
 
 describe('column advance: text-aware spacing (N.6b-1)', () => {
-  // Real fixture events, read rather than reconstructed. n1 carries "Ты",
+  // Real fixture events, read rather than reconstructed. n1 carries "Вы",
   // n13 carries "тьма", so their underlays differ in width.
   const byId = new Map(demoScore().vocalLine.map((e) => [e.id, e]));
   const n1 = byId.get('n1')!;
@@ -1862,7 +1845,7 @@ type Slot = [number, Pitch['step'], number, number];
  * A C-major score built from slots, one quarter note per beat, with as many
  * measures declared as the slots reach. `fifths` is 0 throughout, so a
  * natural is exactly what the key signature already gives and the required
- * accidental rule at `staff-renderer.ts:355` draws nothing for it.
+ * accidental rule at `staff-renderer.ts` draws nothing for it.
  */
 const scoreOf = (slots: Slot[], measureCount = Math.max(...slots.map((s) => s[0])) + 1): ParsedScore => {
   const perMeasure = new Map<number, number>();
@@ -1878,9 +1861,7 @@ const scoreOf = (slots: Slot[], measureCount = Math.max(...slots.map((s) => s[0]
       pitch: { step, octave, alter },
     };
   });
-  return {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-    vocalPart: { partId: 'P1', partName: 'Voice' },
+  return scoreWith({
     measures: Array.from({ length: measureCount }, (_, index) => ({
       index,
       number: String(index + 1),
@@ -1890,9 +1871,8 @@ const scoreOf = (slots: Slot[], measureCount = Math.max(...slots.map((s) => s[0]
     })),
     keySignatures: [{ measureIndex: 0, signature: { fifths: 0 } }],
     timeSignatures: [{ measureIndex: 0, signature: { beats: 4, beatType: 4 } }],
-    tempoMarkings: [],
     vocalLine,
-  };
+  });
 };
 
 const bareProfile: VoiceProfileSnapshot = {
@@ -1948,7 +1928,7 @@ describe('courtesy accidentals across a barline (N.102 increment 1)', () => {
 
   it('draws a required accidental bare, and never parenthesizes one', () => {
     // A restated flat in bar 2 is mandatory, not a courtesy: the barline reset
-    // it and the note contradicts the key signature, so `:1376` draws it and
+    // it and the note contradicts the key signature, so the draw loop prints it and
     // the courtesy branch is never reached.
     expect(accidentalRun(glyphs([[0, 'B', 4, -1], [1, 'B', 4, -1]]))).toBe(FLAT + FLAT);
     // And a bar-2 sharp against a bar-1 flat is required for the same reason.
@@ -2065,15 +2045,11 @@ describe('a parenthesized accidental is one glyph (A7)', () => {
     expect(run[1].x + 2.36 * LINE_GAP).toBeCloseTo(nx - (1.18 / 2) * LINE_GAP - 1.5, 5);
   });
 
-  const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-  const face = (path: string, fallback?: ReturnType<typeof prepareSmuflFont>) => prepareSmuflFont(JSON.parse(readFileSync(new URL(path, fonts), 'utf8')), fallback);
-  const bravura = face('bravura/bravura_metadata.json');
-  const maestro = face('finale-maestro/FinaleMaestro.json', bravura);
-  const leland = face('leland/leland_metadata.json', bravura);
+  const leland = preparedFont('leland/leland_metadata.json', bravura);
 
   it("draws each face's own character for the parenthesized sharp, and Leland's three glyphs", () => {
     // An F sharp the singer bracketed (`accidentalDisplay.form`), so the sharp is asked for directly.
-    const run = (font: ReturnType<typeof prepareSmuflFont>) => {
+    const run = (font: PreparedSmuflFont) => {
       const parsed = scoreOf([[0, 'F', 4, 1]]);
       parsed.vocalLine[0] = { ...parsed.vocalLine[0], accidentalDisplay: { form: 'parens' } };
       const analyzed = analyzeScore(parsed, bareProfile, () => undefined, { generatedAt: '2026-12-07T00:00:00.000Z' });
@@ -2380,7 +2356,7 @@ describe('staff renderer: the meter on the page (N.139)', () => {
 });
 
 describe('N.129 step 2: a hyphen is never omitted', () => {
-  it('draws a hyphen at every join of «по-гру-зи-сь», at every tested stave size', () => {
+  it('draws a hyphen at every join of «по-гру-зи-ли», at every tested stave size', () => {
     for (const lineGap of [4, 6, 8, 12]) {
       const svg = renderDemo({ lineGap, pxPerWhole: 10, minGap: 2 });
       for (const id of ['n2', 'n3', 'n5']) {

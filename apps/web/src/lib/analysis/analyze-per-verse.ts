@@ -19,6 +19,10 @@
  *     acoustic events, exactly as the single-verse path already behaves
  *     (§A.35).
  *
+ * NOTHING IN THE APP CALLS THIS: it stays by Dann's ruling. The later verses a
+ * singer sees are analysed in `melody/melody-pages.ts` (`laterVerse`), and
+ * INSIGHTS' in `analysis/sung-reading.ts`.
+ *
  * This is the engine-side consumer only. Rendering these per-verse overlays
  * is the reprint-per-verse engraving work, parked on Kimi's rulings (§A.107);
  * nothing here draws anything.

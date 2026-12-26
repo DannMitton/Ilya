@@ -11,21 +11,38 @@
  * the thick stroke and the half space before it to the thin one, so the
  * H-bar's inset was spent inside the barline.
  */
+import { round2 } from './round2';
+
+/** The weights, in px, a closing barline is drawn with. */
+interface ClosingBarlineWeights {
+  thin: number;
+  thick: number;
+  halfSpace: number;
+}
+
+/** One stroke of a closing barline: its centre and its weight, in px. */
+interface BarlineStroke {
+  x: number;
+  weight: number;
+}
 
 /**
- * The centre of the stroke a system's closing barline draws nearest the music:
- * the single thin line, or, where the piece ends, the thin line of Gould r96's
+ * A system's closing barline, the stroke nearest the music first: the single
+ * thin line, or, where the piece ends, the thin line of Gould r96's
  * thin-plus-thick pair, which stands half a stave-space before the thick one
- * (QUEUE row 36). Both sit inside `contentRight`, the stave's outer edge, as
- * the end barline draws them.
+ * (QUEUE row 36). Every stroke sits inside `contentRight`, the stave's outer
+ * edge. The tacet rest measures to the first of these and the page draws them
+ * all, so the rest cannot be bounded by a line that is drawn elsewhere.
  */
-export function closingBarlineStrokeX(
-  contentRight: number,
-  finalBarline: boolean,
-  t: { thin: number; thick: number; halfSpace: number },
-): number {
-  const r = (v: number): number => Math.round(v * 100) / 100;
-  if (!finalBarline) return r(contentRight - t.thin / 2);
-  const thickX = r(contentRight - t.thick / 2);
-  return r(thickX - t.halfSpace - t.thick / 2);
+export function closingBarlineStrokes(contentRight: number, finalBarline: boolean, t: ClosingBarlineWeights): BarlineStroke[] {
+  if (!finalBarline) return [{ x: round2(contentRight - t.thin / 2), weight: t.thin }];
+  const thickX = round2(contentRight - t.thick / 2);
+  return [
+    { x: round2(thickX - t.halfSpace - t.thick / 2), weight: t.thin },
+    { x: thickX, weight: t.thick },
+  ];
 }
+
+/** The centre of the closing barline's stroke nearest the music. */
+export const closingBarlineStrokeX = (contentRight: number, finalBarline: boolean, t: ClosingBarlineWeights): number =>
+  closingBarlineStrokes(contentRight, finalBarline, t)[0].x;

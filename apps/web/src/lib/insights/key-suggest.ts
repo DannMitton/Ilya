@@ -9,7 +9,7 @@
  *
  * THE RULES, as the brief numbers them, with the amendments:
  *  1. One source of keys on Insights: this search, whether or not the key the
- *     page reads is in range. Markup's ruler is untouched.
+ *     page reads is in range. MELODY's ruler is untouched.
  *     A1: the reference key is the key INSIGHTS analyses, the key the singer
  *     chose on MELODY (or the printed key), after the octave reading of row 47.
  *     Every move is measured from that score, `analysisScore`.
@@ -45,6 +45,8 @@
  * PURE: a score, a voice, the declared type, and the intake in; the keys out.
  */
 import {
+	aggregatePhonation,
+	barNumberOf,
 	fractionToNumber,
 	pitchToMidi,
 	soundingFromNotation,
@@ -55,7 +57,8 @@ import {
 	type VoiceProfileSnapshot,
 	type VowelForEvent,
 } from '@ilya/score-parser';
-import { buildInsights } from './insights';
+import { barNamer, type BarName } from './bar-name';
+import { passaggioZones } from './phonation-section';
 import type { NoteFacts } from './comments';
 import { KEY_SEARCH_WINDOW, shareAboveSecondo, shareAtOrAbovePrimo, vowelTurns } from './singer-page';
 
@@ -72,7 +75,7 @@ export const MAX_NAMED_PASSAGES = 2;
  * defines what each voice watches"). `bass-baritone` counted with the three is
  * a DESK DEFAULT (review A2); `countertenor` counts as treble. Dann's to overturn.
  */
-export const PRIMO_VOICES: ReadonlySet<string> = new Set(['tenor', 'baritone', 'bass-baritone', 'bass']);
+const PRIMO_VOICES: ReadonlySet<string> = new Set(['tenor', 'baritone', 'bass-baritone', 'bass']);
 
 /** True when the declared Tier 1 type has a primo axis; false for any other type, "not sure", or none. */
 export const primoApplies = (voiceType: string | undefined): boolean => !!voiceType && PRIMO_VOICES.has(voiceType);
@@ -81,7 +84,7 @@ export const primoApplies = (voiceType: string | undefined): boolean => !!voiceT
  * The weight of a challenge by the singer's answer to its question: points 1
  * to 2 weigh 1.0, point 3 weighs 0.75, points 4 to 5 weigh 0.5, and "not sure"
  * or no answer weighs 1.0 (DESK DEFAULT, JUDGEMENT; brief rule 5). N.173 is
- * unruled (`OPEN.md:414`); these weights are this row's own and are not
+ * unruled (`OPEN.md`); these weights are this row's own and are not
  * written back into it (review A8).
  */
 export function challengeWeight(p: IntakePoint | undefined): number {
@@ -162,17 +165,15 @@ export interface KeySearchInput {
 	vowelForEvent?: VowelForEvent;
 	intake?: IntakeAnswers;
 	window?: number;
-	/** A9: each bar's verse place and its tagged name (`sung-reading.ts`, `verseBars`). Absent, every bar is place 1 and named as printed. */
-	verses?: { place(index: number): number; tag(bar: string, index: number): string };
+	/** A9: each bar's verse place (`sung-reading.ts`, `verseBars`). Absent, every bar is place 1. */
+	verses?: { place(index: number): number };
+	/** How a bar is named. Absent, as printed. */
+	barName?: BarName;
 	/** How many groups to show before the reveal; `MAX_KEY_GROUPS` when absent. Only a test passes it (the cap now binds rarely, see the row 71 report). */
 	maxGroups?: number;
 }
 
 const setKey = (s: ChallengeSet) => `${s.range}|${s.primo ?? '-'}|${s.secondo ?? '-'}|${s.sustained ?? '-'}`;
-
-function barLabel(score: ParsedScore, index: number): string {
-	return score.measures[index]?.number || String(index + 1);
-}
 
 /** The challenge set's stakes: each challenge weighed by the answer to its own question (brief rules 5 and 8). */
 export function stakesOf(set: ChallengeSet, intake: IntakeAnswers | undefined): number {
@@ -218,7 +219,7 @@ export function improves(k: KeyOption, w: KeyOption): boolean {
  * never crosses from one verse into the next, and a run in a later verse names it once, on its last bar
  * ("bars 4 to 6 · verse 2"; one bar, "bar 5 · verse 2").
  */
-function passagesOf(score: ParsedScore, hits: Array<{ bar: number; time: number }>, verses?: KeySearchInput['verses']): Passage[] {
+function passagesOf(score: ParsedScore, hits: Array<{ bar: number; time: number }>, verses: KeySearchInput['verses'], barName: BarName): Passage[] {
 	const sorted = [...hits].sort((a, b) => a.bar - b.bar);
 	const runs: Array<{ from: number; to: number; time: number }> = [];
 	const place = (bar: number) => verses?.place(bar) ?? 1;
@@ -232,14 +233,14 @@ function passagesOf(score: ParsedScore, hits: Array<{ bar: number; time: number 
 	return runs
 		.sort((a, b) => b.time - a.time || a.from - b.from)
 		.map((r) => {
-			const to = verses ? verses.tag(barLabel(score, r.to), r.to) : barLabel(score, r.to);
-			return { from: r.from === r.to ? to : barLabel(score, r.from), to, time: r.time };
+			const to = barName(r.to);
+			return { from: r.from === r.to ? to : barNumberOf(score, r.from), to, time: r.time };
 		});
 }
 
 /** One key, measured, `semitones` from the score given. Null without a typed range. */
 export function measureKey(input: KeySearchInput, semitones: number): KeyOption | null {
-	const { score, profile, facts, vowelForEvent, intake, voiceType, verses } = input;
+	const { score, profile, facts, vowelForEvent, intake, voiceType, verses, barName = barNamer(score) } = input;
 	if (!profile.range) return null;
 	const top = pitchToMidi(profile.range.highest);
 	const bottom = pitchToMidi(profile.range.lowest);
@@ -263,17 +264,18 @@ export function measureKey(input: KeySearchInput, semitones: number): KeyOption 
 			hitsBelow.push({ bar: ev.measureIndex, time });
 		}
 	}
-	const above: Beyond | null = farAbove > 0 ? { semitones: farAbove, passages: passagesOf(score, hitsAbove, verses) } : null;
-	const below: Beyond | null = farBelow > 0 ? { semitones: farBelow, passages: passagesOf(score, hitsBelow, verses) } : null;
+	const above: Beyond | null = farAbove > 0 ? { semitones: farAbove, passages: passagesOf(score, hitsAbove, verses, barName) } : null;
+	const below: Beyond | null = farBelow > 0 ? { semitones: farBelow, passages: passagesOf(score, hitsBelow, verses, barName) } : null;
 	const range: RangeAxis = above && below ? 'both' : above ? 'above' : below ? 'below' : 'inside';
 	const workable = farAbove <= RANGE_CHALLENGE_MARGIN && farBelow <= RANGE_CHALLENGE_MARGIN;
 
 	// Passaggio time, as the page's own zones count it, in this key.
 	const shifted = semitones === 0 ? score : transposeScore(score, semitones);
-	const model = buildInsights({ analysisScore: shifted, profile, watchList: null });
+	const totals = aggregatePhonation(shifted, vowelForEvent ? { vowelForEvent } : {});
+	const zones = passaggioZones(totals, profile.passaggio);
 	const hasPrimo = !!profile.passaggio && primoApplies(voiceType);
-	const primoShare = hasPrimo ? shareAtOrAbovePrimo(model) : null;
-	const secondoShare = profile.passaggio ? shareAboveSecondo(model) : null;
+	const primoShare = hasPrimo ? shareAtOrAbovePrimo(zones) : null;
+	const secondoShare = shareAboveSecondo(zones);
 
 	// A sustained note above the secondo: the facts' own sustain test, moved by `semitones`.
 	let sustained: { bar: string } | null = null;
@@ -283,13 +285,13 @@ export function measureKey(input: KeySearchInput, semitones: number): KeyOption 
 			if (!f.chainHead || !f.note.held || f.toSecondo === undefined || f.toSecondo + semitones <= 0) continue;
 			if (!best || (f.chainSeconds ?? 0) > (best.chainSeconds ?? 0)) best = f;
 		}
-		if (best) sustained = { bar: verses ? verses.tag(barLabel(score, best.note.measureIndex), best.note.measureIndex) : barLabel(score, best.note.measureIndex) };
+		if (best) sustained = { bar: barName(best.note.measureIndex) };
 	}
 
 	// Vowels past their turn: sung and derived vowels only (rule 6).
 	let pastTurn: number | null = null;
 	if (vowelForEvent) {
-		const turns = vowelTurns(shifted, profile, vowelForEvent);
+		const turns = vowelTurns(shifted, profile, totals);
 		const counts = (v: string) => profile.fR1Source?.[v] !== 'surrogate';
 		const rows = turns?.rows.filter((r) => r.turn && counts(r.vowel)) ?? [];
 		const time = rows.reduce((a, r) => a + r.share, 0);

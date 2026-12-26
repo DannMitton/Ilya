@@ -1,5 +1,5 @@
 /**
- * LANE 151: TAP "BAR 11" TO REACH THE OBSERVATION IT NAMES (Dann 2026-12-14 06:14 UTC; brief and Fable's review in the
+ * TAP "BAR 11" TO REACH THE OBSERVATION IT NAMES (Dann 2026-12-14 06:14 UTC; brief and Fable's review in the
  * project files, `insights/bar-jump/`). A later observation points back to its full entry ("The observation at bar 11
  * explains…", `explain-once.ts`); that "bar 11" is a link. This module is the jump: it finds the full entry on the page,
  * scrolls it into view, moves focus to it, and flashes it once it arrives.
@@ -11,7 +11,7 @@
  * excluded anyway.
  *
  * HOW IT SCROLLS. `.part` is `overflow: hidden`, a scroll container, so `scrollIntoView` would scroll the part itself
- * and pull the next page's lines into it (Fable's amendment 1). The page scrolls `.main-content` by the measured delta
+ * and pull the next page's lines into it. The page scrolls `.main-content` by the measured delta
  * instead, and skips the scroll when the entry is already in view.
  *
  * Nothing here prints: the flash is screen-only, and the link prints as plain text (`SingerBlock.svelte`).
@@ -23,7 +23,7 @@ export const FLASH_MS = 1600;
 const ARRIVE_FALLBACK_MS = 700;
 
 /** The copies of the observation on the page, the measurer's excluded. */
-export function copiesOf(root: ParentNode, id: string): HTMLElement[] {
+function copiesOf(root: ParentNode, id: string): HTMLElement[] {
 	return [...root.querySelectorAll<HTMLElement>(`[data-observation="${CSS.escape(id)}"]`)].filter((el) => !el.closest('.measurer'));
 }
 
@@ -40,7 +40,7 @@ export function landingCopy(copies: readonly HTMLElement[]): HTMLElement | null 
 }
 
 /** Clear space kept between the desk head's lower edge and the entry's tag, in px. */
-export const HEAD_GAP = 12;
+const HEAD_GAP = 12;
 
 /**
  * The vertical scroll that brings `target` into the part of `scroller` that nothing covers, or 0 when the whole of it is
@@ -57,12 +57,9 @@ export function scrollDelta(target: DOMRect, scroller: DOMRect, topInset = 0): n
 }
 
 /** How far the sticky desk head reaches into the scroller from its top, plus `HEAD_GAP`; 0 with no head. Measured, so a taller row is met. */
-export function headInset(scroller: Element, scrollerTop: number): number {
-	const head = scroller.querySelector<HTMLElement>('.desk-head');
-	if (!head) return 0;
-	const box = head.getBoundingClientRect();
-	if (box.height === 0) return 0;
-	return Math.max(0, box.bottom - scrollerTop) + HEAD_GAP;
+function headInset(scroller: Element, scrollerTop: number): number {
+	const box = scroller.querySelector('.desk-head')?.getBoundingClientRect();
+	return box && box.height > 0 ? Math.max(0, box.bottom - scrollerTop) + HEAD_GAP : 0;
 }
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -77,7 +74,7 @@ export function jumpToObservation(from: Element, id: string): HTMLElement | null
 	const target = landingCopy(copies);
 	if (!target) return null;
 
-	// Focus on demand: the entry is focusable only while it holds the focus, so a click never focuses it (amendment 6).
+	// Focus on demand: the entry is focusable only while it holds the focus, so a click never focuses it.
 	target.setAttribute('tabindex', '-1');
 	target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
 	target.focus({ preventScroll: true });

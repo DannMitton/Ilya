@@ -9,10 +9,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText, wordGrid } from '$lib/pipeline';
 import { moveBreaksToUnitEnds } from '$lib/boundaries';
-import { ipaOf, loadRealData, wordsOf } from '$lib/syntactic-break.support';
+import { ipaOf, wordsOf } from '$lib/syntactic-break.support';
 import { GLUED_MARK, WORD_SPLIT, WORD_TOKEN } from './break-glue';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
-beforeAll(loadRealData, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const NBSP_HASH = '\u00A0#';
 const cyrillicOf = (text: string) => wordsOf(text).map((w) => w.cyrillic);

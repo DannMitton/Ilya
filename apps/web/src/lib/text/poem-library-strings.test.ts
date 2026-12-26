@@ -7,6 +7,7 @@
  * twelve, `..-step7_r4_` for D1 to D3), not read back out of `i18n.ts`, so this test fails if the table drifts from what he approved.
  * Ratification is approval at that moment (`CONTRACT.md` 11a): when he rules again, the table and this test change together.
  * The French spacing is the OQLF's: a no-break space before a colon, and inside guillemets.
+ * Reads `PoemLibraryCard.svelte` as text, for its French quotation marks.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

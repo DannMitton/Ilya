@@ -1,29 +1,20 @@
 /**
- * LEARN Section 4's stress map (`LearnStressMap.svelte`, lane 168): the IPA under each Russian syllable, and the IPA in
+ * LEARN Section 4's stress map (`LearnStressMap.svelte`): the IPA under each Russian syllable, and the IPA in
  * both captions, is Ilya's own engine's reading of неодинаковый, and the place names are the word card's.
  * WHY: AGENTS.md, "IPA comes verbatim from the GraysonEngine". The figure is hand-written, so this test keeps it honest.
  * WHEN IT FAILS: the figure was edited by hand or the engine changed. Copy the engine's output into the figure (never
  * hand-write IPA), or fix the engine if it is wrong. It reads `LearnStressMap.svelte` and `pipeline.ts` only.
  */
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
+import { loadShippedDictionary } from './shipped-dictionary.support';
 
-const DATA = join(__dirname, '../../static/data');
-beforeAll(() => {
-	const manifest = JSON.parse(readFileSync(join(DATA, 'dictionary-manifest.json'), 'utf8'));
-	const buf = readFileSync(join(DATA, manifest.compact.core.file));
-	const dict = compactDictionaryRecord(CompactDictionary.open(new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)));
-	setStressDictionary(dict);
-	setGlossDictionary(dict);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-}, 30_000);
+beforeAll(() => void loadShippedDictionary(), 30_000);
 afterAll(() => {
-	setStressDictionary({});
-	setGlossDictionary({});
+	setDictionary({});
 	setSingerSupplement({});
 });
 
@@ -43,7 +34,7 @@ describe('LEARN stress map', () => {
 		expect(list('ipa')[3].startsWith('ˈ')).toBe(true);
 	});
 	it('quotes the same IPA in both captions', () => {
-		const quoted = [...source.matchAll(/<code>\/([^/<]*)\/<\/code>/g)].map((m) => m[1]);
+		const quoted = [...source.matchAll(/<code>\[([^\]<]*)\]<\/code>/g)].map((m) => m[1]);
 		expect(quoted).toEqual([engine(), engine()]);
 	});
 	it('names the places with the word card’s keys', () => {

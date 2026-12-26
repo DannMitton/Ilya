@@ -18,7 +18,7 @@ export interface View {
 }
 
 /** A reading or placeholder to hold in view. `f2` is optional because a reading may have none (`CalibratedFormant.f2`). */
-export interface ChartPoint {
+interface ChartPoint {
 	f1: number;
 	f2?: number;
 }
@@ -26,16 +26,19 @@ export interface ChartPoint {
 /** F5 and D7 in A440 equal temperament: where second resonances lie (Bozeman, *Practical Vocal Acoustics*, 2nd ed. (2025), p. 35). */
 export const BOZEMAN_FR2_HZ = { low: 698.46, high: 2349.32 } as const;
 
-/**
- * The extractor's search ranges, `extract.ts:9` (`F1R` 150 to 1200 Hz, `F2R` 500 to 3000 Hz), which are not exported. A
- * reading cannot lie outside them, so the chart never shows beyond them. `geometry.test.ts` reads that line and fails if
- * these two drift from it.
- */
+/** The chart's usual limits: where the first picker looks for each resonance (`F1R`, `engine/envelope.ts`; `F2R`, `engine/extract.ts`). `geometry.test.ts` holds the two pairs equal. */
 export const EXTRACTOR_FR1_HZ = { low: 150, high: 1200 } as const;
 export const EXTRACTOR_FR2_HZ = { low: 500, high: 3000 } as const;
+/**
+ * How far a reading may push the chart past those limits. The path picker, the default, can read an fR2 above
+ * 3,000 Hz, as a high [i] may be: it keeps one while an envelope peak at 3,500 Hz or less stands within 30 percent of it
+ * (`PEAK_CEILING`, `envelope.ts`; `T2`, `path-extract.ts`), so 5,000 Hz is its top. The others are JUDGEMENTS with the same room.
+ */
+export const READING_FR1_HZ = { low: 100, high: 1700 } as const;
+export const READING_FR2_HZ = { low: 350, high: 5000 } as const;
 
 /** JUDGEMENT: the margin round the data in the full view, as a fraction of the span it frames. */
-export const VIEW_MARGIN = 0.06;
+const VIEW_MARGIN = 0.06;
 /** JUDGEMENT, board D's: the zoom to one vowel, as a multiple of the full view, limited to this range. */
 export const ZOOM_MIN = 1.4;
 export const ZOOM_MAX = 3.2;
@@ -47,16 +50,37 @@ const WIDEN_MARGIN = 0.1;
 const MIN_SPAN = 0.25;
 
 const L = Math.log;
-const semitone = Math.log(2) / 12;
+/** A semitone in the chart's log units: the one place it is written. */
+export const SEMITONE = Math.log(2) / 12;
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
+/** `view` held to the usual limits, each edge let out only as far as a reading beyond it needs, with `padU` and `padV` of room. */
+function held(view: View, points: readonly ChartPoint[], padU: number, padV: number): View {
+	const f2s = points.flatMap((p) => (p.f2 !== undefined && p.f2 > 0 ? [p.f2] : []));
+	const f1s = points.flatMap((p) => (p.f1 > 0 ? [p.f1] : []));
+	const high = (xs: number[], usual: number, most: number, pad: number) => {
+		const x = Math.max(...xs, 0);
+		return x > usual ? Math.min(L(x) + pad, L(most)) : L(usual);
+	};
+	const low = (xs: number[], usual: number, least: number, pad: number) => {
+		const x = Math.min(...xs, Infinity);
+		return x < usual ? Math.max(L(x) - pad, L(least)) : L(usual);
+	};
+	return {
+		u0: Math.min(view.u0, high(f2s, EXTRACTOR_FR2_HZ.high, READING_FR2_HZ.high, padU)),
+		u1: Math.max(view.u1, low(f2s, EXTRACTOR_FR2_HZ.low, READING_FR2_HZ.low, padU)),
+		v0: Math.max(view.v0, low(f1s, EXTRACTOR_FR1_HZ.low, READING_FR1_HZ.low, padV)),
+		v1: Math.min(view.v1, high(f1s, EXTRACTOR_FR1_HZ.high, READING_FR1_HZ.high, padV))
+	};
+}
+
 /**
  * The full view: every zone, every placeholder, every reading of this voice, with a margin; fR2 held to Bozeman's F5 to
- * D7 wherever the data allow (an edge the data pass is not held back), and never beyond the extractor's search range.
+ * D7 wherever the data allow (an edge the data pass is not held back), and beyond the usual limits only for a reading there.
  *
- * THE FLOOR (lane 106, item 1a; DESK DEFAULT in the brief): with no zone to frame, the view is never narrower than the extractor's own
- * ranges, so it is those ranges. A reading cannot lie outside them, so every sung dot is in view, and one dot is never stretched to the
+ * THE FLOOR (DESK DEFAULT in the brief): with no zone to frame, the view is never narrower than the extractor's own
+ * ranges, let out for a reading beyond them, so every sung dot is in view, and one dot is never stretched to the
  * frame (with no zones, one sung dot gave a view about half a semitone wide). The test is on the zones handed in, never on a voice type.
  */
 export function fullView(zones: readonly Zone[], points: readonly ChartPoint[] = []): View {
@@ -70,7 +94,7 @@ export function fullView(zones: readonly Zone[], points: readonly ChartPoint[] =
 		take(L(EXTRACTOR_FR2_HZ.high), L(EXTRACTOR_FR1_HZ.high));
 	}
 	for (const z of zones) {
-		const h = z.f2HalfSpanSemitones * semitone;
+		const h = z.f2HalfSpanSemitones * SEMITONE;
 		take(L(z.f2Centre) - h, L(z.f1Low));
 		take(L(z.f2Centre) + h, L(z.f1High));
 	}
@@ -83,23 +107,19 @@ export function fullView(zones: readonly Zone[], points: readonly ChartPoint[] =
 	const mv = Math.max(vHi - vLo, MIN_SPAN) * VIEW_MARGIN;
 	const bozLo = L(BOZEMAN_FR2_HZ.low), bozHi = L(BOZEMAN_FR2_HZ.high);
 	// fR2: an edge of the data inside Bozeman's range is held to it; one outside it is not.
-	let u1 = uLo >= bozLo ? Math.max(uLo - mu, bozLo) : uLo - mu;
-	let u0 = uHi <= bozHi ? Math.min(uHi + mu, bozHi) : uHi + mu;
-	u1 = Math.max(u1, L(EXTRACTOR_FR2_HZ.low));
-	u0 = Math.min(u0, L(EXTRACTOR_FR2_HZ.high));
-	const v0 = Math.max(vLo - mv, L(EXTRACTOR_FR1_HZ.low));
-	const v1 = Math.min(vHi + mv, L(EXTRACTOR_FR1_HZ.high));
-	return { u0, u1, v0, v1 };
+	const u1 = uLo >= bozLo ? Math.max(uLo - mu, bozLo) : uLo - mu;
+	const u0 = uHi <= bozHi ? Math.min(uHi + mu, bozHi) : uHi + mu;
+	return held({ u0, u1, v0: vLo - mv, v1: vHi + mv }, points, mu, mv);
 }
 
 /**
  * The view that moves in on one vowel's zone: board D's `target`. The factor is the one at which the zone's extent fills
  * about half the view along its tighter axis, held between `ZOOM_MIN` and `ZOOM_MAX`; the view is centred on the zone.
  * WIDENED to contain any `reading` that lands outside it, with room, so a dot is never drawn off the frame; the result is
- * held inside the extractor's search ranges.
+ * held to the usual limits otherwise.
  */
 export function zoomTarget(full: View, zone: Zone, readings: readonly ChartPoint[] = []): View {
-	const hu = zone.f2HalfSpanSemitones * semitone;
+	const hu = zone.f2HalfSpanSemitones * SEMITONE;
 	const vLo = L(zone.f1Low), vHi = L(zone.f1High);
 	const hv = (vHi - vLo) / 2;
 	const uc = L(zone.f2Centre), vc = (vLo + vHi) / 2;
@@ -120,12 +140,7 @@ export function zoomTarget(full: View, zone: Zone, readings: readonly ChartPoint
 			if (v > v1) v1 = v + padV;
 		}
 	}
-	return {
-		u0: Math.min(u0, L(EXTRACTOR_FR2_HZ.high)),
-		u1: Math.max(u1, L(EXTRACTOR_FR2_HZ.low)),
-		v0: Math.max(v0, L(EXTRACTOR_FR1_HZ.low)),
-		v1: Math.min(v1, L(EXTRACTOR_FR1_HZ.high))
-	};
+	return held({ u0, u1, v0, v1 }, readings, padU, padV);
 }
 
 /** Ease in and out (board D's `mix`): `t` from 0 to 1, clamped. */
@@ -202,7 +217,7 @@ export const NUMBER_ROW_X = 3;
 export const NUMBER_ROW_LIFT = 3;
 export const numberColBaseline = (labelSize: number): number => labelSize + 1;
 /** The halo (`stroke-width: 3px`, `ChartLayers.svelte`) is part of a number's box: it paints over what it meets. */
-export const NUMBER_HALO = 3;
+const NUMBER_HALO = 3;
 /** An estimate, not the served face's measure: a digit is half an em wide (Source Sans 3's figures are narrower, so this errs towards dropping a number). */
 const DIGIT_EM = 0.5;
 /** A letter of an axis word, in em. Estimated; wider than a digit, so errs towards dropping a number. */

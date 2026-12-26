@@ -12,12 +12,11 @@ import { TIER1 } from '../voiceTypes';
 import { tv } from '$lib/i18n';
 import { buildChartModel } from './model';
 import { gridTicks, axisWordBoxes, labelSizeFor, mixView, project, zoomTarget, type Box, type View } from './geometry';
+import { capturedReading } from '../captured-reading.support';
 
-const f = (f1: number, f2?: number, extra: Partial<CalibratedFormant> = {}): CalibratedFormant =>
-	({ f1, ...(f2 === undefined ? {} : { f2 }), confidence: 'high', reading: 'captured', source: 'measured-user', ...extra }) as CalibratedFormant;
 type Profile = Partial<Record<Vowel, CalibratedFormant>>;
 /** Part sung: two ordinary readings, one far outside its zone (it widens the view), one with no fR2. */
-const PART: Profile = { i: f(296, 1705), u: f(346, 804), ɑ: f(1100, 2900), e: f(381) };
+const PART: Profile = { i: capturedReading(296, 1705), u: capturedReading(346, 804), ɑ: capturedReading(1100, 2900), e: capturedReading(381) };
 const PROFILES: Array<[string, Profile]> = [['empty', {}], ['part sung', PART]];
 const VOICES: Array<string | undefined> = [...TIER1, undefined];
 
@@ -42,7 +41,7 @@ function viewsOf(profile: Profile, voice: string | undefined): Array<[string, Vi
 	const m = buildChartModel(profile, voice);
 	const out: Array<[string, View]> = [['full', m.full]];
 	for (const v of VOWELS) {
-		// As `VowelCapture.svelte`'s `targetFor`: a vowel with no zone (lane 106, the union bands) rests on the full view.
+		// As `VowelCapture.svelte`'s `targetFor`: a vowel with no zone (the union bands) rests on the full view.
 		const z = m.zones.find((q) => q.vowel === v);
 		const have = profile[v];
 		const target = z ? zoomTarget(m.full, z, have ? [{ f1: have.f1, f2: have.f2 }] : []) : m.full;

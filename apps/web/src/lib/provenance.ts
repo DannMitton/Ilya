@@ -10,8 +10,17 @@ import type { LineData } from './types';
 import type { Language } from './i18n';
 import { t } from './i18n';
 import { glossSigilFor } from './components/Paper/gloss-sigil';
+import { MARKED_STRESS_SOURCES } from './stress-source';
+import { wordKey } from './text-diff';
 
 // ── Legend item ───────────────────────────────────────────────────
+
+/**
+ * The withheld entry's type, which `LegendItems.svelte` compares against to draw its
+ * sigla. `LegendItem.type` is a plain string, so one constant, imported on
+ * both sides, is what keeps the two from drifting apart (N.174 D.2.2).
+ */
+export const MARKUP_WITHHELD_TYPE = 'markup-withheld';
 
 export interface LegendItem {
 	/** The provenance type key (e.g. 'yo-restored', 'user-override'). */
@@ -27,7 +36,7 @@ export interface LegendItem {
 	 */
 	stems?: 'up' | 'down';
 	/**
-	 * Markup's turning-head entries (QUEUE row 78b): the stave's lavender turning
+	 * MELODY's turning-head entries (QUEUE row 78b): the stave's lavender turning
 	 * head, filled or hollow, drawn by `turningHeadLegendDrawing`.
 	 */
 	head?: 'filled' | 'hollow';
@@ -59,19 +68,14 @@ export function showProvenance(stressSource: string): boolean {
  * Ordering for provenance types in the legend.
  * ё-rule first, then the user-attributed types.
  */
-const LEGEND_ORDER: string[] = [
-	'yo-restored',
-	'user-dictionary',
-	'user-composer',
-	'user-override',
-];
+const LEGEND_ORDER = MARKED_STRESS_SOURCES;
 
 /**
  * The one legend entry that is NOT a stress source.
  *
- * `WordStack.svelte:165-166` prints an `R` whenever a spot override inverts the
+ * `WordStack.svelte` prints an `R` whenever a spot override inverts the
  * global reconstitution setting for one word. The renderer and the copy for its
- * legend item were both built (`PageFooter.svelte:58`, `i18n.ts`'s
+ * legend item were both built (`PageFooter.svelte`, `i18n.ts`'s
  * `legend.spot-reconstitution`); the producer never was, so the mark printed
  * and nothing decoded it.
  *
@@ -86,16 +90,6 @@ const LEGEND_ORDER: string[] = [
 const SPOT_RECONSTITUTION = 'spot-reconstitution';
 
 /**
- * The order the legend PRINTS in, derived from `LEGEND_ORDER` so the two cannot
- * drift.
- *
- * Spot reconstitution prints last, the position it has held since it was added.
- * It sits after the stress sources because it is not one: it is the singer's own
- * decision about a single word, read from the `spotReconstitution` map rather
- * than from any word's `stressSource`. Appending it leaves `LEGEND_ORDER`'s own
- * ё-first, user-types-after shape untouched.
- */
-/**
  * The tempo Ilya estimated (row 48, 2026-10-15), marked ≈ where a tempo prints.
  * Like the spot `R`, it is not a stress source, so it is NOT a member of
  * `LEGEND_ORDER` (the stress scan's allowlist); a caller that prints the sigil
@@ -108,13 +102,23 @@ const SPOT_RECONSTITUTION = 'spot-reconstitution';
 export const TEMPO_ESTIMATED = 'tempo-estimated';
 
 /**
- * Lane 149: the circled T after a French gloss that Ilya machine-translated
+ * The circled T after a French gloss that Ilya machine-translated
  * (`gloss-sigil.ts`). Not a stress source, so not in `LEGEND_ORDER`; read from
  * each word's `glossMachine` and the page's resolved glosses. The singer's own
  * gloss carries the torso, so it adds the existing `user-override` entry.
  */
-export const MACHINE_TRANSLATION = 'machine-translation';
+const MACHINE_TRANSLATION = 'machine-translation';
 
+/**
+ * The order the legend PRINTS in, derived from `LEGEND_ORDER` so the two cannot
+ * drift.
+ *
+ * Spot reconstitution prints last, the position it has held since it was added.
+ * It sits after the stress sources because it is not one: it is the singer's own
+ * decision about a single word, read from the `spotReconstitution` map rather
+ * than from any word's `stressSource`. Appending it leaves `LEGEND_ORDER`'s own
+ * ё-first, user-types-after shape untouched.
+ */
 const LEGEND_DISPLAY_ORDER: string[] = [...LEGEND_ORDER, SPOT_RECONSTITUTION, TEMPO_ESTIMATED, MACHINE_TRANSLATION];
 
 // ── Icon mapping ─────────────────────────────────────────────────
@@ -133,7 +137,7 @@ const PROVENANCE_ICONS: Record<string, string> = {
 	[SPOT_RECONSTITUTION]: 'R',
 	/* A text character like `ё`, not a drawing (row 48). */
 	[TEMPO_ESTIMATED]: '\u2248',
-	/* Drawn, ring and T together, by `GlossSigil.svelte` (lane 149). */
+	/* Drawn, ring and T together, by `GlossSigil.svelte`. */
 	[MACHINE_TRANSLATION]: 'T',
 };
 
@@ -175,7 +179,7 @@ export function buildProvenanceLegend(
 	/** Row 48: the page prints the ≈ sigil beside a tempo Ilya estimated. Absent prints none. */
 	tempoEstimated = false,
 	/**
-	 * Lane 149: the page's resolved glosses (`resolvedGlosses`, keyed `lineIndex-wordIndex`), so the
+	 * The page's resolved glosses (`resolvedGlosses`, keyed `lineIndex-wordIndex`), so the
 	 * gloss-end sigils the page prints (the circled T, the torso) are decoded. Absent: the
 	 * dictionary's glosses alone, so only the T can be seen.
 	 */
@@ -192,7 +196,7 @@ export function buildProvenanceLegend(
 			   ruled rather than incidental. It also drops synthetic pipeline
 			   entries (clitic arrows with negative stressIndex), whose stress
 			   source is irrelevant to the legend. */
-			if (word.isProclitic || word.isEnclitic || word.stressSource === 'clitic') continue;
+			if (word.isProclitic || word.isEnclitic) continue;
 			if (word.stressIndex < 0) continue;
 			if (LEGEND_ORDER.includes(word.stressSource)) {
 				seen.add(word.stressSource);
@@ -201,22 +205,22 @@ export function buildProvenanceLegend(
 	}
 
 	/* THE SPOT SCAN IS SEPARATE, AND IT IS NOT SUBJECT TO THE SKIP ABOVE.
-	   `WordStack.svelte:165` prints the `R` for any word it renders, clitics
+	   `WordStack.svelte` prints the `R` for any word it renders, clitics
 	   included, and the skip above is about a STRESS source, which this is not.
 	   Reading the map here is what makes the legend per-page: a page with a
 	   spot-reconstituted word gets the entry and a page without one does not,
 	   which is the filtering the other four already do.
 
 	   THE KEY AND THE PREDICATE ARE `VerseLine.svelte`'s, not new ones.
-	   `VerseLine.svelte:69` builds `${lineIndex}-${wordIndex}` and
-	   `VerseLine.svelte:20-22` renders a stack only for words carrying
+	   `VerseLine.svelte` builds the same `wordKey` and
+	   `VerseLine.svelte` renders a stack only for words carrying
 	   Cyrillic. Testing both is what stops this emitting a legend for a mark
 	   the page never drew, which would be Dann's own ruling in a mirror. */
 	if (spotReconstitution && spotReconstitution.size > 0) {
 		outer: for (const line of lines) {
 			for (const word of line.words) {
 				if (!/[А-Яа-яЁё]/.test(word.cyrillic || '')) continue;
-				if (spotReconstitution.has(`${word.lineIndex}-${word.wordIndex}`)) {
+				if (spotReconstitution.has(wordKey(word.lineIndex, word.wordIndex))) {
 					seen.add(SPOT_RECONSTITUTION);
 					break outer;
 				}
@@ -224,7 +228,7 @@ export function buildProvenanceLegend(
 		}
 	}
 
-	/* THE GLOSS SCAN (lane 149). Like the spot scan it sits outside the clitic and
+	/* THE GLOSS SCAN. Like the spot scan it sits outside the clitic and
 	   stressIndex skip, since `WordStack` prints the gloss-end sigil for any word it
 	   renders, and it keeps `VerseLine`'s Cyrillic test. The predicate is the one
 	   `WordStack` draws with (`glossSigilFor`), so the legend cannot decode a mark the
@@ -232,7 +236,7 @@ export function buildProvenanceLegend(
 	for (const line of lines) {
 		for (const word of line.words) {
 			if (!/[А-Яа-яЁё]/.test(word.cyrillic || '')) continue;
-			const kind = glossSigilFor(word, language, glossOverrides?.get(`${word.lineIndex}-${word.wordIndex}`));
+			const kind = glossSigilFor(word, language, glossOverrides?.get(wordKey(word.lineIndex, word.wordIndex)));
 			if (kind === 'machine') seen.add(MACHINE_TRANSLATION);
 			else if (kind === 'own') seen.add('user-override');
 		}

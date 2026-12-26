@@ -15,10 +15,11 @@
 	 * A document: nothing here is clickable or focusable.
 	 */
 	import { pitchToMidi, spellPitch, type Pitch } from '@ilya/score-parser';
+	import { fill } from '$lib/phrasing';
 	import { t, type Language } from '$lib/i18n';
 	import { italicRuns, withoutItalics } from '$lib/italics';
 	import { pitchName } from '$lib/voice/note-picker';
-	import type { TessituragramModel } from '$lib/insights/insights';
+	import type { TessituragramModel } from '$lib/insights/tessituragram';
 
 	interface Props {
 		figure: TessituragramModel;
@@ -47,7 +48,7 @@
 		document.fonts?.ready.then(() => (fontsTick += 1));
 	});
 
-	/* THE PASSAGGIO NAMES' RESERVATION (lane 82). A passaggio's name starts LINE_LABEL past the bars, and the bracket's tick starts NAMES past them, so
+	/* THE PASSAGGIO NAMES' RESERVATION. A passaggio's name starts LINE_LABEL past the bars, and the bracket's tick starts NAMES past them, so
 	   NAMES is that start, the widest name either language can write ("secondo passaggio" and a letter, an accidental, an octave digit: every one is
 	   measured, in the page's real italic, after `document.fonts.ready`), the bracket's own 6 px clearance, and the tick's 4. One reservation for both
 	   languages, so the figure keeps its shape when the language changes. Until it is measured it is the old 98. */
@@ -115,7 +116,7 @@
 		return out;
 	}
 
-	/* EVERY SEMITONE FROM THE LOWEST TO THE HIGHEST of the sung pitches, the typed zone's two ends, and both typed passaggi, one row each (lane 82), so the
+	/* EVERY SEMITONE FROM THE LOWEST TO THE HIGHEST of the sung pitches, the typed zone's two ends, and both typed passaggi, one row each, so the
 	   bracket and the lines are drawn against a scale that contains them. A row the piece does not sing draws its name and no bar; `figure.rows` itself stays the sung pitches. */
 	const rows = $derived.by(() => {
 		const typed = new Map<number, Pitch>();
@@ -201,7 +202,7 @@
 			{#if bracket && typedTessitura}
 				<path class="bracket" d="M{BRACKET_X - 4} {bracket.top} H{BRACKET_X} V{bracket.bottom} H{BRACKET_X - 4}"></path>
 				<text class="bracket-name bracket-label" x={BRACKET_X + 6} y={bracket.mid - 2 - (LEAD / 2) * (lines.length - 1)}>{#each lines as ln, k (k)}<tspan x={BRACKET_X + 6} dy={k === 0 ? 0 : LEAD}>{ln}</tspan>{/each}</text>
-				<text class="bracket-name" x={BRACKET_X + 6} y={bracket.mid + 10 + (LEAD / 2) * (lines.length - 1)}>{t('insights.fit.span', language).replace('{low}', N(typedTessitura.low)).replace('{high}', N(typedTessitura.high))}</text>
+				<text class="bracket-name" x={BRACKET_X + 6} y={bracket.mid + 10 + (LEAD / 2) * (lines.length - 1)}>{fill(t('insights.fit.span', language), { low: N(typedTessitura.low), high: N(typedTessitura.high) })}</text>
 			{/if}
 		</g>
 	</svg>
@@ -228,7 +229,7 @@
 	.name,
 	.line-name,
 	.bracket-name {
-		font-size: 9.5px;
+		font-size: var(--text-1);
 		fill: var(--rose-ink);
 	}
 
@@ -271,7 +272,7 @@
 		padding: 0;
 		list-style: none;
 		font-family: var(--font-sans);
-		font-size: 9.5px;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 	}
 
@@ -304,7 +305,7 @@
 	}
 
 	sup {
-		font-size: 0.7em;
+		font-size: 0.7em; /* type: a superscript sits by its text */
 		line-height: 0;
 	}
 </style>

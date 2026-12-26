@@ -1,5 +1,5 @@
 /**
- * Row 93, 2026-10-13. A stored song's seats filed under the old reader's note
+ * N.185 (QUEUE row 93), 2026-10-13. A stored song's seats filed under the old reader's note
  * names find their notes again.
  *
  * THE FAULT. Ilya's own page reader named each note `r{measureIndex}-{x}`, or
@@ -9,7 +9,7 @@
  * homr's reading carries no `<note id>`, so the parser names every note by its
  * cursor, `m{measureIndex}-{num}-{den}` (`musicxml-parser.ts`). A song seated
  * under the old reader and restored with homr's reading keeps every seat under
- * a name no note carries, and Markup draws a blank page («Средь шумного бала»,
+ * a name no note carries, and MELODY draws a blank page («Средь шумного бала»,
  * Dann's library, 170 of 170 seats).
  *
  * THE MIGRATION (invariant 10: a stored id changes only with a migration). Each
@@ -20,7 +20,7 @@
  *   by x (`run_page2.py`), so x order is its time order; the targets are taken
  *   by onset.
  * - BY RAW PAGE POSITION where they disagree and the song shows its two readers
- *   share a scale (amendment 1, DESK DEFAULT 2026-10-14). Over every seat placed
+ *   share a scale (DESK DEFAULT 2026-10-14). Over every seat placed
  *   in order, the gap between the old key's x and the placed note's imgpos x
  *   (`<!-- imgpos: x, y -->`, `placeOf`) has a median of 20 px or less and a 95th
  *   percentile of 40 px or less («Средь шумного бала»: 9 and 29), over at least 20
@@ -52,7 +52,8 @@
  * their old keys they stay recoverable, and `orphanIds` already counts them.
  */
 import { placeOf } from '$lib/omr/join-pages';
-import { syllableTargetIds, type PairingMap } from './pairings';
+import type { PairingMap } from './pairings';
+import { syllableTargetIds } from './sung-notes';
 
 /** The old reader's note name: `r{measureIndex}-{x}` or `r{measureIndex}-{x}-{ordinal}`. */
 export const OLD_READER_ID = /^r(\d+)-(\d+)(?:-(\d+))?$/;
@@ -97,11 +98,11 @@ export interface Scale {
 }
 
 /** Amendment 1's thresholds, in page pixels. */
-export const SHARED_MEDIAN = 20;
-export const SHARED_P95 = 40;
-export const RAW_REACH = 60;
+const SHARED_MEDIAN = 20;
+const SHARED_P95 = 40;
+const RAW_REACH = 60;
 /** Amendment 1b: fewer seats placed in order than this, and the scale test fails. */
-export const SHARED_MIN_PAIRS = 20;
+const SHARED_MIN_PAIRS = 20;
 
 const NOTHING = (map: PairingMap): Rekeyed => ({ map, moved: 0, left: 0, bars: [], scale: null });
 
@@ -210,9 +211,9 @@ interface Seat {
 }
 
 /**
- * The scale test (amendment 1): the median and the 95th percentile (nearest
+ * The scale test: the median and the 95th percentile (nearest
  * rank) of the gaps between old x and imgpos x, shared only over at least
- * `SHARED_MIN_PAIRS` gaps (amendment 1b). Null where there are no gaps.
+ * `SHARED_MIN_PAIRS` gaps. Null where there are no gaps.
  */
 export function scaleOf(gaps: readonly number[]): Scale | null {
 	if (gaps.length === 0) return null;
@@ -224,11 +225,11 @@ export function scaleOf(gaps: readonly number[]): Scale | null {
 }
 
 /**
- * The re-key as `applyArrival` runs it, before the merge counts orphans: by
+ * The re-key as an arrival runs it, before the merge counts orphans: by
  * order first, and only where that leaves a seat, with homr's page positions
  * read from the arrived reading. Prints the console line.
  *
- * SYNCHRONOUS UNLESS IT MUST READ. A plain restore, and every song with no old
+ * Synchronous unless it must read. A plain restore, and every song with no old
  * name, returns at once, so the caller reaches the merge in the same tick and
  * no effect runs on the map in between. Only a bar the order rule left makes it
  * a promise. That never rejects: a reading that cannot be read gives no
@@ -264,18 +265,7 @@ export function rekeyLine(r: Rekeyed): string | null {
  * nearest is a tie, two seats share one, or the order would cross.
  */
 function byPosition(seatXs: number[], targetXs: number[], barXs: number[]): number[] | null {
-	const seatN = normaliser(seatXs);
-	const barN = normaliser(barXs);
-	const ts = targetXs.map(barN);
-	const picks: number[] = [];
-	for (const x of seatXs.map(seatN)) {
-		const d = ts.map((t) => Math.abs(t - x));
-		const best = Math.min(...d);
-		if (d.filter((v) => v === best).length !== 1) return null;
-		picks.push(d.indexOf(best));
-	}
-	for (let i = 1; i < picks.length; i++) if (picks[i] <= picks[i - 1]) return null;
-	return picks;
+	return nearestInOrder(seatXs.map(normaliser(seatXs)), targetXs.map(normaliser(barXs)));
 }
 
 /**
@@ -284,14 +274,20 @@ function byPosition(seatXs: number[], targetXs: number[], barXs: number[]): numb
  * would cross.
  */
 function byRawPosition(seatXs: number[], targetXs: number[]): number[] | null {
+	return nearestInOrder(seatXs, targetXs, RAW_REACH);
+}
+
+/** The index of the nearest target to each x, or null where one is a tie or beyond `reach`, or where they do not strictly ascend. */
+function nearestInOrder(xs: number[], targets: number[], reach = Infinity): number[] | null {
 	const picks: number[] = [];
-	for (const x of seatXs) {
-		const d = targetXs.map((t) => Math.abs(t - x));
+	for (const x of xs) {
+		const d = targets.map((t) => Math.abs(t - x));
 		const best = Math.min(...d);
-		if (best > RAW_REACH || d.filter((v) => v === best).length !== 1) return null;
-		picks.push(d.indexOf(best));
+		if (best > reach || d.filter((v) => v === best).length !== 1) return null;
+		const pick = d.indexOf(best);
+		if (picks.length > 0 && pick <= picks[picks.length - 1]) return null;
+		picks.push(pick);
 	}
-	for (let i = 1; i < picks.length; i++) if (picks[i] <= picks[i - 1]) return null;
 	return picks;
 }
 

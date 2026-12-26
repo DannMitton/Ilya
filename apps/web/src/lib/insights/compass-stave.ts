@@ -3,17 +3,18 @@
  *
  * Dann's walk of 2026-10-09 (`OPEN.md`, "THE INSIGHTS PAGE, REARRANGED", ruling
  * 1): the compass leaves the tessituragram, where it stood at several times the
- * size of the notation on the Markup page, and takes a small stave in the top
+ * size of the notation on the MELODY page, and takes a small stave in the top
  * right corner of Insights' page one, at a normal notation size: the clef, the
  * compass's lowest and highest sung pitch as two notes, and "Compass {low} to
  * {high}" under it. Pure: text is measured by a function the caller supplies and
  * the music font's glyph sizes arrive the same way, so a test can run it
  * without a canvas.
  */
-import { smuflFontSizePx, spToPx } from '@ilya/score-parser';
+import { diatonicOf, smuflFontSizePx, spToPx } from '@ilya/score-parser';
+import { fill } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
-import { diatonicOf, type TessituragramModel } from './insights';
+import type { TessituragramModel } from './tessituragram';
 import { STAVE_LINES, type GlyphOf, type Measure } from './tessituragram-layout';
 
 /** A staff space in px. JUDGEMENT: the size the score's staves are set in, so the corner stave reads as notation, not as a figure. */
@@ -83,7 +84,7 @@ export function layoutCompassStave(
 		return { pitch: n.pitch, x: n.x, y: y(d), ledgers: ledgers.map(y), accX: n.pitch.alter ? n.x - headHalf - 2 - (acc ? sp(acc.widthSp) : 7) : null };
 	});
 
-	const words = t('insights.fit.compass', language).replace('{low}', pitchName(low, language)).replace('{high}', pitchName(high, language));
+	const words = fill(t('insights.fit.compass', language), { low: pitchName(low, language), high: pitchName(high, language) });
 	const textW = measure(words, LABEL, 500);
 	const width = Math.max(staveRight, textW);
 	const offset = width - staveRight;

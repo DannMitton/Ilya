@@ -1,5 +1,5 @@
 /**
- * Lane 156: consonant deletion by Grayson's cluster rule and his exceptions (consonant-deletion.ts), replacing the word list that
+ * Consonant deletion by Grayson's cluster rule and his exceptions (consonant-deletion.ts), replacing the word list that
  * engine.ts carried (стн, здн, рдц, лнц, вств families, and русский's сс). Every example word Grayson prints on pp. 243 to 246, and
  * русский from p. 233, is pinned here: the whole IPA the engine prints (stage profile, stress given), Grayson's transcription in
  * the comment column, and the cluster reading he gives, which the engine's IPA must contain.
