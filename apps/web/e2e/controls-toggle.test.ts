@@ -7,7 +7,7 @@ const drawerWidth = (page: import('@playwright/test').Page) => page.locator('.dr
 
 test('CONTROLS opens beside the page, hides, says its name for a moment, and comes back', async ({ page }) => {
 	await page.goto('/');
-	const toggle = page.getByRole('button', { name: 'CONTROLS', exact: true });
+	const toggle = page.getByRole('banner').getByRole('button', { name: /^controls$/i });
 	await expect(toggle).toHaveAttribute('aria-expanded', 'true', { timeout: 20_000 });
 	await expect.poll(() => drawerWidth(page)).toBe(400);
 	const box = await toggle.boundingBox();
@@ -15,6 +15,7 @@ test('CONTROLS opens beside the page, hides, says its name for a moment, and com
 	expect(box!.width).toBeGreaterThanOrEqual(44);
 	const word = page.locator('.controls-word');
 	await expect(word).toHaveCSS('opacity', '0');
+	await expect(word).toHaveCSS('text-transform', 'uppercase');
 
 	await toggle.click();
 	await page.mouse.move(600, 600);
@@ -61,7 +62,7 @@ test('a song that cannot be read brings a hidden CONTROLS back, and the kept cho
 
 	await page.evaluate(() => sessionStorage.setItem('refuse', '1'));
 	await page.reload();
-	await expect(page.getByText('Ilya could not read this song.')).toBeInViewport({ timeout: 20_000 });
+	await expect(page.getByText('Ilya can’t read this song just now.')).toBeInViewport({ timeout: 20_000 });
 	await expect(page.locator('.controls-toggle')).toHaveAttribute('aria-expanded', 'true');
 	expect(await page.evaluate(() => localStorage.getItem('ilya:controlsHidden'))).toBe('true');
 });

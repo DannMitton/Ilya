@@ -215,6 +215,7 @@
 		font-weight: 500;
 		line-height: 1;
 		letter-spacing: 0.06em;
+		text-transform: uppercase;
 		white-space: nowrap;
 		opacity: 0;
 		pointer-events: none;
