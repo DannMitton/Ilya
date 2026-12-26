@@ -14,7 +14,6 @@ import type { SongMetadata } from '$lib/types';
 import type { MetadataField } from '$lib/metadata-provenance';
 import type { PairingMap } from '$lib/score/pairings';
 import type { CorrectionMap } from '$lib/score/correction';
-import { emptyBarAnswers, type BarAnswers } from '$lib/score/bar-answers';
 import type { KeyChoice } from '@ilya/score-parser';
 import { rememberLast } from '$lib/text/remember-last';
 import { WordMarks } from '$lib/text/word-marks.svelte';
@@ -123,14 +122,6 @@ export class SongDocument {
 	 * (`SongRecord.poemSource`). Saved through the same path as `publishedPoem`.
 	 */
 	poemSource = $state<PoemSource | null>(null);
-
-	/**
-	 * Corrections slice 3: what the singer answered about the bars to confirm
-	 * (`SongRecord.barAnswers`). Saved through the same path as `poemSource`;
-	 * nothing writes it yet, slice 6 will. Left out of `#snapshot` and `#apply`
-	 * it would be rebuilt away on the first autosave.
-	 */
-	barAnswers = $state<BarAnswers>(emptyBarAnswers());
 
 	/** Who gave the song `name` (`SongRecord.namedBy`). Whoever writes the one writes the other. */
 	namedBy = $state<NamedBy | null>(null);
@@ -349,7 +340,6 @@ export class SongDocument {
 			publishedGlosses: this.publishedGlosses,
 			publishedGlossAnchors: this.publishedGlossAnchors,
 			poemSource: this.poemSource,
-			barAnswers: this.barAnswers,
 			namedBy: this.namedBy,
 			wordMarks: this.#markRows(),
 		};
@@ -516,7 +506,6 @@ export class SongDocument {
 		this.publishedGlosses = fields.publishedGlosses as Map<string, GlossEdit>;
 		this.publishedGlossAnchors = fields.publishedGlossAnchors as Map<string, string>;
 		this.poemSource = fields.poemSource;
-		this.barAnswers = fields.barAnswers;
 		this.namedBy = fields.namedBy;
 		this.#loadMarks(record);
 		// Cleared on the next microtask, after the effect this apply triggered

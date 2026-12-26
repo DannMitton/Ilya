@@ -95,6 +95,11 @@ export class PoemOffer {
 		void deps.library.then((library) => (this.library = library));
 	}
 
+	/** PIECE's fields, as the page lends them: a brought text fills the empty ones too (`brought-text.svelte.ts`). */
+	get piece(): OfferDeps['metadata'] {
+		return this.#deps?.metadata;
+	}
+
 	/**
 	 * Lyrics have arrived whole (a file, a scan, a paste into an empty Lyrics). Matches them against the library
 	 * and, if the match is confident, fills Poem. Returns when it has finished or decided not to; the page does not wait.

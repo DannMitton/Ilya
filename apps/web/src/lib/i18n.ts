@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,527 keys.
+   This file holds 1,538 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -43,7 +43,7 @@
    console.        2  lib/components/Drawer/AnalysisStation.svelte
    correct.       51  lib/score/CorrectionSurface.svelte, lib/score/correction.ts, lib/score/correction-verbs.svelte.ts, lib/score/MarkCells.svelte
    cosmetic.      15  lib/components/Drawer/NotationFields.svelte
-   dict.           4  lib/components/Paper/TitlePage.svelte, lib/components/Drawer/AnalysisStation.svelte, lib/one-action.ts
+   dict.           5  lib/components/Paper/TitlePage.svelte, lib/components/Drawer/AnalysisStation.svelte, lib/one-action.ts
    display.        5  no literal consumer found
    drawer.         4  lib/components/Drawer/DrawerPull.svelte, lib/score/CorrectionSurface.svelte
    engraving.      5  no literal consumer found
@@ -56,7 +56,7 @@
    insights.     228  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     65  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/TakeoverFrame.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    install.        9  lib/components/InstallPrompt.svelte
-   intake.        60  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   intake.        70  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MelodyPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
@@ -132,6 +132,8 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Dictionary status ────────────────────────────────────
 	'dict.loading':                { en: 'Loading dictionary\u2026',     fr: 'Chargement du dictionnaire\u2026' },
+	// RULED by Dann 2026-12-26. The loader's own message is English, and for the console.
+	'dict.failed': { en: 'Ilya can’t transcribe your poem until the dictionary downloads. Please check your internet connection, then reload this page.', fr: 'Ilya ne peut pas transcrire votre poème avant d’avoir téléchargé le dictionnaire. Veuillez vérifier votre connexion à Internet, puis recharger cette page.' },
 	// Lane 147, RATIFIED by Dann 2026-12-14 05:53 UTC.
 	'dict.bytes':                  { en: '{done} of {total}\u00a0MB', fr: '{done}\u00a0Mo sur {total}\u00a0Mo' },
 	'dict.words':                  { en: 'words',                        fr: 'mots' },
@@ -997,6 +999,17 @@ const strings: Record<string, Record<Language, string>> = {
 	// reads it. Change one and change the other.
 	'intake.caption':     { en: 'A score or a photograph can go here too, or you can choose a file.', fr: 'Une partition ou une photographie peut aussi aller ici, ou vous pouvez choisir un fichier.' },
 	'intake.captionLink': { en: 'choose a file', fr: 'choisir un fichier' },
+	// A text brought to INPUT (`components/Drawer/BroughtTextCard.svelte`). Ruled by Dann, EN and FR (2026-12-25 and 26); the link line's English is Dann's own.
+	'intake.brought.link': { en: 'While Ilya can’t read a website’s contents natively, you can copy a page’s contents and paste them here. Ilya filters out everything except the Russian.', fr: 'Puisqu’Ilya ne peut pas lire directement le contenu d’un site Web, vous pouvez le copier à partir de la page et le coller ici. Ilya n’en garde que le russe.' },
+	'intake.brought.open': { en: 'Open {site}', fr: 'Ouvrir {site}' },
+	'intake.brought.russian': { en: 'Ilya only keeps Russian text. To restore the rest, you can choose Put everything back.', fr: 'Ilya ne garde que le texte russe. Pour rétablir le reste, vous pouvez choisir Tout remettre.' },
+	'intake.brought.russianPoems': { en: 'Ilya keeps all Russian text, including titles and names. To keep only the poem, you can choose it here.', fr: 'Ilya garde tout le texte russe, y compris les titres et les noms. Pour ne garder que le poème, vous pouvez le choisir ici.' },
+	'intake.brought.keepRussian': { en: 'Keep all the Russian', fr: 'Conserver tout le russe' },
+	'intake.brought.keepAll': { en: 'Put everything back', fr: 'Tout remettre' },
+	'intake.brought.done': { en: 'Done', fr: 'Terminé' },
+	'intake.brought.named': { en: 'Ilya added these to PIECE:', fr: 'Ilya a ajouté ceci à PIÈCE :' },
+	'intake.brought.composers': { en: 'Your text names more than one composer. Please choose the one for this song.', fr: 'Votre texte nomme plusieurs personnes pour la musique. Veuillez choisir celle de ce chant.' },
+	'intake.brought.poets': { en: 'Your text names more than one poet. Please choose the one for this song.', fr: 'Votre texte nomme plusieurs personnes pour le poème. Veuillez choisir celle de ce chant.' },
 	// The camera glyph in the field's top-right corner, its accessible name and
 	// tooltip (row 2e). RATIFIED BY DANN 2026-09-30 20:34 ("yes"), as the desk
 	// drafted it from the tree's own term, "photograph".
@@ -1432,7 +1445,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.capture.pauseButton': { en: 'Pause', fr: 'Pause' },
 	// UNUSED SINCE N.203 lane 59 Step 6: the foot of the capture screen says "Use what I’ve recorded" or "Let Ilya work out ..." (`capture.finish.*`). Kept.
 	'calib.capture.returnToSummary': { en: 'Return to summary', fr: 'Retour au sommaire' },
-	'calib.capture.toast': { en: 'The room sounds a little lively. Your sample is still good, but a quieter space would help.', fr: 'La pièce sonne un peu réverbérante. Votre échantillon reste bon, mais un endroit plus silencieux aiderait.' },
+	// RULED by Dann 2026-12-26. It stands until the singer closes it.
+	'calib.capture.toast': { en: 'Ilya hears background noise in your room. For a clearer reading of your vowels, please find a quieter space, or move closer to the microphone.', fr: 'Ilya entend du bruit de fond dans la pièce. Pour une lecture plus claire de vos voyelles, veuillez choisir un endroit plus silencieux ou vous rapprocher du microphone.' },
 	'calib.capture.toastDismissAria': { en: 'Dismiss', fr: 'Fermer' },
 
 	// ── Vowel names ── Mitton (2020) §4.6's speakable nicknames, keyed by IPA glyph. [o] and [u] named by Dann 2026-08-12:

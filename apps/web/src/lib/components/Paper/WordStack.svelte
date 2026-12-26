@@ -212,7 +212,7 @@
 	/* The tapped word's mark, on screen only: the focus outline's own ring, kept after a pointer tap, and 5 px out on a VERIFY word so the
 	   dashed box stays in view. */
 	.word-stack.selected {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--sage-jewel);
 		outline-offset: 2px;
 	}
 	.is-inferred.selected {

@@ -133,6 +133,7 @@ export function songPage(id = 'song') {
 			{
 				doc: () => page.doc,
 				lines: () => transcriber.lines,
+				lentLines: () => shown().lentLines,
 				readWords: line,
 				words: () => line()?.vocalLine ?? [],
 				selected: () => page.selected,

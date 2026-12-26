@@ -43,7 +43,6 @@ function everyField(): Required<SongRecord> {
 		publishedPoem: 'Средь шумного бала',
 		publishedGlosses: [['0-0', 'amid', 'средь', 'en']],
 		poemSource: { id: 'a', work: 'w', poemHash: 'h', start: 0, end: 2, answered: true, edited: false },
-		barAnswers: { bars: { '7': { kind: 'matches-print', fingerprint: 'f' } } },
 		wordMarks: { lyrics: [['0-2', 'rhyme', true, 'любил']] },
 		namedBy: { name: 'Сонет 90', by: 'piece' },
 		source: null,
