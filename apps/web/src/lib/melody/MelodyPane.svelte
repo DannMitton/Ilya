@@ -692,7 +692,7 @@
 		}
 	}
 	/* A note focused from the keyboard draws the app's ring as a stroke (Safari draws no outline on SVG). */
-	.markup-paper-container :global([data-hit]:focus-visible) { stroke: var(--sage-jewel); stroke-width: 2px; outline: none; }
+	.markup-paper-container :global([data-hit]:focus-visible) { stroke: var(--lavender-ink); stroke-width: 2px; outline: none; }
 	/* A note's hit box can rise past its system's and its page's SVG frames, which clipped the ring's top edge (desk, 2026-12-14): the SVGs and the window holding the focused note stop clipping while it has focus. */
 	.markup-paper-container :global(svg:focus-within), .score-window:focus-within { overflow: visible; }
 </style>

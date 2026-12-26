@@ -1076,8 +1076,8 @@
 	}
 
 	.dict-gloss-input:focus {
-		border-color: var(--sage);
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--sage) 25%, transparent);
+		border-color: var(--sage-jewel);
+		box-shadow: 0 0 0 2px var(--sage-jewel);
 	}
 
 	.dict-capacity {
