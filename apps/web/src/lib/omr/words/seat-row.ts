@@ -63,6 +63,12 @@ const BEFORE_THE_NOTES = 4;
 /** The widest dash, in ink heights of the row, that may be a hyphen; a wider one is a line that sustains a vowel. JUDGEMENT: nine in ten of the lone dashes on 52 scanned pages are no wider. */
 const LONG_HYPHEN = 1.5;
 
+/** Where the letters that are sung begin: a scrap of the clef, the brace, or the line that opens the system stands left of it. */
+const firstSung = (at: RowAt): number => Math.min(...at.notes.map((n) => n.x)) - BEFORE_THE_NOTES * at.staffSpace;
+
+/** One letter that left the alphabet in 1918 and was never a word: the line that opens a system comes back as «І» (Glière op. 12 no. 6), and a mend then made «урвет» of it and «рвет». */
+const LONE_OLD_LETTER = /^[іѣѳѵ]$/iu;
+
 const hasLetter = (unit: Token): boolean => /\p{L}/u.test(unit.text);
 
 /**
@@ -73,7 +79,8 @@ const hasLetter = (unit: Token): boolean => /\p{L}/u.test(unit.text);
  */
 function mendLetters(tokens: readonly Token[], at: RowAt, seams: RowSeams, tally: Tally): Token[] {
 	const counts = [at.notes, at.ext.notes].flatMap((list) => [list, withoutSlurs(list)]).map((list) => freeNoteXs(list).length);
-	const whole = mendVowelless(joinSpacedLetters(tokens, seams.isWord), seams.isWord);
+	const sung = tokens.filter((t) => !(LONE_OLD_LETTER.test(t.text.trim()) && (t.x0 + t.x1) / 2 < firstSung(at)));
+	const whole = mendVowelless(joinSpacedLetters(sung, seams.isWord), seams.isWord);
 	const pieces = mendPieces(hyphensAsStops(stopInsideWord(whole, seams.isWord)), seams.isWord, !at.oldPage);
 	const apart = mendCloseSet(pieces.tokens, seams.isWord, at.oldPage);
 	const letters = repairMisreadVowels(apart.tokens, counts, seams.isWord);
@@ -137,12 +144,12 @@ export function seatRow(tokens: readonly Token[], boxes: VowelBoxCounts, at: Row
 		dashes,
 	});
 	// A scrap of the clef or the brace, left of all the notes, is no letter of the word that comes over from the system before («кра-», «я»).
-	const firstSung = Math.min(...at.notes.map((n) => n.x)) - BEFORE_THE_NOTES * at.staffSpace;
+	const from = firstSung(at);
 	const apart = refused
 		.map((r) => all[r.index])
 		.filter(hasLetter)
 		.map((u) => (u.x0 + u.x1) / 2)
-		.filter((x) => x > firstSung)
+		.filter((x) => x > from)
 		.map((x) => placed.filter((p) => p.kind === 'syllable' && p.x > x).sort((a, b) => a.x - b.x)[0])
 		.filter((p): p is Seat => p !== undefined);
 	const longest = (LONG_HYPHEN * DEFAULT_INK_HEIGHT) / at.scale;
