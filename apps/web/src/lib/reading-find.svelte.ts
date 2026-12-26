@@ -130,7 +130,7 @@ const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 /* ── The index, built once per language ───────────────── */
 
-type Loader = () => Promise<{ default: Component<{ language: Language }> }>;
+type Loader = () => Promise<{ default: Component<{ language: Language; whole: boolean }> }>;
 const LOADERS: Record<ReadingDoc, Loader> = {
 	guide: () => import('./components/Reading/GuideContent.svelte') as never,
 	learn: () => import('./components/Reading/LearnContent.svelte') as never,
@@ -141,7 +141,7 @@ const built = new Map<Language, Promise<FindUnit[]>>();
 async function readDocument(doc: ReadingDoc, language: Language): Promise<FindUnit[]> {
 	const { default: Content } = await LOADERS[doc]();
 	const host = document.createElement('div');
-	const app = mount(Content, { target: host, props: { language } });
+	const app = mount(Content, { target: host, props: { language, whole: true } });
 	flushSync();
 	try {
 		return readUnits(host, doc);

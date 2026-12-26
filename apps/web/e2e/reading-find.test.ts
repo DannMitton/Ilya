@@ -41,3 +41,15 @@ test('desk: one Cyrillic letter is enough, and accents are ignored', async ({ pa
 	await field.fill('щ');
 	await expect(page.locator('.drawer-body .find-count')).toBeVisible();
 });
+
+test('desk: after a search in LEARN, its lessons are still there and Back still returns to the opening', async ({ page }) => {
+	await page.goto('/');
+	await page.locator('#tab-learn').click();
+	await page.locator('.drawer-body .reading-find input').fill('щ');
+	await expect(page.locator('.drawer-body .find-count')).toBeVisible();
+	await expect(page.locator('.reading-inner [data-screen^="learn-"]')).toHaveCount(13);
+	await page.locator('a.learn-card').first().click();
+	await expect(page.locator('section[data-screen="learn-unit-1"]')).toBeVisible();
+	await page.goBack();
+	await expect(page.locator('section[data-screen="learn-title"]')).toBeVisible();
+});

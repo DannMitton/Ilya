@@ -8,14 +8,14 @@
 
 	interface Props {
 		language: Language;
-		onready?: () => void;
+		onready?: () => void; whole?: boolean; // `whole`: Find's own copy, read once and never shown
 	}
 
-	let { language, onready }: Props = $props();
+	let { language, onready, whole = false }: Props = $props();
 
 	/* Each section is one screen. A link opens its screen and writes the address, so Back and Forward move between screens. */
 	onMount(() => {
-		onready?.();
+		if (whole) return; onready?.();
 		return onReadingPopstate('learn', (id) => scrollToAnchor(id));
 	});
 
@@ -53,7 +53,7 @@
 						</ol>
 						</section>
 
-						{#if screensBehind('learn')}<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
+						{#if whole || screensBehind('learn')}<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
 						<div class="chapter-band band-learn">
 							<h2 id="learn-about">À propos de ce module</h2>
@@ -2086,7 +2086,7 @@
 						</ol>
 						</section>
 
-						{#if screensBehind('learn')}<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
+						{#if whole || screensBehind('learn')}<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						<div class="chapter-band band-learn">
 							<h2 id="learn-about">About This Module</h2>

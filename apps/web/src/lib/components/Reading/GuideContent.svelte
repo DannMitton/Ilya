@@ -13,14 +13,14 @@
 
 	interface Props {
 		language: Language;
-		onready?: () => void;
+		onready?: () => void; whole?: boolean; // `whole`: Find's own copy, read once and never shown
 	}
 
-	let { language, onready }: Props = $props();
+	let { language, onready, whole = false }: Props = $props();
 
 	/* One screen at a time; the browser's Back and Forward move between screens. */
 	onMount(() => {
-		onready?.();
+		if (whole) return; onready?.();
 		return onReadingPopstate('guide', (id) => scrollToAnchor(currentGuideAnchor(id)));
 	});
 
@@ -64,7 +64,7 @@
 						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" /><p class="home-pointer">Ouvrez <strong>LES COMMANDES</strong>, au bas de l’écran, pour la table des matières complète : Référence, Votre vie privée, Licences et plus encore.</p>
 						</section>
 
-						{#if screensBehind('guide')}<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
+						{#if whole || screensBehind('guide')}<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 7 ÉTAPES</p>
@@ -824,7 +824,7 @@
 						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" /><p class="home-pointer">Open <strong>CONTROLS</strong> at the bottom of the screen for the full contents: Reference, Your privacy, Licences, and more.</p>
 						</section>
 
-						{#if screensBehind('guide')}<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
+						{#if whole || screensBehind('guide')}<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">QUICKSTART · 7 STEPS</p>
