@@ -75,8 +75,8 @@
 	.loupe-place-row {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
-		margin-top: 8px;
+		gap: var(--space-8);
+		margin-top: var(--space-8);
 	}
 	.loupe-place-pill {
 		border: 1px solid rgba(var(--ink-secondary-rgb), 0.35);
@@ -86,7 +86,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		line-height: 1;
-		padding: 7px 12px;
+		padding: var(--space-8) var(--space-12);
 		cursor: pointer;
 	}
 	.loupe-place-pill[aria-expanded='true'] {
@@ -112,7 +112,7 @@
 	@media (pointer: coarse) {
 		.loupe-place-pill {
 			min-height: 44px;
-			padding: 0 16px;
+			padding: 0 var(--space-16);
 		}
 	}
 	@media print {

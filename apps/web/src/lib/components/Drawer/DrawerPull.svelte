@@ -42,7 +42,7 @@
 		height: var(--pull-height);
 		align-items: center;
 		justify-content: center;
-		gap: 8px;
+		gap: var(--space-8);
 		margin: 0;
 		padding: 0;
 		background: var(--drawer-bg);

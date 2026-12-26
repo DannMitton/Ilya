@@ -575,20 +575,20 @@
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: var(--space-4);
 		color: var(--ink-primary);
 	}
 
 	/* The panel adds only its place in the scroll. Lavender, because this is a music station (Dann 2026-08-28). */
 	.surface.panel {
 		border-top: 2px solid var(--lavender);
-		padding-top: 6px;
+		padding-top: var(--space-4);
 	}
 
 	.stepper-row {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: var(--space-8);
 	}
 
 	.readout {
@@ -632,7 +632,7 @@
 	}
 
 	.station-label {
-		margin: 8px 0 4px;
+		margin: var(--space-8) 0 var(--space-4);
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
@@ -655,7 +655,7 @@
 	.cells {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px;
+		gap: var(--space-4);
 	}
 
 	/* The pitch grid: three columns by distance and two rows by direction, so the six cells line up as a table (Dann 2026-09-17). `1fr` keeps the columns
@@ -663,7 +663,7 @@
 	.pitch-grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 4px;
+		gap: var(--space-4);
 	}
 
 	/* A VERB SITS IN A BOX. 44 px is a floor and not a target: a cell grows
@@ -681,7 +681,7 @@
 		flex: 1 1 auto;
 		min-width: 44px;
 		min-height: 44px;
-		padding: 6px 8px;
+		padding: var(--space-4) var(--space-8);
 		border: 1px solid var(--stone-300);
 		border-radius: 999px;
 		background: var(--paper-light);
@@ -729,12 +729,12 @@
 	.lyric-row {
 		display: flex;
 		align-items: center;
-		gap: 4px;
+		gap: var(--space-4);
 	}
 
 	/* The same 4 px that stands between the cells, so the lyric rows keep the rhythm of the rows above them. */
 	.lyric-row + .lyric-row {
-		margin-top: 4px;
+		margin-top: var(--space-4);
 	}
 
 	.lyric-label {
@@ -754,7 +754,7 @@
 		align-items: center;
 		justify-content: center;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: var(--space-8);
 	}
 
 	/* IDLE, NOT HIDDEN. Where the run the count names does not fit, the row
@@ -817,7 +817,7 @@
 	.back {
 		min-width: 44px;
 		min-height: 44px;
-		margin: -6px -4px -6px -6px; /* the label's line stays where a 32 px button had it */
+		margin: -6px -4px -6px -6px; /* space: the label's line stays where a 32 px button had it */
 		padding: 0;
 		border: none;
 		background: none;

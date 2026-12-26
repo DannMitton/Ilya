@@ -1564,8 +1564,8 @@
 	}
 
 	.about-website {
-		margin-top: 0.5rem;
-		margin-bottom: 1.5rem;
+		margin-top: var(--space-8);
+		margin-bottom: var(--space-24);
 	}
 
 	.about-website a {
@@ -1584,7 +1584,7 @@
 		font-size: var(--text-3);
 		line-height: 1.75;
 		color: var(--ink-primary);
-		margin: 0 0 1.25rem 0;
+		margin: 0 0 var(--space-20) 0;
 	}
 	/* Written with .main-content so it outranks the GUIDE's h4 landmark size in +page.svelte; the title keeps the
 	   GUIDE's heading colour, at the paragraph's size and in its bold. */
@@ -1604,17 +1604,17 @@
 		font-style: normal;
 	}
 	:global(.reading-inner .qs-leave) {
-		margin-bottom: 0.25rem;
+		margin-bottom: var(--space-4);
 	}
 	/* Start here's map of names: each name beside what lives there. */
 	:global(.reading-inner dl.guide-map) {
 		display: grid;
 		grid-template-columns: max-content 1fr;
-		gap: 0.5rem 1.25rem;
+		gap: var(--space-8) var(--space-20);
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.6;
-		margin: 0 0 1.5rem 0;
+		margin: 0 0 var(--space-24) 0;
 	}
 	:global(.reading-inner dl.guide-map dt) {
 		font-weight: 600;

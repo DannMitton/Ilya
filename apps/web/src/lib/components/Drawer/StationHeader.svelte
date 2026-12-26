@@ -97,10 +97,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
+		gap: var(--space-12);
 		width: 100%;
 		min-height: 40px;
-		padding: 8px 0;
+		padding: var(--space-8) 0;
 		background: none;
 		border: none;
 		font: inherit;

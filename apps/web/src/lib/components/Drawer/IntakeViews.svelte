@@ -334,7 +334,7 @@
 		/* The 44px floor (`PRODUCT.md`) is met by the members' hit areas
 		   below, not by the drawn pair, so the row holds the room they need. */
 		min-height: 24px;
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-8);
 	}
 
 	@media (pointer: coarse) {
@@ -351,8 +351,8 @@
 	.views-lines {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
-		margin-bottom: 0.5rem;
+		gap: var(--space-2);
+		margin-bottom: var(--space-8);
 	}
 
 	.views-line {
@@ -387,7 +387,7 @@
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.5;
-		padding: 0.5rem 0.5rem;
+		padding: var(--space-8) var(--space-8);
 		border: 1px solid var(--sage);
 		border-radius: 6px;
 		box-sizing: border-box;
@@ -416,13 +416,13 @@
 		pointer-events: none;
 		color: var(--ink-primary);
 		border-color: transparent;
-		padding-right: calc(0.6rem + var(--bar, 0px));
+		padding-right: calc(var(--space-8) + var(--bar, 0px));
 		/* The textarea paints the field's border; the layer's own is invisible
 		   but still takes its 1px, so the two content boxes agree. */
 	}
 
 	.layer.beside-camera {
-		padding-right: calc(50px - 12px + var(--bar, 0px));
+		padding-right: calc(var(--space-40) + var(--bar, 0px));
 	}
 
 	.layer .differs {
@@ -548,7 +548,7 @@
 	/* Typed lines wrap short of the camera's glyph rather than run under it:
 	   its box ends 50px inside the frame, the field begins 12px in. */
 	.text-input.beside-camera {
-		padding-right: calc(50px - 12px);
+		padding-right: var(--space-40);
 	}
 
 	/* THE CAMERA'S ANCHOR. `IntakeCamera` is `position: absolute` at 6px in

@@ -49,7 +49,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.25rem 0.5rem;
+		gap: var(--space-4) var(--space-8);
 		font-family: var(--font-serif);
 		font-style: italic;
 		font-size: var(--text-3);
@@ -76,7 +76,7 @@
 	.octave-tap {
 		appearance: none;
 		margin: 0;
-		padding: 0.125rem 0.125rem;
+		padding: var(--space-2) var(--space-2);
 		border: 0;
 		background: none;
 		font: inherit;

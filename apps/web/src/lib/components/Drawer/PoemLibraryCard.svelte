@@ -122,7 +122,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
-		margin-bottom: 4px;
+		margin-bottom: var(--space-4);
 	}
 
 	.name {
@@ -144,7 +144,7 @@
 		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
-		margin-bottom: 4px;
+		margin-bottom: var(--space-4);
 	}
 
 	.small {
@@ -162,8 +162,8 @@
 	.removed {
 		display: flex;
 		align-items: center;
-		gap: 4px;
-		margin: 0 0 8px;
+		gap: var(--space-4);
+		margin: 0 0 var(--space-8);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
@@ -171,7 +171,7 @@
 
 	.undo {
 		min-height: 32px;
-		padding: 0 8px;
+		padding: 0 var(--space-8);
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);

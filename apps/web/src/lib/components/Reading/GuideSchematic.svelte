@@ -66,7 +66,7 @@
 
 <style>
 	.hiw-figure {
-		margin: 1.5rem 0 1rem;
+		margin: var(--space-24) 0 var(--space-16);
 	}
 	/* A phone gets its own, narrower drawing of the same parts. */
 	.hiw-narrow {
@@ -89,33 +89,33 @@
 	.hiw-key {
 		display: grid;
 		grid-template-columns: max-content minmax(12rem, 1fr);
-		column-gap: 1.75rem;
+		column-gap: var(--space-24);
 		align-items: start;
 		/* lines up with the drawing's beige panel, which sits 20/960 in from each side */
-		margin: 0 2.0833% 2rem;
+		margin: 0 2.0833% 2rem; /* space: the drawing's panel, 20 of 960 */
 		font-size: var(--text-2);
 		line-height: 1.4;
 	}
 	.hiw-key ul {
 		list-style: none;
 		padding: 0;
-		margin: 0 0 1rem;
+		margin: 0 0 var(--space-16);
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 0.5rem;
+		gap: var(--space-8);
 	}
 	@media (max-width: 40rem) {
 		.hiw-key {
 			grid-template-columns: 1fr;
 			/* the phone drawing's panel sits 12/520 in */
-			margin: 0 2.3077% 2rem;
+			margin: 0 2.3077% 2rem; /* space: the phone drawing's panel, 12 of 520 */
 		}
 	}
 	/* Swatches sit level with each entry's first line, so a long entry reads top-justified. */
 	.hiw-key li {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		margin: 0;
 	}
 	.hiw-key svg {

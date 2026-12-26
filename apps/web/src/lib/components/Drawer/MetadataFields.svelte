@@ -125,13 +125,13 @@
 
 <style>
 	.metadata-body {
-		padding-bottom: 12px;
+		padding-bottom: var(--space-12);
 	}
 
 	.meta-fields {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--space-4);
 	}
 
 	.meta-field-wrap {
@@ -164,7 +164,7 @@
 		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-4) var(--space-8);
 		box-sizing: border-box;
 	}
 
@@ -175,7 +175,7 @@
 	.meta-reset-row {
 		display: flex;
 		justify-content: flex-end;
-		margin-top: 0.25rem;
+		margin-top: var(--space-4);
 	}
 
 	/* The quiet button, with no edge. */

@@ -140,18 +140,18 @@
 	   height is now the footer's height, `onheightchange` reports it, and the
 	   page reserves it. */
 	.provenance-legend {
-		margin-bottom: 8px;
+		margin-bottom: var(--space-8);
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: flex-end;
-		gap: 4px 12px;
+		gap: var(--space-4) var(--space-12);
 	}
 
 	/* A page's own notes above the line: the broad note's type (sans, 9.5 px,
 	   stone, sentence case), so Insights' footnote and method line read as the
 	   notes above Text's and MELODY's line do. */
 	.apparatus {
-		margin-bottom: 8px;
+		margin-bottom: var(--space-8);
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		line-height: 1.45;
@@ -162,7 +162,7 @@
 
 	.footer-hairline {
 		border-top: 0.5px solid var(--footer-accent);
-		margin-bottom: 8px;
+		margin-bottom: var(--space-8);
 	}
 
 	/* ── Two-column footer: invisible table layout ────────── */
@@ -171,7 +171,7 @@
 		display: grid;
 		grid-template-columns: 1fr auto;
 		align-items: stretch;
-		gap: 0 32px;
+		gap: 0 var(--space-32);
 	}
 
 	/* Column 1: Attribution + URL, fully justified */
@@ -245,7 +245,7 @@
 	   readability, left-aligned to the content margin. */
 	.broad-legend,
 	.richter-credit {
-		margin: 0 0 8px 0;
+		margin: 0 0 var(--space-8) 0;
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		line-height: 1.4;

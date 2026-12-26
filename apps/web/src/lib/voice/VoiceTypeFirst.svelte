@@ -48,7 +48,7 @@
 		max-width: 22rem;
 	}
 	.intake-hint {
-		margin-bottom: 0.25rem;
+		margin-bottom: var(--space-4);
 	}
 	/* The choice comes first, then Begin, on every screen (Dann 2026-12-14). */
 	.vt-choices {
@@ -56,6 +56,6 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		grid-template-rows: repeat(5, auto);
 		grid-auto-flow: column; /* reads down, in `TIER1`'s order */
-		gap: 0.25rem 1rem;
+		gap: var(--space-4) var(--space-16);
 	}
 </style>

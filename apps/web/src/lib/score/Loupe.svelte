@@ -274,7 +274,7 @@
 		z-index: 9100;
 		touch-action: none;
 		box-sizing: border-box;
-		padding: 0 10px 12px;
+		padding: 0 10px 12px; /* space: counted in loupe-engraver.ts and CARD_SIDES: the music is fitted to what is left */
 		border: 1.4px solid var(--ink-secondary);
 		border-radius: var(--float-radius);
 		background: var(--paper-light);
@@ -296,7 +296,7 @@
 	}
 	/* A phone's card at the bottom of the screen: the panel opens above the header and the music (Dann 2026-11-01). */
 	.loupe.up { display: flex; flex-direction: column-reverse; }
-	.loupe.up .loupe-panel { padding-top: 10px; }
+	.loupe.up .loupe-panel { padding-top: var(--space-8); }
 	.loupe.up :global(.loupe-header) { border-radius: 0; }
 	@media (prefers-reduced-motion: reduce) {
 		.loupe,
@@ -307,7 +307,7 @@
 	}
 	/* Two lines, a heading and its subtitle: where the Loupe is, and what is taken. */
 	.loupe-tag {
-		margin: 0 0 1px;
+		margin: 0;
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
@@ -315,14 +315,14 @@
 		color: var(--ink-tertiary);
 	}
 	.loupe-note {
-		margin: 0 0 6px;
+		margin: 0 0 var(--space-4);
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 400;
 		color: var(--ink-tertiary);
 	}
 	.loupe-rule {
-		margin: 10px 0 8px;
+		margin: var(--space-8) 0;
 		height: 1px;
 		background: rgba(var(--ink-secondary-rgb), 0.25);
 	}

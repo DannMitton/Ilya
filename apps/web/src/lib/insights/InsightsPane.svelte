@@ -342,10 +342,10 @@
 
 	// ── Measuring, then pages ──────────────────────────────────────────
 	/* The text column is the page's width less its margins; a squircle's
-	   blocks sit inside its 1 px border and 26 px padding. */
+	   blocks sit inside its 1 px border and 24 px padding. */
 	const COLUMN = $derived(dims.width - firstFrame.left - firstFrame.right);
-	const INSIDE = $derived(COLUMN - 2 * 27);
-	const GEOMETRY = { gap: 16, inner: 12, pad: 17, openPad: 5 };
+	const INSIDE = $derived(COLUMN - 2 * 25);
+	const GEOMETRY = { gap: 16, inner: 12, pad: 17, openPad: 4 };
 	const widthOf = (b: PlacedBlock) => (b.group === 'free' ? COLUMN : INSIDE);
 
 	let measureEls = $state<Array<HTMLElement | null>>([]);
@@ -560,8 +560,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 2rem;
-		padding-bottom: 2rem;
+		gap: var(--space-32);
+		padding-bottom: var(--space-32);
 	}
 
 	.paper-page {
@@ -576,7 +576,7 @@
 		position: absolute;
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
+		gap: 16px; /* space: counted in GEOMETRY */
 	}
 
 	/* ── The squircle ─────────────────────────────────────────
@@ -586,24 +586,24 @@
 		box-sizing: border-box;
 		border: 1px solid var(--rose);
 		border-radius: 12px;
-		padding: 16px 26px;
+		padding: 16px 24px; /* space: counted in GEOMETRY */
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: 12px; /* space: counted in GEOMETRY */
 	}
 
 	.squircle.open-top {
 		border-top: none;
 		border-top-left-radius: 0;
 		border-top-right-radius: 0;
-		padding-top: 5px;
+		padding-top: 4px; /* space: counted in GEOMETRY */
 	}
 
 	.squircle.open-bottom {
 		border-bottom: none;
 		border-bottom-left-radius: 0;
 		border-bottom-right-radius: 0;
-		padding-bottom: 5px;
+		padding-bottom: 4px; /* space: counted in GEOMETRY */
 	}
 
 	.part {

@@ -219,7 +219,7 @@
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--space-4);
 	}
 
 	.block p {
@@ -230,7 +230,7 @@
 		font-size: var(--text-3);
 		line-height: 1.5;
 		color: var(--rose-ink);
-		margin-bottom: 2px !important;
+		margin-bottom: var(--space-2) !important;
 	}
 
 	.frame {
@@ -250,7 +250,7 @@
 		color: var(--ink-primary);
 	}
 	.forward {
-		margin-top: 4px !important;
+		margin-top: var(--space-4) !important;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 700;
@@ -259,7 +259,7 @@
 	}
 
 	.teacher {
-		margin-top: 4px !important;
+		margin-top: var(--space-4) !important;
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
@@ -273,14 +273,14 @@
 		line-height: 1.45;
 		font-style: italic;
 		color: var(--ink-secondary);
-		margin-bottom: 4px !important;
+		margin-bottom: var(--space-4) !important;
 	}
 
 	.reasons {
 		display: grid;
 		grid-template-columns: 150px 1fr;
-		column-gap: 16px;
-		margin-top: 0.75rem;
+		column-gap: var(--space-16);
+		margin-top: var(--space-12);
 	}
 
 	/* On a narrow page each reason's label stands over its lines. */
@@ -294,7 +294,7 @@
 	}
 
 	.reason-label {
-		padding: 0.5rem 0 0.5rem;
+		padding: var(--space-8) 0 var(--space-8);
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
@@ -304,11 +304,11 @@
 	}
 
 	.reason-lines {
-		padding: 0.5rem 0;
+		padding: var(--space-8) 0;
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--space-4);
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.45;
@@ -326,7 +326,7 @@
 	.comment {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--space-2);
 	}
 
 	.remainder,
@@ -378,7 +378,7 @@
 	.tempo-link {
 		appearance: none;
 		margin: 0;
-		padding: 0.125rem 0.125rem;
+		padding: var(--space-2) var(--space-2);
 		border: 0;
 		background: none;
 		font: inherit;
@@ -401,10 +401,10 @@
 	/* ── The cycle dose bar: under, within, above, low to high (Dann 03:42) ── */
 	.stack {
 		display: flex;
-		gap: 1px;
+		gap: 1px; /* space: a hairline between two parts of one bar */
 		height: 10px;
 		width: 100%;
-		margin-top: 0.5rem;
+		margin-top: var(--space-8);
 	}
 
 	.under {
@@ -442,9 +442,9 @@
 
 	.comment.on-placeholder {
 		border-left: 1.5px dashed var(--rose-ink);
-		padding-left: 9px;
+		padding-left: 9px; /* space: with the 1 px marker, 10 px */
 		/* The marker hangs in the squircle's padding (measured: the 1.5px border draws as 1px, so 1 + 9 = 10 px) so the comment's text starts where every other block's does, at 123. */
-		margin-left: -10px;
+		margin-left: -10px; /* space: hangs the marker in the squircle's padding */
 	}
 
 	.placeholder-note {
@@ -457,8 +457,8 @@
 	.legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px 1rem;
-		margin: 0.5rem 0 0;
+		gap: var(--space-4) var(--space-16);
+		margin: var(--space-8) 0 0;
 		padding: 0;
 		list-style: none;
 		font-family: var(--font-sans);
@@ -469,7 +469,7 @@
 	.legend li {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-8);
 	}
 
 	.swatch {
@@ -483,8 +483,8 @@
 	.ring {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		margin: 4px 0;
+		gap: var(--space-16);
+		margin: var(--space-4) 0;
 	}
 
 	.ring svg {
@@ -515,8 +515,8 @@
 	.vowel-rows {
 		display: grid;
 		grid-template-columns: 30px 300px 1fr;
-		column-gap: 12px;
-		row-gap: 0.25rem;
+		column-gap: var(--space-12);
+		row-gap: var(--space-4);
 		align-items: center;
 		font-family: var(--font-sans);
 	}
@@ -552,12 +552,12 @@
 	}
 
 	.reading-topic {
-		padding-left: 1rem;
+		padding-left: var(--space-16);
 	}
 
 	.withheld {
-		margin: 4px 0 0;
-		padding-left: 1rem;
+		margin: var(--space-4) 0 0;
+		padding-left: var(--space-16);
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 	}
@@ -571,8 +571,8 @@
 	}
 
 	.try-key {
-		margin-left: 8px;
-		padding: 1px 0.75rem;
+		margin-left: var(--space-8);
+		padding: var(--space-2) var(--space-12);
 		border: 1px solid var(--ink-primary);
 		border-radius: 999px;
 		background: transparent;
@@ -585,7 +585,7 @@
 	.notes-links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 1rem;
+		gap: var(--space-4) var(--space-16);
 	}
 	.notes-links .offer-link {
 		font: inherit;
@@ -647,7 +647,7 @@
 		background: var(--rose);
 		border: none;
 		border-radius: 999px;
-		padding: 0.5rem 1rem;
+		padding: var(--space-8) var(--space-16);
 		cursor: pointer;
 		position: relative;
 	}

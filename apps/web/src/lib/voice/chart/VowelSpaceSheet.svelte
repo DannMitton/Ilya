@@ -181,7 +181,7 @@
 	.vowel-sheet {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--space-12);
 		width: 100%;
 		box-sizing: border-box;
 		text-align: left;
@@ -201,12 +201,12 @@
 		line-height: 1.2;
 	}
 	.sheet-sub {
-		margin: 0.15rem 0 0;
+		margin: var(--space-2) 0 0;
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 	.sheet-voice {
-		margin: 0.15rem 0 0;
+		margin: var(--space-2) 0 0;
 		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--rose-ink);
@@ -215,8 +215,8 @@
 		display: grid;
 		grid-template-columns: auto 1fr;
 		grid-template-rows: auto 1fr;
-		column-gap: 0.35rem;
-		row-gap: 0.2rem;
+		column-gap: var(--space-4);
+		row-gap: var(--space-4);
 	}
 	.axis-top {
 		grid-column: 2;
@@ -232,7 +232,7 @@
 		grid-row: 2;
 		display: flex;
 		flex-direction: row-reverse;
-		gap: 0.4rem;
+		gap: var(--space-8);
 		align-items: center;
 		justify-content: flex-end;
 		writing-mode: vertical-rl;
@@ -264,19 +264,19 @@
 		padding: 0;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 0.35rem 1.25rem;
+		gap: var(--space-4) var(--space-20);
 		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary);
 	}
 	.legend li {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		align-items: flex-start;
 	}
 	.legend svg {
 		flex: none;
-		margin-top: 0.1rem;
+		margin-top: var(--space-2);
 	}
 	/* The noZones entry has no swatch; this keeps its words in line with the entries that do. */
 	.swatch-space {
@@ -312,12 +312,12 @@
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		font-weight: 600;
-		padding-bottom: 0.25rem;
+		padding-bottom: var(--space-4);
 	}
 	.readings th,
 	.readings td {
 		text-align: left;
-		padding: 0.18rem 0.5rem 0.18rem 0;
+		padding: var(--space-4) var(--space-8) var(--space-4) 0;
 		border-bottom: 1px solid var(--stone-300);
 		font-weight: 400;
 	}
@@ -367,7 +367,7 @@
 			white-space: normal;
 		}
 		.vowel-sheet:not(.for-print) {
-			gap: 0.55rem;
+			gap: var(--space-8);
 		}
 		/* One column on a phone. Two columns of 151 px at 390 px ran the first item 228 px tall
 		   beside a neighbour of 70 (measured). Scoped as the rule above is, so the printed legend is never reached. */
@@ -376,7 +376,7 @@
 		}
 		.readings th,
 		.readings td {
-			padding: 0.12rem 0.3rem 0.12rem 0;
+			padding: var(--space-2) var(--space-4) var(--space-2) 0;
 		}
 		.note {
 			margin-left: 0.2em;
@@ -391,7 +391,7 @@
 	.row-info {
 		background: none;
 		border: none;
-		padding: 0 0.25rem;
+		padding: 0 var(--space-4);
 		font: inherit;
 		font-size: var(--text-2);
 		line-height: 1;
@@ -438,8 +438,8 @@
 	   its own half-inch margin, prints white, and keeps its colours on paper. Nothing interactive is drawn (`forPrint`). */
 	.vowel-sheet.for-print {
 		width: var(--sheet-width, 8.5in);
-		padding: 0.35in 0.5in;
-		gap: 0.35rem;
+		padding: 0.35in 0.5in; /* space: the printed sheet's own margins */
+		gap: var(--space-4);
 		background: #ffffff;
 		print-color-adjust: exact;
 		-webkit-print-color-adjust: exact;
@@ -454,8 +454,8 @@
 	}
 	.vowel-sheet.for-print .readings th,
 	.vowel-sheet.for-print .readings td {
-		padding-top: 0.08rem;
-		padding-bottom: 0.08rem;
+		padding-top: var(--space-2);
+		padding-bottom: var(--space-2);
 	}
 	/* On paper the marks sit on the row's own line, beside the name: the page is wide, and the sheet must stay one page (measured with ten rows and three marks). */
 	.vowel-sheet.for-print .row-mark-word {
@@ -464,7 +464,7 @@
 	}
 	.vowel-sheet.for-print .legend {
 		font-size: var(--text-1);
-		gap: 0.2rem 1rem;
+		gap: var(--space-4) var(--space-16);
 	}
 	.vowel-sheet.for-print .provenance {
 		font-size: var(--text-1);

@@ -43,7 +43,7 @@
 		max-width: 816px;
 		margin: 0 auto;
 		--sheet-pad-x: 0px;
-		padding: 2rem var(--sheet-pad-x) 3rem;
+		padding: var(--space-32) var(--sheet-pad-x) var(--space-48);
 		background: none;
 		min-height: 400px;
 		flex-shrink: 0;
@@ -62,7 +62,7 @@
 		position: absolute !important;
 		width: 1px;
 		height: 1px;
-		margin: -1px;
+		margin: -1px; /* space: the hidden-text pattern */
 		padding: 0;
 		overflow: hidden;
 		clip-path: inset(50%);
@@ -78,7 +78,7 @@
 		font-weight: 600;
 		color: var(--ink-primary);
 		line-height: 1.3;
-		margin: 0 0 1.5rem 0;
+		margin: 0 0 var(--space-24) 0;
 	}
 
 	.reading-inner :global(h2) {
@@ -87,7 +87,7 @@
 		font-weight: 600;
 		color: var(--ink-primary);
 		line-height: 1.35;
-		margin: 2rem 0 1rem 0;
+		margin: var(--space-32) 0 var(--space-16) 0;
 	}
 
 	.reading-inner :global(h3) {
@@ -97,8 +97,8 @@
 		color: var(--ink-primary);
 		line-height: 1.35;
 		border-top: 1px solid var(--hairline);
-		margin: 3.5rem 0 1.25rem 0;
-		padding-top: 1.25rem;
+		margin: var(--space-48) 0 var(--space-20) 0;
+		padding-top: var(--space-20);
 	}
 
 	.reading-inner :global(h4) {
@@ -107,7 +107,7 @@
 		font-weight: 600;
 		color: var(--ink-primary);
 		line-height: 1.4;
-		margin: 2rem 0 0.75rem 0;
+		margin: var(--space-32) 0 var(--space-12) 0;
 	}
 
 	/* ── A screen's way back ─────────────────────────────── */
@@ -119,12 +119,12 @@
 		font-weight: 700;
 		letter-spacing: 0.04em;
 		text-decoration: none;
-		margin: 0 0 1.25rem 0;
-		padding: 0.25rem 0;
+		margin: 0 0 var(--space-20) 0;
+		padding: var(--space-4) 0;
 	}
 
 	.reading-inner :global(a.screen-back:last-child) {
-		margin: 2.5rem 0 0 0;
+		margin: var(--space-40) 0 0 0;
 	}
 
 	.reading-inner :global(a.screen-back:hover) {
@@ -145,8 +145,8 @@
 	   in LEARN, with ink on it. The GUIDE's opening block is the one deep block (`.band-jewel`), with cream on it.
 	   LEARN's opening (`.band-open`) has no field at all: its deck is the first line on the page. */
 	.reading-paper .reading-inner :global(.chapter-band) {
-		margin: 0 0 2rem 0;
-		padding: 2rem 32px 28px 32px;
+		margin: 0 0 var(--space-32) 0;
+		padding: var(--space-32);
 		border-radius: 12px;
 		background: var(--cobalt-pale);
 		color: var(--ink-primary);
@@ -188,7 +188,7 @@
 		line-height: 1.4;
 		letter-spacing: 0.14em;
 		color: var(--cobalt-ink);
-		margin: 0 0 0.5rem 0;
+		margin: 0 0 var(--space-8) 0;
 	}
 
 	.reading-paper .reading-inner :global(.band-learn .band-kicker) {
@@ -202,13 +202,13 @@
 		font-weight: 400;
 		line-height: 1.55;
 		color: var(--ink-primary);
-		margin: 0.75rem 0 0 0;
+		margin: var(--space-12) 0 0 0;
 		max-width: 40em;
 	}
 
 	.reading-paper .reading-inner :global(.chapter-band.band-jewel) {
 		background: var(--cobalt-jewel);
-		padding: 36px 40px;
+		padding: var(--space-32) var(--space-40);
 	}
 
 	.reading-paper .reading-inner :global(.chapter-band.band-jewel .band-deck) {
@@ -221,7 +221,7 @@
 	.reading-paper .reading-inner :global(.chapter-band.band-open) {
 		background: none;
 		padding: 0;
-		margin-bottom: 2.25rem;
+		margin-bottom: var(--space-32);
 	}
 
 	.reading-paper .reading-inner :global(.chapter-band.band-open .band-deck) {
@@ -281,7 +281,7 @@
 		font-size: var(--text-3);
 		color: var(--ink-primary);
 		line-height: 1.75;
-		margin: 0 0 1.25rem 0;
+		margin: 0 0 var(--space-20) 0;
 	}
 
 	/* ── Inline elements ──────────────────────────────────── */
@@ -308,8 +308,8 @@
 	/* ── Block quotations (Grayson citations) ─────────────── */
 
 	.reading-inner :global(blockquote) {
-		margin: 1.5rem 0;
-		padding: 1rem 1.25rem;
+		margin: var(--space-24) 0;
+		padding: var(--space-16) var(--space-20);
 		border-left: 3px solid var(--ochre);
 		background: color-mix(in srgb, var(--ochre) 6%, transparent);
 		border-radius: 0 12px 12px 0;
@@ -317,7 +317,7 @@
 
 	.reading-inner :global(blockquote p) {
 		font-size: var(--text-3);
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-8);
 	}
 
 	.reading-inner :global(blockquote p:last-child) {
@@ -332,12 +332,12 @@
 		font-size: var(--text-3);
 		color: var(--ink-primary);
 		line-height: 1.75;
-		margin: 0 0 1.25rem 0;
-		padding-left: 1.5rem;
+		margin: 0 0 var(--space-20) 0;
+		padding-left: var(--space-24);
 	}
 
 	.reading-inner :global(li) {
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-8);
 	}
 
 	/* ── Links ─────────────────────────────────────────────── */
@@ -364,7 +364,7 @@
 	.reading-inner :global(hr) {
 		border: none;
 		border-top: 1px solid var(--stone-300);
-		margin: 2rem 0;
+		margin: var(--space-32) 0;
 	}
 
 	/* ── Images ────────────────────────────────────────────── */
@@ -373,11 +373,11 @@
 		max-width: 100%;
 		height: auto;
 		border-radius: 0;
-		margin: 1.5rem 0;
+		margin: var(--space-24) 0;
 	}
 
 	.reading-inner :global(figure) {
-		margin: 1.5rem 0;
+		margin: var(--space-24) 0;
 	}
 
 	.reading-inner :global(figcaption) {
@@ -385,7 +385,7 @@
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		text-align: center;
-		margin-top: 0.5rem;
+		margin-top: var(--space-8);
 	}
 
 	/* ── Tables ────────────────────────────────────────────── */
@@ -396,7 +396,7 @@
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		color: var(--ink-primary);
-		margin: 1.5rem 0;
+		margin: var(--space-24) 0;
 	}
 
 	.reading-inner :global(thead) {
@@ -410,12 +410,12 @@
 		/* No text-transform, so a header pastes as written (and ⟨о⟩ stays lower-case). */
 		color: var(--ink-secondary);
 		text-align: left;
-		padding: 0.5rem 0.75rem;
+		padding: var(--space-8) var(--space-12);
 		white-space: nowrap;
 	}
 
 	.reading-inner :global(td) {
-		padding: 0.5rem 0.75rem;
+		padding: var(--space-8) var(--space-12);
 		border-bottom: 1px solid var(--stone-200);
 		line-height: 1.5;
 		vertical-align: top;
@@ -439,16 +439,16 @@
 
 	@media (max-width: 767px) {
 		.reading-paper {
-			padding-top: 1rem;
-			padding-bottom: 1.5rem;
+			padding-top: var(--space-16);
+			padding-bottom: var(--space-24);
 		}
 
 		.reading-paper .reading-inner :global(.chapter-band) {
-			padding: 1.5rem 20px 20px 20px;
+			padding: var(--space-24) var(--space-20) var(--space-20) var(--space-20);
 		}
 
 		.reading-paper .reading-inner :global(.chapter-band.band-jewel) {
-			padding: 1.5rem 1rem;
+			padding: var(--space-24) var(--space-16);
 		}
 
 		.reading-paper .reading-inner :global(.chapter-band.band-jewel .band-deck),
@@ -477,7 +477,7 @@
 
 		.reading-inner :global(th),
 		.reading-inner :global(td) {
-			padding: 0.25rem 0.5rem;
+			padding: var(--space-4) var(--space-8);
 			font-size: var(--text-2);
 		}
 	}

@@ -101,21 +101,21 @@
 	.lab {
 		max-width: 1100px;
 		margin: 0 auto;
-		padding: 2rem 1.5rem 4rem;
+		padding: var(--space-32) var(--space-24) var(--space-48);
 		font-family: 'Source Serif 4', Georgia, serif;
 		color: var(--ink-primary);
 	}
 
 	.lab h1 {
 		font-size: var(--text-5);
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-8);
 	}
 
 	.lab-note {
 		max-width: 62ch;
 		line-height: 1.55;
 		color: var(--ink-secondary);
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-24);
 	}
 
 	.lab-status,
@@ -130,16 +130,16 @@
 
 	.lab-controls {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		flex-wrap: wrap;
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-24);
 	}
 
 	.lab-chip {
 		border: 1px solid #ddd9d4;
 		background: #f9f7f5;
 		border-radius: 999px;
-		padding: 0.35rem 1rem;
+		padding: var(--space-4) var(--space-16);
 		font: inherit;
 		font-size: var(--text-2);
 		cursor: pointer;
@@ -157,18 +157,18 @@
 	}
 
 	.lab-card {
-		margin-bottom: 2rem;
+		margin-bottom: var(--space-32);
 	}
 
 	.lab-card h2 {
 		font-size: var(--text-4);
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-8);
 	}
 
 	.lab-warnings {
 		font-size: var(--text-2);
 		color: #8a6d3b;
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-8);
 	}
 
 	/* N.133: the renderer paints no ground, and every surface provides its own.

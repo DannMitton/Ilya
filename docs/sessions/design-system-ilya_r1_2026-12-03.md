@@ -82,7 +82,7 @@ Step 1 exists only because Ilya carries sub-10px text, including 7.2px. Nothing 
 
 **The resolution is not to change the paper.** On the page the cream is earned: it is paper, simulated for a print-true document, which is a reason. In the chrome it is inherited, and inheritance is what makes a colour read as a default rather than a decision. **The cream stays on the page and leaves the control surfaces.** This is Dann's own two-register ruling arriving from an unexpected direction, and it is the most visible single change available in the pass.
 
-## Spacing. PROPOSED, not settled
+## Spacing. PROPOSED here; built 2026-12-26 as ten steps, 2 4 8 12 16 20 24 32 40 48 (`app.css`, held by `spacing-scale.test.ts`)
 
 Carbon ships thirteen tokens: 2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96, 160px, built on multiples of two, four, and eight with no fixed ratio. On grouping it says elements placed near each other are seen as related, more space weakens that perceived relationship, space can mark off groups without dividers, and extra space around an element raises its perceived importance. **It gives no token pairs for within a group versus between groups, and neither does any other major system the desk read.** The rule everyone quotes, that space between groups exceeds space within them, is stated nowhere numerically.
 

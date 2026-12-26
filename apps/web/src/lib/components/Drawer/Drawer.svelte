@@ -252,7 +252,7 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
-		padding: var(--drawer-gutter) var(--drawer-gutter) 12px;
+		padding: var(--drawer-gutter) var(--drawer-gutter) var(--space-12);
 	}
 
 	/* The calibration has the drawer. The groups keep their state and give up their box. */
@@ -266,7 +266,7 @@
 		background: var(--drawer-bg);
 		border-radius: 20px; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 		overflow: hidden;
-		padding-bottom: 4px;
+		padding-bottom: var(--space-4);
 	}
 
 	/* A person list open in PIECE hangs past the card, over the next one: clipped, it showed one name of the translators. The band keeps the
@@ -336,7 +336,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
+		gap: var(--space-12);
 		width: 100%;
 		height: 100%;
 		padding: 0 var(--band-inset);
@@ -363,9 +363,9 @@
 	.band-state {
 		display: flex;
 		align-items: baseline;
-		gap: 0.5rem;
-		margin: 0.25rem 0 0;
-		padding: 0 var(--band-inset) 0.25rem;
+		gap: var(--space-8);
+		margin: var(--space-4) 0 0;
+		padding: 0 var(--band-inset) var(--space-4);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-variant-numeric: tabular-nums;
@@ -385,7 +385,7 @@
 	}
 
 	.band-inset {
-		margin: 0 1rem;
+		margin: 0 var(--space-16);
 	}
 
 	/* ── THE STATIONS ─────────────────────────────────────────
@@ -394,7 +394,7 @@
 
 	   One rule for each boundary, drawn by the station under it. None under a band, because the band is the boundary. */
 	.group :global(.station) {
-		margin: 0 1rem;
+		margin: 0 var(--space-16);
 		border-top: 1px solid rgba(var(--ink-primary-rgb), 0.1);
 	}
 
@@ -407,15 +407,15 @@
 	/* The first thing under a band stands as far from it as two fields stand from each other (Dann 2026-09-10). */
 	.group-band + :global(.station),
 	.group-band + .band-body {
-		margin-top: 0.25rem;
+		margin-top: var(--space-4);
 	}
 
 	/* No padding above, because the station's own row holds that gap. The row is outside this column, so the column's gap never adds to it. */
 	.group :global(.station-body) {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0 0 12px;
+		gap: var(--space-8);
+		padding: 0 0 var(--space-12);
 	}
 
 	/* ── THE ONE MOTION ───────────────────────────────────────

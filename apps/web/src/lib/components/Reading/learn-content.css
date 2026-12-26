@@ -17,7 +17,7 @@
 	background: #f5f7f3;
 	border-bottom: 2px solid var(--plate-ink);
 	border-right: 1px solid var(--plate-rule);
-	padding: 6px 2px;
+	padding: var(--space-8) var(--space-2);
 	font-family: var(--font-sans);
 	font-size: var(--text-1);
 	font-weight: 600;
@@ -82,7 +82,7 @@
 	font-family: var(--font-sans);
 	font-size: var(--text-2);
 	text-align: right !important;
-	padding-right: 8px !important;
+	padding-right: var(--space-8) !important;
 	white-space: nowrap;
 	overflow: hidden;
 }
@@ -129,7 +129,7 @@
 .gt-divider td {
 	background: #fff !important; /* white: the glyph table is a plate with its own near-whites */
 	border-bottom: 2px solid var(--plate-faint) !important;
-	padding: 0.5rem 8px !important;
+	padding: var(--space-8) var(--space-8) !important;
 	font-family: var(--font-sans);
 	font-size: var(--text-1) !important;
 	color: var(--plate-faint);
@@ -145,8 +145,8 @@
 	border-right: none;
 	border-bottom: none;
 	background: none;
-	padding: 0 0 0 1rem;
-	margin: 2rem 0;
+	padding: 0 0 0 var(--space-16);
+	margin: var(--space-32) 0;
 	border-radius: 0;
 	font-size: var(--text-3);
 	position: relative;
@@ -158,8 +158,8 @@
 	font-weight: 600;
 	letter-spacing: 0.05em;
 	color: var(--ochre-ink);
-	margin-bottom: 0.5rem;
-	margin-left: -4px;
+	margin-bottom: var(--space-8);
+	margin-left: calc(-1 * var(--space-4));
 	font-family: var(--font-sans);
 	font-size: var(--text-2);
 }

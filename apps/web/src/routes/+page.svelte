@@ -1543,14 +1543,14 @@
 	.group-notices {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		margin: 0 1rem;
+		gap: var(--space-8);
+		margin: 0 var(--space-16);
 	}
 
 	.takeover-panel {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--space-8);
 	}
 
 	.takeover-panel :global(:focus-visible) {
@@ -1588,7 +1588,7 @@
 		scroll-padding-bottom: 64px; /* a control reached with Tab stops above the drawer's pull */
 		flex: 1;
 		overflow-y: auto;
-		padding: 2rem;
+		padding: var(--space-32);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -1608,7 +1608,7 @@
 		max-width: var(--sheet-width, 816px);
 		display: flex;
 		justify-content: flex-start;
-		padding-top: 0.5rem;
+		padding-top: var(--space-8);
 	}
 
 	.sheet-print-btn {
@@ -1621,7 +1621,7 @@
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		padding: 0.5rem 0.5rem;
+		padding: var(--space-8) var(--space-8);
 		cursor: pointer;
 	}
 
@@ -1801,7 +1801,7 @@
 	.portrait-action {
 		flex: 0 0 auto;
 		align-self: stretch;
-		margin: 0 0 1rem;
+		margin: 0 0 var(--space-16);
 		border: none;
 		border-radius: 0;
 		background: var(--sage-jewel);
@@ -1809,7 +1809,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
-		padding: 1rem 0;
+		padding: var(--space-16) 0;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
@@ -1850,14 +1850,14 @@
 		.main-content {
 			height: 100%;
 			overflow: auto;
-			padding: 1rem var(--portrait-gutter);
+			padding: var(--space-16) var(--portrait-gutter);
 			width: 100%;
 			align-items: flex-start;
 			-webkit-overflow-scrolling: touch;
 			transform: none;
 			--desk-pad-top: 1rem;
 
-			padding-bottom: calc(var(--pull-height) + 0.5rem);
+			padding-bottom: calc(var(--pull-height) + var(--space-8));
 		}
 	}
 
@@ -1872,8 +1872,8 @@
 		z-index: 200;
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.5rem 1rem 0.5rem 1rem;
+		gap: var(--space-12);
+		padding: var(--space-8) var(--space-16) var(--space-8) var(--space-16);
 		background: #faf7f2;
 		border: 2px solid var(--stone-300);
 		border-radius: 999px;
@@ -1891,7 +1891,7 @@
 		flex: 0 0 auto;
 		border: none;
 		border-radius: 999px;
-		padding: 0.25rem 1rem;
+		padding: var(--space-4) var(--space-16);
 		background: var(--sage-jewel);
 		color: var(--ink-on-jewel);
 		font-family: inherit;
@@ -1910,7 +1910,7 @@
 		font-size: var(--text-4);
 		line-height: 1;
 		cursor: pointer;
-		padding: 0.25rem;
+		padding: var(--space-4);
 	}
 
 	/* Clear of the drawer's pull. */

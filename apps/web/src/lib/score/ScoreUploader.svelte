@@ -329,8 +329,8 @@
 	.uploader {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		margin-top: 8px;
+		gap: var(--space-12);
+		margin-top: var(--space-8);
 		font-family: var(--font-sans);
 	}
 
@@ -339,7 +339,7 @@
 	.status {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		min-height: 132px;
 		justify-content: center;
 	}
@@ -369,7 +369,7 @@
 	.result {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--space-8);
 	}
 
 	.format-label {
@@ -380,8 +380,8 @@
 	.banner {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem;
+		gap: var(--space-8);
+		padding: var(--space-8) var(--space-12);
 		border-left: 3px solid var(--lavender); /* lavender, denigma tier (Round 9 Item 1) */
 		background: color-mix(in srgb, var(--lavender) 8%, transparent);
 		border-radius: 12px;
@@ -412,9 +412,9 @@
 	.error {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		align-items: flex-start;
-		padding: 0.75rem;
+		padding: var(--space-12);
 		border-radius: 12px;
 		background: rgba(var(--alert-rgb), 0.06);
 	}
@@ -429,7 +429,7 @@
 
 	/* The one button here, in the refusals. Pill ends, as on the app's other buttons (Dann 2026-09-03). */
 	.btn-secondary {
-		padding: 0.5rem 0.75rem;
+		padding: var(--space-8) var(--space-12);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;

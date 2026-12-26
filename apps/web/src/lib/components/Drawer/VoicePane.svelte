@@ -133,12 +133,12 @@
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
-		gap: 0.5rem;
-		padding: 0.25rem 0 0.5rem;
+		gap: var(--space-8);
+		padding: var(--space-4) 0 var(--space-8);
 		font-family: var(--font-sans);
 	}
 	.vp-station-body {
-		padding: 0 0.25rem 0.25rem;
+		padding: 0 var(--space-4) var(--space-4);
 	}
 	.vp-sentence {
 		margin: 0;
@@ -150,7 +150,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
-		gap: 0.5rem;
+		gap: var(--space-8);
 	}
 	/* Quiet pills: nothing in the pane at rest is filled but the first-launch Start. */
 	.vp-door {
@@ -158,7 +158,7 @@
 		font-size: var(--text-2);
 		font-weight: 600;
 		min-height: 2.5rem;
-		padding: 0.5rem 1rem;
+		padding: var(--space-8) var(--space-16);
 		border-radius: 999px;
 		border: 1px solid var(--stone-300);
 		background: transparent;

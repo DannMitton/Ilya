@@ -149,7 +149,7 @@
 		--find-jewel: var(--cobalt-jewel);
 		--find-ink: var(--cobalt-ink);
 		--find-mark: var(--cobalt-pale);
-		margin: 0 0 1rem;
+		margin: 0 0 var(--space-16);
 		font-family: var(--font-ui);
 	}
 	.reading-find.find-learn {
@@ -160,11 +160,11 @@
 	.reading-find.reading-find .find-field {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: var(--space-8);
 		background: var(--paper-light);
 		border: 1.5px solid var(--ink-tertiary);
 		border-radius: 6px;
-		padding: 0 0.5rem 0 12px;
+		padding: 0 var(--space-8) 0 var(--space-12);
 		color: var(--ink-secondary);
 	}
 	.reading-find.reading-find .find-field:focus-within {
@@ -181,7 +181,7 @@
 		background: transparent;
 		font: inherit;
 		font-size: var(--text-3); /* 16 px keeps iOS from zooming on focus */
-		padding: 0.75rem 0;
+		padding: var(--space-12) 0;
 		color: var(--ink-primary);
 		outline: none;
 	}
@@ -212,7 +212,7 @@
 	.reading-find.reading-find .find-count,
 	.reading-find.reading-find .find-none {
 		font-family: var(--font-ui);
-		margin: 8px 2px 0;
+		margin: var(--space-8) var(--space-2) 0;
 		font-size: var(--text-2);
 		line-height: 1.45;
 		color: var(--ink-secondary);
@@ -229,7 +229,7 @@
 		border: 0;
 		padding: 0;
 		line-height: 1.3;
-		margin: 12px 2px 4px;
+		margin: var(--space-12) var(--space-2) var(--space-4);
 		font-size: var(--text-1);
 		font-weight: 700;
 		letter-spacing: 0.08em;
@@ -250,7 +250,7 @@
 	}
 	.reading-find.reading-find a {
 		display: block;
-		padding: 8px 0.5rem;
+		padding: var(--space-8) var(--space-8);
 		border-radius: 6px;
 		color: var(--ink-primary);
 		text-decoration: none;
@@ -275,7 +275,7 @@
 		font-family: var(--font-serif);
 		font-size: var(--text-2);
 		line-height: 1.4;
-		margin-top: 2px;
+		margin-top: var(--space-2);
 	}
 	.reading-find.reading-find mark {
 		background: var(--find-mark);
@@ -289,7 +289,7 @@
 		position: absolute;
 		width: 1px;
 		height: 1px;
-		margin: -1px;
+		margin: -1px; /* space: the hidden-text pattern */
 		padding: 0;
 		overflow: hidden;
 		clip: rect(0 0 0 0);

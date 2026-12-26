@@ -64,7 +64,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0 16px;
+		padding: 0 var(--space-16);
 		border-bottom: none;
 		transition: background-color 300ms ease;
 	}
@@ -155,7 +155,7 @@
 		transition: background-color 300ms ease;
 		user-select: none;
 		line-height: 1;
-		padding: 4px 12px;
+		padding: var(--space-4) var(--space-12);
 		border-radius: 999px;
 		white-space: nowrap;
 		/* The pill is the family's jewel step, white on it (row 165). Guide alone

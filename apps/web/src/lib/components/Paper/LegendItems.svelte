@@ -61,7 +61,7 @@
 		min-width: 0;
 		display: inline-flex;
 		align-items: center;
-		gap: 3px;
+		gap: var(--space-4);
 		/* --ink-tertiary, not #78716c, so the 14 px labels pass 4.5 to 1 on the page cream (4.03 before). */
 		color: var(--ink-tertiary);
 	}
@@ -79,7 +79,7 @@
 
 	.legend-stems {
 		flex-shrink: 0;
-		margin-right: 2px;
+		margin-right: var(--space-2);
 	}
 
 	.legend-icon {

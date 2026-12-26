@@ -25,8 +25,8 @@
 
 <style>
 	.card {
-		margin-bottom: 8px;
-		padding: 0.5rem 0.75rem;
+		margin-bottom: var(--space-8);
+		padding: var(--space-8) var(--space-12);
 		border: 1px solid var(--sage-head);
 		border-radius: 12px;
 		background: var(--sage-wash);
@@ -35,13 +35,13 @@
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
-		margin-top: 8px;
+		gap: var(--space-8);
+		margin-top: var(--space-8);
 	}
 
 	.btn {
 		min-height: 32px;
-		padding: 0 12px;
+		padding: 0 var(--space-12);
 		border: 1px solid var(--sage);
 		border-radius: 999px;
 		background: transparent;

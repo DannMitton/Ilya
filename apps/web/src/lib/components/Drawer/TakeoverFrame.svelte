@@ -51,7 +51,7 @@
 		min-height: 0;
 		display: flex;
 		flex-direction: column;
-		padding: var(--drawer-gutter) var(--drawer-gutter) 12px;
+		padding: var(--drawer-gutter) var(--drawer-gutter) var(--space-12);
 	}
 
 	.drawer-takeover.stowed {
@@ -75,11 +75,11 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
+		gap: var(--space-12);
 		flex: none;
 		height: 40px;
 		margin: 0;
-		padding: 0 1rem;
+		padding: 0 var(--space-16);
 		background: var(--rose-head);
 		color: var(--rose-ink);
 		white-space: nowrap;
@@ -96,7 +96,7 @@
 	.takeover-back {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		flex: none;
 		min-height: 40px;
 		padding: 0;
@@ -124,12 +124,12 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
-		padding: 4px 1rem 16px;
+		padding: var(--space-4) var(--space-16) var(--space-16);
 	}
 
 	.takeover-title {
 		margin: 0;
-		padding-top: 0.75rem;
+		padding-top: var(--space-12);
 		color: var(--ink-tertiary);
 	}
 

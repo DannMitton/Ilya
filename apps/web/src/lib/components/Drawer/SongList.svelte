@@ -177,7 +177,7 @@
 	.songs {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--space-2);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -186,7 +186,7 @@
 	.song-row {
 		display: flex;
 		align-items: center;
-		gap: 4px;
+		gap: var(--space-4);
 	}
 
 	/* The name takes the room, and the two verbs take what is left. */
@@ -194,7 +194,7 @@
 		flex: 1 1 auto;
 		min-width: 0;
 		overflow: hidden;
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-4) var(--space-8);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		text-align: left;
@@ -227,7 +227,7 @@
 	.song-name-input {
 		flex: 1 1 auto;
 		min-width: 0;
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-4) var(--space-8);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-primary);
@@ -240,7 +240,7 @@
 	   with a rule down its left edge. */
 	.song-btn {
 		flex: 0 0 auto;
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-4) var(--space-8);
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		color: var(--ink-secondary);
@@ -260,8 +260,8 @@
 	}
 
 	.new-row {
-		margin-top: 4px;
-		margin-bottom: 0.5rem;
+		margin-top: var(--space-4);
+		margin-bottom: var(--space-8);
 	}
 
 	/* The unreadable sentence, in the drawer's own quiet register: the same
@@ -272,7 +272,7 @@
 	}
 
 	.song-note {
-		margin: 0 0 4px 0.5rem;
+		margin: 0 0 var(--space-4) var(--space-8);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		line-height: 1.4;

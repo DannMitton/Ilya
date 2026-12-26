@@ -235,8 +235,8 @@
 
 	.logo {
 		display: inline-block;
-		margin-bottom: 8px;
-		margin-left: -6px;
+		margin-bottom: var(--space-8);
+		margin-left: -6px; /* space: the blank at the left of the bracket, taken back */
 		color: var(--sage-ink);
 		font-size: var(--text-5);
 		line-height: 1;
@@ -259,13 +259,13 @@
 		font-weight: 400;
 		color: var(--ink-primary);
 		line-height: 1.2;
-		margin-bottom: 6px;
+		margin-bottom: 6px; /* space: part of the 105 px head in page-config.ts */
 	}
 
 	/* ── Metadata block ────────────────────────────────────── */
 
 	.metadata-block {
-		margin-bottom: 8px;
+		margin-bottom: var(--space-8);
 	}
 
 	.metadata-line {
@@ -287,7 +287,7 @@
 		position: relative;
 		display: flex;
 		align-items: flex-start;
-		gap: 24px;
+		gap: var(--space-24);
 	}
 
 	.subtitle-row .metadata-line {
@@ -302,7 +302,7 @@
 		flex-direction: row;
 		align-items: center;
 		justify-content: flex-end;
-		gap: 4px 12px;
+		gap: var(--space-4) var(--space-12);
 		line-height: 1.6;
 	}
 
@@ -331,7 +331,7 @@
 
 	.header-legend.wraps {
 		float: right;
-		margin-left: 24px;
+		margin-left: var(--space-24);
 	}
 
 	.subtitle-probe.wrap-probe {
@@ -384,7 +384,7 @@
 	}
 
 	.header-note {
-		margin: 0 0 8px;
+		margin: 0 0 var(--space-8);
 		font-family: var(--font-serif);
 		font-size: var(--text-2);
 		line-height: 1.4;

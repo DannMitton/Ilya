@@ -46,8 +46,8 @@
 		display: grid;
 		grid-template-columns: 1fr auto auto;
 		align-items: center;
-		gap: 0.5rem 0.75rem;
-		padding: 0.5rem 0.5rem 0.5rem 1rem;
+		gap: var(--space-8) var(--space-12);
+		padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
 		background: #faf7f2;
 		border: 2px solid var(--stone-300);
 		border-radius: var(--float-radius);
@@ -61,7 +61,7 @@
 		margin: 0;
 	}
 	.save-notice p + p {
-		margin-top: 0.25rem;
+		margin-top: var(--space-4);
 	}
 	.save-notice button {
 		min-height: 44px;
@@ -70,7 +70,7 @@
 		cursor: pointer;
 	}
 	.save-notice-export {
-		padding: 0 1rem;
+		padding: 0 var(--space-16);
 		border-radius: 999px;
 		background: var(--sage-jewel);
 		color: var(--ink-on-jewel);
@@ -90,7 +90,7 @@
 		.save-notice-export {
 			grid-column: 1 / -1;
 			grid-row: 2;
-			margin-right: 0.5rem;
+			margin-right: var(--space-8);
 		}
 	}
 

@@ -31,8 +31,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
-		padding-top: 12px;
+		gap: var(--space-12);
+		padding-top: var(--space-12);
 	}
 
 	.paper-label {
@@ -50,7 +50,7 @@
 
 	.member {
 		position: relative;
-		padding: 0.25rem 0.75rem;
+		padding: var(--space-4) var(--space-12);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;

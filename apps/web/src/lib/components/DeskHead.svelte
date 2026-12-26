@@ -140,8 +140,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.35rem 0 0.6rem; /* ruled 2026-12-14: 42 px stuck, and 44 px tap boxes inside it */
+		gap: var(--space-16);
+		padding: 0.35rem 0 0.6rem; /* space: ruled 2026-12-14: 42 px stuck, and 44 px tap boxes inside it */
 		background-color: var(--desk-fill, var(--desk-surface));
 		box-shadow: 0 0 0 100vmax var(--desk-fill, var(--desk-surface));
 		/* 24 px of headroom above the band, so lane 148's 44 px tap boxes around the
@@ -152,7 +152,7 @@
 
 	/* 320 px is a 1280 px window at 400%: in French the five names ran 4 px past it (lane 192). */
 	@media (max-width: 340px) {
-		.desk-head { gap: 0.5rem; }
+		.desk-head { gap: var(--space-8); }
 	}
 
 	/* The hairline, full width, only while page content is beneath the band.
@@ -195,8 +195,8 @@
 	   14 px of reading back. The page's position at rest does not move. */
 	@media (max-width: 767px) {
 		.desk-head {
-			padding-bottom: 0.6rem;
-			margin-bottom: calc(var(--portrait-gutter) - 0.6rem);
+			padding-bottom: 0.6rem; /* space: the ruled band */
+			margin-bottom: calc(var(--portrait-gutter) - 0.6rem); /* space: the gutter, less the ruled band */
 		}
 	}
 
@@ -205,7 +205,7 @@
 	.links {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
+		gap: var(--space-16);
 	}
 
 	.link {
@@ -218,7 +218,7 @@
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		padding: 0 0 1px;
+		padding: 0 0 var(--space-2);
 		cursor: pointer;
 		position: relative;
 	}

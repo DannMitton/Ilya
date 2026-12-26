@@ -203,7 +203,7 @@
 		align-items: center;
 		flex: 0 0 auto;
 		height: 100%;
-		padding: 0 3px;
+		padding: 0 3px; /* space: the space between two syllables of one word */
 		white-space: nowrap;
 	}
 	/* NO GAP AROUND A HYPHEN WITHIN ONE WORD: `padding: 0 3px` above reads

@@ -75,8 +75,8 @@
 		align-items: stretch;
 		justify-content: space-between;
 		height: 40px;
-		margin: 0 -10px 10px;
-		padding: 0 6px 0 12px;
+		margin: 0 -10px 8px; /* space: the Loupe's own padding, taken back */
+		padding: 0 var(--space-8) 0 var(--space-12);
 		border-radius: calc(var(--float-radius) - 1.4px) calc(var(--float-radius) - 1.4px) 0 0; /* shape: inside the Loupe's 1.4 px edge */
 		background: var(--lavender-head);
 		color: var(--lavender-ink);
@@ -137,7 +137,7 @@
 		justify-content: center;
 		gap: 0.4em;
 		min-width: 32px;
-		padding: 0 8px;
+		padding: 0 var(--space-8);
 		border: none;
 		background: none;
 		color: inherit;

@@ -144,15 +144,15 @@
 	.common {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem;
-		margin-bottom: 0.75rem;
+		gap: var(--space-4);
+		margin-bottom: var(--space-12);
 	}
 
 	.chip {
 		appearance: none;
 		min-height: 44px;
 		min-width: 44px;
-		padding: 0 0.75rem;
+		padding: 0 var(--space-12);
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
 		border-radius: 6px;

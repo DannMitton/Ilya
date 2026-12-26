@@ -906,7 +906,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0;
-		padding: 1.5rem;
+		padding: var(--space-24);
 	}
 
 	/* ═══ Word-change breath (sections 2–5) ══════════════════════ */
@@ -922,16 +922,16 @@
 	/* ═══ 2. Word header ═════════════════════════════════════════ */
 
 	.word-header {
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-8);
 		display: flex;
 		justify-content: center;
 		align-items: flex-start;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		/* N.24: symmetric with .organism. The right margin cancels all 40px of
 		   inset and the left must too, or the box is 16px narrower on the left
 		   and its contents centre 8px right of the drawer's true centre. */
-		margin-left: -2.5rem;
-		margin-right: -2.5rem;
+		margin-left: calc(-1 * var(--space-40));
+		margin-right: calc(-1 * var(--space-40));
 		width: calc(100% + 5rem);
 	}
 
@@ -947,7 +947,7 @@
 		align-items: flex-start;
 		border: 1.5px solid var(--stone-400);
 		border-radius: 6px;
-		padding: 0.5rem 0.75rem;
+		padding: var(--space-8) var(--space-12);
 		background: var(--drawer-bg);
 		position: relative;
 	}
@@ -957,7 +957,7 @@
 		font-size: var(--text-6);
 		font-weight: 600;
 		color: var(--ink-primary);
-		margin-bottom: 0.125rem;
+		margin-bottom: var(--space-2);
 		line-height: 1.3;
 	}
 
@@ -965,7 +965,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-4);
 		color: var(--ink-secondary);
-		margin-bottom: 0.125rem;
+		margin-bottom: var(--space-2);
 		line-height: 1.3;
 	}
 
@@ -976,8 +976,8 @@
 		display: block;
 		width: 100%;
 		min-width: 160px;
-		padding: 0.5rem 0.75rem;
-		margin-top: 0.25rem;
+		padding: var(--space-8) var(--space-12);
+		margin-top: var(--space-4);
 		background: var(--sage-jewel);
 		color: var(--ink-on-jewel);
 		font-family: var(--font-sans);
@@ -1010,13 +1010,13 @@
 		/* N.24: symmetric with .organism. The right margin cancels all 40px of
 		   inset and the left must too, or the box is 16px narrower on the left
 		   and its contents centre 8px right of the drawer's true centre. */
-		margin-left: -2.5rem;
-		margin-right: -2.5rem;
+		margin-left: calc(-1 * var(--space-40));
+		margin-right: calc(-1 * var(--space-40));
 		width: calc(100% + 5rem);
 	}
 
 	.dict-expansion {
-		padding: 0 1rem;
+		padding: 0 var(--space-16);
 		animation: dictFadeIn 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
 	}
 
@@ -1033,7 +1033,7 @@
 
 	.dict-caret {
 		display: block;
-		margin: 0 auto -1px;
+		margin: 0 auto -1px; /* space: covers the border it sits on */
 		overflow: visible;
 	}
 
@@ -1052,21 +1052,21 @@
 	}
 
 	.dict-edit-cell {
-		padding: 0.5rem 0.5rem 0.25rem;
+		padding: var(--space-8) var(--space-8) var(--space-4);
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--space-4);
 		background: var(--control-surface);
 	}
 
-	.dict-gloss-field { display: flex; align-items: center; gap: 4px; color: var(--stone-500); }
+	.dict-gloss-field { display: flex; align-items: center; gap: var(--space-4); color: var(--stone-500); }
 	.dict-gloss-input {
 		width: 100%;
 		font-family: var(--font-serif);
 		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--sage-ink);
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-4) var(--space-8);
 		border: 1px solid var(--sage);
 		border-radius: 6px;
 		background: var(--control-surface);
@@ -1094,7 +1094,7 @@
 	}
 
 	.dict-entry-cell {
-		padding: 0.5rem;
+		padding: var(--space-8);
 		background: #F0F3EE;
 	}
 
@@ -1104,10 +1104,10 @@
 		position: relative;
 		background: color-mix(in srgb, var(--sage) 15%, transparent);
 		border-radius: 0;
-		padding: 2px 1rem 10px;
-		margin-left: -2.5rem;
-		margin-right: -2.5rem;
-		margin-bottom: 0.5rem;
+		padding: var(--space-2) var(--space-16) var(--space-12);
+		margin-left: calc(-1 * var(--space-40));
+		margin-right: calc(-1 * var(--space-40));
+		margin-bottom: var(--space-8);
 		width: calc(100% + 5rem);
 	}
 
@@ -1117,7 +1117,7 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
-		gap: 12px;
+		gap: 12px; /* space: counted in drawer-width.ts */
 		flex-wrap: wrap;
 	}
 
@@ -1146,13 +1146,13 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
-		padding: 0 2px 4px;
+		padding: 0 var(--space-2) var(--space-4);
 		width: 100%;
 	}
 
 	.rubric-spacer {
 		min-height: 34px;
-		padding-bottom: 4px;
+		padding-bottom: var(--space-4);
 	}
 
 	/* ── Molecules (syllable bounding boxes) ─────────────────── */
@@ -1160,8 +1160,8 @@
 	.molecule {
 		position: relative;
 		display: flex;
-		gap: 2px;
-		padding: 3px;
+		gap: 2px; /* space: counted in drawer-width.ts */
+		padding: 3px; /* space: counted in drawer-width.ts */
 		border: 1.5px solid var(--stone-400);
 		border-radius: 6px;
 		transition: border-color 150ms ease, box-shadow 150ms ease;
@@ -1169,13 +1169,13 @@
 
 	.molecule.is-stressed {
 		border: 2.5px solid var(--sage);
-		padding: 2px;
+		padding: var(--space-2);
 		box-shadow: 0 0 0 2px color-mix(in srgb, var(--sage) 20%, transparent);
 	}
 
 	.atom-row {
 		display: flex;
-		gap: 2px;
+		gap: 2px; /* space: counted in drawer-width.ts */
 	}
 
 	.atom-cell { position: relative; display: flex; }
@@ -1183,14 +1183,14 @@
 	/* ── Yo provenance chooser (inside organism) ─────────────── */
 
 	.yo-chooser-wrapper {
-		padding: 8px 0 4px;
+		padding: var(--space-8) 0 var(--space-4);
 		border-top: 1px solid var(--stone-200);
-		margin-top: 8px;
+		margin-top: var(--space-8);
 	}
 
 	.yo-chooser {
 		display: flex;
-		gap: 0.25rem;
+		gap: var(--space-4);
 		flex-wrap: wrap;
 		align-items: baseline;
 		animation: blurbFadeIn 200ms ease both;
@@ -1200,18 +1200,18 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
-		margin-right: 0.25rem;
+		margin-right: var(--space-4);
 	}
 
 	.stress-chooser-wrapper {
-		padding: 8px 0 4px;
+		padding: var(--space-8) 0 var(--space-4);
 		border-top: 1px solid var(--stone-200);
-		margin-top: 8px;
+		margin-top: var(--space-8);
 	}
 
 	.stress-chooser {
 		display: flex;
-		gap: 0.25rem;
+		gap: var(--space-4);
 		flex-wrap: wrap;
 		align-items: baseline;
 		animation: blurbFadeIn 200ms ease both;
@@ -1221,7 +1221,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
-		margin-right: 0.25rem;
+		margin-right: var(--space-4);
 	}
 
 	/* ── Atoms (glyph cells) ─────────────────────────────────── */
@@ -1231,10 +1231,10 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: flex-start;
-		gap: 6px;
+		gap: var(--space-8);
 		width: 32px;
 		height: 100px;
-		padding: 18px 0 4px;
+		padding: var(--space-16) 0 var(--space-4);
 		background: var(--drawer-bg);
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
@@ -1274,7 +1274,7 @@
 		border-radius: 50%;
 		background: var(--sage);
 		opacity: 0.4;
-		margin-top: 1px;
+		margin-top: var(--space-2);
 	}
 
 	.atom.selected.has-blurb::after {
@@ -1327,10 +1327,10 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: flex-start;
-		gap: 6px;
+		gap: var(--space-8);
 		width: 32px;
 		height: 100px;
-		padding: 18px 0 4px;
+		padding: var(--space-16) 0 var(--space-4);
 		background: var(--drawer-bg);
 		border: 1.5px solid var(--sage);
 		border-radius: 6px;
@@ -1416,14 +1416,14 @@
 
 	.clitic-atom-wrap {
 		display: flex;
-		padding: 3px;
+		padding: 3px; /* space: counted in drawer-width.ts */
 		border: 1.5px solid transparent;
 	}
 
 	.clitic-atom {
 		width: 32px;
 		height: 100px;
-		padding: 10px 0;
+		padding: var(--space-12) 0;
 		background: transparent;
 		border: 1px solid var(--stone-200);
 		border-radius: 6px;
@@ -1447,9 +1447,9 @@
 		display: flex;
 		align-items: center;
 		justify-content: flex-start;
-		gap: 3px;
-		margin-top: 4px;
-		padding-left: 2px;
+		gap: var(--space-4);
+		margin-top: var(--space-4);
+		padding-left: var(--space-2);
 	}
 
 	.ordinal-num {
@@ -1461,7 +1461,7 @@
 	}
 
 	.ordinal-spacer {
-		margin-top: 4px;
+		margin-top: var(--space-4);
 		min-height: 12px;
 	}
 
@@ -1526,8 +1526,8 @@
 
 	.blurb-container {
 		position: relative;
-		margin-top: 1rem;
-		padding-bottom: 4px;
+		margin-top: var(--space-16);
+		padding-bottom: var(--space-4);
 		animation: blurbFadeIn 250ms ease both;
 	}
 
@@ -1545,8 +1545,8 @@
 	.blurb-caret {
 		position: absolute;
 		top: -9px;
-		margin-left: -8px;
-		margin-bottom: -1px;
+		margin-left: calc(-1 * var(--space-8));
+		margin-bottom: -1px; /* space: covers the border it sits on */
 		z-index: 1;
 		overflow: visible;
 		transition: left 200ms ease;
@@ -1573,7 +1573,7 @@
 		border: 2px solid var(--sage);
 		border-top: none;
 		border-radius: 0 0 6px 6px;
-		padding: 16px;
+		padding: var(--space-16);
 		max-height: 200px;
 		overflow-y: auto;
 		box-shadow: 0 4px 12px rgba(var(--ink-primary-rgb), 0.08);
@@ -1582,8 +1582,8 @@
 	.blurb-header {
 		display: flex;
 		align-items: baseline;
-		gap: 0.25rem;
-		margin-bottom: 0.5rem;
+		gap: var(--space-4);
+		margin-bottom: var(--space-8);
 	}
 
 	.blurb-char {
@@ -1618,7 +1618,7 @@
 		font-style: italic;
 	}
 
-	.clitic-note { margin: 0.5rem 0 0; text-align: center; font-family: var(--font-serif); font-size: var(--text-2); line-height: 1.5; color: var(--ink-secondary); }
+	.clitic-note { margin: var(--space-8) 0 0; text-align: center; font-family: var(--font-serif); font-size: var(--text-2); line-height: 1.5; color: var(--ink-secondary); }
 	.blurb-promotion {
 		font-family: var(--font-serif);
 		font-size: var(--text-2);
@@ -1631,16 +1631,16 @@
 		width: 100%;
 		height: 0;
 		border-top: 0.5px solid var(--stone-300);
-		margin: 0.5rem 0;
+		margin: var(--space-8) 0;
 	}
 
-	.report-line { margin: 0.5rem 0 0; text-align: right; }
+	.report-line { margin: var(--space-8) 0 0; text-align: right; }
 
 	.blurb-citation {
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
-		margin-top: 0.25rem;
+		margin-top: var(--space-4);
 		line-height: 1.4;
 	}
 
@@ -1655,7 +1655,7 @@
 		font-size: var(--text-1);
 		color: var(--ink-secondary);
 		cursor: pointer;
-		padding: 2px 8px;
+		padding: var(--space-2) var(--space-8);
 		white-space: nowrap;
 		transition: border-color 150ms ease, background-color 150ms ease;
 	}
@@ -1711,6 +1711,6 @@
 		.stress-circle:not(.is-stressed) { opacity: 0.7; } /* no hover to raise them */
 		.reset-button::before { inset: -12px; }
 		.atom:has(+ :global(.yo-sigla)) { width: 44px; } /* room for the ё button's own 44 px (YoSigil.svelte) */
-		.provenance-choice { min-height: 44px; min-width: 44px; padding-inline: 12px; }
+		.provenance-choice { min-height: 44px; min-width: 44px; padding-inline: var(--space-12); }
 	}
 </style>

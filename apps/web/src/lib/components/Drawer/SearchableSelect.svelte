@@ -261,7 +261,7 @@
 
 	.select-trigger {
 		width: 100%;
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-4) var(--space-8);
 		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
@@ -273,7 +273,7 @@
 		justify-content: space-between;
 		align-items: center;
 		text-align: left;
-		gap: 0.25rem;
+		gap: var(--space-4);
 		transition: border-color 0.12s;
 	}
 
@@ -336,7 +336,7 @@
 	   a placeholder-bearing field. */
 	.select-search {
 		width: 100%;
-		padding: 0.5rem;
+		padding: var(--space-8);
 		border: none;
 		border-bottom: 1px solid var(--stone-300);
 		font-family: var(--font-sans);
@@ -365,7 +365,7 @@
 		display: flex;
 		flex-direction: column;
 		width: 100%;
-		padding: 0.5rem;
+		padding: var(--space-8);
 		min-height: 2.75rem;
 		border: none;
 		background: transparent;

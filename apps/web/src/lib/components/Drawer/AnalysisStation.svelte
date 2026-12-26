@@ -89,7 +89,7 @@
 		align-items: center;
 		justify-content: center;
 		text-align: center;
-		padding: 0 0.5rem;
+		padding: 0 var(--space-8);
 	}
 
 	.placeholder-hint {
@@ -104,7 +104,7 @@
 	.dict-progress {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		align-items: center;
 		width: 60%;
 	}

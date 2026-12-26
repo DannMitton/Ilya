@@ -126,11 +126,11 @@
 		width: 26rem;
 		min-height: 44px;
 		margin: 0;
-		padding: 1rem 1.5rem 1rem;
+		padding: var(--space-16) var(--space-24) var(--space-16);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		text-align: center;
 		font: inherit;
 		color: var(--wait-ink);

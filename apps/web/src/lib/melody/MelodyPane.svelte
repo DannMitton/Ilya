@@ -658,8 +658,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 2rem;
-		padding-bottom: 2rem;
+		gap: var(--space-32);
+		padding-bottom: var(--space-32);
 	}
 
 

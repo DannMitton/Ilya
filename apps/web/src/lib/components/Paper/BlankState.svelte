@@ -83,10 +83,10 @@
 		box-sizing: border-box;
 		border: 1px solid var(--accent);
 		border-radius: 12px;
-		padding: 16px 26px;
+		padding: var(--space-16) var(--space-24);
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: var(--space-12);
 		text-align: left;
 		font-family: var(--font-serif);
 		font-style: normal;
@@ -102,17 +102,17 @@
 
 	/* NOTES: unboxed, under the squircle, which keeps its top edge wherever NOTES grows. */
 	.notes {
-		padding-top: 20px;
+		padding-top: var(--space-20);
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--space-4);
 	}
 
 	.notes-head {
 		font-size: var(--text-3);
 		line-height: 1.5;
 		color: var(--ink);
-		margin-bottom: 2px !important;
+		margin-bottom: var(--space-2) !important;
 	}
 
 	/* `SingerBlock`'s `.source-line`. */

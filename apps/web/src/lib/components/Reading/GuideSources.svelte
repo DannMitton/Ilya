@@ -37,7 +37,7 @@
 		list-style: none;
 	}
 	.guide-sources li {
-		padding-left: 1.5em;
+		padding-left: 1.5em; /* space: the hanging indent, in the size of its own letters */
 		text-indent: -1.5em;
 		overflow-wrap: anywhere;
 	}

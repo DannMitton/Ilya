@@ -68,14 +68,14 @@
 	.verse-line {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--row-gap, 20px) 0.4rem;
+		gap: var(--row-gap, 20px) 0.4rem; /* space: the measured row gap, and the space between two words */
 		align-items: center;
-		padding-left: 28px;
+		padding-left: 28px; /* space: the hang of a wrapped line on the printed page */
 	}
 
 	/* Hanging indent: first word pulls back to the left edge.
 	   Wrapped lines start at the 28px padding (indented). */
 	.verse-line > :global(:first-child) {
-		margin-left: -28px;
+		margin-left: -28px; /* space: the first word, back at the margin */
 	}
 </style>
