@@ -584,7 +584,7 @@
 		cursor: pointer;
 	}
 	.stuck button:focus-visible {
-		outline: 2px solid var(--ink-primary);
+		outline: 2px solid var(--rose-jewel);
 		outline-offset: 2px;
 	}
 	.stuck-note {
@@ -774,7 +774,7 @@
 	.stop:focus-visible,
 	.see-space:focus-visible,
 	.return:focus-visible {
-		outline: 2px solid var(--ink-primary);
+		outline: 2px solid var(--rose-jewel);
 		outline-offset: 2px;
 	}
 	.btn-glyph {
@@ -865,7 +865,7 @@
 		transform: rotate(45deg);
 	}
 	.readings summary:focus-visible {
-		outline: 2px solid var(--ink-primary);
+		outline: 2px solid var(--rose-jewel);
 		outline-offset: 2px;
 	}
 	/* Hidden mode: the closed line keeps its place and is not seen or reached; the toggle below it does not move. */

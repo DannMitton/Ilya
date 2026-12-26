@@ -170,10 +170,14 @@ describe('the intake answers', () => {
 		expect(partKey('plain', 'frame.sustained', 'en')).toBe('comment.working.frame.sustained');
 		expect(partKey('technical', 'frame.sustained', 'fr')).toBe('comment.working.frame.sustained');
 	});
-	it('treble is read from the typed secondo, and unknown without one', () => {
+	it('treble is read from the typed secondo, then from the voice type, and is unknown with neither', () => {
 		expect(isTreble(MITTON)).toBe(false);
 		expect(isTreble({ fR1: {}, passaggio: { primo: P('E', 4, -1), secondo: P('F', 5, 1) } })).toBe(true);
 		expect(isTreble({ fR1: {} })).toBeUndefined();
+		expect(isTreble({ fR1: {} }, 'not-sure')).toBeUndefined();
+		for (const v of ['soprano', 'mezzo-soprano', 'contralto', 'countertenor']) expect(isTreble({ fR1: {} }, v)).toBe(true);
+		for (const v of ['tenor', 'baritone', 'bass-baritone', 'bass']) expect(isTreble({ fR1: {} }, v)).toBe(false);
+		expect(isTreble(MITTON, 'soprano')).toBe(false); // the typed secondo comes first
 	});
 });
 

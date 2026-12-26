@@ -90,6 +90,9 @@ search, page layout, and `staff-renderer.ts`, which engraves a staff as SVG.
   (pp. 168, 238, 244, 292, 338, 341, 342). Над, пред, об, из, низ, and через
   are Claude's inference from those examples (2026-12-25): Grayson prints no
   such word with them.
+  A long consonant at the end of a prefix opens the later syllable when one more
+  consonant follows, and closes the earlier one when two follow (Dann,
+  2026-12-26; Grayson, pp. 227, 233, 238). The second half rests on one word.
 - `src/lib/i18n.ts` holds the interface's words, in both languages. The LEARN
   and GUIDE texts are written in each language in `components/Reading/`, and
   the word explanations come from `data/blurb-composer.json`. That file is at
@@ -259,7 +262,6 @@ two lines name the same decision.
 | which notes may begin a syllable | `apps/web/src/lib/score/sung-notes.ts` |
 | what the print says is sustained on one vowel | `apps/web/src/lib/score/ingestion/melisma-evidence.ts` |
 | what a hand correction may change | `apps/web/src/lib/score/correction.ts` |
-| which bars a singer is asked to check | `apps/web/src/lib/score/bars-to-confirm.ts` |
 | how poem and lyrics are joined on a scan | `apps/web/src/lib/text/poem-join.ts` |
 
 ### Drawing the page

@@ -92,7 +92,7 @@
 		background: var(--rose-desk);
 	}
 	.heard-choice:focus-visible {
-		outline: 2px solid var(--ink-primary);
+		outline: 2px solid var(--rose-jewel);
 		outline-offset: 2px;
 	}
 	@media (pointer: coarse) {

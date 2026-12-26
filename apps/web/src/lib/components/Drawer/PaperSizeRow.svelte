@@ -1,7 +1,7 @@
 <script lang="ts">
 	/* THE PAPER SIZE, one choice for the three documents (Dann 2026-11-21 22:26; QUEUE row 203). It sits in PIECE, with what the page prints
 	   at its head, because no control is on the page (`CONTRACT.md` section 8). Two radio buttons, so arrow keys and a screen reader work as they
-	   do everywhere. Its words are a DRAFT, EN and FR, for Dann to rule. */
+	   do everywhere. Its words are RULED by Dann 2026-12-26 06:57 UTC, EN and FR. */
 	import { t, type Language } from '$lib/i18n';
 	import { paperSize } from '$lib/paper-size.svelte';
 	import type { PageSize } from '$lib/types';

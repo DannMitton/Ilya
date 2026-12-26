@@ -367,6 +367,12 @@ describe('seatPage, the slur gate per system (row 177 step 2): decided, recorded
 		expect(slur.stats.counted.breaches).toEqual([]);
 	});
 
+	it('does not take the reading where its free notes stand away from the words, so that one gets no note (Glazunov op. 27 no. 2)', () => {
+		const n = withFlags([100, 150, 200, 700, 800], { 3: { inSlur: true }, 4: { inSlur: true } });
+		const page = seatPage(layout(system(n, [row(0)])), [[box('ка', 90, 110), box('мир', 690, 710), box('ты', 790, 810)]], seams);
+		expect(shape(page)).toEqual([[['ка', 'single', 0]], [['мир', 'single', 3]], [['ты', 'single', 4]]]);
+	});
+
 	it('leaves a system whose counts disagree exactly as it would be with no slur flags at all', () => {
 		const flagged = withFlags([100, 200, 300], { 1: { inSlur: true }, 2: { inSlur: true } });
 		const read = [[box('ка', 90, 110), box('мир', 190, 210), box('ты', 290, 310)]];
@@ -469,6 +475,12 @@ describe('seatPage, a long dash between two syllables (lane 105)', () => {
 			seatPage(layout(system(notes(35, 100), [row(0)]), system(notesFrom(2, 600, 700), [row(1)])), [[box('ты', 20, 50), box('кра', 80, 120), dash(130, 170)], [box('т', x, x + 10), box('я', 590, 610), box('ты', 680, 720)]], dict('ты', 'края')).words.map((w) => w.syllables.map((y) => y.text).join('·'));
 		expect(two(300)).toEqual(['ты', 'кра·я', 'ты']);
 		expect(two(520)).toEqual(['ты', 'кра', 'я', 'ты']);
+	});
+
+	it('takes the line that opens a system, read as «І», for no letter of the word beside it (Glière op. 12 no. 6)', () => {
+		const page = read([box('І', 300, 306), box('-', 330, 336), box('рвет', 580, 620), dash(640, 660), box('ся', 680, 720)], [600, 700], dict('рвется', 'урвет', 'ся'));
+		expect(page.words.map((w) => w.syllables.map((y) => y.text).join('·'))).toEqual(['рвет·ся']);
+		expect(page.stats.unseated).toBe(0);
 	});
 
 	it('joins both dashes of «су», «е», «ты» into «суеты»', () => {

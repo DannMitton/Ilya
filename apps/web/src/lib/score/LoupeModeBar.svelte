@@ -119,7 +119,7 @@
 	.loupe-pair-member:focus-visible,
 	.loupe-action:focus-visible,
 	.loupe-syl-toggle:focus-visible {
-		outline: 2px solid var(--ink-primary);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
 	/* A phone's row is too narrow for all three: the pair and the chevron, then the zoom under them. */

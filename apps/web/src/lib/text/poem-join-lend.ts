@@ -5,6 +5,7 @@ import { unreadBarsOf, type IngestedLend } from '$lib/score/bar-ranges';
 import type { PairingMap } from '$lib/score/pairings';
 import type { LineData } from '$lib/types';
 import type { JoinDeps } from './poem-join.svelte';
+import { poemQuestion } from './poem-question.svelte';
 
 export interface JoinLend {
 	doc: JoinDeps['doc'];
@@ -19,14 +20,14 @@ export interface JoinLend {
 	hasScan(): boolean;
 }
 
-/** What the page lends the join: the state is null unless the score carries words, a scan's kept reading is present, and it is a scan. */
+/** What the page lends the join: the state is null unless the score carries words, a scan's kept reading is present, and it is a scan, and while a question waits about the poem. */
 export function joinDeps(l: JoinLend): JoinDeps {
 	return {
 		doc: l.doc,
 		setLyrics: l.setLyrics,
 		state: () => {
 			const ingested = l.ingested();
-			return ingested && l.scoreText() !== '' && l.hasScan()
+			return ingested && !poemQuestion.open && l.scoreText() !== '' && l.hasScan()
 				? { scanText: l.scoreText(), lines: l.lines(), events: ingested.result.score.vocalLine, pairings: l.pairings(), unreadBars: unreadBarsOf(ingested), ready: l.ready() }
 				: null;
 		},
