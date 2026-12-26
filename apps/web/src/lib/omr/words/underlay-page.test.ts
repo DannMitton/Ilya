@@ -367,6 +367,12 @@ describe('seatPage, the slur gate per system (row 177 step 2): decided, recorded
 		expect(slur.stats.counted.breaches).toEqual([]);
 	});
 
+	it('does not take the reading where its free notes stand away from the words, so that one gets no note (Glazunov op. 27 no. 2)', () => {
+		const n = withFlags([100, 150, 200, 700, 800], { 3: { inSlur: true }, 4: { inSlur: true } });
+		const page = seatPage(layout(system(n, [row(0)])), [[box('ка', 90, 110), box('мир', 690, 710), box('ты', 790, 810)]], seams);
+		expect(shape(page)).toEqual([[['ка', 'single', 0]], [['мир', 'single', 3]], [['ты', 'single', 4]]]);
+	});
+
 	it('leaves a system whose counts disagree exactly as it would be with no slur flags at all', () => {
 		const flagged = withFlags([100, 200, 300], { 1: { inSlur: true }, 2: { inSlur: true } });
 		const read = [[box('ка', 90, 110), box('мир', 190, 210), box('ты', 290, 310)]];

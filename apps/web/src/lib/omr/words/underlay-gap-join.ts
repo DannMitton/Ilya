@@ -40,6 +40,9 @@ const HYPHEN_AT_START = /^[-–—‐‑]/u;
 const HYPHEN_AT_END = /[-–—‐‑]$/u;
 /** Any mark at the end: «...», a quotation mark, a bracket. */
 const OTHER_PUNCT = /\p{P}$/u;
+/** One question mark, and nothing else, after the last letter: a wide hyphen can be read so where the letters before it are no word (`isHyphen`). */
+const ENDS_ONE_QUESTION = /[\p{L}\p{M}]\?$/u;
+const OPENS_SMALL = /^\p{Ll}/u;
 const ENDS_ONE_PERIOD = /[\p{L}\p{M}]\.$/u;
 /**
  * The words of two letters that a poem holds. The dictionary holds many more («го», «мо», «лу», «ду»: names, rare forms, and the names of letters), and
@@ -103,8 +106,16 @@ function piecesOf(seats: readonly Seat[], apart: ReadonlySet<Seat>, longHyphens:
 	return pieces;
 }
 
-function gapAfter(a: Piece, b: Piece): Gap {
+/**
+ * A question mark after letters that are no word, with a small letter after it, ends no question: it is a hyphen misread, and «Э? то» is «Э-то» (Cui
+ * op. 62 no. 12). After a word it may be the print's own: «Чего? я».
+ */
+const isHyphen = (a: Piece, b: Piece, isWord: (word: string) => boolean): boolean =>
+	ENDS_ONE_QUESTION.test(a.last) && OPENS_SMALL.test(b.first) && a.start === a.end && !ONE_LETTER_WORDS.has(a.letters.toLowerCase()) && knownLetters(a.letters, isWord) === 0;
+
+function gapAfter(a: Piece, b: Piece, isWord: (word: string) => boolean): Gap {
 	if (a.stop || a.far || b.far || !OPENS_LETTER.test(b.first) || parts(a.last).back || parts(b.first).front) return 'closed';
+	if (isHyphen(a, b, isWord)) return 'period';
 	const mark = between(a.last, b.first);
 	if (mark === 'end' || (OTHER_PUNCT.test(a.last) && !ENDS_ONE_PERIOD.test(a.last))) return 'closed';
 	const period = mark === 'stop' || a.period || OPENS_PERIOD.test(b.first);
@@ -151,7 +162,7 @@ function knownLetters(word: string, isWord: (word: string) => boolean): number {
 export function joinGaps(seats: readonly Seat[], isWord: (word: string) => boolean, apart: ReadonlySet<Seat> = new Set(), longHyphens: ReadonlySet<Seat> = new Set()): { seats: Seat[]; joined: number } {
 	const pieces = piecesOf(seats, apart, longHyphens);
 	const n = pieces.length;
-	const gaps: Gap[] = pieces.slice(1).map((b, i) => gapAfter(pieces[i], b));
+	const gaps: Gap[] = pieces.slice(1).map((b, i) => gapAfter(pieces[i], b, isWord));
 	// best[i]: the best (known letters, the gaps' own witness) for pieces i to the end, and how many pieces its first word takes.
 	const best = Array.from({ length: n + 1 }, () => ({ known: 0, witness: 0, take: 1 }));
 	for (let i = n - 1; i >= 0; i--) {
@@ -190,7 +201,7 @@ export function joinGaps(seats: readonly Seat[], isWord: (word: string) => boole
 	seats.forEach((seat, i) => {
 		let text = seat.text;
 		if (before.has(i)) text = text.trim().replace(OPENS_PERIOD, '');
-		if (after.has(i) && ENDS_ONE_PERIOD.test(text.trim())) text = text.trim().slice(0, -1);
+		if (after.has(i) && (ENDS_ONE_PERIOD.test(text.trim()) || ENDS_ONE_QUESTION.test(text.trim()))) text = text.trim().slice(0, -1);
 		out.push(text === seat.text ? seat : { ...seat, text });
 		if (after.has(i)) out.push({ ...seat, kind: 'joint', text: '-', note: null, offset: null, unseated: false, runTogether: false });
 	});
