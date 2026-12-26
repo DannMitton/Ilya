@@ -421,7 +421,7 @@ test.describe('the new capture screen on the stub', () => {
 		await open(page, { room: 'marginal-snr' });
 		await toCapture(page);
 		const toast = page.locator('.wizard-toast');
-		await expect(toast).toContainText('The room sounds a little lively.');
+		await expect(toast).toContainText('Ilya hears background noise in your room.');
 		await page.getByRole('button', { name: /^dismiss$/i }).click();
 		await expect(toast).toHaveCount(0);
 		await expect(page.locator('.capture')).toBeVisible();
