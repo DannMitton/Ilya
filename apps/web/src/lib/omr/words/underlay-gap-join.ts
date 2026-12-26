@@ -46,6 +46,8 @@ const ENDS_ONE_PERIOD = /[\p{L}\p{M}]\.$/u;
  * in print those are syllables: «мо имъ» is «моимъ», and «вый ди» «выйди».
  */
 const TWO_LETTER_WORDS = new Set('ад ах бы во вы да до ея ее её ей ею ел ем ёж же за из ил им их ин ко ли ль мы на не ни но ну об ой он от ох ою по со та те то ту ты уж ум ус эй эх юг яд ям'.split(' '));
+/** Words the dictionary holds and no poem does, whose letters begin two printed words: «на лу-гу» is never «налу гу» («нал», cash). */
+const NO_VERSE_WORDS = new Set(['налу']);
 /** A letter, or a period stuck to its front: «.бо» is a hyphen misread, and «бо». */
 const OPENS_LETTER = /^\.?\p{L}/u;
 const OPENS_CAPITAL = /^\.?\p{Lu}/u;
@@ -136,6 +138,7 @@ function knownLetters(word: string, isWord: (word: string) => boolean): number {
 	const n = [...word].length;
 	if (n === 1) return ONE_LETTER_WORDS.has(word.toLowerCase()) ? 1 : 0;
 	if (n === 2 && !TWO_LETTER_WORDS.has(word.toLowerCase())) return 0;
+	if (NO_VERSE_WORDS.has(word.toLowerCase())) return 0;
 	return wordKnown(word, isWord) === true ? n : 0;
 }
 

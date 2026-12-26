@@ -24,6 +24,11 @@ describe('joinGaps', () => {
 		expect(words('дай', 'те')).toEqual(['дай', 'те']);
 	});
 
+	it('never makes «налу», a word no poem holds: «на лу, гу» keeps «на» apart (Volkhova\u2019s Lullaby)', () => {
+		const held = (w: string) => ['на', 'налу', 'лугу'].includes(w);
+		expect(sewWords(joinGaps(seats('на', 'лу', '?', 'гу,'), held).seats).map((w) => w.syllables.map((s) => s.text).join(''))).toEqual(['на', 'лу', 'гу,']);
+	});
+
 	it('takes a period between two of them for the hyphen, alone, at an end, or at a start', () => {
 		expect(words('дай', '.', 'те')).toEqual(['дайте']);
 		expect(words('пес.', 'ня')).toEqual(['песня']);
