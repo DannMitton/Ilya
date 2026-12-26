@@ -5,9 +5,9 @@
 import { test, expect, type Page } from '@playwright/test';
 
 const READING = (f1: number, f2: number) => ({ f1, f2, confidence: 'high', f2Quality: 'clear', reading: 'captured', source: 'measured-user', plausibility: 'plausible' });
-const SEVEN = { i: READING(296, 1705), e: READING(381, 1532), 'ɛ': READING(577, 1311), a: READING(600, 1250), 'ɑ': READING(617, 1013), o: READING(489, 826), u: READING(346, 804) };
-const TEN = { ...SEVEN, 'ɨ': READING(330, 1300), 'ɪ': READING(360, 1500), 'ʌ': READING(560, 1100) };
-/** The stub's [i] is 300 Hz, so these are 300, 360, 306, and 450: the first two stand 18% apart. */
+const SEVEN = { i: READING(296, 1705), e: READING(381, 1532), 'ɛ': READING(577, 1311), a: READING(711, 1113), 'ɑ': READING(617, 1013), o: READING(489, 826), u: READING(346, 804) };
+const TEN = { ...SEVEN, 'ɨ': READING(404, 1100), 'ɪ': READING(393, 1600), 'ʌ': READING(616, 1167) };
+/** The stub's [i] is 296 Hz, so these are 296, 355, 302, and 444: the first two stand 18% apart. */
 const APART = ['captured', { f1Times: 1.2 }];
 const ASK = 'Your two samples of [i] don’t match, and a third will help Ilya choose between them. Please record [i] once more.';
 
@@ -35,7 +35,11 @@ async function openCapture(page: Page) {
 	await expect(page.locator('.capture')).toBeVisible();
 }
 const settled = (page: Page) => expect(page.locator('.main')).toBeEnabled({ timeout: 40_000 });
-const reading = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('shane.profiles.v2')!).voices[0].formants.i);
+const reading = (page: Page) =>
+	page.evaluate(() => {
+		const i = JSON.parse(localStorage.getItem('shane.profiles.v2')!).voices[0].formants.i;
+		return { ...i, f1: Math.round(i.f1) };
+	});
 const ring = (page: Page) => page.locator('.vowel-chart [data-uncertain="i"]');
 const later = (page: Page) => page.getByRole('button', { name: 'Come back to it later' });
 
@@ -44,14 +48,14 @@ test.describe('the circle-back', () => {
 
 	test('a third fry settles two that stood apart: the closest two are averaged, and the ring goes', async ({ page }) => {
 		await retake(page, TEN, [...APART, { f1Times: 1.02 }]);
-		expect(await reading(page)).toMatchObject({ f1: 330, samples: 2, uncertain: true });
+		expect(await reading(page)).toMatchObject({ f1: 326, samples: 2, uncertain: true });
 		await expect(ring(page)).toBeVisible();
 		await expect(page.locator('.stuck p')).toHaveText(ASK);
 		await expect(page.locator('.vowel-btn').first()).toHaveAttribute('aria-label', /recorded, uncertain, selected$/);
 		await expect(page.locator('.take-line .part')).toHaveCount(4); // one fry
 		await page.locator('.main').click();
 		await settled(page);
-		expect(await reading(page)).toMatchObject({ f1: 303, samples: 2 });
+		expect(await reading(page)).toMatchObject({ f1: 299, samples: 2 });
 		expect((await reading(page)).uncertain).toBeUndefined();
 		await expect(ring(page)).toHaveCount(0);
 		await expect(later(page)).toHaveCount(0);
@@ -63,11 +67,25 @@ test.describe('the circle-back', () => {
 		await retake(page, TEN, [...APART, { f1Times: 1.5 }]);
 		await page.locator('.main').click();
 		await settled(page);
-		expect(await reading(page)).toMatchObject({ f1: 330, uncertain: true });
+		expect(await reading(page)).toMatchObject({ f1: 326, uncertain: true });
 		await expect(ring(page)).toBeVisible();
 		await expect(page.locator('.cue')).toHaveText('Your three samples of [i] still don’t match, so Ilya averages the two closest and marks [i] as uncertain. Re-take it anytime.');
 		await expect(later(page)).toHaveCount(0);
 		await expect(page.locator('.take-line .part')).toHaveCount(6); // a new take is a fresh pair
+	});
+
+	test('a third that is unclear says so, stores nothing, and leaves the way out in view', async ({ page }) => {
+		await retake(page, TEN, [...APART, 'provisional-low', { f1Times: 1.02 }]);
+		await page.locator('.main').click();
+		await settled(page);
+		await expect(page.locator('.cue')).toContainText('Try once more');
+		await expect(page.locator('.sr-only[role="status"]').filter({ hasText: 'Try once more' })).toHaveCount(1);
+		await expect(page.locator('.stuck p')).toHaveCount(0);
+		await expect(later(page)).toBeVisible();
+		expect(await reading(page)).toMatchObject({ f1: 326, uncertain: true });
+		await page.locator('.main').click();
+		await settled(page);
+		expect(await reading(page)).toMatchObject({ f1: 299, samples: 2 });
 	});
 
 	test('putting it off keeps the average, marked, through a reload; a tap on the vowel asks again in the same visit, and a later visit takes a fresh pair', async ({ page }) => {
@@ -78,7 +96,7 @@ test.describe('the circle-back', () => {
 		await page.locator('.vowel-btn').first().click();
 		await expect(page.locator('.stuck p')).toHaveText(ASK);
 		await openCapture(page);
-		expect(await reading(page)).toMatchObject({ f1: 330, uncertain: true });
+		expect(await reading(page)).toMatchObject({ f1: 326, uncertain: true });
 		await page.locator('.vowel-btn').first().click();
 		await expect(ring(page)).toBeVisible();
 		await expect(page.locator('.stuck')).toHaveCount(0);
@@ -108,7 +126,7 @@ test.describe('the circle-back', () => {
 		await expect(page.locator('.sr-only[role="status"]').filter({ hasText: 'don’t match' })).toHaveCount(1); // spoken too
 		await page.locator('.main').click();
 		await expect(page.getByRole('heading', { name: 'Your vowel space' })).toBeVisible({ timeout: 40_000 });
-		expect(await reading(page)).toMatchObject({ f1: 303 });
+		expect(await reading(page)).toMatchObject({ f1: 299 });
 	});
 
 	test('a singer who changes their mind and records on is not sent to the summary', async ({ page }) => {

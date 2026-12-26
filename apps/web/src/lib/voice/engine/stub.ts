@@ -3,12 +3,14 @@
  * capture screens can be driven in a browser test (`capture-session.ts` puts it
  * in, never in a singer's build). It scripts each outcome a screen must show.
  *
- * The formant values are illustrative: NOT measured, and NOT Mitton (2020)'s
- * Table 5.3. Nothing in this file is evidence of anything about the engine; the
+ * Each vowel reads as Mitton (2020), Table 5.3 (`REFERENCE`), so a picture taken
+ * on the stub shows a vowel space a voice could have, its dots inside a bass's
+ * ovals. Nothing is measured here, and nothing in this file is evidence of anything about the engine; the
  * measurements are tested in `readiness.test.ts` and `analyze.test.ts`.
  */
 
 import { SWEEP_MS } from './clock';
+import { REFERENCE } from './synthesis';
 import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
 import type { Vowel, CalibratedFormant } from './types';
 import {
@@ -20,28 +22,14 @@ import {
 	type ReadinessResult
 } from './readiness';
 
-/** Illustrative, non-authoritative formant pairs, one per vowel. Stub data only. */
-const STUB_FORMANTS: Record<Vowel, { f1: number; f2: number }> = {
-	i: { f1: 300, f2: 2200 },
-	e: { f1: 450, f2: 2000 },
-	ɪ: { f1: 400, f2: 1900 },
-	ɨ: { f1: 350, f2: 1400 },
-	ɛ: { f1: 550, f2: 1800 },
-	a: { f1: 700, f2: 1400 },
-	ɑ: { f1: 650, f2: 1100 },
-	ʌ: { f1: 600, f2: 1200 },
-	o: { f1: 450, f2: 900 },
-	u: { f1: 350, f2: 800 }
-};
-
-/** Force a specific outcome regardless of vowel, for testing the UI paths. `f1Times`: a clear fry whose fR1 is that many times the table's, for two that stand apart. */
+/** Force a specific outcome regardless of vowel, for testing the UI paths. `f1Times`: a clear fry whose fR1 is that many times the reference's, for two that stand apart. */
 export type StubOutcome = 'captured' | 'provisional-low' | 'provisional-divergent' | 'error-no-audio' | { f1Times: number };
 
 /** Force a specific readiness outcome, for exercising the wizard's three paths. */
 export type StubReadinessOutcome = 'clear' | 'marginal-fry' | 'marginal-snr' | 'no-microphone' | 'no-fry';
 
 function stubFormant(vowel: Vowel, outcome: Exclude<StubOutcome, 'error-no-audio'>): CalibratedFormant {
-	const { f1, f2 } = STUB_FORMANTS[vowel];
+	const { f1, f2 } = REFERENCE[vowel];
 	const base: CalibratedFormant = {
 		f1,
 		f2,

@@ -129,7 +129,7 @@ describe('the first-time explanation', () => {
 	it('is sheet line 17, for the vowel in the selection (the bracketed symbol)', () => {
 		const en = firstTimeExplanation('i', 'en');
 		// English RULED by Dann 2026-12-04 19:23; the French is the desk's draft, not ruled.
-		expect(en).toBe('Start gives you a breath, then sing [i] as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya asks for two fry samples to find your resonances.');
+		expect(en).toBe('Start gives you a breath, then sing [i] as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya compares two fry samples to find your resonances.');
 		expect(firstTimeExplanation('i', 'fr')).toContain('chantez ensuite [i] comme d’habitude');
 	});
 });

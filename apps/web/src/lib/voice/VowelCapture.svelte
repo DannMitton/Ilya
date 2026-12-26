@@ -269,8 +269,8 @@
 	const takeParts = $derived(takePartIds(fryCount).map((id) => ({ id, label: tv(takePartKey(id), language), weight: TAKE_WEIGHTS[id] })));
 	/** The circle-back's ask, about the vowel in the selection. */
 	const asking = $derived(ritual.phase === 'idle' && !stuck && !leaving && settling && toSettle.includes(selected) ? askAgain(selected, language) : null);
-	/** While Ilya asks for a third fry, "[a] is captured." would contradict it: only a notice about the last take stands beside the ask. */
-	const cue = $derived(asking && !notice ? { eye: '', ear: '' } : cueText(cueShown(ritual, notice, selected, sungSet), language));
+	/** While Ilya asks for a third fry, "[a] is captured." would contradict it: only a notice about the last take takes the place of the question. */
+	const cue = $derived(cueText(cueShown(ritual, notice, selected, sungSet), language));
 
 	// ── Gestures ───────────────────────────────────────────────────────────
 	/** What the singer could see from the tap to the reading: the toggle as it stood at the tap. */
@@ -397,7 +397,7 @@
 
 <div class="capture" bind:this={root}>
 	<!-- The cue, spoken: the vowel by its name, never the bare glyph (§4.6). The eye reads the bracketed symbol below. -->
-	<p class="sr-only" role="status" aria-live="polite">{[cue.ear, asking?.ear].filter(Boolean).join(' ')}</p>
+	<p class="sr-only" role="status" aria-live="polite">{asking && !notice ? asking.ear : cue.ear}</p>
 
 	<header class="head">
 		<h2>{tv('capture.title', language)}</h2>
@@ -437,7 +437,8 @@
 		{reducedMotion}
 		dots={takeDots(ritual.take)}
 	/>
-	{#if !asking}<p class="cue" aria-hidden="true">{cue.eye}</p>{/if}
+	<!-- One line at a time: what became of the last take, or else the question. -->
+	{#if !asking || notice}<p class="cue" aria-hidden="true"><Italics text={ilyaItalic(cue.eye)} /></p>{/if}
 	{#if stuckKind}
 		<div class="stuck" role="group">
 			<p>{stuckKind === 'core' ? tv('capture.stuck.core', language) : tv(`capture.stuck.${stuckKind}`, language, { v: bracket(stuck!) })}</p>
@@ -450,7 +451,7 @@
 		</div>
 	{:else if asking}
 		<div class="stuck" role="group">
-			<p aria-hidden="true"><Italics text={ilyaItalic(asking.eye)} /></p>
+			{#if !notice}<p aria-hidden="true"><Italics text={ilyaItalic(asking.eye)} /></p>{/if}
 			<button type="button" onclick={putOffThird}>{tv('capture.stuck.skip', language)}</button>
 		</div>
 	{:else if skippedReturned && skipped.length > 0 && ritual.phase === 'idle'}
@@ -464,7 +465,7 @@
 		</div>
 	{/if}
 	{#if showExplain}
-		<p class="explain-first">{firstTimeExplanation(selected, language)}</p>
+		<p class="explain-first"><Italics text={ilyaItalic(firstTimeExplanation(selected, language))} /></p>
 	{/if}
 
 	<div class="buttons" role="group" aria-label={tv('capture.vowels', language)}>
