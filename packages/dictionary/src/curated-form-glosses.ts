@@ -279,4 +279,26 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['лель', { en: 'Lel', fr: 'Lel' }],  // Not in the dictionary; the shepherd of The Snow Maiden, and the god of love
   ['леля', { en: 'Lel', fr: 'Lel' }],  // As лель
   ['ног', { en: 'leg, foot', fr: 'jambe, pied' }],  // EN: feet; FR: partitive de; as нога
+  // The poems batch 5 adds (26 December 2026).
+  ['глоткам', { en: 'sip, gulp', fr: 'gorgée' }],  // EN: throat; the sips from the cup of life
+  ['мигом', { en: 'moment, in a flash', fr: 'instant, aussitôt' }],  // FR: rapidement; the moments in the poem
+  // The second reading of batch 5's poems.
+  ['биться', { en: 'to beat, to fight', fr: 'battre, se battre' }],  // Filed under бить; the pulse beats
+  ['забыться', { en: 'to doze, to drop off', fr: 's’oublier, somnoler' }],  // Filed under забыть
+  ['отдаться', { en: 'to give oneself up', fr: 'se livrer' }],  // FR: redonner
+  ['метаться', { en: 'to toss about', fr: 's’agiter' }],  // Filed under метать
+  ['родимый', { en: 'native, dear', fr: 'natal, cher' }],  // Filed under родить, "to give birth"
+  ['дружно', { en: 'together, as one', fr: 'ensemble' }],  // Everyone at once; not "friendly"
+  ['дружней', { en: 'together, as one', fr: 'ensemble' }],  // As дружно
+  ['видно', { en: 'evidently, visible', fr: 'évidemment, visible' }],  // Both senses are sung
+  ['порою', { en: 'at times', fr: 'parfois' }],  // Filed under пора, "time"; as порой
+  ['снежок', { en: 'snow, snowball', fr: 'neige' }],  // Filed under снег
+  ['снежком', { en: 'snow, snowball', fr: 'neige' }],  // As снежок
+  ['давай', { en: 'to give, let’s', fr: 'donner, allons' }],  // «Давай улетим», let's fly away
+  ['сменившись', { en: 'to exchange', fr: 'échanger' }],  // Exchanging rings
+  ['скованы', { en: 'to forge', fr: 'forger' }],  // The wedding crowns are forged, and nobody is in chains
+  ['светлей', { en: 'brighter', fr: 'plus clair' }],  // The comparative
+  ['затею', { en: 'to start, a scheme', fr: 'lancer, un projet' }],  // The verb затеять and the noun затея
+  ['взбейка', { en: 'to fluff up', fr: 'secouer, tapoter' }],  // A pillow or a bed; FR: whipping cream
+  ['стенанья', { en: 'groaning, moaning', fr: 'gémissement' }],  // FR: a participle
 ]);

@@ -53,6 +53,12 @@ export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: str
 	лапы: { en: 'hind legs', fr: 'pattes de derrière', lemma: 'дыбы', pos: 'noun' },
 	женщины: { en: 'womenfolk', fr: 'bonnes femmes', lemma: 'бабьё', pos: 'noun' }, // a scornful collective; the dictionary has only бабий, "womanish"
 	достоин: { en: 'to be worth, to deserve', fr: 'valoir, mériter', lemma: 'стоить', pos: 'verb' },
+	// Same stress as the default; only the meaning is the line's own. French drafts of 2026-12-26.
+	Лила: { en: 'Lila', fr: 'Lila', pos: 'name' },
+	зреть: { en: 'to ripen', fr: 'mûrir', lemma: 'спеть', pos: 'verb' },
+	зерно: { en: 'grain', fr: 'blé, grain', lemma: 'хлеб', pos: 'noun' },
+	пировать: { en: 'to hold, to give', fr: 'tenir, donner', lemma: 'править', pos: 'verb' },
+	время: { en: 'time, season', fr: 'temps, saison', lemma: 'пора', pos: 'noun' },
 };
 
 export const LINE_READINGS: readonly LineReading[] = [
@@ -66,6 +72,12 @@ export const LINE_READINGS: readonly LineReading[] = [
 	['благо́м пылу', 'grammar', 'благой'],
 	['любви не сто́ю', 'grammar', 'достоин'],
 	['не сто́ит труда', 'grammar', 'достоин'],
+	['по́лно пугаться', 'grammar', 'довольно'],
+	['хле́б с полей', 'grammar', 'зерно'],
+	['пир буду пра́вить', 'grammar', 'пировать'],
+	['поздней осени поро́ю', 'grammar', 'время'],
+	['станет спе́ть', 'grammar', 'зреть'], // the ear of rye, not a singer
+	['младая Ли́ла', 'grammar', 'Лила'],
 
 	// ── Pushkin ──
 	['ангелов полёт', 'metre'], // Пророк, iambic tetrameter; "flight", where по́лет is "he weeds"

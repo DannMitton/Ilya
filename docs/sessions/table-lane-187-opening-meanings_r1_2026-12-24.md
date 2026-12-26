@@ -416,3 +416,234 @@ cloud-lane-217 `d8fda682` is merged here. It settles the four stresses named und
   « forme, image », нога "leg, foot" « jambe, pied ».
 - Every French row on the draft page, with five changed from what stands above: поцелуй « un baiser », нега
   « volupté, délice », полёт « vol, envol », внять « entendre, écouter », and бабьё « bonnes femmes ».
+
+### The poems of batch 5, and a second reading, 26 December 2026
+
+Batch 5 brings the library to 356 poems. Its 29 new poems were read word by word, first by Claude, then by Fable, who saw the
+lines and not the reasons. Each fault was then looked up in every library line. 1,213 sung words changed, and no stress or
+IPA changed. No Russian or French speaker has read these. New French here is a draft until Dann rules it.
+
+«как» is the widest change: it opened on "how" in all 360 places, and most of them compare one thing with another.
+Left as they were: «то» "(then)", «друг друга» word by word, «станем-ка», and three compounds joined from two halves.
+
+| Headword | Was | Now | Places | A line |
+|---|---|---|---|---|
+| как | how / comment | like, how / comme, comment | 360 | Как звон отдалённой свирели |
+| милый | dear, sweet / gentil, agréable | dear, sweet / cher, doux | 105 | Комнатка тесная тихая милая |
+| дева | maiden, maid, virgin / vierge | maiden, virgin / jeune fille, vierge | 37 | Но я вручить хочу деву невинную |
+| чтоб | that...should / afin que, pour que | so that, that / afin que, pour que | 37 | Чтоб я в обители отвык |
+| земля | Earth / Terre | earth / terre | 33 | О сырую землю |
+| свиданье | appointment / rendez-vous | meeting, tryst / rendez-vous | 23 | Свиданья верного с тобой |
+| узнать | to recognize / reconnaître | to learn, recognize / savoir, reconnaître | 22 | Немного пользы вам узнать |
+| звучать | to sound right / sonner | to sound, to ring / résonner, sonner | 15 | А голос так дивно звучал |
+| отдать | to give back / redonner | to give, to give up / donner, rendre | 15 | Не отдала бы сердца я |
+| тревога | alarm, alert / anxiété, inquiétude | alarm, anxiety / alarme, inquiétude | 13 | В тревоге мирской суеты |
+| проснуться | to awake, to wake up / se lever | to wake up / se réveiller | 13 | С диким смехом вдруг проснулся |
+| безумный | crazy, mad, insane / déraisonnable | mad, insane / fou, insensé | 13 | В глазах угас Безумный бред |
+| великий | large, big / grand, large | great, large / grand | 11 | Своих царей великих поминают |
+| молодец | fine fellow, fine / jeune homme, gars | fine fellow / jeune homme, gars | 11 | Наши молодцы домой |
+| роскошный | luxurious / luxueux | lush, luxurious / luxuriant, luxueux | 11 | Любви роскошная звезда |
+| дочь | daughter / fille, gamine, gosse | daughter / fille | 11 | Дочь бедную оплакивал он долго |
+| волнение | choppiness / roulis des vagues | agitation, emotion / émoi, agitation | 10 | Души неопытной волненья |
+| гулять | to walk / se promener | to stroll, to revel / se promener, fêter | 10 | Гуляет вольная луна |
+| лик | face / face, visage. Note | face, countenance / visage, face | 10 | С коварной усмешкою лики злобныя |
+| лихой | evil, hard, sinister / audacieux | evil, dashing / mauvais, fougueux | 10 | Да и лих его не имаючи |
+| мирный | peace / pacifique | peaceful / paisible | 9 | И вспомнил я наш мирный дом |
+| жар | heat / braise | heat, ardour / chaleur, ardeur | 9 | То жар бессильный и пустой |
+| повсюду | everywhere, far / partout | everywhere / partout | 8 | Ты найдёшь меня повсюду |
+| бросить | to throw / jeter, lancer | to throw, to abandon / jeter, abandonner | 8 | Люди бросили людям отдали |
+| навстречу | in the opposite / dans le sens | towards, to meet / à la rencontre de | 7 | И как они навстречу дню |
+| гой | Goy, gentile / goy | hey, hail / holà, ô | 7 | Гой ты Днепр мой Днепр широкий |
+| бола | bola / bola | more / plus, davantage | 7 | Я к вам пишу  чего же боле |
+| признанье | acknowledgement / reconnaissance | avowal, confession / aveu | 7 | Признанье в страсти пылкой и безумной |
+| мимо | past, by / passé | past, by / à côté, devant | 7 | Мимо острова Буяна |
+| Грозный | Grozny / Redoutable | stern, terrible / redoutable, terrible | 7 | Мой Димитрий мститель грозный |
+| неволя | slavery / esclavage | captivity, bondage / captivité | 7 | Так почуешь в неволе злой |
+| скакать | to ride a horse / gambader | to gallop, to leap / galoper, sauter | 7 | Скачет пёстрая сорока |
+| чтобы | that...should / afin que, pour que | so that, that / afin que, pour que | 6 | чтобы замуж меня взял |
+| жертва | sacrifice / victime | sacrifice, victim / sacrifice, victime | 6 | Он жертва случая и преступленья |
+| видно | evidently / evidemment | evidently, visible / évidemment, visible | 6 | Ему постыла видно я |
+| согреть | to warm up / « chauffer » | to warm / réchauffer | 6 | Согрей у себя на груди |
+| виться | to wave, to curl / onduler, boucler | to curl, to circle / onduler, tournoyer | 5 | Вились красуясь меж дерёв |
+| пока | for the present / salut | while, for now / tant que, d’ici là | 5 | Тонул пока полдневный зной |
+| плескать | to splash / applaudir | to splash / clapoter, jaillir | 5 | Да в берега плескал поток |
+| изменить | to change / changer, altérer | to change, to betray / changer, trahir | 5 | Мне изменил клянусь старик |
+| создание | creation / création | creature, creation / créature, création | 5 | Прости небесное созданье что я нарушил твой покой |
+| спеть | to sing / mûrir | to sing / chanter | 5 | Старый гусляр песнюдумку споёт |
+| обнимать | to hug, to embrace / embrasser, prendre | to embrace, to hug / étreindre, enlacer | 5 | наш грешный мир объемлющий |
+| тревожный | alarming, disturbing / inquiet, troublé | anxious, troubled / inquiet, troublé | 5 | Средины тревожная сила |
+| сливаться | to flow together / confluer | to merge, to blend / se fondre, s’unir | 4 | Там где сливаяся шумят |
+| озарённый | to light up / éclairer | lit up / illuminé | 4 | Озарена его лучом |
+| дружный | friendly / amical | together, as one / ensemble | 4 | Бежали дружно и легко |
+| горючее | fuel, gasoline / carburant | burning, bitter / brûlant, amer | 4 | Одна и грустна на утёсе горючем |
+| плясать | to dance, to esp. / danser | to dance / danser | 4 | Песни петь плясать кончим мы |
+| навевать | to blow / souffler | to waft, to bring / souffler, évoquer | 4 | Грёзы любви навевая |
+| бранный | abusive, offensive / injurieux | martial, of battle / guerrier, martial | 4 | И бранной славы пир весёлый |
+| злоба | bitterness / amertume | malice, spite / méchanceté, haine | 4 | жертву алчности Бориса жертву злобы Годунова |
+| пролить | to spill / renverser, répandre | to spill, to shed / verser, répandre | 4 | в душу скорбную пролей |
+| поникнуть | to droop, to wilt / se faner, flétrir | to droop / s’incliner, pencher | 4 | Поникла и умолкла |
+| родить | to give birth / donner le jour | native, dear / natal, cher | 4 | Ещё вчера имел я хлеб и кров родимый |
+| душевный | mental, psychic / psychique | of the soul, inner / de l’âme, intérieur | 4 | Томимая весь день душевною борьбой |
+| слить | to pour out / déverser | to merge, to pour / unir, fondre | 4 | И ничего мы вместе не сольём |
+| оторвать | to tear/pull away / déchirer | to tear/pull away / arracher, détacher | 3 | Грозой оторванный листок |
+| виться | to wave, to curl / se friser | to curl, to circle / onduler, tournoyer | 3 | Дымилась прах вился столбом |
+| родимый | to give birth / donner le jour | native, dear / natal, cher | 3 | Пройти в родимую страну |
+| метаться | to rush about / jeter, lancer | to toss about / s’agiter | 3 | Металась прыгала она |
+| забыться | to doze, to drop off / oublier | to doze, to drop off / s’oublier, somnoler | 3 | Тут я забылся Божий свет |
+| дружина | bodyguard, retinue / armée d’un prince | troops, retinue / troupe armée | 3 | На дружины князя |
+| сменить | to change / changer | to change, replace / changer, remplacer | 3 | Сменит не раз младая дева |
+| закалённый | to temper / tremper | hardened, tempered / aguerri, trempé | 3 | И закалённому судьбой |
+| сорвать | to pick, to pluck / déchirer | to pick, to tear off / cueillir, arracher | 3 | Я сорвала лазоревый |
+| бывалый | worldly-wise / expérimenté | former, seasoned / ancien, expérimenté | 3 | Где же ты радость бывалая |
+| шпага | rapier / désigne une épée | sword, rapier / épée | 3 | С гитарой и шпагой |
+| забыть | to doze, to drop off / oublier | to doze, to drop off / s’oublier, somnoler | 3 | О если б сном забыться я могла |
+| русский | Russian, related / russe | Russian / russe | 3 | Мы стойкостью русской |
+| пронестись | to rush / transporter | to sweep past / passer, s’envoler | 3 | Пронеслася бы слава Новгорода |
+| род | generation, birth / famille, clan | kin, clan / famille, clan | 3 | Немало их я выкрал на роду |
+| гадать | to tell fortunes / dire la bonne | to tell fortunes / prédire, deviner | 3 | Не думал не гадал я |
+| часовой | hour / horaire | sentry / sentinelle | 3 | Анчар как грозный часовой |
+| становиться | to stand / être, être debout | to become, to stand / devenir, se placer | 3 | Всё бледней становилась она |
+| чаша | bowl / verre, coupe | cup, chalice / coupe, calice | 3 | Чаша утра |
+| слабеть | to weaken, to grow / faiblir | to weaken / faiblir | 3 | Память о солнце в сердце слабеет |
+| сплести | to weave / tisser | to weave, to plait / tresser | 3 | О сплетём же истомности тел |
+| нищий | poor, beggarly / pauvre, misérable | beggar, destitute / mendiant, indigent | 3 | Старушка нищая стоит |
+| лозунг | slogan, watchword / slogan | watchword, slogan / mot d’ordre | 3 | Он шепчет пароль свой и лозунг |
+| горючий | combustible / combustible | burning, bitter / brûlant, amer | 2 | В неё горючею росой |
+| хоровод | khorovod / ronde, danse en rond | round dance / ronde | 2 | Проснулся день и хоровод |
+| ласкаться | to caress / se caresser | to cuddle, to nestle / se blottir, câliner | 2 | Ко мне ласкалась Чешуёй |
+| навеять | to blow / souffler | to waft, to bring / souffler, évoquer | 2 | Стрелы вражьи ты навеял |
+| признание | acknowledgement / reconnaissance | avowal, confession / aveu | 2 | С признаньем сладостным в устах |
+| пролить | to spill / renverser | to spill, to shed / verser, répandre | 2 | Слезу пролить над ранней урной |
+| грозный | severe, harsh, cruel / redoutable | stern, terrible / redoutable, terrible | 2 | Льдины грозные льдины плывут |
+| проклятый | to curse, to damn / maudit | accursed, damned / maudit | 2 | С убийцей вместе проклята |
+| конченный | to finish, to end / finir, terminer | finished, over / fini, terminé | 2 | Итак всё кончено Судьбой неумолимой |
+| светлеть | to lighten / pâlir | brighter / plus clair | 2 | Снега вешнего светлей |
+| проклятый | damned, cursed / maudit | accursed, damned / maudit | 2 | Проклятый мир Презренный мир |
+| поплестись | to push off / partir | to trudge off / se traîner | 2 | и в дальний путь поплёлся |
+| скупой | avaricious / avare, avidement | miserly, meagre / avare | 2 | В пустыне чахлой и скупой |
+| долой | down / loin, dehors | away, off / loin, dehors | 2 | Не стряхнуть вас разом с плеч долой |
+| закрыть | to cover, to hide / fermer | to close, to cover / fermer, couvrir | 2 | Закрывши глаза без движенья |
+| пора | time / temps | at times / parfois | 2 | И он порою сладко блещет |
+| невозможно | impossibly / impossiblement | impossible / impossible | 2 | А вечно любить невозможно |
+| засыпанный | to fill up / remplir | covered, buried / recouvert, enseveli | 2 | Засыпан я |
+| бедняк | poor man, pauper / clochard | poor man, pauper / pauvre, indigent | 2 | Бедняк иссохший чуть живой |
+| осторожно | carefully / soigneusement | carefully / prudemment | 2 | Это ты осторожно так обнял меня |
+| проклятье | damnation / malédiction | curse / malédiction | 2 | Умолкнут стоны и проклятья |
+| голубчик | my dear, my / mon cher | my dear / mon cher | 2 | Он спешит голубчик мой |
+| выход | going out, coming / sortie | way out, exit / sortie, issue | 2 | Так к выходу их силе нужен путь |
+| мозг | brain / moelle | brain / cerveau | 2 | Сожжётся мозг и разорвётся грудь |
+| разорваться | to break, to tear / briser | to burst, to tear / éclater, se déchirer | 2 | Сожжётся мозг и разорвётся грудь |
+| опасный | dangerous, perilous / redoutable | dangerous / dangereux | 2 | Да готовясь в бой опасный |
+| отвратить | to avert, to ward / éviter | to avert / détourner | 2 | Удар жестокий отврати |
+| сыпаться | to fall, to pour / saupouder, verser | to pour, to fall / tomber, pleuvoir | 2 | Сыпались звёзды сверкая |
+| гласить | to say, to read / dire | to proclaim, to say / proclamer, dire | 2 | Бегут и блещут и гласят |
+| биться | to fight / combattre | to beat, to fight / battre, se battre | 1 | Как сердце билося живей |
+| метать | to rush about / jeter, lancer | to toss about / s’agiter | 1 | Метаться медленней дышать |
+| свидание | appointment / rendez-vous | meeting, tryst / rendez-vous | 1 | Сладкий свидания час |
+| грозный | Grozny / Redoutable | stern, terrible / redoutable, terrible | 1 | Тяжка десница грозного судии |
+| править | to govern, to rule / gouverner, diriger | to rule, to steer / gouverner, diriger | 1 | Иль к безумью правишь бег |
+| молодец | brave man, clever / jeune homme, gars | fine fellow / jeune homme, gars | 1 | Двух молодцев |
+| отдать | to give oneself up / redonner | to give oneself up / se livrer | 1 | Ты не смеешь отдаться безумствам любви |
+| сливаться | to flow together / déverser | to merge, to blend / se fondre, s’unir | 1 | Я душою сливаюсь с твоею душой |
+| жарколечко | heat, ring / braise, anneau | heat, ring / chaleur, anneau | 1 | Жарколечко на руке |
+| девакрасота | maiden, beauty / vierge, beauté | maiden, beauty / jeune fille, beauté | 1 | Влюблён я девакрасота |
+| пора | time / temps | time, season / temps, saison | 1 | Как поздней осени порою |
+| безумномятежной | crazy, rebellious / déraisonnable | mad, rebellious / fou, rebelle | 1 | С тоской глубокой и страстью безумномятежной |
+| наступить | to tread, to step on / marcher sur, fouler | to come, to begin / arriver, commencer | 1 | И смерть пришла наступило за гробом свиданье |
+| объясниться | to explain oneself / expliquer, clarifier | to declare oneself / se déclarer | 1 | Он робко в любви объяснился |
+| прогнать | to drive / pousser devant | to drive away / chasser | 1 | Она прогнала его прочь |
+| замолкнуть | to become / fall / se taire | to fall silent / se taire | 1 | Мои стремления замолкнут безответны |
+| подавленный | to suppress / réprimer | crushed, suppressed / accablé, réprimé | 1 | Я сам себе кажусь подавленным страданьем |
+| затерянный | to mislay, to lose / égarer | lost / perdu | 1 | Среди безбрежности затерянным созданьем |
+| томящийся | to pine / languir | languishing / languissant | 1 | Томящимся в брожении пустом |
+| глотка | throat, gullet / pharynx | sip, gulp / gorgée | 1 | А чашу жизни пьём мы по глоткам |
+| выпитый | to drink / boire | drained, drunk up / bu | 1 | О том что выпито мы все жалеем боле |
+| бить | to fight / battre, frapper | to beat, to fight / battre, se battre | 1 | Но биться пульс не может перестать |
+| миг | moment, instant / rapidement | moment, in a flash / instant, aussitôt | 1 | За мигом миг хватая и губя |
+| искушать | to experience / tenter | to tempt / tenter | 1 | Не искушай меня без нужды |
+| разочарованный | to disappoint / décevoir | disappointed / déçu | 1 | Разочарованному чужды |
+| изменивший | to change / changer, altérer | unfaithful / infidèle | 1 | Раз изменившим сновиденьям |
+| барабанщик | drummer / tambour | drummer / joueur de tambour | 1 | Из гроба встаёт барабанщик |
+| барабан | drum / cylindre | drum / tambour | 1 | И в тёмных гробах барабан |
+| егерь | gamekeeper / chasseur à pied | chasseur, gamekeeper / chasseur à pied | 1 | Встают молодцы егеря |
+| усач | A man with a / barbeau | man with a moustache / moustachu | 1 | Встают усачи кирасиры |
+| юг | south / youga | south / sud | 1 | И с севера с юга летят |
+| адъютант | aide-de-camp / adjudant | aide-de-camp / aide de camp | 1 | И едут за ним адъютанты |
+| собирать | to gather / collecter | to gather / rassembler | 1 | Потом он в кружок собирает |
+| Франция | France / France, pays | France / France | 1 | И Франция тот их пароль |
+| Елена | Yelena / Hélène | Helena / Hélène | 1 | Тот лозунг Святая Елена |
+| усопнуть | to die / mourir | deceased / défunt | 1 | Встаёт император усопший |
+| точить | to sharpen / verser | to sharpen / aiguiser | 1 | Точит свой кинжал |
+| казак | Cossack, cossack / kazak | Cossack / cosaque | 1 | И казак душой |
+| скучать | to be bored / s'ennuyer | to be bored, to miss / s’ennuyer | 1 | Стану думать что скучаешь |
+| ставить | to put, to place / appliquer | to put, to place / mettre, poser | 1 | Ставь перед собой |
+| зеленеть | to become, turn / verdir | to turn green / verdir | 1 | Надо мной чтоб вечно зеленея |
+| прерывать | to abort, to cut / interrompre | to interrupt / interrompre | 1 | Мой стон молил не прерывать |
+| решётка | lattice / grille | bars, grating / grille, barreaux | 1 | Сижу за решёткой в темнице сырой |
+| махать | to wave, to flap / brandir | to wave, to flap / agiter, battre | 1 | Мой грустный товарищ махая крылом |
+| давать | to give / donner | to give, let’s / donner, allons | 1 | И вымолвить хочет Давай улетим |
+| синеть | to turn/become blue / bleuir | to turn blue / bleuir | 1 | Туда где синеют морские края |
+| светлеть | to lighten / pâlir | to brighten / s’éclaircir | 1 | Светлеет сердце вновь |
+| Лила | to pour, to spill / verser | Lila / Lila | 1 | Очам моим младая Лила |
+| заснувший | to fall asleep / s'endormir | sleeping / endormi | 1 | Души заснувшей пробудила |
+| отводить | to lead away / emmener | to turn away / détourner | 1 | Ты взор с холодностью отводишь |
+| чей-то | someone's / à quiconque | someone’s / de quelqu’un | 1 | Чьито души веселя |
+| кашка | porridge, gruel / bouillie | clover, porridge / trèfle, bouillie | 1 | За лугами красной кашки |
+| смениться | to turn, to change / changer | to exchange / échanger | 1 | И сменившись с ней колечком |
+| колечко | ring / diminutif de | little ring / petit anneau | 1 | И сменившись с ней колечком |
+| вздрогнуть | to start / commencer | to start, to shudder / tressaillir | 1 | Вздрогнула мать оглянулась тревожно |
+| полно | full, complete / plein, parfait | enough, stop / assez, ça suffit | 1 | Полно пугаться мой друг |
+| замолчать | to become / fall / se taire | to fall silent / se taire | 1 | Да замолчи же молю |
+| глядь | lo and behold! / et voilà | lo and behold / et voilà | 1 | Глядь так и есть В темноте мужика |
+| мужик | man / homme, mec, type | peasant, man / moujik, homme | 1 | Глядь так и есть В темноте мужика |
+| напиться | to quench thirst / se désaltérer | to drink, get drunk / boire, s’enivrer | 1 | Пьян напился |
+| взыграть | to start / commencer | to surge up, to play / se déchaîner, jouer | 1 | Взыграла |
+| снежок | snowball / neige | snow, snowball / neige | 1 | Я тебя голубчик мой снежком |
+| затея | enterprise / entreprise | to start, a scheme / lancer, un projet | 1 | Затею |
+| взбейка | to beat up / battre la crème | to fluff up / secouer, tapoter | 1 | Взбейка постель |
+| лебёдка | pen / cygne femelle | swan / cygne | 1 | Лебёдка |
+| запевать | to set/give the / entonner | to start singing / entonner | 1 | Запевай |
+| снег | snowball / neige | snow, snowball / neige | 1 | Да снежок |
+| удалой | bold, prow / audacieux | bold, daring / audacieux | 1 | Станемка в кружки да удалой |
+| сжатый | to press, to squeeze / moissonner | reaped / moissonné | 1 | Снопики на сжатых полосках |
+| пьяница | drunkard, drunk / ivrogne | drunkard / ivrogne | 1 | Горького пьяницу в мраке ночном |
+| блестящий | to shine / briller | shining, brilliant / brillant | 1 | Сон не смыкает блестящие очи |
+| обвитый | to wind around / enrouler autour | entwined / enlacé | 1 | Стан твой как тучей обвит |
+| тюремный | prison / relatif à la prison | prison / de prison | 1 | В вешнюю ночь за тюремной оградой |
+| бесценный | priceless / qui n’a pas de | priceless / inestimable | 1 | Рыцарь пришёл за бесценной наградой |
+| грохотать | to crash, to roll / s'écraser | to rumble, to roar / gronder | 1 | Грохочет битва блещут брони |
+| орудие | tool, instrument / outil | gun, tool / canon, outil | 1 | Орудья жадные ревут |
+| биться | to fight / battre, frapper | to beat, to fight / battre, se battre | 1 | Пылает полдень люди бьются |
+| драться | to fight, to scuffle / déchirer | to fight / se battre | 1 | Закат бледнее но дерутся |
+| брань | scolding / bataille | battle, scolding / bataille, injures | 1 | И пала ночь на поле брани |
+| стенание | groaning, moaning / gémissant | groaning, moaning / gémissement | 1 | Стенанья к небу поднялись |
+| поссорить | to embroil / brouiller | to set at odds / brouiller | 1 | Жизнь вас поссорила я помирила |
+| сложить | to lay together / composer | to lay down, to fold / déposer, plier | 1 | В землю потом свои кости сложите |
+| править | to govern, to rule / gouverner, diriger | to hold, to give / tenir, donner | 1 | Пир буду править в полуночный час |
+| походный | march, marching / marche | marching / de marche | 1 | С своей походною клюкой |
+| поседеть | to become gray / grisonner | to turn grey / grisonner | 1 | Она в угрозах поседела |
+| одолеть | to overcome / surmonter | to overcome / vaincre | 1 | Она уж многих одолела |
+| хлеб | bread / pain | grain / blé, grain | 1 | Сбирают вместе хлеб с полей |
+| голодать | to starve, to go / être affamé | to starve / souffrir de la faim | 1 | В награду вместе голодают |
+| поживать | to live / vivre un certain | to live, to get on / vivre, aller | 1 | Как другие поживают |
+| сойтись | to meet, to come / se réunir | to gather, to meet / se réunir | 1 | Другие праздновать сошлись |
+| смениться | to turn, to change / changer | to turn, to change / changer, échanger | 1 | Вино сменилось им в забаву |
+| дрожащий | to shiver / grelotter, trembler | trembling / tremblant | 1 | Рукой дрожащею от злости |
+| злость | spite, malice / méchanceté, malice | anger, spite / colère, dépit | 1 | Рукой дрожащею от злости |
+| скованный | to forge / forger | chained, bound / enchaîné | 1 | Скован друг |
+| слиться | to flow together / déverser | to merge, to blend / se fondre, s’unir | 1 | Блаженство всё слилось у них |
+| залитый | to flood / inonder | flooded, bathed / inondé | 1 | Всё небо залито огнями |
+| заряжать | to load / charger un canon | to load / charger | 1 | Ружьё заряжает джигит |
+| награждённый | to reward, to award / récompenser | rewarded / récompensé | 1 | Всегда награждён |
+| погубить | to wreck / détruire | to ruin, to destroy / perdre, détruire | 1 | Пускай его смерть и погубит |
+| кой | how, which, who / comment | which, what / quel | 1 | По коей нищий я иду |
+| заключить | to conclude / conclure | to enclose, to end / enfermer, conclure | 1 | И всю природу заключить |
+| обставить | to surround / arranger | to arrange / arranger | 1 | Всё обставил чудно |
+| гривна | grivna / torque, collier | coin (10 kopecks) / pièce (10 kopecks) | 1 | Будет гривна со ста |
+| вечнозелёный | evergreen / persistant | evergreen / toujours vert | 1 | Вечнозелёные ели |
+| отражать | to repel, to ward / réfléchir | to reflect, to repel / refléter, repousser | 1 | Образ её отражая |
+| кузнечик | bush-cricket / sauterelle | grasshopper / sauterelle | 1 | Крики кузнечиков резвых |
+| изволить | to desire, to wish / vouloir, désirer | to deign, to wish / daigner, vouloir | 1 | Где изволил пропадать |
+| гонец | courier / coursier, messager | messenger / messager | 1 | Мы молодой весны гонцы |
+| опустошённый | to devastate / vider | laid waste / dévasté | 1 | И сад был весь опустошён |
+| колючий | thorny, spiny / mordant | thorny, prickly / épineux | 1 | Венок колючий для него |

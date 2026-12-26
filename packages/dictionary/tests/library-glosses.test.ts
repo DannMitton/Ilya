@@ -50,7 +50,7 @@ describe('LIBRARY_GLOSSES', () => {
     expect(page(caress, 'ласки', 'fr').machine).toBe(false);
   });
 
-  it('keeps every gloss within the page column, and no key in two lists', () => {
+  it('keeps every gloss within the page column, and no key in two lists with two meanings', () => {
     for (const [k, g] of LIBRARY_GLOSSES) {
       expect(k).toBe(k.toLowerCase());
       for (const text of [g.en, g.fr]) {
@@ -59,7 +59,9 @@ describe('LIBRARY_GLOSSES', () => {
         expect(text.length, `${k} ${text}`).toBeLessThanOrEqual(20);
       }
       expect(CURATED_GLOSSES.has(k), k).toBe(false);
-      expect(CURATED_FORM_GLOSSES.has(k), k).toBe(false);
+      // «биться» the word is also filed under бить, so it needs both rows, and they must agree.
+      const form = CURATED_FORM_GLOSSES.get(k);
+      if (form) expect([form.en, form.fr], k).toEqual([g.en, g.fr]);
     }
   });
 });
@@ -142,5 +144,23 @@ describe('an everyday word with another meaning in the poems', () => {
   ])('«%s» prints both, the everyday one first', (word, enBefore, frBefore, en, fr) => {
     const e = entry(enBefore, frBefore, 'noun', word);
     expect([page(e, word, 'en').text, page(e, word, 'fr').text]).toEqual([en, fr]);
+  });
+});
+
+describe('meanings read in the poems of batch 5 (26 December 2026)', () => {
+  it.each([
+    ['часовой', 'часовой', 'sentry', 'sentinelle'],
+    ['боле', 'бола', 'more', 'plus, davantage'],
+    ['горючих', 'горючее', 'burning, bitter', 'brûlant, amer'],
+    ['спою', 'спеть', 'to sing', 'chanter'],
+    ['волненье', 'волнение', 'agitation, emotion', 'émoi, agitation'],
+    ['биться', 'бить', 'to beat, to fight', 'battre, se battre'],
+    ['родимый', 'родить', 'native, dear', 'natal, cher'],
+    ['усопший', 'усопнуть', 'deceased', 'défunt'],
+    ['как', null, 'like, how', 'comme, comment'],
+  ])('%s', (word, lemma, en, fr) => {
+    const entry = { en: 'the dictionary’s own', fr: 'celui du dictionnaire' };
+    expect(formatGlossWithSource(entry, lemma, word, 'en').text).toBe(en);
+    expect(formatGlossWithSource(entry, lemma, word, 'fr').text).toBe(fr);
   });
 });
