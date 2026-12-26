@@ -13,7 +13,6 @@ import type { SongMetadata, SyllableOverride, UserStressOverride, YoToggle } fro
 import type { MetadataField } from '$lib/metadata-provenance';
 import type { PairingMap } from '$lib/score/pairings';
 import type { CorrectionMap } from '$lib/score/correction';
-import type { BarAnswers } from '$lib/score/bar-answers';
 import type { FailureReason } from '$lib/storage-outcome';
 import type { GlossRow } from '$lib/text/gloss-edit';
 import type { PoemSource } from '$lib/text/poem-source';
@@ -208,15 +207,6 @@ export interface SongRecord {
 	 * changed the text.
 	 */
 	poemSource?: PoemSource;
-	/**
-	 * CORRECTIONS SLICE 3, 2026-11-05. WHAT THE SINGER ANSWERED ABOUT THE BARS
-	 * THAT DO NOT ADD UP, kept with the song: per bar, "Matches my score" or
-	 * changed, each with a fingerprint of the bar's events at the moment of the
-	 * answer, so a bar whose notes have since changed is asked again
-	 * (`score/bar-answers.ts`). Stored only while there is an answer, or the
-	 * line is put away (NOT WIRED). Absent means none.
-	 */
-	barAnswers?: BarAnswers;
 	/**
 	 * ROW 184 (WORD MARKS), 2026-11-10. THE INSPECTOR'S PER-WORD MARKS (stress, ё, syllable boundaries, spot reconstitution)
 	 * for both witnesses, Lyrics and Poem: `MarkRow`s, each with the word it was made on. Stored only while a

@@ -259,7 +259,6 @@ two lines name the same decision.
 | which notes may begin a syllable | `apps/web/src/lib/score/sung-notes.ts` |
 | what the print says is sustained on one vowel | `apps/web/src/lib/score/ingestion/melisma-evidence.ts` |
 | what a hand correction may change | `apps/web/src/lib/score/correction.ts` |
-| which bars a singer is asked to check | `apps/web/src/lib/score/bars-to-confirm.ts` |
 | how poem and lyrics are joined on a scan | `apps/web/src/lib/text/poem-join.ts` |
 
 ### Drawing the page

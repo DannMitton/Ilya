@@ -13,13 +13,12 @@ import type { SongMetadata } from '$lib/types';
 import type { MetadataField } from '$lib/metadata-provenance';
 import type { PairingMap } from '$lib/score/pairings';
 import { migrateCorrectionIds, type CorrectionMap } from '$lib/score/correction';
-import { emptyBarAnswers, type BarAnswers } from '$lib/score/bar-answers';
 import type { KeyChoice } from '@ilya/score-parser';
 import { editsFromRows, rowsFromEdits, type GlossEdit } from '$lib/text/gloss-edit';
 import type { PluralStore, SourceBytes, StorageDriver } from './driver';
 import { requestPersistence as defaultRequestPersistence } from './quota';
 import type { WordMarkRows } from './word-mark-rows';
-import { copyBarAnswers, isGlossRow, isStringRecord, OPTIONAL_FIELDS, optionalFieldsOf, readOptionalFields } from './optional-fields';
+import { isGlossRow, isStringRecord, OPTIONAL_FIELDS, optionalFieldsOf, readOptionalFields } from './optional-fields';
 import {
 	emptyMetadata,
 	emptySongRecord,
@@ -69,8 +68,6 @@ export interface SongFields {
 	publishedGlossAnchors: ReadonlyMap<string, string>;
 	/** Poem library, build 1: where the poem came from, or null where it is the singer's own (`SongRecord.poemSource`). */
 	poemSource: PoemSource | null;
-	/** Corrections slice 3: what the singer answered about the bars to confirm. Never absent on the page; empty means none (`SongRecord.barAnswers`). */
-	barAnswers: BarAnswers;
 	/** Who gave the song its name, or null where nobody knows (`SongRecord.namedBy`). */
 	namedBy: NamedBy | null;
 	/** Row 184 (word marks): the Inspector's word marks of both witnesses, as stored rows (`SongRecord.wordMarks`). Empty means none. */
@@ -105,7 +102,6 @@ export function fieldsFromRecord(record: SongRecord): SongFields {
 		publishedGlosses,
 		publishedGlossAnchors,
 		poemSource: record.poemSource ? { ...record.poemSource } : null,
-		barAnswers: record.barAnswers ? copyBarAnswers(record.barAnswers) : emptyBarAnswers(),
 		namedBy: record.namedBy ? { ...record.namedBy } : null,
 		wordMarks: {
 			...(record.wordMarks?.lyrics ? { lyrics: record.wordMarks.lyrics } : {}),
