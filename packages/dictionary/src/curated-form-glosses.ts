@@ -121,7 +121,6 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['небес', { en: 'heavens', fr: 'cieux' }],  // FR: partitive de; plain noun
   ['нещадно', { en: 'mercilessly', fr: 'impitoyablement' }],  // Adjective given for adverb
   ['ничьим', { en: 'nobody’s', fr: 'de personne' }],  // EN stray bracket; FR: draw
-  ['ног', { en: 'feet', fr: 'pieds' }],  // FR: partitive de; plain noun
   ['носились', { en: 'to whirl, to dash', fr: 'tournoyer' }],  // Truncated; poems mean whirled around ballroom
   ['носятся', { en: 'to rush about', fr: 'se ruer' }],  // EN repeated word
   ['облит', { en: 'bathed', fr: 'baigné' }],  // Participle: bathed in dawn, not to pour
@@ -210,4 +209,74 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['широко', { en: 'widely', fr: 'largement' }],  // FR: generally; adverb means widely
   ['ширь', { en: 'expanse', fr: 'vaste étendue' }],  // EN: to widen; noun means expanse
   ['ярка', { en: 'bright', fr: 'éclatant' }],  // FR: ewe lamb; means bright
+  // Lane 187: forms of the poem library's most-sung headwords. Evidence: docs/sessions/table-lane-187-*.md.
+  ['зло', { en: 'evil', fr: 'mal' }],  // EN and FR: adjective; the noun means evil
+  ['зла', { en: 'evil', fr: 'mal' }],  // The noun, evil, in every library line
+  ['злу', { en: 'evil', fr: 'mal' }],  // The noun, as зла
+  ['зол', { en: 'evil', fr: 'mal' }],  // Genitive plural of зло in most library lines
+  ['ласок', { en: 'caress, endearment', fr: 'caresse' }],  // EN: weasel; poems mean caresses
+  ['косичка', { en: 'plait, pigtail', fr: 'tresse' }],  // FR: scythe
+  ['тучка', { en: 'little cloud', fr: 'petit nuage' }],  // EN truncated: cloudlet, small
+  ['светик', { en: 'darling', fr: 'chéri' }],  // Term of endearment; EN truncated: Used as a term of
+  ['ребята', { en: 'lads, fellows', fr: 'les gars' }],  // Address to soldiers or friends, not children
+  ['пускай', { en: 'let', fr: 'que' }],  // Particle, as пусть; not to let go
+  ['прощай', { en: 'farewell', fr: 'adieu' }],  // The parting word, not to forgive
+  ['прощайте', { en: 'farewell', fr: 'adieu' }],  // The parting word, not to forgive
+  ['смотри', { en: 'to look, to gaze', fr: 'regarder' }],  // EN: "see, v., q.v., refer"
+  ['чти', { en: 'to honor, to revere', fr: 'honorer' }],  // Imperative of чтить; EN: to read
+  ['милу', { en: 'dear/sweet', fr: 'cher/doux' }],  // EN: angular mil; the short adjective милый
+  ['горько', { en: 'bitterly', fr: 'amèrement' }],  // Adverb, as легко
+  ['светила', { en: 'luminary, star', fr: 'astre' }],  // EN: to shine; the noun, as светило
+  ['больше', { en: 'more', fr: 'plus' }],  // EN: big; comparative of много
+  ['лучше', { en: 'better', fr: 'mieux' }],  // EN: good; comparative
+  ['лучший', { en: 'best', fr: 'meilleur' }],  // EN: good; superlative
+  ['скорей', { en: 'quickly', fr: 'vite' }],  // EN: fast; the adverb of haste
+  ['скорее', { en: 'quickly', fr: 'vite' }],  // EN: fast; the adverb of haste
+  // From the fifty-song trial (24 December 2026).
+  ['тем', { en: 'that', fr: 'celui-là' }],  // EN: theme, subject; a form of тот in every library line
+  ['ели', { en: 'spruce, fir tree', fr: 'sapin' }],  // EN: to eat; the trees in the poems
+  ['засыпаю', { en: 'to fall asleep', fr: 's’endormir' }],  // EN: to fill; as засыпает
+  ['засыпая', { en: 'to fall asleep', fr: 's’endormir' }],  // EN: to fill; as засыпает
+  ['муженёк', { en: 'hubby', fr: 'petit mari' }],  // EN truncated: endearing form of
+  ['муженьку', { en: 'hubby', fr: 'petit mari' }],  // EN truncated: endearing form of
+  ['лишиться', { en: 'to lose', fr: 'perdre' }],  // EN truncated: to be deprived of; FR: to deprive
+  ['лишилась', { en: 'to lose', fr: 'perdre' }],  // EN truncated, as лишиться
+  ['выводили', { en: 'to raise, to hatch', fr: 'élever, faire éclore' }],  // FR truncated; of nestlings in the poem
+  ['промысле', { en: 'providence', fr: 'providence' }],  // EN truncated: obtainment of; divine providence in the poem
+  ['прозябанье', { en: 'growth, sprouting', fr: 'croissance, pousse' }],  // EN truncated: verbal noun of; the vine's growth in Pushkin's Prophet
+  ['забился', { en: 'to hide, to huddle', fr: 'se cacher, se tapir' }],  // EN truncated; FR: to agree
+  ['грыз', { en: 'to gnaw', fr: 'ronger' }],  // EN and FR: hernia; past tense of грызть
+  ['икры', { en: 'calves', fr: 'mollets' }],  // EN and FR: roe; the legs in the poem
+  // Lane 187, third batch (25 December 2026).
+  ['свёл', { en: 'to bring together', fr: 'réunir' }],  // EN: to lead; God brings the two together in the song
+  ['постойте', { en: 'to wait, to stop', fr: 'attendre' }],  // EN: to stand; "Wait!" in every library line
+  ['постой', { en: 'to wait, to stop', fr: 'attendre' }],  // As постойте
+  ['луки', { en: 'bow', fr: 'arc' }],  // EN: onion; the bows, since the onion has no plural in use
+  ['замок', { en: 'castle', fr: 'château' }],  // FR: serrure; the lock is замо́к
+  ['замка', { en: 'castle', fr: 'château' }],  // As замок
+  ['замку', { en: 'castle', fr: 'château' }],  // As замок
+  ['замке', { en: 'castle', fr: 'château' }],  // As замок
+  ['берусь', { en: 'to undertake', fr: 'entreprendre' }],  // EN: to take something; as in «не берусь»
+  ['исходила', { en: 'to walk all over', fr: 'parcourir' }],  // EN: to issue; the girl has walked every meadow in the song
+  ['ломайтесь', { en: 'to clown about', fr: 'faire le pitre' }],  // EN: to break; said to the clowns in the poem
+  ['таков', { en: 'such', fr: 'tel' }],  // FR: tel est
+  ['вымытый', { en: 'washed', fr: 'lavé' }],  // EN: to wash, to wash
+  ['вымыты', { en: 'washed', fr: 'lavé' }],  // As вымытый
+  ['охлаждающий', { en: 'cooling', fr: 'rafraîchissant' }],  // EN: to cool, to cool
+  ['охлаждающая', { en: 'cooling', fr: 'rafraîchissant' }],  // As охлаждающий
+  ['пожаловать', { en: 'to come, to grant', fr: 'venir, octroyer' }],  // EN: to grant; «Добро пожаловать»
+  ['полет', { en: 'flight', fr: 'vol, envol' }],  // EN: to weed; полёт printed without its ё, in Pushkin's Prophet
+  ['вороты', { en: 'gate', fr: 'portail' }],  // EN: collar; the old plural of ворота, in Pushkin's To My Nanny
+  ['зайдёт', { en: 'to set, to go in', fr: 'se coucher, entrer' }],  // EN: to go; the sun in the poem
+  ['садка', { en: 'Sadko', fr: 'Sadko' }],  // EN: fish pond; the genitive of Садко
+  ['милова', { en: 'dear, sweet', fr: 'cher, doux' }],  // EN: a surname; милого, as folk songs sing it
+  ['краснова', { en: 'red, beautiful', fr: 'rouge, beau' }],  // EN: a surname; красного, as folk songs sing it
+  ['царёв', { en: 'tsar’s', fr: 'du tsar' }],  // EN: a surname; the tsar's tavern in the song
+  ['царёва', { en: 'tsar’s', fr: 'du tsar' }],  // As царёв
+  ['любы', { en: 'dear', fr: 'cher' }],  // EN: a diminutive; short plural of любый
+  ['горючими', { en: 'bitter, burning', fr: 'amer, brûlant' }],  // EN: fuel; the bitter tears of the folk songs
+  ['садко', { en: 'Sadko', fr: 'Sadko' }],  // Not in the dictionary
+  ['лель', { en: 'Lel', fr: 'Lel' }],  // Not in the dictionary; the shepherd of The Snow Maiden, and the god of love
+  ['леля', { en: 'Lel', fr: 'Lel' }],  // As лель
+  ['ног', { en: 'leg, foot', fr: 'jambe, pied' }],  // EN: feet; FR: partitive de; as нога
 ]);

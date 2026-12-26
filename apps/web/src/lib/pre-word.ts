@@ -25,6 +25,8 @@ export interface PreTranscribeWord {
   lineGloss?: { en: string; fr: string };
   /** The print carries its own accent, which outranks a reading from the line. */
   printedAccent?: boolean;
+  /** That accent chose this homograph, so the form's own gloss, which speaks for the likelier reading, stands aside. */
+  printedReading?: boolean;
   cyrillic: string;
   cleanWord: string;
   /** The resolved spelling, punctuation and dashes out but a lexical hyphen kept: the Dictionary panel's key. */

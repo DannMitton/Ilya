@@ -142,5 +142,5 @@ function printedGloss(line: readonly TranscribedWord[], at: number, language: Gl
   if (ownO) return { text: ownO[language], machine: false };
   const sense = vseGloss(tw.wordData) ?? tw.wordData.lineGloss;
   if (sense || isClitic) return { text: extractGloss(sense ?? CLITIC_GLOSSES.get(tw.cleanWord.toLowerCase()) ?? null, language), machine: false };
-  return formatGlossWithSource(tw.wordData.gloss, tw.wordData.lemma, tw.cleanWord, language);
+  return formatGlossWithSource(tw.wordData.gloss, tw.wordData.lemma, tw.cleanWord, language, !tw.wordData.printedReading);
 }

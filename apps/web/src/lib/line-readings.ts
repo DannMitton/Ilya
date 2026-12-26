@@ -34,13 +34,15 @@ type Evidence = 'grammar' | 'metre' | 'rhyme';
 export type LineReading = readonly [phrase: string, settledBy: Evidence, meaning?: string];
 
 /**
- * Meanings a row can name where the dictionary has none for the reading, or has another word's: five names (кура is its hen, лета its "of
- * summer", маша its "waving", один its "one", грязной its "dirty"), and six words whose sense in these lines the dictionary lacks or
- * opens elsewhere. The French is RULED by Dann 2026-12-26, the names at 06:50 UTC and the words at 06:52.
+ * Meanings a row can name where the dictionary has none for the reading, or has another word's: seven names (марта is its "of March", буян its brawler, кура its hen, лета its "of
+ * summer", маша its "waving", один its "one", грязной its "dirty"), and seven words whose sense in these lines the dictionary lacks or
+ * opens elsewhere. The French is RULED by Dann 2026-12-26.
  */
 export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: string; pos: string }> = {
 	Кура: { en: 'Kura (river)', fr: 'Koura (fleuve)', pos: 'name' },
 	Лета: { en: 'Lethe', fr: 'Léthé', pos: 'name' },
+	Марта: { en: 'Martha', fr: 'Marthe', pos: 'name' },
+	Буян: { en: 'Buyan (island)', fr: 'Bouïane (île)', pos: 'name' },
 	Маша: { en: 'Masha', fr: 'Macha', pos: 'name' },
 	Один: { en: 'Odin', fr: 'Odin', pos: 'name' },
 	Грязной: { en: 'Gryaznoy', fr: 'Griaznoï', pos: 'name' },
@@ -49,6 +51,7 @@ export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: str
 	туман: { en: 'vapours, mist', fr: 'vapeurs, brume', lemma: 'пар', pos: 'noun' },
 	навес: { en: 'canopy', fr: 'voûte, dais', lemma: 'полог', pos: 'noun' },
 	лапы: { en: 'hind legs', fr: 'pattes de derrière', lemma: 'дыбы', pos: 'noun' },
+	женщины: { en: 'womenfolk', fr: 'bonnes femmes', lemma: 'бабьё', pos: 'noun' }, // a scornful collective; the dictionary has only бабий, "womanish"
 	достоин: { en: 'to be worth, to deserve', fr: 'valoir, mériter', lemma: 'стоить', pos: 'verb' },
 };
 
@@ -98,7 +101,7 @@ export const LINE_READINGS: readonly LineReading[] = [
 	['не оцени́т тоски', 'metre'],
 	['к блаженству маня́т', 'metre'],
 	['руки́ белоснежной', 'grammar'],
-	['сказки для бабья́', 'rhyme'], // бабья́, друзья́
+	['сказки для бабья́', 'rhyme', 'женщины'], // бабья́, друзья́
 	['когда счастли́во', 'rhyme'], // счастли́во, шаловли́ва
 	['тысячам дево́чкам', 'metre'],
 	['луга древа́', 'metre'],
@@ -204,6 +207,10 @@ export const LINE_READINGS: readonly LineReading[] = [
 	['к твоей груди́ младой', 'grammar'],
 	['девичьей груди́ прелестной', 'grammar'],
 	['пускай она мне измени́т', 'metre'],
+	['Скажи мне Ма́рта', 'grammar', 'Марта'],
+	['Скажи Ма́рта', 'grammar', 'Марта'],
+	['Ма́рта и Бертран', 'grammar', 'Марта'],
+	['острова Буя́на', 'grammar', 'Буян'],
 	['Ма́ша проходила', 'grammar', 'Маша'],
 	['Ма́ша Ма́ша', 'grammar', 'Маша'],
 	['люби́м ли', 'grammar', 'любить'],
