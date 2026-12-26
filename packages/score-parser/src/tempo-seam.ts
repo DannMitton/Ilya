@@ -544,7 +544,7 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 		// The LEXICON is consulted first, then the native resolver.
 		//
 		// Order matters and it is not the obvious one. `resolveTempoTerm` carries
-		// a bounded fuzzy match (Levenshtein <= 2) and a few of its own foreign
+		// a match that forgives one slip of spelling and a few of its own foreign
 		// aliases, so it will happily resolve "Sehr langsam" via "langsam" alone
 		// and return *lento* — losing the "sehr" that makes it *adagio*. The
 		// lexicon matches longest-form-first, so it sees the whole marking. An

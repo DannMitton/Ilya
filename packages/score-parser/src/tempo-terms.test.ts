@@ -43,9 +43,14 @@ describe('resolveTempoTerm', () => {
 		expect(resolveTempoTerm('poco adagio')).toMatchObject({ term: 'adagio', tier: 'slow' });
 	});
 
-	it('tolerates one or two OCR errors via fuzzy match', () => {
-		expect(resolveTempoTerm('allgro')?.term).toBe('allegro'); // distance 1
-		expect(resolveTempoTerm('andnate')?.term).toBe('andante'); // distance 2
+	it('tolerates one slip of spelling', () => {
+		expect(resolveTempoTerm('allgro')?.term).toBe('allegro'); // a letter missing
+		expect(resolveTempoTerm('andnate')?.term).toBe('andante'); // two letters swapped
+	});
+
+	it('reads no tempo into a direction that names none', () => {
+		for (const w of ['legato', 'agitato', 'dim.', 'ten.', 'Fine', 'voice', 'dolce', 'cresc.', 'espr.', 'marcato', 'dolente', 'cantabile', 'con dolore', 'mf', 'D.C.', 'solo', 'sempre', 'leggiero', 'tacet'])
+			expect(resolveTempoTerm(w), w).toBeNull();
 	});
 
 	it('returns null on unrecognized or garbled input, never a guess', () => {

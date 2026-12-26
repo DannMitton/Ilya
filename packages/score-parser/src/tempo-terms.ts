@@ -116,23 +116,18 @@ for (const e of TERMS) {
 	}
 }
 
-/** Levenshtein edit distance. */
-function lev(a: string, b: string): number {
-	const m = a.length;
-	const n = b.length;
-	const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
-	for (let i = 0; i <= m; i++) dp[i][0] = i;
-	for (let j = 0; j <= n; j++) dp[0][j] = j;
-	for (let i = 1; i <= m; i++) {
-		for (let j = 1; j <= n; j++) {
-			dp[i][j] = Math.min(
-				dp[i - 1][j] + 1,
-				dp[i][j - 1] + 1,
-				dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
-			);
-		}
-	}
-	return dp[m][n];
+/** The shortest term a slip is forgiven in: with fewer letters, one slip makes another word. */
+const SLIP_MIN_LETTERS = 5;
+
+/** Whether one slip turns `a` into `b`: a letter wrong, missing, or added, or two neighbours swapped. */
+function oneSlip(a: string, b: string): boolean {
+	let head = 0;
+	while (head < a.length && a[head] === b[head]) head++;
+	let tail = 0;
+	while (tail < Math.min(a.length, b.length) - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++;
+	const x = a.slice(head, a.length - tail);
+	const y = b.slice(head, b.length - tail);
+	return (x.length <= 1 && y.length <= 1) || (x.length === 2 && y.length === 2 && x[0] === y[1] && x[1] === y[0]);
 }
 
 function toResolution(e: TermEntry): TempoTermResolution {
@@ -149,11 +144,14 @@ function toResolution(e: TermEntry): TempoTermResolution {
 /**
  * Resolve a written tempo word to a tier default, or null when it is not a
  * recognized steady tempo word. Match order: exact (diacritic-preserving,
- * then stripped), bounded fuzzy (edit distance <= 2, but a tie spanning more
- * than one tier resolves to null rather than a guess), then a head-term token
+ * then stripped), then one slip of spelling in a term of five letters or more
+ * (terms of more than one tier resolve to null rather than a guess), then a head-term token
  * match so modified markings like "Allegro con brio" classify by their head
  * (v1 ignores modifier nudges). A full compound term ("Allegro moderato")
  * wins over its head token because exact precedes the token pass.
+ *
+ * ONE slip, not two (2026-12-26). Two let ordinary directions through as tempos:
+ * "legato" as lento, "agitato" as animato, "dim." as vif, "ten." as lento.
  */
 export function resolveTempoTerm(text: string): TempoTermResolution | null {
 	if (!text) return null;
@@ -164,22 +162,9 @@ export function resolveTempoTerm(text: string): TempoTermResolution | null {
 	let hit = EXACT.get(n) ?? STRIPPED.get(sn) ?? null;
 
 	if (!hit) {
-		let best = 3;
-		let cands: TermEntry[] = [];
-		for (const [key, e] of STRIPPED) {
-			const d = lev(sn, key);
-			if (d < best) {
-				best = d;
-				cands = [e];
-			} else if (d === best) {
-				cands.push(e);
-			}
-		}
-		if (best <= 2 && cands.length > 0) {
-			const tiers = new Set(cands.map((c) => c.tier));
-			if (tiers.size === 1) hit = cands[0];
-			// A tie across tiers stays null: never guess between slow and fast.
-		}
+		const cands = [...STRIPPED].filter(([key]) => key.length >= SLIP_MIN_LETTERS && oneSlip(sn, key)).map(([, e]) => e);
+		// Terms of different tiers stay null: never guess between slow and fast.
+		if (new Set(cands.map((c) => c.tier)).size === 1) hit = cands[0];
 	}
 
 	if (!hit) {
