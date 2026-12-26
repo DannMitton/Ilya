@@ -507,11 +507,11 @@
     },
     "pretonic:о": {
       "en": {
-        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (akanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ reduces to [{ipa}] (akanye).",
         "citation": "p. 97"
       },
       "fr": {
-        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (akanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit à [{ipa}] (akanié).",
         "citation": "p. 97"
       },
       "standalone": true
@@ -2471,16 +2471,6 @@
     }
   },
   "implications": {
-    "pretonic:о": {
-      "en": {
-        "template": "[{ipa}] is more open and centralized than the full stressed [ɑ].",
-        "citation": "pp. 108–109"
-      },
-      "fr": {
-        "template": "[{ipa}] est plus ouvert et plus centralisé que le [ɑ] pleinement accentué.",
-        "citation": "pp. 108–109"
-      }
-    },
     "remote:а": {
       "en": {
         "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",

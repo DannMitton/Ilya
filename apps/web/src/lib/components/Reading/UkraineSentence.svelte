@@ -2,6 +2,7 @@
 	/**
 	 * Dann's sentence to the people of Ukraine, on the opening screens of the GUIDE and of LEARN, before anything else is offered.
 	 * Dann ruled the words 2026-12-26 17:25 UTC, and asked for both places at 17:26: "Our compassion isn't something to hide".
+	 * It stands in the Builder's Note as well (Dann, 19:56 UTC the same day).
 	 */
 	import type { Language } from '$lib/i18n';
 
