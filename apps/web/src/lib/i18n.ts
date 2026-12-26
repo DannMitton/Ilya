@@ -1056,7 +1056,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'paper.blank': { en: 'TEXT transcribes the words you give it, syllable by syllable, into IPA.', fr: 'Le TEXTE transcrit en API, syllabe par syllabe, les mots que vous lui donnez.' },
 	// The ask, split from the blurb at the sentence boundary (2026-11-21), so TEXT draws two paragraphs as MELODY and INSIGHTS do. INPUT is the link.
 	'paper.blank.ask': { en: 'Add your score\u2019s words as LYRICS, or its source poem as POEM, in INPUT to begin.', fr: 'Ajoutez le texte chanté de votre partition comme PAROLES, ou son poème source comme POÈME, dans ENTRÉE pour commencer.' },
-	/* The paper size, in PIECE (`PaperSizeRow.svelte`; ruled 2026-11-21 22:26). DRAFT, EN and FR, for Dann to rule. */
+	/* The paper size, in PIECE (`PaperSizeRow.svelte`; ruled 2026-11-21 22:26). The words RULED by Dann 2026-12-26 06:57 UTC, EN and FR. */
 	'paper.size': { en: 'Paper size', fr: 'Format du papier' },
 	'paper.letter': { en: 'Letter', fr: 'Lettre' },
 	'paper.a4': { en: 'A4', fr: 'A4' },
@@ -1603,11 +1603,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'octave.trebleFitsHigher': { en: 'The notes printed in treble clef fit your range better an octave higher, so Ilya writes them there.', fr: 'Les notes imprimées en clé de sol conviennent mieux à votre étendue une octave plus haut\u00a0: Ilya les écrit donc à cette hauteur.' },
 	'octave.bassFitsLower': { en: 'The notes printed in bass clef fit your range better an octave lower, so Ilya writes them there.', fr: 'Les notes imprimées en clé de fa conviennent mieux à votre étendue une octave plus bas\u00a0: Ilya les écrit donc à cette hauteur.' },
 	'octave.bassFitsHigher': { en: 'The notes printed in bass clef fit your range better an octave higher, so Ilya writes them there.', fr: 'Les notes imprimées en clé de fa conviennent mieux à votre étendue une octave plus haut\u00a0: Ilya les écrit donc à cette hauteur.' },
-	'octave.chosenBass': { en: 'The bass clef you chose moves the treble-clef notes an octave lower.', fr: 'La clé de fa que vous avez choisie place les notes de la clé de sol une octave plus bas.' },
+	'octave.chosenBass': { en: 'The treble-clef notes have moved an octave lower to match the bass clef you chose.', fr: 'Les notes de la clé de sol sont descendues d\u2019une octave pour correspondre à la clé de fa que vous avez choisie.' },
 	'octave.restore': { en: 'To restore their printed values, please choose As written.', fr: 'Pour rétablir leur hauteur imprimée, veuillez choisir «\u00a0Telle qu\u2019écrite\u00a0».' },
-	// Two rare forms that A and C are not true for: a treble clef without the 8, and the 8-below clef chosen. DRAFT, not yet ruled by Dann.
+	// Two rare forms that A and C are not true for: a treble clef without the 8, and the 8-below clef chosen. RULED by Dann 2026-12-26, EN and FR: `atPitch`
+	// 06:48 UTC, `chosenOttava` 06:49 UTC, and with it `chosenBass`, its twin, in the same words.
 	'octave.atPitch': { en: 'Ilya writes them at pitch.', fr: 'Ilya les écrit à leur hauteur réelle.' },
-	'octave.chosenOttava': { en: 'The clef you chose moves the treble-clef notes an octave lower.', fr: 'La clé que vous avez choisie place les notes de la clé de sol une octave plus bas.' },
+	'octave.chosenOttava': { en: 'The treble-clef notes have moved an octave lower to match the clef you chose.', fr: 'Les notes de la clé de sol sont descendues d\u2019une octave pour correspondre à la clé que vous avez choisie.' },
 	'octave.toForVoiceType': { en: 'Where your voice sings it', fr: 'Là où votre voix les chante' },
 	// The same note on paper (coordinator, 2026-12-21 22:34 UTC): its last sentence names a button paper lacks, so print leaves it out. Screen wording untouched.
 	'octave.readLowerVoiceTypePrint': { en: 'These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice.', fr: 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix.' },
@@ -1660,8 +1661,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'upload.banner.wordsPartlyReadOne': { en: 'Ilya’s reading of printed words is still imperfect; it could not read the words in bar {bar}. Choose the bar to see your score’s print there and fill the missing words. Check every word against your score.', fr: 'Ilya lit encore imparfaitement les paroles imprimées et n’a pas pu lire celles de la mesure {bar}. Choisissez la mesure pour voir l’imprimé de votre partition et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.' },
 	// Cloud-lane-88, round 3. The record a verse carries when its slur gate failed: ONE sentence, the words RATIFIED by Dann 2026-11-24 21:43 in both languages.
 	// {n} is the verse's syllables and {m} its sung notes, the two counts a singer can make on her own page. Not a derived figure.
-	// Row 227, lane 196 (2026-12-24): DRAFT, English and French, NOT RULED. Dann asked for the line to be named (2026-11-25 02:16) and gave no words.
-	'upload.banner.otherLines': { en: 'Your score prints its words in more than one language. Ilya transcribed the Russian line and left the others out.', fr: 'Votre partition donne les paroles en plus d’une langue. Ilya a transcrit la ligne en russe et a laissé les autres de côté.' },
+	// Row 227, lane 196 (2026-12-24). RULED by Dann 2026-12-26 06:47 UTC, EN and FR. "Non-Cyrillic" holds: a second line in Cyrillic, Ukrainian say, doesn't raise it
+	// (`omr/other-lines.ts`, `omr/underlay-script.ts`).
+	'upload.banner.otherLines': { en: 'Your score prints its words in more than one language. Ilya transcribed the Russian line and ignored the other, non-Cyrillic text.', fr: 'Votre partition donne les paroles en plusieurs langues. Ilya a transcrit la ligne en russe et a ignoré le reste du texte, qui n’est pas en cyrillique.' },
 	'upload.banner.slurEvidenceUnchecked': { en: 'This verse has {n} syllables for {m} sung notes, and its slurs do not account for the difference. Ilya has left the words where your score prints them rather than choose which notes carry a melisma. Check the melismas here.', fr: 'Ce couplet compte {n} syllabes pour {m} notes chantées, et ses liaisons de phrasé n’expliquent pas l’écart. Ilya laisse donc les paroles telles qu’imprimées dans votre partition, plutôt que de choisir quelles notes portent un mélisme. Vérifiez les mélismes ici.' },
 	// N.65 ship B. `station.syllables` IS DELETED. Dann ruled the SYLLABLES
 	// header away on 2026-08-21 and its text became the first element under
