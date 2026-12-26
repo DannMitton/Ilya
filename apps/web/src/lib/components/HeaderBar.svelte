@@ -195,7 +195,7 @@
 		margin: 0 auto 0 12px;
 		padding: 0 8px;
 		border: none;
-		border-radius: 4px;
+		border-radius: 999px;
 		background: none;
 		color: var(--ink-on-jewel);
 		cursor: pointer;
@@ -208,7 +208,7 @@
 		position: absolute;
 		left: 100%;
 		padding: 4px 10px;
-		border-radius: 4px;
+		border-radius: 4px; /* shape: the button's name, as Dann approved it on 2026-12-22 */
 		background: var(--tab-jewel);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
