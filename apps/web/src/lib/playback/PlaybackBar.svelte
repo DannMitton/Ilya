@@ -3,7 +3,7 @@
 	 * PLAYBACK OF THE PAGE (N.152, asked for by Dann 2026-09-17, back on the list 2026-12-25): a singer choosing a song hears its
 	 * voice line on a phone or at a desk, without going to a piano.
 	 *
-	 * At rest it is one button, Play. Pressed, it opens into the player: rewind, play or pause, fast forward, the measure, the sound.
+	 * At rest it is one button, Play. Pressed, it opens into the player: rewind, play or pause, fast forward, the measure, the click track, the count-in.
 	 * It stands on the desk under the last sheet and stays at the foot of the window as the page scrolls (`position: sticky`), so it
 	 * moves no sheet, and it never prints. Rewind and fast forward go a bar at a press and keep going while pressed.
 	 *
@@ -16,7 +16,6 @@
 	import { createFollower, type Follower } from './follow';
 	import { playbackUi as ui } from './playback-ui.svelte';
 	import { onQuiet } from './quiet';
-	import { SOUND_IDS, type SoundId } from './sounds';
 
 	interface Props {
 		language: Language;
@@ -110,9 +109,8 @@
 						onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
 					/>
 				</label>
-				<select aria-label={T('play.sound')} value={ui.sound} onchange={(e) => ui.choose(e.currentTarget.value as SoundId)}>
-					{#each SOUND_IDS as id (id)}<option value={id}>{T(`play.sound.${id}`)}</option>{/each}
-				</select>
+				<button type="button" class="switch" aria-pressed={ui.click} onclick={ui.switchClick}>{T('play.click')}</button>
+				<button type="button" class="switch" aria-pressed={ui.countIn} onclick={ui.switchCountIn}>{T('play.countIn')}</button>
 				<button type="button" class="key close" aria-label={T('play.close')} title={T('play.close')} onclick={close}>
 					<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
 				</button>
@@ -232,7 +230,7 @@
 
 	/* 16 px, or an iPhone zooms the page when the field takes the keyboard. */
 	input,
-	select {
+	.switch {
 		box-sizing: border-box;
 		min-height: 44px;
 		border: 1px solid var(--lavender-jewel);
@@ -250,16 +248,23 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	select {
-		flex: 0 1 auto;
-		min-width: 0;
-		padding: 0 0.3rem;
+	.switch {
+		flex: none;
+		min-width: 44px;
+		padding: 0 0.6rem;
+		cursor: pointer;
+		touch-action: manipulation;
+	}
+
+	.switch[aria-pressed='true'] {
+		background: var(--lavender-jewel);
+		color: #fff;
 	}
 
 	.pill:focus-visible,
 	.key:focus-visible,
 	input:focus-visible,
-	select:focus-visible {
+	.switch:focus-visible {
 		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
@@ -274,7 +279,7 @@
 		padding: 0.2rem 0 0.1rem;
 	}
 
-	/* A phone has no room for the sound's name beside the buttons: the measure and the sound take a second row. */
+	/* A phone has no room for all of it in one row: the measure and the two switches take a second. */
 	@media (max-width: 480px) {
 		.row {
 			flex-wrap: wrap;
@@ -294,9 +299,9 @@
 			order: 2;
 			margin-left: 0;
 		}
-		select {
+		.switch {
 			order: 2;
-			flex: 1 1 8rem;
+			padding: 0 0.45rem;
 		}
 	}
 

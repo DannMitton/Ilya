@@ -143,7 +143,7 @@ search, page layout, and `staff-renderer.ts`, which engraves a staff as SVG.
   `Paper/PageFit.svelte`. `legend.ts` builds its footer legend.
 - `src/lib/playback/` sounds MELODY's voice line. `playbackOf` in
   `packages/score-parser` puts the score on a clock, `player.ts` schedules it,
-  `sounds.ts` synthesizes the five sounds, `follow.ts` marks the note on the page,
+  `sounds.ts` synthesizes the piano and the click, `follow.ts` marks the note on the page,
   and `PlaybackBar.svelte` is what the singer presses.
 - `src/lib/insights/` is the INSIGHTS document. `insights.ts` builds the page's figures, `comments.ts`, `comment-text.ts`, and `comment-sources.ts`
   choose, word, and cite the per-note comments, and `InsightsPane.svelte`

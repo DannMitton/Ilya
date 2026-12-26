@@ -1,7 +1,7 @@
 /**
  * What the player shows and does on the page: whether it is open and playing, the
  * bar it stands in, and the moves a singer makes (one bar back or on, a bar by its
- * number, another sound). `PlaybackBar.svelte` draws it; `player.ts` sounds it.
+ * number, the click track, the count-in). `PlaybackBar.svelte` draws it; `player.ts` sounds it.
  *
  * WHERE THE SONG OPENS: at the bar in which the voice enters, not at bar 1. Only the
  * voice line sounds, so a song that opens with the piano would open in silence, and
@@ -9,23 +9,42 @@
  * Rewind away, and the bar then says where the voice enters.
  */
 import type { Playback, PlaybackBar } from '@ilya/score-parser';
-import { Player } from './player';
-import { DEFAULT_SOUND, isSoundId, type SoundId } from './sounds';
+import { Player, type CountIn } from './player';
 
-/** The singer's sound, kept on this device. */
-const SOUND_KEY = 'ilya:playbackSound';
+/** The singer's two switches, kept on this device. */
+const CLICK_KEY = 'ilya:playbackClick';
+const COUNT_KEY = 'ilya:playbackCountIn';
 /** This far into a bar, Rewind returns to its start; sooner, it goes to the bar before. */
 const BAR_START_GRACE_S = 1;
 
-const EMPTY: Playback = { notes: [], cues: [], bars: [], seconds: 0 };
+const EMPTY: Playback = { notes: [], cues: [], bars: [], clicks: [], seconds: 0 };
 
-function storedSound(): SoundId {
+function kept(key: string): boolean {
 	try {
-		const kept = localStorage.getItem(SOUND_KEY);
-		return isSoundId(kept) ? kept : DEFAULT_SOUND;
+		return localStorage.getItem(key) === '1';
 	} catch {
-		return DEFAULT_SOUND;
+		return false;
 	}
+}
+
+function keep(key: string, on: boolean): void {
+	try {
+		localStorage.setItem(key, on ? '1' : '0');
+	} catch {
+		// Storage refused: the choice lasts until the page closes.
+	}
+}
+
+/**
+ * The beats counted before `bar`: a whole bar, then whatever beats a pickup leaves
+ * out, so the voice comes in on its own beat. A bar of one beat is counted twice:
+ * one click gives no tempo.
+ */
+export function countInto(bar: PlaybackBar): CountIn {
+	const whole = bar.beats * (bar.beats < 2 ? 2 : 1);
+	const all = whole + bar.beatsBefore;
+	const clicks = Array.from({ length: Math.ceil(all - 1e-6) }, (_, i) => ({ start: i * bar.beatSeconds, first: i % bar.beats === 0 }));
+	return { clicks, seconds: all * bar.beatSeconds };
 }
 
 /** The last item that has started by `at`: its place, or -1. */
@@ -59,12 +78,17 @@ const sameSong = (a: Playback, b: Playback): boolean =>
 	a.seconds === b.seconds &&
 	a.notes.length === b.notes.length &&
 	a.bars.length === b.bars.length &&
+	a.clicks.length === b.clicks.length &&
+	a.clicks.every((c, i) => c.start === b.clicks[i].start && c.first === b.clicks[i].first) &&
 	a.notes.every((n, i) => n.midi === b.notes[i].midi && n.start === b.notes[i].start && n.seconds === b.notes[i].seconds && n.eventId === b.notes[i].eventId);
 
 export class PlaybackUi {
 	open = $state(false);
 	playing = $state(false);
-	sound = $state<SoundId>(DEFAULT_SOUND);
+	/** The click track runs with the melody. */
+	click = $state(false);
+	/** Play counts a bar before the music. */
+	countIn = $state(false);
 	/** The place, in the order sung, of the bar the song stands in. */
 	bar = $state(0);
 	/** The event sounding or resting now, while the player is open. */
@@ -121,17 +145,15 @@ export class PlaybackUi {
 
 	/** Open the player and play. Call inside the tap. */
 	start = (): void => {
-		this.sound = storedSound();
-		this.#player.setSound(this.sound);
+		this.click = this.#player.clicking = kept(CLICK_KEY);
+		this.countIn = kept(COUNT_KEY);
 		this.open = true;
-		this.moves++;
-		void this.#player.play();
+		this.#play();
 	};
 
 	toggle = (): void => {
 		if (this.#player.playing) return this.#player.pause();
-		this.moves++;
-		void this.#player.play();
+		this.#play();
 	};
 
 	pause = (): void => this.#player.pause();
@@ -164,15 +186,24 @@ export class PlaybackUi {
 		return true;
 	};
 
-	choose = (sound: SoundId): void => {
-		this.sound = sound;
-		this.#player.setSound(sound);
-		try {
-			localStorage.setItem(SOUND_KEY, sound);
-		} catch {
-			// Storage refused: the choice lasts until the page closes.
-		}
+	switchClick = (): void => {
+		this.click = this.#player.clicking = !this.click;
+		keep(CLICK_KEY, this.click);
 	};
+
+	/** Takes effect at the next Play: a song that is sounding is not stopped to be counted in. */
+	switchCountIn = (): void => {
+		this.countIn = !this.countIn;
+		keep(COUNT_KEY, this.countIn);
+	};
+
+	/** A count-in leads to a bar's first note, so with one the song goes on from the start of the bar it stands in. */
+	#play(): void {
+		this.moves++;
+		const here = this.countIn ? this.#song.bars[this.bar] : undefined;
+		if (here) this.#player.seek(here.start);
+		void this.#player.play(here && countInto(here));
+	}
 
 	#to(i: number): void {
 		const bar = this.#song.bars[Math.min(this.#song.bars.length - 1, Math.max(0, i))];

@@ -559,7 +559,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 
 			// Signature defaults for the first measure if none seen yet.
 			if (currentTime === null) {
-				currentTime = { beats: 4, beatType: 4 };
+				currentTime = { beats: 4, beatType: 4, assumed: true };
 				timeSignatures.push({ measureIndex: mi, signature: currentTime });
 				warnings.push({ code: 'unrecognised-element', message: 'No initial time signature; assuming 4/4.', location: { measureIndex: mi } });
 			}

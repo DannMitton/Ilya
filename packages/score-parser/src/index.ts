@@ -67,7 +67,7 @@ export { stemLegendDrawing, turningHeadLegendDrawing, TURNING_LEGEND_LINE_GAP, t
 export { chooseClef, chooseClefForSpan, clefFromSource, type RenderClef } from './clef-select';
 export { resolveVocalReadingOctave, shiftVocalOctave } from './vocal-octave';
 export { scoreInPerformanceOrder, type PerformanceOrderScore } from './performance-order';
-export { playbackOf, PLAYBACK_MARKS, type Playback, type PlaybackBar, type PlaybackCue, type PlaybackNote } from './playback';
+export { playbackOf, PLAYBACK_MARKS, type Playback, type PlaybackBar, type PlaybackClick, type PlaybackCue, type PlaybackNote } from './playback';
 export {
   noteConditions,
   FR1_RUNGS,

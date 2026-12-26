@@ -20,19 +20,19 @@ for (const width of [320, 390]) {
 		for (const language of ['en', 'fr']) {
 			if (language === 'fr') await page.locator('.lang-pill').tap();
 			await expect(page.locator('.rests')).toHaveText(language === 'fr' ? 'La voix entre à la mesure 2.' : 'The voice enters in measure 2.');
-			await page.locator('.playback select').selectOption('synthesizer');
 			const player = (await page.locator('.player').boundingBox())!;
 			expect(player.x).toBeGreaterThanOrEqual(0);
 			expect(player.x + player.width).toBeLessThanOrEqual(width);
 			const pull = (await page.getByRole('button', { name: /controls|commandes/i }).first().boundingBox())!;
 			expect(player.y + player.height, 'above the CONTROLS pull').toBeLessThanOrEqual(pull.y);
-			for (const el of await page.locator('.player button, .player input, .player select').all()) {
+			for (const el of await page.locator('.player button, .player input').all()) {
 				const box = (await el.boundingBox())!;
 				expect(box.height).toBeGreaterThanOrEqual(44);
 				expect(box.width).toBeGreaterThanOrEqual(44);
 			}
-			// The sound's whole name shows.
-			expect((await page.locator('.playback select').boundingBox())!.width).toBeGreaterThan(120);
+			// Two rows at most: the buttons, then the measure with the two switches.
+			const tops = await page.locator('.player button, .player input').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+			expect(tops).toBe(2);
 		}
 	});
 }

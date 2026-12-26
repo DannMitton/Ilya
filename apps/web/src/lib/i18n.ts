@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,507 keys.
+   This file holds 1,503 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -61,7 +61,7 @@
    paper.          5  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
    portrait.       2  lib/components/ReadingAid.svelte, routes/+page.svelte
-   play.          15  playback of the page (N.152): lib/playback/PlaybackBar.svelte
+   play.          11  playback of the page (N.152): lib/playback/PlaybackBar.svelte
    profile.       31  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts, lib/melody/subtitle.ts
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
@@ -2074,12 +2074,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'play.measure': { en: 'Go to measure', fr: 'Aller à la mesure' },
 	'play.measureShort': { en: 'm.', fr: 'mes.' },
 	'play.entersIn': { en: 'The voice enters in measure {n}.', fr: 'La voix entre à la mesure {n}.' },
-	'play.sound': { en: 'Sound', fr: 'Sonorité' },
-	'play.sound.piano': { en: 'Piano', fr: 'Piano' },
-	'play.sound.flute': { en: 'Flute', fr: 'Flûte' },
-	'play.sound.saxophone': { en: 'Saxophone', fr: 'Saxophone' },
-	'play.sound.choir': { en: 'Choir', fr: 'Chœur' },
-	'play.sound.synthesizer': { en: 'Synthesizer', fr: 'Synthétiseur' },
+	'play.click': { en: 'Click', fr: 'Clic' },
+	'play.countIn': { en: 'Count-in', fr: 'Décompte' },
 	'play.region': { en: 'Playback', fr: 'Lecture de la mélodie' },
 	'play.close': { en: 'Close playback', fr: 'Fermer la lecture' },
 	'tempo.change': { en: 'Change the tempo', fr: 'Modifier le tempo' },

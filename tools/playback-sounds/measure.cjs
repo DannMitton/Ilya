@@ -1,5 +1,5 @@
 /**
- * Renders the five playback sounds (`apps/web/src/lib/playback/sounds.ts`) without a speaker, and measures each: the pitch
+ * Renders every playback sound in `SOUND_IDS` (`apps/web/src/lib/playback/sounds.ts`), without a speaker, and measures each: the pitch
  * heard, and the loudness (EBU R128, by ffmpeg) of the same line low and high in the voice's range. `LEVEL` in `sounds.ts` was
  * set from these numbers.
  *

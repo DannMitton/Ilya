@@ -1,5 +1,5 @@
 /**
- * Playback of the page (N.152): MELODY's Play, its moves, the measure field, the sound, and what silences it.
+ * Playback of the page (N.152): MELODY's Play, its moves, the measure field, the click track, the count-in, and what silences it.
  *
  *     PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm --filter @ilya/web exec playwright test --project=chromium playback
  */
@@ -76,17 +76,24 @@ test('a song that plays on does not write over a measure being typed', async ({ 
 	await expect(measure(page)).toHaveValue(/^1[01]$/);
 });
 
-test('the chosen sound is kept for the next visit', async ({ page }) => {
+test('the click track and the count-in have their own switches, kept for the next visit', async ({ page }) => {
 	await raise(page);
 	await button(page, 'Play').click();
-	const sound = page.getByRole('combobox', { name: 'Sound' });
-	await expect(sound).toHaveValue('piano');
-	await expect(sound.locator('option')).toHaveText(['Piano', 'Flute', 'Saxophone', 'Choir', 'Synthesizer']);
-	await sound.selectOption('choir');
+	for (const name of ['Click', 'Count-in']) {
+		await expect(button(page, name)).toHaveAttribute('aria-pressed', 'false');
+		await button(page, name).click();
+		await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true');
+	}
 	await expect(button(page, 'Pause')).toBeVisible();
 	await raise(page);
 	await button(page, 'Play').click();
-	await expect(sound).toHaveValue('choir');
+	await expect(button(page, 'Click')).toHaveAttribute('aria-pressed', 'true');
+	await expect(button(page, 'Count-in')).toHaveAttribute('aria-pressed', 'true');
+	// The mark waits on the first note while the bar is counted, then moves.
+	const first = await mark(page).getAttribute('x');
+	await page.waitForTimeout(1_500);
+	expect(await mark(page).getAttribute('x')).toBe(first);
+	await expect.poll(() => mark(page).getAttribute('x'), { timeout: 15_000 }).not.toBe(first);
 });
 
 test('Close, Escape, and leaving MELODY each stop it, and nothing of it prints', async ({ page }) => {

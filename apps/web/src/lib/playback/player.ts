@@ -10,10 +10,15 @@
  * A MOVE SILENCES WHAT WAS SCHEDULED by closing the gain it all runs through (the
  * run's own `bus`) and opening a new one, so no note is stopped one by one.
  *
+ * THE CLICKS ARE ALWAYS SCHEDULED, through a gain of their own that the singer's switch
+ * opens and closes, so the switch answers at once and moves no note. A count-in is heard
+ * whether the switch is on or off. It comes before the run's place: the song stands
+ * still until it is over.
+ *
  * THE CONTEXT IS MADE INSIDE THE TAP on Play: iOS lets no other context sound.
  */
-import type { Playback } from '@ilya/score-parser';
-import { DEFAULT_SOUND, strike, type SoundId } from './sounds';
+import type { Playback, PlaybackClick } from '@ilya/score-parser';
+import { DEFAULT_SOUND, click, strike, type SoundId } from './sounds';
 
 /** How far ahead notes are scheduled, and how often. */
 const AHEAD_S = 2.5;
@@ -27,7 +32,14 @@ const REPEAT_GAP_S = 0.04;
 /** How long a run of quick moves (a held button) stays silent after the last. */
 const SETTLE_MS = 140;
 
-const EMPTY: Playback = { notes: [], cues: [], bars: [], seconds: 0 };
+const EMPTY: Playback = { notes: [], cues: [], bars: [], clicks: [], seconds: 0 };
+
+/** The beats counted before the song goes on: `clicks` start at 0, and the song `seconds` after. */
+export interface CountIn {
+	clicks: PlaybackClick[];
+	seconds: number;
+}
+const NO_COUNT: CountIn = { clicks: [], seconds: 0 };
 
 /** Safari's audio session. As `playback`, an iPhone sounds the song with its silent switch on, as it does for a recording. */
 function audioSession(type: 'playback' | 'auto'): void {
@@ -50,7 +62,12 @@ export class Player {
 	#ctx: AudioContext | null = null;
 	#bus: GainNode | null = null;
 	#song: Playback = EMPTY;
-	#sound: SoundId = DEFAULT_SOUND;
+	#sound: SoundId;
+	#clicking = false;
+	/** The gain every click of this run goes through. */
+	#clicks: GainNode | null = null;
+	#nextClick = 0;
+	#count = NO_COUNT;
 	/** Where the song goes back to when it has played to its end. */
 	home = 0;
 	#playing = false;
@@ -62,16 +79,13 @@ export class Player {
 	#timer: ReturnType<typeof setInterval> | null = null;
 	#settle: ReturnType<typeof setTimeout> | null = null;
 
-	constructor(deps: PlayerDeps) {
+	constructor(deps: PlayerDeps, sound: SoundId = DEFAULT_SOUND) {
+		this.#sound = sound;
 		this.#deps = deps;
 	}
 
 	get playing(): boolean {
 		return this.#playing;
-	}
-
-	get sound(): SoundId {
-		return this.#sound;
 	}
 
 	/** Seconds into the song, as heard: what the device has still to send to the speaker is not yet counted. */
@@ -87,15 +101,14 @@ export class Player {
 		this.seek(position);
 	}
 
-	setSound(sound: SoundId): void {
-		if (sound === this.#sound) return;
-		const at = this.position;
-		this.#sound = sound;
-		if (this.#playing) this.seek(at);
+	/** Sound the click track, or silence it. */
+	set clicking(on: boolean) {
+		this.#clicking = on;
+		if (this.#ctx) this.#clicks?.gain.setTargetAtTime(on ? 1 : 0, this.#ctx.currentTime, 0.004);
 	}
 
 	/** Call inside the tap. */
-	async play(): Promise<void> {
+	async play(count: CountIn = NO_COUNT): Promise<void> {
 		if (this.#playing || this.#song.seconds === 0) return;
 		if (this.#from >= this.#song.seconds) this.#from = this.home;
 		try {
@@ -106,6 +119,7 @@ export class Player {
 		} catch {
 			return; // A browser with no Web Audio: the button stays at Play.
 		}
+		this.#count = count;
 		this.#playing = true;
 		audioSession('playback');
 		this.#deps.onchange();
@@ -133,6 +147,7 @@ export class Player {
 		const to = Math.min(this.#song.seconds, Math.max(0, position));
 		const waking = this.#playing && this.#began === null && this.#settle === null;
 		this.#silence();
+		this.#count = NO_COUNT;
 		this.#from = to;
 		if (!this.#playing || waking) return;
 		this.#settle = setTimeout(() => {
@@ -162,7 +177,7 @@ export class Player {
 		this.#began = null;
 		const bus = this.#bus;
 		const ctx = this.#ctx;
-		this.#bus = null;
+		this.#bus = this.#clicks = null;
 		if (!bus || !ctx) return;
 		bus.gain.setTargetAtTime(0, ctx.currentTime, 0.012);
 		setTimeout(() => bus.disconnect(), 120);
@@ -174,9 +189,16 @@ export class Player {
 		const bus = ctx.createGain();
 		bus.connect(this.#limiter(ctx));
 		this.#bus = bus;
-		this.#began = ctx.currentTime + LEAD_S;
+		this.#clicks = ctx.createGain();
+		this.#clicks.gain.value = this.#clicking ? 1 : 0;
+		this.#clicks.connect(bus);
+		const lead = ctx.currentTime + LEAD_S;
+		for (const c of this.#count.clicks) click(ctx, bus, lead + c.start, c.first);
+		this.#began = lead + this.#count.seconds;
 		this.#next = this.#song.notes.findIndex((n) => n.start + n.seconds > this.#from + LEAST_S);
 		if (this.#next < 0) this.#next = this.#song.notes.length;
+		this.#nextClick = this.#song.clicks.findIndex((c) => c.start >= this.#from - 1e-6);
+		if (this.#nextClick < 0) this.#nextClick = this.#song.clicks.length;
 		this.#tick();
 		this.#timer = setInterval(() => this.#tick(), EVERY_MS);
 	}
@@ -197,9 +219,9 @@ export class Player {
 	}
 
 	#tick(): void {
-		const { notes, seconds } = this.#song;
+		const { notes, clicks, seconds } = this.#song;
 		const ctx = this.#ctx;
-		if (!ctx || !this.#bus || this.#began === null) return;
+		if (!ctx || !this.#bus || !this.#clicks || this.#began === null) return;
 		const now = this.#from + (ctx.currentTime - this.#began);
 		for (; this.#next < notes.length && notes[this.#next].start < now + AHEAD_S; this.#next++) {
 			const n = notes[this.#next];
@@ -208,6 +230,10 @@ export class Player {
 			let lasts = n.start + n.seconds - start;
 			if (after && after.midi === n.midi && after.start - (start + lasts) < REPEAT_GAP_S) lasts -= Math.min(REPEAT_GAP_S, lasts / 4);
 			strike(ctx, this.#bus, this.#sound, { midi: n.midi, at: Math.max(ctx.currentTime, this.#began + start - this.#from), seconds: lasts, gain: n.gain });
+		}
+		for (; this.#nextClick < clicks.length && clicks[this.#nextClick].start < now + AHEAD_S; this.#nextClick++) {
+			const c = clicks[this.#nextClick];
+			click(ctx, this.#clicks, Math.max(ctx.currentTime, this.#began + c.start - this.#from), c.first);
 		}
 		if (this.position >= seconds) {
 			this.pause();

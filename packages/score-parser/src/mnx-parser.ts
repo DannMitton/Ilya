@@ -438,7 +438,7 @@ export class MnxScoreParser implements ScoreParser {
 			} else if (currentTime === null) {
 				// No initial time signature anywhere before the first measure:
 				// assume common time rather than refusing the score.
-				currentTime = { beats: 4, beatType: 4 };
+				currentTime = { beats: 4, beatType: 4, assumed: true };
 				timeSignatures.push({ measureIndex: mi, signature: currentTime });
 				warnings.push({
 					code: 'unrecognised-element',

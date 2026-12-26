@@ -353,6 +353,7 @@ export interface TimeSignature {
    * default numeric display.
    */
   symbol?: 'common' | 'cut' | 'normal';
+  assumed?: true; // the source states no time signature, and the parser put 4/4 here in its place
 }
 
 export interface KeySignature {

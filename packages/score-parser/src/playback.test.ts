@@ -149,3 +149,76 @@ describe('the printed order', () => {
 		expect(last.start + last.seconds).toBeLessThanOrEqual(p.seconds + 1e-9);
 	});
 });
+
+describe('the click track', () => {
+	const metre = (beats: number, beatType: number, bars: number, line: VocalLineEvent[], more: Partial<ParsedScore> = {}) => {
+		const s = score(bars, line, more);
+		for (const m of s.measures) {
+			m.timeSignature = { beats, beatType };
+			m.expectedDuration = { numerator: beats, denominator: beatType };
+		}
+		return s;
+	};
+	const mark = (bpm: number, beatUnit: 'quarter' | 'eighth' | 'half', beatUnitDots = 0, bar = 0, beat = 0) => ({ measureIndex: bar, rhythmicPosition: at(beat), bpm, beatUnit, beatUnitDots });
+	/** Seconds of every click, the first of a bar marked. */
+	const beats = (s: ParsedScore) => playbackOf(s).clicks.map((c) => `${+c.start.toFixed(3)}${c.first ? '!' : ''}`).join(' ');
+
+	it('counts every beat, rests included, and marks the first of each bar', () => {
+		expect(beats(score(2, [note(1, 0, {}, 4)]))).toBe('0! 1 2 3 4! 5 6 7');
+	});
+
+	it('counts compound metres by the dotted beat, whatever note the tempo names', () => {
+		expect(beats(metre(6, 8, 1, [], { tempoMarkings: [mark(60, 'quarter', 1)] }))).toBe('0! 1');
+		expect(beats(metre(12, 8, 1, [], { tempoMarkings: [mark(60, 'quarter')] }))).toBe('0! 1.5 3 4.5');
+		expect(beats(metre(6, 4, 1, [], { tempoMarkings: [mark(60, 'half', 1)] }))).toBe('0! 1');
+	});
+
+	it('counts the note the tempo counts, where the metre is also felt that way', () => {
+		expect(beats(metre(4, 4, 1, [], { tempoMarkings: [mark(60, 'eighth')] }))).toBe('0! 1 2 3 4 5 6 7');
+		expect(beats(metre(3, 8, 1, [], { tempoMarkings: [mark(60, 'eighth')] }))).toBe('0! 1 2');
+		expect(beats(metre(3, 8, 2, [], { tempoMarkings: [mark(60, 'quarter', 1)] }))).toBe('0! 1!');
+	});
+
+	it('counts 5/8 in eighths', () => {
+		expect(beats(metre(5, 8, 1, [], { tempoMarkings: [mark(60, 'eighth')] }))).toBe('0! 1 2 3 4');
+	});
+
+	it('enters a pickup on its own beat', () => {
+		const s = score(2, [note(0, 0), note(1, 0, {}, 4)]);
+		s.measures[0].isPickup = true;
+		expect(beats(s)).toBe('0 1! 2 3 4');
+		expect(playbackOf(s).bars[0]).toMatchObject({ beats: 4, beatsBefore: 3, beatSeconds: 1 });
+		// A pickup of half a beat has no beat of its own.
+		const half = score(2, [note(0, 0, {}, 0.5), note(1, 0, {}, 4)]);
+		half.measures[0].isPickup = true;
+		expect(beats(half)).toBe('0.5! 1.5 2.5 3.5');
+	});
+
+	it('goes on counting through a bar that a repeat has split', () => {
+		const s = score(3, [note(0, 0, {}, 4), note(1, 0, {}, 3), note(2, 0)]);
+		s.measures[1].doubleBarBefore = true;
+		s.measures[2].doubleBarBefore = true;
+		expect(beats(s)).toBe('0! 1 2 3 4! 5 6 7');
+	});
+
+	it('follows a change of metre and a change of tempo, in the middle of a bar too', () => {
+		const s = score(2, [note(0, 0, {}, 4), note(1, 0, {}, 3)], { tempoMarkings: [mark(60, 'quarter'), mark(120, 'quarter', 0, 0, 2)] });
+		s.measures[1].timeSignature = { beats: 3, beatType: 4 };
+		s.measures[1].expectedDuration = { numerator: 3, denominator: 4 };
+		expect(beats(s)).toBe('0! 1 2 2.5 3! 3.5 4');
+	});
+
+	it('waits out a fermata and goes on with the next beat', () => {
+		const p = PLAYBACK_MARKS.fermata;
+		const s = score(1, [note(0, 0), note(0, 1, { fermata: {} } as never, 2), note(0, 3)]);
+		expect(beats(s)).toBe(`0! 1 2 ${1 + 2 * p}`);
+		expect(playbackOf(s).notes[2].start).toBe(1 + 2 * p);
+	});
+
+	it('where the source states no metre, counts quarter notes and lets each bar last as long as its notes', async () => {
+		const xml = '<score-partwise><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1">' + [3, 2].map((n, i) => `<measure number="${i + 1}">${i ? '' : '<attributes><divisions>1</divisions></attributes>'}${'<note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><lyric><text>a</text></lyric></note>'.repeat(n)}</measure>`).join('') + '</part></score-partwise>';
+		const { score: s } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never);
+		const { clicks } = playbackOf({ ...s, tempoMarkings: [mark(60, 'quarter')] });
+		expect(clicks.map((c) => [Math.round(c.start), c.first])).toEqual([[0, true], [1, false], [2, false], [3, true], [4, false]]);
+	});
+});
