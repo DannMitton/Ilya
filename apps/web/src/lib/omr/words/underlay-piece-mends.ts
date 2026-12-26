@@ -138,12 +138,14 @@ const N_AFTER_CONSONANT = /^[^ьъ]*?([бвгджзклмнпрстфхцчшщ]
  * the dictionary holds the word with that letter and not with «е» («ро-кѳ-вой»); and «н» after a consonant is a worn «и» («Нн-се-та» is
  * «Ни-се-та»). A piece with no vowel is not sung (`assert-vowel-per-note.ts`), so without this its note stayed empty and its word lost a
  * syllable. A word the dictionary lacks is mended too, because the song's names are not in it. A piece with neither twin («бъ», «г», «рь»)
- * stays as it was read.
+ * stays as it was read, and so does one with «ѳ» twice, since a syllable has one vowel: «Ѳѳ©у» is a smudged «бу», and its «Ѳѳ» made of «лю-бу-ют-ся»
+ * two words (Sunless 6).
  */
 export function mendVowelless(tokens: readonly Token[], isWord: (word: string) => boolean): Token[] {
 	const changed = new Map<number, number>();
 	const now = tokens.map((token, i) => {
 		if (!LETTER.test(token.text) || VOWEL.test(token.text)) return token;
+		if ((token.text.match(/ѳ/giu)?.length ?? 0) > 1) return token;
 		const found = FITA.exec(token.text) ?? N_AFTER_CONSONANT.exec(token.text);
 		if (!found) return token;
 		const at = Array.from(token.text.slice(0, found.index + found[0].length)).length - 1;
@@ -178,7 +180,8 @@ const HYPHEN_AT_END = /[-–—‐‑]$/u;
 /**
  * A word printed with its letters spaced out for stress: «К а - жет - с я» is «Ка-жет-ся» (Glière op. 12 no. 6). «К» and «с» are words too, so
  * they stood apart, before a word that was none. One is joined to the letters after it where those open with a vowel, and either a hyphen stands
- * before it, since no word begins inside another, or the word after it is none, and is one with it.
+ * before it, since no word begins inside another, or the word after it is none, and is one with it. A long dash comes as a token with no text,
+ * and may be the hyphen of the word after it: «в о — дин» is «в о-дин», and not «во» (seen on a scan).
  */
 export function joinSpacedLetters(tokens: readonly Token[], isWord: (word: string) => boolean): Token[] {
 	const row = [...tokens].sort((a, b) => a.x0 - b.x0);
@@ -190,7 +193,11 @@ export function joinSpacedLetters(tokens: readonly Token[], isWord: (word: strin
 	for (let i = 1; i < row.length; i++) if (opens(i) && HYPHEN_AT_END.test(row[i - 1].text.trim())) join(i);
 	for (let i = 0; i < row.length; i++) {
 		if (!opens(i)) continue;
-		const next = rowWordSpans(row).find((span) => span.tokens[0] === i + 1);
+		const spans = rowWordSpans(row);
+		const next = spans.find((span) => span.tokens[0] === i + 1);
+		const dash = next ? next.tokens[next.tokens.length - 1] + 1 : -1;
+		const past = row[dash]?.text.trim() === '' ? spans.find((span) => span.tokens[0] === dash + 1) : undefined;
+		if (next && past && wordKnown(next.text + past.text, isWord) === true) continue;
 		if (next && wordKnown(next.text, isWord) !== true && wordKnown(row[i].text + next.text, isWord) === true) join(i);
 	}
 	return row;
