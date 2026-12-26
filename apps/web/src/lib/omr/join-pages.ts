@@ -41,6 +41,7 @@
  * - keeps a page of the piano alone as bars in which the voice rests, where
  *   the song's other pages print the voice above the piano
  *   (`pianoAlonePages`);
+ * - states the key from bar 1 where the song opens with the piano alone (`opening-key.ts`);
  * - leaves out the bars at the end of the song that come after its last
  *   double bar line and hold neither note nor rest: a voice staff printed
  *   blank on to the margin after the voice has ended (`dropBarsAfterTheEnd`);
@@ -65,6 +66,7 @@ import type { BeamCount } from './notes/beam-count';
 import { nestedTriplet, valuesByBeams } from './notes/beamed-bar';
 import { isGrace } from './notes/note-kinds';
 import { nestSlurs } from './notes/nested-slurs';
+import { keyFromBarOne } from './opening-key';
 import { attr, childElements, childText, inner, isNote, isTimed, ScoreXmlError, squash, whole, type Span } from './score-xml';
 import { barFacts, barOfWindow, labelOf, agreed, staffLengths, settleMetres, printedOnEveryStaff, twoReaders, timeElement, witness, type MetreSeen, type Proposal, type Q } from './metre/metre-witness';
 
@@ -574,7 +576,12 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 		last = build(stated, ends);
 		metres?.log?.push(`bar ${found.bar + 1}: ${found.lab} stated: ${found.why}`);
 	}
-	const measures = nestSlurs(last.measures);
+	// The part after the voice's is the piano's, where homr read as many bars in it.
+	const piano = pages.flatMap((p, i) => {
+		const its = partsOf(p)[1];
+		return parts[i].measures.map((_, n) => (its?.length === parts[i].measures.length ? its[n] : null));
+	});
+	const measures = nestSlurs(keyFromBarOne(last.measures, piano));
 	dropBarsAfterTheEnd(measures, parts.flatMap((part) => part.measures));
 	const scorePart = parts[0].scorePart;
 	const id = attr(scorePart, 'id') ?? 'P1';
