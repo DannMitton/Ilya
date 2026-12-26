@@ -15,8 +15,12 @@ import type { CalibratedFormant, Vowel } from './types';
 export const isSung = (f: CalibratedFormant | undefined): f is CalibratedFormant =>
 	!!f && f.reading !== 'estimated' && f.useEstimate !== true && typeof f.f1 === 'number' && f.f1 > 0;
 
-/** A reading's second resonance where it has one: a number above zero. Its quality takes no part, as it takes none in the chart (`resolve-values.ts` asks for that too). */
-export const usableF2 = (f: Pick<CalibratedFormant, 'f2'>): number | undefined => (typeof f.f2 === 'number' && f.f2 > 0 ? f.f2 : undefined);
+/**
+ * THE ONE TEST OF A RECORDED fR2: a number above zero that the take did not mark `absent`. A `marginal` one counts. The chart, its list, its zoom, the capture
+ * screen's readout, MELODY, and INSIGHTS all ask it, so a number the take could not vouch for is never shown as the singer's own in one view and replaced in another.
+ */
+export const usableF2 = (f: Pick<CalibratedFormant, 'f2' | 'f2Quality'>): number | undefined =>
+	typeof f.f2 === 'number' && f.f2 > 0 && f.f2Quality !== 'absent' ? f.f2 : undefined;
 
 /**
  * THE SEVEN CORE VOWELS (lane 162; Dann 2026-12-16 04:22 UTC): [i e ɛ a ɑ o u]. [a] is required and never synthesized. A personal profile

@@ -49,7 +49,7 @@ interface ListRow {
 	/** `sung`: the stored reading; `placed`: the chart's placeholder (`ZoneSet.placeholders`), the same number as its hollow dot. */
 	kind: 'sung' | 'placed';
 	fR1: NoteReading;
-	/** Absent when a sung reading has no usable fR2 (the chart's test, `f2 > 0`, not the readout's `typeof`). */
+	/** Absent when a sung reading has no usable fR2 (`usableF2`, the one test). */
 	fR2?: NoteReading;
 }
 

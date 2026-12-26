@@ -20,7 +20,7 @@
 	import type { CaptureSession } from './engine/session';
 	import type { CalibratedFormant, Vowel } from './engine/types';
 	import { VOWELS } from './engine/types';
-	import { CORE_VOWELS, coreCount, isPersonal, isSung } from './engine/sung';
+	import { CORE_VOWELS, coreCount, isPersonal, isSung, usableF2 } from './engine/sung';
 	import { createCaptureRitual, GLIDE_MS, type RitualCue } from './capture-ritual.svelte';
 	import TakeLine from './TakeLine.svelte';
 	import { TAKE_PART_IDS, TAKE_WEIGHTS } from './take-line';
@@ -174,7 +174,7 @@
 		const zone = model.zones.find((z) => z.vowel === v);
 		if (!zone) return model.full;
 		const have = extra ?? profile[v];
-		return zoomTarget(model.full, zone, have ? [{ f1: have.f1, f2: have.f2 }] : []);
+		return zoomTarget(model.full, zone, have ? [{ f1: have.f1, f2: usableF2(have) }] : []);
 	};
 	/** The view rests wide, on all ten, after a tap clear of every dot (N.204 item 6). It is the view's own state: the focus (`selected`) does not change on that tap. */
 	let wide = $state(false);
@@ -233,6 +233,7 @@
 	const subject = $derived(ritual.vowel ?? selected);
 	/** The readout: at rest and in the landing, and not while a notice is being read, when the cue has the whole row. */
 	const reading = $derived(active || (ritual.phase === 'idle' && notice) ? undefined : profile[subject]);
+	const readingF2 = $derived(reading && usableF2(reading));
 	const hz = $derived(t('calib.common.hz', language));
 	const takeParts = $derived(TAKE_PART_IDS.map((id) => ({ id, label: tv(`capture.part.${id}`, language), weight: TAKE_WEIGHTS[id] })));
 
@@ -357,7 +358,7 @@
 					<div class="readout-line"><FrSym n={1} /><span>{Math.round(reading.f1)} {hz}</span></div>
 					<div class="readout-line">
 						<FrSym n={2} />
-						{#if typeof reading.f2 === 'number'}<span>{Math.round(reading.f2)} {hz}</span>{:else}<span class="try">{t('calib.roster.tryAgain', language)}</span>{/if}
+						{#if readingF2 !== undefined}<span>{Math.round(readingF2)} {hz}</span>{:else}<span class="try">{t('calib.roster.tryAgain', language)}</span>{/if}
 					</div>
 				</div>
 			{/if}

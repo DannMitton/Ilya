@@ -94,7 +94,7 @@ function f2Quality(f2: number | null, f1: number | null, prom: number, guardPass
 /**
  * fR2's quality under the open picker, from evidence alone: `clear` needs both estimators, a split-half steady fR2, a prominence of at
  * least `PROM_DB`, a gap of 200 Hz from fR1, and no unresolved neighbour above it (R2 and R3 merged is `marginal`; resolved is
- * `clear`, N.200 Step 3 item 6). Today no reader tells `clear` from `marginal` (`resolve-values.ts` excludes only `absent`).
+ * `clear`, N.200 Step 3 item 6). Today no reader tells `clear` from `marginal` (`usableF2` excludes only `absent`).
  */
 function openF2Quality(ex: ExtractResult, st: Steadiness): CalibratedFormant['f2Quality'] {
 	if (ex.f2 === null) return 'absent';

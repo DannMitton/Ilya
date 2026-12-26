@@ -58,9 +58,9 @@ export function resolveVowelValues(
 		if (!isSung(formant)) continue;
 		fR1[vowel] = formant.f1;
 		fR1Source[vowel] = 'sung';
-		// A second resonance the take did not read (`absent`) contributes nothing; a `marginal` one is kept.
+		// A second resonance the take did not read (`absent`) contributes nothing; a `marginal` one is kept (`usableF2`).
 		const f2 = usableF2(formant);
-		if (f2 !== undefined && formant.f2Quality !== 'absent') {
+		if (f2 !== undefined) {
 			fR2[vowel] = f2;
 			fR2Source[vowel] = 'sung';
 		}
