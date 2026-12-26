@@ -33,6 +33,10 @@ describe('the meanings of a card', () => {
 		expect(parts('to be; to know: to be familiar with a person or a place; to know: to be in possession of a fact', 'to be').map((p) => p.print)).toEqual(['to be', 'to know', undefined]);
 		expect(parts('merveilleux, tout à fait splendide; merveilleux, tout à fait excellent', 'beau', 'fr').map((p) => p.print)).toEqual(['beau', 'merveilleux', undefined]);
 	});
+	it('where the page prints two meanings, each can still be chosen alone', () => {
+		expect(parts('month; moon', 'month, moon').map((p) => [p.print, p.opening])).toEqual([['month, moon', true], ['month', undefined], ['moon', undefined]]);
+		expect(parts('mois; Lune', 'mois, lune', 'fr').map((p) => p.print)).toEqual(['mois, lune', 'mois', 'lune']);
+	});
 	it('the meaning the page opens on is always there, first where the card lacks it', () => {
 		expect(parts('to be; there be', 'was').map((p) => [p.print, p.opening])).toEqual([['was', true], ['to be', undefined], ['there be', undefined]]);
 		expect(parts('from; away from', 'from/out of')[0]).toEqual({ text: 'from', print: 'from/out of', opening: true });

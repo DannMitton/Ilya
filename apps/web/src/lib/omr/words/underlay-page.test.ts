@@ -471,6 +471,12 @@ describe('seatPage, a long dash between two syllables (lane 105)', () => {
 		expect(two(520)).toEqual(['ты', 'кра', 'я', 'ты']);
 	});
 
+	it('takes the line that opens a system, read as «І», for no letter of the word beside it (Glière op. 12 no. 6)', () => {
+		const page = read([box('І', 300, 306), box('-', 330, 336), box('рвет', 580, 620), dash(640, 660), box('ся', 680, 720)], [600, 700], dict('рвется', 'урвет', 'ся'));
+		expect(page.words.map((w) => w.syllables.map((y) => y.text).join('·'))).toEqual(['рвет·ся']);
+		expect(page.stats.unseated).toBe(0);
+	});
+
 	it('joins both dashes of «су», «е», «ты» into «суеты»', () => {
 		const page = read([box('су', 80, 120), dash(130, 170), box('е', 180, 220), dash(230, 270), box('ты', 280, 320)], [100, 200, 300], dict('ты', 'суеты'));
 		expect(shape(page)).toEqual([[['су', 'begin', 0], ['е', 'middle', 1], ['ты', 'end', 2]]]);
