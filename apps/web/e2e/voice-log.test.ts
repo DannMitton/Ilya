@@ -30,7 +30,7 @@ async function voiceLines(page: Page, url: string): Promise<string[]> {
 		};
 	}, JSON.stringify(store));
 	await page.goto(url);
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.getByRole('button', { name: /^voice$/i }).click();
 	await page.getByRole('button', { name: /^record your vowels$/i }).click();
 	await page.getByRole('button', { name: /^begin$/i }).click();

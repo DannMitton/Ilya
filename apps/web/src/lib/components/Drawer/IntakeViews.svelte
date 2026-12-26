@@ -65,6 +65,8 @@
 		/** The poet's published text. */
 		poemText: string;
 		disabled?: boolean;
+		/** The dictionary is still loading. The field says so in `data-dictionary`, which the browser tests wait for. */
+		loading?: boolean;
 		/** A Lyrics edit, and HOW it arrived: a paste transcribes at once, a keystroke after a pause. */
 		oninput: (text: string, how: TextArrival) => void;
 		/** A Poem edit, and HOW it arrived (a paste or a typed key), which decides whether a wordless score's Lyrics takes it (row 109 B). */
@@ -76,7 +78,7 @@
 		scoreWords?: boolean;
 	}
 
-	let { language, songId, lyricsText, poemText, disabled = false, oninput, onpoemedit, onflush, corner, scoreWords = false }: Props = $props();
+	let { language, songId, lyricsText, poemText, disabled = false, loading = false, oninput, onpoemedit, onflush, corner, scoreWords = false }: Props = $props();
 
 	const VIEWS: InputView[] = ['poem', 'lyrics'];
 	const view = $derived(inputViews.view);
@@ -321,6 +323,7 @@
 		aria-labelledby="intake-tab-{view}"
 		rows="6"
 		{disabled}
+		data-dictionary={loading ? 'loading' : 'settled'}
 	></textarea>
 	<div class="corner">{@render corner?.()}</div>
 </div>

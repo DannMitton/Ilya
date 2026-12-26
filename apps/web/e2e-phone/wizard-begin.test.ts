@@ -23,7 +23,7 @@ async function openWelcome(page: Page, language: 'en' | 'fr') {
 	await page.goto('/?capture=stub');
 	await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
 	await page.locator('.drawer-pull').click();
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.getByRole('button', { name: /^(voice|voix)$/i }).click();
 	// The door is named for the state: nothing recorded (`calib.pane.door.record`).
 	await page.getByRole('button', { name: /^(record your vowels|capter vos voyelles)$/i }).click();

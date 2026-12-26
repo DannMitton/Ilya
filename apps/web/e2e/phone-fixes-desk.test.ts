@@ -11,7 +11,7 @@ async function open(page: Page) {
 	await page.addInitScript(() => { localStorage.setItem('ilya:language', 'en'); });
 	await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 }
 async function paste(page: Page) {
 	await page.evaluate((t) => navigator.clipboard.writeText(t), POEM);

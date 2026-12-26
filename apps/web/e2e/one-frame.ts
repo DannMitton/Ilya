@@ -45,7 +45,7 @@ export interface PageRead {
 export async function open(page: Page, language: 'en' | 'fr', source: { file: string } | { text: string }) {
 	await page.addInitScript(([l, s]) => { localStorage.setItem('ilya:language', l); localStorage.setItem('shane.profiles.v2', s); }, [language, voice()] as const);
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 60_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 60_000 });
 	if ('file' in source) {
 		await page.locator('input[type="file"].hidden-input').setInputFiles(source.file);
 		await page.waitForTimeout(8000);

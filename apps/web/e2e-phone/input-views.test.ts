@@ -31,7 +31,7 @@ async function openDrawer(page: Page) {
 	await page.goto('/');
 	await page.waitForFunction(() => {
 		const t = document.querySelector<HTMLTextAreaElement>('textarea.text-input');
-		return t && !t.disabled;
+		return t?.dataset.dictionary === 'settled';
 	}, undefined, { timeout: 60_000 });
 	await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
 	await page.locator('#intake-tab-lyrics').waitFor();
@@ -138,7 +138,7 @@ test.describe('Input, two views (N.135 stage 3)', () => {
 		await page.goto('/');
 		await page.waitForFunction(() => {
 			const t = document.querySelector<HTMLTextAreaElement>('textarea.text-input');
-			return t && !t.disabled;
+			return t?.dataset.dictionary === 'settled';
 		}, undefined, { timeout: 60_000 });
 		await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
 		await page.locator('input.hidden-input').setInputFiles(FIXTURE);

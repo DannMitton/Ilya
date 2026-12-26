@@ -123,7 +123,7 @@ test.describe('the Report panel, INSIGHTS', () => {
 		const store = { version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: NOW, updatedAt: NOW, calibratedAt: NOW, formants: { i: R(296, 1705), e: R(381, 1532), u: R(346, 804), a: R(600, 1250) }, voiceType: 'bass' }] };
 		await page.addInitScript((s) => localStorage.setItem('shane.profiles.v2', s), JSON.stringify(store));
 		await page.goto('/?capture=stub');
-		await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+		await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 		const path = await import('path');
 		await page.locator('input[type="file"].hidden-input').setInputFiles(path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml'));
 		await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });

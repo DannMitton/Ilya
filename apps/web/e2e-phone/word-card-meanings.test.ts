@@ -11,7 +11,7 @@ for (const [language, words, tapped, printed, back] of [['en', 'месяц', 'mo
 		await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
 		await page.locator('.drawer-pull').tap();
 		const poem = page.locator('textarea.text-input');
-		await expect(poem).toBeEnabled({ timeout: 45_000 });
+		await expect(poem).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 		await poem.fill(words);
 		const gloss = page.locator('.paper-container [data-word-index="0-0"] .gloss-row');
 		await gloss.waitFor({ state: 'attached' });

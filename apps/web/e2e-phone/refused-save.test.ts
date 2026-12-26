@@ -8,7 +8,7 @@ for (const lang of ['en', 'fr'] as const) {
 		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), lang);
 		await page.goto('/');
 		const field = page.locator('textarea.text-input');
-		await expect(field).toBeEnabled({ timeout: 45_000 });
+		await expect(field).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 		await raiseControls(page);
 		const pull = page.locator('.drawer-pull');
 		await walkRefusedSave(
@@ -33,7 +33,7 @@ for (const [lang, melody] of [['en', 'MELODY'], ['fr', 'CHANT']] as const) {
 	test(`a syllable placed in the Loupe that can't be saved is told over the Loupe (${lang})`, async ({ page }) => {
 		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), lang);
 		await page.goto('/');
-		await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+		await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 		await page.locator('input.hidden-input').setInputFiles('src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
 		await page.getByRole('tab', { name: melody }).tap();
 		const note = page.locator('.score-page [data-hit]').nth(5);

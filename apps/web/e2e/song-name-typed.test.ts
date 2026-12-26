@@ -11,7 +11,7 @@ const field = (page: Page) => page.locator('textarea.text-input');
 async function start(page: Page): Promise<void> {
 	await page.addInitScript(() => localStorage.setItem('ilya:welcomeSeen', '1'));
 	await page.goto('/');
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 }
 
 test('a poem typed slowly names its song by its first words, and the name is stored', async ({ page }) => {
@@ -21,7 +21,7 @@ test('a poem typed slowly names its song by its first words, and the name is sto
 	await expect.poll(async () => (await names(page)).join('|')).toContain('На заре ты её');
 	await page.waitForTimeout(1500);
 	await page.reload();
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	expect((await names(page)).join('|')).toContain('На заре ты её');
 });
 
@@ -48,7 +48,7 @@ test('a name the singer chose stays while she goes on typing', async ({ page }) 
 async function comeBack(page: Page): Promise<void> {
 	await page.waitForTimeout(1500);
 	await page.reload();
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await expandStation(page, 'Input');
 	await field(page).click();
 	await page.keyboard.press('ControlOrMeta+End');
@@ -98,6 +98,6 @@ test('songs already named by one letter have their whole name after the next ope
 		localStorage.removeItem('ilya:oneLetterNamesMended');
 	});
 	await page.goto('/');
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	expect((await names(page)).join('|')).toContain('Выхожу один я на');
 });

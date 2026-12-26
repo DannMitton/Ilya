@@ -85,7 +85,7 @@ async function saidOnce(page: Page, lang: Lang, words: string): Promise<void> {
 
 export async function otherTabIsSaid(page: Page, lang: Lang, ready = async () => {}): Promise<void> {
 	await page.goto('/');
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await ready();
 	await field(page).fill('Я тебя любил');
 	await expect.poll(() => page.evaluate(() => localStorage.getItem('ilya:activeSongId'))).not.toBeNull();
@@ -101,7 +101,7 @@ export async function otherTabIsSaid(page: Page, lang: Lang, ready = async () =>
 
 export async function lostNotesAreSaid(page: Page, lang: Lang): Promise<void> {
 	await page.goto('/');
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	const input = page.locator('input.hidden-input');
 	await input.setInputFiles(`${FIXTURES}/sunless-01-engraved.musicxml`);
 	await expect(page.getByText('sunless-01-engraved.musicxml').first()).toBeAttached({ timeout: 30_000 });
@@ -121,7 +121,7 @@ export async function lostNotesAreSaid(page: Page, lang: Lang): Promise<void> {
 
 export async function failedExportIsSaid(page: Page, lang: Lang, ready = async () => {}): Promise<void> {
 	await page.goto('/');
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await ready();
 	await refuseSaves(page);
 	await field(page).fill('Средь шумного бала');

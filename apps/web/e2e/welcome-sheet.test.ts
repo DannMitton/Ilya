@@ -64,7 +64,7 @@ test.describe('a first visit', () => {
 		await expect(dialog(page)).toHaveCount(0);
 		expect(await flag(page)).toBe('1');
 		await expect(page.locator('.app-shell')).not.toHaveAttribute('inert', /.*/);
-		await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+		await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	});
 
 	test('after Begin, focus is on a real control in the header, never on the document', async ({ page }) => {
@@ -99,7 +99,7 @@ test.describe('a first visit', () => {
 	test('does not hold the dictionary back: the field enables while the sheet is up', async ({ page }) => {
 		await visit(page);
 		await expect(dialog(page)).toBeVisible();
-		await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+		await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 		await expect(dialog(page)).toBeVisible();
 	});
 

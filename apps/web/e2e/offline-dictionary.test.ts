@@ -39,6 +39,6 @@ test('the stored dictionary starts when /data/ cannot be fetched', async ({ page
 	await context.route('**/data/**', (route) => route.abort('internetdisconnected'));
 	const offline = await context.newPage();
 	await offline.goto('/');
-	await expect(offline.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(offline.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await transcribe(offline, 'Я помню чудное мгновенье');
 });

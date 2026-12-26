@@ -17,7 +17,7 @@ async function open(page: Page, lang: 'en' | 'fr', declined = true) {
 	await page.goto('/');
 	await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
 	await page.locator('.drawer-pull').click();
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 }
 async function paste(page: Page, text: string) {
 	await page.evaluate((t) => navigator.clipboard.writeText(t), text);

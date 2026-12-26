@@ -12,7 +12,7 @@ const FIXTURE = 'src/lib/score/ingestion/fixtures/tchaikovsky-op38-3-voice.music
 
 test('Try another key lowers CONTROLS, shows the ruler, and Close puts it away', async ({ page }) => {
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 60_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 60_000 });
 	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
 	await page.getByRole('tab', { name: 'MELODY' }).tap();
 	await page.locator('.score-page [data-clef]').first().waitFor({ state: 'attached', timeout: 45_000 });

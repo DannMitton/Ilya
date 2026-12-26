@@ -59,7 +59,7 @@ async function openInsights(page: Page, voice: string, width: 'desktop' | 'phone
 		['en', JSON.stringify(storedVoice(voice))] as const,
 	);
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	const xml = readFileSync(FIXTURE, 'utf8').replace('<fifths>2</fifths>', `<fifths>${fifths}</fifths>`);
 	await page.locator('input[type="file"].hidden-input').setInputFiles(fifths === 2 ? FIXTURE : { name: 'sunless.musicxml', mimeType: 'application/xml', buffer: Buffer.from(xml) });
 	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
@@ -178,7 +178,7 @@ async function openMelody(page: Page, { fifths = 2, lang = 'en' }: { fifths?: nu
 		if (!localStorage.getItem('ilya:language')) localStorage.setItem('ilya:language', l);
 	}, lang);
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	const xml = readFileSync(FIXTURE, 'utf8').replace('<fifths>2</fifths>', `<fifths>${fifths}</fifths>`);
 	await page.locator('input[type="file"].hidden-input').setInputFiles({ name: 'sunless.musicxml', mimeType: 'application/xml', buffer: Buffer.from(xml) });
 	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
@@ -202,7 +202,7 @@ async function openRuler(page: Page) {
 async function reloaded(page: Page, lang: 'en' | 'fr' = 'en') {
 	await page.waitForTimeout(SAVED);
 	await page.reload();
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.locator('#tab-markup').click();
 	await expect(page.locator('.markup-paper-container .score-page').first()).toBeVisible({ timeout: 20_000 });
 	await openKeyRow(page);
@@ -703,7 +703,7 @@ test.describe('the Transposition ruler, docked (390 px, touch)', () => {
 	async function openFrenchDock(page: Page) {
 		await page.addInitScript(() => localStorage.setItem('ilya:language', 'fr'));
 		await page.goto('/');
-		await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+		await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 		const xml = readFileSync(FIXTURE, 'utf8').replace('<fifths>2</fifths>', '<fifths>0</fifths>');
 		await page.locator('input[type="file"].hidden-input').setInputFiles({ name: 'sunless.musicxml', mimeType: 'application/xml', buffer: Buffer.from(xml) });
 		await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });

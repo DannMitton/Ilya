@@ -62,7 +62,7 @@ test('a page of staves whose reader cannot load says so, and never lands in POEM
 	// The reader's models blocked, as on a network that cannot reach them. The underlay (words) worker stays reachable.
 	await page.route(/\/omr\/models\/(?!underlay)|huggingface\.co/, (r) => r.abort());
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.locator('input[type="file"].hidden-input').setInputFiles(path.resolve(process.cwd(), 'src/lib/reader/fixtures/staff-page.png'));
 	await expect(page.getByText('Ilya can’t load its score reader. Please check your connection, then add the file again.')).toBeVisible({ timeout: 180_000 });
 	await expect(page.locator('textarea.text-input')).toHaveValue('');

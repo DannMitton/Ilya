@@ -14,7 +14,7 @@ for (const [language, words] of [['en', 'Ilya could not save'], ['fr', 'Ilya n�
 		await page.addInitScript((l) => { localStorage.setItem('ilya:language', l); localStorage.setItem('ilya:welcomeSeen', '1'); }, language);
 		await page.goto('/');
 		const field = page.locator('textarea.text-input');
-		await expect(field).toBeEnabled({ timeout: 45_000 });
+		await expect(field).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 		await refuseSaves(page);
 		await field.fill('Средь шумного бала');
 		await field.blur();

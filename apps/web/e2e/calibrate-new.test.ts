@@ -25,7 +25,7 @@ async function open(page: Page, opts: { formants?: Record<string, unknown>; voic
 		if (room) (window as unknown as { __ilyaStubReadiness?: string }).__ilyaStubReadiness = room;
 	}, [JSON.stringify(store), opts.next ?? [], opts.room ?? '', opts.lang ?? 'en'] as const);
 	await page.goto(opts.url ?? '/?capture=stub');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	// Below the desk layout (1400) the Drawer is a bottom sheet, closed until its pull is pressed. The pull's name is anchored:
 	// unanchored, it would also match the aria-label "Collapse controls" (`drawer.collapse`).
 	if ((page.viewportSize()?.width ?? 1440) < 1400) await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().click();

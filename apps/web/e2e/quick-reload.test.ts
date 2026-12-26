@@ -8,7 +8,7 @@ const left = (page: Page) => page.evaluate(() => Object.keys(localStorage).filte
 
 async function open(page: Page): Promise<void> {
 	await page.goto('/');
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 }
 async function type(page: Page, words: string): Promise<void> {
 	await field(page).click();
@@ -98,7 +98,7 @@ test('a second score put over the first, then a quick reload: no words stand on 
 	if (await replace.isVisible()) await replace.click();
 	await expect(page.locator('.receipt-score')).toContainText('tchaikovsky', { timeout: 20_000 });
 	await page.reload();
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 
 	const after = await held(page);
 	expect(after).toContainEqual(first);
@@ -132,6 +132,6 @@ test('a deleted song does not come back, though the browser had refused to save 
 	await page.getByRole('button', { name: 'Delete this song' }).click();
 	await expect.poll(async () => (await held(page)).map((song) => song.poem)).toEqual(['Белеет парус']);
 	await page.reload();
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	expect((await held(page)).map((song) => song.poem)).toEqual(['Белеет парус']);
 });

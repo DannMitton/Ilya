@@ -29,6 +29,8 @@
 	interface Props {
 		inputText: string;
 		loaderState: LoaderState;
+		/** Work stands on the words, so the field waits for the dictionary. Without it, the singer writes at once, and the transcription follows. */
+		carriesWork: boolean;
 		transcribeError: string;
 		language: Language;
 		/**
@@ -98,6 +100,7 @@
 		onpoemedit,
 		onclearpoem,
 		loaderState,
+		carriesWork,
 		transcribeError,
 		language,
 		sourceScore,
@@ -276,7 +279,8 @@
 			{songId}
 			lyricsText={inputText}
 			{poemText}
-			disabled={loaderState.isLoading}
+			loading={loaderState.isLoading}
+			disabled={loaderState.isLoading && carriesWork}
 			{oninput}
 			{onpoemedit}
 			{onflush}

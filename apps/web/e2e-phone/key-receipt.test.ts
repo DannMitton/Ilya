@@ -9,7 +9,7 @@ const ruler = (page: Page) => page.locator('[data-transposition-ribbon]');
 
 async function load(page: Page, fifths = 2) {
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	const xml = readFileSync(FIXTURE, 'utf8').replace('<fifths>2</fifths>', `<fifths>${fifths}</fifths>`);
 	await page.locator('input[type="file"].hidden-input').setInputFiles({ name: 'sunless.musicxml', mimeType: 'application/xml', buffer: Buffer.from(xml) });
 	await expect(page.locator('.receipt-score')).toBeAttached({ timeout: 20_000 });

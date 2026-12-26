@@ -1169,7 +1169,7 @@
 				onpoemedit={entry.typePoem}
 				onclearpoem={entry.clearPoem}
 				poemDerived={shown.lent !== ''}
-				{loaderState}
+				{loaderState} carriesWork={doc.lyricsCarryWork}
 				transcribeError={transcriber.error}
 				{language}
 				oninput={entry.typeLyrics}

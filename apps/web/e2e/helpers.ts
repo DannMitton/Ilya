@@ -1,16 +1,16 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * Wait for the dictionary to finish loading. The intake's field is disabled while the loader works, so an enabled field is
- * the app's own signal that loading has ended. A failed load enables it too (`loader.ts`), so the enabled field alone would
- * let every test run against no dictionary; the one line the loader logs on failure catches that.
+ * Wait for the dictionary to finish loading. INPUT's field says so in `data-dictionary`: `loading`, then `settled`. The
+ * field can be written in before that, so an enabled field is no sign of it. A failed load settles too (`loader.ts`), so that
+ * alone would let every test run against no dictionary; the one line the loader logs on failure catches that.
  */
 export async function waitForDictionary(page: Page): Promise<void> {
 	const failures: string[] = [];
 	page.on('console', (m) => {
 		if (m.text().includes('[Ilya] Dictionary loading failed')) failures.push(m.text());
 	});
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	expect(failures, 'the dictionary failed to load').toEqual([]);
 }
 
