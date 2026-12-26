@@ -38,6 +38,8 @@ export interface PlacementsPage {
 	doc(): SongDocument;
 	/** Lyrics, transcribed. */
 	lines(): LineData[];
+	/** The words that the score lends where Lyrics is empty, transcribed (`ShownText.lentLines`). */
+	lentLines(): LineData[];
 	/** The score as read, as one line of words, or null. */
 	readWords(): ParsedScore | null;
 	/** The same line with the singer's corrections: a syllable can stand on a note the singer entered. */
@@ -63,14 +65,16 @@ export class Placements {
 		this.#verse = verse;
 	}
 
+	/** The transcribed words that the syllables belong to: Lyrics, or the ones that the score lends, which is all there is after a reload. */
+	readonly lines: LineData[] = $derived.by(() => (this.#page.lines().length > 0 ? this.#page.lines() : this.#page.lentLines()));
 	/** Every syllable of the words, in order: Lyrics', or the score's own where Lyrics is empty (Dann 2026-09-04). */
 	readonly slots: Slot[] = $derived.by(() => {
-		const own = buildSlotQueue(this.#page.lines());
+		const own = buildSlotQueue(this.lines);
 		const words = this.#page.readWords();
 		return own.length > 0 || !words ? own : (readScoreText(words, 1)?.queue ?? []);
 	});
 	/** The same syllables as they are drawn, each word divided where the singer dragged it, else where the score divides it. Whatever is stored is taken from `slots`. */
-	readonly #drawn: Slot[] = $derived.by(() => slotsAsPrinted(this.slots, this.#page.readWords(), this.#page.lines(), this.#page.doc().lyricsMarks.syllables));
+	readonly #drawn: Slot[] = $derived.by(() => slotsAsPrinted(this.slots, this.#page.readWords(), this.lines, this.#page.doc().lyricsMarks.syllables));
 	/** The singer's placements, with the letters of a word that was divided anew. */
 	readonly shown: PairingMap = $derived.by(() => refreshPairings(this.#page.doc().pairings, this.#drawn));
 	readonly placedCount: number = $derived.by(() => this.slots.length - unplacedSlots(this.slots, this.shown).length);

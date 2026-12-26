@@ -82,3 +82,26 @@ test('a consonant dragged in the word card moves the IPA and the Russian togethe
 	await expect(page.locator('.word-ipa').first()).toHaveText('prɑɡ ˈlʲɑd nɑ jɑ');
 	await underNotes(printed);
 });
+
+/** Lyrics emptied by hand: the score lends its words, and nothing is transcribed for them after a reload. MELODY used to draw Ilya's breaks and forget the drag. */
+test('with Lyrics emptied, the score’s breaks and the drag outlive a reload', async ({ page }) => {
+	await underlay(page, 'sunless-01-engraved.musicxml');
+	await page.locator('#tab-text').click();
+	await page.locator('[data-word-index]').filter({ hasText: 'проглядная' }).first().click();
+	const letter = page.locator('.atom.draggable').filter({ hasText: 'л' }).first();
+	await letter.scrollIntoViewIfNeeded();
+	const box = (await letter.boundingBox())!;
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(box.x + box.width / 2 - 60, box.y + box.height / 2, { steps: 8 });
+	await page.mouse.up();
+	await expect(page.locator('.word-ipa').first()).toHaveText('prɑɡlʲ ˈɑd nɑ jɑ');
+	await page.locator('textarea.text-input').first().fill('');
+	await page.waitForTimeout(2_000); // the save
+	await page.reload();
+	await page.locator('#tab-markup').click();
+	const melody = page.locator('.markup-paper-container svg text');
+	const line = async () => (await melody.allTextContents()).map((s) => s.trim()).filter(Boolean);
+	await expect.poll(async () => holds(await line(), ['прогл', 'prɑɡlʲ', 'яд', 'ˈɑd']), { timeout: 30_000 }).toBe(true);
+	expect(holds((await line()).filter((s) => /[а-яё]/i.test(s)), ['сча', 'стье'])).toBe(true);
+});

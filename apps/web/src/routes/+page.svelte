@@ -361,7 +361,7 @@
 	const placements: Placements = new Placements(
 		{
 			doc: () => doc,
-			lines: () => transcriber.lines,
+			lines: () => transcriber.lines, lentLines: () => shown.lentLines,
 			readWords: () => wordScore,
 			words: () => correctedWords,
 			selected: () => selectedEventId,
@@ -650,7 +650,7 @@
 	const shownGlosses = $derived(resolvedGlosses(effectiveLines, shown.glosses, language, glossary));
 	/** What each placed syllable draws in MELODY and INSIGHTS. `drawPairings` divides the words itself, so it takes them as they were transcribed. */
 	const drawnUnderlay = $derived(
-		drawPairings(placements.shown, transcriber.lines, {
+		drawPairings(placements.shown, placements.lines, {
 			openSyllabification: doc.openSyllabification,
 			reconstitution: notationPrefs.reconstitution,
 			spotReconstitution: lyricsSpotInverts,
