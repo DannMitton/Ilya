@@ -1,11 +1,11 @@
 /**
- * bandState.ts — WHAT A CLOSED BAND SAYS, AND NOTHING ELSE.
+ * bandState.ts: WHAT A CLOSED BAND SAYS, AND NOTHING ELSE.
  *
  * N.115, the path pass, RULED BY DANN 2026-09-10: "A closed band shows one
  * line under it, its state; an open band shows its content, and the content is
  * the state" (`PRODUCT.md` §The drawer grammar and the path).
  *
- * FOUR PURE FUNCTIONS IN A `.ts` FILE, and that is the brief's instruction
+ * PURE FUNCTIONS IN A `.ts` FILE, and that is the brief's instruction
  * rather than a preference: this repository's vitest runs in the `node`
  * environment, so a rule written inside a `.svelte` file is a rule no test can
  * pin. `one-action.ts` is the tree's own precedent and its header says the
@@ -22,6 +22,7 @@
  * D) and the tree's own habit at `inspector.unknownStress`.
  */
 
+import { fill, fillSlots } from '$lib/phrasing';
 import { t, tv, type Language } from '$lib/i18n';
 import { COMPOSERS, formatNameForPaper } from '$lib/composers-poets';
 
@@ -57,19 +58,12 @@ export function pieceStateLine(title: string, composer: string, language?: Langu
 /**
  * INPUT, closed: `8 lines · 37 words · 37 / 94 placed`.
  *
- * THE THREE PARTS ARE INDEPENDENT. A poem with no transcription behind it has
- * lines and no words; a poem with no score has no placement; an empty song has
- * none of the three and shows nothing under the band. Each part is dropped on
- * its own count being zero, which is what "drop any part that is zero or
- * absent" asks for.
+ * The three parts are independent, and each is dropped when its own count is zero: a poem with no transcription has lines
+ * and no words, a poem with no score has no placement, and an empty song shows nothing under the band.
  *
- * THE PAIR NEEDS A SCORE, not merely a queue. `slotQueue` fills from the poem
- * alone, so a singer who has pasted a poem and attached nothing has 96 slots
- * and no notes to put them on; reporting `0 / 96 placed` there would be the
- * band counting a placement that cannot begin. The syllable line inside the
- * open band is gated on the same fact (`showSyllables`, `score !== null`), so
- * the closed line and the open one agree about when placement exists. Walk
- * finding, 2026-09-10.
+ * The pair needs a score, not merely slots. The slots fill from the poem alone, so a singer who has pasted a poem and
+ * attached nothing would read `0 / 96 placed`, a placement that cannot begin. The syllable line inside the open band is
+ * gated on the same fact, so the closed line and the open one agree.
  */
 export function inputStateLine(
 	lineCount: number,
@@ -94,7 +88,7 @@ export function inputStateLine(
 export function countText(n: number, noun: 'line' | 'word', language: Language): string {
 	const singular = language === 'fr' ? n <= 1 : n === 1;
 	const key = singular ? (noun === 'line' ? 'intake.line' : 'intake.word') : noun === 'line' ? 'intake.lines' : 'intake.words';
-	return t(key, language).replace('%s', String(n));
+	return fillSlots(t(key, language), [n]);
 }
 
 /**
@@ -106,20 +100,18 @@ export function countText(n: number, noun: 'line' | 'word', language: Language):
  * spaces around the solidus are the tree's own, from the rows this replaces.
  */
 export function placedLine(placed: number, total: number, language: Language): string {
-	return t('intake.placed', language)
-		.replace('%s', String(placed))
-		.replace('%s', String(total));
+	return fillSlots(t('intake.placed', language), [placed, total]);
 }
 
 /**
  * The seven notation toggles, and how many depart from the Grayson default.
  *
  * THE SEVEN, from the brief §3.3: the five `NotationPreferences` fields, which
- * are all `false` at the default (`packages/phonology/src/engine.ts:25-36`
- * says so on each field), `showStressDiacritics` (`+page.svelte:1918`,
+ * are all `false` at the default (`packages/phonology/src/engine-types.ts`
+ * says so on each field), `showStressDiacritics` (`+page.svelte`,
  * `false`), and `doc.openSyllabification`
- * (`apps/web/src/lib/library/document.svelte.ts:67`, `false`; the record's own
- * default at `library/types.ts:170` agrees).
+ * (`apps/web/src/lib/library/document.svelte.ts`, `false`; the record's own
+ * default at `library/types.ts` agrees).
  *
  * EVERY ONE OF THE SEVEN DEFAULTS TO `false`, so the count is the number of
  * `true`s and no per-field default table is needed. That is a fact about
@@ -160,64 +152,16 @@ export const NOTATION_TOGGLE_COUNT = 7;
  * "seems random". The empty string at rest is the convention every other
  * builder in this file keeps, and the caller draws no element for it.
  *
- * IT MOVED FROM THE TEXT FOLD TO NOTATION, N.115 increment 3, RULED BY DANN
- * 2026-09-10 late: "if we're going to offer this courtesy message it should
- * be on the Notation header, not the Text header." The fold is deleted. The
+ * RULED BY DANN 2026-09-10: "if we're going to offer this courtesy message it
+ * should be on the Notation header, not the Text header." The
  * phrase sits at the right end of Notation's own station row, open or shut,
  * in secondary ink, because it is apparatus rather than the singer's own
- * content. It was `textStateLine` and its key was `text.state.changed`;
- * both names lied once the fold went, and the text is unchanged.
+ * content.
  */
 export function notationStateLine(state: NotationToggleState, language: Language): string {
 	const changed = notationDepartures(state);
 	if (changed === 0) return '';
-	return t('notation.state.changed', language)
-		.replace('%s', String(changed))
-		.replace('%s', String(NOTATION_TOGGLE_COUNT));
-}
-
-/**
- * UNDO AND REDO ON THE SCORE MARKUP BAND, N.115 increment 3. RULED BY DANN
- * 2026-09-10 late ("I hate where they are placed"): the pair leaves the top
- * bar for the right end of the SCORE MARKUP band header, as clickable text
- * in the band's own label style, and each is drawn ONLY while its stack
- * holds something.
- *
- * THE DECISION LIVES HERE AND NOT IN THE TEMPLATE, for the reason
- * `sections.svelte.ts` gives: this repository's vitest runs in `node`, where
- * no component renders, so the band draws exactly the list this returns.
- *
- * `undoLabel` AND `redoLabel` ARE `+page.svelte`'s `stackLabel`, `null` for
- * an empty stack. The VERB is the ratified `loupe.undo` or `loupe.redo` with
- * its clause and the separator before it dropped, which is `HeaderBar`'s old
- * `verbOnly` moved here with the pair, so no string is coined. `\s` matches
- * the non-breaking space that carries the French spacing before the colon.
- * The SENTENCE, clause included, is the accessible name. It begins with the
- * verb the singer sees, which keeps the visible label inside the name.
- */
-export interface StackAction {
-	kind: 'undo' | 'redo';
-	verb: string;
-	sentence: string;
-}
-
-export function stackActions(
-	undoLabel: string | null,
-	redoLabel: string | null,
-	language: Language,
-): StackAction[] {
-	const action = (kind: 'undo' | 'redo', clause: string): StackAction => {
-		const key = kind === 'undo' ? 'loupe.undo' : 'loupe.redo';
-		return {
-			kind,
-			verb: t(key, language).replace(/[\s:]*%s\s*$/, ''),
-			sentence: t(key, language).replace('%s', clause),
-		};
-	};
-	const out: StackAction[] = [];
-	if (undoLabel !== null) out.push(action('undo', undoLabel));
-	if (redoLabel !== null) out.push(action('redo', redoLabel));
-	return out;
+	return fillSlots(t('notation.state.changed', language), [changed, NOTATION_TOGGLE_COUNT]);
 }
 
 /**
@@ -233,9 +177,9 @@ export function stackActions(
  * THE VOICE HALF IS `calib.anchor.named`, the string the Voice station's own
  * line already uses, for the same reason: it reads "Voice: {voice}" and its
  * French is ratified. A voice with readings but no name falls out of the line
- * rather than printing an empty pair of guillemets, which is `VoiceAnchor`'s
- * own rule and this is the second reader of it. The count is of SUNG
- * readings (`usableReadingCount`), as the anchor's "calibrated" is; a voice
+ * rather than printing an empty pair of guillemets, as the VOICE
+ * pane does. The count is of SUNG
+ * readings (`usableReadingCount`), as the VOICE pane counts them; a voice
  * with none prints the name with no count.
  *
  * NO VOICE RETURNS '', band and nothing under it. The export keeps its name
@@ -249,11 +193,9 @@ export function scoreStateLine(
 ): string {
 	const named = voiceName !== undefined && voiceName !== '';
 	return joinParts([
-		named ? t('calib.anchor.named', language).replace('{voice}', voiceName) : null,
+		named ? fill(t('calib.anchor.named', language), { voice: voiceName }) : null,
 		named && sampledVowels > 0
-			? t('voice.state.count', language)
-					.replace('%s', String(sampledVowels))
-					.replace('%s', String(totalVowels))
+			? fillSlots(t('voice.state.count', language), [sampledVowels, totalVowels])
 			: null,
 	]);
 }
@@ -274,7 +216,7 @@ export function repertoireStateLine(songCount: number, language: Language): stri
 }
 
 /**
- * How many songs REPERTOIRE's closed line counts (lane 158; Dann 2026-12-15). The list always draws the open song, but a
+ * How many songs REPERTOIRE's closed line counts (Dann 2026-12-15). The list always draws the open song, but a
  * new tab's open song is a blank placeholder that was never stored: it is not counted until it has words (or a score), so
  * a new tab's line says nothing.
  */

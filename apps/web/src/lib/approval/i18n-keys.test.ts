@@ -8,31 +8,21 @@
  * Keys built at runtime (template strings, concatenation) are not literal and
  * are not checked here.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { hasString } from '$lib/i18n';
+import { SRC, sourceFiles } from '../source-files.support';
 
-const SRC = fileURLToPath(new URL('../../', import.meta.url));
 const KEY_t = /\bt\(\s*'([a-zA-Z0-9_.-]+)'/g;
 const KEY_T = /\bT\(\s*'([a-zA-Z0-9_.-]+)'/g;
 /** The house shorthand. A file that defines `T` some other way (comment-text.ts
  *  builds register-qualified keys) is not read for `T(` calls. */
 const HOUSE_T = /const T = \(key: string\) => t\(key, language\)/;
 
-function sources(dir: string, out: string[] = []): string[] {
-	for (const name of readdirSync(dir)) {
-		const path = join(dir, name);
-		if (statSync(path).isDirectory()) sources(path, out);
-		else if (/\.(ts|svelte)$/.test(name) && !/\.(test|spec)\.ts$/.test(name)) out.push(path);
-	}
-	return out;
-}
-
 describe('the string table', () => {
 	const uses = new Map<string, string>();
-	for (const file of sources(SRC)) {
+	for (const file of sourceFiles()) {
 		const text = readFileSync(file, 'utf8');
 		const found = [...text.matchAll(KEY_t), ...(HOUSE_T.test(text) ? text.matchAll(KEY_T) : [])];
 		for (const m of found) {

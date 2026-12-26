@@ -21,7 +21,7 @@ downloads the files from the `omr-models-465` release and checks each SHA-256, t
 the homr-web NOTICE and LICENSE are copied beside them.
 
 **It never deploys on a push** (`git.deploymentEnabled` is false for every branch). It
-needs a new deployment only when the list of models in `fetch-omr-models.mjs` changes.
+needs a new deployment only when the list of models in `apps/web/scripts/omr-models.json` changes.
 Then deploy it to production from the branch that carries the change (the Vercel
 dashboard's project page, or the connector's `create_deployment` with that ref and
 `target: production`), BEFORE the app build that names the new files ships. The app's

@@ -1,26 +1,17 @@
 /**
- * A printed slur over the voice is a melisma Ilya OBSERVES (QUEUE row 149; Dann
- * 2026-10-20 03:35 and 03:37).
+ * A printed slur over the voice is a melisma Ilya observes (Dann 2026-10-20).
  *
- * Dann's ruling E.46 stands: Ilya never creates a melisma. A printed slur is
- * evidence, and the first seating may observe it, by his option 1: only where
- * doing so makes the notes and the poem's syllables come out even. Where the
- * counts disagree (a phrasing slur over a syllabic passage, as some editions
- * print), the seating is today's, one syllable per note.
+ * Ilya never creates a melisma. A printed slur is evidence, and the first seating may observe it only where doing so makes
+ * the notes and the poem's syllables come out even. Where the counts disagree (a phrasing slur over a syllabic passage), each
+ * syllable takes one note.
  *
- * THE FIRST SEATING ONLY. `mergeOnUpload` runs `firstPass` into an empty map for a
- * score that carries no words of its own (a wordless score with a typed poem).
- * A score with its own words goes to `seatScoreWords`, which copies the file's
- * cells and so already honours its melismas. The other readers of
- * `syllableTargetIds` (`+page.svelte`'s `eventIds`, `old-reader-seats.ts`,
- * `placement-scope.ts`, `heal.ts`) keep it: none of them is a first seating.
- *
- * PURE. `syllableTargetIds` is unchanged; these sit beside it.
+ * The first seating only: `mergeOnUpload` runs `firstPass` into an empty map for a score with no words of its own. A score
+ * with its own words goes to `seatScoreWords`, which copies the file's cells and so keeps its melismas. The other readers of
+ * `syllableTargetIds` (`Placements.targets`, `old-reader-seats.ts`, `placement-scope.ts`, `heal.ts`) are not first seatings.
  */
 import type { ParseWarning } from '@ilya/score-parser';
-import { mergeOnUpload, syllableTargetIds, type MergeResult, type Pairing, type PairingMap, type Slot } from './pairings';
-import { slurContinuationIds, type SlurAwareEvent } from './sung-notes';
-export { slurContinuationIds, type SlurAwareEvent };
+import { mergeOnUpload, type MergeResult, type Pairing, type PairingMap, type Slot } from './pairings';
+import { syllableTargetIds, slurContinuationIds, type SlurAwareEvent } from './sung-notes';
 
 export interface ObservedTargets {
 	/** The notes that may begin a syllable: today's, or today's less the slur continuations. */
@@ -48,7 +39,7 @@ export function observedTargets(events: readonly SlurAwareEvent[], queue: readon
 }
 
 /** The marks written after `firstPass`, never over a note that already carries a decision. */
-export function withObservedMelismas(map: PairingMap, marks: Record<string, Pairing>): PairingMap {
+function withObservedMelismas(map: PairingMap, marks: Record<string, Pairing>): PairingMap {
 	const next: PairingMap = { ...map };
 	for (const [id, p] of Object.entries(marks)) if (next[id] === undefined) next[id] = p;
 	return next;
@@ -77,11 +68,10 @@ export function mergeOnUploadObserving(
 }
 
 /**
- * Row 181 step 1 (review amendment 1): the notes a scan's printed extender sustains become `{ kind: 'melisma' }` decisions on
+ * Row 181 step 1: the notes a scan's printed extender sustains become `{ kind: 'melisma' }` decisions on
  * the typed path, so the print's line is a continuation there as it is on the scan path (`isContinuation`,
- * `omr/underlay-seat.ts`). The score parser names the notes in an `extender-notes` warning for ANY MusicXML file that prints an
- * `<extend>` (item 1 of the arrival seam, cloud-lane-88; `ingest.ts`, `withExtenders`, keeps the convention reader for what the
- * parser's pass did not find); the page calls this once on the arrival path, after the merge and before any seating, on the
+ * `omr/words/underlay-seat.ts`). The score parser names the notes in an `extender-notes` warning for ANY MusicXML file that prints an
+ * `<extend>` (item 1 of the arrival seam, cloud-lane-88); the page calls this once on the arrival path, after the merge and before any seating, on the
  * map it holds. A note that already carries a decision keeps it (`withObservedMelismas`). The map is returned as it was where the
  * warning is absent, which is every score whose print holds no note on an extension line.
  */

@@ -9,8 +9,7 @@
 	import { chosenReading } from '$lib/text/reading-choice';
 
 	/**
-	 * THE WORD CARD'S DICTIONARY LIST: each reading of the word, and each reading's meanings (lane 183; the list lived in
-	 * `InspectorPanel.svelte` until then).
+	 * THE WORD CARD'S DICTIONARY LIST: each reading of the word, and each reading's meanings (the list lived in `InspectorPanel.svelte` until then).
 	 *
 	 * N.14b: with more than one reading, a reading's headword is the control that chooses it. Its stress re-runs the
 	 * pipeline, so the vowels reduce to it and the gloss follows: го́ре is ˈɡorʲɪ where горе́ is ɡɑˈrʲɛ.
@@ -73,7 +72,7 @@
 					aria-current={ei === chosen ? 'true' : undefined}
 					onclick={() => ei !== chosen && onchoose?.(ei)}
 				>
-					<!-- Words rather than an `aria-label`, so the headword keeps its Russian voice (lane 192). -->
+					<!-- Words rather than an `aria-label`, so the headword keeps its Russian voice. -->
 					<span class="sr-only">{t('inspector.dictChoose', language)}</span>
 					{@render head()}
 				</button>
@@ -109,8 +108,8 @@
 <style>
 	.dict-entry {
 		font-weight: 400;
-		padding-left: 0.6rem;
-		margin-left: -0.6rem;
+		padding-left: 0.5rem;
+		margin-left: -0.5rem;
 		border-left: 3px solid transparent;
 	}
 
@@ -130,7 +129,7 @@
 		color: inherit;
 		padding: 0.25rem;
 		margin: -0.25rem;
-		border-radius: 3px;
+		border-radius: 6px;
 		cursor: pointer;
 	}
 
@@ -153,16 +152,16 @@
 	.dict-lemma {
 		display: block;
 		font-family: var(--font-serif);
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
-		margin-bottom: 0.1rem;
+		margin-bottom: 0.125rem;
 	}
 
 	.dict-pos {
 		display: block;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		font-style: italic;
 		margin-bottom: 0.25rem;
@@ -172,10 +171,10 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.35rem 0.4rem;
-		padding-top: 0.15rem;
+		gap: 0.5rem;
+		padding-top: 0.125rem;
 		font-family: var(--font-serif);
-		font-size: 15px;
+		font-size: var(--text-3);
 		color: var(--ink-primary);
 		line-height: 1.4;
 	}
@@ -187,7 +186,7 @@
 	/* A label or a usage note among the choices: a line of its own, quieter, and no button. */
 	.dict-note {
 		flex-basis: 100%;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--sage-ink);
 	}
 
@@ -195,10 +194,10 @@
 		font: inherit;
 		color: inherit;
 		text-align: left;
-		padding: 0.2rem 0.55rem;
+		padding: 0.25rem 0.5rem;
 		border: 1px solid var(--sage-jewel);
-		border-radius: 4px;
-		background: #fff;
+		border-radius: 6px;
+		background: var(--control-surface);
 		cursor: pointer;
 		overflow-wrap: anywhere;
 		-webkit-tap-highlight-color: transparent; /* a tap shows as the pressed fill, not the phone's own blue */
@@ -210,19 +209,19 @@
 
 	.dict-meaning[aria-pressed='true'] {
 		background: var(--sage-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	/* What 20 characters leave of the meaning, so she sees it before she chooses it. */
 	.dict-meaning-prints {
 		display: block;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--sage-ink);
 	}
 
 	.dict-meaning[aria-pressed='true'] .dict-meaning-prints {
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	/* A touch target is at least 44 px, as in `GlossOffer.svelte`. */
@@ -235,19 +234,19 @@
 
 	.gloss-lang-chip {
 		font-family: var(--font-sans);
-		font-size: 0.65rem;
+		font-size: var(--text-1);
 		font-variant-caps: all-small-caps;
 		letter-spacing: 0.08em;
 		color: var(--ink-tertiary);
 		border: 1px solid var(--ink-tertiary);
-		border-radius: 3px;
+		border-radius: 6px;
 		padding: 0 0.3em;
 	}
 
 	.dict-entry-missing {
 		display: block;
 		font-family: var(--font-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--sage-ink);
 		font-style: italic;
 	}

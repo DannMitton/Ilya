@@ -15,12 +15,14 @@ import {
 	openLibraryDatabase,
 	readMigrationFlag,
 	writeMigrationFlag,
+	META_STORE,
+	SET_ASIDE,
 	SONGS_STORE,
 	SOURCES_STORE,
 	type SourceBytes,
 	type StorageDriver,
 } from './driver';
-import { getAllByIndex } from './idb';
+import { getAllByIndex, getAllFrom, getKeysFrom } from './idb';
 import { emptySongRecord, type SongRecord } from './types';
 
 const NOW = '2026-08-16T00:00:00.000Z';
@@ -237,5 +239,26 @@ describe('a database that has gone away', () => {
 		// rejected promise, because the page awaits this at boot.
 		const loaded = await driver.load('s1');
 		expect(loaded.reason).toBe('read-failed');
+	});
+});
+
+describe('a song set aside', () => {
+	it('keeps the record and the score exactly as they were, until the song is deleted', async () => {
+		const damaged = { ...song('one'), poem: 5 } as unknown as SongRecord;
+		await driver.save(damaged, bytesFor('one', 'old score'));
+		await driver.save(song('two'), null);
+		await writeMigrationFlag(db);
+		expect(await driver.plural!.setAside('one')).toEqual({ ok: true });
+		expect(await driver.plural!.setAside('two')).toEqual({ ok: true });
+		await driver.save(song('one', 'back'), null);
+
+		const kept = () => getAllFrom<{ record: unknown; source: SourceBytes | null }>(db, META_STORE);
+		const [one] = (await kept()).filter((v) => (v.record as SongRecord)?.id === 'one');
+		expect(one.record).toEqual(damaged);
+		expect(new TextDecoder().decode(one.source!.bytes)).toBe('old score');
+
+		await driver.plural!.remove('one');
+		expect(await getKeysFrom(db, META_STORE)).toEqual(['library', [SET_ASIDE, 'two', expect.any(String)]]);
+		expect(await readMigrationFlag(db)).toBe(true);
 	});
 });

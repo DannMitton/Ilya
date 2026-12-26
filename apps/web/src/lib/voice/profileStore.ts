@@ -1,44 +1,21 @@
 /**
- * Voice profile persistence, v2: multiple named voices.
+ * The singer's saved voices: a flat list of named voices, one active at a time. One mechanism serves a guest on someone's
+ * device (a guest is another voice), a style variant (a duplicate, with a few vowels recorded again), and a snapshot
+ * (a duplicate left alone).
  *
- * v1 (2026-07-11, same day): a single profile per device, built on Kimi's
- * gate that the profile-ready main-pane state must not ship before the
- * profile survives a reload. v2 (Claude-Kimi-Dann consensus, 2026-07-11,
- * same session) widens it to a flat list of named voices, one active at a
- * time, serving three cases with one mechanism: a guest on someone's
- * device (a guest is just a new voice, no guest concept anywhere), style
- * variants of one singer (a duplicate you re-take a few vowels on), and
- * progress snapshots (a duplicate you leave alone; the quiet date orders
- * it). Migration: an existing v1 profile becomes the first named voice
- * with its readings intact, and the v1 key is retired.
+ * What is stored is what the singer recorded and what the singer said. A value worked out from those is never stored: it
+ * is derived again each time, so that a better formula reaches every saved voice.
  *
- * What is stored per voice: only what was actually sung (direct samples).
- * Derived Estimated previews are display-only, recomputed from the same
- * derive() on render, never persisted — the standing single-source-of-
- * formulae rule (Mitton 2020 §5.3.3) unchanged.
- *
- * localStorage, client-side only (the app is adapter-static with SSR off,
- * but every entry point guards for a missing window so svelte-check and
- * any future SSR pass stay clean). `saveStore` REPORTS: it returns an
- * `Outcome` and publishes the reason to `profile-save.svelte.ts`, so the
- * drawer can say when a full quota refused the voice (N.27). Every other
- * function degrades: a private-browsing window or a corrupt entry gives an
- * empty store and the session lives on in memory. Persistence must never
- * throw into the calibration UI, and `saveStore` never does.
- *
- * Shape note: the engine schema's VoiceProfile (engine/types.ts) declares
- * calibratedFormants as a complete Record<Vowel, CalibratedFormant>, which
- * a partial in-progress profile cannot satisfy. This store persists its
- * own versioned shape; reconciling the two is recorded for the pending
- * engine-spec version bump (the Ilya2006B / three-tier error contract
- * bump already queued).
+ * In localStorage, on this device only. A profile saved by the first version, one voice and no name, becomes the first
+ * named voice with its readings intact. Every write is guarded: where storage refuses, the session's own copy stands and
+ * CONTROLS says so.
  */
 import type { IntakeAnswers } from '@ilya/score-parser';
 import type { TakeRecord } from './takes';
-import type { Vowel, CalibratedFormant, VoiceCharacteristics, VoiceType } from './engine/types';
+import type { Vowel, CalibratedFormant, VoiceCharacteristics } from './engine/types';
 import type { FryRangeVerdict } from './engine/readiness';
 import { isSung } from './engine/sung';
-import type { Outcome } from '$lib/library/types';
+import { storageFailure, type Outcome } from '$lib/storage-outcome';
 import { profileSave } from './profile-save.svelte';
 
 /**
@@ -46,7 +23,7 @@ import { profileSave } from './profile-save.svelte';
  * 1.4a: "add the room-monitor toast recorded in the profile's provenance").
  *
  * This is provenance, not a reading: it says what the room and the throwaway
- * fry were like when the vowels below were sampled, so a Markup page printed
+ * fry were like when the vowels below were sampled, so a MELODY page printed
  * from this voice can say so rather than implying laboratory conditions. Every
  * field distinguishes "measured" from "not measured"; nothing here stands in
  * for an absent measurement.
@@ -98,9 +75,11 @@ export interface StoredVoice {
 	 * routing key to Bozeman value-sets and template pre-fill, never a
 	 * label imposed on the singer). Optional and additive — voices saved
 	 * before the Q5 build simply lack it, and validVoice() deliberately
-	 * does not require it (same version-2 shape, no migration).
+	 * does not require it (same version-2 shape, no migration). A string and
+	 * not `Tier1Id`, because another build may have stored an id this one does
+	 * not know: `bucketFor` and `isTier1` say what an id means here.
 	 */
-	voiceType?: VoiceType;
+	voiceType?: string;
 	/**
 	 * Voice type slice A (Dann, 2026-09-30): `voiceType` above holds the Tier 1
 	 * id (`voiceTypes.ts`); these two hold the optional finer choice, a Tier 2
@@ -120,7 +99,7 @@ export interface StoredVoice {
 	/**
 	 * Typed range/tessitura/passaggio (Kimi's Q5 ruling, 2026-07-13).
 	 * Optional and additive, same discipline as voiceType: absent on
-	 * voices that skipped the wizard's Voice characteristics phase, and
+	 * voices that never filled in "Describe your voice", and
 	 * analyzeScore falls back to permissive defaults when it is missing
 	 * or incomplete.
 	 */
@@ -170,7 +149,7 @@ export function assignToVoice(v: StoredVoice, patch: Partial<VoiceTypeChoice & P
  * date, so its first edit does not move the date Insights prints.
  */
 export function touchVoice(v: StoredVoice): void {
-	v.calibratedAt ??= v.updatedAt;
+	if (hasAnyReadings(v.formants)) v.calibratedAt ??= v.updatedAt;
 	v.updatedAt = new Date().toISOString();
 }
 
@@ -183,9 +162,8 @@ export interface ProfileStore {
 /**
  * Whether a working profile holds any reading at all.
  *
- * LIFTED here from CalibrationWizard.svelte by N.73 S3, unchanged. It decides
- * which phase the wizard opens on. It no longer decides what the drawer's voice
- * anchor says: the anchor follows `usableReadingCount`, which counts sung readings
+ * It decides
+ * which phase the wizard opens on. What the VOICE pane says follows `usableReadingCount`, which counts sung readings
  * (a stored estimate, or a take with no first resonance, is not one). The wizard keeps
  * this wider test on purpose, so that a singer whose stored readings are all of that
  * kind still opens on the summary, where each can be retaken. The two differ by
@@ -198,7 +176,7 @@ export function hasAnyReadings(f: Partial<Record<Vowel, CalibratedFormant>>): bo
 /**
  * How many of a working profile's readings the app uses: every sung reading
  * (`isSung`, `voice/engine/sung.ts`). The plausibility verdict takes no part: a
- * reading beyond Ilya's reference values counts as a kept one does (lane 66).
+ * reading beyond Ilya's reference values counts as a kept one does.
  * The pane's sentence, its doors, and the Voice band's state line print it.
  * The wizard does not use it (see `hasAnyReadings`).
  */
@@ -217,6 +195,19 @@ export function duplicateVoice(from: StoredVoice, name: string, formants: Stored
 	const now = new Date().toISOString();
 	const { takes: _takes, ...kept } = structuredClone(from);
 	return { ...kept, id: newVoiceId(), name, formants, createdAt: now, updatedAt: now, calibratedAt: from.calibratedAt ?? from.updatedAt };
+}
+
+/** The name, or the name with the first free number after it where another voice already has it ("Anna 2"), so no two rows read alike. */
+export function freeVoiceName(name: string, voices: readonly Pick<StoredVoice, 'id' | 'name'>[], own?: string): string {
+	const same = (n: string) => voices.some((v) => v.id !== own && v.name.trim().toLocaleLowerCase() === n.trim().toLocaleLowerCase());
+	let free = name.trim();
+	for (let n = 2; same(free); n++) free = `${name.trim()} ${n}`;
+	return free;
+}
+
+/** The voice to stand on once the one at `at` is deleted: the next in the list, or the last where it was the last. */
+export function voiceAfterDelete<T>(left: readonly T[], at: number): T {
+	return left[Math.min(at, left.length - 1)];
 }
 
 /** A collision-safe id; crypto.randomUUID with a time-random fallback. */
@@ -245,7 +236,7 @@ function emptyStore(): ProfileStore {
 	return { version: 2, activeId: null, voices: [] };
 }
 
-export function validVoice(v: unknown): v is StoredVoice {
+function validVoice(v: unknown): v is StoredVoice {
 	if (!v || typeof v !== 'object') return false;
 	const o = v as StoredVoice;
 	return (
@@ -259,6 +250,20 @@ export function validVoice(v: unknown): v is StoredVoice {
 	);
 }
 
+/** The readings of a saved voice that hold a frequency. A damaged one is left out, so that vowel reads as not yet captured. */
+function soundReadings(formants: StoredVoice['formants']): StoredVoice['formants'] {
+	return Object.fromEntries(Object.entries(formants).filter(([, r]) => Number.isFinite(r?.f1) && r.f1 > 0));
+}
+
+/** A voice store read from outside (the browser's store, a backup file): version 2, valid voices only, an active id that exists. */
+export function readProfileStore(value: unknown): ProfileStore | null {
+	const o = value as Partial<ProfileStore> | null;
+	if (!o || typeof o !== 'object' || o.version !== 2 || !Array.isArray(o.voices)) return null;
+	const voices = o.voices.filter(validVoice).map((v) => ({ ...v, formants: soundReadings(v.formants) }));
+	const activeId = voices.some((v) => v.id === o.activeId) ? (o.activeId as string) : (voices[0]?.id ?? null);
+	return { version: 2, activeId, voices };
+}
+
 /**
  * The saved store, migrating a v1 single profile when present (it becomes
  * the first named voice, `migratedName`, readings intact; the v1 key is
@@ -270,15 +275,8 @@ export function loadStore(migratedName: string): ProfileStore {
 	try {
 		const raw = s.getItem(KEY);
 		if (raw) {
-			const parsed = JSON.parse(raw) as ProfileStore;
-			if (parsed && parsed.version === 2 && Array.isArray(parsed.voices)) {
-				const voices = parsed.voices.filter(validVoice);
-				const activeId =
-					typeof parsed.activeId === 'string' && voices.some((v) => v.id === parsed.activeId)
-						? parsed.activeId
-						: (voices[0]?.id ?? null);
-				return { version: 2, activeId, voices };
-			}
+			const store = readProfileStore(JSON.parse(raw));
+			if (store) return store;
 			// A malformed v2 entry reads as "no store"; fall through.
 		}
 		// Migration path: a v1 single profile becomes the first named voice.
@@ -351,13 +349,6 @@ function write(store: ProfileStore): Outcome {
 		s.setItem(KEY, JSON.stringify(store));
 		return { ok: true };
 	} catch (err) {
-		// The same test as `reasonFor` in `library/driver.ts`, copied rather than
-		// imported so the voice folder does not depend on the vault's driver.
-		return {
-			ok: false,
-			reason: err instanceof DOMException && (err.name === 'QuotaExceededError' || err.code === 22)
-				? 'quota-exceeded'
-				: 'write-failed',
-		};
+		return { ok: false, reason: storageFailure(err) };
 	}
 }

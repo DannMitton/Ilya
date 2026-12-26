@@ -4,23 +4,16 @@
  *
  *     PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm --filter @ilya/web exec playwright test --project=chromium strophic-melody-taps
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import path from 'node:path';
+import { openMelody } from './helpers';
 
 const VOLTA = path.resolve(process.cwd(), '../../packages/score-parser/src/fixtures/strophic-volta.musicxml');
-
-async function raise(page: Page, file: string) {
-	await page.goto('/');
-	await page.locator('input.hidden-input').setInputFiles(file);
-	await page.getByRole('tab', { name: 'MELODY' }).click();
-	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached', timeout: 30_000 });
-	await page.waitForTimeout(3_000);
-}
 
 test.describe('taps in a strophic song', () => {
 	test.setTimeout(180_000);
 	test('fix 4: the second ending has live handles, and a tap on a later-pass copy picks its source bar', async ({ page }) => {
-		await raise(page, VOLTA);
+		await openMelody(page, VOLTA);
 		// source bar index 4 (printed 5) is the second ending: printed only in pass 2, so it must be live
 		expect(await page.locator('.score-page [data-hit="m4-0-1"]').count(), 'the second ending has a live copy').toBe(1);
 		await page.locator('.score-page [data-hit="m4-0-1"]').first().scrollIntoViewIfNeeded();
@@ -38,7 +31,7 @@ test.describe('taps in a strophic song', () => {
 	});
 
 	test('a tap on a later-pass grace note names its source grace note', async ({ page }) => {
-		await raise(page, path.resolve(process.cwd(), '../../packages/score-parser/src/fixtures/strophic-repeat-grace.musicxml'));
+		await openMelody(page, path.resolve(process.cwd(), '../../packages/score-parser/src/fixtures/strophic-repeat-grace.musicxml'));
 		// the grace note of source bar 4's first note: id m4-0-1~g1 on pass 1, m4-0-1~v2~g1 on pass 2
 		const later = page.locator('.score-page [data-verse-hit="m4-0-1~v2~g1"]').first();
 		expect(await later.count(), 'the later pass carries a grace note').toBe(1);
@@ -49,7 +42,7 @@ test.describe('taps in a strophic song', () => {
 	});
 
 	test('a syllable corrected through the live second ending shows on the page', async ({ page }) => {
-		await raise(page, VOLTA);
+		await openMelody(page, VOLTA);
 		const words = async () => page.evaluate(() => [...document.querySelectorAll('.score-page text')].map((t) => t.textContent ?? '').filter((t) => /\p{Script=Cyrillic}/u.test(t)));
 		const count = (all: string[], w: string) => all.filter((t) => t === w).length;
 		const before = await words();

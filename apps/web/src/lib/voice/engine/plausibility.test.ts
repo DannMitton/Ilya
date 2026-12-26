@@ -12,7 +12,6 @@ import {
 	CEILING_MARGIN_SEMITONES,
 	keepReading
 } from './plausibility';
-import { usableAnchor } from './derivations';
 import { isSung } from './sung';
 
 const FLOOR = Math.pow(2, FLOOR_MARGIN_SEMITONES / 12);
@@ -201,13 +200,5 @@ describe('keep my reading', () => {
 		expect(kept.plausibilityOverride).toBe(true);
 		expect(kept.reading).toBe('captured');
 		expect(keepReading({ ...implausible, confidence: 'low' }).reading).toBe('provisional');
-	});
-
-	it('lets a kept [i] anchor a derived vowel, and an unkept one too (lane 66, Step 5)', () => {
-		const i = { ...implausible, f2: 2000 };
-		expect(usableAnchor(i)).toBe(true);
-		expect(usableAnchor(keepReading(i))).toBe(true);
-		expect(usableAnchor({ ...i, f1: 0 })).toBe(false);
-		expect(usableAnchor({ ...i, f2: undefined })).toBe(false);
 	});
 });

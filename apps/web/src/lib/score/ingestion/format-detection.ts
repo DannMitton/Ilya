@@ -1,32 +1,13 @@
 /**
- * Score-file format detection for the score upload path.
+ * What format a score file is, from its name and its first bytes. Pure and synchronous. `ingest.ts` decides what happens next.
  *
- * Pure and synchronous: file name + leading bytes in, a verdict out. No DOM,
- * no Worker, no I/O, so the sandbox shim can test it directly. The dispatch
- * layer (`ingest.ts`) owns what happens after a verdict; this module only
- * names what the user handed us.
+ * The bytes win over the name wherever they can: MusicXML named `.txt` still goes through. ZIP files are the exception. `.mxl`, `.mscz`, and `.musx` are
+ * all ZIP, so the name tells them apart, and a ZIP with none of those names is refused.
  *
- * Provenance:
- * - Round 9 spec §2 Item 2 (hybrid ingest widget, auto-detection with
- *   contextual tips) and Item 1 (fidelity tiers; the tier vocabulary starts
- *   from the detected format).
- * - Handover v34 §E.1: dispatch scope for this batch is MNX / MusicXML /
- *   `.mxl` / `.mscz` / `.musx`. PDF, image, and MIDI ingestion are not yet
- *   built (homr refactor and MIDI parsing are later work), so those inputs
- *   are RECOGNISED here and refused honestly, with a failure kind the UI
- *   can key specific copy from. Advertising them as accepted would be a lie.
- * - Pre-2014 Finale `.mus` is a closed format (Round 9 §1, architecture
- *   carry-in): recognised by extension, refused with the three-option
- *   guidance (Round 9 §2 Item 6). Never sniffed: we make no claim about its
- *   internal structure.
- *
- * Detection policy: content wins over extension wherever content is
- * sniffable (a MusicXML file misnamed `.txt` still routes; a JSON file
- * misnamed `.xml` is judged by its bytes). ZIP subtypes are the exception:
- * `.mxl`, `.mscz`, and `.musx` are all ZIP containers, so the extension
- * disambiguates them; a ZIP with none of those extensions is refused rather
- * than guessed at.
+ * Refused with words of their own: MIDI, and `.mus`, the closed format Finale used before 2014, which is known by its name alone.
  */
+
+import { HEIF_BRANDS } from '../../reader/heif-brand';
 
 /** Formats the dispatch layer can route today. */
 export type ScoreFormat = 'mnx' | 'musicxml' | 'mxl' | 'mscz' | 'musx' | 'image' | 'pdf';
@@ -62,8 +43,6 @@ const isZip = (b: Uint8Array) =>
 	startsWithBytes(b, [0x50, 0x4b, 0x03, 0x04]) || // local file header
 	startsWithBytes(b, [0x50, 0x4b, 0x05, 0x06]); // empty archive (EOCD only)
 
-import { HEIF_BRANDS, isHeifImage } from '../../reader/heif-brand';
-
 const isMidi = (b: Uint8Array) => startsWithBytes(b, [0x4d, 0x54, 0x68, 0x64]); // "MThd"
 
 const isPdf = (b: Uint8Array) => startsWithBytes(b, [0x25, 0x50, 0x44, 0x46]); // "%PDF"
@@ -72,24 +51,13 @@ const hasBytesAt = (bytes: Uint8Array, offset: number, sig: number[]): boolean =
 	sig.every((b, i) => bytes[offset + i] === b);
 
 /**
- * ISO-BMFF still-image brands: HEIC/HEIF (iPhone's capture default) and AVIF.
+ * The brands of the still images that share the ISO-BMFF container: HEIC and HEIF, which iPhones make, and AVIF.
  *
- * These CANNOT be matched from offset 0. An ISO-BMFF file opens with a
- * four-byte box SIZE, which varies per file, then the literal `ftyp` at
- * offset 4, then the major brand at offset 8. A `startsWithBytes` list
- * therefore misses every one of them, which is why a photographed score
- * previously fell through to `unrecognised` and earned a generic error
- * instead of the honest "images are coming soon" note.
- *
- * SOURCED, measured 2026-08-03 from two iPhone photographs of a Musorgsky
- * score (`IMG_5042.HEIC`, `IMG_5043.HEIC`, byte-identical headers):
+ * Offset 0 holds the first box's size, which differs by file. `ftyp` stands at offset 4 and the brand at offset 8:
  *
  *     0000: 00 00 00 28  66 74 79 70  68 65 69 63   ...(  ftyp  heic
- *     0010: 6d 69 66 31  ...                        mif1
  *
- * The brand list is deliberately broad. A false positive costs only a
- * slightly wrong refusal message on a file we refuse either way; a false
- * negative is the defect being fixed here.
+ * The list is broad on purpose. A file taken in by mistake is refused by the page reader; one left out turns a singer's photograph away.
  */
 const ISO_BMFF_IMAGE_BRANDS = [
 	...HEIF_BRANDS, // HEIF: heic, heix, heim, heis, hevc, hevx, hevm, hevs, mif1, msf1
@@ -103,8 +71,6 @@ const isIsoBmffImage = (b: Uint8Array): boolean => {
 	const brand = String.fromCharCode(b[8], b[9], b[10], b[11]).toLowerCase();
 	return ISO_BMFF_IMAGE_BRANDS.includes(brand);
 };
-
-export { isHeifImage };
 
 const isImage = (b: Uint8Array) =>
 	startsWithBytes(b, [0x89, 0x50, 0x4e, 0x47]) || // PNG
@@ -189,13 +155,7 @@ export function detectScoreFormat(fileName: string, bytes: Uint8Array): Detectio
 		return { ok: false, failure: { kind: 'zip-unrecognised' } };
 	}
 	if (isMidi(bytes)) return { ok: false, failure: { kind: 'midi' } };
-	// N.59 increment 2, on Dann's ruling of 2026-08-16: a PDF is routable, and
-	// goes to the page reader by way of the pdf.js rasterizer.
 	if (isPdf(bytes)) return { ok: true, format: 'pdf' };
-	// N.59, Ruling C. A photograph is a ROUTABLE format now, not a recognised
-	// refusal: it goes to the page reader and comes back as MusicXML. The
-	// `image` failure kind is gone rather than left dangling, so the compiler
-	// names every site that assumed a picture could only be turned away.
 	if (isImage(bytes)) return { ok: true, format: 'image' };
 
 	// Text-based formats: judge by content, not extension.

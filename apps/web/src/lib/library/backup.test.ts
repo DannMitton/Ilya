@@ -13,10 +13,9 @@ import {
 	collectSettings,
 	restoreSettings,
 	voiceNoticeKey,
-	NOTATION_PREFS_KEY,
-	STRESS_DIACRITICS_KEY,
 	type VoiceCollision,
 } from './backup';
+import { NOTATION_PREFS_KEY, STRESS_DIACRITICS_KEY } from '$lib/device-store';
 import { buildZip, utf8 } from './zip-writer';
 import { emptySongRecord } from './types';
 import { listZipEntries } from '$lib/reader/zip-reader';

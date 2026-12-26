@@ -7,7 +7,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Recognizer } from 'homr-web';
-import { joinLookingAtPages, makeReader, wideStaves, withoutCovers, type ReaderDeps } from './homr-reader';
+import { wideStaves, withoutCovers } from './assemble-song';
+import { makeReader, type ReaderDeps } from './homr-reader';
+import { joinLookingAtPages } from './look-over-pages';
 import { joinPages } from './join-pages';
 import type { PathChoice, PreferredBackend } from './path-choice';
 import { readUnreadPages } from './unread-bars';
@@ -49,6 +51,17 @@ function deps(choice: PathChoice, make: (prefer: PreferredBackend) => Promise<Re
 
 const WEBGPU: PathChoice = { prefer: 'webgpu', reason: null };
 const NO_F16: PathChoice = { prefer: 'wasm-threads', reason: 'the WebGPU adapter lacks shader-f16, which the fp16 models need' };
+
+describe('where the staves of each page stand (row 112)', () => {
+	const wide = (n: number) => Array.from({ length: n }, (_, i) => ({ cx: 0.5, cy: 0.1 * (i + 1), w: 0.8, h: 0.025, index: i }));
+	it('gives a page of music its boxes, a page with none and a cover null, and says nothing of a page whose answer did not', async () => {
+		const cover = { ...MUSIC, staves: wide(1) };
+		const music = { ...MUSIC, staves: wide(2) };
+		const { d } = deps(NO_F16, async () => fake('wasm', [cover, NOT_MUSIC, music, MUSIC] as Answer[]).rec);
+		const result = await makeReader(d).read(pages(4));
+		expect(result.ok && result.pageStaves).toEqual([null, null, wide(2), undefined]);
+	});
+});
 
 describe('the path the recognizer is made for', () => {
 	it('asks for WebGPU where the feature test says so, and reads once', async () => {
@@ -324,6 +337,11 @@ describe('joining while looking at the pages', () => {
 		expect(regions).toEqual([{ x: 360, y: 60, width: 1480, height: 1280 }]);
 		expect(out.looked).toBe(0);
 		expect(out.musicXml).toBe(joinPages([xml]));
+		// The numerals' templates do not load: the pages still join, with no number read (N.204 k-D4).
+		const grey = { data: new Uint8Array(1480 * 1280).fill(255), width: 1480, height: 1280 };
+		const without = await joinLookingAtPages([xml], [image], async () => grey, () => Promise.reject(new Error('Failed to fetch')));
+		expect(without.numbers).toEqual([]);
+		expect(without.musicXml).toContain('<measure number="2"');
 	});
 });
 
@@ -396,6 +414,7 @@ describe('a page that fails', () => {
 		const { d, created } = inTurn(NO_F16, [w, again]);
 		const result = await makeReader(d).read(pages(4));
 		expect(created).toHaveLength(2);
+		expect(result.ok && result.pageStaves?.[1]).toBeUndefined(); // it may be music, so no poem is looked for on it
 		expect(result.ok && [result.pagesRead, result.pages, readUnreadPages(result.musicXml)]).toEqual([3, 4, [[2, 2]]]);
 	});
 
@@ -448,5 +467,40 @@ describe('a page that fails', () => {
 		const { d } = inTurn(NO_F16, [fake('wasm', [FAILED])]);
 		const result = await makeReader(d).read(pages(2));
 		expect(!result.ok && [result.error, result.log.includes('out of memory')]).toEqual(['engine_failed', true]);
+	});
+});
+
+describe('verses written out as their own systems', () => {
+	const note = (step: string) => `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>4</duration><type>quarter</type><voice>1</voice></note>`;
+	const XML = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1">${['C', 'D', 'C', 'D']
+		.map((s, i) => `<measure number="${i + 1}">${i ? '' : '<attributes><divisions>4</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>'}${note(s)}</measure>`)
+		.join('')}</part></score-partwise>`;
+	const staves = [0.2, 0.6].map((cy, index) => ({ cx: 0.5, cy, w: 0.8, h: 0.02, index }));
+	const words = ['да', 'нет', 'ты', 'я'].map((text, i) => ({ syllables: [{ note: i, text, syllabic: 'single', sustained: false }] }));
+	const page = {
+		systems: [0.25, 0.65].map((y0, i) => ({ written: true, bars: [2 * i + 1, 2 * i + 2], why: null, band: { x0: 0, x1: 1, y0, y1: y0 + 0.02, space: 0.004 } })),
+		words,
+		stats: { unseated: 0 },
+	};
+
+	async function read(margins: ReaderDeps['margins']) {
+		const { d } = deps(NO_F16, async () => fake('wasm', [{ ok: true, musicXml: XML, staves } as Answer]).rec);
+		const r = await makeReader({ ...d, underlay: async () => page as never, margins }).read(pages(1));
+		if (!r.ok) throw new Error(r.log);
+		return { bars: r.musicXml.match(/<measure[\s>]/g)!.length, xml: r.musicXml, bands: r.bands };
+	}
+
+	it('reads the margins of the systems that begin alike, and folds the verses they label', async () => {
+		const r = await read(async (_, at) => at.map((_m, i) => `Купл. ${i + 1}.`));
+		expect(r.bars).toBe(2);
+		expect(r.xml).toMatch(/<lyric number="1">\s*<syllabic>single<\/syllabic>\s*<text>да[\s\S]*?<lyric number="2">\s*<syllabic>single<\/syllabic>\s*<text>ты/);
+		expect(r.bands).toHaveLength(1);
+	});
+
+	it('leaves the song as printed where the margins are bare, or cannot be read', async () => {
+		expect((await read(async (_, at) => at.map(() => ''))).bars).toBe(4);
+		const failed = await read(async () => Promise.reject(new Error('no canvas')));
+		expect(failed.bars).toBe(4);
+		expect(failed.bands).toHaveLength(2);
 	});
 });

@@ -6,10 +6,9 @@
  * every drop before anything is decided.
  *
  * THIS IS THE "LIGHT CHECK" FROM THE BRIEF'S STEP 0, chosen over the photo
- * reader's own `detect_staves` (`tools/e16-harness/reader/reader.py:352`)
+ * reader's own `detect_staves` (`tools/e16-harness/reader/reader.py`)
  * because it agreed with that function on all fifteen pages measured for the
- * brief (memo `../../../../../../docs/sessions/memo-n146-poem-or-score-detected_r1_2026-09-16.md`,
- * step 0), at a fraction of the cost: `detect_staves` runs in well under
+ * brief (memo `../../../../../../docs/sessions/memo-n146-poem-or-score-detected_r1_2026-09-16.md`), at a fraction of the cost: `detect_staves` runs in well under
  * 40ms once loaded, but reaching it at all means Pyodide plus numpy, opencv
  * and matplotlib, a warm-up N.59 measured at 2.9s and N.26 ruled that "a
  * drop of one kind never pays for another's warm-up". Every text PDF and
@@ -76,7 +75,7 @@ export function detectStavesLight(
 	for (let y = 0; y < height; y++) if (rowfrac[y] > rowGate) candidateRows.push(y);
 	if (candidateRows.length === 0) return false;
 
-	// Proximity grouping, `_lines_from_rows`' own 3px chain (reader.py:341-350).
+	// Proximity grouping, `_lines_from_rows`' own 3px chain (reader.py).
 	const lines: number[] = [];
 	let group: number[] = [candidateRows[0]];
 	for (let i = 1; i < candidateRows.length; i++) {
@@ -99,16 +98,10 @@ export function detectStavesLight(
 	return false;
 }
 
-/**
- * Decode a greyscale PNG, the shape `toGreyscalePng` and `rasterizePdf`
- * (page-image.ts, page-pdf.ts) both hand back, and answer the same question
- * for a caller that only has the encoded bytes. The decode is a real cost
- * named rather than hidden: `rasterizePdf` already held this page as pixels
- * before it encoded them, and this decodes them straight back. Avoiding that
- * round trip would mean changing what `rasterizePdf` and `toGreyscalePng`
- * return, which every OTHER caller of those two functions would then carry
- * too; this is the smaller cost of the two, and it is once per drop.
- */
+/** The same question of a page already drawn (`rasterizePdf`). */
+export const showsStaves = (page: ImageData): boolean => detectStavesLight(page.data, page.width, page.height);
+
+/** The same question of a picture's ink, for the caller that has only the encoded PNG (`toGreyscalePng`, `page-image.ts`). */
 export async function hasStaves(png: ArrayBuffer, options?: StaffDetectOptions): Promise<boolean> {
 	const bitmap = await createImageBitmap(new Blob([png], { type: 'image/png' }));
 	try {

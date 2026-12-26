@@ -1,5 +1,5 @@
 /**
- * locks.ts: Web Locks, for questions between tabs (lane 204).
+ * locks.ts: Web Locks, for questions between tabs.
  *
  * A lock is let go by the browser when its page goes away, so "is this song open
  * somewhere?" and "is that tab still here?" have true answers with nothing to clean up.

@@ -1,7 +1,11 @@
-/** The wait for the reader: the fill, the line, and the colours. Expected values are written out by hand from the brief. */
+/**
+ * The wait for the reader: the fill, the line, and the colours. Expected values are written out by hand from the brief.
+ * Reads `app.css` as text, for the ratified colours.
+ */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { advanceWait, completeWait, megabytes, readingLine, stepLine, waitColours, waitLine, waitParts, WAIT_START } from './wait';
+import { advanceWait, completeWait, megabytes, readingLine, stepLine, waitLine, waitParts, WAIT_START } from './wait';
+import { waitColours } from '$lib/components/wait-colours';
 import type { OmrProgress } from './homr-reader';
 
 const p = (page: number, pages: number, stage: string, done: number, total: number) =>
@@ -134,7 +138,7 @@ describe('the wait squircle\'s wash (QUEUE row 46)', () => {
 	const css = readFileSync(new URL('../../app.css', import.meta.url), 'utf8');
 	const token = (name: string) => css.match(new RegExp(`--${name}:\\s*#([0-9A-Fa-f]{6})`))![1].toUpperCase();
 
-	// Re-pinned 2026-11-01 (row 165 step 1): the ratified palette (Dann 2026-10-30 16:22) is not on the
+	// Re-pinned 2026-11-01 (row 165): the ratified palette (Dann 2026-10-30 16:22) is not on the
 	// old "20 percent over white" arithmetic, so the washes and desks are pinned as the literals he approved.
 	it('is each family\'s ratified wash, and the desk is the ratified desk', () => {
 		expect(['sage', 'lavender', 'rose'].map((f) => token(`${f}-wash`))).toEqual(['ECF0EA', 'F1EDF5', 'F3EDEE']);

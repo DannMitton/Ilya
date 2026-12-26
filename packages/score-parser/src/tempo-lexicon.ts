@@ -146,7 +146,7 @@ const COMPILED_ABBREV: CompiledEntry[] = Object.entries(ABBREVIATIONS)
 	.map(([form, head]) => ({ re: wholeWord(form), head, lang: 'it' as TempoLanguage, length: form.length }))
 	.sort((a, b) => b.length - a.length);
 
-export interface LexiconHit {
+interface LexiconHit {
 	/** The Italian head term to hand to `resolveTempoTerm`. */
 	head: string;
 	/** Which language the marking was read in. */

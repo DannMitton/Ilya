@@ -1,37 +1,13 @@
 /**
- * correction-cursor.svelte.ts — where the Correction Station's bar stands.
+ * Where the Corrections panel's bar stands: on an entry, or in a gap between two entries.
  *
- * MOVED OUT OF `+page.svelte` by the audit's phase 4, slice 3, 2026-09-27
- * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`,
- * `code-audit-correction-station-map_r1_2026-09-27.md` §4). A move, not a
- * change: the two fields, the three states they make, and every write are
- * the ones the page held at `9ebfdc0` (`+page.svelte:786`, `:813-849`, and
- * `:1043-1057`).
+ * The page, the Loupe, the drawer, and the dock all read the selection, so the fields are `$state`. The line the bar walks
+ * belongs to the song document's corrections, so the page hands in `line`. `cursor` and `inGap` are getters, for the reason
+ * `correction-verbs.svelte.ts` gives.
  *
- * THE SEAM IS A CLASS WITH `$state` FIELDS, as slice 1's `UndoHistory` is.
- * The page, the loupe, the drawer, and the dock all read the selection
- * inside `$derived` and templates, so the fields have to stay reactive. The
- * line the bar walks is not the cursor's: it belongs to the song document's
- * corrections, so the page hands in `line` and the class never learns what
- * a correction is.
- *
- * `cursor` AND `inGap` ARE GETTERS, NOT `$derived` FIELDS. Runes are inert
- * under vitest (`document.svelte.ts` records why), and a getter reads the
- * same answer there and in the browser, where reading `$state` through it
- * is tracked like any other read. The page wraps each in its own `$derived`,
- * so what depends on them re-runs exactly when it did before the move.
- *
- * ── THE INSERTION BAR'S PLACE (N.92 slice 3) ────────────────────────────
- * Speedy's bar stands ON an entry or IN a gap between two of them, and
- * before that slice only the first of those existed. `selectedEventId` is
- * still the entry selection, because the drawer, the page's own mark, and
- * the keyboard all read it and none of them knows about gaps; `gapAfter` is
- * the second state and the two are mutually exclusive.
- *
- * `undefined` MEANS NOT IN A GAP, and `null` means the gap before the first
- * entry. Three states need three values, and collapsing the head gap into
- * "no gap" would make the one place a part can be extended from
- * unreachable.
+ * `selectedEventId` is the entry; `gapAfter` is the gap; the two are mutually exclusive. `undefined` means the bar is not in
+ * a gap, and `null` means the gap before the first entry: three states need three values, or the one place a part can be
+ * extended from its head could not be reached.
  */
 import type { VocalLineEvent } from '@ilya/score-parser';
 import { previousEntry, stepCursor, type Cursor } from './entry';

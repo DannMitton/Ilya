@@ -16,7 +16,7 @@
 export const WELCOME_SEEN_KEY = 'ilya:welcomeSeen';
 
 /** The stored value. Anything else under the key (another script's write, an empty string) is not the flag. */
-export const WELCOME_SEEN_VALUE = '1';
+const WELCOME_SEEN_VALUE = '1';
 
 /** The two methods used, so a test can hand in a plain object. */
 export interface WelcomeStore {

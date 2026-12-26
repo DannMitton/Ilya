@@ -1,5 +1,5 @@
 /**
- * moved-song.test.ts: a song moved in from the fallback keeps one identity (lane 204),
+ * moved-song.test.ts: a song moved in from the fallback keeps one identity,
  * and wherever that is not certain both versions are kept. The browser half, with real
  * tabs and real locks, is `e2e/fallback-song.test.ts`.
  */

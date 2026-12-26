@@ -19,6 +19,17 @@ export interface SyllableInfo {
 }
 
 /**
+ * The text with the acute on each vowel letter `stressed` names, counting from 0. ё and Ё are left bare: the dieresis already says it.
+ * `isVowel` says which letters are counted; a caller that keeps the old spelling counts its old vowels too.
+ */
+export function withAcute(text: string, stressed: (nth: number) => boolean, isVowel: (char: string) => boolean = isModernVowelLetter): string {
+  let nth = 0;
+  return [...text]
+    .map((char) => (isVowel(char) && stressed(nth++) && char !== 'ё' && char !== 'Ё' ? `${char}\u0301` : char))
+    .join('');
+}
+
+/**
  * Add combining acute accent (U+0301) to the stressed vowel in Cyrillic text.
  * Exception: ё/Ё already indicates stress via dieresis, so no acute added.
  *
@@ -32,35 +43,6 @@ export function addStressMarkToCyrillic(
 ): string {
   if (!syllables || syllables.length === 0) return word;
 
-  // Find the stressed syllable index
-  let stressedSylIndex = -1;
-  for (let i = 0; i < syllables.length; i++) {
-    if (syllables[i].isStressed) {
-      stressedSylIndex = i;
-      break;
-    }
-  }
-  if (stressedSylIndex === -1) return word;
-
-  // Now find the (stressedSylIndex + 1)th vowel in the word
-  let currentVowelNum = 0;
-  const chars = Array.from(word);
-  let result = '';
-
-  for (let i = 0; i < chars.length; i++) {
-    const char = chars[i];
-    result += char;
-
-    if (isModernVowelLetter(char)) {
-      if (currentVowelNum === stressedSylIndex) {
-        // This is the stressed vowel — add acute unless it's ё/Ё
-        if (char !== 'ё' && char !== 'Ё') {
-          result += '\u0301'; // Combining acute accent
-        }
-      }
-      currentVowelNum++;
-    }
-  }
-
-  return result;
+  const stressed = syllables.findIndex((s) => s.isStressed);
+  return stressed === -1 ? word : withAcute(word, (nth) => nth === stressed);
 }

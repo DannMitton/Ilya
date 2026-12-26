@@ -4,24 +4,23 @@
  * with no sampled vowel and no typed edge, for each of the five declared types.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, analyzeScore, noteConditions, scoreInPerformanceOrder, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { analyzeScore, noteConditions, scoreInPerformanceOrder, type ParsedScore } from '@ilya/score-parser';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
 import { placeholderLine, placeholderVowels } from '$lib/analysis/placeholder-line';
 import { isTreble, noteComments, noteFacts } from './comments';
 import { speaks } from './comment-text';
-import { buildInsights, verdictLine } from './insights';
+import { buildInsights } from './insights';
+import { verdictLine } from './verdict';
 import { singerBlocks } from './singer-blocks';
 import { vowelTurns } from './singer-page';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
+import { fixtureScore } from '../score/ingestion/parse-score.support';
+import { capturedReading } from '../voice/captured-reading.support';
 
-const xml = readFileSync(fileURLToPath(new URL('../score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)), 'utf8');
 const parse = async (): Promise<ParsedScore> =>
-	(await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'sunless-01-engraved.musicxml' })).score;
+	await fixtureScore('sunless-01-engraved.musicxml');
 
 async function chain(voiceType: string) {
 	const adapted = buildVoiceProfileSnapshot({}, undefined, undefined, undefined, voiceType);
@@ -43,9 +42,9 @@ describe.each(['soprano', 'mezzo-soprano', 'tenor', 'baritone', 'bass'])('row 16
 		const named = placeholderVowels(analyzed);
 		expect(named.length).toBeGreaterThan(0);
 		expect(new Set(named)).toEqual(new Set(events.map((e) => e.vowel)));
-		// Lane 162: below seven core vowels the page's lede names the voice type's research-based values once (C1); the synthetic-values line is not shown.
+		// Below seven core vowels the page's lede names the voice type's research-based values once (C1); the synthetic-values line is not shown.
 		expect(placeholderLine(named, 'en', 'markup', { formants: {}, analysed: true })).toBeNull();
-		// `measuredVowels` (`InsightsPane.svelte:238-244`) reads the SAMPLED map handed to the pane, never `adapted`, so a surrogate is outside it by construction.
+		// `measuredVowels` (`InsightsPane.svelte`) reads the SAMPLED map handed to the pane, never `adapted`, so a surrogate is outside it by construction.
 		expect(Object.values(adapted.snapshot.fR1Source ?? {}).every((s) => s === 'surrogate')).toBe(true);
 	});
 });
@@ -55,7 +54,7 @@ describe('row 166: a generic soprano with no typed passaggio', () => {
 		const { treble, all } = await chain('soprano');
 		expect(treble).toBeUndefined();
 		// With no typed secondo `isTreble` is undefined, and no comment can fire, on any score: `firesSustained` and the non-treble `firesTurning`
-		// need `toSecondo` (`comments.ts:222`, `:242`), `firesClosedU` needs `treble === false` (`:251`), and the treble form needs `treble === true` (`:234`).
+		// need `toSecondo` (`comments.ts`), `firesClosedU` needs `treble === false`, and the treble form needs `treble === true`.
 		expect(all.filter((c) => c.treble).length).toBe(0);
 		// The count the page shows is what `InsightsPane.svelte` keeps: not treble, and spoken.
 		const shown = all.filter((c) => !c.treble && speaks(c));
@@ -64,11 +63,11 @@ describe('row 166: a generic soprano with no typed passaggio', () => {
 	});
 });
 
-/* Step 5 (Fable's as-built review): the ring's share sums every row, so it is dashed wherever a row with a turn is a placeholder. */
+/* Step 5: the ring's share sums every row, so it is dashed wherever a row with a turn is a placeholder. */
 describe('step 5: the vowels block\'s ring on song 1', () => {
 	const FORMANTS: Record<string, [number, number]> = { i: [280, 2250], e: [400, 2100], 'ɪ': [330, 1900], 'ɨ': [350, 1500], 'ɛ': [520, 1800], a: [700, 1300], 'ɑ': [650, 1000], 'ʌ': [600, 1200], o: [450, 900], u: [320, 800] };
 	const sungTen = Object.fromEntries(
-		Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, { f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', plausibility: 'plausible', source: 'measured-user' }]),
+		Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, capturedReading(f1, f2, { plausibility: 'plausible' })]),
 	) as unknown as Partial<Record<Vowel, CalibratedFormant>>;
 
 	async function vowelsBlock(sampled: Partial<Record<Vowel, CalibratedFormant>>, type: string) {
@@ -81,7 +80,7 @@ describe('step 5: the vowels block\'s ring on song 1', () => {
 			{
 				language: 'en', model, profile: adapted.snapshot, verdict: verdictLine(model, false), noneFlagged: true, held: null, outside: null, keys: null,
 				comments: [], more: [], hiddenBySettings: 0, tagOf: () => '', barOf: () => '1', pitchOf: () => '', phonationHeadline: null, untrustedLine: null,
-				split: null, cycles: null, turns: vowelTurns(score, adapted.snapshot, resolvers.vowel), placeholders: placeholderVowels(analyzed),
+				split: null, cycles: null, turns: vowelTurns(score, adapted.snapshot, model.time), placeholders: placeholderVowels(analyzed),
 			},
 			String,
 		);

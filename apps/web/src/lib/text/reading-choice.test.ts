@@ -1,5 +1,5 @@
+import { setDictionary } from '@ilya/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setGlossDictionary } from '@ilya/dictionary';
 import { chosenReading, glossesForReading, glossesForTap, stressStep } from './reading-choice';
 
 const g = (en: string, fr = '') => ({ en, fr });
@@ -8,7 +8,7 @@ const old = { s: 0, l: 'вино', p: 'noun', e: 'wine', f: 'vin', g: g('wine', 
 const guilt = { s: 1, l: 'вина', p: 'noun', e: 'guilt, fault', g: g('guilt, fault') };
 const word = { cleanWord: 'винцо', stressIndex: 1, allDictEntries: [wine, old, guilt] };
 const none = new Map();
-beforeAll(() => setGlossDictionary({ вина: [wine, old, guilt] } as never));
+beforeAll(() => setDictionary({ вина: [wine, old, guilt] } as never));
 
 describe('choosing a reading that shares its stress', () => {
 	it('writes the reading’s gloss in both languages on that word; no French is a blank', () => {

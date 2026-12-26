@@ -5,7 +5,7 @@
  *   с жаром /ˈʒːɑ rʌm/, из жизни /i ˈʒːɨzʲ ɲi/                      (с, з + ж: /ʒː/, voiced)
  *
  * The left word loses its final; the right word's first consonant becomes the long one. The same mergers inside a word are
- * engine.ts's specialClusters (бесшумно, сжигать).
+ * `SPECIAL_CLUSTERS`, special-clusters.ts (бесшумно, сжигать).
  *
  * The right word records the change as `mergedInitial` ({ from, to }), because the merger changes the word's FIRST syllable
  * and the pipeline's surface writer (apps/web voicing-log.ts) otherwise carries only a changed LAST syllable into the syllables
@@ -29,7 +29,7 @@
  * WHEN IT FAILS: под шапкой prints [pɑt], or тот же prints [dʒ]; or one of the phrases above prints a repeated vowel, a stray ʲ, or a short [ʃ]. `tests/sibilant-merger.test.ts`
  * and apps/web `sibilant-merger-pipeline.test.ts` pin them.
  */
-import type { BoundaryWord } from './engine';
+import type { BoundaryWord } from './cross-word-voicing';
 
 const LONG: Readonly<Record<string, string>> = { 'ʃ': 'ʃː', 'ʒ': 'ʒː' };
 const MERGING_FINALS = new Set(['s', 'z', 'sʲ', 'zʲ']);

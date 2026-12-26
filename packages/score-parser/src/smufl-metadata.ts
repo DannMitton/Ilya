@@ -1,13 +1,12 @@
 /**
- * SMuFL font-metadata loader and glyph metric cache (Kimi's glyph-pass
- * steps 1 and 2, consensus 2026-07-12).
+ * SMuFL font-metadata loader and glyph metric cache.
  *
  * Pure module: the caller (browser or test) supplies the parsed metadata
  * JSON object; nothing here fetches, touches the DOM, or reads files. The
  * browser side does `fetch(...).then(r => r.json())` and hands the object
  * to `prepareSmuflFont`.
  *
- * Kimi's guardrails, both honoured here:
+ * Two guardrails:
  *  1. Metadata validation on load, with per-glyph fallback to Bravura (the
  *     SMuFL reference font) for any missing bounding box or anchor. Every
  *     fallback is recorded in `warnings` so the taste-test page can surface
@@ -20,7 +19,7 @@
  *     4 spaces = 4 * lineGap px (one em spans the five-line staff).
  *
  * Codepoints are not part of font metadata files; they come from the SMuFL
- * specification's stable glyph registry. The subset Markup renders is embedded
+ * specification's stable glyph registry. The subset MELODY renders is embedded
  * below (SMuFL 1.4 glyphnames).
  */
 
@@ -43,8 +42,8 @@ export interface SmuflGlyphMetrics {
   anchors: Record<string, SpPoint>;
 }
 
-/** The engraving defaults Markup consumes, in staff spaces. */
-export interface SmuflEngravingDefaults {
+/** The engraving defaults MELODY consumes, in staff spaces. */
+interface SmuflEngravingDefaults {
   staffLineThickness: number;
   stemThickness: number;
   beamThickness: number;
@@ -91,6 +90,7 @@ export const PARENS_GLYPHS: Readonly<Record<number, string>> = {
 
 // ── SMuFL glyph registry subset (SMuFL 1.4, spec-stable codepoints) ──
 
+/** Every glyph here is REQUIRED: a font without one is refused. A glyph that may be missing goes in a list of its own, as `PARENS_GLYPHS` does. */
 export const SMUFL_CODEPOINTS = {
   gClef: 0xe050,
   gClef8vb: 0xe052,
@@ -145,7 +145,7 @@ export const SMUFL_CODEPOINTS = {
   restHBarLeft: 0xe4ef,
   restHBarMiddle: 0xe4f0,
   restHBarRight: 0xe4f1,
-  // The note markings and fermatas Markup draws as the file printed them, N.188.
+  // The note markings and fermatas MELODY draws as the file printed them, N.188.
   // Codepoints are the SMuFL registry's, checked 2026-10-20 against the cmap of
   // each shipped face (Finale Maestro, Leland, and Bravura's WOFF2): all twenty
   // are present at these points in all three, and each has a native
@@ -215,7 +215,7 @@ const BRAVURA_ENGRAVING_DEFAULTS: SmuflEngravingDefaults = {
   slurEndpointThickness: 0.1,
 };
 
-// ── Unit conversion (Kimi guardrail 2) ─────────────────────────────
+// ── Unit conversion (guardrail 2) ─────────────────────────────
 
 /** Staff spaces → px. 1 space = the renderer's lineGap. */
 export function spToPx(sp: number, lineGap: number): number {
@@ -243,7 +243,7 @@ interface RawMetadata {
  *
  * @param raw       Parsed metadata JSON (`bravura_metadata.json` and kin).
  * @param fallback  A prepared font (normally Bravura) whose metrics fill
- *                  any gap, per Kimi's guardrail 1. Omit only when
+ *                  any gap, per guardrail 1. Omit only when
  *                  preparing Bravura itself; then a missing required
  *                  bounding box throws, because there is nothing beneath
  *                  the reference font.
@@ -339,3 +339,7 @@ export function prepareSmuflFont(raw: unknown, fallback?: PreparedSmuflFont): Pr
     warnings,
   };
 }
+
+/** How far above a turning notehead a bracket or a slur stands, in px, so that it clears the head's accidental: the sharp's own height, and never under 6. */
+export const accidentalClearance = (font: PreparedSmuflFont | undefined, sp: (v: number) => number): number =>
+  font ? Math.max(6, sp(font.glyph('accidentalSharp').bBoxNE[1])) : 12;

@@ -2,7 +2,7 @@
  * Closed-phase first resonance for vocal fry
  * (`docs/sessions/brief-code-i-extractor_r1_2026-09-30.md`, step 3).
  *
- * Why this exists. The cepstral route in `extract.ts` reads the peak of the averaged
+ * Why this exists. The cepstral envelope (`envelope.ts`) shows the peak of the averaged
  * spectrum, and that spectrum is the source times the tract. A fry pulse's open phase
  * (a few ms) puts a broad dip in the source spectrum at a few hundred Hz, which is where a
  * bass [i] or [u] has its first resonance. The dip pulls the peak off the resonance, by
@@ -28,7 +28,8 @@
  * Returns null, and the caller keeps the cepstral route, when fewer than MIN_SEGMENTS
  * clean stretches exist. Deterministic: the same buffer always gives the same answer.
  */
-import { autocorr, levinson, polyRoots, resampleTo, hann, hilbertEnvelope, butterLowpassFiltfilt } from './dsp';
+import { polesOf, preemph, resampleTo, windowedPredictor, type Resonance } from './dsp';
+import { pulseEnvelope } from './pulses';
 
 const TARGET_SR = 8000;
 /** Poles for up to five resonances under 4 kHz, plus one spare pair. */
@@ -53,18 +54,11 @@ const SHIFT = 8, REFINE = 2;
 /** At least this many clean stretches, or the module abstains. */
 const MIN_SEGMENTS = 6;
 
-export interface Resonance { f: number; bw: number }
 export interface ClosedPhaseResult {
 	/** Resonances found, ascending, with bandwidths in Hz. */
 	resonances: Resonance[];
 	/** How many stretches were averaged. */
 	segments: number;
-}
-
-function preemph(y: Float64Array, k: number): Float64Array {
-	const o = new Float64Array(y.length); o[0] = y[0];
-	for (let i = 1; i < y.length; i++) o[i] = y[i] - k * y[i - 1];
-	return o;
 }
 
 /** Local maxima of `v` above `floor`, each at least LOCAL_FRAC of the largest value near it, MIN_GAP_MS apart. */
@@ -85,12 +79,8 @@ function localPeaks(v: Float64Array, floor: number): number[] {
 
 /** Excitations as peaks of the inverse-filtered residual: sharp, and they include a second pulse. */
 function residualExcitations(x: Float64Array): number[] {
-	const xe = preemph(x, 0.97), w = hann(x.length), xw = new Float64Array(x.length);
-	for (let i = 0; i < x.length; i++) xw[i] = xe[i] * w[i];
-	const r = autocorr(xw, INV_ORDER);
-	if (r[0] <= 0) return [];
-	r[0] *= 1.0001;
-	const a = levinson(r, INV_ORDER);
+	const xe = preemph(x, 0.97), a = windowedPredictor(xe, INV_ORDER);
+	if (!a) return [];
 	const res = new Float64Array(x.length);
 	for (let n = INV_ORDER; n < x.length; n++) {
 		let s = 0;
@@ -107,7 +97,7 @@ function residualExcitations(x: Float64Array): number[] {
 
 /** Excitations as peaks of the smoothed Hilbert envelope, as `detector.ts` finds pulses. */
 function envelopeExcitations(x: Float64Array): number[] {
-	const env = butterLowpassFiltfilt(hilbertEnvelope(x), 250, TARGET_SR);
+	const env = pulseEnvelope(x, TARGET_SR);
 	const sorted = Float64Array.from(env).sort();
 	return localPeaks(env, 2 * sorted[Math.floor(0.2 * (sorted.length - 1))]);
 }
@@ -174,13 +164,7 @@ export function closedPhaseResonances(y: Float64Array, sr: number): ClosedPhaseR
 	const coef = solve(A, b);
 	if (!coef) return null;
 
-	const resonances: Resonance[] = [];
-	for (const rt of polyRoots([1, ...coef])) {
-		const mag = Math.hypot(rt.re, rt.im);
-		if (rt.im <= 0 || mag >= 1) continue;
-		resonances.push({ f: (Math.atan2(rt.im, rt.re) * TARGET_SR) / (2 * Math.PI), bw: (-TARGET_SR / Math.PI) * Math.log(mag) });
-	}
-	resonances.sort((p, q) => p.f - q.f);
+	const resonances = polesOf([1, ...coef], TARGET_SR).filter((r) => r.bw > 0);
 	return { resonances, segments: starts.length };
 }
 

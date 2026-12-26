@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import type { Language } from '$lib/i18n';
+	/* About twenty tests read this file as text: its French, its figures, its links, and paragraphs by their ids (`ratified-lines.test.ts`, `guide-outline.test.ts`). */
+	import { onMount } from 'svelte'; import type { Language } from '$lib/i18n';
 	import { ILYA_VERSION, ILYA_BUILD, ILYA_VERSION_YEAR } from '$lib/version';
 	import GuideSources from './GuideSources.svelte';
 	import GuideSchematic from './GuideSchematic.svelte';
@@ -18,16 +18,16 @@
 
 	let { language, onready }: Props = $props();
 
-	/* Lane 136: one screen at a time; the browser's Back and Forward move between screens. */
+	/* One screen at a time; the browser's Back and Forward move between screens. */
 	onMount(() => {
 		onready?.();
 		return onReadingPopstate('guide', (id) => scrollToAnchor(currentGuideAnchor(id)));
 	});
 
-	/* Lane 132: the privacy statement's two Report controls. Since lane 167 they open the Report panel (`ReportPanel.svelte`). */
+	/* The privacy statement's two Report controls. Since lane 167 they open the Report panel (`ReportPanel.svelte`). */
 	const privacySubject = $derived<ReportSubject>({ kind: 'general', place: language === 'fr' ? 'Votre vie privée' : 'Your privacy' });
 
-	/* Lane 132: a link to another part of the GUIDE ("→ Correct Ilya’s reading", "Go further") scrolls as the
+	/* A link to another part of the GUIDE ("→ Correct Ilya’s reading", "Go further") scrolls as the
 	   table of contents does, and writes the anchor to the address bar. */
 	function followGuideLink(event: MouseEvent) {
 		const a = (event.target as HTMLElement | null)?.closest('a[href^="#guide-"]');
@@ -42,12 +42,12 @@
 <svelte:document onclick={followGuideLink} />
 
 						{#if language === 'fr'}
-						<h1 class="visually-hidden">Guide</h1>
+						<h1 class="sr-only">Guide</h1>
 
 						<section class="screen screen-home" data-screen="guide-start" hidden={screenHidden('guide-start')}>
 						<div class="find-slot"><ReadingFind {language} doc="guide" /></div>
 						<div class="chapter-band band-guide band-jewel" tabindex="-1">
-							<h2 id="guide-start" class="visually-hidden">Commencer ici</h2>
+							<h2 id="guide-start" class="sr-only">Commencer ici</h2>
 							<div class="band-deck"><em>Ilya</em> transcrit le russe chanté, le place sous les notes de votre partition et montre comment un chant se situe dans une voix.</div>
 						</div>
 
@@ -98,7 +98,7 @@
 
 						<ol class="qs-steps">
 							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choisissez TEXTE</strong> en haut de l’écran, puis nommez votre profil dans VOIX. Si vous ne voyez pas VOIX, choisissez LES COMMANDES au bas de l’écran. Le profil conserve tout ce qu’<em>Ilya</em> apprend sur cette voix. <GuideFigure name="qs-profile-1-name" alt={'VOIX demande un nom de profil; le nom est saisi, Démarrer à côté.'} {language} /></li>
-							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choisissez votre type de voix</strong> dans Capter vos voyelles. <em>Ilya</em> établit une valeur par défaut pour chaque voyelle selon votre type de voix : six de ces valeurs sont tirées des publications, quatre sont des estimations propres d’<em>Ilya</em>. Ces dix valeurs restent en place jusqu’à ce que vous ayez capté vos sept voyelles de base.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choisissez votre type de voix</strong> dans Capter vos voyelles. <em>Ilya</em> n’a pas encore entendu votre voix : il part donc de ce qui est typique de ce type de voix. Quand vous aurez capté vos sept voyelles de base, <em>Ilya</em> travaillera plutôt à partir de votre voix.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Lancez la captation</strong> avec Commencer. À l’écran Préparation, choisissez de nouveau Commencer et autorisez l’accès au microphone. <em>Ilya</em> écoute la pièce un instant pendant que vous restez en silence, vous laisse le temps d’une respiration, puis vous demande trois secondes de friture vocale pour s’assurer qu’il vous entend. <GuideFigure name="qs-profile-3-testline" alt={'Préparation : la ligne d’essai a franchi Silence et Respiration et se remplit à l’étape Friture.'} {language} /></li>
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Produisez chaque voyelle</strong>, une à la fois, avec son bouton Commencer. Après une respiration, chantez la voyelle comme d’habitude, sur une note confortable, grave ou médiane. Puis arrêtez, gardez la forme de la voyelle en silence et recommencez en friture vocale. <em>Ilya</em> ne mesure que la friture, dont le grésillement dense et grave révèle vos résonances plus clairement qu’un son chanté. Votre friture change un peu d’une fois à l’autre : <em>Ilya</em> vous la demande donc trois fois. Pour que la voyelle reste la même, respirez entre les fritures et gardez-en la forme. Ouvrez « Qu’est-ce que la friture vocale? » si vous découvrez ce son. <em>Ilya</em> conserve les mesures et efface l’enregistrement. <GuideFigure name="qs-profile-4-take" alt={'Une prise de [i] à l’étape de la friture : le dessin de la voyelle, la ligne Respiration, Chant, Forme et trois échantillons de friture, et les dix boutons de voyelles.'} {language} /></li>
 							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Captez les sept voyelles de base</strong>, dans l’ordre de votre choix : [i], [e], [ɛ], [a], [ɑ], [o] et [u]. <em>Ilya</em> enregistre votre profil une fois les sept captées. Si une voyelle ne se lit pas encore nettement, passez-la pour l’instant : <em>Ilya</em> vous la proposera de nouveau une fois les autres captées. Captez ensuite [ɨ], [ɪ] et [ʌ], ou laissez <em>Ilya</em> les synthétiser pour vous, un bon choix si ces voyelles vous sont encore nouvelles. Captez de nouveau n’importe quelle voyelle quand vous le souhaitez : une reprise nette remplace votre lecture précédente, mais une reprise qui ne l’est pas la laisse telle quelle.</li>
@@ -270,7 +270,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-pronounce" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<h4 id="guide-do-paste-a-poem" class="run-in">Coller un poème.</h4>
 							<p>→ <a href="#guide-qs-transcribe"><em>Transcrire un texte russe</em></a>, étapes 2 à 4.</p>
@@ -338,7 +337,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-underlay" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: MuseScore] -->
 							<h4 id="guide-do-bring-score" class="run-in">Importer une partition.</h4>
@@ -397,7 +395,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-voice" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<h4 id="guide-do-choose-a-voice-type" class="run-in">Choisir un type de voix.</h4>
 							<p>→ <a href="#guide-qs-profile"><em>Construire votre profil de résonances</em></a>, étape 2.</p>
@@ -409,7 +406,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-record-again" class="run-in">Capter de nouveau une voyelle.</h4>
-							<p>Ouvrez la porte de captation dans VOIX et captez de nouveau la voyelle, pour qu’une nouvelle prise puisse remplacer la précédente. Cette porte s’intitule Capter vos voyelles, Continuer la captation ou Capter de nouveau une voyelle, selon le nombre de voyelles que vous avez captées. Une nouvelle prise remplace votre lecture précédente lorsqu’elle est au moins aussi nette.</p>
+							<p>Si votre nouvelle prise manque de netteté, <em>Ilya</em> garde la précédente. Si elle est nette, elle la remplace. Veuillez ouvrir VOIX et capter la voyelle autant de fois que vous le souhaitez.</p>
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
@@ -448,7 +445,6 @@
 							<h3 id="guide-do-suits">Juger si un chant convient à une voix</h3>
 						</div>
 						<GuideScreenLinks parent="guide-do-suits" {language} variant="index" />
-
 
 						<div class="guide-entry">
 							<h4 id="guide-do-read-insights" class="run-in">Lire APERÇUS.</h4>
@@ -494,7 +490,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-help" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-learn" class="run-in">Apprendre les règles de la transcription.</h4>
@@ -532,13 +527,13 @@
 
 						<h4 id="guide-markup-notation">Les conventions de notation utilisées par le CHANT</h4>
 
-						<p>Le CHANT tire ses conventions de notation de Mitton (2020, annexes B et C). La direction des hampes est sémantique : hampe vers le bas, timbre ouvert; hampe vers le haut, timbre fermé. Les têtes de note lavande, sans hampe, marquent la hauteur acoustique de bascule du timbre pour chaque voyelle chantée : pleines lorsque vous l’avez échantillonnée directement en friture vocale, mais creuses lorsqu’<em>Ilya</em> fournit une valeur par défaut en attendant un véritable échantillon de votre part. Un contour rouge entoure une note dont la hauteur se situe à moins d’un demi-ton de la première résonance de sa voyelle (<em>f</em><sub>R1</sub>). Un contour en pointillé repose sur une valeur par défaut. Les APERÇUS décrivent chacune de ces notes. Sous la portée, le texte reprend les mêmes valeurs API, importées du TEXTE, en regard des paroles cyrilliques.</p>
+						<p>Le CHANT tire ses conventions de notation de Mitton (2020, annexes B et C). La direction des hampes est sémantique : hampe vers le bas, timbre ouvert; hampe vers le haut, timbre fermé. Une tête de note lavande sans hampe marque la hauteur où bascule la voyelle placée sous elle. Une tête pleine signifie que vous avez capté un échantillon de la voyelle, tandis qu’une tête creuse montre une valeur par défaut. Pour remplir les têtes creuses, captez vos sept voyelles de base dans VOIX, et <em>Ilya</em> mettra le CHANT à jour automatiquement. Les trois autres voyelles peuvent être délicates pour certaines voix : <em>Ilya</em> les calcule donc à partir de leurs voisines. Il accepte néanmoins volontiers des échantillons assurés des dix voyelles. Un contour rouge entoure une note dont la hauteur se situe à moins d’un demi-ton de la première résonance de sa voyelle (<em>f</em><sub>R1</sub>). Un contour en pointillé repose sur une valeur par défaut. Les APERÇUS décrivent chacune de ces notes. Sous la portée, le texte reprend les mêmes valeurs API, importées du TEXTE, en regard des paroles cyrilliques.</p>
 
 						<p id="guide-markup-stand-ins">Tant que vous n’avez pas capté vos propres voyelles, le CHANT et les APERÇUS montrent ce qui est typique du type de voix que vous avez choisi. Pour voir comment le chant convient à votre propre voix, captez vos sept voyelles de base dans VOIX.</p>
 
 						<p>Si vous hésitez sur votre type de voix, ce n’est pas grave. Certains styles de chant n’utilisent aucune étiquette vocale traditionnelle. Captez simplement vos sept voyelles de base dans VOIX, sans déclarer de type. <em>Ilya</em> vous dit de quel type traditionnel vos résonances se rapprochent le plus, et vous pouvez décider de le déclarer ou de continuer sans étiquette. Les deux choix sont valables.</p>
 
-						<p>Pour le contralto, le contre-ténor et le baryton-basse, il n’existe aucune valeur de résonance publiée. Dix-neuf sources ont été lues intégralement, et aucune n’en donne. <em>Ilya</em> n’en inventera pas. Il emprunte plutôt à la voix la plus proche qu’il puisse défendre, et le dit sur la page chaque fois : mezzo-soprano pour un contralto, basse pour un baryton-basse, et les valeurs mezzo et ténor pour un contre-ténor, car la résonance suit la longueur du conduit vocal plutôt que l’étendue chantée. Ce sont des concessions de travail, et non des constats. Chaque valeur empruntée est signalée comme valeur par défaut, et toutes céderont la place à des valeurs mesurées lorsque des valeurs évaluées par les pairs seront publiées.</p>
+						<p>La longueur du conduit vocal façonne votre profil de résonance plus que ne le fait votre étendue. Si vous êtes contralto, contre-ténor ou baryton-basse, nous ne disposons actuellement d’aucune source évaluée par les pairs pour votre type de voix. <em>Ilya</em> emprunte donc le profil de la voix la plus proche de la vôtre par la longueur du conduit vocal : mezzo-soprano pour un contralto, basse pour un baryton-basse, mezzo et ténor ensemble pour un contre-ténor.</p>
 
 						<p id="guide-ref-break">Une rupture de phonation s’écrit <strong>[#]</strong> sur la ligne API, à la jonction des deux notes qu’elle sépare. Les crochets attirent l’attention là où la rupture se produit; le symbole appartient à la ligne de diction, non à la notation musicale, où il se confondrait avec un dièse.</p>
 
@@ -546,7 +541,7 @@
 
 							<p>La section API des COMMANDES contient sept basculeurs. Chacun contrôle un aspect distinct de l’affichage de la transcription sur le papier. Tous sont non destructifs : ils n’affectent que l’affichage, non l’analyse phonologique sous-jacente. Ils peuvent être librement combinés.</p>
 
-							<p>La syllabification ouverte modifie la représentation des frontières syllabiques. La reconstitution annule la réduction vocalique : chaque voyelle non accentuée réduite retrouve sa pleine valeur, en tout ou en partie, comme Grayson le permet dans une musique lente et soutenue (Grayson 2012, pp. 128–129). Pour le ⟨е⟩ non accentué après les consonnes toujours dures ⟨ж⟩, ⟨ш⟩ et ⟨ц⟩, <em>Ilya</em> va plus loin que Grayson et rétablit /ɛ/, un choix élaboré en consultation avec le Dr Alexei Kochetov, de l’Université de Toronto. Les basculeurs pour le ⟨щ⟩, les géminées et la nasale palatale permettent d’accommoder différentes traditions de notation. La paire de voyelles réduites contrôle l’affichage de [ʌ] ou de [ə] pour les voyelles centrales non accentuées. Les basculeurs d’accentuation placent les marques d’accent directement au-dessus des voyelles, ce que certaines personnes trouvent plus lisible à tempo.</p>
+							<p>La syllabification ouverte modifie la représentation des frontières syllabiques. La reconstitution annule la réduction vocalique : chaque voyelle non accentuée réduite retrouve sa pleine valeur, en tout ou en partie, comme Grayson le permet dans une musique lente et soutenue (Grayson 2012, pp. 128–129). Pour le ⟨е⟩ non accentué après les consonnes toujours dures ⟨ж⟩, ⟨ш⟩ et ⟨ц⟩, <em>Ilya</em> va plus loin que Grayson et rétablit [ɛ], un choix élaboré en consultation avec le Dr Alexei Kochetov, de l’Université de Toronto. Les basculeurs pour le ⟨щ⟩, les géminées et la nasale palatale permettent d’accommoder différentes traditions de notation. La paire de voyelles réduites contrôle l’affichage de [ʌ] ou de [ə] pour les voyelles centrales non accentuées. Les basculeurs d’accentuation placent les marques d’accent directement au-dessus des voyelles, ce que certaines personnes trouvent plus lisible à tempo.</p>
 
 							<p>Le document papier est une représentation en temps réel de vos préférences de notation actuelles. Ce que vous voyez à l’écran est ce qui s’imprimera.</p>
 
@@ -602,7 +597,7 @@
 						     de la passe française de l'interface de calibration. -->
 						<h4 id="guide-markup-forecast">Ce que prévoient les APERÇUS</h4>
 
-						<p>À partir d’une poignée d’échantillons en friture vocale sur un micro grand public, <em>Ilya</em> mesure vos résonances, et les APERÇUS prévoient comment une pièce du répertoire est susceptible de solliciter votre voix : où le timbre va probablement basculer, le rapport de la pièce à votre <em>zona di passaggio</em>, et où l’ambitus devient exigeant. À strictement parler, les valeurs qu’<em>Ilya</em> lit dans la friture vocale sont des formants, les pics que votre conduit vocal imprime dans le son, et qui retracent vos résonances (<em>f</em><sub>R1</sub>, <em>f</em><sub>R2</sub>). Comme la plupart des écrits sur la voix chantée, <em>Ilya</em> traite les deux comme fonctionnellement équivalents (Titze, Maxfield et Walker 2017; Bozeman 2013, p. 11, n. 7). Votre voix s’accordera peut-être avec la prévision des APERÇUS, peut-être pas, et cette différence est elle aussi une information. Les APERÇUS vous offrent un regard plus approfondi sur les exigences de la musique que vous explorez, et vous fournissent des défis précis à aborder avec votre professeure ou professeur.</p>
+						<p>Les APERÇUS prévoient ce qu’un chant demandera sans doute à votre voix : où le timbre va probablement basculer, comment le chant se situe par rapport à votre <em>zona di passaggio</em>, et où l’ambitus devient exigeant. Tant qu’<em>Ilya</em> n’a pas entendu votre voix, cette prévision décrit votre type de voix. Pour qu’elle devienne la vôtre, veuillez capter vos sept voyelles de base dans VOIX. Un microphone ordinaire suffit. À strictement parler, les valeurs qu’<em>Ilya</em> lit dans la friture vocale sont des formants, les pics que votre conduit vocal imprime dans le son, et qui retracent vos résonances (<em>f</em><sub>R1</sub>, <em>f</em><sub>R2</sub>). Comme la plupart des écrits sur la voix chantée, <em>Ilya</em> traite les deux comme fonctionnellement équivalents (Titze, Maxfield et Walker 2017; Bozeman 2013, p. 11, n. 7). Votre voix s’accordera peut-être avec la prévision des APERÇUS, peut-être pas, et cette différence est elle aussi une information. Les APERÇUS vous offrent un regard plus approfondi sur les exigences de la musique que vous explorez, et vous fournissent des défis précis à aborder avec votre professeure ou professeur.</p>
 
 						<p>Les conseils d’<em>Ilya</em> rassemblent ce qu’un large éventail de la littérature établie en pédagogie du chant dit des conditions qu’il relève dans une pièce et dans votre voix. Sans professeure ou professeur de chant dans la conversation, ces conseils peuvent vous induire en erreur, ou ne pas convenir à votre voix. Discutez de tout ce qu’<em>Ilya</em> propose sur la technique avec votre professeure ou professeur de chant. <em>Ilya</em> est conçu pour travailler en partenariat avec l’oreille avertie d’une professeure ou d’un professeur.</p>
 
@@ -810,12 +805,12 @@
 						<div class="guide-spacer"></div>
 
 						{:else}
-						<h1 class="visually-hidden">Guide</h1>
+						<h1 class="sr-only">Guide</h1>
 
 						<section class="screen screen-home" data-screen="guide-start" hidden={screenHidden('guide-start')}>
 						<div class="find-slot"><ReadingFind {language} doc="guide" /></div>
 						<div class="chapter-band band-guide band-jewel" tabindex="-1">
-							<h2 id="guide-start" class="visually-hidden">Start here</h2>
+							<h2 id="guide-start" class="sr-only">Start here</h2>
 							<div class="band-deck"><em>Ilya</em> transcribes sung Russian, places it under the notes of your score, and shows how a song sits in a voice.</div>
 						</div>
 
@@ -866,7 +861,7 @@
 
 						<ol class="qs-steps">
 							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choose TEXT</strong> at the top of the screen, then name your profile in VOICE. If you don’t see VOICE, choose CONTROLS at the bottom of the screen. The profile keeps everything <em>Ilya</em> learns about this voice. <GuideFigure name="qs-profile-1-name" alt={'VOICE asking for a profile name, with the name typed and Start beside it.'} {language} /></li>
-							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choose your voice type</strong> in Record your vowels. <em>Ilya</em> shows a placeholder for each vowel according to your voice type: six come from published values and four are <em>Ilya</em>’s own estimates. These ten values stand until you have recorded your seven core vowels.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choose your voice type</strong> in Record your vowels. <em>Ilya</em> hasn’t heard you yet, so it begins with what is typical for that type. Once you’ve recorded your seven core vowels, <em>Ilya</em> works from your voice instead.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Start the recording</strong> with Begin. On the Getting ready screen, choose Start and allow the microphone. <em>Ilya</em> listens to the room for a moment while you stay silent, gives you a breath, then asks for three seconds of fry to confirm that it hears you. <GuideFigure name="qs-profile-3-testline" alt={'Getting ready: the test line has passed Quiet and Breathe and is filling on Fry.'} {language} /></li> <!-- [CHECK AT FREEZE: lane 117] -->
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Sound each vowel</strong>, one at a time, with its Start button. After a breath, sing the vowel as you usually do, on a comfortable low or middle note. Then stop, maintain the vowel’s shape in silence, and begin again in fry. <em>Ilya</em> measures only the fry, whose dense, low buzz shows your resonances more clearly than a sung tone. Your fry changes a little each time, so <em>Ilya</em> asks for it three times. To keep the vowel the same, breathe between frys and maintain its shape. Open What is vocal fry? if the sound is new to you. <em>Ilya</em> keeps the measurements and discards the audio. <GuideFigure name="qs-profile-4-take" alt={'A take of [i] in its fry phase: the vowel’s drawing, the phase line Breathe, Sing, Shape, and three Fry samples, and the ten vowel buttons.'} {language} /></li> <!-- [CHECK AT FREEZE: align with the ratified fry essay, N.174] -->
 							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Record the seven core vowels</strong>, in any order: [i], [e], [ɛ], [a], [ɑ], [o], and [u]. <em>Ilya</em> saves your profile once all seven are recorded. If a vowel isn’t reading clearly yet, skip it for now, and <em>Ilya</em> brings it back once you’ve recorded the others. Then record [ɨ], [ɪ], and [ʌ] too, or let <em>Ilya</em> synthesize them for you, a good choice if these vowels are still new to you. Re-record any vowel whenever you like: a clear re-take replaces your earlier reading, but an unclear one leaves it as it was.</li>
@@ -1039,7 +1034,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-pronounce" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<h4 id="guide-do-paste-a-poem" class="run-in">Paste a poem.</h4>
 							<p>→ <a href="#guide-qs-transcribe"><em>Transcribe a Russian text</em></a>, steps 2 to 4.</p>
@@ -1108,7 +1102,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-underlay" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: MuseScore] -->
 							<h4 id="guide-do-bring-score" class="run-in">Bring in a score.</h4>
@@ -1167,7 +1160,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-voice" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<h4 id="guide-do-choose-a-voice-type" class="run-in">Choose a voice type.</h4>
 							<p>→ <a href="#guide-qs-profile"><em>Build your resonance profile</em></a>, step 2.</p>
@@ -1179,7 +1171,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-record-again" class="run-in">Record a vowel again.</h4>
-							<p>Open the recording door in VOICE and record the vowel again, so that a new take can replace your earlier one. The door reads Record your vowels, Carry on recording, or Record a vowel again, depending on how many vowels you have recorded. A new take replaces your earlier reading when it is at least as clear.</p>
+							<p>If your new take is unclear, <em>Ilya</em> keeps your earlier one. If it’s clear, it replaces the earlier one. Please open VOICE, and record the vowel as often as you like.</p>
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
@@ -1218,7 +1210,6 @@
 							<h3 id="guide-do-suits">Decide whether a song suits a voice</h3>
 						</div>
 						<GuideScreenLinks parent="guide-do-suits" {language} variant="index" />
-
 
 						<div class="guide-entry">
 							<h4 id="guide-do-read-insights" class="run-in">Read INSIGHTS.</h4>
@@ -1264,7 +1255,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-help" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-learn" class="run-in">Learn the rules behind the transcription.</h4>
@@ -1303,13 +1293,13 @@
 
 						<h4 id="guide-markup-notation">The notation conventions used by MELODY</h4>
 
-							<p>MELODY draws its notation conventions from Mitton (2020, Appendices B and C). Stem direction is semantic: stems down mark open timbre, while stems up mark close timbre. Stemless lavender noteheads mark the acoustic pitch of turning for each sung vowel, solid where you sampled it directly from fry, but hollow where <em>Ilya</em> provides a placeholder value until you offer an actual fry sample. A red ring marks a note whose pitch sits within a semitone of its vowel’s first resonance (<em>f</em><sub>R1</sub>). A dashed ring rests on a placeholder. INSIGHTS describes each one. The text underlay offers the same IPA values imported from TEXT that correspond with the Cyrillic lyrics.</p>
+							<p>MELODY draws its notation conventions from Mitton (2020, Appendices B and C). Stem direction is semantic: stems down mark open timbre, while stems up mark close timbre. A stemless lavender notehead marks the pitch where the vowel set beneath it turns. A solid notehead means you recorded a vowel sample, while a hollow one shows a placeholder. To fill in the hollow noteheads, record your seven core vowels in VOICE, and <em>Ilya</em> will update MELODY automatically. The other three vowels can be tricky for some singers, so <em>Ilya</em> calculates them from their neighbours. Nevertheless, <em>Ilya</em> happily accepts confident samples of all ten vowels. A red ring marks a note whose pitch sits within a semitone of its vowel’s first resonance (<em>f</em><sub>R1</sub>). A dashed ring rests on a placeholder. INSIGHTS describes each one. The text underlay offers the same IPA values imported from TEXT that correspond with the Cyrillic lyrics.</p>
 
 							<p id="guide-markup-stand-ins">Until you record your own vowels, MELODY and INSIGHTS show what is typical for the voice type you chose. To see how the song fits your own voice, record your seven core vowels in VOICE.</p>
 
 							<p>If you aren’t sure of your voice type, that’s ok. Some sung styles don’t use traditional voice labels at all. Simply record your seven core vowels in VOICE without declaring one. <em>Ilya</em> tells you which traditional type your resonances sit closest to, and you can decide whether to declare it or to carry on without a label. Either choice is valid.</p>
 
-							<p>For contralto, countertenor, and bass-baritone there are no published resonance values. Nineteen sources were read in full, and none gives them. <em>Ilya</em> will not invent them. It borrows instead from the nearest voice it can defend, and says so on the page every time: mezzo-soprano for a contralto, bass for a bass-baritone, and the mezzo and tenor values for a countertenor, because resonance follows the length of the tract rather than the range sung. These are working concessions, not findings. Every borrowed value is marked as a stand-in, and each will give way to measured values when peer-reviewed ones are published.</p>
+							<p>Vocal tract length shapes your resonance profile more than your range does. If you are a contralto, a countertenor, or a bass-baritone, we currently have no peer-reviewed sources for your voice type, so <em>Ilya</em> borrows the profile of the voice closest to yours in vocal tract length: mezzo-soprano for a contralto, bass for a bass-baritone, and mezzo and tenor together for a countertenor.</p>
 
 							<p id="guide-ref-break">A phonation break is written <strong>[#]</strong> on the IPA line, at the junction of the two notes it separates. The brackets command attention wherever a break occurs; the symbol belongs to the diction line, not to the musical notation, where it would masquerade as a sharp.</p>
 
@@ -1317,7 +1307,7 @@
 
 							<p>The IPA section of CONTROLS contains seven toggles. Each controls a distinct aspect of how the transcription is displayed on the paper. All toggles are non-destructive: they affect the display only, not the underlying phonological analysis. They can be freely combined.</p>
 
-							<p>Open syllabification changes how syllable boundaries are represented. Reconstitution undoes vowel reduction: each reduced unstressed vowel returns toward its full value, as Grayson allows in slow, sustained music (Grayson 2012, pp. 128–129). For unstressed ⟨е⟩ after the always-hard consonants ⟨ж⟩, ⟨ш⟩, and ⟨ц⟩, <em>Ilya</em> goes further than Grayson and restores /ɛ/, a departure developed in consultation with Dr. Alexei Kochetov at the University of Toronto. The shcha, geminate, and palatal nasal toggles accommodate different notational traditions. The reduced vowel pair controls whether <em>Ilya</em> displays [ʌ] or [ə] for unstressed central vowels. Stress acutes place marks directly above vowels, which some singers find easier to read at tempo.</p>
+							<p>Open syllabification changes how syllable boundaries are represented. Reconstitution undoes vowel reduction: each reduced unstressed vowel returns toward its full value, as Grayson allows in slow, sustained music (Grayson 2012, pp. 128–129). For unstressed ⟨е⟩ after the always-hard consonants ⟨ж⟩, ⟨ш⟩, and ⟨ц⟩, <em>Ilya</em> goes further than Grayson and restores [ɛ], a departure developed in consultation with Dr. Alexei Kochetov at the University of Toronto. The shcha, geminate, and palatal nasal toggles accommodate different notational traditions. The reduced vowel pair controls whether <em>Ilya</em> displays [ʌ] or [ə] for unstressed central vowels. Stress acutes place marks directly above vowels, which some singers find easier to read at tempo.</p>
 
 							<p>The paper document is a live representation of your current notation settings. What you see on screen is what will print.</p>
 
@@ -1369,11 +1359,11 @@
 						<p>Extending <em>Ilya</em>’s future scholarly reach might include improved accessibility features, or reverse-engineering how other Russian lyric authorities arrive at their signature transcriptions, to offer comparative transcriptions “in the style of” Russian lyric diction greats whose output differs from Grayson. The hope is not to assert Grayson’s superiority over older models, but rather to use direct comparison to highlight points of divergence in transcription, allowing users to register the phonological issues that matter most. <em>Ilya</em> could be the model template for a series of robust next-gen transcription apps centring sung Arabic, English, Finnish, French, German, Italian, Korean, Mandarin, Spanish, Swedish, or Swahili. Because <em>Ilya</em> is free and open source, the improvements it will undergo are limited only by the interest of its users and their ability to enhance <em>Ilya</em> with meaningful modernizations over time.</p>
 
 						<!-- The forecast philosophy (Dann's copy, 2026-07-12): the
-							     statement of what the Markup page is and is not. Its own findable
+							     statement of what the MELODY page is and is not. Its own findable
 							     heading, per Dann. FR flagged for the deferred calibration-UI
 							     French pass. -->
 							<h4 id="guide-markup-forecast">What INSIGHTS forecasts</h4>
-							<p>From a handful of fry samples on a consumer mic, <em>Ilya</em> measures your resonances, and INSIGHTS forecasts how a piece of repertoire is likely to meet your voice: where the timbre will probably turn, the song’s relationship to your zona di passaggio, and where the range gets demanding. Strictly, the values <em>Ilya</em> reads from fry are formants, the peaks that your vocal tract imprints in the sound, which trace your resonances (<em>f</em><sub>R1</sub>, <em>f</em><sub>R2</sub>). <em>Ilya</em> follows most singing voice literature in treating the two as functionally equivalent (Titze, Maxfield, and Walker 2017; Bozeman 2013, p. 11, n. 7). Your voice may align with INSIGHTS’ forecast, or may not, and that difference is information too. INSIGHTS offers you a deeper perspective on the demands of the music you are exploring, equipping you with specific challenges to bring to your teacher.</p>
+							<p>INSIGHTS forecasts what a song is likely to ask of your voice: where the timbre will probably turn, how the song sits against your <em>zona di passaggio</em>, and where the range gets demanding. Until <em>Ilya</em> has heard you, that forecast describes your voice type. To make it yours, please record your seven core vowels in VOICE. An ordinary microphone is enough. Strictly, the values <em>Ilya</em> reads from fry are formants, the peaks that your vocal tract imprints in the sound, which trace your resonances (<em>f</em><sub>R1</sub>, <em>f</em><sub>R2</sub>). <em>Ilya</em> follows most singing voice literature in treating the two as functionally equivalent (Titze, Maxfield, and Walker 2017; Bozeman 2013, p. 11, n. 7). Your voice may align with INSIGHTS’ forecast, or may not, and that difference is information too. INSIGHTS offers you a deeper perspective on the demands of the music you are exploring, equipping you with specific challenges to bring to your teacher.</p>
 
 							<p><em>Ilya</em>’s advice gathers what a wide range of established singing voice pedagogy literature says about the conditions it finds in a piece and in your voice. Without a teacher in the conversation, that advice can mislead you, or not suit your voice. Bring anything <em>Ilya</em> offers about technique to your voice teacher. <em>Ilya</em> is made to work in partnership with a teacher’s informed ear.</p>
 
@@ -1596,10 +1586,10 @@
 	/* Lane 132. A How do I… or Why entry is a heading for screen readers and the table of contents, shown run-in:
 	   its bold title, with Dann's ratified closing period, leads straight into its paragraph. */
 	:global(.reading-inner .guide-entry) {
-		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.05rem;
+		font-family: var(--font-serif);
+		font-size: var(--text-3);
 		line-height: 1.75;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		margin: 0 0 1.25rem 0;
 	}
 	/* Written with .main-content so it outranks the GUIDE's h4 landmark size in +page.svelte; the title keeps the
@@ -1626,19 +1616,19 @@
 	:global(.reading-inner dl.guide-map) {
 		display: grid;
 		grid-template-columns: max-content 1fr;
-		gap: 0.4rem 1.25rem;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.05rem;
+		gap: 0.5rem 1.25rem;
+		font-family: var(--font-serif);
+		font-size: var(--text-3);
 		line-height: 1.6;
 		margin: 0 0 1.5rem 0;
 	}
 	:global(.reading-inner dl.guide-map dt) {
 		font-weight: 600;
 	}
-	/* Lane 134: each number matches a marker on the "Where things live" picture (Dann's ruling, lane 134). */
+	/* Each number matches a marker on the "Where things live" picture (Dann's ruling). */
 	:global(.reading-inner dl.guide-map .map-num) {
 		display: inline-block; min-width: 1.4em; height: 1.4em; margin-right: 0.5em; border-radius: 50%; text-align: center; vertical-align: 0.1em;
-		background: var(--ink-primary); color: var(--paper-light); font: 700 0.75em/1.4em var(--font-sans, 'Source Sans 3', sans-serif);
+		background: var(--ink-primary); color: var(--paper-light); font: 700 0.75em/1.4em var(--font-sans);
 	}
 	:global(.reading-inner dl.guide-map dd) {
 		margin: 0;

@@ -1,9 +1,8 @@
 /**
- * The strip of the print under a system, cut from the stored scan when it is asked for (row 181, step 3; Fable's review
- * amendment 13, design (a)). Dann ruled the print is shown for every bar of a scanned song (2026-11-04 13:52), so every system
+ * The strip of the print under a system, cut from the stored scan when it is asked for (row 181). Dann ruled the print is shown for every bar of a scanned song (2026-11-04 13:52), so every system
  * has a strip, and the picture is not kept: the scan is kept byte for byte, and the band is a few numbers (`kept-bands.ts`).
  *
- * THIS STEP BUILDS THE MEASURE, NOT THE LOUPE (step 6). `measureBandStrips` renders each page of the stored scan, cuts each
+ * THIS STEP BUILDS THE MEASURE, NOT THE LOUPE. `measureBandStrips` renders each page of the stored scan, cuts each
  * band, and says on the console what design (a), (b), and (c) of the amendment cost on that machine: the seconds to render a
  * page and to cut a band, and the bytes of the cut strip, per page and per song, for the unread systems alone and for every
  * system. It runs only with `?strips=measure` in the address, and never changes a thing the singer sees.
@@ -15,10 +14,12 @@
  * - The bytes are those of a canvas PNG (`convertToBlob`), which is 8-bit RGB with equal channels, not an 8-bit greyscale PNG;
  *   it is an UPPER bound for the lossless greyscale crop the amendment names.
  */
-import { bandRect, isKeptSystems, type BandFractions, type KeptSystem } from './kept-bands';
+import { isKeptSystems, type BandFractions, type KeptSystem } from '$lib/library/kept-reading';
+import { bandRect } from './words/kept-bands';
+import { renderScanPage } from './scan-page';
 
-export const STRIPS_QUERY = 'strips';
-export const STRIPS_MEASURE = 'measure';
+const STRIPS_QUERY = 'strips';
+const STRIPS_MEASURE = 'measure';
 
 const here = (): string => (typeof location === 'undefined' ? '' : location.search);
 
@@ -51,29 +52,7 @@ export async function cutBandStrip(page: Blob, band: BandFractions): Promise<Str
 	}
 }
 
-/** The size of a rendered page in its own pixels, for the Loupe's aperture; null where the browser cannot decode it. */
-export async function measurePage(page: Blob): Promise<{ width: number; height: number } | null> {
-	if (typeof createImageBitmap === 'undefined') return null;
-	const bitmap = await createImageBitmap(page);
-	try {
-		return bitmap.width > 0 && bitmap.height > 0 ? { width: bitmap.width, height: bitmap.height } : null;
-	} finally {
-		bitmap.close();
-	}
-}
-
-/** Page `page` (1-based) of the stored scan, rendered as the read renders it (`reader/page-pdf.ts`, `reader/page-image.ts`). */
-export async function renderScanPage(file: File, kind: 'image' | 'pdf', page: number): Promise<Blob> {
-	if (kind === 'image') {
-		const { toGreyscalePng } = await import('$lib/reader/page-image');
-		return new Blob([await toGreyscalePng(file)], { type: 'image/png' });
-	}
-	const { rasterizePdf } = await import('$lib/reader/page-pdf');
-	const pages = await rasterizePdf(file, page);
-	return new Blob([pages[pages.length - 1]], { type: 'image/png' });
-}
-
-export interface StripMeasure {
+interface StripMeasure {
 	page: number;
 	system: number;
 	/** The system took words (`why` null) or not. */
@@ -84,12 +63,12 @@ export interface StripMeasure {
 	cutMs: number;
 }
 
-export interface PageMeasure {
+interface PageMeasure {
 	page: number;
 	renderMs: number;
 }
 
-export interface StripsMeasured {
+interface StripsMeasured {
 	pages: PageMeasure[];
 	strips: StripMeasure[];
 	/** (b): the strips of the systems that took no words, in bytes, per page and over the song. */

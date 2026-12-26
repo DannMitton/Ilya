@@ -1,26 +1,15 @@
 /**
- * bar-layer.ts — what the page reads of the barline and time signature layer.
+ * What the page reads of the barline and time signature layer: `applyCorrections` over the read, then `rebar` (`rebar.ts`).
  *
- * QUEUE row 138, B2. The page used to hold `correctedLine` as one
- * `applyCorrections` call over the read; it now asks this class, which runs
- * that call and then `rebar` (the layer: `rebar.ts`), once for each pair of
- * inputs it is handed. Moved here because `+page.svelte` is at its line ceiling
- * and a line of logic in a `.svelte` file has no test.
+ * The readings are getters, for the reason `correction-verbs.svelte.ts` gives. The result is kept for the identity of its two
+ * inputs, because a dozen places read the line.
  *
- * A GETTER CLASS, as `CorrectionVerbs` is: a getter reads the same answer under
- * vitest and in the browser, where reading `$state` through one is tracked, so
- * the page's `$derived` over it re-runs when the score or the corrections do.
- * The result is MEMOISED on the identity of the two inputs, because a dozen
- * places read the line and a rebar for each would be wasteful.
- *
- * TWO COORDINATES (`rebar.ts`): `line` and `score.measures` are in SONG bars;
- * `preLine`, the ingested score's own measures, the print strip, and the kept
- * bands are in READING bars. `readingLabelOf` is the conversion the Loupe's
- * strip needs.
+ * Two coordinates (`rebar.ts`): `line` and `score.measures` are in song bars; `preLine`, the ingested score's own measures,
+ * the print strip, and the kept bands are in reading bars. `readingLabelOf` converts for the Loupe's strip.
  */
 import { correctedGraceNotes } from './grace-layer';
 import { applyKeyLayer, heldKey, removeKey, setKey, type HeldKey, type KeySpec } from './key-signature';
-import type { Measure, ParsedScore, VocalLineEvent } from '@ilya/score-parser';
+import { barNumberOf, type Measure, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
 import { applyCorrections, type CorrectionMap } from './correction';
 import { barlineVerb, type BarlineVerb } from './barline-marks';
 import { IDENTITY_BARS, rebar, type BarMap } from './rebar';
@@ -94,10 +83,9 @@ export class BarLayer {
 		return this.#get().score?.measures.find((m) => m.index === songBar);
 	}
 
-	/** The bar's own display number, the index being the fallback (a pickup is `'0'` or `''`, `types.ts:225`). */
+	/** The bar's own display number, the index being the fallback (a pickup is `'0'` or `''`, `types.ts`). */
 	labelOf(songBar: number): string {
-		const m = this.measureAt(songBar);
-		return m && m.number.trim() ? m.number : String(songBar + 1);
+		return barNumberOf(this.#get().score, songBar);
 	}
 
 	/** The printed bar's number for a bar named by its number as the singer reads it (the Loupe's tag); the label itself where no mark moved a barline. */
@@ -142,8 +130,6 @@ export class BarLayer {
 
 	/** The number the PRINTED bar carries: the reading's, for the strip and the banner's list. */
 	readingLabelOf(songBar: number): string {
-		const r = this.bars.toReading(songBar);
-		const m = this.#d.score()?.measures.find((x) => x.index === r);
-		return m && m.number.trim() ? m.number : String(r + 1);
+		return barNumberOf(this.#d.score(), this.bars.toReading(songBar));
 	}
 }

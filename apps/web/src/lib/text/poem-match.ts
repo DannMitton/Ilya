@@ -1,11 +1,11 @@
 /**
- * poem-match.ts: which poem a song's Lyrics sets (poem library, build 1, step 3;
+ * poem-match.ts: which poem a song's Lyrics sets (poem library, build 1;
  * brief `docs/sessions/brief-code-poem-library-build1_r3_2026-11-03.md`).
  *
  * PURE. No DOM, no IndexedDB, no clock: the same Lyrics and the same library give
  * the same answer. It is the TypeScript form of `tools/poems/reference_sw_match.py`,
  * and a test holds the two to the reference's own scores
- * (`tools/poems/fixtures/expected_r1.txt`) to three decimals.
+ * (`tools/poems/fixtures/expected_r3.txt`) to three decimals.
  *
  * HOW. Letters only: the Lyrics and each poem are folded to the letters а-я
  * (`foldLetters`). Smith-Waterman local alignment, match +2, mismatch -1, gap -2.
@@ -18,7 +18,7 @@
  *   - the top work scores at least 0.15 (`MIN_SCORE`);
  *   - it beats the second work by at least 0.10 (`MIN_MARGIN`);
  *   - the Lyrics' letters are at most 3 x the chosen entry's (`MAX_LENGTH_RATIO`):
- *     a cycle of several songs gets no fill (review amendment 12).
+ *     a cycle of several songs gets no fill.
  *
  * AND A FLOOR THE BRIEF DOES NOT HAVE (DESK DEFAULT, mine, reversible): the
  * Lyrics must hold at least 80 letters (`MIN_QUERY_LETTERS`). The brief's numbers
@@ -31,13 +31,13 @@
  * 1.000. 80 is under the shortest build song, so every song in the build set keeps its fill.
  *
  * WHICH ENTRY. The best-scoring entry of the work; within 0.01 of the best, the
- * `modern` entry (amendment 10).
+ * `modern` entry.
  *
  * ON A LARGE LIBRARY the alignment is too slow for a phone, so the 20 works
  * that share the most letter trigrams with the Lyrics are aligned and the rest
  * are not (`SHORTLIST`). With 20 works or fewer the shortlist is everything.
  *
- * THE STRETCH (amendment 1). The alignment also gives where the Lyrics sit in the
+ * THE STRETCH. The alignment also gives where the Lyrics sit in the
  * poem: the first and last matched letter, and their offsets in `textModern`.
  * Step 4 cuts the fill to the whole stanzas that hold this stretch. It is carried
  * forward through the table, so memory is one row, not a matrix, and the stretch is
@@ -57,7 +57,7 @@ export const ENTRY_TIE = 0.01;
 
 const MATCH = 2;
 const MISMATCH = -1;
-const GAP = 2;
+const GAP_PENALTY = 2;
 
 /** The reference's fold: ѣ→е, і→и, ѳ→ф, ѵ→и, ё→е, й→и; ъ dropped; the rest of the text is dropped below. */
 const FOLD: ReadonlyMap<string, string> = new Map([
@@ -101,7 +101,7 @@ export interface Alignment {
  * of the table is kept; with each cell goes where its alignment began, so the
  * best cell names its own stretch.
  */
-export function align(query: Uint16Array, poem: Uint16Array): Alignment {
+export function alignLetters(query: Uint16Array, poem: Uint16Array): Alignment {
 	const m = query.length;
 	const n = poem.length;
 	let hPrev = new Int32Array(n + 1);
@@ -124,12 +124,12 @@ export function align(query: Uint16Array, poem: Uint16Array): Alignment {
 			const diagBase = hPrev[j - 1];
 			let h = diagBase + (c === poem[j - 1] ? MATCH : MISMATCH);
 			let from = 0;
-			const up = hPrev[j] - GAP;
+			const up = hPrev[j] - GAP_PENALTY;
 			if (up > h) {
 				h = up;
 				from = 1;
 			}
-			const left = hCur[j - 1] - GAP;
+			const left = hCur[j - 1] - GAP_PENALTY;
 			if (left > h) {
 				h = left;
 				from = 2;
@@ -241,7 +241,7 @@ export function rankWorks(queryLetters: string, library: PoemLibrary): WorkScore
 	const ranked: WorkScore[] = [];
 	for (const [work, entries] of shortlist(queryLetters, library)) {
 		const scored = entries.map((entry) => {
-			const alignment = align(q, prepare(entry).codes);
+			const alignment = alignLetters(q, prepare(entry).codes);
 			return { entry, alignment, score: alignment.score / (MATCH * q.length) };
 		});
 		const top = Math.max(...scored.map((s) => s.score));
@@ -268,7 +268,7 @@ export interface PoemMatch {
 	/**
 	 * How much of the Lyrics the one alignment covers: its span in the Lyrics over the Lyrics' letters. A song that sets the
 	 * whole poem with a garbled opening or a reordered stanza has a low coverage; a song that sets a passage has a high one.
-	 * Computed here and nowhere else (step 8, part 2); `cutFor` (`poem-source.ts`) reads it.
+	 * Computed here and nowhere else; `cutFor` (`poem-source.ts`) reads it.
 	 */
 	coverage: number;
 	/** The matched stretch: first and last matched letter in `entry.letters`, inclusive. */

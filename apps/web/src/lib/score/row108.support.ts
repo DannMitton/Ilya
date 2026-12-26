@@ -3,41 +3,13 @@
  * dictionary, the two fixtures, their texts, and a score built in code for
  * the marks no fixture carries (`text/poem-first-seat.test.ts`'s pattern).
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { type ParsedScore } from '@ilya/score-parser';
+import { collectScoreWords, scoreWordsText } from './score-words';
 import type { PairingMap } from './pairings';
+import { fixtureScore, scoreFromText } from './ingestion/parse-score.support';
 
-const DATA = join(__dirname, '../../../static/data');
-const FIXTURES = join(__dirname, 'ingestion/fixtures');
-
-/** Loads the shipped dictionary the way `old-spelling.test.ts` does. Call from `beforeAll`. */
-export function loadRealDictionary(): void {
-	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.83709634-a.json', 'dictionary.83709634-b.json'])
-		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
-			if (!line.trim()) continue;
-			try {
-				const [w, e] = JSON.parse(line);
-				if (e.e !== undefined || e.f !== undefined) e.g = { en: e.e || '', fr: e.f || '' };
-				dictionary[w] = e;
-			} catch {
-				/* a malformed line is skipped, as the loader skips it */
-			}
-		}
-	setStressDictionary(dictionary);
-	setGlossDictionary(dictionary);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-}
-
-export async function loadFixture(file: string): Promise<ParsedScore> {
-	const xml = readFileSync(join(FIXTURES, file), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: file })).score;
-}
+export { fixtureScore as loadFixture } from './ingestion/parse-score.support';
 
 /**
  * Sunless 1 as repaired from the desk's extract, every bar (brief r5 steps 8 and 10): one vowel per note, 96 voice notes,
@@ -59,9 +31,8 @@ export function inLines(text: string, n = 7): string {
 }
 
 /**
- * One-line coordinates to the coordinates of the same words in lines of `n`.
- * Part A builds the real thing; this is the ad hoc version the Part C tests
- * need before it exists.
+ * One-line coordinates to the coordinates of the same words in lines of `n`, for
+ * the tests alone (the app's own is in `score-seat.ts`).
  */
 export function rekeyToLines(map: PairingMap, n = 7): PairingMap {
 	const out: PairingMap = {};
@@ -108,5 +79,5 @@ export async function buildScore(notes: NoteSpec[]): Promise<ParsedScore> {
 		)
 		.join('');
 	const xml = `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1">${body}</part></score-partwise>`;
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'built.musicxml' })).score;
+	return scoreFromText(xml, 'built.musicxml');
 }

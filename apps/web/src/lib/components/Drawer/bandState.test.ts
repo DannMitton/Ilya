@@ -20,7 +20,6 @@ import {
 	placedLine,
 	notationStateLine,
 	notationDepartures,
-	stackActions,
 	scoreStateLine,
 	NOTATION_TOGGLE_COUNT,
 	type NotationToggleState,
@@ -51,7 +50,7 @@ describe('N.115 Piece’s state line', () => {
 		expect(pieceStateLine('', 'Mussorgsky')).toBe('Mussorgsky');
 	});
 
-	/* Lane 171: storage holds the English form; the line shows the reader's. */
+	/* Storage holds the English form; the line shows the reader's. */
 	it('shows a listed composer in the reader’s own spelling', () => {
 		const stored = 'Pyotr Tchaikovsky (1840–1893)';
 		expect(pieceStateLine('Серенада Дон-Жуана', stored, 'fr')).toBe(
@@ -81,10 +80,8 @@ describe('N.115 Input’s state line', () => {
 		expect(inputStateLine(8, 0, 0, 0, false, 'en')).toBe('8 lines');
 	});
 
-	/* Walk finding, 2026-09-10: `slotQueue` fills from the POEM, so a singer
-	   with no score has 96 slots and nothing to place them on. The pair needs
-	   the score, which is the gate the syllable line inside the open band
-	   already uses. */
+	/* The slots fill from the poem, so a singer with no score has 96 slots and nothing to place them on. The pair needs the
+	   score, the gate the syllable line inside the open band uses. */
 	it('drops the whole placed pair when there is no score', () => {
 		expect(inputStateLine(8, 37, 0, 0, false, 'en')).toBe('8 lines · 37 words');
 		expect(inputStateLine(8, 37, 0, 96, false, 'en')).toBe('8 lines · 37 words');
@@ -167,37 +164,6 @@ describe('N.115 Notation’s changed count', () => {
 	});
 });
 
-/**
- * N.115 increment 3: UNDO AND REDO ON THE SCORE MARKUP BAND.
- *
- * The expectation is the brief's §2.3, RULED BY DANN 2026-09-10 late: "They
- * render only when the undo stack or the redo stack is non-empty", as
- * clickable text carrying "the glyph and the word".
- *
- * THE POSITIVE CONTROL IS IN THE SAME TEST, deliberately: a rule about
- * absence proves nothing on its own, because a function that always returned
- * an empty list would pass the first two lines.
- */
-describe('N.115 increment 3 the pair on the Score markup band', () => {
-	it('draws neither on empty stacks, and only the one that has something', () => {
-		expect(stackActions(null, null, 'en')).toEqual([]);
-		expect(stackActions(null, null, 'fr')).toEqual([]);
-		expect(stackActions('syllable placed', null, 'en')).toEqual([
-			{ kind: 'undo', verb: 'Undo', sentence: 'Undo: syllable placed' },
-		]);
-		expect(stackActions(null, 'syllable placed', 'en')).toEqual([
-			{ kind: 'redo', verb: 'Redo', sentence: 'Redo: syllable placed' },
-		]);
-		expect(stackActions('F3 → G3', 'syllable placed', 'en').map((a) => a.kind)).toEqual([
-			'undo',
-			'redo',
-		]);
-		/* The French verb keeps the non-breaking space out of the word: the
-		   ratified string is « Annuler : %s ». */
-		expect(stackActions('syllable placed', null, 'fr')[0].verb).toBe('Annuler');
-	});
-});
-
 describe('N.150 Voice’s state line', () => {
 	it('builds the whole line from the parts that exist', () => {
 		expect(scoreStateLine('Dann', 10, 10, 'en')).toBe('Voice: Dann · 10 of 10');
@@ -211,7 +177,7 @@ describe('N.150 Voice’s state line', () => {
 	});
 
 	/* A voice with readings but no name is the pre-naming instant, and
-	   `VoiceAnchor` already refuses to print an empty pair of guillemets for
+	   the VOICE pane already refuses to print an empty pair of guillemets for
 	   it. This line falls out the same way. */
 	it('drops the voice when it has no name', () => {
 		expect(scoreStateLine('', 10, 10, 'en')).toBe('');

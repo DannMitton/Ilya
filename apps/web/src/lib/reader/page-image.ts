@@ -18,6 +18,7 @@
  * given. Nothing persisted is ever binary.
  */
 
+import { messageOf } from '../error-message';
 import { isHeifImage } from './heif-brand';
 import type { HeicRgba } from './heic-decode';
 import { detectPageOrientation, type PageOrientation } from './page-orientation';
@@ -47,6 +48,26 @@ const stemOf = (file: File): string => file.name.replace(/\.[^.]+$/, '') || 'pag
  * weight cost is real and is the retention ruling's own trade.
  */
 export async function toGreyscalePng(file: File): Promise<ArrayBuffer> {
+	let ink = inkOf.get(file);
+	if (!ink) {
+		ink = drawGreyscalePng(file);
+		inkOf.set(file, ink);
+		ink.catch(() => inkOf.delete(file));
+	}
+	return (await ink).slice(0);
+}
+
+/**
+ * One decode per picture. The score routes each ask for the ink of the same File
+ * (the staff check, the reader, the poem route), and a decode draws a phone's
+ * 12-megapixel photograph whole, or costs seconds for a HEIC, so the ink (a few
+ * megabytes of PNG) is kept for as long as the File is. In memory only, keyed by
+ * the File object, never written anywhere. Each caller gets a copy, because a
+ * caller may transfer its buffer to a Worker and detach it.
+ */
+const inkOf = new WeakMap<File, Promise<ArrayBuffer>>();
+
+async function drawGreyscalePng(file: File): Promise<ArrayBuffer> {
 	let bitmap: ImageBitmap;
 	try {
 		bitmap = await createImageBitmap(file);
@@ -63,7 +84,7 @@ export async function toGreyscalePng(file: File): Promise<ArrayBuffer> {
 }
 
 /**
- * The longest side a photograph's ink is given, in pixels (lane 176, desk ask 2026-12-21). A phone
+ * The longest side a photograph's ink is given, in pixels (desk ask 2026-12-21). A phone
  * photograph is 12 megapixels (4032 x 3024), and the page held it whole several times over (the
  * decode, the canvas, its pixels, the PNG): the desk measured about 1.3 GB before the reader's
  * models arrived and 2.2 GB at the peak, and iPhone Safari reloads a tab that large. The reader
@@ -87,6 +108,9 @@ function pageCanvas(
 	const canvas = new OffscreenCanvas(w, h);
 	const ctx = canvas.getContext('2d', { willReadFrequently: true });
 	if (!ctx) throw new ImageUndecodableError('no 2d context for the page canvas');
+	// Paper first: a picture with a transparent background would otherwise turn black when its alpha is dropped.
+	ctx.fillStyle = '#ffffff';
+	ctx.fillRect(0, 0, w, h);
 	if (scale < 1) {
 		ctx.imageSmoothingEnabled = true;
 		ctx.imageSmoothingQuality = 'high';
@@ -97,29 +121,12 @@ function pageCanvas(
 	return { canvas, ctx };
 }
 
-const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
-
-/**
- * One decode per picture. The score routes each ask for the ink of the same File
- * (the reader, the clef and key probe, the poem route), and a HEIC costs seconds
- * to decode, so the fallback's ink is kept for as long as the File is. In memory
- * only, keyed by the File object, never written anywhere. Each caller gets a copy,
- * because a caller may transfer its buffer to a Worker and detach it.
- */
-const heifInk = new WeakMap<File, Promise<ArrayBuffer>>();
-
 /** The fallback for a picture the browser would not decode: HEIF only, else the original refusal. */
 async function heifToGreyscalePng(file: File, cause: unknown): Promise<ArrayBuffer> {
 	if (!isHeifImage(new Uint8Array(await file.slice(0, 12).arrayBuffer()))) {
 		throw new ImageUndecodableError(messageOf(cause));
 	}
-	let ink = heifInk.get(file);
-	if (!ink) {
-		ink = decodeHeifToGreyscalePng(file);
-		heifInk.set(file, ink);
-		ink.catch(() => heifInk.delete(file));
-	}
-	return (await ink).slice(0);
+	return decodeHeifToGreyscalePng(file);
 }
 
 async function decodeHeifToGreyscalePng(file: File): Promise<ArrayBuffer> {
@@ -166,7 +173,7 @@ export async function greyscaleCanvasToPng(
 
 /**
  * A PHOTOGRAPH's ink: flattened to grey as `greyscaleCanvasToPng` does, then
- * set upright from its staff lines (lane 176, `page-orientation.ts`) before it
+ * set upright from its staff lines (`page-orientation.ts`) before it
  * is encoded. A phone held flat over a book writes the wrong orientation, or
  * none, and the reader cannot read a page lying on its side, or upside down.
  * Only whole quarter turns are made: levelling a small tilt as well lost 9 of
@@ -176,17 +183,33 @@ export async function greyscaleCanvasToPng(
  * The turn is part of the ink, so every caller of `toGreyscalePng` (the read,
  * the band strip cut from the stored scan, the poem route) sees the same turned
  * page, and the page is only ever turned from its own pixels: the same photo
- * turns the same way every time. PDFs are not turned: a PDF page carries its
- * own rotation, which pdf.js applies.
+ * turns the same way every time. A PDF page that is a picture and nothing else
+ * is turned too (`page-pdf.ts`), after pdf.js has applied the page's own
+ * rotation. `isMusic`: a page of which it is false is left as it came.
  */
 async function uprightGreyscalePng(
 	canvas: OffscreenCanvas,
-	ctx: OffscreenCanvasRenderingContext2D
+	ctx: OffscreenCanvasRenderingContext2D,
+	isMusic: (page: PageOrientation) => boolean = () => true
 ): Promise<ArrayBuffer> {
-	const image = flattenToGrey(canvas, ctx);
-	const turn = detectPageOrientation(image.data, canvas.width, canvas.height);
-	if (turn.quarterTurns === 0) return encodePng(canvas);
-	return encodePng(turned(canvas, turn.quarterTurns));
+	return encodePng(uprightSheet(canvas, ctx, isMusic));
+}
+
+/** The canvas flattened to grey and set upright: the same canvas where the page already stands, a new one where it was turned, and then the old one is given back. */
+export function uprightSheet(canvas: OffscreenCanvas, ctx: OffscreenCanvasRenderingContext2D, isMusic: (page: PageOrientation) => boolean): OffscreenCanvas {
+	const turn = orientationOf(canvas, flattenToGrey(canvas, ctx));
+	return turn.quarterTurns === 0 || !isMusic(turn) ? canvas : turned(canvas, turn.quarterTurns);
+}
+
+/**
+ * Which way up the page is, judged at the size a photograph has. A PDF page is drawn larger, and its staff lines, averaged down from there,
+ * were too faint to count on a page that bends (IMG_6465 in a PDF: no staff found of the 9 found in the photograph).
+ */
+function orientationOf(canvas: OffscreenCanvas, image: ImageData): PageOrientation {
+	if (Math.max(canvas.width, canvas.height) <= INK_LONG_SIDE) return detectPageOrientation(image.data, canvas.width, canvas.height);
+	const small = pageCanvas(canvas, canvas.width, canvas.height);
+	const { width, height } = small.canvas;
+	return detectPageOrientation(small.ctx.getImageData(0, 0, width, height).data, width, height);
 }
 
 /**
@@ -220,7 +243,7 @@ function flattenToGrey(canvas: OffscreenCanvas, ctx: OffscreenCanvasRenderingCon
 	return image;
 }
 
-async function encodePng(canvas: OffscreenCanvas): Promise<ArrayBuffer> {
+export async function encodePng(canvas: OffscreenCanvas): Promise<ArrayBuffer> {
 	const blob = await canvas.convertToBlob({ type: 'image/png' });
 	return blob.arrayBuffer();
 }

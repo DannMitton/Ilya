@@ -5,20 +5,13 @@
  *     PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm --filter @ilya/web exec playwright test --project=chromium grace-key-saved
  */
 import { test, expect, type Page } from '@playwright/test';
+import { openMelody, raiseCorrections } from './helpers';
 
 const DIR = '../../packages/score-parser/src/fixtures/';
 
 async function raise(page: Page, file: string, id: string) {
-	await page.goto('/');
-	await page.locator('input.hidden-input').setInputFiles(DIR + file);
-	await page.getByRole('tab', { name: 'MELODY' }).click();
-	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached', timeout: 30_000 });
-	await page.waitForTimeout(3_000);
-	const hit = page.locator(`.score-page [data-hit="${id}"]`).first();
-	await hit.scrollIntoViewIfNeeded();
-	await hit.click();
-	await page.locator('.loupe .loupe-body').waitFor();
-	await page.locator('#loupe-mode-corrections').click();
+	await openMelody(page, DIR + file);
+	await raiseCorrections(page, id);
 }
 async function reload(page: Page) {
 	await page.waitForTimeout(4_000); // the save is debounced

@@ -5,7 +5,7 @@
  * (`insights/comment-sources.ts`), and the Guide's Sources section
  * (`GuideSources.svelte`) read it, so no copy is typed by hand twice.
  *
- * EVERY VALUE HERE WAS READ, NEVER SUPPLIED. `record` names where. A field
+ * EVERY VALUE HERE WAS READ, NEVER SUPPLIED. A "Read from" comment names where, so no file path ships to a browser. A field
  * nobody read is `null` and prints nothing. The Insights works were read from
  * the extraction records (N.168, 2026-09-25); the others from the places the
  * app already cites them. Titles stay in English in both languages.
@@ -13,6 +13,8 @@
  * A work the app cites without enough to reference it (no title) is not here:
  * it is on `OWED`, so the registry test can tell a known gap from a new one.
  */
+import type { Run } from './italics';
+import type { Language } from '$lib/i18n';
 
 /** The Guide's three groups (ratified 2026-09-27 01:02). */
 export type SourceGroup = 'diction' | 'voice' | 'texts';
@@ -41,8 +43,6 @@ export interface Work {
 	url: string | null;
 	/** What the work does for Ilya: the Guide's Sources groups it by this. */
 	group: SourceGroup;
-	/** Where the imprint was read. */
-	record: string;
 }
 
 export const WORKS: Record<string, Work> = {
@@ -62,7 +62,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: null,
 		group: 'diction',
-		record: '`NOTICES.md:7-9` and `README.md:105`, which agree',
+		// Read from: `NOTICES.md` and `README.md`, which agree
 	},
 	yanushevskaya2015: {
 		key: 'yanushevskaya2015',
@@ -80,7 +80,7 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'Journal of the International Phonetic Association', volume: '45/2' },
 		url: null,
 		group: 'diction',
-		record: '`LearnContent.svelte`, Unit 1 sources (English `:2727`, French `:678`)',
+		// Read from: `LearnContent.svelte`, Unit 1 sources
 	},
 	montgomery2021: {
 		key: 'montgomery2021',
@@ -98,7 +98,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: null,
 		group: 'diction',
-		record: '`LearnContent.svelte:3476-3477` (French `:1447-1448`)',
+		// Read from: `LearnContent.svelte`
 	},
 	challis2006: {
 		key: 'challis2006',
@@ -116,7 +116,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: null,
 		group: 'diction',
-		record: '`LearnContent.svelte:3443-3444` (French `:1414`)',
+		// Read from: `LearnContent.svelte`
 	},
 	mitton2020: {
 		key: 'mitton2020',
@@ -134,7 +134,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: 'https://hdl.handle.net/1807/100864',
 		group: 'voice',
-		record: '`README.md:107`',
+		// Read from: `README.md`
 	},
 	pacheco2013: {
 		key: 'pacheco2013',
@@ -158,7 +158,7 @@ export const WORKS: Record<string, Work> = {
 		// Library/V-Z/Vieira_Pacheco_AJ (2013) - Angelica Catalanis Voice According to a Method of Statistical
 		// Analysis - JOS 069_05.pdf`, runs pp. 557 to 566, and p. 559, under "Tessitura", gives the method
 		// the footnote paraphrases. Insights no longer prints "CITATION NOT YET VERIFIED" beside it.
-		record: '`i18n.ts`, `insights.footnote.tessitura`; verified against the article, p. 559 (the desk, 2026-10-08)',
+		// Read from: `i18n.ts`, `insights.footnote.tessitura`; verified against the article, p. 559 (the desk, 2026-10-08)
 	},
 	richter2002: {
 		key: 'richter2002',
@@ -176,7 +176,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: null,
 		group: 'texts',
-		record: '`NOTICES.md:21-22`',
+		// Read from: `NOTICES.md`
 	},
 	miller2004: {
 		key: 'miller2004',
@@ -194,7 +194,7 @@ export const WORKS: Record<string, Work> = {
 		degree: null,
 		container: null,
 		url: null,
-		record: 'Insights Research/long-works-toc-screen_miller-2004_r1_2026-09-24.md, copyright page',
+		// Read from: Insights Research/long-works-toc-screen_miller-2004_r1_2026-09-24.md, copyright page
 	},
 	bozeman2025: {
 		key: 'bozeman2025',
@@ -214,7 +214,7 @@ export const WORKS: Record<string, Work> = {
 		degree: null,
 		container: null,
 		url: null,
-		record: 'Insights Research/_extraction/sources_bozeman-PVA2_batch-A.md',
+		// Read from: Insights Research/_extraction/sources_bozeman-PVA2_batch-A.md
 	},
 	reid1975: {
 		key: 'reid1975',
@@ -232,7 +232,7 @@ export const WORKS: Record<string, Work> = {
 		degree: null,
 		container: null,
 		url: null,
-		record: 'Insights Research/_synthesis/memo-fable-reid-1975-front_r1_2026-09-24.md',
+		// Read from: Insights Research/_synthesis/memo-fable-reid-1975-front_r1_2026-09-24.md
 	},
 	mckinney1994: {
 		key: 'mckinney1994',
@@ -250,7 +250,7 @@ export const WORKS: Record<string, Work> = {
 		degree: null,
 		container: null,
 		url: null,
-		record: 'Insights Research/_synthesis/memo-sonnet-mckinney-1994_r1_2026-09-23.md',
+		// Read from: Insights Research/_synthesis/memo-sonnet-mckinney-1994_r1_2026-09-23.md
 	},
 	bozeman2021: {
 		key: 'bozeman2021',
@@ -269,7 +269,7 @@ export const WORKS: Record<string, Work> = {
 		degree: null,
 		container: null,
 		url: null,
-		record: 'Insights Research/_synthesis/memo-sonnet-kvp2_r1_2026-09-25.md, line 3',
+		// Read from: Insights Research/_synthesis/memo-sonnet-kvp2_r1_2026-09-25.md, line 3
 	},
 	miller1986: {
 		key: 'miller1986',
@@ -288,7 +288,7 @@ export const WORKS: Record<string, Work> = {
 		degree: null,
 		container: null,
 		url: null,
-		record: 'Insights Research/long-works-toc-screen_r1_2026-09-23.md, §6; the imprint from the title and copyright pages, PDF pp. 1 to 8 (desk, 2026-09-30)',
+		// Read from: Insights Research/long-works-toc-screen_r1_2026-09-23.md, §6; the imprint from the title and copyright pages, PDF pp. 1 to 8 (desk, 2026-09-30)
 	},
 	boldrey1994: {
 		key: 'boldrey1994',
@@ -327,7 +327,7 @@ export const WORKS: Record<string, Work> = {
 		// The title, journal, volume, issue, and pages are Dann's ruling of 2026-11-13 16:05 and the OWED line of 2026-11-14 21:3x (`OPEN.md`, "RESONANCE PROFILE",
 		// PATH 1; "THE fRn AND Fn SENTENCE"). The first names and the DOI are from the ratified Guide essay's reference list (`draft-guide-fry-essay_r1_2026-09-30.md`
 		// line 20, "Checked 2026-09-30"); the DOI was not opened in this session.
-		record: '`docs/memory/OPEN.md`, "THE fRn AND Fn SENTENCE" (2026-11-14 21:26) for the citation; first names and DOI from `docs/sessions/draft-guide-fry-essay_r1_2026-09-30.md` line 20',
+		// Read from: `docs/memory/OPEN.md`, "THE fRn AND Fn SENTENCE" (2026-11-14 21:26) for the citation; first names and DOI from `docs/sessions/draft-guide-fry-essay_r1_2026-09-30.md` line 20
 	},
 	barreda2018: {
 		key: 'barreda2018',
@@ -345,9 +345,9 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'Journal of the Acoustical Society of America', volume: '144, no. 1', pages: '500\u2013520' },
 		url: 'https://doi.org/10.1121/1.5047742',
 		group: 'voice',
-		// Lane 162 (Dann 2026-12-16 04:35 UTC): the method behind the synthetic [ɪ], [ɨ], and [ʌ] (`voice/engine/synthesis.ts`). Read from the article in Dann's
+		// (Dann 2026-12-16 04:35 UTC): the method behind the synthetic [ɪ], [ɨ], and [ʌ] (`voice/engine/synthesis.ts`). Read from the article in Dann's
 		// library for `research-vowel-prediction_r2_2026-12-16.md`. The authors' first names read from the PDF, p. 1, by the desk (2026-12-16).
-		record: 'project files `voice-profile/research-vowel-prediction_r2_2026-12-16.md`, line 13 (article in Dann\u2019s library); first names from the PDF, p. 1 (desk, 2026-12-16)',
+		// Read from: project files `voice-profile/research-vowel-prediction_r2_2026-12-16.md`, line 13 (article in Dann\u2019s library); first names from the PDF, p. 1 (desk, 2026-12-16)
 	},
 	bozeman2013: {
 		key: 'bozeman2013',
@@ -367,7 +367,7 @@ export const WORKS: Record<string, Work> = {
 		degree: null,
 		container: null,
 		url: null,
-		record: '`docs/memory/OPEN.md`, "THE fRn AND Fn SENTENCE" (2026-11-14 21:26): the author\'s publications page, the Holy Cross library catalogue, and WorldCat read 2026-11-14 21:36 (first edition, print, Pendragon Press, Hillsdale, NY, 2013); Dann owns both editions (21:31)',
+		// Read from: `docs/memory/OPEN.md`, "THE fRn AND Fn SENTENCE" (2026-11-14 21:26): the author's publications page, the Holy Cross library catalogue, and WorldCat read 2026-11-14 21:36 (first edition, print, Pendragon Press, Hillsdale, NY, 2013); Dann owns both editions (21:31)
 	},
 	howell2025: {
 		key: 'howell2025',
@@ -386,9 +386,9 @@ export const WORKS: Record<string, Work> = {
 		degree: null,
 		container: null,
 		url: null,
-		record: 'Insights Research/_extraction/sources_howell-HS_batch-B.md; title page per `docs/sessions/citations-lane-120_r1_2026-12-09.md`, C',
+		// Read from: Insights Research/_extraction/sources_howell-HS_batch-B.md; title page per `docs/sessions/citations-lane-120_r1_2026-12-09.md`, C
 	},
-	// Lane 120 (INSIGHTS acoustic events): the works of the desk's citation file, `docs/sessions/citations-lane-120_r1_2026-12-09.md`, as given there.
+	// The works of the desk's citation file, `docs/sessions/citations-lane-120_r1_2026-12-09.md`, as given there.
 	// Bozeman 2017: the year and the volume are not printed in the PDF (its metadata says March-April 2016); the desk rules the year 2017 and the volume empty.
 	bozeman2017: {
 		key: 'bozeman2017',
@@ -406,7 +406,7 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'VoicePrints', volume: '', pages: '4\u20136' },
 		url: null,
 		group: 'voice',
-		record: 'Library, A-C/Bozeman_K (2017) - Studio Metaphors for Acoustic Pedagogy - VoicePrints.pdf (printed pp. 4 to 6); year and volume not printed (PDF metadata says March-April 2016)',
+		// Read from: Library, A-C/Bozeman_K (2017) - Studio Metaphors for Acoustic Pedagogy - VoicePrints.pdf (printed pp. 4 to 6); year and volume not printed (PDF metadata says March-April 2016)
 	},
 	bozeman2010: {
 		key: 'bozeman2010',
@@ -424,9 +424,9 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'Journal of Singing', volume: '66, no. 3', pages: '291\u2013297' },
 		url: null,
 		group: 'voice',
-		record: 'Library, A-C/Bozeman_K (2010), JOS 066_03.pdf, p. 291 footer: "Journal of Singing, January/February 2010, Volume 66, No. 3, pp. 291-297"',
+		// Read from: Library, A-C/Bozeman_K (2010), JOS 066_03.pdf, p. 291 footer: "Journal of Singing, January/February 2010, Volume 66, No. 3, pp. 291-297"
 	},
-	// Herbst 2020: cited by the ratified Guide essay "Why Ilya listens to your fry" (lane 132). Every value is from that essay's reference list
+	// Herbst 2020: cited by the ratified Guide essay "Why Ilya listens to your fry". Every value is from that essay's reference list
 	// (`docs/sessions/draft-guide-fry-essay_r1_2026-09-30.md`, Sources; its page check: "Herbst p. 178: PDF page 4 of an article starting p. 175. Checked 2026-09-30").
 	// The library PDF was not opened in this session (the desk to confirm).
 	herbst2020: {
@@ -445,7 +445,7 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'Journal of Singing', volume: '77, no. 2', pages: '175\u2013190' },
 		url: null,
 		group: 'voice',
-		record: '`docs/sessions/draft-guide-fry-essay_r1_2026-09-30.md`, Sources and Page checks (article read 2026-09-30)',
+		// Read from: `docs/sessions/draft-guide-fry-essay_r1_2026-09-30.md`, Sources and Page checks (article read 2026-09-30)
 	},
 	bozeman2022: {
 		key: 'bozeman2022',
@@ -463,7 +463,7 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'Journal of Singing', volume: '79, no. 2', pages: '181\u2013187' },
 		url: 'https://doi.org/10.53830/TXTB1962',
 		group: 'voice',
-		record: 'Library, A-C/Bozeman_K (2022), JOS 079_02 181-187.pdf, p. 181 footer',
+		// Read from: Library, A-C/Bozeman_K (2022), JOS 079_02 181-187.pdf, p. 181 footer
 	},
 	// Title and copyright pages not photographed: subtitle, place, publisher, and ISBN NOT READ.
 	miller1993: {
@@ -482,7 +482,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: null,
 		group: 'voice',
-		record: "Dann's photographs ~/Downloads/IMG_6118 to IMG_6152 (printed folios read); no PDF; title and copyright pages not photographed, so subtitle, place, publisher, and ISBN NOT READ",
+		// Read from: Dann's photographs ~/Downloads/IMG_6118 to IMG_6152 (printed folios read); no PDF; title and copyright pages not photographed, so subtitle, place, publisher, and ISBN NOT READ
 	},
 	miller2008: {
 		key: 'miller2008',
@@ -500,7 +500,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: null,
 		group: 'voice',
-		record: 'Library, M-O/Miller_D (2008) - Resonance in Singing.pdf, title and copyright pages',
+		// Read from: Library, M-O/Miller_D (2008) - Resonance in Singing.pdf, title and copyright pages
 	},
 	// Volume and issue from the file name (the desk to confirm).
 	joliveau2004: {
@@ -519,7 +519,7 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'Journal of the Acoustical Society of America', volume: '116, no. 4', pages: '2434\u20132439' },
 		url: 'https://doi.org/10.1121/1.1791717',
 		group: 'voice',
-		record: 'Library, J-L/Joliveau_E et al (2004), JASA 116_04 2434-2439.pdf; volume and issue from the file name (desk to confirm)',
+		// Read from: Library, J-L/Joliveau_E et al (2004), JASA 116_04 2434-2439.pdf; volume and issue from the file name (desk to confirm)
 	},
 	garnier2010: {
 		key: 'garnier2010',
@@ -537,7 +537,7 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'Journal of the Acoustical Society of America', volume: '127, no. 6', pages: '3771\u20133780' },
 		url: 'https://doi.org/10.1121/1.3419907',
 		group: 'voice',
-		record: 'Library, Insights Research/Garnier_M et al (2010), JASA 127_06 3771-3780.pdf',
+		// Read from: Library, Insights Research/Garnier_M et al (2010), JASA 127_06 3771-3780.pdf
 	},
 	henrich2011: {
 		key: 'henrich2011',
@@ -555,7 +555,7 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'Journal of the Acoustical Society of America', volume: '129, no. 2', pages: '1024\u20131035' },
 		url: 'https://doi.org/10.1121/1.3518766',
 		group: 'voice',
-		record: 'Library, G-I/Henrich_N et al (2011), JASA 129_02 1024-1035.pdf, first page',
+		// Read from: Library, G-I/Henrich_N et al (2011), JASA 129_02 1024-1035.pdf, first page
 	},
 	// The desk: "Maxfield, Lynn", no middle initial, as this article prints it.
 	maxfield2017: {
@@ -574,21 +574,9 @@ export const WORKS: Record<string, Work> = {
 		container: { title: 'Journal of Voice', volume: '31, no. 2', pages: '149\u2013156' },
 		url: 'https://doi.org/10.1016/j.jvoice.2016.04.010',
 		group: 'voice',
-		record: 'Library, Insights Research/Maxfield_L et al (2017), JOV 031_02 149-156.pdf: NIH author manuscript, "Published in final edited form as: J Voice. 2017 March; 31(2): 149-156."',
+		// Read from: Library, Insights Research/Maxfield_L et al (2017), JOV 031_02 149-156.pdf: NIH author manuscript, "Published in final edited form as: J Voice. 2017 March; 31(2): 149-156."
 	},
 };
-
-/**
- * A run of text; `title` sets in italics (a title, or a term of art such as
- * *whoop*); `sub` sets as a subscript, for the R1 of *f*<sub>R1</sub>.
- */
-export interface Run {
-	text: string;
-	title?: boolean;
-	sub?: boolean;
-	/** Lane 151: on screen, the run is a link that jumps to the observation with this event id (`insights/observation-jump.ts`). Print draws plain text. */
-	jump?: string;
-}
 
 /** The works of one group, alphabetical by author then year, as the Guide lists them. */
 export function worksIn(group: SourceGroup): string[] {
@@ -601,7 +589,7 @@ export function worksIn(group: SourceGroup): string[] {
  * A work's short author line in the reader's language: "Joliveau, Smith, and Wolfe" reads « Joliveau, Smith et Wolfe »
  * in French (walk 5, 2026-12-09: the English "and" printed inside French citations).
  */
-export function authorIn(author: string, language: 'en' | 'fr'): string {
+export function authorIn(author: string, language: Language): string {
 	return language === 'fr' ? author.replace(/,? and /g, ' et ') : author;
 }
 
@@ -612,22 +600,22 @@ export function authorIn(author: string, language: 'en' | 'fr'): string {
  */
 export const OWED: Record<string, string> = {
 	'Vennard 1967': 'GUIDE, "The vowel chart and its departure from Vennard" (lane 132; RATIFIED by Dann 2026-12-09 13:58): *Singing: The Mechanism and the Technic*, 1967, p. 137, given in the sentence; its full reference is not yet in Sources',
-	'Challis 1989': 'Learn, the survey of earlier guides (`LearnContent.svelte:2081`, French `:32`): "pioneering Rachmaninoff volume", no title',
-	'Piatak 1991': 'Learn `:2081`; the title *Russian Songs and Arias* is in Grayson\'s introduction as the Guide quotes it (`GuideContent.svelte:488`), with no year',
-	'Richter 1999': 'Learn `:2081`: "six-volume series (1999-2008)", no titles',
-	'Belov 2004': 'Learn `:2081`: "libretti", no title',
-	'Olin 2012': 'Learn `:2081`, no title',
-	'McMaster 2012': 'Learn `:2081`: "in Sheil, 2012", no title',
-	'Thomas 2010': 'Learn `:2081`: "in Karna, 2010", no title',
-	'Lindblom 1983': 'Learn `:3571-3572`: "economy of speech gestures", no title',
-	'Derwing 1980': 'Learn `:3639`: "Derwing and Priestly (1980, 76–87)", no title',
+	'Challis 1989': 'Learn, the survey of earlier guides (`LearnContent.svelte`): "pioneering Rachmaninoff volume", no title',
+	'Piatak 1991': 'Learn, the same survey; the title *Russian Songs and Arias* is in Grayson\'s introduction as the Guide quotes it (`GuideContent.svelte`), with no year',
+	'Richter 1999': 'Learn, the same survey: "six-volume series (1999-2008)", no titles',
+	'Belov 2004': 'Learn, the same survey: "libretti", no title',
+	'Olin 2012': 'Learn, the same survey, no title',
+	'McMaster 2012': 'Learn, the same survey: "in Sheil, 2012", no title',
+	'Thomas 2010': 'Learn, the same survey: "in Karna, 2010", no title',
+	'Lindblom 1983': 'Learn: "economy of speech gestures", no title',
+	'Derwing 1980': 'Learn: "Derwing and Priestly (1980, 76–87)", no title',
 	// Bolla's *A Conspectus of Russian Speech Sounds* is 1981 (the publisher's catalogue; `PRODUCT.md`). Learn read "1980" until the desk's amendment of 2026-11-13, which corrected it here and in Learn.
-	'Bolla 1981': 'Learn `:3382` (French `:1352`): "Bolla 1981, 8", no title; and the drawing credit, `capture.credit.plate` (RATIFIED by Dann 2026-11-13 11:35): "after Bolla (1981), plate {n}"',
+	'Bolla 1981': 'Learn: "Bolla 1981, 8", no title; and the drawing credit, `capture.credit.plate` (RATIFIED by Dann 2026-11-13 11:35): "after Bolla (1981), plate {n}"',
 	// Insights round 2's sources line (`i18n.ts`, `insights.r2.sourcesLine`, QUEUE row 66), as the accepted drawing cites them; no full reference is on file yet.
 	'Titze 2007': 'Insights `insights.r2.sourcesLine`: "Titze 2007, p. 200", no title',
 	'Titze 2012': 'Insights `insights.r2.sourcesLine`: "Titze 2012, p. 544", no title',
 	'Titze 2008': 'Insights `insights.r2.sourcesLine`: "after Titze 2008", no title',
-	// The stage note on ⟨и⟩ of -кий (`data/blurb-composer.json`, `velar-adjectival:и`, ratified 2026-11-11 22:53; rhyme lane 49, step 4): "Avanesov 1989, p. 660". No title, place, or publisher is on file in this tree; none is supplied here.
+	// The stage note on ⟨и⟩ of -кий (`data/blurb-composer.json`, `velar-adjectival:и`, ratified 2026-11-11 22:53; rhyme lane 49): "Avanesov 1989, p. 660". No title, place, or publisher is on file in this tree; none is supplied here.
 	'Avanesov 1989': 'The Inspector\'s stage note on ⟨и⟩ of -кий (`velar-adjectival:и`, `data/blurb-composer.json`): "Avanesov 1989, p. 660", no title',
 	'Popolo 2003': 'Insights `insights.r2.sourcesLine`: "Titze, Švec, and Popolo 2003", the vocal loading index (*JSLHR* 46(4), pp. 919-932, as `singing-measures.ts` cites it); not registered',
 };
@@ -637,7 +625,7 @@ export const OWED: Record<string, string> = {
  * print nothing. French follows the OQLF's « Notices bibliographiques par
  * types de documents » (`frenchReference`); English keeps its own style.
  */
-export function fullReference(workKey: string, language: 'en' | 'fr' = 'en'): Run[] {
+export function fullReference(workKey: string, language: Language = 'en'): Run[] {
 	if (language === 'fr') return frenchReference(workKey);
 	const w = WORKS[workKey];
 	const author = { text: `${w.authorFull.replace(/\.$/, '')}. ` };

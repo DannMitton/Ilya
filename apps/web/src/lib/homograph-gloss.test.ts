@@ -1,15 +1,15 @@
 /**
- * Lane 181 (2026-12-22): the printed gloss names the reading the stress names. A form whose dictionary
+ * The printed gloss names the reading the stress names. A form whose dictionary
  * gloss only points at its headword ("inflection of му́ка (múka)") took the headword's first entry, so
  * муки moved to му́ки still printed "flour, fine meal". Real dictionary, through `processText`.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getLemmaGloss, lemmaReading } from '@ilya/dictionary';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { resolveCardGloss } from './gloss-resolve';
 import { processText } from './pipeline';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
-beforeAll(() => void loadRealDictionary(), 120000);
+beforeAll(() => void loadWholeDictionary(), 120000);
 
 /** The one word's stress and gloss after the singer sets its stress. */
 const chosen = (word: string, stressIndex: number, language: 'en' | 'fr') => {

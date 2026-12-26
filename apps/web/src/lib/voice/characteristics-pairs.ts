@@ -1,5 +1,5 @@
 /**
- * THE INVERTED-PAIR TESTS (N.203 lane 61, Step 1). They were two `$derived` values in `CalibrationWizard.svelte`; the pickers moved to
+ * THE INVERTED-PAIR TESTS. They were two `$derived` values in `CalibrationWizard.svelte`; the pickers moved to
  * "Describe your voice", and the test moved with them, as a function. Gentle consistency notes (amber, never a block): an inverted pair is
  * almost certainly a typo, but the station is not a gate and the analysis copes, so the note only names what it sees. Enharmonic-aware
  * through `pitchToMidi`.

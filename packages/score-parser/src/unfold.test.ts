@@ -15,12 +15,12 @@ function seq(r: UnfoldResult): string {
 
 // Compact marker builders.
 const plain = (): MeasureRepeatMarkers => ({});
-const start = (): MeasureRepeatMarkers => ({ startRepeat: true });
-const end = (times?: number): MeasureRepeatMarkers => ({ endRepeat: true, ...(times ? { times } : {}) });
+const start = (): MeasureRepeatMarkers => ({ repeatStart: true });
+const end = (repeatTimes?: number): MeasureRepeatMarkers => ({ repeatEnd: true, ...(repeatTimes ? { repeatTimes } : {}) });
 /** A measure inside an ending, sounding on `passes`. */
-const e = (passes: number[], opts?: { endRepeat?: boolean }): MeasureRepeatMarkers => ({
+const e = (passes: number[], opts?: { repeatEnd?: boolean }): MeasureRepeatMarkers => ({
 	endingPasses: passes,
-	...(opts?.endRepeat ? { endRepeat: true } : {})
+	...(opts?.repeatEnd ? { repeatEnd: true } : {})
 });
 
 describe('unfold: no repeats', () => {
@@ -53,11 +53,11 @@ describe('unfold: simple repeats', () => {
 
 describe('unfold: voltas', () => {
 	it('a two-ending volta plays the first ending on pass 1 and the second on pass 2', () => {
-		const m = [plain(), start(), plain(), e([1]), e([1], { endRepeat: true }), e([2]), e([2])];
+		const m = [plain(), start(), plain(), e([1]), e([1], { repeatEnd: true }), e([2]), e([2])];
 		expect(seq(unfold(m))).toBe('0.1 1.1 2.1 3.1 4.1 1.2 2.2 5.2 6.2');
 	});
 	it('one-bar first and second endings (same measure opens and closes the ending)', () => {
-		const m = [start(), plain(), e([1], { endRepeat: true }), e([2])];
+		const m = [start(), plain(), e([1], { repeatEnd: true }), e([2])];
 		expect(seq(unfold(m))).toBe('0.1 1.1 2.1 0.2 1.2 3.2');
 	});
 	it('a three-ending volta plays each ending on its own pass', () => {
@@ -65,16 +65,16 @@ describe('unfold: voltas', () => {
 			start(),
 			plain(),
 			e([1]),
-			e([1], { endRepeat: true }),
+			e([1], { repeatEnd: true }),
 			e([2]),
-			e([2], { endRepeat: true }),
+			e([2], { repeatEnd: true }),
 			e([3]),
 			e([3])
 		];
 		expect(seq(unfold(m))).toBe('0.1 1.1 2.1 3.1 0.2 1.2 4.2 5.2 0.3 1.3 6.3 7.3');
 	});
 	it('an ending shared across two passes plays on both, then a distinct third ending', () => {
-		const m = [start(), e([1, 2]), e([1, 2], { endRepeat: true }), e([3]), e([3])];
+		const m = [start(), e([1, 2]), e([1, 2], { repeatEnd: true }), e([3]), e([3])];
 		expect(seq(unfold(m))).toBe('0.1 1.1 2.1 0.2 1.2 2.2 0.3 3.3 4.3');
 	});
 });
@@ -84,7 +84,7 @@ describe('unfold: flags (fall back to as-written, never guess)', () => {
 		expect(seq(unfold([start(), start(), end(), end()]))).toBe('FLAG:nested-repeat');
 	});
 	it('flags endings spread across more than one repeat span', () => {
-		const m = [start(), e([1]), e([1], { endRepeat: true }), e([2]), e([2]), start(), end()];
+		const m = [start(), e([1]), e([1], { repeatEnd: true }), e([2]), e([2]), start(), end()];
 		expect(seq(unfold(m))).toBe('FLAG:volta-multi-span');
 	});
 	it('flags endings with no repeat barline as ambiguous', () => {
@@ -106,7 +106,7 @@ describe('markersFromMeasures', () => {
 			{ repeatEnd: true, repeatTimes: 3 }
 		];
 		const markers = markersFromMeasures(measures);
-		expect(markers).toEqual([{}, { startRepeat: true }, { endRepeat: true, times: 3 }]);
+		expect(markers).toEqual([{}, { repeatStart: true }, { repeatEnd: true, repeatTimes: 3 }]);
 		const r = unfold(markers);
 		expect(r.ok && r.order.map((o) => `${o.source}.${o.pass}`).join(' ')).toBe(
 			'0.1 1.1 2.1 1.2 2.2 1.3 2.3'
@@ -119,8 +119,8 @@ describe('markersFromMeasures', () => {
 			{ ending: { passes: [2] } }
 		];
 		expect(markersFromMeasures(measures)).toEqual([
-			{ startRepeat: true },
-			{ endRepeat: true, endingPasses: [1] },
+			{ repeatStart: true },
+			{ repeatEnd: true, endingPasses: [1] },
 			{ endingPasses: [2] }
 		]);
 	});
@@ -166,7 +166,7 @@ describe('unfold: jumps (increment 2)', () => {
 
 describe('unfold: jump flags (fall back to as-written, never guess)', () => {
 	it('flags a printed jump mark with no <sound> as ambiguous', () => {
-		const r = unfold([plain(), { jumpMarkWithoutSound: true }]);
+		const r = unfold([plain(), { markWithoutSound: true }]);
 		expect(r.ok).toBe(false);
 		if (!r.ok) {
 			expect(r.flag.code).toBe('jump-mark-without-sound');
@@ -175,7 +175,7 @@ describe('unfold: jump flags (fall back to as-written, never guess)', () => {
 		}
 	});
 	it('flags voltas combined with a jump as unsupported', () => {
-		const m = [start(), e([1]), e([1], { endRepeat: true }), e([2]), dc()];
+		const m = [start(), e([1]), e([1], { repeatEnd: true }), e([2]), dc()];
 		expect(seq(unfold(m))).toBe('FLAG:volta-with-jump');
 	});
 	it('flags more than one jump as unsupported', () => {
@@ -192,12 +192,12 @@ describe('unfold: jump flags (fall back to as-written, never guess)', () => {
 		if (!r.ok) expect(r.flag.code).toBe('jump-target-missing');
 	});
 	it('flags a jump control sharing a barline with a repeat as ambiguous', () => {
-		const r = unfold([plain(), { daCapo: true, endRepeat: true }]);
+		const r = unfold([plain(), { daCapo: true, repeatEnd: true }]);
 		expect(r.ok).toBe(false);
 		if (!r.ok) expect(r.flag.code).toBe('jump-repeat-collision');
 	});
 	it('flags after-jump as unsupported', () => {
-		const m = [start(), { endRepeat: true, afterJump: true }, fine(), dc()];
+		const m = [start(), { repeatEnd: true, repeatAfterJump: true }, fine(), dc()];
 		expect(seq(unfold(m))).toBe('FLAG:after-jump-unsupported');
 	});
 	it('flags time-only as unsupported', () => {
@@ -245,8 +245,8 @@ describe('markersFromMeasures: jump fields', () => {
 			{ jump: { markWithoutSound: true } }
 		];
 		expect(markersFromMeasures(measures)).toEqual([
-			{ endRepeat: true, afterJump: true },
-			{ jumpMarkWithoutSound: true }
+			{ repeatEnd: true, repeatAfterJump: true },
+			{ markWithoutSound: true }
 		]);
 	});
 });

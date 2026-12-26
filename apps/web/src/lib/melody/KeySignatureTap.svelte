@@ -15,13 +15,14 @@
 	 * while the ruler is open. NOTHING PRINTS (`CONTRACT.md` §8).
 	 */
 	import { t, type Language } from '$lib/i18n';
-	import { watchLayout } from '$lib/score/layout-watch';
+	import { COARSE_POINTER, TAP_FLOOR_PX } from '$lib/input-modality';
+	import { portal } from '$lib/portal';
+	import { followPage } from '$lib/score/follow-page.svelte';
 	import type { TranspositionRulerState } from './transposition-ruler-state.svelte';
 
 	let { keyRuler, language, pages }: { keyRuler: TranspositionRulerState; language: Language; pages: readonly string[] | null } = $props();
 
 	let hit = $state<{ left: number; top: number; width: number; height: number } | null>(null);
-	let frame = 0;
 	const MIN_WIDTH = 16;
 
 	function measure(): void {
@@ -47,34 +48,13 @@
 		const spare = Math.max(0, MIN_WIDTH - (right - left)) / 2;
 		const lo = Math.max(left - spare, clef.left + clef.width / 2 + 3);
 		const hi = Math.min(right + spare, ...after.map(({ r, meter }) => (meter ? r.left + r.width / 2 - 3 : r.left)));
-		const height = Math.max(clef.height + 8, window.matchMedia('(pointer: coarse)').matches ? 44 : 24);
+		const height = Math.max(clef.height + 8, window.matchMedia(COARSE_POINTER).matches ? TAP_FLOOR_PX : 24);
 		hit = { left: lo, top: clef.top + clef.height / 2 - height / 2, width: hi - lo, height };
 	}
-	function schedule(): void {
-		if (!frame) frame = requestAnimationFrame(() => ((frame = 0), measure()));
-	}
-
-	$effect(() => {
-		const unwatch = watchLayout(schedule);
-		return () => {
-			unwatch();
-			if (frame) cancelAnimationFrame(frame);
-			frame = 0;
-		};
-	});
-	// The pages were redrawn, or the ruler came or went: read the signature again.
-	$effect(() => {
+	followPage(measure, () => {
 		void pages;
-		void keyRuler.open;
-		const id = setTimeout(measure, 0);
-		return () => clearTimeout(id);
+		void keyRuler.open; // the ruler came or went
 	});
-
-	/** On the body, out of every stacking context the page's layout makes. */
-	function portal(node: HTMLElement) {
-		document.body.appendChild(node);
-		return { destroy: () => node.remove() };
-	}
 </script>
 
 {#if hit && keyRuler.printed && !keyRuler.open}
@@ -90,7 +70,7 @@
 		border: 0;
 		background: transparent;
 		cursor: pointer;
-		border-radius: 8px;
+		border-radius: 6px;
 	}
 
 	.key-hit:focus-visible {

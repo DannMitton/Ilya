@@ -4,7 +4,7 @@
  * language in it, and a file that stays well formed.
  */
 import { describe, expect, it } from 'vitest';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { parseXml } from '@ilya/score-parser/src/mini-xml.test-support';
 import { decodeBars, encodeBars, markUnreadBars, mergeRanges, readUnreadBars, UNREAD_FIELD } from './unread-bars';
 
 describe('mergeRanges', () => {

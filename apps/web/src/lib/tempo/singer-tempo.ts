@@ -36,6 +36,15 @@ export function tempoSource(r: Pick<TempoResolution, 'provenance'>): TempoSource
 }
 
 /**
+ * The figure for a tempo: a band where the score prints a word or nothing, since neither names one speed ("Andante" is no
+ * metronome mark), and one number where the score prints one or the singer chose one.
+ */
+export function tempoFigure(r: Pick<TempoResolution, 'provenance' | 'range' | 'bpm'>): string {
+	const banded = (r.provenance === 'estimated' || r.provenance === 'inferred') && r.range;
+	return banded ? `${Math.round(banded[0])}–${Math.round(banded[1])}` : String(Math.round(r.bpm));
+}
+
+/**
  * The label of the reset button: it names what `tempoUi.choose(null)` restores. `r` is the resolution
  * with no singer's choice (`tempoUi.withoutChoice`): the printed tempo when the score prints one, else
  * Ilya's estimate.

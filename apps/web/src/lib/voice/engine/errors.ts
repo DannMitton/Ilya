@@ -21,6 +21,3 @@ export type CaptureError =
 	| { code: 'CANCELLED'; message: string };
 
 export type CaptureErrorCode = CaptureError['code'];
-
-/** The failures of the microphone itself: nothing live is left to listen with, so they end a take and release the microphone. */
-export const MIC_FAILURES: readonly string[] = ['MIC_PERMISSION_DENIED', 'MIC_NOT_FOUND', 'NO_AUDIO_INPUT'];

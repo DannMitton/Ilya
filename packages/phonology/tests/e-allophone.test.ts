@@ -152,3 +152,12 @@ describe('[e] allophone rule (Grayson Ch. 3 §4, pp. 106–107)', () => {
   });
 
 });
+
+describe('a dictionary phrase', () => {
+  it('the я of оркестровая hears the я of яма past the space', () => {
+    const { transcriptionLog } = GraysonEngine.transcribe('оркестровая яма', 6);
+    const ya = transcriptionLog.find((e) => e.position === 10)!;
+    expect(ya.char).toBe('я');
+    expect(ya.features.interpalatal).toBe(true);
+  });
+});

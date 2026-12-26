@@ -4,23 +4,23 @@
  * `count-in.ts` fails a test.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createCaptureRitual, errorCueKey, type CaptureRitual, type TakeSample } from './capture-ritual.svelte';
+import { createCaptureRitual, errorCueKey, type CaptureRitual } from './capture-ritual.svelte';
 import { takeDots } from './take-line';
 import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './engine/session';
 import type { CaptureError } from './engine/errors';
 import type { CalibratedFormant, Vowel } from './engine/types';
 
-const BREATHE = 2000, SING = 4000, SHAPE = 2000, REST = 2000, SWEEP = 3000, LANDING = 1400;
+const BREATHE = 2000, SING = 4000, SHAPE = 2000, SWEEP = 3000, LANDING = 1400;
 const FRY_AT = BREATHE + SING + SHAPE; // 8000: the session starts here
 
 const formant = (reading: CalibratedFormant['reading'] = 'captured', f1 = 296): CalibratedFormant =>
 	({ f1, f2: 1705, confidence: reading === 'provisional' ? 'low' : 'high', f2Quality: 'clear', reading, source: 'measured-user' }) as CalibratedFormant;
 
 class FakeSession implements CaptureSession {
-	starts: Array<{ vowel: Vowel; voiceType: string | undefined; handlers: CaptureHandlers }> = [];
+	starts: Array<{ vowel: Vowel; handlers: CaptureHandlers }> = [];
 	cancels = 0;
-	start(vowel: Vowel, voiceType: string | undefined, handlers: CaptureHandlers) {
-		this.starts.push({ vowel, voiceType, handlers });
+	start(vowel: Vowel, handlers: CaptureHandlers) {
+		this.starts.push({ vowel, handlers });
 	}
 	startReadiness(_h: ReadinessHandlers) {}
 	openVisit() {}
@@ -43,59 +43,33 @@ interface Rig {
 	ritual: CaptureRitual;
 	session: FakeSession;
 	captured: Array<[Vowel, CalibratedFormant]>;
-	rolledBack: Array<[Vowel, readonly TakeSample[]]>;
-	/** The samples of each take that was stored. */
-	kept: Array<readonly TakeSample[]>;
+	rolledBack: Array<[Vowel, CalibratedFormant]>;
 	failed: Array<[Vowel, CaptureError]>;
-	previous: Partial<Record<Vowel, CalibratedFormant>>;
 	reduced: { on: boolean };
 }
-function rig(opts: { ticks?: boolean; voiceType?: string; primeFirst?: () => boolean } = {}): Rig {
+function rig(opts: { ticks?: boolean; primeFirst?: () => boolean } = {}): Rig {
 	const session = new FakeSession();
 	const captured: Rig['captured'] = [];
 	const rolledBack: Rig['rolledBack'] = [];
-	const kept: Rig['kept'] = [];
 	const failed: Rig['failed'] = [];
-	const previous: Rig['previous'] = {};
 	const reduced = { on: false };
 	const ritual = createCaptureRitual({
 		session,
-		voiceType: () => opts.voiceType ?? 'bass',
-		previous: (v) => previous[v],
 		reducedMotion: () => reduced.on,
 		ticks: opts.ticks ?? false,
 		primeFirst: opts.primeFirst,
-		onCaptured: (v, f, samples) => {
-			captured.push([v, f]);
-			kept.push(samples);
-		},
-		onRolledBack: (v, samples) => rolledBack.push([v, samples]),
+		onCaptured: (v, f) => captured.push([v, f]),
+		onRolledBack: (v, f) => rolledBack.push([v, f]),
 		onFailed: (v, e) => failed.push([v, e])
 	});
-	return { ritual, session, captured, rolledBack, kept, failed, previous, reduced };
+	return { ritual, session, captured, rolledBack, failed, reduced };
 }
-/** Runs a take to the sweep of its first fry sample: begin, count in, fry, stable fry. */
-function toFirstSweep(r: Rig, v: Vowel = 'i') {
+/** Runs a take to the sweep: begin, count in, fry, stable fry. */
+function toSweep(r: Rig, v: Vowel = 'i') {
 	r.ritual.begin(v);
 	vi.advanceTimersByTime(FRY_AT);
 	r.session.last.onStableFry();
 }
-/** From a sweep: the sample ends with this reading. If the take goes on, runs the silence and brings the next sample to its sweep. */
-function endWith(r: Rig, f: CalibratedFormant) {
-	vi.advanceTimersByTime(SWEEP);
-	r.session.last.onComplete(f);
-	if (r.ritual.phase !== 'rest') return;
-	vi.advanceTimersByTime(REST);
-	r.session.last.onStableFry();
-}
-/** Runs a take to the sweep of its third and last sample, the first two clear. */
-function toSweep(r: Rig, v: Vowel = 'i', f1 = 296) {
-	toFirstSweep(r, v);
-	endWith(r, formant('captured', f1));
-	endWith(r, formant('captured', f1));
-}
-/** The one reading a take of clear samples stores. */
-const stored = (f1 = 296, samples = 3) => ({ ...formant('captured', f1), samples });
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -166,6 +140,17 @@ describe('the count-in and the fry', () => {
 		expect(r.ritual.take!.within).toBe(1);
 	});
 
+	it('finishes a take whose session completes without saying the fry was stable (N.204 unit j, D7)', () => {
+		const r = rig();
+		r.ritual.begin('i');
+		vi.advanceTimersByTime(FRY_AT);
+		r.session.last.onComplete(formant());
+		vi.advanceTimersByTime(3000);
+		expect(r.captured).toHaveLength(1);
+		vi.advanceTimersByTime(5000);
+		expect(r.ritual.phase).toBe('idle');
+	});
+
 	it('does not rewrite the take line while it holds: the same object stands through the whole wait for steady fry (follow-up fix 8)', () => {
 		const r = rig();
 		r.ritual.begin('i');
@@ -178,13 +163,6 @@ describe('the count-in and the fry', () => {
 
 	it('is idle with no take line when nothing runs', () => {
 		expect(rig().ritual.take).toBeNull();
-	});
-
-	it('reads the voice type when the session starts, not before', () => {
-		const r = rig({ voiceType: 'soprano' });
-		r.ritual.begin('i');
-		vi.advanceTimersByTime(FRY_AT);
-		expect(r.session.starts[0].voiceType).toBe('soprano');
 	});
 
 	it('ignores a tap on any vowel, the same or another, while a take is in progress', () => {
@@ -224,7 +202,7 @@ describe('the sweep and the reading', () => {
 		expect(r.captured).toHaveLength(0); // the clock has not run out
 		expect(r.ritual.phase).toBe('sweep');
 		vi.advanceTimersByTime(SWEEP - 1000);
-		expect(r.captured).toEqual([['i', stored()]]);
+		expect(r.captured).toEqual([['i', formant()]]);
 		expect([r.ritual.phase, r.ritual.vowel, r.ritual.cue]).toEqual(['landing', 'i', { key: 'pacifier.captured', vowel: 'i' }]);
 	});
 
@@ -273,156 +251,35 @@ describe('the sweep and the reading', () => {
 	});
 });
 
-describe('three fry samples a take (Dann 2026-12-16 05:07, 2026-12-25 04:37 UTC)', () => {
-	it('goes from one sample to the next through 2 s of silence, asks the session anew each time, and lands only after the third', () => {
+describe('which takes are stored', () => {
+	it('reports an unclear take and stores nothing (lane 162: "Try once more")', () => {
 		const r = rig();
-		toFirstSweep(r);
-		for (const [part, n] of [['rest2', 2], ['rest3', 3]] as const) {
-			vi.advanceTimersByTime(SWEEP);
-			r.session.last.onComplete(formant());
-			expect([r.ritual.phase, r.ritual.vowel, r.ritual.cue]).toEqual(['rest', 'i', { key: 'capture.cue.rest', vowel: 'i' }]);
-			expect(r.ritual.take).toEqual({ part, within: 0, holding: false });
-			expect(r.captured).toHaveLength(0);
-			vi.advanceTimersByTime(REST / 2);
-			expect(r.ritual.take!.within).toBeCloseTo(0.5, 1);
-			vi.advanceTimersByTime(REST / 2 - 1);
-			expect(r.session.starts).toHaveLength(n - 1); // nothing listens in the silence
-			vi.advanceTimersByTime(1);
-			expect(r.session.starts).toHaveLength(n);
-			expect(r.session.starts[n - 1].vowel).toBe('i');
-			expect([r.ritual.phase, r.ritual.cue.key, r.ritual.take!.part]).toEqual(['listening', 'capture.cue.again', `fry${n}`]);
-			r.session.last.onStableFry();
-			expect(r.ritual.take).toEqual({ part: `fry${n}`, within: 0.25, holding: false });
-		}
+		toSweep(r);
 		vi.advanceTimersByTime(SWEEP);
-		r.session.last.onComplete(formant());
-		expect(r.ritual.phase).toBe('landing');
-		expect(r.captured).toEqual([['i', stored()]]);
-		vi.advanceTimersByTime(30_000);
-		expect(r.session.starts).toHaveLength(3);
-	});
-
-	it('stores the middle value, so one sample that goes astray does not move it', () => {
-		const r = rig();
-		toFirstSweep(r);
-		for (const f1 of [300, 360, 296]) endWith(r, formant('captured', f1));
-		expect(r.captured).toEqual([['i', stored(300)]]);
-		expect(r.kept[0].map((s) => 'used' in s && s.used)).toEqual([true, true, true]);
-	});
-
-	it.each([0, 1, 2])('forgives one unclear sample, wherever it falls (%i), and leaves it out', (at) => {
-		const r = rig();
-		toFirstSweep(r);
-		for (let k = 0; k < 3; k++) endWith(r, k === at ? formant('provisional', 500) : formant('captured', 300));
-		expect(r.captured).toEqual([['i', stored(300, 2)]]);
-		expect(r.kept[0].map((s) => 'used' in s && s.used)).toEqual([0, 1, 2].map((k) => k !== at));
-	});
-
-	it('forgives a second or third fry that never came', () => {
-		const r = rig();
-		toFirstSweep(r);
-		vi.advanceTimersByTime(SWEEP);
-		r.session.last.onComplete(formant());
-		vi.advanceTimersByTime(REST + 10_000);
-		r.session.last.onError({ code: 'EXTRACTION_FAILED', message: 'no fry' });
-		expect(r.ritual.phase).toBe('rest');
-		expect(r.failed).toHaveLength(0);
-		vi.advanceTimersByTime(REST);
-		r.session.last.onStableFry();
-		endWith(r, formant());
-		expect(r.captured).toEqual([['i', stored(296, 2)]]);
-		expect('error' in r.kept[0][1]).toBe(true);
-	});
-
-	it('ends at the second miss, since two clear samples are out of reach', () => {
-		const r = rig();
-		toFirstSweep(r);
-		endWith(r, formant('provisional'));
-		endWith(r, formant('provisional'));
-		expect(r.session.starts).toHaveLength(2);
-		expect([r.ritual.phase, r.ritual.cue]).toEqual(['landing', { key: 'capture.unclear', vowel: 'i' }]);
+		const worse = formant('provisional', 310);
+		r.session.last.onComplete(worse);
+		expect(r.rolledBack).toEqual([['i', worse]]);
 		expect(r.captured).toHaveLength(0);
-	});
-
-	it('does not store two clear samples that disagree: nothing says which is the vowel', () => {
-		const r = rig();
-		toFirstSweep(r);
-		for (const f of [formant('captured', 280), formant('provisional'), formant('captured', 340)]) endWith(r, f);
-		expect(r.captured).toHaveLength(0);
-		expect(r.ritual.cue.key).toBe('capture.unclear');
-		expect(r.rolledBack[0][1].some((s) => 'used' in s && s.used)).toBe(false); // no stored reading rests on any of them
-	});
-
-	it('ends the whole take when the microphone fails at a later sample, with that message', () => {
-		const r = rig();
-		toFirstSweep(r);
-		endWith(r, formant());
-		r.session.last.onError({ code: 'NO_AUDIO_INPUT', message: 'm' });
-		expect([r.ritual.phase, r.ritual.cue.key]).toEqual(['idle', 'pacifier.error.noAudio']);
-		expect(r.failed).toHaveLength(1);
-		vi.advanceTimersByTime(30_000);
-		expect(r.session.starts).toHaveLength(2);
-	});
-
-	it('Stop in the silence ends the take, sets aside the samples already in, and starts nothing more', () => {
-		const r = rig();
-		toFirstSweep(r);
-		vi.advanceTimersByTime(SWEEP);
-		r.session.last.onComplete(formant());
-		expect(r.ritual.cancellable).toBe(true);
-		expect(r.ritual.cancel()).toBe(true);
-		expect(r.session.cancels).toBe(0); // the session had finished its sample
-		vi.advanceTimersByTime(30_000);
-		expect(r.session.starts).toHaveLength(1);
-		expect([r.captured.length, r.rolledBack.length, r.failed.length]).toEqual([0, 0, 1]);
-		toFirstSweep(r); // the next take begins with nothing carried over
-		for (const f1 of [310, 312, 314]) endWith(r, formant('captured', f1));
-		expect(r.captured).toEqual([['i', stored(312)]]);
-	});
-
-	it('drops a late callback from an earlier sample of the same take', () => {
-		const r = rig();
-		toFirstSweep(r);
-		const first = r.session.last;
-		endWith(r, formant());
-		first.onComplete(formant('captured', 999));
-		first.onError({ code: 'EXTRACTION_FAILED', message: 'late' });
-		expect(r.ritual.phase).toBe('sweep');
-		endWith(r, formant());
-		endWith(r, formant());
-		expect(r.captured).toEqual([['i', stored()]]);
-	});
-});
-
-describe('what is stored, whatever was there before', () => {
-	const threeOf = (r: Rig, f: CalibratedFormant) => {
-		toFirstSweep(r);
-		while (r.ritual.phase === 'sweep') endWith(r, f);
-	};
-	it('never stores an unclear take (lane 162, Dann 2026-12-16 05:05 UTC): "Try once more"', () => {
-		for (const previous of [undefined, formant('captured', 296), formant('provisional'), formant('estimated')]) {
-			const r = rig();
-			if (previous) r.previous.i = previous;
-			threeOf(r, formant('provisional', 310));
-			expect(r.captured).toHaveLength(0);
-			expect(r.rolledBack).toEqual([['i', [1, 2].map(() => ({ at: expect.any(Date), formant: formant('provisional', 310), used: false }))]]);
-			expect(r.ritual.cue).toEqual({ key: 'capture.unclear', vowel: 'i' });
-		}
+		expect(r.ritual.cue).toEqual({ key: 'capture.unclear', vowel: 'i' });
 	});
 
 	it('never stores a take outside any adult voice, and says so (lane 162)', () => {
 		const r = rig();
-		threeOf(r, formant('captured', 1400));
+		toSweep(r);
+		vi.advanceTimersByTime(SWEEP);
+		const take = formant('captured', 1400);
+		r.session.last.onComplete(take);
 		expect(r.captured).toHaveLength(0);
-		expect(r.rolledBack).toHaveLength(1);
+		expect(r.rolledBack).toEqual([['i', take]]);
 		expect(r.ritual.cue).toEqual({ key: 'capture.outsideAdult', vowel: 'i' });
 	});
 
-	it('a clear re-take is a whole new set: the earlier reading takes no part in it', () => {
+	it('stores a clear take', () => {
 		const r = rig();
-		r.previous.i = formant('captured', 250);
-		threeOf(r, formant('captured', 300));
-		expect(r.captured).toEqual([['i', stored(300)]]);
+		toSweep(r);
+		vi.advanceTimersByTime(SWEEP);
+		r.session.last.onComplete(formant('captured', 300));
+		expect(r.captured).toHaveLength(1);
 		expect(r.rolledBack).toHaveLength(0);
 	});
 });
@@ -514,8 +371,9 @@ describe('each take has an id: a late callback from an earlier take is dropped',
 		expect(r.captured).toHaveLength(0);
 		expect(r.failed).toHaveLength(1); // only take 1's own cancel
 		r.session.last.onStableFry();
-		for (let k = 0; k < 3; k++) endWith(r, formant('captured', 381));
-		expect(r.captured).toEqual([['e', stored(381)]]);
+		vi.advanceTimersByTime(SWEEP);
+		r.session.last.onComplete(formant('captured', 381));
+		expect(r.captured).toEqual([['e', formant('captured', 381)]]);
 	});
 });
 
@@ -540,28 +398,15 @@ describe('errors', () => {
 		expect(r.failed).toHaveLength(1);
 		expect(r.ritual.begin('a')).toBe(true); // a way back in
 	});
-	const ENDS = CODES.filter(([e]) => e.code !== 'SAMPLE_TOO_SHORT' && e.code !== 'EXTRACTION_FAILED');
-	it.each(ENDS)('%j in the first sweep ends it too, and the clock does not deliver afterwards', (error) => {
+	it.each(CODES)('%j in the sweep ends it too, and the clock does not deliver afterwards', (error) => {
 		const r = rig();
-		toFirstSweep(r, 'a');
+		toSweep(r, 'a');
 		vi.advanceTimersByTime(1000);
 		r.session.last.onError(error);
 		expect(r.ritual.phase).toBe('idle');
 		vi.advanceTimersByTime(SWEEP * 2);
 		expect(r.captured).toHaveLength(0);
 		expect(r.failed).toHaveLength(1);
-	});
-	it('a first fry that was heard and could not be read is one miss, like any other; a second ends the take as unclear', () => {
-		const bad: CaptureError = { code: 'EXTRACTION_FAILED', message: 'not fry' };
-		const r = rig();
-		toFirstSweep(r);
-		r.session.last.onError(bad);
-		expect(r.ritual.phase).toBe('rest');
-		vi.advanceTimersByTime(REST);
-		r.session.last.onStableFry();
-		r.session.last.onError(bad);
-		expect([r.ritual.phase, r.ritual.cue.key]).toEqual(['landing', 'capture.unclear']);
-		expect([r.captured.length, r.rolledBack.length, r.failed.length]).toEqual([0, 1, 0]);
 	});
 	it('names a key for any code', () => {
 		expect(errorCueKey('SOMETHING_NEW')).toBe('pacifier.error.default');
@@ -664,29 +509,6 @@ describe('the ticks (Dann 2026-12-02 20:35): on every second before the fry, and
 			vi.advanceTimersByTime(1000);
 		}
 		expect(oscillators).toEqual([0, 1000, 2000, 3000, 4000, 5000, 6000, 7000]);
-		r.ritual.destroy();
-	});
-	it('sound twice in the silence before each later sample, and never in a fry', () => {
-		let count = 0;
-		vi.stubGlobal('AudioContext', class {
-			state = 'running';
-			currentTime = 0;
-			destination = {};
-			close() { return Promise.resolve(); }
-			createOscillator() { return { type: '', frequency: { value: 0 }, connect: (n: unknown) => n, start() { count++; }, stop() {} }; }
-			createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect: (n: unknown) => n }; }
-		});
-		const r = rig({ ticks: true });
-		toFirstSweep(r);
-		expect(count).toBe(8);
-		vi.advanceTimersByTime(SWEEP);
-		r.session.last.onComplete(formant());
-		expect(count).toBe(9); // the first, as the silence begins
-		vi.advanceTimersByTime(REST);
-		expect(count).toBe(10);
-		r.session.last.onStableFry();
-		vi.advanceTimersByTime(SWEEP);
-		expect(count).toBe(10);
 		r.ritual.destroy();
 	});
 	it('are the 660 Hz sine of the test fry, 90 ms long, at a level that carries over a singing voice (0.45, not the soft 0.12)', () => {

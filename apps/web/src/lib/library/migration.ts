@@ -1,10 +1,10 @@
 /**
  * migration.ts — the one-way door, walked once.
  *
- * N.67 step 1, design §3. Moves the six per-song localStorage keys into the
+ * Design §3. Moves the six per-song localStorage keys into the
  * vault, then removes the five that moved.
  *
- * WRITE, THEN READ BACK, THEN REMOVE. `profileStore.ts:173-205` is the tree's
+ * WRITE, THEN READ BACK, THEN REMOVE. `profileStore.ts` is the tree's
  * own precedent and this hardens it by one step: the old keys are deleted only
  * after the new record has been read back OUT of IndexedDB and validated,
  * because IndexedDB can fail in ways localStorage does not, and because the
@@ -12,14 +12,14 @@
  *
  * A FAILED MIGRATION IS A NO-OP, NOT A LOSS. Any failure at any step removes
  * nothing, leaves the flag unset so the next boot tries again, and reports a
- * reason for the notice. The app then runs exactly as it does today, off the
- * keys that are still there.
+ * reason for the notice. The library then opens on a new song, and the old song
+ * waits in its keys for the next boot.
  *
- * IT RUNS WHENEVER THERE IS WORK TO MOVE, not once per browser (lane 185). The same keys
+ * IT RUNS WHENEVER THERE IS WORK TO MOVE, not once per browser. The same keys
  * are where Ilya keeps a song while the library cannot open, on a browser whose library
  * opened yesterday as much as on a new one. The run-once flag stranded that song: it sat
  * in localStorage, out of the list, for good. The move adds a song, or brings the one it
- * added before up to date where that can lose nothing (lane 204, `moved-song.ts`).
+ * added before up to date where that can lose nothing (`moved-song.ts`).
  *
  * Plain TypeScript, no browser API of its own: the driver and the store are
  * both injected, so every branch here is gate-checked in node.
@@ -28,7 +28,8 @@ import type { KeyValueStore, StorageDriver } from './driver';
 import { readLegacySync, readLineage, LEGACY_KEYS, LINEAGE_KEY, SONG_KEYS, SONG_REST_KEY } from './driver';
 import { validateRecord } from './library';
 import { decideMove, movedName, readMoved, sameSong, writeMoved, type MovedSong } from './moved-song';
-import type { FailureReason, SongRecord } from './types';
+import type { SongRecord } from './types';
+import type { FailureReason } from '../storage-outcome';
 
 /**
  * The keys that MOVE. `ilya:openSyllabification` is deliberately not one
@@ -104,7 +105,7 @@ async function moveIn(deps: MigrationDeps, store: KeyValueStore, moved?: MovedSo
 	const found = MIGRATED_KEYS.map((key) => store.getItem(key));
 
 	// 1. Read the keys through the same reader the legacy driver uses, so
-	//    the migration cannot disagree with step 0 about what a key means.
+	//    the two cannot disagree about what a key means.
 	const lineage = readLineage(store);
 	const read = readLegacySync(moved?.id ?? '', store);
 	// Saved by a newer Ilya: nothing here can read it, so it stays where it is.

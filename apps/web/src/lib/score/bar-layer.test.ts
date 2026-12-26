@@ -1,18 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
 import { withCorrection, type CorrectionMap } from './correction';
 import { BarLayer } from './bar-layer';
-
-async function load(name: string): Promise<ParsedScore> {
-	const xml = readFileSync(new URL(`../omr/fixtures/${name}.musicxml`, import.meta.url), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: `${name}.musicxml` })).score;
-}
+import { scanFixtureScore } from './ingestion/parse-score.support';
 
 describe('BarLayer', () => {
 	it('with no marks it is the corrected line over the read, and the identity map', async () => {
-		const score = await load('barline-fused');
+		const score = await scanFixtureScore('barline-fused.musicxml');
 		const layer = new BarLayer({ score: () => score, corrections: () => ({}) });
 		expect(layer.line).toBe(score.vocalLine);
 		expect(layer.score).toBe(score);
@@ -21,7 +14,7 @@ describe('BarLayer', () => {
 		expect(layer.readingLabelOf(3)).toBe('4');
 	});
 	it('with a barline mark the song has one more bar and the strip is keyed to the reading bar', async () => {
-		const score = await load('barline-fused');
+		const score = await scanFixtureScore('barline-fused.musicxml');
 		const opener = score.vocalLine.filter((e) => e.measureIndex === 3)[4];
 		const map: CorrectionMap = withCorrection({}, opener.id, { barline: 'before' });
 		const layer = new BarLayer({ score: () => score, corrections: () => map });
@@ -35,7 +28,7 @@ describe('BarLayer', () => {
 		expect(layer.readingLabelOf(5)).toBe('5');
 	});
 	it('memoises on the identity of its inputs', async () => {
-		const score = await load('barline-fused');
+		const score = await scanFixtureScore('barline-fused.musicxml');
 		const opener = score.vocalLine.filter((e) => e.measureIndex === 3)[4];
 		const map = withCorrection({}, opener.id, { barline: 'before' });
 		const layer = new BarLayer({ score: () => score, corrections: () => map });
@@ -51,7 +44,7 @@ describe('BarLayer', () => {
 
 describe('BarLayer, the page\'s bar arithmetic on the fused fixture (QUEUE row 138, B2)', () => {
 	it('one barline gives the bar count the print has, the banner\'s list and MELODY\'s numbers agree, and both halves show one strip', async () => {
-		const score = await load('barline-fused');
+		const score = await scanFixtureScore('barline-fused.musicxml');
 		const opener = score.vocalLine.filter((e) => e.measureIndex === 3)[4];
 		const layer = new BarLayer({ score: () => score, corrections: () => withCorrection({}, opener.id, { barline: 'before' }) });
 		// the print has 8 bars (the fused bar is two printed ones): the song now has 8 too, each a song bar
@@ -65,7 +58,7 @@ describe('BarLayer, the page\'s bar arithmetic on the fused fixture (QUEUE row 1
 		expect(layer.labelOf(4)).toBe('5');
 	});
 	it('with no mark every label is itself', async () => {
-		const score = await load('barline-fused');
+		const score = await scanFixtureScore('barline-fused.musicxml');
 		const layer = new BarLayer({ score: () => score, corrections: () => ({}) });
 		expect(layer.readingLabelOfLabel('5')).toBe('5');
 	});
@@ -73,7 +66,7 @@ describe('BarLayer, the page\'s bar arithmetic on the fused fixture (QUEUE row 1
 
 describe('BarLayer, Rebar the notes (QUEUE row 138, T2)', () => {
 	it('signatureWrite with rebar on writes ties and barlines, and with it off writes the mark alone', async () => {
-		const score = await load('time-signature-barlines-wrong');
+		const score = await scanFixtureScore('time-signature-barlines-wrong.musicxml');
 		const layer = new BarLayer({ score: () => score, corrections: () => ({}) });
 		const id = score.vocalLine[0].id;
 		const keep = layer.signatureWrite(id, { beats: 3, beatType: 4 }, 'end')!;

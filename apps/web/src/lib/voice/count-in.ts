@@ -1,6 +1,6 @@
 /**
  * The take's first eight seconds, before the fry: Breathe (2 s), Sing (4 s), Shape (2 s), with a tick at the start of each second. Then the fry
- * begins, with no tick, and the session listens. N.203 lane 59 Step 3, replacing the sung count of 2026-09-30 ("Three. Two. One.", then a 3 s pause).
+ * begins, with no tick, and the session listens.
  *
  * Dann's words: 2026-11-15 18:54, "Can the Breath and Keep the shape segments be the same shorter length while the Sing and Fry match a
  * lottle longer?" (DESK DEFAULT 2, 4, 2, 4 s); 2026-11-16 00:42, "The three two one coun tdown is misleading" (the spoken count leaves the
@@ -23,10 +23,7 @@ export const TICK_MS = 1000;
  * capture begins at the fry, and 660 Hz lies inside the band where the engine looks for fR1, so a tick there could be read as the singer's voice.
  * Fry's four are its 1 s wait for steady fry and its 3 s sweep (`capture-ritual.svelte.ts`; a test holds the two together).
  */
-export const TAKE_SECONDS = {
-	breathe: BREATHE_MS / TICK_MS, sing: SING_MS / TICK_MS, shape: SHAPE_MS / TICK_MS, fry: 4,
-	rest2: SHAPE_MS / TICK_MS, fry2: 4, rest3: SHAPE_MS / TICK_MS, fry3: 4
-} as const;
+export const TAKE_SECONDS = { breathe: BREATHE_MS / TICK_MS, sing: SING_MS / TICK_MS, shape: SHAPE_MS / TICK_MS, fry: 4 } as const;
 
 export type CountInStep = 'breathe' | 'sing' | 'tick' | 'shape' | 'fry';
 
@@ -54,22 +51,15 @@ export function runCountIn(onStep: (step: CountInStep) => void, after: (ms: numb
 	}
 }
 
-/** The silence between two fry samples of one take: Shape again, as long and with the same ticks. The first tick fires at once, `fry` when she begins again. */
-export function runRest(onStep: (step: 'tick' | 'fry') => void, after: (ms: number, fn: () => void) => void): void {
-	onStep('tick');
-	for (let ms = TICK_MS; ms < SHAPE_MS; ms += TICK_MS) after(ms, () => onStep('tick'));
-	after(SHAPE_MS, () => onStep('fry'));
-}
-
 /**
- * THE TEST FRY'S COUNT-IN (lane 170; Dann 2026-12-19 19:03 UTC: "a visual warning and maybe a click countdown"). Breathe (`READINESS_PREP_MS`,
+ * THE TEST FRY'S COUNT-IN (Dann 2026-12-19 19:03 UTC: "a visual warning and maybe a click countdown"). Breathe (`READINESS_PREP_MS`,
  * 3.0 s) carries three soft clicks, one at the start of each of its seconds, and three dots on the line that light with them. The fry begins on
  * the fourth beat, which has no click, so no click lands in the window the engine measures. The count is unspoken and unnumbered (the spoken
  * "Three. Two. One." left the takes on 2026-11-16 as misleading).
  */
 export const READINESS_CLICKS = 3;
 /** One click a second through Breathe. */
-export const READINESS_CLICK_MS = 1000;
+const READINESS_CLICK_MS = 1000;
 /** When each click sounds, in ms from the start of Breathe: 0, 1000, 2000. */
 export const READINESS_CLICK_TIMES: readonly number[] = Array.from({ length: READINESS_CLICKS }, (_, k) => k * READINESS_CLICK_MS);
 

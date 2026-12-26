@@ -1,12 +1,11 @@
 /**
- * No test of Ilya rests on a file that breaks the rule (N.135 stage 2b r5, step 8;
- * `CONTRACT.md` §0.1, ONE VOWEL PER NOTE, Dann 2026-10-29 01:18).
+ * No test of Ilya rests on a file that breaks the rule (N.135 stage 2b r5; `CONTRACT.md` §0.1, ONE VOWEL PER NOTE, Dann 2026-10-29 01:18).
  *
  * Two checks, over what is tracked (`git ls-files`):
  *
  * 1. THE RULE. Every tracked MusicXML with Cyrillic lyrics, and every tracked
  *    truth extract, has one vowel on each note of each verse that holds a
- *    Cyrillic letter (`vowelsPerNote`, step 6), and no note anywhere, IPA verse
+ *    Cyrillic letter (`vowelsPerNote`), and no note anywhere, IPA verse
  *    included, whose text is a mark alone (`#` above all: "An isolated octothrope
  *    is not possible or permissible", Dann 2026-10-29 01:44). A breach that is
  *    not on `ALLOWED` fails. Each entry names the test that needs the breach and
@@ -26,12 +25,12 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
-import { isCyrillicVerse, vowelsPerNote } from '$lib/omr/vowels-per-note';
-import { EXTEND_FIELD, hasExtenders } from '$lib/omr/extend-convention';
+import { type ParsedScore } from '@ilya/score-parser';
+import { vowelsPerNote } from '$lib/vowels-per-note';
+import { EXTEND_FIELD, hasExtenders } from '$lib/omr/words/extend-convention';
 import type { ScoreReader } from '$lib/reader/score-reader';
-import { parseXml } from './mini-dom';
 import { ingestScoreFile, type IngestDeps } from './ingest';
+import { musicxmlParser } from './parse-score.support';
 
 const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: process.cwd() }).toString().trim();
 const TRACKED = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT }).toString().split('\0').filter(Boolean);
@@ -83,7 +82,7 @@ export function lyricNotes(file: string, xml: string): LyricNote[] {
  */
 export function noSyllableCount(xml: string, verse = 1): { sung: number; noSyllable: number } {
 	const notes: { text: string | null; continuation: boolean }[] = [];
-	// Row 181 step 1 (review amendments 1 and 16): in a file that carries Ilya's extender convention (`omr/extend-convention.ts`), a note
+	// Row 181 step 1 (review amendments 1 and 16): in a file that carries Ilya's extender convention (`omr/words/extend-convention.ts`), a note
 	// after a lyric with `<extend>` and before the next lyric is a continuation too, as the join reads it. Not across a rest.
 	const ilya = hasExtenders(xml);
 	for (const part of xml.matchAll(/<part\b[^>]*>([\s\S]*?)<\/part>/g)) {
@@ -105,6 +104,9 @@ export function noSyllableCount(xml: string, verse = 1): { sung: number; noSylla
 	const found = vowelsPerNote(notes.map((n, id) => ({ id, ...n })), { vowelCount: false });
 	return { sung: notes.length, noSyllable: found.filter((b) => b.kind === 'no-syllable').length };
 }
+
+/** True where the text holds a Cyrillic letter: a verse the vowel count applies to. */
+const isCyrillicVerse = (texts: readonly (string | null | undefined)[]) => texts.some((t) => !!t && /[Ѐ-ӿ]/u.test(t));
 
 /** The breaches of a list of lyric notes, as `file | bar | verse | text | kind`. */
 function breachesOf(notes: LyricNote[]): Breach[] {
@@ -379,7 +381,7 @@ describe('the fixtures against their truth', () => {
  * N.135 step 4, writer 3 (`CONTRACT.md` §0.1, no exceptions). The checks above read
  * the file's bytes, and `ALLOWED` names the files that breach the rule on purpose.
  * These read what the app reads: the file after `ingestScoreFile` (the real
- * MusicXML parser, then `foldDictionMarks` and `foldVowelessSyllables`). There is
+ * MusicXML parser, then `foldDictionMarks` and `foldVowellessSyllables`). There is
  * NO `ALLOWED` list here. `sunless-01-finale-lone-v.musicxml` and
  * `n188-markings.musicxml` stay named inputs of the raw check above that breach
  * the rule on purpose, so that this repair is tested on them: the file is not
@@ -387,10 +389,6 @@ describe('the fixtures against their truth', () => {
  * and not in the cloud tree, so the desk runs this check over them on the Mac.
  */
 describe('the tracked files, after arrival through the real parser', () => {
-	const musicxmlParser: ScoreParser = {
-		canParse: () => true,
-		parse: (input) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document }),
-	};
 	const inertReader: ScoreReader = {
 		convert: async () => {
 			throw new Error('not reached');

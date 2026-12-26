@@ -1,5 +1,5 @@
 /**
- * N.204 lane 125, step 6 (entry 2, defects N204-n-D1 and D8): a word before an
+ * A word before an
  * ellipsis, in parentheses, or in curly quotation marks keeps its stress.
  *
  * The word-ending mark sets had lost their curly quotation marks, and the
@@ -7,8 +7,8 @@
  * no curly quote, so «города…» reached the dictionary as «города…» and missed.
  * A small dictionary keeps the lookups to the words named here.
  */
+import { setDictionary } from '@ilya/dictionary';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary } from '@ilya/phonology';
 import { processText } from './pipeline';
 import { swapYoAt } from './yo-swap';
 
@@ -19,8 +19,8 @@ const DICTIONARY = {
 	'кто-то': { s: 0, e: 'someone', p: 'pron', l: 'кто-то' },
 };
 
-beforeAll(() => setStressDictionary(DICTIONARY));
-afterAll(() => setStressDictionary({}));
+beforeAll(() => setDictionary(DICTIONARY));
+afterAll(() => setDictionary({}));
 
 const first = (text: string) => processText(text)[0].words[0];
 const ipa = (text: string): string => processText(text)[0].words.map((w) => w.ipaDisplay).join(' ');

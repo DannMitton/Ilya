@@ -1,5 +1,5 @@
 /**
- * Writes `apps/web/src/lib/omr/letter-runs.json`: the three-letter runs of Russian spelling, counted over every word of the dictionary
+ * Writes `apps/web/src/lib/omr/words/letter-runs.json`: the three-letter runs of Russian spelling, counted over every word of the dictionary
  * (`data/dictionary.*-a.json` and `-b.json`, one JSON pair to a line). `^` is a word's start, and `$` its end; ё is counted as е.
  *
  * `misread-vowels.ts` asks it one question: is this run one that Russian words have? A run in 15 words or fewer of the 943,106 is
@@ -33,5 +33,5 @@ const bits = Buffer.alloc(Math.ceil(count.length / 8));
 count.forEach((n, r) => {
 	if (n > MOST) bits[r >> 3] |= 1 << (r & 7);
 });
-writeFileSync(new URL('apps/web/src/lib/omr/letter-runs.json', root), `${JSON.stringify({ letters: LETTERS, runs: bits.toString('base64') })}\n`);
+writeFileSync(new URL('apps/web/src/lib/omr/words/letter-runs.json', root), `${JSON.stringify({ letters: LETTERS, runs: bits.toString('base64') })}\n`);
 console.log(`${words.size} words, ${count.filter((n) => n > MOST).length} runs`);

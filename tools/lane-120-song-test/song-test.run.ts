@@ -6,7 +6,7 @@
  * pitch. Its harness was never committed. This file rebuilds it from §13's method line, and adds the counts
  * the brief's Step 0 asks for (items 2, 3, 5c, 6, and 9). It is not a gate and changes no app code.
  *
- * The chain mirrors `InsightsPane.svelte` ("The chain, as `MarkupPane` runs it"): `sungReading` on the
+ * The chain mirrors `InsightsPane.svelte` ("The chain, as `MelodyPane` runs it"): `sungReading` on the
  * reading score, `analyzeScore` and `resolveAdvice` on the performance-order score, `noteConditions`,
  * `noteFacts`, and `noteComments`. The real dictionary is loaded, as `loader.ts` loads it. Set
  * `LANE120_NO_DICTIONARY=1` to run without it.
@@ -42,7 +42,7 @@ import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
 import { setGlossDictionary } from '@ilya/dictionary';
 import { setBlurbData } from '@ilya/blurb';
 import { installHomographEntries } from '$lib/loader';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { parseXml } from '@ilya/score-parser/src/mini-xml.test-support';
 import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { sungReading } from '$lib/insights/sung-reading';

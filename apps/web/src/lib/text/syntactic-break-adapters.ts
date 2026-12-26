@@ -1,5 +1,5 @@
 /**
- * N.194 step 1: the two doors into `unitEnd` (`syntactic-break-unit.ts`), one for each place that asks
+ * N.194: the two doors into `unitEnd` (`syntactic-break-unit.ts`), one for each place that asks
  * where a unit ends. They share the unit logic and differ only in where the clitic flags come from.
  *
  * - `unitWordsFromPre` is for the pipeline's boundary pass. That pass runs at `processText` step 2,
@@ -16,9 +16,13 @@
  * A spaced dash («слово – слово») is a token with no letters, dropped before any word is built, so no
  * word carries it and neither door ever sees it (Dann 2026-10-25 23:53: it stays a non-boundary).
  */
-import type { CliticSets } from '../boundaries';
 import { isOExclamation } from './o-exclamation';
 import type { UnitWord } from './syntactic-break-unit';
+
+export interface CliticSets {
+	proclitics: { has(word: string): boolean };
+	enclitics: { has(word: string): boolean };
+}
 
 const JOINING_HYPHEN = /^[-\u2010\u2011]$/;
 
@@ -40,12 +44,13 @@ export interface StackUnitWord {
 }
 
 /** One line of words before the clitic flags exist, as the boundary pass sees it. */
-export function unitWordsFromPre(words: readonly PreUnitWord[], sets: CliticSets): UnitWord[] {
+export function unitWordsFromPre(words: readonly PreUnitWord[], sets: CliticSets): (UnitWord & { isOInterjection: boolean })[] {
 	const lineEndsWithQuestion = /\?$/.test(words[words.length - 1]?.cyrillic.trim() ?? '');
 	const clitic = (set: { has(word: string): boolean }, w: PreUnitWord) => set.has(w.cleanWord.toLowerCase()) && !w.promotedFromClitic;
 	return words.map((word, i) => {
 		const isOInterjection = isOExclamation(words, i, lineEndsWithQuestion);
 		return {
+			isOInterjection,
 			isProclitic: !isOInterjection && clitic(sets.proclitics, word),
 			isEnclitic: i > 0 && words[i - 1].punctuation.length === 0 && clitic(sets.enclitics, word),
 			hyphenToNext: JOINING_HYPHEN.test(word.punctuation),

@@ -1,10 +1,9 @@
 /**
- * THE CHART'S NUMBERS (N.199 Step 1; lane 106, option A). For each vowel, the zone the chart draws and, for each vowel not
+ * THE CHART'S NUMBERS. For each vowel, the zone the chart draws and, for each vowel not
  * yet sung, the placeholder dot. Nothing here draws; `geometry.ts` turns these into a view and `VowelChart.svelte`
  * (Step 4a) turns that into pixels.
  *
- * THE CHART DRAWS ONLY WHAT IT CAN STAND BEHIND (lane 106; brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, Dann 2026-12-04
- * 18:54, "Make it honest and consistent", and 18:57, "we can't acssume bass values stand for every singer"). Three rules, and why:
+ * THE CHART DRAWS ONLY WHAT IT CAN STAND BEHIND (Dann 2026-12-04 18:54, "Make it honest and consistent", and 18:57, "we can't acssume bass values stand for every singer"). Three rules, and why:
  *
  *   1. EVERY AREA WITH `basis: 'guard'` IS THE GUARD'S WINDOW. Its fR1 extent comes from the same function and the same inputs the wizard
  *      gives the guard at `CalibrationWizard.svelte`'s `withPlausibility` (`windowFor` in `engine/plausibility.ts`, the declared type, and
@@ -36,7 +35,7 @@
 import type { CalibratedFormant, Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
 import { anchorF1sFor, applyMargins, bucketFor, windowFor, type VoiceTypeBucket } from '../engine/plausibility';
-import { isPersonal, isSung } from '../engine/sung';
+import { isPersonal, isSung, usableF2 } from '../engine/sung';
 import { ovalType } from '../engine/type-guess';
 import { DERIVE_ANCHORS } from '../engine/derivations';
 import { resolveVowelValues } from '../engine/resolve-values';
@@ -55,7 +54,7 @@ import { WIDE_MARK_VOWEL } from '../engine/synthesis';
 export const FR2_HALF_SPAN_SEMITONES = 2.5;
 
 /** What a zone's fR1 extent rests on: the guard's own window, or the desk's placeholder around a placeholder value. */
-export type ZoneBasis = 'guard' | 'placeholder';
+type ZoneBasis = 'guard' | 'placeholder';
 
 export interface Zone {
 	vowel: Vowel;
@@ -67,7 +66,7 @@ export interface Zone {
 	/** Half the zone's extent along fR2, in semitones (`FR2_HALF_SPAN_SEMITONES`). */
 	f2HalfSpanSemitones: number;
 	basis: ZoneBasis;
-	/** The bucket the guard routed this vowel by. Never `union`: no zone is drawn on the union bands (lane 106). */
+	/** The bucket the guard routed this vowel by. Never `union`: no zone is drawn on the union bands. */
 	voiceTypeBucket: VoiceTypeBucket;
 }
 
@@ -77,7 +76,7 @@ export interface PlaceholderDot {
 	f2: number;
 	/** `derived`: from sung anchors by the four derivations. `surrogate`: Bozeman's staff scaled to the singer (the tract scale, `stand-ins.ts`), or the template. */
 	source: 'derived' | 'surrogate';
-	/** Lane 162: [ɨ]'s synthetic value is the least certain, so its hollow dot is drawn wider (`WIDE_MARK_VOWEL`, `synthesis.ts`). */
+	/** [ɨ]'s synthetic value is the least certain, so its hollow dot is drawn wider (`WIDE_MARK_VOWEL`, `synthesis.ts`). */
 	wide?: true;
 }
 
@@ -89,9 +88,9 @@ export interface SungDot {
 }
 
 export interface ZoneSet {
-	/** In Grayson's inventory order (`VOWELS`): all ten for a declared type or, with none, the closest one (rule 3); otherwise none (lane 106). A reader takes a vowel with no zone. */
+	/** In Grayson's inventory order (`VOWELS`): all ten for a declared type or, with none, the closest one (rule 3); otherwise none. A reader takes a vowel with no zone. */
 	zones: Zone[];
-	/** One for every vowel with no stored reading, in the same order; none for a voice on the union bands that is not yet personal (lane 106). */
+	/** One for every vowel with no stored reading, in the same order; none for a voice on the union bands that is not yet personal. */
 	placeholders: PlaceholderDot[];
 }
 
@@ -147,7 +146,7 @@ export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>,
 				voiceTypeBucket: bucketFor(voiceType)
 			});
 		}
-		// THE CHART FILLS ITEM BY ITEM (lane 162; Dann 2026-12-16 18:24 UTC): once she has recorded anything, and until all seven core vowels are
+		// THE CHART FILLS ITEM BY ITEM (Dann 2026-12-16 18:24 UTC): once she has recorded anything, and until all seven core vowels are
 		// recorded, the chart shows her own dots only, never beside research-based ones. With nothing recorded it shows the research-based values for
 		// the type she chose; with all seven, a hollow dot for each synthetic vowel ([ɨ] drawn wider).
 		if (!sungHere && (personal || !anySungHere)) {
@@ -164,41 +163,8 @@ export function sungDots(profile: Partial<Record<Vowel, CalibratedFormant>>): Su
 	for (const vowel of VOWELS) {
 		const f = profile[vowel];
 		if (!isSung(f)) continue;
-		out.push({ vowel, f1: f.f1, ...(typeof f.f2 === 'number' && f.f2 > 0 ? { f2: f.f2 } : {}) });
+		const f2 = usableF2(f);
+		out.push({ vowel, f1: f.f1, ...(f2 !== undefined ? { f2 } : {}) });
 	}
 	return out;
-}
-
-/**
- * THE ZONE TEST (lane 107; brief `brief-code-reading-outside-its-zone_r4_2026-12-06.md`, item 1). How far a sung dot sits from the centre of its own
- * zone, in the zone's own half-widths, squared: the ellipse the chart draws (`zoneEllipse`, `tap.ts`; `ChartLayers.svelte`) is where this is 1. The
- * chart's view cancels, so the figure is the same at every zoom. Along fR1 the centre is the window's geometric middle and the half-width half its
- * span in log frequency; along fR2 the centre is `f2Centre` and the half-width `f2HalfSpanSemitones` semitones. `f2Quality` takes no part, as it
- * takes none in the drawing: the dot is the dot `sungDots` gives. A dot with no fR2 is drawn as a bar across the zone, so only its fR1 counts.
- */
-export function zoneDistanceSquared(dot: SungDot, zone: Zone): number {
-	const lnLow = Math.log(zone.f1Low);
-	const lnHigh = Math.log(zone.f1High);
-	const y = (Math.log(dot.f1) - (lnLow + lnHigh) / 2) / ((lnHigh - lnLow) / 2);
-	if (dot.f2 === undefined) return y * y;
-	const x = (Math.log(zone.f2Centre) - Math.log(dot.f2)) / ((zone.f2HalfSpanSemitones * Math.LN2) / 12);
-	return x * x + y * y;
-}
-
-/**
- * Floating point's allowance at the edge (lane 107, DESK DEFAULT, 2026-12-07): a point built exactly on the ellipse computes to within a few parts in
- * 1e15 of 1 (1.0000000000000022 at (0.6, 0.8)), so the test reads "over 1" as over `1 + EDGE_TOLERANCE`, and a dot on the edge counts as inside, as the
- * brief says. This is not a tolerance band: Dann's "no tolerance band" (2026-11-18 23:49, `outside.ts`) stands, and 1e-9 only absorbs float error, far
- * below anything a reading can resolve.
- */
-export const EDGE_TOLERANCE = 1e-9;
-
-/**
- * Whether a sung dot lies outside its own zone as drawn (lane 107): outside where the squared distance is over 1 (with `EDGE_TOLERANCE`); a dot exactly
- * on the edge is inside. A dot with no fR2 (the bar) is outside where its fR1 is below `f1Low` or above `f1High`. Pure. It judges nothing about the reading: the summary's
- * note (`outside.ts`, `outsideZoneVowels`) only describes, and no reading is dropped, demoted, or altered (`docs/memory/PRODUCT.md:1328`).
- */
-export function outsideOwnZone(dot: SungDot, zone: Zone): boolean {
-	if (dot.f2 === undefined) return dot.f1 < zone.f1Low || dot.f1 > zone.f1High;
-	return zoneDistanceSquared(dot, zone) > 1 + EDGE_TOLERANCE;
 }

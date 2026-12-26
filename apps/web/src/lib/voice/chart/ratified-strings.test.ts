@@ -1,6 +1,6 @@
 /**
  * ratified-strings.test.ts: the calibration screen's, the sheet's, and the wizard's voice type line's strings, ratified by Dann 2026-11-13 (`OPEN.md` section N.199: 01:05, 10:30 to
- * 10:50, 11:35, 11:52, 12:01; `sheet.legend.zones` superseded at 15:41), pinned character for character in both languages, as `insights/ratified-lines.test.ts` pins its own. The French has U+2019
+ * 10:50, 11:35, 11:52, 12:01; `sheet.legend.zones` superseded at 15:41), pinned character for character in both languages, as `approval/ratified-lines.test.ts` pins its own. The French has U+2019
  * apostrophes and U+00A0 before « : ». These are literals, not read from `i18n.ts`, so a change to a ratified line fails here and is a decision, not
  * an accident; ratification is approval at that moment, never fossilization (`CONTRACT.md` section 1, 11a), and the desk changes the text and its pin
  * together. The English changed after brief r5 in `OPEN.md` only: `capture.hide` and `capture.hidden` say "the readout"; `sheet.legend.hull` says
@@ -34,7 +34,7 @@ const RATIFIED: Array<[string, string, string]> = [
 	['capture.start', 'Start {v}', 'Commencer {v}'],
 	['capture.retake', 'Re-take {v}', 'Reprendre {v}'],
 	['capture.inProgress', '{v} in progress', '{v} en cours'],
-	['capture.done', 'Done', 'Terminé'], // UNUSED since N.203 lane 59 Step 2, kept
+	['capture.done', 'Done', 'Terminé'], // UNUSED, kept
 	['capture.seeSpace', 'See your vowel space', 'Voir votre espace vocalique'],
 	['capture.part.breathe', 'Breathe', 'Respiration'],
 	['capture.part.sing', 'Sing', 'Chant'],
@@ -75,12 +75,10 @@ const RATIFIED: Array<[string, string, string]> = [
 	['sheet.chartAlt', 'Chart of your vowel space. Each vowel is a coloured zone, a filled dot where you recorded it, or a hollow dot for a research-based placeholder or a synthetic value.', 'Graphique de votre espace vocalique. Chaque voyelle est une zone colorée, un point plein là où vous l’avez captée, ou un point évidé pour une valeur fondée sur la recherche ou une valeur de synthèse.'],
 	['capture.credit.plate', 'Drawing: Dann Mitton, after Bolla (1981), plate {n}.', 'Dessin\u00a0: Dann Mitton, d’après Bolla (1981), planche {n}.'],
 	['capture.credit.noPlate', 'Drawing: Dann Mitton. Bolla has no plate for this vowel.', 'Dessin\u00a0: Dann Mitton. Bolla ne donne pas de planche pour cette voyelle.'],
-	// Dann 2026-12-25, 04:23 and 04:26 UTC.
-	['sheet.legend.closest', 'This distribution of vowel regions describes the closest match to your sampled resonances.', 'Cette répartition des régions vocaliques décrit la correspondance la plus proche de vos résonances échantillonnées.'],
 ];
 
 /**
- * THE DRAFT BLOCK (lane 106; brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6). No draft sits in `RATIFIED`. Every key the brief names
+ * THE DRAFT BLOCK. No draft sits in `RATIFIED`. Every key the brief names
  * that this file pinned as ratified moved here, with the new keys and the cue lines the brief changes. The English of the first seven is RULED by Dann
  * 2026-12-04 (19:23 to 19:39, the brief quotes each); their French is the desk's DRAFT, NOT RULED, until his French sitting, used here verbatim. The
  * last three keep the text they had: `sheet.provenance.undeclared` and `capture.hint.placed.untyped` are retired where no zone is drawn and still read
@@ -93,11 +91,7 @@ const DRAFT: Array<[string, string, string]> = [
 	['capture.hint.noZones', 'Your vowels appear as you record them. Coloured ovals appear when you choose a voice type.', 'Vos voyelles apparaissent à mesure que vous les captez. Les ovales colorés apparaissent quand vous choisissez un type de voix.'],
 	['sheet.provenance', 'The ovals follow the form of Vennard’s vowel chart (*Singing: The Mechanism and the Technic*, 1967, p. 137); their values do not come from it. The ovals’ height, along the first resonance: Bozeman’s approximate bands (*Kinesthetic Voice Pedagogy*, 2nd ed., 2021, Figs. 8 to 10; for baritones, “Levels of Acoustic Registration”), widened by Ilya by 3 semitones below and 2 above. Their place along the second resonance: Mitton (2020), Table 5.3, one bass’s values, scaled by Ilya to the {borrowed} staff. Their width: Ilya’s own estimate. The lavender ovals: ratios Ilya fitted to the same bass’s values, applied to the staff’s values until you have recorded the seven core vowels, and to your own after that. Once you have recorded the seven, Ilya synthesizes [ɪ], [ɨ], and [ʌ] from your own voice (Barreda and Nearey 2018). For now, the reference is one singer’s measured vowels (Mitton 2020), and this will change to reflect new research as it is published.', 'Les ovales suivent la forme du graphique vocalique de Vennard (*Singing: The Mechanism and the Technic*, 1967, p. 137); leurs valeurs n’en proviennent pas. Leur hauteur, le long de la première résonance\u00a0: les bandes approximatives de Bozeman (*Kinesthetic Voice Pedagogy*, 2e éd., 2021, fig. 8 à 10; pour les barytons, “Levels of Acoustic Registration”), élargies par Ilya de 3 demi-tons vers le bas et de 2 vers le haut. Leur place le long de la deuxième résonance\u00a0: Mitton (2020), tableau 5.3, les valeurs d’une seule basse, ajustées par Ilya à la portée de {borrowed}. Leur largeur\u00a0: une estimation d’Ilya. Les ovales lavande\u00a0: des rapports qu’Ilya a ajustés aux valeurs de cette même basse, appliqués aux valeurs de la portée jusqu’à ce que vous ayez capté les sept voyelles de base, puis aux vôtres. Une fois vos sept voyelles captées, Ilya synthétise [ɪ], [ɨ] et [ʌ] à partir de votre propre voix (Barreda et Nearey 2018). Pour l’instant, la référence est constituée des voyelles mesurées d’un chanteur (Mitton 2020); elle évoluera au fil des nouvelles recherches publiées.'],
 	['pacifier.singFirst', 'Sing {v} as you usually do, comfortably on a low or middle note.', 'Chantez {v} comme d’habitude, confortablement, sur une note grave ou médiane.'],
-	['capture.firstTime', 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures three frys to find your resonances.', 'Commencer vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, sur une note grave ou médiane, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors\u00a0: cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya mesure trois fritures pour trouver vos résonances.'],
-	// Three fry samples a take (2026-12-25): DRAFT in both languages, NOT RULED, with the last sentence of `capture.firstTime` above.
-	['capture.part.fryOf', 'Fry {n} of 3', 'Friture {n} sur 3'],
-	['capture.cue.rest', 'Stop. Breathe, and maintain that shape.', 'Arrêtez. Respirez, et gardez cette forme.'],
-	['capture.cue.again', 'Again, {v} in vocal fry.', 'Encore une fois, {v} en friture vocale.'],
+	['capture.firstTime', 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures the fry to find your resonances.', 'Commencer vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, sur une note grave ou médiane, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors\u00a0: cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya mesure la friture pour trouver vos résonances.'],
 	['calib.welcome.fryAnswer', 'A low, creaky voice register, easy to sustain and gentle on the voice. Ilya reads your resonances from it.', 'Un registre vocal grave et grésillant, facile à soutenir et doux pour la voix. Ilya y lit vos résonances.'],
 	['sheet.provenance.undeclared', 'Zones along the first resonance: Bozeman, *Kinesthetic Voice Pedagogy*, 2nd ed. (2021), Figs. 8 to 10; for baritones, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). The second resonance’s range: Bozeman, *Practical Vocal Acoustics*, 2nd ed. (2025), p. 35. Placeholder values: the centre of each zone for the first resonance, and Mitton (2020), Table 5.3, scaled to the middle of Ilya’s five staves, for the second. Each zone’s width along the second resonance is Ilya’s own estimate.', 'Zones le long de la première résonance : Bozeman, *Kinesthetic Voice Pedagogy*, 2e éd. (2021), fig. 8 à 10; pour les barytons, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). Étendue de la deuxième résonance : Bozeman, *Practical Vocal Acoustics*, 2e éd. (2025), p. 35. Valeurs par défaut : le centre de chaque zone pour la première résonance, et Mitton (2020), tableau 5.3, ajusté au milieu des cinq portées d’Ilya, pour la deuxième. La largeur de chaque zone le long de la deuxième résonance est une estimation d’Ilya.'],
 	['capture.hint.toGo', '{count} core vowels to go, in any order.', 'Il reste {count} voyelles de base, dans l’ordre de votre choix.'],
@@ -108,7 +102,7 @@ const LANE162 = ['capture.unclear', 'capture.outsideAdult', 'capture.stuck.core'
 
 describe('the ratified calibration and sheet strings', () => {
 	it('pins every ratified row, in both languages', () => {
-		expect(RATIFIED).toHaveLength(62);
+		expect(RATIFIED).toHaveLength(61);
 		for (const [key, en, fr] of RATIFIED) {
 			expect(t(key, 'en'), `${key} en`).toBe(en);
 			expect(t(key, 'fr'), `${key} fr`).toBe(fr);
@@ -136,7 +130,7 @@ describe('the ratified calibration and sheet strings', () => {
 		expect(t('pacifier.pause', 'en')).toBe('Stop. Maintain that shape, silently.');
 		expect(t('pacifier.pause', 'fr')).toBe('Arrêtez. Gardez cette forme, en silence.');
 		// N.203 sheet line 16 and the words supplement's item 8, RATIFIED 2026-11-16. The keys are `pacifier.`, so they are pinned here, not in the list.
-		// `pacifier.singFirst` moved to the DRAFT block (lane 106).
+		// `pacifier.singFirst` moved to the DRAFT block.
 		expect(t('pacifier.nowSustain', 'en')).toBe('Now sustain. Ilya is measuring.');
 		expect(t('pacifier.nowSustain', 'fr')).toBe('Soutenez maintenant. Ilya mesure.');
 	});
@@ -169,7 +163,7 @@ describe('the ratified calibration and sheet strings', () => {
 
 describe('the DRAFT block (lane 106): both languages ruled', () => {
 	it('pins every draft row, in both languages', () => {
-		expect(DRAFT).toHaveLength(12);
+		expect(DRAFT).toHaveLength(9);
 		for (const [key, en, fr] of DRAFT) {
 			expect(t(key, 'en'), `${key} en`).toBe(en);
 			expect(t(key, 'fr'), `${key} fr`).toBe(fr);
@@ -205,7 +199,7 @@ describe('the DRAFT block (lane 106): both languages ruled', () => {
 
 
 /**
- * THE MICROPHONE LINE (lane 117; brief `brief-code-microphone-step_r2_2026-12-08.md` step 2). The English is RULED by Dann (2026-12-08 21:24 Toronto, in his
+ * THE MICROPHONE LINE. The English is RULED by Dann (2026-12-08 21:24 Toronto, in his
  * words); the French, the desk's draft, is RULED by Dann (2026-12-08 21:28 Toronto). Pinned in a block of its own, as the zone note is.
  */
 const MIC_BEFORE: [string, string, string] = [

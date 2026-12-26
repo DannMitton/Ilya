@@ -1,13 +1,12 @@
 <script lang="ts">
+	import type { UserStressSource } from '$lib/stress-source';
 	import type { WordStackData, YoToggle, SyllableOverride } from '$lib/types';
-	import type { DisplayLogEntry } from '@ilya/blurb';
-	import { isModernVowelLetter } from '@ilya/dictionary';
-	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
-	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
+	import { t, tv, type Language } from '$lib/i18n'; import Italics from '$lib/components/Italics.svelte'; import { isVerifyWord } from '$lib/text/verify-words'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
 	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import YoSigil from './YoSigil.svelte'; import { markRussian } from '$lib/russian-spans.js'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
-	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
+	import { stressCircleGlyph } from '$lib/text/provenance-icon';
+	import { blurbText, boundariesAfterDrag, dragsOf, effectiveSyllablesOf, hasBlurb, headerIpaOf, isYo, ribbonEntriesOf, showsYoSigil, syllableGroupsOf, type DragInfo, type RibbonEntry, type RibbonReading } from './inspector-ribbon';
 
 	interface Props {
 		word: WordStackData;
@@ -26,12 +25,12 @@
 		yoCharToggles?: Map<number, YoToggle>;
 		onspotrecontoggle?: () => void;
 		onrhymetoggle?: () => void;
-		onstressassign?: (syllableIndex: number, source: string) => void;
-		/** Lane 183: she tapped a reading of the DICTIONARY list, or one meaning of it (the text the page is to print). */
+		onstressassign?: (syllableIndex: number, source: UserStressSource) => void;
+		/** She tapped a reading of the DICTIONARY list, or one meaning of it (the text the page is to print). */
 		onreading?: (index: number, meaning: string | undefined, glossaryText: string | undefined) => void;
 		onstressrevert?: () => void;
 		/** Character-level ё toggle: source = provenance, or null to revert. */
-		onyochartoggle?: (charIndex: number, source: string | null) => void;
+		onyochartoggle?: (charIndex: number, source: UserStressSource | null) => void;
 		/** Per-word syllable boundary override committed from drag-and-drop. */
 		onsyllableoverride?: (override: SyllableOverride) => void;
 		/** Clear per-word syllable override, reverting to global behaviour. */
@@ -81,33 +80,8 @@
 	// word the singer set aside still draws it, ticked (rhyme lane 49, Fable amendment 4).
 	const readingBoxes = $derived<ReadingBox[]>([
 		...(canSpotToggle ? [{ id: 'spot' as const, label: spotCheckboxLabel, checked: spotReconstituted, onchange: () => onspotrecontoggle?.() }] : []),
-		...(word.rhymePartner !== undefined ? [{ id: 'rhyme' as const, label: t('inspector.rhyme.stage', language), note: t(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language).replace('{word}', word.rhymePartner), checked: rhymeSetAside, onchange: () => onrhymetoggle?.() }] : []),
+		...(word.rhymePartner !== undefined ? [{ id: 'rhyme' as const, label: t('inspector.rhyme.stage', language), note: tv(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language, { word: word.rhymePartner }), checked: rhymeSetAside, onchange: () => onrhymetoggle?.() }] : []),
 	]);
-
-	// Per-entry reconstituted IPA map (index → reconstituted IPA for entries that differ)
-	const reconstitutedIpaMap = $derived.by((): Map<number, string> => {
-		if (!word.ipaContent || !word.ipaOwnReconstituted) return new Map();
-		if (word.ipaContent === word.ipaOwnReconstituted) return new Map();
-
-		const strip = (s: string) => s.replace(/[\sˈ]/g, '');
-		const orig = strip(word.ipaContent);
-		const recon = strip(word.ipaOwnReconstituted);
-
-		if (orig.length !== recon.length) return new Map();
-
-		const map = new Map<number, string>();
-		let pos = 0;
-		for (let i = 0; i < word.displayLog.length; i++) {
-			const entryIpa = word.displayLog[i].ipa ?? '';
-			if (entryIpa.length === 0) continue;
-			const reconIpa = recon.substring(pos, pos + entryIpa.length);
-			if (reconIpa !== entryIpa) {
-				map.set(i, reconIpa);
-			}
-			pos += entryIpa.length;
-		}
-		return map;
-	});
 
 	// Cyrillic display: respect stress diacritics toggle (mirrors Paper WordStack pattern).
 	// Acute accent is a confidence signal: suppress for clitics (no independent stress)
@@ -118,41 +92,10 @@
 			: word.cleanWord
 	);
 
-	// Header IPA: use ipaContent (pre-merge) for analysis, not ipaDisplay (fused clitic)
-	const headerIpa = $derived.by(() => {
-		const useReconstituted = reconActive && word.ipaOwnReconstituted;
-
-		if (!useReconstituted && word.syllables?.length > 0) {
-			// Check per-word override first, then global open syllabification
-			if (syllableOverride) {
-				const resliced = applySyllableOverride(word.syllables, letterIpas(word), syllableOverride);
-				const base = rebuildIpaFromSyllables(resliced);
-				return applyNotationPreferences(base, notationPrefs, true);
-			}
-			// Lane 161: with neither, the page's default keeps a long consonant whole in the later syllable (geminate-letters.ts)
-			const resliced = openSyllabification ? openSyllabify(word.syllables, word.typedBreaks) : geminateOnset(word.syllables, lettersOf(word), word.typedBreaks);
-			if (resliced) return applyNotationPreferences(rebuildIpaFromSyllables(resliced), notationPrefs, true);
-		}
-
-		const base = useReconstituted ? word.ipaOwnReconstituted : word.ipaContent;
-		return base ? applyNotationPreferences(base, notationPrefs, true) : '';
-	});
-
-	// ── Open syllabification: compute effective syllables for Ribbon ──
-	// Priority: per-word override > global open syllabification > engine default
-	const effectiveSyllables = $derived.by(() => {
-		if (!word.syllables || word.syllables.length <= 1) return word.syllables;
-		if (syllableOverride) return applySyllableOverride(word.syllables, letterIpas(word), syllableOverride);
-		if (openSyllabification) {
-			return openSyllabify(word.syllables, word.typedBreaks);
-		}
-		return geminateOnset(word.syllables, lettersOf(word), word.typedBreaks) ?? word.syllables;
-	});
-
-	const charToSyllableRemap = $derived.by((): Map<number, number> | null => {
-		if (effectiveSyllables === word.syllables || !word.syllables || word.syllables.length <= 1) return null;
-		return buildCharToSyllableMap(effectiveSyllables);
-	});
+	/** How the word card reads the word: every setting that changes what the ribbon shows. */
+	const reading = $derived<RibbonReading>({ notationPrefs, reconstituted: reconActive, syllableOverride, openSyllabification, showStress: showStressDiacritics });
+	const headerIpa = $derived(headerIpaOf(word, reading));
+	const effectiveSyllables = $derived(effectiveSyllablesOf(word, reading));
 
 	// ── Ribbon interaction state ────────────────────────────────
 	let selectedCellIndex = $state(-1);
@@ -167,115 +110,12 @@
 		hoverDragIndices = new Set();
 		hoverPreview = null;
 		if (hoverDwellTimer) { clearTimeout(hoverDwellTimer); hoverDwellTimer = null; }
+		yoTogglePending = null;
+		dictPanelOpen = false;
 	});
 
-	// ── Ribbon entries with clitic arrows ────────────────────────
-	interface RibbonEntry {
-		type: 'character' | 'clitic-arrow';
-		entry?: DisplayLogEntry;
-		char: string;
-		ipa: string;
-		index: number;
-		/** Index in word.displayLog / cleanWord chars. -1 for clitic arrows. */
-		displayLogIndex: number;
-		direction?: 'proclitic' | 'enclitic';
-		syllableIndex: number;
-	}
-
-	const ribbonEntries = $derived.by((): RibbonEntry[] => {
-		const entries: RibbonEntry[] = [];
-		let idx = 0;
-
-		if (word.isEnclitic) {
-			entries.push({
-				type: 'clitic-arrow',
-				char: '←',
-				ipa: '',
-				index: idx,
-				displayLogIndex: -1,
-				direction: 'enclitic',
-				syllableIndex: -1,
-			});
-			idx++;
-		}
-
-		// One chip per letter, each half of a long consonant on its own letter, shown as the geminate toggle writes it (lane 161)
-		for (const { entry, logIndex: li, charIndex: di, ipa: baseIpa } of ribbonCells(word, notationPrefs.geminate ? 'mark' : 'doubled', effectiveSyllables)) {
-			const displayIpa = reconActive && reconstitutedIpaMap.has(li) ? reconstitutedIpaMap.get(li)! : baseIpa;
-			const originalSi = entry.syllableIndex ?? 0;
-			const si = charToSyllableRemap ? (charToSyllableRemap.get(di) ?? originalSi) : originalSi;
-			// Apply combining acute accent to stressed vowel (ё/Ё are inherently stressed, never marked).
-			// Suppress for clitics (no independent stress) and inferred/VERIFY words (stress uncertain).
-			let displayChar = entry.char;
-			if (showStressDiacritics && !isClitic && word.stressSource !== 'inferred' && entry.features?.type === 'vowel' && entry.features?.position === 'stressed' && entry.char !== 'ё' && entry.char !== 'Ё') {
-				displayChar = entry.char + '\u0301';
-			}
-			entries.push({
-				type: 'character',
-				entry,
-				char: displayChar,
-				ipa: applyNotationPreferences(displayIpa, notationPrefs),
-				index: idx,
-				displayLogIndex: di,
-				syllableIndex: si,
-			});
-			idx++;
-		}
-
-		if (word.isProclitic) {
-			entries.push({
-				type: 'clitic-arrow',
-				char: '→',
-				ipa: '',
-				index: idx,
-				displayLogIndex: -1,
-				direction: 'proclitic',
-				syllableIndex: -1,
-			});
-			idx++;
-		}
-
-		return entries;
-	});
-
-	// ── Syllable groups for Grayson positional headers ──────────
-	interface SyllableGroup {
-		syllableIndex: number;
-		positionKey: string | null;
-		entries: RibbonEntry[];
-	}
-
-	function getGraysonPositionKey(syllableIndex: number, stressIndex: number): string | null {
-		if (stressIndex < 0) return null;
-		if (syllableIndex === stressIndex) return 'ribbon.stressed';
-		if (syllableIndex === stressIndex - 1) return 'ribbon.immediatePre';
-		if (syllableIndex < stressIndex - 1) return 'ribbon.remotePre';
-		if (syllableIndex === stressIndex + 1) return 'ribbon.immediatePost';
-		return 'ribbon.remotePost';
-	}
-
-	const syllableGroups = $derived.by((): SyllableGroup[] => {
-		const charEntries = ribbonEntries.filter(re => re.type === 'character');
-		if (charEntries.length === 0) return [];
-
-		const groups: SyllableGroup[] = [];
-		let currentGroup: SyllableGroup | null = null;
-
-		for (const re of charEntries) {
-			if (!currentGroup || currentGroup.syllableIndex !== re.syllableIndex) {
-				currentGroup = {
-					syllableIndex: re.syllableIndex,
-					positionKey: getGraysonPositionKey(re.syllableIndex, word.governingStress?.[re.syllableIndex] ?? word.stressIndex),
-					entries: [],
-				};
-				groups.push(currentGroup);
-			}
-			currentGroup.entries.push(re);
-		}
-
-		return groups;
-	});
-
+	const ribbonEntries = $derived(ribbonEntriesOf(word, reading));
+	const syllableGroups = $derived(syllableGroupsOf(word, ribbonEntries));
 	const showSyllableGroups = $derived(syllableGroups.length > 0);
 
 	const selectedRibbonEntry = $derived(
@@ -321,7 +161,7 @@
 	function handleRibbonKeydown(e: KeyboardEvent) {
 		const len = ribbonEntries.length;
 		if (len === 0) return;
-		if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { // lane 192: the consonant drag, from the keyboard
+		if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { // The consonant drag, from the keyboard
 			const info = dragEligibility.get(focusedCellIndex), dir = e.key === 'ArrowLeft' ? 'left' : 'right';
 			e.preventDefault();
 			if (dir === 'left' ? info?.canDragLeft : info?.canDragRight) { commitDrag(focusedCellIndex, dir, info!); focusCellByIndex(focusedCellIndex); }
@@ -376,7 +216,6 @@
 		});
 	}
 
-
 	// ── Rubric label HTML with hard line breaks ─────────────────
 	function getRubricHtml(positionKey: string, lang: Language): string {
 		const text = t(positionKey, lang);
@@ -419,7 +258,7 @@
 		}
 	}
 
-	function handleProvenanceChoice(syllableIndex: number, source: string) {
+	function handleProvenanceChoice(syllableIndex: number, source: UserStressSource) {
 		onstressassign?.(syllableIndex, source);
 		assigningSyllable = null;
 	}
@@ -430,93 +269,14 @@
 	}
 
 	// ── Stress circle icon SVGs (match WordStack provenance icons) ──
-	function getStressIconSvg(stressSource: string): string {
-		switch (stressSource) {
-			case 'dictionary':
-			case 'supplement':
-			case 'user-dictionary':
-				// Open book: two pages with visible spine crease
-				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="white" stroke-width="1"/>';
-			case 'user-composer':
-				// Beamed eighth notes: two noteheads, two stems, one beam
-				return '<ellipse cx="4" cy="13" rx="2.5" ry="1.8" transform="rotate(-20 4 13)" fill="white"/><ellipse cx="11.5" cy="12" rx="2.5" ry="1.8" transform="rotate(-20 11.5 12)" fill="white"/><rect x="5.5" y="1.5" width="1.3" height="11.5" fill="white"/><rect x="12.5" y="1.5" width="1.3" height="10.5" fill="white"/><rect x="5.5" y="1.5" width="8.3" height="2" rx="0.3" fill="white"/>';
-			case 'user-override':
-				// Genderless torso (same path as WordStack)
-				return '<path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" fill="white"/>';
-			case 'inferred':
-				// Question mark
-				return '<text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--font-sans)" fill="white">?</text>';
-			default:
-				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="white" stroke-width="1"/>';
-		}
-	}
-
-	// ── Blurb helpers ───────────────────────────────────────────
-	function hasBlurb(entry: DisplayLogEntry): boolean {
-		if (!entry.blurbData?.blurb) return false;
-		const b = entry.blurbData.blurb;
-		if (typeof b === 'string') return b.length > 0;
-		return !!(b.en || b.fr);
-	}
-
-	function getBlurbText(entry: DisplayLogEntry, lang: Language): string {
-		if (!entry.blurbData?.blurb) return '';
-		const b = entry.blurbData.blurb;
-		let text: string;
-		if (typeof b === 'string') {
-			text = b;
-		} else {
-			text = b[lang] ?? b.en ?? '';
-		}
-		// Apply notation preferences to IPA symbols in blurb text
-		text = applyNotationPreferences(text, notationPrefs);
-		// Prevent IPA notation from breaking across lines
-		text = text.replace(/\/[^/]+\//g, m => `<span style="white-space:nowrap">${m}</span>`);
-		text = text.replace(/\[[^\]]+\]/g, m => `<span style="white-space:nowrap">${m}</span>`);
-		text = text.replace(/⟨[^⟩]+⟩/g, m => `<span style="white-space:nowrap">${m}</span>`);
-		return text;
-	}
-
-	function getBlurbCitation(entry: DisplayLogEntry): string | null {
-		return entry.blurbData?.citation ?? null;
-	}
 
 	// The Report link's email: the word, its reading, and the open letter's rule and source when one is open (`lib/report.ts`).
-	const reportSubject = $derived({ kind: 'word' as const, song, word: displayCyrillic, reading: headerIpa.replace(/#$/, ''), rule: selectedRibbonEntry?.entry ? { letter: selectedRibbonEntry.char, sound: selectedRibbonEntry.ipa, note: hasBlurb(selectedRibbonEntry.entry) ? getBlurbText(selectedRibbonEntry.entry, language) : '', source: getBlurbCitation(selectedRibbonEntry.entry) } : undefined });
+	const reportSubject = $derived({ kind: 'word' as const, song, word: displayCyrillic, reading: headerIpa.replace(/#$/, ''), rule: selectedRibbonEntry?.entry ? { letter: selectedRibbonEntry.char, sound: selectedRibbonEntry.ipa, note: hasBlurb(selectedRibbonEntry.entry) ? blurbText(selectedRibbonEntry.entry, language, notationPrefs) : '', source: selectedRibbonEntry.entry.blurbData?.citation ?? null } : undefined });
 
 	// ── ё sigil interaction ──────────────────────────────────────
 
-	const YO_CANDIDATES = new Set(['е', 'Е']); // Only е can be toggled TO ё
-
-	/**
-	 * Whether a sigil should appear for this entry.
-	 * - е characters are candidates (could become ё)
-	 * - User-toggled positions always show sigil (for undo)
-	 * - Pipeline-confirmed ё characters do NOT show sigil, except a ё read from its context (lane 186)
-	 */
-	function shouldShowYoSigil(re: RibbonEntry): boolean {
-		if (re.type !== 'character') return false;
-		if (yoCharToggles.has(re.displayLogIndex)) return true;
-		// Use raw entry char (not display char which may have combining acute)
-		const rawChar = re.entry?.char ?? re.char; // a ё read from its context (`vse-yo.ts`, `context-reading.ts`) switches back: its е spelling is a word too
-		if (word.yoSource === 'yo-restored' && /^(всё|моём|нём|чём)$/i.test(word.cleanWord)) return rawChar === 'ё' || rawChar === 'Ё';
-		return YO_CANDIDATES.has(rawChar);
-	}
-
-	/** Whether a character position is currently ё (filled circle). */
-	function isYoActive(re: RibbonEntry): boolean {
-		const rawChar = re.entry?.char ?? re.char;
-		return rawChar === 'ё' || rawChar === 'Ё';
-	}
-
 	/** Pending yo toggle: charIndex of sigil awaiting provenance confirmation. */
 	let yoTogglePending = $state<number | null>(null);
-
-	// Reset yo pending when word changes
-	$effect(() => {
-		void word.cleanWord;
-		yoTogglePending = null;
-	});
 
 	function handleYoSigilClick(re: RibbonEntry) {
 		const charIdx = re.displayLogIndex;
@@ -541,126 +301,13 @@
 		}
 	}
 
-	function confirmYoToggle(source: string) {
+	function confirmYoToggle(source: UserStressSource) {
 		if (yoTogglePending === null) return;
 		onyochartoggle?.(yoTogglePending, source);
 		yoTogglePending = null;
 	}
 
-	// ── Character classification for drag eligibility ────────────
-	const CY_SIGNS_SET = new Set(['ь', 'ъ', 'Ь', 'Ъ']);
-
-	function isCyVowelChar(ch: string): boolean {
-		return isModernVowelLetter(ch);
-	}
-
-	function isCySignChar(ch: string): boolean {
-		return CY_SIGNS_SET.has(ch);
-	}
-
-	// ── Drag eligibility (boundary consonants only) ──────────────
-
-	interface DragInfo {
-		canDragLeft: boolean;
-		canDragRight: boolean;
-		/** All ribbon entry indices in this drag unit (self + tethered sign/host). */
-		dragUnitIndices: number[];
-		/** Syllable group index the atom would land in if dragged left. */
-		leftTargetGroup?: number;
-		/** Syllable group index the atom would land in if dragged right. */
-		rightTargetGroup?: number;
-	}
-
-	const dragEligibility = $derived.by((): Map<number, DragInfo> => {
-		const map = new Map<number, DragInfo>();
-		if (isClitic || syllableGroups.length <= 1) return map;
-
-		for (let gi = 0; gi < syllableGroups.length; gi++) {
-			const group = syllableGroups[gi];
-			const entries = group.entries;
-			if (entries.length === 0) continue;
-
-			const hasPrev = gi > 0;
-			const hasNext = gi < syllableGroups.length - 1;
-
-			// RIGHT boundary: last entry(ies) can drag right if next syllable exists
-			if (hasNext) {
-				const lastIdx = entries.length - 1;
-				const lastChar = entries[lastIdx].char;
-
-				if (!isCyVowelChar(lastChar)) {
-					let unitIndices: number[];
-					if (isCySignChar(lastChar) && lastIdx > 0) {
-						// Sign at end: tethered pair with host consonant
-						unitIndices = [entries[lastIdx - 1].index, entries[lastIdx].index];
-					} else if (!isCySignChar(lastChar)) {
-						// Consonant at end
-						unitIndices = [entries[lastIdx].index];
-					} else {
-						continue; // Sign at position 0 with no host: skip
-					}
-
-					for (const idx of unitIndices) {
-						const existing = map.get(idx);
-						if (existing) {
-							existing.canDragRight = true;
-							existing.rightTargetGroup = gi + 1;
-							for (const ui of unitIndices) {
-								if (!existing.dragUnitIndices.includes(ui)) {
-									existing.dragUnitIndices.push(ui);
-								}
-							}
-						} else {
-							map.set(idx, {
-								canDragLeft: false,
-								canDragRight: true,
-								dragUnitIndices: [...unitIndices],
-								rightTargetGroup: gi + 1,
-							});
-						}
-					}
-				}
-			}
-
-			// LEFT boundary: first entry(ies) can drag left if previous syllable exists
-			if (hasPrev) {
-				const firstChar = entries[0].char;
-
-				if (!isCyVowelChar(firstChar) && !isCySignChar(firstChar)) {
-					// Consonant at start
-					let unitIndices: number[];
-					if (entries.length > 1 && isCySignChar(entries[1].char)) {
-						// Consonant followed by sign: tethered pair
-						unitIndices = [entries[0].index, entries[1].index];
-					} else {
-						unitIndices = [entries[0].index];
-					}
-
-					for (const idx of unitIndices) {
-						const existing = map.get(idx);
-						if (existing) {
-							existing.canDragLeft = true;
-							existing.leftTargetGroup = gi - 1;
-							for (const ui of unitIndices) {
-								if (!existing.dragUnitIndices.includes(ui)) {
-									existing.dragUnitIndices.push(ui);
-								}
-							}
-						} else {
-							map.set(idx, {
-								canDragLeft: true,
-								canDragRight: false,
-								dragUnitIndices: [...unitIndices],
-								leftTargetGroup: gi - 1,
-							});
-						}
-					}
-				}
-			}
-		}
-
-		return map;
-	});
+	const dragEligibility = $derived(isClitic ? new Map<number, DragInfo>() : dragsOf(syllableGroups));
 
 	// ── Hover preview state ─────────────────────────────────────
 	let hoverDragIndices = $state<Set<number>>(new Set());
@@ -814,42 +461,16 @@
 
 	function commitDrag(ribbonIndex: number, direction: 'left' | 'right', info: DragInfo) {
 		const re = ribbonEntries[ribbonIndex];
-		if (!re || re.type !== 'character') return;
-
-		const currentBoundaries = computeBoundaries(effectiveSyllables);
-		if (currentBoundaries.length === 0) return;
-
-		const dragUnitDisplayLogIndices = info.dragUnitIndices
-			.map(idx => ribbonEntries[idx]?.displayLogIndex)
-			.filter(di => di >= 0)
-			.sort((a, b) => a - b);
-
-		if (dragUnitDisplayLogIndices.length === 0) return;
-
-		const currentGroupIdx = re.syllableIndex;
-		const newBoundaries = [...currentBoundaries];
-
-		if (direction === 'right' && currentGroupIdx < newBoundaries.length) {
-			newBoundaries[currentGroupIdx] -= dragUnitDisplayLogIndices.length;
-		} else if (direction === 'left' && currentGroupIdx > 0) {
-			newBoundaries[currentGroupIdx - 1] += dragUnitDisplayLogIndices.length;
-		} else {
-			return;
-		}
-
-		// Validate: boundaries must be strictly ascending and non-negative
-		for (let i = 0; i < newBoundaries.length; i++) {
-			if (newBoundaries[i] < 0) return;
-			if (i > 0 && newBoundaries[i] <= newBoundaries[i - 1]) return;
-		}
+		const boundaries = re && boundariesAfterDrag(effectiveSyllables, re, direction, info);
+		if (!boundaries) return;
 
 		// Trigger breathing animation on the affected molecules
-		breathingSource = currentGroupIdx;
-		breathingDest = direction === 'right' ? currentGroupIdx + 1 : currentGroupIdx - 1;
+		breathingSource = re.syllableIndex;
+		breathingDest = direction === 'right' ? re.syllableIndex + 1 : re.syllableIndex - 1;
 		breathingActive = true;
 		setTimeout(() => { breathingActive = false; }, 300);
 
-		onsyllableoverride?.({ boundaries: newBoundaries });
+		onsyllableoverride?.({ boundaries });
 	}
 
 	// ── Breathing animation state (post-drag) ───────────────────
@@ -863,12 +484,6 @@
 	let dictPanelEl: HTMLElement | undefined = $state(undefined);
 	let dictButtonEl: HTMLElement | undefined = $state(undefined);
 
-	// Close dictionary panel when the inspected word changes
-	$effect(() => {
-		void word.cleanWord;
-		dictPanelOpen = false;
-	});
-
 	// Sync input field with current gloss (override or dictionary)
 	$effect(() => {
 		if (dictPanelOpen) {
@@ -881,7 +496,7 @@
 	}
 
 	const glossaryText = $derived(glossary?.get(word.lemma, word.cleanWord, language));
-	const cardSigil = $derived(glossSigilFor(word, language, gloss)); // Lane 149: T for a machine translation, torso for her own gloss.
+	const cardSigil = $derived(glossSigilFor(word, language, gloss)); // T for a machine translation, torso for her own gloss.
 	function handleGlossInput(e: Event) {
 		const input = e.target as HTMLInputElement;
 		const value = input.value.slice(0, 20);
@@ -1083,8 +698,8 @@
 											<span class="atom-arrow" aria-hidden="true">↓</span>
 											<span class="atom-ipa" aria-hidden={re.ipa ? undefined : 'true'} style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span>{#if !re.ipa}<span class="sr-only">, {t('inspector.noSound', language)}</span>{/if}<!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
 										</button>
-											{#if shouldShowYoSigil(re)}
-												<YoSigil isYo={isYoActive(re)} toggled={yoCharToggles.has(re.displayLogIndex)} pending={yoTogglePending === re.displayLogIndex} tabindex={focusedCellIndex === re.index ? 0 : -1} onpress={() => handleYoSigilClick(re)} />
+											{#if showsYoSigil(word, re, yoCharToggles.has(re.displayLogIndex))}
+												<YoSigil isYo={isYo(re)} toggled={yoCharToggles.has(re.displayLogIndex)} pending={yoTogglePending === re.displayLogIndex} tabindex={focusedCellIndex === re.index ? 0 : -1} onpress={() => handleYoSigilClick(re)} />
 											{/if}
 										</span>
 									{/each}
@@ -1101,7 +716,7 @@
 							<div class="ordinal">
 								<span class="ordinal-num">{group.syllableIndex + 1}</span>
 								{#if canAssignStress}
-									<!-- Lane 178: a clitic's circle is never filled or pressed (no stress mark on clitics, Dann 2026-08-06); it still promotes the word. -->
+									<!-- A clitic's circle is never filled or pressed (no stress mark on clitics, Dann 2026-08-06); it still promotes the word. -->
 									{@const circleStressed = group.syllableIndex === (word.governingStress?.[group.syllableIndex] ?? word.stressIndex) && !isClitic}
 									<button
 										class="stress-circle"
@@ -1112,7 +727,7 @@
 									>
 										{#if circleStressed}
 											<svg class="stress-icon" viewBox="0 0 16 16" width="9" height="9" aria-hidden="true">
-												{@html getStressIconSvg(word.stressSource)}
+												{@html stressCircleGlyph(word.stressSource)}
 											</svg>
 										{/if}
 									</button>
@@ -1169,7 +784,8 @@
 				{/if}
 			</div>
 
-			{#if isClitic}<p class="clitic-note">{t(word.isProclitic ? 'inspector.cliticNote.proclitic' : 'inspector.cliticNote.enclitic', language)}</p>{/if}<!-- Lane 178, ruled 2026-12-21 -->
+			{#if isClitic}<p class="clitic-note">{t(word.isProclitic ? 'inspector.cliticNote.proclitic' : 'inspector.cliticNote.enclitic', language)}</p>{/if}
+			{#if isVerifyWord(word)}<p class="clitic-note"><Italics text={t('inspector.verifyNote', language)} /></p>{/if}
 			<!-- Drag ghost overlay -->
 			{#if dragGhostVisible && dragRibbonIndex >= 0}
 				{@const dragEntry = ribbonEntries.find(re => re.index === dragRibbonIndex)}
@@ -1223,7 +839,7 @@
 							{t('inspector.stressAssign.myAssignment', language)}
 						</button>
 						{#if showRevertOption}
-							<button class="provenance-choice revert-choice" onclick={handleRevert}>
+							<button class="provenance-choice" onclick={handleRevert}>
 								{t('inspector.stressAssign.default', language)}
 							</button>
 						{/if}
@@ -1251,9 +867,7 @@
 							<div class="blurb-box" aria-live="polite">
 								{#if promotedFromClitic}
 									<p class="blurb-promotion">
-										{language === 'en'
-											? 'This word was originally identified as an unstressed clitic. Independent stress has been assigned, and the word now receives its own phonological treatment.'
-											: 'Ce mot a été identifié comme un clitique atone. Un accent indépendant lui a été attribué, et il reçoit désormais son propre traitement phonologique.'}
+										{t('inspector.promotedFromClitic', language)}
 									</p>
 									<div class="blurb-promotion-divider"></div>
 								{/if}
@@ -1264,9 +878,9 @@
 										{#if selectedRibbonEntry.ipa}<span class="blurb-ipa">{selectedRibbonEntry.ipa}</span>{:else}<span class="blurb-no-text">{t('inspector.noSound', language)}</span>{/if}
 									</p>
 									{#if hasBlurb(selectedRibbonEntry.entry)}
-										<p class="blurb-text">{@html markRussian(getBlurbText(selectedRibbonEntry.entry, language))}</p>
-										{#if getBlurbCitation(selectedRibbonEntry.entry)}
-											<p class="blurb-citation">{getBlurbCitation(selectedRibbonEntry.entry)}</p>
+										<p class="blurb-text">{@html markRussian(blurbText(selectedRibbonEntry.entry, language, notationPrefs))}</p>
+										{#if selectedRibbonEntry.entry.blurbData?.citation}
+											<p class="blurb-citation">{selectedRibbonEntry.entry.blurbData?.citation}</p>
 										{/if}
 									{:else}
 										<p class="blurb-no-text">{t('inspector.noBlurb', language)}</p>
@@ -1296,7 +910,6 @@
 	}
 
 	/* ═══ Word-change breath (sections 2–5) ══════════════════════ */
-
 	.word-content {
 		animation: breathIn 300ms cubic-bezier(0.4, 0, 0.2, 1);
 	}
@@ -1304,12 +917,6 @@
 	@keyframes breathIn {
 		from { opacity: 0; transform: translateY(-2px); }
 		to   { opacity: 1; transform: translateY(0); }
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.word-content {
-			animation: none;
-		}
 	}
 
 	/* ═══ 2. Word header ═════════════════════════════════════════ */
@@ -1338,50 +945,45 @@
 		display: inline-flex;
 		flex-direction: column;
 		align-items: flex-start;
-		border: 1.5px solid var(--stone-400, #a8a29e);
+		border: 1.5px solid var(--stone-400);
 		border-radius: 6px;
 		padding: 0.5rem 0.75rem;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		position: relative;
 	}
 
 	.word-cyrillic {
 		font-family: var(--font-serif);
-		font-size: 1.6rem;
+		font-size: var(--text-6);
 		font-weight: 600;
 		color: var(--ink-primary);
-		margin-bottom: 0.1rem;
+		margin-bottom: 0.125rem;
 		line-height: 1.3;
 	}
 
 	.word-ipa {
 		font-family: var(--font-sans);
-		font-size: 1.15rem;
+		font-size: var(--text-4);
 		color: var(--ink-secondary);
-		margin-bottom: 0.15rem;
+		margin-bottom: 0.125rem;
 		line-height: 1.3;
 	}
 
 	/* ═══ Dictionary panel ═══════════════════════════════════════ */
 
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched. */
+	/* Pill ends, as ruled in `RepertoirePanel.svelte`. */
 	.dict-button {
 		display: block;
 		width: 100%;
 		min-width: 160px;
-		padding: 0.4rem 0.75rem;
+		padding: 0.5rem 0.75rem;
 		margin-top: 0.25rem;
 		background: var(--sage-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 500;
-		letter-spacing: 0.02em;
+		letter-spacing: 0.02em; text-transform: uppercase;
 		text-align: center;
 		border: none;
 		border-radius: 999px;
@@ -1429,12 +1031,6 @@
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.dict-expansion {
-			animation: none;
-		}
-	}
-
 	.dict-caret {
 		display: block;
 		margin: 0 auto -1px;
@@ -1444,11 +1040,11 @@
 	.dict-lip {
 		height: 6px;
 		background: var(--sage);
-		border-radius: 3px 3px 0 0;
+		border-radius: 6px 6px 0 0;
 	}
 
 	.dict-panel {
-		background: var(--paper-cream, #FDFBF7);
+		background: var(--drawer-bg);
 		border: 2px solid var(--sage);
 		border-top: none;
 		border-radius: 0 0 6px 6px;
@@ -1456,24 +1052,24 @@
 	}
 
 	.dict-edit-cell {
-		padding: 0.5rem 0.6rem 0.3rem;
+		padding: 0.5rem 0.5rem 0.25rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
-		background: #fff;
+		gap: 0.25rem;
+		background: var(--control-surface);
 	}
 
-	.dict-gloss-field { display: flex; align-items: center; gap: 4px; color: #78716c; }
+	.dict-gloss-field { display: flex; align-items: center; gap: 4px; color: var(--stone-500); }
 	.dict-gloss-input {
 		width: 100%;
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--sage-ink);
-		padding: 0.3rem 0.4rem;
+		padding: 0.25rem 0.5rem;
 		border: 1px solid var(--sage);
-		border-radius: 3px;
-		background: #fff;
+		border-radius: 6px;
+		background: var(--control-surface);
 		outline: none;
 		box-sizing: border-box;
 		transition: border-color 150ms ease, box-shadow 150ms ease;
@@ -1486,7 +1082,7 @@
 
 	.dict-capacity {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--sage-ink);
 		text-align: right;
 		margin: 0;
@@ -1498,7 +1094,7 @@
 	}
 
 	.dict-entry-cell {
-		padding: 0.6rem;
+		padding: 0.5rem;
 		background: #F0F3EE;
 	}
 
@@ -1539,7 +1135,7 @@
 
 	.rubric-label {
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 400;
 		font-variant-caps: all-small-caps;
 		letter-spacing: 0.08em;
@@ -1566,7 +1162,7 @@
 		display: flex;
 		gap: 2px;
 		padding: 3px;
-		border: 1.5px solid var(--stone-400, #a8a29e);
+		border: 1.5px solid var(--stone-400);
 		border-radius: 6px;
 		transition: border-color 150ms ease, box-shadow 150ms ease;
 	}
@@ -1588,7 +1184,7 @@
 
 	.yo-chooser-wrapper {
 		padding: 8px 0 4px;
-		border-top: 1px solid var(--stone-200, #e7e5e4);
+		border-top: 1px solid var(--stone-200);
 		margin-top: 8px;
 	}
 
@@ -1602,14 +1198,14 @@
 
 	.yo-chooser-label {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		margin-right: 0.25rem;
 	}
 
 	.stress-chooser-wrapper {
 		padding: 8px 0 4px;
-		border-top: 1px solid var(--stone-200, #e7e5e4);
+		border-top: 1px solid var(--stone-200);
 		margin-top: 8px;
 	}
 
@@ -1623,13 +1219,9 @@
 
 	.chooser-label {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		margin-right: 0.25rem;
-	}
-
-	.revert-choice {
-		border-style: dashed;
 	}
 
 	/* ── Atoms (glyph cells) ─────────────────────────────────── */
@@ -1643,9 +1235,9 @@
 		width: 32px;
 		height: 100px;
 		padding: 18px 0 4px;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		border: 1px solid var(--stone-300);
-		border-radius: 4px;
+		border-radius: 6px;
 		cursor: pointer;
 		font-family: inherit;
 		transition: border-color 150ms ease, background-color 150ms ease;
@@ -1653,7 +1245,7 @@
 	}
 
 	.atom:hover {
-		background: #faf8f4;
+		background: var(--sage-wash);
 		border-color: var(--sage);
 	}
 
@@ -1704,7 +1296,7 @@
 
 	.atom.drag-highlight {
 		border-color: var(--sage);
-		background: #faf8f4;
+		background: var(--sage-wash);
 		box-shadow: 0 0 0 1px color-mix(in srgb, var(--sage) 25%, transparent);
 	}
 
@@ -1714,8 +1306,9 @@
 		width: 6px;
 		height: 80px;
 		align-self: center;
-		border: 1px dashed var(--stone-300, #d6d3d1);
-		border-radius: 2px;
+		border: 1px solid var(--sage);
+		background: var(--sage-wash);
+		border-radius: 6px;
 		opacity: 0.7;
 		flex-shrink: 0;
 	}
@@ -1724,7 +1317,6 @@
 
 	.atom.is-dragging {
 		opacity: 0.3;
-		border-style: dashed;
 	}
 
 	/* ── Drag ghost (follows cursor) ────────────────────────── */
@@ -1739,33 +1331,33 @@
 		width: 32px;
 		height: 100px;
 		padding: 18px 0 4px;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		border: 1.5px solid var(--sage);
-		border-radius: 4px;
+		border-radius: 6px;
 		opacity: 0.4;
 		pointer-events: none;
 		z-index: 10;
 		transform: translate(-50%, -50%);
-		box-shadow: 0 2px 8px rgba(26, 22, 18, 0.12);
+		box-shadow: 0 2px 8px rgba(var(--ink-primary-rgb), 0.12);
 	}
 
 	.drag-ghost-char {
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary);
 		line-height: 1;
 	}
 
 	.drag-ghost-arrow {
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		line-height: 1;
 	}
 
 	.drag-ghost-ipa {
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1;
 	}
@@ -1801,21 +1393,21 @@
 
 	.atom-char {
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary);
 		line-height: 1;
 	}
 
 	.atom-arrow {
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		line-height: 1;
 	}
 
 	.atom-ipa {
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1;
 	}
@@ -1833,8 +1425,8 @@
 		height: 100px;
 		padding: 10px 0;
 		background: transparent;
-		border: 1px solid var(--stone-200, #e7e5e4);
-		border-radius: 4px;
+		border: 1px solid var(--stone-200);
+		border-radius: 6px;
 		cursor: default;
 		display: flex;
 		align-items: center;
@@ -1843,8 +1435,8 @@
 	}
 
 	.atom-arrow-icon {
-		font-size: 1.1rem;
-		color: var(--stone-400, #a8a29e);
+		font-size: var(--text-4);
+		color: var(--stone-400);
 		font-weight: 600;
 		line-height: 1;
 	}
@@ -1862,7 +1454,7 @@
 
 	.ordinal-num {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-secondary);
 		line-height: 1;
@@ -1913,6 +1505,7 @@
 
 	.stress-icon {
 		display: block;
+		color: var(--ink-on-jewel);
 	}
 
 	/* ═══ Blurb (inside organism, below ribbon body) ══════════════ */
@@ -1933,7 +1526,7 @@
 
 	.blurb-container {
 		position: relative;
-		margin-top: 14px;
+		margin-top: 1rem;
 		padding-bottom: 4px;
 		animation: blurbFadeIn 250ms ease both;
 	}
@@ -1959,10 +1552,20 @@
 		transition: left 200ms ease;
 	}
 
+	@media (prefers-reduced-motion: reduce) {
+		.blurb-wrapper, .blurb-caret {
+			transition: none;
+		}
+
+		.word-content, .dict-expansion, .yo-chooser, .stress-chooser, .blurb-container {
+			animation: none;
+		}
+	}
+
 	.blurb-lip {
 		height: 6px;
 		background: var(--sage);
-		border-radius: 3px 3px 0 0;
+		border-radius: 6px 6px 0 0;
 	}
 
 	.blurb-box {
@@ -1973,52 +1576,52 @@
 		padding: 16px;
 		max-height: 200px;
 		overflow-y: auto;
-		box-shadow: 0 4px 12px rgba(26, 22, 18, 0.08);
+		box-shadow: 0 4px 12px rgba(var(--ink-primary-rgb), 0.08);
 	}
-	@media (max-width: 767px) { .blurb-box { max-height: none; overflow-y: visible; } } /* Lane 163: on a phone the card grows and the drawer scrolls; the 200 px cap hid the French citation below the card's own fold. */
+	@media (max-width: 767px) { .blurb-box { max-height: none; overflow-y: visible; } } /* On a phone the card grows and the drawer scrolls; the 200 px cap hid the French citation below the card's own fold. */
 	.blurb-header {
 		display: flex;
 		align-items: baseline;
-		gap: 0.35rem;
+		gap: 0.25rem;
 		margin-bottom: 0.5rem;
 	}
 
 	.blurb-char {
 		font-family: var(--font-serif);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
 	}
 
 	.blurb-arrow-sep {
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 	}
 
 	.blurb-ipa {
 		font-family: var(--font-sans);
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		color: var(--ink-secondary);
 	}
 
 	.blurb-text {
 		font-family: var(--font-serif);
-		font-size: 15px;
+		font-size: var(--text-3);
 		line-height: 1.6;
 		color: var(--ink-primary);
 	}
 
 	.blurb-no-text {
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		font-style: italic;
 	}
 
-	.clitic-note { margin: 0.5rem 0 0; text-align: center; font-family: var(--font-serif); font-size: 0.8rem; line-height: 1.5; color: var(--ink-secondary); }
+	.clitic-note { margin: 0.5rem 0 0; text-align: center; font-family: var(--font-serif); font-size: var(--text-2); line-height: 1.5; color: var(--ink-secondary); }
 	.blurb-promotion {
 		font-family: var(--font-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		line-height: 1.5;
 		color: var(--ink-secondary);
 		font-style: italic;
@@ -2027,7 +1630,7 @@
 	.blurb-promotion-divider {
 		width: 100%;
 		height: 0;
-		border-top: 0.5px solid var(--stone-300, #d6d3d1);
+		border-top: 0.5px solid var(--stone-300);
 		margin: 0.5rem 0;
 	}
 
@@ -2035,28 +1638,21 @@
 
 	.blurb-citation {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
-		margin-top: 0.35rem;
+		margin-top: 0.25rem;
 		line-height: 1.4;
 	}
 
 	/* ── Provenance choice buttons (shared by stress and ё choosers) ── */
 
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched.
-
-	   It was 3 px, the one control radius nothing else in the tree spent. */
+	/* Pill ends, as ruled in `RepertoirePanel.svelte`. */
 	.provenance-choice {
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		border: 1px solid var(--stone-300);
 		border-radius: 999px;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 		cursor: pointer;
 		padding: 2px 8px;
@@ -2066,7 +1662,7 @@
 
 	.provenance-choice:hover {
 		border-color: var(--sage);
-		background: #faf8f4;
+		background: var(--sage-wash);
 		color: var(--ink-primary);
 	}
 
@@ -2082,9 +1678,9 @@
 		justify-content: center;
 		width: 22px;
 		height: 22px;
-		border: 1px solid var(--stone-400, #a8a29e);
+		border: 1px solid var(--stone-400);
 		border-radius: 50%;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		color: var(--ink-secondary);
 		cursor: pointer;
 		padding: 0;
@@ -2108,7 +1704,7 @@
 		height: 12px;
 	}
 
-	/* A finger's floor, 44 px (lane 201, audit g-4.3). The marks stay their size; the area grows into empty paper, never over a neighbour. */
+	/* A finger's floor, 44 px (audit g-4.3). The marks stay their size; the area grows into empty paper, never over a neighbour. */
 	@media (pointer: coarse) {
 		.ordinal { position: relative; min-height: 44px; min-width: 44px; }
 		.stress-circle::before, .reset-button::before { content: ''; position: absolute; inset: 0 -5px; }

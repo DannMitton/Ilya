@@ -1,5 +1,5 @@
 /**
- * «все» READ AS «всё» WHERE THE LINE ALLOWS NO PLURAL (lane 186, 2026-12-24).
+ * «все» READ AS «всё» WHERE THE LINE ALLOWS NO PLURAL (2026-12-24).
  *
  * Print usually drops the dots, so «все» is two words: все [fsʲɛ], "everyone, all" (plural), and всё [fsʲo],
  * "everything" (neuter singular), or "still, all the time" (adverb). Wiktionary has both ("все: alternative
@@ -97,7 +97,7 @@ const ENDS = /[.,!?;:…—–()]/;
 export type VseSense = 'everything' | 'still' | 'yet';
 
 /** The reading of the «все» or «всё» at `i`; null keeps the print. */
-export function readVse(line: readonly VseWord[], i: number, lookup: VseLookup, nextLine?: readonly VseWord[]): VseSense | null {
+function readVse(line: readonly VseWord[], i: number, lookup: VseLookup, nextLine?: readonly VseWord[]): VseSense | null {
 	const at = (k: number) => (line[k] ? fold(line[k].cleanWord) : undefined);
 	if (at(i) !== 'все') return null; // `fold` has turned a printed всё into this too: for it, only the sense is read
 	// не все: not everyone, not all. как все: like everyone.
@@ -187,7 +187,7 @@ export interface VseMark {
 
 /**
  * The glosses of всё the adverb, beside the curated "everything, tout". Wiktionary, всё, adverb: "always, all the time",
- * "still"; всё же, "still, all the same". THE FRENCH AWAITS DANN'S RULING (lane 186).
+ * "still"; всё же, "still, all the same". THE FRENCH AWAITS DANN'S RULING.
  */
 const SENSE_GLOSS: Partial<Record<VseSense, { en: string; fr: string }>> = {
 	still: { en: 'still', fr: 'toujours' },

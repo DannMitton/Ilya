@@ -1,5 +1,5 @@
 /**
- * Lane 138: Find's folding and ranking. The DOM walk (`readUnits`) and the arrival are tested in the browser, in
+ * Find's folding and ranking. The DOM walk (`readUnits`) and the arrival are tested in the browser, in
  * e2e/reading-find.test.ts.
  */
 import { describe, expect, it } from 'vitest';

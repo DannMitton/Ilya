@@ -15,7 +15,7 @@ describe('the ten buttons', () => {
 		expect(states.i).toBe('sung');
 		expect(states.e).toBe('placed');
 		expect(buttonLabel('i', 'sung', true, 'en')).toBe('cardinal-i, recorded, selected');
-		// Lane 162 (A14): once personal a hollow dot is a synthetic value; before seven, a vowel not yet recorded.
+		// Once personal a hollow dot is a synthetic value; before seven, a vowel not yet recorded.
 		expect(buttonLabel('ɨ', 'placed', false, 'en')).toBe('velar-i, synthetic value');
 		expect(buttonLabel('ɨ', 'placed', false, 'fr')).toBe('i vélaire, valeur de synthèse');
 		expect(buttonLabel('ɨ', 'placed', false, 'en', false)).toBe('velar-i, not yet recorded');
@@ -89,7 +89,7 @@ describe('the main button', () => {
 describe('the cue', () => {
 	it('shows the bracketed symbol to the eye and the spoken name to the ear', () => {
 		expect(cueText({ key: 'pacifier.singFirst', vowel: 'ɨ' }, 'en')).toEqual({
-			// Lane 106: the cue at every take, English RULED by Dann 2026-12-04 19:23.
+			// The cue at every take, English RULED by Dann 2026-12-04 19:23.
 			eye: 'Sing [ɨ] as you usually do, comfortably on a low or middle note.',
 			ear: 'Sing the velar-i vowel as you usually do, comfortably on a low or middle note.'
 		});
@@ -128,8 +128,8 @@ describe('the cue', () => {
 describe('the first-time explanation', () => {
 	it('is sheet line 17, for the vowel in the selection (the bracketed symbol)', () => {
 		const en = firstTimeExplanation('i', 'en');
-		// Lane 106: English RULED by Dann 2026-12-04 19:23; the French is the desk's draft, not ruled.
-		expect(en).toBe('Start gives you a breath, then sing [i] as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures three frys to find your resonances.');
+		// English RULED by Dann 2026-12-04 19:23; the French is the desk's draft, not ruled.
+		expect(en).toBe('Start gives you a breath, then sing [i] as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures the fry to find your resonances.');
 		expect(firstTimeExplanation('i', 'fr')).toContain('chantez ensuite [i] comme d’habitude');
 	});
 });

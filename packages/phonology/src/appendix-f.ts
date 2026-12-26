@@ -8,7 +8,7 @@
  *
  * DANN RULED (2026-12-14 21:45 UTC): the printed reading follows Grayson, and the word card names the alternative (sung, not speech).
  *
- * The list is Grayson's printed IPA, typed from the page images (lane 157), one row per word: [word, IPA, page]. What each ⟨е⟩ and
+ * The list is Grayson's printed IPA, typed from the page images, one row per word: [word, IPA, page]. What each ⟨е⟩ and
  * ⟨о⟩ does is READ from that IPA: the Cyrillic vowels and the IPA vowels pair one to one, in order (every row but мадемуазель,
  * whose first ⟨е⟩ Grayson does not sound, /mʌd mu ɑ ˈzɛlʲ/: there the vowels pair from the end).
  *   - an ⟨е⟩ after a consonant whose IPA has no ʲ: that consonant stays hard (`appendixFHard`);

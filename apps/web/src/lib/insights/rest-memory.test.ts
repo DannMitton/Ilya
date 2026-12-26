@@ -27,7 +27,7 @@ describe('a rest carrying her remembered pitch, as INSIGHTS reads it', () => {
 	const line = [ev('a', P('F', 3)), ev('r', undefined)];
 	const high = P('A', 4); // above the range below
 	const profile = { range: { lowest: P('C', 3), highest: P('G', 4) } } as never;
-	const score = (vocalLine: VocalLineEvent[]) => ({ vocalLine, graceNotes: [], measures: [{ index: 0, number: 1 }] }) as never;
+	const score = (vocalLine: VocalLineEvent[]) => ({ vocalLine, graceNotes: [], measures: [{ index: 0, number: '1' }] }) as never;
 
 	it('names nothing while it is a rest, and names A4 once it is a note again', () => {
 		const toNote = toggleRest({}, line, 'r', P('B', 3), line[1]);

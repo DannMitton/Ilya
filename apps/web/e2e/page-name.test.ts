@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
-import { waitForDictionary } from './helpers';
+import { addScore, waitForDictionary } from './helpers';
 
 /*
  * THE NAME A SAVED OR PRINTED PAGE TAKES (QUEUE row 137, `docs/sessions/brief-code-row137-page-name_r5_2026-12-03.md`,
@@ -17,8 +17,7 @@ const title = (page: Page) => page.evaluate(() => document.title);
 async function openWithScore(page: Page) {
 	await page.goto('/');
 	await waitForDictionary(page);
-	await page.locator('input[type="file"].hidden-input').setInputFiles(FIXTURE);
-	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
+	await addScore(page, FIXTURE);
 }
 
 test('with a song open the three documents take three names, and tabs and language change them without a reload', async ({ page }) => {
@@ -43,9 +42,9 @@ test('with a song open the three documents take three names, and tabs and langua
 
 test('off the studio the title is the static one, and it comes back on return', async ({ page }) => {
 	await openWithScore(page);
-	await page.getByRole('button', { name: 'LEARN', exact: true }).click();
+	await page.getByRole('button', { name: 'Learn', exact: true }).click();
 	await expect.poll(() => title(page)).toBe(STATIC);
-	await page.getByRole('button', { name: 'GUIDE', exact: true }).click();
+	await page.getByRole('button', { name: 'Guide', exact: true }).click();
 	await expect.poll(() => title(page)).toBe(STATIC);
 	await page.getByRole('tab', { name: 'MELODY' }).click();
 	await expect.poll(() => title(page)).toBe(`Mussorgsky - ${SONG} - MELODY`);

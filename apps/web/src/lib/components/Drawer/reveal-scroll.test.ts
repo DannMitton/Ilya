@@ -34,7 +34,7 @@ describe('revealScrollTop', () => {
 	});
 });
 
-/* N.203 lane 61, Step 2: a link's target. The word tap's expectations above are unchanged. */
+/* A link's target. The word tap's expectations above are unchanged. */
 describe('revealScrollTop for a link (Dann 2026-11-16 20:13)', () => {
 	it('on a phone, leaves the Drawer alone when the target is inside the window (a word tap would send it to 0)', () => {
 		expect(revealScrollTop({ phone: true, link: true, scrollTop: 480, window: win, head: { top: 300, bottom: 340 } })).toBeNull();

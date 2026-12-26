@@ -1,5 +1,5 @@
 /**
- * FIND, ACROSS THE GUIDE AND LEARN (lane 138, 2026-12-14). Lane 136 shows one screen at a time and hides the rest with
+ * FIND, ACROSS THE GUIDE AND LEARN (2026-12-14). Lane 136 shows one screen at a time and hides the rest with
  * `hidden`, so the browser's own find no longer reaches most of the text, and only one of the two documents is ever
  * mounted. Dann ruled that Find searches both (2026-12-11), and its wording on 2026-12-14 at 01:02 UTC.
  *
@@ -47,7 +47,7 @@ export interface FindResult {
 
 /* ── Folding ──────────────────────────────────────────── */
 
-const SPACE = /[\s   ]/;
+const SPACE = /[\s\u00A0\u202F\u2009]/;
 
 /** One character's folded form: may be empty (a combining mark) or two letters (œ). */
 function foldChar(c: string): string {

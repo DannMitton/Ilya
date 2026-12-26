@@ -24,7 +24,7 @@ describe('the sheet\'s shadow is the app\'s float shadow', () => {
 });
 
 describe('the sheet leaves as the prototype has it', () => {
-	it('the scrim leaves in 260 ms and the sheet in 180 ms, ease-out (prototype lines 24 and 27)', () => {
+	it('the scrim leaves in 260 ms and the sheet in 180 ms, ease-out', () => {
 		expect(proto).toMatch(/\.scrim\{[^}]*transition:opacity 260ms ease-out\}/);
 		expect(proto).toMatch(/\.sheet\{[^}]*transition:opacity 180ms ease-out,transform 180ms ease-out\}/);
 		expect(LEAVE_MS).toBe(260);

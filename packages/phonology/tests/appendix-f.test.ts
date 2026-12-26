@@ -5,8 +5,9 @@
  * WHEN IT FAILS: a listed loanword prints a soft consonant before ⟨е⟩ (кафе [fʲɛ]), a reduced vowel (анданте [tʲɪ]), a [j] after
  * a vowel (поэтесса), or two consonants for a pair Grayson prints single (антенна); or a word outside the list changes.
  */
+import { setDictionary } from '@ilya/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, transcribeWord } from '../src/index';
+import { transcribeWord } from '../src/index';
 import { APPENDIX_F, isAppendixFWord, readRow } from '../src/appendix-f';
 
 const VOWELS = 'аеёиоуыэюя';
@@ -27,7 +28,7 @@ function stressOf(word: string, ipa: string): number {
 }
 
 const rows = APPENDIX_F.filter(([w]) => !w.endsWith('-') && w !== 'метр').map(([w, ipa, page]) => [w.replace(/-/g, ''), ipa, page] as const);
-beforeAll(() => setStressDictionary(Object.fromEntries(rows.map(([w, ipa]) => [w, { s: stressOf(w, ipa), l: w }]))));
+beforeAll(() => setDictionary(Object.fromEntries(rows.map(([w, ipa]) => [w, { s: stressOf(w, ipa), l: w }]))));
 
 const flat = (s: string) => s.normalize('NFC').replace(/[ˈˌ ‿]/g, '').replace(/ɡ/g, 'g');
 

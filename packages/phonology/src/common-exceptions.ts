@@ -25,7 +25,7 @@
  */
 
 import type { SilentLetter } from './consonant-deletion';
-import type { TranscriptionLogEntry } from './engine';
+import type { TranscriptionLogEntry } from './log-entry';
 
 const lower = (word: string) => word.toLowerCase().replace(/ё/g, 'е');
 
@@ -36,10 +36,10 @@ export function angelSoftNIndex(word: string): number {
 }
 
 /** True for the interjection ага (Grayson's /ɑ ˈhɑ/). */
-export const isAga = (word: string) => lower(word) === 'ага';
+const isAga = (word: string) => lower(word) === 'ага';
 
 /** True for сейчас (Grayson's /si ˈtʃʲɑs/). Its ⟨с⟩ (index 0) is hard, its ⟨е⟩ (1) is [i], and its ⟨й⟩ (2) is not read. */
-export const isSeychas = (word: string) => lower(word) === 'сейчас';
+const isSeychas = (word: string) => lower(word) === 'сейчас';
 
 /** The index of the ⟨е⟩ of the stem танцев-, which Grayson reads [ɑ], or -1. */
 export function tantsevatEIndex(word: string): number {
@@ -122,7 +122,7 @@ export const CHTO_DERIVATIVES: Readonly<Record<string, Record<string, string>>> 
  */
 const CHN_AS_SHN = /^(конечно|нарочно)$|скучн|^булочн(?!и[кц])|^яичниц/;
 
-/** The word's ⟨чн⟩ override, for `engine.ts` `findSpecialClusters`; undefined where ⟨чн⟩ is read by the rules. */
+/** The word's ⟨чн⟩ override, for `findSpecialClusters` (special-clusters.ts); undefined where ⟨чн⟩ is read by the rules. */
 export function chnAsShn(word: string): Record<string, string> | undefined {
   if (!CHN_AS_SHN.test(lower(word))) return undefined;
   return { 'чн': /чн[еёиюя]/.test(word.toLowerCase()) ? 'ʃɲ' : 'ʃn' }; // яичница, скучнее: a soft ⟨н⟩

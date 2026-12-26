@@ -1,6 +1,6 @@
 /**
- * ROW 172 step 3: the quiet line above TEXT's sheet names the witness INPUT's pill chose, in capitals
- * (Dann 2026-11-01 13:26), as text and not as a control, and does not print (`CONTRACT.md` §8).
+ * The quiet line above TEXT's sheet names the witness INPUT's pair chose, in capitals (Dann 2026-11-01), as text and not as a control, and it
+ * does not print.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';

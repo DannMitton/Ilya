@@ -1,34 +1,21 @@
 /**
- * N.161b, on the engraved Sunless no. 1, the fixture `score-seat.test.ts` and
- * `clitic-seat.test.ts` read. The map a waiting seat is spent on is the one
- * `applyArrival` leaves behind: the clitic fold applied to an empty map.
+ * The waiting seat, on the engraved Sunless no. 1, the fixture `score-seat.test.ts` and `clitic-seat.test.ts` read. Its map is
+ * the one an arrival leaves behind: the clitic fold applied to an empty map.
  */
 
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { collectScoreWords, scoreWordsText } from './score-words';
 import { findCliticFolds, seatCliticFolds } from './clitic-seat';
 import { buildSlotQueue, type PairingMap } from './pairings';
 import { seatScoreWords } from './score-seat';
 import { seatWaitingScore } from './waiting-seat';
 import type { LineData } from '$lib/types';
-
-const xml = readFileSync(
-	fileURLToPath(new URL('./ingestion/fixtures/sunless-01-finale-lone-v.musicxml', import.meta.url)),
-	'utf8',
-);
+import { fixtureScore } from './ingestion/parse-score.support';
 
 async function parse(): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({
-		format: 'musicxml',
-		data: parseXml(xml) as unknown as Document,
-		sourcePath: 'sunless-01-engraved.musicxml',
-	});
-	return res.score;
+	return fixtureScore('sunless-01-finale-lone-v.musicxml');
 }
 
 function poemLines(score: ParsedScore): LineData[] {
@@ -38,7 +25,7 @@ function poemLines(score: ParsedScore): LineData[] {
 const key = (o: { lineIndex: number; wordIndex: number; slotIndex: number }) =>
 	`${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`;
 
-/** What `seatFilledPoem` did to a waiting seat before N.161b. */
+/** A seat that runs the fold over everything, which is what the waiting seat must not do. */
 function oldSpend(score: ParsedScore, map: PairingMap, lines: LineData[]): PairingMap {
 	return seatCliticFolds(score, seatScoreWords(score, map, lines).map);
 }

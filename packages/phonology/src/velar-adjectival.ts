@@ -13,7 +13,7 @@ interface VelarLookup { lemma?: string; pos?: string; allEntries?: ReadonlyArray
 const NAMES: ReadonlySet<string> = new Set(['сергий', 'евтихий', 'пелагий']);
 
 /** True where the ending is the adjective's. `lookup` is the dictionary's answer for a word. */
-export function isVelarAdjective(word: string, lookup: (w: string) => VelarLookup | null): boolean {
+function isVelarAdjective(word: string, lookup: (w: string) => VelarLookup | null): boolean {
   const w = word.toLowerCase();
   if (NAMES.has(w)) return false;
   if (/[сц]кий$/.test(w)) return true;
@@ -28,4 +28,15 @@ export function isVelarAdjective(word: string, lookup: (w: string) => VelarLooku
     return lemma.endsWith('ия') || ((pos === 'noun' || pos === 'name') && lemma === w);
   };
   return !entries.every(noun);
+}
+
+/**
+ * Which part of the adjective's ending -кий, -гий, or -хий the letter at `index` is, or null. In the Stage reading the velar stays
+ * hard and ⟨и⟩ is [ɨ] (Grayson 2012, pp. 301-303). русский keeps the modern, soft ending (p. 233).
+ */
+export function velarEndingRole(word: string, index: number, lookup: (w: string) => VelarLookup | null): 'velar' | 'i' | null {
+  const start = word.length - 3;
+  if (index !== start && index !== start + 1) return null;
+  if (word === 'русский' || !/[кгх]ий$/.test(word) || !isVelarAdjective(word, lookup)) return null;
+  return index === start ? 'velar' : 'i';
 }

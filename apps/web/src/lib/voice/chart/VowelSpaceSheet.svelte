@@ -57,8 +57,8 @@
 	const model = $derived(buildChartModel(profile, voiceType));
 	/** The type the ovals are drawn from: hers, or with none chosen the closest (`ovalType`). */
 	const ovals = $derived(ovalType(profile, voiceType));
-	// A row for each recorded vowel's reading and for each placeholder the chart draws (N.203 lane 60, Step 5): ten for a declared type. Where no
-	// placeholder is drawn (lane 106, item 1b: the union bands), the table lists the recorded vowels only, so nothing says a placeholder exists.
+	// A row for each recorded vowel's reading and for each placeholder the chart draws: ten for a declared type. Where no
+	// placeholder is drawn (item 1b: the union bands), the table lists the recorded vowels only, so nothing says a placeholder exists.
 	const hasZones = $derived(model.zones.length > 0);
 	const hasPlaceholders = $derived(model.placeholders.length > 0);
 	const rows = $derived(summaryRows(profile, model.placeholders, language));
@@ -162,7 +162,7 @@
 				<span>{tv('sheet.legend.zones', language)}{#if ovals !== voiceType}{' '}{tv('sheet.legend.closest', language)}{/if}</span>
 			</li>
 		{:else}
-			<!-- Lane 106, item 1b: no ovals are drawn, so the legend says what the chart shows and how to bring the ovals in. No swatch: there is nothing to match it to. -->
+			<!-- No ovals are drawn, so the legend says what the chart shows and how to bring the ovals in. No swatch: there is nothing to match it to. -->
 			<li class="no-zones" data-legend="noZones">
 				<span class="swatch-space" aria-hidden="true"></span>
 				<span>{tv('sheet.legend.noZones', language)}</span>
@@ -175,7 +175,7 @@
 	</ul>
 
 	{#if hasZones}
-		<!-- Where the ovals come from; with no ovals drawn (lane 106) there is nothing to source. -->
+		<!-- Where the ovals come from; with no ovals drawn there is nothing to source. -->
 		<p class="provenance"><Italics text={sheetProvenance(ovals, language)} /></p>
 	{/if}
 </section>
@@ -199,18 +199,18 @@
 	.sheet-head h2 {
 		margin: 0;
 		font-family: var(--font-serif);
-		font-size: 1.375rem;
+		font-size: var(--text-5);
 		font-weight: 600;
 		line-height: 1.2;
 	}
 	.sheet-sub {
 		margin: 0.15rem 0 0;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 	.sheet-voice {
 		margin: 0.15rem 0 0;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--rose-ink);
 	}
@@ -227,7 +227,7 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 	.axis-side {
@@ -240,7 +240,7 @@
 		justify-content: flex-end;
 		writing-mode: vertical-rl;
 		transform: rotate(180deg);
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 	.axis-sym {
@@ -254,7 +254,7 @@
 		height: auto;
 	}
 	.chart-ground {
-		fill: var(--paper-light, #f5f1e8);
+		fill: var(--paper-light);
 	}
 	.chart-frame {
 		fill: none;
@@ -268,7 +268,7 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 0.35rem 1.25rem;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary);
 	}
@@ -281,7 +281,7 @@
 		flex: none;
 		margin-top: 0.1rem;
 	}
-	/* The noZones entry has no swatch; this keeps its words in line with the entries that do (lane 106). */
+	/* The noZones entry has no swatch; this keeps its words in line with the entries that do. */
 	.swatch-space {
 		flex: none;
 		width: 24px;
@@ -290,7 +290,7 @@
 		fill: var(--rose-jewel);
 	}
 	.swatch-ghost {
-		fill: var(--paper-light, #f5f1e8);
+		fill: var(--paper-light);
 		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 		stroke-dasharray: 2.5 2;
@@ -307,13 +307,13 @@
 	.readings {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-variant-numeric: tabular-nums;
 	}
 	.readings caption {
 		text-align: left;
 		font-family: var(--font-serif);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		padding-bottom: 0.25rem;
 	}
@@ -321,7 +321,7 @@
 	.readings td {
 		text-align: left;
 		padding: 0.18rem 0.5rem 0.18rem 0;
-		border-bottom: 1px solid var(--stone-300, #d6d3d1);
+		border-bottom: 1px solid var(--stone-300);
 		font-weight: 400;
 	}
 	.readings thead th {
@@ -330,7 +330,7 @@
 	}
 	.col-unit {
 		font-weight: 400;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 	.col-vowel {
@@ -354,14 +354,14 @@
 		display: block;
 		margin-left: 1.6em;
 		white-space: normal;
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		color: var(--ink-tertiary);
 	}
 	/* Narrow screens (390 px, measured): one line a row. The number and its note stay together, the type steps down a size, and the gaps close. */
 	@media (max-width: 430px) {
 		.readings {
-			font-size: 0.8125rem;
+			font-size: var(--text-2);
 		}
 		.readings td {
 			white-space: nowrap;
@@ -372,7 +372,7 @@
 		.vowel-sheet:not(.for-print) {
 			gap: 0.55rem;
 		}
-		/* Lane 113 (brief A1 r2 item 4, DESK DEFAULT): one column on a phone. Two columns of 151 px at 390 px ran the first item 228 px tall
+		/* One column on a phone. Two columns of 151 px at 390 px ran the first item 228 px tall
 		   beside a neighbour of 70 (measured). Scoped as the rule above is, so the printed legend is never reached. */
 		.vowel-sheet:not(.for-print) .legend {
 			grid-template-columns: 1fr;
@@ -396,7 +396,7 @@
 		border: none;
 		padding: 0 0.25rem;
 		font: inherit;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		line-height: 1;
 		color: var(--ink-tertiary);
 		cursor: pointer;
@@ -413,8 +413,8 @@
 	.row-sym {
 		display: inline-block;
 		min-width: 1.4em;
-		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
-		font-size: 1.05em;
+		font-family: var(--font-ipa-label);
+		font-size: 1.05em; /* type: an IPA symbol, matched to the letters beside it */
 	}
 	.row-name {
 		color: var(--ink-secondary);
@@ -431,16 +431,16 @@
 	}
 	.provenance {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-tertiary);
 	}
 
 	/* The page the print dialogue gets (`print-sheet.ts` mounts the sheet on the body and marks the body). The app's own
-	   print rules hide the drawer and set the page to letter with no margin (`app.css`, `@media print`), so this sheet carries
+	   print rules hide the drawer and set the page to the singer's paper size with no margin (`routes/+layout.svelte`), so this sheet carries
 	   its own half-inch margin, prints white, and keeps its colours on paper. Nothing interactive is drawn (`forPrint`). */
 	.vowel-sheet.for-print {
-		width: 8.5in;
+		width: var(--sheet-width, 8.5in);
 		padding: 0.35in 0.5in;
 		gap: 0.35rem;
 		background: #ffffff;
@@ -453,7 +453,7 @@
 	}
 	/* One letter sheet, measured (Step 6): the rows, the legend, and the provenance take less room on paper than on the screen. */
 	.vowel-sheet.for-print .readings {
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 	}
 	.vowel-sheet.for-print .readings th,
 	.vowel-sheet.for-print .readings td {
@@ -466,11 +466,11 @@
 		margin-left: 0.6em;
 	}
 	.vowel-sheet.for-print .legend {
-		font-size: 0.75rem;
+		font-size: var(--text-1);
 		gap: 0.2rem 1rem;
 	}
 	.vowel-sheet.for-print .provenance {
-		font-size: 0.65rem;
+		font-size: var(--text-1);
 	}
 	@media print {
 		:global(body.printing-vowel-sheet > *:not(.vowel-sheet-print-root)) {
@@ -481,7 +481,7 @@
 		}
 		:global(.vowel-sheet-print-root) {
 			display: block;
-			width: 8.5in;
+			width: var(--sheet-width, 8.5in);
 			margin: 0;
 			padding: 0;
 		}

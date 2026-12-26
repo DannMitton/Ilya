@@ -2,8 +2,8 @@
  * The score reader for a scan: homr, run in the browser by homr-web.
  *
  * homr-web (https://github.com/jymen/homr-web, AGPL-3.0) is a dependency of
- * this app in a changed copy, 0.2.0-ilya.10, installed from the packed file
- * `third_party/homr-web/homr-web-0.2.0-ilya.10.tgz`. The copy's source is in
+ * this app in a changed copy, installed from the packed file `package.json`
+ * names. The copy's source is in
  * `third_party/homr-web/`, because the licence asks that a changed copy carry
  * its source; `CHANGES-ilya.md` there lists every change. The reader asks it
  * for homr's model 465 (`model: '465'`), which reads with that model and with
@@ -34,21 +34,17 @@
  * `scripts/copy-ort-wasm.mjs` copies them from the installed onnxruntime-web.
  */
 import type { Progress, Recognizer } from 'homr-web';
-import { joinPages, type LookAtPage } from './join-pages';
-import { lookOverNotes, type GreyPage } from './tuplet-number';
-import { loadTemplates, type TemplateMark } from './tuplet-digits';
+import { assembleSong, wideStaves, type AssembledSong, type PageRead, type PagesRead, type SongDeps } from './assemble-song';
+import { decodeRegionInBrowser } from './look-over-pages';
 import { OMR_MODEL } from './stamp';
-import type { ReadMetres } from './metre-client';
-import type { MetreSeen } from './metre-witness';
-import type { ReadUnderlay, UnderlayPage } from './underlay-page';
-import { applyUnderlay } from './underlay-song';
-import { markUnreadBars, markUnreadPages, type BarRange } from './unread-bars';
+import type { ReadMetres } from './metre/metre-client';
+import type { StaffBoxLike } from './staff-geometry';
+import type { ReadUnderlay, UnderlayPage } from './words/underlay-page';
 import { readerDown } from './reader-down';
-import { markExtenders } from './extend-convention';
-import { markCarriedWords, markNoteless, type SongCarried } from './carried-words';
-import type { KeptSystem } from './kept-bands';
+import type { KeptSystem } from '$lib/library/kept-reading';
+import { readMarginsInBrowser } from './words/verse-labels';
 import { choosePathFor, type GpuLike, type PathChoice, type PreferredBackend } from './path-choice';
-import { describeError } from './underlay-reader';
+import { describeError } from './words/underlay-reader';
 import { readBytesFor } from './model-bytes';
 
 /**
@@ -63,7 +59,7 @@ export const OMR_MODELS_BASE: string =
 export const ORT_WASM_BASE = '/omr/ort/';
 
 /**
- * Progress of a read of several pages: which page, and homr-web's own stage, or one of Ilya's own (lane 147): `words` and `metre` start
+ * Progress of a read of several pages: which page, and homr-web's own stage, or one of Ilya's own: `words` and `metre` start
  * (0 of 1) when a page's notes are written and settle (1 of 1) when that page's underlay or time-signature read ends; `retry` marks the
  * second pass on WebAssembly. A `models` event's total is the bytes this read fetches (`model-bytes.ts`), not homr-web's every model.
  */
@@ -90,6 +86,8 @@ export type OmrReadResult =
 			pathNote?: string;
 			/** Where each voice system's lyric band stood on the scan, as fractions of its page (`kept-bands.ts`). Present only when the underlay reader ran and answered. Kept with the reading. */
 			bands?: KeptSystem[];
+			/** For each page given, the staves homr found on it; null where the page is no page of the song's music (no music, or a cover); absent where its answer did not say, or it was not read. The poem finder looks around them (`poem-finder.ts`). */
+			pageStaves?: (StaffBoxLike[] | null | undefined)[];
 	  }
 	| {
 			ok: false;
@@ -99,19 +97,15 @@ export type OmrReadResult =
 	  };
 
 /** What the reader needs from the outside. Real in the app; fakes in `homr-reader.test.ts`. */
-export interface ReaderDeps {
+export interface ReaderDeps extends SongDeps {
 	/** The feature test: which path to ask for, and why it is not WebGPU when it is not. */
 	choose(): Promise<PathChoice>;
 	/** Makes a recognizer that prefers `prefer`. */
 	create(prefer: PreferredBackend): Promise<Recognizer>;
-	/** Reads a region of a page image, to look for a printed 3 (`tuplet-number.ts`). Absent: the join reads homr's output alone. */
-	decode?: DecodeRegion;
 	/** Reads the time signatures printed on a page's voice staves (`metre-client.ts`). Absent: the join states homr's metre, as before row 57. */
 	metres?: ReadMetres;
 	/** Reads the words printed under a page's voice staff (`underlay-page.ts`). Absent: the song is joined without words, as before N.135. Wired only with the hidden switch on. */
 	underlay?: ReadUnderlay;
-	/** The dictionary, to tell a word that goes on over a page turn from two (`page-turn-words.ts`). Absent: the print's hyphen alone decides. */
-	isWord?: () => Promise<(word: string) => boolean>;
 }
 
 /** A recognizer, with why it is not on WebGPU if it was not asked to be. */
@@ -122,156 +116,15 @@ interface Held {
 	reason: string | null;
 }
 
-/** A staff counts as one of music when its box is at least this share of the page's width (every staff of music on the opened songs is 0.69 to 0.90; the borders and lettering of a cover are 0.02 to 0.60). */
-export const MUSIC_STAFF_WIDTH = 0.5;
-
-/** How many of a page's staff boxes are at least `MUSIC_STAFF_WIDTH` of the page wide; null where the answer gave no boxes. */
-export function wideStaves(boxes: unknown): number | null {
-	if (!Array.isArray(boxes)) return null;
-	return boxes.filter((b) => typeof b?.w === 'number' && b.w >= MUSIC_STAFF_WIDTH).length;
-}
-
-/**
- * The pages of the song, without the cover in front of it.
- *
- * homr can find staves in the ruled border or the lettering of a title page
- * and read bars of music from them (Gurilyov, «Раскаяние», Jurgenson 1895,
- * page 1: one staff 30 pixels tall, a C clef and a whole-note chord; Lyadov,
- * «Колыбельная», Belaieff 1898, pages 1 and 2: four and three "staves" in
- * a decorative cover). A page of a song prints a system of two staves or
- * more, the voice over the piano, each most of the page wide, and the title
- * page comes before it. So a page before the first page with two wide staves
- * or more, on which fewer than two wide staves were found, is a cover and is
- * left out. A page whose answer does not say how many staves it found is
- * kept, and so is every page of a song in which no page has two wide staves
- * or more.
- */
-export function withoutCovers<T>(pages: readonly T[], staves: readonly (number | null)[]): T[] {
-	const first = staves.findIndex((n) => n !== null && n >= 2);
-	if (first <= 0) return [...pages];
-	return pages.filter((_, i) => i >= first || staves[i] === null);
-}
-
-/** A rectangle of a page image, in its pixels. */
-export interface Region {
-	x: number;
-	y: number;
-	width: number;
-	height: number;
-}
-
-/** Reads a rectangle of a page image as greyscale (0 black, 255 white), or null where it cannot. */
-export type DecodeRegion = (image: Blob, region: Region) => Promise<GreyPage | null>;
-
-/** In the browser: the region drawn on a canvas, its red channel (the pages are greyscale). */
-export const decodeRegionInBrowser: DecodeRegion = async (image, region) => {
-	try {
-		const bitmap = await createImageBitmap(image);
-		const x = Math.max(0, Math.floor(region.x));
-		const y = Math.max(0, Math.floor(region.y));
-		const width = Math.min(bitmap.width - x, Math.ceil(region.width));
-		const height = Math.min(bitmap.height - y, Math.ceil(region.height));
-		if (width <= 0 || height <= 0) return null;
-		const canvas = new OffscreenCanvas(width, height);
-		const ctx = canvas.getContext('2d');
-		if (!ctx) return null;
-		ctx.drawImage(bitmap, x, y, width, height, 0, 0, width, height);
-		bitmap.close();
-		const rgba = ctx.getImageData(0, 0, width, height).data;
-		const data = new Uint8Array(width * height);
-		for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4];
-		return { width, height, data, x, y } as GreyPage & { x: number; y: number };
-	} catch {
-		return null;
-	}
-};
-
-/** How far around a group of notes the page is read: room for seven staff spaces and the staff-space columns. */
-const LOOK_MARGIN = 640;
-
-/** What the page shows over one bar, in page pixels: as `joinPages`'s `look` answers. */
-type Seen = NonNullable<ReturnType<LookAtPage>>;
-
-/**
- * Joins the pages, looking at the page images for printed tuplet numbers
- * wherever the join asks (`joinPages`'s `look`, from `triplets.ts`, once for
- * each bar that reads longer than its metre): a first join collects the
- * questions, the regions they need are read, and the join runs again with the
- * answers (at most three times, for questions a changed bar raises). The
- * digit templates are loaded only when a bar asks.
- */
-export async function joinLookingAtPages(
-	xmls: readonly string[],
-	images: readonly Blob[],
-	decode: DecodeRegion,
-	templates: () => Promise<readonly TemplateMark[]> = loadTemplates,
-	seen?: readonly (readonly MetreSeen[] | null)[],
-): Promise<{ musicXml: string; looked: number; numbers: number[]; metreLog: string[] }> {
-	const key = (page: number, notes: readonly { x: number; y: number }[]) => `${page}:${notes.map((n) => `${n.x},${n.y}`).join(';')}`;
-	const answers = new Map<string, Seen | null>();
-	let known: readonly TemplateMark[] | null = null;
-	let musicXml = '';
-	let metreLog: string[] = [];
-	for (let round = 0; round < 3; round++) {
-		const asked = new Map<string, { page: number; notes: { x: number; y: number }[] }>();
-		metreLog = [];
-		musicXml = joinPages(
-			xmls,
-			(page, notes) => {
-				const k = key(page, notes);
-				if (answers.has(k)) return answers.get(k) ?? null;
-				asked.set(k, { page, notes: [...notes] });
-				return null;
-			},
-			seen ? { pages: seen, log: metreLog } : undefined,
-		);
-		if (asked.size === 0) break;
-		known ??= await templates();
-		for (const [k, q] of asked) {
-			const xs = q.notes.map((n) => n.x);
-			const ys = q.notes.map((n) => n.y);
-			const region = {
-				x: Math.min(...xs) - LOOK_MARGIN,
-				y: Math.min(...ys) - LOOK_MARGIN,
-				width: Math.max(...xs) - Math.min(...xs) + 2 * LOOK_MARGIN,
-				height: Math.max(...ys) - Math.min(...ys) + 2 * LOOK_MARGIN,
-			};
-			const image = images[q.page];
-			const part = image ? ((await decode(image, region)) as (GreyPage & { x?: number; y?: number }) | null) : null;
-			const dx = part?.x ?? Math.max(0, Math.floor(region.x));
-			const dy = part?.y ?? Math.max(0, Math.floor(region.y));
-			if (!part) {
-				answers.set(k, null);
-				continue;
-			}
-			const over = lookOverNotes(part, q.notes.map((n) => ({ x: n.x - dx, y: n.y - dy })), known);
-			const across = (xs: readonly number[]) => xs.map((c) => c + dx);
-			answers.set(k, over.space === null ? null : { numbers: over.numbers.map((n) => ({ ...n, x: n.x + dx })), centres: across(over.centres), wide: across(over.wide), nested: across(over.nested), beams: over.beams });
-		}
-	}
-	const all = [...answers.values()].filter((a): a is Seen => a !== null);
-	return { musicXml, looked: all.length, numbers: all.flatMap((a) => a.numbers.map((n) => n.n)), metreLog };
-}
-
 /** What one pass over the pages found. */
-interface Pass {
-	xmls: string[];
-	/** For each page in `xmls`, the staves homr found on it that are wide enough to be music (`wideStaves`), or null where its answer did not say. */
-	staves: (number | null)[];
-	/** For each page in `xmls`, the index of its image. */
-	image: number[];
-	/** For each page in `xmls`, what the time-signature reader saw on it, read while homr reads the next page. */
-	metres: Promise<MetreSeen[] | null>[];
-	/** For each page in `xmls`, the words read under its voice staff, or null where they could not be (or the switch is off). */
-	underlay: Promise<UnderlayPage | null>[];
-	/** The first error a page ended in, if one did. `not_music` is not one. */
-	failure: { error: string; log: string } | null;
-	/** The index of each image that could not be read, after a second try where one was made. */
-	lost: number[];
+interface Pass extends PagesRead {
 	/** The recognizer the pass ended with: the one it was given, or the last one a failed page was read again on. */
 	mine: Held;
 	rec: Recognizer;
 }
+
+/** A recognizer that started, with why it is not on WebGPU where that is known; or why none did, with (`failed`) and without (`why`) that reason. */
+type Started = { mine: Held; rec: Recognizer; note?: string } | { failed: string; why: string };
 
 export interface Reader {
 	read(images: readonly Blob[], onProgress?: (p: OmrProgress) => void): Promise<OmrReadResult>;
@@ -303,7 +156,7 @@ function readWords(read: ReadUnderlay | undefined, image: Blob, musicXml: string
 }
 
 /**
- * A page's words or metre read, reported as it starts (0 of 1) and as it settles (1 of 1), for the wait's closing span (lane 147). No read: the
+ * A page's words or metre read, reported as it starts (0 of 1) and as it settles (1 of 1), for the wait's closing span. No read: the
  * page answers null at once and reports nothing.
  */
 function settles<T>(read: Promise<T | null> | null, report: (done: number, total: number) => void): Promise<T | null> {
@@ -380,6 +233,31 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 		}
 	}
 
+	/** One page, read whole: it waits while another scan has the recognizer, and gives up a Worker that says nothing for `quietMs`. */
+	async function readOnePage(rec: Recognizer, image: Blob, at: (stage: OmrProgress['stage'], done: number, total: number) => void) {
+		const fetched = readBytesFor(rec.backend);
+		for (;;) {
+			// A Worker that is alive and says nothing for `quietMs` is given up, as a crashed one is: without this, no page after it is read.
+			const quiet = new AbortController();
+			const giveUp = () => quiet.abort(new DOMException('no word from the reader', 'TimeoutError'));
+			let timer = setTimeout(giveUp, quietMs);
+			const result = await rec.recognizePage(image, {
+				ocr: false,
+				signal: quiet.signal,
+				onProgress: (p) => {
+					clearTimeout(timer);
+					timer = setTimeout(giveUp, quietMs);
+					if (p.stage === 'models') at('models', Math.min(p.done, fetched), fetched);
+					else at(p.stage, p.done, p.total);
+				},
+			});
+			clearTimeout(timer);
+			// Another scan has the recognizer: its page is waited for, and this one asked for again.
+			if (result.ok || result.error !== 'busy') return result;
+			await new Promise((r) => setTimeout(r, BUSY_WAIT_MS));
+		}
+	}
+
 	/**
 	 * Reads the pages in order, one at a time (homr-web reads one page at a
 	 * time per recognizer). A page homr finds no music on (`not_music`) is
@@ -396,49 +274,22 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 		images: readonly Blob[],
 		onProgress?: (p: OmrProgress) => void,
 	): Promise<Pass> {
-		const xmls: string[] = [];
-		const staves: (number | null)[] = [];
-		const image: number[] = [];
-		const metres: Promise<MetreSeen[] | null>[] = [];
-		const underlay: Promise<UnderlayPage | null>[] = [];
+		const pages: PageRead[] = [];
 		const lost: number[] = [];
-		let failure: Pass['failure'] = null;
+		let failure: PagesRead['failure'] = null;
 		/** The pass as it stands, with every page from `from` on given up. */
 		const ended = (from = images.length): Pass => {
 			for (let k = from; k < images.length; k++) lost.push(k);
-			return { xmls, staves, image, metres, underlay, failure, lost, mine, rec };
+			return { pages, failure, lost, mine, rec };
 		};
 		for (let i = 0; i < images.length; i++) {
 			const at = (stage: OmrProgress['stage'], done: number, total: number) => onProgress?.({ page: i + 1, pages: images.length, stage, done, total });
-			const readPage = async () => {
-				const fetched = readBytesFor(rec.backend);
-				for (;;) {
-					// A Worker that is alive and says nothing for `quietMs` is given up, as a crashed one is: without this, no page after it is read.
-					const quiet = new AbortController();
-					const giveUp = () => quiet.abort(new DOMException('no word from the reader', 'TimeoutError'));
-					let timer = setTimeout(giveUp, quietMs);
-					const result = await rec.recognizePage(images[i], {
-						ocr: false,
-						signal: quiet.signal,
-						onProgress: (p) => {
-							clearTimeout(timer);
-							timer = setTimeout(giveUp, quietMs);
-							if (p.stage === 'models') at('models', Math.min(p.done, fetched), fetched);
-							else at(p.stage, p.done, p.total);
-						},
-					});
-					clearTimeout(timer);
-					// Another scan has the recognizer: its page is waited for, and this one asked for again.
-					if (result.ok || result.error !== 'busy') return result;
-					await new Promise((r) => setTimeout(r, BUSY_WAIT_MS));
-				}
-			};
-			let result = await readPage();
-			const before: Pass['failure'] = failure;
+			let result = await readOnePage(rec, images[i], at);
+			const before: PagesRead['failure'] = failure;
 			if (!result.ok && result.error !== 'not_music') {
 				const why = { error: result.error, log: result.log };
 				failure ??= why;
-				const wholeAgain = xmls.length === 0 && rec.backend === 'webgpu';
+				const wholeAgain = pages.length === 0 && rec.backend === 'webgpu';
 				if (!wholeAgain && !readerDown(result)) {
 					console.info(`[omr] page ${i + 1} was not read (${result.error}), so it is read once more`);
 					// A crashed Worker may never answer its own ending, so it is not waited for; a live one gives its memory back first.
@@ -448,7 +299,7 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 					mine = acquire(WASM, mine.reason ?? `page ${i + 1} ended with ${result.error}, so WebAssembly was asked for`);
 					try {
 						rec = await mine.recognizer;
-						result = await readPage();
+						result = await readOnePage(rec, images[i], at);
 					} catch (err) {
 						why.log += `\nand no fresh recognizer started: ${describeError(err)}`;
 						return ended(i);
@@ -457,15 +308,20 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 			}
 			if (result.ok || result.error === 'not_music') failure = before; // the second try answered, so nothing failed
 			if (result.ok) {
-				xmls.push(result.musicXml);
-				staves.push(wideStaves(result.staves));
-				image.push(i);
-				metres.push(settles(deps.metres && Array.isArray(result.staves) ? deps.metres(images[i], result.musicXml, result.staves) : null, (d, n) => at('metre', d, n)));
-				underlay.push(settles(deps.underlay && Array.isArray(result.staves) ? readWords(deps.underlay, images[i], result.musicXml, result.staves) : null, (d, n) => at('words', d, n)));
+				const boxes = Array.isArray(result.staves) ? result.staves : undefined;
+				pages.push({
+					xml: result.musicXml,
+					image: images[i],
+					scanPage: i,
+					wide: wideStaves(result.staves),
+					boxes,
+					metres: settles(deps.metres && boxes ? deps.metres(images[i], result.musicXml, boxes) : null, (d, n) => at('metre', d, n)),
+					underlay: settles(deps.underlay && boxes ? readWords(deps.underlay, images[i], result.musicXml, boxes) : null, (d, n) => at('words', d, n)),
+				});
 				continue;
 			}
 			if (result.error === 'not_music') continue;
-			const stops = (xmls.length === 0 && rec.backend === 'webgpu') || readerDown(result);
+			const stops = (pages.length === 0 && rec.backend === 'webgpu') || readerDown(result);
 			// homr-web's README: a recognizer whose Worker crashed answers only `worker_lost` from then on, so it is disposed
 			// and the next page, or the next scan, makes another.
 			if (UNANSWERING.has(result.error)) {
@@ -485,111 +341,73 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 		return ended();
 	}
 
+	/** The recognizer for a read. One that asked for WebGPU and did not start is made again on WebAssembly. */
+	async function start(): Promise<Started> {
+		const mine = await acquireFirst();
+		const first = await startOn(mine);
+		if (!('failed' in first) || mine.prefer !== 'webgpu') return first;
+		return startOn(acquire(WASM, `the WebGPU recognizer did not start (${first.why}), so WebAssembly was asked for`));
+	}
+
+	async function startOn(mine: Held): Promise<Started> {
+		const note = mine.reason ?? undefined;
+		try {
+			return { mine, rec: await mine.recognizer, note };
+		} catch (err) {
+			const why = describeError(err);
+			return { failed: `${note ? `${note}; ` : ''}${why}`, why };
+		}
+	}
+
+	/** One pass over the pages, and one more on WebAssembly where the first ran on WebGPU and found no music on any page. */
+	async function readPages(images: readonly Blob[], onProgress?: (p: OmrProgress) => void): Promise<(Pass & { note?: string }) | { failed: string }> {
+		const first = await start();
+		if ('failed' in first) return first;
+		const found = await pass(first.mine, first.rec, images, onProgress);
+		if (found.pages.length > 0 || found.rec.backend !== 'webgpu') return { ...found, note: first.note ?? found.mine.reason ?? undefined };
+
+		const ended = found.failure ? `error ${found.failure.error}` : 'every page answered not_music';
+		const note = `the WebGPU read ended with ${ended}, so the pages were read again on WebAssembly`;
+		await dispose(found.mine, found.rec);
+		onProgress?.({ page: 0, pages: images.length, stage: 'retry', done: 0, total: 0 });
+		const again = await startOn(acquire(WASM, note));
+		if ('failed' in again) return { failed: `${note}; the WebAssembly recognizer did not start: ${again.why}` };
+		return { ...(await pass(again.mine, again.rec, images, onProgress)), note };
+	}
+
 	async function read(images: readonly Blob[], onProgress?: (p: OmrProgress) => void): Promise<OmrReadResult> {
 		const t0 = performance.now();
-		const message = (err: unknown) => describeError(err);
 		reading += 1;
-		let note: string | undefined;
-		let rec: Recognizer | null = null;
-		let found: Pass;
-		try {
-			let mine = await acquireFirst();
-			note = mine.reason ?? undefined;
-			let startError: unknown = null;
-			try {
-				rec = await mine.recognizer;
-			} catch (err) {
-				startError = err;
-			}
-			// A recognizer that asked for WebGPU and did not start is made again on WebAssembly.
-			if (!rec && mine.prefer === 'webgpu') {
-				note = `the WebGPU recognizer did not start (${message(startError)}), so WebAssembly was asked for`;
-				mine = acquire(WASM, note);
-				try {
-					rec = await mine.recognizer;
-				} catch (err) {
-					startError = err;
-				}
-			}
-			if (!rec) {
-				return { ok: false, error: 'start_failed', log: `${note ? `${note}; ` : ''}${message(startError)}` };
-			}
-			found = await pass(mine, rec, images, onProgress);
-			({ mine, rec } = found);
-			// One retry: a read that ran on WebGPU and found no music on any page is read again on WebAssembly.
-			if (found.xmls.length === 0 && rec.backend === 'webgpu') {
-				const ended = found.failure ? `error ${found.failure.error}` : 'every page answered not_music';
-				note = `the WebGPU read ended with ${ended}, so the pages were read again on WebAssembly`;
-				await dispose(mine, rec);
-				onProgress?.({ page: 0, pages: images.length, stage: 'retry', done: 0, total: 0 });
-				mine = acquire(WASM, note);
-				try {
-					rec = await mine.recognizer;
-				} catch (err) {
-					return { ok: false, error: 'start_failed', log: `${note}; the WebAssembly recognizer did not start: ${message(err)}` };
-				}
-				found = await pass(mine, rec, images, onProgress);
-				({ mine, rec } = found);
-			}
-			note ??= mine.reason ?? undefined;
-		} finally {
-			await releaseAfterPages();
-		}
-		// Nothing was read, and a page failed: the failure is the answer. Where some pages were read, they are kept, and the song says which were not.
-		if (found.failure && found.xmls.length === 0) {
-			return { ok: false, error: found.failure.error, log: note ? `${found.failure.log} (${note})` : found.failure.log };
-		}
-		if (found.xmls.length === 0) {
+		const found = await readPages(images, onProgress).finally(releaseAfterPages);
+		if ('failed' in found) return { ok: false, error: 'start_failed', log: found.failed };
+		const { note, rec, failure, lost } = found;
+		if (found.pages.length === 0) {
+			// Nothing was read. Where a page failed, that failure is the answer; where some pages were read, they are kept, and the song says which were not.
+			if (failure) return { ok: false, error: failure.error, log: note ? `${failure.log} (${note})` : failure.log };
 			return { ok: false, error: 'not_music', log: `homr found no music on any page${note ? ` (${note})` : ''}` };
 		}
-		const song = withoutCovers(
-			found.xmls.map((xml, i) => ({ xml, image: images[found.image[i]], scanPage: found.image[i], metres: found.metres[i], underlay: found.underlay[i] })),
-			found.staves,
-		);
-		// The words under the voice staff, written into each page's MusicXML (the notes' text rides through the join) on every system that has a Russian row; the bars of the others ride in the joined file (`unread-bars.ts`).
-		let pages = song.map((p) => p.xml);
-		let unreadBars: BarRange[] = [];
-		let carried: SongCarried | undefined;
-		let bands: KeptSystem[] | undefined;
-		if (deps.underlay) {
-			const applied = applyUnderlay(pages, await Promise.all(song.map((p) => p.underlay)), song.map((p) => p.scanPage), await deps.isWord?.().catch(() => undefined));
-			bands = applied.systems;
-			console.info(`[omr] underlay: ${applied.line}`);
-			pages = applied.xmls;
-			unreadBars = applied.unreadBars;
-			carried = applied.carried;
-		}
-		let musicXml: string;
+		let song: AssembledSong;
 		try {
-			if (deps.decode) {
-				const seen = deps.metres ? await Promise.all(song.map((p) => p.metres)) : undefined;
-				const joined = await joinLookingAtPages(pages, song.map((p) => p.image), deps.decode, loadTemplates, seen);
-				musicXml = joined.musicXml;
-				if (joined.looked > 0) console.info(`[omr] printed tuplet numbers: looked over ${joined.looked} bars, read ${joined.numbers.length}${joined.numbers.length ? ` (${joined.numbers.join(', ')})` : ''}`);
-				for (const line of joined.metreLog) console.info(`[omr] metre: ${line}`);
-			} else musicXml = joinPages(pages);
-			musicXml = markExtenders(markUnreadBars(musicXml, unreadBars)); // the extender line rides with the reading (`extend-convention.ts`)
-			const marked = markCarriedWords(musicXml, carried); // and so do the words no note took (`carried-words.ts`)
-			musicXml = markUnreadPages(marked.xml, found.lost.map((i) => i + 1));
-			if (found.lost.length > 0) console.warn(`[omr] ${found.lost.length} of ${images.length} pages not read: ${found.lost.map((i) => i + 1).join(', ')} (${found.failure?.error}: ${found.failure?.log.split('\n').at(-1) ?? ''})`);
-			if (marked.line) console.info(`[omr] underlay: ${marked.line}`);
-			const noteless = markNoteless(musicXml, carried);
-			musicXml = noteless.xml;
-			if (noteless.line) console.info(`[omr] underlay: ${noteless.line}`);
+			song = await assembleSong(found, images.length, deps);
 		} catch (err) {
-			return { ok: false, error: 'join_failed', log: message(err) };
+			return { ok: false, error: 'join_failed', log: describeError(err) };
 		}
 		// Where the path is not WebGPU and no reason of ours says why, homr-web's own reason does.
-		if (!note && rec.backend !== 'webgpu') note = rec.backendReason;
+		const pathNote = note || (rec.backend !== 'webgpu' ? rec.backendReason : undefined);
 		return {
 			ok: true,
-			musicXml,
-			pagesRead: song.length,
+			musicXml: song.musicXml,
+			pagesRead: song.pages.length,
 			pages: images.length,
 			backend: rec.backend,
 			durationMs: Math.round(performance.now() - t0),
-			...(note ? { pathNote: note } : {}),
-			...(bands && bands.length > 0 ? { bands } : {}),
+			...(pathNote ? { pathNote } : {}),
+			...(song.bands && song.bands.length > 0 ? { bands: song.bands } : {}),
+			pageStaves: images.map((_, i) => {
+				if (lost.includes(i)) return undefined; // a page not read may be music, so no poem is looked for on it
+				const page = song.pages.find((p) => p.scanPage === i);
+				return page ? page.boxes : null;
+			}),
 		};
 	}
 
@@ -610,14 +428,15 @@ const reader = makeReader({
 	metres:
 		typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined'
 			? undefined
-			: (image, xml, staves) => import('./metre-client').then(({ readMetresInWorker }) => readMetresInWorker(image, xml, staves)),
-	// The words printed under the voice staff are read on every scan (integration step 8a). Without a Worker or an OffscreenCanvas
+			: (image, xml, staves) => import('./metre/metre-client').then(({ readMetresInWorker }) => readMetresInWorker(image, xml, staves)),
+	// The words printed under the voice staff are read on every scan. Without a Worker or an OffscreenCanvas
 	// (a test, an old browser) no underlay reader is made and the scan is read for its notes alone.
 	underlay:
 		typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
-			? (image, xml, staves) => import('./underlay-client').then(({ readUnderlayInWorker }) => readUnderlayInWorker(image, xml, staves))
+			? (image, xml, staves) => import('./words/underlay-client').then(({ readUnderlayInWorker }) => readUnderlayInWorker(image, xml, staves))
 			: undefined,
 	isWord: () => import('../underlay-seams').then(({ loadSeams }) => loadSeams()).then((seams) => seams.isWord),
+	margins: typeof OffscreenCanvas === 'undefined' ? undefined : readMarginsInBrowser,
 });
 
 /**
