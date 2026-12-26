@@ -3,19 +3,31 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadBlurbData, loadShippedDictionary } from '../shipped-dictionary.support';
 import { fixture, ingested, songPage } from '../song-page.support';
 import type { IngestedScore } from './ingestion/ingest';
+import { wordLine, wordLineText } from './word-line';
 
 const letters = (text: string) => text.toLowerCase().replace(/[^а-яёѣіѵъь]/gu, '');
 
 let sunless: { score: IngestedScore; file: File };
 /** The same notes without their words. */
 let wordless: { score: IngestedScore; file: File };
+/** Another song. */
+let other: { score: IngestedScore; file: File };
+/** Sunless 1 from another copy, a bar later, with its words and without them. */
+let shifted: { score: IngestedScore; file: File };
+let shiftedWordless: { score: IngestedScore; file: File };
 
 beforeAll(async () => {
 	loadBlurbData();
 	loadShippedDictionary();
 	sunless = await fixture('sunless-01-engraved.musicxml');
-	const xml = (await sunless.file.text()).replace(/<lyric[\s\S]*?<\/lyric>/g, '');
-	wordless = await ingested(xml, 'wordless.musicxml');
+	other = await fixture('tchaikovsky-op38-3-voice.musicxml');
+	const bare = (xml: string) => xml.replace(/<lyric[\s\S]*?<\/lyric>/g, '');
+	const xml = await sunless.file.text();
+	wordless = await ingested(bare(xml), 'wordless.musicxml');
+	const [first] = /<measure[\s\S]*?<\/measure>/.exec(xml)!;
+	const later = xml.replace(first, () => first.replace(/<note[\s\S]*<\/note>/, '<note><rest measure="yes"/><duration>4</duration><voice>1</voice></note>') + first);
+	shifted = await ingested(later, 'cleaner.musicxml');
+	shiftedWordless = await ingested(bare(later), 'cleaner-wordless.musicxml');
 });
 
 const press = (questions: ReturnType<typeof songPage>['questions'], at: number) => questions.answer(questions.current!.answers[at]);
@@ -102,20 +114,10 @@ describe('the questions before a score is attached', () => {
 		expect(page.log).toEqual(['open other']);
 	});
 
-	it('asks before other music takes the notes that hold placements, and then replaces the whole song', async () => {
-		const { page, questions, arrival, seated } = songPage();
-		await arrival.receive(sunless.score, sunless.file, 'upload');
-		const other = await fixture('tchaikovsky-op38-3-voice.musicxml');
-		await arrival.receive(other.score, other.file, 'upload');
+	it('asks before other music takes the notes that hold placements', async () => {
+		const { questions, arrival } = await replacing(other);
 		expect(questions.current?.answers).toHaveLength(3);
 		expect(arrival.score).toBe(sunless.score);
-		const words = page.doc.inputText;
-		press(questions, 0);
-		await vi.waitFor(() => expect(arrival.score).toBe(other.score));
-		await vi.waitFor(() => expect(page.doc.source?.fileName).toBe(other.file.name));
-		// Lyrics that hold any words are never written over, even where the last score filled them, and those words are not set under other music.
-		expect(page.doc.inputText).toBe(words);
-		expect(seated()).toEqual([]);
 	});
 
 	it('leaves a song that was opened meanwhile alone', async () => {
@@ -124,6 +126,93 @@ describe('the questions before a score is attached', () => {
 		await arrival.receive(sunless.score, sunless.file, 'upload');
 		expect(arrival.score).toBeNull();
 		expect(page.log).toEqual([]);
+	});
+});
+
+/** A song holding Sunless 1, and another score dropped on it: the question is open. */
+async function replacing(next: { score: IngestedScore; file: File }, before: (at: ReturnType<typeof songPage>) => void = () => {}) {
+	const at = songPage();
+	await at.arrival.receive(sunless.score, sunless.file, 'upload');
+	before(at);
+	at.page.log.length = 0;
+	await at.arrival.receive(next.score, next.file, 'upload');
+	return { ...at, replaced: () => vi.waitFor(() => expect(at.page.log).toContain('arrived')) };
+}
+
+describe('the old words, when a new score replaces the song', () => {
+	it('go where they do not match, with all that was written on them, and the new score’s words come in', async () => {
+		const { page, questions, seated, seats, undo, replaced } = await replacing(other, ({ page, entry, undo }) => {
+			entry.editPoem('Комнатка тесная, тихая, милая');
+			page.doc.poemSource = { id: 'a', work: 'a', poemHash: '', start: 0, end: 1, answered: true, edited: false };
+			page.doc.publishedGlosses = page.doc.glossOverrides = new Map([['0-0', { text: 'room' } as never]]);
+			page.doc.publishedGlossAnchors = page.doc.glossAnchors = new Map([['0-0', 'Комнатка']]);
+			for (const marks of [page.doc.lyricsMarks, page.doc.poemMarks]) marks.assignStress('0-0', {}, 1, 'user' as never);
+			undo.push({ kind: 'text', key: 'loupe.undo.placed' });
+		});
+		expect(questions.current?.body).toContain('its poem, its lyrics,');
+		press(questions, 0);
+		await replaced();
+		const { doc } = page;
+		expect(letters(doc.inputText)).toBe(letters(wordLineText(wordLine(other.score.result.score))));
+		expect(seated().slice(0, 4)).toEqual(['Средь', 'шум', 'но', 'го']);
+		expect(seats.orphaned).toBe(0);
+		expect([doc.publishedPoem, doc.poemSource, doc.lyricsMarked]).toEqual(['', null, false]);
+		expect([doc.publishedGlosses.size, doc.publishedGlossAnchors.size, doc.glossAnchors.size, doc.poemMarks.stress.size]).toEqual([0, 0, 0, 0]);
+		expect(undo.undoStack).toEqual([]);
+	});
+
+	it('stay where they match, though the old scan misread some, and are set under the new score’s notes', async () => {
+		const { page, questions, seated, replaced } = await replacing(shifted, ({ page, entry }) => {
+			entry.setLyrics(page.doc.inputText.replace('тесная', 'теснал').replace('глубокая', 'глу бокая'));
+			entry.editPoem('Комнатка тесная');
+		});
+		const words = page.doc.inputText;
+		expect(questions.current?.body).not.toContain('its poem');
+		press(questions, 0);
+		await replaced();
+		expect(page.doc.inputText).toBe(words);
+		expect(page.doc.publishedPoem).toBe('Комнатка тесная');
+		expect(page.log).not.toContain('words cleared');
+		expect(seated().slice(0, 3)).toEqual(['Ком', 'нат', 'ка']);
+		expect(letters(seated().join(''))).toBe(letters(words));
+	});
+
+	it.each([
+		['Keep the words', 1, false],
+		['Clear the words', 0, true],
+	])('are the singer’s to judge where the new score has none: %s', async (label, at, cleared) => {
+		const { page, questions, arrival, seated, replaced } = await replacing(shiftedWordless);
+		const words = page.doc.inputText;
+		expect(questions.current?.body).not.toContain('its poem');
+		press(questions, 0);
+		await vi.waitFor(() => expect(questions.current?.title).toBe('Keep your words?'));
+		expect(arrival.score).toBe(sunless.score);
+		expect(questions.current?.answers[at].label).toBe(label);
+		press(questions, at);
+		await replaced();
+		expect(page.doc.inputText).toBe(cleared ? '' : words);
+		expect(seated().length > 0).toBe(!cleared);
+	});
+
+	it('stay, and the song with them, where the singer keeps this song', async () => {
+		const { page, questions, arrival, seated } = await replacing(other);
+		const before = [page.doc.inputText, ...seated()];
+		press(questions, 2);
+		expect([page.doc.inputText, ...seated()]).toEqual(before);
+		expect(arrival.score).toBe(sunless.score);
+	});
+
+	it.each([
+		['another song', () => other],
+		['another copy of the song', () => shifted],
+	])('takes the old score’s corrections with it: %s', async (_, next) => {
+		const ids = new Set(next().score.result.score.vocalLine.map((ev) => ev.id));
+		const shared = sunless.score.result.score.vocalLine.find((ev) => ev.type === 'note' && ids.has(ev.id))!.id;
+		const { page, questions, replaced } = await replacing(next(), ({ page }) => (page.doc.corrections = { [shared]: { deleted: true } }));
+		expect(page.doc.corrections).toHaveProperty(shared);
+		press(questions, 0);
+		await replaced();
+		expect(page.doc.corrections).toEqual({});
 	});
 });
 

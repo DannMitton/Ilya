@@ -22,4 +22,6 @@ export interface SongText {
 	lyricsMarksGrid: string[][];
 	/** The score's placements. Text asks only whether there are any. */
 	readonly pairings: Readonly<Record<string, unknown>>;
+	/** Both texts go, with everything that is written on their words. */
+	clearWords(): void;
 }

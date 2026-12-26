@@ -11,7 +11,7 @@ import type { InputView } from './input-views.svelte';
 import { keepRussian, loneLink } from './keep-russian';
 import { namesOnPage } from './page-names';
 import { poemOffer } from './poem-offer.svelte';
-import { fillEmpty, type FieldValues, type FillField } from './poem-metadata';
+import { emptyWhatWasPut, fillEmpty, type FieldValues, type FillField } from './poem-metadata';
 
 /** What the field holds: the Russian, everything, or one of the poems. */
 export type Holding = 'russian' | 'all' | number;
@@ -120,6 +120,28 @@ export class BroughtText {
 		const { metadata, put } = fillEmpty(piece.get(), { [field]: name });
 		piece.set(metadata);
 		this.#people = { ...this.#people, put: { ...this.#people.put, ...put }, choose: this.#people.choose.filter((c) => c.field !== field) };
+	}
+
+	/** Poem has gone from one song to another, and what came with it goes too. */
+	moveTo(from: string, to: string): void {
+		const { piece } = poemOffer;
+		if (this.#held?.songId !== from || this.#held.view !== 'poem') return;
+		this.#held = { ...this.#held, songId: to };
+		if (!this.#people) return;
+		if (piece) piece.set(fillEmpty(piece.get(), this.#people.put).metadata);
+		this.#people = { ...this.#people, songId: to };
+	}
+
+	/** Another song takes this one's place: the names PIECE took from the page go. */
+	leaveSong(songId: string): void {
+		this.takeBack(this.people(songId)?.put ?? {});
+		this.done();
+	}
+
+	/** PIECE gives up these names, where it still holds them. */
+	takeBack(put: FieldValues): void {
+		const { piece } = poemOffer;
+		if (piece && Object.keys(put).length > 0) piece.set(emptyWhatWasPut(piece.get(), put).metadata);
 	}
 
 	done(): void {

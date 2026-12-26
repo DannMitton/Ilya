@@ -14,6 +14,7 @@
 	import { broughtText } from '$lib/text/brought-text.svelte';
 	import BroughtTextCard from './BroughtTextCard.svelte';
 	import PoemLibraryCard from './PoemLibraryCard.svelte';
+	import PoemQuestionCard from './PoemQuestionCard.svelte';
 	import { oneLineEnd } from '$lib/text/line-ends';
 	import { lyricsOnLeave } from '$lib/text/break-tidy';
 	import { pointer } from './IntakeCamera.svelte';
@@ -300,6 +301,7 @@
 
 <BroughtTextCard {language} {songId} {view} field={text} onput={(value) => send(value, 'paste')} onanswered={afterAnswer} />
 <PoemLibraryCard {language} {songId} onanswered={afterAnswer} />
+<PoemQuestionCard {language} onanswered={afterAnswer} />
 
 <div class="field" id="intake-view-panel" role="tabpanel" aria-labelledby="intake-tab-{view}">
 	<div class="layer face" class:beside-camera={pointer.coarse} style:--bar="{bar}px" bind:this={layerEl} aria-hidden="true">{#if highlights}{layerText}{:else}{#each segments as seg, i (i)}{#if seg.kind === 'plain'}{seg.text}{:else}<span class:differs={seg.kind === 'differs'} class:omitted={seg.kind === 'omitted'}>{seg.text}</span>{/if}{/each}{#if padLast}&#8203;{/if}{/if}</div>
