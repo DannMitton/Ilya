@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { joinSpacedLetters, mendPieces, mendVowelless } from './underlay-piece-mends';
 import type { Token } from './underlay-seat';
 
-const words = new Set('зеленые его егозе уклоны фиалки фиал тебя себя огонь книги дни ба те бой покой покои'.split(' '));
+const words = new Set('зеленые его егозе уклоны фиалки фиал тебя себя огонь книги дни ба те бой покой покои тростнику трости'.split(' '));
 const isWord = (w: string) => words.has(w);
 const row = (...texts: string[]): Token[] => texts.map((text, i) => ({ text, x0: i * 100, x1: i * 100 + 40, syms: Array.from(text).map((c, k) => ({ c, x0: i * 100 + k * 8, x1: i * 100 + k * 8 + 7 })) }));
 const mend = (texts: string[], today = true) => mendPieces(row(...texts), isWord, today).tokens.map((t) => t.text);
@@ -36,6 +36,13 @@ describe('mendPieces: one letter, in a word that came back in pieces', () => {
 
 	it('changes nothing where two words are possible', () => {
 		expect(mend(['его', 'уклоны', 'поко', '-', 'ѣ'])).toEqual(['его', 'уклоны', 'поко', '-', 'ѣ']);
+	});
+});
+
+describe('mendPieces: a word read whole', () => {
+	it('is left alone where a part of it is one letter from another: «трост-ни - ку» is «тростнику»', () => {
+		expect(mend(['трост-', 'ни', '', 'ку.'])).toEqual(['трост-', 'ни', '', 'ку.']);
+		expect(mend(['трост-', 'ни', '', 'дни'])).toEqual(['трост-', 'и', '', 'дни']);
 	});
 });
 

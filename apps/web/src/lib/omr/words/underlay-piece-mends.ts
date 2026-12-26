@@ -10,7 +10,8 @@
  *
  * WHAT IT CHECKS. The word as read is not in the dictionary, and with that one letter changed it is, in ONE way only. The word may lie in up to
  * `MOST_PARTS` pieces with nothing between them but hyphens or full stops (a hyphen misread, `word-ends.ts`); the longest word wins, and where
- * two words of that length are possible nothing is changed. Only the letter is mended here: whoever joins the pieces does so after, by its own rules.
+ * two words of that length are possible nothing is changed. A word read whole over the same pieces wins as well: «трост-ни - ку» is «тростнику», and
+ * its «трост-ни» is no «трости». Only the letter is mended here: whoever joins the pieces does so after, by its own rules.
  *
  * WHEN IT IS WRONG: a misread word becomes another word. It was no word before.
  *
@@ -99,12 +100,16 @@ export function mendPieces(tokens: readonly Token[], isWord: (word: string) => b
 		/** The longest word so far; empty until there is one. */
 		let best: Mend[] = [];
 		let rivals = 0;
+		/** The letters of the longest word that these pieces make as they were read. */
+		let asRead = 0;
 		for (let first = own; first >= 0 && own - first < MOST_PARTS && (first === own || joined(first)); first--) {
 			for (let last = own; last < spans.length && last - first < MOST_PARTS && (last === own || joined(last - 1)); last++) {
 				const letters = at.slice(first, last + 1).flat();
 				const from = letters.map((l) => l.c).join('');
 				const offset = at.slice(first, own).flat().length;
-				if (wordKnown(from, isWord) === true || (known && !PRONOUN.test(from))) continue; // «ба» of «те-ба» is a word by chance
+				const right = wordKnown(from, isWord) === true;
+				if (right) asRead = Math.max(asRead, letters.length);
+				if (right || (known && !PRONOUN.test(from))) continue; // «ба» of «те-ба» is a word by chance
 				for (const change of changesOf(letters.map((l) => l.c), today && few, letters[0].token !== letters[letters.length - 1].token)) {
 					// The letter is in this piece, which is no word: the pieces beside it may be words by chance («фиал»).
 					if (change.at < offset || change.at >= offset + at[own].length) continue;
@@ -119,7 +124,7 @@ export function mendPieces(tokens: readonly Token[], isWord: (word: string) => b
 			}
 		}
 		const [found] = best;
-		if (!found || rivals > 0) return;
+		if (!found || rivals > 0 || asRead >= found.letters.length) return;
 		const l = found.letters[found.change.at];
 		now[l.token] = changed(now[l.token], l.char, found.change.letter);
 		mended.push({ from: found.from, to: found.to });
