@@ -1,7 +1,7 @@
 <script lang="ts">
 	/* Where a chorus takes over from the soloist, *Ilya* ends the singer's part there (Dann 2026-12-26 07:07 UTC: "leave the chorus out").
 	   This says so, and the button brings the chorus back, or leaves it out again. It stands in INPUT for as long as the song has a chorus to
-	   speak of, and over MELODY, where the music stops, until the singer closes it. The words are a DRAFT, not ruled (`chorus.*`). */
+	   speak of, and over MELODY, where the music stops, until the singer closes it. The words are ruled (Dann 2026-12-26 08:22 UTC, `chorus.*`), except the card's name, `chorus.label`, a DRAFT. */
 	import { fill } from '$lib/phrasing';
 	import { t, type Language } from '$lib/i18n';
 	import IlyaName from '$lib/components/IlyaName.svelte';

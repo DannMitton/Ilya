@@ -1657,10 +1657,10 @@ const strings: Record<string, Record<Language, string>> = {
 	// scanNotice, only for a scan the reader read with the hidden switch on.
 	'upload.banner.wordsPartlyRead': { en: 'Ilya’s reading of printed words is still imperfect; it could not read the words in bars {bars}. Choose a bar to see your score’s print there and fill the missing words. Check every word against your score.', fr: 'Ilya lit encore imparfaitement les paroles imprimées et n’a pas pu lire celles des mesures {bars}. Choisissez une mesure pour voir l’imprimé de votre partition et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.' },
 	'upload.banner.wordsPartlyReadOne': { en: 'Ilya’s reading of printed words is still imperfect; it could not read the words in bar {bar}. Choose the bar to see your score’s print there and fill the missing words. Check every word against your score.', fr: 'Ilya lit encore imparfaitement les paroles imprimées et n’a pas pu lire celles de la mesure {bar}. Choisissez la mesure pour voir l’imprimé de votre partition et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.' },
-	// DRAFT, EN AND FR, NOT RULED: a chorus takes over from the soloist, and Ilya ends the singer's part there (Dann 2026-12-26 07:07 UTC, "leave the
-	// chorus out"). {bar} is the song's first bar of the chorus.
-	'chorus.leftOut': { en: 'At bar {bar}, a chorus takes over in your score, so Ilya ends your part there. If you sing on, bring the music back.', fr: 'À la mesure {bar}, un chœur prend le relais dans votre partition\u00a0: Ilya y termine donc votre partie. Si vous chantez la suite, rétablissez-la.' },
-	'chorus.bringBack': { en: 'Bring it back', fr: 'Rétablir la suite' },
+	// A chorus takes over from the soloist, and Ilya ends the singer's part there (Dann 2026-12-26 07:07 UTC, "leave the
+	// chorus out"). {bar} is the song's first bar of the chorus. Wording RULED by Dann 2026-12-26 08:22 UTC, EN and FR, except `chorus.label`, still a DRAFT.
+	'chorus.leftOut': { en: 'At bar {bar}, a chorus takes over in your score, so Ilya ends your part there. If you sing the chorus too, bring it back.', fr: 'À la mesure {bar}, un chœur prend le relais dans votre partition\u00a0: Ilya y termine donc votre partie. Si vous chantez aussi le chœur, rétablissez-le.' },
+	'chorus.bringBack': { en: 'Bring it back', fr: 'Rétablir le chœur' },
 	'chorus.kept': { en: 'From bar {bar}, your part follows the top line of your score.', fr: 'À partir de la mesure {bar}, votre partie suit la ligne supérieure de votre partition.' },
 	'chorus.leaveOut': { en: 'Leave the chorus out', fr: 'Retirer le chœur' },
 	'chorus.label': { en: 'The chorus', fr: 'Le chœur' },
