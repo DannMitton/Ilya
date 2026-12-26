@@ -34,3 +34,51 @@ test('Tchaikovsky, op. 38 no. 3: «по-кры-ва-ла», as printed', async (
 	const line = await underlay(page, 'tchaikovsky-op38-3-voice.musicxml');
 	expect(holds(line, ['по', 'кры', 'ва', 'ла']), line.join(' ')).toBe(true);
 });
+
+/**
+ * Dann 2026-12-26: "yes the russian should follow. We want consistency between manual alterations executed via word card and the
+ * syllabification shown in the WYSIWYG". Every surface that shows the word divides it as the card does, and the card's reset undoes it.
+ */
+test('a consonant dragged in the word card moves the IPA and the Russian together, and the reset takes both back', async ({ page }) => {
+	const word = page.locator('[data-word-index]').filter({ hasText: 'проглядная' }).first();
+	const melody = page.locator('.markup-paper-container svg text');
+	const underNotes = async (parts: string[]) => {
+		await page.locator('#tab-markup').click();
+		await expect.poll(async () => holds((await melody.allTextContents()).map((s) => s.trim()).filter(Boolean), parts)).toBe(true);
+	};
+	await underlay(page, 'sunless-01-engraved.musicxml');
+	const printed = ['про', 'prɑɡ', 'гляд', 'ˈlʲɑd', 'на', 'nɑ', 'я', 'jɑ'];
+	const dragged = ['прогл', 'prɑɡlʲ', 'яд', 'ˈɑd', 'на', 'nɑ', 'я', 'jɑ'];
+	await underNotes(printed);
+
+	await page.locator('#tab-text').click();
+	await word.click();
+	const letter = page.locator('.atom.draggable').filter({ hasText: 'л' }).first();
+	await letter.scrollIntoViewIfNeeded();
+	const box = (await letter.boundingBox())!;
+	const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	await page.mouse.move(x - 60, y, { steps: 8 });
+	await page.mouse.up();
+	await expect(page.locator('.word-ipa').first()).toHaveText('prɑɡlʲ ˈɑd nɑ jɑ');
+	await expect(word).toContainText('prɑɡlʲ ˈɑd nɑ jɑ');
+	await underNotes(dragged);
+	// The score still divides every other word.
+	expect(holds((await melody.allTextContents()).map((t) => t.trim()).filter((t) => /[а-яё]/i.test(t)), ['сча', 'стье'])).toBe(true);
+
+	const note = melody.filter({ hasText: /^прогл$/ }).first();
+	await note.scrollIntoViewIfNeeded();
+	const at = (await note.boundingBox())!;
+	await page.mouse.click(at.x + at.width / 2, at.y - 35);
+	await page.getByRole('button', { name: /^syllables$/i }).first().click();
+	await expect(page.locator('.loupe-syl-slot').filter({ hasText: /^прогл/ })).toBeVisible();
+	await page.keyboard.press('Escape');
+
+	await page.locator('#tab-text').click();
+	const reset = page.getByRole('button', { name: 'Reset word to engine defaults' });
+	if (!(await reset.isVisible())) await word.click();
+	await reset.click();
+	await expect(page.locator('.word-ipa').first()).toHaveText('prɑɡ ˈlʲɑd nɑ jɑ');
+	await underNotes(printed);
+});

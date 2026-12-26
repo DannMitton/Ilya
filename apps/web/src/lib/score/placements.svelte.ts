@@ -69,8 +69,8 @@ export class Placements {
 		const words = this.#page.readWords();
 		return own.length > 0 || !words ? own : (readScoreText(words, 1)?.queue ?? []);
 	});
-	/** The same syllables as they are drawn, each word divided where the score divides it. Whatever is stored is taken from `slots`. */
-	readonly #drawn: Slot[] = $derived.by(() => slotsAsPrinted(this.slots, this.#page.readWords(), this.#page.lines()));
+	/** The same syllables as they are drawn, each word divided where the singer dragged it, else where the score divides it. Whatever is stored is taken from `slots`. */
+	readonly #drawn: Slot[] = $derived.by(() => slotsAsPrinted(this.slots, this.#page.readWords(), this.#page.lines(), this.#page.doc().lyricsMarks.syllables));
 	/** The singer's placements, with the letters of a word that was divided anew. */
 	readonly shown: PairingMap = $derived.by(() => refreshPairings(this.#page.doc().pairings, this.#drawn));
 	readonly placedCount: number = $derived.by(() => this.slots.length - unplacedSlots(this.slots, this.shown).length);
