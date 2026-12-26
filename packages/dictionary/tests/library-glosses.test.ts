@@ -151,7 +151,7 @@ describe('meanings read in the poems of batch 5 (26 December 2026)', () => {
   it.each([
     ['часовой', 'часовой', 'sentry', 'sentinelle'],
     ['боле', 'бола', 'more', 'plus, davantage'],
-    ['горючих', 'горючее', 'burning, bitter', 'brûlant, amer'],
+    ['горючих', 'горючее', 'bitter, burning', 'amer, brûlant'],
     ['спою', 'спеть', 'to sing', 'chanter'],
     ['волненье', 'волнение', 'agitation, emotion', 'émoi, agitation'],
     ['биться', 'бить', 'to beat, to fight', 'battre, se battre'],

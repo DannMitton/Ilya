@@ -56,9 +56,13 @@ export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: str
 	// Same stress as the default; only the meaning is the line's own. French drafts of 2026-12-26.
 	Лила: { en: 'Lila', fr: 'Lila', pos: 'name' },
 	зреть: { en: 'to ripen', fr: 'mûrir', lemma: 'спеть', pos: 'verb' },
-	зерно: { en: 'grain', fr: 'blé, grain', lemma: 'хлеб', pos: 'noun' },
+	зерно: { en: 'grain', fr: 'blé', lemma: 'хлеб', pos: 'noun' },
 	пировать: { en: 'to hold, to give', fr: 'tenir, donner', lemma: 'править', pos: 'verb' },
-	время: { en: 'time, season', fr: 'temps, saison', lemma: 'пора', pos: 'noun' },
+	забвение: { en: 'to forget oneself', fr: 's’oublier', lemma: 'забыться', pos: 'verb' },
+	догадка: { en: 'to guess', fr: 'supposer', lemma: 'гадать', pos: 'verb' },
+	зримо: { en: 'visible', fr: 'visible', lemma: 'видный', pos: 'adj' },
+	мгновенье: { en: 'moment, instant', fr: 'instant, moment', lemma: 'миг', pos: 'noun' },
+	время: { en: 'time, season', fr: 'temps', lemma: 'пора', pos: 'noun' },
 };
 
 export const LINE_READINGS: readonly LineReading[] = [
@@ -76,6 +80,11 @@ export const LINE_READINGS: readonly LineReading[] = [
 	['хле́б с полей', 'grammar', 'зерно'],
 	['пир буду пра́вить', 'grammar', 'пировать'],
 	['поздней осени поро́ю', 'grammar', 'время'],
+	['забы́ться с ними', 'grammar', 'забвение'],
+	['не думал не гада́л', 'grammar', 'догадка'],
+	['сколько здесь ни ви́дно', 'grammar', 'зримо'],
+	['всё больше ви́дно', 'grammar', 'зримо'],
+	['за ми́гом', 'grammar', 'мгновенье'],
 	['станет спе́ть', 'grammar', 'зреть'], // the ear of rye, not a singer
 	['младая Ли́ла', 'grammar', 'Лила'],
 
