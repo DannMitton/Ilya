@@ -31,7 +31,12 @@ export function paperTone(data: ArrayLike<number>): number {
 export function toneAt(data: ArrayLike<number>, share: number): number {
 	const bins = new Array<number>(256).fill(0);
 	for (let i = 0; i < data.length; i++) bins[data[i]]++;
-	const target = Math.max(1, Math.ceil(share * data.length));
+	return toneOfBins(bins, data.length, share);
+}
+
+/** The grey at `share` of the `count` pixels already sorted into 256 bins, darkest first. */
+export function toneOfBins(bins: readonly number[], count: number, share: number): number {
+	const target = Math.max(1, Math.ceil(share * count));
 	let n = 0;
 	for (let g = 0; g < 256; g++) {
 		n += bins[g];

@@ -235,7 +235,7 @@ export function pastKeyChange(w: MetreWindow, gaps: readonly (readonly [number, 
 /**
  * Every window of the voice staves on one page, read. A voice box whose staff
  * lines are not found (`unfound`), and a staff much smaller than the page's
- * others (`small`), are counted apart and not read.
+ * others (`small`), are counted apart and not read. `atWork` is called before each window: a full page can take minutes on a slow phone.
  */
 export async function readPageMetres(
 	page: GreyPage,
@@ -243,12 +243,13 @@ export async function readPageMetres(
 	staves: readonly StaffBoxLike[],
 	net: MetreNet,
 	settings: MetreSettings = METRE_SETTINGS,
+	atWork: () => void = () => {},
 ): Promise<{ reads: WindowRead[]; unfound: number; small: number }> {
 	const reads: WindowRead[] = [];
 	let unfound = 0;
 	let small = 0;
 	const found: [number, Staff][] = [];
-	const ink = inkLevels(page);
+	const ink = inkLevels(page, staves);
 	const voice = voiceBoxes(musicXml, staves, page.height);
 	for (const i of voice) {
 		const st = staffIn(page, staves[i], ink);
@@ -264,13 +265,13 @@ export async function readPageMetres(
 			small++;
 			continue;
 		}
-		const { band, y0, k } = bandOf(page, st);
+		const { band, y0, k } = bandOf(page, st, ink.pale);
 		let under: { staff: Staff; band: GreyPage; y0: number; k: number }[] | null = null;
 		const gaps = barGaps(musicXml, st);
 		const underneath = () =>
 			(under ??= stavesUnder(i, voice, staves).flatMap((b) => {
 				const staff = staffIn(page, b, ink);
-				return staff ? [{ staff, ...bandOf(page, staff) }] : [];
+				return staff ? [{ staff, ...bandOf(page, staff, ink.pale) }] : [];
 			}));
 		const votesUnder = async (w: MetreWindow) => {
 			const out: Map<string, number>[] = [];
@@ -281,6 +282,7 @@ export async function readPageMetres(
 			return out;
 		};
 		for (const w of windowsOf(page, st, i, ink, gaps)) {
+			atWork();
 			const { xs, seats, lines } = placesOf(w, y0, k);
 			if (xs.length === 0) continue;
 			const readings = await readWindow(band, xs, seats, net.classify);

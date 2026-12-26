@@ -6,7 +6,7 @@
  * bands (`underlay-band.ts`), the natural signs, and the poem finder. It follows round 4's harness (`staff.py`, in `docs/sessions/measure-metre-r57-r6_2026-10-11/`),
  * whose strips were 14 spaces wide on deskewed pages. Pure.
  */
-import { paperTone, toneAt, type GreyPage } from './grey-page';
+import { paperTone, toneAt, toneOfBins, type GreyPage } from './grey-page';
 import { median } from '$lib/median';
 
 /** homr's box for one staff, page-normalised (`third_party/homr-web/src/result.ts`, `StaffBox`). */
@@ -24,6 +24,8 @@ export interface InkLevels {
 	rule: number;
 	/** Glyph ink, for the bar lines and the noteheads that rule them out: read by `strokes` and `meanInk`. */
 	glyph: number;
+	/** On a pale page only: the glyphs' dark and the paper, between which its greys are spread for the network that reads the signatures. */
+	pale?: { dark: number; paper: number };
 }
 
 /**
@@ -35,18 +37,50 @@ const ANCHOR_SHARE = 0.01;
 const RULE_SHARE = 0.85;
 
 /**
- * The glyph level is fixed. A level taken from the page, which the staff lines need, loses bar lines on clean pages,
- * and 140 misses them on a light scan; the second repair is `docs/memory/QUEUE.md` row 218.
+ * The glyph level is taken from the page too (`docs/memory/QUEUE.md` row 218). It stands `GLYPH_SHARE` of the way from the glyphs' own
+ * dark, the grey at `GLYPH_ANCHOR` of the pixels in homr's staff boxes (darkest first), to the page's paper. The boxes, and not the whole
+ * page: a page with one system on it has too little ink for a share of the page to fall on any. The share is 140 of 255, so black on white
+ * is judged at `GLYPH_INK`, and the level never goes below that: a clean scan or a dark photograph is read as it was, and only a pale page
+ * is read at a paler level.
+ *
+ * Set on 26 December 2026, on 14 pale pages of four songs, against the gaps where homr ends one bar and begins the next: at 140, 102 of 225
+ * gaps had a bar line, and here 223. Every anchor from 0.03 to 0.08 with a share from 0.55 to 0.6 finds 218 or more.
  */
-const GLYPH_INK = 140;
+export const GLYPH_INK = 140;
+const GLYPH_SHARE = GLYPH_INK / 255;
+const GLYPH_ANCHOR = 0.05;
+
+/** The grey at `GLYPH_ANCHOR` of the pixels inside the boxes, or null where they hold no pixel of the page. */
+function glyphTone(g: GreyPage, boxes: readonly StaffBoxLike[]): number | null {
+	const bins = new Array<number>(256).fill(0);
+	let count = 0;
+	for (const b of boxes) {
+		const x0 = Math.max(0, Math.floor((b.cx - b.w / 2) * g.width));
+		const x1 = Math.min(g.width, Math.ceil((b.cx + b.w / 2) * g.width));
+		const y0 = Math.max(0, Math.floor((b.cy - b.h / 2) * g.height));
+		const y1 = Math.min(g.height, Math.ceil((b.cy + b.h / 2) * g.height));
+		for (let y = y0; y < y1; y++) {
+			for (let x = x0; x < x1; x++) {
+				bins[g.data[y * g.width + x]]++;
+				count++;
+			}
+		}
+	}
+	return count === 0 ? null : toneOfBins(bins, count, GLYPH_ANCHOR);
+}
 
 /**
  * One page's ink levels, computed once for the page and handed to every reader. The comparison with a level is strict, so
- * a page that is all one grey (a blank page, or one under one per cent ink on white, level 255) still divides.
+ * a page that is all one grey (a blank page, or one under one per cent ink on white, level 255) still divides. `staves` are homr's boxes,
+ * which the glyph level is taken from; a caller that reads no bar lines leaves them out, and its glyph level is `GLYPH_INK`.
  */
-export function inkLevels(g: GreyPage): InkLevels {
+export function inkLevels(g: GreyPage, staves: readonly StaffBoxLike[] = []): InkLevels {
+	const paper = paperTone(g.data);
 	const anchor = toneAt(g.data, ANCHOR_SHARE);
-	return { rule: Math.round(anchor + RULE_SHARE * (paperTone(g.data) - anchor)), glyph: GLYPH_INK };
+	const dark = glyphTone(g, staves);
+	const glyph = dark === null ? GLYPH_INK : Math.max(GLYPH_INK, Math.round(dark + GLYPH_SHARE * (paper - dark)));
+	const rule = Math.round(anchor + RULE_SHARE * (paper - anchor));
+	return dark !== null && glyph > GLYPH_INK && dark < paper ? { rule, glyph, pale: { dark, paper } } : { rule, glyph };
 }
 
 /** A staff found in the ink: samples of its five lines along it, its space, and its ends. */

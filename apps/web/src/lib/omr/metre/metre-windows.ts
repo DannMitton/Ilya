@@ -19,7 +19,7 @@
  */
 import type { GreyPage } from '../grey-page';
 import { SP } from './metre-reader';
-import { inkAt, linesAt, linesBeyond, type InkLevels, type Staff } from '../staff-geometry';
+import { GLYPH_INK, inkAt, linesAt, linesBeyond, type InkLevels, type Staff } from '../staff-geometry';
 
 /** A place to look. `x0` and `x1` are page pixels; `kind` is the system start or after a bar line. */
 export interface MetreWindow {
@@ -138,12 +138,22 @@ function isBar(b: BarStroke, sp: number): boolean {
  * next (`metre-model.ts`, `barGaps`). In a gap with no bar line of its own, the first stroke that stands a space or more clear of the
  * notes on both sides is one: a stem stands at its notehead. A wrong one adds a place to look, and what is read there still has to
  * pass the reader's checks and the sums.
+ *
+ * On a pale page the strokes are found at its paler level, where every line is also a little thicker, and thick staff lines at a bar line's
+ * end can pass for a notehead. A stroke that is a bar line at `GLYPH_INK` is therefore one here too (a faded copy of Rimsky-Korsakov
+ * op. 8 no. 2, page 1, 2026-12-26).
  */
 export function barLines(g: GreyPage, st: Staff, ink: InkLevels, gaps: readonly (readonly [number, number])[] = []): { x0: number; x1: number }[] {
 	const sp = st.space;
 	const merged: { x0: number; x1: number }[] = [];
 	const all = strokes(g, st, ink);
 	const taken = new Set(all.filter((b) => isBar(b, sp)));
+	if (ink.glyph > GLYPH_INK) {
+		for (const dark of strokes(g, st, { ...ink, glyph: GLYPH_INK })) {
+			const same = isBar(dark, sp) && all.find((b) => b.x0 <= dark.x1 && b.x1 >= dark.x0);
+			if (same) taken.add(same);
+		}
+	}
 	for (const [from, to] of gaps) {
 		const inside = all.filter((b) => b.x0 >= from + sp && b.x1 <= to - sp);
 		if (inside.length > 0 && !inside.some((b) => taken.has(b))) taken.add(inside[0]);
@@ -224,9 +234,10 @@ function toByte(v: number): number {
  * The staff's band at SP pixels a space: rows from five spaces above its top
  * line to five below its bottom line, at the window's middle, shrunk as
  * cv2.resize(INTER_AREA) shrinks (pages5.band). Returns the band, the page
- * row it starts at, and the scale.
+ * row it starts at, and the scale. On a pale page (`InkLevels.pale`) the greys are spread to black and white first: the network learnt its signs
+ * from black print, and states nothing of a grey one (2026-12-26).
  */
-export function bandOf(g: GreyPage, st: Staff): { band: GreyPage; y0: number; k: number } {
+export function bandOf(g: GreyPage, st: Staff, pale?: InkLevels['pale']): { band: GreyPage; y0: number; k: number } {
 	const Lm = linesAt(st, (st.x0 + st.x1) / 2);
 	const y0 = Math.max(0, Math.trunc(Lm[0] - 5 * st.space));
 	const y1 = Math.min(g.height, Math.trunc(Lm[4] + 5 * st.space));
@@ -251,7 +262,7 @@ export function bandOf(g: GreyPage, st: Staff): { band: GreyPage; y0: number; k:
 		for (let x = 0; x < W; x++) {
 			let v = 0;
 			for (let n = 0; n < t.idx.length; n++) v += tmp[t.idx[n] * W + x] * t.w[n];
-			data[y * W + x] = toByte(v);
+			data[y * W + x] = toByte(pale ? ((v - pale.dark) * 255) / (pale.paper - pale.dark) : v);
 		}
 	}
 	return { band: { width: W, height: H, data }, y0, k };

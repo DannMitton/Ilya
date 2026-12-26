@@ -5,14 +5,20 @@
  * Every request ends. A Worker that fails outright, or one that answers nothing for `SILENT_CHECKS` checks in a row while requests wait,
  * fails every request it holds, and the next request starts another Worker. Before N.204 a Worker that hung left the scan waiting for ever
  * (N204-k-D12).
+ *
+ * A Worker with a long answer to make says that it is at work (`ALIVE`), and the count starts again: a full page read on a slow phone can take
+ * more than the five minutes, and is not a hang (2026-12-26).
  */
+
+/** What a Worker posts between a request and its reply, to say that it is at work. */
+export const ALIVE = 'alive';
 
 /** How often a waiting client looks for an answer. */
 export const CHECK_MS = 30_000;
 
 /**
  * How many checks may pass with no answer: five minutes. A whole song's time signatures took 8.6 to 33.8 seconds when measured
- * (`metre.worker.ts`), and each answer starts the count again, so this ends a hang and leaves a slow phone its time. Checks are counted, not the clock, so a computer that slept for an hour has missed one check, not a hundred. DESK DEFAULT.
+ * (`metre.worker.ts`), and each answer or `ALIVE` starts the count again, so this ends a hang and leaves a slow phone its time. Checks are counted, not the clock, so a computer that slept for an hour has missed one check, not a hundred. DESK DEFAULT.
  */
 export const SILENT_CHECKS = 10;
 
@@ -43,8 +49,12 @@ export function workerClient<Request extends { id: number }, Reply extends { id:
 
 	const start = (): Worker => {
 		const w = make();
-		w.onmessage = (e: MessageEvent<Reply>) => {
+		w.onmessage = (e: MessageEvent<Reply | typeof ALIVE>) => {
 			const r = e.data;
+			if (r === ALIVE) {
+				silent = 0;
+				return;
+			}
 			const done = waiting.get(r.id);
 			waiting.delete(r.id);
 			silent = 0;

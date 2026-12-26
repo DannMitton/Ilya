@@ -9,10 +9,11 @@
  * (`metre-witness.ts`, `MetreSeen`), or with an error string.
  */
 import { decodeGreyPage } from '../grey-page';
-import { loadMetreNet, readPageMetres } from './metre-model';
+import { loadMetreNet, METRE_SETTINGS, readPageMetres } from './metre-model';
 import { linesBeyond, type StaffBoxLike } from '../staff-geometry';
 import type { MetreSeen } from './metre-witness';
 import { describeError } from '../words/underlay-reader';
+import { ALIVE } from '../worker-client';
 
 export interface MetreRequest {
 	id: number;
@@ -25,7 +26,7 @@ export type MetreResponse =
 	| { id: number; ok: true; seen: MetreSeen[]; unfound: number; small: number; ms: number }
 	| { id: number; ok: false; error: string };
 
-const scope = self as unknown as { onmessage: ((e: MessageEvent<MetreRequest>) => void) | null; postMessage: (m: MetreResponse) => void };
+const scope = self as unknown as { onmessage: ((e: MessageEvent<MetreRequest>) => void) | null; postMessage: (m: MetreResponse | typeof ALIVE) => void };
 
 scope.onmessage = async (e) => {
 	const { id, image, musicXml, staves } = e.data;
@@ -33,7 +34,7 @@ scope.onmessage = async (e) => {
 		const t0 = performance.now();
 		const net = await loadMetreNet();
 		const page = await decodeGreyPage(image);
-		const { reads, unfound, small } = await readPageMetres(page, musicXml, staves, net);
+		const { reads, unfound, small } = await readPageMetres(page, musicXml, staves, net, METRE_SETTINGS, () => scope.postMessage(ALIVE));
 		const seen: MetreSeen[] = reads.map((r) => {
 			const L = linesBeyond(r.window.staff, r.window.x0);
 			return {
