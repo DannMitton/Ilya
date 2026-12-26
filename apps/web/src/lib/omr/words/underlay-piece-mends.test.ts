@@ -52,13 +52,17 @@ describe('mendVowelless: a syllable that came back with no vowel', () => {
 		expect(mended(...texts).map((t) => t.text)).toEqual(texts);
 	});
 
+	it('leaves a smudge read as «ѳ» twice, since a syllable has one vowel (Sunless 6)', () => {
+		expect(mended('лю', '-', 'Ѳѳ', 'у', '-', 'ют').map((t) => t.text)).toEqual(['лю', '-', 'Ѳѳ', 'у', '-', 'ют']);
+	});
+
 	it('reads «ѳ» as «о» where only that makes the word', () => {
 		expect(mended('ро', '-', 'кѳ', '-', 'вой').map((t) => t.text)).toEqual(['ро', '-', 'ко', '-', 'вой']);
 	});
 });
 
 describe('joinSpacedLetters: a word printed with its letters spaced out', () => {
-	const joined = (...texts: string[]) => joinSpacedLetters(row(...texts), (w) => ['кажется', 'небу', 'ней', 'я'].includes(w)).map((t) => t.text);
+	const joined = (...texts: string[]) => joinSpacedLetters(row(...texts), (w) => ['кажется', 'небу', 'ней', 'я', 'во', 'один'].includes(w)).map((t) => t.text);
 
 	it('reads «К а - жет - с я» as «Ка-жет-ся»', () => {
 		expect(joined('К', 'а', '-', 'жет', '-', 'с', 'я')).toEqual(['Ка', '-', 'жет', '-', 'ся']);
@@ -66,6 +70,11 @@ describe('joinSpacedLetters: a word printed with its letters spaced out', () => 
 
 	it('leaves a small word that stands before a word', () => {
 		expect(joined('к', 'не', '-', 'бу', 'с', 'ней', 'с', 'я')).toEqual(['к', 'не', '-', 'бу', 'с', 'ней', 'с', 'я']);
+	});
+
+	it('leaves «в» before a word that goes on past a long dash: «в о — дин» is «в о-дин»', () => {
+		expect(joined('в', 'о', '', 'дин')).toEqual(['в', 'о', '', 'дин']);
+		expect(joined('в', 'о', '', 'тот')).toEqual(['во', '', 'тот']);
 	});
 
 	it('leaves a consonant before a syllable that opens with one: «в ши-том» stays two words', () => {
