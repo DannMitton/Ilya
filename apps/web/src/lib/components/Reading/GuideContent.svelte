@@ -9,7 +9,7 @@
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
 	import { screenHidden, onReadingPopstate, screensBehind } from '$lib/reading-screens.svelte';
 	import { currentGuideAnchor } from '$lib/guide-anchors';
-	import GuideScreenLinks from './GuideScreenLinks.svelte'; import ReadingFind from './ReadingFind.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte';
+	import GuideScreenLinks from './GuideScreenLinks.svelte'; import ReadingFind from './ReadingFind.svelte'; import UkraineSentence from './UkraineSentence.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte';
 
 	interface Props {
 		language: Language;
@@ -50,7 +50,7 @@
 							<h2 id="guide-start" class="sr-only">Commencer ici</h2>
 							<div class="band-deck"><em>Ilya</em> transcrit le russe chanté, le place sous les notes de votre partition et montre comment un chant se situe dans une voix.</div>
 						</div>
-
+						<UkraineSentence {language} />
 						<h2 id="guide-quickstarts" class="home-label" data-screen-top>DÉMARRAGES RAPIDES</h2>
 						<ol class="home-rows">
 							<li><a class="home-row" href="#guide-qs-transcribe"><span class="row-num">1<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title" role="heading" aria-level="3">Transcrire un texte russe</span> <span class="row-scene">J’ai besoin d’une transcription de mon poème russe prête pour ma prochaine leçon.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
@@ -810,7 +810,7 @@
 							<h2 id="guide-start" class="sr-only">Start here</h2>
 							<div class="band-deck"><em>Ilya</em> transcribes sung Russian, places it under the notes of your score, and shows how a song sits in a voice.</div>
 						</div>
-
+						<UkraineSentence {language} />
 						<h2 id="guide-quickstarts" class="home-label" data-screen-top>QUICKSTARTS</h2>
 						<ol class="home-rows">
 							<li><a class="home-row" href="#guide-qs-transcribe"><span class="row-num">1<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title" role="heading" aria-level="3">Transcribe a Russian text</span> <span class="row-scene">I need a transcription for my Russian poem ready for my next lesson.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>

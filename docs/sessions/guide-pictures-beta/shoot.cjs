@@ -1,6 +1,6 @@
 // GUIDE beta pictures (r2 shot list). Run against a dev server on 5173 serving the shoot build.
 const { launch, ctxFor, loadScore, sampleVoice, DESK, PHONE, isPhone } = require('./lib.cjs');
-const _l = require('./lib.cjs');
+const fs = require('fs'); const { chromium } = require('module').createRequire('/home/user/Ilya/apps/web/package.json')('playwright');
 const OUT = process.env.OUT || '/home/user/shoot/png';
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const LANGS = process.env.LANGS ? process.env.LANGS.split(',') : ['en', 'fr'];
@@ -9,7 +9,7 @@ const SCAN = '/home/user/Ilya/tools/e16-harness/scans/sunless-01-v-chetyryokh-st
 const POEM = 'Гаснут дальней Альпухары\nЗолотистые края,\nНа призывный звон гитары\nВыйди, милая моя!';
 const R = {
   CONTROLS: /^(controls|les commandes)$/i, REPERTOIRE: /^(repertoire|répertoire)$/i, PIECE: /^(piece|pièce)$/i, INPUT: /^(input|entrée)$/i,
-  ANALYSIS: /^(analysis|analyse)$/i, VOICE: /^(voice|voix)$/i, TEXT: /^(TEXT|TEXTE)$/, MELODY: /^(MELODY|CHANT)$/, INSIGHTS: /^(INSIGHTS|APERÇUS)$/,
+  ANALYSIS: /^(analysis|analyse)$/i, VOICE: /^(voice|voix)$/i, TEXT: /^(TEXT|TEXTE)$/i, MELODY: /^(MELODY|CHANT)$/i, INSIGHTS: /^(INSIGHTS|APERÇUS)$/i,
 };
 const band = (page, re) => page.getByRole('button', { name: re }).and(page.locator(':not([data-link])')).first();
 async function setBand(page, re, open) { const b = band(page, re); if (!(await b.count()) || !(await b.isVisible().catch(() => false))) return; const ex = (await b.getAttribute('aria-expanded')) === 'true'; if (ex !== open) { await b.click(); await page.waitForTimeout(600); } }
@@ -92,18 +92,12 @@ S.transcribe = async (b, L, dev, dn) => {
   await src.click().catch(e => console.log('composer', e.message.split('\n')[0])); await page.waitForTimeout(1500);
   await card.evaluate(e => e.scrollIntoView({ block: 'center' })).catch(() => {}); await page.waitForTimeout(500);
   await shot(page, `qs-transcribe-5b-stressed_${L}_${dn}`, [anaBand, page.locator('.ribbon-body').first()], 12);
-  // settle призывный with Dictionary
   await closeSheet(page);
-  await tapWord(page, 'призывный'); await page.waitForTimeout(1500);
-  await openSheet(page); await setBand(page, R.ANALYSIS, true);
-  await page.locator('.stress-circle').nth(1).click().catch(e => console.log('syl2', e.message.split('\n')[0])); await page.waitForTimeout(700);
-  await page.getByRole('button', { name: /^(Dictionary|Dictionnaire)$/ }).first().click().catch(e => console.log('dict', e.message.split('\n')[0])); await page.waitForTimeout(1500);
-  await closeSheet(page);
-  await page.reload(); await page.locator('.paper-container [data-word-index]').nth(5).waitFor({ state: 'attached', timeout: 120000 }); await page.waitForTimeout(3000); // no selection box on призывный (Fable r2)
+  await page.reload(); await page.locator('.paper-container [data-word-index]').nth(5).waitFor({ state: 'attached', timeout: 120000 }); await page.waitForTimeout(3000); // no selection box on the settled word (Fable r2)
   await shot(page, `qs-transcribe-6-page_${L}_${dn}`, [page.locator('.paper-container .paper-page').first().locator('h1, .title, [class*=title]').first(), page.locator('.paper-container [data-word-index]').last()], 40, 1000);
   { const vw = page.viewportSize(); await page.setViewportSize({ width: vw.width, height: 2200 }); await page.waitForTimeout(1500);
     const pp = page.locator('.paper-container .paper-page').first(); const pb = await bb(pp);
-    const lg = pp.getByText(/^(Verified in dictionary|Vérifié dans le dictionnaire)$/).first(); const lb = await bb(lg);
+    const lg = pp.locator('.legend-item').filter({ visible: true }).first(); const lb = await bb(lg);
     await page.screenshot({ path: `${OUT}/qs-transcribe-6b-legend_${L}_${dn}.png`, clip: { x: pb.x, y: lb.y - 24, width: pb.width, height: pb.y + pb.height - lb.y + 24 } });
     await page.setViewportSize(vw); }
   await ctx.close();
@@ -116,13 +110,13 @@ S.profile = async (b, L, dev, dn) => {
   const vb = band(page, R.VOICE); await vb.scrollIntoViewIfNeeded();
   const name = page.locator('input[type=text]').last(); await name.fill(L === 'en' ? 'Sample voice' : 'Voix exemple'); await page.waitForTimeout(300);
   const start = page.getByRole('button', { name: /^(start|commencer|démarrer)$/i }).first();
-  await shot(page, `qs-profile-1-name_${L}_${dn}`, isPhone(page) ? null : [vb, start, page.getByText(/storage|stockage/i).first()], 14);
+  await shot(page, `qs-profile-1-name_${L}_${dn}`, isPhone(page) ? null : [vb, start], 28);
   await start.click(); await page.waitForTimeout(900);
   await page.getByRole('button', { name: /^(record your vowels|capter vos voyelles|enregistrer vos voyelles)/i }).first().click(); await page.waitForTimeout(900);
   await page.getByLabel('Mezzo-soprano').first().check(); await page.waitForTimeout(400);
   await page.getByRole('button', { name: /^(begin|commencer)$/i }).click(); await page.waitForTimeout(900);
   await page.locator('.wizard, .calibration, body').getByRole('button', { name: /^(start|commencer|démarrer)$/i }).first().click();
-  await page.waitForTimeout(2600);
+  await page.getByText(/^(Fry now|Faites la friture maintenant)/).first().waitFor({ timeout: 30000 }).catch(e => console.log('fry line', e.message.split('\n')[0])); await page.waitForTimeout(500);
   const panel = async () => isPhone(page) ? null : [page.getByRole('button', { name: /back|retour/i }).first(), page.locator('.drawer, .sheet, aside').getByText(/./).last()];
   if (isPhone(page)) await drawerShot(page, `qs-profile-3-testline_${L}_${dn}`); else await shot(page, `qs-profile-3-testline_${L}_${dn}`, [page.getByRole('button', { name: /back|retour/i }).first(), page.getByText(/^(Fry|Friture)$/).first()], 20, 470);
   await page.getByRole('button', { name: /^(continue|continuer)$/i }).click({ timeout: 30000 }); await page.waitForTimeout(1500);
@@ -136,6 +130,7 @@ S.profile = async (b, L, dev, dn) => {
   const v = await ctxFor(b, L, dev, sampleVoice(L));
   const p2 = v.page; await openSheet(p2); await setBand(p2, R.INPUT, false); await setBand(p2, R.VOICE, true);
   await p2.getByRole('button', { name: /^(your vowel space|votre espace vocalique)/i }).first().click().catch(e => console.log('space', e.message.split('\n')[0])); await p2.waitForTimeout(2500);
+  if (!isPhone(p2)) { await p2.setViewportSize({ width: 1440, height: 876 }); await p2.waitForTimeout(800); } // ends at the foot of the table
   await drawerShot(p2, `qs-profile-5-space_${L}_${dn}`);
   await p2.screenshot({ path: `${OUT}/qs-profile-5-spacefull_${L}_${dn}.png`, fullPage: true });
   await v.ctx.close();
@@ -148,14 +143,15 @@ S.melody = async (b, L, dev, dn) => {
   await shot(page, `qs-melody-3-page_${L}_${dn}`, null);
   const leg = page.locator('.score-page').first().locator('ul.legend, [class*=legend]').first();
   await shot(page, `qs-melody-3a-legend_${L}_${dn}`, [leg], 3).catch(e => console.log('legend', e.message.split('\n')[0]));
-  const hit = page.locator(`.score-page [data-hit^="${process.env.SYS_HIT || 'm32-'}"]`).first(); await hit.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
+  const hit = page.locator(`.score-page [data-hit^="${process.env.SYS_HIT || 'm25-'}"]`).first(); await hit.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
   { const pb = await bb(page.locator('.score-page').first()); const hb = await bb(hit); await page.waitForTimeout(400);
-    await page.screenshot({ path: `${OUT}/qs-melody-3b-system_${L}_${dn}.png`, clip: { x: pb.x, y: Math.max(0, hb.y - (Number(process.env.SYS_TOP) || 20)), width: pb.width, height: Number(process.env.SYS_H) || 135 } }); }
+    await page.screenshot({ path: `${OUT}/qs-melody-3b-system_${L}_${dn}.png`, clip: { x: pb.x, y: Math.max(0, hb.y - (Number(process.env.SYS_TOP) || 30)), width: pb.width, height: Number(process.env.SYS_H) || 145 } }); }
   await hit.click(); await page.locator('.loupe .loupe-body').waitFor({ timeout: 20000 }); await page.waitForTimeout(1200);
   await shot(page, `qs-melody-4-loupe_${L}_${dn}`, [page.locator('.loupe').first()], 10);
   await page.keyboard.press('Escape'); await page.waitForTimeout(600);
   await page.locator('.score-page').first().evaluate(e => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(600);
-  await openSheet(page); await setBand(page, R.PIECE, true);
+  await openSheet(page); await setBand(page, R.INPUT, true); // KEY sits in INPUT since batch 5; the found-poem card is settled so the row shows
+  await page.getByRole('button', { name: /^(Keep this poem|Conserver ce poème)$/ }).first().click({ timeout: 5000 }).catch(e => console.log('keep', e.message.split('\n')[0])); await page.waitForTimeout(800);
   await page.getByRole('button', { name: /^(Try another key|Essayer une autre tonalité)$/ }).first().click(); await page.waitForTimeout(1200);
   const radios = page.locator('.node-hit[role=radio]'); const n = await radios.count(); let sel = -1;
   for (let i = 0; i < n; i++) if ((await radios.nth(i).getAttribute('aria-checked')) === 'true') sel = i;
@@ -190,15 +186,18 @@ S.consonant = async (b, L, dev, dn) => {
 };
 
 // ---------- Correct Ilya's reading (scan) ----------
+// The scan is read once by scan.cjs into PROFILE; each language works on its own copy.
 S.reading = async (b, L, dev, dn) => {
-  const { ctx, page } = await ctxFor(b, L, dev, sampleVoice(L));
-  await page.locator('input.hidden-input').setInputFiles(SCAN);
-  await page.locator('[data-word-index]').nth(5).waitFor({ state: 'attached', timeout: 600000 }); await page.waitForTimeout(4000);
+  const dir = `${process.env.PROFILE || '/home/user/shoot/profile'}-${L}`; fs.rmSync(dir, { recursive: true, force: true }); fs.cpSync(dir.slice(0, -3), dir, { recursive: true });
+  const ctx = await chromium.launchPersistentContext(dir, dev); const page = await ctx.newPage();
+  await page.goto('http://localhost:5173/?capture=stub'); await page.waitForTimeout(3000);
+  await page.evaluate(([l, s]) => { localStorage.setItem('ilya:language', l); localStorage.setItem('shane.profiles.v2', s); }, [L, JSON.stringify({ version: 2, activeId: sampleVoice(L).id, voices: [sampleVoice(L)] })]);
+  await page.reload(); await page.locator('[data-word-index]').nth(5).waitFor({ state: 'attached', timeout: 60000 }); await page.waitForTimeout(4000);
   await openSheet(page); await setBand(page, R.INPUT, true);
   const banner = page.getByText(/(synthesis from an image|synthèse qu.Ilya a faite)/i).first();
   await banner.scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(600);
   const bx = banner.locator('xpath=ancestor::*[contains(@class,"banner") or contains(@class,"notice")][1]');
-  await shot(page, `qs-reading-1-banner_${L}_${dn}`, [banner], 8).catch(e => console.log('banner', e.message.split('\n')[0]));
+  await shot(page, `qs-reading-1-banner_${L}_${dn}`, [banner], 20).catch(e => console.log('banner', e.message.split('\n')[0]));
   await page.screenshot({ path: `${OUT}/qs-reading-1-bannerfull_${L}_${dn}.png` });
   // Correct the scan's sung words in LYRICS first, so SYLLABLES shows a true reading (Dann 2026-12-20: "these images are for posterity").
   // Words from the engraved score of the same song (score-parser approval sunless-01-engraved).
@@ -212,34 +211,17 @@ S.reading = async (b, L, dev, dn) => {
   }
   await setBand(page, R.INPUT, false);
   await toMelody(page);
-  if (!process.env.NO_LYRICS_FIX) { // the reading skips bar 8's fourth note, so every later syllable sits one note early: clear placements from that note to the end, then place from it (96/96)
-    const h = page.locator('.score-page [data-hit^="m7-"]'); console.log('m7 hits', await h.count());
-    await h.nth(3).scrollIntoViewIfNeeded(); await h.nth(3).click(); await page.locator('.loupe .loupe-body').waitFor({ timeout: 20000 }); await page.waitForTimeout(1000);
-    const lp = page.locator('.loupe').first(); await lp.getByRole('tab', { name: /^(syllables|syllabes)$/i }).first().click(); await page.waitForTimeout(600);
-    const tg = lp.locator('.loupe-syl-toggle'); if ((await tg.getAttribute('aria-expanded')) !== 'true') { await tg.click(); await page.waitForTimeout(1000); }
-    const slots = page.locator('.loupe-syl-slot'); const texts = await slots.allTextContents(); const k = texts.findIndex(t => t.startsWith('серд'));
-    console.log('serd slot', k, texts.slice(k - 3, k + 3));
-    await lp.getByRole('button', { name: /^(Clear placements|Retirer les placements)$/ }).first().click(); await page.waitForTimeout(500);
-    await lp.getByRole('button', { name: /^(to the end|jusqu.à la fin)$/ }).first().click(); await page.waitForTimeout(1200);
-    await page.screenshot({ path: `${OUT}/zz-fix1_${L}.png` });
-    const fh = lp.getByRole('button', { name: /^(Place from here|Placer à partir d.ici)$/ }).first(); console.log('fromHere enabled', await fh.isEnabled());
-    if (process.env.FROM_HERE !== '0') { await fh.click(); await page.waitForTimeout(1500); }
-    await page.screenshot({ path: `${OUT}/zz-fix2_${L}.png` });
-    console.log('UNPLACED NOW', JSON.stringify(await slots.evaluateAll(es => es.map((e, i) => e.classList.contains('is-placed') ? '' : i + ':' + e.textContent).filter(Boolean))));
-    await page.keyboard.press('Escape'); await page.waitForTimeout(800);
-    const cl = page.locator('.loupe').getByRole('button', { name: /^(close|fermer)$/i }).first(); if (await cl.isVisible().catch(() => false)) await cl.click();
-    await page.locator('.score-page').first().evaluate(e => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(800);
-  }
+  // Batch 5 seats every syllable of this scan by itself, so the old mend at bar 8 is gone.
   await page.locator('.score-page [data-hit]').first().click(); await page.locator('.loupe .loupe-body').waitFor({ timeout: 20000 }); await page.waitForTimeout(1200);
   const tag = page.locator('.loupe').first();
   const next = page.getByRole('button', { name: /^(Next bar|Mesure suivante)/i }).first();
   let found = false;
-  const BAR = Number(process.env.BAR ?? 1);
+  const BAR = Number(process.env.BAR ?? 4);
   if (process.env.SAMPLE) { for (let i = 0; i < 18; i++) { await shot(page, `zz-bar-${i}_${L}_${dn}`, [tag], 4); await next.click().catch(() => {}); await page.waitForTimeout(900); } await ctx.close(); return; }
   for (let i = 0; i < BAR; i++) { await next.click().catch(() => {}); await page.waitForTimeout(900); }
   console.log('short bar found', found);
   await shot(page, `qs-reading-2-loupe_${L}_${dn}`, [tag], 0);
-  const vw = page.viewportSize(); await page.setViewportSize({ width: vw.width, height: isPhone(page) ? 1100 : 1700 }); await page.waitForTimeout(1200);
+  const vw = page.viewportSize(); await page.setViewportSize({ width: vw.width, height: isPhone(page) ? 1100 : 2000 }); await page.waitForTimeout(1200);
   const pane = async (re, name) => {
     await tag.getByRole('tab', { name: re }).first().click().catch(e => console.log('tab', String(re), e.message.split('\n')[0])); await page.waitForTimeout(800);
     const tg = tag.locator('.loupe-syl-toggle'); if ((await tg.getAttribute('aria-expanded')) !== 'true') { await tg.click(); await page.waitForTimeout(1200); }
@@ -250,6 +232,7 @@ S.reading = async (b, L, dev, dn) => {
     const info = await page.locator('.loupe-syl-slot').evaluateAll(es => es.map((e, i) => (e.classList.contains('is-placed') ? '' : 'UNPLACED ') + i + ':' + e.textContent).filter(x => x.startsWith('UNPLACED')));
     console.log('SLOTS', await page.locator('.loupe-syl-slot').count(), JSON.stringify(info)); await ctx.close(); return; }
   await pane(/^corrections$/i, `qs-reading-4-corrections_${L}_${dn}`);
+  console.log('UNPLACED', JSON.stringify(await page.locator('.loupe-syl-slot').evaluateAll(es => es.filter(e => !e.classList.contains('is-placed')).map(e => e.textContent))));
   await pane(/^(syllables|syllabes)$/i, `qs-reading-5-syllables_${L}_${dn}`);
   await ctx.close();
 };
@@ -261,7 +244,7 @@ async function overlay(page, labels) {
     root.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647;';
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', innerWidth); svg.setAttribute('height', innerHeight); svg.style.cssText = 'position:absolute;inset:0';
-    root.appendChild(svg);
+    root.appendChild(svg); document.body.appendChild(root); // in the page first, so a chip has a size to centre by
     for (const l of labels) {
       const b = l.box; const tx = b.x + (l.ax ?? 0.5) * b.width, ty = b.y + (l.ay ?? 0.5) * b.height;
       const chip = document.createElement('div'); chip.textContent = l.text;
@@ -277,7 +260,6 @@ async function overlay(page, labels) {
         const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('cx', tx); dot.setAttribute('cy', ty); dot.setAttribute('r', '3.5'); dot.setAttribute('fill', '#26302b'); dot.setAttribute('stroke', '#fbf8f1'); dot.setAttribute('stroke-width', '1.5'); svg.appendChild(dot);
       }
     }
-    document.body.appendChild(root);
   }, labels);
 }
 
@@ -296,7 +278,7 @@ async function overlay(page, labels) {
     const panel = { x: top.x, y: top.y, width: top.width, height: bottom - top.y };
     lb.push({ text: '1', box: { x: panel.x, y: panel.y + panel.height, width: panel.width, height: 0 }, ax: 0.5, ay: 0, dy: 26, outline: panel });
     for (const [n, k] of [['7', 'TEXT'], ['8', 'MELODY'], ['9', 'INSIGHTS']]) lb.push({ text: n, box: await bb(page.getByRole('tab', { name: R[k] })), ay: 1, dy: 22 });
-    lb.push({ text: '11', box: await bb(page.getByRole('button', { name: /^(LEARN|LEÇONS)$/ }).or(page.getByRole('link', { name: /^(LEARN|LEÇONS)$/ }))), ay: 1, dy: 22 });
+    lb.push({ text: '11', box: await bb(page.getByRole('button', { name: /^(LEARN|LEÇONS)$/i }).or(page.getByRole('link', { name: /^(LEARN|LEÇONS)$/i }))), ay: 1, dy: 22 });
     lb.push({ text: '10', box: await bb(page.locator('.loupe').first()), ax: 0.5, ay: 0, dy: -18 });
     await overlay(page, lb); await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/howdo-map_${L}_desk.png` }); await ctx.close();
@@ -308,7 +290,7 @@ S.map_phone = async (b, L) => {
     await page.locator('.loupe .loupe-body').waitFor(); await page.waitForTimeout(1200);
     const lb = [];
     for (const [n, k] of [['7', 'TEXT'], ['8', 'MELODY'], ['9', 'INSIGHTS']]) lb.push({ text: n, box: await bb(page.getByRole('tab', { name: R[k] })), ay: 1, dy: 20 });
-    lb.push({ text: '11', box: await bb(page.getByRole('button', { name: /^(LEARN|LEÇONS)$/ }).or(page.getByRole('link', { name: /^(LEARN|LEÇONS)$/ }))), ay: 1, dy: 20 });
+    lb.push({ text: '11', box: await bb(page.getByRole('button', { name: /^(LEARN|LEÇONS)$/i }).or(page.getByRole('link', { name: /^(LEARN|LEÇONS)$/i }))), ay: 1, dy: 20 });
     lb.push({ text: '10', box: await bb(page.locator('.loupe').first()), ax: 0.5, ay: 0, dy: -16 });
     lb.push({ text: '1', box: await bb(page.getByRole('button', { name: /^(controls|les commandes)$/i })), ax: 0.5, ay: 0, dy: -24 });
     await overlay(page, lb); await page.waitForTimeout(300);

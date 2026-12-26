@@ -958,7 +958,7 @@
 		font-weight: 600;
 		color: var(--ink-primary);
 		margin-bottom: 0.125rem;
-		line-height: 1.3;
+		line-height: 1.3; overflow-wrap: anywhere; /* a word wider than a narrow phone breaks rather than leave the screen */
 	}
 
 	.word-ipa {
@@ -1666,8 +1666,8 @@
 		color: var(--ink-primary);
 	}
 
-	/* ═══ 7. Per-word reset button (sigla, top-right of word stack) ══════════ */
-
+	/* ═══ 7. Per-word reset button (sigla, top-right of word stack): the word leaves it room, so a long one never runs under it ═══ */
+	.word-stack:has(.reset-button) .word-cyrillic { padding-right: 1.5rem; }
 	.reset-button {
 		position: absolute;
 		top: 0.4rem;
