@@ -5,13 +5,14 @@
  * The score's words are shown and never stored: "Text in the system must yield a transcription if that text populates Markup" (Dann 2026-09-24).
  * They become the singer's own with the singer's first act on them (`TextEntry.claimScoreWords`).
  *
- * Only TEXT reads these lines. The syllables under the notes, MELODY, and INSIGHTS read Lyrics' own transcription.
+ * The syllables under the notes read Lyrics' own transcription, and `lentLines` where there is none.
  */
 import type { Language } from '$lib/i18n';
 import { notCyrillic } from '$lib/one-action';
 import type { LineData } from '$lib/types';
 import { inputViews, type InputView } from './input-views.svelte';
 import type { SongText } from './song-text';
+import { sameWords } from './same-words';
 import { shownWitness, unsetPoemWords, witnessesDiffer, witnessLines } from './witness-lines';
 
 export interface ShownTextPage {
@@ -35,8 +36,15 @@ export class ShownText {
 		this.#page = page;
 	}
 
-	/** The score's words where Lyrics is empty, else ''. */
-	readonly lent: string = $derived.by(() => (this.#page.doc().inputText.trim() === '' ? this.#page.scoreText() : ''));
+	/**
+	 * The score's words where Lyrics is empty, else ''. Where the placed syllables were set for the same words, they come in that text's lines:
+	 * a placement and a word's marks name their word by its line, and would find nothing in the score's one line.
+	 */
+	readonly lent: string = $derived.by(() => {
+		const { inputText, seatedText } = this.#page.doc();
+		const words = inputText.trim() === '' ? this.#page.scoreText() : '';
+		return words !== '' && sameWords(seatedText, words) ? seatedText : words;
+	});
 	/** What the Lyrics field shows. */
 	readonly lyrics: string = $derived.by(() => this.lent || this.#page.doc().inputText);
 	readonly hasLyrics: boolean = $derived.by(() => this.lyrics.trim() !== '');

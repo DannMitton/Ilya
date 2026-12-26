@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ParsedScore, Pitch } from '@ilya/score-parser';
-import { clefChoiceOf, clefOptions, octavePartKeys, octaveSentenceKey, readingClef, readingOf, type ClefChoice } from './clef-choice';
+import { clefChoiceOf, clefOptions, octavePartKeys, octaveSentenceKey, readingClef, readingOf, singersReading, type ClefChoice } from './clef-choice';
 import { ClefUi } from './clef-ui.svelte';
 
 // QUEUE row 127. A minimal score: only the clef list, the vocal line, and the source are read.
@@ -240,6 +240,20 @@ describe('lane 195: a song that changes clef is answered clef by clef', () => {
 		// As written is among the choices beside the note, and puts every note back.
 		expect(clefOptions(mixed(), undefined, 'bass', 'soprano').options).toContain('as-written');
 		expect(octaves(readingClef(mixed(), undefined, 'as-written', 'soprano'))).toEqual([0, 0, 0, 0, 0]);
+	});
+	it('the note shows for a high voice, whose own voice asks for no octave, and only while the chosen clef moves the notes', () => {
+		const line = (parsed: ParsedScore, choice: 'bass' | 'ottava' | 'as-written' | null) => singersReading(parsed, undefined, choice, 'soprano').octaveLine;
+		for (const parsed of [mixed(), song(TREBLE)]) {
+			for (const [choice, key] of [['bass', 'octave.chosenBass'], ['ottava', 'octave.chosenOttava']] as const) {
+				const note = line(parsed, choice);
+				expect(note).toMatchObject({ shift: -1, applied: true });
+				expect(octavePartKeys(note!.part!, false)).toEqual([key, 'octave.restore']);
+			}
+			expect(line(parsed, null)).toBeNull();
+			expect(line(parsed, 'as-written')).toBeNull();
+		}
+		// A clef that moves nothing brings no note.
+		expect(line(song(BASS as never, LOW_SONG), 'ottava')).toBeNull();
 	});
 	it('the two rare cases by range: a low treble passage goes higher, and a high bass-clef passage lower', () => {
 		const up = readingClef(mixed([P('A', 4)], [P('A', 3), P('B', 3)]), { lowest: P('C', 4), highest: P('C', 6) }, null);

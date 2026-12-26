@@ -33,13 +33,12 @@ test.describe('a browser in Europe', () => {
 	test('opens on A4, prints A4, and remembers Letter once she chooses it', async ({ page }) => {
 		await open(page);
 		await expectSheets(page, 'a4');
-		// The row that offers the choice waits for its words (`MetadataFields.svelte`), so the choice is made where the row keeps it.
-		await page.evaluate(() => localStorage.setItem('ilya:paperSize', 'letter'));
+		const piece = page.locator('[data-band-head="piece"] button');
+		if ((await piece.getAttribute('aria-expanded')) !== 'true') await piece.click();
+		await page.locator('.paper-row label', { hasText: /Lett/ }).click();
+		await expectSheets(page, 'letter');
 		await page.reload();
 		await waitForDictionary(page);
-		await page.locator('#tab-text').click(); // a reload keeps the last tab
-		await page.waitForSelector('[data-word-index="0-0"]', { timeout: 10_000 });
-		await expectSheets(page, 'letter');
 		await expect.poll(() => page.evaluate(() => document.getElementById('ilya-print-page')?.textContent)).toContain('8.5in 11in');
 	});
 });

@@ -21,12 +21,16 @@
  * stored seat with the raw one. A song saved earlier is therefore mended when
  * it opens, and no saved seat changes.
  *
- * WHAT OUTRANKS THE SCORE: a hyphen the singer typed (`typedBreaks`), at that
- * boundary only. WHAT KEEPS ILYA'S DIVISION: a word the score does not hold,
+ * WHAT OUTRANKS THE SCORE: a consonant the singer dragged in the word's card,
+ * for that word (Dann 2026-12-26: "yes the russian should follow. We want
+ * consistency between manual alterations executed via word card and the
+ * syllabification shown in the WYSIWYG"); then a hyphen the singer typed
+ * (`typedBreaks`), at that boundary only. The Open syllables setting does not:
+ * it re-divides the IPA alone. WHAT KEEPS ILYA'S DIVISION: a word the score does not hold,
  * and a word whose printed pieces do not carry one vowel each.
  */
 
-import type { LineData, WordStackData } from '$lib/types';
+import type { LineData, SyllableOverride, WordStackData } from '$lib/types';
 import type { ParsedScore } from '@ilya/score-parser';
 import { boundariesKeepOneVowel } from '$lib/syllable-utils';
 import { VOWEL_LETTER } from '@ilya/dictionary';
@@ -168,6 +172,12 @@ function recut(slots: readonly Slot[], cuts: readonly number[], typedBreaks: rea
 	return slots.map((s, i) => ({ ...s, cyrillic: text.slice(edges[i], edges[i + 1]) }));
 }
 
+/** Where the singer's drag cuts a word, or null: no drag, or one the IPA line ignores too (`reslicedSyllables`). */
+function draggedCuts(word: WordStackData | undefined, drag: SyllableOverride | undefined): number[] | null {
+	if (!word || !drag || word.isProclitic || word.isEnclitic) return null;
+	return boundariesKeepOneVowel(word.cleanWord, drag.boundaries) ? drag.boundaries.map((b) => b + 1) : null;
+}
+
 /**
  * The slot queue as the page shows it: every word the score prints is cut
  * where the score cuts it. Order, count, IPA, vowel, and origin are the
@@ -177,8 +187,14 @@ function recut(slots: readonly Slot[], cuts: readonly number[], typedBreaks: rea
  * @param parsed the score on the page, or null
  * @param lines the singer's transcription; where it holds no slot the queue
  *   came from the score's own words (`readScoreText`), and so do the words here
+ * @param drags the divisions the singer made in the word card, keyed `lineIndex-wordIndex` (Lyrics' marks)
  */
-export function slotsAsPrinted(queue: readonly Slot[], parsed: ParsedScore | null | undefined, lines: readonly LineData[]): Slot[] {
+export function slotsAsPrinted(
+	queue: readonly Slot[],
+	parsed: ParsedScore | null | undefined,
+	lines: readonly LineData[],
+	drags?: ReadonlyMap<string, SyllableOverride>,
+): Slot[] {
 	if (!parsed || queue.length === 0) return [...queue];
 	const singersOwn = lines.some((l) => l.words.some((w) => VOWEL_LETTER.test(w.cleanWord)));
 	const text = singersOwn ? lines : (readScoreText(parsed, 1)?.lines ?? []);
@@ -190,8 +206,10 @@ export function slotsAsPrinted(queue: readonly Slot[], parsed: ParsedScore | nul
 		let end = i + 1;
 		while (end < queue.length && wordKey(queue[end].origin.lineIndex, queue[end].origin.wordIndex) === here) end++;
 		const slots = queue.slice(i, end);
-		const own = cuts.get(here);
-		out.push(...(own ? recut(slots, own, text[origin.lineIndex]?.words[origin.wordIndex]?.typedBreaks ?? []) : slots));
+		const word = text[origin.lineIndex]?.words[origin.wordIndex];
+		const dragged = draggedCuts(word, drags?.get(here));
+		const own = dragged ?? cuts.get(here);
+		out.push(...(own ? recut(slots, own, dragged ? [] : (word?.typedBreaks ?? [])) : slots));
 		i = end;
 	}
 	return out;

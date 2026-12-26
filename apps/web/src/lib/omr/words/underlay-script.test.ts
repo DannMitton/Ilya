@@ -17,6 +17,11 @@ describe('cyrillicRows', () => {
 		expect(cyrillicRows([row(60, 'слезы'), row(85, 'тоска')])).toEqual([true, true]);
 	});
 
+	it('keeps a Ukrainian, Belarusian, Bulgarian, or Serbian row under the Russian', () => {
+		// Measured 2026-12-26 with the app's own model: 240 such rows, set in five faces and sizes, sharp and blurred, were read at 70 or more, beside Russian at 92.
+		expect(cyrillicRows([row(92, 'моя', 'дорога'), row(70, 'мені', 'здавалося')])).toEqual([true, true]);
+	});
+
 	it('leaves out a German row that stands alone, the Russian one cut away', () => {
 		expect(cyrillicRows([row(10, 'Ріе', 'Кіпйег')])).toEqual([false]);
 	});

@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { LoaderState } from '$lib/loader';
 	import { t, type Language } from '$lib/i18n';
+	import IlyaName from '../IlyaName.svelte';
 	import { countText } from './bandState';
 	import IntakeCamera, { pointer } from './IntakeCamera.svelte';
 	import IntakeViews from './IntakeViews.svelte';
@@ -218,9 +219,9 @@
 	<h3 class="sr-only">{t('source.heading', language)}</h3>
 	<div class="station-body">
 	{#if loaderState.error}
-		<div class="dict-status">
+		<div class="dict-status" role="alert">
 			<span class="status-dot error"></span>
-			<span class="status-text">{loaderState.error}</span>
+			<span class="status-text"><IlyaName text={t('dict.failed', language)} /></span>
 		</div>
 	{/if}
 

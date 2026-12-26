@@ -56,6 +56,13 @@ export const CURATED_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['них', { en: 'them', fr: 'eux' }],
   ['ими', { en: 'by them', fr: 'par eux' }],
   ['ними', { en: 'them', fr: 'eux' }],
+  // Lane 187: the reflexive pronoun. The data files it under the lemma я, so all four forms printed "I" / « je ».
+  // The forms stand for any person («с собою», with me, with him), so no case is spelled out where English would
+  // change the sense: "by oneself" means alone.
+  ['себя', { en: 'oneself', fr: 'soi' }],
+  ['себе', { en: 'to oneself', fr: 'à soi' }],
+  ['собой', { en: 'oneself', fr: 'soi' }],
+  ['собою', { en: 'oneself', fr: 'soi' }],
   // Possessives (all genders/cases)
   ['мой', { en: 'my', fr: 'mon' }],
   ['моя', { en: 'my', fr: 'ma' }],

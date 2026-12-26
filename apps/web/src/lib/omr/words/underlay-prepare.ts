@@ -31,7 +31,8 @@ import { placeOf } from '../join-pages';
 import { inkLevels, staffIn, type StaffBoxLike } from '../staff-geometry';
 import { systemsOf, type PlacedStaff } from './underlay-band';
 import { topLineBelow } from './underlay-below';
-import { frameRow, type FramedCrop } from './underlay-frame';
+import type { PaleRow } from './underlay-choose';
+import { framePaleRow, frameRow, type FramedCrop } from './underlay-frame';
 import type { PageLayout, RowLayout, SystemLayout } from './underlay-page';
 import { bandInk, cutRows, PAD, PHOTO_PAD } from './underlay-rows';
 import { lookWindow, stretchBand, type Look } from './underlay-looks';
@@ -193,6 +194,8 @@ export interface Prepared {
 	layout: PageLayout;
 	/** The framed rows, in `layout`'s order: row `id` is `rows[id]`. */
 	rows: FramedCrop[];
+	/** The pale rows framed again, at their second ink level (`underlay-frame.ts`). */
+	pale: PaleRow<FramedCrop>[];
 }
 
 /** A rectangle of the page as a band for `cutRows`: the page's rows `y0` to `y1`, all columns. */
@@ -245,6 +248,7 @@ export function prepareUnderlay(given: GreyPage, musicXml: string, staves: reado
 	const { notes, placed, unfound, systems: found } = systemsOfPage(page, musicXml, staves);
 	const systems: SystemLayout[] = [];
 	const rows: FramedCrop[] = [];
+	const pale: PaleRow<FramedCrop>[] = [];
 	for (const system of found) {
 		const space = placed[system.staff].staff.space;
 		const mine: NotePlace[] = system.notes.map((i) => ({ id: notes[i].ordinal, x: (notes[i].at as { x: number }).x, bar: notes[i].bar, tiedInto: notes[i].tiedInto, inSlur: notes[i].inSlur, ...(notes[i].skip ? { skip: notes[i].skip } : {}), ...(notes[i].wouldSkip ? { wouldSkip: notes[i].wouldSkip } : {}) }));
@@ -255,7 +259,10 @@ export function prepareUnderlay(given: GreyPage, musicXml: string, staves: reado
 			const band = cutBand(page, page !== given, placed[system.staff].staff, x0, x1, y0, y1);
 			ink = bandInk(band, space);
 			for (const row of cutRows(band, space, page !== given ? PHOTO_PAD : PAD)) {
-				const framed = frameRow(crop(band, 0, band.width, row.y0, row.y1), space);
+				const cut = crop(band, 0, band.width, row.y0, row.y1);
+				const framed = frameRow(cut, space);
+				const again = framePaleRow(cut, space);
+				if (again) pale.push({ id: rows.length, row: again.crop, transform: again.transform });
 				layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: band.x0, offsetY: y0 + row.y0 });
 				rows.push(framed.crop);
 			}
@@ -263,7 +270,7 @@ export function prepareUnderlay(given: GreyPage, musicXml: string, staves: reado
 		systems.push({ staffSpace: space, notes: mine, hasBand: system.band !== null, rows: layoutRows, ...(ink ? { inkShare: ink.share, textLines: ink.lines } : {}), ...(system.band ? { band: { x0: system.band.x0, x1: system.band.x1, y0: system.band.y0, y1: system.band.y1 } } : {}) });
 	}
 	const naturals = page === given ? [] : naturalsOf(page, musicXml, notes, placed, found);
-	return { layout: { width: page.width, height: page.height, systems, unfound, ...(naturals.length > 0 ? { naturals } : {}) }, rows };
+	return { layout: { width: page.width, height: page.height, systems, unfound, ...(naturals.length > 0 ? { naturals } : {}) }, rows, pale };
 }
 
 /** One system's rows under one look: the framed rows, and where each stands on the page (`id` is the row's place in `rows`, from 0). */
