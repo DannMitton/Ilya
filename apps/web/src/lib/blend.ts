@@ -20,6 +20,7 @@ let waits: Promise<unknown>[] | null = null;
 
 const pause = (ms: number): Promise<void> => new Promise((go) => setTimeout(go, ms));
 
+/** A click that the pictures caught goes to what lies under it. */
 function passOn(e: MouseEvent): void {
 	if (e.target !== document.documentElement) return;
 	const aimed = document.elementFromPoint(e.clientX, e.clientY);
@@ -53,12 +54,24 @@ export function blend(change: () => void, arriving?: () => Promise<unknown>): vo
 		}
 		await tick();
 	});
+	let pressed = false;
 	addEventListener('pointerdown', press, true);
-	void move.finished.catch(() => {}).then(() => removeEventListener('pointerdown', press, true));
+	addEventListener('click', release, true);
+	void move.finished.catch(() => {}).then(() => {
+		removeEventListener('pointerdown', press, true);
+		removeEventListener('click', release, true);
+	});
 	/** While the pictures fade, the browser gives every press to the root element. The fade ends, and the press goes where it was aimed. */
 	function press(): void {
+		pressed = true;
 		move.skipTransition();
 		addEventListener('click', passOn, { capture: true, once: true });
+	}
+	/** A press that was down before the change (Back, or a key, made it) comes up in the fade. It too goes where it was aimed, once the pictures are gone. */
+	function release(e: MouseEvent): void {
+		if (pressed || e.target !== document.documentElement) return;
+		move.skipTransition();
+		requestAnimationFrame(() => passOn(e));
 	}
 	// A second tap, or a hidden window, cuts a fade short. The screen has changed all the same.
 	move.ready.catch(() => {});

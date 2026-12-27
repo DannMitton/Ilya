@@ -7,7 +7,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { waitForDictionary } from './helpers';
+import { showTab, waitForDictionary } from './helpers';
 
 const FROM = 12;
 const song = readFileSync('src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml', 'utf8');
@@ -18,7 +18,7 @@ const LAST = 'мгновения';
 const CHORUS = 'неподвижный';
 
 async function words(page: Page): Promise<string> {
-	await page.getByRole('tab', { name: 'TEXT' }).click();
+	await showTab(page, 'text');
 	return (await page.locator('[data-word-index]').allInnerTexts()).join(' ').toLowerCase();
 }
 

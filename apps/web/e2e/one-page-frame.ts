@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { showTab } from './helpers';
 /** Written out, not imported: the page's own constant must not move this pin with it. Derived 2026-11-21: (757 - 86.6) / 2 - 20 (`page-config.ts`, `BLANK_ANCHOR`). */
 const RULED_ANCHOR = 315.2;
 const RULED_GAP = 16; // `HEADER_GAP`
@@ -28,7 +29,7 @@ async function open(page: Page, language: 'en' | 'fr', voice: VoiceState) {
 
 /** The squircle on screen, against its own sheet, in sheet px. */
 async function read(page: Page, doc: (typeof DOCS)[number]) {
-	await page.locator('#tab-' + doc).click();
+	await showTab(page, doc);
 	await expect(page.locator('[data-blank-state]:visible')).toHaveCount(1, { timeout: 30_000 });
 	// Wait for the layout to settle: the header and footer report after fonts load, and the squircle is not drawn until both have.
 	let last = '';

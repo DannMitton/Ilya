@@ -14,6 +14,13 @@ export async function waitForDictionary(page: Page): Promise<void> {
 	expect(failures, 'the dictionary failed to load').toEqual([]);
 }
 
+/** Go to a tab, and wait until its page is the one there. The page changes a moment after the click (`blend.ts`), so a read right after it would see the old one. */
+export async function showTab(page: Page, id: 'text' | 'markup' | 'insights' | 'learn' | 'guide'): Promise<void> {
+	const tab = page.locator(`#tab-${id}`);
+	await tab.click();
+	await expect(tab).toHaveAttribute(id === 'learn' || id === 'guide' ? 'aria-current' : 'aria-selected', /^(page|true)$/);
+}
+
 /**
  * Type text into the intake and wait for the transcription to appear. Typing transcribes itself, at once on a paste and
  * after a quiet pause (`QUIET_MS`) while typing, so this waits for the first word to render.

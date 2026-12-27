@@ -73,6 +73,20 @@ test('a tap during a blend reaches the screen, and the last tap wins', async ({ 
 	}
 });
 
+test('a press that was down before the change lands when it comes up in the fade', async ({ page }) => {
+	await open(page);
+	await page.addStyleTag({ content: '::view-transition-old(root), ::view-transition-new(root) { animation-duration: 3s !important; }' });
+	const at = (await page.locator('#tab-guide').boundingBox())!;
+	await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+	await page.mouse.down();
+	await page.locator('#tab-insights').evaluate((el: HTMLElement) => el.click());
+	await expect
+		.poll(() => page.evaluate(() => document.getAnimations().some((a) => (a.effect as KeyframeEffect).pseudoElement?.startsWith('::view-transition'))))
+		.toBe(true);
+	await page.mouse.up();
+	await expect(page.locator('#tab-guide')).toHaveAttribute('aria-current', 'page');
+});
+
 test('screens change at once when reduced motion is asked for', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await open(page);

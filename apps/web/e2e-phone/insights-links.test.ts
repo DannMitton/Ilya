@@ -5,6 +5,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
+import { showTab } from '../e2e/helpers';
 
 const NOW = '2026-11-01T10:00:00.000Z';
 const R = (f1: number, f2: number) => ({ f1, f2, confidence: 'high', f2Quality: 'clear', reading: 'captured', source: 'measured-user', plausibility: 'plausible' });
@@ -16,7 +17,7 @@ async function open(page: Page) {
 	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.locator('input[type="file"].hidden-input').setInputFiles(FIXTURE);
 	await expect(page.locator('.receipt-score')).toBeAttached({ timeout: 30_000 });
-	await page.locator('#tab-insights').click();
+	await showTab(page, 'insights');
 }
 /* The pane draws every block twice, once off screen to measure it (`SingerBlock.svelte`); the link is the copy that is on screen. */
 const links = (page: Page) => page.locator('button.offer-link', { hasText: 'What INSIGHTS shares, and how' });
@@ -53,7 +54,7 @@ async function openNoScore(page: Page, formants: Record<string, unknown>) {
 	await page.addInitScript(([s]) => { localStorage.setItem('ilya:language', 'en'); localStorage.setItem('shane.profiles.v2', s); }, [JSON.stringify(store)] as const);
 	await page.goto('/?capture=stub');
 	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
-	await page.locator('#tab-insights').click();
+	await showTab(page, 'insights'); // TEXT's blank page has the same link
 }
 /** The copy of a control on screen (the pane draws each block twice, once off screen). */
 async function onScreen(page: Page, name: string) {
