@@ -8,13 +8,15 @@
 		language: Language;
 		activeTab: TabId;
 		onlanguagechange: (lang: Language) => void;
+		/** Ilya's name opens TEXT at the top of the page (Dann 2026-12-28). */
+		onhome: () => void;
 		/** The raised CONTROLS covers this bar below the desk layout, so a keyboard passes it by. */
 		covered?: boolean;
 		/* No Undo or Redo here: Dann ruled them out of this bar on 2026-09-10 ("I hate
 	   where they are placed"). They stand in the Loupe's header. */
 	}
 
-	let { language, activeTab, onlanguagechange, covered = false }: Props = $props();
+	let { language, activeTab, onlanguagechange, onhome, covered = false }: Props = $props();
 
 	/* ONE control, and it names the language the singer is NOT in. Ruled by
 	   Dann 2026-08-20. The pattern is Canada.ca's, which he adopted for
@@ -47,9 +49,10 @@
 	inert={covered}
 >
 	<h1 class="sr-only">{t('app.title', language)}</h1>
-	<div class="sigil" role="img" aria-label="Ilya">
+	<!-- A button and not a link, as LEARN and GUIDE are in the desk's head: a link would offer to open Ilya in a second tab, where the same song can be overwritten. -->
+	<button type="button" class="sigil" aria-label={t('a11y.home', language)} onclick={onhome}>
 		<span class="sigil-bracket">[</span><span class="sigil-name">Ilya</span><span class="sigil-bracket">]</span>
-	</div>
+	</button>
 
 	<!-- TWO CHILDREN AGAIN, N.115 increment 3: the sigil at the left and the
 	     language pill at the right, packed by the header's own
@@ -116,6 +119,25 @@
 		align-items: baseline;
 		gap: 0;
 		user-select: none;
+		position: relative;
+		padding: 0;
+		border: none;
+		background: none;
+		font: inherit;
+		letter-spacing: inherit;
+		cursor: pointer;
+	}
+
+	/* A 44 px tall hit area that reaches left to the screen's edge. On the right it stops at the bracket, clear of whatever stands beside it. */
+	.sigil::after {
+		content: '';
+		position: absolute;
+		inset: calc(50% - 22px) 0 calc(50% - 22px) -16px;
+	}
+
+	.sigil:focus-visible {
+		outline: 2px solid var(--ink-on-jewel);
+		outline-offset: 2px;
 	}
 
 	.sigil-bracket {

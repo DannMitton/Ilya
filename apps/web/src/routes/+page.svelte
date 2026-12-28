@@ -11,6 +11,7 @@
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { isReadScan, type ParsedScore } from '@ilya/score-parser';
 	import { blend } from '$lib/blend';
+	import { calmScroll } from '$lib/calm-scroll';
 	import { fetchDocument } from '$lib/components/Reading/reading-documents';
 	import { arrivals, closesDrawer } from '$lib/arrival-close.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
@@ -959,6 +960,12 @@
 		blend(change, tab === 'learn' || tab === 'guide' ? () => fetchDocument(tab) : undefined);
 	}
 
+	/** Ilya's name, in the header. */
+	function goHome() {
+		const behavior = activeTab === 'text' ? calmScroll() : 'auto';
+		goToTab('text', () => void tick().then(() => mainContentEl?.scrollTo({ top: 0, behavior })));
+	}
+
 	/** The heading in view, which the table of contents marks. */
 	let activeHeadingId = $state<string | null>(null);
 	/** LEARN and GUIDE load when they are opened. Each time one is ready, its headings are watched anew. */
@@ -1061,7 +1068,7 @@
 />
 
 <div class="screen-only">
-	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} covered={phoneLayout && drawerRaised} />
+	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} onhome={goHome} covered={phoneLayout && drawerRaised} />
 	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} />
 	<!-- A phone gets no filter: iOS does not know `.ilya` and would grey out every file of the singer's. -->
 	<input
