@@ -253,7 +253,7 @@ function headsOf(page: GreyPage, ink: number, musicXml: string, notes: readonly 
 	const out = new Map<number, { x: number; seen: boolean; small: boolean }>();
 	for (const system of systems) {
 		const own = system.notes.map((i) => notes[i]).filter((n) => !n.skip && !n.wouldSkip && pitched.has(n.ordinal));
-		const xs = printedHeads(page, ink, placed[system.staff].staff, own.map((n) => ({ x: (n.at as { x: number }).x, step: pitched.get(n.ordinal)! })));
+		const xs = printedHeads(page, ink, placed[system.staff].staff, own.map((n) => ({ ...(n.at as { x: number; y: number }), step: pitched.get(n.ordinal)! })));
 		own.forEach((n, k) => out.set(n.ordinal, xs[k]));
 	}
 	return out;

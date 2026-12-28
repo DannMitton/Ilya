@@ -209,9 +209,9 @@ function monotone(cx: number[], xs: number[], crowd: readonly number[], aside: r
 }
 
 /** How far a token may crowd its neighbours, in staff spaces, all of them together, before it is left out: a token in general, the spare piece of a syllable read as two, and the piece that stays. */
-const CROWD = 3;
+const CROWD = 6;
 const CROWD_SPARE = 1.5;
-const CROWD_KEPT = 6;
+const CROWD_KEPT = 8;
 /** How much farther, in staff spaces, the voice's own note may stand than a cue note or a second voice's and still take the syllable. */
 const ASIDE = 1.5;
 
@@ -233,8 +233,8 @@ function sparePiece(first: string, second: string): 'first' | 'second' | null {
 	const [a, b] = [first, second].map((t) => Array.from(t).filter((c) => HAS_LETTER.test(c)).join(''));
 	// An і stands before a vowel in the old spelling, so one before a consonant is a misreading.
 	if (a.length > 1 && b.length > 1) return !STARTS_WITH_VOWEL.test(b) && (/і$/iu.test(a) || OPENS_MISREAD.test(a)) ? 'first' : null;
-	// An й at the end is read by itself: «ный» as «ны» and «и».
-	if (/^[иі]$/iu.test(b)) return 'second';
+	// An й at the end is read by itself: «ный» as «ны» and «и», «твой» as «тво» and «я».
+	if (/^[иі]$/iu.test(b) || (a.length > 1 && /^я$/iu.test(b))) return 'second';
 	if (a.length > 1 && ONE_MISREAD.test(b)) return 'second';
 	return ENDS_MISREAD.test(a) ? 'first' : 'second';
 }
@@ -244,7 +244,8 @@ function crowdOf(texts: readonly string[], cx: readonly number[], xs: readonly n
 	const crowd = texts.map(() => CROWD);
 	for (let k = 0; k + 1 < cx.length; k++) {
 		if (nearestOf(cx[k], xs) !== nearestOf(cx[k + 1], xs)) continue;
-		const which = sparePiece(texts[k], texts[k + 1]);
+		// Pieces on one spot are a guess at one box with no places for its letters: the first stays (the Varangian Guest, bar 3, «О» with «фѣо» after it).
+		const which = Math.abs(cx[k + 1] - cx[k]) < 1 ? 'second' : sparePiece(texts[k], texts[k + 1]);
 		if (which === null) continue;
 		const [spare, kept] = which === 'first' ? [k, k + 1] : [k + 1, k];
 		crowd[spare] = CROWD_SPARE;

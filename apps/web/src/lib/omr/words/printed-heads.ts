@@ -20,11 +20,13 @@ import { median } from '$lib/median';
 const HEAD = {
 	/** How far left and right of homr's place a head is looked for. */
 	left: 2,
-	right: 4,
+	right: 6.5,
 	/** The least shape that is a head at all, 0 to 1. */
 	least: 0.62,
+	/** homr's heights stand within 1.7 of the staff's own on the notes' staff, and 4 or more away on another. */
+	otherStaff: 3,
 	/** Two heads of one voice stand at least this far apart. */
-	apart: 0.9,
+	apart: 1.15,
 	/** What a shape that is no head at all costs, what a staff space of distance costs, and what a note left at homr's place costs. */
 	unlike: 2.5,
 	far: 0.22,
@@ -38,7 +40,14 @@ const HEAD = {
 /** One note to look for: where homr put it, and its height in steps above the staff's bottom line. */
 export interface HeadSought {
 	x: number;
+	y: number;
 	step: number;
+}
+
+/** The row a head of this height stands on, at column `x`. */
+function heightOf(staff: Staff, x: number, step: number): number {
+	const lines = linesBeyond(staff, x);
+	return lines[4] - (step * (lines[4] - lines[0])) / 8;
 }
 
 /** The share of ink in a box about (x, y), whose half sides are `w` and `h`. */
@@ -75,8 +84,7 @@ function shape(page: GreyPage, ink: number, x: number, y: number, s: number): nu
  */
 function isSmall(page: GreyPage, ink: number, staff: Staff, x: number, step: number): boolean {
 	const s = staff.space;
-	const lines = linesBeyond(staff, x);
-	const y = lines[4] - (step * (lines[4] - lines[0])) / 8;
+	const y = heightOf(staff, x, step);
 	const reach = Math.round(0.8 * s);
 	const across = (dy: number): number => {
 		const row = Math.round(y + dy * s) * page.width;
@@ -87,15 +95,30 @@ function isSmall(page: GreyPage, ink: number, staff: Staff, x: number, step: num
 	return Math.max(across(-0.22), across(0.22)) < HEAD.small;
 }
 
+/** Whether the ink at (x, y) is the near half of a head one step up or down: paper on the one side of the middle, and on the other ink that goes on past where a head here would end. */
+function ofNextStep(page: GreyPage, ink: number, x: number, y: number, s: number): boolean {
+	const at = (dy: number): number => share(page, ink, x, y + dy * s, 0.25 * s, 0.06 * s);
+	return [-1, 1].some((side) => at(-0.36 * side) < 0.5 && Math.min(at(0.55 * side), at(0.7 * side)) > 0.8);
+}
+
+/** Whether the ink at (x, y) is a flat's bowl: a stroke rises from its left side. A head's stem rises from the right, and one on the left goes down. */
+function isFlat(page: GreyPage, ink: number, x: number, y: number, s: number): boolean {
+	const rises = (side: -1 | 1, from: number): boolean => {
+		for (let d = from * s; d <= 0.8 * s; d++) if (share(page, ink, x + side * d, y - 1.2 * s, 0, 0.7 * s) > 0.9) return true;
+		return false;
+	};
+	return rises(-1, 0) && !rises(1, 0.25);
+}
+
 /** The heads near one note, or between two columns: the best column of each run of columns that look like one. */
 function headsNear(page: GreyPage, ink: number, staff: Staff, note: HeadSought, from = note.x - HEAD.left * staff.space, to = note.x + HEAD.right * staff.space): { x: number; look: number }[] {
 	const s = staff.space;
 	const out: { x: number; look: number }[] = [];
 	for (let x = Math.round(from); x <= to; x++) {
-		const lines = linesBeyond(staff, x);
-		const y = lines[4] - (note.step * (lines[4] - lines[0])) / 8;
+		const y = heightOf(staff, x, note.step);
 		const look = Math.max(...[-0.15, 0, 0.15].map((d) => shape(page, ink, x, y + d * s, s)));
 		if (look < HEAD.least) continue;
+		if (ofNextStep(page, ink, x, y, s) || isFlat(page, ink, x, y, s)) continue;
 		const last = out.at(-1);
 		if (last && x - last.x < 0.7 * s) {
 			if (look > last.look) [last.x, last.look] = [x, look];
@@ -130,13 +153,16 @@ function assign(notes: readonly HeadSought[], heads: readonly { x: number; look:
 
 /** Each note's place across the page, for the notes of one system in the order the voice sings them, whether its head was `seen`, and whether it is `small`. `ink` is the grey a glyph is darker than. */
 export function printedHeads(page: GreyPage, ink: number, staff: Staff, notes: readonly HeadSought[]): { x: number; seen: boolean; small: boolean }[] {
+	const unknown = (): { x: number; seen: boolean; small: boolean }[] => notes.map((n) => ({ x: n.x, seen: false, small: false }));
+	// Notes whose heights say that they were read from another staff: on a photograph the voice's notes can be laid on the piano's.
+	if (notes.length > 0 && median(notes.map((n) => Math.abs(n.y - heightOf(staff, n.x, n.step)))) > HEAD.otherStaff * staff.space) return unknown();
 	const heads = notes.map((n) => headsNear(page, ink, staff, n));
 	const offsets = (at: readonly (number | null)[]): number[] => at.flatMap((x, i) => (x === null ? [] : [(x - notes[i].x) / staff.space]));
 	const first = offsets(assign(notes, heads, staff.space, 0.5));
 	const usual = first.length > 0 ? median(first) : 0;
 	const found = assign(notes, heads, staff.space, usual);
 	// Where most heads can't be found, the ones that were are not to be trusted either (a page homr read as one long line of notes).
-	if (found.filter((x) => x === null).length > notes.length / 2) return notes.map((n) => ({ x: n.x, seen: false, small: false }));
+	if (found.filter((x) => x === null).length > notes.length / 2) return unknown();
 	// homr can put two notes on one place, and the wrong one of them may have taken the one head near it. A note still without a head is looked
 	// for all the way between the heads on its two sides, then once more with the note on either side set free.
 	const between = (first: number, end: number): boolean => {

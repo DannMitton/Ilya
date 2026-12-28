@@ -390,11 +390,17 @@ describe('seatTokens, a token that crowds its neighbours', () => {
 		['ші', 'ло', 1],
 		['ны', 'и', 0],
 		['жи', 'я', 0],
+		['О', 'бед', 1],
+		['тво', 'я', 0],
 		['же', 'е', 0],
 		['ет', 'раш', 1],
 	])('of «%s» and «%s» under one note keeps the true one', (a, b, kept) => {
 		const got = seated([tok(`${a}-`, 188, 20), tok(b, 212, 20), tok('да', 300)], bar1(200, 300, 420));
 		expect(got).toEqual([[`${a}-`, kept === 0 ? 10 : null], [b, kept === 1 ? 10 : null], ['да', 11]]);
+	});
+
+	it('keeps the first of several pieces that stand on one spot', () => {
+		expect(seated([tok('О-', 200), tok('фѣ-', 200), tok('о', 200), tok('ска', 300)], bar1(200, 300, 400))).toEqual([['О-', 10], ['фѣ-', null], ['о', null], ['ска', 11]]);
 	});
 
 	it('keeps a word of one vowel after another word («кровью я», Ippolitov-Ivanov op. 28 no. 4)', () => {
