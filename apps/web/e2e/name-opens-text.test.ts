@@ -53,3 +53,13 @@ test('the name takes a press anywhere in the header’s height, and none beyond 
 	expect(await onName(box.x + box.width / 2, middle + 21)).toBe(true);
 	expect(await onName(box.x + box.width + 1, middle)).toBe(false);
 });
+
+test('the name and the CONTROLS button stand apart: neither takes the other’s press', async ({ page }) => {
+	await page.setViewportSize({ width: 1024, height: 768 });
+	await openIlya(page);
+	const mine = (await name(page).boundingBox())!;
+	const controls = (await page.locator('.controls-toggle').boundingBox())!;
+	expect(controls.x - (mine.x + mine.width)).toBeGreaterThanOrEqual(12);
+	await name(page).click();
+	await expect(page.locator('.controls-toggle')).toHaveAttribute('aria-expanded', 'true');
+});

@@ -25,10 +25,12 @@
 
 	interface Props {
 		width: number;
-		/** Phone only: whether the drawer is up. On a desk it is always there (Dann 2026-09-02). */
+		/** Phone only: whether the drawer is up. */
 		raised: boolean;
-		/** Whether the layout is the phone's: every width where a whole sheet does not fit beside the drawer, so a small laptop too (`layout.ts`). */
+		/** Whether the layout is the phone's: every window under 1024 px (`layout.ts`). */
 		phoneLayout: boolean;
+		/** The desk's CONTROLS, hidden by the header's button (Dann 2026-12-22). It stays mounted, so its scroll place and an open take survive. */
+		hidden?: boolean;
 		language: Language;
 		/** Where the singer is: Studio, LEARN, or the GUIDE. */
 		destination: Destination;
@@ -74,7 +76,7 @@
 	}
 
 	let {
-		width, raised, phoneLayout, language, destination, activeTab, activeHeadingId = null,
+		width, raised, phoneLayout, hidden = false, language, destination, activeTab, activeHeadingId = null,
 		repertoireGroup, metadataBody, inputGroup, analysisGroup, scoreGroup, sections,
 		repertoireState = '', pieceState = '', pieceFromScore = false, inputState = '', analysisState = '', analysisOpenState = '', scoreState = '',
 		voiceTakeover, takeoverActive = false, onexittakeover, ontogglepull, revealRequest = 0, revealTarget = '', gesturesBlocked = false,
@@ -144,11 +146,12 @@
 <aside
 	class="drawer"
 	class:lowered={phoneLayout && !raised}
+	class:hidden-desk={hidden}
 	class:reading={destination !== 'studio'}
 	data-tab={activeTab}
 	style={phoneLayout ? '' : `width: ${width}px`}
 	aria-label={t('a11y.drawer', language)}
-	inert={phoneLayout && !raised}
+	inert={(phoneLayout && !raised) || hidden}
 	ontouchstart={swipe.begin}
 	ontouchend={swipe.end}
 >
@@ -230,6 +233,11 @@
 		flex-direction: row;
 		height: 100%;
 		flex-shrink: 0;
+	}
+
+	.drawer.hidden-desk {
+		width: 0 !important;
+		visibility: hidden;
 	}
 
 	.drawer-clip {
@@ -439,9 +447,9 @@
 	}
 
 	/* ── THE PHONE'S LAYOUT ───────────────────────────────────
-	   `layout.ts` owns the width: under 1400 px a whole sheet cannot stand beside the drawer (Dann 2026-09-02). The drawer covers the screen down to
-	   the pull. It rises a short way as it fades in (Blend, Dann 2026-12-26). */
-	@media (max-width: 1399px) {
+	   `layout.ts` owns the width. The drawer covers the screen down to the pull.
+	   It rises a short way as it fades in (Blend, Dann 2026-12-26). */
+	@media (max-width: 1023px) {
 		.drawer {
 			position: fixed !important;
 			left: 0 !important;

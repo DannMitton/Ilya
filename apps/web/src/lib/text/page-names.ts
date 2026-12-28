@@ -6,7 +6,7 @@
  * "by Name (dates)". On any other text, only the people Ilya already lists (`composers-poets.ts`) are known, by surname and first name.
  * A poem's author is never taken for its composer. What is stored is the dropdown's own English form, as everywhere (N.78).
  */
-import { COMPOSERS, POETS, formatForPaper, type PersonEntry } from '$lib/composers-poets';
+import { COMPOSERS, POETS, OTHER_SURNAMES, formatForPaper, type PersonEntry } from '$lib/composers-poets';
 
 export interface PageNames {
 	title: string;
@@ -16,30 +16,6 @@ export interface PageNames {
 
 /** A text that names more people than this is a list of them, and speaks of no one song. */
 const TOO_MANY = 6;
-
-/** Other Latin spellings in use, beside each entry's English and French ones. */
-const ALSO: Record<string, string[]> = {
-	'Cui, César': ['Kyui'],
-	'Gretchaninov, Alexander': ['Grechaninov', 'Gretchaninoff'],
-	'Gurilev, Alexander': ['Gurilyov'],
-	'Medtner, Nikolai': ['Metner'],
-	'Mussorgsky, Modest': ['Musorgsky', 'Moussorgsky'],
-	'Prokofiev, Sergei': ['Prokofieff'],
-	'Rachmaninoff, Sergei': ['Rachmaninov', 'Rakhmaninov'],
-	'Scriabin, Alexander': ['Skryabin'],
-	'Taneyev, Sergei': ['Taneev'],
-	'Tchaikovsky, Pyotr': ['Chaikovsky', 'Tschaikowsky'],
-	'Baratynsky, Yevgeny': ['Boratynsky'],
-	'Bryusov, Valery': ['Briusov'],
-	'Gippius, Zinaida': ['Hippius'],
-	'Maykov, Apollon': ['Maikov'],
-	'Mey, Lev': ['Mei'],
-	'Pleshcheyev, Alexei': ['Pleshcheev'],
-	'Rathaus, Daniil': ['Ratgauz'],
-	'Tolstoy, Alexei K.': ['Tolstoi'],
-	'Tyutchev, Fyodor': ['Tiutchev'],
-	'Yesenin, Sergei': ['Esenin'],
-};
 
 const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 /** The first letters a first name can open with: «Евгений» is Yevgeny, Evgeny, and Ievgueni. */
@@ -55,7 +31,7 @@ const knownOf = (entry: PersonEntry): Known => {
 	const given = forms[2][1];
 	return {
 		entry,
-		surnames: new Set([...forms.map((f) => f[0]), ...(ALSO[entry.latin] ?? [])].map(plain)),
+		surnames: new Set([...forms.map((f) => f[0]), ...(OTHER_SURNAMES[entry.latin] ?? [])].map(plain)),
 		initials: plain(given[0]) + plain(forms[0][1][0]) + plain(forms[1][1][0]) + (OPENS[given[0]] ?? ''),
 	};
 };
