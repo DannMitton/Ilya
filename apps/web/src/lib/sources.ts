@@ -29,7 +29,8 @@ export interface Work {
 	/** Cut at the colon, as `draft-three-comments_r2` §0 fixes them. */
 	shortTitle: string;
 	fullTitle: string;
-	year: number;
+	/** Null where the title page prints none: cited "n.d.", « s. d. ». */
+	year: number | null;
 	edition: string | null;
 	place: string | null;
 	publisher: string | null;
@@ -576,13 +577,13 @@ export const WORKS: Record<string, Work> = {
 		group: 'voice',
 		// Read from: the article
 	},
-	garcia1880: {
-		key: 'garcia1880',
+	garciaNd: {
+		key: 'garciaNd',
 		author: 'Garcia',
 		authorFull: 'Garcia, Manuel',
 		shortTitle: 'New Treatise on the Art of Singing',
 		fullTitle: 'Garcia’s New Treatise on the Art of Singing: A Compendious Method of Instruction, with Examples and Exercises for the Cultivation of the Voice',
-		year: 1880,
+		year: null,
 		edition: 'rev. ed.',
 		place: 'Boston',
 		publisher: 'Oliver Ditson Company',
@@ -592,7 +593,7 @@ export const WORKS: Record<string, Work> = {
 		container: null,
 		url: null,
 		group: 'voice',
-		// Read from: the title page and selected pages of the scan the page numbers come from (University of Michigan, archive.org agq3849.0001.001.umich.edu). The title page prints no year, so 1880 IS NOT ESTABLISHED: it is the name of our copy's file. Penn's Online Books Page says about 1870; IMSLP's history of the firm gives this form of the publisher's name from 1888. Dann's to rule, since the year stands in ruled words (`insights.event.voicedOnset`)
+		// Read from: the title page and selected pages of the scan the page numbers come from (University of Michigan, archive.org agq3849.0001.001.umich.edu). The title page prints no year, so the work is cited "n.d." (RULED by Dann, 2026-12-28). Penn's Online Books Page says about 1870; IMSLP's history of the firm gives this form of the publisher's name from 1888
 	},
 	garcia1901: {
 		key: 'garcia1901',
@@ -690,8 +691,21 @@ export const WORKS: Record<string, Work> = {
 export function worksIn(group: SourceGroup): string[] {
 	return Object.keys(WORKS)
 		.filter((k) => WORKS[k].group === group)
-		.sort((a, b) => WORKS[a].authorFull.localeCompare(WORKS[b].authorFull, 'en') || WORKS[a].year - WORKS[b].year);
+		.sort(byAuthorAndYear);
 }
+
+/** Alphabetical by author, then by year; an author's undated work comes after the dated ones. */
+export function byAuthorAndYear(a: string, b: string): number {
+	return WORKS[a].authorFull.localeCompare(WORKS[b].authorFull, 'en') || (WORKS[a].year ?? Infinity) - (WORKS[b].year ?? Infinity) || 0;
+}
+
+/** The year as a citation prints it. « s. d. » is « sans date » (DESK DEFAULT). */
+export function yearText(work: Work, language: Language): string {
+	return work.year === null ? (language === 'fr' ? 's.\u00a0d.' : 'n.d.') : String(work.year);
+}
+
+/** A full stop, unless the text ends on one ("n.d."). */
+const stopped = (text: string): string => (text.endsWith('.') ? text : `${text}.`);
 
 /**
  * A work's short author line in the reader's language: "Joliveau, Smith, and Wolfe" reads « Joliveau, Smith et Wolfe »
@@ -740,14 +754,14 @@ export function fullReference(workKey: string, language: Language = 'en'): Run[]
 	const tail = `${w.isbn ? ` ISBN ${w.isbn}.` : ''}${w.url ? ` ${w.url}.` : ''}`;
 	// An article: the title in quotation marks, then the journal in italics (Pacheco's form in `i18n.ts`).
 	if (w.container)
-		return [author, { text: `“${w.fullTitle}.” ` }, { text: w.container.title, title: true }, { text: `${w.container.volume ? ` ${w.container.volume}` : ''} (${w.year})${w.container.pages ? `: ${w.container.pages}` : ''}.${tail}` }];
-	const imprint = [w.degree, w.place && w.publisher ? `${w.place}: ${w.publisher}` : w.publisher, String(w.year), w.printing]
+		return [author, { text: `“${w.fullTitle}.” ` }, { text: w.container.title, title: true }, { text: `${w.container.volume ? ` ${w.container.volume}` : ''} (${yearText(w, language)})${w.container.pages ? `: ${w.container.pages}` : ''}.${tail}` }];
+	const imprint = [w.degree, w.place && w.publisher ? `${w.place}: ${w.publisher}` : w.publisher, yearText(w, language), w.printing]
 		.filter((s): s is string => !!s)
 		.join(', ');
 	return [
 		author,
 		{ text: w.fullTitle, title: true },
-		{ text: `${w.edition ? `, ${w.edition.replace(/\.$/, '')}` : ''}. ${imprint}.${tail}` },
+		{ text: `${w.edition ? `, ${w.edition.replace(/\.$/, '')}` : ''}. ${stopped(imprint)}${tail}` },
 	];
 }
 
@@ -825,15 +839,15 @@ function frenchReference(workKey: string): Run[] {
 			author,
 			{ text: `«\u00a0${w.fullTitle}\u00a0», ` },
 			{ text: w.container.title, title: true },
-			{ text: `${w.container.volume ? `, ${frenchVolume(w.container.volume)}` : ''}, ${w.year}${w.container.pages ? `, p.\u00a0${w.container.pages}` : ''}.${tail}` },
+			{ text: `${w.container.volume ? `, ${frenchVolume(w.container.volume)}` : ''}, ${yearText(w, 'fr')}${w.container.pages ? `, p.\u00a0${w.container.pages}` : ''}.${tail}` },
 		];
 	const parts = [
 		w.edition ? frenchEdition(w.edition) : null,
 		w.degree ? `Thèse (${w.degree})` : null,
 		w.place ? frenchPlace(w.place) : null,
 		w.publisher,
-		String(w.year),
+		yearText(w, 'fr'),
 		w.printing ? (FRENCH_PRINTING[w.printing] ?? w.printing) : null,
 	].filter((x): x is string => !!x);
-	return [author, { text: w.fullTitle, title: true }, { text: `, ${parts.join(', ')}.${tail}` }];
+	return [author, { text: w.fullTitle, title: true }, { text: `, ${stopped(parts.join(', '))}${tail}` }];
 }

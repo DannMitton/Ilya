@@ -74,7 +74,7 @@ export const EVENT_CITATIONS: Record<EventLine, readonly string[]> = {
 	// The teachers' and researchers' lines (Dann, 2026-12-26). Their sentences name author, year, and page in the ruled words (`i18n.ts`), so these
 	// rows feed Further reading, and a test holds the two together. Garcia is cited from the edition in the reader's language (RULED).
 	sopranoMiddle: ['MIL00-116-lyric', 'MIL00-116'],
-	'voicedOnset.en': ['NIX02-219', 'GAR80-047'],
+	'voicedOnset.en': ['NIX02-219', 'GARND-047'],
 	'voicedOnset.fr': ['NIX02-219', 'GAR01-055'],
 	pretonicYa: ['KON20-073', 'KON20-078-e', 'KON20-078'],
 	mezzoClimb: ['LAU21-024'],

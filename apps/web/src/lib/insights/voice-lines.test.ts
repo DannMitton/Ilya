@@ -17,6 +17,7 @@ import { headsOf } from './acoustic-events';
 import { eventPage, runsText } from './acoustic-event-text';
 import { EVENT_CITATIONS, type EventLine } from './acoustic-event-sources';
 import { ROWS, WORKS } from './comment-sources';
+import { yearText } from '../sources';
 import { loadShardDictionary } from '../shipped-dictionary.support';
 import { scoreFromText } from '../score/ingestion/parse-score.support';
 import {
@@ -227,10 +228,10 @@ describe('the high line', () => {
 
 const RULED: Array<[string, Record<string, string>, string, string]> = [
 	['insights.event.sopranoMiddle', { low: 'B4', high: 'C♯5' },
-		'About 30% of your singing in this song lies between B4 and C♯5. Sopranos often experience a register shift here, midway through the voice (Miller 2000, p. 116). What helps your tone stay even through these notes?',
-		'Environ 30 % de votre chant dans cette pièce se situe entre B4 et C♯5. Les sopranos y ressentent souvent un changement de registre, au milieu de la voix (Miller 2000, p. 116). Qu’est-ce qui aide votre son à rester égal dans ces notes?'],
+		'About 30% of your singing in this song lies between B4 and C♯5. Sopranos often experience a register shift here, midway through the middle voice (Miller 2000, p. 116). What helps your tone stay even through these notes?',
+		'Environ 30 % de votre chant dans cette pièce se situe entre B4 et C♯5. Les sopranos y ressentent souvent un changement de registre, au milieu du médium (Miller 2000, p. 116). Qu’est-ce qui aide votre son à rester égal dans ces notes?'],
 	['insights.event.voicedOnset', { bar: '6', consonant: 'b' },
-		'In bar 6, [b] starts a high note. Nix (2002, p. 219) writes that voiced consonants “can be quite problematic on high pitches”. Garcia (1880, p. 47) writes that [m], [n], [d], and [b] “greatly assist the utterance of high notes”. Which do you find here?',
+		'In bar 6, [b] starts a high note. Nix (2002, p. 219) writes that voiced consonants “can be quite problematic on high pitches”. Garcia (n.d., p. 47) writes that [m], [n], [d], and [b] “greatly assist the utterance of high notes”. Which do you find here?',
 		'À la mesure 6, [b] commence une note aiguë. Selon Nix (2002, p. 219), les consonnes sonores peuvent poser problème dans l’aigu. Selon Garcia (1901, p. 55), le léger bruit de [m], [n], [d] ou [b] peut « dans quelques cas » faciliter l’attaque de la note élevée. Que constatez-vous ici?'],
 	['insights.event.pretonicYa', { bar: '28', word: 'глядѣлъ', vowel: 'i' },
 		'In bar 28, the я of “глядѣлъ” comes before the stress, on a higher note than the stressed syllable. *Ilya* writes [i]. In recordings of Russian art songs, singers reduced я more often in such places, usually toward [e], though they varied widely (Konoshenko 2020, pp. 73, 78). Which colour serves the word and the note for you?',
@@ -318,8 +319,8 @@ describe('the sources', () => {
 	];
 	it.each(slots)('%s: Further reading holds each work and page the sentence names, and no other', (slot, key, language) => {
 		const text = t(key, language).replaceAll('\u00a0', ' ');
-		const named = [...text.matchAll(/(\p{Lu}\p{L}+) \(?(\d{4}), pp?\. ([\d, ]+)/gu)].flatMap((m) => m[3].split(',').map((p) => p.trim()).filter(Boolean).map((p) => `${m[1]} ${m[2]} ${p}`));
-		const held = EVENT_CITATIONS[slot].map((id) => `${WORKS[ROWS[id].work].author} ${WORKS[ROWS[id].work].year} ${ROWS[id].pages![0]}`);
+		const named = [...text.matchAll(/(\p{Lu}\p{L}+) \(?(\d{4}|n\.d\.), pp?\. ([\d, ]+)/gu)].flatMap((m) => m[3].split(',').map((p) => p.trim()).filter(Boolean).map((p) => `${m[1]} ${m[2]} ${p}`));
+		const held = EVENT_CITATIONS[slot].map((id) => `${WORKS[ROWS[id].work].author} ${yearText(WORKS[ROWS[id].work], 'en')} ${ROWS[id].pages![0]}`);
 		expect(new Set(named)).toEqual(new Set(held));
 	});
 });

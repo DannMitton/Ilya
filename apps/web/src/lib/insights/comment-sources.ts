@@ -18,7 +18,7 @@
 
 import type { Language } from '$lib/i18n';
 import { joinList } from '$lib/phrasing';
-import { WORKS, authorIn, fullReference } from '$lib/sources';
+import { WORKS, authorIn, byAuthorAndYear, fullReference, yearText } from '$lib/sources';
 import type { Run } from '$lib/italics';
 
 /** The works themselves are in `$lib/sources.ts`, which the Guide's Sources reads too (2026-09-30). */
@@ -171,7 +171,7 @@ export const ROWS: Record<string, CitedRow> = {
 	'MIL93-055': { id: 'MIL93-055', work: 'miller1993', pages: [55, 55], heading: null, quote: 'Not infrequently, E4 exhibits better timbre in descending from G4 than in ascending to G4.' },
 	'NIX02-218': { id: 'NIX02-218', work: 'nix2002', pages: [218, 218], heading: null, quote: 'Assigning a student a piece that has a great deal of full-voiced singing immediately below a major bridge can invite a singer, particularly a less experienced one, to carry a heavy production higher than is optimal.' },
 	'NIX02-219': { id: 'NIX02-219', work: 'nix2002', pages: [219, 219], heading: null, quote: 'Voiced consonants can be quite problematic on high pitches.' },
-	'GAR80-047': { id: 'GAR80-047', work: 'garcia1880', pages: [47, 47], heading: null, quote: 'Some consonants, m, n, d, b, &c., by the slight noise produced in their articulation, greatly assist the utterance of high notes.' },
+	'GARND-047': { id: 'GARND-047', work: 'garciaNd', pages: [47, 47], heading: null, quote: 'Some consonants, m, n, d, b, &c., by the slight noise produced in their articulation, greatly assist the utterance of high notes.' },
 	'GAR01-055': { id: 'GAR01-055', work: 'garcia1901', pages: [55, 55], heading: null, quote: 'Dans quelques cas on peut se faciliter encore l’attaque de la note élevée si l’on met à profit le léger bruit interne que produit la préparation de certaines consonnes, celle de l’m, de l’n, du d, du b, etc., par exemple.' },
 	'KON20-073': { id: 'KON20-073', work: 'konoshenko2020', pages: [73, 73], heading: null, quote: 'The level of individual variation among the singers and the word tokens proved to be very high in the data' },
 	'KON20-078-e': { id: 'KON20-078-e', work: 'konoshenko2020', pages: [78, 78], heading: null, quote: 'The reduced vowel, most commonly realised as [e] in my sample, was more likely to appear before non-high stressed vowels /a e o/' },
@@ -226,11 +226,11 @@ export function shortCitation(rowIds: string | readonly string[], language: Lang
 	const w = WORKS[rows[0].work];
 	// Chicago author-date (Dann 2026-12-08, INSIGHTS citations short in text, full in Further reading): "(Miller 1986, p. 158)";
 	// the author stays even where the sentence names it ("Bozeman suggests …"), since a sentence can come between. Lane 142 moved the observations onto it.
-	if (minimal) return [{ text: `(${authorIn(w.author, language)} ${w.year}, ${pagesOf(rows, language)})` }];
+	if (minimal) return [{ text: `(${authorIn(w.author, language)} ${yearText(w, language)}, ${pagesOf(rows, language)})` }];
 	return [
 		{ text: dropAuthor ? '(' : `(${authorIn(w.author, language)}, ` },
 		{ text: w.shortTitle, title: true },
-		{ text: `, ${w.year}, ${pagesOf(rows, language)})` },
+		{ text: `, ${yearText(w, language)}, ${pagesOf(rows, language)})` },
 	];
 }
 
@@ -274,5 +274,5 @@ export function passageText(rowId: string, language: Language): string {
 export function worksCited(rowIds: Iterable<string>): string[] {
 	const keys = new Set<string>();
 	for (const id of rowIds) if (ROWS[id]) keys.add(ROWS[id].work);
-	return [...keys].sort((a, b) => WORKS[a].authorFull.localeCompare(WORKS[b].authorFull, 'en') || WORKS[a].year - WORKS[b].year);
+	return [...keys].sort(byAuthorAndYear);
 }

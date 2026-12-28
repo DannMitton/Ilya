@@ -48,7 +48,7 @@ export const TENOR_E4: Pitch = { step: 'E', alter: 0, octave: 4 };
 export const TENOR_G4: Pitch = { step: 'G', alter: 0, octave: 4 };
 
 /**
- * The consonants Garcia names, m, n, d, and b (1880, p. 47; 1901, p. 55), as Ilya writes them at the start of a syllable:
+ * The consonants Garcia names, m, n, d, and b (*New Treatise*, n.d., p. 47; 1901, p. 55), as Ilya writes them at the start of a syllable:
  * plain, palatalized, or [ɲ]. An affricate that opens with [d] is another consonant.
  */
 const NAMED_ONSET = /^ˈ?([mnɲdb]ʲ?)(?![͜͡]|[zʒʑ])/u;
