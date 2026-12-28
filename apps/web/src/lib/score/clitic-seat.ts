@@ -134,7 +134,7 @@ export function findCliticFolds(parsed: ParsedScore, verseNumber = 1): CliticFol
 /**
  * Pair each score word with its pipeline word or words and its span of the queue, or null where the walk lost its place.
  *
- * It joins words as the resolver does (`wordsSpelling`): one pipeline word, or two that together spell what the file printed. So a score that already
+ * It joins words as the resolver does (`wordsSpelling`): one pipeline word, or several that together spell what the file printed. So a score that already
  * prints «в бью» in one cell keeps its place, where the pipeline reads two words. `score-seat.ts` seats a filled poem from these same rows.
  */
 export function pairWithPipeline(
@@ -166,7 +166,7 @@ export function pairWithPipeline(
 	for (const w of words) {
 		const taken = wordsSpelling(pipelineWords, j, w.clean);
 		if (taken === 0) return null;
-		const matched = taken === 1 ? [j] : [j, j + 1];
+		const matched = Array.from({ length: taken }, (_, k) => j + k);
 		j += taken;
 		let owned = 0;
 		for (const index of matched) owned += slotsOf(index);

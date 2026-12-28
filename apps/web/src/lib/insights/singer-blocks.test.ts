@@ -81,6 +81,30 @@ function inputs(sc: ParsedScore, over: Partial<BlockInputs> = {}): BlockInputs {
 const fitting = score([P('E', 3), P('F', 3), P('G', 3), P('E', 3)]);
 const kinds = (bs: { block: Block }[]) => bs.map((b) => b.block.kind);
 
+describe('the song whose notes fit and whose line lies high (Dann, 2026-12-26)', () => {
+	const conclusionOf = (out: { block: Block }[]) => out.map((b) => b.block).find((b): b is Extract<Block, { kind: 'conclusion' }> => b.kind === 'conclusion')!.paragraph;
+	// The typed zone ends at A3; the range ends at F4.
+	const high = score([P('A', 3), P('B', 3), P('B', 3), P('B', 3)]);
+	const base = t('insights.verdict.outsideTessitura', 'en');
+
+	it('prints the share and Faure in place of the verdict on the zone, in both languages, and lists his book', () => {
+		const en = singerBlocks(inputs(high, { noneFlagged: false }), String);
+		expect(conclusionOf(en)).toBe(t('insights.verdict.highLine', 'en').replace('{share}', '75%'));
+		expect(conclusionOf(singerBlocks(inputs(high, { noneFlagged: false, language: 'fr' }), String))).toBe(t('insights.verdict.highLine', 'fr').replace('{share}', '75\u00a0%'));
+		const notes = en.map((b) => b.block).filter((b): b is Extract<Block, { kind: 'endnote' }> => b.kind === 'endnote');
+		expect(notes.map((n) => n.reference.map((r) => r.text).join(''))).toEqual([expect.stringContaining('La voix et le chant')]);
+		expect(notes[0].sharedTopic).toBe(t('insights.event.readingTopic.song', 'en'));
+	});
+	it('keeps the verdict on the zone where the song lies low', () => {
+		const low = singerBlocks(inputs(score([P('B', 2), P('B', 2), P('B', 2), P('C', 3)]), { noneFlagged: false }), String);
+		expect(conclusionOf(low)).toBe(base);
+		expect(kinds(low)).not.toContain('endnote');
+	});
+	it('leaves a song past the range, and one that fits, to their own verdicts', () => {
+		for (const sc of [score([P('A', 4), P('A', 4), P('A', 4), P('A', 4)]), fitting]) expect(conclusionOf(singerBlocks(inputs(sc), String))).not.toContain('Faure');
+	});
+});
+
 describe('the round 2 page, block by block', () => {
 	it('runs the frame, the conclusion, the moments, the totals, then the sources', () => {
 		const out = singerBlocks(inputs(fitting, { comments: [comment('a', true, true)] }), String);
@@ -88,6 +112,19 @@ describe('the round 2 page, block by block', () => {
 		expect(runs).toEqual(['free', 'free', 'moments', 'totals', 'sources']);
 		expect(kinds(out).slice(0, 3)).toEqual(['frame', 'conclusion', 'comment']);
 		expect((out[0].block as Extract<Block, { kind: 'frame' }>).text).toBe(t('insights.r2.frame', 'en'));
+	});
+
+	it('ends the moments by asking for the passaggi while either is blank, after "more", or alone under the heading; and never once both are typed', () => {
+		const { passaggio: _both, ...blank } = profile;
+		const moments = (over: Partial<BlockInputs>) => singerBlocks(inputs(fitting, over), String).filter((b) => b.group === 'moments').map((b) => b.block);
+		for (const language of ['en', 'fr'] as const) {
+			const text = t('insights.r2.needPassaggi', language);
+			const full = moments({ language, profile: blank, comments: [comment('a', true)], more: [comment('b', true)] });
+			expect(full.map((b) => b.kind)).toEqual(['comment', 'more', 'ask']);
+			expect(full[2]).toEqual({ kind: 'ask', text });
+			expect(moments({ language, profile: blank })).toEqual([{ kind: 'ask', heading: t('insights.r2.moments', language), text }]);
+			expect(moments({ language })).toEqual([]);
+		}
 	});
 
 	it('puts teacher line A on a comment that suggests an approach, and on no comment that only describes', () => {

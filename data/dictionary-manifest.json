@@ -1,13 +1,13 @@
 {
-  "version": "2026-12-24",
-  "hash": "83709634",
+  "version": "2026-12-28",
+  "hash": "02e7dea9",
   "files": [
-    "dictionary.83709634-a.json",
-    "dictionary.83709634-b.json"
+    "dictionary.02e7dea9-a.json",
+    "dictionary.02e7dea9-b.json"
   ],
   "glossFiles": [
-    "dictionary.83709634-gloss-a.json",
-    "dictionary.83709634-gloss-b.json"
+    "dictionary.02e7dea9-gloss-a.json",
+    "dictionary.02e7dea9-gloss-b.json"
   ],
   "poemFiles": [
     "dictionary.poems.6313076b.json"
@@ -17,21 +17,21 @@
     "format": 1,
     "entries": 943106,
     "core": {
-      "file": "dictionary.core.7693ecd0.bin",
+      "file": "dictionary.core.315eba0d.bin",
       "bytes": 20118108,
-      "gzBytes": 3320790,
+      "gzBytes": 3320864,
       "packed": {
-        "file": "dictionary.core.7693ecd0.packed.bin.gz",
-        "bytes": 1660025
+        "file": "dictionary.core.315eba0d.packed.bin.gz",
+        "bytes": 1660068
       }
     },
     "gloss": {
-      "file": "dictionary.gloss.b28360b1.bin",
+      "file": "dictionary.gloss.6860740a.bin",
       "bytes": 15694828,
-      "gzBytes": 2566120,
+      "gzBytes": 2566121,
       "packed": {
-        "file": "dictionary.gloss.b28360b1.packed.bin.gz",
-        "bytes": 1938239
+        "file": "dictionary.gloss.6860740a.packed.bin.gz",
+        "bytes": 1938151
       }
     }
   }

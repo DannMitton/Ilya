@@ -73,7 +73,7 @@ describe('what the word card reads', () => {
 		expect(entry.ipa).toBe('ɨ');
 		const blurb = composeBlurb(entry as any)!.blurb as { en: string; fr: string };
 		expect(blurb.en).toContain('joins the next word in legato');
-		expect(blurb.fr).toContain('s’enchaine legato');
+		expect(blurb.fr).toContain('s’enchaîne legato');
 	});
 	it('marks nothing on a final consonant that did not change (кот из дома: из takes [ɨ] and keeps its [z])', () => {
 		const w = processText('кот из дома')[0].words[1];

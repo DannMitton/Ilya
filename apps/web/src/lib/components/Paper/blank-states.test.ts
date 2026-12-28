@@ -100,7 +100,7 @@ describe('one component, drawn once by each of the three pages', () => {
 		expect(read(pages.MELODY)).toContain('accent="var(--lavender)"');
 		expect(read(pages.INSIGHTS)).toContain('accent="var(--rose)"');
 		const b = read('src/lib/components/Paper/BlankState.svelte');
-		expect(b).toMatch(/border: 1px solid var\(--accent\);\s*border-radius: 12px;\s*padding: 16px 26px;/);
+		expect(b).toMatch(/border: 1px solid var\(--accent\);\s*border-radius: 12px;\s*padding: var\(--space-16\) var\(--space-24\);/);
 		expect(b).toMatch(/font-style: normal/); // roman, not italic
 		expect(b).toMatch(/text-align: left/);
 		expect(b).not.toMatch(/grid-template-rows|grid-row/); // second addendum: no centring grid; the top edge is the anchor and the box grows downward

@@ -12,6 +12,7 @@ export {
   countVowelLetters,
   isModernVowelLetter,
   countModernVowelLetters,
+	VOWEL_LETTERS,
 } from './vowel-letters';
 
 // The marks around a word: the one list
@@ -31,6 +32,7 @@ export {
   truncateGloss,
   formatGlossForDisplay,
   formatGlossWithSource,
+  reviewedForm,
   lookupFullEntry,
 } from './gloss';
 

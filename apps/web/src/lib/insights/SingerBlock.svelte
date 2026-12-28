@@ -17,6 +17,7 @@
 	import { richParts, textParts } from '$lib/insights/text-parts';
 	import type { Block } from '$lib/insights/singer-blocks';
 	import type { InsightsLinks } from '$lib/insights/links';
+	import { linkParts } from '$lib/blank-state';
 	import PitchSeconds from '$lib/insights/PitchSeconds.svelte';
 	import OctaveLine from '$lib/components/OctaveLine.svelte';
 	import ReportLink from '$lib/components/ReportLink.svelte';
@@ -70,7 +71,7 @@
 
 <!-- A run with `jump` is "bar 11", a link to the observation it names (`observation-jump.ts`). A span with the link role, not an
      <a href>: no URL can name the entry (the pane draws it more than once), and print must gain no link. It prints as plain text. -->
-{#snippet runs(list: Run[])}{#each list as r, j (j)}{#if r.jump}<span class="jump-link" role="link" tabindex="0" onclick={(e) => jumpToObservation(e.currentTarget, r.jump!)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToObservation(e.currentTarget, r.jump!); } }}>{@render prose(r.text)}</span>{:else if r.title}<em>{r.text}</em>{:else if r.sub}<sub>{r.text}</sub>{:else}{@render prose(r.text)}{/if}{/each}{/snippet}
+{#snippet runs(list: Run[])}{#each list as r, j (j)}{#if r.jump}<span class="jump-link" role="link" tabindex="0" onclick={(e) => jumpToObservation(e.currentTarget, r.jump!)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToObservation(e.currentTarget, r.jump!); } }}>{@render prose(r.text)}</span>{:else if r.learn}<a class="learn-link" href="#{r.learn}" onclick={(e) => { if (links?.learn) { e.preventDefault(); links.learn(r.learn!); } }}>{@render prose(r.text)}</a>{:else if r.title}<em>{r.text}</em>{:else if r.sub}<sub>{r.text}</sub>{:else}{@render prose(r.text)}{/if}{/each}{/snippet}
 
 {#snippet keyLine(l: { text: string; stop?: KeyChoice })}<p class="forward">{@render rich(l.text)}{#if l.stop && ontry}{' '}<button type="button" class="try-key" onclick={() => ontry?.(l.stop!)}>{T('insights.tryKey')}</button>{/if}</p>{/snippet}
 
@@ -105,7 +106,7 @@
 		{#if block.offer}
 			<p class="verdict">{T('insights.offer.before')}{' '}<button type="button" class="offer-link" onclick={() => onaddrange?.()}>{T('insights.offer.link')}</button>{T('insights.offer.after')}{' '}<button type="button" class="offer-decline" onclick={() => ondecline?.()}>{T('insights.offer.decline')}</button></p>
 		{/if}
-		{#if block.paragraph}<p class="verdict">{@render rich(block.paragraph)}</p>{/if}
+		{#if block.paragraph}<p class="verdict">{@render rich(block.paragraph)}</p>{/if}{#if block.load}<p class="verdict">{@render rich(block.load)}</p>{/if}
 		{#if block.forward}
 			{#each block.forward.lines as l (l.text)}{@render keyLine(l)}{/each}
 			{#if block.forward.note}<p class="verdict">{@render rich(block.forward.note)}</p>{/if}
@@ -143,6 +144,9 @@
 	{:else if block.kind === 'note'}
 		{@render heading(block.heading)}
 		<p class="remainder">{block.text}</p>
+	{:else if block.kind === 'ask'}
+		{@render heading(block.heading)}
+		<p class="prose ask">{#each linkParts(block.text, language, links?.passaggi ? ['voice'] : []) as p, j (j)}{#if p.kind === 'link'}<button type="button" class="offer-link" data-link={p.to} onclick={() => links?.passaggi?.()}>{p.text}</button>{:else}{@render rich(p.text)}{/if}{/each}</p>
 	{:else if block.kind === 'cycles'}
 		{@render heading(block.heading)}
 		<p class="prose">{block.sentence}</p>
@@ -169,7 +173,7 @@
 				<svg width="80" height="80" viewBox="0 0 80 80" role="img" aria-label={block.ring}>
 					<circle cx="40" cy="40" r="32" class="ring-before"></circle>
 					<circle cx="40" cy="40" r="32" class="ring-past" class:dashed={!!block.ringPlaceholder} data-placeholder={block.ringPlaceholder ? 'true' : undefined} stroke-dasharray={arcDash(block.turns.pastShare, !!block.ringPlaceholder)} transform="rotate(-90 40 40)"></circle>
-					<text x="40" y="45" text-anchor="middle">{Math.round(block.turns.pastShare * 100)}{language === 'fr' ? '\u00a0%' : '%'}</text>
+					<text x="40" y="45" text-anchor="middle">{Math.round(block.turns.pastShare * 100)}%</text>
 				</svg>
 				<div>
 					<p class="prose">{block.ring}</p>
@@ -219,7 +223,7 @@
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--space-4);
 	}
 
 	.block p {
@@ -230,7 +234,7 @@
 		font-size: var(--text-3);
 		line-height: 1.5;
 		color: var(--rose-ink);
-		margin-bottom: 2px !important;
+		margin-bottom: var(--space-2) !important;
 	}
 
 	.frame {
@@ -250,7 +254,7 @@
 		color: var(--ink-primary);
 	}
 	.forward {
-		margin-top: 4px !important;
+		margin-top: var(--space-4) !important;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 700;
@@ -259,7 +263,7 @@
 	}
 
 	.teacher {
-		margin-top: 4px !important;
+		margin-top: var(--space-4) !important;
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
@@ -273,14 +277,14 @@
 		line-height: 1.45;
 		font-style: italic;
 		color: var(--ink-secondary);
-		margin-bottom: 4px !important;
+		margin-bottom: var(--space-4) !important;
 	}
 
 	.reasons {
 		display: grid;
 		grid-template-columns: 150px 1fr;
-		column-gap: 16px;
-		margin-top: 0.75rem;
+		column-gap: var(--space-16);
+		margin-top: var(--space-12);
 	}
 
 	/* On a narrow page each reason's label stands over its lines. */
@@ -294,7 +298,7 @@
 	}
 
 	.reason-label {
-		padding: 0.5rem 0 0.5rem;
+		padding: var(--space-8) 0 var(--space-8);
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
@@ -304,11 +308,11 @@
 	}
 
 	.reason-lines {
-		padding: 0.5rem 0;
+		padding: var(--space-8) 0;
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--space-4);
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.45;
@@ -326,7 +330,7 @@
 	.comment {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--space-2);
 	}
 
 	.remainder,
@@ -378,7 +382,7 @@
 	.tempo-link {
 		appearance: none;
 		margin: 0;
-		padding: 0.125rem 0.125rem;
+		padding: var(--space-2) var(--space-2);
 		border: 0;
 		background: none;
 		font: inherit;
@@ -401,10 +405,10 @@
 	/* ── The cycle dose bar: under, within, above, low to high (Dann 03:42) ── */
 	.stack {
 		display: flex;
-		gap: 1px;
+		gap: 1px; /* space: a hairline between two parts of one bar */
 		height: 10px;
 		width: 100%;
-		margin-top: 0.5rem;
+		margin-top: var(--space-8);
 	}
 
 	.under {
@@ -442,9 +446,9 @@
 
 	.comment.on-placeholder {
 		border-left: 1.5px dashed var(--rose-ink);
-		padding-left: 9px;
+		padding-left: 9px; /* space: with the 1 px marker, 10 px */
 		/* The marker hangs in the squircle's padding (measured: the 1.5px border draws as 1px, so 1 + 9 = 10 px) so the comment's text starts where every other block's does, at 123. */
-		margin-left: -10px;
+		margin-left: -10px; /* space: hangs the marker in the squircle's padding */
 	}
 
 	.placeholder-note {
@@ -457,8 +461,8 @@
 	.legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px 1rem;
-		margin: 0.5rem 0 0;
+		gap: var(--space-4) var(--space-16);
+		margin: var(--space-8) 0 0;
 		padding: 0;
 		list-style: none;
 		font-family: var(--font-sans);
@@ -469,7 +473,7 @@
 	.legend li {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-8);
 	}
 
 	.swatch {
@@ -483,8 +487,8 @@
 	.ring {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		margin: 4px 0;
+		gap: var(--space-16);
+		margin: var(--space-4) 0;
 	}
 
 	.ring svg {
@@ -515,8 +519,8 @@
 	.vowel-rows {
 		display: grid;
 		grid-template-columns: 30px 300px 1fr;
-		column-gap: 12px;
-		row-gap: 0.25rem;
+		column-gap: var(--space-12);
+		row-gap: var(--space-4);
 		align-items: center;
 		font-family: var(--font-sans);
 	}
@@ -552,12 +556,12 @@
 	}
 
 	.reading-topic {
-		padding-left: 1rem;
+		padding-left: var(--space-16);
 	}
 
 	.withheld {
-		margin: 4px 0 0;
-		padding-left: 1rem;
+		margin: var(--space-4) 0 0;
+		padding-left: var(--space-16);
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 	}
@@ -571,8 +575,8 @@
 	}
 
 	.try-key {
-		margin-left: 8px;
-		padding: 1px 0.75rem;
+		margin-left: var(--space-8);
+		padding: var(--space-2) var(--space-12);
 		border: 1px solid var(--ink-primary);
 		border-radius: 999px;
 		background: transparent;
@@ -585,19 +589,22 @@
 	.notes-links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 1rem;
+		gap: var(--space-4) var(--space-16);
 	}
+	.ask .offer-link,
 	.notes-links .offer-link {
 		font: inherit;
 		cursor: pointer;
 	}
 	/* "bar 11", the pointer's link. No padding or border, so the measured lines and the pages are the same. */
-	.jump-link {
+	.jump-link,
+	.learn-link {
 		color: var(--rose-ink);
 		text-decoration: underline;
 		cursor: pointer;
 	}
-	.jump-link:focus-visible {
+	.jump-link:focus-visible,
+	.learn-link:focus-visible {
 		outline: 2px solid var(--rose-ink);
 		outline-offset: 2px;
 		border-radius: 6px;
@@ -647,7 +654,7 @@
 		background: var(--rose);
 		border: none;
 		border-radius: 999px;
-		padding: 0.5rem 1rem;
+		padding: var(--space-8) var(--space-16);
 		cursor: pointer;
 		position: relative;
 	}
@@ -695,7 +702,8 @@
 		}
 
 		.offer-link,
-		.jump-link {
+		.jump-link,
+		.learn-link {
 			text-decoration: none;
 			color: inherit;
 		}

@@ -32,3 +32,23 @@ for (const [language, words, tapped, back] of [['en', 'месяц', 'moon', 'mon
 		await expect(gloss).toHaveText(back);
 	});
 }
+
+test('a word with no English («увоженный», "[измазать]") leaves its row blank, and takes a meaning typed in its card', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('ilya:language', 'en'));
+	await page.goto('/');
+	await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
+	await page.locator('.drawer-pull').tap();
+	const poem = page.locator('textarea.text-input');
+	await expect(poem).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
+	await poem.fill('увоженный');
+	const word = page.locator('.paper-container [data-word-index="0-0"]');
+	await word.waitFor({ state: 'attached' });
+	await page.locator('.drawer-pull').tap();
+	await choosePage(page);
+	await expect(word.locator('.gloss-row')).toHaveText(/^\s*$/);
+	await word.tap();
+	await page.locator('.dict-button').tap();
+	await expect(page.locator('.dict-senses').first()).toContainText('to take away', { timeout: 30_000 });
+	await page.locator('.dict-gloss-input').fill('smeared');
+	await expect(word.locator('.gloss-row')).toHaveText('smeared');
+});

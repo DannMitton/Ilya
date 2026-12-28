@@ -53,6 +53,20 @@ export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: str
 	лапы: { en: 'hind legs', fr: 'pattes de derrière', lemma: 'дыбы', pos: 'noun' },
 	женщины: { en: 'womenfolk', fr: 'bonnes femmes', lemma: 'бабьё', pos: 'noun' }, // a scornful collective; the dictionary has only бабий, "womanish"
 	достоин: { en: 'to be worth, to deserve', fr: 'valoir, mériter', lemma: 'стоить', pos: 'verb' },
+	// Same stress as the default; only the meaning is the line's own. French ruled by Dann, 2026-12-28.
+	Лила: { en: 'Lila', fr: 'Lila', pos: 'name' },
+	зреть: { en: 'to ripen', fr: 'mûrir', lemma: 'спеть', pos: 'verb' },
+	зерно: { en: 'grain', fr: 'blé', lemma: 'хлеб', pos: 'noun' },
+	пировать: { en: 'to hold, to give', fr: 'tenir, donner', lemma: 'править', pos: 'verb' },
+	забвение: { en: 'to forget oneself', fr: 's’oublier', lemma: 'забыться', pos: 'verb' },
+	догадка: { en: 'to guess', fr: 'deviner', lemma: 'гадать', pos: 'verb' },
+	зримо: { en: 'visible', fr: 'visible', lemma: 'видный', pos: 'adj' },
+	мгновенье: { en: 'moment, instant', fr: 'instant, moment', lemma: 'миг', pos: 'noun' },
+	оставить: { en: 'to abandon, give up', fr: 'abandonner, laisser', lemma: 'бросить', pos: 'verb' },
+	встать: { en: 'to stand', fr: 'être debout', lemma: 'становиться', pos: 'verb' },
+	прелестный: { en: 'lovely', fr: 'charmant', lemma: 'милый', pos: 'adj' },
+	тянуться: { en: 'to wind, to trail', fr: 'onduler', lemma: 'виться', pos: 'verb' },
+	время: { en: 'time, season', fr: 'temps', lemma: 'пора', pos: 'noun' },
 };
 
 export const LINE_READINGS: readonly LineReading[] = [
@@ -66,6 +80,26 @@ export const LINE_READINGS: readonly LineReading[] = [
 	['благо́м пылу', 'grammar', 'благой'],
 	['любви не сто́ю', 'grammar', 'достоин'],
 	['не сто́ит труда', 'grammar', 'достоин'],
+	['по́лно пугаться', 'grammar', 'довольно'],
+	['хле́б с полей', 'grammar', 'зерно'],
+	['пир буду пра́вить', 'grammar', 'пировать'],
+	['поздней осени поро́ю', 'grammar', 'время'],
+	['забы́ться с ними', 'grammar', 'забвение'],
+	['не думал не гада́л', 'grammar', 'догадка'],
+	['сколько здесь ни ви́дно', 'grammar', 'зримо'],
+	['всё больше ви́дно', 'grammar', 'зримо'],
+	['за ми́гом', 'grammar', 'мгновенье'],
+	['люди бро́сили', 'grammar', 'оставить'],
+	['бро́сьте же борьбу', 'grammar', 'оставить'],
+	['бро́сь ходить', 'grammar', 'оставить'],
+	['бро́сь за счастием', 'grammar', 'оставить'],
+	['бро́сил дом', 'grammar', 'оставить'],
+	['я так мила́', 'grammar', 'прелестный'],
+	['как вы ми́лы', 'grammar', 'прелестный'],
+	['стано́вится он перед', 'grammar', 'встать'],
+	['вили́ся за ней вереницей', 'grammar', 'тянуться'],
+	['станет спе́ть', 'grammar', 'зреть'], // the ear of rye, not a singer
+	['младая Ли́ла', 'grammar', 'Лила'],
 
 	// ── Pushkin ──
 	['ангелов полёт', 'metre'], // Пророк, iambic tetrameter; "flight", where по́лет is "he weeds"

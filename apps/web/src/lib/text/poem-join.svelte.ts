@@ -53,6 +53,8 @@ export interface JoinDeps {
 	/** The dictionary and the slot count; the page's own by default. */
 	isWord?: (word: string) => boolean;
 	slotsOf?: (words: readonly string[]) => SlotLike[];
+	/** Nothing is printed: the join runs on no page (`score/scan-replay.ts`). */
+	silent?: boolean;
 }
 
 export interface JoinState {
@@ -271,7 +273,7 @@ export class PoemJoin {
 
 	#say(line: string): void {
 		this.lastLine = line;
-		console.info(`[Ilya] poem join: ${line}`);
+		if (!this.#deps?.silent) console.info(`[Ilya] poem join: ${line}`);
 	}
 
 	/** The join as it stands on this song, while the Lyrics are still the words it left; else null. */

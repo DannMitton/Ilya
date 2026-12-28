@@ -92,15 +92,15 @@
 
 <style>
 	.card {
-		margin-bottom: 8px;
-		padding: 0.5rem 0.75rem;
+		margin-bottom: var(--space-8);
+		padding: var(--space-8) var(--space-12);
 		border: 1px solid var(--sage-head);
 		border-radius: 12px;
 		background: var(--sage-wash);
 	}
 
 	ul {
-		margin: 4px 0 0;
+		margin: var(--space-4) 0 0;
 		padding: 0;
 		list-style: none;
 	}
@@ -115,21 +115,21 @@
 	}
 
 	.names {
-		margin-top: 10px;
+		margin-top: var(--space-12);
 	}
 
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
-		margin-top: 8px;
+		gap: var(--space-8);
+		margin-top: var(--space-8);
 	}
 
 	.btn {
 		display: inline-flex;
 		align-items: center;
 		min-height: 32px;
-		padding: 0 12px;
+		padding: 0 var(--space-12);
 		border: 1px solid var(--sage);
 		border-radius: 999px;
 		background: transparent;
@@ -155,8 +155,8 @@
 		border-radius: 12px;
 		width: 100%;
 		justify-content: space-between;
-		gap: 12px;
-		padding: 4px 12px;
+		gap: var(--space-12);
+		padding: var(--space-4) var(--space-12);
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		font-weight: 400;

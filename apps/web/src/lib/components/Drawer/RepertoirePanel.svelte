@@ -93,9 +93,9 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	.output-row {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 0.5rem;
+		gap: var(--space-8);
 	}
 	.output-notices p {
-		margin: 8px 0 0;
+		margin: var(--space-8) 0 0;
 	}
 </style>

@@ -170,7 +170,7 @@
 		border: 1px solid var(--sage);
 		border-radius: 12px;
 		box-shadow: 0 4px 24px rgba(0,0,0,0.12);
-		padding: 20px 24px;
+		padding: var(--space-20) var(--space-24);
 		z-index: 9000;
 		animation: slide-up 0.3s ease;
 	}
@@ -183,10 +183,10 @@
 			bottom: auto;
 			top: 50%;
 			transform: translate(-50%, -50%);
-			padding: 1rem 1rem;
+			padding: var(--space-16) var(--space-16);
 			animation-name: rise-in;
 		}
-		.install-prompt-inner { gap: 0.5rem; }
+		.install-prompt-inner { gap: var(--space-8); }
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -203,7 +203,7 @@
 		to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 	}
 
-	.install-prompt-inner { display: flex; flex-direction: column; gap: 8px; }
+	.install-prompt-inner { display: flex; flex-direction: column; gap: var(--space-8); }
 
 	.install-heading {
 		font-family: var(--font-serif);
@@ -221,7 +221,7 @@
 		line-height: 1.5;
 	}
 
-	.install-actions { display: flex; gap: 0.5rem; margin-top: 4px; }
+	.install-actions { display: flex; gap: var(--space-8); margin-top: var(--space-4); }
 
 	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
 		 calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
@@ -237,7 +237,7 @@
 		color: var(--ink-on-jewel);
 		border: none;
 		border-radius: 999px;
-		padding: 0.5rem 1rem;
+		padding: var(--space-8) var(--space-16);
 		cursor: pointer;
 		transition: background 0.15s;
 	}
@@ -251,7 +251,7 @@
 		background: transparent;
 		border: 1px solid var(--stone-300);
 		border-radius: 999px;
-		padding: 0.5rem 1rem;
+		padding: var(--space-8) var(--space-16);
 		cursor: pointer;
 	}
 

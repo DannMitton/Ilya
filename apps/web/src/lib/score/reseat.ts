@@ -20,6 +20,7 @@
  * - It displaces nothing: no seat is pushed off the end of the line by a text edit.
  */
 import { pairingFromSlot, slotKey, type PairingMap, type Slot, type SlotOrigin } from './pairings';
+import { wordForm } from '$lib/text/gloss-survival';
 import { wordKey, type TextDiff } from '$lib/text-diff';
 
 /**
@@ -28,7 +29,7 @@ import { wordKey, type TextDiff } from '$lib/text-diff';
  * restored word was taken for the score's own and stayed behind when the text moved. (Song trial, 2026-12-24, «Островок»: «всё» kept its
  * note, the word after it found one note too few, and the poem's repairs were taken back.)
  */
-const typed = (word: string | undefined): string | undefined => word?.replaceAll('ё', 'е').replaceAll('Ё', 'Е');
+const typed = (word: string | undefined): string | undefined => word && wordForm(word);
 
 export interface ReseatResult {
 	map: PairingMap;

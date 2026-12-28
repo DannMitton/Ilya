@@ -27,8 +27,8 @@
 <style>
 	.chorus-note {
 		box-sizing: border-box;
-		margin: 0.75rem 0;
-		padding: 0.75rem 1rem;
+		margin: var(--space-12) 0;
+		padding: var(--space-12) var(--space-16);
 		border: 1px solid var(--sage);
 		border-radius: 12px;
 		background: var(--sage-wash);
@@ -41,13 +41,13 @@
 		background: none;
 	}
 	p {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-8);
 	}
 	button {
 		font: inherit;
 		font-weight: 600;
 		min-height: 2.25rem;
-		padding: 0.5rem 0.75rem;
+		padding: var(--space-8) var(--space-12);
 		border: 1px solid currentcolor;
 		border-radius: 999px;
 		background: transparent;

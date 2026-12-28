@@ -61,6 +61,9 @@ export function shareAboveSecondo(z: PassaggioZones | null): number | null {
 /** A share as a whole percent. */
 export const percent = (share: number): number => Math.round(share * 100);
 
+/** A share as the page prints it: "30%", « 30 % » with a no-break space. */
+export const percentText = (share: number, language: Language): string => `${percent(share)}${language === 'fr' ? '\u00a0' : ''}%`;
+
 // ── "Unlikely" ───────────────────────────────────────────────────────
 
 /**

@@ -38,7 +38,7 @@
 		/* `app.css` sets every margin to 0, which would leave the dialog in the window's corner. */
 		margin: auto;
 		max-width: 32rem;
-		padding: 1.25rem 1.5rem;
+		padding: var(--space-20) var(--space-24);
 		border: 1px solid var(--stone-600);
 		border-radius: var(--float-radius);
 		background: var(--paper-cream);
@@ -49,23 +49,23 @@
 		background: rgb(0 0 0 / 0.45);
 	}
 	h2 {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-8);
 		font-size: var(--text-3);
 		font-weight: 600;
 	}
 	p {
-		margin: 0 0 1rem;
+		margin: 0 0 var(--space-16);
 		font-size: var(--text-2);
 		line-height: 1.5;
 	}
 	.answers {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.5rem;
+		gap: var(--space-8);
 	}
 	/* Pill ends, as every button of this kind has (Dann 2026-09-03). */
 	.answers button {
-		padding: 0.5rem 0.75rem;
+		padding: var(--space-8) var(--space-12);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;

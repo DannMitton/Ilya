@@ -10,7 +10,7 @@
 	current fill pulses slowly, and under reduced motion it takes a still striped fill instead.
 -->
 <script lang="ts">
-	import { lineColumns, overallPercent, partFills, type LinePart, type LineTone } from './progress-line';
+	import { lineColumns, overallPercent, partFills, type LineDots, type LinePart, type LineTone } from './progress-line';
 
 	let {
 		parts,
@@ -25,7 +25,8 @@
 		valueText,
 		decorative = false,
 		kind = 'progress-line',
-		beats
+		beats,
+		dots
 	}: {
 		parts: readonly LinePart[];
 		/** The id of the part the wait is in, or null before it begins. */
@@ -52,6 +53,8 @@
 		 * track, `lit` of them lit, and notches divide the track into `count` beats. Decorative: the cue carries the words.
 		 */
 		beats?: { part: string; count: number; lit: number };
+		/** Dots above every part that has an entry, whichever part is current, joined by a wire (VOICE's vowel take). Decorative, like `beats`. */
+		dots?: Readonly<Record<string, LineDots>>;
 	} = $props();
 
 	const fills = $derived(partFills(parts, current, within));
@@ -69,6 +72,7 @@
 	class:holding={pulse}
 	class:reduced={reducedMotion}
 	class:shrink={columns === 'shrink'}
+	class:dotted={!!dots}
 	role={decorative ? undefined : 'progressbar'}
 	aria-hidden={decorative ? 'true' : undefined}
 	aria-label={decorative ? undefined : label}
@@ -81,10 +85,12 @@
 >
 	{#each parts as p, i (p.id)}
 		{@const counted = beats && beats.part === p.id && p.id === current && beats.count > 1 ? beats : null}
+		{@const row = counted ?? dots?.[p.id]}
 		<div class="part" class:current={p.id === current} class:done={fills[i] === 1} data-part={p.id}>
-			{#if counted}
+			{#if row}
 				<span class="beats" aria-hidden="true">
-					{#each Array.from({ length: counted.count }, (_, k) => k) as k}<span class="beat" class:lit={k < counted.lit} style="left: {((k + 0.5) / counted.count) * 100}%"></span>{/each}
+					{#if !counted}<span class="wire" style="left: {50 / row.count}%; right: {50 / row.count}%"></span>{/if}
+					{#each Array.from({ length: row.count }, (_, k) => k) as k}<span class="beat" class:lit={k < row.lit} style="left: {((k + 0.5) / row.count) * 100}%"></span>{/each}
 				</span>
 			{/if}
 			<div class="track">
@@ -100,8 +106,12 @@
 <style>
 	.pl {
 		display: grid;
-		gap: 4px;
+		gap: var(--space-4);
 		width: 100%;
+	}
+	/* Dots over every part need their own room: without it they touch the drawing above the vowel take's line. */
+	.dotted {
+		margin-top: var(--space-12);
 	}
 	.part {
 		position: relative;
@@ -116,12 +126,18 @@
 		height: 8px;
 		pointer-events: none;
 	}
+	.wire {
+		position: absolute;
+		top: 3px;
+		height: 2px;
+		background: var(--pl-track);
+	}
 	.beat {
 		position: absolute;
 		top: 0;
 		width: 8px;
 		height: 8px;
-		margin-left: -4px;
+		margin-left: calc(-1 * var(--space-4));
 		border-radius: 50%;
 		background: var(--pl-track);
 	}
@@ -145,13 +161,13 @@
 		top: 0;
 		width: 2px;
 		height: 8px;
-		margin-left: -1px;
+		margin-left: -1px; /* space: half the 2 px tick, to centre it */
 		background: var(--control-surface);
 		opacity: 0.85;
 	}
 	.name {
 		display: block;
-		margin-top: 0.25rem;
+		margin-top: var(--space-4);
 		white-space: nowrap;
 		font-size: var(--text-2);
 		line-height: 1.3;

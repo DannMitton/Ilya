@@ -15,7 +15,7 @@ beforeAll(() => setBlurbData(data));
 
 const NBSP = ' ';
 const PROCESS_EN = 'In Russian, [i] follows only soft consonants. When a word ending in a hard consonant joins the next word in legato, and that word begins with ⟨{char}⟩, the consonant stays hard and the ⟨{char}⟩ shifts to [{ipa}]. The spelling stays ⟨{char}⟩.';
-const PROCESS_FR = 'En russe, [i] suit uniquement des consonnes molles. Lorsqu’un mot terminé par une consonne dure s’enchaine legato au mot suivant, et que ce mot commence par ⟨{char}⟩, la consonne reste dure et le ⟨{char}⟩ passe à [{ipa}]. L’orthographe reste ⟨{char}⟩.';
+const PROCESS_FR = 'En russe, [i] suit uniquement des consonnes molles. Lorsqu’un mot terminé par une consonne dure s’enchaîne legato au mot suivant, et que ce mot commence par ⟨{char}⟩, la consonne reste dure et le ⟨{char}⟩ passe à [{ipa}]. L’orthographe reste ⟨{char}⟩.';
 const IMPLICATION_EN = '[{ipa}] is the central vowel ы; see LEARN, Section 6, Velar-i [ɨ]. Legato is the key: if you breathe between the two words, ⟨{char}⟩ returns to [i]. Place a break after the first word, and Ilya shows [i] too.';
 const IMPLICATION_FR = `[{ipa}] est la voyelle centrale ы; voir LEÇONS, section 6, Le i vélaire [ɨ]. Le legato est la clé${NBSP}: si vous respirez entre les deux mots, ⟨{char}⟩ redevient [i]. Placez une frontière après le premier mot, et Ilya affiche aussi [i].`;
 

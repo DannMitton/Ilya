@@ -18,6 +18,7 @@
  */
 
 import { correctedWord } from '@ilya/dictionary';
+import { applyJoiningWords } from './joining-words';
 import { applyLineReadings } from './line-readings';
 import SECOND_LOCATIVE_DATA from './second-locative.json';
 import { distance } from './text/poem-join';
@@ -212,6 +213,7 @@ function readNado(line: ContextReadingWord[], i: number, lookup: HomographLookup
 /** Applies the rules to one line, in place. */
 export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup, lineBefore?: ContextReadingWord[]): void {
 	const settled = applyLineReadings(line, lookup);
+	applyJoiningWords(line, lookup, lineBefore);
 	line.forEach((word, i) => {
 		if (settled.has(i)) return;
 		if (word.cleanWord.toLowerCase() === 'надо') return readNado(line, i, lookup);

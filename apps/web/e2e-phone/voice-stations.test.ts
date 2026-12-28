@@ -16,7 +16,7 @@ async function open(page: Page) {
 	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.getByRole('button', { name: /^voice$/i }).and(page.locator(':not([data-link])')).click(); // lane 78: not the blank page's VOICE link
 }
-const band = (page: Page, name: RegExp) => page.getByRole('button', { name });
+const band = (page: Page, name: RegExp) => page.getByRole('button', { name }).and(page.locator(':not([data-link])')); // not a page's VOICE link
 
 test('opening one VOICE station shuts the other, and shuts IPA', async ({ page }) => {
 	await open(page);
