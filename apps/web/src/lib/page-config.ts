@@ -120,12 +120,6 @@ export const HEADER_HEIGHTS_AT_LETTER = {
  */
 export const FOOTER_FALLBACK = 66;
 
-/**
- * The `min-height` a row is given (px). It is NOT the height a row draws: a row draws 56.3 px, and Text's pages take the
- * drawn height from a measurement (`page-fit.ts`). Wrapping rows grow beyond it naturally via flex layout.
- */
-export const ROW_HEIGHT = 56;
-
 /** The inset a word stack puts inside its own box (`WordStack.svelte`, 4 px), so a window's first glyph is `left + padLeft + WORD_STACK_PAD` from the sheet's edge. */
 const WORD_STACK_PAD = 4;
 const TEXT_PAD_LEFT = 4;

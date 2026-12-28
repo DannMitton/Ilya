@@ -1324,6 +1324,7 @@
 					pageSize={paperSize.current}
 					{phoneLayout}
 					{showStressDiacritics}
+					showTranslations={fourthLine.shown}
 					spotReconstitution={spotInverts}
 					glossOverrides={shownGlosses}
 					mutedWords={shown.muted}
@@ -1351,6 +1352,7 @@
 								{notationPrefs}
 								{language}
 								{showStressDiacritics}
+								showTranslations={fourthLine.shown}
 								spotReconstitution={spotInverts}
 								glossOverrides={shownGlosses}
 								onreturn={() => chooseView('page')}

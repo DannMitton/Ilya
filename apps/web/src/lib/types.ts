@@ -183,11 +183,12 @@ export interface LineData {
    */
   endsStanza?: boolean;
   /**
-   * The flowing translation of this line and of the lines before it that `joinsNext` ties to it (`text/fourth-line.ts`). Given whether or
-   * not the singer shows translations.
+   * The sentence this printed line belongs to, in the reader's language (`text/fourth-line.ts`). A sentence that covers several printed lines
+   * stands on the last of them only. It is given whether or not the singer shows the translations: its space stays
+   * either way. The page draws the parentheses.
    */
   translation?: string;
-  /** True on every line of a translated piece but its last: the next line belongs to the same translation. */
+  /** This line and the next one share a translation. Every line of such a piece but its last carries it. */
   joinsNext?: boolean;
 }
 

@@ -7,43 +7,37 @@
  *
  * Four things are measured, because each, taken as a constant, ran a page into its footer (2026-11-03):
  *   1. the content window's `padding-top` of 4 px;
- *   2. each `.verse-row`, which draws 56.3 px and not a round 56;
- *   3. each row's lowest child box, which reaches 1.1 px below its row box (the "overhang");
+ *   2. each `.verse-row`: three steps of 19 px, more when the line wraps, and one more for each row of its translation;
+ *   3. how far a row's lowest child box reaches below its row box (the "overhang");
  *   4. the footer, which grows when a provenance legend («ё stress») stands in it.
  *
- * The gap above the footer (`HEADER_GAP`, 16) keeps the dashed "verify" box off it. That box is a pseudo-element about 5 px
- * below its word (`WordStack.svelte`), which no `getBoundingClientRect` sees, so the overhang here does not count it: a
- * smaller gap must still cover those 5 px.
+ * A page takes as many rows as fit, one fixed gap apart (`stack-layout.ts`). This replaces the older rule that tried ten rows,
+ * dropped to nine or eight, and stretched the gap from 18 to 28 px.
  *
- * Dann's layout: a row grows with its wrap under a hanging indent and pushes the next row down, so words never collide
- * (2026-02-20); try ten rows, and drop to nine or eight when the gap falls below 18 px (`fitRows`); no page but the last is
- * left with an empty band (`PRODUCT.md` rule 2); and a cut leaves at least two rows on each side.
+ * Still Dann's layout: a row grows with its wrap under a hanging indent and pushes the next row down, so words never collide
+ * (2026-02-20); no page but the last is left with an empty band (`PRODUCT.md` rule 2); and a cut leaves at least two rows on
+ * each side.
  */
 import { PAGE_SIZES, TEXT_CONTENT } from './page-config';
+import { ROW_GAP, ROW_HEIGHT } from './stack-layout';
 import type { LineData, WordStackData } from './types';
 
-/** The most rows a page is tried with, and the fewest. */
-const MAX_ROWS = 10;
-const MIN_ROWS = 8;
-/** The gap between rows: at least this (below it the page drops a row), at most this (a short page does not spread). */
-export const MIN_GAP = 18;
-export const MAX_GAP = 28;
 /** Words a printed row is guessed to hold, used ONLY until the first measurement of a line arrives (`estimateMetrics`). */
 export const ESTIMATED_WORDS_PER_ROW = 7;
 
 /**
- * The numbers the page measures about itself. `FALLBACK_FIT` is what the desk measured on 2026-11-03 and stands in only
+ * The numbers the page measures about itself. `FALLBACK_FIT` is what the row is drawn at and stands in only
  * until the first measurement lands, so a page is never blank.
  */
 export interface FitMetrics {
-	/** One row's drawn height (px), measured on a one-row line. */
+	/** One row's drawn height (px), without a translation, measured on a one-row line. */
 	rowBox: number;
 	/** How far a row's lowest child box reaches below its row box (px). */
 	overhang: number;
 	/** The content window's own `padding-top` (px), which is inside the window. */
 	padTop: number;
 }
-export const FALLBACK_FIT: FitMetrics = { rowBox: 56.3, overhang: 1.1, padTop: TEXT_CONTENT.padTop };
+export const FALLBACK_FIT: FitMetrics = { rowBox: ROW_HEIGHT, overhang: 0, padTop: TEXT_CONTENT.padTop };
 
 /** What a probe measured about one line, at a row gap of 0 (so it does not depend on the page the line lands on). */
 export interface PieceMetrics {
@@ -85,20 +79,13 @@ export function estimateMetrics(line: LineData, fit: FitMetrics): PieceMetrics {
 /**
  * Rows and gap for a content window of `windowHeight` px (the window's whole height, padding included).
  *
- * Ten rows first: the gap that spreads them evenly through what the window holds after its padding and the rows'
- * overhang. Below 18 px the page drops to nine rows, then eight. The gap is FLOORED, never rounded, so the sum never
- * exceeds the window, and capped at 28 so a short page does not spread. One function for every page (page 1 and the
- * later pages differ only in their header's height), so the pages cannot drift apart again.
+ * As many whole rows as the window holds, `ROW_GAP` apart. The gap never stretches, so a row stands at the same distance
+ * from the next one on every page. One function for every page (page 1 and the later pages differ only in their header's
+ * height), so the pages cannot drift apart again.
  */
 export function fitRows(windowHeight: number, fit: FitMetrics): { rows: number; gap: number } {
 	const room = windowHeight - fit.padTop - fit.overhang;
-	let rows = MAX_ROWS;
-	let gap = (room - rows * fit.rowBox) / (rows - 1);
-	while (gap < MIN_GAP && rows > MIN_ROWS) {
-		rows -= 1;
-		gap = (room - rows * fit.rowBox) / (rows - 1);
-	}
-	return { rows, gap: Math.max(0, Math.min(Math.floor(gap), MAX_GAP)) };
+	return { rows: Math.max(1, Math.floor((room + ROW_GAP) / (fit.rowBox + ROW_GAP))), gap: ROW_GAP };
 }
 
 /** The height a page's content needs: its rows' heights, the gaps between them, the padding, and the overhang. */
@@ -111,13 +98,13 @@ export function contentHeight(sumHeight: number, rows: number, gap: number, fit:
 /**
  * The line cut before its `displayedIndex`-th displayed word, never leaving a proclitic at the end of the first part,
  * since it leans on the word after it. Both parts keep the line's number; every word carries its own `lineIndex` and
- * `wordIndex`, so a click on either part finds its word.
+ * `wordIndex`, so a click on either part finds its word. The line's translation goes with its end.
  */
 function cutBefore(line: LineData, displayedIndex: number): [LineData, LineData] {
 	const word = displayedWords(line)[displayedIndex];
 	let at = word ? line.words.indexOf(word) : line.words.length;
 	while (at > 1 && line.words[at - 1].isProclitic) at--;
-	const { endsStanza, ...rest } = line;
+	const { endsStanza, translation, ...rest } = line;
 	return [{ ...rest, words: line.words.slice(0, at) }, { ...line, words: line.words.slice(at) }];
 }
 
@@ -185,6 +172,13 @@ export function slicePages(input: SliceInput): { pages: SlicedPage[]; unmeasured
 		spec = fitRows(windowOf(pages.length), fit);
 	};
 
+	/** Two lines that share one translation stay on one page. Three or more may part, since a page would stand half empty for them. */
+	const movesWhole = (line: LineData, next: LineData | undefined, after: PieceMetrics, of: PieceMetrics) => {
+		if (!line.joinsNext || !next || next.joinsNext || page.length === 0 || page[page.length - 1].joinsNext) return false;
+		const [r, h] = [of.rows + after.rows, of.height + after.height];
+		const empty = fitRows(windowOf(pages.length + 1), fit);
+		return !fitsRows(r, h) && r <= empty.rows && contentHeight(h, r, empty.gap, fit) <= windowOf(pages.length + 1);
+	};
 	const queue = [...lines];
 	while (queue.length > 0) {
 		const line = queue.shift()!;
@@ -195,6 +189,11 @@ export function slicePages(input: SliceInput): { pages: SlicedPage[]; unmeasured
 			m = estimateMetrics(line, fit);
 		}
 		const per = m.height / m.rows;
+		if (movesWhole(line, queue[0], queue[0] ? (metricsOf(pieceKey(queue[0])) ?? estimateMetrics(queue[0], fit)) : m, m)) {
+			turn();
+			queue.unshift(line);
+			continue;
+		}
 
 		if (fitsRows(m.rows, m.height)) {
 			page.push(line);

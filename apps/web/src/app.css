@@ -32,6 +32,7 @@
 	--font-ipa-label: 'IPA Vowel Sans', 'Source Sans 3', sans-serif; /* one vowel among words: on the chart, on a capture card */
 	--font-notation: 'Finale Maestro', serif; /* a note or an accidental inside a line of words; `NOTATION_FACE` in notation-fonts.ts is the same face for a drawing */
 
+	--stack-step: 1.1875rem;      /* 19: baseline to baseline in a word stack, the same for all four rows (Dann, 2026-12-28) */
 	/* ── The type scale (Dann, 2026-12-03 20:28 to 20:49; docs/sessions/design-system-ilya_r1_2026-12-03.md) ──
 	   Minor Third, ratio 1.2, base 16, six steps: whole pixels at a 16 px root, carried in rem so that a reader's own
 	   font size still works. Nothing is set below 11 px. A size that is none of these is forced by a measurement, and
@@ -70,6 +71,7 @@
 	--sage-wash: #ECF0EA;
 	--sage-jewel: #45693C;
 	--sage-ink: #365E2D;
+	--sage-deep: #1F3A24;         /* the translation row: a sentence, darker than the meanings over it */
 	--lavender: #9F85BC;
 	--lavender-desk: #E2DAEB;
 	--lavender-head: #D4C8E1;

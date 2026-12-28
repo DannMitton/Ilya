@@ -1,0 +1,56 @@
+/**
+ * One layout for a line of verse, wherever TEXT draws it (`stack-layout.ts`). The browser half, with real heights, is
+ * `e2e/stack-layout.test.ts`.
+ */
+import { readFileSync } from 'node:fs';
+import { render } from 'svelte/server';
+import { describe, expect, it } from 'vitest';
+import VerseLine from './components/Paper/VerseLine.svelte';
+import { withoutComments } from './source-files.support';
+import { ROW_GAP, ROW_HEIGHT, STACK_STEP } from './stack-layout';
+import type { NotationPreferences } from '@ilya/phonology';
+import type { WordStackData } from './types';
+
+const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+const words = ['Слова', 'и', 'строки'].map((w, i) => ({ cyrillic: w, cleanWord: w, ipaDisplay: w, gloss: 'word', lineIndex: 0, wordIndex: i })) as unknown as WordStackData[];
+const draw = (props: { translation?: string; showTranslations?: boolean }) => render(VerseLine, { props: { words, notationPrefs: {} as NotationPreferences, ...props } }).body.replace(/<!--.*?-->/g, '');
+const row = (html: string) => html.match(/<p class="translation-row[^>]*>[^<]*<\/p>/)?.[0];
+
+describe('the numbers have one home', () => {
+	it('the stylesheet’s step is the module’s', () => {
+		expect(read('../app.css')).toContain(`--stack-step: ${STACK_STEP / 16}rem;`);
+		expect(ROW_HEIGHT).toBe(3 * STACK_STEP);
+	});
+
+	it('the sheet, the probe, and the reading view draw a line through VerseLine, and none sets a gap of its own', () => {
+		for (const file of ['Paper/VerseSheet', 'Paper/TextFitProbe', 'ReadingAid']) {
+			const source = withoutComments(read(`./components/${file}.svelte`));
+			expect(source, file).toContain('<VerseLine');
+			expect(source, file).toContain('$lib/stack-layout');
+			expect(source, file).not.toContain('<TranslationRow');
+			expect(source.match(/--row-gap:\s*[^;]*/g), file).toEqual([file === 'Paper/VerseSheet' ? '--row-gap: {rowGap}px' : file === 'ReadingAid' ? '--row-gap: {ROW_GAP}px' : '--row-gap: 0px']);
+		}
+		expect(ROW_GAP).toBe(17);
+	});
+});
+
+describe('the translation, after Castel (Dann, 2026-12-28)', () => {
+	it('stands in parentheses after the words', () => {
+		const html = draw({ translation: 'its words and lines' });
+		expect(row(html)).toContain('>(its words and lines)</p>');
+		expect(html.indexOf('translation-row')).toBeGreaterThan(html.lastIndexOf('gloss-row'));
+	});
+
+	it('a line with none has no fourth row, blank or not', () => {
+		expect(row(draw({}))).toBeUndefined();
+		expect(row(draw({ translation: '' }))).toBeUndefined();
+	});
+
+	it('switched off, it is the same markup and only hidden, so it keeps its space', () => {
+		const on = draw({ translation: 'its words and lines' });
+		const off = draw({ translation: 'its words and lines', showTranslations: false });
+		expect(row(off)).toMatch(/class="translation-row[^"]* off"/);
+		expect(off.replace(' off"', '"')).toBe(on);
+		expect(read('./components/Paper/TranslationRow.svelte')).toMatch(/\.off \{\s*visibility: hidden;\s*\}/);
+	});
+});
