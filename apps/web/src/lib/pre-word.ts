@@ -8,7 +8,7 @@ import {
   type BilingualGloss,
 } from '@ilya/dictionary';
 import { withContextYo } from './context-reading';
-import { compoundFields, compoundParts, twoYo, type CompoundPart } from './hyphen-compound';
+import { compoundFields, compoundParts, saidTwice, twoYo, vowelsIn, type CompoundPart } from './hyphen-compound';
 import { compoundGloss } from './hyphen-pairs';
 import { adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 import { colourHead, printedStress, restoredCompound, settleStress, withPrintedStress } from './settled-stress';
@@ -181,7 +181,7 @@ export function buildPreTranscribeWord(token: string, suppressYoRestore: boolean
   // that any of those rules gives a stress is a word Ilya knows, so it is adopted too. An accent or a ё alone is no proof: either stresses a
   // word nobody knows.
   const modern = modernisePreReform(token);
-  if (modern === null || (asPrinted.stress >= 0 && modernisePreReform(asPrinted.cleanWord) === null)) return asPrinted;
+  if (modern === null || (asPrinted.stress >= 0 && modernisePreReform(asPrinted.cleanWord) === null && !saidTwice(modern))) return asPrinted; // «давнымъ-давно»
   const read = buildAsSpelled(modern, suppressYoRestore, prev);
   const bare = read.printedAccent ? buildAsSpelled(withoutAcute(mendWord(modern)), suppressYoRestore, prev) : read;
   if (!bare.compound && (bare.stress < 0 || (/ё/iu.test(modern) && !bare.lemma))) return asPrinted;
@@ -193,15 +193,21 @@ function buildAsSpelled(token: string, suppressYoRestore: boolean, prev?: string
   const rawWord = mendWord(token); // «зáмок» with a Latin á, «за´мок», «замОк»
   const spelled = withoutAcute(rawWord);
   const typed = resolveTypedHyphens(spelled, knownForm, toClean);
+  // «белым-бело»: the first half is stressed on its ending, where the second is stressed at the end (`saidTwice`).
+  const pieces = spelled.split(/[-‐‑]/u);
+  const end = saidTwice(spelled) === 'full' ? buildResolvedWord(pieces[1], true) : null;
+  const full = end !== null && end.stress === vowelsIn(end.cleanWord) - 1;
+  if (full) suppressYoRestore = true; // черны́м-черно́, with no ё
   const word = buildResolvedWord(typed.spelling, suppressYoRestore || printedStress(rawWord) >= 0, prev); // «е́» is not a ё
   const withYo = (word.stress < 0 || colourHead(rawWord)) && !suppressYoRestore ? restoredCompound(rawWord, (p) => buildResolvedWord(p)) : null;
   if (withYo) return buildRestoredVse(withYo, { ...word, cyrillic: rawWord }); // «темно-зеленые» reads тёмно-зелёные
   const breaks = carryBreaks(typed.breaks, toClean(typed.spelling), word.cleanWord);
   const part = (p: string) => {
+    if (full && p === pieces[0]) return { letters: toClean(p), stress: vowelsIn(p) - 1 };
     const w = buildResolvedWord(p, suppressYoRestore);
     return { letters: w.cleanWord, stress: GraysonEngine.proclitics.has(w.cleanWord.toLowerCase()) ? -1 : w.stress };
   };
-  const compound = word.stress >= 0 && typed.found && !twoYo(word.cleanWord) ? null : compoundParts(spelled, word.cleanWord, part, toClean); // «баю-баю», «он-то»
+  const compound = word.stress >= 0 && typed.found && !twoYo(word.cleanWord) && !full && !(word.pos === 'adv' && saidTwice(spelled)) ? null : compoundParts(spelled, word.cleanWord, part, toClean); // «баю-баю», «он-то»
   return {
     ...word,
     ...(compound && { ...compoundFields(compound), gloss: (word.gloss || compoundGloss(rawWord, (w) => readSpelling(w).lookup)) as string }), ...withPrintedStress(rawWord, word), // «поу́тру»

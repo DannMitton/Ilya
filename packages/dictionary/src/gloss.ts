@@ -527,6 +527,15 @@ export function formatGlossWithSource(
   return lemma && (describesName(shown.text) || (!shown.text && describesName(english))) && isName(word, lemma) ? { text: nameInLatinLetters(lemma, language), machine: false } : shown;
 }
 
+/**
+ * Whose reviewed meaning a word prints: its own, or, where it has none and Ilya reads it by another form («божия» by «божья»), that form's.
+ * Without this «божия» printed the dictionary's « maladie », though the reviewed meaning of «божья» is « de Dieu, divin ».
+ */
+export function reviewedForm(word: string, readAs: string | null | undefined): string {
+  const has = (w: string) => CURATED_GLOSSES.has(w.toLowerCase()) || CURATED_FORM_GLOSSES.has(w.toLowerCase());
+  return readAs && !has(word) && has(readAs) ? readAs : word;
+}
+
 /** Does the dictionary list this word, or its headword, as a name? «столик», "a diminutive of", is not one. */
 function isName(...words: (string | null | undefined)[]): boolean {
   return words.some((w) => w && [entryOf(w.toLowerCase()) ?? []].flat().some((e) => (e.p ?? e.pos) === 'name'));
