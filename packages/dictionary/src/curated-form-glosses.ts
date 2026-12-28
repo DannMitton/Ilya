@@ -126,6 +126,7 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map<string,
   ['ничьим', { en: 'nobody’s', fr: 'de personne' }],  // EN stray bracket; FR: draw
   ['носились', { en: 'to whirl, to dash', fr: 'tournoyer' }],  // Truncated; poems mean whirled around ballroom
   ['носятся', { en: 'to rush about', fr: 'se ruer' }],  // EN repeated word
+  ['нужно', { en: 'necessary, needed', fr: 'il faut' }],  // FR was cut to « nécessairement, il »; RULED by Dann 2026-12-28 06:53 UTC
   ['облит', { en: 'bathed', fr: 'baigné' }],  // Participle: bathed in dawn, not to pour
   ['обрушенных', { en: 'collapsed', fr: 'écroulé' }],  // Verb gloss; participle means collapsed
   ['одиночку', { en: 'alone', fr: 'seul' }],  // Idiom в одиночку means alone

@@ -211,7 +211,7 @@ test.describe('bilingual interface', () => {
 		await expect(squircle.locator('p')).toHaveText(
 			[
 				'Le TEXTE transcrit en API, syllabe par syllabe, les mots que vous lui donnez.',
-				'Ajoutez le texte chanté de votre partition comme PAROLES, ou son poème source comme POÈME, dans ENTRÉE pour commencer.',
+				'Pour commencer, ajoutez dans ENTRÉE les paroles de votre partition (PAROLES) ou le poème d’origine (POÈME).',
 			],
 			{ timeout: 5_000 },
 		);

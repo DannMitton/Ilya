@@ -15,7 +15,7 @@ describe('ratified Insights lines (row 78a)', () => {
 	});
 	it('the frame line, French (21:27; the clause « du travail technique aux options de transposition » dropped 2026-10-12 20:55, row 90)', () => {
 		expect(t('insights.r2.frame', 'fr')).toBe(
-			'Les conseils d’Ilya sont tirés de la rencontre entre votre voix, telle que vous la calibrez et la décrivez, et les exigences de la musique que vous étudiez. Des citations relient les constats d’Ilya à des passages précis de la littérature en pédagogie du chant. Comme un logiciel ne peut pas percevoir votre chant réel, discutez des suggestions d’Ilya avec votre professeure ou professeur de chant.',
+			'Les conseils d’Ilya sont tirés de la rencontre entre votre voix, telle que vous la captez et la décrivez, et les exigences de la musique que vous étudiez. Des citations relient les constats d’Ilya à des passages précis de la littérature en pédagogie du chant. Comme un logiciel ne peut pas vous entendre chanter, discutez des suggestions d’Ilya avec votre professeure ou professeur de chant.',
 		);
 	});
 	it('the teacher lines A (21:32) and C (21:34)', () => {
@@ -80,7 +80,7 @@ describe('ratified Guide lines (rows 90 and 94)', () => {
 	});
 	it('row 94, French: the teacher paragraph sits directly after paragraph A', () => {
 		const para =
-			'<p>Les conseils d’<em>Ilya</em> rassemblent ce qu’un large éventail de la littérature établie en pédagogie du chant dit des conditions qu’il relève dans une pièce et dans votre voix. Sans professeure ou professeur de chant dans la conversation, ces conseils peuvent vous induire en erreur, ou ne pas convenir à votre voix. Discutez de tout ce qu’<em>Ilya</em> propose sur la technique avec votre professeure ou professeur de chant. <em>Ilya</em> est conçu pour travailler en partenariat avec l’oreille avertie d’une professeure ou d’un professeur.</p>';
+			'<p>Les conseils d’<em>Ilya</em> rassemblent ce qu’un large éventail de la littérature établie en pédagogie du chant dit des conditions qu’il relève dans une pièce et dans votre voix. Sans le regard d’une professeure ou d’un professeur de chant, ces conseils peuvent vous induire en erreur, ou ne pas convenir à votre voix. Discutez de tout ce qu’<em>Ilya</em> propose sur la technique avec votre professeure ou professeur de chant. <em>Ilya</em> est conçu pour travailler en partenariat avec l’oreille avertie d’une professeure ou d’un professeur.</p>';
 		expect(fr).toContain(para);
 		const at = fr.indexOf('des défis précis à aborder avec votre professeure ou professeur.</p>');
 		expect(at).toBeGreaterThan(0);
@@ -130,7 +130,7 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 		],
 		'intake.poemReplace.replace': ['Replace the poem', 'Remplacer le poème'],
 		'intake.poemReplace.keep': ['Keep the poem', 'Conserver le poème'],
-		'intake.placeholder': ['Paste, type, or drop the published poem here.', 'Collez, saisissez ou déposez le poème publié ici.'],
+		'intake.placeholder': ['Paste, type, or drop the published poem here.', 'Collez, saisissez ou déposez ici le poème publié.'],
 	};
 	for (const [key, [en, fr]] of Object.entries(LINES)) {
 		it(`${key}, both languages`, () => {
@@ -216,7 +216,7 @@ describe('ratified scan banners (step 8b)', () => {
 			'This score is Ilya’s synthesis from an image (scan or photograph). The optical recognition of musical notes and printed text is imperfect, so you should check Ilya’s reading against your original source. You may rectify any errors through the Loupe’s CORRECTIONS pane.',
 		);
 		expect(t('upload.banner.reader', 'fr')).toBe(
-			'Cette partition est la synthèse qu’Ilya a faite à partir d’une image (numérisation ou photographie). La reconnaissance optique des notes de musique et du texte imprimé est imparfaite; vérifiez donc la lecture d’Ilya sur votre source originale. Vous pouvez corriger toute erreur dans le volet CORRECTIONS de la loupe.',
+			'Ilya a transcrit cette partition à partir d’une image (numérisation ou photo). La reconnaissance optique des notes de musique et du texte imprimé est imparfaite; vérifiez donc la lecture d’Ilya sur votre source originale. Vous pouvez corriger toute erreur dans le volet CORRECTIONS de la loupe.',
 		);
 	});
 	it('upload.banner.noLyricsScan, English and French', () => {
@@ -224,7 +224,7 @@ describe('ratified scan banners (step 8b)', () => {
 			'Ilya read the notes, but not the lyrics underneath. Paste the poem into POEM, and Ilya places its words under the notes. To move a syllable, use the Loupe’s SYLLABLES controls.',
 		);
 		expect(t('upload.banner.noLyricsScan', 'fr')).toBe(
-			'Ilya a lu les notes, mais pas les paroles en dessous. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes. Pour déplacer une syllabe, utilisez les commandes SYLLABES de la loupe.',
+			'Ilya a lu les notes, mais pas les paroles en dessous. Collez le poème dans le champ POÈME, et Ilya en placera les mots sous les notes. Pour déplacer une syllabe, utilisez les commandes SYLLABES de la loupe.',
 		);
 	});
 	it('has no space before a French semicolon, and uses U+2019', () => {
@@ -326,7 +326,7 @@ describe('ratified banner for a scan read in part (brief r5 step 2)', () => {
 	});
 	it('ranges, French', () => {
 		expect(t('upload.banner.wordsPartlyRead', 'fr')).toBe(
-			'Ilya lit encore imparfaitement les paroles imprimées et n’a pas pu lire celles des mesures {bars}. Choisissez une mesure pour voir l’imprimé de votre partition et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.',
+			'Ilya lit encore imparfaitement les paroles imprimées et n’a pas pu lire celles des mesures {bars}. Choisissez une mesure pour la voir telle qu’imprimée et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.',
 		);
 	});
 	it('one bar, English', () => {
@@ -336,7 +336,7 @@ describe('ratified banner for a scan read in part (brief r5 step 2)', () => {
 	});
 	it('one bar, French', () => {
 		expect(t('upload.banner.wordsPartlyReadOne', 'fr')).toBe(
-			'Ilya lit encore imparfaitement les paroles imprimées et n’a pas pu lire celles de la mesure {bar}. Choisissez la mesure pour voir l’imprimé de votre partition et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.',
+			'Ilya lit encore imparfaitement les paroles imprimées et n’a pas pu lire celles de la mesure {bar}. Choisissez la mesure pour la voir telle qu’imprimée et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.',
 		);
 	});
 	it('writes every apostrophe as U+2019 and no em-dash', () => {
@@ -395,7 +395,7 @@ describe('row 97: the three ratified Guide passages are seated', () => {
 	});
 	it('the French colons in A and B take U+00A0 before them', () => {
 		expect(branches.fr).toContain('demandera sans doute à votre voix\u00A0: où le timbre');
-		expect(branches.fr).toContain('est sémantique\u00A0: hampe vers le bas');
+		expect(branches.fr).toContain('a un sens\u00A0: vers le bas');
 		expect(branches.fr).toContain('pour certaines voix\u00A0: <em>Ilya</em> les calcule');
 	});
 	it('the struck attribution is gone from C', () => {
@@ -459,7 +459,7 @@ describe('row 166: the six ratified placeholder strings', () => {
 	it('the broad note for a placeholder voice', () => {
 		// RATIFIED by Dann 2026-11-19 12:01 (QUEUE row 167): the closing sentence no longer says "for your voice type".
 		expect(t('analysis.broad.body.generic', 'en')).toBe('Broad analysis: to see {items} on this score, describe your range, comfortable working zone, and passaggi in VOICE. The forecast uses research-based values for the voice type you chose until you sample your seven core vowels in vocal fry, also in VOICE.');
-		expect(t('analysis.broad.body.generic', 'fr')).toBe('Analyse large\u00a0: pour voir {items} sur cette partition, décrivez votre étendue, votre zone de travail confortable et vos *passaggi* dans VOIX. La prévision repose sur des valeurs fondées sur la recherche pour le type de voix que vous avez choisi, jusqu’à ce que vous échantillonniez vos sept voyelles de base en friture vocale, également dans VOIX.');
+		expect(t('analysis.broad.body.generic', 'fr')).toBe('Analyse générale\u00a0: pour voir {items} sur cette partition, décrivez votre étendue, votre zone de travail confortable et vos *passaggi* dans VOIX. La prévision repose sur des valeurs fondées sur la recherche pour le type de voix que vous avez choisi, jusqu’à ce que vous échantillonniez vos sept voyelles de base en friture vocale, également dans VOIX.');
 	});
 });
 
@@ -510,7 +510,7 @@ describe('row 167: the Guide passage is seated whole, EN (09:42) and FR (09:52)'
 	it('the noteheads of "Reading MELODY", solid and hollow, as Dann ruled them 2026-12-25 (04:33 UTC)', () => {
 		const plain = (lang: 'en' | 'fr') => branches[lang].replace(/<\/?em>/g, '');
 		expect(plain('en')).toContain('A stemless lavender notehead marks the pitch where the vowel set beneath it turns. A solid notehead means you recorded a vowel sample, while a hollow one shows a placeholder. To fill in the hollow noteheads, record your seven core vowels in VOICE, and Ilya will update MELODY automatically. The other three vowels can be tricky for some singers, so Ilya calculates them from their neighbours. Nevertheless, Ilya happily accepts confident samples of all ten vowels.');
-		expect(plain('fr')).toContain('Une tête de note lavande sans hampe marque la hauteur où bascule la voyelle placée sous elle. Une tête pleine signifie que vous avez capté un échantillon de la voyelle, tandis qu’une tête creuse montre une valeur par défaut. Pour remplir les têtes creuses, captez vos sept voyelles de base dans VOIX, et Ilya mettra le CHANT à jour automatiquement. Les trois autres voyelles peuvent être délicates pour certaines voix\u00a0: Ilya les calcule donc à partir de leurs voisines. Il accepte néanmoins volontiers des échantillons assurés des dix voyelles.');
+		expect(plain('fr')).toContain('Une tête de note lavande sans hampe marque la hauteur où change le timbre de la voyelle placée sous elle. Une tête pleine signifie que vous avez capté un échantillon de la voyelle, tandis qu’une tête creuse montre une valeur par défaut. Pour remplir les têtes creuses, captez vos sept voyelles de base dans VOIX, et Ilya mettra le CHANT à jour automatiquement. Les trois autres voyelles peuvent être délicates pour certaines voix\u00a0: Ilya les calcule donc à partir de leurs voisines. Si elles vous sont familières, captez-les aussi\u00a0: Ilya utilisera vos dix voyelles.');
 	});
 	it('carries its anchor in both languages, and the id is the one the link will point at', () => {
 		expect(branches.en).toContain('id="guide-markup-stand-ins"');
@@ -697,7 +697,7 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 	   the one French term for the length mark, the ⟨щ⟩ toggle's option included (i18n cosmetic.*.right, notation.geminates.desc). */
 	it('LEARN, French: the geminate paragraph, lane 161', () => {
 		expect(learn.fr).toContain(
-			'<p><strong>Le basculeur de géminées.</strong> Grayson tient les deux notations des consonnes géminées (symboles doublés <code>[tt]</code> ou marque de durée <code>[tː]</code>) pour interchangeables (Grayson 2012, p. 226). <em>Ilya</em> écrit par défaut des symboles doublés, mais vous pouvez passer à tout moment à la marque de durée grâce au basculeur de géminées (sous API dans LES COMMANDES). Le basculeur de géminées s’applique à toutes les consonnes longues du texte, groupes fusionnés compris&#160;: бесшумно <code>[bʲɪ ˈʃʃum nʌ]</code> ou <code>[bʲɪ ˈʃːum nʌ]</code>. Il règle aussi le basculeur du ⟨щ⟩ placé juste en dessous, de Notation chtcha <code>[ʃʲʃʲ]</code> à Marque de durée <code>[ʃʲː]</code>, et inversement. Une affriquée longue double sa moitié longue, comme Grayson la marque&#160;: младший <code>[tʃʃ]</code> ou <code>[tʃː]</code>, отца <code>[tts]</code> ou <code>[tːs]</code> (Grayson 2012, pp. 237–238). <em>Ilya</em> garde la consonne longue entière au début de la syllabe suivante, comme Grayson l’imprime (Grayson 2012, p. 227). Si vous glissez une moitié de la géminée vers la syllabe précédente sur la fiche du mot, les deux notations écrivent deux symboles, car une marque de durée n’appartient qu’à une seule syllabe. Ce qui se chante reste exactement le même. Savoir si une double graphie se chante longue relève de l’oreille d’une ou d’un coach de langue maternelle russe.</p>',
+			'<p><strong>Le basculeur de géminées.</strong> Grayson tient les deux notations des consonnes géminées (symboles doublés <code>[tt]</code> ou marque de durée <code>[tː]</code>) pour interchangeables (Grayson 2012, p. 226). <em>Ilya</em> écrit par défaut des symboles doublés, mais vous pouvez passer à tout moment à la marque de durée grâce au basculeur de géminées (sous API dans LES COMMANDES). Le basculeur de géminées s’applique à toutes les consonnes longues du texte, groupes fusionnés compris&#160;: бесшумно <code>[bʲɪ ˈʃʃum nʌ]</code> ou <code>[bʲɪ ˈʃːum nʌ]</code>. Il règle aussi le basculeur du ⟨щ⟩ placé juste en dessous, de Notation chtcha <code>[ʃʲʃʲ]</code> à Marque de durée <code>[ʃʲː]</code>, et inversement. Dans une affriquée longue, une seule moitié s’allonge, comme chez Grayson&#160;: младший <code>[tʃʃ]</code> ou <code>[tʃː]</code>, отца <code>[tts]</code> ou <code>[tːs]</code> (Grayson 2012, pp. 237–238). <em>Ilya</em> garde la consonne longue entière au début de la syllabe suivante, comme Grayson l’imprime (Grayson 2012, p. 227). Si vous glissez une moitié de la géminée vers la syllabe précédente sur la fiche du mot, les deux notations écrivent deux symboles, car une marque de durée n’appartient qu’à une seule syllabe. Ce qui se chante reste exactement le même. Savoir si une double graphie se chante longue relève de l’oreille d’une ou d’un coach de langue maternelle russe.</p>',
 		);
 		expect(learn.fr).not.toMatch(/[Mm]arqueurs? de durée/);
 	});

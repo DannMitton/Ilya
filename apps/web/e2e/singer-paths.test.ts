@@ -98,7 +98,7 @@ test.describe('bilingual Markup and Insights', () => {
 		await expect(empty).toHaveText(['MELODY marks your own resonances as it draws your score.', 'Set up your voice in VOICE, and add a score in INPUT, to begin.']);
 
 		await page.locator('.lang-pill').click();
-		await expect(empty).toHaveText(['Le CHANT trace votre partition en y marquant vos propres résonances.', 'Établissez votre voix dans VOIX et ajoutez une partition dans ENTRÉE pour commencer.']);
+		await expect(empty).toHaveText(['Le CHANT trace votre partition en y marquant vos propres résonances.', 'Commencez par VOIX, puis ajoutez une partition dans ENTRÉE.']);
 	});
 
 	test('switching EN/FR updates the Insights pane\'s uncalibrated message', async ({ page }) => {

@@ -149,9 +149,9 @@ const at = (cs: NoteComment[], id: string) => cs.find((c) => c.eventId === id);
 const FR_E4 =
 	"Ce [i] sur E4 se prolonge environ 4 secondes, au-dessus de la première résonance (fR1) de votre [i]. Ici, le [i] tend de lui-même vers un timbre youhou; mais le resserrer au lieu d'ouvrir la bouche tend à l'amincir (Bozeman 2021, p. 97 et 115). Vous pourriez laisser la mâchoire descendre avec la hauteur, la pointe de la langue vers l'avant, et observer si le [i] garde sa couleur (Miller 2004, p. 163).";
 const FR_EB4 =
-	"Ce [ɛ] sur E♭4 se prolonge environ 3 secondes, juste après la hauteur où votre [ɛ] change de timbre (autour de D4). La couleur tend ici à se fermer d'elle-même; mais la garder ouverte peut la pousser vers un cri (Bozeman 2025, p. 45 et 65). Bozeman propose de garder une posture vocalique assez fermée tout au long du changement de timbre, et un peu au-delà. Observez si la couleur se ferme plus facilement (Bozeman 2021, p. 18-19).";
+	"Ce [ɛ] sur E♭4 se prolonge environ 3 secondes, juste au-dessus de la hauteur où votre [ɛ] change de timbre (autour de D4). La couleur tend ici à se fermer d'elle-même; mais la garder ouverte peut la pousser vers un cri (Bozeman 2025, p. 45 et 65). Bozeman propose de garder une posture vocalique assez fermée tout au long du changement de timbre, et un peu au-delà. Observez si la couleur se ferme plus facilement (Bozeman 2021, p. 18-19).";
 const FR_D4 =
-	"Ce [u] sur D4 se situe juste au-dessus de votre secondo passaggio et un peu en dessous de la première résonance de votre [u]. Ici, le [u] tend à s'ouvrir un peu de lui-même (Miller 1986, p. 158); mais le garder fermé tend vers un timbre youhou (Bozeman 2025, p. 94). Si cela convient à votre voix, laissez-le pencher vers [ʊ], et observez si le [u] garde sa couleur.";
+	"Ce [u] sur D4 se situe juste au-dessus de votre secondo passaggio et un peu en dessous de la première résonance de votre [u]. Ici, le [u] tend à s'ouvrir un peu de lui-même (Miller 1986, p. 158); mais, gardé fermé, il tend vers un timbre youhou (Bozeman 2025, p. 94). Si cela convient à votre voix, laissez-le pencher vers [ʊ], et observez si le [u] garde sa couleur.";
 const POINTS: (IntakePoint | undefined)[] = [1, 2, 3, 4, 5, 'not-sure', undefined];
 
 describe('the intake answers', () => {
@@ -321,13 +321,13 @@ describe('which suggestion leads (r2 §0, DESK PROPOSAL)', () => {
 			'singing the passage first entirely on [œ], then beginning each note on the briefest [œ] and moving at once to the written vowel, before returning to the text',
 		);
 		expect(t('comment.working.try.mixed.action', 'fr')).toBe(
-			'chanter d\u2019abord le passage entièrement sur [œ], puis commencer chaque note sur le plus bref [œ] en passant aussitôt à la voyelle écrite, avant de revenir au texte',
+			'chanter d\u2019abord le passage entièrement sur [œ], puis chaque note sur un [œ] très bref qui passe aussitôt à la voyelle écrite, avant de revenir au texte',
 		);
 		expect(t('comment.working.try.preface.action', 'en')).toBe(
 			'singing \u201cyou\u201d on a quick five-note descending scale, then dropping the [j] and singing only the [{vowel}], keeping the same shape of lips and face',
 		);
 		expect(t('comment.working.try.preface.action', 'fr')).toBe(
-			'chanter «\u00a0you\u00a0» sur cinq notes descendantes rapides, puis omettre le [j] et ne chanter que le [{vowel}], en gardant la même forme des lèvres et du visage',
+			'chanter «\u00a0you\u00a0» sur cinq notes descendantes rapides, puis le [{vowel}] seul, sans le [j], en gardant la même forme des lèvres et du visage',
 		);
 	});
 });

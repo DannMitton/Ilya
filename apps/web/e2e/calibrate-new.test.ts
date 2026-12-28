@@ -161,7 +161,7 @@ test.describe('the new capture screen on the stub', () => {
 		await expect.poll(visitOpen).toBe(true);
 		await page.getByRole('button', { name: /back/i }).first().click();
 		await expect.poll(visitOpen).toBe(false);
-		await page.getByRole('button', { name: /^record a vowel again$/i }).click();
+		await page.getByRole('button', { name: /^record your vowel again$/i }).click();
 		await expect(page.locator('.capture')).toBeVisible();
 		await expect.poll(visitOpen).toBe(true);
 		await page.getByRole('button', { name: 'See your vowel space' }).click();

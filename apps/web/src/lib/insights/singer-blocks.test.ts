@@ -199,7 +199,7 @@ describe('the round 2 page, block by block', () => {
 		const keys: KeyWords = { kind: 'noWorkable', lines: [], note: t('insights.key.noWorkable', 'en'), reveal: null };
 		const out = singerBlocks(inputs(high, { held, keys }), String);
 		const c = out[1].block as Extract<Block, { kind: 'conclusion' }>;
-		expect(c.paragraph).toContain('In this key, 100 percent of the singing lies above your primo passaggio, A3, and bar 1 holds an E4 [i] for about 4 seconds, above your secondo passaggio, D4.');
+		expect(c.paragraph).toContain('In this key, 100 percent of the singing lies at or above your primo passaggio, A3, and bar 1 holds an E4 [i] for about 4 seconds, above your secondo passaggio, D4.');
 		expect(c.paragraph).toContain(t('insights.r2.unlikely.together', 'en'));
 		expect(c.forward).toEqual({ lines: [], note: t('insights.key.noWorkable', 'en'), teacher: t('insights.r2.teacherA', 'en') });
 	});

@@ -45,7 +45,7 @@ const EN: Record<string, string> = {
 };
 
 const FR: Record<string, string> = {
-  "agent-vowel": "⟨{char}⟩ se palatalise en [{ipa}] devant ⟨{trigger}⟩, une lettre voyelle palatalisatrice.",
+  "agent-vowel": "⟨{char}⟩ se palatalise en [{ipa}] devant ⟨{trigger}⟩, une lettre vocalique palatalisante.",
   "agent-soft-sign": "⟨{char}⟩ se palatalise en [{ipa}] devant le signe mou ⟨ь⟩.",
   "regressive-dental": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: une consonne dentale comme [{base_ipa}] est palatalisée par toute consonne palatalisée qui la suit.",
   "regressive-dental-dp-differs": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: une consonne dentale comme [{base_ipa}] est palatalisée par toute consonne palatalisée qui la suit. La diction lyrique, celle du chant, conserve ici l’ancienne norme moscovite, alors que dans le russe parlé d’aujourd’hui la dentale reste dure, et c’est le groupe sur lequel les sources divergent le plus.",

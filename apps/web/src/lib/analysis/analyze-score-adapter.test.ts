@@ -454,7 +454,7 @@ describe('derived vowels reach the forecast (N.109)', () => {
 describe('composeBroadNote (§B.5 print legend; C12, C12b RATIFIED 2026-12-16)', () => {
 	const full = { formants: true, range: true, tessitura: true, passaggio: true };
 	const EN = (items: string) => `Broad analysis: to see ${items} on this score, describe your range, comfortable working zone, and passaggi in VOICE. The forecast already reflects your own resonances.`;
-	const FR = (items: string) => `Analyse large : pour voir ${items} sur cette partition, décrivez votre étendue, votre zone de travail confortable et vos *passaggi* dans VOIX. La prévision reflète déjà vos propres résonances.`;
+	const FR = (items: string) => `Analyse générale : pour voir ${items} sur cette partition, décrivez votre étendue, votre zone de travail confortable et vos *passaggi* dans VOIX. La prévision reflète déjà vos propres résonances.`;
 
 	it('returns empty string when nothing is broad', () => {
 		expect(composeBroadNote(full, 'en')).toBe('');
@@ -470,7 +470,7 @@ describe('composeBroadNote (§B.5 print legend; C12, C12b RATIFIED 2026-12-16)',
 	it('a voice-type view: the note says the forecast uses research-based values, and never "measured" or "your own resonances"', () => {
 		const c = { formants: true, range: false, tessitura: true, passaggio: false };
 		expect(composeBroadNote(c, 'en', true)).toBe('Broad analysis: to see range guidance and passaggio marks on this score, describe your range, comfortable working zone, and passaggi in VOICE. The forecast uses research-based values for the voice type you chose until you sample your seven core vowels in vocal fry, also in VOICE.');
-		expect(composeBroadNote(c, 'fr', true)).toMatch(/^Analyse large : pour voir les repères d’étendue et les repères de \*passaggio\* sur cette partition, .* La prévision repose sur des valeurs fondées sur la recherche/);
+		expect(composeBroadNote(c, 'fr', true)).toMatch(/^Analyse générale : pour voir les repères d’étendue et les repères de \*passaggio\* sur cette partition, .* La prévision repose sur des valeurs fondées sur la recherche/);
 		for (const lang of ['en', 'fr'] as const) expect(composeBroadNote(c, lang, true)).not.toMatch(/measured|mesur|your own resonances|vos propres résonances/);
 		expect(composeBroadNote(full, 'en', true)).toBe('');
 	});

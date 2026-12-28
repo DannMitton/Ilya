@@ -174,6 +174,8 @@ export const LEMMA_GLOSSES = {
  */
 export const SIBLING_FRENCH = {
   вина: { s: 1, l: 'вина', f: 'culpabilité, faute' },
+  // RULED by Dann 2026-12-28 06:53 UTC: « il faut » under надо, нужно, and до́лжно. This is до́лжно ("it is necessary"), not должно́, "owed".
+  должно: { s: 0, l: 'должно', f: 'il faut' },
 };
 
 /** The words added in lane 181: their full French is the reviewed short, never the spelling's row. */
