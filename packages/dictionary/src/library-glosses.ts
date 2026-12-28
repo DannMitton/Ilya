@@ -499,7 +499,9 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['пропалить', { en: 'to burn through', fr: 'trouer en brûlant', t: 1 }],
   ['по-твоему', { en: 'in your opinion', fr: 'à ton avis', t: 1 }],
   // The page had room only for the sense's first words: "to be terrified/horrified", "to flutter out or up".
-  ['ужаснуться', { en: 'to be horrified', fr: 'effrayer' }],
+  // FR: « effrayer » is to frighten someone else. The French Wiktionnaire gives ужасать under « épouvanter »; these are its reflexives.
+  ['ужаснуться', { en: 'to be horrified', fr: 's’épouvanter' }],
+  ['ужасаться', { en: 'to be horrified', fr: 's’épouvanter' }],
   ['тревожиться', { en: 'to be anxious', fr: 's’inquiéter', t: 1 }],
   ['вспорхнуть', { en: 'to flutter up', fr: 's’envoler' }],
 ]);

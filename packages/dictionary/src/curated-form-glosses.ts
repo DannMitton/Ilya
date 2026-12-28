@@ -307,4 +307,6 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map<string,
   ['затею', { en: 'to start up', fr: 'entreprendre' }],  // The verb затеять; the page took it for the noun затея, whose own meaning stands
   ['взбейка', { en: 'to fluff up', fr: 'secouer, tapoter' }],  // A pillow or a bed; FR: whipping cream
   ['стенанья', { en: 'groaning, moaning', fr: 'gémissement' }],  // FR: a participle
+  ['ужаснуться', { en: 'to be horrified', fr: 's’épouvanter' }],  // Filed under ужаснуть, to horrify someone; its other forms are in LIBRARY_GLOSSES
+  ['ужасаться', { en: 'to be horrified', fr: 's’épouvanter' }],
 ]);
