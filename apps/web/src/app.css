@@ -33,6 +33,7 @@
 	--font-notation: 'Finale Maestro', serif; /* a note or an accidental inside a line of words; `NOTATION_FACE` in notation-fonts.ts is the same face for a drawing */
 
 	--stack-step: 1.1875rem;      /* 19: baseline to baseline in a word stack, the same for all four rows (Dann, 2026-12-28) */
+	--stack-type: var(--text-3);  /* 16: the one size of a word stack; the reading view sets its own (`stack-layout.ts`) */
 	/* ── The type scale (Dann, 2026-12-03 20:28 to 20:49; docs/sessions/design-system-ilya_r1_2026-12-03.md) ──
 	   Minor Third, ratio 1.2, base 16, six steps: whole pixels at a 16 px root, carried in rem so that a reader's own
 	   font size still works. Nothing is set below 11 px. A size that is none of these is forced by a measurement, and

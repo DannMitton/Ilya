@@ -240,7 +240,7 @@
 		top: 1px;
 		order: 1;
 		font-family: var(--font-sans);
-		font-size: var(--text-3);
+		font-size: var(--stack-type); /* type: one size for the whole stack, `stack-layout.ts` */
 		color: var(--ink-secondary);
 		white-space: nowrap;
 	}
@@ -248,7 +248,7 @@
 	.cyrillic-row {
 		order: 2;
 		font-family: var(--font-serif);
-		font-size: var(--text-3);
+		font-size: var(--stack-type); /* type: one size for the whole stack, `stack-layout.ts` */
 		font-weight: 600;
 		color: var(--ink-primary);
 		white-space: nowrap;
@@ -266,7 +266,7 @@
 	.gloss-row {
 		order: 3;
 		font-family: var(--font-serif);
-		font-size: var(--text-3);
+		font-size: var(--stack-type); /* type: one size for the whole stack, `stack-layout.ts` */
 		font-style: italic;
 		color: var(--sage-ink);
 		white-space: nowrap;

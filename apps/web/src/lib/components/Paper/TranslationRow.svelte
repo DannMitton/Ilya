@@ -26,7 +26,7 @@
 		margin: 0;
 		padding-left: 4px;
 		font-family: var(--font-serif);
-		font-size: var(--text-3);
+		font-size: var(--stack-type); /* type: one size for the whole stack, `stack-layout.ts` */
 		line-height: var(--stack-step);
 		color: var(--sage-deep);
 	}

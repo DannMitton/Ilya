@@ -7,7 +7,7 @@ import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import VerseLine from './components/Paper/VerseLine.svelte';
 import { withoutComments } from './source-files.support';
-import { ROW_GAP, ROW_HEIGHT, STACK_STEP } from './stack-layout';
+import { READING_STACK, READING_TYPE, ROW_GAP, ROW_HEIGHT, STACK_STEP, STACK_TYPE } from './stack-layout';
 import type { NotationPreferences } from '@ilya/phonology';
 import type { WordStackData } from './types';
 
@@ -20,6 +20,14 @@ describe('the numbers have one home', () => {
 	it('the stylesheet’s step is the module’s', () => {
 		expect(read('../app.css')).toContain(`--stack-step: ${STACK_STEP / 16}rem;`);
 		expect(ROW_HEIGHT).toBe(3 * STACK_STEP);
+	});
+
+	it('the page’s size is the scale’s reading size, and the reading view sets its size and step together', () => {
+		expect(read('../app.css')).toContain('--stack-type: var(--text-3);');
+		expect(read('../app.css')).toContain(`--text-3: ${STACK_TYPE / 16}rem;`);
+		expect(READING_TYPE).toBe(14);
+		expect(READING_STACK).toBe('--stack-type: 0.875rem; --stack-step: 1.0625rem');
+		expect(read('./components/ReadingAid.svelte')).toContain('{READING_STACK}');
 	});
 
 	it('the sheet, the probe, and the reading view draw a line through VerseLine, and none sets a gap of its own', () => {

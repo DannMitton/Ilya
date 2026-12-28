@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ROW_GAP } from '$lib/stack-layout';
+	import { READING_STACK, ROW_GAP } from '$lib/stack-layout';
 	import { fillSlots } from '$lib/phrasing';
 	import type { ResolvedGloss } from '$lib/text/gloss-edit';
 	/**
@@ -83,7 +83,7 @@
 	<p class="aid-label">{t('aid.label', language)}</p>
 	{#if legendItems.length > 0}<div class="aid-legend"><LegendItems items={legendItems} /></div>{/if}
 
-	<div class="aid-scroll" style="--row-gap: {ROW_GAP}px;">
+	<div class="aid-scroll" style="--row-gap: {ROW_GAP}px; {READING_STACK};">
 		{#each verses as verse, verseIndex}
 			{#each verse as line (line.lineNumber)}
 				<div class="aid-line">

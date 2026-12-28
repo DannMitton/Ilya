@@ -12,6 +12,19 @@
 /** From one baseline to the next (px at a 16 px root). `--stack-step` in `app.css` is this in rem; `stack-layout.test.ts` holds the two together. */
 export const STACK_STEP = 19;
 
+/** The one size of type in a stack on the page (px). `--stack-type` in `app.css` is `--text-3`, which is this. */
+export const STACK_TYPE = 16;
+
+/**
+ * The one size of type in a stack in the reading view (px), which a phone opens TEXT in. Smaller than the page's, so more of a
+ * line of verse stays on one row of a narrow screen. Claude's choice, 2026-12-28, not ruled by Dann: change this number and the
+ * steps follow.
+ */
+export const READING_TYPE = 14;
+
+/** The reading view's stack, in the page's proportions and in rem, so a reader's own font size still works. */
+export const READING_STACK = `--stack-type: ${READING_TYPE / 16}rem; --stack-step: ${Math.round((READING_TYPE * STACK_STEP) / STACK_TYPE) / 16}rem`;
+
 /** A line of verse without a translation: the IPA, the Russian, and the meaning (px). A wrapped line and a translation grow beyond it. */
 export const ROW_HEIGHT = 3 * STACK_STEP;
 
