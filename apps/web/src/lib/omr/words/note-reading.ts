@@ -8,8 +8,8 @@ import type { ExtenderArm, ExtenderCounts } from './underlay-extender';
 import { freeNoteXs } from './underlay-counts';
 import { isContinuation, type NotePlace } from './underlay-seat';
 
-/** The notes read by ties and extender marks only, which is how every reader read them before a slur was observed. */
-export const withoutSlurs = (notes: readonly NotePlace[]): NotePlace[] => notes.map((n) => (n.inSlur ? { ...n, inSlur: false } : n));
+/** The notes read by ties and extender marks only, which is how every reader read them before a slur was observed. The slur stays as `afterSlurStart`, which weighs and never forbids. */
+export const withoutSlurs = (notes: readonly NotePlace[]): NotePlace[] => notes.map((n) => (n.inSlur ? { ...n, inSlur: false, afterSlurStart: true } : n));
 
 /** How many of the notes take a syllable. */
 export const singing = (notes: readonly NotePlace[]): number => notes.filter((n) => !isContinuation(n)).length;
