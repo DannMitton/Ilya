@@ -40,7 +40,7 @@
  *    Score words against THIS module's own pipeline words: walked in
  *    parallel and matched on their cleaned Cyrillic. One divergence class
  *    is handled, the pipeline's hyphenated-particle expansion ("велит-ли"
- *    becomes two tokens), matched by joining two pipeline words. A mismatch
+ *    becomes two tokens), matched by joining up to four pipeline words. A mismatch
  *    latches this walk off, because its index is meaningless afterwards.
  *
  *    Score words against the SINGER'S transcribed words (N.10, Dann's
