@@ -59,6 +59,10 @@ describe('what the reader got wrong', () => {
 	it('mends a letter in a longer word', () => {
 		expect(read('A meno mosso')).toEqual(['steady: meno mosso']);
 		expect(read('a a tempo')).toEqual(['back: a tempo']);
+		// « Ritornando » is two letters from « ritardando », and says the opposite.
+		expect(read('Ritornando al tempo primo')).toEqual(['back: Ritornando al tempo primo']);
+		expect(read('À im. e poco riten.')).toEqual(['turn: poco riten.']);
+		expect(read('Tempo I. i')).toEqual(['back: Tempo I']);
 		expect(read('Moderalo')).toEqual(['steady: Moderato']);
 		expect(read('Meno messo e tranquillo')).toEqual(['steady: Meno mosso e tranquillo']);
 	});
@@ -102,6 +106,6 @@ describe('the tempo station', () => {
 	/* These are written into the score as printed, and the station takes no speed from them. A word that leaves this list has gained one. */
 	it('names the steady words it takes no speed from', () => {
 		const silent = headWords().filter((w) => station(w).gradualCues.length === 0 && station(w).provenance !== 'inferred');
-		expect(silent.join(' ')).toBe('vivo prestamente tranquillo sostenuto largamente comodo commodo mosso tempo minuetto valse valzer marcia ruhig rasch zeitmaß frisch feierlich довольно неторопливо');
+		expect(silent.join(' ')).toBe('vivo prestamente tranquillo sostenuto largamente comodo commodo comodamente commodamente quieto quietissimo mosso tempo minuetto valse valzer marcia ruhig rasch zeitmaß frisch feierlich довольно неторопливо');
 	});
 });

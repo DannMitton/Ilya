@@ -23,7 +23,7 @@ const LIST: [WordKind, string][] = [
 	['free', 'recit. recitativo capriccio piacere libitum libertà rubato colla parte suivez lib.'],
 	[
 		'with',
-		'poco più molto assai meno non troppo tropo tanto con moto brio un ma e ed quasi a al in i primo l 1 di del sempre cantabile mesto lamentoso senza espressione espressivo cresc. crescendo doppio come prima istesso listesso fuoco spirito grazioso anima passione dolore ad etwas sehr nicht zu und im très peu une la voix pas trop assez subito semplice giusto pesante dolce amoroso pastorale scherzando risoluto energico',
+		'poco più molto assai meno non troppo tropo tanto con moto brio un ma e ed quasi a al in i primo l 1 di del sempre cantabile mesto lamentoso senza espressione espressivo cresc. crescendo doppio come prima istesso listesso fuoco spirito grazioso anima passione dolore ad etwas sehr nicht zu und im très peu une la voix pas trop assez subito semplice giusto pesante dolce amoroso pastorale scherzando risoluto energico ritornando languido gracile sereno dolente lugubre affannato affanato disinvolto rustico modo entusiasmo',
 	],
 	[
 		'turn',
@@ -31,7 +31,7 @@ const LIST: [WordKind, string][] = [
 	],
 	[
 		'steady',
-		'grave largo lento adagio larghetto adagietto andante andantino maestoso moderato allegretto allegro allegrissimo vivace vivacissimo vivo presto prestissimo prestamente animato tranquillo agitato sostenuto largamente comodo commodo mosso tempo minuetto valse valzer marcia langsam massig mäßig schnell lebhaft bewegt ruhig gehend breit rasch zeitmaß geschwind frisch feierlich lent modéré vif vite animé allant lentement vivement медленно умеренно скоро быстро живо подвижно спокойно протяжно оживленно широко довольно неторопливо slow slowly moderate fast lively',
+		'grave largo lento adagio larghetto adagietto andante andantino maestoso moderato allegretto allegro allegrissimo vivace vivacissimo vivo presto prestissimo prestamente animato tranquillo agitato sostenuto largamente comodo commodo comodamente commodamente quieto quietissimo mosso tempo minuetto valse valzer marcia langsam massig mäßig schnell lebhaft bewegt ruhig gehend breit rasch zeitmaß geschwind frisch feierlich lent modéré vif vite animé allant lentement vivement медленно умеренно скоро быстро живо подвижно спокойно протяжно оживленно широко довольно неторопливо slow slowly moderate fast lively',
 	],
 	[
 		'mood',
@@ -167,15 +167,18 @@ const OPENS_NOTHING = new Set(['e', 'ed', 'ma', 'und', 'di', 'del', 'i', 'l', '1
 function written(run: readonly Known[], tokens: readonly string[], kind: TempoKind, next: string): string {
 	let from = 0;
 	let to = run.length;
-	const extra = (w: Known, joins: ReadonlySet<string>) => joins.has(w.key) || (kind !== 'steady' && (w.kind === 'mood' || w.key === 'cresc' || w.key === 'crescendo'));
+	const extra = (w: Known, joins: ReadonlySet<string>) => joins.has(w.key) || (kind !== 'steady' && (w.kind === 'mood' || w.key === 'im' || w.key === 'cresc' || w.key === 'crescendo'));
 	while (from < to && extra(run[from], OPENS_NOTHING)) from++;
 	// The I of « Tempo I » is a stroke like the l of « l’istesso », so a return keeps its end.
 	while (to > from && kind !== 'back' && extra(run[to - 1], ENDS_NOTHING)) to--;
 	const out = run.slice(from, to).map((w) => w.written);
 	const tempo = run.slice(from, to).findIndex((w) => w.key === 'tempo');
 	if (kind === 'back' && tempo >= 0) {
-		if (['i', 'l', '1'].includes(run[from + tempo + 1]?.key)) out[tempo + 1] = 'I';
-		else if (out.length === tempo + 1 && !['a', 'in', 'al'].includes(run[from + tempo - 1]?.key) && ROMAN_ONE.test(next)) out.push('I');
+		if (['i', 'l', '1'].includes(run[from + tempo + 1]?.key)) {
+			out[tempo + 1] = 'I';
+			// A stroke after « Tempo I » is a smudge: « Tempo I i ».
+			while (['i', 'l', '1'].includes(run[from + out.length - 1]?.key) && out.length > tempo + 2) out.pop();
+		} else if (out.length === tempo + 1 && !['a', 'in', 'al'].includes(run[from + tempo - 1]?.key) && ROMAN_ONE.test(next)) out.push('I');
 	}
 	const text = out.join(' ');
 	return /^\P{L}*\p{Lu}/u.test(tokens[from]) ? text[0].toUpperCase() + text.slice(1) : text;
@@ -202,8 +205,8 @@ export function tempoIn(line: readonly ReadWord[]): Found[] {
 		let run = part.map((t) => t.known as Known);
 		const next = tokens[j]?.text ?? '';
 		const kind = kindOf(run, next);
-		// A slur's end or a note's flag before the mark reads as « a », and moved « a tempo » to the bar before.
-		while (run.length > 1 && run[0].key === 'a' && (kind === 'steady' || run[1].key === 'a')) {
+		// A slur's end or a note's flag before the mark reads as « a », and moved « a tempo » to the bar before; « dim. » in a slur reads as « a im ».
+		while (run.length > 1 && run[0].key === 'a' && (kind === 'steady' || ['a', 'im'].includes(run[1].key))) {
 			part = part.slice(1);
 			run = run.slice(1);
 		}
