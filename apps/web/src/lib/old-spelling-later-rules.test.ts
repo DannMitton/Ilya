@@ -19,7 +19,7 @@ const WORDS: [string, string, number, string, string][] = [
 	['сомнѣнье', 'сомненье', 1, 'doubt', 'doute'],
 	['терпѣнье', 'терпенье', 1, 'patience, endurance', 'patience, endurance'],
 	['владѣнье', 'владенье', 1, 'possession', 'propriété'],
-	['волненьемъ', 'волненьем', 1, 'agitation, emotion', 'roulis des vagues'],
+	['волненьемъ', 'волненьем', 1, 'agitation, emotion', 'émoi, agitation'],
 	['желаньемъ', 'желаньем', 1, 'wish, desire', 'désir, souhait'],
 	['любовію', 'любовию', 1, 'love', 'amour'],
 	['печальнѣй', 'печальней', 1, '', ''],
