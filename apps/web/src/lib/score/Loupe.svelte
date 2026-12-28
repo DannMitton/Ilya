@@ -7,7 +7,7 @@
 	 * music (`LoupeMusic`, drawn by `loupe-engraver.ts`), the bar (`LoupeModeBar`), and the panel with the syllables or the corrections.
 	 */
 	import { onMount, type Snippet } from 'svelte';
-	import { fillMarks } from '$lib/phrasing';
+	import { beatsIn, fillMarks } from '$lib/phrasing';
 	import { t, type Language } from '$lib/i18n';
 	import { TAP_FLOOR_PX, watchCoarsePointer } from '$lib/input-modality';
 	import type { Cursor } from './entry';
@@ -193,7 +193,7 @@
 		const placed = system.at > 0 && system.of > 0;
 		const marks = { m: measureLabel, s: system.at, t: system.of };
 		if (!fill) return fillMarks(T(placed ? 'loupe.measureTag' : 'loupe.measureTagShort'), marks);
-		const count = fillMarks(T(placed ? 'loupe.measureTagBoth' : 'loupe.measureTagFill'), { ...marks, a: fill.actual, e: fill.expected });
+		const count = fillMarks(T(placed ? 'loupe.measureTagBoth' : 'loupe.measureTagFill'), { ...marks, a: beatsIn(fill.actual, language), e: beatsIn(fill.expected, language) });
 		return `${count}, ${T(fill.actual < fill.expected ? 'loupe.fill.short' : 'loupe.fill.over')}`;
 	});
 	const heading = $derived(loupePrint.tagFor(measureLabel, language) ?? tag);

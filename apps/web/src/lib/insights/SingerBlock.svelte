@@ -169,7 +169,7 @@
 				<svg width="80" height="80" viewBox="0 0 80 80" role="img" aria-label={block.ring}>
 					<circle cx="40" cy="40" r="32" class="ring-before"></circle>
 					<circle cx="40" cy="40" r="32" class="ring-past" class:dashed={!!block.ringPlaceholder} data-placeholder={block.ringPlaceholder ? 'true' : undefined} stroke-dasharray={arcDash(block.turns.pastShare, !!block.ringPlaceholder)} transform="rotate(-90 40 40)"></circle>
-					<text x="40" y="45" text-anchor="middle">{Math.round(block.turns.pastShare * 100)}%</text>
+					<text x="40" y="45" text-anchor="middle">{Math.round(block.turns.pastShare * 100)}{language === 'fr' ? '\u00a0%' : '%'}</text>
 				</svg>
 				<div>
 					<p class="prose">{block.ring}</p>

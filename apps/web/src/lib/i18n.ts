@@ -334,7 +334,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// ── Metadata fields ─────────────────────────────────────
 	'meta.heading':                { en: 'Metadata',                     fr: 'Métadonnées' },
 	// Keys built from the field: `meta.${field}` in MetadataFields.svelte.
-	'meta.title':                  { en: 'Aria or song title',            fr: 'Aria ou titre du chant' },
+	'meta.title':                  { en: 'Aria or song title',            fr: 'Titre de l’air ou du chant' }, // 2026-12-28, French review P12: NOT RULED by Dann.
 	'meta.composer':               { en: 'Composer',                     fr: 'Compositrice ou compositeur' },
 	'meta.poet':                   { en: 'Poet or librettist',            fr: 'Poète ou librettiste' },
 	'meta.opus':                   { en: 'Opera, song cycle, opus number', fr: 'Opéra, cycle de mélodies, numéro d\u2019opus' },
@@ -681,8 +681,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// use « Mélisme ». « prolonge » is COINED for this file; « soutient » was
 	// the alternative and was not taken.
 	'loupe.lyric.melisma':         { en: 'This note sustains the syllable', fr: 'Cette note prolonge la syllabe' },
-	'loupe.lyric.toEnd':           { en: 'Syllables, to the end of the lyric', fr: 'Les syllabes, jusqu\u2019à la fin du texte' },
-	'loupe.lyric.toNextOpen':      { en: 'Syllables, to the next open note',   fr: 'Les syllabes, jusqu\u2019à la prochaine note libre' },
+	'loupe.lyric.toEnd':           { en: 'Syllables, to the end of the lyric', fr: 'Décaler les syllabes jusqu’à la fin du texte' }, // 2026-12-28, French review P19: NOT RULED by Dann.
+	'loupe.lyric.toNextOpen':      { en: 'Syllables, to the next open note',   fr: 'Décaler les syllabes jusqu’à la prochaine note libre' }, // 2026-12-28, French review P19: NOT RULED by Dann.
 
 	// ── N.92 mobile slice 3: the entry grammar ───────────────
 	// EVERY FRENCH WORD HERE AWAITS DANN'S EYE. The table in
@@ -709,7 +709,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// The head of the part has no entry to be after, so it says where rather
 	// than after what. NOT the same sentence with an empty slot: a sentence with
 	// a hole in it is worse than a shorter one that is true.
-	'loupe.gapHead':               { en: 'before the first entry \u00b7 the next duration enters here', fr: 'avant la première entrée \u00b7 la prochaine durée s\u2019inscrit ici' },
+	'loupe.gapHead':               { en: 'before the first entry \u00b7 the next duration enters here', fr: 'avant la première note \u00b7 la prochaine durée s\u2019inscrit ici' }, // 2026-12-28, French review P5: NOT RULED by Dann.
 	// The PITCH station's label in a gap, which turns the arrival rule into
 	// recognition instead of recall by saying it before the note exists.
 	'loupe.station.pitchTakes':    { en: 'Pitch \u00b7 takes the pitch of %s', fr: 'Hauteur \u00b7 prend la hauteur de %s' },
@@ -727,7 +727,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'loupe.nolet.fewer':           { en: 'One fewer',                     fr: 'Un de moins' },
 	'loupe.nolet.step':            { en: 'Next value',                    fr: 'Valeur suivante' },
 	// The Undo sentences for the four operations this slice adds.
-	'loupe.undo.entered':          { en: 'entry added',                   fr: 'entrée ajoutée' },
+	'loupe.undo.entered':          { en: 'entry added',                   fr: 'note ajoutée' }, // 2026-12-28, French review P5: NOT RULED by Dann.
 	'loupe.undo.rest':             { en: 'rest changed',                  fr: 'silence modifié' },
 	'loupe.undo.tie':              { en: 'tie changed',                   fr: 'liaison modifiée' },
 	'loupe.undo.barlineAdded': { en: 'barline added', fr: 'barre de mesure ajoutée' },
@@ -817,13 +817,13 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.cliticNote.enclitic':  { en: 'This word is usually unstressed and attaches to the previous word.', fr: 'Ce mot est généralement atone et se lie au mot précédent.' },
 	'inspector.cliticArrow.encliticBlurb': { en: 'This word is an enclitic: it has no stress of its own and attaches phonologically to the preceding word. Its vowels reduce relative to the host word\u2019s stress position. On the page, an arrow (←) shows in place of IPA, and the clitic\u2019s phonetic material appears fused into the host word\u2019s IPA.', fr: 'Ce mot est un enclitique\u00a0: il n\u2019a pas d\u2019accent propre et s\u2019attache phonologiquement au mot précédent. Ses voyelles se réduisent en fonction de la position de l\u2019accent du mot hôte. Sur la page, une flèche (←) remplace l\u2019API, et le matériel phonétique du clitique apparaît fusionné dans l\u2019API du mot hôte.' },
 	'inspector.cliticArrow.procliticBlurb': { en: 'This word is a proclitic: it has no stress of its own and attaches phonologically to the following word. Its vowels reduce relative to the host word\u2019s stress position. On the page, an arrow (→) shows in place of IPA, and the clitic\u2019s phonetic material appears fused into the host word\u2019s IPA.', fr: 'Ce mot est un proclitique\u00a0: il n\u2019a pas d\u2019accent propre et s\u2019attache phonologiquement au mot suivant. Ses voyelles se réduisent en fonction de la position de l\u2019accent du mot hôte. Sur la page, une flèche (→) remplace l\u2019API, et le matériel phonétique du clitique apparaît fusionné dans l\u2019API du mot hôte.' },
-	'inspector.verifyNote':       { en: '*Ilya* can\u2019t tell which syllable carries the stress. Please look the word up in a dictionary, ask your coach, or examine where the composer has set the stress rhythmically, then tap the circle under that syllable.', fr: '*Ilya* ne peut pas déterminer quelle syllabe porte l\u2019accent tonique. Veuillez chercher le mot dans un dictionnaire, consulter votre coach ou examiner où la partition place l\u2019accent rythmique, puis toucher le cercle sous cette syllabe.' },
+	'inspector.verifyNote':       { en: '*Ilya* can\u2019t tell which syllable carries the stress. Please look the word up in a dictionary, ask your coach, or examine where the composer has set the stress rhythmically, then tap the circle under that syllable.', fr: '*Ilya* ne peut pas déterminer quelle syllabe porte l\u2019accent tonique. Veuillez chercher le mot dans un dictionnaire, consulter votre coach ou examiner où la partition place l\u2019accent rythmique, puis toucher le cercle sous la syllabe accentuée.' }, // 2026-12-28, French review P27: NOT RULED by Dann.
 	'inspector.unknownStress':     { en: 'Unknown stress \u00b7 verify manually', fr: 'Accent inconnu \u00b7 vérifier manuellement' },
 	'inspector.provenance':         { en: 'Provenance',                   fr: 'Provenance' },
 	'inspector.ribbon':            { en: 'Character breakdown',          fr: 'Décomposition par caractère' },
 	'inspector.blurbs':            { en: 'Phonological notes',           fr: 'Notes phonologiques' },
 	// Ruled 2026-12-17: a letter with no sound of its own shows a muted en dash in its cell (∅ read as the vowel [ø]); tapped, it reads this.
-	'inspector.promotedFromClitic': { en: 'This word was originally identified as an unstressed clitic. Independent stress has been assigned, and the word now receives its own phonological treatment.', fr: 'Ce mot a été identifié comme un clitique atone. Un accent indépendant lui a été attribué, et il reçoit désormais son propre traitement phonologique.' },
+	'inspector.promotedFromClitic': { en: 'This word was originally identified as an unstressed clitic. Independent stress has been assigned, and the word now receives its own phonological treatment.', fr: 'D’ordinaire, ce mot est un clitique atone. Vous lui avez donné un accent : Ilya le transcrit maintenant comme un mot à part entière.' }, // 2026-12-28, French review P14: NOT RULED by Dann.
 	'inspector.noSound':           { en: 'no sound of its own', fr: 'aucun son propre' },
 	'inspector.noBlurb':           { en: 'No phonological note for this character.', fr: 'Aucune note phonologique pour ce caractère.' },
 	'inspector.notationDefault': { en: 'Notation: default (Grayson)', fr: 'Notation\u00a0: par défaut (Grayson)' },
@@ -1218,7 +1218,7 @@ const strings: Record<string, Record<Language, string>> = {
 
 	'upload.tryAnother':           { en: 'Try another file',             fr: 'Essayer un autre fichier' },
 
-	'upload.soon.mscz':            { en: 'MuseScore (.mscz) import is coming soon.', fr: 'L’import MuseScore (.mscz) arrive bientôt.' },
+	'upload.soon.mscz':            { en: 'MuseScore (.mscz) import is coming soon.', fr: 'L’importation des fichiers MuseScore (.mscz) arrive bientôt.' }, // 2026-12-28, French review P29: NOT RULED by Dann.
 	// ── N.59: the page reader ────────────────────────────────────────
 	// The two questions the reader cannot answer for itself (Ruling A), the
 	// read report the drawer declares (Ruling D), and the reader's fidelity
@@ -1266,7 +1266,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'upload.err.pdfSigns': { en: 'Your browser can’t draw some of the musical symbols in this PDF. Please update your browser and try again. If that doesn’t help, consider printing the PDF, then scanning it into a new one.', fr: 'Votre navigateur ne peut pas dessiner certains symboles musicaux de ce PDF. Veuillez mettre votre navigateur à jour et réessayer. Si cela ne suffit pas, vous pourriez imprimer le PDF, puis le numériser dans un nouveau PDF.' },
 
 	'upload.err.mus': { en: 'Ilya can’t read .mus files. If you have Finale 2014 or later, please open the file there and export it as MusicXML. If you don’t, please add a PDF of the score instead.', fr: 'Ilya ne peut pas lire les fichiers .mus. Si vous avez Finale 2014 ou une version ultérieure, veuillez y ouvrir le fichier et l’exporter en MusicXML. Sinon, veuillez plutôt ajouter un PDF de la partition.' },
-	'upload.err.midi':             { en: 'This is a MIDI file, which Ilya cannot read. If it came from notation software, export MusicXML from the same program, then upload that.', fr: 'Ceci est un fichier MIDI, qu’Ilya ne peut pas lire. S’il provient d’un logiciel de notation, exportez-le en MusicXML depuis le même logiciel, puis téléversez-le.' },
+	'upload.err.midi':             { en: 'This is a MIDI file, which Ilya cannot read. If it came from notation software, export MusicXML from the same program, then upload that.', fr: 'C’est un fichier MIDI, qu’Ilya ne peut pas lire. S’il provient d’un logiciel de notation, exportez la partition en MusicXML depuis ce logiciel, puis ajoutez le nouveau fichier.' }, // 2026-12-28, French review P9: NOT RULED by Dann.
 	'upload.err.invalidMnxJson':   { en: 'This .mnx file is not valid MNX JSON.', fr: 'Ce fichier .mnx n’est pas un MNX JSON valide.' },
 	'upload.err.jsonNotMnx':       { en: 'This JSON file is not an MNX score.', fr: 'Ce fichier JSON n’est pas une partition MNX.' },
 	'upload.err.xmlNotMusicxml':   { en: 'This XML file is not MusicXML.', fr: 'Ce fichier XML n’est pas du MusicXML.' },
@@ -1286,7 +1286,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// documents are read now (`score/ingestion/poem-file.ts`). `document` is one locked, damaged, or without words; `gdoc` is Google Drive's link.
 	'upload.err.document':         { en: 'Ilya can’t read the words in this document. Please open it manually, copy the poem, and paste it here.', fr: 'Ilya ne peut pas lire les mots de ce document. Veuillez l’ouvrir vous-même, copier le poème et le coller ici.' },
 	'upload.err.gdoc':             { en: 'This file only links to your Google Doc, so Ilya can’t see the poem. Please open your document, copy the poem, and paste it here.', fr: 'Ce fichier renvoie seulement à votre document Google\u00a0: Ilya ne peut pas voir le poème. Veuillez ouvrir votre document, copier le poème et le coller ici.' },
-	'upload.err.unrecognised':     { en: 'Ilya doesn’t recognize this file. For a poem, please paste the text here. For a score, please check that you have a MusicXML or a PDF, then try it again.', fr: 'Ilya ne reconnaît pas ce fichier. Pour un poème, veuillez coller le texte ici. Pour une partition, veuillez vérifier que vous avez un fichier MusicXML ou PDF, puis réessayer.' },
+	'upload.err.unrecognised':     { en: 'Ilya doesn’t recognize this file. For a poem, please paste the text here. For a score, please check that you have a MusicXML or a PDF, then try it again.', fr: 'Ilya ne reconnait pas ce fichier. Pour un poème, veuillez coller le texte ici. Pour une partition, veuillez vérifier que vous avez un fichier MusicXML ou PDF, puis réessayer.' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 
 	// ── The voice anchor (N.73 S3) ───────────────────────────
 	//    The drawer's pinned bottom line: a lavender dot, the voice's
@@ -1542,16 +1542,16 @@ const strings: Record<string, Record<Language, string>> = {
 	// Lane 113 (brief A1 r2 item 8, DESK DEFAULT): "simply" and « simplement » dropped; nothing else changed. French RULED by Dann, 2026-12-08; English a DESK DEFAULT.
 	'calib.characteristics.lede': { en: 'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis stays broad for that dimension.', fr: 'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l\u2019analyse demeure générale sur ce point.' }, // RULED by Dann 2026-12-28, 06:59 UTC.
 	'calib.characteristics.rangeHeading': { en: 'Range', fr: 'Étendue' },
-	'calib.characteristics.rangeLowLabel': { en: 'Lowest comfortable note', fr: 'Note la plus grave confortable' },
-	'calib.characteristics.rangeHighLabel': { en: 'Highest comfortable note', fr: 'Note la plus aiguë confortable' },
-	'calib.characteristics.rangeInvertedNote': { en: 'The lowest note is set above the highest.', fr: 'La note la plus grave est placée au-dessus de la plus aiguë.' },
+	'calib.characteristics.rangeLowLabel': { en: 'Lowest comfortable note', fr: 'Note confortable la plus grave' }, // 2026-12-28, French review V37: NOT RULED by Dann.
+	'calib.characteristics.rangeHighLabel': { en: 'Highest comfortable note', fr: 'Note confortable la plus aigüe' }, // 2026-12-28, French review V37: NOT RULED by Dann.
+	'calib.characteristics.rangeInvertedNote': { en: 'The lowest note is set above the highest.', fr: 'La note la plus grave est placée au-dessus de la plus aigüe.' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 	'calib.characteristics.tessituraHeading': { en: 'Comfortable working zone', fr: 'Zone de travail confortable' },
-	'calib.characteristics.tessituraHint': { en: 'Where you live, not your edges.', fr: 'Dans votre zone de confort, et non aux extrémités de votre étendue.' },
+	'calib.characteristics.tessituraHint': { en: 'Where you live, not your edges.', fr: 'Là où votre voix est chez elle, loin des extrêmes.' }, // 2026-12-28, French review V37: NOT RULED by Dann.
 	'calib.characteristics.tessituraLowLabel': { en: 'Working zone floor', fr: 'Plancher de la zone de travail' },
 	'calib.characteristics.tessituraHighLabel': { en: 'Working zone ceiling', fr: 'Plafond de la zone de travail' },
 	'calib.characteristics.tessituraInvertedNote': { en: 'The working zone\'s floor is set above its ceiling.', fr: 'Le plancher de la zone de travail est placé au-dessus de son plafond.' },
 	'calib.characteristics.passaggioHeading': { en: 'Passaggio', fr: '*Passaggio*' },
-	'calib.characteristics.passaggioHint': { en: 'The zona lies between two turns, a lower and an upper. Enter both to flag it; with either blank it stays unmarked, which does not mean it is absent.', fr: 'La *zona* se situe entre deux événements vocaux acoustiques, l\u2019un inférieur et l\u2019autre supérieur. Saisissez les deux pour la signaler. Si l\u2019un des deux reste vide, elle demeure non marquée, ce qui ne veut pas dire qu\u2019elle est absente.' },
+	'calib.characteristics.passaggioHint': { en: 'The zona lies between two turns, a lower and an upper. Enter both to flag it; with either blank it stays unmarked, which does not mean it is absent.', fr: 'La *zona di passaggio* se situe entre vos deux *passaggi*. Saisissez les deux pour qu’elle soit marquée sur la partition. Si l’un manque, elle n’est pas marquée, ce qui ne veut pas dire qu\u2019elle est absente.' }, // 2026-12-28, French review V7: NOT RULED by Dann.
 	'calib.characteristics.passaggioPrimaryLabel': { en: 'Primo passaggio', fr: '*Primo passaggio*' },
 	'calib.characteristics.passaggioSecondaryLabel': { en: 'Secondo passaggio', fr: '*Secondo passaggio*' },
 	// UNUSED SINCE N.203 lane 61 Step 2 (the characteristics screen left the takeover; the stations name themselves with `calib.pane.door.*`). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
@@ -1562,7 +1562,7 @@ const strings: Record<string, Record<Language, string>> = {
 	//    migrated verbatim from the old inline WITHHELD_COPY object) ──────
 	'profile.subtitleNamed': { en: 'Resonance profile: a map of {voice}\u2019s resonances', fr: 'Profil de résonances\u00a0: une carte des résonances de la voix \u00ab\u00a0{voice}\u00a0\u00bb' },
 	// Lane 171, RULED by Dann 2026-12-20 18:29 UTC (card, option C): no voice values at all, so no map to claim. Fits one line in capitals at desktop width, EN and FR.
-	'profile.subtitleNoVoice': { en: 'Your resonances can appear here. In VOICE, intone your vowels in fry or choose a voice type.', fr: 'Vos résonances pourront paraître ici. Dans VOIX\u00a0: voyelles en friture ou type de voix.' },
+	'profile.subtitleNoVoice': { en: 'Your resonances can appear here. In VOICE, intone your vowels in fry or choose a voice type.', fr: 'Vos résonances pourront paraitre ici. Dans VOIX\u00a0: voyelles en friture ou type de voix.' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 	'profile.subtitleYours': { en: 'Resonance profile: a map of your voice\u2019s resonances', fr: 'Profil de résonances\u00a0: une carte des résonances de votre voix' },
 	// QUEUE row 166, RATIFIED by Dann 2026-11-10 (12:54 to 12:59): printed in place of the two above when the voice has only placeholder values (`melody/subtitle.ts`).
 	'profile.subtitlePlaceholder': { en: 'Resonance profile: research-based values for a {voiceType} voice. These are not yet your personal resonances.', fr: 'Profil de résonances\u00a0: des valeurs fondées sur la recherche pour le type de voix {voiceType}. Ce ne sont pas encore vos résonances personnelles.' },
@@ -1633,7 +1633,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'profile.scorePageAria': { en: 'Score page {n} of {total}', fr: 'Page {n} sur {total} de la partition' },
 	'profile.notesPageAria': { en: 'Analysis notes', fr: 'Notes d\u2019analyse' },
 	'profile.emptyStateAria': { en: 'Voice profile', fr: 'Profil vocal' },
-	'profile.withheld.heading': { en: 'Ilya doesn’t know your voice yet', fr: 'Ilya ne connaît pas encore votre voix' },
+	'profile.withheld.heading': { en: 'Ilya doesn’t know your voice yet', fr: 'Ilya ne connait pas encore votre voix' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 	'profile.withheld.lede': { en: 'To see how this song fits your voice, please choose a voice type in VOICE, or record your seven core vowels.', fr: 'Pour voir comment ce chant convient à votre voix, veuillez choisir un type de voix dans VOIX, ou y capter vos sept voyelles de base.' },
 	// ── NotePicker (N.50) ─────────────────
 	//    Scope B, ruled by Dann E.43: the three aria-labels, Clear, the
@@ -1931,7 +1931,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// what is lost, say there is no undo, and offer the export that makes the
 	// loss avoidable. %s is the song's name.
 	'songs.deleteTitle': { en: 'Delete this song?', fr: 'Supprimer ce chant?' },
-	'songs.deleteBody': { en: 'This deletes %s from this device, with its score file and every placement it holds. Ilya cannot undo that.', fr: 'Ceci supprime %s de cet appareil, avec son fichier de partition et tous les placements qu\u2019il contient. Ilya ne peut pas annuler cette action.' },
+	'songs.deleteBody': { en: 'This deletes %s from this device, with its score file and every placement it holds. Ilya cannot undo that.', fr: 'Vous supprimerez « %s » de cet appareil, avec sa partition et toutes les syllabes que vous avez placées. Ilya ne peut pas annuler cette action.' }, // 2026-12-28, French review M6: NOT RULED by Dann.
 	'songs.deleteConfirm': { en: 'Delete this song', fr: 'Supprimer ce chant' },
 	// One notice for create, rename, and delete. All three end the same way for
 	// the reason binder.err.* does: the singer must not infer damage from a
@@ -2034,7 +2034,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// Insights offers the range instead (`insights.offer.*`). Kept so the ruling's history reads.
 	'insights.verdict.cannotSay':  { en: 'Without the range you typed, this page cannot say whether this key suits you.', fr: 'Sans l\u2019étendue que vous avez indiquée, cette page ne peut pas dire si cette tonalité vous convient.' },
 	// N.164: one sentence around a link, then a quiet decline. Both languages ratified by Dann 2026-09-25.
-	'insights.offer.before':      { en: 'This page doesn\u2019t know your range yet.', fr: 'Cette page ne connaît pas encore votre étendue.' },
+	'insights.offer.before':      { en: 'This page doesn\u2019t know your range yet.', fr: 'Cette page ne connait pas encore votre étendue.' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 	'insights.offer.link':        { en: 'Add your range', fr: 'Indiquez votre étendue' },
 	'insights.offer.after':       { en: ', and it can tell you whether this key suits you.', fr: ', et elle pourra vous dire si cette tonalité vous convient.' },
 	'insights.offer.decline':     { en: 'No thanks', fr: 'Non merci' },
@@ -2052,7 +2052,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.finding.timbreOpenToClose': { en: 'Your {vowel} turns open to close inside the word, so the colour shifts as you sing it.', fr: 'Votre {vowel} passe du timbre ouvert au timbre fermé à l’intérieur du mot\u00a0: la couleur change pendant que vous le chantez.' }, // RULED by Dann 2026-12-28, 06:55 UTC, Dann’s own words for open to close.
 	'insights.finding.timbreCloseToOpen': { en: 'Your {vowel} turns close to open inside the word, so the colour shifts as you sing it.', fr: 'Votre {vowel} passe du timbre fermé au timbre ouvert à l’intérieur du mot\u00a0: la couleur change pendant que vous le chantez.' }, // RULED by Dann 2026-12-28, 06:55 UTC, Dann’s own words for open to close.
 	'insights.finding.sustain':    { en: 'The longer {vowel} here sits on its pitch of turning, so the colour may feel unsteady as you sustain it.', fr: 'Ce {vowel} prolongé se pose sur sa hauteur de changement de timbre; la couleur peut sembler instable.' }, // RULED by Dann 2026-12-28, 06:59 UTC.
-	'insights.footnote.tessitura': { en: 'Tessitura by Pacheco’s method: the span from the lowest to the highest pitch sung for at least half as long as the longest-sung pitch. Alberto José Vieira Pacheco, “Angelica Catalani’s Voice According to a Method of Statistical Analysis,” <em>Journal of Singing</em> 69, no. 5 (2013), p. 559.', fr: 'Tessiture selon la méthode de Pacheco\u00a0: l\u2019étendue de la hauteur la plus grave à la hauteur la plus aiguë chantée au moins la moitié du temps de la hauteur la plus longuement chantée. Alberto José Vieira Pacheco, “Angelica Catalani\u2019s Voice According to a Method of Statistical Analysis,” <em>Journal of Singing</em> 69, no. 5 (2013), p. 559. [\u00ab\u00a0La voix d\u2019Angelica Catalani selon une méthode d\u2019analyse statistique\u00a0\u00bb.]' },
+	'insights.footnote.tessitura': { en: 'Tessitura by Pacheco’s method: the span from the lowest to the highest pitch sung for at least half as long as the longest-sung pitch. Alberto José Vieira Pacheco, “Angelica Catalani’s Voice According to a Method of Statistical Analysis,” <em>Journal of Singing</em> 69, no. 5 (2013), p. 559.', fr: 'Tessiture selon la méthode de Pacheco\u00a0: l\u2019étendue de la hauteur la plus grave à la hauteur la plus aigüe chantée au moins la moitié du temps de la hauteur la plus longuement chantée. Alberto José Vieira Pacheco, “Angelica Catalani\u2019s Voice According to a Method of Statistical Analysis,” <em>Journal of Singing</em> 69, no. 5 (2013), p. 559. [\u00ab\u00a0La voix d\u2019Angelica Catalani selon une méthode d\u2019analyse statistique\u00a0\u00bb.]' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 	// Printed by nothing since QUEUE row 50 (2026-10-08: Pacheco 2013 verified); kept for a future unverified source.
 	'insights.citationUnverified': { en: 'CITATION NOT YET VERIFIED',    fr: 'CITATION NON ENCORE VÉRIFIÉE' },
 	'insights.method.typed':       { en: 'Method: computed from your calibration of {date}, the voice characteristics you typed, and the score as sung, including repeats.', fr: 'Méthode\u00a0: calculé à partir de vos voyelles captées le {date}, des caractéristiques vocales que vous avez indiquées et de la partition telle que chantée, reprises comprises.' }, // 2026-12-28, follows the ruling of 06:59 UTC; not shown to Dann by itself.
@@ -2136,7 +2136,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.tessitura':   { en: 'tessitura',                    fr: 'tessiture' },
 	'insights.figure.lowest':      { en: '{pitch} lowest',               fr: '{pitch} la plus grave' },
-	'insights.figure.highest':     { en: '{pitch} highest',              fr: '{pitch} la plus aiguë' },
+	'insights.figure.highest':     { en: '{pitch} highest',              fr: '{pitch} la plus aigüe' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 	'insights.figure.primo':       { en: 'primo passaggio',                        fr: '*primo passaggio*' },
 	'insights.figure.secondo':     { en: 'secondo passaggio',                      fr: '*secondo passaggio*' },
 	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
@@ -2381,7 +2381,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// Ratified 2026-09-25 13:48 and 13:52; "holds" became "keeps" under Dann's retirement of "hold" (2026-09-29 23:23).
 	'comment.working.try.decrescendo.action': { en: 'easing into the note with a slight decrescendo', fr: 'aborder la note avec un léger *decrescendo*' },
 	'comment.working.try.decrescendo.closer': { en: ', to see whether the [{vowel}] keeps its shape', fr: ', pour voir si le [{vowel}] garde sa forme' },
-	'comment.working.try.legato.action': { en: 'singing the leap legato, thinking of the {pitch} as a note that asks for more energy, space, and depth, not simply a high one', fr: 'chanter le saut *legato*, en pensant au {pitch} comme à une note qui demande plus d\u2019énergie, d\u2019espace et de profondeur, et non simplement comme à une note aiguë' },
+	'comment.working.try.legato.action': { en: 'singing the leap legato, thinking of the {pitch} as a note that asks for more energy, space, and depth, not simply a high one', fr: 'chanter le saut *legato*, en pensant au {pitch} comme à une note qui demande plus d\u2019énergie, d\u2019espace et de profondeur, et non simplement comme à une note aigüe' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 	// Ratified by Dann 2026-10-09 in both languages (`docs/memory/OPEN.md`, N.168). Miller 2004, *Solutions for Singers*, p. 79 (mixed) and p. 77 (preface).
 	'comment.working.try.mixed.action': { en: 'singing the passage first entirely on [œ], then beginning each note on the briefest [œ] and moving at once to the written vowel, before returning to the text', fr: 'chanter d\u2019abord le passage entièrement sur [œ], puis chaque note sur un [œ] très bref qui passe aussitôt à la voyelle écrite, avant de revenir au texte' }, // RULED by Dann 2026-12-28, 06:59 UTC.
 	'comment.working.try.preface.action': { en: 'singing \u201cyou\u201d on a quick five-note descending scale, then dropping the [j] and singing only the [{vowel}], keeping the same shape of lips and face', fr: 'chanter «\u00a0you\u00a0» sur cinq notes descendantes rapides, puis le [{vowel}] seul, sans le [j], en gardant la même forme des lèvres et du visage' }, // RULED by Dann 2026-12-28, 06:59 UTC.
@@ -2482,7 +2482,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.acoustics.5': { en: 'I read and discuss voice acoustics research.', fr: 'Je lis et commente la recherche en acoustique vocale.' },
 	// English and French RULED by Dann, 2026-12-08, reopening his ratification of 2026-09-25 (lane 113): a fieldset legend that ends with a full stop, as `voiceIntake.appear.count` does.
 	'voiceIntake.topics.stem': { en: 'Choose what you would like INSIGHTS to comment on.', fr: 'Choisissez ce que vous aimeriez que les APERÇUS commentent.' },
-	'voiceIntake.topic.high': { en: 'High notes', fr: 'Les notes aiguës' },
+	'voiceIntake.topic.high': { en: 'High notes', fr: 'Les notes aigües' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 	'voiceIntake.topic.low': { en: 'Low notes', fr: 'Les notes graves' },
 	'voiceIntake.topic.passaggi': { en: 'Moving through the passaggi', fr: 'La traversée des <em>passaggi</em>' },
 	'voiceIntake.topic.sustained': { en: 'Sustained notes', fr: 'Les notes prolongées' },
@@ -2710,9 +2710,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.key.noun.secondo.plain': { en: 'your secondo passaggio', fr: 'votre *secondo passaggio*' },
 	'insights.key.noun.secondo.working': { en: 'your secondo', fr: 'votre *secondo*' },
 	'insights.key.noun.secondo.technical': { en: 'your secondo passaggio', fr: 'votre *secondo passaggio*' },
-	'insights.key.reveal.higher': { en: 'Show keys that reach higher', fr: 'Afficher les tonalités plus aiguës' },
+	'insights.key.reveal.higher': { en: 'Show keys that reach higher', fr: 'Afficher les tonalités plus aigües' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 	'insights.key.reveal.lower': { en: 'Show keys that reach lower', fr: 'Afficher les tonalités plus graves' },
-	'insights.key.reveal.both': { en: 'Show keys that reach higher or lower', fr: 'Afficher les tonalités plus aiguës ou plus graves' },
+	'insights.key.reveal.both': { en: 'Show keys that reach higher or lower', fr: 'Afficher les tonalités plus aigües ou plus graves' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 	// ── THE TABLES OF CONTENTS, drawn by ReadingToc.svelte ───────────────────
 	//    Moved here verbatim from language ternaries typed into the component
 	//    (consistency batch 1, step 1). Each key is `toc.<learn|guide>.<heading id>`
@@ -2784,7 +2784,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.guide.paste': { en: 'Pasting a Russian text', fr: 'Saisie d\u2019un texte russe' },
 	'toc.guide.source': { en: 'Why only one source?', fr: 'Pourquoi une seule source?' },
 	'toc.guide.ai': { en: 'Is Ilya an AI tool?', fr: 'Ilya est-il un outil d\u2019IA?' },
-	'toc.guide.role': { en: 'Your role as user', fr: 'R\u00f4le de l\u2019utilisateur' },
+	'toc.guide.role': { en: 'Your role as user', fr: 'Votre rôle' }, // 2026-12-28, French review G22: NOT RULED by Dann.
 	'toc.guide.limits': { en: 'Limitations', fr: 'Limites d\u2019Ilya' },
 	'toc.guide.future': { en: 'Where is Ilya headed?', fr: 'O\u00f9 va Ilya?' },
 	'toc.guide.version': { en: 'Which Ilya is this?', fr: 'De quelle version d\u2019Ilya s\u2019agit-il?' },
@@ -2810,7 +2810,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.rhyme.setAside':    { en: 'Stage reading, in place of the rhyme with «{word}».', fr: 'Prononciation scénique, plutôt que la rime avec «\u00a0{word}\u00a0».' },
 	// Lane 157 part 5: the word card's line for a loanword read by Grayson's Appendix F (pp. 344-353). Wording delegated by Dann, final 2026-12-14.
 	'inspector.loanword':          { en: 'A loanword. This reading follows lyric diction, which can differ from everyday speech (Grayson 2012, p. 344).', fr: 'Mot d’emprunt. Cette lecture suit la diction lyrique, qui peut différer de la prononciation parlée (Grayson 2012, p. 344).' },
-	'inspector.resetWordAria':     { en: 'Reset word to engine defaults', fr: 'Réinitialiser le mot aux valeurs par défaut' },
+	'inspector.resetWordAria':     { en: 'Reset word to engine defaults', fr: 'Rétablir les valeurs par défaut du mot' }, // 2026-12-28, French review M29: NOT RULED by Dann.
 	'inspector.editGlossAria':     { en: 'Edit gloss',                   fr: 'Modifier la glose' },
 	// Lane 149, ruled by Dann 2026-12-14 06:01 UTC: the word card's line beside the circled T, above the gloss field.
 	'inspector.machineGlossLine':  { en: 'Machine translation. Check it, and type your own below if you prefer.', fr: 'Traduction automatique. Vérifiez-la, et saisissez la vôtre ci-dessous si vous préférez.' },
@@ -2855,16 +2855,16 @@ const strings: Record<string, Record<Language, string>> = {
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:27; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
 	'sheet.legend.zones': { en: 'Coloured ovals are guides, not measurements of your voice. They come from research and from Ilya’s estimates. The lavender ovals mark [ɪ], [ɨ], [a], and [ʌ], which Ilya places in relation to the other six. Overlap between ovals is normal.', fr: 'Les ovales colorés sont des repères, et non des mesures de votre voix. Ils proviennent de la recherche et d’estimations d’Ilya. Les ovales lavande marquent [ɪ], [ɨ], [a] et [ʌ], qu’Ilya place par rapport aux six autres. Le chevauchement des ovales est normal.' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:35; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting. New: the legend's entry where no ovals are drawn (no type, "Not sure", or an id this build does not know).
-	'sheet.legend.noZones': { en: 'The chart shows the vowels you have recorded. Choose a voice type to bring in the coloured ovals.', fr: 'Le graphique montre les voyelles que vous avez captées. Choisissez un type de voix pour faire apparaître les ovales colorés.' },
+	'sheet.legend.noZones': { en: 'The chart shows the vowels you have recorded. Choose a voice type to bring in the coloured ovals.', fr: 'Le graphique montre les voyelles que vous avez captées. Choisissez un type de voix pour faire apparaitre les ovales colorés.' }, // 2026-12-28, French review M19: 1990 spelling only, no word changed.
 	'sheet.legend.hull': { en: 'The outline surrounds your recorded vowels. It is dashed until all ten are recorded.', fr: 'Le contour entoure vos voyelles captées. Il reste en pointillé jusqu’à ce que les dix soient captées.' },
 	'sheet.axis.front': { en: 'tongue forward', fr: 'langue avancée' },
 	'sheet.axis.back': { en: 'tongue back', fr: 'langue reculée' },
 	'sheet.axis.open': { en: 'mouth more open', fr: 'bouche plus ouverte' },
 	// QUEUE row 167, RATIFIED by Dann 2026-11-19 12:01 (`docs/sessions/ratified-voice-type-stand-ins_2026-11-19.md`; brief r4 section 4.10): the sources note names the staff the placeholder values were scaled to, `{borrowed}` (`borrowedStaffLabel`). The `.undeclared` form is for a voice with no staff to name ("Not sure", no type, an id this build does not know): its last clause is Dann's own ratified Guide wording, "the middle of its five staves" (DESK DEFAULT, not separately ratified).
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:39; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
-	'sheet.provenance': { en: 'The ovals follow the form of Vennard’s vowel chart (*Singing: The Mechanism and the Technic*, 1967, p. 137); their values do not come from it. The ovals’ height, along the first resonance: Bozeman’s approximate bands (*Kinesthetic Voice Pedagogy*, 2nd ed., 2021, Figs. 8 to 10; for baritones, “Levels of Acoustic Registration”), widened by Ilya by 3 semitones below and 2 above. Their place along the second resonance: Mitton (2020), Table 5.3, one bass’s values, scaled by Ilya to the {borrowed} staff. Their width: Ilya’s own estimate. The lavender ovals: ratios Ilya fitted to the same bass’s values, applied to the staff’s values until you have recorded the seven core vowels, and to your own after that. Once you have recorded the seven, Ilya synthesizes [ɪ], [ɨ], and [ʌ] from your own voice (Barreda and Nearey 2018). For now, the reference is one singer’s measured vowels (Mitton 2020), and this will change to reflect new research as it is published.', fr: 'Les ovales suivent la forme du graphique vocalique de Vennard (*Singing: The Mechanism and the Technic*, 1967, p. 137); leurs valeurs n’en proviennent pas. Leur hauteur, le long de la première résonance : les bandes approximatives de Bozeman (*Kinesthetic Voice Pedagogy*, 2e éd., 2021, fig. 8 à 10; pour les barytons, “Levels of Acoustic Registration”), élargies par Ilya de 3 demi-tons vers le bas et de 2 vers le haut. Leur place le long de la deuxième résonance : Mitton (2020), tableau 5.3, les valeurs d’une seule basse, ajustées par Ilya à la portée de {borrowed}. Leur largeur : une estimation d’Ilya. Les ovales lavande : des rapports qu’Ilya a ajustés aux valeurs de cette même basse, appliqués aux valeurs de la portée jusqu’à ce que vous ayez capté les sept voyelles de base, puis aux vôtres. Une fois vos sept voyelles captées, Ilya synthétise [ɪ], [ɨ] et [ʌ] à partir de votre propre voix (Barreda et Nearey 2018). Pour l’instant, la référence est constituée des voyelles mesurées d’un chanteur (Mitton 2020); elle évoluera au fil des nouvelles recherches publiées.' },
+	'sheet.provenance': { en: 'The ovals follow the form of Vennard’s vowel chart (*Singing: The Mechanism and the Technic*, 1967, p. 137); their values do not come from it. The ovals’ height, along the first resonance: Bozeman’s approximate bands (*Kinesthetic Voice Pedagogy*, 2nd ed., 2021, Figs. 8 to 10; for baritones, “Levels of Acoustic Registration”), widened by Ilya by 3 semitones below and 2 above. Their place along the second resonance: Mitton (2020), Table 5.3, one bass’s values, scaled by Ilya to the {borrowed} staff. Their width: Ilya’s own estimate. The lavender ovals: ratios Ilya fitted to the same bass’s values, applied to the staff’s values until you have recorded the seven core vowels, and to your own after that. Once you have recorded the seven, Ilya synthesizes [ɪ], [ɨ], and [ʌ] from your own voice (Barreda and Nearey 2018). For now, the reference is one singer’s measured vowels (Mitton 2020), and this will change to reflect new research as it is published.', fr: 'Les ovales suivent la forme du graphique vocalique de Vennard (*Singing: The Mechanism and the Technic*, 1967, p. 137); leurs valeurs n’en proviennent pas. Leur hauteur, le long de la première résonance : les bandes approximatives de Bozeman (*Kinesthetic Voice Pedagogy*, 2e éd., 2021, fig. 8 à 10; pour les barytons, “Levels of Acoustic Registration”), élargies par Ilya de 3 demi-tons vers le bas et de 2 vers le haut. Leur place le long de la deuxième résonance : Mitton (2020), tableau 5.3, les valeurs d’une seule basse, ajustées par Ilya au profil de référence de {borrowed}. Leur largeur : une estimation d’Ilya. Les ovales lavande : des rapports qu’Ilya a ajustés aux valeurs de cette même basse, appliqués aux valeurs de ce profil jusqu’à ce que vous ayez capté les sept voyelles de base, puis aux vôtres. Une fois vos sept voyelles captées, Ilya synthétise [ɪ], [ɨ] et [ʌ] à partir de votre propre voix (Barreda et Nearey 2018). Pour l’instant, la référence est constituée des voyelles mesurées d’un chanteur (Mitton 2020); elle évoluera au fil des nouvelles recherches publiées.' }, // 2026-12-28, French review V6: NOT RULED by Dann.
 	// LANE 106: retired where no zone is drawn (no type, "Not sure", an unknown id). Still read for an id `bucketFor` routes to a staff but `borrowedStaffLabel` does not name (`mezzo`, `mezzo soprano`, which are not Tier 1 ids), so it keeps its text. Pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts`.
-	'sheet.provenance.undeclared': { en: 'Zones along the first resonance: Bozeman, *Kinesthetic Voice Pedagogy*, 2nd ed. (2021), Figs. 8 to 10; for baritones, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). The second resonance’s range: Bozeman, *Practical Vocal Acoustics*, 2nd ed. (2025), p. 35. Placeholder values: the centre of each zone for the first resonance, and Mitton (2020), Table 5.3, scaled to the middle of Ilya’s five staves, for the second. Each zone’s width along the second resonance is Ilya’s own estimate.', fr: 'Zones le long de la première résonance : Bozeman, *Kinesthetic Voice Pedagogy*, 2e éd. (2021), fig. 8 à 10; pour les barytons, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). Étendue de la deuxième résonance : Bozeman, *Practical Vocal Acoustics*, 2e éd. (2025), p. 35. Valeurs par défaut : le centre de chaque zone pour la première résonance, et Mitton (2020), tableau 5.3, ajusté au milieu des cinq portées d’Ilya, pour la deuxième. La largeur de chaque zone le long de la deuxième résonance est une estimation d’Ilya.' },
+	'sheet.provenance.undeclared': { en: 'Zones along the first resonance: Bozeman, *Kinesthetic Voice Pedagogy*, 2nd ed. (2021), Figs. 8 to 10; for baritones, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). The second resonance’s range: Bozeman, *Practical Vocal Acoustics*, 2nd ed. (2025), p. 35. Placeholder values: the centre of each zone for the first resonance, and Mitton (2020), Table 5.3, scaled to the middle of Ilya’s five staves, for the second. Each zone’s width along the second resonance is Ilya’s own estimate.', fr: 'Zones le long de la première résonance : Bozeman, *Kinesthetic Voice Pedagogy*, 2e éd. (2021), fig. 8 à 10; pour les barytons, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). Étendue de la deuxième résonance : Bozeman, *Practical Vocal Acoustics*, 2e éd. (2025), p. 35. Valeurs par défaut : le centre de chaque zone pour la première résonance, et Mitton (2020), tableau 5.3, ajusté au milieu des cinq profils de référence d’Ilya, pour la deuxième. La largeur de chaque zone le long de la deuxième résonance est une estimation d’Ilya.' }, // 2026-12-28, French review V6: NOT RULED by Dann.
 	'capture.title': { en: 'Your resonances', fr: 'Vos résonances' },
 	'capture.count': { en: '{n} of 10', fr: '{n} sur 10' },
 	'capture.count.core': { en: '{n} of 7 core vowels', fr: '{n} des 7 voyelles de base' },

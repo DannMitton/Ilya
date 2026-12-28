@@ -645,7 +645,7 @@ describe('ratified Guide paragraphs (lane 87, resonance)', () => {
 			expect([...at].sort((x, y) => x - y)).toEqual(at);
 		};
 		// The notation conventions moved to Reference, ahead of the Why chapter; paragraph 1 still closes the characteristics passage.
-		order(fr, 'id="guide-markup-characteristics"', 'Ces valeurs se saisissent au clavier', 'id="guide-markup-how-ilya-reads"', 'id="guide-why-profile"');
+		order(fr, 'id="guide-markup-characteristics"', 'Ces valeurs se saisissent et ne se chantent pas', 'id="guide-markup-how-ilya-reads"', 'id="guide-why-profile"');
 		order(en, 'id="guide-markup-characteristics"', 'These values are typed, not sung', 'id="guide-markup-how-ilya-reads"', 'id="guide-why-profile"');
 		order(fr, 'id="guide-licences"', '<strong>Recherche savante.</strong>', 'id="guide-licences-method"', '<strong>Données de dictionnaire.</strong>');
 		order(en, 'id="guide-licences"', '<strong>Scholarship.</strong>', 'id="guide-licences-method"', '<strong>Dictionary data.</strong>');

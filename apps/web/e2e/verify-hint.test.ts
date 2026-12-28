@@ -7,7 +7,7 @@ import { transcribe, waitForDictionary } from './helpers';
 
 const HINT = {
 	en: 'Ilya can’t tell which syllable carries the stress. Please look the word up in a dictionary, ask your coach, or examine where the composer has set the stress rhythmically, then tap the circle under that syllable.',
-	fr: 'Ilya ne peut pas déterminer quelle syllabe porte l’accent tonique. Veuillez chercher le mot dans un dictionnaire, consulter votre coach ou examiner où la partition place l’accent rythmique, puis toucher le cercle sous cette syllabe.',
+	fr: 'Ilya ne peut pas déterminer quelle syllabe porte l’accent tonique. Veuillez chercher le mot dans un dictionnaire, consulter votre coach ou examiner où la partition place l’accent rythmique, puis toucher le cercle sous la syllabe accentuée.',
 };
 
 for (const language of ['en', 'fr'] as const) {

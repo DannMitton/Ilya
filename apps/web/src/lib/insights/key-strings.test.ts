@@ -60,9 +60,9 @@ const RATIFIED: ReadonlyArray<readonly [string, string, string]> = [
 	['insights.key.noun.secondo.plain', 'your secondo passaggio', 'votre *secondo passaggio*'],
 	['insights.key.noun.secondo.working', 'your secondo', 'votre *secondo*'],
 	['insights.key.noun.secondo.technical', 'your secondo passaggio', 'votre *secondo passaggio*'],
-	['insights.key.reveal.higher', 'Show keys that reach higher', 'Afficher les tonalités plus aiguës'],
+	['insights.key.reveal.higher', 'Show keys that reach higher', 'Afficher les tonalités plus aigües'],
 	['insights.key.reveal.lower', 'Show keys that reach lower', 'Afficher les tonalités plus graves'],
-	['insights.key.reveal.both', 'Show keys that reach higher or lower', 'Afficher les tonalités plus aiguës ou plus graves'],
+	['insights.key.reveal.both', 'Show keys that reach higher or lower', 'Afficher les tonalités plus aigües ou plus graves'],
 ];
 
 describe('the 43 insights.key.* strings, as Dann ratified them (2026-11-05)', () => {

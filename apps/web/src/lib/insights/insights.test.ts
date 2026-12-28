@@ -391,7 +391,7 @@ describe('N.164 the range offer', () => {
 		const sentence = (lang: 'en' | 'fr') =>
 			`${t('insights.offer.before', lang)} ${t('insights.offer.link', lang)}${t('insights.offer.after', lang)}`;
 		expect(sentence('en')).toBe('This page doesn\u2019t know your range yet. Add your range, and it can tell you whether this key suits you.');
-		expect(sentence('fr')).toBe('Cette page ne connaît pas encore votre étendue. Indiquez votre étendue, et elle pourra vous dire si cette tonalité vous convient.');
+		expect(sentence('fr')).toBe('Cette page ne connait pas encore votre étendue. Indiquez votre étendue, et elle pourra vous dire si cette tonalité vous convient.');
 		expect(t('insights.offer.decline', 'en')).toBe('No thanks');
 		expect(t('insights.offer.decline', 'fr')).toBe('Non merci');
 	});

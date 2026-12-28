@@ -139,7 +139,7 @@
 	}
 
 	const label = (c: ClefChoice) => t(clefUi.labelKey(c), language);
-	const buttonName = $derived(`${t('upload.ask.clef', language)}: ${label(clefUi.menu.current)}`);
+	const buttonName = $derived(`${t('upload.ask.clef', language)}${language === 'fr' ? '\u00a0:' : ':'} ${label(clefUi.menu.current)}`);
 	const visible = (a: Anchor) => a.top + a.height > 0 && a.top < viewportH();
 	const menuStyle = $derived.by(() => {
 		const a = anchors[menuAnchor];

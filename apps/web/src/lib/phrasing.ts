@@ -54,3 +54,8 @@ export function vowelList(vowels: readonly string[], language: Language): string
 export function deBefore(infinitive: string): string {
 	return /^[aeiouhâàéèêîôû]/i.test(infinitive) ? 'd’' : 'de ';
 }
+
+/** A count of beats as the language writes it: 3.5 in English, 3,5 in French. */
+export function beatsIn(count: number, language: 'en' | 'fr'): string {
+	return language === 'fr' ? String(count).replace('.', ',') : String(count);
+}

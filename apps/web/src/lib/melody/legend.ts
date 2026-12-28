@@ -67,7 +67,7 @@ const MARKUP_TURN_COPY: Record<'filled' | 'hollow', Record<Language, string>> = 
 
 const MARKUP_WITHHELD_COPY: Record<Language, string> = {
 	en: 'The score and Ilya divide this word differently, so nothing is transcribed here rather than guessed.',
-	fr: 'La partition et Ilya divisent ce mot différemment\u00a0: rien n’est transcrit ici plutôt que deviné.'
+	fr: 'La partition et Ilya divisent ce mot différemment\u00a0: plutôt que de deviner, Ilya ne transcrit rien ici.'
 };
 
 /**
