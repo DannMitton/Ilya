@@ -59,11 +59,11 @@ describe('"Not now" and "Stop using" (walk items 4 and 5)', () => {
 
 describe('the ratified strings, seated exactly', () => {
 	const rows: [string, string, string][] = [
-		['inspector.glossOffer', 'Use for this word in your other songs', 'Utiliser pour ce mot dans vos autres chants'],
+		['inspector.glossOffer', 'Use for this word in your other songs', 'Utiliser pour ce mot dans vos autres pièces'],
 		['inspector.glossOfferDismiss', 'Not now', 'Pas maintenant'],
-		['inspector.glossOfferDone', 'Used in your other songs', 'Utilisée dans vos autres chants'],
+		['inspector.glossOfferDone', 'Used in your other songs', 'Utilisée dans vos autres pièces'],
 		['inspector.glossOfferFailed', 'Could not be kept on this device', 'Impossible de la conserver sur cet appareil'],
-		['inspector.glossFromGlossary', 'From your other songs', 'De vos autres chants'],
+		['inspector.glossFromGlossary', 'From your other songs', 'De vos autres pièces'],
 		['inspector.glossStopUsing', 'Stop using', 'Ne plus utiliser'],
 	];
 	for (const [key, en, fr] of rows) {

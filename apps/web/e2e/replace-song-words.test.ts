@@ -109,7 +109,7 @@ for (const [answer, stays] of [['Keep the words', true], ['Clear the words', fal
 		await expect(field(page)).toHaveValue(stays ? /^Комнатка тесная/ : '');
 	});
 
-for (const [language, keep, replace] of [['en', 'Keep the words', 'Replace this song'], ['fr', 'Conserver le texte', 'Remplacer ce chant']] as const)
+for (const [language, keep, replace] of [['en', 'Keep the words', 'Replace this song'], ['fr', 'Conserver le texte', 'Remplacer cette pièce']] as const)
 	test(`on a phone-sized screen, the question about a score without words fits (${language})`, async ({ page }) => {
 		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
 		await replaceWith(page, 'wordless.musicxml', WORDLESS, replace);

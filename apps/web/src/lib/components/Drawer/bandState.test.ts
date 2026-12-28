@@ -235,12 +235,12 @@ describe('N.201 repertoireStateLine', () => {
 	});
 	it('takes the singular at exactly one, digits in both languages', () => {
 		expect(repertoireStateLine(1, 'en')).toBe('1 song');
-		expect(repertoireStateLine(1, 'fr')).toBe('1 chant');
+		expect(repertoireStateLine(1, 'fr')).toBe('1 pièce');
 	});
 	it('takes the plural from two', () => {
 		expect(repertoireStateLine(2, 'en')).toBe('2 songs');
 		expect(repertoireStateLine(16, 'en')).toBe('16 songs');
-		expect(repertoireStateLine(16, 'fr')).toBe('16 chants');
+		expect(repertoireStateLine(16, 'fr')).toBe('16 pièces');
 	});
 });
 

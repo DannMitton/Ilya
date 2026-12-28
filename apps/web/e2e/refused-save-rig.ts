@@ -18,7 +18,7 @@ function songsIn(zip: Buffer): string {
 	}
 	return songs;
 }
-const WORDS = { en: { save: 'Export this song', close: 'Dismiss' }, fr: { save: 'Exporter ce chant', close: 'Ignorer' } };
+const WORDS = { en: { save: 'Export this song', close: 'Dismiss' }, fr: { save: 'Exporter cette pièce', close: 'Ignorer' } };
 export type Lang = keyof typeof WORDS;
 export const notice = (page: Page) => page.locator('.save-notice');
 

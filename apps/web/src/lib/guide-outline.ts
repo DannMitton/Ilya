@@ -33,9 +33,9 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 			{ id: 'guide-do-switch-language', en: 'Switch language', fr: 'Changer de langue' },
 			{ id: 'guide-do-controls', en: 'Open and close CONTROLS', fr: 'Ouvrir et fermer LES COMMANDES' },
 			{ id: 'guide-do-install-ilya', en: 'Install Ilya', fr: 'Installer Ilya' },
-			{ id: 'guide-do-songs', en: 'Start, rename, or delete a song', fr: 'Créer, renommer ou supprimer un chant' },
+			{ id: 'guide-do-songs', en: 'Start, rename, or delete a song', fr: 'Créer, renommer ou supprimer une pièce' },
 			{ id: 'guide-do-keep-safe', en: 'Keep your work safe', fr: 'Protéger votre travail' },
-			{ id: 'guide-do-import-duplicate', en: 'Import a song you already have', fr: 'Importer un chant que vous avez déjà' },
+			{ id: 'guide-do-import-duplicate', en: 'Import a song you already have', fr: 'Importer une pièce que vous avez déjà' },
 			{ id: 'guide-do-read-larger', en: 'Read the words larger on a phone', fr: 'Lire les mots en plus grand sur un téléphone' },
 		] },
 		{ id: 'guide-do-pronounce', en: 'Pronounce a text', fr: 'Prononcer un texte', children: [
@@ -57,7 +57,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 		{ id: 'guide-do-underlay', en: 'Put the words under the notes', fr: 'Placer les paroles sous les notes', children: [
 			{ id: 'guide-do-bring-score', en: 'Bring in a score', fr: 'Importer une partition' },
 			{ id: 'guide-do-score-met-before', en: 'Bring in a score Ilya has met before', fr: 'Importer une partition qu’Ilya a déjà rencontrée' },
-			{ id: 'guide-do-replace-music', en: 'Replace a song’s music', fr: 'Remplacer la musique d’un chant' },
+			{ id: 'guide-do-replace-music', en: 'Replace a song’s music', fr: 'Remplacer la musique d’une pièce' },
 			{ id: 'guide-do-read-a-banner', en: 'Read a banner', fr: 'Lire une bannière' },
 			{ id: 'guide-do-confirm-poem', en: 'Confirm the poem Ilya found', fr: 'Confirmer le poème trouvé par Ilya' },
 			{ id: 'guide-do-fix-scan', en: 'Fix a scanned score', fr: 'Corriger une partition numérisée' },
@@ -77,10 +77,10 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 			{ id: 'guide-do-insights-shares', en: 'Choose what INSIGHTS shares', fr: 'Choisir ce que disent les APERÇUS' },
 			{ id: 'guide-do-recording', en: 'Know what happens to your recording', fr: 'Savoir ce que devient votre captation' },
 		] },
-		{ id: 'guide-do-suits', en: 'Decide whether a song suits a voice', fr: 'Juger si un chant convient à une voix', children: [
+		{ id: 'guide-do-suits', en: 'Decide whether a song suits a voice', fr: 'Juger si une pièce convient à une voix', children: [
 			{ id: 'guide-do-read-insights', en: 'Read INSIGHTS', fr: 'Lire APERÇUS' },
 			{ id: 'guide-do-consideration', en: 'Read the For your consideration list', fr: 'Lire la liste À considérer' },
-			{ id: 'guide-do-try-another-key', en: 'Transpose a song into another key', fr: 'Transposer un chant dans une autre tonalité' },
+			{ id: 'guide-do-try-another-key', en: 'Transpose a song into another key', fr: 'Transposer une pièce dans une autre tonalité' },
 			{ id: 'guide-do-spell-key', en: 'Spell a key the other way', fr: 'Noter une tonalité autrement' },
 			{ id: 'guide-do-octave', en: 'Read a voice line at your octave', fr: 'Lire une ligne vocale à votre octave' },
 			{ id: 'guide-do-set-your-tempo', en: 'Set your tempo', fr: 'Régler votre tempo' },
