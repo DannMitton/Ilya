@@ -164,3 +164,10 @@ describe('meanings read in the poems of batch 5 (26 December 2026)', () => {
     expect(formatGlossWithSource(entry, lemma, word, 'fr').text).toBe(fr);
   });
 });
+
+describe('a form that is a word of its own keeps its meaning, though it is filed under the headword', () => {
+  it.each([['роды', 'род', 'childbirth', 'naissance'], ['закрытый', 'закрыть', 'closed', 'fermé, clos'], ['чашка', 'чаша', 'cup', 'tasse']])('%s', (word, lemma, en, fr) => {
+    expect([page(entry(en, fr, 'noun', lemma), word, 'en').text, page(entry(en, fr, 'noun', lemma), word, 'fr').text]).toEqual([en, fr]);
+    expect(page(entry(en, fr, 'noun', lemma), lemma, 'fr').text).toBe(LIBRARY_GLOSSES.get(lemma)!.fr);
+  });
+});

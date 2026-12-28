@@ -610,7 +610,7 @@ function glossOfWord(
 function openingGloss(gloss: string | BilingualGloss | null | undefined, lemma: string | null | undefined, word: string | null | undefined): BilingualGloss | undefined {
   const key = (lemma || word || '').toLowerCase();
   const opening = LIBRARY_GLOSSES.get(key);
-  if (!opening) return undefined;
+  if (!opening || opening.except?.includes((word ?? '').toLowerCase())) return undefined;
   const own = extractGloss(gloss, 'en');
   if (opening.all || !own || isGrammatical(extractCleanGloss(own))) return opening;
   const entry = entryOf(key);

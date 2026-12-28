@@ -17,8 +17,9 @@
 
 import type { BilingualGloss } from './types';
 
-/** `all: 1`: the headword's own meaning differs from its forms' only by the source's filing, so the gloss reaches them all. */
-export type LibraryGloss = BilingualGloss & { all?: 1 };
+/** `all: 1`: the headword's own meaning differs from its forms' only by the source's filing, so the gloss reaches them all.
+ * `except`: forms filed under the headword that are words of their own (роды, "childbirth", under род), which keep their meaning. */
+export type LibraryGloss = BilingualGloss & { all?: 1; except?: readonly string[] };
 
 export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   // The singer supplement already gives the headword this gloss; its other forms printed something else.
@@ -216,7 +217,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['податься', { en: 'to move, to yield', fr: 'bouger, céder' }],
   ['уронить', { en: 'to drop, to let fall', fr: 'laisser tomber' }],
   ['ронять', { en: 'to drop, to let fall', fr: 'laisser tomber', t: 1 }],
-  ['подходить', { en: 'to approach', fr: 's’approcher', all: 1 }],
+  ['подходить', { en: 'to approach', fr: 's’approcher', all: 1, except: ['подходящий'] }],
   ['припасть', { en: 'to press close to', fr: 'se serrer contre' }],
   ['свести', { en: 'to lead, to avert', fr: 'mener, détourner' }],
   ['являться', { en: 'to appear', fr: 'apparaître' }],
@@ -267,7 +268,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['москва', { en: 'Moscow', fr: 'Moscou', all: 1 }],
   ['дунай', { en: 'Danube', fr: 'Danube', all: 1 }],
   ['днепр', { en: 'Dnieper', fr: 'Dniepr', all: 1 }],
-  ['дон', { en: 'Don', fr: 'Don', all: 1 }],
+  ['дон', { en: 'Don', fr: 'Don', all: 1, except: ['донна'] }],
   ['татьяна', { en: 'Tatiana', fr: 'Tatiana', all: 1 }],
   ['людмила', { en: 'Ludmila', fr: 'Ludmila', all: 1 }],
   ['руслан', { en: 'Ruslan', fr: 'Rouslan', all: 1 }],
@@ -288,7 +289,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['труба', { en: 'pipe, trumpet', fr: 'tuyau, trompette' }],
   // The library's meaning beside the everyday one, everyday first (Dann, 26 December 2026: "Print both, everyday first").
   ['месяц', { en: 'month, moon', fr: 'mois, lune', all: 1 }],
-  ['доля', { en: 'part, fate', fr: 'part, destin', all: 1 }],
+  ['доля', { en: 'part, fate', fr: 'part, destin', all: 1, except: ['долька'] }],
   ['чистый', { en: 'clean, pure', fr: 'propre, pur', all: 1 }],
   ['образ', { en: 'shape, image', fr: 'forme, image', all: 1 }],
   ['нога', { en: 'leg, foot', fr: 'jambe, pied', all: 1 }],
@@ -378,7 +379,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['бола', { en: 'more', fr: 'plus, davantage', all: 1 }],
   ['гой', { en: 'hey, hail', fr: 'holà, ô', all: 1 }],
   ['часовой', { en: 'sentry', fr: 'sentinelle', all: 1 }],
-  ['спеть', { en: 'to sing', fr: 'chanter', all: 1 }],
+  ['спеть', { en: 'to sing', fr: 'chanter', all: 1, except: ['спеться'] }],
   ['плескать', { en: 'to splash', fr: 'clapoter', all: 1 }],
   ['сливаться', { en: 'to merge, to blend', fr: 'se fondre, s’unir', all: 1 }],
   ['узнать', { en: 'to learn, recognize', fr: 'savoir, reconnaître', all: 1 }],
@@ -390,7 +391,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['дева', { en: 'maiden, virgin', fr: 'jeune fille, vierge', all: 1 }],
   ['проснуться', { en: 'to wake up', fr: 'se réveiller', all: 1 }],
   ['земля', { en: 'earth', fr: 'terre', all: 1 }],
-  ['оторвать', { en: 'to tear/pull away', fr: 'arracher', all: 1 }],
+  ['оторвать', { en: 'to tear/pull away', fr: 'arracher', all: 1, except: ['оторваться'] }],
   ['виться', { en: 'to wind, to circle', fr: 'onduler, tournoyer', all: 1 }],
   ['пока', { en: 'while, for now', fr: 'tant que, d’ici là', all: 1 }],
   ['родимый', { en: 'native, dear', fr: 'natal, cher', all: 1 }],
@@ -404,7 +405,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['отдать', { en: 'to give, to give up', fr: 'donner, rendre', all: 1 }],
   ['свидание', { en: 'meeting, tryst', fr: 'rendez-vous', all: 1 }],
   ['свиданье', { en: 'meeting, tryst', fr: 'rendez-vous', all: 1 }],
-  ['бросить', { en: 'to throw', fr: 'jeter, lancer', all: 1 }],
+  ['бросить', { en: 'to throw', fr: 'jeter, lancer', all: 1, except: ['броситься'] }],
   ['гулять', { en: 'to stroll, to revel', fr: 'flâner, festoyer', all: 1 }],
   ['мимо', { en: 'past, by', fr: 'devant, en passant', all: 1 }],
   ['бранный', { en: 'martial, of battle', fr: 'guerrier', all: 1 }],
@@ -412,7 +413,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['смениться', { en: 'to turn, to change', fr: 'changer, échanger', all: 1 }],
   ['грозный', { en: 'stern, terrible', fr: 'redoutable, terrible', all: 1 }],
   ['скованный', { en: 'chained, bound', fr: 'enchaîné', all: 1 }],
-  ['сорвать', { en: 'to pick, to tear off', fr: 'cueillir, arracher', all: 1 }],
+  ['сорвать', { en: 'to pick, to tear off', fr: 'cueillir, arracher', all: 1, except: ['сорваться'] }],
   ['жертва', { en: 'sacrifice, victim', fr: 'sacrifice, victime', all: 1 }],
   ['бывалый', { en: 'former, seasoned', fr: 'ancien, expérimenté', all: 1 }],
   ['злоба', { en: 'malice, spite', fr: 'méchanceté, rancune', all: 1 }],
@@ -421,19 +422,19 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['пронестись', { en: 'to sweep past', fr: 'passer, filer', all: 1 }],
   ['светлеть', { en: 'to brighten', fr: 's’éclaircir', all: 1 }],
   ['создание', { en: 'creature, creation', fr: 'créature, création', all: 1 }],
-  ['род', { en: 'kin, clan', fr: 'famille, clan', all: 1 }],
+  ['род', { en: 'kin, clan', fr: 'famille, clan', all: 1, except: ['роды'] }],
   ['поплестись', { en: 'to trudge off', fr: 'se traîner', all: 1 }],
   ['скакать', { en: 'to gallop, to leap', fr: 'galoper, sauter', all: 1 }],
   ['долой', { en: 'away, off', fr: 'loin, dehors', all: 1 }],
   ['душевный', { en: 'of the soul, inner', fr: 'de l’âme', all: 1 }],
   ['слить', { en: 'to merge, to pour', fr: 'mélanger, verser', all: 1 }],
   ['править', { en: 'to rule, to steer', fr: 'gouverner, diriger', all: 1 }],
-  ['закрыть', { en: 'to close', fr: 'fermer', all: 1 }],
+  ['закрыть', { en: 'to close', fr: 'fermer', all: 1, except: ['закрытый'] }],
   ['становиться', { en: 'to become', fr: 'devenir', all: 1 }],
   ['бедняк', { en: 'poor man, pauper', fr: 'pauvre', all: 1 }],
   ['осторожно', { en: 'carefully', fr: 'prudemment', all: 1 }],
-  ['чаша', { en: 'cup, chalice', fr: 'coupe, calice', all: 1 }],
-  ['сплести', { en: 'to weave, to plait', fr: 'tresser', all: 1 }],
+  ['чаша', { en: 'cup, chalice', fr: 'coupe, calice', all: 1, except: ['чашка'] }],
+  ['сплести', { en: 'to weave, to plait', fr: 'tresser', all: 1, except: ['сплестись'] }],
   ['нищий', { en: 'beggar, destitute', fr: 'mendiant, démuni', all: 1 }],
   ['егерь', { en: 'chasseur, gamekeeper', fr: 'chasseur à pied', all: 1 }],
   ['адъютант', { en: 'aide-de-camp', fr: 'aide de camp', all: 1 }],
