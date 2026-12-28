@@ -69,6 +69,9 @@ const firstSung = (at: RowAt): number => Math.min(...at.notes.map((n) => n.x)) -
 /** One letter that left the alphabet in 1918 and was never a word: the line that opens a system comes back as «І» (Glière op. 12 no. 6), and a mend then made «урвет» of it and «рвет». */
 const LONE_OLD_LETTER = /^[іѣѳѵ]$/iu;
 
+/** What a token may crowd is judged only where every note's head was found: from a place homr guessed, a syllable that is right looks far away. */
+const spaceToJudge = (at: RowAt): number => (at.notes.some((n) => n.unseen) ? Infinity : at.staffSpace);
+
 const hasLetter = (unit: Token): boolean => /\p{L}/u.test(unit.text);
 
 /**
@@ -113,7 +116,7 @@ function syllablesOf(tokens: readonly Token[], at: RowAt, seams: RowSeams) {
  * the counts even by chance, with the free notes at one end of the system and the words at the other (Glazunov op. 27 no. 2, system 2).
  */
 function readingThatSeats(reading: NoteReading, units: Token[], at: RowAt, count: number): NoteReading {
-	const lost = (notes: NotePlace[]): number => seatTokens(units, notes).filter((p) => p.unseated).length;
+	const lost = (notes: NotePlace[]): number => seatTokens(units, notes, spaceToJudge(at)).filter((p) => p.unseated).length;
 	const ties = withoutSlurs(at.notes);
 	if (!reading.slurs || lost(reading.notes) === 0 || lost(ties) > 0) return reading;
 	return { ...readNotes(ties, { ...at.ext, notes: withoutSlurs(at.ext.notes) }, count, at.arm), slurFree: reading.slurFree };
@@ -139,7 +142,7 @@ export function seatRow(tokens: readonly Token[], boxes: VowelBoxCounts, at: Row
 	const joining = new Set([...dashes.joins].map((i) => keptAt.get(i)));
 	const toSeat = reading.extenders ? units.map((u) => (u.longDash ? { ...u, text: '_' } : u)) : units.map((u, i) => (joining.has(i) ? { ...u, text: '-' } : u));
 	// And an extender seat in a system that did not take the marks is dropped, so `sustained` is never written for a line not taken.
-	const placed = seatTokens(toSeat, reading.notes).filter((p) => reading.extenders || p.kind !== 'extender');
+	const placed = seatTokens(toSeat, reading.notes, spaceToJudge(at)).filter((p) => reading.extenders || p.kind !== 'extender');
 	tally.seated({
 		system: at.system,
 		row: at.row,

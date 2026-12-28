@@ -3,6 +3,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadBlurbData, loadShippedDictionary } from '../shipped-dictionary.support';
 import { fixture, ingested, songPage } from '../song-page.support';
 import type { IngestedScore } from './ingestion/ingest';
+import { PoemJoin, poemJoin } from '$lib/text/poem-join.svelte';
+import { joinDeps } from '$lib/text/poem-join-lend';
 import { wordLine, wordLineText } from './word-line';
 
 const letters = (text: string) => text.toLowerCase().replace(/[^а-яёѣіѵъь]/gu, '');
@@ -284,5 +286,71 @@ describe('the syllables follow the words', () => {
 		arrival.clear();
 		entry.setLyrics('другое слово');
 		expect(page.doc.seatedText).toBe(set);
+	});
+});
+
+describe('a saved scan that a newer reader has read again', () => {
+	/** The same notes, «Вот» not read. */
+	const later = async () => {
+		const xml = await sunless.file.text();
+		return ingested(xml.replace(/<lyric(?:(?!<\/lyric>)[\s\S])*>Вот<[\s\S]*?<\/lyric>/u, ''), 'again.musicxml');
+	};
+
+	it('takes the new places where nobody has touched the song, and keeps the old ones where the singer corrected a note', async () => {
+		const again = await later();
+		const opened = async (corrected: boolean) => {
+			const { page, arrival } = songPage();
+			await arrival.receive(sunless.score, sunless.file, 'upload');
+			const saved = { ...page.doc.pairings };
+			if (corrected) page.doc.corrections = { [Object.keys(saved)[2]]: { pitch: { step: 'C', octave: 5, alter: 0 } } } as typeof page.doc.corrections;
+			await arrival.receive({ ...again.score, before: sunless.score }, again.file, 'restore');
+			return { saved, now: page.doc.pairings };
+		};
+		const free = await opened(false);
+		expect(free.now).not.toEqual(free.saved);
+		const hers = await opened(true);
+		expect(hers.now).toEqual(hers.saved);
+	});
+
+	it('takes them too where the poem joined words read in pieces, and not where the singer then changed one thing', async () => {
+		// The score divides two words in two: «не проглядная», «без ответная».
+		const again = await later();
+		const poem = wordLineText(wordLine(sunless.score.result.score)).replace('не проглядная', 'непроглядная').replace('без ответная', 'безответная').replace(/([.,;]) /gu, '$1\n');
+		const opened = async (change: (at: ReturnType<typeof songPage>, join: PoemJoin) => void) => {
+			const at = songPage();
+			const { page, entry, arrival, transcriber } = at;
+			await arrival.receive(sunless.score, sunless.file, 'upload');
+			const read = page.doc.inputText;
+			page.doc.publishedPoem = poem;
+			entry.layInPoemLines('paste');
+			const join = new PoemJoin();
+			join.attach({
+				...joinDeps({ doc: () => page.doc, setLyrics: (text) => entry.setLyrics(text), ingested: () => arrival.score, scoreText: () => read, lines: () => transcriber.lines, pairings: () => page.doc.pairings, ready: () => true, hasScan: () => true }),
+				silent: true,
+			});
+			join.run();
+			expect(read).toContain('не проглядная');
+			expect(page.doc.inputText).toContain('непроглядная');
+			change(at, join);
+			transcriber.flush();
+			const saved = { text: page.doc.inputText, pairings: { ...page.doc.pairings } };
+			const schedule = vi.spyOn(poemJoin, 'schedule').mockClear();
+			await arrival.receive({ ...again.score, before: sunless.score }, again.file, 'restore');
+			return { saved, now: { text: page.doc.inputText, pairings: page.doc.pairings }, joins: schedule.mock.calls.length > 0 };
+		};
+		const free = await opened(() => {});
+		expect(free.joins).toBe(true);
+		expect(free.now.text).not.toBe(free.saved.text);
+		for (const change of [
+			(_, join) => join.revert(),
+			({ page }) => (page.doc.pairings = Object.fromEntries(Object.entries(page.doc.pairings).slice(1))),
+			({ page, entry }) => entry.setLyrics(page.doc.inputText.replace('сомнения', 'сомненья')),
+			({ page, entry }) => entry.setLyrics(page.doc.inputText.replace('\n', ' ')),
+			({ page }) => (page.doc.publishedPoem = page.doc.publishedPoem.replace('сомнения', 'сомненья')),
+		] as ((at: ReturnType<typeof songPage>, join: PoemJoin) => void)[]) {
+			const hers = await opened(change);
+			expect(hers.joins).toBe(false);
+			expect(hers.now).toEqual(hers.saved);
+		}
 	});
 });

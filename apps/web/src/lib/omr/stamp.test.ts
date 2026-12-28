@@ -51,9 +51,13 @@ describe('READER_STAMP', () => {
 	});
 
 	/* The words read by both lines of work together: words cut in pieces joined, and the letters of a piece with no vowel kept on their word. */
-	it('is the thirteenth underlay reader, and a scan kept under the eleventh or the twelfth is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@14');
+	it('makes a scan kept under the eleventh or the twelfth underlay reader stale', () => {
 		expect(READER_STAMP).not.toMatch(/underlay@1[12]/);
+	});
+
+	/* Syllables are seated by the printed heads, and a syllable read as two moves no neighbour. A scan kept under `underlay@14` can hold syllables a note late (Grechaninov op. 20 no. 4, bar 20). */
+	it('is the fifteenth underlay reader, and a scan kept under the fourteenth is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@15');
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {
