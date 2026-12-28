@@ -688,4 +688,4 @@ A second blind reading, of 60 other places, found 58 better, 1 the same, and 1 w
 
 ### Ruled by Dann, 28 December 2026
 
-Dann ruled the 30 French choices on six cards (07:10 to 07:13 UTC). 29 stand as drafted. «гулять» prints « flâner, festoyer », not « se promener, fêter » as the row above says. The French that comes from the two dictionaries still waits for Dann.
+Dann ruled the 30 French choices on six cards (07:10 to 07:13 UTC). 29 stand as drafted. «гулять» prints « flâner, festoyer », not « se promener, fêter » as the row above says. At 07:14 UTC Dann ruled the dictionary list too, with two changes: «отражать» prints « refléter », and «гадать», where it means "to guess", prints « deviner ». No French on the page waits.

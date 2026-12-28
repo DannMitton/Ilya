@@ -293,7 +293,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['образ', { en: 'shape, image', fr: 'forme, image', all: 1 }],
   ['нога', { en: 'leg, foot', fr: 'jambe, pied', all: 1 }],
   ['полёт', { en: 'flight', fr: 'vol, envol', all: 1 }],
-  // The poems batch 5 adds (26 December 2026). New French here is a draft until Dann rules it.
+  // The poems batch 5 adds (26 December 2026). Dann ruled their French on 2026-12-28.
   ['замолкнуть', { en: 'to fall silent', fr: 'se taire', t: 1 }],
   ['замолчать', { en: 'to fall silent', fr: 'se taire', t: 1 }],
   ['объясниться', { en: 'to declare oneself', fr: 'se déclarer' }],
@@ -358,7 +358,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['кашка', { en: 'clover', fr: 'trèfle', all: 1 }],
   ['нянька', { en: 'nanny', fr: 'nounou, nourrice' }],
   ['заряжать', { en: 'to load', fr: 'charger' }],
-  ['отражать', { en: 'to reflect', fr: 'réfléchir' }],
+  ['отражать', { en: 'to reflect', fr: 'refléter' }],
   ['опасный', { en: 'dangerous', fr: 'dangereux' }],
   ['защитить', { en: 'to defend', fr: 'défendre, protéger' }],
   ['пьяница', { en: 'drunkard', fr: 'ivrogne' }],

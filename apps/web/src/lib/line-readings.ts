@@ -53,13 +53,13 @@ export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: str
 	лапы: { en: 'hind legs', fr: 'pattes de derrière', lemma: 'дыбы', pos: 'noun' },
 	женщины: { en: 'womenfolk', fr: 'bonnes femmes', lemma: 'бабьё', pos: 'noun' }, // a scornful collective; the dictionary has only бабий, "womanish"
 	достоин: { en: 'to be worth, to deserve', fr: 'valoir, mériter', lemma: 'стоить', pos: 'verb' },
-	// Same stress as the default; only the meaning is the line's own. French drafts of 2026-12-26.
+	// Same stress as the default; only the meaning is the line's own. French ruled by Dann, 2026-12-28.
 	Лила: { en: 'Lila', fr: 'Lila', pos: 'name' },
 	зреть: { en: 'to ripen', fr: 'mûrir', lemma: 'спеть', pos: 'verb' },
 	зерно: { en: 'grain', fr: 'blé', lemma: 'хлеб', pos: 'noun' },
 	пировать: { en: 'to hold, to give', fr: 'tenir, donner', lemma: 'править', pos: 'verb' },
 	забвение: { en: 'to forget oneself', fr: 's’oublier', lemma: 'забыться', pos: 'verb' },
-	догадка: { en: 'to guess', fr: 'supposer', lemma: 'гадать', pos: 'verb' },
+	догадка: { en: 'to guess', fr: 'deviner', lemma: 'гадать', pos: 'verb' },
 	зримо: { en: 'visible', fr: 'visible', lemma: 'видный', pos: 'adj' },
 	мгновенье: { en: 'moment, instant', fr: 'instant, moment', lemma: 'миг', pos: 'noun' },
 	оставить: { en: 'to abandon, give up', fr: 'abandonner, laisser', lemma: 'бросить', pos: 'verb' },
