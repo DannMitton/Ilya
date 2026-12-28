@@ -29,7 +29,8 @@ export interface Work {
 	/** Cut at the colon, as `draft-three-comments_r2` §0 fixes them. */
 	shortTitle: string;
 	fullTitle: string;
-	year: number;
+	/** Null where the title page prints none: cited "n.d.", « s. d. ». */
+	year: number | null;
 	edition: string | null;
 	place: string | null;
 	publisher: string | null;
@@ -456,15 +457,15 @@ export const WORKS: Record<string, Work> = {
 		fullTitle: 'Training Tenor Voices',
 		year: 1993,
 		edition: null,
-		place: null,
-		publisher: null,
+		place: 'New York',
+		publisher: 'Schirmer Books',
 		printing: null,
 		isbn: null,
 		degree: null,
 		container: null,
 		url: null,
 		group: 'voice',
-		// Read from: Dann's photographs ~/Downloads/IMG_6118 to IMG_6152 (printed folios read); no PDF; title and copyright pages not photographed, so subtitle, place, publisher, and ISBN NOT READ
+		// Read from: Dann's photographs ~/Downloads/IMG_6118 to IMG_6152 (printed folios read); no PDF; title and copyright pages not photographed, so place and publisher are from a library catalogue record (Holy Cross, b1314267), 2026-12-26, which gives no ISBN
 	},
 	miller2008: {
 		key: 'miller2008',
@@ -540,6 +541,132 @@ export const WORKS: Record<string, Work> = {
 		// Read from: Library, G-I/Henrich_N et al (2011), JASA 129_02 1024-1035.pdf, first page
 	},
 	// The desk: "Maxfield, Lynn", no middle initial, as this article prints it.
+	miller2000: {
+		key: 'miller2000',
+		author: 'Miller',
+		authorFull: 'Miller, Richard',
+		shortTitle: 'Training Soprano Voices',
+		fullTitle: 'Training Soprano Voices',
+		year: 2000,
+		edition: null,
+		place: 'New York',
+		publisher: 'Oxford University Press',
+		printing: null,
+		isbn: '978-0-19-513018-8',
+		degree: null,
+		container: null,
+		url: null,
+		group: 'voice',
+		// Read from: the book, in photographs of its pages; its title page was not photographed, so place, publisher, and ISBN are from two library catalogue records that agree (University of Southern Indiana, 367216; Berklee, bk28736), 2026-12-26
+	},
+	nix2002: {
+		key: 'nix2002',
+		author: 'Nix',
+		authorFull: 'Nix, John',
+		shortTitle: 'Criteria for Selecting Repertoire',
+		fullTitle: 'Criteria for Selecting Repertoire',
+		year: 2002,
+		edition: null,
+		place: null,
+		publisher: null,
+		printing: null,
+		isbn: null,
+		degree: null,
+		container: { title: 'Journal of Singing', volume: '58, no. 3', pages: '217\u2013221' },
+		url: null,
+		group: 'voice',
+		// Read from: the article
+	},
+	garciaNd: {
+		key: 'garciaNd',
+		author: 'Garcia',
+		authorFull: 'Garcia, Manuel',
+		shortTitle: 'New Treatise on the Art of Singing',
+		fullTitle: 'Garcia’s New Treatise on the Art of Singing: A Compendious Method of Instruction, with Examples and Exercises for the Cultivation of the Voice',
+		year: null,
+		edition: 'rev. ed.',
+		place: 'Boston',
+		publisher: 'Oliver Ditson Company',
+		printing: null,
+		isbn: null,
+		degree: null,
+		container: null,
+		url: null,
+		group: 'voice',
+		// Read from: the title page and selected pages of the scan the page numbers come from (University of Michigan, archive.org agq3849.0001.001.umich.edu). The title page prints no year, so the work is cited "n.d." (RULED by Dann, 2026-12-28). Penn's Online Books Page says about 1870; IMSLP's history of the firm gives this form of the publisher's name from 1888
+	},
+	garcia1901: {
+		key: 'garcia1901',
+		author: 'Garcia',
+		authorFull: 'Garcia, Manuel',
+		shortTitle: 'École de Garcia',
+		fullTitle: 'École de Garcia, traité complet de l’art du chant en deux parties',
+		year: 1901,
+		edition: '11th ed.',
+		place: 'Paris',
+		publisher: 'Heugel et Cie',
+		printing: null,
+		isbn: null,
+		degree: null,
+		container: null,
+		url: null,
+		group: 'voice',
+		// Read from: the title page and selected pages of the scan the page numbers come from; in French
+	},
+	konoshenko2020: {
+		key: 'konoshenko2020',
+		author: 'Konoshenko',
+		authorFull: 'Konoshenko, Maria',
+		shortTitle: 'Vowel Reduction in Russian Classical Singing',
+		fullTitle: 'Vowel Reduction in Russian Classical Singing: The Case of Unstressed /a/ after Palatalised Consonants',
+		year: 2020,
+		edition: null,
+		place: null,
+		publisher: null,
+		printing: null,
+		isbn: null,
+		degree: null,
+		container: { title: 'Italian Journal of Linguistics', volume: '32, no. 1', pages: '65\u201384' },
+		url: 'https://doi.org/10.26346/1120-2726-148',
+		group: 'diction',
+		// Read from: the journal’s PDF
+	},
+	lauricella2021: {
+		key: 'lauricella2021',
+		author: 'Lauricella',
+		authorFull: 'Lauricella, Amanda',
+		shortTitle: 'Selecting Solo Literature for the Developing Classical Singer',
+		fullTitle: 'Selecting Solo Literature for the Developing Classical Singer: A Pedagogical Repertoire Guide for Teachers of Voice',
+		year: 2021,
+		edition: null,
+		place: null,
+		publisher: 'University of Wisconsin\u2013Madison',
+		printing: null,
+		isbn: null,
+		degree: 'D.M.A.',
+		container: null,
+		url: null,
+		group: 'voice',
+		// Read from: the title page of the university library’s PDF, a written project for the degree
+	},
+	faure1886: {
+		key: 'faure1886',
+		author: 'Faure',
+		authorFull: 'Faure, Jean-Baptiste',
+		shortTitle: 'La voix et le chant',
+		fullTitle: 'La voix et le chant, traité pratique',
+		year: 1886,
+		edition: null,
+		place: 'Paris',
+		publisher: 'Henri Heugel',
+		printing: null,
+		isbn: null,
+		degree: null,
+		container: null,
+		url: null,
+		group: 'voice',
+		// Read from: the title page and selected pages of a scan; in French. The title page prints no year: the portrait facing it is signed 1886, and IMSLP gives 1886
+	},
 	maxfield2017: {
 		key: 'maxfield2017',
 		author: 'Maxfield, Palaparthi, and Titze',
@@ -564,8 +691,21 @@ export const WORKS: Record<string, Work> = {
 export function worksIn(group: SourceGroup): string[] {
 	return Object.keys(WORKS)
 		.filter((k) => WORKS[k].group === group)
-		.sort((a, b) => WORKS[a].authorFull.localeCompare(WORKS[b].authorFull, 'en') || WORKS[a].year - WORKS[b].year);
+		.sort(byAuthorAndYear);
 }
+
+/** Alphabetical by author, then by year; an author's undated work comes after the dated ones. */
+export function byAuthorAndYear(a: string, b: string): number {
+	return WORKS[a].authorFull.localeCompare(WORKS[b].authorFull, 'en') || (WORKS[a].year ?? Infinity) - (WORKS[b].year ?? Infinity) || 0;
+}
+
+/** The year as a citation prints it. « s. d. » is « sans date » (DESK DEFAULT). */
+export function yearText(work: Work, language: Language): string {
+	return work.year === null ? (language === 'fr' ? 's.\u00a0d.' : 'n.d.') : String(work.year);
+}
+
+/** A full stop, unless the text ends on one ("n.d."). */
+const stopped = (text: string): string => (text.endsWith('.') ? text : `${text}.`);
 
 /**
  * A work's short author line in the reader's language: "Joliveau, Smith, and Wolfe" reads « Joliveau, Smith et Wolfe »
@@ -614,14 +754,14 @@ export function fullReference(workKey: string, language: Language = 'en'): Run[]
 	const tail = `${w.isbn ? ` ISBN ${w.isbn}.` : ''}${w.url ? ` ${w.url}.` : ''}`;
 	// An article: the title in quotation marks, then the journal in italics (Pacheco's form in `i18n.ts`).
 	if (w.container)
-		return [author, { text: `“${w.fullTitle}.” ` }, { text: w.container.title, title: true }, { text: `${w.container.volume ? ` ${w.container.volume}` : ''} (${w.year})${w.container.pages ? `: ${w.container.pages}` : ''}.${tail}` }];
-	const imprint = [w.degree, w.place && w.publisher ? `${w.place}: ${w.publisher}` : w.publisher, String(w.year), w.printing]
+		return [author, { text: `“${w.fullTitle}.” ` }, { text: w.container.title, title: true }, { text: `${w.container.volume ? ` ${w.container.volume}` : ''} (${yearText(w, language)})${w.container.pages ? `: ${w.container.pages}` : ''}.${tail}` }];
+	const imprint = [w.degree, w.place && w.publisher ? `${w.place}: ${w.publisher}` : w.publisher, yearText(w, language), w.printing]
 		.filter((s): s is string => !!s)
 		.join(', ');
 	return [
 		author,
 		{ text: w.fullTitle, title: true },
-		{ text: `${w.edition ? `, ${w.edition.replace(/\.$/, '')}` : ''}. ${imprint}.${tail}` },
+		{ text: `${w.edition ? `, ${w.edition.replace(/\.$/, '')}` : ''}. ${stopped(imprint)}${tail}` },
 	];
 }
 
@@ -666,6 +806,7 @@ function frenchAuthor(full: string): string {
 
 /** "2nd ed." to « 2e éd. », as the OQLF's « 3e éd. ». */
 function frenchEdition(edition: string): string {
+	if (edition === 'rev. ed.') return 'éd. rév.';
 	const m = /^(\d+)(?:st|nd|rd|th) ed\.?$/.exec(edition);
 	if (!m) return edition;
 	return `${m[1]}${m[1] === '1' ? 're' : 'e'} éd.`;
@@ -698,15 +839,15 @@ function frenchReference(workKey: string): Run[] {
 			author,
 			{ text: `«\u00a0${w.fullTitle}\u00a0», ` },
 			{ text: w.container.title, title: true },
-			{ text: `${w.container.volume ? `, ${frenchVolume(w.container.volume)}` : ''}, ${w.year}${w.container.pages ? `, p.\u00a0${w.container.pages}` : ''}.${tail}` },
+			{ text: `${w.container.volume ? `, ${frenchVolume(w.container.volume)}` : ''}, ${yearText(w, 'fr')}${w.container.pages ? `, p.\u00a0${w.container.pages}` : ''}.${tail}` },
 		];
 	const parts = [
 		w.edition ? frenchEdition(w.edition) : null,
 		w.degree ? `Thèse (${w.degree})` : null,
 		w.place ? frenchPlace(w.place) : null,
 		w.publisher,
-		String(w.year),
+		yearText(w, 'fr'),
 		w.printing ? (FRENCH_PRINTING[w.printing] ?? w.printing) : null,
 	].filter((x): x is string => !!x);
-	return [author, { text: w.fullTitle, title: true }, { text: `, ${parts.join(', ')}.${tail}` }];
+	return [author, { text: w.fullTitle, title: true }, { text: `, ${stopped(parts.join(', '))}${tail}` }];
 }

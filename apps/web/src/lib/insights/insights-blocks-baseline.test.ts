@@ -134,6 +134,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 		barOf: barName,
 		placeholders,
 		generic: adapted.generic,
+		syllableOf: sung.syllableOf,
 		keep: (c) => !c.treble && speaks(c),
 	});
 	const selection = run.selection;
