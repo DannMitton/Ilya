@@ -14,6 +14,8 @@ data/dictionary.*.json
 !data/dictionary.83709634-b.json
 !data/dictionary.83709634-gloss-a.json
 !data/dictionary.83709634-gloss-b.json
+# Written by scripts/build-fourth-line.mjs, under a new name at each change; it removes the old file
+!data/dictionary.fourth-line.*.json
 # Stale build and gap analysis (not needed in repo)
 data/dictionary.0982ad81.json
 
