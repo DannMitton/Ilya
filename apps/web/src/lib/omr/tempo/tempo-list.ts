@@ -23,7 +23,7 @@ const LIST: [WordKind, string][] = [
 	['free', 'recit. recitativo capriccio piacere libitum libertà rubato colla parte suivez lib.'],
 	[
 		'with',
-		'poco più molto assai meno non troppo tropo tanto con moto brio un ma e ed quasi a al in i primo l 1 di del sempre cantabile mesto lamentoso senza espressione espressivo cresc. crescendo doppio come prima istesso listesso fuoco spirito grazioso anima passione dolore ad etwas sehr nicht zu und im très peu une la voix pas trop assez subito semplice giusto pesante dolce amoroso pastorale scherzando risoluto energico ritornando languido gracile sereno dolente lugubre affannato affanato disinvolto rustico modo entusiasmo',
+		'poco più molto assai meno non troppo tropo tanto con moto brio un ma e ed quasi a al in i primo l 1 di del sempre cantabile mesto lamentoso senza espressione espressivo cresc. crescendo doppio come prima istesso listesso fuoco spirito grazioso anima passione dolore ad etwas sehr nicht zu und im très peu une la voix pas trop assez subito semplice giusto pesante dolce amoroso pastorale scherzando risoluto energico ritornando languido gracile sereno dolente lugubre affannato affanato disinvolto rustico modo entusiasmo capriccioso',
 	],
 	[
 		'turn',
@@ -101,6 +101,12 @@ function known(token: string): Known | null {
 	return best;
 }
 
+/** A joining word is not mended by two letters where the reader was sure of what it read: « capriccioso » is no « capriccio ». */
+function knownIn(token: string, conf: number): Known | null {
+	const found = known(token);
+	return found && found.off > 1 && conf >= SURE_STRANGER && found.kind !== 'steady' && found.kind !== 'turn' ? null : found;
+}
+
 /** A word the reader returned, in the pixels of the page it was asked about. */
 export interface ReadWord {
 	text: string;
@@ -117,8 +123,12 @@ export interface Found {
 	kind: TempoKind;
 	/** The mark as it is written into the score. */
 	text: string;
-	/** Its words as they are compared. */
+	/** Its words of the list, as they are compared. */
 	words: string[];
+	/** How many words it holds, the ones that are not on the list too. */
+	size: number;
+	/** A word of it could not be read, and « … » stands there. */
+	cut: boolean;
 	/** What the reader returned. */
 	raw: string;
 	/** Letters the reader had wrong, over the mark. */
@@ -137,6 +147,8 @@ export interface Found {
 const WORD_GAP = 4;
 /** A lone word read with less certainty than this is not taken by itself. */
 const SURE = 20;
+/** A word that is not on the list is kept in a tempo's heading, as it was read, where the reader was at least this sure of it. */
+const SURE_STRANGER = 80;
 /** The I of « Tempo I » as readers return it: a stroke, a bracket, a figure. */
 const ROMAN_ONE = /^[|!\][TIJ1l]\.?.?$/;
 
@@ -159,19 +171,58 @@ function kindOf(run: readonly Known[], next: string): TempoKind | null {
 	return null;
 }
 
+interface Token {
+	text: string;
+	known: Known | null;
+	word: ReadWord;
+}
+
+/** A token's letters where it is a word of a heading that the list does not hold: three Latin letters or more, and neither a figure nor « M.M. ». */
+function stranger(token: Token): string | null {
+	const letters = token.text.replace(/^[^\p{L}(]+|[^\p{L}°]+$/gu, '');
+	return /^M{1,2}\b/.test(letters) || !/^\p{Script=Latin}[\p{Script=Latin}’'°-]{2,}$/u.test(letters) ? null : letters;
+}
+
+const together = (left: Token, right: Token): boolean => right.word.x0 - left.word.x1 < WORD_GAP * (right.word.y1 - right.word.y0 + 10);
+
+/**
+ * A tempo's heading beyond the words of the list (« Allegro capriccioso »): the words beside `[i, j)` that the reader was sure of, and whether
+ * it stopped at one that it was not. A heading is shown whole, or it says that it is not.
+ */
+function heading(tokens: readonly Token[], i: number, j: number, floor: number): { from: number; to: number; cutBefore: boolean; cutAfter: boolean } {
+	const reach = (at: number, step: 1 | -1): { at: number; cut: boolean } => {
+		for (let k = at + step; k >= floor && k < tokens.length; k += step) {
+			if (!(step > 0 ? together(tokens[k - 1], tokens[k]) : together(tokens[k], tokens[k + 1]))) break;
+			if (tokens[k].known) {
+				at = k;
+				continue;
+			}
+			if (!stranger(tokens[k])) break;
+			if (tokens[k].word.conf < SURE_STRANGER) return { at, cut: true };
+			at = k;
+		}
+		return { at, cut: false };
+	};
+	const before = reach(i, -1);
+	const after = reach(j - 1, 1);
+	return { from: before.at, to: after.at + 1, cutBefore: before.cut, cutAfter: after.cut };
+}
+
 /** Words that join two others: one left at a mark's end or beginning joined a word the reader lost (« Allegro a[gitato] », « [cresc.] ed acceler. »). */
 const ENDS_NOTHING = new Set(['a', 'al', 'ad', 'e', 'ed', 'di', 'del', 'con', 'in', 'un', 'une', 'la', 'ma', 'non', 'come', 'quasi', 'senza', 'und', 'zu', 'i', 'l', '1']);
 const OPENS_NOTHING = new Set(['e', 'ed', 'ma', 'und', 'di', 'del', 'i', 'l', '1']);
 
 /** The mark as the score writes it: the list's spelling, the print's capital, and I for the figure after « Tempo ». */
-function written(run: readonly Known[], tokens: readonly string[], kind: TempoKind, next: string): string {
+function written(run: readonly Known[], tokens: readonly string[], kind: TempoKind, next: string, cutBefore = false, cutAfter = false): { text: string; cut: boolean } {
 	let from = 0;
 	let to = run.length;
 	const extra = (w: Known, joins: ReadonlySet<string>) => joins.has(w.key) || (kind !== 'steady' && (w.kind === 'mood' || w.key === 'im' || w.key === 'cresc' || w.key === 'crescendo'));
 	while (from < to && extra(run[from], OPENS_NOTHING)) from++;
 	// The I of « Tempo I » is a stroke like the l of « l’istesso », so a return keeps its end.
 	while (to > from && kind !== 'back' && extra(run[to - 1], ENDS_NOTHING)) to--;
-	const out = run.slice(from, to).map((w) => w.written);
+	// « molto sostenuto e con » joined a word that is not there; a lone letter at the end is as often a smudge.
+	const lost = kind === 'steady' && run.slice(to).some((w) => w.key.length > 1);
+	const out = run.slice(from, to).map((w, k) => w.written + (kind === 'steady' && from + k < to - 1 && tokens[from + k].endsWith(',') ? ',' : ''));
 	const tempo = run.slice(from, to).findIndex((w) => w.key === 'tempo');
 	if (kind === 'back' && tempo >= 0) {
 		if (['i', 'l', '1'].includes(run[from + tempo + 1]?.key)) {
@@ -180,27 +231,29 @@ function written(run: readonly Known[], tokens: readonly string[], kind: TempoKi
 			while (['i', 'l', '1'].includes(run[from + out.length - 1]?.key) && out.length > tempo + 2) out.pop();
 		} else if (out.length === tempo + 1 && !['a', 'in', 'al'].includes(run[from + tempo - 1]?.key) && ROMAN_ONE.test(next)) out.push('I');
 	}
-	const text = out.join(' ');
-	return /^\P{L}*\p{Lu}/u.test(tokens[from]) ? text[0].toUpperCase() + text.slice(1) : text;
+	const words = out.join(' ');
+	const text = /^\P{L}*\p{Lu}/u.test(tokens[from]) ? words[0].toUpperCase() + words.slice(1) : words;
+	return { text: `${cutBefore ? '… ' : ''}${text}${cutAfter || lost ? ' …' : ''}`, cut: cutBefore || cutAfter || lost };
 }
 
 /** The tempo marks in one line of the reader's words. */
 export function tempoIn(line: readonly ReadWord[]): Found[] {
-	const tokens = line.flatMap((word) =>
+	const tokens: Token[] = line.flatMap((word) =>
 		word.text
 			.split(/(?<=[a-zà-ü])\.(?=[a-z])|(?=\()|\s+/)
 			.filter(Boolean)
-			.map((text) => ({ text, known: known(text), word })),
+			.map((text) => ({ text, known: knownIn(text, word.conf), word })),
 	);
 	const out: Found[] = [];
 	let i = 0;
+	let floor = 0;
 	while (i < tokens.length) {
 		if (!tokens[i].known) {
 			i++;
 			continue;
 		}
 		let j = i + 1;
-		while (j < tokens.length && tokens[j].known && tokens[j].word.x0 - tokens[j - 1].word.x1 < WORD_GAP * (tokens[j].word.y1 - tokens[j].word.y0 + 10)) j++;
+		while (j < tokens.length && tokens[j].known && together(tokens[j - 1], tokens[j])) j++;
 		let part = tokens.slice(i, j);
 		let run = part.map((t) => t.known as Known);
 		const next = tokens[j]?.text ?? '';
@@ -209,19 +262,24 @@ export function tempoIn(line: readonly ReadWord[]): Found[] {
 		while (run.length > 1 && run[0].key === 'a' && (kind === 'steady' || ['a', 'im'].includes(run[1].key))) {
 			part = part.slice(1);
 			run = run.slice(1);
+			floor = ++i;
 		}
 		const conf = Math.min(...part.map((t) => t.word.conf));
 		// A lone short word is not mended (a sung « parle » became « parte ») unless a full stop follows it.
 		const lone = run.length === 1;
 		const guessed = lone && run[0].off > 0 && run[0].key.length < 7 && !part[0].text.trimEnd().endsWith('.');
 		if (kind && !guessed) {
+			const whole = kind === 'steady' ? heading(tokens, i, j, floor) : { from: i, to: j, cutBefore: false, cutAfter: false };
+			if (kind === 'steady') part = tokens.slice(whole.from, whole.to);
+			const all = part.map((t): Known => t.known ?? { kind: 'with', written: stranger(t) ?? t.text, key: bare(t.text), off: 0 });
 			const boxes = part.map((t) => t.word);
 			out.push({
 				kind,
-				text: written(run, part.map((t) => t.text), kind, next),
-				words: run.map((w) => w.key),
+				...written(all, part.map((t) => t.text), kind, next, whole.cutBefore, whole.cutAfter),
+				words: part.flatMap((t) => (t.known ? [t.known.key] : [])),
+				size: part.length,
 				raw: part.map((t) => t.text).join(' '),
-				off: run.reduce((n, w) => n + w.off, 0),
+				off: all.reduce((n, w) => n + w.off, 0),
 				conf,
 				unsure: lone && conf < SURE,
 				x0: Math.min(...boxes.map((b) => b.x0)),
@@ -229,6 +287,7 @@ export function tempoIn(line: readonly ReadWord[]): Found[] {
 				x1: Math.max(...boxes.map((b) => b.x1)),
 				y1: Math.max(...boxes.map((b) => b.y1)),
 			});
+			floor = j = whole.to;
 		}
 		i = j;
 	}

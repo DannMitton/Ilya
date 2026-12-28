@@ -87,6 +87,22 @@ describe('what the reader got wrong', () => {
 		expect(read('un poco rit.')).toEqual(['turn: un poco rit.']);
 	});
 
+	it('keeps a heading’s words that are not on the list, where the reader was sure of them', () => {
+		expect(read('Allegro capriccioso')).toEqual(['steady: Allegro capriccioso']);
+		// Two letters from « grazioso ».
+		expect(read('Allegro graziosino')).toEqual(['steady: Allegro graziosino']);
+		expect(read('Quasi all° moderato')).toEqual(['steady: Quasi all° moderato']);
+		expect(read('Pochissimo più agitato')).toEqual(['steady: Pochissimo più agitato']);
+		expect(read('Largamente, solenne. M.M.')).toEqual(['steady: Largamente, solenne']);
+		expect(read('poco rit. bbb')).toEqual(['turn: poco rit.']);
+	});
+
+	it('says that a heading is not whole, where a word of it could not be read', () => {
+		const [allegro, unread] = line('Allegretto burlescqmente');
+		expect(tempoIn([allegro, { ...unread, conf: 28 }]).map((m) => [m.text, m.cut])).toEqual([['Allegretto …', true]]);
+		expect(read('molto sostenuto e con')).toEqual(['steady: molto sostenuto …']);
+	});
+
 	it('does not join words that stand far apart', () => {
 		const [a, b] = line('Andante mosso');
 		expect(tempoIn([a, { ...b, x0: 900, x1: 950 }]).map((m) => m.text)).toEqual(['Andante']);
@@ -103,6 +119,9 @@ describe('the tempo station', () => {
 		expect(turns.filter((w) => station(w).gradualCues.length === 0)).toEqual([]);
 	});
 
+	it('takes the same speed from a heading with a rare word in it, or with one missing', () => {
+		for (const text of ['Allegro affanato', 'Allegro barbaro', 'Allegretto moderato …']) expect([text, station(text).provenance]).toEqual([text, 'inferred']);
+	});
 	/* These are written into the score as printed, and the station takes no speed from them. A word that leaves this list has gained one. */
 	it('names the steady words it takes no speed from', () => {
 		const silent = headWords().filter((w) => station(w).gradualCues.length === 0 && station(w).provenance !== 'inferred');
