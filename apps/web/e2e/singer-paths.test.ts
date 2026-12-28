@@ -113,7 +113,7 @@ test.describe('bilingual Markup and Insights', () => {
 		await expect(page.locator('.metadata-line')).toContainText('NOT CALIBRATED');
 
 		await page.locator('.lang-pill').click();
-		await expect(page.locator('.metadata-line')).toContainText('SANS CALIBRATION');
+		await expect(page.locator('.metadata-line')).toContainText('AUCUNE VOYELLE CAPTÉE');
 	});
 });
 
