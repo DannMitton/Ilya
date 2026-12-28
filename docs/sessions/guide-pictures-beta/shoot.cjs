@@ -194,7 +194,7 @@ S.reading = async (b, L, dev, dn) => {
   await page.evaluate(([l, s]) => { localStorage.setItem('ilya:language', l); localStorage.setItem('shane.profiles.v2', s); }, [L, JSON.stringify({ version: 2, activeId: sampleVoice(L).id, voices: [sampleVoice(L)] })]);
   await page.reload(); await page.locator('[data-word-index]').nth(5).waitFor({ state: 'attached', timeout: 60000 }); await page.waitForTimeout(4000);
   await openSheet(page); await setBand(page, R.INPUT, true);
-  const banner = page.getByText(/(synthesis from an image|synthèse qu.Ilya a faite)/i).first();
+  const banner = page.getByText(/(synthesis from an image|Ilya a transcrit cette partition)/i).first();
   await banner.scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(600);
   const bx = banner.locator('xpath=ancestor::*[contains(@class,"banner") or contains(@class,"notice")][1]');
   await shot(page, `qs-reading-1-banner_${L}_${dn}`, [banner], 20).catch(e => console.log('banner', e.message.split('\n')[0]));

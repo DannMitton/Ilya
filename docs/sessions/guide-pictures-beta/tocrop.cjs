@@ -9,7 +9,7 @@ const { R, setBand, toTab, OUT, fillScorePiece } = require('./shoot.cjs');
   await page.setViewportSize({ width: 1440, height: 2200 }); await page.waitForTimeout(1500);
   const pp = page.locator('.paper-page').filter({ visible: true }).first(); const pb = await pp.boundingBox();
   // head: from the page top to the end of the first section after "How this key sits"
-  const key = pp.getByText(/^(How this key sits for you|Comment cette tonalité vous convient)$/i).first();
+  const key = pp.getByText(/^(How this key sits for you|Cette tonalité vous convient-elle\?)$/i).first();
   const kb = await key.boundingBox().catch(() => null);
   const where = pp.getByText(/^(Where this piece meets your voice|Là où cette pièce rencontre votre voix)$/i).first();
   const wb = await where.boundingBox().catch(() => null);
