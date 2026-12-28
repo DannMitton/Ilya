@@ -8,7 +8,7 @@ import { waitForDictionary } from './helpers';
  * rows and page breaks that stay where they are when the translations are off, on screen and in print.
  *
  * The lines below are given their translations on the way out of `pipeline.ts`, as the dev server serves it, so the case does
- * not depend on which library poems have translations.
+ * not depend on the library's own translations (`fourth-line.test.ts` reads those).
  */
 const POEM = ['Как над горячею золой', 'Дымится свиток и сгорает', 'И огнь сокрытый и глухой', 'Слова и строки пожирает,', 'Так грустно тлится жизнь моя', 'И с каждым днем уходит дымом,', 'Так постепенно гасну я', 'В однообразье нестерпимом!', 'О Небо, если бы хоть раз', 'Сей пламень развился по воле,', 'И, не томясь, не мучась доле,', 'Я просиял бы и погас!'];
 const LONG = 'and, like the smoke that rises from the ashes of a scroll, it goes off slowly into the dark sky each day, never to come back to me again';
@@ -24,7 +24,8 @@ async function open(page: Page, language: string, given: Given, shown: boolean) 
 			await route.fulfill({ response, body: body.replace(find, put) });
 		});
 	await patch(/\/src\/lib\/pipeline\.ts/, /endsStanza: endsStanza\[lineIdx\] \?\? false/, `$&, ...(${JSON.stringify(given)}[lineIdx] ?? {})`);
-	if (!shown) await patch(/components\/Paper\/Paper\.svelte(\?t=\d+)?$/, /(["']showTranslations["'], *\d+, *)true/, '$1false');
+	await page.route(/dictionary\.fourth-line\./, (route) => route.abort());
+	await page.addInitScript((on) => localStorage.setItem('ilya:showTranslations', String(on)), shown);
 	await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
 	await page.goto('/');
 	await waitForDictionary(page);

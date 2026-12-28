@@ -183,7 +183,7 @@ export interface LineData {
    */
   endsStanza?: boolean;
   /**
-   * The sentence this printed line belongs to, in the reader's language. A sentence that covers several printed lines
+   * The sentence this printed line belongs to, in the reader's language (`text/fourth-line.ts`). A sentence that covers several printed lines
    * stands on the last of them only. It is given whether or not the singer shows the translations: its space stays
    * either way. The page draws the parentheses.
    */

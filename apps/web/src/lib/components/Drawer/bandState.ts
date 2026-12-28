@@ -104,7 +104,7 @@ export function placedLine(placed: number, total: number, language: Language): s
 }
 
 /**
- * The seven notation toggles, and how many depart from the Grayson default.
+ * The eight notation toggles, and how many the singer has moved from their defaults.
  *
  * THE SEVEN, from the brief §3.3: the five `NotationPreferences` fields, which
  * are all `false` at the default (`packages/phonology/src/engine-types.ts`
@@ -113,10 +113,8 @@ export function placedLine(placed: number, total: number, language: Language): s
  * (`apps/web/src/lib/library/document.svelte.ts`, `false`; the record's own
  * default at `library/types.ts` agrees).
  *
- * EVERY ONE OF THE SEVEN DEFAULTS TO `false`, so the count is the number of
- * `true`s and no per-field default table is needed. That is a fact about
- * today's seven and not a law: if a toggle ever ships defaulting to `true`,
- * this function is where it is written down.
+ * SEVEN DEFAULT TO `false`, so a `true` is a departure. The eighth, `showTranslations`, starts on (Dann 2026-12-28: "we will default to
+ * fourth line on, and the user can opt to toggle it off at will"), so its departure is `false`.
  */
 export interface NotationToggleState {
 	reducedVowel: boolean;
@@ -126,9 +124,10 @@ export interface NotationToggleState {
 	reconstitution: boolean;
 	showStressDiacritics: boolean;
 	openSyllabification: boolean;
+	showTranslations: boolean;
 }
 
-/** How many of the seven the singer has moved. */
+/** How many of the eight the singer has moved. */
 export function notationDepartures(state: NotationToggleState): number {
 	return [
 		state.reducedVowel,
@@ -138,14 +137,15 @@ export function notationDepartures(state: NotationToggleState): number {
 		state.reconstitution,
 		state.showStressDiacritics,
 		state.openSyllabification,
+		!state.showTranslations,
 	].filter(Boolean).length;
 }
 
 /** The denominator, so the count and the phrase cannot disagree. */
-export const NOTATION_TOGGLE_COUNT = 7;
+export const NOTATION_TOGGLE_COUNT = 8;
 
 /**
- * NOTATION'S HEADER: nothing at rest, `2 of 7 changed` once a toggle moved.
+ * NOTATION'S HEADER: nothing at rest, `2 of 8 changed` once a toggle moved.
  *
  * N.115 increment 2, RULED BY DANN 2026-09-10 21:55: nothing at default.
  * `Grayson defaults` is struck with its key; he read it on the walk as

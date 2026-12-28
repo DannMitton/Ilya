@@ -77,7 +77,7 @@
 	import { followName, recognize, toRows } from '$lib/library/songs';
 	import { StorageNotices } from '$lib/library/storage-notices.svelte';
 	import { emptySongRecord, LEGACY_SONG_ID } from '$lib/library/types';
-	import { loadDictionary, type LoaderState, poemLibrary } from '$lib/loader';
+	import { loadDictionary, type LoaderState, fourthLines, poemLibrary } from '$lib/loader';
 	import MelodyPane from '$lib/melody/MelodyPane.svelte';
 	import { transpositionRulerState } from '$lib/melody/transposition-ruler-state.svelte';
 	import { clearScoreFilled, dropTagsForEdits, type MetadataState, onScoreIngested, revertToScoreHeader } from '$lib/metadata-provenance';
@@ -132,6 +132,7 @@
 	import { tempoUi } from '$lib/tempo/tempo-ui.svelte';
 	import TempoControl from '$lib/tempo/TempoControl.svelte';
 	import { ChosenWord } from '$lib/text/chosen-word.svelte';
+	import { FourthLine } from '$lib/text/fourth-line.svelte';
 	import { resolvedGlosses } from '$lib/text/gloss-edit';
 	import { GlossaryStore } from '$lib/text/glossary.svelte';
 	import { inputViews } from '$lib/text/input-views.svelte';
@@ -647,6 +648,8 @@
 
 	/** The shown lines with their syllables as they print: the singer's own division of a word, the open-syllable setting, long consonants whole. */
 	const effectiveLines = $derived(applyOpenSyllabificationToLines(shown.lines, shown.marks.syllables, doc.openSyllabification));
+	const fourthLine = new FourthLine(fourthLines);
+	const printedLines = $derived(fourthLine.print(effectiveLines, language, doc.poemSource?.id));
 	const glossary = new GlossaryStore();
 	const shownGlosses = $derived(resolvedGlosses(effectiveLines, shown.glosses, language, glossary));
 	/** What each placed syllable draws in MELODY and INSIGHTS. `drawPairings` divides the words itself, so it takes them as they were transcribed. */
@@ -671,7 +674,7 @@
 		inputStateLine(poemLineCount, wordCount, placements.placedCount, placements.slots.length, ingestedScore !== null, language),
 	);
 	const notationStateText = $derived(
-		notationStateLine({ ...notationPrefs, showStressDiacritics, openSyllabification: doc.openSyllabification }, language),
+		notationStateLine({ ...notationPrefs, showStressDiacritics, showTranslations: fourthLine.shown, openSyllabification: doc.openSyllabification }, language),
 	);
 	const scoreStateText = $derived(
 		INCLUDE_MARKUP_INSIGHTS ? scoreStateLine(voice.name, usableReadingCount(voice.formants), VOWELS.length, language) : '',
@@ -711,6 +714,7 @@
 	}
 	/** The IPA settings that this device stores: read at the start, and again after an import brings them. */
 	function restoreIpaPrefs() {
+		fourthLine.restore();
 		try {
 			const savedPrefs = recall(NOTATION_PREFS_KEY);
 			if (savedPrefs) notationPrefs = { ...notationPrefs, ...JSON.parse(savedPrefs) };
@@ -1259,11 +1263,13 @@
 			<NotationFields
 				{notationPrefs}
 				{showStressDiacritics}
+				showTranslations={fourthLine.shown}
 				openSyllabification={doc.openSyllabification}
 				{language}
 				onnotationchange={handleNotationChange}
 				onstressdiacriticschange={handleStressDiacriticsChange}
 				onopensyllabificationchange={handleOpenSyllabificationChange}
+				ontranslationschange={fourthLine.show}
 				expanded={sections.has(STATION_IDS.notation)}
 				onexpandedchange={() => sections.toggle(STATION_IDS.notation)}
 				changed={notationStateText}
@@ -1310,7 +1316,7 @@
 			{#snippet transcriptionPaper()}
 				{#if shown.differ}<TextSourceLine {language} witness={shown.which} />{/if}
 				<Paper
-					lines={effectiveLines}
+					lines={printedLines}
 					witness={shown.which}
 					{notationPrefs}
 					{language}
@@ -1318,6 +1324,7 @@
 					pageSize={paperSize.current}
 					{phoneLayout}
 					{showStressDiacritics}
+					showTranslations={fourthLine.shown}
 					spotReconstitution={spotInverts}
 					glossOverrides={shownGlosses}
 					mutedWords={shown.muted}
@@ -1341,10 +1348,11 @@
 					{#if effectiveLines.length > 0}
 						<div class="stage-aid" class:offstage={portraitView === 'page'} inert={portraitView === 'page'}>
 							<ReadingAid
-								lines={effectiveLines}
+								lines={printedLines}
 								{notationPrefs}
 								{language}
 								{showStressDiacritics}
+								showTranslations={fourthLine.shown}
 								spotReconstitution={spotInverts}
 								glossOverrides={shownGlosses}
 								onreturn={() => chooseView('page')}

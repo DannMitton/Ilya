@@ -16,7 +16,7 @@ test.describe('row 106: a typed hyphen under the open-syllables switch, in the I
 		// page until it ends, so wait for the page to show THIS text before clicking a word, or the Inspector reads the old word.
 		await expect(page.locator('[data-word-index="0-0"]')).toContainText(text);
 		await expandStation(page, 'IPA');
-		const open = page.locator('button[role="switch"]').last();
+		const open = page.getByRole('switch', { name: 'Open syllables' });
 		if ((await open.getAttribute('aria-checked')) !== 'true') await open.click();
 		await expect(open).toHaveAttribute('aria-checked', 'true');
 		await page.locator('[data-word-index="0-0"]').click();

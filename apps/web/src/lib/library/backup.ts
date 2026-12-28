@@ -28,7 +28,7 @@
  * NOTHING HERE THROWS. Every failure is a field on the outcome.
  */
 import type { BinderSettings } from './binder';
-import { NOTATION_PREFS_KEY, recall, STRESS_DIACRITICS_KEY, type KeyStore } from '$lib/device-store';
+import { NOTATION_PREFS_KEY, recall, STRESS_DIACRITICS_KEY, TRANSLATIONS_KEY, type KeyStore } from '$lib/device-store';
 import type { CollisionAnswer } from './exchange';
 import { uniqueName } from './songs';
 import { PROFILES_KEY, readProfileStore, type ProfileStore, type StoredVoice } from '$lib/voice/profileStore';
@@ -37,6 +37,7 @@ import { GLOSSARY_KEY, parseGlossary, serializeGlossary } from '$lib/text/glossa
 export interface IpaSettings {
 	notationPrefs?: Record<string, boolean>;
 	showStressDiacritics?: boolean;
+	showTranslations?: boolean;
 }
 
 function readJson(storage: KeyStore, key: string): unknown {
@@ -61,6 +62,7 @@ function readIpa(value: unknown): IpaSettings | null {
 		if (Object.keys(prefs).length > 0) out.notationPrefs = prefs;
 	}
 	if (typeof o.showStressDiacritics === 'boolean') out.showStressDiacritics = o.showStressDiacritics;
+	if (typeof o.showTranslations === 'boolean') out.showTranslations = o.showTranslations;
 	return Object.keys(out).length > 0 ? out : null;
 }
 
@@ -81,6 +83,7 @@ export function collectSettings(storage: KeyStore | undefined): BinderSettings |
 	const ipa = readIpa({
 		notationPrefs: readJson(storage, NOTATION_PREFS_KEY),
 		showStressDiacritics: readJson(storage, STRESS_DIACRITICS_KEY),
+		showTranslations: readJson(storage, TRANSLATIONS_KEY),
 	});
 	if (ipa) settings.ipa = ipa;
 	return Object.keys(settings).length > 0 ? settings : undefined;
@@ -234,6 +237,7 @@ export async function restoreSettings(deps: SettingsDeps): Promise<SettingsOutco
 		};
 		take(NOTATION_PREFS_KEY, ipa.notationPrefs);
 		take(STRESS_DIACRITICS_KEY, ipa.showStressDiacritics);
+		take(TRANSLATIONS_KEY, ipa.showTranslations);
 	}
 
 	return outcome;
