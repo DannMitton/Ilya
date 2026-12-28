@@ -57,6 +57,8 @@ describe('what is a tempo mark', () => {
 
 describe('what the reader got wrong', () => {
 	it('mends a letter in a longer word', () => {
+		expect(read('A meno mosso')).toEqual(['steady: meno mosso']);
+		expect(read('a a tempo')).toEqual(['back: a tempo']);
 		expect(read('Moderalo')).toEqual(['steady: Moderato']);
 		expect(read('Meno messo e tranquillo')).toEqual(['steady: Meno mosso e tranquillo']);
 	});

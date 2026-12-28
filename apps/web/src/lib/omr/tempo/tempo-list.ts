@@ -198,10 +198,15 @@ export function tempoIn(line: readonly ReadWord[]): Found[] {
 		}
 		let j = i + 1;
 		while (j < tokens.length && tokens[j].known && tokens[j].word.x0 - tokens[j - 1].word.x1 < WORD_GAP * (tokens[j].word.y1 - tokens[j].word.y0 + 10)) j++;
-		const part = tokens.slice(i, j);
-		const run = part.map((t) => t.known as Known);
+		let part = tokens.slice(i, j);
+		let run = part.map((t) => t.known as Known);
 		const next = tokens[j]?.text ?? '';
 		const kind = kindOf(run, next);
+		// A slur's end or a note's flag before the mark reads as « a », and moved « a tempo » to the bar before.
+		while (run.length > 1 && run[0].key === 'a' && (kind === 'steady' || run[1].key === 'a')) {
+			part = part.slice(1);
+			run = run.slice(1);
+		}
 		const conf = Math.min(...part.map((t) => t.word.conf));
 		// A lone short word is not mended (a sung « parle » became « parte ») unless a full stop follows it.
 		const lone = run.length === 1;
