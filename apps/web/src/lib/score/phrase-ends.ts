@@ -28,6 +28,7 @@
 import { wordKey } from '$lib/text-diff';
 import type { ParsedScore, VocalLineEvent } from '@ilya/score-parser';
 import { VOWEL_LETTER } from '@ilya/dictionary';
+import { isSameWord } from '$lib/text/gloss-survival';
 import type { PairingMap } from './pairings';
 import { placeOf } from './word-line';
 
@@ -57,7 +58,7 @@ export function musicPhraseEnds(
 		const at = index.get(eventId);
 		if (at === undefined) continue;
 		const { lineIndex, wordIndex, word } = p.origin;
-		if (word === undefined || grid[lineIndex]?.[wordIndex] !== word) continue;
+		if (word === undefined || !isSameWord(grid[lineIndex]?.[wordIndex] ?? '', word)) continue;
 		const key = wordKey(lineIndex, wordIndex);
 		const s = span.get(key);
 		if (s) {
