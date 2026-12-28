@@ -106,12 +106,12 @@
 <style>
 	.pl {
 		display: grid;
-		gap: 4px;
+		gap: var(--space-4);
 		width: 100%;
 	}
 	/* Dots over every part need their own room: without it they touch the drawing above the vowel take's line. */
 	.dotted {
-		margin-top: 8px;
+		margin-top: var(--space-8);
 	}
 	.part {
 		position: relative;
@@ -137,7 +137,7 @@
 		top: 0;
 		width: 8px;
 		height: 8px;
-		margin-left: -4px;
+		margin-left: calc(-1 * var(--space-4));
 		border-radius: 50%;
 		background: var(--pl-track);
 	}
@@ -161,13 +161,13 @@
 		top: 0;
 		width: 2px;
 		height: 8px;
-		margin-left: -1px;
+		margin-left: -1px; /* space: half the 2 px tick, to centre it */
 		background: var(--control-surface);
 		opacity: 0.85;
 	}
 	.name {
 		display: block;
-		margin-top: 0.25rem;
+		margin-top: var(--space-4);
 		white-space: nowrap;
 		font-size: var(--text-2);
 		line-height: 1.3;

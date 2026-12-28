@@ -271,7 +271,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 24px;
+		padding: var(--space-24);
 		background: rgba(var(--ink-primary-rgb), 0.38);
 	}
 
@@ -284,7 +284,7 @@
 		color: var(--ink-primary);
 		border-radius: var(--float-radius);
 		box-shadow: 0 12px 40px rgba(var(--ink-primary-rgb), 0.28);
-		padding: 1.5rem 24px 20px;
+		padding: var(--space-24) var(--space-24) var(--space-20);
 		font-family: var(--font-sans);
 		font-size: var(--text-3);
 		line-height: 1.45;
@@ -292,7 +292,7 @@
 	}
 
 	.report-title {
-		margin: 0 0 1rem;
+		margin: 0 0 var(--space-16);
 		font-family: var(--font-serif);
 		font-size: var(--text-4);
 		font-weight: 600;
@@ -312,7 +312,7 @@
 	.report-label {
 		display: block;
 		font-weight: 600;
-		margin-bottom: 4px;
+		margin-bottom: var(--space-4);
 	}
 
 	.report-words,
@@ -321,7 +321,7 @@
 		width: 100%;
 		min-height: 6.5em;
 		resize: vertical;
-		padding: 8px 0.75rem;
+		padding: var(--space-8) var(--space-12);
 		border: 1.5px solid var(--stone-500);
 		border-radius: 6px;
 		background: var(--control-surface);
@@ -343,7 +343,7 @@
 	}
 
 	.report-shot {
-		margin: 0.5rem 0 0;
+		margin: var(--space-8) 0 0;
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
@@ -355,8 +355,8 @@
 	.report-actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
-		margin-top: 1rem;
+		gap: var(--space-8);
+		margin-top: var(--space-16);
 	}
 
 	.report-btn {
@@ -364,7 +364,7 @@
 		align-items: center;
 		justify-content: center;
 		min-height: 44px;
-		padding: 0 16px;
+		padding: 0 var(--space-16);
 		border-radius: 999px;
 		border: 1.5px solid var(--ink-primary);
 		background: transparent;
@@ -395,13 +395,13 @@
 	}
 
 	.report-hint {
-		margin: 8px 0 0;
+		margin: var(--space-8) 0 0;
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
 	.report-status {
-		margin: 0.75rem 0 0;
+		margin: var(--space-12) 0 0;
 		font-size: var(--text-2);
 		font-weight: 600;
 		min-height: 1em;
@@ -412,12 +412,12 @@
 	}
 
 	.report-fallback {
-		margin-top: 8px;
+		margin-top: var(--space-8);
 		font-size: var(--text-2);
 	}
 
 	.report-privacy {
-		margin: 1rem 0 0;
+		margin: var(--space-16) 0 0;
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
@@ -433,7 +433,7 @@
 			width: 100%;
 			max-height: 92dvh;
 			border-radius: var(--float-radius) var(--float-radius) 0 0;
-			padding: 1rem 16px calc(16px + env(safe-area-inset-bottom));
+			padding: var(--space-16) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom));
 		}
 
 		.report-btn.quiet {

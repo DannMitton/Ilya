@@ -250,8 +250,8 @@
 		box-sizing: border-box;
 		align-self: center;
 		width: min(300px, calc(100vw - 16px));
-		margin: 0 auto 16px;
-		padding: 0.5rem 0.75rem 0.75rem;
+		margin: 0 auto var(--space-16);
+		padding: var(--space-8) var(--space-12) var(--space-12);
 		border-radius: var(--float-radius);
 		background: var(--paper-cream);
 		color: var(--ink-primary);
@@ -261,7 +261,7 @@
 
 	.menu {
 		width: min(300px, calc(100vw - 16px));
-		padding: 0.5rem 0.75rem 0.75rem;
+		padding: var(--space-8) var(--space-12) var(--space-12);
 		border-radius: var(--float-radius);
 	}
 
@@ -270,12 +270,12 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		padding: 1rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+		padding: var(--space-16) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
 		border-radius: var(--float-radius) var(--float-radius) 0 0;
 	}
 
 	.sentence {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-8);
 		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-secondary);
@@ -284,7 +284,7 @@
 	.choices {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem;
+		gap: var(--space-4);
 	}
 
 	.sheet .choices,
@@ -296,7 +296,7 @@
 	.choice {
 		appearance: none;
 		min-height: 44px;
-		padding: 0 0.75rem;
+		padding: 0 var(--space-12);
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
 		border-radius: 6px;

@@ -83,8 +83,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 8px;
-		margin: 0 0 6px;
+		gap: var(--space-8);
+		margin: 0 0 var(--space-4);
 	}
 	/* The desk's own pair (`DeskHead.svelte`), in this card's lettering. */
 	.loupe-pair {
@@ -103,7 +103,7 @@
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
-		padding: 0.3rem 0.7rem;
+		padding: var(--space-4) var(--space-12);
 		cursor: pointer;
 	}
 	.loupe-pair-member + .loupe-pair-member {
@@ -158,7 +158,7 @@
 		justify-content: center;
 		gap: 0.4em;
 		min-width: 32px;
-		padding: 0.3rem 6px;
+		padding: var(--space-4) var(--space-8);
 		border: none;
 		background: none;
 		cursor: pointer;
@@ -187,7 +187,7 @@
 		min-width: 32px;
 		border: none;
 		background: none;
-		padding: 0.3rem 8px;
+		padding: var(--space-4) var(--space-8);
 		margin: 0;
 		cursor: pointer;
 		font: inherit;

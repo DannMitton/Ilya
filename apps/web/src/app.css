@@ -46,6 +46,22 @@
 	--display-1: 2.5rem;  /* 40 */
 	--display-2: 3rem;    /* 48 */
 
+	/* ── The spacing scale (docs/sessions/design-system-ilya_r1_2026-12-03.md, Spacing) ──
+	   Ten steps, whole pixels at a 16 px root, carried in rem; each name is its number of pixels. The space between two
+	   groups is a larger step than the space within one. Space inside a line of words is in em instead, so that it grows
+	   with its letters. A margin, padding, or gap that is neither is forced, by a script that counts it or a drawing that
+	   sets it, and says so beside itself: `spacing-scale.test.ts` holds every stylesheet to it. */
+	--space-2: 0.125rem;  /* two parts of one thing */
+	--space-4: 0.25rem;
+	--space-8: 0.5rem;    /* neighbours in a row */
+	--space-12: 0.75rem;
+	--space-16: 1rem;     /* the inset of a panel; two groups in CONTROLS */
+	--space-20: 1.25rem;  /* two paragraphs of reading text */
+	--space-24: 1.5rem;
+	--space-32: 2rem;     /* two sections */
+	--space-40: 2.5rem;
+	--space-48: 3rem;
+
 	/* ── Ink hierarchy ────────────────────────────────────── */
 	--ink-primary: #1a1612;       /* warm charcoal — headings, Cyrillic, body */
 	--ink-secondary: #4a4540;     /* warm grey — IPA, metadata, secondary text */
@@ -141,10 +157,10 @@
 
 	/* ── The drawer's measures ─────────────────────────────── */
 	/* The desk that shows on each side of the drawer's groups. `HeaderBar.svelte` spends it too, to set Undo and Redo against the groups' right edge. */
-	--drawer-gutter: 16px;
+	--drawer-gutter: var(--space-16);
 
 	/* The line a band's label sits on. Undo and Redo spend it as their own padding, so their words end on that line (Dann 2026-09-10). */
-	--band-inset: 16px;
+	--band-inset: var(--space-16);
 
 	/* The drawer's one motion, on opacity and transform only. A height is never animated: it would rearrange the drawer under a singer's hand. */
 	--motion: 180ms ease-out;
@@ -262,7 +278,7 @@ body {
 	width: 1px;
 	height: 1px;
 	padding: 0;
-	margin: -1px;
+	margin: -1px; /* space: the hidden-text pattern */
 	overflow: hidden;
 	clip: rect(0, 0, 0, 0);
 	white-space: nowrap;
@@ -300,7 +316,7 @@ body {
 
 /* The drawer's quiet button: New song, Export, Import. Every button in the drawer has round ends (Dann 2026-09-03). */
 .quiet-pill {
-	padding: 0.5rem;
+	padding: var(--space-8);
 	font-family: var(--font-sans);
 	font-size: var(--text-2);
 	font-weight: 500;

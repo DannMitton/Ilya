@@ -97,7 +97,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 0.25rem 0.75rem;
+		gap: var(--space-4) var(--space-12);
 		margin: 0;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
@@ -110,7 +110,7 @@
 		color: inherit;
 		background: none;
 		border: 0;
-		padding: 0.25rem 0;
+		padding: var(--space-4) 0;
 		cursor: pointer;
 		text-align: left;
 	}

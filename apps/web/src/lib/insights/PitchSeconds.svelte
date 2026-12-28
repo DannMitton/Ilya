@@ -267,8 +267,8 @@
 	.legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px 18px;
-		margin: 6px 0 0;
+		gap: var(--space-4) var(--space-16);
+		margin: var(--space-8) 0 0;
 		padding: 0;
 		list-style: none;
 		font-family: var(--font-sans);
@@ -279,7 +279,7 @@
 	.legend li {
 		display: flex;
 		align-items: center;
-		gap: 5px;
+		gap: var(--space-4);
 	}
 
 	.swatch {

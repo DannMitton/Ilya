@@ -341,18 +341,18 @@
 		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary);
-		margin-bottom: 0.25rem;
+		margin-bottom: var(--space-4);
 	}
 	/* Top-aligned, not centred, so the controls stay where they are when a note changes the preview's height. */
 	.np-row {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.75rem;
+		gap: var(--space-12);
 		flex-wrap: wrap;
 	}
 	.np-controls {
 		display: flex;
-		gap: 0.25rem;
+		gap: var(--space-4);
 	}
 	.np-select {
 		font-family: var(--font-ui);
@@ -361,7 +361,7 @@
 		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
-		padding: 0.25rem;
+		padding: var(--space-4);
 	}
 	.np-staff {
 		flex-shrink: 0;
@@ -370,7 +370,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.25rem;
+		gap: var(--space-4);
 		min-width: 3.5rem;
 	}
 	/* N.52. 1.067em puts the SMuFL sharp (0.683 em tall in Finale Maestro,

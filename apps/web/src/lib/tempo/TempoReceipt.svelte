@@ -67,7 +67,7 @@
 		display: flex;
 		flex-wrap: wrap; /* as the KEY row: the tempo is never cut short */
 		align-items: center;
-		column-gap: 0.5rem;
+		column-gap: var(--space-8);
 		min-height: 44px;
 		border-bottom: 1px solid rgba(var(--ink-primary-rgb), 0.08);
 	}
@@ -80,7 +80,7 @@
 		color: var(--ink-tertiary);
 		flex: none;
 		min-width: 62px;
-		padding: 8px 0;
+		padding: var(--space-8) 0;
 	}
 
 	.intake-receipt .line {
@@ -103,7 +103,7 @@
 	}
 
 	.source {
-		margin-left: 0.25rem;
+		margin-left: var(--space-4);
 		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
@@ -111,21 +111,21 @@
 
 	.sigil {
 		font-style: normal;
-		margin-right: 0.15rem;
+		margin-right: var(--space-2);
 	}
 
 	.torso {
 		width: 11px;
 		height: 11px;
 		vertical-align: -1px;
-		margin-right: 0.2rem;
+		margin-right: var(--space-4);
 	}
 
 	.receipt-btn {
 		flex: none;
 		min-height: 44px;
 		margin-left: auto;
-		padding: 0 8px;
+		padding: 0 var(--space-8);
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);

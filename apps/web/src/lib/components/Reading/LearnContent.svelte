@@ -4088,11 +4088,11 @@
 	.gt-legend {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--plate-note);
-		margin-bottom: 1rem;
+		margin-bottom: var(--space-16);
 	}
 
 	.gt-legend-swatch {
@@ -4110,6 +4110,6 @@
 		max-height: 70vh;
 		border: 2px solid var(--plate-ink);
 		border-radius: 0;
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-24);
 	}
 </style>

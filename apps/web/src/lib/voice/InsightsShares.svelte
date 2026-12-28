@@ -66,11 +66,11 @@
 	.intake {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--space-16);
 		text-align: left;
 	}
 	.intake-heading {
-		margin: 0.25rem 0 0;
+		margin: var(--space-4) 0 0;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
