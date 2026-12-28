@@ -24,6 +24,7 @@ import type { ParseResult } from '@ilya/score-parser';
 import type { PairingMap } from './pairings';
 import { firstSeats, replayScan } from './scan-replay';
 import { collectScoreWords, scoreWordsText } from './score-words';
+import { foldLetters } from '$lib/text/poem-match';
 import { wordKey } from '$lib/text-diff';
 
 export interface SavedScanSong {
@@ -49,7 +50,7 @@ const tokensOf = (text: string): string[] => text.split(/\s+/u).filter(Boolean);
 const lettersOf = (word: string): string => word.normalize('NFC').toLowerCase().replaceAll('ё', 'е').replace(/[^\p{L}]/gu, '');
 const timesIn = (tokens: readonly string[], token: string): number => tokens.filter((t) => t === token).length;
 
-/** What each note holds, without what is read back from the slot. `changed`: a word that differs only in its letters, by its line and place. */
+/** What each note holds, without what is read back from the slot, its old or modern spelling with it («АФровъ», «АФров»). `changed`: a word that differs only in its letters, by its line and place. */
 function sameSeats(saved: PairingMap, earlier: PairingMap, changed: ReadonlySet<string>): boolean {
 	const ids = Object.keys(saved);
 	if (ids.length !== Object.keys(earlier).length) return false;
@@ -59,7 +60,7 @@ function sameSeats(saved: PairingMap, earlier: PairingMap, changed: ReadonlySet<
 		if (p.kind !== 'syllable' || q.kind !== 'syllable') return true;
 		const [a, b] = [p.origin, q.origin];
 		if (a.lineIndex !== b.lineIndex || a.wordIndex !== b.wordIndex || a.slotIndex !== b.slotIndex) return false;
-		return changed.has(wordKey(a.lineIndex, a.wordIndex)) || (lettersOf(p.cyrillic) === lettersOf(q.cyrillic) && a.word === b.word);
+		return changed.has(wordKey(a.lineIndex, a.wordIndex)) || (foldLetters(p.cyrillic) === foldLetters(q.cyrillic) && foldLetters(a.word ?? '') === foldLetters(b.word ?? ''));
 	});
 }
 
