@@ -362,9 +362,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'cosmetic.reconstitution.right': { en: 'Reconstitution',             fr: 'Reconstitution' },
 	'cosmetic.openSyllabification.left':  { en: 'Default syllabification', fr: 'Syllabification par défaut' },
 	'cosmetic.openSyllabification.right': { en: 'Open syllables',           fr: 'Syllabes ouvertes' },
-	// DRAFT, both languages, for Dann to rule (2026-12-28): the fourth line, which starts on.
-	'cosmetic.translations.left':  { en: 'Without a translation',       fr: 'Sans traduction' },
-	'cosmetic.translations.right': { en: 'With a translation',          fr: 'Avec une traduction' },
+	// The fourth line, shown at rest. RULED by Dann, 2026-12-28: the English and its sides (06:34 UTC), the French (06:37 UTC).
+	'cosmetic.translations.left':  { en: 'Show poetic translation', fr: 'Afficher la traduction poétique' },
+	'cosmetic.translations.right': { en: 'Hide poetic translation', fr: 'Masquer la traduction poétique' },
 
 	// ── Legacy display keys (backward compatibility) ─────────
 	'display.heading':             { en: 'Display',                      fr: 'Affichage' },

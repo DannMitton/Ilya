@@ -23,15 +23,17 @@ for (const [language, words] of [['en', 'As a scroll smokes and burns away over 
 	});
 }
 
-test('the switch starts on, hides the translations, and is remembered', async ({ page }) => {
+test('the translations show at rest, and the switch hides them and is remembered', async ({ page }) => {
 	await page.goto('/');
 	await waitForDictionary(page);
 	await type(page, POEM);
 	await expect(row(page, 1)).toContainText('(As a scroll', { timeout: 20_000 });
 	await expandStation(page, 'IPA');
 	const toggle = page.locator('#notation-toggles [role="switch"]').last();
-	await expect(toggle).toBeChecked();
+	await expect(toggle).not.toBeChecked();
 	await toggle.click();
+	await expect(toggle).toHaveAccessibleName('Hide poetic translation');
+	await expect(toggle).toBeChecked();
 	await expect(row(page, 1)).toBeHidden();
 	await page.reload();
 	await waitForDictionary(page);

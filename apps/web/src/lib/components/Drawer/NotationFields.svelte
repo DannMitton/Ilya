@@ -63,7 +63,8 @@
 		preference('shcha', 'shcha'),
 		preference('reconstitution', 'reconstitution'),
 		{ name: 'openSyllabification', on: openSyllabification, set: onopensyllabificationchange },
-		{ name: 'translations', on: showTranslations, set: ontranslationschange },
+		// At rest it shows, and turning it on hides (Dann 2026-12-28: "Deafault is show, manual toggle is hide").
+		{ name: 'translations', on: !showTranslations, set: (hide: boolean) => ontranslationschange(!hide) },
 	]);
 </script>
 
