@@ -1,13 +1,14 @@
 /**
- * cyrillic-names.ts: the listed person whom a score names in Russian, «П. И. Чайковский» or «Слова А. К. Толстого».
+ * header-names.ts: the listed person whom a score names, «П. И. Чайковский», «Слова А. К. Толстого», or "P. I. Tchaikovsky",
+ * or « Piotr Ilitch Tchaïkovski ».
  *
- * Dann, 2026-12-28: "There should be dates populating the composer and poet data". The lists carry each name in Cyrillic, but the
- * score header was compared with the English forms alone, so a Russian name went to the page as it came, without its dates.
+ * Dann, 2026-12-28: "There should be dates populating the composer and poet data". The score header was compared with the lists' own
+ * English forms alone, so a name in Russian, or by its initials, went to the page as it came, without its dates.
  *
  * NEVER A GUESS. Every word of the name has to fit the one entry, and a surname alone names nobody. The dates in the score, where it
  * prints any, have to be the entry's. A name that another musician or poet shared is left as the score has it (`SHARED`).
  */
-import type { PersonEntry } from './composers-poets';
+import { OTHER_SURNAMES, type PersonEntry } from './composers-poets';
 
 /** Second names, by the entry's `latin`. An entry that has none here (pen names) fits no name that carries one. */
 const PATRONYMICS: Record<string, string> = {
@@ -122,31 +123,103 @@ const isName = (word: string, name: string, surname = false): boolean => word ==
 const isGiven = (word: string, name: string): boolean => isName(word, name) || plain(name).startsWith(word);
 
 const CREDIT = /^\s*(музыка|муз|слова|сл|стихи|текст|перевод|пер|композитор|автор)(?=[\s.:])[\s.:]*/u;
+const CREDIT_LATIN = /^\s*(music|composed|composer|words|text|lyrics|poem|poet|translation|translated|musique|paroles|poeme|texte|traduction)(?=[\s:])\s*(by\s|de\s|d['’])?[\s:]*/;
 const YEARS = /\(?\s*\d{4}(?:\s*[-–—]\s*\d{4})?\s*(?:гг?\.)?\s*\)?/gu;
 
-function fits(entry: PersonEntry, words: string[]): boolean {
-	const [surname, givenNames] = entry.cyrillic.split(', ');
+/* ── Latin letters ── */
+
+const bare = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+/** One spelling of a surname for the several ways of writing Russian in Latin letters: "Tschaikowsky", "Chaykovskiy", "Tchaikovsky". */
+const latinSurname = (name: string): string =>
+	bare(name).replace(/tsch|tch/g, 'ch').replace(/w/g, 'v').replace(/ff$/, 'v').replace(/kh/g, 'h').replace(/[yj]/g, 'i').replace(/i+/g, 'i');
+/** A first or second name by its consonants, which the spellings share: "Pyotr", "Piotr", and "Peter"; "Ilyich" and "Ilitch". */
+const consonants = (name: string): string =>
+	bare(name)
+		.replace(/tsch|tch|ch/g, 'č')
+		.replace(/kh/g, 'h')
+		.replace(/ph/g, 'f')
+		.replace(/w/g, 'v')
+		.replace(/x/g, 'ks')
+		.replace(/[aeiouyj]/g, '')
+		.replace(/c/g, 'k')
+		.replace(/(.)\1+/g, '$1');
+
+/** The Latin letters that stand for each Cyrillic one, for a second name, which the lists have in Cyrillic alone. */
+const LATIN: Record<string, string> = {
+	а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', з: 'z', и: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ь: '', э: 'e', ю: 'yu', я: 'ya',
+};
+const inLatin = (cyrillic: string): string => [...plain(cyrillic)].map((letter) => LATIN[letter] ?? letter).join('');
+/** What a name can be cut to, where that is more than its first letter in `LATIN`: «Ю.» is "Yu.", "Iu.", "J.", or "Y." */
+const CUT: Record<string, string[]> = {
+	е: ['e', 'y', 'ye', 'i', 'ie', 'j', 'je'],
+	и: ['i', 'j'],
+	к: ['k', 'c'],
+	ф: ['f', 'fy', 'th'],
+	ц: ['c', 't', 'ts', 'tz'],
+	в: ['v', 'w'],
+	ю: ['y', 'yu', 'i', 'iu', 'iou', 'j', 'ju'],
+	я: ['y', 'ya', 'i', 'ia', 'j', 'ja'],
+};
+
+/** `forms` are the name's Latin spellings; `cyrillic` is the same name in Russian. */
+const isGivenInLatin = (word: string, cyrillic: string, forms: string[]): boolean =>
+	(CUT[plain(cyrillic)[0]] ?? []).includes(word) || forms.some((form) => bare(form).startsWith(word) || (word.length > 2 && consonants(word) === consonants(form)));
+
+/* ── The match ── */
+
+/** How one script's words are held against an entry. */
+interface Reader {
+	isSurname(word: string): boolean;
+	isFirst(word: string): boolean;
+	isSecond(word: string, patronymic: string): boolean;
+}
+
+function cyrillicReader(entry: PersonEntry): Reader {
+	const [surname, given] = entry.cyrillic.split(', ');
 	const surnames = [surname, ALSO_SURNAME[entry.latin] ?? surname];
-	const isSurname = (word: string) => surnames.some((s) => isName(word, s, true));
-	const given = isSurname(words[words.length - 1]) ? words.slice(0, -1) : isSurname(words[0]) ? words.slice(1) : [];
+	const firsts = [given.split(' ')[0], ALSO_GIVEN[entry.latin] ?? given.split(' ')[0]];
+	return {
+		isSurname: (word) => surnames.some((s) => isName(word, s, true)),
+		isFirst: (word) => firsts.some((f) => isGiven(word, f)),
+		isSecond: isGiven,
+	};
+}
+
+function latinReader(entry: PersonEntry): Reader {
+	const forms = [entry.latin, entry.french ?? entry.latin].map((form) => form.split(', '));
+	const surnames = [...forms.map(([surname]) => surname), ...(OTHER_SURNAMES[entry.latin] ?? [])].map(latinSurname);
+	const firsts = forms.map(([, given]) => given.split(' ')[0]);
+	return {
+		isSurname: (word) => surnames.includes(latinSurname(word)),
+		isFirst: (word) => isGivenInLatin(word, entry.cyrillic.split(', ')[1], firsts),
+		isSecond: (word, patronymic) => isGivenInLatin(word, patronymic, [inLatin(patronymic)]),
+	};
+}
+
+function fits(entry: PersonEntry, words: string[], reader: Reader, dated: boolean): boolean {
+	const given = reader.isSurname(words[words.length - 1]) ? words.slice(0, -1) : reader.isSurname(words[0]) ? words.slice(1) : [];
 	if (given.length === 0 || given.length > 2) return false;
 	const [first, second] = given;
-	const firstName = givenNames.split(' ')[0];
-	if (!isGiven(first, firstName) && !isGiven(first, ALSO_GIVEN[entry.latin] ?? firstName)) return false;
+	if (!reader.isFirst(first)) return false;
 	const patronymic = PATRONYMICS[entry.latin];
-	if (second !== undefined && (patronymic === undefined || !isGiven(second, patronymic))) return false;
+	if (second !== undefined && (patronymic === undefined || !reader.isSecond(second, patronymic))) return false;
+	// The years of birth and death tell two namesakes apart.
+	if (dated) return true;
 	if (SHARED[entry.latin] === 'second') return second !== undefined;
 	return SHARED[entry.latin] !== 'first' || first.length > 1;
 }
 
-/** The one listed person whom `raw` names in Cyrillic, or null where there is none, more than one, or any doubt. */
-export function personNamedInCyrillic(raw: string, list: PersonEntry[]): PersonEntry | null {
-	if (!/\p{Script=Cyrillic}/u.test(raw)) return null;
+/** The one listed person whom `raw` names, in Russian or in Latin letters, or null where there is none, more than one, or any doubt. */
+export function personNamed(raw: string, list: PersonEntry[]): PersonEntry | null {
+	const russian = /\p{Script=Cyrillic}/u.test(raw);
 	const years: string[] = raw.match(/\d{4}/g) ?? [];
-	const name = plain(raw).replace(YEARS, ' ').replace(CREDIT, '');
+	const name = (russian ? plain(raw) : bare(raw)).replace(YEARS, ' ').replace(russian ? CREDIT : CREDIT_LATIN, '');
 	if (/\d/.test(name)) return null;
-	const words = (name.match(/\p{L}+(?:-\p{L}+)*/gu) ?? []).filter((word) => word !== 'фон');
+	// In Latin letters an apostrophe can stand for the soft sign, "Il'ich".
+	const words = (name.replace(/['’ʹ]/g, '').match(/\p{L}+(?:-\p{L}+)*/gu) ?? []).filter((word) => word !== 'фон' && word !== 'von');
 	if (words.length < 2) return null;
-	const found = list.filter((entry) => years.every((year) => entry.dates.includes(year)) && fits(entry, words));
+	const found = list.filter(
+		(entry) => years.every((year) => entry.dates.includes(year)) && fits(entry, words, russian ? cyrillicReader(entry) : latinReader(entry), years.length === 2),
+	);
 	return found.length === 1 ? found[0] : null;
 }

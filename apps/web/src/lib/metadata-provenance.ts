@@ -31,7 +31,7 @@
 import type { SongMetadata } from './types';
 import type { WorkMetadata } from '@ilya/score-parser';
 import { formatForPaper, formatNameForPaper, COMPOSERS, POETS, type PersonEntry } from './composers-poets';
-import { personNamedInCyrillic } from './cyrillic-names';
+import { personNamed } from './header-names';
 
 /** A song-metadata field name. */
 export type MetadataField = keyof SongMetadata;
@@ -62,11 +62,11 @@ function isScoreHeaderField(k: string): k is MetadataField {
 
 /**
  * A header's name as it is stored: a listed person in the dropdown's own
- * English form, with dates, whether the score has the name in English or in
- * Russian (`cyrillic-names.ts`). Any other name is kept as the score has it.
+ * English form, with dates, whether the score has the name whole, by its
+ * initials, in English, or in Russian (`header-names.ts`). Any other name is kept as the score has it.
  */
 function nameFromHeader(raw: string, list: PersonEntry[]): string {
-	const person = personNamedInCyrillic(raw, list);
+	const person = personNamed(raw, list);
 	return person ? formatForPaper(person) : formatNameForPaper(raw, list);
 }
 
@@ -75,14 +75,14 @@ const PEOPLE = { composer: COMPOSERS, poet: [...POETS, ...COMPOSERS], translator
 const PERSON_FIELDS = ['composer', 'poet', 'translator'] as const;
 
 /**
- * A song saved before Ilya knew Russian names in a header still holds them
+ * A song saved before Ilya knew these names in a header still holds them
  * without dates. The fields that a score filled are read again as the song
  * opens; a name that the singer typed has no tag, and stays as typed.
  */
 export function savedScoreNames(metadata: SongMetadata, fromScore: ReadonlySet<MetadataField>): SongMetadata {
 	const next = { ...metadata };
 	for (const field of PERSON_FIELDS) {
-		const person = fromScore.has(field) ? personNamedInCyrillic(next[field], PEOPLE[field]) : null;
+		const person = fromScore.has(field) ? personNamed(next[field], PEOPLE[field]) : null;
 		if (person) next[field] = formatForPaper(person);
 	}
 	return next;
