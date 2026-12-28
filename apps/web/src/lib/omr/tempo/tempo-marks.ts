@@ -40,7 +40,8 @@ export function marksOnPage(lines: readonly (readonly ReadWord[])[], page: PageP
 		const place = placeMark(mark, page);
 		return place ? [{ ...mark, place }] : [];
 	});
-	seated.sort((a, b) => b.words.length - a.words.length || b.size - a.size || Number(a.cut) - Number(b.cut) || a.off - b.off || b.conf - a.conf);
+	// Of two looks at the same words, the one that saw an unread word beside them saw more.
+	seated.sort((a, b) => b.words.length - a.words.length || b.size - a.size || Number(b.cut) - Number(a.cut) || a.off - b.off || b.conf - a.conf);
 	const out: SeatedMark[] = [];
 	for (const m of seated) {
 		if (!out.some((o) => near(o, m))) out.push(m);
@@ -51,7 +52,7 @@ export function marksOnPage(lines: readonly (readonly ReadWord[])[], page: PageP
 /** One mark for each moment, in the order of the music: the one with more words where two staves print it. */
 export function onePerMoment(marks: readonly SeatedMark[], space: number): SeatedMark[] {
 	const out: SeatedMark[] = [];
-	for (const m of [...marks].sort((a, b) => b.words.length - a.words.length || b.size - a.size || Number(a.cut) - Number(b.cut) || a.place.over - b.place.over)) {
+	for (const m of [...marks].sort((a, b) => b.words.length - a.words.length || b.size - a.size || Number(b.cut) - Number(a.cut) || a.place.over - b.place.over)) {
 		const same = out.some((o) => o.place.system === m.place.system && o.kind === m.kind && (o.place.bar === m.place.bar || Math.abs(o.place.bar - m.place.bar) === 1) && Math.abs(o.place.x - m.place.x) < ONE_MOMENT * space);
 		if (!same) out.push(m);
 	}

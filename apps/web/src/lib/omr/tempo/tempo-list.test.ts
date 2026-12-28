@@ -97,9 +97,15 @@ describe('what the reader got wrong', () => {
 		expect(read('poco rit. bbb')).toEqual(['turn: poco rit.']);
 	});
 
+	it('counts no smudge as a word', () => {
+		expect(tempoIn(line('Allegro a')).map((m) => [m.words, m.size])).toEqual([[['allegro'], 1]]);
+	});
+
 	it('says that a heading is not whole, where a word of it could not be read', () => {
 		const [allegro, unread] = line('Allegretto burlescqmente');
 		expect(tempoIn([allegro, { ...unread, conf: 28 }]).map((m) => [m.text, m.cut])).toEqual([['Allegretto …', true]]);
+		const [andantino, noise] = line('Andantino. abcd');
+		expect(tempoIn([andantino, { ...noise, conf: 28 }]).map((m) => m.text)).toEqual(['Andantino']);
 		expect(read('molto sostenuto e con')).toEqual(['steady: molto sostenuto …']);
 	});
 

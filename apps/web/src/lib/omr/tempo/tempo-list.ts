@@ -123,9 +123,9 @@ export interface Found {
 	kind: TempoKind;
 	/** The mark as it is written into the score. */
 	text: string;
-	/** Its words of the list, as they are compared. */
+	/** Its words of the list, as they are compared: the joining words that `text` leaves out are among them. */
 	words: string[];
-	/** How many words it holds, the ones that are not on the list too. */
+	/** How many words `text` holds, the ones that are not on the list too. */
 	size: number;
 	/** A word of it could not be read, and « … » stands there. */
 	cut: boolean;
@@ -198,7 +198,8 @@ function heading(tokens: readonly Token[], i: number, j: number, floor: number):
 				continue;
 			}
 			if (!stranger(tokens[k])) break;
-			if (tokens[k].word.conf < SURE_STRANGER) return { at, cut: true };
+			// After a full stop (« Andantino. ♩ = 84 ») an unread piece is no word of the heading.
+			if (tokens[k].word.conf < SURE_STRANGER) return { at, cut: step < 0 || !tokens[at].text.endsWith('.') };
 			at = k;
 		}
 		return { at, cut: false };
@@ -213,7 +214,7 @@ const ENDS_NOTHING = new Set(['a', 'al', 'ad', 'e', 'ed', 'di', 'del', 'con', 'i
 const OPENS_NOTHING = new Set(['e', 'ed', 'ma', 'und', 'di', 'del', 'i', 'l', '1']);
 
 /** The mark as the score writes it: the list's spelling, the print's capital, and I for the figure after « Tempo ». */
-function written(run: readonly Known[], tokens: readonly string[], kind: TempoKind, next: string, cutBefore = false, cutAfter = false): { text: string; cut: boolean } {
+function written(run: readonly Known[], tokens: readonly string[], kind: TempoKind, next: string, cutBefore = false, cutAfter = false): { text: string; cut: boolean; kept: readonly Known[] } {
 	let from = 0;
 	let to = run.length;
 	const extra = (w: Known, joins: ReadonlySet<string>) => joins.has(w.key) || (kind !== 'steady' && (w.kind === 'mood' || w.key === 'im' || w.key === 'cresc' || w.key === 'crescendo'));
@@ -233,7 +234,7 @@ function written(run: readonly Known[], tokens: readonly string[], kind: TempoKi
 	}
 	const words = out.join(' ');
 	const text = /^\P{L}*\p{Lu}/u.test(tokens[from]) ? words[0].toUpperCase() + words.slice(1) : words;
-	return { text: `${cutBefore ? '… ' : ''}${text}${cutAfter || lost ? ' …' : ''}`, cut: cutBefore || cutAfter || lost };
+	return { text: `${cutBefore ? '… ' : ''}${text}${cutAfter || lost ? ' …' : ''}`, cut: cutBefore || cutAfter || lost, kept: run.slice(from, to) };
 }
 
 /** The tempo marks in one line of the reader's words. */
@@ -273,11 +274,14 @@ export function tempoIn(line: readonly ReadWord[]): Found[] {
 			if (kind === 'steady') part = tokens.slice(whole.from, whole.to);
 			const all = part.map((t): Known => t.known ?? { kind: 'with', written: stranger(t) ?? t.text, key: bare(t.text), off: 0 });
 			const boxes = part.map((t) => t.word);
+			const { text, cut, kept } = written(all, part.map((t) => t.text), kind, next, whole.cutBefore, whole.cutAfter);
 			out.push({
 				kind,
-				...written(all, part.map((t) => t.text), kind, next, whole.cutBefore, whole.cutAfter),
-				words: part.flatMap((t) => (t.known ? [t.known.key] : [])),
-				size: part.length,
+				text,
+				cut,
+				// « Allegro a » is one word and a smudge: it may not outdo another look's « Allegro agitato ».
+				words: part.flatMap((t, k) => (t.known && (kept.includes(all[k]) || kind !== 'steady' || t.known.key.length > 1) ? [t.known.key] : [])),
+				size: kept.length,
 				raw: part.map((t) => t.text).join(' '),
 				off: all.reduce((n, w) => n + w.off, 0),
 				conf,
