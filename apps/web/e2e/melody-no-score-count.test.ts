@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openIlya, voiceStore } from './helpers';
+import { openIlya, showTab, voiceStore } from './helpers';
 
 /*
  * Lane 69 Step 3, rewritten by lane 162: MELODY with no score attached. Its page draws a squircle, and under it NOTES, whose first line says where the voice stands.
@@ -15,7 +15,7 @@ const READING = (f1: number, f2: number) => ({ f1, f2, confidence: 'high', f2Qua
 
 async function openMelodyWithNoScore(page: Page, formants: Record<string, unknown>) {
 	await openIlya(page, { store: voiceStore({ formants, voiceType: 'soprano' }) });
-	await page.locator('#tab-markup').click();
+	await showTab(page, 'markup');
 	await expect(page.locator('[data-blank-state]').first()).toBeVisible({ timeout: 20_000 });
 }
 // NOTES under the blank state's squircle (`components/Paper/BlankState.svelte`) holds the status line, then the provisional sentence if any, so the first is the status line.

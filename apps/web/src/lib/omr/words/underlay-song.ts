@@ -34,6 +34,7 @@ import type { UnderlayPage } from './underlay-page';
 import { measureCount, voiceNotes } from './underlay-prepare';
 import { writeNaturals } from '../notes/natural-signs';
 import { writeLyrics } from './underlay-words';
+import { chorusStart, type SystemEdge } from '../choir-bracket';
 import { mergeRanges } from '../unread-bars';
 import type { BarRange } from '$lib/score/bar-ranges';
 import type { KeptSystem, SystemWhy } from '$lib/library/kept-reading';
@@ -68,6 +69,8 @@ export interface SongUnderlay {
 	otherLines: boolean;
 	/** The song's first bar of each system that ends with a bracketed line set apart (`verse-labels.ts`). */
 	marks: number[];
+	/** The first system of a chorus that takes over from the soloist to the end, named as `KeptSystem` names it (`choir-bracket.ts`). Absent where the score shows none. */
+	chorus?: { page: number; system: number };
 	/**
 	 * The words no note took, in the song's order, each placed among the words as the arrival reads them (a fused pair counts two),
 	 * and the number of words the pages gave that reach the joined text, a fused pair counted once (`carried-words.ts`). Absent where none was left out, so a song with none has the record it had.
@@ -106,6 +109,7 @@ export function applyUnderlay(read: readonly string[], pages: readonly (Underlay
 	const unread: Unread[] = [];
 	const kept: KeptSystem[] = [];
 	const marks: number[] = [];
+	const edges: { at: { page: number; system: number }; edge: SystemEdge | undefined }[] = [];
 	let writtenSystems = 0;
 	pages.forEach((page, i) => {
 		if (alone[i]) return;
@@ -117,17 +121,20 @@ export function applyUnderlay(read: readonly string[], pages: readonly (Underlay
 		}
 		page.systems.forEach((system, s) => {
 			if (system.bars) kept.push({ page: (scanPages?.[i] ?? i) + 1, system: s + 1, bars: [system.bars[0] + before[i], system.bars[1] + before[i]], why: whyOf(system.why), ...(system.band ? { band: system.band } : {}), ...(system.barXs ? { barXs: system.barXs.map((b) => ({ ...b, bar: b.bar + before[i] })) } : {}), ...(system.foot !== undefined ? { foot: system.foot } : {}) });
+			if (system.bars) edges.push({ at: { page: (scanPages?.[i] ?? i) + 1, system: s + 1 }, edge: system.edge });
 			if (system.mark && system.bars) marks.push(system.bars[0] + before[i]);
 			if (system.written) writtenSystems++;
 			else if (system.bars && !system.silent) unread.push({ page: i + 1, system: s + 1, bars: [system.bars[0] + before[i], system.bars[1] + before[i]], why: system.why ?? 'not written' });
 		});
 	});
+	const start = chorusStart(edges.map((e) => e.edge));
+	const chorus = start === null ? {} : { chorus: edges[start].at };
 	const others = pages.flatMap((p, i) => (p && !alone[i] ? p.systems.filter((s) => s.written && s.otherLine) : []));
 	const syllables = pages.reduce((n, p, i) => n + (p && !alone[i] ? p.words.reduce((m, w) => m + w.syllables.length, 0) : 0), 0);
 	const notRead = pages.flatMap((p, i) => (p === null ? [`page ${i + 1} could not be read`] : []));
 	if (syllables === 0) {
 		const why = notRead.length ? `${notRead.join('; ')}, and no other page has a word, so nothing is written` : 'no voice staff with words was found, so nothing is written';
-		return { xmls: [...xmls], written: false, line: why, syllables: 0, unseated, unread, unreadBars: [], otherLines: false, marks, systems: kept };
+		return { xmls: [...xmls], written: false, line: why, syllables: 0, unseated, unread, unreadBars: [], otherLines: false, marks, systems: kept, ...chorus };
 	}
 	// The left-out words in the song's order. A word's place is a count of the words as the ARRIVAL reads them (`vowel-resolver.ts`,
 	// `withCarried`): a fused pair, a word holding a no-break space the reader's fold wrote, is two there, so each page word weighs one
@@ -172,6 +179,7 @@ export function applyUnderlay(read: readonly string[], pages: readonly (Underlay
 		otherLines: others.length >= 2 && others.length * 2 >= writtenSystems,
 		marks,
 		systems: kept,
+		...chorus,
 		...(carried.length > 0 || noteless.length > 0 ? { carried: { words: carried, given, ...(noteless.length > 0 ? { noteless, syllables: lyrics } : {}) } } : {}),
 	};
 }

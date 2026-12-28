@@ -3,7 +3,7 @@
  *
  * The clef and time signature hit areas (`ClefControls.svelte`, `TimeSignatureControls.svelte`) are `position: fixed` buttons placed from the
  * drawn symbol's bounding rect. A rect read while the page is still moving goes stale when the motion ends. MEASURED on a 390 px phone: the
- * MELODY tab slides in (`tabSlideFromRight`, 175 ms, `+page.svelte`); when the pages are drawn during that slide, the last read lands mid-slide
+ * MELODY tab slid in for 175 ms (it blends since 2026-12-26, and no page moves: `blend.ts`); when the pages are drawn during that slide, the last read lands mid-slide
  * and the clef's button stays 4 to 11 px right of the clef, over the grace note before the system's first note, so a tap on that grace note
  * opened the clef menu instead of the Loupe. A slide or a fade ends in `animationend` or `transitionend`, and a web font that arrives late
  * moves the glyphs, so each of those asks for a fresh read too, beside the scroll and resize that always did.

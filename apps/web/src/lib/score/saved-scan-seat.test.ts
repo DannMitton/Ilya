@@ -25,7 +25,7 @@ const xml = (software = 'homr'): string => `<score-partwise><identification><enc
 
 const linesOf = (text: string) => processText(text, { language: 'en' });
 async function saved(): Promise<{ before: ParseResult; text: string; pairings: PairingMap }> {
-	const before = (await ingestReadingAsBefore(xml()))!;
+	const before = (await ingestReadingAsBefore(xml()))!.result;
 	const text = scoreWordsText(collectScoreWords(before.score, 1));
 	const lines = linesOf(text);
 	const pairings = rekeySeatsToLines(seatCliticFolds(before.score, seatScoreWords(before.score, {}, lines).map), lines).map;

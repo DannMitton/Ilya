@@ -33,7 +33,7 @@ test('the stress circles, the ё sign, the choices, and the reset are 44 px to a
 	await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
 	await page.locator('.drawer-pull').click();
 	const poem = page.locator('textarea.text-input');
-	await expect(poem).toBeEnabled({ timeout: 45_000 });
+	await expect(poem).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await poem.fill('тайна летела');
 	await page.locator('.paper-container [data-word-index="0-1"]').waitFor({ state: 'attached' });
 	await page.locator('.drawer-pull').click();
@@ -75,3 +75,37 @@ test('the stress circles, the ё sign, the choices, and the reset are 44 px to a
 	await expect(song.first()).toBeVisible();
 	for (let i = 0; i < (await song.count()); i++) await floor(song.nth(i), `song button ${i + 1}`);
 });
+
+// The reset arrow lay on the last letter of a long word once the card's word was drawn larger (batch 5, 2026-12-26).
+for (const width of [390, 320]) {
+	test(`the reset stands clear of a long word, ${width} px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/');
+		await page.locator('.drawer-pull').click();
+		const poem = page.locator('textarea.text-input');
+		await expect(poem).toBeEnabled({ timeout: 45_000 });
+		await poem.fill('Альпухары достопримечательность');
+		await page.locator('.paper-container [data-word-index="0-1"]').waitFor({ state: 'attached' });
+		await page.locator('.drawer-pull').click();
+		await choosePage(page);
+		for (const index of ['0-0', '0-1']) {
+			await page.locator(`.paper-container [data-word-index="${index}"]`).click();
+			await page.waitForTimeout(800);
+			await page.locator('.stress-circle').nth(1).click();
+			await page.locator('.stress-chooser .provenance-choice').first().click();
+			await expect(page.locator('.reset-button')).toBeVisible();
+			const room = await page.locator('.word-stack:has(.reset-button)').evaluate((card) => {
+				const word = document.createRange();
+				word.selectNodeContents(card.querySelector('.word-cyrillic')!);
+				const box = card.getBoundingClientRect();
+				return { gap: card.querySelector('.reset-button')!.getBoundingClientRect().left - word.getBoundingClientRect().right, left: box.left, right: innerWidth - box.right };
+			});
+			expect(room.gap, 'the word and the arrow').toBeGreaterThanOrEqual(4);
+			expect(room.left, 'the card, left').toBeGreaterThanOrEqual(0);
+			expect(room.right, 'the card, right').toBeGreaterThanOrEqual(0);
+			await page.screenshot({ path: test.info().outputPath(`card-${index}.png`) });
+			await page.locator('.drawer-pull').click();
+			await page.waitForTimeout(500);
+		}
+	});
+}

@@ -13,7 +13,7 @@ test('a mark the singer places is explained in the reading view, and no mark mea
 	await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
 	await page.locator('.drawer-pull').tap();
 	const poem = page.locator('textarea.text-input');
-	await expect(poem).toBeEnabled({ timeout: 45_000 });
+	await expect(poem).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await poem.fill('тайна');
 	await page.locator('.drawer-pull').tap();
 	const aid = page.locator('.reading-aid');

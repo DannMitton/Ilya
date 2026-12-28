@@ -103,7 +103,7 @@ function greyPage(): GreyPage {
 }
 
 describe('the two ink levels', () => {
-	it('takes the staff lines’ level from the page and keeps the glyphs’ at 140', () => {
+	it('takes the staff lines’ level from the page and, asked without homr’s boxes, keeps the glyphs’ at 140', () => {
 		// anchor 180 (the staff lines are over one per cent of the page), paper 230: 180 + 0.85 × 50, rounded
 		expect(inkLevels(greyPage())).toEqual({ rule: 223, glyph: 140 });
 	});
@@ -126,7 +126,66 @@ describe('the two ink levels', () => {
 	});
 });
 
+/** The page of `page()` as a pale scan: every pixel moved between `dark` for black ink and `paper` for white. */
+function pale(dark: number, paper: number): GreyPage {
+	const g = page();
+	return { ...g, data: g.data.map((v) => Math.round(dark + ((paper - dark) * v) / 255)) };
+}
+
+describe('the glyph level of a page (QUEUE row 218)', () => {
+	const glyphOf = (g: GreyPage) => inkLevels(g, [box]).glyph;
+
+	it('finds the bar line of a pale scan, and the place after it, where 140 finds neither', () => {
+		const g = pale(150, 230);
+		const ink = inkLevels(g, [box]);
+		expect(ink.glyph).toBe(194);
+		const st = staffIn(g, box, ink)!;
+		expect(barLines(g, st, { ...ink, glyph: 140 })).toEqual([]);
+		expect(barLines(g, st, ink)).toEqual([{ x0: 800, x1: 802 }]);
+		expect(windowsOf(g, st, 0, ink).map((w) => w.kind)).toEqual(['start', 'bar']);
+	});
+
+	it('keeps a bar line that 140 finds where thick staff lines at its end look like a notehead at the paler level', () => {
+		const g = pale(120, 230);
+		// a pale smudge round the bar line's top: ink at the page's level, paper at 140
+		for (let y = TOP - 8; y < TOP + 9; y++) for (let x = 778; x < 799; x++) g.data[y * W + x] = Math.min(g.data[y * W + x], 160);
+		const ink = inkLevels(g, [box]);
+		expect(ink.glyph).toBeGreaterThan(160);
+		const st = staffIn(g, box, ink)!;
+		expect(barLines(g, st, ink)).toEqual([{ x0: 800, x1: 802 }]);
+	});
+
+	it('reads a clean scan and a dark photograph at 140, as before', () => {
+		expect(glyphOf(page())).toBe(140);
+		expect(glyphOf(pale(10, 190))).toBe(140);
+	});
+
+	it('takes the dark from the staves, so a page with little on it is judged as a full one', () => {
+		const small = pale(150, 230);
+		const rows = 8;
+		const data = new Uint8Array(W * H * rows).fill(230);
+		data.set(small.data);
+		const g = { width: W, height: H * rows, data };
+		expect(inkLevels(g, [{ ...box, cy: box.cy / rows, h: box.h / rows }]).glyph).toBe(194);
+	});
+
+	it('gives a level, never NaN, where the boxes hold no pixel of the page', () => {
+		expect(inkLevels(page(), [{ ...box, cx: 3 }]).glyph).toBe(140);
+	});
+});
+
 describe('bandOf and placesOf', () => {
+	it('spreads a pale page’s greys to black and white for the network, and leaves a clean page alone', () => {
+		const g = pale(150, 230);
+		const ink = inkLevels(g, [box]);
+		expect(ink.pale).toEqual({ dark: 150, paper: 230 });
+		const st = staffIn(g, box, ink)!;
+		const clean = bandOf(page(), st).band.data;
+		const spread = bandOf(g, st, ink.pale).band.data;
+		expect(Math.max(...spread.map((v, i) => Math.abs(v - clean[i])))).toBeLessThanOrEqual(2);
+		expect(inkLevels(page(), [box])).toEqual({ rule: 217, glyph: 140 });
+	});
+
 	it('shrinks the staff to ten pixels a space, and places the seats on the second, middle, and fourth lines', () => {
 		const g = page();
 		const st = staffIn(g, box, inkLevels(g))!;

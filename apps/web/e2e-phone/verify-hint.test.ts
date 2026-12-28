@@ -12,7 +12,7 @@ for (const [language, start] of [['en', 'Ilya can’t tell which syllable'], ['f
 		await expect(page.locator('.drawer-pull')).toBeVisible({ timeout: 45_000 });
 		await page.locator('.drawer-pull').tap();
 		const poem = page.locator('textarea.text-input');
-		await expect(poem).toBeEnabled({ timeout: 45_000 });
+		await expect(poem).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 		await poem.fill('бурлакота');
 		await page.locator('.paper-container [data-word-index="0-0"]').waitFor({ state: 'attached' });
 		await page.locator('.drawer-pull').tap();

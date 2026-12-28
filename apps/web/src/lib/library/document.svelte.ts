@@ -10,14 +10,16 @@
  * awaits the load, constructs from the result, and only then makes the autosave
  * effect. An effect cannot see an unrestored state that never existed.
  */
+import { dictionaryIsIn } from '@ilya/dictionary';
 import type { SongMetadata } from '$lib/types';
 import type { MetadataField } from '$lib/metadata-provenance';
 import type { PairingMap } from '$lib/score/pairings';
 import type { CorrectionMap } from '$lib/score/correction';
 import type { KeyChoice } from '@ilya/score-parser';
 import { rememberLast } from '$lib/text/remember-last';
-import { WordMarks } from '$lib/text/word-marks.svelte';
+import { carryRows, WordMarks } from '$lib/text/word-marks.svelte';
 import { wordGrid } from '$lib/pipeline';
+import { diffWordGrid } from '$lib/text-diff';
 import { mapsFromRows, markMapsEmpty, rowsFromMaps, type WordMarkRows } from './word-mark-rows';
 import type { GlossEdit } from '$lib/text/gloss-edit';
 import {
@@ -95,6 +97,9 @@ export class SongDocument {
 	/** Row 144: the clef chip has been shown for this song (`SongRecord.clefChipShown`). */
 	clefChipShown = $state(false);
 
+	/** The chorus that follows the soloist's part is shown too (`SongRecord.keepChorus`). */
+	keepChorus = $state(false);
+
 	/**
 	 * Row 48, the singer's tempo for this song, or null where the score decides.
 	 * Saved through the same path as `transposition`: the choice, never the
@@ -142,11 +147,19 @@ export class SongDocument {
 	 * reload inside the quiet pause still writes the mark on its own word (`rowsFromMaps`, Fable's amendment 4).
 	 */
 	lyricsMarksGrid: string[][] = [];
-	/** Lyrics rows loaded while Lyrics were empty: held, neither applied nor dropped, until the score's words are known. */
-	#heldLyricsRows: MarkRow[] = [];
+	/** The stored text that Lyrics' held marks are keyed to; '' where the score lends the words. */
+	#heldLyricsText = '';
 	/** The singer's own gloss or word mark stands on a word of the Lyrics. */
 	get lyricsMarked(): boolean {
-		return this.glossOverrides.size > 0 || this.#heldLyricsRows.length > 0 || Object.values(this.lyricsMarks.maps()).some((m) => m.size > 0);
+		return this.glossOverrides.size > 0 || this.lyricsMarks.held.length > 0 || !markMapsEmpty(this.lyricsMarks.maps());
+	}
+
+	/**
+	 * Work stands on the words of Lyrics: a score, whose syllables follow them, or the singer's own marks. Transcribing carries that work
+	 * along when a word changes, and transcribing needs the dictionary, so INPUT's field waits for the dictionary only where this is true.
+	 */
+	get lyricsCarryWork(): boolean {
+		return this.source !== null || this.lyricsMarked || Object.keys(this.pairings).length > 0;
 	}
 
 	/** What the drawer's storage notice renders. Replaces `pairingsSaveError`. */
@@ -335,6 +348,7 @@ export class SongDocument {
 			transposition: this.transposition,
 			octaveReading: this.octaveReading,
 			clefChipShown: this.clefChipShown,
+			keepChorus: this.keepChorus,
 			tempo: this.tempo,
 			publishedPoem: this.publishedPoem,
 			publishedGlosses: this.publishedGlosses,
@@ -345,13 +359,16 @@ export class SongDocument {
 		};
 	}
 
-	/** `wordGrid` of a text: the save effect asks on every keystroke. */
-	readonly #gridOf = rememberLast(wordGrid, 2);
+	/** `wordGrid` of a text: the save effect asks on every keystroke. Before the dictionary is in, the words read otherwise, so nothing is remembered. */
+	readonly #rememberedGrid = rememberLast(wordGrid, 2);
+	#gridOf(text: string): string[][] {
+		return dictionaryIsIn() ? this.#rememberedGrid(text) : wordGrid(text);
+	}
 
 	/**
 	 * The marks as rows, read through `$state` so the effect tracks every map. Lyrics' keys describe `lyricsMarksGrid`
 	 * (or the text itself where none is set), and are carried to the text as it stands now. The Poem's are carried at
-	 * once on every edit (`carryPoemEdit`), so they describe the poem as it stands.
+	 * once on every edit (`carryPoemEdit`), so they describe the poem as it stands. Marks that are held are written back as they came.
 	 */
 	#markRows(): WordMarkRows {
 		const lyricsMaps = this.lyricsMarks.maps();
@@ -359,67 +376,65 @@ export class SongDocument {
 		const lyricsEmpty = markMapsEmpty(lyricsMaps);
 		const lyricsText = this.inputText.trim() === '' ? null : this.#gridOf(this.inputText);
 		const keyed = this.lyricsMarksGrid.length > 0 ? this.lyricsMarksGrid : (lyricsText ?? []);
-		const lyrics = [...(lyricsEmpty ? [] : rowsFromMaps(lyricsMaps, keyed, lyricsText)), ...this.#heldLyricsRows];
-		const poem = markMapsEmpty(poemMaps) ? [] : rowsFromMaps(poemMaps, this.#gridOf(this.publishedPoem), null);
+		const lyrics = [...(lyricsEmpty ? [] : rowsFromMaps(lyricsMaps, keyed, lyricsText)), ...this.#heldLyrics()];
+		const poem = [...(markMapsEmpty(poemMaps) ? [] : rowsFromMaps(poemMaps, this.#gridOf(this.publishedPoem), null)), ...this.poemMarks.held];
 		return { ...(lyrics.length ? { lyrics } : {}), ...(poem.length ? { poem } : {}) };
 	}
 
+	/** Lyrics' held marks, each on its word as Lyrics stand now. */
+	#heldLyrics(): readonly MarkRow[] {
+		const [rows, from, to] = [this.lyricsMarks.held, this.#heldLyricsText, this.inputText];
+		if (rows.length === 0 || from === to || from.trim() === '' || to.trim() === '') return rows;
+		return carryRows(rows, diffWordGrid(wordGrid(from), wordGrid(to)));
+	}
+
 	/**
-	 * Load both witnesses' marks from a record, in `#apply` and so under its guard: a load is not a change. Each row's
-	 * anchor is checked against the stored text BEFORE the first transcription (the pipeline reads the stress and ё marks,
-	 * and a clitic a stress mark promotes changes the slots the seats were made against). A row whose word is no longer
-	 * there is dropped and counted. Lyrics that come from the score are not in the record, so those rows are held.
+	 * Load both witnesses' marks from a record, in `#apply` and so under its guard: a load is not a change. They are held first, and put on
+	 * their words at once where those can be read (`placeMarks`).
 	 */
 	#loadMarks(record: SongRecord): void {
 		const rows = record.wordMarks ?? {};
-		let dropped = 0;
-		this.#heldLyricsRows = [];
-		this.lyricsMarksGrid = wordGrid(record.poem);
-		if (rows.lyrics?.length && record.poem.trim() === '') {
-			this.#heldLyricsRows = rows.lyrics;
-			this.lyricsMarks.clear();
-		} else {
-			const lyrics = mapsFromRows(rows.lyrics ?? [], this.lyricsMarksGrid);
-			this.lyricsMarks.load(lyrics.maps);
-			dropped += lyrics.dropped;
+		for (const [marks, stored] of [[this.lyricsMarks, rows.lyrics], [this.poemMarks, rows.poem]] as const) {
+			marks.clear();
+			marks.held = stored ?? [];
 		}
-		const poem = mapsFromRows(rows.poem ?? [], wordGrid(record.publishedPoem ?? ''));
-		this.poemMarks.load(poem.maps);
-		dropped += poem.dropped;
-		this.#say(dropped, record);
-	}
-
-	#say(dropped: number, record: SongRecord): void {
-		if (dropped > 0) console.info(`[Ilya] "${record.name || record.id}": ${dropped} word mark(s) dropped, their word is no longer where it was set.`);
+		this.#heldLyricsText = record.poem;
+		this.lyricsMarksGrid = wordGrid(record.poem);
+		this.placeMarks('');
 	}
 
 	/**
-	 * Where Lyrics come from the score (`ShownText.lent`), the words exist only once the stored scan is read, after
-	 * open. The page calls this with them: the marks keyed to those words follow their grid, and any rows held at load are
-	 * checked against it and applied. Where the singer has typed Lyrics meanwhile, the held rows are checked against those.
+	 * Puts the held marks on their words, BEFORE the first transcription (the pipeline reads the stress and ё marks, and a clitic a stress mark
+	 * promotes changes the slots the seats were made against). Each row's anchor is checked against the word at its key, and a row whose word is
+	 * no longer there is dropped and counted. The page calls this as soon as the words can be read, which takes two things:
+	 *
+	 *   - THE DICTIONARY. Without it «рѣшеткой» keeps its old letters, no anchor in today's spelling matches, and the marks were lost with every
+	 *     reload (2026-12-28). It may never come; the marks are then held, and saved as they are, for as long as the song is open.
+	 *   - THE WORDS. Where Lyrics come from the score (`ShownText.lent`), they exist only once the stored scan is read: `derived`. The marks keyed
+	 *     to those words follow their grid. Where the singer has typed Lyrics meanwhile, the held rows are checked against those.
+	 *
 	 * Cheap when there is nothing held and Lyrics hold text.
 	 */
-	syncLyricsMarks(derived: string): void {
+	placeMarks(derived: string): void {
+		if (!dictionaryIsIn()) return;
+		const poem = this.poemMarks.held.length > 0 ? mapsFromRows(this.poemMarks.held, wordGrid(this.publishedPoem)) : null;
 		const own = this.inputText.trim() !== '';
-		if (own && this.#heldLyricsRows.length === 0) return;
 		const text = own ? this.inputText : derived;
-		if (text.trim() === '') return;
-		const grid = wordGrid(text);
-		if (!own) this.lyricsMarksGrid = grid;
-		if (this.#heldLyricsRows.length === 0) return;
-		const held = this.#heldLyricsRows;
-		this.#heldLyricsRows = [];
-		const { maps, dropped } = mapsFromRows(held, grid);
-		this.lyricsMarksGrid = grid;
-		// A load is not a change: under the same guard `#apply` uses, unless a row was dropped, which is a change worth saving.
-		if (dropped === 0) {
+		const held = text.trim() !== '' && this.lyricsMarks.held.length > 0;
+		if (held || (!own && text.trim() !== '')) this.lyricsMarksGrid = wordGrid(text);
+		const lyrics = held ? mapsFromRows(this.#heldLyrics(), this.lyricsMarksGrid) : null;
+		if (!poem && !lyrics) return;
+		const dropped = (poem?.dropped ?? 0) + (lyrics?.dropped ?? 0);
+		// A load is not a change: under the same guard `#apply` uses, unless a mark on the score's words was dropped, which is a change worth saving.
+		if (own || !lyrics?.dropped) {
 			this.#applying = true;
 			queueMicrotask(() => {
 				this.#applying = false;
 			});
 		}
-		this.lyricsMarks.load(maps);
-		this.#say(dropped, this.#base);
+		if (poem) this.poemMarks.load(poem.maps);
+		if (lyrics) this.lyricsMarks.load(lyrics.maps);
+		if (dropped > 0) console.info(`[Ilya] "${this.#base.name || this.id}": ${dropped} word mark(s) dropped, their word is no longer where it was set.`);
 	}
 
 	/** A page that is going does not see its IndexedDB write land, so what is not saved yet is also written where a write is immediate. */
@@ -474,7 +489,6 @@ export class SongDocument {
 		this.glossAnchors = new Map();
 		this.lyricsMarks.clear();
 		this.lyricsMarksGrid = [];
-		this.#heldLyricsRows = [];
 		this.publishedPoem = '';
 		this.publishedGlosses = new Map();
 		this.publishedGlossAnchors = new Map();
@@ -501,6 +515,7 @@ export class SongDocument {
 		this.transposition = fields.transposition;
 		this.octaveReading = fields.octaveReading;
 		this.clefChipShown = fields.clefChipShown;
+		this.keepChorus = fields.keepChorus;
 		this.tempo = fields.tempo;
 		this.publishedPoem = fields.publishedPoem;
 		this.publishedGlosses = fields.publishedGlosses as Map<string, GlossEdit>;

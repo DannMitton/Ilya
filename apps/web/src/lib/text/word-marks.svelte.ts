@@ -10,6 +10,27 @@ import type { UserStressSource } from '$lib/stress-source';
 import type { SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';
 import { rekeyByWord, rekeyByWordChar, type TextDiff } from '$lib/text-diff';
 
+/**
+ * ROW 184 (WORD MARKS), THE INSPECTOR'S WORD MARKS ON THE SONG, RULED BY DANN 2026-11-09 20:44. One mark on one word:
+ * `[key, kind, value, anchor]`. `key` is the word's `"lineIndex-wordIndex"` in the witness's own text (a ё
+ * toggle adds `-charIndex`); `value` is the map's value as the page holds it (`spot`'s is the singer's CHOICE,
+ * `true` reconstituted and `false` reduced, ruled 22:20, never an inversion of the device-wide setting); `anchor`
+ * is the word's clean form, ё folded (`glossAnchorForm`), so a mark never lands on another word. `rhyme`'s value is `true`:
+ * the singer set the word's -кий rhyme reading aside (rhyme lane 49); a word with no row keeps the reading the matcher finds.
+ */
+export type MarkKind = 'stress' | 'yo' | 'syllables' | 'spot' | 'rhyme';
+export type MarkValue = UserStressOverride | YoToggle | SyllableOverride | boolean;
+export type MarkRow = [key: string, kind: MarkKind, value: MarkValue, anchorWord: string];
+
+/** Rows as they are stored, each moved to where its word stands after an edit. A row whose word is gone goes with it. */
+export function carryRows(rows: readonly MarkRow[], diff: TextDiff): MarkRow[] {
+	if (diff.unchanged) return [...rows];
+	return rows.flatMap(([key, kind, value, anchor]) => {
+		const [to] = (kind === 'yo' ? rekeyByWordChar : rekeyByWord)(new Map([[key, true]]), diff).keys();
+		return to === undefined ? [] : [[to, kind, value, anchor] as MarkRow];
+	});
+}
+
 /** The four maps one witness holds, as plain Maps. */
 export interface MarkMaps {
 	stress: ReadonlyMap<string, UserStressOverride>;
@@ -19,6 +40,8 @@ export interface MarkMaps {
 	spot: ReadonlyMap<string, boolean>;
 	/** The words whose -кий rhyme reading the singer set aside (value `true`; the word then reads stage). */
 	rhyme: ReadonlyMap<string, boolean>;
+	/** Saved marks whose words cannot be read yet (`WordMarks.held`). */
+	held?: readonly MarkRow[];
 }
 
 export class WordMarks {
@@ -40,6 +63,13 @@ export class WordMarks {
 	 */
 	rhyme = $state<Map<string, boolean>>(new Map());
 
+	/**
+	 * The saved marks of a text whose words cannot be read yet: the dictionary is still loading, or the score that lends the words is. They are
+	 * neither applied nor dropped, are saved as they are, and move with an edit. Not reactive: what changes them changes the text too, or puts
+	 * them in the maps.
+	 */
+	held: readonly MarkRow[] = [];
+
 	/** One word's ё marks, by the place of the letter in the word. */
 	yoOf(wordKey: string): Map<number, YoToggle> {
 		const prefix = `${wordKey}-`;
@@ -53,13 +83,15 @@ export class WordMarks {
 		this.syllables = new Map(maps.syllables);
 		this.spot = new Map(maps.spot);
 		this.rhyme = new Map(maps.rhyme);
+		this.held = maps.held ?? [];
 	}
 	maps(): MarkMaps {
-		return { stress: this.stress, yo: this.yo, syllables: this.syllables, spot: this.spot, rhyme: this.rhyme };
+		return { stress: this.stress, yo: this.yo, syllables: this.syllables, spot: this.spot, rhyme: this.rhyme, ...(this.held.length > 0 ? { held: this.held } : {}) };
 	}
 
 	/** Everything a Clear drops. */
 	clear(): void {
+		this.held = [];
 		this.spot = new Map();
 		this.rhyme = new Map();
 		this.stress = new Map();
@@ -67,9 +99,16 @@ export class WordMarks {
 		this.syllables = new Map();
 	}
 
+	/** The words are divided by another rule now, so the singer's divisions by the old one go, the held ones too. */
+	clearSyllables(): void {
+		this.syllables = new Map();
+		this.held = this.held.filter(([, kind]) => kind !== 'syllables');
+	}
+
 	/** The marks follow their words across a text edit (`text-diff.ts`, N.112). */
 	carry(diff: TextDiff): void {
 		if (diff.unchanged) return;
+		this.held = carryRows(this.held, diff);
 		this.spot = rekeyByWord(this.spot, diff);
 		this.rhyme = rekeyByWord(this.rhyme, diff);
 		this.stress = rekeyByWord(this.stress, diff);

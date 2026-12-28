@@ -7,20 +7,20 @@
 	import GuideFigure from './GuideFigure.svelte';
 	import ReportLink from '$lib/components/ReportLink.svelte'; import type { ReportSubject } from '$lib/report';
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
-	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
+	import { screenHidden, onReadingPopstate, screensBehind } from '$lib/reading-screens.svelte';
 	import { currentGuideAnchor } from '$lib/guide-anchors';
-	import GuideScreenLinks from './GuideScreenLinks.svelte'; import ReadingFind from './ReadingFind.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte';
+	import GuideScreenLinks from './GuideScreenLinks.svelte'; import ReadingFind from './ReadingFind.svelte'; import UkraineSentence from './UkraineSentence.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte';
 
 	interface Props {
 		language: Language;
-		onready?: () => void;
+		onready?: () => void; whole?: boolean; // `whole`: Find's own copy, read once and never shown
 	}
 
-	let { language, onready }: Props = $props();
+	let { language, onready, whole = false }: Props = $props();
 
 	/* One screen at a time; the browser's Back and Forward move between screens. */
 	onMount(() => {
-		onready?.();
+		if (whole) return; onready?.();
 		return onReadingPopstate('guide', (id) => scrollToAnchor(currentGuideAnchor(id)));
 	});
 
@@ -50,7 +50,7 @@
 							<h2 id="guide-start" class="sr-only">Commencer ici</h2>
 							<div class="band-deck"><em>Ilya</em> transcrit le russe chanté, le place sous les notes de votre partition et montre comment un chant se situe dans une voix.</div>
 						</div>
-
+						<UkraineSentence {language} />
 						<h2 id="guide-quickstarts" class="home-label" data-screen-top>DÉMARRAGES RAPIDES</h2>
 						<ol class="home-rows">
 							<li><a class="home-row" href="#guide-qs-transcribe"><span class="row-num">1<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title" role="heading" aria-level="3">Transcrire un texte russe</span> <span class="row-scene">J’ai besoin d’une transcription de mon poème russe prête pour ma prochaine leçon.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
@@ -64,7 +64,7 @@
 						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" /><p class="home-pointer">Ouvrez <strong>LES COMMANDES</strong>, au bas de l’écran, pour la table des matières complète : Référence, Votre vie privée, Licences et plus encore.</p>
 						</section>
 
-						<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
+						{#if whole || screensBehind('guide')}<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 7 ÉTAPES</p>
@@ -76,9 +76,9 @@
 							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Ouvrez <em>Ilya</em></strong>, puis choisissez Commencer. Si <em>Ilya</em> propose de s’installer sur votre téléphone, les deux choix conviennent.</li>
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choisissez TEXTE</strong> en haut de l’écran, puis ouvrez ENTRÉE dans LES COMMANDES. Si vous ne voyez pas ENTRÉE, choisissez LES COMMANDES au bas de l’écran.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Collez le poème</strong> dans POÈME. <em>Ilya</em> en compte les lignes, pour que vous puissiez vous assurer que tout est arrivé intact. <GuideFigure name="qs-transcribe-3-paste" alt={'ENTRÉE, avec un poème de quatre vers collé dans POÈME; en dessous, POÈME : 4 lignes.'} {language} /></li>
-							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Lisez votre transcription</strong> dans TEXTE, où chaque mot s’affiche en colonne, avec l’API en haut, le russe au milieu et une courte glose du dictionnaire en dessous. Pour les mots marqués « À VÉRIFIER », c’est à vous de placer l’accent tonique sur la bonne syllabe. <GuideFigure name="qs-transcribe-4-text" alt={'TEXTE présente le poème mot à mot : l’API en haut, le russe au milieu, la glose en dessous. Deux mots portent un cadre pointillé marqué À VÉRIFIER.'} {language} /></li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Lisez votre transcription</strong> dans TEXTE, où chaque mot s’affiche en colonne, avec l’API en haut, le russe au milieu et une courte glose du dictionnaire en dessous. Pour les mots marqués « À VÉRIFIER », c’est à vous de placer l’accent tonique sur la bonne syllabe. <GuideFigure name="qs-transcribe-4-text" alt={'TEXTE présente le poème mot à mot : l’API en haut, le russe au milieu, la glose en dessous. Un mot, Альпухары, porte un cadre pointillé marqué À VÉRIFIER.'} {language} /></li>
 							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Sélectionnez un mot marqué</strong> « À VÉRIFIER », puis placez l’accent tonique sur la bonne syllabe et indiquez à <em>Ilya</em> d’où il vient : Dictionnaire si vous l’avez trouvé dans un dictionnaire, Compositrice ou compositeur si la mise en musique le fixe, ou Mon choix s’il relève de votre jugement. Vous remarquerez peut-être que d’autres voyelles changent en réponse à l’accent que vous placez, et ce comportement est attendu. <GuideFigure name="qs-transcribe-5-card" alt={'La fiche du mot Alpoukhary : ses lettres groupées par syllabe, chacune sur son son, un cercle sous chaque syllabe, et la rangée Dictionnaire, Compositrice ou compositeur, Mon choix pour la syllabe 3.'} {language} /> <GuideFigure name="qs-transcribe-5b-stressed" alt={'La même fiche, la syllabe 3 accentuée et marquée comme choix de la partition : chaque syllabe nomme maintenant sa position, de prétonique éloignée à posttonique immédiate.'} {language} /></li>
-							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Traitez chaque mot marqué.</strong> À mesure que le compte descend à zéro, remarquez que la légende de la page explique chaque marque que vous avez posée, afin que la personne qui vous enseigne ou vous accompagne voie quels choix sont les vôtres. <GuideFigure name="qs-transcribe-6-page" alt={'La strophe, les deux mots réglés : chacun porte une petite marque qui indique d’où vient son accent.'} {language} /> <GuideFigure name="qs-transcribe-6b-legend" alt={'Le bas de la page : la légende explique chaque marque, Vérifié dans le dictionnaire et Accent selon la partition.'} {language} /></li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Traitez chaque mot marqué.</strong> À mesure que le compte descend à zéro, remarquez que la légende de la page explique chaque marque que vous avez posée, afin que la personne qui vous enseigne ou vous accompagne voie quels choix sont les vôtres. <GuideFigure name="qs-transcribe-6-page" alt={'La strophe, une fois Альпухары réglé : une petite note de musique indique que son accent vient de la partition.'} {language} /> <GuideFigure name="qs-transcribe-6b-legend" alt={'Le bas de la page, où la légende explique cette marque : Accent selon la partition.'} {language} /></li>
 							<li><span class="step-num">7<span class="num-sep">{'. '}</span></span><strong>Imprimez la transcription.</strong> Choisissez Imprimer, puis enregistrez un PDF ou imprimez sur papier.</li>
 						</ol>
 
@@ -730,7 +730,7 @@
 						<p>Je réfléchis beaucoup au sens et à la finalité des choses. (C’est peut-être le propre de la basse de ruminer?) J’en suis venu à décider que mes raisons d’être sont 1) aimer ma famille, et 2) faire de l’art qui en vaut la peine. En créant <em>Ilya</em> et en l’offrant gratuitement à la communauté du chant, j’essaie d’aider. <em>Ilya</em> vise à éliminer les obstacles à la littératie cyrillique et à l’accès à des outils savants de qualité. N’importe qui peut utiliser <em>Ilya</em>. N’importe qui peut améliorer <em>Ilya</em>. L’invitation vous est ouverte.</p>
 
 						<p>Pour reprendre les mots de Grayson : « My goal is to provide a comprehensive resource that will help singers have the confidence to explore the canon of great, Russian vocal literature. » (Mon objectif est de fournir une ressource complète qui donnera aux chanteurs la confiance d’explorer le canon de la grande littérature vocale russe.) <em>Ilya</em> n’a pas d’autre vocation.</p>
-
+						<UkraineSentence {language} />
 						<p><em>Ilya porte affectueusement le nom du joueur de hockey russe fictif Ilya Rozanov, tiré de la série <em>Game Changer</em> (<em>Heated Rivalry</em>) de Rachel Reid, elle aussi originaire des Maritimes.</em></p>
 
 						<h3 id="guide-claude">Claude</h3>
@@ -797,7 +797,7 @@
 						<GuideSources {language} />
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
-						</section>
+						</section>{/if}
 
 						<div class="guide-spacer"></div>
 
@@ -810,7 +810,7 @@
 							<h2 id="guide-start" class="sr-only">Start here</h2>
 							<div class="band-deck"><em>Ilya</em> transcribes sung Russian, places it under the notes of your score, and shows how a song sits in a voice.</div>
 						</div>
-
+						<UkraineSentence {language} />
 						<h2 id="guide-quickstarts" class="home-label" data-screen-top>QUICKSTARTS</h2>
 						<ol class="home-rows">
 							<li><a class="home-row" href="#guide-qs-transcribe"><span class="row-num">1<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title" role="heading" aria-level="3">Transcribe a Russian text</span> <span class="row-scene">I need a transcription for my Russian poem ready for my next lesson.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
@@ -824,7 +824,7 @@
 						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" /><p class="home-pointer">Open <strong>CONTROLS</strong> at the bottom of the screen for the full contents: Reference, Your privacy, Licences, and more.</p>
 						</section>
 
-						<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
+						{#if whole || screensBehind('guide')}<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">QUICKSTART · 7 STEPS</p>
@@ -836,9 +836,9 @@
 							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Open <em>Ilya</em></strong>, then choose Begin. If <em>Ilya</em> offers to install itself on your phone, either choice is fine.</li>
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choose TEXT</strong> at the top of the screen, then open INPUT in CONTROLS. If you don’t see INPUT, choose CONTROLS at the bottom of the screen.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Paste the poem</strong> into POEM. <em>Ilya</em> counts its lines, so you can make sure that everything arrived intact. <GuideFigure name="qs-transcribe-3-paste" alt={'INPUT with a four-line poem pasted into POEM; beneath it, POEM: 4 lines.'} {language} /></li>
-							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Read your transcription</strong> in TEXT, where each word appears in a stack with the IPA on top, the Russian in the middle, and a short dictionary gloss underneath. Words marked “VERIFY” need you to assign stress to the right syllable. <GuideFigure name="qs-transcribe-4-text" alt={'TEXT showing the poem word by word: IPA above, Russian in the middle, the gloss below. Two words carry a dashed box marked VERIFY.'} {language} /></li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Read your transcription</strong> in TEXT, where each word appears in a stack with the IPA on top, the Russian in the middle, and a short dictionary gloss underneath. Words marked “VERIFY” need you to assign stress to the right syllable. <GuideFigure name="qs-transcribe-4-text" alt={'TEXT showing the poem word by word: IPA above, Russian in the middle, the gloss below. One word, Альпухары, carries a dashed box marked VERIFY.'} {language} /></li>
 							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Select a word marked “VERIFY,”</strong> then assign stress to the right syllable and tell <em>Ilya</em> where it came from: Dictionary if you found it in one, Composer if the composer’s setting decides it, or My assignment if it’s your own judgement. You may notice other vowels shifting in response to the stress you assign, and this behaviour is expected. <GuideFigure name="qs-transcribe-5-card" alt={'The card for the word Alpukhary: its letters grouped by syllable, each over its sound, a circle under each syllable, and the row Dictionary, Composer, My assignment for syllable 3.'} {language} /> <GuideFigure name="qs-transcribe-5b-stressed" alt={'The same card with syllable 3 stressed and marked as the composer’s setting: each syllable now names its place, from remote pre-stress to immediate post-stress.'} {language} /></li>
-							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Settle each marked word.</strong> As the count falls to zero, notice that the page’s legend explains each mark you made, so that a teacher or coach can see which choices are yours. <GuideFigure name="qs-transcribe-6-page" alt={'The stanza with both words settled: each carries a small mark for where its stress came from.'} {language} /> <GuideFigure name="qs-transcribe-6b-legend" alt={'The foot of the page: the legend explains each mark, Verified in dictionary and Composer’s setting.'} {language} /></li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Settle each marked word.</strong> As the count falls to zero, notice that the page’s legend explains each mark you made, so that a teacher or coach can see which choices are yours. <GuideFigure name="qs-transcribe-6-page" alt={'The stanza with Альпухары settled: a small music note shows that its stress comes from the score.'} {language} /> <GuideFigure name="qs-transcribe-6b-legend" alt={'The foot of the page, where the legend explains that mark: Composer’s setting.'} {language} /></li>
 							<li><span class="step-num">7<span class="num-sep">{'. '}</span></span><strong>Print the transcription.</strong> Choose Print, then save a PDF or print on paper.</li>
 						</ol>
 
@@ -1494,7 +1494,7 @@
 						<p>I think a lot about meaning and purpose. (Maybe it is the ethos of the bass to ruminate?) I have decided that for me, my reasons to be, are 1) to love my family, and 2) to make good art. By creating <em>Ilya</em>, and releasing it for free to the singing community, I’m trying to help. <em>Ilya</em> is about eliminating barriers to Cyrillic literacy, and barriers to accessing quality scholarly tools. Anybody can use <em>Ilya</em>. Anybody can improve <em>Ilya</em>. You are invited to do both.</p>
 
 						<p>To borrow Grayson’s words: “My goal is to provide a comprehensive resource that will help singers have the confidence to explore the canon of great, Russian vocal literature.” <em>Ilya</em> serves no clearer purpose than this.</p>
-
+						<UkraineSentence {language} />
 						<p><em>Ilya is affectionately named after the fictional Russian hockey player Ilya Rozanov from the <em>Game Changer</em> series (<em>Heated Rivalry</em>) by fellow Maritimer Rachel Reid.</em></p>
 
 						<h3 id="guide-claude">Claude</h3>
@@ -1552,7 +1552,7 @@
 						<GuideSources {language} />
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
-						</section>
+						</section>{/if}
 
 						<div class="guide-spacer"></div>
 

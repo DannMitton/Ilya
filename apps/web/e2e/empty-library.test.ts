@@ -53,7 +53,7 @@ test('the library is rebuilt on arrival, and the song typed next is there after 
 	expect(await makeShell(page)).toBe(0);
 
 	await page.goto('/');
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await expect(page.locator('.song-note')).toHaveCount(0);
 	await field(page).fill(WORDS);
 	await page.waitForTimeout(1500); // past the 800 ms autosave pause
@@ -69,8 +69,8 @@ test('two tabs arriving together both open, and both songs are kept', async ({ c
 	const other = await context.newPage();
 
 	await Promise.all([page.goto('/'), other.goto('/')]);
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
-	await expect(field(other)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
+	await expect(field(other)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await field(page).fill(WORDS);
 	await expect.poll(() => storedWords(page)).toContain(WORDS);
 
@@ -92,14 +92,14 @@ test('with another tab still holding the empty library, the lyrics are kept and 
 	await makeShell(holder, true);
 
 	await page.goto('/');
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await lyrics(page);
 	await field(page).fill(WORDS);
 	await page.waitForTimeout(1500);
 
 	await holder.close();
 	await page.reload();
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await lyrics(page);
 	await expect(field(page)).toHaveValue(WORDS);
 	expect(await storedWords(page)).toContain(WORDS); // in the library again, not the one-song fallback

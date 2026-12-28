@@ -10,9 +10,9 @@
  *
  * Pipeline:
  * 1. Fetch dictionary-manifest.json (no-cache); offline, the stored copy (N.195)
- * 2. Read the core binary from IndexedDB, else fetch `<core>.bin.gz` with byte
- *    progress and inflate it with `DecompressionStream('gzip')` (the raw
- *    `.bin` where that is missing or the `.gz` is not served)
+ * 2. Read the core binary from IndexedDB, else fetch it with byte progress: packed (`<core>.packed.bin.gz`, half the size), inflated with
+ *    `DecompressionStream('gzip')`, unpacked, and checked against the hash in its name. Where any of that fails, `<core>.bin.gz`; where the
+ *    platform cannot inflate or that is not served either, the raw `.bin`
  * 3. Open it (`CompactDictionary.open`: no parse, a few milliseconds) and
  *    inject it into Phase 1 through `compactDictionaryRecord`, so every lookup
  *    line in the engine and gloss pipeline reads it unchanged
@@ -45,7 +45,7 @@
  * - Gloss binary unavailable → short glosses remain; the next open retries
  */
 
-import { CompactDictionary, compactDictionaryRecord, setDictionary, setSingerSupplement, type StressDictionary } from '@ilya/dictionary';
+import { CompactDictionary, compactDictionaryRecord, setDictionary, setSingerSupplement, type StressDictionary, unpackCore, unpackGloss } from '@ilya/dictionary';
 import { setBlurbData } from '@ilya/blurb';
 import type { BlurbData } from '@ilya/blurb';
 import { messageOf } from './error-message';
@@ -90,6 +90,8 @@ interface CompactFile {
 	bytes: number;
 	/** Bytes of `<file>.gz`. */
 	gzBytes: number;
+	/** The same file, packed and gzipped (`packages/dictionary/src/compact-pack.ts`), and its size. */
+	packed?: { file: string; bytes: number };
 }
 
 interface DictionaryManifest {
@@ -283,45 +285,68 @@ async function gunzip(bytes: ArrayBuffer): Promise<ArrayBuffer> {
 	return new Response(stream).arrayBuffer();
 }
 
+type OnBytes = (received: number, total: number | null) => void;
+
 /**
- * Fetch one binary: `<file>.gz`, inflated, where the platform can inflate;
- * else, or when the `.gz` answers with an HTTP error, the raw `<file>`.
- * `onBytes(received, total)` reports compressed bytes as they arrive; total is
- * `Content-Length`, else the manifest's size for the file fetched.
+ * The bytes of one file in /data/, or the reason that the server gave none. `onBytes` reports them as they arrive; the total is
+ * `Content-Length`, else `expected`, the manifest's size.
  */
-async function fetchBinary(ref: CompactFile, onBytes?: (received: number, total: number | null) => void): Promise<ArrayBuffer> {
-	const gz = hasDecompression();
-	let response = await fetch(`/data/${gz ? `${ref.file}.gz` : ref.file}`);
-	let expected = gz ? ref.gzBytes : ref.bytes;
-	if (!response.ok && gz) {
-		response = await fetch(`/data/${ref.file}`);
-		expected = ref.bytes;
-	}
-	if (!response.ok) {
-		throw new Error(`HTTP ${response.status}: ${response.statusText} (${ref.file})`);
-	}
+async function download(file: string, expected: number, onBytes?: OnBytes): Promise<{ bytes: ArrayBuffer } | { refused: string }> {
+	const response = await fetch(`/data/${file}`);
+	if (!response.ok) return { refused: `HTTP ${response.status}: ${response.statusText} (${file})` };
 	const header = parseInt(response.headers.get('content-length') ?? '', 10);
 	const total = header > 0 ? header : expected > 0 ? expected : null;
-
-	let raw: ArrayBuffer;
 	if (!response.body) {
-		raw = await response.arrayBuffer();
-		onBytes?.(raw.byteLength, total);
-	} else {
-		const reader = response.body.getReader();
-		const chunks: Uint8Array[] = [];
-		let received = 0;
-		onBytes?.(0, total);
-		while (true) {
-			const { done, value } = await reader.read();
-			if (done) break;
-			chunks.push(value);
-			received += value.length;
-			onBytes?.(received, total);
-		}
-		raw = concat(chunks, received);
+		const bytes = await response.arrayBuffer();
+		onBytes?.(bytes.byteLength, total);
+		return { bytes };
 	}
-	return gz ? gunzip(raw) : raw;
+	const reader = response.body.getReader();
+	const chunks: Uint8Array[] = [];
+	let received = 0;
+	onBytes?.(0, total);
+	while (true) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		chunks.push(value);
+		received += value.length;
+		onBytes?.(received, total);
+	}
+	return { bytes: concat(chunks, received) };
+}
+
+/** Whether the bytes are the file that the name promises: a binary's name carries the first 8 digits of its SHA-256. */
+async function isNamed(file: string, bytes: Uint8Array): Promise<boolean> {
+	if (!globalThis.crypto?.subtle) return true; // a page with no secure context: gzip's own checksum has passed
+	const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>));
+	const hash = Array.from(digest.subarray(0, 4), (b) => b.toString(16).padStart(2, '0')).join('');
+	return file.includes(`.${hash}.`);
+}
+
+/**
+ * Fetch one binary. Packed where the platform can inflate; anything wrong with that copy, short of a lost connection, falls back to `<file>.gz`,
+ * and that one to the raw `<file>`.
+ */
+async function fetchBinary(ref: CompactFile, unpack: (packed: Uint8Array) => Uint8Array, onBytes?: OnBytes): Promise<ArrayBuffer> {
+	if (hasDecompression()) {
+		if (ref.packed) {
+			const got = await download(ref.packed.file, ref.packed.bytes, onBytes);
+			if ('bytes' in got) {
+				try {
+					const bytes = unpack(new Uint8Array(await gunzip(got.bytes)));
+					if (await isNamed(ref.file, bytes)) return bytes.buffer as ArrayBuffer;
+					console.warn(`[Ilya] ${ref.packed.file} is not the file it is named for; fetching ${ref.file}.gz.`);
+				} catch (error) {
+					console.warn(`[Ilya] ${ref.packed.file} did not unpack; fetching ${ref.file}.gz.`, error);
+				}
+			}
+		}
+		const got = await download(`${ref.file}.gz`, ref.gzBytes, onBytes);
+		if ('bytes' in got) return gunzip(got.bytes);
+	}
+	const got = await download(ref.file, ref.bytes, onBytes);
+	if ('refused' in got) throw new Error(got.refused);
+	return got.bytes;
 }
 
 // -------------------------------------------------------------------
@@ -424,10 +449,10 @@ export function installHomographEntries(
  * show full glosses in the inspector afterwards, as before. Non-fatal: short
  * glosses remain, and the next open retries.
  */
-async function loadGlossBinary(ref: CompactFile, reader: CompactDictionary): Promise<void> {
+async function loadGlossBinary(ref: CompactFile, reader: CompactDictionary, core: ArrayBuffer): Promise<void> {
 	let bytes = await getStoredBinary(ref);
 	const fetched = bytes === null;
-	if (!bytes) bytes = await fetchBinary(ref);
+	if (!bytes) bytes = await fetchBinary(ref, (packed) => unpackGloss(packed, new Uint8Array(core)));
 	reader.attachGloss(bytes);
 	if (fetched) void setStored(binKey(ref.file), bytes);
 }
@@ -443,12 +468,12 @@ const glossSettled: Promise<void> = new Promise((resolve) => {
 	settleGloss = resolve;
 });
 
-function scheduleGlossBinary(manifest: DictionaryManifest, reader: CompactDictionary): void {
+function scheduleGlossBinary(manifest: DictionaryManifest, reader: CompactDictionary, core: ArrayBuffer): void {
 	const ref = manifest.compact?.gloss;
 	if (!ref) return settleGloss();
 
 	whenIdle(() => {
-		loadGlossBinary(ref, reader)
+		loadGlossBinary(ref, reader, core)
 			.catch((err) => {
 				console.warn('[Ilya] Gloss tier load failed (short glosses remain in use):', err);
 			})
@@ -549,7 +574,7 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 			state.totalBytes = core.gzBytes;
 			emit();
 		} else {
-			coreBytes = await fetchBinary(core, (received, total) => {
+			coreBytes = await fetchBinary(core, unpackCore, (received, total) => {
 				state.receivedBytes = received;
 				state.totalBytes = total;
 				state.progress = total ? Math.min(received / total, 1) : -1;
@@ -597,7 +622,7 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 		emit();
 
 		// Full glosses in idle time, then the poem library. Non-blocking; failures are non-fatal.
-		scheduleGlossBinary(manifest, reader);
+		scheduleGlossBinary(manifest, reader, coreBytes);
 		schedulePoemTier(manifest);
 	} catch (error: unknown) {
 		const message = messageOf(error);

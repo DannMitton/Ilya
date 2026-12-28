@@ -685,3 +685,7 @@ A second blind reading, of 60 other places, found 58 better, 1 the same, and 1 w
 | кашка | clover, porridge / trèfle, bouillie | clover / trèfle | 1 | За лугами красной кашки |
 | заключить | to enclose, to end / enfermer, conclure | to enclose / enfermer | 1 | И всю природу заключить |
 | отражать | to reflect, to repel / réfléchir, repousser | to reflect / réfléchir | 1 | Образ её отражая |
+
+### Ruled by Dann, 28 December 2026
+
+Dann ruled the 30 French choices on six cards (07:10 to 07:13 UTC). 29 stand as drafted. «гулять» prints « flâner, festoyer », not « se promener, fêter » as the row above says. The French that comes from the two dictionaries still waits for Dann.

@@ -16,7 +16,9 @@ import {
 	lengthOf,
 	margin,
 	NOTHING,
+	PLAIN,
 	READINGS,
+	readWindow,
 	rivals,
 	state,
 	toHalf,
@@ -25,6 +27,7 @@ import {
 	type MetreSettings,
 	type Reading,
 } from './metre-reader';
+import { allOrNothing, mayBeShared } from './metre-model';
 
 /** A reading of `n` places where nothing stands, then `set(i, seat, cls, p)` puts a mark. */
 function blank(n: number): Reading & { set: (i: number, seat: number, cls: number, p: number) => void } {
@@ -164,5 +167,48 @@ describe('the checks', () => {
 		expect(cutRatio(band, lines, Array.from({ length: 40 }, (_, i) => i * 0.2), mark)).toBe(0);
 		for (let y = 10; y < 70; y++) for (let x = 19; x < 23; x++) band.data[y * 40 + x] = 0;
 		expect(cutRatio(band, lines, Array.from({ length: 40 }, (_, i) => i * 0.2), mark)).toBeGreaterThan(0.5);
+	});
+});
+
+describe('readWindow, ended early', () => {
+	/** A network that sees nothing, or a clear 3/4, on each look in turn; `looks` counts them. */
+	function net(shows: (look: number) => boolean) {
+		const seen = { looks: 0 };
+		const classify = async (_: Float32Array, n: number) => {
+			const probs = (shows(seen.looks++) ? threeFour() : blank(n / 3)).probs;
+			return { probs, feats: new Float32Array(n * 96) };
+		};
+		return { seen, classify };
+	}
+	const xs = blank(40).xs;
+	const read = (shows: (look: number) => boolean, settled?: Parameters<typeof readWindow>[4]) => {
+		const { seen, classify } = net(shows);
+		return readWindow(white(120, 60), xs, () => [20, 30, 40], classify, settled).then((readings) => ({ readings, looks: seen.looks }));
+	};
+
+	it('makes all nine readings in their order, the plain one first, where nothing ends it', async () => {
+		const { readings, looks } = await read((look) => look === 0);
+		expect(looks).toBe(9);
+		expect(readings.map((r) => r.xs[0])).toEqual(READINGS.map(([off]) => off));
+		expect(readings.map((r) => candidates(r).length > 0)).toEqual(READINGS.map((_, i) => i === PLAIN));
+	});
+
+	it('looks once at a window whose plain reading shows no mark, and nothing is stated', async () => {
+		for (const settled of [mayBeShared(SETTINGS), allOrNothing(SETTINGS)]) {
+			const { readings, looks } = await read(() => false, settled);
+			expect(looks).toBe(1);
+			expect(decide(readings, white(120, 60), () => [15, 20, 25, 30, 35], SETTINGS, null)).toEqual({ lab: null, why: 'a reading states nothing' });
+		}
+	});
+
+	it('reads a clear signature nine times', async () => {
+		expect((await read(() => true, mayBeShared(SETTINGS))).looks).toBe(9);
+		expect((await read(() => true, allOrNothing(SETTINGS))).looks).toBe(9);
+	});
+
+	it('goes on, where three staves may state it together, until fewer than four readings can', async () => {
+		expect((await read((look) => look === 0, allOrNothing(SETTINGS))).looks).toBe(2);
+		expect((await read((look) => look === 0, mayBeShared(SETTINGS))).looks).toBe(7);
+		expect((await read((look) => look === 0 || look > 5, mayBeShared(SETTINGS))).looks).toBe(9);
 	});
 });

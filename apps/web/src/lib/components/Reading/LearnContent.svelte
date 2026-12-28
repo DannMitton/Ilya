@@ -2,20 +2,20 @@
 	import './learn-content.css';
 	import { onMount } from 'svelte';
 	import type { Language } from '$lib/i18n';
-	import CursiveGlyph from './CursiveGlyph.svelte'; import ReadingFind from './ReadingFind.svelte'; import LearnStressMap from './LearnStressMap.svelte';
+	import CursiveGlyph from './CursiveGlyph.svelte'; import ReadingFind from './ReadingFind.svelte'; import UkraineSentence from './UkraineSentence.svelte'; import LearnStressMap from './LearnStressMap.svelte';
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
-	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
+	import { screenHidden, onReadingPopstate, screensBehind } from '$lib/reading-screens.svelte';
 
 	interface Props {
 		language: Language;
-		onready?: () => void;
+		onready?: () => void; whole?: boolean; // `whole`: Find's own copy, read once and never shown
 	}
 
-	let { language, onready }: Props = $props();
+	let { language, onready, whole = false }: Props = $props();
 
 	/* Each section is one screen. A link opens its screen and writes the address, so Back and Forward move between screens. */
 	onMount(() => {
-		onready?.();
+		if (whole) return; onready?.();
 		return onReadingPopstate('learn', (id) => scrollToAnchor(id));
 	});
 
@@ -40,7 +40,7 @@
 							<h2 id="learn-title" class="sr-only">La diction lyrique russe pour chanteuses et chanteurs</h2>
 							<div class="band-deck">Les règles de Grayson pour la diction lyrique russe, enseignées pour que vous puissiez aborder par vous-même le répertoire vocal russe.</div>
 						</div>
-
+						<UkraineSentence {language} />
 						<ol class="learn-cards">
 							<li><a class="learn-card step-1" href="#learn-unit-1"><span class="card-num">1<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les lettres</span> <span class="card-deck">Trente-trois lettres. À la fin de cette section, vous aurez fait connaissance avec chacune d’elles.</span></span></a></li>
 							<li><a class="learn-card step-2" href="#learn-unit-2"><span class="card-num">2<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">L’accent tonique</span> <span class="card-deck">Ici, c’est l’accent qui gouverne chaque son.</span></span></a></li>
@@ -53,7 +53,7 @@
 						</ol>
 						</section>
 
-						<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
+						{#if whole || screensBehind('learn')}<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
 						<div class="chapter-band band-learn">
 							<h2 id="learn-about">À propos de ce module</h2>
@@ -2056,7 +2056,7 @@
 						<p><strong>Barres obliques ou crochets droits.</strong> La transcription du linguiste est descriptive&#160;: elle consigne exactement ce qu’une personne a dit, entre crochets droits [&#160;]. Celle du coach de diction lyrique est prescriptive&#160;: elle indique à l’interprète ce qu’il faut viser, et devrait sans doute figurer entre barres obliques /&#160;/ (Mitton 2020, p.&#160;4). Les transcriptions d’<em>Ilya</em> sont prescriptives. Toutefois, l’usage des crochets droits pour les transcriptions API destinées au chant est si tenace dans les ouvrages de diction lyrique qu’on y voit aujourd’hui une convention, et <em>Ilya</em> la suit. Dans LEÇONS, les barres obliques signalent une citation directe de la transcription de Grayson.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
-						</section>
+						</section>{/if}
 
 						<div class="learn-colophon">
 						<hr />
@@ -2073,7 +2073,7 @@
 							<h2 id="learn-title" class="sr-only">Russian Lyric Diction for Singers</h2>
 							<div class="band-deck">Grayson’s rules for Russian lyric diction, taught so you can access Russian vocal literature on your own.</div>
 						</div>
-
+						<UkraineSentence {language} />
 						<ol class="learn-cards">
 							<li><a class="learn-card step-1" href="#learn-unit-1"><span class="card-num">1<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">The Letters</span> <span class="card-deck">Thirty-three letters. By the end of this section you will have met every one.</span></span></a></li>
 							<li><a class="learn-card step-2" href="#learn-unit-2"><span class="card-num">2<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Stress</span> <span class="card-deck">Every sound in this module depends on where the stress falls.</span></span></a></li>
@@ -2086,7 +2086,7 @@
 						</ol>
 						</section>
 
-						<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
+						{#if whole || screensBehind('learn')}<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						<div class="chapter-band band-learn">
 							<h2 id="learn-about">About This Module</h2>
@@ -4074,7 +4074,7 @@
 						<p><strong><em>Solidi</em> (slashes) versus square brackets.</strong> A linguist’s transcription is descriptive: it records exactly what a speaker said, captured in square brackets [&#160;]. A lyric diction coach’s is prescriptive: it tells a singer what to aim for, and should probably be captured in slashes used as brackets /&#160;/, also called <em>solidi</em> (Mitton 2020, p.&#160;4). <em>Ilya</em>’s transcriptions are prescriptive. However, the use of square brackets for singers’ IPA transcriptions is so persistent in lyric diction print literature that it is now seen as a convention of this literature, and <em>Ilya</em> follows it. In LEARN, slashes mark a direct quotation of Grayson’s own transcription.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
-						</section>
+						</section>{/if}
 
 						<div class="learn-colophon">
 						<hr />
