@@ -84,6 +84,23 @@ test.describe('the new capture screen on the stub', () => {
 		await expect(page.getByRole('heading', { name: 'Your vowel space' })).toBeVisible();
 	});
 
+	test('the explanation of a take leaves while the take runs, returns after a take with no reading, and goes once a vowel is recorded', async ({ page }) => {
+		test.setTimeout(90_000);
+		await open(page, { next: ['error-no-audio', 'captured'] });
+		await toCapture(page);
+		const explain = page.locator('.explain-first');
+		await expect(explain).toBeVisible();
+		await page.locator('.main').click();
+		await expect(explain).toHaveCount(0);
+		await settled(page);
+		await expect(count(page)).toHaveText(counted(0));
+		await expect(explain).toBeVisible();
+		await page.locator('.main').click();
+		await expect(count(page)).toHaveText(counted(1), { timeout: 40_000 });
+		await settled(page);
+		await expect(explain).toHaveCount(0);
+	});
+
 	test('the chart glides to the focused vowel on every change of focus, it does not snap, and the hide box is not live during a take', async ({ page }) => {
 		test.setTimeout(60_000);
 		await open(page);

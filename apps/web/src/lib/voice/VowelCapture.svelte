@@ -1,7 +1,7 @@
 <!--
 	THE CAPTURE SCREEN (the order is Dann's, 2026-11-16 00:32). One vowel at a time, in this order: the head and its
 	count; the vowel's row (the symbol in a circle, its spoken name, the drawing's credit and the two resonances, and the side view); the take line;
-	the cue, alone; the first-time explanation until a take has begun; the ten buttons in Grayson's order; Start and the second button (and, at ten
+	the cue, alone; the first-time explanation at rest until a vowel is recorded; the ten buttons in Grayson's order; Start and the second button (and, at ten
 	recorded, See your vowel space); the vowel space chart; then the hint, the sentence on the dots, the folded readings, the toggle that hides the chart
 	and the numbers during a take, and the quiet way back to the summary. A tap on a vowel focuses it; Start records it.
 
@@ -96,8 +96,6 @@
 	let hideWhileSinging = $state(false);
 	/** The readings list, closed until the singer opens it. Not stored; it never opens by itself, and a take closes it while the chart is hidden. */
 	let listOpen = $state(false);
-	/** Whether a take has begun on this screen: the first-time explanation shows until one has. */
-	let tookAny = $state(false);
 	let reducedMotion = $state(false);
 	/** The microphone's permission, read by `MicBefore`. Not `granted`, and this visit has not asked: Start asks inside the tap. */
 	let micState = $state<MicPermission>('pending');
@@ -228,7 +226,8 @@
 	const cue = $derived(cueText(cueShown(ritual, notice, selected, sungSet), language));
 	const hint = $derived(hintText(hintsFor({ active, confirmingClear, selected, sung: sungSet, voiceType, zoned: new Set(model.zones.map((z) => z.vowel)) }), language));
 	const main = $derived(mainButton(running, sungSet, selected, language));
-	const showExplain = $derived(!tookAny && sungSet.size === 0);
+	/** The explanation of a take, at rest until the first vowel is recorded: a take that ends with no reading brings it back, because that singer needs it most. */
+	const showExplain = $derived(ritual.phase === 'idle' && sungSet.size === 0);
 	/** The vowel the chart and the readout are about: the take's, while one is running or landing; else the selection. */
 	const subject = $derived(ritual.vowel ?? selected);
 	/** The readout: at rest and in the landing, and not while a notice is being read, when the cue has the whole row. */
@@ -245,7 +244,6 @@
 		if (hideWhileSinging) listOpen = false; // the list follows the chart and the readout: out of sight from the tap to the landing
 		notice = null;
 		confirmingClear = false;
-		tookAny = true;
 		wide = false;
 		visit.resume(); // the Start tap is a gesture: a context the system suspended between takes resumes here
 		ritual.begin(v);
