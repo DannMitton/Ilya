@@ -13,7 +13,8 @@ const { R, setBand, toTab, OUT, fillScorePiece } = require('./shoot.cjs');
   const kb = await key.boundingBox().catch(() => null);
   const where = pp.getByText(/^(Where this piece meets your voice|Là où cette pièce rencontre votre voix)$/i).first();
   const wb = await where.boundingBox().catch(() => null);
-  const box = where.locator('xpath=ancestor::*[self::section or self::div][1]');
+  // One finding that names its bars, as the picture's description says. The first on the page may speak of the whole song.
+  const box = pp.locator('.comment.event', { hasText: /each leap crosses|chaque saut franchit/ }).first();
   const fb = await box.boundingBox().catch(() => null);
   console.log(L, !!kb, !!wb, fb);
   if (kb) await page.screenshot({ path: `${OUT}/qs-insights-2-head_${L}_desk.png`, clip: { x: pb.x, y: pb.y, width: pb.width, height: kb.y - pb.y - 6 } });

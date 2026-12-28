@@ -111,7 +111,7 @@
 	}
 	/* Dots over every part need their own room: without it they touch the drawing above the vowel take's line. */
 	.dotted {
-		margin-top: var(--space-8);
+		margin-top: var(--space-12);
 	}
 	.part {
 		position: relative;
