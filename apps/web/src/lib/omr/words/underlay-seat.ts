@@ -228,6 +228,9 @@ const LATER_IN_SLUR = 3;
  */
 const FROM_LEFT = 1.5;
 
+/** Where a token stands for its note, in page pixels (`FROM_LEFT`). */
+export const judgedX = (t: Token, space: number): number => Math.min((t.x0 + t.x1) / 2, t.x0 + FROM_LEFT * space);
+
 /** The vowels a consonant is misread as: «ся» comes back as «е» and «я», «клю» as «ка» and «ю», «бѣ» as «о» and «ѣ», «шло» as «ші» and «ло», and «жес» as «же» and «е». */
 const FROM_CONSONANT = 'аеёоѣѳѵі';
 /** A piece that ends in one of them. */
@@ -284,7 +287,7 @@ export function seatTokens(tokens: Token[], notes: NotePlace[], space = Infinity
 	// The syllable tokens (by position in `sy`) left out as FAR, before the alignment: not the voice's lyric, so each takes no note and moves none.
 	const farK = new Set<number>();
 	if (free.length > 0) {
-		const cx = sy.map((i) => Math.min(centre[i], tokens[i].x0 + FROM_LEFT * space));
+		const cx = sy.map((i) => judgedX(tokens[i], space));
 		const reach = FAR_FACTOR * medianGap(xs);
 		cx.forEach((c, k) => {
 			if (reach > 0 && Math.abs(c - xs[nearestOf(c, xs)]) > reach) farK.add(k);

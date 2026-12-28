@@ -6,7 +6,7 @@
  */
 import { assertVowelPerNote, wholeTokenOf } from '../../assert-vowel-per-note';
 import { repairMisreadVowels } from './misread-vowels';
-import { readNotes, withoutSlurs, type NoteReading } from './note-reading';
+import { readNotes, withoutSlurs, withOwnSyllables, type NoteReading } from './note-reading';
 import { stopInsideWord } from './underlay-capitals';
 import { foldClitics, type CliticCall } from './underlay-clitics';
 import { mendCloseSet } from './underlay-close-set';
@@ -18,7 +18,7 @@ import { DEFAULT_INK_HEIGHT } from './underlay-frame';
 import { joinSpacedLetters, mendPieces, mendVowelless, mendYatAndHardSign } from './underlay-piece-mends';
 import { isContinuation, seatTokens, type NotePlace, type Seat, type Token } from './underlay-seat';
 import type { Tally } from './underlay-tally';
-import { rowWordSpans } from './underlay-tokens';
+import { dashApart, rowWordSpans } from './underlay-tokens';
 import { cutUnits, type VowelBoxCounts } from './underlay-units';
 import { hyphensAsStops } from './word-ends';
 
@@ -111,23 +111,36 @@ function syllablesOf(tokens: readonly Token[], at: RowAt, seams: RowSeams) {
 	return { cut, fold, folded, all, refused, refusedAt, keptFrom, units };
 }
 
+/** How many of the syllables are left with no note, seated on these notes. */
+const unseatedIn = (units: Token[], notes: NotePlace[], at: RowAt): number => seatTokens(units, notes, spaceToJudge(at)).filter((p) => p.unseated).length;
+
 /**
  * The reading, or the one by ties alone where the slurs leave a syllable with no note and the ties leave none. A slur seen in the wrong place can make
  * the counts even by chance, with the free notes at one end of the system and the words at the other (Glazunov op. 27 no. 2, system 2).
  */
 function readingThatSeats(reading: NoteReading, units: Token[], at: RowAt, count: number): NoteReading {
-	const lost = (notes: NotePlace[]): number => seatTokens(units, notes, spaceToJudge(at)).filter((p) => p.unseated).length;
 	const ties = withoutSlurs(at.notes);
-	if (!reading.slurs || lost(reading.notes) === 0 || lost(ties) > 0) return reading;
+	if (!reading.slurs || unseatedIn(units, reading.notes, at) === 0 || unseatedIn(units, ties, at) > 0) return reading;
 	return { ...readNotes(ties, { ...at.ext, notes: withoutSlurs(at.ext.notes) }, count, at.arm), slurFree: reading.slurFree };
+}
+
+/**
+ * The reading, with the notes under a slur given back that have a syllable of their own (`withOwnSyllables`), where fewer syllables are then left
+ * with no note: «ля» and «хлад-» stand under one curve, and «хлад-» had none (Mussorgsky, «Где ты, звёздочка»). Elsewhere the count is trusted.
+ */
+function boundBySyllables(reading: NoteReading, units: Token[], at: RowAt): NoteReading {
+	const space = spaceToJudge(at);
+	if (!reading.notes.some((n) => n.inSlur) || space === Infinity || unseatedIn(units, reading.notes, at) === 0) return reading;
+	const notes = withOwnSyllables([...reading.notes].sort((a, b) => a.x - b.x), units, space);
+	return unseatedIn(units, notes, at) < unseatedIn(units, reading.notes, at) ? { ...reading, notes, free: freeNoteXs(notes) } : reading;
 }
 
 /** Seat one row. `boxes` counts the letter boxes the row's tokens were split with, for the tally. */
 export function seatRow(tokens: readonly Token[], boxes: VowelBoxCounts, at: RowAt, seams: RowSeams, verse: (word: string) => boolean, tally: Tally): SeatedPlaces {
-	const syl = syllablesOf(mendLetters(tokens, at, seams, tally), at, seams);
+	const syl = syllablesOf(mendLetters(tokens.flatMap(dashApart), at, seams, tally), at, seams);
 	const { units, all, refused, refusedAt, keptFrom } = syl;
 	const count = units.filter(hasLetter).length;
-	const reading = readingThatSeats(readNotes(at.notes, at.ext, count, at.arm), units, at, count);
+	const reading = boundBySyllables(readingThatSeats(readNotes(at.notes, at.ext, count, at.arm), units, at, count), units, at);
 	const folded = reading.slurs || reading.extenders ? syl.fold(reading.free) : syl.folded;
 	// A LONG DASH IS THE PRINT'S LINE only in a system that took the marks, where it becomes `_`. Elsewhere it is the empty mark
 	// `splitTokens` made, and it is handed to `seatTokens` as a joint, `-`, where the print and the dictionary both witness that
