@@ -64,6 +64,13 @@ describe('resolveTempoTerm', () => {
 		(word, term) => expect(resolveTempoTerm(word)?.term).toBe(term),
 	);
 
+	it('reads the head of a heading with a comma, or with a word that a scan could not read', () => {
+		expect(resolveTempoTerm('Vivace, energico')?.term).toBe('vivace');
+		expect(resolveTempoTerm('Moderato, in modo rustico')?.term).toBe('moderato');
+		expect(resolveTempoTerm('… moderato')?.term).toBe('moderato');
+		expect(resolveTempoTerm('… agitato')).toEqual(resolveTempoTerm('agitato'));
+	});
+
 	it('normalizes case, whitespace, and trailing punctuation', () => {
 		expect(resolveTempoTerm('  ADAGIO. ')?.term).toBe('adagio');
 	});

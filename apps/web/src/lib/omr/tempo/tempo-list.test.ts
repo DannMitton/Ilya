@@ -126,7 +126,7 @@ describe('the tempo station', () => {
 	});
 
 	it('takes the same speed from a heading with a rare word in it, or with one missing', () => {
-		for (const text of ['Allegro affanato', 'Allegro barbaro', 'Allegretto moderato …']) expect([text, station(text).provenance]).toEqual([text, 'inferred']);
+		for (const text of ['Allegro affanato', 'Allegro barbaro', 'Allegretto moderato …', '… agitato', 'Vivace, energico', 'Moderato, in modo rustico']) expect([text, station(text).provenance]).toEqual([text, 'inferred']);
 	});
 	/* These are written into the score as printed, and the station takes no speed from them. A word that leaves this list has gained one. */
 	it('names the steady words it takes no speed from', () => {

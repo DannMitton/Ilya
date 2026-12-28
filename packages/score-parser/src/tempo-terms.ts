@@ -97,8 +97,9 @@ const TERMS: TermEntry[] = [
 	{ term: 'prestissimo', tier: 'fast', tierSource: 'quantz', bpm: 208 },
 ];
 
+/** Commas part a heading's words (« Vivace, energico »), and « … » stands for one that a scan's reader could not read: neither is part of a word. */
 function normalize(s: string): string {
-	return s.toLowerCase().replace(/\s+/g, ' ').trim().replace(/\.+$/, '').trim();
+	return s.toLowerCase().replace(/[,;:…]/g, ' ').replace(/\s+/g, ' ').trim().replace(/\.+$/, '').trim();
 }
 
 function stripDiacritics(s: string): string {
