@@ -405,7 +405,7 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['свидание', { en: 'meeting, tryst', fr: 'rendez-vous', all: 1 }],
   ['свиданье', { en: 'meeting, tryst', fr: 'rendez-vous', all: 1 }],
   ['бросить', { en: 'to throw', fr: 'jeter, lancer', all: 1 }],
-  ['гулять', { en: 'to stroll, to revel', fr: 'se promener, fêter', all: 1 }],
+  ['гулять', { en: 'to stroll, to revel', fr: 'flâner, festoyer', all: 1 }],
   ['мимо', { en: 'past, by', fr: 'devant, en passant', all: 1 }],
   ['бранный', { en: 'martial, of battle', fr: 'guerrier', all: 1 }],
   ['сменить', { en: 'to change, replace', fr: 'changer, remplacer', all: 1 }],
