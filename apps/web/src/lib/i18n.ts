@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,546 keys.
+   This file holds 1,543 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -97,7 +97,7 @@
    verify.         1  lib/components/Paper/WordStack.svelte
    voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/TakeoverFrame.svelte
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
-   voiceType.     48  lib/voice/VoiceTypeIntake.svelte, lib/voice/voiceTypes.ts, lib/voice/VoiceTypeFirst.svelte, lib/voice/range-check.ts
+   voiceType.     45  lib/voice/VoiceTypeIntake.svelte, lib/voice/voiceTypes.ts, lib/voice/VoiceTypeFirst.svelte
    vowel.         11  lib/voice/vowel-names.ts, lib/melody/legend.ts
    wait.           8  lib/components/ReadingWait.svelte, lib/components/WaitBar.svelte, lib/omr/wait.ts, lib/score/ScoreUploader.svelte
    watch.         46  the watch list: lib/analysis/watchlist.ts, lib/analysis/gates.ts, lib/melody/transposition-ruler.ts
@@ -2491,10 +2491,6 @@ const strings: Record<string, Record<Language, string>> = {
 	// `placeholder.borrowing` (ratified 09:43 and 09:52) and `calib.pane.notSure` (ratified 11:59); the only new clause is the join, built on `sheet.provenance`. The key name is a DESK DEFAULT.
 	// {type} is the Tier 1 name and {borrowed} the staff (`placeholder.borrowing`'s two tokens). The apostrophe in « n’a » is U+2019, as in every French string here (OQLF).
 	'voiceType.hint': { en: 'Choose the category you use for yourself. You can add a more specific one.', fr: 'Choisissez la catégorie que vous utilisez pour vous-même. Vous pouvez en préciser une plus fine.' },
-	// The range note (`voice/range-check.ts`). APPROVED by Dann 2026-09-30 12:32, English and French. « étendue » stands for the « ambitus » of that day: he ruled it the singer's range 2026-12-16.
-	'voiceType.check.rangeHigh': { en: 'Your range reaches above what Boldrey gives for {type} voices (up to {high}; Boldrey 1994, p. 11). Some singers with that range feature a high extension, while others may find a neighbouring category suits them.', fr: 'Votre étendue dépasse vers l’aigu ce que Boldrey donne pour les voix de {type} (jusqu’à {high}; Boldrey 1994, p. 11). Certaines voix ayant cette étendue possèdent une extension aiguë; pour d’autres, une catégorie voisine peut mieux convenir.' },
-	'voiceType.check.rangeLow': { en: 'Your range reaches below what Boldrey gives for {type} voices (down to {low}; Boldrey 1994, p. 11). Some singers with that range feature a low extension, while others may find a neighbouring category suits them.', fr: 'Votre étendue dépasse vers le grave ce que Boldrey donne pour les voix de {type} (jusqu’à {low}; Boldrey 1994, p. 11). Certaines voix ayant cette étendue possèdent une extension grave; pour d’autres, une catégorie voisine peut mieux convenir.' },
-	'voiceType.check.dismiss': { en: 'That’s right', fr: 'C’est exact' },
 	'voiceType.more': { en: 'More specific (optional)', fr: 'Plus précis (facultatif)' },
 	'voiceType.other': { en: 'Other (type your own)', fr: 'Autre (saisissez le vôtre)' },
 	'voiceType.type.soprano': { en: 'Soprano', fr: 'Soprano' },

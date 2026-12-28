@@ -14,7 +14,7 @@ const R = (f1: number, f2: number) => ({ f1, f2, confidence: 'high', f2Quality: 
 const SEVEN = { i: R(296, 1705), e: R(381, 1532), 'ɛ': R(577, 1311), a: R(711, 1113), 'ɑ': R(617, 1013), o: R(489, 826), u: R(346, 804) };
 const NINE = { ...SEVEN, 'ɪ': R(393, 1600), 'ʌ': R(616, 1167) };
 
-type Voice = { id: string; name: string; formants?: Record<string, unknown>; voiceType?: string; characteristics?: Record<string, unknown> };
+type Voice = { id: string; name: string; formants?: Record<string, unknown>; voiceType?: string };
 async function open(page: Page, voices: Voice[] | null, room?: string) {
 	const now = '2026-11-01T10:00:00.000Z';
 	const store = voices && { version: 2, activeId: voices[0].id, voices: voices.map((v) => ({ createdAt: now, updatedAt: now, calibratedAt: now, formants: {}, ...v })) };
@@ -67,18 +67,6 @@ test.describe('the VOICE pane at rest', () => {
 		expect(await paneOrder(page)).toEqual(ORDER);
 		await expect(door(page, /^carry on recording$/i)).toBeVisible();
 		await expect(door(page, /^your vowel space$/i)).toBeVisible();
-	});
-	/* The range note (approved 2026-09-30). */
-	const C6 = { rangeHigh: { step: 'C', octave: 6, alter: 0 }, source: 'manual' };
-	const describeStation = (page: Page) => page.getByRole('button', { name: 'Describe your voice', exact: true });
-	test('a range past the chosen type: the note shows under Range, and "That’s right" answers it for good', async ({ page }) => {
-		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'tenor', characteristics: C6 }]);
-		await describeStation(page).click();
-		const note = page.locator('.dv-range-says');
-		await expect(note).toContainText('Your range reaches above what Boldrey gives for tenor voices (up to E♭5; Boldrey 1994, p. 11).');
-		await note.getByRole('button', { name: 'That’s right', exact: true }).click();
-		await expect(note).toHaveCount(0);
-		expect((await stored(page)).voices[0].rangeNotesKept).toEqual(['tenor>high:84']);
 	});
 	test('the voice type row opens and closes the control in place, closed on arrival', async ({ page }) => {
 		await open(page, [{ id: 'v', name: 'Dann' }]);

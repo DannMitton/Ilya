@@ -33,13 +33,10 @@
 		/** The stored Tier 1 voice type id, which picks each picker's clef. */
 		voiceType: string | undefined;
 		language: Language;
-		/** The range note, when the typed range reaches past what is usual for the chosen type (`range-check.ts`), and the answer to it. */
-		rangeSays?: string;
-		onrangekept?: () => void;
 		onnote: (field: CharacteristicField, p: Pitch | undefined) => void;
 		onintake: (next: IntakeAnswers | undefined) => void;
 	}
-	let { characteristics, intake, voiceType, language, rangeSays, onrangekept, onnote, onintake }: Props = $props();
+	let { characteristics, intake, voiceType, language, onnote, onintake }: Props = $props();
 
 	const T = (key: string) => t(key, language);
 	const inverted = $derived(invertedPairs(characteristics));
@@ -82,12 +79,6 @@
 		{@render picker('rangeLow', 'calib.characteristics.rangeLowLabel')}
 		{#if inverted.range}
 			<p class="dv-note" role="status">{T('calib.characteristics.rangeInvertedNote')}</p>
-		{/if}
-		{#if rangeSays}
-			<div class="dv-range-says" role="status">
-				<p>{rangeSays}</p>
-				<button type="button" onclick={onrangekept}>{T('voiceType.check.dismiss')}</button>
-			</div>
 		{/if}
 	</div>
 	<div class="dv-group">
@@ -146,42 +137,5 @@
 		font-size: var(--text-2);
 		color: var(--prep-amber);
 		line-height: 1.4;
-	}
-	/* Ilya talking, in VOICE's rose. */
-	.dv-range-says {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.6rem;
-		padding: 0.75rem 0.875rem;
-		border-radius: 12px;
-		background: var(--rose-wash);
-	}
-	.dv-range-says p {
-		margin: 0;
-		font-size: var(--text-2);
-		line-height: 1.45;
-		color: var(--ink-primary);
-	}
-	.dv-range-says button {
-		font-family: var(--font-ui);
-		font-size: var(--text-2);
-		font-weight: 600;
-		min-height: 2.25rem;
-		padding: 0.35rem 0.875rem;
-		border-radius: 999px;
-		border: 1px solid var(--rose);
-		background: transparent;
-		color: var(--rose-ink);
-		cursor: pointer;
-	}
-	.dv-range-says button:focus-visible {
-		outline: 2px solid var(--rose-jewel);
-		outline-offset: 2px;
-	}
-	@media (pointer: coarse) {
-		.dv-range-says button {
-			min-height: 44px;
-		}
 	}
 </style>

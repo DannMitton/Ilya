@@ -89,8 +89,6 @@ export interface StoredVoice {
 	 */
 	voiceTypeSpecific?: string;
 	voiceTypeOther?: string;
-	/** The range notes the singer answered with "That's right" (`range-check.ts`), so each stays answered until the note or the type changes. Optional and additive. */
-	rangeNotesKept?: string[];
 	/**
 	 * Typed range/tessitura/passaggio (Kimi's Q5 ruling, 2026-07-13).
 	 * Optional and additive, same discipline as voiceType: absent on
@@ -122,8 +120,8 @@ export interface StoredVoice {
 	takes?: TakeRecord[];
 }
 
-/** Voice type slice A: the three fields the voice-type intake writes together, and the answer to the range note (`rangeNotesKept`), written alone. */
-export type VoiceTypeChoice = Pick<StoredVoice, 'voiceType' | 'voiceTypeSpecific' | 'voiceTypeOther' | 'rangeNotesKept'>;
+/** Voice type slice A: the three fields the voice-type intake writes together. */
+export type VoiceTypeChoice = Pick<StoredVoice, 'voiceType' | 'voiceTypeSpecific' | 'voiceTypeOther'>;
 
 /**
  * Writes the singer's own statements (the intake, the voice type) into a

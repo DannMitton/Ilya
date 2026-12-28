@@ -22,7 +22,6 @@
 	import type { OpenKind, VoiceSeam } from '$lib/voice/seam';
 	import type { VoiceTypeChoice } from '$lib/voice/profileStore';
 	import type { VoiceCharacteristics, Vowel } from '$lib/voice/engine/types';
-	import { rangeNote } from '$lib/voice/range-check';
 	import type { IntakeAnswers } from '@ilya/score-parser';
 	import StationHeader from './StationHeader.svelte';
 	import { STATION_IDS, type SectionSet } from './sections.svelte';
@@ -55,7 +54,6 @@
 
 	const typeRow = $derived(voiceTypeRowHeader(voiceType, language));
 	const sentence = $derived(paneSentence({ usable, core, voiceType: voiceType?.voiceType, restWorkedOut, synthetic }, language));
-	const rangeSays = $derived(rangeNote(voiceType?.voiceType, characteristics, voiceType?.rangeNotesKept, language));
 	const T = (key: string) => t(key, language);
 </script>
 
@@ -99,8 +97,6 @@
 							{characteristics}
 							{intake}
 							voiceType={voiceType?.voiceType}
-							rangeSays={rangeSays?.text}
-							onrangekept={() => rangeSays && seam?.setOwn({ rangeNotesKept: [...(voiceType?.rangeNotesKept ?? []), rangeSays.key] })}
 							{language}
 							onnote={seam.setCharacteristic}
 							onintake={(next) => seam?.setOwn({ intake: next })}
