@@ -478,19 +478,17 @@ describe('row 167: the borrowing strings (Dann 2026-11-19)', () => {
 describe('row 167: the Guide passage is seated whole, EN (09:42) and FR (09:52)', () => {
 	const EN = [
 		'Until you record your own vowels, MELODY and INSIGHTS show what is typical for the voice type you chose. To see how the song fits your own voice, record your seven core vowels in VOICE.',
-		'If you aren’t sure of your voice type, that’s ok. Some sung styles don’t use traditional voice labels at all. Simply record your seven core vowels in VOICE without declaring one. Ilya tells you which traditional type your resonances sit closest to, and you can decide whether to declare it or to carry on without a label. Either choice is valid.',
 		'Vocal tract length shapes your resonance profile more than your range does. If you are a contralto, a countertenor, or a bass-baritone, we currently have no peer-reviewed sources for your voice type, so Ilya borrows the profile of the voice closest to yours in vocal tract length: mezzo-soprano for a contralto, bass for a bass-baritone, and mezzo and tenor together for a countertenor.',
 	];
 	const FR = [
 		'Tant que vous n’avez pas capté vos propres voyelles, le CHANT et les APERÇUS montrent ce qui est typique du type de voix que vous avez choisi. Pour voir comment le chant convient à votre propre voix, captez vos sept voyelles de base dans VOIX.',
-		'Si vous hésitez sur votre type de voix, ce n’est pas grave. Certains styles de chant n’utilisent aucune étiquette vocale traditionnelle. Captez simplement vos sept voyelles de base dans VOIX, sans déclarer de type. Ilya vous dit de quel type traditionnel vos résonances se rapprochent le plus, et vous pouvez décider de le déclarer ou de continuer sans étiquette. Les deux choix sont valables.',
 		'La longueur du conduit vocal façonne votre profil de résonance plus que ne le fait votre étendue. Si vous êtes contralto, contre-ténor ou baryton-basse, nous ne disposons actuellement d’aucune source évaluée par les pairs pour votre type de voix. Ilya emprunte donc le profil de la voix la plus proche de la vôtre par la longueur du conduit vocal\u00a0: mezzo-soprano pour un contralto, basse pour un baryton-basse, mezzo et ténor ensemble pour un contre-ténor.',
 	];
 	const passage = (lang: 'en' | 'fr') => {
-		const m = branches[lang].match(/<p id="guide-markup-stand-ins">([\s\S]*?)<\/p>\s*<p>([\s\S]*?)<\/p>\s*<p>([\s\S]*?)<\/p>/);
-		return m ? m.slice(1).map((p) => p.replace(/<\/?em>/g, '')) : [];
+		const m = branches[lang].match(/<p id="guide-markup-stand-ins">([\s\S]*?)<\/p>\s*<p>([\s\S]*?)<\/p>/);
+		return m ? [m[1], m[2]].map((p) => p.replace(/<\/?em>/g, '')) : [];
 	};
-	it('English: the three paragraphs, each ruled by Dann 2026-12-25 (03:38; 04:21 and 04:26 UTC for the unsure singer; 04:26 UTC for the voice types Ilya has no values for)', () => {
+	it('English: both paragraphs, each ruled by Dann 2026-12-25 (03:38, and 04:26 UTC for the voice types Ilya has no values for)', () => {
 		expect(passage('en')).toEqual(EN);
 	});
 	it('French: the same, with U+2019 apostrophes and U+00A0 before the colon', () => {

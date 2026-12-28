@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,553 keys.
+   This file holds 1,546 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -79,7 +79,7 @@
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
    select.         5  lib/components/Drawer/SearchableSelect.svelte
-   sheet.         21  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
+   sheet.         20  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
    shiftLyrics.    5  lib/score/CorrectionSurface.svelte
    song.           4  lib/omr/scan.ts, lib/library/notices.ts, routes/+page.svelte
    songs.         15  routes/+page.svelte, lib/components/Drawer/SongList.svelte, lib/components/Drawer/bandState.ts
@@ -97,7 +97,7 @@
    verify.         1  lib/components/Paper/WordStack.svelte
    voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/TakeoverFrame.svelte
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
-   voiceType.     54  lib/voice/VoiceTypeIntake.svelte, lib/voice/voiceTypes.ts, lib/voice/VoiceTypeFirst.svelte, lib/voice/VoiceTypeHeard.svelte, lib/voice/heard-sentence.ts, lib/voice/range-check.ts
+   voiceType.     48  lib/voice/VoiceTypeIntake.svelte, lib/voice/voiceTypes.ts, lib/voice/VoiceTypeFirst.svelte, lib/voice/range-check.ts
    vowel.         11  lib/voice/vowel-names.ts, lib/melody/legend.ts
    wait.           8  lib/components/ReadingWait.svelte, lib/components/WaitBar.svelte, lib/omr/wait.ts, lib/score/ScoreUploader.svelte
    watch.         46  the watch list: lib/analysis/watchlist.ts, lib/analysis/gates.ts, lib/melody/transposition-ruler.ts
@@ -2491,16 +2491,6 @@ const strings: Record<string, Record<Language, string>> = {
 	// `placeholder.borrowing` (ratified 09:43 and 09:52) and `calib.pane.notSure` (ratified 11:59); the only new clause is the join, built on `sheet.provenance`. The key name is a DESK DEFAULT.
 	// {type} is the Tier 1 name and {borrowed} the staff (`placeholder.borrowing`'s two tokens). The apostrophe in « n’a » is U+2019, as in every French string here (OQLF).
 	'voiceType.hint': { en: 'Choose the category you use for yourself. You can add a more specific one.', fr: 'Choisissez la catégorie que vous utilisez pour vous-même. Vous pouvez en préciser une plus fine.' },
-	// What Ilya hears in the seven core vowels (`voice/engine/type-guess.ts`; asked for by Dann 2026-12-25 03:25 UTC). The two sentences are ratified; the buttons stay as built (coordinator, 04:20).
-	// {types} is one to three of the five types with values of their own, each with its « de » in French; {chosen} and {type} are Tier 1 names.
-	// RATIFIED by Dann 2026-12-25: the English 04:18 UTC, the French 04:19 UTC.
-	'voiceType.heard.guess': { en: 'It looks like your resonances sit closest to a {types} voice. You can declare a voice type anytime, or simply carry on without one.', fr: 'Il semble que vos résonances se rapprochent le plus d’une voix {types}. Vous pouvez déclarer un type de voix en tout temps, ou simplement continuer sans en déclarer un.' },
-	// RATIFIED by Dann 2026-12-25 04:19 UTC, English and French.
-	'voiceType.heard.differs': { en: 'It looks like your resonances sit closer to a {types} voice than to the {chosen} you chose earlier. Range and timbre also shape a voice type, so please take this as friendly information to consider and discuss with your teacher.', fr: 'Il semble que vos résonances se rapprochent davantage d’une voix {types} que de la voix de {chosen} que vous avez choisie plus tôt. L’étendue et le timbre façonnent aussi le type de voix\u00a0: voyez-y donc une information amicale, à considérer et à aborder lors de vos cours de chant.' },
-	'voiceType.heard.choose': { en: 'Choose {type}', fr: 'Choisir {type}' },
-	'voiceType.heard.keep': { en: 'Keep {type}', fr: 'Garder {type}' },
-	'voiceType.heard.change': { en: 'Change to {type}', fr: 'Passer à {type}' },
-	'voiceType.heard.without': { en: 'Carry on without a type', fr: 'Continuer sans type de voix' },
 	// The range note (`voice/range-check.ts`). APPROVED by Dann 2026-09-30 12:32, English and French. « étendue » stands for the « ambitus » of that day: he ruled it the singer's range 2026-12-16.
 	'voiceType.check.rangeHigh': { en: 'Your range reaches above what Boldrey gives for {type} voices (up to {high}; Boldrey 1994, p. 11). Some singers with that range feature a high extension, while others may find a neighbouring category suits them.', fr: 'Votre étendue dépasse vers l’aigu ce que Boldrey donne pour les voix de {type} (jusqu’à {high}; Boldrey 1994, p. 11). Certaines voix ayant cette étendue possèdent une extension aiguë; pour d’autres, une catégorie voisine peut mieux convenir.' },
 	'voiceType.check.rangeLow': { en: 'Your range reaches below what Boldrey gives for {type} voices (down to {low}; Boldrey 1994, p. 11). Some singers with that range feature a low extension, while others may find a neighbouring category suits them.', fr: 'Votre étendue dépasse vers le grave ce que Boldrey donne pour les voix de {type} (jusqu’à {low}; Boldrey 1994, p. 11). Certaines voix ayant cette étendue possèdent une extension grave; pour d’autres, une catégorie voisine peut mieux convenir.' },
@@ -2858,8 +2848,6 @@ const strings: Record<string, Record<Language, string>> = {
 	'sheet.legend.synthetic': { en: 'A synthetic value, until you record this vowel.', fr: 'Une valeur de synthèse, jusqu’à ce que vous captiez cette voyelle.' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:27; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
 	'sheet.legend.zones': { en: 'Coloured ovals are guides, not measurements of your voice. They come from research and from Ilya’s estimates. The lavender ovals mark [ɪ], [ɨ], [a], and [ʌ], which Ilya places in relation to the other six. Overlap between ovals is normal.', fr: 'Les ovales colorés sont des repères, et non des mesures de votre voix. Ils proviennent de la recherche et d’estimations d’Ilya. Les ovales lavande marquent [ɪ], [ɨ], [a] et [ʌ], qu’Ilya place par rapport aux six autres. Le chevauchement des ovales est normal.' },
-	// With no type chosen and the seven core vowels recorded, the ovals are the closest type's (`ovalType`, `voice/engine/type-guess.ts`; Dann 2026-12-25 03:35 UTC). RATIFIED by Dann 2026-12-25, the English 04:23 UTC, the French 04:26 UTC.
-	'sheet.legend.closest': { en: 'This distribution of vowel regions describes the closest match to your sampled resonances.', fr: 'Cette répartition des régions vocaliques décrit la correspondance la plus proche de vos résonances échantillonnées.' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:35; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting. New: the legend's entry where no ovals are drawn (no type, "Not sure", or an id this build does not know).
 	'sheet.legend.noZones': { en: 'The chart shows the vowels you have recorded. Choose a voice type to bring in the coloured ovals.', fr: 'Le graphique montre les voyelles que vous avez captées. Choisissez un type de voix pour faire apparaître les ovales colorés.' },
 	'sheet.legend.hull': { en: 'The outline surrounds your recorded vowels. It is dashed until all ten are recorded.', fr: 'Le contour entoure vos voyelles captées. Il reste en pointillé jusqu’à ce que les dix soient captées.' },

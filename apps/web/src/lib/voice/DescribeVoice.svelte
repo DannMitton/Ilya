@@ -147,7 +147,7 @@
 		color: var(--prep-amber);
 		line-height: 1.4;
 	}
-	/* Ilya talking, in VOICE's rose: the same shape as `VoiceTypeHeard.svelte`. */
+	/* Ilya talking, in VOICE's rose. */
 	.dv-range-says {
 		display: flex;
 		flex-direction: column;

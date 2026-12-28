@@ -19,10 +19,9 @@
  *   3. WHERE NO AREA IS DRAWN, THE GUARD STILL RUNS. With no declared type, "Not sure", or an id this build does not know, the guard
  *      routes to the union bands (`bucketFor` gives `union`), the widest floor and ceiling over all staves, which fit no one voice. Those
  *      bands are a net for mis-extractions, not a picture of a voice, so the chart draws no area for them, and no placeholder dot from the
- *      five-staff average (Dann 2026-11-19 11:55 to 11:57, "No average"). Her sung dots still draw. Once all seven
- *      core vowels are recorded, a voice with no type takes the areas of the type her own vowels sit closest to (`ovalType`,
- *      `engine/type-guess.ts`; Dann 2026-12-25 03:35 UTC, which changes this lane's DESK DEFAULT of no area): one real staff, never an
- *      average. When her vowels sit far from every staff she still has no area. The guard keeps the union bands for her either way.
+ *      five-staff average (Dann 2026-11-19 11:55 to 11:57, "No average"). Her sung dots still draw. A personal voice with no type also
+ *      draws no area in this lane (DESK DEFAULT; option B gives it areas from its own vowels); its placeholders stay, scaled from her own
+ *      tract (`stand-ins.ts` step 2).
  *
  * Every reader of `zones` takes a vowel with no zone, per vowel (`tap.ts`, `ChartLayers.svelte`, `geometry.ts` `fullView`,
  * `VowelCapture.svelte` `targetFor`), because option B will draw partial sets.
@@ -36,7 +35,6 @@ import type { CalibratedFormant, Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
 import { anchorF1sFor, applyMargins, bucketFor, windowFor, type VoiceTypeBucket } from '../engine/plausibility';
 import { isPersonal, isSung, usableF2 } from '../engine/sung';
-import { ovalType } from '../engine/type-guess';
 import { DERIVE_ANCHORS } from '../engine/derivations';
 import { resolveVowelValues } from '../engine/resolve-values';
 import { WIDE_MARK_VOWEL } from '../engine/synthesis';
@@ -90,7 +88,7 @@ export interface SungDot {
 }
 
 export interface ZoneSet {
-	/** In Grayson's inventory order (`VOWELS`): all ten for a declared type or, with none, the closest one (rule 3); otherwise none. A reader takes a vowel with no zone. */
+	/** In Grayson's inventory order (`VOWELS`): all ten for a declared type, none on the union bands. A reader takes a vowel with no zone. */
 	zones: Zone[];
 	/** One for every vowel with no stored reading, in the same order; none for a voice on the union bands that is not yet personal. */
 	placeholders: PlaceholderDot[];
@@ -98,11 +96,10 @@ export interface ZoneSet {
 
 /**
  * @param profile the stored readings of the active voice (what the wizard calls `profile`).
- * @param declared the declared voice type, as the wizard passes it to the guard.
+ * @param voiceType the declared voice type, as the wizard passes it to the guard.
  */
-export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>, declared?: string): ZoneSet {
+export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>, voiceType?: string): ZoneSet {
 	const personal = isPersonal(profile);
-	const voiceType = ovalType(profile, declared);
 	// Rule 3: no area on the union bands, and no placeholder from the five-staff average below five stable core vowels. Her sung dots are `sungDots`'.
 	const union = bucketFor(voiceType) === 'union';
 	if (union && !personal) return { zones: [], placeholders: [] };
@@ -122,7 +119,7 @@ export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>,
 		const onPlaceholder = !personal && vowel in DERIVE_ANCHORS;
 		const w = onPlaceholder ? null : windowFor(vowel, voiceType, anchors);
 		if (union) {
-			// A personal voice with no type whose vowels sit far from every staff: no area.
+			// A personal voice with no type: no area (DESK DEFAULT; option B places areas from her own vowels).
 		} else if (w) {
 			zones.push({
 				vowel,

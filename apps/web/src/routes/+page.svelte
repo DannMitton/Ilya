@@ -1269,7 +1269,6 @@
 						<VoicePane
 							{language}
 							seam={doors.seam}
-							formants={voice.formants}
 							voiceType={voice.type}
 							usable={usableReadingCount(voice.formants)}
 							core={stableCore(voice.formants)}

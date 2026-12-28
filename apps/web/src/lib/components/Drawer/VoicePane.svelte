@@ -2,7 +2,7 @@
 	/**
 	 * THE VOICE PANE AT REST: what VOICE shows in CONTROLS while no vowel is being captured.
 	 *
-	 * In order (Dann 2026-11-17 15:04): the voice's name with its switcher; three rows of equal weight, "Voice type", with under it what Ilya hears in the seven core vowels when it has something to say (`VoiceTypeHeard.svelte`), "Describe your voice", and "What
+	 * In order (Dann 2026-11-17 15:04): the voice's name with its switcher; three rows of equal weight, "Voice type", "Describe your voice", and "What
 	 * INSIGHTS shares, and how"; the voice's sentence; then the doors. With no voice saved it shows the first-launch form and nothing else. The one filled
 	 * control is that form's Start (`ProfileSwitcher.svelte`), as CONTROLS fills one pill at rest (`docs/memory/PRODUCT.md`); every door is quiet, because the
 	 * next thing on the path is the piece.
@@ -21,10 +21,8 @@
 	import InsightsShares from '$lib/voice/InsightsShares.svelte';
 	import type { OpenKind, VoiceSeam } from '$lib/voice/seam';
 	import type { VoiceTypeChoice } from '$lib/voice/profileStore';
-	import type { CalibratedFormant, VoiceCharacteristics, Vowel } from '$lib/voice/engine/types';
-	import { hearVoiceType } from '$lib/voice/engine/type-guess';
-	import { rangeFits, rangeNote } from '$lib/voice/range-check';
-	import VoiceTypeHeard from '$lib/voice/VoiceTypeHeard.svelte';
+	import type { VoiceCharacteristics, Vowel } from '$lib/voice/engine/types';
+	import { rangeNote } from '$lib/voice/range-check';
 	import type { IntakeAnswers } from '@ilya/score-parser';
 	import StationHeader from './StationHeader.svelte';
 	import { STATION_IDS, type SectionSet } from './sections.svelte';
@@ -34,8 +32,6 @@
 		language: Language;
 		/** What the wizard published; undefined before its first publication. */
 		seam: VoiceSeam | undefined;
-		/** The active voice's stored readings: what Ilya hears in them (`engine/type-guess.ts`). */
-		formants: Partial<Record<Vowel, CalibratedFormant>>;
 		/** The active voice's stored voice type and finer answers. */
 		voiceType: VoiceTypeChoice | undefined;
 		/** `usableReadingCount(voiceFormants)`. */
@@ -55,15 +51,11 @@
 		characteristics: VoiceCharacteristics | undefined;
 		intake: IntakeAnswers | undefined;
 	}
-	let { language, seam, formants, voiceType, usable, core, hasStoredReading, restWorkedOut = false, synthetic = [], onopen, sections, characteristics, intake }: Props = $props();
+	let { language, seam, voiceType, usable, core, hasStoredReading, restWorkedOut = false, synthetic = [], onopen, sections, characteristics, intake }: Props = $props();
 
 	const typeRow = $derived(voiceTypeRowHeader(voiceType, language));
 	const sentence = $derived(paneSentence({ usable, core, voiceType: voiceType?.voiceType, restWorkedOut, synthetic }, language));
-	const heard = $derived(hearVoiceType(formants, voiceType?.voiceType, (type) => rangeFits(type, characteristics)));
-	const heardShown = $derived(heard && voiceType?.voiceTypeKept === heard.key ? null : heard);
-	/** One question about her type at a time: while her resonances raise one, asked or answered, the range note stays out (`range-check.ts`). */
-	const rangeSays = $derived(heard?.kind === 'differs' ? null : rangeNote(voiceType?.voiceType, characteristics, voiceType?.rangeNotesKept, language));
-	let typeStation = $state<HTMLElement | undefined>();
+	const rangeSays = $derived(rangeNote(voiceType?.voiceType, characteristics, voiceType?.rangeNotesKept, language));
 	const T = (key: string) => t(key, language);
 </script>
 
@@ -81,7 +73,7 @@
 			onDelete={seam.remove}
 		/>
 		{#if seam.voices.length}
-			<div class="vp-station" data-vp-row="voiceType" bind:this={typeStation}>
+			<div class="vp-station" data-vp-row="voiceType">
 				<StationHeader
 					label={typeRow.label}
 					expanded={sections.has(STATION_IDS.voiceType)}
@@ -94,9 +86,6 @@
 					<div class="vp-station-body" id="voice-type-body"><VoiceTypeIntake value={voiceType ?? {}} {language} onchange={(next) => seam?.setOwn(next)} /></div>
 				{/if}
 			</div>
-			{#if heardShown}
-				<VoiceTypeHeard heard={heardShown} value={voiceType ?? {}} {language} onchange={(next) => seam?.setOwn(next)} onanswered={() => typeStation?.querySelector('button')?.focus()} />
-			{/if}
 			<div class="vp-station" data-station="describeVoice">
 				<StationHeader
 					label={T('calib.pane.door.describe')}

@@ -19,7 +19,6 @@ const RATIFIED: Array<[string, string, string]> = [
 	['sheet.col.vowel', 'Vowel', 'Voyelle'],
 	['sheet.col.fr1', 'Hz and note', 'Hz et note'],
 	['sheet.col.fr2', 'Hz and note', 'Hz et note'],
-	['sheet.legend.closest', 'This distribution of vowel regions describes the closest match to your sampled resonances.', 'Cette répartition des régions vocaliques décrit la correspondance la plus proche de vos résonances échantillonnées.'],
 	['sheet.legend.sung', 'A vowel you recorded, measured in vocal fry.', 'Une voyelle que vous avez captée, mesurée en friture vocale.'],
 	['sheet.legend.placeholder', 'A research-based value for your chosen voice type. Your own profile replaces these once you’ve recorded all seven core vowels.', 'Une valeur fondée sur la recherche pour le type de voix choisi. Votre propre profil les remplace une fois vos sept voyelles de base captées.'],
 	['sheet.legend.hull', 'The outline surrounds your recorded vowels. It is dashed until all ten are recorded.', 'Le contour entoure vos voyelles captées. Il reste en pointillé jusqu’à ce que les dix soient captées.'],
@@ -110,7 +109,7 @@ const LANE162 = ['capture.unclear', 'capture.outsideAdult', 'capture.stuck.core'
 
 describe('the ratified calibration and sheet strings', () => {
 	it('pins every ratified row, in both languages', () => {
-		expect(RATIFIED).toHaveLength(62);
+		expect(RATIFIED).toHaveLength(61);
 		for (const [key, en, fr] of RATIFIED) {
 			expect(t(key, 'en'), `${key} en`).toBe(en);
 			expect(t(key, 'fr'), `${key} fr`).toBe(fr);

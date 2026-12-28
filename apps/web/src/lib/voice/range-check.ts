@@ -5,10 +5,6 @@
  * THE LIMITS are Boldrey's extended general ranges (*Guide to Operatic Roles and Arias*, 1994, p. 11, read by the desk from Dann's photos), widened as
  * the plausibility guard widens its bands: 3 semitones below and 2 above. He gives the countertenor no range of its own, "comparable to either
  * soprano, mezzo-soprano, or contralto", so it takes the span of the three.
- *
- * ONE QUESTION ABOUT HER TYPE AT A TIME (coordinator, 2026-12-25). The same limits screen what Ilya offers from her resonances
- * (`hearVoiceType`), so it never suggests a type that this note would then question; and while her resonances sit clearly closer to another type
- * (asked, or answered with "Keep"), this note stays out (`rangeNote`'s caller, `VoicePane.svelte`).
  */
 import { pitchToMidi, type Pitch } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
@@ -44,9 +40,6 @@ const past = (type: string | undefined, range: TypedRange | undefined) => {
 	if (low !== undefined && low < limit.lowMidi - MARGIN_BELOW) out.push({ end: 'low', key: `${type}>low:${low}` });
 	return out;
 };
-
-/** Whether the typed range lies within the type's limits. True with no range typed, or no limits for the type. */
-export const rangeFits = (type: string, range: TypedRange | undefined): boolean => past(type, range).length === 0;
 
 /** The note to show, or null. `kept` holds the keys she has answered: one for each type, end, and note, so a new value asks again. */
 export function rangeNote(type: string | undefined, range: TypedRange | undefined, kept: readonly string[] | undefined, language: Language): { key: string; text: string } | null {

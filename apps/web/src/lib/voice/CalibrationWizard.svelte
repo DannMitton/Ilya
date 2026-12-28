@@ -248,7 +248,7 @@
 			characteristics: $state.snapshot(activeVoice?.characteristics) as ActiveVoice['characteristics'],
 			updatedAt: activeVoice?.updatedAt && (activeVoice.calibratedAt ?? (hasAnyReadings(activeVoice.formants) ? activeVoice.updatedAt : undefined)),
 			intake: $state.snapshot(activeVoice?.intake) as ActiveVoice['intake'],
-			type: { voiceType, voiceTypeSpecific: activeVoice?.voiceTypeSpecific, voiceTypeOther: activeVoice?.voiceTypeOther, voiceTypeKept: activeVoice?.voiceTypeKept, rangeNotesKept: $state.snapshot(activeVoice?.rangeNotesKept) },
+			type: { voiceType, voiceTypeSpecific: activeVoice?.voiceTypeSpecific, voiceTypeOther: activeVoice?.voiceTypeOther, rangeNotesKept: $state.snapshot(activeVoice?.rangeNotesKept) },
 		});
 	});
 

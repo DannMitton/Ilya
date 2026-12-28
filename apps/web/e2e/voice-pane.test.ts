@@ -68,39 +68,7 @@ test.describe('the VOICE pane at rest', () => {
 		await expect(door(page, /^carry on recording$/i)).toBeVisible();
 		await expect(door(page, /^your vowel space$/i)).toBeVisible();
 	});
-	/* Dann 2026-12-25 03:25 to 03:35 UTC: "Ilya says what it hears. The singer chooses what to call it." */
-	const heard = (page: Page) => page.locator('.voice-pane .heard');
-	const typeRow = (page: Page) => page.locator('[data-vp-row="voiceType"]');
-	test('with seven vowels and no type it offers the closest type under the row, and choosing it sets the type', async ({ page }) => {
-		await open(page, [{ id: 'v', name: 'Dann', formants: SEVEN }]);
-		await expect(typeRow(page).locator('.station-status')).toHaveText('Choose a voice type');
-		await expect(heard(page)).toContainText('closest to a bass voice');
-		expect((await stored(page)).voices[0].voiceType).toBeUndefined();
-		await heard(page).getByRole('button', { name: 'Choose bass', exact: true }).click();
-		await expect(heard(page)).toHaveCount(0);
-		await expect(typeRow(page).locator('.station-status')).toHaveText('Bass');
-		await expect(typeRow(page).getByRole('button').first()).toBeFocused();
-		expect((await stored(page)).voices[0].voiceType).toBe('bass');
-	});
-	test('she can carry on without a type: nothing is stored as her type, and the offer does not return', async ({ page }) => {
-		await open(page, [{ id: 'v', name: 'Dann', formants: SEVEN }]);
-		await heard(page).getByRole('button', { name: 'Carry on without a type', exact: true }).click();
-		await expect(heard(page)).toHaveCount(0);
-		await expect(typeRow(page).locator('.station-status')).toHaveText('Choose a voice type');
-		const voice = (await stored(page)).voices[0];
-		expect(voice.voiceType).toBeUndefined();
-		expect(voice.voiceTypeKept).toBe('none>bass');
-	});
-	test('a type her vowels sit clearly away from: she keeps hers, or changes it', async ({ page }) => {
-		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'soprano', formants: SEVEN }]);
-		await expect(heard(page)).toContainText('closer to a bass voice than to the soprano you chose earlier.');
-		await expect(heard(page).getByRole('button', { name: 'Change to bass', exact: true })).toBeVisible();
-		await heard(page).getByRole('button', { name: 'Keep soprano', exact: true }).click();
-		await expect(heard(page)).toHaveCount(0);
-		await expect(typeRow(page).locator('.station-status')).toHaveText('Soprano');
-		expect((await stored(page)).voices[0].voiceType).toBe('soprano');
-	});
-	/* The range note (approved 2026-09-30), and the rule that it and the resonances never ask about her type together or against each other. */
+	/* The range note (approved 2026-09-30). */
 	const C6 = { rangeHigh: { step: 'C', octave: 6, alter: 0 }, source: 'manual' };
 	const describeStation = (page: Page) => page.getByRole('button', { name: 'Describe your voice', exact: true });
 	test('a range past the chosen type: the note shows under Range, and "That’s right" answers it for good', async ({ page }) => {
@@ -111,11 +79,6 @@ test.describe('the VOICE pane at rest', () => {
 		await note.getByRole('button', { name: 'That’s right', exact: true }).click();
 		await expect(note).toHaveCount(0);
 		expect((await stored(page)).voices[0].rangeNotesKept).toEqual(['tenor>high:84']);
-	});
-	test('the resonances never offer a type the range reaches past', async ({ page }) => {
-		await open(page, [{ id: 'v', name: 'Dann', formants: SEVEN, characteristics: C6 }]);
-		await expect(typeRow(page)).toBeVisible();
-		await expect(heard(page)).toHaveCount(0);
 	});
 	test('the voice type row opens and closes the control in place, closed on arrival', async ({ page }) => {
 		await open(page, [{ id: 'v', name: 'Dann' }]);
