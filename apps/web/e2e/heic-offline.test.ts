@@ -104,11 +104,12 @@ test('after one visit online, every part of Ilya opens offline', async ({ contex
 		await intake(page).setInputFiles(`${FIXTURES}/staff-page.heic`);
 		await expect(answer(page)).toContainText('Ilya needs the internet to read your first photo or PDF on this device.', { timeout: 60_000 });
 	});
-	await test.step('the first score from a PDF, and a PDF that is broken', async () => {
-		await intake(page).setInputFiles(SCORE_PDF);
-		await expect(answer(page)).toContainText('Ilya needs the internet to read your first photo or PDF on this device.', { timeout: 60_000 });
+	// The broken PDF stands between the two that get the same answer, so each answer is known for the file it belongs to.
+	await test.step('a PDF that is broken, and the first score from a PDF', async () => {
 		await intake(page).setInputFiles({ name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\nnothing') });
 		await expect(answer(page)).toContainText('could not open that PDF', { timeout: 60_000 });
+		await intake(page).setInputFiles(SCORE_PDF);
+		await expect(answer(page)).toContainText('Ilya needs the internet to read your first photo or PDF on this device.', { timeout: 60_000 });
 	});
 	await test.step('GUIDE and LEARN', async () => {
 		for (const [name, first] of [[/^guide$/i, 'guide-start'], [/^learn$/i, 'learn-title']] as const) {

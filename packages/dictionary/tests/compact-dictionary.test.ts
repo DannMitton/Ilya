@@ -27,6 +27,7 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { compileCompactDictionary, CompactDictionary, isCompactDictionary, type CompactBuild } from '../src/compact';
+import { unpackCore, unpackGloss } from '../src/compact-pack';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../data');
 const REGEN = 'Run `pnpm dict:compact` at the repository root and commit what it changes in data/.';
@@ -150,6 +151,12 @@ describe('compact dictionary: the committed binaries match the JSON', () => {
 			const gz = fs.readFileSync(file + '.gz');
 			expect(zlib.gunzipSync(gz).equals(onDisk), `data/${name}.gz does not inflate to the binary. ${REGEN}`).toBe(true);
 			expect(compact[kind].gzBytes, `The manifest's compact.${kind}.gzBytes is stale. ${REGEN}`).toBe(gz.length);
+			// The copy that the app downloads first gives the same file, byte for byte.
+			const packed = fs.readFileSync(path.join(DATA, compact[kind].packed.file));
+			const inflated = new Uint8Array(zlib.gunzipSync(packed));
+			const unpacked = kind === 'core' ? unpackCore(inflated) : unpackGloss(inflated, build.core);
+			expect(onDisk.equals(unpacked), `data/${compact[kind].packed.file} does not unpack to the binary. ${REGEN}`).toBe(true);
+			expect(compact[kind].packed.bytes, `The manifest's compact.${kind}.packed.bytes is stale. ${REGEN}`).toBe(packed.length);
 		}
 		expect(compact.entries).toBe(build.stats.entries);
 		core = fs.readFileSync(path.join(DATA, compact.core.file));

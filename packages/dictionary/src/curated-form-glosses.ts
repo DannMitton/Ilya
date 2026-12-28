@@ -279,4 +279,17 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['лель', { en: 'Lel', fr: 'Lel' }],  // Not in the dictionary; the shepherd of The Snow Maiden, and the god of love
   ['леля', { en: 'Lel', fr: 'Lel' }],  // As лель
   ['ног', { en: 'leg, foot', fr: 'jambe, pied' }],  // EN: feet; FR: partitive de; as нога
+  // English mended, 26 December 2026; the French is what the page already printed. Other forms of these words print other
+  // French (роды « naissance », отражает « repousser »), so the mend stays on the forms the poems use.
+  ['молодец', { en: 'fine fellow', fr: 'jeune homme, gars' }],
+  ['молодца', { en: 'fine fellow', fr: 'jeune homme, gars' }],
+  ['молодцев', { en: 'fine fellow', fr: 'jeune homme, gars' }],
+  ['молодцу', { en: 'fine fellow', fr: 'jeune homme, gars' }],
+  ['молодцы', { en: 'fine fellow', fr: 'jeune homme, gars' }],
+  ['род', { en: 'kin, clan', fr: 'famille, clan' }],
+  ['роду', { en: 'kin, clan', fr: 'famille, clan' }],
+  ['правишь', { en: 'to rule, to steer', fr: 'gouverner, diriger' }],  // «Пир буду править», to hold a feast, is another sense
+  ['закрывши', { en: 'to close', fr: 'fermer' }],
+  ['замолчи', { en: 'to fall silent', fr: 'se taire' }],
+  ['отражая', { en: 'to reflect', fr: 'réfléchir' }],
 ]);

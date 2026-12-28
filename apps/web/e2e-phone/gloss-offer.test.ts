@@ -14,7 +14,7 @@ async function ready(page: Page) {
 	await page.goto('/');
 	await page.waitForFunction(() => {
 		const t = document.querySelector<HTMLTextAreaElement>('textarea.text-input');
-		return t && !t.disabled;
+		return t?.dataset.dictionary === 'settled';
 	}, undefined, { timeout: 60_000 });
 }
 

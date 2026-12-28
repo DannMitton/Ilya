@@ -52,7 +52,7 @@ const BAR3 = 'm2-0-1';
 test('in another key the cell reads the drawn line: lit on the rule\'s courtesy, and one press removes the brackets', async ({ page }) => {
 	test.setTimeout(180_000);
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.locator('input.hidden-input').setInputFiles(SUNLESS);
 	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
 	await page.locator('#tab-markup').click();

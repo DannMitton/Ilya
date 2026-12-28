@@ -20,7 +20,7 @@ async function open(page: Page, voices: Voice[] | null, room?: string) {
 	const store = voices && { version: 2, activeId: voices[0].id, voices: voices.map((v) => ({ createdAt: now, updatedAt: now, calibratedAt: now, formants: {}, ...v })) };
 	await page.addInitScript(([s, r]) => { localStorage.setItem('ilya:language', 'en'); if (s) localStorage.setItem('shane.profiles.v2', s); if (r) (window as unknown as { __ilyaStubReadiness?: string }).__ilyaStubReadiness = r; }, [store ? JSON.stringify(store) : null, room ?? ''] as const);
 	await page.goto('/?capture=stub');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await expandStation(page, 'Voice');
 }
 const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), STORE_KEY);

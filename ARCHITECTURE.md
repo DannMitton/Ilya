@@ -81,6 +81,9 @@ search, page layout, and `staff-renderer.ts`, which engraves a staff as SVG.
   together and hands the song being worked on to
   `src/lib/library/document.svelte.ts`, which alone reads and writes storage.
   (`routes/notation-font-lab/` is a development page the app does not link to.)
+- `src/lib/share-tags.ts` holds what a search result and a shared link show.
+  `src/hooks.server.ts` writes it into the served page during the build.
+  `routes/fr/` is the French address: French tags, then Ilya opens at `/`.
 - `src/lib/pipeline.ts` turns text into a transcription by calling the
   packages. `src/lib/loader.ts` loads the dictionary into IndexedDB in chunks.
 - `src/lib/syllable-utils.ts` (`pageDivision`) decides where a syllable ends on
@@ -254,6 +257,7 @@ two lines name the same decision.
 | what kind of score file has arrived, and who reads it | `apps/web/src/lib/score/ingestion/ingest.ts` |
 | whether a picture is a poem or a score | `apps/web/src/lib/score/ingestion/poem-or-score.ts` |
 | how a scan is read | `apps/web/src/lib/omr/scan.ts` |
+| where a chorus takes over from the soloist in a scan | `apps/web/src/lib/omr/choir-bracket.ts` |
 | which printed syllable stands under which note of a scan | `apps/web/src/lib/omr/words/underlay-seat.ts` |
 | when a misread letter is put right | `apps/web/src/lib/omr/words/misread-vowels.ts` |
 | that every sung note has exactly one vowel, on arrival | `apps/web/src/lib/score/ingestion/vowelless-fold.ts` |

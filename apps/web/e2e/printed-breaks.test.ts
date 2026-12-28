@@ -11,7 +11,7 @@ const FIXTURES = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures')
 
 async function underlay(page: Page, file: string): Promise<string[]> {
 	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await page.locator('input[type="file"].hidden-input').setInputFiles(path.join(FIXTURES, file));
 	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
 	await page.locator('#tab-markup').click();

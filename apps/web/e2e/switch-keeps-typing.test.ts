@@ -22,7 +22,7 @@ test('words typed while another song is being read are in the first song after t
 		};
 	});
 	await page.goto('/');
-	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await expect(field(page)).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	await field(page).fill('Я тебя любил');
 	await page.waitForTimeout(1500);
 	await page.getByRole('button', { name: 'REPERTOIRE' }).click();

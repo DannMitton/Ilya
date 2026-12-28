@@ -1,12 +1,12 @@
 /** N.204, entry 32: the two Workers that read a scan share one client, and every request ends. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CHECK_MS, SILENT_CHECKS, workerClient } from './worker-client';
+import { ALIVE, CHECK_MS, SILENT_CHECKS, workerClient } from './worker-client';
 
 type Req = { id: number; page: string };
 type Res = { id: number; ok: true; read: string } | { id: number; ok: false; error: string };
 
 class FakeWorker {
-	onmessage: ((e: { data: Res }) => void) | null = null;
+	onmessage: ((e: { data: Res | typeof ALIVE }) => void) | null = null;
 	onerror: ((e: { message: string }) => void) | null = null;
 	asked: Req[] = [];
 	ended = false;
@@ -67,6 +67,19 @@ describe('workerClient', () => {
 	it('ends a request whose Worker never answers', async () => {
 		const a = client()({ page: 'a' });
 		const said = expect(a).rejects.toThrow("the test's Worker stopped answering");
+		vi.advanceTimersByTime(CHECK_MS * SILENT_CHECKS);
+		await said;
+		expect(made[0].ended).toBe(true);
+	});
+
+	it('waits past the limit for a Worker that says it is at work, and ends it once it falls silent', async () => {
+		const a = client()({ page: 'a' });
+		const said = expect(a).rejects.toThrow("the test's Worker stopped answering");
+		for (let i = 0; i < 4; i++) {
+			vi.advanceTimersByTime(CHECK_MS * (SILENT_CHECKS - 1));
+			made[0].onmessage!({ data: ALIVE });
+		}
+		expect(made[0].ended).toBe(false);
 		vi.advanceTimersByTime(CHECK_MS * SILENT_CHECKS);
 		await said;
 		expect(made[0].ended).toBe(true);

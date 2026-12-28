@@ -6,6 +6,7 @@
 	   taken by LYRICS and seated under the notes (`lyricsTakesPoem`, `text/witness-lines.ts`). A score read in part keeps the drawer
 	   banner's own sentence, with its bars as links. It shares the drawer banner's dismissal, so one × hides both.
 	   Wording: body and button ruled by Dann 2026-12-21 22:14 UTC (`markup.wordless.*`). */
+	import type { Snippet } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { ScanNoticeKey } from '$lib/score/ingestion/ingest';
 	import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte';
@@ -13,14 +14,17 @@
 	interface Props {
 		language: Language;
 		/** The drawer banner's key and its argument: the file's name, or the unread bars. */
-		noticeKey: ScanNoticeKey;
-		arg: string;
+		noticeKey?: ScanNoticeKey;
+		arg?: string;
 		/** Opens INPUT on POEM. */
-		onpoem: () => void;
-		onbar: (bar: number) => void;
+		onpoem?: () => void;
+		onbar?: (bar: number) => void;
 		ondismiss: () => void;
+		/** Another note to show in this card, with the name a screen reader gives it (`ChorusNote.svelte`). */
+		label?: string;
+		children?: Snippet;
 	}
-	let { language, noticeKey, arg, onpoem, onbar, ondismiss }: Props = $props();
+	let { language, noticeKey, arg = '', onpoem, onbar = () => {}, ondismiss, label, children }: Props = $props();
 
 	const partly = $derived(noticeKey === 'upload.banner.pageUnread' || noticeKey === 'upload.banner.pagesUnread' || noticeKey === 'upload.banner.wordsPartlyRead' || noticeKey === 'upload.banner.wordsPartlyReadOne');
 
@@ -53,15 +57,22 @@
 	});
 </script>
 
-<aside bind:this={el} style:left={centre === undefined ? undefined : `${centre}px`} class="wordless-hint" data-wordless-hint aria-label={t('markup.wordless.label', language)}>
-	{#if partly}
+<aside bind:this={el} style:left={centre === undefined ? undefined : `${centre}px`} class="wordless-hint" data-wordless-hint aria-label={label ?? t('markup.wordless.label', language)}>
+	{#if children}
+		{@render children()}
+		{@render dismiss()}
+	{:else if noticeKey && partly}
 		<ScanBanner {noticeKey} {arg} {language} {onbar} {ondismiss} />
 	{:else}
 		<p class="wordless-text">{t('markup.wordless.body', language)}</p>
 		<button type="button" class="wordless-open" onclick={onpoem}>{t('markup.wordless.openPoem', language)}</button>
-		<button type="button" class="wordless-x" aria-label={t('upload.banner.dismiss', language)} onclick={ondismiss}><span aria-hidden="true">×</span></button>
+		{@render dismiss()}
 	{/if}
 </aside>
+
+{#snippet dismiss()}
+	<button type="button" class="wordless-x" aria-label={t('upload.banner.dismiss', language)} onclick={ondismiss}><span aria-hidden="true">×</span></button>
+{/snippet}
 
 <style>
 	.wordless-hint {

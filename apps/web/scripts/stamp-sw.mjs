@@ -51,6 +51,8 @@ if (!sw.includes('__BUILD_VERSION__')) {
 // added to Ilya is kept without anyone remembering to add it.
 const NOT_KEPT = [
 	/^\/(index|notation-font-lab)\.html$/, // `/` is the page; the lab is a workbench
+	/^\/fr\/index\.html$/, // opens `/`; offline, the kept `/` answers for it
+	/^\/share\//, // the pictures a shared link shows: other sites fetch them, the app never does
 	/^\/sw\.js$/,
 	/^\/offline-files\.json$/,
 	/^\/_app\/version\.json$/, // answered from the network, or not at all

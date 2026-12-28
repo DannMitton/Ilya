@@ -1,25 +1,25 @@
 {
 	"howdo-consonant-1-drag_en": {
 		"desk": [
-			960,
+			968,
 			380
 		]
 	},
 	"howdo-consonant-1-drag_fr": {
 		"desk": [
-			960,
+			968,
 			380
 		]
 	},
 	"howdo-consonant-2-after_en": {
 		"desk": [
-			960,
+			968,
 			380
 		]
 	},
 	"howdo-consonant-2-after_fr": {
 		"desk": [
-			960,
+			968,
 			380
 		]
 	},
@@ -68,49 +68,49 @@
 	"qs-insights-2-head_en": {
 		"desk": [
 			1400,
-			443
+			472
 		]
 	},
 	"qs-insights-2-head_fr": {
 		"desk": [
 			1400,
-			475
+			472
 		]
 	},
 	"qs-insights-3-finding_en": {
 		"desk": [
 			1400,
-			171
+			229
 		]
 	},
 	"qs-insights-3-finding_fr": {
 		"desk": [
 			1400,
-			207
+			229
 		]
 	},
 	"qs-melody-3a-legend_en": {
 		"desk": [
-			468,
-			146
+			428,
+			136
 		]
 	},
 	"qs-melody-3a-legend_fr": {
 		"desk": [
 			1260,
-			108
+			102
 		]
 	},
 	"qs-melody-3b-system_en": {
 		"desk": [
 			1400,
-			232
+			249
 		]
 	},
 	"qs-melody-3b-system_fr": {
 		"desk": [
 			1400,
-			232
+			249
 		]
 	},
 	"qs-melody-5-ruler_en": {
@@ -127,8 +127,8 @@
 	},
 	"qs-profile-1-name_en": {
 		"desk": [
-			1032,
-			526
+			1064,
+			430
 		],
 		"phone": [
 			780,
@@ -137,8 +137,8 @@
 	},
 	"qs-profile-1-name_fr": {
 		"desk": [
-			1032,
-			576
+			1064,
+			430
 		],
 		"phone": [
 			780,
@@ -147,92 +147,92 @@
 	},
 	"qs-profile-3-testline_en": {
 		"desk": [
-			984,
-			514
+			992,
+			540
 		]
 	},
 	"qs-profile-3-testline_fr": {
 		"desk": [
-			984,
-			514
+			992,
+			540
 		]
 	},
 	"qs-profile-4-take_en": {
 		"desk": [
-			984,
-			1298
+			992,
+			1300
 		]
 	},
 	"qs-profile-4-take_fr": {
 		"desk": [
-			984,
-			1298
+			992,
+			1300
 		]
 	},
 	"qs-profile-5-space_en": {
 		"desk": [
 			1024,
-			1704
+			1656
 		]
 	},
 	"qs-profile-5-space_fr": {
 		"desk": [
 			1024,
-			1704
+			1656
 		]
 	},
 	"qs-reading-1-banner_en": {
 		"desk": [
-			936,
-			256
+			924,
+			320
 		]
 	},
 	"qs-reading-1-banner_fr": {
 		"desk": [
-			936,
-			256
+			924,
+			368
 		]
 	},
 	"qs-reading-2-loupe_en": {
 		"desk": [
 			1400,
-			1336
+			1448
 		]
 	},
 	"qs-reading-2-loupe_fr": {
 		"desk": [
 			1400,
-			1336
+			1389
 		]
 	},
 	"qs-reading-4-corrections_en": {
 		"desk": [
 			1400,
-			2160
+			2369
 		]
 	},
 	"qs-reading-4-corrections_fr": {
 		"desk": [
 			1400,
-			2248
+			2310
 		]
 	},
 	"qs-reading-5-syllables_en": {
 		"desk": [
 			1400,
-			1593
+			1716
 		]
 	},
 	"qs-reading-5-syllables_fr": {
 		"desk": [
 			1400,
-			1593
+			1657
 		]
 	},
 	"qs-transcribe-3-paste_en": {
 		"desk": [
 			1000,
-			630
+			664
 		],
 		"phone": [
 			780,
@@ -242,7 +242,7 @@
 	"qs-transcribe-3-paste_fr": {
 		"desk": [
 			1000,
-			630
+			702
 		],
 		"phone": [
 			780,
@@ -252,7 +252,7 @@
 	"qs-transcribe-4-text_en": {
 		"desk": [
 			1400,
-			776
+			773
 		],
 		"phone": [
 			780,
@@ -262,7 +262,7 @@
 	"qs-transcribe-4-text_fr": {
 		"desk": [
 			1400,
-			776
+			773
 		],
 		"phone": [
 			780,
@@ -272,49 +272,49 @@
 	"qs-transcribe-5-card_en": {
 		"desk": [
 			1024,
-			976
+			1082
 		]
 	},
 	"qs-transcribe-5-card_fr": {
 		"desk": [
 			1024,
-			976
+			1120
 		]
 	},
 	"qs-transcribe-5b-stressed_en": {
 		"desk": [
 			1024,
-			900
+			826
 		]
 	},
 	"qs-transcribe-5b-stressed_fr": {
 		"desk": [
 			1024,
-			900
+			826
 		]
 	},
 	"qs-transcribe-6-page_en": {
 		"desk": [
 			1400,
-			767
+			764
 		]
 	},
 	"qs-transcribe-6-page_fr": {
 		"desk": [
 			1400,
-			767
+			764
 		]
 	},
 	"qs-transcribe-6b-legend_en": {
 		"desk": [
 			1400,
-			276
+			278
 		]
 	},
 	"qs-transcribe-6b-legend_fr": {
 		"desk": [
 			1400,
-			276
+			278
 		]
 	}
 }

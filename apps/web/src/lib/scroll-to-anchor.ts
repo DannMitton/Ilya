@@ -4,7 +4,7 @@
  */
 
 import { calmScroll } from './calm-scroll';
-import { revealScreenOf } from './reading-screens.svelte';
+import { drawScreensBehind, revealScreenOf } from './reading-screens.svelte';
 
 export { readingArrival } from './reading-screens.svelte';
 
@@ -28,6 +28,7 @@ export function scrollToAnchor(id: string, smoothFirst = true) {
 	const find = () => {
 		const el = document.getElementById(id);
 		if (!el) {
+			drawScreensBehind(id); // it may stand on a screen that is not drawn yet
 			if (attempts++ < 90) requestAnimationFrame(find);
 			return;
 		}

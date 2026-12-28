@@ -37,7 +37,7 @@ async function dropScore(page: Page) {
 	await page.goto('/');
 	await page.waitForFunction(() => {
 		const t = document.querySelector<HTMLTextAreaElement>('textarea.text-input');
-		return t && !t.disabled;
+		return t?.dataset.dictionary === 'settled';
 	}, undefined, { timeout: 60_000 });
 	await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
 	await page.locator('input.hidden-input').setInputFiles(FIXTURE);

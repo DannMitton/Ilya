@@ -15,7 +15,7 @@
  */
 import type { GreyPage } from '../grey-page';
 import { firstPartText } from '../first-part';
-import { candidates, decide, readWindow, state, type Reading, type Classify, type MetreSettings, type ShapeReference, type Verdict, CLASSES, CROP, FEAT } from './metre-reader';
+import { candidates, decide, READINGS, readWindow, state, type Reading, type Classify, type MetreSettings, type ShapeReference, type Verdict, CLASSES, CROP, FEAT } from './metre-reader';
 import { bandOf, isCourtesyPlace, placesOf, windowsOf, type MetreWindow } from './metre-windows';
 import { inkLevels, linesAt, linesBeyond, staffIn, type Staff, type StaffBoxLike } from '../staff-geometry';
 import { placeOf } from '../join-pages';
@@ -146,7 +146,7 @@ export function barGaps(musicXml: string, st: Staff): [number, number][] {
 	return out;
 }
 
-/** One window read: where, and what it states or why not. A courtesy place states nothing new, by rule. */
+/** One window read: where, and what it states or why not. A courtesy place states nothing new, by rule, and is not read. */
 export interface WindowRead {
 	window: MetreWindow;
 	verdict: Verdict;
@@ -188,6 +188,23 @@ const BEARS_OUT = 5;
 /** Where the voice's staff alone states nothing: the fewest on each of the three staves, and on the three together (of 27). JUDGEMENT. */
 const EACH_STAFF = 4;
 const ALL_STAVES = 14;
+
+/** A window that only the nine together can state (`decide`): settled by the first reading that states nothing. */
+export const allOrNothing = (settings: MetreSettings) => (r: Reading) => state(candidates(r), settings.cut, settings.centre) === null;
+
+/**
+ * A window that three staves may state together (`sharedSign`): settled once fewer than `EACH_STAFF` of its readings can still state a signature.
+ * It is settled too where the plain reading shows no mark at all, sure or unsure: of 1,222 windows on 76 pages, 1,116 showed none, and no other
+ * reading of any of those stated a signature (2026-12-26). This takes a page's looks from nine a window to about two.
+ */
+export const mayBeShared = (settings: MetreSettings) => {
+	let stated = 0;
+	return (r: Reading, left: number) => {
+		const seen = candidates(r);
+		if (state(seen, settings.cut, settings.centre)) stated++;
+		return (left === READINGS.length - 1 && seen.length === 0) || stated + left < EACH_STAFF;
+	};
+};
 
 /** How many of these staves bear `lab` out. None does where any reading of any of them states another signature. */
 export function printsOf(under: readonly ReadonlyMap<string, number>[], lab: string): number {
@@ -235,7 +252,7 @@ export function pastKeyChange(w: MetreWindow, gaps: readonly (readonly [number, 
 /**
  * Every window of the voice staves on one page, read. A voice box whose staff
  * lines are not found (`unfound`), and a staff much smaller than the page's
- * others (`small`), are counted apart and not read.
+ * others (`small`), are counted apart and not read. `atWork` is called before each window: a full page can take minutes on a slow phone.
  */
 export async function readPageMetres(
 	page: GreyPage,
@@ -243,12 +260,13 @@ export async function readPageMetres(
 	staves: readonly StaffBoxLike[],
 	net: MetreNet,
 	settings: MetreSettings = METRE_SETTINGS,
+	atWork: () => void = () => {},
 ): Promise<{ reads: WindowRead[]; unfound: number; small: number }> {
 	const reads: WindowRead[] = [];
 	let unfound = 0;
 	let small = 0;
 	const found: [number, Staff][] = [];
-	const ink = inkLevels(page);
+	const ink = inkLevels(page, staves);
 	const voice = voiceBoxes(musicXml, staves, page.height);
 	for (const i of voice) {
 		const st = staffIn(page, staves[i], ink);
@@ -264,45 +282,51 @@ export async function readPageMetres(
 			small++;
 			continue;
 		}
-		const { band, y0, k } = bandOf(page, st);
+		const { band, y0, k } = bandOf(page, st, ink.pale);
 		let under: { staff: Staff; band: GreyPage; y0: number; k: number }[] | null = null;
 		const gaps = barGaps(musicXml, st);
 		const underneath = () =>
 			(under ??= stavesUnder(i, voice, staves).flatMap((b) => {
 				const staff = staffIn(page, b, ink);
-				return staff ? [{ staff, ...bandOf(page, staff) }] : [];
+				return staff ? [{ staff, ...bandOf(page, staff, ink.pale) }] : [];
 			}));
-		const votesUnder = async (w: MetreWindow) => {
+		const votesUnder = async (w: MetreWindow, settled?: () => ReturnType<typeof mayBeShared>) => {
 			const out: Map<string, number>[] = [];
 			for (const u of underneath()) {
 				const place = placesOf(windowUnder(w, u.staff), u.y0, u.k);
-				if (place.xs.length > 0) out.push(votes(await readWindow(u.band, place.xs, place.seats, net.classify), settings));
+				if (place.xs.length > 0) out.push(votes(await readWindow(u.band, place.xs, place.seats, net.classify, settled?.()), settings));
 			}
 			return out;
 		};
 		for (const w of windowsOf(page, st, i, ink, gaps)) {
+			atWork();
 			const { xs, seats, lines } = placesOf(w, y0, k);
 			if (xs.length === 0) continue;
-			const readings = await readWindow(band, xs, seats, net.classify);
+			// What stands there is said again at the next staff's start, and the join takes nothing from it (`proposalsOf`), so it is not read.
+			if (isCourtesyPlace(w)) {
+				reads.push({ window: w, verdict: { lab: null, why: "a courtesy signature's place" }, courtesy: true });
+				continue;
+			}
+			const readings = await readWindow(band, xs, seats, net.classify, mayBeShared(settings));
 			const verdict = decide(readings, band, lines, settings, net.ref);
-			const courtesy = isCourtesyPlace(w);
-			const past = courtesy || verdict.lab !== null ? null : pastKeyChange(w, gaps);
+			const past = verdict.lab !== null ? null : pastKeyChange(w, gaps);
 			if (past) {
 				const place = placesOf(past, y0, k);
-				const seen = decide(await readWindow(band, place.xs, place.seats, net.classify), band, place.lines, settings, net.ref);
+				const seen = decide(await readWindow(band, place.xs, place.seats, net.classify, allOrNothing(settings)), band, place.lines, settings, net.ref);
 				if (seen.lab !== null && printsOf(await votesUnder(past), seen.lab) === 2) {
-					reads.push({ window: w, verdict: seen, courtesy, prints: 2 });
+					reads.push({ window: w, verdict: seen, courtesy: false, prints: 2 });
 					continue;
 				}
 			}
-			// Asked only where the voice's staff shows a sign, so a page costs two short looks more for each signature, and nothing elsewhere.
-			if (courtesy || (verdict.lab === null && !readings.some((r) => candidates(r).length > 0))) {
-				reads.push({ window: w, verdict, courtesy });
+			// Asked only where the voice's staff states a signature, or states it often enough for `sharedSign`, and nowhere else.
+			const own = votes(readings, settings);
+			if (verdict.lab === null && Math.max(0, ...own.values()) < EACH_STAFF) {
+				reads.push({ window: w, verdict, courtesy: false });
 				continue;
 			}
-			const said = [votes(readings, settings), ...(await votesUnder(w))];
+			const said = [own, ...(await votesUnder(w, verdict.lab === null ? () => mayBeShared(settings) : undefined))];
 			const lab = verdict.lab ?? sharedSign(said);
-			reads.push({ window: w, verdict: lab === null ? verdict : { lab }, courtesy, prints: lab === null ? 0 : verdict.lab === null ? said.length - 1 : printsOf(said.slice(1), lab) });
+			reads.push({ window: w, verdict: lab === null ? verdict : { lab }, courtesy: false, prints: lab === null ? 0 : verdict.lab === null ? said.length - 1 : printsOf(said.slice(1), lab) });
 		}
 	}
 	return { reads, unfound, small };

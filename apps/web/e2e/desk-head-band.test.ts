@@ -5,6 +5,7 @@
  * in the desk's own colour, and a hairline shows only while page content is beneath it.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { showTab } from './helpers';
 
 const fill = (page: Page) =>
 	page.evaluate(() => {
@@ -16,7 +17,7 @@ const fill = (page: Page) =>
 for (const tab of ['text', 'learn', 'guide'] as const) {
 	test(`desk: on ${tab.toUpperCase()} the band is opaque and is the desk's own colour`, async ({ page }) => {
 		await page.goto('/');
-		await page.locator(`#tab-${tab}`).click();
+		await showTab(page, tab);
 		await expect.poll(async () => (await fill(page)).head).not.toMatch(/^rgba\(.*,\s*0\)$|transparent/);
 		const { head, desk } = await fill(page);
 		expect(head).toMatch(/^rgb\(/); // `rgb(...)`, never `rgba(...)`: alpha 1

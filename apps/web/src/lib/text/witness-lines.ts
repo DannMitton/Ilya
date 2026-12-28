@@ -3,6 +3,7 @@
  * (the published poem, which seats nothing). `processText` is a pure function over the one engine (`pipeline.ts`), so the
  * poem's transcription runs beside Lyrics' with no second engine.
  */
+import { dictionaryIsIn } from '@ilya/dictionary';
 import { glossesStillAt } from './gloss-survival';
 import { processText, wordGrid } from '$lib/pipeline';
 import type { LineData, UserStressOverride, YoToggle } from '$lib/types';
@@ -126,7 +127,8 @@ export function carryPoemEdit<G>(
 	marks.carry(diff);
 	if (glosses.size === 0) return null;
 	const moved = diff.unchanged ? { glosses: new Map(glosses), anchors: new Map(anchors) } : { glosses: rekeyByWord(glosses, diff), anchors: rekeyByWord(anchors, diff) };
-	const kept = glossesStillInText(moved.glosses, moved.anchors, after);
+	// Before the dictionary is in, a word in the old spelling does not read as its anchor does: the words that moved are all there is to go by.
+	const kept = dictionaryIsIn() ? glossesStillInText(moved.glosses, moved.anchors, after) : null;
 	if (kept) return kept;
 	return diff.unchanged ? null : moved;
 }

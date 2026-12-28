@@ -23,7 +23,7 @@ async function open(page: Page) {
 	await page.goto('/');
 	await page.waitForFunction(() => {
 		const t = document.querySelector<HTMLTextAreaElement>('textarea.text-input');
-		return t && !t.disabled;
+		return t?.dataset.dictionary === 'settled';
 	}, undefined, { timeout: 60_000 });
 	await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
 	await page.locator('#intake-tab-lyrics').waitFor();
@@ -161,7 +161,7 @@ test.describe('INPUT\'s pill decides what Text shows (rows 110 and 172)', () => 
 		await page.goto('/');
 		await page.waitForFunction(() => {
 			const t = document.querySelector<HTMLTextAreaElement>('textarea.text-input');
-			return t && !t.disabled;
+			return t?.dataset.dictionary === 'settled';
 		}, undefined, { timeout: 60_000 });
 		await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
 		await page.locator('input.hidden-input').setInputFiles(FIXTURE);

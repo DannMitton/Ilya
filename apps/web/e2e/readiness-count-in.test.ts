@@ -13,7 +13,7 @@ async function toReadiness(page: Page, lang: 'en' | 'fr') {
 		localStorage.setItem('shane.profiles.v2', s);
 	}, [JSON.stringify(store), lang] as const);
 	await page.goto('/?capture=stub');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	if ((page.viewportSize()?.width ?? 1440) < 1400) await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().click();
 	await page.getByRole('button', { name: /^(voice|voix)$/i }).click();
 	await page.getByRole('button', { name: /^(record your vowels|capter vos voyelles)$/i }).click();

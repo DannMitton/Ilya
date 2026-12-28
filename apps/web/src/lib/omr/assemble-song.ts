@@ -4,6 +4,7 @@
  */
 import type { KeptSystem } from '$lib/library/kept-reading';
 import type { BarRange } from '$lib/score/bar-ranges';
+import { markChorusFrom } from './chorus-field';
 import { joinPages } from './join-pages';
 import { joinLookingAtPages, type DecodeRegion } from './look-over-pages';
 import type { MetreSeen } from './metre/metre-witness';
@@ -142,9 +143,16 @@ export async function assembleSong(found: PagesRead, given: number, deps: SongDe
 	const noteless = markNoteless(xml, words?.carried);
 	if (noteless.line) console.info(`[omr] underlay: ${noteless.line}`);
 	// Last, because the folding moves what the file says about its bars and its words.
-	if (!deps.margins || !words?.systems) return { musicXml: noteless.xml, pages: song, bands: words?.systems };
+	if (!deps.margins || !words?.systems) return { musicXml: markChorus(noteless.xml, words?.systems, words?.chorus), pages: song, bands: words?.systems };
 	const folded = await foldWrittenVerses(noteless.xml, words.systems, new Set(words.marks), song, deps.margins);
-	return { musicXml: folded.xml, pages: song, bands: folded.systems };
+	return { musicXml: markChorus(folded.xml, folded.systems, words.chorus), pages: song, bands: folded.systems };
+}
+
+/** The file with the bar where a chorus takes over from the soloist (`choir-bracket.ts`), if the score shows one. */
+function markChorus(xml: string, systems: readonly KeptSystem[] | undefined, chorus: { page: number; system: number } | undefined): string {
+	const first = chorus && systems?.find((s) => s.page === chorus.page && s.system === chorus.system);
+	if (first) console.info(`[omr] chorus: it takes over at bar ${first.bars[0]} (page ${first.page}, system ${first.system})`);
+	return markChorusFrom(xml, first ? first.bars[0] : null);
 }
 
 /** The words under the voice staff, written into each page's MusicXML on every system that has a Russian row (the notes' text rides through the join). The bars of the others are named, for the joined file (`unread-bars.ts`). */

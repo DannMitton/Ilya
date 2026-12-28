@@ -8,13 +8,14 @@
  * no longer there is dropped and counted; a song whose Lyrics come from the score holds its marks until those words are
  * known; and one song's marks never reach another's.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SongDocument } from './document.svelte';
 import { LIBRARY_CHANNEL } from './channel';
 import { Library, type SaveScheduler } from './library';
 import { createMemoryDriver } from './driver';
 import { emptySongRecord, type MarkRow, type SongRecord } from './types';
 import { wordGrid } from '$lib/pipeline';
+import { loadShippedDictionary } from '$lib/shipped-dictionary.support';
 
 const NOW = '2026-11-10T00:00:00.000Z';
 const idle = (): SaveScheduler => ({ schedule: () => {}, flush: async () => {}, isPending: () => false, dispose: () => {} });
@@ -45,6 +46,8 @@ const doc = (r: SongRecord, lib: Library = library()): SongDocument => {
 	open.push(d);
 	return d;
 };
+/* Marks go on their words once the dictionary is in; `marks-before-dictionary.test.ts` has the time before. */
+beforeAll(() => void loadShippedDictionary());
 afterEach(async () => {
 	for (const d of open.splice(0)) await d.close();
 	for (const c of channels.splice(0)) c.close();
@@ -152,9 +155,9 @@ describe('SongDocument owns the word marks', () => {
 		const d = doc(record('a', { poem: '', wordMarks: { lyrics: rows } }));
 		expect(d.lyricsMarks.stress.size).toBe(0);
 		expect(d.toRecord().wordMarks?.lyrics).toEqual(rows); // a save in the meantime keeps them
-		d.syncLyricsMarks(''); // the score's words are not known yet
+		d.placeMarks(''); // the score's words are not known yet
 		expect(d.lyricsMarks.stress.size).toBe(0);
-		d.syncLyricsMarks('Я любил тебя');
+		d.placeMarks('Я любил тебя');
 		expect(d.lyricsMarks.stress.get('0-1')).toEqual(stress(1));
 		expect(d.lyricsMarks.spot.size).toBe(0);
 		expect(info).toHaveBeenCalledTimes(1);

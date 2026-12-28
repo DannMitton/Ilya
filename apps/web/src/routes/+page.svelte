@@ -10,6 +10,8 @@
 	import { updated } from '$app/state';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { isReadScan, type ParsedScore } from '@ilya/score-parser';
+	import { blend } from '$lib/blend';
+	import { fetchDocument } from '$lib/components/Reading/reading-documents';
 	import { arrivals, closesDrawer } from '$lib/arrival-close.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
 	import AnalysisStation from '$lib/components/Drawer/AnalysisStation.svelte';
@@ -32,6 +34,7 @@
 	import MetadataFields from '$lib/components/Drawer/MetadataFields.svelte';
 	import NotationFields from '$lib/components/Drawer/NotationFields.svelte';
 	import RepertoirePanel from '$lib/components/Drawer/RepertoirePanel.svelte';
+	import ChorusNote from '$lib/components/Drawer/ChorusNote.svelte';
 	import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte';
 	import {
 		BAND_IDS,
@@ -56,7 +59,7 @@
 	import SaveNotice from '$lib/components/SaveNotice.svelte';
 	import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import WelcomeSheet from '$lib/components/Welcome/WelcomeSheet.svelte';
-	import WordlessHint from '$lib/components/WordlessHint.svelte';
+	import MelodyHints from '$lib/components/MelodyHints.svelte';
 	import { type Destination, restoreSurface, type StudioDocument, surfaceFor, type TabId, tabIdFor } from '$lib/destinations';
 	import { ACTIVE_TAB_KEY, LANGUAGE_KEY, NOTATION_PREFS_KEY, recall, remember, STRESS_DIACRITICS_KEY } from '$lib/device-store';
 	import { isDictionaryReady } from '$lib/dictionary-ready';
@@ -85,7 +88,7 @@
 	import { fillSlots } from '$lib/phrasing';
 	import { wordGrid } from '$lib/pipeline';
 	import { Questions } from '$lib/questions.svelte';
-	import { attachAppHistory, consumeDrawerEntry, pushDrawerEntry, writeHeading, writeTab } from '$lib/reading-screens.svelte';
+	import { attachAppHistory, consumeDrawerEntry, pushDrawerEntry, screensBehind, writeHeading, writeTab } from '$lib/reading-screens.svelte';
 	import { ReadingViewChoice } from '$lib/reading-view.svelte';
 	import { BarLayer } from '$lib/score/bar-layer';
 	import { barlineUi } from '$lib/score/barline-ui';
@@ -277,8 +280,8 @@
 		lines: () => transcriber.lines,
 		settledPoem: () => transcriber.settledPoem,
 	});
-	/* Marks on the score's words are stored with the song, and are applied once those words are known. */
-	$effect(() => doc.syncLyricsMarks(shown.lent));
+	/* The song's marks go on their words once those can be read, and before the words are transcribed: this stands before `dictionaryArrived`. */
+	$effect(() => void (isDictionaryReady(loaderState) && doc.placeMarks(shown.lent)));
 	/* The words with two readings load last. Words that carry the singer's stress are read again then, so that замо́к shows its own meaning. */
 	$effect(() => {
 		if (!loaderState.homographsReady) return;
@@ -387,7 +390,7 @@
 		() => correctedScore?.result.score,
 		() => onMelody,
 		() => {
-			if (!onMelody) handleTabChange('markup');
+			if (!onMelody) goToTab('markup');
 		},
 		() => isPhone,
 		() => {
@@ -514,14 +517,6 @@
 		const { id, measureIndex } = verbs.selectedEvent;
 		const beat = beatOfEntry(correctedLine, measureIndex, id, layer.measureAt(measureIndex)?.timeSignature);
 		return headerLine(takenValue, beat, { language, word: verbs.durationWord });
-	});
-
-	/** The score's banner over MELODY, where words are missing: from the scan, or from both text fields. It names the next step. */
-	const wordlessHint = $derived.by(() => {
-		const { notice } = arrival;
-		if (!notice || scanBanners.isDismissed(notice.key, notice.arg)) return null;
-		const partlyRead = notice.key.startsWith('upload.banner.wordsPartlyRead') || notice.key.startsWith('upload.banner.page');
-		return partlyRead || (doc.inputText.trim() === '' && !shown.hasPoem) ? notice : null;
 	});
 
 	/** A note taken on the page: by a tap, or with the keyboard, where Enter opens the Loupe. */
@@ -711,8 +706,8 @@
 	/** The setting takes every word with it, so a word's own division goes. */
 	function handleOpenSyllabificationChange(value: boolean) {
 		doc.openSyllabification = value;
-		doc.lyricsMarks.syllables = new Map();
-		doc.poemMarks.syllables = new Map();
+		doc.lyricsMarks.clearSyllables();
+		doc.poemMarks.clearSyllables();
 	}
 	/** The IPA settings that this device stores: read at the start, and again after an import brings them. */
 	function restoreIpaPrefs() {
@@ -785,12 +780,12 @@
 			line: () => layer.preLine,
 			readingLabel: (l) => layer.readingLabelOfLabel(l),
 			markupOn: INCLUDE_MARKUP_INSIGHTS,
-			show(id) {
-				handleTabChange('markup');
-				if (isPhone) drawerRaised = false;
-				setCursor({ kind: 'entry', id });
-				loupeOpen = true;
-			},
+			show: (id) =>
+				goToTab('markup', () => {
+					if (isPhone) drawerRaised = false;
+					setCursor({ kind: 'entry', id });
+					loupeOpen = true;
+				}),
 		}),
 	);
 
@@ -944,15 +939,24 @@
 
 	$effect(() => syncPageTitle(doc, activeTab, language));
 
-	const TAB_ORDER: TabId[] = ['text', 'markup', 'insights', 'learn', 'guide'];
-	/** A tab enters from the side it stands on. The class goes once the slide is over. */
-	let tabTransitionClass = $state('');
-	function handleTabChange(tab: TabId, fromHistory = false) {
-		if (!fromHistory) writeTab({ destination, tab: activeTab }, surfaceFor(tab).destination);
-		tabTransitionClass = TAB_ORDER.indexOf(tab) > TAB_ORDER.indexOf(activeTab) ? 'tab-enter-from-right' : 'tab-enter-from-left';
+	/** Where a tap is taking the singer, until the screen has changed a frame later: a second tap, or Back, starts from there. */
+	let headedFor: TabId | null = null;
+	function showTab(tab: TabId) {
 		({ destination, studioDocument } = surfaceFor(tab));
+		if (headedFor === tab) headedFor = null;
 		remember(ACTIVE_TAB_KEY, tab);
-		setTimeout(() => (tabTransitionClass = ''), 200);
+	}
+	/** The screen blends into the next one. What must follow the change goes in `then` (`blend.ts`). */
+	function goToTab(tab: TabId, then: () => void = () => {}, fromHistory = false) {
+		const from = headedFor ?? activeTab;
+		if (tab === from) return headedFor ? blend(then) : then();
+		if (!fromHistory) writeTab({ destination: surfaceFor(from).destination, tab: from }, surfaceFor(tab).destination); // at once, so Back stays in Ilya
+		headedFor = tab;
+		const change = () => {
+			showTab(tab);
+			then();
+		};
+		blend(change, tab === 'learn' || tab === 'guide' ? () => fetchDocument(tab) : undefined);
 	}
 
 	/** The heading in view, which the table of contents marks. */
@@ -983,6 +987,7 @@
 	$effect(() => {
 		void readingContentEpoch;
 		if (destination === 'studio' || !mainContentEl) return;
+		void screensBehind(destination); // the headings behind the opening arrive a moment later
 		const headings = mainContentEl.querySelectorAll('[id^="learn-"], [id^="guide-"]');
 		if (headings.length === 0) return;
 		const observer = new IntersectionObserver(
@@ -1030,13 +1035,13 @@
 
 		window.addEventListener('resize', measureWindow);
 		const detachHistory = attachAppHistory({
-			destination: () => destination,
+			destination: () => (headedFor ? surfaceFor(headedFor).destination : destination),
 			drawerRaised: () => drawerRaised,
 			lowerDrawer: () => {
 				drawerEntry = false;
 				drawerRaised = false;
 			},
-			showTab: (tab) => handleTabChange(tab, true),
+			showTab: (tab, moved) => (moved ? showTab(tab) : goToTab(tab, undefined, true)),
 		});
 		handleHashNavigation();
 		return () => {
@@ -1112,7 +1117,7 @@
 		revealRequest={doors.scrollRequest}
 		revealTarget={doors.scrollTarget}
 		gesturesBlocked={loupeOpen}
-		ontabchange={handleTabChange}
+		ontabchange={goToTab}
 		onheadingnavigate={handleHeadingNavigate}
 	>
 		{#snippet metadataBody()}
@@ -1139,11 +1144,12 @@
 							onSeamChange={(s) => (doors.seam = s)}
 							onLeave={doors.left}
 							onVoiceChange={(v) => (voice = v)}
-							onOpenLearnNote={() => {
-								doors.exit(); // first, since LEARN has another drawer
-								handleTabChange('learn');
-								handleHeadingNavigate('learn-u3-note-o');
-							}}
+							onOpenLearnNote={() =>
+								blend(() => {
+									doors.exit(); // first, since LEARN has another drawer
+									goToTab('learn');
+									handleHeadingNavigate('learn-u3-note-o');
+								})}
 						/>
 					{/key}
 				</div>
@@ -1169,7 +1175,7 @@
 				onpoemedit={entry.typePoem}
 				onclearpoem={entry.clearPoem}
 				poemDerived={shown.lent !== ''}
-				{loaderState}
+				{loaderState} carriesWork={doc.lyricsCarryWork}
 				transcribeError={transcriber.error}
 				{language}
 				oninput={entry.typeLyrics}
@@ -1210,6 +1216,7 @@
 						{#if readerNoticeKey(origin)}{@render scanBanner('upload.banner.reader', '')}{/if}
 						{#if otherLinesKey(ingestedScore?.result.warnings)}{@render scanBanner('upload.banner.otherLines', '')}{/if}
 						{#if arrival.notice}{@render scanBanner(arrival.notice.key, arrival.notice.arg)}{/if}
+						{#if ingestedScore?.chorus}<ChorusNote {language} bar={ingestedScore.chorus.from} kept={doc.keepChorus} onchoose={(keep) => void arrival.chooseChorus(keep)} />{/if}
 					{/if}
 				{/snippet}
 			</IntakePanel>
@@ -1290,7 +1297,7 @@
 		{/snippet}
 	</Drawer>
 	<main
-		class="main-content tab-{activeTab} {tabTransitionClass}"
+		class="main-content tab-{activeTab}"
 		class:reading-mode={destination !== 'studio'}
 		class:loupe-up={loupeOpen}
 		bind:this={mainContentEl}
@@ -1298,7 +1305,7 @@
 		inert={phoneLayout && drawerRaised}
 	>
 		<ReadingWait {activeTab} {language} />
-		<DeskHead {activeTab} {language} ontabchange={handleTabChange} />
+		<DeskHead {activeTab} {language} ontabchange={goToTab} />
 		{#if destination === 'studio' && studioDocument === 'text'}
 			{#snippet transcriptionPaper()}
 				{#if shown.differ}<TextSourceLine {language} witness={shown.which} />{/if}
@@ -1385,20 +1392,16 @@
 				ontempo={tempoUi.openControl}
 			/>
 		{:else if destination === 'studio'}
-			{#if wordlessHint}
-				{@const { key, arg } = wordlessHint}
-				<WordlessHint
-					{language}
-					noticeKey={key}
-					{arg}
-					onpoem={() => {
-						inputViews.show('poem');
-						doors.input();
-					}}
-					onbar={(bar) => loupePrint.goto(bar)}
-					ondismiss={() => scanBanners.dismiss(key, arg)}
-				/>
-			{/if}
+			<MelodyHints
+				{language}
+				{arrival}
+				wordless={doc.inputText.trim() === '' && !shown.hasPoem}
+				keepChorus={doc.keepChorus}
+				onpoem={() => {
+					inputViews.show('poem');
+					doors.input();
+				}}
+			/>
 			<MelodyPane
 				{phoneLayout}
 				pageSize={paperSize.current}
@@ -1674,36 +1677,6 @@
 		justify-content: flex-start;
 	}
 
-	@keyframes tabSlideFromRight {
-		from {
-			opacity: 0;
-			transform: translateX(12px);
-		}
-		to {
-			opacity: 1;
-			transform: translateX(0);
-		}
-	}
-
-	@keyframes tabSlideFromLeft {
-		from {
-			opacity: 0;
-			transform: translateX(-12px);
-		}
-		to {
-			opacity: 1;
-			transform: translateX(0);
-		}
-	}
-
-	.main-content.tab-enter-from-right {
-		animation: tabSlideFromRight 175ms cubic-bezier(0.25, 0, 0.15, 1) both;
-	}
-
-	.main-content.tab-enter-from-left {
-		animation: tabSlideFromLeft 175ms cubic-bezier(0.25, 0, 0.15, 1) both;
-	}
-
 	/* While the Loupe is up the page fades a little and takes no taps. Nothing moves. */
 	.main-content :global(.paper-fit) {
 		transition: opacity 180ms ease-out;
@@ -1768,10 +1741,6 @@
 		}
 		.main-content {
 			transition: none !important;
-		}
-		.main-content.tab-enter-from-right,
-		.main-content.tab-enter-from-left {
-			animation: none !important;
 		}
 	}
 	.portrait-stage {

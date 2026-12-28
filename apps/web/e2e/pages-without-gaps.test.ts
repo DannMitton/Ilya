@@ -201,7 +201,7 @@ for (const [name, lyrics, taller] of [['36 short lines', SHORT_LINES, false], ['
 			await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
 			await page.goto('/');
 			await page.locator('textarea.text-input').waitFor();
-			await page.waitForFunction(() => !(document.querySelector('textarea.text-input') as HTMLTextAreaElement).disabled, null, { timeout: 60_000 });
+			await page.waitForFunction(() => (document.querySelector('textarea.text-input') as HTMLTextAreaElement).dataset.dictionary === 'settled', null, { timeout: 60_000 });
 			if (taller) await page.addStyleTag({ content: '.provenance-legend { padding-bottom: 20px; }' });
 			await page.locator('#intake-tab-lyrics').click();
 			await page.locator('textarea.text-input').focus();

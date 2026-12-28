@@ -18,7 +18,7 @@ export {
 export { withoutAcute, stripMarks, stripDashes, isMark, endsInMark, TRAILING_MARKS } from './word-marks';
 
 // The dictionary and the supplement, held once
-export { setDictionary, setSingerSupplement, entryOf, supplementOf, dictionaryInUse } from './dictionary-store';
+export { setDictionary, setSingerSupplement, entryOf, supplementOf, dictionaryInUse, dictionaryIsIn } from './dictionary-store';
 
 // Gloss pipeline
 export {
@@ -63,6 +63,8 @@ export {
   CompactDictionary,
   compactDictionaryRecord,
 } from './compact';
+// The same files, packed for the first download
+export { unpackCore, unpackGloss } from './compact-pack';
 
 // Curated glosses
 export { CURATED_GLOSSES } from './curated-glosses';

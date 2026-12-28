@@ -58,6 +58,7 @@ const SCALES = [0.95, 1, 1.05];
 /** Readings in order: offsets outer, scales inner. The plain reading is the fifth. */
 export const READINGS: readonly (readonly [number, number])[] = OFFSETS.flatMap((o) => SCALES.map((s) => [o, s] as const));
 export const PLAIN = 4;
+const PLAIN_FIRST = [PLAIN, ...READINGS.keys()].filter((nth, at) => at === 0 || nth !== PLAIN);
 const LOWER_OK = new Set([1, 2, 4, 8, 16, 32]);
 const PRES = 0.3;
 const GAP = 0.8;
@@ -119,10 +120,21 @@ export interface Reading {
  * The nine readings of a window. `xs` are the places in spaces of the band
  * (band pixels over SP); `seats(x)` gives the three seat heights, in band
  * pixels, at place x.
+ *
+ * The network is nearly all of a page's time, and most windows hold no signature. So the plain reading comes first, and `settled` is asked
+ * after each reading, with how many are left: true ends the window there, and only the readings made come back, in `READINGS`' order.
  */
-export async function readWindow(band: GreyPage, xs: readonly number[], seats: (x: number) => readonly number[], classify: Classify): Promise<Reading[]> {
-	const out: Reading[] = [];
-	for (const [off, s] of READINGS) {
+export async function readWindow(
+	band: GreyPage,
+	xs: readonly number[],
+	seats: (x: number) => readonly number[],
+	classify: Classify,
+	settled: (latest: Reading, left: number) => boolean = () => false,
+): Promise<Reading[]> {
+	const out: (Reading | null)[] = READINGS.map(() => null);
+	let left = READINGS.length;
+	for (const nth of PLAIN_FIRST) {
+		const [off, s] = READINGS[nth];
 		const at = xs.map((x) => x + off);
 		const cx: number[] = [];
 		const cy: number[] = [];
@@ -144,9 +156,11 @@ export async function readWindow(band: GreyPage, xs: readonly number[], seats: (
 				kept.set(`${Math.floor(n / 3)},${n % 3}`, f);
 			}
 		}
-		out.push({ xs: at, probs: P, feats: kept });
+		const reading = { xs: at, probs: P, feats: kept };
+		out[nth] = reading;
+		if (settled(reading, --left)) break;
 	}
-	return out;
+	return out.filter((r) => r !== null);
 }
 
 /** A mark: its seat, its place index, its class, its confidence, and its refined place (an index, fractional). */
