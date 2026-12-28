@@ -39,6 +39,7 @@ import { bandInk, cutRows, PAD, PHOTO_PAD } from './underlay-rows';
 import { lookWindow, stretchBand, type Look } from './underlay-looks';
 import { bandAlongStaff, columnsOf, levelPage, staffDrift, type CutBand } from './underlay-photo';
 import { naturalsBeside, pitchedNotes } from '../notes/natural-signs';
+import { printedHeads } from './printed-heads';
 import type { NotePlace } from './underlay-seat';
 import { skipOf, wouldSkipOf, type SkipKind, type WouldSkipKind } from '../notes/note-kinds';
 
@@ -243,18 +244,34 @@ function naturalsOf(page: GreyPage, musicXml: string, notes: readonly VoiceNote[
 	return naturalsBeside(page, pitched, (ordinal) => at.get(ordinal) ?? null).filter((ordinal) => altered.has(ordinal));
 }
 
+/**
+ * Where each note's head is printed, by the note's ordinal (`printed-heads.ts`): homr's own place can be staff spaces away. A grace note, a chord
+ * tone, a cue note, and a second voice keep homr's place, because they do not stand in one line with the voice's notes.
+ */
+function headsOf(page: GreyPage, ink: number, musicXml: string, notes: readonly VoiceNote[], placed: readonly PlacedStaff[], systems: ReturnType<typeof systemsOfPage>['systems']): Map<number, { x: number; seen: boolean; small: boolean }> {
+	const pitched = new Map(pitchedNotes(musicXml).map((n) => [n.ordinal, n.step - n.bottom]));
+	const out = new Map<number, { x: number; seen: boolean; small: boolean }>();
+	for (const system of systems) {
+		const own = system.notes.map((i) => notes[i]).filter((n) => !n.skip && !n.wouldSkip && pitched.has(n.ordinal));
+		const xs = printedHeads(page, ink, placed[system.staff].staff, own.map((n) => ({ x: (n.at as { x: number }).x, step: pitched.get(n.ordinal)! })));
+		own.forEach((n, k) => out.set(n.ordinal, xs[k]));
+	}
+	return out;
+}
+
 /** The page's framed rows and layout. */
 export function prepareUnderlay(given: GreyPage, musicXml: string, staves: readonly StaffBoxLike[]): Prepared {
 	const page = levelPage(given, staves);
 	const { notes, placed, unfound, systems: found } = systemsOfPage(page, musicXml, staves);
 	const order = downThePage(placed);
 	const levels = inkLevels(page);
+	const heads = headsOf(page, inkLevels(page, staves).glyph, musicXml, notes, placed, found);
 	const systems: SystemLayout[] = [];
 	const rows: FramedCrop[] = [];
 	const pale: PaleRow<FramedCrop>[] = [];
 	for (const system of found) {
 		const space = placed[system.staff].staff.space;
-		const mine: NotePlace[] = system.notes.map((i) => ({ id: notes[i].ordinal, x: (notes[i].at as { x: number }).x, bar: notes[i].bar, tiedInto: notes[i].tiedInto, inSlur: notes[i].inSlur, ...(notes[i].skip ? { skip: notes[i].skip } : {}), ...(notes[i].wouldSkip ? { wouldSkip: notes[i].wouldSkip } : {}) }));
+		const mine: NotePlace[] = system.notes.map((i) => ({ id: notes[i].ordinal, x: heads.get(notes[i].ordinal)?.x ?? (notes[i].at as { x: number }).x, ...(heads.get(notes[i].ordinal)?.seen === false ? { unseen: true as const } : {}), ...(heads.get(notes[i].ordinal)?.small ? { small: true as const } : {}), bar: notes[i].bar, tiedInto: notes[i].tiedInto, inSlur: notes[i].inSlur, ...(notes[i].skip ? { skip: notes[i].skip } : {}), ...(notes[i].wouldSkip ? { wouldSkip: notes[i].wouldSkip } : {}) }));
 		const layoutRows: RowLayout[] = [];
 		let ink: { share: number; lines: number } | null = null;
 		if (system.band) {

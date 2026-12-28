@@ -370,3 +370,53 @@ describe('a slur\'s melisma is a continuation at every site (row 177 step 3)', (
 		expect(slur).toEqual([['ка', 10, false], ['мир', 13, false]]);
 	});
 });
+
+describe('seatTokens, a token that crowds its neighbours', () => {
+	const SPACE = 20;
+	/** [text, note id or null] of each syllable. */
+	const seated = (tokens: Token[], notes: NotePlace[], space = SPACE) =>
+		seatTokens(tokens, notes, space)
+			.filter((s) => s.kind === 'syllable')
+			.map((s) => [s.text, s.note]);
+
+	it('leaves out the first piece of a syllable read as two, and moves no neighbour («ся» read as «е» and «я», the Varangian Guest, bar 6)', () => {
+		const tokens = [tok('е-', 190, 20), tok('я', 212, 20), tok('рё', 300), tok('вом', 400), tok('вол', 500)];
+		expect(seated(tokens, bar1(200, 300, 400, 500, 600))).toEqual([['е-', null], ['я', 10], ['рё', 11], ['вом', 12], ['вол', 13]]);
+	});
+
+	it.each([
+		['ка', 'ю', 1],
+		['о', 'ѣ', 1],
+		['ші', 'ло', 1],
+		['ны', 'и', 0],
+		['жи', 'я', 0],
+		['же', 'е', 0],
+		['ет', 'раш', 1],
+	])('of «%s» and «%s» under one note keeps the true one', (a, b, kept) => {
+		const got = seated([tok(`${a}-`, 188, 20), tok(b, 212, 20), tok('да', 300)], bar1(200, 300, 420));
+		expect(got).toEqual([[`${a}-`, kept === 0 ? 10 : null], [b, kept === 1 ? 10 : null], ['да', 11]]);
+	});
+
+	it('keeps a word of one vowel after another word («кровью я», Ippolitov-Ivanov op. 28 no. 4)', () => {
+		expect(seated([tok('кро-', 104), tok('вью', 180), tok('я', 212, 20), tok('изъ', 300)], bar1(100, 150, 205, 300))).toEqual([['кро-', 10], ['вью', 11], ['я', 12], ['изъ', 13]]);
+	});
+
+	it('keeps two whole syllables that stand near one note, each on a note of its own («прежде», Artsybushev op. 5 no. 1)', () => {
+		expect(seated([tok('преж', 240), tok('де', 306)], bar1(200, 274, 420))).toEqual([['преж', 10], ['де', 11]]);
+	});
+
+	it('keeps a token that crowds nobody, however far it stands from its note', () => {
+		expect(seated([tok('ка', 100), tok('та', 180), tok('ла', 400)], bar1(100, 250, 400))).toEqual([['ка', 10], ['та', 11], ['ла', 12]]);
+	});
+
+	it('gives the syllable to the voice\'s own note, not to a cue note or a second voice\'s that stands nearer', () => {
+		const notes = bar1(200, 216, 300);
+		expect(seated([tok('де', 212), tok('нья', 300)], [notes[0], { ...notes[1], small: true }, notes[2]])).toEqual([['де', 10], ['нья', 12]]);
+		expect(seated([tok('де', 212), tok('нья', 300)], [notes[0], { ...notes[1], wouldSkip: 'voice2' }, notes[2]])).toEqual([['де', 10], ['нья', 12]]);
+		expect(seated([tok('де', 212), tok('нья', 300)], notes)).toEqual([['де', 11], ['нья', 12]]);
+	});
+
+	it('without a staff space, leaves a token out only where the notes run out', () => {
+		expect(seated([tok('е', 190, 20), tok('я', 212, 20), tok('рё', 300)], bar1(200, 300, 400), Infinity)).toEqual([['е', 10], ['я', 11], ['рё', 12]]);
+	});
+});

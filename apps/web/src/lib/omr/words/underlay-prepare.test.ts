@@ -133,9 +133,9 @@ describe('prepareUnderlay', () => {
 		expect(system.staffSpace).toBeGreaterThan(28);
 		expect(system.staffSpace).toBeLessThan(32);
 		expect(system.notes).toEqual([
-			{ id: 0, x: 300, bar: 1, tiedInto: false, inSlur: false },
-			{ id: 2, x: 500, bar: 2, tiedInto: true, inSlur: false },
-			{ id: 3, x: 700, bar: 2, tiedInto: false, inSlur: false },
+			{ id: 0, x: 300, bar: 1, tiedInto: false, inSlur: false, unseen: true },
+			{ id: 2, x: 500, bar: 2, tiedInto: true, inSlur: false, unseen: true },
+			{ id: 3, x: 700, bar: 2, tiedInto: false, inSlur: false, unseen: true },
 		]);
 		expect(system.hasBand).toBe(true);
 		expect(prepared.layout.unfound).toBe(0);

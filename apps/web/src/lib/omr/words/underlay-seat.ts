@@ -35,6 +35,7 @@
  *
  * Pure. No DOM, no dictionary, no IPA.
  */
+import { VOWEL_LETTERS } from '@ilya/dictionary';
 import { median } from '$lib/median';
 
 
@@ -82,6 +83,10 @@ export interface NotePlace {
 	id: number;
 	/** The x of the note's head on the page, in the pixels of the token boxes. */
 	x: number;
+	/** No head was found in the page's ink for this note (`printed-heads.ts`), so `x` is homr's own place for it. */
+	unseen?: true;
+	/** The head is printed small: a cue note. */
+	small?: true;
 	/** The bar the note is in. */
 	bar: number;
 	/** The note is tied into: it sings no new syllable. */
@@ -156,55 +161,100 @@ export function kindOf(text: string): SeatKind {
 }
 
 /** Index of the note nearest `cx` among `xs` (sorted ascending); the leftmost on a tie. */
-export function nearestOf(cx: number, xs: number[]): number {
+export function nearestOf(cx: number, xs: readonly number[]): number {
 	let best = 0;
 	for (let j = 1; j < xs.length; j++) if (Math.abs(cx - xs[j]) < Math.abs(cx - xs[best])) best = j;
 	return best;
 }
 
 /**
- * The alignment: token k to note j, in order, at least total distance, or -1
- * for a token left over. With no more tokens than notes every token is seated
- * and a note may go without; with more tokens than notes every note is taken
- * and the surplus tokens are left over.
+ * The alignment: token k to note j, in order, at least total distance, or -1 for a token left out. A note may go without.
+ *
+ * A TOKEN MAY BE LEFT OUT where its neighbours would otherwise move `crowd` pixels between them to make room for it. A scan reads one
+ * syllable as two («клю» as «ка» and «ю», under one note) or finds a vowel in a scrap, and until 2026-12-28 every such token took a note of its own: the
+ * syllables beside it were pushed along, up to the next note that had room (Grechaninov op. 20 no. 4, bar 16; the Varangian Guest, bar 6).
+ * `crowd` is given token by token: the spare piece of a syllable read as two is left out first (`crowdOf`).
+ * `aside` is given note by note: what a cue note or a second voice's costs over the voice's own note beside it.
+ * A token that crowds nobody keeps its note however far it stands, so nothing is left out for distance alone (`FAR_FACTOR` does that).
  */
-function monotone(cx: number[], xs: number[]): number[] {
+function monotone(cx: number[], xs: number[], crowd: readonly number[], aside: readonly number[]): number[] {
 	const n = cx.length;
 	const m = xs.length;
 	const out = new Array<number>(n).fill(-1);
 	if (n === 0 || m === 0) return out;
-	const INF = 1e18;
-	const swap = n > m;
-	// rows run over the side that is fully seated (the shorter), columns over the longer side that may skip.
-	const rows = swap ? m : n;
-	const cols = swap ? n : m;
-	const dist = (i: number, j: number) => Math.abs(swap ? cx[j - 1] - xs[i - 1] : cx[i - 1] - xs[j - 1]);
-	const cost: number[][] = Array.from({ length: rows + 1 }, (_, i) => new Array<number>(cols + 1).fill(i === 0 ? 0 : INF));
-	const took: boolean[][] = Array.from({ length: rows + 1 }, () => new Array<boolean>(cols + 1).fill(false));
-	for (let i = 1; i <= rows; i++) {
-		for (let j = 1; j <= cols; j++) {
-			const take = cost[i - 1][j - 1] + dist(i, j);
-			const skip = cost[i][j - 1];
-			if (take <= skip) {
-				cost[i][j] = take;
-				took[i][j] = true;
-			} else cost[i][j] = skip;
+	const dist = (c: number, j: number): number => Math.abs(c - xs[j]) + aside[j];
+	const leave = cx.map((c, k) => Math.max(crowd[k], Math.min(...xs.map((_, j) => dist(c, j))) + 1));
+	const cost: number[][] = [new Array<number>(m + 1).fill(0)];
+	const how: ('take' | 'rest' | 'leave')[][] = [new Array(m + 1).fill('rest')];
+	for (let i = 1; i <= n; i++) {
+		cost.push([cost[i - 1][0] + leave[i - 1]]);
+		how.push(['leave']);
+		for (let j = 1; j <= m; j++) {
+			const ways = [
+				['take', cost[i - 1][j - 1] + dist(cx[i - 1], j - 1)],
+				['rest', cost[i][j - 1]],
+				['leave', cost[i - 1][j] + leave[i - 1]],
+			] as const;
+			const best = ways.reduce((a, b) => (b[1] < a[1] ? b : a));
+			cost[i].push(best[1]);
+			how[i].push(best[0]);
 		}
 	}
-	let i = rows;
-	let j = cols;
-	while (i > 0 && j > 0) {
-		if (took[i][j]) {
-			if (swap) out[j - 1] = i - 1;
-			else out[i - 1] = j - 1;
-			i--;
-			j--;
-		} else j--;
+	for (let i = n, j = m; i > 0; ) {
+		if (how[i][j] === 'take') out[--i] = --j;
+		else if (how[i][j] === 'rest') j--;
+		else i--;
 	}
 	return out;
 }
 
-export function seatTokens(tokens: Token[], notes: NotePlace[]): Seat[] {
+/** How far a token may crowd its neighbours, in staff spaces, all of them together, before it is left out: a token in general, the spare piece of a syllable read as two, and the piece that stays. */
+const CROWD = 3;
+const CROWD_SPARE = 1.5;
+const CROWD_KEPT = 6;
+/** How much farther, in staff spaces, the voice's own note may stand than a cue note or a second voice's and still take the syllable. */
+const ASIDE = 1.5;
+
+/** The vowels a consonant is misread as: «ся» comes back as «е» and «я», «клю» as «ка» and «ю», «бѣ» as «о» and «ѣ», «шло» as «ші» and «ло», and «жес» as «же» and «е». */
+const FROM_CONSONANT = 'аеёоѣѳѵі';
+/** A piece that ends in one of them. */
+const ENDS_MISREAD = new RegExp(`[${FROM_CONSONANT}]$`, 'iu');
+const ONE_MISREAD = new RegExp(`^[${FROM_CONSONANT}]$`, 'iu');
+/** The start of a syllable of several consonants, the first read as a vowel: «страш» as «ет» and «раш», «вскор» as «ес» and «кор». */
+const OPENS_MISREAD = new RegExp(`^[${FROM_CONSONANT}][^${VOWEL_LETTERS}]+$`, 'iu');
+const STARTS_WITH_VOWEL = new RegExp(`^[${VOWEL_LETTERS}]`, 'iu');
+
+/**
+ * Which of two pieces of one word, under one note, was read from a consonant: `'first'`, `'second'`, or null where both can be syllables.
+ * The first piece ends in a hyphen: two words are never one syllable (Ippolitov-Ivanov op. 28 no. 4, «кровью я»).
+ */
+function sparePiece(first: string, second: string): 'first' | 'second' | null {
+	if (!first.endsWith('-')) return null;
+	const [a, b] = [first, second].map((t) => Array.from(t).filter((c) => HAS_LETTER.test(c)).join(''));
+	// An і stands before a vowel in the old spelling, so one before a consonant is a misreading.
+	if (a.length > 1 && b.length > 1) return !STARTS_WITH_VOWEL.test(b) && (/і$/iu.test(a) || OPENS_MISREAD.test(a)) ? 'first' : null;
+	// An й at the end is read by itself: «ный» as «ны» and «и».
+	if (/^[иі]$/iu.test(b)) return 'second';
+	if (a.length > 1 && ONE_MISREAD.test(b)) return 'second';
+	return ENDS_MISREAD.test(a) ? 'first' : 'second';
+}
+
+/** What each token may crowd, in staff spaces: less for the spare piece of a syllable read as two, and more for the piece that stays. */
+function crowdOf(texts: readonly string[], cx: readonly number[], xs: readonly number[]): number[] {
+	const crowd = texts.map(() => CROWD);
+	for (let k = 0; k + 1 < cx.length; k++) {
+		if (nearestOf(cx[k], xs) !== nearestOf(cx[k + 1], xs)) continue;
+		const which = sparePiece(texts[k], texts[k + 1]);
+		if (which === null) continue;
+		const [spare, kept] = which === 'first' ? [k, k + 1] : [k + 1, k];
+		crowd[spare] = CROWD_SPARE;
+		if (crowd[kept] !== CROWD_SPARE) crowd[kept] = CROWD_KEPT;
+	}
+	return crowd;
+}
+
+/** `space` is the system's staff space, in the pixels of the boxes; without it a token is left out only where the notes run out. */
+export function seatTokens(tokens: Token[], notes: NotePlace[], space = Infinity): Seat[] {
 	const centre = tokens.map((t) => (t.x0 + t.x1) / 2);
 	// Tokens in x order; the caller's index is kept in `token`.
 	const order = tokens.map((_, i) => i).sort((a, b) => centre[a] - centre[b]);
@@ -226,7 +276,8 @@ export function seatTokens(tokens: Token[], notes: NotePlace[]): Seat[] {
 			if (reach > 0 && Math.abs(c - xs[nearestOf(c, xs)]) > reach) farK.add(k);
 		});
 		const near = cx.map((_, k) => k).filter((k) => !farK.has(k));
-		monotone(near.map((k) => cx[k]), xs).forEach((j, n) => {
+		const crowd = crowdOf(sy.map((i) => tokens[i].text), cx, xs);
+		monotone(near.map((k) => cx[k]), xs, near.map((k) => (space === Infinity ? 1e9 : crowd[k] * space)), free.map((j) => (space !== Infinity && (staff[j].small || staff[j].wouldSkip === 'voice2') ? ASIDE * space : 0))).forEach((j, n) => {
 			at[near[n]] = j < 0 ? -1 : free[j];
 		});
 	}
