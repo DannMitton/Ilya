@@ -240,6 +240,7 @@
 		transcribeNow: () => transcriber.flush(),
 		setLyrics: (text) => entry.setLyrics(text),
 		layInPoemLines: () => entry.layInPoemLines('paste'),
+		joinPoem: () => poemJoin.schedule(),
 		forgetUndo: () => undoHistory.clear(),
 		clearWords() {
 			entry.clearWords();
