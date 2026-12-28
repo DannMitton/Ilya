@@ -249,7 +249,7 @@
 	.chip {
 		box-sizing: border-box;
 		align-self: center;
-		width: min(300px, calc(100vw - 16px));
+		width: min(300px, 100%); /* its room is the page's own width, so on a narrow phone it stops where the page does */
 		margin: 0 auto var(--space-16);
 		padding: var(--space-8) var(--space-12) var(--space-12);
 		border-radius: var(--float-radius);
