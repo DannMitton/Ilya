@@ -170,7 +170,7 @@ test.describe('step 3: zoom moves the contents and nothing else', () => {
 });
 
 /* A tablet: 768 x 1024 under a coarse pointer. `isPhone` is `Math.min(innerWidth, innerHeight) < 768` (`routes/+page.svelte`), so this is the desktop branch,
-   in the phone's layout (`isMobile`, width under 1400). It has no foot pair (Dann 2026-12-01) and keeps the strip's own pair.
+   in the phone's layout (`phoneLayout`, width under 1024). It has no foot pair (Dann 2026-12-01) and keeps the strip's own pair.
    The window height holds per system scale, not per page. The held height is `cropHeight * unitPx * baseMagnification * fit`, and its key
    includes `unitPx` (`loupe-hold.ts`), the page's scale for the system the bar sits on (`Loupe.svelte`), which differs a little from system to system. So the
    height divided by that scale is what holds; the raw height spreads by the scales' ratio (0.66 % on this page). */

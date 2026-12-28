@@ -10,7 +10,8 @@ import { waitForDictionary, transcribe, expandStation } from './helpers';
  * DESK_PADDING * 2 (64)` = 1400 (layout.ts). At the chromium
  * project's default 1280px this whole file silently ran the PHONE layout
  * (a bottom drawer sheet, "Tap Drawer at the bottom of the screen…"), not
- * the desk layout every one of these tests was written against. Every test
+ * the desk layout every one of these tests was written against. (Since
+ * 2026-12-22 the desk starts at 1024; 1400 is where both are full size.) Every test
  * in this file targets the desk drawer, so the viewport is widened here.
  */
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -210,7 +211,7 @@ test.describe('bilingual interface', () => {
 		await expect(squircle.locator('p')).toHaveText(
 			[
 				'Le TEXTE transcrit en API, syllabe par syllabe, les mots que vous lui donnez.',
-				'Ajoutez le texte chanté de votre partition comme PAROLES, ou son poème source comme POÈME, dans ENTRÉE pour commencer.',
+				'Pour commencer, ajoutez dans ENTRÉE les paroles de votre partition (PAROLES) ou le poème d’origine (POÈME).',
 			],
 			{ timeout: 5_000 },
 		);

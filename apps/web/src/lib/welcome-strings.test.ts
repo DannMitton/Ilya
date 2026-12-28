@@ -13,6 +13,8 @@
  *  5. the caution is two keys where the board has one paragraph: `welcome.lead`, the board's hard break, and `welcome.caution`.
  *  6. the English credit's apostrophe in "Grayson’s" is U+2019 where the board has a straight one (Dann's yes relayed 2026-12-20 04:40 UTC);
  *     the board stays the file its md5 names.
+ *  7. RULED by Dann 2026-12-28 06:58 UTC, on the boards' own words: the credit names Dann with the dissertation, in English and French, and the French
+ *     licence line reads « sous licence publique générale ».
  * The sheet's foot is set ragged right; the boards' `text-align: justify` is styling, read here only to find the paragraphs.
  * The pill's word is an autonym and is compared against `languageSwitch`, not against `t()`.
  * Reads `GuideContent.svelte` as text too.
@@ -25,10 +27,13 @@ import { languageSwitch } from './language-switch';
 const board = (lang: 'en' | 'fr'): string =>
 	readFileSync(new URL(`../../../../docs/sessions/welcome-sheet/ilya-welcome-2026-12-03-${lang}.html`, import.meta.url), 'utf8');
 
-/** Board markup to the component's string form: exceptions 1, 2, 3, and 6. */
+/** Board markup to the component's string form: exceptions 1, 2, 3, 6, and 7. */
 const asString = (markup: string): string =>
 	markup
 		.replace("Grayson's", 'Grayson\u2019s')
+		.replace('(Washington, 2012) and his own <a', '(Washington, 2012) and on Dann\u2019s own doctoral research, <a')
+		.replace('et ses propres recherches doctorales, <a', 'et les recherches doctorales de Dann, <a')
+		.replace('ouvert selon les termes de la <a', 'ouvert, sous <a')
 		.replace(' style="white-space: nowrap"', '')
 		.replace(/<a href="https:\/\/hdl\.handle\.net\/1807\/100864"/, '<a class="nowrap" href="https://hdl.handle.net/1807/100864"')
 		.replace('href="#licences"', 'href="https://www.gnu.org/licenses/agpl-3.0.html"')
@@ -140,7 +145,7 @@ describe('the 83-word paragraph moved to the Guide, whole, in both languages (br
 	const EN =
 		'<em>Ilya</em> bundles a live IPA transcription engine, an onboard Russian dictionary with English and French glosses, optical music recognition (OMR) that reads scores by machine, and an acoustic module that estimates your resonances using the microphone in your own device. Any of these steps can go wrong. So treat what <em>Ilya</em> shares as an early consultation within a much longer process of studying your song or aria, and <strong>confirm anything <em>Ilya</em> tells you with your teacher or coach before you rely on it.</strong>';
 	const FR =
-		'<em>Ilya</em> réunit un moteur de transcription en API en direct, un dictionnaire russe intégré avec des gloses anglaises et françaises, une reconnaissance optique de la musique qui lit les partitions par machine, et un module acoustique qui estime vos résonances au moyen du microphone de votre propre appareil. Chacune de ces étapes peut faillir. Considérez donc ce qu’<em>Ilya</em> vous présente comme une première consultation dans un processus bien plus long d’étude de votre chant ou de votre air, et <strong>vérifiez tout ce qu’<em>Ilya</em> vous indique auprès de votre professeure ou professeur de chant, ou de votre coach, avant de vous y fier.</strong>';
+		'<em>Ilya</em> réunit un moteur de transcription en API en direct, un dictionnaire russe intégré avec des gloses anglaises et françaises, une reconnaissance optique de la musique qui lit les partitions par machine, et un module acoustique qui estime vos résonances au moyen du microphone de votre propre appareil. Chacun de ces outils peut se tromper. Voyez donc dans ce qu’<em>Ilya</em> vous montre un premier avis, au début d’un travail bien plus long sur votre chant ou votre air, et <strong>vérifiez tout ce qu’<em>Ilya</em> vous indique auprès de votre professeure ou professeur de chant, ou de votre coach, avant de vous y fier.</strong>';
 	it('appears once in each language, as the first paragraph after the "What does Ilya do?" heading', () => {
 		expect(guide.split(`<p>${EN}</p>`)).toHaveLength(2);
 		expect(guide.split(`<p>${FR}</p>`)).toHaveLength(2);

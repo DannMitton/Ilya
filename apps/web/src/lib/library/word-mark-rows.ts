@@ -19,9 +19,10 @@
  * not an inversion of the device-wide setting, so it survives a change of that setting and a binder import.
  */
 import type { SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';
-import { glossAnchorForm } from '$lib/text/gloss-survival';
+import { glossAnchorForm, isSameWord } from '$lib/text/gloss-survival';
 import { USER_STRESS_SOURCES } from '$lib/stress-source';
 import { boundariesKeepOneVowel } from '$lib/syllable-utils';
+import { wordGrid } from '$lib/pipeline';
 import { diffWordGrid, rekeyByWord, rekeyByWordChar } from '$lib/text-diff';
 import type { MarkMaps } from '$lib/text/word-marks.svelte';
 import type { MarkKind, MarkRow, MarkValue } from './types';
@@ -130,8 +131,16 @@ export function rowsFromMaps(maps: MarkMaps, keyedTo: readonly (readonly string[
 }
 
 /**
+ * Is `anchor` the word that stands here? An anchor stored in the old spelling is the same word: until 2026-12-28 a song reopened before the
+ * dictionary was in could store «рѣшеткой» for «решеткой».
+ */
+function isAnchorOf(anchor: string, standing: string): boolean {
+	return isSameWord(anchor, standing) || glossAnchorForm(wordGrid(anchor)[0]?.[0] ?? '') === glossAnchorForm(standing);
+}
+
+/**
  * Rows to maps at open. Each row's anchor is compared, ё folded, with the word standing at its key in `grid`
- * (the grid of the stored text, from `wordGrid`, before any transcription). A row that fails is dropped and counted.
+ * (the grid of the text, from `wordGrid`, read with the dictionary in and before any transcription). A row that fails is dropped and counted.
  */
 export function mapsFromRows(rows: readonly MarkRow[], grid: readonly (readonly string[])[]): { maps: MarkMaps; dropped: number } {
 	const stress = new Map<string, UserStressOverride>();
@@ -144,7 +153,7 @@ export function mapsFromRows(rows: readonly MarkRow[], grid: readonly (readonly 
 		const [key, kind, value, anchor] = row;
 		const [line, word] = num(key);
 		const standing = grid[line]?.[word];
-		if (standing === undefined || glossAnchorForm(standing) !== glossAnchorForm(anchor)) {
+		if (standing === undefined || !isAnchorOf(anchor, standing)) {
 			dropped++;
 			continue;
 		}

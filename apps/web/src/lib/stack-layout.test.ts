@@ -30,13 +30,18 @@ describe('the numbers have one home', () => {
 		expect(read('./components/ReadingAid.svelte')).toContain('{READING_STACK}');
 	});
 
-	it('the sheet, the probe, and the reading view draw a line through VerseLine, and none sets a gap of its own', () => {
-		for (const file of ['Paper/VerseSheet', 'Paper/TextFitProbe', 'ReadingAid']) {
+	it('the sheet, the probe, and the reading view draw a line through VerseLine, and only the reading view sets gaps of its own', () => {
+		for (const [file, ...gaps] of [
+			['Paper/VerseSheet', '--row-gap: {rowGap}px'],
+			['Paper/TextFitProbe', '--row-gap: 0px'],
+			// Dann, 2026-12-28: 8 px inside a wrapped line, and 16 where a mark or a VERIFY box stands over a word.
+			['ReadingAid', '--row-gap: var(--space-8)', '--row-gap: var(--space-16)'],
+		]) {
 			const source = withoutComments(read(`./components/${file}.svelte`));
 			expect(source, file).toContain('<VerseLine');
 			expect(source, file).toContain('$lib/stack-layout');
 			expect(source, file).not.toContain('<TranslationRow');
-			expect(source.match(/--row-gap:\s*[^;]*/g), file).toEqual([file === 'Paper/VerseSheet' ? '--row-gap: {rowGap}px' : file === 'ReadingAid' ? '--row-gap: {ROW_GAP}px' : '--row-gap: 0px']);
+			expect(source.match(/--row-gap:\s*[^;]*/g), file).toEqual(gaps);
 		}
 		expect(ROW_GAP).toBe(17);
 	});

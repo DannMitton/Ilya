@@ -10,7 +10,7 @@
  * an outcome that carries a reason (N.27).
  */
 import type { SongMetadata } from '$lib/types';
-import type { MetadataField } from '$lib/metadata-provenance';
+import { savedScoreNames, type MetadataField } from '$lib/metadata-provenance';
 import type { PairingMap } from '$lib/score/pairings';
 import { migrateCorrectionIds, type CorrectionMap } from '$lib/score/correction';
 import type { KeyChoice } from '@ilya/score-parser';
@@ -83,7 +83,7 @@ export function fieldsFromRecord(record: SongRecord): SongFields {
 	const { edits: publishedGlosses, anchors: publishedGlossAnchors } = editsFromRows(record.publishedGlosses ?? []);
 	return {
 		inputText: record.poem,
-		metadata: { ...record.metadata },
+		metadata: savedScoreNames(record.metadata, new Set(record.fromScore)),
 		fromScoreFields: new Set(record.fromScore),
 		glossOverrides,
 		glossAnchors,

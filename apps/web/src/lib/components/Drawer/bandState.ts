@@ -56,6 +56,15 @@ export function pieceStateLine(title: string, composer: string, language?: Langu
 }
 
 /**
+ * A closed line as its words and the dates at its end, so the band can drop dates that don't fit whole. A parenthesis with
+ * no year in it belongs to a title and stays with the words.
+ */
+export function splitDates(line: string): { text: string; dates: string } {
+	const at = line.search(/ \([^()]*\d{4}[^()]*\)$/);
+	return at > 0 ? { text: line.slice(0, at), dates: line.slice(at) } : { text: line, dates: '' };
+}
+
+/**
  * INPUT, closed: `8 lines · 37 words · 37 / 94 placed`.
  *
  * The three parts are independent, and each is dropped when its own count is zero: a poem with no transcription has lines

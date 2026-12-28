@@ -60,8 +60,8 @@ const FR_PATH = arg('--fr');
 const OUT_PATH = arg('--out', 'data/homographs.json');
 // The shards the manifest names today. New shards have new names, and these must follow them.
 const SHARDS = [
-  arg('--shard-a', 'data/dictionary.83709634-a.json'),
-  arg('--shard-b', 'data/dictionary.83709634-b.json'),
+  arg('--shard-a', 'data/dictionary.02e7dea9-a.json'),
+  arg('--shard-b', 'data/dictionary.02e7dea9-b.json'),
 ];
 
 if (!EN_PATH) {

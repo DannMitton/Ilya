@@ -24,7 +24,7 @@
  */
 
 import { wordKey } from '$lib/text-diff';
-import { glossAnchorForm } from '$lib/text/gloss-survival';
+import { isSameWord, wordForm } from '$lib/text/gloss-survival';
 import type { LineData } from '$lib/types';
 import { buildSlotQueue, pairingFromSlot, slotKey, type PairingMap, type Slot } from './pairings';
 
@@ -131,7 +131,7 @@ export function planHeal(
 			owners.push({
 				line: o.lineIndex,
 				word: o.wordIndex,
-				letters: glossAnchorForm(o.word),
+				letters: wordForm(o.word),
 				slots: [],
 			});
 		}
@@ -155,7 +155,7 @@ export function planHeal(
 			kind: 'unfound',
 		};
 		const slot = bySlot.get(slotKey(o));
-		if (slot !== undefined && o.word !== undefined && slot.origin.word === o.word) {
+		if (slot !== undefined && o.word !== undefined && isSameWord(slot.origin.word, o.word)) {
 			c.kind = 'address';
 			c.to = { ...c.from };
 		} else if (o.word === undefined) {
@@ -195,7 +195,7 @@ export function planHeal(
 		}
 		seatedWords.push({
 			cases: [c],
-			letters: glossAnchorForm(c.word ?? ''),
+			letters: wordForm(c.word ?? ''),
 			fixedAt,
 			match: null,
 		});

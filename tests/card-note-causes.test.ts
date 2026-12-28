@@ -68,9 +68,9 @@ describe('⟨а⟩ keeps its full [ɑ] next to the stress and at the start of a 
   });
 });
 
-describe('"the most reduced vowel" is said of [ʌ] alone', () => {
-  it('комната: the remote [ʌ] keeps it', () => expect(en(vowels('комната', 0)[2])).toContain('the most reduced vowel in Russian'));
-  it('поле: the post-stress [ɪ] does not', () => expect(en(vowels('поле', 0)[1])).not.toContain('most reduced'));
+describe('how to sing [ʌ] is said of [ʌ] alone (RULED by Dann 2026-12-28 06:49 UTC)', () => {
+  it('комната: the remote [ʌ] keeps it', () => expect(en(vowels('комната', 0)[2])).toContain('Sing [ʌ] like the vowel in “but”, with your lips, jaw, and tongue relaxed and your throat open.'));
+  it('поле: the post-stress [ɪ] does not', () => expect(en(vowels('поле', 0)[1])).not.toContain('like the vowel in “but”'));
 });
 
 const cons = (word: string, stress: number, ch: string) => GraysonEngine.transcribe(word, stress).transcriptionLog.find((e) => e.char === ch)!;

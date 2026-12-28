@@ -83,15 +83,15 @@ export class DrawerDoors {
 	input = (): void => this.band(BAND_IDS.input);
 	voiceBand = (): void => this.band(BAND_IDS.scoreMarkup);
 
-	/** One of VOICE's two stations, or the range fields in the first. A link scrolls the drawer to what it opens (Dann 2026-11-16). */
-	station(which: 'describe' | 'insights', at?: 'range'): void {
+	/** One of VOICE's two stations, or the fields for the range or the passaggi in the first. A link scrolls the drawer to what it opens (Dann 2026-11-16). */
+	station(which: 'describe' | 'insights', at?: 'range' | 'passaggi'): void {
 		this.#whenLeft(() => {
 			this.#page.raise();
 			this.#page.reveal(BAND_IDS.scoreMarkup);
 			if (!this.hasVoice) return;
 			const id = which === 'describe' ? STATION_IDS.describeVoice : STATION_IDS.insightsShares;
 			this.#page.reveal(id);
-			this.scrollTo(at === 'range' ? '[data-describe="range"]' : `[data-station="${id}"]`);
+			this.scrollTo(at ? `[data-describe="${at}"]` : `[data-station="${id}"]`);
 		});
 	}
 }

@@ -41,7 +41,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 		{ id: 'guide-do-pronounce', en: 'Pronounce a text', fr: 'Prononcer un texte', children: [
 			{ id: 'guide-do-paste-a-poem', en: 'Paste a poem', fr: 'Coller un poème' },
 			{ id: 'guide-do-word-stack', en: 'Read a word stack', fr: 'Lire un mot en colonne' },
-			{ id: 'guide-do-verify', en: 'Settle a “verify” word', fr: 'Traiter un mot « à vérifier »' },
+			{ id: 'guide-do-verify', en: 'Settle a “verify” word', fr: 'Régler un mot « à vérifier »' },
 			{ id: 'guide-do-readings', en: 'Choose between readings of a word', fr: 'Choisir entre les lectures d’un mot' },
 			{ id: 'guide-do-yo', en: 'Restore a missing ⟨ё⟩', fr: 'Rétablir un ⟨ё⟩ manquant' },
 			{ id: 'guide-do-poem-lyrics', en: 'Choose POEM or LYRICS', fr: 'Choisir POÈME ou PAROLES' },
@@ -70,12 +70,11 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 		{ id: 'guide-do-voice', en: 'Know your voice', fr: 'Connaitre votre voix', children: [
 			{ id: 'guide-do-choose-a-voice-type', en: 'Choose a voice type', fr: 'Choisir un type de voix' },
 			{ id: 'guide-do-record-fry', en: 'Record your vowels in fry', fr: 'Capter vos voyelles en friture vocale' },
-			{ id: 'guide-do-record-again', en: 'Record a vowel again', fr: 'Capter de nouveau une voyelle' },
-			{ id: 'guide-do-provisional', en: 'Settle a provisional vowel', fr: 'Confirmer une voyelle provisoire' },
+			{ id: 'guide-do-record-again', en: 'Record your vowel again', fr: 'Capter de nouveau votre voyelle' },
 			{ id: 'guide-do-profiles', en: 'Keep a profile for each voice', fr: 'Garder un profil pour chaque voix' },
 			{ id: 'guide-do-range', en: 'Describe your range, comfortable working zone, and passaggi', fr: 'Décrire votre étendue, votre zone de travail confortable et vos passaggi' },
 			{ id: 'guide-do-voice-questions', en: 'Answer the voice questions', fr: 'Répondre aux questions sur votre voix' },
-			{ id: 'guide-do-insights-shares', en: 'Choose what INSIGHTS shares', fr: 'Choisir ce que partage APERÇUS' },
+			{ id: 'guide-do-insights-shares', en: 'Choose what INSIGHTS shares', fr: 'Choisir ce que disent les APERÇUS' },
 			{ id: 'guide-do-recording', en: 'Know what happens to your recording', fr: 'Savoir ce que devient votre captation' },
 		] },
 		{ id: 'guide-do-suits', en: 'Decide whether a song suits a voice', fr: 'Juger si un chant convient à une voix', children: [

@@ -134,25 +134,25 @@
 	.voice-type {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--space-16);
 		text-align: left;
 	}
 
 	.intake-hint {
-		margin-bottom: 0.25rem;
+		margin-bottom: var(--space-4);
 	}
 
 	/* The live region stays in the page so the announcement pattern holds, but while it is empty it must not cost a flex gap. */
 	.vt-note:empty {
-		margin-top: -0.25rem;
+		margin-top: calc(-1 * var(--space-4));
 	}
 	/* The voice-name field's recipe (`ProfileSwitcher.svelte`, `.ps-input`). */
 	.vt-text {
-		margin: 0 0 0 1.5rem;
+		margin: 0 0 0 var(--space-24);
 		max-width: 16rem;
 		font-family: inherit;
 		font-size: var(--text-2);
-		padding: 0.5rem 0.75rem;
+		padding: var(--space-8) var(--space-12);
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
 		color: var(--ink-primary);

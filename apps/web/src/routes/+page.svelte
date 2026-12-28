@@ -11,6 +11,7 @@
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { isReadScan, type ParsedScore } from '@ilya/score-parser';
 	import { blend } from '$lib/blend';
+	import { calmScroll } from '$lib/calm-scroll';
 	import { fetchDocument } from '$lib/components/Reading/reading-documents';
 	import { arrivals, closesDrawer } from '$lib/arrival-close.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
@@ -27,6 +28,7 @@
 	} from '$lib/components/Drawer/bandState';
 	import { DrawerDoors } from '$lib/components/Drawer/drawer-doors.svelte';
 	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width';
+	import { DeskControls } from '$lib/components/Drawer/desk-controls.svelte';
 	import Drawer from '$lib/components/Drawer/Drawer.svelte';
 	import InspectorPanel from '$lib/components/Drawer/InspectorPanel.svelte';
 	import IntakePanel from '$lib/components/Drawer/IntakePanel.svelte';
@@ -281,8 +283,8 @@
 		lines: () => transcriber.lines,
 		settledPoem: () => transcriber.settledPoem,
 	});
-	/* Marks on the score's words are stored with the song, and are applied once those words are known. */
-	$effect(() => doc.syncLyricsMarks(shown.lent));
+	/* The song's marks go on their words once those can be read, and before the words are transcribed: this stands before `dictionaryArrived`. */
+	$effect(() => void (isDictionaryReady(loaderState) && doc.placeMarks(shown.lent)));
 	/* The words with two readings load last. Words that carry the singer's stress are read again then, so that замо́к shows its own meaning. */
 	$effect(() => {
 		if (!loaderState.homographsReady) return;
@@ -304,8 +306,8 @@
 	const onMelody = $derived(destination === 'studio' && studioDocument === 'markup');
 
 	/**
-	 * The phone's layout: the drawer covers the paper and rises from the bottom, one band open at a time. It is a matter of room, so a small laptop
-	 * has it too (`layout.ts`).
+	 * The phone's layout: the drawer covers the paper and rises from the bottom, one band open at a time. It is a matter of room, so a narrow
+	 * window has it too (`layout.ts`).
 	 */
 	let phoneLayout = $state(false);
 	/** A phone in the hand, whichever way it is held: its shorter side is under 768. The Loupe and the file picker ask this. */
@@ -315,15 +317,21 @@
 
 	/** In the phone's layout, whether the drawer is up. It is never stored: the paper is what a singer meets (Dann 2026-08-18). */
 	let drawerRaised = $state(false);
+	/** On the desk, how wide CONTROLS stands beside the page, and whether the singer has hidden it. */
+	const deskControls = new DeskControls();
+	const controlsHidden = $derived(!phoneLayout && deskControls.hidden);
+	/** Whatever opens something in CONTROLS brings CONTROLS back first, on both layouts. */
+	function raiseControls() {
+		if (phoneLayout) drawerRaised = true;
+		else deskControls.show();
+	}
 	const sections = new SectionSet({
 		open: FIRST_RUN_STATIONS,
 		storageKey: OPEN_STATIONS_KEY,
 		unpersisted: UNPERSISTED_STATIONS,
 	});
 	const doors = new DrawerDoors({
-		raise: () => {
-			if (phoneLayout) drawerRaised = true;
-		},
+		raise: raiseControls,
 		reveal: (id) => sections.reveal(id),
 	});
 
@@ -663,7 +671,11 @@
 	);
 
 	/** The drawer widens for a long word, wherever in the three studio tabs the singer is, and not for the reading tabs, which show no word. */
-	const drawerWidth = $derived(destination === 'studio' && chosen.word ? calculateDrawerWidth(chosen.word, innerWidth.current) : DRAWER_WIDTH);
+	const drawerWidth = $derived(
+		deskControls.width(destination === 'studio' && chosen.word ? calculateDrawerWidth(chosen.word, innerWidth.current) : DRAWER_WIDTH),
+	);
+	/** Whether the page is scaled to its room. */
+	const fitPage = $derived(phoneLayout || deskControls.fits(drawerWidth));
 
 	/* Each closed band of the drawer says what it holds (Dann 2026-09-10). `bandState.ts` words them. */
 	const hasResults = $derived(shown.lines.length > 0);
@@ -693,7 +705,7 @@
 
 	function handleWordClick(word: WordStackData) {
 		chosen.word = word;
-		if (phoneLayout) drawerRaised = true;
+		raiseControls();
 		sections.reveal(BAND_IDS.analysis);
 		doors.scrollTo('');
 	}
@@ -709,8 +721,8 @@
 	/** The setting takes every word with it, so a word's own division goes. */
 	function handleOpenSyllabificationChange(value: boolean) {
 		doc.openSyllabification = value;
-		doc.lyricsMarks.syllables = new Map();
-		doc.poemMarks.syllables = new Map();
+		doc.lyricsMarks.clearSyllables();
+		doc.poemMarks.clearSyllables();
 	}
 	/** The IPA settings that this device stores: read at the start, and again after an import brings them. */
 	function restoreIpaPrefs() {
@@ -827,7 +839,7 @@
 	);
 	$effect(() => storage.readWhenFull());
 	$effect(() => storage.forgetWhenSaved());
-	$effect(() => storage.markSeen(sections.has(BAND_IDS.repertoire) && (!phoneLayout || drawerRaised)));
+	$effect(() => storage.markSeen(sections.has(BAND_IDS.repertoire) && (phoneLayout ? drawerRaised : !deskControls.hidden)));
 
 	const shelf: SongShelf = new SongShelf(library, !!opened?.libraryClosed, questions, {
 		doc: () => doc,
@@ -843,7 +855,10 @@
 		},
 		shown: () => transcriber.join('boot'),
 		foldList: () => sections.fold(BAND_IDS.repertoire),
-		revealList: () => sections.reveal(BAND_IDS.repertoire),
+		revealList: () => {
+			deskControls.show(); // the list's row says why a song cannot be read
+			sections.reveal(BAND_IDS.repertoire);
+		},
 		revealInput: () => sections.reveal(BAND_IDS.input),
 		export: (id) => void exchange.export([id]),
 		forget: forgetArrivals,
@@ -963,6 +978,12 @@
 		blend(change, tab === 'learn' || tab === 'guide' ? () => fetchDocument(tab) : undefined);
 	}
 
+	/** Ilya's name, in the header. */
+	function goHome() {
+		const behavior = activeTab === 'text' ? calmScroll() : 'auto';
+		goToTab('text', () => void tick().then(() => mainContentEl?.scrollTo({ top: 0, behavior })));
+	}
+
 	/** The heading in view, which the table of contents marks. */
 	let activeHeadingId = $state<string | null>(null);
 	/** LEARN and GUIDE load when they are opened. Each time one is ready, its headings are watched anew. */
@@ -1016,9 +1037,10 @@
 		void shelf.refresh();
 
 		function measureWindow() {
+			deskControls.viewWidth = window.innerWidth;
 			phoneLayout = !isDeskLayout(window.innerWidth);
 			sections.exclusive = phoneLayout;
-			isPhone = Math.min(window.innerWidth, window.innerHeight) < 768;
+			isPhone = phoneLayout && Math.min(window.innerWidth, window.innerHeight) < 768; // a short laptop window is not a phone
 			phonePortrait = window.innerHeight >= window.innerWidth;
 		}
 		measureWindow(); // before the open bands come back: the phone's layout keeps one of them
@@ -1026,6 +1048,7 @@
 			language = firstLanguage(localStorage.getItem(LANGUAGE_KEY), navigator.languages);
 			firstSuccess = pastFirstSuccess(localStorage.getItem(FIRST_SUCCESS_KEY), opened?.pointer.songCount ?? 0);
 			readingView.restore(localStorage);
+			deskControls.restore(localStorage);
 			restoreIpaPrefs();
 			({ destination, studioDocument } = restoreSurface(localStorage.getItem(ACTIVE_TAB_KEY)));
 			sections.restore(localStorage.getItem(OPEN_STATIONS_KEY), phoneLayout);
@@ -1065,7 +1088,7 @@
 />
 
 <div class="screen-only">
-	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} covered={phoneLayout && drawerRaised} />
+	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} onhome={goHome} covered={phoneLayout && drawerRaised} controlsShown={phoneLayout ? undefined : !controlsHidden} ontogglecontrols={() => deskControls.toggle(localStorage)} />
 	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} />
 	<!-- A phone gets no filter: iOS does not know `.ilya` and would grey out every file of the singer's. -->
 	<input
@@ -1098,9 +1121,10 @@
 {/snippet}
 
 <!-- The desk is painted once, under the drawer and the paper. -->
-<div class="app-content tab-{activeTab} {viewBreathClass}">
+<div class="app-content tab-{activeTab} {viewBreathClass}" class:controls-hidden={controlsHidden}>
 	<Drawer
 		width={drawerWidth}
+		hidden={controlsHidden}
 		raised={drawerRaised}
 		{phoneLayout}
 		{language}
@@ -1322,7 +1346,7 @@
 					{language}
 					metadata={doc.metadata}
 					pageSize={paperSize.current}
-					{phoneLayout}
+					phoneLayout={fitPage}
 					{showStressDiacritics}
 					showTranslations={fourthLine.shown}
 					spotReconstitution={spotInverts}
@@ -1368,7 +1392,7 @@
 			{/if}
 		{:else if destination === 'studio' && studioDocument === 'insights'}
 			<InsightsPane
-				{phoneLayout}
+				phoneLayout={fitPage}
 				pageSize={paperSize.current}
 				formants={voice.formants}
 				characteristics={voice.characteristics}
@@ -1391,7 +1415,7 @@
 					record: () => doors.voice('record'),
 					recordKey: recordDoorKey(usableReadingCount(voice.formants)),
 					input: doors.input,
-					voice: doors.voiceBand,
+					voice: doors.voiceBand, passaggi: () => doors.station('describe', 'passaggi'), learn: (id) => { goToTab('learn'); handleHeadingNavigate(id); },
 				}}
 				{keyRuler}
 				octaveReading={doc.octaveReading}
@@ -1411,7 +1435,7 @@
 				}}
 			/>
 			<MelodyPane
-				{phoneLayout}
+				phoneLayout={fitPage}
 				pageSize={paperSize.current}
 				transcribedLines={transcriber.lines}
 				pairings={placements.shown}
@@ -1519,7 +1543,7 @@
 		onpick={(id) => setCursor({ kind: 'entry', id })}
 		positions={held.positions}
 		onpickgap={handleLoupePickGap}
-		dockInset={isPhone || phoneLayout ? 0 : drawerWidth}
+		dockInset={phoneLayout || controlsHidden ? 0 : drawerWidth}
 		{isPhone}
 		slots={placements.verseSlots}
 		pairings={placements.versePairings}
@@ -1554,14 +1578,14 @@
 	.group-notices {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		margin: 0 1rem;
+		gap: var(--space-8);
+		margin: 0 var(--space-16);
 	}
 
 	.takeover-panel {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--space-8);
 	}
 
 	.takeover-panel :global(:focus-visible) {
@@ -1599,7 +1623,7 @@
 		scroll-padding-bottom: 64px; /* a control reached with Tab stops above the drawer's pull */
 		flex: 1;
 		overflow-y: auto;
-		padding: 2rem;
+		padding: var(--space-32);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -1611,6 +1635,13 @@
 		--desk-pad-top: 2rem;
 	}
 
+	/* `DESK_PADDING_NARROW` in `layout.ts`. */
+	@media (min-width: 1024px) and (max-width: 1399px) {
+		.main-content {
+			padding-inline: var(--space-24);
+		}
+	}
+
 	/* Print stands on the desk under the sheet, flush with its left edge (Dann 2026-08-21), in the dress of the tabs over the sheet. */
 	.sheet-print {
 		align-self: center;
@@ -1619,7 +1650,7 @@
 		max-width: var(--sheet-width, 816px);
 		display: flex;
 		justify-content: flex-start;
-		padding-top: 0.5rem;
+		padding-top: var(--space-8);
 	}
 
 	.sheet-print-btn {
@@ -1632,7 +1663,7 @@
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		padding: 0.5rem 0.5rem;
+		padding: var(--space-8) var(--space-8);
 		cursor: pointer;
 	}
 
@@ -1654,7 +1685,7 @@
 		}
 	}
 
-	@media (max-width: 1399px) {
+	@media (max-width: 1023px) {
 		.sheet-print {
 			padding-top: var(--portrait-gutter);
 		}
@@ -1778,7 +1809,7 @@
 	.portrait-action {
 		flex: 0 0 auto;
 		align-self: stretch;
-		margin: 0 0 1rem;
+		margin: 0 0 var(--space-16);
 		border: none;
 		border-radius: 0;
 		background: var(--sage-jewel);
@@ -1786,7 +1817,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
-		padding: 1rem 0;
+		padding: var(--space-16) 0;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
@@ -1816,8 +1847,8 @@
 			left: auto !important;
 		}
 	}
-	/* The phone's layout: `layout.ts` holds the sum behind 1400, since CSS cannot name a breakpoint. */
-	@media (max-width: 1399px) {
+	/* The phone's layout: `layout.ts` owns the width, since CSS cannot name a breakpoint. */
+	@media (max-width: 1023px) {
 		.app-content {
 			position: relative;
 			height: 100vh;
@@ -1827,14 +1858,14 @@
 		.main-content {
 			height: 100%;
 			overflow: auto;
-			padding: 1rem var(--portrait-gutter);
+			padding: var(--space-16) var(--portrait-gutter);
 			width: 100%;
 			align-items: flex-start;
 			-webkit-overflow-scrolling: touch;
 			transform: none;
 			--desk-pad-top: 1rem;
 
-			padding-bottom: calc(var(--pull-height) + 0.5rem);
+			padding-bottom: calc(var(--pull-height) + var(--space-8));
 		}
 	}
 
@@ -1849,8 +1880,8 @@
 		z-index: 200;
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.5rem 1rem 0.5rem 1rem;
+		gap: var(--space-12);
+		padding: var(--space-8) var(--space-16) var(--space-8) var(--space-16);
 		background: #faf7f2;
 		border: 2px solid var(--stone-300);
 		border-radius: 999px;
@@ -1868,7 +1899,7 @@
 		flex: 0 0 auto;
 		border: none;
 		border-radius: 999px;
-		padding: 0.25rem 1rem;
+		padding: var(--space-4) var(--space-16);
 		background: var(--sage-jewel);
 		color: var(--ink-on-jewel);
 		font-family: inherit;
@@ -1887,7 +1918,7 @@
 		font-size: var(--text-4);
 		line-height: 1;
 		cursor: pointer;
-		padding: 0.25rem;
+		padding: var(--space-4);
 	}
 
 	/* Clear of the drawer's pull. */

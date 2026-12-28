@@ -3,7 +3,7 @@
  * the word, and the dictionary's full entry.
  */
 import type { BoundarySource, ProcliticPosition, RightBoundary, SyllableData, TranscriptionLogEntry, TranscriptionResult } from '@ilya/phonology';
-import { addStressMarkToCyrillic, CLITIC_GLOSSES, extractGloss, formatGlossWithSource, lookupFullEntry, type DictionaryEntry, type GlossLanguage } from '@ilya/dictionary';
+import { addStressMarkToCyrillic, CLITIC_GLOSSES, extractGloss, formatGlossWithSource, lookupFullEntry, reviewedForm, type DictionaryEntry, type GlossLanguage } from '@ilya/dictionary';
 import { buildDisplayLog } from '@ilya/blurb';
 import type { PageGloss } from './gloss-resolve';
 import { governingStress } from './hyphen-compound';
@@ -142,5 +142,5 @@ function printedGloss(line: readonly TranscribedWord[], at: number, language: Gl
   if (ownO) return { text: ownO[language], machine: false };
   const sense = vseGloss(tw.wordData) ?? tw.wordData.lineGloss;
   if (sense || isClitic) return { text: extractGloss(sense ?? CLITIC_GLOSSES.get(tw.cleanWord.toLowerCase()) ?? null, language), machine: false };
-  return formatGlossWithSource(tw.wordData.gloss, tw.wordData.lemma, tw.cleanWord, language, !tw.wordData.printedReading);
+  return formatGlossWithSource(tw.wordData.gloss, tw.wordData.lemma, reviewedForm(tw.cleanWord, tw.wordData.dictionaryForm), language, !tw.wordData.printedReading);
 }

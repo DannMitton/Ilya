@@ -9,9 +9,9 @@ import TitleHeader from './Paper/TitleHeader.svelte';
 const VERSION_PATTERN = /(?<![A-Za-z0-9])20\d\d[a-z](?![A-Za-z0-9])/;
 
 describe('the sigil carries the name alone', () => {
-	it('holds no version in the app bar: the label is "Ilya", and the markup has no year and letter', () => {
-		const src = html(HeaderBar, { language: 'en', activeTab: 'text', onlanguagechange: () => {} });
-		expect(src).toContain('<div class="sigil" role="img" aria-label="Ilya">'); // role="img", so the name is read, not "[ Ilya ]"
+	it('holds no version in the app bar: the label opens with "Ilya", and the markup has no year and letter', () => {
+		const src = html(HeaderBar, { language: 'en', activeTab: 'text', onlanguagechange: () => {}, onhome: () => {} });
+		expect(src).toContain('<button type="button" class="sigil" aria-label="Ilya: go to the top of TEXT">'); // labelled, so the name is read, not "[ Ilya ]"
 		expect(src).not.toMatch(VERSION_PATTERN);
 		expect(src).not.toContain('sigil-version');
 	});

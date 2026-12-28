@@ -12,13 +12,14 @@ export {
   countVowelLetters,
   isModernVowelLetter,
   countModernVowelLetters,
+	VOWEL_LETTERS,
 } from './vowel-letters';
 
 // The marks around a word: the one list
 export { withoutAcute, stripMarks, stripDashes, isMark, endsInMark, TRAILING_MARKS } from './word-marks';
 
 // The dictionary and the supplement, held once
-export { setDictionary, setSingerSupplement, entryOf, supplementOf, dictionaryInUse } from './dictionary-store';
+export { setDictionary, setSingerSupplement, entryOf, supplementOf, dictionaryInUse, dictionaryIsIn } from './dictionary-store';
 
 // Gloss pipeline
 export {
@@ -31,6 +32,7 @@ export {
   truncateGloss,
   formatGlossForDisplay,
   formatGlossWithSource,
+  reviewedForm,
   lookupFullEntry,
 } from './gloss';
 

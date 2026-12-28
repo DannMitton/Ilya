@@ -24,7 +24,7 @@
 	   The 4 px are the word stack's own inset, so the row starts under the first word. */
 	.translation-row {
 		margin: 0;
-		padding-left: 4px;
+		padding-left: var(--space-4);
 		font-family: var(--font-serif);
 		font-size: var(--stack-type); /* type: one size for the whole stack, `stack-layout.ts` */
 		line-height: var(--stack-step);

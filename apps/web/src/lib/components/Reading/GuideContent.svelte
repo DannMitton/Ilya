@@ -74,11 +74,11 @@
 
 						<ol class="qs-steps">
 							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Ouvrez <em>Ilya</em></strong>, puis choisissez Commencer. Si <em>Ilya</em> propose de s’installer sur votre téléphone, les deux choix conviennent.</li>
-							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choisissez TEXTE</strong> en haut de l’écran, puis ouvrez ENTRÉE dans LES COMMANDES. Si vous ne voyez pas ENTRÉE, choisissez LES COMMANDES au bas de l’écran.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choisissez TEXTE</strong> en haut de l’écran, puis ouvrez ENTRÉE dans LES COMMANDES. Si vous ne voyez pas ENTRÉE, choisissez LES COMMANDES au bas de l’écran, ou l’icône de volet à côté d’<em>Ilya</em>, en haut à gauche.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Collez le poème</strong> dans POÈME. <em>Ilya</em> en compte les lignes, pour que vous puissiez vous assurer que tout est arrivé intact. <GuideFigure name="qs-transcribe-3-paste" alt={'ENTRÉE, avec un poème de quatre vers collé dans POÈME; en dessous, POÈME : 4 lignes.'} {language} /></li>
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Lisez votre transcription</strong> dans TEXTE, où chaque mot s’affiche en colonne, avec l’API en haut, le russe au milieu et une courte glose du dictionnaire en dessous. Pour les mots marqués « À VÉRIFIER », c’est à vous de placer l’accent tonique sur la bonne syllabe. <GuideFigure name="qs-transcribe-4-text" alt={'TEXTE présente le poème mot à mot : l’API en haut, le russe au milieu, la glose en dessous. Un mot, Альпухары, porte un cadre pointillé marqué À VÉRIFIER.'} {language} /></li>
-							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Sélectionnez un mot marqué</strong> « À VÉRIFIER », puis placez l’accent tonique sur la bonne syllabe et indiquez à <em>Ilya</em> d’où il vient : Dictionnaire si vous l’avez trouvé dans un dictionnaire, Compositrice ou compositeur si la mise en musique le fixe, ou Mon choix s’il relève de votre jugement. Vous remarquerez peut-être que d’autres voyelles changent en réponse à l’accent que vous placez, et ce comportement est attendu. <GuideFigure name="qs-transcribe-5-card" alt={'La fiche du mot Alpoukhary : ses lettres groupées par syllabe, chacune sur son son, un cercle sous chaque syllabe, et la rangée Dictionnaire, Compositrice ou compositeur, Mon choix pour la syllabe 3.'} {language} /> <GuideFigure name="qs-transcribe-5b-stressed" alt={'La même fiche, la syllabe 3 accentuée et marquée comme choix de la partition : chaque syllabe nomme maintenant sa position, de prétonique éloignée à posttonique immédiate.'} {language} /></li>
-							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Traitez chaque mot marqué.</strong> À mesure que le compte descend à zéro, remarquez que la légende de la page explique chaque marque que vous avez posée, afin que la personne qui vous enseigne ou vous accompagne voie quels choix sont les vôtres. <GuideFigure name="qs-transcribe-6-page" alt={'La strophe, une fois Альпухары réglé : une petite note de musique indique que son accent vient de la partition.'} {language} /> <GuideFigure name="qs-transcribe-6b-legend" alt={'Le bas de la page, où la légende explique cette marque : Accent selon la partition.'} {language} /></li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Sélectionnez un mot marqué</strong> « À VÉRIFIER », puis placez l’accent tonique sur la bonne syllabe et indiquez à <em>Ilya</em> d’où il vient : Dictionnaire si vous l’avez trouvé dans un dictionnaire, Compositrice ou compositeur si la mise en musique le fixe, ou Mon choix s’il relève de votre jugement. D’autres voyelles peuvent changer selon l’accent que vous placez : c’est normal. <GuideFigure name="qs-transcribe-5-card" alt={'La fiche du mot Alpoukhary : ses lettres groupées par syllabe, chacune sur son son, un cercle sous chaque syllabe, et la rangée Dictionnaire, Compositrice ou compositeur, Mon choix pour la syllabe 3.'} {language} /> <GuideFigure name="qs-transcribe-5b-stressed" alt={'La même fiche, la syllabe 3 accentuée et marquée comme choix de la partition : chaque syllabe nomme maintenant sa position, de prétonique éloignée à posttonique immédiate.'} {language} /></li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Réglez chaque mot marqué.</strong> À mesure que le compte descend à zéro, remarquez que la légende de la page explique chaque marque que vous avez posée, afin que la personne qui vous enseigne ou vous accompagne voie quels choix sont les vôtres. <GuideFigure name="qs-transcribe-6-page" alt={'La strophe, une fois Альпухары réglé : une petite note de musique indique que son accent vient de la partition.'} {language} /> <GuideFigure name="qs-transcribe-6b-legend" alt={'Le bas de la page, où la légende explique cette marque : Accent selon la partition.'} {language} /></li>
 							<li><span class="step-num">7<span class="num-sep">{'. '}</span></span><strong>Imprimez la transcription.</strong> Choisissez Imprimer, puis enregistrez un PDF ou imprimez sur papier.</li>
 						</ol>
 
@@ -97,10 +97,10 @@
 						</div>
 
 						<ol class="qs-steps">
-							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choisissez TEXTE</strong> en haut de l’écran, puis nommez votre profil dans VOIX. Si vous ne voyez pas VOIX, choisissez LES COMMANDES au bas de l’écran. Le profil conserve tout ce qu’<em>Ilya</em> apprend sur cette voix. <GuideFigure name="qs-profile-1-name" alt={'VOIX demande un nom de profil; le nom est saisi, Démarrer à côté.'} {language} /></li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choisissez TEXTE</strong> en haut de l’écran, puis nommez votre profil dans VOIX. Si vous ne voyez pas VOIX, choisissez LES COMMANDES au bas de l’écran, ou l’icône de volet à côté d’<em>Ilya</em>, en haut à gauche. Le profil conserve tout ce qu’<em>Ilya</em> apprend sur cette voix. <GuideFigure name="qs-profile-1-name" alt={'VOIX demande un nom de profil; le nom est saisi, Démarrer à côté.'} {language} /></li>
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choisissez votre type de voix</strong> dans Capter vos voyelles. <em>Ilya</em> n’a pas encore entendu votre voix : il part donc de ce qui est typique de ce type de voix. Quand vous aurez capté vos sept voyelles de base, <em>Ilya</em> travaillera plutôt à partir de votre voix.</li>
-							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Lancez la captation</strong> avec Commencer. À l’écran Préparation, choisissez de nouveau Commencer et autorisez l’accès au microphone. <em>Ilya</em> écoute la pièce un instant pendant que vous restez en silence, vous laisse le temps d’une respiration, puis vous demande trois secondes de friture vocale pour s’assurer qu’il vous entend. <GuideFigure name="qs-profile-3-testline" alt={'Préparation : la ligne d’essai a franchi Silence et Respiration et se remplit à l’étape Friture.'} {language} /></li>
-							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Produisez chaque voyelle</strong>, une à la fois, avec son bouton Commencer. Après une respiration, chantez la voyelle comme d’habitude, sur une note confortable, grave ou médiane. Puis arrêtez, gardez la forme de la voyelle en silence et recommencez en friture vocale. <em>Ilya</em> ne mesure que la friture, dont le grésillement dense et grave révèle vos résonances plus clairement qu’un son chanté. Ouvrez « Qu’est-ce que la friture vocale? » si vous découvrez ce son. <em>Ilya</em> conserve les mesures et efface l’enregistrement. <GuideFigure name="qs-profile-4-take" alt={'Une prise de [i] à l’étape de la friture : le dessin de la voyelle, la ligne Respiration, Chant, Forme, Friture, et les dix boutons de voyelles.'} {language} /></li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Lancez la captation</strong> avec Commencer. À l’écran Préparation, choisissez de nouveau Commencer et autorisez l’accès au microphone. <em>Ilya</em> écoute un instant le bruit ambiant pendant que vous restez en silence, vous laisse le temps d’une respiration, puis vous demande trois secondes de friture vocale pour s’assurer qu’il vous entend. <GuideFigure name="qs-profile-3-testline" alt={'Préparation : la ligne d’essai a franchi Silence et Respiration et se remplit à l’étape Friture.'} {language} /></li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Produisez chaque voyelle</strong>, une à la fois, avec son bouton Commencer. Après une respiration, chantez la voyelle comme d’habitude, confortablement, dans le grave ou le médium. Puis arrêtez, gardez la forme de la voyelle en silence et recommencez en friture vocale. <em>Ilya</em> ne mesure que la friture, dont le grésillement dense et grave révèle vos résonances plus clairement qu’un son chanté. Ouvrez « Qu’est-ce que la friture vocale? » si vous découvrez ce son. <em>Ilya</em> conserve les mesures et efface l’enregistrement. <GuideFigure name="qs-profile-4-take" alt={'Une prise de [i] à l’étape de la friture : le dessin de la voyelle, la ligne Respiration, Chant, Forme, Friture, et les dix boutons de voyelles.'} {language} /></li>
 							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Captez les sept voyelles de base</strong>, dans l’ordre de votre choix : [i], [e], [ɛ], [a], [ɑ], [o] et [u]. <em>Ilya</em> enregistre votre profil une fois les sept captées. Si une voyelle ne se lit pas encore nettement, passez-la pour l’instant : <em>Ilya</em> vous la proposera de nouveau une fois les autres captées. Captez ensuite [ɨ], [ɪ] et [ʌ], ou laissez <em>Ilya</em> les synthétiser pour vous, un bon choix si ces voyelles vous sont encore nouvelles. Captez de nouveau n’importe quelle voyelle quand vous le souhaitez : une reprise nette remplace votre lecture précédente, mais une reprise qui ne l’est pas la laisse telle quelle.</li>
 							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span>Pour voir vos voyelles sur un graphique, choisissez ← Retour, puis <strong>ouvrez Votre espace vocalique</strong> dans VOIX. La région de chaque voyelle apparait sous la forme d’un ovale coloré, un repère visuel et non une mesure. Un point plein est une voyelle que vous avez captée. Un point évidé est une valeur qu’<em>Ilya</em> prévoit : la valeur par défaut de votre type de voix jusqu’à ce que vous ayez capté les sept voyelles de base, puis, pour [ɨ], [ɪ] ou [ʌ], une valeur qu’<em>Ilya</em> synthétise à partir de vos sept voyelles. Le tableau sous le graphique donne les deux résonances de chaque point en hertz (Hz) et le nom de la note la plus proche. <GuideFigure name="qs-profile-5-space" alt={'Votre espace vocalique pour une voix exemple de basse : un point plein pour chacune des dix voyelles, toutes captées, et le tableau des lectures.'} {language} /></li>
 						</ol>
@@ -122,7 +122,7 @@
 						<p>Suivez ces étapes avant de lire CHANT ou APERÇUS.</p>
 
 						<ol class="qs-steps">
-							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choisissez CHANT</strong> en haut de l’écran, puis ajoutez l’image dans ENTRÉE. Si vous ne voyez pas ENTRÉE, choisissez LES COMMANDES au bas de l’écran. Un bandeau vous indique qu’<em>Ilya</em> a tiré cette partition d’une image, pour que vous pensiez à vérifier sa lecture sur votre original. La lecture d’une partition numérisée prend quelques minutes, et une barre de progression en suit l’avancement. <GuideFigure name="qs-reading-1-banner" alt={'Le bandeau qui indique que cette partition est une synthèse faite par Ilya à partir d’une image, à vérifier sur votre source.'} {language} /></li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choisissez CHANT</strong> en haut de l’écran, puis ajoutez l’image dans ENTRÉE. Si vous ne voyez pas ENTRÉE, choisissez LES COMMANDES au bas de l’écran, ou l’icône de volet à côté d’<em>Ilya</em>, en haut à gauche. Un bandeau vous indique qu’<em>Ilya</em> a tiré cette partition d’une image, pour que vous pensiez à vérifier sa lecture sur votre original. La lecture d’une partition numérisée prend quelques minutes, et une barre de progression en suit l’avancement. <GuideFigure name="qs-reading-1-banner" alt={'Le bandeau qui indique qu’Ilya a transcrit cette partition à partir d’une image, et qu’il faut vérifier sa lecture sur votre source.'} {language} /></li>
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Sélectionnez une note</strong> dans CHANT pour ouvrir la LOUPE sur sa mesure. La mesure imprimée de votre partition s’affiche à côté de la lecture d’<em>Ilya</em>, pour que vous puissiez comparer les deux d’un coup d’œil. Lorsqu’<em>Ilya</em> n’a pas pu lire les paroles de certaines mesures, un autre bandeau nomme ces mesures : choisissez-en une pour ouvrir la LOUPE à cet endroit. <GuideFigure name="qs-reading-2-loupe" alt={'La LOUPE sur une mesure : la mesure imprimée de la numérisation en haut, la lecture d’Ilya en dessous.'} {language} /></li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Parcourez les mesures</strong> avec Mesure précédente et Mesure suivante. Lorsque les temps d’une mesure ne correspondent pas au chiffrage de mesure, l’étiquette de la LOUPE l’indique, par exemple « mes. 12 · 3 sur 4, incomplète », pour que vous repériez vite une note mal lue.</li>
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Corrigez la note</strong> dans CORRECTIONS : changez sa durée, sa hauteur ou son altération, ajoutez une petite note, ou changez l’armure à partir de cette mesure, pour que la lecture d’<em>Ilya</em> soit fidèle à l’original. <GuideFigure name="qs-reading-4-corrections" alt={'Le volet CORRECTIONS, ouvert sous la LOUPE : durée, hauteur, altération et les autres changements pour la note sélectionnée.'} {language} /></li>
@@ -145,7 +145,7 @@
 						</div>
 
 						<ol class="qs-steps">
-							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choisissez CHANT</strong> en haut de l’écran, puis préparez la voix dans VOIX : créez le profil de la personne pour qui vous lisez et choisissez un type de voix (voir Construire votre profil de résonances). Si vous ne voyez pas VOIX, choisissez LES COMMANDES au bas de l’écran.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choisissez CHANT</strong> en haut de l’écran, puis préparez la voix dans VOIX : créez le profil de la personne pour qui vous lisez et choisissez un type de voix (voir Construire votre profil de résonances). Si vous ne voyez pas VOIX, choisissez LES COMMANDES au bas de l’écran, ou l’icône de volet à côté d’<em>Ilya</em>, en haut à gauche.</li>
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Déposez la partition</strong> dans ENTRÉE : un fichier Finale, un fichier MusicXML, un PDF, une numérisation ou une photographie.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Ouvrez CHANT</strong> pour voir le chant avec le russe et son API sous les notes. La hampe de chaque note montre le timbre de sa voyelle à cette hauteur : vers le bas pour le timbre ouvert, la couleur plus claire, plus proche de la parole; vers le haut pour le timbre fermé, la couleur plus ronde et plus sombre. Un contour rouge entoure une note dont la hauteur se situe à moins d’un demi-ton de la première résonance de sa voyelle (fR1). Une tête lavande, expliquée dans la légende, marque la hauteur de changement de timbre de cette voix pour cette voyelle. Un contour en pointillé ou une tête évidée repose sur une valeur par défaut : confirmez cette marque avec la voix de la personne. <GuideFigure name="qs-melody-3a-legend" alt={'La légende de CHANT : hampes vers le haut pour le timbre fermé, vers le bas pour le timbre ouvert, et une tête pleine pour votre hauteur de changement de timbre.'} {language} /> <GuideFigure name="qs-melody-3b-system" alt={'Une ligne de la partition avec l’API et le russe sous les notes; des têtes lavande marquent vos hauteurs de changement de timbre, et un contour rouge marque une note proche de la première résonance de sa voyelle.'} {language} /></li>
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Sélectionnez une note</strong> pour voir sa mesure de près dans la LOUPE, avec ses syllabes et son API.</li>
@@ -167,7 +167,7 @@
 						</div>
 
 						<ol class="qs-steps">
-							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choisissez APERÇUS</strong> en haut de l’écran, puis choisissez le profil de la personne dans VOIX et ajoutez le chant, pour qu’APERÇUS lise ce chant en fonction de cette voix. Si vous ne voyez pas VOIX, choisissez LES COMMANDES au bas de l’écran.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choisissez APERÇUS</strong> en haut de l’écran, puis choisissez le profil de la personne dans VOIX et ajoutez le chant, pour qu’APERÇUS lise ce chant en fonction de cette voix. Si vous ne voyez pas VOIX, choisissez LES COMMANDES au bas de l’écran, ou l’icône de volet à côté d’<em>Ilya</em>, en haut à gauche.</li>
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Ouvrez APERÇUS.</strong> La page nomme la voix pour laquelle elle lit et indique où cette voix repose sur des valeurs par défaut, pour que vous sachiez quels constats confirmer avec la voix de la personne. <GuideFigure name="qs-insights-2-head" alt={'L’en-tête des APERÇUS : le chant, son ambitus sur une portée en clé de fa, et la voix concernée.'} {language} /></li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Faites défiler les constats</strong> dans l’ordre. Chacun renvoie à une mesure précise du chant et dit ce qu’en retiennent les publications scientifiques sur la voix, pour que vous puissiez le confronter à ce que vous entendez dans la voix de la personne. <GuideFigure name="qs-insights-3-finding" alt={'Un constat : les mesures qu’il concerne, ce que la littérature en dit avec sa citation abrégée, et une question à explorer.'} {language} /></li>
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Allez aux notes de fin.</strong> Chaque constat y cite sa source, pour que vous puissiez lire le raisonnement vous-même.</li>
@@ -233,7 +233,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-controls" class="run-in">Ouvrir et fermer LES COMMANDES.</h4>
-							<p>Sur un ordinateur, LES COMMANDES se trouvent à gauche de la page et restent ouvertes. Sur un téléphone, touchez LES COMMANDES au bas de l’écran pour ajouter ou modifier quelque chose. Pour revenir à votre lecture, touchez de nouveau la même barre.</p>
+							<p>Sur un ordinateur, LES COMMANDES se trouvent à gauche de la page. Cliquez sur l’icône de volet, à côté d’<em>Ilya</em>, en haut à gauche, pour donner toute la fenêtre à la page. Cliquez de nouveau pour faire revenir LES COMMANDES.</p> <p>Sur un téléphone ou dans une fenêtre plus étroite, touchez LES COMMANDES au bas de l’écran pour ajouter ou modifier quelque chose. Pour revenir à votre lecture, touchez de nouveau la même barre.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-install-ilya" class="run-in">Installer <em>Ilya</em>.</h4>
@@ -279,7 +279,7 @@
 							<p>Chaque mot s’étage sur trois lignes : l’API en haut, le russe au milieu et une courte glose en bas. Sélectionnez un mot pour ouvrir sa fiche dans ANALYSE, afin de voir comment <em>Ilya</em> est arrivé à sa transcription.</p>
 						</div>
 						<div class="guide-entry">
-							<h4 id="guide-do-verify" class="run-in">Traiter un mot « à vérifier ».</h4>
+							<h4 id="guide-do-verify" class="run-in">Régler un mot « à vérifier ».</h4>
 							<p>→ <a href="#guide-qs-transcribe"><em>Transcrire un texte russe</em></a>, étapes 4 à 6.</p>
 						</div>
 						<div class="guide-entry">
@@ -344,7 +344,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-score-met-before" class="run-in">Importer une partition qu’<em>Ilya</em> a déjà rencontrée.</h4>
-							<p>Lorsque vous importez une partition dans un nouveau chant et qu’<em>Ilya</em> la reconnait comme celle d’un chant du RÉPERTOIRE, il affiche ce message : <em>Ilya</em> a déjà rencontré cette musique. Choisissez Ouvrir ce chant pour retrouver le travail qu’il contient déjà, ou Le placer dans ce chant pour commencer celui-ci à partir du fichier.</p>
+							<p>Lorsque vous importez une partition dans un nouveau chant et qu’<em>Ilya</em> la reconnait comme celle d’un chant du RÉPERTOIRE, il affiche ce message : <em>Ilya</em> a déjà rencontré cette musique. Choisissez Ouvrir l’autre chant pour retrouver le travail qu’il contient déjà, ou Recommencer ici pour commencer celui-ci à partir du fichier.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-replace-music" class="run-in">Remplacer la musique d’un chant.</h4>
@@ -381,7 +381,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-break" class="run-in">Placer une frontière après un mot.</h4>
-							<p>Une frontière syntaxique est un endroit où l’on entend une unité du texte se terminer avant que la suivante commence. À une frontière syntaxique, la voix fait une rupture de phonation : une interruption de la phonation continue. Une frontière syntaxique arrête l’assimilation régressive de voisement. Prenez l’exemple de <em>на вас благодать</em> : sans frontière, le ⟨с⟩ final de <em>вас</em> [s] devient voisé [z] devant le ⟨б⟩ de <em>благодать</em>, et une frontière après <em>вас</em> le laisse non voisé (Grayson 2012, p. 255). Le # vient de la linguistique. Il marque une frontière que ni la ponctuation, ni une fin de ligne, ni un silence n’indiquent déjà. Vous pouvez en placer une de deux façons. Cliquez sur une note dans CHANT pour ouvrir la LOUPE, ouvrez SYLLABES, puis appuyez sur Frontière après ce mot. Ou tapez # après le mot dans PAROLES. <em>Ilya</em> applique la frontière à la fin du mot, avec tout mot court qui s’y rattache, et la frontière s’écrit alors # sur la ligne API, après la dernière syllabe de ce mot. Pour retirer une frontière, appuyez sur Retirer la frontière dans SYLLABES, ou supprimez le # dans PAROLES.</p>
+							<p>Une frontière syntaxique est un endroit où l’on entend une unité du texte se terminer avant que la suivante commence. À une frontière syntaxique, la voix fait une rupture de phonation : une interruption de la phonation continue. Une frontière syntaxique arrête l’assimilation régressive de voisement. Prenez l’exemple de <em>на вас благодать</em> : sans frontière, le ⟨с⟩ final de <em>вас</em> [s] devient voisé [z] devant le ⟨б⟩ de <em>благодать</em>, et une frontière après <em>вас</em> le laisse non voisé (Grayson 2012, p. 255). Le # vient de la linguistique. Il marque une frontière que ni la ponctuation, ni une fin de ligne, ni un silence n’indiquent déjà. Vous pouvez en placer une de deux façons. Sélectionnez une note dans CHANT pour ouvrir la LOUPE, ouvrez SYLLABES, puis choisissez Frontière après ce mot. Ou tapez # après le mot dans PAROLES. <em>Ilya</em> applique la frontière à la fin du mot, avec tout mot court qui s’y rattache, et la frontière s’écrit alors # sur la ligne API, après la dernière syllabe de ce mot. Pour retirer une frontière, appuyez sur Retirer la frontière dans SYLLABES, ou supprimez le # dans PAROLES.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
@@ -405,13 +405,8 @@
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
-							<h4 id="guide-do-record-again" class="run-in">Capter de nouveau une voyelle.</h4>
+							<h4 id="guide-do-record-again" class="run-in">Capter de nouveau votre voyelle.</h4>
 							<p>Si votre nouvelle prise manque de netteté, <em>Ilya</em> garde la précédente. Si elle est nette, elle la remplace. Veuillez ouvrir VOIX et capter la voyelle autant de fois que vous le souhaitez.</p>
-						</div>
-						<div class="guide-entry">
-							<!-- [CHECK AT FREEZE] -->
-							<h4 id="guide-do-provisional" class="run-in">Confirmer une voyelle provisoire.</h4>
-							<p>Une voyelle provisoire est une voyelle captée dont la lecture reste à confirmer. VOIX la marque Provisoire dans le tableau sous le graphique, et CHANT la nomme dans la ligne consacrée à votre profil. Captez-la de nouveau dans VOIX, pour qu’une prise nette puisse la confirmer.</p>
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
@@ -420,15 +415,15 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-range" class="run-in">Décrire votre étendue, votre zone de travail confortable et vos <em>passaggi</em>.</h4>
-							<p>Dans VOIX, ouvrez Décrire votre voix et choisissez la lettre, l’altération et l’octave de chaque note, pour que CHANT et APERÇUS cernent votre voix de plus près. La note s’affiche sur une petite portée à mesure que vous choisissez. Chaque champ est facultatif : là où l’un d’eux reste vide, l’analyse reste large pour cette dimension. Les valeurs s’enregistrent au fil de la saisie, et vous pouvez les modifier ou les effacer à tout moment.</p>
+							<p>Dans VOIX, ouvrez Décrire votre voix et choisissez la lettre, l’altération et l’octave de chaque note, pour que CHANT et APERÇUS cernent votre voix de plus près. La note s’affiche sur une petite portée à mesure que vous choisissez. Chaque champ est facultatif : là où l’un d’eux reste vide, l’analyse reste générale sur ce point. Les valeurs s’enregistrent au fil de la saisie, et vous pouvez les modifier ou les effacer à tout moment.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-voice-questions" class="run-in">Répondre aux questions sur votre voix.</h4>
-							<p>Dans VOIX, ouvrez Décrire votre voix et répondez aux cinq questions sur l’état actuel de votre voix, pour qu’APERÇUS adapte ses commentaires à votre voix. Elles portent sur son aigu, son grave, les <em>passaggi</em>, les notes soutenues et le chant <em>piano</em> dans l’aigu. Chaque question est facultative, et vous pouvez modifier une réponse quand vous le souhaitez. Pour en laisser une ouverte, passez-la ou choisissez Je ne sais pas.</p>
+							<p>Dans VOIX, ouvrez Décrire votre voix et répondez aux cinq questions sur l’état actuel de votre voix, pour qu’APERÇUS adapte ses commentaires à votre voix. Elles portent sur son aigu, son grave, les <em>passaggi</em>, les notes prolongées et le chant <em>piano</em> dans l’aigu. Chaque question est facultative, et vous pouvez modifier une réponse quand vous le souhaitez. Pour en laisser une ouverte, passez-la ou choisissez Je ne sais pas.</p>
 						</div>
 						<div class="guide-entry">
-							<h4 id="guide-do-insights-shares" class="run-in">Choisir ce que partage APERÇUS.</h4>
-							<p>Dans VOIX, ouvrez Ce que partagent les APERÇUS, et comment, pour que les commentaires portent sur ce qui vous intéresse, dans des termes qui vous conviennent. Choisissez les sujets, et indiquez votre aisance avec les termes d’acoustique vocale; votre réponse règle le niveau technique des formulations. Choisissez ensuite si chaque commentaire propose deux suggestions ou toutes, avec ou sans images et métaphores.</p>
+							<h4 id="guide-do-insights-shares" class="run-in">Choisir ce que disent les APERÇUS.</h4>
+							<p>Dans VOIX, ouvrez Ce que disent les APERÇUS, et comment, pour que les commentaires portent sur ce qui vous intéresse, dans des termes qui vous conviennent. Choisissez les sujets, et indiquez votre aisance avec les termes d’acoustique vocale; votre réponse règle le niveau technique des formulations. Choisissez ensuite si chaque commentaire propose deux suggestions ou toutes, avec ou sans images et métaphores.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-recording" class="run-in">Savoir ce que devient votre captation.</h4>
@@ -497,7 +492,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-microphone" class="run-in">Permettre à <em>Ilya</em> de vous entendre.</h4>
-							<p>Autorisez votre navigateur à utiliser le microphone quand <em>Ilya</em> le demande, pour qu’<em>Ilya</em> puisse mesurer votre friture vocale. Si <em>Ilya</em> ne peut pas accéder à votre microphone, autorisez-le dans les paramètres de votre navigateur pour ce site, puis réessayez. Si <em>Ilya</em> a entendu la pièce mais pas de friture vocale, choisissez Réessayer, ou Continuer : chaque voyelle vérifie la friture à son tour.</p>
+							<p>Autorisez votre navigateur à utiliser le microphone quand <em>Ilya</em> le demande, pour qu’<em>Ilya</em> puisse mesurer votre friture vocale. Si <em>Ilya</em> ne peut pas accéder à votre microphone, autorisez-le dans les paramètres de votre navigateur pour ce site, puis réessayez. Si <em>Ilya</em> a entendu le bruit ambiant mais pas de friture vocale, choisissez Réessayer, ou Continuer : chaque voyelle vérifie la friture à son tour.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-score-not-opened" class="run-in">Importer une partition qu’<em>Ilya</em> n’a pas pu ouvrir.</h4>
@@ -527,7 +522,7 @@
 
 						<h4 id="guide-markup-notation">Les conventions de notation utilisées par le CHANT</h4>
 
-						<p>Le CHANT tire ses conventions de notation de Mitton (2020, annexes B et C). La direction des hampes est sémantique : hampe vers le bas, timbre ouvert; hampe vers le haut, timbre fermé. Une tête de note lavande sans hampe marque la hauteur où bascule la voyelle placée sous elle. Une tête pleine signifie que vous avez capté un échantillon de la voyelle, tandis qu’une tête creuse montre une valeur par défaut. Pour remplir les têtes creuses, captez vos sept voyelles de base dans VOIX, et <em>Ilya</em> mettra le CHANT à jour automatiquement. Les trois autres voyelles peuvent être délicates pour certaines voix : <em>Ilya</em> les calcule donc à partir de leurs voisines. Il accepte néanmoins volontiers des échantillons assurés des dix voyelles. Un contour rouge entoure une note dont la hauteur se situe à moins d’un demi-ton de la première résonance de sa voyelle (<em>f</em><sub>R1</sub>). Un contour en pointillé repose sur une valeur par défaut. Les APERÇUS décrivent chacune de ces notes. Sous la portée, le texte reprend les mêmes valeurs API, importées du TEXTE, en regard des paroles cyrilliques.</p>
+						<p>Le CHANT tire ses conventions de notation de Mitton (2020, annexes B et C). La direction des hampes a un sens : vers le bas, timbre ouvert; vers le haut, timbre fermé. Une tête de note lavande sans hampe marque la hauteur où change le timbre de la voyelle placée sous elle. Une tête pleine signifie que vous avez capté un échantillon de la voyelle, tandis qu’une tête creuse montre une valeur par défaut. Pour remplir les têtes creuses, captez vos sept voyelles de base dans VOIX, et <em>Ilya</em> mettra le CHANT à jour automatiquement. Les trois autres voyelles peuvent être délicates pour certaines voix : <em>Ilya</em> les calcule donc à partir de leurs voisines. Si elles vous sont familières, captez-les aussi : <em>Ilya</em> utilisera vos dix voyelles. Un contour rouge entoure une note dont la hauteur se situe à moins d’un demi-ton de la première résonance de sa voyelle (<em>f</em><sub>R1</sub>). Un contour en pointillé repose sur une valeur par défaut. Les APERÇUS décrivent chacune de ces notes. Sous la portée, le texte reprend les mêmes valeurs API, importées du TEXTE, en regard des paroles cyrilliques.</p>
 
 						<p id="guide-markup-stand-ins">Tant que vous n’avez pas capté vos propres voyelles, le CHANT et les APERÇUS montrent ce qui est typique du type de voix que vous avez choisi. Pour voir comment le chant convient à votre propre voix, captez vos sept voyelles de base dans VOIX.</p>
 						<p>La longueur du conduit vocal façonne votre profil de résonance plus que ne le fait votre étendue. Si vous êtes contralto, contre-ténor ou baryton-basse, nous ne disposons actuellement d’aucune source évaluée par les pairs pour votre type de voix. <em>Ilya</em> emprunte donc le profil de la voix la plus proche de la vôtre par la longueur du conduit vocal : mezzo-soprano pour un contralto, basse pour un baryton-basse, mezzo et ténor ensemble pour un contre-ténor.</p>
@@ -553,7 +548,7 @@
 
 						<h4 id="guide-what">Que fait <em>Ilya</em>?</h4>
 
-						<p><em>Ilya</em> réunit un moteur de transcription en API en direct, un dictionnaire russe intégré avec des gloses anglaises et françaises, une reconnaissance optique de la musique qui lit les partitions par machine, et un module acoustique qui estime vos résonances au moyen du microphone de votre propre appareil. Chacune de ces étapes peut faillir. Considérez donc ce qu’<em>Ilya</em> vous présente comme une première consultation dans un processus bien plus long d’étude de votre chant ou de votre air, et <strong>vérifiez tout ce qu’<em>Ilya</em> vous indique auprès de votre professeure ou professeur de chant, ou de votre coach, avant de vous y fier.</strong></p>
+						<p><em>Ilya</em> réunit un moteur de transcription en API en direct, un dictionnaire russe intégré avec des gloses anglaises et françaises, une reconnaissance optique de la musique qui lit les partitions par machine, et un module acoustique qui estime vos résonances au moyen du microphone de votre propre appareil. Chacun de ces outils peut se tromper. Voyez donc dans ce qu’<em>Ilya</em> vous montre un premier avis, au début d’un travail bien plus long sur votre chant ou votre air, et <strong>vérifiez tout ce qu’<em>Ilya</em> vous indique auprès de votre professeure ou professeur de chant, ou de votre coach, avant de vous y fier.</strong></p>
 
 						<p><em>Ilya</em> poursuit un double objectif : ouvrir l’accès au corpus du russe chanté, et éduquer.</p>
 
@@ -596,7 +591,7 @@
 
 						<p>Les APERÇUS prévoient ce qu’un chant demandera sans doute à votre voix : où le timbre va probablement basculer, comment le chant se situe par rapport à votre <em>zona di passaggio</em>, et où l’ambitus devient exigeant. Tant qu’<em>Ilya</em> n’a pas entendu votre voix, cette prévision décrit votre type de voix. Pour qu’elle devienne la vôtre, veuillez capter vos sept voyelles de base dans VOIX. Un microphone ordinaire suffit. À strictement parler, les valeurs qu’<em>Ilya</em> lit dans la friture vocale sont des formants, les pics que votre conduit vocal imprime dans le son, et qui retracent vos résonances (<em>f</em><sub>R1</sub>, <em>f</em><sub>R2</sub>). Comme la plupart des écrits sur la voix chantée, <em>Ilya</em> traite les deux comme fonctionnellement équivalents (Titze, Maxfield et Walker 2017; Bozeman 2013, p. 11, n. 7). Votre voix s’accordera peut-être avec la prévision des APERÇUS, peut-être pas, et cette différence est elle aussi une information. Les APERÇUS vous offrent un regard plus approfondi sur les exigences de la musique que vous explorez, et vous fournissent des défis précis à aborder avec votre professeure ou professeur.</p>
 
-						<p>Les conseils d’<em>Ilya</em> rassemblent ce qu’un large éventail de la littérature établie en pédagogie du chant dit des conditions qu’il relève dans une pièce et dans votre voix. Sans professeure ou professeur de chant dans la conversation, ces conseils peuvent vous induire en erreur, ou ne pas convenir à votre voix. Discutez de tout ce qu’<em>Ilya</em> propose sur la technique avec votre professeure ou professeur de chant. <em>Ilya</em> est conçu pour travailler en partenariat avec l’oreille avertie d’une professeure ou d’un professeur.</p>
+						<p>Les conseils d’<em>Ilya</em> rassemblent ce qu’un large éventail de la littérature établie en pédagogie du chant dit des conditions qu’il relève dans une pièce et dans votre voix. Sans le regard d’une professeure ou d’un professeur de chant, ces conseils peuvent vous induire en erreur, ou ne pas convenir à votre voix. Discutez de tout ce qu’<em>Ilya</em> propose sur la technique avec votre professeure ou professeur de chant. <em>Ilya</em> est conçu pour travailler en partenariat avec l’oreille avertie d’une professeure ou d’un professeur.</p>
 
 						<!-- Caractéristiques vocales (E.5 tranche 3, 2026-07-13).
 						     Traduction française attentive mais non native, à valider lors
@@ -605,7 +600,7 @@
 
 						<p>Au-delà de ses résonances mesurées, un profil vocal peut porter trois caractéristiques facultatives, saisies dans VOIX, sous Décrire votre voix : l’étendue (les notes confortables la plus grave et la plus aiguë), la zone de travail confortable (là où la voix vit, non ses extrêmes), et le <em>passaggio</em> (les deux bascules, grave et aiguë, qui encadrent la <em>zona di passaggio</em>; les deux sont nécessaires avant qu’il soit signalé). Chacune se règle au moyen d’un sélecteur de note : choisissez la lettre, l’altération et l’octave, et la note s’affiche sur une petite portée en confirmation.</p>
 
-						<p>Ces valeurs se saisissent au clavier et ne se chantent pas, à dessein. Des extrêmes d’étendue exigés devant un micro invitent à forcer, la zone de travail confortable relève du jugement plutôt que de la mesure, et une chanteuse ou un chanteur formé connait généralement son <em>passaggio</em> mieux que ne le montrerait un échantillon rapide. Chaque champ est facultatif, et un champ vide ne bloque jamais rien : l’analyse reste simplement large pour cette dimension, et un <em>passaggio</em> dont une bascule reste vide n’est pas signalé : il demeure non renseigné, non pas absent. Les valeurs s’enregistrent au fil de la saisie, appartiennent à la voix active, et peuvent être modifiées ou effacées à tout moment sous Décrire votre voix.</p>
+						<p>Ces valeurs se saisissent au clavier et ne se chantent pas, à dessein. Des extrêmes d’étendue exigés devant un micro invitent à forcer, la zone de travail confortable relève du jugement plutôt que de la mesure, et une chanteuse ou un chanteur formé connait généralement son <em>passaggio</em> mieux que ne le montrerait un échantillon rapide. Chaque champ est facultatif, et un champ vide ne bloque jamais rien : l’analyse reste simplement générale sur ce point, et un <em>passaggio</em> dont une bascule reste vide n’est pas signalé : il demeure non renseigné, non pas absent. Les valeurs s’enregistrent au fil de la saisie, appartiennent à la voix active, et peuvent être modifiées ou effacées à tout moment sous Décrire votre voix.</p>
 
 						<p id="guide-markup-how-ilya-reads"><strong>Comment <em>Ilya</em> lit votre voyelle.</strong> Chantez la voyelle, arrêtez le son et gardez-en la forme en silence. Produisez-la ensuite en friture vocale. <em>Ilya</em> ne mesure que la friture : plus la forme reste celle de la voyelle chantée, plus votre profil est proche de votre voix. <em>Ilya</em> lit chaque prise quinze fois, chaque lecture étant faite pour une longueur de conduit vocal différente, et retient celle dont les résonances restent les plus stables du début à la fin de la note.</p>
 
@@ -834,7 +829,7 @@
 
 						<ol class="qs-steps">
 							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Open <em>Ilya</em></strong>, then choose Begin. If <em>Ilya</em> offers to install itself on your phone, either choice is fine.</li>
-							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choose TEXT</strong> at the top of the screen, then open INPUT in CONTROLS. If you don’t see INPUT, choose CONTROLS at the bottom of the screen.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choose TEXT</strong> at the top of the screen, then open INPUT in CONTROLS. If you don’t see INPUT, choose CONTROLS at the bottom of the screen, or the panel icon beside <em>Ilya</em> at the top left.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Paste the poem</strong> into POEM. <em>Ilya</em> counts its lines, so you can make sure that everything arrived intact. <GuideFigure name="qs-transcribe-3-paste" alt={'INPUT with a four-line poem pasted into POEM; beneath it, POEM: 4 lines.'} {language} /></li>
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Read your transcription</strong> in TEXT, where each word appears in a stack with the IPA on top, the Russian in the middle, and a short dictionary gloss underneath. Words marked “VERIFY” need you to assign stress to the right syllable. <GuideFigure name="qs-transcribe-4-text" alt={'TEXT showing the poem word by word: IPA above, Russian in the middle, the gloss below. One word, Альпухары, carries a dashed box marked VERIFY.'} {language} /></li>
 							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Select a word marked “VERIFY,”</strong> then assign stress to the right syllable and tell <em>Ilya</em> where it came from: Dictionary if you found it in one, Composer if the composer’s setting decides it, or My assignment if it’s your own judgement. You may notice other vowels shifting in response to the stress you assign, and this behaviour is expected. <GuideFigure name="qs-transcribe-5-card" alt={'The card for the word Alpukhary: its letters grouped by syllable, each over its sound, a circle under each syllable, and the row Dictionary, Composer, My assignment for syllable 3.'} {language} /> <GuideFigure name="qs-transcribe-5b-stressed" alt={'The same card with syllable 3 stressed and marked as the composer’s setting: each syllable now names its place, from remote pre-stress to immediate post-stress.'} {language} /></li>
@@ -857,7 +852,7 @@
 						</div>
 
 						<ol class="qs-steps">
-							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choose TEXT</strong> at the top of the screen, then name your profile in VOICE. If you don’t see VOICE, choose CONTROLS at the bottom of the screen. The profile keeps everything <em>Ilya</em> learns about this voice. <GuideFigure name="qs-profile-1-name" alt={'VOICE asking for a profile name, with the name typed and Start beside it.'} {language} /></li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choose TEXT</strong> at the top of the screen, then name your profile in VOICE. If you don’t see VOICE, choose CONTROLS at the bottom of the screen, or the panel icon beside <em>Ilya</em> at the top left. The profile keeps everything <em>Ilya</em> learns about this voice. <GuideFigure name="qs-profile-1-name" alt={'VOICE asking for a profile name, with the name typed and Start beside it.'} {language} /></li>
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choose your voice type</strong> in Record your vowels. <em>Ilya</em> hasn’t heard you yet, so it begins with what is typical for that type. Once you’ve recorded your seven core vowels, <em>Ilya</em> works from your voice instead.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Start the recording</strong> with Begin. On the Getting ready screen, choose Start and allow the microphone. <em>Ilya</em> listens to the room for a moment while you stay silent, gives you a breath, then asks for three seconds of fry to confirm that it hears you. <GuideFigure name="qs-profile-3-testline" alt={'Getting ready: the test line has passed Quiet and Breathe and is filling on Fry.'} {language} /></li> <!-- [CHECK AT FREEZE: lane 117] -->
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Sound each vowel</strong>, one at a time, with its Start button. After a breath, sing the vowel as you usually do, on a comfortable low or middle note. Then stop, maintain the vowel’s shape in silence, and begin again in fry. <em>Ilya</em> measures only the fry, whose dense, low buzz shows your resonances more clearly than a sung tone. Open What is vocal fry? if the sound is new to you. <em>Ilya</em> keeps the measurements and discards the audio. <GuideFigure name="qs-profile-4-take" alt={'A take of [i] in its fry phase: the vowel’s drawing, the phase line Breathe, Sing, Shape, Fry, and the ten vowel buttons.'} {language} /></li> <!-- [CHECK AT FREEZE: align with the ratified fry essay, N.174] -->
@@ -883,7 +878,7 @@
 						<p>Take these steps before you read MELODY or INSIGHTS.</p>
 
 						<ol class="qs-steps">
-							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choose MELODY</strong> at the top of the screen, then bring in the image through INPUT. If you don’t see INPUT, choose CONTROLS at the bottom of the screen. A banner tells you that <em>Ilya</em> made this score from an image, so that you know to check its reading against your original. Reading a scan takes a few minutes, tracked by a progress bar. <GuideFigure name="qs-reading-1-banner" alt={'The banner saying that this score is Ilya’s synthesis from an image, to check against your source.'} {language} /></li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choose MELODY</strong> at the top of the screen, then bring in the image through INPUT. If you don’t see INPUT, choose CONTROLS at the bottom of the screen, or the panel icon beside <em>Ilya</em> at the top left. A banner tells you that <em>Ilya</em> made this score from an image, so that you know to check its reading against your original. Reading a scan takes a few minutes, tracked by a progress bar. <GuideFigure name="qs-reading-1-banner" alt={'The banner saying that this score is Ilya’s synthesis from an image, to check against your source.'} {language} /></li>
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Select a note</strong> on MELODY to open the LOUPE on its bar. The bar as printed in your score sits beside <em>Ilya</em>’s reading, so that you can compare the two at a glance. Where <em>Ilya</em> could not read the words in some bars, another banner names those bars: choose one to open the LOUPE there. <GuideFigure name="qs-reading-2-loupe" alt={'The LOUPE on one bar: the printed bar from the scan above, Ilya’s reading of it below.'} {language} /></li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Step through the bars</strong> with Previous bar and Next bar. When a bar’s beats differ from the time signature, the LOUPE’s tag says so, for example “m. 12 · 3 of 4, short”, so that you can find a misread note quickly.</li>
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Correct the note</strong> in CORRECTIONS: change its duration, pitch, or accidental, add a grace note, or change the key from this bar, so that <em>Ilya</em>’s reading matches your print. <GuideFigure name="qs-reading-4-corrections" alt={'CORRECTIONS open under the LOUPE: duration, pitch, accidental, and the other changes for the selected note.'} {language} /></li>
@@ -906,7 +901,7 @@
 						</div>
 
 						<ol class="qs-steps">
-							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choose MELODY</strong> at the top of the screen, then set up the voice in VOICE: make a profile for the singer you are reading for, and choose a voice type (see Build your resonance profile). If you don’t see VOICE, choose CONTROLS at the bottom of the screen.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choose MELODY</strong> at the top of the screen, then set up the voice in VOICE: make a profile for the singer you are reading for, and choose a voice type (see Build your resonance profile). If you don’t see VOICE, choose CONTROLS at the bottom of the screen, or the panel icon beside <em>Ilya</em> at the top left.</li>
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Drop in the score</strong> through INPUT: a Finale file, MusicXML, a PDF, a scan, or a photograph.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Open MELODY</strong> to see the song with the Russian and its IPA under the notes. Each note’s stem shows its vowel’s timbre at that pitch: down for open timbre, the brighter, more spoken colour; up for close timbre, the rounder, darker colour. A red ring marks a note whose pitch sits within a semitone of its vowel’s first resonance (fR1). A lavender head, explained in the legend, marks the singer’s pitch of turning for that vowel. A dashed ring or a hollow head rests on a placeholder, so confirm it with the singer’s own voice. <GuideFigure name="qs-melody-3a-legend" alt={'MELODY’s legend: stems up for close timbre, stems down for open timbre, and a filled head for your pitch of turning.'} {language} /> <GuideFigure name="qs-melody-3b-system" alt={'One line of the score with IPA and Russian under the notes; lavender heads mark your pitches of turning, and a red ring marks a note near its vowel’s first resonance.'} {language} /></li>
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Select a note</strong> to see its bar up close in the LOUPE, with its syllables and IPA.</li>
@@ -928,7 +923,7 @@
 						</div>
 
 						<ol class="qs-steps">
-							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choose INSIGHTS</strong> at the top of the screen, then choose the singer’s profile in VOICE, and bring in the song, so that INSIGHTS reads the song against that voice. If you don’t see VOICE, choose CONTROLS at the bottom of the screen.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choose INSIGHTS</strong> at the top of the screen, then choose the singer’s profile in VOICE, and bring in the song, so that INSIGHTS reads the song against that voice. If you don’t see VOICE, choose CONTROLS at the bottom of the screen, or the panel icon beside <em>Ilya</em> at the top left.</li>
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Open INSIGHTS.</strong> It names the voice it is reading for, and says where that voice rests on placeholders, so that you know which findings to confirm with the singer’s own voice. <GuideFigure name="qs-insights-2-head" alt={'The head of INSIGHTS: the song, its compass on a bass staff, and the voice it reads for.'} {language} /></li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Scroll through the findings</strong> in order. Each points to a place in the song, by bar, and says what the voice literature notes about it, so that you can weigh it against what you hear in the singer’s voice. <GuideFigure name="qs-insights-3-finding" alt={'One finding: the bars it concerns, what the literature notes with its short citation, and a question to explore.'} {language} /></li>
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Turn to the endnotes.</strong> Each finding cites its source there, so that you can read the reasoning for yourself.</li>
@@ -994,7 +989,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-controls" class="run-in">Open and close CONTROLS.</h4>
-							<p>On a computer, CONTROLS sits to the left of the page and stays open. On a phone, tap CONTROLS at the bottom of the screen when you want to add or change something. To go back to what you were reading, tap the same bar again.</p>
+							<p>On a computer, CONTROLS sits to the left of the page. Click the panel icon beside <em>Ilya</em>, at the top left, to give the page the whole window. Click it again to bring CONTROLS back.</p> <p>On a phone or in a narrower window, tap CONTROLS at the bottom of the screen when you want to add or change something. To go back to what you were reading, tap the same bar again.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-install-ilya" class="run-in">Install <em>Ilya</em>.</h4>
@@ -1143,7 +1138,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-break" class="run-in">Place a break after a word.</h4>
-							<p>A syntactic break is a place where a coach hears one unit of the text end before the next one begins. At a syntactic break the voice makes a phonation break: a lift, an interruption of continuous phonation. A syntactic break stops the regressive assimilation of voicing. Take <em>на вас благодать</em>: without a break, the final ⟨с⟩ of <em>вас</em> [s] becomes voiced [z] before the ⟨б⟩ of <em>благодать</em>, and a break after <em>вас</em> keeps it voiceless (Grayson 2012, p. 255). The # comes from linguistics. It marks a break that no punctuation, line end, or rest already marks. You can place one in two ways. Click a note on MELODY to open the LOUPE, open SYLLABLES, and press Break after this word. Or type # after the word in LYRICS. <em>Ilya</em> applies the break at the end of the word, with any short word attached to it, and writes # on the IPA line after that word’s last syllable. To take a break back, press Remove break in SYLLABLES, or delete the # in LYRICS.</p>
+							<p>A syntactic break is a place where a coach hears one unit of the text end before the next one begins. At a syntactic break the voice makes a phonation break: a lift, an interruption of continuous phonation. A syntactic break stops the regressive assimilation of voicing. Take <em>на вас благодать</em>: without a break, the final ⟨с⟩ of <em>вас</em> [s] becomes voiced [z] before the ⟨б⟩ of <em>благодать</em>, and a break after <em>вас</em> keeps it voiceless (Grayson 2012, p. 255). The # comes from linguistics. It marks a break that no punctuation, line end, or rest already marks. You can place one in two ways. Select a note on MELODY to open the LOUPE, open SYLLABLES, and choose Break after this word. Or type # after the word in LYRICS. <em>Ilya</em> applies the break at the end of the word, with any short word attached to it, and writes # on the IPA line after that word’s last syllable. To take a break back, press Remove break in SYLLABLES, or delete the # in LYRICS.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
@@ -1167,13 +1162,8 @@
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
-							<h4 id="guide-do-record-again" class="run-in">Record a vowel again.</h4>
+							<h4 id="guide-do-record-again" class="run-in">Record your vowel again.</h4>
 							<p>If your new take is unclear, <em>Ilya</em> keeps your earlier one. If it’s clear, it replaces the earlier one. Please open VOICE, and record the vowel as often as you like.</p>
-						</div>
-						<div class="guide-entry">
-							<!-- [CHECK AT FREEZE] -->
-							<h4 id="guide-do-provisional" class="run-in">Settle a provisional vowel.</h4>
-							<p>A provisional vowel is one you recorded whose reading <em>Ilya</em> left unconfirmed. VOICE marks it Provisional in the table under the chart, and MELODY names it in the line about your profile. Record it again in VOICE, so that a clear take can confirm it.</p>
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
@@ -1564,8 +1554,8 @@
 	}
 
 	.about-website {
-		margin-top: 0.5rem;
-		margin-bottom: 1.5rem;
+		margin-top: var(--space-8);
+		margin-bottom: var(--space-24);
 	}
 
 	.about-website a {
@@ -1584,7 +1574,7 @@
 		font-size: var(--text-3);
 		line-height: 1.75;
 		color: var(--ink-primary);
-		margin: 0 0 1.25rem 0;
+		margin: 0 0 var(--space-20) 0;
 	}
 	/* Written with .main-content so it outranks the GUIDE's h4 landmark size in +page.svelte; the title keeps the
 	   GUIDE's heading colour, at the paragraph's size and in its bold. */
@@ -1604,17 +1594,17 @@
 		font-style: normal;
 	}
 	:global(.reading-inner .qs-leave) {
-		margin-bottom: 0.25rem;
+		margin-bottom: var(--space-4);
 	}
 	/* Start here's map of names: each name beside what lives there. */
 	:global(.reading-inner dl.guide-map) {
 		display: grid;
 		grid-template-columns: max-content 1fr;
-		gap: 0.5rem 1.25rem;
+		gap: var(--space-8) var(--space-20);
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.6;
-		margin: 0 0 1.5rem 0;
+		margin: 0 0 var(--space-24) 0;
 	}
 	:global(.reading-inner dl.guide-map dt) {
 		font-weight: 600;

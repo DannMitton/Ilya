@@ -115,7 +115,7 @@
 		--toc-ink: var(--ochre-ink);
 		--toc-jewel: var(--ochre-jewel);
 		--toc-current: var(--ochre-step-1);
-		padding: 1.5rem;
+		padding: var(--space-24);
 	}
 
 	.toc.guide {
@@ -127,7 +127,7 @@
 
 	.toc-heading {
 		color: var(--toc-ink);
-		margin: 0 0 1rem 0;
+		margin: 0 0 var(--space-16) 0;
 	}
 
 	.toc-list,
@@ -155,7 +155,7 @@
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1.4;
-		padding: 0.5rem 0 0.5rem 0.75rem;
+		padding: var(--space-8) 0 var(--space-8) var(--space-12);
 		cursor: pointer;
 		transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
 	}
@@ -184,17 +184,17 @@
 		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
-		padding-top: 0.25rem;
-		padding-bottom: 0.5rem;
+		padding-top: var(--space-4);
+		padding-bottom: var(--space-8);
 	}
 
 	.toc-link.toc-sub {
-		padding-left: 2.5rem;
+		padding-left: var(--space-40);
 		opacity: 0.85;
 	}
 
 	.toc-link.toc-deep {
-		padding-left: 3.5rem;
+		padding-left: calc(var(--space-40) + var(--space-16));
 		opacity: 0.75;
 	}
 
@@ -216,7 +216,7 @@
 	}
 
 	.toc-parent-nested .toc-link.toc-sub {
-		padding-left: calc(2.5rem - 24px);
+		padding-left: var(--space-16);
 	}
 
 	.toc-chevron,
@@ -247,7 +247,7 @@
 	}
 
 	/* The phone's layout; `layout.ts` owns the width. */
-	@media (max-width: 1399px) {
+	@media (max-width: 1023px) {
 		.toc-chevron {
 			width: 44px;
 			height: 44px;

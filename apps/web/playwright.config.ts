@@ -26,8 +26,8 @@ export default defineConfig({
 		{
 			name: 'chromium',
 			/* THE DESK, NOT THE SHEET. `Desktop Chrome` is 1280 wide, and the
-			   desk layout starts at `DESK_LAYOUT_MIN_WIDTH` (1400, `layout.ts`:
-			   drawer 520 + sheet 816 + 32 padding each side). Below it the drawer
+			   desk layout starts at `DESK_LAYOUT_MIN_WIDTH` (1024, `layout.ts`)
+			   and both are full size at 1400 (drawer 520 + sheet 816 + 32 padding each side). Below 1024 the drawer
 			   is a closed bottom sheet and the poem field is off screen, so the
 			   core loop could not type. The phone project covers the narrow
 			   layout. */

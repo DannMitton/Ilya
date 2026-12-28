@@ -49,6 +49,12 @@ describe('the doors into the drawer', () => {
 		expect(log).toHaveLength(3);
 	});
 
+	it('opens the passaggio fields', () => {
+		doors.seam = aVoice;
+		doors.station('describe', 'passaggi');
+		expect(doors.scrollTarget).toBe('[data-describe="passaggi"]');
+	});
+
 	it('stops at the VOICE band where there is no voice to describe', () => {
 		doors.station('insights');
 		expect(log).toEqual(['raise', BAND_IDS.scoreMarkup]);

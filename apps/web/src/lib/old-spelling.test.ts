@@ -121,7 +121,7 @@ describe('the old spelling under the notes', () => {
 
 describe('a word no dictionary holds, in the old spelling', () => {
 	it.each([
-		['зацѣлуетъ', 'zɑ tsɛ ɫu jɛt'],
+		['зацѣрулъ', 'zɑ tsɛ ruɫ'],
 		['сѣрень', 'sʲe rʲeɲ'],
 	])('%s keeps every syllable, and the letters as printed', (word, ipa) => {
 		const w = processText(word)[0].words[0];

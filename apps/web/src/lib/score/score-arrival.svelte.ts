@@ -27,6 +27,7 @@ import type { KeptReading } from '$lib/library/kept-reading';
 import { weighArrival } from '$lib/library/weigh-arrival';
 import { fillSlots } from '$lib/phrasing';
 import type { Questions } from '$lib/questions.svelte';
+import { poemJoin } from '$lib/text/poem-join.svelte';
 import { compareSongs } from '$lib/text/same-song';
 import { sameWords } from '$lib/text/same-words';
 import { lyricsTakesPoem } from '$lib/text/witness-lines';
@@ -255,7 +256,9 @@ export class ScoreArrival {
 			}
 			if (leftHome()) return false;
 		}
-		const saved = { text: doc.inputText, poem: doc.publishedPoem, pairings: doc.pairings, marked: doc.lyricsMarked };
+		// A note the singer corrected is work on this reading, so the song opens as it was left. Where a chorus comes or goes, its words must follow it.
+		const corrected = !was && !read.chorus && Object.keys(doc.corrections).length > 0;
+		const saved = { text: doc.inputText, poem: doc.publishedPoem, pairings: doc.pairings, marked: doc.lyricsMarked || corrected };
 		const seatedAgain = () => seatAgain(saved, was ?? (read.before && shownResult(read.before, doc.keepChorus)), shownResult(read, doc.keepChorus));
 		// A scan that was read again, and whose words nobody has touched, is set as a new one, though it is a restore (`saved-scan-seat.ts`).
 		let again = seatedAgain();
@@ -299,6 +302,8 @@ export class ScoreArrival {
 		if (again) {
 			this.#page.layInPoemLines();
 			this.#page.setLyrics(again.corrected(doc.inputText));
+			// The poem mends the words that were just set, as it does after a new scan.
+			if (again.joins) poemJoin.schedule();
 		}
 		if (scan?.poem) this.#page.poemArrived(scan.poem, filled === '' ? 'poem' : 'both');
 		return again !== null;

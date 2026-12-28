@@ -2,11 +2,21 @@
  * Whether a gloss the singer typed still belongs to its word. The comparison is lowercased and ё-folded, because the
  * dictionary is keyed by the lowercase word form, and a ё toggle re-spells a word without making it a different word.
  */
+import { modernisePreReform } from '@ilya/dictionary';
 import type { LineData } from '$lib/types';
 
 export function glossAnchorForm(word: string): string {
 	return word.toLowerCase().replace(/\u0451/g, '\u0435');
 }
+
+/**
+ * A word's letters in the modern spelling, folded, for comparing and never for storing. A song saved while Ilya kept «видѣнье» as printed still
+ * knows its word when Ilya reads «виденье». A ъ goes unless a separator's vowel follows, because «онъ-то» was stored as «онъто».
+ */
+export const wordForm = (word: string): string => glossAnchorForm(modernisePreReform(word) ?? word).replace(/ъ(?![еюя])/g, '');
+
+/** Is it one word, in whichever spelling each side was stored? */
+export const isSameWord = (a: string, b: string): boolean => a === b || wordForm(a) === wordForm(b);
 
 /**
  * The glosses whose anchor still matches the word now standing at their key,
@@ -25,7 +35,7 @@ export function glossesStillAt<G>(
 		if (!anchor) continue;
 		const [line, word] = key.split('-').map(Number);
 		const standing = wordAt(line, word);
-		if (standing !== undefined && glossAnchorForm(standing) === glossAnchorForm(anchor)) {
+		if (standing !== undefined && isSameWord(standing, anchor)) {
 			nextGloss.set(key, gloss);
 			nextAnchor.set(key, anchor);
 		}

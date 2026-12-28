@@ -168,7 +168,7 @@
 		justify-content: flex-end;
 		position: relative;
 		cursor: pointer;
-		padding: 0 4px;
+		padding: 0 var(--space-4);
 		border-radius: 6px;
 		transition: background-color 150ms ease;
 		line-height: var(--stack-step);
@@ -190,7 +190,7 @@
 	   Content alignment is identical to non-VERIFY stacks. */
 	.is-inferred {
 		position: relative;
-		margin-right: 3px;
+		margin-right: 3px; /* space: room for the dashed box, which reaches past the word */
 	}
 
 	/* Dashed box via pseudo-element for asymmetric sizing. Its lower edge stops inside the stack, clear of the translation row
@@ -274,7 +274,7 @@
 
 	/* The gloss-end sigil sits 2px after the gloss, in flow, so the page-fit probe measures it. */
 	.gloss-row :global(.gloss-sigil) {
-		margin-left: 2px;
+		margin-left: var(--space-2);
 	}
 
 	/* Clitic: IPA shows arrow, gloss shows role */
@@ -293,18 +293,18 @@
 	/* Reduced gap for clitics to visually connect with host. A proclitic keeps the full inset on its left, where no host
 	   stands, so a line that begins with one starts at the same edge as every other line. */
 	.is-clitic {
-		padding-left: 1px;
-		padding-right: 1px;
+		padding-left: 1px; /* space: a clitic stands close to its word */
+		padding-right: 1px; /* space: a clitic stands close to its word */
 	}
 	.is-clitic:not(.is-enclitic) {
-		padding-left: 4px;
+		padding-left: var(--space-4);
 	}
 
 	/* ── Top-right icon area ──────────────────────────────── */
 
 	/* Reserve right padding when any top-right icon is present */
 	.has-top-right-icon .ipa-row {
-		padding-right: 14px;
+		padding-right: 14px; /* space: the width of the mark at the top right */
 	}
 
 	.icon-area {
@@ -314,7 +314,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1px;
+		gap: 1px; /* space: two marks in the room of one */
 		color: var(--stone-500); /* at full strength: touch and print have no hover, and at 0.4 it drew at 1.7 to 1 on white */
 		font-size: var(--text-2);
 	}
@@ -367,7 +367,7 @@
 		letter-spacing: 0.04em;
 		color: var(--stone-500);
 		background: var(--paper-cream);
-		padding: 0 4px;
+		padding: 0 var(--space-4);
 		white-space: nowrap;
 		line-height: 1;
 		z-index: 1;

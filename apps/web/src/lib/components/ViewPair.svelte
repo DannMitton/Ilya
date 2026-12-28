@@ -82,7 +82,7 @@
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		/* One value at every width (Dann 2026-09-13). */
-		padding: 0.3rem 0.5rem;
+		padding: 0.3rem 0.5rem; /* space: makes the ruled 42 px band (DeskHead) */
 		cursor: pointer;
 	}
 

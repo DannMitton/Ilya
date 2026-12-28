@@ -560,18 +560,18 @@ describe('watch-band copy in French (N.82, ruled 2026-09-28)', () => {
 			'Mesure 9\u00a0: votre [i] rencontre ici votre première résonance, de sorte que le son voudra devenir plein et de tête, vers le youhou.'
 		);
 		expect(fr({ ...base, tier: 2, kinds: ['tracking'], bar: '52', vowel: 'e' })).toBe(
-			'Mesure 52\u00a0: le [e], au sommet de votre étendue et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.'
+			'Mesure 52\u00a0: le [e], prolongé au sommet de votre étendue, est exposé\u00a0: la voyelle peut se resserrer.'
 		);
 		expect(fr({ ...base, tier: 3, kinds: ['passaggio'], bar: '4', vowel: 'a', word: 'край' })).toBe(
-			'Mesure 4\u00a0: «\u00a0край\u00a0» tombe près de votre *passaggio*; attendez-vous à devoir gérer le changement de timbre.'
+			'Mesure 4\u00a0: «\u00a0край\u00a0» tombe près de votre *passaggio*; préparez le changement de timbre.'
 		);
 		expect(
 			fr({ ...base, tier: 4, kinds: ['timbre'], bar: '7', vowel: 'a', word: 'слава', timbreDirection: 'close-to-open' })
 		).toBe(
-			'Mesure 7\u00a0: votre [a] sur «\u00a0слава\u00a0» passe de fermé à ouvert à l\u2019intérieur du mot, de sorte que la couleur change pendant que vous le chantez.'
+			'Mesure 7\u00a0: votre [a] sur «\u00a0слава\u00a0» passe du timbre fermé au timbre ouvert à l’intérieur du mot, de sorte que la couleur change pendant que vous le chantez.'
 		);
 		expect(fr({ ...base, tier: 5, kinds: ['sustain'], bar: '5', vowel: 'o' })).toBe(
-			'Mesure 5\u00a0: le [o] plus long, ici, se pose sur sa hauteur de changement de timbre, de sorte que la couleur peut sembler instable pendant qu\u2019il se prolonge.'
+			'Mesure 5\u00a0: ce [o] prolongé se pose sur sa hauteur de changement de timbre; la couleur peut sembler instable.'
 		);
 	});
 

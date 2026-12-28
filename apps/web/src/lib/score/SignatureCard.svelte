@@ -107,7 +107,7 @@
 		top: 50%;
 		transform: translate(-50%, -50%);
 		width: min(380px, calc(100vw - 16px));
-		padding: 0.75rem 1rem 1rem;
+		padding: var(--space-12) var(--space-16) var(--space-16);
 		border-radius: var(--float-radius);
 	}
 
@@ -118,20 +118,20 @@
 		bottom: 0;
 		max-height: 88vh;
 		overflow-y: auto;
-		padding: 1rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+		padding: var(--space-16) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
 		border-radius: var(--float-radius) var(--float-radius) 0 0;
 	}
 
 	.title {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-8);
 		font-size: var(--text-3);
 		font-weight: 600;
 	}
 
 	.fields {
 		display: flex;
-		gap: 0.5rem;
-		margin-bottom: 0.75rem;
+		gap: var(--space-8);
+		margin-bottom: var(--space-12);
 	}
 
 	/* The fields are the caller's; their look is the card's. */
@@ -139,7 +139,7 @@
 		flex: 1 1 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--space-4);
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
@@ -147,7 +147,7 @@
 	.fields :global(:is(input, select)) {
 		min-height: 44px;
 		box-sizing: border-box;
-		padding: 0 0.5rem;
+		padding: 0 var(--space-8);
 		border: 1px solid var(--lavender);
 		border-radius: 6px;
 		background: var(--control-surface);
@@ -157,18 +157,18 @@
 	}
 
 	.scope {
-		margin: 0 0 0.75rem;
+		margin: 0 0 var(--space-12);
 		padding: 0;
 		border: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--space-2);
 	}
 
 	.radio {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		min-height: 44px;
 		font-size: var(--text-2);
 	}
@@ -179,7 +179,7 @@
 	}
 
 	.help {
-		margin: 0 0 0.75rem 1.75rem;
+		margin: 0 0 0.75rem 1.75rem; /* space: under its words: the 20 px button and its 8 px gap */
 		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary);
@@ -187,7 +187,7 @@
 
 	.actions {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		justify-content: flex-end;
 	}
 
@@ -200,7 +200,7 @@
 		appearance: none;
 		min-height: 44px;
 		min-width: 44px;
-		padding: 0 0.75rem;
+		padding: 0 var(--space-12);
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
 		border-radius: 999px;

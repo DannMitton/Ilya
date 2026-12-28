@@ -20,15 +20,18 @@
 	import TakeoverFrame from './TakeoverFrame.svelte';
 	import { drawerSwipe } from './drawer-swipe';
 	import { SectionSet, BAND_IDS } from './sections.svelte';
+	import { splitDates } from './bandState';
 	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll';
 	import { arriveAtCard } from './word-arrival';
 
 	interface Props {
 		width: number;
-		/** Phone only: whether the drawer is up. On a desk it is always there (Dann 2026-09-02). */
+		/** Phone only: whether the drawer is up. */
 		raised: boolean;
-		/** Whether the layout is the phone's: every width where a whole sheet does not fit beside the drawer, so a small laptop too (`layout.ts`). */
+		/** Whether the layout is the phone's: every window under 1024 px (`layout.ts`). */
 		phoneLayout: boolean;
+		/** The desk's CONTROLS, hidden by the header's button (Dann 2026-12-22). It stays mounted, so its scroll place and an open take survive. */
+		hidden?: boolean;
 		language: Language;
 		/** Where the singer is: Studio, LEARN, or the GUIDE. */
 		destination: Destination;
@@ -74,7 +77,7 @@
 	}
 
 	let {
-		width, raised, phoneLayout, language, destination, activeTab, activeHeadingId = null,
+		width, raised, phoneLayout, hidden = false, language, destination, activeTab, activeHeadingId = null,
 		repertoireGroup, metadataBody, inputGroup, analysisGroup, scoreGroup, sections,
 		repertoireState = '', pieceState = '', pieceFromScore = false, inputState = '', analysisState = '', analysisOpenState = '', scoreState = '',
 		voiceTakeover, takeoverActive = false, onexittakeover, ontogglepull, revealRequest = 0, revealTarget = '', gesturesBlocked = false,
@@ -144,11 +147,12 @@
 <aside
 	class="drawer"
 	class:lowered={phoneLayout && !raised}
+	class:hidden-desk={hidden}
 	class:reading={destination !== 'studio'}
 	data-tab={activeTab}
 	style={phoneLayout ? '' : `width: ${width}px`}
 	aria-label={t('a11y.drawer', language)}
-	inert={phoneLayout && !raised}
+	inert={(phoneLayout && !raised) || hidden}
 	ontouchstart={swipe.begin}
 	ontouchend={swipe.end}
 >
@@ -159,16 +163,16 @@
 				<!-- The whole 40 px band is the toggle, with a bare chevron at its right end. A div and not an h2, so VoiceOver says "button,
 				     collapsed" and not only "heading level 2". -->
 				{#snippet bandHead(id: string, label: string, state: string, fromScore: boolean, openState = '')}
-					{@const open = sections.has(id)}{@const line = open ? openState : state}
+					{@const open = sections.has(id)}{@const line = splitDates(open ? openState : state)}
 					<div class="group-band caps-label" data-band-head={id}>
 						<button type="button" class="band-toggle" aria-expanded={open} aria-controls={open ? `band-${id}` : undefined} onclick={() => sections.toggle(id)}>
 							<span class="band-name">{label}</span>
 							<Chevron point={open ? 'up' : 'down'} />
 						</button>
 					</div>
-					{#if line}
+					{#if line.text}
 						<p class="band-state">
-							<span class="band-state-text"><Ru text={line} /></span>
+							<span class="band-state-text"><span class="band-state-head"><Ru text={line.text} /></span>{#if line.dates}<span class="band-state-dates">{line.dates}</span>{/if}</span>
 							{#if fromScore}<span class="from-score">{t('meta.fromScore', language)}</span>{/if}
 						</p>
 					{/if}
@@ -232,6 +236,11 @@
 		flex-shrink: 0;
 	}
 
+	.drawer.hidden-desk {
+		width: 0 !important;
+		visibility: hidden;
+	}
+
 	.drawer-clip {
 		flex: 1;
 		min-width: 0;
@@ -252,7 +261,7 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
-		padding: var(--drawer-gutter) var(--drawer-gutter) 12px;
+		padding: var(--drawer-gutter) var(--drawer-gutter) var(--space-12);
 	}
 
 	/* The calibration has the drawer. The groups keep their state and give up their box. */
@@ -266,7 +275,7 @@
 		background: var(--drawer-bg);
 		border-radius: 20px; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 		overflow: hidden;
-		padding-bottom: 4px;
+		padding-bottom: var(--space-4);
 	}
 
 	/* A person list open in PIECE hangs past the card, over the next one: clipped, it showed one name of the translators. The band keeps the
@@ -336,7 +345,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
+		gap: var(--space-12);
 		width: 100%;
 		height: 100%;
 		padding: 0 var(--band-inset);
@@ -363,20 +372,30 @@
 	.band-state {
 		display: flex;
 		align-items: baseline;
-		gap: 0.5rem;
-		margin: 0.25rem 0 0;
-		padding: 0 var(--band-inset) 0.25rem;
+		gap: var(--space-8);
+		margin: var(--space-4) 0 0;
+		padding: 0 var(--band-inset) var(--space-4);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-variant-numeric: tabular-nums;
 		color: var(--ink-primary);
 	}
 
+	/* One line high, and its overflow is hidden: dates that don't fit whole wrap under it, out of sight, rather than end in « (1… ». */
 	.band-state-text {
+		display: flex;
+		flex-wrap: wrap;
 		min-width: 0;
+		height: 1.5em;
+		line-height: 1.5;
+		overflow: hidden;
+		white-space: pre;
+	}
+
+	.band-state-head {
+		max-width: 100%;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
 	/* No inset of its own: each station inside carries one. `.band-inset` is for PIECE's fields, which are not a station. */
@@ -385,7 +404,7 @@
 	}
 
 	.band-inset {
-		margin: 0 1rem;
+		margin: 0 var(--space-16);
 	}
 
 	/* ── THE STATIONS ─────────────────────────────────────────
@@ -394,7 +413,7 @@
 
 	   One rule for each boundary, drawn by the station under it. None under a band, because the band is the boundary. */
 	.group :global(.station) {
-		margin: 0 1rem;
+		margin: 0 var(--space-16);
 		border-top: 1px solid rgba(var(--ink-primary-rgb), 0.1);
 	}
 
@@ -407,15 +426,15 @@
 	/* The first thing under a band stands as far from it as two fields stand from each other (Dann 2026-09-10). */
 	.group-band + :global(.station),
 	.group-band + .band-body {
-		margin-top: 0.25rem;
+		margin-top: var(--space-4);
 	}
 
 	/* No padding above, because the station's own row holds that gap. The row is outside this column, so the column's gap never adds to it. */
 	.group :global(.station-body) {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0 0 12px;
+		gap: var(--space-8);
+		padding: 0 0 var(--space-12);
 	}
 
 	/* ── THE ONE MOTION ───────────────────────────────────────
@@ -439,9 +458,9 @@
 	}
 
 	/* ── THE PHONE'S LAYOUT ───────────────────────────────────
-	   `layout.ts` owns the width: under 1400 px a whole sheet cannot stand beside the drawer (Dann 2026-09-02). The drawer covers the screen down to
-	   the pull. It rises a short way as it fades in (Blend, Dann 2026-12-26). */
-	@media (max-width: 1399px) {
+	   `layout.ts` owns the width. The drawer covers the screen down to the pull.
+	   It rises a short way as it fades in (Blend, Dann 2026-12-26). */
+	@media (max-width: 1023px) {
 		.drawer {
 			position: fixed !important;
 			left: 0 !important;

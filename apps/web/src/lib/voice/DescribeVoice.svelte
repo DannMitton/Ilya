@@ -90,7 +90,7 @@
 			<p class="dv-note" role="status">{T('calib.characteristics.tessituraInvertedNote')}</p>
 		{/if}
 	</div>
-	<div class="dv-group">
+	<div class="dv-group" data-describe="passaggi">
 		<h4 class="dv-heading"><Italics text={T('calib.characteristics.passaggioHeading')} /></h4>
 		<p class="intake-hint"><Italics text={T('calib.characteristics.passaggioHint')} /></p>
 		{@render picker('passaggioSecondary', 'calib.characteristics.passaggioSecondaryLabel')}
@@ -108,7 +108,7 @@
 	.dv {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		text-align: left;
 	}
 	/* Groups fence with a quiet rule; the group heading takes a smaller cut of the phase-heading recipe so the hierarchy reads at a glance. */
@@ -116,12 +116,12 @@
 		width: 100%;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding-top: 0.75rem;
+		gap: var(--space-8);
+		padding-top: var(--space-12);
 		border-top: 1px solid var(--stone-300);
 	}
 	.dv-questions {
-		gap: 1rem;
+		gap: var(--space-16);
 	}
 	.dv-heading {
 		margin: 0;

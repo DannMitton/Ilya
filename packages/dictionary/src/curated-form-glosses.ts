@@ -17,16 +17,19 @@
  * the word card lists the other.
  */
 
+import { CURATED_COMPOUND_GLOSSES } from './curated-compound-glosses';
 import type { BilingualGloss } from './types';
 
-export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
+export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map<string, BilingualGloss>([
+  // Hyphenated pairs (lane 186), keyed as the page's word is: the letters, with no hyphen
+  ...CURATED_COMPOUND_GLOSSES.map(([word, gloss]) => [word.replace(/-/g, ''), gloss] as [string, BilingualGloss]),
   ['алой', { en: 'crimson, scarlet', fr: 'vermeil, écarlate' }],  // FR: aloe; poems mean scarlet
   ['аль', { en: 'or, perhaps', fr: 'ou bien' }],  // EN: name diminutive; poems mean or
   ['бай', { en: 'hushaby', fr: 'dodo' }],  // Lullaby word, not verb; FR truncated
   ['баю', { en: 'hushaby', fr: 'dodo' }],  // Lullaby word, not баять "to speak"; as бай
-  ['баюбай', { en: 'hushaby', fr: 'dodo' }],  // баю-бай, as бай (English Wiktionary, бай-бай and its synonyms)
-  ['баюбаю', { en: 'hushaby', fr: 'dodo' }],  // баю-баю, as бай
   ['барки', { en: 'barge', fr: 'barque' }],  // EN kind of; FR sorte de, awkward
+  ['безумно', { en: 'madly', fr: 'follement' }],  // the adverb, not "mad"
+  ['безумномятежной', { en: 'mad, rebellious', fr: 'fou, rebelle' }],  // безумно-мятежной
   ['бегущая', { en: 'running', fr: 'courant' }],  // EN truncated: to run, to be
   ['бегущих', { en: 'running', fr: 'courant' }],  // EN truncated; participle means running
   ['бейся', { en: 'to fight', fr: 'se battre' }],  // FR: to hit; poem means fight
@@ -35,7 +38,10 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['бился', { en: 'to beat, to struggle', fr: 'battre, se débattre' }],  // Wind beat, not fought
   ['блестящем', { en: 'brilliant', fr: 'éclatant' }],  // Participle adjective, not to shine
   ['блистающей', { en: 'shining, gleaming', fr: 'resplendissant' }],  // Participle adjective, not to shine
-  ['божья', { en: 'God’s, divine', fr: 'de Dieu, divin' }],  // FR: illness; means God's
+  ['божией', { en: 'God’s, divine', fr: 'de Dieu, divin' }],  // No dictionary row; as божья
+  ['божиим', { en: 'God’s, divine', fr: 'de Dieu, divin' }],  // No dictionary row; as божья
+  ['божиих', { en: 'God’s, divine', fr: 'de Dieu, divin' }],  // No dictionary row; as божья
+  ['божья', { en: 'God’s, divine', fr: 'de Dieu, divin' }],  // As the other forms of the older spelling
   ['бойко', { en: 'briskly', fr: 'vivement' }],  // EN adjective clever; FR transliteration
   ['болящих', { en: 'ailing', fr: 'souffrant' }],  // Verb gloss; participle means ailing
   ['бывало', { en: 'once, formerly', fr: 'autrefois, jadis' }],  // EN: to be; poems mean used to
@@ -123,6 +129,7 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['ничьим', { en: 'nobody’s', fr: 'de personne' }],  // EN stray bracket; FR: draw
   ['носились', { en: 'to whirl, to dash', fr: 'tournoyer' }],  // Truncated; poems mean whirled around ballroom
   ['носятся', { en: 'to rush about', fr: 'se ruer' }],  // EN repeated word
+  ['нужно', { en: 'necessary, needed', fr: 'il faut' }],  // FR was cut to « nécessairement, il »; RULED by Dann 2026-12-28 06:53 UTC
   ['облит', { en: 'bathed', fr: 'baigné' }],  // Participle: bathed in dawn, not to pour
   ['обрушенных', { en: 'collapsed', fr: 'écroulé' }],  // Verb gloss; participle means collapsed
   ['одиночку', { en: 'alone', fr: 'seul' }],  // Idiom в одиночку means alone
@@ -279,17 +286,27 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['лель', { en: 'Lel', fr: 'Lel' }],  // Not in the dictionary; the shepherd of The Snow Maiden, and the god of love
   ['леля', { en: 'Lel', fr: 'Lel' }],  // As лель
   ['ног', { en: 'leg, foot', fr: 'jambe, pied' }],  // EN: feet; FR: partitive de; as нога
-  // English mended, 26 December 2026; the French is what the page already printed. Other forms of these words print other
-  // French (роды « naissance », отражает « repousser »), so the mend stays on the forms the poems use.
-  ['молодец', { en: 'fine fellow', fr: 'jeune homme, gars' }],
-  ['молодца', { en: 'fine fellow', fr: 'jeune homme, gars' }],
-  ['молодцев', { en: 'fine fellow', fr: 'jeune homme, gars' }],
-  ['молодцу', { en: 'fine fellow', fr: 'jeune homme, gars' }],
-  ['молодцы', { en: 'fine fellow', fr: 'jeune homme, gars' }],
-  ['род', { en: 'kin, clan', fr: 'famille, clan' }],
-  ['роду', { en: 'kin, clan', fr: 'famille, clan' }],
-  ['правишь', { en: 'to rule, to steer', fr: 'gouverner, diriger' }],  // «Пир буду править», to hold a feast, is another sense
-  ['закрывши', { en: 'to close', fr: 'fermer' }],
-  ['замолчи', { en: 'to fall silent', fr: 'se taire' }],
-  ['отражая', { en: 'to reflect', fr: 'réfléchir' }],
+  // The poems batch 5 adds (26 December 2026).
+  ['глоткам', { en: 'sip, gulp', fr: 'gorgée' }],  // EN: throat; the sips from the cup of life
+  // The second reading of batch 5's poems.
+  ['биться', { en: 'to beat, to fight', fr: 'battre, se battre' }],  // Filed under бить; the pulse beats
+  ['забыться', { en: 'to doze, to drop off', fr: 's’assoupir' }],  // Filed under забыть
+  ['отдаться', { en: 'to give oneself up', fr: 'se livrer' }],  // FR: redonner
+  ['метаться', { en: 'to toss about', fr: 's’agiter' }],  // Filed under метать
+  ['родимый', { en: 'native, dear', fr: 'natal, cher' }],  // Filed under родить, "to give birth"
+  ['дружно', { en: 'together, as one', fr: 'tous ensemble' }],  // Everyone at once; not "friendly"
+  ['дружней', { en: 'together, as one', fr: 'tous ensemble' }],  // As дружно
+  ['видно', { en: 'evidently', fr: 'apparemment' }],  // FR: "evidemment"; "visible" is set by its lines
+  ['порою', { en: 'at times', fr: 'parfois' }],  // Filed under пора, "time"; as порой
+  ['снежок', { en: 'snow, snowball', fr: 'neige' }],  // Filed under снег
+  ['снежком', { en: 'snow, snowball', fr: 'neige' }],  // As снежок
+  ['давай', { en: 'to give, let’s', fr: 'donner, allez' }],  // «Давай улетим», let's fly away
+  ['сменившись', { en: 'to exchange', fr: 'échanger' }],  // Exchanging rings
+  ['скованы', { en: 'to forge', fr: 'forger' }],  // The wedding crowns are forged, and nobody is in chains
+  ['светлей', { en: 'brighter', fr: 'plus clair' }],  // The comparative
+  ['затею', { en: 'to start up', fr: 'entreprendre' }],  // The verb затеять; the page took it for the noun затея, whose own meaning stands
+  ['взбейка', { en: 'to fluff up', fr: 'secouer, tapoter' }],  // A pillow or a bed; FR: whipping cream
+  ['стенанья', { en: 'groaning, moaning', fr: 'gémissement' }],  // FR: a participle
+  ['ужаснуться', { en: 'to be horrified', fr: 's’épouvanter' }],  // Filed under ужаснуть, to horrify someone; its other forms are in LIBRARY_GLOSSES
+  ['ужасаться', { en: 'to be horrified', fr: 's’épouvanter' }],
 ]);

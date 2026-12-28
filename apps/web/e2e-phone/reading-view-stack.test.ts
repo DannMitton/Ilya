@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { READING_TYPE, ROW_GAP } from '../src/lib/stack-layout';
+import { READING_TYPE } from '../src/lib/stack-layout';
 
 /** The reading view draws the page's stack at its own size (`stack-layout.ts`): one size, even steps, in English and French. */
 for (const language of ['en', 'fr']) {
@@ -30,6 +30,6 @@ for (const language of ['en', 'fr']) {
 		});
 		expect(drawn.sizes).toEqual(Array(3).fill(`${READING_TYPE}px`));
 		expect(Math.abs(drawn.steps[0] - drawn.steps[1])).toBeLessThan(0.5);
-		expect(drawn.gap).toBeCloseTo(ROW_GAP, 1);
+		expect(drawn.gap).toBeCloseTo(24, 1); // Dann, 2026-12-28: 24 between lines, 8 inside a wrapped one
 	});
 }

@@ -74,7 +74,7 @@
 	.header-line {
 		display: flex;
 		align-items: baseline;
-		gap: 24px;
+		gap: var(--space-24);
 	}
 
 	.header-text {
@@ -93,7 +93,7 @@
 
 	.header-underline {
 		border-bottom: 1px solid var(--header-accent);
-		margin-top: 4px;
+		margin-top: var(--space-4);
 	}
 
 	/* Page 1's mark: the running head's type, in the tab's ink, right-aligned

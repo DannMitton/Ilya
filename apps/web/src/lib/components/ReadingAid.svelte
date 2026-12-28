@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { READING_STACK, ROW_GAP } from '$lib/stack-layout';
+	import { READING_STACK } from '$lib/stack-layout';
 	import { fillSlots } from '$lib/phrasing';
 	import type { ResolvedGloss } from '$lib/text/gloss-edit';
 	/**
@@ -83,7 +83,7 @@
 	<p class="aid-label">{t('aid.label', language)}</p>
 	{#if legendItems.length > 0}<div class="aid-legend"><LegendItems items={legendItems} /></div>{/if}
 
-	<div class="aid-scroll" style="--row-gap: {ROW_GAP}px; {READING_STACK};">
+	<div class="aid-scroll" style="{READING_STACK};">
 		{#each verses as verse, verseIndex}
 			{#each verse as line (line.lineNumber)}
 				<div class="aid-line">
@@ -138,8 +138,8 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
-		/* 0.9rem either side of a 0.85rem line clears the 44px floor. */
-		padding: 0.9rem 0;
+		/* 16 px either side of the line clears the 44px floor. */
+		padding: var(--space-16) 0;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
@@ -157,7 +157,7 @@
 	/* The sideways line: cream on sage jewel, 5.29:1, so AA at any size. Sentence case and plain spacing, so it reads as a
 	   note under the band's name and not as a second name. */
 	.aid-sideways {
-		margin-top: 0.2rem;
+		margin-top: var(--space-4);
 		font-size: var(--text-1);
 		font-weight: 400;
 		letter-spacing: 0.01em;
@@ -177,7 +177,7 @@
 		color: var(--ink-tertiary);
 		text-align: center;
 		margin: 0;
-		padding: 0.75rem 1rem 0.25rem;
+		padding: var(--space-12) var(--space-16) var(--space-4);
 	}
 
 	/* A step up from the page's: that is for print, and this is read on a phone. */
@@ -186,25 +186,33 @@
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 0.25rem 1rem;
-		padding: 0.25rem 1.25rem 0;
+		gap: var(--space-4) var(--space-16);
+		padding: var(--space-4) var(--space-20) 0;
 	}
 
 	/* ── The stacks ────────────────────────────────────────── */
 
 	.aid-scroll {
-		padding: 0.5rem 1.25rem 2rem;
+		padding: var(--space-8) var(--space-20) var(--space-32);
 	}
 
-	/* The gap between lines is the page's own (`stack-layout.ts`), and VerseLine reads the same one between wrapped rows. */
+	/* The type and the steps are `stack-layout.ts`'s; the gaps are this view's own (Dann, 2026-12-28: 8 inside a wrapped line, 24
+	   between lines). A translation is its line's last row, so the 24 stand under it. */
 	.aid-line {
-		margin-bottom: var(--row-gap);
+		--row-gap: var(--space-8); /* a wrapped line stays with its ending; the next line stands 24 off */
+		margin-bottom: var(--space-24);
+	}
+
+	/* A VERIFY box and a mark over a word both reach outside their word, and at 8 px they met the row over them. */
+	.aid-line:has(:global(.is-inferred)),
+	.aid-line:has(:global(.icon-area)) {
+		--row-gap: var(--space-16);
 	}
 
 	.aid-rule {
 		border: 0;
 		border-top: 1px solid var(--color-border);
-		margin: 0 0 1.25rem;
+		margin: 0 0 var(--space-20);
 	}
 
 	.aid-end {
@@ -213,7 +221,7 @@
 		color: var(--ink-tertiary);
 		text-align: center;
 		margin: 0;
-		padding: 0.5rem 0 1rem;
+		padding: var(--space-8) 0 var(--space-16);
 	}
 
 	/* NOTHING ON THE AID PRINTS (ruling 5). +page.svelte hides it too; this
