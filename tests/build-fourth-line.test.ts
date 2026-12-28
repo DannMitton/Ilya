@@ -1,4 +1,5 @@
 /** The library's prepared translations: what stops their build, and that the shipped file is the one the build makes. */
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -38,5 +39,11 @@ describe('buildFourthLineFile', () => {
 		const manifest = json('data/dictionary-manifest.json');
 		expect([manifest.fourthLineFile, manifest.fourthLineHash]).toEqual([built.name, built.hash]);
 		expect(readFileSync(join(ROOT, 'data', built.name), 'utf8')).toBe(built.text);
+	});
+
+	// `.gitignore` hides `data/dictionary.*.json`, so a new file can pass every test here and still be missing from a deploy.
+	it('has the file that the manifest names in git, not only on this disk', () => {
+		const file = `data/${json('data/dictionary-manifest.json').fourthLineFile}`;
+		expect(execFileSync('git', ['ls-files', '--', file], { cwd: ROOT, encoding: 'utf8' }).trim()).toBe(file);
 	});
 });
