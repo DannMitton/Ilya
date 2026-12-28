@@ -211,7 +211,7 @@ function parseEndingNumbers(attr: string | null): number[] {
 function signaturesInForce(mi: number, walk: PartWalk): { time: TimeSignature; key: KeySignature } {
 	const { warnings } = walk.notes;
 	if (walk.time === null) {
-		walk.time = { beats: 4, beatType: 4 };
+		walk.time = { beats: 4, beatType: 4, assumed: true };
 		walk.timeSignatures.push({ measureIndex: mi, signature: walk.time });
 		warnings.push({ code: 'unrecognised-element', message: 'No initial time signature; assuming 4/4.', location: { measureIndex: mi } });
 	}
