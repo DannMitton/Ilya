@@ -58,6 +58,10 @@ describe('an old spelling reads as its modern form does', () => {
 		expect(word('вѣ́тры').stressIndex).toBe(0);
 	});
 
+	it('«Божія» prints the reviewed meaning of «божья», not the dictionary’s « maladie »', () => {
+		for (const w of ['Божія', 'божия', 'божья']) expect([word(w).gloss, word(w, 'fr').gloss], w).toEqual(['God’s, divine', 'de Dieu, divin']);
+	});
+
 	it('«бъ» and «жъ» after a hyphen are the particles «б» and «ж»', () => {
 		for (const [printed, modern] of [['охотно-бъ', 'охотно-б'], ['видѣнье-жъ', 'виденье-ж']]) {
 			const show = (text: string) => processText(text)[0].words.map((w) => [w.cyrillic, w.stressIndex, w.ipaDisplay]);
