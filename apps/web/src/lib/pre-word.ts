@@ -175,6 +175,21 @@ export const toClean: ToClean = (s) => stripDashes(stripMarks(s));
 // Row 106: the token is RESOLVED FIRST (`typed-hyphens.ts`), so every lookup below reads a word it can find.
 // `cyrillic` is still what was typed (hyphens back in); `typedBreaks` are where the engine's syllables are cut.
 export function buildPreTranscribeWord(token: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
+  const asPrinted = buildAsSpelled(token, suppressYoRestore, prev);
+  // AN OLD SPELLING WHOSE MODERN FORM IS NO HEADWORD («видѣнье», «печальнѣй», «тоскѣ-кручинѣ»). `readSpelling` adopts a modern form only where
+  // the dictionary lists it, so these stopped there, although a later rule reads «виденье», «печальней», and «тоске-кручине». A modern form
+  // that any of those rules gives a stress is a word Ilya knows, so it is adopted too. An accent or a ё alone is no proof: either stresses a
+  // word nobody knows.
+  const modern = modernisePreReform(token);
+  if (modern === null || (asPrinted.stress >= 0 && modernisePreReform(asPrinted.cleanWord) === null)) return asPrinted;
+  const read = buildAsSpelled(modern, suppressYoRestore, prev);
+  const bare = read.printedAccent ? buildAsSpelled(withoutAcute(mendWord(modern)), suppressYoRestore, prev) : read;
+  if (!bare.compound && (bare.stress < 0 || (/ё/iu.test(modern) && !bare.lemma))) return asPrinted;
+  return { ...read, preReformSource: withoutAcute(token), originalInput: read.originalInput === null ? null : token };
+}
+
+/** The word by the letters it is given: the old ones only where the dictionary lists their modern form. */
+function buildAsSpelled(token: string, suppressYoRestore: boolean, prev?: string): PreTranscribeWord {
   const rawWord = mendWord(token); // «зáмок» with a Latin á, «за´мок», «замОк»
   const spelled = withoutAcute(rawWord);
   const typed = resolveTypedHyphens(spelled, knownForm, toClean);

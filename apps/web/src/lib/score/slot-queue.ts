@@ -4,6 +4,7 @@
  */
 import { wordKey } from '$lib/text-diff';
 import { NBSP } from '$lib/text/break-glue';
+import { isSameWord } from '$lib/text/gloss-survival';
 import type { LineData, WordStackData } from '$lib/types';
 import { vowelOfSyllable } from '$lib/score/vowel-resolver';
 import { VOWEL_LETTER } from '@ilya/dictionary';
@@ -338,7 +339,7 @@ export function refreshPairings(map: PairingMap, queue: readonly Slot[]): Pairin
 		const sameWord =
 			current !== undefined &&
 			p.origin.word !== undefined &&
-			current.origin.word === p.origin.word;
+			isSameWord(current.origin.word, p.origin.word);
 		/* N.119b: `|| current.ipa !== p.ipa`. A stress the singer moves by hand
 		   changes the slot's IPA (the mark, and the vowel it reduces or
 		   restores) and leaves its Cyrillic alone, so this branch never fired

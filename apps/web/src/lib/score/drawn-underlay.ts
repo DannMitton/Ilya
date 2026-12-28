@@ -2,6 +2,7 @@
  * What each seated note draws: its Cyrillic, its IPA, and its hyphen or extender (N.204, entry 33). Nothing here is stored.
  */
 import { wordKey } from '$lib/text-diff';
+import { isSameWord } from '$lib/text/gloss-survival';
 import { isModernVowelLetter, withAcute } from '@ilya/dictionary';
 import { takesAcute } from '$lib/stress-source';
 import type { LineData, SyllableOverride, WordStackData } from '$lib/types';
@@ -110,7 +111,7 @@ export function stressAcutedCyrillic(
 		const p = map[id];
 		if (p?.kind !== 'syllable' || !p.ipa.includes(STRESS_MARK)) continue;
 		const word = lines[p.origin.lineIndex]?.words[p.origin.wordIndex];
-		if (!word || word.cleanWord !== p.origin.word) continue;
+		if (!word || p.origin.word === undefined || !isSameWord(word.cleanWord, p.origin.word)) continue;
 		if (!takesAcute(word)) continue;
 		const marked = acuted(text);
 		if (marked !== undefined) out[id] = marked;

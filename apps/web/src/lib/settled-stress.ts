@@ -10,7 +10,7 @@
  * about, never the "is this a word?" probe that typed hyphens and scan repairs use (`knownForm`), so what those decide does not move.
  */
 import { GraysonEngine, type StressLookupResult } from '@ilya/phonology';
-import { correctedWord, countModernVowelLetters, EXACT_WORDS, exactWord, hasAbolishedLetter, lookupFullEntry, markedTwin, restoreCasing, wordTwin, applyCasePattern } from '@ilya/dictionary';
+import { correctedWord, countModernVowelLetters, EXACT_WORDS, exactWord, hasAbolishedLetter, lookupFullEntry, markedTwin, modernisePreReform, restoreCasing, wordTwin, applyCasePattern } from '@ilya/dictionary';
 
 interface Reading {
 	bareWord: string;
@@ -104,7 +104,7 @@ const VOWEL_WITH_ACUTE = /[аеиоуыэюя]\u0301/giu;
  * The syllable it marks, counted from 0, or -1: one acute, on a word of two vowels or more, with no hyphen (whose parts have their own).
  */
 export function printedStress(token: string): number {
-	const text = token.normalize('NFC');
+	const text = (modernisePreReform(token) ?? token).normalize('NFC'); // «видѣ́нье»: ѣ is a vowel to count, and can carry the mark
 	const marks = text.match(VOWEL_WITH_ACUTE) ?? [];
 	if (marks.length !== 1 || /\p{L}\u0301?[-‐‑]\p{L}/u.test(text) || /ё/iu.test(text) || countModernVowelLetters(text) < 2) return -1;
 	return countModernVowelLetters(text.slice(0, text.indexOf(ACUTE))) - 1;

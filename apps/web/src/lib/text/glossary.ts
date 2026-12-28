@@ -21,7 +21,7 @@
  */
 import type { Language } from '$lib/i18n';
 import { storageFailure, type Outcome } from '$lib/storage-outcome';
-import { glossAnchorForm } from './gloss-survival';
+import { glossAnchorForm, wordForm } from './gloss-survival';
 
 export const GLOSSARY_KEY = 'ilya.glossary.v1';
 
@@ -46,7 +46,7 @@ const OVERUSED_LEMMA = 'я';
 /** The map key for a word in a language: its lemma where the dictionary has a sound one, else its form. */
 export function glossaryKey(lemma: string, form: string, language: Language): string {
 	const l = glossAnchorForm(lemma.trim());
-	return l !== '' && l !== OVERUSED_LEMMA ? `${language}|lemma|${l}` : `${language}|form|${glossAnchorForm(form)}`;
+	return l !== '' && l !== OVERUSED_LEMMA ? `${language}|lemma|${l}` : `${language}|form|${wordForm(form)}`;
 }
 
 /** The glossary as a map of key to gloss. Anything unreadable is an empty glossary, never an error. */
@@ -61,7 +61,7 @@ export function parseGlossary(raw: string | null): Map<string, string> {
 			const [kind, word, language, gloss] = row;
 			if ((kind !== 'lemma' && kind !== 'form') || typeof word !== 'string' || word === '') continue;
 			if ((language !== 'en' && language !== 'fr') || typeof gloss !== 'string' || gloss === '') continue;
-			out.set(`${language}|${kind}|${word}`, gloss);
+			out.set(`${language}|${kind}|${kind === 'form' ? wordForm(word) : word}`, gloss);
 		}
 	} catch {
 		// A damaged entry costs her the glossary on this device, not the page.

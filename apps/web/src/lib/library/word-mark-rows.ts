@@ -19,7 +19,7 @@
  * not an inversion of the device-wide setting, so it survives a change of that setting and a binder import.
  */
 import type { SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';
-import { glossAnchorForm } from '$lib/text/gloss-survival';
+import { glossAnchorForm, isSameWord } from '$lib/text/gloss-survival';
 import { USER_STRESS_SOURCES } from '$lib/stress-source';
 import { boundariesKeepOneVowel } from '$lib/syllable-utils';
 import { wordGrid } from '$lib/pipeline';
@@ -135,8 +135,7 @@ export function rowsFromMaps(maps: MarkMaps, keyedTo: readonly (readonly string[
  * dictionary was in could store «рѣшеткой» for «решеткой».
  */
 function isAnchorOf(anchor: string, standing: string): boolean {
-	const word = glossAnchorForm(standing);
-	return glossAnchorForm(anchor) === word || glossAnchorForm(wordGrid(anchor)[0]?.[0] ?? '') === word;
+	return isSameWord(anchor, standing) || glossAnchorForm(wordGrid(anchor)[0]?.[0] ?? '') === glossAnchorForm(standing);
 }
 
 /**
