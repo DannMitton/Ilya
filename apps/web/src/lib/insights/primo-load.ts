@@ -1,5 +1,5 @@
 /**
- * TIME ABOVE THE PRIMO, AND THE LONGEST STRETCH THERE. The text is RULED by Dann in both languages, 2026-12-24 20:34 UTC (project chat):
+ * TIME ABOVE THE PRIMO, AND THE LONGEST STRETCH THERE. The text is RULED by Dann in both languages, 2026-12-24 20:34 UTC (project chat), and "at or above" on 2026-12-28:
  * a song that lies mostly above the primo can suit a singer with good technique, so the page says that the range fits, then says how much of the
  * singing lies there and where the voice stays longest without a rest. It states and suggests a plan; it judges nothing.
  *
