@@ -75,8 +75,11 @@ export function seatAgain(song: SavedScanSong, before: ParseResult | null | unde
 	const is = tokensOf(song.text);
 	const words = scoreWordsText(collectScoreWords(now.score, 1));
 	if (was.length === 0 || words === '') return null;
-	const untouched = replayScan(before, song.poem).some((ilyas) => ilyas.text.trim() === song.text.trim() && sameSeats(song.pairings, ilyas.pairings, new Set()));
-	if (untouched) return { words, corrected: (lyrics) => lyrics, joins: true };
+	const text = song.text.trim();
+	const replayed = replayScan(before, song.poem);
+	// The singer took the poem's repairs back.
+	if (replayed.some((ilyas) => ilyas.unmended.trim() === text && ilyas.text.trim() !== text)) return null;
+	if (replayed.some((ilyas) => ilyas.text.trim() === text && sameSeats(song.pairings, ilyas.pairings, new Set()))) return { words, corrected: (lyrics) => lyrics, joins: true };
 	if (was.length !== is.length) return null;
 
 	const poem = new Set(tokensOf(song.poem).map(lettersOf));

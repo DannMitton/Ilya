@@ -97,7 +97,6 @@ export function songPage(id = 'song') {
 			entry.setLyrics(text);
 		},
 		layInPoemLines: () => entry.layInPoemLines('paste'),
-		joinPoem: () => void page.log.push('poem joins'),
 		forgetUndo: () => undo.clear(),
 		clearWords: () => {
 			page.log.push('words cleared');

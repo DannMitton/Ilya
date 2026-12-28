@@ -27,6 +27,7 @@ import type { KeptReading } from '$lib/library/kept-reading';
 import { weighArrival } from '$lib/library/weigh-arrival';
 import { fillSlots } from '$lib/phrasing';
 import type { Questions } from '$lib/questions.svelte';
+import { poemJoin } from '$lib/text/poem-join.svelte';
 import { compareSongs } from '$lib/text/same-song';
 import { sameWords } from '$lib/text/same-words';
 import { lyricsTakesPoem } from '$lib/text/witness-lines';
@@ -67,8 +68,6 @@ export interface ArrivalPage {
 	transcribeNow(): void;
 	setLyrics(text: string): void;
 	layInPoemLines(): void;
-	/** The poem mends the words that were just set, as it does after a new scan. */
-	joinPoem(): void;
 	/** The song is replaced, so no Undo may bring its placements back over other music. */
 	forgetUndo(): void;
 	/** Lyrics, Poem, and the title go: another song takes their place. */
@@ -303,7 +302,8 @@ export class ScoreArrival {
 		if (again) {
 			this.#page.layInPoemLines();
 			this.#page.setLyrics(again.corrected(doc.inputText));
-			if (again.joins) this.#page.joinPoem();
+			// The poem mends the words that were just set, as it does after a new scan.
+			if (again.joins) poemJoin.schedule();
 		}
 		if (scan?.poem) this.#page.poemArrived(scan.poem, filled === '' ? 'poem' : 'both');
 		return again !== null;

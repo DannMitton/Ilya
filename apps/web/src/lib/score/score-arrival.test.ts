@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadBlurbData, loadShippedDictionary } from '../shipped-dictionary.support';
 import { fixture, ingested, songPage } from '../song-page.support';
 import type { IngestedScore } from './ingestion/ingest';
-import { PoemJoin } from '$lib/text/poem-join.svelte';
+import { PoemJoin, poemJoin } from '$lib/text/poem-join.svelte';
 import { joinDeps } from '$lib/text/poem-join-lend';
 import { wordLine, wordLineText } from './word-line';
 
@@ -316,7 +316,7 @@ describe('a saved scan that a newer reader has read again', () => {
 		// The score divides two words in two: «не проглядная», «без ответная».
 		const again = await later();
 		const poem = wordLineText(wordLine(sunless.score.result.score)).replace('не проглядная', 'непроглядная').replace('без ответная', 'безответная').replace(/([.,;]) /gu, '$1\n');
-		const opened = async (change: (at: ReturnType<typeof songPage>) => void) => {
+		const opened = async (change: (at: ReturnType<typeof songPage>, join: PoemJoin) => void) => {
 			const at = songPage();
 			const { page, entry, arrival, transcriber } = at;
 			await arrival.receive(sunless.score, sunless.file, 'upload');
@@ -331,21 +331,23 @@ describe('a saved scan that a newer reader has read again', () => {
 			join.run();
 			expect(read).toContain('не проглядная');
 			expect(page.doc.inputText).toContain('непроглядная');
-			change(at);
+			change(at, join);
 			transcriber.flush();
 			const saved = { text: page.doc.inputText, pairings: { ...page.doc.pairings } };
+			const schedule = vi.spyOn(poemJoin, 'schedule').mockClear();
 			await arrival.receive({ ...again.score, before: sunless.score }, again.file, 'restore');
-			return { saved, now: { text: page.doc.inputText, pairings: page.doc.pairings }, joins: page.log.includes('poem joins') };
+			return { saved, now: { text: page.doc.inputText, pairings: page.doc.pairings }, joins: schedule.mock.calls.length > 0 };
 		};
 		const free = await opened(() => {});
 		expect(free.joins).toBe(true);
 		expect(free.now.text).not.toBe(free.saved.text);
 		for (const change of [
+			(_, join) => join.revert(),
 			({ page }) => (page.doc.pairings = Object.fromEntries(Object.entries(page.doc.pairings).slice(1))),
 			({ page, entry }) => entry.setLyrics(page.doc.inputText.replace('сомнения', 'сомненья')),
 			({ page, entry }) => entry.setLyrics(page.doc.inputText.replace('\n', ' ')),
 			({ page }) => (page.doc.publishedPoem = page.doc.publishedPoem.replace('сомнения', 'сомненья')),
-		] as ((at: ReturnType<typeof songPage>) => void)[]) {
+		] as ((at: ReturnType<typeof songPage>, join: PoemJoin) => void)[]) {
 			const hers = await opened(change);
 			expect(hers.joins).toBe(false);
 			expect(hers.now).toEqual(hers.saved);

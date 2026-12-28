@@ -24,6 +24,8 @@ import { syllableTargetIds } from './sung-notes';
 
 export interface ReplayedSong {
 	text: string;
+	/** The text before the poem mended it: what is left where the singer takes the poem's repairs back. */
+	unmended: string;
 	pairings: PairingMap;
 }
 
@@ -59,12 +61,13 @@ export function replayScan(reading: ParseResult, poem: string): ReplayedSong[] {
 		};
 		const laid = lyricsInPoemLines(words, poem, '', words);
 		if (laid !== null) setLyrics(laid);
+		const unmended = song.inputText;
 		const join = new PoemJoin();
 		join.attach({
 			...joinDeps({ doc: () => song, setLyrics, ingested: () => ({ result: reading }), scoreText: () => words, lines: () => lines, pairings: () => pairings, ready: () => true, hasScan: () => true }),
 			silent: true,
 		});
 		join.run();
-		return { text: song.inputText, pairings };
+		return { text: song.inputText, unmended, pairings };
 	});
 }
