@@ -498,4 +498,8 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['вымётывать', { en: 'to spawn', fr: 'frayer', t: 1 }],
   ['пропалить', { en: 'to burn through', fr: 'trouer en brûlant', t: 1 }],
   ['по-твоему', { en: 'in your opinion', fr: 'à ton avis', t: 1 }],
+  // The page had room only for the sense's first words: "to be terrified/horrified", "to flutter out or up".
+  ['ужаснуться', { en: 'to be horrified', fr: 'effrayer' }],
+  ['тревожиться', { en: 'to be anxious', fr: 's’inquiéter', t: 1 }],
+  ['вспорхнуть', { en: 'to flutter up', fr: 's’envoler' }],
 ]);
