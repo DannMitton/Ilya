@@ -29,7 +29,7 @@
  * A resolved word never writes a lexical hyphen into `cleanWord`: that is the
  * identity `wordGrid`, `origin.word`, and a stored gloss's anchor turn on.
  */
-import { isModernVowelLetter, TRAILING_MARKS } from '@ilya/dictionary';
+import { isModernVowelLetter, modernisePreReform, TRAILING_MARKS } from '@ilya/dictionary';
 import type { SyllableData } from '@ilya/phonology';
 import { modernSyllables } from './old-spelling';
 import { applySyllableOverride } from './syllable-utils';
@@ -150,7 +150,7 @@ export function expandHyphenatedParticles(tokens: string[], resolves: (token: st
 		chars.forEach((c, i) => ANY_HYPHEN.test(c) && (last = i));
 		if (last > 0 && last < chars.length - 1) {
 			const after = chars.slice(last + 1).join('');
-			const afterClean = after.replace(TRAILING_MARKS, '').toLowerCase();
+			const afterClean = (modernisePreReform(after) ?? after).replace(TRAILING_MARKS, '').toLowerCase(); // «охотно-бъ»
 			if (HYPHENATED_PARTICLES.has(afterClean) && !resolves(token)) {
 				result.push(chars.slice(0, last + 1).join(''), after);
 				continue;
