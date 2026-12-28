@@ -38,7 +38,10 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map<string,
   ['бился', { en: 'to beat, to struggle', fr: 'battre, se débattre' }],  // Wind beat, not fought
   ['блестящем', { en: 'brilliant', fr: 'éclatant' }],  // Participle adjective, not to shine
   ['блистающей', { en: 'shining, gleaming', fr: 'resplendissant' }],  // Participle adjective, not to shine
-  ['божья', { en: 'God’s, divine', fr: 'de Dieu, divin' }],  // FR: illness; means God's
+  ['божией', { en: 'God’s, divine', fr: 'de Dieu, divin' }],  // No dictionary row; as божья
+  ['божиим', { en: 'God’s, divine', fr: 'de Dieu, divin' }],  // No dictionary row; as божья
+  ['божиих', { en: 'God’s, divine', fr: 'de Dieu, divin' }],  // No dictionary row; as божья
+  ['божья', { en: 'God’s, divine', fr: 'de Dieu, divin' }],  // As the other forms of the older spelling
   ['бойко', { en: 'briskly', fr: 'vivement' }],  // EN adjective clever; FR transliteration
   ['болящих', { en: 'ailing', fr: 'souffrant' }],  // Verb gloss; participle means ailing
   ['бывало', { en: 'once, formerly', fr: 'autrefois, jadis' }],  // EN: to be; poems mean used to

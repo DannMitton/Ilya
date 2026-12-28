@@ -1,6 +1,6 @@
 /**
  * An е-spelling with unknown stress (−1) yields to its ё-spelling.
- * Entries are copied from data/dictionary.83709634-*.json (fields s, l only).
+ * Entries are copied from data/dictionary.02e7dea9-*.json (fields s, l only).
  * The real-dictionary pins live in apps/web/src/lib/yo-restoration.test.ts.
  */
 import { setDictionary } from '@ilya/dictionary';

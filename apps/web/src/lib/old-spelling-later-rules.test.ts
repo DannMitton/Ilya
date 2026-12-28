@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { processText } from './pipeline';
 import { refreshPairings, buildSlotQueue, pairingFromSlot, type PairingMap } from './score/slot-queue';
 import { loadShardDictionary } from './shipped-dictionary.support';
+import { cardReading } from './text/card-meanings';
 import { glossesStillAt, isSameWord } from './text/gloss-survival';
 import { glossaryKey, parseGlossary } from './text/glossary';
 
@@ -58,8 +59,14 @@ describe('an old spelling reads as its modern form does', () => {
 		expect(word('вѣ́тры').stressIndex).toBe(0);
 	});
 
-	it('«Божія» prints the reviewed meaning of «божья», not the dictionary’s « maladie »', () => {
-		for (const w of ['Божія', 'божия', 'божья']) expect([word(w).gloss, word(w, 'fr').gloss], w).toEqual(['God’s, divine', 'de Dieu, divin']);
+	it('«Божія» and «Божіей» print the reviewed meaning of «божья», as do the forms beside them', () => {
+		for (const w of ['Божія', 'божия', 'божья', 'Божіей', 'божией', 'божиим', 'божиих']) expect([word(w).gloss, word(w, 'fr').gloss], w).toEqual(['God’s, divine', 'de Dieu, divin']);
+	});
+
+	it('the card for «божья» offers no « maladie », and names each meaning once', () => {
+		const card = (language: 'en' | 'fr') => word('божья', language).allDictEntries!.map((e) => cardReading(word('божья', language), e, language).parts.map((p) => p.text));
+		expect(card('fr')).toEqual([['de Dieu, divin', 'divin']]);
+		expect(card('en')).toEqual([["God's, divine"]]);
 	});
 
 	it('«бъ» and «жъ» after a hyphen are the particles «б» and «ж»', () => {

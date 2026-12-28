@@ -70,7 +70,9 @@ function printOf(part: string, lang: GlossLanguage, pos: string | undefined): st
 	return print && !/[а-яё]/i.test(print) ? print : undefined;
 }
 
-const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+/** Equal but for capitals and the shape of the apostrophe: "God’s" on the page, "God's" in the dictionary. */
+const plain = (text: string) => text.toLowerCase().replace(/’/g, "'");
+const same = (a: string, b: string) => plain(a) === plain(b);
 /** One gloss is the other cut shorter, at a whole word: "to be fond" and "to be fond of". */
 const cut = (a: string, b: string) => {
 	const [short, long] = a.length < b.length ? [a, b] : [b, a];
