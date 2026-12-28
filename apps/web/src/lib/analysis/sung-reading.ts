@@ -39,7 +39,7 @@ import {
 } from '@ilya/score-parser';
 import { fillMarks } from '$lib/phrasing';
 import { buildUnderlayResolvers, type UnderlayResolvers } from '$lib/score/vowel-resolver';
-import { withPairedVowel, type DrawnUnderlay, type PairingMap } from '$lib/score/pairings';
+import { withPairedVowel, type DrawnUnderlay, type Pairing, type PairingMap } from '$lib/score/pairings';
 import { mirroredIds } from '$lib/score/word-line';
 import { verseResolvers } from './verse-resolvers';
 import { sungSyllables, type SyllableOf } from './sung-syllables';
@@ -66,6 +66,10 @@ export interface SungReading {
 	vowelResolver: VowelForEvent;
 	/** The syllable that starts on a note, routed the same way: its Cyrillic, its IPA, and its word. */
 	syllableOf: SyllableOf;
+	/** Each syllable's IPA from the score's words, at its onset, routed the same way; `placedAt` outranks it where the singer placed a syllable. */
+	ipaResolver: VowelForEvent;
+	/** The syllable the singer placed on an event, or undefined. */
+	placedAt: (id: string, pairings?: PairingMap) => Extract<Pairing, { kind: 'syllable' }> | undefined;
 }
 
 export function sungReading(readingScore: ParsedScore, o: SungReadingOptions): SungReading {
@@ -85,13 +89,14 @@ export function sungReading(readingScore: ParsedScore, o: SungReadingOptions): S
 		o.pairings,
 		o.drawnUnderlay,
 	);
-	const vowelResolver: VowelForEvent = (ev) => {
+	const routed = (verse1Of: VowelForEvent, kind: 'vowel' | 'ipa'): VowelForEvent => (ev) => {
 		const place = versePlaceOf(ev.id);
-		if (place === undefined) return first(ev);
+		if (place === undefined) return verse1Of(ev);
 		const bare = { ...ev, id: sourceIdOf(ev.id) };
-		if (mirrored.has(ev.id)) return first(bare);
+		if (mirrored.has(ev.id)) return verse1Of(bare);
 		const own = places.get(place);
-		return own ? later({ id: ev.id, own: () => own.vowel(bare) }) : first(bare);
+		if (!own) return verse1Of(bare);
+		return kind === 'vowel' ? later({ id: ev.id, own: () => own.vowel(bare) }) : own.ipa(bare);
 	};
 	const analysisScore = scoreInPerformanceOrder(render.score).score;
 	const syllableOf = sungSyllables(
@@ -108,8 +113,15 @@ export function sungReading(readingScore: ParsedScore, o: SungReadingOptions): S
 		render,
 		score: render.score,
 		analysisScore,
-		vowelResolver: render.path === 'notated' ? first : vowelResolver,
+		vowelResolver: render.path === 'notated' ? first : routed(first, 'vowel'),
 		syllableOf,
+		ipaResolver: render.path === 'notated' ? verse1.ipa : routed(verse1.ipa, 'ipa'),
+		placedAt: (id, pairings) => {
+			const place = versePlaceOf(id);
+			// The same route as the vowels: a later verse with words of its own reads its own placements, any other reads verse 1's.
+			const p = pairings?.[place !== undefined && (mirrored.has(id) || !places.has(place)) ? sourceIdOf(id) : id];
+			return p?.kind === 'syllable' ? p : undefined;
+		},
 	};
 }
 

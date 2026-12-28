@@ -18,6 +18,8 @@ export interface Run {
 	sub?: boolean;
 	/** On screen, the run is a link that jumps to the observation with this event id (`insights/observation-jump.ts`). Print draws plain text. */
 	jump?: string;
+	/** A LEARN passage's anchor: the run is a link that opens LEARN there (`insights/learn-pointers.ts`). */
+	learn?: string;
 }
 
 /** `a *b* c` → "a ", italic "b", " c". A lone asterisk stays a character. */

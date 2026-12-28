@@ -27,7 +27,7 @@ async function shown(page: Page) {
 	for (const l of all) { const b = await l.boundingBox(); if (b && b.x >= 0 && b.x < 390) return l; }
 	throw new Error('no copy of the link is on screen');
 }
-const band = (page: Page, name: RegExp) => page.getByRole('button', { name });
+const band = (page: Page, name: RegExp) => page.getByRole('button', { name }).and(page.locator(':not([data-link])')); // not a page's VOICE link
 
 for (const drawerOpen of [false, true]) {
 	test(`L1 with the Drawer ${drawerOpen ? 'open on VOICE' : 'lowered'} lands on its station, in view`, async ({ page }) => {

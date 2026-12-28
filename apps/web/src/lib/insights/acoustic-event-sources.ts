@@ -34,7 +34,8 @@ export type EventLine =
 	| 'tenorE4'
 	| 'belowSecondo'
 	| 'contraltoChange'
-	| 'highLine';
+	| 'highLine'
+	| 'cluster.fact';
 
 /**
  * The rows each line cites, by row id in `ROWS`, from the desk's file `docs/sessions/citations-lane-120_r1_2026-12-09.md`.
@@ -82,6 +83,7 @@ export const EVENT_CITATIONS: Record<EventLine, readonly string[]> = {
 	belowSecondo: ['NIX02-218'],
 	contraltoChange: ['MIL00-145'],
 	highLine: ['FAU86-025'],
+	'cluster.fact': ['GRL-310'],
 };
 
 /** Slots still waiting for a row, with what they wait for. Empty since the desk's citation file (2026-12-09). */

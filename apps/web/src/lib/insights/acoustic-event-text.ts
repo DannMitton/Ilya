@@ -20,6 +20,7 @@ import { ACOUSTIC_CLOSE_VOWELS, EVENT_TOPIC, type AcousticEvents, type EventItem
 import { MEZZO_ZONE_PITCHES } from './acoustic-events';
 import { VOICE_LINE_TOPIC, type VoiceLine, type VoiceLineItem } from './voice-lines';
 import { countWord, percentText } from './singer-page';
+import type { Cluster } from './clusters';
 
 /** One printed note: its item, where it sits in performance order, and its paragraphs. */
 export interface EventNote {
@@ -32,6 +33,9 @@ export interface EventNote {
 	placeholderVowels?: string[];
 	/** The pointer and the pencil, once per section, on the last note: drawn after its placeholder sentence and outside its dashed rule, since they close the section, not the finding. */
 	close?: Run[];
+	/** The vowels the note is about, for its pointer to LEARN; a cluster note has none and sets `softCluster` where a soft consonant is in one. */
+	vowels?: string[];
+	softCluster?: true;
 	/** Every row the note cites, for Further reading. */
 	rows: string[];
 	/** The bars it names, for its Further reading topic. */
@@ -73,6 +77,8 @@ export interface EventPageInputs {
 	/** Vowels whose fR1 is a placeholder on this page. */
 	placeholders?: ReadonlySet<string>;
 	generic?: boolean;
+	/** The song's long consonant clusters (`clusters.ts`), which print as one note. */
+	clusters?: readonly Cluster[];
 }
 
 /** The bars a note names: their labels, and whether they are more than one bar (one label may span several, "14 to 16"). */
@@ -109,9 +115,10 @@ const cite = (line: EventLine, language: Language): Run[] => shortCitations(EVEN
  */
 function withCite(text: string, line: EventLine | null, language: Language): Run[] {
 	const c = line ? cite(line, language) : [];
-	if (!c.length) return [{ text }];
-	if (text.endsWith('.')) return [{ text: `${text.slice(0, -1)} ` }, ...c, { text: '.' }];
-	return [{ text: `${text} ` }, ...c];
+	// `*…*` marks a term of art in italics (the French *legato*, *primo passaggio*); `prose` does not read the marks, so they become title runs.
+	if (!c.length) return italicRuns(text);
+	if (text.endsWith('.')) return [...italicRuns(`${text.slice(0, -1)} `), ...c, { text: '.' }];
+	return [...italicRuns(`${text} `), ...c];
 }
 
 function space(runs: Run[][]): Run[] {
@@ -172,11 +179,11 @@ export function eventPage(i: EventPageInputs): EventPage {
 		placesPrinted += places.reduce((n, p) => n + p.heads.length, 0);
 		const ph = placeholderOf(places, i);
 		const paragraphs = [...(lead.length ? [space(onceCited(lead))] : []), space(onceCited(sentences))];
-		notes.push({ item, order: places[0].order, paragraphs, ...(ph ? { placeholder: ph, placeholderVowels: placeholderVowelsOf(places, i) } : {}), rows: [...lead, ...sentences].flatMap((s) => [...s.rows]), bars });
+		notes.push({ item, order: places[0].order, paragraphs, vowels: [...new Set(places.flatMap((p) => p.vowels))], ...(ph ? { placeholder: ph, placeholderVowels: placeholderVowelsOf(places, i) } : {}), rows: [...lead, ...sentences].flatMap((s) => [...s.rows]), bars });
 	};
 	const line = (key: string, slot: EventLine | null, bars: NamedBars | null, vars: Record<string, string> = {}, question = false): Sentence => {
 		const text = bars ? placed(key, bars, language, vars) : fill(T(key), vars);
-		return { runs: withCite(text, slot, language), question, rows: slot ? EVENT_CITATIONS[slot] : [], bare: [{ text }], citeText: slot ? runsText(cite(slot, language)) : '' };
+		return { runs: withCite(text, slot, language), question, rows: slot ? EVENT_CITATIONS[slot] : [], bare: italicRuns(text), citeText: slot ? runsText(cite(slot, language)) : '' };
 	};
 
 	// Item 4, the whoop note: one note for every ringed place.
@@ -205,10 +212,8 @@ export function eventPage(i: EventPageInputs): EventPage {
 		share.push(line('insights.event.mezzo.share', 'mezzo.fact', null, { share: percentText(m.share, language), low: P(m.zone.lowPitch), high: P(m.zone.highPitch) }));
 		share.push(line('insights.event.mezzo.question', 'mezzo.question', null, {}, true));
 		if (m.zone.moved) {
-			// `*…*` marks a term of art in italics (the French *primo passaggio*); event runs carry it as a title run, which
-			// sets in italics, since `prose` does not read the markers.
 			const moved = fill(T('insights.event.mezzo.moved'), { low: P(MEZZO_ZONE_PITCHES.low), high: P(MEZZO_ZONE_PITCHES.high) });
-			share.push({ runs: moved.split(/\*([^*]+)\*/).map((text, k) => (k % 2 ? { text, title: true } : { text })).filter((r) => r.text), rows: [] });
+			share.push({ runs: italicRuns(moved), rows: [] });
 		}
 	}
 	const mezzoVowels = [...new Set(byItem('mezzoPlace').map((p) => p.vowels[0]))];
@@ -247,7 +252,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 		// One leap over a barline is still one leap, so the labels are counted, not the bars.
 		const leadText = fill(T(bars.labels.length > 1 ? 'insights.event.leap.lead.many' : 'insights.event.leap.lead.one'), { bars: joinList(bars.labels, language) });
 		note('leap', alone, [
-			{ runs: withCite(leadText, 'leap.fact', language), rows: EVENT_CITATIONS['leap.fact'], bare: [{ text: leadText }], citeText: runsText(cite('leap.fact', language)) },
+			{ runs: withCite(leadText, 'leap.fact', language), rows: EVENT_CITATIONS['leap.fact'], bare: italicRuns(leadText), citeText: runsText(cite('leap.fact', language)) },
 			line('insights.event.leap.question', 'leap.question', null, {}, true),
 		]);
 	}
@@ -265,6 +270,31 @@ export function eventPage(i: EventPageInputs): EventPage {
 		placesPrinted += n.places;
 	}
 
+	// THE CLUSTER NOTE: one for the song, at its first cluster, each distinct cluster named once with its bars. It asks no question and names no note to mark, so neither closing line counts it (DESK DEFAULT).
+	if (i.clusters?.length) {
+		const named = new Map<string, { c: Cluster; bars: string[] }>();
+		for (const c of i.clusters) {
+			const words = c.words.join(' ');
+			const seen = named.get(`${c.ipa} ${words.toLowerCase()}`);
+			const bar = i.barOf(c.measureIndex);
+			if (!seen) named.set(`${c.ipa} ${words.toLowerCase()}`, { c, bars: [bar] });
+			else if (!seen.bars.includes(bar)) seen.bars.push(bar);
+		}
+		const clusterBars = [...new Set([...named.values()].flatMap((n) => n.bars))];
+		const places = [...named.values()].map(({ c, bars }) =>
+			fill(T(bars.length > 1 ? 'insights.event.cluster.place.many' : 'insights.event.cluster.place.one'), { ipa: c.ipa, words: c.words.join(' '), bars: joinList(bars, language) }),
+		);
+		const sentences = [line('insights.event.cluster.lead', null, null, { places: joinList(places, language) }), line('insights.event.cluster.fact', 'cluster.fact', null)];
+		notes.push({
+			item: 'cluster',
+			order: i.clusters[0].order,
+			paragraphs: [space(sentences.map((s) => s.runs))],
+			...(i.clusters.some((c) => c.soft) ? { softCluster: true as const } : {}),
+			rows: sentences.flatMap((s) => [...s.rows]),
+			bars: { labels: clusterBars, many: clusterBars.length > 1 },
+		});
+	}
+
 	notes.sort((a, b) => a.order - b.order);
 	if (notes.length > 0) {
 		const close: Run[][] = [];
@@ -279,7 +309,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 		const ids = new Set(ringedPlaces.flatMap((p) => p.heads.map((h) => h.f.note.eventId)));
 		ringed = { ids, ...(ids.size === 1 ? { one: { vowel: ringedPlaces[0].vowels[0], bar: barsOf(ringedPlaces, i).labels[0] } } : {}) };
 	}
-	const budgetSlots = notes.filter((n) => n.item !== 'whoop' && !(n.item in VOICE_LINE_TOPIC)).length;
+	const budgetSlots = notes.filter((n) => n.item !== 'whoop' && n.item !== 'cluster' && !(n.item in VOICE_LINE_TOPIC)).length;
 	return { notes, joins, hidden, budgetSlots, ...(ringed ? { ringed } : {}) };
 }
 

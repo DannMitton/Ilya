@@ -17,6 +17,7 @@
 	import { richParts, textParts } from '$lib/insights/text-parts';
 	import type { Block } from '$lib/insights/singer-blocks';
 	import type { InsightsLinks } from '$lib/insights/links';
+	import { linkParts } from '$lib/blank-state';
 	import PitchSeconds from '$lib/insights/PitchSeconds.svelte';
 	import OctaveLine from '$lib/components/OctaveLine.svelte';
 	import ReportLink from '$lib/components/ReportLink.svelte';
@@ -70,7 +71,7 @@
 
 <!-- A run with `jump` is "bar 11", a link to the observation it names (`observation-jump.ts`). A span with the link role, not an
      <a href>: no URL can name the entry (the pane draws it more than once), and print must gain no link. It prints as plain text. -->
-{#snippet runs(list: Run[])}{#each list as r, j (j)}{#if r.jump}<span class="jump-link" role="link" tabindex="0" onclick={(e) => jumpToObservation(e.currentTarget, r.jump!)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToObservation(e.currentTarget, r.jump!); } }}>{@render prose(r.text)}</span>{:else if r.title}<em>{r.text}</em>{:else if r.sub}<sub>{r.text}</sub>{:else}{@render prose(r.text)}{/if}{/each}{/snippet}
+{#snippet runs(list: Run[])}{#each list as r, j (j)}{#if r.jump}<span class="jump-link" role="link" tabindex="0" onclick={(e) => jumpToObservation(e.currentTarget, r.jump!)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToObservation(e.currentTarget, r.jump!); } }}>{@render prose(r.text)}</span>{:else if r.learn}<a class="learn-link" href="#{r.learn}" onclick={(e) => { if (links?.learn) { e.preventDefault(); links.learn(r.learn!); } }}>{@render prose(r.text)}</a>{:else if r.title}<em>{r.text}</em>{:else if r.sub}<sub>{r.text}</sub>{:else}{@render prose(r.text)}{/if}{/each}{/snippet}
 
 {#snippet keyLine(l: { text: string; stop?: KeyChoice })}<p class="forward">{@render rich(l.text)}{#if l.stop && ontry}{' '}<button type="button" class="try-key" onclick={() => ontry?.(l.stop!)}>{T('insights.tryKey')}</button>{/if}</p>{/snippet}
 
@@ -105,7 +106,7 @@
 		{#if block.offer}
 			<p class="verdict">{T('insights.offer.before')}{' '}<button type="button" class="offer-link" onclick={() => onaddrange?.()}>{T('insights.offer.link')}</button>{T('insights.offer.after')}{' '}<button type="button" class="offer-decline" onclick={() => ondecline?.()}>{T('insights.offer.decline')}</button></p>
 		{/if}
-		{#if block.paragraph}<p class="verdict">{@render rich(block.paragraph)}</p>{/if}
+		{#if block.paragraph}<p class="verdict">{@render rich(block.paragraph)}</p>{/if}{#if block.load}<p class="verdict">{@render rich(block.load)}</p>{/if}
 		{#if block.forward}
 			{#each block.forward.lines as l (l.text)}{@render keyLine(l)}{/each}
 			{#if block.forward.note}<p class="verdict">{@render rich(block.forward.note)}</p>{/if}
@@ -143,6 +144,9 @@
 	{:else if block.kind === 'note'}
 		{@render heading(block.heading)}
 		<p class="remainder">{block.text}</p>
+	{:else if block.kind === 'ask'}
+		{@render heading(block.heading)}
+		<p class="prose ask">{#each linkParts(block.text, language, links?.passaggi ? ['voice'] : []) as p, j (j)}{#if p.kind === 'link'}<button type="button" class="offer-link" data-link={p.to} onclick={() => links?.passaggi?.()}>{p.text}</button>{:else}{@render rich(p.text)}{/if}{/each}</p>
 	{:else if block.kind === 'cycles'}
 		{@render heading(block.heading)}
 		<p class="prose">{block.sentence}</p>
@@ -587,17 +591,20 @@
 		flex-wrap: wrap;
 		gap: 0.25rem 1rem;
 	}
+	.ask .offer-link,
 	.notes-links .offer-link {
 		font: inherit;
 		cursor: pointer;
 	}
 	/* "bar 11", the pointer's link. No padding or border, so the measured lines and the pages are the same. */
-	.jump-link {
+	.jump-link,
+	.learn-link {
 		color: var(--rose-ink);
 		text-decoration: underline;
 		cursor: pointer;
 	}
-	.jump-link:focus-visible {
+	.jump-link:focus-visible,
+	.learn-link:focus-visible {
 		outline: 2px solid var(--rose-ink);
 		outline-offset: 2px;
 		border-radius: 6px;
@@ -695,7 +702,8 @@
 		}
 
 		.offer-link,
-		.jump-link {
+		.jump-link,
+		.learn-link {
 			text-decoration: none;
 			color: inherit;
 		}

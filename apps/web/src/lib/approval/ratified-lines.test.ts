@@ -443,6 +443,19 @@ describe('row 166: the six ratified placeholder strings', () => {
 		expect(t('insights.method.untyped', 'en')).toBe('Method: computed from your calibration of {date} and the score as sung, including repeats.');
 		expect(t('insights.method.typed', 'fr')).toContain('reprises comprises.');
 	});
+	it('INSIGHTS: the consonant note, its pointer and the vowel pointer to LEARN, and the ask for the passaggi', () => {
+		// RULED by Dann 2026-12-28 07:21 UTC (the note and both pointers) and 07:22 UTC (the ask).
+		expect(t('insights.event.cluster.lead', 'en')).toBe('Four or more consonants sound in a row here: {places}.');
+		expect(t('insights.event.cluster.lead', 'fr')).toBe('Quatre consonnes ou plus se suivent ici\u00a0: {places}.');
+		expect(t('insights.event.cluster.fact', 'en')).toBe('Grayson advises singing such clusters quickly and lightly, as close to the next vowel as possible, as the legato line continues.');
+		expect(t('insights.event.cluster.fact', 'fr')).toBe('Grayson conseille de chanter ces groupes avec rapidité et légèreté, le plus près possible de la voyelle suivante, tout en maintenant la ligne *legato*.');
+		expect(t('insights.learn.cluster', 'en')).toBe('For more on soft consonants in clusters, see “{heading}” in LEARN.');
+		expect(t('insights.learn.cluster', 'fr')).toBe('Pour en savoir plus sur les consonnes molles dans les groupes, voyez «\u00a0{heading}\u00a0» dans les LEÇONS.');
+		expect(t('insights.learn.vowel', 'en')).toBe('For more on {vowels}, see “{heading}” in LEARN.');
+		expect(t('insights.learn.vowel', 'fr')).toBe('Pour en savoir plus sur {vowels}, voyez «\u00a0{heading}\u00a0» dans les LEÇONS.');
+		expect(t('insights.r2.needPassaggi', 'en')).toBe('To see which notes sit near your passaggi, please add both in VOICE. If you don’t know them yet, your teacher can help you find them.');
+		expect(t('insights.r2.needPassaggi', 'fr')).toBe('Pour voir quelles notes se situent près de vos *passaggi*, veuillez les indiquer tous les deux dans VOIX. Si vous ne les connaissez pas encore, votre professeure ou professeur peut vous aider à les trouver.');
+	});
 	it('the broad note for a placeholder voice', () => {
 		// RATIFIED by Dann 2026-11-19 12:01 (QUEUE row 167): the closing sentence no longer says "for your voice type".
 		expect(t('analysis.broad.body.generic', 'en')).toBe('Broad analysis: to see {items} on this score, describe your range, comfortable working zone, and passaggi in VOICE. The forecast uses research-based values for the voice type you chose until you sample your seven core vowels in vocal fry, also in VOICE.');

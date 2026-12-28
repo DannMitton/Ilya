@@ -66,14 +66,14 @@
 	import type { PhonationSection } from '$lib/insights/phonation-section';
 	import { cycleDoseSplit } from '$lib/insights/singing-measures';
 	import { firstOutsideRange, longestAboveSecondo, vowelTurns } from '$lib/insights/singer-page';
-	import { suggestKeys } from '$lib/insights/key-suggest';
+	import { suggestKeys } from '$lib/insights/key-suggest'; import { primoLoad } from './primo-load';
 	import { keyWords, type KeyWords } from '$lib/insights/key-lines';
 	import { phonationHeadline } from '$lib/insights/phonation-headline';
 	import { withSingerTempo } from '$lib/tempo/singer-tempo';
 	import type { OctaveReading, TempoChoice } from '$lib/library/types';
 	import { singersReading } from '$lib/score/clef-choice';
 	import { noScoreBlocks, notesBlock, singerBlocks, type PlacedBlock } from '$lib/insights/singer-blocks';
-	import type { InsightsLinks } from '$lib/insights/links'; import { partFocus } from './part-focus'; // a cut block's clipped copies take no Tab stop (lane 148)
+	import type { InsightsLinks } from '$lib/insights/links'; import { partFocus } from './part-focus'; import { sungLine } from '$lib/analysis/sung-line'; // a cut block's clipped copies take no Tab stop (lane 148)
 	import { breakOffsets, lineBoxes } from '$lib/insights/line-breaks';
 	import { chargeRiders, ridingSegment } from '$lib/insights/insights-geometry';
 	import { paginate, type Segment } from '$lib/insights/paginate';
@@ -209,7 +209,7 @@
 	/* The comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
 	const commentRun = $derived(
 		commentNotes && model
-			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, time: model.time, language, barOf: barName, placeholders, syllableOf: sung?.syllableOf, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
+			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, time: model.time, language, barOf: barName, placeholders, syllableOf: sung?.syllableOf, generic: adapted.generic, syllables: sung ? sungLine(sung, pairings, drawnUnderlay) : [], keep: (c) => !c.treble && speaks(c) })
 			: null,
 	);
 	const commentSelection = $derived(commentRun?.selection ?? null);
@@ -312,7 +312,7 @@
 				noneFlagged,
 				transposed: !!keyRuler?.header(language),
 				held: longestAboveSecondo(facts, analysisScore, barName),
-				outside: firstOutsideRange(analysisScore, adapted.snapshot, vowelResolver ?? undefined, barName),
+				outside: firstOutsideRange(analysisScore, adapted.snapshot, vowelResolver ?? undefined, barName), load: primoLoad(analysisScore, model, adapted.snapshot, voiceType?.voiceType, verses),
 				keys,
 				comments: renderedComments.shown,
 				more: renderedComments.more, folded: renderedComments.folded,
@@ -354,7 +354,7 @@
 	let closedHeights = $state<number[]>([]);
 	/* QUEUE row 79, rule 2: where each prose block may break between lines. Figures, the conclusion with its
 	   controls, and the cycles bar never break. */
-	const BREAKS = new Set(['comment', 'event', 'prose', 'endnote', 'note', 'notes', 'more', 'keyreveal']);
+	const BREAKS = new Set(['comment', 'event', 'prose', 'endnote', 'note', 'ask', 'notes', 'more', 'keyreveal']);
 	let breakTops = $state<number[][]>([]);
 	let fontsReady = $state(0);
 	$effect(() => {
@@ -437,7 +437,7 @@
 		// A closed disclosure rides with the part of the block before it that ends that block, and the page it lands on pays for it (`insights-geometry.ts`).
 		const riders = blocks.flatMap((b, k) => (b.screenOnly && !openOf(k) ? [{ block: k, charge: (closedHeights[k] ?? 0) + (b.group === 'free' ? GEOMETRY.gap : GEOMETRY.inner) }] : []));
 		const pagesOut = chargeRiders(run, riders, heights);
-		for (const r of riders) ridingSegment(pagesOut, r.block, heights)?.segment.blocks.push(r.block);
+		for (const r of riders) { const on = ridingSegment(pagesOut, r.block, heights)?.segment.blocks; on?.splice(on.indexOf(r.block - 1) + 1, 0, r.block); }
 		return pagesOut;
 	});
 	const totalPages = $derived(pages.length);

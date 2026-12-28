@@ -1407,7 +1407,7 @@
 					record: () => doors.voice('record'),
 					recordKey: recordDoorKey(usableReadingCount(voice.formants)),
 					input: doors.input,
-					voice: doors.voiceBand,
+					voice: doors.voiceBand, passaggi: () => doors.station('describe', 'passaggi'), learn: (id) => { goToTab('learn'); handleHeadingNavigate(id); },
 				}}
 				{keyRuler}
 				octaveReading={doc.octaveReading}
