@@ -489,4 +489,13 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['горючее', { en: 'bitter, burning', fr: 'amer, brûlant', all: 1 }],
   ['горючий', { en: 'bitter, burning', fr: 'amer, brûlant', all: 1 }],
   ['усопнуть', { en: 'deceased', fr: 'défunt', all: 1 }],
+  // The source's own meaning, where the 20-character cut fell inside a quotation before it: 'Action by verb "to please", pleasing'.
+  ['угождение', { en: 'pleasing', fr: 'complaisance' }],
+  ['будь здоров', { en: 'bless you', fr: 'à tes souhaits' }],
+  ['будьте здоровы', { en: 'bless you', fr: 'à vos souhaits' }],
+  ['нэп', { en: 'NEP', fr: 'NEP' }],
+  // The English was only a note in brackets, or a word before one: "[икру́]", "[прожечь]", "in [according to] your opinion".
+  ['вымётывать', { en: 'to spawn', fr: 'frayer', t: 1 }],
+  ['пропалить', { en: 'to burn through', fr: 'trouer en brûlant', t: 1 }],
+  ['по-твоему', { en: 'in your opinion', fr: 'à ton avis', t: 1 }],
 ]);

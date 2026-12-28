@@ -48,11 +48,23 @@ function split(gloss: string): string[] {
 	return (depth === 0 ? parts : gloss.split(';')).map((part) => part.trim()).filter(Boolean);
 }
 
-/** The source leaves spaces and a bracket behind where it lost a link: "flame , fire", "to be fond of )". */
-const tidy = (text: string) => ((text.match(/\(/g) ?? []).length < (text.match(/\)/g) ?? []).length ? text.replace(/\s+\)$/, '') : text).replace(/\s+([,)])/g, '$1');
+const count = (text: string, mark: RegExp) => (text.match(mark) ?? []).length;
+
+/**
+ * What the source left where it lost a link or was cut short: "flame , fire", "to be fond of )", "to ford [with",
+ * « [[minou », "negative /". A bracket without its partner goes, with the note it opened.
+ */
+function tidy(text: string): string {
+	let whole = text.replace(/\[\[|\]\]/g, '');
+	if (count(whole, /\[/g) > count(whole, /\]/g)) whole = whole.replace(/\s*\[[^\]]*$/, '');
+	if (count(whole, /\]/g) > count(whole, /\[/g)) whole = whole.replace(/\]$/, '');
+	if (count(whole, /\(/g) > count(whole, /\)/g)) whole = whole.replace(/\s*\([^)]*(?:…|\.{3})$/, '');
+	if (count(whole, /\)/g) > count(whole, /\(/g)) whole = whole.replace(/\s+\)$/, '');
+	return whole.replace(/\s+([,)])/g, '$1').replace(/\s+[/=+]$/, '').trim();
+}
 
 /** A note on how the word is used, not a word to print: "Used before a full sentence…", « Préposition introduisant… ». */
-const USAGE = /^(?:used (?:to|in|as|before|with|for|after|when)|optionally used|idiomatic|usually simply|expresses|indicates|denotes|to denote|an? \w+ particle|exprime |marque |indique |préposition |utilisations|mots utilisés|particule |forme passive)/i;
+const USAGE = /^(?:used (?:to|in|as|before|with|for|after|when)|optionally used|idiomatic|usually simply|expresses|indicates|denotes|usually means|original meaning|action by verb|to denote|an? \w+ particle|exprime |marque |indique |signifie |littéralement|équivalant à|ellipse de|abréviation de|itératif du |préposition |utilisations|mots utilisés|particule |forme passive)/i;
 
 /** French capitals as the short glosses have them (the ruled `fixFrenchCaps`, scripts/tier2-transform.mjs): « Lune » prints « lune ». */
 function pageCase(text: string, lang: GlossLanguage, pos: string | undefined): string {
@@ -65,9 +77,9 @@ function printOf(part: string, lang: GlossLanguage, pos: string | undefined): st
 	// The meaning alone: without a leading "[with dative]" or "in the plural:", and without the usage note after it (« Si. Note d’usage : … »).
 	const bare = tidy(part).replace(/^\[[^\]]*\]\s*/, '').replace(/^in the (?:plural|negative): /i, '').replace(/(?<=\p{L}{2})\. \p{Lu}.*$/u, '').replace(/ : (?:marque|indique|exprime) .*$/i, '');
 	if (!bare || isGrammatical(bare) || namesALetter(bare) || USAGE.test(bare)) return undefined;
-	if ((bare.match(/\(/g) ?? []).length !== (bare.match(/\)/g) ?? []).length) return undefined;
+	if (count(bare, /\(/g) !== count(bare, /\)/g)) return undefined;
 	const print = pageCase(truncateGloss(extractCleanGloss(bare), 5), lang, pos);
-	return print && !/[а-яё]/i.test(print) ? print : undefined;
+	return print && !/[а-яё\\]/i.test(print) ? print : undefined;
 }
 
 /** Equal but for capitals and the shape of the apostrophe: "God’s" on the page, "God's" in the dictionary. */
@@ -93,7 +105,7 @@ export function cardReading(word: CardWord, entry: DictionaryEntry, lang: GlossL
 
 	const parts: CardPart[] = [];
 	let label = '';
-	for (const text of split(resolved.text).map(tidy)) {
+	for (const text of split(resolved.text).map(tidy).filter(Boolean)) {
 		const print = same(text, page.text) ? page.text : printOf(text, lang, entry.p);
 		if (print === undefined) {
 			// "[with accusative]" stands before each meaning it governs; it is said once.
