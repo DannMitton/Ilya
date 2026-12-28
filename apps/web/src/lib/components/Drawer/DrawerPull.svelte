@@ -55,7 +55,7 @@
 	}
 
 	/* The phone's layout; `layout.ts` owns the width. */
-	@media (max-width: 1399px) {
+	@media (max-width: 1023px) {
 		.drawer-pull {
 			display: flex;
 		}

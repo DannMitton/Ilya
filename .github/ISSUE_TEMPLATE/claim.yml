@@ -37,4 +37,4 @@ body:
     id: version
     attributes:
       label: Version and build
-      description: GUIDE names both, for example "2026b, build abc1234".
+      description: GUIDE names both, for example "2027a, build abc1234".

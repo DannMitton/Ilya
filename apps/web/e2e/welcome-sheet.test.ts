@@ -71,7 +71,7 @@ test.describe('a first visit', () => {
 		await visit(page);
 		await page.getByRole('button', { name: 'Begin' }).click();
 		await expect(dialog(page)).toHaveCount(0);
-		// The first focusable control of the header (in document order): the language pill.
+		// The language pill, not the CONTROLS button before it: a second Enter there would hide CONTROLS.
 		await expect
 			.poll(() => page.evaluate(() => {
 				const a = document.activeElement;

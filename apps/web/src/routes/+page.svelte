@@ -27,6 +27,7 @@
 	} from '$lib/components/Drawer/bandState';
 	import { DrawerDoors } from '$lib/components/Drawer/drawer-doors.svelte';
 	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width';
+	import { DeskControls } from '$lib/components/Drawer/desk-controls.svelte';
 	import Drawer from '$lib/components/Drawer/Drawer.svelte';
 	import InspectorPanel from '$lib/components/Drawer/InspectorPanel.svelte';
 	import IntakePanel from '$lib/components/Drawer/IntakePanel.svelte';
@@ -303,8 +304,8 @@
 	const onMelody = $derived(destination === 'studio' && studioDocument === 'markup');
 
 	/**
-	 * The phone's layout: the drawer covers the paper and rises from the bottom, one band open at a time. It is a matter of room, so a small laptop
-	 * has it too (`layout.ts`).
+	 * The phone's layout: the drawer covers the paper and rises from the bottom, one band open at a time. It is a matter of room, so a narrow
+	 * window has it too (`layout.ts`).
 	 */
 	let phoneLayout = $state(false);
 	/** A phone in the hand, whichever way it is held: its shorter side is under 768. The Loupe and the file picker ask this. */
@@ -314,15 +315,21 @@
 
 	/** In the phone's layout, whether the drawer is up. It is never stored: the paper is what a singer meets (Dann 2026-08-18). */
 	let drawerRaised = $state(false);
+	/** On the desk, how wide CONTROLS stands beside the page, and whether the singer has hidden it. */
+	const deskControls = new DeskControls();
+	const controlsHidden = $derived(!phoneLayout && deskControls.hidden);
+	/** Whatever opens something in CONTROLS brings CONTROLS back first, on both layouts. */
+	function raiseControls() {
+		if (phoneLayout) drawerRaised = true;
+		else deskControls.show();
+	}
 	const sections = new SectionSet({
 		open: FIRST_RUN_STATIONS,
 		storageKey: OPEN_STATIONS_KEY,
 		unpersisted: UNPERSISTED_STATIONS,
 	});
 	const doors = new DrawerDoors({
-		raise: () => {
-			if (phoneLayout) drawerRaised = true;
-		},
+		raise: raiseControls,
 		reveal: (id) => sections.reveal(id),
 	});
 
@@ -660,7 +667,11 @@
 	);
 
 	/** The drawer widens for a long word, wherever in the three studio tabs the singer is, and not for the reading tabs, which show no word. */
-	const drawerWidth = $derived(destination === 'studio' && chosen.word ? calculateDrawerWidth(chosen.word, innerWidth.current) : DRAWER_WIDTH);
+	const drawerWidth = $derived(
+		deskControls.width(destination === 'studio' && chosen.word ? calculateDrawerWidth(chosen.word, innerWidth.current) : DRAWER_WIDTH),
+	);
+	/** Whether the page is scaled to its room. */
+	const fitPage = $derived(phoneLayout || deskControls.fits(drawerWidth));
 
 	/* Each closed band of the drawer says what it holds (Dann 2026-09-10). `bandState.ts` words them. */
 	const hasResults = $derived(shown.lines.length > 0);
@@ -690,7 +701,7 @@
 
 	function handleWordClick(word: WordStackData) {
 		chosen.word = word;
-		if (phoneLayout) drawerRaised = true;
+		raiseControls();
 		sections.reveal(BAND_IDS.analysis);
 		doors.scrollTo('');
 	}
@@ -823,7 +834,7 @@
 	);
 	$effect(() => storage.readWhenFull());
 	$effect(() => storage.forgetWhenSaved());
-	$effect(() => storage.markSeen(sections.has(BAND_IDS.repertoire) && (!phoneLayout || drawerRaised)));
+	$effect(() => storage.markSeen(sections.has(BAND_IDS.repertoire) && (phoneLayout ? drawerRaised : !deskControls.hidden)));
 
 	const shelf: SongShelf = new SongShelf(library, !!opened?.libraryClosed, questions, {
 		doc: () => doc,
@@ -839,7 +850,10 @@
 		},
 		shown: () => transcriber.join('boot'),
 		foldList: () => sections.fold(BAND_IDS.repertoire),
-		revealList: () => sections.reveal(BAND_IDS.repertoire),
+		revealList: () => {
+			deskControls.show(); // the list's row says why a song cannot be read
+			sections.reveal(BAND_IDS.repertoire);
+		},
 		revealInput: () => sections.reveal(BAND_IDS.input),
 		export: (id) => void exchange.export([id]),
 		forget: forgetArrivals,
@@ -1012,9 +1026,10 @@
 		void shelf.refresh();
 
 		function measureWindow() {
+			deskControls.viewWidth = window.innerWidth;
 			phoneLayout = !isDeskLayout(window.innerWidth);
 			sections.exclusive = phoneLayout;
-			isPhone = Math.min(window.innerWidth, window.innerHeight) < 768;
+			isPhone = phoneLayout && Math.min(window.innerWidth, window.innerHeight) < 768; // a short laptop window is not a phone
 			phonePortrait = window.innerHeight >= window.innerWidth;
 		}
 		measureWindow(); // before the open bands come back: the phone's layout keeps one of them
@@ -1022,6 +1037,7 @@
 			language = firstLanguage(localStorage.getItem(LANGUAGE_KEY), navigator.languages);
 			firstSuccess = pastFirstSuccess(localStorage.getItem(FIRST_SUCCESS_KEY), opened?.pointer.songCount ?? 0);
 			readingView.restore(localStorage);
+			deskControls.restore(localStorage);
 			restoreIpaPrefs();
 			({ destination, studioDocument } = restoreSurface(localStorage.getItem(ACTIVE_TAB_KEY)));
 			sections.restore(localStorage.getItem(OPEN_STATIONS_KEY), phoneLayout);
@@ -1061,7 +1077,7 @@
 />
 
 <div class="screen-only">
-	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} covered={phoneLayout && drawerRaised} />
+	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} covered={phoneLayout && drawerRaised} controlsShown={phoneLayout ? undefined : !controlsHidden} ontogglecontrols={() => deskControls.toggle(localStorage)} />
 	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} />
 	<!-- A phone gets no filter: iOS does not know `.ilya` and would grey out every file of the singer's. -->
 	<input
@@ -1094,9 +1110,10 @@
 {/snippet}
 
 <!-- The desk is painted once, under the drawer and the paper. -->
-<div class="app-content tab-{activeTab} {viewBreathClass}">
+<div class="app-content tab-{activeTab} {viewBreathClass}" class:controls-hidden={controlsHidden}>
 	<Drawer
 		width={drawerWidth}
+		hidden={controlsHidden}
 		raised={drawerRaised}
 		{phoneLayout}
 		{language}
@@ -1316,7 +1333,7 @@
 					{language}
 					metadata={doc.metadata}
 					pageSize={paperSize.current}
-					{phoneLayout}
+					phoneLayout={fitPage}
 					{showStressDiacritics}
 					spotReconstitution={spotInverts}
 					glossOverrides={shownGlosses}
@@ -1360,7 +1377,7 @@
 			{/if}
 		{:else if destination === 'studio' && studioDocument === 'insights'}
 			<InsightsPane
-				{phoneLayout}
+				phoneLayout={fitPage}
 				pageSize={paperSize.current}
 				formants={voice.formants}
 				characteristics={voice.characteristics}
@@ -1403,7 +1420,7 @@
 				}}
 			/>
 			<MelodyPane
-				{phoneLayout}
+				phoneLayout={fitPage}
 				pageSize={paperSize.current}
 				transcribedLines={transcriber.lines}
 				pairings={placements.shown}
@@ -1511,7 +1528,7 @@
 		onpick={(id) => setCursor({ kind: 'entry', id })}
 		positions={held.positions}
 		onpickgap={handleLoupePickGap}
-		dockInset={isPhone || phoneLayout ? 0 : drawerWidth}
+		dockInset={phoneLayout || controlsHidden ? 0 : drawerWidth}
 		{isPhone}
 		slots={placements.verseSlots}
 		pairings={placements.versePairings}
@@ -1603,6 +1620,13 @@
 		--desk-pad-top: 2rem;
 	}
 
+	/* `DESK_PADDING_NARROW` in `layout.ts`. */
+	@media (min-width: 1024px) and (max-width: 1399px) {
+		.main-content {
+			padding-inline: 24px;
+		}
+	}
+
 	/* Print stands on the desk under the sheet, flush with its left edge (Dann 2026-08-21), in the dress of the tabs over the sheet. */
 	.sheet-print {
 		align-self: center;
@@ -1646,7 +1670,7 @@
 		}
 	}
 
-	@media (max-width: 1399px) {
+	@media (max-width: 1023px) {
 		.sheet-print {
 			padding-top: var(--portrait-gutter);
 		}
@@ -1808,8 +1832,8 @@
 			left: auto !important;
 		}
 	}
-	/* The phone's layout: `layout.ts` holds the sum behind 1400, since CSS cannot name a breakpoint. */
-	@media (max-width: 1399px) {
+	/* The phone's layout: `layout.ts` owns the width, since CSS cannot name a breakpoint. */
+	@media (max-width: 1023px) {
 		.app-content {
 			position: relative;
 			height: 100vh;
