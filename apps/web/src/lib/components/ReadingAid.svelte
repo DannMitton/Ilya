@@ -194,8 +194,14 @@
 	   sets it per page from its own row arithmetic; the aid has no rows to
 	   budget, so it sets a reading gap once. */
 	.aid-line {
-		--row-gap: var(--space-12); /* within a wrapped line; the next line stands 16 off */
-		margin-bottom: var(--space-16);
+		--row-gap: var(--space-8); /* a wrapped line stays with its ending; the next line stands 24 off */
+		margin-bottom: var(--space-24);
+	}
+
+	/* A VERIFY box and a mark over a word both reach outside their word, and at 8 px they met the row over them. */
+	.aid-line:has(:global(.is-inferred)),
+	.aid-line:has(:global(.icon-area)) {
+		--row-gap: var(--space-16);
 	}
 
 	.aid-rule {
