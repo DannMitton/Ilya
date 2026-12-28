@@ -97,13 +97,13 @@ describe('a carried word of the permitted shape comes back from the pipeline, on
 		});
 	}
 
-	it('THE FAILURE THE TEST GUARDS (measured): a token the pipeline splits into three words makes `align` return null, and the whole song seats nothing', async () => {
+	it('THE FAILURE THE TEST GUARDS (measured): a token the pipeline splits into more than four words makes `align` return null, and the whole song seats nothing; three words seat, and still do not travel', async () => {
 		const score = await parse();
 		const base = seatScoreWords(score, {}, poemLines(score));
 		expect(base.seated).toBeGreaterThan(0);
-		for (const word of ['мир дом ночь', 'м и р']) {
+		for (const [word, seated] of [['мир дом ночь', base.seated], ['м и р', base.seated], ['мир дом ночь лес сад', 0]] as const) {
 			const carried = withWords(score, [word, 5]);
-			expect(seatScoreWords(carried, {}, poemLines(carried)).seated).toBe(0);
+			expect(seatScoreWords(carried, {}, poemLines(carried)).seated).toBe(seated);
 			expect(isCarriable(word)).toBe(false);
 		}
 	});

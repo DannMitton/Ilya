@@ -76,6 +76,15 @@ describe('seatAgain', () => {
 		expect(await again({ text: fixed, pairings }, before)).toBeNull();
 	});
 
+	it('does so where a syllable was stored in the old spelling that Ilya now reads as the modern one', async () => {
+		const { before, text, pairings } = await saved();
+		const old = Object.fromEntries(
+			Object.entries(pairings).map(([id, p]) => [id, p.kind === 'syllable' && p.cyrillic === 'све' ? { ...p, cyrillic: 'свѣ', origin: { ...p.origin, word: 'свѣ' } } : p]),
+		) as PairingMap;
+		expect(old).not.toEqual(pairings);
+		expect(await again({ text, pairings: old }, before)).not.toBeNull();
+	});
+
 	it('leaves a song alone where the singer moved, removed, or added one placement', async () => {
 		const { before, text, pairings } = await saved();
 		const ids = Object.keys(pairings);
