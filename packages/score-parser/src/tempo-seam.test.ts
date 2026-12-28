@@ -107,6 +107,18 @@ describe('the precedence, and each layer shown beating the one below it', () => 
 	});
 });
 
+describe('a heading and a metronome number in different bars', () => {
+	const later = (measureIndex: number) => [{ measureIndex, rhythmicPosition: { fraction: { numerator: 0, denominator: 1 } }, bpm: 112, beatUnit: 'quarter' as const, beatUnitDots: 0 }];
+
+	it('takes the heading that comes first, and the number where it stands beside the heading', () => {
+		const words = [{ measureIndex: 0, text: 'Andante' }];
+		expect(resolveTempo(scoreOf({ words, markings: later(40) }))).toMatchObject({ provenance: 'inferred', printedText: 'Andante' });
+		expect(resolveTempo(scoreOf({ words, markings: later(0) }))).toMatchObject({ provenance: 'encoded', bpm: 112 });
+		// « dolce » is no heading, and neither is « rit. ».
+		expect(resolveTempo(scoreOf({ words: [{ measureIndex: 0, text: 'dolce' }, { measureIndex: 1, text: 'rit.' }], markings: later(40) })).provenance).toBe('encoded');
+	});
+});
+
 describe('gradual cues are counted, never fed to the tier resolver', () => {
 	it('classifies the families', () => {
 		expect(classifyGradualCue('poco rall.')).toBe('slower');

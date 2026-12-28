@@ -38,8 +38,8 @@
 	const r = $derived(tempoUi.current);
 	const source = $derived(r ? tempoSource(r) : null);
 	const figure = $derived(r ? tempoFigure(r) : '');
-	/* A printed WORD is what the score prints, so the row leads with it, and its band follows in brackets as Ilya's reading of it. */
-	const word = $derived(r?.provenance === 'inferred' ? (r.printedText ?? r.term ?? '') : '');
+	/* A printed WORD is what the score prints, so the row leads with it, and its band follows in brackets as Ilya's reading of it, or the number printed beside it. */
+	const word = $derived(r?.provenance === 'inferred' ? (r.printedText ?? r.term ?? '') : r?.provenance === 'encoded' && !/\d/.test(r.printedText ?? '') ? (r.printedText ?? '') : '');
 	const label = $derived.by(() => {
 		if (!r) return '';
 		const mark = `${beatName(r.beatUnit, r.beatUnitDots, language)} = ${figure}`;

@@ -52,6 +52,7 @@ export type { AnalyzedEvent, AnalyzedScore, IntakeAnswers, IntakePoint, IntakeTo
 export { MnxScoreParser } from './mnx-parser';
 export { MusicXmlScoreParser } from './musicxml-parser';
 export { analyzeScore, CROSSING_TOLERANCE_CENTS, type VowelResolver, type AnalyzeOptions } from './overlay-engine';
+export { NUMBER_UNREAD } from './musicxml-directions';
 export { isLongSustain, soundedNotes } from './sustain';
 export { barNumberOf } from './bar-number';
 export { sungVerseNumbers, sungVersesByBar, verseEntryOf, verseView, verseGapBars } from './verses';

@@ -71,6 +71,13 @@ export function directionHasPrintedJumpMark(direction: XmlEl): boolean {
 	return false;
 }
 
+/** What a scan's reader writes into an `<other-direction>` beside a heading whose metronome mark it could not read plainly. */
+export const NUMBER_UNREAD = 'metronome mark not read';
+
+export function readsNumberUnread(direction: XmlEl): boolean {
+	return directChildren(direction, 'direction-type').some((dt) => directChildren(dt, 'other-direction').some((o) => textOf(o).trim() === NUMBER_UNREAD));
+}
+
 export function readTempo(direction: XmlEl, measureIndex: number, cursor: Fraction): TempoMarking | undefined {
 	const metronome = firstDesc(direction, 'metronome');
 	const soundEl = firstDesc(direction, 'sound');

@@ -62,7 +62,7 @@ const INK_MOST = 200;
 const ROUND = 101;
 
 /** The page's ink: a pixel darker than the paper about it, so that a shadow across a photograph is paper too. */
-function inkOf(page: GreyPage): Uint8Array {
+export function inkOf(page: GreyPage): Uint8Array {
 	const { width: W, height: H, data } = page;
 	const half = (ROUND - 1) / 2;
 	const out = new Uint8Array(W * H);
@@ -89,7 +89,7 @@ function inkOf(page: GreyPage): Uint8Array {
 }
 
 /** The connected pieces of the ink, touching at a side or a corner: each pixel's piece, and each piece's box. */
-function piecesOf(ink: Uint8Array, W: number, H: number): { labels: Int32Array; boxes: { x: number; y: number; w: number; h: number; ink: number }[] } {
+export function piecesOf(ink: Uint8Array, W: number, H: number): { labels: Int32Array; boxes: { x: number; y: number; w: number; h: number; ink: number }[] } {
 	const labels = new Int32Array(W * H);
 	const parent = [0];
 	const root = (a: number): number => {

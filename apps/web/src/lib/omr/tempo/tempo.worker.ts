@@ -6,9 +6,21 @@ import { firstChannel, type GreyPage } from '../grey-page';
 import type { StaffBoxLike } from '../staff-geometry';
 import { describeError } from '../words/underlay-reader';
 import { BORDER, liftWords, TEMPO_PAGE, type LiftedRow } from './tempo-lift';
+import { NUMBER_SPACE, numberShape, STRIP, type PrintedNote } from './tempo-number';
 import { placesOnPage, type PagePlaces } from './tempo-systems';
 
-export interface TempoRequest {
+/** Where a heading stands, on the small page: its metronome mark is looked for beside it. */
+export interface Heading {
+	x0: number;
+	x1: number;
+	y0: number;
+	y1: number;
+}
+
+/** The figures beside a heading, as pictures of one size and larger, and the note before them; `'unplain'` and null as `numberShape` says. */
+export type NumberPictures = { note: PrintedNote; count: number; looks: Blob[] } | 'unplain' | null;
+
+export interface PageRequest {
 	id: number;
 	image: Blob;
 	musicXml: string;
@@ -24,7 +36,17 @@ export interface RowPicture {
 	grown: number;
 }
 
+export interface NumberRequest {
+	id: number;
+	image: Blob;
+	headings: Heading[];
+	space: number;
+	scale: number;
+}
+export type TempoRequest = PageRequest | NumberRequest;
+
 export type TempoResponse =
+	| { id: number; ok: true; numbers: NumberPictures[] }
 	| { id: number; ok: true; page: Blob; rows: RowPicture[]; places: PagePlaces | null; scale: number; ms: number }
 	| { id: number; ok: false; error: string };
 
@@ -70,9 +92,46 @@ async function pictureOf(row: LiftedRow, bitmap: ImageBitmap, scale: number, spa
 	return { picture: await canvas.convertToBlob({ type: 'image/png' }), x: row.x, y: row.y, grown };
 }
 
+/** The figures are looked at in these sizes, one after another. */
+const SIZES = [1, 1.6, 1.6, 2.2];
+const ROUND_FIGURES = 20;
+
+/** The metronome mark beside a heading, cut from the page at its full size. */
+async function numberOf(h: Heading, bitmap: ImageBitmap, { space: sp, scale }: NumberRequest): Promise<NumberPictures> {
+	const x = Math.max(0, h.x0);
+	const y = Math.max(0, h.y0 - STRIP.above * sp);
+	const w = Math.min(bitmap.width * scale, h.x1 + STRIP.long * sp) - x;
+	const tall = Math.min(bitmap.height * scale, h.y1 + STRIP.below * sp) - y;
+	const grown = NUMBER_SPACE / sp;
+	const { canvas, ctx } = canvasOf(Math.max(1, Math.round(w * grown)), Math.max(1, Math.round(tall * grown)));
+	ctx.drawImage(bitmap, x / scale, y / scale, w / scale, tall / scale, 0, 0, canvas.width, canvas.height);
+	const strip = { width: canvas.width, height: canvas.height, data: firstChannel(ctx.getImageData(0, 0, canvas.width, canvas.height).data) };
+	const shape = numberShape(strip);
+	if (!shape || shape === 'unplain') return shape;
+	const own = canvasOf(shape.width, shape.height);
+	const picture = ctx.getImageData(shape.x, shape.y, shape.width, shape.height);
+	shape.mine.forEach((is, at) => is || picture.data.fill(255, at * 4, at * 4 + 4));
+	own.ctx.putImageData(picture, 0, 0);
+	const looks = SIZES.map((size) => {
+		const look = canvasOf(Math.round(shape.width * size) + 2 * ROUND_FIGURES, Math.round(shape.height * size) + 2 * ROUND_FIGURES);
+		look.ctx.drawImage(own.canvas, ROUND_FIGURES, ROUND_FIGURES, shape.width * size, shape.height * size);
+		return look.canvas.convertToBlob({ type: 'image/png' });
+	});
+	return { note: shape.note, count: shape.count, looks: await Promise.all(looks) };
+}
+
 scope.onmessage = async (e) => {
-	const { id, image, musicXml, staves } = e.data;
+	const { id, image } = e.data;
 	try {
+		if ('headings' in e.data) {
+			const bitmap = await createImageBitmap(image);
+			const numbers: NumberPictures[] = [];
+			for (const h of e.data.headings) numbers.push(await numberOf(h, bitmap, e.data));
+			bitmap.close();
+			scope.postMessage({ id, ok: true, numbers });
+			return;
+		}
+		const { musicXml, staves } = e.data;
 		const t0 = performance.now();
 		const bitmap = await createImageBitmap(image);
 		const { grey, page, scale } = await smallPage(image, bitmap);

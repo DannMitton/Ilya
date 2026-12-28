@@ -28,11 +28,11 @@ export function withSingerTempo(score: ParsedScore | null, choice: TempoChoice |
 	return { ...score, singerTempo: { bpm: choice.bpm, beatUnit: choice.beatUnit, beatUnitDots: choice.beatUnitDots } };
 }
 
-/** Where the tempo in force came from, in the receipt's three words. A printed WORD counts as printed. */
+/** Where the tempo in force came from, in the receipt's three words. A printed WORD counts as printed, except beside a printed number that a scan's reader could not read: the band is then an estimate of it. */
 export type TempoSource = 'printed' | 'estimated' | 'yours';
 
-export function tempoSource(r: Pick<TempoResolution, 'provenance'>): TempoSource {
-	return r.provenance === 'user' ? 'yours' : r.provenance === 'estimated' ? 'estimated' : 'printed';
+export function tempoSource(r: Pick<TempoResolution, 'provenance' | 'numberUnread'>): TempoSource {
+	return r.provenance === 'user' ? 'yours' : r.provenance === 'estimated' || r.numberUnread ? 'estimated' : 'printed';
 }
 
 /**
@@ -49,7 +49,7 @@ export function tempoFigure(r: Pick<TempoResolution, 'provenance' | 'range' | 'b
  * with no singer's choice (`tempoUi.withoutChoice`): the printed tempo when the score prints one, else
  * Ilya's estimate.
  */
-export function resetLabelKey(r: Pick<TempoResolution, 'provenance'> | null): 'tempo.usePrinted' | 'tempo.useEstimate' {
+export function resetLabelKey(r: Pick<TempoResolution, 'provenance' | 'numberUnread'> | null): 'tempo.usePrinted' | 'tempo.useEstimate' {
 	return r && tempoSource(r) === 'printed' ? 'tempo.usePrinted' : 'tempo.useEstimate';
 }
 

@@ -123,6 +123,8 @@ export interface TempoResolution {
 	term?: string;
 	/** The text as printed on the page, when there was any. */
 	printedText?: string;
+	/** `inferred` only: a metronome mark stands beside the word, and a scan's reader could not be sure of it, so the band is Ilya's and may leave it out. */
+	numberUnread?: true;
 	/** The beat the bpm counts, taken from the metre in force, not assumed. */
 	beatUnit: NoteBase;
 	beatUnitDots: number;
@@ -502,8 +504,10 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 	}
 
 	// ── 2. An encoded metronome mark ──
+	// A heading printed in an earlier bar is the song's tempo, and a number further on is not.
 	const encoded = firstEncoded(markings);
-	if (encoded) {
+	const headed = encoded && words.some((w) => w.measureIndex < encoded.measureIndex && (w.numberUnread || steadyTerm(w.text)));
+	if (encoded && !headed) {
 		return {
 			bpm: encoded.bpm,
 			provenance: 'encoded',
@@ -575,6 +579,7 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 			gradualCues,
 			...(mods.found.length ? { modifiers: mods.found } : {}),
 			...(language ? { language } : {}),
+			...(w.numberUnread ? { numberUnread: true as const } : {}),
 		};
 	}
 

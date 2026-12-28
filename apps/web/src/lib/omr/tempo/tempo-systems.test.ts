@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { GreyPage } from '../grey-page';
 import type { StaffBoxLike } from '../staff-geometry';
 import type { Found } from './tempo-list';
-import { marksOnPage, onePerMoment, tempoMarks } from './tempo-marks';
+import { marksOnPage, onePerMoment, tempoMarks, type MetronomeMark } from './tempo-marks';
 import { placeMark, placesOnPage } from './tempo-systems';
 
 const W = 1000;
@@ -100,8 +100,21 @@ describe('one mark for each moment', () => {
 		expect(onePerMoment(both, SP).map((m) => m.text)).toEqual(['poco rit.']);
 	});
 
+	it('takes a metronome mark from either staff, and none where the two differ', () => {
+		const of = (over: MetronomeMark | undefined, under: MetronomeMark | undefined) => {
+			const both = marksOnPage([[word('Andante', 110, 70)], [word('Andante', 110, 180)]], places);
+			return onePerMoment(both.map((m) => ({ ...m, metronome: m.place.over === 0 ? over : under })), SP).map((m) => m.metronome);
+		};
+		const at = (perMinute: number): MetronomeMark => ({ note: { unit: 'quarter', dots: 0 }, perMinute });
+		expect(of('unread', at(84))).toEqual([at(84)]);
+		expect(of(at(84), undefined)).toEqual([at(84)]);
+		expect(of(at(84), at(84))).toEqual([at(84)]);
+		expect(of(at(84), at(34))).toEqual(['unread']);
+		expect(of(undefined, undefined)).toEqual([undefined]);
+	});
+
 	it('goes before the note it stands over, and never after the bar', () => {
-		const marks = tempoMarks([[word('Andante', 110, 70)], [word('rit.', 690, 70)], [word('a', 850, 470), word('tempo', 865, 470)]], places, xml, 0.5);
+		const marks = tempoMarks(marksOnPage([[word('Andante', 110, 70)], [word('rit.', 690, 70)], [word('a', 850, 470), word('tempo', 865, 470)]], places), places, xml, 0.5);
 		expect(marks.map((m) => [m.text, m.bar, m.note])).toEqual([['Andante', 0, 0], ['rit.', 1, 1], ['a tempo', 3, 0]]);
 	});
 });

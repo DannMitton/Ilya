@@ -16,19 +16,23 @@ import { recognizerPaths, wordLinesOf, type TesseractLike } from '../words/under
 import type { WordBox } from '../words/underlay-page';
 import { BORDER } from './tempo-lift';
 import type { ReadWord } from './tempo-list';
-import { tempoMarks, type TempoMark } from './tempo-marks';
-import type { RowPicture, TempoRequest, TempoResponse } from './tempo.worker';
+import { marksOnPage, tempoMarks, type SeatedMark, type TempoMark } from './tempo-marks';
+import { agreedNumber, numberBeside } from './tempo-number';
+import type { NumberRequest, RowPicture, TempoRequest, TempoResponse } from './tempo.worker';
 
 /** One page's tempo marks, or null where it could not be read. */
 export type ReadTempo = (image: Blob, musicXml: string, staves: readonly StaffBoxLike[]) => Promise<TempoMark[] | null>;
 
 const ask = workerClient<TempoRequest, TempoResponse>('the tempo reader', () => new Worker(new URL('./tempo.worker.ts', import.meta.url), { type: 'module' }));
 
+/** The published Italian model asks for a list of words that is not published with it, and says so in the console for each page. It is told to ask for none. */
+const NO_OWN_WORDS = 'user_words_suffix \n';
+
 /** Starts the Italian reader. tesseract.js tells only `errorHandler` of a model that did not load. */
 async function start(): Promise<TesseractLike> {
 	const { createWorker } = await import('tesseract.js');
 	return new Promise((resolve, reject) => {
-		createWorker('ita', 1, { ...recognizerPaths(location.origin), cacheMethod: 'none', workerBlobURL: false, errorHandler: reject }).then((w) => resolve(w as unknown as TesseractLike), reject);
+		createWorker('ita', 1, { ...recognizerPaths(location.origin), cacheMethod: 'none', workerBlobURL: false, errorHandler: reject }, NO_OWN_WORDS).then((w) => resolve(w as unknown as TesseractLike), reject);
 	});
 }
 
@@ -56,6 +60,29 @@ async function readLines(w: TesseractLike, page: Blob, rows: readonly RowPicture
 	return lines;
 }
 
+/** The figures' looks: as a line of print, and once as a single word. */
+const LOOKS = [ONE_LINE, ONE_LINE, '8', ONE_LINE];
+
+/** The metronome mark beside each heading. */
+async function readNumbers(w: TesseractLike, headings: SeatedMark[], lines: readonly (readonly ReadWord[])[], request: Omit<NumberRequest, 'id' | 'headings'>): Promise<void> {
+	const made = await ask({ ...request, headings: headings.map(({ x0, x1, y0, y1 }) => ({ x0, x1, y0, y1 })) });
+	if (!('numbers' in made)) return;
+	for (const [i, mark] of headings.entries()) {
+		const found = made.numbers[i];
+		if (!found || found === 'unplain') {
+			if (found || lines.some((line) => numberBeside(line, mark, request.space))) mark.metronome = 'unread';
+			continue;
+		}
+		const looks: string[] = [];
+		for (const [k, picture] of found.looks.entries()) {
+			await w.setParameters({ tessedit_pageseg_mode: LOOKS[k], tessedit_char_whitelist: '0123456789' });
+			looks.push(wordLinesOf((await w.recognize(picture, {}, { blocks: true })).data.blocks).flat().map((word) => word.text).join(''));
+		}
+		const perMinute = agreedNumber(looks, found.count);
+		mark.metronome = perMinute === null ? 'unread' : { note: found.note, perMinute };
+	}
+}
+
 /** The pages wait for each other. */
 let last: Promise<unknown> = Promise.resolve();
 
@@ -63,11 +90,11 @@ let last: Promise<unknown> = Promise.resolve();
  * One page's reading, after the one before it. The reader is started for the page and ended after it: a page is read in seconds and homr
  * takes far longer over the next, and on a phone the memory is homr's to use meanwhile.
  */
-function inTurn(page: Blob, rows: readonly RowPicture[]): Promise<ReadWord[][]> {
+function inTurn<T>(read: (w: TesseractLike) => Promise<T>): Promise<T> {
 	const reading = last.then(async () => {
 		const w = await start();
 		try {
-			return await readLines(w, page, rows);
+			return await read(w);
 		} finally {
 			await w.terminate();
 		}
@@ -76,14 +103,22 @@ function inTurn(page: Blob, rows: readonly RowPicture[]): Promise<ReadWord[][]> 
 	return reading;
 }
 
+const said = (m: TempoMark['metronome']): string => (!m ? '' : m === 'unread' ? ', its number not read' : `, ${m.note.unit}${m.note.dots ? '.' : ''} = ${m.perMinute}`);
+
 export const readTempoInWorker: ReadTempo = async (image, musicXml, staves) => {
 	try {
 		const made = await ask({ image, musicXml, staves: staves.map((s) => ({ ...s })) });
-		const { places } = made;
-		if (!places) return [];
+		if (!('places' in made) || !made.places) return [];
+		const { places, page, rows, scale } = made;
 		const t0 = performance.now();
-		const marks = tempoMarks(await inTurn(made.page, made.rows), places, musicXml, made.scale);
-		console.info(`[omr] tempo: ${made.rows.length} rows lifted in ${Math.round(made.ms)} ms and read in ${Math.round(performance.now() - t0)} ms${marks.length ? `: ${marks.map((m) => `bar ${m.bar + 1} « ${m.text} » (${m.raw})`).join(', ')}` : ', no mark'}`);
+		const marks = await inTurn(async (w) => {
+			const lines = await readLines(w, page, rows);
+			const seated = marksOnPage(lines, places);
+			const headings = seated.filter((m) => m.kind === 'steady');
+			if (headings.length) await readNumbers(w, headings, lines, { image, space: places.space, scale });
+			return tempoMarks(seated, places, musicXml, scale);
+		});
+		console.info(`[omr] tempo: ${rows.length} rows lifted in ${Math.round(made.ms)} ms and read in ${Math.round(performance.now() - t0)} ms${marks.length ? `: ${marks.map((m) => `bar ${m.bar + 1} « ${m.text} » (${m.raw})${said(m.metronome)}`).join(', ')}` : ', no mark'}`);
 		return marks;
 	} catch (err) {
 		console.info(`[omr] tempo: the page was not read (${describeError(err)})`);

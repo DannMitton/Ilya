@@ -249,6 +249,14 @@ describe('a tempo printed as a word or as a figure (N.204 unit l, D3 and D9)', a
 		expect(receipt(marked)).toContain(`${beatGlyph('half', 0)} = 80 printed`);
 	});
 
+	it('leads with the heading beside a printed figure, and calls the band an estimate where a scan could not read the figure', () => {
+		const words = [{ ...at, text: 'Allegro agitato' }];
+		expect(receipt({ ...marked, tempoWords: words } as unknown as ParsedScore)).toContain(`Allegro agitato (${beatGlyph('half', 0)} = 80) printed`);
+		const unread = { ...score, tempoWords: [{ ...words[0], numberUnread: true }] } as unknown as ParsedScore;
+		expect(receipt(unread)).toMatch(/Allegro agitato \(.*\d+–\d+\) estimated/);
+		expect(resetLabelKey(resolveTempo(unread))).toBe('tempo.useEstimate');
+	});
+
 	it('draws a printed mark in the notation face, on one line, as it draws the singer\'s', () => {
 		const printed = phonationHeadline(buildInsights({ analysisScore: marked, profile, watchList: null }).phonation, deps('en'));
 		expect(printed).toContain(`at ${beatGlyph('half', 0)}\u00a0=\u00a080.`);

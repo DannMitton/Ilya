@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { joinPages } from '../join-pages';
 import { MEASURES, NOTES } from '../score-xml';
+import { resolveTempo } from '@ilya/score-parser';
+import { scoreFromText } from '$lib/score/ingestion/parse-score.support';
+import { tempoSource } from '$lib/tempo/singer-tempo';
+import type { MetronomeMark } from './tempo-marks';
 import { writeTempo } from './tempo-write';
 
 const page = readFileSync(new URL('../fixtures/tch-1.musicxml', import.meta.url), 'utf8');
@@ -32,5 +36,18 @@ describe('writeTempo', () => {
 		expect(joined.map((m, i) => [i, words(m)] as const).filter(([, w]) => w.length > 0)).toEqual([[0, ['Andante']], [first + 1, ['a tempo']]]);
 		// Nothing else of the song is moved by it.
 		expect(joined.map((m) => m.replace(/<direction [\s\S]*?<\/direction>/g, ''))).toEqual(alone);
+	});
+
+	it('writes the number beside a heading as a file does, and the score reads it', async () => {
+		const read = async (metronome: MetronomeMark) => {
+			const xml = writeTempo(page, [{ ...mark('Allegro agitato', 0, 0), metronome }]);
+			return resolveTempo(await scoreFromText(xml));
+		};
+		const sure = await read({ note: { unit: 'quarter', dots: 1 }, perMinute: 108 });
+		expect(sure).toMatchObject({ provenance: 'encoded', bpm: 108, beatUnit: 'quarter', beatUnitDots: 1, printedText: 'Allegro agitato' });
+		expect(tempoSource(sure)).toBe('printed');
+		const unread = await read('unread');
+		expect(unread).toMatchObject({ provenance: 'inferred', numberUnread: true, printedText: 'Allegro agitato' });
+		expect(tempoSource(unread)).toBe('estimated');
 	});
 });

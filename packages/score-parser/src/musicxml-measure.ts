@@ -3,7 +3,7 @@
  * `musicxml-parser.ts`). `PartWalk` carries what one bar leaves in force for the next.
  */
 import { addFrac, frac, fracCompare, subFrac, ZERO } from './fraction';
-import { directionHasPrintedJumpMark, readDirectionWords, readMetricModulation, readSoundNav, readTempo, type JumpAcc } from './musicxml-directions';
+import { directionHasPrintedJumpMark, readDirectionWords, readMetricModulation, readSoundNav, readsNumberUnread, readTempo, type JumpAcc } from './musicxml-directions';
 import { readNote, type NoteWalk } from './musicxml-note';
 import { accountForLength } from './parser-core';
 import type {
@@ -166,7 +166,7 @@ function readDirection(el: XmlEl, mi: number, at: Fraction, walk: PartWalk, mark
 	// Five of six corpus scores state a word and no metronome, so
 	// dropping these is what left the tempo unresolvable (§E.20).
 	const text = readDirectionWords(el);
-	if (text) walk.tempoWords.push({ measureIndex: mi, rhythmicPosition: { fraction: cursor }, text });
+	if (text) walk.tempoWords.push({ measureIndex: mi, rhythmicPosition: { fraction: cursor }, text, ...(readsNumberUnread(el) ? { numberUnread: true as const } : {}) });
 	// Control flow from <sound> only; the printed marks are display.
 	for (const sound of directChildren(el, 'sound')) readNavigation(sound, marks);
 	if (directionHasPrintedJumpMark(el)) marks.printedJumpMark = true;

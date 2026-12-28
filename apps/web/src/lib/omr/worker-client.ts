@@ -66,7 +66,7 @@ export function workerClient<Request extends { id: number }, Reply extends { id:
 		return w;
 	};
 
-	return function ask(request: Omit<Request, 'id'>): Promise<Answer> {
+	return function ask(request: Request extends unknown ? Omit<Request, 'id'> : never): Promise<Answer> {
 		return new Promise((resolve, reject) => {
 			const id = nextId++;
 			try {

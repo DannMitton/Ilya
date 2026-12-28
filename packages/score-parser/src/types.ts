@@ -417,6 +417,8 @@ export interface TempoWord {
   rhythmicPosition: RhythmicPosition;
   /** The direction text exactly as printed. */
   text: string;
+  /** The page prints a metronome mark beside the word, and a scan's reader could not be sure of it (`NUMBER_UNREAD`). */
+  numberUnread?: true;
 }
 
 export interface TempoMarking {

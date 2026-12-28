@@ -6,6 +6,7 @@
  * voice and again over the piano, becomes one: a tempo belongs to the whole system, whichever staff it is printed over (Dann's ruling that
  * a tempo is taken from any staff). Pure.
  */
+import type { PrintedNote } from './tempo-number';
 import { firstPartText } from '../first-part';
 import { placeOf } from '../join-pages';
 import { MEASURES, NOTES } from '../score-xml';
@@ -22,9 +23,13 @@ export interface TempoMark {
 	note: number | null;
 	/** What the reader returned, for the console. */
 	raw: string;
+	metronome?: MetronomeMark;
 }
 
-export type SeatedMark = Found & { place: Place };
+/** The metronome mark beside a heading: its note and number, or `'unread'` where one stands there that Ilya can't be sure of. */
+export type MetronomeMark = { note: PrintedNote; perMinute: number } | 'unread';
+
+export type SeatedMark = Found & { place: Place; metronome?: MetronomeMark };
 
 /** Two marks at one moment stand no further apart than this many spaces across. */
 const ONE_MOMENT = 6;
@@ -49,12 +54,20 @@ export function marksOnPage(lines: readonly (readonly ReadWord[])[], page: PageP
 	return out;
 }
 
+/** Two staves print one mark: what one says plainly stands, unless the other says plainly something else. */
+function sameMetronome(a: MetronomeMark | undefined, b: MetronomeMark | undefined): MetronomeMark | undefined {
+	if (!a || a === 'unread') return b ?? a;
+	if (!b || b === 'unread') return a;
+	return a.perMinute === b.perMinute && a.note.unit === b.note.unit && a.note.dots === b.note.dots ? a : 'unread';
+}
+
 /** One mark for each moment, in the order of the music: the one with more words where two staves print it. */
 export function onePerMoment(marks: readonly SeatedMark[], space: number): SeatedMark[] {
 	const out: SeatedMark[] = [];
 	for (const m of [...marks].sort((a, b) => b.words.length - a.words.length || b.size - a.size || Number(b.cut) - Number(a.cut) || a.place.over - b.place.over)) {
-		const same = out.some((o) => o.place.system === m.place.system && o.kind === m.kind && (o.place.bar === m.place.bar || Math.abs(o.place.bar - m.place.bar) === 1) && Math.abs(o.place.x - m.place.x) < ONE_MOMENT * space);
-		if (!same) out.push(m);
+		const same = out.find((o) => o.place.system === m.place.system && o.kind === m.kind && (o.place.bar === m.place.bar || Math.abs(o.place.bar - m.place.bar) === 1) && Math.abs(o.place.x - m.place.x) < ONE_MOMENT * space);
+		if (same) same.metronome = sameMetronome(same.metronome, m.metronome);
+		else out.push({ ...m });
 	}
 	return out.sort((a, b) => a.place.bar - b.place.bar || a.place.x - b.place.x);
 }
@@ -77,9 +90,9 @@ function noteAt(measure: string, x: number, page: PagePlaces, scale: number): nu
 }
 
 /** The page's marks, ready to be written into its MusicXML. */
-export function tempoMarks(lines: readonly (readonly ReadWord[])[], page: PagePlaces, musicXml: string, scale: number): TempoMark[] {
+export function tempoMarks(seated: readonly SeatedMark[], page: PagePlaces, musicXml: string, scale: number): TempoMark[] {
 	const measures = firstPartText(musicXml).match(MEASURES) ?? [];
-	return onePerMoment(marksOnPage(lines, page), page.space).flatMap((m) =>
-		measures[m.place.bar] === undefined ? [] : [{ text: m.text, kind: m.kind, bar: m.place.bar, note: noteAt(measures[m.place.bar], m.place.x, page, scale), raw: m.raw }],
+	return onePerMoment(seated, page.space).flatMap((m) =>
+		measures[m.place.bar] === undefined ? [] : [{ text: m.text, kind: m.kind, bar: m.place.bar, note: noteAt(measures[m.place.bar], m.place.x, page, scale), raw: m.raw, ...(m.metronome ? { metronome: m.metronome } : {}) }],
 	);
 }
