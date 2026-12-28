@@ -404,8 +404,8 @@ describe('the ratified strings, exactly (strings-row181_r1_2026-11-04.md)', () =
 	it('are as ratified for the banner: Choose, Choisissez, and the last sentence kept', () => {
 		expect(t('upload.banner.wordsPartlyRead', 'en')).toBe('Ilya’s reading of printed words is still imperfect; it could not read the words in bars {bars}. Choose a bar to see your score’s print there and fill the missing words. Check every word against your score.');
 		expect(t('upload.banner.wordsPartlyReadOne', 'en')).toContain('Choose the bar to see your score’s print there and fill the missing words.');
-		expect(t('upload.banner.wordsPartlyRead', 'fr')).toContain('Choisissez une mesure pour voir l’imprimé de votre partition et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.');
-		expect(t('upload.banner.wordsPartlyReadOne', 'fr')).toContain('Choisissez la mesure pour voir l’imprimé de votre partition et compléter les paroles manquantes.');
+		expect(t('upload.banner.wordsPartlyRead', 'fr')).toContain('Choisissez une mesure pour la voir telle qu’imprimée et compléter les paroles manquantes. Vérifiez chaque mot sur votre partition.');
+		expect(t('upload.banner.wordsPartlyReadOne', 'fr')).toContain('Choisissez la mesure pour la voir telle qu’imprimée et compléter les paroles manquantes.');
 		expect(t('upload.banner.wordsPartlyRead', 'en')).not.toMatch(/Touch|Type the missing/);
 	});
 });

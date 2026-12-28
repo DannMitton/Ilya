@@ -27,8 +27,18 @@ function pairs(o: unknown, path = ''): [string, Pair][] {
  * fails, so the list cannot go stale. Before adding one, check that neither language says less.
  */
 const SPLIT = 'the French makes two sentences where the English has a semicolon; both say the same things (read 2026-12-24)';
+const NOT_ROUNDED = 'the French names « porte », a rounded vowel, so it says « sans jamais arrondir les lèvres », and the lips, jaw, tongue, and throat take a sentence of their own (RULED by Dann 2026-12-28 06:49 UTC)';
 const SENTENCES_DIFFER: Record<string, string> = {
 	'/identities/ж': SPLIT, '/identities/ц': SPLIT, '/identities/ч': SPLIT, '/identities/ш': SPLIT, '/identities/щ': SPLIT,
+	'/implications/remote:а': NOT_ROUNDED,
+	'/implications/remote:о': NOT_ROUNDED,
+	'/implications/remote:я': NOT_ROUNDED,
+	'/implications/remote:е': NOT_ROUNDED,
+	'/implications/remote:э': NOT_ROUNDED,
+	'/implications/post-stress-immediate:о': NOT_ROUNDED,
+	'/implications/post-stress-immediate:я': NOT_ROUNDED,
+	'/implications/post-stress-immediate:е': NOT_ROUNDED,
+	'/implications/post-stress-immediate:э': NOT_ROUNDED,
 };
 
 /** How many sentences a template has. What stands inside brackets or guillemets, and the points of "p." and "e.g.", end none. */

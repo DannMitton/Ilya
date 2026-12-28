@@ -23,7 +23,7 @@ async function toInsights(page: Page) {
 }
 /* Lane 120: where the notes block breaks across a page, each page draws the whole block, clipped (`InsightsPane.svelte`, the `part`
    snippet), so its links are in the page twice. They close the block, so the last copy is the one the reader sees. */
-const shares = (page: Page, language = 'en') => page.locator('.insights-container').getByRole('button', { name: language === 'fr' ? 'Ce que partagent les APERÇUS, et comment' : 'What INSIGHTS shares, and how' }).last();
+const shares = (page: Page, language = 'en') => page.locator('.insights-container').getByRole('button', { name: language === 'fr' ? 'Ce que disent les APERÇUS, et comment' : 'What INSIGHTS shares, and how' }).last();
 const station = (page: Page, name: RegExp) => page.getByRole('button', { name });
 const SHARES = /^what insights shares, and how$/i;
 
@@ -72,7 +72,7 @@ test.describe('L1: What INSIGHTS shares, and how', () => {
 		await expect(page.locator('.insights-container')).toContainText('Method:');
 	});
 
-	test('in French the link is « Ce que partagent les APERÇUS, et comment »', async ({ page }) => {
+	test('in French the link is « Ce que disent les APERÇUS, et comment »', async ({ page }) => {
 		test.setTimeout(90_000);
 		await open(page, {}, 'fr');
 		await toInsights(page);
@@ -114,7 +114,7 @@ test.describe('L4: a link to record vowels, beside L1, where the findings rest o
 		await open(page, { formants: { ...FOUR, 'ɛ': R(577, 1311), 'ɑ': R(617, 1013), o: R(489, 826) } });
 		await toInsights(page);
 		await expect(shares(page)).toBeVisible({ timeout: 20_000 });
-		await expect(page.locator('.insights-container').getByRole('button', { name: /^(Record your vowels|Carry on recording|Record a vowel again)$/ })).toHaveCount(0);
+		await expect(page.locator('.insights-container').getByRole('button', { name: /^(Record your vowels|Carry on recording|Record your vowel again)$/ })).toHaveCount(0);
 	});
 });
 

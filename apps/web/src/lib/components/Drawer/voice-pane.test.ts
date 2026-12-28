@@ -60,8 +60,8 @@ describe('the doors', () => {
 		expect(t(recordDoorKey(6), 'en')).toBe('Record your vowels');
 		expect(t(recordDoorKey(7), 'en')).toBe('Carry on recording');
 		expect(t(recordDoorKey(9), 'en')).toBe('Carry on recording');
-		expect(t(recordDoorKey(10), 'en')).toBe('Record a vowel again');
-		expect(t(recordDoorKey(10), 'fr')).toBe('Capter de nouveau une voyelle');
+		expect(t(recordDoorKey(10), 'en')).toBe('Record your vowel again');
+		expect(t(recordDoorKey(10), 'fr')).toBe('Capter de nouveau votre voyelle');
 	});
 	it('"Your vowel space" shows for a stored reading or one of the eight types with research-based values, and not otherwise', () => {
 		expect(showVowelSpaceDoor(true, undefined)).toBe(true);

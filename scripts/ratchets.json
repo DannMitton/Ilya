@@ -7,7 +7,7 @@
   "ceilings": {
     "apps/web/src/routes/+page.svelte": 1928,
     "apps/web/src/lib/components/Reading/LearnContent.svelte": 4115,
-    "apps/web/src/lib/components/Reading/GuideContent.svelte": 1630,
+    "apps/web/src/lib/components/Reading/GuideContent.svelte": 1620,
     "apps/web/src/lib/score/Loupe.svelte": 343,
     "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 1716,
     "packages/phonology/src/engine.ts": 57,
