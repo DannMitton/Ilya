@@ -147,7 +147,7 @@ export function cueShown(ritual: { phase: RitualPhase; cue: RitualCue }, notice:
 /** Cues that stay on the screen after a take ends because the singer needs to read them: everything but a plain capture. */
 export const staysAfterTake = (key: string): boolean => key !== 'pacifier.captured';
 
-/** The first-time explanation of the take (sheet line 17, ratified), under the cue until the first take has begun; `{v}` is the bracketed symbol. */
+/** The first-time explanation of the take (sheet line 17, ratified), under the cue at rest until the first vowel is recorded; `{v}` is the bracketed symbol. */
 export function firstTimeExplanation(v: Vowel, language: Language): string {
 	return tv('capture.firstTime', language, { v: bracket(v) });
 }
