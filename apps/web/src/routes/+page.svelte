@@ -280,8 +280,8 @@
 		lines: () => transcriber.lines,
 		settledPoem: () => transcriber.settledPoem,
 	});
-	/* Marks on the score's words are stored with the song, and are applied once those words are known. */
-	$effect(() => doc.syncLyricsMarks(shown.lent));
+	/* The song's marks go on their words once those can be read, and before the words are transcribed: this stands before `dictionaryArrived`. */
+	$effect(() => void (isDictionaryReady(loaderState) && doc.placeMarks(shown.lent)));
 	/* The words with two readings load last. Words that carry the singer's stress are read again then, so that замо́к shows its own meaning. */
 	$effect(() => {
 		if (!loaderState.homographsReady) return;
@@ -706,8 +706,8 @@
 	/** The setting takes every word with it, so a word's own division goes. */
 	function handleOpenSyllabificationChange(value: boolean) {
 		doc.openSyllabification = value;
-		doc.lyricsMarks.syllables = new Map();
-		doc.poemMarks.syllables = new Map();
+		doc.lyricsMarks.clearSyllables();
+		doc.poemMarks.clearSyllables();
 	}
 	/** The IPA settings that this device stores: read at the start, and again after an import brings them. */
 	function restoreIpaPrefs() {

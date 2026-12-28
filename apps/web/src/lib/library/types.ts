@@ -9,13 +9,14 @@
  * `glossOverrides`, `glossAnchors`). `library.ts` converts between them, in one
  * place.
  */
-import type { SongMetadata, SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';
+import type { SongMetadata } from '$lib/types';
 import type { MetadataField } from '$lib/metadata-provenance';
 import type { PairingMap } from '$lib/score/pairings';
 import type { CorrectionMap } from '$lib/score/correction';
 import type { FailureReason } from '$lib/storage-outcome';
 import type { GlossRow } from '$lib/text/gloss-edit';
 import type { PoemSource } from '$lib/text/poem-source';
+import type { MarkKind, MarkRow, MarkValue } from '$lib/text/word-marks.svelte';
 import type { KeyChoice, NoteBase } from '@ilya/score-parser';
 
 /**
@@ -37,17 +38,7 @@ export interface TempoChoice {
  */
 export type OctaveReading = 'as-written' | 'bass' | 'ottava';
 
-/**
- * ROW 184 (WORD MARKS), THE INSPECTOR'S WORD MARKS ON THE SONG, RULED BY DANN 2026-11-09 20:44. One mark on one word:
- * `[key, kind, value, anchor]`. `key` is the word's `"lineIndex-wordIndex"` in the witness's own text (a ё
- * toggle adds `-charIndex`); `value` is the map's value as the page holds it (`spot`'s is the singer's CHOICE,
- * `true` reconstituted and `false` reduced, ruled 22:20, never an inversion of the device-wide setting); `anchor`
- * is the word's clean form, ё folded (`glossAnchorForm`), so a mark never lands on another word. `rhyme`'s value is `true`:
- * the singer set the word's -кий rhyme reading aside (rhyme lane 49); a word with no row keeps the reading the matcher finds.
- */
-export type MarkKind = 'stress' | 'yo' | 'syllables' | 'spot' | 'rhyme';
-export type MarkValue = UserStressOverride | YoToggle | SyllableOverride | boolean;
-export type MarkRow = [key: string, kind: MarkKind, value: MarkValue, anchorWord: string];
+export type { MarkKind, MarkRow, MarkValue };
 
 /**
  * N.59, Ruling E: ONE additive field on the source record, carrying

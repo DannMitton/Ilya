@@ -185,12 +185,12 @@ export class PoemQuestion {
 	}
 
 	#take(doc: QuestionDoc): HeldPoem {
-		const { stress, yo, syllables, spot, rhyme } = doc.poemMarks.maps();
+		const { stress, yo, syllables, spot, rhyme, held } = doc.poemMarks.maps();
 		return {
 			text: doc.publishedPoem,
 			glosses: new Map(doc.publishedGlosses),
 			anchors: new Map(doc.publishedGlossAnchors),
-			marks: { stress: new Map(stress), yo: new Map(yo), syllables: new Map(syllables), spot: new Map(spot), rhyme: new Map(rhyme) },
+			marks: { stress: new Map(stress), yo: new Map(yo), syllables: new Map(syllables), spot: new Map(spot), rhyme: new Map(rhyme), held },
 			source: doc.poemSource,
 		};
 	}
