@@ -689,3 +689,71 @@ A second blind reading, of 60 other places, found 58 better, 1 the same, and 1 w
 ### Ruled by Dann, 28 December 2026
 
 Dann ruled the 30 French choices on six cards (07:10 to 07:13 UTC). 29 stand as drafted. «гулять» prints « flâner, festoyer », not « se promener, fêter » as the row above says. At 07:14 UTC Dann ruled the dictionary list too, with two changes: «отражать» prints « refléter », and «гадать», where it means "to guess", prints « deviner ». No French on the page waits.
+
+### Hyphenated words, 28 December 2026
+
+Lane 186's table of 64 hyphenated words (`f7669bd9`) joins this lane, in `packages/dictionary/src/curated-compound-glosses.ts`. Dann ruled seven of the French meanings on 28 December (07:23 UTC). Four more follow section 4 of `last-small-wordings_r1_2026-12-26.md`. A meaning in the table outranks the joined meanings of the two halves, which `hyphen-pairs.ts` still gives to every other pair. It changes 81 places. The table on `f7669bd9` has the evidence for each row.
+
+| Word | Before | Now | Places |
+|---|---|---|---|
+| самдруг | (blank) / (blank) | the two of us / à deux | 1 |
+| матьземля | mother, earth / mère, terre | mother earth / terre mère | 1 |
+| ласкательнонежные | (blank) / (blank) | caressing and tender / caressant et tendre | 1 |
+| прозрачнозолотист | transparent, goldish / transparent, doré | transparent, golden / transparent et doré | 1 |
+| ковыльтраве | feathergrass, grass / stipe, herbe | feather grass / stipe plumeuse | 1 |
+| волгуматушку | Volga, mother / Volga, mère | Mother Volga / mère Volga | 1 |
+| ширьпростор | expanse, open space / vaste étendue | wide open expanse / vaste étendue | 1 |
+| спиусни | sleep! / dors ! | sleep, fall asleep! / dors, endors-toi ! | 4 |
+| злоюстрадною | (blank) / (blank) | harsh and toilsome / dur et pénible | 1 |
+| мостумосточку | (blank) / (blank) | little bridge / petit pont | 1 |
+| игорькнязь | Igor, prince / Igor, prince | Prince Igor / prince Igor | 1 |
+| мореокиан | (blank) / (blank) | sea and ocean / mer et océan | 1 |
+| долядолюшка | (blank) / (blank) | fate, dear fate / destin, cher destin | 1 |
+| горекручину | grief, sorrow / peine, chagrin | grief and sorrow / peine et chagrin | 1 |
+| царевичамалютку | tsarevich, baby / tsarévitch, bébé | baby tsarevich / petit tsarévitch | 1 |
+| князюбоярину | prince, boyar / prince, boyard | prince and boyar / prince et boyard | 1 |
+| дымуогне | smoke, fire / fumée, feu | smoke and fire / fumée et feu | 1 |
+| милнадёжа | dear/sweet, hope / cher/doux, espoir | dear beloved / cher bien-aimé | 1 |
+| чужчуженин | (blank) / (blank) | stranger / étranger, inconnu | 1 |
+| приютномирный | (blank) / (blank) | snug and peaceful / doux et paisible | 2 |
+| ильменьозеру | (blank) / (blank) | Lake Ilmen / lac Ilmen | 1 |
+| песнюдумку | song, thought / chanson, pensée | lyric song / chanson lyrique | 1 |
+| угличград | (blank) / (blank) | town of Uglich / ville d’Ouglitch | 1 |
+| казаньгородок | Kazan, small city / Kazan, cité | town of Kazan / ville de Kazan | 1 |
+| казанкуреку | (blank) / (blank) | Kazanka River / rivière Kazanka | 1 |
+| татарето | (blank) / (blank) | Tatar / Tatar | 1 |
+| тьматьмущая | (blank) / (blank) | countless multitude / foule innombrable | 1 |
+| кровьруда | blood, ore / sang, minerai | blood / sang | 1 |
+| печальтрава | sadness, grass / tristesse, herbe | herb of sorrow / herbe de tristesse | 1 |
+| сномдремотою | dream/sleep / rêve/sommeil | sleep and drowsiness / sommeil, somnolence | 1 |
+| вихрембурею | whirlwind, storm / tourbillon, orage | whirlwind and storm / tourbillon, tempête | 1 |
+| гуслярупевуну | (blank) / (blank) | gusli singer / chanteur au gousli | 1 |
+| схимникветер | (blank) / (blank) | monk-like wind / vent, tel un moine | 1 |
+| случилосьсталось | to happen, to become / arriver | to come to pass / arriver, advenir | 1 |
+| любовькалинушка | (blank) / (blank) | love, viburnum / amour, viorne | 1 |
+| поосеннему | autumn / d’automne | as in autumn / comme en automne | 3 |
+| дымкеневидимке | haze / brume | invisible haze / brume invisible | 1 |
+| долгодолго | a long time / longtemps | a long, long time / très longtemps | 1 |
+| лазурноглубокие | (blank) / (blank) | deep azure / d’un azur profond | 1 |
+| звучномерными | loudly, rhythmic / à voix haute, rythmé | sonorous, measured / sonore et cadencé | 1 |
+| утёсавеликана | rock, giant / falaise, géant | giant crag / rocher géant | 1 |
+| скукегорести | boredom, sorrow / ennui, chagrin | boredom and sorrow / ennui et chagrin | 1 |
+| дубравамать | oakwood, mother / bosquet de chênes | mother oakwood / mère chênaie | 1 |
+| степьтрава | steppe, grass / steppe, herbe | steppe grass / herbe de la steppe | 1 |
+| зарявечер | dawn, evening / aurore, soir | evening glow / lueur du soir | 1 |
+| ночьволшебница | night, female wizard / nuit, magicien | enchantress night / nuit magicienne | 1 |
+| огоньдушу | fire, soul / feu, âme | soul of fire / âme de feu | 1 |
+| девушказорька | girl, dawn / jeune fille, aurore | maiden dawn / jeune fille aurore | 1 |
+| чародеемцарём | sorcerer, tsar / ensorceleur, tsar | sorcerer tsar / tsar enchanteur | 1 |
+| ручкумалютку | small hand, baby / petite main, bébé | tiny little hand / toute petite main | 1 |
+| полнымполны | full / plein | full to the brim / plein à ras bord | 1 |
+| поэтмужчина | poet, man / poète, homme | male poet / homme poète | 1 |
+| визгливовульгарное | shrill, vulgar / strident, vulgaire | shrill and vulgar / strident et vulgaire | 1 |
+| дунканакороля | (blank) / (blank) | King Duncan / roi Duncan | 1 |
+| ейей | to her / à elle | truly, I swear / vraiment, je le jure | 15 |
+| малютокдеточек | baby, child / bébé, enfant | little children / petits enfants | 1 |
+| жарколечко | heat, ring / chaleur, anneau | fiery ring / anneau de braise | 1 |
+| змеютоску | snake, melancholy / serpent, mélancolie | snake of melancholy / serpent, mélancolie | 1 |
+| девакрасота | maiden, beauty / jeune fille, beauté | beautiful maiden / belle jeune fille | 1 |
+| ангельскипрекрасной | (blank) / (blank) | angelic, beautiful / d’une beauté d’ange | 1 |
+| притворнонежна | mock, gentle / prétendu, doux | falsely tender / faussement tendre | 1 |
