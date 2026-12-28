@@ -61,6 +61,20 @@ test.describe('accessibility, desktop', () => {
 		await expect(s).toBeFocused();
 	});
 
+	for (const how of ['a click', 'a screen reader’s cursor'] as const)
+		test(`Shift and an arrow move the consonant that ${how} reached`, async ({ page }) => {
+			await page.goto('/');
+			await waitForDictionary(page);
+			await transcribe(page, 'чистой');
+			await page.locator('[data-word-index="0-0"]').click();
+			const s = page.locator('.ribbon-body .atom', { has: page.locator('.atom-char', { hasText: /^с$/ }) });
+			await (how === 'a click' ? s.click() : s.focus()); // the cursor moves focus with no arrow key
+			await expect(s).toBeFocused();
+			await page.keyboard.press('Shift+ArrowRight');
+			await expect(page.locator('.ribbon-body [role="group"]').first().locator('.atom-char')).toHaveText(['ч', 'и']);
+			await expect(s).toBeFocused();
+		});
+
 	test('the ё button on a letter opens its chooser from the keyboard', async ({ page }) => {
 		await page.goto('/');
 		await waitForDictionary(page);

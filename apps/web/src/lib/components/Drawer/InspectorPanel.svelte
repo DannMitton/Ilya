@@ -155,7 +155,7 @@
 		} else {
 			selectedCellIndex = index;
 		}
-		focusedCellIndex = index;
+		focusedCellIndex = index; focusCellByIndex(index); // so Shift with an arrow key moves the letter that was pressed
 	}
 
 	function handleRibbonKeydown(e: KeyboardEvent) {
@@ -685,7 +685,7 @@
 											class:is-dragging={isDragging && hoverDragIndices.has(re.index)}
 											aria-pressed={selectedCellIndex === re.index}
 											tabindex={focusedCellIndex === re.index ? 0 : -1}
-											aria-keyshortcuts={consonantKeys(re.index)} data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}"
+											onfocus={() => (focusedCellIndex = re.index)} aria-keyshortcuts={consonantKeys(re.index)} data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}"
 											onclick={() => handleCellClick(re.index)}
 											onmouseenter={isDraggable ? () => handleDragAtomEnter(re.index) : undefined}
 											onmouseleave={isDraggable ? handleDragAtomLeave : undefined}
