@@ -35,7 +35,7 @@ const xml = `<score-partwise><part-list/><part id="P1">${bars([rest, note(560, 1
 	note(540, 620, 1),
 ])}</part></score-partwise>`;
 
-const found = (text: string, x: number, y: number, kind: Found['kind'] = 'steady'): Found => ({ kind, text, raw: text, words: text.toLowerCase().replace(/\./g, '').split(' '), off: 0, conf: 90, unsure: false, x0: x, x1: x + 60, y0: y, y1: y + 10 });
+const found = (text: string, x: number, y: number, kind: Found['kind'] = 'steady'): Found => ({ kind, text, raw: text, words: text.toLowerCase().replace(/\./g, '').split(' '), off: 0, size: 1, cut: false, conf: 90, unsure: false, x0: x, x1: x + 60, y0: y, y1: y + 10 });
 const places = placesOnPage(page, xml, boxes, 0.5)!;
 const at = (m: Found) => {
 	const p = placeMark(m, places);
