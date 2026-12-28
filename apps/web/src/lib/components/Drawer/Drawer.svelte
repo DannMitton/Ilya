@@ -20,6 +20,7 @@
 	import TakeoverFrame from './TakeoverFrame.svelte';
 	import { drawerSwipe } from './drawer-swipe';
 	import { SectionSet, BAND_IDS } from './sections.svelte';
+	import { splitDates } from './bandState';
 	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll';
 	import { arriveAtCard } from './word-arrival';
 
@@ -162,16 +163,16 @@
 				<!-- The whole 40 px band is the toggle, with a bare chevron at its right end. A div and not an h2, so VoiceOver says "button,
 				     collapsed" and not only "heading level 2". -->
 				{#snippet bandHead(id: string, label: string, state: string, fromScore: boolean, openState = '')}
-					{@const open = sections.has(id)}{@const line = open ? openState : state}
+					{@const open = sections.has(id)}{@const line = splitDates(open ? openState : state)}
 					<div class="group-band caps-label" data-band-head={id}>
 						<button type="button" class="band-toggle" aria-expanded={open} aria-controls={open ? `band-${id}` : undefined} onclick={() => sections.toggle(id)}>
 							<span class="band-name">{label}</span>
 							<Chevron point={open ? 'up' : 'down'} />
 						</button>
 					</div>
-					{#if line}
+					{#if line.text}
 						<p class="band-state">
-							<span class="band-state-text"><Ru text={line} /></span>
+							<span class="band-state-text"><span class="band-state-head"><Ru text={line.text} /></span>{#if line.dates}<span class="band-state-dates">{line.dates}</span>{/if}</span>
 							{#if fromScore}<span class="from-score">{t('meta.fromScore', language)}</span>{/if}
 						</p>
 					{/if}
@@ -380,11 +381,21 @@
 		color: var(--ink-primary);
 	}
 
+	/* One line high, and its overflow is hidden: dates that don't fit whole wrap under it, out of sight, rather than end in « (1… ». */
 	.band-state-text {
+		display: flex;
+		flex-wrap: wrap;
 		min-width: 0;
+		height: 1.5em;
+		line-height: 1.5;
+		overflow: hidden;
+		white-space: pre;
+	}
+
+	.band-state-head {
+		max-width: 100%;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
 	/* No inset of its own: each station inside carries one. `.band-inset` is for PIECE's fields, which are not a station. */
