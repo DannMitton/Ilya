@@ -194,11 +194,11 @@
 	}
 
 	/* Dashed box via pseudo-element for asymmetric sizing. Its lower edge stops inside the stack, clear of the translation row
-	   beneath it, and its label sits on the upper edge, in the space over the stack. */
+	   beneath it, and its label sits on the upper edge, in the space over the stack, clear of a raised ʲ. */
 	.is-inferred::before {
 		content: '';
 		position: absolute;
-		top: -2px;
+		top: -5px;
 		left: -1px;
 		right: -1px;
 		bottom: 0;
@@ -358,7 +358,7 @@
 	   10px smallcaps matches pagination weight. */
 	.verify-label {
 		position: absolute;
-		top: -7px;
+		top: -10px;
 		left: 50%;
 		transform: translateX(-50%);
 		font-family: var(--font-sans);

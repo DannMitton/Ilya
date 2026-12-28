@@ -31,7 +31,22 @@ async function open(page: Page, language: string, given: Given, shown: boolean) 
 	await page.locator('textarea.text-input').fill(POEM.join('\n'));
 	await expect(page.locator('.paper-page:visible .verse-row')).toHaveCount(POEM.length);
 	await page.evaluate(() => document.fonts.ready);
-	await expect.poll(async () => JSON.stringify(await rows(page)) === (await page.waitForTimeout(300).then(async () => JSON.stringify(await rows(page))))).toBe(true);
+	await settled(page);
+}
+
+/** The rows, once two readings a moment apart agree: the pages are cut again as fonts arrive, and when the medium changes. */
+async function settled(page: Page) {
+	await page.bringToFront(); // a page behind another reports no change of size
+	let last = '';
+	await expect
+		.poll(async () => {
+			const now = JSON.stringify(await rows(page));
+			const same = now === last;
+			last = now;
+			return same;
+		}, { intervals: [0, 400] })
+		.toBe(true);
+	return rows(page);
 }
 
 /** Every page's rows: top and height from the page's top, the baselines of the row's lines of type, and the room above the footer. */
@@ -69,9 +84,12 @@ for (const language of ['en', 'fr']) {
 		await open(off, language, GIVEN, false);
 
 		for (const media of ['screen', 'print'] as const) {
-			await page.emulateMedia({ media });
-			await off.emulateMedia({ media });
-			const [shown, hidden] = [await rows(page), await rows(off)];
+			const seen = async (p: Page) => {
+				await p.bringToFront();
+				await p.emulateMedia({ media });
+				return settled(p);
+			};
+			const [shown, hidden] = [await seen(page), await seen(off)];
 			const place = (pages: typeof shown) => pages.map((p) => p.rows.map((r) => [r.top, r.height]));
 			expect(place(hidden), media).toEqual(place(shown));
 
@@ -93,5 +111,5 @@ for (const language of ['en', 'fr']) {
 
 test('a poem with no translations keeps plain three-line rows', async ({ page }) => {
 	await open(page, 'en', {}, true);
-	expect((await rows(page)).flatMap((p) => p.rows).map((r) => r.height)).toEqual(POEM.map(() => ROW_HEIGHT));
+	expect((await settled(page)).flatMap((p) => p.rows).map((r) => r.height)).toEqual(POEM.map(() => ROW_HEIGHT));
 });
