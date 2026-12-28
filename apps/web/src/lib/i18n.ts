@@ -277,7 +277,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'a11y.drawer':                 { en: 'Controls',                     fr: 'Commandes' },
 	'a11y.tocToggle':              { en: 'Expand or collapse',           fr: 'Développer ou réduire' },
 	'a11y.tabs':                   { en: 'Navigation',                   fr: 'Navigation' },
-	// DRAFT, not ruled (2026-12-28): what a screen reader says for Ilya's name in the header, which opens TEXT at the top of the page.
+	// RULED by Dann 2026-12-28 06:32 UTC, EN and FR: what a screen reader says for Ilya's name in the header, which opens TEXT at the top of the page.
 	'a11y.home':                   { en: 'Ilya: go to the top of TEXT', fr: 'Ilya\u00a0: aller en haut de TEXTE' },
 	'a11y.paper':                  { en: 'the page',                         fr: 'la page' },
 	// Lane 172 (screen-reader pass; ruled by Dann 2026-12-20 18:31 UTC): what a screen reader says for the clitic arrow on a word, and the name of the Loupe's two-mode pill.
