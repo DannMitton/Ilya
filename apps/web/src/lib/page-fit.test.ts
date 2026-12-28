@@ -16,13 +16,12 @@ import {
 	estimateMetrics,
 	FALLBACK_FIT,
 	fitRows,
-	MAX_GAP,
-	MIN_GAP,
 	pieceKey,
 	slicePages,
 	type FitMetrics,
 	type PieceMetrics,
 } from './page-fit';
+import { ROW_GAP } from './stack-layout';
 import type { LineData, WordStackData } from './types';
 import { withoutComments } from './source-files.support';
 
@@ -31,8 +30,8 @@ const word = (lineIndex: number, wordIndex: number, extra: Partial<WordStackData
 const line = (n: number, words: number): LineData => ({ lineNumber: n, words: Array.from({ length: words }, (_, i) => word(n, i)) });
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
-/** What the browser measured on 2026-11-03 (the desk's probe, and Code's): a row draws 57.4 px, with nothing below it. */
-const FIT: FitMetrics = { rowBox: 57.40625, overhang: 0, padTop: 4 };
+/** A drawn row without a translation: three steps of 19 px, with nothing below it (measured in the browser, 2026-12-28). */
+const FIT: FitMetrics = { rowBox: 57, overhang: 0, padTop: 4 };
 
 /** The content window for a page: the sheet less its header and the footer's reserve, as `Paper.svelte` computes it with `pageFrame` (lane 80: no floor, `HEADER_GAP` on both sides). */
 function windowFor(size: 'letter' | 'a4', header: number, footer: number): number {
@@ -79,50 +78,58 @@ function expectFit(pages: ReturnType<typeof sliceMeasured>, win: (i: number) => 
 	});
 }
 
-describe('fitRows: ten rows, nine or eight when the gap falls below 18 (Dann), from true heights', () => {
-	it('floors the gap and counts the padding and the overhang, so ten rows never need more than the window', () => {
+describe('fitRows: as many whole rows as the window holds, 17 px apart (Dann 2026-12-28)', () => {
+	it('never needs more than the window, and never leaves room for another row', () => {
 		for (let w = 300; w <= 1100; w += 0.5) {
 			const { rows, gap } = fitRows(w, FIT);
-			expect(Number.isInteger(gap)).toBe(true);
-			expect(gap).toBeLessThanOrEqual(MAX_GAP);
-			if (rows > 8) expect(gap).toBeGreaterThanOrEqual(MIN_GAP);
-			// whenever the window can hold the rows at all, they fit
-			if (w >= rows * FIT.rowBox + (rows - 1) * 18 + FIT.padTop + FIT.overhang) {
-				expect(contentHeight(rows * FIT.rowBox, rows, gap, FIT), `window ${w}`).toBeLessThanOrEqual(w);
-			}
+			expect(gap).toBe(ROW_GAP);
+			expect(rows * 57 + (rows - 1) * 17 + 4, `window ${w}`).toBeLessThanOrEqual(w);
+			expect((rows + 1) * 57 + rows * 17 + 4, `window ${w}`).toBeGreaterThan(w);
 		}
 	});
 
-	it('the Tchaikovsky page 1 in the one frame (lane 80, 16 px above the footer, no 80 px floor): nine rows at 23 px with a one-row legend (footer 90), nine rows at 26 px without (the measured 66)', () => {
-		expect(fitRows(windowFor('letter', TITLE, FOOTERS.one), FIT)).toEqual({ rows: 9, gap: 23 });
-		expect(fitRows(windowFor('letter', TITLE, FOOTERS.none), FIT)).toEqual({ rows: 9, gap: 26 });
-		expect(windowFor('letter', TITLE, FOOTERS.one)).toBe(711);
-		expect(windowFor('letter', TITLE, FOOTERS.none)).toBe(735);
+	it('Letter: a poem with no translation keeps ten rows on page 1 and eleven on a later page, with a legend or without', () => {
+		const page1 = HEADER_HEIGHTS_AT_LETTER.title;
+		// 86 px: the plain footer and one row of legend, as the browser draws them (2026-12-28)
+		expect(fitRows(windowFor('letter', page1, 86), FIT).rows).toBe(10);
+		expect(fitRows(windowFor('letter', page1, FOOTERS.none), FIT).rows).toBe(10);
+		expect(fitRows(windowFor('letter', SUB, 86), FIT).rows).toBe(11);
+		expect(fitRows(windowFor('letter', SUB, FOOTERS.none), FIT).rows).toBe(11);
 	});
 
-	it('the old arithmetic, for the record: ten rows of 56 at a rounded gap of 19 into 729 px needed 735 px plus 1.4 px of ink', () => {
-		const old = 10 * 56 + 9 * 19 + 4;
-		expect(old).toBe(735);
-		expect(old + 1.4 - 729).toBeCloseTo(7.4, 5); // the overrun of step 6
-		// the desk's sum-only fix (padding counted, gap floored) at rows of 56.3 left 1.1 px
-		expect(10 * 56.3 + 9 * 18 + 4 + 1.1 - 729).toBeCloseTo(1.1, 5);
+	it('Letter: eight lines that each hold a translation fit page 1 under a legend, which is what sets the gap at 17', () => {
+		const page1 = windowFor('letter', HEADER_HEIGHTS_AT_LETTER.title, 86);
+		expect(contentHeight(8 * 76, 8, ROW_GAP, FIT)).toBeLessThanOrEqual(page1);
+		expect(contentHeight(8 * 76, 8, ROW_GAP + 1, FIT)).toBeGreaterThan(page1);
 	});
 
-	it('with the desk’s first measure (56.3 px rows, 1.1 px overhang) a 729 px window needs 17.88 px for ten rows, so it too lands on nine', () => {
-		expect(fitRows(729, { rowBox: 56.3, overhang: 1.1, padTop: 4 })).toEqual({ rows: 9, gap: 27 });
+	it('uses the drawn row before the first measurement', () => {
+		expect(FALLBACK_FIT).toEqual({ rowBox: 57, overhang: 0, padTop: 4 });
+	});
+});
+
+describe('the translations on the page (Dann, 2026-12-28)', () => {
+	const win = (i: number) => windowFor('letter', i === 0 ? TITLE : SUB, 90);
+	const many = (extra: (i: number) => Partial<LineData>) => Array.from({ length: 24 }, (_, i) => ({ ...line(i, 4), ...extra(i) }));
+	const onPages = (lines: LineData[]) => sliceMeasured(lines, uniform(7), win).map((p) => p.lines.map((l) => l.lineNumber));
+
+	it('two lines that share a translation stay on one page', () => {
+		const first = onPages(many(() => ({})))[0].length;
+		const pages = onPages(many((i) => (i === first - 1 ? { joinsNext: true } : { translation: 'a line' })));
+		expect(pages[0]).toHaveLength(first - 1);
+		expect(pages[1].slice(0, 2)).toEqual([first - 1, first]);
 	});
 
-	it('the same rule on A4 (794 by 1123), where the window is taller', () => {
-		const w = windowFor('a4', TITLE, FOOTERS.one);
-		expect(w).toBe(1123 - (48 + 127 + 16) - (48 + 90 + 16));
-		const { rows, gap } = fitRows(w, FIT);
-		expect(rows).toBe(10);
-		expect(gap).toBeGreaterThanOrEqual(MIN_GAP);
-		expect(contentHeight(rows * FIT.rowBox, rows, gap, FIT)).toBeLessThanOrEqual(w);
+	it('three or more may part, so no page stands half empty for them', () => {
+		const first = onPages(many(() => ({})))[0].length;
+		const pages = onPages(many((i) => (i >= first - 2 && i <= first ? { joinsNext: true } : { translation: 'a line' })));
+		expect(pages[0]).toHaveLength(first);
 	});
 
-	it('uses the fallback numbers before the first measurement, and they are the desk’s', () => {
-		expect(FALLBACK_FIT).toEqual({ rowBox: 56.3, overhang: 1.1, padTop: 4 });
+	it('a cut line carries its translation at its end, once', () => {
+		const pages = sliceMeasured([{ ...line(0, 95), translation: 'a long line' }], uniform(8), win);
+		expect(pages.length).toBeGreaterThan(1);
+		expect(pages.flatMap((p) => p.lines.map((l) => l.translation))).toEqual([...pages.slice(1).map(() => undefined), 'a long line']);
 	});
 });
 
@@ -155,7 +162,7 @@ describe('slicePages: many short lines, on every sheet and every footer', () => 
 		expect(plain.reduce((a, b) => a + b)).toBe(25);
 		expect(legend.reduce((a, b) => a + b)).toBe(25);
 		expect(legend[0]).toBeLessThanOrEqual(plain[0]);
-		expect(Math.max(...legend)).toBeLessThanOrEqual(10);
+		expect(Math.max(...legend)).toBeLessThanOrEqual(11);
 	});
 
 	it('is a function of its input: the same lines, measurements, and windows give the same pages, and the windows do not read the pages', () => {
@@ -189,18 +196,18 @@ describe('slicePages: wrapping lines, which the seven-words-a-row estimate count
 		expect(pages.length).toBeGreaterThan(2);
 	});
 
-	it('rows taller than the fit assumed (70 px drawn, 57.4 assumed) cost rows by their measured height: the height decides, not the row count', () => {
+	it('rows taller than the fit assumed (75 px drawn, 57 assumed) cost rows by their measured height: the height decides, not the row count', () => {
 		const win = (i: number) => windowFor('letter', i === 0 ? TITLE : SUB, 90);
-		const m = (l: LineData): PieceMetrics => ({ ...uniform(7)(l), height: uniform(7)(l).rows * 70 });
+		const m = (l: LineData): PieceMetrics => ({ ...uniform(7)(l), height: uniform(7)(l).rows * 75 });
 		const pages = sliceMeasured(Array.from({ length: 20 }, (_, i) => line(i, 3)), m, win, FIT);
 		expectFit(pages, win, m, FIT);
 		expect(pages[0].capacity).toBe(9);
 		expect(pages[0].lines.length).toBeLessThan(9); // nine rows would fit by count, not by height
 	});
 
-	it('counts the content window’s own 4 px padding: eight rows of 68.6 px fit by 2.2 px without it and overrun by 1.8 px with it', () => {
-		const win = (i: number) => windowFor('letter', i === 0 ? TITLE : SUB, 90); // 719 px on page 1, gap 24
-		const m = (l: LineData): PieceMetrics => ({ ...uniform(7)(l), height: uniform(7)(l).rows * 68.6 });
+	it('counts the content window’s own 4 px padding: eight rows of 74.75 px fit by 2 px without it and overrun by 2 px with it', () => {
+		const win = (i: number) => windowFor('letter', i === 0 ? TITLE : SUB, 90); // 719 px on page 1, gap 17
+		const m = (l: LineData): PieceMetrics => ({ ...uniform(7)(l), height: uniform(7)(l).rows * 74.75 });
 		const pages = sliceMeasured(Array.from({ length: 20 }, (_, i) => line(i, 3)), m, win, FIT);
 		expectFit(pages, win, m, FIT); // hand-computed, padding included
 		expect(pages[0].lines.length).toBe(7);
