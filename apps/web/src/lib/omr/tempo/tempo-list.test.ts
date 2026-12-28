@@ -58,6 +58,7 @@ describe('what is a tempo mark', () => {
 describe('what the reader got wrong', () => {
 	it('mends a letter in a longer word', () => {
 		expect(read('Moderalo')).toEqual(['steady: Moderato']);
+		expect(read('Meno messo e tranquillo')).toEqual(['steady: Meno mosso e tranquillo']);
 	});
 
 	it('does not make a tempo of a short sung word', () => {
@@ -65,8 +66,19 @@ describe('what the reader got wrong', () => {
 		expect(read('bruit')).toEqual([]);
 	});
 
-	it('does not take a lone word the reader was unsure of', () => {
-		expect(read('lento', 12)).toEqual([]);
+	it('says where the reader was unsure of a lone word', () => {
+		expect(tempoIn(line('lento', 12)).map((m) => m.unsure)).toEqual([true]);
+		expect(tempoIn(line('lento', 60)).map((m) => m.unsure)).toEqual([false]);
+	});
+
+	it('parts a tempo from the metronome mark printed against it', () => {
+		expect(read('Andante(M.M.')).toEqual(['steady: Andante']);
+	});
+
+	it('writes no joining word that lost the word it joined', () => {
+		expect(read('Allegro a')).toEqual(['steady: Allegro']);
+		expect(read('ed acceler.')).toEqual(['turn: acceler.']);
+		expect(read('un poco rit.')).toEqual(['turn: un poco rit.']);
 	});
 
 	it('does not join words that stand far apart', () => {

@@ -35,13 +35,14 @@ export interface PageStaves {
 	slope: number;
 }
 
-/** One row of letters as a picture of its own, and where its corner stands on the page. */
+/** One row of letters: where it stands on the page, and which of the pixels there are its own. The picture is cut from the page at its full size (`tempo.worker.ts`), so no letter is drawn from a smaller one. */
 export interface LiftedRow {
 	x: number;
 	y: number;
 	width: number;
 	height: number;
-	data: Uint8Array;
+	/** 1 where the pixel is the row's, 0 where it is anything else, row by row. */
+	mine: Uint8Array;
 }
 
 interface Piece {
@@ -162,7 +163,7 @@ function rowsOf(pieces: readonly Piece[], sp: number): Piece[][] {
 
 /** Lifts every row of letters off the page. */
 export function liftWords(page: GreyPage, on: PageStaves): LiftedRow[] {
-	const { width: W, height: H, data } = page;
+	const { width: W, height: H } = page;
 	const sp = on.space;
 	const { labels, boxes } = piecesOf(inkOf(page), W, H);
 	const pieces = letterPieces(boxes, on);
@@ -180,15 +181,15 @@ export function liftWords(page: GreyPage, on: PageStaves): LiftedRow[] {
 		const top = Math.max(0, Math.trunc(y0 - 0.6 * sp));
 		const width = Math.min(W, Math.trunc(x1 + 1.3 * sp)) - left;
 		const height = Math.min(H, Math.trunc(y1 + 0.4 * sp)) - top;
-		const crop = new Uint8Array(width * height).fill(255);
+		const own = new Uint8Array(width * height);
 		for (let y = 0; y < height; y++) {
 			for (let x = 0; x < width; x++) {
 				if (!mine.has(labels[(top + y) * W + left + x])) continue;
 				// A pixel round the ink comes with it: the grey edge of a letter is what makes it smooth.
-				for (let yy = Math.max(0, y - 1); yy <= Math.min(height - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(width - 1, x + 1); xx++) crop[yy * width + xx] = data[(top + yy) * W + left + xx];
+				for (let yy = Math.max(0, y - 1); yy <= Math.min(height - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(width - 1, x + 1); xx++) own[yy * width + xx] = 1;
 			}
 		}
-		out.push({ x: left, y: top, width, height, data: crop });
+		out.push({ x: left, y: top, width, height, mine: own });
 	}
 	return out;
 }

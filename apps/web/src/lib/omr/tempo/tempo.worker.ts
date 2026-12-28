@@ -2,7 +2,7 @@
  * The tempo reader's Worker (N.178): one page in; its systems, its lifted rows as pictures, and the page itself, small, out. The reading is
  * the page thread's (`tempo-client.ts`), because tesseract.js makes a Worker of its own.
  */
-import { decodeGreyPage, firstChannel, type GreyPage } from '../grey-page';
+import { firstChannel, type GreyPage } from '../grey-page';
 import type { StaffBoxLike } from '../staff-geometry';
 import { describeError } from '../words/underlay-reader';
 import { BORDER, liftWords, TEMPO_PAGE, type LiftedRow } from './tempo-lift';
@@ -45,31 +45,28 @@ function canvasOf(width: number, height: number): { canvas: OffscreenCanvas; ctx
 }
 
 /** The page at the size this reader works on, as pixels and as a picture. A page no larger is taken as it is. */
-async function smallPage(image: Blob): Promise<{ grey: GreyPage; page: Blob; scale: number }> {
-	const bitmap = await createImageBitmap(image);
+async function smallPage(image: Blob, bitmap: ImageBitmap): Promise<{ grey: GreyPage; page: Blob; scale: number }> {
 	const scale = Math.min(1, TEMPO_PAGE / Math.max(bitmap.width, bitmap.height));
-	if (scale === 1) {
-		bitmap.close();
-		return { grey: await decodeGreyPage(image), page: image, scale };
-	}
 	const width = Math.round(bitmap.width * scale);
 	const height = Math.round(bitmap.height * scale);
 	const { canvas, ctx } = canvasOf(width, height);
 	ctx.drawImage(bitmap, 0, 0, width, height);
-	bitmap.close();
-	return { grey: { width, height, data: firstChannel(ctx.getImageData(0, 0, width, height).data) }, page: await canvas.convertToBlob({ type: 'image/png' }), scale };
+	return { grey: { width, height, data: firstChannel(ctx.getImageData(0, 0, width, height).data) }, page: scale === 1 ? image : await canvas.convertToBlob({ type: 'image/png' }), scale };
 }
 
-async function pictureOf(row: LiftedRow, space: number): Promise<RowPicture> {
+/** A row cut from the page at its full size, brought to the reader's size once, with every pixel that is not the row's left white. */
+async function pictureOf(row: LiftedRow, bitmap: ImageBitmap, scale: number, space: number): Promise<RowPicture> {
 	const grown = Math.min(GROWN_MOST, ROW_SPACE / space);
-	const rgba = new Uint8ClampedArray(row.data.length * 4);
-	row.data.forEach((v, i) => rgba.fill(v, i * 4, i * 4 + 3).fill(255, i * 4 + 3, i * 4 + 4));
-	const small = canvasOf(row.width, row.height);
-	small.ctx.putImageData(new ImageData(rgba, row.width, row.height), 0, 0);
 	const w = Math.round(row.width * grown);
 	const h = Math.round(row.height * grown);
 	const { canvas, ctx } = canvasOf(w + 2 * BORDER.x, h + 2 * BORDER.y);
-	ctx.drawImage(small.canvas, BORDER.x, BORDER.y, w, h);
+	ctx.drawImage(bitmap, row.x / scale, row.y / scale, row.width / scale, row.height / scale, BORDER.x, BORDER.y, w, h);
+	const picture = ctx.getImageData(BORDER.x, BORDER.y, w, h);
+	for (let y = 0; y < h; y++) {
+		const from = Math.min(row.height - 1, Math.floor(y / grown)) * row.width;
+		for (let x = 0; x < w; x++) if (!row.mine[from + Math.min(row.width - 1, Math.floor(x / grown))]) picture.data.fill(255, (y * w + x) * 4, (y * w + x) * 4 + 4);
+	}
+	ctx.putImageData(picture, BORDER.x, BORDER.y);
 	return { picture: await canvas.convertToBlob({ type: 'image/png' }), x: row.x, y: row.y, grown };
 }
 
@@ -77,9 +74,11 @@ scope.onmessage = async (e) => {
 	const { id, image, musicXml, staves } = e.data;
 	try {
 		const t0 = performance.now();
-		const { grey, page, scale } = await smallPage(image);
+		const bitmap = await createImageBitmap(image);
+		const { grey, page, scale } = await smallPage(image, bitmap);
 		const places = placesOnPage(grey, musicXml, staves, scale);
-		const rows = places ? await Promise.all(liftWords(grey, places).map((row) => pictureOf(row, places.space))) : [];
+		const rows = places ? await Promise.all(liftWords(grey, places).map((row) => pictureOf(row, bitmap, scale, places.space))) : [];
+		bitmap.close();
 		scope.postMessage({ id, ok: true, page, rows, places, scale, ms: performance.now() - t0 });
 	} catch (err) {
 		scope.postMessage({ id, ok: false, error: describeError(err) });

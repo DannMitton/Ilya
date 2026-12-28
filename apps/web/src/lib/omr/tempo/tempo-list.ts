@@ -84,7 +84,7 @@ interface Known extends Entry {
 	off: number;
 }
 
-/** The list's word for a token: itself, or with one letter wrong in five or six, and two in seven or more. */
+/** The list's word for a token: itself, or with one letter wrong in five or six, and two in seven or more. « Messo » is as near « mesto » as « mosso », and the word that makes a tempo is taken. */
 function known(token: string): Known | null {
 	const key = bare(token);
 	if (!key) return null;
@@ -96,7 +96,7 @@ function known(token: string): Known | null {
 		const allowed = letters < 5 ? 0 : letters < 7 ? 1 : 2;
 		if (!allowed) continue;
 		const off = edits(key, word, allowed);
-		if (off <= allowed && (!best || off < best.off)) best = { ...entry, key: word, off };
+		if (off <= allowed && (!best || off < best.off || (off === best.off && best.kind === 'with' && entry.kind !== 'with'))) best = { ...entry, key: word, off };
 	}
 	return best;
 }
@@ -123,7 +123,10 @@ export interface Found {
 	raw: string;
 	/** Letters the reader had wrong, over the mark. */
 	off: number;
+	/** The least certain of its words, 0 to 100. */
 	conf: number;
+	/** A lone word the reader was unsure of: a mark only where the other look at the page gives the same word there (`tempo-marks.ts`). */
+	unsure: boolean;
 	x0: number;
 	y0: number;
 	x1: number;
@@ -132,7 +135,7 @@ export interface Found {
 
 /** A mark's words are no further apart than this many heights of a word (and ten pixels, for a word of low letters). */
 const WORD_GAP = 4;
-/** A lone word read with less certainty than this is not taken. */
+/** A lone word read with less certainty than this is not taken by itself. */
 const SURE = 20;
 /** The I of « Tempo I » as readers return it: a stroke, a bracket, a figure. */
 const ROMAN_ONE = /^[|!\][TIJ1l]\.?.?$/;
@@ -156,15 +159,18 @@ function kindOf(run: readonly Known[], next: string): TempoKind | null {
 	return null;
 }
 
+/** Words that join two others: one left at a mark's end or beginning joined a word the reader lost (« Allegro a[gitato] », « [cresc.] ed acceler. »). */
+const ENDS_NOTHING = new Set(['a', 'al', 'ad', 'e', 'ed', 'di', 'del', 'con', 'in', 'un', 'une', 'la', 'ma', 'non', 'come', 'quasi', 'senza', 'und', 'zu', 'i', 'l', '1']);
+const OPENS_NOTHING = new Set(['e', 'ed', 'ma', 'und', 'di', 'del', 'i', 'l', '1']);
+
 /** The mark as the score writes it: the list's spelling, the print's capital, and I for the figure after « Tempo ». */
 function written(run: readonly Known[], tokens: readonly string[], kind: TempoKind, next: string): string {
 	let from = 0;
 	let to = run.length;
-	const mood = (w: Known) => w.kind === 'mood' || w.key === 'cresc' || w.key === 'crescendo';
-	if (kind !== 'steady') {
-		while (from < to && mood(run[from])) from++;
-		while (to > from && mood(run[to - 1])) to--;
-	}
+	const extra = (w: Known, joins: ReadonlySet<string>) => joins.has(w.key) || (kind !== 'steady' && (w.kind === 'mood' || w.key === 'cresc' || w.key === 'crescendo'));
+	while (from < to && extra(run[from], OPENS_NOTHING)) from++;
+	// The I of « Tempo I » is a stroke like the l of « l’istesso », so a return keeps its end.
+	while (to > from && kind !== 'back' && extra(run[to - 1], ENDS_NOTHING)) to--;
 	const out = run.slice(from, to).map((w) => w.written);
 	const tempo = run.slice(from, to).findIndex((w) => w.key === 'tempo');
 	if (kind === 'back' && tempo >= 0) {
@@ -179,7 +185,7 @@ function written(run: readonly Known[], tokens: readonly string[], kind: TempoKi
 export function tempoIn(line: readonly ReadWord[]): Found[] {
 	const tokens = line.flatMap((word) =>
 		word.text
-			.split(/(?<=[a-zà-ü])\.(?=[a-z])|\s+/)
+			.split(/(?<=[a-zà-ü])\.(?=[a-z])|(?=\()|\s+/)
 			.filter(Boolean)
 			.map((text) => ({ text, known: known(text), word })),
 	);
@@ -197,10 +203,10 @@ export function tempoIn(line: readonly ReadWord[]): Found[] {
 		const next = tokens[j]?.text ?? '';
 		const kind = kindOf(run, next);
 		const conf = Math.min(...part.map((t) => t.word.conf));
-		// A lone short word is not mended (a sung « parle » became « parte ») unless a full stop follows it, and not taken where the reader was unsure.
+		// A lone short word is not mended (a sung « parle » became « parte ») unless a full stop follows it.
 		const lone = run.length === 1;
 		const guessed = lone && run[0].off > 0 && run[0].key.length < 7 && !part[0].text.trimEnd().endsWith('.');
-		if (kind && !guessed && !(lone && conf < SURE)) {
+		if (kind && !guessed) {
 			const boxes = part.map((t) => t.word);
 			out.push({
 				kind,
@@ -209,6 +215,7 @@ export function tempoIn(line: readonly ReadWord[]): Found[] {
 				raw: part.map((t) => t.text).join(' '),
 				off: run.reduce((n, w) => n + w.off, 0),
 				conf,
+				unsure: lone && conf < SURE,
 				x0: Math.min(...boxes.map((b) => b.x0)),
 				y0: Math.min(...boxes.map((b) => b.y0)),
 				x1: Math.max(...boxes.map((b) => b.x1)),

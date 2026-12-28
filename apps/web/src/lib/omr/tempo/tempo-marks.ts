@@ -32,15 +32,18 @@ const ONE_MOMENT = 6;
 /** The marks among the reader's lines, one for each place on the page. */
 export function marksOnPage(lines: readonly (readonly ReadWord[])[], page: PagePlaces): SeatedMark[] {
 	const sp = page.space;
-	const seated = lines.flatMap(tempoIn).flatMap((mark) => {
+	const near = (a: Found, b: Found) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > -sp && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > -0.3 * sp;
+	const found = lines.flatMap(tempoIn);
+	// The two looks see the page differently, so a word that both give at one place is there, however unsure each was.
+	const said = found.filter((m) => !m.unsure || found.some((o) => o !== m && near(o, m) && o.words.includes(m.words[0])));
+	const seated = said.flatMap((mark) => {
 		const place = placeMark(mark, page);
 		return place ? [{ ...mark, place }] : [];
 	});
 	seated.sort((a, b) => b.words.length - a.words.length || a.off - b.off || b.conf - a.conf);
 	const out: SeatedMark[] = [];
 	for (const m of seated) {
-		const taken = out.some((o) => Math.min(m.x1, o.x1) - Math.max(m.x0, o.x0) > -sp && Math.min(m.y1, o.y1) - Math.max(m.y0, o.y0) > -0.3 * sp);
-		if (!taken) out.push(m);
+		if (!out.some((o) => near(o, m))) out.push(m);
 	}
 	return out;
 }

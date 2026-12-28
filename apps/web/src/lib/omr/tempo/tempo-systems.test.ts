@@ -35,7 +35,7 @@ const xml = `<score-partwise><part-list/><part id="P1">${bars([rest, note(560, 1
 	note(540, 620, 1),
 ])}</part></score-partwise>`;
 
-const found = (text: string, x: number, y: number, kind: Found['kind'] = 'steady'): Found => ({ kind, text, raw: text, words: text.toLowerCase().replace(/\./g, '').split(' '), off: 0, conf: 90, x0: x, x1: x + 60, y0: y, y1: y + 10 });
+const found = (text: string, x: number, y: number, kind: Found['kind'] = 'steady'): Found => ({ kind, text, raw: text, words: text.toLowerCase().replace(/\./g, '').split(' '), off: 0, conf: 90, unsure: false, x0: x, x1: x + 60, y0: y, y1: y + 10 });
 const places = placesOnPage(page, xml, boxes, 0.5)!;
 const at = (m: Found) => {
 	const p = placeMark(m, places);
@@ -81,10 +81,17 @@ describe('where a mark belongs', () => {
 });
 
 describe('one mark for each moment', () => {
-	const word = (text: string, x: number, y: number) => ({ text, conf: 90, x0: x, y0: y, x1: x + 10 * text.length, y1: y + 10 });
+	const word = (text: string, x: number, y: number, conf = 90) => ({ text, conf, x0: x, y0: y, x1: x + 10 * text.length, y1: y + 10 });
 
 	it('keeps one reading of one place, the one with more words', () => {
 		expect(marksOnPage([[word('Andante', 110, 70)], [word('Andante', 110, 70), word('mosso', 190, 70)]], places).map((m) => m.text)).toEqual(['Andante mosso']);
+	});
+
+	it('takes a word the reader was unsure of only where both looks give it', () => {
+		const unsure = word('Lento', 110, 70, 5);
+		expect(marksOnPage([[unsure]], places)).toEqual([]);
+		expect(marksOnPage([[unsure], [{ ...unsure }]], places).map((m) => m.text)).toEqual(['Lento']);
+		expect(marksOnPage([[unsure], [word('Lento', 600, 70, 5)]], places)).toEqual([]);
 	});
 
 	it('makes one of a tempo printed over the voice and again over the piano', () => {
