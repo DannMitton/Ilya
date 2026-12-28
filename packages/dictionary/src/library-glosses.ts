@@ -504,4 +504,13 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['ужасаться', { en: 'to be horrified', fr: 's’épouvanter' }],
   ['тревожиться', { en: 'to be anxious', fr: 's’inquiéter', t: 1 }],
   ['вспорхнуть', { en: 'to flutter up', fr: 's’envoler' }],
+  // Eight more that stopped mid-sense in the library's songs ("to listen to from", "to become more"), from the source's own words.
+  ['обмолвиться', { en: 'to make a slip', fr: 'faire un lapsus', t: 1 }],
+  ['посыпать', { en: 'to sprinkle, to pour', fr: 'saupoudrer, verser' }],
+  ['хорошеть', { en: 'to grow prettier', fr: 'embellir', t: 1 }],
+  ['бывать', { en: 'to be, to happen', fr: 'être, arriver' }],
+  ['прослушать', { en: 'to listen to the end', fr: 'écouter en entier', t: 1 }],
+  ['отнять', { en: 'to take away', fr: 'enlever' }],
+  ['изведать', { en: 'to come to know', fr: 'apprendre' }],
+  ['расстрелять', { en: 'to shoot, to execute', fr: 'fusiller', t: 1 }],
 ]);
