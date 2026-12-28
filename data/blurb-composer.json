@@ -518,33 +518,33 @@
     },
     "pretonic:я": {
       "en": {
-        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (ikanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ reduces to [{ipa}] (ikanye).",
         "citation": "pp. 127–128"
       },
       "fr": {
-        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (ikanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit à [{ipa}] (ikanié).",
         "citation": "pp. 127–128"
       },
       "standalone": true
     },
     "pretonic:е": {
       "en": {
-        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (ikanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ reduces to [{ipa}] (ikanye).",
         "citation": "pp. 127–128"
       },
       "fr": {
-        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (ikanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit à [{ipa}] (ikanié).",
         "citation": "pp. 127–128"
       },
       "standalone": true
     },
     "pretonic:э": {
       "en": {
-        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (ikanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ reduces to [{ipa}] (ikanye).",
         "citation": "pp. 127–128"
       },
       "fr": {
-        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (ikanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit à [{ipa}] (ikanié).",
         "citation": "pp. 127–128"
       },
       "standalone": true
@@ -617,55 +617,55 @@
     },
     "remote:а": {
       "en": {
-        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:о": {
       "en": {
-        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:я": {
       "en": {
-        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:е": {
       "en": {
-        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:э": {
       "en": {
-        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
@@ -683,44 +683,44 @@
     },
     "post-stress-immediate:о": {
       "en": {
-        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "post-stress-immediate:я": {
       "en": {
-        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "post-stress-immediate:е": {
       "en": {
-        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "post-stress-immediate:э": {
       "en": {
-        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
@@ -805,7 +805,7 @@
         "citation": "pp. 301–303 + Avanesov 1989, p. 660"
       },
       "fr": {
-        "template": "⟨{char}⟩ se prononce [{ipa}] et la vélaire qui le précède reste dure : c’est la prononciation scénique de la terminaison inaccentuée ⟨-ий⟩, que Grayson juge plus appropriée à la diction lyrique. Avanesov consigne cette prononciation et la prononciation molle comme toutes deux littéraires, la dure suivant l’ancienne norme moscovite. Lorsque le poème fait rimer cette terminaison avec un ⟨-ой⟩ inaccentué, Ilya la prononce plutôt [ʌj], afin que la rime soit respectée (Grayson, p. 302).",
+        "template": "⟨{char}⟩ se prononce [{ipa}] et la vélaire qui le précède reste dure : c’est la prononciation scénique de la terminaison inaccentuée ⟨-ий⟩, que Grayson juge plus appropriée à la diction lyrique. Avanesov tient cette prononciation et la prononciation molle pour littéraires toutes deux, la dure suivant l’ancienne norme moscovite. Lorsque le poème fait rimer cette terminaison avec un ⟨-ой⟩ inaccentué, Ilya la prononce plutôt [ʌj], afin que la rime soit respectée (Grayson, p. 302).",
         "citation": "pp. 301–303 + Avanesov 1989, p. 660"
       },
       "standalone": true
@@ -1634,33 +1634,33 @@
     },
     "pretonic-interpalatal:е": {
       "en": {
-        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
         "citation": "pp. 125, 127–128"
       },
       "fr": {
-        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
         "citation": "pp. 125, 127–128"
       },
       "standalone": true
     },
     "pretonic-interpalatal:я": {
       "en": {
-        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
         "citation": "pp. 125, 127–128"
       },
       "fr": {
-        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
         "citation": "pp. 125, 127–128"
       },
       "standalone": true
     },
     "pretonic-interpalatal:э": {
       "en": {
-        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
         "citation": "pp. 125, 127–128"
       },
       "fr": {
-        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
         "citation": "pp. 125, 127–128"
       },
       "standalone": true
@@ -1671,7 +1671,7 @@
         "citation": "p. 169"
       },
       "fr": {
-        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant ⟨{trigger}⟩, une lettre voyelle palatalisatrice.",
+        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant ⟨{trigger}⟩, une lettre vocalique palatalisante.",
         "citation": "p. 169"
       },
       "standalone": true
@@ -2473,92 +2473,92 @@
   "implications": {
     "remote:а": {
       "en": {
-        "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
-        "citation": "pp. 108–112"
+        "template": "Sing [{ipa}] like the vowel in “but”, with your lips, jaw, and tongue relaxed and your throat open. On a long note, bring it back toward [ɑ].",
+        "citation": "pp. 108–109, 128"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle la plus réduite du russe; elle doit sonner neutre et centralisée.",
-        "citation": "pp. 108–112"
+        "template": "Chantez [{ipa}] comme le [ɔ] de « porte », sans jamais arrondir les lèvres. Détendez les lèvres, la mâchoire et la langue, et ouvrez la gorge. Sur une note longue, ramenez cette voyelle vers [ɑ].",
+        "citation": "pp. 108–109, 128"
       }
     },
     "remote:о": {
       "en": {
-        "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
-        "citation": "pp. 108–112"
+        "template": "Sing [{ipa}] like the vowel in “but”, with your lips, jaw, and tongue relaxed and your throat open. On a long note, bring it back toward [ɑ].",
+        "citation": "pp. 108–109, 128"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle la plus réduite du russe; elle doit sonner neutre et centralisée.",
-        "citation": "pp. 108–112"
+        "template": "Chantez [{ipa}] comme le [ɔ] de « porte », sans jamais arrondir les lèvres. Détendez les lèvres, la mâchoire et la langue, et ouvrez la gorge. Sur une note longue, ramenez cette voyelle vers [ɑ].",
+        "citation": "pp. 108–109, 128"
       }
     },
     "remote:я": {
       "en": {
-        "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
-        "citation": "pp. 108–112"
+        "template": "Sing [{ipa}] like the vowel in “but”, with your lips, jaw, and tongue relaxed and your throat open. On a long note, bring it back toward [ɑ].",
+        "citation": "pp. 108–109, 128"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle la plus réduite du russe; elle doit sonner neutre et centralisée.",
-        "citation": "pp. 108–112"
+        "template": "Chantez [{ipa}] comme le [ɔ] de « porte », sans jamais arrondir les lèvres. Détendez les lèvres, la mâchoire et la langue, et ouvrez la gorge. Sur une note longue, ramenez cette voyelle vers [ɑ].",
+        "citation": "pp. 108–109, 128"
       }
     },
     "remote:е": {
       "en": {
-        "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
-        "citation": "pp. 108–112"
+        "template": "Sing [{ipa}] like the vowel in “but”, with your lips, jaw, and tongue relaxed and your throat open. On a long note, bring it back toward [ɑ].",
+        "citation": "pp. 108–109, 128"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle la plus réduite du russe; elle doit sonner neutre et centralisée.",
-        "citation": "pp. 108–112"
+        "template": "Chantez [{ipa}] comme le [ɔ] de « porte », sans jamais arrondir les lèvres. Détendez les lèvres, la mâchoire et la langue, et ouvrez la gorge. Sur une note longue, ramenez cette voyelle vers [ɑ].",
+        "citation": "pp. 108–109, 128"
       }
     },
     "remote:э": {
       "en": {
-        "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
-        "citation": "pp. 108–112"
+        "template": "Sing [{ipa}] like the vowel in “but”, with your lips, jaw, and tongue relaxed and your throat open. On a long note, bring it back toward [ɑ].",
+        "citation": "pp. 108–109, 128"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle la plus réduite du russe; elle doit sonner neutre et centralisée.",
-        "citation": "pp. 108–112"
+        "template": "Chantez [{ipa}] comme le [ɔ] de « porte », sans jamais arrondir les lèvres. Détendez les lèvres, la mâchoire et la langue, et ouvrez la gorge. Sur une note longue, ramenez cette voyelle vers [ɑ].",
+        "citation": "pp. 108–109, 128"
       }
     },
     "post-stress-immediate:о": {
       "en": {
-        "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
-        "citation": "pp. 108–112"
+        "template": "Sing [{ipa}] like the vowel in “but”, with your lips, jaw, and tongue relaxed and your throat open. On a long note, bring it back toward [ɑ].",
+        "citation": "pp. 108–109, 128"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle la plus réduite du russe; elle doit sonner neutre et centralisée.",
-        "citation": "pp. 108–112"
+        "template": "Chantez [{ipa}] comme le [ɔ] de « porte », sans jamais arrondir les lèvres. Détendez les lèvres, la mâchoire et la langue, et ouvrez la gorge. Sur une note longue, ramenez cette voyelle vers [ɑ].",
+        "citation": "pp. 108–109, 128"
       }
     },
     "post-stress-immediate:я": {
       "en": {
-        "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
-        "citation": "pp. 108–112"
+        "template": "Sing [{ipa}] like the vowel in “but”, with your lips, jaw, and tongue relaxed and your throat open. On a long note, bring it back toward [ɑ].",
+        "citation": "pp. 108–109, 128"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle la plus réduite du russe; elle doit sonner neutre et centralisée.",
-        "citation": "pp. 108–112"
+        "template": "Chantez [{ipa}] comme le [ɔ] de « porte », sans jamais arrondir les lèvres. Détendez les lèvres, la mâchoire et la langue, et ouvrez la gorge. Sur une note longue, ramenez cette voyelle vers [ɑ].",
+        "citation": "pp. 108–109, 128"
       }
     },
     "post-stress-immediate:е": {
       "en": {
-        "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
-        "citation": "pp. 108–112"
+        "template": "Sing [{ipa}] like the vowel in “but”, with your lips, jaw, and tongue relaxed and your throat open. On a long note, bring it back toward [ɑ].",
+        "citation": "pp. 108–109, 128"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle la plus réduite du russe; elle doit sonner neutre et centralisée.",
-        "citation": "pp. 108–112"
+        "template": "Chantez [{ipa}] comme le [ɔ] de « porte », sans jamais arrondir les lèvres. Détendez les lèvres, la mâchoire et la langue, et ouvrez la gorge. Sur une note longue, ramenez cette voyelle vers [ɑ].",
+        "citation": "pp. 108–109, 128"
       }
     },
     "post-stress-immediate:э": {
       "en": {
-        "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
-        "citation": "pp. 108–112"
+        "template": "Sing [{ipa}] like the vowel in “but”, with your lips, jaw, and tongue relaxed and your throat open. On a long note, bring it back toward [ɑ].",
+        "citation": "pp. 108–109, 128"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle la plus réduite du russe; elle doit sonner neutre et centralisée.",
-        "citation": "pp. 108–112"
+        "template": "Chantez [{ipa}] comme le [ɔ] de « porte », sans jamais arrondir les lèvres. Détendez les lèvres, la mâchoire et la langue, et ouvrez la gorge. Sur une note longue, ramenez cette voyelle vers [ɑ].",
+        "citation": "pp. 108–109, 128"
       }
     },
     "stressed-interpalatal:е": {

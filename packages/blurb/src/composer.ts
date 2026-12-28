@@ -327,7 +327,7 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
   // Implication lookup (optional; absence is valid for some processes). The articulatory sentences keyed
   // soft:* and hard:л (pp. 204-205) are no longer reached: a palatalization comment is exactly its ratified
   // string (row 175 step 3), and the desk rules whether those sentences return or retire.
-  // "the most reduced vowel in Russian" describes [ʌ] alone (Grayson p. 108); a remote or post-stress [ɪ] or [i] gets no such sentence.
+  // How to sing [ʌ] (RULED by Dann 2026-12-28 06:49 UTC; Grayson pp. 108-109, 128) is said of [ʌ] alone; a remote or post-stress [ɪ] or [i] gets no such sentence.
   const reducedOnly = (rule === 'remote' || rule === 'post-stress-immediate') && ipa !== 'ʌ';
   // A consonant that changes voicing AND softens (сделать [zʲdʲ], сделка p. 220) does not keep "only the voicing changes".
   const voicingSoft = (rule === 'regressive-voicing' || rule === 'regressive-devoicing') && features?.soft === true;

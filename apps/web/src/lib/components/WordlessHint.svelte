@@ -83,7 +83,7 @@
 		z-index: 30;
 		box-sizing: border-box;
 		width: min(34rem, calc(100vw - 2rem));
-		padding: 0.75rem 2.25rem 0.75rem 1rem;
+		padding: var(--space-12) var(--space-40) var(--space-12) var(--space-16);
 		background: #fffdf8;
 		color: var(--ink-primary);
 		border: 1px solid var(--lavender);
@@ -93,8 +93,8 @@
 		font-size: var(--text-2); /* the chrome's body size; at 16 the card ran four lines on a phone and climbed under the Loupe */
 		line-height: 1.45;
 	}
-	/* Below 1400 px CONTROLS lowers to a 44 px pull at the screen's foot (Drawer.svelte); the hint sits just above it. */
-	@media (max-width: 1399px) {
+	/* Below 1024 px CONTROLS lowers to a 44 px pull at the screen's foot (Drawer.svelte); the hint sits just above it. */
+	@media (max-width: 1023px) {
 		.wordless-hint {
 			bottom: calc(var(--pull-height) + 0.75rem + env(safe-area-inset-bottom, 0px));
 		}
@@ -111,10 +111,10 @@
 	}
 	.wordless-hint :global(.banner-x) {
 		top: -0.25rem;
-		right: -1.75rem;
+		right: -2rem;
 	}
 	.wordless-text {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-8);
 	}
 	.wordless-open {
 		font: inherit;
@@ -123,7 +123,7 @@
 		background: var(--lavender-ink);
 		border: none;
 		border-radius: 999px;
-		padding: 0.5rem 0.75rem;
+		padding: var(--space-8) var(--space-12);
 		min-height: 2.25rem;
 		cursor: pointer;
 	}

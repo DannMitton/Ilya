@@ -41,7 +41,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		column-gap: 0.5rem;
+		column-gap: var(--space-8);
 		min-height: 44px;
 		border-bottom: 1px solid rgba(var(--ink-primary-rgb), 0.08);
 	}
@@ -54,7 +54,7 @@
 		color: var(--ink-tertiary);
 		flex: none;
 		min-width: 62px;
-		padding: 8px 0;
+		padding: var(--space-8) 0;
 	}
 
 	.intake-receipt .line {
@@ -66,7 +66,7 @@
 	}
 
 	.source {
-		margin-left: 0.25rem;
+		margin-left: var(--space-4);
 		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
@@ -76,7 +76,7 @@
 		flex: none;
 		min-height: 44px;
 		margin-left: auto;
-		padding: 0 8px;
+		padding: 0 var(--space-8);
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);

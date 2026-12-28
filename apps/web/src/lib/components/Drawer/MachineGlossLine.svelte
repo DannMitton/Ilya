@@ -20,7 +20,7 @@
 
 <style>
 	.machine-gloss-line {
-		margin: 0 0 0.125rem;
+		margin: 0 0 var(--space-2);
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		line-height: 1.35;

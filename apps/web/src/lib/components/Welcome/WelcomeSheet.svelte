@@ -105,12 +105,13 @@
 	/**
 	 * WHERE FOCUS GOES WHEN THE SHEET CLOSES (the desk's review, defect 6; amendment 2026-11-16 item 1): to a real control, never the document. The sheet had
 	 * remembered `document.activeElement` at open, which on a first visit is `<body>`, so a keyboard singer who chose Begin was dropped at the top of the page with
-	 * nothing focused. Now it is the first focusable control of the header in document order (the language pill; the lookup does not test visibility); if the header has none, the first control in the app.
+	 * nothing focused. Now it is the language pill; failing that, the header's first focusable control, then the app's. NOT the CONTROLS button, which comes first in the header since
+	 * 2026-12-22: a second press of Enter would hide CONTROLS on a first visit.
 	 */
 	function focusFirstControl() {
 		const CONTROL = 'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 		const shell = document.querySelector('.app-shell');
-		(shell?.querySelector<HTMLElement>(`header ${CONTROL.split(', ').join(', header ')}`) ?? shell?.querySelector<HTMLElement>(CONTROL))?.focus();
+		(shell?.querySelector<HTMLElement>('header .lang-pill') ?? shell?.querySelector<HTMLElement>(`header ${CONTROL.split(', ').join(', header ')}`) ?? shell?.querySelector<HTMLElement>(CONTROL))?.focus();
 	}
 	let leaveTimer: ReturnType<typeof setTimeout> | undefined;
 	onMount(() => () => {
@@ -205,7 +206,7 @@
 		backdrop-filter: blur(2px);
 		display: grid;
 		place-items: center;
-		padding: 24px;
+		padding: var(--space-24);
 		box-sizing: border-box;
 		transition: opacity var(--leave) ease-out;
 	}
@@ -276,7 +277,7 @@
 		background: var(--drawer-bg);
 		border: 1px solid var(--sage-head);
 		border-radius: 999px;
-		padding: 10px 18px;
+		padding: 10px 18px; /* space: the ratified board */
 		cursor: pointer;
 		white-space: nowrap;
 	}
@@ -288,7 +289,7 @@
 	}
 
 	.copy {
-		margin: 104px 40px 0 auto;
+		margin: 104px 40px 0 auto; /* space: the ratified board */
 		width: min(420px, calc(100% - 80px));
 		text-align: right;
 	}
@@ -301,7 +302,7 @@
 	}
 	/* The public beta's quiet label under the wordmark, in the same grey as the line below it. */
 	.beta {
-		margin: 2px 0 0;
+		margin: var(--space-2) 0 0;
 		font-size: var(--text-1);
 		line-height: 16px;
 		letter-spacing: 0.08em;
@@ -309,14 +310,14 @@
 		color: var(--ink-tertiary);
 	}
 	h1 {
-		margin: 6px 0 0;
+		margin: 6px 0 0; /* space: the ratified board */
 		font-size: var(--text-3);
 		line-height: 24px;
 		font-weight: 400;
 		color: var(--ink-tertiary);
 	}
 	.caution {
-		margin: 26px 0 0 auto;
+		margin: 26px 0 0 auto; /* space: the ratified board */
 		width: min(380px, 100%);
 		font-size: var(--text-3);
 		line-height: 24px;
@@ -334,7 +335,7 @@
 		right: 40px;
 		bottom: 36px;
 		border-top: 1px solid var(--sage-head);
-		padding: 18px 150px 0 0;
+		padding: 18px 150px 0 0; /* space: the ratified board, and clear of Begin */
 		font-size: var(--text-1);
 		line-height: 17px;
 		color: var(--ink-tertiary);
@@ -344,7 +345,7 @@
 		text-align: left;
 	}
 	.foot .canada {
-		margin-top: 10px;
+		margin-top: 10px; /* space: the ratified board */
 	}
 	/* The flag sits in the sentence, at the end of the first one (Dann 22:55; his ruling of 22:01). */
 	.flag {
@@ -352,7 +353,7 @@
 		width: 22px;
 		height: 11px;
 		vertical-align: -1px;
-		margin-left: 6px;
+		margin-left: 6px; /* space: the ratified board */
 	}
 	/* Dann's dissertation title does not break (Dann 22:02). A phone lifts this below the width at which it overflows its measure (brief section 8). */
 	.sheet :global(.nowrap) {
@@ -379,7 +380,7 @@
 		background: var(--sage-jewel);
 		border: 0;
 		border-radius: 999px;
-		padding: 13px 32px;
+		padding: 13px 32px; /* space: the ratified board */
 		cursor: pointer;
 	}
 	.go:hover {
@@ -396,13 +397,13 @@
 	@media screen and (max-width: 700px) {
 		.stage {
 			min-height: 0;
-			padding-bottom: 36px;
+			padding-bottom: 36px; /* space: the ratified board */
 		}
 		.pill {
 			right: 20px;
 		}
 		.copy {
-			margin-right: 20px;
+			margin-right: var(--space-20);
 			width: min(420px, calc(100% - 40px));
 		}
 		/* Begin above the hairline, flush right; the foot takes the full measure and sits last. */
@@ -410,12 +411,12 @@
 			position: static;
 			order: 1;
 			align-self: flex-end;
-			margin: 32px 20px 24px 0;
+			margin: var(--space-32) var(--space-20) var(--space-24) 0;
 		}
 		.foot {
 			position: static;
 			order: 2;
-			margin: 0 20px;
+			margin: 0 var(--space-20);
 			padding-right: 0;
 		}
 	}

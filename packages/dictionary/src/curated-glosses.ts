@@ -113,7 +113,7 @@ export const CURATED_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['чьи', { en: 'whose', fr: 'à qui' }],
   // Common adverbs
   ['где', { en: 'where', fr: 'où' }],
-  ['как', { en: 'how', fr: 'comment' }],
+  ['как', { en: 'like, how', fr: 'comme, comment' }],
   ['когда', { en: 'when', fr: 'quand' }],
   ['здесь', { en: 'here', fr: 'ici' }],
   ['там', { en: 'there', fr: 'là-bas' }],

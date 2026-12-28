@@ -71,7 +71,7 @@ test.describe('a first visit', () => {
 		await visit(page);
 		await page.getByRole('button', { name: 'Begin' }).click();
 		await expect(dialog(page)).toHaveCount(0);
-		// The first focusable control of the header (in document order): the language pill.
+		// The language pill, not the CONTROLS button before it: a second Enter there would hide CONTROLS.
 		await expect
 			.poll(() => page.evaluate(() => {
 				const a = document.activeElement;
@@ -132,7 +132,7 @@ test.describe('language', () => {
 		await visit(page);
 		await expect(page.getByRole('heading', { level: 1, name: TITLE_FR })).toBeVisible();
 		await expect(sheetBox(page)).toContainText('Fait avec cœur au Canada, en anglais et en français.');
-		await expect(sheetBox(page)).toContainText('Gratuit et à code ouvert selon les termes de la licence publique générale GNU Affero, version 3.');
+		await expect(sheetBox(page)).toContainText('Gratuit et à code ouvert, sous licence publique générale GNU Affero, version 3.');
 	});
 });
 
@@ -166,15 +166,15 @@ const CAUTION = {
 } as const;
 const FOOT = {
 	en: {
-		credit: ["Made by Dann Mitton, voice teacher and researcher, on the method in Craig Grayson’s Russian Lyric Diction (Washington, 2012) and his own Sung Russian for the Low Male Voice Classical Singer (Toronto, 2020)."],
+		credit: ["Made by Dann Mitton, voice teacher and researcher, on the method in Craig Grayson’s Russian Lyric Diction (Washington, 2012) and on Dann’s own doctoral research, Sung Russian for the Low Male Voice Classical Singer (Toronto, 2020)."],
 		canada: 'Made with love in Canada, in English and French.',
 		licence: 'Free and open source under the GNU Affero General Public License, version 3.',
 		begin: 'Begin'
 	},
 	fr: {
-		credit: ['Créé par Dann Mitton, professeur de chant et chercheur, d’après la méthode de Craig Grayson, Russian Lyric Diction (Washington, 2012), et ses propres recherches doctorales, Sung Russian for the Low Male Voice Classical Singer (Toronto, 2020).'],
+		credit: ['Créé par Dann Mitton, professeur de chant et chercheur, d’après la méthode de Craig Grayson, Russian Lyric Diction (Washington, 2012), et les recherches doctorales de Dann, Sung Russian for the Low Male Voice Classical Singer (Toronto, 2020).'],
 		canada: 'Fait avec cœur au Canada, en anglais et en français.',
-		licence: 'Gratuit et à code ouvert selon les termes de la licence publique générale GNU Affero, version 3.',
+		licence: 'Gratuit et à code ouvert, sous licence publique générale GNU Affero, version 3.',
 		begin: 'Commencer'
 	}
 } as const;

@@ -15,6 +15,7 @@
 import { describe, it, expect } from 'vitest';
 import {
 	pieceStateLine,
+	splitDates,
 	inputStateLine,
 	countText,
 	placedLine,
@@ -66,6 +67,17 @@ describe('N.115 Piece’s state line', () => {
 	it('says nothing when neither exists', () => {
 		expect(pieceStateLine('', '')).toBe('');
 		expect(pieceStateLine('   ', '  ')).toBe('');
+	});
+});
+
+describe('the dates at the end of a closed line', () => {
+	it('come apart from the words, and nothing is lost', () => {
+		expect(splitDates('Серенада · Piotr Tchaïkovski (1840–1893)')).toEqual({ text: 'Серенада · Piotr Tchaïkovski', dates: ' (1840–1893)' });
+		expect(splitDates('Jane Composer (b. 1950)')).toEqual({ text: 'Jane Composer', dates: ' (b. 1950)' });
+	});
+
+	it('are not any other parenthesis, or one inside the line', () => {
+		for (const line of ['', '8 lines · 37 words', 'Song (first version)', 'Waltz (1874) · Jane Composer']) expect(splitDates(line)).toEqual({ text: line, dates: '' });
 	});
 });
 

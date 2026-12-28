@@ -44,8 +44,8 @@
 	.scan-banner {
 		position: relative;
 		box-sizing: border-box;
-		margin: 0.75rem 0;
-		padding: 0.75rem 1rem;
+		margin: var(--space-12) 0;
+		padding: var(--space-12) var(--space-16);
 		border: 1px solid var(--sage);
 		border-radius: 12px;
 		background: var(--sage-wash);
@@ -54,7 +54,7 @@
 
 	.scan-banner > p {
 		margin: 0;
-		padding-right: 1.25rem; /* room for the × so the sentence never runs under it */
+		padding-right: var(--space-20); /* room for the × so the sentence never runs under it */
 	}
 
 	.banner-x {

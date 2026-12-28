@@ -40,7 +40,7 @@
  *    Score words against THIS module's own pipeline words: walked in
  *    parallel and matched on their cleaned Cyrillic. One divergence class
  *    is handled, the pipeline's hyphenated-particle expansion ("велит-ли"
- *    becomes two tokens), matched by joining two pipeline words. A mismatch
+ *    becomes two tokens), matched by joining up to four pipeline words. A mismatch
  *    latches this walk off, because its index is meaningless afterwards.
  *
  *    Score words against the SINGER'S transcribed words (N.10, Dann's
@@ -136,14 +136,16 @@ function spellsAs(words: readonly WordStackData[], clean: string): boolean {
 	return keys.some((parts) => cleanForAlignment(parts.join('')) === clean);
 }
 
+/** The most pipeline words that one score word can be. A scan reads «такъ ходу» with «к к хо» in one cell, which is three. */
+const MOST_WORDS = 4;
+
 /**
- * How many pipeline words, from `at`, one score word is: 1, or 2 where the pipeline split a word the score joins (a hyphenated
- * particle, «в бью» in one cell). 0 where neither spells it, and the walk has lost its place.
+ * How many pipeline words, from `at`, one score word is: 1, or more where the pipeline split a word the score joins (a hyphenated
+ * particle, «в бью» in one cell). 0 where none spells it, and the walk has lost its place.
  */
-export function wordsSpelling(pipelineWords: readonly WordStackData[], at: number, clean: string): 0 | 1 | 2 {
-	const [one, two] = [pipelineWords[at], pipelineWords[at + 1]];
-	if (one && spellsAs([one], clean)) return 1;
-	return one && two && spellsAs([one, two], clean) ? 2 : 0;
+export function wordsSpelling(pipelineWords: readonly WordStackData[], at: number, clean: string): number {
+	for (let n = 1; n <= MOST_WORDS && at + n <= pipelineWords.length; n++) if (spellsAs(pipelineWords.slice(at, at + n), clean)) return n;
+	return 0;
 }
 
 /**

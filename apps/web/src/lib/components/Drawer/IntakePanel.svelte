@@ -431,7 +431,7 @@
 	.dict-status {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		font-size: var(--text-2);
 	}
 
@@ -472,7 +472,7 @@
 		border: 1px solid rgba(var(--ink-primary-rgb), 0.28);
 		border-radius: 6px;
 		background: var(--paper-light);
-		padding: 12px;
+		padding: var(--space-12);
 		/* `.dropzone`'s own value, kept so the frame tints at the speed the
 		   score box always did. */
 		transition: background 0.15s ease;
@@ -505,7 +505,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		column-gap: 0.5rem;
+		column-gap: var(--space-8);
 		min-height: 44px;
 		border-bottom: 1px solid rgba(var(--ink-primary-rgb), 0.08);
 	}
@@ -525,7 +525,7 @@
 		   Where every tag fits, the column holds, and both receipts' lines
 		   start at one x. */
 		min-width: 62px;
-		padding: 8px 0; /* air above and below the first line where the verbs take the second */
+		padding: var(--space-8) 0; /* air above and below the first line where the verbs take the second */
 	}
 
 	/* The file name can be long and the drawer is 520px. It takes the room
@@ -548,7 +548,7 @@
 
 	.verbs {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		margin-left: auto;
 	}
 
@@ -567,7 +567,7 @@
 	.receipt-btn {
 		flex: none;
 		min-height: 44px;
-		padding: 0 8px;
+		padding: 0 var(--space-8);
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);
@@ -583,7 +583,7 @@
 
 	.intake-drop-hint {
 		margin: 0;
-		padding-top: 8px;
+		padding-top: var(--space-8);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
@@ -595,7 +595,7 @@
 	   would make the frame jump. */
 	.intake-caption {
 		margin: 0;
-		padding-top: 8px;
+		padding-top: var(--space-8);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);

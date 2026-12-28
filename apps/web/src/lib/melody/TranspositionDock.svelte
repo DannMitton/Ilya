@@ -113,7 +113,7 @@
 		border-top: 1.4px solid var(--ink-primary);
 		border-radius: var(--float-radius) var(--float-radius) 0 0;
 		box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.15);
-		padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+		padding: var(--space-8) var(--space-12) calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
 		font-family: var(--font-sans);
 		color: var(--ink-primary);
 	}
@@ -121,7 +121,7 @@
 	.chips {
 		display: flex;
 		justify-content: center;
-		gap: 6px;
+		gap: var(--space-8);
 	}
 
 	/* The chip is drawn small; its button is the full 44 px tap target. */
@@ -129,7 +129,7 @@
 		display: flex;
 		align-items: center;
 		min-height: 44px;
-		padding: 0 2px;
+		padding: 0 var(--space-2);
 		border: none;
 		background: transparent;
 		font: inherit;
@@ -139,7 +139,7 @@
 	.chip-face {
 		border: 1px solid var(--ink-tertiary);
 		border-radius: 999px;
-		padding: 3px 10px;
+		padding: var(--space-4) var(--space-12);
 		background: var(--control-surface);
 		font-size: var(--text-1);
 		color: var(--ink-primary);

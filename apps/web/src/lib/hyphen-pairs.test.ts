@@ -1,6 +1,7 @@
 /** Two words held by a hyphen: each keeps its own stress and meaning, and the pair stays one word on the page. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText } from './pipeline';
+import { CURATED_COMPOUND_GLOSSES } from '../../../../packages/dictionary/src/curated-compound-glosses';
 import { loadWholeDictionary } from './shipped-dictionary.support';
 
 beforeAll(() => { loadWholeDictionary(); }, 120_000);
@@ -29,7 +30,26 @@ describe('hyphenated pairs', () => {
 	});
 
 	it('names both meanings', () => {
-		expect(processText('мать-земля')[0].words[0].gloss).toBe('mother, earth');
+		expect(processText('земля-небо')[0].words[0].gloss).toBe('earth, sky');
+	});
+
+	it.each([
+		['ей-ей', 'truly, I swear', 'vraiment, je le jure'], // the halves say "to her"
+		['Ей-ей, умру…', 'truly, I swear', 'vraiment, je le jure'],
+		['кровь-руда', 'blood', 'sang'], // the halves say "blood, ore"
+		['тоской-кручиной', 'melancholy, sorrow', 'mélancolie, chagrin'],
+		['утеса-великана', 'giant crag', 'rocher géant'],
+		['тьма-тьмущая', 'countless multitude', 'foule innombrable'], // the halves say nothing
+	])('a written meaning wins over the joined halves: %s', (text, en, fr) => {
+		expect(processText(text, { language: 'en' })[0].words[0].gloss).toBe(en);
+		expect(processText(text, { language: 'fr' })[0].words[0].gloss).toBe(fr);
+	});
+
+	it('every written meaning of a pair prints, in both languages', () => {
+		for (const [pair, gloss] of CURATED_COMPOUND_GLOSSES) {
+			for (const language of ['en', 'fr'] as const) expect(processText(pair, { language })[0].words[0].gloss, pair).toBe(gloss[language]);
+			expect(Math.max(gloss.en.length, (gloss.fr ?? '').length), pair).toBeLessThanOrEqual(20);
+		}
 	});
 
 	it('has a French meaning wherever it has an English one, though the French sits on the half’s lemma', () => {

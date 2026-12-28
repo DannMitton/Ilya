@@ -102,7 +102,7 @@ describe('the cue', () => {
 	});
 	it('reads a tree key in the language and a draft key in English', () => {
 		expect(cueText({ key: 'pacifier.pause', vowel: 'i' }, 'fr').eye).toBe('Arrêtez. Gardez cette forme, en silence.');
-		expect(cueText({ key: 'capture.unclear', vowel: 'e' }, 'fr').eye).toBe('Ilya n’a pas obtenu de lecture nette cette fois-ci. Essayez de nouveau.');
+		expect(cueText({ key: 'capture.unclear', vowel: 'e' }, 'fr').eye).toBe('Ilya n’a pas obtenu de mesure nette cette fois-ci. Essayez de nouveau.');
 	});
 	it('every key the ritual can emit has words in both the draft and the tree: no [MISSING]', () => {
 		const keys = [

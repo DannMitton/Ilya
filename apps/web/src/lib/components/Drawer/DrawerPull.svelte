@@ -42,7 +42,7 @@
 		height: var(--pull-height);
 		align-items: center;
 		justify-content: center;
-		gap: 8px;
+		gap: var(--space-8);
 		margin: 0;
 		padding: 0;
 		background: var(--drawer-bg);
@@ -55,7 +55,7 @@
 	}
 
 	/* The phone's layout; `layout.ts` owns the width. */
-	@media (max-width: 1399px) {
+	@media (max-width: 1023px) {
 		.drawer-pull {
 			display: flex;
 		}

@@ -86,4 +86,19 @@ test.describe('the clef choice on a phone (row 144)', () => {
 			await expect(sheet).toHaveCount(0);
 		});
 	}
+
+	for (const lang of ['en', 'fr'] as const) {
+		test(`the card stays within the page's width on a 320 px phone (${lang})`, async ({ page }) => {
+			await page.setViewportSize({ width: 320, height: 640 });
+			await load(page, lang);
+			const card = (await page.locator('[data-clef-chip]').boundingBox())!;
+			const paper = (await page.locator('.markup-paper-container .score-page').first().boundingBox())!;
+			expect(card.x).toBeGreaterThanOrEqual(paper.x - 0.5);
+			expect(card.x + card.width).toBeLessThanOrEqual(paper.x + paper.width + 0.5);
+			for (const b of await page.locator('[data-clef-chip] [data-clef-choice]').all()) {
+				const box = (await b.boundingBox())!;
+				expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width);
+			}
+		});
+	}
 });

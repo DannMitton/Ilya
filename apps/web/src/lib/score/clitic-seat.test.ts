@@ -550,3 +550,14 @@ describe('N.111 increment 3, the hand', () => {
 		expect(queue.map((s) => s.cyrillic).slice(-4)).toEqual(['о', 'ди', 'но', 'ка']);
 	});
 });
+
+describe('a cell that a scan read as three words (Glière op. 12 no. 6, «к к хо» for «такъ ходу»)', () => {
+	it('costs the song none of its other seats', async () => {
+		const parsed = await scoreFromText(xml.replace('<text>без</text>', `<text>к${NBSP}к${NBSP}без</text>`), 'three.musicxml');
+		const text = scoreWordsText(collectScoreWords(parsed, 1));
+		expect(text).toMatch(/к\sк\sбез/);
+		const seated = (score: ParsedScore, words: string) => seatScoreWords(score, {}, processText(words, { language: 'en' })).seated;
+		const plain = await scoreFromText(xml, 'plain.musicxml');
+		expect(seated(parsed, text)).toBeGreaterThanOrEqual(seated(plain, scoreWordsText(collectScoreWords(plain, 1))) - 1);
+	});
+});

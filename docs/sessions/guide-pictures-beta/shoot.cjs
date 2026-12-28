@@ -130,7 +130,7 @@ S.profile = async (b, L, dev, dn) => {
   const v = await ctxFor(b, L, dev, sampleVoice(L));
   const p2 = v.page; await openSheet(p2); await setBand(p2, R.INPUT, false); await setBand(p2, R.VOICE, true);
   await p2.getByRole('button', { name: /^(your vowel space|votre espace vocalique)/i }).first().click().catch(e => console.log('space', e.message.split('\n')[0])); await p2.waitForTimeout(2500);
-  if (!isPhone(p2)) { await p2.setViewportSize({ width: 1440, height: 876 }); await p2.waitForTimeout(800); } // ends at the foot of the table
+  if (!isPhone(p2)) { await p2.setViewportSize({ width: 1440, height: 908 }); await p2.waitForTimeout(800); } // ends at the foot of the table
   await drawerShot(p2, `qs-profile-5-space_${L}_${dn}`);
   await p2.screenshot({ path: `${OUT}/qs-profile-5-spacefull_${L}_${dn}.png`, fullPage: true });
   await v.ctx.close();
@@ -194,7 +194,7 @@ S.reading = async (b, L, dev, dn) => {
   await page.evaluate(([l, s]) => { localStorage.setItem('ilya:language', l); localStorage.setItem('shane.profiles.v2', s); }, [L, JSON.stringify({ version: 2, activeId: sampleVoice(L).id, voices: [sampleVoice(L)] })]);
   await page.reload(); await page.locator('[data-word-index]').nth(5).waitFor({ state: 'attached', timeout: 60000 }); await page.waitForTimeout(4000);
   await openSheet(page); await setBand(page, R.INPUT, true);
-  const banner = page.getByText(/(synthesis from an image|synthèse qu.Ilya a faite)/i).first();
+  const banner = page.getByText(/(synthesis from an image|Ilya a transcrit cette partition)/i).first();
   await banner.scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(600);
   const bx = banner.locator('xpath=ancestor::*[contains(@class,"banner") or contains(@class,"notice")][1]');
   await shot(page, `qs-reading-1-banner_${L}_${dn}`, [banner], 20).catch(e => console.log('banner', e.message.split('\n')[0]));

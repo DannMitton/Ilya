@@ -200,7 +200,7 @@
 		z-index: 60;
 		box-sizing: border-box;
 		width: min(340px, calc(100vw - 24px));
-		padding: 0.75rem 1rem 1rem;
+		padding: var(--space-12) var(--space-16) var(--space-16);
 		border: 1px solid var(--lavender);
 		border-radius: var(--float-radius);
 		background: var(--paper-cream);
@@ -210,7 +210,7 @@
 	}
 
 	.hint {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-8);
 		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-secondary);
@@ -219,12 +219,12 @@
 	.row {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-8);
 	}
 
 	.chips {
 		display: flex;
-		gap: 0.25rem;
+		gap: var(--space-4);
 	}
 
 	.chip,
@@ -289,7 +289,7 @@
 	.stepper {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-4);
 		margin-left: auto;
 	}
 
@@ -297,7 +297,7 @@
 		box-sizing: border-box;
 		width: 4.4rem;
 		min-height: 44px;
-		padding: 0 0.5rem;
+		padding: 0 var(--space-8);
 		border: 1px solid var(--lavender);
 		border-radius: 6px;
 		background: var(--control-surface);
@@ -313,8 +313,8 @@
 
 	.use-estimate {
 		appearance: none;
-		margin: 0.5rem 0 0;
-		padding: 0.25rem 0.125rem;
+		margin: var(--space-8) 0 0;
+		padding: var(--space-4) var(--space-2);
 		min-height: 44px;
 		border: 0;
 		background: none;

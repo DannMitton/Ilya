@@ -29,6 +29,22 @@ export interface CompoundPart {
 	stress: number;
 }
 
+/**
+ * A WORD SAID TWICE OVER, in the two shapes a dictionary lists with one stress though both halves have their own (Grayson 2012, p. 50, on
+ * compounds that "maintain the stresses of each individual word"):
+ * - 'same', далеко́-далеко́ and е́ле-е́ле: one word of two syllables or more, twice. «Чуть-чуть» and «бай-бай» have one stress.
+ * - 'full', белы́м-бело́, полны́м-полно́, давны́м-давно́: the first half is stressed on its ending, wherever the adjective has its stress
+ *   (бе́лым, по́лным), and is never read with a ё (черны́м-черно́). Russian Wiktionary, read through kaikki.org on 2026-12-28, for these three,
+ *   темным-темно, and черным-черно. Each has its second half stressed at the end, so the caller asks for that too.
+ */
+export function saidTwice(token: string): 'same' | 'full' | null {
+	const pieces = token.toLowerCase().split(HYPHEN).map((p) => p.replace(/[^\p{L}]/gu, ''));
+	if (pieces.length !== 2 || vowelsIn(pieces[0]) < 2) return null;
+	const [first, second] = pieces;
+	if (first === second) return 'same';
+	return first.endsWith('ым') && /[оаы]$/.test(second) && second.slice(0, -1) === first.slice(0, -2) ? 'full' : null;
+}
+
 /** What is known of a part on its own: its letters as the page will print them, and its stress; null where it is no word. */
 export type ReadPart = (part: string) => { letters: string; stress: number } | null;
 

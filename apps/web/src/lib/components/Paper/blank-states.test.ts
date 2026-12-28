@@ -35,7 +35,7 @@ describe('the ratified words, verbatim, in both languages', () => {
 		'paper.blank': ['TEXT transcribes the words you give it, syllable by syllable, into IPA.', 'Le TEXTE transcrit en API, syllabe par syllabe, les mots que vous lui donnez.'],
 		'paper.blank.ask': [
 			'Add your score\u2019s words as LYRICS, or its source poem as POEM, in INPUT to begin.',
-			'Ajoutez le texte chanté de votre partition comme PAROLES, ou son poème source comme POÈME, dans ENTRÉE pour commencer.',
+			'Pour commencer, ajoutez dans ENTRÉE les paroles de votre partition (PAROLES) ou le poème d’origine (POÈME).',
 		],
 		'profile.blank': ['MELODY marks your own resonances as it draws your score.', 'Le CHANT trace votre partition en y marquant vos propres résonances.'],
 		'insights.blank': [
@@ -43,8 +43,8 @@ describe('the ratified words, verbatim, in both languages', () => {
 			'Les APERÇUS observent la rencontre de votre voix et de votre partition, et commentent ce qu\u2019ils y trouvent.',
 		],
 		'insights.silence.noScore': ['Add a score in INPUT to begin.', 'Ajoutez une partition dans ENTRÉE pour commencer.'],
-		'insights.silence.noVoice': ['Set up your voice in VOICE to begin.', 'Établissez votre voix dans VOIX pour commencer.'],
-		'insights.silence.noBoth': ['Set up your voice in VOICE, and add a score in INPUT, to begin.', 'Établissez votre voix dans VOIX et ajoutez une partition dans ENTRÉE pour commencer.'],
+		'insights.silence.noVoice': ['Set up your voice in VOICE to begin.', 'Commencez par VOIX.'],
+		'insights.silence.noBoth': ['Set up your voice in VOICE, and add a score in INPUT, to begin.', 'Commencez par VOIX, puis ajoutez une partition dans ENTRÉE.'],
 		// Section 2 of the companion's 2026-11-20 corrections (Dann 17:17) and section 3 / 4 (09:25).
 		// Lane 162 retired profile.provisional.sentenceSingular and sentencePlural (Dann 2026-12-16 18:43 UTC): an unclear take is never stored.
 		// The tree wins for these (the companion's correction 3 and the brief's preamble): they were already Dann's.
@@ -100,7 +100,7 @@ describe('one component, drawn once by each of the three pages', () => {
 		expect(read(pages.MELODY)).toContain('accent="var(--lavender)"');
 		expect(read(pages.INSIGHTS)).toContain('accent="var(--rose)"');
 		const b = read('src/lib/components/Paper/BlankState.svelte');
-		expect(b).toMatch(/border: 1px solid var\(--accent\);\s*border-radius: 12px;\s*padding: 16px 26px;/);
+		expect(b).toMatch(/border: 1px solid var\(--accent\);\s*border-radius: 12px;\s*padding: var\(--space-16\) var\(--space-24\);/);
 		expect(b).toMatch(/font-style: normal/); // roman, not italic
 		expect(b).toMatch(/text-align: left/);
 		expect(b).not.toMatch(/grid-template-rows|grid-row/); // second addendum: no centring grid; the top edge is the anchor and the box grows downward

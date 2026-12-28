@@ -28,7 +28,7 @@ test.describe('INSIGHTS with no score', () => {
 			? 'INSIGHTS looks at how your voice meets your score, and comments on what it finds.'
 			: 'Les APERÇUS observent la rencontre de votre voix et de votre partition, et commentent ce qu’ils y trouvent.';
 		const sentence = blurb + ' ' + (language === 'en' ? 'Add a score in INPUT to begin.' : 'Ajoutez une partition dans ENTRÉE pour commencer.');
-		const both = blurb + ' ' + (language === 'en' ? 'Set up your voice in VOICE, and add a score in INPUT, to begin.' : 'Établissez votre voix dans VOIX et ajoutez une partition dans ENTRÉE pour commencer.');
+		const both = blurb + ' ' + (language === 'en' ? 'Set up your voice in VOICE, and add a score in INPUT, to begin.' : 'Commencez par VOIX, puis ajoutez une partition dans ENTRÉE.');
 		const methods = language === 'en'
 			? ['Method: from your resonance profile, measured in VOICE.', 'Method: drawn from research-based values for the voice type you chose (Bozeman 2021; Mitton 2020), until you sample the seven core vowels in vocal fry, in VOICE.', 'Method: record your vowels in VOICE, and this page computes from your voice.']
 			: ['Méthode : à partir de votre profil de résonances, mesuré dans VOIX.', 'Méthode : tiré de valeurs fondées sur la recherche pour le type de voix que vous avez choisi (Bozeman 2021; Mitton 2020), jusqu’à ce que vous échantillonniez les sept voyelles de base en friture vocale, dans VOIX.', 'Méthode : captez vos voyelles dans VOIX, et cette page calcule à partir de votre voix.'];
