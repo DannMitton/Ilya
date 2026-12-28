@@ -29,7 +29,8 @@ claim is load-bearing for the project's credibility, and the approval tests in
 exception, and it uses trained models, all run in the browser: homr's ONNX
 models for the music (`scripts/fetch-omr-models.mjs`, run with
 `onnxruntime-web`), Ilya's own time-signature network (`omr/metre/metre-model.ts`),
-`tesseract.js` for a poem's words, and a fine-tuned tesseract model for the
+`tesseract.js` for a poem's words and a score's tempo words
+(`omr/tempo/tempo-client.ts`), and a fine-tuned tesseract model for the
 words under the notes (`omr/words/underlay-recognize.ts`). Their output is shown to
 the singer to check and correct.
 
@@ -144,7 +145,7 @@ search, page layout, and `staff-renderer.ts`, which engraves a staff as SVG.
 - `src/lib/omr/` reads a scan. `scan.ts` turns a PDF or a picture of staves into
   MusicXML through homr (`homr-reader.ts`, from `third_party/homr-web/`);
   `metre/` reads a printed time signature, `words/` reads the words printed under
-  the notes, `notes/` mends what homr misread in the notes, and `poem/` finds a
+  the notes, `notes/` mends what homr misread in the notes, `tempo/` reads the tempo words, and `poem/` finds a
   poem printed on its own.
 - `src/lib/tempo/` is the singer's own tempo: `TempoControl.svelte` is the floating
   panel, `TempoReceipt.svelte` the Input band's row, and `singer-tempo.ts` puts the
@@ -259,6 +260,7 @@ two lines name the same decision.
 | how a scan is read | `apps/web/src/lib/omr/scan.ts` |
 | where a chorus takes over from the soloist in a scan | `apps/web/src/lib/omr/choir-bracket.ts` |
 | which printed syllable stands under which note of a scan | `apps/web/src/lib/omr/words/underlay-seat.ts` |
+| which printed word of a scan is a tempo mark | `apps/web/src/lib/omr/tempo/tempo-list.ts` |
 | when a misread letter is put right | `apps/web/src/lib/omr/words/misread-vowels.ts` |
 | that every sung note has exactly one vowel, on arrival | `apps/web/src/lib/score/ingestion/vowelless-fold.ts` |
 | which syllable sits on which note, and what the singer moved | `apps/web/src/lib/score/pairings.ts` |

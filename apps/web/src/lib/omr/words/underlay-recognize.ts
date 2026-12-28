@@ -91,13 +91,13 @@ interface TesseractBlock {
 }
 
 /**
- * The words of a recognition's blocks, in the order tesseract gave them, each with its letter boxes where the reader gave
+ * The words of each line of a recognition's blocks, in the order tesseract gave them, each with its letter boxes where the reader gave
  * them (row 181: `letterBoxes` (`underlay-units.ts`) reads them, for `splitTokens` and `cutUnits`; a word without `symbols` has no `symbols` key, so it is exactly the word of before).
  */
-export function wordsOf(blocks: TesseractBlock[] | null | undefined): WordBox[] {
+export function wordLinesOf(blocks: TesseractBlock[] | null | undefined): WordBox[][] {
 	return (blocks ?? []).flatMap((b) =>
 		(b.paragraphs ?? []).flatMap((p) =>
-			(p.lines ?? []).flatMap((l) =>
+			(p.lines ?? []).map((l) =>
 				(l.words ?? []).map((w) => ({
 					text: w.text,
 					x0: w.bbox.x0,
@@ -111,6 +111,9 @@ export function wordsOf(blocks: TesseractBlock[] | null | undefined): WordBox[] 
 		),
 	);
 }
+
+/** The words of a recognition's blocks, the lines run together. */
+export const wordsOf = (blocks: TesseractBlock[] | null | undefined): WordBox[] => wordLinesOf(blocks).flat();
 
 /** The lines of a recognition's blocks, as text. */
 export function linesOf(blocks: TesseractBlock[] | null | undefined): string[] {

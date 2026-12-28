@@ -1,0 +1,93 @@
+/** The closed list: what is a tempo mark, what is not, and how it is spelled. The readings are ones the reader gave on real scans (2026-12-28). */
+import { describe, expect, it } from 'vitest';
+import { resolveTempo, type ParsedScore } from '@ilya/score-parser';
+import { headWords, tempoIn, type ReadWord } from './tempo-list';
+
+/** A line of print: words of ten pixels a letter, a word's space between them. */
+function line(text: string, conf = 90): ReadWord[] {
+	let x = 0;
+	return text.split(' ').map((w) => {
+		const word = { text: w, conf, x0: x, y0: 0, x1: x + 10 * w.length, y1: 20 };
+		x = word.x1 + 10;
+		return word;
+	});
+}
+const read = (text: string, conf?: number) => tempoIn(line(text, conf)).map((m) => `${m.kind}: ${m.text}`);
+
+describe('what is a tempo mark', () => {
+	it('takes a steady tempo with the words that belong to it, the print’s capital and the list’s accents kept', () => {
+		expect(read('Andante con moto')).toEqual(['steady: Andante con moto']);
+		expect(read('Piu mosso')).toEqual(['steady: Più mosso']);
+		expect(read('Медленно')).toEqual(['steady: Медленно']);
+	});
+
+	it('takes a turn of the pace, as shortened as it is printed', () => {
+		expect(read('rit.')).toEqual(['turn: rit.']);
+		expect(read('molto riten.')).toEqual(['turn: molto riten.']);
+	});
+
+	it('takes « tempo » only with the word that makes it a mark', () => {
+		expect(read('a tempo')).toEqual(['back: a tempo']);
+		expect(read('Tempo |.')).toEqual(['back: Tempo I']);
+		expect(read('Tempo l')).toEqual(['back: Tempo I']);
+		expect(read('Tempo di valse')).toEqual(['steady: Tempo di valse']);
+		expect(read('tempo')).toEqual([]);
+	});
+
+	it('takes « mosso » only beside a word that says how much, or another tempo', () => {
+		expect(read('mosso')).toEqual([]);
+		expect(read('Andantino mosso')).toEqual(['steady: Andantino mosso']);
+	});
+
+	it('takes the marks that give the pace to the singer', () => {
+		expect(read('ad lib.')).toEqual(['free: ad lib.']);
+		expect(read('suivez la voix')).toEqual(['free: suivez la voix']);
+	});
+
+	it('leaves an expression word, and drops one at the end of a turn', () => {
+		expect(read('dolce espressivo')).toEqual([]);
+		expect(read('rit. dim.')).toEqual(['turn: rit.']);
+	});
+
+	it('takes no metronome number', () => {
+		expect(read('= 72')).toEqual([]);
+		expect(read('Andante = 72')).toEqual(['steady: Andante']);
+	});
+});
+
+describe('what the reader got wrong', () => {
+	it('mends a letter in a longer word', () => {
+		expect(read('Moderalo')).toEqual(['steady: Moderato']);
+	});
+
+	it('does not make a tempo of a short sung word', () => {
+		expect(read('parle')).toEqual([]);
+		expect(read('bruit')).toEqual([]);
+	});
+
+	it('does not take a lone word the reader was unsure of', () => {
+		expect(read('lento', 12)).toEqual([]);
+	});
+
+	it('does not join words that stand far apart', () => {
+		const [a, b] = line('Andante mosso');
+		expect(tempoIn([a, { ...b, x0: 900, x1: 950 }]).map((m) => m.text)).toEqual(['Andante']);
+	});
+});
+
+describe('the tempo station', () => {
+	/** What the station makes of a score that prints this one word. */
+	const station = (text: string) => resolveTempo({ measures: [], tempoWords: [{ measureIndex: 0, rhythmicPosition: { fraction: { numerator: 0, denominator: 1 } }, text }] } as unknown as ParsedScore);
+
+	it('understands every turn of the pace that a scan can write', () => {
+		const turns = headWords().filter((w) => tempoIn(line(w))[0]?.kind === 'turn');
+		expect(turns.length).toBeGreaterThan(20);
+		expect(turns.filter((w) => station(w).gradualCues.length === 0)).toEqual([]);
+	});
+
+	/* These are written into the score as printed, and the station takes no speed from them. A word that leaves this list has gained one. */
+	it('names the steady words it takes no speed from', () => {
+		const silent = headWords().filter((w) => station(w).gradualCues.length === 0 && station(w).provenance !== 'inferred');
+		expect(silent.join(' ')).toBe('vivo prestamente tranquillo sostenuto largamente comodo commodo mosso tempo minuetto valse valzer marcia ruhig rasch zeitmaß frisch feierlich довольно неторопливо');
+	});
+});

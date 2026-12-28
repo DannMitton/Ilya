@@ -4,14 +4,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { BAR_READER, HOMR_WEB_VERSION, OMR_MODEL, PAGE_INK, READER_STAMP, UNDERLAY_READER } from './stamp';
+import { BAR_READER, HOMR_WEB_VERSION, OMR_MODEL, PAGE_INK, READER_STAMP, TEMPO_READER, UNDERLAY_READER } from './stamp';
 
 describe('READER_STAMP', () => {
 	it('names the installed homr-web version and the model', () => {
 		const pkg = JSON.parse(readFileSync('node_modules/homr-web/package.json', 'utf8'));
 		expect(HOMR_WEB_VERSION).toBe(pkg.version);
 		expect(OMR_MODEL).toBe('465');
-		expect(READER_STAMP).toBe(`homr-web@${pkg.version}/465+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`);
+		expect(READER_STAMP).toBe(`homr-web@${pkg.version}/465+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}+${TEMPO_READER}`);
 	});
 
 	it('is the version the app depends on', () => {
@@ -73,5 +73,11 @@ describe('READER_STAMP', () => {
 	it('carries the bar reader, and a reading kept before it is stale', () => {
 		expect(BAR_READER).toBe('bars@3');
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}`);
+	});
+
+	/* A scan's tempo words are read (N.178). A reading kept before it states no tempo, and the song would go on with an estimate. */
+	it('carries the tempo reader, and a reading kept before it is stale', () => {
+		expect(TEMPO_READER).toBe('tempo@1');
+		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`);
 	});
 });

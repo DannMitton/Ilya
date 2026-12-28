@@ -39,6 +39,7 @@ import { decodeRegionInBrowser } from './look-over-pages';
 import { OMR_MODEL } from './stamp';
 import type { ReadMetres } from './metre/metre-client';
 import type { StaffBoxLike } from './staff-geometry';
+import type { ReadTempo } from './tempo/tempo-client';
 import type { ReadUnderlay, UnderlayPage } from './words/underlay-page';
 import { readerDown } from './reader-down';
 import type { KeptSystem } from '$lib/library/kept-reading';
@@ -60,7 +61,7 @@ export const ORT_WASM_BASE = '/omr/ort/';
 
 /**
  * Progress of a read of several pages: which page, and homr-web's own stage, or one of Ilya's own: `words` and `metre` start
- * (0 of 1) when a page's notes are written and settle (1 of 1) when that page's underlay or time-signature read ends; `retry` marks the
+ * (0 of 1) when a page's notes are written and settle (1 of 1) when that page's print (its words and its tempo marks) or time-signature read ends; `retry` marks the
  * second pass on WebAssembly. A `models` event's total is the bytes this read fetches (`model-bytes.ts`), not homr-web's every model.
  */
 export interface OmrProgress {
@@ -106,6 +107,8 @@ export interface ReaderDeps extends SongDeps {
 	metres?: ReadMetres;
 	/** Reads the words printed under a page's voice staff (`underlay-page.ts`). Absent: the song is joined without words, as before N.135. Wired only with the hidden switch on. */
 	underlay?: ReadUnderlay;
+	/** Reads the tempo words printed on a page (`tempo-client.ts`). Absent: the song states no tempo but the singer's own. */
+	tempo?: ReadTempo;
 }
 
 /** A recognizer, with why it is not on WebGPU if it was not asked to be. */
@@ -309,6 +312,10 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 			if (result.ok || result.error === 'not_music') failure = before; // the second try answered, so nothing failed
 			if (result.ok) {
 				const boxes = Array.isArray(result.staves) ? result.staves : undefined;
+				const words = deps.underlay && boxes ? readWords(deps.underlay, images[i], result.musicXml, boxes) : null;
+				const tempo = deps.tempo && boxes ? deps.tempo(images[i], result.musicXml, boxes).catch(() => null) : null;
+				// Both read print, so the wait counts them as one step.
+				const print = settles(words || tempo ? Promise.all([words, tempo]) : null, (d, n) => at('words', d, n));
 				pages.push({
 					xml: result.musicXml,
 					image: images[i],
@@ -316,7 +323,8 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 					wide: wideStaves(result.staves),
 					boxes,
 					metres: settles(deps.metres && boxes ? deps.metres(images[i], result.musicXml, boxes) : null, (d, n) => at('metre', d, n)),
-					underlay: settles(deps.underlay && boxes ? readWords(deps.underlay, images[i], result.musicXml, boxes) : null, (d, n) => at('words', d, n)),
+					underlay: print.then((r) => r?.[0] ?? null),
+					tempo: print.then((r) => r?.[1] ?? null),
 				});
 				continue;
 			}
@@ -434,6 +442,10 @@ const reader = makeReader({
 	underlay:
 		typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
 			? (image, xml, staves) => import('./words/underlay-client').then(({ readUnderlayInWorker }) => readUnderlayInWorker(image, xml, staves))
+			: undefined,
+	tempo:
+		typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
+			? (image, xml, staves) => import('./tempo/tempo-client').then(({ readTempoInWorker }) => readTempoInWorker(image, xml, staves))
 			: undefined,
 	isWord: () => import('../underlay-seams').then(({ loadSeams }) => loadSeams()).then((seams) => seams.isWord),
 	margins: typeof OffscreenCanvas === 'undefined' ? undefined : readMarginsInBrowser,

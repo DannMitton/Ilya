@@ -35,6 +35,9 @@ importers:
       '@ilya/score-parser':
         specifier: workspace:*
         version: link:../../packages/score-parser
+      '@tesseract.js-data/ita':
+        specifier: 1.0.0
+        version: 1.0.0
       '@tesseract.js-data/rus':
         specifier: 1.0.0
         version: 1.0.0
@@ -586,6 +589,9 @@ packages:
 
   '@techstark/opencv-js@4.12.0-release.1':
     resolution: {integrity: sha512-LtTaph9v/HqLPXEg3m1xs2h7QJh10pUpuDT0nj8g77lelWnTwwQrehtd+fXElLOdrkqc4Fea6Z/sJBvEJLYPfw==}
+
+  '@tesseract.js-data/ita@1.0.0':
+    resolution: {integrity: sha512-Sx19NVYve5VAxEBDL6CWTX+evlvzV+iAS5ejJywcHVsmir/C9Tzw2fExoh97QFc06t48tYZA8VrMobsBzMAEhA==}
 
   '@tesseract.js-data/rus@1.0.0':
     resolution: {integrity: sha512-GVOaLultru90gsuVGjXyPCKsg4SMeExnqSnzb8Gb+9zZ0F4wbA6bgWu/metQlcmU7OwTnYVd4UdSH9D4yBMZEA==}
@@ -1356,6 +1362,8 @@ snapshots:
       - supports-color
 
   '@techstark/opencv-js@4.12.0-release.1': {}
+
+  '@tesseract.js-data/ita@1.0.0': {}
 
   '@tesseract.js-data/rus@1.0.0': {}
 

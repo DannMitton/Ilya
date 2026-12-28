@@ -160,9 +160,9 @@ const GRADUAL_PATTERNS: Array<{ re: RegExp; kind: GradualCue['kind']; shape: Gra
 	{ re: /\b(pi[uù]\s+mosso)\b/i, kind: 'faster', shape: 'step' },
 	{ re: /\b(tempo\s+(ii|2|secondo)|doppio\s+movimento|alla\s+breve)\b/i, kind: 'relative', shape: 'step' },
 	{ re: /\b(a\s+tempo|tempo\s+(i|1|primo)\b|l['’]istesso\s+tempo)\b/i, kind: 'restore', shape: 'step' },
-	// Ramps.
-	{ re: /\b(rit(ard(ando|o)?)?|rall(ent(ando|o)?)?|allargando|slentando)\b/i, kind: 'slower', shape: 'ramp' },
-	{ re: /\b(accel(erando)?|stringendo|affrettando|stretto)\b/i, kind: 'faster', shape: 'ramp' },
+	// Ramps, and their shortened forms as scores print them (« riten. », « allarg. », « string. »).
+	{ re: /(?<!\p{L})(rit(ard(ando|o)?|en(uto)?)?|rall(ent(ando|o)?)?|allarg(ando)?|s?largando|slentando|calando|r[ei]tenue?|c[ée]dez|замедляя|расширяя|сдерживая)(?!\p{L})/iu, kind: 'slower', shape: 'ramp' },
+	{ re: /(?<!\p{L})(accel(er(ando)?)?|string\.|stringendo|affrettando|animando|precipitando|pressez|stretto|ускоряя)(?!\p{L})/iu, kind: 'faster', shape: 'ramp' },
 ];
 
 /** Classify a printed direction, or `undefined` if it is not a tempo directive. */

@@ -119,6 +119,18 @@ describe('the path the recognizer is made for', () => {
 		expect(disposedWhenWordsRead).toEqual([1]);
 	});
 
+	it('writes the tempo marks of each page into the song, and reads the song without them where the reader fails', async () => {
+		const page = { ...MUSIC, staves: [] } as Answer;
+		const { d } = deps(NO_F16, async () => fake('wasm', [page]).rec);
+		const mark = { text: 'Andante', kind: 'steady' as const, bar: 0, note: 0, raw: 'Andante' };
+		const steps: string[] = [];
+		const read = await makeReader({ ...d, tempo: async () => [mark] }).read(pages(1), (p) => void steps.push(`${p.stage} ${p.done}/${p.total}`));
+		expect(read.ok && read.musicXml.match(/<words>[^<]*/g)).toEqual(['<words>Andante']);
+		expect(steps).toEqual(['words 0/1', 'words 1/1']);
+		const failed = await makeReader({ ...d, tempo: () => Promise.reject(new Error('no model')) }).read(pages(1));
+		expect(failed.ok && failed.musicXml).not.toContain('<direction');
+	});
+
 	it('keeps one recognizer while two scans overlap, and disposes it when the last has its pages', async () => {
 		let release: () => void = () => undefined;
 		const gate = new Promise<void>((r) => (release = r));

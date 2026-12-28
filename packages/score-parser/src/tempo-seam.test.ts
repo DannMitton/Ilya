@@ -115,6 +115,12 @@ describe('gradual cues are counted, never fed to the tier resolver', () => {
 		expect(classifyGradualCue('Tempo II')).toBe('relative');
 	});
 
+	it('knows the shortened forms a score prints, and the French and Russian ones', () => {
+		for (const slower of ['riten.', 'ritenuto', 'poco allarg.', 'slargando', 'calando', 'cédez', 'retenu', 'замедляя']) expect(classifyGradualCue(slower), slower).toBe('slower');
+		for (const faster of ['acceler.', 'string.', 'animando', 'pressez', 'ускоряя']) expect(classifyGradualCue(faster), faster).toBe('faster');
+		for (const other of ['con spirito', 'animato', 'quasi string quartet', 'tenuto']) expect(classifyGradualCue(other), other).toBeUndefined();
+	});
+
 	it('NEGATIVE CONTROL: a steady term is NOT a gradual cue', () => {
 		for (const steady of ['Andante', 'Moderato assai', 'Allegro agitato', 'Largo']) {
 			expect(classifyGradualCue(steady)).toBeUndefined();

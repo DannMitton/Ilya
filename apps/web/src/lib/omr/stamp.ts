@@ -54,5 +54,8 @@ export const PAGE_INK = 'ink@3';
  */
 export const BAR_READER = 'bars@3';
 
-/** What a kept reading is stamped with: the homr reader, the underlay reader, the page ink, and the bar reader together (`homr-web@V/model+underlay@N+ink@N+bars@N`). */
-export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`;
+/** The tempo reader (`tempo/tempo-client.ts`). `tempo@1`: a scan's tempo words are read, so a reading kept without them is read again once. */
+export const TEMPO_READER = 'tempo@1';
+
+/** What a kept reading is stamped with: the homr reader, the underlay reader, the page ink, the bar reader, and the tempo reader together (`homr-web@V/model+underlay@N+ink@N+bars@N+tempo@N`). */
+export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}+${TEMPO_READER}`;

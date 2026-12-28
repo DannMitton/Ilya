@@ -10,6 +10,8 @@ import { joinLookingAtPages, type DecodeRegion } from './look-over-pages';
 import type { MetreSeen } from './metre/metre-witness';
 import { loadTemplates } from './notes/tuplet-digits';
 import type { StaffBoxLike } from './staff-geometry';
+import type { TempoMark } from './tempo/tempo-marks';
+import { writeTempo } from './tempo/tempo-write';
 import { markUnreadBars, markUnreadPages } from './unread-bars';
 import { markCarriedWords, markNoteless, type SongCarried } from './words/carried-words';
 import { markExtenders } from './words/extend-convention';
@@ -34,6 +36,8 @@ export interface PageRead {
 	metres: Promise<MetreSeen[] | null>;
 	/** The words read under its voice staff, or null where they could not be (or no underlay reader was made). */
 	underlay: Promise<UnderlayPage | null>;
+	/** The tempo marks read on it, or null where they could not be (or no tempo reader was made). */
+	tempo: Promise<TempoMark[] | null>;
 }
 
 /** What was read of the pages given. */
@@ -133,7 +137,10 @@ async function foldWrittenVerses(
 export async function assembleSong(found: PagesRead, given: number, deps: SongDeps): Promise<AssembledSong> {
 	const song = withoutCovers(found.pages, found.pages.map((p) => p.wide));
 	const words = deps.underlay ? await seatWords(song, deps) : null;
-	let xml = await joinSong(words?.xmls ?? song.map((p) => p.xml), song, deps);
+	const marks = await Promise.all(song.map((p) => p.tempo));
+	// Written page by page before the join, as the words are, so each mark rides with its bar (`tempo-write.ts`).
+	const xmls = (words?.xmls ?? song.map((p) => p.xml)).map((page, i) => writeTempo(page, marks[i] ?? []));
+	let xml = await joinSong(xmls, song, deps);
 	// What the reading could not do rides in the file: the extender line (`extend-convention.ts`), and the words no note took (`carried-words.ts`).
 	xml = markOtherLines(markExtenders(markUnreadBars(xml, words?.unreadBars ?? [])), words?.otherLines ?? false);
 	const marked = markCarriedWords(xml, words?.carried);

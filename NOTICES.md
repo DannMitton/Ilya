@@ -169,6 +169,10 @@ is not part of this repository.
   ships no licence file; the data comes from naptha/tessdata, which is released
   under the Apache License 2.0, whose text Ilya serves in `/licences/third-party.txt`.
   Ilya serves the file unchanged from its own site.
+- **@tesseract.js-data/ita** 1.0.0, <https://github.com/naptha/tessdata>, the
+  Italian language data (`4.0.0_best_int/ita.traineddata.gz`), used to read the tempo
+  words of a scanned score. Its licence stands as the Russian data's does, and Ilya
+  serves the file unchanged from its own site.
 
 ### Ilya's own models
 
