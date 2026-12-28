@@ -101,6 +101,8 @@ export interface NotePlace {
 	inSlur?: boolean;
 	/** The system did not take the slurs (`withoutSlurs`), and the print has one here all the same: the note lies after its first note, so it is the last place for a syllable. */
 	afterSlurStart?: true;
+	/** The print beams the note to the one before it (`beams.ts`): it's most likely sung on that note's syllable, so it is the last place for one. */
+	beamed?: true;
 	/**
 	 * The note takes no syllable of the voice's own: a grace note or a chord tone (`note-kinds.ts`, row 181). `seatPage` leaves it out
 	 * of the notes it seats and marks; the layout keeps it. Not a continuation: it is outside the one-vowel-per-note count by ruling.
@@ -177,16 +179,17 @@ export function nearestOf(cx: number, xs: readonly number[]): number {
  * syllables beside it were pushed along, up to the next note that had room (Grechaninov op. 20 no. 4, bar 16; the Varangian Guest, bar 6).
  * `crowd` is given token by token: the spare piece of a syllable read as two is left out first (`crowdOf`).
  * `aside` is given note by note: what a cue note or a second voice's costs over the voice's own note beside it.
- * `later` is given note by note: what a note after the first of a slur costs, over the note that the slur starts on.
+ * `later` is given note by note: what a note after the first of a slur or a beam costs, over the note that it starts on. `beamed` is the beam's part of it:
+ * a syllable that stands at such a note costs as much more to leave out, so that a beam moves syllables and drops none.
  * A token that crowds nobody keeps its note however far it stands, so nothing is left out for distance alone (`FAR_FACTOR` does that).
  */
-function monotone(cx: number[], xs: number[], crowd: readonly number[], aside: readonly number[], later: readonly number[]): number[] {
+function monotone(cx: number[], xs: number[], crowd: readonly number[], aside: readonly number[], later: readonly number[], beamed: readonly number[]): number[] {
 	const n = cx.length;
 	const m = xs.length;
 	const out = new Array<number>(n).fill(-1);
 	if (n === 0 || m === 0) return out;
 	const dist = (c: number, j: number): number => Math.abs(c - xs[j]) + aside[j];
-	const leave = cx.map((c, k) => Math.max(crowd[k], Math.min(...xs.map((_, j) => dist(c, j))) + 1));
+	const leave = cx.map((c, k) => Math.max(crowd[k], Math.min(...xs.map((_, j) => dist(c, j))) + 1) + beamed[nearestOf(c, xs)]);
 	const cost: number[][] = [new Array<number>(m + 1).fill(0)];
 	const how: ('take' | 'rest' | 'leave')[][] = [new Array(m + 1).fill('rest')];
 	for (let i = 1; i <= n; i++) {
@@ -222,6 +225,12 @@ const ASIDE = 1.5;
  * from its first note on. Tried from 1 to 6 on 38 songs (2026-12-28): 3 mended 21 syllables and spoiled none, and from 4 on syllables were left without a note.
  */
 const LATER_IN_SLUR = 3;
+/**
+ * And the same for a note that a beam joins to the one before it, slur or no slur: these scores beam the notes of one syllable and flag a note that has
+ * its own. From 4 to 5 gave the same places in 38 songs (2026-12-28), and «ка», «Ахъ», «гдѣ», and «ты» went to their notes (Mussorgsky, «Где ты,
+ * звёздочка», bar 5); at 3.5 two of them didn't, and at 8 four syllables were left without a note.
+ */
+const LATER_IN_BEAM = 4;
 /**
  * A syllable stands for its note by its centre, or by this many staff spaces from its left edge where it is wider than twice that: a syllable sung on
  * several notes, and two read as one, begin under their first note. From 1 to 1.5 gave the same places but for one photograph; at 2 three syllables were a note late again.
@@ -296,8 +305,9 @@ export function seatTokens(tokens: Token[], notes: NotePlace[], space = Infinity
 		const crowd = crowdOf(sy.map((i) => tokens[i].text), cx, xs);
 		const judged = (cost: number, yes: boolean | undefined): number => (space !== Infinity && yes ? cost * space : 0);
 		const aside = free.map((j) => judged(ASIDE, staff[j].small || staff[j].wouldSkip === 'voice2'));
-		const later = free.map((j) => judged(LATER_IN_SLUR, staff[j].afterSlurStart));
-		monotone(near.map((k) => cx[k]), xs, near.map((k) => (space === Infinity ? 1e9 : crowd[k] * space)), aside, later).forEach((j, n) => {
+		const beamed = free.map((j) => judged(LATER_IN_BEAM, staff[j].beamed));
+		const later = free.map((j, n) => beamed[n] || judged(LATER_IN_SLUR, staff[j].afterSlurStart));
+		monotone(near.map((k) => cx[k]), xs, near.map((k) => (space === Infinity ? 1e9 : crowd[k] * space)), aside, later, beamed).forEach((j, n) => {
 			at[near[n]] = j < 0 ? -1 : free[j];
 		});
 	}

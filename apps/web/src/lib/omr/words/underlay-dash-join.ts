@@ -42,8 +42,8 @@ import { endsWord } from './word-ends';
 /** The most segments the dictionary may join into one word at long dashes. JUDGEMENT: the fallback's own cap (4) stays as it is. */
 export const DASH_MAX_JOIN = 8;
 
-/** Why a long dash did not join, or null where it did. `extender`: the system took the extender marks, so the dash is `_`. */
-export type DashRefusal = 'edge' | 'a' | 'b' | 'c' | 'clitic' | 'dictionary' | 'extender';
+/** Why a long dash did not join, or null where it did. `line`: a line that sustains the vowel stands there (`printed-lines.ts`). `extender`: the system took the extender marks, so the dash is `_`. */
+export type DashRefusal = 'edge' | 'a' | 'b' | 'c' | 'clitic' | 'dictionary' | 'extender' | 'line';
 
 /** One long dash of a seated row, for the console. */
 export interface DashEntry {
@@ -107,7 +107,7 @@ export const lettersOf = (text: string): string => (parts(text).host.match(LETTE
  * The long dashes of one seated row that join. `units` are the row's units before `assertVowelPerNote` (after `foldClitics`);
  * `refused` the indices of those it refused. `system` and `row` are 1-based, for the console.
  */
-export function dashJoins(units: readonly Token[], refused: ReadonlySet<number>, isWord: (word: string) => boolean, where: { system: number; row: number; band: InkBand }): DashJoins {
+export function dashJoins(units: readonly Token[], refused: ReadonlySet<number>, isWord: (word: string) => boolean, where: { system: number; row: number; band: InkBand; line?: (before: Token, after: Token) => boolean }): DashJoins {
 	const order = units.map((_, i) => i).sort((a, b) => units[a].x0 + units[a].x1 - (units[b].x0 + units[b].x1));
 	const kept = (i: number) => !refused.has(i);
 	const syllable = (i: number) => kindOf(units[i].text) === 'syllable';
@@ -142,6 +142,7 @@ export function dashJoins(units: readonly Token[], refused: ReadonlySet<number>,
 		else if (ENDS_PUNCT.test(units[prev].text.trim())) entry.refused = 'b';
 		else if (!kept(next) || !syllable(next) || OPENS_CAPITAL.test(units[next].text.trim()) || OPENS_PUNCT.test(units[next].text.trim())) entry.refused = 'c';
 		else if (parts(units[prev].text).back || parts(units[next].text).front) entry.refused = 'clitic';
+		else if (where.line?.(units[prev], units[next])) entry.refused = 'line';
 		else candidate.add(i);
 	});
 
