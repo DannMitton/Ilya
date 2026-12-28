@@ -182,6 +182,13 @@ export interface LineData {
    * The page does not draw it. Only the aid does, and the aid does not print.
    */
   endsStanza?: boolean;
+  /**
+   * The flowing translation of this line and of the lines before it that `joinsNext` ties to it (`text/fourth-line.ts`). Given whether or
+   * not the singer shows translations.
+   */
+  translation?: string;
+  /** True on every line of a translated piece but its last: the next line belongs to the same translation. */
+  joinsNext?: boolean;
 }
 
 // ── Pipeline input ───────────────────────────────────────────────

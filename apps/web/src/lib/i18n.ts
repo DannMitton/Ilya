@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,543 keys.
+   This file holds 1,545 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -43,7 +43,7 @@
    comment.       40  the note comments: lib/insights/singer-blocks.ts, lib/insights/comment-text.ts, lib/analysis/watchlist.ts
    console.        2  lib/components/Drawer/AnalysisStation.svelte
    correct.       51  lib/score/CorrectionSurface.svelte, lib/score/correction.ts, lib/score/correction-verbs.svelte.ts, lib/score/MarkCells.svelte
-   cosmetic.      15  lib/components/Drawer/NotationFields.svelte
+   cosmetic.      17  lib/components/Drawer/NotationFields.svelte
    dict.           5  lib/components/Paper/TitlePage.svelte, lib/components/Drawer/AnalysisStation.svelte, lib/one-action.ts
    display.        5  no literal consumer found
    drawer.         4  lib/components/Drawer/DrawerPull.svelte, lib/score/CorrectionSurface.svelte
@@ -362,6 +362,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'cosmetic.reconstitution.right': { en: 'Reconstitution',             fr: 'Reconstitution' },
 	'cosmetic.openSyllabification.left':  { en: 'Default syllabification', fr: 'Syllabification par défaut' },
 	'cosmetic.openSyllabification.right': { en: 'Open syllables',           fr: 'Syllabes ouvertes' },
+	// DRAFT, both languages, for Dann to rule (2026-12-28): the fourth line, which starts on.
+	'cosmetic.translations.left':  { en: 'Without a translation',       fr: 'Sans traduction' },
+	'cosmetic.translations.right': { en: 'With a translation',          fr: 'Avec une traduction' },
 
 	// ── Legacy display keys (backward compatibility) ─────────
 	'display.heading':             { en: 'Display',                      fr: 'Affichage' },
