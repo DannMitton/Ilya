@@ -74,7 +74,7 @@ describe('scoreHeaderAsFields', () => {
 		expect(scoreHeaderAsFields(SCHUBERT_HEADER)).toEqual({
 			title: 'Gretchen am Spinnrade, Op.2, D.118',
 			composer: 'Franz Schubert',
-			poet: 'Johann Wolfgang von Goethe',
+			poet: 'Johann Wolfgang Goethe (1749–1832)',
 		});
 	});
 
@@ -98,7 +98,7 @@ describe('applyScoreHeader, §A.6 fill blanks only', () => {
 		const s = afterSchubert();
 		expect(s.metadata.title).toBe('Gretchen am Spinnrade, Op.2, D.118');
 		expect(s.metadata.composer).toBe('Franz Schubert');
-		expect(s.metadata.poet).toBe('Johann Wolfgang von Goethe');
+		expect(s.metadata.poet).toBe('Johann Wolfgang Goethe (1749–1832)');
 		expect(tags(s)).toEqual(['title', 'composer', 'poet']);
 	});
 

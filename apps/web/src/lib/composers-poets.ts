@@ -95,6 +95,30 @@ export const POETS: PersonEntry[] = [
 	{ latin: 'Zhukovsky, Vasily', cyrillic: 'Жуковский, Василий', dates: '1783–1852', french: 'Joukovski, Vassili' },
 ];
 
+/** Other Latin spellings in use, beside each entry's English and French ones. */
+export const OTHER_SURNAMES: Record<string, string[]> = {
+	'Cui, César': ['Kyui'],
+	'Gretchaninov, Alexander': ['Grechaninov', 'Gretchaninoff'],
+	'Gurilev, Alexander': ['Gurilyov'],
+	'Medtner, Nikolai': ['Metner'],
+	'Mussorgsky, Modest': ['Musorgsky', 'Moussorgsky'],
+	'Prokofiev, Sergei': ['Prokofieff'],
+	'Rachmaninoff, Sergei': ['Rachmaninov', 'Rakhmaninov'],
+	'Scriabin, Alexander': ['Skryabin'],
+	'Taneyev, Sergei': ['Taneev'],
+	'Tchaikovsky, Pyotr': ['Chaikovsky', 'Tschaikowsky'],
+	'Baratynsky, Yevgeny': ['Boratynsky'],
+	'Bryusov, Valery': ['Briusov'],
+	'Gippius, Zinaida': ['Hippius'],
+	'Maykov, Apollon': ['Maikov'],
+	'Mey, Lev': ['Mei'],
+	'Pleshcheyev, Alexei': ['Pleshcheev'],
+	'Rathaus, Daniil': ['Ratgauz'],
+	'Tolstoy, Alexei K.': ['Tolstoi'],
+	'Tyutchev, Fyodor': ['Tiutchev'],
+	'Yesenin, Sergei': ['Esenin'],
+};
+
 /**
  * Turn a "Surname, Given" name and a date span into prose order:
  * "Given Surname (dates)". A name with no comma passes through whole.
