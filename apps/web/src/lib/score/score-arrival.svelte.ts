@@ -255,7 +255,9 @@ export class ScoreArrival {
 			}
 			if (leftHome()) return false;
 		}
-		const saved = { text: doc.inputText, poem: doc.publishedPoem, pairings: doc.pairings, marked: doc.lyricsMarked };
+		// A note the singer corrected is work on this reading, so the song opens as it was left. Where a chorus comes or goes, its words must follow it.
+		const corrected = !was && !read.chorus && Object.keys(doc.corrections).length > 0;
+		const saved = { text: doc.inputText, poem: doc.publishedPoem, pairings: doc.pairings, marked: doc.lyricsMarked || corrected };
 		const seatedAgain = () => seatAgain(saved, was ?? (read.before && shownResult(read.before, doc.keepChorus)), shownResult(read, doc.keepChorus));
 		// A scan that was read again, and whose words nobody has touched, is set as a new one, though it is a restore (`saved-scan-seat.ts`).
 		let again = seatedAgain();

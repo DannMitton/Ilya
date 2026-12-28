@@ -286,3 +286,27 @@ describe('the syllables follow the words', () => {
 		expect(page.doc.seatedText).toBe(set);
 	});
 });
+
+describe('a saved scan that a newer reader has read again', () => {
+	/** The same notes, «Вот» not read. */
+	const later = async () => {
+		const xml = await sunless.file.text();
+		return ingested(xml.replace(/<lyric(?:(?!<\/lyric>)[\s\S])*>Вот<[\s\S]*?<\/lyric>/u, ''), 'again.musicxml');
+	};
+
+	it('takes the new places where nobody has touched the song, and keeps the old ones where the singer corrected a note', async () => {
+		const again = await later();
+		const opened = async (corrected: boolean) => {
+			const { page, arrival } = songPage();
+			await arrival.receive(sunless.score, sunless.file, 'upload');
+			const saved = { ...page.doc.pairings };
+			if (corrected) page.doc.corrections = { [Object.keys(saved)[2]]: { pitch: { step: 'C', octave: 5, alter: 0 } } } as typeof page.doc.corrections;
+			await arrival.receive({ ...again.score, before: sunless.score }, again.file, 'restore');
+			return { saved, now: page.doc.pairings };
+		};
+		const free = await opened(false);
+		expect(free.now).not.toEqual(free.saved);
+		const hers = await opened(true);
+		expect(hers.now).toEqual(hers.saved);
+	});
+});

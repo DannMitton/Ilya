@@ -7,7 +7,7 @@
  *
  * THE TEST: is anything in the words the singer's? The kept reading is still beside the song when the scan is read again, so the
  * earlier placements can be worked out again from it. Where the Lyrics are that reading's own words, no word carries the singer's
- * gloss or mark, and every placement is the one the earlier Ilya makes, nothing there is the singer's, and the page seats the new
+ * gloss or mark, no note is corrected, and every placement is the one the earlier Ilya makes, nothing there is the singer's, and the page seats the new
  * reading's words as it does for a new scan. ONE DIFFERENCE ANYWHERE LEAVES THE SONG ALONE: Ilya cannot tell her decision from its
  * own mistake.
  *
@@ -34,7 +34,7 @@ export interface SavedScanSong {
 	/** The poem on the song, or ''. */
 	poem: string;
 	pairings: PairingMap;
-	/** A gloss or a word mark of the singer's stands on these Lyrics. */
+	/** A gloss, a word mark, or a corrected note of the singer's stands on this song. */
 	marked: boolean;
 }
 
