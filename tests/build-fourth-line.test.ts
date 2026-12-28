@@ -30,6 +30,8 @@ describe('buildFourthLineFile', () => {
 		['a gap', [en[0], [4, 4, 'x']], 'leaves line 3 without'],
 		['a missing end', [en[0]], 'leaves line 3 without'],
 		['a line translated twice', [en[0], [2, 4, 'x']], 'translates line 2 twice'],
+		['a mark that means nothing', [en[0], [3, 4, 'x', 'claer']], 'has a mark that is not "clear" at line 3'],
+		['a gap beside a clear piece', [[1, 2, 'x', 'clear'], [4, 4, 'x']], 'leaves line 3 without'],
 		['an empty text', [en[0], [3, 4, ' ']], 'has an empty piece at line 3'],
 		['a line the poem has not', [en[0], [3, 5, 'x']], 'past the last line, 4'],
 	])('names %s', (_, pieces, fault) => expect(piecesFault(pieces, 4)).toContain(fault));

@@ -7,6 +7,11 @@
  *
  * A PIECE is `[from, to, text]`: the first and last printed Russian lines that `text` translates, counting from 1 and skipping blank lines.
  *
+ * A piece marked `"clear"` in a fourth place, `[from, to, text, "clear"]`, does not print: the word meanings over it already say who does what,
+ * so TEXT needs no fourth row there (Dann 2026-12-28: "We provide the fourth line where the glosses jumble or where cases aren't effectively
+ * conveyed"). Its text stays in both files, so printing it again means taking the mark out. Each language has its own marks, because each
+ * has its own word meanings. In doubt, leave the mark out.
+ *
  * TWO THINGS STOP THE BUILD. The Russian changed after it was translated: each poem carries the fingerprint of the text that was read. And
  * a gap: every printed line of every poem belongs to exactly one piece, in both languages (Dann 2026-12-28: "full poetic meanings ... for every line").
  *
@@ -28,10 +33,11 @@ export const printedLines = (textModern) => textModern.split('\n').filter((line)
 export function piecesFault(pieces, lineCount) {
 	if (!Array.isArray(pieces)) return 'has no pieces';
 	let next = 1;
-	for (const [from, to, text] of pieces) {
+	for (const [from, to, text, mark, ...rest] of pieces) {
 		if (from !== next) return from > next ? `leaves line ${next} without a translation` : `translates line ${from} twice`;
 		if (!Number.isInteger(to) || to < from) return `has a piece that ends before it starts, at line ${from}`;
 		if (typeof text !== 'string' || text.trim() === '') return `has an empty piece at line ${from}`;
+		if ((mark !== undefined && mark !== 'clear') || rest.length > 0) return `has a mark that is not "clear" at line ${from}`;
 		next = to + 1;
 	}
 	if (next <= lineCount) return `leaves line ${next} without a translation`;

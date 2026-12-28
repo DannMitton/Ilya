@@ -4,6 +4,8 @@
  * Russian word order often carries one sentence over several printed lines, so a translation belongs to a PIECE: one printed line or a few.
  * It stands under the last of them, as Nico Castel's does.
  *
+ * It comes and goes, as Castel's does: a piece marked `clear` prints nothing, because its word meanings already read as a sentence.
+ *
  * MATCHED BY LETTERS, not by line numbers, so a repeated refrain, a verse left out, and a text whose lines break elsewhere all find their
  * translations, and a stress or ё the singer set changes nothing. Where the singer's Russian differs from the poem's, that piece gets no
  * translation: the one Ilya holds is of other words.
@@ -12,8 +14,8 @@ import type { LineData } from '$lib/types';
 import type { PoemIO, PoemLibrary } from './poem-library';
 import { foldLetters } from './poem-match';
 
-/** `[from, to, text]`: printed lines from 1, blank lines skipped. */
-export type TranslatedPiece = [from: number, to: number, text: string];
+/** `[from, to, text]`: printed lines from 1, blank lines skipped. `clear` marks one that does not print. */
+export type TranslatedPiece = [from: number, to: number, text: string, mark?: 'clear'];
 
 export interface PoemTranslation {
 	id: string;
@@ -35,7 +37,7 @@ export interface FourthLineManifest {
 export const FOURTH_LINE_KEY_PREFIX = 'fourth-line-';
 export const fourthLineStoreKey = (hash: string): string => `${FOURTH_LINE_KEY_PREFIX}${hash}`;
 
-const isPiece = (v: unknown): boolean => Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && typeof v[2] === 'string' && v[2] !== '';
+const isPiece = (v: unknown): boolean => Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && typeof v[2] === 'string' && v[2] !== '' && (v[3] === undefined || v[3] === 'clear');
 
 function isFourthLineFile(v: unknown): v is FourthLineFile {
 	const file = v as FourthLineFile | null;
@@ -73,6 +75,7 @@ export function lineLetters(text: string): string {
 interface MatchedPiece {
 	letters: string;
 	text: string;
+	clear: boolean;
 }
 
 export interface FourthLines {
@@ -93,7 +96,7 @@ export function prepareFourthLines(library: PoemLibrary, file: FourthLineFile): 
 			if (poem[language].at(-1)?.[1] !== lines.length) continue;
 			out.pieces[language].set(
 				poem.id,
-				poem[language].map(([from, to, text]) => ({ letters: lines.slice(from - 1, to).join(''), text })),
+				poem[language].map(([from, to, text, mark]) => ({ letters: lines.slice(from - 1, to).join(''), text, clear: mark === 'clear' })),
 			);
 		}
 	}
@@ -136,7 +139,8 @@ function meet(keys: readonly string[], i: number, pieces: readonly MatchedPiece[
 }
 
 /**
- * The lines, each with what its fourth row needs: `translation` on the last line of a piece, and `joinsNext` on every line before it. The lines come back as they were where the text is no library poem.
+ * The lines, each with what its fourth row needs: `translation` on the last line of a piece, and `joinsNext` on every line before it. A clear piece gives neither,
+ * unless the singer's line also holds one that is not clear: then the whole line is translated. The lines come back as they were where the text is no library poem.
  */
 export function withTranslations(lines: LineData[], prepared: FourthLines | null, language: 'en' | 'fr', knownPoem?: string): LineData[] {
 	if (!prepared || lines.length === 0) return lines;
@@ -159,10 +163,12 @@ export function withTranslations(lines: LineData[], prepared: FourthLines | null
 			i += 1;
 			continue;
 		}
-		const text = pieces.slice(at, at + found.pieces).map((p) => p.text).join(' ');
-		const last = i + found.lines - 1;
-		for (let n = i; n < last; n += 1) out[n] = { ...lines[n], joinsNext: true };
-		out[last] = { ...lines[last], translation: text };
+		const met = pieces.slice(at, at + found.pieces);
+		if (!met.every((p) => p.clear)) {
+			const last = i + found.lines - 1;
+			for (let n = i; n < last; n += 1) out[n] = { ...lines[n], joinsNext: true };
+			out[last] = { ...lines[last], translation: met.map((p) => p.text).join(' ') };
+		}
 		i += found.lines;
 		expected = at + found.pieces;
 	}

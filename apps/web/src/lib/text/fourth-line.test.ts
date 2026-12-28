@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { LineData } from '$lib/types';
-import { fourthLineStoreKey, lineLetters, loadFourthLine, prepareFourthLines, withTranslations, type FourthLineFile } from './fourth-line';
+import { fourthLineStoreKey, lineLetters, loadFourthLine, prepareFourthLines, withTranslations, type FourthLineFile, type TranslatedPiece } from './fourth-line';
 import { library as shipped } from './poem-fixtures.support';
 import type { PoemLibrary } from './poem-library';
 
@@ -47,6 +47,18 @@ describe('withTranslations', () => {
 		expect(read(textModern.replace('буйные', 'вольные'))).toEqual(['', '', en[1][2], en[2][2], '+', en[3][2]]);
 	});
 
+	it('prints nothing for a clear piece, and keeps the places of the others', () => {
+		const marked = structuredClone(en) as TranslatedPiece[];
+		marked[0][3] = 'clear';
+		marked[2][3] = 'clear';
+		const some = prepareFourthLines(library, { version: 1, poems: [{ id: 'k', en: marked, fr: en }] });
+		expect(row(withTranslations(linesOf(textModern), some, 'en'))).toEqual(['', '', en[1][2], '', '+', en[3][2]]);
+		// The other language has its own marks.
+		expect(row(withTranslations(linesOf(textModern), some, 'fr'))).toEqual(read(textModern));
+		// A line that holds a clear piece and one that is not is translated whole.
+		expect(row(withTranslations(linesOf('Дуют ветры, Ветры буйные;\nХодят тучи, Тучи тёмные.'), some, 'en', 'k'))).toEqual(['', `${en[1][2]} ${en[2][2]}`]);
+	});
+
 	it('leaves other texts alone, and one short line in common names no poem', () => {
 		const other = linesOf('Я помню чудное мгновенье\nХодят тучи,');
 		expect(withTranslations(other, prepared, 'en')).toBe(other);
@@ -60,16 +72,20 @@ describe('withTranslations', () => {
 		expect(withTranslations(lines, shorter, 'fr')).not.toBe(lines);
 	});
 
-	it('leaves no line of any library poem without a translation, in either language', () => {
+	it('translates every line of every library poem that is not marked clear, in either language', () => {
 		const data = join(__dirname, '../../../static/data');
 		const { fourthLineFile } = JSON.parse(readFileSync(join(data, 'dictionary-manifest.json'), 'utf8'));
-		const all = prepareFourthLines(shipped, JSON.parse(readFileSync(join(data, fourthLineFile), 'utf8')));
-		const gaps: string[] = [];
+		const { version, poems } = JSON.parse(readFileSync(join(data, fourthLineFile), 'utf8')) as FourthLineFile;
+		const all = prepareFourthLines(shipped, { version, poems });
+		const clear = new Set(poems.flatMap((p) => (['en', 'fr'] as const).flatMap((language) => p[language].flatMap(([from, to, , mark]) => (mark ? Array.from({ length: to - from + 1 }, (_, n) => `${p.id} ${language} ${from + n}`) : [])))));
+		const silent: string[] = [];
 		for (const { id, textModern: poem } of shipped.entries)
 			for (const language of ['en', 'fr'] as const)
 				for (const line of withTranslations(linesOf(poem), all, language, id))
-					if (!line.translation && !line.joinsNext && line.words.some((w) => lineLetters(w.cyrillic) !== '')) gaps.push(`${id} ${language} ${line.lineNumber + 1}`);
-		expect(gaps).toEqual([]);
+					if (!line.translation && !line.joinsNext && line.words.some((w) => lineLetters(w.cyrillic) !== '')) silent.push(`${id} ${language} ${line.lineNumber + 1}`);
+		expect(silent.filter((line) => !clear.has(line))).toEqual([]);
+		// Dann 2026-12-28: "The fourth line jumps in and out of a poem".
+		expect(silent.length).toBeGreaterThan(0);
 	});
 });
 
