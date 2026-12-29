@@ -15,6 +15,7 @@
 	import { printVowelSheet } from './chart/print-sheet';
 	import VowelSpaceSheet from './chart/VowelSpaceSheet.svelte';
 	import { circleOn } from './circle/circle-on';
+	import TestFryStage from './circle/TestFryStage.svelte';
 	import RemainingVowels from './circle/RemainingVowels.svelte';
 	import { READINESS_CLICKS } from './count-in';
 	import type { CaptureSession } from './engine/session';
@@ -343,6 +344,8 @@
 				{#if askTypeFirst}<VoiceTypeFirst value={voiceType} {language} onchange={(id) => voices.setOwn({ voiceType: id })} />{/if}
 				<button type="button" class="wizard-primary" onclick={beginReadiness}>{T('calib.welcome.beginButton')}</button>
 			</div>
+		{:else if phase === 'readiness' && circleOn() && fry.step !== 'before'}
+			<div class="wizard-phase" aria-live="polite"><TestFryStage {fry} {language} {reducedMotion} seven={viaOpening} {onward} /></div>
 		{:else if phase === 'readiness'}
 			<div class="wizard-phase" aria-live="polite">
 				<h2 id="wizard-title">{T(viaOpening && fry.step === 'done' ? 'opening.seven' : 'calib.readiness.title')}</h2>

@@ -11,6 +11,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import { ilyaItalic } from '$lib/italics';
 	import { playExample } from './example-sound';
+	import MicSign from './MicSign.svelte';
 	import { outline, shapeAt } from './outline';
 
 	let { language, onstart }: { language: Language; /** The singer's turn was taken. Runs inside the tap, so the microphone may open. */ onstart: () => void } = $props();
@@ -64,10 +65,7 @@
 			<path class="ring" d={outline(drawn.n, drawn.r + 4.5)} />
 			<path class="glyph" class:on={step === 'listen'} d="M87 74.5v51L120.5 100z" />
 			<rect class="glyph" class:on={step === 'sung' || step === 'fry'} x="86" y="86" width="28" height="28" rx="3" />
-			<g class="glyph" class:on={step === 'turn'} transform="translate(66 66) scale(2.833)">
-				<rect x="9" y="3" width="6" height="11" rx="3" />
-				<path class="stand" d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.8V21" />
-			</g>
+			<g class="glyph" class:on={step === 'turn'}><MicSign /></g>
 		</svg>
 	</button>
 	<div class="words">
@@ -119,12 +117,7 @@
 	}
 	.glyph {
 		fill: var(--ink-on-jewel);
-	}
-	.stand {
-		fill: none;
-		stroke: var(--ink-on-jewel);
-		stroke-width: 1.7;
-		stroke-linecap: round;
+		color: var(--ink-on-jewel);
 	}
 	.words {
 		display: grid;
@@ -174,6 +167,25 @@
 		}
 		.opening {
 			padding-top: var(--space-16);
+		}
+	}
+	/* A phone on its side: the words stand beside the button, in view. */
+	@media (max-height: 500px) and (min-width: 560px) {
+		.opening {
+			flex-direction: row;
+			justify-content: center;
+			gap: var(--space-40);
+			padding-top: 0;
+		}
+		.one {
+			flex: none;
+			width: 48vh;
+			height: 48vh;
+		}
+		.words {
+			flex: 0 1 24rem;
+			align-items: center;
+			margin-top: 0;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

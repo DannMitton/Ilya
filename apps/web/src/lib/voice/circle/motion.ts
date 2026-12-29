@@ -38,14 +38,17 @@ export function travelled(take: TakeProgress | null, frys: FryCount): number {
 }
 
 /** The line's colour at a point of the round (0 to 1): one colour melts into the next over 0.8 s, and the last into the first. */
-export function hueAt(p: number, frys: FryCount): Rgb {
-	const t = p * roundSeconds(frys);
-	const parts = partsOf(frys);
+export const hueAt = (p: number, frys: FryCount): Rgb => hueAlong(p, partsOf(frys).map((id) => [KIND[id], SECONDS[id]]));
+
+/** One stretch of a round: its colour, and its seconds. */
+export type Stretch = readonly [keyof typeof HUE, number];
+export function hueAlong(p: number, round: readonly Stretch[]): Rgb {
+	const t = p * round.reduce((n, [, s]) => n + s, 0);
 	let at = 0;
-	let c = hex(HUE[KIND[parts[0]]]);
-	for (const id of [...parts, parts[0]]) {
-		if (at > 0) c = mix(c, hex(HUE[KIND[id]]), ease(clamp((t - at + 0.4) / 0.8)));
-		at += SECONDS[id];
+	let c = hex(HUE[round[0][0]]);
+	for (const [kind, seconds] of [...round, round[0]]) {
+		if (at > 0) c = mix(c, hex(HUE[kind]), ease(clamp((t - at + 0.4) / 0.8)));
+		at += seconds;
 	}
 	return c;
 }

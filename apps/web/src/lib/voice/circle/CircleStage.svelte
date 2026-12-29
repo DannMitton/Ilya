@@ -25,9 +25,10 @@
 	import { askAgain, bracket, cueText } from '../chart/screen-logic';
 	import { playExample } from '../opening/example-sound';
 	import type { Arrival } from '../chart/arrival';
+	import CircleFace, { AT_REST, type Frame as Face } from './CircleFace.svelte';
 	import { CIRCLE_PACE } from './circle-on';
 	import { say, type CircleWord } from './words';
-	import { BAND, FULL, ROSE, clamp, css, disc, hex, hueAt, mix, poseAt, wordFade, type Landed, type Moment, type Pose } from './motion';
+	import { FULL, ROSE, clamp, disc, hueAt, mix, poseAt, wordFade, type Landed, type Moment } from './motion';
 
 	let { language, ritual, mode, selected, next, profile, notice, noFry, reducedMotion, told = false, label, onPress, onPick, onSeeSpace, children }: {
 		language: Language;
@@ -56,7 +57,6 @@
 	/** The lock-in's times, in seconds from the landing: the vowel leaves the circle, reaches its place, and the next one comes. */
 	const LEAVES = 0.55;
 	const FLIGHT = 0.65;
-	const SEGMENTS = 180;
 
 	const phase = $derived(ritual.phase);
 	const running = $derived(phase !== 'idle' && phase !== 'landing' && phase !== 'asking');
@@ -116,14 +116,12 @@
 	});
 
 	// ── The frames ─────────────────────────────────────────────────────────
-	interface Frame extends Pose {
-		d: string;
-		/** The words' strength, the vowel's, and the caption's. */
+	interface Frame extends Face {
+		/** The words' strength, and the caption's. */
 		word: number;
-		glyph: number;
 		cap: number;
 	}
-	const START: Frame = { r: FULL, band: BAND, line: hex(ROSE.head), p: 0, on: 0, pulse: 0, d: disc(FULL, 0, 0), word: 1, glyph: 1, cap: 0 };
+	const START: Frame = { ...AT_REST, word: 1, cap: 0 };
 	let f = $state.raw<Frame>(START);
 	/** The vowel in the circle: it changes only while it can't be seen. */
 	let shown = $state<Vowel | null>(untrack(() => (mode === 'plenty' ? null : selected)));
@@ -133,12 +131,6 @@
 	let drawing = $state<Vowel | null>(null);
 
 	const wanted = $derived<Vowel | null>(opened || plenty ? null : gone ? next : vowel);
-	/** The line's colours, one for each short piece of the band. */
-	const hues = $derived(Array.from({ length: SEGMENTS }, (_, i) => css(hueAt((i + 0.5) / SEGMENTS, ritual.frys))));
-	const lit = $derived(Math.floor(f.p * SEGMENTS));
-	const at = (a: number) => `${(100 + BAND * Math.sin(a)).toFixed(3)} ${(100 - BAND * Math.cos(a)).toFixed(3)}`;
-	const bow = (from: number, to: number) => `M${at((from * 2 * Math.PI) / SEGMENTS)}A${BAND} ${BAND} 0 0 1 ${at((to * 2 * Math.PI) / SEGMENTS)}`;
-	const BOWS = Array.from({ length: SEGMENTS }, (_, i) => bow(i, i + 1.25));
 
 	let began = 0;
 	let read = 0;
@@ -308,29 +300,19 @@
 	}
 	const inert = $derived(opened || landed === 'lock' || landed === 'apart');
 	const does = $derived(plenty ? t('capture.seeSpace', language) : w(running ? 'stop' : 'record', { v: spoken(vowel, language) }));
-	const seen = $derived(clamp((f.r - 25) / 15));
 </script>
 
 {#snippet text(s: string)}
 	{#each pieces(s) as x, i (i)}{#if x === 'Ilya'}<em>Ilya</em>{:else if x === 'vous-même'}<span class="whole">{x}</span>{:else if x.startsWith('[')}<span class="ipa">{x}</span>{:else}{x}{/if}{/each}
 {/snippet}
 
-<div class="stage" class:ended={plenty || opened} class:leaves={opened} bind:this={stage} data-circle={phase} data-circle-mode={mode}>
+<div class="stage" class:ended={plenty || opened} class:leaves={opened} class:runs={running} bind:this={stage} data-circle={phase} data-circle-mode={mode}>
 	<p class="sr-only" role="status" aria-live="polite">{spokenWords}</p>
 	<button type="button" class="circle" aria-label={does} aria-disabled={inert || undefined} bind:this={button} onclick={() => !inert && press()}>
-		<svg viewBox="0 0 200 200" aria-hidden="true">
-			<circle class="band" cx="100" cy="100" r={f.band} fill="none" stroke={css(f.line)} stroke-width="10" />
-			<g fill="none" stroke-width="10" opacity={f.on} data-line={f.p.toFixed(3)}>
-				{#each BOWS as d, i (i)}{#if i < lit}<path {d} stroke={hues[i]} stroke-linecap={i === 0 ? 'round' : undefined} />{/if}{/each}
-				{#if f.p > 0.003}<path d={bow(Math.max(0, f.p * SEGMENTS - 1), Math.min(f.p * SEGMENTS, SEGMENTS - 0.01))} stroke={css(hueAt(f.p, ritual.frys))} stroke-linecap="round" />{/if}
-			</g>
-			<!-- The vowel twice: in ink on the paper, and in white where the disc is behind it. -->
-			{#if shown}<text class="vowel out" x="100" y="117" opacity={f.glyph}>{bracket(shown)}</text>{/if}
-			<path d={f.d} fill={ROSE.jewel} opacity={seen} />
-			<clipPath id="circle-disc"><path d={f.d} /></clipPath>
-			<g clip-path="url(#circle-disc)" opacity={seen}>{#if shown}<text class="vowel in" x="100" y="117" opacity={f.glyph}>{bracket(shown)}</text>{/if}</g>
+		<CircleFace {f} hue={(p) => hueAt(p, ritual.frys)}>
+			{#snippet sign(where)}{#if shown}<text class="vowel {where}" x="100" y="117">{bracket(shown)}</text>{/if}{/snippet}
 			<g class="cap" opacity={f.cap}>{#if f.cap > 0.01}<text x="100" y="95">{caption[0]}</text><text x="100" y="117">{caption[1]}</text>{/if}</g>
-		</svg>
+		</CircleFace>
 	</button>
 
 	<div class="words" aria-hidden="true" style:opacity={f.word}>
@@ -394,12 +376,6 @@
 	.circle:focus-visible {
 		outline: 3px solid var(--ink-primary);
 		outline-offset: 4px;
-	}
-	.circle svg {
-		display: block;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
 	}
 	.vowel {
 		font-family: var(--font-ipa-label);
@@ -509,7 +485,7 @@
 		box-shadow: inset 0 0 0 1px var(--rose-ink);
 	}
 	/* The chart is next: what doesn't go into it leaves first. */
-	.leaves :is(.words, .band, .later, .tick, .hear) {
+	.leaves :is(.words, .later, .tick, .hear) {
 		opacity: 0 !important;
 		transition: opacity 0.2s;
 	}
@@ -587,6 +563,37 @@
 		}
 		.vowels button {
 			height: 3rem;
+		}
+	}
+	/* A phone on its side: the word is the singer's only cue, so it stands beside the circle, and the vowels under it. */
+	@media (max-height: 500px) and (min-width: 560px) {
+		.stage {
+			display: grid;
+			grid-template-columns: auto minmax(0, 24rem);
+			justify-content: center;
+			align-content: center;
+			column-gap: var(--space-32);
+			row-gap: var(--space-4);
+			justify-items: center;
+		}
+		.stage > :global(*) {
+			grid-column: 2;
+		}
+		.stage > .circle {
+			grid-column: 1;
+			grid-row: 1 / span 8;
+			align-self: start;
+			width: 48vh;
+		}
+		.words {
+			min-height: 0;
+			align-self: center;
+		}
+		.runs .words {
+			grid-row: 1 / span 8;
+		}
+		.vowels.away {
+			display: none;
 		}
 	}
 	@media (max-width: 359px) {
