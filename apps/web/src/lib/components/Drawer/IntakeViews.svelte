@@ -334,6 +334,7 @@
 	 */
 	function onBlur(e: FocusEvent): void {
 		const el = e.target as HTMLTextAreaElement;
+		left = { text: el.value, start: el.selectionStart, end: el.selectionEnd };
 		const tidy = view === 'lyrics' ? lyricsOnLeave(el.value, scoreWords) : null;
 		if (tidy !== null) {
 			inputViews.edited();
@@ -341,6 +342,19 @@
 		}
 		// Old letters that were typed turn modern now. Another window in front is not leaving: the caret is still here.
 		if (document.activeElement !== el) fieldSpelling.leave(songId, view);
+	}
+
+	/*
+	 * A field whose letters were changed while the singer was elsewhere has lost its caret. By keyboard, the singer comes back to the word they left;
+	 * a press puts the caret itself. It waits for the return, since a caret set in a field takes the focus there.
+	 */
+	let left: { text: string; start: number; end: number } | null = null;
+	function onFocus(e: FocusEvent): void {
+		const el = e.target as HTMLTextAreaElement;
+		const was = left;
+		left = null;
+		if (!was || was.text === el.value || modernText(was.text, !loading) !== modernText(el.value, !loading)) return;
+		el.setSelectionRange(offsetIn(was.text, el.value, was.start), offsetIn(was.text, el.value, was.end));
 	}
 
 	/* Cmd+Enter skips the quiet pause. */
@@ -398,6 +412,8 @@
 		onkeydown={onKeydown}
 		onkeyup={onCaret}
 		onclick={onCaret}
+		onpointerdown={() => (left = null)}
+		onfocus={onFocus}
 		onblur={onBlur}
 		onscroll={measure}
 		aria-labelledby="intake-tab-{view}"

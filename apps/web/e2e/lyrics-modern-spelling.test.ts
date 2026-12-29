@@ -172,7 +172,7 @@ test('old letters that are typed stand until the singer leaves the field, and a 
 	await expect(spelling(page)).toHaveText('Show original spelling');
 
 	await field(page).focus();
-	await page.keyboard.press('ControlOrMeta+End');
+	await field(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(el.value.length, el.value.length));
 	await page.keyboard.type(' Другъ');
 	await expect(field(page)).toHaveValue('Ах, где ты, ясная? Другъ');
 	await page.keyboard.press('Tab');
@@ -186,6 +186,32 @@ test('old letters that are typed stand until the singer leaves the field, and a 
 	await expect(field(page)).toHaveValue('Ахъ');
 	await field(page).blur();
 	await expect(field(page)).toHaveValue('Ах');
+});
+
+test('after the switch, the keyboard comes back to the word the singer left, and a press puts the caret where it lands', async ({ page }) => {
+	await openPoem(page);
+	await paste(page, 'Ахъ, гдѣ ты, другъ милый?');
+	await expect(field(page)).toHaveValue('Ах, где ты, друг милый?');
+	const rest = () => field(page).evaluate((el: HTMLTextAreaElement) => el.value.slice(el.selectionStart));
+	const middle = 'Ах, где ты, '.length;
+	await field(page).evaluate((el: HTMLTextAreaElement, at) => el.setSelectionRange(at, at), middle);
+	await spelling(page).click();
+	await expect(field(page)).toHaveValue('Ахъ, гдѣ ты, другъ милый?');
+	await expect(field(page)).not.toBeFocused();
+	for (let i = 0; i < 12 && !(await field(page).evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+	await expect(field(page)).toBeFocused();
+	expect(await rest()).toBe('другъ милый?');
+
+	await spelling(page).click();
+	await spelling(page).click();
+	await spelling(page).click();
+	await field(page).focus();
+	expect(await rest()).toBe('друг милый?');
+
+	await spelling(page).click();
+	const box = (await field(page).boundingBox())!;
+	await page.mouse.click(box.x + box.width - 40, box.y + 24);
+	expect(await rest()).toBe('');
 });
 
 test('TEXT’s page follows POEM’s switch, on screen and in print, and only its Russian line changes', async ({ page }) => {
