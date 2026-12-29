@@ -18,8 +18,9 @@
 import type { BilingualGloss } from './types';
 
 /** `all: 1`: the headword's own meaning differs from its forms' only by the source's filing, so the gloss reaches them all.
- * `except`: forms filed under the headword that are words of their own (роды, "childbirth", under род), which keep their meaning. */
-export type LibraryGloss = BilingualGloss & { all?: 1; except?: readonly string[] };
+ * `except`: forms filed under the headword that are words of their own (роды, "childbirth", under род), which keep their meaning.
+ * `only`: the gloss speaks for one of two readings with the same letters, the one whose source English holds one of these. */
+export type LibraryGloss = BilingualGloss & { all?: 1; except?: readonly string[]; only?: readonly string[] };
 
 export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   // The singer supplement already gives the headword this gloss; its other forms printed something else.
@@ -490,9 +491,12 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['горючий', { en: 'bitter, burning', fr: 'amer, brûlant', all: 1 }],
   ['усопнуть', { en: 'deceased', fr: 'défunt', all: 1 }],
   // The source's own meaning, where the 20-character cut fell inside a quotation before it: 'Action by verb "to please", pleasing'.
-  ['угождение', { en: 'pleasing', fr: 'complaisance' }],
-  ['будь здоров', { en: 'bless you', fr: 'à tes souhaits' }],
-  ['будьте здоровы', { en: 'bless you', fr: 'à vos souhaits' }],
+  ['угождение', { en: 'act of pleasing', fr: 'complaisance' }],
+  // In a sung text, a farewell or a toast more often than an answer to a sneeze (Dann, 2026-12-29 00:03 UTC).
+  ['будь здоров', { en: 'be well, bless you', fr: 'porte-toi bien' }],
+  ['будьте здоровы', { en: 'be well, bless you', fr: 'portez-vous bien' }],
+  // забега́ть only: за́бегать keeps its own "to start running".
+  ['забегать', { en: 'to run in, drop in', fr: 'entrer en courant', only: ['to get [', 'забега\u0301ть'] }],
   ['нэп', { en: 'NEP', fr: 'NEP' }],
   // The English was only a note in brackets, or a word before one: "[икру́]", "[прожечь]", "in [according to] your opinion".
   ['вымётывать', { en: 'to spawn', fr: 'frayer', t: 1 }],
@@ -506,11 +510,12 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['вспорхнуть', { en: 'to flutter up', fr: 's’envoler' }],
   // Eight more that stopped mid-sense in the library's songs ("to listen to from", "to become more"), from the source's own words.
   ['обмолвиться', { en: 'to make a slip', fr: 'faire un lapsus', t: 1 }],
-  ['посыпать', { en: 'to sprinkle, to pour', fr: 'saupoudrer, verser' }],
+  ['посыпать', { en: 'to sprinkle, to pour', fr: 'répandre, verser' }],
   ['хорошеть', { en: 'to grow prettier', fr: 'embellir', t: 1 }],
-  ['бывать', { en: 'to be, to happen', fr: 'être, arriver' }],
-  ['прослушать', { en: 'to listen to the end', fr: 'écouter en entier', t: 1 }],
+  ['бывать', { en: 'to be, to happen', fr: 'être, se produire' }],
+  ['прослушать', { en: 'to listen through', fr: 'écouter tout du long' }],
   ['отнять', { en: 'to take away', fr: 'enlever' }],
-  ['изведать', { en: 'to come to know', fr: 'apprendre' }],
+  ['изведать', { en: 'to come to know', fr: 'connaître, éprouver' }],
+  ['подать', { en: 'to give', fr: 'donner, tendre' }],  // FR: « transmettre »; one « tend la main »
   ['расстрелять', { en: 'to shoot, to execute', fr: 'fusiller', t: 1 }],
 ]);

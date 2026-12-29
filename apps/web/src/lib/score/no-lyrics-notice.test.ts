@@ -53,7 +53,7 @@ describe('row 95: the ratified strings, byte for byte', () => {
 	// Row 125: the second sentence of 1a and 1b was re-ratified by Dann 2026-10-19 22:25.
 	it('1a, upload.banner.noLyrics', () => {
 		expect(t('upload.banner.noLyrics', 'en')).toBe(
-			'This score has no words in it. Paste the poem into POEM, and Ilya places its words under the notes, one syllable per note. Click a note to move a syllable.'
+			'This score has no words in it. Paste the poem into POEM, and Ilya places its words under the notes, one syllable per note. Select a note to move a syllable.'
 		);
 		expect(t('upload.banner.noLyrics', 'fr')).toBe(
 			'Cette partition n’a pas de paroles. Collez le poème dans le champ POÈME, et Ilya en placera les mots sous les notes, à raison d’une syllabe par note. Sélectionnez une note pour déplacer une syllabe.'

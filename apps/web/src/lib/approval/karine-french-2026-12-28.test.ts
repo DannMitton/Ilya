@@ -31,6 +31,10 @@ describe('Karine St-Pierre’s French', () => {
 		expect(left).toEqual([]);
 	});
 
+	it('the GUIDE’s two buttons for a score Ilya knows (Dann, 2026-12-29 00:01 UTC)', () => {
+		expect(guideFrench.replace(/<[^>]*>/g, '')).toContain('Choisissez Ouvrir l’autre pièce pour retrouver le travail qu’elle contient déjà, ou Recommencer ici pour créer la nouvelle pièce à partir du fichier.');
+	});
+
 	it('nor does the French GUIDE', () => {
 		expect(guideFrench).toContain('Que fait');
 		expect((guideFrench.match(SONG) ?? []).filter((m) => !m.endsWith('CHANT'))).toEqual([]);

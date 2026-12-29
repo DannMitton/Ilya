@@ -1660,7 +1660,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// QUEUE row 95 (ratified by Dann 2026-10-14 16:36). This string carries no
 	// %s slot any more, so the .replace('%s', ...) at the call site is a no-op.
 	// Row 125 (ratified by Dann 2026-10-19 22:25): the second sentence is true before and after words arrive.
-	'upload.banner.noLyrics': { en: 'This score has no words in it. Paste the poem into POEM, and Ilya places its words under the notes, one syllable per note. Click a note to move a syllable.', fr: 'Cette partition n’a pas de paroles. Collez le poème dans le champ POÈME, et Ilya en placera les mots sous les notes, à raison d’une syllabe par note. Sélectionnez une note pour déplacer une syllabe.' }, // RULED by Dann 2026-12-28, 06:57 UTC. 2026-12-28, follows the rulings of 06:57 and 07:00 UTC; « Sélectionnez » not shown to Dann.
+	'upload.banner.noLyrics': { en: 'This score has no words in it. Paste the poem into POEM, and Ilya places its words under the notes, one syllable per note. Select a note to move a syllable.', fr: 'Cette partition n’a pas de paroles. Collez le poème dans le champ POÈME, et Ilya en placera les mots sous les notes, à raison d’une syllabe par note. Sélectionnez une note pour déplacer une syllabe.' }, // RULED by Dann 2026-12-28, 06:57 UTC. 2026-12-28, follows the rulings of 06:57 and 07:00 UTC; « Sélectionnez » not shown to Dann.
 	// Row 95: the same courtesy message for a scan or photograph, where the
 	// print may well carry words that Ilya does not read. Chosen by
 	// noLyricsNoticeKey (lib/score/ingestion/ingest.ts).

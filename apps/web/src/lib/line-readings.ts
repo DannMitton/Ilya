@@ -63,7 +63,7 @@ export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: str
 	зримо: { en: 'visible', fr: 'visible', lemma: 'видный', pos: 'adj' },
 	мгновенье: { en: 'moment, instant', fr: 'instant, moment', lemma: 'миг', pos: 'noun' },
 	оставить: { en: 'to abandon, give up', fr: 'abandonner, laisser', lemma: 'бросить', pos: 'verb' },
-	встать: { en: 'to stand', fr: 'être debout', lemma: 'становиться', pos: 'verb' },
+	встать: { en: 'to take up position', fr: 'prendre position', lemma: 'становиться', pos: 'verb' },
 	прелестный: { en: 'lovely', fr: 'charmant', lemma: 'милый', pos: 'adj' },
 	тянуться: { en: 'to wind, to trail', fr: 'onduler', lemma: 'виться', pos: 'verb' },
 	время: { en: 'time, season', fr: 'temps', lemma: 'пора', pos: 'noun' },
