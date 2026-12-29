@@ -442,6 +442,16 @@ describe('seatTokens, a token that crowds its neighbours', () => {
 		expect(seated(row, beamed)).toEqual([['доч-', 10], ['ка', 14], ['Ахъ', 15], ['гдѣ', 16], ['ты', 18]]);
 	});
 
+	it('keeps those places where the letters are boxed a few pixels to one side, as they are on a page drawn half a pixel lower', () => {
+		// The heads and the boxes of the scan, in pixels of the page; a staff space is 27.75.
+		const notes = bar1(2553, 2666, 2716, 2766, 2810, 2857, 2902, 2953, 2997, 3087, 3165, 3203, 3261, 3308);
+		const beamed = notes.map((n, i) => ([2, 3, 4, 5, 6, 7, 11, 13].includes(i) ? { ...n, beamed: true as const } : n));
+		for (const off of [-18, -12, -6, 0, 6, 12]) {
+			const row = [tok('звѣз-', 2535, 60), tok('доч-', 2685, 40), tok('ка', 2951, 74), tok('Ахъ,', 3013 + off, 46), tok('гдѣ', 3251 + off, 126), tok('ты,', 3297, 88)];
+			expect(seated(row, beamed, 27.75).map(([, n]) => n), `${off}`).toEqual([10, 11, 18, 19, 20, 22]);
+		}
+	});
+
 	it('drops no syllable for a beam: one that stands on each note of a beam keeps its note', () => {
 		const notes = bar1(100, 200, 300).map((n, i) => (i > 0 ? { ...n, beamed: true as const } : n));
 		expect(seated([tok('ка', 100), tok('ко', 200), tok('ты', 300)], notes).map(([, n]) => n)).toEqual([10, 11, 12]);
