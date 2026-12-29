@@ -89,22 +89,101 @@ test('a modern poem offers no other spelling', async ({ page }) => {
 	await expect(page.getByRole('button', { name: /spelling/ })).toHaveCount(0);
 });
 
-test('a pasted poem in the old spelling: the switch offers the spelling that is not showing, and its first press changes the field', async ({ page, context }) => {
-	const POEM = 'Гдѣ ты, звѣздочка?\nАхъ, гдѣ ты, ясная?';
-	const spelling = page.getByRole('button', { name: /spelling/ });
-	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+const POEM = 'Онъ всѣ видитъ,\nАхъ, гдѣ ты, ясная?';
+const MODERN = 'Он все видит,\nАх, где ты, ясная?';
+const spelling = (page: Page) => page.getByRole('button', { name: /spelling/ });
+async function openPoem(page: Page): Promise<void> {
+	await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 	await page.goto('/');
 	await waitForDictionary(page);
 	await page.locator('#intake-tab-poem').click();
-	await page.evaluate((t) => navigator.clipboard.writeText(t), POEM);
-	await field(page).click();
+}
+async function paste(page: Page, text: string): Promise<void> {
+	await page.evaluate((t) => navigator.clipboard.writeText(t), text);
+	await field(page).focus();
 	await page.keyboard.press('ControlOrMeta+V');
+}
+const storedPoem = (page: Page) =>
+	page.evaluate(async () => {
+		const done = <T>(request: IDBRequest<T>) => new Promise<T>((yes, no) => ((request.onsuccess = () => yes(request.result)), (request.onerror = () => no(request.error))));
+		const db = await done(indexedDB.open('ilya-library'));
+		const songs = (await done(db.transaction('songs').objectStore('songs').getAll())) as { publishedPoem?: string }[];
+		db.close();
+		return songs.map((s) => s.publishedPoem ?? '').join('\n');
+	});
+
+test('a pasted poem in the old spelling is modern at once, and the switch’s first press shows the letters it came with', async ({ page }) => {
+	await openPoem(page);
+	await paste(page, POEM);
+	await expect(field(page)).toHaveValue(MODERN);
+	expect(await field(page).evaluate((el: HTMLTextAreaElement) => el.selectionStart)).toBe(MODERN.length);
 	for (let n = 0; n < 2; n++) {
+		await expect(spelling(page)).toHaveText('Show original spelling');
+		await spelling(page).click();
 		await expect(field(page)).toHaveValue(POEM);
-		await expect(spelling).toHaveText('Show modern spelling');
-		await spelling.click();
-		await expect(field(page)).toHaveValue('Где ты, звездочка?\nАх, где ты, ясная?');
-		await expect(spelling).toHaveText('Show original spelling');
-		await spelling.click();
+		await expect(spelling(page)).toHaveText('Show modern spelling');
+		await spelling(page).click();
+		await expect(field(page)).toHaveValue(MODERN);
 	}
+	await expect.poll(() => storedPoem(page), { timeout: 10_000 }).toBe(POEM);
+});
+
+test('undo takes a pasted poem out again, redo brings it back, and each text keeps the letters the song had for it', async ({ page }) => {
+	await openPoem(page);
+	await field(page).click();
+	await page.keyboard.type('Средь ');
+	await paste(page, POEM);
+	await expect(field(page)).toHaveValue('Средь ' + MODERN);
+	await page.keyboard.press('ControlOrMeta+Z');
+	await expect(field(page)).toHaveValue('Средь ');
+	await page.keyboard.press('ControlOrMeta+Shift+Z');
+	await expect(field(page)).toHaveValue('Средь ' + MODERN);
+
+	// Another poem takes the whole field, and an undo brings the first one back with its «всѣ».
+	await page.keyboard.press('ControlOrMeta+A');
+	await paste(page, 'Тучей черною, другъ');
+	await expect(field(page)).toHaveValue('Тучей черною, друг');
+	await page.keyboard.press('ControlOrMeta+Z');
+	await expect(field(page)).toHaveValue('Средь ' + MODERN);
+	await expect.poll(() => storedPoem(page), { timeout: 10_000 }).toBe('Средь ' + POEM);
+});
+
+test('where the browser refuses the old paste command, the words still arrive, in modern letters', async ({ page }) => {
+	await page.addInitScript(() => (document.execCommand = () => false));
+	await openPoem(page);
+	await field(page).click();
+	await page.keyboard.type('Средь бала');
+	await field(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(6, 6));
+	await paste(page, POEM + '\n');
+	await expect(field(page)).toHaveValue('Средь ' + MODERN + '\nбала');
+	expect(await field(page).evaluate((el: HTMLTextAreaElement) => el.value.slice(el.selectionStart))).toBe('бала');
+	await spelling(page).click();
+	await expect(field(page)).toHaveValue('Средь ' + POEM + '\nбала');
+});
+
+test('old letters that are typed stand until the singer leaves the field, and a press on the switch is answered as it reads', async ({ page }) => {
+	await openPoem(page);
+	await field(page).click();
+	await page.keyboard.type('Ахъ, гдѣ ты, ясная?');
+	await expect(field(page)).toHaveValue('Ахъ, гдѣ ты, ясная?');
+	await expect(spelling(page)).toHaveText('Show modern spelling');
+	await spelling(page).click();
+	await expect(field(page)).toHaveValue('Ах, где ты, ясная?');
+	await expect(spelling(page)).toHaveText('Show original spelling');
+
+	await field(page).focus();
+	await page.keyboard.press('ControlOrMeta+End');
+	await page.keyboard.type(' Другъ');
+	await expect(field(page)).toHaveValue('Ах, где ты, ясная? Другъ');
+	await page.keyboard.press('Tab');
+	await expect(field(page)).toHaveValue('Ах, где ты, ясная? Друг');
+	await expect(field(page)).not.toBeFocused();
+	await expect.poll(() => storedPoem(page), { timeout: 10_000 }).toBe('Ахъ, гдѣ ты, ясная? Другъ');
+
+	// LYRICS too.
+	await page.locator('#intake-tab-lyrics').click();
+	await field(page).fill('Ахъ');
+	await expect(field(page)).toHaveValue('Ахъ');
+	await field(page).blur();
+	await expect(field(page)).toHaveValue('Ах');
 });

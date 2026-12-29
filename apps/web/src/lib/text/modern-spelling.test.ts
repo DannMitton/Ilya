@@ -80,23 +80,37 @@ describe('an edit goes back to the stored text', () => {
 	it('POEM goes to its source’s spelling and back, and an edit there is stored as it stands', () => {
 		const field = new FieldSpelling();
 		expect(field.shown('s', 'poem', stored, true)).toBe(show(stored));
-		field.switchPoem('s', stored, true);
+		field.choosePoem('s', true);
 		expect(field.shown('s', 'poem', stored, true)).toBe(stored);
 		expect(field.shown('s', 'lyrics', stored, true)).toBe(show(stored)); // LYRICS is always modern
 		expect(field.shown('t', 'poem', stored, true)).toBe(show(stored)); // and so is another song's POEM
 		expect(field.edit('s', 'poem', stored, stored + ' Іюнь', true)).toBe(stored + ' Іюнь');
-		field.switchPoem('s', stored + ' Іюнь', true);
+		field.choosePoem('s', false);
 		expect(field.shown('s', 'poem', stored + ' Іюнь', true)).toBe(show(stored) + ' Июнь');
 	});
-	it('POEM as the singer entered it, in its old letters, goes to modern on the first press', () => {
+	it('what the singer typed in old letters is modern once they leave, and the song keeps their letters', () => {
 		const field = new FieldSpelling();
 		expect(field.edit('s', 'poem', '', stored, true)).toBe(stored);
 		expect(field.showsSource('s', stored, true)).toBe(true);
-		field.switchPoem('s', stored, true);
+		field.leave('s', 'poem');
 		expect(field.shown('s', 'poem', stored, true)).toBe(show(stored));
 		expect(field.showsSource('s', stored, true)).toBe(false);
-		field.switchPoem('s', stored, true);
-		expect(field.shown('s', 'poem', stored, true)).toBe(stored);
+	});
+	it('a pasted text is modern at once, unless the singer chose POEM’s own spelling', () => {
+		const field = new FieldSpelling();
+		expect(field.bring('s', 'poem', '', stored, true)).toBe(show(stored));
+		field.choosePoem('s', true);
+		expect(field.bring('s', 'poem', stored, stored + ' Іюнь', true)).toBe(stored + ' Іюнь');
+		expect(field.bring('s', 'lyrics', '', stored, true)).toBe(show(stored));
+	});
+	it('an undo gives back the stored letters with the text, also after another poem took its place', () => {
+		const field = new FieldSpelling();
+		const [one, two] = ['Онъ всѣ видитъ', 'Ахъ, гдѣ ты'];
+		field.bring('s', 'poem', '', one, true);
+		field.bring('s', 'poem', one, two, true);
+		expect(field.edit('s', 'poem', two, show(one), true)).toBe(one);
+		expect(field.edit('s', 'poem', one, show(two), true)).toBe(two);
+		expect(field.edit('s', 'poem', two, '', true)).toBe('');
 	});
 	it('«всѣ» stays все for the singer, though the field shows «все»', () => {
 		const line = 'Онъ всѣ видитъ';

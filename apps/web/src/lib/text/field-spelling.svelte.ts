@@ -2,8 +2,9 @@
  * What INPUT's field shows for the text a song stores: modern letters (`modern-spelling.ts`). An edit goes back to the stored text, where each
  * word the singer left alone keeps its own letters.
  *
- * WHAT THE SINGER ENTERS STANDS AS ENTERED, letter for letter, for as long as this session lasts: a field that respells a word under the
- * singer's hands takes the caret and the word away. The words around it stay modern.
+ * MODERN LETTERS ARE THE DEFAULT, whatever the singer brings (Dann 2026-12-29: "The user should have to actively choose to see the obsolete
+ * spelling"). A pasted text is modern at once. What the singer types stands as typed until they leave the field, since a field that respells a
+ * word under the singer's hands takes the caret and the word away.
  *
  * POEM KEEPS ITS SOURCE'S SPELLING ONE TAP AWAY (Dann 2026-11-05): modern letters first, and the poem as its source spells it where the singer asks,
  * for this session. LYRICS has no such choice.
@@ -21,10 +22,27 @@ interface Entered {
 	first: { source: string; shown: string };
 }
 
+/** How many of a field's texts are kept for undo. */
+const KEPT = 300;
+
 export class FieldSpelling {
 	#entered = $state.raw<Readonly<Record<string, Entered>>>({});
 	/** The songs whose Poem shows its source's spelling. */
 	#original = $state.raw<ReadonlySet<string>>(new Set());
+
+	/**
+	 * What was stored for each text the field has had, the newest last. An undo or a redo gives back a text whole, and with it the letters that
+	 * were stored then: «все» that came from «всѣ» would else come back as a word that could be sung всё.
+	 */
+	readonly #was = new Map<string, Map<string, string>>();
+
+	#remember(key: string, shown: string, source: string): void {
+		const was = this.#was.get(key) ?? new Map<string, string>();
+		this.#was.set(key, was);
+		was.delete(shown);
+		was.set(shown, source);
+		if (was.size > KEPT) was.delete(was.keys().next().value!);
+	}
 
 	/** The field's text for the stored `source`. A text that something else wrote since the singer's edit is shown afresh. */
 	shown(songId: string, view: InputView, source: string, ready: boolean): string {
@@ -46,25 +64,43 @@ export class FieldSpelling {
 
 	/** The singer's edit of the field: `edited` is the whole field after it. Answers the text to store. */
 	edit(songId: string, view: InputView, source: string, edited: string, ready: boolean): string {
+		const key = `${songId}/${view}`;
 		const first = this.#first(songId, view, source, ready);
-		const next = carry(first.shown, first.source, edited);
-		this.#entered = { ...this.#entered, [`${songId}/${view}`]: { source: next, shown: edited, first } };
+		this.#remember(key, this.shown(songId, view, source, ready), source);
+		const next = this.#was.get(key)!.get(edited) ?? carry(first.shown, first.source, edited);
+		this.#remember(key, edited, next);
+		this.#entered = { ...this.#entered, [key]: { source: next, shown: edited, first } };
 		return next;
 	}
 
-	/** Whether Poem's field now stands in its source's spelling: the singer asked for it, or entered the poem so. */
+	/** A text came whole, and `next` is stored for it. Answers what the field shows of it: modern letters, unless the singer chose the source's. */
+	bring(songId: string, view: InputView, source: string, next: string, ready: boolean): string {
+		const key = `${songId}/${view}`;
+		this.#remember(key, this.shown(songId, view, source, ready), source);
+		this.leave(songId, view);
+		const shown = this.shown(songId, view, next, ready);
+		this.#remember(key, shown, next);
+		return shown;
+	}
+
+	/** The singer left the field: what they typed is shown like the rest. */
+	leave(songId: string, view: InputView): void {
+		const { [`${songId}/${view}`]: _, ...rest } = this.#entered;
+		this.#entered = rest;
+	}
+
+	/** Whether Poem's field now stands in its source's spelling: the singer asked for it, or is typing the poem so. */
 	showsSource(songId: string, source: string, ready: boolean): boolean {
 		return this.shown(songId, 'poem', source, ready) === source;
 	}
 
-	/** Poem goes to the spelling that is not showing. What the singer entered is then shown in the spelling just chosen, like the rest. */
-	switchPoem(songId: string, source: string, ready: boolean): void {
+	/** Poem in its source's spelling, or in modern letters. What the singer typed is then shown like the rest. */
+	choosePoem(songId: string, original: boolean): void {
 		const next = new Set(this.#original);
-		if (this.showsSource(songId, source, ready)) next.delete(songId);
-		else next.add(songId);
+		if (original) next.add(songId);
+		else next.delete(songId);
 		this.#original = next;
-		const { [`${songId}/poem`]: _, ...rest } = this.#entered;
-		this.#entered = rest;
+		this.leave(songId, 'poem');
 	}
 }
 

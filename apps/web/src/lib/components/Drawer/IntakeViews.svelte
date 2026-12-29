@@ -241,33 +241,88 @@
 	}
 
 	function onInput(e: Event): void {
+		if (placing) return;
 		const el = e.target as HTMLTextAreaElement;
 		const came = oneLineEnd(el.value);
-		// A pasted text keeps its Russian, and a lone link stays out of the field: the card above says so. Typed text is hers.
-		const brought = BROUGHT.has((e as InputEvent).inputType);
-		const value = brought ? keptOf(came) : came;
-		if (value !== el.value) {
-			const at = value.length === el.value.length ? el.selectionStart : value.length; // the same length: the caret stands where it stood
-			el.value = value;
+		const kind = (e as InputEvent).inputType;
+		if (BROUGHT.has(kind)) return bring(el, came, kind);
+		if (came !== el.value) {
+			const at = el.selectionStart;
+			el.value = came;
 			el.setSelectionRange(at, at);
 		}
 		inputViews.edited();
-		if (brought && broughtText.speaks) return void (value !== text && send(value, 'paste')); // CONTROLS stays up on a phone: the card is in it
-		noteInput(e, text, value); // A real paste closes CONTROLS on a phone
-		send(value, arrivalOf(e));
+		send(came, arrivalOf(e));
 	}
-	/** What stays of a brought text. It is asked of the stored text, which is what the card above the field compares with. */
-	function keptOf(came: string): string {
+	/** A paste in the old spelling goes in as modern letters, in one step, so that undo takes it out again. Any other paste is the browser's. */
+	function onPaste(e: ClipboardEvent): void {
+		const el = e.target as HTMLTextAreaElement;
+		const pasted = oneLineEnd(e.clipboardData?.getData('text/plain') ?? '');
+		if (modernText(pasted, !loading) === pasted) return;
+		e.preventDefault();
+		bring(el, el.value.slice(0, el.selectionStart) + pasted + el.value.slice(el.selectionEnd), 'insertFromPaste');
+	}
+	/**
+	 * `came` is the field with a text brought to it, in that text's own letters. The song stores those, and the field shows modern ones. A brought
+	 * text keeps its Russian, and a lone link stays out of the field: the card above says so.
+	 */
+	function bring(el: HTMLTextAreaElement, came: string, kind: string): void {
 		const after = fieldSpelling.stored(songId, view, source, came, !loading);
-		return carry(after, came, broughtText.arrive(songId, view, source, after));
+		const next = broughtText.arrive(songId, view, source, after);
+		const before = text;
+		const changed = next !== source;
+		const shown = fieldSpelling.bring(songId, view, source, next, !loading);
+		place(el, shown, el.value.length - el.selectionEnd);
+		inputViews.edited();
+		if (!broughtText.speaks) noteInput(kind, before, shown); // A real paste closes CONTROLS on a phone, unless the card in it speaks
+		else if (!changed) return;
+		store(next, 'paste');
 	}
-	function send(value: string, how: TextArrival): void {
-		const next = fieldSpelling.edit(songId, view, source, value, !loading);
+	/** Puts `shown` in the field, with the caret `tail` letters from its end. */
+	let placing = false;
+	function place(el: HTMLTextAreaElement, shown: string, tail: number): void {
+		const was = el.value;
+		if (was === shown) return;
+		let head = 0;
+		while (head < was.length && head < shown.length && was[head] === shown[head]) head++;
+		let same = 0;
+		while (same < was.length - head && same < shown.length - head && was[was.length - 1 - same] === shown[shown.length - 1 - same]) same++;
+		// `execCommand` is the one way to change a field that its undo knows. It is an old command: where a browser refuses it, the text goes in without undo.
+		if (document.activeElement === el) {
+			placing = true;
+			el.setSelectionRange(head, was.length - same);
+			const put = shown.slice(head, shown.length - same);
+			try {
+				if (put) document.execCommand('insertText', false, put);
+				else document.execCommand('delete');
+			} catch {
+				// The line below puts the text in.
+			}
+			placing = false;
+		}
+		if (el.value !== shown) el.value = shown;
+		const at = Math.max(0, shown.length - tail);
+		el.setSelectionRange(at, at);
+	}
+	function store(next: string, how: TextArrival): void {
 		if (view === 'poem') onpoemedit(next, how);
 		else oninput(next, how);
 	}
+	function send(value: string, how: TextArrival): void {
+		store(fieldSpelling.edit(songId, view, source, value, !loading), how);
+	}
 	/** The card puts back a text in the stored letters. */
-	const put = (stored: string): void => send(carry(source, text, stored), 'paste');
+	function put(stored: string): void {
+		fieldSpelling.bring(songId, view, source, stored, !loading);
+		store(stored, 'paste');
+	}
+	/* Pressing the switch leaves the field first, which may respell it: the press answers the spelling that stood there when it began. */
+	const original = $derived(fieldSpelling.showsSource(songId, poemText, !loading));
+	let pressedOn: boolean | null = null;
+	function onSwitch(e: MouseEvent): void {
+		fieldSpelling.choosePoem(songId, !(e.detail > 0 ? (pressedOn ?? original) : original));
+		pressedOn = null;
+	}
 
 	/**
 	 * Row 163 step 3 (Dann 2026-10-30 14:27): leaving the Lyrics field tidies every typed `#` to «<unit> #» at the end of its unit
@@ -277,11 +332,14 @@
 	 * history does not (a value set from code is not in it).
 	 */
 	function onBlur(e: FocusEvent): void {
-		if (view !== 'lyrics') return;
-		const tidy = lyricsOnLeave((e.target as HTMLTextAreaElement).value, scoreWords);
-		if (tidy === null) return;
-		inputViews.edited();
-		send(tidy, 'paste');
+		const el = e.target as HTMLTextAreaElement;
+		const tidy = view === 'lyrics' ? lyricsOnLeave(el.value, scoreWords) : null;
+		if (tidy !== null) {
+			inputViews.edited();
+			send(tidy, 'paste');
+		}
+		// Old letters that were typed turn modern now. Another window in front is not leaving: the caret is still here.
+		if (document.activeElement !== el) fieldSpelling.leave(songId, view);
 	}
 
 	/* Cmd+Enter skips the quiet pause. */
@@ -311,7 +369,7 @@
 		<p class="views-line">{t('intake.view.omittedLine', language)}</p>
 	{/if}
 	{#if hasOldSpelling}
-		<p class="views-line receipt"><button type="button" class="revert alone" onclick={() => fieldSpelling.switchPoem(songId, poemText, !loading)}>{t(fieldSpelling.showsSource(songId, poemText, !loading) ? 'intake.view.modernSpelling' : 'intake.view.originalSpelling', language)}</button></p>
+		<p class="views-line receipt"><button type="button" class="revert alone" onpointerdown={() => (pressedOn = original)} onclick={onSwitch}>{t(original ? 'intake.view.modernSpelling' : 'intake.view.originalSpelling', language)}</button></p>
 	{/if}
 	{#if receipt}
 		<p class="views-line receipt">{receiptText} <button type="button" class="revert" onclick={() => poemJoin.revert()}>{t('loupe.restore', language)}</button></p>
@@ -335,6 +393,7 @@
 		lang={/[\u0400-\u04FF]/.test(text) ? 'ru' : undefined}
 		value={text}
 		oninput={onInput}
+		onpaste={onPaste}
 		onkeydown={onKeydown}
 		onkeyup={onCaret}
 		onclick={onCaret}
