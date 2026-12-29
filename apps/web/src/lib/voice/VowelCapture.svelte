@@ -602,7 +602,7 @@
 	.stuck button {
 		min-height: 44px;
 		border-radius: 999px;
-		padding: 0 1rem;
+		padding: 0 var(--space-16);
 		border: 1.5px solid var(--rose-jewel);
 		background: transparent;
 		color: var(--rose-ink);

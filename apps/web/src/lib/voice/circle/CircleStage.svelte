@@ -410,7 +410,7 @@
 	}
 	.in,
 	.cap {
-		fill: #fff;
+		fill: var(--ink-on-jewel);
 	}
 	.cap {
 		font-family: var(--font-sans);
@@ -461,7 +461,7 @@
 		font-weight: 400;
 	}
 	.word .ipa {
-		font-size: 0.84em;
+		font-size: 0.84em; /* type: the phonetic face stands taller than the serif beside it */
 	}
 	.hear {
 		min-height: 44px;
@@ -489,7 +489,7 @@
 	.vowels button {
 		position: relative;
 		height: 3.25rem;
-		padding: 0 0 0.5rem;
+		padding: 0 0 var(--space-8);
 		border: 1.5px solid var(--rose-ink);
 		border-radius: 50%;
 		background: none;
