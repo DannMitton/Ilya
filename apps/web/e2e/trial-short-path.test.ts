@@ -14,7 +14,7 @@ async function open(page: Page, url: string, opts: { next?: string[]; room?: str
 	await page.goto(url);
 	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 }
-const sheet = (page: Page) => page.getByRole('dialog', { name: /^(What you can do with Ilya|Ce que vous pouvez faire avec Ilya)$/ });
+const sheet = (page: Page) => page.getByRole('dialog', { name: /^Ilya(: what you can do|\s: ce que vous pouvez faire)$/ });
 const path = (page: Page) => page.locator('[data-trial-path]');
 const go = (page: Page) => page.locator('.path .go');
 
@@ -28,10 +28,10 @@ test('without its word in the address, nothing of the trial shows, and Ilya’s 
 });
 
 for (const lang of ['en', 'fr'] as const) {
-	test(`the sheet opens once by itself, closes three ways, comes back by the name, and tints the open tab’s row (${lang})`, async ({ page }) => {
+	test(`the sheet opens once by itself, closes three ways, comes back by the name, and its three ways lead where they say (${lang})`, async ({ page }) => {
 		await open(page, '/?capture=stub&trial=vowels', { lang });
 		await expect(sheet(page)).toBeVisible();
-		await expect(sheet(page).locator('.row.here')).toHaveCount(1);
+		await expect(sheet(page).getByRole('button')).toHaveCount(4); // Text, Score, Voice, and Close
 		await page.keyboard.press('Escape');
 		await expect(sheet(page)).toHaveCount(0);
 		await expect(page.locator('.sigil')).toBeFocused();
@@ -45,10 +45,15 @@ for (const lang of ['en', 'fr'] as const) {
 		await page.mouse.click(5, 400);
 		await expect(sheet(page)).toHaveCount(0);
 		await page.locator('.sigil').click();
-		await sheet(page).locator('.row.lavender').click();
+		await sheet(page).getByRole('button', { name: /^(Score|Partition)/ }).click();
+		await expect(page.locator('.header-bar.tab-markup')).toBeVisible();
+		await expect(page.locator('textarea.text-input')).toBeInViewport();
 		await page.locator('.sigil').click();
-		await expect(sheet(page).locator('.row.here')).toHaveClass(/lavender/);
-		await sheet(page).getByRole('button', { name: /^(Your resonance profile|Votre profil de résonances)/ }).click();
+		await sheet(page).getByRole('button', { name: /^Texte?/ }).click();
+		await expect(page.locator('.header-bar.tab-text')).toBeVisible();
+		await expect(page.locator('textarea.text-input')).toBeInViewport();
+		await page.locator('.sigil').click();
+		await sheet(page).getByRole('button', { name: /^(Voice|Voix)/ }).click();
 		await expect(path(page)).toHaveAttribute('data-trial-path', 'start');
 	});
 }

@@ -1092,7 +1092,7 @@
 <div class="screen-only">
 	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} homeLabel={first.label(language)} onhome={first.on ? first.show : goHome} onvoice={first.on ? first.voice : undefined} voiceQuiet={isPersonal(voice.formants)} covered={phoneLayout && drawerRaised} controlsShown={phoneLayout ? undefined : !controlsHidden} ontogglecontrols={() => deskControls.toggle(localStorage)} />
 	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} onbegun={first.offer} />
-	{#if first.open}<FirstSheet {language} {activeTab} onclose={first.close} ongo={first.go} />{/if}
+	{#if first.open}<FirstSheet {language} onclose={first.close} ongo={first.go} />{/if}
 	<!-- A phone gets no filter: iOS does not know `.ilya` and would grey out every file of the singer's. -->
 	<input
 		type="file"

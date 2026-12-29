@@ -1,5 +1,5 @@
 /**
- * THE TRIAL as the page holds it (`voice/trial/short-path.ts`): when the first-steps sheet opens, and where its rows go. With no `?trial=vowels` in the
+ * THE TRIAL as the page holds it (`voice/trial/short-path.ts`): when the first-steps sheet opens, and where its three ways in go. With no `?trial=vowels` in the
  * address, `on` is false, the sheet never opens, and the bar keeps its released behaviour.
  */
 import type { TabId } from '$lib/destinations';
@@ -7,7 +7,10 @@ import { shortPathOn } from '$lib/voice/trial/short-path';
 import { hasSeenWelcome } from '$lib/welcome-seen';
 
 const SEEN_KEY = 'ilya:trial:firstSheetSeen';
-export type FirstPlace = 'text' | 'voice' | 'markup' | 'insights' | 'learn' | 'guide';
+export type FirstPlace = 'text' | 'score' | 'voice';
+
+/** The sheet's name, for a screen reader: on the sheet, and on *Ilya*'s name in the bar, which opens it. */
+export const sheetName = (language: 'en' | 'fr'): string => (language === 'fr' ? 'Ilya\u00a0: ce que vous pouvez faire' : 'Ilya: what you can do');
 
 export interface FirstStepsPage {
 	songCount: () => number;
@@ -40,8 +43,7 @@ export class FirstSteps {
 	voice = (): void => (this.#page.inStudio() ? this.#page.openVoice() : this.#page.goToTab('text', this.#page.openVoice));
 	go = (place: FirstPlace): void => {
 		if (place === 'voice') this.voice();
-		else if (place === 'text') this.#page.goToTab('text', this.#page.openInput);
-		else this.#page.goToTab(place);
+		else this.#page.goToTab(place === 'score' ? 'markup' : 'text', this.#page.openInput); // INPUT takes both; the page beside it is the one the singer came for
 	};
-	label = (language: 'en' | 'fr'): string | undefined => (this.on ? (language === 'fr' ? 'Ilya\u00a0: ce que vous pouvez faire' : 'Ilya: what you can do') : undefined);
+	label = (language: 'en' | 'fr'): string | undefined => (this.on ? sheetName(language) : undefined);
 }
