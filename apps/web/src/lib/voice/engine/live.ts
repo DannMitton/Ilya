@@ -34,7 +34,7 @@
 
 import type { Vowel } from './types';
 import type { CaptureError } from './errors';
-import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers, ReadinessPacing } from './session';
+import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
 import { detect } from './detector';
 import {
 	assessReadiness,
@@ -73,8 +73,6 @@ const QUIET_S = 1.0;
  * cap below is 2.0 s and this plus QUIET_S is 1.25 s.
  */
 const QUIET_SETTLE_S = 0.25;
-const FIXED_PACING: ReadinessPacing = { prepMs: READINESS_PREP_MS, captureMs: READINESS_CAPTURE_MS, endAtFry: false };
-
 export class LiveCaptureSession implements CaptureSession {
 	/** Which picker reads the take: `path` unless the address says `?measure=shipped` or `?measure=open` (`measure-switch.ts`). */
 	constructor(private readonly picker: Picker = 'path') {}
@@ -91,7 +89,6 @@ export class LiveCaptureSession implements CaptureSession {
 	private handlers: CaptureHandlers | null = null;
 	/** Set for a readiness run instead of `handlers`; never both at once. */
 	private readinessHandlers: ReadinessHandlers | null = null;
-	private pacing: ReadinessPacing = FIXED_PACING;
 	/** The block handler reads the generation when it is called: a graph kept across runs belongs to whichever run is current, and `onChunk` drops what arrives between runs. */
 	private readonly mic = new MicGraph((data) => this.onChunk(this.gen, data));
 	private readonly take = new TakeBuffer();
@@ -130,10 +127,9 @@ export class LiveCaptureSession implements CaptureSession {
 	 * The readiness gate (item 1.4a). Supersedes any run in flight on the same
 	 * terms as start(), and shares the whole microphone lifecycle below.
 	 */
-	startReadiness(handlers: ReadinessHandlers, pacing: ReadinessPacing = FIXED_PACING): void {
+	startReadiness(handlers: ReadinessHandlers): void {
 		this.reset();
 		this.active = true;
-		this.pacing = pacing;
 		this.readinessHandlers = handlers;
 		void this.runReadiness(this.gen);
 	}
@@ -271,14 +267,14 @@ export class LiveCaptureSession implements CaptureSession {
 				if (gen !== this.gen || !this.active) return;
 				// Discard the countdown's audio so the capture window starts clean.
 				this.take.clear();
-				dbg('readiness: countdown over; fry capture window open for', this.pacing.captureMs, 'ms');
+				dbg('readiness: countdown over; fry capture window open for', READINESS_CAPTURE_MS, 'ms');
 				this.gateTimer = setInterval(() => this.readinessTick(gen), GATE_HOP_MS);
 				this.listenTimer = setTimeout(() => {
 					if (gen !== this.gen || !this.active) return;
 					dbg('readiness: capture window closed; reporting best evidence');
 					this.finishReadiness(gen);
-				}, this.pacing.captureMs);
-			}, this.pacing.prepMs);
+				}, READINESS_CAPTURE_MS);
+			}, READINESS_PREP_MS);
 		}, GATE_HOP_MS);
 	}
 
@@ -371,7 +367,6 @@ export class LiveCaptureSession implements CaptureSession {
 			this.fryRank = rank;
 			this.fryBuf = y;
 		}
-		if (this.pacing.endAtFry && heard === true && det.accept) this.finishReadiness(gen);
 	}
 
 	/** The listening is over: end the run, then measure. */

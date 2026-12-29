@@ -181,7 +181,7 @@ describe('the screen at rest', () => {
 		expect(text(fr)).not.toMatch(/MISSING|\{[a-z]+\}/);
 		// And with nothing sung, the first-time explanation and the first-move hint in French.
 		const none = html({ language: 'fr' });
-		expect(text(none)).toContain('Touchez une voyelle pour l’afficher. Touchez Commencer pour la capter.');
+		expect(text(none)).toContain('Appuyez sur une voyelle pour l’afficher. Appuyez sur « Commencer » pour la capter.');
 		expect(text(none)).not.toMatch(/MISSING|\{[a-z]+\}/);
 	});
 });

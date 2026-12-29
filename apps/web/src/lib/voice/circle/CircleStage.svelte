@@ -22,7 +22,7 @@
 	import { vowelList } from '../finish-early';
 	import { spoken } from '../vowel-names';
 	import { askAgain, bracket, cueText } from '../chart/screen-logic';
-	import { playExample } from '../trial/example-sound';
+	import { playExample } from '../opening/example-sound';
 	import { CIRCLE_PACE } from './circle-on';
 	import { say, type CircleWord } from './words';
 	import { BAND, FULL, ROSE, clamp, css, disc, ease, hex, hueAt, mix, opening, places, poseAt, wordFade, type Landed, type Moment, type Pose } from './motion';
@@ -321,7 +321,10 @@
 	}
 	function hear() {
 		stopExample?.();
-		stopExample = playExample(() => (stopExample = null));
+		stopExample = playExample(
+			() => {},
+			() => (stopExample = null)
+		);
 	}
 	const inert = $derived(opened || landed === 'lock' || landed === 'apart');
 	const does = $derived(plenty ? t('capture.seeSpace', language) : w(running ? 'stop' : 'record', { v: spoken(vowel, language) }));

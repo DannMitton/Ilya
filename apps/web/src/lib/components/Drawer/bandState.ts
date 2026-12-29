@@ -210,8 +210,8 @@ export function scoreStateLine(
 }
 
 /**
- * REPERTOIRE's closed line, N.201 step 4: `1 song`, `16 songs`, « 1 chant »,
- * « 16 chants », and NO LINE AT ZERO. The count is `songRows.length`
+ * REPERTOIRE's closed line, N.201 step 4: `1 song`, `16 songs`, « 1 pièce »,
+ * « 16 pièces », and NO LINE AT ZERO. The count is `songRows.length`
  * (`+page.svelte`), the rows the list draws. Two keys, as
  * `select.resultCount` has two; French would take the singular at 0 (see
  * `countText`), which the ratified `.one` string cannot draw, so a library

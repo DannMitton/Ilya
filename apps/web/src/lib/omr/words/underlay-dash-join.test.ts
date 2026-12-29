@@ -16,6 +16,13 @@ describe('dashJoins', () => {
 		expect(joins([t('за', 0, 20), t('', 50, 75, { longDash: true }), t('', 110, 135, { longDash: true }), t('чем', 160, 190)])).toEqual([2]);
 	});
 
+	it('joins nothing over a line that sustains the vowel, though the two halves make a word', () => {
+		const units = [t('за', 0, 20), t('', 30, 60, { longDash: true }), t('чем', 160, 190)];
+		const got = dashJoins(units, new Set(), isWord, { system: 1, row: 1, band, line: (a, b) => a.text === 'за' && b.text === 'чем' });
+		expect([...got.joins]).toEqual([]);
+		expect(got.entries.map((e) => e.refused)).toEqual(['line']);
+	});
+
 	it('ends the word at its comma, whatever hyphen was seen after it', () => {
 		expect(joins([t('вый', 0, 20), t('', 30, 55, { longDash: true }), t('ди,', 60, 80), t('-', 90, 95), t('се', 100, 120)])).toEqual([1]);
 	});

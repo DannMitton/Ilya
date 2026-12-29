@@ -52,10 +52,11 @@ export class DrawerDoors {
 		this.calibrating = true;
 	};
 
-	/** The trial's door from the bar (`voice/trial/short-path.ts`): its first screen needs no saved voice. */
-	trialVoice = (): void => {
+	/** VOICE's opening. It needs no voice saved: the singer's turn makes one. Over the recording screen it changes nothing. */
+	opening = (): void => {
 		this.#page.raise();
-		this.#ask('record', !this.calibrating);
+		if (this.calibrating) return;
+		this.#ask('opening', true);
 		this.calibrating = true;
 	};
 

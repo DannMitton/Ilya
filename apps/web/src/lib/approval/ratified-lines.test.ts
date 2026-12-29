@@ -80,7 +80,7 @@ describe('ratified Guide lines (rows 90 and 94)', () => {
 	});
 	it('row 94, French: the teacher paragraph sits directly after paragraph A', () => {
 		const para =
-			'<p>Les conseils d’<em>Ilya</em> rassemblent ce qu’un large éventail de la littérature établie en pédagogie du chant dit des conditions qu’il relève dans une pièce et dans votre voix. Sans le regard d’une professeure ou d’un professeur de chant, ces conseils peuvent vous induire en erreur, ou ne pas convenir à votre voix. Discutez de tout ce qu’<em>Ilya</em> propose sur la technique avec votre professeure ou professeur de chant. <em>Ilya</em> est conçu pour travailler en partenariat avec l’oreille avertie d’une professeure ou d’un professeur.</p>';
+			'<p>Les conseils d’<em>Ilya</em> rassemblent ce qu’un large éventail de la littérature établie en pédagogie du chant dit des conditions qu’il relève dans une pièce et dans votre voix. Sans le regard d’une professeure ou d’un professeur de chant, ces conseils peuvent vous induire en erreur ou ne pas convenir à votre voix. Discutez de tout ce qu’<em>Ilya</em> propose sur la technique avec votre professeure ou professeur de chant. <em>Ilya</em> est conçu pour travailler en partenariat avec l’oreille avertie d’une professeure ou d’un professeur.</p>';
 		expect(fr).toContain(para);
 		const at = fr.indexOf('des défis précis à aborder avec votre professeure ou professeur.</p>');
 		expect(at).toBeGreaterThan(0);
@@ -99,8 +99,8 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 		'intake.view.poem': ['Poem', 'Poème'],
 		'intake.view.lyrics': ['Lyrics', 'Paroles'],
 		'intake.view.poemLine': [
-			'Edits here change the published poem. The sung words come from your score; edit them in LYRICS.',
-			'Les modifications faites ici changent le poème publié. Les paroles chantées viennent de votre partition; modifiez-les dans le champ PAROLES.',
+			'You’re editing the published poem in this box. To change the words you sing, toggle to LYRICS at its top right.',
+			'Vous modifiez le poème publié dans ce cadre. Pour changer les paroles que vous chantez, passez à PAROLES, en haut à droite du cadre.',
 		],
 		'intake.view.lyricsLine': [
 			'The words as sung, as the score sets them. Coloured words differ from the poem: a repeat, a change, or an addition.',
@@ -144,6 +144,37 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 		expect(tIfPresent('no.such.key', 'fr')).toBe('');
 		expect(tOrEnglish('no.such.key', 'fr')).toBe('[MISSING: no.such.key]');
 	});
+});
+
+/* The first page's Score (Dann 2026-12-29 18:14 UTC: "yes to Scores three lines as you propose"). */
+describe('ratified lines of INPUT after the first page’s Score', () => {
+	const LINES: Record<string, [string, string]> = {
+		'intake.score.placeholder': ['Add your score here: a PDF, a photo, or a MusicXML file.', 'Ajoutez ici votre partition\u00a0: un PDF, une photo ou un fichier MusicXML.'],
+		'intake.score.caption': ['Drop it in this box, or choose a file.', 'Déposez-la dans ce cadre, ou choisissez un fichier.'],
+		'intake.score.captionPhone': ['To add it, choose a file.', 'Pour l’ajouter, choisissez un fichier.'],
+	};
+	it('both languages, each with its link inside', () => {
+		for (const [key, [en, fr]] of Object.entries(LINES)) expect([t(key, 'en'), t(key, 'fr')], key).toEqual([en, fr]);
+		for (const lang of ['en', 'fr'] as const) for (const key of ['intake.score.caption', 'intake.score.captionPhone']) expect(t(key, lang)).toContain(t('intake.score.captionLink', lang));
+	});
+	it('the Poem line names LYRICS as the toggle does, so its link is found', () => {
+		for (const lang of ['en', 'fr'] as const) expect(t('intake.view.poemLine', lang)).toContain(t('intake.view.lyrics', lang).toUpperCase());
+	});
+});
+
+/* VOICE's opening (Dann 2026-12-29 18:08 UTC: "yes the table is fine"). */
+it('ratified lines of VOICE’s opening, both languages', () => {
+	const LINES: Record<string, [string, string]> = {
+		'opening.listen': ['Listen', 'Écoutez'],
+		'opening.fry': ['Vocal fry', 'Friture vocale'],
+		'opening.fryIs': ['A low, creaky sound, gentle on the voice.', 'Un son grave et grésillant, doux pour la voix.'],
+		'opening.turn': ['Your turn', 'À vous'],
+		'opening.turnHow': ['Let your voice sink until it creaks.', 'Laissez descendre votre voix jusqu’au grésillement.'],
+		'opening.turnKept': ['Ilya measures the fry, then erases the sound on your device.', 'Ilya mesure la friture, puis efface le son sur votre appareil.'],
+		'opening.seven': ['Seven vowels', 'Sept voyelles'],
+		'opening.sevenHow': ['Record them in one sitting, about 20 seconds each.', 'Captez-les en une seule séance, environ 20 secondes chacune.'],
+	};
+	for (const [key, [en, fr]] of Object.entries(LINES)) expect([t(key, 'en'), t(key, 'fr')], key).toEqual([en, fr]);
 });
 
 /* QUEUE row 123. Two sentences in the Guide's `guide-witnesses` paragraph, ratified by Dann
@@ -378,8 +409,8 @@ describe('row 97: the three ratified Guide passages are seated', () => {
 	const pins: Array<[string, 'en' | 'fr', string]> = [
 		['A', 'en', 'INSIGHTS forecasts what a song is likely to ask of your voice'],
 		['A', 'en', 'equipping you with specific challenges to bring to your teacher.</p>'],
-		['A', 'fr', 'Les APERÇUS prévoient ce qu’un chant demandera sans doute à votre voix'],
-		['A', 'fr', 'comment le chant se situe par rapport à votre <em>zona di passaggio</em>'],
+		['A', 'fr', 'Les APERÇUS prévoient ce qu’une pièce demandera sans doute à votre voix'],
+		['A', 'fr', 'comment la pièce se situe par rapport à votre <em>zona di passaggio</em>'],
 		['A', 'fr', 'des défis précis à aborder avec votre professeure ou professeur.</p>'],
 		['B', 'en', 'MELODY draws its notation conventions from Mitton (2020, Appendices B and C).'],
 		['B', 'en', 'The text underlay offers the same IPA values imported from TEXT that correspond with the Cyrillic lyrics.</p>'],
@@ -494,7 +525,7 @@ describe('row 167: the Guide passage is seated whole, EN (09:42) and FR (09:52)'
 		'Vocal tract length shapes your resonance profile more than your range does. If you are a contralto, a countertenor, or a bass-baritone, we currently have no peer-reviewed sources for your voice type, so Ilya borrows the profile of the voice closest to yours in vocal tract length: mezzo-soprano for a contralto, bass for a bass-baritone, and mezzo and tenor together for a countertenor.',
 	];
 	const FR = [
-		'Tant que vous n’avez pas capté vos propres voyelles, le CHANT et les APERÇUS montrent ce qui est typique du type de voix que vous avez choisi. Pour voir comment le chant convient à votre propre voix, captez vos sept voyelles de base dans VOIX.',
+		'Tant que vous n’avez pas capté vos propres voyelles, le CHANT et les APERÇUS montrent ce qui est typique du type de voix que vous avez choisi. Pour voir comment la pièce convient à votre propre voix, captez vos sept voyelles de base dans VOIX.',
 		'La longueur du conduit vocal façonne votre profil de résonance plus que ne le fait votre étendue. Si vous êtes contralto, contre-ténor ou baryton-basse, nous ne disposons actuellement d’aucune source évaluée par les pairs pour votre type de voix. Ilya emprunte donc le profil de la voix la plus proche de la vôtre par la longueur du conduit vocal\u00a0: mezzo-soprano pour un contralto, basse pour un baryton-basse, mezzo et ténor ensemble pour un contre-ténor.',
 	];
 	const passage = (lang: 'en' | 'fr') => {
@@ -534,7 +565,7 @@ describe('ratified grace note and key signature lines (N.187, N.192; ratified by
 			'loupe.keySignature': { en: "Key signature", fr: "Armure" },
 			'correct.keyChange': { en: "Change the key from this bar", fr: "Changer l’armure à partir de cette mesure" },
 			'correct.keyToNext': { en: "To the next key change", fr: "Jusqu’au prochain changement d’armure" },
-			'correct.keyToEnd': { en: "To the end of the song", fr: "Jusqu’à la fin du chant" },
+			'correct.keyToEnd': { en: "To the end of the song", fr: "Jusqu’à la fin de la pièce" },
 			'correct.keyFollow': { en: "The notes follow the new key", fr: "Les notes suivent la nouvelle armure" },
 			'correct.keyFollowHelp': { en: "A note with no accidental of its own takes the new key’s sharp or flat. Turn this off to keep every pitch as it is.", fr: "Une note sans altération propre prend le dièse ou le bémol de la nouvelle armure. Désactivez cette option pour garder chaque hauteur telle quelle." },
 			'correct.keyRemove': { en: "Remove this key change", fr: "Supprimer ce changement d’armure" },
@@ -732,7 +763,7 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 		// Ruled by Dann 2026-12-22, EN and FR: a desktop singer can hide CONTROLS, so « et restent ouvertes » retired.
 		expect(guide.fr).toContain('LES COMMANDES se trouvent à gauche de la page. Cliquez sur l’icône de volet, à côté d’<em>Ilya</em>');
 		// The narrow window's sentence, ruled by Dann 2026-12-25; it replaced « pour les faire monter ».
-		expect(guide.fr).toContain('touchez LES COMMANDES au bas de l’écran pour ajouter ou modifier quelque chose');
+		expect(guide.fr).toContain('appuyez sur LES COMMANDES au bas de l’écran pour ajouter ou modifier quelque chose');
 		expect(guide.fr).not.toMatch(/LES COMMANDES (déployé|organisé|replié)(?![a-zé])/u);
 	});
 });

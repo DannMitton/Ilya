@@ -6,10 +6,37 @@
  */
 import type { ExtenderArm, ExtenderCounts } from './underlay-extender';
 import { freeNoteXs } from './underlay-counts';
-import { isContinuation, type NotePlace } from './underlay-seat';
+import { isContinuation, judgedX, kindOf, nearestOf, type NotePlace, type Token } from './underlay-seat';
 
-/** The notes read by ties and extender marks only, which is how every reader read them before a slur was observed. */
-export const withoutSlurs = (notes: readonly NotePlace[]): NotePlace[] => notes.map((n) => (n.inSlur ? { ...n, inSlur: false } : n));
+/** The notes read by ties and extender marks only, which is how every reader read them before a slur was observed. The slur stays as `afterSlurStart`, which weighs and never forbids. */
+export const withoutSlurs = (notes: readonly NotePlace[]): NotePlace[] => notes.map((n) => (n.inSlur ? { ...n, inSlur: false, afterSlurStart: true } : n));
+
+/** A syllable stands under a note, in staff spaces, where the note is the nearest of all and no farther than this. */
+const UNDER = 1.5;
+
+/**
+ * A MELISMA ENDS WHERE THE NEXT SYLLABLE STARTS, even under one curve (Dann, 2026-12-28). A note after the first of a slur that the system took
+ * has a syllable of its own where one is printed under it and an earlier note of the same slur has one too: it is no continuation. The printed
+ * syllables set the bounds and the curve only supports them. The notes are in the order of the staff.
+ */
+export function withOwnSyllables(notes: readonly NotePlace[], tokens: readonly Token[], space: number): NotePlace[] {
+	const xs = notes.map((n) => n.x);
+	const under = new Set<number>();
+	for (const token of tokens) {
+		if (kindOf(token.text) !== 'syllable') continue;
+		const x = judgedX(token, space);
+		const at = nearestOf(x, xs);
+		if (Math.abs(x - xs[at]) <= UNDER * space) under.add(at);
+	}
+	let sung = false;
+	return notes.map((n, i) => {
+		// `sung`: a note of this slur, from its first on, has a syllable under it.
+		if (!n.inSlur) sung = false;
+		const own = n.inSlur === true && !n.tiedInto && !n.underExtender && under.has(i) && sung;
+		sung ||= under.has(i);
+		return own ? { ...n, inSlur: false, afterSlurStart: true } : n;
+	});
+}
 
 /** How many of the notes take a syllable. */
 export const singing = (notes: readonly NotePlace[]): number => notes.filter((n) => !isContinuation(n)).length;

@@ -321,6 +321,9 @@ export interface TimeSignature {
    * default numeric display.
    */
   symbol?: 'common' | 'cut' | 'normal';
+
+  /** The source states no metre before its first bar, so the parser took 4/4. A bar under it has no beat to name. */
+  assumed?: true;
 }
 
 export interface KeySignature {

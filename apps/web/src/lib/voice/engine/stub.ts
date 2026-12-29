@@ -11,7 +11,7 @@
 
 import { SWEEP_MS } from './clock';
 import { REFERENCE } from './synthesis';
-import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers, ReadinessPacing } from './session';
+import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
 import type { Vowel, CalibratedFormant } from './types';
 import {
 	classifyFryPresence,
@@ -160,7 +160,7 @@ export class StubCaptureSession implements CaptureSession {
 	 * shape of a real run (a quiet second, then a fry that takes a moment to
 	 * settle) so the wizard's prompts read at a human pace without a device.
 	 */
-	startReadiness(handlers: ReadinessHandlers, pacing?: ReadinessPacing): void {
+	startReadiness(handlers: ReadinessHandlers): void {
 		this.starts += 1;
 		this.micRequested = true;
 		this.cancel();
@@ -182,7 +182,7 @@ export class StubCaptureSession implements CaptureSession {
 						// Paced to the live driver so the wizard's countdown and bar
 						// read true against the stub as well: the countdown, then the
 						// fixed capture window.
-					}, pacing ? pacing.prepMs + (pacing.endAtFry && outcome !== 'no-fry' ? 1000 : pacing.captureMs) : READINESS_PREP_MS + READINESS_CAPTURE_MS)
+					}, READINESS_PREP_MS + READINESS_CAPTURE_MS)
 				);
 			}, 1000)
 		);

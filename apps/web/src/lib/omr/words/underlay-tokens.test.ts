@@ -4,7 +4,7 @@
  * lists is in `docs/sessions/measure-n135-stage2b_2026-10-27/`.
  */
 import { describe, expect, it } from 'vitest';
-import { rowWordSpans, splitTokens } from './underlay-tokens';
+import { dashApart, rowWordSpans, splitTokens } from './underlay-tokens';
 import { kindOf, type Token } from './underlay-seat';
 
 const rowWords = (tokens: readonly Token[]) => rowWordSpans(tokens).map((w) => w.text);
@@ -152,5 +152,21 @@ describe('splitTokens, a mark that ends a word inside one box', () => {
 	it('takes a period or a dash there for the hyphen, as before', () => {
 		expect(texts('бо.ка')).toEqual(['бо-', 'ка']);
 		expect(texts('су–е')).toEqual(['су-', 'е']);
+	});
+});
+
+describe('dashApart, a dash read on the end of a syllable', () => {
+	it('stands alone as a long dash, and the syllable ends at its last letter', () => {
+		const syms = [{ c: 'н', x0: 0, x1: 10 }, { c: 'а', x0: 12, x1: 20 }, { c: '—', x0: 24, x1: 90 }];
+		expect(dashApart({ text: 'на—', x0: 0, x1: 90, syms })).toEqual([
+			{ text: 'на', x0: 0, x1: 20, syms: syms.slice(0, 2) },
+			{ text: '', x0: 20, x1: 90, longDash: true },
+		]);
+		expect(dashApart(t('бай!—', 0, 50)).map((x) => x.text)).toEqual(['бай!', '']);
+	});
+
+	it('leaves a hyphen on its syllable, and a dash with no letter before it as it was', () => {
+		expect(dashApart(t('на-', 0, 20))).toEqual([t('на-', 0, 20)]);
+		expect(dashApart(t('—', 0, 20))).toEqual([t('—', 0, 20)]);
 	});
 });

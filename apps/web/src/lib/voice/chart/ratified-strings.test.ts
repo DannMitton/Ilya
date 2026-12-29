@@ -58,12 +58,12 @@ const RATIFIED: Array<[string, string, string]> = [
 	['capture.clearAll', 'Clear all', 'Tout effacer'],
 	['capture.hide', 'Hide the chart and the readout during a take', 'Masquer le graphique et l’affichage pendant une prise'],
 	['capture.hidden', 'The chart and the readout are hidden during the take. They return when this vowel is captured.', 'Le graphique et l’affichage sont masqués pendant la prise. Ils réapparaissent quand cette voyelle est captée.'],
-	['capture.hint.first', 'Tap a vowel to focus on it. Tap Start to record it.', 'Touchez une voyelle pour l’afficher. Touchez Commencer pour la capter.'],
+	['capture.hint.first', 'Tap a vowel to focus on it. Tap Start to record it.', 'Appuyez sur une voyelle pour l’afficher. Appuyez sur « Commencer » pour la capter.'],
 	['capture.hint.active', 'Stop ends this take and sets it aside.', 'Arrêter met fin à cette prise et la met de côté.'],
 	['capture.hint.retake', 'Re-take {v} anytime. A clear new take replaces the earlier one.', 'Reprenez {v} à tout moment. Une nouvelle prise nette remplace la précédente.'],
 	// QUEUE row 167, RATIFIED by Dann 2026-11-19 12:01. (`capture.hint.placed.untyped` moved to the DRAFT block below, lane 106.)
-	['capture.hint.finished', 'Tap any vowel to focus on it. Re-take records it again.', 'Touchez une voyelle pour l’afficher. Reprendre la capte de nouveau.'],
-	['capture.hint.confirmClear', 'Tap Clear all to clear every reading for this voice.', 'Touchez Tout effacer pour effacer toutes les lectures de cette voix.'],
+	['capture.hint.finished', 'Tap any vowel to focus on it. Re-take records it again.', 'Appuyez sur une voyelle pour l’afficher. « Reprendre » la capte de nouveau.'],
+	['capture.hint.confirmClear', 'Tap Clear all to clear every reading for this voice.', 'Appuyez sur « Tout effacer » pour effacer toutes les lectures de cette voix.'],
 	['capture.button.sung', 'recorded', 'captée'],
 	['capture.button.placed', 'synthetic value', 'valeur de synthèse'],
 	['capture.button.selected', 'selected', 'sélectionnée'],
@@ -91,7 +91,7 @@ const DRAFT: Array<[string, string, string]> = [
 	['capture.hint.noZones', 'Your vowels appear as you record them. Coloured ovals appear when you choose a voice type.', 'Vos voyelles apparaissent à mesure que vous les captez. Les ovales colorés apparaissent quand vous choisissez un type de voix.'],
 	['sheet.provenance', 'The ovals follow the form of Vennard’s vowel chart (*Singing: The Mechanism and the Technic*, 1967, p. 137); their values do not come from it. The ovals’ height, along the first resonance: Bozeman’s approximate bands (*Kinesthetic Voice Pedagogy*, 2nd ed., 2021, Figs. 8 to 10; for baritones, “Levels of Acoustic Registration”), widened by Ilya by 3 semitones below and 2 above. Their place along the second resonance: Mitton (2020), Table 5.3, one bass’s values, scaled by Ilya to the {borrowed} staff. Their width: Ilya’s own estimate. The lavender ovals: ratios Ilya fitted to the same bass’s values, applied to the staff’s values until you have recorded the seven core vowels, and to your own after that. Once you have recorded the seven, Ilya synthesizes [ɪ], [ɨ], and [ʌ] from your own voice (Barreda and Nearey 2018). For now, the reference is one singer’s measured vowels (Mitton 2020), and this will change to reflect new research as it is published.', 'Les ovales suivent la forme du graphique vocalique de Vennard (*Singing: The Mechanism and the Technic*, 1967, p. 137); leurs valeurs n’en proviennent pas. Leur hauteur, le long de la première résonance\u00a0: les bandes approximatives de Bozeman (*Kinesthetic Voice Pedagogy*, 2e éd., 2021, fig. 8 à 10; pour les barytons, “Levels of Acoustic Registration”), élargies par Ilya de 3 demi-tons vers le bas et de 2 vers le haut. Leur place le long de la deuxième résonance\u00a0: Mitton (2020), tableau 5.3, les valeurs d’une seule basse, ajustées par Ilya à la portée de {borrowed}. Leur largeur\u00a0: une estimation d’Ilya. Les ovales lavande\u00a0: des rapports qu’Ilya a ajustés aux valeurs de cette même basse, appliqués aux valeurs de la portée jusqu’à ce que vous ayez capté les sept voyelles de base, puis aux vôtres. Une fois vos sept voyelles captées, Ilya synthétise [ɪ], [ɨ] et [ʌ] à partir de votre propre voix (Barreda et Nearey 2018). Pour l’instant, la référence est constituée des voyelles mesurées d’un chanteur (Mitton 2020); elle évoluera au fil des nouvelles recherches publiées.'],
 	['pacifier.singFirst', 'Sing {v} as you usually do, comfortably on a low or middle note.', 'Chantez {v} comme d’habitude, confortablement, dans le grave ou le médium.'],
-	['capture.firstTime', 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya compares two fry samples to find your resonances.', 'Commencer vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, dans le grave ou le médium, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors\u00a0: cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya compare deux échantillons de friture pour trouver vos résonances.'],
+	['capture.firstTime', 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya compares two fry samples to find your resonances.', '«\u00a0Commencer\u00a0» vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, dans le grave ou le médium, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors\u00a0: cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya compare deux échantillons de friture pour trouver vos résonances.'],
 	// Two frys and the circle-back: `rest` and `thirdFry` RULED by Dann in both languages (2026-12-26 07:12 and 07:25 UTC), and so are the other three and the
 	// last sentence of `capture.firstTime` above (08:01 UTC).
 	['capture.cue.rest', 'Stop. Breathe, and maintain the shape of your vocal tract for that vowel.', 'Arrêtez. Respirez, et maintenez la forme de votre conduit vocal pour cette voyelle.'],
@@ -212,7 +212,7 @@ describe('the DRAFT block: ruled in both languages except where a row says it is
 const MIC_BEFORE: [string, string, string] = [
 	'calib.mic.before',
 	'Tap Start, then allow your browser to use your microphone. Ilya listens while you intone your vowels in fry. It keeps only the measurements of that fry, but discards the audio. Your microphone shuts off once you leave the recording. Your voice never leaves this device.',
-	'Touchez Commencer, puis autorisez votre navigateur à utiliser votre microphone. Ilya écoute pendant que vous produisez vos voyelles en friture vocale. Il ne garde que les mesures de cette friture et efface le son. Votre microphone s’éteint dès que vous quittez l’enregistrement. Votre voix ne quitte jamais cet appareil.'
+	'Appuyez sur « Commencer », puis autorisez votre navigateur à accéder à votre microphone. Ilya écoute pendant que vous produisez vos voyelles en friture vocale. Il ne garde que les mesures de cette friture et efface le son. Votre microphone s’éteint dès que vous quittez l’enregistrement. Votre voix ne quitte jamais cet appareil.'
 ];
 
 describe('the microphone line (lane 117): both languages ruled', () => {
@@ -230,9 +230,9 @@ describe('the microphone line (lane 117): both languages ruled', () => {
 		expect(fr, key).not.toContain("'");
 		expect(fr, key).not.toMatch(/[^ ][:?]|\s;/);
 	});
-	it('names the button as the screen’s own hint does: "Tap Start" and « Touchez Commencer » (`capture.hint.first`)', () => {
+	it('names the button as the screen’s own hint does: "Tap Start" and « Appuyez sur « Commencer » » (`capture.hint.first`)', () => {
 		const [, en, fr] = MIC_BEFORE;
 		expect(en).toContain('Tap Start');
-		expect(fr).toContain('Touchez Commencer');
+		expect(fr).toContain('Appuyez sur «\u00a0Commencer\u00a0»');
 	});
 });

@@ -45,7 +45,7 @@ class InputViews {
 	 * per song for the session and not stored"). Lyrics until the singer chooses.
 	 */
 	witnessChoice = $state<Record<string, InputView>>({});
-	/** The trial's first page was asked for Score (`voice/trial/short-path.ts`): Input asks for the score before anything else, until the singer does something else. */
+	/** The first page's Score was chosen: the empty field and the line under it ask for the score, until the singer does something else. */
 	wantsScore = $state(false);
 	#memory = new Map<string, InputView>();
 	#song = '';
@@ -84,11 +84,6 @@ class InputViews {
 	edited(): void {
 		this.landed = null;
 		this.wantsScore = false;
-	}
-
-	/** Score, on the trial's first page: the empty field and the line under it speak of the score. Text takes it back. */
-	askForScore(ask: boolean): void {
-		this.wantsScore = ask;
 	}
 
 	/**

@@ -1,14 +1,14 @@
 <!--
-	THE FIRST-STEPS SHEET, A TRIAL (`voice/trial/short-path.ts`; on only with `?trial=vowels`): the three ways into *Ilya*, on a floating sheet over an
-	untouched page. Dann, 2026-12-29 UTC: three elements, Text, Score, and Voice (03:46); one size for the three headings (03:49); nothing else to press but
-	Close, and no link to the GUIDE (03:53); the lines, in English and French (03:57 to 04:24). *Ilya*'s name in the bar brings it back (2026-12-28, 23:43).
-	The whole column, or the whole row on a phone, is the button.
+	THE FIRST PAGE: the three ways into *Ilya*, on a floating sheet over an untouched page. Dann, 2026-12-29 UTC: three elements, Text, Score, and Voice
+	(03:46); one size for the three headings (03:49); nothing else to press but Close, and no link to the GUIDE (03:53); lines that stop short of the margins,
+	serif headings, and sans explanations (04:21). It opens once by itself, after the welcome sheet, for a singer with no song; *Ilya*'s name in the bar brings
+	it back (2026-12-28, 23:43). The whole column, or the whole row on a phone, is the button.
 -->
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { Language } from '$lib/i18n';
+	import { t, type Language } from '$lib/i18n';
 	import { portal } from '$lib/portal';
-	import { sheetName, type FirstPlace } from './first-steps.svelte';
+	import type { FirstPlace } from './first-steps.svelte';
 
 	interface Props {
 		language: Language;
@@ -16,23 +16,6 @@
 		ongo: (place: FirstPlace) => void;
 	}
 	let { language, onclose, ongo }: Props = $props();
-
-	/* RULED by Dann 2026-12-29, 03:57 to 04:24 UTC. `[…]` never breaks across lines. */
-	const WORDS = {
-		en: {
-			text: ['Text', 'Automatic transcription of your Russian text into [familiar word stacks.]'],
-			score: ['Score', 'Your [pitch/vowel] combinations explored and explained.'],
-			voice: ['Voice', 'Build your resonance profile to see how well your song fits.'],
-			close: 'Close'
-		},
-		fr: {
-			text: ['Texte', '[Transcription automatique] [de votre texte russe,] [mot à mot,] [en colonnes familières.]'],
-			score: ['Partition', 'Vos combinaisons [hauteur-voyelle], explorées et expliquées.'],
-			voice: ['Voix', 'Construisez votre profil de résonances pour voir à quel point votre pièce vous convient.'],
-			close: 'Fermer'
-		}
-	} as const;
-	const w = $derived(WORDS[language]);
 
 	let sheet: HTMLElement | undefined = $state();
 	$effect(() => {
@@ -71,23 +54,22 @@
 <svelte:window onkeydowncapture={onkeydown} />
 
 {#snippet way(place: FirstPlace)}
-	{@const [name, line] = w[place]}
 	<button type="button" class="way {place}" onclick={() => go(place)}>
-		<span class="name">{name}<svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><polyline points="3,1.5 7,5 3,8.5" /></svg></span>
-		<span class="line">{#each line.split(/[[\]]/) as part, i (i)}{#if i % 2}<span class="whole">{part}</span>{:else}{part}{/if}{/each}</span>
+		<span class="name">{t(`first.${place}`, language)}<svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><polyline points="3,1.5 7,5 3,8.5" /></svg></span>
+		<span class="line">{#each t(`first.${place}.line`, language).split(/[[\]]/) as part, i (i)}{#if i % 2}<span class="whole">{part}</span>{:else}{part}{/if}{/each}</span>
 	</button>
 {/snippet}
 
 <div class="overlay" use:portal>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Escape and Close do the same for a keyboard) -->
 	<div class="scrim" onclick={(e) => e.target === e.currentTarget && void close()}>
-		<div bind:this={sheet} class="sheet" role="dialog" aria-modal="true" aria-label={sheetName(language)} tabindex="-1">
+		<div bind:this={sheet} class="sheet" role="dialog" aria-modal="true" aria-label={t('a11y.home', language)} tabindex="-1">
 			<div class="ways">
 				{@render way('text')}
 				{@render way('score')}
 				{@render way('voice')}
 			</div>
-			<div class="top"><button type="button" class="close" onclick={() => void close()}>{w.close}</button></div>
+			<div class="top"><button type="button" class="close" onclick={() => void close()}>{t('first.close', language)}</button></div>
 		</div>
 	</div>
 </div>
@@ -142,7 +124,7 @@
 	.way + .way::before {
 		content: '';
 		position: absolute;
-		inset: var(--space-40) auto var(--space-40) 0;
+		inset: 40px auto 40px 0;
 		border-left: 1px solid var(--stone-300);
 	}
 	.name {
@@ -188,8 +170,8 @@
 	}
 	.top {
 		position: absolute;
-		top: var(--space-16);
-		right: var(--space-20);
+		top: 16px;
+		right: 20px;
 	}
 	.close {
 		min-height: 44px;
@@ -227,7 +209,7 @@
 			padding-top: var(--space-8);
 		}
 		.way + .way::before {
-			inset: 0 var(--space-24) auto;
+			inset: 0 24px auto;
 			border-top: 1px solid var(--stone-300);
 			border-left: 0;
 		}
@@ -242,8 +224,8 @@
 			text-wrap: pretty;
 		}
 		.top {
-			top: var(--space-4);
-			right: var(--space-8);
+			top: 4px;
+			right: 8px;
 		}
 	}
 	/* The smallest phones, and a phone on its side: the same page, closer set. */

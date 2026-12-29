@@ -25,10 +25,9 @@
 	import type { TakePart } from './take-line';
 	import { createTestFry } from './test-fry.svelte';
 	import { firstVowel } from './tour';
-	import { shortPathOn } from './trial/short-path';
-	import ShortPath from './trial/ShortPath.svelte';
 	import { createVisit } from './visit';
 	import { createVoices } from './voices.svelte';
+	import VoiceOpening from './opening/VoiceOpening.svelte';
 	import VoiceTypeFirst from './VoiceTypeFirst.svelte';
 	import { spokenName } from './vowel-names';
 	import VowelCapture from './VowelCapture.svelte';
@@ -109,10 +108,6 @@
 	const voiceType = $derived(activeVoice?.voiceType);
 	const profile = $derived(voices.profile);
 
-	/** The trial of the shorter path (`trial/short-path.ts`): off without its word in the address. */
-	const shortPath = shortPathOn();
-	let pathListening = $state(false);
-
 	let startVowel = $state<Vowel>('i'); // where the capture screen opens
 	let phase = $state<WizardPhase>(hasAnyReadings(untrack(() => voices.profile)) ? 'summary' : 'welcome');
 
@@ -127,6 +122,7 @@
 		untrack(() => {
 			if (requestRefused(phase, req)) return;
 			if (req.phase === 'leave') { onLeave?.(); return; }
+			if (req.phase === 'opening') { resetFlow('opening'); return; }
 			const to = landingFor(req.phase, hasAnyReadings(profile));
 			if (to === 'capture') { startVowel = firstVowel(profile); captureKey += 1; }
 			resetFlow(to);
@@ -135,6 +131,7 @@
 
 	// The voice type is asked before the first vowel only if the voice had none on arrival (Dann, 2026-09-30 12:44).
 	let askTypeFirst = $state(false);
+	let viaOpening = $state(false); // the opening passes Welcome by, so the test fry's last screen says and asks what Welcome does
 	$effect(() => { if (phase === 'welcome' && voices.store.activeId) askTypeFirst = !untrack(() => voiceType); });
 
 	/** Interrupt everything transient and show a phase. A take in progress is the capture screen's: it ends when that screen unmounts. */
@@ -181,7 +178,7 @@
 		session: untrack(() => captureSession),
 		endTake: () => { if (phase === 'readiness') captureSession.cancel(); visitHooks?.endTake(); },
 		closeTicks: () => visitHooks?.closeTicks(),
-		wanted: () => takeoverVisible && (shortPath ? pathListening && phase !== 'summary' : (phase === 'readiness' && fry.step !== 'before') || phase === 'capture')
+		wanted: () => takeoverVisible && ((phase === 'readiness' && fry.step !== 'before') || phase === 'capture')
 	});
 	$effect(() => visit.sync());
 	$effect(() => () => visit.destroy());
@@ -202,7 +199,17 @@
 	/** Welcome's Begin: to the screen before the test fry. Nothing listens. */
 	function beginReadiness() {
 		fry.reset();
+		viaOpening = false;
 		phase = 'readiness';
+	}
+
+	/** The opening's circle, inside the tap: a voice to keep the vowels in, if there is none, and the test fry at once. Its last screen asks the voice type, which Welcome would have asked. */
+	function takeTurn() {
+		if (!activeVoice) voices.create(voices.nextDefaultName);
+		askTypeFirst = !voiceType;
+		viaOpening = true;
+		phase = 'readiness';
+		fry.start();
 	}
 
 	/** On to the vowels, with the room notice if the test fry found the room lively. */
@@ -287,14 +294,15 @@
 
 	<div class="wizard-body" id="calibration-wizard-body">
 	<!-- The switcher is in the VOICE pane at rest (`VoicePane.svelte`, by the seam). Here the voice's name is a plain label at the head of each screen; the summary's sheet carries it on its own line, so the label is not drawn there. -->
-	{#if activeVoice && phase !== 'summary' && !shortPath}<p class="wizard-voice-name">{activeVoice.name}</p>{/if}
+	{#if phase === 'opening'}
+		{#if takeoverVisible}<VoiceOpening {language} onstart={takeTurn} />{/if}
+	{:else if activeVoice && phase !== 'summary'}<p class="wizard-voice-name">{activeVoice.name}</p>{/if}
 
-	{#if shortPath && phase !== 'summary'}
-		<ShortPath session={captureSession} {language} {voiceType} {profile} {visit} bind:listening={pathListening}
-			onFryHeard={(r) => { if (!activeVoice) voices.create(voices.nextDefaultName); voices.recordReadiness(r); }}
-			onCaptured={commitReading} onTake={voices.recordTake} onSee={() => (phase = 'summary')}
-			onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />
-	{:else if activeVoice}
+	{#if activeVoice}
+		{#snippet onward()}
+			{#if viaOpening && askTypeFirst}<VoiceTypeFirst value={voiceType} {language} onchange={(id) => voices.setOwn({ voiceType: id })} />{/if}
+			<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
+		{/snippet}
 		{#if phase === 'welcome'}
 			<div class="wizard-phase">
 				<h2 id="wizard-title">{T('calib.welcome.title')}</h2>
@@ -314,7 +322,7 @@
 			</div>
 		{:else if phase === 'readiness'}
 			<div class="wizard-phase" aria-live="polite">
-				<h2 id="wizard-title">{T('calib.readiness.title')}</h2>
+				<h2 id="wizard-title">{T(viaOpening && fry.step === 'done' ? 'opening.seven' : 'calib.readiness.title')}</h2>
 				{#if fry.step === 'before'}
 					<!-- What is coming, before anything runs (sheet lines 9 and 10, RATIFIED by Dann 2026-11-16). Nothing listens until Start. -->
 					<p class="wizard-lede">{T('calib.readiness.intro')}</p> <MicBefore session={captureSession} {language} place="readiness" />
@@ -326,20 +334,20 @@
 					<!-- No microphone: it states what happened, assigns no fault, and names the next action. The gate makes no claim about the room or the fry, and does not block. -->
 					<p class="wizard-lede"><Italics text={ilyaItalic(T('calib.readiness.noMic'))} /></p>
 					<button type="button" class="wizard-secondary" onclick={fry.start}>{T('calib.roster.tryAgain')}</button>
-					<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
+					{@render onward()}
 				{:else if fry.step === 'refused'}
 					<!-- No fry heard (sheet lines 13 and 14). Try again is quiet and first, Continue filled and last: the gate never blocks, and a strict verdict must not trap a singer in a loop (DESK DEFAULT). -->
 					<p class="wizard-lede">{T('calib.readiness.noFry')}</p>
 					<button type="button" class="wizard-secondary" onclick={fry.start}>{T('calib.roster.tryAgain')}</button>
-					<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
+					{@render onward()}
 				{:else}
-					<p class="wizard-lede">{T('calib.readiness.complete')}</p>
+					<p class="wizard-lede">{T(viaOpening ? 'opening.sevenHow' : 'calib.readiness.complete')}</p>
 					{#if fry.marginal}
 						<p class="wizard-guidance">
 							{T('calib.readiness.marginal')}
 						</p>
 					{/if}
-					<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
+					{@render onward()}
 				{/if}
 			</div>
 		{:else if phase === 'capture'}

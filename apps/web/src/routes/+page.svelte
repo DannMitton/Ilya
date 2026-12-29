@@ -11,7 +11,6 @@
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { isReadScan, type ParsedScore } from '@ilya/score-parser';
 	import { blend } from '$lib/blend';
-	import { calmScroll } from '$lib/calm-scroll';
 	import { fetchDocument } from '$lib/components/Reading/reading-documents';
 	import { arrivals, closesDrawer } from '$lib/arrival-close.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
@@ -976,14 +975,8 @@
 		blend(change, tab === 'learn' || tab === 'guide' ? () => fetchDocument(tab) : undefined);
 	}
 
-	/** Ilya's name, in the header. */
-	function goHome() {
-		const behavior = activeTab === 'text' ? calmScroll() : 'auto';
-		goToTab('text', () => void tick().then(() => mainContentEl?.scrollTo({ top: 0, behavior })));
-	}
-
-	/** The trial (`voice/trial/short-path.ts`), off without its word in the address. */
-	const first = new FirstSteps({ songCount: () => opened?.pointer.songCount ?? 0, inStudio: () => destination === 'studio', goToTab, openInput: doors.input, openVoice: doors.trialVoice });
+	/** The first page. Ilya's name in the header opens it. */
+	const first = new FirstSteps({ songCount: () => opened?.pointer.songCount ?? 0, inStudio: () => destination === 'studio', goToTab, openInput: doors.input, openVoice: () => (hasAnyReadings(voice.formants) ? doors.voiceBand() : doors.opening()) });
 
 	/** The heading in view, which the table of contents marks. */
 	let activeHeadingId = $state<string | null>(null);
@@ -1090,7 +1083,7 @@
 />
 
 <div class="screen-only">
-	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} homeLabel={first.label(language)} onhome={first.on ? first.show : goHome} onvoice={first.on ? first.voice : undefined} voiceQuiet={isPersonal(voice.formants)} covered={phoneLayout && drawerRaised} controlsShown={phoneLayout ? undefined : !controlsHidden} ontogglecontrols={() => deskControls.toggle(localStorage)} />
+	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} onhome={first.show} onvoice={first.voice} voiceQuiet={isPersonal(voice.formants)} covered={phoneLayout && drawerRaised} controlsShown={phoneLayout ? undefined : !controlsHidden} ontogglecontrols={() => deskControls.toggle(localStorage)} />
 	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} onbegun={first.offer} />
 	{#if first.open}<FirstSheet {language} onclose={first.close} ongo={first.go} />{/if}
 	<!-- A phone gets no filter: iOS does not know `.ilya` and would grey out every file of the singer's. -->
@@ -1342,7 +1335,7 @@
 				{#if shown.differ}<TextSourceLine {language} witness={shown.which} />{/if}
 				<Paper
 					lines={effectiveLines}
-					witness={shown.which}
+					witness={shown.named}
 					{notationPrefs}
 					{language}
 					metadata={doc.metadata}

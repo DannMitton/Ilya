@@ -10,7 +10,7 @@
  *
  * The states, from `shownWitness`: Lyrics only prints LYRICS; Poem only prints POEM even with INPUT on LYRICS; both and
  * the same prints LYRICS (a singer who kept a library poem identical to her lyrics reads TEXT: LYRICS, which is correct
- * by this rule); both and different prints what the TEXT pair is on; a POEM view with an empty POEM prints LYRICS; and
+ * by this rule), or POEM while it prints them in POEM's own spelling (`ShownText.named`, Dann 2026-12-29); both and different prints what the TEXT pair is on; a POEM view with an empty POEM prints LYRICS; and
  * with no lines at all the page prints no text, so it reads the bare tab name (DESK DEFAULT, reversible: a label naming
  * a text for a page that prints none would be wrong, and the empty directive is hidden in print).
  */

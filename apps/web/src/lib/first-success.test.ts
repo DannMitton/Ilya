@@ -29,7 +29,7 @@ describe('the first success (lane 148 fix 3)', () => {
 		expect(src).not.toMatch(/setTimeout\(\(\) => \{ visible = true; \}, \d+\)/);
 		expect(src).toContain(`{#if phone}<p class="install-body">{T('install.phoneReason')}</p>{/if}`);
 		expect(t('install.phoneReason', 'en')).toBe('It helps keep your songs and your voice profile on this phone.');
-		expect(t('install.phoneReason', 'fr')).toBe('Vos chants et votre profil vocal resteront plus sûrement sur ce téléphone.');
+		expect(t('install.phoneReason', 'fr')).toBe('Vos pièces et votre profil vocal resteront plus sûrement sur ce téléphone.');
 		expect(src).toContain(`aria-label={plainLabel(T(isIos ? 'install.iosHeading' : 'install.heading'))}`);
 	});
 });

@@ -93,9 +93,14 @@ test.describe('Input, two views (N.135 stage 3)', () => {
 		const ta = page.locator('textarea.text-input');
 		await ta.fill('Тебя я увидел');
 		await page.locator('#intake-tab-poem').tap();
-		await expect(page.locator('.views-line').first()).toContainText('Edits here change the published poem');
+		await expect(page.locator('.views-line')).toHaveCount(0); // POEM is empty: there is nothing to tell apart yet (Dann 2026-12-29)
 		await expect(ta).toHaveValue('');
 		await ta.fill('Средь шумного бала');
+		await expect(page.locator('.views-line').first()).toHaveText('You’re editing the published poem in this box. To change the words you sing, toggle to LYRICS at its top right.');
+		await page.locator('.line-link').tap(); // the name in the line does what the toggle does
+		await expect(page.locator('#intake-tab-lyrics')).toHaveAttribute('aria-selected', 'true');
+		await expect(page.locator('#intake-tab-lyrics')).toBeFocused();
+		await page.locator('#intake-tab-poem').tap();
 		await page.locator('#intake-tab-lyrics').tap();
 		await expect(ta).toHaveValue('Тебя я увидел');
 		await page.locator('#intake-tab-poem').tap();

@@ -1,19 +1,19 @@
 /**
- * THE TRIAL (`short-path.ts`): the one thing to do next, after Text, Score, or Voice on the first page. Dann, 2026-12-29 04:26 UTC: "I'm never sure
+ * The one thing to do next, after Text, Score, or Voice on the first page. Dann, 2026-12-29 04:26 UTC: "I'm never sure
  * what to do next", and yes to a ring around that one thing, in the colour of the heading. It is real focus, so a keyboard and a screen reader
- * land there too, and the ring stays still until the singer acts.
+ * land there too, and the ring stays still until the singer acts. VOICE rings the door to the vowels once there are some; before that, its opening takes the focus itself.
  *
  * SCORE rings all of INPUT's box, which takes a dropped score anywhere (Dann, 15:13 UTC: "purple perimeter around input"). The focus goes to the
  * box's file link, so Enter opens the picker and a screen reader hears what a score can be.
  *
  * ON A PHONE Text focuses the field's frame and not the field: a focused field can raise the keyboard over what the singer is reading.
  */
-import type { FirstPlace } from '$lib/components/Welcome/first-steps.svelte';
+import type { FirstPlace } from './first-steps.svelte';
 
 const RING: Record<FirstPlace, { target: string; around?: string; colour: string }> = {
 	text: { target: '#intake-view-panel textarea', colour: 'var(--sage-ink)' },
 	score: { target: '.intake .caption-link', around: '.intake', colour: 'var(--lavender-ink)' },
-	voice: { target: '[data-trial-path] .go', colour: 'var(--rose-ink)' }
+	voice: { target: '.vp-door', colour: 'var(--rose-ink)' }
 };
 const FRAME = '#intake-view-panel';
 /** How long CONTROLS may take to open before the ring gives up. */

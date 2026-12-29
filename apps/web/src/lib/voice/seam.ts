@@ -13,11 +13,12 @@ import type { assignToVoice } from './profileStore';
 /**
  * What the page asks the wizard. `record` and `summary` are the pane's doors. `leave` is a link pressed over the takeover
  * ("Add your range", L1, L6): the wizard answers it by calling `onLeave`, never by landing on a screen, from every screen of the takeover.
+ * `opening` is VOICE in the bar and on the first page, for a singer with no vowels recorded.
  * "sing" is not a name here: it is the modal part of a take only (Dann 2026-11-16 01:13).
  */
-export type VoiceRequestKind = 'record' | 'summary' | 'leave';
+export type VoiceRequestKind = 'record' | 'summary' | 'opening' | 'leave';
 /** The kinds that land on a screen of the takeover. */
-export type OpenKind = Exclude<VoiceRequestKind, 'leave'>;
+export type OpenKind = Exclude<VoiceRequestKind, 'leave' | 'opening'>;
 
 export interface VoiceRequest {
 	phase: VoiceRequestKind;
@@ -56,9 +57,9 @@ export interface VoiceSeam {
 }
 
 /** The wizard's screens. */
-export type WizardPhase = 'welcome' | 'readiness' | 'capture' | 'summary';
+export type WizardPhase = 'opening' | 'welcome' | 'readiness' | 'capture' | 'summary';
 /** The ones a request can land on. */
-export type Landing = Exclude<WizardPhase, 'readiness'>;
+export type Landing = Exclude<WizardPhase, 'readiness' | 'opening'>;
 
 /**
  * Where a request lands. `record` opens Welcome for a voice with no stored reading (`hasAnyReadings`, the wizard's own test), else the
