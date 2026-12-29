@@ -16,7 +16,7 @@ async function open(page: Page, formants: Record<string, unknown>, next: unknown
 	}, [JSON.stringify(store), next, lang] as const);
 	await page.goto('/?capture=stub');
 	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
-	const door = page.getByRole('button', { name: /^(record your vowels|carry on recording|record a vowel again|enregistrer vos voyelles|captez? vos voyelles|continuer la captation)$/i });
+	const door = page.getByRole('button', { name: /^(record your vowels|carry on recording|record (?:a|your) vowel again|enregistrer vos voyelles|captez? vos voyelles|continuer la captation)$/i });
 	await page.waitForTimeout(1000);
 	if (!(await door.isVisible())) await page.getByRole('button', { name: /^(voice|voix)$/i }).click();
 	await door.click();
