@@ -144,6 +144,8 @@ export interface WordStackData {
   dictionaryForm: string | null;
   /** The engraver's spelling where intake modernised an old one (N.12; QUEUE row 25), so MELODY can pair the score's word with it. */
   preReformSource?: string | null;
+  /** The word as POEM's source spells it, where the singer asked for that spelling: what the page prints in place of `cyrillic`. */
+  sourceSpelling?: string;
   /** Source of ё: yo-restored or null. */
   yoSource: string | null;
 

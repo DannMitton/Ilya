@@ -47,7 +47,7 @@
 	.wait-bar {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--space-4);
 		width: 100%;
 		text-align: left;
 	}
@@ -58,7 +58,7 @@
 	}
 	.wait-step {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--space-8);
 		min-height: 1.2em;
 		font-size: var(--text-2);
 		line-height: 1.3;
@@ -69,7 +69,7 @@
 		width: 6px;
 		height: 6px;
 		border-radius: 50%;
-		margin-top: 0.45em;
+		margin-top: 0.45em; /* space: centres the dot on its first line */
 		align-self: flex-start;
 		background: var(--sage-jewel);
 	}

@@ -6,8 +6,8 @@
  *
  * - `linkParts` turns a sentence into runs, with each section name a singer must visit set apart as a link. Dann 2026-11-19 08:40:
  *   "I like the hyperlinks that save searching and provide one-touch access." The names are the Drawer's own (`group.input`,
- *   `group.scoreMarkup`), so a French line links « ENTRÉE » and « VOIX ». MATCHING IS CASE-SENSITIVE, so « Établissez votre voix
- *   dans VOIX » links only the upper-case « VOIX », and "Set up your voice in VOICE" links only "VOICE". It walks the line by
+ *   `group.scoreMarkup`), so a French line links « ENTRÉE » and « VOIX ». MATCHING IS CASE-SENSITIVE, so « Commencez par
+ *   VOIX » links the upper-case « VOIX » and no « voix », and "Set up your voice in VOICE" links only "VOICE". It walks the line by
  *   position and links each name once, where it first stands. POEM and LYRICS are not links: they are views inside INPUT, not
  *   sections, and no handler exists for either (brief, step 3, DESK DEFAULT).
  * - `askKey` says which of the three asks a page makes. The rule, as Dann reworded it 2026-11-19 09:35: the ask names what is

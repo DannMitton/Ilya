@@ -45,12 +45,23 @@ describe('LIBRARY_GLOSSES', () => {
     expect(page(entry('to eat', 'variante de если', 'verb', 'есть'), 'ели', 'fr').text).toBe('sapin');
   });
 
+  it('speaks for one of two readings with the same letters: забега́ть, never за́бегать', () => {
+    const start = entry('to start running', 'passer en courant,…', 'verb', 'забегать');
+    const dropIn = entry('to get [with в (v, + accusative) or на (na, + accusative) ‘somewhere’] by running or as if by running', '', 'verb', 'забегать');
+    const form = entry('plural past indicative imperfective of забега\u0301ть (zabegátʹ)', '', 'verb', 'забегать');
+    expect(page(start, 'забегать', 'en', false).text).toBe('to start running');
+    for (const [e, word] of [[dropIn, 'забегать'], [form, 'забегали']] as const) {
+      expect(page(e, word, 'en', false).text).toBe('to run in, drop in');
+      expect(page(e, word, 'fr', false).text).toBe('entrer en courant');
+    }
+  });
+
   it('keeps the circled T on French that is a machine translation', () => {
     expect(page(deaf, 'глухом', 'fr')).toEqual({ text: 'sourd, reculé', machine: true });
     expect(page(caress, 'ласки', 'fr').machine).toBe(false);
   });
 
-  it('keeps every gloss within the page column, and no key in two lists', () => {
+  it('keeps every gloss within the page column, and no key in two lists with two meanings', () => {
     for (const [k, g] of LIBRARY_GLOSSES) {
       expect(k).toBe(k.toLowerCase());
       for (const text of [g.en, g.fr]) {
@@ -59,7 +70,9 @@ describe('LIBRARY_GLOSSES', () => {
         expect(text.length, `${k} ${text}`).toBeLessThanOrEqual(20);
       }
       expect(CURATED_GLOSSES.has(k), k).toBe(false);
-      expect(CURATED_FORM_GLOSSES.has(k), k).toBe(false);
+      // «биться» the word is also filed under бить, so it needs both rows, and they must agree.
+      const form = CURATED_FORM_GLOSSES.get(k);
+      if (form) expect([form.en, form.fr], k).toEqual([g.en, g.fr]);
     }
   });
 });
@@ -145,20 +158,27 @@ describe('an everyday word with another meaning in the poems', () => {
   });
 });
 
-describe('meanings mended with French that is ruled, or that does not change (26 December 2026)', () => {
+describe('meanings read in the poems of batch 5 (26 December 2026)', () => {
   it.each([
-    ['горючих', 'горючее', 'bitter, burning', 'amer, brûlant', false],
-    ['свиданья', 'свиданье', 'meeting, tryst', 'rendez-vous', true],
-    ['звучат', 'звучать', 'to sound, to ring', 'sonner', false],
-    ['чтоб', null, 'so that, that', 'afin que, pour que', false],
-    ['роду', 'род', 'kin, clan', 'famille, clan', false],
-  ])('%s', (word, lemma, en, fr, machine) => {
-    const own = { en: 'the dictionary’s own', fr: 'celui du dictionnaire' };
-    expect(formatGlossWithSource(own, lemma, word, 'en').text).toBe(en);
-    expect(formatGlossWithSource(own, lemma, word, 'fr')).toEqual({ text: fr, machine });
+    ['часовой', 'часовой', 'sentry', 'sentinelle'],
+    ['боле', 'бола', 'more', 'plus, davantage'],
+    ['горючих', 'горючее', 'bitter, burning', 'amer, brûlant'],
+    ['спою', 'спеть', 'to sing', 'chanter'],
+    ['волненье', 'волнение', 'agitation, emotion', 'émoi, agitation'],
+    ['биться', 'бить', 'to beat, to fight', 'battre, se battre'],
+    ['родимый', 'родить', 'native, dear', 'natal, cher'],
+    ['усопший', 'усопнуть', 'deceased', 'défunt'],
+    ['как', null, 'like, how', 'comme, comment'],
+  ])('%s', (word, lemma, en, fr) => {
+    const entry = { en: 'the dictionary’s own', fr: 'celui du dictionnaire' };
+    expect(formatGlossWithSource(entry, lemma, word, 'en').text).toBe(en);
+    expect(formatGlossWithSource(entry, lemma, word, 'fr').text).toBe(fr);
   });
+});
 
-  it('роды, childbirth, keeps its own meaning', () => {
-    expect(formatGlossWithSource({ en: 'childbirth', fr: 'naissance' }, 'род', 'роды', 'fr').text).toBe('naissance');
+describe('a form that is a word of its own keeps its meaning, though it is filed under the headword', () => {
+  it.each([['роды', 'род', 'childbirth', 'naissance'], ['закрытый', 'закрыть', 'closed', 'fermé, clos'], ['чашка', 'чаша', 'cup', 'tasse']])('%s', (word, lemma, en, fr) => {
+    expect([page(entry(en, fr, 'noun', lemma), word, 'en').text, page(entry(en, fr, 'noun', lemma), word, 'fr').text]).toEqual([en, fr]);
+    expect(page(entry(en, fr, 'noun', lemma), lemma, 'fr').text).toBe(LIBRARY_GLOSSES.get(lemma)!.fr);
   });
 });

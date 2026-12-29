@@ -108,8 +108,8 @@
 <style>
 	.dict-entry {
 		font-weight: 400;
-		padding-left: 0.5rem;
-		margin-left: -0.5rem;
+		padding-left: var(--space-8);
+		margin-left: calc(-1 * var(--space-8));
 		border-left: 3px solid transparent;
 	}
 
@@ -127,8 +127,8 @@
 		border: none;
 		font: inherit;
 		color: inherit;
-		padding: 0.25rem;
-		margin: -0.25rem;
+		padding: var(--space-4);
+		margin: calc(-1 * var(--space-4));
 		border-radius: 6px;
 		cursor: pointer;
 	}
@@ -155,7 +155,7 @@
 		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
-		margin-bottom: 0.125rem;
+		margin-bottom: var(--space-2);
 	}
 
 	.dict-pos {
@@ -164,15 +164,15 @@
 		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		font-style: italic;
-		margin-bottom: 0.25rem;
+		margin-bottom: var(--space-4);
 	}
 
 	.dict-senses {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
-		padding-top: 0.125rem;
+		gap: var(--space-8);
+		padding-top: var(--space-2);
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		color: var(--ink-primary);
@@ -194,7 +194,7 @@
 		font: inherit;
 		color: inherit;
 		text-align: left;
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-4) var(--space-8);
 		border: 1px solid var(--sage-jewel);
 		border-radius: 6px;
 		background: var(--control-surface);
@@ -240,7 +240,7 @@
 		color: var(--ink-tertiary);
 		border: 1px solid var(--ink-tertiary);
 		border-radius: 6px;
-		padding: 0 0.3em;
+		padding: 0 var(--space-4);
 	}
 
 	.dict-entry-missing {
@@ -254,6 +254,6 @@
 	.dict-entry-divider {
 		height: 1px;
 		background: color-mix(in srgb, var(--sage) 15%, transparent);
-		margin: 0.5rem 0;
+		margin: var(--space-8) 0;
 	}
 </style>

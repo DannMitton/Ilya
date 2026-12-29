@@ -61,6 +61,9 @@ export function shareAboveSecondo(z: PassaggioZones | null): number | null {
 /** A share as a whole percent. */
 export const percent = (share: number): number => Math.round(share * 100);
 
+/** A share as the page prints it: "30%", « 30 % » with a no-break space. */
+export const percentText = (share: number, language: Language): string => `${percent(share)}${language === 'fr' ? '\u00a0' : ''}%`;
+
 // ── "Unlikely" ───────────────────────────────────────────────────────
 
 /**
@@ -83,7 +86,7 @@ export function isUnlikely(model: Pick<InsightsModel, 'verdict' | 'tessitura'>):
 /**
  * THE KEY MISSES THIS VOICE ONLY AT THE BOTTOM (song trial, 2026-12-24). Then the share of the singing above the
  * primo passaggio is no reason against it: a soprano sings mostly above hers. Sunless no. 2 as printed gave a
- * soprano "65 percent of the singing lies above your primo passaggio" where the trouble was an A3 below her range.
+ * soprano "65 percent of the singing lies at or above your primo passaggio" where the trouble was an A3 below her range.
  */
 export function onlyTooLow(model: Pick<InsightsModel, 'range' | 'tessitura'>): boolean {
 	const flags = [model.range.flag, model.tessitura.flag];

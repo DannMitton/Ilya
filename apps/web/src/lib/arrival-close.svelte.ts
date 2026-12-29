@@ -16,9 +16,9 @@ export function isRealPaste(inputType: string | undefined, before: string, after
 	return inputType === 'insertFromPaste' && before !== after;
 }
 
-/** Called by the field on every input event, with the text it held before and holds after. */
-export function noteInput(e: Event, before: string, after: string): void {
-	if (isRealPaste((e as InputEvent).inputType, before, after)) arrivals.pastes += 1;
+/** Called by the field on every input, with its kind and the text it held before and holds after. */
+export function noteInput(inputType: string | undefined, before: string, after: string): void {
+	if (isRealPaste(inputType, before, after)) arrivals.pastes += 1;
 }
 
 /** Should this arrival close the drawer? Only where the pull exists and the drawer is up. */

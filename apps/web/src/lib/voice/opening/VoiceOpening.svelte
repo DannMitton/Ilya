@@ -87,7 +87,7 @@
 		flex-direction: column;
 		align-items: center;
 		width: 100%;
-		padding-top: clamp(1rem, 12vh, 6rem);
+		padding-top: var(--space-48);
 	}
 	.one {
 		width: 200px;
@@ -129,7 +129,7 @@
 	.words {
 		display: grid;
 		width: 100%;
-		margin-top: 32px;
+		margin-top: var(--space-32);
 		text-align: center;
 	}
 	.words > div {
@@ -155,7 +155,7 @@
 		color: var(--rose-ink);
 	}
 	p {
-		margin: 12px 0 0;
+		margin: var(--space-12) 0 0;
 		font-family: var(--font-ui);
 		font-size: var(--text-4);
 		line-height: 1.4;
@@ -163,7 +163,7 @@
 		text-wrap: balance;
 	}
 	p.quiet {
-		margin-top: 20px;
+		margin-top: var(--space-20);
 		font-size: var(--text-3);
 		color: var(--ink-secondary);
 	}
@@ -173,7 +173,7 @@
 			height: 166px;
 		}
 		.opening {
-			padding-top: 1rem;
+			padding-top: var(--space-16);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

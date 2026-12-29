@@ -21,7 +21,7 @@ const ROWS: [string, string, string][] = [
 	[
 		'calib.characteristics.lede',
 		'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis stays broad for that dimension.',
-		'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l’analyse demeure générale pour cette dimension.'
+		'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l’analyse demeure générale sur ce point.'
 	],
 	// Item 9: no "should". Dann's wording, both languages: a legend that ends with a full stop.
 	['voiceIntake.appear.count', 'Choose how many suggestions each comment shows.', 'Choisissez combien de suggestions chaque commentaire affiche.'],

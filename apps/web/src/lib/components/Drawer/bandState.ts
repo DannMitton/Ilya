@@ -56,6 +56,15 @@ export function pieceStateLine(title: string, composer: string, language?: Langu
 }
 
 /**
+ * A closed line as its words and the dates at its end, so the band can drop dates that don't fit whole. A parenthesis with
+ * no year in it belongs to a title and stays with the words.
+ */
+export function splitDates(line: string): { text: string; dates: string } {
+	const at = line.search(/ \([^()]*\d{4}[^()]*\)$/);
+	return at > 0 ? { text: line.slice(0, at), dates: line.slice(at) } : { text: line, dates: '' };
+}
+
+/**
  * INPUT, closed: `8 lines · 37 words · 37 / 94 placed`.
  *
  * The three parts are independent, and each is dropped when its own count is zero: a poem with no transcription has lines
@@ -201,8 +210,8 @@ export function scoreStateLine(
 }
 
 /**
- * REPERTOIRE's closed line, N.201 step 4: `1 song`, `16 songs`, « 1 chant »,
- * « 16 chants », and NO LINE AT ZERO. The count is `songRows.length`
+ * REPERTOIRE's closed line, N.201 step 4: `1 song`, `16 songs`, « 1 pièce »,
+ * « 16 pièces », and NO LINE AT ZERO. The count is `songRows.length`
  * (`+page.svelte`), the rows the list draws. Two keys, as
  * `select.resultCount` has two; French would take the singular at 0 (see
  * `countText`), which the ratified `.one` string cannot draw, so a library

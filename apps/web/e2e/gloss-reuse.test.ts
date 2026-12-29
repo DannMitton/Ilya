@@ -21,7 +21,7 @@ async function openField(page: Page, word = '0-0') {
 	return page.locator('.dict-gloss-input');
 }
 
-const OFFER = 'Utiliser pour ce mot dans vos autres chants';
+const OFFER = 'Utiliser pour ce mot dans vos autres pièces';
 
 test.describe('an edited gloss keeps its language and is reused', () => {
 	test('French: the offer stands under the field, is kept, and the other form shows the French', async ({ page }) => {
@@ -43,13 +43,13 @@ test.describe('an edited gloss keeps its language and is reused', () => {
 		await expect(offer).toBeVisible();
 
 		await offer.click(); // walk item 2
-		await expect(page.getByText('Utilisée dans vos autres chants')).toBeVisible();
+		await expect(page.getByText('Utilisée dans vos autres pièces')).toBeVisible();
 		await expect(second.locator('.gloss-row')).toHaveText('vedette'); // the glossary fills the sibling form
 		// The fill is not an edit of the song: Reset does not belong to the sibling.
 		await second.click();
 		await expect(page.getByRole('button', { name: /Réinitialiser/ })).toHaveCount(0);
 		await page.locator('.dict-button').click(); // a word change closes the panel
-		await expect(page.getByText('De vos autres chants')).toBeVisible();
+		await expect(page.getByText('De vos autres pièces')).toBeVisible();
 
 		// Stop using: the glossary entry goes, the song's own edit stays (walk item 5).
 		await page.getByRole('button', { name: 'Ne plus utiliser' }).click();

@@ -94,7 +94,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0 16px;
+		padding: 0 var(--space-16);
 		border-bottom: none;
 		transition: background-color 300ms ease;
 	}
@@ -204,7 +204,7 @@
 		transition: background-color 300ms ease;
 		user-select: none;
 		line-height: 1;
-		padding: 4px 12px;
+		padding: var(--space-4) var(--space-12);
 		border-radius: 999px;
 		white-space: nowrap;
 		/* The pill is the family's jewel step, white on it (row 165). Guide alone
@@ -215,8 +215,8 @@
 
 	.voice-pill {
 		position: relative;
-		margin: 0 8px 0 auto;
-		padding: 4px 12px;
+		margin: 0 var(--space-8) 0 auto;
+		padding: var(--space-4) var(--space-12);
 		border: 1.5px solid var(--rose-ink);
 		border-radius: 999px;
 		background: var(--drawer-bg);
@@ -250,10 +250,10 @@
 		position: relative;
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
+		gap: var(--space-8);
 		height: 44px;
-		margin: 0 auto 0 12px;
-		padding: 0 8px;
+		margin: 0 auto 0 var(--space-12);
+		padding: 0 var(--space-8);
 		border: none;
 		border-radius: 999px;
 		background: none;
@@ -267,7 +267,7 @@
 	.controls-word {
 		position: absolute;
 		left: 100%;
-		padding: 4px 10px;
+		padding: var(--space-4) var(--space-12);
 		border-radius: 4px; /* shape: the button's name, as Dann approved it on 2026-12-22 */
 		background: var(--tab-jewel);
 		font-family: var(--font-sans);

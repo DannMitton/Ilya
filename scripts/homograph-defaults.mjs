@@ -174,6 +174,16 @@ export const LEMMA_GLOSSES = {
  */
 export const SIBLING_FRENCH = {
   вина: { s: 1, l: 'вина', f: 'culpabilité, faute' },
+  // RULED by Dann 2026-12-28 06:53 UTC: « il faut » under надо, нужно, and до́лжно. This is до́лжно ("it is necessary"), not должно́, "owed".
+  должно: { s: 0, l: 'должно', f: 'il faut' },
+};
+
+/**
+ * French that belongs to another word, on one form of a headword whose other forms are right: the French Wiktionnaire row for «божья» is
+ * « maladie », and every other form of божий has « divin ». Applied only while the wrong French is still there.
+ */
+export const FORM_FRENCH = {
+  божья: { l: 'божий', from: 'maladie', f: 'divin' },
 };
 
 /** The words added in lane 181: their full French is the reviewed short, never the spelling's row. */
@@ -247,6 +257,15 @@ function main() {
     const correct = (entry) => { if (entry.l === l && entry.e === fix.from && (!fix.f || !entry.f)) { entry.e = fix.e; if (fix.f) entry.f = fix.f; changed++; return true; } return false; };
     for (const [w, core] of cores) if (correct(core) && fix.E) glosses.set(w, { E: fix.E, ...glosses.get(w) });
     for (const entries of Object.values(homographs)) if (Array.isArray(entries)) entries.forEach(correct);
+  }
+
+  for (const [w, d] of Object.entries(FORM_FRENCH)) {
+    const core = cores.get(w);
+    if (core?.l !== d.l) fail(`${w}: no entry of ${d.l}.`);
+    if (core.f !== d.from) continue;
+    core.f = d.f;
+    glosses.set(w, { ...glosses.get(w), F: d.f });
+    changed++;
   }
 
   let siblings = 0;

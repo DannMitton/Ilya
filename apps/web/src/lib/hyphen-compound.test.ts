@@ -21,6 +21,26 @@ describe('a hyphenated word the dictionary lacks', () => {
 		expect(ipa('Ей-ей')).toBe('ˈjej ˈjej');
 	});
 
+	it('gives both halves of a word said twice a stress, though the dictionary lists one', () => {
+		for (const [word, stresses] of [
+			['далеко-далеко', 'dʌ lʲɪ ˈko dʌ lʲɪ ˈko'], ['еле-еле', 'ˈje lʲɪ ˈje lʲɪ'], ['только-только', 'ˈtolʲ kʌ ˈtolʲ kʌ'],
+			['много-много', 'ˈmno ɡʌ ˈmno ɡʌ'], ['едва-едва', 'jɪd ˈvɑ jɪd ˈvɑ'],
+			['Давным-давно', 'dɑv ˈnɨm dɑv ˈno'], ['Давнымъ-давно', 'dɑv ˈnɨm dɑv ˈno'],
+		]) expect(ipa(word), word).toBe(stresses);
+	});
+
+	it('stresses the first half of «белым-бело» on its ending, and reads no ё in «черным-черно»', () => {
+		expect(ipa('белым-бело')).toBe('bʲɪ ˈɫɨm bʲɪ ˈɫo');
+		expect(ipa('темным-темно')).toBe('tʲɪm ˈnɨm tʲɪm ˈno');
+		expect(ipa('Полным-полны')).toBe('pɑɫ ˈnɨm pɑɫ ˈnɨ');
+		expect(words('черным-черно')[0]).toMatchObject({ cyrillic: 'черным-черно', ipaDisplay: 'tʃʲɪr ˈnɨm tʃʲɪr ˈno' });
+	});
+
+	it('leaves one stress on «чуть-чуть», «бай-бай», and the noun «бери-бери», and «чистым-чисто» on its stems', () => {
+		for (const word of ['чуть-чуть', 'бай-бай', 'бери-бери']) expect(ipa(word).match(/ˈ/g), word).toHaveLength(1);
+		expect(ipa('чистым-чисто')).toBe('ˈtʃʲis tɨm ˈtʃʲis tʌ');
+	});
+
 	it('voices or devoices the last consonant of a part before the next part', () => {
 		expect(ipa('Мать-земля')).toBe('ˈmɑdʲ zʲɪm ˈlʲɑ');
 	});

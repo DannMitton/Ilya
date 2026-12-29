@@ -84,7 +84,7 @@
 		z-index: 9390; /* under the welcome sheet, over the cards */
 		display: grid;
 		place-items: center;
-		padding: 24px;
+		padding: var(--space-24);
 		box-sizing: border-box;
 		background: rgba(var(--ink-primary-rgb), 0.36);
 	}
@@ -108,9 +108,9 @@
 	.way {
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
+		gap: var(--space-16);
 		min-height: 340px;
-		padding: calc(2 * 48px) 40px 40px;
+		padding: calc(2 * var(--space-48)) var(--space-40) var(--space-40);
 		border: 0;
 		background: none;
 		font-family: var(--font-serif);
@@ -145,7 +145,7 @@
 	.chevron {
 		width: 12px;
 		height: 12px;
-		margin-left: 12px;
+		margin-left: var(--space-12);
 		vertical-align: 0.1em;
 		fill: none;
 		stroke: currentColor;
@@ -175,7 +175,7 @@
 	}
 	.close {
 		min-height: 44px;
-		padding: 0 16px;
+		padding: 0 var(--space-16);
 		border: 0;
 		background: none;
 		font-family: var(--font-sans);
@@ -191,22 +191,22 @@
 	/* Three rows where three columns would crowd the lines. */
 	@media screen and (max-width: 1000px) {
 		.scrim {
-			padding: 16px;
+			padding: var(--space-16);
 		}
 		.sheet {
 			width: min(100%, 480px);
 		}
 		.ways {
 			grid-template-columns: 1fr;
-			padding-top: 48px;
+			padding-top: var(--space-48);
 		}
 		.way {
-			gap: 8px;
+			gap: var(--space-8);
 			min-height: 0;
-			padding: 40px 24px;
+			padding: var(--space-40) var(--space-24);
 		}
 		.way:first-child {
-			padding-top: 8px;
+			padding-top: var(--space-8);
 		}
 		.way + .way::before {
 			inset: 0 24px auto;
@@ -218,7 +218,7 @@
 			line-height: 1.2;
 		}
 		.chevron {
-			margin-left: 8px;
+			margin-left: var(--space-8);
 		}
 		.line {
 			text-wrap: pretty;
@@ -232,7 +232,7 @@
 	@media screen and (max-width: 1000px) and (max-height: 680px) {
 		.way,
 		.way:first-child {
-			padding-block: 12px;
+			padding-block: var(--space-12);
 		}
 		.way:first-child {
 			padding-top: 0;

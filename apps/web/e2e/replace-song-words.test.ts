@@ -35,7 +35,7 @@ test('another song: the warning names the poem and lyrics, and both give way to 
 	await replaceWith(page, 'other.musicxml', OTHER);
 	await expect(page.getByRole('dialog')).toContainText('its poem, its lyrics, its score');
 	await button(page, 'Replace this song').click();
-	await expect(field(page)).toHaveValue(/^Средь шумнаго/, { timeout: 20_000 });
+	await expect(field(page)).toHaveValue(/^Средь шумного/, { timeout: 20_000 });
 	await expect(page.getByTestId('poem-library-card')).toContainText('Толстой', { timeout: 20_000 });
 	await view(page, 'poem');
 	await expect(field(page)).toHaveValue(/^Средь шумного бала/);
@@ -45,7 +45,7 @@ test('another song: the warning names the poem and lyrics, and both give way to 
 	await page.reload();
 	await waitForDictionary(page);
 	await view(page, 'lyrics');
-	await expect(field(page)).toHaveValue(/^Средь шумнаго/);
+	await expect(field(page)).toHaveValue(/^Средь шумного/);
 });
 
 /** The song trial of 2026-12-26 found this one: with nothing placed, no syllable could lose its note, and the other score came in with no question. */
@@ -82,7 +82,7 @@ test('another song, where no syllable was ever placed: the same warning', async 
 	await expect(page.locator('.receipt-score')).toContainText('sunless.musicxml');
 	await button(page, 'Replace this song').click();
 	await view(page, 'lyrics');
-	await expect(field(page)).toHaveValue(/^Средь шумнаго/, { timeout: 20_000 });
+	await expect(field(page)).toHaveValue(/^Средь шумного/, { timeout: 20_000 });
 });
 
 test('a cleaner copy of the same song: the shorter warning, and the words stay', async ({ page }) => {
@@ -109,7 +109,7 @@ for (const [answer, stays] of [['Keep the words', true], ['Clear the words', fal
 		await expect(field(page)).toHaveValue(stays ? /^Комнатка тесная/ : '');
 	});
 
-for (const [language, keep, replace] of [['en', 'Keep the words', 'Replace this song'], ['fr', 'Conserver le texte', 'Remplacer ce chant']] as const)
+for (const [language, keep, replace] of [['en', 'Keep the words', 'Replace this song'], ['fr', 'Conserver le texte', 'Remplacer cette pièce']] as const)
 	test(`on a phone-sized screen, the question about a score without words fits (${language})`, async ({ page }) => {
 		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
 		await replaceWith(page, 'wordless.musicxml', WORDLESS, replace);

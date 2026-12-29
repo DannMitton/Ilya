@@ -32,6 +32,7 @@ export {
   truncateGloss,
   formatGlossForDisplay,
   formatGlossWithSource,
+  reviewedForm,
   lookupFullEntry,
 } from './gloss';
 

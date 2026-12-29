@@ -112,7 +112,7 @@ test.describe('the time signature card', () => {
 		await expect(card.getByText('Nombre de temps')).toBeVisible();
 		await expect(card.getByText('Unité de temps')).toBeVisible();
 		await expect(card.getByText('Jusqu’au prochain changement de chiffrage')).toBeVisible();
-		await expect(card.getByText('Jusqu’à la fin du chant')).toBeVisible();
+		await expect(card.getByText('Jusqu’à la fin de la pièce')).toBeVisible();
 	});
 
 	test('a tap on the time signature drawn on the score opens the card on its bar, with no Loupe and no note held', async ({ page }) => {

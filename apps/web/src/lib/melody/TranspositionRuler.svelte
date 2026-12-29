@@ -348,7 +348,7 @@
 		position: sticky;
 		top: 12px;
 		height: 0;
-		margin-bottom: -2rem;
+		margin-bottom: calc(-1 * var(--space-32));
 		z-index: 20;
 	}
 
@@ -366,20 +366,20 @@
 		border: 1.4px solid var(--ink-primary);
 		border-radius: var(--float-radius);
 		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-		padding: 10px 18.75px;
+		padding: 10px 18.75px; /* space: sets the track's length */
 		font-family: var(--font-sans);
 		color: var(--ink-primary);
 	}
 
 	.readout {
-		margin: 0 0 6px;
+		margin: 0 0 var(--space-8);
 		text-align: center;
 		font-size: var(--text-2);
 		font-weight: 600;
 	}
 
 	.docked .readout {
-		margin: 4px 0 2px;
+		margin: var(--space-4) 0 var(--space-2);
 		font-size: var(--text-2);
 	}
 
@@ -406,7 +406,7 @@
 	/* The phone's window runs to the screen's edges, past the dock's padding, with
 	   seven slots for the thirteen nodes. It never scrolls natively. */
 	.docked .ribbon {
-		margin: 0 -10px;
+		margin: 0 calc(-1 * var(--space-12));
 		overflow: clip;
 	}
 
@@ -612,7 +612,7 @@
 		align-items: flex-start;
 		width: 96px;
 		height: 46px;
-		padding: 2px 5px 0;
+		padding: 2px 5px 0; /* space: inside a 96 by 46 px spelling */
 		border: none;
 		border-radius: 6px;
 		background: transparent;
@@ -683,7 +683,7 @@
 	.undo-row {
 		display: flex;
 		justify-content: flex-end;
-		gap: 12px;
+		gap: var(--space-12);
 		min-height: 28px;
 	}
 
@@ -695,9 +695,9 @@
 	.ruler-close {
 		display: flex;
 		align-items: center;
-		gap: 5px;
+		gap: var(--space-4);
 		min-height: 28px;
-		padding: 0 6px;
+		padding: 0 var(--space-8);
 		border: none;
 		border-radius: 999px;
 		background: transparent;

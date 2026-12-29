@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { processText } from './pipeline';
 import { refreshPairings, buildSlotQueue, pairingFromSlot, type PairingMap } from './score/slot-queue';
 import { loadShardDictionary } from './shipped-dictionary.support';
+import { cardReading } from './text/card-meanings';
 import { glossesStillAt, isSameWord } from './text/gloss-survival';
 import { glossaryKey, parseGlossary } from './text/glossary';
 
@@ -19,7 +20,7 @@ const WORDS: [string, string, number, string, string][] = [
 	['сомнѣнье', 'сомненье', 1, 'doubt', 'doute'],
 	['терпѣнье', 'терпенье', 1, 'patience, endurance', 'patience, endurance'],
 	['владѣнье', 'владенье', 1, 'possession', 'propriété'],
-	['волненьемъ', 'волненьем', 1, 'choppiness', 'roulis des vagues'],
+	['волненьемъ', 'волненьем', 1, 'agitation, emotion', 'émoi, agitation'],
 	['желаньемъ', 'желаньем', 1, 'wish, desire', 'désir, souhait'],
 	['любовію', 'любовию', 1, 'love', 'amour'],
 	['печальнѣй', 'печальней', 1, '', ''],
@@ -56,6 +57,16 @@ describe('an old spelling reads as its modern form does', () => {
 	it('an accent printed on, or after, a ѣ marks its own syllable', () => {
 		expect(word('дѣвица́').stressIndex).toBe(2);
 		expect(word('вѣ́тры').stressIndex).toBe(0);
+	});
+
+	it('«Божія» and «Божіей» print the reviewed meaning of «божья», as do the forms beside them', () => {
+		for (const w of ['Божія', 'божия', 'божья', 'Божіей', 'божией', 'божиим', 'божиих']) expect([word(w).gloss, word(w, 'fr').gloss], w).toEqual(['God’s, divine', 'de Dieu, divin']);
+	});
+
+	it('the card for «божья» offers no « maladie », and names each meaning once', () => {
+		const card = (language: 'en' | 'fr') => word('божья', language).allDictEntries!.map((e) => cardReading(word('божья', language), e, language).parts.map((p) => p.text));
+		expect(card('fr')).toEqual([['de Dieu, divin', 'divin']]);
+		expect(card('en')).toEqual([["God's, divine"]]);
 	});
 
 	it('«бъ» and «жъ» after a hyphen are the particles «б» and «ж»', () => {

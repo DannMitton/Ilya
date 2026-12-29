@@ -17,6 +17,8 @@
 	import PoemQuestionCard from './PoemQuestionCard.svelte';
 	import { oneLineEnd } from '$lib/text/line-ends';
 	import { lyricsOnLeave } from '$lib/text/break-tidy';
+	import { fieldSpelling } from '$lib/text/field-spelling.svelte';
+	import { carry, modernText, offsetIn } from '$lib/text/modern-spelling';
 	import { pointer } from './IntakeCamera.svelte';
 	import ViewPair from '../ViewPair.svelte';
 	/*
@@ -90,13 +92,20 @@
 	/* Poem library, build 1: the "Poem removed." line stands until she leaves the song. */
 	$effect.pre(() => poemOffer.visit(songId));
 
-	const text = $derived(view === 'poem' ? poemText : lyricsText);
-	const cmp = $derived(comparePoem(lyricsText, poemText));
-	const segments = $derived(view === 'poem' ? poemSegments(poemText, cmp) : lyricsSegments(lyricsText, cmp));
+	/* `source` is the text as the song stores it, and `text` is what the field shows of it, in modern letters (Dann 2026-11-05).
+	   Everything drawn reads `text`, and everything sent up is `source`'s. */
+	const source = $derived(view === 'poem' ? poemText : lyricsText);
+	const lyricsShown = $derived(fieldSpelling.shown(songId, 'lyrics', lyricsText, !loading));
+	const poemShown = $derived(fieldSpelling.shown(songId, 'poem', poemText, !loading));
+	const text = $derived(view === 'poem' ? poemShown : lyricsShown);
+	/* Poem's other spelling is offered only where its source has one. */
+	const hasOldSpelling = $derived(view === 'poem' && modernText(poemText, !loading) !== poemText);
+	const cmp = $derived(comparePoem(lyricsShown, poemShown));
+	const segments = $derived(view === 'poem' ? poemSegments(poemShown, cmp) : lyricsSegments(lyricsShown, cmp));
 	const omitted = $derived(view === 'poem' && cmp ? cmp.omitted : 0);
 	/* ROW 181 step 5: the words the join of Poem to a scan's Lyrics wrote (dotted underline, a tap shows what the print read), and its
 	   receipt with Revert. They stand while Lyrics still have the words the join left (`text/poem-join.svelte.ts`). */
-	const written = $derived(view === 'lyrics' ? poemJoin.marks(songId, lyricsText) : []);
+	const written = $derived(view === 'lyrics' ? poemJoin.marks(songId, lyricsText).map((m) => ({ ...m, start: offsetIn(lyricsText, lyricsShown, m.start), end: offsetIn(lyricsText, lyricsShown, m.end) })) : []);
 	const receipt = $derived(view === 'lyrics' ? poemJoin.receipt(songId, lyricsText) : null);
 	const receiptText = $derived(receipt ? (receipt.syllables === 1 ? t('lyrics.receipt.fromPoemOne', language) : fill(t('lyrics.receipt.fromPoem', language), { n: receipt.syllables })) : '');
 	let caret = $state<number | null>(null);
@@ -245,24 +254,88 @@
 	}
 
 	function onInput(e: Event): void {
+		if (placing) return;
 		const el = e.target as HTMLTextAreaElement;
 		const came = oneLineEnd(el.value);
-		// A pasted text keeps its Russian, and a lone link stays out of the field: the card above says so. Typed text is hers.
-		const brought = BROUGHT.has((e as InputEvent).inputType);
-		const value = brought ? broughtText.arrive(songId, view, text, came) : came;
-		if (value !== el.value) {
-			const at = value.length === el.value.length ? el.selectionStart : value.length; // the same length: the caret stands where it stood
-			el.value = value;
+		const kind = (e as InputEvent).inputType;
+		if (BROUGHT.has(kind)) return bring(el, came, kind);
+		if (came !== el.value) {
+			const at = el.selectionStart;
+			el.value = came;
 			el.setSelectionRange(at, at);
 		}
 		inputViews.edited();
-		if (brought && broughtText.speaks) return void (value !== text && send(value, 'paste')); // CONTROLS stays up on a phone: the card is in it
-		noteInput(e, text, value); // A real paste closes CONTROLS on a phone
-		send(value, arrivalOf(e));
+		send(came, arrivalOf(e));
+	}
+	/** A paste in the old spelling goes in as modern letters, in one step, so that undo takes it out again. Any other paste is the browser's. */
+	function onPaste(e: ClipboardEvent): void {
+		const el = e.target as HTMLTextAreaElement;
+		const pasted = oneLineEnd(e.clipboardData?.getData('text/plain') ?? '');
+		if (modernText(pasted, !loading) === pasted) return;
+		e.preventDefault();
+		bring(el, el.value.slice(0, el.selectionStart) + pasted + el.value.slice(el.selectionEnd), 'insertFromPaste');
+	}
+	/**
+	 * `came` is the field with a text brought to it, in that text's own letters. The song stores those, and the field shows modern ones. A brought
+	 * text keeps its Russian, and a lone link stays out of the field: the card above says so.
+	 */
+	function bring(el: HTMLTextAreaElement, came: string, kind: string): void {
+		const after = fieldSpelling.stored(songId, view, source, came, !loading);
+		const next = broughtText.arrive(songId, view, source, after);
+		const before = text;
+		const changed = next !== source;
+		const shown = fieldSpelling.bring(songId, view, source, next, !loading);
+		place(el, shown, el.value.length - el.selectionEnd);
+		inputViews.edited();
+		if (!broughtText.speaks) noteInput(kind, before, shown); // A real paste closes CONTROLS on a phone, unless the card in it speaks
+		else if (!changed) return;
+		store(next, 'paste');
+	}
+	/** Puts `shown` in the field, with the caret `tail` letters from its end. */
+	let placing = false;
+	function place(el: HTMLTextAreaElement, shown: string, tail: number): void {
+		const was = el.value;
+		if (was === shown) return;
+		let head = 0;
+		while (head < was.length && head < shown.length && was[head] === shown[head]) head++;
+		let same = 0;
+		while (same < was.length - head && same < shown.length - head && was[was.length - 1 - same] === shown[shown.length - 1 - same]) same++;
+		// `execCommand` is the one way to change a field that its undo knows. It is an old command: where a browser refuses it, the text goes in without undo.
+		if (document.activeElement === el) {
+			placing = true;
+			el.setSelectionRange(head, was.length - same);
+			const put = shown.slice(head, shown.length - same);
+			try {
+				if (put) document.execCommand('insertText', false, put);
+				else document.execCommand('delete');
+			} catch {
+				// The line below puts the text in.
+			}
+			placing = false;
+		}
+		if (el.value !== shown) el.value = shown;
+		const at = Math.max(0, shown.length - tail);
+		el.setSelectionRange(at, at);
+	}
+	function store(next: string, how: TextArrival): void {
+		if (view === 'poem') onpoemedit(next, how);
+		else oninput(next, how);
 	}
 	function send(value: string, how: TextArrival): void {
-		if (view === 'poem') onpoemedit(value, how);
-		else oninput(value, how);
+		store(fieldSpelling.edit(songId, view, source, value, !loading), how);
+	}
+	/** The card puts back a text in the stored letters. */
+	function put(stored: string): void {
+		fieldSpelling.bring(songId, view, source, stored, !loading);
+		store(stored, 'paste');
+	}
+	/* Pressing the switch leaves the field first, which may respell it: the press answers the spelling that stood there when it began. */
+	const original = $derived(fieldSpelling.showsSource(songId, poemText, !loading));
+	let pressedOn: boolean | null = null;
+	function onSwitch(e: MouseEvent): void {
+		fieldSpelling.choosePoem(songId, !(e.detail > 0 ? (pressedOn ?? original) : original));
+		pressedOn = null;
+		inputViews.chooseWitness(songId, 'poem'); // the page answers the switch
 	}
 
 	/**
@@ -273,11 +346,28 @@
 	 * history does not (a value set from code is not in it).
 	 */
 	function onBlur(e: FocusEvent): void {
-		if (view !== 'lyrics') return;
-		const tidy = lyricsOnLeave((e.target as HTMLTextAreaElement).value, scoreWords);
-		if (tidy === null) return;
-		inputViews.edited();
-		oninput(tidy, 'paste');
+		const el = e.target as HTMLTextAreaElement;
+		left = { text: el.value, start: el.selectionStart, end: el.selectionEnd };
+		const tidy = view === 'lyrics' ? lyricsOnLeave(el.value, scoreWords) : null;
+		if (tidy !== null) {
+			inputViews.edited();
+			send(tidy, 'paste');
+		}
+		// Old letters that were typed turn modern now. Another window in front is not leaving: the caret is still here.
+		if (document.activeElement !== el) fieldSpelling.leave(songId, view);
+	}
+
+	/*
+	 * A field whose letters were changed while the singer was elsewhere has lost its caret. By keyboard, the singer comes back to the word they left;
+	 * a press puts the caret itself. It waits for the return, since a caret set in a field takes the focus there.
+	 */
+	let left: { text: string; start: number; end: number } | null = null;
+	function onFocus(e: FocusEvent): void {
+		const el = e.target as HTMLTextAreaElement;
+		const was = left;
+		left = null;
+		if (!was || was.text === el.value || modernText(was.text, !loading) !== modernText(el.value, !loading)) return;
+		el.setSelectionRange(offsetIn(was.text, el.value, was.start), offsetIn(was.text, el.value, was.end));
 	}
 
 	/* Cmd+Enter skips the quiet pause. */
@@ -310,6 +400,9 @@
 	{#if omitted > 0}
 		<p class="views-line">{t('intake.view.omittedLine', language)}</p>
 	{/if}
+	{#if hasOldSpelling}
+		<p class="views-line receipt"><button type="button" class="revert alone" onpointerdown={() => (pressedOn = original)} onclick={onSwitch}>{t(original ? 'intake.view.modernSpelling' : 'intake.view.originalSpelling', language)}</button></p>
+	{/if}
 	{#if receipt}
 		<p class="views-line receipt">{receiptText} <button type="button" class="revert" onclick={() => poemJoin.revert()}>{t('loupe.restore', language)}</button></p>
 	{/if}
@@ -318,7 +411,7 @@
 	{/if}
 </div>
 
-<BroughtTextCard {language} {songId} {view} field={text} onput={(value) => send(value, 'paste')} onanswered={afterAnswer} />
+<BroughtTextCard {language} {songId} {view} field={source} onput={put} onanswered={afterAnswer} />
 <PoemLibraryCard {language} {songId} onanswered={afterAnswer} />
 <PoemQuestionCard {language} onanswered={afterAnswer} />
 
@@ -332,9 +425,12 @@
 		lang={/[\u0400-\u04FF]/.test(text) ? 'ru' : undefined}
 		value={text}
 		oninput={onInput}
+		onpaste={onPaste}
 		onkeydown={onKeydown}
 		onkeyup={onCaret}
 		onclick={onCaret}
+		onpointerdown={() => (left = null)}
+		onfocus={onFocus}
 		onblur={onBlur}
 		onscroll={measure}
 		aria-labelledby="intake-tab-{view}"
@@ -354,7 +450,7 @@
 		/* The 44px floor (`PRODUCT.md`) is met by the members' hit areas
 		   below, not by the drawn pair, so the row holds the room they need. */
 		min-height: 24px;
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-8);
 	}
 
 	@media (pointer: coarse) {
@@ -371,8 +467,8 @@
 	.views-lines {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
-		margin-bottom: 0.5rem;
+		gap: var(--space-2);
+		margin-bottom: var(--space-8);
 	}
 
 	/* As INPUT's "choose a file" (`IntakePanel.svelte`, `.caption-link`). */
@@ -421,7 +517,7 @@
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.5;
-		padding: 0.5rem 0.5rem;
+		padding: var(--space-8) var(--space-8);
 		border: 1px solid var(--sage);
 		border-radius: 6px;
 		box-sizing: border-box;
@@ -450,13 +546,13 @@
 		pointer-events: none;
 		color: var(--ink-primary);
 		border-color: transparent;
-		padding-right: calc(0.6rem + var(--bar, 0px));
+		padding-right: calc(var(--space-8) + var(--bar, 0px));
 		/* The textarea paints the field's border; the layer's own is invisible
 		   but still takes its 1px, so the two content boxes agree. */
 	}
 
 	.layer.beside-camera {
-		padding-right: calc(50px - 12px + var(--bar, 0px));
+		padding-right: calc(var(--space-40) + var(--bar, 0px));
 	}
 
 	.layer .differs {
@@ -492,6 +588,11 @@
 		text-decoration: underline;
 		cursor: pointer;
 		min-height: 24px;
+	}
+
+	/* A line of its own, so it begins where the lines above it begin. */
+	.receipt .revert.alone {
+		padding-left: 0;
 	}
 
 	@media (pointer: coarse) {
@@ -582,7 +683,7 @@
 	/* Typed lines wrap short of the camera's glyph rather than run under it:
 	   its box ends 50px inside the frame, the field begins 12px in. */
 	.text-input.beside-camera {
-		padding-right: calc(50px - 12px);
+		padding-right: var(--space-40);
 	}
 
 	/* THE CAMERA'S ANCHOR. `IntakeCamera` is `position: absolute` at 6px in

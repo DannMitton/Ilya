@@ -370,11 +370,27 @@ export function truncateGloss(
 ): string {
   if (!gloss) return '';
 
-  // First, strip ALL parenthetical content for word stack display
-  let cleaned = gloss.replace(/\s*\([^)]*\)/g, ''); // Remove all parentheticals
-  cleaned = cleaned.replace(/\s*\([^)]*$/, ''); // Remove unclosed parentheticals
-  // What the source left where a label or a note was taken out: "to come , to arrive", "bitter )" (lane 187).
-  cleaned = cleaned.replace(/\s+(?=[,)])/g, '').replace(/^([^(]*)\)$/, '$1').trim();
+  const printed = cutToPage(gloss, maxWords, maxChars);
+  // A cut inside a quotation leaves its mark open: "to cheat, to "stray". Cut the text again without the marks.
+  return hasOpenQuote(printed) ? cutToPage(gloss.replace(/«\s*|\s*»|[“”"]/g, ''), maxWords, maxChars) : printed;
+}
+
+/** A quotation mark without its partner. */
+const hasOpenQuote = (text: string): boolean => {
+  const count = (mark: RegExp) => (text.match(mark) ?? []).length;
+  return count(/"/g) % 2 === 1 || count(/“/g) !== count(/”/g) || count(/«/g) !== count(/»/g);
+};
+
+function cutToPage(gloss: string, maxWords: number, maxChars: number): string {
+  // First, strip ALL parenthetical content for word stack display, and the notes on usage in square brackets, whole:
+  // "to please [with dative ‘someone’]", "to ford [with". A doubled bracket is the mark of a link, « [[minou », not a note, and phonetic
+  // letters are the meaning itself: « prononcer g en [ɣ] ».
+  let cleaned = gloss.replace(/\[\[|\]\]/g, '').replace(/\s*\([^)]*\)|\s*\[(?![^\]]*[\u0250-\u02af])[^\]]*\]/g, '');
+  cleaned = cleaned.replace(/\s*[([][^)\]]*$/, ''); // Remove unclosed notes
+  // A bracket that closes nothing: the source lost its other half ("Kalinin), a city").
+  cleaned = cleaned.replace(cleaned.includes('[') ? /\)/g : /[)\]]/g, '');
+  // What the source left where a label or a note was taken out: "to come , to arrive" (lane 187).
+  cleaned = cleaned.replace(/\s+(?=,)/g, '').trim();
   const whole = cleaned;
 
   // Word limit (no ellipsis)
@@ -412,8 +428,10 @@ export function truncateGloss(
   // A trailing elided word, "errer, d’un" -> "errer" (lane 149, A4).
   cleaned = cleaned.replace(/[,;]\s+(?:[cdjlmnst]|qu|jusqu|lorsqu|puisqu)[’'][^\s,;]*$/i, '');
 
-  // Remove trailing punctuation for cleaner appearance
-  cleaned = cleaned.replace(/[,;:]+$/, '');
+  // Remove trailing punctuation for cleaner appearance, and a sign that joined words the cut left out: "to be based / founded".
+  cleaned = cleaned.replace(/(?:[,;:]+|\s+[/=+–-])$/, '');
+  // Where a note is gone from the middle of a sense: "to get [with в] by running or as if by running".
+  if (/\]\s*[^\s,;:]/.test(gloss) && isCutShort(whole, cleaned)) cleaned = cleaned.replace(/\s+(?:and|or|et|ou)$/, '');
 
   return dropRepeatedSense(isCutShort(whole, cleaned) ? dropCutSense(cleaned) : cleaned);
 }
@@ -527,6 +545,15 @@ export function formatGlossWithSource(
   return lemma && (describesName(shown.text) || (!shown.text && describesName(english))) && isName(word, lemma) ? { text: nameInLatinLetters(lemma, language), machine: false } : shown;
 }
 
+/**
+ * Whose reviewed meaning a word prints: its own, or, where it has none and Ilya reads it by another form («божия» by «божья»), that form's.
+ * Without this «божия» printed the dictionary's « maladie », though the reviewed meaning of «божья» is « de Dieu, divin ».
+ */
+export function reviewedForm(word: string, readAs: string | null | undefined): string {
+  const has = (w: string) => CURATED_GLOSSES.has(w.toLowerCase()) || CURATED_FORM_GLOSSES.has(w.toLowerCase());
+  return readAs && !has(word) && has(readAs) ? readAs : word;
+}
+
 /** Does the dictionary list this word, or its headword, as a name? «столик», "a diminutive of", is not one. */
 function isName(...words: (string | null | undefined)[]): boolean {
   return words.some((w) => w && [entryOf(w.toLowerCase()) ?? []].flat().some((e) => (e.p ?? e.pos) === 'name'));
@@ -610,8 +637,9 @@ function glossOfWord(
 function openingGloss(gloss: string | BilingualGloss | null | undefined, lemma: string | null | undefined, word: string | null | undefined): BilingualGloss | undefined {
   const key = (lemma || word || '').toLowerCase();
   const opening = LIBRARY_GLOSSES.get(key);
-  if (!opening) return undefined;
+  if (!opening || opening.except?.includes((word ?? '').toLowerCase())) return undefined;
   const own = extractGloss(gloss, 'en');
+  if (opening.only) return opening.only.some((mark) => own.includes(mark)) ? opening : undefined;
   if (opening.all || !own || isGrammatical(extractCleanGloss(own))) return opening;
   const entry = entryOf(key);
   const head = Array.isArray(entry) ? entry.find((e) => (e.l ?? '').toLowerCase() === key) : entry;

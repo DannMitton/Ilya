@@ -53,10 +53,10 @@ describe('row 95: the ratified strings, byte for byte', () => {
 	// Row 125: the second sentence of 1a and 1b was re-ratified by Dann 2026-10-19 22:25.
 	it('1a, upload.banner.noLyrics', () => {
 		expect(t('upload.banner.noLyrics', 'en')).toBe(
-			'This score has no words in it. Paste the poem into POEM, and Ilya places its words under the notes, one syllable per note. Click a note to move a syllable.'
+			'This score has no words in it. Paste the poem into POEM, and Ilya places its words under the notes, one syllable per note. Select a note to move a syllable.'
 		);
 		expect(t('upload.banner.noLyrics', 'fr')).toBe(
-			'Cette partition ne porte aucune parole. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes, à raison d’une syllabe par note. Cliquez sur une note pour déplacer une syllabe.'
+			'Cette partition n’a pas de paroles. Collez le poème dans le champ POÈME, et Ilya en placera les mots sous les notes, à raison d’une syllabe par note. Sélectionnez une note pour déplacer une syllabe.'
 		);
 	});
 	it('1b, upload.banner.noLyricsScan', () => {
@@ -64,7 +64,7 @@ describe('row 95: the ratified strings, byte for byte', () => {
 			'Ilya read the notes, but not the lyrics underneath. Paste the poem into POEM, and Ilya places its words under the notes. To move a syllable, use the Loupe’s SYLLABLES controls.'
 		);
 		expect(t('upload.banner.noLyricsScan', 'fr')).toBe(
-			'Ilya a lu les notes, mais pas les paroles en dessous. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes. Pour déplacer une syllabe, utilisez les commandes SYLLABES de la loupe.'
+			'Ilya a lu les notes, mais pas les paroles en dessous. Collez le poème dans le champ POÈME, et Ilya en placera les mots sous les notes. Pour déplacer une syllabe, utilisez les commandes SYLLABES de la loupe.'
 		);
 	});
 	it('row 125: neither wordless key claims text that nobody added, in either language', () => {
@@ -78,7 +78,7 @@ describe('row 95: the ratified strings, byte for byte', () => {
 			'This score is Ilya’s synthesis from an image (scan or photograph). The optical recognition of musical notes and printed text is imperfect, so you should check Ilya’s reading against your original source. You may rectify any errors through the Loupe’s CORRECTIONS pane.'
 		);
 		expect(t('upload.banner.reader', 'fr')).toBe(
-			'Cette partition est la synthèse qu’Ilya a faite à partir d’une image (numérisation ou photographie). La reconnaissance optique des notes de musique et du texte imprimé est imparfaite; vérifiez donc la lecture d’Ilya sur votre source originale. Vous pouvez corriger toute erreur dans le volet CORRECTIONS de la loupe.'
+			'Ilya a transcrit cette partition à partir d’une image (numérisation ou photo). La reconnaissance optique des notes de musique et du texte imprimé est imparfaite; vérifiez donc la lecture d’Ilya sur votre source originale. Vous pouvez corriger toute erreur dans le volet CORRECTIONS de la loupe.'
 		);
 	});
 	it('the two false sentences are gone, in both languages', () => {

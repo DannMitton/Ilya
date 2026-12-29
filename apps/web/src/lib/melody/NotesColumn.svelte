@@ -124,7 +124,7 @@
 		position: absolute;
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--space-16);
 		overflow: hidden;
 	}
 
@@ -143,7 +143,7 @@
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--space-16);
 	}
 
 	.octave-notice {
@@ -164,14 +164,14 @@
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
 		border-radius: 12px;
-		padding: 0.75rem 1rem 0.75rem;
+		padding: var(--space-12) var(--space-16) var(--space-12);
 		background: var(--paper-cream);
 	}
 
 	/* The box's title, as INSIGHTS sets its own, in lavender ink: it clears 4.5:1 on the cream. */
 	.withheld-heading,
 	.watch-band-header {
-		margin: 0 0 0.25rem;
+		margin: 0 0 var(--space-4);
 		font-size: var(--text-3);
 		line-height: 1.6;
 		color: var(--lavender-ink);
@@ -200,6 +200,6 @@
 		list-style: none;
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--space-4);
 	}
 </style>

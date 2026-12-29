@@ -288,7 +288,7 @@
 
 <style>
 	.print {
-		margin: 0 8px 4px;
+		margin: 0 var(--space-8) var(--space-4);
 	}
 
 	/* A hairline frame, a fixed window onto the page. It does not scroll: a drag moves the page inside it (`onMove`), so the browser's own pan is taken
@@ -333,7 +333,7 @@
 
 	/* The stretch handle: a grip on the aperture's lower edge. Its own touch-action, so a finger on it is a stretch and not a page scroll. */
 	.unplaced {
-		margin: 2px 0 0;
+		margin: var(--space-2) 0 0;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
@@ -341,7 +341,7 @@
 
 	.handle {
 		height: 14px;
-		margin-top: 2px;
+		margin-top: var(--space-2);
 		cursor: ns-resize;
 		touch-action: none;
 		background: linear-gradient(var(--ink-tertiary), var(--ink-tertiary)) center / 36px 3px no-repeat;
@@ -356,8 +356,8 @@
 	.row {
 		display: flex;
 		align-items: center;
-		gap: 6px;
-		margin-top: 4px;
+		gap: var(--space-8);
+		margin-top: var(--space-4);
 		min-height: 32px;
 	}
 
@@ -381,7 +381,7 @@
 		border-radius: 999px;
 		min-height: 32px;
 		min-width: 32px;
-		padding: 0 8px;
+		padding: 0 var(--space-8);
 		cursor: pointer;
 	}
 

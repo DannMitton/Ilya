@@ -398,7 +398,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1rem;
+		gap: var(--space-16);
 		padding: 0;
 	}
 
@@ -411,17 +411,17 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1rem;
+		gap: var(--space-16);
 		width: 100%;
 		border-top: 2px solid var(--rose);
-		padding-top: 1rem;
+		padding-top: var(--space-16);
 	}
 
 	.wizard-body {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1rem;
+		gap: var(--space-16);
 		width: 100%;
 	}
 
@@ -469,7 +469,7 @@
 		font-weight: 600;
 	}
 	.wizard-expander p {
-		margin: 0.5rem 0 0;
+		margin: var(--space-8) 0 0;
 		color: var(--ink-tertiary);
 		line-height: 1.5;
 	}
@@ -480,7 +480,7 @@
 		font-size: var(--text-3);
 		font-weight: 600;
 		border-radius: 999px;
-		padding: 0.75rem 1.5rem;
+		padding: var(--space-12) var(--space-24);
 		cursor: pointer;
 		border: 1px solid transparent;
 	}
@@ -529,8 +529,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.75rem 1rem;
+		gap: var(--space-8);
+		padding: var(--space-12) var(--space-16);
 		border-radius: 12px;
 		background: var(--drawer-bg);
 		border: 1px solid var(--stone-300);
@@ -545,13 +545,13 @@
 	}
 	.wizard-hold-actions {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--space-8);
 	}
 	.wizard-hold-actions button {
 		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		font-weight: 600;
-		padding: 0.5rem 1rem;
+		padding: var(--space-8) var(--space-16);
 		border-radius: 999px;
 		border: 1px solid var(--stone-300);
 		background: var(--control-surface);
@@ -566,8 +566,8 @@
 	.wizard-toast {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.75rem 1rem;
+		gap: var(--space-12);
+		padding: var(--space-12) var(--space-16);
 		border-radius: 12px;
 		background: var(--drawer-bg);
 		border: 1px solid var(--prep-amber);
@@ -587,6 +587,6 @@
 		font-size: var(--text-3);
 		line-height: 1;
 		cursor: pointer;
-		padding: 0.125rem 0.5rem;
+		padding: var(--space-2) var(--space-8);
 	}
 </style>
