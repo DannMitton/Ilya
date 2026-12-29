@@ -152,8 +152,10 @@
 	import type { SongMetadata, WordStackData } from '$lib/types';
 	import { refreshToNewVersion, startUpdateChecks } from '$lib/update-check';
 	import { type ActiveVoice, NO_VOICE } from '$lib/voice/active-voice';
+	import FirstSheet from '$lib/components/Welcome/FirstSheet.svelte';
+	import { FirstSteps } from '$lib/components/Welcome/first-steps.svelte';
 	import CalibrationWizard from '$lib/voice/CalibrationWizard.svelte';
-	import { isSung, stableCore } from '$lib/voice/engine/sung';
+	import { isPersonal, isSung, stableCore } from '$lib/voice/engine/sung';
 	import { SYNTHETIC_VOWELS } from '$lib/voice/engine/synthesis';
 	import { VOWELS } from '$lib/voice/engine/types';
 	import { finishEarlyState } from '$lib/voice/finish-early';
@@ -980,6 +982,9 @@
 		goToTab('text', () => void tick().then(() => mainContentEl?.scrollTo({ top: 0, behavior })));
 	}
 
+	/** The trial (`voice/trial/short-path.ts`), off without its word in the address. */
+	const first = new FirstSteps({ songCount: () => opened?.pointer.songCount ?? 0, inStudio: () => destination === 'studio', goToTab, openInput: doors.input, openVoice: doors.trialVoice });
+
 	/** The heading in view, which the table of contents marks. */
 	let activeHeadingId = $state<string | null>(null);
 	/** LEARN and GUIDE load when they are opened. Each time one is ready, its headings are watched anew. */
@@ -1053,6 +1058,7 @@
 			// this browser keeps no storage: the defaults stand
 		}
 		shelf.revealUnread();
+		first.offer();
 		transcriber.join('boot');
 		void loadDictionary({ onStateChange: (state) => (loaderState = state) });
 
@@ -1084,8 +1090,9 @@
 />
 
 <div class="screen-only">
-	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} onhome={goHome} covered={phoneLayout && drawerRaised} controlsShown={phoneLayout ? undefined : !controlsHidden} ontogglecontrols={() => deskControls.toggle(localStorage)} />
-	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} />
+	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} homeLabel={first.label(language)} onhome={first.on ? first.show : goHome} onvoice={first.on ? first.voice : undefined} voiceQuiet={isPersonal(voice.formants)} covered={phoneLayout && drawerRaised} controlsShown={phoneLayout ? undefined : !controlsHidden} ontogglecontrols={() => deskControls.toggle(localStorage)} />
+	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} onbegun={first.offer} />
+	{#if first.open}<FirstSheet {language} {activeTab} onclose={first.close} ongo={first.go} />{/if}
 	<!-- A phone gets no filter: iOS does not know `.ilya` and would grey out every file of the singer's. -->
 	<input
 		type="file"

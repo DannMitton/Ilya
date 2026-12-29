@@ -57,6 +57,14 @@ export interface ReadinessHandlers {
 	onError(error: CaptureError): void;
 }
 
+/** How a readiness run is paced. Absent, the driver's own fixed times (`readiness.ts`). Only the trial (`trial/short-path.ts`) passes one. */
+export interface ReadinessPacing {
+	prepMs: number;
+	captureMs: number;
+	/** End at the first window that is heard above the room and accepted as fry, instead of at the end of `captureMs`. */
+	endAtFry: boolean;
+}
+
 export interface CaptureSession {
 	start(vowel: Vowel, handlers: CaptureHandlers): void;
 	/**
@@ -66,7 +74,7 @@ export interface CaptureSession {
 	 * Shares this session's microphone lifecycle, so a readiness run supersedes
 	 * any capture in flight exactly as a second start() would.
 	 */
-	startReadiness(handlers: ReadinessHandlers): void;
+	startReadiness(handlers: ReadinessHandlers, pacing?: ReadinessPacing): void;
 	/**
 	 * Fire-and-forget teardown (Kimi §2.5). The session stops the run: it aborts
 	 * in-flight buffering and timers, clears its buffers, and calls

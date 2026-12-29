@@ -31,7 +31,7 @@
 	import { hasSeenWelcome, markWelcomeSeen } from '$lib/welcome-seen';
 	import { LEAVE_MS, SHEET_LEAVE_MS } from './welcome-leave';
 
-	let { language, onlanguagechange }: { language: Language; onlanguagechange: (lang: Language) => void } = $props();
+	let { language, onlanguagechange, onbegun }: { language: Language; onlanguagechange: (lang: Language) => void; onbegun?: () => void } = $props();
 
 	const prefersReducedMotion = (): boolean => {
 		try {
@@ -124,6 +124,7 @@
 			// The app is inert until the sheet's effects clean up, so wait for that flush before moving focus.
 			await tick();
 			focusFirstControl();
+			onbegun?.();
 		};
 		if (prefersReducedMotion()) return done();
 		leaving = true;

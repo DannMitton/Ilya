@@ -25,6 +25,8 @@
 	import type { TakePart } from './take-line';
 	import { createTestFry } from './test-fry.svelte';
 	import { firstVowel } from './tour';
+	import { shortPathOn } from './trial/short-path';
+	import ShortPath from './trial/ShortPath.svelte';
 	import { createVisit } from './visit';
 	import { createVoices } from './voices.svelte';
 	import VoiceTypeFirst from './VoiceTypeFirst.svelte';
@@ -107,6 +109,10 @@
 	const voiceType = $derived(activeVoice?.voiceType);
 	const profile = $derived(voices.profile);
 
+	/** The trial of the shorter path (`trial/short-path.ts`): off without its word in the address. */
+	const shortPath = shortPathOn();
+	let pathListening = $state(false);
+
 	let startVowel = $state<Vowel>('i'); // where the capture screen opens
 	let phase = $state<WizardPhase>(hasAnyReadings(untrack(() => voices.profile)) ? 'summary' : 'welcome');
 
@@ -175,7 +181,7 @@
 		session: untrack(() => captureSession),
 		endTake: () => { if (phase === 'readiness') captureSession.cancel(); visitHooks?.endTake(); },
 		closeTicks: () => visitHooks?.closeTicks(),
-		wanted: () => takeoverVisible && ((phase === 'readiness' && fry.step !== 'before') || phase === 'capture')
+		wanted: () => takeoverVisible && (shortPath ? pathListening && phase !== 'summary' : (phase === 'readiness' && fry.step !== 'before') || phase === 'capture')
 	});
 	$effect(() => visit.sync());
 	$effect(() => () => visit.destroy());
@@ -281,9 +287,14 @@
 
 	<div class="wizard-body" id="calibration-wizard-body">
 	<!-- The switcher is in the VOICE pane at rest (`VoicePane.svelte`, by the seam). Here the voice's name is a plain label at the head of each screen; the summary's sheet carries it on its own line, so the label is not drawn there. -->
-	{#if activeVoice && phase !== 'summary'}<p class="wizard-voice-name">{activeVoice.name}</p>{/if}
+	{#if activeVoice && phase !== 'summary' && !shortPath}<p class="wizard-voice-name">{activeVoice.name}</p>{/if}
 
-	{#if activeVoice}
+	{#if shortPath && phase !== 'summary'}
+		<ShortPath session={captureSession} {language} {voiceType} {profile} {visit} bind:listening={pathListening}
+			onFryHeard={(r) => { if (!activeVoice) voices.create(voices.nextDefaultName); voices.recordReadiness(r); }}
+			onCaptured={commitReading} onTake={voices.recordTake} onSee={() => (phase = 'summary')}
+			onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />
+	{:else if activeVoice}
 		{#if phase === 'welcome'}
 			<div class="wizard-phase">
 				<h2 id="wizard-title">{T('calib.welcome.title')}</h2>

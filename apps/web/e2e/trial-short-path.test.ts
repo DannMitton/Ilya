@@ -1,0 +1,95 @@
+/**
+ * THE TRIAL (`src/lib/voice/trial/short-path.ts`): the first-steps sheet, VOICE in the bar, and the shorter vowel path, on the stub. The first test
+ * holds the promise that matters: without `?trial=vowels` nothing of it shows.
+ */
+import { test, expect, type Page } from '@playwright/test';
+
+async function open(page: Page, url: string, opts: { next?: string[]; room?: string; lang?: 'en' | 'fr' } = {}) {
+	await page.addInitScript(([next, room, lang]) => {
+		localStorage.setItem('ilya:language', lang);
+		const w = window as unknown as { __ilyaStubNext?: string[]; __ilyaStubReadiness?: string };
+		w.__ilyaStubNext = next;
+		if (room) w.__ilyaStubReadiness = room;
+	}, [opts.next ?? [], opts.room ?? '', opts.lang ?? 'en'] as const);
+	await page.goto(url);
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
+}
+const sheet = (page: Page) => page.getByRole('dialog', { name: /^(What you can do with Ilya|Ce que vous pouvez faire avec Ilya)$/ });
+const path = (page: Page) => page.locator('[data-trial-path]');
+const go = (page: Page) => page.locator('.path .go');
+
+test('without its word in the address, nothing of the trial shows, and Ilya’s name still opens TEXT', async ({ page }) => {
+	await open(page, '/?capture=stub');
+	await expect(sheet(page)).toHaveCount(0);
+	await expect(page.locator('.voice-pill')).toHaveCount(0);
+	await page.locator('.sigil').click();
+	await expect(sheet(page)).toHaveCount(0);
+	await expect(path(page)).toHaveCount(0);
+});
+
+for (const lang of ['en', 'fr'] as const) {
+	test(`the sheet opens once by itself, closes three ways, comes back by the name, and tints the open tab’s row (${lang})`, async ({ page }) => {
+		await open(page, '/?capture=stub&trial=vowels', { lang });
+		await expect(sheet(page)).toBeVisible();
+		await expect(sheet(page).locator('.row.here')).toHaveCount(1);
+		await page.keyboard.press('Escape');
+		await expect(sheet(page)).toHaveCount(0);
+		await expect(page.locator('.sigil')).toBeFocused();
+		await page.reload();
+		await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
+		await expect(sheet(page)).toHaveCount(0);
+		await page.locator('.sigil').click();
+		await sheet(page).getByRole('button', { name: /^(Close|Fermer)$/ }).click();
+		await expect(sheet(page)).toHaveCount(0);
+		await page.locator('.sigil').click();
+		await page.mouse.click(5, 400);
+		await expect(sheet(page)).toHaveCount(0);
+		await page.locator('.sigil').click();
+		await sheet(page).locator('.row.lavender').click();
+		await page.locator('.sigil').click();
+		await expect(sheet(page).locator('.row.here')).toHaveClass(/lavender/);
+		await sheet(page).getByRole('button', { name: /^(Your resonance profile|Votre profil de résonances)/ }).click();
+		await expect(path(page)).toHaveAttribute('data-trial-path', 'start');
+	});
+}
+
+test('no fry: the test says so, and offers no way past it', async ({ page }) => {
+	await open(page, '/?capture=stub&trial=vowels', { room: 'no-fry' });
+	await page.keyboard.press('Escape');
+	await page.locator('.voice-pill').click();
+	await go(page).click();
+	await expect(path(page)).toHaveAttribute('data-trial-path', 'no-fry', { timeout: 20_000 });
+	await expect(path(page).getByRole('button', { name: /continue/i })).toHaveCount(0);
+	await expect(go(page)).toHaveText('Try again');
+});
+
+test('the seven, from nothing: the voice is named, a missed vowel can wait, and the seventh leads to the chart', async ({ page }) => {
+	test.setTimeout(240_000);
+	await open(page, '/?capture=stub&trial=vowels', { next: ['provisional-low', 'provisional-low', ...Array(7).fill('captured')] });
+	await page.keyboard.press('Escape');
+	await page.locator('.voice-pill').click();
+	await go(page).click();
+	await expect(path(page)).toHaveAttribute('data-trial-path', 'vowels', { timeout: 20_000 });
+	const take = async () => {
+		await go(page).click();
+		await expect(page.locator('.steps li.lit')).toHaveCount(1);
+		await expect(page.locator('.path .go').last()).toBeEnabled({ timeout: 40_000 });
+	};
+	await take();
+	const wait = page.getByRole('button', { name: 'Come back to it later' });
+	await expect(wait).toHaveCount(0);
+	await take();
+	await wait.click();
+	await expect(page.locator('.vowel.selected')).toHaveText('e');
+	for (let n = 1; n <= 7; n++) {
+		await take();
+		await expect(page.locator('.path .count')).toHaveText(n < 7 ? `${n} of 7` : '7 of 10');
+	}
+	const voice = await page.evaluate(() => JSON.parse(localStorage.getItem('shane.profiles.v2')!).voices[0]);
+	expect(voice.name).toBe('Voice 1');
+	expect(Object.keys(voice.formants)).toHaveLength(7);
+	await expect(page.locator('.voice-pill')).toHaveClass(/quiet/);
+	await go(page).click();
+	await expect(path(page)).toHaveCount(0);
+	await expect(page.getByRole('img', { name: /^Chart of your vowel space/ })).toBeVisible();
+});

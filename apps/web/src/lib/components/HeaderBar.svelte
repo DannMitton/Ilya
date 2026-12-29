@@ -15,11 +15,17 @@
 		/** Whether CONTROLS stands beside the page. Undefined in the phone's layout, whose pull is at the foot. */
 		controlsShown?: boolean;
 		ontogglecontrols?: () => void;
+		/** What pressing *Ilya*'s name does, for a screen reader, where it is not `a11y.home`. The trial's first-steps sheet gives one. */
+		homeLabel?: string;
+		/** VOICE in the bar, left of the language (Dann 2026-12-28, 23:35 UTC, yes to its place). Given by the trial only (`voice/trial/short-path.ts`). */
+		onvoice?: () => void;
+		/** The seven vowels are recorded, so VOICE is as quiet as the language beside it. */
+		voiceQuiet?: boolean;
 		/* No Undo or Redo here: Dann ruled them out of this bar on 2026-09-10 ("I hate
 	   where they are placed"). They stand in the Loupe's header. */
 	}
 
-	let { language, activeTab, onlanguagechange, onhome, covered = false, controlsShown, ontogglecontrols }: Props = $props();
+	let { language, activeTab, onlanguagechange, onhome, covered = false, controlsShown, ontogglecontrols, homeLabel, onvoice, voiceQuiet = false }: Props = $props();
 
 	/* ONE control, and it names the language the singer is NOT in. Ruled by
 	   Dann 2026-08-20. The pattern is Canada.ca's, which he adopted for
@@ -64,7 +70,7 @@
 >
 	<h1 class="sr-only">{t('app.title', language)}</h1>
 	<!-- A button and not a link, as LEARN and GUIDE are in the desk's head: a link would offer to open Ilya in a second tab, where the same song can be overwritten. -->
-	<button type="button" class="sigil" aria-label={t('a11y.home', language)} onclick={onhome}>
+	<button type="button" class="sigil" aria-label={homeLabel ?? t('a11y.home', language)} onclick={onhome}>
 		<span class="sigil-bracket">[</span><span class="sigil-name">Ilya</span><span class="sigil-bracket">]</span>
 	</button>
 
@@ -79,6 +85,7 @@
 		</button>
 	{/if}
 
+	{#if onvoice}<button type="button" class="voice-pill" class:quiet={voiceQuiet} onclick={onvoice}>{t('group.scoreMarkup', language)}</button>{/if}
 	<button type="button" class="lang-pill" lang={other} onclick={switchLanguage}>{label}</button>
 </header>
 
@@ -206,6 +213,39 @@
 		   keeps its hairline. The five values live in app.css. */
 		background: var(--tab-jewel);
 		position: relative;
+	}
+
+	.voice-pill {
+		position: relative;
+		margin: 0 var(--space-8) 0 auto;
+		padding: var(--space-4) var(--space-12);
+		border: 1.5px solid var(--rose-ink);
+		border-radius: 999px;
+		background: var(--drawer-bg);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--rose-ink);
+		cursor: pointer;
+	}
+	.voice-pill.quiet {
+		border-color: transparent;
+		background: var(--tab-jewel);
+		font-weight: 500;
+		color: var(--ink-on-jewel);
+	}
+	.voice-pill::after {
+		content: '';
+		position: absolute;
+		inset: calc(50% - 22px) 0;
+	}
+	.voice-pill:focus-visible {
+		outline: 2px solid var(--ink-on-jewel);
+		outline-offset: 2px;
 	}
 
 	.controls-toggle {
