@@ -46,24 +46,58 @@ export function modernToken(token: string, ready: boolean): string {
 
 export const modernText = (text: string, ready: boolean): string => (MAY_BE_OLD.test(text) || /го/iu.test(text) || text.includes('-') ? pieces(text).map((p) => modernToken(p, ready)).join('') : text);
 
+const EDGES = /^([^\p{L}\p{N}]*)([\s\S]*?)([^\p{L}\p{N}]*)$/u;
+/** A word without the punctuation around it. */
+const core = (word: string): string => EDGES.exec(word)![2];
+const isWord = (piece: string): boolean => piece.trim() !== '';
+/** The largest table `carry` fills, in cells: 1,000 changed words against 1,000. Past it, only words in the same order from either end are paired. */
+const MAX_CELLS = 1_000_000;
+
+/** Which word of `a` each word of `e` is, or -1: the longest run of equal words in order, then any equal word that only moved. */
+function pair(a: readonly string[], e: readonly string[]): number[] {
+	const out = e.map(() => -1);
+	const room = Math.min(a.length, e.length);
+	let head = 0;
+	while (head < room && a[head] === e[head]) out[head] = head++;
+	let tail = 0;
+	while (tail < room - head && a[a.length - 1 - tail] === e[e.length - 1 - tail]) out[e.length - 1 - tail] = a.length - 1 - tail++;
+	const [n, m] = [a.length - tail - head, e.length - tail - head];
+	if (n > 0 && m > 0 && n * m <= MAX_CELLS) {
+		const width = m + 1;
+		const best = new Int32Array((n + 1) * width);
+		for (let i = n - 1; i >= 0; i--) for (let k = m - 1; k >= 0; k--) best[i * width + k] = a[head + i] === e[head + k] ? best[(i + 1) * width + k + 1] + 1 : Math.max(best[(i + 1) * width + k], best[i * width + k + 1]);
+		for (let i = 0, k = 0; i < n && k < m; ) {
+			if (a[head + i] === e[head + k]) out[head + k++] = head + i++;
+			else if (best[(i + 1) * width + k] >= best[i * width + k + 1]) i++;
+			else k++;
+		}
+	}
+	const used = new Set(out);
+	const left = new Map<string, number[]>();
+	a.forEach((word, i) => !used.has(i) && left.set(word, [...(left.get(word) ?? []), i]));
+	return out.map((at, k) => (at >= 0 ? at : (left.get(e[k])?.shift() ?? -1)));
+}
+
 /**
  * `edited` is `from` after a change. The same change, made to `to`, which says the same words in other letters: each word that was left alone
- * keeps the letters it has in `to`, and each new one stands as it was entered.
+ * keeps the letters it has in `to`, whatever punctuation it gained or lost, and each new one stands as it was entered.
  */
 export function carry(from: string, to: string, edited: string): string {
 	if (from === to) return edited;
-	const [a, b, e] = [pieces(from), pieces(to), pieces(edited)];
+	const [a, b, e] = [pieces(from).filter(isWord), pieces(to).filter(isWord), pieces(edited)];
 	if (a.length !== b.length) return edited; // never so while both say the same words
-	const room = Math.min(a.length, e.length);
-	let head = 0;
-	while (head < room && a[head] === e[head]) head++;
-	let tail = 0;
-	while (tail < room - head && a[a.length - 1 - tail] === e[e.length - 1 - tail]) tail++;
-	// Between them, a word that only moved keeps its letters too.
-	const moved = new Map<string, string[]>();
-	for (let i = head; i < a.length - tail; i++) if (a[i].trim() !== '') moved.set(a[i], [...(moved.get(a[i]) ?? []), b[i]]);
-	const middle = e.slice(head, e.length - tail).map((p) => moved.get(p)?.shift() ?? p);
-	return [...b.slice(0, head), ...middle, ...b.slice(b.length - tail)].join('');
+	const pairs = pair(a.map(core), e.filter(isWord).map(core));
+	let k = 0;
+	return e
+		.map((piece) => {
+			if (!isWord(piece)) return piece;
+			const at = pairs[k++];
+			if (at < 0) return piece;
+			if (piece === a[at]) return b[at];
+			const [, before, , after] = EDGES.exec(piece)!;
+			return before + core(b[at]) + after;
+		})
+		.join('');
 }
 
 /** Where an offset in `from` stands in `to`: the start or the end of a word stays one. */

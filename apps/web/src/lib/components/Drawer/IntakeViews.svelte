@@ -18,7 +18,7 @@
 	import { oneLineEnd } from '$lib/text/line-ends';
 	import { lyricsOnLeave } from '$lib/text/break-tidy';
 	import { fieldSpelling } from '$lib/text/field-spelling.svelte';
-	import { carry, offsetIn } from '$lib/text/modern-spelling';
+	import { carry, modernText, offsetIn } from '$lib/text/modern-spelling';
 	import { pointer } from './IntakeCamera.svelte';
 	import ViewPair from '../ViewPair.svelte';
 	/*
@@ -90,13 +90,16 @@
 	/* Poem library, build 1: the "Poem removed." line stands until she leaves the song. */
 	$effect.pre(() => poemOffer.visit(songId));
 
-	/* `source` is the text as the song stores it, and `text` is what the field shows of it: Lyrics in modern letters (Dann 2026-11-05).
+	/* `source` is the text as the song stores it, and `text` is what the field shows of it, in modern letters (Dann 2026-11-05).
 	   Everything drawn reads `text`, and everything sent up is `source`'s. */
 	const source = $derived(view === 'poem' ? poemText : lyricsText);
 	const lyricsShown = $derived(fieldSpelling.shown(songId, 'lyrics', lyricsText, !loading));
-	const text = $derived(view === 'poem' ? poemText : lyricsShown);
-	const cmp = $derived(comparePoem(lyricsShown, poemText));
-	const segments = $derived(view === 'poem' ? poemSegments(poemText, cmp) : lyricsSegments(lyricsShown, cmp));
+	const poemShown = $derived(fieldSpelling.shown(songId, 'poem', poemText, !loading));
+	const text = $derived(view === 'poem' ? poemShown : lyricsShown);
+	/* Poem's other spelling is offered only where its source has one. */
+	const hasOldSpelling = $derived(view === 'poem' && modernText(poemText, !loading) !== poemText);
+	const cmp = $derived(comparePoem(lyricsShown, poemShown));
+	const segments = $derived(view === 'poem' ? poemSegments(poemShown, cmp) : lyricsSegments(lyricsShown, cmp));
 	const omitted = $derived(view === 'poem' && cmp ? cmp.omitted : 0);
 	/* ROW 181 step 5: the words the join of Poem to a scan's Lyrics wrote (dotted underline, a tap shows what the print read), and its
 	   receipt with Revert. They stand while Lyrics still have the words the join left (`text/poem-join.svelte.ts`). */
@@ -255,12 +258,13 @@
 	}
 	/** What stays of a brought text. It is asked of the stored text, which is what the card above the field compares with. */
 	function keptOf(came: string): string {
-		const after = carry(text, source, came);
+		const after = fieldSpelling.stored(songId, view, source, came, !loading);
 		return carry(after, came, broughtText.arrive(songId, view, source, after));
 	}
 	function send(value: string, how: TextArrival): void {
-		if (view === 'poem') onpoemedit(value, how);
-		else oninput(fieldSpelling.edit(songId, view, source, value, !loading), how);
+		const next = fieldSpelling.edit(songId, view, source, value, !loading);
+		if (view === 'poem') onpoemedit(next, how);
+		else oninput(next, how);
 	}
 	/** The card puts back a text in the stored letters. */
 	const put = (stored: string): void => send(carry(source, text, stored), 'paste');
@@ -305,6 +309,9 @@
 	<p class="views-line"><IlyaName text={line} /></p>
 	{#if omitted > 0}
 		<p class="views-line">{t('intake.view.omittedLine', language)}</p>
+	{/if}
+	{#if hasOldSpelling}
+		<p class="views-line receipt"><button type="button" class="revert alone" onclick={() => fieldSpelling.switchPoem(songId)}>{t(fieldSpelling.isOriginal(songId) ? 'intake.view.modernSpelling' : 'intake.view.originalSpelling', language)}</button></p>
 	{/if}
 	{#if receipt}
 		<p class="views-line receipt">{receiptText} <button type="button" class="revert" onclick={() => poemJoin.revert()}>{t('loupe.restore', language)}</button></p>
@@ -474,6 +481,11 @@
 		text-decoration: underline;
 		cursor: pointer;
 		min-height: 24px;
+	}
+
+	/* A line of its own, so it begins where the lines above it begin. */
+	.receipt .revert.alone {
+		padding-left: 0;
 	}
 
 	@media (pointer: coarse) {

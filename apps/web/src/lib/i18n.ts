@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,566 keys.
+   This file holds 1,568 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -57,7 +57,7 @@
    insights.     250  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/primo-load.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     65  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/TakeoverFrame.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    install.        9  lib/components/InstallPrompt.svelte
-   intake.        70  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   intake.        72  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MelodyPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
@@ -932,6 +932,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.view.poemLine':      { en: 'Edits here change the published poem. The sung words come from your score; edit them in LYRICS.', fr: 'Les modifications faites ici changent le poème publié. Les paroles chantées viennent de votre partition; modifiez-les dans le champ PAROLES.' },
 	'intake.view.lyricsLine':    { en: 'The words as sung, as the score sets them. Coloured words differ from the poem: a repeat, a change, or an addition.', fr: 'Les paroles telles que chantées, comme la partition les place. Les mots en couleur diffèrent du poème\u00a0: une reprise, un changement ou un ajout.' },
 	// Row 210 (must-fix 3): Ilya compares POEM with LYRICS and cannot know what the composer chose. RATIFIED by Dann 2026-12-14 05:09 UTC.
+	// DRAFTS 2026-12-29, for Dann to rule in both languages: POEM's switch between modern spelling and its source's (ruled 2026-11-05).
+	'intake.view.originalSpelling': { en: 'Show original spelling', fr: 'Afficher l\u2019orthographe d\u2019origine' },
+	'intake.view.modernSpelling':   { en: 'Show modern spelling', fr: 'Afficher l\u2019orthographe moderne' },
 	'intake.view.omittedLine':   { en: 'Greyed words are in the poem but not in LYRICS.', fr: 'Les mots grisés figurent dans le poème, mais pas dans le champ PAROLES.' },
 	// Row 163 step 7: REPLACED, RATIFIED by Dann 2026-10-30 20:38 ("I ratify both"), one line in the same place. It shows under
 	// Poem while Poem is empty and Lyrics holds the score's words (`text/input-line.ts`).

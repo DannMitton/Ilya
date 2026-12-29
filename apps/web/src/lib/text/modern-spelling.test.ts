@@ -70,6 +70,24 @@ describe('an edit goes back to the stored text', () => {
 		expect(field.shown('s', 'lyrics', next, true)).toBe(edited);
 		expect(field.shown('s', 'lyrics', 'иной текстъ', true)).toBe('иной текст');
 	});
+	it('a word glued to its neighbour on the way, or typed again, is still the word it was', () => {
+		const field = new FieldSpelling();
+		let source = 'Онъ всѣ видитъ';
+		for (const text of ['ООн все видит', 'О, Он все видит', 'О, Он вс видит', 'О, Он все, видит']) source = field.edit('s', 'lyrics', source, text, true);
+		expect(source).toBe('О, Онъ всѣ, видитъ');
+		expect(field.edit('s', 'lyrics', source, 'О, Она все, видит', true)).toBe('О, Она всѣ, видитъ');
+	});
+	it('POEM goes to its source’s spelling and back, and an edit there is stored as it stands', () => {
+		const field = new FieldSpelling();
+		expect(field.shown('s', 'poem', stored, true)).toBe(show(stored));
+		field.switchPoem('s');
+		expect(field.shown('s', 'poem', stored, true)).toBe(stored);
+		expect(field.shown('s', 'lyrics', stored, true)).toBe(show(stored)); // LYRICS is always modern
+		expect(field.shown('t', 'poem', stored, true)).toBe(show(stored)); // and so is another song's POEM
+		expect(field.edit('s', 'poem', stored, stored + ' Іюнь', true)).toBe(stored + ' Іюнь');
+		field.switchPoem('s');
+		expect(field.shown('s', 'poem', stored + ' Іюнь', true)).toBe(show(stored) + ' Июнь');
+	});
 	it('«всѣ» stays все for the singer, though the field shows «все»', () => {
 		const line = 'Онъ всѣ видитъ';
 		expect(show(line)).toBe('Он все видит');

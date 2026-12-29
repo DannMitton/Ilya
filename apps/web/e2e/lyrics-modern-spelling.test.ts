@@ -49,3 +49,42 @@ test('a score in the old spelling: LYRICS is modern, an edit keeps the other wor
 	await page.waitForTimeout(3000);
 	expect(await stored(page)).toBe(kept);
 });
+
+test('a poem file in the old spelling: POEM is modern, and its own spelling is one tap away', async ({ page }) => {
+	const POEM = 'Гдѣ ты, звѣздочка?\nАхъ, гдѣ ты, ясная?\nИль покинула друга милаго?';
+	const MODERN = 'Где ты, звездочка?\nАх, где ты, ясная?\nИль покинула друга милого?';
+	await page.goto('/');
+	await waitForDictionary(page);
+	await page.locator('input[type="file"].hidden-input').setInputFiles({ name: 'poem.txt', mimeType: 'text/plain', buffer: Buffer.from(POEM) });
+	await page.locator('#intake-tab-poem').click();
+	await expect(field(page)).toHaveValue(MODERN, { timeout: 20_000 });
+	await page.getByRole('button', { name: 'Show original spelling' }).click();
+	await expect(field(page)).toHaveValue(POEM);
+	const back = page.getByRole('button', { name: 'Show modern spelling' });
+	await expect(back).toBeFocused();
+	await back.click();
+	await expect(field(page)).toHaveValue(MODERN);
+
+	// An edit in the modern spelling leaves the other words' own spelling beneath it.
+	await field(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(0, 0));
+	await field(page).pressSequentially('О, ', { delay: 40 });
+	await expect(field(page)).toHaveValue('О, ' + MODERN);
+	await page.waitForTimeout(3000);
+	await page.reload();
+	await waitForDictionary(page);
+	await page.locator('#intake-tab-poem').click();
+	await expect(field(page)).toHaveValue('О, ' + MODERN);
+	await page.getByRole('button', { name: 'Show original spelling' }).click();
+	await expect(field(page)).toHaveValue('О, ' + POEM);
+	await page.locator('#intake-tab-lyrics').click();
+	await expect(page.getByRole('button', { name: /spelling/ })).toHaveCount(0);
+});
+
+test('a modern poem offers no other spelling', async ({ page }) => {
+	await page.goto('/');
+	await waitForDictionary(page);
+	await page.locator('#intake-tab-poem').click();
+	await field(page).fill('Средь шумного бала, случайно');
+	await page.waitForTimeout(1000);
+	await expect(page.getByRole('button', { name: /spelling/ })).toHaveCount(0);
+});
