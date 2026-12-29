@@ -3,7 +3,7 @@
 	"origins": [
 		{
 			"origin": "http://localhost:5173",
-			"localStorage": [{ "name": "ilya:welcomeSeen", "value": "1" }]
+			"localStorage": [{ "name": "ilya:welcomeSeen", "value": "1" }, { "name": "ilya:firstPageSeen", "value": "1" }]
 		}
 	]
 }

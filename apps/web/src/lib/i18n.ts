@@ -24,13 +24,13 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,544 keys.
+   This file holds 1,551 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
    for a key that is live: search for its prefix.
 
-   a11y.           9  accessible names: lib/components/HeaderBar.svelte, lib/components/Drawer/Drawer.svelte, lib/score/Loupe.svelte, lib/score/CorrectionSurface.svelte, lib/components/Paper/Paper.svelte, lib/components/Paper/WordStack.svelte, lib/components/Drawer/InspectorPanel.svelte
+   a11y.           9  accessible names: lib/components/HeaderBar.svelte, lib/components/Welcome/FirstSheet.svelte, lib/components/Drawer/Drawer.svelte, lib/score/Loupe.svelte, lib/score/CorrectionSurface.svelte, lib/components/Paper/Paper.svelte, lib/components/Paper/WordStack.svelte, lib/components/Drawer/InspectorPanel.svelte
    aid.            3  lib/components/ReadingAid.svelte
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
@@ -57,6 +57,7 @@
    insights.     228  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     65  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/TakeoverFrame.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    install.        9  lib/components/InstallPrompt.svelte
+   first.          7  lib/components/Welcome/FirstSheet.svelte
    intake.        70  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MelodyPane.svelte, lib/tempo/TempoReceipt.svelte
@@ -278,7 +279,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'a11y.tocToggle':              { en: 'Expand or collapse',           fr: 'Développer ou réduire' },
 	'a11y.tabs':                   { en: 'Navigation',                   fr: 'Navigation' },
 	// RULED by Dann 2026-12-28 06:32 UTC, EN and FR: what a screen reader says for Ilya's name in the header, which opens TEXT at the top of the page.
-	'a11y.home':                   { en: 'Ilya: go to the top of TEXT', fr: 'Ilya\u00a0: aller en haut de TEXTE' },
+	'a11y.home':                   { en: 'Ilya: what you can do', fr: 'Ilya\u00a0: ce que vous pouvez faire' },
 	'a11y.paper':                  { en: 'the page',                         fr: 'la page' },
 	// Lane 172 (screen-reader pass; ruled by Dann 2026-12-20 18:31 UTC): what a screen reader says for the clitic arrow on a word, and the name of the Loupe's two-mode pill.
 	'a11y.proclitic':              { en: 'this clitic is attached to the next word', fr: 'ce clitique est lié au mot suivant' },
@@ -2977,6 +2978,14 @@ const strings: Record<string, Record<Language, string>> = {
 	'welcome.credit': { en: 'Made by <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, voice teacher and researcher, on the method in Craig Grayson\u2019s <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012) and his own <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).', fr: 'Créé par <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, professeur de chant et chercheur, d’après la méthode de Craig Grayson, <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012), et ses propres recherches doctorales, <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).' },
 	'welcome.madeIn': { en: 'Made with love in Canada, in English and French.', fr: 'Fait avec cœur au Canada, en anglais et en français.' },
 	'welcome.licenceShort': { en: 'Free and open source under the <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License, version 3</a>.', fr: 'Gratuit et à code ouvert selon les termes de la <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">licence publique générale GNU Affero, version\u00a03</a>.' },
+	// THE FIRST PAGE (`components/Welcome/FirstSheet.svelte`). RULED by Dann 2026-12-29, 03:57 to 04:24 UTC, EN and FR. `[…]` never breaks across lines.
+	'first.text': { en: 'Text', fr: 'Texte' },
+	'first.text.line': { en: 'Automatic transcription of your Russian text into [familiar word stacks.]', fr: '[Transcription automatique] [de votre texte russe,] [mot à mot,] [en colonnes familières.]' },
+	'first.score': { en: 'Score', fr: 'Partition' },
+	'first.score.line': { en: 'Your [pitch/vowel] combinations explored and explained.', fr: 'Vos combinaisons [hauteur-voyelle], explorées et expliquées.' },
+	'first.voice': { en: 'Voice', fr: 'Voix' },
+	'first.voice.line': { en: 'Build your resonance profile to see how well your song fits.', fr: 'Construisez votre profil de résonances pour voir à quel point votre pièce vous convient.' },
+	'first.close': { en: 'Close', fr: 'Fermer' },
 	// THE REPORT LINK (feedback channels, 2026-12-09; `lib/report.ts`, `components/ReportLink.svelte`). A word's card and
 	// each INSIGHTS observation open the singer's own mail app with a filled-in email. Wording ratified by Dann 2026-12-09 18:30 UTC.
 	'report.link': { en: 'Report', fr: 'Signaler' },
