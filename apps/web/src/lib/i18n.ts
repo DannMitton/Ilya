@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,606 keys.
+   This file holds 1,611 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -36,7 +36,7 @@
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
    binder.        16  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RepertoirePanel.svelte
    calib.        115  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
-   capture.       67  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
+   capture.       71  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    chorus.         5  lib/components/Drawer/ChorusNote.svelte, routes/+page.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
    collide.        9  routes/+page.svelte
@@ -82,7 +82,7 @@
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
    select.         5  lib/components/Drawer/SearchableSelect.svelte
-   sheet.         19  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
+   sheet.         20  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
    shiftLyrics.    5  lib/score/CorrectionSurface.svelte
    song.           4  lib/omr/scan.ts, lib/library/notices.ts, routes/+page.svelte
    songs.         15  routes/+page.svelte, lib/components/Drawer/SongList.svelte, lib/components/Drawer/bandState.ts
@@ -1392,7 +1392,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'opening.turnHow': { en: 'Let your voice sink until it creaks.', fr: 'Laissez descendre votre voix jusqu’au grésillement.' },
 	'opening.turnKept': { en: 'Ilya measures the fry, then erases the sound on your device.', fr: 'Ilya mesure la friture, puis efface le son sur votre appareil.' },
 	'opening.seven': { en: 'Seven vowels', fr: 'Sept voyelles' }, // after an accepted fry, in place of `calib.readiness.complete`
-	'opening.sevenHow': { en: 'Record them in one sitting, about 15 seconds each.', fr: 'Captez-les en une seule séance, environ 15 secondes chacune.' },
+	'opening.sevenHow': { en: 'Record them in one sitting, about 20 seconds each.', fr: 'Captez-les en une seule séance, environ 20 secondes chacune.' }, // Ruled 2026-12-29 18:08 UTC with 15; the take Dann ratified after it is 20 seconds, so the number is 20: NOT RULED yet.
 	'opening.aria.listen': { en: 'Listen to the example', fr: 'Écouter l’exemple' },
 	'opening.aria.stop': { en: 'Stop the example', fr: 'Arrêter l’exemple' },
 	'opening.aria.start': { en: 'Start your vocal fry', fr: 'Commencer votre friture vocale' },
@@ -2920,6 +2920,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'sheet.col.fr2': { en: 'Hz and note', fr: 'Hz et note' },
 	// N.203 sheet-english r2 / sheet-french r1, RATIFIED by Dann 2026-11-16 (01:13 English, 01:20 French), line 26b.
 	'sheet.legend.sung': { en: 'A vowel you recorded, measured in vocal fry.', fr: 'Une voyelle que vous avez captée, mesurée en friture vocale.' },
+	'sheet.legend.uncertain': { en: 'A ring marks an uncertain vowel: its samples didn’t match. Re-take it anytime.', fr: 'Un anneau marque une voyelle incertaine\u00a0: ses échantillons ne concordaient pas. Reprenez-la à tout moment.' },
 	'sheet.legend.placeholder': { en: 'A research-based value for your chosen voice type. Your own profile replaces these once you’ve recorded all seven core vowels.', fr: 'Une valeur fondée sur la recherche pour le type de voix choisi. Votre propre profil la remplace une fois vos sept voyelles de base captées.' }, // RULED by Dann 2026-12-28, 06:56 UTC.
 	'sheet.legend.synthetic': { en: 'A synthetic value, until you record this vowel.', fr: 'Une valeur de synthèse, jusqu’à ce que vous captiez cette voyelle.' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:27; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
@@ -2952,6 +2953,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.part.sing': { en: 'Sing', fr: 'Chant' },
 	'capture.part.shape': { en: 'Shape', fr: 'Forme' },
 	'capture.part.fry': { en: 'Fry', fr: 'Friture' },
+	/* RULED by Dann, English and French, 2026-12-26 07:12 UTC. The breath is timed to it (`voice/count-in.ts`). */
+	'capture.cue.rest': { en: 'Stop. Breathe, and maintain the shape of your vocal tract for that vowel.', fr: 'Arrêtez. Respirez, et maintenez la forme de votre conduit vocal pour cette voyelle.' },
 	'capture.cue.breathe': { en: 'Breathe.', fr: 'Respirez.' },
 	// N.203 counted forms and consent captions (sheet-english r2 and sheet-french r1, RATIFIED by Dann 2026-11-16 01:35; lines 22 and 23). Numbers in words,
 	// two to nine (the sheets' rule "words (one to nine)", one being "the last one"); {vowels} is a bracketed list in `VOWELS` order, `capture.list.and` its word.
@@ -2971,7 +2974,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.number.9': { en: 'nine', fr: 'neuf' },
 	// N.203 sheet line 17, RATIFIED (2026-11-16 01:13 English, 01:20 French): the first-time explanation, with {v} the bracketed symbol.
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:23; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
-	'capture.firstTime': { en: 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures the fry to find your resonances.', fr: '«\u00a0Commencer\u00a0» vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, dans le grave ou le médium, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors\u00a0: cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya mesure la friture pour trouver vos résonances.' }, // 2026-12-28, follows the ruling of 06:57 UTC; not shown to Dann by itself. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
+	'capture.firstTime': { en: 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya compares two fry samples to find your resonances.', fr: '«\u00a0Commencer\u00a0» vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, dans le grave ou le médium, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors\u00a0: cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya compare deux échantillons de friture pour trouver vos résonances.' }, // 2026-12-28, follows the ruling of 06:57 UTC; not shown to Dann by itself. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
 	// N.203 sheet line 24, RATIFIED by Dann 2026-11-16 01:13 and 01:20.
 	'capture.seeSpace': { en: 'See your vowel space', fr: 'Voir votre espace vocalique' },
 	'capture.stop': { en: 'Stop', fr: 'Arrêter' },
@@ -2997,6 +3000,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.stuck.last': { en: '{v} isn’t reading clearly today. Ilya builds your profile from all seven core vowels in one set. Try it again now, or come back another day and start a fresh set.', fr: '{v} ne se lit pas nettement aujourd’hui. Ilya établit votre profil à partir des sept voyelles de base captées en une seule série. Réessayez-la maintenant ou revenez un autre jour pour commencer une nouvelle série.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'capture.stuck.tryAgain': { en: 'Try again', fr: 'Réessayer' },
 	'capture.stuck.anotherDay': { en: 'Another day', fr: 'Un autre jour' },
+	/* The circle-back (`voice/VowelCapture.svelte`). RULED by Dann, English and French, 2026-12-26: `thirdFry` 07:25 UTC, and `stillApart`, `capture.button.uncertain`, `sheet.legend.uncertain`, and the last sentence of `capture.firstTime` 08:01 UTC. */
+	'capture.thirdFry': { en: 'Your two samples of {v} don’t match, and a third will help Ilya choose between them. Please record {v} once more.', fr: 'Vos deux échantillons de {v} ne concordent pas\u00a0: un troisième aidera Ilya à trancher. Veuillez capter {v} une fois de plus.' },
+	'capture.stillApart': { en: 'Your three samples of {v} still don’t match, so Ilya averages the two closest and marks {v} as uncertain. Re-take it anytime.', fr: 'Vos trois échantillons de {v} ne concordent toujours pas\u00a0: Ilya fait la moyenne des deux plus proches et marque {v} comme incertaine. Reprenez-la à tout moment.' },
 	'capture.skipped.one': { en: 'One more: {v}, which you skipped earlier. Try it now.', fr: 'Encore une\u00a0: {v}, que vous avez passée plus tôt. Essayez-la maintenant.' },
 	'capture.skipped.many': { en: '{vowels}, which you skipped earlier. Try them now.', fr: '{vowels}, que vous avez passées plus tôt. Essayez-les maintenant.' },
 	'capture.leave.body': { en: 'Ilya saves your profile once all seven core vowels are recorded. You have {n} to go. If you leave now, you begin a fresh set next time.', fr: 'Ilya enregistre votre profil une fois les sept voyelles de base captées. Il vous en reste {n}. Si vous quittez maintenant, vous repartirez d’une nouvelle série la prochaine fois.' },
@@ -3008,6 +3014,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.hint.finished': { en: 'Tap any vowel to focus on it. Re-take records it again.', fr: 'Appuyez sur une voyelle pour l’afficher. «\u00a0Reprendre\u00a0» la capte de nouveau.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'capture.hint.confirmClear': { en: 'Tap Clear all to clear every reading for this voice.', fr: 'Appuyez sur «\u00a0Tout effacer\u00a0» pour effacer toutes les lectures de cette voix.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'capture.button.sung': { en: 'recorded', fr: 'captée' },
+	'capture.button.uncertain': { en: 'uncertain', fr: 'incertaine' },
 	'capture.button.placed': { en: 'synthetic value', fr: 'valeur de synthèse' },
 	'capture.button.notYet': { en: 'not yet recorded', fr: 'pas encore captée' },
 	'capture.button.selected': { en: 'selected', fr: 'sélectionnée' },

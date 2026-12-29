@@ -12,7 +12,7 @@ import { extractFormants } from './extract';
 import { closedPhaseF1 } from './closed-phase';
 import { measurePicker } from '../measure-switch';
 import { readingTake } from '../takes';
-import { crossCheck, extractPath, ladder, L15, L9, scoreCeilings, PATH_DEFAULTS, type CeilingTracks } from './path-extract';
+import { crossCheck, extractPath, ladder, L15, L9, pathFinish, scoreCeilings, PATH_DEFAULTS, type CeilingTracks } from './path-extract';
 import type { ExtractTrace } from './extraction';
 import type { Vowel } from './types';
 
@@ -38,6 +38,19 @@ describe('the ladder', () => {
 		expect(Math.round(L9[0])).toBe(4503);
 		expect(Math.round(L9[8])).toBe(6718);
 		expect(ladder(100, 0.1, 1).map((v) => Math.round(v * 1000) / 1000)).toEqual([90.484, 100, 110.517]);
+	});
+});
+
+describe('a sharp fR1 (Dann’s published [o], Mitton 2020: its pole is 19 Hz wide in the closed phase, and every take of it was refused)', () => {
+	const line = (f: number) => Array.from({ length: 100 }, (_, i) => ({ t: i * 0.00625, f: f + ((i * 7) % 5) - 2, b: 60 }));
+	const tracks: CeilingTracks[] = [{ ceiling: 4500, frames: 100, t0: 0, t1: 99 * 0.00625, tracks: [line(489), line(845), line(2260)] }];
+	const read = (narrow: { f: number; bw: number }[], peaks = [490, 837]) =>
+		pathFinish(tracks, { closedPhase: null, poles: [{ f: 842, bw: 59 }], narrow, peaks: peaks.map((f) => ({ f, prom: 20 })) }).path?.case;
+	it('stands when the narrow pole and an envelope peak are both where the path reads fR1', () => expect(read([{ f: 490, bw: 19 }])).toBe('a'));
+	it('is refused as before without that pole, without that peak, or with the pole elsewhere', () => {
+		expect(read([])).toBe('b');
+		expect(read([{ f: 490, bw: 19 }], [600, 837])).toBe('b');
+		expect(read([{ f: 560, bw: 19 }])).toBe('b');
 	});
 });
 

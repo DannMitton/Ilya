@@ -291,8 +291,8 @@ test.describe('a take is never orphaned by a remount (fix 1 of the review of 38e
 		await expect(sentence(page)).toBeVisible();
 		await door(page, /^carry on recording$/i).click(); // a request from rest: the capture screen remounts
 		await expect(page.locator('.capture')).toBeVisible();
-		await page.locator('.main').click(); // Start: the count-in runs
-		await expect(page.locator('.main')).toBeDisabled();
+		await page.locator('.stage .circle').click(); // Start: the count-in runs
+		await expect(page.locator('[data-circle]')).toHaveAttribute('data-circle', 'breathe');
 		await page.waitForTimeout(800);
 		await page.locator('.takeover-back').click(); // Back mid-take
 		await expect(sentence(page)).toBeVisible();

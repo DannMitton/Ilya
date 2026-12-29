@@ -81,6 +81,13 @@ export interface CalibratedFormant {
 	 * every reading taken by the wheel. A record of how the reading was taken, never a judgement of it.
 	 */
 	visibility?: 'hidden' | 'zone';
+	/**
+	 * How many frys this reading is the average of (`combine.ts`). Optional and additive, like `uncertain`: absent on a reading from before a take held two
+	 * frys, which rests on one. Such a reading stays as it is; a new take of the vowel replaces it.
+	 */
+	samples?: number;
+	/** The vowel's frys stood apart and no third has settled them (`combine.ts`). The reading is used like any other; the chart marks it. A new take clears it. */
+	uncertain?: true;
 	source:
 		| 'measured-user'
 		| 'derived-retracted-i'

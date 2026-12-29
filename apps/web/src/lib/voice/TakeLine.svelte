@@ -1,5 +1,5 @@
 <!--
-	THE TAKE LINE. One line for a whole take, in named parts, in proportion: Breathe, Sing, Shape, Fry for a vowel (2, 4, 2, 4).
+	THE TAKE LINE. One line for a whole take, in named parts, in proportion: Breathe, Sing, Shape, Fry, Breathe, Fry for a vowel (`take-line.ts`).
 	Ruled by Dann 2026-11-15 18:54 and 2026-11-16 00:42. It is the shared progress line
 	(`components/ProgressLine.svelte`) in rose, with every label whole. The ritual drives
 	it here; the test fry drives it from its own clock with three parts (Quiet, Breathe, Fry).

@@ -43,5 +43,8 @@ it('a dashed border means "verify this", and nothing else is dashed', () => {
 		'lib/components/Paper/WordStack.svelte',
 		'lib/insights/PitchSeconds.svelte',
 		'lib/insights/SingerBlock.svelte',
+		// The three vowels a singer may leave to Ilya, dashed until recorded: Dann 2026-12-29 03:05 UTC, "an elegant way to indicate the unnecessary subset".
+		'lib/voice/circle/CircleStage.svelte',
+		'lib/voice/circle/RemainingVowels.svelte',
 	]);
 });
