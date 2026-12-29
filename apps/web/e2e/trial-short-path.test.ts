@@ -48,13 +48,29 @@ for (const lang of ['en', 'fr'] as const) {
 		await sheet(page).getByRole('button', { name: /^(Score|Partition)/ }).click();
 		await expect(page.locator('.header-bar.tab-markup')).toBeVisible();
 		await expect(page.locator('textarea.text-input')).toBeInViewport();
+		const ask = page.getByRole('button', { name: /^(Choose your score|Choisir votre partition)$/ });
+		await expect(ask).toBeFocused();
+		await expect(ask).toHaveCSS('outline-style', 'solid');
+		const picker = page.waitForEvent('filechooser');
+		await ask.click();
+		await picker;
 		await page.locator('.sigil').click();
 		await sheet(page).getByRole('button', { name: /^Texte?/ }).click();
 		await expect(page.locator('.header-bar.tab-text')).toBeVisible();
 		await expect(page.locator('textarea.text-input')).toBeInViewport();
+		await expect(ask).toHaveCount(0); // Text asks for the text
+		await expect(page.locator('#intake-tab-poem')).toHaveAttribute('aria-selected', 'true');
+		const field = page.locator('textarea.text-input');
+		await expect(field).toBeFocused();
+		await expect(field).toHaveCSS('outline-width', '3px');
+		await page.keyboard.type('мой');
+		await expect(field).not.toHaveCSS('outline-width', '3px'); // the singer has acted
+		await field.fill('');
 		await page.locator('.sigil').click();
 		await sheet(page).getByRole('button', { name: /^(Voice|Voix)/ }).click();
 		await expect(path(page)).toHaveAttribute('data-trial-path', 'start');
+		await expect(go(page)).toBeFocused();
+		await expect(go(page)).toHaveCSS('outline-width', '3px');
 	});
 }
 

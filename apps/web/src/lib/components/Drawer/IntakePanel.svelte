@@ -12,6 +12,7 @@
 	import TempoReceipt from '$lib/tempo/TempoReceipt.svelte';
 	import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	import { POEM_ACCEPT } from '$lib/score/ingestion/poem-file';
+	import ScoreAsk from '$lib/voice/trial/ScoreAsk.svelte';
 	import KeyReceipt from '$lib/melody/KeyReceipt.svelte';
 	import type { TranspositionRulerState } from '$lib/melody/transposition-ruler-state.svelte';
 	/*
@@ -164,6 +165,8 @@
 	let views = $state<ReturnType<typeof IntakeViews> | undefined>(undefined);
 	let fileInputEl = $state<HTMLInputElement | undefined>(undefined);
 
+	const asksForScore = $derived(inputViews.wantsScore && !score); // the trial's first page
+
 	function chooseFile(): void {
 		fileInputEl?.click();
 	}
@@ -285,6 +288,7 @@
 			{onpoemedit}
 			{onflush}
 			scoreWords={poemDerived}
+			ask={asksForScore ? scoreAsk : undefined}
 		>
 			{#snippet corner()}
 				{#if pointer.coarse}
@@ -292,6 +296,7 @@
 				{/if}
 			{/snippet}
 		</IntakeViews>
+		{#snippet scoreAsk()}<ScoreAsk {language} onchoose={chooseFile} />{/snippet}
 
 		<!-- The hint is the field's caption, under the textarea and above the receipts (Dann 2026-09-09): it says what a file
 		     dropped on the field will do, so it reads where the field is. -->
@@ -325,7 +330,7 @@
 		     reader cannot drop a file, so nothing could add the score. The caption's sentence is still true with a
 		     poem in, and its link is the one way in that needs no mouse. The drop hint now reads only beside a
 		     score, where Replace is the keyboard's way. -->
-		{#if !score}
+		{#if !score && !asksForScore}
 			{@const caption = t('intake.caption', language)}
 			{@const link = t('intake.captionLink', language)}
 			{@const at = caption.indexOf(link)}

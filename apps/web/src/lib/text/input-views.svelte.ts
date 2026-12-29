@@ -45,6 +45,9 @@ class InputViews {
 	 * per song for the session and not stored"). Lyrics until the singer chooses.
 	 */
 	witnessChoice = $state<Record<string, InputView>>({});
+	/** The trial's first page was asked for Score (`voice/trial/short-path.ts`): Input asks for the score before anything else, until the singer does something else. */
+	wantsScore = $state(false);
+	#before: InputView = 'poem';
 	#memory = new Map<string, InputView>();
 	#song = '';
 
@@ -56,6 +59,7 @@ class InputViews {
 	open(songId: string, lyrics: string, poem: string): void {
 		if (songId === this.#song) return;
 		this.#song = songId;
+		this.wantsScore = false;
 		this.view = this.#memory.get(songId) ?? initialView(lyrics, poem);
 		this.landed = null;
 	}
@@ -63,6 +67,7 @@ class InputViews {
 	/** The singer chose a view. Remembered for this song, for this session. */
 	show(view: InputView, keepLanding = false): void {
 		this.view = view;
+		this.wantsScore = false;
 		this.#memory.set(this.#song, view);
 		if (!keepLanding) this.landed = null;
 	}
@@ -79,6 +84,15 @@ class InputViews {
 	/** The singer edited a text: the line goes back to saying what the view is. */
 	edited(): void {
 		this.landed = null;
+		this.wantsScore = false;
+	}
+
+	/** Score, on the trial's first page: LYRICS shows, where the score's words will go, and the line above it asks for the score. Text takes it back. */
+	askForScore(ask: boolean): void {
+		if (ask === this.wantsScore) return;
+		if (ask) this.#before = this.view;
+		this.view = ask ? 'lyrics' : this.#before;
+		this.wantsScore = ask;
 	}
 
 	/**

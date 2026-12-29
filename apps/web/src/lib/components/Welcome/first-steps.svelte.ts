@@ -3,6 +3,8 @@
  * address, `on` is false, the sheet never opens, and the bar keeps its released behaviour.
  */
 import type { TabId } from '$lib/destinations';
+import { inputViews } from '$lib/text/input-views.svelte';
+import { ringNext } from '$lib/voice/trial/first-ring';
 import { shortPathOn } from '$lib/voice/trial/short-path';
 import { hasSeenWelcome } from '$lib/welcome-seen';
 
@@ -42,8 +44,15 @@ export class FirstSteps {
 	};
 	voice = (): void => (this.#page.inStudio() ? this.#page.openVoice() : this.#page.goToTab('text', this.#page.openVoice));
 	go = (place: FirstPlace): void => {
+		ringNext(place);
 		if (place === 'voice') this.voice();
-		else this.#page.goToTab(place === 'score' ? 'markup' : 'text', this.#page.openInput); // INPUT takes both; the page beside it is the one the singer came for
+		else {
+			// INPUT takes both. It asks for the one the singer chose, beside the page they came for.
+			this.#page.goToTab(place === 'score' ? 'markup' : 'text', () => {
+				inputViews.askForScore(place === 'score');
+				this.#page.openInput();
+			});
+		}
 	};
 	label = (language: 'en' | 'fr'): string | undefined => (this.on ? sheetName(language) : undefined);
 }

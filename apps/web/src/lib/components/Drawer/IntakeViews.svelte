@@ -76,9 +76,11 @@
 		corner?: Snippet;
 		/** The field is showing the score's derived words, not text of the singer's: leaving it changes nothing (step 9). */
 		scoreWords?: boolean;
+		/** What stands in place of the view's line, where Input asks for something first. */
+		ask?: Snippet;
 	}
 
-	let { language, songId, lyricsText, poemText, disabled = false, loading = false, oninput, onpoemedit, onflush, corner, scoreWords = false }: Props = $props();
+	let { language, songId, lyricsText, poemText, disabled = false, loading = false, oninput, onpoemedit, onflush, corner, scoreWords = false, ask }: Props = $props();
 
 	const VIEWS: InputView[] = ['poem', 'lyrics'];
 	const view = $derived(inputViews.view);
@@ -289,7 +291,7 @@
 </div>
 
 <div class="views-lines" aria-live="polite">
-	<p class="views-line"><IlyaName text={line} /></p>
+	{#if ask}{@render ask()}{:else}<p class="views-line"><IlyaName text={line} /></p>{/if}
 	{#if omitted > 0}
 		<p class="views-line">{t('intake.view.omittedLine', language)}</p>
 	{/if}

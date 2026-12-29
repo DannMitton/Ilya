@@ -1,7 +1,7 @@
 <!--
 	THE FIRST-STEPS SHEET, A TRIAL (`voice/trial/short-path.ts`; on only with `?trial=vowels`): the three ways into *Ilya*, on a floating sheet over an
 	untouched page. Dann, 2026-12-29 UTC: three elements, Text, Score, and Voice (03:46); one size for the three headings (03:49); nothing else to press but
-	Close, and no link to the GUIDE (03:53); the lines, in English and French (03:57 to 04:06). *Ilya*'s name in the bar brings it back (2026-12-28, 23:43).
+	Close, and no link to the GUIDE (03:53); the lines, in English and French (03:57 to 04:24). *Ilya*'s name in the bar brings it back (2026-12-28, 23:43).
 	The whole column, or the whole row on a phone, is the button.
 -->
 <script lang="ts">
@@ -17,16 +17,16 @@
 	}
 	let { language, onclose, ongo }: Props = $props();
 
-	/* RULED by Dann 2026-12-29, 03:57 to 04:06 UTC. `[…]` never breaks across lines. */
+	/* RULED by Dann 2026-12-29, 03:57 to 04:24 UTC. `[…]` never breaks across lines. */
 	const WORDS = {
 		en: {
-			text: ['Text', 'Automatic [Castel-style] transcription of your Russian text.'],
+			text: ['Text', 'Automatic transcription of your Russian text into [familiar word stacks.]'],
 			score: ['Score', 'Your [pitch/vowel] combinations explored and explained.'],
 			voice: ['Voice', 'Build your resonance profile to see how well your song fits.'],
 			close: 'Close'
 		},
 		fr: {
-			text: ['Texte', '[Transcription automatique] de votre texte russe, [à la manière de Castel.]'],
+			text: ['Texte', '[Transcription automatique] [de votre texte russe,] [mot à mot,] [en colonnes familières.]'],
 			score: ['Partition', 'Vos combinaisons [hauteur-voyelle], explorées et expliquées.'],
 			voice: ['Voix', 'Construisez votre profil de résonances pour voir à quel point votre pièce vous convient.'],
 			close: 'Fermer'
