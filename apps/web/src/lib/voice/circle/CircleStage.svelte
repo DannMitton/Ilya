@@ -17,7 +17,7 @@
 	import { t, tv, type Language } from '$lib/i18n';
 	import type { CaptureRitual, RitualCue } from '../capture-ritual.svelte';
 	import type { CalibratedFormant, Vowel } from '../engine/types';
-	import { CORE_VOWELS, isSung } from '../engine/sung';
+	import { CORE_VOWELS, isPersonal, isSung } from '../engine/sung';
 	import { TAKE_SECONDS } from '../count-in';
 	import { TOUR_HARDEST, TOUR_ORDER } from '../tour';
 	import { vowelList } from '../finish-early';
@@ -362,6 +362,7 @@
 			</button>
 		{/each}
 	</div>
+	{#if isPersonal(profile) && !plenty && phase === 'idle' && !opened}<button type="button" class="hear" onclick={unfold}>{t('capture.seeSpace', language)}</button>{/if}
 </div>
 
 <style>

@@ -73,13 +73,13 @@ test.describe('the breathing circle', () => {
 
 	test('seven are plenty: an eighth can still be recorded, and the circle becomes the chart, with the way to record the rest under it', async ({ page }) => {
 		await open(page, SEVEN, Array(2).fill('captured'));
-		await expect(words(page)).toContainText('That’s plenty.');
-		await expect(words(page)).toContainText('remaining three');
+		await expect(words(page)).toHaveText('Ready for [ɨ].'); // the door said "Carry on recording"
 		await vowel(page, 'ɪ').click();
 		await expect(words(page)).toHaveText('Ready for [ɪ].');
 		await circle(page).click();
 		await phase(page, 'landing', 40_000);
 		await phase(page, 'idle');
+		await expect(words(page)).toContainText('That’s plenty.');
 		await expect(words(page)).toContainText('remaining two');
 		await expect(circle(page)).toHaveAccessibleName('See your vowel space');
 		await circle(page).click();
@@ -95,7 +95,10 @@ test.describe('the breathing circle', () => {
 
 	test('under reduced motion the chart is there at once', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await open(page, SEVEN);
+		await open(page, SEVEN, Array(2).fill('captured'));
+		await circle(page).click();
+		await phase(page, 'landing', 40_000);
+		await phase(page, 'idle');
 		await circle(page).click();
 		await expect(page.locator('.vowel-sheet [data-zone]')).toHaveCount(10);
 		await expect(page.locator('.vowel-sheet.arriving')).toHaveCount(0);

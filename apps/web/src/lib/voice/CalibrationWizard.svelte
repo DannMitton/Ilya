@@ -112,7 +112,7 @@
 	const profile = $derived(voices.profile);
 
 	let startVowel = $state<Vowel>('i'); // where the capture screen opens
-	let chosen = $state(false); // the singer chose that vowel under the chart
+	let chosen = $state(false); // the singer asked to record it, by a door or under the chart, so the circle waits on it
 	let arrival = $state.raw<Arrival | null>(null); // the recording circle, on its way to becoming the summary's chart
 	let phase = $state<WizardPhase>(hasAnyReadings(untrack(() => voices.profile)) ? 'summary' : 'welcome');
 
@@ -131,6 +131,7 @@
 			const to = landingFor(req.phase, hasAnyReadings(profile));
 			if (to === 'capture') { startVowel = firstVowel(profile); captureKey += 1; }
 			resetFlow(to);
+			chosen = true;
 		});
 	});
 
@@ -239,7 +240,7 @@
 		confirmingReset = false; // a Start over left half-answered must not wait for the singer's return
 		const to = landingFor('record', hasAnyReadings(profile)); // the seam's rule, once
 		if (to === 'capture') startVowel = firstVowel(profile);
-		chosen = false;
+		chosen = true;
 		phase = to;
 	}
 
