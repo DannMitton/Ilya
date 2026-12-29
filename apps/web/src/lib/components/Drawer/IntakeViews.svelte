@@ -311,7 +311,7 @@
 		<p class="views-line">{t('intake.view.omittedLine', language)}</p>
 	{/if}
 	{#if hasOldSpelling}
-		<p class="views-line receipt"><button type="button" class="revert alone" onclick={() => fieldSpelling.switchPoem(songId)}>{t(fieldSpelling.isOriginal(songId) ? 'intake.view.modernSpelling' : 'intake.view.originalSpelling', language)}</button></p>
+		<p class="views-line receipt"><button type="button" class="revert alone" onclick={() => fieldSpelling.switchPoem(songId, poemText, !loading)}>{t(fieldSpelling.showsSource(songId, poemText, !loading) ? 'intake.view.modernSpelling' : 'intake.view.originalSpelling', language)}</button></p>
 	{/if}
 	{#if receipt}
 		<p class="views-line receipt">{receiptText} <button type="button" class="revert" onclick={() => poemJoin.revert()}>{t('loupe.restore', language)}</button></p>

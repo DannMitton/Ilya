@@ -88,3 +88,23 @@ test('a modern poem offers no other spelling', async ({ page }) => {
 	await page.waitForTimeout(1000);
 	await expect(page.getByRole('button', { name: /spelling/ })).toHaveCount(0);
 });
+
+test('a pasted poem in the old spelling: the switch offers the spelling that is not showing, and its first press changes the field', async ({ page, context }) => {
+	const POEM = 'Гдѣ ты, звѣздочка?\nАхъ, гдѣ ты, ясная?';
+	const spelling = page.getByRole('button', { name: /spelling/ });
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await page.goto('/');
+	await waitForDictionary(page);
+	await page.locator('#intake-tab-poem').click();
+	await page.evaluate((t) => navigator.clipboard.writeText(t), POEM);
+	await field(page).click();
+	await page.keyboard.press('ControlOrMeta+V');
+	for (let n = 0; n < 2; n++) {
+		await expect(field(page)).toHaveValue(POEM);
+		await expect(spelling).toHaveText('Show modern spelling');
+		await spelling.click();
+		await expect(field(page)).toHaveValue('Где ты, звездочка?\nАх, где ты, ясная?');
+		await expect(spelling).toHaveText('Show original spelling');
+		await spelling.click();
+	}
+});

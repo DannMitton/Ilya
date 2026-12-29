@@ -52,14 +52,16 @@ export class FieldSpelling {
 		return next;
 	}
 
-	isOriginal(songId: string): boolean {
-		return this.#original.has(songId);
+	/** Whether Poem's field now stands in its source's spelling: the singer asked for it, or entered the poem so. */
+	showsSource(songId: string, source: string, ready: boolean): boolean {
+		return this.shown(songId, 'poem', source, ready) === source;
 	}
 
-	/** Poem goes to the other spelling. What the singer entered is then shown in the spelling just chosen, like the rest. */
-	switchPoem(songId: string): void {
+	/** Poem goes to the spelling that is not showing. What the singer entered is then shown in the spelling just chosen, like the rest. */
+	switchPoem(songId: string, source: string, ready: boolean): void {
 		const next = new Set(this.#original);
-		if (!next.delete(songId)) next.add(songId);
+		if (this.showsSource(songId, source, ready)) next.delete(songId);
+		else next.add(songId);
 		this.#original = next;
 		const { [`${songId}/poem`]: _, ...rest } = this.#entered;
 		this.#entered = rest;

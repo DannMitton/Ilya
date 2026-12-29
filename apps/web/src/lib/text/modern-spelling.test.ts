@@ -80,13 +80,23 @@ describe('an edit goes back to the stored text', () => {
 	it('POEM goes to its source’s spelling and back, and an edit there is stored as it stands', () => {
 		const field = new FieldSpelling();
 		expect(field.shown('s', 'poem', stored, true)).toBe(show(stored));
-		field.switchPoem('s');
+		field.switchPoem('s', stored, true);
 		expect(field.shown('s', 'poem', stored, true)).toBe(stored);
 		expect(field.shown('s', 'lyrics', stored, true)).toBe(show(stored)); // LYRICS is always modern
 		expect(field.shown('t', 'poem', stored, true)).toBe(show(stored)); // and so is another song's POEM
 		expect(field.edit('s', 'poem', stored, stored + ' Іюнь', true)).toBe(stored + ' Іюнь');
-		field.switchPoem('s');
+		field.switchPoem('s', stored + ' Іюнь', true);
 		expect(field.shown('s', 'poem', stored + ' Іюнь', true)).toBe(show(stored) + ' Июнь');
+	});
+	it('POEM as the singer entered it, in its old letters, goes to modern on the first press', () => {
+		const field = new FieldSpelling();
+		expect(field.edit('s', 'poem', '', stored, true)).toBe(stored);
+		expect(field.showsSource('s', stored, true)).toBe(true);
+		field.switchPoem('s', stored, true);
+		expect(field.shown('s', 'poem', stored, true)).toBe(show(stored));
+		expect(field.showsSource('s', stored, true)).toBe(false);
+		field.switchPoem('s', stored, true);
+		expect(field.shown('s', 'poem', stored, true)).toBe(stored);
 	});
 	it('«всѣ» stays все for the singer, though the field shows «все»', () => {
 		const line = 'Онъ всѣ видитъ';
