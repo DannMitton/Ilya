@@ -13,6 +13,7 @@
 	it on the page for the print dialogue).
 -->
 <script lang="ts">
+	import { onMount, type Snippet } from 'svelte';
 	import { t, tv, type Language } from '$lib/i18n';
 	import Italics from '$lib/components/Italics.svelte';
 	import type { CalibratedFormant, Vowel } from '../engine/types';
@@ -25,6 +26,7 @@
 	import { zoneColour } from './colours';
 	import { sheetProvenance } from './screen-logic';
 	import { isPersonal } from '../engine/sung';
+	import { ARRIVAL_S, progress, type Arrival, type Arriving } from './arrival';
 
 	let {
 		profile,
@@ -32,7 +34,9 @@
 		language,
 		voiceName,
 		forPrint = false,
-		onLearnNote
+		onLearnNote,
+		arrival = null,
+		underChart
 	}: {
 		profile: Partial<Record<Vowel, CalibratedFormant>>;
 		voiceType?: string;
@@ -41,7 +45,32 @@
 		forPrint?: boolean;
 		/** The ⓘ beside [o] that opens LEARN. Absent, or on paper: no ⓘ is drawn. */
 		onLearnNote?: () => void;
+		/** The recording circle, where the singer pressed it: it becomes this chart (`arrival.ts`). Null: the sheet stands at once. */
+		arrival?: Arrival | null;
+		/** What stands between the chart and the readings. */
+		underChart?: Snippet;
 	} = $props();
+
+	let svg: SVGSVGElement;
+	let arriving = $state.raw<Arriving | null>(null);
+	onMount(() => {
+		const box = arrival && svg.getScreenCTM()?.inverse();
+		if (!arrival || !box) return;
+		// The window's pixels, in the chart's own units.
+		const at = (q: Arrival['circle']) => ({ x: q.x * box.a + box.e, y: q.y * box.d + box.f, r: q.r * box.a });
+		const start = { circle: at(arrival.circle), vowels: Object.fromEntries(Object.entries(arrival.vowels).map(([v, q]) => [v, at(q)])) };
+		const t0 = performance.now();
+		let raf = 0;
+		const step = (now: number) => {
+			const seconds = Math.max(0, now - t0) / 1000;
+			arriving = seconds < ARRIVAL_S ? { ...start, seconds } : null;
+			if (arriving) raf = requestAnimationFrame(step);
+		};
+		step(t0);
+		return () => cancelAnimationFrame(raf);
+	});
+	/** How far the axes and the page round the chart have come; 1 where nothing arrives. */
+	const come = $derived(arriving ? progress(arriving.seconds) : null);
 
 	/** The chart's own frame, in its viewBox units (the SVG scales to the width it is given). */
 	const W = 720;
@@ -53,6 +82,8 @@
 	// (`print-sheet.ts`) in a root that is `display: none` on screen, so it is chosen by `forPrint`, never by a measured width: it keeps 12 units.
 	let chartWidth = $state(0);
 	const labelSize = $derived(forPrint ? 12 : labelSizeFor(W, chartWidth));
+	/** At least 14 CSS px on screen, so the vowels can be read in the Drawer and on a phone. */
+	const symbolSize = $derived(forPrint ? 22 : Math.max(22, labelSizeFor(W, chartWidth, 14)));
 	const model = $derived(buildChartModel(profile, voiceType));
 	// A row for each recorded vowel's reading and for each placeholder the chart draws: ten for a declared type. Where no
 	// placeholder is drawn (item 1b: the union bands), the table lists the recorded vowels only, so nothing says a placeholder exists.
@@ -63,9 +94,9 @@
 	const hz = $derived(t('calib.common.hz', language));
 </script>
 
-<section class="vowel-sheet" class:for-print={forPrint} aria-labelledby="vowel-sheet-title{forPrint ? '-print' : ''}">
+<section class="vowel-sheet" class:for-print={forPrint} class:arriving={arriving !== null} style:--page={come?.page} style:--ground={come?.ground} aria-labelledby="vowel-sheet-title{forPrint ? '-print' : ''}">
 	<header class="sheet-head">
-		<h2 id="vowel-sheet-title{forPrint ? '-print' : ''}">{tv('sheet.title', language)}</h2>
+		<h2 id="vowel-sheet-title{forPrint ? '-print' : ''}" tabindex="-1">{tv('sheet.title', language)}</h2>
 		<p class="sheet-sub">{tv('sheet.subtitle', language)}</p>
 		{#if voiceName}<p class="sheet-voice">{voiceName}</p>{/if}
 	</header>
@@ -80,8 +111,8 @@
 			<span class="axis-sym"><FrSym n={1} /></span>
 			<span>{tv('sheet.axis.open', language)}</span>
 		</div>
-		<svg class="sheet-chart" bind:clientWidth={chartWidth} viewBox="0 0 {W} {H}" role="img" aria-label={tv('sheet.chartAlt', language)} preserveAspectRatio="xMidYMid meet">
-			<rect x="0" y="0" width={W} height={H} class="chart-ground" />
+		<svg class="sheet-chart" bind:this={svg} bind:clientWidth={chartWidth} viewBox="0 0 {W} {H}" role="img" aria-label={tv('sheet.chartAlt', language)} preserveAspectRatio="xMidYMid meet">
+			<rect x="0" y="0" width={W} height={H} class="chart-ground" opacity={come?.ground} />
 			<ChartLayers
 				view={model.full}
 				width={W}
@@ -90,12 +121,14 @@
 				placeholders={model.placeholders}
 				sung={model.sung}
 				hullDashed={!allTen}
-				symbolSize={22}
+				{symbolSize}
 				{labelSize}
+				{arriving}
 			/>
-			<rect x="0.6" y="0.6" width={W - 1.2} height={H - 1.2} class="chart-frame" />
+			<rect x="0.6" y="0.6" width={W - 1.2} height={H - 1.2} class="chart-frame" opacity={come?.ground} />
 		</svg>
 	</div>
+	{@render underChart?.()}
 
 	{#if rows.length}
 		<table class="readings">
@@ -195,12 +228,29 @@
 		color: var(--ink-primary);
 		font-family: var(--font-sans);
 	}
+	/* The circle on its way in: the vowels start below the chart, so they are drawn over the page, which is still to come. */
+	.arriving > :global(*) {
+		opacity: var(--page);
+	}
+	.arriving > .sheet-frame {
+		position: relative;
+		z-index: 1;
+		opacity: 1;
+	}
+	.arriving .axis-top,
+	.arriving .axis-side {
+		opacity: var(--ground);
+	}
+	.vowel-sheet:not(.for-print) .sheet-chart {
+		overflow: visible; /* the arriving vowels start below it, and its frame's right edge is never cut */
+	}
 	/* A largest width on screen: the chart's own frame, 720 px (`W`), so in the Drawer as a sheet it does not stretch past it. Print is not capped. */
 	.vowel-sheet:not(.for-print) {
 		max-width: 720px;
 		margin-inline: auto;
 	}
 	.sheet-head h2 {
+		outline: none; /* it takes the focus as the sheet opens, and is no control */
 		margin: 0;
 		font-family: var(--font-serif);
 		font-size: var(--text-5);

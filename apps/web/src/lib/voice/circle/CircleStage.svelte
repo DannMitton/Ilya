@@ -7,6 +7,7 @@
 -->
 <script module lang="ts">
 	export { CIRCLE_PACE, circleOn } from './circle-on';
+	export type { Arrival } from '../chart/arrival';
 	/** What the stage is for while no take runs: the first vowel, the next one, a third sample, or the seven kept. */
 	export type CircleMode = 'first' | 'ready' | 'again' | 'plenty';
 </script>
@@ -23,11 +24,12 @@
 	import { spoken } from '../vowel-names';
 	import { askAgain, bracket, cueText } from '../chart/screen-logic';
 	import { playExample } from '../opening/example-sound';
+	import type { Arrival } from '../chart/arrival';
 	import { CIRCLE_PACE } from './circle-on';
 	import { say, type CircleWord } from './words';
-	import { BAND, FULL, ROSE, clamp, css, disc, ease, hex, hueAt, mix, opening, places, poseAt, wordFade, type Landed, type Moment, type Pose } from './motion';
+	import { BAND, FULL, ROSE, clamp, css, disc, hex, hueAt, mix, poseAt, wordFade, type Landed, type Moment, type Pose } from './motion';
 
-	let { language, ritual, mode, selected, next, profile, notice, noFry, reducedMotion, label, onPress, onPick, onSeeSpace, children }: {
+	let { language, ritual, mode, selected, next, profile, notice, noFry, reducedMotion, told = false, label, onPress, onPick, onSeeSpace, children }: {
 		language: Language;
 		ritual: CaptureRitual;
 		mode: CircleMode;
@@ -39,11 +41,14 @@
 		notice: RitualCue | null;
 		noFry: boolean;
 		reducedMotion: boolean;
+		/** The screen before this one has said "Seven vowels". */
+		told?: boolean;
 		/** A vowel's accessible name, with its state. */
 		label: (v: Vowel) => string;
 		onPress: () => void;
 		onPick: (v: Vowel) => void;
-		onSeeSpace: () => void;
+		/** On to the chart, from where the circle and the vowels stand; with nothing passed, the chart is there at once. */
+		onSeeSpace: (from?: Arrival) => void;
 		/** The microphone's line and the panels, under the words. */
 		children?: Snippet;
 	} = $props();
@@ -51,8 +56,6 @@
 	/** The lock-in's times, in seconds from the landing: the vowel leaves the circle, reaches its place, and the next one comes. */
 	const LEAVES = 0.55;
 	const FLIGHT = 0.65;
-	/** The opening into the vowel space: how long it is watched before the summary. */
-	const OPEN_MS = 3000;
 	const SEGMENTS = 180;
 
 	const phase = $derived(ritual.phase);
@@ -98,6 +101,7 @@
 		}
 		if (last) return about(last);
 		if (mode === 'again') return { lines: [askAgain(selected, language).eye], ear: askAgain(selected, language).ear };
+		if (mode === 'first' && told) return { head: tv('capture.cue.ready', language, { v: bracket(selected) }), lines: [t('capture.cue.rest', language)] };
 		if (mode === 'first') return { head: w('seven'), lines: [w('sitting'), t('capture.cue.rest', language)] };
 		return { head: tv('capture.cue.ready', language, { v: bracket(selected) }) };
 	});
@@ -273,42 +277,18 @@
 		});
 	}
 
-	// ── The circle opens into the vowel space ──────────────────────────────
-	interface Mark {
-		v: Vowel;
-		from: [number, number];
-		to: [number, number];
-	}
-	let wordsBox: HTMLElement;
-	/** The words' height as the circle opens: they go, and nothing under them moves. */
-	let room = $state(0);
-	let marks = $state.raw<Mark[]>([]);
-	let open = $state(0);
-	let openFor = $state(0);
-	const spots = $derived(places(profile, TOUR_ORDER));
-	const outline = $derived(opening(spots, open));
+	// ── The circle becomes the chart ───────────────────────────────────────
+	/** The words, the band, and the caption go, and the chart takes the circle and the vowels from where they stand (`chart/arrival.ts`). */
 	function unfold() {
-		const o = button.getBoundingClientRect();
-		const z = 200 / o.width;
-		marks = [...spots].map(([v, to]) => {
-			const b = stage.querySelector(`[data-circle-vowel="${v}"] .symbol`)?.getBoundingClientRect();
-			return { v, to, from: b ? [(b.left + b.width / 2 - o.left) * z, (b.top + b.height / 2 - o.top) * z] : to };
-		});
-		room = wordsBox.offsetHeight;
+		if (reducedMotion) return onSeeSpace();
+		const at = (el: Element) => {
+			const b = el.getBoundingClientRect();
+			return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 };
+		};
+		const o = at(button);
+		const vowels = Object.fromEntries([...kept].map((v) => [v, at(stage.querySelector(`[data-circle-vowel="${v}"]`)!)]));
 		opened = true;
-		if (reducedMotion) {
-			open = 1;
-			openFor = 9;
-		} else {
-			const t0 = performance.now();
-			const step = (now: number) => {
-				openFor = Math.max(0, now - t0) / 1000;
-				open = ease(clamp(openFor / 1.3));
-				if (openFor < OPEN_MS / 1000) requestAnimationFrame(step);
-			};
-			requestAnimationFrame(step);
-		}
-		setTimeout(onSeeSpace, OPEN_MS);
+		later(0.25, () => onSeeSpace({ circle: { ...o, r: (o.r * FULL) / 100 }, vowels }));
 	}
 
 	// ── Presses ────────────────────────────────────────────────────────────
@@ -335,33 +315,25 @@
 	{#each pieces(s) as x, i (i)}{#if x === 'Ilya'}<em>Ilya</em>{:else if x === 'vous-même'}<span class="whole">{x}</span>{:else if x.startsWith('[')}<span class="ipa">{x}</span>{:else}{x}{/if}{/each}
 {/snippet}
 
-<div class="stage" class:ended={plenty || opened} bind:this={stage} data-circle={phase} data-circle-mode={mode}>
+<div class="stage" class:ended={plenty || opened} class:leaves={opened} bind:this={stage} data-circle={phase} data-circle-mode={mode}>
 	<p class="sr-only" role="status" aria-live="polite">{spokenWords}</p>
 	<button type="button" class="circle" aria-label={does} aria-disabled={inert || undefined} bind:this={button} onclick={() => !inert && press()}>
 		<svg viewBox="0 0 200 200" aria-hidden="true">
-			{#if opened}
-				<path d={outline} fill={css(mix(hex(ROSE.jewel), hex('#F1E0E4'), open))} stroke={ROSE.ink} stroke-width="1.5" stroke-linejoin="round" stroke-opacity={0.35 * open} />
-				{#each marks as m, i (m.v)}
-					{@const q = ease(clamp(openFor - 0.12 * i))}
-					<text class="mark" x={m.from[0] + (m.to[0] - m.from[0]) * q} y={m.from[1] + (m.to[1] - m.from[1]) * q + 7} font-size={18 + 6 * q} stroke-width={5 * q}>{m.v}</text>
-				{/each}
-			{:else}
-				<circle cx="100" cy="100" r={f.band} fill="none" stroke={css(f.line)} stroke-width="10" />
-				<g fill="none" stroke-width="10" opacity={f.on} data-line={f.p.toFixed(3)}>
-					{#each BOWS as d, i (i)}{#if i < lit}<path {d} stroke={hues[i]} stroke-linecap={i === 0 ? 'round' : undefined} />{/if}{/each}
-					{#if f.p > 0.003}<path d={bow(Math.max(0, f.p * SEGMENTS - 1), Math.min(f.p * SEGMENTS, SEGMENTS - 0.01))} stroke={css(hueAt(f.p, ritual.frys))} stroke-linecap="round" />{/if}
-				</g>
-				<!-- The vowel twice: in ink on the paper, and in white where the disc is behind it. -->
-				{#if shown}<text class="vowel out" x="100" y="117" opacity={f.glyph}>{bracket(shown)}</text>{/if}
-				<path d={f.d} fill={ROSE.jewel} opacity={seen} />
-				<clipPath id="circle-disc"><path d={f.d} /></clipPath>
-				<g clip-path="url(#circle-disc)" opacity={seen}>{#if shown}<text class="vowel in" x="100" y="117" opacity={f.glyph}>{bracket(shown)}</text>{/if}</g>
-				<g class="cap" opacity={f.cap}>{#if f.cap > 0.01}<text x="100" y="95">{caption[0]}</text><text x="100" y="117">{caption[1]}</text>{/if}</g>
-			{/if}
+			<circle class="band" cx="100" cy="100" r={f.band} fill="none" stroke={css(f.line)} stroke-width="10" />
+			<g fill="none" stroke-width="10" opacity={f.on} data-line={f.p.toFixed(3)}>
+				{#each BOWS as d, i (i)}{#if i < lit}<path {d} stroke={hues[i]} stroke-linecap={i === 0 ? 'round' : undefined} />{/if}{/each}
+				{#if f.p > 0.003}<path d={bow(Math.max(0, f.p * SEGMENTS - 1), Math.min(f.p * SEGMENTS, SEGMENTS - 0.01))} stroke={css(hueAt(f.p, ritual.frys))} stroke-linecap="round" />{/if}
+			</g>
+			<!-- The vowel twice: in ink on the paper, and in white where the disc is behind it. -->
+			{#if shown}<text class="vowel out" x="100" y="117" opacity={f.glyph}>{bracket(shown)}</text>{/if}
+			<path d={f.d} fill={ROSE.jewel} opacity={seen} />
+			<clipPath id="circle-disc"><path d={f.d} /></clipPath>
+			<g clip-path="url(#circle-disc)" opacity={seen}>{#if shown}<text class="vowel in" x="100" y="117" opacity={f.glyph}>{bracket(shown)}</text>{/if}</g>
+			<g class="cap" opacity={f.cap}>{#if f.cap > 0.01}<text x="100" y="95">{caption[0]}</text><text x="100" y="117">{caption[1]}</text>{/if}</g>
 		</svg>
 	</button>
 
-	<div class="words" aria-hidden="true" style:opacity={f.word} style:min-height={room ? `${room}px` : undefined} bind:this={wordsBox}>
+	<div class="words" aria-hidden="true" style:opacity={f.word}>
 		{#key wordsKey}
 			<div class="said">
 				{#if words.head}<p class="word" class:long={words.head.length > 16}>{@render text(words.head)}</p>{/if}
@@ -378,7 +350,6 @@
 				type="button"
 				class:later={!CORE_VOWELS.includes(v) && !kept.has(v)}
 				class:now={v === selected && !plenty && !opened && phase !== 'landing'}
-				class:left={opened && kept.has(v)}
 				data-circle-vowel={v}
 				aria-label={label(v)}
 				aria-pressed={v === selected}
@@ -446,14 +417,6 @@
 		font-size: 17.5px; /* type: in the drawing's own units */
 		font-weight: 600;
 		text-anchor: middle;
-	}
-	.mark {
-		font-family: var(--font-ipa-label);
-		text-anchor: middle;
-		fill: var(--rose-ink);
-		stroke: var(--paper-light);
-		stroke-linejoin: round;
-		paint-order: stroke;
 	}
 	.words {
 		width: 100%;
@@ -544,8 +507,10 @@
 		background: var(--rose-wash);
 		box-shadow: inset 0 0 0 1px var(--rose-ink);
 	}
-	.vowels .left {
-		visibility: hidden;
+	/* The chart is next: what doesn't go into it leaves first. */
+	.leaves :is(.words, .band, .later, .tick, .hear) {
+		opacity: 0 !important;
+		transition: opacity 0.2s;
 	}
 	.vowels button:focus-visible,
 	.hear:focus-visible {

@@ -4,10 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCaptureRitual } from '../capture-ritual.svelte';
 import type { CaptureHandlers, CaptureSession } from '../engine/session';
 import type { CalibratedFormant, Vowel } from '../engine/types';
-import { CORE_VOWELS } from '../engine/sung';
-import { REFERENCE } from '../engine/synthesis';
+import { ARRIVAL_S, discPath, progress } from '../chart/arrival';
 import { CIRCLE_PACE, circleOn } from './circle-on';
-import { BAND, FULL, ROSE, hueAt, opening, places, poseAt, roundSeconds, travelled, wordFade, type Moment } from './motion';
+import { BAND, FULL, ROSE, hueAt, poseAt, roundSeconds, travelled, wordFade, type Moment } from './motion';
 import { say } from './words';
 
 const m = (o: Partial<Moment>): Moment => ({ phase: 'idle', take: null, frys: 2, landed: null, since: 0, reduced: false, ...o });
@@ -60,14 +59,16 @@ describe('the circle', () => {
 		expect(wordFade(at('sing', 'sing', 1, { reduced: true }))).toBe(1);
 	});
 
-	it('opens into the singer’s own readings: [i] high on the left, [u] high on the right, [a] lowest', () => {
-		const profile = Object.fromEntries(CORE_VOWELS.map((v) => [v, { ...REFERENCE[v] }])) as unknown as Record<Vowel, CalibratedFormant>;
-		const p = places(profile, CORE_VOWELS);
-		expect(p.size).toBe(7);
-		expect(p.get('i')![0]).toBeLessThan(p.get('u')![0]);
-		expect(Math.max(...[...p.values()].map((q) => q[1]))).toBe(p.get('a')![1]);
-		expect(opening(p, 1)).not.toContain('NaN');
-		expect(places({}, CORE_VOWELS).size).toBe(0);
+	it('ends as the chart’s own outline, from the circle as it stood, and the ovals and the axes come last', () => {
+		const circle = { x: 100, y: 100, r: 79 };
+		const square = [[10, 10], [210, 10], [210, 110], [10, 110]] as const;
+		const nums = (d: string) => d.match(/-?[\d.]+/g)!.map(Number);
+		expect(nums(discPath(circle, square, 0)).slice(0, 2)).toEqual([179, 100]);
+		const end = nums(discPath(circle, square, 1));
+		expect([Math.min(...end), Math.max(...end)]).toEqual([10, 210]);
+		expect(progress(1.4)).toMatchObject({ disc: 1, outline: 0, ground: 0, page: 0 });
+		expect(progress(ARRIVAL_S)).toMatchObject({ disc: 1, outline: 1, ground: 1, page: 1 });
+		expect(progress(ARRIVAL_S).vowel(9)).toBe(1);
 	});
 
 	it('uses the app’s own roses', () => {

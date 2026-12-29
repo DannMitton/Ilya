@@ -16,6 +16,7 @@
 	import { zoneColour } from './colours';
 	import { placeLabels, type LabelAnchor } from './labels';
 	import { barAcross, zoneEllipse } from './tap';
+	import { discPath, progress, type Arriving } from './arrival';
 
 	let {
 		view,
@@ -28,7 +29,8 @@
 		hullDashed,
 		symbolSize = 18,
 		labelSize = 11,
-		axisWords = null
+		axisWords = null,
+		arriving = null
 	}: {
 		view: View;
 		width: number;
@@ -46,6 +48,8 @@
 		labelSize?: number;
 		/** The words for the axes, drawn small inside the frame's edges (the capture chart; the sheet draws its own outside). Absent: none. */
 		axisWords?: { front: string; back: string; open: string } | null;
+		/** The recording circle is becoming this chart (`arrival.ts`). Null, as nearly always: the chart stands. */
+		arriving?: Arriving | null;
 	} = $props();
 
 	const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -92,9 +96,20 @@
 		for (const z of zoneSymbols) anchors.push({ id: z.vowel, x: z.cx, y: z.cy, r: 0 });
 		return new Map(placeLabels(anchors, symbolSize, { w: width, h: height }).map((l) => [l.id, l]));
 	});
-	const outline = $derived(
-		hull(dots.filter((d) => d.hasF2).map((d) => [d.x, d.y] as [number, number])).map((p) => `${r1(p[0])},${r1(p[1])}`).join(' ')
-	);
+	const corners = $derived(hull(dots.filter((d) => d.hasF2).map((d) => [d.x, d.y] as [number, number])));
+	const outline = $derived(corners.map((p) => `${r1(p[0])},${r1(p[1])}`).join(' '));
+	const come = $derived(arriving ? progress(arriving.seconds) : null);
+	/** Each vowel on its way: its circle closes to a dot, and its symbol steps out beside it. */
+	const travelling = $derived.by(() => {
+		if (!arriving || !come) return [];
+		return dots.map((d, i) => {
+			const from = arriving.vowels[d.vowel] ?? { x: d.x, y: d.y, r: 6 };
+			const p = come.vowel(i);
+			const go = (a: number, b: number) => r1(a + (b - a) * p);
+			const end = labelAt.get(d.vowel) ?? d;
+			return { vowel: d.vowel, p, x: go(from.x, d.x), y: go(from.y, d.y), r: go(from.r, d.hasF2 ? 6 : 0), size: go(from.r * 0.89, symbolSize), sx: go(from.x, end.x), sy: go(from.y, end.y) };
+		});
+	});
 	// The bar for a reading with no fR2, at its fR1: across its own zone, or, where the vowel has no zone, a short bar across the frame's centre.
 	const bars = $derived(
 		dots
@@ -109,10 +124,10 @@
 <g class="layers">
 	<g class="zones">
 		{#each ellipses as e (e.vowel)}
-			<ellipse cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} style="fill: {e.fill}; fill-opacity: {e.op}; mix-blend-mode: multiply" data-zone={e.vowel} />
+			<ellipse cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} style="fill: {e.fill}; fill-opacity: {e.op * (come?.ground ?? 1)}; mix-blend-mode: multiply" data-zone={e.vowel} />
 		{/each}
 	</g>
-	<g class="grid" aria-hidden="true">
+	<g class="grid" aria-hidden="true" opacity={come?.ground}>
 		{#each cols as c (c.f)}
 			<line x1={c.x} y1="0" x2={c.x} y2={height} />
 		{/each}
@@ -120,24 +135,30 @@
 			<line x1="0" y1={r.y} x2={width} y2={r.y} />
 		{/each}
 	</g>
-	{#if outline}
-		<polygon class="hull" class:dashed={hullDashed} points={outline} />
+	{#if arriving && come && come.disc < 1}
+		<path d={discPath(arriving.circle, corners, come.disc)} style="fill: var(--rose-jewel); fill-opacity: {1 - 0.94 * come.disc}" />
+	{:else if outline}
+		<polygon class="hull" class:dashed={hullDashed} points={outline} stroke-opacity={come?.outline} />
 	{/if}
 	{#each bars as b (b.vowel)}
-		<line class="bar" x1={b.x1} y1={b.y} x2={b.x2} y2={b.y} />
+		<line class="bar" opacity={come?.ground} x1={b.x1} y1={b.y} x2={b.x2} y2={b.y} />
 	{/each}
-	<g class="zone-syms">
+	<g class="zone-syms" opacity={come?.ground}>
 		{#each zoneSymbols as z (z.vowel)}
 			<text class="sym ghost-sym" x={labelAt.get(z.vowel)?.x ?? z.cx} y={labelAt.get(z.vowel)?.y ?? z.cy} font-size={symbolSize} text-anchor="middle" dominant-baseline="central" data-zone-sym={z.vowel}>{z.vowel}</text>
 		{/each}
 	</g>
-	<g class="placeholders">
+	<g class="placeholders" opacity={come?.ground}>
 		{#each ghosts as g (g.vowel)}
 			<circle class="ghost" class:wide={g.r > 5.5} cx={g.x} cy={g.y} r={g.r} data-placeholder={g.vowel} />
 			<text class="sym ghost-sym" x={labelAt.get(g.vowel)?.x ?? g.x} y={labelAt.get(g.vowel)?.y ?? g.y} font-size={symbolSize} text-anchor="middle" dominant-baseline="central">{g.vowel}</text>
 		{/each}
 	</g>
-	<g class="dots">
+	{#each travelling as d (d.vowel)}
+		<circle class="travels" cx={d.x} cy={d.y} r={d.r} fill-opacity={d.p} style="stroke: color-mix(in srgb, var(--paper-light) {d.p * 100}%, var(--rose-ink))" />
+		<text class="sym dot-sym halo" x={d.sx} y={d.sy} font-size={d.size} stroke-opacity={1 - (come?.ground ?? 1)} text-anchor="middle" dominant-baseline="central">{d.vowel}</text>
+	{/each}
+	<g class="dots" display={arriving ? 'none' : undefined}>
 		{#each dots as d (d.vowel)}
 			{#if d.hasF2}
 				{#if d.uncertain}<circle class="ring" cx={d.x} cy={d.y} r="10" data-uncertain={d.vowel} />{/if}
@@ -158,7 +179,7 @@
 			<text transform="translate({width - 5 - labelSize} {height / 2}) rotate(90)" text-anchor="middle"><tspan font-style="italic">f</tspan><tspan class="sub" dy="2">R1</tspan><tspan dy="-2" dx="0.4em">{axisWords.open}</tspan></text>
 		</g>
 	{/if}
-	<g class="numbers" aria-hidden="true" font-size={labelSize}>
+	<g class="numbers" aria-hidden="true" font-size={labelSize} opacity={come?.ground}>
 		{#each colNumbers as c (c.f)}
 			<text x={c.x} y={numberColBaseline(labelSize)} text-anchor="middle">{c.f}</text>
 		{/each}
@@ -202,6 +223,16 @@
 		fill: var(--rose-jewel);
 		stroke: var(--paper-light);
 		stroke-width: 1.5;
+	}
+	.travels {
+		fill: var(--rose-jewel);
+		stroke-width: 1.5;
+	}
+	.halo {
+		paint-order: stroke;
+		stroke: var(--paper-light);
+		stroke-width: 4px;
+		stroke-linejoin: round;
 	}
 	/* A ring, not a paler dot, so the mark does not rest on colour. */
 	.ring {

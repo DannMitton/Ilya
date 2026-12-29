@@ -5,14 +5,17 @@
 	 * What it decides is which screen shows and what is saved. The take is `VowelCapture.svelte`'s, the test fry's numbers are `engine/readiness.ts`'s, and
 	 * storage is `profileStore.ts`'s. The one session is made here, so the microphone opens once for the fry and the vowels together.
 	 */
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import IlyaName from '$lib/components/IlyaName.svelte';
 	import Italics from '$lib/components/Italics.svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { ilyaItalic } from '$lib/italics';
 	import { captureSessionFor } from './capture-session';
+	import type { Arrival } from './chart/arrival';
 	import { printVowelSheet } from './chart/print-sheet';
 	import VowelSpaceSheet from './chart/VowelSpaceSheet.svelte';
+	import { circleOn } from './circle/circle-on';
+	import RemainingVowels from './circle/RemainingVowels.svelte';
 	import { READINESS_CLICKS } from './count-in';
 	import type { CaptureSession } from './engine/session';
 	import { isPersonal } from './engine/sung';
@@ -109,6 +112,8 @@
 	const profile = $derived(voices.profile);
 
 	let startVowel = $state<Vowel>('i'); // where the capture screen opens
+	let chosen = $state(false); // the singer chose that vowel under the chart
+	let arrival = $state.raw<Arrival | null>(null); // the recording circle, on its way to becoming the summary's chart
 	let phase = $state<WizardPhase>(hasAnyReadings(untrack(() => voices.profile)) ? 'summary' : 'welcome');
 
 	/* N.164: answer each new `openRequest` once. Refused only for a door asked for over the capture screen (`requestRefused`); a
@@ -139,6 +144,7 @@
 		if (phase === 'readiness') captureSession.cancel(); // a test fry holds the microphone
 		fry.reset();
 		confirmingReset = false;
+		chosen = false;
 		phase = to;
 	}
 
@@ -233,7 +239,23 @@
 		confirmingReset = false; // a Start over left half-answered must not wait for the singer's return
 		const to = landingFor('record', hasAnyReadings(profile)); // the seam's rule, once
 		if (to === 'capture') startVowel = firstVowel(profile);
+		chosen = false;
 		phase = to;
+	}
+
+	/** One of the three vowels under the chart. */
+	function recordOne(v: Vowel) {
+		confirmingReset = false;
+		startVowel = v;
+		chosen = true;
+		phase = 'capture';
+	}
+
+	/** The capture screen is done with: the summary, which the circle becomes where it was pressed. */
+	function toSummary(from?: Arrival) {
+		arrival = from ?? null;
+		phase = 'summary';
+		void tick().then(() => document.getElementById('vowel-sheet-title')?.focus({ preventScroll: arrival !== null }));
 	}
 
 	/** Leave the intake before the seventh core vowel. Nothing from this sitting is kept. */
@@ -366,13 +388,15 @@
 						>
 					</div>
 				{/if}
-				{#key captureKey}<VowelCapture session={captureSession} {language} {voiceType} {profile} {startVowel}
-					onCaptured={commitReading} onTake={voices.recordTake} onReturn={() => (phase = 'summary')} onClearAll={confirmReset} onLeave={leaveIntake} savedComplete={isPersonal(activeVoice?.formants ?? {})} {visit} onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />{/key}
+				{#key captureKey}<VowelCapture session={captureSession} {language} {voiceType} {profile} {startVowel} {chosen} told={viaOpening && fry.step === 'done'}
+					onCaptured={commitReading} onTake={voices.recordTake} onReturn={toSummary} onClearAll={confirmReset} onLeave={leaveIntake} savedComplete={isPersonal(activeVoice?.formants ?? {})} {visit} onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />{/key}
 			</div>
 			{:else if phase === 'summary'}
 				<!-- YOUR VOWEL SPACE. The sheet is the whole summary: the chart, its one table, the legend, and the sources. Finish is filled and leads, with Print this sheet after it; the way back to the ten vowels and Start over are quiet (Dann 2026-09-10, "Filled Finish ... in that order"). -->
 				<div class="wizard-phase">
-					<VowelSpaceSheet {profile} {voiceType} {language} voiceName={activeVoice?.name} onLearnNote={onOpenLearnNote} />
+					<VowelSpaceSheet {profile} {voiceType} {language} voiceName={activeVoice?.name} onLearnNote={onOpenLearnNote} {arrival}>
+						{#snippet underChart()}{#if circleOn() && isPersonal(profile)}<RemainingVowels {profile} {language} onpick={recordOne} />{/if}{/snippet}
+					</VowelSpaceSheet>
 					<button type="button" class="wizard-primary" onclick={finish}>{T('calib.summary.finishButton')}</button>
 					<button type="button" class="wizard-secondary" onclick={() => printVowelSheet({ profile, voiceType, language, voiceName: activeVoice?.name })}>{T('sheet.print')}</button>
 					<button type="button" class="wizard-secondary" onclick={backToTen}>{T('calib.summary.backToTen')}</button>

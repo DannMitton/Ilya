@@ -172,7 +172,7 @@ it('ratified lines of VOICE’s opening, both languages', () => {
 		'opening.turnHow': ['Let your voice sink until it creaks.', 'Laissez descendre votre voix jusqu’au grésillement.'],
 		'opening.turnKept': ['Ilya measures the fry, then erases the sound on your device.', 'Ilya mesure la friture, puis efface le son sur votre appareil.'],
 		'opening.seven': ['Seven vowels', 'Sept voyelles'],
-		'opening.sevenHow': ['Record them in one sitting, about 20 seconds each.', 'Captez-les en une seule séance, environ 20 secondes chacune.'],
+		'opening.sevenHow': ['Record them in one sitting, about 20 seconds each.', 'Captez-les en une seule séance, environ 20 secondes chacune.'], // Ruled with 15; 20 is the length of the take Dann ratified after it, and is NOT RULED yet.
 	};
 	for (const [key, [en, fr]] of Object.entries(LINES)) expect([t(key, 'en'), t(key, 'fr')], key).toEqual([en, fr]);
 });

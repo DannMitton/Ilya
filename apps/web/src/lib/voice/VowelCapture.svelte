@@ -28,7 +28,7 @@
 	import { takeDots, takePartIds, takePartKey, TAKE_WEIGHTS, type FryCount } from './take-line';
 	import { combineFrys } from './engine/combine';
 	import type { Visit } from './visit';
-	import CircleStage, { CIRCLE_PACE, circleOn, type CircleMode } from './circle/CircleStage.svelte';
+	import CircleStage, { CIRCLE_PACE, circleOn, type Arrival, type CircleMode } from './circle/CircleStage.svelte';
 	import MicBefore from './MicBefore.svelte';
 	import { primeAtTap, type MicPermission } from './mic-permission';
 	import { resetScrollAncestors } from './scroll-top';
@@ -53,7 +53,7 @@
 		language,
 		voiceType,
 		profile,
-		startVowel,
+		startVowel, chosen = false, told = false,
 		onCaptured,
 		onTake,
 		onReturn,
@@ -69,12 +69,12 @@
 		/** The wizard's stored, guarded readings. */
 		profile: Partial<Record<Vowel, CalibratedFormant>>;
 		/** The vowel the screen opens on. */
-		startVowel: Vowel;
+		startVowel: Vowel; /** The singer chose it, so the circle waits on it. */ chosen?: boolean; /** The screen before said "Seven vowels". */ told?: boolean;
 		onCaptured: (vowel: Vowel, formant: CalibratedFormant) => void;
 		/** Every take's record, for the voice's take record (Step 5; written for every singer). */
 		onTake?: (record: TakeRecord) => void;
 		/** Leave for the summary. */
-		onReturn: () => void;
+		onReturn: (from?: Arrival) => void;
 		/** The second tap of Start over: the wizard clears this voice's readings. */
 		onClearAll: () => void;
 		/** Leave the intake before the seventh core vowel. Nothing recorded this time is kept (A4d, A5). */
@@ -93,7 +93,7 @@
 
 	/** The breathing circle (`circle/`) draws this screen (`circle-on.ts`); what happens is still decided here. `picked`: the singer tapped a vowel, so the screen waits on it. `noFry`: the last take ended because no fry came. */
 	const circle = circleOn();
-	let picked = $state(false);
+	let picked = $state(untrack(() => chosen));
 	let noFry = $state(false);
 
 	// ── State ───────────────────────────────────────────────────────────────
@@ -442,7 +442,7 @@
 {/snippet}
 <div class="capture" bind:this={root}>
 	{#if circle}
-		<CircleStage {language} {ritual} mode={circleMode} {selected} next={pendingSelected} {profile} {notice} {noFry} {reducedMotion}
+		<CircleStage {language} {ritual} mode={circleMode} {selected} next={pendingSelected} {profile} {notice} {noFry} {reducedMotion} {told}
 			label={(v) => buttonLabel(v, states[v], v === selected, language, personalNow, profile[v]?.uncertain)} onPress={pressCircle} onPick={tapVowel} onSeeSpace={onReturn}>
 			<MicBefore {session} {language} place="capture" refresh={ritual.phase} bind:permission={micState} />
 			{#if !running}{@render panels()}{/if}
@@ -521,7 +521,7 @@
 	<!-- Before a visit's first request, what Start will bring (the browser's own prompt). Beside the Start row, so the row stays in view. -->
 	<MicBefore {session} {language} place="capture" refresh={ritual.phase} bind:permission={micState} />
 	{#if seeSpaceShown}
-		<button type="button" class="see-space" onclick={onReturn}>{tv('capture.seeSpace', language)}</button>
+		<button type="button" class="see-space" onclick={() => onReturn()}>{tv('capture.seeSpace', language)}</button>
 	{/if}
 
 	<!-- The vowel space chart, below the buttons (Dann 2026-11-16 00:32). -->

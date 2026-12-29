@@ -8,8 +8,6 @@
 import { BREATHE_MS, SHAPE_MS, SING_MS, TAKE_SECONDS } from '../count-in';
 import type { FryCount, TakePartId } from '../take-line';
 import type { RitualPhase, TakeProgress } from '../capture-ritual.svelte';
-import type { CalibratedFormant, Vowel } from '../engine/types';
-import { CORE_VOWELS } from '../engine/sung';
 import { CIRCLE_PACE } from './circle-on';
 
 type Rgb = readonly [number, number, number];
@@ -116,46 +114,4 @@ export function wordFade(m: Moment): number {
 export function disc(r: number, pulse: number, t: number): string {
 	const k = Math.max(0, r + pulse * (1.5 * Math.max(0, Math.sin(t * 34 + 2.6 * Math.sin(t * 3.1))) - 0.5));
 	return `M${100 - k} 100a${k} ${k} 0 1 0 ${2 * k} 0a${k} ${k} 0 1 0 ${-2 * k} 0Z`;
-}
-
-// ── The vowel space the circle opens into ──────────────────────────────────
-/** Each recorded vowel's own place: fR2 falls from left to right and fR1 rises downward, on log scales fitted to the singer's own readings. */
-export function places(profile: Partial<Record<Vowel, CalibratedFormant>>, vowels: readonly Vowel[]): Map<Vowel, [number, number]> {
-	const have = vowels.filter((v) => (profile[v]?.f1 ?? 0) > 0 && (profile[v]?.f2 ?? 0) > 0);
-	const xs = have.map((v) => -Math.log(profile[v]!.f2!));
-	const ys = have.map((v) => Math.log(profile[v]!.f1));
-	const fit = (n: number, all: number[], from: number, to: number) => {
-		const lo = Math.min(...all);
-		const hi = Math.max(...all);
-		return hi - lo < 1e-6 ? (from + to) / 2 : from + ((n - lo) / (hi - lo)) * (to - from);
-	};
-	return new Map(have.map((v, i) => [v, [fit(xs[i], xs, 2, 198), fit(ys[i], ys, 42, 158)]]));
-}
-
-/** The outline between the circle (`p` 0) and the ground the core vowels enclose (`p` 1). */
-export function opening(at: ReadonlyMap<Vowel, readonly [number, number]>, p: number): string {
-	const pts = CORE_VOWELS.filter((v) => at.has(v)).map((v) => at.get(v)!);
-	if (pts.length < 3) return disc(FULL, 0, 0);
-	const cx = pts.reduce((n, q) => n + q[0], 0) / pts.length;
-	const cy = pts.reduce((n, q) => n + q[1], 0) / pts.length;
-	let d = '';
-	for (let i = 0; i < 180; i++) {
-		const a = (i * Math.PI) / 90;
-		const c = Math.cos(a);
-		const z = Math.sin(a);
-		let far = 0;
-		pts.forEach((q, j) => {
-			const w = pts[(j + 1) % pts.length];
-			const dx = w[0] - q[0];
-			const dy = w[1] - q[1];
-			const det = c * dy - z * dx;
-			if (Math.abs(det) < 1e-9) return;
-			const u = ((q[0] - cx) * dy - (q[1] - cy) * dx) / det;
-			const k = ((q[0] - cx) * z - (q[1] - cy) * c) / det;
-			if (u > 0 && k >= -1e-6 && k <= 1 + 1e-6) far = Math.max(far, u);
-		});
-		const r = FULL * (1 - p) + far * p;
-		d += `${i ? 'L' : 'M'}${(100 + (cx - 100) * p + r * c).toFixed(2)} ${(100 + (cy - 100) * p + r * z).toFixed(2)}`;
-	}
-	return `${d}Z`;
 }
