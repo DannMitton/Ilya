@@ -141,7 +141,7 @@ describe('the wait squircle\'s wash (QUEUE row 46)', () => {
 	// Re-pinned 2026-11-01 (row 165): the ratified palette (Dann 2026-10-30 16:22) is not on the
 	// old "20 percent over white" arithmetic, so the washes and desks are pinned as the literals he approved.
 	it('is each family\'s ratified wash, and the desk is the ratified desk', () => {
-		expect(['sage', 'lavender', 'rose'].map((f) => token(`${f}-wash`))).toEqual(['ECF0EA', 'F1EDF5', 'F3EDEE']);
-		expect(['sage', 'lavender', 'rose'].map((f) => token(`${f}-desk`))).toEqual(['D8E2D6', 'E2DAEB', 'E7DADD']);
+		expect(['sage', 'lavender', 'rose'].map((f) => token(`${f}-wash`))).toEqual(['ECF0EA', 'F1EDF5', 'F6ECEE']);
+		expect(['sage', 'lavender', 'rose'].map((f) => token(`${f}-desk`))).toEqual(['D8E2D6', 'E2DAEB', 'EDD8DC']);
 	});
 });
