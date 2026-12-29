@@ -1,4 +1,4 @@
-/** Where a finding about one note sits: the word under each note (`word-place.ts`), and the words for it (`place-text.ts`). The wording is a DRAFT. */
+/** Where a finding about one note sits: the word under each note (`word-place.ts`), and the words for it (`place-text.ts`). The wording is RULED (Dann 2026-12-29 18:20 UTC; the French decided by Claude, as Dann asked at 18:18). */
 import { describe, expect, it } from 'vitest';
 import type { ParsedScore } from '@ilya/score-parser';
 import { sungReading } from '$lib/analysis/sung-reading';

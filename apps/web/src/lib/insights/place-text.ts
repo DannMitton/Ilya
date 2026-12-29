@@ -1,7 +1,7 @@
 /**
  * WHERE A FINDING ABOUT ONE NOTE SITS, IN WORDS: the beat in a metre *Ilya* counts surely (`beat-place.ts`), the word being
  * sung in any other (`word-place.ts`), and the bar alone where neither is known. WHERE is RULED (Dann 2026-12-29 03:00 UTC);
- * the wording in `i18n.ts` (`insights.event.lead.*`, `insights.place.*`, `insights.tag.*`) is a DRAFT for Dann's ruling.
+ * the wording in `i18n.ts` (`insights.event.lead.*`, `insights.place.*`, `insights.tag.*`) is RULED (Dann 2026-12-29 18:20 UTC; the French decided by Claude, as Dann asked at 18:18).
  */
 import { fill } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';

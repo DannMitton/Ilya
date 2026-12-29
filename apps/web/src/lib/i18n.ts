@@ -2321,7 +2321,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.event.pencil.many': { en: 'Mark these notes in your score.', fr: 'Marquez ces notes sur votre partition.' }, // RULED 15:40
 	'insights.event.pencil.one': { en: 'Mark this note in your score.', fr: 'Marquez cette note sur votre partition.' }, // RULED 15:40
 	'insights.event.lead.one': { en: 'In bar {bars},', fr: 'À la mesure {bars},' }, // RULED 21:48 ("In bar 15, the pitch reaches …")
-	// THE PLACE of a finding about one note (`place-text.ts`): its beat, or the word being sung where the beat isn't sure. WHERE is RULED (Dann 2026-12-29 03:00 UTC). The wording is a DRAFT, for Dann's ruling.
+	// THE PLACE of a finding about one note (`place-text.ts`): its beat, or the word being sung where the beat isn't sure. WHERE is RULED (Dann 2026-12-29 03:00 UTC). The wording is RULED (Dann 2026-12-29 18:20 UTC; the French decided by Claude, as Dann asked at 18:18).
 	'insights.event.lead.beat.on': { en: 'On beat {beat} of bar {bars},', fr: 'Au {ordinal} temps de la mesure {bars},' },
 	'insights.event.lead.beat.after': { en: 'After beat {beat} of bar {bars},', fr: 'Après le {ordinal} temps de la mesure {bars},' },
 	'insights.event.lead.word': { en: 'On {place} in bar {bars},', fr: 'Sur {place}, à la mesure {bars},' },
