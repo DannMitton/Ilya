@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { StubCaptureSession } from '../engine/stub';
 import type { ReadinessResult } from '../engine/readiness';
-import { EXAMPLE_SECONDS, exampleSamples } from './example-sound';
+import { playExample } from './example-sound';
 import { shortPathOn, TRIAL_LISTEN_MS } from './short-path';
 import { say, TRIAL_WORDS, type TrialWord } from './words';
 
@@ -18,15 +18,22 @@ describe('the trial of the shorter path', () => {
 		}
 		expect(say('start' satisfies TrialWord, 'fr', { v: '[i]' })).toBe('Commencer [i]');
 	});
-	it('makes a stand-in sound that is finite, silent between its two halves, and never clips', () => {
-		const sr = 16000;
-		const x = exampleSamples(sr);
-		expect(x.length).toBe(Math.floor(EXAMPLE_SECONDS * sr));
-		const peak = (from: number, to: number) => x.slice(from * sr, to * sr).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
-		expect(x.every(Number.isFinite)).toBe(true);
-		expect(peak(0, EXAMPLE_SECONDS)).toBeCloseTo(0.6, 3);
-		expect(peak(2.2, 2.6)).toBeLessThan(0.01);
-		expect(peak(3, 4)).toBeGreaterThan(0.05);
+	it('the example reports its end once, whether it ends, is stopped, or cannot play', async () => {
+		let audio: { onended?: () => void; paused: number } = { paused: 0 };
+		let play = () => Promise.resolve();
+		vi.stubGlobal('Audio', class { paused = 0; play = () => play(); pause() { this.paused++; } constructor(readonly src: string) { audio = this; } });
+		const ended = vi.fn();
+		const stop = playExample(ended);
+		await Promise.resolve();
+		expect(ended).not.toHaveBeenCalled();
+		stop();
+		audio.onended?.();
+		expect([ended.mock.calls.length, audio.paused]).toEqual([1, 1]);
+		play = () => Promise.reject(new Error('refused'));
+		const refused = vi.fn();
+		playExample(refused);
+		await vi.waitFor(() => expect(refused).toHaveBeenCalledTimes(1));
+		vi.unstubAllGlobals();
 	});
 	it('ends the test at the first fry, and waits the whole time only when none comes', () => {
 		vi.useFakeTimers();

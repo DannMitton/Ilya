@@ -53,6 +53,32 @@ for (const lang of ['en', 'fr'] as const) {
 	});
 }
 
+test('the example plays to its end, and stops when the fry test starts', async ({ page }) => {
+	await page.addInitScript(() => {
+		const w = window as unknown as { heard: HTMLAudioElement[] };
+		w.heard = [];
+		const play = HTMLMediaElement.prototype.play;
+		HTMLMediaElement.prototype.play = function () {
+			w.heard.push(this as HTMLAudioElement);
+			return play.call(this);
+		};
+	});
+	const heard = () => page.evaluate(() => (window as unknown as { heard: HTMLAudioElement[] }).heard.map((a) => [a.ended, a.paused, Math.round(a.duration)]));
+	await open(page, '/?capture=stub&trial=vowels');
+	await page.keyboard.press('Escape');
+	await page.locator('.voice-pill').click();
+	const button = path(page).locator('.play');
+	await button.click();
+	await expect(button).toContainText('Stop the example');
+	await expect(button).toContainText('Hear an example', { timeout: 15_000 });
+	expect(await heard()).toEqual([[true, true, 6]]);
+	await button.click();
+	await expect.poll(async () => (await heard())[1]?.[1]).toBe(false);
+	await go(page).click();
+	await expect(path(page)).not.toHaveAttribute('data-trial-path', 'start');
+	expect((await heard())[1].slice(0, 2)).toEqual([false, true]);
+});
+
 test('no fry: the test says so, and offers no way past it', async ({ page }) => {
 	await open(page, '/?capture=stub&trial=vowels', { room: 'no-fry' });
 	await page.keyboard.press('Escape');

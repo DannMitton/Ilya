@@ -18,7 +18,6 @@ const WORDS = {
 	play: { en: 'Hear an example', fr: 'Écouter un exemple' },
 	playSub: { en: '[i] sung, then [i] in fry', fr: '[i] chanté, puis [i] en friture' },
 	stopPlay: { en: 'Stop the example', fr: 'Arrêter l’exemple' },
-	standIn: { en: 'Stand-in: a computer sound, until a singer’s recording takes its place.', fr: 'Son provisoire, fait par ordinateur, en attendant l’enregistrement d’une voix.' },
 	describe: { en: 'Read a description of the example', fr: 'Lire la description de l’exemple' },
 	description: {
 		en: 'First, [i] is sung on a low note for two seconds. After a silence, [i] returns in fry: the pitch is gone, and you hear separate, crackling pulses.',

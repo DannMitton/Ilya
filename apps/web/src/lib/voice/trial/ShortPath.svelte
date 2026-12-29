@@ -222,7 +222,6 @@
 			<span class="disc" class:playing={!!stopExample} aria-hidden="true"></span>
 			<span>{stopExample ? W('stopPlay') : W('play')}{#if sub}<small>{W('playSub')}</small>{/if}</span>
 		</button>
-		<p class="stand-in">{W('standIn')}</p>
 	</div>
 {/snippet}
 
@@ -289,7 +288,6 @@
 			{#if later}<button type="button" class="link" onclick={() => later && choose(later)}>{tv('capture.stuck.skip', language)}</button>{/if}
 			{#if after !== 'no-fry'}
 				<button type="button" class="link" onclick={toggleExample}>{stopExample ? W('stopPlay') : W('play')}</button>
-				{#if stopExample}<p class="stand-in centred">{W('standIn')}</p>{/if}
 			{/if}
 		{/if}
 		<p class="label" id="trial-core">{W('core')}</p>
@@ -399,15 +397,6 @@
 		height: 12px;
 		border: 0;
 		background: var(--ink-on-jewel);
-	}
-	.stand-in {
-		padding: var(--space-4) var(--space-8);
-		border-left: 2px solid var(--ink-tertiary);
-		font-size: var(--text-2);
-		color: var(--ink-secondary);
-	}
-	.centred {
-		align-self: center;
 	}
 	details {
 		font-size: var(--text-2);
