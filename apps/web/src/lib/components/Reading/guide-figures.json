@@ -252,7 +252,7 @@
 	"qs-transcribe-4-text_en": {
 		"desk": [
 			1400,
-			773
+			732
 		],
 		"phone": [
 			780,
@@ -262,7 +262,7 @@
 	"qs-transcribe-4-text_fr": {
 		"desk": [
 			1400,
-			773
+			732
 		],
 		"phone": [
 			780,
@@ -296,13 +296,13 @@
 	"qs-transcribe-6-page_en": {
 		"desk": [
 			1400,
-			764
+			732
 		]
 	},
 	"qs-transcribe-6-page_fr": {
 		"desk": [
 			1400,
-			764
+			732
 		]
 	},
 	"qs-transcribe-6b-legend_en": {

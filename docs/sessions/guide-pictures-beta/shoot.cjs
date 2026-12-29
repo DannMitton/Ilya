@@ -47,7 +47,7 @@ async function fillPiece(page, L) {
   // Fill the song's title so the page head is not the placeholder (Fable r1, item 9).
   await openSheet(page); await setBand(page, R.INPUT, false); await setBand(page, R.PIECE, true);
   const set = async (ph, v) => { const f = page.getByPlaceholder(ph).first(); if (await f.count()) { await f.fill(v).catch(e => console.log('meta', String(ph), e.message.split('\n')[0])); await page.keyboard.press('Tab'); await page.waitForTimeout(300); } };
-  await set(/^(Aria or song title|Aria ou titre du chant)$/, 'Серенада Дон-Жуана');
+  await set(/^(Aria or song title|Air ou titre de la pièce)$/, 'Серенада Дон-Жуана');
   await set(/^(Opera, song cycle|Opéra, cycle)/, 'Op. 38, no. 1');
   const pick = async (ph, typed, re) => { const tr = page.getByLabel(ph).first(); if (!(await tr.count())) return console.log('no field', String(ph)); await tr.click(); await page.waitForTimeout(400); const f = page.locator('input.select-search').first(); await f.fill(typed); await page.waitForTimeout(600);
     const o = page.getByRole('option', { name: re }).first(); if (await o.count()) await o.click(); else { console.log('no option', String(re)); await page.keyboard.press('Enter'); } await page.waitForTimeout(400); };
