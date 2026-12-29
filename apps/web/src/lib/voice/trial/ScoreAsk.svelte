@@ -1,6 +1,6 @@
 <!--
 	THE TRIAL (`short-path.ts`): what INPUT asks first after the first page's Score. The singer's question is "Where does my score go?".
-	NOT RULED: the words. The button opens the file picker; the line under it says what a score can be, and where a mouse can drop one.
+	The words are RULED by Dann 2026-12-29, 14:39 UTC, English and French. The button opens the file picker; the line under it says what a score can be, and where a mouse can drop one.
 -->
 <script lang="ts">
 	import { pointer } from '$lib/components/Drawer/IntakeCamera.svelte';
