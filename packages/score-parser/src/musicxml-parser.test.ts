@@ -20,6 +20,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { resolveTempo } from './tempo-seam';
 import { parseXml } from './mini-xml.test-support';
 import { MusicXmlScoreParser } from './musicxml-parser';
 import type { MusicXmlScoreInput, ParseResult } from './types';
@@ -401,6 +402,18 @@ describe('MusicXmlScoreParser: diagnostics and degraded sources', () => {
 		expect(await at('<offset sound="yes">4</offset>')).toEqual([second, second]);
 		expect(await at('<offset>4</offset>')).toEqual([start, start]);
 		expect(await at('<offset sound="yes">-4</offset>')).toEqual([start, start]);
+	});
+
+	it('keeps the heading beside a number that has a direction of its own', async () => {
+		const direction = (type: string) => `<direction placement="above"><direction-type>${type}</direction-type></direction>`;
+		const words = direction('<words>Andante tranquillo</words>');
+		const number = direction('<metronome><beat-unit>quarter</beat-unit><per-minute>96</per-minute></metronome>');
+		for (const marks of [words + number, number + words]) {
+			const { score } = await parser.parse(xmlInput(`<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list>
+      <part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>${marks}
+        <note><rest/><duration>8</duration><type>half</type></note></measure></part></score-partwise>`));
+			expect(resolveTempo(score)).toMatchObject({ provenance: 'encoded', bpm: 96, printedText: 'Andante tranquillo' });
+		}
 	});
 
 	it('reads tempo from <sound> when <metronome> is absent', async () => {

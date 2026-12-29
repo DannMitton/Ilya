@@ -72,7 +72,7 @@
  * below is the closed form, verified. What the page does not give is the target.
  */
 
-import type { Fraction, NoteBase, ParsedScore, TempoMarking, TimeSignature } from './types';
+import type { Fraction, NoteBase, ParsedScore, TempoMarking, TempoWord, TimeSignature } from './types';
 import { addFrac, fracCompare, fractionToNumber, mulFrac, normalizeFraction } from './fraction';
 import { NOTE_VALUES, withDots } from './note-values';
 import { resolveTempoTerm, TEMPO_TIER_BANDS, type TempoTier } from './tempo-terms';
@@ -451,6 +451,17 @@ function steadyTerm(text: string): { r: NonNullable<ReturnType<typeof resolveTem
 }
 
 /**
+ * The heading a metronome number stands beside: its own direction's words, else the last steady tempo in the number's bar
+ * that is not after it, since many programs write the words and the number as two directions.
+ */
+function headingOf(mark: TempoMarking, words: readonly TempoWord[]): string | undefined {
+	if (mark.text && steadyTerm(mark.text)) return mark.text;
+	const at = (p: TempoWord | TempoMarking) => p.rhythmicPosition.fraction.numerator / p.rhythmicPosition.fraction.denominator;
+	const beside = words.filter((w) => w.measureIndex === mark.measureIndex && at(w) <= at(mark) && steadyTerm(w.text));
+	return beside.at(-1)?.text ?? mark.text;
+}
+
+/**
  * The tempo in force for the piece, with provenance.
  *
  * Never returns `undefined` since row 48 (2026-10-15): where the score states
@@ -508,6 +519,7 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 	const encoded = firstEncoded(markings);
 	const headed = encoded && words.some((w) => w.measureIndex < encoded.measureIndex && (w.numberUnread || steadyTerm(w.text)));
 	if (encoded && !headed) {
+		const heading = headingOf(encoded, words);
 		return {
 			bpm: encoded.bpm,
 			provenance: 'encoded',
@@ -516,7 +528,7 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 			beatUnitDots: encoded.beatUnitDots ?? 0,
 			steadyMarkingCount,
 			gradualCues,
-			...(encoded.text ? { printedText: encoded.text } : {}),
+			...(heading ? { printedText: heading } : {}),
 		};
 	}
 

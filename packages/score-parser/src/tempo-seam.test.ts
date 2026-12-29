@@ -114,8 +114,17 @@ describe('a heading and a metronome number in different bars', () => {
 		const words = [{ measureIndex: 0, text: 'Andante' }];
 		expect(resolveTempo(scoreOf({ words, markings: later(40) }))).toMatchObject({ provenance: 'inferred', printedText: 'Andante' });
 		expect(resolveTempo(scoreOf({ words, markings: later(0) }))).toMatchObject({ provenance: 'encoded', bpm: 112 });
+		expect(resolveTempo(scoreOf({ words, markings: later(0) })).printedText).toBe('Andante');
 		// « dolce » is no heading, and neither is « rit. ».
 		expect(resolveTempo(scoreOf({ words: [{ measureIndex: 0, text: 'dolce' }, { measureIndex: 1, text: 'rit.' }], markings: later(40) })).provenance).toBe('encoded');
+	});
+
+	it('shows the heading of the number\'s own bar, and no other word', () => {
+		const shown = (words: Array<{ measureIndex: number; text: string }>, markings = later(0)) => resolveTempo(scoreOf({ words, markings })).printedText;
+		expect(shown([{ measureIndex: 0, text: 'Andante' }, { measureIndex: 0, text: 'dolce' }])).toBe('Andante');
+		expect(shown([{ measureIndex: 0, text: 'dolce' }])).toBeUndefined();
+		expect(shown([{ measureIndex: 1, text: 'Allegro' }])).toBeUndefined();
+		expect(shown([{ measureIndex: 0, text: 'Andante' }], [{ ...later(0)[0], text: 'Allegro' }] as never)).toBe('Allegro');
 	});
 });
 

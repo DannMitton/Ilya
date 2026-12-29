@@ -28,6 +28,9 @@ const ask = workerClient<TempoRequest, TempoResponse>('the tempo reader', () => 
 /** The published Italian model asks for a list of words that is not published with it, and says so in the console for each page. It is told to ask for none. */
 const NO_OWN_WORDS = 'user_words_suffix \n';
 
+/** tesseract also counts the specks above the letters of scattered print, as an error in the console. Its remarks go nowhere. */
+const NO_REMARKS = { debug_file: '/dev/null' };
+
 /** Starts the Italian reader. tesseract.js tells only `errorHandler` of a model that did not load. */
 async function start(): Promise<TesseractLike> {
 	const { createWorker } = await import('tesseract.js');
@@ -53,7 +56,7 @@ const onPage = (w: ReadWord, row: RowPicture): ReadWord => ({
 async function readLines(w: TesseractLike, page: Blob, rows: readonly RowPicture[]): Promise<ReadWord[][]> {
 	const read = async (image: Blob) => wordLinesOf((await w.recognize(image, {}, { blocks: true })).data.blocks).map((line) => line.map(sure));
 	const lines: ReadWord[][] = [];
-	await w.setParameters({ tessedit_pageseg_mode: ONE_LINE, user_defined_dpi: '200' });
+	await w.setParameters({ tessedit_pageseg_mode: ONE_LINE, user_defined_dpi: '200', ...NO_REMARKS });
 	for (const row of rows) lines.push(...(await read(row.picture)).map((line) => line.map((word) => onPage(word, row))));
 	await w.setParameters({ tessedit_pageseg_mode: SCATTERED });
 	lines.push(...(await read(page)));
