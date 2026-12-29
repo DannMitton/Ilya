@@ -76,9 +76,11 @@
 		corner?: Snippet;
 		/** The field is showing the score's derived words, not text of the singer's: leaving it changes nothing (step 9). */
 		scoreWords?: boolean;
+		/** The empty field's words, where INPUT asks for the score first. */
+		ask?: string;
 	}
 
-	let { language, songId, lyricsText, poemText, disabled = false, loading = false, oninput, onpoemedit, onflush, corner, scoreWords = false }: Props = $props();
+	let { language, songId, lyricsText, poemText, disabled = false, loading = false, oninput, onpoemedit, onflush, corner, scoreWords = false, ask }: Props = $props();
 
 	const VIEWS: InputView[] = ['poem', 'lyrics'];
 	const view = $derived(inputViews.view);
@@ -124,7 +126,7 @@
 	const afterAnswer = (): void => document.getElementById(`intake-tab-${view}`)?.focus();
 	/* The Lyrics placeholder's French is owed and left empty, so in French the
 	   field draws none until Dann rules (`i18n.ts`, `intake.placeholderLyrics`). */
-	const placeholder = $derived(view === 'poem' ? t('intake.placeholder', language) : tIfPresent('intake.placeholderLyrics', language));
+	const placeholder = $derived(ask ?? (view === 'poem' ? t('intake.placeholder', language) : tIfPresent('intake.placeholderLyrics', language)));
 
 	let taEl = $state<HTMLTextAreaElement | undefined>(undefined);
 	let layerEl = $state<HTMLDivElement | undefined>(undefined);

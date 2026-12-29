@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,551 keys.
+   This file holds 1,555 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -58,7 +58,7 @@
    inspector.     65  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/TakeoverFrame.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    install.        9  lib/components/InstallPrompt.svelte
    first.          7  lib/components/Welcome/FirstSheet.svelte
-   intake.        70  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   intake.        74  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MelodyPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
@@ -1003,6 +1003,11 @@ const strings: Record<string, Record<Language, string>> = {
 	// reads it. Change one and change the other.
 	'intake.caption':     { en: 'A score or a photograph can go here too, or you can choose a file.', fr: 'Une partition ou une photographie peut aussi aller ici, ou vous pouvez choisir un fichier.' },
 	'intake.captionLink': { en: 'choose a file', fr: 'choisir un fichier' },
+	// INPUT after the first page's Score. DRAFT, NOT RULED (put to Dann 2026-12-29).
+	'intake.score.placeholder': { en: 'Add your score here: a PDF, a photo, or a MusicXML file.', fr: 'Ajoutez ici votre partition\u00a0: un PDF, une photo ou un fichier MusicXML.' },
+	'intake.score.caption': { en: 'Drop it in this box, or choose a file.', fr: 'Déposez-la dans ce cadre, ou choisissez un fichier.' },
+	'intake.score.captionPhone': { en: 'To add it, choose a file.', fr: 'Pour l’ajouter, choisissez un fichier.' },
+	'intake.score.captionLink': { en: 'choose a file', fr: 'choisissez un fichier' },
 	// A text brought to INPUT (`components/Drawer/BroughtTextCard.svelte`). Ruled by Dann, EN and FR (2026-12-25 and 26); the link line's English is Dann's own.
 	'intake.brought.link': { en: 'While Ilya can’t read a website’s contents natively, you can copy a page’s contents and paste them here. Ilya filters out everything except the Russian.', fr: 'Puisqu’Ilya ne peut pas lire directement le contenu d’un site Web, vous pouvez le copier à partir de la page et le coller ici. Ilya n’en garde que le russe.' },
 	'intake.brought.open': { en: 'Open {site}', fr: 'Ouvrir {site}' },

@@ -1,5 +1,6 @@
 /** The first page as the page holds it: when it opens, and where its three ways in go. */
 import type { TabId } from '$lib/destinations';
+import { inputViews } from '$lib/text/input-views.svelte';
 import { hasSeenWelcome } from '$lib/welcome-seen';
 import { ringNext } from './first-ring';
 
@@ -36,7 +37,12 @@ export class FirstSteps {
 	go = (place: FirstPlace): void => {
 		ringNext(place);
 		if (place === 'voice') this.voice();
-		// INPUT takes a text and a score. It stands beside the page the singer came for.
-		else this.#page.goToTab(place === 'score' ? 'markup' : 'text', this.#page.openInput);
+		else {
+			// INPUT takes a text and a score. It asks for the one the singer chose, beside the page they came for.
+			this.#page.goToTab(place === 'score' ? 'markup' : 'text', () => {
+				inputViews.wantsScore = place === 'score';
+				this.#page.openInput();
+			});
+		}
 	};
 }

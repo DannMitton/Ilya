@@ -1,4 +1,5 @@
 /** The first page: Text, Score, and Voice, the ring around the next thing to do, and VOICE in the bar (Dann, 2026-12-28 and 29). */
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { voiceStore } from './helpers';
 
@@ -64,4 +65,38 @@ test('a singer with a voice: VOICE in the bar opens it, and the first page rings
 	await page.locator('.sigil').click();
 	await sheet(page).getByRole('button', { name: /^Voice/ }).click();
 	await expect(page.locator('.vp-door').first()).toBeFocused();
+});
+
+for (const lang of ['en', 'fr'] as const) {
+	test(`after Score, INPUT asks for the score: the ring is around its box, the file link has the focus, and a dropped score opens in MELODY (${lang})`, async ({ page }) => {
+		let pickers = 0;
+		page.on('filechooser', () => (pickers += 1)); // from the start: a listener set beside the key press comes too late
+		await open(page, { lang });
+		await sheet(page).getByRole('button', { name: /^(Score|Partition)/ }).click();
+		const box = page.locator('.intake');
+		await expect(page.locator('.header-bar.tab-markup')).toBeVisible();
+		await expect(page.locator('.intake .caption-link')).toBeFocused();
+		await expect(box).toHaveCSS('outline-style', 'solid');
+		await expect(field(page)).toHaveAttribute('placeholder', /^(Add your score here|Ajoutez ici votre partition)/);
+		await page.keyboard.press('Enter');
+		await expect.poll(() => pickers).toBe(1);
+		await box.evaluate((el, xml) => {
+			const dataTransfer = new DataTransfer();
+			dataTransfer.items.add(new File([xml], 'song.musicxml'));
+			el.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+		}, readFileSync(new URL('../src/lib/omr/fixtures/barline-clean-4-4.musicxml', import.meta.url), 'utf8'));
+		await expect(page.locator('.receipt-score')).toContainText('song.musicxml', { timeout: 30_000 });
+		await expect(box).toHaveCSS('outline-style', 'none');
+		await expect(page.locator('.header-bar.tab-markup')).toBeVisible();
+	});
+}
+
+test('Text after Score asks for the text again', async ({ page }) => {
+	await open(page);
+	await sheet(page).getByRole('button', { name: /^Score/ }).click();
+	await expect(field(page)).toHaveAttribute('placeholder', /^Add your score/);
+	await page.locator('.sigil').click();
+	await sheet(page).getByRole('button', { name: /^Text/ }).click();
+	await expect(field(page)).toHaveAttribute('placeholder', /poem/);
+	await expect(page.locator('.intake')).toHaveCSS('outline-style', 'none');
 });

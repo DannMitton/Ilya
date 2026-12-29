@@ -164,6 +164,9 @@
 	let views = $state<ReturnType<typeof IntakeViews> | undefined>(undefined);
 	let fileInputEl = $state<HTMLInputElement | undefined>(undefined);
 
+	/** After the first page's Score, the field's two lines speak of the score. A phone cannot drop a file, so its line does not say so. */
+	const askScore = $derived(inputViews.wantsScore && !score);
+
 	function chooseFile(): void {
 		fileInputEl?.click();
 	}
@@ -285,6 +288,7 @@
 			{onpoemedit}
 			{onflush}
 			scoreWords={poemDerived}
+			ask={askScore ? t('intake.score.placeholder', language) : undefined}
 		>
 			{#snippet corner()}
 				{#if pointer.coarse}
@@ -326,14 +330,14 @@
 		     poem in, and its link is the one way in that needs no mouse. The drop hint now reads only beside a
 		     score, where Replace is the keyboard's way. -->
 		{#if !score}
-			{@const caption = t('intake.caption', language)}
-			{@const link = t('intake.captionLink', language)}
+			{@const caption = t(askScore ? (pointer.coarse ? 'intake.score.captionPhone' : 'intake.score.caption') : 'intake.caption', language)}
+			{@const link = t(askScore ? 'intake.score.captionLink' : 'intake.captionLink', language)}
 			{@const at = caption.indexOf(link)}
 			<p class="intake-caption">
 				{#if at === -1}
 					{caption}
 				{:else}
-					{caption.slice(0, at)}<button type="button" class="caption-link" onclick={chooseFile}>{link}</button>{caption.slice(at + link.length)}
+					{caption.slice(0, at)}<button type="button" class="caption-link" aria-describedby={askScore ? 'score-kinds' : undefined} onclick={chooseFile}>{link}</button>{caption.slice(at + link.length)}{#if askScore}<span id="score-kinds" hidden>{t('intake.score.placeholder', language)}</span>{/if}
 				{/if}
 			</p>
 		{/if}
