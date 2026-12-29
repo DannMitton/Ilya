@@ -976,7 +976,7 @@
 	}
 
 	/** The first page. Ilya's name in the header opens it. */
-	const first = new FirstSteps({ songCount: () => opened?.pointer.songCount ?? 0, inStudio: () => destination === 'studio', goToTab, openInput: doors.input, openVoice: doors.voiceBand });
+	const first = new FirstSteps({ songCount: () => opened?.pointer.songCount ?? 0, inStudio: () => destination === 'studio', goToTab, openInput: doors.input, openVoice: () => (hasAnyReadings(voice.formants) ? doors.voiceBand() : doors.opening()) });
 
 	/** The heading in view, which the table of contents marks. */
 	let activeHeadingId = $state<string | null>(null);

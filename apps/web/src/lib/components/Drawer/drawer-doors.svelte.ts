@@ -52,6 +52,14 @@ export class DrawerDoors {
 		this.calibrating = true;
 	};
 
+	/** VOICE's opening. It needs no voice saved: the singer's turn makes one. Over the recording screen it changes nothing. */
+	opening = (): void => {
+		this.#page.raise();
+		if (this.calibrating) return;
+		this.#ask('opening', true);
+		this.calibrating = true;
+	};
+
 	/** The recording screen is put away, as ← Back does. */
 	exit = (): void => {
 		this.calibrating = false;

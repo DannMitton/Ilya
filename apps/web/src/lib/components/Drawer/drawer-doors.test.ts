@@ -28,6 +28,14 @@ describe('the doors into the drawer', () => {
 		expect(log).toEqual(['raise', BAND_IDS.scoreMarkup]);
 	});
 
+	it('opens VOICE’s opening with no voice saved, and leaves a recording screen that is already up alone', () => {
+		doors.opening();
+		expect(doors.calibrating).toBe(true);
+		expect(doors.request).toEqual({ phase: 'opening', n: 1, fromRest: true });
+		doors.opening();
+		expect(doors.request?.n).toBe(1);
+	});
+
 	it('scrolls to a band’s head', () => {
 		doors.input();
 		expect(log).toEqual(['raise', BAND_IDS.input]);

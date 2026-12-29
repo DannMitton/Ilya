@@ -47,16 +47,12 @@ for (const lang of ['en', 'fr'] as const) {
 
 		await page.locator('.sigil').click();
 		await sheet(page).getByRole('button', { name: /^(Voice|Voix)/ }).click();
-		const start = page.locator('.ps-first .ps-primary');
-		await expect(start).toBeFocused();
-		await expect(start).toHaveCSS('outline-style', 'solid');
-		await start.click();
-		await expect(page.locator('.vp-door').first()).toBeVisible();
+		await expect(page.locator('.opening .one')).toBeFocused();
 	});
 }
 
-test('a singer with a voice: VOICE in the bar opens it, and the first page rings the door to the vowels', async ({ page }) => {
-	await open(page, { store: voiceStore(), seen: true });
+test('a singer with vowels recorded: VOICE in the bar opens it, and the first page rings the door to the vowels', async ({ page }) => {
+	await open(page, { store: voiceStore({ formants: { i: { f1: 296, f2: 1705, f1Bandwidth: 60, f2Bandwidth: 90, source: 'measured', confidence: 'high', reading: 'captured' } } }), seen: true });
 	await expect(sheet(page)).toHaveCount(0);
 	await page.locator('#tab-learn').click();
 	await expect(page.locator('.voice-pill')).toHaveAccessibleName('Voice: your vowels'); // CONTROLS has a button named Voice

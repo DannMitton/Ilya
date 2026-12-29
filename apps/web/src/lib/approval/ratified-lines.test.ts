@@ -162,6 +162,21 @@ describe('ratified lines of INPUT after the first page’s Score', () => {
 	});
 });
 
+/* VOICE's opening (Dann 2026-12-29 18:08 UTC: "yes the table is fine"). */
+it('ratified lines of VOICE’s opening, both languages', () => {
+	const LINES: Record<string, [string, string]> = {
+		'opening.listen': ['Listen', 'Écoutez'],
+		'opening.fry': ['Vocal fry', 'Friture vocale'],
+		'opening.fryIs': ['A low, creaky sound, gentle on the voice.', 'Un son grave et grésillant, doux pour la voix.'],
+		'opening.turn': ['Your turn', 'À vous'],
+		'opening.turnHow': ['Let your voice sink until it creaks.', 'Laissez descendre votre voix jusqu’au grésillement.'],
+		'opening.turnKept': ['Ilya measures the fry, then erases the sound on your device.', 'Ilya mesure la friture, puis efface le son sur votre appareil.'],
+		'opening.seven': ['Seven vowels', 'Sept voyelles'],
+		'opening.sevenHow': ['Record them in one sitting, about 15 seconds each.', 'Captez-les en une seule séance, environ 15 secondes chacune.'],
+	};
+	for (const [key, [en, fr]] of Object.entries(LINES)) expect([t(key, 'en'), t(key, 'fr')], key).toEqual([en, fr]);
+});
+
 /* QUEUE row 123. Two sentences in the Guide's `guide-witnesses` paragraph, ratified by Dann
    2026-10-19 21:09 (both languages). The pins are written with escapes so a copy that loses a
    character fails them:   is the no-break space before the French colon, and ɡ is the

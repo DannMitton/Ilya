@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,556 keys.
+   This file holds 1,567 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -69,6 +69,7 @@
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.        20  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    offline.        2  lib/score/ScoreUploader.svelte, lib/score/page-upload.ts, lib/components/Reading/ReadingDocument.svelte
+   opening.       11  VOICE's opening: lib/voice/opening/VoiceOpening.svelte, lib/voice/CalibrationWizard.svelte
    pacifier.      16  lib/voice/capture-ritual.svelte.ts
    paper.          8  lib/components/Drawer/PaperSizeRow.svelte, lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
@@ -1380,6 +1381,18 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.characteristics.editButton': { en: 'Edit voice characteristics', fr: 'Modifier les caractéristiques vocales' },
 	// UNUSED SINCE N.203 lane 60 Step 5 (the summary became "Your vowel space": same). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.characteristics.addButton': { en: 'Add voice characteristics', fr: 'Ajouter des caractéristiques vocales' },
+	// VOICE's opening (`voice/opening/VoiceOpening.svelte`). RULED by Dann 2026-12-29 18:08 UTC, but not the three `aria` lines, which are only heard.
+	'opening.listen': { en: 'Listen', fr: 'Écoutez' },
+	'opening.fry': { en: 'Vocal fry', fr: 'Friture vocale' },
+	'opening.fryIs': { en: 'A low, creaky sound, gentle on the voice.', fr: 'Un son grave et grésillant, doux pour la voix.' },
+	'opening.turn': { en: 'Your turn', fr: 'À vous' },
+	'opening.turnHow': { en: 'Let your voice sink until it creaks.', fr: 'Laissez descendre votre voix jusqu’au grésillement.' },
+	'opening.turnKept': { en: 'Ilya measures the fry, then erases the sound on your device.', fr: 'Ilya mesure la friture, puis efface le son sur votre appareil.' },
+	'opening.seven': { en: 'Seven vowels', fr: 'Sept voyelles' }, // after an accepted fry, in place of `calib.readiness.complete`
+	'opening.sevenHow': { en: 'Record them in one sitting, about 15 seconds each.', fr: 'Captez-les en une seule séance, environ 15 secondes chacune.' },
+	'opening.aria.listen': { en: 'Listen to the example', fr: 'Écouter l’exemple' },
+	'opening.aria.stop': { en: 'Stop the example', fr: 'Arrêter l’exemple' },
+	'opening.aria.start': { en: 'Start your vocal fry', fr: 'Commencer votre friture vocale' },
 	'calib.welcome.title': { en: 'Finding Your Resonances', fr: 'Trouver vos résonances' },
 	// Lane 173: the last two sentences (the other three vowels) RATIFIED by Dann 2026-12-20 17:07 UTC (card, EN and FR).
 	'calib.welcome.lede': { en: 'Ilya will measure your voice to build a resonance profile, which is a map of your voice\'s resonances that will be applied to your repertoire to determine how well it suits your voice. Follow the prompts. This wizard assumes you read IPA. Your device needs a working mic and you should be in a quiet space for the best capture of your resonances. Ilya builds your profile from seven core vowels, which together trace the outline of your vowel space. Record all seven in one sitting, and Ilya saves your profile. Then record the other three to complete your profile. If they are still new to you, Ilya can synthesize them until you do.', fr: 'Ilya mesurera votre voix afin de constituer un profil de résonances, c\u2019est-à-dire une carte des résonances de votre voix, qui sera ensuite appliquée à votre répertoire pour en évaluer la correspondance. Suivez les indications. Cet assistant présume que vous lisez l\u2019API. Votre appareil doit disposer d\u2019un microphone fonctionnel, et vous devriez vous trouver dans un endroit calme pour bien capter vos résonances. Ilya établit votre profil à partir de sept voyelles de base, qui tracent ensemble le contour de votre espace vocalique. Captez les sept en une seule séance, et Ilya enregistre votre profil. Captez ensuite les trois autres pour compléter votre profil. Si elles vous sont encore nouvelles, Ilya peut les synthétiser d’ici là.' },
