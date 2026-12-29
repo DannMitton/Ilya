@@ -25,7 +25,7 @@
 	 * moments here are the marks the score page draws.
 	 */
 	import { flushSync, tick, untrack } from 'svelte';
-	import { barNamer } from './bar-name';
+	import { barNamer } from './bar-name'; import { placesOf, placeTag } from './place-text';
 	import { fill, fillMarks } from '$lib/phrasing';
 	import TitleHeader from '$lib/components/Paper/TitleHeader.svelte';
 	import RunningHeader from '$lib/components/Paper/RunningHeader.svelte';
@@ -171,7 +171,7 @@
 	const analysisScore = $derived(sung?.analysisScore ?? null);
 	const vowelResolver = $derived(sung?.vowelResolver ?? null);
 	const verses = $derived(verseBars(sung?.render, language)); // a later pass's bar names its verse, « %m · couplet %v »
-	const barName = $derived(barNamer(analysisScore, verses.tag));
+	const barName = $derived(barNamer(analysisScore, verses.tag)); const syllables = $derived(sung ? sungLine(sung, pairings, drawnUnderlay) : []); const placeOf = $derived(placesOf(sung, syllables));
 	const analyzed = $derived(sung ? resolveAdvice(analyzeScore(sung.analysisScore, adapted.snapshot, sung.vowelResolver)) : null);
 	// QUEUE row 69: the vowels the page rests on that the singer never sampled.
 	const placeholders = $derived(placeholderVowels(analyzed));
@@ -209,7 +209,7 @@
 	/* The comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
 	const commentRun = $derived(
 		commentNotes && model
-			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, time: model.time, language, barOf: barName, placeholders, syllableOf: sung?.syllableOf, generic: adapted.generic, syllables: sung ? sungLine(sung, pairings, drawnUnderlay) : [], keep: (c) => !c.treble && speaks(c) })
+			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, time: model.time, language, barOf: barName, placeOf, placeholders, syllableOf: sung?.syllableOf, generic: adapted.generic, syllables, keep: (c) => !c.treble && speaks(c) })
 			: null,
 	);
 	const commentSelection = $derived(commentRun?.selection ?? null);
@@ -232,7 +232,7 @@
 	});
 
 	function commentTag(r: RenderedComment): string {
-		return [fillMarks(T('loupe.measureTagShort'), { m: commentBar(r) }), commentPitch(r)].filter(Boolean).join(' · ');
+		return [fillMarks(T('loupe.measureTagShort'), { m: commentBar(r) }), placeTag(placeOf(r.comment.eventId), language), commentPitch(r)].filter(Boolean).join(' · ');
 	}
 
 	const commentPitch = (r: RenderedComment): string => { const p = analysisScore?.vocalLine.find((e) => e.id === r.comment.eventId)?.pitch; return p ? P(p) : ''; };

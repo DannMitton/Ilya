@@ -10,6 +10,7 @@
  *    (`GuideContent.svelte`); each other event note that prints on its own takes one of the comments' slots.
  */
 import type { BarName } from './bar-name';
+import type { PlaceOf } from './place-text';
 import { pitchToMidi as pitchMidi, type IntakeAnswers, type NoteCondition, type PhonationTotals, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import type { Language } from '$lib/i18n';
 import { COMMENT_DEFAULTS, isTreble, noteComments, noteFacts, selectComments, type CommentsSelection, type NoteComment } from './comments';
@@ -32,6 +33,7 @@ export interface CommentsWithEventsInput {
 	language: Language;
 	/** The printed bar of a measure index. */
 	barOf: BarName;
+	placeOf?: PlaceOf;
 	placeholders?: readonly string[];
 	/** The words as sung (`sung-reading.ts`), for the lines that read them. */
 	syllableOf?: SyllableOf;
@@ -58,6 +60,7 @@ export function commentsWithEvents(o: CommentsWithEventsInput): { selection: Com
 		language: o.language,
 		intake: o.intake,
 		barOf: o.barOf,
+		...(o.placeOf ? { placeOf: o.placeOf } : {}),
 		commentIds: new Set(pool.filter((c) => c.kinds.length > 0).map((c) => c.eventId)),
 		placeholders: new Set(o.placeholders ?? []),
 		generic: o.generic,

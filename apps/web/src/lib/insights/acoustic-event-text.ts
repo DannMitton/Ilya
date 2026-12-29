@@ -13,6 +13,7 @@ import type { IntakeAnswers } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
 import type { BarName } from './bar-name';
+import { leapLead, placeLead, type NotePlace, type PlaceOf } from './place-text';
 import { shortCitations } from './comment-sources';
 import { italicRuns, type Run } from '../italics';
 import { EVENT_CITATIONS, type EventLine } from './acoustic-event-sources';
@@ -72,6 +73,8 @@ export interface EventPageInputs {
 	intake?: IntakeAnswers;
 	/** The printed bar of a measure index, as the comments name it (verse tags included). */
 	barOf: BarName;
+	/** Where in its bar a note sits, named where a finding is about that note alone. Absent names the bar only. */
+	placeOf?: PlaceOf;
 	/** The notes that carry a note comment, before the budget: item 9 joins them. */
 	commentIds: ReadonlySet<string>;
 	/** Vowels whose fR1 is a placeholder on this page. */
@@ -85,6 +88,8 @@ export interface EventPageInputs {
 export interface NamedBars {
 	labels: string[];
 	many: boolean;
+	/** Set where the places are one note whose beat or word is known. */
+	at?: NotePlace;
 }
 
 /** The places' bars, each once, in performance order: "15", or "14 to 16" for a place that spans bars. */
@@ -98,13 +103,20 @@ function barsOf(places: readonly Place[], i: EventPageInputs): NamedBars {
 		if (!labels.includes(label)) labels.push(label);
 		spans ||= a !== b;
 	}
-	return { labels, many: spans || labels.length > 1 };
+	const only = places.length === 1 && places[0].heads.length === 1 ? i.placeOf?.(places[0].eventId) : null;
+	return { labels, many: spans || labels.length > 1, ...(only ? { at: only } : {}) };
+}
+
+/** "In bar 15," or, for one note whose place is known, "On beat 3 of bar 15,". */
+function leadOf(bars: NamedBars, language: Language): string {
+	const named = { bars: joinList(bars.labels, language) };
+	if (bars.at) return placeLead(bars.at, named.bars, language);
+	return fill(t(bars.many ? 'insights.event.lead.many' : 'insights.event.lead.one', language), named);
 }
 
 /** A ruled "Here …" sentence, opening with the places (Dann 21:48). */
 export function placed(sentenceKey: string, bars: NamedBars, language: Language, vars: Record<string, string> = {}): string {
-	const where = fill(t(bars.many ? 'insights.event.lead.many' : 'insights.event.lead.one', language), { bars: joinList(bars.labels, language) });
-	return fill(t(sentenceKey, language), { ...vars, where });
+	return fill(t(sentenceKey, language), { ...vars, where: leadOf(bars, language) });
 }
 
 const cite = (line: EventLine, language: Language): Run[] => shortCitations(EVENT_CITATIONS[line], language);
@@ -250,7 +262,9 @@ export function eventPage(i: EventPageInputs): EventPage {
 	if (alone.length) {
 		const bars = barsOf(alone, i);
 		// One leap over a barline is still one leap, so the labels are counted, not the bars.
-		const leadText = fill(T(bars.labels.length > 1 ? 'insights.event.leap.lead.many' : 'insights.event.leap.lead.one'), { bars: joinList(bars.labels, language) });
+		const leadText = bars.at
+			? leapLead(bars.at, bars.labels[0], language)
+			: fill(T(bars.labels.length > 1 ? 'insights.event.leap.lead.many' : 'insights.event.leap.lead.one'), { bars: joinList(bars.labels, language) });
 		note('leap', alone, [
 			{ runs: withCite(leadText, 'leap.fact', language), rows: EVENT_CITATIONS['leap.fact'], bare: italicRuns(leadText), citeText: runsText(cite('leap.fact', language)) },
 			line('insights.event.leap.question', 'leap.question', null, {}, true),
@@ -318,6 +332,10 @@ function voiceLineNote(l: VoiceLine, i: EventPageInputs): { note: EventNote; pla
 	const { language } = i;
 	const bar = (h: { f: { note: { measureIndex: number } } }) => i.barOf(h.f.note.measureIndex);
 	const P = (p: Parameters<typeof pitchName>[0]) => pitchName(p, language);
+	const where = (h: { f: { note: { measureIndex: number; eventId: string } } }, beatOnly = false) => {
+		const at = i.placeOf?.(h.f.note.eventId);
+		return leadOf({ labels: [bar(h)], many: false, ...(at && !(beatOnly && 'word' in at) ? { at } : {}) }, language);
+	};
 	const make = (key: string, vars: Record<string, string>, rows: readonly string[], order = -1, bars: string[] = []) => ({
 		note: { item: l.item, order, paragraphs: [italicRuns(fill(t(key, language), vars))], rows: [...rows], bars: { labels: bars, many: bars.length > 1 } },
 		places: l.item === 'tenorE4' ? 2 : bars.length,
@@ -338,9 +356,9 @@ function voiceLineNote(l: VoiceLine, i: EventPageInputs): { note: EventNote; pla
 			return make(`insights.event.tenorE4${same ? '.sameBar' : ''}`, { up, down }, EVENT_CITATIONS.tenorE4, l.up.f.note.order, same ? [up] : [up, down]);
 		}
 		case 'voicedOnset':
-			return make('insights.event.voicedOnset', { bar: bar(l.head), consonant: l.consonant }, EVENT_CITATIONS[`voicedOnset.${language}`], l.head.f.note.order, [bar(l.head)]);
+			return make('insights.event.voicedOnset', { where: where(l.head), consonant: l.consonant }, EVENT_CITATIONS[`voicedOnset.${language}`], l.head.f.note.order, [bar(l.head)]);
 		case 'pretonicYa':
-			return make('insights.event.pretonicYa', { bar: bar(l.head), word: l.word, vowel: l.vowel }, EVENT_CITATIONS.pretonicYa, l.head.f.note.order, [bar(l.head)]);
+			return make('insights.event.pretonicYa', { where: where(l.head, true), /* its sentence names the word already */ word: l.word, vowel: l.vowel }, EVENT_CITATIONS.pretonicYa, l.head.f.note.order, [bar(l.head)]);
 	}
 }
 
