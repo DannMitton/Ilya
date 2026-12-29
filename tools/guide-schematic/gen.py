@@ -7,7 +7,7 @@ so its <style> is scoped to .hiw and its ids carry the hiw- prefix."""
 import math, json, sys, re
 L=json.load(open(sys.argv[1])); T=76; H=T/2
 INK='#1a1612'; INK2='#4a4540'; INK3='#6A655F'; W='#fff'
-C={'in':'#5B6E80','read':'#788DB1','rule':'#3A352F','text':'#45693C','card':'#7D9D76','mel':'#6C4D8C','loupe':'#9F85BC','ins':'#7C4E59'}
+C={'in':'#5B6E80','read':'#788DB1','rule':'#3A352F','text':'#45693C','card':'#7D9D76','mel':'#6C4D8C','loupe':'#9F85BC','ins':'#8D4257'}
 def sq(cx,cy,s=T,n=5,pts=72):
     h=s/2;p=[]
     for i in range(pts):
@@ -39,12 +39,12 @@ I={
  'device':'<rect x="-15" y="-11" width="30" height="20" rx="2"/><path d="M-19 13 H19"/>',
 }
 o=[]
-SG,LV,RS,NK='#45693C','#6C4D8C','#7C4E59','#3A352F'
+SG,LV,RS,NK='#45693C','#6C4D8C','#8D4257','#3A352F'
 SGm,LVm='#7D9D76','#9F85BC'
 WASH={SG:'#ECF0EA',LV:'#F1EDF5'}
-HEAD={SG:'#C4D3C1',LV:'#D4C8E1',RS:'#DBC8CC'}
-WASH={SG:'#ECF0EA',LV:'#F1EDF5',RS:'#F3EDEE'}
-MIDC={SG:'#7D9D76',LV:'#9F85BC',RS:'#A57F88'}  # one tier less saturated than the jewel colour
+HEAD={SG:'#C4D3C1',LV:'#D4C8E1',RS:'#E4C4CB'}
+WASH={SG:'#ECF0EA',LV:'#F1EDF5',RS:'#F6ECEE'}
+MIDC={SG:'#7D9D76',LV:'#9F85BC',RS:'#BF7C8C'}  # one tier less saturated than the jewel colour
 def tile(cx,cy,col,icon,key,mode='fill',size=T,side='below'):
     h=size/2; k=size/T
     def ic(c): return f'<g transform="translate({cx},{cy}) scale({k:.3f})" fill="none" stroke="{c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{I[icon]}</g>'.replace('#fff',c)
