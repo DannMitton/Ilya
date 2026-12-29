@@ -168,7 +168,7 @@ describe('MicBefore on both screens', () => {
 		expect(before).toContain('<MicBefore');
 		const capture = src('./VowelCapture.svelte');
 		const actionsEnd = capture.indexOf('</div>', capture.indexOf('<div class="actions">'));
-		expect(capture.indexOf('<MicBefore')).toBeGreaterThan(actionsEnd);
-		expect(capture.indexOf('<MicBefore')).toBeLessThan(capture.indexOf('<div class="chart-box">'));
+		expect(capture.lastIndexOf('<MicBefore')).toBeGreaterThan(actionsEnd);
+		expect(capture.lastIndexOf('<MicBefore')).toBeLessThan(capture.indexOf('<div class="chart-box">'));
 	});
 });

@@ -55,8 +55,9 @@ export const WAIT_FILL_MS = GATE_WINDOW_MS;
 const PROGRESS_STEP_MS = 50;
 const PROGRESS_STEP_REDUCED_MS = 250;
 
-/** `asking` (lane 117): the take's first Start of a visit, at a permission that is not `granted`, waits here on the browser's prompt before the count-in. */
-export type RitualPhase = 'idle' | 'asking' | 'breathe' | 'sing' | 'shape' | 'listening' | 'sweep' | 'rest' | 'landing';
+/** `settling`: only in a paced take (`TakePace`). The last fry has ended, nothing is asked of the singer, and the reading waits.
+ * `asking` (lane 117): the take's first Start of a visit, at a permission that is not `granted`, waits here on the browser's prompt before the count-in. */
+export type RitualPhase = 'idle' | 'asking' | 'breathe' | 'sing' | 'shape' | 'listening' | 'sweep' | 'rest' | 'settling' | 'landing';
 
 /** What the take line shows: the part the take is in, how far through it (0 to 1), and whether it is holding for steady fry. */
 export interface TakeProgress {
@@ -75,7 +76,15 @@ export interface RitualCue {
 	vowel: Vowel | null;
 }
 
+/** Another pace for the take's quiet parts (the breathing circle, `circle/circle-on.ts`). Absent: the breath is `REST_MS`, and the reading lands as the last fry ends. */
+export interface TakePace {
+	restMs: number;
+	settleMs: number;
+	dwellMs: number;
+}
+
 export interface CaptureRitualDeps {
+	pace?: TakePace;
 	session: CaptureSession;
 	reducedMotion: () => boolean;
 	/** The audio tick on each second before the fry (default true). */
@@ -151,6 +160,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 	/** How many frys this take holds, and the clear ones so far. */
 	let wanted = $state<FryCount>(2);
 	let frys: CalibratedFormant[] = [];
+	const restMs = deps.pace?.restMs ?? REST_MS;
 	const fryPart = (): TakePartId => (frys.length === 0 ? 'fry' : 'fry2');
 
 	const after = (ms: number, fn: () => void) => {
@@ -190,7 +200,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 			progress = Math.min(1, (now - sweepStartedAt) / SWEEP_MS);
 			setTake({ part: fryPart(), within: WAIT_QUARTER + (1 - WAIT_QUARTER) * progress, holding: false });
 		} else if (phase === 'rest') {
-			setTake({ part: 'breathe2', within: Math.min(1, Math.max(0, (now - partStartedAt) / REST_MS)), holding: false });
+			setTake({ part: 'breathe2', within: Math.min(1, Math.max(0, (now - partStartedAt) / restMs)), holding: false });
 		}
 	}
 	function startTicker(id: number) {
@@ -320,6 +330,18 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		// ends and nothing is stored: "Try once more". The second fry is not asked for, since it could not save the take.
 		const unstorable = fry.reading === 'provisional' ? 'capture.unclear' : outsideAdultVoice(v, fry.f1) ? 'capture.outsideAdult' : null;
 		if (!unstorable && frys.length < wanted) return rest(id, v);
+		if (deps.pace) {
+			phase = 'settling'; // still cancellable: the reading is not delivered yet
+			take = { part, within: 1, holding: false };
+			say('', v);
+			after(deps.pace.settleMs, () => id === takeId && land(id, v, part, unstorable));
+			return;
+		}
+		land(id, v, part, unstorable);
+	}
+
+	/** The verdict, and the reading's delivery. */
+	function land(id: number, v: Vowel, part: TakePartId, unstorable: string | null) {
 		phase = 'landing';
 		progress = 1;
 		take = { part, within: 1, holding: false };
@@ -331,7 +353,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 			deps.onCaptured?.(v, frys);
 		}
 		// The dwell holds under reduced motion too: only the glide goes (the screen's).
-		after(DWELL_MS, () => id === takeId && toIdle());
+		after(deps.pace?.dwellMs ?? DWELL_MS, () => id === takeId && toIdle());
 	}
 
 	/** The breath between the two frys. */
@@ -340,14 +362,14 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		progress = 0;
 		partStartedAt = Date.now();
 		take = { part: 'breathe2', within: 0, holding: false };
-		say('capture.cue.rest', v);
+		say(deps.pace ? 'capture.cue.breathe' : 'capture.cue.rest', v); // a paced breath is too short to hold the whole sentence
 		startTicker(id);
 		runRest((step) => {
 			if (id !== takeId) return;
 			if (step === 'fry') return startListening(id, v);
 			ticks.tick();
 			update(id);
-		}, after);
+		}, after, restMs);
 	}
 
 	function fail(v: Vowel, error: CaptureError) {

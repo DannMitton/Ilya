@@ -112,7 +112,7 @@
 		session: untrack(() => session),
 		reducedMotion: () => reducedMotion,
 		primeFirst: () => !session.micRequested,
-		onCaptured: (v, f) => {
+		onCaptured: (v, [f]) => {
 			onTake(readingTake({ vowel: v, voiceType, visible: 'hidden' }, f));
 			onCaptured(v, { ...f, visibility: 'hidden' });
 			after = 'captured';
@@ -120,7 +120,7 @@
 			lastDone = v;
 			pending = nextVowel(new Set([...sung, v]), v);
 		},
-		onRolledBack: (v, f) => {
+		onRolledBack: (v, [f]) => {
 			onTake(readingTake({ vowel: v, voiceType, visible: 'hidden' }, f, true));
 			after = 'said';
 			misses += 1;
@@ -144,7 +144,7 @@
 		after = 'none';
 		listening = true;
 		visit.resume(); // inside the tap
-		ritual.begin(selected);
+		ritual.begin(selected, 1);
 	}
 	function choose(v: Vowel) {
 		if (running) return;

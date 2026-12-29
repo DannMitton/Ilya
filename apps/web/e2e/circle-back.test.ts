@@ -26,7 +26,7 @@ async function retake(page: Page, formants: Record<string, unknown>, next: unkno
 	await settled(page);
 }
 async function openCapture(page: Page) {
-	await page.goto('/?capture=stub');
+	await page.goto('/?capture=stub&recording=earlier');
 	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
 	const door = page.getByRole('button', { name: /^(carry on recording|record a vowel again)$/i });
 	await page.waitForTimeout(1000); // a later visit opens VOICE by itself, and a click would shut it

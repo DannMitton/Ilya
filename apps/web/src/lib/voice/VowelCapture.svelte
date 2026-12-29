@@ -28,6 +28,7 @@
 	import { takeDots, takePartIds, takePartKey, TAKE_WEIGHTS, type FryCount } from './take-line';
 	import { combineFrys } from './engine/combine';
 	import type { Visit } from './visit';
+	import CircleStage, { CIRCLE_PACE, circleOn, type CircleMode } from './circle/CircleStage.svelte';
 	import MicBefore from './MicBefore.svelte';
 	import { primeAtTap, type MicPermission } from './mic-permission';
 	import { resetScrollAncestors } from './scroll-top';
@@ -90,6 +91,11 @@
 		onVisitHooks?: (hooks: { endTake(): void; closeTicks(): void } | null, was?: { endTake(): void; closeTicks(): void }) => void;
 	} = $props();
 
+	/** The breathing circle (`circle/`) draws this screen (`circle-on.ts`); what happens is still decided here. `picked`: the singer tapped a vowel, so the screen waits on it. `noFry`: the last take ended because no fry came. */
+	const circle = circleOn();
+	let picked = $state(false);
+	let noFry = $state(false);
+
 	// ── State ───────────────────────────────────────────────────────────────
 	let selected = $state<Vowel>(untrack(() => startVowel));
 	/** Where the selection moves when the landing is over: it does not change under the dot that is landing. */
@@ -130,6 +136,7 @@
 	const listRows = $derived(readingListRows(profile, model.placeholders, language));
 
 	const ritual = createCaptureRitual({
+		pace: circle ? CIRCLE_PACE : undefined,
 		// The session is the wizard's for the life of this screen; it is read once.
 		session: untrack(() => session),
 		reducedMotion: () => reducedMotion,
@@ -145,6 +152,7 @@
 			misses = { ...misses, [v]: 0 };
 			skipped = skipped.filter((x) => x !== v);
 			stuck = null;
+			picked = false;
 			keepNotice();
 			if (reading.uncertain && pair) notice = { key: 'capture.stillApart', vowel: v };
 			advanceFrom(v);
@@ -159,6 +167,7 @@
 		},
 		onFailed: (v, e) => {
 			onTake?.(failedTake(takeContext(v), e));
+			noFry = 'cause' in e && (e.cause as { reason?: string } | undefined)?.reason === 'gate-timeout';
 			keepNotice();
 		}
 	});
@@ -181,7 +190,7 @@
 
 	/** The vowel after `last`, and what the move means: a skipped vowel is back, or the circle-back has begun. */
 	function comesAfter(last: Vowel, done: Iterable<Vowel>): Vowel | null {
-		const { vowel, why } = vowelAfter({ done, last, skipped, apart: toSettle, ending });
+		const { vowel, why } = vowelAfter({ done, last, skipped, apart: toSettle, ending: ending || circle }); // the circle settles what stood apart right after the seventh, and asks for none of the last three
 		if (why === 'skipped') skippedReturned = true;
 		settling = why === 'apart';
 		return vowel;
@@ -282,6 +291,7 @@
 		takeVisible = hideWhileSinging ? 'hidden' : 'zone';
 		if (hideWhileSinging) listOpen = false; // the list follows the chart and the readout: out of sight from the tap to the landing
 		notice = null;
+		noFry = false;
 		confirmingClear = false;
 		wide = false;
 		visit.resume(); // the Start tap is a gesture: a context the system suspended between takes resumes here
@@ -302,9 +312,19 @@
 			leaveAfter = false;
 		}
 		selected = v;
+		picked = true;
+		notice = null;
+		noFry = false;
 		putOff = putOff.filter((x) => x !== v); // a tap on a vowel put off comes back to it
 		if (!toSettle.includes(v)) ending = false; // the singer is recording again, so nothing sends them to the summary
 		if (!isSung(profile[v])) settling = false;
+	}
+	const circleMode = $derived<CircleMode>(asking ? 'again' : sungSet.size === 0 ? 'first' : personalNow && !picked && !stuck ? 'plenty' : 'ready');
+	/** The circle's press: it starts a take, stops one, or, after a take that wasn't kept, starts the next at once. */
+	function pressCircle() {
+		if (active) return void ritual.cancel();
+		ritual.endDwell();
+		startTake(selected);
 	}
 	function pressMain() {
 		if (main.disabled) return;
@@ -393,7 +413,41 @@
 
 <svelte:window onkeydown={onKeydown} />
 
+{#snippet panels()}
+	{#if stuckKind}
+		<div class="stuck" role="group">
+			<p>{stuckKind === 'core' ? tv('capture.stuck.core', language) : tv(`capture.stuck.${stuckKind}`, language, { v: bracket(stuck!) })}</p>
+			{#if stuckKind === 'core'}
+				<button type="button" onclick={skipStuck}>{tv('capture.stuck.skip', language)}</button>
+			{:else}
+				<button type="button" onclick={tryStuckAgain}>{tv('capture.stuck.tryAgain', language)}</button>
+				<button type="button" onclick={anotherDay}>{tv('capture.stuck.anotherDay', language)}</button>
+			{/if}
+		</div>
+	{:else if asking}
+		<div class="stuck" role="group">
+			{#if !notice && !circle}<p aria-hidden="true"><Italics text={ilyaItalic(asking.eye)} /></p>{/if}
+			<button type="button" onclick={putOffThird}>{tv('capture.stuck.skip', language)}</button>
+		</div>
+	{:else if skippedReturned && skipped.length > 0 && ritual.phase === 'idle'}
+		<p class="stuck-note">{skipped.length === 1 ? tv('capture.skipped.one', language, { v: bracket(skipped[0]) }) : tv('capture.skipped.many', language, { vowels: vowelList(skipped, language) })}</p>
+	{/if}
+	{#if leaving}
+		<div class="stuck" role="group">
+			<p>{tv('capture.leave.body', language, { n: coreToGo })}</p>
+			<button type="button" onclick={() => (leaving = false)}>{tv('capture.leave.carryOn', language)}</button>
+			<button type="button" onclick={() => { leaving = false; onLeave?.(); }}>{tv('capture.leave.leave', language)}</button>
+		</div>
+	{/if}
+{/snippet}
 <div class="capture" bind:this={root}>
+	{#if circle}
+		<CircleStage {language} {ritual} mode={circleMode} {selected} next={pendingSelected} {profile} {notice} {noFry} {reducedMotion}
+			label={(v) => buttonLabel(v, states[v], v === selected, language, personalNow, profile[v]?.uncertain)} onPress={pressCircle} onPick={tapVowel} onSeeSpace={onReturn}>
+			<MicBefore {session} {language} place="capture" refresh={ritual.phase} bind:permission={micState} />
+			{#if !running}{@render panels()}{/if}
+		</CircleStage>
+	{:else}
 	<!-- The cue, spoken: the vowel by its name, never the bare glyph (§4.6). The eye reads the bracketed symbol below. -->
 	<p class="sr-only" role="status" aria-live="polite">{asking && !notice ? asking.ear : cue.ear}</p>
 
@@ -437,31 +491,7 @@
 	/>
 	<!-- One line at a time: what became of the last take, or else the question. -->
 	{#if !asking || notice}<p class="cue" aria-hidden="true"><Italics text={ilyaItalic(cue.eye)} /></p>{/if}
-	{#if stuckKind}
-		<div class="stuck" role="group">
-			<p>{stuckKind === 'core' ? tv('capture.stuck.core', language) : tv(`capture.stuck.${stuckKind}`, language, { v: bracket(stuck!) })}</p>
-			{#if stuckKind === 'core'}
-				<button type="button" onclick={skipStuck}>{tv('capture.stuck.skip', language)}</button>
-			{:else}
-				<button type="button" onclick={tryStuckAgain}>{tv('capture.stuck.tryAgain', language)}</button>
-				<button type="button" onclick={anotherDay}>{tv('capture.stuck.anotherDay', language)}</button>
-			{/if}
-		</div>
-	{:else if asking}
-		<div class="stuck" role="group">
-			{#if !notice}<p aria-hidden="true"><Italics text={ilyaItalic(asking.eye)} /></p>{/if}
-			<button type="button" onclick={putOffThird}>{tv('capture.stuck.skip', language)}</button>
-		</div>
-	{:else if skippedReturned && skipped.length > 0 && ritual.phase === 'idle'}
-		<p class="stuck-note">{skipped.length === 1 ? tv('capture.skipped.one', language, { v: bracket(skipped[0]) }) : tv('capture.skipped.many', language, { vowels: vowelList(skipped, language) })}</p>
-	{/if}
-	{#if leaving}
-		<div class="stuck" role="group">
-			<p>{tv('capture.leave.body', language, { n: coreToGo })}</p>
-			<button type="button" onclick={() => (leaving = false)}>{tv('capture.leave.carryOn', language)}</button>
-			<button type="button" onclick={() => { leaving = false; onLeave?.(); }}>{tv('capture.leave.leave', language)}</button>
-		</div>
-	{/if}
+	{@render panels()}
 	{#if showExplain}
 		<p class="explain-first"><Italics text={ilyaItalic(firstTimeExplanation(selected, language))} /></p>
 	{/if}
@@ -555,8 +585,8 @@
 		<button type="button" class="return" onclick={finishEarly}>{finishWords.link}</button>
 		{#if finishWords.caption}<p class="finish-caption">{finishWords.caption}</p>{/if}
 	{/if}
+	{/if}
 </div>
-
 <style>
 	/* The stuck panel and the leave banner, in the cue's quiet register. */
 	.stuck {

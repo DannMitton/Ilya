@@ -24,7 +24,7 @@ async function open(page: Page, opts: { formants?: Record<string, unknown>; voic
 		(window as unknown as { __ilyaStubNext?: string[] }).__ilyaStubNext = next;
 		if (room) (window as unknown as { __ilyaStubReadiness?: string }).__ilyaStubReadiness = room;
 	}, [JSON.stringify(store), opts.next ?? [], opts.room ?? '', opts.lang ?? 'en'] as const);
-	await page.goto(opts.url ?? '/?capture=stub');
+	await page.goto(opts.url ?? '/?capture=stub&recording=earlier');
 	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	// Below the desk layout (1024) the Drawer is a bottom sheet, closed until its pull is pressed. The pull's name is anchored:
 	// unanchored, it would also match the aria-label "Collapse controls" (`drawer.collapse`).
@@ -428,7 +428,7 @@ test.describe('the new capture screen on the stub', () => {
 	});
 
 	test('there is no wheel, and an address still carrying the retired ?calibrate=new loads the same screen and breaks nothing', async ({ page }) => {
-		await open(page, { url: '/?calibrate=new&capture=stub' });
+		await open(page, { url: '/?calibrate=new&capture=stub&recording=earlier' });
 		await toCapture(page);
 		expect(await page.locator('.vowel-btn').count()).toBe(10);
 		expect(await page.locator('.pacifier, [class*="pacifier"]').count()).toBe(0);

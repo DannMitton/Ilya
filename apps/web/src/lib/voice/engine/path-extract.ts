@@ -66,6 +66,12 @@ const MIN_TRACK_SHARE = 0.5;
 const TRACKS = 3;
 /** The cross-check's tolerances, relative to the path's value: T1 for fR1 (the tree's own 0.30, `extract.ts`), T2 for fR2 (a DESK DEFAULT taken from T1). */
 const T1 = 0.30, T2 = 0.30;
+/**
+ * A sharp fR1 is still an fR1. `MIN_BW` (25 Hz) takes a narrower pole for a steady tone, and Dann's published [o] (Mitton 2020, file 17) has its fR1 pole 19 Hz wide in the closed
+ * phase: with it set aside only fR2's pole was left, which "disagreed", and a reading of 489 Hz against the thesis's 489 was refused at every take. A pole between these two widths
+ * now counts for the path's own fR1, only where the envelope has a peak too, and all three within 5%. It is never evidence against a reading. JUDGEMENT, both numbers; a mains hum or a drone reads a few hertz wide.
+ */
+const NARROW_BW = 10, T_SAME = 0.05;
 
 export interface PathOptions {
 	ladder?: number[];
@@ -233,20 +239,24 @@ export function choosePath(all: CeilingTracks[], opts: PathOptions = {}): Chosen
 }
 
 /** What the cross-check reads from the take, apart from the path: the envelope's peaks and the closed phase's qualifying poles. Computed once per take. */
-interface CheckInputs { peaks: PeakLite[]; closedPhase: ClosedPhaseResult | null; poles: Resonance[] }
+interface CheckInputs { peaks: PeakLite[]; closedPhase: ClosedPhaseResult | null; poles: Resonance[]; narrow?: Resonance[] }
 export function checkInputs(y: Float64Array, sr: number): CheckInputs {
 	const { env, freqs } = spectralEnvelope(y, sr);
 	const peaks = findPeaks(env, PROM_DB).filter((p) => freqs[p.idx] >= F1R[0] && freqs[p.idx] <= PEAK_CEILING).map((p) => ({ f: parabolic(env, freqs, p.idx), prom: p.prom }));
 	const closedPhase: ClosedPhaseResult | null = closedPhaseResonances(y, sr);
 	const poles = closedPhase ? closedPhase.resonances.filter((r) => r.f >= F1R[0] && r.f <= F1R[1] && r.bw >= MIN_BW && r.bw < MAX_BW) : [];
-	return { peaks, closedPhase, poles };
+	const narrow = closedPhase ? closedPhase.resonances.filter((r) => r.bw >= NARROW_BW && r.bw < MIN_BW) : [];
+	return { peaks, closedPhase, poles, narrow };
 }
 
 /** The choice of path, the reading, and the cross-check, from stored tracks and stored cross-check inputs. The scoring tool runs every variant through it. */
 export function pathFinish(all: CeilingTracks[], inputs: CheckInputs, opts: PathOptions = {}, trace?: Partial<ExtractTrace>): ExtractResult {
 	const ch = choosePath(all, opts), { best, w, frames, f1, f2, f3, halves } = ch;
 	const f2Check = opts.f2Check ?? true;
-	const x = crossCheck(f1, f2, inputs.poles.length ? inputs.poles : null, inputs.peaks, f2Check, { r125: opts.r125 ?? PATH_DEFAULTS.r125, dp: opts.dp ?? PATH_DEFAULTS.dp, p3: opts.p3 ?? PATH_DEFAULTS.p3, pathF3: f3 });
+	// A narrow pole where the path reads fR1, with an envelope peak on it: the closed phase agrees, so the poles above it are fR2 and not a rival fR1.
+	const agrees = f1 === null || !inputs.poles.length ? undefined : inputs.narrow?.find((r) => Math.abs(r.f - f1) / f1 <= T_SAME && inputs.peaks.some((k) => Math.abs(k.f - f1) / f1 <= T_SAME));
+	const poles = agrees ? [...inputs.poles, agrees] : inputs.poles;
+	const x = crossCheck(f1, f2, poles.length ? poles : null, inputs.peaks, f2Check, { r125: opts.r125 ?? PATH_DEFAULTS.r125, dp: opts.dp ?? PATH_DEFAULTS.dp, p3: opts.p3 ?? PATH_DEFAULTS.p3, pathF3: f3 });
 	const evidence: PathEvidence = {
 		case: x.case, ...(x.reason ? { reason: x.reason } : {}), fR2Kept: x.fR2Kept, f2Check, pathF1: f1, pathF2: f2, pathF3: f3, fR2Track: x.fR2Kept ? (x.track ?? 2) : null,
 		ceiling: best >= 0 ? all[best].ceiling : null, ceilings: all.map((c) => c.ceiling), w, setAside: w.filter((v) => v === null).length, frames, halves,

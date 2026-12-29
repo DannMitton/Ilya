@@ -1,8 +1,9 @@
 /**
  * N.199 Step 4b: the capture screen, rendered on the server. What a singer would see at rest for a few profiles. The taps, the
  * take, and Escape are exercised in the browser in Step 6; nothing here mounts or clicks.
+ * This is the earlier screen, behind `?recording=earlier` (`circle/circle-on.ts`); the breathing circle has its own tests.
  */
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { render } from 'svelte/server';
 import type { CalibratedFormant, Vowel } from './engine/types';
 import { VOWELS } from './engine/types';
@@ -24,6 +25,9 @@ const html = (props: Record<string, unknown> = {}) =>
 	}).body.replace(/&#39;/g, "'");
 const text = (h: string) => h.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 const buttons = (h: string) => [...h.matchAll(/<button[^>]*class="vowel-btn[^"]*"[^>]*aria-label="([^"]*)"/g)].map((m) => m[1]);
+
+beforeAll(() => void vi.stubGlobal('location', { search: '?recording=earlier' }));
+afterAll(() => void vi.unstubAllGlobals());
 
 describe('the screen at rest', () => {
 	it('opens on the vowel it is told, with the header, the count, and the symbol in its circle', () => {

@@ -57,10 +57,10 @@ export function runCountIn(onStep: (step: CountInStep) => void, after: (ms: numb
 }
 
 /** The breath between the two frys of a take: a tick each second, the first at once, then `fry` when the singer begins again. */
-export function runRest(onStep: (step: 'tick' | 'fry') => void, after: (ms: number, fn: () => void) => void): void {
+export function runRest(onStep: (step: 'tick' | 'fry') => void, after: (ms: number, fn: () => void) => void, restMs: number = REST_MS): void {
 	onStep('tick');
-	for (let ms = TICK_MS; ms < REST_MS; ms += TICK_MS) after(ms, () => onStep('tick'));
-	after(REST_MS, () => onStep('fry'));
+	for (let ms = TICK_MS; ms < restMs; ms += TICK_MS) after(ms, () => onStep('tick'));
+	after(restMs, () => onStep('fry'));
 }
 
 /**
