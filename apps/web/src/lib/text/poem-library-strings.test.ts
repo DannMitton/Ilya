@@ -16,7 +16,7 @@ import { hasString, stringKeys, t } from '$lib/i18n';
 
 const NB = ' ';
 const RATIFIED_TABLE: Record<string, [string, string]> = {
-	'intake.poemLibrary.cardHeading': ['Ilya found this poem for your song:', `Ilya a trouvé ce poème pour votre chant${NB}:`],
+	'intake.poemLibrary.cardHeading': ['Ilya found this poem for your song:', `Ilya a trouvé ce poème pour votre pièce${NB}:`],
 	'intake.poemLibrary.by': ['{author}, translated by {translator}', '{author}, traduit par {translator}'],
 	'intake.poemLibrary.passage': ['a passage beginning “{line}”', `un passage commençant par «${NB}{line}${NB}»`],
 	'intake.poemLibrary.cardSource': ['From {site}.', 'Tiré de {site}.'],

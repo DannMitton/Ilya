@@ -334,7 +334,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// ── Metadata fields ─────────────────────────────────────
 	'meta.heading':                { en: 'Metadata',                     fr: 'Métadonnées' },
 	// Keys built from the field: `meta.${field}` in MetadataFields.svelte.
-	'meta.title':                  { en: 'Aria or song title',            fr: 'Aria ou titre du chant' },
+	'meta.title':                  { en: 'Aria or song title',            fr: 'Air ou titre de la pièce' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'meta.composer':               { en: 'Composer',                     fr: 'Compositrice ou compositeur' },
 	'meta.poet':                   { en: 'Poet or librettist',            fr: 'Poète ou librettiste' },
 	'meta.opus':                   { en: 'Opera, song cycle, opus number', fr: 'Opéra, cycle de mélodies, numéro d\u2019opus' },
@@ -429,7 +429,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'correct.tsBeats': { en: 'Number of beats', fr: 'Nombre de temps' },
 	'correct.tsBeatType': { en: 'Beat duration', fr: 'Unité de temps' },
 	'correct.tsToNext': { en: 'To the next time signature change', fr: 'Jusqu’au prochain changement de chiffrage' },
-	'correct.tsToEnd': { en: 'To the end of the song', fr: 'Jusqu’à la fin du chant' },
+	'correct.tsToEnd': { en: 'To the end of the song', fr: 'Jusqu’à la fin de la pièce' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'correct.tsRebar': { en: 'Rebar the notes', fr: 'Redistribuer les notes' },
 	'correct.tsRebarHelp': { en: 'Moves notes across barlines to fill bars of the new time signature, tying any note that crosses one.', fr: 'Déplace les notes d’une mesure à l’autre pour remplir les mesures du nouveau chiffrage, en liant toute note qui franchit une barre de mesure.' },
 	// ── The clitic seat ──
@@ -592,7 +592,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'loupe.keySignature':          { en: 'Key signature',                fr: 'Armure' },
 	'correct.keyChange':           { en: 'Change the key from this bar', fr: 'Changer l’armure à partir de cette mesure' },
 	'correct.keyToNext':           { en: 'To the next key change',       fr: 'Jusqu’au prochain changement d’armure' },
-	'correct.keyToEnd':            { en: 'To the end of the song',       fr: 'Jusqu’à la fin du chant' },
+	'correct.keyToEnd':            { en: 'To the end of the song',       fr: 'Jusqu’à la fin de la pièce' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'correct.keyFollow':           { en: 'The notes follow the new key', fr: 'Les notes suivent la nouvelle armure' },
 	'correct.keyFollowHelp':       { en: 'A note with no accidental of its own takes the new key’s sharp or flat. Turn this off to keep every pitch as it is.', fr: 'Une note sans altération propre prend le dièse ou le bémol de la nouvelle armure. Désactivez cette option pour garder chaque hauteur telle quelle.' },
 	// The fifteen signatures' labels, the wording the upload question used (ratified before; its keys were removed 2026-11-12 as dead, so the card has its own).
@@ -966,7 +966,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// by the desk: « Tiré de », « en orthographe moderne », « Pas ce poème », « D’après », « traduit par »,
 	// « un passage commençant par », « Wikisource en russe ». `{author}`, `{title}`, `{translator}`, `{line}`, and `{site}` are
 	// filled from the library.
-	'intake.poemLibrary.cardHeading':       { en: 'Ilya found this poem for your song:', fr: 'Ilya a trouvé ce poème pour votre chant\u00a0:' },
+	'intake.poemLibrary.cardHeading':       { en: 'Ilya found this poem for your song:', fr: 'Ilya a trouvé ce poème pour votre pièce\u00a0:' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'intake.poemLibrary.by':                { en: '{author}, translated by {translator}', fr: '{author}, traduit par {translator}' },
 	'intake.poemLibrary.passage':           { en: 'a passage beginning “{line}”', fr: 'un passage commençant par «\u00a0{line}\u00a0»' },
 	'intake.poemLibrary.cardSource':        { en: 'From {site}.', fr: 'Tiré de {site}.' },
@@ -976,7 +976,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.poemLibrary.keep':              { en: 'Keep this poem', fr: 'Conserver ce poème' },
 	'intake.poemLibrary.removed':           { en: 'Poem removed.', fr: 'Poème retiré.' },
 	// The question about a poem whose words are not the score's. RULED by Dann 2026-12-26 07:04 UTC. Its buttons are `songs.new` and `intake.poemLibrary.keep`.
-	'intake.poemQuestion.body': { en: 'Few words in this poem match the words in your score. If the poem belongs to a different song, please choose New song. If it belongs here, please choose Keep this poem.', fr: 'Peu de mots de ce poème correspondent aux paroles de votre partition. Si le poème appartient à un autre chant, veuillez choisir Nouveau chant. S’il appartient à celui-ci, veuillez choisir Conserver ce poème.' },
+	'intake.poemQuestion.body': { en: 'Few words in this poem match the words in your score. If the poem belongs to a different song, please choose New song. If it belongs here, please choose Keep this poem.', fr: 'Peu de mots de ce poème correspondent aux paroles de votre partition. Si le poème appartient à une autre pièce, veuillez choisir Nouvelle pièce. S’il appartient à celle-ci, veuillez choisir Conserver ce poème.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'intake.poemLibrary.undo':              { en: 'Undo', fr: 'Annuler' },
 	// D3 (ratified 20:01): THE SITE'S NAME PER LANGUAGE. The library's `source.site` is the data's English string, and the
 	// stored record keeps it; what is printed is looked up here by it (`text/poem-site.ts`), with the data's own string as the
@@ -1014,8 +1014,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.brought.keepAll': { en: 'Put everything back', fr: 'Tout remettre' },
 	'intake.brought.done': { en: 'Done', fr: 'Terminé' },
 	'intake.brought.named': { en: 'Ilya added these to PIECE:', fr: 'Ilya a ajouté ceci à PIÈCE :' },
-	'intake.brought.composers': { en: 'Your text names more than one composer. Please choose the one for this song.', fr: 'Votre texte nomme plusieurs personnes pour la musique. Veuillez choisir celle de ce chant.' },
-	'intake.brought.poets': { en: 'Your text names more than one poet. Please choose the one for this song.', fr: 'Votre texte nomme plusieurs personnes pour le poème. Veuillez choisir celle de ce chant.' },
+	'intake.brought.composers': { en: 'Your text names more than one composer. Please choose the one for this song.', fr: 'Votre texte nomme plusieurs personnes pour la musique. Veuillez choisir celle de cette pièce.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'intake.brought.poets': { en: 'Your text names more than one poet. Please choose the one for this song.', fr: 'Votre texte nomme plusieurs personnes pour le poème. Veuillez choisir celle de cette pièce.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// The camera glyph in the field's top-right corner, its accessible name and
 	// tooltip (row 2e). RATIFIED BY DANN 2026-09-30 20:34 ("yes"), as the desk
 	// drafted it from the tree's own term, "photograph".
@@ -1257,7 +1257,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// route could not read, the Russian guard's included.
 	'upload.err.imageHeic':        { en: 'Ilya could not open this iPhone photo. On a Mac, open the photo in Preview and choose File, then Export, then JPEG, and try again.', fr: 'Ilya n’a pas pu ouvrir cette photo d’iPhone. Sur un Mac, ouvrez la photo dans Aperçu et choisissez Fichier, puis Exporter, puis JPEG, et réessayez.' },
 	// The word reader did not load, or stopped: a better photo would not help, so this line does not ask for one.
-	'upload.err.wordsUnread': { en: 'Ilya can’t read the words in this picture. Please add the picture again, or type the poem into POEM.', fr: 'Ilya ne peut pas lire les mots de cette image. Veuillez ajouter de nouveau l’image, ou saisir le poème dans POÈME.' },
+	'upload.err.wordsUnread': { en: 'Ilya can’t read the words in this picture. Please add the picture again, or type the poem into POEM.', fr: 'Ilya ne peut pas lire les mots de cette image. Veuillez ajouter de nouveau l’image ou saisir le poème dans POÈME.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// A photo with no music on it, whose words did not come out. RULED BY DANN 2026-12-25, the English in Dann's own words.
 	// `pictureUnclear` keeps the scanned PDF and the page that has music on it.
 	'upload.err.wordsUnclear': { en: 'Ilya can’t make out the words in this photograph. Can you try a higher resolution, or type or paste the poem into POEM?', fr: 'Ilya n’arrive pas à distinguer les mots de cette photo. Pouvez-vous essayer une meilleure résolution, ou bien saisir ou coller le poème dans POÈME?' },
@@ -1363,7 +1363,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// UNUSED SINCE N.203 lane 60 Step 5 (the summary became "Your vowel space": the roster and its Re-take column are gone). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.roster.actionsHeader': { en: 'Actions', fr: 'Actions' },
 	'calib.roster.oNoteAria': { en: 'About the sung [o] vowel (opens the Learn note)', fr: 'À propos de la voyelle [o] chantée (ouvre la note dans Leçons)' },
-	'calib.roster.noiseFloorTitle': { en: 'The room\'s noise floor could not be measured for this sample.', fr: 'Le niveau de bruit de fond de la pièce n\u2019a pas pu être mesuré pour cet échantillon.' },
+	'calib.roster.noiseFloorTitle': { en: 'The room\'s noise floor could not be measured for this sample.', fr: 'Le niveau du bruit ambiant n’a pas pu être mesuré pour cet échantillon.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'calib.roster.noiseFloorLabel': { en: 'Noise floor: Unmeasured', fr: 'Bruit de fond\u00a0: non mesuré' },
 	'calib.roster.tryAgain': { en: 'Try again', fr: 'Réessayer' },
 	// UNUSED SINCE N.203 lane 60 Step 5 (the summary became "Your vowel space": the invitation to sing the three left the screen). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
@@ -1386,11 +1386,11 @@ const strings: Record<string, Record<Language, string>> = {
 	// RATIFIED by Dann 2026-09-30 23:42 ("yes"), desk-drafted; they were PLACEHOLDER.
 	// N.203 lane 60 Step 4: the test fry's words. RATIFIED by Dann 2026-11-16 (English sheet r2 lines 9 to 14, French sheet r1), character for character. `quiet`, `captureLede`, and `noFry` below took lines 12 and 13 (the review's key map, amendment 18). 'Breathe' and 'Fry' on the line are lane 59's `capture.part.breathe` and `.fry`; the cue 'Breathe.' is `capture.cue.breathe`; Try again is `calib.roster.tryAgain`; Continue is `calib.common.continue`.
 	// LANE 170 (Dann 2026-12-19 19:03 UTC, "a visual warning ... before"): the last sentence of each language is NEW, RULED by Dann 2026-12-19 23:29 UTC ("yes"), as drafted (Fable-reviewed twice, Calm Authority); the rest is as ratified 2026-11-16.
-	'calib.readiness.intro': { en: 'First, Ilya listens to the room for a moment. Then it asks you for three seconds of vocal fry, to check that the microphone hears you. Three soft clicks lead you in, with time for an easy breath on the third.', fr: 'D\u2019abord, Ilya écoute un moment le bruit ambiant. Puis il vous demande trois secondes de friture vocale, pour vérifier que le microphone vous entend. Trois clics discrets annoncent le départ, avec le temps d\u2019une respiration tranquille au troisième.' }, // RULED by Dann 2026-12-28, 06:57 UTC.
+	'calib.readiness.intro': { en: 'First, Ilya listens to the room for a moment. Then it asks you for three seconds of vocal fry, to check that the microphone hears you. Three soft clicks lead you in, with time for an easy breath on the third.', fr: 'D’abord, Ilya écoute un moment le bruit ambiant. Puis il vous demande trois secondes de friture vocale, pour vérifier que le microphone vous entend. Trois clics discrets annoncent le début de l’enregistrement, en laissant le temps de prendre une respiration calme au troisième clic.' }, // RULED by Dann 2026-12-28, 06:57 UTC. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
 	'calib.readiness.start': { en: 'Start', fr: 'Commencer' },
 	// LANE 117 (brief `brief-code-microphone-step_r2_2026-12-08.md` step 2): the line before the browser's microphone prompt, shown by `voice/MicBefore.svelte` on the
 	// readiness screen and the capture screen. English: RULED by Dann, 2026-12-08 21:24 Toronto, in his words. French: the desk's draft, RULED by Dann, 2026-12-08 21:28 Toronto. Pinned in `voice/chart/ratified-strings.test.ts`.
-	'calib.mic.before': { en: 'Tap Start, then allow your browser to use your microphone. Ilya listens while you intone your vowels in fry. It keeps only the measurements of that fry, but discards the audio. Your microphone shuts off once you leave the recording. Your voice never leaves this device.', fr: 'Touchez Commencer, puis autorisez votre navigateur à utiliser votre microphone. Ilya écoute pendant que vous produisez vos voyelles en friture vocale. Il ne garde que les mesures de cette friture et efface le son. Votre microphone s\u2019éteint dès que vous quittez l\u2019enregistrement. Votre voix ne quitte jamais cet appareil.' }, // RULED by Dann 2026-12-28, 06:57 UTC.
+	'calib.mic.before': { en: 'Tap Start, then allow your browser to use your microphone. Ilya listens while you intone your vowels in fry. It keeps only the measurements of that fry, but discards the audio. Your microphone shuts off once you leave the recording. Your voice never leaves this device.', fr: 'Appuyez sur «\u00a0Commencer\u00a0», puis autorisez votre navigateur à accéder à votre microphone. Ilya écoute pendant que vous produisez vos voyelles en friture vocale. Il ne garde que les mesures de cette friture et efface le son. Votre microphone s’éteint dès que vous quittez l’enregistrement. Votre voix ne quitte jamais cet appareil.' }, // RULED by Dann 2026-12-28, 06:57 UTC. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
 	'calib.readiness.partQuiet': { en: 'Quiet', fr: 'Silence' },
 	'calib.readiness.quiet': { en: 'Stay silent.', fr: 'Restez en silence.' },
 	// LANE 170: the test fry's Breathe cue, with three clicks and three dots on the line (the vowel takes keep `capture.cue.breathe`). EN and FR RULED by Dann 2026-12-19 23:28 UTC ("yes"), as drafted.
@@ -1406,7 +1406,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.readiness.captureLede': { en: 'Fry now, until the line fills.', fr: 'Faites la friture maintenant, jusqu\u2019à ce que la ligne se remplisse.' },
 	'calib.readiness.captureAria': { en: 'Recording your test fry', fr: 'Enregistrement de votre friture d\u2019essai' },
 	'calib.readiness.noMic': { en: 'Ilya can’t reach your microphone. Please check that it’s connected, and that your browser lets Ilya use it.', fr: 'Ilya n’a pas accès à votre microphone. Veuillez vérifier qu’il est branché et que votre navigateur permet à Ilya de l’utiliser.' },
-	'calib.readiness.noFry': { en: 'Ilya heard the room, but no vocal fry. Try again, or continue: each vowel listens for fry on its own.', fr: 'Ilya a entendu le bruit ambiant, mais pas de friture vocale. Réessayez, ou continuez\u00a0: chaque voyelle vérifie la friture à son tour.' }, // RULED by Dann 2026-12-28, 06:57 UTC.
+	'calib.readiness.noFry': { en: 'Ilya heard the room, but no vocal fry. Try again, or continue: each vowel listens for fry on its own.', fr: 'Ilya a entendu le bruit ambiant, mais pas de friture vocale. Réessayez ou continuez\u00a0: chaque voyelle vérifie la friture à son tour.' }, // RULED by Dann 2026-12-28, 06:57 UTC. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
 	// UNUSED SINCE N.203 lane 60 Step 4 (each vowel no longer asks for the microphone again: it is one visit, and line 13's own clause replaces this). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.readiness.guidance': { en: 'You can carry on; each vowel asks for the microphone again.', fr: 'Vous pouvez poursuivre\u00a0: chaque voyelle redemande le microphone.' },
 	'calib.readiness.complete': { en: 'Readiness check complete.', fr: 'Vérification préalable terminée.' },
@@ -1452,7 +1452,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// UNUSED SINCE N.203 lane 59 Step 6: the foot of the capture screen says "Use what I’ve recorded" or "Let Ilya work out ..." (`capture.finish.*`). Kept.
 	'calib.capture.returnToSummary': { en: 'Return to summary', fr: 'Retour au sommaire' },
 	// RULED by Dann 2026-12-26. It stands until the singer closes it.
-	'calib.capture.toast': { en: 'Ilya hears background noise in your room. For a clearer reading of your vowels, please find a quieter space, or move closer to the microphone.', fr: 'Ilya entend du bruit de fond dans la pièce. Pour une lecture plus claire de vos voyelles, veuillez choisir un endroit plus silencieux ou vous rapprocher du microphone.' },
+	'calib.capture.toast': { en: 'Ilya hears background noise in your room. For a clearer reading of your vowels, please find a quieter space, or move closer to the microphone.', fr: 'Ilya entend du bruit de fond autour de vous. Pour une lecture plus claire de vos voyelles, veuillez choisir un endroit plus silencieux ou vous rapprocher du microphone.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'calib.capture.toastDismissAria': { en: 'Dismiss', fr: 'Fermer' },
 
 	// ── Vowel names ── Mitton (2020) §4.6's speakable nicknames, keyed by IPA glyph. [o] and [u] named by Dann 2026-08-12:
@@ -1637,7 +1637,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'profile.notesPageAria': { en: 'Analysis notes', fr: 'Notes d\u2019analyse' },
 	'profile.emptyStateAria': { en: 'Voice profile', fr: 'Profil vocal' },
 	'profile.withheld.heading': { en: 'Ilya doesn’t know your voice yet', fr: 'Ilya ne connaît pas encore votre voix' },
-	'profile.withheld.lede': { en: 'To see how this song fits your voice, please choose a voice type in VOICE, or record your seven core vowels.', fr: 'Pour voir comment ce chant convient à votre voix, veuillez choisir un type de voix dans VOIX, ou y capter vos sept voyelles de base.' },
+	'profile.withheld.lede': { en: 'To see how this song fits your voice, please choose a voice type in VOICE, or record your seven core vowels.', fr: 'Pour voir comment cette pièce convient à votre voix, veuillez choisir un type de voix dans VOIX ou y capter vos sept voyelles de base.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// ── NotePicker (N.50) ─────────────────
 	//    Scope B, ruled by Dann E.43: the three aria-labels, Clear, the
 	//    empty readout, and the five accidental options. The accidental
@@ -1663,7 +1663,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// QUEUE row 95 (ratified by Dann 2026-10-14 16:36). This string carries no
 	// %s slot any more, so the .replace('%s', ...) at the call site is a no-op.
 	// Row 125 (ratified by Dann 2026-10-19 22:25): the second sentence is true before and after words arrive.
-	'upload.banner.noLyrics': { en: 'This score has no words in it. Paste the poem into POEM, and Ilya places its words under the notes, one syllable per note. Click a note to move a syllable.', fr: 'Cette partition n’a pas de paroles. Collez le poème dans le champ POÈME, et Ilya en placera les mots sous les notes, à raison d’une syllabe par note. Sélectionnez une note pour déplacer une syllabe.' }, // RULED by Dann 2026-12-28, 06:57 UTC. 2026-12-28, follows the rulings of 06:57 and 07:00 UTC; « Sélectionnez » not shown to Dann.
+	'upload.banner.noLyrics': { en: 'This score has no words in it. Paste the poem into POEM, and Ilya places its words under the notes, one syllable per note. Select a note to move a syllable.', fr: 'Cette partition n’a pas de paroles. Collez le poème dans le champ POÈME, et Ilya en placera les mots sous les notes, à raison d’une syllabe par note. Sélectionnez une note pour déplacer une syllabe.' }, // RULED by Dann 2026-12-28, 06:57 UTC. 2026-12-28, follows the rulings of 06:57 and 07:00 UTC; « Sélectionnez » not shown to Dann.
 	// Row 95: the same courtesy message for a scan or photograph, where the
 	// print may well carry words that Ilya does not read. Chosen by
 	// noLyricsNoticeKey (lib/score/ingestion/ingest.ts).
@@ -1735,7 +1735,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// DANN RULED IT DELETED 2026-08-18. Load's reasons now split rather than
 	// share: see 'song.unreadable' and 'song.newerIlya' below.
 	// THE WORDS BELOW ARE DANN'S OWN, 2026-12-25 04:06 UTC, and the French is approved by Dann. They speak of the whole song, which is what is lost.
-	'storage.saveFailed.generic': { en: 'WARNING: Ilya can’t save this song. If you close this tab, you will lose your latest changes. To keep your file, please choose Export this song.', fr: 'ATTENTION : Ilya ne peut pas enregistrer ce chant. Si vous fermez cet onglet, vous perdrez vos dernières modifications. Pour garder votre fichier, veuillez choisir Exporter ce chant.' },
+	'storage.saveFailed.generic': { en: 'WARNING: Ilya can’t save this song. If you close this tab, you will lose your latest changes. To keep your file, please choose Export this song.', fr: 'ATTENTION\u00a0: Ilya ne peut pas enregistrer cette pièce. Si vous fermez cet onglet, vous perdrez vos dernières modifications. Pour garder votre fichier, veuillez choisir Exporter cette pièce.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// N.67 step 6, THE SWEEP. Design §4's failure handling, finalized in both
 	// languages. **Ratified by Dann as a whole table, 2026-08-18, French seen
 	// first, before a word of it entered the tree.** Singer-facing copy says
@@ -1753,7 +1753,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// since 'storage.saveFailed'. The character was matched to the tree rather
 	// than to the table, which is a change of glyph and not of wording.
 	// **RATIFIED BY DANN 2026-08-18**, after the fact and on the record.
-	'storage.quotaFull': { en: 'Ilya could not save: this browser’s storage is full. Your work is still on screen. Export your songs now to keep them, or free space and try again.', fr: 'Ilya n’a pas pu enregistrer\u00a0: le stockage de ce navigateur est plein. Votre travail est toujours à l’écran. Exportez vos chants maintenant pour les conserver, ou libérez de l’espace et réessayez.' },
+	'storage.quotaFull': { en: 'Ilya could not save: this browser’s storage is full. Your work is still on screen. Export your songs now to keep them, or free space and try again.', fr: 'Ilya n’a pas pu enregistrer\u00a0: le stockage de ce navigateur est plein. Votre travail est toujours à l’écran. Exportez vos pièces maintenant pour les conserver ou libérez de l’espace et réessayez.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// Appended to the line above, and ONLY where `navigator.storage.estimate()`
 	// returned real figures. A notice that says "of undefined" is worse than a
 	// notice that says nothing about size at all.
@@ -1762,38 +1762,38 @@ const strings: Record<string, Record<Language, string>> = {
 	// Design §4 is honest about what detection can do: a full eviction takes
 	// localStorage, IndexedDB, and the Cache API together, so nothing survives
 	// to detect it with. This is the warning BEFORE, not a report after.
-	'storage.evictionRisk': { en: 'Your browser may delete your songs if you don’t open Ilya for a while. To ensure a saved copy, please export them.', fr: 'Votre navigateur pourrait supprimer vos chants si vous n’ouvrez pas Ilya pendant un certain temps. Pour vous assurer d’en avoir une copie, veuillez les exporter.' },
+	'storage.evictionRisk': { en: 'Your browser may delete your songs if you don’t open Ilya for a while. To ensure a saved copy, please export them.', fr: 'Votre navigateur pourrait supprimer vos pièces si vous n’ouvrez pas Ilya pendant un certain temps. Pour vous assurer d’en avoir une copie, veuillez les exporter.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// The partial-loss oddity: the pointer in localStorage names a song the
 	// vault does not hold, while the vault holds others. Design §4's "plain
 	// notice naming what happened".
-	'storage.partialLoss': { en: 'Ilya can’t find the last song you had open. If you exported it earlier, please import that file to bring it back.', fr: 'Ilya ne trouve pas le dernier chant que vous aviez ouvert. Si vous l’avez déjà exporté, veuillez importer ce fichier pour le retrouver.' },
+	'storage.partialLoss': { en: 'Ilya can’t find the last song you had open. If you exported it earlier, please import that file to bring it back.', fr: 'Ilya ne trouve pas la dernière pièce que vous aviez ouverte. Si vous l’avez déjà exportée, veuillez importer ce fichier pour la retrouver.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// A record that fails validation. An export of it carries the same damage, so the way back is an earlier export, which takes this
 	// song's place without a question (`importBinder`). Ruled by Dann on 25 December.
-	'song.unreadable': { en: 'Ilya can’t read this song. If you exported it earlier, please import that file to bring it back.', fr: 'Ilya ne peut pas lire ce chant. Si vous l’avez déjà exporté, veuillez importer ce fichier pour le retrouver.' },
+	'song.unreadable': { en: 'Ilya can’t read this song. If you exported it earlier, please import that file to bring it back.', fr: 'Ilya ne peut pas lire cette pièce. Si vous l’avez déjà exportée, veuillez importer ce fichier pour la retrouver.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// A record the BROWSER refused to read (lane 184, 2026-12-23; it replaces
 	// 'storage.loadFailed', which named syllable placements only). The page shows
 	// an empty song and saves nothing over the stored one. The first line
 	// is drawn under the song's row in REPERTOIRE; '.open' follows it there while
 	// that song is the one on screen. RULED BY DANN 2026-12-23.
-	'song.readFailed': { en: 'Ilya can’t read this song just now. Please reload Ilya to try again.', fr: 'Ilya ne peut pas lire ce chant pour l’instant. Veuillez recharger Ilya pour réessayer.' },
-	'song.readFailed.open': { en: 'Ilya can’t save anything on this page. To keep working, please start a new song or open another one.', fr: 'Ilya ne peut rien enregistrer sur cette page. Pour continuer à travailler, veuillez créer un nouveau chant ou en ouvrir un autre.' },
+	'song.readFailed': { en: 'Ilya can’t read this song just now. Please reload Ilya to try again.', fr: 'Ilya ne peut pas lire cette pièce pour l’instant. Veuillez recharger Ilya pour réessayer.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'song.readFailed.open': { en: 'Ilya can’t save anything on this page. To keep working, please start a new song or open another one.', fr: 'Ilya ne peut rien enregistrer sur cette page. Pour continuer à travailler, veuillez créer une nouvelle pièce ou en ouvrir une autre.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// A record whose `schema` exceeds what this code knows. Read-never, written
 	// never. Unlike 'binder.err.newer', a reload CAN deliver a newer Ilya here,
 	// because this is the app's own origin rather than a file from elsewhere.
-	'song.newerIlya': { en: 'This song needs a newer version of Ilya. Please reload Ilya, then open the song again.', fr: 'Ce chant exige une version plus récente d’Ilya. Veuillez recharger Ilya, puis ouvrir de nouveau le chant.' },
+	'song.newerIlya': { en: 'This song needs a newer version of Ilya. Please reload Ilya, then open the song again.', fr: 'Cette pièce exige une version plus récente d’Ilya. Veuillez recharger Ilya, puis ouvrir de nouveau la pièce.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// No storage at all: neither IndexedDB nor localStorage would answer. Ilya
 	// runs in memory and says so rather than pretending it saved.
-	'storage.none': { en: 'WARNING: Ilya can’t save in this browsing mode. If you close this tab, you will lose your work. To keep it, please export your songs, then import them in a regular window.', fr: 'ATTENTION : Ilya ne peut pas enregistrer dans ce mode de navigation. Si vous fermez cet onglet, vous perdrez votre travail. Pour le garder, veuillez exporter vos chants, puis les importer dans une fenêtre ordinaire.' },
+	'storage.none': { en: 'WARNING: Ilya can’t save in this browsing mode. If you close this tab, you will lose your work. To keep it, please export your songs, then import them in a regular window.', fr: 'ATTENTION\u00a0: Ilya ne peut pas enregistrer dans ce mode de navigation. Si vous fermez cet onglet, vous perdrez votre travail. Pour le garder, veuillez exporter vos pièces, puis les importer dans une fenêtre ordinaire.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// The library would not open (another Ilya tab holds it, or the browser refused),
 	// so this tab keeps one song without its score (lane 185). RULED BY DANN
 	// 2026-12-24, English and French.
-	'storage.libraryClosed': { en: 'Ilya could not open your song library. Close any other Ilya tabs, then reload. Your text is kept here until then. Keep your score file too, because you will need to add it again.', fr: 'Ilya n’a pas pu ouvrir votre bibliothèque de chants. Fermez les autres onglets d’Ilya, puis rechargez la page. D’ici là, votre texte est conservé ici. Gardez aussi le fichier de votre partition, car vous devrez l’ajouter de nouveau.' },
+	'storage.libraryClosed': { en: 'Ilya could not open your song library. Close any other Ilya tabs, then reload. Your text is kept here until then. Keep your score file too, because you will need to add it again.', fr: 'Ilya n’a pas pu ouvrir votre bibliothèque de pièces. Fermez les autres onglets d’Ilya, puis rechargez la page. D’ici là, votre texte est conservé ici. Gardez aussi le fichier de votre partition, car vous devrez l’ajouter de nouveau.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// N.67 step 1, socket §4.1. Two tabs, one song: the tab that has unsaved
 	// work KEEPS it and says this. The second sentence is the whole point of
 	// the notice, because the failure it replaces was silence.
 	// French written 2026-08-16 and shown to Dann before this shipped.
 	// 'onglet' and 'chant' are both adopted, ordinary words; nothing is coined.
-	'storage.otherTab': { en: 'The version in this tab will replace the changes you made in your other Ilya tab. To protect your work, please keep each song open in only one tab.', fr: 'La version de cet onglet remplacera les modifications faites dans votre autre onglet d’Ilya. Pour protéger votre travail, veuillez garder chaque chant ouvert dans un seul onglet.' },
+	'storage.otherTab': { en: 'The version in this tab will replace the changes you made in your other Ilya tab. To protect your work, please keep each song open in only one tab.', fr: 'La version de cet onglet remplacera les modifications faites dans votre autre onglet d’Ilya. Pour protéger votre travail, veuillez garder chaque pièce ouverte dans un seul onglet.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// N.67 step 3, design §2.6. The singer's own destructive act, and the only
 	// one: an upload never rebuilds. 'Recommencer' and not 'Reprendre', which
 	// also means to RESUME and would read as the opposite of what this does.
@@ -1805,7 +1805,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// as spreadsheet in French. §8's backup framing lives in the Guide instead,
 	// in prose a singer can read, which is Dann's ruling and a DIVERGENCE from
 	// §8's own line that "the UI copy says backup" (recorded in STATE.md).
-	'binder.export': { en: 'Export this song', fr: 'Exporter ce chant' },
+	'binder.export': { en: 'Export this song', fr: 'Exporter cette pièce' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// ILYA 2027, Fable's review 2026-12-10: the file Export everything writes
 	// comes back through this button, which claimed to take a song. RULED BY
 	// DANN 2026-12-10; it was 'Import a song' / 'Importer un chant'.
@@ -1813,7 +1813,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// The third choice, added once export existed: before it, the warning below
 	// truthfully said Ilya could not keep the old song. It still cannot. The
 	// singer now can.
-	'binder.exportFirst': { en: 'Export this song first', fr: 'Exporter ce chant d’abord' },
+	'binder.exportFirst': { en: 'Export this song first', fr: 'Exporter cette pièce d’abord' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// Five conditions, three sentences: to a singer, "not an archive" and "an
 	// archive that is not Ilya's" are one situation, and "no songs" and
 	// "damaged" are another. All three end the same way, so that none of them
@@ -1822,7 +1822,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// It asks for a reload since the worker fetches the page from the network first (`networkFirstPage`, `static/sw.js`). Before that a
 	// reload could bring back the same Ilya (N.72, measured 2026-08-16), and this line did not offer one.
 	'binder.err.newer': { en: 'This file needs a newer version of Ilya. Please reload Ilya, then import the file again.', fr: 'Ce fichier exige une version plus récente d’Ilya. Veuillez recharger Ilya, puis importer de nouveau le fichier.' },
-	'binder.err.damaged': { en: 'Ilya can’t read this file, because it’s damaged. If you still have the songs, please export them again.', fr: 'Ilya ne peut pas lire ce fichier, car il est endommagé. Si vous avez toujours les chants, veuillez les exporter de nouveau.' },
+	'binder.err.damaged': { en: 'Ilya can’t read this file, because it’s damaged. If you still have the songs, please export them again.', fr: 'Ilya ne peut pas lire ce fichier, car il est endommagé. Si vous avez toujours les pièces, veuillez les exporter de nouveau.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// A file Ilya could not MAKE; it said `damaged` before, about a file that did not exist.
 	'binder.err.notMade': { en: 'Ilya couldn’t make your export file. Please try again.', fr: 'Ilya n’a pas pu créer votre fichier d’exportation. Veuillez réessayer.' },
 	// Importing. An import adds songs and never touches the song you are in (Dann 2026-08-18), so the only question it raises is
@@ -1831,19 +1831,19 @@ const strings: Record<string, Record<Language, string>> = {
 	//
 	// The export carries the singer's voices, personal glossary, and IPA preferences beside every song (`library/backup.ts`;
 	// Dann 2026-12-10). The songs the browser refused to read, left out of the file: Dann 2026-12-23.
-	'binder.unreadOne': { en: 'This export is missing one song that Ilya couldn’t read. To include it, please reload Ilya and export again.', fr: 'Il manque à cette exportation un chant qu’Ilya n’a pas pu lire. Pour l’inclure, veuillez recharger Ilya et exporter de nouveau.' },
-	'binder.unreadMany': { en: 'This export is missing %s songs that Ilya couldn’t read. To include them, please reload Ilya and export again.', fr: 'Il manque à cette exportation %s chants qu’Ilya n’a pas pu lire. Pour les inclure, veuillez recharger Ilya et exporter de nouveau.' },
+	'binder.unreadOne': { en: 'This export is missing one song that Ilya couldn’t read. To include it, please reload Ilya and export again.', fr: 'Il manque à cette exportation une pièce qu’Ilya n’a pas pu lire. Pour l’inclure, veuillez recharger Ilya et exporter de nouveau.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'binder.unreadMany': { en: 'This export is missing %s songs that Ilya couldn’t read. To include them, please reload Ilya and export again.', fr: 'Il manque à cette exportation %s pièces qu’Ilya n’a pas pu lire. Pour les inclure, veuillez recharger Ilya et exporter de nouveau.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'binder.exportAll': { en: 'Export everything', fr: 'Tout exporter' },
 	// REVISED for N.67 step 6, walk finding W1, approved by Dann 2026-08-18. The
 	// dialog never named the song it was asking about, so two collisions in a
 	// row read as one stubborn dialog and, with equal dates, the singer could
 	// not tell which song each answer touched. %s is the colliding song's own
 	// name, or the placeholder the list draws for it when it has none.
-	'collide.title': { en: 'You already have this song: %s.', fr: 'Vous avez déjà ce chant\u00a0: %s.' },
-	'collide.body': { en: 'The song in this file has the same identity as one you already have. Yours was last changed %s. The one in this file was last changed %s. Ilya cannot undo taking the one in this file.', fr: 'Le chant de ce fichier a la même identité qu’un chant que vous avez déjà. Le vôtre a été modifié pour la dernière fois le %s. Celui de ce fichier a été modifié pour la dernière fois le %s. Ilya ne peut pas annuler le remplacement.' },
-	'collide.take': { en: 'Take the one in this file', fr: 'Prendre celui de ce fichier' },
+	'collide.title': { en: 'You already have this song: %s.', fr: 'Vous avez déjà cette pièce\u00a0: %s.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'collide.body': { en: 'The song in this file has the same identity as one you already have. Yours was last changed %s. The one in this file was last changed %s. Ilya cannot undo taking the one in this file.', fr: 'La pièce de ce fichier a la même identité qu’une pièce que vous avez déjà. La vôtre a été modifiée pour la dernière fois le %s. Celle de ce fichier a été modifiée pour la dernière fois le %s. Ilya ne peut pas annuler le remplacement.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'collide.take': { en: 'Take the one in this file', fr: 'Prendre celle de ce fichier' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'collide.both': { en: 'Keep both', fr: 'Conserver les deux' },
-	'collide.mine': { en: 'Keep mine', fr: 'Conserver le mien' },
+	'collide.mine': { en: 'Keep mine', fr: 'Conserver la mienne' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// ILYA 2027: the same three answers for a VOICE that shares an id with one
 	// on this device and differs from it (`library/backup.ts`). Their own keys
 	// because French agrees with « voix », which is feminine: « celle »,
@@ -1857,8 +1857,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// and this step does not invent one. Picked on `n === 1`, which is correct
 	// in French and correct in English except at zero, and zero cannot occur:
 	// a binder with no songs is refused as `no-songs` before it gets here.
-	'binder.importedOne': { en: 'Ilya added one song to REPERTOIRE.', fr: 'Ilya a ajouté un chant dans RÉPERTOIRE.' },
-	'binder.importedMany': { en: 'Ilya added %s songs to REPERTOIRE.', fr: 'Ilya a ajouté %s chants dans RÉPERTOIRE.' },
+	'binder.importedOne': { en: 'Ilya added one song to REPERTOIRE.', fr: 'Ilya a ajouté une pièce dans RÉPERTOIRE.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'binder.importedMany': { en: 'Ilya added %s songs to REPERTOIRE.', fr: 'Ilya a ajouté %s pièces dans RÉPERTOIRE.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// ILYA 2027: the voices an import added, said after the songs' sentence,
 	// on the same two-key pattern. RULED BY DANN 2026-12-10.
 	'binder.importedVoiceOne': { en: 'Ilya added one voice to VOICE.', fr: 'Ilya a ajouté une voix dans VOIX.' },
@@ -1867,7 +1867,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// above is and nothing failed, so an import that brought glossary words or
 	// IPA preferences, or replaced a voice, is not answered by silence. It names
 	// nothing new. RULED BY DANN 2026-12-10.
-	'binder.importedPlain': { en: 'Ilya found no new songs or voices in this file.', fr: 'Ilya n’a trouvé aucun nouveau chant ni aucune nouvelle voix dans ce fichier.' },
+	'binder.importedPlain': { en: 'Ilya found no new songs or voices in this file.', fr: 'Ilya n’a trouvé aucune nouvelle pièce ni aucune nouvelle voix dans ce fichier.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// The count of placements whose note the new score does not contain. They
 	// are KEPT; this only says how many no longer have a note to sit on. %s is
 	// the number. Twins 'station.textChanged' in restraint: a count, not alarm.
@@ -1881,16 +1881,16 @@ const strings: Record<string, Record<Language, string>> = {
 	// Nothing coined: 'chant', 'partition', and 'placement' are all already
 	// ratified elsewhere in this file.
 	'replace.title': { en: 'This is not the same music.', fr: 'Ce n’est pas la même musique.' },
-	'replace.body': { en: 'If you replace this song, you will lose its title, its score, and every syllable you placed. To keep a copy, please choose Keep this song, export it, then add your score again.', fr: 'Si vous remplacez ce chant, vous perdrez son titre, sa partition et toutes les syllabes que vous avez placées. Pour en garder une copie, veuillez choisir Conserver ce chant, l’exporter, puis ajouter de nouveau votre partition.' },
+	'replace.body': { en: 'If you replace this song, you will lose its title, its score, and every syllable you placed. To keep a copy, please choose Keep this song, export it, then add your score again.', fr: 'Si vous remplacez cette pièce, vous perdrez son titre, sa partition et toutes les syllabes que vous avez placées. Pour en garder une copie, veuillez choisir Conserver cette pièce, l’exporter, puis ajouter de nouveau votre partition.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// Where the old words are not the new score's (`score-arrival.svelte.ts`), and where that score has none. RULED by Dann 2026-12-26, 07:01 to 07:02 UTC.
-	'replace.bodyWords': { en: 'If you replace this song, you will lose its title, its poem, its lyrics, its score, and every syllable you placed. To keep a copy, please choose Keep this song, export it, then add your score again.', fr: 'Si vous remplacez ce chant, vous perdrez son titre, son poème, ses paroles, sa partition et toutes les syllabes que vous avez placées. Pour en garder une copie, veuillez choisir Conserver ce chant, l’exporter, puis ajouter de nouveau votre partition.' },
+	'replace.bodyWords': { en: 'If you replace this song, you will lose its title, its poem, its lyrics, its score, and every syllable you placed. To keep a copy, please choose Keep this song, export it, then add your score again.', fr: 'Si vous remplacez cette pièce, vous perdrez son titre, son poème, ses paroles, sa partition et toutes les syllabes que vous avez placées. Pour en garder une copie, veuillez choisir Conserver cette pièce, l’exporter, puis ajouter de nouveau votre partition.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'replace.words.title': { en: 'Keep your words?', fr: 'Conserver votre texte?' },
-	'replace.words.body': { en: 'Ilya found no words in your new score, so it can’t tell whether your poem and lyrics belong there. If the new score is another copy of the song you were working on, please keep them. If the new score is a different song, please clear them.', fr: 'Ilya n’a pas trouvé de paroles dans votre nouvelle partition et ne peut donc pas savoir si votre poème et vos paroles y correspondent. S’il s’agit d’une autre édition du chant sur lequel vous travailliez, veuillez les conserver. S’il s’agit d’un autre chant, veuillez les effacer.' }, // 2026-12-28, follows the ruling of 06:57 UTC; first sentence not shown to Dann. RULED by Dann 2026-12-28, 06:57 UTC.
+	'replace.words.body': { en: 'Ilya found no words in your new score, so it can’t tell whether your poem and lyrics belong there. If the new score is another copy of the song you were working on, please keep them. If the new score is a different song, please clear them.', fr: 'Ilya n’a pas trouvé de paroles dans votre nouvelle partition et ne peut donc pas savoir si votre poème et vos paroles y correspondent. S’il s’agit d’une autre édition de la pièce sur laquelle vous travailliez, veuillez les conserver. S’il s’agit d’une autre pièce, veuillez les effacer.' }, // 2026-12-28, follows the ruling of 06:57 UTC; first sentence not shown to Dann. RULED by Dann 2026-12-28, 06:57 UTC. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
 	'replace.words.keep': { en: 'Keep the words', fr: 'Conserver le texte' },
 	'replace.words.clear': { en: 'Clear the words', fr: 'Effacer le texte' },
 	// One placement without a note, and the only placement there is.
-	'replace.keep': { en: 'Keep this song', fr: 'Conserver ce chant' },
-	'replace.replace': { en: 'Replace this song', fr: 'Remplacer ce chant' },
+	'replace.keep': { en: 'Keep this song', fr: 'Conserver cette pièce' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'replace.replace': { en: 'Replace this song', fr: 'Remplacer cette pièce' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'station.orphaned': { en: 'This score has no note for %s of the syllables you placed. To place them again, please use SYLLABLES in the Loupe.', fr: 'Cette partition n’a aucune note pour %s des syllabes que vous avez placées. Pour les replacer, veuillez utiliser SYLLABES dans la loupe.' },
 	'station.orphanedOne': { en: 'This score has no note for one of the syllables you placed. To place it again, please use SYLLABLES in the Loupe.', fr: 'Cette partition n’a aucune note pour une des syllabes que vous avez placées. Pour la replacer, veuillez utiliser SYLLABES dans la loupe.' },
 	// N.67 step 4b, THE LIBRARY DOOR. The surface that makes songs plural.
@@ -1911,10 +1911,10 @@ const strings: Record<string, Record<Language, string>> = {
 	   repertoire is made of songs. Only the STATION's name changed, which is
 	   only what Dann ruled. */
 	'songs.heading': { en: 'Repertoire', fr: 'Répertoire' },
-	'songs.new': { en: 'New song', fr: 'Nouveau chant' },
+	'songs.new': { en: 'New song', fr: 'Nouvelle pièce' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// N.201, RATIFIED by Dann 2026-11-14 20:38, English and French (*"Yes I ratify the English and French."*). REPERTOIRE's closed line. Digits in both languages (Dann 2026-11-13 11:52). Fill with `tv`.
-	'songs.count.one': { en: '1 song', fr: '1 chant' },
-	'songs.count.many': { en: '{n} songs', fr: '{n} chants' },
+	'songs.count.one': { en: '1 song', fr: '1 pièce' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'songs.count.many': { en: '{n} songs', fr: '{n} pièces' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// The word a song is drawn under before it has anything to be named after.
 	// A KEY AND NOT A LITERAL: it was English in the French drawer for exactly as
 	// long as it took to look, because the placeholder is built in plain
@@ -1924,7 +1924,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'songs.untitled': { en: 'Untitled', fr: 'Sans titre' },
 	'songs.rename': { en: 'Rename', fr: 'Renommer' },
 	'songs.delete': { en: 'Delete', fr: 'Supprimer' },
-	'songs.nameLabel': { en: 'Name this song', fr: 'Nom de ce chant' },
+	'songs.nameLabel': { en: 'Name this song', fr: 'Nom de cette pièce' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'songs.save': { en: 'Save', fr: 'Enregistrer' },
 	'songs.cancel': { en: 'Cancel', fr: 'Annuler' },
 	// %s is the song's name. The row is a button, and its own text is the name,
@@ -1933,9 +1933,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// Delete wears the same shape as every other irreversible act in Ilya: name
 	// what is lost, say there is no undo, and offer the export that makes the
 	// loss avoidable. %s is the song's name.
-	'songs.deleteTitle': { en: 'Delete this song?', fr: 'Supprimer ce chant?' },
-	'songs.deleteBody': { en: 'This deletes %s from this device, with its score file and every placement it holds. Ilya cannot undo that.', fr: 'Ceci supprime %s de cet appareil, avec son fichier de partition et tous les placements qu\u2019il contient. Ilya ne peut pas annuler cette action.' },
-	'songs.deleteConfirm': { en: 'Delete this song', fr: 'Supprimer ce chant' },
+	'songs.deleteTitle': { en: 'Delete this song?', fr: 'Supprimer cette pièce?' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'songs.deleteBody': { en: 'This deletes %s from this device, with its score file and every placement it holds. Ilya cannot undo that.', fr: 'Ceci supprime %s de cet appareil, avec son fichier de partition et tous les placements qu’elle contient. Ilya ne peut pas annuler cette action.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'songs.deleteConfirm': { en: 'Delete this song', fr: 'Supprimer cette pièce' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// One notice for create, rename, and delete. All three end the same way for
 	// the reason binder.err.* does: the singer must not infer damage from a
 	// refusal. N.27: no save site is silent.
@@ -1946,8 +1946,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// dangerous one. Staying put is the default, because it keeps the singer
 	// where they chose to be. %s is the matched song's name.
 	'recognize.title': { en: 'Ilya has met this music before.', fr: 'Ilya a d\u00e9j\u00e0 rencontr\u00e9 cette musique.' },
-	'recognize.body': { en: 'You already worked on this score in %s. Would you like to open that song, or start again in this one?', fr: 'Vous avez déjà travaillé cette partition dans %s. Voulez-vous ouvrir ce chant, ou recommencer ici?' }, // RULED by Dann 2026-12-28, 06:56 UTC.
-	'recognize.open': { en: 'Open that song', fr: 'Ouvrir l’autre chant' }, // RULED by Dann 2026-12-28, 06:56 UTC.
+	'recognize.body': { en: 'You already worked on this score in %s. Would you like to open that song, or start again in this one?', fr: 'Vous avez déjà travaillé cette partition dans %s. Voulez-vous ouvrir cette pièce ou recommencer ici?' }, // RULED by Dann 2026-12-28, 06:56 UTC. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
+	'recognize.open': { en: 'Open that song', fr: 'Ouvrir l’autre pièce' }, // RULED by Dann 2026-12-28, 06:56 UTC. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
 	'recognize.here': { en: 'Put it in this song', fr: 'Recommencer ici' }, // RULED by Dann 2026-12-28, 06:56 UTC.
 
 	// ── N.127 Insights, increment 1 ─────────────────────────────
@@ -2700,13 +2700,13 @@ const strings: Record<string, Record<Language, string>> = {
 	//    `insights.key.*` ENGLISH STRINGS, RATIFIED" and "... FRENCH STRINGS, RATIFIED"), seated as written by the integration
 	//    of 2026-11-09 and pinned, value by value, in `lib/insights/key-strings.test.ts`. The French follows the OQLF (a
 	//    no-break space before every colon, U+2019 apostrophes, *primo*, *secondo*, and *passaggio* in asterisk italics);
-	//    « mélodie » for "song", « changement de timbre » for where the vowels turn. No string here names a tab or a
+	//    « pièce » for "song" (« mélodie » until 2026-12-28), « changement de timbre » for where the vowels turn. No string here names a tab or a
 	//    pitch, counts notes, or says "held" (Dann 2026-11-01).
-	'insights.key.suits.primo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {primo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue et sous {primo}.' },
-	'insights.key.suits.secondo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {secondo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue et sous {secondo}.' },
-	'insights.key.suits.range': { en: 'No alternate key suggested: as it stands, the song stays inside your range.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue.' },
+	'insights.key.suits.primo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {primo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la pièce reste dans votre étendue et sous {primo}.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'insights.key.suits.secondo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {secondo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la pièce reste dans votre étendue et sous {secondo}.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'insights.key.suits.range': { en: 'No alternate key suggested: as it stands, the song stays inside your range.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la pièce reste dans votre étendue.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'insights.key.noneBetter': { en: 'No better key: no other key within a tritone eases these challenges.', fr: 'Pas de meilleure tonalité\u00a0: aucune autre, à un triton ou moins, n’atténue ces difficultés.' }, // RULED by Dann 2026-12-28, 06:56 UTC.
-	'insights.key.noWorkable': { en: 'No key within a tritone brings this song inside your range. Taking it on as a technical project, or choosing other repertoire, is your decision.', fr: 'Aucune tonalité, à un triton ou moins, ne fait entrer cette mélodie dans votre étendue. L’aborder comme un projet technique, ou choisir un autre répertoire, vous revient.' }, // 2026-12-28, follows the ruling of 06:56 UTC; not shown to Dann by itself.
+	'insights.key.noWorkable': { en: 'No key within a tritone brings this song inside your range. Taking it on as a technical project, or choosing other repertoire, is your decision.', fr: 'Aucune tonalité, à un triton ou moins, ne fait entrer cette pièce dans votre étendue. L’aborder comme un projet technique ou choisir un autre répertoire vous revient.' }, // 2026-12-28, follows the ruling of 06:56 UTC; not shown to Dann by itself. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
 	'insights.key.line': { en: '{readout}: {parts}.', fr: '{readout}\u00a0: {parts}.' },
 	'insights.key.where.bar': { en: 'bar {n}', fr: 'la mesure {n}' },
 	'insights.key.where.bars': { en: 'bars {from} to {to}', fr: 'les mesures {from} à {to}' },
@@ -2862,11 +2862,11 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.pos.det': { en: 'determiner', fr: 'déterminant' },
 	'inspector.pos.name': { en: 'proper noun', fr: 'nom propre' },
 	// Row 179, RATIFIED by Dann 2026-11-03 20:21 (brief `brief-code-gloss-language-and-reuse_r3_2026-11-03.md`, "Strings"). Seated exactly.
-	'inspector.glossOffer':        { en: 'Use for this word in your other songs', fr: 'Utiliser pour ce mot dans vos autres chants' },
+	'inspector.glossOffer':        { en: 'Use for this word in your other songs', fr: 'Utiliser pour ce mot dans vos autres pièces' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'inspector.glossOfferDismiss': { en: 'Not now',                      fr: 'Pas maintenant' },
-	'inspector.glossOfferDone':    { en: 'Used in your other songs',     fr: 'Utilisée dans vos autres chants' },
+	'inspector.glossOfferDone':    { en: 'Used in your other songs',     fr: 'Utilisée dans vos autres pièces' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'inspector.glossOfferFailed':  { en: 'Could not be kept on this device', fr: 'Impossible de la conserver sur cet appareil' },
-	'inspector.glossFromGlossary': { en: 'From your other songs',        fr: 'De vos autres chants' },
+	'inspector.glossFromGlossary': { en: 'From your other songs',        fr: 'De vos autres pièces' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'inspector.glossStopUsing':    { en: 'Stop using',                   fr: 'Ne plus utiliser' },
 	'select.noResults':            { en: 'No results',                   fr: 'Aucun résultat' },
 	'select.resultCount.one':      { en: '{n} result',                   fr: '{n} résultat' },
@@ -2933,7 +2933,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.number.9': { en: 'nine', fr: 'neuf' },
 	// N.203 sheet line 17, RATIFIED (2026-11-16 01:13 English, 01:20 French): the first-time explanation, with {v} the bracketed symbol.
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:23; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
-	'capture.firstTime': { en: 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures the fry to find your resonances.', fr: 'Commencer vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, dans le grave ou le médium, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors : cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya mesure la friture pour trouver vos résonances.' }, // 2026-12-28, follows the ruling of 06:57 UTC; not shown to Dann by itself.
+	'capture.firstTime': { en: 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures the fry to find your resonances.', fr: '«\u00a0Commencer\u00a0» vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, dans le grave ou le médium, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors\u00a0: cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya mesure la friture pour trouver vos résonances.' }, // 2026-12-28, follows the ruling of 06:57 UTC; not shown to Dann by itself. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
 	// N.203 sheet line 24, RATIFIED by Dann 2026-11-16 01:13 and 01:20.
 	'capture.seeSpace': { en: 'See your vowel space', fr: 'Voir votre espace vocalique' },
 	'capture.stop': { en: 'Stop', fr: 'Arrêter' },
@@ -2942,7 +2942,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.hide': { en: 'Hide the chart and the readout during a take', fr: 'Masquer le graphique et l’affichage pendant une prise' },
 	'capture.hidden': { en: 'The chart and the readout are hidden during the take. They return when this vowel is captured.', fr: 'Le graphique et l’affichage sont masqués pendant la prise. Ils réapparaissent quand cette voyelle est captée.' },
 	// N.203 sheet-english r2 / sheet-french r1, RATIFIED by Dann 2026-11-16 (01:13 English, 01:20 French), line 18.
-	'capture.hint.first': { en: 'Tap a vowel to focus on it. Tap Start to record it.', fr: 'Touchez une voyelle pour l’afficher. Touchez Commencer pour la capter.' },
+	'capture.hint.first': { en: 'Tap a vowel to focus on it. Tap Start to record it.', fr: 'Appuyez sur une voyelle pour l’afficher. Appuyez sur «\u00a0Commencer\u00a0» pour la capter.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	// N.203 sheet-english r2 / sheet-french r1, RATIFIED by Dann 2026-11-16 (01:13 English, 01:20 French), line 19.
 	'capture.hint.active': { en: 'Stop ends this take and sets it aside.', fr: 'Arrêter met fin à cette prise et la met de côté.' },
 	'capture.hint.retake': { en: 'Re-take {v} anytime. A clear new take replaces the earlier one.', fr: 'Reprenez {v} à tout moment. Une nouvelle prise nette remplace la précédente.' },
@@ -2954,9 +2954,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.outsideAdult': { en: 'That reading landed outside the resonances of any adult voice, so Ilya has set it aside. Try once more.', fr: 'Cette lecture se situe en dehors des résonances de toute voix adulte; Ilya l’a donc mise de côté. Essayez de nouveau.' },
 	'capture.stuck.core': { en: 'This vowel isn’t reading clearly yet. Skip it for now, and Ilya brings it back once you’ve recorded the others.', fr: 'Cette voyelle ne se lit pas encore nettement. Passez-la pour l’instant\u00a0: Ilya vous la proposera de nouveau une fois les autres captées.' },
 	'capture.stuck.skip': { en: 'Come back to it later', fr: 'Y revenir plus tard' },
-	'capture.stuck.synthetic': { en: '{v} isn’t reading clearly today. Its synthetic value stays in place, so your profile stays complete. Try it again now, or come back another day.', fr: '{v} ne se lit pas nettement aujourd’hui. Sa valeur de synthèse reste en place\u00a0: votre profil reste complet. Réessayez-la maintenant, ou revenez un autre jour.' },
-	'capture.stuck.kept': { en: '{v} isn’t reading clearly today. Your earlier take stays in place, so your profile is unchanged. Try it again now, or come back another day.', fr: '{v} ne se lit pas nettement aujourd’hui. Votre prise précédente reste en place\u00a0: votre profil est inchangé. Réessayez-la maintenant, ou revenez un autre jour.' },
-	'capture.stuck.last': { en: '{v} isn’t reading clearly today. Ilya builds your profile from all seven core vowels in one set. Try it again now, or come back another day and start a fresh set.', fr: '{v} ne se lit pas nettement aujourd’hui. Ilya établit votre profil à partir des sept voyelles de base captées en une seule série. Réessayez-la maintenant, ou revenez un autre jour pour commencer une nouvelle série.' },
+	'capture.stuck.synthetic': { en: '{v} isn’t reading clearly today. Its synthetic value stays in place, so your profile stays complete. Try it again now, or come back another day.', fr: '{v} ne se lit pas nettement aujourd’hui. Sa valeur de synthèse reste en place\u00a0: votre profil reste complet. Réessayez-la maintenant ou revenez un autre jour.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'capture.stuck.kept': { en: '{v} isn’t reading clearly today. Your earlier take stays in place, so your profile is unchanged. Try it again now, or come back another day.', fr: '{v} ne se lit pas nettement aujourd’hui. Votre prise précédente reste en place\u00a0: votre profil est inchangé. Réessayez-la maintenant ou revenez un autre jour.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'capture.stuck.last': { en: '{v} isn’t reading clearly today. Ilya builds your profile from all seven core vowels in one set. Try it again now, or come back another day and start a fresh set.', fr: '{v} ne se lit pas nettement aujourd’hui. Ilya établit votre profil à partir des sept voyelles de base captées en une seule série. Réessayez-la maintenant ou revenez un autre jour pour commencer une nouvelle série.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'capture.stuck.tryAgain': { en: 'Try again', fr: 'Réessayer' },
 	'capture.stuck.anotherDay': { en: 'Another day', fr: 'Un autre jour' },
 	'capture.skipped.one': { en: 'One more: {v}, which you skipped earlier. Try it now.', fr: 'Encore une\u00a0: {v}, que vous avez passée plus tôt. Essayez-la maintenant.' },
@@ -2967,8 +2967,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:33; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting. New: on the capture screen, in place of `capture.hint.placed.untyped` and `capture.hint.toGo`, where the vowel in the selection has no zone.
 	'capture.hint.noZones': { en: 'Your vowels appear as you record them. Coloured ovals appear when you choose a voice type.', fr: 'Vos voyelles apparaissent à mesure que vous les captez. Les ovales colorés apparaissent quand vous choisissez un type de voix.' },
 	// N.203 sheet-english r2 / sheet-french r1, RATIFIED by Dann 2026-11-16 (01:13 English, 01:20 French), line 20.
-	'capture.hint.finished': { en: 'Tap any vowel to focus on it. Re-take records it again.', fr: 'Touchez une voyelle pour l’afficher. Reprendre la capte de nouveau.' },
-	'capture.hint.confirmClear': { en: 'Tap Clear all to clear every reading for this voice.', fr: 'Touchez Tout effacer pour effacer toutes les lectures de cette voix.' },
+	'capture.hint.finished': { en: 'Tap any vowel to focus on it. Re-take records it again.', fr: 'Appuyez sur une voyelle pour l’afficher. «\u00a0Reprendre\u00a0» la capte de nouveau.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
+	'capture.hint.confirmClear': { en: 'Tap Clear all to clear every reading for this voice.', fr: 'Appuyez sur «\u00a0Tout effacer\u00a0» pour effacer toutes les lectures de cette voix.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'capture.button.sung': { en: 'recorded', fr: 'captée' },
 	'capture.button.placed': { en: 'synthetic value', fr: 'valeur de synthèse' },
 	'capture.button.notYet': { en: 'not yet recorded', fr: 'pas encore captée' },
@@ -3000,12 +3000,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'install.iosSafari': { en: 'Tap the <strong>Share</strong> button below, then choose <strong>Add to Home Screen</strong>.', fr: 'Appuyez sur le bouton <strong>Partager</strong> en bas, puis choisissez <strong>Sur l’écran d’accueil</strong>.' },
 	'install.iosChrome': { en: 'In Chrome, tap the <strong>Share</strong> button at the right inside the address bar, tap <strong>View More</strong>, then choose <strong>Add to Home Screen</strong>.', fr: 'Dans Chrome, appuyez sur le bouton <strong>Partager</strong>, à droite dans la barre d’adresse, puis sur <strong>Afficher plus</strong>, et choisissez <strong>Sur l’écran d’accueil</strong>.' },
 	'install.iosClose': { en: 'Got it', fr: 'Compris' },
-	'install.phoneReason': { en: 'It helps keep your songs and your voice profile on this phone.', fr: 'Vos chants et votre profil vocal resteront plus sûrement sur ce téléphone.' }, // RULED by Dann 2026-12-28, 06:58 UTC.
+	'install.phoneReason': { en: 'It helps keep your songs and your voice profile on this phone.', fr: 'Vos pièces et votre profil vocal resteront plus sûrement sur ce téléphone.' }, // RULED by Dann 2026-12-28, 06:58 UTC. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
 
 	'welcome.beta': { en: 'Public beta', fr: 'Bêta publique' },
 	'welcome.title': { en: 'Sung Russian made easier.', fr: 'Le russe chanté, simplifié.' },
 	'welcome.lead': { en: '<em>Ilya</em> can make mistakes.', fr: '<em>Ilya</em> peut se tromper.' },
-	'welcome.caution': { en: 'Confirm everything with your teacher or coach.', fr: 'Vérifiez tout auprès de votre professeure ou professeur, ou de votre coach.' },
+	'welcome.caution': { en: 'Confirm everything with your teacher or coach.', fr: 'Vérifiez toujours les informations auprès de votre professeure, de votre professeur ou de votre coach.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'welcome.credit': { en: 'Made by <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, voice teacher and researcher, on the method in Craig Grayson\u2019s <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012) and on Dann’s own doctoral research, <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).', fr: 'Créé par <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, professeur de chant et chercheur, d’après la méthode de Craig Grayson, <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012), et les recherches doctorales de Dann, <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).' }, // RULED by Dann 2026-12-28, 06:58 UTC.
 	'welcome.madeIn': { en: 'Made with love in Canada, in English and French.', fr: 'Fait avec cœur au Canada, en anglais et en français.' },
 	'welcome.licenceShort': { en: 'Free and open source under the <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License, version 3</a>.', fr: 'Gratuit et à code ouvert, sous <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">licence publique générale GNU Affero, version\u00a03</a>.' }, // RULED by Dann 2026-12-28, 06:58 UTC.
@@ -3015,9 +3015,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'report.aria.word': { en: 'Report this word’s reading', fr: 'Signaler la lecture de ce mot' },
 	'report.aria.claim': { en: 'Report this observation', fr: 'Signaler cette observation' },
 	'report.subject': { en: 'Ilya report: {about}', fr: 'Signalement Ilya : {about}' },
-	'report.untitled': { en: 'untitled song', fr: 'mélodie sans titre' },
+	'report.untitled': { en: 'untitled song', fr: 'pièce sans titre' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'report.body.details': { en: 'Details from Ilya:', fr: 'Détails fournis par Ilya :' },
-	'report.body.song': { en: 'Song: {v}', fr: 'Mélodie : {v}' },
+	'report.body.song': { en: 'Song: {v}', fr: 'Pièce\u00a0: {v}' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'report.body.word': { en: 'Word: {v}', fr: 'Mot : {v}' },
 	'report.body.reading': { en: 'Ilya’s reading: {v}', fr: 'Lecture d’Ilya : {v}' },
 	'report.body.letter': { en: 'Letter: {letter} [{sound}]', fr: 'Lettre : {letter} [{sound}]' },

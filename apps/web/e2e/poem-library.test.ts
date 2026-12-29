@@ -395,7 +395,7 @@ test.describe('the same walk in French', () => {
 		await page.locator('.lang-pill').click();
 		await pasteIntoLyrics(page, SONG2);
 		await expect(card(page)).toBeVisible({ timeout: 30_000 });
-		await expect(card(page)).toContainText('Ilya a trouvé ce poème pour votre chant :');
+		await expect(card(page)).toContainText('Ilya a trouvé ce poème pour votre pièce :');
 		await expect(card(page)).toContainText('Tiré de Wikisource en russe.'); // D3
 		// French keeps « », with a no-break space inside each mark (step 8, part 4). Read as the exact characters: the matcher
 		// that toContainText uses folds a no-break space into a plain one.

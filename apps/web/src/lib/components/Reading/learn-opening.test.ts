@@ -34,7 +34,7 @@ describe('Learn opens as Guide does', () => {
 
 	it.each([
 		['en', '<em>Ilya</em> transcribes sung Russian, places it under the notes of your score, and shows how a song sits in a voice.'],
-		['fr', '<em>Ilya</em> transcrit le russe chanté, le place sous les notes de votre partition et montre comment un chant se situe dans une voix.'],
+		['fr', '<em>Ilya</em> transcrit le russe chanté, le place sous les notes de votre partition et montre comment une pièce se situe dans une voix.'],
 	] as const)('%s: the GUIDE opens on one deep block holding the deck’s first sentence', (language, deck) => {
 		const m = opening(html(GuideContent, language));
 		expect(m, 'the opening').not.toBeNull();

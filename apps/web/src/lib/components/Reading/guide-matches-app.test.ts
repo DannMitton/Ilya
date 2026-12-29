@@ -27,7 +27,7 @@ describe('Build your resonance profile: the vowels come first, and the chart is 
 describe('Read INSIGHTS: Try this key opens MELODY, so the step says to come back', () => {
 	it('English and French', () => {
 		expect(guide).toContain('Your song opens in that key, in MELODY. Return to INSIGHTS to find out what the new key changes.');
-		expect(guide).toContain('Votre chant s’ouvre dans cette tonalité, dans CHANT. Revenez à APERÇUS pour découvrir ce que la nouvelle tonalité change.');
+		expect(guide).toContain('Votre pièce s’ouvre dans cette tonalité, dans CHANT. Revenez à APERÇUS pour découvrir ce que la nouvelle tonalité change.');
 	});
 });
 
