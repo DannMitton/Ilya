@@ -35,7 +35,7 @@ test('the field and the offer stay in view with the keyboard up', async ({ page 
 	await field.tap();
 	await page.setViewportSize({ width: 390, height: 420 }); // the keyboard takes the rest
 	await field.fill('vedette');
-	const offer = page.getByRole('button', { name: 'Utiliser pour ce mot dans vos autres chants' });
+	const offer = page.getByRole('button', { name: 'Utiliser pour ce mot dans vos autres pièces' });
 	await expect(offer).toBeVisible();
 	await offer.scrollIntoViewIfNeeded();
 	const view = page.viewportSize()!;
@@ -47,5 +47,5 @@ test('the field and the offer stay in view with the keyboard up', async ({ page 
 	expect(ob.y + ob.height).toBeLessThanOrEqual(view.height);
 	expect(ob.x + ob.width).toBeLessThanOrEqual(view.width);
 	await offer.tap();
-	await expect(page.getByText('Utilisée dans vos autres chants')).toBeVisible();
+	await expect(page.getByText('Utilisée dans vos autres pièces')).toBeVisible();
 });

@@ -48,7 +48,7 @@ describe('fix 8: the GUIDE line on saving a PDF', () => {
 	it('is in the print entry, in both languages, word for word', () => {
 		const g = read('./components/Reading/GuideContent.svelte');
 		expect(g).toContain('To keep a PDF on your phone, tap PRINT. On iPhone, tap the share button in the print options, then Save to Files. On Android, choose Save as PDF as the printer.');
-		expect(g).toContain('Pour garder un PDF sur votre téléphone, touchez IMPRIMER. Sur iPhone, touchez le bouton de partage dans les options d’impression, puis Enregistrer dans Fichiers. Sur Android, choisissez Enregistrer au format PDF comme imprimante.');
+		expect(g).toContain('Pour garder un PDF sur votre téléphone, appuyez sur IMPRIMER. Sur iPhone, appuyez sur le bouton de partage dans les options d’impression, puis Enregistrer dans Fichiers. Sur Android, choisissez Enregistrer au format PDF comme imprimante.');
 	});
 });
 

@@ -162,7 +162,7 @@ test.describe('when storage throws', () => {
 
 const CAUTION = {
 	en: ['Ilya can make mistakes.', 'Confirm everything with your teacher or coach.'],
-	fr: ['Ilya peut se tromper.', 'Vérifiez tout auprès de votre professeure ou professeur, ou de votre coach.']
+	fr: ['Ilya peut se tromper.', 'Vérifiez toujours les informations auprès de votre professeure, de votre professeur ou de votre coach.']
 } as const;
 const FOOT = {
 	en: {

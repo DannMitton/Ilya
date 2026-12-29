@@ -45,6 +45,17 @@ describe('LIBRARY_GLOSSES', () => {
     expect(page(entry('to eat', 'variante de если', 'verb', 'есть'), 'ели', 'fr').text).toBe('sapin');
   });
 
+  it('speaks for one of two readings with the same letters: забега́ть, never за́бегать', () => {
+    const start = entry('to start running', 'passer en courant,…', 'verb', 'забегать');
+    const dropIn = entry('to get [with в (v, + accusative) or на (na, + accusative) ‘somewhere’] by running or as if by running', '', 'verb', 'забегать');
+    const form = entry('plural past indicative imperfective of забега\u0301ть (zabegátʹ)', '', 'verb', 'забегать');
+    expect(page(start, 'забегать', 'en', false).text).toBe('to start running');
+    for (const [e, word] of [[dropIn, 'забегать'], [form, 'забегали']] as const) {
+      expect(page(e, word, 'en', false).text).toBe('to run in, drop in');
+      expect(page(e, word, 'fr', false).text).toBe('entrer en courant');
+    }
+  });
+
   it('keeps the circled T on French that is a machine translation', () => {
     expect(page(deaf, 'глухом', 'fr')).toEqual({ text: 'sourd, reculé', machine: true });
     expect(page(caress, 'ласки', 'fr').machine).toBe(false);

@@ -639,6 +639,7 @@ function openingGloss(gloss: string | BilingualGloss | null | undefined, lemma: 
   const opening = LIBRARY_GLOSSES.get(key);
   if (!opening || opening.except?.includes((word ?? '').toLowerCase())) return undefined;
   const own = extractGloss(gloss, 'en');
+  if (opening.only) return opening.only.some((mark) => own.includes(mark)) ? opening : undefined;
   if (opening.all || !own || isGrammatical(extractCleanGloss(own))) return opening;
   const entry = entryOf(key);
   const head = Array.isArray(entry) ? entry.find((e) => (e.l ?? '').toLowerCase() === key) : entry;
