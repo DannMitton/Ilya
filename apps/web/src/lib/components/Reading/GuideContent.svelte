@@ -531,7 +531,7 @@
 
 						<h4 id="guide-walk-notation">Les préférences de notation</h4>
 
-							<p>La section API des COMMANDES contient sept basculeurs. Chacun contrôle un aspect distinct de l’affichage de la transcription sur le papier. Tous sont non destructifs : ils n’affectent que l’affichage, non l’analyse phonologique sous-jacente. Ils peuvent être librement combinés.</p>
+							<p>Chaque basculeur de la section API des COMMANDES modifie ce que vous voyez sur la page. Combinez-les librement, et revenez en arrière à tout moment.</p>
 
 							<p>La syllabification ouverte modifie la représentation des frontières syllabiques. La reconstitution annule la réduction vocalique : chaque voyelle non accentuée réduite retrouve sa pleine valeur, en tout ou en partie, comme Grayson le permet dans une musique lente et soutenue (Grayson 2012, pp. 128–129). Pour le ⟨е⟩ non accentué après les consonnes toujours dures ⟨ж⟩, ⟨ш⟩ et ⟨ц⟩, <em>Ilya</em> va plus loin que Grayson et rétablit [ɛ], un choix élaboré en consultation avec le Dr Alexei Kochetov, de l’Université de Toronto. Les basculeurs pour le ⟨щ⟩, les géminées et la nasale palatale permettent d’accommoder différentes traditions de notation. La paire de voyelles réduites contrôle l’affichage de [ʌ] ou de [ə] pour les voyelles centrales non accentuées. Les basculeurs d’accentuation placent les marques d’accent directement au-dessus des voyelles, ce que certaines personnes trouvent plus lisible à tempo.</p>
 
@@ -1291,7 +1291,7 @@
 
 						<h4 id="guide-walk-notation">Notation preferences</h4>
 
-							<p>The IPA section of CONTROLS contains seven toggles. Each controls a distinct aspect of how the transcription is displayed on the paper. All toggles are non-destructive: they affect the display only, not the underlying phonological analysis. They can be freely combined.</p>
+							<p>Each toggle in the IPA section of CONTROLS changes what you see on the page. Combine them freely, and switch any of them back at any time.</p>
 
 							<p>Open syllabification changes how syllable boundaries are represented. Reconstitution undoes vowel reduction: each reduced unstressed vowel returns toward its full value, as Grayson allows in slow, sustained music (Grayson 2012, pp. 128–129). For unstressed ⟨е⟩ after the always-hard consonants ⟨ж⟩, ⟨ш⟩, and ⟨ц⟩, <em>Ilya</em> goes further than Grayson and restores [ɛ], a departure developed in consultation with Dr. Alexei Kochetov at the University of Toronto. The shcha, geminate, and palatal nasal toggles accommodate different notational traditions. The reduced vowel pair controls whether <em>Ilya</em> displays [ʌ] or [ə] for unstressed central vowels. Stress acutes place marks directly above vowels, which some singers find easier to read at tempo.</p>
 
