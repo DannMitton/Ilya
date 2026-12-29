@@ -59,6 +59,7 @@ test('a singer with a voice: VOICE in the bar opens it, and the first page rings
 	await open(page, { store: voiceStore(), seen: true });
 	await expect(sheet(page)).toHaveCount(0);
 	await page.locator('#tab-learn').click();
+	await expect(page.locator('.voice-pill')).toHaveAccessibleName('Voice: your vowels'); // CONTROLS has a button named Voice
 	await page.locator('.voice-pill').click();
 	await expect(page.locator('.header-bar.tab-text')).toBeVisible();
 	await expect(page.locator('.vp-door').first()).toBeInViewport();

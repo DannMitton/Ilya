@@ -83,7 +83,7 @@
 		</button>
 	{/if}
 
-	<button type="button" class="voice-pill" class:quiet={voiceQuiet} onclick={onvoice}>{t('group.scoreMarkup', language)}</button>
+	<button type="button" class="voice-pill" class:quiet={voiceQuiet} aria-label={t('a11y.voice', language)} onclick={onvoice}>{t('group.scoreMarkup', language)}</button>
 	<button type="button" class="lang-pill" lang={other} onclick={switchLanguage}>{label}</button>
 </header>
 

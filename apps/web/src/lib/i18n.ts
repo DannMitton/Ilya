@@ -24,13 +24,13 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,555 keys.
+   This file holds 1,556 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
    for a key that is live: search for its prefix.
 
-   a11y.           9  accessible names: lib/components/HeaderBar.svelte, lib/components/Welcome/FirstSheet.svelte, lib/components/Drawer/Drawer.svelte, lib/score/Loupe.svelte, lib/score/CorrectionSurface.svelte, lib/components/Paper/Paper.svelte, lib/components/Paper/WordStack.svelte, lib/components/Drawer/InspectorPanel.svelte
+   a11y.          10  accessible names: lib/components/HeaderBar.svelte, lib/components/Welcome/FirstSheet.svelte, lib/components/Drawer/Drawer.svelte, lib/score/Loupe.svelte, lib/score/CorrectionSurface.svelte, lib/components/Paper/Paper.svelte, lib/components/Paper/WordStack.svelte, lib/components/Drawer/InspectorPanel.svelte
    aid.            3  lib/components/ReadingAid.svelte
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
@@ -280,6 +280,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'a11y.tabs':                   { en: 'Navigation',                   fr: 'Navigation' },
 	// RULED by Dann 2026-12-28 06:32 UTC, EN and FR: what a screen reader says for Ilya's name in the header, which opens TEXT at the top of the page.
 	'a11y.home':                   { en: 'Ilya: what you can do', fr: 'Ilya\u00a0: ce que vous pouvez faire' },
+	// VOICE in the bar. CONTROLS has a button named VOICE too, so a screen reader hears where this one leads. It opens with the word that is seen.
+	'a11y.voice':                  { en: 'Voice: your vowels', fr: 'Voix\u00a0: vos voyelles' },
 	'a11y.paper':                  { en: 'the page',                         fr: 'la page' },
 	// Lane 172 (screen-reader pass; ruled by Dann 2026-12-20 18:31 UTC): what a screen reader says for the clitic arrow on a word, and the name of the Loupe's two-mode pill.
 	'a11y.proclitic':              { en: 'this clitic is attached to the next word', fr: 'ce clitique est lié au mot suivant' },
