@@ -425,4 +425,34 @@ describe('seatTokens, a token that crowds its neighbours', () => {
 	it('without a staff space, leaves a token out only where the notes run out', () => {
 		expect(seated([tok('е', 190, 20), tok('я', 212, 20), tok('рё', 300)], bar1(200, 300, 400), Infinity)).toEqual([['е', 10], ['я', 11], ['рё', 12]]);
 	});
+
+	it('gives the syllable to the note a slur starts on, not to a later one that stands nearer (Gurilyov op. 6, «забудь»)', () => {
+		const notes = bar1(100, 200, 245, 290, 400);
+		const row = [tok('за-', 100), tok('будь', 236), tok('про-', 400)];
+		expect(seated(row, notes)).toEqual([['за-', 10], ['будь', 12], ['про-', 14]]);
+		expect(seated(row, notes.map((n, i) => (i === 2 || i === 3 ? { ...n, afterSlurStart: true } : n)))).toEqual([['за-', 10], ['будь', 11], ['про-', 14]]);
+	});
+
+	it('gives the syllables after a melisma to the notes that no beam joins to the one before (Mussorgsky, «Где ты, звёздочка», bar 5)', () => {
+		// A melisma under one beam, two flagged notes, and two beamed pairs; the letters are crowded to the left of their notes.
+		const notes = bar1(100, 130, 160, 190, 250, 290, 330, 360, 400, 430);
+		const beamed = notes.map((n, i) => ([1, 2, 3, 7, 9].includes(i) ? { ...n, beamed: true as const } : n));
+		const row = [tok('доч-', 100, 20), tok('ка', 219, 10), tok('Ахъ', 269, 10), tok('гдѣ', 346, 10), tok('ты', 417, 10)];
+		expect(seated(row, notes)).toEqual([['доч-', 10], ['ка', 13], ['Ахъ', 14], ['гдѣ', 17], ['ты', 19]]);
+		expect(seated(row, beamed)).toEqual([['доч-', 10], ['ка', 14], ['Ахъ', 15], ['гдѣ', 16], ['ты', 18]]);
+	});
+
+	it('drops no syllable for a beam: one that stands on each note of a beam keeps its note', () => {
+		const notes = bar1(100, 200, 300).map((n, i) => (i > 0 ? { ...n, beamed: true as const } : n));
+		expect(seated([tok('ка', 100), tok('ко', 200), tok('ты', 300)], notes).map(([, n]) => n)).toEqual([10, 11, 12]);
+	});
+
+	it('still seats a syllable on each note of a slur where the print has one for each', () => {
+		const notes = bar1(100, 200, 300).map((n, i) => (i > 0 ? { ...n, afterSlurStart: true as const } : n));
+		expect(seated([tok('за', 100), tok('ме', 200), tok('на', 300)], notes)).toEqual([['за', 10], ['ме', 11], ['на', 12]]);
+	});
+
+	it('judges a wide syllable from its left edge: it starts under its first note (Tchaikovsky op. 38 no. 5, «огнемъ!»)', () => {
+		expect(seated([tok('ог', 100), tok('немъ!', 236, 90), tok('да', 400)], bar1(100, 200, 250, 400))).toEqual([['ог', 10], ['немъ!', 11], ['да', 13]]);
+	});
 });

@@ -147,6 +147,27 @@ describe('prepareUnderlay', () => {
 		expect(out.map((n) => [n.id, n.inSlur])).toEqual([[0, false], [1, true], [2, true]]);
 	});
 
+	it('marks a note that a beam joins to the one before in its bar, and not where two heads stand in one place', () => {
+		// The step C5 stands at y 145 on this staff. A beam under the staff runs over all the notes from 300 to 700.
+		const beamed = (musicXml: string) => {
+			const g = page();
+			for (let y = 240; y < 254; y++) for (let x = 292; x < 692; x++) g.data[y * W + x] = 20;
+			return prepareUnderlay(g, musicXml, boxes).layout.systems[0].notes.map((n) => n.beamed === true);
+		};
+		expect(beamed(xml(note(300, 145) + note(500, 145) + note(700, 145)))).toEqual([false, true, true]);
+		expect(beamed(xml(note(300, 145) + note(500, 145), note(700, 145)))).toEqual([false, true, false]);
+		expect(beamed(xml(note(300, 145) + note(500, 145) + note(505, 145)))).toEqual([false, false, false]);
+	});
+
+	it('keeps the long lines printed in a row, on the page, and says nothing where there are none', () => {
+		const g = page();
+		for (let y = 292; y < 295; y++) for (let x = 280; x < 360; x++) g.data[y * W + x] = 20;
+		for (let y = 262; y < 292; y++) for (let x = 268; x < 372; x++) g.data[y * W + x] = 255;
+		for (let y = 295; y < 310; y++) for (let x = 268; x < 372; x++) g.data[y * W + x] = 255;
+		expect(prepareUnderlay(g, music, boxes).layout.systems[0].rows[0].lines).toEqual([[280, 360]]);
+		expect(prepareUnderlay(page(), music, boxes).layout.systems[0].rows[0].lines).toBeUndefined();
+	});
+
 	it('finds the row between the voice staff and the piano\'s, and frames it with its ink 32 px high and 16 px of padding', () => {
 		expect(prepared.rows).toHaveLength(1);
 		const row = prepared.rows[0];
