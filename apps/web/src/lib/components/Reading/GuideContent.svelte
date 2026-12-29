@@ -537,6 +537,8 @@
 
 							<p>Le document papier est une représentation en temps réel de vos préférences de notation actuelles. Ce que vous voyez à l’écran est ce qui s’imprimera.</p>
 
+							<p>L’ordre des mots russes peut sembler décousu aux chanteuses et chanteurs dont le russe n’est pas la langue maternelle. Pour les poèmes de sa bibliothèque, <em>Ilya</em> ajoute une traduction entre parenthèses là où les gloses seules ne suffisent pas à rendre le sens clair. Pour ne voir que les gloses, sans la syntaxe démêlée, choisissez Masquer la traduction poétique.</p>
+
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						</section>
 
@@ -1294,6 +1296,8 @@
 							<p>Open syllabification changes how syllable boundaries are represented. Reconstitution undoes vowel reduction: each reduced unstressed vowel returns toward its full value, as Grayson allows in slow, sustained music (Grayson 2012, pp. 128–129). For unstressed ⟨е⟩ after the always-hard consonants ⟨ж⟩, ⟨ш⟩, and ⟨ц⟩, <em>Ilya</em> goes further than Grayson and restores [ɛ], a departure developed in consultation with Dr. Alexei Kochetov at the University of Toronto. The shcha, geminate, and palatal nasal toggles accommodate different notational traditions. The reduced vowel pair controls whether <em>Ilya</em> displays [ʌ] or [ə] for unstressed central vowels. Stress acutes place marks directly above vowels, which some singers find easier to read at tempo.</p>
 
 							<p>The paper document is a live representation of your current notation settings. What you see on screen is what will print.</p>
+
+							<p>Russian word order can seem disconnected to non-native singers. For the poems in its library, <em>Ilya</em> adds a translation in parentheses wherever the word meanings alone don’t make the sense clear. To see the word meanings alone, without the detangled syntax, choose Hide poetic translation.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						</section>
