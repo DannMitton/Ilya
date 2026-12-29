@@ -87,9 +87,14 @@
 		color: var(--ink-primary);
 	}
 
-	/* A name of Ilya's, drawn as the names are drawn; the text stays in mixed case for a screen reader. */
+	/* A name of Ilya's, drawn as the band names above it are (`Drawer.svelte`, `.group-band`): REPERTOIRE's EXPORT AND IMPORT is the only one, so the
+	   ink is lavender. The text stays in mixed case for a screen reader. */
 	.station-name.capitals {
+		font-size: var(--text-1);
+		font-weight: 600;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
+		color: var(--lavender-ink);
 	}
 
 	/* The whole row is the button, so its target is its own visible box: 40 px, and 44 under a finger. */
@@ -97,10 +102,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
+		gap: var(--space-12);
 		width: 100%;
 		min-height: 40px;
-		padding: 8px 0;
+		padding: var(--space-8) 0;
 		background: none;
 		border: none;
 		font: inherit;
