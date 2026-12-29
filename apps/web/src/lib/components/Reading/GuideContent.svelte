@@ -580,7 +580,7 @@
 
 						<h4 id="guide-limits">Quelles sont les limites d’<em>Ilya</em>?</h4>
 
-						<p><em>Ilya</em> ne comprend pas le contexte, si bien que les gloses du dictionnaire pour les homographes paraissent parfois absurdes ou déroutantes. La chanteuse ou le chanteur règle cela dans la fiche du mot : DICTIONNAIRE présente chaque lecture avec son accent tonique, sa partie du discours et sa glose, et il suffit de toucher celle qui convient au poème. On peut aussi saisir sa propre glose. <em>Ilya</em> ne peut empêcher personne d’imposer un accent tonique incorrect ou d’écraser de bonnes informations par de mauvaises. Il ne peut pas réorganiser la syntaxe de vers poétiques rendus obscurs par une traduction mot à mot. Et il ne peut pas préparer la сельдь под шубой, fort heureusement.</p>
+						<p><em>Ilya</em> ne comprend pas le contexte, si bien que les gloses du dictionnaire pour les homographes paraissent parfois absurdes ou déroutantes. La chanteuse ou le chanteur règle cela dans la fiche du mot : DICTIONNAIRE présente chaque lecture avec son accent tonique, sa partie du discours et sa glose, et il suffit de toucher celle qui convient au poème. On peut aussi saisir sa propre glose. <em>Ilya</em> ne peut empêcher personne d’imposer un accent tonique incorrect ou d’écraser de bonnes informations par de mauvaises. Et il ne peut pas préparer la сельдь под шубой, fort heureusement.</p>
 
 						<h4 id="guide-future">Où va <em>Ilya</em>?</h4>
 
@@ -1340,7 +1340,7 @@
 
 						<h4 id="guide-limits">What are <em>Ilya</em>’s limitations?</h4>
 
-						<p><em>Ilya</em> cannot understand context, so sometimes dictionary glosses for homographs look absurd or confusing. The singer resolves this in the word’s card: DICTIONARY shows each reading with its stress, its part of speech, and its gloss, and a tap chooses the one that fits the poem. The singer can also type their own gloss. <em>Ilya</em> cannot stop anyone from imposing incorrect stress or overwriting good information with bad. It cannot reorganize the syntax of poetic lines garbled as word-for-word translations. And it cannot make сельдь под шубой, thank goodness.</p>
+						<p><em>Ilya</em> cannot understand context, so sometimes dictionary glosses for homographs look absurd or confusing. The singer resolves this in the word’s card: DICTIONARY shows each reading with its stress, its part of speech, and its gloss, and a tap chooses the one that fits the poem. The singer can also type their own gloss. <em>Ilya</em> cannot stop anyone from imposing incorrect stress or overwriting good information with bad. And it cannot make сельдь под шубой, thank goodness.</p>
 
 						<h4 id="guide-future">Where is <em>Ilya</em> headed?</h4>
 
