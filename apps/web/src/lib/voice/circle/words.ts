@@ -8,6 +8,11 @@ const WORDS = {
 	// RULED 18:08 as the opening's last step, with "about 15 seconds". The ratified take is 20 seconds, so the number here is 20: NOT RULED yet.
 	seven: { en: 'Seven vowels', fr: 'Sept voyelles' },
 	sitting: { en: 'Record them in one sitting, about 20 seconds each.', fr: 'Captez-les en une seule séance, environ 20 secondes chacune.' },
+	// DRAFT: what the press starts, and the one thing the singer keeps through it. Said before the first vowel only.
+	first: {
+		en: 'Press the circle to begin. Maintain the shape of your vocal tract from the sung vowel through to the fry.',
+		fr: 'Appuyez sur le cercle pour commencer. Maintenez la forme de votre conduit vocal, de la voyelle chantée jusqu’à la friture.'
+	},
 	// DRAFTS: one word for each stage.
 	breathe: { en: 'Breathe', fr: 'Respirez' },
 	sing: { en: 'Sing', fr: 'Chantez' },

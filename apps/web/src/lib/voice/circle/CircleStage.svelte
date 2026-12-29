@@ -101,8 +101,8 @@
 		}
 		if (last) return about(last);
 		if (mode === 'again') return { lines: [askAgain(selected, language).eye], ear: askAgain(selected, language).ear };
-		if (mode === 'first' && told) return { head: tv('capture.cue.ready', language, { v: bracket(selected) }), lines: [t('capture.cue.rest', language)] };
-		if (mode === 'first') return { head: w('seven'), lines: [w('sitting'), t('capture.cue.rest', language)] };
+		if (mode === 'first' && told) return { head: tv('capture.cue.ready', language, { v: bracket(selected) }), lines: [w('first')] };
+		if (mode === 'first') return { head: w('seven'), lines: [w('sitting'), w('first')] };
 		return { head: tv('capture.cue.ready', language, { v: bracket(selected) }) };
 	});
 	const spokenWords = $derived(words.ear ?? [words.head, ...(words.lines ?? [])].filter(Boolean).join(' ').replace(/\[([^\]]+)\]/g, (_, v: Vowel) => spoken(v, language)));
