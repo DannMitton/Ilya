@@ -25,6 +25,9 @@ export interface HeadlineDeps {
 	formatSeconds: (seconds: number) => string;
 }
 
+/** A scan's heading without the « … » that stands where a word could not be read: inside a sentence it reads as a pause. The TEMPO row keeps it. */
+const wordsRead = (heading: string): string => heading.replace(/\s*…\s*/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
+
 /** The sentence, or the empty string where there is nothing to say (nothing sung, no price). */
 export function phonationHeadline(ph: PhonationSection, d: HeadlineDeps): string {
 	const { T, fill, formatSeconds } = d;
@@ -50,7 +53,7 @@ export function phonationHeadline(ph: PhonationSection, d: HeadlineDeps): string
 		return fill(T('insights.phonation.headlineInferred'), {
 			low: formatSeconds(ph.phonation.low),
 			high: formatSeconds(ph.phonation.high),
-			tempoWord: tempo.printedText ?? tempo.term ?? '',
+			tempoWord: wordsRead(tempo.printedText ?? tempo.term ?? ''),
 		});
 	}
 	if (tempo.provenance === 'user') {

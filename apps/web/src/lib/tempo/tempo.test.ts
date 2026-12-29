@@ -164,6 +164,17 @@ describe('the phonation sentence, branch by branch', () => {
 		expect(phonationHeadline(ph, deps())).toContain('at the speed Allegro usually means');
 	});
 
+	it('names only the words that a scan read, and the TEMPO row keeps the sign for the missing one', async () => {
+		const says = (printedText: string, language: 'en' | 'fr' = 'en') => phonationHeadline({ ...base, timing: 'range', phonation: { kind: 'range', low: 60, high: 90 }, length: null, tempo: tempoOf({ provenance: 'inferred', printedText }) } as never, deps(language));
+		expect(says('… agitato')).toContain('at the speed agitato usually means.');
+		expect(says('… agitato', 'fr')).toContain('habituellement agitato.');
+		expect(says('Andante, …')).toContain('at the speed Andante usually means.');
+		expect(says('Andante … sostenuto')).toContain('at the speed Andante sostenuto usually means.');
+		const song = await fixtureScore('tchaikovsky-op38-3-voice.musicxml');
+		tempoUi.attach(() => ({ tempo: null }), () => ({ ...song, tempoWords: [{ measureIndex: 0, rhythmicPosition: { fraction: { numerator: 0, denominator: 1 } }, text: '… agitato' }] }) as unknown as ParsedScore);
+		expect(render(TempoReceipt, { props: { language: 'en' } }).body).toContain('… agitato');
+	});
+
 	it('estimated with a metre says the metre; without one it says a walking pace', () => {
 		const range = { kind: 'range', low: 60, high: 72 };
 		const withMetre = { ...base, timing: 'range', phonation: range, length: null, tempo: tempoOf({ provenance: 'estimated', range: [60, 72], estimateMetre: { beats: 6, beatType: 8 } }) } as never;
