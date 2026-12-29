@@ -61,8 +61,13 @@ describe('READER_STAMP', () => {
 	});
 
 	/* A beam holds its notes to one syllable, and a printed line ends the word. A scan kept under `underlay@16` can hold a syllable on a melisma's last note (Mussorgsky, «Где ты, звёздочка», bar 5). */
-	it('is the seventeenth underlay reader, and a scan kept under the sixteenth is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@17');
+	it('makes a scan kept under the sixteenth underlay reader stale', () => {
+		expect(READER_STAMP).not.toContain('underlay@16');
+	});
+
+	/* The seventeenth reader put two syllables of that bar a note early where the browser draws the page a little differently, as Safari does. */
+	it('is the eighteenth underlay reader, and a scan kept under the seventeenth is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@18');
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {

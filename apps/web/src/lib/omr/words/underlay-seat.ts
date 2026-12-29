@@ -227,10 +227,11 @@ const ASIDE = 1.5;
 const LATER_IN_SLUR = 3;
 /**
  * And the same for a note that a beam joins to the one before it, slur or no slur: these scores beam the notes of one syllable and flag a note that has
- * its own. From 4 to 5 gave the same places in 38 songs (2026-12-28), and «ка», «Ахъ», «гдѣ», and «ты» went to their notes (Mussorgsky, «Где ты,
- * звёздочка», bar 5); at 3.5 two of them didn't, and at 8 four syllables were left without a note.
+ * its own. From 4 to 5.5 gave the same places in 38 songs (2026-12-28 and 29); at 3.5 «ка» and «Ахъ» stood a note early (Mussorgsky, «Где ты,
+ * звёздочка», bar 5), and from 6 on a syllable was left without a note. It stands well inside those ends, because no two browsers draw a page of a PDF quite
+ * alike, and the letters' boxes move with it: at 4, the same two syllables stood a note early again on that page drawn half a pixel lower.
  */
-const LATER_IN_BEAM = 4;
+const LATER_IN_BEAM = 5;
 /**
  * A syllable stands for its note by its centre, or by this many staff spaces from its left edge where it is wider than twice that: a syllable sung on
  * several notes, and two read as one, begin under their first note. From 1 to 1.5 gave the same places but for one photograph; at 2 three syllables were a note late again.
