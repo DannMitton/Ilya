@@ -43,5 +43,5 @@ export class FirstSteps {
 		else if (place === 'text') this.#page.goToTab('text', this.#page.openInput);
 		else this.#page.goToTab(place);
 	};
-	label = (language: 'en' | 'fr'): string | undefined => (this.on ? (language === 'fr' ? 'Ilya : ce que vous pouvez faire' : 'Ilya: what you can do') : undefined);
+	label = (language: 'en' | 'fr'): string | undefined => (this.on ? (language === 'fr' ? 'Ilya\u00a0: ce que vous pouvez faire' : 'Ilya: what you can do') : undefined);
 }

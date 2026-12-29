@@ -8,12 +8,12 @@ const WORDS = {
 	mark: { en: 'Trial. The wording is a draft.', fr: 'Essai. Le texte est provisoire.' },
 	title: { en: 'Your resonance profile', fr: 'Votre profil de résonances' },
 	profile: {
-		en: 'A map of your voice’s resonances. MELODY and INSIGHTS use it to show where a song meets your voice.',
-		fr: 'Une carte des résonances de votre voix. Le CHANT et les APERÇUS s’en servent pour montrer où une pièce rencontre votre voix.'
+		en: 'A map of your voice’s resonances. MELODY and INSIGHTS use it to show how a song fits your voice.',
+		fr: 'Une carte des résonances de votre voix. Le CHANT et les APERÇUS s’en servent pour montrer comment une pièce convient à votre voix.'
 	},
 	what: {
 		en: 'Ilya finds your resonances in vocal fry: a low, creaky sound that is gentle on the voice.',
-		fr: 'Ilya trouve vos résonances dans la friture vocale : un son grave et grésillant, doux pour la voix.'
+		fr: 'Ilya trouve vos résonances dans la friture vocale\u00a0: un son grave et grésillant, doux pour la voix.'
 	},
 	play: { en: 'Hear an example', fr: 'Écouter un exemple' },
 	playSub: { en: '[i] sung, then [i] in fry', fr: '[i] chanté, puis [i] en friture' },
@@ -22,15 +22,15 @@ const WORDS = {
 	describe: { en: 'Read a description of the example', fr: 'Lire la description de l’exemple' },
 	description: {
 		en: 'First, [i] is sung on a low note for two seconds. After a silence, [i] returns in fry: the pitch is gone, and you hear separate, crackling pulses.',
-		fr: 'D’abord, [i] est chanté dans le grave pendant deux secondes. Après un silence, [i] revient en friture : la hauteur a disparu, et on entend des impulsions distinctes, qui crépitent.'
+		fr: 'D’abord, [i] est chanté dans le grave pendant deux secondes. Après un silence, [i] revient en friture\u00a0: la hauteur a disparu, et on entend des impulsions distinctes, qui crépitent.'
 	},
-	seven: { en: 'Seven vowels, one at a time, in one sitting. Each takes about 15 seconds:', fr: 'Sept voyelles, une à la fois, dans la même séance. Chacune prend environ 15 secondes :' },
+	seven: { en: 'Seven vowels, one at a time, in one sitting. Each takes about 15 seconds:', fr: 'Sept voyelles, une à la fois, dans la même séance. Chacune prend environ 15 secondes\u00a0:' },
 	tryFry: { en: 'Try vocal fry', fr: 'Essayer la friture vocale' },
 	mic: {
 		en: 'Your browser will ask to use your microphone. Ilya measures the fry, then erases the sound on your device.',
 		fr: 'Votre navigateur vous demandera l’accès au microphone. Ilya mesure la friture, puis efface le son sur votre appareil.'
 	},
-	turn: { en: 'Your turn: a vocal fry', fr: 'À vous : une friture vocale' },
+	turn: { en: 'Your turn: a vocal fry', fr: 'À vous\u00a0: une friture vocale' },
 	how: { en: 'Let your voice sink until it creaks, then sustain the creak.', fr: 'Laissez descendre votre voix jusqu’au grésillement, puis prolongez-le.' },
 	listening: { en: 'Ilya is listening.', fr: 'Ilya écoute.' },
 	noFry: { en: 'Ilya hasn’t heard a vocal fry yet.', fr: 'Ilya n’a pas encore entendu de friture vocale.' },
