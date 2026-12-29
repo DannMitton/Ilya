@@ -97,7 +97,7 @@ const FOLLOWS: readonly Line[] = [
 	['insights.r2.vowels.noTurn', null, '{s}, aucune première résonance mesurée dans VOIX'],
 	['comment.working.where.turnJustPast', null, 'juste au-dessus de la hauteur où votre [{vowel}] change de timbre (autour de {turn})'],
 	['insights.key.noWorkable', null, 'Aucune tonalité, à un triton ou moins, ne fait entrer cette mélodie dans votre étendue. L’aborder comme un projet technique, ou choisir un autre répertoire, vous revient.'],
-	['capture.firstTime', null, 'Commencer vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, dans le grave ou le médium, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors : cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya mesure la friture pour trouver vos résonances.'],
+	['capture.firstTime', null, 'Commencer vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, dans le grave ou le médium, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors : cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya compare deux échantillons de friture pour trouver vos résonances.'],
 ];
 
 describe('the wording queue of 2026-12-28', () => {

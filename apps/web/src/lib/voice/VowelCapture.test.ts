@@ -147,7 +147,7 @@ describe('the screen at rest', () => {
 	it('speaks the vowel by its name in the live region and shows the bracketed symbol to the eye', () => {
 		const h = html({ profile: pick('i') , startVowel: 'e' });
 		expect(h).toMatch(/class="sr-only[^"]*"[^>]*role="status"[^>]*>Ready for the close-e vowel\./);
-		expect(h).toMatch(/class="cue[^"]*"[^>]*aria-hidden="true"[^>]*>Ready for \[e\]\./);
+		expect(h).toMatch(/class="cue[^"]*"[^>]*aria-hidden="true"[^>]*>(?:<!--.*?-->)*Ready for \[e\]\./);
 	});
 
 	it('says nothing that reads as a goal, a target, or a fault', () => {

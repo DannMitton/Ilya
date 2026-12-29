@@ -29,6 +29,8 @@ export interface TakeRecord {
 	/** The declared voice type at the time; null when none. */
 	voiceType: string | null;
 	visible: TakeVisibility;
+	/** Which of the vowel's frys this is: 1 and 2 for a take's pair, 3 for the circle-back's. Absent on a take that ended without a reading, and before a take held two. */
+	fry?: number;
 }
 
 const rawOf = (f: CalibratedFormant): NonNullable<TakeRecord['raw']> => ({
@@ -44,6 +46,7 @@ interface Context {
 	voiceType?: string;
 	visible: TakeVisibility;
 	now?: Date;
+	fry?: number;
 }
 
 /** The record for a take that ended with a reading: Captured, or Provisional by the engine's own reading. */
@@ -54,7 +57,8 @@ export function readingTake(c: Context, formant: CalibratedFormant, rolledBack =
 		outcome: rolledBack ? 'rolled-back' : formant.reading === 'provisional' ? 'provisional' : 'captured',
 		raw: rawOf(formant),
 		voiceType: c.voiceType ?? null,
-		visible: c.visible
+		visible: c.visible,
+		...(c.fry ? { fry: c.fry } : {})
 	};
 }
 
