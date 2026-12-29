@@ -144,35 +144,38 @@ export function assertNoContentLost(label: string, pages: PageRead[], total: num
 	pages.forEach((p, n) => expect(p.rowsBelowWindow, `${label} page ${n + 1} rows ending below the window`).toBe(0));
 }
 
-for (const language of ['en', 'fr'] as const) {
-	test(`a real score, ${language}: TEXT, MELODY, and INSIGHTS share one frame on every page, and TEXT loses no line`, async ({ page }) => {
-		test.setTimeout(240_000);
-		await open(page, language, { file: TCHAIKOVSKY });
-		const byDoc: Record<string, PageRead[]> = {};
-		for (const doc of ['text', 'markup', 'insights'] as const) {
-			byDoc[doc] = await readDoc(page, doc);
-			expect(byDoc[doc].length, `${doc}: a later page to measure`).toBeGreaterThan(1);
-			assertFrame(language, doc, byDoc[doc]);
-		}
-		assertNoContentLost(`${language} text`, byDoc.text, 20);
-		assertDivider(language, byDoc);
-	});
-
-	test(`a text with a Latin word, ${language}: the Richter credit sits above the divider and the divider does not move`, async ({ page }) => {
-		test.setTimeout(240_000);
-		await open(page, language, { text: LONG_TEXT });
-		const pages = await readDoc(page, 'text');
-		expect(pages.length, 'more than one page').toBeGreaterThan(1);
-		assertFrame(language, 'text', pages);
-		assertNoContentLost(`${language} text`, pages, 70);
-		// Measured 2026-11-21 (`measure.mjs`, step 0): 114 on every page in both languages, and 133 on a page carrying the credit before this lane.
-		assertDivider(language, { text: pages }, 114);
-		const credit = await page.evaluate(() => {
-			const pg = document.querySelector('.paper-page')!;
-			const c = pg.querySelector('.richter-credit');
-			const hair = pg.querySelector('.footer-hairline')!.getBoundingClientRect();
-			return { present: !!c, above: !!c && c.getBoundingClientRect().bottom <= hair.top + 0.5, inRow: /Richter/.test(pg.querySelector('.footer-content')!.textContent ?? '') };
+/** Called by a test file of each project. As bare tests in this module they were registered once, so a run of both projects together lost the phone's. */
+export function oneFrameTests() {
+	for (const language of ['en', 'fr'] as const) {
+		test(`a real score, ${language}: TEXT, MELODY, and INSIGHTS share one frame on every page, and TEXT loses no line`, async ({ page }) => {
+			test.setTimeout(240_000);
+			await open(page, language, { file: TCHAIKOVSKY });
+			const byDoc: Record<string, PageRead[]> = {};
+			for (const doc of ['text', 'markup', 'insights'] as const) {
+				byDoc[doc] = await readDoc(page, doc);
+				expect(byDoc[doc].length, `${doc}: a later page to measure`).toBeGreaterThan(1);
+				assertFrame(language, doc, byDoc[doc]);
+			}
+			assertNoContentLost(`${language} text`, byDoc.text, 20);
+			assertDivider(language, byDoc);
 		});
-		expect(credit, 'the credit is the band\u2019s last line, not in the row under the divider').toEqual({ present: true, above: true, inRow: false });
-	});
+
+		test(`a text with a Latin word, ${language}: the Richter credit sits above the divider and the divider does not move`, async ({ page }) => {
+			test.setTimeout(240_000);
+			await open(page, language, { text: LONG_TEXT });
+			const pages = await readDoc(page, 'text');
+			expect(pages.length, 'more than one page').toBeGreaterThan(1);
+			assertFrame(language, 'text', pages);
+			assertNoContentLost(`${language} text`, pages, 70);
+			// Measured 2026-11-21 (`measure.mjs`, step 0): 114 on every page in both languages, and 133 on a page carrying the credit before this lane.
+			assertDivider(language, { text: pages }, 114);
+			const credit = await page.evaluate(() => {
+				const pg = document.querySelector('.paper-page')!;
+				const c = pg.querySelector('.richter-credit');
+				const hair = pg.querySelector('.footer-hairline')!.getBoundingClientRect();
+				return { present: !!c, above: !!c && c.getBoundingClientRect().bottom <= hair.top + 0.5, inRow: /Richter/.test(pg.querySelector('.footer-content')!.textContent ?? '') };
+			});
+			expect(credit, 'the credit is the band\u2019s last line, not in the row under the divider').toEqual({ present: true, above: true, inRow: false });
+		});
+	}
 }

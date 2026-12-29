@@ -1,1 +1,3 @@
-import './one-page-frame';
+import { onePageFrameTests } from './one-page-frame';
+
+onePageFrameTests();
