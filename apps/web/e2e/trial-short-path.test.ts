@@ -2,6 +2,7 @@
  * THE TRIAL (`src/lib/voice/trial/short-path.ts`): the first-steps sheet, VOICE in the bar, and the shorter vowel path, on the stub. The first test
  * holds the promise that matters: without `?trial=vowels` nothing of it shows.
  */
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function open(page: Page, url: string, opts: { next?: string[]; room?: string; lang?: 'en' | 'fr' } = {}) {
@@ -29,6 +30,8 @@ test('without its word in the address, nothing of the trial shows, and Ilya’s 
 
 for (const lang of ['en', 'fr'] as const) {
 	test(`the sheet opens once by itself, closes three ways, comes back by the name, and its three ways lead where they say (${lang})`, async ({ page }) => {
+		let pickers = 0;
+		page.on('filechooser', () => (pickers += 1)); // from the start: a listener set beside the key press comes too late
 		await open(page, '/?capture=stub&trial=vowels', { lang });
 		await expect(sheet(page)).toBeVisible();
 		await expect(sheet(page).getByRole('button')).toHaveCount(4); // Text, Score, Voice, and Close
@@ -48,19 +51,21 @@ for (const lang of ['en', 'fr'] as const) {
 		await sheet(page).getByRole('button', { name: /^(Score|Partition)/ }).click();
 		await expect(page.locator('.header-bar.tab-markup')).toBeVisible();
 		await expect(page.locator('textarea.text-input')).toBeInViewport();
-		const ask = page.getByRole('button', { name: /^(Choose your score|Choisir votre partition)$/ });
-		await expect(ask).toBeFocused();
-		await expect(ask).toHaveCSS('outline-style', 'solid');
-		const picker = page.waitForEvent('filechooser');
-		await ask.click();
-		await picker;
+		const link = page.locator('.intake .caption-link');
+		const box = page.locator('.intake');
+		const field = page.locator('textarea.text-input');
+		await expect(link).toBeFocused();
+		await expect(box).toHaveCSS('outline-style', 'solid');
+		await expect(field).toHaveAttribute('placeholder', /^(Add your score here|Ajoutez ici votre partition)/);
+		await page.keyboard.press('Enter');
+		await expect.poll(() => pickers).toBe(1);
 		await page.locator('.sigil').click();
 		await sheet(page).getByRole('button', { name: /^Texte?/ }).click();
 		await expect(page.locator('.header-bar.tab-text')).toBeVisible();
 		await expect(page.locator('textarea.text-input')).toBeInViewport();
-		await expect(ask).toHaveCount(0); // Text asks for the text
+		await expect(field).toHaveAttribute('placeholder', /poem|poème/); // Text asks for the text
+		await expect(box).toHaveCSS('outline-style', 'none');
 		await expect(page.locator('#intake-tab-poem')).toHaveAttribute('aria-selected', 'true');
-		const field = page.locator('textarea.text-input');
 		await expect(field).toBeFocused();
 		await expect(field).toHaveCSS('outline-width', '3px');
 		await page.keyboard.type('мой');
@@ -73,6 +78,22 @@ for (const lang of ['en', 'fr'] as const) {
 		await expect(go(page)).toHaveCSS('outline-width', '3px');
 	});
 }
+
+test('after Score, a score dropped anywhere on the box opens in MELODY, and the ring goes', async ({ page }) => {
+	await open(page, '/?capture=stub&trial=vowels');
+	await sheet(page).getByRole('button', { name: /^Score/ }).click();
+	const box = page.locator('.intake');
+	await expect(box).toHaveCSS('outline-style', 'solid');
+	const score = readFileSync(new URL('../src/lib/omr/fixtures/barline-clean-4-4.musicxml', import.meta.url), 'utf8');
+	await box.evaluate((el, xml) => {
+		const dataTransfer = new DataTransfer();
+		dataTransfer.items.add(new File([xml], 'song.musicxml'));
+		el.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+	}, score);
+	await expect(page.locator('.receipt-score')).toContainText('song.musicxml', { timeout: 30_000 });
+	await expect(box).toHaveCSS('outline-style', 'none');
+	await expect(page.locator('.header-bar.tab-markup')).toBeVisible();
+});
 
 test('the example plays to its end, and stops when the fry test starts', async ({ page }) => {
 	await page.addInitScript(() => {

@@ -3,13 +3,16 @@
  * what to do next", and yes to a ring around that one thing, in the colour of the heading. It is real focus, so a keyboard and a screen reader
  * land there too, and the ring stays still until the singer acts.
  *
+ * SCORE rings all of INPUT's box, which takes a dropped score anywhere (Dann, 15:13 UTC: "purple perimeter around input"). The focus goes to the
+ * box's file link, so Enter opens the picker and a screen reader hears what a score can be.
+ *
  * ON A PHONE Text focuses the field's frame and not the field: a focused field can raise the keyboard over what the singer is reading.
  */
 import type { FirstPlace } from '$lib/components/Welcome/first-steps.svelte';
 
-const RING: Record<FirstPlace, { target: string; colour: string }> = {
+const RING: Record<FirstPlace, { target: string; around?: string; colour: string }> = {
 	text: { target: '#intake-view-panel textarea', colour: 'var(--sage-ink)' },
-	score: { target: '[data-score-ask]', colour: 'var(--lavender-ink)' },
+	score: { target: '.intake .caption-link', around: '.intake', colour: 'var(--lavender-ink)' },
 	voice: { target: '[data-trial-path] .go', colour: 'var(--rose-ink)' }
 };
 const FRAME = '#intake-view-panel';
@@ -30,6 +33,7 @@ function draw(el: HTMLElement, colour: string): void {
 		if (el.matches(FRAME)) el.style.borderRadius = '';
 	};
 	el.addEventListener('input', clear, on);
+	el.addEventListener('drop', clear, on);
 	if (el.tagName === 'BUTTON') el.addEventListener('click', clear, on);
 	// To another control, and not to another window: a singer who leaves to copy a poem finds the ring where it was.
 	el.addEventListener('focusout', (e) => e.relatedTarget && !el.contains(e.relatedTarget as Node) && clear(), on);
@@ -37,7 +41,7 @@ function draw(el: HTMLElement, colour: string): void {
 
 export function ringNext(place: FirstPlace): void {
 	clear();
-	const { target, colour } = RING[place];
+	const { target, around, colour } = RING[place];
 	const frame = place === 'text' && matchMedia('(pointer: coarse)').matches;
 	const until = performance.now() + PATIENCE_MS;
 	let last = NaN;
@@ -53,7 +57,7 @@ export function ringNext(place: FirstPlace): void {
 		if (frame) el.tabIndex = -1;
 		el.focus({ preventScroll: true });
 		el.scrollIntoView({ block: 'nearest' });
-		draw(el, colour);
+		draw((around && el.closest<HTMLElement>(around)) || el, colour);
 	};
 	requestAnimationFrame(look);
 }
