@@ -51,6 +51,26 @@ describe('what TEXT shows', () => {
 		fieldSpelling.choosePoem('spelt', false);
 	});
 
+	it('prints Lyrics in Poem’s spelling where both have the same words and the singer is on Poem, with Lyrics’ own marks', () => {
+		const at = songPage('both');
+		at.entry.editPoem('Гдѣ ты, звѣздочка?\nТучей черною, другъ');
+		at.entry.setLyrics('где ты, звёз-доч-ка, Тучей чёрною другъ!');
+		const printed = () => at.shown().lines.map((line) => line.words.map((word) => word.sourceSpelling ?? word.cyrillic).join(' '));
+		const modern = at.shown().lines;
+		expect(at.shown().which).toBe('lyrics');
+		expect(printed()).toEqual(['где ты, звёз-доч-ка, Тучей чёрною друг!']);
+		inputViews.witnessChoice = { both: 'poem' };
+		fieldSpelling.choosePoem('both', true);
+		expect(printed()).toEqual(['гдѣ ты, звѣз-доч-ка, Тучей черною другъ!']);
+		expect([at.shown().which, at.shown().named]).toEqual(['lyrics', 'poem']);
+		expect(at.shown().marks).toBe(at.page.doc.lyricsMarks);
+		expect(at.shown().lines.map((line) => ({ ...line, words: line.words.map(({ sourceSpelling: _, ...word }) => word) }))).toEqual(modern);
+		inputViews.witnessChoice = { both: 'lyrics' };
+		expect(printed()).toEqual(['где ты, звёз-доч-ка, Тучей чёрною друг!']); // LYRICS and its page stay modern
+		expect(at.shown().named).toBe('lyrics');
+		fieldSpelling.choosePoem('both', false);
+	});
+
 	it('is the score’s words where Lyrics is empty, and stores none of them', async () => {
 		const at = songPage();
 		at.arrival.score = (await fixture('sunless-01-engraved.musicxml')).score;

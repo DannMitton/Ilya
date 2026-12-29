@@ -1335,7 +1335,7 @@
 				{#if shown.differ}<TextSourceLine {language} witness={shown.which} />{/if}
 				<Paper
 					lines={effectiveLines}
-					witness={shown.which}
+					witness={shown.named}
 					{notationPrefs}
 					{language}
 					metadata={doc.metadata}

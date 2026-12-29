@@ -322,6 +322,7 @@
 	function onSwitch(e: MouseEvent): void {
 		fieldSpelling.choosePoem(songId, !(e.detail > 0 ? (pressedOn ?? original) : original));
 		pressedOn = null;
+		inputViews.chooseWitness(songId, 'poem'); // the page answers the switch
 	}
 
 	/**

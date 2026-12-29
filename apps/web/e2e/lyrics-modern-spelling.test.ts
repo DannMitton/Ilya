@@ -213,3 +213,33 @@ test('TEXT’s page follows POEM’s switch, on screen and in print, and only it
 	await waitForDictionary(page);
 	await expect.poll(() => read(russian)).toEqual(['Где', 'ты,', 'звёздочка?', 'Тучей', 'чёрною']);
 });
+
+test('a score and a poem with the same words: TEXT’s page follows POEM’s switch, and LYRICS stays modern', async ({ page }) => {
+	const russian = page.locator('.paper-container [data-word-index] .cyrillic-row');
+	const start = async () => (await russian.allTextContents()).slice(0, 4).map((s) => s.trim()).join(' ');
+	await page.goto('/');
+	await waitForDictionary(page);
+	await page.locator('input[type="file"].hidden-input').setInputFiles(SCORE);
+	await page.locator('#intake-tab-lyrics').click();
+	await expect(field(page)).toHaveValue(/^Средь шумного бала/, { timeout: 30_000 });
+	await expect(page.getByTestId('poem-library-card')).toBeVisible({ timeout: 30_000 });
+	await page.waitForTimeout(1500);
+	const sung = await stored(page); // the score's own words, in the old spelling
+	await page.locator('#intake-tab-poem').click();
+	await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+	await page.evaluate((t) => navigator.clipboard.writeText(t), sung);
+	await field(page).focus();
+	await page.keyboard.press('ControlOrMeta+A');
+	await page.keyboard.press('ControlOrMeta+V');
+	await expect(page.locator('#text-source')).toHaveCount(0); // the same words
+	await expect.poll(start).toBe('Средь шумного бала случайно,');
+	await spelling(page).click();
+	await expect.poll(start).toBe('Средь шумнаго бала случайно,');
+	await page.locator('#intake-tab-lyrics').click();
+	await expect.poll(start).toBe('Средь шумного бала случайно,');
+	await expect(field(page)).toHaveValue(/^Средь шумного бала/);
+	await page.locator('#intake-tab-poem').click();
+	await expect.poll(start).toBe('Средь шумнаго бала случайно,');
+	await spelling(page).click();
+	await expect.poll(start).toBe('Средь шумного бала случайно,');
+});
