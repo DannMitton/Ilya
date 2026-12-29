@@ -35,10 +35,12 @@ import { systemEdge } from '../choir-bracket';
 import type { PaleRow } from './underlay-choose';
 import { framePaleRow, frameRow, type FramedCrop } from './underlay-frame';
 import type { PageLayout, RowLayout, SystemLayout } from './underlay-page';
-import { bandInk, cutRows, PAD, PHOTO_PAD } from './underlay-rows';
+import { bandInk, cutRows, PAD, PHOTO_PAD, type GreyBand } from './underlay-rows';
 import { lookWindow, stretchBand, type Look } from './underlay-looks';
 import { bandAlongStaff, columnsOf, levelPage, staffDrift, type CutBand } from './underlay-photo';
 import { naturalsBeside, pitchedNotes } from '../notes/natural-signs';
+import { beamBetween } from './beams';
+import { printedLines, type PrintedLine } from './printed-lines';
 import { printedHeads } from './printed-heads';
 import type { NotePlace } from './underlay-seat';
 import { skipOf, wouldSkipOf, type SkipKind, type WouldSkipKind } from '../notes/note-kinds';
@@ -259,19 +261,40 @@ function headsOf(page: GreyPage, ink: number, musicXml: string, notes: readonly 
 	return out;
 }
 
+/** The long lines of a row, moved from its crop to the page. */
+function linesOf(row: GreyBand, offsetX: number, space: number): { lines?: PrintedLine[] } {
+	const lines = printedLines(row, space).map(([x0, x1]): PrintedLine => [x0 + offsetX, x1 + offsetX]);
+	return lines.length > 0 ? { lines } : {};
+}
+
+/**
+ * Marks each of the voice's notes that the print beams to the note before it, in the same bar (`beams.ts`). Two heads in one place are
+ * two voices or two texts, one beamed and one flagged (Tchaikovsky op. 38 no. 6, in Italian and Russian), and a beam there says nothing.
+ */
+function markBeams(page: GreyPage, ink: number, staff: PlacedStaff['staff'], notes: NotePlace[]): void {
+	const own = notes.filter((n) => !n.skip && !n.wouldSkip && !n.small).sort((a, b) => a.x - b.x);
+	const double = own.map((n) => notes.some((o) => o !== n && o.skip !== 'grace' && Math.abs(o.x - n.x) < staff.space));
+	own.forEach((n, i) => {
+		if (i === 0 || double[i] || double[i - 1] || own[i - 1].bar !== n.bar) return;
+		if (beamBetween(page, ink, staff, own[i - 1].x, n.x)) n.beamed = true;
+	});
+}
+
 /** The page's framed rows and layout. */
 export function prepareUnderlay(given: GreyPage, musicXml: string, staves: readonly StaffBoxLike[]): Prepared {
 	const page = levelPage(given, staves);
 	const { notes, placed, unfound, systems: found } = systemsOfPage(page, musicXml, staves);
 	const order = downThePage(placed);
 	const levels = inkLevels(page);
-	const heads = headsOf(page, inkLevels(page, staves).glyph, musicXml, notes, placed, found);
+	const glyph = inkLevels(page, staves).glyph;
+	const heads = headsOf(page, glyph, musicXml, notes, placed, found);
 	const systems: SystemLayout[] = [];
 	const rows: FramedCrop[] = [];
 	const pale: PaleRow<FramedCrop>[] = [];
 	for (const system of found) {
 		const space = placed[system.staff].staff.space;
 		const mine: NotePlace[] = system.notes.map((i) => ({ id: notes[i].ordinal, x: heads.get(notes[i].ordinal)?.x ?? (notes[i].at as { x: number }).x, ...(heads.get(notes[i].ordinal)?.seen === false ? { unseen: true as const } : {}), ...(heads.get(notes[i].ordinal)?.small ? { small: true as const } : {}), bar: notes[i].bar, tiedInto: notes[i].tiedInto, inSlur: notes[i].inSlur, ...(notes[i].skip ? { skip: notes[i].skip } : {}), ...(notes[i].wouldSkip ? { wouldSkip: notes[i].wouldSkip } : {}) }));
+		markBeams(page, glyph, placed[system.staff].staff, mine);
 		const layoutRows: RowLayout[] = [];
 		let ink: { share: number; lines: number } | null = null;
 		if (system.band) {
@@ -283,7 +306,7 @@ export function prepareUnderlay(given: GreyPage, musicXml: string, staves: reado
 				const framed = frameRow(cut, space);
 				const again = framePaleRow(cut, space);
 				if (again) pale.push({ id: rows.length, row: again.crop, transform: again.transform });
-				layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: band.x0, offsetY: y0 + row.y0 });
+				layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: band.x0, offsetY: y0 + row.y0, ...linesOf(cut, band.x0, space) });
 				rows.push(framed.crop);
 			}
 		}
@@ -317,8 +340,9 @@ function prepareSystemIn(page: GreyPage, placed: readonly PlacedStaff[], system:
 	const rows: FramedCrop[] = [];
 	const layoutRows: RowLayout[] = [];
 	for (const row of cutRows(band, space, photo ? PHOTO_PAD : PAD)) {
-		const framed = frameRow(crop(band, 0, band.width, row.y0, row.y1), space);
-		layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: cut.x0, offsetY: y0 + row.y0 });
+		const own = crop(band, 0, band.width, row.y0, row.y1);
+		const framed = frameRow(own, space);
+		layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: cut.x0, offsetY: y0 + row.y0, ...linesOf(own, cut.x0, space) });
 		rows.push(framed.crop);
 	}
 	return { rows, layoutRows };

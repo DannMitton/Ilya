@@ -55,9 +55,14 @@ describe('READER_STAMP', () => {
 		expect(READER_STAMP).not.toMatch(/underlay@1[12]/);
 	});
 
-	/* Syllables are seated by the printed heads, and a syllable read as two moves no neighbour. A scan kept under `underlay@14` can hold syllables a note late (Grechaninov op. 20 no. 4, bar 20). */
-	it('is the fifteenth underlay reader, and a scan kept under the fourteenth is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@15');
+	/* A syllable goes to the note its slur starts on, and a wide one is judged from its left edge. A scan kept under `underlay@15` can hold a syllable a note late in a melisma (Glazunov op. 27 no. 2, «огонь»). */
+	it('makes a scan kept under the fifteenth underlay reader stale', () => {
+		expect(READER_STAMP).not.toContain('underlay@15');
+	});
+
+	/* A beam holds its notes to one syllable, and a printed line ends the word. A scan kept under `underlay@16` can hold a syllable on a melisma's last note (Mussorgsky, «Где ты, звёздочка», bar 5). */
+	it('is the seventeenth underlay reader, and a scan kept under the sixteenth is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@17');
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {

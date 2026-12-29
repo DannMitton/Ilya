@@ -397,6 +397,16 @@ describe('seatPage, the slur gate per system (row 177 step 2): decided, recorded
 		expect(page.stats.counted.breaches).toEqual([]);
 	});
 
+	it('ends a word at a line that sustains its vowel, though the reader wrote a hyphen after it and the dictionary joins the two (Mussorgsky, Sunless no. 4)', () => {
+		const joining: Seams = { ...seams, isWord: (w) => known.has(w) || w === 'вини' };
+		const read = [[box('ви', 90, 110), box('—', 120, 150), box('-ни', 280, 320)]];
+		const seated = (lines?: [number, number][]) => shape(seatPage(layout(system(notes(100, 300), [{ ...row(0), ...(lines ? { lines } : {}) }])), read, joining));
+		expect(seated()).toEqual([[['ви', 'begin', 0], ['ни', 'end', 1]]]);
+		expect(seated([[114, 210]])).toEqual([[['ви', 'single', 0]], [['ни', 'single', 1]]]);
+		// One that runs on under the next letters is a slur or a beam of the piano's, and changes nothing.
+		expect(seated([[114, 500]])).toEqual(seated());
+	});
+
 	it('counts a folded clitic\'s own note on the reading the system took (underlay-clitics.ts: the free notes enter that count only)', () => {
 		const withClitics: Seams = { ...seams, clitics: (words) => words.map((w) => (w === 'в' ? 'proclitic' : null)) };
 		const read = [[box('ка', 90, 110), box('в', 190, 210), box('мир', 290, 310)]];
