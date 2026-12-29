@@ -33,6 +33,8 @@ import { endsWord } from './word-ends';
 /** A run of non-letters (and no mark) between two letters. */
 const INTERNAL = /(?<=[\p{L}\p{M}])[^\p{L}\p{M}]+(?=[\p{L}\p{M}])/u;
 const LETTER = /\p{L}/gu;
+/** A dash longer than a hyphen, read as part of the syllable before it: «на—», «Ю———». */
+const DASH_STUCK = /\s*[–—][-–—‐‑\s]*$/u;
 
 export interface SplitOptions {
 	/** The row's ink height in the pixels the boxes are in; absent, no dash is called a long dash. */
@@ -42,6 +44,22 @@ export interface SplitOptions {
 }
 
 const letters = (s: string): number => (s.match(LETTER) ?? []).length;
+
+/**
+ * A syllable, and the dash that the reader wrote on its end as a mark of its own. A hyphen carries the word on. An extender line stands after a
+ * word's last syllable, and an em dash stands between two words («Москва — город»), so neither may: `dashJoins` judges the mark, by the
+ * dictionary, as it judges a long dash that stands alone. «одна—из» was one word (Mussorgsky, Sunless no. 3). Asked of the row that is
+ * seated only, so that the choice among the rows' looks does not change.
+ */
+export function dashApart(token: Token): Token[] {
+	const text = token.text.trim();
+	const stuck = DASH_STUCK.exec(text)?.[0] ?? '';
+	const own = text.slice(0, text.length - stuck.length);
+	if (stuck === '' || letters(own) === 0) return [token];
+	const syms = token.syms?.slice(0, -[...stuck].filter((c) => c.trim() !== '').length);
+	const end = syms?.at(-1)?.x1 ?? token.x1;
+	return [{ ...token, text: own, x1: end, ...(syms ? { syms } : {}) }, { text: '', x0: end, x1: token.x1, longDash: true }];
+}
 
 /** The tokens of a row, in x order: see the header. */
 export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}): Token[] {

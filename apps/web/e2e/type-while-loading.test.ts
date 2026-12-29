@@ -85,10 +85,12 @@ test('a song with a score waits for the dictionary, and keeps its syllables', as
 	const release = await holdDictionary(page);
 	await page.addInitScript(() => void indexedDB.deleteDatabase('ilya-data'));
 	await page.goto('/');
-	await expect(field(page)).toHaveValue(text);
+	// Letters of 1878 are modern at once. An ending in -аго waits, since only the dictionary tells «шумнаго» from «благо».
+	await expect(field(page)).toHaveValue(text.replace('шумного', 'шумнаго'));
 	await expect(field(page)).toBeDisabled();
 	release();
 	await waitForDictionary(page);
+	await expect(field(page)).toHaveValue(text);
 	await expect(field(page)).toBeEnabled();
 	await waitForSeats(page);
 });

@@ -63,8 +63,8 @@ describe('the label is driven from `shown`, through one prop, and from nothing e
 	const next = read('../components/Paper/SubsequentPage.svelte');
 	const sheet = read('../components/Paper/VerseSheet.svelte');
 
-	it('the page passes `shown.which`, which `shown.lines` follows (`shown-text.test.ts`), to Paper', () => {
-		expect(page).toMatch(/<Paper\s+lines=\{effectiveLines\}\s+witness=\{shown\.which\}/);
+	it('the page passes `shown.named`, which follows `shown.lines` (`shown-text.test.ts`), to Paper', () => {
+		expect(page).toMatch(/<Paper\s+lines=\{effectiveLines\}\s+witness=\{shown\.named\}/);
 	});
 
 	it('Paper hands it to both Text pages, with whether the document has any line', () => {

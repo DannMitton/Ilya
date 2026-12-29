@@ -17,6 +17,8 @@ test.use({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read
 const FIXTURES = join(process.cwd(), '../../tools/poems/fixtures');
 const fixture = (name: string): string => readFileSync(join(FIXTURES, `${name}.lyrics.txt`), 'utf8');
 const SONG2 = fixture('r114-song2');
+/** The field shows a pasted text's old letters as modern ones (Dann 2026-12-29). */
+const SONG2_SHOWN = SONG2.replace(/і/g, 'и').replace(/І/g, 'И').replace(/ѣ/g, 'е');
 
 const field = (page: Page) => page.locator('textarea.text-input');
 const card = (page: Page) => page.getByTestId('poem-library-card');
@@ -110,11 +112,11 @@ test.describe('walk 1 to 3: she pastes a song, sees a card, and keeps the poem',
 		await expect(field(page)).toBeFocused();
 	});
 
-	test('the poem is in POEM, and the Lyrics are as she pasted them', async ({ page }) => {
+	test('the poem is in POEM, and the Lyrics are as she pasted them, in modern letters', async ({ page }) => {
 		await open(page);
 		await pasteIntoLyrics(page, SONG2);
 		await expect(card(page)).toBeVisible({ timeout: 30_000 });
-		await expect(field(page)).toHaveValue(SONG2);
+		await expect(field(page)).toHaveValue(SONG2_SHOWN);
 		await page.locator('#intake-tab-poem').click();
 		await expect(field(page)).toHaveValue(/^Дайте бокалы!\nДайте вина!\nРадость/);
 		// POEM ends at «Видит заря!», not at the library's dating line (step 7, part 3)
@@ -147,7 +149,7 @@ test.describe('walk 4: she taps Not this poem', () => {
 		await pasteIntoLyrics(page, SONG2);
 		await expect(card(page)).toBeVisible({ timeout: 30_000 });
 		const before = await field(page).inputValue();
-		expect(before).toBe(SONG2);
+		expect(before).toBe(SONG2_SHOWN);
 
 		await page.getByRole('button', { name: 'Not this poem' }).click();
 		await expect(card(page)).toHaveCount(0);
@@ -395,7 +397,7 @@ test.describe('the same walk in French', () => {
 		await page.locator('.lang-pill').click();
 		await pasteIntoLyrics(page, SONG2);
 		await expect(card(page)).toBeVisible({ timeout: 30_000 });
-		await expect(card(page)).toContainText('Ilya a trouvé ce poème pour votre chant :');
+		await expect(card(page)).toContainText('Ilya a trouvé ce poème pour votre pièce :');
 		await expect(card(page)).toContainText('Tiré de Wikisource en russe.'); // D3
 		// French keeps « », with a no-break space inside each mark (step 8, part 4). Read as the exact characters: the matcher
 		// that toContainText uses folds a no-break space into a plain one.

@@ -10,9 +10,11 @@
 import type { Language } from '$lib/i18n';
 import { notCyrillic } from '$lib/one-action';
 import type { LineData } from '$lib/types';
+import { fieldSpelling } from './field-spelling.svelte';
 import { inputViews, type InputView } from './input-views.svelte';
 import type { SongText } from './song-text';
 import { sameWords } from './same-words';
+import { inPoemSpelling, withSourceSpelling } from './source-spelling';
 import { shownWitness, unsetPoemWords, witnessesDiffer, witnessLines } from './witness-lines';
 
 export interface ShownTextPage {
@@ -63,12 +65,23 @@ export class ShownText {
 	/** The score's words, transcribed. */
 	readonly lentLines: LineData[] = $derived.by(() => this.#transcribe(this.lent, this.#page.doc().lyricsMarks));
 	readonly poemLines: LineData[] = $derived.by(() => (this.which === 'poem' ? this.#transcribe(this.#settledPoem(), this.#page.doc().poemMarks) : []));
+	/**
+	 * Whether the page prints Poem's own spelling (Dann 2026-12-29). Where Lyrics and Poem have the same words, the page prints Lyrics, with the
+	 * marks the singer set there, and it stands for both: it takes Poem's letters while the singer is on Poem in INPUT.
+	 */
+	readonly original: boolean = $derived.by(() => {
+		const { id } = this.#page.doc();
+		return fieldSpelling.choseOriginal(id) && (this.which === 'poem' || (this.hasPoem && !this.differ && inputViews.witnessChoice[id] === 'poem'));
+	});
+	/** The text whose name the page carries. */
+	readonly named: InputView = $derived.by(() => (this.original ? 'poem' : this.which));
 	/** The shown text, transcribed. A text without a Cyrillic letter has no lines. */
 	readonly lines: LineData[] = $derived.by(() => {
 		if (notCyrillic(this.text)) return [];
-		if (this.which === 'poem') return this.poemLines;
+		if (this.which === 'poem') return this.original ? withSourceSpelling(this.poemLines, this.#settledPoem()) : this.poemLines;
 		const own = this.#page.lines();
-		return own.length > 0 ? own : this.lentLines;
+		const lines = own.length > 0 ? own : this.lentLines;
+		return this.original ? withSourceSpelling(lines, inPoemSpelling(this.lyrics, this.#settledPoem())) : lines;
 	});
 	/** The words of the shown Poem that the song does not set. They are printed in grey. */
 	readonly muted: Set<string> = $derived.by(() =>

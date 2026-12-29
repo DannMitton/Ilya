@@ -47,7 +47,7 @@ import { applyYoToggles } from './yo-swap';
  */
 export function splitIntoPreLines(
   allRawLines: readonly string[],
-): { rawIndex: number; words: PreTranscribeWord[]; spans: TokenSpan[] }[] {
+): { rawIndex: number; words: PreTranscribeWord[]; spans: TokenSpan[]; pieces: string[] }[] {
   return allRawLines
     .map((line, rawIndex) => ({ line, rawIndex }))
     .filter((entry) => entry.line.trim())
@@ -62,7 +62,7 @@ export function splitIntoPreLines(
       );
 
       return {
-        rawIndex: entry.rawIndex, spans: expanded.map(({ span }) => span), // N.194 step 3: each word's raw token, for the Loupe's break button
+        rawIndex: entry.rawIndex, pieces: expanded.map(({ piece }) => piece), spans: expanded.map(({ span }) => span), // N.194 step 3: each word's raw token, for the Loupe's break button
         words: expanded.map(({ piece, brk }, k) => ({ ...buildPreTranscribeWord(piece, false, expanded[k - 1]?.piece), ...(brk ? { syntacticBreak: true } : {}) })),
       };
     })

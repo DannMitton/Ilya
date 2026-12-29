@@ -35,6 +35,7 @@ import type { SystemEdge } from '../choir-bracket';
 import type { NotePlace, Seat, Token } from './underlay-seat';
 import type { CliticCall } from './underlay-clitics';
 import { withoutSlurs } from './note-reading';
+import type { PrintedLine } from './printed-lines';
 import { seatRow, sungNotes } from './seat-row';
 import { vowelsPerNote } from '../../vowels-per-note';
 import { freeNoteXs } from './underlay-counts';
@@ -74,6 +75,8 @@ export interface RowLayout {
 	/** Where the row's crop stands on the page, in page pixels. */
 	offsetX: number;
 	offsetY: number;
+	/** The long lines printed in the row (`printed-lines.ts`), in page pixels. Absent where there are none. */
+	lines?: PrintedLine[];
 }
 
 export interface SystemLayout {
@@ -333,7 +336,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		read.forEach((r, i) => tally.row(r.tokens, row.as[i], row.words[i], seams.isWord));
 		if (row.seat !== null) {
 			const { tokens, boxes } = read[row.seat];
-			const at = { system: s + 1, row: row.seat + 1, pad: system.rows[row.seat].transform.pad, scale: system.rows[row.seat].transform.scale, staffSpace: system.staffSpace, oldPage, notes, ext, arm };
+			const at = { system: s + 1, row: row.seat + 1, pad: system.rows[row.seat].transform.pad, scale: system.rows[row.seat].transform.scale, staffSpace: system.staffSpace, oldPage, notes, ext, arm, lines: system.rows[row.seat].lines ?? [] };
 			const done = seatRow(tokens, boxes, at, seams, verse, tally);
 			seats.push(...done.placed);
 			done.apart.forEach((p) => apart.add(p));

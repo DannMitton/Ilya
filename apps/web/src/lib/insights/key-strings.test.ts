@@ -20,11 +20,11 @@ import { describe, expect, it } from 'vitest';
 import { t } from '../i18n';
 
 const RATIFIED: ReadonlyArray<readonly [string, string, string]> = [
-	['insights.key.suits.primo', 'No alternate key suggested: as it stands, the song stays inside your range and below {primo}.', 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue et sous {primo}.'],
-	['insights.key.suits.secondo', 'No alternate key suggested: as it stands, the song stays inside your range and below {secondo}.', 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue et sous {secondo}.'],
-	['insights.key.suits.range', 'No alternate key suggested: as it stands, the song stays inside your range.', 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue.'],
+	['insights.key.suits.primo', 'No alternate key suggested: as it stands, the song stays inside your range and below {primo}.', 'Aucune autre tonalité suggérée\u00a0: telle quelle, la pièce reste dans votre étendue et sous {primo}.'],
+	['insights.key.suits.secondo', 'No alternate key suggested: as it stands, the song stays inside your range and below {secondo}.', 'Aucune autre tonalité suggérée\u00a0: telle quelle, la pièce reste dans votre étendue et sous {secondo}.'],
+	['insights.key.suits.range', 'No alternate key suggested: as it stands, the song stays inside your range.', 'Aucune autre tonalité suggérée\u00a0: telle quelle, la pièce reste dans votre étendue.'],
 	['insights.key.noneBetter', 'No better key: no other key within a tritone eases these challenges.', 'Pas de meilleure tonalité\u00a0: aucune autre, à un triton ou moins, n’atténue ces difficultés.'],
-	['insights.key.noWorkable', 'No key within a tritone brings this song inside your range. Taking it on as a technical project, or choosing other repertoire, is your decision.', 'Aucune tonalité, à un triton ou moins, ne fait entrer cette mélodie dans votre étendue. L’aborder comme un projet technique, ou choisir un autre répertoire, vous revient.'],
+	['insights.key.noWorkable', 'No key within a tritone brings this song inside your range. Taking it on as a technical project, or choosing other repertoire, is your decision.', 'Aucune tonalité, à un triton ou moins, ne fait entrer cette pièce dans votre étendue. L’aborder comme un projet technique ou choisir un autre répertoire vous revient.'],
 	['insights.key.line', '{readout}: {parts}.', '{readout}\u00a0: {parts}.'],
 	['insights.key.where.bar', 'bar {n}', 'la mesure {n}'],
 	['insights.key.where.bars', 'bars {from} to {to}', 'les mesures {from} à {to}'],
