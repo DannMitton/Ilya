@@ -822,6 +822,6 @@ describe('MNX faults from the code audit (N.204 unit b)', () => {
 	});
 	it('takes no time signature of no beats (D13)', async () => {
 		const { score } = await parser.parse(mnxInput(song({ count: 0, unit: 4 }, [ev('whole', { lyrics: sung })])));
-		expect(score.measures[0].timeSignature).toEqual({ beats: 4, beatType: 4 });
+		expect(score.measures[0].timeSignature).toEqual({ beats: 4, beatType: 4, assumed: true });
 	});
 });

@@ -256,8 +256,9 @@ const RULED: Array<[string, Record<string, string>, string, string]> = [
 describe('the words', () => {
 	const plain = (s: string) => s.replaceAll('\u00a0', ' ');
 	it.each(RULED)('%s is the ruled line, English and French', (key, vars, en, fr) => {
-		expect(plain(fill(t(key, 'en'), { share: '30%', count: 'Three', ...vars }))).toBe(en);
-		expect(plain(fill(t(key, 'fr'), { share: '30 %', count: 'Trois', ...vars }))).toBe(fr);
+		const where = (language: Language) => fill(t('insights.event.lead.one', language), { bars: vars.bar ?? '' }); // the bar alone: `place-text.test.ts` has the beat and the word
+		expect(plain(fill(t(key, 'en'), { share: '30%', count: 'Three', where: where('en'), ...vars }))).toBe(en);
+		expect(plain(fill(t(key, 'fr'), { share: '30 %', count: 'Trois', where: where('fr'), ...vars }))).toBe(fr);
 	});
 
 	const page = (l: VoiceLine[], language: Language, intake?: never) =>

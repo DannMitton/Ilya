@@ -65,7 +65,7 @@ export function readGlobalMeasures(globalMeasures: MnxGlobalMeasure[], warnings:
 		if (newTime || time === null) {
 			// No meter before the first bar: assume common time rather than refusing the score.
 			if (!newTime) warn('No initial time signature; assuming 4/4.');
-			time = newTime ?? { beats: 4, beatType: 4 };
+			time = newTime ?? { beats: 4, beatType: 4, assumed: true };
 			read.timeSignatures.push({ measureIndex: mi, signature: time });
 		}
 		const newKey = readKey(gm.key);
