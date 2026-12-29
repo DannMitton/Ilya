@@ -17,9 +17,10 @@
 	 *
 	 * WHERE IT STANDS. Never `display: none` on screen, which would measure 0 (the reason `+page.svelte`'s measuring
 	 * column is `visibility: hidden` too); `visibility: hidden`, out of flow, fixed, and zero high, so it adds no scroll
-	 * and no ink. Hidden in print, where nothing is measured and the last numbers stand: the sheet is 816 by 1056 on every
-	 * display and print changes colour only (`TitlePage.svelte`, `SubsequentPage.svelte`, `WordStack.svelte`), so a count
-	 * taken on screen holds on paper. It is mounted only while there is something to measure, so its copies of the words
+	 * and no ink, on paper either. NOT HIDDEN IN PRINT: a page can be measured while it prints (its empty title leaves, so its lines are cut
+	 * anew), and with `display: none` every word read as a row of its own, so a page held two or three lines and kept them after. The sheet is
+	 * 816 by 1056 on every display and print changes colour only (`TitlePage.svelte`, `SubsequentPage.svelte`, `WordStack.svelte`), so a count
+	 * taken in one holds in the other. It is mounted only while there is something to measure, so its copies of the words
 	 * are in the document for a moment, not for good, and while they are they carry no `data-word-index` (`WordStack.svelte`'s `probe`). `e2e/singer-paths.test.ts` found why: a re-measure after a gloss change put a
 	 * second `[data-word-index="0-0"]` in the page for a moment, and a locator that must match one word found two. A CSS transform (the phone's fit) scales
 	 * every rectangle; the scale is read back and divided out, since `offsetHeight` alone would round 56.3 to 56.
@@ -116,11 +117,5 @@
 		box-sizing: border-box;
 		min-height: var(--row-height);
 		overflow: visible;
-	}
-
-	@media print {
-		.text-fit-probe {
-			display: none;
-		}
 	}
 </style>

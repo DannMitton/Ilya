@@ -114,3 +114,20 @@ test('a poem with no translations keeps plain three-line rows', async ({ page })
 	await open(page, 'en', {}, true);
 	expect((await settled(page)).flatMap((p) => p.rows).map((r) => r.height)).toEqual(POEM.map(() => ROW_HEIGHT));
 });
+
+test('a poem measured while it prints is cut as it is on screen, and stays so', async ({ page }) => {
+	await page.goto('/');
+	await waitForDictionary(page);
+	await page.emulateMedia({ media: 'print' });
+	// CONTROLS leave in print, so the poem goes in by script.
+	await page.locator('textarea.text-input').evaluate((e: HTMLTextAreaElement, text) => {
+		e.value = text;
+		e.dispatchEvent(new Event('input', { bubbles: true }));
+	}, POEM.slice(0, 8).join('\n'));
+	const perPage = async () => (await settled(page)).map((p) => p.rows.length);
+	await expect(page.locator('.paper-page:visible .verse-row')).toHaveCount(8);
+	await page.waitForTimeout(1000);
+	expect(await perPage()).toEqual([8]);
+	await page.emulateMedia({ media: 'screen' });
+	expect(await perPage()).toEqual([8]);
+});

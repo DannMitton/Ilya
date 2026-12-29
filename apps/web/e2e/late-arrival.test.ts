@@ -52,6 +52,21 @@ const stored = (page: Page, stamp?: string) =>
 		stamp ?? null,
 	);
 
+/** What waits for a song that isn't open (`late-arrival.ts`), by key. Never creates the database, which is the app's to make. */
+const putBy = (page: Page) =>
+	page.evaluate(async () => {
+		if (!(await indexedDB.databases()).some((d) => d.name === 'ilya-arrivals')) return [];
+		return new Promise<string[]>((resolve, reject) => {
+			const open = indexedDB.open('ilya-arrivals');
+			open.onerror = () => reject(open.error);
+			open.onsuccess = () => {
+				const get = open.result.transaction('arrivals').objectStore('arrivals').getAllKeys();
+				get.onsuccess = () => (open.result.close(), resolve(get.result.map(String)));
+				get.onerror = () => reject(get.error);
+			};
+		});
+	});
+
 const active = (page: Page) => page.evaluate(() => localStorage.getItem('ilya:activeSongId'));
 const lyrics = (page: Page) => page.locator('textarea.text-input');
 const repertoire = async (page: Page) => {
@@ -148,7 +163,8 @@ test('where the reader could not start, its own song says so', async ({ page }) 
 const SIGNS = 'Your browser can’t draw some of the musical symbols in this PDF';
 async function refusedInItsOwnSong(page: Page, first: string): Promise<void> {
 	const other = (await active(page))!;
-	await page.waitForTimeout(1500);
+	// The refusal is put by for its song. A reload before then loses the read, by design (`late-arrival.ts`), and a slow machine needs longer than any fixed wait.
+	await expect.poll(() => putBy(page), { timeout: 30_000 }).toContain(`${first}|refused`);
 	await expect(page.locator('.uploader')).toHaveText('');
 	await page.reload();
 	await waitForDictionary(page);
