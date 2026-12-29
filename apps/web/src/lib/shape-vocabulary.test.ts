@@ -34,14 +34,16 @@ it('every corner is in the vocabulary, or says what forced it', () => {
 /*
  * NO DASHED BORDERS (ruled 2026-10-09). A dash says "this needs verifying" (ruled 2026-11-24), so it stays on TEXT's
  * VERIFY box and on what INSIGHTS draws from a value the singer has not recorded. `PitchSeconds` keeps the key to its
- * dashed passaggio lines.
+ * dashed passaggio lines. VOICE's last three vowels are dashed until the singer records them (Dann, 2026-12-29 03:05 UTC:
+ * "I thought it was an elegant way to indicate the unnecessary subset that Ilya can synthesize, without deprioritizimng them entirely").
  */
-it('a dashed border means "verify this", and nothing else is dashed', () => {
+it('a dashed border means "verify this" or "not recorded", and nothing else is dashed', () => {
 	const sheets = (readdirSync(SRC, { recursive: true }) as string[]).filter((f) => /\.(svelte|css)$/.test(f));
 	const dashed = sheets.filter((f) => /border[\w-]*:[^;]*\bdashed\b/.test(readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')));
 	expect(dashed.map((f) => f.replace(/\\/g, '/')).sort()).toEqual([
 		'lib/components/Paper/WordStack.svelte',
 		'lib/insights/PitchSeconds.svelte',
 		'lib/insights/SingerBlock.svelte',
+		'lib/voice/trial/ShortPath.svelte',
 	]);
 });

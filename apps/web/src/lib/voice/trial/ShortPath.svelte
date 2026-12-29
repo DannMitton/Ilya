@@ -548,14 +548,18 @@
 	.later .vowel {
 		flex: none;
 		width: 52px;
-		border-color: var(--rose); /* paler, not dashed: a dash means "verify this" in Ilya (`shape-vocabulary.test.ts`) */
+	}
+	/* Dashed until the singer records it: Ilya can synthesize these three (Dann, 2026-12-29; `shape-vocabulary.test.ts`). */
+	.later .vowel:not(.sung) {
+		border-style: dashed;
 	}
 	.vowel.sung {
 		background: var(--rose);
 		border-color: var(--rose-jewel);
 	}
 	.vowel.selected {
-		border: 2.5px solid var(--ink-primary);
+		border-width: 2.5px;
+		border-color: var(--ink-primary);
 	}
 	.vowel.selected:not(.sung) {
 		background: var(--rose-wash);
