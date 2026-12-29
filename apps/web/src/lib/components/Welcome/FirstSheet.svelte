@@ -135,7 +135,14 @@
 		text-align: left;
 		cursor: pointer;
 	}
+	/* The dividing line stops where the words do, short of the sheet's edge (Dann 2026-12-29, 04:16 UTC). */
 	.way + .way {
+		position: relative;
+	}
+	.way + .way::before {
+		content: '';
+		position: absolute;
+		inset: var(--space-40) auto var(--space-40) 0;
 		border-left: 1px solid var(--stone-300);
 	}
 	.name {
@@ -165,6 +172,7 @@
 		stroke-linejoin: round;
 	}
 	.line {
+		font-family: var(--font-sans);
 		font-size: var(--text-4);
 		line-height: 1.45;
 		text-wrap: balance;
@@ -213,12 +221,13 @@
 		.way {
 			gap: var(--space-8);
 			min-height: 0;
-			padding: var(--space-24);
+			padding: var(--space-40) var(--space-24);
 		}
 		.way:first-child {
 			padding-top: var(--space-8);
 		}
-		.way + .way {
+		.way + .way::before {
+			inset: 0 var(--space-24) auto;
 			border-top: 1px solid var(--stone-300);
 			border-left: 0;
 		}
@@ -238,7 +247,7 @@
 		}
 	}
 	/* The smallest phones, and a phone on its side: the same page, closer set. */
-	@media screen and (max-width: 1000px) and (max-height: 640px) {
+	@media screen and (max-width: 1000px) and (max-height: 680px) {
 		.way,
 		.way:first-child {
 			padding-block: var(--space-12);
