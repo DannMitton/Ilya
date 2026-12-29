@@ -187,3 +187,29 @@ test('old letters that are typed stand until the singer leaves the field, and a 
 	await field(page).blur();
 	await expect(field(page)).toHaveValue('Ах');
 });
+
+test('TEXT’s page follows POEM’s switch, on screen and in print, and only its Russian line changes', async ({ page }) => {
+	const russian = page.locator('.paper-container [data-word-index] .cyrillic-row');
+	const rest = page.locator('.paper-container [data-word-index] :is(.ipa-row, .gloss-row, .icon-area)');
+	const read = async (of: typeof russian) => (await of.allTextContents()).map((s) => s.trim());
+	await openPoem(page);
+	await paste(page, 'Гдѣ ты, звѣздочка?\nТучей черною');
+	await expect.poll(() => read(russian)).toEqual(['Где', 'ты,', 'звёздочка?', 'Тучей', 'чёрною']);
+	const before = await read(rest);
+	await spelling(page).click();
+	const original = ['Гдѣ', 'ты,', 'звѣздочка?', 'Тучей', 'черною'];
+	await expect.poll(() => read(russian)).toEqual(original);
+	expect(await read(rest)).toEqual(before);
+	await page.emulateMedia({ media: 'print' });
+	await expect(russian.first()).toBeVisible();
+	expect(await read(russian)).toEqual(original);
+	await page.emulateMedia({ media: 'screen' });
+	await spelling(page).click();
+	await expect.poll(() => read(russian)).toEqual(['Где', 'ты,', 'звёздочка?', 'Тучей', 'чёрною']);
+	await spelling(page).click();
+	await expect.poll(() => read(russian)).toEqual(original);
+	await page.waitForTimeout(2000);
+	await page.reload(); // modern is always the start
+	await waitForDictionary(page);
+	await expect.poll(() => read(russian)).toEqual(['Где', 'ты,', 'звёздочка?', 'Тучей', 'чёрною']);
+});

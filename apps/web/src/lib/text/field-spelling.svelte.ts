@@ -94,6 +94,11 @@ export class FieldSpelling {
 		return this.shown(songId, 'poem', source, ready) === source;
 	}
 
+	/** Whether the singer chose Poem's own spelling, which TEXT's page then prints too (Dann 2026-12-29). Letters they are typing choose nothing. */
+	choseOriginal(songId: string): boolean {
+		return this.#original.has(songId);
+	}
+
 	/** Poem in its source's spelling, or in modern letters. What the singer typed is then shown like the rest. */
 	choosePoem(songId: string, original: boolean): void {
 		const next = new Set(this.#original);

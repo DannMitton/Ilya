@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadBlurbData, loadShippedDictionary } from '../shipped-dictionary.support';
 import { fixture, songPage } from '../song-page.support';
+import { fieldSpelling } from './field-spelling.svelte';
 import { inputViews } from './input-views.svelte';
 import { ShownText } from './shown-text.svelte';
 
@@ -33,6 +34,21 @@ describe('what TEXT shows', () => {
 		at.entry.editPoem('Мой голос');
 		expect(at.shown().which).toBe('lyrics');
 		expect(at.shown().marks).toBe(at.page.doc.lyricsMarks);
+	});
+
+	it('prints Poem in its source’s spelling where the singer chose it, and changes nothing else of a word', () => {
+		const at = songPage('spelt');
+		const poem = 'Гдѣ ты, звѣздочка?\n\nТучей черною, «другъ» милаго #\nКто-то все спитъ: онѣ, большія.';
+		at.entry.editPoem(poem);
+		const printed = () => at.shown().lines.map((line) => line.words.map((word) => word.sourceSpelling ?? word.cyrillic).join(' '));
+		const modern = at.shown().lines;
+		expect(printed().slice(0, 2)).toEqual(['Где ты, звёздочка?', 'Тучей чёрною, «друг» милого']);
+		fieldSpelling.choosePoem('spelt', true);
+		expect(printed()).toEqual(['Гдѣ ты, звѣздочка?', 'Тучей черною, «другъ» милаго', 'Кто-то все спитъ: онѣ, большія.']);
+		expect(at.shown().lines.map((line) => ({ ...line, words: line.words.map(({ sourceSpelling: _, ...word }) => word) }))).toEqual(modern);
+		at.entry.setLyrics('Гдѣ ты, другъ');
+		expect(printed()).toEqual(['Где ты, друг']); // LYRICS stays modern
+		fieldSpelling.choosePoem('spelt', false);
 	});
 
 	it('is the score’s words where Lyrics is empty, and stores none of them', async () => {

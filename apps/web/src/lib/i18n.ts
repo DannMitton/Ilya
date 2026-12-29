@@ -932,7 +932,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.view.poemLine':      { en: 'Edits here change the published poem. The sung words come from your score; edit them in LYRICS.', fr: 'Les modifications faites ici changent le poème publié. Les paroles chantées viennent de votre partition; modifiez-les dans le champ PAROLES.' },
 	'intake.view.lyricsLine':    { en: 'The words as sung, as the score sets them. Coloured words differ from the poem: a repeat, a change, or an addition.', fr: 'Les paroles telles que chantées, comme la partition les place. Les mots en couleur diffèrent du poème\u00a0: une reprise, un changement ou un ajout.' },
 	// Row 210 (must-fix 3): Ilya compares POEM with LYRICS and cannot know what the composer chose. RATIFIED by Dann 2026-12-14 05:09 UTC.
-	// DRAFTS 2026-12-29, for Dann to rule in both languages: POEM's switch between modern spelling and its source's (ruled 2026-11-05).
+	// POEM's switch between modern spelling and its source's (ruled 2026-11-05). Both labels ruled by Dann 2026-12-29 02:55 UTC, in both languages.
 	'intake.view.originalSpelling': { en: 'Show original spelling', fr: 'Afficher l\u2019orthographe d\u2019origine' },
 	'intake.view.modernSpelling':   { en: 'Show modern spelling', fr: 'Afficher l\u2019orthographe moderne' },
 	'intake.view.omittedLine':   { en: 'Greyed words are in the poem but not in LYRICS.', fr: 'Les mots grisés figurent dans le poème, mais pas dans le champ PAROLES.' },

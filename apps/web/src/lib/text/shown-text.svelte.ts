@@ -10,9 +10,11 @@
 import type { Language } from '$lib/i18n';
 import { notCyrillic } from '$lib/one-action';
 import type { LineData } from '$lib/types';
+import { fieldSpelling } from './field-spelling.svelte';
 import { inputViews, type InputView } from './input-views.svelte';
 import type { SongText } from './song-text';
 import { sameWords } from './same-words';
+import { withSourceSpelling } from './source-spelling';
 import { shownWitness, unsetPoemWords, witnessesDiffer, witnessLines } from './witness-lines';
 
 export interface ShownTextPage {
@@ -66,7 +68,7 @@ export class ShownText {
 	/** The shown text, transcribed. A text without a Cyrillic letter has no lines. */
 	readonly lines: LineData[] = $derived.by(() => {
 		if (notCyrillic(this.text)) return [];
-		if (this.which === 'poem') return this.poemLines;
+		if (this.which === 'poem') return fieldSpelling.choseOriginal(this.#page.doc().id) ? withSourceSpelling(this.poemLines, this.#settledPoem()) : this.poemLines;
 		const own = this.#page.lines();
 		return own.length > 0 ? own : this.lentLines;
 	});

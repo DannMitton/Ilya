@@ -20,4 +20,10 @@ describe('the stress acute', () => {
 	it('stands on the ѣ of a kept old spelling', () => {
 		expect(html('однѣхъ', { showStressDiacritics: true })).toContain('однѣ\u0301хъ');
 	});
+	it('stands on the letter of a ё that POEM’s own spelling does not write', () => {
+		const [word] = wordsOf('звѣздочка');
+		const drawn = render(WordStack, { props: { word: { ...word, sourceSpelling: 'звѣздочка' }, notationPrefs: { reconstitution: false } as never, showStressDiacritics: true } }).body;
+		expect(drawn).toContain('звѣ\u0301здочка');
+		expect(drawn).toContain('provenance-icon');
+	});
 });
