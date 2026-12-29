@@ -17,6 +17,8 @@
 	import PoemQuestionCard from './PoemQuestionCard.svelte';
 	import { oneLineEnd } from '$lib/text/line-ends';
 	import { lyricsOnLeave } from '$lib/text/break-tidy';
+	import { fieldSpelling } from '$lib/text/field-spelling.svelte';
+	import { carry, offsetIn } from '$lib/text/modern-spelling';
 	import { pointer } from './IntakeCamera.svelte';
 	import ViewPair from '../ViewPair.svelte';
 	/*
@@ -88,13 +90,17 @@
 	/* Poem library, build 1: the "Poem removed." line stands until she leaves the song. */
 	$effect.pre(() => poemOffer.visit(songId));
 
-	const text = $derived(view === 'poem' ? poemText : lyricsText);
-	const cmp = $derived(comparePoem(lyricsText, poemText));
-	const segments = $derived(view === 'poem' ? poemSegments(poemText, cmp) : lyricsSegments(lyricsText, cmp));
+	/* `source` is the text as the song stores it, and `text` is what the field shows of it: Lyrics in modern letters (Dann 2026-11-05).
+	   Everything drawn reads `text`, and everything sent up is `source`'s. */
+	const source = $derived(view === 'poem' ? poemText : lyricsText);
+	const lyricsShown = $derived(fieldSpelling.shown(songId, 'lyrics', lyricsText, !loading));
+	const text = $derived(view === 'poem' ? poemText : lyricsShown);
+	const cmp = $derived(comparePoem(lyricsShown, poemText));
+	const segments = $derived(view === 'poem' ? poemSegments(poemText, cmp) : lyricsSegments(lyricsShown, cmp));
 	const omitted = $derived(view === 'poem' && cmp ? cmp.omitted : 0);
 	/* ROW 181 step 5: the words the join of Poem to a scan's Lyrics wrote (dotted underline, a tap shows what the print read), and its
 	   receipt with Revert. They stand while Lyrics still have the words the join left (`text/poem-join.svelte.ts`). */
-	const written = $derived(view === 'lyrics' ? poemJoin.marks(songId, lyricsText) : []);
+	const written = $derived(view === 'lyrics' ? poemJoin.marks(songId, lyricsText).map((m) => ({ ...m, start: offsetIn(lyricsText, lyricsShown, m.start), end: offsetIn(lyricsText, lyricsShown, m.end) })) : []);
 	const receipt = $derived(view === 'lyrics' ? poemJoin.receipt(songId, lyricsText) : null);
 	const receiptText = $derived(receipt ? (receipt.syllables === 1 ? t('lyrics.receipt.fromPoemOne', language) : fill(t('lyrics.receipt.fromPoem', language), { n: receipt.syllables })) : '');
 	let caret = $state<number | null>(null);
@@ -236,7 +242,7 @@
 		const came = oneLineEnd(el.value);
 		// A pasted text keeps its Russian, and a lone link stays out of the field: the card above says so. Typed text is hers.
 		const brought = BROUGHT.has((e as InputEvent).inputType);
-		const value = brought ? broughtText.arrive(songId, view, text, came) : came;
+		const value = brought ? keptOf(came) : came;
 		if (value !== el.value) {
 			const at = value.length === el.value.length ? el.selectionStart : value.length; // the same length: the caret stands where it stood
 			el.value = value;
@@ -247,10 +253,17 @@
 		noteInput(e, text, value); // A real paste closes CONTROLS on a phone
 		send(value, arrivalOf(e));
 	}
+	/** What stays of a brought text. It is asked of the stored text, which is what the card above the field compares with. */
+	function keptOf(came: string): string {
+		const after = carry(text, source, came);
+		return carry(after, came, broughtText.arrive(songId, view, source, after));
+	}
 	function send(value: string, how: TextArrival): void {
 		if (view === 'poem') onpoemedit(value, how);
-		else oninput(value, how);
+		else oninput(fieldSpelling.edit(songId, view, source, value, !loading), how);
 	}
+	/** The card puts back a text in the stored letters. */
+	const put = (stored: string): void => send(carry(source, text, stored), 'paste');
 
 	/**
 	 * Row 163 step 3 (Dann 2026-10-30 14:27): leaving the Lyrics field tidies every typed `#` to «<unit> #» at the end of its unit
@@ -264,7 +277,7 @@
 		const tidy = lyricsOnLeave((e.target as HTMLTextAreaElement).value, scoreWords);
 		if (tidy === null) return;
 		inputViews.edited();
-		oninput(tidy, 'paste');
+		send(tidy, 'paste');
 	}
 
 	/* Cmd+Enter skips the quiet pause. */
@@ -301,7 +314,7 @@
 	{/if}
 </div>
 
-<BroughtTextCard {language} {songId} {view} field={text} onput={(value) => send(value, 'paste')} onanswered={afterAnswer} />
+<BroughtTextCard {language} {songId} {view} field={source} onput={put} onanswered={afterAnswer} />
 <PoemLibraryCard {language} {songId} onanswered={afterAnswer} />
 <PoemQuestionCard {language} onanswered={afterAnswer} />
 
