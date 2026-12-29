@@ -37,6 +37,7 @@ async function open(page: Page) {
 async function visitOnce(context: BrowserContext, language: 'en' | 'fr' = 'en', never: string[] = []): Promise<Page> {
 	await context.addInitScript((lang) => {
 		localStorage.setItem('ilya:welcomeSeen', '1');
+		localStorage.setItem('ilya:firstPageSeen', '1');
 		localStorage.setItem('ilya:language', lang);
 	}, language);
 	const page = await context.newPage();
@@ -170,6 +171,7 @@ test('on a cellular connection, Ilya keeps words and music, and leaves the rest 
 	});
 	const page = await context.newPage();
 	await page.addInitScript(() => localStorage.setItem('ilya:welcomeSeen', '1'));
+	await page.addInitScript(() => localStorage.setItem('ilya:firstPageSeen', '1'));
 	await open(page);
 	const kept = (url: string) => page.evaluate(async (u) => !!(await caches.match(u)), url);
 	const light = () =>
@@ -199,6 +201,7 @@ test('on an iPhone, which never names its connection, Ilya keeps what the singer
 	await context.addInitScript(() => {
 		Object.defineProperty(navigator, 'connection', { get: () => undefined });
 		localStorage.setItem('ilya:welcomeSeen', '1');
+		localStorage.setItem('ilya:firstPageSeen', '1');
 		localStorage.setItem('ilya:language', 'en');
 	});
 	const page = await context.newPage();
@@ -253,6 +256,7 @@ for (const language of ['en', 'fr'] as const) {
 		ilya = await serveBuiltIlya(/GuideContent/); // one file of the shell: the worker does not install, so nothing is kept
 		await context.addInitScript((lang) => {
 			localStorage.setItem('ilya:welcomeSeen', '1');
+			localStorage.setItem('ilya:firstPageSeen', '1');
 			localStorage.setItem('ilya:language', lang);
 			sessionStorage.setItem('ilya-chunk-reload', '1'); // the one automatic reload is spent
 		}, language);
