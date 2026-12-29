@@ -115,12 +115,23 @@
 	/* Poem library, build 1: once the card is answered, Poem's line names where the poem came from; the library supplies
 	   the names (looked up by work, never stored). Where it has no entry, `poemLine` stands. */
 	const libraryPoem = $derived(poemOffer.current());
-	const lineKey = $derived(introLine(view, inputViews.landed, scoreWords, poemText, libraryLineOf(libraryPoem?.source ?? null, libraryPoem !== null)));
+	const lineKey = $derived(introLine(view, inputViews.landed, scoreWords, poemText, lyricsText, libraryLineOf(libraryPoem?.source ?? null, libraryPoem !== null)));
 	const line = $derived(
-		libraryPoem && lineKey.startsWith('intake.view.libraryPoem')
+		libraryPoem && lineKey?.startsWith('intake.view.libraryPoem')
 			? fillLibraryLine(t(lineKey, language), { author: libraryPoem.resolved.entry.author, title: libraryPoem.resolved.entry.title, site: siteName(libraryPoem.resolved.entry.source.site, language) })
-			: t(lineKey, language),
+			: lineKey && t(lineKey, language),
 	);
+	/* The Poem line names LYRICS, and the name is a link that does what the toggle does. The link goes with its line, so the focus moves to the toggle. */
+	const link = $derived(t('intake.view.lyrics', language).toUpperCase());
+	const linkAt = $derived(lineKey === 'intake.view.poemLine' && line ? line.indexOf(link) : -1);
+	function choose(id: InputView): void {
+		inputViews.show(id);
+		inputViews.chooseWitness(songId, id);
+	}
+	function toLyrics(): void {
+		choose('lyrics');
+		document.getElementById('intake-tab-lyrics')?.focus();
+	}
 	/* She answered the card, so the control she pressed is gone: her focus goes to the view tab, which is always there
 	   and summons no keyboard on a phone. */
 	const afterAnswer = (): void => document.getElementById(`intake-tab-${view}`)?.focus();
@@ -285,13 +296,17 @@
 		idPrefix="intake-tab"
 		controls="intake-view-panel"
 		name={t('source.heading', language)}
-		onchoose={(id) => { inputViews.show(id as InputView); inputViews.chooseWitness(songId, id as InputView); }}
+		onchoose={(id) => choose(id as InputView)}
 		activeFill="var(--sage-desk)"
 	/>
 </div>
 
 <div class="views-lines" aria-live="polite">
-	<p class="views-line"><IlyaName text={line} /></p>
+	{#if line && linkAt >= 0}
+		<p class="views-line">{line.slice(0, linkAt)}<button type="button" class="line-link" onclick={toLyrics}>{link}</button>{line.slice(linkAt + link.length)}</p>
+	{:else if line}
+		<p class="views-line"><IlyaName text={line} /></p>
+	{/if}
 	{#if omitted > 0}
 		<p class="views-line">{t('intake.view.omittedLine', language)}</p>
 	{/if}
@@ -360,6 +375,20 @@
 		margin-bottom: 0.5rem;
 	}
 
+	/* As INPUT's "choose a file" (`IntakePanel.svelte`, `.caption-link`). */
+	.line-link {
+		padding: 0;
+		font: inherit;
+		color: var(--ink-secondary);
+		background: none;
+		border: none;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+		cursor: pointer;
+	}
+	.line-link:hover {
+		color: var(--ink-primary);
+	}
 	.views-line {
 		margin: 0;
 		font-family: var(--font-sans);

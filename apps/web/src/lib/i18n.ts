@@ -921,7 +921,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// non-breaking space before a colon. Coined by the desk: « grisés »,
 	// « laissés de côté », « en couleur », « un ajout », « en entier ».
 	//
-	// The French of `poemLine`, `landedLyrics`, `landedPoem`, the Lyrics
+	// The French of `landedLyrics`, `landedPoem`, the Lyrics
 	// placeholder, and the replace question below was RATIFIED by Dann
 	// 2026-10-16 19:54 to 20:11, with the English of the replace question.
 	// They name the field (« le champ Paroles », « le champ Poème »), as this
@@ -932,7 +932,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// French ratified by Dann 2026-11-05 08:10: « D’après » (U+2019), PAROLES and POÈME as in `intake.view.*`.
 	'text.source.lyrics':        { en: 'From LYRICS', fr: 'D’après PAROLES' },
 	'text.source.poem':          { en: 'From POEM',   fr: 'D’après POÈME' },
-	'intake.view.poemLine':      { en: 'Edits here change the published poem. The sung words come from your score; edit them in LYRICS.', fr: 'Les modifications faites ici changent le poème publié. Les paroles chantées viennent de votre partition; modifiez-les dans le champ PAROLES.' },
+	// RULED by Dann 2026-12-29 18:11 UTC. LYRICS and PAROLES in it are the link that switches the view, so the name is spelled as `intake.view.lyrics`, in capitals.
+	'intake.view.poemLine':      { en: 'You’re editing the published poem in this box. To change the words you sing, toggle to LYRICS at its top right.', fr: 'Vous modifiez le poème publié dans ce cadre. Pour changer les paroles que vous chantez, passez à PAROLES, en haut à droite du cadre.' },
 	'intake.view.lyricsLine':    { en: 'The words as sung, as the score sets them. Coloured words differ from the poem: a repeat, a change, or an addition.', fr: 'Les paroles telles que chantées, comme la partition les place. Les mots en couleur diffèrent du poème\u00a0: une reprise, un changement ou un ajout.' },
 	// Row 210 (must-fix 3): Ilya compares POEM with LYRICS and cannot know what the composer chose. RATIFIED by Dann 2026-12-14 05:09 UTC.
 	'intake.view.omittedLine':   { en: 'Greyed words are in the poem but not in LYRICS.', fr: 'Les mots grisés figurent dans le poème, mais pas dans le champ PAROLES.' },
@@ -1005,7 +1006,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// reads it. Change one and change the other.
 	'intake.caption':     { en: 'A score or a photograph can go here too, or you can choose a file.', fr: 'Une partition ou une photographie peut aussi aller ici, ou vous pouvez choisir un fichier.' },
 	'intake.captionLink': { en: 'choose a file', fr: 'choisir un fichier' },
-	// INPUT after the first page's Score. DRAFT, NOT RULED (put to Dann 2026-12-29).
+	// INPUT after the first page's Score. RULED by Dann 2026-12-29 18:14 UTC.
 	'intake.score.placeholder': { en: 'Add your score here: a PDF, a photo, or a MusicXML file.', fr: 'Ajoutez ici votre partition\u00a0: un PDF, une photo ou un fichier MusicXML.' },
 	'intake.score.caption': { en: 'Drop it in this box, or choose a file.', fr: 'Déposez-la dans ce cadre, ou choisissez un fichier.' },
 	'intake.score.captionPhone': { en: 'To add it, choose a file.', fr: 'Pour l’ajouter, choisissez un fichier.' },

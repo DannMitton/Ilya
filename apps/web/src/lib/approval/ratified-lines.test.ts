@@ -99,8 +99,8 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 		'intake.view.poem': ['Poem', 'Poème'],
 		'intake.view.lyrics': ['Lyrics', 'Paroles'],
 		'intake.view.poemLine': [
-			'Edits here change the published poem. The sung words come from your score; edit them in LYRICS.',
-			'Les modifications faites ici changent le poème publié. Les paroles chantées viennent de votre partition; modifiez-les dans le champ PAROLES.',
+			'You’re editing the published poem in this box. To change the words you sing, toggle to LYRICS at its top right.',
+			'Vous modifiez le poème publié dans ce cadre. Pour changer les paroles que vous chantez, passez à PAROLES, en haut à droite du cadre.',
 		],
 		'intake.view.lyricsLine': [
 			'The words as sung, as the score sets them. Coloured words differ from the poem: a repeat, a change, or an addition.',
@@ -143,6 +143,22 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 		expect(tOrEnglish('intake.poemReplace.title', 'fr')).toBe('Remplacer le poème?');
 		expect(tIfPresent('no.such.key', 'fr')).toBe('');
 		expect(tOrEnglish('no.such.key', 'fr')).toBe('[MISSING: no.such.key]');
+	});
+});
+
+/* The first page's Score (Dann 2026-12-29 18:14 UTC: "yes to Scores three lines as you propose"). */
+describe('ratified lines of INPUT after the first page’s Score', () => {
+	const LINES: Record<string, [string, string]> = {
+		'intake.score.placeholder': ['Add your score here: a PDF, a photo, or a MusicXML file.', 'Ajoutez ici votre partition\u00a0: un PDF, une photo ou un fichier MusicXML.'],
+		'intake.score.caption': ['Drop it in this box, or choose a file.', 'Déposez-la dans ce cadre, ou choisissez un fichier.'],
+		'intake.score.captionPhone': ['To add it, choose a file.', 'Pour l’ajouter, choisissez un fichier.'],
+	};
+	it('both languages, each with its link inside', () => {
+		for (const [key, [en, fr]] of Object.entries(LINES)) expect([t(key, 'en'), t(key, 'fr')], key).toEqual([en, fr]);
+		for (const lang of ['en', 'fr'] as const) for (const key of ['intake.score.caption', 'intake.score.captionPhone']) expect(t(key, lang)).toContain(t('intake.score.captionLink', lang));
+	});
+	it('the Poem line names LYRICS as the toggle does, so its link is found', () => {
+		for (const lang of ['en', 'fr'] as const) expect(t('intake.view.poemLine', lang)).toContain(t('intake.view.lyrics', lang).toUpperCase());
 	});
 });
 

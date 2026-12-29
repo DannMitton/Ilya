@@ -14,6 +14,9 @@
  * shows, since attribution is never dropped silently). POEM ONLY: under LYRICS `lyricsLine` stands.
  * `library` is null while the card is unanswered (the card says it), where the song's poem is her own, and where the
  * library has no entry for the stored work (the file is not loaded, or a later library dropped it): then `poemLine` stands.
+ *
+ * `poemLine` tells the poem's words from the sung ones, so it shows only where POEM and LYRICS both hold words, and
+ * otherwise Poem has no line (Dann 2026-12-29 18:11 UTC).
  */
 import type { InputView, Landing } from './input-views.svelte';
 import { fill } from '$lib/phrasing';
@@ -21,12 +24,13 @@ import { fill } from '$lib/phrasing';
 /** What the singer has done with a library poem: kept it as it was, or edited it. */
 export type LibraryLine = 'kept' | 'edited' | null;
 
-export function introLine(view: InputView, landed: Landing | null, scoreWords: boolean, poemText: string, library: LibraryLine = null): string {
+export function introLine(view: InputView, landed: Landing | null, scoreWords: boolean, poemText: string, lyricsText: string, library: LibraryLine = null): string | null {
 	if (view === 'poem' && scoreWords && poemText.trim() === '') return 'intake.view.landedLyrics';
 	if (view === 'poem' && library) return library === 'kept' ? 'intake.view.libraryPoem' : 'intake.view.libraryPoemEdited';
 	if (landed === 'both') return 'intake.view.landedBoth';
 	if (landed === 'poem') return 'intake.view.landedPoem';
-	return view === 'poem' ? 'intake.view.poemLine' : 'intake.view.lyricsLine';
+	if (view === 'lyrics') return 'intake.view.lyricsLine';
+	return poemText.trim() && lyricsText.trim() ? 'intake.view.poemLine' : null;
 }
 
 /** Which of the two library lines the stored source asks for, once the library has the entry; null otherwise. */
