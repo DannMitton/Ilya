@@ -1,7 +1,8 @@
 <!--
 	THE TEST FRY, drawn as a vowel's take is (Dann 2026-12-29 ratified the circle; this carries it back to the step before the first vowel). Only the stages the test has: silence while
 	Ilya listens to the room, a breath, and the fry. What passes and what fails is `test-fry.svelte.ts`'s. The disc carries the opening's microphone: there is no vowel yet.
-	The fry here doesn't pulse, because the test says what it heard only at its end.
+	The fry here doesn't pulse, because the test says what it heard only at its end: an accepted fry draws the tick of a captured vowel in the disc, with one word, and only then does
+	what comes next take the screen (Dann 2026-12-30: "Whats missing is some confirmation").
 -->
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
@@ -9,6 +10,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import { ilyaItalic } from '$lib/italics';
 	import { READINESS_CAPTURE_MS, READINESS_PREP_MS } from '../engine/readiness';
+	import { playExample } from '../opening/example-sound';
 	import MicSign from '../opening/MicSign.svelte';
 	import type { createTestFry } from '../test-fry.svelte';
 	import CircleFace, { AT_REST, type Frame } from './CircleFace.svelte';
@@ -30,10 +32,37 @@
 	const TOTAL = ROUND.reduce((n, [, s]) => n + s, 0);
 	const T = (key: string) => t(key, language);
 	const done = $derived(fry.step === 'done');
+	/** An accepted fry's confirmation: long enough to see the tick and its word, and longer where a line of advice stands under them. */
+	const CONFIRM_MS = 2200;
+	const CONFIRM_EDGE_MS = 5000;
+	let told = $state(false);
+	$effect(() => {
+		told = false;
+		if (!done || !seven) return;
+		const timer = setTimeout(() => (told = true), fry.marginal ? CONFIRM_EDGE_MS : CONFIRM_MS);
+		return () => clearTimeout(timer);
+	});
+	/** The confirmation is on the screen. Where no "Seven vowels" follows, it stays until the singer continues. */
+	const heard = $derived(done && !told);
 	const word = $derived(
-		fry.step === 'quiet' ? say('silence', language) : fry.step === 'breathe' ? say('breathe', language) : fry.step === 'fry' ? say('fry', language) : done && seven ? T('opening.seven') : fry.step === 'refused' ? say('noFry', language) : ''
+		heard ? say('success', language) : fry.step === 'quiet' ? say('silence', language) : fry.step === 'breathe' ? say('breathe', language) : fry.step === 'fry' ? say('fry', language) : done ? T('opening.seven') : fry.step === 'refused' ? say('notYet', language) : ''
 	);
-	const line = $derived(done ? T(seven ? 'opening.sevenHow' : 'calib.readiness.complete') : fry.step === 'refused' ? T('calib.readiness.noFry') : fry.step === 'no-mic' ? T('calib.readiness.noMic') : '');
+	const line = $derived(heard ? (fry.marginal ? T('calib.readiness.marginal') : '') : done ? T('opening.sevenHow') : fry.step === 'refused' ? say('notYetHow', language) : fry.step === 'no-mic' ? T('calib.readiness.noMic') : '');
+
+	/** The example stops before the test listens again, and when the singer leaves: its own fry must not reach the microphone. */
+	let stopExample: (() => void) | null = null;
+	const quieten = () => {
+		stopExample?.();
+		stopExample = null;
+	};
+	const hear = () => {
+		quieten();
+		stopExample = playExample(() => {}, quieten);
+	};
+	const again = () => {
+		quieten();
+		fry.start();
+	};
 
 	/** Where the circle wants to be. */
 	const goal = $derived.by(() => {
@@ -56,29 +85,38 @@
 			raf = requestAnimationFrame(frame);
 		};
 		raf = requestAnimationFrame(frame);
-		return () => cancelAnimationFrame(raf);
+		return () => {
+			cancelAnimationFrame(raf);
+			quieten();
+		};
 	});
 </script>
 
 {#snippet face()}
 	<CircleFace {f} hue={(p) => hueAlong(p, ROUND)}>
-		{#snippet sign(where)}<g class={where}><MicSign /></g>{/snippet}
+		{#snippet sign(where)}
+			<g class="{where} mic" class:gone={done}><MicSign /></g>
+			{#if done}<path class="{where} tick" d="M65 102.5 89 126.5 137 72.5" />{/if}
+		{/snippet}
 	</CircleFace>
 {/snippet}
 
-<div class="test" data-test-fry={fry.step}>
+<div class="test" data-test-fry={fry.step} data-heard={heard || undefined}>
 	{#if fry.running}
 		<div class="circle grows" role="img" aria-label={T('calib.readiness.captureAria')}>{@render face()}</div>
+	{:else if heard}
+		<div class="circle">{@render face()}</div>
 	{:else if !done}
-		<button type="button" class="circle" aria-label={T('calib.roster.tryAgain')} onclick={fry.start}>{@render face()}</button>
+		<button type="button" class="circle" aria-label={T('calib.roster.tryAgain')} onclick={again}>{@render face()}</button>
 	{/if}
 	<div class="words">
 		<h2 id="wizard-title" class:sr-only={!word}>{word || T('calib.readiness.title')}</h2>
 		{#if line}<p><Italics text={ilyaItalic(line)} /></p>{/if}
-		{#if done && fry.marginal}<p class="quiet">{T('calib.readiness.marginal')}</p>{/if}
-		{#if !fry.running}
+		{#if told && fry.marginal}<p class="quiet"><Italics text={ilyaItalic(T('calib.readiness.marginal'))} /></p>{/if}
+		{#if !fry.running && !(heard && seven)}
 			<div class="next">
-				{#if !done}<button type="button" class="again" onclick={fry.start}>{T('calib.roster.tryAgain')}</button>{/if}
+				{#if fry.step === 'refused'}<button type="button" class="hear" onclick={hear}>{say('hear', language)}</button>{/if}
+				{#if !done}<button type="button" class="again" onclick={again}>{T('calib.roster.tryAgain')}</button>{/if}
 				{@render onward()}
 			</div>
 		{/if}
@@ -123,6 +161,31 @@
 	.in {
 		color: var(--ink-on-jewel);
 	}
+	.mic {
+		transition: opacity 0.2s;
+	}
+	.gone {
+		opacity: 0;
+	}
+	/* The tick of a captured vowel (`CircleStage.svelte`), at the disc's size. */
+	.tick {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 11;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-dasharray: 110;
+		animation: draws 0.45s ease-out 0.25s backwards;
+	}
+	@keyframes draws {
+		from {
+			stroke-dashoffset: 110;
+			opacity: 0;
+		}
+		1% {
+			opacity: 1;
+		}
+	}
 	.words {
 		width: 100%;
 		min-height: 7.5rem;
@@ -143,10 +206,6 @@
 		line-height: 1.4;
 		text-wrap: balance;
 	}
-	/* No fry yet: a line to read and two ways on, so the word and the circle give them room. */
-	[data-test-fry='refused'] h2 {
-		font-size: 2rem; /* type: a sentence beside its two buttons, where a stage has one word */
-	}
 	.quiet {
 		font-size: var(--text-3);
 		color: var(--ink-secondary);
@@ -156,11 +215,14 @@
 		flex-flow: row wrap;
 		align-items: center;
 		justify-content: center;
-		gap: var(--space-12) var(--space-16);
+		gap: var(--space-8) var(--space-16);
 		margin-top: var(--space-20);
 	}
+	[data-test-fry='done'] .next {
+		flex-direction: column;
+	}
 	/* The voice type, where it is asked here, has its own row. */
-	.next > :global(:not(button)) {
+	[data-test-fry='refused'] .next > :global(:not(button)) {
 		flex-basis: 100%;
 	}
 	.again {
@@ -173,6 +235,21 @@
 		font: inherit;
 		font-size: var(--text-3);
 		font-weight: 600;
+		cursor: pointer;
+	}
+	/* As a vowel's own "Hear an example" (`CircleStage.svelte`). */
+	.hear {
+		flex-basis: 100%;
+		min-height: 44px;
+		padding: 0 var(--space-20);
+		border: 0;
+		background: none;
+		color: var(--rose-ink);
+		font: inherit;
+		font-size: var(--text-4);
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 4px;
 		cursor: pointer;
 	}
 	button:focus-visible {
@@ -194,6 +271,14 @@
 			margin-top: var(--space-12);
 		}
 	}
+	@media (max-width: 359px) {
+		[data-test-fry='refused'] .circle {
+			width: 18vh;
+		}
+		[data-test-fry='refused'] .next {
+			margin-top: var(--space-4);
+		}
+	}
 	/* A phone on its side: the word stands beside the circle, in view for the whole test. */
 	@media (max-height: 500px) and (min-width: 560px) {
 		.test {
@@ -213,10 +298,18 @@
 			flex: 0 1 16.375rem;
 		}
 		[data-test-fry='refused'] .words {
-			flex-basis: 24rem;
+			flex-basis: 30rem;
+		}
+		.hear {
+			flex-basis: auto;
+			padding: 0;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
+		.mic {
+			transition: none;
+		}
+		.tick,
 		.grows {
 			animation: none;
 		}
