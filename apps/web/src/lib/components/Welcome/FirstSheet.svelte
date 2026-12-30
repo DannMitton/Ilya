@@ -17,6 +17,9 @@
 	}
 	let { language, onclose, ongo }: Props = $props();
 
+	/** n = 5, Ilya's squircle (`voice/opening/outline.ts`): 2 to the power 2.32. */
+	const SQUIRCLE = 'superellipse(2.32)';
+
 	let sheet: HTMLElement | undefined = $state();
 	$effect(() => {
 		const shell = document.querySelector('.app-shell');
@@ -56,7 +59,7 @@
 <svelte:window onkeydowncapture={onkeydown} />
 
 {#snippet way(place: FirstPlace)}
-	<button type="button" class="way {place}" onclick={() => go(place)}>
+	<button type="button" class="way {place}" style:corner-shape={SQUIRCLE} onclick={() => go(place)}>
 		<span class="name">{t(`first.${place}`, language)}<svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><polyline points="3,1.5 7,5 3,8.5" /></svg></span>
 		<span class="line">{#each t(`first.${place}.line`, language).split(/[[\]]/) as part, i (i)}{#if i % 2}<span class="whole">{part}</span>{:else}{part}{/if}{/each}</span>
 	</button>
@@ -65,7 +68,7 @@
 <div class="overlay" use:portal>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Escape and Close do the same for a keyboard) -->
 	<div class="scrim" onclick={(e) => e.target === e.currentTarget && shut(e)}>
-		<div bind:this={sheet} class="sheet" role="dialog" aria-modal="true" aria-label={t('a11y.home', language)} tabindex="-1">
+		<div bind:this={sheet} class="sheet" style:corner-shape={SQUIRCLE} role="dialog" aria-modal="true" aria-label={t('a11y.home', language)} tabindex="-1">
 			<div class="ways">
 				{@render way('text')}
 				{@render way('score')}
@@ -101,10 +104,9 @@
 		border-radius: 36px; /* shape: the first page's own squircle (Dann 2026-12-30); a plain curve of about the same depth where a browser has no squircle */
 		color: var(--ink-primary);
 	}
-	/* n = 5, Ilya's squircle (`voice/opening/outline.ts`): 2 to the power 2.32. */
+	/* The curve itself stands on the elements (`SQUIRCLE`), because the type check calls `corner-shape` unknown in a stylesheet. */
 	@supports (corner-shape: superellipse(2.32)) {
 		.sheet {
-			corner-shape: superellipse(2.32);
 			border-radius: 96px; /* shape: see above */
 		}
 		@media (max-width: 1000px) {
@@ -116,7 +118,6 @@
 	/* So a column's focus ring can take the sheet's curve, and the corners never cut it. */
 	.ways,
 	.way:focus-visible {
-		corner-shape: inherit;
 		border-radius: inherit;
 	}
 	.sheet:focus {
