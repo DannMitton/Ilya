@@ -416,7 +416,7 @@
 {#snippet panels()}
 	{#if stuckKind}
 		<div class="stuck" role="group">
-			<p>{stuckKind === 'core' ? tv('capture.stuck.core', language) : tv(`capture.stuck.${stuckKind}`, language, { v: bracket(stuck!) })}</p>
+			<p><Italics text={ilyaItalic(tv(`capture.stuck.${stuckKind}`, language, { v: bracket(stuck!) }))} /></p>
 			{#if stuckKind === 'core'}
 				<button type="button" onclick={skipStuck}>{tv('capture.stuck.skip', language)}</button>
 			{:else}
