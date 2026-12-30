@@ -25,7 +25,7 @@
  * (« Annotation », N.132).
  *
  * `insights` is Studio's third document, N.127, numbered by Dann 2026-09-11
- * and shown to the singer as "Insights" (« Aperçus », ruled 2026-09-12). It
+ * and shown to the singer as "Insights" (« Remarques », ruled 2026-12-30). It
  * is a fifth wire id and a new one, so nothing stored before it changes
  * meaning.
  */

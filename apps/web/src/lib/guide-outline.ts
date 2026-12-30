@@ -24,7 +24,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 		{ id: 'guide-qs-profile', en: 'Build your resonance profile', fr: 'Construire votre profil de résonances' },
 		{ id: 'guide-qs-reading', en: 'Correct Ilya’s reading', fr: 'Corriger la lecture' },
 		{ id: 'guide-qs-melody', en: 'Read MELODY', fr: 'Lire CHANT' },
-		{ id: 'guide-qs-insights', en: 'Read INSIGHTS', fr: 'Lire APERÇUS' },
+		{ id: 'guide-qs-insights', en: 'Read INSIGHTS', fr: 'Lire REMARQUES' },
 	] },
 	{ id: 'guide-howdo', en: 'How do I…', fr: 'Comment…', children: [
 		{ id: 'guide-do-around', en: 'Find your way around', fr: 'S’y retrouver', children: [
@@ -74,11 +74,11 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 			{ id: 'guide-do-profiles', en: 'Keep a profile for each voice', fr: 'Garder un profil pour chaque voix' },
 			{ id: 'guide-do-range', en: 'Describe your range, comfortable working zone, and passaggi', fr: 'Décrire votre étendue, votre zone de travail confortable et vos passaggi' },
 			{ id: 'guide-do-voice-questions', en: 'Answer the voice questions', fr: 'Répondre aux questions sur votre voix' },
-			{ id: 'guide-do-insights-shares', en: 'Choose what INSIGHTS shares', fr: 'Choisir ce que disent les APERÇUS' },
+			{ id: 'guide-do-insights-shares', en: 'Choose what INSIGHTS shares', fr: 'Choisir ce que disent les REMARQUES' },
 			{ id: 'guide-do-recording', en: 'Know what happens to your recording', fr: 'Savoir ce que devient votre captation' },
 		] },
 		{ id: 'guide-do-suits', en: 'Decide whether a song suits a voice', fr: 'Juger si une pièce convient à une voix', children: [
-			{ id: 'guide-do-read-insights', en: 'Read INSIGHTS', fr: 'Lire APERÇUS' },
+			{ id: 'guide-do-read-insights', en: 'Read INSIGHTS', fr: 'Lire REMARQUES' },
 			{ id: 'guide-do-consideration', en: 'Read the For your consideration list', fr: 'Lire la liste À considérer' },
 			{ id: 'guide-do-try-another-key', en: 'Transpose a song into another key', fr: 'Transposer une pièce dans une autre tonalité' },
 			{ id: 'guide-do-spell-key', en: 'Spell a key the other way', fr: 'Noter une tonalité autrement' },

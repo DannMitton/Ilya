@@ -20,7 +20,7 @@ describe('GUIDE, the How Ilya works schematic', () => {
 	});
 	it('shows each language its own screen names', () => {
 		expect(svg('en')).toMatch(/>INSIGHTS<.*>MELODY<|>MELODY<.*>INSIGHTS</s);
-		expect(svg('fr')).toContain('>APERÇUS<');
+		expect(svg('fr')).toContain('>REMARQUES<');
 		expect(svg('fr')).toContain('>CHANT<');
 		expect(svg('fr')).toContain('>ROC<');
 	});

@@ -115,9 +115,9 @@ test.describe('the two VOICE stations', () => {
 		await expect(header(page, SHARES)).toHaveAttribute('aria-expanded', 'false');
 	});
 
-	test('the French names: « Décrire votre voix » and « Ce que disent les APERÇUS, et comment »', async ({ page }) => {
+	test('the French names: « Décrire votre voix » and « Ce que disent les REMARQUES, et comment »', async ({ page }) => {
 		await open(page, {}, 'fr');
 		await expect(page.getByRole('button', { name: 'Décrire votre voix' })).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Ce que disent les APERÇUS, et comment' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Ce que disent les REMARQUES, et comment' })).toBeVisible();
 	});
 });

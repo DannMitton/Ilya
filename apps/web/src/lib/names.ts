@@ -146,7 +146,7 @@ export const CONCEPTS: readonly Concept[] = [
 	{
 		id: 'insights',
 		nameKey: 'tab.insights',
-		gender: 'm.pl',
+		gender: 'f.pl',
 		identifiers: [{ today: 'insights', after: 'insights' }],
 		folder: { today: 'apps/web/src/lib/insights/', after: 'apps/web/src/lib/insights/' },
 		persisted: [
@@ -159,6 +159,8 @@ export const CONCEPTS: readonly Concept[] = [
 				language: 'en',
 				why: 'The codename-era screen name; lowercase "fit" (compatibility, `insights.verdict.fit`, "a good fit for you") passes the case-sensitive pattern. NOT ESTABLISHED: a sentence-initial verb "Fit" would trip it and would then need a phrase pattern.',
 			},
+			{ pattern: '\\bAPERÇUS\\b', kind: 'bare', language: 'fr', why: 'The French name until Dann ruled « Remarques » on 2026-12-30.' },
+			{ pattern: '\\bAperçus\\b', kind: 'bare', language: 'fr', why: 'The same name in ordinary case. « Aperçu », singular, passes: it is the Mac app in `upload.err.imageHeic`.' },
 		],
 		retiredIdentifiers: [],
 	},
