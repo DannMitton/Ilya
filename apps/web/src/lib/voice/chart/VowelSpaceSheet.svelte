@@ -16,6 +16,7 @@
 	import { onMount, type Snippet } from 'svelte';
 	import { t, tv, type Language } from '$lib/i18n';
 	import Italics from '$lib/components/Italics.svelte';
+	import { ilyaItalic } from '$lib/italics';
 	import type { CalibratedFormant, Vowel } from '../engine/types';
 	import { spokenName } from '../vowel-names';
 	import FrSym from '../FrSym.svelte';
@@ -196,7 +197,7 @@
 					<ellipse cx="14" cy="8" rx="7" ry="5" style="fill: {zoneColour('e')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
 					<ellipse cx="17" cy="8" rx="6" ry="4.5" style="fill: {zoneColour('ɨ')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
 				</svg>
-				<span>{tv('sheet.legend.zones', language)}</span>
+				<span><Italics text={ilyaItalic(tv('sheet.legend.zones', language))} /></span>
 			</li>
 		{:else}
 			<!-- No ovals are drawn, so the legend says what the chart shows and how to bring the ovals in. No swatch: there is nothing to match it to. -->
