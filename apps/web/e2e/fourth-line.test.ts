@@ -6,7 +6,7 @@ const POEM = ['Как над горячею золой', 'Дымится сви�
 const row = (page: Page, line: number) => page.locator('.paper-page:visible .verse-row').nth(line).locator('.translation-row');
 const type = (page: Page, lines: string[]) => page.locator('textarea.text-input').fill(lines.join('\n'));
 
-for (const [language, words] of [['en', 'As a scroll smokes and burns away over hot ashes,'], ['fr', 'cendre']] as const) {
+for (const [language, words] of [['en', 'As a scroll smokes and burns away over hot ashes)'], ['fr', 'cendre']] as const) {
 	test(`${language}: a library poem's sentences stand under their last lines, and a changed line shows none`, async ({ page }) => {
 		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
 		await page.goto('/');
@@ -39,4 +39,16 @@ test('the translations show at rest, and the switch hides them and is remembered
 	await waitForDictionary(page);
 	await expect(page.locator('.paper-page:visible .verse-row')).toHaveCount(POEM.length);
 	await expect(row(page, 1)).toBeHidden();
+});
+
+test('no translation closes on a comma, a semicolon, or a colon: ";)" and ":)" would read as faces', async ({ page }) => {
+	for (const language of ['en', 'fr']) {
+		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
+		await page.goto('/');
+		await waitForDictionary(page);
+		await type(page, ['Свеж и душист твой роскошный венок,', 'Всех в нём цветов благовония слышны,', 'Кудри твои так обильны и пышны,', 'Свеж и душист твой роскошный венок.', 'Свеж и душист твой роскошный венок,', 'Ясного взора губительна сила,', 'Нет, я не верю, чтоб ты не любила:', 'Свеж и душист твой роскошный венок.']);
+		await expect(row(page, 5)).toContainText(language === 'en' ? 'is deadly)' : 'est funeste)', { timeout: 20_000 });
+		await expect(row(page, 6)).toContainText(language === 'en' ? 'do not love)' : 'n’aimes pas)');
+		for (const text of await page.locator('.paper-page:visible .translation-row').allTextContents()) expect(text).not.toMatch(/[\s,;:]\)$/);
+	}
 });

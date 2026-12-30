@@ -15,9 +15,11 @@
 	}
 
 	let { text, language, shown = true }: Props = $props();
+	/** A comma, semicolon, or colon that leads on to the next line has nothing to lead to inside the parentheses, and ";)" and ":)" read as faces. */
+	const said = $derived(text?.replace(/\s*[,;:]$/, ''));
 </script>
 
-{#if text}<p class="translation-row" class:off={!shown} lang={language}>({text})</p>{/if}
+{#if said}<p class="translation-row" class:off={!shown} lang={language}>({said})</p>{/if}
 
 <style>
 	/* One step of the stack's rhythm, in the Russian's typeface, upright where the meanings are italic. A long one runs on flush left.
