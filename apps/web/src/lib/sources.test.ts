@@ -17,6 +17,7 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8'
 const CITING = [
 	'./components/Reading/LearnContent.svelte',
 	'./components/Reading/GuideContent.svelte',
+	'./components/Reading/FryCues.svelte',
 	'./i18n.ts',
 	'../../../../data/blurb-composer.json'
 ];
@@ -54,8 +55,10 @@ function citedPairs(): Set<string> {
 
 /** Every surname a work's short citation names: "Titze, Maxfield, and Walker" registers all three, so "Walker 2017" and "Maxfield 2017" are known. */
 const registered = new Set(
-	Object.values(WORKS).flatMap((w) => w.author.split(/,\s*(?:and\s+)?|\s+and\s+/).filter(Boolean).map((a) => `${a.split(' ')[0]} ${w.year}`)),
+	Object.values(WORKS).flatMap((w) => w.author.split(/,\s*(?:and\s+)?|\s+and\s+/).filter(Boolean).flatMap((a) => a.split(' ')).map((a) => `${a} ${w.year}`)),
 );
+/** Owed, though a work by the same surname and year is registered: they are two works. */
+const NAMESAKES = ['Titze 2012'];
 
 describe('the registry of works', () => {
 	it('knows every work the app cites by author and year, or names it as owed', () => {
@@ -72,12 +75,12 @@ describe('the registry of works', () => {
 
 	it('finds the citations it is meant to find', () => {
 		const pairs = citedPairs();
-		for (const p of ['Grayson 2012', 'Mitton 2020', 'Richter 2002', 'Montgomery 2021', 'Challis 2006', 'Lindblom 1983'])
+		for (const p of ['Grayson 2012', 'Mitton 2020', 'Richter 2002', 'Montgomery 2021', 'Challis 2006', 'Lindblom 1983', 'Riggs 1992', 'Abbott 2012', 'Chapman 2012', 'McKinney 1994'])
 			expect(pairs).toContain(p);
 	});
 
 	it('owes nothing it already holds', () => {
-		for (const p of Object.keys(OWED)) expect(registered.has(p)).toBe(false);
+		for (const p of Object.keys(OWED)) expect(registered.has(p), p).toBe(NAMESAKES.includes(p));
 	});
 
 	it('cites only registered works from Insights', () => {

@@ -21,7 +21,7 @@ function templateVoice(L, opts = {}) {
 async function ctxFor(b, L, dev, voice /* object | null */) {
   const ctx = await b.newContext({ ...dev, permissions: ['microphone'] });
   const store = voice ? JSON.stringify({ version: 2, activeId: voice.id, voices: [voice] }) : '';
-  await ctx.addInitScript(([l, s]) => { if (sessionStorage.getItem('_i')) return; sessionStorage.setItem('_i', '1'); localStorage.setItem('ilya:welcomeSeen', '1'); localStorage.setItem('ilya:language', l); if (s) localStorage.setItem('shane.profiles.v2', s); }, [L, store]);
+  await ctx.addInitScript(([l, s]) => { if (sessionStorage.getItem('_i')) return; sessionStorage.setItem('_i', '1'); localStorage.setItem('ilya:welcomeSeen', '1'); localStorage.setItem('ilya:firstPageSeen', '1'); localStorage.setItem('ilya:language', l); if (s) localStorage.setItem('shane.profiles.v2', s); }, [L, store]);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('PAGEERR', e.message));
   await page.goto('http://localhost:5173/?capture=stub');

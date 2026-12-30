@@ -39,6 +39,19 @@ describe('withTranslations', () => {
 		expect(read('ДУЮТ ве\u0301тры\nВетры буйные!\nХодят тучи\nТучи темные\nНе видать в них\nСвета белого')).toEqual(['+', en[0][2], en[1][2], en[2][2], '+', en[3][2]]);
 	});
 
+	it('matches old print, whose endings and prefixes are spelt another way', () => {
+		for (const [old, modern] of [
+			['Я вижу печальныя очи,', 'Я вижу печальные очи,'],
+			['Въ часы одинокія ночи', 'В часы одинокие ночи'],
+			['Съ тёмнаго неба, съ синяго моря', 'С тёмного неба, с синего моря'],
+			['Онѣ любятъ ея голосъ', 'Они любят её голос'],
+			['Но жаль разстаться, безсонная', 'Но жаль расстаться, бессонная'],
+			['дальнія-синія горы', 'дальние-синие горы'],
+		])
+			expect(lineLetters(old), old).toBe(lineLetters(modern));
+		expect(lineLetters('моя')).not.toBe(lineLetters('мое'));
+	});
+
 	it('joins translations where a line holds more than one, and follows lines broken elsewhere', () => {
 		expect(read('Дуют ветры, Ветры буйные;\nХодят тучи, Тучи тёмные.\nНе видать\nв них Света\nбелого;', 'k')).toEqual([en[0][2], `${en[1][2]} ${en[2][2]}`, '+', '+', en[3][2]]);
 	});

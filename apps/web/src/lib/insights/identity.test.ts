@@ -14,11 +14,11 @@ const base = { voiceName: 'Dann', voiceUpdatedAt: '2026-09-12T10:00:00.000Z', me
 
 describe('voice type slice A: the identity line', () => {
 	it.each([
-		['Other', { voiceType: 'bass', voiceTypeSpecific: OTHER, voiceTypeOther: 'Russian Bass' }, 'INSIGHTS for Dann · Russian Bass · calibrated 2026-09-12', 'APERÇUS pour Dann · Russian Bass · voyelles captées le 2026-09-12'],
-		['Tier 2', { voiceType: 'bass', voiceTypeSpecific: 'basso-cantante' }, 'INSIGHTS for Dann · basso cantante · calibrated 2026-09-12', 'APERÇUS pour Dann · basse chantante · voyelles captées le 2026-09-12'],
-		['Tier 1', { voiceType: 'bass-baritone' }, 'INSIGHTS for Dann · bass-baritone · calibrated 2026-09-12', 'APERÇUS pour Dann · baryton-basse · voyelles captées le 2026-09-12'],
-		['Not sure', { voiceType: 'not-sure' }, 'INSIGHTS for Dann · calibrated 2026-09-12', 'APERÇUS pour Dann · voyelles captées le 2026-09-12'],
-		['nothing', undefined, 'INSIGHTS for Dann · calibrated 2026-09-12', 'APERÇUS pour Dann · voyelles captées le 2026-09-12']
+		['Other', { voiceType: 'bass', voiceTypeSpecific: OTHER, voiceTypeOther: 'Russian Bass' }, 'INSIGHTS for Dann · Russian Bass · calibrated 2026-09-12', 'REMARQUES pour Dann · Russian Bass · voyelles captées le 2026-09-12'],
+		['Tier 2', { voiceType: 'bass', voiceTypeSpecific: 'basso-cantante' }, 'INSIGHTS for Dann · basso cantante · calibrated 2026-09-12', 'REMARQUES pour Dann · basse chantante · voyelles captées le 2026-09-12'],
+		['Tier 1', { voiceType: 'bass-baritone' }, 'INSIGHTS for Dann · bass-baritone · calibrated 2026-09-12', 'REMARQUES pour Dann · baryton-basse · voyelles captées le 2026-09-12'],
+		['Not sure', { voiceType: 'not-sure' }, 'INSIGHTS for Dann · calibrated 2026-09-12', 'REMARQUES pour Dann · voyelles captées le 2026-09-12'],
+		['nothing', undefined, 'INSIGHTS for Dann · calibrated 2026-09-12', 'REMARQUES pour Dann · voyelles captées le 2026-09-12']
 	])('%s', (_, voiceType, en, fr) => {
 		expect(composeIdentityLine({ ...base, voiceType, language: 'en' })).toBe(en);
 		expect(composeIdentityLine({ ...base, voiceType, language: 'fr' })).toBe(fr);
@@ -27,15 +27,15 @@ describe('voice type slice A: the identity line', () => {
 	it('carries the type on the uncalibrated line too, and drops it the same way', () => {
 		const un = { voiceName: 'Dann', measured: false };
 		expect(composeIdentityLine({ ...un, voiceType: { voiceType: 'tenor' }, language: 'en' })).toBe('INSIGHTS for Dann · tenor · not calibrated');
-		expect(composeIdentityLine({ ...un, voiceType: { voiceType: 'tenor' }, language: 'fr' })).toBe('APERÇUS pour Dann · ténor · aucune voyelle captée');
+		expect(composeIdentityLine({ ...un, voiceType: { voiceType: 'tenor' }, language: 'fr' })).toBe('REMARQUES pour Dann · ténor · aucune voyelle captée');
 		expect(composeIdentityLine({ ...un, language: 'en' })).toBe('INSIGHTS for Dann · not calibrated');
-		expect(composeIdentityLine({ ...un, language: 'fr' })).toBe('APERÇUS pour Dann · aucune voyelle captée');
+		expect(composeIdentityLine({ ...un, language: 'fr' })).toBe('REMARQUES pour Dann · aucune voyelle captée');
 	});
 
 	it('prints Other under Not sure after the name, as any label does (desk default, 2026-09-30 10:46)', () => {
 		const voiceType = { voiceType: 'not-sure', voiceTypeSpecific: OTHER, voiceTypeOther: 'Russian Bass' };
 		expect(composeIdentityLine({ ...base, voiceType, language: 'en' })).toBe('INSIGHTS for Dann · Russian Bass · calibrated 2026-09-12');
-		expect(composeIdentityLine({ ...base, voiceType, language: 'fr' })).toBe('APERÇUS pour Dann · Russian Bass · voyelles captées le 2026-09-12');
+		expect(composeIdentityLine({ ...base, voiceType, language: 'fr' })).toBe('REMARQUES pour Dann · Russian Bass · voyelles captées le 2026-09-12');
 		const empty = { voiceType: 'not-sure', voiceTypeSpecific: OTHER };
 		expect(composeIdentityLine({ ...base, voiceType: empty, language: 'en' })).toBe('INSIGHTS for Dann · calibrated 2026-09-12');
 	});
@@ -56,7 +56,7 @@ describe('row 166: the identity head of a placeholder voice', () => {
 		expect(adapted.completeness.formants).toBe(true);
 		const input = { voiceName: 'Dann', voiceUpdatedAt: '2026-09-12T10:00:00.000Z', voiceType: { voiceType: 'baritone' }, measured: restsOnSamples(adapted) };
 		expect(composeIdentityLine({ ...input, language: 'en' })).toBe('INSIGHTS for Dann · baritone · not calibrated');
-		expect(composeIdentityLine({ ...input, language: 'fr' })).toBe('APERÇUS pour Dann · baryton · aucune voyelle captée');
+		expect(composeIdentityLine({ ...input, language: 'fr' })).toBe('REMARQUES pour Dann · baryton · aucune voyelle captée');
 	});
 
 	it('a voice with all seven core vowels is calibrated, and a voice with fewer or nothing is not (lane 162)', () => {
@@ -111,7 +111,7 @@ describe('row 166: the identity head of a placeholder voice', () => {
 		];
 		for (const [id, en, fr] of labels) {
 			expect(genericLede(true, { voiceType: id }, 'en')).toBe(`INSIGHTS is using research-based values for a ${en} voice, not your own samples. Sample the seven core vowels in vocal fry, in VOICE, to make these findings yours.`);
-			expect(genericLede(true, { voiceType: id }, 'fr')).toBe(`Les APERÇUS utilisent des valeurs fondées sur la recherche pour le type de voix ${fr}, et non vos propres échantillons. Échantillonnez les sept voyelles de base en friture vocale, dans VOIX, pour que ces constats deviennent les vôtres.`);
+			expect(genericLede(true, { voiceType: id }, 'fr')).toBe(`Les REMARQUES utilisent des valeurs fondées sur la recherche pour le type de voix ${fr}, et non vos propres échantillons. Échantillonnez les sept voyelles de base en friture vocale, dans VOIX, pour que ces constats deviennent les vôtres.`);
 		}
 		expect(genericLede(false, { voiceType: 'baritone' }, 'en')).toBeNull();
 	});
@@ -125,7 +125,7 @@ describe('row 166: the identity head of a placeholder voice', () => {
 		];
 		for (const [id, en, fr] of rows) {
 			expect(genericLede(true, { voiceType: id }, 'en')).toBe(`INSIGHTS is using research-based values for a ${en} voice, not your own samples. Sample the seven core vowels in vocal fry, in VOICE, to make these findings yours.`);
-			expect(genericLede(true, { voiceType: id }, 'fr')).toBe(`Les APERÇUS utilisent des valeurs fondées sur la recherche pour le type de voix ${fr}, et non vos propres échantillons. Échantillonnez les sept voyelles de base en friture vocale, dans VOIX, pour que ces constats deviennent les vôtres.`);
+			expect(genericLede(true, { voiceType: id }, 'fr')).toBe(`Les REMARQUES utilisent des valeurs fondées sur la recherche pour le type de voix ${fr}, et non vos propres échantillons. Échantillonnez les sept voyelles de base en friture vocale, dans VOIX, pour que ces constats deviennent les vôtres.`);
 			// A Tier 2 label or Other's text does not reach the fill.
 			for (const own of [{ voiceTypeSpecific: OTHER, voiceTypeOther: 'My Own Name' }, { voiceTypeSpecific: id === 'countertenor' ? 'haute-contre' : id }]) {
 				expect(genericLede(true, { voiceType: id, ...own }, 'en'), id).toBe(`INSIGHTS is using research-based values for a ${en} voice, not your own samples. Sample the seven core vowels in vocal fry, in VOICE, to make these findings yours.`);

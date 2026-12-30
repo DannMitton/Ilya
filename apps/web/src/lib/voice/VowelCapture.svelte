@@ -1,7 +1,7 @@
 <!--
 	THE CAPTURE SCREEN (the order is Dann's, 2026-11-16 00:32). One vowel at a time, in this order: the head and its
 	count; the vowel's row (the symbol in a circle, its spoken name, the drawing's credit and the two resonances, and the side view); the take line;
-	the cue, alone; the first-time explanation until a take has begun; the ten buttons in Grayson's order; Start and the second button (and, at ten
+	the cue, alone; the first-time explanation at rest until a vowel is recorded; the ten buttons in Grayson's order; Start and the second button (and, at ten
 	recorded, See your vowel space); the vowel space chart; then the hint, the sentence on the dots, the folded readings, the toggle that hides the chart
 	and the numbers during a take, and the quiet way back to the summary. A tap on a vowel focuses it; Start records it.
 
@@ -16,15 +16,19 @@
 -->
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import Italics from '$lib/components/Italics.svelte';
 	import { t, tv, type Language } from '$lib/i18n';
+	import { ilyaItalic } from '$lib/italics';
 	import type { CaptureSession } from './engine/session';
 	import type { CalibratedFormant, Vowel } from './engine/types';
 	import { VOWELS } from './engine/types';
 	import { CORE_VOWELS, coreCount, isPersonal, isSung } from './engine/sung';
 	import { createCaptureRitual, GLIDE_MS, type RitualCue } from './capture-ritual.svelte';
 	import TakeLine from './TakeLine.svelte';
-	import { takeDots, TAKE_PART_IDS, TAKE_WEIGHTS } from './take-line';
+	import { takeDots, takePartIds, takePartKey, TAKE_WEIGHTS, type FryCount } from './take-line';
+	import { combineFrys } from './engine/combine';
 	import type { Visit } from './visit';
+	import CircleStage, { CIRCLE_PACE, circleOn, type Arrival, type CircleMode } from './circle/CircleStage.svelte'; import { createFryCues, type FryCues } from './circle/fry-cues.svelte';
 	import MicBefore from './MicBefore.svelte';
 	import { primeAtTap, type MicPermission } from './mic-permission';
 	import { resetScrollAncestors } from './scroll-top';
@@ -34,14 +38,14 @@
 	import VowelChart from './chart/VowelChart.svelte';
 	import { buildChartModel } from './chart/model';
 	import { readingListRows } from './chart/readings';
-	import { nextVowel } from './tour';
+	import { nextVowel, vowelAfter } from './tour';
 	import { zoomTarget, type View } from './chart/geometry';
 	import { createViewMotion } from './chart/view-motion';
 	import { creditLine } from './chart/drawings';
 	import SagittalDrawing from './chart/SagittalDrawing.svelte';
 	import { failedTake, readingTake, type TakeRecord, type TakeVisibility } from './takes';
 	import {
-		GLYPH_NUDGE, bracket, buttonLabel, buttonStates, cueText, firstTimeExplanation, hintText, hintsFor, mainButton, staysAfterTake, stopLabel, tapEffect, clearTapEffect, cueShown
+		GLYPH_NUDGE, askAgain, bracket, buttonLabel, buttonStates, cueText, firstTimeExplanation, hintText, hintsFor, mainButton, staysAfterTake, stopLabel, tapEffect, clearTapEffect, cueShown
 	} from './chart/screen-logic';
 
 	let {
@@ -49,7 +53,7 @@
 		language,
 		voiceType,
 		profile,
-		startVowel,
+		startVowel, chosen = false, told = false, cues = createFryCues(),
 		onCaptured,
 		onTake,
 		onReturn,
@@ -65,12 +69,12 @@
 		/** The wizard's stored, guarded readings. */
 		profile: Partial<Record<Vowel, CalibratedFormant>>;
 		/** The vowel the screen opens on. */
-		startVowel: Vowel;
+		startVowel: Vowel; /** The singer chose it, so the circle waits on it. */ chosen?: boolean; /** The screen before said "Seven vowels". */ told?: boolean; /** The visit's round of fry cues, begun in the test fry. */ cues?: FryCues;
 		onCaptured: (vowel: Vowel, formant: CalibratedFormant) => void;
 		/** Every take's record, for the voice's take record (Step 5; written for every singer). */
 		onTake?: (record: TakeRecord) => void;
 		/** Leave for the summary. */
-		onReturn: () => void;
+		onReturn: (from?: Arrival) => void;
 		/** The second tap of Start over: the wizard clears this voice's readings. */
 		onClearAll: () => void;
 		/** Leave the intake before the seventh core vowel. Nothing recorded this time is kept (A4d, A5). */
@@ -87,6 +91,11 @@
 		onVisitHooks?: (hooks: { endTake(): void; closeTicks(): void } | null, was?: { endTake(): void; closeTicks(): void }) => void;
 	} = $props();
 
+	/** The breathing circle (`circle/`) draws this screen (`circle-on.ts`); what happens is still decided here. `picked`: the singer tapped a vowel, so the screen waits on it. `noFry`: the last take ended because no fry came. */
+	const circle = circleOn();
+	let picked = $state(untrack(() => chosen));
+	let noFry = $state(false);
+
 	// ── State ───────────────────────────────────────────────────────────────
 	let selected = $state<Vowel>(untrack(() => startVowel));
 	/** Where the selection moves when the landing is over: it does not change under the dot that is landing. */
@@ -96,8 +105,6 @@
 	let hideWhileSinging = $state(false);
 	/** The readings list, closed until the singer opens it. Not stored; it never opens by itself, and a take closes it while the chart is hidden. */
 	let listOpen = $state(false);
-	/** Whether a take has begun on this screen: the first-time explanation shows until one has. */
-	let tookAny = $state(false);
 	let reducedMotion = $state(false);
 	/** The microphone's permission, read by `MicBefore`. Not `granted`, and this visit has not asked: Start asks inside the tap. */
 	let micState = $state<MicPermission>('pending');
@@ -109,6 +116,18 @@
 	let stuck = $state<Vowel | null>(null);
 	/** The skipped vowels have come back (A4c). */
 	let skippedReturned = $state(false);
+	/**
+	 * THE CIRCLE-BACK (Dann 2026-12-26 07:24 UTC: "a circle-back as a resolution, not a third one right away"). The vowels whose two frys stood apart, in the order sung, each with
+	 * its two frys. A third settles it. They are kept for this visit only: from one day to the next a voice moves by nearly as much as the limit itself, so on a later
+	 * visit a re-take is a fresh pair.
+	 */
+	let apart = $state<{ vowel: Vowel; frys: readonly [CalibratedFormant, CalibratedFormant] }[]>([]);
+	/** The vowels put off with "Come back to it later" in the circle-back. They stay marked as uncertain, and a tap on one asks again. */
+	let putOff = $state<Vowel[]>([]);
+	/** The session is at its end and the circle-back has begun. Before that, a tap on a vowel that stood apart re-takes it whole, as any re-take. */
+	let settling = $state(false);
+	/** The singer has asked to finish without the vowels left; the circle-back stands between them and the summary. */
+	let ending = $state(false);
 	/** The leave banner before the seventh core vowel (A5). */
 	let leaving = $state(false);
 
@@ -117,22 +136,30 @@
 	const listRows = $derived(readingListRows(profile, model.placeholders, language));
 
 	const ritual = createCaptureRitual({
+		pace: circle ? CIRCLE_PACE : undefined,
 		// The session is the wizard's for the life of this screen; it is read once.
 		session: untrack(() => session),
 		reducedMotion: () => reducedMotion,
 		primeFirst: () => primeAtTap(micState, session.micRequested),
-		onCaptured: (v, f) => {
-			onTake?.(readingTake(takeContext(v), f));
-			onCaptured(v, { ...f, visibility: takeVisible }); // the reading carries how it was taken
+		onCaptured: (v, frys) => {
+			recordFrys(v, frys);
+			const pair = frys.length === 1 ? pairOf(v) : undefined;
+			const reading = pair ? combineFrys(pair, frys[0]) : combineFrys([frys[0], frys[1]]);
+			onCaptured(v, { ...reading, visibility: takeVisible }); // the reading carries how it was taken
+			apart = apart.filter((x) => x.vowel !== v);
+			putOff = putOff.filter((x) => x !== v);
+			if (reading.uncertain && !pair) apart = [...apart, { vowel: v, frys: [frys[0], frys[1]] }];
 			misses = { ...misses, [v]: 0 };
 			skipped = skipped.filter((x) => x !== v);
 			stuck = null;
+			picked = false;
 			keepNotice();
+			if (reading.uncertain && pair) notice = { key: 'capture.stillApart', vowel: v };
 			advanceFrom(v);
 		},
 		// A take that is not stored (A2, A3). The screen stays on the vowel: "Try once more". Two in a row bring the stuck panel (A4a, A4b, A4d).
-		onRolledBack: (v, f) => {
-			onTake?.(readingTake(takeContext(v), f, true));
+		onRolledBack: (v, frys) => {
+			recordFrys(v, frys, true);
 			keepNotice();
 			const n = (misses[v] ?? 0) + 1;
 			misses = { ...misses, [v]: n };
@@ -140,6 +167,7 @@
 		},
 		onFailed: (v, e) => {
 			onTake?.(failedTake(takeContext(v), e));
+			noFry = 'cause' in e && (e.cause as { reason?: string } | undefined)?.reason === 'gate-timeout'; if (noFry) cues.miss();
 			keepNotice();
 		}
 	});
@@ -148,21 +176,30 @@
 	const hooks = { endTake: () => ritual.cancel(), closeTicks: () => ritual.closeTicks() };
 	untrack(() => onVisitHooks?.(hooks));
 
+	/** The two frys a third would settle, once the circle-back has begun. */
+	const pairOf = (v: Vowel) => (settling ? apart.find((x) => x.vowel === v)?.frys : undefined);
+	/** The vowels the circle-back still asks about. */
+	const toSettle = $derived(apart.map((x) => x.vowel).filter((v) => !putOff.includes(v)));
+	/** The last vowel to settle has landed, and the singer had asked to finish: on to the summary once the dot has been seen. */
+	let leaveAfter = $state(false);
+
 	/** The ritual has just set its cue for the take that ended: keep it on the screen if the singer needs to read it, else let the invitation take over. */
 	function keepNotice() {
 		notice = staysAfterTake(ritual.cue.key) ? ritual.cue : null;
 	}
 
+	/** The vowel after `last`, and what the move means: a skipped vowel is back, or the circle-back has begun. */
+	function comesAfter(last: Vowel, done: Iterable<Vowel>): Vowel | null {
+		const { vowel, why } = vowelAfter({ done, last, skipped, apart: toSettle, ending: ending || circle }); // the circle settles what stood apart right after the seventh, and asks for none of the last three
+		if (why === 'skipped') skippedReturned = true;
+		settling = why === 'apart';
+		return vowel;
+	}
+
 	/** After a take that ended with a reading: carry on from the vowel just sung, and wait. Nothing starts by itself. */
 	function advanceFrom(v: Vowel) {
-		const after = new Set<Vowel>([...sungSet, v, ...skipped]);
-		let next = nextVowel(after, v);
-		// Once every other vowel the tour asks for is recorded, the skipped core vowels come back.
-		const back = skipped.filter((x) => x !== v);
-		if (back.length > 0 && (next === null || (CORE_VOWELS.every((c) => after.has(c)) && !CORE_VOWELS.includes(next)))) {
-			next = back[0];
-			skippedReturned = true;
-		}
+		const next = comesAfter(v, [...sungSet, v]);
+		if (next === null && ending && notice === null) leaveAfter = true;
 		if (next !== null) pendingSelected = next; // with all ten sung, the screen rests where it is
 	}
 
@@ -214,6 +251,7 @@
 			pendingSelected = null;
 			wide = false;
 		}
+		if (ritual.phase === 'idle' && leaveAfter) onReturn();
 	});
 
 	// ── Derived presentation ───────────────────────────────────────────────
@@ -225,30 +263,39 @@
 	// During intake the chart draws no hollow dot, yet every vowel she has not recorded still reads "not yet recorded" where the
 	// chart has zones; once personal, a vowel with a hollow dot reads "synthetic value".
 	const states = $derived(buttonStates(sungSet, !personalNow && model.zones.length > 0 ? undefined : new Set(model.placeholders.map((p) => p.vowel))));
-	const cue = $derived(cueText(cueShown(ritual, notice, selected, sungSet), language));
-	const hint = $derived(hintText(hintsFor({ active, confirmingClear, selected, sung: sungSet, voiceType, zoned: new Set(model.zones.map((z) => z.vowel)) }), language));
+	const hint = $derived(hintText(hintsFor({ active, confirmingClear, selected, sung: sungSet, uncertain: profile[selected]?.uncertain, voiceType, zoned: new Set(model.zones.map((z) => z.vowel)) }), language));
 	const main = $derived(mainButton(running, sungSet, selected, language));
-	const showExplain = $derived(!tookAny && sungSet.size === 0);
+	/** The explanation of a take, at rest until the first vowel is recorded: a take that ends with no reading brings it back, because that singer needs it most. */
+	const showExplain = $derived(ritual.phase === 'idle' && sungSet.size === 0);
 	/** The vowel the chart and the readout are about: the take's, while one is running or landing; else the selection. */
 	const subject = $derived(ritual.vowel ?? selected);
 	/** The readout: at rest and in the landing, and not while a notice is being read, when the cue has the whole row. */
 	const reading = $derived(active || (ritual.phase === 'idle' && notice) ? undefined : profile[subject]);
 	const hz = $derived(t('calib.common.hz', language));
-	const takeParts = $derived(TAKE_PART_IDS.map((id) => ({ id, label: tv(`capture.part.${id}`, language), weight: TAKE_WEIGHTS[id] })));
+	/** One fry for a vowel whose two are waiting on a third, else two. While a take runs, its own count. */
+	const fryCount = $derived<FryCount>(ritual.phase !== 'idle' ? ritual.frys : pairOf(selected) ? 1 : 2);
+	const takeParts = $derived(takePartIds(fryCount).map((id) => ({ id, label: tv(takePartKey(id), language), weight: TAKE_WEIGHTS[id] })));
+	/** The circle-back's ask, about the vowel in the selection. */
+	const asking = $derived(ritual.phase === 'idle' && !stuck && !leaving && settling && toSettle.includes(selected) ? askAgain(selected, language) : null);
+	/** While Ilya asks for a third fry, "[a] is captured." would contradict it: only a notice about the last take takes the place of the question. */
+	const cue = $derived(cueText(cueShown(ritual, notice, selected, sungSet), language));
 
 	// ── Gestures ───────────────────────────────────────────────────────────
 	/** What the singer could see from the tap to the reading: the toggle as it stood at the tap. */
 	let takeVisible: TakeVisibility = 'zone';
 	const takeContext = (vowel: Vowel) => ({ vowel, voiceType, visible: takeVisible });
+	/** One record for each fry: 1 and 2 for a take's pair, 3 for the circle-back's. */
+	const recordFrys = (vowel: Vowel, frys: readonly CalibratedFormant[], refused = false) =>
+		frys.forEach((f, i) => onTake?.(readingTake({ ...takeContext(vowel), fry: ritual.frys === 1 ? 3 : i + 1 }, f, refused)));
 	function startTake(v: Vowel) {
 		takeVisible = hideWhileSinging ? 'hidden' : 'zone';
 		if (hideWhileSinging) listOpen = false; // the list follows the chart and the readout: out of sight from the tap to the landing
 		notice = null;
+		noFry = false;
 		confirmingClear = false;
-		tookAny = true;
 		wide = false;
 		visit.resume(); // the Start tap is a gesture: a context the system suspended between takes resumes here
-		ritual.begin(v);
+		ritual.begin(v, pairOf(v) ? 1 : 2);
 	}
 	/** A tap on the chart, clear of every dot: the focus stays, and the view goes wide. */
 	function tapClear() {
@@ -262,8 +309,22 @@
 		if (effect === 'endDwellAndFocus') {
 			ritual.endDwell();
 			pendingSelected = null; // the vowel Ilya's order would have moved to goes with the dwell
+			leaveAfter = false;
 		}
 		selected = v;
+		picked = true;
+		notice = null;
+		noFry = false;
+		putOff = putOff.filter((x) => x !== v); // a tap on a vowel put off comes back to it
+		if (!toSettle.includes(v)) ending = false; // the singer is recording again, so nothing sends them to the summary
+		if (!isSung(profile[v])) settling = false;
+	}
+	const circleMode = $derived<CircleMode>(asking ? 'again' : sungSet.size === 0 ? 'first' : personalNow && !picked && !stuck ? 'plenty' : 'ready');
+	/** The circle's press: it starts a take, stops one, or, after a take that wasn't kept, starts the next at once. */
+	function pressCircle() {
+		if (active) return void ritual.cancel();
+		ritual.endDwell();
+		startTake(selected);
 	}
 	function pressMain() {
 		if (main.disabled) return;
@@ -299,12 +360,29 @@
 	function skipStuck() {
 		const v = stuck;
 		if (v === null) return;
-		skipped = [...skipped.filter((x) => x !== v), v];
+		if (!isSung(profile[v])) skipped = [...skipped.filter((x) => x !== v), v]; // a vowel already recorded keeps its reading, and need not come back
 		misses = { ...misses, [v]: 0 };
 		stuck = null;
 		notice = null;
 		const next = nextVowel(new Set<Vowel>([...sungSet, ...skipped]), v);
 		if (next !== null) selected = next;
+	}
+	/** "Come back to it later", in the circle-back: the average stays, marked as uncertain, and the screen carries on. */
+	function putOffThird() {
+		putOff = [...putOff, selected];
+		notice = null;
+		const next = comesAfter(selected, sungSet);
+		if (next !== null) selected = next;
+		else if (ending) onReturn();
+	}
+	/** "Let Ilya synthesize the others" ends the recording, so the circle-back comes first. A second tap leaves, and what is unsettled stays marked. */
+	function finishEarly() {
+		if (ending || toSettle.length === 0) return onReturn();
+		ending = true;
+		settling = true;
+		notice = null;
+		confirmingClear = false;
+		selected = toSettle[0];
 	}
 	function tryStuckAgain() {
 		if (stuck !== null) misses = { ...misses, [stuck]: 0 };
@@ -335,9 +413,43 @@
 
 <svelte:window onkeydown={onKeydown} />
 
+{#snippet panels()}
+	{#if stuckKind}
+		<div class="stuck" role="group">
+			<p><Italics text={ilyaItalic(tv(`capture.stuck.${stuckKind}`, language, { v: bracket(stuck!) }))} /></p>
+			{#if stuckKind === 'core'}
+				<button type="button" onclick={skipStuck}>{tv('capture.stuck.skip', language)}</button>
+			{:else}
+				<button type="button" onclick={tryStuckAgain}>{tv('capture.stuck.tryAgain', language)}</button>
+				<button type="button" onclick={anotherDay}>{tv('capture.stuck.anotherDay', language)}</button>
+			{/if}
+		</div>
+	{:else if asking}
+		<div class="stuck" role="group">
+			{#if !notice && !circle}<p aria-hidden="true"><Italics text={ilyaItalic(asking.eye)} /></p>{/if}
+			<button type="button" onclick={putOffThird}>{tv('capture.stuck.skip', language)}</button>
+		</div>
+	{:else if skippedReturned && skipped.length > 0 && ritual.phase === 'idle'}
+		<p class="stuck-note">{skipped.length === 1 ? tv('capture.skipped.one', language, { v: bracket(skipped[0]) }) : tv('capture.skipped.many', language, { vowels: vowelList(skipped, language) })}</p>
+	{/if}
+	{#if leaving}
+		<div class="stuck" role="group">
+			<p>{tv('capture.leave.body', language, { n: coreToGo })}</p>
+			<button type="button" onclick={() => (leaving = false)}>{tv('capture.leave.carryOn', language)}</button>
+			<button type="button" onclick={() => { leaving = false; onLeave?.(); }}>{tv('capture.leave.leave', language)}</button>
+		</div>
+	{/if}
+{/snippet}
 <div class="capture" bind:this={root}>
+	{#if circle}
+		<CircleStage {language} {ritual} mode={circleMode} {selected} next={pendingSelected} {profile} {notice} {noFry} {cues} {reducedMotion} {told}
+			label={(v) => buttonLabel(v, states[v], v === selected, language, personalNow, profile[v]?.uncertain)} onPress={pressCircle} onPick={tapVowel} onSeeSpace={onReturn}>
+			<MicBefore {session} {language} place="capture" refresh={ritual.phase} bind:permission={micState} />
+			{#if !running}{@render panels()}{/if}
+		</CircleStage>
+	{:else}
 	<!-- The cue, spoken: the vowel by its name, never the bare glyph (§4.6). The eye reads the bracketed symbol below. -->
-	<p class="sr-only" role="status" aria-live="polite">{cue.ear}</p>
+	<p class="sr-only" role="status" aria-live="polite">{asking && !notice ? asking.ear : cue.ear}</p>
 
 	<header class="head">
 		<h2>{tv('capture.title', language)}</h2>
@@ -377,29 +489,11 @@
 		{reducedMotion}
 		dots={takeDots(ritual.take)}
 	/>
-	<p class="cue" aria-hidden="true">{cue.eye}</p>
-	{#if stuckKind}
-		<div class="stuck" role="group">
-			<p>{stuckKind === 'core' ? tv('capture.stuck.core', language) : tv(`capture.stuck.${stuckKind}`, language, { v: bracket(stuck!) })}</p>
-			{#if stuckKind === 'core'}
-				<button type="button" onclick={skipStuck}>{tv('capture.stuck.skip', language)}</button>
-			{:else}
-				<button type="button" onclick={tryStuckAgain}>{tv('capture.stuck.tryAgain', language)}</button>
-				<button type="button" onclick={anotherDay}>{tv('capture.stuck.anotherDay', language)}</button>
-			{/if}
-		</div>
-	{:else if skippedReturned && skipped.length > 0 && ritual.phase === 'idle'}
-		<p class="stuck-note">{skipped.length === 1 ? tv('capture.skipped.one', language, { v: bracket(skipped[0]) }) : tv('capture.skipped.many', language, { vowels: vowelList(skipped, language) })}</p>
-	{/if}
-	{#if leaving}
-		<div class="stuck" role="group">
-			<p>{tv('capture.leave.body', language, { n: coreToGo })}</p>
-			<button type="button" onclick={() => (leaving = false)}>{tv('capture.leave.carryOn', language)}</button>
-			<button type="button" onclick={() => { leaving = false; onLeave?.(); }}>{tv('capture.leave.leave', language)}</button>
-		</div>
-	{/if}
+	<!-- One line at a time: what became of the last take, or else the question. -->
+	{#if !asking || notice}<p class="cue" aria-hidden="true"><Italics text={ilyaItalic(cue.eye)} /></p>{/if}
+	{@render panels()}
 	{#if showExplain}
-		<p class="explain-first">{firstTimeExplanation(selected, language)}</p>
+		<p class="explain-first"><Italics text={ilyaItalic(firstTimeExplanation(selected, language))} /></p>
 	{/if}
 
 	<div class="buttons" role="group" aria-label={tv('capture.vowels', language)}>
@@ -411,7 +505,7 @@
 				class:sung={states[v] === 'sung'}
 				class:placed={states[v] === 'placed'}
 				class:selected={isSelected}
-				aria-label={buttonLabel(v, states[v], isSelected, language, personalNow)}
+				aria-label={buttonLabel(v, states[v], isSelected, language, personalNow, profile[v]?.uncertain)}
 				aria-pressed={isSelected}
 				onclick={() => tapVowel(v)}
 			>
@@ -427,7 +521,7 @@
 	<!-- Before a visit's first request, what Start will bring (the browser's own prompt). Beside the Start row, so the row stays in view. -->
 	<MicBefore {session} {language} place="capture" refresh={ritual.phase} bind:permission={micState} />
 	{#if seeSpaceShown}
-		<button type="button" class="see-space" onclick={onReturn}>{tv('capture.seeSpace', language)}</button>
+		<button type="button" class="see-space" onclick={() => onReturn()}>{tv('capture.seeSpace', language)}</button>
 	{/if}
 
 	<!-- The vowel space chart, below the buttons (Dann 2026-11-16 00:32). -->
@@ -462,7 +556,7 @@
 								<circle cx="6" cy="6" r={r.kind === 'sung' ? 4.5 : 4} class={r.kind === 'sung' ? 'mark-sung' : 'mark-placed'} />
 							</svg>
 							<span class="row-sym" aria-hidden="true">{r.vowel}</span>
-							<span class="sr-only">{buttonLabel(r.vowel, r.kind, false, language, personalNow)}</span>
+							<span class="sr-only">{buttonLabel(r.vowel, r.kind, false, language, personalNow, profile[r.vowel]?.uncertain)}</span>
 						</th>
 						<td><span class="num">{r.fR1.hzText} {hz}</span> <span class="note">{r.fR1.text}</span></td>
 						<td>
@@ -488,11 +582,11 @@
 		<button type="button" class="return" onclick={requestReturn}>{tv('capture.leave.leave', language)}</button>
 	{/if}
 	{#if finishWords}
-		<button type="button" class="return" onclick={onReturn}>{finishWords.link}</button>
+		<button type="button" class="return" onclick={finishEarly}>{finishWords.link}</button>
 		{#if finishWords.caption}<p class="finish-caption">{finishWords.caption}</p>{/if}
 	{/if}
+	{/if}
 </div>
-
 <style>
 	/* The stuck panel and the leave banner, in the cue's quiet register. */
 	.stuck {
@@ -504,6 +598,22 @@
 	.stuck p {
 		flex-basis: 100%;
 		margin: 0;
+	}
+	.stuck button {
+		min-height: 44px;
+		border-radius: 999px;
+		padding: 0 var(--space-16);
+		border: 1.5px solid var(--rose-jewel);
+		background: transparent;
+		color: var(--rose-ink);
+		font: inherit;
+		font-size: var(--text-3);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.stuck button:focus-visible {
+		outline: 2px solid var(--rose-jewel);
+		outline-offset: 2px;
 	}
 	.stuck-note {
 		margin: 0;

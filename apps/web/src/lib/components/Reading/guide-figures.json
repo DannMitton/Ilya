@@ -86,7 +86,7 @@
 	"qs-insights-3-finding_fr": {
 		"desk": [
 			1400,
-			218
+			216
 		]
 	},
 	"qs-melody-3a-legend_en": {
@@ -148,25 +148,25 @@
 	"qs-profile-3-testline_en": {
 		"desk": [
 			992,
-			540
+			1060
 		]
 	},
 	"qs-profile-3-testline_fr": {
 		"desk": [
 			992,
-			540
+			1060
 		]
 	},
 	"qs-profile-4-take_en": {
 		"desk": [
 			992,
-			1324
+			1060
 		]
 	},
 	"qs-profile-4-take_fr": {
 		"desk": [
 			992,
-			1324
+			1060
 		]
 	},
 	"qs-profile-5-space_en": {
@@ -232,7 +232,7 @@
 	"qs-transcribe-3-paste_en": {
 		"desk": [
 			1000,
-			664
+			586
 		],
 		"phone": [
 			780,
@@ -242,7 +242,7 @@
 	"qs-transcribe-3-paste_fr": {
 		"desk": [
 			1000,
-			664
+			586
 		],
 		"phone": [
 			780,

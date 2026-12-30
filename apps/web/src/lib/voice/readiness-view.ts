@@ -6,7 +6,8 @@
  * vowel take gates on (`engine/live.ts`), so a fry this test accepts is a fry the vowels accept. It is not enough alone: the detector once
  * accepted a window of a silent room (`live.ts`, the presence veto's comment), so the room ratio must have heard something too. `fryHeard ===
  * null` (an unmeasurable ratio) is NOT acceptance here, though `assessReadiness` does not veto on it: a test that asks "did the microphone
- * hear you" cannot answer yes to "could not tell".
+ * hear you" cannot answer yes to "could not tell". One case can tell: a Silence of exact zeros, twice. That microphone sends nothing until it hears
+ * a voice, so any sound stands above its silence, and the detector's verdict decides (Claude, 2026-12-30: such a microphone refused every singer).
  *
  * THE FOUR OUTCOMES: (a) no microphone; (b) the driver's `readiness-timeout`, which is what silence gives; (c) a result that is not
  * heard-and-accepted; (d) accepted. Silence and a rustle are both "no fry": the singer's next step is the same.
@@ -27,7 +28,7 @@ export type FryView =
 const NOT_MEASURED = (at: string): ReadinessRecord => ({ measuredAt: at, measured: false, roomSnrDb: null, roomLively: false, fryRateHz: null, fryRange: 'not-measured' });
 
 /** Heard AND accepted. */
-export const fryAccepted = (r: ReadinessResult): boolean => r.fryHeard === true && r.fryAccepted === true;
+export const fryAccepted = (r: ReadinessResult): boolean => (r.fryHeard === true || (r.fryHeard === null && r.room.noiseFloor === 0)) && r.fryAccepted === true;
 
 /** A finished run's view; `undefined` for a cancel (the singer leaving: nothing to say and nothing to record). */
 export function fryView(run: { result?: ReadinessResult; error?: CaptureError }, at: string): FryView | undefined {

@@ -271,6 +271,60 @@ export const WORKS: Record<string, Work> = {
 		url: null,
 		// Read from: Insights Research/_synthesis/memo-sonnet-mckinney-1994_r1_2026-09-23.md
 	},
+	riggs1992: {
+		key: 'riggs1992',
+		author: 'Riggs',
+		authorFull: 'Riggs, Seth',
+		shortTitle: 'Singing for the Stars',
+		fullTitle: 'Singing for the Stars: A Complete Program for Training Your Voice',
+		year: 1992,
+		edition: null,
+		place: null,
+		publisher: 'Alfred Publishing',
+		printing: null,
+		isbn: null,
+		group: 'voice',
+		degree: null,
+		container: null,
+		url: null,
+		// Read from: the book's PDF, p. 76, which starts at the Foreword, with no title or copyright page. Subtitle and publisher from three library catalogue records that agree (University of Costa Rica, UCR.000563173; Schaumburg, 687135; Kabale, 5112), and the 1992 printing from Open Library, 2026-12-30. Those records print other years, so place, edition, and ISBN stay empty
+	},
+	titzeVerdoliniAbbott2012: {
+		key: 'titzeVerdoliniAbbott2012',
+		author: 'Titze and Verdolini Abbott',
+		authorFull: 'Titze, Ingo R., and Katherine Verdolini Abbott',
+		shortTitle: 'Vocology',
+		fullTitle: 'Vocology: The Science and Practice of Voice Habilitation',
+		year: 2012,
+		edition: null,
+		place: 'Salt Lake City',
+		publisher: 'National Center for Voice and Speech',
+		printing: null,
+		isbn: '978-0-9834771-1-2',
+		group: 'voice',
+		degree: null,
+		container: null,
+		url: null,
+		// Read from: the book, in photographs of its pages (p. 268, 2026-12-30); its title page was not photographed, so authors, place, publisher, year, and ISBN are from the University of Iowa's record, the National University of Costa Rica's (CR.UNA01000308323), and the publisher's own page, 2026-12-30
+	},
+	chapman2012: {
+		key: 'chapman2012',
+		author: 'Chapman',
+		authorFull: 'Chapman, Janice L.',
+		shortTitle: 'Singing and Teaching Singing',
+		fullTitle: 'Singing and Teaching Singing: A Holistic Approach to Classical Voice',
+		year: 2012,
+		edition: '2nd ed.',
+		place: 'San Diego',
+		publisher: 'Plural Publishing',
+		printing: null,
+		isbn: '978-1-59756-426-7',
+		group: 'voice',
+		degree: null,
+		container: null,
+		url: null,
+		// Read from: the title and copyright pages, and p. 70, in Dann's photographs, 2026-12-30
+	},
 	bozeman2021: {
 		key: 'bozeman2021',
 		author: 'Bozeman',
@@ -426,27 +480,6 @@ export const WORKS: Record<string, Work> = {
 		url: null,
 		group: 'voice',
 		// Read from: Library, A-C/Bozeman_K (2010), JOS 066_03.pdf, p. 291 footer: "Journal of Singing, January/February 2010, Volume 66, No. 3, pp. 291-297"
-	},
-	// Herbst 2020: cited by the ratified Guide essay "Why Ilya listens to your fry". Every value is from that essay's reference list
-	// (`docs/sessions/draft-guide-fry-essay_r1_2026-09-30.md`, Sources; its page check: "Herbst p. 178: PDF page 4 of an article starting p. 175. Checked 2026-09-30").
-	// The library PDF was not opened in this session (the desk to confirm).
-	herbst2020: {
-		key: 'herbst2020',
-		author: 'Herbst',
-		authorFull: 'Herbst, Christian T.',
-		shortTitle: 'Registers',
-		fullTitle: 'Registers: The Snake Pit of Voice Pedagogy, Part 1: Proprioception, Perception, and Laryngeal Mechanisms',
-		year: 2020,
-		edition: null,
-		place: null,
-		publisher: null,
-		printing: null,
-		isbn: null,
-		degree: null,
-		container: { title: 'Journal of Singing', volume: '77, no. 2', pages: '175\u2013190' },
-		url: null,
-		group: 'voice',
-		// Read from: `docs/sessions/draft-guide-fry-essay_r1_2026-09-30.md`, Sources and Page checks (article read 2026-09-30)
 	},
 	bozeman2022: {
 		key: 'bozeman2022',
@@ -753,7 +786,7 @@ export const OWED: Record<string, string> = {
 	'Bolla 1981': 'Learn: "Bolla 1981, 8", no title; and the drawing credit, `capture.credit.plate` (RATIFIED by Dann 2026-11-13 11:35): "after Bolla (1981), plate {n}"',
 	// Insights round 2's sources line (`i18n.ts`, `insights.r2.sourcesLine`, QUEUE row 66), as the accepted drawing cites them; no full reference is on file yet.
 	'Titze 2007': 'Insights `insights.r2.sourcesLine`: "Titze 2007, p. 200", no title',
-	'Titze 2012': 'Insights `insights.r2.sourcesLine`: "Titze 2012, p. 544", no title',
+	'Titze 2012': 'Insights `insights.r2.sourcesLine`: "Titze 2012, p. 544", no title. NOT *Vocology* (`titzeVerdoliniAbbott2012`), which is another work of that year',
 	'Titze 2008': 'Insights `insights.r2.sourcesLine`: "after Titze 2008", no title',
 	// The stage note on ⟨и⟩ of -кий (`data/blurb-composer.json`, `velar-adjectival:и`, ratified 2026-11-11 22:53; rhyme lane 49): "Avanesov 1989, p. 660". No title, place, or publisher is on file in this tree; none is supplied here.
 	'Avanesov 1989': 'The Inspector\'s stage note on ⟨и⟩ of -кий (`velar-adjectival:и`, `data/blurb-composer.json`): "Avanesov 1989, p. 660", no title',

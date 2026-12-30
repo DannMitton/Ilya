@@ -45,6 +45,8 @@ class InputViews {
 	 * per song for the session and not stored"). Lyrics until the singer chooses.
 	 */
 	witnessChoice = $state<Record<string, InputView>>({});
+	/** The first page's Score was chosen: the empty field and the line under it ask for the score, until the singer does something else. */
+	wantsScore = $state(false);
 	#memory = new Map<string, InputView>();
 	#song = '';
 
@@ -56,6 +58,7 @@ class InputViews {
 	open(songId: string, lyrics: string, poem: string): void {
 		if (songId === this.#song) return;
 		this.#song = songId;
+		this.wantsScore = false;
 		this.view = this.#memory.get(songId) ?? initialView(lyrics, poem);
 		this.landed = null;
 	}
@@ -63,6 +66,7 @@ class InputViews {
 	/** The singer chose a view. Remembered for this song, for this session. */
 	show(view: InputView, keepLanding = false): void {
 		this.view = view;
+		this.wantsScore = false;
 		this.#memory.set(this.#song, view);
 		if (!keepLanding) this.landed = null;
 	}
@@ -79,6 +83,7 @@ class InputViews {
 	/** The singer edited a text: the line goes back to saying what the view is. */
 	edited(): void {
 		this.landed = null;
+		this.wantsScore = false;
 	}
 
 	/**

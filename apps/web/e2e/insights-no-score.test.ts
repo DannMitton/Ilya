@@ -26,7 +26,7 @@ test.describe('INSIGHTS with no score', () => {
 		// nothing asks for both, and carries no NOTES (`insights.method.noScore.none` is retired).
 		const blurb = language === 'en'
 			? 'INSIGHTS looks at how your voice meets your score, and comments on what it finds.'
-			: 'Les APERÇUS observent la rencontre de votre voix et de votre partition, et commentent ce qu’ils y trouvent.';
+			: 'Les REMARQUES observent la rencontre de votre voix et de votre partition, et commentent ce qu’elles y trouvent.';
 		const sentence = blurb + ' ' + (language === 'en' ? 'Add a score in INPUT to begin.' : 'Ajoutez une partition dans ENTRÉE pour commencer.');
 		const both = blurb + ' ' + (language === 'en' ? 'Set up your voice in VOICE, and add a score in INPUT, to begin.' : 'Commencez par VOIX, puis ajoutez une partition dans ENTRÉE.');
 		const methods = language === 'en'

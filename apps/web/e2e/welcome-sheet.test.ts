@@ -58,16 +58,20 @@ test.describe('a first visit', () => {
 		}
 	});
 
-	test('Begin writes the flag and closes the sheet, and the app is usable again', async ({ page }) => {
+	test('Begin writes the flag and opens the first page, and once that closes the app is usable', async ({ page }) => {
 		await visit(page);
 		await page.getByRole('button', { name: 'Begin' }).click();
 		await expect(dialog(page)).toHaveCount(0);
 		expect(await flag(page)).toBe('1');
+		const first = page.getByRole('dialog', { name: 'Ilya: what you can do' });
+		await expect(first).toBeFocused();
+		await first.getByRole('button', { name: 'Close' }).click();
 		await expect(page.locator('.app-shell')).not.toHaveAttribute('inert', /.*/);
 		await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	});
 
-	test('after Begin, focus is on a real control in the header, never on the document', async ({ page }) => {
+	test('after Begin, where the first page has been seen, focus is on a real control in the header, never on the document', async ({ page }) => {
+		await page.addInitScript(() => localStorage.setItem('ilya:firstPageSeen', '1'));
 		await visit(page);
 		await page.getByRole('button', { name: 'Begin' }).click();
 		await expect(dialog(page)).toHaveCount(0);

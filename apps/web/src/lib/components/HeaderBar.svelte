@@ -15,11 +15,15 @@
 		/** Whether CONTROLS stands beside the page. Undefined in the phone's layout, whose pull is at the foot. */
 		controlsShown?: boolean;
 		ontogglecontrols?: () => void;
+		/** VOICE in the bar, left of the language (Dann 2026-12-28, 23:35 UTC). */
+		onvoice: () => void;
+		/** The seven vowels are recorded, so VOICE is as quiet as the language beside it. */
+		voiceQuiet?: boolean;
 		/* No Undo or Redo here: Dann ruled them out of this bar on 2026-09-10 ("I hate
 	   where they are placed"). They stand in the Loupe's header. */
 	}
 
-	let { language, activeTab, onlanguagechange, onhome, covered = false, controlsShown, ontogglecontrols }: Props = $props();
+	let { language, activeTab, onlanguagechange, onhome, covered = false, controlsShown, ontogglecontrols, onvoice, voiceQuiet = false }: Props = $props();
 
 	/* ONE control, and it names the language the singer is NOT in. Ruled by
 	   Dann 2026-08-20. The pattern is Canada.ca's, which he adopted for
@@ -79,6 +83,7 @@
 		</button>
 	{/if}
 
+	<button type="button" class="voice-pill" class:quiet={voiceQuiet} aria-label={t('a11y.voice', language)} onclick={onvoice}>{t('group.scoreMarkup', language)}</button>
 	<button type="button" class="lang-pill" lang={other} onclick={switchLanguage}>{label}</button>
 </header>
 
@@ -206,6 +211,39 @@
 		   keeps its hairline. The five values live in app.css. */
 		background: var(--tab-jewel);
 		position: relative;
+	}
+
+	.voice-pill {
+		position: relative;
+		margin: 0 var(--space-8) 0 auto;
+		padding: var(--space-4) var(--space-12);
+		border: 1.5px solid var(--rose-ink);
+		border-radius: 999px;
+		background: var(--drawer-bg);
+		font-family: var(--font-sans);
+		font-size: var(--text-2);
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--rose-ink);
+		cursor: pointer;
+	}
+	.voice-pill.quiet {
+		border-color: transparent;
+		background: var(--tab-jewel);
+		font-weight: 500;
+		color: var(--ink-on-jewel);
+	}
+	.voice-pill::after {
+		content: '';
+		position: absolute;
+		inset: calc(50% - 22px) 0;
+	}
+	.voice-pill:focus-visible {
+		outline: 2px solid var(--ink-on-jewel);
+		outline-offset: 2px;
 	}
 
 	.controls-toggle {

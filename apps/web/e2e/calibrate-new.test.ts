@@ -1,7 +1,7 @@
 /**
  * N.199 Step 6: the new capture screen, in a browser, on `StubCaptureSession` (`?capture=stub`, development server only). Since N.199 Step 8 the screen is the capture phase for every singer: no switch is in the address.
  * A full tour (ten captures), a manual pick, a cancel in each phase, a rolled-back re-take and an error, the finish-early control after one
- * vowel, Start over's two taps, hidden mode, and a soprano's view. Real time: the count-in is 8 s (Breathe, Sing, Shape) and the stub’s sweep 3.5 to 4 s,
+ * vowel, Start over's two taps, hidden mode, and a soprano's view. Real time: the count-in is 8 s (Breathe, Sing, Shape), then two frys of 3.5 to 4 s with 5 s between, about 21 s a take,
  * so these tests are long by design. The stub gives clean readings, so what is asserted is the screen's behaviour and what it keeps,
  * not the extractor's.
  */
@@ -24,7 +24,7 @@ async function open(page: Page, opts: { formants?: Record<string, unknown>; voic
 		(window as unknown as { __ilyaStubNext?: string[] }).__ilyaStubNext = next;
 		if (room) (window as unknown as { __ilyaStubReadiness?: string }).__ilyaStubReadiness = room;
 	}, [JSON.stringify(store), opts.next ?? [], opts.room ?? '', opts.lang ?? 'en'] as const);
-	await page.goto(opts.url ?? '/?capture=stub');
+	await page.goto(opts.url ?? '/?capture=stub&recording=earlier');
 	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
 	// Below the desk layout (1024) the Drawer is a bottom sheet, closed until its pull is pressed. The pull's name is anchored:
 	// unanchored, it would also match the aria-label "Collapse controls" (`drawer.collapse`).
@@ -54,9 +54,9 @@ const startTake = async (page: Page, name: RegExp) => {
 
 test.describe('the new capture screen on the stub', () => {
 	test('a full tour: ten captures in Ilya’s order, the hull whole, Re-take and See your vowel space, and every take kept', async ({ page }) => {
-		test.setTimeout(300_000);
-		// Ten clean takes: the stub's default makes [ɨ] and [ʌ] Provisional, whose notices stay on screen by design.
-		await open(page, { next: Array(10).fill('captured') });
+		test.setTimeout(480_000);
+		// Ten clean takes of two frys each: the stub's default makes [ɨ] and [ʌ] Provisional, whose notices stay on screen by design.
+		await open(page, { next: Array(20).fill('captured') });
 		await toCapture(page);
 		await expect(cue(page)).toHaveText('Ready for [i].');
 		expect(await page.locator('.vowel-btn').count()).toBe(10);
@@ -78,10 +78,28 @@ test.describe('the new capture screen on the stub', () => {
 		const v = await stored(page);
 		expect(Object.keys(v.formants)).toHaveLength(10);
 		for (const f of Object.values(v.formants) as Array<{ visibility?: string }>) expect(f.visibility).toBe('zone');
-		expect(v.takes).toHaveLength(10);
+		expect(v.takes).toHaveLength(20); // one record a fry
+		for (const f of Object.values(v.formants) as Array<{ samples?: number }>) expect(f.samples).toBe(2);
 		expect(v.takes.every((t: { outcome: string; raw?: unknown; voiceType: string; visible: string }) => ['captured', 'provisional'].includes(t.outcome) && !!t.raw && t.voiceType === 'bass' && t.visible === 'zone')).toBe(true);
 		await page.getByRole('button', { name: 'See your vowel space' }).click();
 		await expect(page.getByRole('heading', { name: 'Your vowel space' })).toBeVisible();
+	});
+
+	test('the explanation of a take leaves while the take runs, returns after a take with no reading, and goes once a vowel is recorded', async ({ page }) => {
+		test.setTimeout(90_000);
+		await open(page, { next: ['error-no-audio', 'captured'] });
+		await toCapture(page);
+		const explain = page.locator('.explain-first');
+		await expect(explain).toBeVisible();
+		await page.locator('.main').click();
+		await expect(explain).toHaveCount(0);
+		await settled(page);
+		await expect(count(page)).toHaveText(counted(0));
+		await expect(explain).toBeVisible();
+		await page.locator('.main').click();
+		await expect(count(page)).toHaveText(counted(1), { timeout: 40_000 });
+		await settled(page);
+		await expect(explain).toHaveCount(0);
 	});
 
 	test('the chart glides to the focused vowel on every change of focus, it does not snap, and the hide box is not live during a take', async ({ page }) => {
@@ -354,9 +372,9 @@ test.describe('the new capture screen on the stub', () => {
 		await expect(page.locator('.capture')).toBeVisible(); // a notice to read: no automatic return
 		let v = await stored(page);
 		expect(v.formants.i.f1).toBe(296);
-		expect(v.takes.map((t: { outcome: string }) => t.outcome)).toEqual(['rolled-back']);
+		expect(v.takes.map((t: { outcome: string }) => t.outcome)).toEqual(['rolled-back']); // an unclear first fry ends the take
 		await settled(page);
-		await page.locator('.main').click(); // the second scripted take: an error
+		await page.locator('.main').click(); // the second take: an error at its first fry
 		await expect(cue(page)).toHaveText('No sound came through. Can you check the microphone and try again?', { timeout: 40_000 });
 		v = await stored(page);
 		expect(v.takes.map((t: { outcome: string; errorCode?: string }) => [t.outcome, t.errorCode])).toEqual([['rolled-back', undefined], ['failed', 'NO_AUDIO_INPUT']]);
@@ -410,7 +428,7 @@ test.describe('the new capture screen on the stub', () => {
 	});
 
 	test('there is no wheel, and an address still carrying the retired ?calibrate=new loads the same screen and breaks nothing', async ({ page }) => {
-		await open(page, { url: '/?calibrate=new&capture=stub' });
+		await open(page, { url: '/?calibrate=new&capture=stub&recording=earlier' });
 		await toCapture(page);
 		expect(await page.locator('.vowel-btn').count()).toBe(10);
 		expect(await page.locator('.pacifier, [class*="pacifier"]').count()).toBe(0);

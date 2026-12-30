@@ -54,29 +54,32 @@ async function read(page: Page, doc: (typeof DOCS)[number]) {
 	return m!;
 }
 
-for (const voice of ['none', 'type only', 'samples'] as const) {
-	test(`voice ${voice}: the three blank pages share a left edge, a width, and a top edge, in English and in French`, async ({ page, context }) => {
-		test.setTimeout(180_000);
-		const below: Record<string, Record<string, number>> = {};
-		for (const language of ['en', 'fr'] as const) {
-			const p = language === 'en' ? page : await context.newPage();
-			await open(p, language, voice);
-			const got: Record<string, Awaited<ReturnType<typeof read>>> = {};
-			for (const d of DOCS) got[d] = await read(p, d);
-			for (const d of DOCS) {
-				expect(Math.abs(got[d].left - got.text.left), `${language} ${d} left against TEXT`).toBeLessThan(0.05);
-				expect(Math.abs(got[d].width - got.text.width), `${language} ${d} width against TEXT`).toBeLessThan(0.05);
-				below[d] = { ...below[d], [language]: got[d].top - got[d].ruleBottom };
-				// The squircle's top edge is `HEADER_GAP + BLANK_ANCHOR` (16 + 315.2) below its own rule (absolute, so a change of the one shared number is seen, not only a difference between pages).
-				expect(Math.abs(got[d].top - got[d].ruleBottom - (RULED_GAP + RULED_ANCHOR)), `${language} ${d} top edge below its rule`).toBeLessThanOrEqual(0.5);
-				// The distance below its own rule is the anchor's, the same on all three pages. 0.5 px, not 0.05: the header's height is measured as a whole pixel (`offsetHeight`) and its rule sits at a fraction, so a taller header (MELODY in French with a voice type chosen) is up to half a pixel off its rule.
-				expect(Math.abs(got[d].top - got[d].ruleBottom - (got.text.top - got.text.ruleBottom)), `${language} ${d} top below its rule, against TEXT`).toBeLessThanOrEqual(0.5);
+/** Called by a test file of each project. As bare tests in this module they were registered once, so a run of both projects together lost the phone's. */
+export function onePageFrameTests() {
+	for (const voice of ['none', 'type only', 'samples'] as const) {
+		test(`voice ${voice}: the three blank pages share a left edge, a width, and a top edge, in English and in French`, async ({ page, context }) => {
+			test.setTimeout(180_000);
+			const below: Record<string, Record<string, number>> = {};
+			for (const language of ['en', 'fr'] as const) {
+				const p = language === 'en' ? page : await context.newPage();
+				await open(p, language, voice);
+				const got: Record<string, Awaited<ReturnType<typeof read>>> = {};
+				for (const d of DOCS) got[d] = await read(p, d);
+				for (const d of DOCS) {
+					expect(Math.abs(got[d].left - got.text.left), `${language} ${d} left against TEXT`).toBeLessThan(0.05);
+					expect(Math.abs(got[d].width - got.text.width), `${language} ${d} width against TEXT`).toBeLessThan(0.05);
+					below[d] = { ...below[d], [language]: got[d].top - got[d].ruleBottom };
+					// The squircle's top edge is `HEADER_GAP + BLANK_ANCHOR` (16 + 315.2) below its own rule (absolute, so a change of the one shared number is seen, not only a difference between pages).
+					expect(Math.abs(got[d].top - got[d].ruleBottom - (RULED_GAP + RULED_ANCHOR)), `${language} ${d} top edge below its rule`).toBeLessThanOrEqual(0.5);
+					// The distance below its own rule is the anchor's, the same on all three pages. 0.5 px, not 0.05: the header's height is measured as a whole pixel (`offsetHeight`) and its rule sits at a fraction, so a taller header (MELODY in French with a voice type chosen) is up to half a pixel off its rule.
+					expect(Math.abs(got[d].top - got[d].ruleBottom - (got.text.top - got.text.ruleBottom)), `${language} ${d} top below its rule, against TEXT`).toBeLessThanOrEqual(0.5);
+				}
+				if (DOCS.every((d) => Math.abs(got[d].ruleBottom - got.text.ruleBottom) < 0.05)) {
+					for (const d of DOCS) expect(Math.abs(got[d].top - got.text.top), `${language} ${d} top edge against TEXT`).toBeLessThan(0.05);
+				}
+				test.info().annotations.push({ type: 'measured-' + language, description: JSON.stringify(got) });
 			}
-			if (DOCS.every((d) => Math.abs(got[d].ruleBottom - got.text.ruleBottom) < 0.05)) {
-				for (const d of DOCS) expect(Math.abs(got[d].top - got.text.top), `${language} ${d} top edge against TEXT`).toBeLessThan(0.05);
-			}
-			test.info().annotations.push({ type: 'measured-' + language, description: JSON.stringify(got) });
-		}
-		for (const d of DOCS) expect(Math.abs(below[d].en - below[d].fr), `${d} top below its rule, English against French`).toBeLessThanOrEqual(0.5);
-	});
+			for (const d of DOCS) expect(Math.abs(below[d].en - below[d].fr), `${d} top below its rule, English against French`).toBeLessThanOrEqual(0.5);
+		});
+	}
 }

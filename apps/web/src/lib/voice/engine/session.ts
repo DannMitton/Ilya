@@ -47,6 +47,8 @@ export interface ReadinessHandlers {
 	 * computable until the signal side arrives.
 	 */
 	onQuiet(): void;
+	/** A fry was already sounding in the quiet second, so the room is measured once more. The screen stays on Silence. */
+	onQuietAgain?(): void;
 	/** Both steps are in and the gate has measured. */
 	onComplete(result: ReadinessResult): void;
 	/**

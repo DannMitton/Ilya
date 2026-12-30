@@ -56,10 +56,12 @@
 	const isClitic = $derived(isCliticWord(word));
 
 	// The acute on each stressed vowel of the word as printed: a compound has one in each part, and a kept old spelling (однѣхъ) counts its old vowels too.
+	// In POEM's own spelling a ё that Ilya put back is not written, so the acute stands on its letter («звѣ́здочка»).
+	const printed = $derived(word.sourceSpelling ?? word.cyrillic);
 	const displayCyrillic = $derived(
-		showStressDiacritics && word.cyrillic && takesAcute(word)
-			? withAcute(word.cyrillic, (nth) => nth === (word.governingStress?.[nth] ?? word.stressIndex), (c) => VOWEL_LETTER.test(c))
-			: word.cyrillic,
+		showStressDiacritics && printed && takesAcute(word)
+			? withAcute(printed, (nth) => nth === (word.governingStress?.[nth] ?? word.stressIndex), (c) => VOWEL_LETTER.test(c))
+			: printed,
 	);
 
 	// The gloss prints whole, in both languages, the singer's own included ("one hundred", "I love you").

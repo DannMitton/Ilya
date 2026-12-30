@@ -309,4 +309,27 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map<string,
   ['стенанья', { en: 'groaning, moaning', fr: 'gémissement' }],  // FR: a participle
   ['ужаснуться', { en: 'to be horrified', fr: 's’épouvanter' }],  // Filed under ужаснуть, to horrify someone; its other forms are in LIBRARY_GLOSSES
   ['ужасаться', { en: 'to be horrified', fr: 's’épouvanter' }],
+  // The French opened on another sense (library-glosses.ts, same note).
+  ['звёздочка', { en: 'small star', fr: 'petite étoile' }],
+  ['выбраться', { en: 'to get out', fr: 'sortir' }],
+  ['значит', { en: 'to mean, so', fr: 'signifier, donc' }],
+  ['покоен', { en: 'calm, tranquil', fr: 'tranquille, paisible' }],  // The short form is never "the late"
+  ['покойна', { en: 'calm, tranquil', fr: 'tranquille, paisible' }],  // The short form is never "the late"
+  ['покойно', { en: 'calm, tranquil', fr: 'tranquille, paisible' }],  // The short form is never "the late"
+  ['покойны', { en: 'calm, tranquil', fr: 'tranquille, paisible' }],  // The short form is never "the late"
+  ['ладой', { en: 'darling, sweetheart', fr: 'bien-aimé' }],
+  ['ладою', { en: 'darling, sweetheart', fr: 'bien-aimé' }],
+  ['усиленно', { en: 'hard, intensely', fr: 'intensément' }],
+  ['воротиться', { en: 'to return', fr: 'revenir' }],
+  ['уняться', { en: 'to grow quiet', fr: 'se calmer' }],
+  ['зримый', { en: 'to see', fr: 'voir' }],
+  ['зрю', { en: 'to see', fr: 'voir' }],
+  ['зришь', { en: 'to see', fr: 'voir' }],
+  ['зрит', { en: 'to see', fr: 'voir' }],
+  ['зрим', { en: 'to see', fr: 'voir' }],
+  ['зрите', { en: 'to see', fr: 'voir' }],
+  ['зрят', { en: 'to see', fr: 'voir' }],
+  ['десной', { en: 'right hand', fr: 'main droite' }],
+  ['сбиваться', { en: 'to lose the way', fr: 's’égarer' }],
+  ['кара', { en: 'punishment', fr: 'châtiment, punition' }],
 ]);

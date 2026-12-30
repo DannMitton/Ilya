@@ -67,6 +67,26 @@ export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: str
 	прелестный: { en: 'lovely', fr: 'charmant', lemma: 'милый', pos: 'adj' },
 	тянуться: { en: 'to wind, to trail', fr: 'onduler', lemma: 'виться', pos: 'verb' },
 	время: { en: 'time, season', fr: 'temps', lemma: 'пора', pos: 'noun' },
+	// Decided by Claude, whom Dann asked to judge the French (2026-12-29): the meaning is the line's own, and the dictionary opens on another.
+	коса: { en: 'to come undone', fr: 'se défaire', lemma: 'распуститься', pos: 'verb' },
+	прошлое: { en: 'to relive', fr: 'revivre', lemma: 'переживать', pos: 'verb' },
+	локон: { en: 'tight', fr: 'serré', lemma: 'крутой', pos: 'adj' },
+	мясо: { en: 'raw', fr: 'cru', lemma: 'сырой', pos: 'adj' },
+	хижина: { en: 'hut, home', fr: 'chaumière, hutte', lemma: 'куща', pos: 'noun' },
+	желание: { en: 'wish, inclination', fr: 'envie, désir', lemma: 'охота', pos: 'noun' },
+	добыча: { en: 'hunt', fr: 'chasse', lemma: 'охота', pos: 'noun' },
+	духота: { en: 'to be sultry', fr: 'être étouffant', lemma: 'парить', pos: 'verb' },
+	заросль: { en: 'thicket', fr: 'fourré, bois épais', lemma: 'чаща', pos: 'noun' },
+	облака: { en: 'bank, row', fr: 'banc, rangée', lemma: 'гряда', pos: 'noun' },
+	цветы: { en: 'to pick', fr: 'cueillir', lemma: 'рвать', pos: 'verb' },
+	канава: { en: 'ditch', fr: 'fossé', lemma: 'ров', pos: 'noun' },
+	твёрдость: { en: 'firmness, strength', fr: 'fermeté, force', lemma: 'крепость', pos: 'noun' },
+	покой: { en: 'calm, tranquil', fr: 'tranquille, paisible', lemma: 'покойный', pos: 'adj' },
+	гребень: { en: 'to comb', fr: 'peigner', lemma: 'чесать', pos: 'verb' },
+	смысл: { en: 'to mean, to signify', fr: 'signifier', lemma: 'значить', pos: 'verb' },
+	набожность: { en: 'devout woman', fr: 'dévote', lemma: 'богомолка', pos: 'noun' },
+	могила: { en: 'slab', fr: 'dalle', lemma: 'плита', pos: 'noun' },
+	усыпать: { en: 'to strew, to bestrew', fr: 'parsemer, joncher', lemma: 'усыпать', pos: 'verb' }, // the dictionary's own two, whole
 };
 
 export const LINE_READINGS: readonly LineReading[] = [
@@ -101,6 +121,28 @@ export const LINE_READINGS: readonly LineReading[] = [
 	['станет спе́ть', 'grammar', 'зреть'], // the ear of rye, not a singer
 	['младая Ли́ла', 'grammar', 'Лила'],
 
+	// The stress is the default's; the line settles only the meaning.
+	['распусти́лась коса', 'grammar', 'коса'],
+	['прошлое я вновь пережива́ю', 'grammar', 'прошлое'],
+	['кру́че локон', 'grammar', 'локон'],
+	['сыру́ю кость', 'grammar', 'мясо'],
+	['родная ку́ща', 'grammar', 'хижина'],
+	['нет охо́ты', 'grammar', 'желание'],
+	['с охо́ты', 'grammar', 'добыча'],
+	['не па́рил зной', 'grammar', 'духота'],
+	['в ча́ще', 'grammar', 'заросль'],
+	['в тёмной ча́ще', 'grammar', 'заросль'],
+	['облаков летучая гряда́', 'grammar', 'облака'],
+	['рву́ я цветы', 'grammar', 'цветы'],
+	['во рву́', 'grammar', 'канава'],
+	['разума кре́пость', 'grammar', 'твёрдость'],
+	['старость поко́йную', 'grammar', 'покой'],
+	['че́шет гриву', 'grammar', 'гребень'],
+	['чешу́ волосыньки', 'grammar', 'гребень'],
+	['плач мой зна́чит', 'grammar', 'смысл'],
+	['надзором богомо́лки', 'grammar', 'набожность'],
+	['могильных пли́т', 'grammar', 'могила'],
+	['меж пли́т', 'grammar', 'могила'],
 	// ── Pushkin ──
 	['ангелов полёт', 'metre'], // Пророк, iambic tetrameter; "flight", where по́лет is "he weeds"
 	['мудрыя змеи́', 'grammar'],
@@ -227,6 +269,7 @@ export const LINE_READINGS: readonly LineReading[] = [
 	['след ноги́', 'grammar'],
 
 	// ── Songs and romances ──
+	['усы́пят наше бедное кладбище', 'metre', 'усыпать'], // «Завещание», iambic: autumn leaves strew the graveyard, where усыпя́т is "lull to sleep"
 	['я та́ю как изнываю', 'metre', 'таять'], // «Почудились мне будто голоса»; таю́, "I hide", stays in «Мцыри» and in two other poems
 	['борону и со́ху', 'metre'], // Кольцов, «Песня пахаря»: every line ends on an unstressed syllable
 	['его вспо́ит вскормит', 'metre'],

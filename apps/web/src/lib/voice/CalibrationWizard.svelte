@@ -5,14 +5,18 @@
 	 * What it decides is which screen shows and what is saved. The take is `VowelCapture.svelte`'s, the test fry's numbers are `engine/readiness.ts`'s, and
 	 * storage is `profileStore.ts`'s. The one session is made here, so the microphone opens once for the fry and the vowels together.
 	 */
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import IlyaName from '$lib/components/IlyaName.svelte';
 	import Italics from '$lib/components/Italics.svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { ilyaItalic } from '$lib/italics';
 	import { captureSessionFor } from './capture-session';
+	import type { Arrival } from './chart/arrival';
 	import { printVowelSheet } from './chart/print-sheet';
 	import VowelSpaceSheet from './chart/VowelSpaceSheet.svelte';
+	import { circleOn } from './circle/circle-on';
+	import TestFryStage from './circle/TestFryStage.svelte';
+	import RemainingVowels from './circle/RemainingVowels.svelte';
 	import { READINESS_CLICKS } from './count-in';
 	import type { CaptureSession } from './engine/session';
 	import { isPersonal } from './engine/sung';
@@ -27,6 +31,7 @@
 	import { firstVowel } from './tour';
 	import { createVisit } from './visit';
 	import { createVoices } from './voices.svelte';
+	import VoiceOpening from './opening/VoiceOpening.svelte';
 	import VoiceTypeFirst from './VoiceTypeFirst.svelte';
 	import { spokenName } from './vowel-names';
 	import VowelCapture from './VowelCapture.svelte';
@@ -108,6 +113,8 @@
 	const profile = $derived(voices.profile);
 
 	let startVowel = $state<Vowel>('i'); // where the capture screen opens
+	let chosen = $state(false); // the singer asked to record it, by a door or under the chart, so the circle waits on it
+	let arrival = $state.raw<Arrival | null>(null); // the recording circle, on its way to becoming the summary's chart
 	let phase = $state<WizardPhase>(hasAnyReadings(untrack(() => voices.profile)) ? 'summary' : 'welcome');
 
 	/* N.164: answer each new `openRequest` once. Refused only for a door asked for over the capture screen (`requestRefused`); a
@@ -121,14 +128,17 @@
 		untrack(() => {
 			if (requestRefused(phase, req)) return;
 			if (req.phase === 'leave') { onLeave?.(); return; }
+			if (req.phase === 'opening') { resetFlow('opening'); return; }
 			const to = landingFor(req.phase, hasAnyReadings(profile));
 			if (to === 'capture') { startVowel = firstVowel(profile); captureKey += 1; }
 			resetFlow(to);
+			chosen = true;
 		});
 	});
 
 	// The voice type is asked before the first vowel only if the voice had none on arrival (Dann, 2026-09-30 12:44).
 	let askTypeFirst = $state(false);
+	let viaOpening = $state(false); // the opening passes Welcome by, so the test fry's last screen says and asks what Welcome does
 	$effect(() => { if (phase === 'welcome' && voices.store.activeId) askTypeFirst = !untrack(() => voiceType); });
 
 	/** Interrupt everything transient and show a phase. A take in progress is the capture screen's: it ends when that screen unmounts. */
@@ -136,6 +146,7 @@
 		if (phase === 'readiness') captureSession.cancel(); // a test fry holds the microphone
 		fry.reset();
 		confirmingReset = false;
+		chosen = false;
 		phase = to;
 	}
 
@@ -195,8 +206,18 @@
 
 	/** Welcome's Begin: to the screen before the test fry. Nothing listens. */
 	function beginReadiness() {
-		fry.reset();
+		fry.reset(); fry.cues.start(false);
+		viaOpening = false;
 		phase = 'readiness';
+	}
+
+	/** The opening's circle, inside the tap: a voice to keep the vowels in, if there is none, and the test fry at once. Its last screen asks the voice type, which Welcome would have asked. */
+	function takeTurn() {
+		if (!activeVoice) voices.create(voices.nextDefaultName);
+		askTypeFirst = !voiceType;
+		viaOpening = true;
+		phase = 'readiness';
+		fry.cues.start(true); fry.start();
 	}
 
 	/** On to the vowels, with the room notice if the test fry found the room lively. */
@@ -220,7 +241,23 @@
 		confirmingReset = false; // a Start over left half-answered must not wait for the singer's return
 		const to = landingFor('record', hasAnyReadings(profile)); // the seam's rule, once
 		if (to === 'capture') startVowel = firstVowel(profile);
+		chosen = true;
 		phase = to;
+	}
+
+	/** One of the three vowels under the chart. */
+	function recordOne(v: Vowel) {
+		confirmingReset = false;
+		startVowel = v;
+		chosen = true;
+		phase = 'capture';
+	}
+
+	/** The capture screen is done with: the summary, which the circle becomes where it was pressed. */
+	function toSummary(from?: Arrival) {
+		arrival = from ?? null;
+		phase = 'summary';
+		void tick().then(() => document.getElementById('vowel-sheet-title')?.focus({ preventScroll: arrival !== null }));
 	}
 
 	/** Leave the intake before the seventh core vowel. Nothing from this sitting is kept. */
@@ -281,9 +318,15 @@
 
 	<div class="wizard-body" id="calibration-wizard-body">
 	<!-- The switcher is in the VOICE pane at rest (`VoicePane.svelte`, by the seam). Here the voice's name is a plain label at the head of each screen; the summary's sheet carries it on its own line, so the label is not drawn there. -->
-	{#if activeVoice && phase !== 'summary'}<p class="wizard-voice-name">{activeVoice.name}</p>{/if}
+	{#if phase === 'opening'}
+		{#if takeoverVisible}<VoiceOpening {language} onstart={takeTurn} />{/if}
+	{:else if activeVoice && phase !== 'summary'}<p class="wizard-voice-name">{activeVoice.name}</p>{/if}
 
 	{#if activeVoice}
+		{#snippet onward()}
+			{#if viaOpening && askTypeFirst}<VoiceTypeFirst value={voiceType} {language} onchange={(id) => voices.setOwn({ voiceType: id })} />{/if}
+			<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
+		{/snippet}
 		{#if phase === 'welcome'}
 			<div class="wizard-phase">
 				<h2 id="wizard-title">{T('calib.welcome.title')}</h2>
@@ -301,9 +344,11 @@
 				{#if askTypeFirst}<VoiceTypeFirst value={voiceType} {language} onchange={(id) => voices.setOwn({ voiceType: id })} />{/if}
 				<button type="button" class="wizard-primary" onclick={beginReadiness}>{T('calib.welcome.beginButton')}</button>
 			</div>
+		{:else if phase === 'readiness' && circleOn() && fry.step !== 'before'}
+			<div class="wizard-phase" aria-live="polite"><TestFryStage {fry} {language} {reducedMotion} seven={viaOpening} {onward} /></div>
 		{:else if phase === 'readiness'}
 			<div class="wizard-phase" aria-live="polite">
-				<h2 id="wizard-title">{T('calib.readiness.title')}</h2>
+				<h2 id="wizard-title">{T(viaOpening && fry.step === 'done' ? 'opening.seven' : 'calib.readiness.title')}</h2>
 				{#if fry.step === 'before'}
 					<!-- What is coming, before anything runs (sheet lines 9 and 10, RATIFIED by Dann 2026-11-16). Nothing listens until Start. -->
 					<p class="wizard-lede">{T('calib.readiness.intro')}</p> <MicBefore session={captureSession} {language} place="readiness" />
@@ -315,20 +360,20 @@
 					<!-- No microphone: it states what happened, assigns no fault, and names the next action. The gate makes no claim about the room or the fry, and does not block. -->
 					<p class="wizard-lede"><Italics text={ilyaItalic(T('calib.readiness.noMic'))} /></p>
 					<button type="button" class="wizard-secondary" onclick={fry.start}>{T('calib.roster.tryAgain')}</button>
-					<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
+					{@render onward()}
 				{:else if fry.step === 'refused'}
 					<!-- No fry heard (sheet lines 13 and 14). Try again is quiet and first, Continue filled and last: the gate never blocks, and a strict verdict must not trap a singer in a loop (DESK DEFAULT). -->
 					<p class="wizard-lede">{T('calib.readiness.noFry')}</p>
 					<button type="button" class="wizard-secondary" onclick={fry.start}>{T('calib.roster.tryAgain')}</button>
-					<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
+					{@render onward()}
 				{:else}
-					<p class="wizard-lede">{T('calib.readiness.complete')}</p>
+					<p class="wizard-lede">{T(viaOpening ? 'opening.sevenHow' : 'calib.readiness.complete')}</p>
 					{#if fry.marginal}
 						<p class="wizard-guidance">
 							{T('calib.readiness.marginal')}
 						</p>
 					{/if}
-					<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
+					{@render onward()}
 				{/if}
 			</div>
 		{:else if phase === 'capture'}
@@ -347,13 +392,15 @@
 						>
 					</div>
 				{/if}
-				{#key captureKey}<VowelCapture session={captureSession} {language} {voiceType} {profile} {startVowel}
-					onCaptured={commitReading} onTake={voices.recordTake} onReturn={() => (phase = 'summary')} onClearAll={confirmReset} onLeave={leaveIntake} savedComplete={isPersonal(activeVoice?.formants ?? {})} {visit} onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />{/key}
+				{#key captureKey}<VowelCapture session={captureSession} {language} {voiceType} {profile} {startVowel} {chosen} told={viaOpening && fry.step === 'done'} cues={fry.cues}
+					onCaptured={commitReading} onTake={voices.recordTake} onReturn={toSummary} onClearAll={confirmReset} onLeave={leaveIntake} savedComplete={isPersonal(activeVoice?.formants ?? {})} {visit} onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />{/key}
 			</div>
 			{:else if phase === 'summary'}
 				<!-- YOUR VOWEL SPACE. The sheet is the whole summary: the chart, its one table, the legend, and the sources. Finish is filled and leads, with Print this sheet after it; the way back to the ten vowels and Start over are quiet (Dann 2026-09-10, "Filled Finish ... in that order"). -->
 				<div class="wizard-phase">
-					<VowelSpaceSheet {profile} {voiceType} {language} voiceName={activeVoice?.name} onLearnNote={onOpenLearnNote} />
+					<VowelSpaceSheet {profile} {voiceType} {language} voiceName={activeVoice?.name} onLearnNote={onOpenLearnNote} {arrival}>
+						{#snippet underChart()}{#if circleOn() && isPersonal(profile)}<RemainingVowels {profile} {language} onpick={recordOne} />{/if}{/snippet}
+					</VowelSpaceSheet>
 					<button type="button" class="wizard-primary" onclick={finish}>{T('calib.summary.finishButton')}</button>
 					<button type="button" class="wizard-secondary" onclick={() => printVowelSheet({ profile, voiceType, language, voiceName: activeVoice?.name })}>{T('sheet.print')}</button>
 					<button type="button" class="wizard-secondary" onclick={backToTen}>{T('calib.summary.backToTen')}</button>

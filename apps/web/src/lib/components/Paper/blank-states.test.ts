@@ -40,7 +40,7 @@ describe('the ratified words, verbatim, in both languages', () => {
 		'profile.blank': ['MELODY marks your own resonances as it draws your score.', 'Le CHANT trace votre partition en y marquant vos propres résonances.'],
 		'insights.blank': [
 			'INSIGHTS looks at how your voice meets your score, and comments on what it finds.',
-			'Les APERÇUS observent la rencontre de votre voix et de votre partition, et commentent ce qu\u2019ils y trouvent.',
+			'Les REMARQUES observent la rencontre de votre voix et de votre partition, et commentent ce qu\u2019elles y trouvent.',
 		],
 		'insights.silence.noScore': ['Add a score in INPUT to begin.', 'Ajoutez une partition dans ENTRÉE pour commencer.'],
 		'insights.silence.noVoice': ['Set up your voice in VOICE to begin.', 'Commencez par VOIX.'],

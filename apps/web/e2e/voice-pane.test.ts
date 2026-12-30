@@ -212,23 +212,21 @@ test.describe('the VOICE pane at rest', () => {
 			await toFry(page);
 			await expect(page.getByText('First, Ilya listens to the room for a moment.')).toBeVisible();
 			await page.waitForTimeout(1500);
-			await expect(page.locator('[data-part]')).toHaveCount(0); // nothing started by itself
+			await expect(page.locator('[data-test-fry]')).toHaveCount(0); // nothing started by itself
 			await page.getByRole('button', { name: /^start$/i }).click();
-			await expect(page.locator('[data-part]')).toHaveCount(3);
-			await expect(page.locator('[data-part="quiet"] .name')).toHaveText('Quiet');
-			await expect(page.getByText('Stay silent.')).toBeVisible();
+			await expect(page.locator('[data-test-fry="quiet"] h2')).toHaveText('Silence');
 			await expect(page.getByRole('button', { name: /^continue$/i })).toBeVisible({ timeout: 30_000 });
 		});
 		test('refuses a sound that is not fry: the line says so, Try again runs it again, Continue goes on, and the rate is not stored', async ({ page }) => {
 			await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass' }], 'no-fry');
 			await toFry(page);
 			await page.getByRole('button', { name: /^start$/i }).click();
-			await expect(page.getByText('Ilya heard the room, but no vocal fry.')).toBeVisible({ timeout: 30_000 });
+			await expect(page.locator('[data-test-fry="refused"]')).toBeVisible({ timeout: 30_000 });
 			const rec = (await stored(page)).voices[0].readiness;
 			expect(rec).toMatchObject({ measured: true, fryRateHz: null, fryRange: 'not-measured' });
-			await page.getByRole('button', { name: /^try again$/i }).click();
-			await expect(page.locator('[data-part]')).toHaveCount(3);
-			await expect(page.getByText('Ilya heard the room, but no vocal fry.')).toBeVisible({ timeout: 30_000 });
+			await page.getByRole('button', { name: /^try again$/i }).last().click();
+			await expect(page.locator('[data-test-fry="quiet"]')).toBeVisible();
+			await expect(page.locator('[data-test-fry="refused"]')).toBeVisible({ timeout: 30_000 });
 			await page.getByRole('button', { name: /^continue$/i }).click();
 			await expect(page.locator('.capture')).toBeVisible();
 		});
@@ -236,14 +234,14 @@ test.describe('the VOICE pane at rest', () => {
 			await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass' }], 'no-fry');
 			await toFry(page);
 			await page.getByRole('button', { name: /^start$/i }).click();
-			const refusal = page.getByText('Ilya heard the room, but no vocal fry.');
+			const refusal = page.locator('[data-test-fry="refused"]');
 			await expect(refusal).toBeVisible({ timeout: 30_000 });
 			expect((await stored(page)).voices[0].readiness).toMatchObject({ measured: true, fryRateHz: null, fryRange: 'not-measured' });
 			// The room changes: the stub switch reads its outcome once, so the test sets it on the session between the runs.
 			await page.evaluate(() => { (window as unknown as { __ilyaStubSession: { readiness: string } }).__ilyaStubSession.readiness = 'clear'; });
-			await page.getByRole('button', { name: /^try again$/i }).click();
+			await page.getByRole('button', { name: /^try again$/i }).last().click();
 			await expect(refusal).toHaveCount(0); // the refusal clears as the run starts
-			await expect(page.getByText('Readiness check complete.')).toBeVisible({ timeout: 30_000 });
+			await expect(page.locator('[data-heard] h2', { hasText: 'Success' })).toBeVisible({ timeout: 30_000 });
 			await expect(page.getByRole('button', { name: /^try again$/i })).toHaveCount(0);
 			const rec = (await stored(page)).voices[0].readiness;
 			expect(rec).toMatchObject({ measured: true, fryRange: 'clear' });
@@ -255,14 +253,14 @@ test.describe('the VOICE pane at rest', () => {
 			await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass' }]);
 			await toFry(page);
 			await page.getByRole('button', { name: /^start$/i }).click();
-			await expect(page.locator('[data-part]')).toHaveCount(3);
+			await expect(page.locator('[data-test-fry="quiet"]')).toBeVisible();
 			await page.locator('.takeover-back').click();
 			expect((await stored(page)).voices[0].readiness).toBeUndefined();
 			await page.waitForTimeout(7000); // longer than the whole run: nothing finishes behind the singer's back
 			expect((await stored(page)).voices[0].readiness).toBeUndefined();
 			await toFry(page); // a voice with nothing recorded meets Welcome again, then the "before" screen
 			await expect(page.getByRole('button', { name: /^start$/i })).toBeVisible();
-			await expect(page.locator('[data-part]')).toHaveCount(0);
+			await expect(page.locator('[data-test-fry]')).toHaveCount(0);
 		});
 		test('one microphone visit spans the test fry and the first vowel: closed before Start, open from Start, still open on the capture screen, closed on Back', async ({ page }) => {
 			await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass' }]);
@@ -291,8 +289,8 @@ test.describe('a take is never orphaned by a remount (fix 1 of the review of 38e
 		await expect(sentence(page)).toBeVisible();
 		await door(page, /^carry on recording$/i).click(); // a request from rest: the capture screen remounts
 		await expect(page.locator('.capture')).toBeVisible();
-		await page.locator('.main').click(); // Start: the count-in runs
-		await expect(page.locator('.main')).toBeDisabled();
+		await page.locator('.stage .circle').click(); // Start: the count-in runs
+		await expect(page.locator('[data-circle]')).toHaveAttribute('data-circle', 'breathe');
 		await page.waitForTimeout(800);
 		await page.locator('.takeover-back').click(); // Back mid-take
 		await expect(sentence(page)).toBeVisible();

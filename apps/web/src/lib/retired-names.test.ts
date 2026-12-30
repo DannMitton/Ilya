@@ -230,18 +230,18 @@ describe('no retired name is in anything a singer reads', () => {
 		const i18nText = (lang: Lang) => stringKeys().map((k) => t(k, lang)).join('\n');
 		expect(i18nText('en').length).toBeGreaterThan(5000);
 		expect(i18nText('en')).toContain('INSIGHTS');
-		expect(i18nText('fr')).toContain('APERÇUS');
+		expect(i18nText('fr')).toContain('REMARQUES');
 		for (const lang of ['en', 'fr'] as const) {
 			expect(learn[lang].length, `LEARN ${lang}`).toBeGreaterThan(5000);
 			expect(learn[lang], `LEARN ${lang}`).toContain('Grayson');
 			expect(guide[lang].length, `GUIDE ${lang}`).toBeGreaterThan(5000);
 		}
 		expect(guide.en).toContain('INSIGHTS');
-		expect(guide.fr).toContain('APERÇUS');
+		expect(guide.fr).toContain('REMARQUES');
 		for (const file of LEGEND_FILES) {
 			const text = legendLines(file).join('\n');
 			expect(text.length, file).toBeGreaterThan(5000);
-			expect(/INSIGHTS|APERÇUS/.test(text), file).toBe(true);
+			expect(/INSIGHTS|REMARQUES/.test(text), file).toBe(true);
 		}
 	});
 

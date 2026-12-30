@@ -99,8 +99,8 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 		'intake.view.poem': ['Poem', 'Poème'],
 		'intake.view.lyrics': ['Lyrics', 'Paroles'],
 		'intake.view.poemLine': [
-			'Edits here change the published poem. The sung words come from your score; edit them in LYRICS.',
-			'Les modifications faites ici changent le poème publié. Les paroles chantées viennent de votre partition; modifiez-les dans le champ PAROLES.',
+			'You’re editing the published poem in this box. To change the words you sing, toggle to LYRICS at its top right.',
+			'Vous modifiez le poème publié dans ce cadre. Pour changer les paroles que vous chantez, passez à PAROLES, en haut à droite du cadre.',
 		],
 		'intake.view.lyricsLine': [
 			'The words as sung, as the score sets them. Coloured words differ from the poem: a repeat, a change, or an addition.',
@@ -144,6 +144,37 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 		expect(tIfPresent('no.such.key', 'fr')).toBe('');
 		expect(tOrEnglish('no.such.key', 'fr')).toBe('[MISSING: no.such.key]');
 	});
+});
+
+/* The first page's Score (Dann 2026-12-29 18:14 UTC: "yes to Scores three lines as you propose"). */
+describe('ratified lines of INPUT after the first page’s Score', () => {
+	const LINES: Record<string, [string, string]> = {
+		'intake.score.placeholder': ['Add your score here: a PDF, a photo, or a MusicXML file.', 'Ajoutez ici votre partition\u00a0: un PDF, une photo ou un fichier MusicXML.'],
+		'intake.score.caption': ['Drop it in this box, or choose a file.', 'Déposez-la dans ce cadre, ou choisissez un fichier.'],
+		'intake.score.captionPhone': ['To add it, choose a file.', 'Pour l’ajouter, choisissez un fichier.'],
+	};
+	it('both languages, each with its link inside', () => {
+		for (const [key, [en, fr]] of Object.entries(LINES)) expect([t(key, 'en'), t(key, 'fr')], key).toEqual([en, fr]);
+		for (const lang of ['en', 'fr'] as const) for (const key of ['intake.score.caption', 'intake.score.captionPhone']) expect(t(key, lang)).toContain(t('intake.score.captionLink', lang));
+	});
+	it('the Poem line names LYRICS as the toggle does, so its link is found', () => {
+		for (const lang of ['en', 'fr'] as const) expect(t('intake.view.poemLine', lang)).toContain(t('intake.view.lyrics', lang).toUpperCase());
+	});
+});
+
+/* VOICE's opening (Dann 2026-12-29 18:08 UTC: "yes the table is fine"). */
+it('ratified lines of VOICE’s opening, both languages', () => {
+	const LINES: Record<string, [string, string]> = {
+		'opening.listen': ['Listen', 'Écoutez'],
+		'opening.fry': ['Vocal fry', 'Friture vocale'],
+		'opening.fryIs': ['A gentle, creaky sound, easy on the voice.', 'Un son doux et grésillant, sans effort pour la voix.'], // Ruled 2026-12-30 02:22 UTC
+		'opening.turn': ['Your turn', 'À vous'],
+		'opening.turnHow': ['Make your voice creak, like an old door opening slowly.', 'Faites grincer votre voix, comme une vieille porte qui s’ouvre lentement.'], // Ruled 2026-12-30 01:52 UTC
+		'opening.turnKept': ['Ilya measures the fry, then erases the sound on your device.', 'Ilya mesure la friture, puis efface le son sur votre appareil.'],
+		'opening.seven': ['Seven vowels', 'Sept voyelles'],
+		'opening.sevenHow': ['Record them in one sitting, about 20 seconds each.', 'Captez-les en une seule séance, environ 20 secondes chacune.'], // Ruled with 15; 20 approved with the screen, 2026-12-30 01:45 UTC
+	};
+	for (const [key, [en, fr]] of Object.entries(LINES)) expect([t(key, 'en'), t(key, 'fr')], key).toEqual([en, fr]);
 });
 
 /* QUEUE row 123. Two sentences in the Guide's `guide-witnesses` paragraph, ratified by Dann
@@ -365,7 +396,7 @@ const branches = {
 describe('row 97: the forecast heading', () => {
 	it('the Guide heading for the forecast reads as ruled, in both languages, and keeps its id', () => {
 		expect(branches.en).toContain('<h4 id="guide-markup-forecast">What INSIGHTS forecasts</h4>');
-		expect(branches.fr).toContain('<h4 id="guide-markup-forecast">Ce que prévoient les APERÇUS</h4>');
+		expect(branches.fr).toContain('<h4 id="guide-markup-forecast">Ce que prévoient les REMARQUES</h4>');
 		expect(guideSource).not.toContain('it does not declare');
 		expect(guideSource).not.toContain('ils ne déclarent pas');
 	});
@@ -378,7 +409,7 @@ describe('row 97: the three ratified Guide passages are seated', () => {
 	const pins: Array<[string, 'en' | 'fr', string]> = [
 		['A', 'en', 'INSIGHTS forecasts what a song is likely to ask of your voice'],
 		['A', 'en', 'equipping you with specific challenges to bring to your teacher.</p>'],
-		['A', 'fr', 'Les APERÇUS prévoient ce qu’une pièce demandera sans doute à votre voix'],
+		['A', 'fr', 'Les REMARQUES prévoient ce qu’une pièce demandera sans doute à votre voix'],
 		['A', 'fr', 'comment la pièce se situe par rapport à votre <em>zona di passaggio</em>'],
 		['A', 'fr', 'des défis précis à aborder avec votre professeure ou professeur.</p>'],
 		['B', 'en', 'MELODY draws its notation conventions from Mitton (2020, Appendices B and C).'],
@@ -387,7 +418,7 @@ describe('row 97: the three ratified Guide passages are seated', () => {
 		['B', 'fr', 'Sous la portée, le texte reprend les mêmes valeurs API, importées du TEXTE, en regard des paroles cyrilliques.</p>'],
 		['C', 'en', '<em>Ilya</em>’s main phonological authority, used with Grayson’s generous consent. MELODY and INSIGHTS implement an open and close timbre markup'],
 		['C', 'en', 'an <em>f</em><sub>R1</sub>/<em>f</em><sub>o</sub> crossing analysis, and sung-vowel modification advice.</p>'],
-		['C', 'fr', 'principale autorité phonologique d’<em>Ilya</em>, utilisée avec le généreux consentement de Grayson. Le CHANT et les APERÇUS mettent en œuvre'],
+		['C', 'fr', 'principale autorité phonologique d’<em>Ilya</em>, utilisée avec le généreux consentement de Grayson. Le CHANT et les REMARQUES mettent en œuvre'],
 		['C', 'fr', 'des croisements <em>f</em><sub>R1</sub>/<em>f</em><sub>o</sub> et des conseils de modification vocalique.</p>']
 	];
 	it.each(pins)('passage %s (%s) carries %#', (_p, lang, text) => {
@@ -412,7 +443,7 @@ describe('row 97: the three ratified Guide passages are seated', () => {
 describe('row 166: the six ratified placeholder strings', () => {
 	it('the lede: its first sentence only, EN and FR', () => {
 		expect(t('insights.generic.lede', 'en')).toBe('INSIGHTS is using research-based values for a {voiceType} voice, not your own samples. Sample the seven core vowels in vocal fry, in VOICE, to make these findings yours.');
-		expect(t('insights.generic.lede', 'fr')).toBe('Les APERÇUS utilisent des valeurs fondées sur la recherche pour le type de voix {voiceType}, et non vos propres échantillons. Échantillonnez les sept voyelles de base en friture vocale, dans VOIX, pour que ces constats deviennent les vôtres.');
+		expect(t('insights.generic.lede', 'fr')).toBe('Les REMARQUES utilisent des valeurs fondées sur la recherche pour le type de voix {voiceType}, et non vos propres échantillons. Échantillonnez les sept voyelles de base en friture vocale, dans VOIX, pour que ces constats deviennent les vôtres.');
 	});
 	it('the MELODY subtitle for a placeholder voice', () => {
 		expect(t('profile.subtitlePlaceholder', 'en')).toBe('Resonance profile: research-based values for a {voiceType} voice. These are not yet your personal resonances.');
@@ -494,7 +525,7 @@ describe('row 167: the Guide passage is seated whole, EN (09:42) and FR (09:52)'
 		'Vocal tract length shapes your resonance profile more than your range does. If you are a contralto, a countertenor, or a bass-baritone, we currently have no peer-reviewed sources for your voice type, so Ilya borrows the profile of the voice closest to yours in vocal tract length: mezzo-soprano for a contralto, bass for a bass-baritone, and mezzo and tenor together for a countertenor.',
 	];
 	const FR = [
-		'Tant que vous n’avez pas capté vos propres voyelles, le CHANT et les APERÇUS montrent ce qui est typique du type de voix que vous avez choisi. Pour voir comment la pièce convient à votre propre voix, captez vos sept voyelles de base dans VOIX.',
+		'Tant que vous n’avez pas capté vos propres voyelles, le CHANT et les REMARQUES montrent ce qui est typique du type de voix que vous avez choisi. Pour voir comment la pièce convient à votre propre voix, captez vos sept voyelles de base dans VOIX.',
 		'La longueur du conduit vocal façonne votre profil de résonance plus que ne le fait votre étendue. Si vous êtes contralto, contre-ténor ou baryton-basse, nous ne disposons actuellement d’aucune source évaluée par les pairs pour votre type de voix. Ilya emprunte donc le profil de la voix la plus proche de la vôtre par la longueur du conduit vocal\u00a0: mezzo-soprano pour un contralto, basse pour un baryton-basse, mezzo et ténor ensemble pour un contre-ténor.',
 	];
 	const passage = (lang: 'en' | 'fr') => {
@@ -577,7 +608,7 @@ describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 		['en', '<h4 id="guide-cite">How do I cite <em>Ilya</em>?</h4>'],
 		['en', '<p>Name the release that the footer of your page prints: Mitton, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>'],
 		['fr', '<h4 id="guide-version">De quelle version d’<em>Ilya</em> s’agit-il?</h4>'],
-		['fr', `<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}, une bêta publique. La lettre avance à chaque nouvelle version publique. Le pied de chaque page de TEXTE, de CHANT et d’APERÇUS que vous imprimez porte le même nom${NB}: une page peut ainsi être rattachée à la version qui l’a produite. Signaler joint la compilation à chaque signalement${NB}: {ILYA_BUILD}.</p>`],
+		['fr', `<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}, une bêta publique. La lettre avance à chaque nouvelle version publique. Le pied de chaque page de TEXTE, de CHANT et de REMARQUES que vous imprimez porte le même nom${NB}: une page peut ainsi être rattachée à la version qui l’a produite. Signaler joint la compilation à chaque signalement${NB}: {ILYA_BUILD}.</p>`],
 		['fr', '<h4 id="guide-cite">Comment citer <em>Ilya</em>?</h4>'],
 		['fr', `<p>Nommez la version qu’imprime le pied de votre page${NB}: MITTON, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>`],
 	];

@@ -1,8 +1,9 @@
 /**
  * N.199 Step 4b: the capture screen, rendered on the server. What a singer would see at rest for a few profiles. The taps, the
  * take, and Escape are exercised in the browser in Step 6; nothing here mounts or clicks.
+ * This is the earlier screen, behind `?recording=earlier` (`circle/circle-on.ts`); the breathing circle has its own tests.
  */
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { render } from 'svelte/server';
 import type { CalibratedFormant, Vowel } from './engine/types';
 import { VOWELS } from './engine/types';
@@ -24,6 +25,9 @@ const html = (props: Record<string, unknown> = {}) =>
 	}).body.replace(/&#39;/g, "'");
 const text = (h: string) => h.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 const buttons = (h: string) => [...h.matchAll(/<button[^>]*class="vowel-btn[^"]*"[^>]*aria-label="([^"]*)"/g)].map((m) => m[1]);
+
+beforeAll(() => void vi.stubGlobal('location', { search: '?recording=earlier' }));
+afterAll(() => void vi.unstubAllGlobals());
 
 describe('the screen at rest', () => {
 	it('opens on the vowel it is told, with the header, the count, and the symbol in its circle', () => {
@@ -147,7 +151,7 @@ describe('the screen at rest', () => {
 	it('speaks the vowel by its name in the live region and shows the bracketed symbol to the eye', () => {
 		const h = html({ profile: pick('i') , startVowel: 'e' });
 		expect(h).toMatch(/class="sr-only[^"]*"[^>]*role="status"[^>]*>Ready for the close-e vowel\./);
-		expect(h).toMatch(/class="cue[^"]*"[^>]*aria-hidden="true"[^>]*>Ready for \[e\]\./);
+		expect(h).toMatch(/class="cue[^"]*"[^>]*aria-hidden="true"[^>]*>(?:<!--.*?-->)*Ready for \[e\]\./);
 	});
 
 	it('says nothing that reads as a goal, a target, or a fault', () => {

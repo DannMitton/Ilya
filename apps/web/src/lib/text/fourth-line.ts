@@ -67,9 +67,24 @@ export async function loadFourthLine(manifest: FourthLineManifest, io: PoemIO): 
 	}
 }
 
+/** Endings and prefixes that old print spells its own way: «печальныя», «добраго», «ея», «онѣ», «разстаться». Both sides are folded alike, so only the pairing matters. */
+const OLD_FORMS: readonly [RegExp, string][] = [
+	[/(?<=\p{L}[ыи])я(?!\p{L})/gu, 'е'],
+	[/(?<=\p{L}{2})(?:аго|ого)(?!\p{L})/gu, 'ого'],
+	[/(?<=\p{L}{2})(?:яго|его)(?!\p{L})/gu, 'его'],
+	[/(?<!\p{L})ея(?!\p{L})/gu, 'ее'],
+	[/(?<!\p{L})(он|одн)е(?!\p{L})/gu, '$1и'],
+	[/(?<!\p{L})(бе|ра|ро|во|ни|и|чере|чре)з(?=с)/gu, '$1с'],
+];
+
 /** What a line of text is matched by: its Russian letters, folded as the poem matcher folds them, and its Latin ones («benedicite»). */
 export function lineLetters(text: string): string {
-	return [...text.toLowerCase()].map((ch) => (/\p{Script=Latin}/u.test(ch) ? ch : foldLetters(ch))).join('');
+	return text.split(/[\s\p{Pd}]+/u).map(wordLetters).join('');
+}
+
+function wordLetters(word: string): string {
+	const letters = [...word.toLowerCase()].map((ch) => (/\p{Script=Latin}/u.test(ch) ? ch : foldLetters(ch))).join('');
+	return OLD_FORMS.reduce((out, [old, modern]) => out.replace(old, modern), letters);
 }
 
 interface MatchedPiece {

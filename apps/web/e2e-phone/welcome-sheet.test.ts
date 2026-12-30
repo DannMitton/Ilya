@@ -89,7 +89,8 @@ test('phone: Begin closes the sheet and writes the flag; the pill switches to Fr
 	await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
 	await expect(page.locator('.sheet .canada')).toContainText('Gratuit et à code ouvert, sous licence publique générale GNU Affero, version 3.');
 	await page.getByRole('button', { name: 'Commencer' }).click();
-	await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
+	await expect(page.locator('.sheet .canada')).toHaveCount(0);
+	await expect(page.getByRole('dialog', { name: /ce que vous pouvez faire/ })).toBeVisible();
 	expect(await page.evaluate(() => localStorage.getItem('ilya:welcomeSeen'))).toBe('1');
 });
 

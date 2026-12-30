@@ -7,25 +7,30 @@ import { fillLibraryLine, introLine, libraryLineOf } from './input-line';
 
 describe('introLine', () => {
 	it('shows the replaced Poem line while Poem is the view, is empty, and Lyrics holds the score’s words', () => {
-		expect(introLine('poem', null, true, '')).toBe('intake.view.landedLyrics');
-		expect(introLine('poem', null, true, '  \n')).toBe('intake.view.landedLyrics');
-		expect(introLine('poem', 'lyrics', true, '')).toBe('intake.view.landedLyrics');
+		expect(introLine('poem', null, true, '', 'слова')).toBe('intake.view.landedLyrics');
+		expect(introLine('poem', null, true, '  \n', 'слова')).toBe('intake.view.landedLyrics');
+		expect(introLine('poem', 'lyrics', true, '', 'слова')).toBe('intake.view.landedLyrics');
 	});
 	it('never shows it under Lyrics, where “here” would be the wrong field, even just after a drop', () => {
-		expect(introLine('lyrics', 'lyrics', true, '')).toBe('intake.view.lyricsLine');
-		expect(introLine('lyrics', null, true, '')).toBe('intake.view.lyricsLine');
+		expect(introLine('lyrics', 'lyrics', true, '', 'слова')).toBe('intake.view.lyricsLine');
+		expect(introLine('lyrics', null, true, '', 'слова')).toBe('intake.view.lyricsLine');
 	});
 	it('does not show it once Poem holds text, or where Lyrics is the singer’s own', () => {
-		expect(introLine('poem', 'lyrics', true, 'Я на правду')).toBe('intake.view.poemLine');
-		expect(introLine('poem', null, false, '')).toBe('intake.view.poemLine');
+		expect(introLine('poem', 'lyrics', true, 'Я на правду', 'слова')).toBe('intake.view.poemLine');
+	});
+	it('draws the Poem line only where both fields hold words: with one of them empty there is nothing to tell apart', () => {
+		expect(introLine('poem', null, false, '', '')).toBeNull();
+		expect(introLine('poem', null, false, '', 'слова')).toBeNull();
+		expect(introLine('poem', null, false, 'Я на правду', ' \n')).toBeNull();
+		expect(introLine('poem', null, false, 'Я на правду', 'слова')).toBe('intake.view.poemLine');
 	});
 	it('names both fields where one file filled both, in either view', () => {
-		expect(introLine('lyrics', 'both', true, 'x')).toBe('intake.view.landedBoth');
-		expect(introLine('poem', 'both', true, 'x')).toBe('intake.view.landedBoth');
+		expect(introLine('lyrics', 'both', true, 'x', 'слова')).toBe('intake.view.landedBoth');
+		expect(introLine('poem', 'both', true, 'x', 'слова')).toBe('intake.view.landedBoth');
 	});
 	it('keeps the page-read-as-a-poem line in either view', () => {
-		expect(introLine('poem', 'poem', false, 'x')).toBe('intake.view.landedPoem');
-		expect(introLine('lyrics', 'poem', false, '')).toBe('intake.view.landedPoem');
+		expect(introLine('poem', 'poem', false, 'x', 'слова')).toBe('intake.view.landedPoem');
+		expect(introLine('lyrics', 'poem', false, '', 'слова')).toBe('intake.view.landedPoem');
 	});
 });
 
@@ -38,20 +43,20 @@ describe('the ratified words', () => {
 
 describe('introLine, with a library poem on the song (poem library, build 1; walk items 3 and 6)', () => {
 	it('under POEM, names the source quietly once the card is kept, and as based-on once it is edited', () => {
-		expect(introLine('poem', null, false, 'Дайте бокалы!', 'kept')).toBe('intake.view.libraryPoem');
-		expect(introLine('poem', null, false, 'Дайте бокалы!', 'edited')).toBe('intake.view.libraryPoemEdited');
-		expect(introLine('poem', null, true, 'Дайте бокалы!', 'kept')).toBe('intake.view.libraryPoem'); // a score's words in LYRICS do not hide it
+		expect(introLine('poem', null, false, 'Дайте бокалы!', 'слова', 'kept')).toBe('intake.view.libraryPoem');
+		expect(introLine('poem', null, false, 'Дайте бокалы!', 'слова', 'edited')).toBe('intake.view.libraryPoemEdited');
+		expect(introLine('poem', null, true, 'Дайте бокалы!', 'слова', 'kept')).toBe('intake.view.libraryPoem'); // a score's words in LYRICS do not hide it
 	});
 	it('under LYRICS, lyricsLine stands, whatever the source (review amendment 15)', () => {
-		expect(introLine('lyrics', null, false, 'x', 'kept')).toBe('intake.view.lyricsLine');
-		expect(introLine('lyrics', null, true, 'x', 'edited')).toBe('intake.view.lyricsLine');
+		expect(introLine('lyrics', null, false, 'x', 'слова', 'kept')).toBe('intake.view.lyricsLine');
+		expect(introLine('lyrics', null, true, 'x', 'слова', 'edited')).toBe('intake.view.lyricsLine');
 	});
 	it('falls back to poemLine where there is no library line: unanswered, her own poem, or an entry the library no longer has', () => {
-		expect(introLine('poem', null, false, 'x', null)).toBe('intake.view.poemLine');
-		expect(introLine('poem', null, false, 'x')).toBe('intake.view.poemLine');
+		expect(introLine('poem', null, false, 'x', 'слова', null)).toBe('intake.view.poemLine');
+		expect(introLine('poem', null, false, 'x', 'слова')).toBe('intake.view.poemLine');
 	});
 	it('still gives the Poem-empty line first where Poem is empty', () => {
-		expect(introLine('poem', null, true, '', 'kept')).toBe('intake.view.landedLyrics');
+		expect(introLine('poem', null, true, '', 'слова', 'kept')).toBe('intake.view.landedLyrics');
 	});
 	it('libraryLineOf: only an answered source, found in the library, makes a line', () => {
 		const source = { answered: true, edited: false };

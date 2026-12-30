@@ -24,19 +24,19 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,568 keys.
+   This file holds 1,613 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
    for a key that is live: search for its prefix.
 
-   a11y.           9  accessible names: lib/components/HeaderBar.svelte, lib/components/Drawer/Drawer.svelte, lib/score/Loupe.svelte, lib/score/CorrectionSurface.svelte, lib/components/Paper/Paper.svelte, lib/components/Paper/WordStack.svelte, lib/components/Drawer/InspectorPanel.svelte
+   a11y.          10  accessible names: lib/components/HeaderBar.svelte, lib/components/Welcome/FirstSheet.svelte, lib/components/Drawer/Drawer.svelte, lib/score/Loupe.svelte, lib/score/CorrectionSurface.svelte, lib/components/Paper/Paper.svelte, lib/components/Paper/WordStack.svelte, lib/components/Drawer/InspectorPanel.svelte
    aid.            3  lib/components/ReadingAid.svelte
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
    binder.        16  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RepertoirePanel.svelte
    calib.        115  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
-   capture.       67  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
+   capture.       71  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    chorus.         5  lib/components/Drawer/ChorusNote.svelte, routes/+page.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
    collide.        9  routes/+page.svelte
@@ -54,10 +54,11 @@
    group.          3  the drawer's band names: lib/components/Drawer/Drawer.svelte (LEGACY KEY: `group.scoreMarkup`)
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/guide-outline.ts
    input.          8  lib/components/Drawer/IntakePanel.svelte
-   insights.     250  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/primo-load.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
+   insights.     265  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/primo-load.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     65  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/TakeoverFrame.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    install.        9  lib/components/InstallPrompt.svelte
-   intake.        70  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   first.          7  lib/components/Welcome/FirstSheet.svelte
+   intake.        76  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MelodyPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
@@ -68,6 +69,7 @@
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.        20  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    offline.        2  lib/score/ScoreUploader.svelte, lib/score/page-upload.ts, lib/components/Reading/ReadingDocument.svelte
+   opening.       11  VOICE's opening: lib/voice/opening/VoiceOpening.svelte, lib/voice/CalibrationWizard.svelte
    pacifier.      16  lib/voice/capture-ritual.svelte.ts
    paper.          8  lib/components/Drawer/PaperSizeRow.svelte, lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
@@ -80,7 +82,7 @@
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
    select.         5  lib/components/Drawer/SearchableSelect.svelte
-   sheet.         19  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
+   sheet.         20  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
    shiftLyrics.    5  lib/score/CorrectionSurface.svelte
    song.           4  lib/omr/scan.ts, lib/library/notices.ts, routes/+page.svelte
    songs.         15  routes/+page.svelte, lib/components/Drawer/SongList.svelte, lib/components/Drawer/bandState.ts
@@ -250,10 +252,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// Fit, the tool's shown name until N.174, was invariant in French by his
 	// ruling of 2026-07-13, and the document was never called Fit.
 	'tab.markedScore':             { en: 'Melody',                       fr: 'Chant' },
-	// N.127. Studio's third document. « Aperçus » RULED by Dann 2026-09-12,
-	// and it is the only French N.127 increment 1 writes. Every `insights.*`
-	// key below carries the English in both slots, and its French is OWED.
-	'tab.insights':                { en: 'Insights',                     fr: 'Aperçus' },
+	// N.127. Studio's third document. « Remarques », feminine, RULED by Dann 2026-12-30 00:54 UTC,
+	// after Karine St-Pierre's suggestion, in place of « Aperçus » (2026-09-12).
+	'tab.insights':                { en: 'Insights',                     fr: 'Remarques' },
 	// The drawer's pull carries no visible word (N.73 S1 §2.7, Dann's ruling
 	// of 2026-08-19: fewer text elements onscreen). The ratified word is its
 	// ACCESSIBLE name instead, with aria-expanded carrying the state, so the
@@ -278,7 +279,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'a11y.tocToggle':              { en: 'Expand or collapse',           fr: 'Développer ou réduire' },
 	'a11y.tabs':                   { en: 'Navigation',                   fr: 'Navigation' },
 	// RULED by Dann 2026-12-28 06:32 UTC, EN and FR: what a screen reader says for Ilya's name in the header, which opens TEXT at the top of the page.
-	'a11y.home':                   { en: 'Ilya: go to the top of TEXT', fr: 'Ilya\u00a0: aller en haut de TEXTE' },
+	'a11y.home':                   { en: 'Ilya: what you can do', fr: 'Ilya\u00a0: ce que vous pouvez faire' },
+	// VOICE in the bar. CONTROLS has a button named VOICE too, so a screen reader hears where this one leads. It opens with the word that is seen.
+	'a11y.voice':                  { en: 'Voice: your vowels', fr: 'Voix\u00a0: vos voyelles' },
 	'a11y.paper':                  { en: 'the page',                         fr: 'la page' },
 	// Lane 172 (screen-reader pass; ruled by Dann 2026-12-20 18:31 UTC): what a screen reader says for the clitic arrow on a word, and the name of the Loupe's two-mode pill.
 	'a11y.proclitic':              { en: 'this clitic is attached to the next word', fr: 'ce clitique est lié au mot suivant' },
@@ -921,7 +924,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// non-breaking space before a colon. Coined by the desk: « grisés »,
 	// « laissés de côté », « en couleur », « un ajout », « en entier ».
 	//
-	// The French of `poemLine`, `landedLyrics`, `landedPoem`, the Lyrics
+	// The French of `landedLyrics`, `landedPoem`, the Lyrics
 	// placeholder, and the replace question below was RATIFIED by Dann
 	// 2026-10-16 19:54 to 20:11, with the English of the replace question.
 	// They name the field (« le champ Paroles », « le champ Poème »), as this
@@ -932,9 +935,13 @@ const strings: Record<string, Record<Language, string>> = {
 	// French ratified by Dann 2026-11-05 08:10: « D’après » (U+2019), PAROLES and POÈME as in `intake.view.*`.
 	'text.source.lyrics':        { en: 'From LYRICS', fr: 'D’après PAROLES' },
 	'text.source.poem':          { en: 'From POEM',   fr: 'D’après POÈME' },
-	'intake.view.poemLine':      { en: 'Edits here change the published poem. The sung words come from your score; edit them in LYRICS.', fr: 'Les modifications faites ici changent le poème publié. Les paroles chantées viennent de votre partition; modifiez-les dans le champ PAROLES.' },
+	// RULED by Dann 2026-12-29 18:11 UTC. LYRICS and PAROLES in it are the link that switches the view, so the name is spelled as `intake.view.lyrics`, in capitals.
+	'intake.view.poemLine':      { en: 'You’re editing the published poem in this box. To change the words you sing, toggle to LYRICS at its top right.', fr: 'Vous modifiez le poème publié dans ce cadre. Pour changer les paroles que vous chantez, passez à PAROLES, en haut à droite du cadre.' },
 	'intake.view.lyricsLine':    { en: 'The words as sung, as the score sets them. Coloured words differ from the poem: a repeat, a change, or an addition.', fr: 'Les paroles telles que chantées, comme la partition les place. Les mots en couleur diffèrent du poème\u00a0: une reprise, un changement ou un ajout.' },
 	// Row 210 (must-fix 3): Ilya compares POEM with LYRICS and cannot know what the composer chose. RATIFIED by Dann 2026-12-14 05:09 UTC.
+	// POEM's switch between modern spelling and its source's (ruled 2026-11-05). Both labels ruled by Dann 2026-12-29 02:55 UTC, in both languages.
+	'intake.view.originalSpelling': { en: 'Show original spelling', fr: 'Afficher l\u2019orthographe d\u2019origine' },
+	'intake.view.modernSpelling':   { en: 'Show modern spelling', fr: 'Afficher l\u2019orthographe moderne' },
 	'intake.view.omittedLine':   { en: 'Greyed words are in the poem but not in LYRICS.', fr: 'Les mots grisés figurent dans le poème, mais pas dans le champ PAROLES.' },
 	// Row 163 step 7: REPLACED, RATIFIED by Dann 2026-10-30 20:38 ("I ratify both"), one line in the same place. It shows under
 	// Poem while Poem is empty and Lyrics holds the score's words (`text/input-line.ts`).
@@ -1005,6 +1012,11 @@ const strings: Record<string, Record<Language, string>> = {
 	// reads it. Change one and change the other.
 	'intake.caption':     { en: 'A score or a photograph can go here too, or you can choose a file.', fr: 'Vous pouvez aussi déposer ici une partition ou une photo, ou choisir un fichier.' }, // RULED by Dann 2026-12-28, 06:57 UTC.
 	'intake.captionLink': { en: 'choose a file', fr: 'choisir un fichier' },
+	// INPUT after the first page's Score. RULED by Dann 2026-12-29 18:14 UTC.
+	'intake.score.placeholder': { en: 'Add your score here: a PDF, a photo, or a MusicXML file.', fr: 'Ajoutez ici votre partition\u00a0: un PDF, une photo ou un fichier MusicXML.' },
+	'intake.score.caption': { en: 'Drop it in this box, or choose a file.', fr: 'Déposez-la dans ce cadre, ou choisissez un fichier.' },
+	'intake.score.captionPhone': { en: 'To add it, choose a file.', fr: 'Pour l’ajouter, choisissez un fichier.' },
+	'intake.score.captionLink': { en: 'choose a file', fr: 'choisissez un fichier' },
 	// A text brought to INPUT (`components/Drawer/BroughtTextCard.svelte`). Ruled by Dann, EN and FR (2026-12-25 and 26); the link line's English is Dann's own.
 	'intake.brought.link': { en: 'While Ilya can’t read a website’s contents natively, you can copy a page’s contents and paste them here. Ilya filters out everything except the Russian.', fr: 'Puisqu’Ilya ne peut pas lire directement le contenu d’un site Web, vous pouvez le copier à partir de la page et le coller ici. Ilya n’en garde que le russe.' },
 	'intake.brought.open': { en: 'Open {site}', fr: 'Ouvrir {site}' },
@@ -1374,12 +1386,24 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.characteristics.editButton': { en: 'Edit voice characteristics', fr: 'Modifier les caractéristiques vocales' },
 	// UNUSED SINCE N.203 lane 60 Step 5 (the summary became "Your vowel space": same). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.characteristics.addButton': { en: 'Add voice characteristics', fr: 'Ajouter des caractéristiques vocales' },
+	// VOICE's opening (`voice/opening/VoiceOpening.svelte`). RULED by Dann 2026-12-29 18:08 UTC, but not the three `aria` lines, which are only heard.
+	'opening.listen': { en: 'Listen', fr: 'Écoutez' },
+	'opening.fry': { en: 'Vocal fry', fr: 'Friture vocale' },
+	'opening.fryIs': { en: 'A gentle, creaky sound, easy on the voice.', fr: 'Un son doux et grésillant, sans effort pour la voix.' }, // RULED by Dann 2026-12-30 02:22 UTC; French Claude's
+	'opening.turn': { en: 'Your turn', fr: 'À vous' },
+	'opening.turnHow': { en: 'Make your voice creak, like an old door opening slowly.', fr: 'Faites grincer votre voix, comme une vieille porte qui s’ouvre lentement.' }, // RULED by Dann 2026-12-30 01:52 UTC, in place of the line that sent the voice down; `door` in `voice/circle/words.ts` is the same line
+	'opening.turnKept': { en: 'Ilya measures the fry, then erases the sound on your device.', fr: 'Ilya mesure la friture, puis efface le son sur votre appareil.' },
+	'opening.seven': { en: 'Seven vowels', fr: 'Sept voyelles' }, // after an accepted fry, in place of `calib.readiness.complete`
+	'opening.sevenHow': { en: 'Record them in one sitting, about 20 seconds each.', fr: 'Captez-les en une seule séance, environ 20 secondes chacune.' }, // Ruled 2026-12-29 18:08 UTC with 15; 20, the length of the ratified take, approved with the whole screen 2026-12-30 01:45 UTC.
+	'opening.aria.listen': { en: 'Listen to the example', fr: 'Écouter l’exemple' },
+	'opening.aria.stop': { en: 'Stop the example', fr: 'Arrêter l’exemple' },
+	'opening.aria.start': { en: 'Start your vocal fry', fr: 'Commencer votre friture vocale' },
 	'calib.welcome.title': { en: 'Finding Your Resonances', fr: 'Trouver vos résonances' },
 	// Lane 173: the last two sentences (the other three vowels) RATIFIED by Dann 2026-12-20 17:07 UTC (card, EN and FR).
 	'calib.welcome.lede': { en: 'Ilya will measure your voice to build a resonance profile, which is a map of your voice\'s resonances that will be applied to your repertoire to determine how well it suits your voice. Follow the prompts. This wizard assumes you read IPA. You need a working microphone and a quiet place. Ilya builds your profile from seven core vowels, which together trace the outline of your vowel space. Record all seven in one sitting, and Ilya saves your profile. Then record the other three to complete your profile. If they are still new to you, Ilya can synthesize them until you do.', fr: 'Ilya mesurera votre voix afin de constituer un profil de résonances, c\u2019est-à-dire une carte des résonances de votre voix, qui sera ensuite appliquée à votre répertoire pour en évaluer la correspondance. Suivez les indications. Cet assistant présume que vous lisez l\u2019API. Il vous faut un microphone qui fonctionne et un endroit calme. Ilya établit votre profil à partir de sept voyelles de base, qui tracent ensemble le contour de votre espace vocalique. Captez les sept en une seule séance, et Ilya enregistre votre profil. Captez ensuite les trois autres pour compléter votre profil. Si elles vous sont encore nouvelles, Ilya peut les synthétiser d’ici là.' }, // RULED by Dann 2026-12-28, 06:57 UTC.
 	'calib.welcome.fryQuestion': { en: 'What is vocal fry?', fr: 'Qu\u2019est-ce que la friture vocale?' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:37; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
-	'calib.welcome.fryAnswer': { en: 'A low, creaky voice register, easy to sustain and gentle on the voice. Ilya reads your resonances from it.', fr: 'Un registre vocal grave et grésillant, facile à prolonger et doux pour la voix. Ilya y lit vos résonances.' }, // RULED by Dann 2026-12-28, 06:51 UTC (« prolonger »).
+	'calib.welcome.fryAnswer': { en: 'A gentle, creaky sound that your vocal folds make, easy on the voice. Above them, your tongue, jaw, and lips are free to shape any vowel.', fr: 'Un son doux et grésillant que produisent vos cordes vocales, sans effort pour la voix. Au-dessus d’elles, votre langue, votre mâchoire et vos lèvres restent libres de façonner n’importe quelle voyelle.' }, // RULED by Dann 2026-12-30 02:22 UTC; French Claude's
 	'calib.welcome.beginButton': { en: 'Begin', fr: 'Commencer' },
 	'calib.readiness.title': { en: 'Getting ready', fr: 'Préparation' },
 	// The readiness gate's copy, and `calib.roster.noiseFloorTitle` and `calib.challengingInvite.*`:
@@ -1410,7 +1434,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// UNUSED SINCE N.203 lane 60 Step 4 (each vowel no longer asks for the microphone again: it is one visit, and line 13's own clause replaces this). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.readiness.guidance': { en: 'You can carry on; each vowel asks for the microphone again.', fr: 'Vous pouvez poursuivre\u00a0: chaque voyelle redemande le microphone.' },
 	'calib.readiness.complete': { en: 'Readiness check complete.', fr: 'Vérification préalable terminée.' },
-	'calib.readiness.marginal': { en: 'Your fry is at the edge of what Ilya can measure. Try a little lower or higher.', fr: 'Votre friture est à la limite de ce qu’Ilya peut mesurer. Essayez un peu plus grave ou un peu plus aigu.' }, // RULED by Dann 2026-12-28, 06:57 UTC.
+	'calib.readiness.marginal': { en: 'Your fry is at the edge of what Ilya can measure. Try a slower or a faster creak.', fr: 'Votre friture est à la limite de ce qu’Ilya peut mesurer. Essayez un grésillement plus lent ou plus rapide.' }, // RULED by Dann 2026-12-30 02:22 UTC; French Claude's
 	// UNUSED SINCE N.199 (Step 8, Dann 2026-11-14 21:03): the wheel's capture branch of the wizard (queue, hold banner, Pause) is deleted and nothing reads this key. Kept and marked in place, with its ratified French.
 	'calib.capture.allSet': { en: 'All set.', fr: 'Tout est prêt.' },
 	// UNUSED SINCE N.203 lane 59 Step 7 (`cuePrefix` and `cueSuffix`): `capture.firstTime` holds the whole sentence. Kept, as the tree keeps its retired keys.
@@ -1433,7 +1457,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// UNUSED SINCE LANE 67 (Dann 2026-11-17 23:21 to 23:38: the summary no longer compares a reading with reference values; the mark is retired). Kept and marked in place, with its ratified French.
 	'calib.voiceTypeFirst.heading': { en: 'Your voice type', fr: 'Votre type de voix' },
 	// Re-ratified by Dann 2026-11-17 15:46 (en) and 15:47 (fr), after the block above was ratified 2026-09-30 verbatim: the voice type is scaffolding only (PRODUCT.md).
-	'calib.voiceTypeFirst.hint': { en: 'To get started right away, choose a voice type, and Ilya shows research-based values for it until you record your seven core vowels. “Not sure” is a valid answer, but then Ilya has no values to work from, so MELODY and INSIGHTS have less to show you.', fr: 'Pour commencer tout de suite, choisissez un type de voix, et Ilya présente des valeurs fondées sur la recherche pour ce type jusqu’à ce que vous captiez vos sept voyelles de base. «\u00a0Je ne sais pas\u00a0» est une réponse valable, mais Ilya n’a alors aucune valeur sur laquelle s’appuyer, et le CHANT et les APERÇUS ont donc moins à vous montrer.' },
+	'calib.voiceTypeFirst.hint': { en: 'To get started right away, choose a voice type, and Ilya shows research-based values for it until you record your seven core vowels. “Not sure” is a valid answer, but then Ilya has no values to work from, so MELODY and INSIGHTS have less to show you.', fr: 'Pour commencer tout de suite, choisissez un type de voix, et Ilya présente des valeurs fondées sur la recherche pour ce type jusqu’à ce que vous captiez vos sept voyelles de base. «\u00a0Je ne sais pas\u00a0» est une réponse valable, mais Ilya n’a alors aucune valeur sur laquelle s’appuyer, et le CHANT et les REMARQUES ont donc moins à vous montrer.' },
 	// UNUSED SINCE LANE 67 (same: the one note is on the take's own steadiness, `calib.summary.unstable`). Kept and marked in place, with its ratified French.
 	// UNUSED SINCE LANE 67 (same). Kept and marked in place, with its ratified French.
 	// The far-off [ɨ] message, RATIFIED by Dann 2026-11-13 15:29 (`docs/memory/OPEN.md`, "THE FAR-OFF [ɨ] MESSAGE"). Shown at the summary beside
@@ -1529,10 +1553,10 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.pane.door.again': { en: 'Record your vowel again', fr: 'Capter de nouveau votre voyelle' }, // RULED by Dann 2026-12-28, 06:54 UTC.
 	'calib.pane.door.space': { en: 'Your vowel space', fr: 'Votre espace vocalique' },
 	'calib.pane.door.describe': { en: 'Describe your voice', fr: 'D\u00e9crire votre voix' },
-	'calib.pane.door.insights': { en: 'What INSIGHTS shares, and how', fr: 'Ce que disent les APERÇUS, et comment' }, // RULED by Dann 2026-12-28, 06:59 UTC.
+	'calib.pane.door.insights': { en: 'What INSIGHTS shares, and how', fr: 'Ce que disent les REMARQUES, et comment' }, // RULED by Dann 2026-12-28, 06:59 UTC.
 	'calib.pane.chooseType': { en: 'Choose a voice type', fr: 'Choisir un type de voix' },
 	// Lane 113 (brief A1 r2 item 5, DESK DEFAULT): the first line of "What INSIGHTS shares, and how", as `calib.characteristics.lede` opens "Describe your voice". Read by `voice/InsightsShares.svelte`. French RULED by Dann, 2026-12-08 (his wording, « la façon dont ils présentent »); English a DESK DEFAULT.
-	'calib.insights.lede': { en: 'These answers shape what INSIGHTS comments on and how it presents each comment. Change them anytime.', fr: 'Ces réponses déterminent ce que les APERÇUS commentent et la façon dont ils présentent chaque commentaire. Modifiez-les à tout moment.' },
+	'calib.insights.lede': { en: 'These answers shape what INSIGHTS comments on and how it presents each comment. Change them anytime.', fr: 'Ces réponses déterminent ce que les REMARQUES commentent et la façon dont elles présentent chaque commentaire. Modifiez-les à tout moment.' },
 	// Sheet line 25, RATIFIED by Dann 2026-11-16 01:13 and 01:20 (English sheet r2, French sheet r1).
 	'calib.summary.backToTen': { en: 'Back to the ten vowels', fr: 'Retour aux dix voyelles' },
 	'calib.summary.finishButton': { en: 'Finish', fr: 'Terminer' },
@@ -1543,7 +1567,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// UNUSED SINCE N.203 lane 61 Step 2 (the characteristics screen left the takeover; the stations name themselves with `calib.pane.door.*`). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.characteristics.title': { en: 'Voice characteristics', fr: 'Caractéristiques vocales' },
 	// Lane 113 (brief A1 r2 item 8, DESK DEFAULT): "simply" and « simplement » dropped; nothing else changed. French RULED by Dann, 2026-12-08; English a DESK DEFAULT.
-	'calib.characteristics.lede': { en: 'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis stays broad for that dimension.', fr: 'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l\u2019analyse demeure générale sur ce point.' }, // RULED by Dann 2026-12-28, 06:59 UTC.
+	'calib.characteristics.lede': { en: 'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis stays broad for that dimension.', fr: 'Ces valeurs facultatives précisent le CHANT et les REMARQUES. Tout champ peut rester vide. Là où une valeur manque, l\u2019analyse demeure générale sur ce point.' }, // RULED by Dann 2026-12-28, 06:59 UTC.
 	'calib.characteristics.rangeHeading': { en: 'Range', fr: 'Étendue' },
 	'calib.characteristics.rangeLowLabel': { en: 'Lowest comfortable note', fr: 'Note la plus grave confortable' },
 	'calib.characteristics.rangeHighLabel': { en: 'Highest comfortable note', fr: 'Note la plus aiguë confortable' },
@@ -1966,10 +1990,10 @@ const strings: Record<string, Record<Language, string>> = {
 	//    The finding descriptions adapt `watchlist.ts`'s CLOSED copy (§A.150,
 	//    Dann 2026-07-22) with its leading "Bar N:" removed, because the tag
 	//    above each description already names the measure.
-	'insights.identity':           { en: 'INSIGHTS for {voice} · {voiceType} · calibrated {date}', fr: 'APERÇUS pour {voice} · {voiceType} · voyelles captées le {date}' }, // RULED by Dann 2026-12-28, 06:59 UTC.
-	'insights.identityUncalibrated': { en: 'INSIGHTS for {voice} · {voiceType} · not calibrated', fr: 'APERÇUS pour {voice} · {voiceType} · aucune voyelle captée' }, // 2026-12-28, follows the ruling of 06:59 UTC; not shown to Dann by itself.
+	'insights.identity':           { en: 'INSIGHTS for {voice} · {voiceType} · calibrated {date}', fr: 'REMARQUES pour {voice} · {voiceType} · voyelles captées le {date}' }, // RULED by Dann 2026-12-28, 06:59 UTC.
+	'insights.identityUncalibrated': { en: 'INSIGHTS for {voice} · {voiceType} · not calibrated', fr: 'REMARQUES pour {voice} · {voiceType} · aucune voyelle captée' }, // 2026-12-28, follows the ruling of 06:59 UTC; not shown to Dann by itself.
 	'insights.yourVoice':          { en: 'your voice',                   fr: 'votre voix' },
-	'insights.pageAria':           { en: 'Insights, page {n} of {total}', fr: 'Aperçus, page {n} sur {total}' },
+	'insights.pageAria':           { en: 'Insights, page {n} of {total}', fr: 'Remarques, page {n} sur {total}' },
 	// WHY `insights.fit.*` KEEPS ITS NAME. INSIGHTS was shown as Fit until 2026-09. N.174 (2026-09-27) renamed the code to Text, Markup, and
 	// Insights and the screen to TEXT, MELODY, and INSIGHTS, but renamed no string key: these keys are cited by name in
 	// `lib/insights/singer-blocks.ts` and in tests, and a key's name is not shown to a singer. A rename is mechanical and changes no word on the screen.
@@ -2064,19 +2088,19 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.method.untyped':     { en: 'Method: computed from your calibration of {date} and the score as sung, including repeats.', fr: 'Méthode\u00a0: calculé à partir de vos voyelles captées le {date} et de la partition telle que chantée, reprises comprises.' }, // 2026-12-28, follows the ruling of 06:59 UTC; not shown to Dann by itself.
 	// QUEUE row 166. RATIFIED: the lede, Dann 2026-11-09 16:13, cut to its first sentence by Dann 2026-11-10 12:56 (pinned in `ratified-lines.test.ts`). It is shown only for a
 	// voice declared as one of eight types and not calibrated (`analyze-score-adapter.ts`, `generic`); {voiceType} is the staff the values came from (`borrowedStaffLabel`, `voiceTypes.ts`, on the Tier 1 id alone), so a bass who typed octavist reads "bass" (lane 74, item 3).
-	'insights.generic.lede':       { en: 'INSIGHTS is using research-based values for a {voiceType} voice, not your own samples. Sample the seven core vowels in vocal fry, in VOICE, to make these findings yours.', fr: 'Les APERÇUS utilisent des valeurs fondées sur la recherche pour le type de voix {voiceType}, et non vos propres échantillons. Échantillonnez les sept voyelles de base en friture vocale, dans VOIX, pour que ces constats deviennent les vôtres.' },
+	'insights.generic.lede':       { en: 'INSIGHTS is using research-based values for a {voiceType} voice, not your own samples. Sample the seven core vowels in vocal fry, in VOICE, to make these findings yours.', fr: 'Les REMARQUES utilisent des valeurs fondées sur la recherche pour le type de voix {voiceType}, et non vos propres échantillons. Échantillonnez les sept voyelles de base en friture vocale, dans VOIX, pour que ces constats deviennent les vôtres.' },
 	// RATIFIED by Dann 2026-11-10 (row 166): the method line for those findings, which names no calibration and no date.
 	'insights.method.generic.typed':   { en: 'Method: drawn from research-based values for the voice type you chose (Bozeman 2021; Mitton 2020), the voice characteristics you typed, and the score as sung, including repeats.', fr: 'Méthode\u00a0: tiré de valeurs fondées sur la recherche pour le type de voix que vous avez choisi (Bozeman 2021; Mitton 2020), des caractéristiques vocales que vous avez indiquées et de la partition telle que chantée, reprises comprises.' },
 	'insights.method.generic.untyped': { en: 'Method: drawn from research-based values for the voice type you chose (Bozeman 2021; Mitton 2020) and the score as sung, including repeats.', fr: 'Méthode\u00a0: tiré de valeurs fondées sur la recherche pour le type de voix que vous avez choisi (Bozeman 2021; Mitton 2020) et de la partition telle que chantée, reprises comprises.' },
 	// Lane 148 fix 4 (Dann 2026-12-14): the page with a score and no measured voice. They replace `insights.silence.unmeasured` and `.findings`.
-	'insights.silence.begins':     { en: 'INSIGHTS begins with your voice. In VOICE, sample your seven core vowels in vocal fry or choose a voice type, and this page shows how the piece sits in it.', fr: 'Les APERÇUS commencent par votre voix. Dans VOIX, échantillonnez vos sept voyelles de base en friture vocale ou choisissez un type de voix, et cette page montre comment la pièce s’y place.' },
+	'insights.silence.begins':     { en: 'INSIGHTS begins with your voice. In VOICE, sample your seven core vowels in vocal fry or choose a voice type, and this page shows how the piece sits in it.', fr: 'Les REMARQUES commencent par votre voix. Dans VOIX, échantillonnez vos sept voyelles de base en friture vocale ou choisissez un type de voix, et cette page montre comment la pièce s’y place.' },
 	'insights.silence.openVoice':  { en: 'Open VOICE', fr: 'Ouvrir VOIX' },
 	// The blank-state ask, three forms, RATIFIED by Dann 2026-11-19 09:13 to 09:25 (`ratified-blank-state-blurbs_2026-11-19.md`, sections 3 and 4): the voice comes before the score. `noScore` was N.203's line 27 (RATIFIED 2026-11-16) and is reworded: the blurb that stood in its first sentence is now the page's own (`insights.blank`, `profile.blank`), and "the INPUT pane" loses its direction word. `noVoice` is ratified and read by nothing yet: a page with a score and no voice is not blank (lane 78, brief section 4, step 2).
 	'insights.silence.noScore':    { en: 'Add a score in INPUT to begin.', fr: 'Ajoutez une partition dans ENTRÉE pour commencer.' },
 	'insights.silence.noVoice':    { en: 'Set up your voice in VOICE to begin.', fr: 'Commencez par VOIX.' }, // RULED by Dann 2026-12-28, 06:59 UTC.
 	'insights.silence.noBoth':     { en: 'Set up your voice in VOICE, and add a score in INPUT, to begin.', fr: 'Commencez par VOIX, puis ajoutez une partition dans ENTRÉE.' }, // RULED by Dann 2026-12-28, 06:59 UTC.
-	// The INSIGHTS page's blank state, RATIFIED by Dann 2026-11-19 09:25. The French plural article and verb are the file's own for « Les APERÇUS ».
-	'insights.blank': { en: 'INSIGHTS looks at how your voice meets your score, and comments on what it finds.', fr: 'Les APERÇUS observent la rencontre de votre voix et de votre partition, et commentent ce qu\u2019ils y trouvent.' },
+	// The INSIGHTS page's blank state, RATIFIED by Dann 2026-11-19 09:25. The French plural article and verb are the file's own for « Les REMARQUES ».
+	'insights.blank': { en: 'INSIGHTS looks at how your voice meets your score, and comments on what it finds.', fr: 'Les REMARQUES observent la rencontre de votre voix et de votre partition, et commentent ce qu\u2019elles y trouvent.' },
 	// The method line of the page with no score (sheet lines 28 and 29, RATIFIED 2026-11-16). The third line, for a voice with nothing usable and no placeholder profile, `insights.method.noScore.none` (RATIFIED 2026-11-16 01:28), is RETIRED: the companion's table (`ratified-blank-state-blurbs_2026-11-19.md`, section 2 and its 2026-11-20 correction 1) gives that page both asks and no NOTES.
 	'insights.method.noScore.samples': { en: 'Method: from your resonance profile, measured in VOICE.', fr: 'Méthode\u00a0: à partir de votre profil de résonances, mesuré dans VOIX.' },
 	'insights.method.noScore.generic': { en: 'Method: drawn from research-based values for the voice type you chose (Bozeman 2021; Mitton 2020), until you sample the seven core vowels in vocal fry, in VOICE.', fr: 'Méthode\u00a0: tiré de valeurs fondées sur la recherche pour le type de voix que vous avez choisi (Bozeman 2021; Mitton 2020), jusqu’à ce que vous échantillonniez les sept voyelles de base en friture vocale, dans VOIX.' },
@@ -2321,6 +2345,22 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.event.pencil.many': { en: 'Mark these notes in your score.', fr: 'Marquez ces notes sur votre partition.' }, // RULED 15:40
 	'insights.event.pencil.one': { en: 'Mark this note in your score.', fr: 'Marquez cette note sur votre partition.' }, // RULED 15:40
 	'insights.event.lead.one': { en: 'In bar {bars},', fr: 'À la mesure {bars},' }, // RULED 21:48 ("In bar 15, the pitch reaches …")
+	// THE PLACE of a finding about one note (`place-text.ts`): its beat, or the word being sung where the beat isn't sure. WHERE is RULED (Dann 2026-12-29 03:00 UTC). The wording is RULED (Dann 2026-12-29 18:20 UTC; the French decided by Claude, as Dann asked at 18:18).
+	'insights.event.lead.beat.on': { en: 'On beat {beat} of bar {bars},', fr: 'Au {ordinal} temps de la mesure {bars},' },
+	'insights.event.lead.beat.after': { en: 'After beat {beat} of bar {bars},', fr: 'Après le {ordinal} temps de la mesure {bars},' },
+	'insights.event.lead.word': { en: 'On {place} in bar {bars},', fr: 'Sur {place}, à la mesure {bars},' },
+	'insights.event.leap.lead.beat.on': { en: 'The leap that lands on beat {beat} of bar {bars} crosses a resonance change for the vowel.', fr: 'Le saut qui aboutit au {ordinal} temps de la mesure {bars} franchit un changement de résonance pour la voyelle.' },
+	'insights.event.leap.lead.beat.after': { en: 'The leap that lands after beat {beat} of bar {bars} crosses a resonance change for the vowel.', fr: 'Le saut qui aboutit après le {ordinal} temps de la mesure {bars} franchit un changement de résonance pour la voyelle.' },
+	'insights.event.leap.lead.word': { en: 'The leap that lands on {place} in bar {bars} crosses a resonance change for the vowel.', fr: 'Le saut qui aboutit sur {place}, à la mesure {bars}, franchit un changement de résonance pour la voyelle.' },
+	'insights.event.leap.lead.within': { en: 'The leap within {place} in bar {bars} crosses a resonance change for the vowel.', fr: 'Le saut à l’intérieur {of}, à la mesure {bars}, franchit un changement de résonance pour la voyelle.' },
+	'insights.place.word': { en: '“{text}”', fr: '«\u00a0{text}\u00a0»' },
+	'insights.place.word.nth': { en: 'the {nth} “{text}”', fr: 'le {nth} «\u00a0{text}\u00a0»' },
+	'insights.place.syllable': { en: 'the “{text}” {of}', fr: 'le «\u00a0{text}\u00a0» {of}' },
+	'insights.place.syllable.nth': { en: 'the {nth} “{text}” {of}', fr: 'le {nth} «\u00a0{text}\u00a0» {of}' },
+	'insights.place.of': { en: 'of “{text}”', fr: 'de «\u00a0{text}\u00a0»' },
+	'insights.place.of.nth': { en: 'of the {nth} “{text}”', fr: 'du {nth} «\u00a0{text}\u00a0»' },
+	'insights.tag.beat.on': { en: 'beat {beat}', fr: 'temps {beat}' },
+	'insights.tag.beat.after': { en: 'after beat {beat}', fr: 'après le temps {beat}' },
 	'insights.event.lead.many': { en: 'In bars {bars},', fr: 'Aux mesures {bars},' }, // RULED 21:48
 	'insights.event.barRange': { en: '{a} to {b}', fr: '{a} à {b}' }, // DESK DRAFT: a place that spans bars
 	'insights.event.readingTopic.one': { en: 'Bar {bars}:', fr: 'Mesure {bars}\u00a0:' }, // DESK DRAFT: an event note's topic in Further reading
@@ -2329,8 +2369,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// THE LINES from what teachers and researchers observe (`insights/voice-lines.ts`). RULED by Dann on 2026-12-26, English and
 	// French, one at a time; each line's number in his list and the time (UTC) are on it. Their citations stand in the sentence.
 	'insights.event.sopranoMiddle': { en: 'About {share} of your singing in this song lies between {low} and {high}. Sopranos often experience a register shift here, midway through the middle voice (Miller 2000, p.\u00a0116). What helps your tone stay even through these notes?', fr: 'Environ {share} de votre chant dans cette pièce se situe entre {low} et {high}. Les sopranos y ressentent souvent un changement de registre, au milieu du médium (Miller 2000, p.\u00a0116). Qu’est-ce qui aide votre son à rester égal dans ces notes?' }, // RULED line 1, 07:45; "the middle voice" and « du médium », 2026-12-28
-	'insights.event.voicedOnset': { en: 'In bar {bar}, [{consonant}] starts a high note. Nix (2002, p.\u00a0219) writes that voiced consonants “can be quite problematic on high pitches”. Garcia (n.d., p.\u00a047) writes that [m], [n], [d], and [b] “greatly assist the utterance of high notes”. Which do you find here?', fr: 'À la mesure {bar}, [{consonant}] commence une note aiguë. Selon Nix (2002, p.\u00a0219), les consonnes sonores peuvent poser problème dans l’aigu. Selon Garcia (1901, p.\u00a055), le léger bruit de [m], [n], [d] ou [b] peut «\u00a0dans quelques cas\u00a0» faciliter l’attaque de la note élevée. Que constatez-vous ici?' }, // RULED line 2, 07:46 and 07:47; "n.d.", 2026-12-28
-	'insights.event.pretonicYa': { en: 'In bar {bar}, the я of “{word}” comes before the stress, on a higher note than the stressed syllable. *Ilya* writes [{vowel}]. In recordings of Russian art songs, singers reduced я more often in such places, usually toward [e], though they varied widely (Konoshenko 2020, pp. 73, 78). Which colour serves the word and the note for you?', fr: 'À la mesure {bar}, le я de «\u00a0{word}\u00a0» précède l’accent, sur une note plus haute que la syllabe accentuée. *Ilya* écrit [{vowel}]. Dans des enregistrements de mélodies russes, les interprètes réduisaient plus souvent le я à de tels endroits, en général vers [e], avec de grandes différences d’une personne à l’autre (Konoshenko 2020, p. 73, 78). Quelle couleur sert le mot et la note, selon vous?' }, // RULED line 3, 07:47
+	'insights.event.voicedOnset': { en: '{where} [{consonant}] starts a high note. Nix (2002, p.\u00a0219) writes that voiced consonants “can be quite problematic on high pitches”. Garcia (n.d., p.\u00a047) writes that [m], [n], [d], and [b] “greatly assist the utterance of high notes”. Which do you find here?', fr: '{where} [{consonant}] commence une note aiguë. Selon Nix (2002, p.\u00a0219), les consonnes sonores peuvent poser problème dans l’aigu. Selon Garcia (1901, p.\u00a055), le léger bruit de [m], [n], [d] ou [b] peut «\u00a0dans quelques cas\u00a0» faciliter l’attaque de la note élevée. Que constatez-vous ici?' }, // RULED line 2, 07:46 and 07:47; "n.d.", 2026-12-28
+	'insights.event.pretonicYa': { en: '{where} the я of “{word}” comes before the stress, on a higher note than the stressed syllable. *Ilya* writes [{vowel}]. In recordings of Russian art songs, singers reduced я more often in such places, usually toward [e], though they varied widely (Konoshenko 2020, pp. 73, 78). Which colour serves the word and the note for you?', fr: '{where} le я de «\u00a0{word}\u00a0» précède l’accent, sur une note plus haute que la syllabe accentuée. *Ilya* écrit [{vowel}]. Dans des enregistrements de mélodies russes, les interprètes réduisaient plus souvent le я à de tels endroits, en général vers [e], avec de grandes différences d’une personne à l’autre (Konoshenko 2020, p. 73, 78). Quelle couleur sert le mot et la note, selon vous?' }, // RULED line 3, 07:47
 	'insights.event.mezzoClimb': { en: '{count} phrases in this song climb to your secondo passaggio or past it. For a mezzo-soprano, that climb moves away from the “comfort zone”, and may ask more of you than of a soprano (Lauricella 2021, p.\u00a024). How does your voice change as the line rises?', fr: '{count} phrases de cette pièce montent jusqu’à votre *secondo passaggio* ou au-delà. Chez la mezzo-soprano, cette montée s’éloigne de la zone de confort, et elle peut vous demander davantage qu’à une soprano (Lauricella 2021, p.\u00a024). Comment votre voix change-t-elle quand la ligne monte?' }, // RULED line 4, 07:48; {count} is always two or more
 	'insights.event.tenorE4': { en: 'The line rises through E4 to G4 in bar {up}, and comes back down through E4 in bar {down}. In exercises on this pattern, tenors’ E4 “not infrequently” has the better timbre on the way down from G4 (Miller 1993, p.\u00a055). What can your falling E4 teach your rising one?', fr: 'La ligne monte au G4 en passant par le E4 à la mesure {up}, puis redescend par le E4 à la mesure {down}. Dans les exercices sur ce motif, il n’est pas rare que le E4 du ténor ait un meilleur timbre en redescendant du G4 (Miller 1993, p.\u00a055). Que peut apprendre votre E4 de la descente à celui de la montée?' }, // RULED line 5, 07:48
 	'insights.event.tenorE4.sameBar': { en: 'In bar {up}, the line rises through E4 to G4, and comes back down through E4. In exercises on this pattern, tenors’ E4 “not infrequently” has the better timbre on the way down from G4 (Miller 1993, p.\u00a055). What can your falling E4 teach your rising one?', fr: 'À la mesure {up}, la ligne monte au G4 en passant par le E4, puis redescend par le E4. Dans les exercices sur ce motif, il n’est pas rare que le E4 du ténor ait un meilleur timbre en redescendant du G4 (Miller 1993, p.\u00a055). Que peut apprendre votre E4 de la descente à celui de la montée?' }, // RULED 2026-12-28: line 5 where one bar holds both E4s; only its first sentence differs
@@ -2461,7 +2501,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// ── N.172: the Insights intake, RATIFIED by Dann 2026-09-25, English 14:32 to 14:45,
 	//    French 14:46 to 14:51 (`draft-n172-intake-survey_r1`, `draft-n172-intake-french_r1`).
 	//    *piano* and *forte* are <em> in the French, rendered with {@html} like `footer.attribution`.
-	'voiceIntake.intro': { en: '{count} quick questions so INSIGHTS understands your voice. Skip any you like, and change your answers whenever you want.', fr: '{count} questions rapides pour que les APERÇUS comprennent votre voix. Passez celles que vous voulez, et modifiez vos réponses quand vous le souhaitez.' },
+	'voiceIntake.intro': { en: '{count} quick questions so INSIGHTS understands your voice. Skip any you like, and change your answers whenever you want.', fr: '{count} questions rapides pour que les REMARQUES comprennent votre voix. Passez celles que vous voulez, et modifiez vos réponses quand vous le souhaitez.' },
 	'voiceIntake.count.2': { en: 'Two', fr: 'Deux' },
 	'voiceIntake.count.3': { en: 'Three', fr: 'Trois' },
 	'voiceIntake.count.4': { en: 'Four', fr: 'Quatre' },
@@ -2513,13 +2553,13 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.acoustics.4': { en: 'I use them in my teaching or my practice.', fr: 'Je les emploie dans mon enseignement ou ma pratique.' },
 	'voiceIntake.acoustics.5': { en: 'I read and discuss voice acoustics research.', fr: 'Je lis et commente la recherche en acoustique vocale.' },
 	// English and French RULED by Dann, 2026-12-08, reopening his ratification of 2026-09-25 (lane 113): a fieldset legend that ends with a full stop, as `voiceIntake.appear.count` does.
-	'voiceIntake.topics.stem': { en: 'Choose what you would like INSIGHTS to comment on.', fr: 'Choisissez ce que vous aimeriez que les APERÇUS commentent.' },
+	'voiceIntake.topics.stem': { en: 'Choose what you would like INSIGHTS to comment on.', fr: 'Choisissez ce que vous aimeriez que les REMARQUES commentent.' },
 	'voiceIntake.topic.high': { en: 'High notes', fr: 'Les notes aiguës' },
 	'voiceIntake.topic.low': { en: 'Low notes', fr: 'Les notes graves' },
 	'voiceIntake.topic.passaggi': { en: 'Moving through the passaggi', fr: 'La traversée des <em>passaggi</em>' },
 	'voiceIntake.topic.sustained': { en: 'Sustained notes', fr: 'Les notes prolongées' },
 	'voiceIntake.topic.softHigh': { en: 'Soft singing up high', fr: 'Le chant <em>piano</em> dans l\u2019aigu' },
-	'voiceIntake.topic.other': { en: 'Other things worth noticing', fr: 'Les autres points à remarquer' },
+	'voiceIntake.topic.other': { en: 'Other things worth noticing', fr: 'Les autres points à relever' },
 	'voiceIntake.appear.heading': { en: 'How comments appear', fr: 'Présentation des commentaires' },
 	// Lane 113 (brief A1 r2 item 9): no "should". English and French RULED by Dann, 2026-12-08, his wording: a fieldset legend that ends with a full stop, an instruction parallel with `voiceIntake.topics.stem`.
 	'voiceIntake.appear.count': { en: 'Choose how many suggestions each comment shows.', fr: 'Choisissez combien de suggestions chaque commentaire affiche.' },
@@ -2821,7 +2861,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.guide.future': { en: 'Where is Ilya headed?', fr: 'O\u00f9 va Ilya?' },
 	'toc.guide.version': { en: 'Which Ilya is this?', fr: 'De quelle version d\u2019Ilya s\u2019agit-il?' },
 	'toc.guide.cite': { en: 'How do I cite Ilya?', fr: 'Comment citer Ilya?' },
-	'toc.guide.markup-forecast': { en: 'What INSIGHTS forecasts', fr: 'Ce que pr\u00e9voient les APER\u00c7US' },
+	'toc.guide.markup-forecast': { en: 'What INSIGHTS forecasts', fr: 'Ce que pr\u00e9voient les REMARQUES' },
 	'toc.guide.markup-characteristics': { en: 'Voice characteristics', fr: 'Caract\u00e9ristiques vocales' },
 	'toc.guide.markup-notation': { en: 'The notation conventions used by MELODY', fr: 'Les conventions de notation utilisées par le CHANT' },
 	'toc.guide.walk-notation': { en: 'Notation preferences', fr: 'Les préférences de notation' },
@@ -2882,6 +2922,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'sheet.col.fr2': { en: 'Hz and note', fr: 'Hz et note' },
 	// N.203 sheet-english r2 / sheet-french r1, RATIFIED by Dann 2026-11-16 (01:13 English, 01:20 French), line 26b.
 	'sheet.legend.sung': { en: 'A vowel you recorded, measured in vocal fry.', fr: 'Une voyelle que vous avez captée, mesurée en friture vocale.' },
+	'sheet.legend.uncertain': { en: 'A ring marks an uncertain vowel: its samples didn’t match. Re-take it anytime.', fr: 'Un anneau marque une voyelle incertaine\u00a0: ses échantillons ne concordaient pas. Reprenez-la à tout moment.' },
 	'sheet.legend.placeholder': { en: 'A research-based value for your chosen voice type. Your own profile replaces these once you’ve recorded all seven core vowels.', fr: 'Une valeur fondée sur la recherche pour le type de voix choisi. Votre propre profil la remplace une fois vos sept voyelles de base captées.' }, // RULED by Dann 2026-12-28, 06:56 UTC.
 	'sheet.legend.synthetic': { en: 'A synthetic value, until you record this vowel.', fr: 'Une valeur de synthèse, jusqu’à ce que vous captiez cette voyelle.' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:27; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
@@ -2914,6 +2955,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.part.sing': { en: 'Sing', fr: 'Chant' },
 	'capture.part.shape': { en: 'Shape', fr: 'Forme' },
 	'capture.part.fry': { en: 'Fry', fr: 'Friture' },
+	/* RULED by Dann, English and French, 2026-12-26 07:12 UTC. The breath is timed to it (`voice/count-in.ts`). */
+	'capture.cue.rest': { en: 'Stop. Breathe, and maintain the shape of your vocal tract for that vowel.', fr: 'Arrêtez. Respirez, et maintenez la forme de votre conduit vocal pour cette voyelle.' },
 	'capture.cue.breathe': { en: 'Breathe.', fr: 'Respirez.' },
 	// N.203 counted forms and consent captions (sheet-english r2 and sheet-french r1, RATIFIED by Dann 2026-11-16 01:35; lines 22 and 23). Numbers in words,
 	// two to nine (the sheets' rule "words (one to nine)", one being "the last one"); {vowels} is a bracketed list in `VOWELS` order, `capture.list.and` its word.
@@ -2933,7 +2976,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.number.9': { en: 'nine', fr: 'neuf' },
 	// N.203 sheet line 17, RATIFIED (2026-11-16 01:13 English, 01:20 French): the first-time explanation, with {v} the bracketed symbol.
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:23; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
-	'capture.firstTime': { en: 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures the fry to find your resonances.', fr: '«\u00a0Commencer\u00a0» vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, dans le grave ou le médium, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors\u00a0: cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya mesure la friture pour trouver vos résonances.' }, // 2026-12-28, follows the ruling of 06:57 UTC; not shown to Dann by itself. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
+	'capture.firstTime': { en: 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya compares two fry samples to find your resonances.', fr: '«\u00a0Commencer\u00a0» vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, dans le grave ou le médium, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors\u00a0: cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya compare deux échantillons de friture pour trouver vos résonances.' }, // 2026-12-28, follows the ruling of 06:57 UTC; not shown to Dann by itself. Then 2026-12-28 23:29 UTC, Karine St-Pierre’s French.
 	// N.203 sheet line 24, RATIFIED by Dann 2026-11-16 01:13 and 01:20.
 	'capture.seeSpace': { en: 'See your vowel space', fr: 'Voir votre espace vocalique' },
 	'capture.stop': { en: 'Stop', fr: 'Arrêter' },
@@ -2959,6 +3002,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.stuck.last': { en: '{v} isn’t reading clearly today. Ilya builds your profile from all seven core vowels in one set. Try it again now, or come back another day and start a fresh set.', fr: '{v} ne se lit pas nettement aujourd’hui. Ilya établit votre profil à partir des sept voyelles de base captées en une seule série. Réessayez-la maintenant ou revenez un autre jour pour commencer une nouvelle série.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'capture.stuck.tryAgain': { en: 'Try again', fr: 'Réessayer' },
 	'capture.stuck.anotherDay': { en: 'Another day', fr: 'Un autre jour' },
+	/* The circle-back (`voice/VowelCapture.svelte`). RULED by Dann, English and French, 2026-12-26: `thirdFry` 07:25 UTC, and `stillApart`, `capture.button.uncertain`, `sheet.legend.uncertain`, and the last sentence of `capture.firstTime` 08:01 UTC. */
+	'capture.thirdFry': { en: 'Your two samples of {v} don’t match, and a third will help Ilya choose between them. Please record {v} once more.', fr: 'Vos deux échantillons de {v} ne concordent pas\u00a0: un troisième aidera Ilya à trancher. Veuillez capter {v} une fois de plus.' },
+	'capture.stillApart': { en: 'Your three samples of {v} still don’t match, so Ilya averages the two closest and marks {v} as uncertain. Re-take it anytime.', fr: 'Vos trois échantillons de {v} ne concordent toujours pas\u00a0: Ilya fait la moyenne des deux plus proches et marque {v} comme incertaine. Reprenez-la à tout moment.' },
 	'capture.skipped.one': { en: 'One more: {v}, which you skipped earlier. Try it now.', fr: 'Encore une\u00a0: {v}, que vous avez passée plus tôt. Essayez-la maintenant.' },
 	'capture.skipped.many': { en: '{vowels}, which you skipped earlier. Try them now.', fr: '{vowels}, que vous avez passées plus tôt. Essayez-les maintenant.' },
 	'capture.leave.body': { en: 'Ilya saves your profile once all seven core vowels are recorded. You have {n} to go. If you leave now, you begin a fresh set next time.', fr: 'Ilya enregistre votre profil une fois les sept voyelles de base captées. Il vous en reste {n}. Si vous quittez maintenant, vous repartirez d’une nouvelle série la prochaine fois.' },
@@ -2970,6 +3016,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.hint.finished': { en: 'Tap any vowel to focus on it. Re-take records it again.', fr: 'Appuyez sur une voyelle pour l’afficher. «\u00a0Reprendre\u00a0» la capte de nouveau.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'capture.hint.confirmClear': { en: 'Tap Clear all to clear every reading for this voice.', fr: 'Appuyez sur «\u00a0Tout effacer\u00a0» pour effacer toutes les lectures de cette voix.' }, // 2026-12-28 23:29 UTC, Dann took Karine St-Pierre’s French (rulings/karine-french_r1_2026-12-28.md).
 	'capture.button.sung': { en: 'recorded', fr: 'captée' },
+	'capture.button.uncertain': { en: 'uncertain', fr: 'incertaine' },
 	'capture.button.placed': { en: 'synthetic value', fr: 'valeur de synthèse' },
 	'capture.button.notYet': { en: 'not yet recorded', fr: 'pas encore captée' },
 	'capture.button.selected': { en: 'selected', fr: 'sélectionnée' },
@@ -3009,6 +3056,14 @@ const strings: Record<string, Record<Language, string>> = {
 	'welcome.credit': { en: 'Made by <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, voice teacher and researcher, on the method in Craig Grayson\u2019s <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012) and on Dann’s own doctoral research, <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).', fr: 'Créé par <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, professeur de chant et chercheur, d’après la méthode de Craig Grayson, <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012), et les recherches doctorales de Dann, <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).' }, // RULED by Dann 2026-12-28, 06:58 UTC.
 	'welcome.madeIn': { en: 'Made with love in Canada, in English and French.', fr: 'Fait avec cœur au Canada, en anglais et en français.' },
 	'welcome.licenceShort': { en: 'Free and open source under the <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License, version 3</a>.', fr: 'Gratuit et à code ouvert, sous <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">licence publique générale GNU Affero, version\u00a03</a>.' }, // RULED by Dann 2026-12-28, 06:58 UTC.
+	// THE FIRST PAGE (`components/Welcome/FirstSheet.svelte`). RULED by Dann 2026-12-29, 03:57 to 04:24 UTC, EN and FR. `[…]` never breaks across lines.
+	'first.text': { en: 'Text', fr: 'Texte' },
+	'first.text.line': { en: 'Automatic transcription of your Russian text into [familiar word stacks.]', fr: '[Transcription automatique] [de votre texte russe,] [mot à mot,] [en colonnes familières.]' },
+	'first.score': { en: 'Score', fr: 'Partition' },
+	'first.score.line': { en: 'Your [pitch/vowel] combinations explored and explained.', fr: 'Vos combinaisons [hauteur-voyelle], explorées et expliquées.' },
+	'first.voice': { en: 'Voice', fr: 'Voix' },
+	'first.voice.line': { en: 'Build your resonance profile to see how well your song fits.', fr: 'Construisez votre profil de résonances pour voir à quel point votre pièce vous convient.' },
+	'first.close': { en: 'Close', fr: 'Fermer' },
 	// THE REPORT LINK (feedback channels, 2026-12-09; `lib/report.ts`, `components/ReportLink.svelte`). A word's card and
 	// each INSIGHTS observation open the singer's own mail app with a filled-in email. Wording ratified by Dann 2026-12-09 18:30 UTC.
 	'report.link': { en: 'Report', fr: 'Signaler' },

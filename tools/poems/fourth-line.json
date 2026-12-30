@@ -104,7 +104,7 @@
     [8, 8, "à la chaleureuse protectrice d’un monde froid."],
     [9, 9, "Entoure de bonheur une âme qui en est digne,"],
     [10, 10, "donne-lui des compagnons pleins d’égards,"],
-    [11, 11, "une jeunesse lumineuse, une vieillesse paisible,"],
+    [11, 11, "une jeunesse lumineuse, une vieillesse paisible,", "clear"],
     [12, 12, "et, à son cœur sans malice, la paix de l’espérance."],
     [13, 13, "Quand approchera le moment de l’heure d’adieu,"],
     [14, 14, "que ce soit par un matin bruyant ou par une nuit sans voix,"],
@@ -305,7 +305,7 @@
     [8, 8, "à la chaleureuse protectrice d’un monde froid."],
     [9, 9, "Entoure de bonheur une âme qui en est digne,"],
     [10, 10, "donne-lui des compagnons pleins d’égards,"],
-    [11, 11, "une jeunesse lumineuse, une vieillesse paisible,"],
+    [11, 11, "une jeunesse lumineuse, une vieillesse paisible,", "clear"],
     [12, 12, "et, à son cœur sans malice, la paix de l’espérance."],
     [13, 13, "Quand approchera le moment de l’heure d’adieu,"],
     [14, 14, "que ce soit par un matin bruyant ou par une nuit sans voix,"],
@@ -967,7 +967,7 @@
     [31, 31, "les fatigues du long voyage;"],
     [32, 32, "il avait, semblait-il, six ans environ,"],
     [33, 33, "craintif et sauvage comme le chamois des montagnes,"],
-    [34, 34, "et faible et souple comme un roseau."],
+    [34, 34, "et faible et souple comme un roseau.", "clear"],
     [35, 35, "Mais le mal qui le torturait", "clear"],
     [36, 36, "éveilla alors en lui le puissant esprit"],
     [37, 38, "de ses pères. Il souffrait sans une plainte; pas même un faible gémissement"],
@@ -2739,7 +2739,7 @@
     [53, 53, "Bientôt une voile blanche brillera,"],
     [54, 54, "bientôt le clair faucon arrivera à tire-d’aile!"],
     [55, 55, "La promise attend!"],
-    [56, 56, "La fête est à notre porte!"],
+    [56, 56, "La fête est à notre porte!", "clear"],
     [57, 57, "La couronne nuptiale attend, et un joyeux festin attend!"]
    ]},
   {"id": "6edea660cc", "russian": "30bedef1",
@@ -3042,7 +3042,7 @@
     [9, 9, "Mon Sadko dort dans la prairie,"],
     [10, 10, "sur le rivage vert,", "clear"],
     [11, 11, "sous un rideau brodé, ouvragé,"],
-    [12, 12, "parmi les roseaux verts."],
+    [12, 12, "parmi les roseaux verts.", "clear"],
     [13, 14, "Ma tendre caresse l’a endormi."],
     [15, 15, "Dodo, dodo!", "clear"],
     [16, 16, "Dodo, dodo!", "clear"],
@@ -4876,7 +4876,7 @@
     [18, 18, "plus paisible que le lis des champs :"],
     [19, 19, "voilà ce que j’attends et ce dont j’ai soif!"],
     [20, 20, "Oh, viens, claire vision,"],
-    [21, 21, "source d’amour,"],
+    [21, 21, "source d’amour,", "clear"],
     [22, 23, "réchauffe, ranime les cordes secrètes du cœur!"],
     [24, 24, "De derrière les nuages qui fondent,"],
     [25, 26, "illumine, clair rayon, la pénombre d’une âme ardente,"],
@@ -8981,7 +8981,7 @@
     [6, 6, "brûlé par le rouge du dépit et de la honte,"],
     [7, 8, "je chercherai ne serait-ce qu’un trait énigmatique dans les mots que tu prononçais;"],
     [9, 10, "je murmurerai et corrigerai les phrases passées de mes entretiens avec toi, pleins de trouble,"],
-    [11, 11, "et dans l’ivresse, en dépit de la raison,"],
+    [11, 11, "et dans l’ivresse, en dépit de la raison,", "clear"],
     [12, 12, "j’éveillerai les ténèbres de la nuit d’un nom secret et cher."]
    ]},
   {"id": "fae06b172a", "russian": "e5c0c85e",
@@ -10673,7 +10673,7 @@
    "fr": [
     [1, 2, "Le soleil a rempli la chambre d’une poussière jaune et translucide."],
     [3, 3, "Je me suis réveillée et je me suis souvenue :"],
-    [4, 4, "mon chéri, c’est aujourd’hui ta fête."],
+    [4, 4, "mon chéri, c’est aujourd’hui ta fête.", "clear"],
     [5, 6, "C’est pour cela que même les lointains enneigés, derrière les fenêtres, sont chauds,"],
     [7, 8, "et que moi aussi, l’insomniaque, j’ai dormi comme une communiante."]
    ]},
@@ -10874,7 +10874,7 @@
     [15, 15, "The spiteful panes whistle: hey, you ass!"],
     [16, 16, "The lodger digs in his pocket,"],
     [17, 17, "takes out a worn twenty-five-kopeck piece,"],
-    [18, 18, "a key, sealing wax, a kopeck, and a five-kopeck piece…", "clear"],
+    [18, 18, "a key, sealing wax, a kopeck, and a five-kopeck piece…"],
     [19, 19, "Outside the window is a wall with damp patterns,"],
     [20, 20, "hundreds of rusty chimneys have pierced the heights,"],
     [21, 21, "and in Crimea the almond is already in bloom…"],
@@ -10910,7 +10910,7 @@
     [15, 15, "Les vitres méchantes sifflent : hé, l’âne!"],
     [16, 16, "Le locataire fouille dans sa poche,"],
     [17, 17, "en sort une pièce usée de vingt-cinq kopecks,"],
-    [18, 18, "une clé, de la cire à cacheter, un kopeck et une pièce de cinq…", "clear"],
+    [18, 18, "une clé, de la cire à cacheter, un kopeck et une pièce de cinq…"],
     [19, 19, "Par la fenêtre, un mur aux dessins d’humidité,"],
     [20, 20, "des centaines de cheminées rouillées se sont plantées dans les hauteurs,"],
     [21, 21, "et en Crimée l’amandier est déjà en fleur…"],
@@ -14195,7 +14195,7 @@
     [30, 31, "In that long kiss cries, pleas, and moaning could be heard;"],
     [32, 32, "then everything grew quiet."],
     [33, 34, "But in the morning, when an early bird was singing, admiring the dawn,"],
-    [35, 36, "the morning star, peeping timidly in at the window, saw a mute corpse."]
+    [35, 36, "the daybreak, peeping timidly in at the window, saw a mute corpse."]
    ],
    "fr": [
     [1, 1, "Langueur magique, nuit bleue,", "clear"],
@@ -14221,7 +14221,7 @@
     [30, 31, "Dans ce long baiser on entendait des cris, des supplications et des gémissements;"],
     [32, 32, "puis tout est devenu silencieux."],
     [33, 34, "Mais au matin, quand un oiseau matinal chantait en admirant l’aurore,"],
-    [35, 36, "l’étoile du matin, jetant un regard timide par la fenêtre, a vu un cadavre muet."]
+    [35, 36, "l’aube, jetant un regard timide par la fenêtre, a vu un cadavre muet."]
    ]},
   {"id": "6d6008bd4d", "russian": "05ef2ab2",
    "en": [

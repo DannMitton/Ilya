@@ -71,7 +71,7 @@ Check the version marker on line 1 of any reference document before citing it. A
 - **Agentless copy.** The app never speaks as an agent. The retired codename never surfaces to users.
 - **"Sustain", never "held".** In an instruction to the singer, "sustain" and "maintain", never "hold" (Dann 2026-12-04 19:22).
 - **Positive pedagogy.** Say what happens or what to do, with action verbs, and lead with the positive; truth still binds (Dann 2026-12-04 19:32; `docs/house-style/interface-text.md` §4).
-- The documents are shown as **TEXT**, **MELODY**, and **INSIGHTS**, in French « TEXTE », « CHANT », and « APERÇUS ».
+- The documents are shown as **TEXT**, **MELODY**, and **INSIGHTS**, in French « TEXTE », « CHANT », and « REMARQUES ».
 - **IPA comes verbatim from the GraysonEngine.** The renderer never synthesizes IPA.
 
 ## Engraving constraints

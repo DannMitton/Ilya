@@ -36,8 +36,8 @@ test('with a song open the three documents take three names, and tabs and langua
 	await expect.poll(() => title(page)).toBe(`Moussorgski - ${SONG} - CHANT`);
 	await page.getByRole('tab', { name: 'TEXTE' }).click();
 	await expect.poll(() => title(page)).toBe(`Moussorgski - ${SONG} - TEXTE`);
-	await page.getByRole('tab', { name: 'APERÇUS' }).click();
-	await expect.poll(() => title(page)).toBe(`Moussorgski - ${SONG} - APERÇUS`);
+	await page.getByRole('tab', { name: 'REMARQUES' }).click();
+	await expect.poll(() => title(page)).toBe(`Moussorgski - ${SONG} - REMARQUES`);
 });
 
 test('off the studio the title is the static one, and it comes back on return', async ({ page }) => {

@@ -10,6 +10,7 @@ import type { CaptureSession } from './engine/session';
 import type { ReadinessRecord } from './profileStore';
 import { createReadinessLine, type ReadinessLine } from './readiness-line.svelte';
 import { fryView } from './readiness-view';
+import { createFryCues } from './circle/fry-cues.svelte';
 
 /** `no-mic`: there was no microphone to listen with. `refused`: it listened, and heard no fry. */
 export type FryStep = 'before' | 'quiet' | 'breathe' | 'fry' | 'done' | 'no-mic' | 'refused';
@@ -28,6 +29,7 @@ export function createTestFry(deps: TestFryDeps) {
 	/** Of an accepted run only: a refused run's room is not a finding, because a rustle is not a room. */
 	let roomLively = $state(false);
 	let marginal = $state(false);
+	const cues = createFryCues();
 	const line = deps.line ?? createReadinessLine();
 	const running = () => step === 'quiet' || step === 'breathe' || step === 'fry';
 
@@ -37,6 +39,7 @@ export function createTestFry(deps: TestFryDeps) {
 		line.stop(view.kind === 'accepted' ? 1 : undefined);
 		deps.record(view.record);
 		if (view.kind !== 'accepted') {
+			if (view.kind === 'refused') cues.miss();
 			step = view.kind;
 			return;
 		}
@@ -69,6 +72,8 @@ export function createTestFry(deps: TestFryDeps) {
 			return marginal;
 		},
 		line,
+		/** Which way into a fry a miss offers, here and for the vowels after it. */
+		cues,
 		/** Start, and Try again. Call it inside the tap. */
 		start() {
 			reset();
@@ -76,6 +81,7 @@ export function createTestFry(deps: TestFryDeps) {
 			line.quiet();
 			deps.atStart();
 			deps.session.startReadiness({
+				onQuietAgain: () => line.quietAgain(),
 				onQuiet: () => {
 					step = 'breathe';
 					line.countIn(() => (step = 'fry'));

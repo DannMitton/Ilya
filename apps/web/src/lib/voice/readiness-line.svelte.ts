@@ -14,6 +14,8 @@ import { createSoftTicks, type SoftTicks } from './soft-tick';
 /** Quiet fills toward this, then pulses: the engine's 0.25 s settle and 1.0 s room window (`engine/live.ts` QUIET_SETTLE_S, QUIET_S). */
 const QUIET_FILL_TO = 0.9;
 const QUIET_FILL_MS = 1250;
+/** The time a singer has to stop before the room is measured again (`engine/live.ts`, QUIET_AGAIN_S). */
+const QUIET_AGAIN_MS = 500;
 
 export interface ReadinessLine {
 	readonly within: number;
@@ -22,6 +24,8 @@ export interface ReadinessLine {
 	readonly waiting: boolean;
 	/** Inside the Start tap: make the clicks' context, and start Quiet's fill. */
 	quiet(): void;
+	/** At `onQuietAgain`: Quiet's fill starts again. The clicks' context is the tap's, and stays. */
+	quietAgain(): void;
 	/** At `onQuiet`: Breathe, counted, then `onFry` and the Fry part's 3.0 s. */
 	countIn(onFry: () => void): void;
 	/** Stop the clock and silence the clicks. `within` is left as it is; `at` sets it. */
@@ -73,6 +77,9 @@ export function createReadinessLine(ticks: SoftTicks = createSoftTicks()): Readi
 			beatsLit = 0;
 			within = 0;
 			ramp(QUIET_FILL_MS, QUIET_FILL_TO);
+		},
+		quietAgain() {
+			ramp(QUIET_FILL_MS + QUIET_AGAIN_MS, QUIET_FILL_TO);
 		},
 		countIn(onFry) {
 			within = 0;

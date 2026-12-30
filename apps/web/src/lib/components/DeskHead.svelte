@@ -77,7 +77,7 @@
 			// (the key stays until batch 3). N.132's "Markup" and « Annotation » superseded 2026-08-19's « Partition
 			// annotée », ratified for the old name. It was never called Fit, the tool's old shown name.
 			case 'markup': return T('tab.markedScore');
-			// Studio's third document, N.127. « Aperçus », ruled by Dann 2026-09-12.
+			// Studio's third document, N.127. « Remarques », ruled by Dann 2026-12-30.
 			case 'insights': return T('tab.insights');
 			case 'learn': return T('tab.learn');
 			case 'guide': return T('tab.guide');
@@ -158,10 +158,6 @@
 		clip-path: inset(-24px -100vmax 0 -100vmax);
 	}
 
-	/* 320 px is a 1280 px window at 400%: in French the five names ran 4 px past it (lane 192). */
-	@media (max-width: 340px) {
-		.desk-head { gap: var(--space-8); }
-	}
 
 	/* The hairline, full width, only while page content is beneath the band.
 	   A line, not a shadow (Fable's review): the band is part of the desk,
@@ -244,6 +240,20 @@
 	.link:hover {
 		border-bottom-width: 2px;
 		padding-bottom: 0;
+	}
+
+	/* 320 px is a 1280 px window at 400%: in French the five names ran 4 px past it (lane 192), and 27 px past the page's edge with REMARQUES (2026-12-30).
+	   The gaps and the letters' spacing give way; the type and the pair's ruled padding don't. */
+	@media (max-width: 340px) {
+		.desk-head,
+		.links {
+			gap: var(--space-8);
+		}
+
+		.link,
+		.desk-head :global(.pair-member) {
+			letter-spacing: 0.03em;
+		}
 	}
 
 	.link:focus-visible {

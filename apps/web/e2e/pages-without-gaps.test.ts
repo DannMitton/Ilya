@@ -47,7 +47,9 @@ async function measure(page: Page): Promise<Measured[]> {
 			let top = Infinity;
 			let bottom = -Infinity;
 			for (const e of pg.querySelectorAll('*')) {
-				if (skip(e) || (e.children.length > 0 && !(e instanceof SVGElement)) || (e instanceof SVGElement && e.tagName !== 'svg')) continue;
+				// A paragraph with a link inside it still carries its own words: when a page break puts the link overleaf, those words are all this page shows.
+				const ownWords = [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
+				if (skip(e) || (e.children.length > 0 && !ownWords && !(e instanceof SVGElement)) || (e instanceof SVGElement && e.tagName !== 'svg')) continue;
 				const cs = getComputedStyle(e);
 				if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) continue;
 				const r = e.getBoundingClientRect();
