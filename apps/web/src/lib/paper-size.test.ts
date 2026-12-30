@@ -35,6 +35,11 @@ describe('one page rule, and it follows the choice', () => {
 		expect(paperStyle('a4')).toContain('@page { size: 210mm 297mm; margin: 0; }');
 		expect(paperStyle('letter')).toContain('@page { size: 8.5in 11in; margin: 0; }');
 	});
+	it('gives Safari on a Mac its margins after the rule they replace: before it, they change nothing', () => {
+		const rule = paperStyle('letter');
+		expect(rule.indexOf('@page { margin: 36pt 0; }')).toBeGreaterThan(rule.indexOf('margin: 0; }'));
+		expect(src('../app.css')).not.toContain('margin: 36pt');
+	});
 	it('no other file sets a page size, and the page hands the choice to all three documents', () => {
 		expect(src('../app.css')).not.toMatch(/^\s*size:/m);
 		expect(src('./components/Paper/Paper.svelte')).not.toContain('@page');

@@ -478,6 +478,29 @@ body {
 		}
 	}
 
+	/* ONE SHEET, WHOLE, FROM SAFARI ON A MAC (Dann, 2026-12-30: Safari's print cut the top off every page on Letter, and A4 printed
+	   extra pages as well). Safari takes `margin: 0` the first time its print window asks for the pages. Asked again, it stands them on
+	   its own bottom margin (about 38pt, and 24pt more under its headers and footers), so a full sheet goes that far off the top.
+	   With 36pt above and below (`paperStyle`, paper-size.svelte.ts), the page's box is short enough to stand there whole, and the
+	   sheet at nine tenths, as on an iPhone, fits the box. `min-width` keeps the paper's own width: Safari would enlarge a narrower
+	   page. No `break-inside` here: tried without that width, it left a blank page after each sheet. Only WebKit takes
+	   `-apple-system-body` as a font, so no other browser's print changes. MEASURED in macOS's WebKit, asked twice, on both papers, in
+	   all three documents and VOICE's chart (`print-safari.test.ts` keeps the arithmetic). */
+	@supports (font: -apple-system-body) and (not (-webkit-touch-callout: none)) {
+		.paper-container,
+		.markup-paper-container,
+		.insights-container,
+		.vowel-sheet-print-root {
+			min-width: var(--sheet-width);
+		}
+
+		.paper-page,
+		.vowel-sheet.for-print {
+			zoom: 0.9;
+			margin: 0 auto !important;
+		}
+	}
+
 	/* ── Hide screen chrome at print time ────────────────── */
 
 	.header-bar,

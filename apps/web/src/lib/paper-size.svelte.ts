@@ -57,8 +57,14 @@ export const PAPER_CSS: Record<PageSize, { width: string; height: string }> = {
 	a4: { width: '210mm', height: '297mm' },
 };
 
+/**
+ * Safari on a Mac alone (`app.css`, "ONE SHEET, WHOLE, FROM SAFARI ON A MAC"). It stands here, after the rule it replaces, and not in app.css:
+ * measured in WebKit, a page margin that an earlier style sets, `!important` or not, still leaves the pages cut at the full height.
+ */
+const SAFARI_PAGE = '@supports (font: -apple-system-body) and (not (-webkit-touch-callout: none)) { @page { margin: 36pt 0; } }';
+
 /** The one page rule a print follows, and the sheet's width for what is laid out in CSS alone (the vowel-space sheet). */
 export function paperStyle(size: PageSize): string {
 	const { width, height } = PAPER_CSS[size];
-	return `@page { size: ${width} ${height}; margin: 0; } :root { --sheet-width: ${width}; }`;
+	return `@page { size: ${width} ${height}; margin: 0; } ${SAFARI_PAGE} :root { --sheet-width: ${width}; }`;
 }
