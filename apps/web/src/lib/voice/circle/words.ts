@@ -41,6 +41,11 @@ const WORDS = {
 	ten: { en: 'All ten captured', fr: 'Dix voyelles captées' },
 	noFry: { en: 'No fry yet', fr: 'Pas encore de friture' },
 	noFryHow: { en: 'Let your voice sink gently below your lowest note.', fr: 'Laissez descendre doucement votre voix sous votre note la plus grave.' },
+	// RULED 2026-12-30 01:03: the test fry was accepted. The French is Claude's, under Dann's delegation of 2026-12-29.
+	success: { en: 'Success', fr: 'Réussi' },
+	// THE REFUSED TEST FRY: DRAFTS, both before Dann (2026-12-30). Nothing else reads these two, so the ruled words go here and nowhere else.
+	notYet: { en: 'Not yet', fr: 'Pas encore' },
+	notYetHow: { en: 'Let your voice sink gently below your lowest note.', fr: 'Laissez descendre doucement votre voix sous votre note la plus grave.' },
 	hear: { en: 'Hear an example', fr: 'Écouter un exemple' },
 	// DRAFTS: what the circle's press does, for a screen reader.
 	record: { en: 'Record {v}', fr: 'Capter {v}' },

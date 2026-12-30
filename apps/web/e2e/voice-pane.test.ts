@@ -221,12 +221,12 @@ test.describe('the VOICE pane at rest', () => {
 			await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass' }], 'no-fry');
 			await toFry(page);
 			await page.getByRole('button', { name: /^start$/i }).click();
-			await expect(page.getByText('Ilya heard the room, but no vocal fry.')).toBeVisible({ timeout: 30_000 });
+			await expect(page.locator('[data-test-fry="refused"]')).toBeVisible({ timeout: 30_000 });
 			const rec = (await stored(page)).voices[0].readiness;
 			expect(rec).toMatchObject({ measured: true, fryRateHz: null, fryRange: 'not-measured' });
 			await page.getByRole('button', { name: /^try again$/i }).last().click();
 			await expect(page.locator('[data-test-fry="quiet"]')).toBeVisible();
-			await expect(page.getByText('Ilya heard the room, but no vocal fry.')).toBeVisible({ timeout: 30_000 });
+			await expect(page.locator('[data-test-fry="refused"]')).toBeVisible({ timeout: 30_000 });
 			await page.getByRole('button', { name: /^continue$/i }).click();
 			await expect(page.locator('.capture')).toBeVisible();
 		});
@@ -234,14 +234,14 @@ test.describe('the VOICE pane at rest', () => {
 			await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass' }], 'no-fry');
 			await toFry(page);
 			await page.getByRole('button', { name: /^start$/i }).click();
-			const refusal = page.getByText('Ilya heard the room, but no vocal fry.');
+			const refusal = page.locator('[data-test-fry="refused"]');
 			await expect(refusal).toBeVisible({ timeout: 30_000 });
 			expect((await stored(page)).voices[0].readiness).toMatchObject({ measured: true, fryRateHz: null, fryRange: 'not-measured' });
 			// The room changes: the stub switch reads its outcome once, so the test sets it on the session between the runs.
 			await page.evaluate(() => { (window as unknown as { __ilyaStubSession: { readiness: string } }).__ilyaStubSession.readiness = 'clear'; });
 			await page.getByRole('button', { name: /^try again$/i }).last().click();
 			await expect(refusal).toHaveCount(0); // the refusal clears as the run starts
-			await expect(page.getByText('Readiness check complete.')).toBeVisible({ timeout: 30_000 });
+			await expect(page.locator('[data-heard] h2', { hasText: 'Success' })).toBeVisible({ timeout: 30_000 });
 			await expect(page.getByRole('button', { name: /^try again$/i })).toHaveCount(0);
 			const rec = (await stored(page)).voices[0].readiness;
 			expect(rec).toMatchObject({ measured: true, fryRange: 'clear' });

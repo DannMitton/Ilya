@@ -1,1 +1,3 @@
-import '../e2e/one-frame';
+import { oneFrameTests } from '../e2e/one-frame';
+
+oneFrameTests();

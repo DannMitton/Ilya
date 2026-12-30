@@ -1,1 +1,3 @@
-import '../e2e/one-page-frame';
+import { onePageFrameTests } from '../e2e/one-page-frame';
+
+onePageFrameTests();
