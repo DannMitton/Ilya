@@ -66,6 +66,11 @@ describe('the four outcomes', () => {
 			expect(v.record).toMatchObject({ measured: true, roomSnrDb: 10, fryRateHz: null, fryRange: 'not-measured' });
 		}
 	});
+	it('an unmeasurable ratio is accepted only where Silence was exact zeros, and the detector accepted', () => {
+		const zeros = { fryHeard: null, room: { noiseFloor: 0, signal: 1e-5, snrDb: null, lively: false } };
+		expect(fryView({ result: result(zeros) }, at)).toMatchObject({ kind: 'accepted', record: { roomSnrDb: null, roomLively: false, fryRateHz: 48 } });
+		expect(fryView({ result: result({ ...zeros, fryAccepted: false }) }, at)!.kind).toBe('refused');
+	});
 	it('(d) accepted keeps the rate, and is marginal when the range says so', () => {
 		const ok = fryView({ result: result({}) }, at)!;
 		expect(ok).toMatchObject({ kind: 'accepted', marginal: false, record: { fryRateHz: 48, fryRange: 'clear' } });

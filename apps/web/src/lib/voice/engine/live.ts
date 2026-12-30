@@ -15,6 +15,8 @@
  * A READINESS RUN (wizard spec v1 §2 Phase 1)
  *   1. Acquire the microphone, as above.
  *   2. Let it settle, then bank one quiet second as the noise floor. onQuiet().
+ *      A second that holds a fry, or nothing at all, is measured once more. If
+ *      that one gives no room either, the floor is the quietest lull up to the cue.
  *   3. Wait READINESS_PREP_MS while the singer is counted in, and discard it.
  *   4. Listen for exactly READINESS_CAPTURE_MS and keep the best window
  *      (`fryCandidateRank`). It never ends early, because the wizard draws this
@@ -41,6 +43,8 @@ import {
 	bandPower,
 	classifyFryPresence,
 	fryCandidateRank,
+	quietestLull,
+	readQuiet,
 	READINESS_CAPTURE_MS,
 	READINESS_PREP_MS,
 	roomSnrDb
@@ -73,6 +77,9 @@ const QUIET_S = 1.0;
  * cap below is 2.0 s and this plus QUIET_S is 1.25 s.
  */
 const QUIET_SETTLE_S = 0.25;
+/** Added to the settling when the room is measured again: the singer needs a moment to see that Silence isn't over. */
+const QUIET_AGAIN_S = 0.5;
+
 export class LiveCaptureSession implements CaptureSession {
 	/** Which picker reads the take: `path` unless the address says `?measure=shipped` or `?measure=open` (`measure-switch.ts`). */
 	constructor(private readonly picker: Picker = 'path') {}
@@ -234,7 +241,8 @@ export class LiveCaptureSession implements CaptureSession {
 	/** The readiness driver: bank the quiet second, then listen for the fry. */
 	private async runReadiness(gen: number): Promise<void> {
 		if (!(await this.acquire(gen))) return;
-		const need = Math.floor((QUIET_SETTLE_S + QUIET_S) * this.mic.sampleRate);
+		let need = Math.floor((QUIET_SETTLE_S + QUIET_S) * this.mic.sampleRate);
+		let again = false;
 		const want = Math.floor(QUIET_S * this.mic.sampleRate);
 		this.quietTimer = setInterval(() => {
 			if (gen !== this.gen || !this.active) return;
@@ -242,11 +250,23 @@ export class LiveCaptureSession implements CaptureSession {
 				dbg('readiness quiet: buffering', this.take.samples, '/', need, 'samples');
 				return;
 			}
+			const quiet = this.take.tail(want);
+			const read = readQuiet(quiet, this.mic.sampleRate);
+			if (read !== 'room' && !again) {
+				dbg('readiness: the quiet second held', read, '; measuring it again');
+				again = true;
+				this.take.clear();
+				if (read === 'fry') {
+					need += Math.floor(QUIET_AGAIN_S * this.mic.sampleRate);
+					this.readinessHandlers?.onQuietAgain?.();
+				}
+				return;
+			}
 			if (this.quietTimer) {
 				clearInterval(this.quietTimer);
 				this.quietTimer = null;
 			}
-			this.quietBuf = this.take.tail(want);
+			this.quietBuf = quiet;
 			// The reference for every presence test in the ticks. Measured once
 			// here rather than per hop, because this buffer never changes again.
 			this.quietPower = bandPower(this.quietBuf, this.mic.sampleRate);
@@ -265,6 +285,12 @@ export class LiveCaptureSession implements CaptureSession {
 			// clock of the same length off the same constant.
 			this.prepTimer = setTimeout(() => {
 				if (gen !== this.gen || !this.active) return;
+				if (read !== 'room') {
+					// After a Silence of zeros the breath decides: a microphone that has woken by now gives the room's floor, and one that still sends nothing gives zero.
+					const breath = this.take.tail(this.take.samples);
+					this.quietBuf = quietestLull(read === 'fry' ? [quiet, breath] : [breath], this.mic.sampleRate) ?? quiet;
+					this.quietPower = bandPower(this.quietBuf, this.mic.sampleRate);
+				}
 				// Discard the countdown's audio so the capture window starts clean.
 				this.take.clear();
 				dbg('readiness: countdown over; fry capture window open for', READINESS_CAPTURE_MS, 'ms');

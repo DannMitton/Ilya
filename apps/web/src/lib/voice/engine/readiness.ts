@@ -194,6 +194,42 @@ export function measureRoom(quiet: Float64Array, fry: Float64Array, sr: number):
 }
 
 /**
+ * A low rumble passes the detector too, so its word alone would make every singer in such a room wait. The pulses' evenness tells the two apart: of 98 seconds of
+ * recorded fry (one singer), nine in ten read 0.27 or less; 180 seconds of made-up rumble read 0.31 or more (2026-12-30). It only decides whether to listen again.
+ */
+const SOUNDING_FRY_DISPERSION = 0.3;
+
+/**
+ * Can this quiet second stand for the room? `fry`: the singer is already frying, so a fry would have to be 6 dB louder than itself (nine of ten recorded
+ * frys were refused so, 2026-12-30). `nothing`: every sample is zero, from a microphone that is still waking, or that sends nothing until it hears a voice.
+ */
+export function readQuiet(quiet: Float64Array, sr: number): 'room' | 'fry' | 'nothing' {
+	if (quiet.every((x) => x === 0)) return 'nothing';
+	const heard = detect(quiet, sr);
+	return heard.accept && heard.dispersion !== null && heard.dispersion <= SOUNDING_FRY_DISPERSION ? 'fry' : 'room';
+}
+
+/** Five pulses at the slowest fry, so a sounding fry fills it, and a breath between two frys doesn't. */
+const LULL_S = 0.25;
+
+/**
+ * The room's floor when Silence gave none, twice: the quietest quarter second among what was heard, the breath included. A sound that never
+ * stopped, a humming room above all, leaves no lull, so it is still compared with itself and refused.
+ */
+export function quietestLull(heard: readonly Float64Array[], sr: number): Float64Array | null {
+	const n = Math.floor(LULL_S * sr);
+	let best: Float64Array | null = null;
+	let least = Infinity;
+	for (const y of heard)
+		for (let at = 0; at + n <= y.length; at += Math.floor(n / 4)) {
+			const part = y.subarray(at, at + n);
+			const power = bandPower(part, sr);
+			if (power !== null && power < least) [least, best] = [power, part];
+		}
+	return best;
+}
+
+/**
  * The ratio itself, split out from `measureRoom` so the live driver can hold
  * the quiet second's band power once and re-ask the question every hop without
  * recomputing a Welch PSD over an unchanging buffer (`live.ts`, the readiness
