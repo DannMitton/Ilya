@@ -121,6 +121,24 @@ test('on a phone turned sideways, every word stands beside its circle, in view',
 	}
 });
 
+test('on a phone turned sideways, a singer with no voice type sees the whole circle beside "Not yet"', async ({ page }) => {
+	test.setTimeout(90_000);
+	await page.setViewportSize({ width: 844, height: 390 });
+	await page.addInitScript(() => {
+		localStorage.setItem('ilya:language', 'en');
+		(window as unknown as { __ilyaStubReadiness?: string }).__ilyaStubReadiness = 'no-fry';
+	});
+	await page.goto('/?capture=stub');
+	await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
+	await page.locator('.voice-pill').click();
+	await page.locator('.opening .one').click();
+	await expect(page.locator('.opening .words > .on h2')).toHaveText('Your turn', { timeout: 25_000 });
+	await page.locator('.opening .one').click();
+	await expect(word(page)).toHaveText('Not yet', { timeout: 20_000 });
+	await expect(page.locator('.vt-first')).toHaveCount(1); // the block that pushed the circle down
+	await expect(stage(page).locator('.circle')).toBeInViewport({ ratio: 1 });
+});
+
 test('the earlier screen still counts the singer in, with its line and dots', async ({ page }) => {
 	test.setTimeout(90_000);
 	await toReadiness(page, 'en', '', '&recording=earlier');

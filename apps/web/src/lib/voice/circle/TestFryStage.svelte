@@ -224,6 +224,7 @@
 	/* The voice type, where it is asked here, has its own row. */
 	[data-test-fry='refused'] .next > :global(:not(button)) {
 		flex-basis: 100%;
+		margin-top: var(--space-16);
 	}
 	.again {
 		min-height: 44px;
@@ -299,6 +300,10 @@
 		}
 		[data-test-fry='refused'] .words {
 			flex-basis: 30rem;
+		}
+		/* The voice type can stand under the buttons here, taller than the screen: the circle keeps to the top, beside its word. */
+		[data-test-fry='refused'].test {
+			align-items: flex-start;
 		}
 		.hear {
 			flex-basis: auto;
