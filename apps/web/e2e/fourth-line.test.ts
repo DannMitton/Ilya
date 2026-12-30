@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { ACCENTED, FRAMED, frameClearsTranslation } from './frame-over-translation';
 import { expandStation, waitForDictionary } from './helpers';
 
 /* A library poem gets its prepared translations, in parentheses, and the singer's switch hides them and is remembered. */
@@ -52,3 +53,23 @@ test('no translation closes on a comma, a semicolon, or a colon: ";)" and ":)" w
 		for (const text of await page.locator('.paper-page:visible .translation-row').allTextContents()) expect(text).not.toMatch(/[\s,;:]\)$/);
 	}
 });
+
+for (const language of ['en', 'fr']) {
+	test(`${language}: the frame of a tapped word stays clear of the translation, a VERIFY word's too, and no row moves for it`, async ({ page }) => {
+		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
+		await page.goto('/');
+		await waitForDictionary(page);
+		for (const [poem, key] of [[FRAMED, '7-1'], [ACCENTED, '0-0']]) {
+			await page.locator('textarea.text-input').fill(poem);
+			const word = page.locator(`.paper-page:visible [data-word-index="${key}"]`);
+			const under = page.locator('.paper-page:visible .verse-row').nth(Number(key[0])).locator('.translation-row');
+			await expect(under).toContainText('(', { timeout: 20_000 });
+			const top = () => under.evaluate((el) => el.getBoundingClientRect().top - el.closest('.paper-page')!.getBoundingClientRect().top);
+			const before = await top();
+			await word.click();
+			await expect(word).toHaveClass(/selected/);
+			await frameClearsTranslation(word);
+			expect(await top()).toBe(before);
+		}
+	});
+}

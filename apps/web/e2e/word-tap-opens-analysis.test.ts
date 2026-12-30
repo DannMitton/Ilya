@@ -46,10 +46,10 @@ test.describe('a word tap, desktop', () => {
 		await expect(page.locator('.paper-container .word-stack.selected')).toHaveCount(1);
 		await expect(word(page, '0-1')).toHaveClass(/selected/);
 		await page.mouse.move(2, 2);
-		const screen = await word(page, '0-1').evaluate((el) => getComputedStyle(el).outlineStyle);
+		const screen = await word(page, '0-1').evaluate((el) => getComputedStyle(el, '::after').outlineStyle);
 		expect(screen).toBe('solid');
 		await page.emulateMedia({ media: 'print' });
-		const printed = await word(page, '0-1').evaluate((el) => getComputedStyle(el).outlineStyle);
+		const printed = await word(page, '0-1').evaluate((el) => getComputedStyle(el, '::after').display);
 		expect(printed).toBe('none');
 		await page.emulateMedia({ media: 'screen' });
 	});
