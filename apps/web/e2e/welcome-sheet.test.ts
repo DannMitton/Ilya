@@ -271,9 +271,10 @@ test.describe('type, colour, and place, measured at 1280 x 800', () => {
 		expect(flag).toEqual({ w: 22, h: 11, va: '-1px', ml: '6px', role: 'img', label: 'Canada' });
 		// The dissertation title does not break above the phone breakpoint.
 		expect(await style(page, '.sheet .nowrap', ['white-space'])).toEqual({ 'white-space': 'nowrap' });
-		// The sheet: no corner radius, the app's float shadow, 760 wide.
+		// The sheet: a squircle (Dann 2026-12-30), the app's float shadow, 760 wide.
 		const sheet = await page.locator('.sheet').evaluate((el) => ({ radius: getComputedStyle(el).borderTopLeftRadius, shadow: getComputedStyle(el).boxShadow, width: el.getBoundingClientRect().width, bg: getComputedStyle(el).backgroundColor }));
-		expect(sheet.radius).toBe('0px');
+		expect(sheet.radius).toBe('96px');
+		expect(await style(page, '.sheet', ['corner-shape'])).toEqual({ 'corner-shape': 'superellipse(2.32)' });
 		expect(sheet.shadow).not.toBe('none');
 		expect(sheet.width).toBe(760);
 		expect(sheet.bg).toBe(DRAWER);

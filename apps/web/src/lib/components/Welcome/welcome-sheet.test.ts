@@ -38,10 +38,11 @@ describe('the sheet leaves as the prototype has it', () => {
 	});
 });
 
-describe('the sheet is unboxed, a scroll container of its own, and described by its caution (rebuild of 2026-12-04, brief sections 3 and 7)', () => {
-	it('has no corner radius, takes the board\'s 760 px width, and scrolls on its own', () => {
+describe('the sheet is a squircle, a scroll container of its own, and described by its caution (rebuild of 2026-12-04, brief sections 3 and 7)', () => {
+	it('takes its corner from the shared squircle (Dann 2026-12-30), takes the board\'s 760 px width, and scrolls on its own', () => {
 		const sheetRule = rule('.sheet');
 		expect(sheetRule).not.toMatch(/border-radius/);
+		expect(sheet).toMatch(/class="sheet squircle-sheet"\s+style:corner-shape=\{SQUIRCLE\}/);
 		expect(sheetRule).toMatch(/width:\s*min\(100%, 760px\)/);
 		expect(sheetRule).toMatch(/overflow-y:\s*auto/);
 	});

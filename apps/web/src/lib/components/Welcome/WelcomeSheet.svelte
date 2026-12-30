@@ -30,6 +30,7 @@
 	import { languageSwitch } from '$lib/language-switch';
 	import { hasSeenWelcome, markWelcomeSeen } from '$lib/welcome-seen';
 	import { LEAVE_MS, SHEET_LEAVE_MS } from './welcome-leave';
+	import { SQUIRCLE } from './squircle';
 
 	let { language, onlanguagechange, onbegun }: { language: Language; onlanguagechange: (lang: Language) => void; onbegun?: () => void } = $props();
 
@@ -137,7 +138,8 @@
 		<div class="scrim" class:leaving style:--leave="{LEAVE_MS}ms" style:--leave-sheet="{SHEET_LEAVE_MS}ms">
 			<div
 				bind:this={sheetEl}
-				class="sheet"
+				class="sheet squircle-sheet"
+				style:corner-shape={SQUIRCLE}
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="welcome-title"
@@ -211,7 +213,7 @@
 		box-sizing: border-box;
 		transition: opacity var(--leave) ease-out;
 	}
-	/* The board's width, 760, narrower than the shipped 880. No corner radius: nothing on this sheet is boxed (Dann 2026-12-03 20:58). The sheet is its own scroll container. */
+	/* The board's width, 760, narrower than the shipped 880. A squircle since 2026-12-30 07:13 UTC (Dann's yes, over the square corners of 2026-12-03 20:58); its corner is `.squircle-sheet` in `app.css`. The sheet is its own scroll container. */
 	.sheet {
 		box-sizing: border-box;
 		width: min(100%, 760px);

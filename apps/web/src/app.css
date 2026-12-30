@@ -616,3 +616,18 @@ body {
 	animation-duration: 220ms;
 	animation-timing-function: ease-in-out;
 }
+
+/* The welcome sheet and the first page (Dann 2026-12-30): Ilya's squircle, its corner in proportion to a sheet this large. The curve is `SQUIRCLE`, on the element. */
+.squircle-sheet {
+	border-radius: 36px; /* shape: a plain curve of about the same depth, where a browser draws no squircle */
+}
+@supports (corner-shape: superellipse(2.32)) {
+	.squircle-sheet {
+		border-radius: 96px; /* shape: the two first sheets' squircle */
+	}
+	@media (max-width: 1000px) {
+		.squircle-sheet {
+			border-radius: 72px; /* shape: the same, on a narrow sheet */
+		}
+	}
+}

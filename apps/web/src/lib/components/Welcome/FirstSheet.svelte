@@ -9,6 +9,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import { portal } from '$lib/portal';
 	import type { FirstPlace } from './first-steps.svelte';
+	import { SQUIRCLE } from './squircle';
 
 	interface Props {
 		language: Language;
@@ -16,9 +17,6 @@
 		ongo: (place: FirstPlace) => void;
 	}
 	let { language, onclose, ongo }: Props = $props();
-
-	/** n = 5, Ilya's squircle (`voice/opening/outline.ts`): 2 to the power 2.32. */
-	const SQUIRCLE = 'superellipse(2.32)';
 
 	let sheet: HTMLElement | undefined = $state();
 	$effect(() => {
@@ -68,7 +66,7 @@
 <div class="overlay" use:portal>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Escape and Close do the same for a keyboard) -->
 	<div class="scrim" onclick={(e) => e.target === e.currentTarget && shut(e)}>
-		<div bind:this={sheet} class="sheet" style:corner-shape={SQUIRCLE} role="dialog" aria-modal="true" aria-label={t('a11y.home', language)} tabindex="-1">
+		<div bind:this={sheet} class="sheet squircle-sheet" style:corner-shape={SQUIRCLE} role="dialog" aria-modal="true" aria-label={t('a11y.home', language)} tabindex="-1">
 			<div class="ways">
 				{@render way('text')}
 				{@render way('score')}
@@ -101,19 +99,7 @@
 		overflow: hidden auto;
 		background: var(--drawer-bg);
 		box-shadow: 0 0 0 2px var(--sage-jewel);
-		border-radius: 36px; /* shape: the first page's own squircle (Dann 2026-12-30); a plain curve of about the same depth where a browser has no squircle */
 		color: var(--ink-primary);
-	}
-	/* The curve itself stands on the elements (`SQUIRCLE`), because the type check calls `corner-shape` unknown in a stylesheet. */
-	@supports (corner-shape: superellipse(2.32)) {
-		.sheet {
-			border-radius: 96px; /* shape: see above */
-		}
-		@media (max-width: 1000px) {
-			.sheet {
-				border-radius: 72px; /* shape: see above, on the narrow sheet */
-			}
-		}
 	}
 	/* So a column's focus ring can take the sheet's curve, and the corners never cut it. */
 	.ways,
