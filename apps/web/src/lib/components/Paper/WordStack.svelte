@@ -182,11 +182,6 @@
 		background-color: color-mix(in srgb, var(--sage) 8%, transparent);
 	}
 
-	.word-stack:focus-visible {
-		outline: 2px solid var(--sage-jewel);
-		outline-offset: 2px;
-	}
-
 	/* Inferred stress: dashed outline box.
 	   Outline paints outside the box model — zero layout impact.
 	   Content alignment is identical to non-VERIFY stacks. */
@@ -209,20 +204,27 @@
 		pointer-events: none;
 	}
 
-	/* The tapped word's mark, on screen only: the focus outline's own ring, kept after a pointer tap, and 5 px out on a VERIFY word so the
-	   dashed box stays in view. */
-	.word-stack.selected {
-		outline: 2px solid var(--sage-jewel);
-		outline-offset: 2px;
+	/* The ring round the word the keyboard is on, and the tapped word's mark, on screen only. It stands 2 px out at the top and the sides, and 5 px out
+	   on a VERIFY word, so the dashed box stays in view. At the foot it closes on the stack's own edge, in the 2 px between the meaning's
+	   descenders and the accent of a French capital in the translation, and it takes the place of the dashed box's own foot. No row moves for it. */
+	.word-stack:focus-visible {
+		outline: none;
 	}
-	.is-inferred.selected {
-		outline-offset: 5px;
-	}
-
-	/* Override focus ring for inferred words: sage ring outside the dashed box */
-	.is-inferred:focus-visible {
+	.word-stack:focus-visible::after,
+	.word-stack.selected::after {
+		content: '';
+		position: absolute;
+		inset: -2px -2px 1.5px;
+		border-radius: 6px;
 		outline: 2px solid var(--sage-jewel);
-		outline-offset: 5px;
+		pointer-events: none;
+	}
+	.is-inferred:focus-visible::after,
+	.is-inferred.selected::after {
+		inset: -5px -5px 1.5px;
+	}
+	.is-inferred.selected::before {
+		border-bottom-color: transparent;
 	}
 	.is-inferred:focus-visible::before {
 		display: none;
@@ -388,8 +390,8 @@
 
 	/* The tint and the cursor are taken off on paper by `app.css`, for every word. */
 	@media print {
-		.word-stack.selected {
-			outline: none;
+		.word-stack.selected::after {
+			display: none;
 		}
 		.verify-label {
 			background: white;
