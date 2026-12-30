@@ -1387,12 +1387,12 @@ const strings: Record<string, Record<Language, string>> = {
 	// VOICE's opening (`voice/opening/VoiceOpening.svelte`). RULED by Dann 2026-12-29 18:08 UTC, but not the three `aria` lines, which are only heard.
 	'opening.listen': { en: 'Listen', fr: 'Écoutez' },
 	'opening.fry': { en: 'Vocal fry', fr: 'Friture vocale' },
-	'opening.fryIs': { en: 'A low, creaky sound, gentle on the voice.', fr: 'Un son grave et grésillant, doux pour la voix.' },
+	'opening.fryIs': { en: 'A gentle, creaky sound, easy on the voice.', fr: 'Un son doux et grésillant, sans effort pour la voix.' }, // RULED by Dann 2026-12-30 02:22 UTC; French Claude's
 	'opening.turn': { en: 'Your turn', fr: 'À vous' },
 	'opening.turnHow': { en: 'Make your voice creak, like an old door opening slowly.', fr: 'Faites grincer votre voix, comme une vieille porte qui s’ouvre lentement.' }, // RULED by Dann 2026-12-30 01:52 UTC, in place of the line that sent the voice down; `door` in `voice/circle/words.ts` is the same line
 	'opening.turnKept': { en: 'Ilya measures the fry, then erases the sound on your device.', fr: 'Ilya mesure la friture, puis efface le son sur votre appareil.' },
 	'opening.seven': { en: 'Seven vowels', fr: 'Sept voyelles' }, // after an accepted fry, in place of `calib.readiness.complete`
-	'opening.sevenHow': { en: 'Record them in one sitting, about 20 seconds each.', fr: 'Captez-les en une seule séance, environ 20 secondes chacune.' }, // Ruled 2026-12-29 18:08 UTC with 15; the take Dann ratified after it is 20 seconds, so the number is 20: NOT RULED yet.
+	'opening.sevenHow': { en: 'Record them in one sitting, about 20 seconds each.', fr: 'Captez-les en une seule séance, environ 20 secondes chacune.' }, // Ruled 2026-12-29 18:08 UTC with 15; 20, the length of the ratified take, approved with the whole screen 2026-12-30 01:45 UTC.
 	'opening.aria.listen': { en: 'Listen to the example', fr: 'Écouter l’exemple' },
 	'opening.aria.stop': { en: 'Stop the example', fr: 'Arrêter l’exemple' },
 	'opening.aria.start': { en: 'Start your vocal fry', fr: 'Commencer votre friture vocale' },
@@ -1401,7 +1401,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.welcome.lede': { en: 'Ilya will measure your voice to build a resonance profile, which is a map of your voice\'s resonances that will be applied to your repertoire to determine how well it suits your voice. Follow the prompts. This wizard assumes you read IPA. You need a working microphone and a quiet place. Ilya builds your profile from seven core vowels, which together trace the outline of your vowel space. Record all seven in one sitting, and Ilya saves your profile. Then record the other three to complete your profile. If they are still new to you, Ilya can synthesize them until you do.', fr: 'Ilya mesurera votre voix afin de constituer un profil de résonances, c\u2019est-à-dire une carte des résonances de votre voix, qui sera ensuite appliquée à votre répertoire pour en évaluer la correspondance. Suivez les indications. Cet assistant présume que vous lisez l\u2019API. Il vous faut un microphone qui fonctionne et un endroit calme. Ilya établit votre profil à partir de sept voyelles de base, qui tracent ensemble le contour de votre espace vocalique. Captez les sept en une seule séance, et Ilya enregistre votre profil. Captez ensuite les trois autres pour compléter votre profil. Si elles vous sont encore nouvelles, Ilya peut les synthétiser d’ici là.' }, // RULED by Dann 2026-12-28, 06:57 UTC.
 	'calib.welcome.fryQuestion': { en: 'What is vocal fry?', fr: 'Qu\u2019est-ce que la friture vocale?' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:37; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
-	'calib.welcome.fryAnswer': { en: 'A low, creaky voice register, easy to sustain and gentle on the voice. Ilya reads your resonances from it.', fr: 'Un registre vocal grave et grésillant, facile à prolonger et doux pour la voix. Ilya y lit vos résonances.' }, // RULED by Dann 2026-12-28, 06:51 UTC (« prolonger »).
+	'calib.welcome.fryAnswer': { en: 'A gentle, creaky sound that your vocal folds make, easy on the voice. Above them, your tongue, jaw, and lips are free to shape any vowel.', fr: 'Un son doux et grésillant que produisent vos cordes vocales, sans effort pour la voix. Au-dessus d’elles, votre langue, votre mâchoire et vos lèvres restent libres de façonner n’importe quelle voyelle.' }, // RULED by Dann 2026-12-30 02:22 UTC; French Claude's
 	'calib.welcome.beginButton': { en: 'Begin', fr: 'Commencer' },
 	'calib.readiness.title': { en: 'Getting ready', fr: 'Préparation' },
 	// The readiness gate's copy, and `calib.roster.noiseFloorTitle` and `calib.challengingInvite.*`:
@@ -1432,7 +1432,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// UNUSED SINCE N.203 lane 60 Step 4 (each vowel no longer asks for the microphone again: it is one visit, and line 13's own clause replaces this). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.readiness.guidance': { en: 'You can carry on; each vowel asks for the microphone again.', fr: 'Vous pouvez poursuivre\u00a0: chaque voyelle redemande le microphone.' },
 	'calib.readiness.complete': { en: 'Readiness check complete.', fr: 'Vérification préalable terminée.' },
-	'calib.readiness.marginal': { en: 'Your fry is at the edge of what Ilya can measure. Try a little lower or higher.', fr: 'Votre friture est à la limite de ce qu’Ilya peut mesurer. Essayez un peu plus grave ou un peu plus aigu.' }, // RULED by Dann 2026-12-28, 06:57 UTC.
+	'calib.readiness.marginal': { en: 'Your fry is at the edge of what Ilya can measure. Try a slower or a faster creak.', fr: 'Votre friture est à la limite de ce qu’Ilya peut mesurer. Essayez un grésillement plus lent ou plus rapide.' }, // RULED by Dann 2026-12-30 02:22 UTC; French Claude's
 	// UNUSED SINCE N.199 (Step 8, Dann 2026-11-14 21:03): the wheel's capture branch of the wizard (queue, hold banner, Pause) is deleted and nothing reads this key. Kept and marked in place, with its ratified French.
 	'calib.capture.allSet': { en: 'All set.', fr: 'Tout est prêt.' },
 	// UNUSED SINCE N.203 lane 59 Step 7 (`cuePrefix` and `cueSuffix`): `capture.firstTime` holds the whole sentence. Kept, as the tree keeps its retired keys.

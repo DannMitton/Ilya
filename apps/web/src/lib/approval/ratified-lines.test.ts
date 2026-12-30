@@ -167,12 +167,12 @@ it('ratified lines of VOICE’s opening, both languages', () => {
 	const LINES: Record<string, [string, string]> = {
 		'opening.listen': ['Listen', 'Écoutez'],
 		'opening.fry': ['Vocal fry', 'Friture vocale'],
-		'opening.fryIs': ['A low, creaky sound, gentle on the voice.', 'Un son grave et grésillant, doux pour la voix.'],
+		'opening.fryIs': ['A gentle, creaky sound, easy on the voice.', 'Un son doux et grésillant, sans effort pour la voix.'], // Ruled 2026-12-30 02:22 UTC
 		'opening.turn': ['Your turn', 'À vous'],
 		'opening.turnHow': ['Make your voice creak, like an old door opening slowly.', 'Faites grincer votre voix, comme une vieille porte qui s’ouvre lentement.'], // Ruled 2026-12-30 01:52 UTC
 		'opening.turnKept': ['Ilya measures the fry, then erases the sound on your device.', 'Ilya mesure la friture, puis efface le son sur votre appareil.'],
 		'opening.seven': ['Seven vowels', 'Sept voyelles'],
-		'opening.sevenHow': ['Record them in one sitting, about 20 seconds each.', 'Captez-les en une seule séance, environ 20 secondes chacune.'], // Ruled with 15; 20 is the length of the take Dann ratified after it, and is NOT RULED yet.
+		'opening.sevenHow': ['Record them in one sitting, about 20 seconds each.', 'Captez-les en une seule séance, environ 20 secondes chacune.'], // Ruled with 15; 20 approved with the screen, 2026-12-30 01:45 UTC
 	};
 	for (const [key, [en, fr]] of Object.entries(LINES)) expect([t(key, 'en'), t(key, 'fr')], key).toEqual([en, fr]);
 });
