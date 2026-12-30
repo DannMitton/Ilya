@@ -613,4 +613,6 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['притвориться', { en: 'to pretend', fr: 'feindre, simuler' }],
   ['печать', { en: 'seal, print', fr: 'cachet, sceau' }],
   ['залог', { en: 'pledge, pawn', fr: 'gage, garantie' }],
+  // Ruled by Dann, 2026-12-30: the English was the participle's, "to hold away". The masculine is in CURATED_FORM_GLOSSES, filed under отдалить.
+  ['отдалённый', { en: 'distant, remote', fr: 'lointain, éloigné', all: 1 }],
 ]);

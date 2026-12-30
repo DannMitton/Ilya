@@ -39,5 +39,11 @@ describe('a French meaning fits the line, not the first sense its source lists',
 		['Он чешет затылок', 'чешет', 'peigner, gratter', 'to comb, to scratch'],
 		['И вдруг поняв, что плач мой значит', 'значит', 'signifier', 'to mean, to signify'],
 		['Под надзором богомолки', 'богомолки', 'dévote', 'devout woman'],
+		['Твои покрывала черты', 'покрывала', 'couvrir, voiler', 'to cover, to veil'],
+		['Твои покрывала черты', 'черты', 'trait, ligne', 'feature, trait'],
+		['Как звон отдалённой свирели', 'отдалённой', 'lointain, éloigné', 'distant, remote'],
+		['На чёрный отдалённый путь', 'отдалённый', 'lointain, éloigné', 'distant, remote'],
+		['Новые покрывала', 'покрывала', 'couverture', 'bedspread, bedcover'],
+		['Провести черту', 'черту', 'trait, ligne', 'line'],
 	])('%s: %s', (line, word, fr, en) => expect(under(line, word)).toEqual([fr, en]));
 });

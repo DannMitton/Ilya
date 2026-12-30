@@ -86,6 +86,7 @@ export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: str
 	смысл: { en: 'to mean, to signify', fr: 'signifier', lemma: 'значить', pos: 'verb' },
 	набожность: { en: 'devout woman', fr: 'dévote', lemma: 'богомолка', pos: 'noun' },
 	могила: { en: 'slab', fr: 'dalle', lemma: 'плита', pos: 'noun' },
+	вуаль: { en: 'to cover, to veil', fr: 'couvrir, voiler', lemma: 'покрывать', pos: 'verb' }, // English ruled by Dann, 2026-12-30; the noun покрывало keeps "bedspread" elsewhere
 	усыпать: { en: 'to strew, to bestrew', fr: 'parsemer, joncher', lemma: 'усыпать', pos: 'verb' }, // the dictionary's own two, whole
 };
 
@@ -138,6 +139,7 @@ export const LINE_READINGS: readonly LineReading[] = [
 	['разума кре́пость', 'grammar', 'твёрдость'],
 	['старость поко́йную', 'grammar', 'покой'],
 	['че́шет гриву', 'grammar', 'гребень'],
+	['покрыва́ла черты', 'grammar', 'вуаль'],
 	['чешу́ волосыньки', 'grammar', 'гребень'],
 	['плач мой зна́чит', 'grammar', 'смысл'],
 	['надзором богомо́лки', 'grammar', 'набожность'],

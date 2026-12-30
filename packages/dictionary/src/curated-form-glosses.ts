@@ -332,4 +332,10 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map<string,
   ['десной', { en: 'right hand', fr: 'main droite' }],
   ['сбиваться', { en: 'to lose the way', fr: 's’égarer' }],
   ['кара', { en: 'punishment', fr: 'châtiment, punition' }],
+  // «Средь шумного бала», ruled by Dann, 2026-12-30.
+  ['отдалённый', { en: 'distant, remote', fr: 'lointain, éloigné' }],  // Filed under отдалить
+  ['черты', { en: 'feature, trait', fr: 'trait, ligne' }],  // The plural is a face's features; the singular keeps "line"
+  ['чертам', { en: 'feature, trait', fr: 'trait, ligne' }],  // As черты
+  ['чертами', { en: 'feature, trait', fr: 'trait, ligne' }],  // As черты
+  ['чертах', { en: 'feature, trait', fr: 'trait, ligne' }],  // As черты
 ]);
