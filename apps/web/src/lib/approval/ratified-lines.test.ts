@@ -169,7 +169,7 @@ it('ratified lines of VOICE’s opening, both languages', () => {
 		'opening.fry': ['Vocal fry', 'Friture vocale'],
 		'opening.fryIs': ['A low, creaky sound, gentle on the voice.', 'Un son grave et grésillant, doux pour la voix.'],
 		'opening.turn': ['Your turn', 'À vous'],
-		'opening.turnHow': ['Let your voice sink until it creaks.', 'Laissez descendre votre voix jusqu’au grésillement.'],
+		'opening.turnHow': ['Make your voice creak, like an old door opening slowly.', 'Faites grincer votre voix, comme une vieille porte qui s’ouvre lentement.'], // Ruled 2026-12-30 01:52 UTC
 		'opening.turnKept': ['Ilya measures the fry, then erases the sound on your device.', 'Ilya mesure la friture, puis efface le son sur votre appareil.'],
 		'opening.seven': ['Seven vowels', 'Sept voyelles'],
 		'opening.sevenHow': ['Record them in one sitting, about 20 seconds each.', 'Captez-les en une seule séance, environ 20 secondes chacune.'], // Ruled with 15; 20 is the length of the take Dann ratified after it, and is NOT RULED yet.

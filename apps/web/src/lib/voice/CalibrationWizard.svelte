@@ -206,7 +206,7 @@
 
 	/** Welcome's Begin: to the screen before the test fry. Nothing listens. */
 	function beginReadiness() {
-		fry.reset();
+		fry.reset(); fry.cues.start(false);
 		viaOpening = false;
 		phase = 'readiness';
 	}
@@ -217,7 +217,7 @@
 		askTypeFirst = !voiceType;
 		viaOpening = true;
 		phase = 'readiness';
-		fry.start();
+		fry.cues.start(true); fry.start();
 	}
 
 	/** On to the vowels, with the room notice if the test fry found the room lively. */
@@ -392,7 +392,7 @@
 						>
 					</div>
 				{/if}
-				{#key captureKey}<VowelCapture session={captureSession} {language} {voiceType} {profile} {startVowel} {chosen} told={viaOpening && fry.step === 'done'}
+				{#key captureKey}<VowelCapture session={captureSession} {language} {voiceType} {profile} {startVowel} {chosen} told={viaOpening && fry.step === 'done'} cues={fry.cues}
 					onCaptured={commitReading} onTake={voices.recordTake} onReturn={toSummary} onClearAll={confirmReset} onLeave={leaveIntake} savedComplete={isPersonal(activeVoice?.formants ?? {})} {visit} onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />{/key}
 			</div>
 			{:else if phase === 'summary'}

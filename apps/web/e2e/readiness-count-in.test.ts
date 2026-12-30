@@ -65,9 +65,12 @@ test('no fry heard: one word, and a press on the circle tries again', async ({ p
 	await toReadiness(page, 'en', 'no-fry');
 	await expect(stage(page)).toHaveAttribute('data-test-fry', 'refused', { timeout: 20_000 });
 	await expect(stage(page)).toContainText('Not yet');
+	await expect(stage(page)).toContainText('Make your voice creak, like an old door opening slowly.');
 	await expect(page.getByRole('button', { name: /^continue$/i })).toBeVisible();
 	await stage(page).locator('.circle').click();
 	await expect(word(page)).toHaveText('Silence');
+	await expect(stage(page)).toHaveAttribute('data-test-fry', 'refused', { timeout: 20_000 });
+	await expect(stage(page)).toContainText('Relax your voice until it sounds in separate pops.');
 });
 
 test('no fry heard: the way to find one, and the example, which stops before the test listens again', async ({ page }) => {

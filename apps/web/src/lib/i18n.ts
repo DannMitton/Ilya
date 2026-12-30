@@ -1389,7 +1389,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'opening.fry': { en: 'Vocal fry', fr: 'Friture vocale' },
 	'opening.fryIs': { en: 'A low, creaky sound, gentle on the voice.', fr: 'Un son grave et grésillant, doux pour la voix.' },
 	'opening.turn': { en: 'Your turn', fr: 'À vous' },
-	'opening.turnHow': { en: 'Let your voice sink until it creaks.', fr: 'Laissez descendre votre voix jusqu’au grésillement.' },
+	'opening.turnHow': { en: 'Make your voice creak, like an old door opening slowly.', fr: 'Faites grincer votre voix, comme une vieille porte qui s’ouvre lentement.' }, // RULED by Dann 2026-12-30 01:52 UTC, in place of the line that sent the voice down; `door` in `voice/circle/words.ts` is the same line
 	'opening.turnKept': { en: 'Ilya measures the fry, then erases the sound on your device.', fr: 'Ilya mesure la friture, puis efface le son sur votre appareil.' },
 	'opening.seven': { en: 'Seven vowels', fr: 'Sept voyelles' }, // after an accepted fry, in place of `calib.readiness.complete`
 	'opening.sevenHow': { en: 'Record them in one sitting, about 20 seconds each.', fr: 'Captez-les en une seule séance, environ 20 secondes chacune.' }, // Ruled 2026-12-29 18:08 UTC with 15; the take Dann ratified after it is 20 seconds, so the number is 20: NOT RULED yet.

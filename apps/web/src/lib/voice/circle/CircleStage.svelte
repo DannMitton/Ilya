@@ -27,10 +27,11 @@
 	import type { Arrival } from '../chart/arrival';
 	import CircleFace, { AT_REST, type Frame as Face } from './CircleFace.svelte';
 	import { CIRCLE_PACE } from './circle-on';
+	import type { FryCues } from './fry-cues.svelte';
 	import { say, type CircleWord } from './words';
 	import { FULL, ROSE, clamp, disc, hueAt, mix, poseAt, wordFade, type Landed, type Moment } from './motion';
 
-	let { language, ritual, mode, selected, next, profile, notice, noFry, reducedMotion, told = false, label, onPress, onPick, onSeeSpace, children }: {
+	let { language, ritual, mode, selected, next, profile, notice, noFry, cues, reducedMotion, told = false, label, onPress, onPick, onSeeSpace, children }: {
 		language: Language;
 		ritual: CaptureRitual;
 		mode: CircleMode;
@@ -41,6 +42,8 @@
 		/** What became of the last take, where the singer needs to read it. */
 		notice: RitualCue | null;
 		noFry: boolean;
+		/** The cue of this try, for a fry that is slow to come or never came. */
+		cues: FryCues;
 		reducedMotion: boolean;
 		/** The screen before this one has said "Seven vowels". */
 		told?: boolean;
@@ -83,14 +86,14 @@
 		if (phase === 'breathe' || phase === 'rest') return { head: w('breathe') };
 		if (phase === 'sing') return { head: w('sing') };
 		if (phase === 'shape') return { head: w('silence') };
-		if (phase === 'listening') return late ? { head: w('fry'), lines: [w('sink')] } : { head: w('fry') };
+		if (phase === 'listening') return late ? { head: w('fry'), lines: [w(cues.now)] } : { head: w('fry') };
 		if (phase === 'sweep') return { head: w('fry') };
 		if (phase === 'settling') return { head: w('settle') };
 		const about = (cue: RitualCue): Words => ({ lines: [cueText(cue, language).eye], ear: cueText(cue, language).ear });
 		if (landed === 'lock') return { head: tv('capture.cue.isCaptured', language, { v: bracket(vowel) }) };
 		if (landed === 'miss') return about(ritual.cue);
 		if (landed === 'apart') return {};
-		if (noFry) return { head: w('noFry'), lines: [w('noFryHow')] };
+		if (noFry) return { head: w('noFry'), lines: [w(cues.now)] };
 		// A take that the singer stopped needs no line of its own.
 		const last = notice && notice.key !== 'pacifier.cancelled' ? notice : null;
 		if (mode === 'plenty') {
@@ -171,7 +174,10 @@
 			const m = moment(now);
 			const g = poseAt(m);
 			const to = (a: number, b: number, tau: number) => (reducedMotion || Math.abs(b - a) < 0.0005 ? b : a + (b - a) * (1 - Math.exp(-dt / tau)));
-			if (phase === 'listening' && m.since > 2) late = true;
+			if (phase === 'listening' && m.since > 2 && !late) {
+				late = true;
+				cues.meet();
+			}
 			let glyph = f.glyph;
 			if (shown !== wanted) {
 				glyph = reducedMotion || gone ? 0 : Math.max(0, glyph - dt / 0.12);

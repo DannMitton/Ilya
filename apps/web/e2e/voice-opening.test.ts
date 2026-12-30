@@ -58,3 +58,15 @@ test('Stop returns to Listen, and Back puts the opening away, silent, with no vo
 	await page.locator('.voice-pill').click();
 	await expect(shown(page)).toHaveText('Listen');
 });
+
+test('a singer who met the door in the opening gets the next way in after a miss', async ({ page }) => {
+	test.setTimeout(120_000);
+	await page.addInitScript(() => ((window as unknown as { __ilyaStubReadiness: string }).__ilyaStubReadiness = 'no-fry'));
+	await open(page);
+	await one(page).click();
+	await expect(shown(page)).toHaveText('Your turn', { timeout: 30_000 });
+	await expect(page.locator('.opening .words > .on')).toContainText('Make your voice creak, like an old door opening slowly.');
+	await one(page).click();
+	await expect(page.locator('[data-test-fry]')).toHaveAttribute('data-test-fry', 'refused', { timeout: 20_000 });
+	await expect(page.locator('[data-test-fry]')).toContainText('Relax your voice until it sounds in separate pops.');
+});

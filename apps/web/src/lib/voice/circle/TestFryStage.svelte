@@ -47,7 +47,7 @@
 	const word = $derived(
 		heard ? say('success', language) : fry.step === 'quiet' ? say('silence', language) : fry.step === 'breathe' ? say('breathe', language) : fry.step === 'fry' ? say('fry', language) : done ? T('opening.seven') : fry.step === 'refused' ? say('notYet', language) : ''
 	);
-	const line = $derived(heard ? (fry.marginal ? T('calib.readiness.marginal') : '') : done ? T('opening.sevenHow') : fry.step === 'refused' ? say('notYetHow', language) : fry.step === 'no-mic' ? T('calib.readiness.noMic') : '');
+	const line = $derived(heard ? (fry.marginal ? T('calib.readiness.marginal') : '') : done ? T('opening.sevenHow') : fry.step === 'refused' ? say(fry.cues.now, language) : fry.step === 'no-mic' ? T('calib.readiness.noMic') : '');
 
 	/** The example stops before the test listens again, and when the singer leaves: its own fry must not reach the microphone. */
 	let stopExample: (() => void) | null = null;

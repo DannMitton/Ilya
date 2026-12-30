@@ -18,8 +18,13 @@ const WORDS = {
 	sing: { en: 'Sing', fr: 'Chantez' },
 	silence: { en: 'Silence', fr: 'Silence' },
 	fry: { en: 'Fry', fr: 'Friture' },
-	// RULED 18:08 as the opening's line; its use here, under a fry that hasn't come, is a draft.
-	sink: { en: 'Let your voice sink until it creaks.', fr: 'Laissez descendre votre voix jusqu’au grésillement.' },
+	// THE THREE CUES, *Ilya*'s own words: RULED 2026-12-30 01:51 and 01:52, in Dann's order. The French is Claude's, under Dann's delegation. `fry-cues.svelte.ts` says which one a try gets.
+	door: { en: 'Make your voice creak, like an old door opening slowly.', fr: 'Faites grincer votre voix, comme une vieille porte qui s’ouvre lentement.' }, // `opening.turnHow` is the same line
+	pops: { en: 'Relax your voice until it sounds in separate pops.', fr: 'Relâchez votre voix jusqu’à ce qu’elle sonne en petits claquements distincts.' },
+	bubbles: {
+		en: 'Stay loose, as if you’re about to speak, and let a little air bubble through, pop by pop.',
+		fr: 'Restez souple, comme juste avant de parler, et laissez un peu d’air passer en bulles qui éclatent une à une.'
+	},
 	// RULED 18:04.
 	settle: { en: 'Rest', fr: 'Relâchez' },
 	// RULED 17:57.
@@ -40,12 +45,10 @@ const WORDS = {
 	// DRAFTS.
 	ten: { en: 'All ten captured', fr: 'Dix voyelles captées' },
 	noFry: { en: 'No fry yet', fr: 'Pas encore de friture' },
-	noFryHow: { en: 'Let your voice sink gently below your lowest note.', fr: 'Laissez descendre doucement votre voix sous votre note la plus grave.' },
 	// RULED 2026-12-30 01:03: the test fry was accepted. The French is Claude's, under Dann's delegation of 2026-12-29.
 	success: { en: 'Success', fr: 'Réussi' },
-	// THE REFUSED TEST FRY: DRAFTS, both before Dann (2026-12-30). Nothing else reads these two, so the ruled words go here and nowhere else.
+	// THE REFUSED TEST FRY: a DRAFT, before Dann (2026-12-30). Nothing else reads it, so the ruled words go here and nowhere else.
 	notYet: { en: 'Not yet', fr: 'Pas encore' },
-	notYetHow: { en: 'Let your voice sink gently below your lowest note.', fr: 'Laissez descendre doucement votre voix sous votre note la plus grave.' },
 	hear: { en: 'Hear an example', fr: 'Écouter un exemple' },
 	// DRAFTS: what the circle's press does, for a screen reader.
 	record: { en: 'Record {v}', fr: 'Capter {v}' },
