@@ -310,6 +310,26 @@
 			flex-basis: auto;
 			padding: 0;
 		}
+		/* The same advice beside the circle, under "Success", where no "Seven vowels" follows. */
+		[data-heard] .circle + .words:has(> p) {
+			flex-basis: 24rem;
+			.next {
+				margin-top: var(--space-8);
+			}
+		}
+		/* A line of advice stands under "Seven vowels": longer lines and less air keep Continue in the panel. */
+		.words:has(.quiet) {
+			h2 {
+				font-size: 2rem; /* type: the same word, where the screen is shortest */
+			}
+			p {
+				max-width: none;
+				margin-top: var(--space-4);
+			}
+			.next {
+				margin-top: var(--space-8);
+			}
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.mic {
