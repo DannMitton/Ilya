@@ -29,18 +29,8 @@ import type { FryCount, TakePartId } from './take-line';
 import type { CaptureSession } from './engine/session';
 import type { CaptureError } from './engine/errors';
 import type { CalibratedFormant, Vowel } from './engine/types';
-import { checkPlausibility } from './engine/plausibility';
+import { outsideAdultVoice } from './engine/adult-range';
 import { createSoftTicks, TAKE_TICK_PEAK } from './soft-tick';
-
-/**
- * OUTSIDE ANY ADULT VOICE (lane 162, A3). A core vowel Bozeman charts whose fR1 falls outside the union of every voice type's band, margins applied
- * (`checkPlausibility` with no type). The bands are as they stand (`plausibility.ts`). [a] and the hard vowels have no band of their own, so they are
- * never set aside here: the flag on a singer's own centre is deferred until counted (Dann 05:05 UTC).
- */
-function outsideAdultVoice(vowel: Vowel, f1: number): boolean {
-	const r = checkPlausibility(f1, vowel, undefined);
-	return r.anchorSource === 'bozeman' && r.plausibility === 'implausible';
-}
 
 /** The fixed sweep, which the line paces. */
 export { SWEEP_MS };
@@ -328,7 +318,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		frys = [...frys, fry];
 		// A take is stored only when every fry in it is clear and inside the resonances of an adult voice (Dann 2026-12-16 05:05 UTC). At the first that is not, the take
 		// ends and nothing is stored: "Try once more". The second fry is not asked for, since it could not save the take.
-		const unstorable = fry.reading === 'provisional' ? 'capture.unclear' : outsideAdultVoice(v, fry.f1) ? 'capture.outsideAdult' : null;
+		const unstorable = fry.reading === 'provisional' ? 'capture.unclear' : outsideAdultVoice(v, fry) ? 'capture.outsideAdult' : null;
 		if (!unstorable && frys.length < wanted) return rest(id, v);
 		if (deps.pace) {
 			phase = 'settling'; // still cancellable: the reading is not delivered yet

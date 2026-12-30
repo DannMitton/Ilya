@@ -22,8 +22,8 @@ import {
 	type ReadinessResult
 } from './readiness';
 
-/** Force a specific outcome regardless of vowel, for testing the UI paths. `no-fry`: the engine's own time-out, three seconds in. `f1Times`: a clear fry whose fR1 is that many times the reference's, for two that stand apart. */
-export type StubOutcome = 'captured' | 'provisional-low' | 'provisional-divergent' | 'error-no-audio' | 'no-fry' | { f1Times: number };
+/** Force a specific outcome regardless of vowel, for testing the UI paths. `no-fry`: the engine's own time-out, three seconds in. `f1Times`: a clear fry whose fR1 is that many times the reference's, for two that stand apart; `f2Times` the same for fR2, for a stray sound taken for it. */
+export type StubOutcome = 'captured' | 'provisional-low' | 'provisional-divergent' | 'error-no-audio' | 'no-fry' | { f1Times?: number; f2Times?: number };
 
 /** Force a specific readiness outcome, for exercising the wizard's three paths. */
 export type StubReadinessOutcome = 'clear' | 'marginal-fry' | 'marginal-snr' | 'no-microphone' | 'no-fry';
@@ -38,7 +38,7 @@ function stubFormant(vowel: Vowel, outcome: Exclude<StubOutcome, 'error-no-audio
 		reading: 'captured',
 		source: 'measured-user'
 	};
-	if (typeof outcome === 'object') return { ...base, f1: f1 * outcome.f1Times };
+	if (typeof outcome === 'object') return { ...base, f1: f1 * (outcome.f1Times ?? 1), f2: f2 * (outcome.f2Times ?? 1) };
 	if (outcome === 'provisional-low') {
 		return { ...base, confidence: 'low', reading: 'provisional' };
 	}
