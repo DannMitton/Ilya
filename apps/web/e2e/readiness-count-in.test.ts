@@ -152,3 +152,31 @@ test('the earlier screen still counts the singer in, with its line and dots', as
 	await expect(lede).toHaveText('Fry now, until the line fills.', { timeout: 5_000 });
 	await expect(page.locator('.take-line .beat')).toHaveCount(0);
 });
+
+/** The desk, 30 December 2026: on a phone on its side, the advice after a fry at the edge pushed Continue out of the panel. */
+const endsInPanel = (page: Page) => page.evaluate(() => {
+	const button = document.querySelector('[data-test-fry] .wizard-primary')!;
+	let panel = button.parentElement;
+	while (panel && !/auto|scroll/.test(getComputedStyle(panel).overflowY)) panel = panel.parentElement;
+	return button.getBoundingClientRect().bottom <= (panel ?? document.documentElement).getBoundingClientRect().bottom;
+});
+for (const lang of ['en', 'fr'] as const) for (const [width, height] of [[844, 390], [667, 375]]) {
+	test(`a phone on its side keeps Continue in the panel under the advice for a fry at the edge (${lang}, ${width})`, async ({ page }) => {
+		test.setTimeout(90_000);
+		await page.setViewportSize({ width, height });
+		const go = page.getByRole('button', { name: /^(continue|continuer)$/i });
+		await toReadiness(page, lang, 'marginal-fry');
+		await expect(go).toBeVisible({ timeout: 30_000 });
+		await expect(stage(page)).toContainText(lang === 'en' ? 'at the edge' : 'à la limite');
+		expect(await endsInPanel(page), 'under "Success"').toBe(true);
+		// The opening's way in, which ends on "Seven vowels".
+		await page.reload();
+		await page.locator('.voice-pill').click();
+		await page.locator('.opening .one').click();
+		await expect(page.locator('.opening .words > .on h2')).toHaveText(lang === 'en' ? 'Your turn' : 'À vous', { timeout: 25_000 });
+		await page.locator('.opening .one').click();
+		await expect(word(page)).toHaveText(lang === 'en' ? 'Seven vowels' : 'Sept voyelles', { timeout: 30_000 });
+		await expect(go).toBeVisible();
+		expect(await endsInPanel(page), 'under "Seven vowels"').toBe(true);
+	});
+}

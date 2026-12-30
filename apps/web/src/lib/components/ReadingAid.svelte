@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { READING_STACK } from '$lib/stack-layout';
 	import { fillSlots } from '$lib/phrasing';
 	import type { ResolvedGloss } from '$lib/text/gloss-edit';
 	/**
@@ -29,6 +30,8 @@
 		notationPrefs: NotationPreferences;
 		language: Language;
 		showStressDiacritics?: boolean;
+		/** Whether the fourth row draws its translation. */
+		showTranslations?: boolean;
 		spotReconstitution?: Map<string, boolean>;
 		glossOverrides?: Map<string, ResolvedGloss>;
 		/** Return to the page. */
@@ -46,6 +49,7 @@
 		notationPrefs,
 		language,
 		showStressDiacritics = false,
+		showTranslations = true,
 		spotReconstitution,
 		glossOverrides,
 		onreturn,
@@ -79,12 +83,14 @@
 	<p class="aid-label">{t('aid.label', language)}</p>
 	{#if legendItems.length > 0}<div class="aid-legend"><LegendItems items={legendItems} /></div>{/if}
 
-	<div class="aid-scroll">
+	<div class="aid-scroll" style="{READING_STACK};">
 		{#each verses as verse, verseIndex}
 			{#each verse as line (line.lineNumber)}
 				<div class="aid-line">
 					<VerseLine
 						words={line.words}
+						translation={line.translation}
+						{showTranslations}
 						{notationPrefs}
 						{showStressDiacritics}
 						{language}
@@ -190,9 +196,8 @@
 		padding: var(--space-8) var(--space-20) var(--space-32);
 	}
 
-	/* VerseLine reads --row-gap for the space between wrapped rows. The page
-	   sets it per page from its own row arithmetic; the aid has no rows to
-	   budget, so it sets a reading gap once. */
+	/* The type and the steps are `stack-layout.ts`'s; the gaps are this view's own (Dann, 2026-12-28: 8 inside a wrapped line, 24
+	   between lines). A translation is its line's last row, so the 24 stand under it. */
 	.aid-line {
 		--row-gap: var(--space-8); /* a wrapped line stays with its ending; the next line stands 24 off */
 		margin-bottom: var(--space-24);

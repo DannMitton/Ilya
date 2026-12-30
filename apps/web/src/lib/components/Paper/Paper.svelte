@@ -29,6 +29,8 @@
 		pageSize: PageSize;
 		phoneLayout?: boolean;
 		showStressDiacritics?: boolean;
+		/** Whether the translations are drawn. The pages are cut the same either way. */
+		showTranslations?: boolean;
 		spotReconstitution?: Map<string, boolean>;
 		glossOverrides?: Map<string, ResolvedGloss>;
 		/** Rows 109 and 110: the poem's words the song does not set, as `"lineIndex-wordIndex"`, drawn grey. */
@@ -52,6 +54,7 @@
 		pageSize,
 		phoneLayout = false,
 		showStressDiacritics = false,
+		showTranslations = true,
 		spotReconstitution = new Map(),
 		glossOverrides = new Map(),
 		mutedWords,
@@ -111,7 +114,7 @@
 	/** What a word's width depends on. */
 	const measuredDrawing = $derived<WordDrawing>({ notationPrefs, language, showStressDiacritics, spotReconstitution, glossOverrides });
 	/** How the pages draw a word: the same, and what marks it. */
-	const drawing = $derived<WordDrawing>({ ...measuredDrawing, mutedWords, onwordclick, selectedKey });
+	const drawing = $derived<WordDrawing>({ ...measuredDrawing, showTranslations, mutedWords, onwordclick, selectedKey });
 
 	/** What the measurement depends on besides `lines`: anything that can change a word's width. */
 	const drawn = $derived(JSON.stringify([language, showStressDiacritics, pageSize, notationPrefs, [...glossOverrides], [...spotReconstitution]]));

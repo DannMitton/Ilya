@@ -49,7 +49,8 @@ import { CompactDictionary, compactDictionaryRecord, setDictionary, setSingerSup
 import { setBlurbData } from '@ilya/blurb';
 import type { BlurbData } from '@ilya/blurb';
 import { messageOf } from './error-message';
-import { loadPoemLibrary, POEM_KEY_PREFIX, poemStoreKey, type LoadedPoemLibrary } from './text/poem-library';
+import { FOURTH_LINE_KEY_PREFIX, fourthLineStoreKey, loadFourthLine, prepareFourthLines, type FourthLines } from './text/fourth-line';
+import { loadPoemLibrary, POEM_KEY_PREFIX, poemStoreKey, type LoadedPoemLibrary, type PoemIO } from './text/poem-library';
 
 // -------------------------------------------------------------------
 // Configuration
@@ -105,6 +106,9 @@ interface DictionaryManifest {
 	/** The poem library (build 1): one file, named by its content hash, fetched after interactive. */
 	poemFiles?: string[];
 	poemHash?: string;
+	/** The library's prepared translations, fetched after the library. */
+	fourthLineFile?: string;
+	fourthLineHash?: string;
 }
 
 export interface LoaderState {
@@ -228,7 +232,8 @@ async function cleanLegacyCache(manifest: DictionaryManifest): Promise<void> {
 					const chunk = key.startsWith('dict-') || key.startsWith('gloss-');
 					const staleBinary = key.startsWith(BIN_KEY_PREFIX) && !keep.has(key);
 					const stalePoems = key.startsWith(POEM_KEY_PREFIX) && (poemHash === undefined || key !== poemStoreKey(poemHash));
-					if (chunk || staleBinary || stalePoems) store.delete(key);
+					const staleLines = key.startsWith(FOURTH_LINE_KEY_PREFIX) && key !== fourthLineStoreKey(manifest.fourthLineHash ?? '');
+					if (chunk || staleBinary || stalePoems || staleLines) store.delete(key);
 				}
 			};
 			return kept(tx);
@@ -493,8 +498,19 @@ export const poemLibrary: Promise<LoadedPoemLibrary | null> = new Promise((resol
 	settlePoemLibrary = resolve;
 });
 
-/** Settles when the dictionary, its full glosses, and the poem library have each arrived or failed: the connection is free (`keep-offline.ts`). */
-export const everythingLoaded: Promise<unknown> = Promise.all([glossSettled, poemLibrary]);
+/** The library's translations, ready to look up, or `null` as `poemLibrary` answers it. */
+let settleFourthLines: (lines: FourthLines | null) => void = () => {};
+export const fourthLines: Promise<FourthLines | null> = new Promise((resolve) => {
+	settleFourthLines = resolve;
+});
+
+async function readyFourthLines(manifest: DictionaryManifest, io: PoemIO): Promise<FourthLines | null> {
+	const [library, file] = await Promise.all([poemLibrary, loadFourthLine(manifest, io)]);
+	return library && file && prepareFourthLines(library, file);
+}
+
+/** Settles when the dictionary, its full glosses, the poem library, and its translations have each arrived or failed: the connection is free (`keep-offline.ts`). */
+export const everythingLoaded: Promise<unknown> = Promise.all([glossSettled, poemLibrary, fourthLines]);
 
 /**
  * Schedule the poem library to load after the app is interactive, as the gloss
@@ -503,7 +519,9 @@ export const everythingLoaded: Promise<unknown> = Promise.all([glossSettled, poe
  */
 function schedulePoemTier(manifest: DictionaryManifest): void {
 	whenIdle(() => {
-		loadPoemLibrary(manifest, { fetchFile: (url) => fetch(url), getStored, setStored }).then(settlePoemLibrary, () => settlePoemLibrary(null));
+		const io: PoemIO = { fetchFile: (url) => fetch(url), getStored, setStored };
+		loadPoemLibrary(manifest, io).then(settlePoemLibrary, () => settlePoemLibrary(null));
+		readyFourthLines(manifest, io).then(settleFourthLines, () => settleFourthLines(null));
 	});
 }
 
@@ -634,5 +652,6 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 		emit();
 		settleGloss();
 		settlePoemLibrary(null);
+		settleFourthLines(null);
 	}
 }

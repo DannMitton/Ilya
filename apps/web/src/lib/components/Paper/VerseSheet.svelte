@@ -33,7 +33,8 @@
 	import type { Snippet } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { textTabKey } from '$lib/text/text-header';
-	import { PAGE_SIZES, ROW_HEIGHT, TEXT_CONTENT } from '$lib/page-config';
+	import { PAGE_SIZES, TEXT_CONTENT } from '$lib/page-config';
+	import { ROW_HEIGHT } from '$lib/stack-layout';
 	import VerseLine from './VerseLine.svelte';
 	import PageFooter from './PageFooter.svelte';
 	import { showsRichterIpa } from '$lib/latin';
@@ -90,7 +91,7 @@
 	>
 		{#each lines as line (line.lineNumber)}
 			<div class="verse-row">
-				<VerseLine words={line.words} {...drawing} />
+				<VerseLine words={line.words} translation={line.translation} {...drawing} />
 			</div>
 		{/each}
 	</div>

@@ -17,21 +17,26 @@
 		onwordclick?: (word: WordStackData) => void;
 		/** N.201: the word the singer tapped, as `"lineIndex-wordIndex"`. The page marks it on screen only; the mark never prints. */
 		selectedKey?: string | null;
+		/** Whether the fourth row draws its translation. Off keeps its space. */
+		showTranslations?: boolean;
 	}
 </script>
 
 <script lang="ts">
 	import { wordKey } from '$lib/text-diff';
 	import WordStack from './WordStack.svelte';
+	import TranslationRow from './TranslationRow.svelte';
 	import { adjacentCliticReconFlags, displayedWords } from '$lib/text/shown-ipa';
 
 	interface Props extends WordDrawing {
 		words: WordStackData[];
+		/** The sentence that ends on this line (`LineData.translation`). */
+		translation?: string;
 		/** The page-fit probe's copy of the line: its stacks carry no identity (`WordStack.svelte`). */
 		probe?: boolean;
 	}
 
-	let { words, notationPrefs, showStressDiacritics = false, language = 'en', spotReconstitution, glossOverrides, mutedWords, onwordclick, selectedKey = null, probe = false }: Props = $props();
+	let { words, translation, notationPrefs, showStressDiacritics = false, language = 'en', spotReconstitution, glossOverrides, mutedWords, onwordclick, selectedKey = null, showTranslations = true, probe = false }: Props = $props();
 
 	// Render words containing Cyrillic, and Latin words (`latin.ts`), which keep
 	// their place in the line. A punctuation-only token never becomes a word
@@ -63,12 +68,13 @@
 		/>
 	{/each}
 </div>
+<TranslationRow text={translation} {language} shown={showTranslations} />
 
 <style>
 	.verse-line {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--row-gap, 20px) 0.4rem; /* space: the measured row gap, and the space between two words */
+		gap: var(--row-gap) 0.4rem; /* space: the row gap of `stack-layout.ts`, and the space between two words */
 		align-items: center;
 		padding-left: 28px; /* space: the hang of a wrapped line on the printed page */
 	}

@@ -33,6 +33,7 @@ const DEFAULTS: NotationToggleState = {
 	palatalNasal: false,
 	reconstitution: false,
 	showStressDiacritics: false,
+	showTranslations: true,
 	openSyllabification: false,
 };
 
@@ -118,15 +119,15 @@ describe('N.115 Input’s state line', () => {
 
 describe('N.115 Notation’s changed count', () => {
 	/* Brief §4: "all default gives 0; each toggle alone gives 1." */
-	it('counts no departure when all seven sit at the default', () => {
+	it('counts no departure when all eight sit at the default', () => {
 		expect(notationDepartures(DEFAULTS)).toBe(0);
 	});
 
-	it('counts each of the seven on its own', () => {
+	it('counts each of the eight on its own', () => {
 		const keys = Object.keys(DEFAULTS) as (keyof NotationToggleState)[];
 		expect(keys).toHaveLength(NOTATION_TOGGLE_COUNT);
 		for (const key of keys) {
-			expect(notationDepartures({ ...DEFAULTS, [key]: true }), key).toBe(1);
+			expect(notationDepartures({ ...DEFAULTS, [key]: !DEFAULTS[key] }), key).toBe(1);
 		}
 	});
 
@@ -142,25 +143,26 @@ describe('N.115 Notation’s changed count', () => {
 				palatalNasal: true,
 				reconstitution: true,
 				showStressDiacritics: true,
+				showTranslations: false,
 				openSyllabification: true,
 			})
 		).toBe(NOTATION_TOGGLE_COUNT);
 	});
 
 	/* Plate C's caption: "If a Notation toggle is on, the line reads
-	   '2 of 7 changed'." N.115 increment 3 moves that line from the deleted
+	   '2 of 8 changed'." N.115 increment 3 moves that line from the deleted
 	   Text fold to the Notation header, with the text unchanged. */
 	it('reads the count once one has moved', () => {
-		expect(notationStateLine({ ...DEFAULTS, shcha: true }, 'en')).toBe('1 of 7 changed');
+		expect(notationStateLine({ ...DEFAULTS, shcha: true }, 'en')).toBe('1 of 8 changed');
 		expect(notationStateLine({ ...DEFAULTS, shcha: true, geminate: true }, 'en')).toBe(
-			'2 of 7 changed'
+			'2 of 8 changed'
 		);
 	});
 
 	/* §6, ruled with its French 2026-09-10. */
 	it('takes the ruled French', () => {
 		expect(notationStateLine({ ...DEFAULTS, shcha: true, geminate: true }, 'fr')).toBe(
-			'2 sur 7 modifiés'
+			'2 sur 8 modifiés'
 		);
 	});
 
@@ -172,7 +174,7 @@ describe('N.115 Notation’s changed count', () => {
 	it('says nothing at default and the changed phrase after one toggle', () => {
 		expect(notationStateLine(DEFAULTS, 'en')).toBe('');
 		expect(notationStateLine(DEFAULTS, 'fr')).toBe('');
-		expect(notationStateLine({ ...DEFAULTS, reducedVowel: true }, 'en')).toBe('1 of 7 changed');
+		expect(notationStateLine({ ...DEFAULTS, reducedVowel: true }, 'en')).toBe('1 of 8 changed');
 	});
 });
 

@@ -184,6 +184,14 @@ export interface LineData {
    * The page does not draw it. Only the aid does, and the aid does not print.
    */
   endsStanza?: boolean;
+  /**
+   * The sentence this printed line belongs to, in the reader's language (`text/fourth-line.ts`). A sentence that covers several printed lines
+   * stands on the last of them only. None where the word meanings are clear without it. It is given whether or not the singer shows the translations: its space stays
+   * either way. The page draws the parentheses.
+   */
+  translation?: string;
+  /** This line and the next one share a translation. Every line of such a piece but its last carries it. */
+  joinsNext?: boolean;
 }
 
 // ── Pipeline input ───────────────────────────────────────────────

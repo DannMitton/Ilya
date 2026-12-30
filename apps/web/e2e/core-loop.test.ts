@@ -327,9 +327,7 @@ test.describe('open syllabification', () => {
 
 		const ipaBefore = await ipaRow.textContent();
 
-		const toggles = page.locator('button[role="switch"]');
-		const lastToggle = toggles.last();
-		await lastToggle.click();
+		await page.getByRole('switch', { name: 'Open syllables' }).click();
 
 		await page.waitForTimeout(200);
 

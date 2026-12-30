@@ -15,7 +15,7 @@ import {
 	voiceNoticeKey,
 	type VoiceCollision,
 } from './backup';
-import { NOTATION_PREFS_KEY, STRESS_DIACRITICS_KEY } from '$lib/device-store';
+import { NOTATION_PREFS_KEY, STRESS_DIACRITICS_KEY, TRANSLATIONS_KEY } from '$lib/device-store';
 import { buildZip, utf8 } from './zip-writer';
 import { emptySongRecord } from './types';
 import { listZipEntries } from '$lib/reader/zip-reader';
@@ -61,6 +61,7 @@ function deviceInUse() {
 		]),
 		[NOTATION_PREFS_KEY]: JSON.stringify({ reducedVowel: true, shcha: false }),
 		[STRESS_DIACRITICS_KEY]: 'true',
+		[TRANSLATIONS_KEY]: 'false',
 	});
 }
 
@@ -73,7 +74,7 @@ describe('collectSettings', () => {
 		expect((settings.voices as { voices: StoredVoice[] }).voices.map((v) => v.id)).toEqual(['v1', 'v2']);
 		expect((settings.voices as { voices: StoredVoice[] }).voices[1].voiceType).toBe('soprano');
 		expect((settings.glossary as { entries: unknown[] }).entries).toHaveLength(2);
-		expect(settings.ipa).toEqual({ notationPrefs: { reducedVowel: true, shcha: false }, showStressDiacritics: true });
+		expect(settings.ipa).toEqual({ notationPrefs: { reducedVowel: true, shcha: false }, showStressDiacritics: true, showTranslations: false });
 	});
 
 	it('is nothing at all on a device with nothing to carry, so the binder stays schema 1', () => {
@@ -267,7 +268,7 @@ describe('restoreSettings', () => {
 		const settings = {
 			voices: { version: 2, activeId: null, voices: [{ id: 'x' }, voice('ok')] },
 			glossary: { version: 1, entries: [['bad'], ['form', 'вас', 'de', 'Sie']] },
-			ipa: { notationPrefs: { shcha: 'yes' }, showStressDiacritics: 1 },
+			ipa: { notationPrefs: { shcha: 'yes' }, showStressDiacritics: 1, showTranslations: 'no' },
 		};
 		const fresh = fakeStorage();
 		const outcome = await restoreSettings({ settings, storage: fresh, ask: never, newId: () => 'n' });

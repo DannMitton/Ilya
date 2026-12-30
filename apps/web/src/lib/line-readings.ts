@@ -86,6 +86,7 @@ export const LINE_MEANINGS: Record<string, { en: string; fr: string; lemma?: str
 	смысл: { en: 'to mean, to signify', fr: 'signifier', lemma: 'значить', pos: 'verb' },
 	набожность: { en: 'devout woman', fr: 'dévote', lemma: 'богомолка', pos: 'noun' },
 	могила: { en: 'slab', fr: 'dalle', lemma: 'плита', pos: 'noun' },
+	усыпать: { en: 'to strew, to bestrew', fr: 'parsemer, joncher', lemma: 'усыпать', pos: 'verb' }, // the dictionary's own two, whole
 };
 
 export const LINE_READINGS: readonly LineReading[] = [
@@ -268,6 +269,7 @@ export const LINE_READINGS: readonly LineReading[] = [
 	['след ноги́', 'grammar'],
 
 	// ── Songs and romances ──
+	['усы́пят наше бедное кладбище', 'metre', 'усыпать'], // «Завещание», iambic: autumn leaves strew the graveyard, where усыпя́т is "lull to sleep"
 	['я та́ю как изнываю', 'metre', 'таять'], // «Почудились мне будто голоса»; таю́, "I hide", stays in «Мцыри» and in two other poems
 	['борону и со́ху', 'metre'], // Кольцов, «Песня пахаря»: every line ends on an unstressed syllable
 	['его вспо́ит вскормит', 'metre'],

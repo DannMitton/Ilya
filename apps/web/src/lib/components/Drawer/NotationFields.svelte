@@ -1,5 +1,5 @@
 <script lang="ts">
-	/* ── NOTATION: the seven switches for how the page writes its sounds ──
+	/* ── NOTATION: the eight switches for how the page writes its words ──
 	   The state is the document's (`+page.svelte` owns and saves it), and both
 	   Transcription and MELODY obey it: MELODY puts the stress acute on the
 	   Cyrillic underlay (N.119), never on the IPA line, whose stress mark is
@@ -14,26 +14,30 @@
 	interface Props {
 		notationPrefs: NotationPreferences;
 		showStressDiacritics: boolean;
+		showTranslations: boolean;
 		openSyllabification: boolean;
 		language: Language;
 		onnotationchange: (prefs: NotationPreferences) => void;
 		onstressdiacriticschange: (value: boolean) => void;
 		onopensyllabificationchange: (value: boolean) => void;
+		ontranslationschange: (value: boolean) => void;
 		/** Held in `+page.svelte`, so it survives a trip to LEARN and back, which takes this component down. */
 		expanded: boolean;
 		onexpandedchange: (value: boolean) => void;
-		/** `2 of 7 changed`, at the right end of the station's row, open or closed (Dann 2026-09-10). '' while every switch is at its default. */
+		/** `2 of 8 changed`, at the right end of the station's row, open or closed (Dann 2026-09-10). '' while every switch is at its default. */
 		changed?: string;
 	}
 
 	let {
 		notationPrefs,
 		showStressDiacritics,
+		showTranslations,
 		openSyllabification,
 		language,
 		onnotationchange,
 		onstressdiacriticschange,
 		onopensyllabificationchange,
+		ontranslationschange,
 		expanded,
 		onexpandedchange,
 		changed = '',
@@ -50,7 +54,7 @@
 
 	const preference = (name: string, key: keyof NotationPreferences) => ({ name, on: notationPrefs[key], set: (value: boolean) => handleToggle(key, value) });
 
-	/** The seven toggles, in the order drawn. `name` is the word's place in `i18n.ts`, as `cosmetic.<name>.left` and `.right`. */
+	/** The eight toggles, in the order drawn. `name` is the word's place in `i18n.ts`, as `cosmetic.<name>.left` and `.right`. */
 	const toggles = $derived([
 		{ name: 'stressAcutes', on: showStressDiacritics, set: onstressdiacriticschange },
 		preference('reducedVowel', 'reducedVowel'),
@@ -59,6 +63,8 @@
 		preference('shcha', 'shcha'),
 		preference('reconstitution', 'reconstitution'),
 		{ name: 'openSyllabification', on: openSyllabification, set: onopensyllabificationchange },
+		// At rest it shows, and turning it on hides (Dann 2026-12-28: "Deafault is show, manual toggle is hide").
+		{ name: 'translations', on: !showTranslations, set: (hide: boolean) => ontranslationschange(!hide) },
 	]);
 </script>
 

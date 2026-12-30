@@ -156,7 +156,7 @@
 		{displayGloss || '\u00A0'}{#if glossSigil && displayGloss}<GlossSigil kind={glossSigil} />{/if}
 	</span>
 
-	<!-- VERIFY label for inferred stress: sits on the bottom border, interrupting it -->
+	<!-- VERIFY label for inferred stress: sits on the top border, interrupting it -->
 	{#if isInferred}
 		<span class="verify-label">{t('verify.label', language)}</span>
 	{/if}
@@ -170,10 +170,10 @@
 		justify-content: flex-end;
 		position: relative;
 		cursor: pointer;
-		padding: var(--space-2) var(--space-4);
+		padding: 0 var(--space-4);
 		border-radius: 6px;
 		transition: background-color 150ms ease;
-		line-height: 1.15;
+		line-height: var(--stack-step);
 		box-sizing: border-box;
 		height: 100%;
 	}
@@ -195,17 +195,15 @@
 		margin-right: 3px; /* space: room for the dashed box, which reaches past the word */
 	}
 
-	/* Dashed box via pseudo-element for asymmetric sizing.
-	   Content fits within 56px row at line-height 1.15 (no overflow).
-	   Top: -4px for breathing room. Bottom: -5px to clear gloss descenders.
-	   VERIFY label at -6px. Total intrusion = 4 + 6 = 10px < 20px gap. No collisions. */
+	/* Dashed box via pseudo-element for asymmetric sizing. Its lower edge stops inside the stack, clear of the translation row
+	   beneath it, and its label sits on the upper edge, in the space over the stack, clear of a raised ʲ. */
 	.is-inferred::before {
 		content: '';
 		position: absolute;
-		top: -4px;
-		left: -2px;
-		right: -2px;
-		bottom: -5px;
+		top: -5px;
+		left: -1px;
+		right: -1px;
+		bottom: 0;
 		border: 1.5px dashed var(--stone-500);
 		border-radius: 6px;
 		pointer-events: none;
@@ -230,10 +228,21 @@
 		display: none;
 	}
 
+	/* THE STEADY STACK (Dann, 2026-12-28, "A one size"): every row one step high and one size, so the baselines stand 19 px apart whatever a
+	   row holds (a superscript, an arrow, a blank meaning). The two typefaces have lowercase letters of nearly one height (0.478 and 0.475 em), but
+	   the browser sets the sans 1 px higher in a 19 px line, since it rounds each face's own height, and `top` gives that back. */
+	.ipa-row,
+	.cyrillic-row,
+	.gloss-row {
+		height: var(--stack-step);
+	}
+
 	.ipa-row {
+		position: relative;
+		top: 1px;
 		order: 1;
 		font-family: var(--font-sans);
-		font-size: var(--text-3);
+		font-size: var(--stack-type); /* type: one size for the whole stack, `stack-layout.ts` */
 		color: var(--ink-secondary);
 		white-space: nowrap;
 	}
@@ -241,7 +250,7 @@
 	.cyrillic-row {
 		order: 2;
 		font-family: var(--font-serif);
-		font-size: var(--text-3);
+		font-size: var(--stack-type); /* type: one size for the whole stack, `stack-layout.ts` */
 		font-weight: 600;
 		color: var(--ink-primary);
 		white-space: nowrap;
@@ -259,11 +268,10 @@
 	.gloss-row {
 		order: 3;
 		font-family: var(--font-serif);
-		font-size: var(--text-2);
+		font-size: var(--stack-type); /* type: one size for the whole stack, `stack-layout.ts` */
 		font-style: italic;
 		color: var(--sage-ink);
 		white-space: nowrap;
-		min-height: 1.04rem;
 	}
 
 	/* The gloss-end sigil sits 2px after the gloss, in flow, so the page-fit probe measures it. */
@@ -278,7 +286,6 @@
 
 	.clitic-arrow {
 		color: var(--sage-ink);
-		font-size: var(--text-2);
 	}
 
 	.clitic-gloss {
@@ -304,7 +311,7 @@
 
 	.icon-area {
 		position: absolute;
-		top: -12px;
+		top: -15px;
 		right: 0;
 		display: flex;
 		flex-direction: column;
@@ -349,11 +356,11 @@
 	}
 
 	/* VERIFY label: fieldset-legend pattern.
-	   Sits centred on the bottom border, background interrupts the dashed line.
+	   Sits centred on the top border, background interrupts the dashed line.
 	   10px smallcaps matches pagination weight. */
 	.verify-label {
 		position: absolute;
-		bottom: -6px;
+		top: -10px;
 		left: 50%;
 		transform: translateX(-50%);
 		font-family: var(--font-sans);
@@ -366,6 +373,12 @@
 		white-space: nowrap;
 		line-height: 1;
 		z-index: 1;
+	}
+
+	/* The marks at the top right take the corner, so the label keeps left. */
+	.has-top-right-icon .verify-label {
+		left: 2px;
+		transform: none;
 	}
 
 	/* A poem word the song does not set (`--ink-tertiary`'s grey, as Input draws it). */

@@ -531,11 +531,13 @@
 
 						<h4 id="guide-walk-notation">Les préférences de notation</h4>
 
-							<p>La section API des COMMANDES contient sept basculeurs. Chacun contrôle un aspect distinct de l’affichage de la transcription sur le papier. Tous sont non destructifs : ils n’affectent que l’affichage, non l’analyse phonologique sous-jacente. Ils peuvent être librement combinés.</p>
+							<p>Chaque basculeur de la section API des COMMANDES modifie ce que vous voyez sur la page. Combinez-les librement, et revenez en arrière à tout moment.</p>
 
 							<p>La syllabification ouverte modifie la représentation des frontières syllabiques. La reconstitution annule la réduction vocalique : chaque voyelle non accentuée réduite retrouve sa pleine valeur, en tout ou en partie, comme Grayson le permet dans une musique lente et soutenue (Grayson 2012, pp. 128–129). Pour le ⟨е⟩ non accentué après les consonnes toujours dures ⟨ж⟩, ⟨ш⟩ et ⟨ц⟩, <em>Ilya</em> va plus loin que Grayson et rétablit [ɛ], un choix élaboré en consultation avec le Dr Alexei Kochetov, de l’Université de Toronto. Les basculeurs pour le ⟨щ⟩, les géminées et la nasale palatale permettent d’accommoder différentes traditions de notation. La paire de voyelles réduites contrôle l’affichage de [ʌ] ou de [ə] pour les voyelles centrales non accentuées. Les basculeurs d’accentuation placent les marques d’accent directement au-dessus des voyelles, ce que certaines personnes trouvent plus lisible à tempo.</p>
 
 							<p>Le document papier est une représentation en temps réel de vos préférences de notation actuelles. Ce que vous voyez à l’écran est ce qui s’imprimera.</p>
+
+							<p>L’ordre des mots russes peut sembler décousu aux chanteuses et chanteurs dont le russe n’est pas la langue maternelle. Pour les poèmes de sa bibliothèque, <em>Ilya</em> ajoute une traduction entre parenthèses là où les gloses seules ne suffisent pas à rendre le sens clair. L’IA a généré ces traductions. Aucune personne russophone ne les a encore vérifiées. Si l’une d’elles vous semble inexacte, veuillez choisir Signaler sur la fiche d’un mot. Pour ne voir que les gloses, sans la syntaxe démêlée, choisissez Masquer la traduction poétique.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						</section>
@@ -578,7 +580,7 @@
 
 						<h4 id="guide-limits">Quelles sont les limites d’<em>Ilya</em>?</h4>
 
-						<p><em>Ilya</em> ne comprend pas le contexte, si bien que les gloses du dictionnaire pour les homographes paraissent parfois absurdes ou déroutantes. La chanteuse ou le chanteur règle cela dans la fiche du mot : DICTIONNAIRE présente chaque lecture avec son accent tonique, sa partie du discours et sa glose, et il suffit de toucher celle qui convient au poème. On peut aussi saisir sa propre glose. <em>Ilya</em> ne peut empêcher personne d’imposer un accent tonique incorrect ou d’écraser de bonnes informations par de mauvaises. Il ne peut pas réorganiser la syntaxe de vers poétiques rendus obscurs par une traduction mot à mot. Et il ne peut pas préparer la сельдь под шубой, fort heureusement.</p>
+						<p><em>Ilya</em> ne comprend pas le contexte, si bien que les gloses du dictionnaire pour les homographes paraissent parfois absurdes ou déroutantes. La chanteuse ou le chanteur règle cela dans la fiche du mot : DICTIONNAIRE présente chaque lecture avec son accent tonique, sa partie du discours et sa glose, et il suffit de toucher celle qui convient au poème. On peut aussi saisir sa propre glose. <em>Ilya</em> ne peut empêcher personne d’imposer un accent tonique incorrect ou d’écraser de bonnes informations par de mauvaises. Et il ne peut pas préparer la сельдь под шубой, fort heureusement.</p>
 
 						<h4 id="guide-future">Où va <em>Ilya</em>?</h4>
 
@@ -1289,11 +1291,13 @@
 
 						<h4 id="guide-walk-notation">Notation preferences</h4>
 
-							<p>The IPA section of CONTROLS contains seven toggles. Each controls a distinct aspect of how the transcription is displayed on the paper. All toggles are non-destructive: they affect the display only, not the underlying phonological analysis. They can be freely combined.</p>
+							<p>Each toggle in the IPA section of CONTROLS changes what you see on the page. Combine them freely, and switch any of them back at any time.</p>
 
 							<p>Open syllabification changes how syllable boundaries are represented. Reconstitution undoes vowel reduction: each reduced unstressed vowel returns toward its full value, as Grayson allows in slow, sustained music (Grayson 2012, pp. 128–129). For unstressed ⟨е⟩ after the always-hard consonants ⟨ж⟩, ⟨ш⟩, and ⟨ц⟩, <em>Ilya</em> goes further than Grayson and restores [ɛ], a departure developed in consultation with Dr. Alexei Kochetov at the University of Toronto. The shcha, geminate, and palatal nasal toggles accommodate different notational traditions. The reduced vowel pair controls whether <em>Ilya</em> displays [ʌ] or [ə] for unstressed central vowels. Stress acutes place marks directly above vowels, which some singers find easier to read at tempo.</p>
 
 							<p>The paper document is a live representation of your current notation settings. What you see on screen is what will print.</p>
+
+							<p>Russian word order can seem disconnected to non-native singers. For the poems in its library, <em>Ilya</em> adds a translation in parentheses wherever the word meanings alone don’t make the sense clear. AI generated these translations. No human Russian speaker has checked them yet. If one looks wrong to you, please choose Report on a word’s card. To see the word meanings alone, without the detangled syntax, choose Hide poetic translation.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						</section>
@@ -1336,7 +1340,7 @@
 
 						<h4 id="guide-limits">What are <em>Ilya</em>’s limitations?</h4>
 
-						<p><em>Ilya</em> cannot understand context, so sometimes dictionary glosses for homographs look absurd or confusing. The singer resolves this in the word’s card: DICTIONARY shows each reading with its stress, its part of speech, and its gloss, and a tap chooses the one that fits the poem. The singer can also type their own gloss. <em>Ilya</em> cannot stop anyone from imposing incorrect stress or overwriting good information with bad. It cannot reorganize the syntax of poetic lines garbled as word-for-word translations. And it cannot make сельдь под шубой, thank goodness.</p>
+						<p><em>Ilya</em> cannot understand context, so sometimes dictionary glosses for homographs look absurd or confusing. The singer resolves this in the word’s card: DICTIONARY shows each reading with its stress, its part of speech, and its gloss, and a tap chooses the one that fits the poem. The singer can also type their own gloss. <em>Ilya</em> cannot stop anyone from imposing incorrect stress or overwriting good information with bad. And it cannot make сельдь под шубой, thank goodness.</p>
 
 						<h4 id="guide-future">Where is <em>Ilya</em> headed?</h4>
 

@@ -12,6 +12,7 @@ export const ACTIVE_TAB_KEY = 'ilya:activeTab';
 export const LANGUAGE_KEY = 'ilya:language';
 export const NOTATION_PREFS_KEY = 'ilya:notationPrefs';
 export const STRESS_DIACRITICS_KEY = 'ilya:showStressDiacritics';
+export const TRANSLATIONS_KEY = 'ilya:showTranslations';
 
 /** The part of `Storage` a preference needs, so a test can hand in a plain object. */
 export type KeyStore = Pick<Storage, 'getItem' | 'setItem'>;
