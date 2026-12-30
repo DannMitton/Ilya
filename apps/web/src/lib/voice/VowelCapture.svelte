@@ -28,7 +28,7 @@
 	import { takeDots, takePartIds, takePartKey, TAKE_WEIGHTS, type FryCount } from './take-line';
 	import { combineFrys } from './engine/combine';
 	import type { Visit } from './visit';
-	import CircleStage, { CIRCLE_PACE, circleOn, type Arrival, type CircleMode } from './circle/CircleStage.svelte';
+	import CircleStage, { CIRCLE_PACE, circleOn, type Arrival, type CircleMode } from './circle/CircleStage.svelte'; import { createFryCues, type FryCues } from './circle/fry-cues.svelte';
 	import MicBefore from './MicBefore.svelte';
 	import { primeAtTap, type MicPermission } from './mic-permission';
 	import { resetScrollAncestors } from './scroll-top';
@@ -53,7 +53,7 @@
 		language,
 		voiceType,
 		profile,
-		startVowel, chosen = false, told = false,
+		startVowel, chosen = false, told = false, cues = createFryCues(),
 		onCaptured,
 		onTake,
 		onReturn,
@@ -69,7 +69,7 @@
 		/** The wizard's stored, guarded readings. */
 		profile: Partial<Record<Vowel, CalibratedFormant>>;
 		/** The vowel the screen opens on. */
-		startVowel: Vowel; /** The singer chose it, so the circle waits on it. */ chosen?: boolean; /** The screen before said "Seven vowels". */ told?: boolean;
+		startVowel: Vowel; /** The singer chose it, so the circle waits on it. */ chosen?: boolean; /** The screen before said "Seven vowels". */ told?: boolean; /** The visit's round of fry cues, begun in the test fry. */ cues?: FryCues;
 		onCaptured: (vowel: Vowel, formant: CalibratedFormant) => void;
 		/** Every take's record, for the voice's take record (Step 5; written for every singer). */
 		onTake?: (record: TakeRecord) => void;
@@ -167,7 +167,7 @@
 		},
 		onFailed: (v, e) => {
 			onTake?.(failedTake(takeContext(v), e));
-			noFry = 'cause' in e && (e.cause as { reason?: string } | undefined)?.reason === 'gate-timeout';
+			noFry = 'cause' in e && (e.cause as { reason?: string } | undefined)?.reason === 'gate-timeout'; if (noFry) cues.miss();
 			keepNotice();
 		}
 	});
@@ -442,7 +442,7 @@
 {/snippet}
 <div class="capture" bind:this={root}>
 	{#if circle}
-		<CircleStage {language} {ritual} mode={circleMode} {selected} next={pendingSelected} {profile} {notice} {noFry} {reducedMotion} {told}
+		<CircleStage {language} {ritual} mode={circleMode} {selected} next={pendingSelected} {profile} {notice} {noFry} {cues} {reducedMotion} {told}
 			label={(v) => buttonLabel(v, states[v], v === selected, language, personalNow, profile[v]?.uncertain)} onPress={pressCircle} onPick={tapVowel} onSeeSpace={onReturn}>
 			<MicBefore {session} {language} place="capture" refresh={ritual.phase} bind:permission={micState} />
 			{#if !running}{@render panels()}{/if}

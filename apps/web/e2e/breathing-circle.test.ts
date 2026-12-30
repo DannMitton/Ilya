@@ -37,6 +37,18 @@ const stored = (page: Page, v: string) => page.evaluate((k) => JSON.parse(localS
 test.describe('the breathing circle', () => {
 	test.describe.configure({ timeout: 150_000 });
 
+	test('a fry that is slow to come meets the door; each miss gives the next way in, and the third miss the door again', async ({ page }) => {
+		await open(page, { i: SEVEN.i }, ['no-fry', 'no-fry', 'no-fry']);
+		const [door, pops, bubbles] = ['Make your voice creak, like an old door opening slowly.', 'Relax your voice until it sounds in separate pops.', 'Stay loose, as if you’re about to speak, and let a little air bubble through, pop by pop.'];
+		for (const [during, after] of [[door, pops], [pops, bubbles], [bubbles, door]]) {
+			await circle(page).click();
+			await phase(page, 'listening');
+			await expect(words(page)).toContainText(during);
+			await expect(words(page)).toContainText('No fry yet', { timeout: 15_000 });
+			await expect(words(page)).toContainText(after);
+		}
+	});
+
 	test('a first vowel: one word at a time, then the lock-in, the tick, and the next vowel, which waits', async ({ page }) => {
 		await open(page, {}, Array(4).fill('captured'));
 		await expect(words(page)).toContainText('Seven vowels');

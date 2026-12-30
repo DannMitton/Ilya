@@ -22,13 +22,13 @@ import {
 	type ReadinessResult
 } from './readiness';
 
-/** Force a specific outcome regardless of vowel, for testing the UI paths. `f1Times`: a clear fry whose fR1 is that many times the reference's, for two that stand apart. */
-export type StubOutcome = 'captured' | 'provisional-low' | 'provisional-divergent' | 'error-no-audio' | { f1Times: number };
+/** Force a specific outcome regardless of vowel, for testing the UI paths. `no-fry`: the engine's own time-out, three seconds in. `f1Times`: a clear fry whose fR1 is that many times the reference's, for two that stand apart. */
+export type StubOutcome = 'captured' | 'provisional-low' | 'provisional-divergent' | 'error-no-audio' | 'no-fry' | { f1Times: number };
 
 /** Force a specific readiness outcome, for exercising the wizard's three paths. */
 export type StubReadinessOutcome = 'clear' | 'marginal-fry' | 'marginal-snr' | 'no-microphone' | 'no-fry';
 
-function stubFormant(vowel: Vowel, outcome: Exclude<StubOutcome, 'error-no-audio'>): CalibratedFormant {
+function stubFormant(vowel: Vowel, outcome: Exclude<StubOutcome, 'error-no-audio' | 'no-fry'>): CalibratedFormant {
 	const { f1, f2 } = REFERENCE[vowel];
 	const base: CalibratedFormant = {
 		f1,
@@ -137,6 +137,16 @@ export class StubCaptureSession implements CaptureSession {
 		const completeDelay = stableDelay + SWEEP_MS; // plus the fixed sweep
 		const outcome = this.outcomeFor?.(vowel) ?? this.forced ?? defaultOutcome(vowel);
 
+		if (outcome === 'no-fry') {
+			this.timers.push(
+				setTimeout(() => {
+					if (!this.active) return;
+					this.active = false;
+					handlers.onError({ code: 'EXTRACTION_FAILED', message: 'No fry came.', cause: { reason: 'gate-timeout', failed: [] } });
+				}, 3000)
+			);
+			return;
+		}
 		this.timers.push(
 			setTimeout(() => {
 				if (this.active) handlers.onStableFry();
