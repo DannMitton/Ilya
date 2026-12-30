@@ -47,3 +47,18 @@ test('the name and the CONTROLS button stand apart: neither takes the other’s 
 	await page.keyboard.press('Escape');
 	await expect(page.locator('.controls-toggle')).toHaveAttribute('aria-expanded', 'true');
 });
+
+test('closed with a mouse, the first page leaves no ring on the name, even once a key goes down; closed from the keyboard, it does', async ({ page }) => {
+	await openIlya(page);
+	const ringed = () => name(page).evaluate((el) => el.matches(':focus-visible'));
+	await name(page).click();
+	await page.getByRole('button', { name: 'Close', exact: true }).click();
+	await expect(name(page)).toBeFocused();
+	await page.keyboard.press('Shift'); // the first key of a screenshot woke the ring (Dann, 2026-12-30)
+	expect(await ringed()).toBe(false);
+	await page.keyboard.press('Enter');
+	await page.getByRole('button', { name: 'Close', exact: true }).focus();
+	await page.keyboard.press('Enter');
+	await expect(name(page)).toBeFocused();
+	expect(await ringed()).toBe(true);
+});

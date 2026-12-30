@@ -24,13 +24,15 @@
 		queueMicrotask(() => sheet?.focus());
 		return () => shell?.removeAttribute('inert');
 	});
-	/** The bar's name takes the focus back, because it is the way in. */
-	async function close(then?: () => void) {
+	/** The bar's name takes the focus back, because it is the way in. Its ring shows only for a keyboard: after a mouse or a finger it would mark a thing nobody asked about (Dann's screenshot, 2026-12-30 06:49 UTC). */
+	async function close(then?: () => void, byKeyboard = true) {
 		onclose();
 		await tick();
 		if (then) then();
-		else document.querySelector<HTMLElement>('header .sigil')?.focus();
+		else document.querySelector<HTMLElement>('header .sigil')?.focus({ focusVisible: byKeyboard } as FocusOptions);
 	}
+	/** A press of Enter or Space on a button is a click with no count; a mouse or a finger counts one. */
+	const shut = (e: MouseEvent) => void close(undefined, e.detail === 0);
 	const go = (place: Parameters<Props['ongo']>[0]) => void close(() => ongo(place));
 
 	function onkeydown(e: KeyboardEvent) {
@@ -62,14 +64,14 @@
 
 <div class="overlay" use:portal>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Escape and Close do the same for a keyboard) -->
-	<div class="scrim" onclick={(e) => e.target === e.currentTarget && void close()}>
+	<div class="scrim" onclick={(e) => e.target === e.currentTarget && shut(e)}>
 		<div bind:this={sheet} class="sheet" role="dialog" aria-modal="true" aria-label={t('a11y.home', language)} tabindex="-1">
 			<div class="ways">
 				{@render way('text')}
 				{@render way('score')}
 				{@render way('voice')}
 			</div>
-			<div class="top"><button type="button" class="close" onclick={() => void close()}>{t('first.close', language)}</button></div>
+			<div class="top"><button type="button" class="close" onclick={shut}>{t('first.close', language)}</button></div>
 		</div>
 	</div>
 </div>
@@ -96,7 +98,26 @@
 		overflow: hidden auto;
 		background: var(--drawer-bg);
 		box-shadow: 0 0 0 2px var(--sage-jewel);
+		border-radius: 36px; /* shape: the first page's own squircle (Dann 2026-12-30); a plain curve of about the same depth where a browser has no squircle */
 		color: var(--ink-primary);
+	}
+	/* n = 5, Ilya's squircle (`voice/opening/outline.ts`): 2 to the power 2.32. */
+	@supports (corner-shape: superellipse(2.32)) {
+		.sheet {
+			corner-shape: superellipse(2.32);
+			border-radius: 96px; /* shape: see above */
+		}
+		@media (max-width: 1000px) {
+			.sheet {
+				border-radius: 72px; /* shape: see above, on the narrow sheet */
+			}
+		}
+	}
+	/* So a column's focus ring can take the sheet's curve, and the corners never cut it. */
+	.ways,
+	.way:focus-visible {
+		corner-shape: inherit;
+		border-radius: inherit;
 	}
 	.sheet:focus {
 		outline: none; /* its edge is already drawn */
