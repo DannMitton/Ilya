@@ -9,7 +9,7 @@ const SCAN = '/home/user/Ilya/tools/e16-harness/scans/sunless-01-v-chetyryokh-st
 const POEM = 'Гаснут дальней Альпухары\nЗолотистые края,\nНа призывный звон гитары\nВыйди, милая моя!';
 const R = {
   CONTROLS: /^(controls|les commandes)$/i, REPERTOIRE: /^(repertoire|répertoire)$/i, PIECE: /^(piece|pièce)$/i, INPUT: /^(input|entrée)$/i,
-  ANALYSIS: /^(analysis|analyse)$/i, VOICE: /^(voice|voix)$/i, TEXT: /^(TEXT|TEXTE)$/i, MELODY: /^(MELODY|CHANT)$/i, INSIGHTS: /^(INSIGHTS|APERÇUS)$/i,
+  ANALYSIS: /^(analysis|analyse)$/i, VOICE: /^(voice|voix)$/i, TEXT: /^(TEXT|TEXTE)$/i, MELODY: /^(MELODY|CHANT)$/i, INSIGHTS: /^(INSIGHTS|REMARQUES)$/i,
 };
 const band = (page, re) => page.getByRole('button', { name: re }).and(page.locator(':not([data-link])')).first();
 async function setBand(page, re, open) { const b = band(page, re); if (!(await b.count()) || !(await b.isVisible().catch(() => false))) return; const ex = (await b.getAttribute('aria-expanded')) === 'true'; if (ex !== open) { await b.click(); await page.waitForTimeout(600); } }

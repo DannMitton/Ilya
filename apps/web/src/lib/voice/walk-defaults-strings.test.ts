@@ -11,7 +11,7 @@ const ROWS: [string, string, string][] = [
 	[
 		'calib.insights.lede',
 		'These answers shape what INSIGHTS comments on and how it presents each comment. Change them anytime.',
-		'Ces réponses déterminent ce que les APERÇUS commentent et la façon dont ils présentent chaque commentaire. Modifiez-les à tout moment.'
+		'Ces réponses déterminent ce que les REMARQUES commentent et la façon dont elles présentent chaque commentaire. Modifiez-les à tout moment.'
 	],
 	// Item 6: a full stop, as its five siblings end.
 	['voiceIntake.notSure', 'Not sure.', 'Je ne sais pas.'],
@@ -21,12 +21,12 @@ const ROWS: [string, string, string][] = [
 	[
 		'calib.characteristics.lede',
 		'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis stays broad for that dimension.',
-		'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l’analyse demeure générale sur ce point.'
+		'Ces valeurs facultatives précisent le CHANT et les REMARQUES. Tout champ peut rester vide. Là où une valeur manque, l’analyse demeure générale sur ce point.'
 	],
 	// Item 9: no "should". Dann's wording, both languages: a legend that ends with a full stop.
 	['voiceIntake.appear.count', 'Choose how many suggestions each comment shows.', 'Choisissez combien de suggestions chaque commentaire affiche.'],
 	// Dann reopened it 2026-12-08: the companion legend, in the same form.
-	['voiceIntake.topics.stem', 'Choose what you would like INSIGHTS to comment on.', 'Choisissez ce que vous aimeriez que les APERÇUS commentent.']
+	['voiceIntake.topics.stem', 'Choose what you would like INSIGHTS to comment on.', 'Choisissez ce que vous aimeriez que les REMARQUES commentent.']
 ];
 
 describe('the walk’s text batch (lane 113)', () => {

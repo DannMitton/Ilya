@@ -55,7 +55,7 @@ All tests must pass before a pull request will be reviewed.
 
 ## Naming
 
-The five documents and places are TEXT, MELODY, INSIGHTS, LEARN, and GUIDE (in French TEXTE, CHANT, APERÇUS, LEÇONS, and GUIDE).
+The five documents and places are TEXT, MELODY, INSIGHTS, LEARN, and GUIDE (in French TEXTE, CHANT, REMARQUES, LEÇONS, and GUIDE).
 `apps/web/src/lib/names.ts` is the list of every named part, its code names, and its retired names.
 A test (`retired-names.test.ts`) fails when a retired name appears in the interface text, LEARN, or this documentation.
 The rules are in `docs/house-style/interface-text.md` (what a singer reads) and `docs/house-style/code-conventions.md` (names, files, keys, and comments).

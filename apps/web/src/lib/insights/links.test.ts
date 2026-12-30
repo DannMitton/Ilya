@@ -27,9 +27,9 @@ describe('L1, "What INSIGHTS shares, and how", on the notes block', () => {
 			expect(draw(lang, {})).not.toContain('notes-links');
 		}
 	});
-	it('says "What INSIGHTS shares, and how" and « Ce que disent les APERÇUS, et comment »', () => {
+	it('says "What INSIGHTS shares, and how" and « Ce que disent les REMARQUES, et comment »', () => {
 		expect(t('calib.pane.door.insights', 'en')).toBe('What INSIGHTS shares, and how');
-		expect(t('calib.pane.door.insights', 'fr')).toBe('Ce que disent les APERÇUS, et comment');
+		expect(t('calib.pane.door.insights', 'fr')).toBe('Ce que disent les REMARQUES, et comment');
 	});
 	it('is hidden in print, as the page’s other controls are', () => {
 		const src = readFileSync(new URL('./SingerBlock.svelte', import.meta.url), 'utf8');

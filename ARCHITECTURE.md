@@ -17,7 +17,7 @@ questions about it.
 2. **Does this piece suit my voice?** Ilya reads the score, measures the
    voice the singer calibrates, and reports where the two meet. This follows
    Mitton (2020). These are the **MELODY** (« CHANT ») and **INSIGHTS**
-   (« APERÇUS ») documents.
+   (« REMARQUES ») documents.
 
 Together, TEXT, MELODY, and INSIGHTS are the **page** (its folder is
 `components/Paper/`): the three documents Ilya offers for print.
@@ -188,7 +188,7 @@ rules for naming are in `docs/house-style/`.
 |---|---|---|---|---|---|---|
 | text | `tab.text` | TEXT | TEXTE | `text` | `apps/web/src/lib/text/` | `Transcribe and fit`, `click Transcribe`, `cliquez sur Transcrire`, `Transcription tab`, `l'onglet Transcription` |
 | melody | `tab.markedScore` | MELODY | CHANT | `markup`, `MelodyPane` | `apps/web/src/lib/melody/` | `\bMarkup\b`, `\bAnnotation\b`, `Partition annotée` |
-| insights | `tab.insights` | INSIGHTS | APERÇUS | `insights` | `apps/web/src/lib/insights/` | `\bFit\b` |
+| insights | `tab.insights` | INSIGHTS | REMARQUES | `insights` | `apps/web/src/lib/insights/` | `\bFit\b`, `\bAPERÇUS\b`, `\bAperçus\b` |
 | learn | `tab.learn` | LEARN | LEÇONS | `learn` |  |  |
 | guide | `tab.guide` | GUIDE | GUIDE | `guide` |  |  |
 | piece | `group.piece` | PIECE | PIÈCE | `piece` |  | `\bMetadata\b`, `\bMétadonnées\b` |
