@@ -134,6 +134,18 @@ test.describe('the breathing circle', () => {
 		expect((await stored(page, 'i')).uncertain).toBeUndefined();
 	});
 
+	test("a stray sound taken for fR2: Dann's false [i] at 980 Hz is set aside, the good one stays, and the next press tries again", async ({ page }) => {
+		await open(page, SEVEN, [{ f2Times: 980 / 1705 }]);
+		await vowel(page, 'i').click();
+		await circle(page).click();
+		await phase(page, 'landing');
+		await expect(words(page)).toContainText('outside the resonances of any adult voice');
+		await phase(page, 'idle');
+		expect((await stored(page, 'i')).f2).toBe(1705);
+		await circle(page).click();
+		await phase(page, 'breathe');
+	});
+
 	test('a take that is not kept says so at the circle, and the next press tries again', async ({ page }) => {
 		await open(page, SEVEN, ['provisional-low', 'captured', 'captured']);
 		await vowel(page, 'ʌ').click();

@@ -276,6 +276,17 @@ describe('which takes are stored', () => {
 		expect(r.ritual.cue).toEqual({ key: 'capture.outsideAdult', vowel: 'i' });
 	});
 
+	it("never stores Dann's false [i] of 30 December 2026: fR1 right, fR2 at 985 Hz, and called clear", () => {
+		const r = rig();
+		toSweep(r);
+		vi.advanceTimersByTime(SWEEP);
+		const take = { ...formant('captured', 321), f2: 984.6 };
+		r.session.last.onComplete(take);
+		expect(r.captured).toHaveLength(0);
+		expect(r.rolledBack).toEqual([['i', take]]);
+		expect(r.ritual.cue).toEqual({ key: 'capture.outsideAdult', vowel: 'i' });
+	});
+
 	it('stores a clear take', () => {
 		const r = rig();
 		toSweep(r);
