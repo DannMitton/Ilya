@@ -80,7 +80,8 @@
 		const frame = (now: number) => {
 			const near = (a: number, b: number, tau: number) => (reducedMotion || Math.abs(b - a) < 0.05 ? b : a + (b - a) * (1 - Math.exp(-Math.max(0, now - was) / 1000 / tau)));
 			const r = near(f.r, goal.r, 0.11);
-			if (r !== f.r || goal.p !== f.p || goal.on !== f.on) f = { ...f, r, d: disc(r, 0, 0), p: goal.p, on: goal.on };
+			const p = goal.on && goal.p < f.p ? near(f.p * 100, goal.p * 100, 0.12) / 100 : goal.p; // Silence can start again: the line draws back
+			if (r !== f.r || p !== f.p || goal.on !== f.on) f = { ...f, r, d: disc(r, 0, 0), p, on: goal.on };
 			was = now;
 			raf = requestAnimationFrame(frame);
 		};

@@ -76,6 +76,7 @@ export function createTestFry(deps: TestFryDeps) {
 			line.quiet();
 			deps.atStart();
 			deps.session.startReadiness({
+				onQuietAgain: () => line.quietAgain(),
 				onQuiet: () => {
 					step = 'breathe';
 					line.countIn(() => (step = 'fry'));
