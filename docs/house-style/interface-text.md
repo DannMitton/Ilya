@@ -18,7 +18,7 @@ Everything a singer reads: every interface string (`apps/web/src/lib/i18n.ts`), 
 |---|---|---|---|---|---|
 | transcription document | `tab.text` | TEXT | TEXTE | m. | yes |
 | score document | `tab.markedScore` | MELODY | CHANT | m. | yes |
-| analysis document | `tab.insights` | INSIGHTS | APERÇUS | m. pl. | yes |
+| analysis document | `tab.insights` | INSIGHTS | REMARQUES | f. pl. | yes |
 | lessons | `tab.learn` | LEARN | LEÇONS | f. pl. | yes |
 | help | `tab.guide` | GUIDE | GUIDE | m. | yes |
 | the panel of controls | `drawer.pull` | CONTROLS | LES COMMANDES | f. pl. | yes (Dann 22:12; the name ruled 2026-11-18) |
@@ -54,7 +54,7 @@ Open for Dann (French, flagged by the audit): the storage messages say "syllable
 **Legibility, the condition Dann set (13:26):**
 - Capitals mark the name only. Articles, prepositions, and possessives stay lower case: "in the LOUPE", « dans le CHANT ».
 - No possessive on a place name: "the notation conventions used by MELODY" (Dann 22:10), never "MELODY's".
-- Never pluralize a place name. Verb agreement follows the word: "INSIGHTS forecasts", « Les APERÇUS prévoient ».
+- Never pluralize a place name. Verb agreement follows the word: "INSIGHTS forecasts", « Les REMARQUES prévoient ».
 - In French, prefer a classifier before the name: « le champ ENTRÉE », « l'onglet GUIDE », « la station ANALYSE ». The article agrees with the classifier, the reader learns what kind of place it is, and no apostrophe meets a capital. Where elision cannot be avoided, the apostrophe stays lower case: « l'ENTRÉE », as French sets « l'ONU ».
 - **Text only a screen reader speaks stays in ordinary case** (Dann 22:14): `a11y.*` and every `*Aria` key name the place by its word ("Melody" / « Chant »). The capitals' reason is visual; a listener does not hear them, and some screen readers spell short capitalized words letter by letter.
 - The same name may appear twice on one screen (the LEARN tab, the contents heading, the page heading): legible, allowed.

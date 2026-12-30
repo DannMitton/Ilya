@@ -25,7 +25,7 @@ describe('fix 10: the VOICE first screen', () => {
 describe('fix 2: the pull names the tab it returns to', () => {
 	it('with the existing words, in both languages', () => {
 		expect(read('./components/Drawer/DrawerPull.svelte')).toContain("t(TAB_NAME_KEY[activeTab] ?? 'drawer.paper', language)");
-		expect(Object.values(TAB_NAME_KEY).map((k) => t(k, 'fr'))).toEqual(['Texte', 'Chant', 'Aperçus', 'Guide', 'Leçons']);
+		expect(Object.values(TAB_NAME_KEY).map((k) => t(k, 'fr'))).toEqual(['Texte', 'Chant', 'Remarques', 'Guide', 'Leçons']);
 	});
 	it('the reading view is READING VIEW, with the ruled phone notice', () => {
 		expect(t('aid.label', 'en')).toBe('Reading view');
@@ -38,7 +38,7 @@ describe('fix 2: the pull names the tab it returns to', () => {
 describe('fix 4: the empty INSIGHTS page', () => {
 	it('carries the ruled line and button', () => {
 		expect(t('insights.silence.begins', 'en')).toBe('INSIGHTS begins with your voice. In VOICE, sample your seven core vowels in vocal fry or choose a voice type, and this page shows how the piece sits in it.');
-		expect(t('insights.silence.begins', 'fr')).toBe('Les APERÇUS commencent par votre voix. Dans VOIX, échantillonnez vos sept voyelles de base en friture vocale ou choisissez un type de voix, et cette page montre comment la pièce s’y place.');
+		expect(t('insights.silence.begins', 'fr')).toBe('Les REMARQUES commencent par votre voix. Dans VOIX, échantillonnez vos sept voyelles de base en friture vocale ou choisissez un type de voix, et cette page montre comment la pièce s’y place.');
 		expect(t('insights.silence.openVoice', 'en')).toBe('Open VOICE');
 		expect(t('insights.silence.openVoice', 'fr')).toBe('Ouvrir VOIX');
 	});

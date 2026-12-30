@@ -34,7 +34,7 @@ describe('three documents by two languages (done-when 1, 2, 9)', () => {
 		expect(name({ page: 'insights', language: 'en' })).toBe('Mussorgsky - Sunless 1 - INSIGHTS');
 		expect(name({ page: 'text', language: 'fr' })).toBe('Moussorgski - Sunless 1 - TEXTE');
 		expect(name({ page: 'markup', language: 'fr' })).toBe('Moussorgski - Sunless 1 - CHANT');
-		expect(name({ page: 'insights', language: 'fr' })).toBe('Moussorgski - Sunless 1 - APERÇUS');
+		expect(name({ page: 'insights', language: 'fr' })).toBe('Moussorgski - Sunless 1 - REMARQUES');
 		const all = PAGES.flatMap((page) => LANGS.map((language) => name({ page, language })));
 		expect(new Set(all).size).toBe(6);
 	});

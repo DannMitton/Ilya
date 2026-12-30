@@ -130,7 +130,7 @@ describe('the ratified calibration and sheet strings', () => {
 	// `calib.voiceTypeFirst.hint`: the wizard's first screen, re-ratified by Dann 2026-11-17 15:46 (EN, his words) and 15:47 (FR, "I ratify your better French"). Not a capture. or sheet. key, so pinned here beside the list.
 	it('pins the wizard\u2019s voice type line (EN 2026-11-17 15:46, FR 15:47)', () => {
 		expect(t('calib.voiceTypeFirst.hint', 'en')).toBe('To get started right away, choose a voice type, and Ilya shows research-based values for it until you record your seven core vowels. “Not sure” is a valid answer, but then Ilya has no values to work from, so MELODY and INSIGHTS have less to show you.');
-		expect(t('calib.voiceTypeFirst.hint', 'fr')).toBe('Pour commencer tout de suite, choisissez un type de voix, et Ilya présente des valeurs fondées sur la recherche pour ce type jusqu’à ce que vous captiez vos sept voyelles de base. «\u00a0Je ne sais pas\u00a0» est une réponse valable, mais Ilya n’a alors aucune valeur sur laquelle s’appuyer, et le CHANT et les APERÇUS ont donc moins à vous montrer.');
+		expect(t('calib.voiceTypeFirst.hint', 'fr')).toBe('Pour commencer tout de suite, choisissez un type de voix, et Ilya présente des valeurs fondées sur la recherche pour ce type jusqu’à ce que vous captiez vos sept voyelles de base. «\u00a0Je ne sais pas\u00a0» est une réponse valable, mais Ilya n’a alors aucune valeur sur laquelle s’appuyer, et le CHANT et les REMARQUES ont donc moins à vous montrer.');
 	});
 
 	it('pins the pause line (EN 2026-11-13 01:05, Hold to Maintain 2026-12-11; FR 10:30)', () => {
