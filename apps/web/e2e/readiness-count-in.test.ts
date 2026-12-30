@@ -42,14 +42,59 @@ for (const [lang, words] of [['en', ['Silence', 'Breathe', 'Fry']], ['fr', ['Sil
 	});
 }
 
-test('no fry heard: the ruled line, and a press on the circle tries again', async ({ page }) => {
+for (const [lang, line, next] of [['en', 'Success', 'Seven vowels'], ['fr', 'Réussi', 'Sept voyelles']] as const) {
+	test(`an accepted fry is confirmed in the circle, with a tick and one word, before the vowels (${lang})`, async ({ page }) => {
+		test.setTimeout(90_000);
+		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), lang);
+		await page.goto('/?capture=stub');
+		await expect(page.locator('textarea.text-input')).toHaveAttribute('data-dictionary', 'settled', { timeout: 45_000 });
+		await page.locator('.voice-pill').click();
+		await page.locator('.opening .one').click();
+		await expect(page.locator('.opening .words > .on h2')).toHaveText(lang === 'en' ? 'Your turn' : 'À vous', { timeout: 25_000 });
+		await page.locator('.opening .one').click();
+		await expect(word(page)).toHaveText(line, { timeout: 20_000 });
+		await expect(stage(page).locator('.circle .tick').first()).toBeVisible();
+		await expect(page.locator('.vt-first')).toHaveCount(0); // nothing else asks for the singer's eye
+		await expect(word(page)).toHaveText(next, { timeout: 6_000 });
+		await expect(page.locator('.vt-first')).toBeVisible();
+	});
+}
+
+test('no fry heard: one word, and a press on the circle tries again', async ({ page }) => {
 	test.setTimeout(90_000);
 	await toReadiness(page, 'en', 'no-fry');
 	await expect(stage(page)).toHaveAttribute('data-test-fry', 'refused', { timeout: 20_000 });
-	await expect(stage(page)).toContainText('Ilya heard the room, but no vocal fry. Try again, or continue: each vowel listens for fry on its own.');
+	await expect(stage(page)).toContainText('Not yet');
 	await expect(page.getByRole('button', { name: /^continue$/i })).toBeVisible();
 	await stage(page).locator('.circle').click();
 	await expect(word(page)).toHaveText('Silence');
+});
+
+test('no fry heard: the way to find one, and the example, which stops before the test listens again', async ({ page }) => {
+	test.setTimeout(90_000);
+	await page.addInitScript(() => {
+		const heard: string[] = ((window as unknown as { __heard: string[] }).__heard = []);
+		HTMLMediaElement.prototype.play = function () {
+			heard.push('play');
+			return Promise.resolve();
+		};
+		HTMLMediaElement.prototype.pause = function () {
+			heard.push('pause');
+		};
+	});
+	const heard = () => page.evaluate(() => (window as unknown as { __heard: string[] }).__heard);
+	await page.setViewportSize({ width: 844, height: 390 });
+	await toReadiness(page, 'fr', 'no-fry');
+	await expect(stage(page)).toHaveAttribute('data-test-fry', 'refused', { timeout: 20_000 });
+	await expect(stage(page)).toContainText('Pas encore');
+	const example = page.getByRole('button', { name: 'Écouter un exemple' });
+	await expect(example).toBeInViewport({ ratio: 1 });
+	await example.click();
+	expect((await heard()).at(-1)).toBe('play');
+	await page.getByRole('button', { name: /^réessayer$/i }).last().click();
+	expect((await heard()).at(-1)).toBe('pause');
+	await expect(word(page)).toHaveText('Silence');
+	await expect(example).toHaveCount(0);
 });
 
 test('on a phone turned sideways, every word stands beside its circle, in view', async ({ page }) => {
